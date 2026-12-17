@@ -520,8 +520,12 @@ export function marriageFormationView(
   );
 
   const linesAr = [
-    `تكوين العائلات: ${singles.length} أعزب/عزباء بالغين (${males.length} رجال و${females.length} نساء)، واللي ليهم شريك ممكن فعلًا دلوقتي ${withPossiblePartner}، من ${possiblePairs} زوج ممكن.`,
-    `الزواج بيتم في معالجة آخر الشهر، بحد أقصى ${MAX_MARRIAGES_PER_MONTH} عقود في الشهر، فحتى لو الشركاء موجودين مش كلهم هيتجوزوا في شهر واحد، ومفيش معاد مضمون لشخص بعينه. شرط الزواج: السن ${MIN_MARRIAGE_AGE_YEARS} سنة أو أكتر، وواحد من الطرفين بيشتغل أو الاتنين عندهم سيرة ذاتية نشطة، والقرايب القريبين ما يتجوزوش.`,
+    `عزاب بالغون ${singles.length} (${males.length} رجال و${females.length} نساء)`,
+    `لهم شريك ممكن ${withPossiblePartner} من ${possiblePairs} زوج ممكن.`,
+    `الزواج بمعالجة آخر الشهر، بحد أقصى ${MAX_MARRIAGES_PER_MONTH} عقود.`,
+    'مش كل الشركاء يتزوجون بشهر واحد، بلا معاد مضمون.',
+    `الشرط: سن ${MIN_MARRIAGE_AGE_YEARS}+ وشغل أو سيرتان نشطتان.`,
+    'القرايب القريبون ما يتجوزوش.',
   ];
   if (withoutPossiblePartner > 0) {
     const parts: string[] = [];
@@ -533,15 +537,16 @@ export function marriageFormationView(
     }
     if (responsibilityBlocked > 0) {
       parts.push(
-        `${responsibilityBlocked} شرط الشغل أو السيرة الذاتية مش متوفر مع أي شريك ممكن`
+        `${responsibilityBlocked} شرط الشغل أو السيرة الذاتية غير متوفر`
       );
     }
     if (blockedOther > 0) {
       parts.push(`${blockedOther} مانعهم سبب مسجل تاني في قيودهم`);
     }
     linesAr.push(
-      `اللي لسه بلا شريك ممكن ${withoutPossiblePartner}: ${parts.join('، و')}. دول مش هيتجوزوا لحد ما السبب يتغير، حتى لو اتحسبوا في عدد المؤهلين فرديًا (${individuallyEligible}).`
+      `بلا شريك ممكن ${withoutPossiblePartner}، مؤهلون فرديًا ${individuallyEligible}.`
     );
+    for (const part of parts) linesAr.push(part);
   }
 
   return {

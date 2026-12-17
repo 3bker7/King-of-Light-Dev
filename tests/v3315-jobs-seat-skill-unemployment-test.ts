@@ -138,10 +138,10 @@ function citizen(over: Partial<Citizen>): Citizen {
   ok(text.includes('شهر شغل فعلي في المهنة بيزوّد 4 نقاط')
     && text.includes('الحد 100 بعد 25 شهر')
     && text.includes('مهنة جديدة تبدأ من صفر والمهارة القديمة محفوظة')
-    && text.includes('مش ترقية ولا مكان أعلى ولا أولوية تعيين'),
+    && text.includes('مش ترقية ولا أولوية تعيين'),
     'skill growth, cap, new-trade and no-promotion declared');
   ok(view.counts.staleRecords === 1
-    && text.includes('قيد عمل قديم ما عادش مكانًا حقيقيًا')
+    && text.includes('قيد عمل قديم')
     && text.includes('مش محسوبين شغل'),
     'stale job record named and not counted as work');
   ok(text.includes('ما بيطلعش عشان منتظر أقدم منه')

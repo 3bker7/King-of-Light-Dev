@@ -891,39 +891,46 @@ export function kingsCoinFundingView(coin: KingsCoinState): KingsCoinFundingView
     coin.missionQueue.reduce((sum, q) => sum + Math.max(0, q.coinsCents), 0);
   const linesAr: string[] = [];
   if (!coin.unlocked) {
-    linesAr.push(
-      'عملة الملك لسه مقفولة — تُفتح لما تقوم القرية (المستوى ٢)؛ قبلها مفيش خصم أجور ومفيش صرف بالعملة في البناء.'
-    );
+    linesAr.push('عملة الملك لسه مقفولة حتى المستوى ٢.');
+    linesAr.push('قبلها مفيش خصم أجور ولا صرف بالبناء.');
     if (coin.coinCents > 0) {
-      linesAr.push(
-        'أي عملات وصلتك من جائزة هدف مسجلة ومحفوظة باحتياطيها، لكن صرفها يستنى فتح العملة.'
-      );
+      linesAr.push('عملات الجائزة محفوظة؛ صرفها يستنى فتح العملة.');
     }
   } else {
     linesAr.push(
-      `التمويل الأساسي خصم آلي ${coin.deductionRatePct}٪ من الأجر اللي اتدفع فعلًا (النظام بيحسبه بين ${DEDUCTION_MIN_PCT}٪ و${DEDUCTION_CAP_PCT}٪، مش الملك بيختاره): ${SALARY_SHARE_PCT}٪ لصندوق الراتب و${MISSION_SHARE_PCT}٪ لصندوق المهام.`
+      `خصم آلي ${coin.deductionRatePct}٪ من الأجر اللي اتدفع فعلًا`
     );
-  }
-  linesAr.push(
-    `صندوق المهام بياخد كمان فائض خزينة بس لو غطاها عدّى ${SURPLUS_COVER_MONTHS} شهور: ${SURPLUS_RATE_PCT}٪ من الزيادة، وبحد اللي في محفظة الخزينة فعلًا. رسوم السوق والبورصة لصندوق المهام صفر دلوقتي — مفيش رسم بيوصله.`
-  );
-  linesAr.push(
-    'عملات جوائز الأهداف منحة من اللعبة وقت ضغط «استلم الجائزة»، من غير خصم من الخزينة.'
-  );
-  linesAr.push(
-    'الاحتياطي هو الذهب اللي بيغطي العملات القائمة: فلوس الصندوقين ما بتتحولش لعملات إلا لما تتنقل للاحتياطي وقت دفع راتب أو مكافأة أو مهمة، بالأولوية دي، والمستحق اللي الصندوق مش مكفيه بيستنى ومش بيتصنع من العدم.'
-  );
-  linesAr.push(
-    `سعر العملة معلن بين ${PRICE_MIN_SILVER / SILVER_PER_GOLD} و${PRICE_MAX_SILVER / SILVER_PER_GOLD} ذهب حوالين ${PRICE_ANCHOR_SILVER / SILVER_PER_GOLD}، ومكافأة المهمة بتتدفع بسعر يوم قبولها. ذخيرة المعالم محجوزة جوه صندوق المهام للمعالم، والمكافآت العادية بتاخد من الجزء الحر بس.`
-  );
-  if (!coverageFull) {
     linesAr.push(
-      'تغطية العملة دلوقتي دون الكاملة، فعروض مهام جديدة واقفة لحد ما التغطية تتعافى.'
+      `النظام يحسبه بين ${DEDUCTION_MIN_PCT}٪ و${DEDUCTION_CAP_PCT}٪، مش الملك.`
+    );
+    linesAr.push(
+      `${SALARY_SHARE_PCT}٪ لصندوق الراتب و${MISSION_SHARE_PCT}٪ لصندوق المهام`
     );
   }
   linesAr.push(
-    `الصرف الحالي في البناء أو الأرض مع مبناها بس، وبحد أقصى ${SPEND_CAP_PCT}٪ من الكلفة وبحد رصيدك والاحتياطي: العملات بتتحرق وذهبها بيطلع من الاحتياطي لمحفظة الخزينة قبل خصم الكلفة كاملة. مش وسيلة دفع في السوق أو البورصة دلوقتي، ولا بتتصرف في ماس أو زخارف، ولا بتتحول لذهب في إيدك ولا بتتباع للاعب تاني.`
+    `فائض الخزينة للمهام لو غطاها عدّى ${SURPLUS_COVER_MONTHS} شهور.`
   );
+  linesAr.push(`${SURPLUS_RATE_PCT}٪ من الزيادة، بحد محفظة الخزينة فعلًا.`);
+  linesAr.push('رسوم السوق والبورصة لصندوق المهام صفر دلوقتي.');
+  linesAr.push('عملات جوائز الأهداف منحة من اللعبة وقت الاستلام.');
+  linesAr.push('من غير خصم من الخزينة.');
+  linesAr.push('الاحتياطي ذهب يغطي العملات القائمة.');
+  linesAr.push('التحويل عند دفع راتب أو مكافأة أو مهمة.');
+  linesAr.push('المستحق اللي الصندوق مش مكفيه بيستنى.');
+  linesAr.push(
+    `السعر بين ${PRICE_MIN_SILVER / SILVER_PER_GOLD} و${PRICE_MAX_SILVER / SILVER_PER_GOLD} ذهب حوالين ${PRICE_ANCHOR_SILVER / SILVER_PER_GOLD}.`
+  );
+  linesAr.push('مكافأة المهمة بسعر يوم قبولها.');
+  linesAr.push('ذخيرة المعالم محجوزة؛ العادية من الجزء الحر.');
+  if (!coverageFull) {
+    linesAr.push('التغطية دون الكاملة؛ عروض مهام جديدة واقفة.');
+  }
+  linesAr.push(
+    `الصرف بالبناء أو الأرض مع مبناها، بحد أقصى ${SPEND_CAP_PCT}٪ من الكلفة.`
+  );
+  linesAr.push('وبحد رصيدك والاحتياطي؛ العملات تتحرق عند الصرف.');
+  linesAr.push('مش وسيلة دفع في السوق أو البورصة دلوقتي.');
+  linesAr.push('لا ماس ولا زخارف، ولا بتتحول لذهب في إيدك.');
   return { unlocked: coin.unlocked, coverageFull, freeMissionSilver, owedCents, linesAr };
 }
 

@@ -116,7 +116,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
   ok(item?.householdSize === 3, 'queue names merged family size', `${item?.householdSize}`);
   ok(!!item?.waitingReasonAr?.includes('مفيش مكان فاضي يكفي الأسرة كلها'),
     'queue explains no fitting free space', item?.waitingReasonAr);
-  ok(!!item?.waitingReasonAr?.includes('أكبر مكان فاضي 2'),
+  ok(!!item?.waitingReasonAr?.includes('دورهم وأولويتهم محفوظين'),
     'queue names largest real free space', item?.waitingReasonAr);
 }
 

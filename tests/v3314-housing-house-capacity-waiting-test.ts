@@ -96,12 +96,12 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.queue.length === 0,
     'founding residents, free places and empty queue are real');
   ok(text.includes('كل بيت يسع 5') && text.includes('السعة كلها 20')
-    && text.includes('الفندق سكن مؤقت لخمسة، يؤويهم فعلًا لحد البيت الدائم، ومش داخل في سعة البيوت الدائمة')
+    && text.includes('الفندق سكن مؤقت لخمسة، يؤويهم فعلًا')
     && text.includes('مفيش طلب سكن في الدور دلوقتي'),
     'capacity and hotel limit declared');
   ok(text.includes('لو فيها بيتين تسع ١٠ معًا')
     && text.includes('كذا أسرة ممكن تسكن معًا')
-    && text.includes('مش شرط أسرة واحدة لكل بيت'),
+    && text.includes('مش أسرة لكل بيت'),
     'per-land aggregate capacity and sharing declared');
 }
 
@@ -121,11 +121,11 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.largestFree === 0,
     'two units aggregate to 10 and over-capacity is named');
   ok(view.staleHomeRecords === 1 && view.homeless === 1
-    && text.includes('قيد سكن قديم على أرض ما عادش فيها بيت')
+    && text.includes('قيد سكن قديم')
     && text.includes('مش محسوبين ساكنين'),
     'stale home record named and not counted housed');
   ok(view.degradedHouseUnits === 2
-    && text.includes('بيت متدهور لسه محسوب في السعة الحالية')
+    && text.includes('بيت متدهور لسه محسوب في السعة')
     && text.includes('مش بتتطرد عشان طفل'),
     'degraded houses and birth over-capacity limits declared');
 }
@@ -158,13 +158,13 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.waitingPeople === 4 && view.longestWaitMonths === 8,
     'long-wait tier first, waiting people and longest wait derived');
   ok(view.homeless === 4 && view.queue.length === 2
-    && text.includes('بلا بيت دائم 4، منهم 0 في فندق و4 بلا أي سقف، وده مش هو عدد طلبات الدور')
+    && text.includes('بلا بيت دائم 4، منهم 0 في فندق') && text.includes('4 بلا أي سقف، مش عدد الطلبات')
     && text.includes('الزوجين لهم طلب واحد'),
     'homeless count distinguished from queue requests');
   ok(view.queue[0].waitingReasonAr.includes('مفيش مكان فاضي يكفي الأسرة كلها')
     && text.includes('أول طلب: مفيش مكان فاضي يكفي الأسرة كلها'),
     'first waiting reason comes from real free space');
-  ok(text.includes('اللي مستني ٦ شهور أو أكتر بييجي قبل اللي مستني أقل')
+  ok(text.includes('اللي مستني ٦ شهور أو أكتر ييجي قبل الأقل')
     && text.includes('دورها وأولويتها يفضلوا محفوظين')
     && text.includes('بدل ما يفضل فاضي')
     && text.includes('مفيش معاد مضمون للسكن'),

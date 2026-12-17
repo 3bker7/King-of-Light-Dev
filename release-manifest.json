@@ -1,6 +1,6 @@
 {
- "version": "V3.484",
- "digest": "701f335e0c81b516a7a5b5bc4918b0da393d72a55d5fd4d15a4aafb3b0b808fd",
+ "version": "V3.485",
+ "digest": "20cd7edf19ed411f513cc6d248ebd4ca12fa6f67b707c24f70504b33e6578793",
  "files": [
   {
    "path": "index.html",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "73a2002af775cc7dfa377e6c54f9493569ef4355b1aab35b9051396fa4a000f5"
+   "sha256": "4ed3876d8d8bd51822f7433c10e9bc748f313bb4690b3a56760cc3ef1800a409"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -944,7 +944,7 @@
   },
   {
    "path": "src/game/housingOffice.ts",
-   "sha256": "1c369558d94d05fcfca5173b2135c340d2ec9471c146833ac546d96345e73412"
+   "sha256": "f1fcbfc61c5a8134bbf52c04172c8cb17c76887b867003554ee0842d43c4c51b"
   },
   {
    "path": "src/game/hudDetails.ts",
@@ -1008,11 +1008,11 @@
   },
   {
    "path": "src/game/kingsCoin.ts",
-   "sha256": "600b8fe42d84f12578ee47d52df8b4c7362b2ffe07e8bf2df66a4c1c9a9f5723"
+   "sha256": "e93962556e4062b87e2caac66b57c22af5c2c82ce768074a5a5e91ce87499e7b"
   },
   {
    "path": "src/game/laborOffice.ts",
-   "sha256": "e635e8a073083b2570ec129d076e654abe74ce747a3871456d3dc7e412880ed3"
+   "sha256": "30a32e6ecceaf2bf88e6573c6f19dc7b6f754fd81c25613cfe5731e8ea8e8872"
   },
   {
    "path": "src/game/landView.ts",
@@ -1096,7 +1096,7 @@
   },
   {
    "path": "src/game/marriageOffice.ts",
-   "sha256": "c581d75f90ab5f0bab539c52fbf1031e6e922402d2888a22404537f406a3cd92"
+   "sha256": "ebc02409555c44ca265c2003e7c7401a83a4a96575373bcc375e33859649dea8"
   },
   {
    "path": "src/game/materialChains.ts",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/minister.ts",
-   "sha256": "80edc8162a833e571b30f7758ec5ce5bc6dcd8b51d4ff628e6d17c2f3fbf80c6"
+   "sha256": "b5ae2152b9bcf9609e0aead0668bc99c7347f797579e0e8e7d0f08435e4e4ebe"
   },
   {
    "path": "src/game/mizanDetectors.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "83c5f01ee1ea4e54632d01b5d9ca76fd41cb3e262f2ac4153f27f0f03bfe811a"
+   "sha256": "1613af127f1eaca73f866dce080ee8a95b622d36c7a36ca9622574fe4d5c76aa"
   },
   {
    "path": "src/game/visas.ts",

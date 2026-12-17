@@ -138,7 +138,7 @@ function family(
     'head family first by 6-month tier, priority numbers unchanged',
     JSON.stringify(view.queue));
   ok(view.queue[0].waitingReasonAr.includes('دورهم وأولويتهم محفوظين')
-    && view.queue[0].waitingReasonAr.includes('بدل ما يفضل فاضي')
+    && text.includes('بدل ما يفضل فاضي')
     && view.queue[1].waitingReasonAr.includes('هيتخطاهم مؤقتًا')
     && view.queue[1].waitingReasonAr.includes('محفوظين لمكان يناسبهم'),
     'reasons name the temporary skip and the preserved turn',

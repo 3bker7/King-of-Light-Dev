@@ -198,11 +198,11 @@ export function alertRoutes(
     case 'shortage':
       if (res) return [
         go,
-        { id: 'build', labelAr: `بناء مصدر ${resAr}`, hintAr: 'بيفتح قائمة البناء ويجهز المنتج لو مفتوح وخاماته مغطاة، مش بيبنيه ولا بيطلع المدخل فورًا', resource: res },
+        { id: 'build', labelAr: `بناء مصدر ${resAr}`, hintAr: 'يجهز المنتج بقائمة البناء، مش بيبنيه فورًا', resource: res },
         bourseLocked
           ? { id: 'bourse', labelAr: 'شراء من البورصة — مقفول', hintAr: `${bourseLockReasonAr}، فالشراء الفوري مش متاح لسه؛ ابنِ المصدر أو انشر طلب شراء`, lockedReasonAr: bourseLockReasonAr }
           : { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} فورًا للمخزن المركزي بسعر البورصة، ولسه وصوله للمبنى على النقل أو المحل`, resource: res, quantity: qty },
-        { id: 'request', labelAr: 'نشر طلب شراء', hintAr: 'ضمان محجوز: السوق من مخزون محلي خاص والتحالف مسجل مستني الحليف، من غير تاريخ تسليم مضمون', resource: res, quantity: qty },
+        { id: 'request', labelAr: 'نشر طلب شراء', hintAr: 'ضمان محجوز، بلا تاريخ تسليم مضمون', resource: res, quantity: qty },
       ];
       return [
         go,
@@ -214,9 +214,9 @@ export function alertRoutes(
       // Residents cannot be bought — housing, jobs and advice only.
       return [
         go,
-        { id: 'house', labelAr: 'بناء بيت', hintAr: 'بيجهز بيت لو مفتوح وخاماته مغطاة؛ السكان مش للشراء ومفيش تاريخ وصول مضمون', themeId: 'house' },
+        { id: 'house', labelAr: 'بناء بيت', hintAr: 'يجهز بيتًا؛ السكان مش للشراء، بلا وصول مضمون', themeId: 'house' },
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس؛ التعيين تلقائي ومش بيتم من الزر' },
-        { id: 'build', labelAr: 'بناء محل', hintAr: 'بيجهز محل لو مفتوح وخاماته مغطاة، مش بيبنيه ولا بيجيب سكان فورًا', themeId: 'shop' },
+        { id: 'build', labelAr: 'بناء محل', hintAr: 'يجهز محلًا، مش بيبنيه ولا يجيب سكان فورًا', themeId: 'shop' },
       ];
     case 'degraded':
       if (alert.upkeepPayer === 'private_owner') return [
@@ -235,7 +235,7 @@ export function alertRoutes(
       return [
         go,
         { id: 'advisor', labelAr: 'قرار الاستثمار', hintAr: 'القرار نفسه من المستشار: قبول أو رفض' },
-        { id: 'build', labelAr: 'بناء المشروع بنفسك', hintAr: 'بيجهز نفس المشروع لو مفتوح وخاماته مغطاة، مش بيقبل الطلب ولا بيلغيه', themeId: alert.themeId ?? undefined },
+        { id: 'build', labelAr: 'بناء المشروع بنفسك', hintAr: 'يجهز المشروع، مش بيقبل الطلب ولا يلغيه', themeId: alert.themeId ?? undefined },
         { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'شركاء وحلفاء من الخارج' },
       ];
     case 'project_waiting':
