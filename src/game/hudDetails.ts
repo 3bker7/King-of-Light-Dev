@@ -1001,7 +1001,10 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       labelAr: 'بلا سكن',
       value: homeless,
       adviceAr: homeless > 0 ? 'ابنِ بيوت جديدة عشان الناس تسكن.' : undefined,
-      fix: homeless > 0 ? placeOrBuild(state.cubes, ['house'], 'house') : undefined,
+      // V3.592: same law as the satisfaction housing reason
+      // (V3.277) — a shortage is solved by building another
+      // house; visiting an existing full house fixes nothing.
+      fix: homeless > 0 ? { kind: 'build', themeId: 'house' } : undefined,
     },
     { id: 'households', labelAr: 'الأسر', value: households },
     { id: 'married', labelAr: 'المتزوجون', value: married },
