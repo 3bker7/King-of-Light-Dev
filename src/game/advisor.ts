@@ -1470,7 +1470,7 @@ export function computeAdvisorBriefing(
     ) {
       lines.push({
         severity: 'medium',
-        textAr: `صيانة ناقصة: دُفع ${stats.upkeepPaid} من ${stats.upkeepDue}.`,
+        textAr: `صيانة الشهر الماضي ناقصة: دُفع ${stats.upkeepPaid} من ${stats.upkeepDue}.`,
         action: { type: 'none' },
       });
     }
@@ -1519,7 +1519,7 @@ export function computeAdvisorBriefing(
     if ((stats.diseaseDeaths ?? 0) > 0) {
       lines.push({
         severity: 'critical',
-        textAr: `وفيات مرض ${stats.diseaseDeaths} — العيادة والدواء والطبيب.`,
+        textAr: `وفيات مرض الشهر الماضي ${stats.diseaseDeaths} — العيادة والدواء والطبيب.`,
         action: { type: 'none' },
       });
     } else if (sick >= 1 && !clinic.built) {
