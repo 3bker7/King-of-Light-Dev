@@ -577,7 +577,25 @@ export function runHousingOffice(
       const queue = getHousingQueue(next, totalMonths, cubes)
         .filter((item) => {
           const a = next.find((c) => c.id === item.applicantId);
-          return a && a.homeCubeId === null && a.hotelCubeId == null;
+          if (!a) return false;
+          // V3.722: lodging eligibility reads standing shelter
+          // (V3.704 law), not raw homeCubeId — a stale home id on
+          // a farm/foreign plot is roofless and the hotel must
+          // lodge him; a standing house (any slot, degraded keeps
+          // residents) or standing hotel already shelters.
+          const home = a.homeCubeId != null
+            ? cubes.find((c) => c.id === a.homeCubeId) : undefined;
+          if (
+            home?.owner === 'player' &&
+            (home.themeId === 'house' || home.secondThemeId === 'house')
+          ) return false;
+          const hotel = a.hotelCubeId != null
+            ? cubes.find((c) => c.id === a.hotelCubeId) : undefined;
+          if (
+            hotel?.owner === 'player' && !hotel.degraded &&
+            (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+          ) return false;
+          return true;
         });
       let placed = false;
       for (const item of queue) {
