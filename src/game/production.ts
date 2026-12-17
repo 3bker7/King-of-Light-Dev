@@ -722,17 +722,52 @@ function computeStaffingUncached(
     // computeEmploymentCounts without totalMonths).
     const cubeById = new Map<number, Cube>();
     for (const cube of cubes) cubeById.set(cube.id, cube);
+    const citizenById = new Map<number, Citizen>();
+    for (const c of citizens) {
+      if (!citizenById.has(c.id)) citizenById.set(c.id, c);
+    }
     const seatedPerSlot = new Map<string, number>();
     const countedIds = new Set<number>();
     let eligibleWorkers = 0;
     for (const c of citizens) {
       if (countedIds.has(c.id)) continue;
       countedIds.add(c.id);
-      if (c.employerId != null || privateOwners.has(c.id)) continue;
+      if (privateOwners.has(c.id)) continue;
+      // V3.685: private-employee protection reads a registered
+      // working private seat only (workerCounts law, V3.611) — a
+      // fake-employer, private-second-slot, owner-as-own-employee,
+      // owner's-wife or dead-employer record, or a seat in a
+      // degraded stopped private workplace, earns no wage and sits
+      // in the active CV queue (V3.670), so its CV holder stays
+      // eligible for the crown pool like crown matching V3.672.
+      // Only the real private employee is protected from poaching.
+      if (c.employerId != null) {
+        const cube = c.jobCubeId === null
+          ? undefined : cubeById.get(c.jobCubeId);
+        const owner = cube && typeof cube.privateOwnerId === 'number'
+          ? citizenById.get(cube.privateOwnerId) : undefined;
+        const crewSize = c.jobThemeId
+          ? THEMES[c.jobThemeId]?.workers ?? 0 : 0;
+        let realPrivateSeat = false;
+        if (cube && owner && cube.owner === 'player' && !cube.degraded &&
+            cube.privateOwnerId === c.employerId && c.jobSlot === 0 &&
+            c.jobThemeId !== null && cube.themeId === c.jobThemeId &&
+            crewSize > 0 && c.id !== cube.privateOwnerId &&
+            c.spouseId !== cube.privateOwnerId &&
+            owner.spouseId !== c.id) {
+          const key = makeSlotKey(cube.id, 0);
+          const seated = seatedPerSlot.get(key) ?? 0;
+          if (seated < crewSize) {
+            seatedPerSlot.set(key, seated + 1);
+            realPrivateSeat = true;
+          }
+        }
+        if (realPrivateSeat) continue;
+      }
       // A valid seat consumes crew capacity even when the holder
       // also has a CV on file, so excess claimants cannot ride in.
       let seatedValid = false;
-      if (c.jobCubeId !== null && c.jobThemeId !== null &&
+      if (c.employerId == null && c.jobCubeId !== null && c.jobThemeId !== null &&
           (c.jobSlot === 0 || c.jobSlot === 1)) {
         const cube = cubeById.get(c.jobCubeId);
         const slotTheme = cube
