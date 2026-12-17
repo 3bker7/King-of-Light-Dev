@@ -46,6 +46,7 @@ import {
 } from './bank';
 import {
   capPopulationForHydrate,
+  cleanAbsenceShield,
   cleanAmount,
   cleanClaimInstant,
   cleanDayAndMonths,
@@ -244,6 +245,14 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
   // forfeit mark instead of carrying it beside a live anchor.
   const freshTrustedSavedAt =
     Math.abs(now - Date.now()) <= 10 * 60_000 ? trustedNowMs() : null;
+  // V3.477: only a shield inside its granted window is written back
+  // out; a forged far-future shield never re-enters the save.
+  const writtenAbsenceShield = cleanAbsenceShield(
+    state.absenceShieldFloor,
+    state.absenceShieldUntilDay,
+    state.day,
+    state.nextCitizenId
+  );
   const save: PersistedSaveData = {
     version: SAVE_VERSION,
     cubes: state.cubes,
@@ -320,11 +329,10 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     freshTrustedSavedAt === null
       ? { absenceForfeitPendingAnchor: true }
       : {}),
-    ...((state.absenceShieldUntilDay ?? 0) >= state.day &&
-    typeof state.absenceShieldFloor === 'number'
+    ...(writtenAbsenceShield && writtenAbsenceShield.untilDay >= state.day
       ? {
-          absenceShieldFloor: state.absenceShieldFloor,
-          absenceShieldUntilDay: state.absenceShieldUntilDay,
+          absenceShieldFloor: writtenAbsenceShield.floor,
+          absenceShieldUntilDay: writtenAbsenceShield.untilDay,
         }
       : {}),
     citizenWealth: state.citizenWealth,
@@ -1549,11 +1557,19 @@ export function simulateOfflineProgress(
     1,
     Math.floor(startPopulation * 0.1)
   );
+  // V3.477: a previous shield raises this floor only inside its
+  // granted window — a forged far-future shield raises nothing.
+  const previousAbsenceShield = cleanAbsenceShield(
+    saved.absenceShieldFloor,
+    saved.absenceShieldUntilDay,
+    startDay,
+    Math.max(startPopulation, Array.isArray(saved.citizens) ? saved.citizens.length : 0)
+  );
   const absenceShieldFloor = Math.max(
     saved.level === 1 ? LEVEL_1_POPULATION_FLOOR : 0,
     startPopulation - absenceShieldAllowance,
-    (saved.absenceShieldUntilDay ?? 0) >= startDay
-      ? Math.floor(saved.absenceShieldFloor ?? 0)
+    previousAbsenceShield && previousAbsenceShield.untilDay >= startDay
+      ? previousAbsenceShield.floor
       : 0
   );
   let shieldedDefections = 0;

@@ -99,6 +99,7 @@ import {
 import { derivedBuildCost } from './pricing';
 import {
   capPopulationForHydrate,
+  cleanAbsenceShield,
   cleanAmount,
   cleanClaimInstant,
   CLAIM_CLOCK_SKEW_MS,
@@ -1675,6 +1676,16 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     )
   );
 
+  // V3.477: return shield bounded to its granted window (see
+  // cleanAbsenceShield) — a forged far-future day loaded as a
+  // permanent defection shield.
+  const hydratedAbsenceShield = cleanAbsenceShield(
+    saved.absenceShieldFloor,
+    saved.absenceShieldUntilDay,
+    safeDay,
+    nextCitizenId
+  );
+
   const hydratedEmbassyPlots = sanitizeEmbassyPlotsOnHydrate(
     saved.embassyPlots,
     cleanPrivate.cubes,
@@ -1831,16 +1842,8 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // suppress a legitimate trusted absence.
     absenceForfeitPendingAnchor:
       saved.absenceForfeitPendingAnchor === true ? true : undefined,
-    absenceShieldFloor:
-      typeof saved.absenceShieldFloor === 'number' &&
-      Number.isFinite(saved.absenceShieldFloor)
-        ? Math.max(0, Math.floor(saved.absenceShieldFloor))
-        : undefined,
-    absenceShieldUntilDay:
-      typeof saved.absenceShieldUntilDay === 'number' &&
-      Number.isFinite(saved.absenceShieldUntilDay)
-        ? Math.max(0, Math.floor(saved.absenceShieldUntilDay))
-        : undefined,
+    absenceShieldFloor: hydratedAbsenceShield?.floor,
+    absenceShieldUntilDay: hydratedAbsenceShield?.untilDay,
     toasts: [],
     pendingAudioCue: null,
     citizenWealth: hydratedCitizenWealth,

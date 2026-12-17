@@ -292,6 +292,7 @@ export const CURATED = [
   'tests/v3474-prayer-buff-expiry-bounded-test.ts',
   'tests/v3475-promo-expiry-bounded-test.ts',
   'tests/v3476-claim-guard-bounded-test.ts',
+  'tests/v3477-absence-shield-bounded-test.ts',
 ];
 
 function allLegacy() {

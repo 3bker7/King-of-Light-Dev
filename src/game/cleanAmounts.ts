@@ -297,6 +297,32 @@ export function cleanClaimInstant(v: unknown, now: number = Date.now()): number 
   return v <= now + CLAIM_CLOCK_SKEW_MS ? Math.trunc(v) : undefined;
 }
 
+/** V3.477: the absence return shield is granted only by the offline
+ *  return path, ending at most 7 kingdom days past the return day
+ *  with a floor under the population then alive. Hydrate accepted
+ *  any finite day/floor, so one forged record (until day 1e9)
+ *  loaded as a permanent defection shield in live play and in
+ *  every later absence settlement. A shield ending past the
+ *  granted window, or floored above every citizen id ever issued,
+ *  is impossible honestly and is dropped whole — never clamped
+ *  into a free shield. The honest full-window shield is exact. */
+export const ABSENCE_SHIELD_MAX_DAYS = 7;
+
+export function cleanAbsenceShield(
+  floorRaw: unknown,
+  untilRaw: unknown,
+  currentDay: number,
+  maxFloor: number
+): { floor: number; untilDay: number } | undefined {
+  if (!isFiniteNumber(floorRaw) || !isFiniteNumber(untilRaw)) return undefined;
+  const floor = Math.floor(floorRaw);
+  const untilDay = Math.floor(untilRaw);
+  if (floor < 0 || untilDay < 0) return undefined;
+  if (untilDay > currentDay + ABSENCE_SHIELD_MAX_DAYS) return undefined;
+  if (floor > maxFloor) return undefined;
+  return { floor, untilDay };
+}
+
 /** V3.457: temporary skin grants — known packages only, expiry null
  *  (permanent record) or a positive finite instant; anything else
  *  is dropped, never upgraded to permanent. */
