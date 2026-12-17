@@ -4783,6 +4783,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   if (brokerSlots.length === 0 && palace && palaceCubeId >= 0) {
     for (const entry of chainSlots) {
       if (entry.themeId !== 'wheat_farm') continue;
+      // V3.566: a degraded farm sows nothing — crown seed must
+      // not drain onto its store until maintenance is paid.
+      if (entry.cube.degraded) continue;
       const destKey = makeSlotKey(entry.cube.id, entry.slot);
       const have = readStoreOf(destKey).seeds + inboundReserved(destKey, 'seeds');
       if (have >= 8 || (warehouse.seeds ?? 0) <= 0) continue;
