@@ -202,7 +202,7 @@ import {
   recordProvinceEvents,
   sanitizeProvinceEventsOnHydrate,
 } from './provinces';
-import { createZeroLastMonthStats } from './spending';
+import { cleanLastSpentMonth, createZeroLastMonthStats } from './spending';
 import { STRINGS } from './strings';
 import { computeTaxMoodDelta, sanitizeTaxPolicyOnHydrate } from './taxPolicy';
 import type {
@@ -400,7 +400,9 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
       ? { materialRequests: state.materialRequests }
       : {}),
     privateAds: state.privateAds,
-    lastSpentMonth: state.lastSpentMonth,
+    // V3.479: written cleaned, as hydrate reads it — a forged future
+    // guard never writes back out.
+    lastSpentMonth: cleanLastSpentMonth(state.lastSpentMonth, state.totalMonths),
     palaceOfPeople: state.palaceOfPeople,
     bankTrust: state.bankTrust,
     bankLoans: state.bankLoans,
@@ -1369,11 +1371,13 @@ export function simulateOfflineProgress(
     Number.isFinite(saved.monthlyBusinessTax)
       ? Math.max(0, Math.floor(saved.monthlyBusinessTax))
       : 0;
-  let nextLastSpentMonth =
-    typeof saved.lastSpentMonth === 'number' &&
-    Number.isFinite(saved.lastSpentMonth)
-      ? Math.max(0, Math.trunc(saved.lastSpentMonth))
-      : 0;
+  // V3.479: bounded to the months lived before the absence — a
+  // forged future guard drops to never-ran, so the offline months
+  // spend and pay the allowance instead of freezing.
+  let nextLastSpentMonth = cleanLastSpentMonth(
+    saved.lastSpentMonth,
+    startTotalMonths
+  );
 
   let nextPalaceOfPeople: PalaceOfPeople = sanitizePalaceOfPeopleOnHydrate(
     saved.palaceOfPeople,

@@ -139,6 +139,22 @@ export interface SpendingLedgerItem {
   labelAr: string;
 }
 
+/** V3.479: the spending guard's only honest range. Writers stamp
+ * lastSpentMonth with the month that just ran (<= totalMonths; a
+ * fresh kingdom starts at 0), so a stamp after the saved total is
+ * impossible honestly. It drops to never-ran (0) — never clamped to
+ * the current month, which would invent a spent month and freeze
+ * citizen food/leisure buying (and the living allowance riding the
+ * same guard) behind a forged record. */
+export function cleanLastSpentMonth(value: unknown, totalMonths: number): number {
+  const total = typeof totalMonths === 'number' && Number.isFinite(totalMonths)
+    ? Math.max(0, Math.trunc(totalMonths))
+    : 0;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  const month = Math.trunc(value);
+  return month >= 0 && month <= total ? month : 0;
+}
+
 export interface CitizenSpendingInput {
   cubes: Cube[];
   warehouse: Warehouse;
@@ -334,8 +350,12 @@ export function runCitizenSpending(
     heldEstates: currentHeldEstates,
   };
 
-  // Hardening 2: Idempotent per month — never double-charge the same month
-  if (input.lastSpentMonth >= currentMonth) {
+  // Hardening 2: Idempotent per month — never double-charge the same
+  // month. V3.479: equality only. A stamp AFTER the current month is
+  // impossible honestly (cleanLastSpentMonth); treating it as
+  // already-spent froze spending forever behind one forged record,
+  // so it runs and stamps the real month instead.
+  if (Math.trunc(input.lastSpentMonth) === currentMonth) {
     return {
       warehouse: input.warehouse,
       gold: input.gold,
@@ -344,7 +364,7 @@ export function runCitizenSpending(
       citizenWealth: sumCitizenWealth(input.citizens),
       palaceOfPeople: basePalace,
       lastMonthStats: createZeroLastMonthStats(),
-      lastSpentMonth: input.lastSpentMonth,
+      lastSpentMonth: currentMonth,
       ledgerItems: [],
       totalCitizenSpent: 0,
       treasuryFoodGain: 0,

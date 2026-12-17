@@ -349,6 +349,7 @@ import {
 } from './provinces';
 import { clearSavedGame } from './save';
 import {
+  cleanLastSpentMonth,
   createZeroLastMonthStats,
   settleOnlineCitizenImport,
 } from './spending';
@@ -1947,11 +1948,9 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     ),
     materialRequests: sanitizeMaterialRequestsOnHydrate(saved.materialRequests),
     privateAds: syncedAds.privateAds,
-    lastSpentMonth:
-      typeof saved.lastSpentMonth === 'number' &&
-      Number.isFinite(saved.lastSpentMonth)
-        ? Math.max(0, Math.trunc(saved.lastSpentMonth))
-        : 0,
+    // V3.479: bounded to the saved totalMonths — a future stamp is
+    // impossible honestly and drops to never-ran, never a freeze.
+    lastSpentMonth: cleanLastSpentMonth(saved.lastSpentMonth, totalMonths),
     palaceOfPeople: hydratedPalace,
     bankTrust:
       typeof saved.bankTrust === 'number'

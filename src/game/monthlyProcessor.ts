@@ -126,7 +126,7 @@ import {
   diffProvincesForEvents,
   recordProvinceEvents,
 } from './provinces';
-import { createZeroLastMonthStats, runCitizenSpending } from './spending';
+import { cleanLastSpentMonth, createZeroLastMonthStats, runCitizenSpending } from './spending';
 import { computeCitizenMood, moodOpinionPull } from './decisions';
 import {
   recordPopulationCauses,
@@ -563,6 +563,13 @@ export function runMonthlyProcessor(
   input: MonthlyProcessorInput
 ): MonthlyProcessorResult {
   const nextTotalMonths = Math.max(0, Math.trunc(input.totalMonths)) + 1;
+  // V3.479: the spending/allowance guard enters bounded to the months
+  // actually lived before this boundary — a forged future stamp
+  // drops to never-ran instead of freezing both passes forever.
+  const effectiveLastSpentMonth = cleanLastSpentMonth(
+    input.lastSpentMonth,
+    input.totalMonths
+  );
   const isOffline = Boolean(input.isOffline);
   const taxPolicy: TaxPolicy = input.taxPolicy ?? DEFAULT_TAX_POLICY;
   const kingdomPathAtStart = sanitizeKingdomPathState(input.kingdomPath);
@@ -1738,7 +1745,7 @@ export function runMonthlyProcessor(
   // can actually buy this month's food at the one live price. Runs
   // under the same once-per-month idempotence as spending itself.
   let allowanceRes: LivingAllowanceResult | null = null;
-  if (input.lastSpentMonth < nextTotalMonths) {
+  if (effectiveLastSpentMonth < nextTotalMonths) {
     const prevStats = input.lastMonthStats;
     // Cap base = ALL recorded operating revenue incl. exports and
     // withheld tax; excluding exports starved the allowance while
@@ -1783,7 +1790,7 @@ export function runMonthlyProcessor(
     prices: input.prices,
     citizens,
     totalMonths: nextTotalMonths,
-    lastSpentMonth: input.lastSpentMonth,
+    lastSpentMonth: effectiveLastSpentMonth,
     palaceOfPeople,
     treasurySilver,
     staffedSlots: staffingForSpending.staffedSlots,

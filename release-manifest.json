@@ -1,6 +1,6 @@
 {
- "version": "V3.478",
- "digest": "b2ff05c84c1700f36e2203af94938cc5f5af10aa9175fbd651672e1b591f6855",
+ "version": "V3.479",
+ "digest": "89b1b997d27145e935a1232c2e7f643c460ec71b07d5d7427b05d2920584c524",
  "files": [
   {
    "path": "index.html",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "85397f542ef50410999df27e112d67744f49a44058ee8f43a223f1ef7882a663"
+   "sha256": "d47e873bdeab672b063b51e1ef2cb4aace9ed2c186c380635fe5d07dc74371c9"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "66e295d622b523a017b8ff402b5512fe7e024083d1381940099c594721cda73f"
+   "sha256": "8d203d39036006799a240d09ec676495a6096db9e8e44519ed644e5f1bdb6eba"
   },
   {
    "path": "src/game/mortality.ts",
@@ -1300,7 +1300,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "50912b024e867f246cf18e42093287ff701a49dde72a5028025eb14098a01e45"
+   "sha256": "c1b6faae94c29221afe51dff390d3a8009fed1bd483ad92dd0e3ac920a76ea15"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1388,7 +1388,7 @@
   },
   {
    "path": "src/game/spending.ts",
-   "sha256": "9211be7a46c4b034670694ab5b75919ba483ddd3185629f94449c7c57b94910a"
+   "sha256": "09e9ac85dd2c0e8332ab32877d52bb6a20d6733adb0f7a6f90c9c64a6e607f68"
   },
   {
    "path": "src/game/storageDistribution.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "18bf74468577364e065f4c27e1b3af10be4310fb7269163f843b2f7cd28046bb"
+   "sha256": "d1c52acba348fe8cabf53266b33fdb8d5590fd6c5d39039b1dec38a1d397931e"
   },
   {
    "path": "src/game/visas.ts",
