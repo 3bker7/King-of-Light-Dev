@@ -4618,7 +4618,7 @@ export class WorldEngine {
         obj = obj.parent;
       }
       if (!hidden && agentId !== null) {
-        return { kind: 'citizen', id: agentId, distance: hits[i].distance };
+        return { kind: 'citizen', id: agentId, distance: hits[i].distance, exact: true };
       }
     }
     // V3.407: forgiving screen-space pick, same law as the alert

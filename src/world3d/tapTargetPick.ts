@@ -9,6 +9,8 @@ export interface TapTargetHit {
   id: number;
   /** Ray distance of the hit; smaller is nearer the camera. */
   distance: number;
+  /** Direct ray hit on the body (citizen only), not screen fallback. */
+  exact?: boolean;
 }
 
 export function pickNearestTapTarget(
@@ -17,6 +19,11 @@ export function pickNearestTapTarget(
 ): TapTargetHit | null {
   if (!citizen) return building;
   if (!building) return citizen;
+  // V3.550: a direct body hit is the visible thing aimed at; the
+  // roof behind/above him can be nearer the isometric camera and
+  // must not steal the tap (Instinct V3.538 land panel). Screen
+  // fallback hits keep nearest-wins for armed placement.
+  if (citizen.exact) return citizen;
   return citizen.distance <= building.distance ? citizen : building;
 }
 

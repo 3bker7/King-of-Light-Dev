@@ -1,6 +1,6 @@
 {
- "version": "V3.549",
- "digest": "dcdbaf78803b6b0cec26b8e6cd25bd3257e0fb62e67dea889f0625b434afdfb5",
+ "version": "V3.550",
+ "digest": "2eb50668a3930df3364389566923e6f1cacc54db640e091071e65b60e6cb7a8d",
  "files": [
   {
    "path": "index.html",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1088c1cca0cbe93373d7522a8077d4511ba8247f31e51d904d242c6a6b3f5499"
+   "sha256": "1077067c4ed3e7793bdac93c39e931bdf2c314be2ccbe7f1efe87fe8a4b6e3a2"
   },
   {
    "path": "src/game/visas.ts",
@@ -1572,7 +1572,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "9524b79220abe7d9c5e6663dc6722be828850eac8e938d22cc8ec6742dbb7d02"
+   "sha256": "a274e01e6d493e40ba64b662571bbc9ab2cb36c1cfed39934eccb92345d8636f"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",
@@ -1644,7 +1644,7 @@
   },
   {
    "path": "src/world3d/tapTargetPick.ts",
-   "sha256": "5c97c3e7c5d16dc70f0b405d45b0e317fbf3810d2c849dd26658c4b8d310aa64"
+   "sha256": "aad14f8395d120909ca5f3422a4e923f5afaca9cf7e22257d573182fd67b7a00"
   },
   {
    "path": "src/world3d/textures.ts",
