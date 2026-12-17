@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   Bell,
   ChevronDown,
@@ -251,6 +251,27 @@ export function TopBar({
   const [clockTipOpen, setClockTipOpen] = useState(false);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [proStubOpen, setProStubOpen] = useState(false);
+  const [proStubSpeed, setProStubSpeed] = useState<number | null>(null);
+  // V3.450 Instinct V3.448: locked 5x read as disabled with no
+  // subscription message. The rung is actionable (it opens the
+  // PRO explanation), so it must never declare aria-disabled;
+  // activate on pointer-down like crown/return, dedupe click.
+  const proRungPointerAtRef = useRef(0);
+  const handleProRungPress = (speed: number, locked: boolean) => {
+    proRungPointerAtRef.current = Date.now();
+    if (locked) {
+      setProStubSpeed(speed);
+      setSpeedMenuOpen(false);
+      setProStubOpen(true);
+    } else {
+      onTimeSpeedChange(speed as TimeSpeed);
+      setSpeedMenuOpen(false);
+    }
+  };
+  const handleProRungClick = (speed: number, locked: boolean) => {
+    if (Date.now() - proRungPointerAtRef.current < 700) return;
+    handleProRungPress(speed, locked);
+  };
   const [fpsMenuOpen, setFpsMenuOpen] = useState(false);
   const [devMenuOpen, setDevMenuOpen] = useState(false);
   const [headerFolded, setHeaderFolded] = useState(false);
@@ -834,16 +855,11 @@ export function TopBar({
                     type="button"
                     role="option"
                     aria-selected={isActive}
-                    aria-disabled={locked}
-                    onClick={() => {
-                      if (locked) {
-                        setSpeedMenuOpen(false);
-                        setProStubOpen(true);
-                      } else {
-                        onTimeSpeedChange(speed as TimeSpeed);
-                        setSpeedMenuOpen(false);
-                      }
-                    }}
+                    aria-label={locked
+                      ? `${speed}× — مقفلة باشتراك PRO، اضغط لمعرفة التفاصيل`
+                      : `${speed}× — ${proTimeSpeedNameAr(speed)}`}
+                    onPointerDown={() => handleProRungPress(speed, locked)}
+                    onClick={() => handleProRungClick(speed, locked)}
                     className={`flex items-center gap-2 px-2 py-1.5 max-2xl:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap max-2xl:whitespace-normal text-right transition-colors ${
                       isActive && !locked
                         ? 'bg-[#C9962E] text-[#2B2118]'
@@ -1213,7 +1229,9 @@ export function TopBar({
             PRO
           </span>
           <p className="mt-3 text-sm font-bold leading-relaxed text-[#FBF3DF]">
-            صفحة PRO قيد التجهيز — ومن مزاياها سرعات الزمن العالية حتى 10×.
+            {proStubSpeed !== null
+              ? `سرعة ${proStubSpeed}× من مزايا اشتراك PRO — حسابك الحالي مجاني، فالسرعة القصوى المتاحة 2×. صفحة الاشتراك قيد التجهيز.`
+              : 'سرعات الزمن العالية حتى 10× من مزايا اشتراك PRO — صفحة الاشتراك قيد التجهيز.'}
           </p>
           <button
             type="button"

@@ -617,7 +617,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (lastPanel.kind === 'shared') setSharedWorldOpen(true);
     else if (lastPanel.kind === 'worldmap') setWorldMapOpen(true);
     else if (lastPanel.kind === 'designs') setDesignsStoreOpen(true);
-    else if (lastPanel.kind === 'search') handleSetSearchOpen(true);
+    else if (lastPanel.kind === 'search') {
+      setSearchQuery(lastPanel.query);
+      handleSetSearchOpen(true);
+    }
+    else if (lastPanel.kind === 'office') setOpenOfficeTab(lastPanel.tab);
     else {
       handleToggleCategory(lastPanel.category);
     }
@@ -801,16 +805,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [topBarMenuOpen, setTopBarMenuOpen] = useState(false);
   const [topBarMenuCloseSignal, setTopBarMenuCloseSignal] = useState(0);
   // V3.427: return button tracks every large panel, not only three.
-  const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false, hudDetail: null as typeof hudDetail, marketOpen: false, embassyOpen: false, sharedOpen: false, worldMapOpen: false, designsOpen: false, searchOpen: false });
+  const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false, hudDetail: null as typeof hudDetail, marketOpen: false, embassyOpen: false, sharedOpen: false, worldMapOpen: false, designsOpen: false, searchOpen: false, searchQuery: '', officeTab: null as PalaceOfficeTab | null });
   useEffect(() => {
-    const next = { advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen, bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen, sharedOpen: sharedWorldOpen, worldMapOpen, designsOpen: designsStoreOpen, searchOpen: searchPanelOpen };
+    const next = { advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen, bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen, sharedOpen: sharedWorldOpen, worldMapOpen, designsOpen: designsStoreOpen, searchOpen: searchPanelOpen, searchQuery, officeTab: openOfficeTab };
     const closed = panelJustClosed(
       { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...prevExtraPanelsRef.current },
       { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...next },
     );
     prevExtraPanelsRef.current = next;
     if (closed) setLastPanel(closed);
-  }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen]);
+  }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab]);
   const [resetSignal, setResetSignal] = useState(0);
 
   // ── Phone panel system (owner, 2026-12-05): below the lg breakpoint
@@ -2200,6 +2204,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      // V3.450 Instinct V3.449: first Escape did not cancel the
+      // armed tool. This capture-phase handler is the single
+      // Escape owner — stop the press here so no later handler
+      // can re-arm or swallow the layer decision.
+      e.preventDefault();
+      e.stopPropagation();
       // V3.446 Instinct V3.445: Escape did not cancel the armed
       // build tool (cancel button worked) — search/TopBar layers
       // ate the press first. The armed tool is the topmost action
@@ -4455,6 +4465,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         worldMapOpen,
         designsOpen: designsStoreOpen,
         searchOpen: searchPanelOpen,
+        officeTab: openOfficeTab,
       }) &&
         lastPanel && (
           <button
@@ -4463,7 +4474,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             onClick={handleReturnClick}
             aria-label={`ارجع إلى ${lastPanelLabelAr(lastPanel)}`}
             data-return-button="true"
-            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-[65] rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
+            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-[95] rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
           >
             ↩ ارجع: {lastPanelLabelAr(lastPanel)}
           </button>

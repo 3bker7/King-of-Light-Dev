@@ -37,7 +37,7 @@ check('App passes query to BuildDock',
   app.includes('searchQuery={searchQuery}') &&
   app.includes('onSearchQueryChange={setSearchQuery}'));
 check('BuildDock query controlled by App',
-  dock.includes('const searchQuery = searchQueryProp ?? searchQueryInternal;'));
+  dock.includes("const searchQuery = searchQueryProp ?? '';"));
 check('only X clears query',
   dock.includes("aria-label=\"إغلاق البحث\" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}"));
 
@@ -52,7 +52,7 @@ check('handler clears theme+bridge+category on open',
   handler.includes('setActiveBridgeKind(null)') &&
   handler.includes('setOpenBuildCategory(null)'));
 check('return-to-search uses the disarming handler',
-  app.includes("else if (lastPanel.kind === 'search') handleSetSearchOpen(true);"));
+  app.includes('setSearchQuery(lastPanel.query);'));
 
 // Return press activates on pointer-down like crown (layout shift
 // between down/up must not swallow it), click deduped.

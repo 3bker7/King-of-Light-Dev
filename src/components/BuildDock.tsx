@@ -160,11 +160,13 @@ export function BuildDock({
   onSearchQueryChange,
   isNarrow = false,
 }: BuildDockProps) {
-  const [searchOpenInternal, setSearchOpenInternal] = useState(false);
-  const searchOpen = searchOpenProp ?? searchOpenInternal;
+  // V3.450 Instinct V3.449: internal search state was a second
+  // owner beside App — panel could show open while App read it
+  // closed (return button visible over an empty field, tool still
+  // armed). App is the only owner; no internal fallback state.
+  const searchOpen = searchOpenProp ?? false;
   const setSearchOpen = (v: boolean | ((prev: boolean) => boolean)) => {
     const next = typeof v === 'function' ? v(searchOpen) : v;
-    setSearchOpenInternal(next);
     onSearchOpenChange?.(next);
   };
   // V3.446 Instinct: crown press produced no visible result in
@@ -181,10 +183,8 @@ export function BuildDock({
     if (Date.now() - crownPointerAtRef.current < 700) return;
     onToggleKingdom();
   };
-  const [searchQueryInternal, setSearchQueryInternal] = useState('');
-  const searchQuery = searchQueryProp ?? searchQueryInternal;
+  const searchQuery = searchQueryProp ?? '';
   const setSearchQuery = (q: string) => {
-    setSearchQueryInternal(q);
     onSearchQueryChange?.(q);
   };
   // V3.443/V3.446: closing (Escape or picking a result) keeps the

@@ -38,20 +38,20 @@ const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 
 // 1. Return above dock stacking context.
-ok(app.includes('data-return-button="true"') && app.includes('z-[65]'),
+ok(app.includes('data-return-button="true"') && app.includes('z-[95]'),
   'return button above BuildDock z-[60] stacking context');
 ok(!app.includes('bottom-[calc(150px+env(safe-area-inset-bottom))] z-40'),
   'return button no longer z-40 under build sheet');
 
 // 2. Single search-open source.
 ok(app.includes('searchOpen={searchPanelOpen}') &&
-   app.includes("else if (lastPanel.kind === 'search') handleSetSearchOpen(true);") &&
+   app.includes('setSearchQuery(lastPanel.query);') &&
    app.includes('setSearchPanelOpen(false);'),
   'App owns search-open; return/Escape act on it directly');
 ok(!app.includes('searchOpenSignal') && !app.includes('searchCloseSignal') &&
    !dock.includes('searchOpenSignal') && !dock.includes('searchCloseSignal'),
   'no signal counters left to desync');
-ok(dock.includes('const searchOpen = searchOpenProp ?? searchOpenInternal;'),
+ok(dock.includes('const searchOpen = searchOpenProp ?? false;'),
   'BuildDock search is controlled by App');
 ok(dock.includes('keep the query — «ارجع: البحث»') &&
    dock.includes("aria-label=\"إغلاق البحث\" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}"),

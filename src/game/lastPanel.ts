@@ -1,4 +1,4 @@
-import type { ThemeCategory } from './types';
+import type { PalaceOfficeTab, ThemeCategory } from './types';
 import { STRINGS } from './strings';
 
 /**
@@ -23,7 +23,8 @@ export type LastPanel =
   | { kind: 'shared' }
   | { kind: 'worldmap' }
   | { kind: 'designs' }
-  | { kind: 'search' }
+  | { kind: 'search'; query: string }
+  | { kind: 'office'; tab: PalaceOfficeTab }
   | { kind: 'build'; category: ThemeCategory };
 
 export interface PanelOpenState {
@@ -43,6 +44,8 @@ export interface PanelOpenState {
   worldMapOpen?: boolean;
   designsOpen?: boolean;
   searchOpen?: boolean;
+  searchQuery?: string;
+  officeTab?: PalaceOfficeTab | null;
 }
 
 /**
@@ -77,7 +80,16 @@ export function panelJustClosed(
   if (prev.sharedOpen && !next.sharedOpen) return { kind: 'shared' };
   if (prev.worldMapOpen && !next.worldMapOpen) return { kind: 'worldmap' };
   if (prev.designsOpen && !next.designsOpen) return { kind: 'designs' };
-  if (prev.searchOpen && !next.searchOpen) return { kind: 'search' };
+  // V3.450 Instinct V3.449: return opened an empty field — the
+  // query snapshot travels inside the return target itself, so
+  // no second owner can empty it between close and return.
+  if (prev.searchOpen && !next.searchOpen)
+    return { kind: 'search', query: prev.searchQuery ?? '' };
+  // V3.450: palace offices (دواوين المملكة) is a large panel too —
+  // closing it registered no return. Tab switches are not closes;
+  // only leaving the overlay counts, remembering the exact tab.
+  if (prev.officeTab && !next.officeTab)
+    return { kind: 'office', tab: prev.officeTab };
   if (
     prev.openBuildCategory !== null &&
     next.openBuildCategory !== prev.openBuildCategory
@@ -103,6 +115,7 @@ export function lastPanelLabelAr(panel: LastPanel): string {
   if (panel.kind === 'worldmap') return 'خريطة العالم';
   if (panel.kind === 'designs') return 'متجر التصاميم';
   if (panel.kind === 'search') return 'البحث';
+  if (panel.kind === 'office') return 'دواوين المملكة';
   return STRINGS.categories[panel.category];
 }
 
@@ -128,5 +141,6 @@ export function sideReturnVisible(
   if (panel.kind === 'worldmap') return !open.worldMapOpen;
   if (panel.kind === 'designs') return !open.designsOpen;
   if (panel.kind === 'search') return !open.searchOpen;
+  if (panel.kind === 'office') return !open.officeTab;
   return open.openBuildCategory !== panel.category;
 }
