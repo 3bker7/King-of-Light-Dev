@@ -347,6 +347,7 @@ export const CURATED = [
   'tests/v3529-remaining-player-lines-test.ts',
   'tests/v3530-storage-calibration-lines-test.ts',
   'tests/v3531-jsx-lines-test.ts',
+  'tests/v3532-citizen-influence-card-test.ts',
 ];
 
 function allLegacy() {

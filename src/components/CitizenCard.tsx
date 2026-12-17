@@ -26,6 +26,7 @@ import { getInheritanceReceivedBy } from '../game/inheritance';
 import { citizenFoodNeedVarietyEffectView, citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
 import { citizenWageAmbitionView } from '../game/payroll';
 import { citizenOriginView } from '../game/citizenOrigin';
+import { computeCitizenInfluence } from '../game/people';
 import { DEFECTION_STAGE_AR } from '../game/defection';
 import { formatWorkplaceNameAr } from '../game/workplaceNaming';
 import {
@@ -783,6 +784,15 @@ export function CitizenCard({
               {personalityView.opinionBandAr} ({personalityView.opinionSignedText})
             </span>
           </div>
+
+          {registryCitizen && state && (
+            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EFE3C5] font-bold">
+              <span className="text-[#6F5C43]">نفوذه ووزن رأيه</span>
+              <span className="font-extrabold tabular-nums-latin text-[#4F3F2B]">
+                {Math.round(computeCitizenInfluence(registryCitizen, state.citizens))}/100
+              </span>
+            </div>
+          )}
 
           {needsView && (
             <div className="flex items-start gap-2 pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B]">
