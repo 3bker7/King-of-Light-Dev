@@ -3075,10 +3075,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const claimRefusalAr =
         action.type === 'CLAIM_GOAL_REWARD' && 'status' in recorded && recorded.status !== 'paid'
           ? recorded.status === 'already'
-            ? 'جائزة الهدف ده اتستلمت خلاص — مفيش استلام تاني، ومفيش حاجة اتغيرت.'
+            ? 'جائزة الهدف ده اتستلمت خلاص — مفيش استلام تاني،\nومفيش حاجة اتغيرت.'
             : recorded.status === 'expired'
-              ? 'جائزة الهدف ده انتهت فترتها قبل الاستلام — مفيش جائزة تستلمها منه دلوقتي.'
-              : 'الهدف ده لسه مكملش أو مش جاهز للاستلام دلوقتي — كمّله الأول وبعدين اضغط «استلم الجائزة».'
+              ? 'جائزة الهدف ده انتهت فترتها قبل الاستلام — مفيش\nجائزة تستلمها منه دلوقتي.'
+              : 'الهدف ده لسه مكملش أو مش جاهز للاستلام دلوقتي\n— كمّله الأول وبعدين اضغط «استلم الجائزة».'
           : null;
       let goals = recorded.goals; let reward = recorded.reward;
       let claimDeferred = false;
@@ -3120,7 +3120,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ledger: paidFlatGold > 0
           ? appendLedger(next.ledger, next.day, 'objective',
             paidFlatGold,
-            `خزينة المملكة ← منحة جائزة هدف من اللعبة: +${paidFlatGold} ذهب، من غير خصم من الخزينة`,
+            `خزينة المملكة ← منحة جائزة هدف من اللعبة:\n+${paidFlatGold} ذهب، من غير خصم من الخزينة`,
             paidFlatGold * SILVER_PER_GOLD)
           : next.ledger,
         ...(xpGranted ? { personalGoal: xpGranted.pg, level: (xpGranted.pg.level >= 2 ? 2 : next.level) as 1 | 2 } : {}),
@@ -3148,7 +3148,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           ...(paidFlatGold > 0
             ? [createToast(`منحة من اللعبة: +${paidFlatGold} ذهب لخزينة المملكة، من غير خصم منها`, 'info')] : []),
           ...(paidPerCitizenSilver > 0
-            ? [createToast(`منحة من اللعبة للمواطنين: +${paidPerCitizenSilver} فضة لكل مواطن، من غير خصم من الخزينة`, 'info')] : []),
+            ? [createToast(`منحة من اللعبة للمواطنين: +${paidPerCitizenSilver} فضة لكل مواطن،\nمن غير خصم من الخزينة`, 'info')] : []),
           ...(goalXp > 0 ? [createToast(xpGranted && xpGranted.levelsGained > 0
             ? `+${goalXp} خبرة من أهدافك — فتح المستوى ${xpGranted.pg.level}`
             : `+${goalXp} خبرة من أهدافك نحو المستوى ${(xpGranted?.pg.level ?? 1) + 1}`, 'success')] : []),
@@ -4619,7 +4619,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast('ما اتبناش كوبري — ضغطتك ما وقعتش على قطعة أرض. الكوبري يتعمل في أي مكان فاضي، يابس أو بحر.', 'warning', undefined, 'action-refusal'),
+            createToast('ما اتبناش كوبري — ضغطتك ما وقعتش على قطعة\nأرض. الكوبري يتعمل في أي مكان فاضي،\nيابس أو بحر.', 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -4668,7 +4668,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           // V3.397: success names plot and exact cost, never merges.
           createToast((verdict.joinsBridgeIds?.length ?? 0) > 0
-            ? `اتبنى ${def.nameAr} في أرض (${cube.row + 1}،${cube.col + 1}) بـ${def.cost} ذهب واتصل بالكوبري المجاور كهيكل واحد — الناس هتعبر عليه`
+            ? `اتبنى ${def.nameAr} في أرض (${cube.row + 1}،${cube.col + 1})\nبـ${def.cost} ذهب واتصل بالكوبري المجاور كهيكل واحد — الناس\nهتعبر عليه`
             : `اتبنى ${def.nameAr} في أرض (${cube.row + 1}،${cube.col + 1}) بـ${def.cost} ذهب — الناس هتعبر عليه`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('build'),
@@ -4697,7 +4697,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         bridges,
         toasts: appendToasts(state.toasts, [
           createToast(split
-            ? 'اتهدت قطعة الكوبري دي — الكوبري انفصل لجزئين، وكل جزء واقف لوحده'
+            ? 'اتهدت قطعة الكوبري دي — الكوبري انفصل لجزئين،\nوكل جزء واقف لوحده'
             : `اتهد الكوبري في أرض (صف ${cube.row + 1}، عمود ${cube.col + 1}) — مفيش خصم`,
           'success', undefined, 'action-success')]),
         pendingAudioCue: makeCue('build') };
@@ -4711,7 +4711,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              'ما اتبناش حاجة — ضغطتك ما وقعتش على قطعة أرض. انقر قطعة من أرضك لوضع المبنى.',
+              'ما اتبناش حاجة — ضغطتك ما وقعتش على قطعة\nأرض. انقر قطعة من أرضك لوضع المبنى.',
               'warning',
               undefined,
               'placement-refusal'
@@ -4928,7 +4928,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              'ما اتبناش حاجة — ضغطتك ما وقعتش على قطعة أرض. انقر قطعة من أرضك لوضع المبنى.',
+              'ما اتبناش حاجة — ضغطتك ما وقعتش على قطعة\nأرض. انقر قطعة من أرضك لوضع المبنى.',
               'warning',
               undefined,
               'placement-refusal'
@@ -5254,7 +5254,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           bridges,
           toasts: appendToasts(state.toasts, [
             createToast(after > before
-              ? 'اتهدت قطعة الكوبري دي — الكوبري انفصل لجزئين، وكل جزء واقف لوحده'
+              ? 'اتهدت قطعة الكوبري دي — الكوبري انفصل لجزئين،\nوكل جزء واقف لوحده'
               : 'اتهدت قطعة الكوبري دي', 'success', undefined, 'action-success'),
           ]),
           pendingAudioCue: makeCue('build'),
@@ -5262,13 +5262,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
       if (cube.owner !== 'player') {
         return refuseDemolish(
-          'ما اتهدش حاجة — الأرض دي مش ملكك، والهدم على أرضك بس.'
+          'ما اتهدش حاجة — الأرض دي مش ملكك،\nوالهدم على أرضك بس.'
         );
       }
       // Element 5.2 & H5: Crown cannot demolish or confiscate private property or collateral
       if (typeof cube.privateOwnerId === 'number') {
         return refuseDemolish(
-          'ما اتهدش حاجة — دي ملكية خاصة لمواطن، والتاج ما بيهدش ملك الناس.'
+          'ما اتهدش حاجة — دي ملكية خاصة لمواطن،\nوالتاج ما بيهدش ملك الناس.'
         );
       }
       if (cube.collateralLoanId != null) {
@@ -5278,7 +5278,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
       if (action.slot === 0 && cube.themeId && THEMES[cube.themeId].nonDemolishable) {
         return refuseDemolish(
-          'ما اتهدش حاجة — المبنى ده من مباني التاج اللي ما بتتهدش.'
+          'ما اتهدش حاجة — المبنى ده من مباني التاج\nاللي ما بتتهدش.'
         );
       }
       // V5 Prompt 11: a cemetery plot holding graves can never be
@@ -5380,10 +5380,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           : cube.owner === 'player'
             ? 'ما اتشرتش أرض — الأرض دي ملكك أصلًا.'
             : cube.owner === 'bank'
-              ? 'ما اتشرتش أرض — الأرض دي عند بنك الشعب، استردها من البنك مش بالشراء.'
+              ? 'ما اتشرتش أرض — الأرض دي عند بنك الشعب،\nاستردها من البنك مش بالشراء.'
               : cube.isVillage
-                ? 'ما اتشرتش أرض — دي أرض قرية، القرى بتنضم بالسمعة والمجاورة مش بالشراء.'
-                : 'ما اتشرتش أرض — الشراء للأرض المحايدة المجاورة لأرضك بس، قرّب حدودك الأول.';
+                ? 'ما اتشرتش أرض — دي أرض قرية،\nالقرى بتنضم بالسمعة والمجاورة مش بالشراء.'
+                : 'ما اتشرتش أرض — الشراء للأرض المحايدة المجاورة لأرضك\nبس، قرّب حدودك الأول.';
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
@@ -5533,7 +5533,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (!Array.isArray(action.cubeIds) || action.cubeIds.length === 0) {
         // V3.388: confirming with nothing selected answers by name.
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast('ما اخترتش أرض للشراء المتعدد — اختر أرض واحدة على الأقل وبعدين أكّد', 'warning', undefined, 'action-refusal'),
+          createToast('ما اخترتش أرض للشراء المتعدد — اختر أرض واحدة\nعلى الأقل وبعدين أكّد', 'warning', undefined, 'action-refusal'),
         ]), pendingAudioCue: makeCue('error') };
       }
 
@@ -5608,7 +5608,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       if (bought.length === 0 && skipped.length === 0) {
         return { ...current, toasts: appendToasts(current.toasts, [
-          createToast('ما فيش أرض جديدة في اختيارك للشراء المتعدد — مفيش حاجة اتخصمت', 'warning', undefined, 'action-refusal'),
+          createToast('ما فيش أرض جديدة في اختيارك للشراء المتعدد —\nمفيش حاجة اتخصمت', 'warning', undefined, 'action-refusal'),
         ]), pendingAudioCue: makeCue('error') };
       }
 
@@ -5665,7 +5665,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              'البورصة تفتح في المستوى 2 — البيع والشراء مش متاحين لسه، ومفيش حاجة اتخصمت.',
+              'البورصة تفتح في المستوى 2 — البيع والشراء مش\nمتاحين لسه، ومفيش حاجة اتخصمت.',
               'warning', undefined, 'trade-refusal'
             ),
           ]),
@@ -5693,9 +5693,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // trade. Name the resource; kind below never dedupes.
       const partialResName = nameOrFallbackAr(STRINGS.resources[action.resource], 'resource');
       const partialNotice = result.palaceLimited
-        ? `باع ${result.tradedQty} من ${result.requestedQty} ${partialResName} — صندوق قصر الشعب لا يملك أكثر من ذلك`
+        ? `باع ${result.tradedQty} من ${result.requestedQty} ${partialResName} — صندوق قصر الشعب\nلا يملك أكثر من ذلك`
         : result.storageLimited
-          ? `اشترى ${result.tradedQty} من ${result.requestedQty} ${partialResName} — مكان تخزين السلعة في المخزن المركزي لا يكفي أكثر من ذلك`
+          ? `اشترى ${result.tradedQty} من ${result.requestedQty} ${partialResName} — مكان تخزين السلعة\nفي المخزن المركزي لا يكفي أكثر من ذلك`
           : null;
 
       if (result.tradedQty <= 0) {
@@ -5715,16 +5715,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           Math.floor(action.maxQuantityCap) <= 0;
         let zeroReason: string;
         if (!qtyValid) {
-          zeroReason = `ما تمتش الصفقة — الكمية صفر، اختر كمية أكبر من صفر من ${resName0}، ومفيش حاجة اتخصمت.`;
+          zeroReason = `ما تمتش الصفقة — الكمية صفر،\nاختر كمية أكبر من صفر من ${resName0} ،\nومفيش حاجة اتخصمت.`;
         } else if (capZero) {
-          zeroReason = `ما تمتش الصفقة — الحد المسموح لصفقة ${resName0} دي صفر، ومفيش حاجة اتخصمت.`;
+          zeroReason = `ما تمتش الصفقة — الحد المسموح لصفقة ${resName0} دي\nصفر، ومفيش حاجة اتخصمت.`;
         } else if (action.side === 'sell' && Math.floor(state.warehouse[action.resource] ?? 0) <= 0) {
-          zeroReason = `ما اتباعش حاجة — مخزنك المركزي مفيهوش ${resName0} أصلًا، ومفيش حاجة اتخصمت.`;
+          zeroReason = `ما اتباعش حاجة — مخزنك المركزي مفيهوش ${resName0} أصلًا،\nومفيش حاجة اتخصمت.`;
         } else if (action.side === 'buy' && getStorageHeadroom(state.cubes, state.warehouse, action.resource) <= 0) {
-          zeroReason = `ما اتشراش حاجة — مكان تخزين ${resName0} في المخزن المركزي مليان، ومفيش حاجة اتخصمت.`;
+          zeroReason = `ما اتشراش حاجة — مكان تخزين ${resName0} في المخزن\nالمركزي مليان، ومفيش حاجة اتخصمت.`;
         } else if (action.side === 'buy') {
           const unitPrice = getEffectiveBuyPrice(state.prices[action.resource], state.cubes);
-          zeroReason = `ما اتشراش حاجة — خزينتك ما تكفيش تمن وحدة واحدة من ${resName0} (${unitPrice} فضة)، ومفيش حاجة اتخصمت.`;
+          zeroReason = `ما اتشراش حاجة — خزينتك ما تكفيش تمن وحدة\nواحدة من ${resName0} (${unitPrice} فضة)،\nومفيش حاجة اتخصمت.`;
         } else {
           zeroReason = `ما تمتش صفقة ${resName0} — ومفيش حاجة اتخصمت ولا اتنقلت.`;
         }
@@ -5758,7 +5758,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             ...state,
             toasts: appendToasts(state.toasts, [
               createToast(
-                'ما تمتش الصفقة — تحويل الفضة ما اكتملش، ومفيش حاجة اتخصمت ولا اتنقلت.',
+                'ما تمتش الصفقة — تحويل الفضة ما اكتملش،\nومفيش حاجة اتخصمت ولا اتنقلت.',
                 'warning', undefined, 'trade-refusal'
               ),
             ]),
@@ -5884,7 +5884,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              'البورصة تفتح في المستوى 2 — الشراء الفوري مش متاح لسه، ومفيش حاجة اتخصمت.',
+              'البورصة تفتح في المستوى 2 — الشراء الفوري مش\nمتاح لسه، ومفيش حاجة اتخصمت.',
               'warning', undefined, 'trade-refusal'
             ),
           ]),
@@ -5924,10 +5924,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         const wanted = requested.filter((entry) => entry.cleaned > 0);
         const reason =
           wanted.length === 0
-            ? 'ما اتشراش حاجة — قائمة الخامات فاضية أو كمياتها صفر، اختر خامة وكمية أكبر من صفر، ومفيش حاجة اتخصمت.'
+            ? 'ما اتشراش حاجة — قائمة الخامات فاضية أو كمياتها\nصفر، اختر خامة وكمية أكبر من صفر،\nومفيش حاجة اتخصمت.'
             : `ما اتشراش حاجة — مكان تخزين ${wanted
                 .map((entry) => nameOrFallbackAr(STRINGS.resources[entry.res], 'resource'))
-                .join(' و')} في المخزن المركزي مليان، ومفيش حاجة اتخصمت.`;
+                .join(' و')} في المخزن\nالمركزي مليان، ومفيش حاجة اتخصمت.`;
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
@@ -5953,7 +5953,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              'ما اتشراش حاجة — سعر الخامات دي صفر دلوقتي، ومفيش حاجة اتخصمت ولا اتنقلت.',
+              'ما اتشراش حاجة — سعر الخامات دي صفر دلوقتي،\nومفيش حاجة اتخصمت ولا اتنقلت.',
               'warning', undefined, 'trade-refusal'
             ),
           ]),
@@ -6012,7 +6012,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               createToast(
                 `اتشرى الباقي، لكن ${droppedFull
                   .map((entry) => nameOrFallbackAr(STRINGS.resources[entry.res], 'resource'))
-                  .join(' و')} ما اتشراش — مكان تخزينه في المخزن المركزي مليان.`,
+                  .join(' و')} ما اتشراش — مكان تخزينه\nفي المخزن المركزي مليان.`,
                 'warning', undefined, 'trade-refusal'
               ),
             ]),
@@ -6059,7 +6059,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           return {
             ...state,
             toasts: appendToasts(state.toasts, [
-              createToast('طلب الأرض ده مش قائم دلوقتي — يمكن اتحسم قبل كده أو اتشال. مفيش حاجة اتغيرت.', 'warning', undefined, 'action-refusal'),
+              createToast('طلب الأرض ده مش قائم دلوقتي — يمكن اتحسم\nقبل كده أو اتشال. مفيش حاجة اتغيرت.', 'warning', undefined, 'action-refusal'),
             ]),
             pendingAudioCue: makeCue('error'),
           };
@@ -6112,7 +6112,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             labelAr: 'الموافقة على بيع أرض لمواطن',
             projectedAr:
               res.grantPaid > 0
-                ? `تمويل استثمار ${res.grantPaid} ذهب (${res.contract?.kind === 'rich_musharaka' ? 'من شريك غني، الخزينة صفر' : 'يُسدد للخزينة'}) وإيراد أرض +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`
+                ? `تمويل استثمار ${res.grantPaid} ذهب\n(${res.contract?.kind === 'rich_musharaka' ? 'من شريك غني، الخزينة صفر' : 'يُسدد للخزينة'})\nإيراد أرض +${saleAmount} ذهب\nضريبة أعمال 10% مستقبلاً`
                 : `إيراد فوري +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`,
             projectedValue: saleAmount - res.grantPaid,
           })
@@ -6126,7 +6126,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const toastMsg = res.approved
         ? res.grantPaid > 0
-          ? `مُوّل الاستثمار (${res.grantPaid} ذهب، ${res.contract?.kind === 'qard_hasan' ? 'قرض حسن يُسدد أصله' : res.contract?.kind === 'istisna' ? 'استصناع بثمن مؤجل معلن' : 'شراكة في الربح الحقيقي'}) وبيعت الأرض (+${res.ledgerItem?.amount ?? 0} ذهب) — مشروعه يبدأ`
+          ? `مُوّل الاستثمار (${res.grantPaid} ذهب،\n${res.contract?.kind === 'qard_hasan' ? 'قرض حسن يُسدد أصله' : res.contract?.kind === 'istisna' ? 'استصناع بثمن مؤجل معلن' : 'شراكة في الربح الحقيقي'}\n) وبيعت الأرض (+${res.ledgerItem?.amount ?? 0} ذهب) — مشروعه\nيبدأ`
           : `تم بيع الأرض بنجاح (+${res.ledgerItem?.amount ?? 0} ذهب)`
         : 'تم رفض طلب شراء الأرض';
 
@@ -6236,7 +6236,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextOfferId,
         });
         ok = res.ok;
-        if (res.ok && res.offer) toastAr = `سُجّل عرض ${citizenName(res.offer.sellerId)} لبيع نصيب ${offerLine(res.offer)} — للورثة الشركاء حق الشفعة حتى نهاية الشهر`;
+        if (res.ok && res.offer) toastAr = `سُجّل عرض ${citizenName(res.offer.sellerId)} لبيع نصيب ${offerLine(res.offer)} — للورثة الشركاء\nحق الشفعة حتى نهاية الشهر`;
         else if (!res.ok) reasonAr = res.reasonAr;
       } else if (action.type === 'ACCEPT_SHARE_OFFER') {
         const res = acceptShareOffer(
@@ -6249,7 +6249,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ledgerItem = res.ledgerItem;
           toastAr = standingOffer
             ? res.collapsedToCitizenId !== undefined
-              ? `اشترى ${citizenName(action.buyerId)} نصيب ${offerLine(standingOffer)} من ${citizenName(standingOffer.sellerId)} بعقد فوري — اكتمل النصيب وعاد الأصل ملكًا كاملًا ل${citizenName(res.collapsedToCitizenId)}`
+              ? `اشترى ${citizenName(action.buyerId)} نصيب ${offerLine(standingOffer)} من ${citizenName(standingOffer.sellerId)} بعقد فوري —\nاكتمل النصيب وعاد الأصل ملكًا كاملًا ل${citizenName(res.collapsedToCitizenId)}`
               : `اشترى ${citizenName(action.buyerId)} نصيب ${offerLine(standingOffer)} من ${citizenName(standingOffer.sellerId)} بعقد فوري`
             : 'تم شراء النصيب بعقد فوري';
         } else reasonAr = res.reasonAr;
@@ -6312,7 +6312,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             month: state.totalMonths,
             kind: 'loan_taken',
             labelAr: `قرض حسن من قصر الشعب (${newLoan.principal} ذهب)`,
-            projectedAr: `سيولة +${newLoan.principal} ذهب، يُردّ أصله فقط ${newLoan.repayable} ذهب على ${newLoan.termMonths} أشهر بلا أي زيادة`,
+            projectedAr: `سيولة +${newLoan.principal} ذهب، يُردّ أصله فقط ${newLoan.repayable} ذهب على\n${newLoan.termMonths} أشهر بلا أي زيادة`,
             projectedValue: newLoan.principal,
           })
         : res.state.decrees;
@@ -6322,7 +6322,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(res.state.toasts, [
           // V3.399: bank successes name amount/plot, never merge.
           createToast(newLoan
-            ? `تم استلام القرض الحسن ${newLoan.principal} ذهب من قصر الشعب — يُردّ أصله على ${newLoan.termMonths} أشهر بلا زيادة`
+            ? `تم استلام القرض الحسن ${newLoan.principal} ذهب من قصر الشعب\n— يُردّ أصله على ${newLoan.termMonths} أشهر بلا زيادة`
             : 'تم استلام القرض الحسن من قصر الشعب بنجاح', 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('trade'),
@@ -6399,7 +6399,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const updated = {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
-          createToast('تم تفعيل استصناع البناء — بنك الشعب سيستصنع المباني عند نقص الخزينة والصمام ويبيعها للملك بثمن مؤجل معلن', 'success', undefined, 'action-success'),
+          createToast('تم تفعيل استصناع البناء — بنك الشعب سيستصنع المباني\nعند نقص الخزينة والصمام ويبيعها للملك بثمن مؤجل معلن', 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('trade'),
       };
@@ -6457,7 +6457,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       });
       if (action.mode !== 'daily' && action.mode !== 'monthly') {
         return decreeRefusal(
-          'ما اتغيرش نظام الرواتب — الاختيار ده مش نظام رواتب معروف، اختر اليومي أو الشهري.'
+          'ما اتغيرش نظام الرواتب — الاختيار ده مش نظام\nرواتب معروف، اختر اليومي أو الشهري.'
         );
       }
       if (!current.choiceMade) {
@@ -6492,7 +6492,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           },
           toasts: appendToasts(state.toasts, [
             createToast(
-              `اتسجل اختيار نظام الرواتب ${modeAr(action.mode)} — يبدأ من أول الشهر القادم، وحتى يبدأ يعمل النظام ${modeAr(current.mode)}.`,
+              `اتسجل اختيار نظام الرواتب ${modeAr(action.mode)} — يبدأ من أول\nالشهر القادم، وحتى يبدأ يعمل النظام ${modeAr(current.mode)} .`,
               'success', undefined, 'action-success'
             ),
           ]),
@@ -6501,7 +6501,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
       if (state.totalMonths < current.lockedUntilMonth) {
         return decreeRefusal(
-          `ما اتبدلش نظام الرواتب — الاختيار مقفل حتى شهر ${current.lockedUntilMonth}، والنظام ${modeAr(current.mode)} شغال زي ما هو.`
+          `ما اتبدلش نظام الرواتب — الاختيار مقفل حتى شهر\n${current.lockedUntilMonth} ، والنظام ${modeAr(current.mode)} شغال زي ما هو.`
         );
       }
       if (action.mode === current.mode) {
@@ -6525,7 +6525,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
       if (current.pendingMode === action.mode) {
         return decreeRefusal(
-          `التبديل إلى نظام الرواتب ${modeAr(action.mode)} مسجل أصلًا ويبدأ من أول الشهر القادم — مفيش تغيير جديد.`
+          `التبديل إلى نظام الرواتب ${modeAr(action.mode)} مسجل أصلًا ويبدأ من\nأول الشهر القادم — مفيش تغيير جديد.`
         );
       }
       return {
@@ -6537,7 +6537,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         },
         toasts: appendToasts(state.toasts, [
           createToast(
-            `اتسجل التبديل إلى نظام الرواتب ${modeAr(action.mode)} — يبدأ من أول الشهر القادم ويقفل لثلاثة شهور من بدء سريانه.`,
+            `اتسجل التبديل إلى نظام الرواتب ${modeAr(action.mode)} — يبدأ من\nأول الشهر القادم ويقفل لثلاثة شهور من بدء سريانه.`,
             'success', undefined, 'action-success'
           ),
         ]),
@@ -6568,12 +6568,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       });
       if (amount < MINIMUM_WAGE_DECREE_MIN) {
         return wageRefusal(
-          `ما اتغيرش الحد الأدنى للأجور — أقل حد مسموح ${MINIMUM_WAGE_DECREE_MIN} ذهب، والحد الحالي ${currentFloor} ذهب زي ما هو.`
+          `ما اتغيرش الحد الأدنى للأجور — أقل حد مسموح\n${MINIMUM_WAGE_DECREE_MIN} ذهب، والحد الحالي ${currentFloor} ذهب زي ما هو.`
         );
       }
       if (amount > MINIMUM_WAGE_DECREE_MAX) {
         return wageRefusal(
-          `ما اتغيرش الحد الأدنى للأجور — أكبر حد مسموح ${MINIMUM_WAGE_DECREE_MAX} ذهب، والحد الحالي ${currentFloor} ذهب زي ما هو.`
+          `ما اتغيرش الحد الأدنى للأجور — أكبر حد مسموح\n${MINIMUM_WAGE_DECREE_MAX} ذهب، والحد الحالي ${currentFloor} ذهب زي ما هو.`
         );
       }
       if (amount === currentFloor) {
@@ -6583,7 +6583,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
       if (amount < currentFloor) {
         return wageRefusal(
-          `ما اتخفضش الحد الأدنى للأجور — المرسوم يرفعه بس، والحد الحالي ${currentFloor} ذهب زي ما هو.`
+          `ما اتخفضش الحد الأدنى للأجور — المرسوم يرفعه بس،\nوالحد الحالي ${currentFloor} ذهب زي ما هو.`
         );
       }
       return {
@@ -6972,7 +6972,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (idx < 0) return refusePasture('الأرض دي مش موجودة في مملكتك — اختر مرعى من أرضك');
       const cube = state.cubes[idx];
       if (cube.owner !== 'player') {
-        return refusePasture('الأرض دي مش بتاعتك — تحويل القطيع بيحصل في مراعي مملكتك بس');
+        return refusePasture('الأرض دي مش بتاعتك — تحويل القطيع بيحصل في\nمراعي مملكتك بس');
       }
       if (cube.themeId !== 'pasture' && cube.secondThemeId !== 'pasture') {
         return refusePasture('المبنى ده مش مرعى — تحويل القطيع بيحصل في المرعى بس');
@@ -7120,7 +7120,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               id: `closure-owner-${state.totalMonths}-${cube.id}`,
               month: state.totalMonths,
               office: 'labor',
-              textAr: `أُغلق مشروع ${owner?.name ?? 'مواطن'} بطلب المالك — بيعت بضاعته بسعر الجملة (${sale.saleTotal} ذهب) وسُددت أجوره المتأخرة أولاً (${sale.debtsPaid} ذهب)`,
+              textAr: `أُغلق مشروع ${owner?.name ?? 'مواطن'} بطلب المالك — بيعت بضاعته\nبسعر الجملة (${sale.saleTotal} ذهب) وسُددت أجوره المتأخرة أولاً (${sale.debtsPaid}\nذهب)`,
               status: 'unread',
             },
           ],
@@ -7779,7 +7779,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // V3.381: never silent — a ready reward blocks choosing by name.
       if (pg.readyClaim) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast(`جائزة هدفك الشخصي جاهزة (${pg.chosen?.labelAr ?? 'هدفك الحالي'}) — استلمها الأول وبعدين اختر هدفك التالي`, 'warning', undefined, 'personal-goal-refusal'),
+          createToast(`جائزة هدفك الشخصي جاهزة (${pg.chosen?.labelAr ?? 'هدفك الحالي'}) —\nاستلمها الأول وبعدين اختر هدفك التالي`, 'warning', undefined, 'personal-goal-refusal'),
         ]) };
       }
       const choice = personalGoalChoices(state).find(
@@ -7787,7 +7787,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       );
       if (!choice) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast('الهدف ده مش من اختيارات مستواك الحالي — اختر من الأهداف المعروضة قدامك', 'warning', undefined, 'personal-goal-refusal'),
+          createToast('الهدف ده مش من اختيارات مستواك الحالي — اختر\nمن الأهداف المعروضة قدامك', 'warning', undefined, 'personal-goal-refusal'),
         ]) };
       }
       return {
@@ -7803,7 +7803,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           },
         },
         toasts: appendToasts(state.toasts, [
-          createToast(`هدفك الشخصي للمستوى ${pg.level}: ${choice.labelAr} — اختياري، ويمكنك تغييره أو تأجيله في أي وقت`, 'success', undefined, 'action-success'),
+          createToast(`هدفك الشخصي للمستوى ${pg.level} :\n${choice.labelAr} — اختياري، ويمكنك تغييره أو تأجيله في أي\nوقت`, 'success', undefined, 'action-success'),
         ]),
       };
     }
@@ -7820,7 +7820,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
       if (!pg.chosen && pg.deferred) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast('هدفك الشخصي مؤجل أصلًا — العب بحرية واختر هدف وقت ما تحب', 'warning', undefined, 'personal-goal-refusal'),
+          createToast('هدفك الشخصي مؤجل أصلًا — العب بحرية واختر هدف\nوقت ما تحب', 'warning', undefined, 'personal-goal-refusal'),
         ]) };
       }
       return {
@@ -7839,8 +7839,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(
             pg.chosen
-              ? `أجّلت هدفك الشخصي (${pg.chosen.labelAr}) — العب بحرية واختر هدف تاني وقت ما تحب`
-              : 'أجّلت اختيار هدف شخصي — العب بحرية واختر هدف وقت ما تحب',
+              ? `أجّلت هدفك الشخصي (${pg.chosen.labelAr}) — العب بحرية واختر هدف\nتاني وقت ما تحب`
+              : 'أجّلت اختيار هدف شخصي — العب بحرية واختر هدف\nوقت ما تحب',
             'success', undefined, 'action-success'
           ),
         ]),
@@ -7858,13 +7858,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // with the real current progress; nothing is granted or lost.
       if (!pg.chosen) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast('مفيش هدف شخصي مختار دلوقتي — اختر هدف الأول وبعدين استلم جائزته لما يكمل', 'warning', undefined, 'personal-goal-refusal'),
+          createToast('مفيش هدف شخصي مختار دلوقتي — اختر هدف الأول\nوبعدين استلم جائزته لما يكمل', 'warning', undefined, 'personal-goal-refusal'),
         ]) };
       }
       if (!pg.readyClaim) {
         const current = personalGoalMetric(state, pg.chosen.category);
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast(`هدفك الشخصي لسه مكملش (${pg.chosen.labelAr}) — وصلت ${current} من ${pg.chosen.target}، كمّل وبعدين استلم الجائزة`, 'warning', undefined, 'personal-goal-refusal'),
+          createToast(`هدفك الشخصي لسه مكملش (${pg.chosen.labelAr}) — وصلت ${current} من\n${pg.chosen.target} ، كمّل وبعدين استلم الجائزة`, 'warning', undefined, 'personal-goal-refusal'),
         ]) };
       }
       const xpGain = pg.chosen.xp ?? personalGoalXp(pg.chosen);
@@ -7887,8 +7887,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(
             granted.levelsGained > 0
-              ? `استلمت جائزة هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة وفتح المستوى ${granted.pg.level}، اختر هدفك التالي أو العب بحرية`
-              : `استلمت جائزة هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة نحو المستوى ${granted.pg.level + 1}، اختر هدفك التالي أو العب بحرية`,
+              ? `استلمت جائزة هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة وفتح\nالمستوى ${granted.pg.level} ، اختر هدفك التالي أو العب بحرية`
+              : `استلمت جائزة هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة نحو\nالمستوى ${granted.pg.level + 1} ، اختر هدفك التالي أو العب بحرية`,
             'success', undefined, 'action-success'
           ),
         ]),
@@ -7919,7 +7919,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       });
       if (tx.moved !== obj.rewardGold) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast('قصر الشعب مش مكفي جائزة الهدف دلوقتي — الجائزة لسه قابلة للاستلام', 'info', undefined, 'action-refusal'),
+          createToast('قصر الشعب مش مكفي جائزة الهدف دلوقتي — الجائزة\nلسه قابلة للاستلام', 'info', undefined, 'action-refusal'),
         ]) };
       }
       return {
