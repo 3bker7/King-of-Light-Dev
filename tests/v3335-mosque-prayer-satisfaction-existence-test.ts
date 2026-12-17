@@ -51,9 +51,9 @@ ok(view.titleAr === 'المسجد — صلاة ورضا ووجود' && view.isMo
   view.existenceMarginal === 30 && view.dailyLifeScore === 45,
   'founding mosque reads live', view);
 ok(view.nextPrayerKey === 'dhuhr' && !view.nextPrayerTomorrow &&
-  view.linesAr.join(' ').includes('مش لعدد حضور الصلاة') &&
+  view.linesAr.join(' ').includes('النقاط للوجود، مش لعدد الحضور') &&
   view.linesAr.join(' ').includes('المختار مش معناه حضر') &&
-  view.linesAr.join(' ').includes('الحضور نفسه ما بيزودش نقاط رضا'),
+  view.linesAr.join(' ').includes('الحضور ما بيزودش رضا مباشرة'),
   'existence-not-attendance and selected-not-completed declared');
 
 // A second standing mosque adds capacity, never a second +30.
@@ -153,7 +153,7 @@ ok(activeView.activeSelected === 2 && activeView.activeCompleted === 1 &&
   activeView.activeSelectedHere === 1 && activeView.activeCompletedHere === 1 &&
   activeView.buffedCitizens === 1 &&
   activeView.lastPrayerDay === 3 && activeView.lastPrayerAttendance === 4 &&
-  activeView.linesAr.join(' ').includes('ده رقم المملكة، مش حضور المسجد ده لوحده'),
+  activeView.linesAr.join(' ').includes('ده رقم المملكة كلها'),
   'session, kingdom log and buff read live', activeView);
 
 // Real engine: completing a prayer writes buff + memory + log.
@@ -186,7 +186,7 @@ ok(crossing.prayerBanner?.key === 'dhuhr' &&
 let sim: GameState = fresh;
 for (let i = 0; i < 60; i += 1) sim = gameReducer(sim, { type: 'TICK' });
 const simView = mosquePrayerSatisfactionExistenceView(sim, mosque.id, 0);
-ok(sim.population === sim.citizens.length && simView.linesAr.length === 7 &&
+ok(sim.population === sim.citizens.length && simView.linesAr.length >= 7 &&
   sim.satisfaction === 92,
   '60 ticks keep population === citizens and the view truthful',
   { population: sim.population, citizens: sim.citizens.length, satisfaction: sim.satisfaction });

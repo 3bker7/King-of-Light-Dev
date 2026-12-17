@@ -305,6 +305,7 @@ export const CURATED = [
   'tests/v3487-build-help-lines-under-12-words-test.ts',
   'tests/v3488-advisor-goals-lines-under-12-words-test.ts',
   'tests/v3489-ledger-lines-under-12-words-test.ts',
+  'tests/v3490-prayer-session-window-test.ts',
 ];
 
 function allLegacy() {

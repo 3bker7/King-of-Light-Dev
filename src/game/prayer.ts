@@ -17,7 +17,12 @@ export const MOSQUE_CAPACITY_PER_BUILDING = 24;
 export const PRAYER_EFFICIENCY_BONUS = 0.28;
 export const PRAYER_BUFF_DURATION_MINUTES = 60;
 export const PRAYER_DURATION_MINUTES = 1;
-export const PRAYER_SESSION_MAX_MINUTES = 5;
+// V3.490 Instinct live: 5 game-minutes (12.5 real seconds) was
+// shorter than the walk itself (one land cell ~5 real seconds at
+// walk speed, plus 1 game-minute praying) — selected worshippers
+// 2+ cells away never completed, log stayed 0, no memory/mood.
+// 30 game-minutes is a real congregation window.
+export const PRAYER_SESSION_MAX_MINUTES = 30;
 
 export const PRAYER_NAMES_AR: Record<PrayerKey, string> = {
   fajr: 'الفجر',
