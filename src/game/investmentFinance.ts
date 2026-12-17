@@ -513,7 +513,11 @@ export function settleInvestmentContractsMonth(input: {
 } {
   let gold = clean(input.gold);
   const wealthById = new Map<number, number>();
-  for (const c of input.citizens) wealthById.set(c.id, clean(c.wealth));
+  const silverById = new Map<number, number>();
+  for (const c of input.citizens) {
+    wealthById.set(c.id, clean(c.wealth));
+    silverById.set(c.id, clean(c.wageSilver));
+  }
   const cubeById = new Map<number, Cube>();
   for (const c of input.cubes) cubeById.set(c.id, c);
   const ledgerItems: FinanceLedgerItem[] = [];
@@ -526,7 +530,13 @@ export function settleInvestmentContractsMonth(input: {
     const founderWealth = wealthById.get(contract.founderId);
     if (founderWealth === undefined) return contract;
     const reserve = clean(input.reserveByCitizen.get(contract.founderId) ?? 0);
-    const payableCash = Math.max(0, founderWealth - reserve);
+    // V3.502: settlement reads the same capped purse eligibility
+    // judged (purseGold) — silver fraction never pays a whole gold
+    // installment, forged silver never creates one.
+    const payableCash = Math.max(
+      0,
+      purseGold({ wealth: founderWealth, wageSilver: silverById.get(contract.founderId) ?? 0 }) - reserve
+    );
     const isMusharaka =
       contract.kind === 'musharaka' || contract.kind === 'rich_musharaka';
     // V3.500 dead-project law: failed construction returns the plot

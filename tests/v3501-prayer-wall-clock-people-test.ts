@@ -22,7 +22,7 @@ let fails = 0;
 const ok = (n: string, c: boolean, d = '') => {
   if (!c) { fails++; console.log('FAIL', n, d); } else console.log('ok', n, d);
 };
-ok('version V3.501', GAME_VERSION === 'V3.501', GAME_VERSION);
+ok('version >=V3.501', parseFloat(GAME_VERSION.slice(1)) >= 3.501, GAME_VERSION);
 
 // Pure planner: wall time preserved in <=0.1 chunks, capped 2s.
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);

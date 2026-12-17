@@ -1,6 +1,6 @@
 {
- "version": "V3.501",
- "digest": "8f444c95805018e1fa75434b850fa64baf6d5907bb4c62fcf0bffea229eee185",
+ "version": "V3.502",
+ "digest": "aa27e2831f5e56637fbb7aea33de420c0574cbab2331cf1ed7c29400ded62a09",
  "files": [
   {
    "path": "index.html",
@@ -984,7 +984,7 @@
   },
   {
    "path": "src/game/investmentFinance.ts",
-   "sha256": "bfaf7ad9874145c49ab4ddcef03d2138a5573eb3a5eb2713c43a2e823bf9a9f0"
+   "sha256": "aee8d080bcf644b3d3f191adf9389ef9cde5abfbf076e78af372b7fcaee7b29b"
   },
   {
    "path": "src/game/inviteView.ts",
@@ -1256,7 +1256,7 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "76ca35ff0c9020336649e20cfb1dd31196aeb60a7f9d8a4d238a20728ab03844"
+   "sha256": "182bfc02061f2715fd3c22aa0518de2a6a57cefadbb87c9e2d4e4fcf4061f313"
   },
   {
    "path": "src/game/production.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4a5fd3fa407a6b6261d78b22915950feb9724721dced99c84fcb636f8a8e775f"
+   "sha256": "3e30ffb818120e76d2bbcc27a86ae508622f195945c9a0dbd5a893088e4e17d9"
   },
   {
    "path": "src/game/visas.ts",

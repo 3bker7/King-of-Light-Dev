@@ -26,7 +26,7 @@ import { makeSlotKey } from './production';
 import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
-import { purseAdd } from './silver';
+import { purseAdd, purseValueSilver } from './silver';
 import { economicPathShares } from './pathMemory';
 import { needEffectPoints } from './humanNeeds';
 import { findPalaceCube, getCubePurchasePrice } from './production';
@@ -384,7 +384,9 @@ export function processPrivateConstruction(input: {
     }
 
     const totalCostSilver = goldCost * 100 + warehouseCharge + importCharge;
-    if (owner.wealth * 100 + (owner.wageSilver ?? 0) >= totalCostSilver) {
+    // V3.502: one purse definition — wageSilver is a capped
+    // fraction, never an uncapped silver fortune.
+    if (purseValueSilver({ gold: owner.wealth, silver: owner.wageSilver ?? 0 }) >= totalCostSilver) {
       let nextSlice = goldSlice;
       let paidOk = true;
       if (warehouseCharge > 0) {
@@ -598,10 +600,9 @@ export function computeInvestmentPlan(input: {
   const planTotal = landPrice + projectCost + workingCapitalGold + reserveGold;
   // V3.104: the silver wage purse is real money (candidate gate
   // already counted it); ignoring it here inflated every deficit.
-  const selfContribution = Math.max(
-    0,
-    Math.floor(input.citizen.wealth + (input.citizen.wageSilver ?? 0) / 100)
-  );
+  // V3.502: same capped purse settlement reads — forged silver
+  // cannot inflate the founder's stake.
+  const selfContribution = purseGold(input.citizen);
   // V3.77 grant separation (ChatGPT HOLD): financing funds the
   // productive asset and the working capital, NEVER the founder's
   // reserve. His wealth covers the reserve first; only what remains
@@ -1618,7 +1619,7 @@ export function resolveLandRequest(input: {
 
   const isValid =
     Boolean(citizen) &&
-    citizen!.wealth + grantAsk + (citizen!.wageSilver ?? 0) / 100 >= req.price &&
+    purseGold(citizen!) + grantAsk >= req.price &&
     !alreadyOwnsPlot &&
     Boolean(cube) &&
     (cube.owner === 'player' || isPrivateFrontierCube(input.cubes, cube)) &&

@@ -317,6 +317,7 @@ export const CURATED = [
   'tests/v3499-return-button-wage-lines-test.ts',
   'tests/v3500-dead-project-contract-settlement-test.ts',
   'tests/v3501-prayer-wall-clock-people-test.ts',
+  'tests/v3502-investment-silver-eligibility-test.ts',
 ];
 
 function allLegacy() {
