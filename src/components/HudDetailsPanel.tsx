@@ -4,6 +4,7 @@ import {
   citizenRegistryStatusAr,
   civilRegistryView,
   kingdomStars,
+  peoplePanelFamilies,
   peoplePanelFilter,
   type PeoplePanelFilterId,
   populationDashboard,
@@ -196,6 +197,23 @@ function PopulationBody({
     state.cubes, citizens, state.totalMonths
   );
   const shown = peoplePanelFilter(citizens, filter, workingIds, state.totalMonths);
+  // V3.713: families shows household groups, count = families card.
+  const families = peoplePanelFamilies(citizens);
+  const citizenRow = (c: (typeof citizens)[number]) => (
+    <li key={c.id}>
+      <button
+        type="button"
+        onClick={() => onOpenCitizen(c.id)}
+        className="w-full min-h-11 flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-right text-[13px] font-bold"
+      >
+        <span>{c.name}</span>
+        <span className="text-[11px] text-[#8A7759]">
+          {citizenRegistryStatusAr(c, registeredIds, state.totalMonths, workingIds)} ·{' '}
+          {citizenHousingLabelAr(c, state.cubes)}
+        </span>
+      </button>
+    </li>
+  );
   const FILTERS: Array<{ id: PeoplePanelFilterId; labelAr: string }> = [
     { id: 'all', labelAr: 'الكل' },
     { id: 'workers', labelAr: 'العمال' },
@@ -265,7 +283,9 @@ function PopulationBody({
         </ul>
       </div>
       <div className="font-black mb-1.5">
-        السجل المدني — أسماء الناس ({shown.length})
+        {filter === 'families'
+          ? `السجل المدني — الأسر (${families.length})`
+          : `السجل المدني — أسماء الناس (${shown.length})`}
       </div>
       <div className="flex flex-wrap gap-1.5 mb-2">
         {FILTERS.map((f) => (
@@ -285,24 +305,20 @@ function PopulationBody({
       </div>
       {shown.length === 0 ? (
         <p className="text-sm font-bold">لا أحد في هذا الفلتر.</p>
-      ) : (
-        <ul className="space-y-1.5">
-          {shown.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => onOpenCitizen(c.id)}
-                className="w-full min-h-11 flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-right text-[13px] font-bold"
-              >
-                <span>{c.name}</span>
-                <span className="text-[11px] text-[#8A7759]">
-                  {citizenRegistryStatusAr(c, registeredIds, state.totalMonths, workingIds)} ·{' '}
-                  {citizenHousingLabelAr(c, state.cubes)}
-                </span>
-              </button>
-            </li>
+      ) : filter === 'families' ? (
+        <div className="space-y-3">
+          {families.map((family) => (
+            <div key={family.householdId}>
+              <div className="font-black text-[13px] mb-1">
+                أسرة {family.members[0].name} — {family.members.length}{' '}
+                {family.members.length === 1 ? 'فرد' : 'أفراد'}
+              </div>
+              <ul className="space-y-1.5">{family.members.map(citizenRow)}</ul>
+            </div>
           ))}
-        </ul>
+        </div>
+      ) : (
+        <ul className="space-y-1.5">{shown.map(citizenRow)}</ul>
       )}
     </div>
   );

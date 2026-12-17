@@ -901,6 +901,27 @@ export function peoplePanelFilter(
   }
 }
 
+/** V3.713 (Instinct live V3.703): the families filter groups by
+ *  household — sorting all citizens read as no filtering (card 8,
+ *  list 29). Group count is the same distinct-household count the
+ *  families card shows; every citizen sits in exactly one group. */
+export function peoplePanelFamilies<T extends Pick<Citizen, 'id' | 'householdId'>>(
+  citizens: readonly T[]
+): Array<{ householdId: number; members: T[] }> {
+  const byHousehold = new Map<number, T[]>();
+  for (const c of citizens) {
+    const members = byHousehold.get(c.householdId);
+    if (members) members.push(c);
+    else byHousehold.set(c.householdId, [c]);
+  }
+  return [...byHousehold.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([householdId, members]) => ({
+      householdId,
+      members: [...members].sort((a, b) => a.id - b.id),
+    }));
+}
+
 export interface CivilRegistryView {
   living: number;
   households: number;
