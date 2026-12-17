@@ -148,3 +148,45 @@ export function formatHomeRefAr(citizen: Citizen): string {
     ? 'منزله'
     : 'بلا منزل مسجل';
 }
+
+import { computeEmploymentCounts } from './workerCounts';
+
+export interface CitizenWorkplaceView {
+  professionAr: string;
+  workplaceAr: string;
+  employerAr: string;
+}
+
+/**
+ * V3.638: the citizen card's workplace section reads registered
+ * seats only (workerCounts law, V3.611) — a demolished/repurposed
+ * seat or a child holder has no workplace section, and a degraded
+ * registered seat is named stopped instead of plain work.
+ */
+export function citizenWorkplaceView(
+  citizen: Citizen,
+  cubes: Cube[],
+  citizens: Citizen[],
+  totalMonths?: number
+): CitizenWorkplaceView | null {
+  if (citizen.jobCubeId === null || citizen.jobThemeId === null) return null;
+  const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
+  if (!employment.registeredIds.has(citizen.id)) return null;
+  const cube = cubes.find((c) => c.id === citizen.jobCubeId);
+  if (!cube) return null;
+  const employer =
+    citizen.employerId !== null && citizen.employerId !== undefined
+      ? citizens.find((c) => c.id === citizen.employerId)
+      : null;
+  const name = formatWorkplaceNameAr(citizen, cube, cubes, citizens);
+  return {
+    professionAr: STRINGS.themes[citizen.jobThemeId]?.name ?? citizen.jobThemeId,
+    workplaceAr: cube.degraded ? `${name} — واقف صيانة` : name,
+    employerAr:
+      citizen.employerId === null || citizen.employerId === undefined
+        ? 'القصر (عمل ملكي)'
+        : employer
+          ? `مشروع خاص — ${employer.name}`
+          : 'مشروع خاص',
+  };
+}

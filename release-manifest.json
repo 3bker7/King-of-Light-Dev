@@ -1,6 +1,6 @@
 {
- "version": "V3.637",
- "digest": "19365aa3dc1f531e6b825aad9175203014434a518dd7c2d30481d359d79bb726",
+ "version": "V3.638",
+ "digest": "fd56c903825d8fdf51d89962597e94456baac5ff2954c8de111a454349a14f6b",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "de577d8c6400b8df51a3cf07e341490702d590ca5562f48e09d112467f30a754"
+   "sha256": "01818d2df510f0884b59db72af2245fda07c3eaf0854b044de361bb81b4483f2"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5080e611f7a356a4da0f54b134944c8700e3826a5372eec37833988a19413a5a"
+   "sha256": "60a4bdd1119b481c633dd2ec7f9ea8e6f9900910fd1808b5f92603efbb380b8a"
   },
   {
    "path": "src/game/visas.ts",
@@ -1472,7 +1472,7 @@
   },
   {
    "path": "src/game/workplaceNaming.ts",
-   "sha256": "62f97825a30003a85c5c250a46f776b4fe46bb5dec87241f53a0b54976445aee"
+   "sha256": "db221241346cc56a6ca9642be5ef05cd8cd49593bc52c6621ba638558899e96a"
   },
   {
    "path": "src/game/worldDemand.ts",

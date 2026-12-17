@@ -28,7 +28,7 @@ import { citizenWageAmbitionView } from '../game/payroll';
 import { citizenOriginView } from '../game/citizenOrigin';
 import { computeCitizenInfluence } from '../game/people';
 import { DEFECTION_STAGE_AR } from '../game/defection';
-import { formatWorkplaceNameAr } from '../game/workplaceNaming';
+import { citizenWorkplaceView } from '../game/workplaceNaming';
 import {
   formatCitizenCardPersonality,
   generateTraits,
@@ -153,35 +153,13 @@ export function CitizenCard({
   // theme, and the employer (the palace for crown jobs; the owning
   // citizen's name for a private business), all read from the same
   // registry record the labor engine writes.
+  // V3.638: workplace section reads registered seats only — a
+  // demolished/repurposed seat or child holder shows no section,
+  // a degraded seat is named stopped (workerCounts law, V3.611).
   const workplaceView =
-    registryCitizen && state && registryCitizen.jobCubeId !== null && registryCitizen.jobThemeId !== null
-      ? (() => {
-          const cube = state.cubes.find((c) => c.id === registryCitizen.jobCubeId);
-          const employer =
-            registryCitizen.employerId !== null && registryCitizen.employerId !== undefined
-              ? state.citizens.find((c) => c.id === registryCitizen.employerId)
-              : null;
-          return {
-            professionAr: STRINGS.themes[registryCitizen.jobThemeId]?.name ?? registryCitizen.jobThemeId,
-            // Workplace naming law (owner ruling 2026-12-06): the
-            // reference is owner-aware — his OWN private project takes
-            // the possessive («مزرعته»); every other workplace is named
-            // by its real owner + type + registry serial («مزرعة قمح
-            // الملك رقم (4)»). Never a bare theme name, never a
-            // possessive that belongs to someone else.
-            workplaceAr: cube
-              ? formatWorkplaceNameAr(registryCitizen, cube, state.cubes, state.citizens)
-              : 'مكان العمل لم يعد موجودًا',
-            employerAr:
-              registryCitizen.employerId === null || registryCitizen.employerId === undefined
-                ? 'القصر (عمل ملكي)'
-                : employer
-                  ? `مشروع خاص — ${employer.name}`
-                  : 'مشروع خاص',
-          };
-        })()
+    registryCitizen && state
+      ? citizenWorkplaceView(registryCitizen, state.cubes, state.citizens, state.totalMonths)
       : null;
-
   // Owner amendment 2026-12-06 (08:03): the FULL long profile for EVERY
   // tappable figure — palace guards and the advisor included. Court
   // staff hold no registry record, so their card renders the same
