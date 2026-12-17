@@ -10,7 +10,7 @@ import { ageYears } from './citizens';
 import { HUNGER_AVG_SCORE_THRESHOLD, meanNeedHistory7 } from './needs';
 import { addCitizenMemory } from './personality';
 import { STRINGS } from './strings';
-import { workingCitizenIds } from './workerCounts';
+import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import { currentOutfit } from './wardrobe';
 import type {
   Citizen,
@@ -459,7 +459,15 @@ export function explainClassAr(
         : `يعمل ${jobName} بأجر شهري نحو ${inputs.monthlyIncome} ذهب`
     );
   } else if (
+    // V3.671: the stopped-maintenance reason names a registered
+    // seat in a degraded building only — a raw record pointing at
+    // a degraded cube (fake employer, crown-on-private, private
+    // second slot, owner-self, wife, dead employer, child,
+    // slotless) held no seat, so no job of his stopped.
     citizen.jobCubeId !== null &&
+    computeEmploymentCounts(cubes, citizens, totalMonths).registeredIds.has(
+      citizen.id
+    ) &&
     cubes.some((cube) => cube.id === citizen.jobCubeId && cube.degraded)
   ) {
     reasons.push('شغله واقف صيانة — ادفع صيانتها يرجع يقبض');
