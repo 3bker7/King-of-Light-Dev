@@ -1,6 +1,6 @@
 {
- "version": "V3.685",
- "digest": "3e65349e1e0e2bcb404fb2bcc0319313bc50311002447cdc7da5506db1a76404",
+ "version": "V3.686",
+ "digest": "c0e58165569143d82a88af336de76f3c761a54079237842f89cba3048c5a13e7",
  "files": [
   {
    "path": "index.html",
@@ -1252,7 +1252,7 @@
   },
   {
    "path": "src/game/privateJobs.ts",
-   "sha256": "f16e3c9457154c74b6c5a13a89871c036ea1f07d144bf70b3d60a8b0459962a9"
+   "sha256": "03240b283c359858470bbae9a2402f629cc9db8d70c228cefcef55a92551d14e"
   },
   {
    "path": "src/game/privateLand.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6435de574f5526f5ef02d54507ce6f86e46bd8589f198afdb896351d270914bd"
+   "sha256": "b7843aa456ba3c156e07aba7e9f1e0e637c34ec57a2ba88840f06de6d8078d2a"
   },
   {
    "path": "src/game/visas.ts",

@@ -1,6 +1,7 @@
 import { GENESIS_MINIMUM_WAGE_GOLD, THEMES, WAGE_BY_THEME } from './constants';
 import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, createPoliceRecord, sumCitizenWealth } from './citizens';
 import { scoreCitizenForTheme } from './laborOffice';
+import { workingCitizenIds } from './workerCounts';
 import { wageFactorFor } from './wagePressure';
 import { applyWageTaxTransform, DEFAULT_TAX_POLICY, normalizeTaxPolicy } from './taxPolicy';
 import { recordRoyalAct, taxCompliance } from './royalMemory';
@@ -198,6 +199,9 @@ export function syncPrivateAds(input: {
         worker &&
         !isSelfOrSpouse &&
         worker.jobCubeId === ad.cubeId &&
+        // V3.686: a phantom second-slot record never claims the ad —
+        // the private seat is slot 0 (workerCounts law, V3.611).
+        worker.jobSlot === 0 &&
         worker.employerId === wp.ownerId &&
         worker.jobThemeId === wp.themeId
       ) {
@@ -232,6 +236,7 @@ export function syncPrivateAds(input: {
       .filter(
         (c) =>
           c.jobCubeId === cubeId &&
+          c.jobSlot === 0 &&
           c.employerId === wp.ownerId &&
           c.id !== wp.ownerId &&
           c.spouseId !== wp.ownerId &&
@@ -296,6 +301,16 @@ export function runPrivateLaborMatching(input: {
 
   let filledCount = 0;
 
+  // V3.686: poaching protection reads a registered working seat
+  // only (workerCounts law, V3.611) — a fake-crown, degraded-crown,
+  // crown-on-private, private-second-slot, owner's-wife or slotless
+  // record no longer keeps a CV holder out of private hiring, like
+  // crown matching V3.672. Hires join the set so nobody is hired
+  // twice in one matching run.
+  const workingIds = new Set(
+    workingCitizenIds(input.cubes, nextCitizens, currentMonth)
+  );
+
   // R11 (owner ruling 2026-12-05, staffing distribution law): SPREAD
   // first — one hire per workplace per round across the ad groups (each
   // group's ads share one cube), so an empty private plot is served
@@ -331,8 +346,9 @@ export function runPrivateLaborMatching(input: {
       let bestScore = -Infinity;
 
       for (const c of nextCitizens) {
-        // Only unemployed citizens with active CVs (no poaching from crown or other private jobs)
-        if (c.jobCubeId !== null) continue;
+        // Only citizens with active CVs and no registered working
+        // seat (no poaching from crown or other private jobs)
+        if (workingIds.has(c.id)) continue;
         if (!c.cvFiled || ageYears(c, currentMonth) < MIN_WORK_SEEKING_AGE_YEARS) continue;
         // Hardening 4: Owner cannot employ himself or his spouse
         if (
@@ -362,6 +378,7 @@ export function runPrivateLaborMatching(input: {
         bestCandidate.jobSinceMonth = currentMonth;
         bestCandidate.cvFiledMonth = null;
         ad.filledBy = bestCandidate.id;
+        workingIds.add(bestCandidate.id);
         filledCount += 1;
         hiredThisRound = true;
       }
