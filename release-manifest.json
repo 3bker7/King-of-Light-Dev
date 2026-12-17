@@ -1,6 +1,6 @@
 {
- "version": "V3.508",
- "digest": "4d117567d70707a79f7ca67b34c566292d85a120a364bdeb60a53683c73c2102",
+ "version": "V3.509",
+ "digest": "d72ef74c581e94c3a4e42690003d9c9702dca1f4e212be6b9377ce27f7799982",
  "files": [
   {
    "path": "index.html",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "9f2cc8043303aa23afe6775aa5925d8de5943cf8a64e76fd4fbce84d61e11cd7"
+   "sha256": "017a922343b09ba4f5297e237208aa00f222e3524e665fce1226a0d9b189deef"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -988,7 +988,7 @@
   },
   {
    "path": "src/game/inviteView.ts",
-   "sha256": "5b4407f9fe443d208cac165c964e1c63e48cd8a1de936698726b69a7c017ef58"
+   "sha256": "b03e111c9120ce74fd6798be9771e21eae4f1e2f1ca01a731c9e2dd9c224555e"
   },
   {
    "path": "src/game/kingdomAdvisory.ts",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "ffa9c3dddcba5f58dc4f1a2e909ca8b4a4c8ab83295bd3feec17ceb6d1e9f3af"
+   "sha256": "2deabcb1cca676472e86660281aa8e7e5fb540d27baea9ecb2e3e7b16d884f59"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1280,7 +1280,7 @@
   },
   {
    "path": "src/game/referral.ts",
-   "sha256": "3a9cfaf74b3b1843041d5bb8367c88493f93a7bec6fb7be6ab7b443c21959dfa"
+   "sha256": "c7c3c8b7e12daefe1c212f9488087bc1e19a6d98a73131c8a4c86e76e507d299"
   },
   {
    "path": "src/game/remedies.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4ac5950365c35a3ef353e00b16e81a53ff5b53473449b5506aa84337684e9565"
+   "sha256": "a987526deee88d11d6cd061fc7fe1a2ae59964edab95a495cbbd15c22b97130c"
   },
   {
    "path": "src/game/visas.ts",
@@ -1532,7 +1532,7 @@
   },
   {
    "path": "src/net/referral.ts",
-   "sha256": "bc96dcd0ebd595b1a9c658638c2ea5ca696544f1288f1b197b6d8aad6164f181"
+   "sha256": "f29c48954dce8cf7d562d95af041e3ff906e41807715f457d094b00d93c5cc08"
   },
   {
    "path": "src/net/worldAuth.ts",

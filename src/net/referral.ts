@@ -118,7 +118,7 @@ export async function registerPendingReferral(
       clearPendingReferralRef();
       return {
         status: 'rejected',
-        reasonAr: 'جائزة المدعو للحساب الجديد بس، وحسابك عنده مملكة سحابية من قبل، فمفيش دعوة اتسجلت.',
+        reasonAr: 'جائزة المدعو للحساب الجديد فقط — حسابك له مملكة سحابية.',
       };
     }
     if (!inviterSnap.exists()) {
@@ -177,7 +177,7 @@ export async function registerPendingReferral(
     // plainly; never claim a registration that did not commit.
     return {
       status: 'failed',
-      reasonAr: 'الدعوة ما اتسجلتش: لازم حساب Google ببريد موثّق وأول مملكة سحابية للحساب، وحد الداعي اليومي ما يكونش اكتمل.',
+      reasonAr: 'لم تُسجل: تحقق من Google وأول مملكة والحد اليومي.',
     };
   }
 }

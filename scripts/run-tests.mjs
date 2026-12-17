@@ -324,6 +324,7 @@ export const CURATED = [
   'tests/v3506-bourse-no-false-ceiling-test.ts',
   'tests/v3507-clinic-medicine-import-test.ts',
   'tests/v3508-prayer-mood-immediate-test.ts',
+  'tests/v3509-goals-referral-lines-test.ts',
 ];
 
 function allLegacy() {

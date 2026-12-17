@@ -54,12 +54,14 @@ const closed = referralView({
   goals: { ...createOpenGoalsState(), inviteCodePending: 'friend-123' },
 });
 ok(closed.link === null
-  && closed.linesAr.some((l) => l.includes('لسه مش مفتوح'))
-  && closed.linesAr.some((l) => l.includes('10 ماس') && l.includes('30 ذهب'))
-  && closed.linesAr.some((l) => l.includes('20 ماس') && l.includes('سكن الفراعنة') && l.includes('530 ذهب'))
-  && closed.linesAr.some((l) => l.includes('مش خصم من خزينة المستلم'))
-  && closed.linesAr.some((l) => l.includes('ما يقدرش يثبت إن حسابين مش لنفس الإنسان'))
-  && closed.linesAr.some((l) => l.includes('friend-123') && l.includes('مش هيتحول')),
+  && closed.linesAr.some((l) => l.includes('غير مفتوح'))
+  && closed.linesAr.some((l) => l.includes('10 ماس'))
+  && closed.linesAr.some((l) => l.includes('30 ذهب'))
+  && closed.linesAr.some((l) => l.includes('20 ماس') && l.includes('سكن الفراعنة'))
+  && closed.linesAr.some((l) => l.includes('530 ذهب'))
+  && closed.linesAr.some((l) => l.includes('لا خصم من الخزينة'))
+  && closed.linesAr.some((l) => l.includes('لا يثبت أن الحسابين لإنسانين مختلفين'))
+  && closed.linesAr.some((l) => l.includes('friend-123') && l.includes('لا يتحول')),
   'closed gate: link hidden, table/funding/limit/old-code end declared');
 // Published + guest: sign-in prompt, no link. Published + signed
 // in: link, invited count, ready count.
@@ -79,7 +81,7 @@ const open = referralView({
 ok(open.link === 'https://x.dev/?ref=uid-1'
   && open.linesAr.some((l) => l.includes('عدد اللي دعوتهم وسجلوا دخولهم: 4'))
   && open.linesAr.some((l) => l.includes('1 جائزة إحالة جاهزة'))
-  && open.linesAr.some((l) => l.includes('مش هتتصادر')),
+  && open.linesAr.some((l) => l.includes('لا تُصادر')),
   'open gate: link, invited count, ready, old ready not confiscated');
 
 // Grant shape from Firestore (no kind key) sanitizes and applies
@@ -138,7 +140,7 @@ const cardsPending = openGoalCards(
   { ...base, inviteCodePending: 'friend-123' }, 0, T + 1000, 0);
 const pendingCard = cardsPending.find((c) => c.id === 'invite-code');
 ok(!!pendingCard && !pendingCard.ready
-  && pendingCard.statusAr.includes('ما اتحققش أبدًا')
+  && pendingCard.statusAr.includes('غير متحقق')
   && pendingCard.statusAr.includes('رابط الإحالة'),
   'pending old code announced ended, not converted');
 

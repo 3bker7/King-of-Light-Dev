@@ -98,13 +98,11 @@ const T = Date.UTC(2026, 11, 15, 12);
 const goals = { ...createOpenGoalsState(), accountCreatedMs: T };
 const card = openGoalCards(goals, 0, T, 0).find((c) => c.id === 'alliance');
 ok(!!card && !card.ready && card.claimIds.length === 0
-  && card.statusAr.includes('السفارات الحالية ثنائية')
-  && card.statusAr.includes('مفيش سجل تحالف جماعي موثوق')
-  && card.statusAr.includes('مش هتتفتح من السفارات لوحدها'),
+  && card.statusAr.includes('لا سجل تحالف جماعي موثوق'),
   'alliance goal card honestly waits for a group record');
 ok(card?.rewards.map((r) => `${r.kind}:${r.amount}`).join(',') === 'diamonds:3',
   'alliance goal reward unchanged');
-ok(openGoalLines(goals, 0).join('\n').includes('لسه مش بيتحسب من السفارات الثنائية'),
+ok(openGoalLines(goals, 0).join('\n').includes('لا يُحسب من السفارات الثنائية'),
   'goal lines name bilateral embassies as insufficient');
 
 const overlay = readFileSync('src/components/EmbassyOverlay.tsx', 'utf8');

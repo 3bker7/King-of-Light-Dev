@@ -26,8 +26,8 @@ const card = openGoalCards(pending, 0, T + 1000, 0)
   .find((c) => c.id === 'invite-code');
 ok(!!card && !card.ready && card.claimIds.length === 0
   && card.statusAr.includes('«friend-123»')
-  && card.statusAr.includes('ما اتحققش أبدًا')
-  && card.statusAr.includes('من غير تحويل'),
+  && card.statusAr.includes('غير متحقق')
+  && card.statusAr.includes('البديل رابط الإحالة'),
   'pending old code announced ended, unconverted, no claim');
 ok(openGoalLines(pending, 0).join('\n').includes('«friend-123»'),
   'goal lines name the ended pending code');
@@ -49,7 +49,7 @@ const signed = referralView({
   invitedCount: null, readyGrants: [], citizens: 10, goals: pending,
 });
 ok(signed.link === null
-  && signed.linesAr.some((l) => l.includes('لسه مش مفتوح'))
+  && signed.linesAr.some((l) => l.includes('غير مفتوح'))
   && signed.linesAr.some((l) => l.includes('10 ماس'))
   && signed.linesAr.some((l) => l.includes('20 ماس') && l.includes('سكن الفراعنة'))
   && signed.linesAr.some((l) => l.includes('friend-123')),

@@ -407,7 +407,7 @@ export function Objectives({
               مستواك {effLevel} — هدفك الشخصي
             </div>
             <div className="text-[11px] text-[#6F5C43] pb-1.5">
-              اختر هدفًا يناسبك. لما يكمل اضغط «استلم الجائزة» عشان توصلك الخبرة، ولعبك الحر مفتوح دائمًا.
+              اختر هدفك، أكمله، اضغط «استلم الجائزة» للخبرة.
             </div>
             <div className="mb-1.5">
               <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">

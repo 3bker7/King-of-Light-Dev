@@ -115,14 +115,14 @@ const view = inviteCodeVerificationRewardView({
   coinPriceSilver: s0.kingsCoin.priceSilver,
 });
 ok(view.codePalaceGrantGold === 300
-  && view.linesAr[3].includes('منحة من اللعبة للمواطنين وللخزينة، من غير خصم من خزينة المملكة'),
+  && view.linesAr.some((l) => l.includes('منحة من اللعبة') && l.includes('لا خصم من الخزينة')),
   'view declares the game grant, no treasury deduction');
 const viewPoorPalace = inviteCodeVerificationRewardView({
   goals: s0.openGoals, nowMs: T + 1000, ownPlayerId: 'uid-123',
   signedIn: true, citizens: n, treasurySilverTotal: 1000 * 100,
   palaceGold: 10, coinPriceSilver: s0.kingsCoin.priceSilver,
 });
-ok(viewPoorPalace.linesAr[3].includes('منحة من اللعبة للمواطنين وللخزينة، من غير خصم من خزينة المملكة'),
+ok(viewPoorPalace.linesAr.some((l) => l.includes('منحة من اللعبة') && l.includes('لا خصم من الخزينة')),
   'view declares the same grant when palace short');
 
 // 6) Typing a code still never readies or pays (no invented

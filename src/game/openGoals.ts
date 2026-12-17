@@ -73,7 +73,7 @@ export function inviteRecordedView(
   const day = pendingAtMs > 0
     ? ` يوم ${new Date(pendingAtMs).toISOString().slice(0, 10)}` : '';
   const pendingStatusAr = pendingCode
-    ? `اتسجل الكود «${pendingCode}»${day} ولسه مستني تحقق صاحب الكود؛ التحقق الموثوق ده لسه مش موجود في اللعبة، فمفيش معاد مضمون والجائزة مش هتتفتح من كتابة الكود بس.${nowMs === undefined ? '' : canCorrect ? ' تقدر تصححه في أول 10 ساعات.' : ' ومدة تصحيحه خلصت.'}`
+    ? `الكود «${pendingCode}»${day} مسجل — لا تحقق موثوق بعد${nowMs === undefined ? '' : canCorrect ? '، التصحيح مفتوح.' : '، التصحيح انتهى.'}`
     : '';
   const friends = Object.entries(s.inviteFriends);
   const bestFriendDays = Math.max(0, ...friends.map(([, f]) =>
@@ -84,8 +84,8 @@ export function inviteRecordedView(
   const friendStatusAr = readyFriends > 0
     ? 'اكتمل. اضغط استلم الجائزة.'
     : claimedFriends > 0
-      ? `أنجزت ${claimedFriends}. كررها مع صديق جديد. التسجيل ده مش تحقق موثوق من دخول الصديق.`
-      : `كل صديق يكملها له جائزة. بلا حد. بس لسه مفيش ربط موثوق يثبت دخول صديق وإكماله الساعة، فتقدم الـ15 يوم مش بيتحسب تلقائيًا دلوقتي.${friends.length ? ` المسجل عندك ${friends.length} صديق وأفضل تقدم ${bestFriendDays}/15 يوم، وده تسجيل مش إثبات.` : ''}`;
+      ? `أنجزت ${claimedFriends} — كررها مع صديق جديد.`
+      : friends.length ? `لا ربط موثوق بعد — المسجل ${friends.length}، أفضل تقدم ${bestFriendDays}/15.` : 'كل صديق يكملها له جائزة، بلا حد.';
   return {
     pendingCode, pendingAtMs, canCorrect,
     recordedFriends: friends.length, bestFriendDays,
@@ -100,10 +100,10 @@ export function inviteCodeStatusAr(g: OpenGoalsState | undefined, nowMs?: number
     // player to a claim button that pays nothing.
     case 'accepted':
       if (g?.claimed.includes('invite-code')) return 'جائزة كود الدعوة اتستلمت خلاص — مرة واحدة بس.';
-      if (g?.ready.includes('invite-code')) return 'تم قبول الكود — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة.';
-      return 'في قبول مسجل عندك، بس الجائزة مش جاهزة للاستلام دلوقتي؛ التحقق الموثوق لسه مش موجود فمفيش معاد مضمون.';
+      if (g?.ready.includes('invite-code')) return 'قُبل الكود — اضغط «استلم الجائزة» بالأهداف.';
+      return 'قبول مسجل — الجائزة غير جاهزة، لا تحقق موثوق بعد.';
     case 'pending': return inviteRecordedView(g, nowMs).pendingStatusAr
-      || 'اتسجل الكود ولسه مستني تحقق صاحب الكود؛ الجائزة مش هتتفتح من كتابة الكود بس.';
+      || 'الكود مسجل — لا تحقق موثوق، لا جائزة بالكتابة.';
     case 'already': return 'الكود مستخدم قبل كده — الجائزة مرة واحدة بس.';
     case 'self': return 'ده كودك أنت — استخدم كود صديق تاني.';
     case 'late': return 'انتهت أول 10 ساعات — صندوق كود الدعوة اتقفل.';
@@ -429,15 +429,15 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
     }, `هدف يومي${def.optional ? ' اختياري' : ''}: ${def.labelAr} — ${def.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${def.id === 'play60' ? '، غير إجباري' : ''}`);
   }
   // Weekly / monthly (calibrated targets, valuable whole coins):
-  claim(`collect-week:${W}`, g.collectedWeek >= 2000, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, 'هدف أسبوعي: جمع 2000 مورد — +2 عملة ملكية و+1 ذهب لكل مواطن');
+  claim(`collect-week:${W}`, g.collectedWeek >= 2000, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, 'أسبوعي: جمع 2000 مورد — +2 عملة و+1 ذهب/مواطن');
   // Ahmed exact monthly table (2026-12-13), mixed with valuable
   // Owner law V3.409: rewards are a game grant, never a treasury
   // deduction and never deferred for an uncovered treasury.
   const login22 = g.loginDaysMonth.length >= 22;
   const login18 = g.loginDaysMonth.length >= 18;
-  claim(`collect-month35:${M}`, g.collectedMonth >= 35000 && login22, () => { reward.coins += 5; reward.goldPerCitizen += 45; }, 'هدف شهري: جمع 35000 مورد ودخول 22 يوماً — +5 عملات ملكية و+45 ذهب لكل مواطن');
-  claim(`collect-month50:${M}`, g.collectedMonth >= 50000 && login18, () => { reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2; }, 'هدف شهري: جمع 50000 مورد ودخول 18 يوماً — +5 عملات و+45 ذهب لكل مواطن و+2 ماس');
-  claim(`employ:${M}`, (ev.employed ?? 0) >= g.employmentTarget, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `هدف شهري: توظيف ${g.employmentTarget} مواطناً — +2 عملة ملكية و+1 ذهب لكل مواطن`);
+  claim(`collect-month35:${M}`, g.collectedMonth >= 35000 && login22, () => { reward.coins += 5; reward.goldPerCitizen += 45; }, 'شهري: 35000 مورد ودخول 22 يوم — +5 عملات و+45 ذهب/مواطن');
+  claim(`collect-month50:${M}`, g.collectedMonth >= 50000 && login18, () => { reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2; }, '50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +2 ماس');
+  claim(`employ:${M}`, (ev.employed ?? 0) >= g.employmentTarget, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `شهري: توظيف ${g.employmentTarget} مواطن — +2 عملة و+1 ذهب/مواطن`);
   claim(`trade-250-month:${M}`, g.tradePlayersMonth.length >= 250, () => { reward.diamonds += 3; }, 'هدف شهري: تجارة مع 250 لاعباً — +3 ماس');
   if ((ev.allianceMembers ?? 0) > 3 && !g.allianceClaimed && !g.ready.includes('alliance')) {
     g = { ...g, ready: [...g.ready, 'alliance'].slice(-10000) };
@@ -485,16 +485,16 @@ export function claimOpenGoalReward(
     reward.labelsAr.push(`هدف يومي${daily.optional ? ' اختياري' : ''}: ${daily.labelAr} — ${daily.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${daily.id === 'play60' ? '، غير إجباري' : ''}`);
   } else if (baseId === 'collect-week') {
     reward.coins += 2; reward.goldPerCitizen += 1;
-    reward.labelsAr.push('هدف أسبوعي: جمع 2000 مورد — +2 عملة ملكية و+1 ذهب لكل مواطن');
+    reward.labelsAr.push('أسبوعي: جمع 2000 مورد — +2 عملة و+1 ذهب/مواطن');
   } else if (baseId === 'collect-month35') {
     reward.coins += 5; reward.goldPerCitizen += 45;
-    reward.labelsAr.push('هدف شهري: جمع 35000 مورد ودخول 22 يوماً — +5 عملات ملكية و+45 ذهب لكل مواطن');
+    reward.labelsAr.push('شهري: 35000 مورد ودخول 22 يوم — +5 عملات و+45 ذهب/مواطن');
   } else if (baseId === 'collect-month50') {
     reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2;
-    reward.labelsAr.push('هدف شهري: جمع 50000 مورد ودخول 18 يوماً — +5 عملات و+45 ذهب لكل مواطن و+2 ماس');
+    reward.labelsAr.push('50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +2 ماس');
   } else if (baseId === 'employ') {
     reward.coins += 2; reward.goldPerCitizen += 1;
-    reward.labelsAr.push(`هدف شهري: توظيف ${g.employmentTarget} مواطناً — +2 عملة ملكية و+1 ذهب لكل مواطن`);
+    reward.labelsAr.push(`شهري: توظيف ${g.employmentTarget} مواطن — +2 عملة و+1 ذهب/مواطن`);
   } else if (baseId === 'trade-250-month') {
     reward.diamonds += 3;
     reward.labelsAr.push('هدف شهري: تجارة مع 250 لاعباً — +3 ماس');
@@ -506,13 +506,13 @@ export function claimOpenGoalReward(
     reward.labelsAr.push('هدف: استثمار 2000 ذهب في شعبك — +1 ماس');
   } else if (claimId === 'alliance') {
     reward.diamonds += 3;
-    reward.labelsAr.push('هدف مرة واحدة: انضمام لتحالف فيه أكثر من 3 لاعبين — +3 ماس');
+    reward.labelsAr.push('مرة واحدة: تحالف أكثر من 3 لاعبين — +3 ماس');
   } else if (baseId === 'invite-friend') {
     reward.diamonds += 7; reward.goldPerCitizen += 10;
-    reward.labelsAr.push('هدف دعوة صديق: صديق دخل 15 يوماً وأكمل مهمة الساعة اليومية — +7 ماس و+10 ذهب لكل مواطن');
+    reward.labelsAr.push('صديق: 15 يوم دخول وساعة يومية — +7 ماس و+10 ذهب/مواطن');
   } else if (claimId === 'invite-code') {
     reward.diamonds += 3; reward.goldFlat += 300; reward.coins += 3; reward.goldPerCitizen += 3;
-    reward.labelsAr.push('كود دعوة صديق: +3 ماس مسجّل و+300 ذهب و+3 عملات ملكية و+3 ذهب لكل مواطن');
+    reward.labelsAr.push('كود صديق: +3 ماس و+300 ذهب و+3 عملات و+3 ذهب/مواطن');
   } else {
     return { goals: g, reward: emptyReward(), status: 'not-ready' };
   }
@@ -567,7 +567,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500.`,
     '500 ذهب = عملتان · 2000 = ماس.',
     'تحالف أكثر من 3 مرة = 3 ماس.',
-    s.allianceClaimed ? 'التحالف: تم.' : 'لسه مش بيتحسب من السفارات الثنائية.',
+    s.allianceClaimed ? 'التحالف: تم.' : 'لا يُحسب من السفارات الثنائية بعد.',
     ...(s.allianceClaimed ? [] : ['مفيش سجل تحالف جماعي موثوق.']),
   ];
 }
@@ -1014,19 +1014,19 @@ export function openGoalCards(
     card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', weekCollected, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
     card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة'),
     card(`employ:${M}`, 'monthly', `شغّل ${monthEmploymentTarget} مواطن`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
-    card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي مدى الحياة — مش بيتصفّر ولا بيضيع آخر الشهر رغم ظهوره في الشهرية، مرة واحدة'),
+    card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
     // Challenge missions: the hard, rare ones — same real claims.
-    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري رغم ظهوره في التحدي — بيتصفّر ويضيع آخر الشهر لو ما استلمتوش'),
-    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري رغم ظهوره في التحدي — بيتصفّر ويضيع آخر الشهر لو ما استلمتوش'),
-    card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي مدى الحياة — مش بيتصفّر ولا بيضيع، مرة واحدة'),
+    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر ويضيع آخر الشهر'),
+    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري — يتصفّر ويضيع آخر الشهر'),
+    card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
     { ...card('alliance-once', 'challenge', 'انضم لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
-      id: 'alliance', natureAr: 'اجتماعي منتظر توثيق — مرة واحدة، مش بيتحسب من السفارات الثنائية دلوقتي', claimed: s.allianceClaimed,
+      id: 'alliance', natureAr: 'اجتماعي منتظر توثيق — لا يُحسب من السفارات الثنائية', claimed: s.allianceClaimed,
       ready: !s.allianceClaimed && s.ready.includes('alliance'),
       claimIds: !s.allianceClaimed && s.ready.includes('alliance') ? ['alliance'] : [],
       percent: s.allianceClaimed || s.ready.includes('alliance') ? 100 : 0,
       statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة'
         : s.ready.includes('alliance') ? 'اكتمل. اضغط استلم الجائزة.'
-        : 'لسه مش بيتحسب: السفارات الحالية ثنائية ومفيش سجل تحالف جماعي موثوق يثبت أكثر من 3 لاعبين، فالجائزة مش هتتفتح من السفارات لوحدها دلوقتي.' },
+        : 'لا يُحسب: لا سجل تحالف جماعي موثوق بعد.' },
     // V3.364: old invite-friend goal — no new progress; the card
     // survives only while a reward is ready (claimable, never
     // confiscated) or claimed (history).
@@ -1056,10 +1056,10 @@ export function openGoalCards(
           s.ready.includes('invite-code') || s.claimed.includes('invite-code') ? 1 : 0, 1,
           [['diamonds', 3], ['goldFlat', 300], ['coins', 3], ['goldPerCitizen', 3]],
           false, [], 'انتهى وحلّ محله رابط الإحالة من الإعدادات'),
-          natureAr: 'نظام قديم انتهى — الجاهز لسه قابل للاستلام والمعلق ما اتحققش أبدًا',
+          natureAr: 'نظام قديم انتهى — الجاهز قابل للاستلام، المعلق لا',
           statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
-            : `الكود المسجل «${s.inviteCodePending}» كان تسجيلًا محليًا ما اتحققش أبدًا، وانتهى النظام من غير تحويل لجائزة. رابط الإحالة من الإعدادات هو البديل.` }]
+            : `الكود «${s.inviteCodePending}» محلي غير متحقق — البديل رابط الإحالة.` }]
       : []),
   ];
 }

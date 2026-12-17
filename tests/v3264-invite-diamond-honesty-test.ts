@@ -47,7 +47,7 @@ ok(hydrated.inviteCodePending === 'friend-456',
 const pendingCard = openGoalCards(hydrated, 0, T + 2000, 0)
   .find((c) => c.id === 'invite-code');
 ok(!!pendingCard && !pendingCard.ready && pendingCard.claimIds.length === 0
-  && pendingCard.statusAr.includes('ما اتحققش أبدًا')
+  && pendingCard.statusAr.includes('غير متحقق')
   && pendingCard.statusAr.includes('رابط الإحالة'),
   'pending card announces ended system, no claim button');
 ok(pendingCard?.rewards.map((r) => `${r.kind}:${r.amount}`).join(',') ===
@@ -66,7 +66,7 @@ const referral = readFileSync('src/game/referral.ts', 'utf8');
 const designs = readFileSync('src/components/DesignsStoreOverlay.tsx', 'utf8');
 const objectives = readFileSync('src/components/Objectives.tsx', 'utf8');
 const advisor = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
-ok(referral.includes('الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي'),
+ok(referral.includes('الماس رصيد منحة، غير قابل للصرف الآن'),
   'referral view names diamonds honestly');
 const diamondView = readFileSync('src/game/diamondBalance.ts', 'utf8');
 ok(diamondView.includes('الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي')

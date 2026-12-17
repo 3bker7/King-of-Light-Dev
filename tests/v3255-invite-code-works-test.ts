@@ -51,8 +51,8 @@ const pendingGoals = {
 const card = openGoalCards(pendingGoals, 0, T + 2000, 0)
   .find((c) => c.id === 'invite-code');
 ok(!!card && !card.ready && card.claimIds.length === 0
-  && card.statusAr.includes('ما اتحققش أبدًا')
-  && card.statusAr.includes('من غير تحويل'),
+  && card.statusAr.includes('غير متحقق')
+  && card.statusAr.includes('البديل رابط الإحالة'),
   'old pending code announced ended, unconverted, no claim');
 // Fresh goals show no old invite cards at all.
 const freshCards = openGoalCards(createOpenGoalsState(), 0, T, 0);
