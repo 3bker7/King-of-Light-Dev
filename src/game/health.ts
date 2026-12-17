@@ -13,6 +13,7 @@ import { addCitizenMemory } from './personality';
 import { derivedClinicFee } from './pricing';
 import { makeSlotKey } from './production';
 import { skillFactorForWorkers } from './skills';
+import { workingCitizenIds } from './workerCounts';
 import type {
   Citizen,
   CitizenIllness,
@@ -1229,6 +1230,12 @@ export function runHealthPass<S extends HealthPassSlice>(
 
   // ── Step 6: onset from real causes (healthy citizens only) ─────────
   const citizensNow = currentCitizens();
+  // V3.623: workplace risks (work injury, heavy-work heat fever,
+  // coworker contagion) read actually-working citizens only — a
+  // degraded stopped or demolished workplace is attended by nobody
+  // (no shift, V3.621), so it injures and infects nobody. Same law
+  // as workingCitizenIds (V3.611).
+  const workingIds = workingCitizenIds(input.cubes, citizensNow, T);
   const householdSizes = new Map<number, number>();
   for (const c of citizensNow) {
     householdSizes.set(
@@ -1275,7 +1282,7 @@ export function runHealthPass<S extends HealthPassSlice>(
       }
     }
     // (b) Work injury — heavy labour first, any work rarely.
-    if (c.jobThemeId !== null) {
+    if (c.jobThemeId !== null && workingIds.has(c.id)) {
       const p = HEAVY_JOB_THEMES.has(c.jobThemeId) ? 0.02 : 0.002;
       if (roll(rng) < p) {
         contract(c.id, 'work_injury', 'work');
@@ -1293,7 +1300,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     // (d) Heat fever — the desert itself; outdoor heavy work doubles it.
     {
       let p = 0.008;
-      if (c.jobThemeId !== null && HEAVY_JOB_THEMES.has(c.jobThemeId)) p *= 2.5;
+      if (c.jobThemeId !== null && workingIds.has(c.id) && HEAVY_JOB_THEMES.has(c.jobThemeId)) p *= 2.5;
       if (roll(rng) < p * susc) {
         contract(c.id, 'heat_fever', 'environment');
         continue;
@@ -1336,7 +1343,7 @@ export function runHealthPass<S extends HealthPassSlice>(
       const hh = householdMembers.get(c.householdId) ?? [];
       hh.push(c);
       householdMembers.set(c.householdId, hh);
-      if (c.jobCubeId !== null) {
+      if (c.jobCubeId !== null && workingIds.has(c.id)) {
         const cw = coworkers.get(c.jobCubeId) ?? [];
         cw.push(c);
         coworkers.set(c.jobCubeId, cw);
@@ -1353,7 +1360,7 @@ export function runHealthPass<S extends HealthPassSlice>(
           contacts.set(m.id, { citizen: m, household: true });
         }
       }
-      if (sourceCitizen.jobCubeId !== null) {
+      if (sourceCitizen.jobCubeId !== null && workingIds.has(sourceCitizen.id)) {
         for (const m of coworkers.get(sourceCitizen.jobCubeId) ?? []) {
           if (m.id !== source.citizenId && !contacts.has(m.id)) {
             contacts.set(m.id, { citizen: m, household: false });
