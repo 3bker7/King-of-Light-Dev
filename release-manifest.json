@@ -1,6 +1,6 @@
 {
- "version": "V3.602",
- "digest": "7aab15e4ad3f88dfcb6c9a373bd71129e5c4cd444edb55f35998740e92ee6d9d",
+ "version": "V3.603",
+ "digest": "0cc137bdd49fd81943044185c7a40ff41d37b7cd24091443e5ed90f196d6368b",
  "files": [
   {
    "path": "index.html",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8fc902d630fc166507b9642d0a657b2b4e3e2d7bf2daaeb27b1c218f8cdccc53"
+   "sha256": "638c3acbd77c50f54bfb1d9b0ebc7b082c7b1357281eab59a07b7d8d90240b97"
   },
   {
    "path": "src/game/visas.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/wagePressure.ts",
-   "sha256": "242c80b4bb8b8f028bbd66513f626691857ddec1d566e9efda4314af329b9d7e"
+   "sha256": "699ce52c7576ec264f95d09c6600a3f3ad9b3d43f4a54e5df7660cf24ead8736"
   },
   {
    "path": "src/game/wageSettlement.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/workerCounts.ts",
-   "sha256": "755f3f2f3c102b4bb57214143fe177149650b710cb26ff1341f64f2bb8a9eb5c"
+   "sha256": "e04b325253eb504bfa467764e42f2dc8befbd9b0b6b751bc8f665b7f0911ba0d"
   },
   {
    "path": "src/game/workplaceNaming.ts",

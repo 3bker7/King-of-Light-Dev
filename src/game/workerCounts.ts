@@ -19,7 +19,8 @@
 //   - staffedCapacity:  seats in slots the production engine counts
 //                       as staffed (computeStaffing) — an engine
 //                       truth, labelled as capacity, never as people.
-//   - vacant:           needed - registered, floored at 0.
+//   - vacant:           needed - seated in standing buildings
+//                       (V3.603), floored at 0.
 // Pure and deterministic: no Date.now, no randomness, no mutation.
 
 import { THEMES } from './constants';
@@ -206,12 +207,24 @@ export function computeWorkerCounts(
     population,
     [...citizens]
   );
+  // V3.603: vacant is a standing-seat quantity — a worker seated
+  // in a degraded stopped building keeps his registered job, but
+  // he fills no standing seat, so he must not hide a standing
+  // building's real vacancy (needed already reads standing only).
+  const cubeById = new Map(cubes.map((c) => [c.id, c]));
+  let seatedStanding = 0;
+  for (const [key, seated] of employment.bySlot) {
+    const cube = cubeById.get(Number(key.split(':')[0]));
+    if (cube && cube.owner === 'player' && !cube.degraded) {
+      seatedStanding += seated.length;
+    }
+  }
 
   return {
     ...employment,
     needed,
     staffedCapacity: staffing.totalWorkersEmployed,
-    vacant: Math.max(0, needed - employment.registered),
+    vacant: Math.max(0, needed - seatedStanding),
   };
 }
 

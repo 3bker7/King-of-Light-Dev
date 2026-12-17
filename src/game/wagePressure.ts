@@ -154,8 +154,31 @@ export function computeWageMarket(
       ensure(themeId).seats += workers;
     }
   }
+  // V3.603: seated reads the validated registry triple in a
+  // standing building only — jobThemeId alone let a worker in a
+  // degraded stopped (or demolished) building fill a standing
+  // seat and suppress the vacancy signal. Private seats keep the
+  // D1 inclusiveness: employer match counts even when the owner
+  // record is not in this citizen list.
+  const cubeById = new Map(cubes.map((c) => [c.id, c]));
+  const seatedBySlot = new Map<string, number>();
   for (const c of citizens) {
-    if (c.jobThemeId) ensure(c.jobThemeId as ThemeId).seated += 1;
+    if (c.jobCubeId === null || !c.jobThemeId) continue;
+    const cube = cubeById.get(c.jobCubeId);
+    if (!cube || cube.owner !== 'player' || cube.degraded) continue;
+    const slot = c.jobSlot === 1 ? 1 : c.jobSlot === 0 ? 0 : null;
+    if (slot === null) continue;
+    const slotTheme = slot === 1 ? cube.secondThemeId : cube.themeId;
+    if (slotTheme !== c.jobThemeId) continue;
+    if (typeof cube.privateOwnerId === 'number') {
+      if (slot !== 0 || c.employerId !== cube.privateOwnerId ||
+        c.id === cube.privateOwnerId) continue;
+    } else if (c.employerId != null) continue;
+    const key = `${cube.id}:${slot}`;
+    const seated = seatedBySlot.get(key) ?? 0;
+    if (seated >= (THEMES[c.jobThemeId]?.workers ?? 0)) continue;
+    seatedBySlot.set(key, seated + 1);
+    ensure(c.jobThemeId as ThemeId).seated += 1;
   }
   const waiting = computeWaitingByTheme(citizens, totalMonths);
   for (const [theme, n] of Object.entries(waiting)) {

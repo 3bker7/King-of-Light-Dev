@@ -229,7 +229,7 @@ function seated(theme: ThemeId, cubeId: number): Citizen {
 // ------------------------------------------------------------------
 {
   const shopWorkers = THEMES.shop.workers;
-  const shopCube = mkCube(9, 'shop', { workplaceOwnerId: 7 } as Partial<Cube>);
+  const shopCube = mkCube(9, 'shop', { privateOwnerId: 7 } as Partial<Cube>);
   const employee = mkCitizen({
     jobCubeId: 9,
     jobSlot: 0,
@@ -353,7 +353,7 @@ function seated(theme: ThemeId, cubeId: number): Citizen {
     crownIncome === flooredWage(16, 12, 1.35),
     String(crownIncome),
   );
-  const shopCube = mkCube(2, 'shop', { workplaceOwnerId: 7 } as Partial<Cube>);
+  const shopCube = mkCube(2, 'shop', { privateOwnerId: 7 } as Partial<Cube>);
   const privateHand = mkCitizen({
     jobCubeId: 2,
     jobSlot: 0,
