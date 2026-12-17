@@ -147,6 +147,10 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
   const providers: ProviderSlot[] = [];
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
+    // V3.572: a degraded building is stopped (unpaid upkeep) — its
+    // tools wear nothing, it draws no consumable, and its seated
+    // craftsmen repair nobody. Same rule as V3.552-V3.571.
+    if (cube.degraded) continue;
     for (const slot of [0, 1] as const) {
       const themeId = slotTheme(cube, slot);
       if (!themeId) continue;
