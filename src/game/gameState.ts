@@ -263,6 +263,7 @@ import {
 } from './family';
 import {
   createEmptyHealthState,
+  healthAfterBuildingDemolish,
   sanitizeHealthStateOnHydrate,
 } from './health';
 import {
@@ -5409,6 +5410,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...state,
         cubes: nextCubes,
         citizens: nextCitizens,
+        // V3.693: clinic medicine follows the standing clinic —
+        // a demolished clinic's stock clears now, a promoted
+        // second-slot clinic keeps its own under the new key.
+        health: healthAfterBuildingDemolish(
+          state.health, action.cubeId, action.slot, nextCube
+        ),
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
         needs: evalNeeds.needs,
         toasts: appendToasts(state.toasts, [

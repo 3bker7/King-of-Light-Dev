@@ -329,6 +329,57 @@ export function sanitizeHealthStateOnHydrate(
 }
 
 /**
+ * V3.693: clinic stock follows the standing clinic through a
+ * demolish. A demolished clinic's medicine (and last-month record)
+ * is cleared at once instead of staying orphaned under the slot
+ * key — counted by the advisor as usable and resurrected free if a
+ * clinic is rebuilt on the slot. Demolishing slot 0 promotes the
+ * second building into slot 0, so a promoted clinic's stock moves
+ * from key :1 to :0 with it (its own stock only, never the
+ * demolished building's).
+ */
+export function healthAfterBuildingDemolish(
+  health: HealthState,
+  cubeId: number,
+  demolishedSlot: SlotIndex,
+  nextCube: Pick<Cube, 'themeId' | 'secondThemeId'> | undefined
+): HealthState {
+  const key0 = clinicSlotKey(cubeId, 0);
+  const key1 = clinicSlotKey(cubeId, 1);
+  const hasAny = key0 in health.clinicStock || key1 in health.clinicStock
+    || key0 in health.clinicLastMonth || key1 in health.clinicLastMonth;
+  if (!hasAny) return health;
+  const clinicStock = { ...health.clinicStock };
+  const clinicLastMonth = { ...health.clinicLastMonth };
+  if (demolishedSlot === 0) {
+    // Slot 0 now holds the former second building (or nothing).
+    const promotedClinic = nextCube?.themeId === 'clinic';
+    if (promotedClinic && key1 in clinicStock) {
+      clinicStock[key0] = clinicStock[key1];
+    } else {
+      delete clinicStock[key0];
+    }
+    if (promotedClinic && key1 in clinicLastMonth) {
+      clinicLastMonth[key0] = clinicLastMonth[key1];
+    } else {
+      delete clinicLastMonth[key0];
+    }
+    delete clinicStock[key1];
+    delete clinicLastMonth[key1];
+  } else {
+    // Slot 1 is gone; slot 0 keeps its clinic stock only if a
+    // clinic still stands there.
+    delete clinicStock[key1];
+    delete clinicLastMonth[key1];
+    if (nextCube?.themeId !== 'clinic') {
+      delete clinicStock[key0];
+      delete clinicLastMonth[key0];
+    }
+  }
+  return { ...health, clinicStock, clinicLastMonth };
+}
+
+/**
  * Hydrate sanitizer for one citizen's illness: the disease must exist
  * in the table, months/stage are clamped to sane ranges, and the
  * contraction month can never be in the future. Anything malformed is
