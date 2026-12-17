@@ -113,7 +113,7 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
           counterpartyCitizenId: owner.id, cubeId: cube.id, slot,
           resource, quantity, unitPriceSilver,
           reasonAr: rescue
-            ? `إنقاذ تحالف: جوع/غذاء غير ملبّى ${state.lastMonthStats.unmetFood ?? 0} وفائض ${resource} عند ${owner.name}`
+            ? `إنقاذ تحالف: غذاء غير ملبّى الشهر الماضي ${state.lastMonthStats.unmetFood ?? 0}\nوفائض ${resource} عند ${owner.name}`
             : `توريد دولة: مخزون ${resource} ${warehouseHave} أقل من حاجة\nالمملكة وفائض عند ${owner.name}`,
         });
       }
