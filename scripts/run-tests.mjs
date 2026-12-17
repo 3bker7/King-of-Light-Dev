@@ -321,6 +321,7 @@ export const CURATED = [
   'tests/v3503-advisor-lines-under-12-test.ts',
   'tests/v3504-developer-engine-gates-test.ts',
   'tests/v3505-palace-bourse-offices-lines-test.ts',
+  'tests/v3506-bourse-no-false-ceiling-test.ts',
 ];
 
 function allLegacy() {

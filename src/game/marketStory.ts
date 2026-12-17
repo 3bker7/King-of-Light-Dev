@@ -57,7 +57,6 @@ export function buildPriceMoveEntries(
     const causes: string[] = [];
     if (m.coverDays !== null) {
       causes.push(`تغطية المخزون: ${fmt1(m.coverDays)} يوم`);
-      causes.push(`سقف السعر المطبق: ×${fmt2(m.ceilingMultiplier)}`);
     }
     causes.push(`مخزون المملكة عند الإغلاق: ${ctx.stockOf(m.resource)} وحدة`);
     causes.push(`عودة نحو القيمة الأساسية: ${signed(m.reversionComponent)} ذهب`);
@@ -126,12 +125,10 @@ export function buildScarcityEntries(
       causes: [
         `تغطية المخزون: ${fmt1(next)} يوم (كانت ${prevVal === Number.POSITIVE_INFINITY ? 'غير مقاسة' : `${fmt1(prevVal)} يوم`})`,
         `مخزون المملكة عند الإغلاق: ${ctx.stockOf(resource)} وحدة`,
-        `سقف السعر المطبق: ×${fmt2(ceiling)}`,
       ],
       textAr: STRINGS.marketStory.scarcity(
         resource,
-        Math.round(next * 10) / 10,
-        Math.round(ceiling * 100) / 100
+        Math.round(next * 10) / 10
       ),
     });
   }

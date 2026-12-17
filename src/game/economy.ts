@@ -168,7 +168,7 @@ export interface BourseMoveDetail {
   percentChange: number;
   /** Days of cover the ceiling was computed from (null = no scarcity input). */
   coverDays: number | null;
-  /** The ceiling multiplier actually applied (band hi, or scarcity-widened). */
+  /** Scarcity indicator only — NOT a price cap (open bourse; sanity clamp base x20). */
   ceilingMultiplier: number;
   /** The three additive components of the raw move, in gold. */
   reversionComponent: number;

@@ -568,13 +568,12 @@ export const STRINGS = {
     title: 'ليه الأسعار اتحركت؟',
     empty: 'لسه مفيش أحداث كبيرة. لما سعر يتحرك جامد أو سلعة تقل، السبب هيتكتب هنا.',
     coverLabel: (days: number) => `التغطية: ${days} يوم`,
-    ceilingLabel: (mult: number) => `سقف الندرة: ×${mult}`,
     priceMoveUp: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
       `قفز سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} فضة (+${pct}٪)`,
     priceMoveDown: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
       `هبط سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} فضة (${pct}٪)`,
-    scarcity: (resource: TradedResourceKey, coverDays: number, ceiling: number) =>
-      `${STRINGS.resources[resource]} قليل: المخزون يكفي ${coverDays} يوم بس — أعلى سعر مسموح بقى ×${ceiling}`,
+    scarcity: (resource: TradedResourceKey, coverDays: number) =>
+      `${STRINGS.resources[resource]} قليل: المخزون يكفي ${coverDays} يوم بس`,
     illiquid: (ownerName: string) =>
       `عمل ${ownerName} فلوسه ضيقة: مش مكفية أجوره وشغله الجاي`,
     insolvent: (ownerName: string) =>

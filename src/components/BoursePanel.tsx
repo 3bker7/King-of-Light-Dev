@@ -10,7 +10,6 @@ import {
   Scale,
 } from 'lucide-react';
 import {
-  PRICE_BANDS,
   TRADE_BATCH_QUANTITIES,
   TRADED_RESOURCES,
   getStorageHeadroom,
@@ -18,7 +17,6 @@ import {
 import {
   getEffectiveBuyPrice,
   getSellPrice,
-  scarcityCeilingMultiplier,
 } from '../game/economy';
 import { STRINGS, translateQuotedThemeIds } from '../game/strings';
 import { resolveLevelGate } from '../game/developerMode';
@@ -478,21 +476,11 @@ export function BoursePanel({
                         ) {
                           return null;
                         }
-                        const ceiling = scarcityCeilingMultiplier(
-                          cover,
-                          playerLevelFromState(state) >= 2
-                            ? PRICE_BANDS.level2.hi
-                            : PRICE_BANDS.level1.hi
-                        );
                         return (
                           <div className="text-[11px] font-extrabold text-[#A83629]">
                             <span className="tabular-nums-latin">
                               {STRINGS.marketStory.coverLabel(
                                 Math.round(cover * 10) / 10
-                              )}
-                              {' · '}
-                              {STRINGS.marketStory.ceilingLabel(
-                                Math.round(ceiling * 100) / 100
                               )}
                             </span>
                           </div>
