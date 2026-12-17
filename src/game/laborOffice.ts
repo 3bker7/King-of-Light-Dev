@@ -8,7 +8,7 @@ import {
   practiceMonthsFor,
   skillLevelForPractice,
 } from './skills';
-import { computeWorkerCounts, type WorkerCounts } from './workerCounts';
+import { computeWorkerCounts, workingCitizenIds, type WorkerCounts } from './workerCounts';
 import type {
   Citizen,
   CitizenAttrKey,
@@ -223,11 +223,17 @@ export function getCrownCrewAssignments(
 
 export function getActiveCVs(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes?: readonly Cube[]
 ): CitizenCV[] {
+  // V3.670: a raw job record is not a seat — only a registered
+  // working seat (workerCounts law, V3.611) takes a CV holder out
+  // of the queue. Without cubes (legacy callers) the raw record
+  // check stays.
+  const working = cubes ? workingCitizenIds(cubes, citizens, totalMonths) : null;
   const cvs: CitizenCV[] = [];
   for (const c of citizens) {
-    if (c.jobCubeId !== null) continue;
+    if (working ? working.has(c.id) : c.jobCubeId !== null) continue;
     if (!c.cvFiled || ageYears(c, totalMonths) < MIN_WORK_SEEKING_AGE_YEARS) continue;
     const filedMonth = c.cvFiledMonth ?? totalMonths;
     cvs.push({
@@ -254,10 +260,11 @@ export function getActiveCVs(
  */
 export function computeWaitingByTheme(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes?: readonly Cube[]
 ): Record<string, number> {
   const waitingByTheme: Record<string, number> = {};
-  const cvs = getActiveCVs(citizens, totalMonths);
+  const cvs = getActiveCVs(citizens, totalMonths, cubes);
   const employableThemes = (Object.keys(THEMES) as ThemeId[]).filter(
     (t) => (THEMES[t].workers ?? 0) > 0
   );
@@ -691,7 +698,7 @@ export function jobsSkillUnemploymentView(
   totalMonths: number
 ): JobsSkillUnemploymentView {
   const counts = computeWorkerCounts(cubes, citizens, population, totalMonths);
-  const cvs = getActiveCVs(citizens, totalMonths);
+  const cvs = getActiveCVs(citizens, totalMonths, cubes);
   const citizenById = new Map<number, Citizen>();
   for (const c of citizens) {
     if (!citizenById.has(c.id)) citizenById.set(c.id, c);

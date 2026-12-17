@@ -169,7 +169,7 @@ export function computeWageMarket(
     if (!themeId) continue;
     ensure(themeId).seated += seatedCitizens.length;
   }
-  const waiting = computeWaitingByTheme(citizens, totalMonths);
+  const waiting = computeWaitingByTheme(citizens, totalMonths, cubes);
   for (const [theme, n] of Object.entries(waiting)) {
     if (n > 0) ensure(theme as ThemeId).waiters += n;
   }

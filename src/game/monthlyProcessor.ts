@@ -2983,7 +2983,7 @@ export function runMonthlyProcessor(
     // the same computation, so the snapshot and the market can
     // never fork into two queue truths.
     const waitingByTheme: Record<string, number> =
-      computeWaitingByTheme(citizens, nextTotalMonths);
+      computeWaitingByTheme(citizens, nextTotalMonths, cubes);
     const vacantThemes: string[] = [];
     for (const cube of cubes) {
       if (cube.owner !== 'player') continue;

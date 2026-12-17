@@ -850,7 +850,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
   }
 
   // office === 'labor'
-  const cvs = getActiveCVs(state.citizens, state.totalMonths);
+  const cvs = getActiveCVs(state.citizens, state.totalMonths, state.cubes);
   const unfilledAds = state.privateAds.filter((a) => a.filledBy === null).length;
   const dataAr = `السير الذاتية النشطة: ${cvs.length} · إعلانات القطاع الخاص الشاغرة: ${unfilledAds}`;
 
@@ -2478,7 +2478,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     });
   }
 
-  const cvs = getActiveCVs(input.citizens, input.totalMonths);
+  const cvs = getActiveCVs(input.citizens, input.totalMonths, input.cubes);
   if (cvs.length > 0) {
     missing.push({
       severity: 'medium',

@@ -644,7 +644,7 @@ export function computeBusinessSignals(input: {
   // ── 3. Unemployment: the CV waitlist — adults without a job seat
   // for 2+ months. The theme is the longest-waiting adult's best
   // skill theme (the engine then matches the best citizen for it).
-  const waiting = getActiveCVs(input.citizens, currentMonth)
+  const waiting = getActiveCVs(input.citizens, currentMonth, input.cubes)
     .map((cv) => ({
       cv,
       citizen: input.citizens.find((c) => c.id === cv.citizenId) ?? null,

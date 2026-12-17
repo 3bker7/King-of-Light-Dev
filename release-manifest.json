@@ -1,6 +1,6 @@
 {
- "version": "V3.669",
- "digest": "df18e66569b3ac9a8d658a6b7a7859199d2a04df1427066eb74f7057396cd2a1",
+ "version": "V3.670",
+ "digest": "f9efd2895d4a8aaf41bf6ef9c7df6e240b0602589c906115497028796e0a3b75",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "ae1ecbab1532fe415f16dce800be7b6bb7eeb9e3e5ebf78e5b1b3a438489394f"
+   "sha256": "72f86e755d21593a8c55cbd90440540b2e5a25b25a9096708a02e07f90c13fce"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "589a6d05b68f249c33091ceac17951fe41da586aa61c908f475dff3334dd5cec"
+   "sha256": "8511d34e784b38861ed3942e16271a22b4e9d7ae84f43244071a97444ef5b482"
   },
   {
    "path": "src/game/aging.ts",
@@ -764,7 +764,7 @@
   },
   {
    "path": "src/game/businessSignals.ts",
-   "sha256": "7b719504db93a4b9aa5259e104cdb4b5346da365ea5dfb49da075e02c11be769"
+   "sha256": "abb757e3570f1db4ac8af7bf65b51599701981fe6ba3730c4c58a652b46c96ef"
   },
   {
    "path": "src/game/capacityLedger.ts",
@@ -1012,7 +1012,7 @@
   },
   {
    "path": "src/game/laborOffice.ts",
-   "sha256": "30a32e6ecceaf2bf88e6573c6f19dc7b6f754fd81c25613cfe5731e8ea8e8872"
+   "sha256": "61c177cb991c219b10342cc740a2ea533c7010cd3e2891d23a1d4b176376c07b"
   },
   {
    "path": "src/game/landView.ts",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "784ff74e628f6787204633fffc74f5aa65dcf98a3d53090b406ed1810d2b9e2a"
+   "sha256": "9775f7ab56d6e874246b65e358fb111b35401da34c32bb1f7a6743cd66e36d51"
   },
   {
    "path": "src/game/mortality.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "16038f1f0d542ce824b89ac8b0e0ecebd15a5ca9ba9a6edc4465306a67f65b40"
+   "sha256": "954ca021d55c0307fb7ca5378b1a257ac53e1076a6249f103a31717cfd85758a"
   },
   {
    "path": "src/game/visas.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/wagePressure.ts",
-   "sha256": "0af71c0d7b00c251b0ca8a9f5b6d58b6992f96c5db74a0ac534f9f827e7be816"
+   "sha256": "4b1043e529d7556b6a08f8a5571444281a02a2a84f7ef821835e08d416bfc3a4"
   },
   {
    "path": "src/game/wageSettlement.ts",

@@ -1329,7 +1329,7 @@ export function Inspector({
         policeTotal: 0,
       };
     }
-    const cvs = getActiveCVs(state.citizens, state.totalMonths).length;
+    const cvs = getActiveCVs(state.citizens, state.totalMonths, state.cubes).length;
     const housingQueue = getHousingQueue(
       state.citizens,
       state.totalMonths
