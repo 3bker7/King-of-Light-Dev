@@ -29,6 +29,7 @@ import { citizenOriginView } from '../game/citizenOrigin';
 import { computeCitizenInfluence } from '../game/people';
 import { DEFECTION_STAGE_AR } from '../game/defection';
 import { citizenWorkplaceView } from '../game/workplaceNaming';
+import { citizenHousingLabelAr } from '../game/houses';
 import { workingCitizenIds } from '../game/workerCounts';
 import {
   formatCitizenCardPersonality,
@@ -240,6 +241,12 @@ export function CitizenCard({
           state.eternalRecord,
           state.totalMonths
         )
+      : null;
+  // V3.706: housing label reads the standing building (V3.704 law),
+  // not raw homeCubeId — a hotel tenant is lodged, not «بلا سكن».
+  const housingLabel =
+    registryCitizen && state
+      ? citizenHousingLabelAr(registryCitizen, state.cubes)
       : null;
   const stageView =
     registryCitizen && state
@@ -1053,7 +1060,7 @@ export function CitizenCard({
                   <span className="font-extrabold text-[#2B2118]">
                     {familyView.householdSize}{' '}
                     {familyView.householdSize === 1 ? 'فرد' : 'أفراد'}
-                    {familyView.homeCubeId === null ? ' · بلا سكن بعد' : ''}
+                    {housingLabel ? ` · ${housingLabel}` : ''}
                   </span>
                 </div>
                 {familyView.spouse && renderFamilyMember(familyView.spouse)}
