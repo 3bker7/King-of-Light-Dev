@@ -722,6 +722,12 @@ export function AdvisorOverlay({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+          {/* V3.684: the first-step/diagnosis/today/investment
+              preamble is the briefing tab's home only — rendered
+              unconditionally it buried daily/faxes/decrees content
+              below it and tabs looked unswitched (Instinct V3.679). */}
+          {activeTab === 'briefing' && (
+            <>
           {/* V3.288: the advisor names ONE real next step first —
               derived from the kingdom's current shortage, one tap to
               its remedy — instead of statistics with no step. */}
@@ -987,6 +993,8 @@ export function AdvisorOverlay({
                 )
               )}
             </div>
+          )}
+            </>
           )}
           {activeTab === 'daily' && (
             <div className="space-y-3">
