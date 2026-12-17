@@ -223,9 +223,17 @@ export function MaterialRequirementsCard({
         return (
           <div className="pt-1.5 space-y-1.5" role="group" aria-label={`طرق الحصول على ${STRINGS.resources[picked]}`}>
             <div className="text-[11px] font-extrabold text-[#2B2118]">
-              {missingQty === 0
-                ? `${STRINGS.resources[picked]} مغطاة — عندك ${have} والمطلوب ${needed}، مفيش ناقص ولا طريق شراء لازم`
-                : `${STRINGS.resources[picked]} — الناقص ${missingQty} · سعر البورصة ${entry?.unitBuySilver} فضة · مساحة التخزين ${entry?.storageHeadroom}`}
+              {missingQty === 0 ? (
+                <>
+                  <span className="block">{STRINGS.resources[picked]} مغطاة — عندك {have} والمطلوب {needed}</span>
+                  <span className="block">مفيش ناقص ولا طريق شراء لازم</span>
+                </>
+              ) : (
+                <>
+                  <span className="block">{STRINGS.resources[picked]} — الناقص {missingQty}</span>
+                  <span className="block">سعر البورصة {entry?.unitBuySilver} فضة · مساحة {entry?.storageHeadroom}</span>
+                </>
+              )}
             </div>
             {missingQty > 0 && (
             <div className="grid grid-cols-2 gap-1.5">
@@ -261,7 +269,11 @@ export function MaterialRequirementsCard({
             )}
             {openReqs.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#F4E7C8] border border-[#E3D3AC] px-2 py-1.5 text-[11px] font-bold text-[#2B2118]">
-                <span>{r.channel === 'market' ? 'طلب سوق مفتوح — هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه' : 'طلب تحالف مسجل — مستني تنفيذ الحليف، مش تسليم مضمون'} · {r.quantity} · ضمان {r.escrowSilver} فضة</span>
+                <span>
+                  <span className="block">{r.channel === 'market' ? 'طلب سوق مفتوح' : 'طلب تحالف مسجل'}</span>
+                  <span className="block">{r.channel === 'market' ? 'هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه' : 'مستني تنفيذ الحليف، مش تسليم مضمون'}</span>
+                  <span className="block">{r.quantity} · ضمان {r.escrowSilver} فضة</span>
+                </span>
                 <button type="button" aria-label="إلغاء الطلب واسترداد الضمان"
                   onClick={(e) => { e.stopPropagation(); onCancelMaterialRequest?.(r.id); }}
                   className="inline-flex items-center gap-0.5 rounded-md bg-white/70 px-1.5 py-1 text-[10px] font-extrabold text-[#9E2A1F]">

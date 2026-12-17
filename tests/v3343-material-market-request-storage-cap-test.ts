@@ -185,8 +185,8 @@ check('inspector alert market button locks on headroom with the reason',
   inspector.includes('getStorageHeadroom(state.cubes, state.warehouse, requestRoute.resource!)') &&
   inspector.includes('مساحة التخزين ما تكفيش'));
 check('materials honesty line declares publish refusal and waiting open',
-  view.includes('النشر بيترفض قبل حجز الضمان لو المساحة ما تكفيش') &&
-  view.includes('من غير تنفيذ فوق السعة'));
+  view.includes('النشر يترفض قبل الحجز') &&
+  view.includes('مفيش تنفيذ فوق السعة'));
 
 console.log(`v3343-material-market-request-storage-cap: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);
