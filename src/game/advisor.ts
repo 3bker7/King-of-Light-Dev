@@ -58,6 +58,7 @@ import type {
   DailyBriefing,
   FaxAdvice,
   GameState,
+  GraveRecord,
   KingdomPathState,
   LastMonthStats,
   LedgerEntry,
@@ -284,6 +285,27 @@ export function advisorSickCount(
   citizens: readonly Pick<Citizen, 'illness'>[]
 ): number {
   return citizens.filter((c) => c.illness).length;
+}
+
+/** Unburied dead NOW, from the live grave registry — not last
+ *  month's snapshot, which alarmed for the buried and hid the
+ *  newly unburied until month end. */
+export function advisorUnburiedCount(
+  graves: readonly Pick<GraveRecord, 'cubeId'>[]
+): number {
+  return graves.filter((g) => g.cubeId === null).length;
+}
+
+/** True when the standing cemeteries cannot hold every grave —
+ *  no cemetery at all, or a full one needing expansion. Space
+ *  waiting for the monthly burial pass is not a defect. */
+function cemeteryLacksSpace(cubes: Cube[], graveCount: number): boolean {
+  const plots = cubes.filter(
+    (c) =>
+      c.owner === 'player' &&
+      (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
+  ).length;
+  return graveCount > plots * 30;
 }
 
 export interface AdvisorSurplus {
@@ -699,13 +721,8 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     // The inheritance fax itself names the remedy when the dead lie
     // unburied and no cemetery stands («ابنِ مقبرة…»): the advice names
     // it too, as a link straight into placement — not the registry tab.
-    const unburied = state.lastMonthStats.unburiedGraves ?? 0;
-    const hasCemetery = state.cubes.some(
-      (c) =>
-        c.owner === 'player' &&
-        (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
-    );
-    if (unburied > 0 && !hasCemetery) {
+    const unburied = advisorUnburiedCount(state.cemetery.graves);
+    if (unburied > 0 && cemeteryLacksSpace(state.cubes, state.cemetery.graves.length)) {
       return {
         dataAr: `إجمالي الوفيات في السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstates} ذهب`,
         recommendationAr: `ابنِ مقبرة: ${unburied} متوفى بلا قبر.`,
@@ -795,6 +812,8 @@ export interface AdvisorBriefingInput {
   bankLoans: BankLoan[];
   inflationIndex: number;
   lastMonthStats: LastMonthStats;
+  /** Live grave registry; absent ⇒ last-month snapshot fallback. */
+  graves?: GraveRecord[];
   citizens: Citizen[];
   totalMonths: number;
   peoplesBank: PeoplesBank;
@@ -1554,19 +1573,18 @@ export function computeAdvisorBriefing(
   // already files a registry fax every month, but a fax never lands
   // as a prompt — with more than ten unburied the advisor says it
   // plainly, with the cemetery one tap away (B8 deep-link).
-  if ((input.lastMonthStats.unburiedGraves ?? 0) > 10) {
-    const hasCemetery = input.cubes.some(
-      (c) =>
-        c.owner === 'player' &&
-        (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
-    );
-    if (!hasCemetery) {
+  {
+    const unburied = input.graves
+      ? advisorUnburiedCount(input.graves)
+      : (input.lastMonthStats.unburiedGraves ?? 0);
+    const graveCount = input.graves?.length ?? unburied;
+    if (unburied > 10 && cemeteryLacksSpace(input.cubes, graveCount)) {
       lines.push({
         severity: 'high',
         textAr:
-          (input.lastMonthStats.unburiedGraves ?? 0) > 30
-            ? `${input.lastMonthStats.unburiedGraves} قبرًا بلا دفن — ابنِ مقبرة.`
-            : `${input.lastMonthStats.unburiedGraves} قبراً بلا دفن — ابنِ مقبرة تليق بموتى المملكة`,
+          unburied > 30
+            ? `${unburied} قبرًا بلا دفن — ابنِ مقبرة.`
+            : `${unburied} قبراً بلا دفن — ابنِ مقبرة تليق بموتى المملكة`,
         action: { type: 'arm_theme', themeId: 'cemetery' },
       });
     }
@@ -1679,6 +1697,7 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
     bankLoans: state.bankLoans,
     inflationIndex: state.inflationIndex,
     lastMonthStats: state.lastMonthStats,
+    graves: state.cemetery.graves,
     citizens: state.citizens,
     totalMonths: state.totalMonths,
     peoplesBank: state.peoplesBank,
@@ -1979,6 +1998,7 @@ export interface DailyBriefingInput {
   treasurySilver?: number;
   palaceSilver?: number;
   lastMonthStats: LastMonthStats;
+  graves?: GraveRecord[];
   salaryMode?: SalarySystemMode;
   minimumWageGold?: number;
   wagePressure?: Partial<Record<ThemeId, number>>;
@@ -2391,14 +2411,11 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
 
   // Unburied dead (the standing count — no cemetery, no dignity).
   {
-    const unburied = input.lastMonthStats.unburiedGraves ?? 0;
+    const unburied = input.graves
+      ? advisorUnburiedCount(input.graves)
+      : (input.lastMonthStats.unburiedGraves ?? 0);
     if (unburied > 10) {
-      const hasCemetery = input.cubes.some(
-        (c) =>
-          c.owner === 'player' &&
-          (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
-      );
-      if (!hasCemetery) {
+      if (cemeteryLacksSpace(input.cubes, input.graves?.length ?? unburied)) {
         missing.push({
           severity: 'high',
           textAr:

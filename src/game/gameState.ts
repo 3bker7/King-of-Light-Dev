@@ -3972,6 +3972,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             privateAds: nextPrivateAds,
             lastSpentMonth: nextLastSpentMonth,
             lastMonthStats: nextLastMonthStats,
+          graves: nextCemetery.graves,
             palaceOfPeople: nextPalaceOfPeople,
             bankTrust: nextBankTrust,
             bankLoans: nextBankLoans,
