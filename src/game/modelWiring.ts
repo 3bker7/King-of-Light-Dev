@@ -461,9 +461,13 @@ function needsOfCitizen(
         : 70
     );
   }
+  // V3.560: a degraded mosque is stopped — prayer selection and
+  // the citizen-card drive (V3.558) exclude it, so it cannot put
+  // a prayer need into his conversation either.
   const mosqueExists = cubes.some(
     (c) =>
       c.owner === 'player' &&
+      !c.degraded &&
       (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
   );
   if (mosqueExists) {
