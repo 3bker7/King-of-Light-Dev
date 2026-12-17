@@ -275,6 +275,7 @@ export const CURATED = [
   'tests/v3457-grant-hotel-persistence-test.ts',
   'tests/v3458-hotel-lodging-survives-reload-test.ts',
   'tests/v3459-level2-notice-survives-reload-test.ts',
+  'tests/v3460-pending-food-import-survives-reload-test.ts',
 ];
 
 function allLegacy() {

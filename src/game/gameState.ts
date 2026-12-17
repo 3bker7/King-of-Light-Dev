@@ -100,6 +100,7 @@ import { derivedBuildCost } from './pricing';
 import {
   capPopulationForHydrate,
   cleanAmount,
+  cleanCounter,
   cleanDayAndMonths,
   cleanDiamondCredit,
   cleanPromoInstant,
@@ -1934,7 +1935,12 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
       Number.isFinite(saved.lastEmbassyPaymentAt)
         ? saved.lastEmbassyPaymentAt
         : undefined,
-    lastImportedFoodUnits: 0,
+    // V3.460: pending import units revive only with the paid sink
+    // beside them — forged units with no sink invent no purchase.
+    lastImportedFoodUnits:
+      lastMonthStats.importSink > 0
+        ? cleanCounter(saved.lastImportedFoodUnits, 1_000_000)
+        : 0,
     prayerLog: sanitizePrayerLogOnHydrate(saved.prayerLog),
     lastPrayerTriggerKey: sanitizeLastPrayerTriggerKeyOnHydrate(
       saved.lastPrayerTriggerKey

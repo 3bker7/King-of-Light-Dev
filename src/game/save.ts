@@ -48,6 +48,7 @@ import {
   capPopulationForHydrate,
   cleanAmount,
   cleanDayAndMonths,
+  cleanCounter,
   cleanDiamondCredit,
   cleanPromoInstant,
   cleanVillagesJoined,
@@ -422,6 +423,11 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     ...(state.visaHistory && state.visaHistory.length > 0 ? { visaHistory: state.visaHistory } : {}),
     ...(state.lastMarketClaimAt !== undefined ? { lastMarketClaimAt: state.lastMarketClaimAt } : {}),
     ...(state.lastEmbassyPaymentAt !== undefined ? { lastEmbassyPaymentAt: state.lastEmbassyPaymentAt } : {}),
+    // V3.460: the pending citizen food import crosses a reload
+    // with the sink that paid for it — written only while pending.
+    ...(cleanCounter(state.lastImportedFoodUnits, 1_000_000) > 0
+      ? { lastImportedFoodUnits: cleanCounter(state.lastImportedFoodUnits, 1_000_000) }
+      : {}),
     prayerLog: state.prayerLog,
     lastPrayerTriggerKey: state.lastPrayerTriggerKey,
     prayerBonusPool: state.prayerBonusPool,
@@ -1273,6 +1279,13 @@ export function simulateOfflineProgress(
   nextCitizens = syncedAds.citizens;
 
   let nextLastMonthStats = sanitizeLastMonthStats(saved.lastMonthStats);
+  // V3.460: a pending import from before the absence carries
+  // through it (only with its paid sink); a month settled inside
+  // the window replaces it with that month's own pending units.
+  let nextLastImportedFoodUnits =
+    nextLastMonthStats.importSink > 0
+      ? cleanCounter(saved.lastImportedFoodUnits, 1_000_000)
+      : 0;
   let nextMonthlyBusinessTax =
     typeof saved.monthlyBusinessTax === 'number' &&
     Number.isFinite(saved.monthlyBusinessTax)
@@ -1757,6 +1770,7 @@ export function simulateOfflineProgress(
     nextOfficeFaxes = mp.officeFaxes;
     nextPoliceRecords = mp.policeRecords;
     nextLastMonthStats = mp.lastMonthStats;
+    nextLastImportedFoodUnits = cleanCounter(mp.importedFoodUnits, 1_000_000);
     nextMonthlyBusinessTax = mp.monthlyBusinessTax;
     nextLandRequests = mp.landRequests;
     nextInvestmentContracts = mp.investmentContracts ?? nextInvestmentContracts;
@@ -2594,6 +2608,9 @@ export function simulateOfflineProgress(
     officeFaxes: nextOfficeFaxes,
     policeRecords: nextPoliceRecords,
     lastMonthStats: nextLastMonthStats,
+    ...(nextLastImportedFoodUnits > 0 && nextLastMonthStats.importSink > 0
+      ? { lastImportedFoodUnits: nextLastImportedFoodUnits }
+      : {}),
     monthlyBusinessTax: nextMonthlyBusinessTax,
     landRequests: nextLandRequests,
     ...(nextInvestmentContracts.length

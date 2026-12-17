@@ -1252,6 +1252,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     return false;
   };
   const lastSyncedMonthRef = useRef<number>(state.totalMonths);
+  // V3.460: one restored-pending-import attempt per account+month.
+  const pendingFoodImportAttemptRef = useRef<string | null>(null);
   const worldBourseDayRef = useRef<number | null>(null);
   // QW4 golden save: the settings surface shows the verified slot; the
   // auto snapshot watches totalMonths cross a month boundary.
@@ -1818,6 +1820,51 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     };
   }, [onlineConfigEnabled, worldUser, absenceGate]);
 
+  // V3.460: a citizen food import left pending by a reload (the
+  // month was already synced on entry, so the month sync below
+  // never re-runs for it) is attempted once per account+month with
+  // the same idempotency op the month sync uses — citizens already
+  // paid the import sink toward it.
+  useEffect(() => {
+    if (!onlineConfigEnabled || !worldUser || absenceGateRef.current) return;
+    const snapshot = state;
+    if (snapshot.totalMonths > lastSyncedMonthRef.current) return;
+    if ((snapshot.lastImportedFoodUnits ?? 0) <= 0) return;
+    if (snapshot.lastMonthStats.importSink <= 0) return;
+    const attemptKey = `${worldUser.uid}:${snapshot.totalMonths}`;
+    if (pendingFoodImportAttemptRef.current === attemptKey) return;
+    pendingFoodImportAttemptRef.current = attemptKey;
+    let cancelled = false;
+    void (async () => {
+      const importOp = `citizenImport:${snapshot.totalMonths}`;
+      const importRes = await executeOnlineCitizenFoodImport({
+        buyerUid: worldUser.uid,
+        myReputation: snapshot.reputation,
+        neededUnits: snapshot.lastImportedFoodUnits ?? 0,
+        availableCitizenImportSilver: snapshot.lastMonthStats.importSink * 100,
+        currentWorldDay: getWorldEpochDay(Date.now()),
+        idempotencyKey: pendingMarketKey(worldUser.uid, importOp),
+      });
+      if (
+        !cancelled &&
+        importRes.boughtQty > 0 &&
+        importRes.buyerPaysSilver > 0 &&
+        !(
+          importRes.receiptId &&
+          latestStateRef.current.appliedMarketReceiptIds.includes(importRes.receiptId)
+        )
+      ) {
+        dispatch({
+          type: 'SETTLE_CITIZEN_MARKET_IMPORT',
+          buyerPaysSilver: importRes.buyerPaysSilver,
+          boughtQty: importRes.boughtQty,
+        });
+        clearPendingMarketKey(worldUser.uid, importOp);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [onlineConfigEnabled, worldUser, state]);
+
   // Element N5.1: Online-only monthly append order AFTER local monthly processor completes
   // 1. Citizen living-demand market import (M1.4)
   // 2. Embassy monthly fees (N1.4)
@@ -1852,6 +1899,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         snapshot.lastMonthStats.importSink > 0
       ) {
         const importOp = `citizenImport:${snapshot.totalMonths}`;
+        pendingFoodImportAttemptRef.current = `${worldUser.uid}:${snapshot.totalMonths}`;
         const importRes = await executeOnlineCitizenFoodImport({
           buyerUid: worldUser.uid,
           myReputation: snapshot.reputation,

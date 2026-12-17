@@ -3446,6 +3446,9 @@ export interface PersistedSaveData {
   visaHistory?: VisaGrantRecord[];
   lastMarketClaimAt?: number;
   lastEmbassyPaymentAt?: number;
+  /** V3.460: pending citizen food-import units, written only while
+   *  positive beside the importSink that paid toward them. */
+  lastImportedFoodUnits?: number;
   // V5 Prompt 2 optional persisted prayer fields
   prayerLog?: PrayerLogEntry[];
   lastPrayerTriggerKey?: string | null;

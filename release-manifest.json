@@ -1,6 +1,6 @@
 {
- "version": "V3.459",
- "digest": "4c6338ee7bab72e517e50aa325bc6b4ea2fedf1d1610bd557f301a8787765f2e",
+ "version": "V3.460",
+ "digest": "04c009d6c1de63edee14ed275b08ee3fe563d196244ee37713c79701a67dad4e",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "07eea8e75b71f4e85263a972c9fbc4e8ade8216a9870ace5a37dfb17ea3a9fe1"
+   "sha256": "6cad79f6b2eb093cb76df861253d8ef5e9f208c9864525d4185b309bf73ac92c"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "e787d6b11cf55b22429766f1e88c3f60e89e185af2ba9663bfdd83b7aacd5cd4"
+   "sha256": "41d811c4d0c044afbb1fbd5da6c9f2736b54a69cc6e04ee9e34398ce1ce9e414"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1296,7 +1296,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "10e5ea208ad4c3d3a1c196f2695fe8c0761c43b6b59a2308ba6928ba2dde2f2b"
+   "sha256": "6d8e259c82b1baaa1801d1f96a2bd4de58412dc77e9778561535dd97d22d45a6"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1428,7 +1428,7 @@
   },
   {
    "path": "src/game/types.ts",
-   "sha256": "e8f235fc3fa4a359023d0f9d77a0ba64b1d82822f949464d6899852a3c68a5d0"
+   "sha256": "6b3dbec85b6ab526e62a6079707d1745a5072a596d8fa07ee31bf7583f686832"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "250861d8a622a9f644e4e2dd90d6e318b03da2c35ad72b8e5a375f4b9f69e327"
+   "sha256": "48f71441629744f298a4652b16afd61ae848f9caf51b470993a61b406ba1ce67"
   },
   {
    "path": "src/game/visas.ts",
