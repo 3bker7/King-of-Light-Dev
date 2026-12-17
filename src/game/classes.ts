@@ -559,9 +559,14 @@ export function computeUpkeepDue(
     // cost 0, 0 workers, a service building — not a production asset), so it is
     // exempt beside the palace: charging it upkeep would be a new economy cost
     // its commissioned design never carried (coordinator ruling 2026-12-06).
-    if (cube.themeId === 'palace' || cube.themeId === 'diamond_shop' || cube.themeId === 'signal_tower') continue;
+    // V3.595: exemption is per slot, not per cube — the signal
+    // tower is half-footprint, so a real building beside it still
+    // owes its own upkeep, and a tower in the second slot adds none.
+    const exempt = (t: Cube['themeId']) =>
+      t === 'palace' || t === 'diamond_shop' || t === 'signal_tower';
     const slots =
-      (cube.themeId ? 1 : 0) + (cube.secondThemeId ? 1 : 0);
+      (cube.themeId && !exempt(cube.themeId) ? 1 : 0) +
+      (cube.secondThemeId && !exempt(cube.secondThemeId) ? 1 : 0);
     if (slots === 0) continue;
     const due = slots * UPKEEP_PER_BUILT_SLOT * factor;
     perCube.set(cube.id, due);
