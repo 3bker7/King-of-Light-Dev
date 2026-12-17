@@ -1,6 +1,6 @@
 {
- "version": "V3.647",
- "digest": "3b6ed2fd2c137bc27ad0a2272534e0863375528522a4ad592de017b1fe7b5257",
+ "version": "V3.648",
+ "digest": "e0f062855ff1d8be59e216ee010c1e54b22fcf1b51df781776c37de2361b7295",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "829442745816d0ef3eac8abc26c95cf62e5f87d01fccea75e9cdc79453b25a01"
+   "sha256": "a077e7495045d9d242e7dd57a11dee2715e78580f01ae4c2ee2695cd1441c227"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -1212,7 +1212,7 @@
   },
   {
    "path": "src/game/people.ts",
-   "sha256": "323dd96673544d64ccc1922773c743bdfbea3ba005dd6c83ec155ef667d5316d"
+   "sha256": "f621dc1d62cf1bd8716c8d0743e1cf24ba7e4ab4e2f54a9f9fe4de46b6fe98eb"
   },
   {
    "path": "src/game/perfRecorder.ts",
@@ -1360,7 +1360,7 @@
   },
   {
    "path": "src/game/shadow/shadowRunner.ts",
-   "sha256": "e92d71484fab3f7e1f2e6d2fa71aa806ab7eab76a29a4fcdd600ec968a584760"
+   "sha256": "6df905ce743f0b31f8a85c2893e3795ddaa5c42d9bdc037038d42494bb585352"
   },
   {
    "path": "src/game/shadow/shadowSeam.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "718eccdfc7ab032553bd878acfd28713bc0cf92c92147c930f19236ed77b4a8d"
+   "sha256": "5e2a6816ff93b0795e5ba6a3535950aa707569d354076d0552c29169155481a9"
   },
   {
    "path": "src/game/visas.ts",

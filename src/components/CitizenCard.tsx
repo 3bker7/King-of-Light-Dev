@@ -767,7 +767,7 @@ export function CitizenCard({
             <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EFE3C5] font-bold">
               <span className="text-[#6F5C43]">نفوذه ووزن رأيه</span>
               <span className="font-extrabold tabular-nums-latin text-[#4F3F2B]">
-                {Math.round(computeCitizenInfluence(registryCitizen, state.citizens))}/100
+                {Math.round(computeCitizenInfluence(registryCitizen, state.citizens, state.cubes, state.totalMonths))}/100
               </span>
             </div>
           )}

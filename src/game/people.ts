@@ -33,7 +33,7 @@ import { aggregateDailyFood, hasRealFoodSource, pantryByHousehold, pantryTotals,
 export { hasRealFoodSource };
 import { CHAIN_RECIPES } from './chains';
 import { needComfortBonus } from './humanNeeds';
-import { computeEmploymentCounts } from './workerCounts';
+import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import { CLASS_RANK } from './classes';
 import type { Citizen, Cube, FoodResourceKey, NeedsBreakdown, ThemeId, Warehouse } from './types';
 
@@ -419,10 +419,15 @@ function buildFamilySizeById(
 
 function influenceWithFamilySize(
   citizen: Citizen,
-  familySize: number
+  familySize: number,
+  working?: ReadonlySet<number> | null
 ): number {
   const classScore = (CLASS_RANK[citizen.wealthClass ?? 'unemployed'] ?? 0) * 10;
-  const officeScore = citizen.jobThemeId
+  // V3.648: office weight is a real seat in a standing workplace
+  // (workingCitizenIds, V3.611) — a degraded stopped building, a
+  // demolished/repurposed workplace or a child record carries no
+  // office. Raw fallback only when the caller cannot supply cubes.
+  const officeScore = citizen.jobThemeId && (!working || working.has(citizen.id))
     ? Math.min(15, Math.max(0, Math.floor(WAGE_BY_THEME[citizen.jobThemeId] ?? 0)))
     : 0;
   const wealthScore = Math.min(
@@ -448,10 +453,13 @@ function influenceWithFamilySize(
  */
 export function computeCitizenInfluence(
   citizen: Citizen,
-  citizens: readonly Citizen[]
+  citizens: readonly Citizen[],
+  cubes?: readonly Cube[],
+  totalMonths?: number
 ): number {
   const familySize = buildFamilySizeById(citizens).get(citizen.id) ?? 0;
-  return influenceWithFamilySize(citizen, familySize);
+  const working = cubes ? workingCitizenIds(cubes, citizens, totalMonths) : null;
+  return influenceWithFamilySize(citizen, familySize, working);
 }
 
 /**
@@ -462,13 +470,16 @@ export function computeCitizenInfluence(
  * satisfaction drift alone, exactly as before F2.
  */
 export function computeKingdomStanding(
-  citizens: readonly Citizen[]
+  citizens: readonly Citizen[],
+  cubes?: readonly Cube[],
+  totalMonths?: number
 ): number | null {
   const familySizeById = buildFamilySizeById(citizens);
+  const working = cubes ? workingCitizenIds(cubes, citizens, totalMonths) : null;
   let weightSum = 0;
   let opinionSum = 0;
   for (const c of citizens) {
-    const influence = influenceWithFamilySize(c, familySizeById.get(c.id) ?? 0);
+    const influence = influenceWithFamilySize(c, familySizeById.get(c.id) ?? 0, working);
     if (influence <= 0) continue;
     weightSum += influence;
     opinionSum += influence * Math.max(-100, Math.min(100, c.opinionOfKing));
@@ -728,7 +739,7 @@ export function processDayRolloverPeople(
   // (legacy callers) or zero total influence => the drift above is
   // the whole story, bit-for-bit the pre-F2 behaviour.
   if (citizens && citizens.length > 0) {
-    const standing = computeKingdomStanding(citizens);
+    const standing = computeKingdomStanding(citizens, cubes, totalMonths);
     if (standing !== null) {
       nextReputation = Math.max(
         0,

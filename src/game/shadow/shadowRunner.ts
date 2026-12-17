@@ -125,7 +125,7 @@ export function driftReputationMonthly(state: GameState): GameState {
       ? REPUTATION_DRIFT_FACTOR * SCHOOL_REPUTATION_MULTIPLIER
       : REPUTATION_DRIFT_FACTOR;
   let rep = Math.max(0, Math.min(100, state.reputation + delta * factor));
-  const standing = computeKingdomStanding(state.citizens);
+  const standing = computeKingdomStanding(state.citizens, state.cubes, state.totalMonths);
   if (standing !== null) {
     rep = Math.max(0, Math.min(100, rep + (standing - rep) * INFLUENCE_REPUTATION_PULL));
   }
