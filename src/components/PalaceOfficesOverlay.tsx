@@ -69,6 +69,7 @@ import type {
   ThemeId,
 } from '../game/types';
 import { pickVisaApplicants, VISA_FEE_GOLD } from '../game/visas';
+import { countWorkingPalaceGuards } from '../game/workerCounts';
 import type { WorldKingdom, WorldPos } from '../net/worldTypes';
 
 // The tab union lives in ../game/types (the game layer names office tabs
@@ -1138,7 +1139,7 @@ export function PalaceOfficesOverlay({
                   السجل المدني المختوم (آخر 20 قيداً)
                 </span>
                 <span className="text-[11px] font-extrabold text-[#14524A] tabular-nums-latin">
-                  حرس القصر: {citizens.filter((c) => c.jobThemeId === 'palace').length} · القيود: {policeRecords.length}
+                  حرس القصر: {countWorkingPalaceGuards(state.cubes, citizens, totalMonths)} · القيود: {policeRecords.length}
                 </span>
               </div>
               {latestPoliceRecords.length === 0 ? (

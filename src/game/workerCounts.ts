@@ -237,6 +237,27 @@ export function countWorkingPrivateEmployees(
   return n;
 }
 
+/**
+ * V3.645: palace guards actually on duty — a registered seat in a
+ * standing non-degraded palace. «حرس القصر» counts read this, never
+ * raw jobThemeId: a degraded stopped palace, a demolished or
+ * repurposed workplace, or a child holder is not guard duty.
+ */
+export function countWorkingPalaceGuards(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  totalMonths?: number
+): number {
+  const working = workingCitizenIds(cubes, citizens, totalMonths);
+  let n = 0;
+  for (const citizen of citizens) {
+    if (working.has(citizen.id) && citizen.jobThemeId === 'palace') {
+      n += 1;
+    }
+  }
+  return n;
+}
+
 export function computeWorkerCounts(
   cubes: readonly Cube[],
   citizens: readonly Citizen[],

@@ -132,7 +132,7 @@ import { ShopHousePanel, WarehouseHousePanel } from './HousePanels';
 import { RemedyText } from './RemedyText';
 import { CitizenCard, type CitizenInfo } from './CitizenCard';
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
-import { computeWorkerCounts, workersAtSlot } from '../game/workerCounts';
+import { computeWorkerCounts, countWorkingPalaceGuards, workersAtSlot } from '../game/workerCounts';
 import type { PalaceOfficeTab } from './PalaceOfficesOverlay';
 import { ThemeIcon } from './ResourceIcon';
 
@@ -1343,10 +1343,12 @@ export function Inspector({
       cvs,
       housingQueue,
       marriagesThisMonth,
-      // Police count means people on guard duty, not civil-record entries.
-      policeTotal: state.citizens.filter((c) => c.jobThemeId === 'palace').length,
+      // Police count means people on guard duty, not civil-record
+      // entries — and only a registered seat in a standing palace
+      // is guard duty (V3.645, workingCitizenIds law V3.611).
+      policeTotal: countWorkingPalaceGuards(state.cubes, state.citizens, state.totalMonths),
     };
-  }, [isPalaceSelected, state.citizens, state.totalMonths, state.policeRecords]);
+  }, [isPalaceSelected, state.cubes, state.citizens, state.totalMonths, state.policeRecords]);
 
   // V3.57/V3.61: alert derivation memoized on the live state slices
   // it reads — recomputes the instant requests/cubes/citizens/gold
