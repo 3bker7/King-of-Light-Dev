@@ -21,8 +21,10 @@ function standingHouseUnits(cubes: Cube[]) {
 // V3.749: a dependent counts as married only with a living spouse
 // (V3.743 law) — a stale spouseId no longer excludes him from his
 // parents' household size or leaves him behind on a grant.
+// V3.759: a self spouseId is no marriage either (V3.753 law) — his
+// own id in the living set no longer excludes him.
 function hasLivingSpouse(c: Citizen, citizens: Citizen[]): boolean {
-  return c.spouseId !== null && citizens.some((x) => x.id === c.spouseId);
+  return c.spouseId !== null && c.spouseId !== c.id && citizens.some((x) => x.id === c.spouseId);
 }
 
 export interface HousingQueueItem {
