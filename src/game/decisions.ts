@@ -246,7 +246,21 @@ export function explainCitizenDrive(
   });
   const foodScore = foodAgg.scores.get(citizen.id) ?? 100;
 
-  const employed = citizen.jobCubeId !== null && citizen.jobThemeId !== null;
+  // V3.614: drive employment reads standing workplaces only — a
+  // degraded stopped building pays no wage, and a demolished/
+  // repurposed seat is not work (V3.611–V3.613 law).
+  const jobCube =
+    citizen.jobCubeId !== null
+      ? state.cubes.find((c) => c.id === citizen.jobCubeId)
+      : undefined;
+  const employed =
+    !!jobCube &&
+    jobCube.owner === 'player' &&
+    !jobCube.degraded &&
+    ((citizen.jobSlot ?? 0) === 1
+      ? jobCube.secondThemeId
+      : jobCube.themeId) === citizen.jobThemeId &&
+    citizen.jobThemeId !== null;
   const workWeight =
     age < 14
       ? 0
