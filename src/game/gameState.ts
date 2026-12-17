@@ -5331,12 +5331,17 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               secondShortage: null,
             };
           }
+          // V3.697: degraded follows the standing building —
+          // demolishing the last one clears the flag, so the
+          // next building here is not born stopped for
+          // maintenance it never owed.
           return {
             ...c,
             themeId: null,
             builtAt: null,
             progress: 0,
             shortage: null,
+            degraded: false,
           };
         }
         return {
@@ -5345,6 +5350,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           secondBuiltAt: null,
           secondProgress: 0,
           secondShortage: null,
+          // V3.697: same law when slot 1 was the last building.
+          degraded: c.themeId ? c.degraded : false,
         };
       });
 
