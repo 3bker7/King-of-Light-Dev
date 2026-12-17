@@ -1827,7 +1827,7 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       id: `fax-inheritance-${month}`,
       month,
       office: 'registry',
-      textAr: `سُوّيت ${settled.length} تركة هذا الشهر (${namesText}): ${totalToHeirs} ذهب للورثة والأمانات، ${totalToPalace} ذهب لقصر الشعب.`,
+      textAr: `سُوّيت ${settled.length} تركة هذا الشهر (${namesText}):\n${totalToHeirs} ذهب للورثة والأمانات، ${totalToPalace} ذهب لقصر الشعب.`,
       status: 'unread',
     });
   }
@@ -1838,8 +1838,8 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       office: 'registry',
       textAr:
         plotCubes.length === 0
-          ? `لا توجد مقبرة في المملكة و${unburied} متوفى بلا قبر — ابنِ مقبرة (30 قبراً للقطعة) ليُدفن موتاك بكرامة.`
-          : `المقبرة ممتلئة و${unburied} متوفى بلا قبر — ابنِ قطعة مقبرة جديدة لتوسعتها.`,
+          ? `لا توجد مقبرة في المملكة و${unburied} متوفى\nبلا قبر — ابنِ مقبرة (30 قبراً للقطعة)\nليُدفن موتاك بكرامة.`
+          : `المقبرة ممتلئة و${unburied} متوفى بلا قبر —\nابنِ قطعة مقبرة جديدة لتوسعتها.`,
       status: 'unread',
     });
   }

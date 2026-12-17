@@ -342,6 +342,7 @@ export const CURATED = [
   'tests/v3524-views-lines-test.ts',
   'tests/v3525-world-lines-test.ts',
   'tests/v3526-absence-supply-lines-test.ts',
+  'tests/v3527-spending-people-lines-test.ts',
 ];
 
 function allLegacy() {

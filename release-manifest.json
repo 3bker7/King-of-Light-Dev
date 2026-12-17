@@ -1,6 +1,6 @@
 {
- "version": "V3.526",
- "digest": "7032a11c2012f6f1a28653a44f93d44b001addb2e81112d0bceaa4d37f0046cf",
+ "version": "V3.527",
+ "digest": "47300be55f2b3320af523cd79a50e4afdabfae342a87a3fa3de2dad053accf9d",
  "files": [
   {
    "path": "index.html",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/inheritance.ts",
-   "sha256": "625062f11a4d18b0752cf78e0d38fbb928dac9d4d1f29c666a8dee7b7d7d41c7"
+   "sha256": "9101019b956f15ea8e7bcdd62c83a1fa6696c26fde60e56c24efcb387ecaf31e"
   },
   {
    "path": "src/game/initializeGame.ts",
@@ -1032,7 +1032,7 @@
   },
   {
    "path": "src/game/liveBourse.ts",
-   "sha256": "065c694eb0d4f9ff41120e4091213db480bb9255e2b2500f0382b8a4b31edfb3"
+   "sha256": "bc8047aa93d4515c1f0fd28a664cd96b229462fcaa944d672fd0663a9eb17bd5"
   },
   {
    "path": "src/game/livingAllowance.ts",
@@ -1208,11 +1208,11 @@
   },
   {
    "path": "src/game/payroll.ts",
-   "sha256": "90ff097949b5bba3af00fe4d450530d193cd8e0908e9f6dd92655425a486e4c2"
+   "sha256": "c066d0606e8e470874c558e1ccede2c5493cbb4c64d557dbb1ef08debfe16df8"
   },
   {
    "path": "src/game/people.ts",
-   "sha256": "f23a288330788240de3356869bad5520445636866ea57b422bc2c2fbae038566"
+   "sha256": "361371869c4e54ca0bd4b91e760f77ca8bb98383b3c2cb2ab500c01b3d4114d1"
   },
   {
    "path": "src/game/perfRecorder.ts",
@@ -1388,7 +1388,7 @@
   },
   {
    "path": "src/game/spending.ts",
-   "sha256": "09e9ac85dd2c0e8332ab32877d52bb6a20d6733adb0f7a6f90c9c64a6e607f68"
+   "sha256": "90d8868777df0db91a7df982b9abce32ea93cf13a8fce07608233c7466429841"
   },
   {
    "path": "src/game/storageDistribution.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e94c29e0e53e9216ee70cfa3522a736b42cd5cd9d4e3f73e74007a95badafaba"
+   "sha256": "e2676683e1ffdb4f09211685126d00f1211f33bd284b75a502a02b986725582a"
   },
   {
    "path": "src/game/visas.ts",
@@ -1496,7 +1496,7 @@
   },
   {
    "path": "src/net/auditSecurity.ts",
-   "sha256": "8710376e835e368d141119883f4888ac4434cf1358c50b6d466b9bcab09dd40d"
+   "sha256": "e840a0cbf9f34d1c405ef4a805c20a7269d043dd6f557e950fb703607807d664"
   },
   {
    "path": "src/net/cloudSync.ts",

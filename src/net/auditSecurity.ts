@@ -29,12 +29,12 @@ export const SHARED_MARKET_INGRESS_CLOSED = false;
 
 /** Player-facing truth for the open market: cap + fee, plainly. */
 export const MARKET_OPEN_AR =
-  'السوق مفتوح بين ممالك اللاعبين: تقدر تودع لحد 7500 فضة و240 وحدة بضاعة في اليوم، ' +
+  'السوق مفتوح بين ممالك اللاعبين: تقدر تودع لحد\n7500 فضة و240 وحدة بضاعة في اليوم، ' +
   'وعمولة الإيداع 5% لقصر الشعب، والباقي يدخل محفظتك أو عرضك.';
 
 export const MARKET_INGRESS_CLOSED_AR =
-  'السوق المشترك موقوف مؤقتًا عن الإيداعات والعروض الجديدة لحماية أموال الممالك — ' +
-  'يمكنك سحب رصيدك الحالي وتحصيل مستحقاتك وإلغاء عروضك القائمة، ولن يضيع شيء منها.';
+  'السوق المشترك موقوف مؤقتًا عن الإيداعات والعروض الجديدة\nلحماية أموال الممالك — ' +
+  'يمكنك سحب رصيدك الحالي وتحصيل مستحقاتك وإلغاء عروضك\nالقائمة، ولن يضيع شيء منها.';
 
 /** AUD-03/12: no client writes the shared bourse day, prices or volumes. */
 export const SHARED_BOURSE_CLIENT_WRITES_CLOSED = true;
@@ -44,7 +44,7 @@ export const SHARED_BOURSE_CLIENT_WRITES_CLOSED = true;
  *  their own kingdom but record no volume into the world bourse
  *  and do not move its price until a server authority exists. */
 export const SHARED_BOURSE_CLOSED_AR =
-  'ده آخر سعر عالم محفوظ: صفقاتك الحالية بتتسوى في مملكتك، بس مش بتسجل حجمها في بورصة العالم ومش بتحرك سعر العالم دلوقتي.';
+  'ده آخر سعر عالم محفوظ: صفقاتك الحالية بتتسوى\nفي مملكتك، بس مش بتسجل حجمها في بورصة\nالعالم ومش بتحرك سعر العالم دلوقتي.';
 
 /** Largest single shared-market sale: 10,000 qty x 2,200 silver. */
 export const MAX_MARKET_SALE_SILVER = 22_000_000;

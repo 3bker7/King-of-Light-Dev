@@ -219,27 +219,27 @@ export function validateWageFloorDecree(
   if (!Number.isFinite(num)) {
     return {
       ok: false,
-      errorAr: `«${text}» ليس رقماً — اكتب رقماً صحيحاً بالذهب، ولم يتغيّر الحد.`,
+      errorAr: `«${text}» ليس رقماً — اكتب رقماً\nصحيحاً بالذهب، ولم يتغيّر الحد.`,
     };
   }
   const value = Math.floor(num);
   if (value < MINIMUM_WAGE_DECREE_MIN) {
     return {
       ok: false,
-      errorAr: `الحد الأدنى ${MINIMUM_WAGE_DECREE_MIN} ذهباً — الرقم المكتوب أقل من ذلك، ولم يتغيّر الحد.`,
+      errorAr: `الحد الأدنى ${MINIMUM_WAGE_DECREE_MIN} ذهباً — الرقم المكتوب أقل\nمن ذلك، ولم يتغيّر الحد.`,
     };
   }
   if (value > MINIMUM_WAGE_DECREE_MAX) {
     return {
       ok: false,
-      errorAr: `الحد الأقصى ${MINIMUM_WAGE_DECREE_MAX} ذهب — الرقم المكتوب أكبر من ذلك، ولم يتغيّر الحد.`,
+      errorAr: `الحد الأقصى ${MINIMUM_WAGE_DECREE_MAX} ذهب — الرقم المكتوب أكبر\nمن ذلك، ولم يتغيّر الحد.`,
     };
   }
   const current = Math.max(0, Math.floor(currentFloor) || 0);
   if (value <= current) {
     return {
       ok: false,
-      errorAr: `المرسوم يرفع فقط — اكتب رقماً أعلى من الحد الحالي (${current} ذهباً)، ولم يتغيّر الحد.`,
+      errorAr: `المرسوم يرفع فقط — اكتب رقماً أعلى من\nالحد الحالي (${current} ذهباً)، ولم يتغيّر الحد.`,
     };
   }
   return { ok: true, value };
@@ -421,7 +421,7 @@ export function citizenWageAmbitionView(
     linesAr.push(
       `طموحه «${traitAr}»: مش بيحمي احتياطي ادخار دلوقتي` +
         (ownedProjects > 0 ? ` بعد ما وصل لهدفه (${ownedProjects} مشروع)` : '') +
-        '، فبيصرف من ماله عادي. الطموح هنا بيحكم الادخار والصرف، مش ترقية ولا وظيفة أعلى.'
+        '، فبيصرف من ماله عادي. الطموح هنا بيحكم\nالادخار والصرف، مش ترقية ولا وظيفة أعلى.'
     );
   }
 

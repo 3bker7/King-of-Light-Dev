@@ -912,7 +912,7 @@ export function runCitizenSpending(
         if (householdFoodNeed - boughtUnits > 0) {
           foodCauses.push({
             sentenceAr:
-              'لا نقطة بيع في المملكة (لا محل ولا مخبز مُشغّل) — الاستيراد يوزَّع من القصر، ومن لا مال له لا يأكل: ابنِ محلًا واشغّله.',
+              'لا نقطة بيع في المملكة (لا محل ولا\nمخبز مُشغّل) — الاستيراد يوزَّع من القصر، ومن\nلا مال له لا يأكل: ابنِ محلًا واشغّله.',
             rootThemeId: null,
           });
         }
@@ -1047,7 +1047,7 @@ export function runCitizenSpending(
       const anyStock = stockedGoods.length > 0;
       if (anyStock) {
         foodCauses.push({
-          sentenceAr: `أسرة بلا مال كافٍ: الرفوف فيها أكل لكن دخل الأسرة لا يغطي سلة الأساسيات — هنا تعمل معونة المعيشة (م3).`,
+          sentenceAr: `أسرة بلا مال كافٍ: الرفوف فيها أكل لكن\nدخل الأسرة لا يغطي سلة الأساسيات — هنا\nتعمل معونة المعيشة (م3).`,
           rootThemeId: null,
         });
       } else {
@@ -1114,7 +1114,7 @@ export function runCitizenSpending(
       householdUnmet.add(members[0].householdId);
       foodCauses.push({
         sentenceAr:
-          'أسرة بلا بالغ قادر على الشراء أو بلا مال — لا رحلة شراء هذا الشهر.',
+          'أسرة بلا بالغ قادر على الشراء أو بلا\nمال — لا رحلة شراء هذا الشهر.',
         rootThemeId: null,
       });
       continue;
@@ -1221,7 +1221,7 @@ export function runCitizenSpending(
       if (anyStockLeft) {
         foodCauses.push({
           sentenceAr:
-            'نفد مال الأسرة قبل اكتمال السلة — الأكل موجود على الرفوف والمال هو الحلقة المكسورة.',
+            'نفد مال الأسرة قبل اكتمال السلة — الأكل\nموجود على الرفوف والمال هو الحلقة المكسورة.',
           rootThemeId: null,
         });
       } else {
