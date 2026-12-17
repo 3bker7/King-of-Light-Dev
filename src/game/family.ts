@@ -28,6 +28,7 @@
 import { ADULT_AGE_YEARS, ageYears } from './citizens';
 import type {
   Citizen,
+  Cube,
   DeceasedRecord,
   PopulationMonthCauses,
 } from './types';
@@ -275,9 +276,41 @@ export function getLivingChildrenOf(
 // Returns a new array; citizens are copied only when actually changed.
 // ---------------------------------------------------------------------------
 
+// V3.717: standing shelter (V3.704 law, local copy like mortality
+// to avoid an import cycle) — house either slot on player land
+// (degraded keeps residents), else standing non-degraded hotel
+// either slot; stale/foreign ids roof nobody. Without cubes
+// (legacy callers) the raw record stands.
+function standingShelter(
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
+  cubes?: readonly Cube[]
+): { homeCubeId: number | null; hotelCubeId: number | null } {
+  if (!cubes) {
+    return { homeCubeId: citizen.homeCubeId, hotelCubeId: citizen.hotelCubeId ?? null };
+  }
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return { homeCubeId: citizen.homeCubeId, hotelCubeId: null };
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  if (
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return { homeCubeId: null, hotelCubeId: citizen.hotelCubeId ?? null };
+  return { homeCubeId: null, hotelCubeId: null };
+}
+const isResident = (c: Citizen, cubes?: readonly Cube[]): boolean => {
+  const s = standingShelter(c, cubes);
+  return s.homeCubeId !== null || s.hotelCubeId !== null;
+};
+
 export function repairHouseholdLinksOnHydrate(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes?: readonly Cube[]
 ): Citizen[] {
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
@@ -319,12 +352,14 @@ export function repairHouseholdLinksOnHydrate(
       })
       .filter((p): p is Citizen => p !== undefined);
     const residentParent = parents
-      .filter((p) => p.homeCubeId !== null)
+      .filter((p) => isResident(p, cubes))
       .sort((a, b) => a.id - b.id)[0];
     if (!residentParent) continue;
+    const parentShelter = standingShelter(residentParent, cubes);
     if (
       child.householdId === residentParent.householdId &&
-      child.homeCubeId === residentParent.homeCubeId
+      child.homeCubeId === parentShelter.homeCubeId &&
+      (child.hotelCubeId ?? null) === parentShelter.hotelCubeId
     ) {
       continue;
     }
@@ -334,14 +369,16 @@ export function repairHouseholdLinksOnHydrate(
       (p) =>
         p.id !== residentParent.id &&
         p.householdId === child.householdId &&
-        p.homeCubeId !== null &&
-        p.homeCubeId === child.homeCubeId
+        isResident(p, cubes) &&
+        standingShelter(p, cubes).homeCubeId === child.homeCubeId &&
+        standingShelter(p, cubes).hotelCubeId === (child.hotelCubeId ?? null)
     );
     if (livesWithOtherParent) continue;
     changed.set(child.id, {
       ...child,
       householdId: residentParent.householdId,
-      homeCubeId: residentParent.homeCubeId,
+      homeCubeId: parentShelter.homeCubeId,
+      hotelCubeId: parentShelter.hotelCubeId,
     });
   }
 
@@ -389,8 +426,8 @@ export function repairHouseholdLinksOnHydrate(
       }
     }
     siblingCandidates.sort((a, b) => {
-      const ah = a.homeCubeId !== null ? 0 : 1;
-      const bh = b.homeCubeId !== null ? 0 : 1;
+      const ah = isResident(a, cubes) ? 0 : 1;
+      const bh = isResident(b, cubes) ? 0 : 1;
       if (ah !== bh) return ah - bh;
       return a.id - b.id;
     });
@@ -398,11 +435,13 @@ export function repairHouseholdLinksOnHydrate(
       siblingCandidates.length > 0 ? siblingCandidates[0] : null;
 
     if (!guardian) continue; // truthful orphans stay as they are
+    const guardianShelter = standingShelter(guardian, cubes);
     for (const m of members) {
       changed.set(m.id, {
         ...current(m),
         householdId: guardian.householdId,
-        homeCubeId: guardian.homeCubeId,
+        homeCubeId: guardianShelter.homeCubeId,
+        hotelCubeId: guardianShelter.hotelCubeId,
       });
     }
   }

@@ -1182,7 +1182,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   // or deleted; the count and identities are exactly the sanitizer's.
   const sanitized = {
     ...sanitizedRaw,
-    citizens: repairHouseholdLinksOnHydrate(sanitizedRaw.citizens, totalMonths),
+    citizens: repairHouseholdLinksOnHydrate(sanitizedRaw.citizens, totalMonths, sanitizedCubes), // V3.717 standing shelter
   };
 
   // Element 6.2 & H3: Sanitize private plots, land requests & private ads on hydrate
