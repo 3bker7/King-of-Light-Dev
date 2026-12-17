@@ -94,6 +94,9 @@ export function computeCitizenJitterMinutes(citizenId: number): number {
 
 /**
  * Returns true iff the kingdom has at least one owned, currently staffed school building.
+ * V3.556: a degraded school is stopped (unpaid upkeep) and teaches
+ * nobody — school gains already exclude it (hasThemeBuilt, V3.552),
+ * so children must not take a SCHOOL shift to it either.
  */
 export function hasStaffedSchool(
   state: Pick<ScheduleStateView, 'cubes' | 'population' | 'citizens'>,
@@ -105,7 +108,7 @@ export function hasStaffedSchool(
 
   for (let i = 0; i < state.cubes.length; i++) {
     const c = state.cubes[i];
-    if (c.owner !== 'player') continue;
+    if (c.owner !== 'player' || c.degraded) continue;
     if (c.themeId === 'school' && staffedSlots.has(makeSlotKey(c.id, 0))) {
       return true;
     }
