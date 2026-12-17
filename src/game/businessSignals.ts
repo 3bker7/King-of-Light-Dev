@@ -29,6 +29,7 @@ import { HUMAN_NEEDS } from './humanNeeds';
 import { makeSlotKey } from './production';
 import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
+import { workingCitizenIds } from './workerCounts';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -673,7 +674,7 @@ export function computeBusinessSignals(input: {
       // (skill gaps ~10-20 swamped dev~0.1). +140*dev makes the
       // kingdom's real path name the job family; a very large
       // skill gap (>~28 pts at dev 0.2) still wins.
-      const score = scoreCitizenForTheme(longest.citizen!, theme, currentMonth) + dev * 140;
+      const score = scoreCitizenForTheme(longest.citizen!, theme, currentMonth, workingCitizenIds(input.cubes, input.citizens, currentMonth)) + dev * 140;
       if (score > bestScore || (score === bestScore && theme < bestTheme)) {
         bestScore = score;
         bestTheme = theme;

@@ -278,6 +278,7 @@ export function computeWaitingByTheme(
   cubes?: readonly Cube[]
 ): Record<string, number> {
   const waitingByTheme: Record<string, number> = {};
+  const working = cubes ? workingCitizenIds(cubes, citizens, totalMonths) : undefined;
   const cvs = getActiveCVs(citizens, totalMonths, cubes);
   const employableThemes = (Object.keys(THEMES) as ThemeId[]).filter(
     (t) => (THEMES[t].workers ?? 0) > 0
@@ -288,7 +289,7 @@ export function computeWaitingByTheme(
     let bestTheme: string | null = null;
     let bestScore = -1;
     for (const t of employableThemes) {
-      const sc = scoreCitizenForTheme(citizen, t, totalMonths);
+      const sc = scoreCitizenForTheme(citizen, t, totalMonths, working);
       if (sc > bestScore) {
         bestScore = sc;
         bestTheme = t;
@@ -329,11 +330,21 @@ export function jobTenureMonths(citizen: Citizen, totalMonths: number): number {
 export function scoreCitizenForTheme(
   citizen: Citizen,
   themeId: ThemeId,
-  totalMonths: number
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
 ): number {
   const base = scoreCitizenCompetence(citizen, themeId);
+  // V3.687: the waiting bonus reads a registered working seat
+  // only (workerCounts law, V3.611) — a phantom/stopped record
+  // holder sits in the active CV queue (V3.670) and is eligible
+  // for hiring (V3.686), so his months of waiting count like a
+  // clean candidate's. Without the working set (legacy callers)
+  // the raw record check stands.
+  const waiting = workingIds
+    ? !workingIds.has(citizen.id)
+    : citizen.jobCubeId === null;
   const waitingMonths =
-    citizen.jobCubeId === null && citizen.cvFiled
+    waiting && citizen.cvFiled
       ? Math.max(0, totalMonths - (citizen.cvFiledMonth ?? totalMonths))
       : 0;
   return base + waitingMonths * LABOR_WAITING_BONUS_PER_MONTH;
@@ -449,7 +460,7 @@ export function runLaborMatching(
       if (assignedCitizenIds.has(c.id)) continue;
       if (c.jobCubeId !== null || c.employerId != null) continue;
       if (!c.cvFiled || ageYears(c, totalMonths) < MIN_WORK_SEEKING_AGE_YEARS) continue;
-      const sc = scoreCitizenForTheme(c, themeId, totalMonths);
+      const sc = scoreCitizenForTheme(c, themeId, totalMonths, workingIds);
       if (
         sc > bestScore + 1e-9 ||
         (Math.abs(sc - bestScore) <= 1e-9 && best !== null && c.id < best.id)

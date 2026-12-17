@@ -359,7 +359,7 @@ export function runPrivateLaborMatching(input: {
           continue;
         }
 
-        const score = scoreCitizenForTheme(c, ad.themeId, currentMonth);
+        const score = scoreCitizenForTheme(c, ad.themeId, currentMonth, workingIds);
         if (
           bestCandidate === null ||
           score > bestScore ||

@@ -1,6 +1,6 @@
 {
- "version": "V3.686",
- "digest": "c0e58165569143d82a88af336de76f3c761a54079237842f89cba3048c5a13e7",
+ "version": "V3.687",
+ "digest": "acdcfb5e618aef807f4e6de6f14efb6ac00dfd95330bee5465b3bbf5ac970dbc",
  "files": [
   {
    "path": "index.html",
@@ -764,7 +764,7 @@
   },
   {
    "path": "src/game/businessSignals.ts",
-   "sha256": "abb757e3570f1db4ac8af7bf65b51599701981fe6ba3730c4c58a652b46c96ef"
+   "sha256": "f9daaa1b11dc1e04dc5be763a3daecf2c14e43b142733df46064d20142e1c174"
   },
   {
    "path": "src/game/capacityLedger.ts",
@@ -1012,7 +1012,7 @@
   },
   {
    "path": "src/game/laborOffice.ts",
-   "sha256": "213d8b79705a5e0d1d7719e2ab036b1653476f567406c5679932485e6dc9b73b"
+   "sha256": "b969e3e392cb1acbd6aef6fac1636c00da5f2bc5100ca701733f180f93540e44"
   },
   {
    "path": "src/game/landView.ts",
@@ -1252,7 +1252,7 @@
   },
   {
    "path": "src/game/privateJobs.ts",
-   "sha256": "03240b283c359858470bbae9a2402f629cc9db8d70c228cefcef55a92551d14e"
+   "sha256": "8921fcfbb69b2b5d1e9e9c16eca2e782c11e536b850627d83cecdd6e0d29dd2c"
   },
   {
    "path": "src/game/privateLand.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b7843aa456ba3c156e07aba7e9f1e0e637c34ec57a2ba88840f06de6d8078d2a"
+   "sha256": "ff0c3713a37e333233a99e129039fd7b36a4e4bf49e19d60f5ba67b07703663c"
   },
   {
    "path": "src/game/visas.ts",
