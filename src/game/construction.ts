@@ -331,12 +331,12 @@ export function evaluateIstisnaEligibility(
     return blocked('not_activated', 'استصناع البناء غير مفعّل — فعّله من بنك الشعب أولًا');
   }
   if (m.status === 'frozen') {
-    return blocked('frozen', 'التسهيل مجمّد لتعثّر سابق لم يُسوَّ بعد — سدّد العقد القائم أولًا');
+    return blocked('frozen', 'التسهيل مجمّد — سدّد العقد القائم أولًا.');
   }
   // Condition 2 — clean record.
   const arrears = Math.max(0, Math.floor(state.arrears));
   if (arrears > 0) {
-    return blocked('arrears', `لديك متأخرات أجور قائمة ${arrears} ذهب — سدّدها أولًا ليُفتح لك التسهيل`);
+    return blocked('arrears', `متأخرات أجور ${arrears} ذهب — سدّدها أولًا.`);
   }
   if (m.deferredDue > 0) {
     return blocked('overdue', `عليك قسط استصناع متأخر ${Math.floor(m.deferredDue)} ذهب لم يُسدَّد — سوِّه أولًا`);
@@ -346,18 +346,18 @@ export function evaluateIstisnaEligibility(
     return blocked('land_ineligible', 'الاستصناع للمباني فقط — الأرض تُشترى من مال الملك نفسه');
   }
   if (!istisnaThemeEligible(args.themeId)) {
-    return blocked('theme_ineligible', 'بنك الشعب لا يستصنع مباني الزينة والترف ولا البنية الاجتماعية — هذه يموّلها الملك من ماله');
+    return blocked('theme_ineligible', 'لا استصناع للزينة والترف والاجتماعية — من مال الملك.');
   }
   // Condition 1 — self-contribution first.
   if (ownFunds < requiredSelf) {
     return blocked(
       'self_contribution',
-      `مساهمتك الذاتية ${ownFunds} من ${requiredSelf} ذهب (${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪ من تكلفة البناء) — البنك لا يموّل ١٠٠٪`
+      `مساهمتك ${ownFunds}/${requiredSelf} ذهب (${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪) — البنك لا يموّل ١٠٠٪.`
     );
   }
   // Condition 3 — proven coverage.
   if (income <= 0) {
-    return blocked('no_income', 'لا دخل مسجلًا للمملكة بعد — أثبت دخل شهر كامل أولًا ليُقاس قدرتك على السداد');
+    return blocked('no_income', 'لا دخل مسجل — أثبت شهرًا كاملًا أولًا.');
   }
   const marginRate = computeIstisnaMarginRate(state.inflationIndex);
   const outstanding = istisnaOutstanding(m);
@@ -367,7 +367,7 @@ export function evaluateIstisnaEligibility(
     const installment = Math.ceil(Math.max(0, outstanding) / ISTISNA_TERM_MONTHS);
     return blocked(
       'coverage',
-      `دخل الشهر الماضي ${income} ذهب لا يغطي القسط الشهري ${installment} ذهب بهامش أمان ×${ISTISNA_COVERAGE_MULTIPLE}`
+      `دخل ${income} لا يغطي قسط ${installment} ×${ISTISNA_COVERAGE_MULTIPLE} أمانًا.`
     );
   }
   let maxLeg = Math.min(remaining, legByCoverage);
@@ -375,20 +375,20 @@ export function evaluateIstisnaEligibility(
     maxLeg < remaining
       ? {
           reason: 'coverage',
-          detailAr: `دخل الشهر الماضي ${income} ذهب يغطي قسطًا حتى ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} ذهب شهريًا بهامش أمان ×${ISTISNA_COVERAGE_MULTIPLE} — التمويل محدود بهذا السقف`,
+          detailAr: `دخل ${income} يغطي قسطًا حتى ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} شهريًا.`,
         }
       : null;
   // Condition 5 — graduated ceiling by the king's record.
   const currentPrincipal = m.status === 'active' ? Math.max(0, Math.floor(m.principal)) : 0;
   const tierHeadroom = tierCap - currentPrincipal;
   if (tierHeadroom <= 0) {
-    return blocked('tier_ceiling', `بلغت سقف سجل سدادك الحالي ${tierCap} ذهب — سدّد عقدًا كاملًا ليرتفع سقفك`);
+    return blocked('tier_ceiling', `سقف سدادك ${tierCap} ذهب — سدّد عقدًا ليرتفع.`);
   }
   if (maxLeg > tierHeadroom) {
     maxLeg = tierHeadroom;
     block = {
       reason: 'tier_ceiling',
-      detailAr: `سقف سجل سدادك الحالي ${tierCap} ذهب (${Math.max(0, Math.floor(m.settledContracts))} عقدًا مسددًا) — سدّد عقدًا كاملًا ليرتفع`,
+      detailAr: `سقف سدادك ${tierCap} ذهب (${Math.max(0, Math.floor(m.settledContracts))} مسددًا).`,
     };
   }
   // Condition 6 — collateral for large facilities.
@@ -415,7 +415,7 @@ export function evaluateIstisnaEligibility(
         maxLeg = noPledgeLeg;
         block = {
           reason: 'collateral',
-          detailAr: `تسهيل يتجاوز ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يحتاج رهن أصل قائم بقيمة سوقية لا تقل عن ${needed} ذهب — لا أصل قابل للرهن بهذه القيمة`,
+          detailAr: `فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يحتاج رهنًا بقيمة ${needed} — لا أصل.`,
         };
       }
     } else {
@@ -642,7 +642,7 @@ export function describeFundingSourcesAr(
   if (plan.fromIstisna > 0) {
     const margin = Math.round(plan.fromIstisna * marginRate);
     parts.push(
-      `بنك الشعب استصنع البناء بـ${plan.fromIstisna} ذهب وباعه للملك بثمن مؤجل — ربح معلوم ${margin} ذهب يُسدَّد على ${ISTISNA_TERM_MONTHS} أشهر`
+      `استصناع ${plan.fromIstisna} ذهب، ربح ${margin}، على ${ISTISNA_TERM_MONTHS} أشهر.`
     );
   }
   return parts.length > 0 ? parts.join(' · ') : null;
@@ -661,7 +661,7 @@ export function executeActivateIstisna(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: 'استصناع البناء من بنك الشعب مفعّل وجاهز أصلًا — استخدمه من قائمة البناء',
+      errorAr: 'الاستصناع مفعّل — استخدمه من قائمة البناء.',
     };
   }
   if (m.status === 'active' || m.status === 'frozen') {
@@ -670,8 +670,8 @@ export function executeActivateIstisna(state: GameState): {
       state,
       success: false,
       errorAr: m.status === 'frozen'
-        ? `عقد استصناع بنك الشعب موقوف لتعثر الدفع، وباقي منه ${remaining} ذهب — سدّد الأقساط الأول`
-        : `عندك عقد استصناع قائم من بنك الشعب، باقي منه ${remaining} ذهب — كمّل سداده قبل تفعيل جديد`,
+        ? `الاستصناع موقوف للتعثر، باقي ${remaining} ذهب — سدّد أولًا.`
+        : `عقد استصناع قائم، باقي ${remaining} ذهب — أكمل سداده.`,
     };
   }
   if (state.peoplesBank.gold <= BANK_RESERVE_FLOOR) {
@@ -679,7 +679,7 @@ export function executeActivateIstisna(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `ذهب بنك الشعب ${bankGold} ذهب، واحتياطي البنك ${BANK_RESERVE_FLOOR} ذهب — محتاج ذهب البنك يزيد ${BANK_RESERVE_FLOOR + 1 - bankGold} ذهب على الأقل عشان الاستصناع يتفعّل`,
+      errorAr: `ذهب البنك ${bankGold}، الاحتياطي ${BANK_RESERVE_FLOOR} — ينقص ${BANK_RESERVE_FLOOR + 1 - bankGold}.`,
     };
   }
   return {
@@ -707,7 +707,7 @@ export function executeRepayIstisnaFull(state: GameState): {
       state,
       success: false,
       errorAr: m.status === 'ready'
-        ? 'استصناع بنك الشعب جاهز بس لسه ما اتعملش بيه عقد — مفيش مبلغ تدفعه دلوقتي'
+        ? 'الاستصناع جاهز بلا عقد — لا مبلغ الآن.'
         : 'مفيش عقد استصناع قائم من بنك الشعب تدفعه دلوقتي',
     };
   }
@@ -720,7 +720,7 @@ export function executeRepayIstisnaFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي استصناع بنك الشعب ${remaining} ذهب، وذهبك ${treasuryGold} ذهب — ناقصك ${remaining - treasuryGold} ذهب عشان تدفع الكل`,
+      errorAr: `باقي الاستصناع ${remaining}، ذهبك ${treasuryGold} — ينقصك ${remaining - treasuryGold}.`,
     };
   }
   const tx = transferGold(state, {
@@ -736,7 +736,7 @@ export function executeRepayIstisnaFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي استصناع بنك الشعب ${remaining} ذهب، وذهبك ${treasuryGold} ذهب — ناقصك ${Math.max(0, remaining - treasuryGold)} ذهب عشان تدفع الكل`,
+      errorAr: `باقي الاستصناع ${remaining}، ذهبك ${treasuryGold} — ينقصك ${Math.max(0, remaining - treasuryGold)}.`,
     };
   }
   // Settlement releases any pledge and grows the king's credit record.
@@ -935,7 +935,7 @@ export function processIstisnaMonth(
     id: `fax-istisna-${input.totalMonths}-${missedCount}`,
     month: input.totalMonths,
     office: 'bank',
-    textAr: `استصناع البناء: تعذّر سداد قسط هذا الشهر (${missedCount}/${ISTISNA_FREEZE_MISSES}) — أُنظِر المعسر فتأجّل ${m.deferredDue} ذهب دون أي زيادة على الثمن المتفق عليه`,
+    textAr: `قسط تعذّر (${missedCount}/${ISTISNA_FREEZE_MISSES}): تأجّل ${m.deferredDue} بلا زيادة.`,
     status: 'unread',
   });
   if (freezes) {
@@ -943,7 +943,7 @@ export function processIstisnaMonth(
       id: `fax-istisna-freeze-${input.totalMonths}`,
       month: input.totalMonths,
       office: 'bank',
-      textAr: 'استصناع البناء: جُمّد التمويل الجديد حتى يستقر سداد الأقساط — أصل الدين لم يتغير',
+      textAr: 'جُمّد التمويل الجديد — أصل الدين ثابت.',
       status: 'unread',
     });
     toastMsg = {
@@ -1012,11 +1012,11 @@ export function processIstisnaMonth(
           id: `fax-istisna-sale-${input.totalMonths}`,
           month: input.totalMonths,
           office: 'bank',
-          textAr: `استصناع البناء: بيع الأصل المرهون بسعر السوق ${price} ذهب — أخذ البنك ${bankShare} ذهب من دينه وبقي للملك فائض ${price - bankShare} ذهب`,
+          textAr: `بيع المرهون ${price}: البنك ${bankShare}، فائضك ${price - bankShare}.`,
           status: 'unread',
         });
         toastMsg = {
-          message: `بيع الأصل المرهون بسعر السوق ${price} ذهب: سُدّد للبنك ${bankShare} وبقي لك فائض ${price - bankShare}`,
+          message: `بيع المرهون ${price}: للبنك ${bankShare}، فائضك ${price - bankShare}.`,
           tone: 'warning',
         };
       }
