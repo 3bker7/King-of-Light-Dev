@@ -190,7 +190,10 @@ export function computeWorkerCounts(
 ): WorkerCounts {
   let needed = 0;
   for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.581: a degraded stopped building hires nobody, so its
+    // crew posts are not needed/vacant seats (staffing V3.576,
+    // newcomer seats V3.561, wage market V3.579 read standing only).
+    if (cube.owner !== 'player' || cube.degraded) continue;
     for (const slot of [0, 1] as const) {
       const themeId = slotThemeOf(cube, slot);
       if (themeId) needed += THEMES[themeId]?.workers ?? 0;

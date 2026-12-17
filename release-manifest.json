@@ -1,6 +1,6 @@
 {
- "version": "V3.580",
- "digest": "1ac909a5e6daac16612fc51066b05768aebb13dc8969addc9b2bd6caaeb5c35b",
+ "version": "V3.581",
+ "digest": "b33c2a52fc4f6a65a9aa96f77ddc11b07cdc2a7cf222ab6f93aff8888df20754",
  "files": [
   {
    "path": "index.html",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1176f94d589644d14e28350b18067077eea7374f5c25130eeee45f0d891120e4"
+   "sha256": "237ad5c8605ef84eafc0593cc0f9f4d17f994655e615bc273ee0595f845fb7c7"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/workerCounts.ts",
-   "sha256": "151630cfadb92811592798c736649329c50b721daa93657b6e44857758441393"
+   "sha256": "755f3f2f3c102b4bb57214143fe177149650b710cb26ff1341f64f2bb8a9eb5c"
   },
   {
    "path": "src/game/workplaceNaming.ts",
