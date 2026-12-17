@@ -26,6 +26,7 @@
  */
 import { ADULT_AGE_YEARS, ageYears } from './citizens';
 import { meanNeedHistory7 } from './needs';
+import { workingCitizenIds } from './workerCounts';
 import type { BriefLine, Citizen, Cube, TaxPolicy } from './types';
 
 export type DefectionStage = 0 | 1 | 2 | 3 | 4;
@@ -178,17 +179,27 @@ export interface DefectionContext {
    * supply cubes (legacy tests) keep the raw-record reading.
    */
   cubes?: readonly Cube[];
+  /**
+   * V3.661: every citizen, so loyalty reads registered working
+   * seats only (private-seat law needs the living owner). Set by
+   * assessHouseholds; direct callers may pass it too.
+   */
+  citizens?: readonly Citizen[];
 }
 
-/** Standing workplace seat: player cube, not degraded, slot theme matches. */
-function isStandingWorker(c: Citizen, cubeById: Map<number, Cube> | null): boolean {
-  if (c.jobCubeId === null) return false;
-  if (!cubeById) return true;
-  const cube = cubeById.get(c.jobCubeId);
-  if (!cube || cube.owner !== 'player' || cube.degraded) return false;
-  const slot = c.jobSlot ?? 0;
-  const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
-  return themeId !== null && themeId === c.jobThemeId;
+/**
+ * V3.661: registered working seat only (workingCitizenIds) — a
+ * phantom-employer record, crown claim on a private cube, private
+ * second slot, owner-as-employee, spouse or dead employer is not
+ * employment for loyalty, same law as V3.611 goals. Legacy callers
+ * without cubes keep the raw-record reading.
+ */
+function workingIdsFor(
+  members: readonly Citizen[],
+  ctx: DefectionContext
+): ReadonlySet<number> | null {
+  if (!ctx.cubes) return null;
+  return workingCitizenIds(ctx.cubes, ctx.citizens ?? members, ctx.totalMonths);
 }
 
 export interface HouseholdAssessment {
@@ -211,9 +222,9 @@ export function assessHousehold(
   ctx: DefectionContext
 ): HouseholdAssessment {
   const adults = members.filter((c) => ageYears(c, ctx.totalMonths) >= ADULT_AGE_YEARS);
-  const cubeById = ctx.cubes
-    ? new Map(ctx.cubes.map((c) => [c.id, c]))
-    : null;
+  const workingIds = workingIdsFor(members, ctx);
+  const isWorker = (c: Citizen): boolean =>
+    workingIds ? workingIds.has(c.id) : c.jobCubeId !== null;
   const reasons: Array<{ weight: number; textAr: string }> = [];
   let score = 55;
 
@@ -256,7 +267,7 @@ export function assessHousehold(
   }
 
   // Work: unemployed adults, and how long they have waited.
-  const unemployed = adults.filter((c) => !isStandingWorker(c, cubeById));
+  const unemployed = adults.filter((c) => !isWorker(c));
   const unemployedShare = adults.length ? unemployed.length / adults.length : 0;
   score -= unemployedShare * 16;
   const longWait = unemployed.some(
@@ -287,7 +298,7 @@ export function assessHousehold(
   // The king's decisions, felt per household:
   // wage arrears hurt households that actually work for wages;
   const employedShare = adults.length
-    ? adults.filter((c) => isStandingWorker(c, cubeById)).length / adults.length
+    ? adults.filter((c) => isWorker(c)).length / adults.length
     : 0;
   if (ctx.arrears > 0 && employedShare > 0) {
     score -= 8 * employedShare;
@@ -350,7 +361,7 @@ export function assessHouseholds(
   }
   const out: HouseholdAssessment[] = [];
   for (const [householdId, members] of byHousehold) {
-    const assessment = assessHousehold(householdId, members, ctx);
+    const assessment = assessHousehold(householdId, members, { ...ctx, citizens });
     // A household with no adult never defects: children are protected,
     // and there is nobody who could decide to leave.
     if (assessment.adults.length === 0) continue;
