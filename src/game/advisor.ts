@@ -2412,11 +2412,19 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
         }
       }
     }
-    for (const line of idle.slice(0, 3)) missing.push(line);
-    if (idle.length > 3) {
+    // V3.692 (Instinct V3.687): identical warnings repeated per
+    // building (bakery no-flour x3) and crowded distinct causes
+    // out of the cap. Group verbatim lines with a xN count; the
+    // overflow counts hidden places, not hidden groups.
+    const groupedIdle = groupBriefLines(idle);
+    for (const g of groupedIdle.slice(0, 3)) missing.push(g.line);
+    const hiddenPlaces = groupedIdle
+      .slice(3)
+      .reduce((sum, g) => sum + g.count, 0);
+    if (hiddenPlaces > 0) {
       missing.push({
         severity: 'medium',
-        textAr: `و${idle.length - 3} أماكن متوقفة أخرى.`,
+        textAr: `و${hiddenPlaces} أماكن متوقفة أخرى.`,
         action: { type: 'open_kingdom' },
       });
     }
@@ -2788,6 +2796,38 @@ function isBriefLine(raw: unknown): raw is BriefLine {
   return keys.length === 3 && keys[0] === 'action' && keys[1] === 'severity' && keys[2] === 'textAr';
 }
 
+/**
+ * V3.692: collapse verbatim-identical briefing lines into one,
+ * carrying the repeat count attached to the first word (no extra
+ * word token). First occurrence keeps its action/severity/order.
+ */
+function groupBriefLines(
+  lines: BriefLine[]
+): Array<{ line: BriefLine; count: number }> {
+  const groups: Array<{ line: BriefLine; count: number }> = [];
+  const byKey = new Map<string, { line: BriefLine; count: number }>();
+  for (const line of lines) {
+    const key = `${line.severity}|${line.textAr}`;
+    const existing = byKey.get(key);
+    if (existing) {
+      existing.count += 1;
+      continue;
+    }
+    const group = { line: { ...line }, count: 1 };
+    byKey.set(key, group);
+    groups.push(group);
+  }
+  for (const g of groups) {
+    if (g.count > 1) {
+      g.line = {
+        ...g.line,
+        textAr: g.line.textAr.replace(/^(\S+)/, `$1×${g.count}`),
+      };
+    }
+  }
+  return groups;
+}
+
 function sanitizeBriefLines(raw: unknown): BriefLine[] {
   if (!Array.isArray(raw)) return [];
   const out: BriefLine[] = [];
@@ -2795,7 +2835,9 @@ function sanitizeBriefLines(raw: unknown): BriefLine[] {
     if (isBriefLine(l)) out.push({ severity: l.severity, textAr: l.textAr, action: l.action });
     if (out.length >= 40) break;
   }
-  return out;
+  // V3.692: stored briefings from before grouping repeat the same
+  // warning per building — collapse them on hydrate too.
+  return groupBriefLines(out).map((g) => g.line);
 }
 
 export function sanitizeDailyBriefingsOnHydrate(
