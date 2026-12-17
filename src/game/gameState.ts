@@ -108,6 +108,7 @@ import {
   cleanDiamondCredit,
   cleanPromoInstant,
   cleanStock,
+  cleanWarnMonth,
   cleanSignedAmount,
   cleanVillagesJoined,
   sanitizePricesOnHydrate,
@@ -1920,10 +1921,10 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     dailyShopGold: cleanAmount(saved.dailyShopGold),
     inflationIndex: cleanedInflationIndex,
     ledger: savedLedger,
-    lastInflationWarnMonth:
-      typeof saved.lastInflationWarnMonth === 'number'
-        ? saved.lastInflationWarnMonth
-        : 0,
+    // V3.480: bounded to totalMonths + 1 (rollover warns before
+    // the monthly processor lifts the total) — a forged future
+    // stamp silenced the inflation warning forever.
+    lastInflationWarnMonth: cleanWarnMonth(saved.lastInflationWarnMonth, totalMonths + 1),
     citizens: hydratedCamp.citizens,
     nextCitizenId,
     totalMonths,
@@ -1969,10 +1970,9 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
           lastTradeMonth: null,
           lastTradeAr: null,
         },
-    lastBankNetWorthWarnMonth:
-      typeof saved.lastBankNetWorthWarnMonth === 'number'
-        ? saved.lastBankNetWorthWarnMonth
-        : 0,
+    // V3.480: bounded to totalMonths — a forged future stamp
+    // silenced the bank net-worth fax forever.
+    lastBankNetWorthWarnMonth: cleanWarnMonth(saved.lastBankNetWorthWarnMonth, totalMonths),
     advisorBriefing,
     // Daily secretary: serialized only when present (see save.ts) —
     // an empty list hydrates back to absent, never to a stored [].
@@ -3905,7 +3905,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         const currentMonth = Math.floor((nextDay - 1) / MONTH_DAYS) + 1;
         if (
           nextInflationIndex > 130 &&
-          nextLastInflationWarnMonth < currentMonth
+          // V3.480: a stamp ahead of the calendar month is
+          // impossible honestly (cleanWarnMonth); it must not
+          // silence the warning — only this month's own stamp
+          // blocks a repeat.
+          nextLastInflationWarnMonth !== currentMonth
         ) {
           nextLastInflationWarnMonth = currentMonth;
           newToasts.push(

@@ -1,6 +1,6 @@
 {
- "version": "V3.479",
- "digest": "89b1b997d27145e935a1232c2e7f643c460ec71b07d5d7427b05d2920584c524",
+ "version": "V3.480",
+ "digest": "cd2b8e7b755eb5848510c59f5d295618a3280c31a2e27be8065148d8b37f31f8",
  "files": [
   {
    "path": "index.html",
@@ -736,7 +736,7 @@
   },
   {
    "path": "src/game/bank.ts",
-   "sha256": "085edeefe863e20fe87ff3f06b6105ba191dfb3ab04ae881261c61c16d39a49d"
+   "sha256": "d095dcec0366601a96d7d100e1c9ee705e4671a8e389de7832cb9faeee659ee8"
   },
   {
    "path": "src/game/bankView.ts",
@@ -800,7 +800,7 @@
   },
   {
    "path": "src/game/cleanAmounts.ts",
-   "sha256": "2da65b8444e5451696721ef38ee73977e5c9287af2afcafca9cbd564955cdfa9"
+   "sha256": "0dad27c1bfcdba40f7c12ba2c54f8585a90d65ef44d97468565c75270dd9437a"
   },
   {
    "path": "src/game/clinicShopView.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "d47e873bdeab672b063b51e1ef2cb4aace9ed2c186c380635fe5d07dc74371c9"
+   "sha256": "2fc9cdc60b5d9d0de1c381707b8a1bbc7f70246d586dccd0f88fd2c731631482"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1300,7 +1300,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "c1b6faae94c29221afe51dff390d3a8009fed1bd483ad92dd0e3ac920a76ea15"
+   "sha256": "e22452ec7d3ad1d0eff2cda2ac18ff5ca22baacf5c7b7d9b16523fbe84d0d9b8"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d1c52acba348fe8cabf53266b33fdb8d5590fd6c5d39039b1dec38a1d397931e"
+   "sha256": "1e06179d5da1260ff92bfba3812254c10c4b88e190de6b656754e253f323a88f"
   },
   {
    "path": "src/game/visas.ts",

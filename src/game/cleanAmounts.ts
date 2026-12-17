@@ -297,6 +297,21 @@ export function cleanClaimInstant(v: unknown, now: number = Date.now()): number 
   return v <= now + CLAIM_CLOCK_SKEW_MS ? Math.trunc(v) : undefined;
 }
 
+/** V3.480: warning month guards are stamped only with a month the
+ *  kingdom lived (bank fax at most totalMonths; inflation toast
+ *  at most totalMonths + 1, warned at the day-31 rollover before
+ *  the monthly processor lifts the total). Hydrate accepted any
+ *  finite month, so one forged record (1e9) silenced both
+ *  warnings forever — neither guard could ever pass again. A
+ *  stamp past its honest bound drops to never-warned (0), never
+ *  clamped into a free silence; the honest stamp is exact. */
+export function cleanWarnMonth(v: unknown, maxMonth: number): number {
+  const max = isFiniteNumber(maxMonth) ? Math.max(0, Math.trunc(maxMonth)) : 0;
+  if (!isFiniteNumber(v)) return 0;
+  const month = Math.trunc(v);
+  return month >= 0 && month <= max ? month : 0;
+}
+
 /** V3.477: the absence return shield is granted only by the offline
  *  return path, ending at most 7 kingdom days past the return day
  *  with a floor under the population then alive. Hydrate accepted

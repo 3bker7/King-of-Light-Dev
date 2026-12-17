@@ -854,6 +854,10 @@ export function processBankMonth(
   if (netWorth > 3 * Math.max(1, gold)) {
     if (
       lastBankNetWorthWarnMonth === 0 ||
+      // V3.480: a stamp ahead of the processed month is
+      // impossible honestly (cleanWarnMonth); it must not
+      // silence the fax — the honest 3-month cooldown stands.
+      lastBankNetWorthWarnMonth > input.totalMonths ||
       input.totalMonths - lastBankNetWorthWarnMonth >= 3
     ) {
       officeFaxes.push({

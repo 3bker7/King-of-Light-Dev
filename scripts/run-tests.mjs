@@ -295,6 +295,7 @@ export const CURATED = [
   'tests/v3477-absence-shield-bounded-test.ts',
   'tests/v3478-defection-book-month-bounded-test.ts',
   'tests/v3479-last-spent-month-bounded-test.ts',
+  'tests/v3480-warn-month-bounded-test.ts',
 ];
 
 function allLegacy() {

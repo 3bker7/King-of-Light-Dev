@@ -55,6 +55,7 @@ import {
   cleanPromoInstant,
   cleanSignedAmount,
   cleanVillagesJoined,
+  cleanWarnMonth,
   sanitizeAppliedReceiptIdsOnHydrate,
   sanitizeClaimedGrantIdsOnHydrate,
   sanitizeHotelGuestsOnHydrate,
@@ -381,7 +382,9 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     dailyShopGold: state.dailyShopGold,
     inflationIndex: state.inflationIndex,
     ledger: state.ledger,
-    lastInflationWarnMonth: state.lastInflationWarnMonth,
+    // V3.480: written cleaned, as hydrate reads them — forged
+    // future warn stamps never write back out.
+    lastInflationWarnMonth: cleanWarnMonth(state.lastInflationWarnMonth, state.totalMonths + 1),
     citizens: state.citizens,
     nextCitizenId: state.nextCitizenId,
     totalMonths: state.totalMonths,
@@ -410,7 +413,7 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     constructionIstisna: state.constructionIstisna,
     valveConstructionMonth: state.valveConstructionMonth,
     valveConstructionReleased: state.valveConstructionReleased,
-    lastBankNetWorthWarnMonth: state.lastBankNetWorthWarnMonth,
+    lastBankNetWorthWarnMonth: cleanWarnMonth(state.lastBankNetWorthWarnMonth, state.totalMonths),
     advisorBriefing: state.advisorBriefing,
     // Daily secretary: serialized ONLY once a briefing exists — a
     // kingdom with no daily briefing yet stays byte-identical to a
@@ -1456,10 +1459,13 @@ export function simulateOfflineProgress(
         lastTradeMonth: null,
         lastTradeAr: null,
       };
-  let nextLastBankNetWorthWarnMonth =
-    typeof saved.lastBankNetWorthWarnMonth === 'number'
-      ? saved.lastBankNetWorthWarnMonth
-      : 0;
+  // V3.480: bounded to the months lived before the absence — a
+  // forged future stamp drops to never-warned, so the offline
+  // months can warn instead of staying silent forever.
+  let nextLastBankNetWorthWarnMonth = cleanWarnMonth(
+    saved.lastBankNetWorthWarnMonth,
+    startTotalMonths
+  );
   const nextTaxPolicy: TaxPolicy = sanitizeTaxPolicyOnHydrate(saved.taxPolicy);
   // Politics substrate: the offline months run under the same flag
   // the save carries (absent = off, exactly as the live rollover).
@@ -2697,6 +2703,10 @@ export function simulateOfflineProgress(
     lastPayroll: nextLastPayroll,
     dailyShopGold: 0,
     inflationIndex: nextInflationIndex,
+    // V3.480: the inflation warn stamp crosses absence cleaned
+    // (the ...saved spread above would carry a forged future
+    // stamp straight through).
+    lastInflationWarnMonth: cleanWarnMonth(saved.lastInflationWarnMonth, startTotalMonths + 1),
     ledger: trimmedLedger,
     citizens: nextCitizens,
     nextCitizenId,
