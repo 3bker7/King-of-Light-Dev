@@ -1021,8 +1021,19 @@ export function decayAffinities(citizens: Citizen[]): Citizen[] {
  * appears here only if the state itself places them together.
  */
 export function computeMonthlyContactDeltas(
-  citizens: readonly Citizen[]
+  citizens: readonly Citizen[],
+  cubes?: readonly Cube[]
 ): Map<string, number> {
+  // V3.625: crew contact reads standing workplaces only — a
+  // degraded stopped building seats nobody (no shift, V3.621),
+  // and a demolished/repurposed seat is not work (V3.611 law).
+  const cubeById = cubes ? new Map(cubes.map((c) => [c.id, c])) : null;
+  const atStandingWork = (c: Citizen): boolean => {
+    if (!cubeById) return true;
+    const cube = c.jobCubeId !== null ? cubeById.get(c.jobCubeId) : undefined;
+    return !!cube && cube.owner === 'player' && !cube.degraded &&
+      ((c.jobSlot ?? 0) === 1 ? cube.secondThemeId : cube.themeId) === c.jobThemeId;
+  };
   const deltas = new Map<string, number>();
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
@@ -1058,7 +1069,7 @@ export function computeMonthlyContactDeltas(
   const cubeGroups = new Map<number, Citizen[]>();
   const venueGroups = new Map<number, Citizen[]>();
   for (const c of citizens) {
-    if (c.jobCubeId !== null && c.jobThemeId !== null) {
+    if (c.jobCubeId !== null && c.jobThemeId !== null && atStandingWork(c)) {
       const crewKey = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
       const crew = crewGroups.get(crewKey) ?? [];
       crew.push(c);
@@ -1102,9 +1113,12 @@ export function computeMonthlyContactDeltas(
 }
 
 /** The monthly peer pass: decay the unfed bonds, then apply real contact. */
-export function runPeerContactsPass(citizens: Citizen[]): Citizen[] {
+export function runPeerContactsPass(
+  citizens: Citizen[],
+  cubes?: readonly Cube[]
+): Citizen[] {
   const decayed = decayAffinities(citizens);
-  return applyAffinityDeltas(decayed, computeMonthlyContactDeltas(decayed));
+  return applyAffinityDeltas(decayed, computeMonthlyContactDeltas(decayed, cubes));
 }
 
 /**
