@@ -146,7 +146,7 @@ export function createKingdomPathState(): KingdomPathState {
     investmentClimate: 50,
     externalReputation: 50,
     transitionMonths: 0,
-    lastReasonAr: 'مسار المملكة يتشكل من قرارات الملك ونتائجها كل شهر.',
+    lastReasonAr: 'المسار يتشكل بقراراتك ونتائجها الشهرية.',
     history: [],
   };
 }
@@ -220,28 +220,28 @@ export function sanitizeKingdomPathState(raw: unknown): KingdomPathState {
 function decisionReason(d: KingdomPathDecision): string {
   switch (d.kind) {
     case 'tax_raised':
-      return `قرار ضريبي أثقل: ${d.labelAr}. أثره يتراكم في أخلاق الضريبة وثقة السوق، ولا يختفي بتغيير واحد.`;
+      return `قرار ضريبي أثقل: ${d.labelAr}.`;
     case 'tax_eased':
     case 'grant_policy':
-      return `قرار داعم للشعب: ${d.labelAr}. أثره يتراكم في التضامن والثقة إذا استمر ودُفع فعلًا.`;
+      return `قرار داعم للشعب: ${d.labelAr}.`;
     case 'land_approved':
-      return `فتح باب مشروع خاص: ${d.labelAr}. خبرة التأسيس والمهارات تتراكم مع استمرار المشروع.`;
+      return `فتح مشروع خاص: ${d.labelAr}.`;
     case 'land_rejected':
-      return `إغلاق باب مشروع خاص: ${d.labelAr}. تكرار الرفض يضعف روح المبادرة وثقة المستثمرين.`;
+      return `إغلاق مشروع خاص: ${d.labelAr}.`;
     case 'border_closed':
-      return 'إغلاق الحدود يضعف الانفتاح والسمعة الخارجية تدريجيًا، وإعادة فتحها لا تمحو الأثر فورًا.';
+      return 'إغلاق الحدود يضعف الانفتاح والسمعة.';
     case 'border_opened':
-      return 'فتح الحدود يقوي الانفتاح والتجارة تدريجيًا إذا استمرت الحركة الحقيقية.';
+      return 'فتح الحدود يقوي الانفتاح والتجارة.';
     case 'investment_building':
-      return `استثمار إنتاجي: ${d.labelAr}. التخصص والمهارة يتراكمان مع التشغيل والتصدير، لا بمجرد البناء.`;
+      return `استثمار إنتاجي: ${d.labelAr}.`;
     case 'welfare_building':
-      return `استثمار رعائي: ${d.labelAr}. قدرة الرعاية تتراكم مع التشغيل والتمويل المستمر.`;
+      return `استثمار رعائي: ${d.labelAr}.`;
     case 'wage_floor_raised':
-      return `رفع الحد الأدنى للأجر: ${d.labelAr}. أثره يظهر في الدخل والطلب وتكلفة التشغيل مع الوقت.`;
+      return `رفع الحد الأدنى للأجر: ${d.labelAr}.`;
     case 'trade':
-      return `حركة تجارية حقيقية: ${d.labelAr}. تكرارها يبني سمعة وطلبًا خارجيًا.`;
+      return `حركة تجارية حقيقية: ${d.labelAr}.`;
     default:
-      return `قرار ملكي: ${d.labelAr}. أثره يدخل ذاكرة مسار المملكة ويتراكم مع النتائج.`;
+      return `قرار ملكي: ${d.labelAr}.`;
   }
 }
 
@@ -374,11 +374,11 @@ export function evolveKingdomPathMonth(
   }
 
   const dominant =
-    institutions.coercion >= 55 ? 'مسار استخراجي يتراكم: الإكراه والاحتكار يضعفان الثقة والتهرب يزيد.'
-    : institutions.welfareCapacity >= 60 ? 'مسار رعائي يتراكم: قدرة الرعاية والتضامن تقويان مع استمرار الدعم.'
-    : Math.max(0, ...Object.values(specialization)) >= 55 ? 'تخصص إنتاجي يتراكم: خبرة المورد وطلب الخارج يقويان مع التشغيل والتصدير.'
-    : institutions.marketTrust >= 60 ? 'مسار شامل يتراكم: ثقة السوق وروح المبادرة تقويان مع فتح الفرص.'
-    : 'مسار المملكة ما زال يتشكل من قرارات الملك ونتائجها الشهرية.';
+    institutions.coercion >= 55 ? 'مسار استخراجي: الإكراه يضعف الثقة.'
+    : institutions.welfareCapacity >= 60 ? 'مسار رعائي: الرعاية والتضامن يقويان.'
+    : Math.max(0, ...Object.values(specialization)) >= 55 ? 'تخصص إنتاجي: الخبرة والطلب يقويان.'
+    : institutions.marketTrust >= 60 ? 'مسار شامل: الثقة والمبادرة تقويان.'
+    : 'المسار يتشكل بقراراتك ونتائجها الشهرية.';
 
   return {
     month: m,
@@ -554,12 +554,21 @@ function computePathEffects(raw: KingdomPathState | undefined): KingdomPathEffec
 export function describeKingdomPath(raw: KingdomPathState | undefined): string {
   const s = sanitizeKingdomPathState(raw);
   const top = Object.entries(s.specialization).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0];
-  const spec = top && (top[1] ?? 0) >= 35 ? ` التخصص الأقوى ${top[0]} (${Math.round(top[1] ?? 0)}).` : '';
   const fx = pathEffects(s);
   const pathAr = fx.dominantPath === 'sustenance'
-    ? 'طريق القوت والثبات: قوي في الغذاء والرعاية وجذب الناس، أبطأ في التجارة'
+    ? ['طريق القوت والثبات.', 'قوي بالغذاء والرعاية وجذب الناس.', 'أبطأ في التجارة.']
     : fx.dominantPath === 'craft'
-      ? 'طريق الحرفة والقيمة: قوي في الصناعة والتخصص، أضعف في القوت الواسع'
-      : 'طريق التجارة والسيولة: قوي في السوق والتأسيس والطلب الخارجي، أضعف في الثبات';
-  return `${s.lastReasonAr} ${pathAr} — طرق متكافئة القوة مختلفة النوعية، وقراراتك تنقلك بينها ببطء.${spec} ثقة السوق ${Math.round(s.institutions.marketTrust)}، الرعاية ${Math.round(s.institutions.welfareCapacity)}، الإكراه ${Math.round(s.institutions.coercion)}، أخلاق الضريبة ${Math.round(s.taxMorale)}.`;
+      ? ['طريق الحرفة والقيمة.', 'قوي بالصناعة والتخصص.', 'أضعف في القوت الواسع.']
+      : ['طريق التجارة والسيولة.', 'قوي بالسوق والتأسيس والطلب الخارجي.', 'أضعف في الثبات.'];
+  return [
+    s.lastReasonAr,
+    ...pathAr,
+    'طرق متكافئة القوة، مختلفة النوعية.',
+    'قراراتك تنقلك بينها ببطء.',
+    ...(top && (top[1] ?? 0) >= 35
+      ? [`التخصص الأقوى ${top[0]} (${Math.round(top[1] ?? 0)}).`]
+      : []),
+    `ثقة السوق ${Math.round(s.institutions.marketTrust)} · الرعاية ${Math.round(s.institutions.welfareCapacity)}.`,
+    `الإكراه ${Math.round(s.institutions.coercion)} · أخلاق الضريبة ${Math.round(s.taxMorale)}.`,
+  ].join('\n');
 }

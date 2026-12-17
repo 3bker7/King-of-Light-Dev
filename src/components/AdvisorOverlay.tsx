@@ -303,7 +303,7 @@ function BriefingLineList({
                 >
                   {meta.label}
                 </span>
-                <p className="text-xs font-extrabold text-[#2B2118] leading-relaxed">
+                <p className="text-xs font-extrabold text-[#2B2118] leading-relaxed whitespace-pre-line">
                   {hasInlineRemedies ? (
                     <RemedyText
                       textAr={line.textAr}

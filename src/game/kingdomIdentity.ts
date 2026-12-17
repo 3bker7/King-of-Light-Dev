@@ -210,7 +210,16 @@ export function describeKingdomIdentityAr(
 ): string {
   const cp = CENTRAL_PROBLEMS[dominantPath];
   const pct = Math.round((shares[dominantPath] ?? 0) * 100);
-  return `هوية مملكتك الاقتصادية (${pct}%): مشكلتها المركزية ${cp.problemAr}، و${cp.bottleneckAr}، و${cp.recoveryAr}، ومعرفتها ${cp.knowledgeAr}. هوية وصفية تتجدد بقراراتك — لا تُفرض عليك ولا تُعاقب عليها، وحقوق الناس ومحاسبتهم واحدة في كل الطرق.`;
+  return [
+    `هوية مملكتك الاقتصادية (${pct}%).`,
+    `مشكلتها المركزية: ${cp.problemAr}.`,
+    `${cp.bottleneckAr}.`,
+    `${cp.recoveryAr}.`,
+    `معرفتها: ${cp.knowledgeAr}.`,
+    'هوية وصفية تتجدد بقراراتك.',
+    'لا تُفرض عليك ولا تُعاقب عليها.',
+    'حقوق الناس واحدة بكل الطرق.',
+  ].join('\n');
 }
 
 /** Minimal structural views so the audit reads REAL kingdom data
@@ -275,12 +284,27 @@ export function seatCaptureShare(cubes: readonly DependenceCubeView[]): number {
 
 export function describeDependenceAr(audit: DependenceAudit): string {
   if (audit.distinctOwners === 0) {
-    return 'شبكة الاعتماد: لا وسطاء خاصين ولا عقود توريد مفتوحة بعد — غير منشور، لا يُخترع بديل.';
+    return [
+      'شبكة الاعتماد: لا وسطاء خاصين بعد.',
+      'ولا عقود توريد مفتوحة.',
+      'غير منشور، لا يُخترع بديل.',
+    ].join('\n');
   }
   const pct = Math.round(audit.topOwnerShare * 100);
   return audit.singlePointOfFailure
-    ? `شبكة الاعتماد: مالك واحد يمسك ${pct}% من الوسطاء والعقود المفتوحة (${audit.distinctOwners} مالك حقيقي) — نقطة ارتكاز واحدة، إزالته تفقد المملكة ${pct}% من اعتمادها. البديل الحقيقي مورد آخر بمالك آخر، لا واجهة ثانية لنفس المالك.`
-    : `شبكة الاعتماد: ${audit.distinctOwners} مالك حقيقي للوسطاء والعقود، أكبرهم ${pct}% — لا نقطة ارتكاز واحدة.`;
+    ? [
+        `مالك واحد يمسك ${pct}% من الاعتماد.`,
+        `الملاك الحقيقيون: ${audit.distinctOwners}.`,
+        'نقطة ارتكاز واحدة خطرة.',
+        `إزالته تفقد المملكة ${pct}%.`,
+        'البديل: مورد بمالك آخر.',
+        'لا واجهة ثانية لنفس المالك.',
+      ].join('\n')
+    : [
+        `شبكة الاعتماد: ${audit.distinctOwners} مالك حقيقي.`,
+        `أكبرهم يمسك ${pct}%.`,
+        'لا نقطة ارتكاز واحدة.',
+      ].join('\n');
 }
 
 export interface DifferenceStrategyInput {

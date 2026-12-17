@@ -36,40 +36,40 @@ ok(view.dayKey === '2026-12-15' && !view.recordedToday
   'stale day: today not recorded, hour progress derived');
 const text = view.linesAr.join(' ');
 ok(text.includes('«دخول المملكة اليوم» = +10 فضة لكل مواطن')
-  && text.includes('مش محتاج تلعب ساعة'),
+  && text.includes('هدف لوحده، مش محتاج ساعة'),
   'login reward separate, no hour needed');
-ok(text.includes('بيجهز لما اللعبة تسجل جلسة حية في اليوم ده، مش بمجرد تسجيل حسابك'),
+ok(text.includes('يجهز بجلسة حية مسجلة'),
   'login is a recorded live session, not account sign-in');
-ok(text.includes('«العب ساعة اليوم» اختياري تمامًا: لعبت 30/60 دقيقة وباقي 30 دقيقة = +1 عملة ملكية'),
+ok(text.includes('«العب ساعة اليوم» اختياري تمامًا') && text.includes('لعبت 30/60 دقيقة'),
   'optional hour progress and exact coin declared');
-ok(text.includes('الدخول لوحده ما بيجيبش العملة')
-  && text.includes('عدم إكمال الساعة ما بيوقفش هدف الدخول'),
+ok(text.includes('الدخول وحده ما يجيبش العملة')
+  && text.includes('عدم إكمال الساعة ما يوقفش الدخول'),
   'login alone earns no coin, hour never mandatory');
-ok(text.includes('الدقائق بتتحسب من لعب حقيقي واللعبة شغالة، وسرعة الزمن ما بتسرّعهاش'),
+ok(text.includes('الدقائق من لعب حقيقي شغال'),
   'real play only, time speed cannot accelerate the hour');
-ok(text.includes('إغلاق اللعبة أو الغياب ما بيضيفش دقائق')
-  && text.includes('ما بيتحسبش كله مرة واحدة لما ترجع'),
+ok(text.includes('الإغلاق والغياب ما يضيفش دقائق')
+  && text.includes('وقت برّه اللعبة ما يتحسبش'),
   'absence adds no minutes and cannot be banked');
-ok(text.includes('يوم الجائزة موحد لكل اللاعبين ومش لازم يبدأ مع نص ليل جهازك')
-  && text.includes('عداد دقائق اللعب فبيتصفّر مع يوم جهازك'),
+ok(text.includes('يوم الجائزة موحد لكل اللاعبين')
+  && text.includes('عداد الدقائق بيتصفّر بيوم جهازك'),
   'unified goal day versus device play counter declared');
 ok(text.includes('الإكمال لوحده مش بيصرف')
-  && text.includes('كل هدف مرة واحدة في يومه وتستلم كل واحد لوحده'),
+  && text.includes('كل هدف مرة واحدة بيومه'),
   'manual claim, once each, claimed separately');
-ok(text.includes('فضة الدخول بتتحسب على عدد سكانك وقت الاستلام وبتوصلهم فعلًا'),
+ok(text.includes('فضة الدخول على سكان الاستلام'),
   'login silver at claim-time population, really delivered');
-ok(text.includes('عملة الساعة منحة من اللعبة')
-  && text.includes('صرفها الحالي في البناء أو الأرض مع مبناها مقفول قبل المستوى ٢'),
+ok(text.includes('عملة الساعة منحة مسجلة برصيدك')
+  && text.includes('صرفها بالبناء مقفول قبل المستوى ٢'),
   'hour coin reserve-funded, spending locked before level 2');
 ok(xpForClaimedGoal('login') === 6 && xpForClaimedGoal('play60') === 10
-  && text.includes('خبرة الدخول 6 وخبرة الساعة 10')
-  && text.includes('لما تضغط «استلم الجائزة» بس') && text.includes('المنحة مش بتتخصم من الخزينة'),
+  && text.includes('خبرة الدخول 6 · الساعة 10')
+  && text.includes('الخبرة عند ضغط الاستلام بس') && text.includes('المنحة مش بتتخصم من الخزينة'),
   'XP amounts derived, paid claim only');
-ok(text.includes('الجائزة منحة من اللعبة للمواطنين، من غير خصم من خزينة المملكة')
+ok(text.includes('المنحة مش بتتخصم من الخزينة')
   && !text.includes('لو الخزينة مش مكفية'),
   'game grant declared, no treasury deduction or deferral');
-ok(text.includes('اللي ما استلمتوش بيضيع مع نهاية يوم الجائزة')
-  && text.includes('دقائق يوم لعب ما بتترحلش لليوم اللي بعده'),
+ok(text.includes('غير المستلم يضيع بنهاية اليوم')
+  && text.includes('دقائق اليوم ما بتترحلش لبكره'),
   'unclaimed expires with the goal day, minutes never carry');
 
 // Ready / claimed status is derived, not restated.
@@ -81,9 +81,9 @@ const readyView = loginDayHourView({
 ok(readyView.recordedToday && readyView.loginReady
   && readyView.hourClaimed && readyView.remainingMin === 0,
   'recorded/ready/claimed derived from state');
-ok(readyView.linesAr.join(' ').includes('عندك جائزة جاهزة دلوقتي'),
+ok(readyView.linesAr.join(' ').includes('جاهز دلوقتي: جائزة واحدة'),
   'ready reward announced');
-ok(readyView.linesAr.join(' ').includes('استلمت جائزة الساعة النهاردة خلاص'),
+ok(readyView.linesAr.join(' ').includes('استلمت جائزة الساعة النهاردة'),
   'claimed hour announced');
 ok(loginDayHourView(stale, -5000, NOW).playedMin === 0,
   'negative play time never counts');

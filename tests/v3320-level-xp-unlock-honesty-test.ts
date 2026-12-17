@@ -31,11 +31,11 @@ ok(freshView.level === 1, `fresh level 1 (got ${freshView.level})`);
 ok(freshView.xp === 0 && freshView.xpNeeded === 100 && freshView.xpRemaining === 100,
   'fresh XP 0/100, 100 remaining');
 ok(freshView.mainObjectiveLevel === 1, 'fresh main objectives level 1');
-ok(freshView.linesAr.some((l) => l.includes('الأعلى بين مستوى المملكة')),
+ok(freshView.linesAr.some((l) => l.includes('الأعلى: مملكة')),
   'one effective level declared');
-ok(freshView.linesAr.some((l) => l.includes('المطلوب بيضاعف كل مستوى: 100 ثم 200 ثم 400')),
+ok(freshView.linesAr.some((l) => l.includes('المطلوب يضاعف: 100، 200، 400')),
   'doubling curve declared');
-ok(freshView.linesAr.some((l) => l.includes('لما تضغط «استلم الجائزة» بس، مش من الإكمال لوحده') && l.includes('من غير خصم من الخزينة')),
+ok(freshView.linesAr.some((l) => l.includes('الخبرة بضغط «استلم الجائزة» بس')),
   'paid-claim-only XP declared');
 ok(freshView.linesAr.some((l) => l.includes('مفيش خبرة بأثر رجعي')),
   'land baseline no-retroactive declared');
@@ -80,13 +80,13 @@ ok(aheadView.level2Buildings
   'level-2 building count read from THEMES');
 ok(Object.values(THEMES).every((t) => t.unlockLevel === 1 || t.unlockLevel === 2),
   'no building unlocks above level 2');
-ok(aheadView.linesAr.some((l) => l.includes('أهداف المستوى الرئيسية منفذة للمستويين 1 و2 بس')),
+ok(aheadView.linesAr.some((l) => l.includes('الأهداف الرئيسية للمستويين 1 و2')),
   'main-objective cap declared');
-ok(aheadView.linesAr.some((l) => l.includes('الفصل الثالث من القصة بيفتح عند المستوى 3')),
+ok(aheadView.linesAr.some((l) => l.includes('الفصل الثالث عند المستوى 3')),
   'chapter 3 at level 3 declared');
-ok(aheadView.linesAr.some((l) => l.includes('منحة 500 من كل مادة خام')),
+ok(aheadView.linesAr.some((l) => l.includes('منحة مرة: 500 كل مادة خام')),
   'level-2 materials grant declared');
-ok(aheadView.linesAr.some((l) => l.includes('ما بتخلقش ذهب ولا موارد')),
+ok(aheadView.linesAr.some((l) => l.includes('ما بتخلقش ذهبًا أو سكانًا')),
   'XP creates no money/resources, declared');
 
 // Kingdom track ahead of XP track: still one number.

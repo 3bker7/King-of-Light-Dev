@@ -49,7 +49,7 @@ ok(dock.includes('{!isNarrow && (') && dock.includes('{isNarrow && (') &&
 // ChatGPT V3.442: claim funding explanation contradicted grant law.
 const openGoals = readFileSync('src/game/openGoals.ts', 'utf8');
 ok(!openGoals.includes('تمويل ذهب المواطنين واحتياطي العملات من خزينة المملكة') &&
-   openGoals.includes('تمويل الجائزة منحة من اللعبة للمواطنين، من غير خصم من الخزينة'),
+   openGoals.includes('تمويل الجائزة منحة من اللعبة') && openGoals.includes('من غير خصم من الخزينة'),
   'claim funding explanation matches grant law, no treasury deduction');
 
 // Execution: demolishing a bridge emits the named verdict toast.

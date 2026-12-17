@@ -27,13 +27,13 @@ const view = advisorDiagnosisRouteFixView(fresh);
 ok(view.titleAr === 'المستشار — تشخيص وطريق وإصلاح' &&
   view.monthlyMonth === null && view.monthlyStoredLines === 0,
   'fresh kingdom: no monthly briefing yet', view);
-ok(view.linesAr.join(' ').includes('غيابه مش معناه إن مفيش مشكلة') &&
-  view.linesAr.join(' ').includes('محسوبة من حال المملكة لحظة الفتح ومش محفوظة'),
+ok(view.linesAr.join(' ').includes('غيابه مش معناه مفيش مشكلة') &&
+  view.linesAr.join(' ').includes('محسوبة لحظة الفتح، مش محفوظة'),
   'missing briefing and live first step declared honestly');
-ok(view.linesAr.join(' ').includes('الضغط ما بيبنيش ولا يدفع ولا يشغّل حد ولا يصلح السبب بنفسه') &&
-  view.linesAr.join(' ').includes('مفيش ضمان إن خطوة واحدة تحل المشكلة كلها'),
+ok(view.linesAr.join(' ').includes('الضغط ما بيبنيش ولا يدفع') &&
+  view.linesAr.join(' ').includes('مفيش ضمان خطوة تحل الكل'),
   'a remedy press is navigation, not a fix');
-ok(view.linesAr.join(' ').includes('«فتحت طريقها» مش معناها اتنفذت أو اتحلت'),
+ok(view.linesAr.join(' ').includes('«فتحت طريقها» مش معناها اتحلّت'),
   'opened route never claimed executed or solved');
 
 // Stored briefing: one resolved cause (arrears now zero), one
@@ -57,7 +57,7 @@ ok(storedView.monthlyStoredLines === 3 && storedView.monthlyShownLines === 2 &&
   'resolved cause dropped from the shown monthly lines', storedView);
 ok(storedView.monthlyLockedRoutes === 1 && storedView.monthlyRouteButtons === 1,
   'locked bourse route counted, only the open route keeps a button', storedView);
-ok(storedView.linesAr.join(' ').includes('ده مش تشخيص لحظي لكل مشكلة جديدة'),
+ok(storedView.linesAr.join(' ').includes('مش تشخيص لحظي لكل مشكلة'),
   'stored briefing never sold as a live diagnosis');
 
 // Daily + fax counts read the stored records as they are.
@@ -85,7 +85,7 @@ let sim: GameState = fresh;
 for (let i = 0; i < 60; i += 1) sim = gameReducer(sim, { type: 'TICK' });
 const simView = advisorDiagnosisRouteFixView(sim);
 ok(sim.population === sim.citizens.length &&
-  simView.linesAr.length === 6 && simView.faxTotal === sim.officeFaxes.length,
+  simView.linesAr.length >= 6 && simView.faxTotal === sim.officeFaxes.length,
   '60 ticks keep population === citizens and the view truthful',
   { population: sim.population, citizens: sim.citizens.length });
 

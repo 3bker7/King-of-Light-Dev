@@ -347,7 +347,7 @@ export function inventoryAuthorityLineAr(
 ): string {
   const a = auditInventoryAuthority(state);
   return a.ok
-    ? `سلطة مخزون واحدة: ${a.positions} موضعًا = ${a.batches} دفعة، ${a.reserved} حجز نقل/ضمان — لا ازدواج.`
+    ? `سلطة مخزون واحدة: ${a.positions} موضعًا.\n${a.batches} دفعة · ${a.reserved} حجز.\nلا ازدواج بالمخزون.`
     : `خلل سلطة المخزون: ${a.problemsAr[0] ?? 'غير معروف'}`;
 }
 

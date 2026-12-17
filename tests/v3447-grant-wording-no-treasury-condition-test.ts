@@ -37,8 +37,8 @@ const T = Date.UTC(2026, 11, 17, 12);
 const fresh: any = createFreshGameState(T, 11, createSeededRng(11));
 const xpLines = levelXpUnlockView(fresh).linesAr.join('\n');
 check('XP view: grant on press, no treasury condition',
-  xpLines.includes('منحة من اللعبة لما تضغط «استلم الجائزة»')
-  && xpLines.includes('من غير خصم من الخزينة ولا وقوف على رصيدها')
+  xpLines.includes('الخبرة بضغط «استلم الجائزة» بس')
+  && xpLines.includes('بلا خصم أو وقوف على الخزينة')
   && !xpLines.includes('الخزينة تغطي'));
 
 // Execution: empty treasury claim still pays, treasury untouched.

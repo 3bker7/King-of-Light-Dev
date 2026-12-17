@@ -400,7 +400,7 @@ export function deriveMaterialChainPulse(state: GameState): {
     clothes: `بيع للمواطنين ${totals.clothesSoldToCitizens} قطعة`,
     leather: `بيع أحذية للمواطنين ${totals.shoesSoldToCitizens} زوجًا`,
     tools: `صيانة أدوات الشهر الماضي: خُدم ${state.lastMonthStats.toolRepairsServed ?? 0}`,
-    fish: `أسماك بيعت من الرفوف الشهر الماضي ضمن ${state.lastMonthStats.shelfFoodUnitsSold ?? 0} وحدة غذاء`,
+    fish: `أسماك الرفوف الشهر الماضي: ${state.lastMonthStats.shelfFoodUnitsSold ?? 0} وحدة`,
     wood: `استهلك النجار ${totals.woodConsumedByCarpenter} خشبًا`,
     stone: 'يُستهلك في البناء من المخزن المركزي',
   };
@@ -454,11 +454,18 @@ export function deriveMaterialChainPulse(state: GameState): {
       lineAr: '',
     };
     pulse.lineAr = buildings === 0
-      ? `${chain.nameAr}: لا مبنى قائمًا بعد — ${pulse.unmetAr}. ${LEDGER_ONLY_AR[chain.id] ?? ''}`
-      : `${chain.nameAr}: ${buildings} مبنى، مقاعد عاملة ${staffedSeats}، مخزون ${stockUnits}`
-        + `${inTransitUnits ? ` وفي الطريق ${inTransitUnits}` : ''} — ${pulse.salesAr}؛ ${pulse.unmetAr}`
-        + `${blockerAr ? `؛ العائق: ${blockerAr}` : '؛ لا يوجد توقف'}`
-        + `. ${LEDGER_ONLY_AR[chain.id] ?? ''}`;
+      ? [`${chain.nameAr}: لا مبنى قائمًا بعد.`,
+         `${pulse.unmetAr}.`,
+         LEDGER_ONLY_AR[chain.id] ?? ''].join('\n')
+      : [`${chain.nameAr}: ${buildings} مبنى.`,
+         `مقاعد عاملة ${staffedSeats} · مخزون ${stockUnits}.`,
+         ...(inTransitUnits ? [`في الطريق ${inTransitUnits}.`] : []),
+         `${pulse.salesAr}.`,
+         `${pulse.unmetAr}.`,
+         ...(blockerAr
+           ? ['العائق:', ...blockerAr.split(' — ')]
+           : ['لا يوجد توقف.']),
+         LEDGER_ONLY_AR[chain.id] ?? ''].join('\n');
     return pulse;
   });
   return { authorityLineAr: inventoryAuthorityLineAr(state), chains };

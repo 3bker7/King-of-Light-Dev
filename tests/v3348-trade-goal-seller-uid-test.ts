@@ -79,7 +79,7 @@ check('view declares account counting, not display names',
   viewText.includes('حسابات بائعين مختلفة')
     && viewText.includes('مش أسماء معروضة'));
 check('view declares legacy month progress kept to month end',
-  viewText.includes('بيكمل زي ما هو لآخر الشهر من غير ما يتمسح'));
+  viewText.includes('تقدم الشهر الحالي بالأسماء يكمل'));
 
 // Wiring: receipt sellerUid reaches the goal on both paths.
 const wm = readFileSync('src/net/worldMarket.ts', 'utf8');

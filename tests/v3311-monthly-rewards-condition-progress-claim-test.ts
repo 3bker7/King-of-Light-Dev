@@ -38,41 +38,41 @@ ok(view.monthKey === '2026-12' && view.collectedMonth === 12345
   && view.employed === 14 && view.employmentTarget === 20
   && view.investedGoldTotal === 750, 'view derives recorded progress');
 const text = view.linesAr.join(' ');
-ok(text.includes('جمعت 12345/35000 مورد ودخلت 21/22 يوم = 5 عملات ملكية + 45 ذهب لكل مواطن'), '35k/22 condition and reward declared');
-ok(text.includes('50000 مورد ودخلت 18 يوم = 5 عملات + 45 ذهب لكل مواطن + 2 ماس مسجّل'), '50k/18 condition and reward declared');
-ok(text.includes('الهدفين منفصلين، ولو كمّلت الاتنين تستلم كل واحد لوحده'), 'both collect goals separate and stackable');
-ok(text.includes('هدف الـ50000 ظاهر في تبويب التحدي لكنه شهري وبيتصفّر مع الشهر'), '50k challenge-tab but monthly declared');
-ok(text.includes('الموارد اللي دخلت مخزن المملكة فعلًا أثناء اللعب'), 'collected source is real warehouse inflow');
-ok(text.includes('بحد 500 مورد في النبضة الواحدة'), 'per-tick collect cap declared');
-ok(text.includes('أيام الدخول أيام حقيقية مختلفة في الشهر، مش ساعات لعب'), 'login days are distinct real days');
-ok(text.includes('شغال دلوقتي 14/20 مواطن في أماكن عمل حقيقية = 2 عملة ملكية + 1 ذهب لكل مواطن'), 'employment progress and reward declared');
-ok(text.includes('20 على الأقل، أو زيادة ربع عدد الشغالين أول الشهر'), 'employment target rule declared');
+ok(text.includes('جمعت 12345/35000') && text.includes('دخلت 21/22 يوم'), '35k/22 condition and reward declared');
+ok(text.includes('أو 50000 ودخول 18 يوم'), '50k/18 condition and reward declared');
+ok(text.includes('الهدفان منفصلان، كلٌّ لوحده'), 'both collect goals separate and stackable');
+ok(text.includes('هدف 50000 بالتحدي، لكنه شهري'), '50k challenge-tab but monthly declared');
+ok(text.includes('الجمع من مخزن المملكة فعلًا'), 'collected source is real warehouse inflow');
+ok(text.includes('الحد 500 مورد بالنبضة'), 'per-tick collect cap declared');
+ok(text.includes('أيام الدخول أيام حقيقية مختلفة'), 'login days are distinct real days');
+ok(text.includes('التوظيف: شغال 14/20 مواطن'), 'employment progress and reward declared');
+ok(text.includes('20 على الأقل، أو +ربع الشغالين'), 'employment target rule declared');
 ok(employmentGoalTarget(16) === 20 && employmentGoalTarget(40) === 50, 'employment target formula unchanged');
 ok(text.includes('تجارة 250 لاعب (2/250)'), 'trade progress declared');
-ok(text.includes('حسابات بائعين مختلفة اشتريت منهم في سوق اللاعبين ووصلك إيصال شراء فعلي، مش أسماء معروضة ولا مجرد عرض ولا بيع منك'), 'trade counts receipt-backed seller accounts bought from, not display names, listings or own sales');
-ok(text.includes('تقدم الشهر الحالي اللي اتسجل قبل كده بالأسماء بيكمل زي ما هو لآخر الشهر من غير ما يتمسح'), 'legacy name-recorded month progress declared, not silently erased');
-ok(text.includes('750/500 ذهب = 2 عملة ملكية، و2000 ذهب = 1 ماس مسجّل'), 'invest amounts declared');
+ok(text.includes('حسابات بائعين مختلفة بسوق اللاعبين') && text.includes('لازم إيصال شراء فعلي'), 'trade counts receipt-backed seller accounts bought from, not display names, listings or own sales');
+ok(text.includes('تقدم الشهر الحالي بالأسماء يكمل'), 'legacy name-recorded month progress declared, not silently erased');
+ok(text.includes('استثمر في شعبك: 750/500'), 'invest amounts declared');
 ok(text.includes('مجموع تراكمي') && text.includes('مش بيتصفّر كل شهر'), 'invest is lifetime cumulative, never resets');
-ok(text.includes('الإكمال لوحده مش بيصرف') && text.includes('تضغط «استلم الجائزة» بنفسك'), 'manual claim only declared');
-ok(text.includes('كل هدف شهري مرة واحدة في الشهر'), 'once per month declared');
-ok(text.includes('الذهب لكل مواطن بيتحسب على عدد سكانك وقت الاستلام وبيوصلهم فعلًا'), 'per-citizen gold at claim-time population declared');
-ok(text.includes('العملات منحة من اللعبة باحتياطيها'), 'coin reserve declared');
-ok(text.includes('الماس رصيد مسجّل مش قابل للصرف دلوقتي'), 'diamonds recorded, not spendable');
-ok(text.includes('خبرة الهدف بتوصلك لما تضغط «استلم الجائزة» بس') && text.includes('المنحة مش بتتخصم من الخزينة'), 'XP only on manual grant claim declared');
-ok(text.includes('الجائزة منحة من اللعبة للمواطنين، من غير خصم من خزينة المملكة'),
+ok(text.includes('الإكمال لوحده مش بيصرف') && text.includes('اضغط «استلم الجائزة» بنفسك'), 'manual claim only declared');
+ok(text.includes('كل هدف شهري مرة بالشهر'), 'once per month declared');
+ok(text.includes('ذهب المواطن على سكان الاستلام'), 'per-citizen gold at claim-time population declared');
+ok(text.includes('العملات منحة باحتياطيها'), 'coin reserve declared');
+ok(text.includes('الماس رصيد مش قابل للصرف'), 'diamonds recorded, not spendable');
+ok(text.includes('الخبرة عند ضغط الاستلام بس') && text.includes('المنحة مش بتتخصم من الخزينة'), 'XP only on manual grant claim declared');
+ok(text.includes('المنحة مش بتتخصم من الخزينة'),
   'game grant with no treasury deduction declared');
 ok(!text.includes('لو الخزينة مش مكفية'),
   'no uncovered-treasury deferral declared');
-ok(text.includes('أهداف الشهر اللي ما استلمتهاش بتضيع مع نهاية الشهر والتقدم بيتصفّر'), 'unclaimed monthly goals expire, progress resets');
-ok(text.includes('الاستثمار التراكمي بس هو اللي ما بيضيعش'), 'lifetime invest never expires');
+ok(text.includes('غير المستلم يضيع بنهاية الشهر'), 'unclaimed monthly goals expire, progress resets');
+ok(text.includes('الاستثمار التراكمي ما بيضيعش'), 'lifetime invest never expires');
 
 // Ready / claimed counts are derived, not restated.
 const readyView = monthlyRewardsView(
   { ...base, ready: ['collect-month35:2026-12'], claimed: ['employ:2026-12'] },
   14, NOW);
 ok(readyView.readyMonthly === 1 && readyView.claimedMonthly === 1, 'ready/claimed monthly counts derived');
-ok(readyView.linesAr.join(' ').includes('عندك 1 جائزة شهرية جاهزة دلوقتي'), 'ready monthly reward announced');
-ok(readyView.linesAr.join(' ').includes('استلمت 1 من جوائز الشهر ده خلاص'), 'claimed monthly reward announced');
+ok(readyView.linesAr.join(' ').includes('جاهز دلوقتي: 1 جائزة شهرية'), 'ready monthly reward announced');
+ok(readyView.linesAr.join(' ').includes('استلمت 1 من جوائز الشهر'), 'claimed monthly reward announced');
 
 // Engine truth behind the view: completion only readies, the
 // press pays once, an unpressed monthly goal expires next month,

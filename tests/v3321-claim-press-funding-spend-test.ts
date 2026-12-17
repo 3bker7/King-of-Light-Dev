@@ -47,20 +47,20 @@ ok(view.readyNow === 4 && view.readyPeriod === 2 && view.readyNonPeriod === 2,
 ok(view.claimedTotal === 1, 'claimed total read from state');
 ok(view.linesAr.some((l) => l.includes('إكمال الهدف لوحده مش بيصرف')),
   'completion-only-readies declared');
-ok(view.linesAr.some((l) => l.includes('كل ضغطة بتستلم هدف واحد مرة واحدة')),
+ok(view.linesAr.some((l) => l.includes('كل ضغطة تستلم هدفًا واحدًا')),
   'one press one goal declared');
-ok(view.linesAr.some((l) => l.includes('الجائزة منحة من اللعبة')
-  && l.includes('مش بيقف على رصيد الخزينة')),
+ok(view.linesAr.some((l) => l.includes('تمويل الجائزة منحة من اللعبة'))
+  && view.linesAr.some((l) => l.includes('الاستلام مش واقف على الخزينة')),
   'game grant, claim never waits on treasury balance, declared');
-ok(view.linesAr.some((l) => l.includes('الاستلام مش بيقف على رصيد الخزينة ومفيش خصم منها')),
+ok(view.linesAr.some((l) => l.includes('الاستلام مش واقف على الخزينة')),
   'no deduction and no deferral declared');
-ok(view.linesAr.some((l) => l.includes('بتضيع مع نهاية فترتها')),
+ok(view.linesAr.some((l) => l.includes('جائزة الفترة تضيع بنهايتها')),
   'period expiry declared');
-ok(view.linesAr.some((l) => l.includes('الماس ما بيخصمش من الخزينة')),
+ok(view.linesAr.some((l) => l.includes('الماس رصيد منحة مسجّل')),
   'diamonds cost treasury nothing declared');
-ok(view.linesAr.some((l) => l.includes('هدفك الشخصي') && l.includes('خبرة بس')),
+ok(view.linesAr.some((l) => l.includes('هدفك الشخصي')) && view.linesAr.some((l) => l.includes('جائزته خبرة بس')),
   'personal claim XP-only declared');
-ok(view.linesAr.some((l) => l.includes('منحة ذهب من قصر الشعب')),
+ok(view.linesAr.some((l) => l.includes('جائزتها منحة قصر الشعب للخزينة')),
   'objective palace grant declared');
 
 // Expired period ready ids are not counted as ready now.

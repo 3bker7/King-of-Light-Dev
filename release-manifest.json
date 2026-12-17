@@ -1,6 +1,6 @@
 {
- "version": "V3.487",
- "digest": "d2648bc1bbbd24120c57bae9c43de361eec37f22b42d558d671571ad1b8480ba",
+ "version": "V3.488",
+ "digest": "9b3544b19f9a7552d46129f60f9514f25e109406fbb27de3f6bc5ec9251da48e",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "d2cc5d45ef073e9ad86609c152b9283fb297d5c2fa8f9760656fd518bca3886c"
+   "sha256": "e5e405e392071068fa854699d8a98db38d32fb3b74e27f0128a6470d99ff0fbf"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "96b086aa7c9ff841c127ecde0aef52e38f3e9afdef41edc0dec4e69d18ce2459"
+   "sha256": "a9d0ea0bb5351008f31a3cc9c2c5834e8bf7a7627637daf436122e2de5d4e964"
   },
   {
    "path": "src/game/aging.ts",
@@ -956,7 +956,7 @@
   },
   {
    "path": "src/game/ingobiaLore.ts",
-   "sha256": "cba59d8bd041d8cbcf942e90afbae4f1a97e9f450d783dcb6bb26b24b5a94d57"
+   "sha256": "cb255ddf5b1b0750e33ef766a28c1f7752ab9758a7ccd00f079c4cd9479a1cd1"
   },
   {
    "path": "src/game/inheritance.ts",
@@ -980,7 +980,7 @@
   },
   {
    "path": "src/game/inventoryAuthority.ts",
-   "sha256": "133e74c0dcd1a9b897f6a045a63a158e5f77effe95041c435c02e7d240f327e0"
+   "sha256": "7b39705470813fac84cda87eefcc3c12ca6f7ccc1144db78d4f43b12b2ac592a"
   },
   {
    "path": "src/game/investmentFinance.ts",
@@ -1000,7 +1000,7 @@
   },
   {
    "path": "src/game/kingdomIdentity.ts",
-   "sha256": "5fc846716c6310ddc5aabd9dfae7fe927fb56b1d80614e8c334061453c5617d3"
+   "sha256": "0824bbddd381b14f6458012586ad276ebbcb0c5ea61bed2b897b990cce6cb314"
   },
   {
    "path": "src/game/kingdomShape.ts",
@@ -1100,7 +1100,7 @@
   },
   {
    "path": "src/game/materialChains.ts",
-   "sha256": "dcf6467f7a7a9f73dbb507d35074f671afcd54df033546ba50a0a3b206a47e1b"
+   "sha256": "b7588e66cc66b5b1f558ae1ee87c9119f1b33657eeaf89b017071f03001c4864"
   },
   {
    "path": "src/game/materialRequests.ts",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "2657db9af4a7ecdcd1db3b15bf5faea460e95d7df80fc1f315cc0aee0fbb0e63"
+   "sha256": "ffa9c3dddcba5f58dc4f1a2e909ca8b4a4c8ab83295bd3feec17ceb6d1e9f3af"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1204,7 +1204,7 @@
   },
   {
    "path": "src/game/pathMemory.ts",
-   "sha256": "5405ba046e8241bb8433b80a11ad1558c496fbeac8c785e8a01a44b3183aa1eb"
+   "sha256": "36405f90684edb2c24832947e57a0dbac9992a4bb49e162f442c3ba920b2fbcb"
   },
   {
    "path": "src/game/payroll.ts",
@@ -1220,7 +1220,7 @@
   },
   {
    "path": "src/game/personalGoals.ts",
-   "sha256": "ce1b9596e31bfed69ceb46694acb1b4c592a662825e980da199c23878e2ee8c5"
+   "sha256": "14548b58475012819cb7dff126cf5588bba8e6beaf200cff6e12f91e9455bfa4"
   },
   {
    "path": "src/game/personality.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5b1ac8317a4196c9e06286f845fac9f73a0aeb61451f3a507b9874173e61f14e"
+   "sha256": "d29375c11bedc963e51df8d142b95966f0605c6f2435f637d1e7f9bd48232c07"
   },
   {
    "path": "src/game/visas.ts",

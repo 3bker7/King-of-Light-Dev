@@ -81,22 +81,30 @@ export function deriveIngobiaElection(state: GameState): IngobiaElection {
     c.wealthClass === 'rich' || c.wealthClass === 'investor' || owners.has(c.id)).length;
   const unhappy = adults.filter((c) => c.opinionOfKing < -20).length;
   const revoltRiskAr = nobles === 0
-    ? 'ثورة النبلاء: غير منشور — لا نبلاء مسجلين بعد في هذه المملكة'
-    : `ثورة النبلاء: ${nobles} نبيلًا/مالكًا، و${unhappy}/${adults.length} بالغًا رأيهم في الملك أقل من -20 — الخطر يقرأ من الناس لا يخترع`;
+    ? 'ثورة النبلاء: غير منشور بعد.\nلا نبلاء مسجلين بالمملكة.'
+    : `ثورة النبلاء: ${nobles} نبيلًا/مالكًا.\nرأيهم بالملك أقل من -20: ${unhappy}/${adults.length}.\nالخطر يُقرأ من الناس، لا يُخترع.`;
   const loreAr = [
     'لور إنجوبيا: كان يحكمها إمبراطور واحد 18 سنة فقط، ثم يختبر أبناءه 3 سنين لكل ابن من الأكبر إلى الأصغر، والشعب يختار الأكثر نشاطًا وثقة.',
     'ثم أصاب الإمبراطور العقم فلم يرزق بولي عهد، وفي الوقت نفسه قامت ثورات داخلية من النبلاء… والقصة مستمرة بقراراتك وناس مملكتك.',
   ];
   const electionAr = candidates.length
     ? [
-        `انتخابات إنجوبيا: ${adults.length} ناخبًا بالغًا، مرشحون بالنشاط والثقة الحقيقيين: ${candidates.map((c) => `${c.name} نشاط ${c.activity} ثقة ${Math.round(c.trust * 10) / 10} أصوات ${c.votes}`).join('؛ ')}`,
-        winner
-          ? `الأقرب لاختيار الشعب الآن: ${winner.name} بـ${winner.votes}/${adults.length} صوتًا — نتيجة حية تتغير بفعل الناس، لا لقب وهمي`
-          : 'انتخابات: غير منشور — لا أصوات مسجلة بعد',
+        `انتخابات إنجوبيا: ${adults.length} ناخبًا بالغًا.`,
+        'مرشحون بالنشاط والثقة الحقيقيين.',
+        ...candidates.map((c) =>
+          `${c.name}: نشاط ${c.activity} · ثقة ${Math.round(c.trust * 10) / 10} · أصوات ${c.votes}`),
+        ...(winner
+          ? [`الأقرب لاختيار الشعب: ${winner.name}.`,
+             `أصواته ${winner.votes}/${adults.length}.`,
+             'نتيجة حية تتغير بفعل الناس.']
+          : ['انتخابات: غير منشور بعد.',
+             'لا أصوات مسجلة بعد.']),
         revoltRiskAr,
         successionCalendarGate(null).verdictAr,
       ]
-    : ['انتخابات إنجوبيا: غير منشور — لا مرشح نشط مسجل بعد', revoltRiskAr,
+    : ['انتخابات إنجوبيا: غير منشور بعد.',
+       'لا مرشح نشط مسجل بعد.',
+       revoltRiskAr,
        successionCalendarGate(null).verdictAr];
   return { loreAr, electionAr, candidates, winner, nobles, revoltRiskAr };
 }
@@ -113,18 +121,18 @@ export function successionCalendarGate(children: number | null): {
 } {
   if (children === null || !Number.isFinite(children)) {
     return { status: 'unpublished', yearsNeeded: null,
-      verdictAr: 'تقويم الخلافة: عدد الأبناء غير منشور — الحكم 18 سنة واختبار كل ابن 3 سنين من الأكبر للأصغر والشعب يختار النشاط والثقة' };
+      verdictAr: 'تقويم الخلافة: الأبناء غير منشورين.\nالحكم 18 سنة، الاختبار 3/ابن.\nمن الأكبر للأصغر، الشعب يختار.' };
   }
   const n = Math.max(0, Math.trunc(children));
   if (n === 0) return { status: 'no_heir_unresolved', yearsNeeded: 0,
-    verdictAr: 'لا ولي عهد — بوابة غير محسومة بانتظار قرار احمد، لا يُخترع وريث ولا وصي ولا صلاحيات طوارئ' };
+    verdictAr: 'لا ولي عهد بعد.\nبوابة بانتظار قرار احمد.\nلا يُخترع وريث أو وصي.' };
   const years = n * 3;
   if (years > 18) return { status: 'overflow_unresolved', yearsNeeded: years,
-    verdictAr: `${n} أبناء يحتاجون ${years} سنة اختبار والحكم 18 فقط — بوابة غير محسومة بانتظار قرار احمد، لا تمديد للحكم ولا اختراع حل` };
+    verdictAr: `${n} أبناء يحتاجون ${years} سنة.\nالحكم 18 فقط.\nبوابة بانتظار قرار احمد.` };
   if (years === 18) return { status: 'exact_no_transition', yearsNeeded: 18,
-    verdictAr: '6 أبناء × 3 سنين = 18 بالضبط بلا زمن انتقال منفصل — يُعلن كما هو بانتظار قرار احمد' };
+    verdictAr: '6 أبناء × 3 = 18 بالضبط.\nبلا زمن انتقال منفصل.\nبانتظار قرار احمد.' };
   return { status: 'fits', yearsNeeded: years,
-    verdictAr: `${n} أبناء × 3 سنين = ${years} من 18 سنة حكم، والشعب يختار الأكثر نشاطًا وثقة` };
+    verdictAr: `${n} أبناء × 3 = ${years} سنة.\nمن 18 سنة حكم.\nالشعب يختار نشاطًا وثقة.` };
 }
 
 export interface LorePage { textAr: string; image: string; captionAr: string; imagePromptAr: string }
