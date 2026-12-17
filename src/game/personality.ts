@@ -181,9 +181,15 @@ function isValidTraitValue<K extends CitizenTraitAxis>(
 
 /**
  * Deterministic trait inheritance per axis:
- * - Both parents known: hash(childId + axisIndex) coin picks mother's or father's value.
- * - One parent known: takes that parent's value.
- * - Neither parent known: falls back to generateTraits(childId, birthMonth).
+ * - Both parents known: hash coin picks mother's or father's value.
+ * - One parent known: starts from that parent.
+ * - Neither: generateTraits.
+ * V3.495 (Instinct live: reserved 11/18, three citizens identical
+ * five traits): one-parent children were exact clones of the parent
+ * and identical parents cloned too. Now each axis has an 18% chance
+ * to shift one step toward the child's own generated nature, and a
+ * child is never an exact clone of a sole/identical parent. Existing
+ * citizens and families are never rewritten — newborns only.
  */
 export function inheritTraits(
   childId: number,
@@ -193,30 +199,50 @@ export function inheritTraits(
 ): CitizenTraits {
   const mTraits = extractValidTraits(mother);
   const fTraits = extractValidTraits(father);
-
-  if (!mTraits && !fTraits) {
-    return generateTraits(childId, birthMonth);
-  }
-  if (mTraits && !fTraits) {
-    return { ...mTraits };
-  }
-  if (!mTraits && fTraits) {
-    return { ...fTraits };
-  }
-
-  const m = mTraits!;
-  const f = fTraits!;
+  if (!mTraits && !fTraits) return generateTraits(childId, birthMonth);
   const safeId = Number.isFinite(childId) ? Math.trunc(childId) : 0;
-  const pickFromMother = (axisIndex: number): boolean =>
-    (hashInt32(Math.imul(safeId, 31) + axisIndex) & 1) === 0;
-
-  return {
-    generosity: pickFromMother(0) ? m.generosity : f.generosity,
-    sociability: pickFromMother(1) ? m.sociability : f.sociability,
-    ambition: pickFromMother(2) ? m.ambition : f.ambition,
-    honesty: pickFromMother(3) ? m.honesty : f.honesty,
-    piety: pickFromMother(4) ? m.piety : f.piety,
+  const own = generateTraits(childId, birthMonth);
+  const base: CitizenTraits =
+    mTraits && fTraits
+      ? {
+          generosity: (hashInt32(Math.imul(safeId, 31) + 0) & 1) === 0 ? mTraits.generosity : fTraits.generosity,
+          sociability: (hashInt32(Math.imul(safeId, 31) + 1) & 1) === 0 ? mTraits.sociability : fTraits.sociability,
+          ambition: (hashInt32(Math.imul(safeId, 31) + 2) & 1) === 0 ? mTraits.ambition : fTraits.ambition,
+          honesty: (hashInt32(Math.imul(safeId, 31) + 3) & 1) === 0 ? mTraits.honesty : fTraits.honesty,
+          piety: (hashInt32(Math.imul(safeId, 31) + 4) & 1) === 0 ? mTraits.piety : fTraits.piety,
+        }
+      : { ...(mTraits ?? fTraits)! };
+  const out = { ...base } as Record<CitizenTraitAxis, string>;
+  const shiftTowardOwn = (axis: CitizenTraitAxis): boolean => {
+    const steps = AXIS_STEPS[axis] as readonly string[];
+    const cur = steps.indexOf(out[axis]);
+    const target = steps.indexOf(own[axis]);
+    if (cur < 0 || target < 0 || cur === target) return false;
+    out[axis] = steps[cur + Math.sign(target - cur)];
+    return true;
   };
+  TRAIT_AXES.forEach((axis, i) => {
+    const roll = hashInt32(Math.imul(safeId, 131) + Math.imul(Math.trunc(birthMonth) || 0, 17) + i * 7) % 100;
+    if (roll < 18) shiftTowardOwn(axis);
+  });
+  const sole = !mTraits || !fTraits ? (mTraits ?? fTraits)! : null;
+  const identical =
+    mTraits && fTraits && TRAIT_AXES.every((a) => mTraits[a] === fTraits[a])
+      ? mTraits
+      : null;
+  const cloneOf = sole ?? identical;
+  if (cloneOf && TRAIT_AXES.every((a) => out[a] === cloneOf[a])) {
+    const startAxis = hashInt32(Math.imul(safeId, 197) + 3) % TRAIT_AXES.length;
+    for (let k = 0; k < TRAIT_AXES.length; k++) {
+      const axis = TRAIT_AXES[(startAxis + k) % TRAIT_AXES.length];
+      if (shiftTowardOwn(axis)) break;
+      const steps = AXIS_STEPS[axis] as readonly string[];
+      const cur = steps.indexOf(out[axis]);
+      out[axis] = steps[cur >= steps.length - 1 ? cur - 1 : cur + 1];
+      break;
+    }
+  }
+  return out as CitizenTraits;
 }
 
 /**
