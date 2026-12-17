@@ -1778,18 +1778,21 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     pendingAudioCue: null,
     citizenWealth: hydratedCitizenWealth,
     arrears,
+    // V3.463: settlement money is recorded in gold as silver/100,
+    // so it revives on the copper step — flooring hid sub-gold
+    // unpaid debt and rewrote the statement on every re-entry.
     lastPayroll:
       saved.lastPayroll && typeof saved.lastPayroll === 'object'
         ? {
             day: cleanAmount(saved.lastPayroll.day),
             workers: cleanAmount(saved.lastPayroll.workers),
-            due: cleanAmount(saved.lastPayroll.due),
-            paid: cleanAmount(saved.lastPayroll.paid),
-            crewDue: cleanAmount(saved.lastPayroll.crewDue),
-            crewPaid: cleanAmount(saved.lastPayroll.crewPaid),
-            unpaidDebt: cleanAmount(saved.lastPayroll.unpaidDebt),
-            treasuryBefore: cleanAmount(saved.lastPayroll.treasuryBefore),
-            palaceCover: cleanAmount(saved.lastPayroll.palaceCover),
+            due: Math.max(0, cleanSignedAmount(saved.lastPayroll.due)),
+            paid: Math.max(0, cleanSignedAmount(saved.lastPayroll.paid)),
+            crewDue: Math.max(0, cleanSignedAmount(saved.lastPayroll.crewDue)),
+            crewPaid: Math.max(0, cleanSignedAmount(saved.lastPayroll.crewPaid)),
+            unpaidDebt: Math.max(0, cleanSignedAmount(saved.lastPayroll.unpaidDebt)),
+            treasuryBefore: Math.max(0, cleanSignedAmount(saved.lastPayroll.treasuryBefore)),
+            palaceCover: Math.max(0, cleanSignedAmount(saved.lastPayroll.palaceCover)),
             palaceExhausted: Boolean(saved.lastPayroll.palaceExhausted),
           }
         : null,
