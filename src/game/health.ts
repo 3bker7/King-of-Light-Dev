@@ -395,7 +395,10 @@ export function isIncubating(
 ): boolean {
   const def = DISEASE_BY_ID.get(illness.diseaseId);
   if (!def) return false;
-  return totalMonths - illness.contractedMonth <= def.incubationMonths;
+  // V3.511: incubation is months BEFORE symptoms — a 0-month
+  // disease shows at once, a 1-month disease after one month.
+  // The old <= hid every case its whole first month (jewel unseen).
+  return totalMonths - illness.contractedMonth < def.incubationMonths;
 }
 
 /**

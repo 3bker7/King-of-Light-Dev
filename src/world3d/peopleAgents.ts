@@ -1069,7 +1069,7 @@ export class PeopleAgentsManager {
     color: 0xc0392b,
   });
   private readonly markerIllMatB = new THREE.MeshBasicMaterial({
-    color: 0xd9a441,
+    color: 0xff5722,
   });
   private readonly markerMoodGoodMat = new THREE.MeshBasicMaterial({
     color: 0xe8c547,
@@ -6434,7 +6434,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const mat =
           kind === 'ill2' ? this.markerIllMatA : this.markerIllMatB;
         const jewel = new THREE.Mesh(this.markerJewelGeo, mat);
-        jewel.scale.setScalar(1.35);
+        jewel.scale.setScalar(1.7);
+        jewel.frustumCulled = false;
         jewel.userData.agentId = a.id;
         marker.add(jewel);
       } else {
