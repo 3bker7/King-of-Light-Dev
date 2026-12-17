@@ -133,18 +133,18 @@ export function CitizenCard({
   // (needs.ts citizenSatisfactionView), plus his own mood value from
   // his own memories (decisions.ts computeCitizenMood). Before this,
   // the profile carried no per-citizen satisfaction number at all.
+  const moodValue =
+    registryCitizen && state
+      ? computeCitizenMood(registryCitizen, state.totalMonths)
+      : null;
   const satisfactionView =
     registryCitizen && state
-      ? citizenSatisfactionView(registryCitizen, state)
+      ? citizenSatisfactionView(registryCitizen, state, moodValue ?? 0)
       : null;
   // V3.89: this citizen's household defection stage + Arabic reasons.
   const defectionView =
     registryCitizen && state?.defection
       ? state.defection.households[registryCitizen.householdId] ?? null
-      : null;
-  const moodValue =
-    registryCitizen && state
-      ? computeCitizenMood(registryCitizen, state.totalMonths)
       : null;
 
   // Citizen-profile fix (2026-12-05): employment ADDS a section, never
@@ -535,12 +535,16 @@ export function CitizenCard({
               <span className="tabular-nums-latin">{satisfactionView.waterScore}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43]">السكن (على مستوى المملكة)</span>
+              <span className="text-[#6F5C43]">سكنه هو</span>
               <span className="tabular-nums-latin">{satisfactionView.housingScore}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43]">الترفيه (على مستوى المملكة)</span>
+              <span className="text-[#6F5C43]">ترفيهه وراحته</span>
               <span className="tabular-nums-latin">{satisfactionView.entertainmentScore}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#6F5C43]">أثر مزاجه ورأيه</span>
+              <span className="tabular-nums-latin">{satisfactionView.feelingDelta > 0 ? `+${satisfactionView.feelingDelta}` : satisfactionView.feelingDelta}</span>
             </div>
             {moodValue !== null && (
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#EFE3C5]">
@@ -607,11 +611,11 @@ export function CitizenCard({
               <span className="tabular-nums-latin">{staffView.waterScore}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43]">السكن (على مستوى المملكة)</span>
+              <span className="text-[#6F5C43]">سكنه هو</span>
               <span className="tabular-nums-latin">{staffView.housingScore}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43]">الترفيه (على مستوى المملكة)</span>
+              <span className="text-[#6F5C43]">ترفيهه وراحته</span>
               <span className="tabular-nums-latin">{staffView.entertainmentScore}</span>
             </div>
             <div className="pt-1 border-t border-[#EFE3C5] text-[#6F5C43]">

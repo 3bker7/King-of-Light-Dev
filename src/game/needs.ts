@@ -520,38 +520,29 @@ export function formatCitizenCardNeeds(
 }
 
 export interface CitizenSatisfactionView {
-  /** This citizen's OWN food score — the exact per-citizen value whose
-   *  average is the kingdom's food component (aggregateDailyFood). */
   foodScore: number;
-  /** Kingdom-wide components, read from the engine's stored breakdown
-   *  (state.needs) — the same numbers the kingdom card shows. Water,
-   *  housing and entertainment are kingdom-level in the engine by
-   *  design; only food is per-citizen. */
+  /** Shared kingdom water source — honestly kingdom-level. */
   waterScore: number;
+  /** HIS housing: home 100, temporary hotel 50, roofless 0. */
   housingScore: number;
+  /** Kingdom venues + his own bought comfort this month. */
   entertainmentScore: number;
-  /** The engine's own satisfaction formula (computeNeedsAndSatisfaction
-   *  in people.ts: the WEIGHT_* weighted sum, rounded and clamped)
-   *  evaluated for THIS citizen — his own food score in place of the
-   *  kingdom average. Kingdom-level caps (hunger cap, arrears cap) act
-   *  on the kingdom aggregate in the engine and are NOT re-applied to a
-   *  person; his food score already collapses on its own when food is
-   *  scarce. This is a computed display of engine values, never a
-   *  stored or display-only number. */
+  /** Mood (±10) + opinion of king (±5), from his real state. */
+  feelingDelta: number;
   personalScore: number;
 }
 
 /**
- * Single source of truth for the CitizenCard "رضاه" (his satisfaction)
- * section: the real per-citizen satisfaction and its real drivers.
- * Before this view existed the profile showed no per-citizen
- * satisfaction number at all — only a mood band word — and figures
- * with no registry citizen fell back to one flat kingdom phrase for
- * everyone (owner report 2026-12-05).
+ * V3.491 (Instinct live): personal satisfaction was the kingdom's
+ * 94 for everyone, even a child — only food was his. Now housing is
+ * his own (home/hotel/roofless), entertainment adds his own bought
+ * comfort, and his mood + opinion move the score within ±15.
+ * Kingdom satisfaction and economy numbers are untouched.
  */
 export function citizenSatisfactionView(
   citizen: Citizen,
-  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'needs' | 'cubes'>
+  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'needs' | 'cubes'>,
+  mood = 0
 ): CitizenSatisfactionView {
   const agg = aggregateDailyFood({
     warehouse: state.warehouse,
@@ -564,18 +555,41 @@ export function citizenSatisfactionView(
     agg.scores.get(citizen.id) ??
     citizenFoodScore(citizen, agg.access, state.totalMonths);
   const waterScore = state.needs.water;
-  const housingScore = state.needs.housing;
-  const entertainmentScore = state.needs.entertainment;
+  const housingScore =
+    citizen.homeCubeId !== null && citizen.homeCubeId !== undefined
+      ? 100
+      : citizen.hotelCubeId !== null && citizen.hotelCubeId !== undefined
+        ? 50
+        : 0;
+  const comfort =
+    citizen.needComfortMonth === state.totalMonths
+      ? Math.max(0, Math.min(5, citizen.needComfortPoints ?? 0))
+      : 0;
+  const entertainmentScore = Math.min(100, state.needs.entertainment + comfort);
   const weighted =
     WEIGHT_FOOD * foodScore +
     WEIGHT_WATER * waterScore +
     WEIGHT_HOUSING * housingScore +
     WEIGHT_ENTERTAINMENT * entertainmentScore;
   const weakestBasic = Math.min(foodScore, waterScore, housingScore);
-  const personalScore = Math.min(Math.round(Math.max(0, Math.min(100, weighted))), Math.max(1, Math.round(weakestBasic)));
-  return { foodScore, waterScore, housingScore, entertainmentScore, personalScore };
+  const base = Math.min(
+    Math.round(Math.max(0, Math.min(100, weighted))),
+    Math.max(1, Math.round(weakestBasic))
+  );
+  const feelingDelta = Math.max(
+    -15,
+    Math.min(
+      15,
+      Math.round(Math.max(-100, Math.min(100, mood)) / 10) +
+        Math.round(Math.max(-100, Math.min(100, citizen.opinionOfKing ?? 0)) / 20)
+    )
+  );
+  const personalScore = Math.max(
+    1,
+    Math.min(100, Math.round(weakestBasic) + 10, base + feelingDelta)
+  );
+  return { foodScore, waterScore, housingScore, entertainmentScore, feelingDelta, personalScore };
 }
-
 
 export interface CitizenFoodEffectView {
   /** His real daily need (age + heavy job), units/day. */
