@@ -38,6 +38,13 @@ function isEmployed(
   return employed ? employed.has(citizen.id) : citizen.jobCubeId !== null;
 }
 
+// V3.746: a spouse counts only while living — a stale spouseId
+// (dead/missing spouse, survives hydrate) is no marriage, the same
+// law the population panel counts singles by (V3.743).
+function hasLivingSpouse(c: Citizen, livingIds: ReadonlySet<number>): boolean {
+  return c.spouseId !== null && livingIds.has(c.spouseId);
+}
+
 function areCloseRelatives(a: Citizen, b: Citizen): boolean {
   // Parent-child check
   if (a.parentIds && (a.parentIds[0] === b.id || a.parentIds[1] === b.id)) {
@@ -81,8 +88,9 @@ export function canMarry(
     return { ok: false, reason: 'underage' };
   }
 
-  // Bigamy impossible by construction: check direct spouseId AND scan for any third party pointing to a or b
-  if (a.spouseId !== null || b.spouseId !== null) {
+  // Bigamy impossible by construction: check direct living spouse AND scan for any living third party pointing to a or b
+  const livingIds = new Set(citizens.map((c) => c.id));
+  if (hasLivingSpouse(a, livingIds) || hasLivingSpouse(b, livingIds)) {
     return { ok: false, reason: 'already_married' };
   }
   for (const other of citizens) {
@@ -157,7 +165,7 @@ export function marryCitizens(
   // over capacity just because one spouse heads the house.
   const dependentChildren = next.filter((child) => {
     if (child.id === a.id || child.id === b.id) return false;
-    if (child.spouseId !== null || headIds.has(child.id)) return false;
+    if (hasLivingSpouse(child, new Set(next.map((c) => c.id))) || headIds.has(child.id)) return false;
     return !!(
       child.parentIds &&
       (child.parentIds[0] === a.id ||
@@ -375,9 +383,10 @@ export function countMarriageEligibleSingles(
   cubes: readonly Cube[] = []
 ): number {
   const employed = employedIds(citizens, totalMonths, cubes);
+  const livingIds = new Set(citizens.map((c) => c.id));
   let count = 0;
   for (const c of citizens) {
-    if (c.spouseId !== null) continue;
+    if (hasLivingSpouse(c, livingIds)) continue;
     if (ageYears(c, totalMonths) < MIN_MARRIAGE_AGE_YEARS) continue;
     if (isEmployed(c, employed) || c.cvFiled) count += 1;
   }
@@ -407,17 +416,18 @@ export function runMarriageOffice(
   // CV) was stricter than canMarry, so a pair the gate accepts —
   // employed groom, bride with neither job nor CV — could never be
   // matched by the office at all.
+  const livingIds = new Set(currentCitizens.map((c) => c.id));
   const males = currentCitizens.filter(
     (c) =>
       c.gender === 'm' &&
-      c.spouseId === null &&
+      !hasLivingSpouse(c, livingIds) &&
       !(excludedCitizenIds?.has(c.id)) &&
       ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS
   );
   const females = currentCitizens.filter(
     (c) =>
       c.gender === 'f' &&
-      c.spouseId === null &&
+      !hasLivingSpouse(c, livingIds) &&
       !(excludedCitizenIds?.has(c.id)) &&
       ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS
   );
@@ -533,9 +543,10 @@ export function marriageFormationView(
   totalMonths: number,
   cubes: readonly Cube[] = []
 ): MarriageFormationView {
+  const livingIds = new Set(citizens.map((c) => c.id));
   const singles = citizens.filter(
     (c) =>
-      c.spouseId === null &&
+      !hasLivingSpouse(c, livingIds) &&
       ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS
   );
   const males = singles.filter((c) => c.gender === 'm');
