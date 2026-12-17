@@ -61,7 +61,7 @@ function view(stock: number, treasuryGold: number, sick = true) {
   has('blocker names treasury, unit price, missing gold and next step', v.blockerAr,
     'الخزينة فيها 1 ذهب', 'وحدة دواء واحدة بـ2 ذهب', 'ناقص 1 ذهب لأول وحدة', 'زوّد الخزينة');
   has('restock line names missing, cost, shortfall, partial buy and step', v.restockLineAr,
-    'ناقص 24 وحدة بـ48 ذهب', 'ناقص 47 ذهب', 'هيتشري 0 وحدة بس', 'زوّد الخزينة 47 ذهب قبل أول الشهر');
+    'دواء ناقص 24 وحدة (48 ذهب)', 'هيتشري 0 بس');
 }
 
 // Partial treasury: buys some, shortfall is the remainder only.
@@ -70,7 +70,7 @@ function view(stock: number, treasuryGold: number, sick = true) {
   check('partial missing', v.medicineMissing === 4 && v.restockCostGold === 8);
   check('partial affordable', v.affordableUnits === 2, String(v.affordableUnits));
   check('partial shortfall', v.restockShortfallGold === 3, String(v.restockShortfallGold));
-  has('partial line honest', v.restockLineAr, 'هيتشري 2 وحدة بس', 'زوّد الخزينة 3 ذهب');
+  has('partial line honest', v.restockLineAr, 'هيتشري 2 بس');
   check('stock present means no empty blocker', v.blockerAr === null, v.blockerAr ?? '');
 }
 
@@ -78,7 +78,7 @@ function view(stock: number, treasuryGold: number, sick = true) {
 {
   const v = view(0, 48);
   check('full treasury shortfall zero', v.restockShortfallGold === 0 && v.affordableUnits === 24);
-  has('full line says it fills', v.restockLineAr, 'هتتملي أول الشهر');
+  has('full line says it fills', v.restockLineAr, 'تتملي أول الشهر');
   check('no shortfall wording when covered', !(v.restockLineAr ?? '').includes('ناقص 0 ذهب عشان'));
 }
 

@@ -136,11 +136,11 @@ ok(pass.state.gold === clinicState.gold - pass.stats.restockCost + pass.stats.fe
   'treasury pays import, receives only collected fees',
   { gold: pass.state.gold, before: clinicState.gold, stats: pass.stats });
 
-// Unstaffed clinic: restock still happens (declared), nobody treated.
+// Unstaffed clinic: no import (V3.507), nobody treated.
 const unstaffedPass = runHealthPass(clinicState, 10, new Set<string>(), () => 0.99);
-ok(unstaffedPass.stats.medicineRestocked > 0 && unstaffedPass.stats.treated === 0 &&
+ok(unstaffedPass.stats.medicineRestocked === 0 && unstaffedPass.stats.treated === 0 &&
   unstaffedPass.stats.waiting === 1,
-  'unstaffed clinic restocks but treats nobody, waiting named',
+  'unstaffed clinic imports nothing, treats nobody, waiting named',
   unstaffedPass.stats);
 
 // One minute of real ticks: invariant holds, view stays truthful.

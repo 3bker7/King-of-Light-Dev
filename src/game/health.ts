@@ -702,11 +702,11 @@ export function getClinicPanelView(input: {
   const restockShortfallGold =
     treasuryGold === null ? null : Math.max(0, restockCostGold - treasuryGold);
   let restockLineAr: string | null = null;
-  if (hasClinic && medicineMissing > 0 && treasuryGold !== null) {
+  if (hasClinic && staffed && !degraded && medicineMissing > 0 && treasuryGold !== null) {
     restockLineAr =
       restockShortfallGold !== null && restockShortfallGold > 0
-        ? `استيراد الدواء: ناقص ${medicineMissing} وحدة بـ${restockCostGold} ذهب، والخزينة فيها ${treasuryGold} ذهب — ناقص ${restockShortfallGold} ذهب عشان العيادة تتملي، فأول الشهر هيتشري ${affordableUnits} وحدة بس. زوّد الخزينة ${restockShortfallGold} ذهب قبل أول الشهر عشان الاستيراد يكمل.`
-        : `استيراد الدواء: ناقص ${medicineMissing} وحدة بـ${restockCostGold} ذهب، والخزينة فيها ${treasuryGold} ذهب — هتتملي أول الشهر.`;
+        ? `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب) — هيتشري ${affordableUnits} بس`
+        : `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب) — تتملي أول الشهر`;
   }
 
   let blockerAr: string | null = null;
@@ -926,9 +926,15 @@ export function runHealthPass<S extends HealthPassSlice>(
   for (const cube of input.cubes) cubeById.set(cube.id, cube);
 
   // ── Step 1: restock medicine (treasury -> palace import sink) ──────
+  // V3.507: only a staffed, non-degraded clinic imports — gold is
+  // not spent stocking a clinic nobody can treat in.
   for (const s of clinicSlots) {
     const key = clinicSlotKey(s.cubeId, s.slot);
     const current = health.clinicStock[key] ?? 0;
+    if (!staffedSlots.has(key) || cubeById.get(s.cubeId)?.degraded) {
+      health.clinicStock[key] = current;
+      continue;
+    }
     const missing = CLINIC_MEDICINE_CAPACITY - current;
     if (missing <= 0) {
       health.clinicStock[key] = current;
