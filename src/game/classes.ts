@@ -10,6 +10,7 @@ import { ageYears } from './citizens';
 import { HUNGER_AVG_SCORE_THRESHOLD, meanNeedHistory7 } from './needs';
 import { addCitizenMemory } from './personality';
 import { STRINGS } from './strings';
+import { workingCitizenIds } from './workerCounts';
 import { currentOutfit } from './wardrobe';
 import type {
   Citizen,
@@ -155,7 +156,8 @@ export function buildClassContext(
   citizens: readonly Citizen[],
   cubes: readonly Cube[],
   privateAds?: readonly PrivateAd[],
-  investmentContracts?: readonly InvestmentContract[]
+  investmentContracts?: readonly InvestmentContract[],
+  totalMonths?: number
 ): ClassContext {
   const ownedBusinessesByCitizen = new Map<number, number>();
   const capitalByCitizen = new Map<number, number>();
@@ -195,22 +197,19 @@ export function buildClassContext(
     }
   }
 
-  // V3.613: class employment/income read standing workplaces
-  // only — a degraded stopped building pays no wage, and a
-  // demolished/repurposed seat is not work (V3.611/V3.612 law).
-  const cubeById = new Map(cubes.map((cube) => [cube.id, cube]));
-  const standingSeat = (c: Citizen): boolean => {
-    if (c.jobCubeId === null || !c.jobThemeId) return false;
-    const cube = cubeById.get(c.jobCubeId);
-    if (!cube || cube.owner !== 'player' || cube.degraded) return false;
-    const slotTheme = (c.jobSlot ?? 0) === 1 ? cube.secondThemeId : cube.themeId;
-    return slotTheme === c.jobThemeId;
-  };
+  // V3.613/V3.657: class employment/income read a REGISTERED seat
+  // in a standing workplace only (workingCitizenIds, V3.611) — a
+  // degraded stopped building pays no wage, and a phantom-employer,
+  // crown-on-private, private second-slot, owner-self, spouse,
+  // dead-employer or child record is not work and earns no class
+  // income. Callers without the kingdom month skip only the age
+  // gate, exactly as computeEmploymentCounts does.
+  const working = workingCitizenIds(cubes, citizens, totalMonths);
   const incomeByCitizen = new Map<number, number>();
   const employedByCitizen = new Map<number, boolean>();
   for (const c of citizens) {
     let income = 0;
-    const employed = standingSeat(c);
+    const employed = working.has(c.id);
     if (employed && typeof c.employerId === 'number') {
       income =
         adWageByWorker.get(c.id) ??
@@ -353,7 +352,7 @@ export function deriveCitizenClasses(
   privateAds?: readonly PrivateAd[],
   investmentContracts?: readonly InvestmentContract[]
 ): Map<number, CitizenClassId> {
-  const ctx = buildClassContext(citizens, cubes, privateAds, investmentContracts);
+  const ctx = buildClassContext(citizens, cubes, privateAds, investmentContracts, totalMonths);
   const result = new Map<number, CitizenClassId>();
   const adultBestByHousehold = new Map<number, number>();
 
@@ -444,7 +443,7 @@ export function explainClassAr(
   investmentContracts?: readonly InvestmentContract[]
 ): { classId: CitizenClassId; labelAr: string; reasonsAr: string[] } {
   // V3.77: the explanation reads the SAME contracts as derivation.
-  const ctx = buildClassContext(citizens, cubes, privateAds, investmentContracts);
+  const ctx = buildClassContext(citizens, cubes, privateAds, investmentContracts, totalMonths);
   const inputs = classInputsFor(citizen, ctx);
   const derived = deriveCitizenClasses(citizens, cubes, totalMonths, privateAds, investmentContracts);
   const classId = derived.get(citizen.id) ?? 'unemployed';
