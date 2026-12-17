@@ -95,11 +95,13 @@ export interface LivingAllowanceResult {
   ledgerItems: Array<{ kind: 'gift'; amount: number; labelAr: string }>;
 }
 
-/** A citizen's job theme from his real job slot, or null. */
+/** A citizen's job theme from his real job slot, or null.
+ *  V3.606: a degraded (maintenance-stopped) workplace pays no wage
+ *  (staffing excludes it), so it measures no wage income either. */
 function jobThemeOf(citizen: Citizen, cubeById: Map<number, Cube>): string | null {
   if (typeof citizen.jobCubeId !== 'number') return null;
   const cube = cubeById.get(citizen.jobCubeId);
-  if (!cube) return null;
+  if (!cube || cube.degraded) return null;
   return citizen.jobSlot === 1 ? cube.secondThemeId : cube.themeId;
 }
 

@@ -1,6 +1,6 @@
 {
- "version": "V3.605",
- "digest": "7a5fa6b5cef1a660019bc6a57d850c25ff3aaf9070eb92461dd7ff39d8826b67",
+ "version": "V3.606",
+ "digest": "3de9175bb2198a2c7c01ac2a0fd43d46c7ccd11db7c7ba7e3ff5716e45c6e585",
  "files": [
   {
    "path": "index.html",
@@ -1036,7 +1036,7 @@
   },
   {
    "path": "src/game/livingAllowance.ts",
-   "sha256": "ede8bd038fbed321eb7558b8fbb00381c70dc0482df43816fdcb6e7d10eadf7c"
+   "sha256": "7a46b4c514082a53340294e0fb514406e918fdf5d147152730b4de6d6526294c"
   },
   {
    "path": "src/game/localModel/adapters.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b88c4ee49f4ee2f851198914296d5ff3f7838280198c3422064b538e2358ec86"
+   "sha256": "99a631a3832c613b72c8edc90b56c4258c03e74934428a63845bf670f1b2da3d"
   },
   {
    "path": "src/game/visas.ts",
