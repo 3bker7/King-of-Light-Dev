@@ -466,10 +466,17 @@ export function runHousingOffice(
   };
 
   // V3.410: stale hotel lodging never survives its hotel.
+  // V3.730: only a standing house ends lodging (V3.704 law) — a
+  // stale home id on a farm/foreign plot is roofless, so the
+  // tenant V3.722 lodged is not evicted and re-lodged every pass.
   for (const c of next) {
     if (c.hotelCubeId == null) continue;
     const hc = cubes[c.hotelCubeId];
-    if (!hc || hc.owner !== 'player' || hc.degraded || (hc.themeId !== 'hotel' && hc.secondThemeId !== 'hotel') || c.homeCubeId !== null) c.hotelCubeId = null;
+    const home = c.homeCubeId != null
+      ? cubes.find((x) => x.id === c.homeCubeId) : undefined;
+    const housed = home?.owner === 'player' &&
+      (home.themeId === 'house' || home.secondThemeId === 'house');
+    if (!hc || hc.owner !== 'player' || hc.degraded || (hc.themeId !== 'hotel' && hc.secondThemeId !== 'hotel') || housed) c.hotelCubeId = null;
   }
   let nextHouseholdId = getNextHouseholdId(next);
   let housingGranted = 0;
