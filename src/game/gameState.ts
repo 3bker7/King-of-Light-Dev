@@ -1397,6 +1397,28 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
           ...(typeof rawStats.humanNeedWheelShare === 'number' && Number.isFinite(rawStats.humanNeedWheelShare)
             ? { humanNeedWheelShare: Math.min(1, Math.max(0, rawStats.humanNeedWheelShare)) }
             : {}),
+          // V3.468: shelf/oil/istisna month truth, mirroring save.ts.
+          ...(typeof rawStats.shelfFoodUnitsSold === 'number' && Number.isFinite(rawStats.shelfFoodUnitsSold)
+            ? { shelfFoodUnitsSold: Math.max(0, Math.floor(rawStats.shelfFoodUnitsSold)) }
+            : {}),
+          ...(typeof rawStats.oilOvenFuelUnits === 'number' && Number.isFinite(rawStats.oilOvenFuelUnits)
+            ? { oilOvenFuelUnits: Math.max(0, Math.floor(rawStats.oilOvenFuelUnits)) }
+            : {}),
+          ...(typeof rawStats.oilForgeFuelUnits === 'number' && Number.isFinite(rawStats.oilForgeFuelUnits)
+            ? { oilForgeFuelUnits: Math.max(0, Math.floor(rawStats.oilForgeFuelUnits)) }
+            : {}),
+          ...(typeof rawStats.istisnaInstallmentsPaid === 'number' && Number.isFinite(rawStats.istisnaInstallmentsPaid)
+            ? { istisnaInstallmentsPaid: Math.max(0, cleanSignedAmount(rawStats.istisnaInstallmentsPaid)) }
+            : {}),
+          ...(typeof rawStats.istisnaDeferredAdded === 'number' && Number.isFinite(rawStats.istisnaDeferredAdded)
+            ? { istisnaDeferredAdded: Math.max(0, cleanSignedAmount(rawStats.istisnaDeferredAdded)) }
+            : {}),
+          ...(typeof rawStats.istisnaMissed === 'number' && Number.isFinite(rawStats.istisnaMissed)
+            ? { istisnaMissed: Math.max(0, Math.floor(rawStats.istisnaMissed)) }
+            : {}),
+          ...(typeof rawStats.istisnaCollateralSold === 'number' && Number.isFinite(rawStats.istisnaCollateralSold)
+            ? { istisnaCollateralSold: Math.max(0, cleanSignedAmount(rawStats.istisnaCollateralSold)) }
+            : {}),
           ...(typeof rawStats.theftsAttempted === 'number' && Number.isFinite(rawStats.theftsAttempted)
             ? { theftsAttempted: Math.max(0, Math.floor(rawStats.theftsAttempted)) }
             : {}),

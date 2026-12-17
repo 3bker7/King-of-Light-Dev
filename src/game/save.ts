@@ -969,6 +969,19 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
     ...(optMap(raw.humanNeedLoopReturns) !== undefined ? { humanNeedLoopReturns: optMap(raw.humanNeedLoopReturns) } : {}),
     ...(typeof raw.humanNeedWheelShare === 'number' && Number.isFinite(raw.humanNeedWheelShare)
       ? { humanNeedWheelShare: Math.min(1, Math.max(0, raw.humanNeedWheelShare)) } : {}),
+    // V3.468: shelf/oil/istisna month truth — dropping it erased the
+    // mizan coverage denominator and the istisna month on reload.
+    // Counts whole, istisna gold on the copper step.
+    ...(opt(raw.shelfFoodUnitsSold) !== undefined ? { shelfFoodUnitsSold: opt(raw.shelfFoodUnitsSold) } : {}),
+    ...(opt(raw.oilOvenFuelUnits) !== undefined ? { oilOvenFuelUnits: opt(raw.oilOvenFuelUnits) } : {}),
+    ...(opt(raw.oilForgeFuelUnits) !== undefined ? { oilForgeFuelUnits: opt(raw.oilForgeFuelUnits) } : {}),
+    ...(typeof raw.istisnaInstallmentsPaid === 'number' && Number.isFinite(raw.istisnaInstallmentsPaid)
+      ? { istisnaInstallmentsPaid: Math.max(0, cleanSignedAmount(raw.istisnaInstallmentsPaid)) } : {}),
+    ...(typeof raw.istisnaDeferredAdded === 'number' && Number.isFinite(raw.istisnaDeferredAdded)
+      ? { istisnaDeferredAdded: Math.max(0, cleanSignedAmount(raw.istisnaDeferredAdded)) } : {}),
+    ...(opt(raw.istisnaMissed) !== undefined ? { istisnaMissed: opt(raw.istisnaMissed) } : {}),
+    ...(typeof raw.istisnaCollateralSold === 'number' && Number.isFinite(raw.istisnaCollateralSold)
+      ? { istisnaCollateralSold: Math.max(0, cleanSignedAmount(raw.istisnaCollateralSold)) } : {}),
     ...(opt(raw.theftsAttempted) !== undefined ? { theftsAttempted: opt(raw.theftsAttempted) } : {}),
     ...(opt(raw.theftsCaught) !== undefined ? { theftsCaught: opt(raw.theftsCaught) } : {}),
     ...(opt(raw.generosityGiven) !== undefined ? { generosityGiven: opt(raw.generosityGiven) } : {}),
