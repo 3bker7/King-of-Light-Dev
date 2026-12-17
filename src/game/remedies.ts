@@ -218,12 +218,20 @@ export function briefingLineRemedies(
       push({ labelAr: 'مزرعة', action: { type: 'arm_theme', themeId: 'farm' } });
       push({ labelAr: 'بحراً', action: { type: 'arm_theme', themeId: 'sea' } });
     }
-    // Two crafts named in one line.
+    // Two crafts named in one line. V3.745: the live tool-repair
+    // sentence names them in the accusative («زوّد الحدادين
+    // والنجارين») — both cases link, inclusion-checked as always.
     if (text.includes('الحدادون')) {
       push({ labelAr: 'الحدادون', action: { type: 'arm_theme', themeId: 'blacksmith' } });
     }
+    if (text.includes('الحدادين')) {
+      push({ labelAr: 'الحدادين', action: { type: 'arm_theme', themeId: 'blacksmith' } });
+    }
     if (text.includes('النجارون')) {
       push({ labelAr: 'النجارون', action: { type: 'arm_theme', themeId: 'carpenter' } });
+    }
+    if (text.includes('النجارين')) {
+      push({ labelAr: 'النجارين', action: { type: 'arm_theme', themeId: 'carpenter' } });
     }
     // The deaths line names «العيادة» without «ابنِ» — link it only when
     // no clinic stands (a kingdom WITH a clinic needs a doctor, not a
