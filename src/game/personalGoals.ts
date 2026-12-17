@@ -45,9 +45,12 @@ export function personalGoalMetric(
         + Object.values(state.dailyBought ?? {}).reduce((a, b) => a + (b ?? 0), 0)
       );
     case 'welfare':
+      // V3.570: a degraded service building is stopped (unpaid
+      // upkeep) and serves nobody, so it never advances the
+      // welfare goal — same rule as V3.552-V3.569.
       return owned.filter(
-        (c) => WELFARE_THEMES.includes(c.themeId ?? '')
-          || WELFARE_THEMES.includes(c.secondThemeId ?? '')
+        (c) => !c.degraded && (WELFARE_THEMES.includes(c.themeId ?? '')
+          || WELFARE_THEMES.includes(c.secondThemeId ?? ''))
       ).length;
     case 'specialization':
       return Math.floor(Math.max(
