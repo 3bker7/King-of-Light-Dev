@@ -55,6 +55,15 @@ export function cleanSignedAmount(v: unknown, fallback = 0): number {
   return Math.max(-MAX_GOLD, Math.min(MAX_GOLD, copperExact));
 }
 
+/** Silver-denominated record amount: finite -> copper half-step
+ *  (0.5 silver) -> [0, MAX_GOLD in silver]; anything else -> 0.
+ *  Month money stats recorded in silver revive exactly instead of
+ *  flooring away the half-silver on every re-entry (V3.464). */
+export function cleanSilverAmount(v: unknown): number {
+  if (!isFiniteNumber(v)) return 0;
+  return Math.max(0, Math.min(MAX_GOLD * 100, Math.round(v * 2) / 2));
+}
+
 /** Stock quantity: finite -> floor -> [0, MAX_WAREHOUSE_STOCK]; anything else -> 0. */
 export function cleanStock(v: unknown): number {
   if (!isFiniteNumber(v)) return 0;

@@ -279,6 +279,7 @@ export const CURATED = [
   'tests/v3461-active-prayer-survives-reload-test.ts',
   'tests/v3462-price-history-copper-step-test.ts',
   'tests/v3463-payroll-record-silver-step-test.ts',
+  'tests/v3464-month-stats-money-step-test.ts',
 ];
 
 function allLegacy() {

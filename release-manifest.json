@@ -1,6 +1,6 @@
 {
- "version": "V3.463",
- "digest": "f954d5dfb9c31cd90cb00e04da6ecf72e64616fcd141fd869eae26938d5a7ce7",
+ "version": "V3.464",
+ "digest": "f5bea077d90ea8121664570ddc12e674a1452560e2504741dbd5b3e48d6d1e6f",
  "files": [
   {
    "path": "index.html",
@@ -800,7 +800,7 @@
   },
   {
    "path": "src/game/cleanAmounts.ts",
-   "sha256": "a9909aec9af205f05c52e87c4354300a1e4dd49eb2dbbbabb9ed29a46575af5c"
+   "sha256": "57c0e68668c46b6921a3bf57f99e63dd040e49fa2f88d92f1235ed271b25e8c4"
   },
   {
    "path": "src/game/clinicShopView.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "8b28813a790969e9f235dc8a2fc66e2113bdcb4b0dedd5e843b8f53edd8f7da3"
+   "sha256": "e082e08d4372d4e28fb1c4438ec5741b8a3b7fe4e899b34db4a542ae2c881aa3"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1296,7 +1296,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "6315f09a1ad2ccb9ea13a973d8d6a7653e92b6dd6312fc5016d490e9539a4213"
+   "sha256": "7c434aca67ef180091ba32a1c14713c2ff090256364cd8744a45e2871a7b6053"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "952c275d34fb768836eeb24b6a07f35ebbba4fcce57693a8c6dd020135572fe5"
+   "sha256": "c75606bc73cf94806528c1110ff6ebcdea8986edb5027c50e95a067aa410f258"
   },
   {
    "path": "src/game/visas.ts",

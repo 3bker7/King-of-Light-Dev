@@ -51,6 +51,8 @@ import {
   cleanCounter,
   cleanDiamondCredit,
   cleanPromoInstant,
+  cleanSignedAmount,
+  cleanSilverAmount,
   cleanVillagesJoined,
   sanitizeAppliedReceiptIdsOnHydrate,
   sanitizeClaimedGrantIdsOnHydrate,
@@ -912,14 +914,18 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
       ? Math.max(0, Math.floor(v))
       : undefined;
   return {
-    foodRevenue: typeof raw.foodRevenue === 'number' && Number.isFinite(raw.foodRevenue) ? Math.max(0, Math.floor(raw.foodRevenue)) : 0,
-    leisureRevenue: typeof raw.leisureRevenue === 'number' && Number.isFinite(raw.leisureRevenue) ? Math.max(0, Math.floor(raw.leisureRevenue)) : 0,
+    // V3.464: money stats revive on their recorded step — revenue/
+    // sinks in silver (copper half-step), tax/grants in gold as
+    // silver/100. Flooring rewrote the month downward on re-entry
+    // and hid sub-gold tax/grants; counts stay whole.
+    foodRevenue: cleanSilverAmount(raw.foodRevenue),
+    leisureRevenue: cleanSilverAmount(raw.leisureRevenue),
     businessTax: typeof raw.businessTax === 'number' && Number.isFinite(raw.businessTax) ? Math.max(0, Math.floor(raw.businessTax)) : 0,
-    importSink: typeof raw.importSink === 'number' && Number.isFinite(raw.importSink) ? Math.max(0, Math.floor(raw.importSink)) : 0,
-    leisureSink: typeof raw.leisureSink === 'number' && Number.isFinite(raw.leisureSink) ? Math.max(0, Math.floor(raw.leisureSink)) : 0,
+    importSink: cleanSilverAmount(raw.importSink),
+    leisureSink: cleanSilverAmount(raw.leisureSink),
     unmetFood: typeof raw.unmetFood === 'number' && Number.isFinite(raw.unmetFood) ? Math.max(0, Math.floor(raw.unmetFood)) : 0,
-    taxWithheld: typeof raw.taxWithheld === 'number' && Number.isFinite(raw.taxWithheld) ? Math.max(0, Math.floor(raw.taxWithheld)) : 0,
-    grantsPaid: typeof raw.grantsPaid === 'number' && Number.isFinite(raw.grantsPaid) ? Math.max(0, Math.floor(raw.grantsPaid)) : 0,
+    taxWithheld: Math.max(0, cleanSignedAmount(raw.taxWithheld)),
+    grantsPaid: Math.max(0, cleanSignedAmount(raw.grantsPaid)),
     // V5 Prompt 9 optional stats — preserved when present and valid.
     ...(opt(raw.upkeepDue) !== undefined ? { upkeepDue: opt(raw.upkeepDue) } : {}),
     ...(opt(raw.upkeepPaid) !== undefined ? { upkeepPaid: opt(raw.upkeepPaid) } : {}),

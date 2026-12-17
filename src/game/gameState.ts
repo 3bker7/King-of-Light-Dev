@@ -106,6 +106,7 @@ import {
   cleanPromoInstant,
   cleanStock,
   cleanSignedAmount,
+  cleanSilverAmount,
   cleanVillagesJoined,
   sanitizePricesOnHydrate,
   sanitizeAppliedReceiptIdsOnHydrate,
@@ -1316,38 +1317,20 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   const lastMonthStats: LastMonthStats =
     rawStats && typeof rawStats === 'object'
       ? {
-          foodRevenue:
-            typeof rawStats.foodRevenue === 'number' && Number.isFinite(rawStats.foodRevenue)
-              ? Math.max(0, Math.floor(rawStats.foodRevenue))
-              : 0,
-          leisureRevenue:
-            typeof rawStats.leisureRevenue === 'number' && Number.isFinite(rawStats.leisureRevenue)
-              ? Math.max(0, Math.floor(rawStats.leisureRevenue))
-              : 0,
+          foodRevenue: cleanSilverAmount(rawStats.foodRevenue),
+          leisureRevenue: cleanSilverAmount(rawStats.leisureRevenue),
           businessTax:
             typeof rawStats.businessTax === 'number' && Number.isFinite(rawStats.businessTax)
               ? Math.max(0, Math.floor(rawStats.businessTax))
               : 0,
-          importSink:
-            typeof rawStats.importSink === 'number' && Number.isFinite(rawStats.importSink)
-              ? Math.max(0, Math.floor(rawStats.importSink))
-              : 0,
-          leisureSink:
-            typeof rawStats.leisureSink === 'number' && Number.isFinite(rawStats.leisureSink)
-              ? Math.max(0, Math.floor(rawStats.leisureSink))
-              : 0,
+          importSink: cleanSilverAmount(rawStats.importSink),
+          leisureSink: cleanSilverAmount(rawStats.leisureSink),
           unmetFood:
             typeof rawStats.unmetFood === 'number' && Number.isFinite(rawStats.unmetFood)
               ? Math.max(0, Math.floor(rawStats.unmetFood))
               : 0,
-          taxWithheld:
-            typeof rawStats.taxWithheld === 'number' && Number.isFinite(rawStats.taxWithheld)
-              ? Math.max(0, Math.floor(rawStats.taxWithheld))
-              : 0,
-          grantsPaid:
-            typeof rawStats.grantsPaid === 'number' && Number.isFinite(rawStats.grantsPaid)
-              ? Math.max(0, Math.floor(rawStats.grantsPaid))
-              : 0,
+          taxWithheld: Math.max(0, cleanSignedAmount(rawStats.taxWithheld)),
+          grantsPaid: Math.max(0, cleanSignedAmount(rawStats.grantsPaid)),
           // V5 Prompt 9 optional stats — preserved when present and valid.
           ...(typeof rawStats.upkeepDue === 'number' && Number.isFinite(rawStats.upkeepDue)
             ? { upkeepDue: Math.max(0, Math.floor(rawStats.upkeepDue)) }
