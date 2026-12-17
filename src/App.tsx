@@ -4457,8 +4457,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           state={state}
           onClose={() => setHudDetail(null)}
           onOpenCitizen={(citizenId) => {
+            // V3.672: registry row carries a living-registry id;
+            // resolve to the live agent like search/family (V3.664)
+            // or the card opens a different citizen.
             setHudDetail(null);
-            setSelectedCitizenId(citizenId);
+            handleSelectCitizenByRegistryId(citizenId);
           }}
           onFix={(target: SatisfactionFixTarget) => {
             if (target.kind === 'gold') {

@@ -361,10 +361,31 @@ export function runLaborMatching(
   // Track which citizens have been assigned in this pass (at most 1 job per citizen)
   const assignedCitizenIds = new Set<number>();
 
+  // V3.672: private-employee protection reads a registered working
+  // seat only (workerCounts law, V3.611) — a fake-employer,
+  // private-second-slot, owner-self, wife or dead-employer record,
+  // or a seat in a degraded stopped private workplace, earns no
+  // wage and sits in the active CV queue (V3.670), so crown
+  // matching clears the phantom record and may hire him instead of
+  // protecting a seat he never held forever.
+  const workingIds = workingCitizenIds(cubes, next, totalMonths);
   for (const c of sortedById) {
     // Element 4.3: Private employees belong to the private sector — crown matching never poaches them
     if (c.employerId != null) {
-      assignedCitizenIds.add(c.id);
+      if (workingIds.has(c.id)) {
+        assignedCitizenIds.add(c.id);
+        continue;
+      }
+      c.jobCubeId = null;
+      c.jobSlot = null;
+      c.jobThemeId = null;
+      c.employerId = null;
+      c.jobSinceMonth = null;
+      if (ageYears(c, totalMonths) >= MIN_WORK_SEEKING_AGE_YEARS && !c.cvFiled) {
+        c.cvFiled = true;
+        c.cvFiledMonth = totalMonths;
+        reactivatedCvs += 1;
+      }
       continue;
     }
     if (c.jobCubeId === null || c.jobThemeId === null) continue;
