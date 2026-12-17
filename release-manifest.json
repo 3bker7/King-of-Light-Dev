@@ -1,6 +1,6 @@
 {
- "version": "V3.620",
- "digest": "1cb74895a3567dc36d524f7d6e69534fb1022a132f699db43ab45fef2c70557c",
+ "version": "V3.621",
+ "digest": "f464c1c9e1f7328a92de64cf9d340324af3693e2769a13ee477edd8dbc3336d2",
  "files": [
   {
    "path": "index.html",
@@ -1324,7 +1324,7 @@
   },
   {
    "path": "src/game/schedules.ts",
-   "sha256": "dec66ded822e183c8b87d76aea78527f98231f42bea24f725caac1e68ee93605"
+   "sha256": "a8d747e707588eff3dc39cb1b015fb48cff15a17a313266ab7f6645fbc6b2904"
   },
   {
    "path": "src/game/secondaryWork.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "44e45254fae09196e5f93d77031800c3edf3eb76d11c2db508d8ef0fbdd67d23"
+   "sha256": "061a1a1b31e734e368d781e3caf114b4559c5b4adb439c6a02da9fba8aff923a"
   },
   {
    "path": "src/game/visas.ts",

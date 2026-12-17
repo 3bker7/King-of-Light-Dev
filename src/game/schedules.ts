@@ -193,11 +193,22 @@ export function getCitizenShift(
   }
 
   const jobCube = findCubeById(state.cubes, citizen.jobCubeId);
+  // V3.621: the seat's own slot must carry the job theme in a
+  // standing workplace. A degraded stopped building produces
+  // nothing and pays no wage (V3.552 onward), so its worker takes
+  // no work shift to it — same law as the degraded school shift
+  // (V3.556) and workingCitizenIds (V3.611).
+  const slotTheme =
+    citizen.jobSlot === 0
+      ? jobCube?.themeId
+      : citizen.jobSlot === 1
+        ? jobCube?.secondThemeId
+        : undefined;
   if (
     !jobCube ||
     jobCube.owner !== 'player' ||
-    (jobCube.themeId !== citizen.jobThemeId &&
-      jobCube.secondThemeId !== citizen.jobThemeId)
+    jobCube.degraded ||
+    slotTheme !== citizen.jobThemeId
   ) {
     return null;
   }
