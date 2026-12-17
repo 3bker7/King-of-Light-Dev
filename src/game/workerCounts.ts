@@ -183,6 +183,29 @@ export function computeEmploymentCounts(
   };
 }
 
+/**
+ * V3.611: citizens actually working — a registered seat in a
+ * standing (non-degraded) workplace. Open-goal employment reads
+ * this, never raw job records: a degraded stopped building, a
+ * demolished workplace or a child holder is not employment.
+ */
+export function countWorkingCitizens(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  totalMonths?: number
+): number {
+  const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
+  const cubeById = new Map(cubes.map((c) => [c.id, c]));
+  let working = 0;
+  for (const [key, seated] of employment.bySlot) {
+    const cube = cubeById.get(Number(key.split(':')[0]));
+    if (cube && cube.owner === 'player' && !cube.degraded) {
+      working += seated.length;
+    }
+  }
+  return working;
+}
+
 export function computeWorkerCounts(
   cubes: readonly Cube[],
   citizens: readonly Citizen[],

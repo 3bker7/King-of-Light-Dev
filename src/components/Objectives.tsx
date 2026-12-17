@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
 import { claimPressFundingSpendView, loginDayHourView, monthlyRewardsView, openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { referralView } from '../game/referral';
+import { countWorkingCitizens } from '../game/workerCounts';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
@@ -34,7 +35,7 @@ export function ObjectivesChip({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const dailyCards = openGoalCards(state.openGoals, state.citizens.filter((c) => c.jobCubeId !== null).length, Date.now(), 0).filter((c) => c.period === 'daily');
+  const dailyCards = openGoalCards(state.openGoals, countWorkingCitizens(state.cubes, state.citizens, state.totalMonths), Date.now(), 0).filter((c) => c.period === 'daily');
   const dailyDone = dailyCards.filter((c) => c.claimed).length;
   return (
     <button type="button" onClick={onToggle} aria-label="أهداف اليوم" className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap">
@@ -95,9 +96,7 @@ export function Objectives({
     if (released.length !== pressedRef.current.length) setPressed(released);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.openGoals, state.toasts]);
-  const employed = state.citizens.filter(
-    (c) => c.jobCubeId !== null && c.jobThemeId !== null
-  ).length;
+  const employed = countWorkingCitizens(state.cubes, state.citizens, state.totalMonths); // V3.611
   const nowMs = Date.now();
   const playedMsToday = state.kingsCoin.play.dayKey === realDayKey(nowMs)
     ? state.kingsCoin.play.playedMs : 0;

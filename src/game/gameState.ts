@@ -196,6 +196,7 @@ import {
   sanitizePersonalGoalState,
 } from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
+import { countWorkingCitizens } from './workerCounts';
 import { computeCitizenMood } from './decisions';
 import { runHousingOffice } from './housingOffice';
 import {
@@ -3026,7 +3027,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     // harness/offline path before any session claim nothing.
     const sessionActive = goalNow !== null && (action.type === 'TICK' || action.type === 'RECORD_OPEN_GOAL_EVENT' || action.type === 'CLAIM_GOAL_REWARD' || (next.openGoals?.loginDaysMonth ?? []).includes(openGoalPeriodKeys(goalNow).dayKey));
     if (goalNow !== null && next !== state && sessionActive) {
-      const employed = next.citizens.filter((c) => c.jobCubeId !== null && c.jobThemeId !== null).length;
+      const employed = countWorkingCitizens(next.cubes, next.citizens, next.totalMonths); // V3.611 standing seats only
       // Anti-cheat (Ahmed): goals count only OBSERVED success diffs,
       // never the mere dispatch of an action. A failed trade/contract/
       // market action (toast-only state change) earns nothing.

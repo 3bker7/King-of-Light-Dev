@@ -1,6 +1,6 @@
 {
- "version": "V3.610",
- "digest": "8260248e1455350d9f1a8118f7e3b926cb30400d6cd609e04ba87f24e29f489f",
+ "version": "V3.611",
+ "digest": "85afcb8d0b73f622b4c6b208b464f45873a98db1ede11d79ae973390c6cfcf3d",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "badfe285b233185d0393b79f5b2e47ef8976e017a98ed070ddadd0373106c6f6"
+   "sha256": "7bec84bbd1daa5c6916b83d75f09a6639d0db63429c283c074786be2adef2923"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "017a922343b09ba4f5297e237208aa00f222e3524e665fce1226a0d9b189deef"
+   "sha256": "6a537f96749e0eb91a3210b67039fd493eb0f7a2c340766773afa0d987fd72a0"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "b88bcad6fb89eaacfe70412600ecf16f638d10d09167b010398f3f5a14844d2b"
+   "sha256": "586e0896e181cc997e017cdca6f5d57d376e300c3864d4ca34d624d664470f07"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "76f955906a5938226d4bef4dae76ebd56bf1b5f9ae8574630b135c42917cbe0f"
+   "sha256": "76c1fdb2897154b05e5fc3c4af8f7392a1e3fb5e36e6f4223f31d7f4dc6ab468"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/workerCounts.ts",
-   "sha256": "e04b325253eb504bfa467764e42f2dc8befbd9b0b6b751bc8f665b7f0911ba0d"
+   "sha256": "a4b09889b87ad3fb095368178a1a0966327c5fa69ad6aeb61a4e3974dc6df024"
   },
   {
    "path": "src/game/workplaceNaming.ts",
