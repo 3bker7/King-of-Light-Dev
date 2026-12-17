@@ -1,6 +1,6 @@
 {
- "version": "V3.529",
- "digest": "3c08d0ed86e94aa834fc8e9c865414c1f8856546d9249adacda89436832cfc72",
+ "version": "V3.530",
+ "digest": "3eff39e106b2a6fa7d262efe0d83aad09993df7361e45a8bfbec86aa7c0b6479",
  "files": [
   {
    "path": "index.html",
@@ -1216,7 +1216,7 @@
   },
   {
    "path": "src/game/perfRecorder.ts",
-   "sha256": "84416213e12c22f0ed4149685f50e4d13312cb08f5c36a1035f15f32efe43b43"
+   "sha256": "a16ed370738a5122a57091d6beb7d7c24b41004b122ec5458669e99d40156291"
   },
   {
    "path": "src/game/personalGoals.ts",
@@ -1392,7 +1392,7 @@
   },
   {
    "path": "src/game/storageDistribution.ts",
-   "sha256": "0a77883611a0e15fd7447c6e9d102047264d24f44e91679254b9019736a4e155"
+   "sha256": "a2f743bf17ce377941e7af2ef928fdbc13e7a0aa6be356cd69dad7727aac0b3a"
   },
   {
    "path": "src/game/strings.ts",
@@ -1436,11 +1436,11 @@
   },
   {
    "path": "src/game/unitCalibration.ts",
-   "sha256": "62f218eb8519cef985b6cca3ad20ce026ba72aaafc4b5a49070fd10d85e9be47"
+   "sha256": "b1c290aae312cb30b6ea6b841d48979108f226b8f5b8855f67f6599c9366bc08"
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "dd64d8033d923952c45e84921f14f96338a5986a7a78df0d03a71eadb2046337"
+   "sha256": "f4a18d0581f0123d0d3c97b12880380953c4eaadad2fb24de7142f2ce28b5143"
   },
   {
    "path": "src/game/visas.ts",

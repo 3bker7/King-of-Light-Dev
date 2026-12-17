@@ -119,7 +119,7 @@ export function evaluate30FpsBudget(p: PresentedStats): Budget30Evaluation {
     meetsP99DoubleBudget: enough ? p.p99Ms <= PERF_BUDGET_FRAME_MS * 2 : null,
     noteAr:
       'ميزانية 30 إطارًا مقترحة للقياس فقط (p95 ≤ 33.3ms)، ' +
-      'وليست ادعاء أداء على Redmi 13 أو أي جهاز لم يُنتج هذا الملف.',
+      'وليست ادعاء أداء على Redmi 13 أو أي\nجهاز لم يُنتج هذا الملف.',
   };
 }
 
@@ -497,7 +497,7 @@ export function buildPerfExport(rec: PerfRecorder, input: PerfExportInput) {
       noteAr:
         'هذا القياس من الجهاز الذي صدّره فقط. إطار يُسقطه الـcompositor ' +
         'بعد الإرسال لا يُرى من JavaScript، وعداد الإطارات المعروضة هنا ' +
-        'double-rAF يؤكد اكتمال دورة عرض، لا عدّ نبضات JS. لا ادعاء عن ' +
+        'double-rAF يؤكد اكتمال دورة عرض، لا عدّ نبضات\nJS. لا ادعاء عن ' +
         'Redmi 13 قبل تصدير هذا الملف منه نفسه.',
     },
   };

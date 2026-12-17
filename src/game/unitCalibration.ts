@@ -112,7 +112,7 @@ export function packBaseUnits(stock: StockMap, good: StorageGood, packages: numb
     return {
       ok: false, stock: { ...stock }, packages: 0, baseUnitsMoved: 0,
       errorsAr: checked.errorsAr.length > 0 ? checked.errorsAr
-        : [`مخزون ${GOOD_PHYSICAL[good].nameAr} الحر لا يكفي لتعبئة ${packages} عبوة — لا شيء تحرك`],
+        : [`مخزون ${GOOD_PHYSICAL[good].nameAr} الحر لا يكفي لتعبئة ${packages} عبوة\n— لا شيء تحرك`],
     };
   }
   return {
@@ -249,5 +249,5 @@ export const VOLUME_CALIBRATION_DECISION = {
     shop: { weightGrams: 17_000, volumeMl: 33_000, compositionDeclared: false },
     warehouse: { weightGrams: 39_000, volumeMl: 84_980, compositionDeclared: false },
   },
-  reasonAr: 'سلة لعب حقيقية من أولويات/حدود اللعبة تدخل 40/80 لتر؛ سلة المسودة بلا تركيب لا تثبت 45/90، ورفع الحجم يضعف قيد السلع المنتفخة (عيش/قطن) بلا دليل لعب',
+  reasonAr: 'سلة لعب حقيقية من أولويات/حدود اللعبة تدخل 40/80\nلتر؛ سلة المسودة بلا تركيب لا تثبت 45/90،\nورفع الحجم يضعف قيد السلع المنتفخة (عيش/قطن) بلا\nدليل لعب',
 } as const;

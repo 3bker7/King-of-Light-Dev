@@ -156,7 +156,7 @@ export const CAPACITY_CALIBRATION = {
   // Derived from the single capacity source above — never re-typed.
   adoptedTestVolumeMl: { shop: SHOP_CAPACITY.volumeMl, warehouse: WAREHOUSE_CAPACITY.volumeMl },
   rejectedVolumeMl: { shop: 65_000, warehouse: 140_000 },
-  basisAr: 'اقتراح معايرة لعب لا ثابت مالك: وسيط مرجح للمواد 1.5 مل/جم (محل 30 لتر/مخزن 60) حتى 2 مل/جم قيمة الاختبار الحالية (40/80 لتر) فوق 20/40 كجم — ليست مشتقة من أكبر ml/g',
+  basisAr: 'اقتراح معايرة لعب لا ثابت مالك: وسيط مرجح\nللمواد 1.5 مل/جم (محل 30 لتر/مخزن 60) حتى\n2 مل/جم قيمة الاختبار الحالية (40/80 لتر) فوق\n20/40 كجم — ليست مشتقة من أكبر ml/g',
 } as const;
 
 /** Owner seat runtime check: 'treasury' or a finite integer citizen id. */
@@ -212,13 +212,13 @@ export function validateStockMap(
   }
   for (const [good, qty] of Object.entries(stock)) {
     if (!GOOD_PHYSICAL[good as StorageGood]) {
-      errorsAr.push(`${labelAr}: سلعة مجهولة «${good}» — لا وزن/حجم معروف لها، مرفوضة لا تُتجاهل`);
+      errorsAr.push(`${labelAr}: سلعة مجهولة «${good}» —\nلا وزن/حجم معروف لها، مرفوضة لا تُتجاهل`);
       continue;
     }
     if (typeof qty !== 'number' || !Number.isFinite(qty)) {
       errorsAr.push(`${labelAr}: كمية ${GOOD_PHYSICAL[good as StorageGood].nameAr} غير رقمية/غير منتهية — مرفوضة`);
     } else if (qty < 0) {
-      errorsAr.push(`${labelAr}: كمية سالبة من ${GOOD_PHYSICAL[good as StorageGood].nameAr} (${qty}) — السالب لا يحرّر سعة، مرفوضة`);
+      errorsAr.push(`${labelAr}: كمية سالبة من ${GOOD_PHYSICAL[good as StorageGood].nameAr} (${qty}\n) — السالب لا يحرّر سعة، مرفوضة`);
     }
   }
   return { ok: errorsAr.length === 0, errorsAr };
@@ -296,7 +296,7 @@ export function acceptDecision(args: {
     return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'طلب قبول غير صالح — مرفوض' };
   }
   if (!args.reserved || typeof args.reserved !== 'object' || Array.isArray(args.reserved)) {
-    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'محجوز الوجهة غير معلن — أعلن {} إن لم يوجد حجز؛ حذف الحقل لا يتجاوز فحص المحجوز' };
+    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'محجوز الوجهة غير معلن — أعلن {} إن\nلم يوجد حجز؛ حذف الحقل لا يتجاوز فحص\nالمحجوز' };
   }
   const phys = GOOD_PHYSICAL[args.good];
   if (!phys) {
@@ -336,8 +336,8 @@ export function acceptDecision(args: {
     : binding === 'weight' ? 'الوزن' : 'الحجم';
   const roomAr = `${signedCapacityAr(remaining)} (يسع ${Math.max(0, byWeight)} بالوزن و${Math.max(0, byVolume)} بالحجم)`;
   const reasonAr = qtyAllowed === 0
-    ? `${args.facilityAr} ممتلئ: سعته ${capKg} كجم/${capL} لتر، ${roomAr} — لا مكان لـ${phys.nameAr} (القيد ${bindingAr})`
-    : `${args.facilityAr} يقبل ${qtyAllowed} فقط من ${phys.nameAr} (قبول جزئي، يُدفع ثمن المقبول فقط): سعته ${capKg} كجم/${capL} لتر، ${roomAr} والقيد ${bindingAr} — الباقي ينتظر أو يذهب لمحل/مخزن آخر لنفس المالك`;
+    ? `${args.facilityAr} ممتلئ: سعته ${capKg} كجم/${capL} لتر، ${roomAr}\n— لا مكان لـ${phys.nameAr} (القيد ${bindingAr})`
+    : `${args.facilityAr} يقبل ${qtyAllowed} فقط من ${phys.nameAr} (قبول جزئي،\nيُدفع ثمن المقبول فقط): سعته ${capKg} كجم/${capL}\nلتر، ${roomAr} والقيد ${bindingAr} — الباقي ينتظر أو\nيذهب لمحل/مخزن آخر لنفس المالك`;
   return { ok: false, qtyAllowed, binding, remaining, reasonAr };
 }
 
@@ -404,7 +404,7 @@ export function resolveLinkedShops(
   }
   const pool = shops.filter(s => isValidStorageFacility(s) && s.kind === 'shop');
   if (!Array.isArray(explicitKeys) || !explicitKeys.every(k => typeof k === 'string')) {
-    return { shops: [], rejectedAr: ['قائمة محلات المالك (ownerShopIds/storageLinks) غير معلنة — حذفها لا يوسّع الشبكة؛ أعلنها صراحة ولو فارغة'] };
+    return { shops: [], rejectedAr: ['قائمة محلات المالك (ownerShopIds/storageLinks) غير معلنة — حذفها\nلا يوسّع الشبكة؛ أعلنها صراحة ولو فارغة'] };
   }
   const byKey = new Map(pool.map(s => [s.key, s]));
   const out: StorageFacility[] = [];
@@ -412,7 +412,7 @@ export function resolveLinkedShops(
     const shop = byKey.get(key);
     if (!shop) { rejectedAr.push(`رابط مرفوض: لا محل بهذا المفتاح ${key}`); continue; }
     if (shop.owner !== warehouse.owner) {
-      rejectedAr.push(`رابط مرفوض: مخزن ${ownerLabelAr(warehouse.owner)} لا يخدم محل منافس/شخصية أخرى — التوزيع الخاص لمالك واحد فقط، وما عداه بيع أو اتفاق مدفوع`);
+      rejectedAr.push(`رابط مرفوض: مخزن ${ownerLabelAr(warehouse.owner)} لا يخدم محل منافس/شخصية\nأخرى — التوزيع الخاص لمالك واحد فقط، وما\nعداه بيع أو اتفاق مدفوع`);
       continue;
     }
     out.push(shop);
@@ -438,7 +438,7 @@ export function authorizeStorageUse(args: {
   }
   const deny = (reasonAr: string) => ({ allowed: false, mode: 'denied' as const, reasonAr });
   if (!agreement) {
-    return deny(`ممنوع: ${facility.kind === 'warehouse' ? 'مخزن' : 'محل'} ${ownerLabelAr(facility.owner)} لا يُستخدم مجانًا من مالك آخر — يلزم شراكة أو إيجار أو اتفاق توريد/بيع مدفوع`);
+    return deny(`ممنوع: ${facility.kind === 'warehouse' ? 'مخزن' : 'محل'} ${ownerLabelAr(facility.owner)} لا يُستخدم مجانًا من مالك\nآخر — يلزم شراكة أو إيجار أو اتفاق\nتوريد/بيع مدفوع`);
   }
   if (!agreement.active || tick < agreement.startsTick || tick > agreement.expiresTick) {
     return deny('اتفاق التخزين منتهٍ أو غير مفعّل — لا استخدام حتى يتجدد');
@@ -460,7 +460,7 @@ export function authorizeStorageUse(args: {
     case 'supply':
     case 'sale':
       return (agreement.priceSilverPerUnit ?? 0) > 0
-        ? { allowed: true, mode: agreement.kind, reasonAr: `توريد/بيع بسعر ${agreement.priceSilverPerUnit} فضة للوحدة — صفقة حقيقية تنقل الملكية عند التسليم` }
+        ? { allowed: true, mode: agreement.kind, reasonAr: `توريد/بيع بسعر ${agreement.priceSilverPerUnit} فضة للوحدة — صفقة حقيقية\nتنقل الملكية عند التسليم` }
         : deny('توريد/بيع بلا سعر = نقل مجاني متنكّر — مرفوض');
   }
 }
@@ -563,7 +563,7 @@ export function planReplenishment(args: {
         transportCostSilver: transportCostSilver(distanceCells, qty, good),
         weightGrams: qty * phys.weightGrams, volumeMl: qty * phys.volumeMl,
         mode: auth.mode,
-        reasonAr: `${shop.key} طلب ${phys.nameAr}: عنده ${have} والحد الأدنى ${phys.minStock} — مخزن نفس المالك يموّن ${qty}`,
+        reasonAr: `${shop.key} طلب ${phys.nameAr}: عنده ${have} والحد الأدنى\n${phys.minStock} — مخزن نفس المالك يموّن ${qty}`,
       });
     }
   }
@@ -641,10 +641,10 @@ export function storagePressure(facility: StorageFacility, sameOwnerShopCount: n
     monopolyRisk,
     buildSignalAr: state === 'full'
       ? (facility.kind === 'shop'
-        ? 'المحل ممتلئ (20 كجم/40 لتر): توقف الشراء وانخفض سعر التصريف — ابنِ محلًا ثانيًا أو مخزنًا مربوطًا بمحلاتك'
-        : 'المخزن ممتلئ (40 كجم/80 لتر): وزّع على محلاتك أو ابنِ مخزنًا/محلًا آخر')
+        ? 'المحل ممتلئ (20 كجم/40 لتر): توقف الشراء وانخفض\nسعر التصريف — ابنِ محلًا ثانيًا أو مخزنًا\nمربوطًا بمحلاتك'
+        : 'المخزن ممتلئ (40 كجم/80 لتر): وزّع على محلاتك\nأو ابنِ مخزنًا/محلًا آخر')
       : state === 'tight'
-        ? 'السعة تضيق: الشراء يتباطأ والسعر يميل للتصريف — فكّر في محل ثانٍ أو مخزن مربوط'
+        ? 'السعة تضيق: الشراء يتباطأ والسعر يميل للتصريف —\nفكّر في محل ثانٍ أو مخزن مربوط'
         : '',
     remaining: remainingCapacity(facility.stock, capacity),
     surplus: {
@@ -699,7 +699,7 @@ export function decideStorageExpansion(args: {
   const action: 'build_shop' | 'build_warehouse' =
     retailPressure >= bulkPressure || ownShops.length === 0 ? 'build_shop' : 'build_warehouse';
   if (args.candidateSites.length === 0) {
-    return none('ضغط سعة حقيقي لكن لا موقع متاح — ينتظر أرضًا قريبة من محلاته');
+    return none('ضغط سعة حقيقي لكن لا موقع متاح —\nينتظر أرضًا قريبة من محلاته');
   }
   const anchor = ownShops[0] ?? ownWarehouses[0];
   const site = [...args.candidateSites].sort((a, b) => {
@@ -723,8 +723,8 @@ export function decideStorageExpansion(args: {
       : 'تمويل ذاتي فوق الاحتياطي',
     linkedShopKeys: ownShops.map(s => s.key),
     reasonAr: action === 'build_shop'
-      ? `محل ثانٍ: امتلاء ${(avgFill * 100).toFixed(0)}٪ ورفض/نقص ${retailPressure} — السعة 20 كجم تخنق البيع`
-      : `مخزن مربوط بمحلاته فقط: فائض منتجين ${args.producerSurplusUnits} بلا مكان حفظ (40 كجم) يوزع عند النقص`,
+      ? `محل ثانٍ: امتلاء ${(avgFill * 100).toFixed(0)}٪ ورفض/نقص ${retailPressure} —\nالسعة 20 كجم تخنق البيع`
+      : `مخزن مربوط بمحلاته فقط: فائض منتجين ${args.producerSurplusUnits} بلا\nمكان حفظ (40 كجم) يوزع عند النقص`,
   };
 }
 
@@ -783,20 +783,20 @@ export function executeCrossOwnerStorageSale(args: {
     return fail('بيع بلا بائع/مشتري صالح معلن — مرفوض والمخزون لم يتحرك');
   }
   if (typeof args.allowWarehouseDestination !== 'boolean') {
-    return fail('قرار وجهة المشتري غير معلن — أعلن true لمخزن المشتري أو false لمحله؛ حذف الحقل لا يتجاوز الفحص');
+    return fail('قرار وجهة المشتري غير معلن — أعلن true\nلمخزن المشتري أو false لمحله؛ حذف الحقل لا\nيتجاوز الفحص');
   }
   if (!networkDeclares(args.buyerNetworkKeys, args.buyer.key)) {
-    return fail('شبكة المشتري غير معلنة أو وجهة البيع خارجها (طرف ثالث) — أعلن مفاتيح منشآت المشتري؛ حذف الحقل لا يتجاوز الفحص');
+    return fail('شبكة المشتري غير معلنة أو وجهة البيع خارجها\n(طرف ثالث) — أعلن مفاتيح منشآت المشتري؛ حذف\nالحقل لا يتجاوز الفحص');
   }
   if (!args.buyerReserved || typeof args.buyerReserved !== 'object' || Array.isArray(args.buyerReserved)) {
-    return fail('محجوز وجهة المشتري غير معلن — أعلن {} إن لم يوجد حجز؛ حذف الحقل لا يتجاوز فحص المحجوز');
+    return fail('محجوز وجهة المشتري غير معلن — أعلن {}\nإن لم يوجد حجز؛ حذف الحقل لا يتجاوز\nفحص المحجوز');
   }
   if (typeof args.receiptId !== 'string' || !args.receiptId
     || !Number.isFinite(args.tick) || !Number.isFinite(args.seq)) {
     return fail('صفقة بلا معرف إيصال/وقت صالح — مرفوضة');
   }
   if (!isOwnerSeat(args.executorOwner) || args.executorOwner !== args.seller.owner) {
-    return fail('تنفيذ البيع للبائع مالك المصدر فقط — المشتري لا ينفّذ بيعًا من منشأة البائع إلا بتفويض/عقد صريح (لاحقًا، غير مفعّل الآن)');
+    return fail('تنفيذ البيع للبائع مالك المصدر فقط — المشتري\nلا ينفّذ بيعًا من منشأة البائع إلا بتفويض/عقد\nصريح (لاحقًا، غير مفعّل الآن)');
   }
   if (args.seller.owner === args.buyer.owner) {
     return fail('نقل داخلي لمالك واحد — ليس بيعًا ولا إيصال بورصة');
@@ -810,7 +810,7 @@ export function executeCrossOwnerStorageSale(args: {
   const sellerCheck = validateStockMap(sellerStock, 'مخزون البائع');
   if (!sellerCheck.ok) return fail(sellerCheck.errorsAr.join('؛ '));
   if (args.buyer.kind === 'warehouse' && args.allowWarehouseDestination !== true) {
-    return fail('بيع مباشر لمخزن المشتري يحتاج قرار وجهة صريح وشبكة مالك — الافتراضي التسليم لمحل المشتري');
+    return fail('بيع مباشر لمخزن المشتري يحتاج قرار وجهة صريح\nوشبكة مالك — الافتراضي التسليم لمحل المشتري');
   }
   const qtyRequested = Math.floor(args.qty);
   if ((sellerStock[args.good] ?? 0) < qtyRequested) return fail('البائع لا يملك الكمية — لا بيع من عدم');
@@ -836,7 +836,7 @@ export function executeCrossOwnerStorageSale(args: {
   const unitSilver = quote.askSilver;
   const totalSilver = Math.round((qty * unitSilver + transportCostSilver(distance, qty, args.good)) * 2) / 2;
   if (args.buyerCashSilver < totalSilver) {
-    return fail(`المشتري لا يملك ${totalSilver} فضة (ثمن + نقل) — الصفقة مرفوضة والمخزون لم يتحرك`);
+    return fail(`المشتري لا يملك ${totalSilver} فضة (ثمن + نقل)\n— الصفقة مرفوضة والمخزون لم يتحرك`);
   }
   sellerStock[args.good] = (sellerStock[args.good] ?? 0) - qty;
   buyerStock[args.good] = (buyerStock[args.good] ?? 0) + qty;
@@ -853,8 +853,8 @@ export function executeCrossOwnerStorageSale(args: {
   return {
     ok: true,
     reasonAr: partial
-      ? `قبول جزئي: بيع ${qty} من ${qtyRequested} ${GOOD_PHYSICAL[args.good].nameAr} ودُفع ثمن المقبول فقط — ${accept.reasonAr}`
-      : 'صفقة بورصة حقيقية بين مالكين بإيصال متسلسل — السعر تحرك في نفس الثانية',
+      ? `قبول جزئي: بيع ${qty} من ${qtyRequested} ${GOOD_PHYSICAL[args.good].nameAr} ودُفع\nثمن المقبول فقط — ${accept.reasonAr}`
+      : 'صفقة بورصة حقيقية بين مالكين بإيصال متسلسل —\nالسعر تحرك في نفس الثانية',
     totalSilver, unitSilver, qtyRequested, qtyAccepted: qty, partial,
     sellerStock, buyerStock, receipt, instant,
   };
@@ -940,13 +940,13 @@ export function validateShipment(
   const bad = (reasonAr: string) => ({ ok: false, reasonAr });
   if (!s || typeof s !== 'object' || Array.isArray(s)) return bad('شحنة غير صالحة — مرفوضة');
   if (!carrier || typeof carrier !== 'object' || Array.isArray(carrier)) {
-    return bad('حامل الشحنة غير معلن — حذف الحامل لا يتجاوز فحص سعة الوزن/الحجم');
+    return bad('حامل الشحنة غير معلن — حذف الحامل لا\nيتجاوز فحص سعة الوزن/الحجم');
   }
   if (typeof carrier.carrierId !== 'string' || !carrier.carrierId || !isOwnerSeat(carrier.owner)
     || !Number.isFinite(carrier.maxWeightGrams) || carrier.maxWeightGrams <= 0
     || !Number.isFinite(carrier.maxVolumeMl) || carrier.maxVolumeMl <= 0
     || !Number.isFinite(carrier.reputation) || carrier.reputation < 0 || carrier.reputation > 100) {
-    return bad('بيانات حامل فاسدة (سعة وزن/حجم maxWeightGrams/maxVolumeMl أو سمعة) — مرفوضة بلا رمي');
+    return bad('بيانات حامل فاسدة (سعة وزن/حجم maxWeightGrams/maxVolumeMl أو سمعة)\n— مرفوضة بلا رمي');
   }
   const phys = GOOD_PHYSICAL[s.good];
   if (!phys) return bad('شحنة بسلعة مجهولة — مرفوضة');
@@ -979,7 +979,7 @@ export function validateShipment(
   }
   const thirdParty = s.carrierOwner !== s.ownerBefore;
   if (thirdParty && s.transportFeeSilver <= 0) {
-    return bad('خدمة شحن لطرف آخر بأجر صفر = نقل مجاني متنكّر — مرفوضة');
+    return bad('خدمة شحن لطرف آخر بأجر صفر = نقل\nمجاني متنكّر — مرفوضة');
   }
   if (!thirdParty && s.paymentMode !== 'internal' && s.ownerBefore !== s.ownerAfter && s.goodsPriceSilver <= 0) {
     return bad('نقل ملكية لمالك آخر بلا ثمن — مرفوض');
@@ -1058,17 +1058,17 @@ export class ShipmentLedger {
     const valid = validateShipment(s, carrier);
     if (!valid.ok) return fail(valid.reasonAr);
     if (!isValidStorageFacility(destination)) {
-      return fail('وجهة الشحنة غير معلنة — حجز سعة الوجهة (incomingReservedKg) إلزامي عند الإرسال؛ حذف الوجهة لا يتجاوز الفحص');
+      return fail('وجهة الشحنة غير معلنة — حجز سعة الوجهة\n(incomingReservedKg) إلزامي عند الإرسال؛ حذف الوجهة لا يتجاوز\nالفحص');
     }
     if (destination.key !== s.toKey) {
       return fail(`وجهة الحجز ${destination.key} ليست وجهة الشحنة ${s.toKey} — مرفوضة`);
     }
     if (destination.owner !== s.ownerAfter) {
-      return fail('وجهة الشحنة منشأة طرف ثالث لا مالكها المستلم — لا حجز على رف غيره');
+      return fail('وجهة الشحنة منشأة طرف ثالث لا مالكها المستلم\n— لا حجز على رف غيره');
     }
     if (this.records.has(s.id)) return fail(`شحنة مكررة: ${s.id}`);
     if (this.activeBatch.has(s.batchId)) {
-      return fail('الدفعة نفسها في شحنة نشطة — لا ازدواج ملكية ولا بيع في الطريق مرتين');
+      return fail('الدفعة نفسها في شحنة نشطة — لا ازدواج\nملكية ولا بيع في الطريق مرتين');
     }
     if (s.returnOfShipmentId) {
       const orig = this.records.get(s.returnOfShipmentId);
@@ -1088,7 +1088,7 @@ export class ShipmentLedger {
     });
     if (accept.qtyAllowed < s.qty) {
       const heldKg = storageUsage(incoming).weightGrams / 1000;
-      return fail(`${accept.reasonAr} — المحجوز الوارد أصلًا ${heldKg} كجم (incomingReservedKg)، فلا تُرسل شحنة تتجاوز سعة وجهتها وزنًا أو حجمًا`);
+      return fail(`${accept.reasonAr} — المحجوز الوارد أصلًا ${heldKg} كجم (incomingReservedKg)،\nفلا تُرسل شحنة تتجاوز سعة وجهتها وزنًا أو\nحجمًا`);
     }
     this.records.set(s.id, {
       ...s, state: 'reserved', currentOwner: s.ownerBefore,
@@ -1122,7 +1122,7 @@ export class ShipmentLedger {
     if (!r) return { ok: false, state: null, reasonAr: `شحنة مجهولة: ${id}` };
     if (r.state === 'reserved') {
       const t = this.transition(id, 'cancelled', { tick: r.departTick });
-      return { ok: t.ok, state: r.state, reasonAr: 'إلغاء قبل التحميل: فُك حجز سعة الوجهة (incomingReservedKg) والبضاعة متاحة في مخزن مالكها' };
+      return { ok: t.ok, state: r.state, reasonAr: 'إلغاء قبل التحميل: فُك حجز سعة الوجهة (incomingReservedKg)\nوالبضاعة متاحة في مخزن مالكها' };
     }
     if (r.state !== 'picked_up' && r.state !== 'in_transit'
       && r.state !== 'returning' && r.state !== 'return_blocked') {
@@ -1149,7 +1149,7 @@ export class ShipmentLedger {
     if (!isValidStorageFacility(returnDestination)
       || returnDestination.key !== r.fromKey
       || returnDestination.owner !== r.ownerBefore) {
-      return { ok: false, state: r.state, reasonAr: 'وجهة العودة غير معلنة أو ليست منشأة المرسل المالك — الحمل يبقى مع الحامل، لا عودة وهمية' };
+      return { ok: false, state: r.state, reasonAr: 'وجهة العودة غير معلنة أو ليست منشأة المرسل\nالمالك — الحمل يبقى مع الحامل، لا عودة\nوهمية' };
     }
     const othersIncoming = this.incomingReservedFor(r.fromKey, r.id);
     const accept = acceptDecision({
@@ -1160,14 +1160,14 @@ export class ShipmentLedger {
     });
     if (accept.qtyAllowed < r.qty) {
       r.state = 'return_blocked';
-      r.claimAr = `return_blocked: إلغاء بعد التحميل ولا مكان عودة — ${accept.reasonAr}؛ الحمل ${r.incomingReservedKg} كجم يبقى مع الحامل وحجزه (incomingReservedKg) منقول لوجهة العودة بأولوية، لا اختفاء ولا تسليم وهمي`;
+      r.claimAr = `return_blocked: إلغاء بعد التحميل ولا مكان عودة —\n${accept.reasonAr}؛ الحمل ${r.incomingReservedKg} كجم يبقى مع الحامل\nوحجزه (incomingReservedKg) منقول لوجهة العودة بأولوية، لا اختفاء\nولا تسليم وهمي`;
       return { ok: true, state: r.state, reasonAr: r.claimAr };
     }
     r.state = 'returning';
     r.claimAr = '';
     return {
       ok: true, state: r.state,
-      reasonAr: 'إلغاء بعد التحميل: الحمل يعود لمنشأة المرسل وحجز سعته منقول لوجهة العودة — لا اختفاء ولا تسليم وهمي',
+      reasonAr: 'إلغاء بعد التحميل: الحمل يعود لمنشأة المرسل وحجز\nسعته منقول لوجهة العودة — لا اختفاء ولا\nتسليم وهمي',
     };
   }
 
@@ -1181,7 +1181,7 @@ export class ShipmentLedger {
     if (next === 'returning' || next === 'return_blocked') {
       // Return states are entered only through cancelAfterLoading /
       // retryReturn, which check return-shelf room first (V3.83).
-      return { ok: false, reasonAr: 'حالة العودة تُدخل من إلغاء بعد التحميل فقط بعد فحص مكان العودة — الانتقال المباشر يتجاوز فحص السعة' };
+      return { ok: false, reasonAr: 'حالة العودة تُدخل من إلغاء بعد التحميل فقط\nبعد فحص مكان العودة — الانتقال المباشر يتجاوز\nفحص السعة' };
     }
     if (!SHIPMENT_TRANSITIONS[r.state].includes(next)) {
       return { ok: false, reasonAr: `انتقال شحنة غير قانوني: ${r.state} ← ${next}` };
@@ -1212,9 +1212,9 @@ export class ShipmentLedger {
 export function transportIncidentAr(kind: 'cancel_before_loading' | 'cancel_after_loading' | 'return_blocked' | 'delay' | 'damage'): string {
   switch (kind) {
     case 'cancel_before_loading': return 'إلغاء قبل التحميل: الحجز يفك والبضاعة تعود متاحة في مخزن مالكها';
-    case 'cancel_after_loading': return 'إلغاء بعد التحميل: العامل يعود بالحمل لمخزن المالك — لا اختفاء ولا تسليم وهمي';
-    case 'return_blocked': return 'return_blocked: إلغاء بعد التحميل ولا مكان عودة في مخزن المالك (المخزون + المحجوز الوارد يملآن السعة) — الحمل يبقى مع العامل وحجزه بأولوية حتى يفرغ مكان، لا اختفاء ولا تسليم وهمي';
-    case 'delay': return 'تأخير معلن: وقت الوصول يمتد بالازدحام/الحمل، والمحل يعرف أن الطلب في الطريق';
-    case 'damage': return 'تلف معلن: الكمية التالفة تُخصم من الحمل وتُسجل خسارة، لا تصل للمحل';
+    case 'cancel_after_loading': return 'إلغاء بعد التحميل: العامل يعود بالحمل لمخزن المالك\n— لا اختفاء ولا تسليم وهمي';
+    case 'return_blocked': return 'return_blocked: إلغاء بعد التحميل ولا مكان عودة في\nمخزن المالك (المخزون + المحجوز الوارد يملآن السعة)\n— الحمل يبقى مع العامل وحجزه بأولوية حتى\nيفرغ مكان، لا اختفاء ولا تسليم وهمي';
+    case 'delay': return 'تأخير معلن: وقت الوصول يمتد بالازدحام/الحمل، والمحل يعرف\nأن الطلب في الطريق';
+    case 'damage': return 'تلف معلن: الكمية التالفة تُخصم من الحمل وتُسجل\nخسارة، لا تصل للمحل';
   }
 }
