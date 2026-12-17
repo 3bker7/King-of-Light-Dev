@@ -1,6 +1,6 @@
 {
- "version": "V3.527",
- "digest": "47300be55f2b3320af523cd79a50e4afdabfae342a87a3fa3de2dad053accf9d",
+ "version": "V3.528",
+ "digest": "2f831fb5766e7a21667e7dec04544c929b719ba45883c74f80801f628be7224d",
  "files": [
   {
    "path": "index.html",
@@ -500,7 +500,7 @@
   },
   {
    "path": "src/components/AdminConsolePanel.tsx",
-   "sha256": "f58e585cfb55ca6f038decf33eb9a3c0082dd85c898b76d353e00dc565441e78"
+   "sha256": "4152fcd43064209a479043e0c2c63b9952f961d25105364d9ad4df605038a657"
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
@@ -704,7 +704,7 @@
   },
   {
    "path": "src/game/adminConsole.ts",
-   "sha256": "b74b1692fcb9b55069efab998ccc1093b96d029fa4a3926015b0a80b6aa05e7a"
+   "sha256": "6923331cada41a2fd1f4e12869f793c56838f3d05b41ba2b7ea6d0953342f749"
   },
   {
    "path": "src/game/adviceAvailability.ts",
@@ -768,7 +768,7 @@
   },
   {
    "path": "src/game/capacityLedger.ts",
-   "sha256": "ba33768c1bf6458e8d4dd90235701e00e9692e0c86c151ede00ea186040f7b40"
+   "sha256": "2a85001f53a1cbfbfd7b9e55d64cc618cd292ea2579a301393eb81eb86f2b6ee"
   },
   {
    "path": "src/game/chains.ts",
@@ -976,7 +976,7 @@
   },
   {
    "path": "src/game/integrationAudit.ts",
-   "sha256": "8a1924d78adaaa2e9c8242f1256ea6035e38ecd8df665001dd6263164bee2a0d"
+   "sha256": "392716fb62d87989da11190c158f46885c5cbb09b45077eadb337937659eaa61"
   },
   {
    "path": "src/game/inventoryAuthority.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e2676683e1ffdb4f09211685126d00f1211f33bd284b75a502a02b986725582a"
+   "sha256": "ba6e961004795aaa4d20abdc0fa52811f4db4a3999e893f182bd1812d95fbe2c"
   },
   {
    "path": "src/game/visas.ts",
@@ -1492,7 +1492,7 @@
   },
   {
    "path": "src/net/adminConsole.ts",
-   "sha256": "e1713018c60dc44ca231913ec759e0efe240cc152d9713664569d1dd5a2ff377"
+   "sha256": "02a49ca755103418f293d58002c652f54790668f0ca399b3ed26860580e9f83b"
   },
   {
    "path": "src/net/auditSecurity.ts",

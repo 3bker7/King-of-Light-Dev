@@ -95,12 +95,12 @@ export function adminErrorAr(err: unknown): { code: string; reasonAr: string } {
       : 'unknown';
   switch (code) {
     case 'permission-denied':
-      return { code, reasonAr: 'رفضت قاعدة البيانات العملية: هذا الحساب لا يملك صلاحية المطوّر في القواعد المنشورة.' };
+      return { code, reasonAr: 'رفضت قاعدة البيانات العملية: هذا الحساب لا يملك\nصلاحية المطوّر في القواعد المنشورة.' };
     case 'unauthenticated':
       return { code, reasonAr: 'انتهت جلسة تسجيل الدخول — سجّل الدخول من جديد ثم حاول.' };
     case 'unavailable':
     case 'deadline-exceeded':
-      return { code, reasonAr: 'تعذّر الوصول إلى قاعدة البيانات — تحقق من الاتصال وحاول من جديد.' };
+      return { code, reasonAr: 'تعذّر الوصول إلى قاعدة البيانات — تحقق من\nالاتصال وحاول من جديد.' };
     case 'not-found':
       return { code, reasonAr: 'السجل المطلوب غير موجود في قاعدة البيانات.' };
     case 'already-exists':
@@ -110,7 +110,7 @@ export function adminErrorAr(err: unknown): { code: string; reasonAr: string } {
     case 'resource-exhausted':
       return { code, reasonAr: 'تجاوزت اللعبة حصة قاعدة البيانات اليومية مؤقتًا — حاول لاحقًا.' };
     default:
-      return { code, reasonAr: 'حدث خطأ غير متوقع أثناء الاتصال بقاعدة البيانات — حاول من جديد.' };
+      return { code, reasonAr: 'حدث خطأ غير متوقع أثناء الاتصال بقاعدة البيانات\n— حاول من جديد.' };
   }
 }
 
@@ -214,7 +214,7 @@ async function resolveDb(injected?: AdminDbAdapter): Promise<Resolved> {
   if (injected) return { ok: true, db: injected };
   const db = await realAdapter().catch((e) => { throw e; });
   if (!db) {
-    return { ok: false, code: 'offline', reasonAr: 'اللعبة في الوضع المحلي الآن — لا يوجد اتصال بقاعدة البيانات، فلا يمكن تنفيذ إجراءات الإدارة.' };
+    return { ok: false, code: 'offline', reasonAr: 'اللعبة في الوضع المحلي الآن — لا يوجد\nاتصال بقاعدة البيانات، فلا يمكن تنفيذ إجراءات الإدارة.' };
   }
   return { ok: true, db };
 }
@@ -263,7 +263,7 @@ async function audit(
     await db.addDoc('adminLog', clean({ ...buildAuditEntry({ ...entry, actorEmail: actor.email ?? '' }, now) }));
     return undefined;
   } catch {
-    return 'تم التنفيذ وتأكد في قاعدة البيانات، لكن تعذّر تسجيله في سجل التدقيق.';
+    return 'تم التنفيذ وتأكد في قاعدة البيانات، لكن تعذّر\nتسجيله في سجل التدقيق.';
   }
 }
 
@@ -395,7 +395,7 @@ async function writeSubscription(
       (verified.promoProRevokedAt ?? null) !== (expected.promoProRevokedAt ?? null) ||
       JSON.stringify(verified.roles) !== JSON.stringify(expected.roles)
     ) {
-      return fail('verify-failed', 'لم تؤكد قاعدة البيانات التغيير عند إعادة القراءة — لم يُعتبر الإجراء منفّذًا. حاول من جديد.');
+      return fail('verify-failed', 'لم تؤكد قاعدة البيانات التغيير عند إعادة القراءة\n— لم يُعتبر الإجراء منفّذًا. حاول من جديد.');
     }
     const warningAr = await audit(r.db, actor, { ...auditEntry, targetUid }, now);
     return { ok: true, value: verified, warningAr };
@@ -418,7 +418,7 @@ export function setKingdomPro(
   // nothing, and never a silent permanent.
   if (proExpiresAt !== null) {
     if (!Number.isFinite(proExpiresAt) || proExpiresAt <= now) {
-      return Promise.resolve(fail('invalid', 'تاريخ انتهاء PRO يجب أن يكون في المستقبل — القيم السالبة أو الماضية مرفوضة ولا تعني دائمًا.'));
+      return Promise.resolve(fail('invalid', 'تاريخ انتهاء PRO يجب أن يكون في المستقبل\n— القيم السالبة أو الماضية مرفوضة ولا تعني\nدائمًا.'));
     }
     if (proExpiresAt > now + 3650 * 86400000) {
       return Promise.resolve(fail('invalid', 'مدة PRO أطول من 10 سنوات — تحقق من الرقم المدخل.'));
@@ -531,7 +531,7 @@ export async function savePricingConfig(
     const verified = sanitizePricingConfig(back.exists ? back.data : null);
     if (JSON.stringify(verified.skinPricesDiamonds) !== JSON.stringify(next.skinPricesDiamonds) ||
         JSON.stringify(verified.diamondPrices) !== JSON.stringify(next.diamondPrices)) {
-      return fail('verify-failed', 'لم تؤكد قاعدة البيانات الأسعار عند إعادة القراءة — لم تُعتبر محفوظة.');
+      return fail('verify-failed', 'لم تؤكد قاعدة البيانات الأسعار عند إعادة القراءة\n— لم تُعتبر محفوظة.');
     }
     const warningAr = await audit(r.db, actor, { action: 'pricing.update', detailAr: 'تعديل الأسعار من لوحة المطوّر' }, now);
     return { ok: true, value: verified, warningAr };
@@ -668,7 +668,7 @@ export async function createAdminGrant(
       !verified || verified.targetUid !== targetUid || verified.claimedAt !== null ||
       JSON.stringify(verified.reward) !== JSON.stringify(reward)
     ) {
-      return fail('verify-failed', 'لم تؤكد قاعدة البيانات المنحة عند إعادة القراءة — لم تُعتبر مرسلة.');
+      return fail('verify-failed', 'لم تؤكد قاعدة البيانات المنحة عند إعادة القراءة\n— لم تُعتبر مرسلة.');
     }
     const warningAr = await audit(r.db, actor, {
       action: 'grant.create', targetUid,
@@ -766,7 +766,7 @@ export async function createPromoCode(
     // keep redeeming). generatePromoCode() makes a compliant one.
     return fail(
       'invalid',
-      'الكود الجديد يجب أن يكون 12 حرفًا أو رقمًا على الأقل، وفيه حروف وأرقام معًا، حتى لا يُخمَّن.'
+      'الكود الجديد يجب أن يكون 12 حرفًا أو\nرقمًا على الأقل، وفيه حروف وأرقام معًا، حتى\nلا يُخمَّن.'
     );
   }
   const invalid =
@@ -786,7 +786,7 @@ export async function createPromoCode(
   }
   if (!Number.isFinite(promo.expiresAt) || promo.expiresAt <= now ||
       promo.expiresAt > now + PROMO_MAX_VALIDITY_MS) {
-    return fail('invalid', 'تاريخ انتهاء الكود يجب أن يكون في المستقبل وخلال سنة على الأكثر.');
+    return fail('invalid', 'تاريخ انتهاء الكود يجب أن يكون في المستقبل\nوخلال سنة على الأكثر.');
   }
   if (promo.startsAt !== null && !Number.isFinite(promo.startsAt)) {
     return fail('invalid', 'تاريخ بدء الكود غير صالح.');
@@ -810,7 +810,7 @@ export async function createPromoCode(
       return true;
     });
     if (!created) {
-      return fail('already-exists', `الكود ${code} موجود بالفعل — اختر كودًا مختلفًا حتى لا تضيع بيانات استخدامه.`);
+      return fail('already-exists', `الكود ${code} موجود بالفعل — اختر كودًا مختلفًا\nحتى لا تضيع بيانات استخدامه.`);
     }
     const back = await r.db.getDoc(`codes/${code}`);
     const verified = back.exists ? sanitizePromoCode({ code, ...back.data }) : null;

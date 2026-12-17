@@ -535,11 +535,11 @@ export function validateGrantReward(reward: GrantReward): string | null {
       if (!reward.packageId) return 'اختر المظهر أولًا.';
       return daysOk(reward.skinDays)
         ? null
-        : 'مدة المظهر يجب أن تكون عدد أيام صحيحًا موجبًا — السالب أو الصفر لا يعني دائمًا.';
+        : 'مدة المظهر يجب أن تكون عدد أيام صحيحًا\nموجبًا — السالب أو الصفر لا يعني دائمًا.';
     case 'pro':
       return daysOk(reward.proDays)
         ? null
-        : 'مدة PRO يجب أن تكون عدد أيام صحيحًا موجبًا — السالب أو الصفر لا يعني دائمًا.';
+        : 'مدة PRO يجب أن تكون عدد أيام صحيحًا\nموجبًا — السالب أو الصفر لا يعني دائمًا.';
     default:
       return 'نوع مكافأة غير معروف.';
   }
@@ -559,7 +559,7 @@ export function parseOptionalPositiveInt(raw: string, labelAr: string, max = 100
   const t = raw.trim();
   if (t === '') return { ok: true, value: null };
   if (!/^\d+$/.test(t)) {
-    return { ok: false, errorAr: `${labelAr}: أدخل عددًا صحيحًا موجبًا فقط — القيم السالبة أو غير الرقمية مرفوضة ولا تعني دائمًا أو بلا حد.` };
+    return { ok: false, errorAr: `${labelAr}: أدخل عددًا صحيحًا موجبًا فقط —\nالقيم السالبة أو غير الرقمية مرفوضة ولا تعني\nدائمًا أو بلا حد.` };
   }
   const n = Number(t);
   if (!Number.isSafeInteger(n) || n <= 0 || n > max) {

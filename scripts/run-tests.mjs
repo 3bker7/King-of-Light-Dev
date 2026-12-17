@@ -343,6 +343,7 @@ export const CURATED = [
   'tests/v3525-world-lines-test.ts',
   'tests/v3526-absence-supply-lines-test.ts',
   'tests/v3527-spending-people-lines-test.ts',
+  'tests/v3528-admin-capacity-lines-test.ts',
 ];
 
 function allLegacy() {

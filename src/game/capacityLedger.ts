@@ -68,7 +68,7 @@ export function calculateCapacity(args: {
   }
   errorsAr.push(...validateStockMap(args.current, 'الحالي').errorsAr);
   if (!args.reserved || typeof args.reserved !== 'object' || Array.isArray(args.reserved)) {
-    errorsAr.push('محجوز الوجهة غير معلن — أعلن {} إن لم يوجد حجز؛ حذف الحقل لا يتجاوز فحص المحجوز');
+    errorsAr.push('محجوز الوجهة غير معلن — أعلن {} إن\nلم يوجد حجز؛ حذف الحقل لا يتجاوز فحص\nالمحجوز');
   } else {
     errorsAr.push(...validateStockMap(args.reserved, 'المحجوز').errorsAr);
   }
@@ -171,10 +171,10 @@ export function destinationReservationDecision(args: {
   }
   if (!args.incomingReserved || typeof args.incomingReserved !== 'object'
     || Array.isArray(args.incomingReserved)) {
-    return fail('محجوز الوجهة الوارد (incomingReserved) غير معلن — أعلن {} إن لم يوجد حجز؛ حذف الحقل لا يتجاوز فحص سعة الوجهة');
+    return fail('محجوز الوجهة الوارد (incomingReserved) غير معلن — أعلن\n{} إن لم يوجد حجز؛ حذف الحقل لا\nيتجاوز فحص سعة الوجهة');
   }
   if (!Number.isInteger(args.qty) || args.qty <= 0) {
-    return fail(`كمية شحنة غير صالحة (${String(args.qty)}) — وحدات كاملة موجبة فقط`);
+    return fail(`كمية شحنة غير صالحة (${String(args.qty)}) —\nوحدات كاملة موجبة فقط`);
   }
   const reservedCheck = validateStockMap(args.incomingReserved, 'محجوز الوجهة الوارد');
   if (!reservedCheck.ok) return fail(reservedCheck.errorsAr.join('؛ '));
@@ -199,7 +199,7 @@ export function destinationReservationDecision(args: {
     incomingReservedKgAfter: ok
       ? (reservedUsage.weightGrams + args.qty * phys.weightGrams) / 1000
       : incomingReservedKg,
-    reasonAr: ok ? '' : `${calc.reasonAr} — المحجوز الوارد أصلًا ${incomingReservedKg} كجم/${reservedUsage.volumeMl / 1000} لتر، فلا تُرسل شحنة تتجاوز سعة وجهتها`,
+    reasonAr: ok ? '' : `${calc.reasonAr} — المحجوز الوارد أصلًا ${incomingReservedKg} كجم/${reservedUsage.volumeMl / 1000}\nلتر، فلا تُرسل شحنة تتجاوز سعة وجهتها`,
   };
 }
 
@@ -259,14 +259,14 @@ export class CapacityLedger {
       return fail('حجز بمنشأة/مالك غير صالح — مرفوض');
     }
     if (!Number.isInteger(args.qty) || args.qty <= 0) {
-      return fail(`كمية حجز غير صالحة (${String(args.qty)}) — وحدات كاملة موجبة فقط`);
+      return fail(`كمية حجز غير صالحة (${String(args.qty)}) —\nوحدات كاملة موجبة فقط`);
     }
     if (this.reservations.has(args.id)) return fail(`حجز مكرر: ${args.id} — لا حجزين بنفس المعرف`);
     if (args.actorOwner !== args.facility.owner) {
-      return fail('لا يحجز في منشأة غيره: مخزن الشخصية ليس للملك، ومخزن الملك ليس لشخصية — ما عداه بيع/اتفاق مدفوع');
+      return fail('لا يحجز في منشأة غيره: مخزن الشخصية ليس\nللملك، ومخزن الملك ليس لشخصية — ما عداه\nبيع/اتفاق مدفوع');
     }
     if (!networkDeclares(args.networkKeys, args.facility.key)) {
-      return fail('شبكة المالك غير معلنة أو الوجهة خارجها — أعلن مفاتيح منشآتك؛ حذف الحقل لا يتجاوز الفحص');
+      return fail('شبكة المالك غير معلنة أو الوجهة خارجها —\nأعلن مفاتيح منشآتك؛ حذف الحقل لا يتجاوز الفحص');
     }
     const calc = calculateCapacity({
       capacity: capacityOfFacility(args.facility),
@@ -335,19 +335,19 @@ export function planInternalTransfer(args: {
   }
   if (!args.destinationReserved || typeof args.destinationReserved !== 'object'
     || Array.isArray(args.destinationReserved)) {
-    return fail('محجوز الوجهة غير معلن — أعلن {} إن لم يوجد حجز؛ حذف الحقل لا يتجاوز فحص المحجوز');
+    return fail('محجوز الوجهة غير معلن — أعلن {} إن\nلم يوجد حجز؛ حذف الحقل لا يتجاوز فحص\nالمحجوز');
   }
   if (args.from.owner !== args.to.owner) {
-    return fail('نقل بين مالكين ليس داخليًا — يلزم بيع/اتفاق مدفوع، ومخزن الشخصية لا يسحبه الملك');
+    return fail('نقل بين مالكين ليس داخليًا — يلزم بيع/اتفاق\nمدفوع، ومخزن الشخصية لا يسحبه الملك');
   }
   if (!networkDeclares(args.networkKeys, args.from.key)
     || !networkDeclares(args.networkKeys, args.to.key)) {
-    return fail('شبكة المالك غير معلنة أو أحد طرفي النقل خارجها — أعلن مفاتيح منشآتك؛ حذف الحقل لا يتجاوز الفحص');
+    return fail('شبكة المالك غير معلنة أو أحد طرفي النقل\nخارجها — أعلن مفاتيح منشآتك؛ حذف الحقل لا\nيتجاوز الفحص');
   }
   const sourceCheck = validateStockMap(args.from.stock, 'مخزون المصدر');
   if (!sourceCheck.ok) return fail(sourceCheck.errorsAr.join('؛ '));
   if (!Number.isInteger(args.qty) || args.qty <= 0) {
-    return fail(`كمية نقل غير صالحة (${String(args.qty)}) — وحدات كاملة موجبة فقط`);
+    return fail(`كمية نقل غير صالحة (${String(args.qty)}) —\nوحدات كاملة موجبة فقط`);
   }
   const calc = calculateCapacity({
     capacity: capacityOfFacility(args.to),
@@ -362,8 +362,8 @@ export function planInternalTransfer(args: {
   return {
     ok: true, qty, mode: 'internal',
     reasonAr: qty < Math.floor(args.qty)
-      ? `نقل داخلي جزئي ${qty} من ${Math.floor(args.qty)} لمالك واحد — بلا صفقة ولا إيصال`
-      : 'نقل داخلي لمالك واحد — بلا صفقة ولا إيصال ولا حجم بورصة',
+      ? `نقل داخلي جزئي ${qty} من ${Math.floor(args.qty)} لمالك واحد\n— بلا صفقة ولا إيصال`
+      : 'نقل داخلي لمالك واحد — بلا صفقة ولا\nإيصال ولا حجم بورصة',
   };
 }
 
@@ -389,7 +389,7 @@ export function executeConfirmedCrossOwnerSale(
   }
   if (ledger.hasConfirmedDeal(args.receiptId)) {
     return {
-      ok: false, reasonAr: `صفقة مؤكدة من قبل: ${args.receiptId} — لا تنفيذ ثانٍ ولا بيع مزدوج`,
+      ok: false, reasonAr: `صفقة مؤكدة من قبل: ${args.receiptId} — لا تنفيذ\nثانٍ ولا بيع مزدوج`,
       totalSilver: 0, unitSilver: 0, qtyRequested: 0, qtyAccepted: 0, partial: false,
       sellerStock: { ...args.seller.stock }, buyerStock: { ...args.buyer.stock },
       receipt: null, instant: null,

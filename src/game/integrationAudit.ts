@@ -113,8 +113,8 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     `الفقر: ${pct(m.poverty)} أسرة`,
     `الأغنياء: ${pct(m.rich)} مواطن (سقف المالك ٣٠٪)`,
     `البطالة: ${pct(m.unemployment)} بالغ`,
-    `مشاريع خاصة قائمة: ${m.privateProjects} · طلبات استثمار معلقة: ${m.pendingInvestmentRequests} (تمويل مطلوب ${m.pendingGrantAskGold} ذهب)`,
-    `متأخرات رواتب: ${m.arrearsGold} ذهب · أسر في خطر انشقاق: ${m.defectionRiskHouseholds} من ${m.households}`,
+    `مشاريع خاصة قائمة: ${m.privateProjects} · طلبات استثمار معلقة:\n${m.pendingInvestmentRequests} (تمويل مطلوب ${m.pendingGrantAskGold} ذهب)`,
+    `متأخرات رواتب: ${m.arrearsGold} ذهب · أسر في خطر\nانشقاق: ${m.defectionRiskHouseholds} من ${m.households}`,
   ];
   return m;
 }
@@ -139,8 +139,8 @@ export function extractionGate(
     return {
       blocked: true,
       reasonAr: extracting
-        ? `بوابة الاستخلاص مغلقة: اقتطاع ${taxPolicy.percent}٪ من الأجور ولا مشروع خاص واحد قائم — ابنِ/موّل مشاريع أولًا ثم اقتطع من دخل حقيقي.`
-        : `بوابة الاستخلاص مغلقة: متأخرات رواتب ${Math.floor(arrearsGold)} ذهب ولا مشروع خاص واحد قائم — سدّد وموّل مشاريع قبل أي اقتطاع.`,
+        ? `بوابة الاستخلاص مغلقة: اقتطاع ${taxPolicy.percent}٪ من الأجور\nولا مشروع خاص واحد قائم — ابنِ/موّل مشاريع\nأولًا ثم اقتطع من دخل حقيقي.`
+        : `بوابة الاستخلاص مغلقة: متأخرات رواتب ${Math.floor(arrearsGold)} ذهب ولا\nمشروع خاص واحد قائم — سدّد وموّل مشاريع\nقبل أي اقتطاع.`,
     };
   }
   return { blocked: false, reasonAr: 'بوابة الاستخلاص مفتوحة: يوجد قاعدة مشاريع أو لا اقتطاع ولا متأخرات.' };
@@ -174,7 +174,7 @@ export function policyChain(state: MeasurementState): PolicyChain {
     taxMoodDelta,
     defectionRiskHouseholds: m.defectionRiskHouseholds,
     households: m.households,
-    lineAr: `سلسلة القرار: ${decisionAr} ومتأخرات ${m.arrearsGold} ذهب ← أثر مزاج ${taxMoodDelta} ← سمعة ${Math.round(state.reputation)} تتحرك بالرضا ورأي الناس لا بالمستويات ← أسر في خطر انشقاق ${m.defectionRiskHouseholds} من ${m.households}.`,
+    lineAr: `سلسلة القرار: ${decisionAr} ومتأخرات ${m.arrearsGold} ذهب ← أثر\nمزاج ${taxMoodDelta} ← سمعة ${Math.round(state.reputation)} تتحرك بالرضا ورأي\nالناس لا بالمستويات ← أسر في خطر انشقاق\n${m.defectionRiskHouseholds} من ${m.households}.`,
   };
 }
 
@@ -210,7 +210,7 @@ export function decideCitizenInvestment(input: {
     return { kind: 'proceed', reasonAr: ask > 0 ? `يمضي: احتياطيه سليم وتمويله ${ask} ذهب داخل سقف الشهر.` : 'يمضي: يموّل مشروعه كاملًا من ماله واحتياطيه سليم.' };
   }
   if (ask > 0 && input.richPartnerCovers) {
-    return { kind: 'partner', reasonAr: `يشارك: عجزه ${ask} ذهب فوق سقف الخزينة، ومواطن غني يغطيه شراكةً والخزينة تدفع صفرًا.` };
+    return { kind: 'partner', reasonAr: `يشارك: عجزه ${ask} ذهب فوق سقف الخزينة، ومواطن\nغني يغطيه شراكةً والخزينة تدفع صفرًا.` };
   }
   const smaller = input.smallerPlanGrantAskGold;
   if (typeof smaller === 'number' && smaller >= 0 && smaller < ask &&
@@ -219,8 +219,8 @@ export function decideCitizenInvestment(input: {
   }
   if (input.reserveShortfallGold > 0 || !input.grantSlotFree || ask > input.grantCapGold) {
     return { kind: 'wait', reasonAr: input.reserveShortfallGold > 0
-      ? `ينتظر: احتياطيه ناقص ${Math.ceil(input.reserveShortfallGold)} ذهب — يدّخر ثم يعود، لا يُرفض نهائيًا.`
-      : `ينتظر: عجزه ${ask} ذهب فوق سقف/خانة منحة هذا الشهر — يعاد النظر الشهر القادم.` };
+      ? `ينتظر: احتياطيه ناقص ${Math.ceil(input.reserveShortfallGold)} ذهب — يدّخر ثم\nيعود، لا يُرفض نهائيًا.`
+      : `ينتظر: عجزه ${ask} ذهب فوق سقف/خانة منحة هذا\nالشهر — يعاد النظر الشهر القادم.` };
   }
   return { kind: 'decline', reasonAr: 'يمتنع: لا مسار تمويل ولا شريك ولا مشروع أصغر الآن.' };
 }
@@ -237,7 +237,7 @@ export function selfPurchaseLessonAr(input: {
   palaceFeeSilver: number;
 }): string {
   const stays = Math.max(0, input.dueSilver - input.palaceFeeSilver);
-  return `${input.buyerNameAr} اشترى من محله بسعر كامل بلا خصم قرابة: رسم القصر ${input.palaceFeeSilver} فضة خرج، وحصة المالك ${stays} فضة بقيت في محفظة أسرته — الشراء الذاتي مسموح ويُعلَّم لا يُحظر.`;
+  return `${input.buyerNameAr} اشترى من محله بسعر كامل بلا خصم\nقرابة: رسم القصر ${input.palaceFeeSilver} فضة خرج، وحصة المالك\n${stays} فضة بقيت في محفظة أسرته — الشراء\nالذاتي مسموح ويُعلَّم لا يُحظر.`;
 }
 
 /**
@@ -282,10 +282,10 @@ export function auditSaveSlices(state: GameState): SaveAudit {
       ? Object.keys(ledger.batches).length : null
     : null;
   if (ledger && materialBatches === null) {
-    gaps.push('دفتر دفعات الخامات موجود بلا دفعات قابلة للقراءة — يُسقَط عند الترحيل ولا يُخترع بديل.');
+    gaps.push('دفتر دفعات الخامات موجود بلا دفعات قابلة للقراءة\n— يُسقَط عند الترحيل ولا يُخترع بديل.');
   }
   if (!Array.isArray(state.appliedMarketReceiptIds)) {
-    gaps.push('إيصالات السوق المطبقة غير مقروءة — خطر تنفيذ مزدوج عند إعادة المحاولة.');
+    gaps.push('إيصالات السوق المطبقة غير مقروءة — خطر تنفيذ\nمزدوج عند إعادة المحاولة.');
   }
   if (!Array.isArray(state.landRequests)) gaps.push('طلبات الاستثمار غير مقروءة في الحفظ.');
   return {

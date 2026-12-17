@@ -124,7 +124,7 @@ function rewardFromDraft(d: RewardDraft): { reward: GrantReward } | { errorAr: s
   const duration = (): { value: number | null } | { errorAr: string } => {
     if (d.permanent) return { value: null };
     if (days.value === null) {
-      return { errorAr: 'اختر مدة بالأيام أو فعّل «دائم» صراحة — الفراغ وحده لا يعني دائمًا.' };
+      return { errorAr: 'اختر مدة بالأيام أو فعّل «دائم» صراحة —\nالفراغ وحده لا يعني دائمًا.' };
     }
     return { value: days.value };
   };
@@ -158,10 +158,10 @@ function rewardFromDraft(d: RewardDraft): { reward: GrantReward } | { errorAr: s
 /** Honest in-form warnings for rewards with limits (blocker 4). */
 function rewardWarningAr(reward: GrantReward): string {
   if (reward.kind === 'diamonds') {
-    return ' تنبيه: الماس رصيد مسجّل يظهر لصاحبه في المتجر، غير قابل للصرف حاليًا.';
+    return ' تنبيه: الماس رصيد مسجّل يظهر لصاحبه في المتجر،\nغير قابل للصرف حاليًا.';
   }
   if (reward.kind === 'pro' && !reward.proDays) {
-    return ' PRO الدائم لا ينتهي تلقائيًا؛ يمكن إلغاؤه لاحقًا من تفاصيل المملكة بزر «إلغاء PRO المنح والأكواد».';
+    return ' PRO الدائم لا ينتهي تلقائيًا؛ يمكن إلغاؤه لاحقًا\nمن تفاصيل المملكة بزر «إلغاء PRO المنح والأكواد».';
   }
   return '';
 }
@@ -308,7 +308,7 @@ export function AdminConsolePanel(props: Props) {
         </label>
         {isSubscriptionProLive(selected.subscription, now) ? (
           <button type="button" className={dangerBtn} disabled={busy}
-            onClick={() => ask(`إيقاف PRO الاشتراك عن «${selected.nameAr || selected.uid}»؟ لا يؤثر هذا في PRO الممنوح بمنحة أو كود.`, () => handlers.onSetPro(selected.uid, false, null))}>
+            onClick={() => ask(`إيقاف PRO الاشتراك عن «${selected.nameAr || selected.uid}»؟ لا\nيؤثر هذا في PRO الممنوح بمنحة أو كود.`, () => handlers.onSetPro(selected.uid, false, null))}>
             إيقاف PRO الاشتراك
           </button>
         ) : (
@@ -317,7 +317,7 @@ export function AdminConsolePanel(props: Props) {
               if (proPermanent) { setFormError(null); handlers.onSetPro(selected.uid, true, null); return; }
               const days = parseOptionalPositiveInt(proDays, 'مدة PRO بالأيام', 3650);
               if (!days.ok) { setFormError(days.errorAr); return; }
-              if (days.value === null) { setFormError('اختر مدة بالأيام أو فعّل «دائم» صراحة — الفراغ وحده لا يعني دائمًا.'); return; }
+              if (days.value === null) { setFormError('اختر مدة بالأيام أو فعّل «دائم» صراحة —\nالفراغ وحده لا يعني دائمًا.'); return; }
               setFormError(null);
               handlers.onSetPro(selected.uid, true, Date.now() + days.value * 86400000);
             }}>
@@ -327,7 +327,7 @@ export function AdminConsolePanel(props: Props) {
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" className={dangerBtn} disabled={busy}
-          onClick={() => ask(`إلغاء PRO الممنوح بالمنح/الأكواد عن «${selected.nameAr || selected.uid}» (الدائم أيضًا)؟ يصل الإلغاء لصاحبه وهو داخل اللعبة أو عند دخوله التالي، ومنحة لاحقة تستطيع إعادة التفعيل.`,
+          onClick={() => ask(`إلغاء PRO الممنوح بالمنح/الأكواد عن «${selected.nameAr || selected.uid}»\n(الدائم أيضًا)؟ يصل الإلغاء لصاحبه وهو داخل اللعبة\nأو عند دخوله التالي، ومنحة لاحقة تستطيع إعادة\nالتفعيل.`,
             () => handlers.onRevokePromoPro(selected.uid))}>
           إلغاء PRO المنح والأكواد
         </button>
@@ -340,7 +340,7 @@ export function AdminConsolePanel(props: Props) {
           onClick={() => handlers.onSetSuspended(selected.uid, false)}>إعادة تفعيل المملكة</button>
       ) : (
         <button type="button" className={dangerBtn} disabled={busy}
-          onClick={() => ask(`تعليق «${selected.nameAr || selected.uid}»؟ سيتوقف تداولها عبر العالم المشترك حتى تعيد تفعيلها.`,
+          onClick={() => ask(`تعليق «${selected.nameAr || selected.uid}»؟ سيتوقف تداولها عبر العالم\nالمشترك حتى تعيد تفعيلها.`,
             () => handlers.onSetSuspended(selected.uid, true))}>
           تعليق المملكة
         </button>
@@ -366,7 +366,7 @@ export function AdminConsolePanel(props: Props) {
           const invalid = validateGrantReward(built.reward);
           if (invalid) { setFormError(invalid); return; }
           setFormError(null);
-          ask(`إرسال منحة «${rewardLabelAr(built.reward)}» إلى «${selected.nameAr || selected.uid}»؟ يستلمها صاحبها فورًا إن كان داخل اللعبة، أو عند دخوله التالي.${rewardWarningAr(built.reward)}`,
+          ask(`إرسال منحة «${rewardLabelAr(built.reward)}» إلى «${selected.nameAr || selected.uid}\n»؟ يستلمها صاحبها فورًا إن كان داخل اللعبة،\nأو عند دخوله التالي.${rewardWarningAr(built.reward)}`,
             () => handlers.onGrant(selected.uid, built.reward, 'منحة من لوحة المطوّر'));
         }}>
         إرسال المنحة
@@ -486,8 +486,8 @@ export function AdminConsolePanel(props: Props) {
             {rows.length === 0 && (
               <p className="text-stone-400">
                 {kingdoms.length === 0
-                  ? 'لا ممالك محمّلة بعد — إن استمر ذلك فاضغط «تحديث الآن» وتأكد من الاتصال.'
-                  : 'لا نتائج مطابقة في القائمة المحمّلة. جرّب «بحث بالمعرّف في قاعدة البيانات».'}
+                  ? 'لا ممالك محمّلة بعد — إن استمر ذلك\nفاضغط «تحديث الآن» وتأكد من الاتصال.'
+                  : 'لا نتائج مطابقة في القائمة المحمّلة. جرّب «بحث\nبالمعرّف في قاعدة البيانات».'}
               </p>
             )}
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{rows.map(kingdomCard)}</div>
@@ -715,7 +715,7 @@ export function AdminConsolePanel(props: Props) {
                 for (const [k, v] of Object.entries(skinPrices)) {
                   if (v.trim() === '') continue;
                   if (!/^\d+$/.test(v.trim())) {
-                    setFormError('الأسعار يجب أن تكون أعدادًا صحيحة غير سالبة — القيم السالبة أو غير الرقمية مرفوضة.');
+                    setFormError('الأسعار يجب أن تكون أعدادًا صحيحة غير سالبة\n— القيم السالبة أو غير الرقمية مرفوضة.');
                     return;
                   }
                   next.skinPricesDiamonds[k as PackageId] = Number(v.trim());
@@ -725,7 +725,7 @@ export function AdminConsolePanel(props: Props) {
                 setFormError(null);
                 ask(
                   TESTING_FREE
-                    ? 'حفظ الأسعار المضبوطة لما بعد التجربة؟ لن يُخصم من أي لاعب شيء أثناء التجربة المجانية.'
+                    ? 'حفظ الأسعار المضبوطة لما بعد التجربة؟ لن يُخصم\nمن أي لاعب شيء أثناء التجربة المجانية.'
                     : 'حفظ الأسعار الجديدة؟ ستصل اللاعبين وهم داخل اللعبة.',
                   () => handlers.onSavePricing(next)
                 );
