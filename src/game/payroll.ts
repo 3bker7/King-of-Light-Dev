@@ -469,7 +469,8 @@ export function citizenWageAmbitionView(
   const profile = ambitionSavingProfile(citizen.traits, ownedProjects, {
     citizenId: citizen.id,
     householdSize,
-    married: citizen.spouseId !== null,
+    // V3.747: married means a living spouse (V3.743 law), not a stale link.
+    married: citizen.spouseId !== null && state.citizens.some((c) => c.id === citizen.spouseId),
     intelligence: citizen.attrs.intelligence,
     mood: computeCitizenMood(citizen, state.totalMonths),
     recentEvents: (citizen.memories ?? []).map((m) => m.kind),
