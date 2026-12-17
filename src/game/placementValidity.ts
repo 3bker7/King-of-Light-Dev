@@ -76,9 +76,9 @@ export function placementRefusalMessage(
       // sea water or a bought forest is not «مبنى آخر».
       const occupant = cube.themeId ?? cube.secondThemeId;
       if (occupant === 'sea' || cube.naturalFeature === 'sea')
-        return 'دي ماء بحر — ما يتبنيش عليها بيت ولا مبنى، الكوبري بس هو اللي يعدي فوقها';
+        return 'ماء بحر — لا بناء هنا، الكوبري فقط يمر.';
       if (occupant === 'forest' || cube.naturalFeature === 'forest')
-        return 'دي غابة مورد خشب — أرض مورد بس، ما يتبنيش عليها بيت ولا مبنى';
+        return 'غابة خشب — أرض مورد، لا بناء عليها.';
       if (occupant)
         return `الأرض دي مشغولة بـ${STRINGS.themes[occupant].name} — ما ينفعش مبنى تاني فوقه`;
       return STRINGS.toasts.occupiedPlacement;
@@ -269,16 +269,16 @@ function genesisPairTrapMessage(
     return null;
   }
   if (after.farmNeeded && after.seaNeeded) {
-    return 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للمزرعة والبحر في أرضك الحالية، وهما أول ما تحتاجه المملكة. ابنِ المزرعة والبحر أولًا، أو اختر أرضًا أخرى تترك لهما مكانًا، أو اشترِ أرضًا جديدة';
+    return 'لا بناء هنا — يقفل آخر مكان للمزرعة والبحر.';
   }
   if (after.farmNeeded) {
     return themeId === 'sea'
-      ? 'لا يمكن وضع البحر هنا — لن يتبقى مكان صالح للمزرعة في أرضك الحالية. اختر أرضًا أخرى تترك مكانًا للمزرعة، أو اشترِ أرضًا جديدة'
-      : 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للمزرعة في أرضك الحالية، وهي أول ما تحتاجه المملكة. ابنِ المزرعة أولًا، أو اختر أرضًا أخرى تترك لها مكانًا، أو اشترِ أرضًا جديدة';
+      ? 'لا بحر هنا — يقفل آخر مكان للمزرعة.'
+      : 'لا بناء هنا — يقفل آخر مكان للمزرعة.';
   }
   return isFarm
-    ? 'لا يمكن وضع المزرعة هنا — لن يتبقى مكان صالح للبحر في أرضك الحالية. اختر أرضًا أخرى تترك مكانًا للبحر، أو اشترِ أرضًا جديدة'
-    : 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للبحر في أرضك الحالية، وهو أول ما تحتاجه المملكة. ابنِ البحر أولًا، أو اختر أرضًا أخرى تترك له مكانًا، أو اشترِ أرضًا جديدة';
+    ? 'لا مزرعة هنا — تقفل آخر مكان للبحر.'
+    : 'لا بناء هنا — يقفل آخر مكان للبحر.';
 }
 
 
@@ -295,24 +295,24 @@ export function freeSpaceRefusalMessage(
 ): string {
   const name = STRINGS.themes[themeId].name;
   const fullNote = THEMES[themeId].footprint === 'full'
-    ? ` ${name} مبنى بحجم القطعة كاملة، فبيحتاج مساحة أكبر من مبنى نص قطعة.`
+    ? ` ${name} بحجم قطعة كاملة.`
     : '';
   const v = violations?.[0];
   if (!v) {
-    return `لا يمكن بناء ${name} هنا — الممر حوالين القطعة دي ضيق على مرور المواطنين.${fullNote} جرّب قطعة أبعد عن المباني والأراضي الزراعية.`;
+    return `لا ${name} هنا — الممر ضيق للمواطنين.${fullNote}`;
   }
   const other = v.otherThemeId ? STRINGS.themes[v.otherThemeId].name : null;
   switch (v.kind) {
     case 'seam':
-      return `لا يمكن بناء ${name} هنا — هيبقى قريب زيادة من ${other ?? 'مبنى مجاور'} والممر بينهم هيضيق عن مرور مواطنين جنب بعض.${fullNote} اختر قطعة أبعد عن ${other ?? 'المبنى المجاور'}.`;
+      return `لا ${name} هنا — قريب من ${other ?? 'مبنى مجاور'}، الممر يضيق.${fullNote}`;
     case 'neighbour-doorstep':
-      return `لا يمكن بناء ${name} هنا — هيضيّق مدخل ${other ?? 'مبنى مجاور'} ومش هيعرف أهله يدخلوا ويخرجوا براحتهم.${fullNote} اختر قطعة ما تقفلش مدخل ${other ?? 'المبنى المجاور'}.`;
+      return `لا ${name} هنا — يضيّق مدخل ${other ?? 'مبنى مجاور'}.${fullNote}`;
     case 'own-doorstep':
-      return `لا يمكن بناء ${name} هنا — مدخله نفسه هيبقى محصور ومش هيبقى فيه مكان وقوف مريح قدام الباب.${fullNote} اختر قطعة مدخلها مفتوح على فراغ أوسع.`;
+      return `لا ${name} هنا — مدخله محصور بلا وقوف.${fullNote}`;
     case 'own-entrance':
-      return `لا يمكن بناء ${name} هنا — طريق الدخول إليه هيبقى محصور بين المباني أو فوق الماء.${fullNote} اختر قطعة طريق دخولها مفتوح.`;
+      return `لا ${name} هنا — طريق دخوله محصور.${fullNote}`;
     default:
-      return `لا يمكن بناء ${name} هنا — الممر حوالين القطعة دي ضيق على مرور المواطنين.${fullNote}`;
+      return `لا ${name} هنا — الممر ضيق للمواطنين.${fullNote}`;
   }
 }
 
@@ -332,12 +332,12 @@ export function placementReserveRuleAr(
   const { farmNeeded, seaNeeded } = pairThemesNeeded(ctx, ctx.cubes);
   if (!farmNeeded && !seaNeeded) return null;
   if (farmNeeded && seaNeeded) {
-    return 'قاعدة الحجز: سيب مكان صالح للمزرعة والبحر — البناء اللي يقفل آخر مكان ليهم هيترفض';
+    return 'الحجز: اترك مكانًا للمزرعة والبحر.';
   }
   if (farmNeeded) {
-    return 'قاعدة الحجز: سيب مكان صالح للمزرعة — البناء اللي يقفل آخر مكان ليها هيترفض';
+    return 'الحجز: اترك مكانًا للمزرعة.';
   }
-  return 'قاعدة الحجز: سيب مكان صالح للبحر — البناء اللي يقفل آخر مكان ليه هيترفض';
+  return 'الحجز: اترك مكانًا للبحر.';
 }
 
 /** V3.414: a refusal must point somewhere real — nearest plot
@@ -360,7 +360,7 @@ export function nearestValidPlotAr(ctx: PlacementContext, from: Cube, themeId: T
   }
   return best
     ? ` أقرب أرض ينفع فيها: صف ${best.row + 1}، عمود ${best.col + 1}.`
-    : ' مفيش أرض مملوكة ينفع فيها دلوقتي — اشترِ أرض جديدة أو اهدم مبنى بيقفل المكان.';
+    : ' لا أرض صالحة — اشترِ أرضًا أو اهدم مبنى.';
 }
 
 /**
@@ -446,8 +446,8 @@ export function evaluatePlacement(
         messageAr:
           alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
           (clearance.reason === 'seals-existing-door'
-            ? `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — هيقفل طريق الوصول لباب ${STRINGS.themes[(cubes.find((c) => c.id === clearance.sealedCubeId)?.themeId ?? themeId) as ThemeId].name} المجاور. اختر قطعة ما تقفلش باب جارها.`
-            : `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — بابه نفسه مش هيبقى له طريق وصول مفتوح. اختر قطعة مدخلها على فراغ مفتوح.` +
+            ? `لا ${STRINGS.themes[themeId].name} هنا — يقفل باب الجار.`
+            : `لا ${STRINGS.themes[themeId].name} هنا — بابه بلا طريق مفتوح.` +
               (guidance ? nearestValidPlotAr(subCtx, target, themeId) : '')),
       };
     }

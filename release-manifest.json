@@ -1,6 +1,6 @@
 {
- "version": "V3.512",
- "digest": "d33dd12b0e0982d210482eb42f39665ecd4a838ede0a3d08a8f3f5867f0b0f10",
+ "version": "V3.513",
+ "digest": "90eeb387905aeec7797fa9eea760c60aa3385e8b23f8da25e0ea91bc16655183",
  "files": [
   {
    "path": "index.html",
@@ -524,11 +524,11 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "c5a21ebe112dee2d51d861bca275c2b57e7bd221ae41c6fde73f60b3d71ea6b4"
+   "sha256": "b8a6e92818b929a459771c356db7f8375dd99e24d299ca1567084ec6c8da56fe"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "4f193d6e28590d5463c3fa200ee8f2cfcc136bbb15a9cbc869c2ab0316296f8b"
+   "sha256": "3aec4f12615c48243211ec03cb08b86bdf58e6e780b91bff13cff232ced6a64d"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -1232,7 +1232,7 @@
   },
   {
    "path": "src/game/placementValidity.ts",
-   "sha256": "71f46a5caf55e41c7f943e80275d323a78399b5ae4394ed4c619e6bd722689b9"
+   "sha256": "32eff0a670644f81dbd8b851a4bd564103b5e4c585bc545700e8f9f960547723"
   },
   {
    "path": "src/game/prayer.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e6c131a8a2ddfdbe3c3a2619ffec35bd4a6eff229255181fa145a611818f535d"
+   "sha256": "6bfc956542c657a84437e231f96b3ac983a7a2d5d25f7217a18cf1cb15a987ca"
   },
   {
    "path": "src/game/visas.ts",

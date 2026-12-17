@@ -328,6 +328,7 @@ export const CURATED = [
   'tests/v3510-settings-entry-lines-test.ts',
   'tests/v3511-illness-jewel-visible-test.ts',
   'tests/v3512-satisfaction-widen-test.ts',
+  'tests/v3513-placement-lines-test.ts',
 ];
 
 function allLegacy() {

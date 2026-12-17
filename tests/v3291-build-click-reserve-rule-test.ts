@@ -35,8 +35,7 @@ const ctx = (cubes: Cube[], farmDone = false, seaDone = false): PlacementContext
 // Reserve rule named before any attempt, exactly while it applies.
 const both = placementReserveRuleAr(ctx([]));
 check('farm+sea missing: rule names both',
-  !!both && both.includes('قاعدة الحجز') && both.includes('للمزرعة والبحر')
-  && both.includes('هيترفض'), String(both));
+  !!both && both.includes('الحجز') && both.includes('للمزرعة والبحر'), String(both));
 const seaOnly = placementReserveRuleAr(ctx([cubeWith('farm')]));
 check('farm built: rule names the sea only',
   !!seaOnly && seaOnly.includes('للبحر') && !seaOnly.includes('للمزرعة والبحر'),
