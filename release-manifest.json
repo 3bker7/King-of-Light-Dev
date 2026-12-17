@@ -1,6 +1,6 @@
 {
- "version": "V3.639",
- "digest": "d26670f811cf62d27658d9b01f19d6d8551ce5fc966cdc71714c4c739c3acc13",
+ "version": "V3.640",
+ "digest": "27bb0aa544e1f25eff0dd8de8a1e91a33ba6fe7c05bf31a6404719013597b51d",
  "files": [
   {
    "path": "index.html",
@@ -828,7 +828,7 @@
   },
   {
    "path": "src/game/conversations.ts",
-   "sha256": "d24b3625e0f9c7809c3b97bd7b54d2ad6ca4a4b3b3d6673eb4be09093e5aa443"
+   "sha256": "7638a8a723265bd33e3a85eec1e883062f63d018d3ccdf7355b0356f28fc64c4"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1128,7 +1128,7 @@
   },
   {
    "path": "src/game/modelWiring.ts",
-   "sha256": "0770b9e3cfb036508c83bdcee75e6391f3cacbe4d646d446c62d9ed956c3497b"
+   "sha256": "693d8a70874da713fde53ad443ac43cd10568348a5cb6e63f6e67743935e66b0"
   },
   {
    "path": "src/game/monthlyProcessor.ts",
@@ -1224,7 +1224,7 @@
   },
   {
    "path": "src/game/personality.ts",
-   "sha256": "8c8690206b2c9ae15bc4b4011eff9b5d1894cd3b8630e7f29aed55932c7ab30b"
+   "sha256": "7ccb46e2a8994685b02bf474b76895916f46706c675434fd11d2a22d6b4d1541"
   },
   {
    "path": "src/game/placementOutcome.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e0c54b34f68aca103df98870f55380779ea2c8c4e3db5030a63ba9c7edf1e31f"
+   "sha256": "983178f6170d0483ddbdb44aa06d9a5de3cee7b017824e9f2c5ebe9cd8abdbf4"
   },
   {
    "path": "src/game/visas.ts",

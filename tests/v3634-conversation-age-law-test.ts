@@ -30,21 +30,24 @@ const crew = (age: number): any[] => [
 ];
 // V3.639: crew seats are registered adults only, so the age-14
 // boundary is proven at a shared venue instead of a crew seat.
+// V3.640: the shared venue must be a standing leisure venue.
+const venueCubes = fresh.cubes.map((c: any) =>
+  c.id === farmCube.id ? { ...c, themeId: 'theater', secondThemeId: null, degraded: false } : c);
 const venuePair = (age: number): any[] => [
   mk({ id: 1, householdId: 901, jobCubeId: null, jobThemeId: null, preferredVenueCubeId: farmCube.id, birthMonth: TM - age }),
   mk({ id: 2, householdId: 902, jobCubeId: null, jobThemeId: null, preferredVenueCubeId: farmCube.id, birthMonth: TM - age }),
 ];
-const gen = (citizens: any[]) => generateMonthlyConversations({
-  citizens, cubes: fresh.cubes, warehouse: fresh.warehouse,
+const gen = (citizens: any[], cubes: any[] = fresh.cubes) => generateMonthlyConversations({
+  citizens, cubes, warehouse: fresh.warehouse,
   prices: fresh.prices, totalMonths: TM, rng: createSeededRng(7),
 } as any);
 
 ok('real 30-year-old crew converses', gen(crew(30)).conversations.length === 1,
   String(gen(crew(30)).conversations.length));
-ok('age 14 boundary converses', gen(venuePair(14)).conversations.length === 1,
-  String(gen(venuePair(14)).conversations.length));
-ok('age 13 still excluded', gen(venuePair(13)).conversations.length === 0);
-ok('age 10 children still excluded', gen(venuePair(10)).conversations.length === 0);
+ok('age 14 boundary converses', gen(venuePair(14), venueCubes).conversations.length === 1,
+  String(gen(venuePair(14), venueCubes).conversations.length));
+ok('age 13 still excluded', gen(venuePair(13), venueCubes).conversations.length === 0);
+ok('age 10 children still excluded', gen(venuePair(10), venueCubes).conversations.length === 0);
 ok('model pairs: real 30-year-old crew selected',
   selectModelConversationPairs(crew(30), fresh.cubes, TM).length === 1,
   String(selectModelConversationPairs(crew(30), fresh.cubes, TM).length));

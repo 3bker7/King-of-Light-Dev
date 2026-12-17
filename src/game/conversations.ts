@@ -319,6 +319,19 @@ export function generateMonthlyConversations(
   // repurposed seat has no attending crew to converse
   // (workingCitizenIds law V3.611/V3.625).
   const workingIds = workingCitizenIds(cubes, citizens, totalMonths);
+  // V3.640: venue co-location reads standing leisure venues only —
+  // a degraded stopped venue serves nobody (V3.559), and a
+  // demolished or repurposed favourite is no meeting place
+  // (resolvePreferredLeisureTheme law).
+  const cubeById = new Map(cubes.map((cube) => [cube.id, cube]));
+  const atStandingVenue = (c: Citizen): boolean => {
+    if (c.preferredVenueCubeId === null || c.preferredVenueCubeId === undefined) return false;
+    const cube = cubeById.get(c.preferredVenueCubeId);
+    if (!cube || cube.owner !== 'player' || cube.degraded) return false;
+    const leisure = (t: ThemeId | null) =>
+      t === 'restaurant' || t === 'cafe' || t === 'theater' || t === 'hotel';
+    return leisure(cube.themeId) || leisure(cube.secondThemeId);
+  };
   for (const c of citizens) {
     if (c.jobCubeId !== null && c.jobThemeId !== null && workingIds.has(c.id)) {
       const key = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
@@ -326,7 +339,7 @@ export function generateMonthlyConversations(
       group.push(c);
       crewGroups.set(key, group);
     }
-    if (c.preferredVenueCubeId !== null && c.preferredVenueCubeId !== undefined) {
+    if (atStandingVenue(c) && c.preferredVenueCubeId != null) {
       const group = venueGroups.get(c.preferredVenueCubeId) ?? [];
       group.push(c);
       venueGroups.set(c.preferredVenueCubeId, group);

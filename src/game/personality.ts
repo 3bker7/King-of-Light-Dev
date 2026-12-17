@@ -1034,6 +1034,19 @@ export function computeMonthlyContactDeltas(
     return !!cube && cube.owner === 'player' && !cube.degraded &&
       ((c.jobSlot ?? 0) === 1 ? cube.secondThemeId : cube.themeId) === c.jobThemeId;
   };
+  // V3.640: venue contact reads standing leisure venues only — a
+  // degraded stopped venue serves nobody (V3.559), and a
+  // demolished or repurposed favourite is no meeting place.
+  // Raw fallback only when the caller cannot supply cubes.
+  const atStandingVenue = (c: Citizen): boolean => {
+    if (!cubeById) return true;
+    if (c.preferredVenueCubeId === null || c.preferredVenueCubeId === undefined) return false;
+    const cube = cubeById.get(c.preferredVenueCubeId);
+    if (!cube || cube.owner !== 'player' || cube.degraded) return false;
+    const leisure = (t: Cube['themeId']) =>
+      t === 'restaurant' || t === 'cafe' || t === 'theater' || t === 'hotel';
+    return leisure(cube.themeId) || leisure(cube.secondThemeId);
+  };
   const deltas = new Map<string, number>();
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
@@ -1078,7 +1091,7 @@ export function computeMonthlyContactDeltas(
       cubeGroup.push(c);
       cubeGroups.set(c.jobCubeId, cubeGroup);
     }
-    if (c.preferredVenueCubeId !== null && c.preferredVenueCubeId !== undefined) {
+    if (atStandingVenue(c) && c.preferredVenueCubeId != null) {
       const venue = venueGroups.get(c.preferredVenueCubeId) ?? [];
       venue.push(c);
       venueGroups.set(c.preferredVenueCubeId, venue);

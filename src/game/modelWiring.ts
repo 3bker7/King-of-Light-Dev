@@ -2024,7 +2024,11 @@ export function selectModelConversationPairs(
       group.push(c);
       crewGroups.set(key, group);
     }
-    if (c.preferredVenueCubeId !== null && c.preferredVenueCubeId !== undefined) {
+    // V3.640: venue pairs read standing leisure venues only — a
+    // degraded stopped venue serves nobody (V3.559), and a
+    // demolished or repurposed favourite is no meeting place
+    // (resolvePreferredLeisureTheme law, same as the seed path).
+    if (c.preferredVenueCubeId != null && resolvePreferredLeisureTheme(c, cubes) !== null) {
       const group = venueGroups.get(c.preferredVenueCubeId) ?? [];
       group.push(c);
       venueGroups.set(c.preferredVenueCubeId, group);
@@ -2038,19 +2042,12 @@ export function selectModelConversationPairs(
       for (let j = i + 1; j < group.length; j++) addPair(group[i], group[j], place);
     }
   }
-  const cubeById = new Map<number, Cube>();
-  for (const c of cubes) cubeById.set(c.id, c);
-  for (const [cubeId, group] of venueGroups) {
-    const cube = cubeById.get(cubeId);
-    const theme = cube ? (cube.themeId ?? cube.secondThemeId) : null;
-    // The seed selects venue pairs regardless of the cube's theme
-    // (its record just leaves placeThemeId null) — parity demands
-    // the same selection here. A themeless cube (a stale venue
-    // pointer) gets the truthful generic place: his usual spot,
-    // which is all preferredVenueCubeId itself claims.
-    const place: ModelConversationPlace = theme
-      ? placeForTheme(theme)
-      : { placeThemeId: null, placeLabelAr: 'مكانه المعتاد', placeKind: 'venue' };
+  for (const group of venueGroups.values()) {
+    // V3.640: the place is the standing venue's real leisure
+    // theme (either slot) — stale pointers never reach here.
+    const theme = resolvePreferredLeisureTheme(group[0], cubes);
+    if (!theme) continue;
+    const place: ModelConversationPlace = placeForTheme(theme);
     const sorted = [...group].sort((x, y) => x.id - y.id);
     for (let i = 0; i < sorted.length; i++) {
       addPair(sorted[i], sorted[(i + 1) % sorted.length], place);

@@ -244,9 +244,12 @@ const crewPair = (): Citizen[] => [
       mkCitizen({ id: 101 + p * 2, householdId: 1001 + p * 2, preferredVenueCubeId: farmCube.id })
     );
   }
+  // V3.640: the crowd meets at a standing leisure venue.
+  const venueCubes = fresh.cubes.map((c) =>
+    c.id === farmCube.id ? { ...c, themeId: 'theater' as const, secondThemeId: null, degraded: false } : c);
   const res = generateMonthlyConversations({
     citizens: crowd,
-    cubes: fresh.cubes,
+    cubes: venueCubes,
     warehouse: fresh.warehouse,
     prices: fresh.prices,
     totalMonths: TM,
