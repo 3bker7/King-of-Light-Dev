@@ -1,6 +1,6 @@
 {
- "version": "V3.497",
- "digest": "0c1bc84f3f0e9e8777a19b66e47da50bce1263126fdef6af848aa1b308185f3e",
+ "version": "V3.498",
+ "digest": "2caf2e88753278c03aff79ca8c2507a48937268aaba5c52a024acf7a07acf8e5",
  "files": [
   {
    "path": "index.html",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "400897d51f8d7c5f508711c542c7573e2a62e2f77f393750ca6a41bf458024dc"
+   "sha256": "b674551ba347ba4f87b6ae482379731eba46f460052e0255cb8464a40c2983a3"
   },
   {
    "path": "src/game/visas.ts",
@@ -1584,7 +1584,7 @@
   },
   {
    "path": "src/world3d/buildings.ts",
-   "sha256": "36007f321f2524b65ae942ed5a73bae05e992d342187263aa4a8c694a7a5abbd"
+   "sha256": "76d7d44eb777d47ac2802f6c0b267d84ae87e6331d371a760c8f6a4e834b570a"
   },
   {
    "path": "src/world3d/cemeteryVisuals.ts",

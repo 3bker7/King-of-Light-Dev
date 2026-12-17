@@ -1,0 +1,13 @@
+import { readFileSync, readdirSync } from 'fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+let fails=0;const ok=(n:string,c:boolean,d='')=>{if(!c){fails++;console.log('FAIL',n,d)}else console.log('ok',n,d)};
+const b=readFileSync('src/world3d/buildings.ts','utf8');
+ok('no clinic cross bars',!b.includes('hBar')&&!b.includes('vBar'));
+ok('clinic crescent plaque',b.includes('clinicCrescent'));
+ok('no cemetery cross paths',!b.includes('Cross paths'));
+const all=readdirSync('src/components').map(f=>readFileSync('src/components/'+f,'utf8')).join('');
+ok('no cross/church icons',!/\bCross\b|\bChurch\b|✚|✝|†/.test(all));
+let sim:any=createFreshGameState(99);const T=Date.now();
+for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK',now:T+i*1000} as never);
+ok('sim',sim.citizens.length>0);
+console.log(fails?`${fails} FAIL`:'v3498 ok');process.exit(fails?1:0);

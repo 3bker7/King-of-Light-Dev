@@ -4512,7 +4512,7 @@ function buildCemetery(lib: BuildingLibrary): THREE.Group {
   ground.position.y = 0.07;
   g.add(ground);
 
-  // Cross paths of packed earth (visitors walk these, not the graves)
+  // Packed-earth paths, offset so the plan never reads as a cross
   const pathNS = new THREE.Mesh(
     new THREE.BoxGeometry(1.1, 0.18, 7.4),
     lib.materials.packedEarth
@@ -4523,7 +4523,7 @@ function buildCemetery(lib: BuildingLibrary): THREE.Group {
     new THREE.BoxGeometry(7.4, 0.18, 1.1),
     lib.materials.packedEarth
   );
-  pathEW.position.y = 0.09;
+  pathEW.position.set(0, 0.09, 1.9);
   g.add(pathEW);
 
   // Low stone perimeter wall (height 0.85), gate gap on the south side
@@ -4616,19 +4616,15 @@ function buildClinic(lib: BuildingLibrary): THREE.Group {
   roof.position.y = 2.35;
   g.add(roof);
 
-  // Emerald health emblem plaque
-  const hBar = new THREE.Mesh(
-    new THREE.BoxGeometry(0.75, 0.22, 0.14),
+  // V3.498 owner law: no cross decoration anywhere. The clinic
+  // plaque is an emerald crescent (Islamic symbol), never a plus.
+  const clinicCrescent = new THREE.Mesh(
+    new THREE.TorusGeometry(0.34, 0.11, 8, 20, Math.PI * 1.45),
     lib.materials.clinicEmerald
   );
-  hBar.position.set(0, 1.6, 1.48);
-  g.add(hBar);
-  const vBar = new THREE.Mesh(
-    new THREE.BoxGeometry(0.22, 0.75, 0.14),
-    lib.materials.clinicEmerald
-  );
-  vBar.position.set(0, 1.6, 1.48);
-  g.add(vBar);
+  clinicCrescent.position.set(0, 1.6, 1.48);
+  clinicCrescent.rotation.z = Math.PI * 0.78;
+  g.add(clinicCrescent);
 
   enableShadows(g);
   return g;

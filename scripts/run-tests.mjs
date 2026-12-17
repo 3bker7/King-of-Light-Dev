@@ -313,6 +313,7 @@ export const CURATED = [
   'tests/v3495-traits-inheritance-mutation-test.ts',
   'tests/v3496-prayer-under-overlay-mood-test.ts',
   'tests/v3497-face-fully-covered-test.ts',
+  'tests/v3498-no-cross-decoration-test.ts',
 ];
 
 function allLegacy() {
