@@ -273,6 +273,7 @@ export const CURATED = [
   'tests/v3455-eternal-origin-death-detail-test.ts',
   'tests/v3456-loading-tip-rotation-test.ts',
   'tests/v3457-grant-hotel-persistence-test.ts',
+  'tests/v3458-hotel-lodging-survives-reload-test.ts',
 ];
 
 function allLegacy() {

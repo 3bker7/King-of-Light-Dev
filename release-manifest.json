@@ -1,6 +1,6 @@
 {
- "version": "V3.457",
- "digest": "bbb826b79624b10d1491ad4814e326361653d31e3b432a54a8befefa6f58ae67",
+ "version": "V3.458",
+ "digest": "807863b5bd13dae85d7ccdf51d133f28c7eaca35a82dc2b7b5ba0cc7360ad419",
  "files": [
   {
    "path": "index.html",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizens.ts",
-   "sha256": "d43b89311b8be69b0e17c9b09f25b973a5c6741d02486d6d1f1854c2d9ba2de2"
+   "sha256": "90af4302178f128bb8ea3193a0a0524e7a8f1704c6dc03d57e0f1e2853b11209"
   },
   {
    "path": "src/game/claimRetry.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ab6551c7840169d33ab50039d918c436f0226b9584e73930c9ebe172ce483de7"
+   "sha256": "d41287309bae167bcd8cd85d77f07c1b622ec4ec40e35a04a73a1a78c731005e"
   },
   {
    "path": "src/game/visas.ts",

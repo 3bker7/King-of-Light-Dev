@@ -1729,6 +1729,20 @@ export function sanitizeCitizensOnHydrate(
       : rawCitizens;
 
   const ownedHouseCubeIds = new Set(getOwnedHouseUnits(cubes).map((u) => u.cubeId));
+  // V3.458: hotel lodging (V3.410) survives reload. The recorded
+  // link is kept only against a real player hotel cube and only
+  // within its real capacity (HOUSE_CAPACITY per hotel unit, the
+  // same law runHousingOffice grants by); a forged or overfilled
+  // link loads unsheltered instead of overfilling the hotel.
+  const hotelCapacityByCube = new Map<number, number>();
+  for (const cube of cubes) {
+    if (cube.owner !== 'player') continue;
+    const units =
+      (cube.themeId === 'hotel' ? 1 : 0) +
+      (cube.secondThemeId === 'hotel' ? 1 : 0);
+    if (units > 0) hotelCapacityByCube.set(cube.id, units * HOUSE_CAPACITY);
+  }
+  const hotelOccupiedByCube = new Map<number, number>();
   const usedIds = new Set<number>();
   let maxId = 0;
 
@@ -1791,6 +1805,25 @@ export function sanitizeCitizensOnHydrate(
       typeof raw.homeCubeId === 'number' && ownedHouseCubeIds.has(raw.homeCubeId)
         ? raw.homeCubeId
         : null;
+
+    // V3.458: temporary hotel lodging is real shelter, not a view
+    // marker — dropping it here sent every tenant back to the
+    // tents on re-entry. It ends the moment a permanent home
+    // exists, exactly as the housing office clears it on grant.
+    let hotelCubeId: number | null = null;
+    if (
+      homeCubeId === null &&
+      typeof raw.hotelCubeId === 'number' &&
+      Number.isFinite(raw.hotelCubeId)
+    ) {
+      const candidate = Math.floor(raw.hotelCubeId);
+      const capacity = hotelCapacityByCube.get(candidate) ?? 0;
+      const occupied = hotelOccupiedByCube.get(candidate) ?? 0;
+      if (capacity > 0 && occupied < capacity) {
+        hotelCubeId = candidate;
+        hotelOccupiedByCube.set(candidate, occupied + 1);
+      }
+    }
 
     let jobCubeId: number | null = null;
     let jobSlot: SlotIndex | null = null;
@@ -1932,6 +1965,7 @@ export function sanitizeCitizensOnHydrate(
       birthMonth,
       householdId,
       homeCubeId,
+      hotelCubeId,
       spouseId:
         typeof raw.spouseId === 'number' && Number.isFinite(raw.spouseId)
           ? Math.floor(raw.spouseId)
