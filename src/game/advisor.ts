@@ -2400,7 +2400,13 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           idle.push({
             severity:
               THEMES[tid]?.category === 'food' ? 'high' : 'medium',
-            textAr: `${name} بلا عمال — لا أحد يعمل فيها اليوم`,
+            // V3.604: staffing excludes degraded buildings, so a
+            // maintenance-stopped workplace reached this branch and
+            // was blamed on missing workers. Name the real cause,
+            // like the chain branch's degraded precedence.
+            textAr: cube.degraded
+              ? `${name} واقفة صيانة — ادفع صيانتها ترجع تشتغل`
+              : `${name} بلا عمال — لا أحد يعمل فيها اليوم`,
             action: { type: 'focus_cube', cubeId: cube.id },
           });
         }
