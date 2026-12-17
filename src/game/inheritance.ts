@@ -126,6 +126,32 @@ export const INHERITANCE_ADULT_AGE = 18;
  *  counts mourners, it does not summon the whole city). */
 export const MAX_GRAVE_VISITS_PER_MONTH = 3;
 
+/**
+ * V3.727: where a grave visitor actually lives, for visit distance —
+ * standing shelter (V3.704 law), not raw homeCubeId. A standing house
+ * either slot on player land (degraded keeps residents) wins; else a
+ * standing non-degraded hotel either slot; else nowhere. A stale home
+ * id on a farm/foreign plot anchors nowhere.
+ */
+export function graveVisitAnchorCube(
+  cubes: readonly Cube[],
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>
+): Cube | null {
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home && home.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return home;
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  if (
+    hotel && hotel.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return hotel;
+  return null;
+}
+
 // B29: the Prompt-11 invented distribution weights (spouse 4 /
 // father 3 / mother 3 / son 2 / daughter 1) are ABOLISHED — the
 // sheikh's audit found them unrelated to the faraid نصاب. Shares now
@@ -1844,8 +1870,8 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       );
       const griefFactor = grieving ? 1.8 : 1;
       let distFactor = 0.8;
-      if (visitor.homeCubeId !== null && graveCube) {
-        const homeCube = cubeById.get(visitor.homeCubeId);
+      if (graveCube) {
+        const homeCube = graveVisitAnchorCube(m.cubes, visitor);
         if (homeCube) {
           const dist =
             Math.abs(homeCube.row - graveCube.row) +
