@@ -189,21 +189,29 @@ export function computeEmploymentCounts(
  * this, never raw job records: a degraded stopped building, a
  * demolished workplace or a child holder is not employment.
  */
+export function workingCitizenIds(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  totalMonths?: number
+): ReadonlySet<number> {
+  const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
+  const cubeById = new Map(cubes.map((c) => [c.id, c]));
+  const working = new Set<number>();
+  for (const [key, seated] of employment.bySlot) {
+    const cube = cubeById.get(Number(key.split(':')[0]));
+    if (cube && cube.owner === 'player' && !cube.degraded) {
+      for (const citizen of seated) working.add(citizen.id);
+    }
+  }
+  return working;
+}
+
 export function countWorkingCitizens(
   cubes: readonly Cube[],
   citizens: readonly Citizen[],
   totalMonths?: number
 ): number {
-  const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
-  const cubeById = new Map(cubes.map((c) => [c.id, c]));
-  let working = 0;
-  for (const [key, seated] of employment.bySlot) {
-    const cube = cubeById.get(Number(key.split(':')[0]));
-    if (cube && cube.owner === 'player' && !cube.degraded) {
-      working += seated.length;
-    }
-  }
-  return working;
+  return workingCitizenIds(cubes, citizens, totalMonths).size;
 }
 
 export function computeWorkerCounts(

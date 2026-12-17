@@ -568,8 +568,8 @@ export function PalaceOfficesOverlay({
   );
 
   const marriageView = useMemo(
-    () => marriageFormationView(citizens, totalMonths),
-    [citizens, totalMonths]
+    () => marriageFormationView(citizens, totalMonths, state.cubes),
+    [citizens, totalMonths, state.cubes]
   );
 
   const latestPoliceRecords = useMemo(

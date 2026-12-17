@@ -1,6 +1,6 @@
 {
- "version": "V3.614",
- "digest": "74deb10850acc41cc484aa14f7dbf6fdc1ac8532a7bafb80c9820e07b4d92025",
+ "version": "V3.615",
+ "digest": "61035fa74c110b3ca6b5919bda30a6ca779bc19c258544830c557e8304b9cc65",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "3af1b1c2ffd5c7619861e81ac65dd4f459f28425a480bd02725532b1b131804e"
+   "sha256": "503e23566145e8bb1a47a9d273a8de12bc25fa62429457621d5aee8caa58d2ec"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -1096,7 +1096,7 @@
   },
   {
    "path": "src/game/marriageOffice.ts",
-   "sha256": "ebc02409555c44ca265c2003e7c7401a83a4a96575373bcc375e33859649dea8"
+   "sha256": "652234021e3d817f545fd106407efcb6519319744afc6bfdd679584047bcfcd1"
   },
   {
    "path": "src/game/materialChains.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "17e5e67b62cd91fdaa42fc7d6b899553b8240d53dffd20da030b9754bc947223"
+   "sha256": "d7a4022e17ac31c589b8d6e08db37c681ce4022dc6e82893ce159bffbf539e84"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/workerCounts.ts",
-   "sha256": "a4b09889b87ad3fb095368178a1a0966327c5fa69ad6aeb61a4e3974dc6df024"
+   "sha256": "21435ab48ff5967eab220692568531322ddf847872c25a5cfcda6275174863da"
   },
   {
    "path": "src/game/workplaceNaming.ts",

@@ -170,8 +170,15 @@ check('neither employed nor CV: responsibility reason named',
   JSON.stringify(noWorkView));
 
 // --- Defect 2: gate accepts, office must match ----------------------
+// V3.615: the employed groom holds a real standing seat — a raw
+// job record on a stopped/demolished workplace is not employment.
+const farmIdx = cubes.findIndex((c) => c.owner === 'player' && !c.degraded);
+cubes[farmIdx] = { ...cubes[farmIdx], themeId: 'farm' as const, secondThemeId: null };
 const oneEmployed = [
-  citizen({ id: 320, gender: 'm', jobCubeId: 1, cvFiled: false, cvFiledMonth: null }),
+  citizen({
+    id: 320, gender: 'm', jobCubeId: cubes[farmIdx].id, jobSlot: 0,
+    jobThemeId: 'farm', cvFiled: false, cvFiledMonth: null,
+  }),
   citizen({ id: 321, gender: 'f', cvFiled: false, cvFiledMonth: null }),
 ];
 check('one employed: canMarry accepts the pair',

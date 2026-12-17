@@ -11,8 +11,31 @@ import { getHousingQueue } from './housingOffice';
 import { addCitizenMemory } from './personality';
 import type { Citizen, Cube, PoliceRecord } from './types';
 import { needEffectPoints } from './humanNeeds';
+import { workingCitizenIds } from './workerCounts';
 
 export const MAX_MARRIAGES_PER_MONTH = 3;
+
+// V3.615: marriage employment reads standing workplaces only —
+// a seat in a degraded stopped building (produces nothing, paid
+// no wage) or a demolished/repurposed workplace is not the real
+// income the responsibility gate means. Callers that cannot
+// supply cubes (legacy tests) keep the raw-record reading.
+function employedIds(
+  citizens: Citizen[],
+  totalMonths: number,
+  cubes: readonly Cube[]
+): ReadonlySet<number> | null {
+  return cubes.length > 0
+    ? workingCitizenIds(cubes, citizens, totalMonths)
+    : null;
+}
+
+function isEmployed(
+  citizen: Citizen,
+  employed: ReadonlySet<number> | null
+): boolean {
+  return employed ? employed.has(citizen.id) : citizen.jobCubeId !== null;
+}
 
 function areCloseRelatives(a: Citizen, b: Citizen): boolean {
   // Parent-child check
@@ -42,7 +65,8 @@ export function canMarry(
   b: Citizen | undefined,
   citizens: Citizen[],
   totalMonths: number,
-  excludedCitizenIds?: ReadonlySet<number>
+  excludedCitizenIds?: ReadonlySet<number>,
+  cubes: readonly Cube[] = []
 ): { ok: boolean; reason?: string } {
   if (!a || !b) return { ok: false, reason: 'missing_citizen' };
   if (excludedCitizenIds && (excludedCitizenIds.has(a.id) || excludedCitizenIds.has(b.id))) {
@@ -67,7 +91,8 @@ export function canMarry(
   }
 
   // Responsibility gate: at least one employed OR both have active CVs
-  const oneEmployed = a.jobCubeId !== null || b.jobCubeId !== null;
+  const employed = employedIds(citizens, totalMonths, cubes);
+  const oneEmployed = isEmployed(a, employed) || isEmployed(b, employed);
   const bothActiveCv = a.cvFiled && b.cvFiled;
   if (!oneEmployed && !bothActiveCv) {
     return { ok: false, reason: 'no_work_or_cv' };
@@ -95,7 +120,7 @@ export function marryCitizens(
   const aOrig = citizens.find((c) => c.id === idA);
   const bOrig = citizens.find((c) => c.id === idB);
 
-  const check = canMarry(aOrig, bOrig, citizens, totalMonths);
+  const check = canMarry(aOrig, bOrig, citizens, totalMonths, undefined, cubes);
   if (!check.ok) {
     return {
       ok: false,
@@ -120,8 +145,9 @@ export function marryCitizens(
   const headIds = getHousedHouseholdHeadIds(next, totalMonths);
   const aIsHousedHead = a.homeCubeId !== null && headIds.has(a.id);
   const bIsHousedHead = b.homeCubeId !== null && headIds.has(b.id);
-  const aEmployed = a.jobCubeId !== null;
-  const bEmployed = b.jobCubeId !== null;
+  const employed = employedIds(next, totalMonths, cubes);
+  const aEmployed = isEmployed(a, employed);
+  const bEmployed = isEmployed(b, employed);
 
   // V3.267: the merged party is the couple plus the same dependent
   // children who move with them below. It may only be housed where
@@ -303,13 +329,15 @@ export function marryCitizens(
 
 export function countMarriageEligibleSingles(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes: readonly Cube[] = []
 ): number {
+  const employed = employedIds(citizens, totalMonths, cubes);
   let count = 0;
   for (const c of citizens) {
     if (c.spouseId !== null) continue;
     if (ageYears(c, totalMonths) < MIN_MARRIAGE_AGE_YEARS) continue;
-    if (c.jobCubeId !== null || c.cvFiled) count += 1;
+    if (isEmployed(c, employed) || c.cvFiled) count += 1;
   }
   return count;
 }
@@ -365,7 +393,7 @@ export function runMarriageOffice(
   for (const m of males) {
     const mAge = ageYears(m, totalMonths);
     for (const f of females) {
-      if (!canMarry(m, f, currentCitizens, totalMonths, excludedCitizenIds).ok) continue;
+      if (!canMarry(m, f, currentCitizens, totalMonths, excludedCitizenIds, cubes).ok) continue;
       const fAge = ageYears(f, totalMonths);
       candidates.push({
         maleId: m.id,
@@ -460,7 +488,8 @@ export interface MarriageFormationView {
 
 export function marriageFormationView(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes: readonly Cube[] = []
 ): MarriageFormationView {
   const singles = citizens.filter(
     (c) =>
@@ -475,7 +504,7 @@ export function marriageFormationView(
   const reasonsBySingle = new Map<number, string[]>();
   for (const m of males) {
     for (const f of females) {
-      const check = canMarry(m, f, citizens, totalMonths);
+      const check = canMarry(m, f, citizens, totalMonths, undefined, cubes);
       if (check.ok) {
         possiblePairs += 1;
         partnerIds.add(m.id);
@@ -516,7 +545,8 @@ export function marriageFormationView(
   const withoutPossiblePartner = singles.length - withPossiblePartner;
   const individuallyEligible = countMarriageEligibleSingles(
     citizens,
-    totalMonths
+    totalMonths,
+    cubes
   );
 
   const linesAr = [
