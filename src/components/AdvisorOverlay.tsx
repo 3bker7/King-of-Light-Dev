@@ -19,6 +19,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import {
   adviseFax,
+  faxDisplayTextAr,
   computeMonthLedgerSummary,
   countUnreadDailyBriefings,
   countUnreadFaxes,
@@ -1494,8 +1495,8 @@ export function AdvisorOverlay({
                           </span>
                         </div>
 
-                        <p className="text-xs font-bold text-[#2B2118] leading-relaxed">
-                          {fax.textAr}
+                        <p className={`text-xs font-bold leading-relaxed ${advice.resolved ? 'text-[#6F5C43]' : 'text-[#2B2118]'}`}>
+                          {faxDisplayTextAr(fax, advice)}
                         </p>
 
                         {/* Live Advisor Enrichment */}

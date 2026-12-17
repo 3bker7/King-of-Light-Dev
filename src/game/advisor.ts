@@ -657,6 +657,21 @@ export function appendOrMergeFaxes(
   return next;
 }
 
+/**
+ * V3.738: a resolved fax is history. Its stored text was true
+ * when sent; presented bare above «انتهت الحاجة» + «تمت
+ * المعالجة» it reads as a current claim contradicting the live
+ * line under it (Instinct V3.737: «تجاوزت 3 أضعاف» over
+ * «لم تعد تتجاوز 3 أضعاف», ratio 2.30). Frame it as the past
+ * telegram it is; an unresolved fax stands unframed.
+ */
+export function faxDisplayTextAr(
+  fax: Pick<OfficeFax, 'textAr'>,
+  advice: Pick<FaxAdvice, 'resolved'>
+): string {
+  return advice.resolved ? `برقية سابقة: ${fax.textAr}` : fax.textAr;
+}
+
 // Element 1.2 & H1: Pure, deterministic live-state advice (never stored, never uses Date.now/Math.random).
 export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
   if (fax.office === 'housing') {
