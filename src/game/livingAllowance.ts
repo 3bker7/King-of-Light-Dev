@@ -97,12 +97,16 @@ export interface LivingAllowanceResult {
 
 /** A citizen's job theme from his real job slot, or null.
  *  V3.606: a degraded (maintenance-stopped) workplace pays no wage
- *  (staffing excludes it), so it measures no wage income either. */
+ *  (staffing excludes it), so it measures no wage income either.
+ *  V3.631: the seat must still be his — player-owned cube and the
+ *  slot theme matching his job record. A repurposed slot or a cube
+ *  no longer the player's pays him nothing, so it measures nothing. */
 function jobThemeOf(citizen: Citizen, cubeById: Map<number, Cube>): string | null {
   if (typeof citizen.jobCubeId !== 'number') return null;
   const cube = cubeById.get(citizen.jobCubeId);
-  if (!cube || cube.degraded) return null;
-  return citizen.jobSlot === 1 ? cube.secondThemeId : cube.themeId;
+  if (!cube || cube.owner !== 'player' || cube.degraded) return null;
+  const slotTheme = citizen.jobSlot === 1 ? cube.secondThemeId : cube.themeId;
+  return slotTheme !== null && slotTheme === citizen.jobThemeId ? slotTheme : null;
 }
 
 /**
@@ -139,7 +143,9 @@ export function measureHouseholdIncome(input: {
   const cubeById = new Map(input.cubes.map((c) => [c.id, c]));
   let income = 0;
   for (const m of input.members) {
-    if (ageYears(m, input.totalMonths) < 14) continue;
+    // V3.631: registered seats are adult (workerCounts law) — a
+    // 14-17 job record is paid no wage and measures none.
+    if (ageYears(m, input.totalMonths) < 18) continue;
     const theme = jobThemeOf(m, cubeById);
     if (theme) {
       const themeId = theme as ThemeId;
