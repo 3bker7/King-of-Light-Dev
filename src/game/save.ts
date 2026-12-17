@@ -913,6 +913,20 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
     typeof v === 'number' && Number.isFinite(v)
       ? Math.max(0, Math.floor(v))
       : undefined;
+  // V3.467: per-good human-need maps revive with only real positive
+  // whole entries under plain good keys; junk invents nothing.
+  const optMap = (v: unknown): Record<string, number> | undefined => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+    const out: Record<string, number> = {};
+    for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
+      if (Object.keys(out).length >= 64) break;
+      if (!/^[a-z][a-z_]{0,31}$/.test(k)) continue;
+      if (typeof n !== 'number' || !Number.isFinite(n)) continue;
+      const whole = Math.floor(n);
+      if (whole > 0) out[k] = whole;
+    }
+    return out;
+  };
   return {
     // V3.464: money stats revive on their recorded step — revenue/
     // sinks in silver (copper half-step), tax/grants in gold as
@@ -942,6 +956,19 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
     ...(opt(raw.toolConsumablesUnmet) !== undefined ? { toolConsumablesUnmet: opt(raw.toolConsumablesUnmet) } : {}),
     ...(typeof raw.toolRepairCollected === 'number' && Number.isFinite(raw.toolRepairCollected)
       ? { toolRepairCollected: Math.max(0, cleanSignedAmount(raw.toolRepairCollected)) } : {}),
+    // V3.467: human-need month truth — dropping it erased the
+    // advisor's unmet-need warning and real-demand lines on reload.
+    // Counts whole, per-good maps cleaned, wheel share inside 0..1.
+    ...(optMap(raw.humanNeedUnmet) !== undefined ? { humanNeedUnmet: optMap(raw.humanNeedUnmet) } : {}),
+    ...(optMap(raw.humanNeedBought) !== undefined ? { humanNeedBought: optMap(raw.humanNeedBought) } : {}),
+    ...(opt(raw.humanNeedGroupBuys) !== undefined ? { humanNeedGroupBuys: opt(raw.humanNeedGroupBuys) } : {}),
+    ...(opt(raw.humanNeedObserved) !== undefined ? { humanNeedObserved: opt(raw.humanNeedObserved) } : {}),
+    ...(opt(raw.humanNeedSubstituteBought) !== undefined ? { humanNeedSubstituteBought: opt(raw.humanNeedSubstituteBought) } : {}),
+    ...(opt(raw.humanNeedDelivered) !== undefined ? { humanNeedDelivered: opt(raw.humanNeedDelivered) } : {}),
+    ...(opt(raw.humanNeedCompostSeeds) !== undefined ? { humanNeedCompostSeeds: opt(raw.humanNeedCompostSeeds) } : {}),
+    ...(optMap(raw.humanNeedLoopReturns) !== undefined ? { humanNeedLoopReturns: optMap(raw.humanNeedLoopReturns) } : {}),
+    ...(typeof raw.humanNeedWheelShare === 'number' && Number.isFinite(raw.humanNeedWheelShare)
+      ? { humanNeedWheelShare: Math.min(1, Math.max(0, raw.humanNeedWheelShare)) } : {}),
     ...(opt(raw.theftsAttempted) !== undefined ? { theftsAttempted: opt(raw.theftsAttempted) } : {}),
     ...(opt(raw.theftsCaught) !== undefined ? { theftsCaught: opt(raw.theftsCaught) } : {}),
     ...(opt(raw.generosityGiven) !== undefined ? { generosityGiven: opt(raw.generosityGiven) } : {}),

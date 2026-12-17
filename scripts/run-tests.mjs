@@ -282,6 +282,7 @@ export const CURATED = [
   'tests/v3464-month-stats-money-step-test.ts',
   'tests/v3465-upkeep-stats-copper-step-test.ts',
   'tests/v3466-tool-service-stats-survive-reload-test.ts',
+  'tests/v3467-human-need-stats-survive-reload-test.ts',
 ];
 
 function allLegacy() {

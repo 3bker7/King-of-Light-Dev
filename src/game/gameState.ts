@@ -1313,6 +1313,20 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     finalCubes
   );
 
+  // V3.467: per-good human-need maps revive with only real positive
+  // whole entries under plain good keys, mirroring save.ts.
+  const cleanNeedMap = (v: unknown): Record<string, number> | undefined => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+    const out: Record<string, number> = {};
+    for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
+      if (Object.keys(out).length >= 64) break;
+      if (!/^[a-z][a-z_]{0,31}$/.test(k)) continue;
+      if (typeof n !== 'number' || !Number.isFinite(n)) continue;
+      const whole = Math.floor(n);
+      if (whole > 0) out[k] = whole;
+    }
+    return out;
+  };
   const rawStats = saved.lastMonthStats as Partial<LastMonthStats> | undefined;
   const lastMonthStats: LastMonthStats =
     rawStats && typeof rawStats === 'object'
@@ -1354,6 +1368,34 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
             : {}),
           ...(typeof rawStats.toolRepairCollected === 'number' && Number.isFinite(rawStats.toolRepairCollected)
             ? { toolRepairCollected: Math.max(0, cleanSignedAmount(rawStats.toolRepairCollected)) }
+            : {}),
+          // V3.467: human-need month truth, mirroring save.ts.
+          ...(cleanNeedMap(rawStats.humanNeedUnmet) !== undefined
+            ? { humanNeedUnmet: cleanNeedMap(rawStats.humanNeedUnmet) }
+            : {}),
+          ...(cleanNeedMap(rawStats.humanNeedBought) !== undefined
+            ? { humanNeedBought: cleanNeedMap(rawStats.humanNeedBought) }
+            : {}),
+          ...(typeof rawStats.humanNeedGroupBuys === 'number' && Number.isFinite(rawStats.humanNeedGroupBuys)
+            ? { humanNeedGroupBuys: Math.max(0, Math.floor(rawStats.humanNeedGroupBuys)) }
+            : {}),
+          ...(typeof rawStats.humanNeedObserved === 'number' && Number.isFinite(rawStats.humanNeedObserved)
+            ? { humanNeedObserved: Math.max(0, Math.floor(rawStats.humanNeedObserved)) }
+            : {}),
+          ...(typeof rawStats.humanNeedSubstituteBought === 'number' && Number.isFinite(rawStats.humanNeedSubstituteBought)
+            ? { humanNeedSubstituteBought: Math.max(0, Math.floor(rawStats.humanNeedSubstituteBought)) }
+            : {}),
+          ...(typeof rawStats.humanNeedDelivered === 'number' && Number.isFinite(rawStats.humanNeedDelivered)
+            ? { humanNeedDelivered: Math.max(0, Math.floor(rawStats.humanNeedDelivered)) }
+            : {}),
+          ...(typeof rawStats.humanNeedCompostSeeds === 'number' && Number.isFinite(rawStats.humanNeedCompostSeeds)
+            ? { humanNeedCompostSeeds: Math.max(0, Math.floor(rawStats.humanNeedCompostSeeds)) }
+            : {}),
+          ...(cleanNeedMap(rawStats.humanNeedLoopReturns) !== undefined
+            ? { humanNeedLoopReturns: cleanNeedMap(rawStats.humanNeedLoopReturns) }
+            : {}),
+          ...(typeof rawStats.humanNeedWheelShare === 'number' && Number.isFinite(rawStats.humanNeedWheelShare)
+            ? { humanNeedWheelShare: Math.min(1, Math.max(0, rawStats.humanNeedWheelShare)) }
             : {}),
           ...(typeof rawStats.theftsAttempted === 'number' && Number.isFinite(rawStats.theftsAttempted)
             ? { theftsAttempted: Math.max(0, Math.floor(rawStats.theftsAttempted)) }
