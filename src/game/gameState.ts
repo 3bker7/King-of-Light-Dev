@@ -234,6 +234,7 @@ import {
   acceptShareOffer,
   cancelShareOffer,
   createShareOffer,
+  cubeHasResidenceRight,
   sanitizeAssetSharesOnHydrate,
   sanitizeResidenceRight,
   sanitizeShareOffersOnHydrate,
@@ -5312,6 +5313,21 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       ) {
         return refuseDemolish(
           'ما اتهدش حاجة — المقبرة فيها قبور، والموتى ما بيترحلوش.'
+        );
+      }
+      // V3.699: the last house unit under a protected residence
+      // right (widow/minors) cannot be demolished — the right's
+      // law is that its residents may not be evicted. One of two
+      // house units, or a non-house beside it, still demolishes.
+      const otherTheme =
+        action.slot === 0 ? cube.secondThemeId : cube.themeId;
+      if (
+        demolishedTheme === 'house' &&
+        otherTheme !== 'house' &&
+        cubeHasResidenceRight(cube)
+      ) {
+        return refuseDemolish(
+          'ما اتهدش حاجة — البيت عليه حق سكن محمي،\nوسكانه ما بيترحلوش.'
         );
       }
 
