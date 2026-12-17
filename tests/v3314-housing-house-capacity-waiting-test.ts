@@ -121,7 +121,9 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.overCapacity === 2 && view.freePlaces === 0
     && view.largestFree === 0,
     'two units aggregate to 10 and over-capacity is named');
-  ok(view.staleHomeRecords === 1 && view.homeless === 1
+  // V3.731: the stale record is also homeless by standing shelter
+  // (V3.704 law) — still named, still not counted housed.
+  ok(view.staleHomeRecords === 1 && view.homeless === 2
     && text.includes('قيد سكن قديم')
     && text.includes('مش محسوبين ساكنين'),
     'stale home record named and not counted housed');

@@ -270,23 +270,27 @@ export function housingCapacityView(
   let hotelResidents = 0;
   let staleHomeRecords = 0;
   for (const citizen of citizens) {
-    if (citizen.homeCubeId === null) {
-      homeless += 1;
-      const hotel = citizen.hotelCubeId != null
-        ? cubeById.get(citizen.hotelCubeId)
-        : undefined;
-      // V3.557: a degraded hotel is stopped — its residents are not roofed.
-        if (hotel?.owner === 'player' && !hotel.degraded && (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')) {
-        hotelResidents += 1;
-      }
-    } else if (unitsByCube.has(citizen.homeCubeId)) {
+    // V3.731: classify by standing shelter (V3.704 law), not the
+    // raw home record — a tenant V3.722 lodged keeps a stale home
+    // id on a farm/foreign plot and was counted neither homeless
+    // nor a hotel resident, so the panel undercounted its own
+    // «نازل بالفندق» tenant. The stale record is still declared.
+    if (citizen.homeCubeId !== null && unitsByCube.has(citizen.homeCubeId)) {
       housed += 1;
       personsByCube.set(
         citizen.homeCubeId,
         (personsByCube.get(citizen.homeCubeId) ?? 0) + 1
       );
     } else {
-      staleHomeRecords += 1;
+      homeless += 1;
+      if (citizen.homeCubeId !== null) staleHomeRecords += 1;
+      const hotel = citizen.hotelCubeId != null
+        ? cubeById.get(citizen.hotelCubeId)
+        : undefined;
+      // V3.557: a degraded hotel is stopped — its residents are not roofed.
+      if (hotel?.owner === 'player' && !hotel.degraded && (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')) {
+        hotelResidents += 1;
+      }
     }
   }
 
