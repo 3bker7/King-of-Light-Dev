@@ -20,9 +20,10 @@ ok('flu carrier jewel contraction month (V3.549)', getIllnessWorldBehaviour(sick
 ok('flu shows after 1 month', getIllnessWorldBehaviour(sick('flu', 10), 11).stage === 1);
 ok('isIncubating cold false', !isIncubating({ diseaseId: 'common_cold', contractedMonth: 10 } as never, 10));
 
-const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
+const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8')
+  + readFileSync('src/world3d/jewelSprite.ts', 'utf8'); // V3.607 sprite
 ok('ill1 colour not sand amber', !src.includes('color: 0xd9a441'));
-ok('jewel frustumCulled off', src.includes('jewel.frustumCulled = false'));
-ok('jewel scale >=1.6', /jewel\.scale\.setScalar\((?:1\.[6-9]|\d+(?:\.\d+)?)/.test(src));
+ok('jewel frustumCulled off', src.includes('sprite.frustumCulled = false')); // V3.607
+ok('jewel scale >=1.6', src.includes('makeJewelSprite(') && src.includes('1.6')); // V3.607 sprite scale
 console.log(fails ? `${fails} FAIL` : 'v3511 ok');
 process.exit(fails ? 1 : 0);

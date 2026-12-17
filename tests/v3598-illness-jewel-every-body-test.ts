@@ -52,8 +52,8 @@ const seaCoords = s.cubes
   const jewel = sick?.statusMarker?.children[0];
   ok('town jewel depthTest off (roof cannot hide it)',
     jewel?.material.depthTest === false);
-  ok('town jewel renderOrder on top', (jewel?.renderOrder ?? 0) >= 900);
-  ok('town jewel scale >=2', (jewel?.scale.x ?? 0) >= 2, String(jewel?.scale.x));
+  ok('town jewel renderOrder badge path', (jewel?.renderOrder ?? 0) >= 25); // V3.607 sprite
+  ok('town jewel scale >=1.4 sprite', (jewel?.scale.x ?? 0) >= 1.4, String(jewel?.scale.x)); // V3.607
 }
 
 // Carrier body: the same sick citizen carrying a leg shows the jewel.

@@ -5,6 +5,7 @@ import {
   disposeMergedGeometries,
 } from './mergeStatic';
 import { visualRandom, CHILD_GARDEN_PLAY_CHANCE } from './visualRng';
+import { makeJewelSprite } from './jewelSprite';
 import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
   CAMP_CAPACITY,
@@ -6459,35 +6460,25 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
       const marker = new THREE.Group();
       marker.userData.agentId = markerAgentId;
-      if (kind === 'ill2' || kind === 'ill1') {
-        // V3.501: jewel, never crossed bars (gold + flash seen
-        // live above a citizen at the mosque, Instinct V3.497).
-        const mat =
-          kind === 'ill2' ? this.markerIllMatA : this.markerIllMatB;
-        const jewel = new THREE.Mesh(this.markerJewelGeo, mat);
-        jewel.name = 'illnessJewel';
-        jewel.scale.setScalar(2.2);
-        jewel.renderOrder = 999;
-        jewel.frustumCulled = false;
-        jewel.userData.agentId = markerAgentId;
-        marker.add(jewel);
-      } else {
-        const jewel = new THREE.Mesh(
-          this.markerJewelGeo,
-          kind === 'moodGood' ? this.markerMoodGoodMat : this.markerMoodLowMat
-        );
-        jewel.name = 'statusJewel';
-        jewel.renderOrder = 999;
-        jewel.frustumCulled = false;
-        jewel.userData.agentId = markerAgentId;
-        marker.add(jewel);
-      }
+      // V3.501: jewel, never crossed bars. V3.607: camera-facing
+      // sprite on the proven alert-badge path — the mesh jewel was
+      // scene-graph-present yet never read live (Instinct V3.606).
+      const jewel = makeJewelSprite(
+        kind === 'ill2' ? 0xc0392b
+          : kind === 'ill1' ? 0xff5722
+            : kind === 'moodGood' ? 0xe8c547 : 0x5d6d7e,
+        kind === 'ill2' || kind === 'ill1' ? 1.6 : 1.1
+      );
+      jewel.name =
+        kind === 'ill2' || kind === 'ill1' ? 'illnessJewel' : 'statusJewel';
+      jewel.userData.agentId = markerAgentId;
+      marker.add(jewel);
       a.group.add(marker);
       a.statusMarker = marker;
       a.statusMarkerKind = kind;
     }
     a.statusMarker.visible = true;
-    const baseY = a.role === 'child' ? 1.62 : 2.48;
+    const baseY = a.role === 'child' ? 2.2 : 3.15;
     a.statusMarker.position.y =
       baseY + Math.sin(a.walkPhase * 0.5 + markerAgentId) * 0.04;
     a.statusMarker.rotation.y = a.walkPhase * 0.3;

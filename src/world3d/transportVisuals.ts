@@ -11,6 +11,7 @@ import {
   computeStreetPath, isPointOnBridgeDeck, type StreetGrid,
 } from './streetPathing';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
+import { makeJewelSprite } from './jewelSprite';
 
 /**
  * V5 Prompt 7 (E3 visual): goods in transit are VISIBLE in the world.
@@ -77,7 +78,7 @@ interface ActiveVisual {
   phase?: TransportJob['phase'];
   sack: THREE.Object3D;
   /** V3.598: illness jewel — carrier body IS the citizen. */
-  jewel: THREE.Mesh;
+  jewel: THREE.Sprite;
   legL: THREE.Mesh;
   legR: THREE.Mesh;
   /** Layout fingerprint the points were built under. */
@@ -302,11 +303,11 @@ export class TransportVisualsManager {
 
   /** V3.598: same illness-stage law as the town body (health.ts). */
   private syncCarrierJewel(
-    jewel: THREE.Mesh, citizen: Citizen, totalMonths: number
+    jewel: THREE.Sprite, citizen: Citizen, totalMonths: number
   ): void {
     const stage = getIllnessWorldBehaviour(citizen, totalMonths).stage;
     jewel.visible = stage >= 1;
-    jewel.material = stage >= 2 ? this.jewelMatA : this.jewelMatB;
+    jewel.material.color.setHex(stage >= 2 ? 0xc0392b : 0xff5722);
   }
 
   sync(
@@ -451,12 +452,10 @@ export class TransportVisualsManager {
       const legR = new THREE.Mesh(legGeo, cloth);
       legR.position.set(0.1, -0.42, 0);
       group.add(legL, legR);
-      const jewel = new THREE.Mesh(this.jewelGeo, this.jewelMatB);
+      // V3.607: sprite jewel on the proven alert-badge path.
+      const jewel = makeJewelSprite(0xff5722, 1.6);
       jewel.name = 'illnessJewel';
-      jewel.scale.setScalar(1.4);
-      jewel.position.y = 0.98;
-      jewel.renderOrder = 999;
-      jewel.frustumCulled = false;
+      jewel.position.y = 1.55;
       jewel.visible = false;
       group.add(jewel);
       this.syncCarrierJewel(jewel, citizen, totalMonths);
