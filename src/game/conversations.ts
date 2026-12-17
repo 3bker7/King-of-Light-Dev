@@ -161,7 +161,9 @@ function chooseTopicFact(
     }
   }
   for (const cube of ctx.cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.585: a degraded stopped workplace hires nobody (staffing
+    // V3.576) — its empty seat is no real vacancy to talk about.
+    if (cube.owner !== 'player' || cube.degraded) continue;
     const slotThemes: Array<ThemeId | null> = [cube.themeId, cube.secondThemeId];
     for (let slot = 0; slot < 2; slot++) {
       const themeId = slotThemes[slot];
