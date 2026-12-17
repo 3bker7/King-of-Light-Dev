@@ -100,6 +100,8 @@ import { derivedBuildCost } from './pricing';
 import {
   capPopulationForHydrate,
   cleanAmount,
+  cleanClaimInstant,
+  CLAIM_CLOCK_SKEW_MS,
   cleanCounter,
   cleanDayAndMonths,
   cleanDiamondCredit,
@@ -1994,16 +1996,10 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     visaHistory: Array.isArray(saved.visaHistory)
       ? saved.visaHistory.slice(-40)
       : [],
-    lastMarketClaimAt:
-      typeof saved.lastMarketClaimAt === 'number' &&
-      Number.isFinite(saved.lastMarketClaimAt)
-        ? saved.lastMarketClaimAt
-        : undefined,
-    lastEmbassyPaymentAt:
-      typeof saved.lastEmbassyPaymentAt === 'number' &&
-      Number.isFinite(saved.lastEmbassyPaymentAt)
-        ? saved.lastEmbassyPaymentAt
-        : undefined,
+    // V3.476: claim replay guards bounded — a forged far-future
+    // guard locked every later collection out forever.
+    lastMarketClaimAt: cleanClaimInstant(saved.lastMarketClaimAt),
+    lastEmbassyPaymentAt: cleanClaimInstant(saved.lastEmbassyPaymentAt),
     // V3.460: pending import units revive only with the paid sink
     // beside them — forged units with no sink invent no purchase.
     lastImportedFoodUnits:
@@ -7326,7 +7322,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (amountSilver <= 0) return state;
       if (
         typeof action.claimUpdatedAt !== 'number' ||
-        !Number.isFinite(action.claimUpdatedAt)
+        !Number.isFinite(action.claimUpdatedAt) ||
+        // V3.476: a forged future stamp must not poison the guard.
+        action.claimUpdatedAt > Date.now() + CLAIM_CLOCK_SKEW_MS
       ) {
         return state;
       }
@@ -7448,7 +7446,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (amount <= 0) return state;
       if (
         typeof action.claimUpdatedAt !== 'number' ||
-        !Number.isFinite(action.claimUpdatedAt)
+        !Number.isFinite(action.claimUpdatedAt) ||
+        // V3.476: a forged future stamp must not poison the guard.
+        action.claimUpdatedAt > Date.now() + CLAIM_CLOCK_SKEW_MS
       ) {
         return state;
       }

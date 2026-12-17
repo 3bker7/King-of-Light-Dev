@@ -47,6 +47,7 @@ import {
 import {
   capPopulationForHydrate,
   cleanAmount,
+  cleanClaimInstant,
   cleanDayAndMonths,
   cleanCounter,
   cleanDiamondCredit,
@@ -422,8 +423,11 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     ...(state.embassyPlots.length > 0 ? { embassyPlots: state.embassyPlots } : {}),
     ...(state.borderOpen === false ? { borderOpen: false } : {}),
     ...(state.visaHistory && state.visaHistory.length > 0 ? { visaHistory: state.visaHistory } : {}),
-    ...(state.lastMarketClaimAt !== undefined ? { lastMarketClaimAt: state.lastMarketClaimAt } : {}),
-    ...(state.lastEmbassyPaymentAt !== undefined ? { lastEmbassyPaymentAt: state.lastEmbassyPaymentAt } : {}),
+    // V3.476: claim guards written cleaned, as hydrate reads them.
+    ...(cleanClaimInstant(state.lastMarketClaimAt) !== undefined
+      ? { lastMarketClaimAt: cleanClaimInstant(state.lastMarketClaimAt) } : {}),
+    ...(cleanClaimInstant(state.lastEmbassyPaymentAt) !== undefined
+      ? { lastEmbassyPaymentAt: cleanClaimInstant(state.lastEmbassyPaymentAt) } : {}),
     // V3.460: the pending citizen food import crosses a reload
     // with the sink that paid for it — written only while pending.
     ...(cleanCounter(state.lastImportedFoodUnits, 1_000_000) > 0
@@ -2664,6 +2668,9 @@ export function simulateOfflineProgress(
     ...(sanitizeHotelGuestsOnHydrate(saved.hotelGuests).length > 0
       ? { hotelGuests: sanitizeHotelGuestsOnHydrate(saved.hotelGuests) }
       : {}),
+    // V3.476: claim guards cross absence cleaned, never as a lock.
+    lastMarketClaimAt: cleanClaimInstant(saved.lastMarketClaimAt),
+    lastEmbassyPaymentAt: cleanClaimInstant(saved.lastEmbassyPaymentAt),
     treasurySilver: nextTreasurySilver,
     lastPayroll: nextLastPayroll,
     dailyShopGold: 0,

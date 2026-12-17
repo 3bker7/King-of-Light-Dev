@@ -283,6 +283,20 @@ export function cleanPromoInstant(v: unknown, now: number = Date.now()): number 
   return v <= cap ? Math.trunc(v) : undefined;
 }
 
+/** V3.476: market/embassy claim replay guards are stamped with
+ *  Date.now() by the collect paths, so no honest guard sits in the
+ *  future beyond device clock skew. A forged far-future guard
+ *  (1e15) loaded as a lock no real claim could ever beat — every
+ *  later collection refused forever. Beyond now + skew it is
+ *  dropped; the server transaction already zeroed the pending
+ *  amount, so dropping a forged guard mints nothing. */
+export const CLAIM_CLOCK_SKEW_MS = 7 * 86400000;
+
+export function cleanClaimInstant(v: unknown, now: number = Date.now()): number | undefined {
+  if (!isFiniteNumber(v) || v <= 0) return undefined;
+  return v <= now + CLAIM_CLOCK_SKEW_MS ? Math.trunc(v) : undefined;
+}
+
 /** V3.457: temporary skin grants — known packages only, expiry null
  *  (permanent record) or a positive finite instant; anything else
  *  is dropped, never upgraded to permanent. */
