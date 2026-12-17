@@ -28,7 +28,7 @@ function resourceName(r: ResourceKey | ChainResourceKey): string {
 }
 
 function splitDifference(difference: string): string[] {
-  const parts = difference.split(/(?=الفرق بينه وبين)/);
+  const parts = difference.split('\n');
   return parts.map((p) => p.trim()).filter((p) => p.length > 0);
 }
 
@@ -148,7 +148,7 @@ export function BuildingInfoCard({
                 {info.cycleSeconds !== null && ` كل ${info.cycleSeconds} ثانية`}
               </p>
               {info.flowNote && (
-                <p className="text-[11px] font-bold leading-5 text-[#6F5C43]">{info.flowNote}</p>
+                <p className="text-[11px] font-bold leading-5 text-[#6F5C43]">{info.flowNote.split('\n').map((l, i) => <span key={i} className="block">{l}</span>)}</p>
               )}
             </section>
           ) : (
@@ -168,7 +168,7 @@ export function BuildingInfoCard({
                 </p>
               )}
               {info.flowNote && (
-                <p className="text-[11px] font-bold leading-5 text-[#6F5C43]">{info.flowNote}</p>
+                <p className="text-[11px] font-bold leading-5 text-[#6F5C43]">{info.flowNote.split('\n').map((l, i) => <span key={i} className="block">{l}</span>)}</p>
               )}
             </section>
           )}

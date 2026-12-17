@@ -129,101 +129,140 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
   const gm = THEMES.grand_market;
   const self =
     id === 'shop'
-      ? `هذا ${themeName('shop')} يبيع الطعام الخام الخمسة لمواطنيك داخل مدينتك بـ${STRINGS.footprint[shop.footprint]} و${shop.cost} ذهب و${shop.workers} عامل`
+      ? [`${themeName('shop')}: يبيع الطعام الخام الخمسة لمواطنيك.`,
+         `${STRINGS.footprint[shop.footprint]} — ${shop.cost} ذهب، ${shop.workers} عامل.`]
       : id === 'grand_market'
-        ? `هذا ${themeName('grand_market')} يبيع الطعام الخام الخمسة أيضاً، لكنه أكبر: ${STRINGS.footprint[gm.footprint]} و${gm.cost} ذهب و${gm.workers} عمال، وهو وحده الذي يرفع أسعار بيعك في البورصة +${pct(GRAND_MARKET_SELL_BONUS)}%`
-        : `هذا ${themeName('trade_office')} لا يبيع طعاماً أصلاً: مكتبه يخفّض أسعار شرائك في البورصة ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%`;
+        ? [`${themeName('grand_market')}: يبيع الطعام الخام الخمسة، أكبر.`,
+           `${STRINGS.footprint[gm.footprint]} — ${gm.cost} ذهب، ${gm.workers} عمال.`,
+           `وحده يرفع أسعار بيعك بالبورصة +${pct(GRAND_MARKET_SELL_BONUS)}%.`]
+        : [`${themeName('trade_office')}: لا يبيع طعامًا أصلًا.`,
+           `يخفّض أسعار شرائك بالبورصة ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`];
   const vsBuilding =
     id === 'shop'
-      ? `${themeName('grand_market')} أكبر وأغلى (${gm.cost} ذهب و${gm.workers} عمال وقطعة أرض كاملة مقابل ${shop.cost} ذهب وعامل واحد ونصف قطعة أرض هنا)، وهو وحده الذي يرفع أسعار بيعك في البورصة +${pct(GRAND_MARKET_SELL_BONUS)}% — أما بيع الطعام الخام للمواطنين فمتطابق بينهما، وترفيههما واحد (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) لا يتضاعف ببنائهما معاً.`
+      ? [`${themeName('grand_market')} أكبر: ${gm.cost} ذهب، ${gm.workers} عمال، قطعة كاملة.`,
+         `هنا: ${shop.cost} ذهب، عامل، نصف قطعة.`,
+         `السوق وحده يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
+         `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) متطابقان، لا يتضاعفان.`]
       : id === 'grand_market'
-        ? `${themeName('shop')} أصغر وأرخص (${shop.cost} ذهب وعامل واحد ونصف قطعة أرض مقابل ${gm.cost} ذهب و${gm.workers} عمال وقطعة أرض كاملة هنا) ويبيع الطعام الخام نفسه، لكنه لا يرفع أسعار بيعك في البورصة — هذه ميزة سوق المدينة وحده، وترفيههما واحد (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) لا يتضاعف ببنائهما معاً.`
-        : `${themeName('grand_market')} يرفع أسعار بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%، أما مكتب التجارة فيخفّض أسعار شرائك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}% — الأول يجعلك تبيع أغلى، والثاني يجعلك تشتري أرخص، ولا يغني أحدهما عن الآخر.`;
-  const vsWorldMarket =
-    'السوق العالمي ليس مبنى أصلاً: شاشة تتاجر فيها مع ممالك لاعبين حقيقيين آخرين، بينما هذا مبنى تبنيه في مدينتك.';
-  const vsBourse =
-    'البورصة ليست مبنى أيضاً: شاشة تبيع فيها من مخزنك وتشتري بأسعار اليوم، بينما هذا مبنى يعمل داخل مدينتك.';
-  const vsBakery =
-    id === 'shop'
-      ? ` ${themeName('bakery')} يصنع الخبز ويبيعه، أما هذا المحل فيبيع الطعام الخام الخمسة ولا يصنع شيئاً.`
-      : '';
-  return `${self}. الفرق بينه وبين ${themeName('grand_market') === themeName(id) ? themeName('shop') : themeName('grand_market')}: ${vsBuilding} الفرق بينه وبين السوق العالمي: ${vsWorldMarket} الفرق بينه وبين البورصة: ${vsBourse}${vsBakery}`;
+        ? [`${themeName('shop')} أصغر: ${shop.cost} ذهب، عامل، نصف قطعة.`,
+           `هنا: ${gm.cost} ذهب، ${gm.workers} عمال، قطعة كاملة.`,
+           'المحل لا يرفع أسعار بيعك بالبورصة.',
+           `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) متطابقان، لا يتضاعفان.`]
+        : [`${themeName('grand_market')} يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
+           `مكتب التجارة يخفّض شراءك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`,
+           'تبيع أغلى هناك، تشتري أرخص هنا.'];
+  const lines = [
+    ...self,
+    ...vsBuilding,
+    'السوق العالمي شاشة مع لاعبين، ليس مبنى.',
+    'البورصة شاشة أسعار اليوم، ليست مبنى.',
+  ];
+  if (id === 'shop') {
+    lines.push(`${themeName('bakery')} يصنع الخبز ويبيعه.`);
+    lines.push('هذا المحل يبيع الخام، لا يصنع شيئًا.');
+  }
+  return lines.join('\n');
 }
 
 function differenceFor(id: ThemeId): string | null {
+  const L = (...lines: string[]) => lines.join('\n');
   switch (id) {
     case 'shop':
     case 'grand_market':
     case 'trade_office':
       return tradeDifferences(id);
     case 'bakery':
-      return `الفرق بينه وبين ${themeName('shop')}: المخبز يصنع الخبز (${THEMES.bakery.outputAmount} خبز كل ${THEMES.bakery.cycleSeconds} ثانية من الدقيق والمياه) ويبيعه، أما المحل التجاري فيبيع الطعام الخام الخمسة ولا يصنع شيئاً. الفرق بينه وبين ${themeName('mill')}: الطاحونة تصنع الدقيق الذي يخبزه المخبز — بلا طاحونة لا دقيق، وبلا مخبز لا خبز.`;
+      return L(
+        `المخبز: ${THEMES.bakery.outputAmount} خبز كل ${THEMES.bakery.cycleSeconds} ثانية، من دقيق ومياه.`,
+        `${themeName('shop')} يبيع الخام الخمسة، لا يصنع.`,
+        `${themeName('mill')} تصنع الدقيق الذي يخبزه المخبز.`,
+        'بلا طاحونة لا دقيق، بلا مخبز لا خبز.',
+      );
     case 'mill':
-      return `الفرق بينه وبين ${themeName('bakery')}: الطاحونة تطحن ${THEMES.mill.inputs?.[0]?.amount} قمح إلى ${THEMES.mill.outputAmount} دقيق كل ${THEMES.mill.cycleSeconds} ثانية، والمخبز يخبز ذلك الدقيق إلى خبز — الطاحونة تجهّز المادة، والمخبز يصنع الطعام.`;
+      return L(
+        `الطاحونة: ${THEMES.mill.inputs?.[0]?.amount} قمح ← ${THEMES.mill.outputAmount} دقيق كل ${THEMES.mill.cycleSeconds} ثانية.`,
+        'المخبز يخبز الدقيق خبزًا.',
+        'الطاحونة تجهّز المادة، المخبز يصنع الطعام.',
+      );
     case 'clothing_shop':
-      return `الفرق بينه وبين ${themeName('shop')}: المحل التجاري يبيع الطعام الخام الخمسة، أما محل الملابس فيبيع الملابس والأحذية التي يرتديها المواطنون — لا يبيع طعاماً، ولا يبيع المحل التجاري ملابس.`;
+      return L(
+        `${themeName('shop')} يبيع الطعام الخام الخمسة.`,
+        'محل الملابس يبيع ملابس وأحذية المواطنين.',
+        'لا طعام هنا، لا ملابس هناك.',
+      );
     case 'wheat_farm':
-      return `الفرق بينها وبين ${themeName('farm')}: مزرعة القمح تنتج قمحاً يذهب إلى الطاحونة ليصير دقيقاً ثم خبزاً، أما مزرعة الخضروات فتنتج خضروات يأكلها المواطنون مباشرة — الأولى بداية سلسلة الخبز، والثانية طعام جاهز.`;
+      return L(
+        'القمح يذهب للطاحونة ثم خبزًا.',
+        `${themeName('farm')} تنتج خضروات تؤكل مباشرة.`,
+        'هذه بداية سلسلة الخبز.',
+      );
     case 'farm':
-      return `الفرق بينها وبين ${themeName('wheat_farm')}: مزرعة الخضروات تنتج خضروات يأكلها المواطنون مباشرة، أما مزرعة القمح فتنتج قمحاً لا يؤكل قبل طحنه في الطاحونة وخبزه في المخبز.`;
+      return L(
+        'الخضروات تؤكل مباشرة.',
+        `${themeName('wheat_farm')} تنتج قمحًا يُطحن ثم يُخبز.`,
+      );
     case 'cotton_farm':
-      return `الفرق بينها وبين ${themeName('flax_farm')}: المحصولان يذهبان إلى ورشة النسيج ليصيرا قماشاً واحداً، لكن الكتان أسرع (${THEMES.flax_farm.cycleSeconds} ثانية مقابل ${THEMES.cotton_farm.cycleSeconds} ثانية) بنفس الإنتاج (${THEMES.cotton_farm.outputAmount}) — القطن أبطأ، والكتان أسرع وأرخص للوحدة.`;
     case 'flax_farm':
-      return `الفرق بينها وبين ${themeName('cotton_farm')}: الكتان أسرع (${THEMES.flax_farm.cycleSeconds} ثانية مقابل ${THEMES.cotton_farm.cycleSeconds} ثانية) بنفس الإنتاج (${THEMES.flax_farm.outputAmount}) ويصير القماش نفسه في ورشة النسيج — القطن أبطأ، والكتان أسرع وأرخص للوحدة.`;
-    case 'blacksmith': {
-      // Three tool channels, all from live recipes: the smith works
-      // iron only (CHAIN_RECIPES warehouse input), the carpenter wood
-      // only, the general workshop iron + wood (THEMES.inputs).
-      const smithIron = CHAIN_RECIPES.blacksmith?.warehouseInputs?.[0]?.amount ?? 1;
-      const carpWood = CHAIN_RECIPES.carpenter?.warehouseInputs?.[0]?.amount ?? 2;
-      const b = THEMES.blacksmith;
-      const c = THEMES.carpenter;
-      const w = THEMES.workshop;
-      return `الفرق بينها وبين ${themeName('carpenter')} و${themeName('workshop')}: ثلاث قنوات لصنع الأدوات — الحدّاد يعمل الحديد وحده (${smithIron} حديد ← ${b.outputAmount} أداة كل ${b.cycleSeconds} ثانية ولا يلمس الخشب أبداً)، والمنجرة تعمل الخشب وحده (${carpWood} خشب ← ${c.outputAmount} أداة كل ${c.cycleSeconds} ثانية)، والورشة العامة تجمع الحديد والخشب معاً (${w.outputAmount} أداة كل ${w.cycleSeconds} ثانية).`;
-    }
-    case 'carpenter': {
-      const smithIron = CHAIN_RECIPES.blacksmith?.warehouseInputs?.[0]?.amount ?? 1;
-      const carpWood = CHAIN_RECIPES.carpenter?.warehouseInputs?.[0]?.amount ?? 2;
-      const b = THEMES.blacksmith;
-      const c = THEMES.carpenter;
-      const w = THEMES.workshop;
-      return `الفرق بينها وبين ${themeName('blacksmith')} و${themeName('workshop')}: ثلاث قنوات لصنع الأدوات — المنجرة تعمل الخشب وحده (${carpWood} خشب ← ${c.outputAmount} أداة كل ${c.cycleSeconds} ثانية ولا تلمس الحديد أبداً)، والحدّاد يعمل الحديد وحده (${smithIron} حديد ← ${b.outputAmount} أداة كل ${b.cycleSeconds} ثانية)، والورشة العامة تجمع الحديد والخشب معاً (${w.outputAmount} أداة كل ${w.cycleSeconds} ثانية).`;
-    }
+      return L(
+        `${themeName('cotton_farm')} و${themeName('flax_farm')}: قماش واحد بالنسيج.`,
+        `الكتان أسرع: ${THEMES.flax_farm.cycleSeconds} مقابل ${THEMES.cotton_farm.cycleSeconds} ثانية.`,
+        `الإنتاج نفسه: ${THEMES.cotton_farm.outputAmount}.`,
+        'القطن أبطأ، الكتان أرخص للوحدة.',
+      );
+    case 'blacksmith':
+    case 'carpenter':
     case 'workshop': {
       const smithIron = CHAIN_RECIPES.blacksmith?.warehouseInputs?.[0]?.amount ?? 1;
       const carpWood = CHAIN_RECIPES.carpenter?.warehouseInputs?.[0]?.amount ?? 2;
       const b = THEMES.blacksmith;
       const c = THEMES.carpenter;
       const w = THEMES.workshop;
-      return `الفرق بينها وبين ${themeName('blacksmith')} و${themeName('carpenter')}: ثلاث قنوات لصنع الأدوات — الورشة العامة تجمع الحديد والخشب معاً (${w.outputAmount} أداة كل ${w.cycleSeconds} ثانية)، والحدّاد يعمل الحديد وحده (${smithIron} حديد ← ${b.outputAmount} أداة كل ${b.cycleSeconds} ثانية)، والمنجرة تعمل الخشب وحده (${carpWood} خشب ← ${c.outputAmount} أداة كل ${c.cycleSeconds} ثانية).`;
+      return L(
+        'ثلاث قنوات لصنع الأدوات.',
+        `${themeName('blacksmith')} حديد فقط: ${smithIron} ← ${b.outputAmount} أداة كل ${b.cycleSeconds} ثانية.`,
+        `${themeName('carpenter')} خشب فقط: ${carpWood} ← ${c.outputAmount} أداة كل ${c.cycleSeconds} ثانية.`,
+        `${themeName('workshop')} حديد وخشب: ${w.outputAmount} أداة كل ${w.cycleSeconds} ثانية.`,
+      );
     }
     case 'restaurant':
-      return `الفرق بينه وبين ${themeName('cafe')}: المطعم يطبخ وجبات (${THEMES.restaurant.outputAmount} وجبة كل ${THEMES.restaurant.cycleSeconds} ثانية من الخبز واللحم والمياه) يأكلها المواطنون، أما المقهى فيحضّر مشروبات (${THEMES.cafe.outputAmount} مشروب كل ${THEMES.cafe.cycleSeconds} ثانية من الخضروات والمياه) — طعام مشبِع مقابل مشروب.`;
     case 'cafe':
-      return `الفرق بينه وبين ${themeName('restaurant')}: المقهى يحضّر مشروبات (${THEMES.cafe.outputAmount} مشروب كل ${THEMES.cafe.cycleSeconds} ثانية من الخضروات والمياه)، أما المطعم فيطبخ وجبات (${THEMES.restaurant.outputAmount} وجبة كل ${THEMES.restaurant.cycleSeconds} ثانية من الخبز واللحم والمياه) يأكلها المواطنون — مشروب مقابل طعام مشبِع.`;
+      return L(
+        `المطعم: ${THEMES.restaurant.outputAmount} وجبة كل ${THEMES.restaurant.cycleSeconds} ثانية، خبز ولحم ومياه.`,
+        `المقهى: ${THEMES.cafe.outputAmount} مشروب كل ${THEMES.cafe.cycleSeconds} ثانية، خضروات ومياه.`,
+        'طعام مشبِع مقابل مشروب.',
+      );
     case 'house':
-      return `الفرق بينه وبين ${themeName('hotel')}: البيت يؤوي ${HOUSE_CAPACITY} من سكان مملكتك إقامة دائمة، أما الفندق فيؤوي ${THEMES.hotel.shelters ?? 0} إقامة مؤقتة لحد ما يلاقوا بيت دائم.`;
     case 'hotel':
-      return `الفرق بينه وبين ${themeName('house')}: الفندق يؤوي ${THEMES.hotel.shelters ?? 0} إقامة مؤقتة لحد ما يلاقوا بيت دائم، أما البيت فيؤوي ${HOUSE_CAPACITY} من سكان مملكتك إقامة دائمة.`;
+      return L(
+        `البيت يؤوي ${HOUSE_CAPACITY} إقامة دائمة.`,
+        `الفندق يؤوي ${THEMES.hotel.shelters ?? 0} إقامة مؤقتة.`,
+      );
     case 'mosque':
-      return `الفرق بينه وبين ${themeName('theater')}: كلاهما يمنح +${ENTERTAINMENT_MOSQUE_BONUS} للحياة اليومية، ونقاط المسجد لوجود مسجد قائم مش لعدد حضور الصلاة، والمسجد بلا عمال والصلاة فيه لمن يختارهم المحرك من المؤهلين وبسعته، أما المسرح فيحتاج ${THEMES.theater.workers} عمال.`;
     case 'theater':
-      return `الفرق بينه وبين ${themeName('mosque')}: كلاهما يمنح +${ENTERTAINMENT_THEATER_BONUS} للحياة اليومية، لكن المسرح يحتاج ${THEMES.theater.workers} عمال، أما المسجد فبلا عمال ونقاطه لوجود مسجد قائم مش لعدد حضور الصلاة، والصلاة فيه لمن يختارهم المحرك من المؤهلين وبسعته.`;
+      return L(
+        `كلاهما +${ENTERTAINMENT_MOSQUE_BONUS} للحياة اليومية.`,
+        'نقاط المسجد لوجوده، لا لعدد الحضور.',
+        `المسجد بلا عمال، المسرح ${THEMES.theater.workers} عمال.`,
+        'الصلاة للمؤهلين المختارين وبسعة المسجد.',
+      );
     case 'iron_mine':
     case 'copper_mine':
     case 'gold_mine':
     case 'gem_mine': {
       const mines = ['iron_mine', 'copper_mine', 'gold_mine', 'gem_mine'] as const;
-      const others = mines
-        .filter((m) => m !== id)
-        .map((m) => `${themeName(m)} (${resName(THEMES[m].outputResource ?? 'iron')})`)
-        .join('، ');
-      return `الفرق بينه وبين المناجم الصخرية الأخرى: كلها تُبنى على الأرض الصخرية فقط، لكن هذا ينتج ${resName(THEMES[id].outputResource ?? 'iron')} (${THEMES[id].outputAmount} كل ${THEMES[id].cycleSeconds} ثانية) — أما ${others}.`;
+      const others = mines.filter((m) => m !== id);
+      return L(
+        'المناجم على الأرض الصخرية فقط.',
+        `هذا ينتج ${resName(THEMES[id].outputResource ?? 'iron')}: ${THEMES[id].outputAmount} كل ${THEMES[id].cycleSeconds} ثانية.`,
+        ...others.map((m) => `${themeName(m)} ينتج ${resName(THEMES[m].outputResource ?? 'iron')}.`),
+      );
     }
     case 'weaver':
-      return `الفرق بينها وبين ${themeName('tannery')}: ورشة النسيج تنسج القطن أو الكتان إلى قماش للملابس، أما الدباغة فتدبغ الجلد الخام إلى جلد مدبوغ للأحذية — قماش للثياب مقابل جلد للأحذية.`;
     case 'tannery':
-      return `الفرق بينها وبين ${themeName('weaver')}: الدباغة تدبغ الجلد الخام (من ذبح المرعى) إلى جلد مدبوغ للأحذية، أما ورشة النسيج فتنسج القطن أو الكتان إلى قماش للملابس — جلد للأحذية مقابل قماش للثياب.`;
+      return L(
+        'النسيج: قطن أو كتان ← قماش للملابس.',
+        'الدباغة: جلد خام ← جلد للأحذية.',
+      );
     default:
       return null;
   }
@@ -233,22 +272,22 @@ function kingdomEffectsFor(id: ThemeId): string[] {
   switch (id) {
     case 'grand_market':
       return [
-        `يرفع أسعار بيعك في البورصة +${pct(GRAND_MARKET_SELL_BONUS)}% طالما قائم في مدينتك.`,
+        `يرفع أسعار بيعك بالبورصة +${pct(GRAND_MARKET_SELL_BONUS)}% ما دام قائمًا.`,
       ];
     case 'trade_office':
       return [
-        `يخفّض أسعار شرائك في البورصة ${pct(TRADE_OFFICE_BUY_DISCOUNT)}% طالما قائم في مدينتك.`,
+        `يخفّض أسعار شرائك بالبورصة ${pct(TRADE_OFFICE_BUY_DISCOUNT)}% ما دام قائمًا.`,
       ];
     case 'school':
       return [
-        `يسرّع نمو السمعة الإيجابية ×${SCHOOL_REPUTATION_MULTIPLIER} طالما قائمة.`,
-        'تعلّم الأطفال من 6 إلى 13 سنة فيرفع ذكاءهم ومهارتهم كل شهر طالما قائمة.',
+        `يسرّع نمو السمعة ×${SCHOOL_REPUTATION_MULTIPLIER} ما دامت قائمة.`,
+        'تعلّم أطفال 6–13: ذكاء ومهارة شهريًا.',
       ];
     case 'clinic':
       return [
-        `تعالج حتى ${CLINIC_PATIENTS_PER_MONTH} مريضاً كل شهر في كل عيادة مشغّلة، بمخزون دواء ${CLINIC_MEDICINE_CAPACITY} وحدة.`,
-        `تقلّص خسارة السكان عند تراجع الأحوال من ${POPULATION_CHANGE_STEP} إلى ${Math.floor(POPULATION_CHANGE_STEP / 2)} كل شهر.`,
-        'ترفع صحة كل مواطن شهرياً طالما قائمة.',
+        `تعالج ${CLINIC_PATIENTS_PER_MONTH} مريضًا شهريًا، دواء ${CLINIC_MEDICINE_CAPACITY} وحدة.`,
+        `خسارة السكان عند التراجع: ${POPULATION_CHANGE_STEP} ← ${Math.floor(POPULATION_CHANGE_STEP / 2)} شهريًا.`,
+        'ترفع صحة المواطنين شهريًا.',
       ];
     default:
       return [];
@@ -279,12 +318,12 @@ export function getBuildingInfo(themeId: ThemeId): BuildingInfo | null {
     }
     output = { resource: recipe.outputResource, amount: recipe.outputAmount };
     if (themeId === 'weaver') {
-      flowNote = `يقبل القطن أو الكتان: ${recipe.inputAmount} ${resName(recipe.inputResource ?? 'cotton')} أو ${recipe.altInputAmount} ${resName(recipe.altInputResource ?? 'flax')} إلى ${recipe.outputAmount} ${resName(recipe.outputResource)} — القماش واحد في الحالتين.`;
+      flowNote = `${recipe.inputAmount} ${resName(recipe.inputResource ?? 'cotton')} أو ${recipe.altInputAmount} ${resName(recipe.altInputResource ?? 'flax')} ← ${recipe.outputAmount} ${resName(recipe.outputResource)}.\nالقماش واحد في الحالتين.`;
     }
     if (themeId === 'restaurant' && recipe.storeMeatChoice) {
       // The meat is a store choice, not a fixed recipe input: 1 meat
       // (lamb or beef, whichever the restaurant's store holds).
-      flowNote = `واللحم: ${recipe.storeMeatChoice} لحم (غنم أو بقر، حسب ما في مخزن المطعم) مع كل دورة.`;
+      flowNote = `+ ${recipe.storeMeatChoice} لحم كل دورة، غنم أو بقر.`;
     }
   } else {
     inputs = (def.inputs ?? []).map((i) => ({ resource: i.resource, amount: i.amount }));
@@ -295,9 +334,11 @@ export function getBuildingInfo(themeId: ThemeId): BuildingInfo | null {
   if (themeId === 'pasture') {
     const sheep = PASTURE_SPECS.sheep;
     const cattle = PASTURE_SPECS.cattle;
-    flowNote =
-      `قطيع الأغنام (الافتراضي): ${sheep.inputCrops} خضروات ← ${sheep.outputAmount} ${resName(sheep.outputResource)} كل ${sheep.cycleSeconds} ثانية + ${sheep.hidePerCycle} جلد خام. ` +
-      `قطيع الأبقار (تختاره عند البناء): ${cattle.inputCrops} خضروات ← ${cattle.outputAmount} ${resName(cattle.outputResource)} كل ${cattle.cycleSeconds} ثانية + ${cattle.hidePerCycle} جلد خام.`;
+flowNote =
+      `أغنام: ${sheep.inputCrops} خضروات ← ${sheep.outputAmount} ${resName(sheep.outputResource)} كل ${sheep.cycleSeconds} ثانية.\n` +
+      `+ ${sheep.hidePerCycle} جلد خام كل دورة.\n` +
+      `أبقار: ${cattle.inputCrops} خضروات ← ${cattle.outputAmount} ${resName(cattle.outputResource)} كل ${cattle.cycleSeconds} ثانية.\n` +
+      `+ ${cattle.hidePerCycle} جلد خام كل دورة.`;
   }
 
   const sells: readonly ResourceKey[] | null =
@@ -314,14 +355,14 @@ export function getBuildingInfo(themeId: ThemeId): BuildingInfo | null {
     themeId === 'sea'
       ? 'للبيوت المجاورة للبحر فقط.'
       : themeId === 'shop' || themeId === 'grand_market'
-        ? 'يكفي محل واحد أو سوق واحد — بناء الاثنين لا يضاعفها.'
+        ? 'محل أو سوق يكفي — لا يضاعفها الثاني.'
         : null;
 
   const plainNote =
     themeId === 'hotel'
-      ? 'مكان ترفيه: يستقبل المواطنين الأثرياء للإقامة ويدفعون من أموالهم مقابلها.'
+      ? 'الأثرياء يقيمون ويدفعون من أموالهم.'
       : themeId === 'garden'
-        ? 'لا يغيّر أي رقم في المملكة — متنفّس يستريح فيه السكان والأطفال في يومهم.'
+        ? 'لا يغيّر رقمًا — متنفّس للسكان والأطفال.'
         : null;
 
   const wagePerWorker = WAGE_BY_THEME[themeId] ?? 0;

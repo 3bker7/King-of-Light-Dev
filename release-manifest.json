@@ -1,6 +1,6 @@
 {
- "version": "V3.513",
- "digest": "90eeb387905aeec7797fa9eea760c60aa3385e8b23f8da25e0ea91bc16655183",
+ "version": "V3.514",
+ "digest": "8e442bdbce53fa18700aebc0757e11a13f9340bc124f37b38df5695ca277c5c7",
  "files": [
   {
    "path": "index.html",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "3aec4f12615c48243211ec03cb08b86bdf58e6e780b91bff13cff232ced6a64d"
+   "sha256": "f3b0a7de8f16746856c6af10fb620e9eccb5f56135e29ad04c5396bab7e8fa97"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -760,7 +760,7 @@
   },
   {
    "path": "src/game/buildingInfo.ts",
-   "sha256": "c17198e84208d59315b1e998d1e749de006def119db05ed646d04b44555f1eea"
+   "sha256": "696351314be770ef2c4eedb606b2ce4b8ce5ea04285ca3f7a6841b2a0964627c"
   },
   {
    "path": "src/game/businessSignals.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6bfc956542c657a84437e231f96b3ac983a7a2d5d25f7217a18cf1cb15a987ca"
+   "sha256": "384936fff1a4d53d16d626220796111855eb559a8ccba0fea46d000ee11e61ae"
   },
   {
    "path": "src/game/visas.ts",
