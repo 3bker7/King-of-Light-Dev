@@ -1,6 +1,6 @@
 {
- "version": "V3.661",
- "digest": "187ffd83437ac8e06d95d7374471fcb53887c08e93c87cf6b008614091ffb4f9",
+ "version": "V3.662",
+ "digest": "aa0c581e66de97a9f682ed81bb106ecca7cac5fcd830d69b8bf942b60610c607",
  "files": [
   {
    "path": "index.html",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6b5c25b8cf605df81d096bd87fc184df26c4e378932c64be51e255eb79369f50"
+   "sha256": "b69871209f43bf4871cafbe9de08b896fa2fa8066f869bd1142a0bd302c470f5"
   },
   {
    "path": "src/game/visas.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/wagePressure.ts",
-   "sha256": "699ce52c7576ec264f95d09c6600a3f3ad9b3d43f4a54e5df7660cf24ead8736"
+   "sha256": "0af71c0d7b00c251b0ca8a9f5b6d58b6992f96c5db74a0ac534f9f827e7be816"
   },
   {
    "path": "src/game/wageSettlement.ts",

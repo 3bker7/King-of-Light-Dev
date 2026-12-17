@@ -1,5 +1,6 @@
 import { THEMES, WAGE_BY_THEME } from './constants';
 import { computeWaitingByTheme } from './laborOffice';
+import { computeEmploymentCounts } from './workerCounts';
 import type { Citizen, Cube, ThemeId, WagePressureState } from './types';
 
 /**
@@ -154,31 +155,19 @@ export function computeWageMarket(
       ensure(themeId).seats += workers;
     }
   }
-  // V3.603: seated reads the validated registry triple in a
-  // standing building only — jobThemeId alone let a worker in a
-  // degraded stopped (or demolished) building fill a standing
-  // seat and suppress the vacancy signal. Private seats keep the
-  // D1 inclusiveness: employer match counts even when the owner
-  // record is not in this citizen list.
+  // V3.662: seated reads registered working seats only
+  // (computeEmploymentCounts.bySlot in a standing building) — a
+  // child holder, the owner's spouse, or a record naming a dead
+  // employer filled a standing seat and hid the real vacancy.
   const cubeById = new Map(cubes.map((c) => [c.id, c]));
-  const seatedBySlot = new Map<string, number>();
-  for (const c of citizens) {
-    if (c.jobCubeId === null || !c.jobThemeId) continue;
-    const cube = cubeById.get(c.jobCubeId);
+  const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
+  for (const [key, seatedCitizens] of employment.bySlot) {
+    const [cubeId, slot] = key.split(':').map(Number);
+    const cube = cubeById.get(cubeId);
     if (!cube || cube.owner !== 'player' || cube.degraded) continue;
-    const slot = c.jobSlot === 1 ? 1 : c.jobSlot === 0 ? 0 : null;
-    if (slot === null) continue;
-    const slotTheme = slot === 1 ? cube.secondThemeId : cube.themeId;
-    if (slotTheme !== c.jobThemeId) continue;
-    if (typeof cube.privateOwnerId === 'number') {
-      if (slot !== 0 || c.employerId !== cube.privateOwnerId ||
-        c.id === cube.privateOwnerId) continue;
-    } else if (c.employerId != null) continue;
-    const key = `${cube.id}:${slot}`;
-    const seated = seatedBySlot.get(key) ?? 0;
-    if (seated >= (THEMES[c.jobThemeId]?.workers ?? 0)) continue;
-    seatedBySlot.set(key, seated + 1);
-    ensure(c.jobThemeId as ThemeId).seated += 1;
+    const themeId = slot === 1 ? cube.secondThemeId : cube.themeId;
+    if (!themeId) continue;
+    ensure(themeId).seated += seatedCitizens.length;
   }
   const waiting = computeWaitingByTheme(citizens, totalMonths);
   for (const [theme, n] of Object.entries(waiting)) {
