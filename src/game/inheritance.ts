@@ -97,6 +97,7 @@ import {
   type GoldStateSlice,
 } from './goldLedger';
 import { MAX_OUTFITS_PER_CITIZEN, WEAR_MAX } from './wardrobe';
+import { workingCitizenIds } from './workerCounts';
 import type {
   AssetShareRecord,
   CemeteryState,
@@ -231,14 +232,25 @@ export function computeHeirs(
  * heir-choice rule applied to ANY shareholder, from real fields
  * only. Used through assetShares.pickShareManager.
  */
-export function shareManagerScore(c: Citizen, totalMonths: number): number {
+export function shareManagerScore(
+  c: Citizen,
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
+): number {
   const age = ageYears(c, totalMonths);
   let score = 0;
   if (age >= INHERITANCE_ADULT_AGE) score += 1000;
   score += Math.floor(c.attrs?.intelligence ?? 0);
   score += Math.floor((c.attrs?.social ?? 0) / 2);
   score += Math.max(0, Math.floor(c.opinionOfKing ?? 0));
-  if (c.jobCubeId !== null && c.jobCubeId !== undefined) score += 10;
+  // V3.618: the employed bonus reads standing workplaces only
+  // when the caller knows the cubes (every real caller does) —
+  // a seat in a degraded stopped building produces nothing and
+  // is paid no wage, so it earns no bonus, like V3.611-V3.617.
+  const employed = workingIds
+    ? workingIds.has(c.id)
+    : c.jobCubeId !== null && c.jobCubeId !== undefined;
+  if (employed) score += 10;
   score += Math.floor(age / 2);
   return score;
 }
@@ -247,7 +259,8 @@ export function shareManagerScore(c: Citizen, totalMonths: number): number {
 export function heirChoiceScore(
   heir: HeirCandidate,
   totalMonths: number,
-  eldestChildId: number | null
+  eldestChildId: number | null,
+  workingIds?: ReadonlySet<number>
 ): number {
   const c = heir.citizen;
   const age = ageYears(c, totalMonths);
@@ -256,7 +269,11 @@ export function heirChoiceScore(
   score += Math.floor(c.attrs?.intelligence ?? 0);
   score += Math.floor((c.attrs?.social ?? 0) / 2);
   score += Math.max(0, Math.floor(c.opinionOfKing ?? 0));
-  if (c.jobCubeId !== null && c.jobCubeId !== undefined) score += 10;
+  // V3.618: standing workplaces only, as in shareManagerScore.
+  const employed = workingIds
+    ? workingIds.has(c.id)
+    : c.jobCubeId !== null && c.jobCubeId !== undefined;
+  if (employed) score += 10;
   score += Math.floor(age / 2);
   if (heir.kind === 'child' && eldestChildId !== null && c.id === eldestChildId) {
     score += 25;
@@ -282,12 +299,13 @@ function eldestChildIdOf(heirs: readonly HeirCandidate[]): number | null {
 /** Ranked heirs: score desc, then earlier birthMonth, then lower id. */
 export function rankHeirs(
   heirs: readonly HeirCandidate[],
-  totalMonths: number
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
 ): HeirCandidate[] {
   const eldest = eldestChildIdOf(heirs);
   return [...heirs].sort((a, b) => {
-    const sa = heirChoiceScore(a, totalMonths, eldest);
-    const sb = heirChoiceScore(b, totalMonths, eldest);
+    const sa = heirChoiceScore(a, totalMonths, eldest, workingIds);
+    const sb = heirChoiceScore(b, totalMonths, eldest, workingIds);
     if (sb !== sa) return sb - sa;
     if (a.citizen.birthMonth !== b.citizen.birthMonth) {
       return a.citizen.birthMonth - b.citizen.birthMonth;
@@ -303,10 +321,11 @@ export function rankHeirs(
  */
 export function choosePrimaryHeir(
   heirs: readonly HeirCandidate[],
-  totalMonths: number
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
 ): HeirCandidate | null {
   if (heirs.length === 0) return null;
-  const ranked = rankHeirs(heirs, totalMonths);
+  const ranked = rankHeirs(heirs, totalMonths, workingIds);
   const child = ranked.find((h) => h.kind === 'child');
   if (child) return child;
   return (
@@ -326,16 +345,17 @@ export function choosePrimaryHeir(
  */
 export function chooseCustodian(
   heirs: readonly HeirCandidate[],
-  totalMonths: number
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
 ): HeirCandidate | null {
-  const primary = choosePrimaryHeir(heirs, totalMonths);
+  const primary = choosePrimaryHeir(heirs, totalMonths, workingIds);
   if (
     primary &&
     ageYears(primary.citizen, totalMonths) >= INHERITANCE_ADULT_AGE
   ) {
     return primary;
   }
-  const ranked = rankHeirs(heirs, totalMonths);
+  const ranked = rankHeirs(heirs, totalMonths, workingIds);
   return (
     ranked.find(
       (h) => ageYears(h.citizen, totalMonths) >= INHERITANCE_ADULT_AGE
@@ -1128,7 +1148,11 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
 
     const livingNow = [...byId.values()];
     const classicHeirs = computeHeirs(record, livingNow);
-    const primary = choosePrimaryHeir(classicHeirs, month);
+    const primary = choosePrimaryHeir(
+      classicHeirs,
+      month,
+      workingCitizenIds(m.cubes, livingNow, month)
+    );
 
     // B29: the faraid engine decides every share — exact fractions
     // over the full kinship, not the old spouse/parents/children
@@ -1320,7 +1344,12 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
         let mgr = pickShareManager(
           rec,
           byId,
-          (c) => shareManagerScore(c, month),
+          (c) =>
+            shareManagerScore(
+              c,
+              month,
+              workingCitizenIds(m.cubes, [...byId.values()], month)
+            ),
           month
         );
         if (
@@ -1626,7 +1655,12 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
     if (cube.privateOwnerId !== null && cube.privateOwnerId !== undefined) {
       continue;
     }
-    const mgr = pickShareManager(rec, byId, (c) => shareManagerScore(c, month), month);
+    const mgr = pickShareManager(rec, byId, (c) =>
+        shareManagerScore(
+          c,
+          month,
+          workingCitizenIds(m.cubes, [...byId.values()], month)
+        ), month);
     if (mgr === null) continue;
     rec.managerId = mgr;
     m.cubes = m.cubes.map((c) =>

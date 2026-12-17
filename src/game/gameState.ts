@@ -196,7 +196,7 @@ import {
   sanitizePersonalGoalState,
 } from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
-import { countWorkingCitizens } from './workerCounts';
+import { countWorkingCitizens, workingCitizenIds } from './workerCounts';
 import { computeCitizenMood } from './decisions';
 import { runHousingOffice } from './housingOffice';
 import {
@@ -6254,7 +6254,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         const res = acceptShareOffer(
           slice,
           { offerId: action.offerId, buyerId: action.buyerId, month: state.totalMonths },
-          (c) => shareManagerScore(c, state.totalMonths)
+          (c) =>
+            shareManagerScore(
+              c,
+              state.totalMonths,
+              workingCitizenIds(state.cubes, state.citizens, state.totalMonths)
+            )
         );
         ok = res.ok;
         if (res.ok) {
