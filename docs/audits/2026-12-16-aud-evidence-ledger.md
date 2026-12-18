@@ -106,3 +106,13 @@ corrected, no logic change; embassy overlay now preserves explicit
 line breaks in request-view lines and refusal/error reasons so
 assembled lines stay under the under-12-words law. Guard v3926.
 No economy numbers changed.
+
+V3.927 (AUD-11): clothing/food limits disproven as face defects by
+execution and pinned — wear accrues only to the worn outfit (spare
+untouched), clothing spending runs only from monthly processing with
+no instant purchase call in inspector/citizen card, and a rich
+household's pantry is not raided for a poor family (own 1 unit only).
+Faces already declare literally monthly purchase with no instant
+button, no guaranteed date, wardrobe does not wear, and each family
+eats only its own stock; all lines under 12 words, rendered
+line-by-line. Guard v3927. No economy numbers changed.
