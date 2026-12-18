@@ -665,7 +665,7 @@ export function BoursePanel({
                     {entry.causes.map((cause, ci) => (
                       <div
                         key={ci}
-                        className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin"
+                        className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin whitespace-pre-line"
                       >
                         {cause}
                       </div>

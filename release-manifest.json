@@ -1,6 +1,6 @@
 {
- "version": "V3.825",
- "digest": "21cba6e667084e82bdf85e873df505a17e0c027393fce282f82d330d0553d454",
+ "version": "V3.826",
+ "digest": "4ab7b2d5043a03e107e59dab4c882fecfe721103fea7b8f783ab3d674cdc7e82",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "3a994bef868eeb1c35efd47fc3233297e2b594feac9119db6acf9e1e03b3f381"
+   "sha256": "52d06fdedac2f26323202b6448f621422fb53cfd4dcc89033920c9024d082be1"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -968,7 +968,7 @@
   },
   {
    "path": "src/game/insolvency.ts",
-   "sha256": "a072bb7419881c385ed9a3822aa5ac5f309441e735e8b0a560fe8f3cf65b955d"
+   "sha256": "f51902acc4947f61f2cf9d414a7021eca8afcde617af69cc8b70f7cd4b23f319"
   },
   {
    "path": "src/game/institutions.ts",
@@ -1092,7 +1092,7 @@
   },
   {
    "path": "src/game/marketStory.ts",
-   "sha256": "41294379fa805507768a531f319a599db3420243a5e98a45f29ce7ce39d5982e"
+   "sha256": "5d9cd8ffb51b03414a26fe9a59cb9ca1dfc317811f9dd5be00cc71a82c8bbe0e"
   },
   {
    "path": "src/game/marriageOffice.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7dd0010b519a6e9f15253a218aa49ecb5e62ecb1845903fa8c1cd73cd43a1b77"
+   "sha256": "5146927f6d77ca83af5a37152b4b3d8dcef46cea1b607fc9e86ca551189a3bb8"
   },
   {
    "path": "src/game/visas.ts",

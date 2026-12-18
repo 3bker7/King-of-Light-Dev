@@ -161,6 +161,29 @@ const STORY_KINDS: readonly MarketStoryKind[] = [
  * entry can invent neither a crash nor a bankruptcy — and even a valid
  * entry is display-only data: no decision system reads this log.
  */
+/**
+ * V3.826: old saves carry the liquidation unsold cause joined on one
+ * line with raw English resource keys. Rebuild it from its own saved
+ * amounts/keys into Arabic short lines; unknown keys are declared,
+ * never shown raw, and unparsable text is left exactly as saved.
+ */
+function rebuildUnsoldCauseAr(cause: string): string {
+  const prefix = 'بضاعة لم تُبع وبقيت للإنقاذ: ';
+  if (!cause.startsWith(prefix) || cause.includes('\n')) return cause;
+  const names = STRINGS.resources as Record<string, string>;
+  const extra: Record<string, string> = { meal: 'وجبة', drink: 'مشروب' };
+  const parts = cause.slice(prefix.length).split('، ');
+  const lines: string[] = [];
+  for (const part of parts) {
+    const m = /^(\d+(?:\.\d+)?) (\S+)$/.exec(part.trim());
+    if (!m) return cause;
+    lines.push(
+      `${m[1]} ${names[m[2]] ?? extra[m[2]] ?? 'سلعة غير معروفة'}`
+    );
+  }
+  return ['بضاعة لم تُبع وبقيت للإنقاذ:', ...lines].join('\n');
+}
+
 export function sanitizeMarketStoryOnHydrate(raw: unknown): MarketStoryEntry[] {
   if (!Array.isArray(raw)) return [];
   const out: MarketStoryEntry[] = [];
@@ -181,7 +204,7 @@ export function sanitizeMarketStoryOnHydrate(raw: unknown): MarketStoryEntry[] {
     if (Array.isArray(e.causes)) {
       for (const c of e.causes) {
         if (typeof c === 'string' && c.length > 0) {
-          causes.push(c.slice(0, 200));
+          causes.push(rebuildUnsoldCauseAr(c.slice(0, 200)));
         }
         if (causes.length >= 8) break;
       }

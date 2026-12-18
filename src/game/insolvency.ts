@@ -59,6 +59,28 @@ export const ILLIQUID_CONSECUTIVE_DAYS = 2;
 export const INSOLVENT_CONSECUTIVE_DAYS = 3;
 export const CASH_COVER_DISPLAY_CAP = 999;
 
+/**
+ * V3.826: the liquidation story cause joined every unsold good into
+ * one visual line with the RAW English resource key («5 wheat») on
+ * the player's face in «أخبار السوق». Goods read Arabic from
+ * STRINGS.resources (meal/drink named here, unknown declared, never
+ * raw), the title stands alone, and each good is its own short line
+ * (احمد law 2026-12-17: details in full must not reach 12 words).
+ */
+export function liquidationUnsoldCauseAr(
+  unsold: ReadonlyArray<{ resource: string; amount: number }>
+): string | null {
+  if (unsold.length === 0) return null;
+  const names = STRINGS.resources as Record<string, string>;
+  const extra: Record<string, string> = { meal: 'وجبة', drink: 'مشروب' };
+  return [
+    'بضاعة لم تُبع وبقيت للإنقاذ:',
+    ...unsold.map(
+      (u) => `${u.amount} ${names[u.resource] ?? extra[u.resource] ?? 'سلعة غير معروفة'}`
+    ),
+  ].join('\n');
+}
+
 export interface BusinessLedgerMetrics {
   /** The owner's liquid wealth — the business's cash (one wallet). */
   cash: number;
@@ -447,13 +469,10 @@ export function runDailySolvencyPass(
         `حصيلة بيع المخزون بسعر السوق: ${sale.saleTotal} ذهب (للمخزن\n${sale.crownBoughtValue} · تصدير ${sale.exportedValue})`,
         `أجور متأخرة سُددت أولاً: ${sale.debtsPaid} ذهب`,
         `ما بقي للمالك: ${sale.ownerReceived} ذهب`,
-        ...(sale.unsold.length > 0
-          ? [
-              `بضاعة لم تُبع وبقيت للإنقاذ: ${sale.unsold
-                .map((u) => `${u.amount} ${u.resource}`)
-                .join('، ')}`,
-            ]
-          : []),
+        ...(() => {
+          const unsoldCause = liquidationUnsoldCauseAr(sale.unsold);
+          return unsoldCause ? [unsoldCause] : [];
+        })(),
       ],
       textAr: STRINGS.marketStory.liquidated(
         owner.name,
