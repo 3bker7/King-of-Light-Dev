@@ -89,6 +89,8 @@ check('limits line declares central cap 3000 per good',
 check('limits segments under 12 words',
   limits.split('\n').every((s) => words(s) < 12), limits);
 
-check('version bumped', GAME_VERSION === 'V3.980', GAME_VERSION);
+const [maj, min] = GAME_VERSION.replace('V', '').split('.').map(Number);
+check('version at least V3.980',
+  maj > 3 || (maj === 3 && min >= 980), GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3980 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

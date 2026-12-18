@@ -1194,3 +1194,18 @@ promised trust/influence for the stars — now «النجوم —
 تقييم، والسمعة لوحدها», search keys keep literal title.
 Guard v3997 (6 fail before, green after 17/17). No economy
 numbers changed, no Firebase publishing.
+
+V3.998 (AUD-11): claim-record/warehouse-cap + alert-press/
+visit claims re-verified by execution — claim record is
+local in the save with no server anti-tamper proof; central
+storage cap is 3000 per good and three built warehouses do
+not raise it; advisor/alert presses only route/arm and do
+not build, pay or fix the cause; visit movement is a visit
+simulation, not a live broadcast. Face defects fixed: the
+double-press claim line promised no double payout with no
+local scope — now scoped to the local save; the material-
+producer and housing-fax buttons said «ابنِ» although their
+handlers only arm the build tool or open the build menu —
+now «جهّز بناء منتج الناقص» / «جهّز بيتًا». Guard v3998
+(4 fail before, green after 15/15). No economy numbers
+changed, no Firebase publishing.

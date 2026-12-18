@@ -318,7 +318,7 @@ export function MaterialRequirementsCard({
               className="w-full py-1.5 px-2 rounded-lg bg-[#EFE0BC] hover:bg-[#E5CF9D] border border-[#D4B878] text-[#2B2118] text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors"
             >
               <Hammer className="w-3.5 h-3.5 shrink-0 text-[#8A5F12]" />
-              <span>ابنِ منتج الناقص</span>
+              <span>جهّز بناء منتج الناقص</span>
             </button>
           )}
         </div>

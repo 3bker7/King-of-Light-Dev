@@ -1006,7 +1006,7 @@ export function PalaceOfficesOverlay({
                     className="w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Hammer className="w-3.5 h-3.5 text-[#F2CA6B]" />
-                    <span>ابنِ بيتاً</span>
+                    <span>جهّز بيتًا</span>
                   </button>
                 </div>
               )}
