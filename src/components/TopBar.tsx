@@ -963,7 +963,10 @@ export function TopBar({
           </button>
         )}
 
-        {isOnlineWorld && onOpenEmbassies && (
+        {/* Embassies entry always visible (V3.876, Instinct guest
+            evidence): like the market, a guest must find it and its
+            sign-in explanation, never a silent absence. */}
+        {onOpenEmbassies && (
           <button
             type="button"
             onClick={onOpenEmbassies}

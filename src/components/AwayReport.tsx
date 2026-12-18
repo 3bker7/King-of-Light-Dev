@@ -220,18 +220,21 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               report.health.deaths > 0) && (
               <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[#FDF0EF] border border-[#E3B7B2] font-bold text-[#4A2320] leading-relaxed">
                 <Heart className="w-4 h-4 text-[#B03A2E] shrink-0 mt-0.5" />
+                {/* V3.876: each health fact its own short block line —
+                    glued they reached ~20 words, past احمد's law. */}
                 <span className="tabular-nums-latin">
-                  الصحة أثناء غيابك: {report.health.newCases} إصابة جديدة ·{' '}
-                  {report.health.recovered} تعافوا
-                  {report.health.treated > 0
-                    ? ` · عالجت العيادات ${report.health.treated} مريض`
-                    : ''}
-                  {report.health.deaths > 0
-                    ? ` · توفي ${report.health.deaths} بمرض`
-                    : ''}
-                  {report.health.sickNow > 0
-                    ? ` · ما زال ${report.health.sickNow} مرضى الآن`
-                    : ''}
+                  <span className="block">الصحة أثناء غيابك:</span>
+                  <span className="block">{report.health.newCases} إصابة جديدة</span>
+                  <span className="block">{report.health.recovered} تعافوا</span>
+                  {report.health.treated > 0 && (
+                    <span className="block">عالجت العيادات {report.health.treated} مريض</span>
+                  )}
+                  {report.health.deaths > 0 && (
+                    <span className="block">توفي {report.health.deaths} بمرض</span>
+                  )}
+                  {report.health.sickNow > 0 && (
+                    <span className="block">ما زال {report.health.sickNow} مرضى الآن</span>
+                  )}
                 </span>
               </div>
             )}
