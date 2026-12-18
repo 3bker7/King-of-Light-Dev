@@ -1029,8 +1029,7 @@ export function AdvisorOverlay({
 
               {latestDailyDay < 1 ? (
                 <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold leading-relaxed">
-                  أول تقرير ييجي آخر اليوم الأول: إيه حصل، وإيه ناقص،
-                  وتعمل إيه بكرة.
+                  أول تقرير ييجي آخر اليوم الأول: حصل إيه، ناقص إيه، وبكرة؟
                 </div>
               ) : (
                 <>
