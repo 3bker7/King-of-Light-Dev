@@ -48,7 +48,11 @@ import {
   investmentFundingView,
   purseGold,
 } from '../game/investmentFinance';
-import { citizenInvestmentFinancingProjectContractView } from '../game/citizenInvestmentView';
+import {
+  citizenInvestmentFinancingProjectContractView,
+  investmentRequestFactsLinesAr,
+  investmentRequestFinanceLinesAr,
+} from '../game/citizenInvestmentView';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import { formatExactSilverAr } from '../game/goldLedgerView';
 import { observatorySnapshot } from '../game/integrationAudit';
@@ -878,11 +882,19 @@ export function AdvisorOverlay({
                       </span>
                     </div>
                     <div className="text-[#14524A] font-extrabold">{req.reasonAr}</div>
+                    {/* V3.838: each plan fact its own short line. */}
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                      الأرض {req.price} + المشروع {projectCost} + مال تشغيل {workingCapitalGold}
-                      {' '}+ احتياطي {reserveGold}
-                      {' '}· معاه {row.purseGold} · ينقصه تمويل {grantAsk} ذهب
-                      {' '}· الخزينة {state.gold}
+                      {investmentRequestFactsLinesAr({
+                        landPriceGold: req.price,
+                        projectCostGold: projectCost,
+                        workingCapitalGold,
+                        reserveGold,
+                        purseGold: row.purseGold,
+                        financingGold: grantAsk,
+                        treasuryGold: state.gold,
+                      }).map((line) => (
+                        <div key={line}>{line}</div>
+                      ))}
                     </div>
                     {row.fundingLinesAr.map((line) => (
                       <div key={line} className="text-[#14524A] font-extrabold tabular-nums-latin">{line}</div>
@@ -891,10 +903,9 @@ export function AdvisorOverlay({
                       <div key={line} className="text-[#4F3F2B] font-bold tabular-nums-latin">{line}</div>
                     ))}
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                      معاه الآن {financeView.liquidityGold} ذهب · كل ما يملكه {financeView.netWorthGold}
-                      {financeView.outstandingGold > 0
-                        ? ` · عليه تمويل ${financeView.outstandingGold}`
-                        : ' · لا دين تمويل عليه'}
+                      {investmentRequestFinanceLinesAr(financeView).map((line) => (
+                        <div key={line}>{line}</div>
+                      ))}
                     </div>
                     {alternatives.map((alt) => (
                       <div key={alt.kind} className="rounded-lg bg-white/50 border border-[#DFC996] p-2 space-y-1">

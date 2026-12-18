@@ -40,6 +40,61 @@ import type { GameState, InvestmentContract, LandRequest } from './types';
 const clean = (v: unknown): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
 
+/** V3.838: request-card plan facts as separate short visual lines —
+ *  joining land/project/working/reserve/purse/financing/treasury
+ *  reached ~17 words in one line (احمد law 2026-12-17). */
+export function investmentRequestFactsLinesAr(input: {
+  landPriceGold: number;
+  projectCostGold: number;
+  workingCapitalGold: number;
+  reserveGold: number;
+  purseGold: number;
+  financingGold: number;
+  treasuryGold: number;
+}): string[] {
+  return [
+    `الأرض ${clean(input.landPriceGold)} ذهب`,
+    `المشروع ${clean(input.projectCostGold)} ذهب`,
+    `مال تشغيل ${clean(input.workingCapitalGold)} ذهب`,
+    `احتياطي ${clean(input.reserveGold)} ذهب`,
+    `معاه ${clean(input.purseGold)} ذهب`,
+    `ينقصه تمويل ${clean(input.financingGold)} ذهب`,
+    `الخزينة ${clean(input.treasuryGold)} ذهب`,
+  ];
+}
+
+/** V3.838: founder finance facts, one per short visual line. */
+export function investmentRequestFinanceLinesAr(input: {
+  liquidityGold: number;
+  netWorthGold: number;
+  outstandingGold: number;
+}): string[] {
+  return [
+    `معاه الآن ${clean(input.liquidityGold)} ذهب`,
+    `كل ما يملكه ${clean(input.netWorthGold)} ذهب`,
+    clean(input.outstandingGold) > 0
+      ? `عليه تمويل ${clean(input.outstandingGold)} ذهب`
+      : 'لا دين تمويل عليه',
+  ];
+}
+
+/** V3.838: inspector request purse/plan/crew facts, one per line. */
+export function investmentRequestInspectorLinesAr(input: {
+  purseGold: number;
+  landPriceGold: number;
+  projectCostGold: number;
+  crewNeeded: number;
+}): string[] {
+  const land = clean(input.landPriceGold);
+  const project = clean(input.projectCostGold);
+  return [
+    `معاه دلوقتي ${clean(input.purseGold)} ذهب`,
+    `الأرض والمشروع ${land + project} ذهب`,
+    `الأرض ${land} + المشروع ${project}`,
+    `الطاقم ${clean(input.crewNeeded)}`,
+  ];
+}
+
 export interface CitizenInvestmentRequestView {
   requestId: string;
   founderNameAr: string;

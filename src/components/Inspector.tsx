@@ -81,7 +81,10 @@ import {
   makeSlotKey,
 } from '../game/production';
 import { privateBooksNet } from '../game/privateBooks';
-import { citizenInvestmentFinancingProjectContractView } from '../game/citizenInvestmentView';
+import {
+  citizenInvestmentFinancingProjectContractView,
+  investmentRequestInspectorLinesAr,
+} from '../game/citizenInvestmentView';
 import { CLOTHING_PURCHASE_RULES_AR } from '../game/wardrobe';
 import { citizenClothingPurchaseWearView } from '../game/clothingView';
 import { skillFactorForWorkers } from '../game/skills';
@@ -2209,25 +2212,16 @@ export function Inspector({
                       <div className="text-[#14524A] font-extrabold">
                         {req.reasonAr}
                       </div>
-                      <div>
-                        معاه دلوقتي:{' '}
-                        <span className="tabular-nums-latin">
-                          {row.purseGold}
-                        </span>{' '}
-                        ذهب · الأرض والمشروع{' '}
-                        <span className="tabular-nums-latin">
-                          {row.landPriceGold + row.projectCostGold}
-                        </span>{' '}
-                        ذهب (الأرض{' '}
-                        <span className="tabular-nums-latin">{row.landPriceGold}</span>{' '}
-                        + المشروع{' '}
-                        <span className="tabular-nums-latin">
-                          {row.projectCostGold}
-                        </span>
-                        ) · الطاقم:{' '}
-                        <span className="tabular-nums-latin">
-                          {req.crewNeeded}
-                        </span>
+                      {/* V3.838: each purse/plan fact its own short line. */}
+                      <div className="tabular-nums-latin">
+                        {investmentRequestInspectorLinesAr({
+                          purseGold: row.purseGold,
+                          landPriceGold: row.landPriceGold,
+                          projectCostGold: row.projectCostGold,
+                          crewNeeded: req.crewNeeded,
+                        }).map((line) => (
+                          <div key={line}>{line}</div>
+                        ))}
                       </div>
                       <div className="text-[#8A5F12] font-extrabold tabular-nums-latin">
                         {row.financingGold > 0 && (
