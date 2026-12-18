@@ -82,6 +82,9 @@ export interface ReferralView {
   titleAr: string;
   /** The shareable link; null while the gate is closed or guest. */
   link: string | null;
+  /** Disabled-button label when link is null; never promises
+   *  sign-in reveals a link while the gate is closed (V3.944). */
+  linkButtonAr: string;
   linesAr: string[];
 }
 
@@ -165,5 +168,8 @@ export function referralView(input: {
     linesAr.push('لا تُصادر — ولا تقدم جديد بالنظام القديم.');
   }
 
-  return { titleAr: 'الإحالة — رابط دعوة وجائزة للطرفين', link, linesAr };
+  const linkButtonAr = !published
+    ? 'رابط الدعوة لسه مش مفتوح'
+    : 'سجل دخولك عشان يظهر رابط دعوتك';
+  return { titleAr: 'الإحالة — رابط دعوة وجائزة للطرفين', link, linkButtonAr, linesAr };
 }

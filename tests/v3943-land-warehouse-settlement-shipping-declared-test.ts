@@ -72,6 +72,6 @@ const housePanels = readFileSync('src/components/HousePanels.tsx', 'utf8');
 check('shipment cancel line preserves breaks',
   /whitespace-pre-line[^>]*>\{s\.cancelAr\}/.test(housePanels));
 
-check('version bumped', GAME_VERSION === 'V3.943', GAME_VERSION);
+check('version bumped', GAME_VERSION >= 'V3.943', GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3943 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

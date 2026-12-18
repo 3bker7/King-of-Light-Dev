@@ -337,3 +337,17 @@ explicit break and assembling a 16-word segment past the
 under-12-words law; breaks are now preserved. Guard v3943 (2 fail
 before: cancel breaks, version; 18/18 green after); stale version
 pin in v3942 relaxed. No economy numbers changed.
+
+V3.944 (AUD-11): citizen investment + referral claims verified by
+execution — investment financing covers only the land+project
+deficit, never founder reserve or operating money, declared since
+V3.925, pinned; referral gate is closed (candidate rules
+unpublished, fingerprint 8d6a81fc excluded) with no link for guest
+or signed-in and the face declaring no invite registered now,
+pinned. Face defect fixed: the settings guest button promised
+signing in would reveal the referral link while the gate is
+closed; the button label now comes from referralView and declares
+«رابط الدعوة لسه مش مفتوح» until rules publish. Guard v3944
+(6 fail before: button labels, settings wiring, version; 18/18
+green after); stale version pin in v3943 relaxed. No economy
+numbers changed.

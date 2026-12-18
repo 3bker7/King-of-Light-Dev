@@ -594,7 +594,7 @@ export function SettingsModal({
                 </div>
               ) : (
                 <button type="button" disabled className="w-full px-3 py-2 rounded-xl bg-[#E5D5B2] text-[#5D4C34] text-xs font-extrabold cursor-not-allowed">
-                  {accountUser ? 'رابط الدعوة لسه مش مفتوح' : 'سجل دخولك عشان يظهر رابط دعوتك'}
+                  {view.linkButtonAr}
                 </button>
               )}
               {(referralReadyGrants ?? []).map((g) => (
