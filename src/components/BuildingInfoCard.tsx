@@ -5,7 +5,7 @@
 // One panel at a time: App closes the build sheet (and any scene panel)
 // when the card opens, and restores the build sheet when it closes.
 import { Coins, HelpCircle, X } from 'lucide-react';
-import { getBuildingInfo } from '../game/buildingInfo';
+import { buildingPriceLinesAr, getBuildingInfo } from '../game/buildingInfo';
 import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
 import { STRINGS } from '../game/strings';
 import type { ChainResourceKey, PriceMap, ResourceKey, ThemeId } from '../game/types';
@@ -52,6 +52,12 @@ export function BuildingInfoCard({
     ([, amount]) => (amount ?? 0) > 0,
   );
   const differenceParts = info.difference ? splitDifference(info.difference) : [];
+  const priceLines = buildingPriceLinesAr(
+    currentPrice,
+    info.cost,
+    PRICE_LAW_BAND.lo,
+    PRICE_LAW_BAND.hi,
+  );
 
   return (
     <div
@@ -112,12 +118,10 @@ export function BuildingInfoCard({
               )}
               {materials.length === 0 && ' — لا يحتاج مواد بناء'}
             </p>
-            <p className="text-[11px] font-bold leading-5 text-[#6F5C43]">
-              السعر الآن في القائمة:{' '}
-              <span className="tabular-nums-latin">{currentPrice}</span> ذهب
-              {currentPrice !== info.cost
-                ? ` — يتحرك مع أسعار مواد البناء بين ${Math.round(PRICE_LAW_BAND.lo * 100)}% و${Math.round(PRICE_LAW_BAND.hi * 100)}% من الأساس`
-                : ' — يساوي الأساس الآن'}
+            <p className="text-[11px] font-bold leading-5 text-[#6F5C43] tabular-nums-latin">
+              {priceLines.map((line) => (
+                <span key={line} className="block">{line}</span>
+              ))}
             </p>
           </section>
 

@@ -107,6 +107,25 @@ const resName = (r: ResourceKey | ChainResourceKey) =>
   (STRINGS.resources as Partial<Record<string, string>>)[r] ?? r;
 const themeName = (id: ThemeId) => STRINGS.themes[id].name;
 
+/** V3.811: live-price explanation as separate short visual lines
+ * (احمد law 2026-12-17: full details under 12 words). The card used
+ * to join price + material-price cause + band + base into one
+ * 16-word sentence. */
+export function buildingPriceLinesAr(
+  currentPrice: number,
+  baseCost: number,
+  bandLo: number,
+  bandHi: number,
+): string[] {
+  const priceLine = `السعر الآن في القائمة: ${currentPrice} ذهب`;
+  if (currentPrice === baseCost) return [priceLine, 'يساوي الأساس الآن.'];
+  return [
+    priceLine,
+    'يتحرك مع أسعار مواد البناء.',
+    `بين ${Math.round(bandLo * 100)}% و${Math.round(bandHi * 100)}% من الأساس.`,
+  ];
+}
+
 const ENTERTAINMENT: Partial<Record<ThemeId, number>> = {
   sea: ENTERTAINMENT_SEA_BONUS,
   shop: ENTERTAINMENT_SHOP_OR_MARKET_BONUS,
