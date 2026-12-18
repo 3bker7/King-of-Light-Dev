@@ -1168,7 +1168,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         dispatch({ type: 'APPLY_RECORDED_GRANT', grant, now: Date.now() });
         setReferralMessageAr('اتستلمت جائزة الإحالة واتسجلت في الدفتر.');
       } else {
-        setReferralMessageAr('الجائزة ما اتستلمتش: ممكن تكون اتستلمت قبل كده أو\nالاتصال قطع. حدّث وحاول تاني.');
+        setReferralMessageAr('الجائزة ما اتستلمتش: يمكن اتستلمت أو الاتصال قطع. حدّث وحاول تاني.');
       }
       refreshReferralState(uid);
     }).catch(() => {
