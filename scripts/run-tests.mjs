@@ -71,6 +71,7 @@ export const CURATED = [
   'tests/v3925-investment-working-capital-declared-test.ts',
   'tests/v3926-embassy-plot-gate-comment-face-test.ts',
   'tests/v3927-clothing-monthly-food-household-declared-test.ts',
+  'tests/v3928-wages-saving-tax-evasion-declared-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

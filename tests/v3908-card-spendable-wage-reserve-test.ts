@@ -39,7 +39,7 @@ check('surplus deducts employer wage reserve',
 check('wage reserve named on card',
   view.linesAr.some((l) => l.includes('أجور عماله محجوزة 25')),
   view.linesAr.join(' | '));
-check('version bumped', GAME_VERSION === 'V3.908', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 908, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3908 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

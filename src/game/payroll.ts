@@ -497,6 +497,10 @@ export function citizenWageAmbitionView(
     linesAr.push(`طموحه «${traitAr}».`);
     linesAr.push(`${targetAr}.`);
     linesAr.push(`بيحمي ${profile.reserveGold} ذهب للادخار.`);
+    // V3.928: saving is a protected reserve inside his own wealth,
+    // not an independent bank account and it earns no return.
+    linesAr.push('الادخار جزء محمي من ماله نفسه.');
+    linesAr.push('مش حساب بنكي مستقل ولا عائد.');
     if (wageReserve > 0) linesAr.push(`أجور عماله محجوزة ${wageReserve} ذهب.`);
     linesAr.push('مش بيصرفها على الترفيه.');
     linesAr.push(`يقدر يصرف فوقها ${surplus} ذهب.`);

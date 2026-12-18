@@ -28,7 +28,7 @@ ok(view.dueGold === 10 && view.collectedGold === 5 && view.uncollectedGold === 5
 ok(view.complianceShortfallGold === 3, 'compliance shortfall = due - compliant due');
 ok(view.reserveShortfallGold === 2, 'reserve shortfall = compliant due - collected');
 ok(view.unknownSplitGold === 0, 'no unknown split when compliant due recorded');
-const text = view.linesAr.join(' ');
+const text = view.linesAr.join(' ').replace(/\s+/g, ' ');
 ok(text.includes('نسبة واحدة للمملكة كلها') && text.includes('45%'), 'compliance is kingdom-wide with 45% floor, declared');
 ok(text.includes('احتياطي المالك محمي'), 'protected reserve declared');
 ok(text.includes('مش بيترحّل دين'), 'uncollected not carried as debt, declared');

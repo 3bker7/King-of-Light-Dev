@@ -1129,7 +1129,7 @@ export function CitizenCard({
             <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-0.5 text-[11px]">
               <div className="text-[#6F5C43]">راتبه وطموحه وادخاره</div>
               {wageAmbitionView.linesAr.map((line) => (
-                <div key={line} className="leading-snug">{line}</div>
+                <div key={line} className="leading-snug whitespace-pre-line">{line}</div>
               ))}
             </div>
           )}

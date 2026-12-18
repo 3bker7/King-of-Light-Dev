@@ -116,3 +116,17 @@ Faces already declare literally monthly purchase with no instant
 button, no guaranteed date, wardrobe does not wear, and each family
 eats only its own stock; all lines under 12 words, rendered
 line-by-line. Guard v3927. No economy numbers changed.
+
+V3.928 (AUD-11): wages/saving + tax-evasion claims verified by
+execution — saving is a protected reserve inside the citizen's own
+wealth (no independent bank account, no return), crown wage arrears
+are one aggregate pool (no recorded debt per worker), and private
+wage-tax evasion occurs only with the optional politics substrate
+(off: all withheld remitted; on: owner pockets part, evaded +
+remitted = withheld) while the monthly report does not show it in
+full. Face defects fixed: none of these limits was declared and the
+tax card promised withheld tax simply goes to the treasury; card,
+arrears reason and tax card now declare the limits in short lines,
+CitizenCard preserves wage line breaks. Stale guards v3908 (version
+pin) and v3306 (line-break phrase) aligned. Guard v3928. No economy
+numbers changed.

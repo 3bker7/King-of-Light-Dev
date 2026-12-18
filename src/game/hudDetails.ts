@@ -370,6 +370,10 @@ export function satisfactionReasons(
     const parts: string[] = [];
     if (wageArrears > 0) {
       parts.push(`أجور متأخرة: ${wageArrears} ذهب لسه ما اتدفعتش.`);
+      // V3.928: crown arrears are one aggregate pool, never a
+      // recorded debt owed to one named worker.
+      parts.push('دي متأخرات المملكة كلها مجمعة.');
+      parts.push('مش دين مسجل لكل عامل لوحده.');
     }
     if (istisnaArrears > 0) {
       parts.push(`ومتأخرات استصناع: ${istisnaArrears} ذهب.`);

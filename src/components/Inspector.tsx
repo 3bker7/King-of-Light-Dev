@@ -2081,7 +2081,13 @@ export function Inspector({
                 treasury money and tapers away for the rich. */}
             <div className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
               <span className="block">الضريبة تُخصم قبل وصول المرتب.</span>
-              <span className="block">وبعدها بتروح للخزنة.</span>
+              {/* V3.928: private-owner evasion exists only with the
+                  optional politics substrate; withheld is not all
+                  remitted then, and the monthly report hides it. */}
+              <span className="block">اللي يوصل الخزنة هو المحصّل فعلًا.</span>
+              <span className="block">تهرب صاحب المشروع مش دايمًا مفعّل.</span>
+              <span className="block">بيظهر بس مع نظام سياسي اختياري.</span>
+              <span className="block">وتقرير الشهر مش بيبينه كاملًا.</span>
               <span className="block">المنحة من الخزنة فوق المرتب.</span>
               <span className="block">بتقل كل ما المواطن اغتنى.</span>
               <span className="block">وبتقف عند الأغنياء تمامًا.</span>
