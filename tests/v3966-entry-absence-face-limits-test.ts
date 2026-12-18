@@ -41,8 +41,11 @@ const partial = entryLoadingStoryStartView({
 check('essential-ready below 100 does not claim fully ready',
   !partial.linesAr.some((l) => l.includes('مملكتك جاهزة')),
   partial.linesAr.join(' | '));
-check('essential-ready below 100 names door and percent',
-  partial.linesAr.some((l) => l.includes('باب الدخول جاهز') && l.includes('92%')),
+// V3.974: this case is settled-with-failure (pending 0), so the
+// card declares the stumble instead of a frozen «التحميل 92%».
+check('essential-ready settled below 100 names door and stumble',
+  partial.linesAr.some((l) => l.includes('باب الدخول جاهز') && l.includes('تعثّر'))
+  && !partial.linesAr.some((l) => l.includes('التحميل 92%')),
   partial.linesAr.join(' | '));
 const full = entryLoadingStoryStartView({
   doneUnits: BOOT_UNITS.length, totalUnits: BOOT_UNITS.length,

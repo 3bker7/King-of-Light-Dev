@@ -283,11 +283,19 @@ export function entryLoadingStoryStartView(
     // V3.966: essential-ready (save+world) opens the door below
     // 100 — name the door and the real percent, never claim the
     // kingdom fully ready until every unit settles.
+    // V3.974 (Instinct: frozen «التحميل 92%»): once nothing is
+    // pending and a unit failed/timed out, loading is over — the
+    // card declares the stumble instead of a percent that will
+    // never move again. The percent itself stays honest below 100.
     input.essentialReady && input.percent >= 100
       ? 'مملكتك جاهزة — ادخل.'
       : input.essentialReady
-        ? `باب الدخول جاهز — التحميل ${input.percent}%`
-        : `بنجهّز مملكتك… ${input.percent}%`,
+        && input.pendingUnits === 0
+        && input.failedUnits + input.timedOutUnits > 0
+        ? 'باب الدخول جاهز — تعثّر جزء، الدخول متاح.'
+        : input.essentialReady
+          ? `باب الدخول جاهز — التحميل ${input.percent}%`
+          : `بنجهّز مملكتك… ${input.percent}%`,
     cloudLine,
   ];
   return {

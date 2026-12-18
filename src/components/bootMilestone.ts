@@ -145,17 +145,29 @@ export function prepareInternalSettings(
   return out;
 }
 
+/** V3.974 (Instinct: entry card frozen at «التحميل 92%» >15s):
+ *  the texture preloads were the only boot units with no cap — an
+ *  image that neither loads nor errors stayed pending forever and
+ *  froze the percent at 13/14. Optional units get a cap like every
+ *  other step; past it the unit is failed, never done, never pending. */
+export const TEXTURE_PRELOAD_CAP_MS = 4000;
+
 /** V3.86: preload one terrain texture; resolves true ONLY on a real
- *  load, false on error — a failed texture is never counted done. */
+ *  load, false on error — a failed texture is never counted done.
+ *  V3.974: also false at the cap, so it can never hang the percent. */
 export function preloadTextureUnit(
   src: string,
   ImageCtor: new () => { onload: ((...args: never[]) => void) | null; onerror: ((...args: never[]) => void) | null; src: string } =
     typeof Image !== 'undefined' ? Image : (undefined as never),
+  capMs: number = TEXTURE_PRELOAD_CAP_MS,
 ): Promise<boolean> {
   return new Promise((resolve) => {
     if (!ImageCtor) { resolve(false); return; }
     let settled = false;
-    const finish = (ok: boolean) => { if (!settled) { settled = true; resolve(ok); } };
+    const timer = setTimeout(() => finish(false), capMs);
+    const finish = (ok: boolean) => {
+      if (!settled) { settled = true; clearTimeout(timer); resolve(ok); }
+    };
     try {
       const img = new ImageCtor();
       img.onload = () => finish(true);

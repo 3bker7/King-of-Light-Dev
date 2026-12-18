@@ -807,3 +807,18 @@ payroll, now «تتسوى مع الرواتب». Guard v3973 (3 fail
 before: food contradiction, advisor manual-pay order,
 version; green after 17/17). No economy numbers changed,
 no Firebase publishing.
+
+V3.974 (AUD-11): Instinct confirmed defect — entry card frozen
+at «التحميل 92%» (>15s on V3.968, clock-measured on V3.970).
+13/14 units = 92%; root proven by execution: the three terrain
+texture preloads were the only boot units with no cap, so an
+image that neither loads nor errors stayed pending forever and
+froze the percent, and a settled-with-failure card still said
+«التحميل 92%». Fixed at the root: texture preload capped at
+4000ms (timeout = failed unit, never done, never pending), and
+the settled card declares «باب الدخول جاهز — تعثّر جزء، الدخول
+متاح» while a genuinely pending unit still shows the real
+percent and 100 only when every unit settles. Guard v3974
+(5 fail before: cap constant, hung texture, settled-failed
+card, settled-timed-out card, version; green after 13/13).
+No economy numbers changed, no Firebase publishing.
