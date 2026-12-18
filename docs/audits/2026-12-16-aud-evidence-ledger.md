@@ -602,3 +602,23 @@ a 12-word segment when visits exist, now split with breaks
 preserved. Guard v3961 (4 fail before: defer toast, grave
 break, grave display, version; green after). No economy
 numbers changed.
+
+V3.962 (AUD-11): housing/jobs + thirst/shield claims
+re-verified by execution — housing allocation is automatic in
+queue order, daily and on build, families share a house of
+five, and no guaranteed housing date is promised, pinned;
+practice skill does not change the hiring score and the face
+declares it speeds production only, no promotion or hiring
+priority and no guaranteed job date, pinned; thirst is
+kingdom-level (daily draw floor(population/2) through a
+standing well), no citizen carries a thirst record, pinned;
+the absence shield declares it does not prevent deaths,
+disease or hunger and no face guarantees departure
+prevention, pinned. Face defects fixed: the advisor
+recommended building one house per waiting family although
+two waiting families of two fit one house of five by
+execution, now «بيوت تكفي المنتظرين»; the water-shortage
+warning assembled one 14-word segment, now split with
+breaks preserved in the toast. Guard v3962 (6 fail before:
+advisor per-family x3, water warning 1d/3d, version; green
+after). No economy numbers changed.

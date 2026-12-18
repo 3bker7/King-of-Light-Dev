@@ -105,6 +105,7 @@ export const CURATED = [
   'tests/v3959-tax-preview-minister-title-limits-test.ts',
   'tests/v3960-weather-pack-diamond-coin-face-test.ts',
   'tests/v3961-goal-claim-registry-limits-test.ts',
+  'tests/v3962-housing-jobs-thirst-shield-face-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

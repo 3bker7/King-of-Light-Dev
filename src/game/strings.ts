@@ -721,7 +721,7 @@ export const STRINGS = {
     waterShortageWarning: (days: number) =>
       days < 1
         ? 'الماء المتبقي يكفي أقل من يوم! ابنِ بئراً الآن\nحتى لا يعطش الشعب.'
-        : `الماء المتبقي يكفي نحو ${days === 1 ? 'يوم واحد' : `${days} أيام`} فقط — ابنِ بئراً قبل أن يعطش الشعب.`,
+        : `الماء المتبقي يكفي نحو ${days === 1 ? 'يوم واحد' : `${days} أيام`} فقط —\nابنِ بئراً قبل أن يعطش الشعب.`,
     // First-session fix S8: the food-days guidance is re-issued, with the
     // new figure, when population growth materially shrinks it.
     foodGuideUpdate: (days: number) =>

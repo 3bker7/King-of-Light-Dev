@@ -754,11 +754,13 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     }
     return {
       dataAr: `طابور الإسكان الحالي: ${queue.length} أسرة · أقدم انتظار: ${oldestWaiting} شهر`,
-      recommendationAr: `يُنصح ببناء ${queue.length} بيت (بيت لكل أسرة منتظرة)`,
+      // V3.962: one house holds five and families share it —
+      // never demand one house per waiting family.
+      recommendationAr: 'يُنصح ببناء بيوت تكفي المنتظرين',
       action: { type: 'arm_theme', themeId: 'house' },
       remedies: [
         {
-          labelAr: `ببناء ${queue.length} بيت`,
+          labelAr: 'ببناء بيوت للمنتظرين',
           action: { type: 'arm_theme', themeId: 'house' },
         },
       ],
@@ -2443,7 +2445,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr:
         oldestWaiting > 0
           ? `إسكان: ${housingQueue.length} أسرة؛ أقدم انتظار ${oldestWaiting} شهر.`
-          : `طابور الإسكان: ${housingQueue.length} أسرة تنتظر بيتاً — ابنِ بيتاً لكل أسرة`,
+          : `طابور الإسكان: ${housingQueue.length} أسرة تنتظر — ابنِ بيوتًا تكفيهم`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
   }
