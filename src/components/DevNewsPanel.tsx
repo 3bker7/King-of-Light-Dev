@@ -289,8 +289,9 @@ export function DevNewsPanel({
           )}
           {!loading && !error && !isOnline && isLocalMode && (
             <p className="text-xs font-bold text-[#6F5C43] text-center py-6 leading-relaxed">
-              أخبار المطوّر تصل عندما يكون العالم المشترك مفعّلًا — هذه النسخة
-              تعمل محليًا فقط، فلا أخبار بعد.
+              <span className="block">أخبار المطوّر تصل مع العالم المشترك.</span>
+              <span className="block">هذه النسخة تعمل محليًا فقط.</span>
+              <span className="block">فلا أخبار بعد.</span>
             </p>
           )}
           {!loading && !error && !isOnline && !isLocalMode && (
