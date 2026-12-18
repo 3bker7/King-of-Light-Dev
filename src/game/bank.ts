@@ -954,7 +954,7 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `أكبر قرض حسن دلوقتي ${maxLoanVal} ذهب بثقة قصر الشعب\n${Math.max(0, Math.min(100, Math.floor(state.bankTrust)))} ٪ — قلّل المبلغ ${principal - maxLoanVal} ذهب أو ارفع\nالثقة بالسداد في معاده`,
+      errorAr: `أكبر قرض حسن دلوقتي ${maxLoanVal} ذهب، ثقتك ${Math.max(0, Math.min(100, Math.floor(state.bankTrust)))}٪: قلّل ${principal - maxLoanVal} ذهب`,
     };
   }
   if (!LOAN_TERMS.includes(action.termMonths as any)) {
