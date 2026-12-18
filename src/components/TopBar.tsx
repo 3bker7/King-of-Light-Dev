@@ -1229,9 +1229,20 @@ export function TopBar({
             PRO
           </span>
           <p className="mt-3 text-sm font-bold leading-relaxed text-[#FBF3DF]">
-            {proStubSpeed !== null
-              ? `سرعة ${proStubSpeed}× من مزايا اشتراك PRO —\nحسابك الحالي مجاني، فالسرعة القصوى المتاحة 2×. صفحة\nالاشتراك قيد التجهيز.`
-              : 'سرعات الزمن العالية حتى 10× من مزايا اشتراك\nPRO — صفحة الاشتراك قيد التجهيز.'}
+            {proStubSpeed !== null ? (
+              <>
+                <span className="block">سرعة {proStubSpeed}× من مزايا اشتراك PRO.</span>
+                <span className="block">حسابك الحالي مجاني.</span>
+                <span className="block">السرعة القصوى المتاحة 2×.</span>
+                <span className="block">صفحة الاشتراك قيد التجهيز.</span>
+              </>
+            ) : (
+              <>
+                <span className="block">سرعات الزمن العالية حتى 10×.</span>
+                <span className="block">من مزايا اشتراك PRO.</span>
+                <span className="block">صفحة الاشتراك قيد التجهيز.</span>
+              </>
+            )}
           </p>
           <button
             type="button"
