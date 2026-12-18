@@ -476,3 +476,17 @@ visual block above the under-12-words law; it is now split
 into short blocks with the same facts. Guard v3953 (3 fail
 before: assembled header, own-block declaration, version;
 green after). No economy numbers changed.
+
+V3.954 (AUD-11): alerts/visit + entry/settings claims verified
+by execution — advisor/alerts diagnose and route only, a press
+never builds, pays, employs or fixes the cause, declared,
+pinned; visit movement is declared simulation on published
+land and an absent owner is the last published picture, not a
+live broadcast, pinned; entry percent counts settled units
+only and guest save is device-only with no cloud copy,
+declared, pinned. Face defect fixed: the advisor title
+promised «إصلاح» the press does not do; it now declares
+diagnosis and route only, and search keys match the literal
+title. Guard v3954 (3 fail before: title promise, title
+declaration, version; 20/20 green after). No economy numbers
+changed.

@@ -1186,7 +1186,7 @@ export function advisorDiagnosisRouteFixView(
     '«تمت المعالجة» من بيانات دلوقتي.',
   ];
   return {
-    titleAr: 'المستشار — تشخيص وطريق وإصلاح',
+    titleAr: 'المستشار — تشخيص وطريق بس',
     linesAr,
     firstStepId: step.id,
     monthlyMonth: state.advisorBriefing?.month ?? null,
