@@ -343,7 +343,7 @@ function PossessionsPanel({
                 {fullyApplied
                   ? 'مُطبّقة على المملكة كلها الآن'
                   : isKingdomPackage
-                    ? 'إعادة تطبيقها على كل المباني'
+                    ? 'إعادة تطبيق الحزمة كاملة'
                     : 'تفعيل على المملكة كلها'}
               </button>
             </div>

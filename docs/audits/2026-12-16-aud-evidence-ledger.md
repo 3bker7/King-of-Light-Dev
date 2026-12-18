@@ -395,3 +395,21 @@ segments past the under-12-words law; breaks are now preserved.
 Guard v3947 (2 fail before: tax breaks, version; 23/23 green
 after); stale version pin in v3946 relaxed. No economy numbers
 changed.
+
+V3.948 (AUD-11): graphics/weather + Pharaonic pack + King's Coin /
+diamonds claims verified by execution — weather is a visual tier
+flag declared visual-only with no economy/health effect, pinned;
+the Pharaonic pack restyles exactly five buildings and claims free
+with zero diamond charge, declared since V3.929, pinned; diamonds
+are a grant balance with spendable=false and no spend path,
+declared since V3.930, pinned; King's Coin declares no independent
+movement ledger and shows lifetime issued/burned counters, pinned.
+Face defects fixed: the diamond store heading promised spending
+(«رصيد وجائزة وصرف») and now declares balance/reward only; its
+balance lines were rendered without whitespace-pre-line, swallowing
+explicit breaks into over-12-word blocks, now preserved; package
+buttons promised applying to «كل المباني» although the Pharaonic
+pack changes five buildings only, now «إعادة تطبيق الحزمة كاملة».
+Guard v3948 (5 fail before: heading, balance breaks, all-buildings
+promise, reapply label, version; 23/23 green after); stale version
+pin in v3947 relaxed. No economy numbers changed.

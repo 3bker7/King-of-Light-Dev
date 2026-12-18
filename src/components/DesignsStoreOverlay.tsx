@@ -242,7 +242,7 @@ export function DesignsStoreOverlay({
                 بيت حزم المظهر المستقل — بجانب قصر الحاكم
               </p>
               <p className="text-[11px] font-extrabold text-[#14524A]">
-                الماس — رصيد وجائزة وصرف
+                الماس — رصيد وجائزة بس
               </p>
             </div>
           </div>
@@ -267,7 +267,7 @@ export function DesignsStoreOverlay({
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
             {diamondBalanceView(state.adminDiamondCredit).linesAr.map((line) => (
-              <p key={line} className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed">
+              <p key={line} className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed whitespace-pre-line">
                 {line}
               </p>
             ))}
@@ -394,7 +394,7 @@ export function DesignsStoreOverlay({
                     {selectedFullyApplied
                       ? 'مُطبّقة على المملكة كلها الآن'
                       : selectedIsKingdom
-                        ? 'إعادة تطبيقها على كل المباني'
+                        ? 'إعادة تطبيق الحزمة كاملة'
                         : 'تفعيل على المملكة'}
                   </button>
                 )}
@@ -553,7 +553,7 @@ export function DesignsStoreOverlay({
                   !isCompletePackageApplied(selection, 'pharaonic') ? (
                 <>
                   <span className="block">أساسية — الملابس الفرعونية</span>
-                  <span className="block">تحتاج تطبيق الحزمة على كل المباني</span>
+                  <span className="block">تحتاج تطبيق الحزمة كاملة</span>
                 </>
               ) : (
                 <span className="block">أساسية</span>
