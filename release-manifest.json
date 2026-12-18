@@ -1,6 +1,6 @@
 {
- "version": "V3.1002",
- "digest": "17f56fe1bbe2e1128c910760834687c31b20a7dce63b1f0ec1ca7e5432280221",
+ "version": "V3.1003",
+ "digest": "1f4ebd897b904d20c8370df2504f972e97f38c11a4714c91f47363e87dc89087",
  "files": [
   {
    "path": "index.html",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "0a6603e88f2017d8593c5ae6d63ef56a3851d5479d97643e3aa24da7f9ca605f"
+   "sha256": "0faf72db12bd4a979d8780f1e41bf2e44c54f2e27f561f435cdfd36b767580f8"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "e94b776fbc9366f8a448d439254f7d06bd811a0ba87520bd4d5c43abf60fe13a"
+   "sha256": "945f078ecc262c3f0630db8c9e5ac2dfebeb75b3afb18a1f2ed2126782807ed0"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1280,7 +1280,7 @@
   },
   {
    "path": "src/game/referral.ts",
-   "sha256": "20e49d381a48ec3edcba4274edad11c9def669c1d421750229b11e5f967b631a"
+   "sha256": "2b990a1a3cab4643a1b247290b48b4740efa36072bcf93824e0d2a24058a0f10"
   },
   {
    "path": "src/game/remedies.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ce7c68da09b79c3b84068dec6428d91d40a2bf5a2d44b925f0f41101b303ec05"
+   "sha256": "f2c887f549425e89dc7b29f4c8ca88c5da3852bad459fa20cc981dd70072596d"
   },
   {
    "path": "src/game/visas.ts",

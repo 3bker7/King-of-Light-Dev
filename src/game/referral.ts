@@ -180,5 +180,11 @@ export function referralView(input: {
   const linkButtonAr = !published
     ? 'رابط الدعوة لسه مش مفتوح'
     : 'سجل دخولك عشان يظهر رابط دعوتك';
-  return { titleAr: 'الإحالة — رابط دعوة وجائزة للطرفين', link, linkButtonAr, linesAr };
+  // V3.1003: while the gate is closed the title itself must
+  // declare it — «رابط دعوة وجائزة للطرفين» promised a link
+  // and a prize that cannot exist now.
+  const titleAr = published
+    ? 'الإحالة — رابط دعوة وجائزة للطرفين'
+    : 'الإحالة — لسه مش مفتوحة';
+  return { titleAr, link, linkButtonAr, linesAr };
 }

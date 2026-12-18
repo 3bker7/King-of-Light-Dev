@@ -1259,3 +1259,17 @@ beside the price; Inspector clothing/food inbound counts
 now declare not on shelf and no guaranteed arrival date
 beside them. Guard v31002 (6 fail before, green after
 19/19). No economy numbers changed, no Firebase publishing.
+V3.1003 (AUD-11): investment/referral + embassy/clothing
+claims re-verified by execution — citizen-investment
+financing capped at land+project deficit only (ask 450
+funded 300), referral gate closed with no link for guest
+or signed-in, embassies bilateral only with no collective
+alliance or shared defence, clothing wear worn-item only
+with wardrobe spare unmoved. Two face defects fixed:
+settings referral card title promised a link and a prize
+while the gate is closed (now «الإحالة — لسه مش مفتوحة»,
+link promise only when published); embassy rules heading
+promised an alliance effect (now «أثر السفارة الثنائية
+وقواعدها», old search words kept in keys). Guard v31003
+(4 fail before, green after 12/12). No economy numbers
+changed, no Firebase publishing.

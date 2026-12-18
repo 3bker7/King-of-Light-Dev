@@ -37,7 +37,7 @@ check(!!find('رضا', 'satisfaction'), 'control: رضا still finds satisfactio
 const face = (p: string, text: string) => check(
   readFileSync(new URL(p, import.meta.url), 'utf8').includes(text),
   `«${text}» is on the face`);
-face('../src/components/EmbassyOverlay.tsx', 'أثر التحالف وقواعد السفارات');
+face('../src/components/EmbassyOverlay.tsx', 'أثر السفارة الثنائية وقواعدها');
 face('../src/components/AdvisorOverlay.tsx', 'التقرير الشهري للمستشار');
 face('../src/components/BoursePanel.tsx', 'تجارة الممالك المجاورة');
 face('../src/components/Objectives.tsx', 'أهداف المستوى');

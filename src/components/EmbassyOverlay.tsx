@@ -171,7 +171,7 @@ export function EmbassyOverlay({
           <div className="p-2.5 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] text-[#14524A] space-y-1 text-[11px] leading-relaxed">
             <div className="flex items-center gap-1.5 font-extrabold">
               <Info className="w-3.5 h-3.5 shrink-0" />
-              <span>أثر التحالف وقواعد السفارات</span>
+              <span>أثر السفارة الثنائية وقواعدها</span>
             </div>
             <p className="whitespace-pre-line">{allianceView.worksAr}</p>
             <p className="whitespace-pre-line">{allianceView.doesNotWorkAr}</p>
