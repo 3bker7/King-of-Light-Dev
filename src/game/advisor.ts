@@ -42,6 +42,7 @@ import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { citizenHousingLabelAr } from './houses';
 import { settledEstatesFaxLinesAr } from './inheritance';
+import { deathsNoticeLinesAr, orphanFaxLinesAr } from './mortality';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeJusticeStopAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
@@ -584,6 +585,29 @@ export function sanitizeOfficeFaxesOnHydrate(
             f.textAr
           )
         : null;
+    // V3.839: rebuild old joined death/orphan faxes from their own
+    // stored names and counts; each name gets its own line.
+    const splitNames = (joined: string) => {
+      const extra = /\s*\+(\d+) آخرون$/.exec(joined);
+      return {
+        names: joined
+          .replace(/\s*\+\d+ آخرون$/, '')
+          .split('،')
+          .map((name) => name.trim())
+          .filter(Boolean),
+        extra: extra ? Number(extra[1]) : 0,
+      };
+    };
+    const deathsFax =
+      typeof f.textAr === 'string'
+        ? /^(?:وفاة مواطن|سُجّلت (\d+) وفيات) هذا الشهر: (.+)\.$/.exec(f.textAr)
+        : null;
+    const orphanFax =
+      typeof f.textAr === 'string'
+        ? /^أسرة يتيمة \(#(\d+)\): (.+) بحاجة لاهتمام\nالملك — الأطفال باقون في مسكنهم\.$/.exec(
+            f.textAr
+          )
+        : null;
     const textAr = settledFax
       ? settledEstatesFaxLinesAr(
           settledFax[2]
@@ -595,7 +619,25 @@ export function sanitizeOfficeFaxesOnHydrate(
           Number(settledFax[3]),
           Number(settledFax[4])
         ).join('\n')
-      : f.textAr;
+      : deathsFax
+        ? (() => {
+            const { names, extra } = splitNames(deathsFax[2]);
+            return deathsNoticeLinesAr(
+              names,
+              deathsFax[1] ? Number(deathsFax[1]) : 1,
+              extra
+            ).join('\n');
+          })()
+        : orphanFax
+          ? (() => {
+              const { names, extra } = splitNames(orphanFax[2]);
+              return orphanFaxLinesAr(
+                names,
+                Number(orphanFax[1]),
+                extra
+              ).join('\n');
+            })()
+          : f.textAr;
     return {
       ...f,
       id,

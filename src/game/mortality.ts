@@ -565,17 +565,55 @@ function countAllChildren(
   return childIds.size;
 }
 
+// V3.839: each deceased name gets its own visual line — joining
+// five two-word names reached 15 words (احمد law 2026-12-17).
+export function deathsNoticeLinesAr(
+  shownNames: readonly string[],
+  count: number,
+  extra: number
+): string[] {
+  if (count === 0) return [];
+  return [
+    count === 1
+      ? 'وفاة مواطن هذا الشهر:'
+      : `سُجّلت ${count} وفيات هذا الشهر:`,
+    ...shownNames,
+    ...(extra > 0 ? [`+${extra} آخرون`] : []),
+  ];
+}
+
 export function formatDeathsNoticeAr(deaths: readonly DeceasedRecord[]): string {
   const count = deaths.length;
   if (count === 0) return '';
   const shown = deaths.slice(0, 5).map((d) => d.name);
-  const extra = count - shown.length;
-  const namesText =
-    extra > 0 ? `${shown.join('، ')} +${extra} آخرون` : shown.join('، ');
-  if (count === 1) {
-    return `وفاة مواطن هذا الشهر: ${namesText}.`;
-  }
-  return `سُجّلت ${count} وفيات هذا الشهر: ${namesText}.`;
+  return deathsNoticeLinesAr(shown, count, count - shown.length).join('\n');
+}
+
+// V3.839: same law for the orphan-household fax.
+export function orphanFaxLinesAr(
+  shownNames: readonly string[],
+  householdId: number,
+  extra: number
+): string[] {
+  return [
+    `أسرة يتيمة (#${householdId}):`,
+    ...shownNames,
+    ...(extra > 0 ? [`+${extra} آخرون`] : []),
+    'بحاجة لاهتمام الملك.',
+    'الأطفال باقون في مسكنهم.',
+  ];
+}
+
+export function orphanFaxTextAr(
+  childNames: readonly string[],
+  householdId: number
+): string {
+  const shown = childNames.slice(0, 5);
+  return orphanFaxLinesAr(
+    shown,
+    householdId,
+    childNames.length - shown.length
+  ).join('\n');
 }
 
 // V3.716: guardian shelter reads the standing building (V3.704
@@ -959,15 +997,11 @@ export function processDeaths<S extends MortalityStateSlice>(
   });
 
   for (const [hhId, childNames] of orphanedHouseholds.entries()) {
-    const shown = childNames.slice(0, 5);
-    const extra = childNames.length - shown.length;
-    const label =
-      extra > 0 ? `${shown.join('، ')} +${extra} آخرون` : shown.join('، ');
     newFaxes.push({
       id: `fax-orphan-${totalMonths}-${hhId}`,
       month: totalMonths,
       office: 'registry',
-      textAr: `أسرة يتيمة (#${hhId}): ${label} بحاجة لاهتمام\nالملك — الأطفال باقون في مسكنهم.`,
+      textAr: orphanFaxTextAr(childNames, hhId),
       status: 'unread',
     });
   }
