@@ -512,8 +512,9 @@ export function DesignsStoreOverlay({
                 ))}
               </div>
               <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
-                كل تصميم موجود فعلًا لهذا المبنى في بيانات اللعبة يظهر هنا
-                — وما لا يظهر غير موجود بعد، لا مخفي.
+                <span className="block">كل تصميم موجود لهذا المبنى يظهر هنا.</span>
+                <span className="block">وما لا يظهر غير موجود بعد.</span>
+                <span className="block">لا شيء مخفي عنك.</span>
               </p>
             </>
           )}
