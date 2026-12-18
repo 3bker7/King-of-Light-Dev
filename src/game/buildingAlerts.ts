@@ -511,7 +511,9 @@ export function deriveBuildingAlerts(input: {
       alerts.push({
         cubeId: cube.id, slot: 0, themeId: req.businessThemeId, kind: 'land_request',
         titleAr: 'طلب استثمار ينتظر قرارك',
-        detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا — ${req.reasonAr} .\nالأرض ${req.price} + المشروع ${projectCost} + احتياطي ${reserveGold} ذهب،\nيمتلك ${req.selfContribution} ${grantAsk > 0 ?` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.`,
+        // V3.866: applicant/building and the reason each own visual
+        // line — joined they reached 16 words (احمد law 2026-12-17).
+        detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا\n${req.reasonAr} .\nالأرض ${req.price} + المشروع ${projectCost} + احتياطي ${reserveGold} ذهب،\nيمتلك ${req.selfContribution} ${grantAsk > 0 ?` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.`,
         remedyAr: 'اقبل أو ارفض من قسم «طلبات استثمار المواطنين» في\nالمستشار؛ بناء المشروع بنفسك بيجهزه لو مؤهل ومش بيقبل\nالطلب ولا بيلغيه.',
       });
       // V3.292: a private project waiting on the same plot is not hidden.
@@ -542,7 +544,10 @@ export function deriveBuildingAlerts(input: {
       alerts.push({
         cubeId: cube.id, slot: 0, themeId: cube.privateIntendedTheme, kind: 'project_waiting',
         titleAr: 'مشروع خاص ينتظر البناء',
-        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)} ذهب (بناء ${fmtGold(buildCost)} وخامات\nواستيراد ${fmtGold(materialSilver / 100)} )${ownerFunds !== null ?` ومعاه ${fmtGold(ownerFunds)} ذهب${ownerFunds < totalGold ? ` — ينقصه ${fmtGold(totalGold - ownerFunds)} ذهب` : ''}` : ''}، ومحاولات البناء الفاشلة المسجلة ${retries}.`,
+        // V3.866: bill parts, owner funds, shortfall and retries
+        // each own visual line — joined they reached 13 words
+        // (احمد law 2026-12-17).
+        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)} ذهب\nبناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)}${ownerFunds !== null ?`\nومعاه ${fmtGold(ownerFunds)} ذهب${ownerFunds < totalGold ? `\nينقصه ${fmtGold(totalGold - ownerFunds)} ذهب` : ''}` : ''}\nمحاولات البناء الفاشلة المسجلة ${retries}.`,
         remedyAr: 'بيتبني تلقائيًا في المحاولة الشهرية لو الأرض صالحة وصاحبه\nيقدر على الفاتورة كلها؛ أزرار الحل بتفتح أماكن بس\nومش بتدفع عنه، وتكرار الفشل بيرجع الأرض للتاج.',
       });
     }

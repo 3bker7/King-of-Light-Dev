@@ -1,6 +1,6 @@
 {
- "version": "V3.865",
- "digest": "2c9681b02c5a3f1b85583e58a9f1f25b6dd21a1515b72edb01eb8fdd9ccca8cc",
+ "version": "V3.866",
+ "digest": "6fa4354ac66ae46b30e2e9c8d60cede1e75f791fc30fa34843ed6d176aa97fe6",
  "files": [
   {
    "path": "index.html",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "daa8e9d1f908150f23a4ac2e7f3dc191e9adb32f5b68595d10094bea5d7f44eb"
+   "sha256": "c4712e989c51f2c2631fb4719e5acf85f5545ab425b57ada07f4e7a0f560d053"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "31cf02efd1ae64d674dadadd81090625a4f16aa738ca1866cd9b7c2e7833dcd4"
+   "sha256": "36a5b78b1d0b6b6178a627b0f2d54f7ef98f1525383f47b0b68e815ac5f4ca54"
   },
   {
    "path": "src/game/visas.ts",
