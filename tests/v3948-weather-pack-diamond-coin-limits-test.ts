@@ -119,6 +119,6 @@ check('package reapply label says complete package',
   store.includes('إعادة تطبيق الحزمة كاملة') &&
     palace.includes('إعادة تطبيق الحزمة كاملة'));
 
-check('version bumped', GAME_VERSION === 'V3.948', GAME_VERSION);
+check('version bumped', GAME_VERSION >= 'V3.948', GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3948 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

@@ -271,7 +271,7 @@ export function Objectives({
             {/* Reward UI: one chip per real reward part */}
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               <span className={`inline-flex items-center gap-1 text-[11px] font-black ${c.claimed ? 'text-[#285E33]' : 'text-[#8A5F12]'}`}>
-                <Gift className="w-3.5 h-3.5" />{c.claimed ? 'الجائزة وصلت' : c.ready ? 'الجائزة جاهزة — استلمها بنفسك' : 'الجائزة عند الإكمال'}
+                <Gift className="w-3.5 h-3.5" />{c.claimed ? 'الجائزة وصلت' : c.ready ? 'الجائزة جاهزة — استلمها بنفسك' : 'بعد الإكمال تستلمها بنفسك'}
               </span>
               {c.rewards.map((r) => {
                 const Icon = rewardIcon(r.kind);

@@ -413,3 +413,18 @@ pack changes five buildings only, now «إعادة تطبيق الحزمة كا�
 Guard v3948 (5 fail before: heading, balance breaks, all-buildings
 promise, reapply label, version; 23/23 green after); stale version
 pin in v3947 relaxed. No economy numbers changed.
+
+V3.949 (AUD-11): monthly goals / daily login + civil registry
+claims verified by execution — monthly and login rewards pay only
+on the «استلم الجائزة» press as a game grant with no treasury
+deduction, declared; login recording is local device recording,
+not server presence or interaction proof, declared since V3.931,
+pinned; claim record is local with no server anti-tamper proof,
+declared since V3.935, pinned; deceased monthsWorked is always
+written 0 and never displayed, and no face promises a historical
+work record, pinned. Face defect fixed: the unready goal chip
+said «الجائزة عند الإكمال», implying the reward arrives at
+completion although completion only readies it; now «بعد الإكمال
+تستلمها بنفسك». Guard v3949 (3 fail before: chip promise, chip
+declaration, version; 16/16 green after); stale version pin in
+v3948 relaxed. No economy numbers changed.
