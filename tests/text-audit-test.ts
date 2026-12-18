@@ -189,7 +189,7 @@ check(
 check(
   'A2: level-3 modal describes shipped systems',
   !STRINGS.modals.level3Body.includes('سيظهر') &&
-    STRINGS.modals.level3Body.includes('تأشيرات')
+    STRINGS.modals.level3Body.includes('الفصل الثالث عند المستوى 3')
 );
 
 // ---------- B9: the one name fallback ----------

@@ -150,7 +150,7 @@ export function Level2CelebrationModal({ onClose }: Level2ModalProps) {
           <div className="text-xs font-extrabold text-[#8A5F12]">
             {STRINGS.modals.level2Subtitle}
           </div>
-          <p className="text-xs leading-relaxed text-[#4F3F2B]">
+          <p className="text-xs leading-relaxed text-[#4F3F2B] whitespace-pre-line">
             {STRINGS.modals.level2Body}
           </p>
         </div>
@@ -197,7 +197,7 @@ export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
           <div className="text-xs font-extrabold text-[#8A5F12]">
             {STRINGS.modals.level3Subtitle}
           </div>
-          <p className="text-xs leading-relaxed text-[#4F3F2B]">
+          <p className="text-xs leading-relaxed text-[#4F3F2B] whitespace-pre-line">
             {STRINGS.modals.level3Body}
           </p>
         </div>

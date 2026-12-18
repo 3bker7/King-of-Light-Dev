@@ -1,6 +1,6 @@
 {
- "version": "V3.962",
- "digest": "049e0d8a30fd87b382732d6e8faf2649be52f02153a48e104eb3719262e7a596",
+ "version": "V3.963",
+ "digest": "78622727d3e488391a86ca882108c70f0e01796428de3db1d0b92eb291208183",
  "files": [
   {
    "path": "index.html",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "84d805ad4f0f5faa78cee8fdedcb34a5133b538cbfbce4c92583b6abd8f320d3"
+   "sha256": "95f95f68e0ac84a2db4e41a85b97728e84a3549cd5639751823a0b2deca4faf7"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -1220,7 +1220,7 @@
   },
   {
    "path": "src/game/personalGoals.ts",
-   "sha256": "9779c13302f1316004113ac0fb5e1c26d4aa4b5db8690472c746d3808f8fa40a"
+   "sha256": "80088f1b712aac4993daf252e7e98000bb64df81733f2166bc8af47823b259c1"
   },
   {
    "path": "src/game/personality.ts",
@@ -1396,7 +1396,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "d27e03ecaf638cd38c2fb33bc6d8f6772dcfe6c91cfee43561b1c9576c144af9"
+   "sha256": "01d66877c6205366eb9f079a9a85341e8ec68298f32fe0b4a41ad84752be7dc9"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7302c6f3430757f3538fa1408c51fbf2dceff65d65ab56e75160440ab4cd114e"
+   "sha256": "a366b7bd497b88e607418989b32b0086d5ca79ab3cc105fe8cee6309ddc67cf6"
   },
   {
    "path": "src/game/visas.ts",

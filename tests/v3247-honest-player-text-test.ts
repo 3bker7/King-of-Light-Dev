@@ -22,9 +22,9 @@ ok(!STRINGS.entry.locks.embassies.reason.includes('ملزمة'), 'embassies drop
 ok(STRINGS.entry.locks.embassies.reason.includes('شروط ورسوم'), 'embassies name terms and fees');
 ok(STRINGS.footprint.full === 'قطعة أرض كاملة', 'full footprint is a land plot');
 ok(STRINGS.footprint.half === 'نصف قطعة أرض', 'half footprint is half a land plot');
-ok(STRINGS.modals.level3Subtitle.includes('قادم'), 'level 3 marked future');
-ok(STRINGS.modals.level3Body.includes('لسه قادم ومش مفتوح بعد'), 'level 3 body says not open yet');
-ok(!STRINGS.modals.level3Body.includes('مملكتك الآن جزء'), 'level 3 body drops already-open claim');
+ok(STRINGS.modals.level3Subtitle.includes('لا أهداف رئيسية فوق المستوى 2'), 'main objectives stop at level 2');
+ok(STRINGS.modals.level3Body.includes('الفصل الثالث عند المستوى 3'), 'level 3 body names story chapter 3');
+ok(!STRINGS.modals.level3Body.includes('لسه قادم'), 'level 3 body drops closed-level claim');
 const maxUnlock = Math.max(...Object.values(THEMES).map((t) => t.unlockLevel));
 ok(maxUnlock <= 2, `every building unlocks by level 2 (max ${maxUnlock})`);
 ok(STRINGS.modals.level2Body.includes('جميع فئات البناء'), 'level 2 claim kept only while true');

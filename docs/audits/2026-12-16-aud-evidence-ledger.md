@@ -622,3 +622,20 @@ warning assembled one 14-word segment, now split with
 breaks preserved in the toast. Guard v3962 (6 fail before:
 advisor per-family x3, water warning 1d/3d, version; green
 after). No economy numbers changed.
+
+V3.963 (AUD-11): stars + level/XP claims re-verified by
+execution — stars are a displayed rating only with no
+building, prize, price or attraction effect, reputation is
+separate, pinned; a huge XP grant raises exactly one level,
+surplus is retained and opens level 3 on the next grant, no
+building unlocks above level 2, pinned. Face defects fixed:
+period expiry said earned league XP is lost although only the
+unclaimed ready goal expires, now named as such; the level-2
+completion modal said level 3 itself was still closed and a
+shared embassy/visa world was future although XP level 3 and
+story chapter 3 are reachable and main objectives simply stop
+at level 2, now declared; level modal bodies rendered without
+whitespace-pre-line, swallowing explicit breaks, now preserved.
+Guard v3963 (6 fail before: period-expiry wording, modal
+subtitle, modal closed-level body, chapter declaration, modal
+breaks, version; green after). No economy numbers changed.
