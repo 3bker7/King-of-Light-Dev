@@ -114,7 +114,7 @@ export const TIME_SPEED_NAME_AR: Record<TimeSpeed, string> = {
 
 /** One honest sentence the control shows about itself (B13 guardrails). */
 export const TIME_SPEED_TRUTH_AR =
-  'سرعة الزمن تسري على جلستك الحاضرة فقط —\nغيابك يُحسب بالزمن الحقيقي دائمًا، وبوابات الحضور والعملة\nبالساعة الحقيقية لا تتسارع أبدًا.';
+  'سرعة الزمن تسري على جلستك الحاضرة فقط —\nغيابك يتسوّى عند عودتك حتى 90 يوم مملكة،\nوالزيادة ما تتسوّاش، وبوابات الحضور والعملة\nبالساعة الحقيقية لا تتسارع أبدًا.';
 
 // ── Tiered ladder (owner amendment, 2026-12-05 21:52) ──────────────
 // Free players may pick pause / 1x / 2x. The PRO rungs (3x–10x) stay

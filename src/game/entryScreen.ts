@@ -280,9 +280,14 @@ export function entryLoadingStoryStartView(
           ? 'ما قدرناش نفحص حفظ حسابك — تقدر تدخل بحفظ الجهاز.'
           : 'كضيف، حفظك على الجهاز ده بس.';
   const linesAr = [
-    input.essentialReady
+    // V3.966: essential-ready (save+world) opens the door below
+    // 100 — name the door and the real percent, never claim the
+    // kingdom fully ready until every unit settles.
+    input.essentialReady && input.percent >= 100
       ? 'مملكتك جاهزة — ادخل.'
-      : `بنجهّز مملكتك… ${input.percent}%`,
+      : input.essentialReady
+        ? `باب الدخول جاهز — التحميل ${input.percent}%`
+        : `بنجهّز مملكتك… ${input.percent}%`,
     cloudLine,
   ];
   return {

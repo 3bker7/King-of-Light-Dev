@@ -95,10 +95,12 @@ const skippedText = skipped.linesAr.join(' · ');
 ok(skipped.storyParts === 3 && skipped.storySlides === 30 &&
   skipped.nextLockedLevel === null,
   'level 3 story is all three written parts, nothing above invented', skipped);
-ok(skippedText.includes('مملكتك جاهزة') &&
+ok(skippedText.includes('باب الدخول جاهز') &&
+  skippedText.includes('92%') &&
+  !skippedText.includes('مملكتك جاهزة') &&
   skippedText.includes('ما قدرناش نفحص حفظ حسابك') &&
   skippedText.includes('بحفظ الجهاز'),
-  'ready line and failed cloud check declared briefly', skippedText);
+  'door-ready line below 100 and failed cloud check declared briefly', skippedText);
 
 // Wiring: the entry screen reads the one view and the fixes.
 const entry = readFileSync(

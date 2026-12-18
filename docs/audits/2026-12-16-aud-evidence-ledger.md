@@ -669,3 +669,18 @@ stays simulation, now declares his publish reaches the
 visit and movement is simulation, not a live broadcast.
 Guard v3965 (5 fail before: chip label x2, present label
 x2, version; green after). No economy numbers changed.
+
+V3.966 (AUD-11): entry + absence claims re-verified by
+execution — entry percent counts settled units only, a
+failed unit never raises it to 100 and 100 only when all
+settle, guest save is device-only with no cloud copy,
+pinned; absence settles locally at return capped at 90
+kingdom days with the excess discarded, pinned. Face
+defects fixed: essential-ready (save+world) below 100 read
+«مملكتك جاهزة» although loading was incomplete, now names
+the door and the real percent; the time-speed truth said
+absence is calculated in real time always with no cap,
+now declares return settlement up to 90 kingdom days and
+the excess never settled. Guard v3966 (5 fail before:
+ready claim x2, uncapped absence x2, version; green
+after). No economy numbers changed.

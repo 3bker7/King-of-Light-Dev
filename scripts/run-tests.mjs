@@ -109,6 +109,7 @@ export const CURATED = [
   'tests/v3963-stars-level-face-limits-test.ts',
   'tests/v3964-claim-local-warehouse-cap-face-test.ts',
   'tests/v3965-advisor-alert-visit-face-test.ts',
+  'tests/v3966-entry-absence-face-limits-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
