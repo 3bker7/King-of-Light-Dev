@@ -521,3 +521,19 @@ early repayment that does not exist; it now declares
 full-only early repayment. Guard v3956 (3 fail before:
 partial promise, full-only declaration, version; 14/14 green
 after). No economy numbers changed.
+
+V3.957 (AUD-11): land/warehouse + investment/referral claims
+verified by execution — land price is an administrative
+distance formula unchanged by treasury or reputation, with no
+land sale market and no rent, declared, pinned; warehouse
+goods in transit are not destination shelf stock and arrival
+is not guaranteed by date, declared, pinned; investment
+financing is capped at land+project deficit, never founder
+reserve or operating money, declared, pinned; referral gate
+closed, no link for guest or signed-in and nothing registered
+now, declared, pinned. Face defects fixed: the Inspector
+resource-land line and the shipment label assembled visual
+blocks of 12+ words because explicit breaks were swallowed /
+missing; breaks now preserved and the label split. Guard
+v3957 (4 fail before: both break defects, label assembly,
+version; green after). No economy numbers changed.

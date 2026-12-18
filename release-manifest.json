@@ -1,6 +1,6 @@
 {
- "version": "V3.956",
- "digest": "4fd31ea4b149989651f027c3820d35708df1ea4fc9530cdfe0d58672448a82c8",
+ "version": "V3.957",
+ "digest": "2282d22f734112c7e74e0773e07b1aee650ae063b8611d973ac47c52451c8e26",
  "files": [
   {
    "path": "index.html",
@@ -560,7 +560,7 @@
   },
   {
    "path": "src/components/HousePanels.tsx",
-   "sha256": "a5d4cfdb6263b57318006db5f305110599678b5d9ed486cdf87a29588fe44d8a"
+   "sha256": "7d628a8a011904e607028484ecd67afe922254208ae02a33e25803297c22c87b"
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "862e6d55a043d7d2685637e3bef77bf79ae83fdbb75a465cf28b46d6a922dfd0"
+   "sha256": "16b0e2900aa651dd20bc98e4ffdc1b630a11092a055358e516f44f5c7693f057"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "62216a68d9f0404a21c06c98ce5f3f82b118e4232a626aeb342cbabbfe7f6d99"
+   "sha256": "7679f2c45b66e3947f44a630a17ad5cc3b872fde2f3bb9035b7a591719d01fe1"
   },
   {
    "path": "src/game/visas.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/warehouseShopView.ts",
-   "sha256": "3e735f5619762d7bf404f38200ac5f3e2fb5948f9b7a86a6a645ae91379969cd"
+   "sha256": "c50daa288fa8624f375732db70aca1bef5309e07029ffe85b14d792c50b42e83"
   },
   {
    "path": "src/game/workerCounts.ts",

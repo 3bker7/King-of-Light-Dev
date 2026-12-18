@@ -1548,7 +1548,7 @@ export function Inspector({
         )}
         {/* V3.404: before paying, say plainly buildable or resource
             only, with coordinates row,column like every refusal. */}
-        <p className="text-[11px] font-extrabold text-[#8A5F12]">
+        <p className="text-[11px] font-extrabold text-[#8A5F12] whitespace-pre-line">
           أرض ({cube.row + 1}،{cube.col + 1}) — {landFunding.buildableAr}
         </p>
         {cube.isRocky && (
