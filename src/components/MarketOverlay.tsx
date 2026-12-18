@@ -9,7 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { TRADED_RESOURCES } from '../game/constants';
 import { formatSilverAr, purseValueSilver } from '../game/silver';
 import { STRINGS } from '../game/strings';
@@ -64,6 +64,10 @@ interface MarketOverlayProps {
   onBuyListing: (listingId: string, qty: number) => void;
   onCollectClaims: () => void;
   onClose: () => void;
+  /** V3.886: search press asks for a market tab by its face
+   *  name («عروضي»/«مستحقاتي»); nonce makes a repeat press on
+   *  the same tab land again. */
+  openTabRequest?: { tab: MarketOverlayTab; nonce: number } | null;
 }
 
 export function MarketOverlay({
@@ -86,8 +90,14 @@ export function MarketOverlay({
   onBuyListing,
   onCollectClaims,
   onClose,
+  openTabRequest,
 }: MarketOverlayProps) {
   const [tab, setTab] = useState<MarketOverlayTab>('market');
+  // V3.886: a search result for a market tab opens the panel on
+  // that tab, not wherever the player last left it.
+  useEffect(() => {
+    if (openTabRequest) setTab(openTabRequest.tab);
+  }, [openTabRequest]);
   const [resourceFilter, setResourceFilter] = useState<TradedResourceKey | 'all'>('all');
   const [formResource, setFormResource] = useState<TradedResourceKey>('wheat');
   // Open on submittable values derived from the real stock (never a

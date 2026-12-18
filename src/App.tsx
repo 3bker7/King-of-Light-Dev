@@ -791,6 +791,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   >(undefined);
   const [sharedWorldOpen, setSharedWorldOpen] = useState(false);
   const [marketOverlayOpen, setMarketOverlayOpen] = useState(false);
+  // V3.886: search press for a market tab opens the panel on it.
+  const [marketTabRequest, setMarketTabRequest] =
+    useState<{ tab: 'market' | 'my_listings' | 'claims'; nonce: number } | null>(null);
+  const openMarketTab = (tab: 'market' | 'my_listings' | 'claims') => {
+    setMarketTabRequest((prev) => ({ tab, nonce: (prev?.nonce ?? 0) + 1 }));
+    setMarketOverlayOpen(true);
+  };
   const [marketFilterSellerUid, setMarketFilterSellerUid] = useState<string | null>(null);
   const [embassyOverlayOpen, setEmbassyOverlayOpen] = useState(false);
   const [embassyTargetHostUid, setEmbassyTargetHostUid] = useState<string | null>(null);
@@ -4732,6 +4739,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'goals-weekly') openGoalsTab('weekly');
               else if (menuId === 'goals-monthly') openGoalsTab('monthly');
               else if (menuId === 'goals-challenge') openGoalsTab('challenge');
+              // V3.886: market tabs by exact face name.
+              else if (menuId === 'market-listings') openMarketTab('my_listings');
+              else if (menuId === 'market-claims') openMarketTab('claims');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />
@@ -5266,6 +5276,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onBuyListing={(id, q) => void handleBuyMarketListing(id, q)}
           onCollectClaims={() => void handleCollectMarketClaims()}
           onClose={() => setMarketOverlayOpen(false)}
+          openTabRequest={marketTabRequest}
         />
       )}
 

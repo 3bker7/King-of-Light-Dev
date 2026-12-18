@@ -11,6 +11,7 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
   | 'summary' | 'offices' | 'build'
   | 'advisor-daily' | 'advisor-mail' | 'advisor-decrees'
   | 'goals-daily' | 'goals-weekly' | 'goals-monthly' | 'goals-challenge'
+  | 'market-listings' | 'market-claims'
   | 'build-food' | 'build-mines' | 'build-industry' | 'build-trade' | 'build-welfare';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
@@ -104,6 +105,11 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'goals-weekly', labelAr: 'أسبوعية', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'اهداف اسبوعية هدف الاسبوع weekly goals' },
   { menuId: 'goals-monthly', labelAr: 'شهرية', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'اهداف شهرية اهداف الشهر monthly goals' },
   { menuId: 'goals-challenge', labelAr: 'تحدي', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'تحدي تحديات هدف شخصي challenge' },
+  // V3.886: the player-market tabs by their exact face names —
+  // only the whole panel was indexed, so «عروضي» and
+  // «مستحقاتي» returned nothing.
+  { menuId: 'market-listings', labelAr: 'عروضي', hintAr: 'السوق العالمي — يفتح التبويب', keys: 'عروضي عروض سوق بيع listings offers' },
+  { menuId: 'market-claims', labelAr: 'مستحقاتي', hintAr: 'السوق العالمي — يفتح التبويب', keys: 'مستحقاتي مستحقات فضة سوق تحصيل claims silver' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace
