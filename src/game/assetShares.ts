@@ -184,7 +184,9 @@ export function refreshResidenceRights(
         // V3.752: remarriage means a living spouse (V3.743 law) —
         // a stale spouseId is not a new marriage and must not
         // strip the widow's protected residence right.
-        (w.spouseId !== null && byId.has(w.spouseId) && w.spouseId !== r.deceasedId)
+        // V3.761: a self spouseId is no marriage either (V3.753
+        // law) — her own id in the living set is not a husband.
+        (w.spouseId !== null && w.spouseId !== w.id && byId.has(w.spouseId) && w.spouseId !== r.deceasedId)
       ) {
         widowId = null;
       }
