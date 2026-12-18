@@ -890,3 +890,24 @@ v3978 (4 fail before: registry duration declaration,
 registry service-years declaration, citizen-card skill
 declaration, version; green after 15/15). No economy
 numbers changed, no Firebase publishing.
+
+V3.979 (AUD-11): thirst/shield + stars/level claims
+re-verified by execution — thirst is kingdom-level (daily
+draw floor(population/2) through a standing well, no
+per-citizen thirst record, citizen card labels water
+kingdom-level); the absence shield freezes family
+defection and caps loss but does not prevent deaths,
+disease or hunger; stars are a displayed rating only with
+reputation separate; a huge XP grant raises exactly one
+level, surplus is retained, and no building unlocks above
+level 2. Face defects fixed: the defection advisor shield
+lines promised a freeze / no family departure with no
+limit beside them, now declared («بس ما بيمنعش الوفيات
+والمرض والجوع», departure scoped to defection); the
+stars panel intro said stars are earned by real influence
+with no no-privilege declaration beside it, now «النجوم
+تقييم من جوانب الحياة، بلا امتياز». Guard v3979 (5 fail
+before: shield freeze limit, shield report limit, stars
+intro earning, stars intro declaration, version; green
+after 16/16). No economy numbers changed, no Firebase
+publishing.

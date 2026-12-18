@@ -43,7 +43,7 @@ check('old long stars intro sentence gone',
   !panel.includes('كل مملكة تبدأ من\n        صفر، والنجوم بتتكسب'));
 check('stars intro facts are separate block lines',
   panel.includes('كل مملكة تبدأ من صفر.') &&
-  panel.includes('النجوم بتتكسب بتأثير حقيقي في كل نواحي الحياة.'));
+  panel.includes('النجوم تقييم من جوانب الحياة، بلا امتياز.'));
 
 console.log(fail === 0 ? `v3828 OK ${pass}/${pass}` : `v3828 ${fail} FAILS`);
 process.exit(fail === 0 ? 0 : 1);

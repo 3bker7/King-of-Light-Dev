@@ -444,7 +444,7 @@ function StarsBody({ state }: { state: GameState }) {
         <span className="block">
           <span className="tabular-nums-latin">{stars}</span> نجمة — كل مملكة تبدأ من صفر.
         </span>
-        <span className="block">النجوم بتتكسب بتأثير حقيقي في كل نواحي الحياة.</span>
+        <span className="block">النجوم تقييم من جوانب الحياة، بلا امتياز.</span>
         <span className="block">
           السمعة{' '}
           <span className="tabular-nums-latin">{Math.round(state.reputation)}</span>.

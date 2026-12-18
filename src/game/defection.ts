@@ -503,7 +503,9 @@ export function defectionAdvisorLines(
       ? worst.reasonsAr.join('\n')
       : 'تراكم أسباب المعيشة';
     const countAr = entries.length === 1 ? 'أسرة واحدة' : `${entries.length} أسر`;
-    const shieldAr = shielded ? '\nدرع الغياب يجمّد الانشقاق حتى عودتك' : '';
+    const shieldAr = shielded
+      ? '\nدرع الغياب يجمّد الانشقاق حتى عودتك،\nبس ما بيمنعش الوفيات والمرض والجوع'
+      : '';
     const tailAr =
       stage === 4
         ? 'ستطلب أقرب ملك أفضل أو تخرج من المملكة إن استمرت الأسباب'
@@ -519,7 +521,7 @@ export function defectionAdvisorLines(
   if (book.pendingShieldReport && book.shieldedMonths > 0 && lines.length > 0) {
     lines.push({
       severity: 'info',
-      textAr: `درع الغياب: جُمّد انشقاق الأسر ${book.shieldedMonths} شهرًا أثناء\nغيابك فلم ترحل أسرة، والتحذيرات أعلاه تنتظر قرارك\nالآن`,
+      textAr: `درع الغياب: جُمّد انشقاق الأسر ${book.shieldedMonths} شهرًا أثناء\nغيابك فلم ترحل أسرة بالانشقاق،\nبس ما بيمنعش الوفيات والمرض والجوع؛\nوالتحذيرات أعلاه تنتظر قرارك الآن`,
       action: { type: 'open_kingdom' },
     });
   }
