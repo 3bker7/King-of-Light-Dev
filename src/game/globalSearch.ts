@@ -9,6 +9,7 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
   | 'market' | 'embassies' | 'shared' | 'notifications' | 'provinces'
   | 'designs' | 'worldmap' | 'gold' | 'population' | 'satisfaction' | 'stars'
   | 'summary' | 'offices' | 'build'
+  | 'advisor-daily' | 'advisor-mail' | 'advisor-decrees'
   | 'build-food' | 'build-mines' | 'build-industry' | 'build-trade' | 'build-welfare';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
@@ -85,6 +86,12 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'build-industry', labelAr: 'البناء والصناعة', hintAr: 'قسم بناء', keys: 'صناعة ورشة مصنع industry workshops' },
   { menuId: 'build-trade', labelAr: 'الاستثمار والتجارة', hintAr: 'قسم بناء', keys: 'استثمار تجارة محل سوق trade investment' },
   { menuId: 'build-welfare', labelAr: 'الرفاهية والمجتمع', hintAr: 'قسم بناء', keys: 'رفاهية مجتمع مسجد مدرسة عيادة welfare society' },
+  // V3.882: the three remaining advisor tabs by their exact face
+  // names — only the briefing tab was indexed (V3.880), so the
+  // daily report, mail and decision register returned nothing.
+  { menuId: 'advisor-daily', labelAr: 'تقرير اليوم', hintAr: 'المستشار الملكي', keys: 'تقرير يوم امس خزينة اجور daily report' },
+  { menuId: 'advisor-mail', labelAr: 'البريد والبرقيات', hintAr: 'المستشار الملكي', keys: 'بريد برقيات دواوين تحليل mail telegrams' },
+  { menuId: 'advisor-decrees', labelAr: 'سجل القرارات', hintAr: 'المستشار الملكي', keys: 'قرارات ملكية متوقع فعلي decrees decisions' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace

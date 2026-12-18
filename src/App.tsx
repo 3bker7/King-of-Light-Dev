@@ -4716,6 +4716,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'build-industry') setOpenBuildCategory('industry');
               else if (menuId === 'build-trade') setOpenBuildCategory('trade');
               else if (menuId === 'build-welfare') setOpenBuildCategory('welfare');
+              // V3.882: advisor tabs by exact face name.
+              else if (menuId === 'advisor-daily') handleOpenAdvisor('daily');
+              else if (menuId === 'advisor-mail') handleOpenAdvisor('faxes');
+              else if (menuId === 'advisor-decrees') handleOpenAdvisor('decrees');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />
