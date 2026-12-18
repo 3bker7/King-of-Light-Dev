@@ -24,6 +24,30 @@ const box =
   'p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-[11px] font-bold text-[#4F3F2B]';
 const title = 'text-xs font-extrabold text-[#14524A]';
 
+// V3.799: capacity/used/reserved/remaining each stay under احمد's
+// 12-word law — all real values kept, split across three visual lines.
+function CapacityLines({ view }: {
+  view: {
+    capacityKg: number; capacityLitres: number;
+    usedKg: number; usedLitres: number;
+    reservedKg: number; reservedLitres: number;
+    remainingAr: string;
+  };
+}) {
+  return (
+    <div className="tabular-nums-latin">
+      <div>
+        السعة {view.capacityKg} كيلو/{view.capacityLitres} لتر، المستخدم{' '}
+        {view.usedKg} كيلو/{view.usedLitres} لتر
+      </div>
+      <div>
+        والجاي في الطريق حاجز {view.reservedKg} كيلو/{view.reservedLitres} لتر
+      </div>
+      <div>{view.remainingAr}</div>
+    </div>
+  );
+}
+
 function WarehouseShopCard({
   view,
 }: { view: WarehouseShopShipmentCapacityTransportView }) {
@@ -107,11 +131,7 @@ export function ShopHousePanel({
       <div className={title}>المحل — المبيعات والربح</div>
       <WarehouseShopCard view={warehouseShopView} />
       <div>{view.ownerAr}</div>
-      <div className="tabular-nums-latin">
-        السعة {view.capacityKg} كيلو/{view.capacityLitres} لتر، المستخدم{' '}
-        {view.usedKg} كيلو/{view.usedLitres} لتر، والجاي في الطريق حاجز{' '}
-        {view.reservedKg} كيلو/{view.reservedLitres} لتر · {view.remainingAr}
-      </div>
+      <CapacityLines view={view} />
       {view.stockLinesAr.length > 0 && <div>الموجود: {view.stockLinesAr.join(' · ')}</div>}
       <ShipmentList view={warehouseShopView} onCancelShipment={onCancelShipment} />
       {view.isPrivate ? (
@@ -168,11 +188,7 @@ export function WarehouseHousePanel({
       <div className={title}>المخزن</div>
       <WarehouseShopCard view={warehouseShopView} />
       <div>{view.ownerAr}</div>
-      <div className="tabular-nums-latin">
-        السعة {view.capacityKg} كيلو/{view.capacityLitres} لتر، المستخدم{' '}
-        {view.usedKg} كيلو/{view.usedLitres} لتر، والجاي في الطريق حاجز{' '}
-        {view.reservedKg} كيلو/{view.reservedLitres} لتر · {view.remainingAr}
-      </div>
+      <CapacityLines view={view} />
       <div className={view.surplusExitOnly ? 'text-[#A83629] font-extrabold' : ''}>
         {view.surplusAr}
       </div>

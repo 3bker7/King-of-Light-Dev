@@ -1,6 +1,6 @@
 {
- "version": "V3.798",
- "digest": "8484ddc7492897a663aed4a7de51dd490107d87be54196e28c3e8ee6be85ee37",
+ "version": "V3.799",
+ "digest": "339f5137c81b6d0b1bb8117f305e875346a7460d812b44fad90c04bb977b3e33",
  "files": [
   {
    "path": "index.html",
@@ -560,7 +560,7 @@
   },
   {
    "path": "src/components/HousePanels.tsx",
-   "sha256": "8ebfb7275ca97ac4aead166c5050755bbb51b6d0e5ea0021b05213fd3290e7c7"
+   "sha256": "938ece4113dd2c691128e4505b801280a6353e8e721ad2c9627ea1b6f014df5f"
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "414f3ed44e02d5c97425e8e1fdfe996a81e3b653c1a2a82c7d879210b4fe74a0"
+   "sha256": "842cdfcc50fe870aa8ce22f90adc259bdf153542bf7c5f6384c58bd393cdb578"
   },
   {
    "path": "src/game/visas.ts",
