@@ -79,13 +79,15 @@ export function buildNewsletterLines(
   if (aggregates.worldBourse) {
     const movers = computeTopBourseMovers(aggregates.worldBourse);
     if (movers.length > 0) {
-      const formatted = movers
-        .map(
-          (m) =>
-            `${STRINGS.resources[m.resource]} (${m.pct > 0 ? `+${m.pct}%` : `${m.pct}%`})`
-        )
-        .join('، ');
-      lines.push(`أبرز تحركات بورصة العالم: ${formatted}.`);
+      // V3.859: title own line, each mover own short line —
+      // joined three two-word names reached 13 words
+      // (احمد law 2026-12-17).
+      lines.push('أبرز تحركات بورصة العالم:');
+      for (const m of movers) {
+        lines.push(
+          `${STRINGS.resources[m.resource]} (${m.pct > 0 ? `+${m.pct}%` : `${m.pct}%`})`
+        );
+      }
     }
   }
 
@@ -234,13 +236,13 @@ export function buildLocalFromWorldLines(
 
   const movers = computeTopBourseMovers(worldBourse);
   if (movers.length > 0) {
-    const text = movers
-      .map(
-        (m) =>
-          `${STRINGS.resources[m.resource]} ${m.pct > 0 ? `+${m.pct}%` : `${m.pct}%`}`
-      )
-      .join(' · ');
-    lines.push(`أكبر التغيّرات العالمية: ${text}.`);
+    // V3.859: title own line, each mover own short line.
+    lines.push('أكبر التغيّرات العالمية:');
+    for (const m of movers) {
+      lines.push(
+        `${STRINGS.resources[m.resource]} ${m.pct > 0 ? `+${m.pct}%` : `${m.pct}%`}`
+      );
+    }
   }
 
   return lines;

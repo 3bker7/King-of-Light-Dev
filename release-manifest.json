@@ -1,6 +1,6 @@
 {
- "version": "V3.858",
- "digest": "7e88ac8405be21577de2f95be8f754e17364e688dc295b4056a2a52947f9905c",
+ "version": "V3.859",
+ "digest": "a5cf47cd4c199a0bd7ae4e6c57df18e69814d9fa33f9559c9a718876ab93e2a0",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "38a1a69d5ea5a473dac8d549bbb06088e0a68cd186f037f17f30bb3c3979dc07"
+   "sha256": "29746de09b05e65164c066e68681ec1cbafd0732922928908508b03618e560b4"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bd8c1b05bc33a47fcf846aec32460d6342841b2dedde5d3c01f75a762b021fa6"
+   "sha256": "6e9340517ab634bf06b34b4c7d39a3861768d0c03ddc5dba7581a7e9611e5d8c"
   },
   {
    "path": "src/game/visas.ts",
@@ -1556,7 +1556,7 @@
   },
   {
    "path": "src/net/worldNewsletter.ts",
-   "sha256": "aefe1e639a323e11c3c5a78e774cbada2a47b10668cc4c49a3fbb81fd572965c"
+   "sha256": "f21a72ec2abd18df916f2a7707618f20ba0ec9418be1550d2fd55b47dd3267ad"
   },
   {
    "path": "src/net/worldSpawn.ts",

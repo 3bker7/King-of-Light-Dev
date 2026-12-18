@@ -690,7 +690,7 @@ export function BoursePanel({
           </div>
           <ul className="space-y-1 text-[11px] font-bold text-[#3B2F20] leading-relaxed">
             {worldNewsletter.lines.map((line, idx) => (
-              <li key={`wn-${idx}`}>• {line}</li>
+              <li key={`wn-${idx}`} className="whitespace-pre-line">• {line}</li>
             ))}
           </ul>
         </div>
@@ -703,7 +703,7 @@ export function BoursePanel({
           </div>
           <ul className="space-y-0.5 text-[11px] font-bold text-[#1E4B44] leading-relaxed">
             {worldFromLocalLines.map((line, idx) => (
-              <li key={`fw-${idx}`}>• {line}</li>
+              <li key={`fw-${idx}`} className="whitespace-pre-line">• {line}</li>
             ))}
           </ul>
         </div>
