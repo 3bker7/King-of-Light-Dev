@@ -483,10 +483,21 @@ export function citizenWageAmbitionView(
     const targetAr = Number.isFinite(profile.targetProjects)
       ? `هدفه ${profile.targetProjects} ${profile.targetProjects === 1 ? 'مشروع' : 'مشروعين'} وعنده ${ownedProjects}`
       : `بيكرر مشروع ورا مشروع وعنده ${ownedProjects} دلوقتي`;
-    const surplus = Math.max(0, citizen.wealth - profile.reserveGold);
+    // V3.908: spending also protects the employer wage reserve
+    // (filled ad wage + unpaid) — the card surplus must match.
+    const wageReserve = state.privateAds
+      .filter((a) => a.ownerId === citizen.id)
+      .reduce(
+        (sum, a) =>
+          sum + (a.filledBy != null ? Math.max(0, a.wage) : 0) +
+          Math.max(0, a.unpaidWage ?? 0),
+        0
+      );
+    const surplus = Math.max(0, citizen.wealth - profile.reserveGold - wageReserve);
     linesAr.push(`طموحه «${traitAr}».`);
     linesAr.push(`${targetAr}.`);
     linesAr.push(`بيحمي ${profile.reserveGold} ذهب للادخار.`);
+    if (wageReserve > 0) linesAr.push(`أجور عماله محجوزة ${wageReserve} ذهب.`);
     linesAr.push('مش بيصرفها على الترفيه.');
     linesAr.push(`يقدر يصرف فوقها ${surplus} ذهب.`);
     linesAr.push('الأكل واللبس الأساسي لا يُمنعان.');
