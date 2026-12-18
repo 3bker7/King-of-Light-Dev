@@ -10,6 +10,7 @@
 // unknown actions/factors fall back to their raw recorded key, and a
 // citizen with no record yields null (the card hides the section).
 
+import { STRINGS } from './strings';
 import type { DecisionRecord } from './types';
 
 export interface DecisionEvidenceView {
@@ -28,12 +29,23 @@ const ACTION_AR: Record<string, string> = {
   leisure_guaranteed_celebration: 'خرج للترفيه احتفالًا',
 };
 
+// V3.804: every recorded factor key has an Arabic label — the venue
+// themeId via STRINGS.themes, engine keys named plainly. An unknown
+// key reads «عامل مسجل», never the raw English key on the face.
 const FACTOR_AR: Record<string, string> = {
   mood: 'المزاج',
+  need: 'الحاجة',
+  trait: 'الطبع',
+  memory: 'الذاكرة',
+  relationship: 'العلاقات',
+  goal: 'الهدف',
+  wage: 'الأجر',
 };
 
 function factorAr(factor: { key: string; weight: number }): string {
-  const label = FACTOR_AR[factor.key] ?? factor.key;
+  const label = FACTOR_AR[factor.key]
+    ?? (STRINGS.themes as Record<string, { name: string } | undefined>)[factor.key]?.name
+    ?? 'عامل مسجل';
   const sign = factor.weight > 0 ? '+' : '';
   return `${label}: ${sign}${factor.weight}`;
 }

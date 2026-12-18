@@ -1184,7 +1184,12 @@ export function CitizenCard({
               <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
                 <div className="font-extrabold text-[#2B2118]">{decisionView.actionAr}</div>
                 {decisionView.factorsAr.length > 0 && (
-                  <div>الأدلة: {decisionView.factorsAr.join(' · ')}</div>
+                  <div>
+                    <div>الأدلة:</div>
+                    {decisionView.factorsAr.map((f, i) => (
+                      <div key={i}>{f}</div>
+                    ))}
+                  </div>
                 )}
                 <div>{decisionView.outcomeAr}</div>
               </div>
