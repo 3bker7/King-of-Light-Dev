@@ -1538,6 +1538,9 @@ export function PalaceOfficesOverlay({
                     {eternalRecord.length} قيد
                   </span>
                 </div>
+                <p className="text-[11px] font-bold text-[#6F5C43]">
+                  مدة عمل العمر كلها مش مسجلة عندنا.
+                </p>
 
                 {visibleEternal.length === 0 ? (
                   <p className="py-4 text-center text-xs font-bold text-[#7A6B58]">
@@ -1716,6 +1719,9 @@ export function PalaceOfficesOverlay({
                       {departureRecord.length} قيد
                     </span>
                   </div>
+                  <p className="text-[11px] font-bold text-[#6F5C43]">
+                    آخر عمل معروف بس، مش مدة عمل.
+                  </p>
 
                   {visibleDepartures.length === 0 ? (
                     <p className="py-4 text-center text-xs font-bold text-[#7A6B58]">

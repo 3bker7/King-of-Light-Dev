@@ -1164,3 +1164,17 @@ offered after; absence blocks flattened so each is under
 «مش شغالة وانت قافل». Guard v3995 (7 fail before, green
 after 10/10); pinning guards updated to plain wording.
 No economy numbers changed, no Firebase publishing.
+
+V3.996 (AUD-11): monthly/login + registry/housing/skill
+claims re-verified by execution — monthly completion readies
+only, press pays grant at zero treasury cost, login recorded
+locally; deceased monthsWorked always 0 and undisplayed,
+housing no guaranteed date, practice skill does not change
+hiring score. Face defects fixed: monthly/login/hour goal
+cards showed login progress with no local-recording
+declaration on the card — nature line now declares it;
+eternal/departure registers showed «آخر عمل» rows with no
+declaration beside them — now declare lifetime work duration
+unrecorded / last job only. Guard v3996 (7 fail before,
+green after 15/15). No economy numbers changed, no Firebase
+publishing.

@@ -1019,16 +1019,21 @@ export function openGoalCards(
         ? (s.dayKey === D && s.loginDaysMonth.includes(D) ? 1 : 0)
         : def.progress(dayState, { employed, playedMin }),
       def.target, def.rewards, def.optional ?? false, [],
-      def.category === 'play' || def.id === 'play60' ? 'دقائق اللعب اليوم' : 'التقدم اليومي'
+      def.category === 'play' || def.id === 'play60' ? 'دقائق اللعب اليوم' : 'التقدم اليومي',
+      // V3.996: login/hour cards declare local recording on the
+      // card itself, not only in the details below.
+      def.id === 'login' || def.id === 'play60'
+        ? 'يومي — بيتصفّر آخر اليوم · تسجيل محلي'
+        : PERIOD_NATURE.daily
     ));
   return [
     ...dailyCards,
     card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', weekCollected, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
-    card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة'),
+    card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة', 'شهري — بيتصفّر آخر الشهر · الدخول مسجل محليًا'),
     card(`employ:${M}`, 'monthly', `شغّل ${monthEmploymentTarget} مواطن`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
     card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
     // Challenge missions: the hard, rare ones — same real claims.
-    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر ويضيع آخر الشهر'),
+    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر آخر الشهر · الدخول مسجل محليًا'),
     card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري — يتصفّر ويضيع آخر الشهر'),
     card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
     { ...card('alliance-once', 'challenge', 'انضم لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
