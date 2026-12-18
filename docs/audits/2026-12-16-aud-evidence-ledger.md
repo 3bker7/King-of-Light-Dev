@@ -75,3 +75,13 @@ astronomical calculation. Face defect fixed: mosque view declared
 monthly times but not that they are approximate kingdom times, not
 precise religious times; declaration added, guard v3923. No economy
 numbers changed.
+
+V3.924 (AUD-11): land/transport limits claims disproven by execution
+and pinned — adjacent-only purchase settles into the People's Palace
+with no named seller, non-adjacent purchase refused with no
+deduction, face declares no selling your land to a market and no
+rent; transport face declares citizen carriers and no independent
+shipping company. Real face defect fixed: WarehouseShopCard rendered
+warehouse/shop lines without whitespace-pre-line, collapsing explicit
+breaks into assembled lines over the under-12-words law; breaks now
+preserved, guard v3924. No economy numbers changed.

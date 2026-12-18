@@ -55,7 +55,7 @@ function WarehouseShopCard({
     <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] space-y-1">
       <div className="font-extrabold">{view.titleAr}</div>
       {view.linesAr.map((line) => (
-        <div key={line}>{line}</div>
+        <div key={line} className="whitespace-pre-line">{line}</div>
       ))}
     </div>
   );
