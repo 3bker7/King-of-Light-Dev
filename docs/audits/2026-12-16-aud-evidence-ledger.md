@@ -245,3 +245,20 @@ face never named the cap — fixed: «سعة المركزي 3000 لكل خامة
 (from STORAGE_BASE_PER_GOOD) and «المخزن المبني ما بيرفعهاش».
 Guard v3936 (9 fail before incl. version; green after); stale
 version pin in v3935 relaxed. No economy numbers changed.
+
+V3.937 (AUD-11): alerts/advisor + visit claims verified by
+execution — advisor face declares a remedy press does not build,
+pay, employ or fix the cause and gives no solve-all guarantee;
+a shortage building alert stands while its cause stands and
+disappears when the cause clears, with the alert view declaring
+live derivation, nothing stored and no spend, pinned. Face defect
+fixed: locked-bourse alert route hints assembled 13-word visual
+segments and Inspector swallowed their explicit line breaks —
+hints are split and rendered with whitespace-pre-line, so every
+route hint segment is under 12 words. Visit execution and face
+declare the 28-person performance cap, movement as visit
+simulation rather than live coordinates, and an absent owner as
+the last published picture rather than a live broadcast, pinned.
+Guard v3937 (3 fail before: route hints, Inspector breaks,
+version; green after); stale version pin in v3936 relaxed.
+No economy numbers changed.

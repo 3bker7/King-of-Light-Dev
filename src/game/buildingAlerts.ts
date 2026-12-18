@@ -188,7 +188,7 @@ export function alertRoutes(
   const openBourse = (hintAr: string): AlertRoute => bourseLocked
     ? {
         id: 'bourse', labelAr: 'فتح البورصة — مقفول',
-        hintAr: `${bourseLockReasonAr}، فالزر ده مش هيفتحها لسه`,
+        hintAr: `${bourseLockReasonAr}\nفالزر ده مش هيفتحها لسه`,
         lockedReasonAr: bourseLockReasonAr,
       }
     : { id: 'bourse', labelAr: 'فتح البورصة', hintAr };
@@ -201,7 +201,7 @@ export function alertRoutes(
         go,
         { id: 'build', labelAr: `بناء مصدر ${resAr}`, hintAr: 'يجهز المنتج بقائمة البناء، مش بيبنيه فورًا', resource: res },
         bourseLocked
-          ? { id: 'bourse', labelAr: 'شراء من البورصة — مقفول', hintAr: `${bourseLockReasonAr} ، فالشراء الفوري مش متاح لسه؛\nابنِ المصدر أو انشر طلب شراء`, lockedReasonAr: bourseLockReasonAr }
+          ? { id: 'bourse', labelAr: 'شراء من البورصة — مقفول', hintAr: `${bourseLockReasonAr}\nفالشراء الفوري مش متاح لسه؛\nابنِ المصدر أو انشر طلب شراء`, lockedReasonAr: bourseLockReasonAr }
           : { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} فورًا للمخزن المركزي بسعر البورصة،\nولسه وصوله للمبنى على النقل أو المحل`, resource: res, quantity: qty },
         { id: 'request', labelAr: 'نشر طلب شراء', hintAr: 'ضمان محجوز، بلا تاريخ تسليم مضمون', resource: res, quantity: qty },
       ];

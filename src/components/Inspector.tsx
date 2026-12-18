@@ -2889,7 +2889,7 @@ export function Inspector({
                         className="min-h-[52px] rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F7EBD0] px-2 py-1.5 text-right active:scale-95 transition-transform disabled:opacity-50 disabled:active:scale-100"
                       >
                         <span className="block text-xs font-extrabold text-[#2B2118] leading-snug">{route.labelAr}</span>
-                        <span className="block text-[10px] font-bold text-[#6F5C43] leading-snug">{route.hintAr}</span>
+                        <span className="block text-[10px] font-bold text-[#6F5C43] leading-snug whitespace-pre-line">{route.hintAr}</span>
                       </button>
                     ))}
                     {alertRequestOpenFor === alertKey && requestRoute?.resource && (
