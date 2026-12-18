@@ -66,6 +66,7 @@ export const CURATED = [
   'tests/v3920-bank-source-istisna-terms-pin-test.ts',
   'tests/v3921-world-bourse-closed-declared-test.ts',
   'tests/v3922-clinic-shop-limits-declared-test.ts',
+  'tests/v3923-prayer-times-approx-declared-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

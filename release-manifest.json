@@ -1,6 +1,6 @@
 {
- "version": "V3.922",
- "digest": "d7e67affb31486b1b784f158a239899f9d361c37715da3fbb4da1b3c0de3c364",
+ "version": "V3.923",
+ "digest": "453f500cbd811015231cc6ab2dd936a74dd02d7e6fd81f843690f074b17bd820",
  "files": [
   {
    "path": "index.html",
@@ -1140,7 +1140,7 @@
   },
   {
    "path": "src/game/mosqueView.ts",
-   "sha256": "8100ba47dbf9ff38c6859e6511cfe8ef65f00070750d31ed196e55c06975f5c3"
+   "sha256": "b40cb68b732f3bc242898a72d356dfc64f60a3c9615a5bd7896848dbe672ea33"
   },
   {
    "path": "src/game/moveLog/classifier.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3f1e4f847b73dd8338b564610cdeb37b2a8a006d9b99d1c2f825caccd96ec734"
+   "sha256": "4a58744fc2a16b8a33221b727535ef2245e67b3a087905ea8cefdf9611654a05"
   },
   {
    "path": "src/game/visas.ts",

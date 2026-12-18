@@ -68,3 +68,10 @@ and pinned (no named pharmacy, medicine is monthly-imported
 clinic stock not a shelf good, full shelf without seller or with
 unpaid maintenance declared not selling, unstaffed clinic imports
 nothing), guard v3922. No economy numbers changed.
+
+V3.923 (AUD-11): prayer-times claim verified by execution — fixed
+monthly Cairo table, Maghrib fixed at game sunset 18:00, no daily
+astronomical calculation. Face defect fixed: mosque view declared
+monthly times but not that they are approximate kingdom times, not
+precise religious times; declaration added, guard v3923. No economy
+numbers changed.

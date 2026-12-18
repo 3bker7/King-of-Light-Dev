@@ -168,6 +168,7 @@ export function mosquePrayerSatisfactionExistenceView(
     'ومش بتتكرر مع كل مسجد.',
     'خمس صلوات بيوم المملكة.',
     'بمواقيت شهرية معروفة.',
+    'مواقيت مملكة تقريبية، مش شرعية دقيقة.',
     `المغرب عند الغروب ${formatClock(CLOCK_CONSTANTS.SUNSET_MINUTE)}.`,
     `الجاية: ${next.nameAr} ${nextPrayerTomorrow ? 'بكرة' : 'النهارده'}.`,
     `${formatClock(next.minute)} · بعد ${next.minutesUntil} دقيقة.`,
