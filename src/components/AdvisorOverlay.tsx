@@ -762,7 +762,7 @@ export function AdvisorOverlay({
               <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
                 <div className="font-extrabold text-[#2B2118]">{advisorView.titleAr}</div>
                 {advisorView.linesAr.map((line) => (
-                  <div key={line} className="text-[#4F3F2B] font-bold leading-relaxed">{line}</div>
+                  <div key={line} className="text-[#4F3F2B] font-bold leading-relaxed whitespace-pre-line">{line}</div>
                 ))}
               </div>
             );
@@ -851,7 +851,7 @@ export function AdvisorOverlay({
               <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-[11px]">
                 <div className="font-extrabold text-[#14524A]">{investmentView.titleAr}</div>
                 {investmentView.linesAr.map((line) => (
-                  <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
+                  <div key={line} className="text-[#4F3F2B] font-bold whitespace-pre-line">{line}</div>
                 ))}
               </div>
               {state.landRequests.map((req) => {
@@ -893,18 +893,18 @@ export function AdvisorOverlay({
                         financingGold: grantAsk,
                         treasuryGold: state.gold,
                       }).map((line) => (
-                        <div key={line}>{line}</div>
+                        <div key={line} className="whitespace-pre-line">{line}</div>
                       ))}
                     </div>
                     {row.fundingLinesAr.map((line) => (
-                      <div key={line} className="text-[#14524A] font-extrabold tabular-nums-latin">{line}</div>
+                      <div key={line} className="text-[#14524A] font-extrabold tabular-nums-latin whitespace-pre-line">{line}</div>
                     ))}
                     {row.linesAr.map((line) => (
-                      <div key={line} className="text-[#4F3F2B] font-bold tabular-nums-latin">{line}</div>
+                      <div key={line} className="text-[#4F3F2B] font-bold tabular-nums-latin whitespace-pre-line">{line}</div>
                     ))}
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
                       {investmentRequestFinanceLinesAr(financeView).map((line) => (
-                        <div key={line}>{line}</div>
+                        <div key={line} className="whitespace-pre-line">{line}</div>
                       ))}
                     </div>
                     {alternatives.map((alt) => (
@@ -964,7 +964,7 @@ export function AdvisorOverlay({
                     <div key={contract.contractId} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin">
                       <div>{contract.founderNameAr} — {contract.themeNameAr}</div>
                       {contract.linesAr.map((line) => (
-                        <div key={line}>{line}</div>
+                        <div key={line} className="whitespace-pre-line">{line}</div>
                       ))}
                     </div>
                   ))}
@@ -985,7 +985,7 @@ export function AdvisorOverlay({
                     </div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
                       {investmentOutlookNearestLinesAr(investmentOutlook.nearest).map((line) => (
-                        <div key={line}>{line}</div>
+                        <div key={line} className="whitespace-pre-line">{line}</div>
                       ))}
                     </div>
                     <div className="text-[#14524A] font-extrabold tabular-nums-latin">
@@ -998,7 +998,7 @@ export function AdvisorOverlay({
                         selfContribution: investmentOutlook.nearest.wealth,
                         grantAsk: investmentOutlook.nearest.grantAsk,
                       }).linesAr.map((line) => (
-                        <div key={line}>{line}</div>
+                        <div key={line} className="whitespace-pre-line">{line}</div>
                       ))}
                     </div>
                     <div className="text-[#14524A] font-extrabold whitespace-pre-line">

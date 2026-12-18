@@ -288,3 +288,15 @@ swallowing explicit breaks and assembling segments past the
 under-12-words law; breaks are now preserved. Guard v3939
 (2 fail before: AwayReport breaks, version; green after); stale
 version pin in v3938 relaxed. No economy numbers changed.
+
+V3.940 (AUD-11): population + advisor claims verified by execution —
+monthsWorked is always written 0, never displayed, and no component
+promises a lifetime work-history record, pinned; the advisor is
+rules-based diagnosis/routing and its face declares pressing never
+builds, pays, hires or fixes the cause, with no guarantee one step
+fixes all, pinned. Face defect fixed: AdvisorOverlay rendered
+advisor/investment linesAr without whitespace-pre-line, swallowing
+explicit breaks past the under-12-words law; breaks are now
+preserved. Guard v3940 (3 fail before: advisor breaks, bare line
+divs, version; green after); stale version pin in v3939 relaxed.
+No economy numbers changed.
