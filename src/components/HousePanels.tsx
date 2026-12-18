@@ -132,7 +132,17 @@ export function ShopHousePanel({
       <WarehouseShopCard view={warehouseShopView} />
       <div>{view.ownerAr}</div>
       <CapacityLines view={view} />
-      {view.stockLinesAr.length > 0 && <div>الموجود: {view.stockLinesAr.join(' · ')}</div>}
+      {/* V3.800: each stocked good on its own visual line, like the
+          warehouse batches — joining them broke احمد's 12-word law
+          once six goods were stocked. */}
+      {view.stockLinesAr.length > 0 && (
+        <>
+          <div>الموجود:</div>
+          {view.stockLinesAr.map((stockLine) => (
+            <div key={stockLine}>{stockLine}</div>
+          ))}
+        </>
+      )}
       <ShipmentList view={warehouseShopView} onCancelShipment={onCancelShipment} />
       {view.isPrivate ? (
         <>
