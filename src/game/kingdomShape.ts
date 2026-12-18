@@ -800,18 +800,24 @@ export function visitTruth(
 
   const noticesAr: string[] = [];
   if (genesis) {
+    // V3.802: every visit notice is its own visual line under
+    // 12 words (احمد law 2026-12-17); facts unchanged.
     noticesAr.push(
-      'المباني والأرض الظاهرة تأسيسية مستنتجة؛ حالته الحالية غير منشورة بعد',
+      'المباني والأرض الظاهرة تأسيسية مستنتجة',
+      'حالتها الحالية غير منشورة بعد',
     );
   } else if (!published) {
-    noticesAr.push('شكل المملكة غير منشور بعد؛ لا تُخترع مبانٍ أو أرض');
+    noticesAr.push('شكل المملكة غير منشور بعد', 'لا تُخترع مبانٍ أو أرض');
   } else if (positionedBuildings === 0 && buildingTotal !== null) {
     noticesAr.push(
-      'أعداد المباني منشورة، لكن مواقعها الأصلية غير منشورة فلا\nتُرسم في أماكن مولّدة',
+      'أعداد المباني منشورة',
+      'مواقعها الأصلية غير منشورة',
+      'فلا تُرسم في أماكن مولّدة',
     );
   } else if (unpositionedBuildings > 0) {
     noticesAr.push(
-      `${unpositionedBuildings} مبنى منشور العدد بلا موقع أصلي منشور فلا يُرسم`,
+      `${unpositionedBuildings} مبنى منشور العدد`,
+      'بلا موقع أصلي منشور فلا يُرسم',
     );
   } else if (positionedBuildings > 0) {
     noticesAr.push('مواقع المباني الظاهرة منشورة كما هي');
@@ -820,7 +826,8 @@ export function visitTruth(
   }
   if (missingSlots > 0 && !genesis) {
     noticesAr.push(
-      `الموضع الدقيق داخل القطعة غير منشور لـ${missingSlots} مبنى؛\nالنموذج في مركز قطعته المنشورة فقط`,
+      `الموضع الدقيق داخل القطعة غير منشور لـ${missingSlots} مبنى`,
+      'النموذج في مركز قطعته المنشورة فقط',
     );
   }
   if (missingPackages > 0 && !genesis) {
@@ -833,40 +840,50 @@ export function visitTruth(
     noticesAr.push('حزمة جلد المملكة غير منشورة في هذا الشكل القديم');
   }
   if (!genesis && published && shapePopulation === null) {
-    noticesAr.push('عدد السكان داخل الشكل غير منشور؛ العدد الظاهر من سجل المملكة');
+    noticesAr.push('عدد السكان داخل الشكل غير منشور', 'العدد الظاهر من سجل المملكة');
   }
   if (!genesis && published) {
     if (opts?.patternPublished === false) {
-      noticesAr.push('نمط التضاريس مستنتج من هوية المملكة لا منشور في الشكل');
+      noticesAr.push('نمط التضاريس مستنتج من هوية المملكة', 'مش منشور في الشكل');
     }
     if (land === 'published') noticesAr.push('الأرض والبحر والغابة منشورة');
     else if (land === 'partial') {
-      noticesAr.push('بيانات الأرض المنشورة ناقصة؛ الجزء الناقص غير معروف ولا يُخترع');
+      noticesAr.push('بيانات الأرض المنشورة ناقصة', 'الجزء الناقص غير معروف ولا يُخترع');
     } else {
-      noticesAr.push('الأرض الكاملة غير منشورة؛ الظاهر من قطع المباني المنشورة فقط');
+      noticesAr.push('الأرض الكاملة غير منشورة', 'الظاهر من قطع المباني المنشورة فقط');
     }
   }
   if (population > 0 && displayedPeople === 0) {
     noticesAr.push(
-      `السكان ${population} ، لكن لا توجد أرض أو مبانٍ\nمنشورة المواضع لوضعهم عليها فلا يُرسمون في أماكن مخترعة`,
+      `السكان ${population}`,
+      'لا أرض أو مبانٍ منشورة المواضع لوضعهم',
+      'فلا يُرسمون في أماكن مخترعة',
     );
   } else if (population > displayedPeople) {
     noticesAr.push(
-      `يظهر ${displayedPeople} من ${population} مواطنًا لحد أداء الزيارة (${MAX_PUBLISHED_APPEARANCES})؛\nالباقي لا يُمثَّل بصمت`,
+      `يظهر ${displayedPeople} من ${population} مواطنًا`,
+      `لحد أداء الزيارة (${MAX_PUBLISHED_APPEARANCES})`,
+      'الباقي لا يُمثَّل بصمت',
     );
   } else if (population > 0) {
     noticesAr.push(`يظهر كل السكان المنشور عددهم (${population})`);
   }
   if (!appearances) {
-    noticesAr.push('لبس المواطنين وملامحهم غير منشورة بعد؛\nالجسم محايد معلن لا لبس مخترع');
+    noticesAr.push(
+      'لبس المواطنين وملامحهم غير منشورة بعد',
+      'الجسم محايد معلن لا لبس مخترع',
+    );
   } else {
     if ((appearanceTotal ?? 0) > publishedAppearances) {
       noticesAr.push(
-        `اللبس الحقيقي منشور لـ${publishedAppearances} من ${appearanceTotal} مواطنًا لحد أداء\nالنشر والزيارة؛ لبس الباقي غير منشور`,
+        `اللبس الحقيقي منشور لـ${publishedAppearances} من ${appearanceTotal} مواطنًا`,
+        'لحد أداء النشر والزيارة',
+        'لبس الباقي غير منشور',
       );
     } else if (displayedPeople > publishedAppearances) {
       noticesAr.push(
-        `اللبس الحقيقي منشور لـ${publishedAppearances} فقط؛ باقي الظاهرين بلبس محايد معلن`,
+        `اللبس الحقيقي منشور لـ${publishedAppearances} فقط`,
+        'باقي الظاهرين بلبس محايد معلن',
       );
     } else if (publishedAppearances > 0) {
       noticesAr.push('لبس الظاهرين منشور حقيقي كما عند صاحبه');
@@ -876,11 +893,11 @@ export function visitTruth(
     }
   }
   if (bridges === 'unpublished') {
-    noticesAr.push('الجسور غير منشورة بعد؛ الحركة لا تخترع عبورًا فوق الماء');
+    noticesAr.push('الجسور غير منشورة بعد', 'الحركة لا تخترع عبورًا فوق الماء');
   } else if (bridges === 'partial') {
     noticesAr.push('بيانات الجسور المنشورة ناقصة؛ الناقص لا يُخترع');
   }
-  noticesAr.push('حركة السكان محاكاة زيارة على الأرض والجسور المنشورة،\nوليست إحداثياتهم الحية عند صاحبهم');
+  noticesAr.push('حركة السكان محاكاة زيارة', 'على الأرض والجسور المنشورة', 'وليست إحداثياتهم الحية عند صاحبهم');
 
   return {
     provenance: genesis
@@ -937,21 +954,32 @@ export function visitKingdomPublishedSimulationView(
   const truth = visitTruth(shape, opts);
   const linesAr: string[] = [];
   const name = opts?.kingdomNameAr?.trim();
+  // V3.802: each fact its own visual line under 12 words
+  // (احمد law 2026-12-17); counts/honesty unchanged.
   linesAr.push(
-    `المملكة: ${name || 'غير معروف الاسم'} — سكانها المنشور عددهم ${truth.population}` +
-    `، والظاهر منهم في الزيارة ${truth.displayedPeople}` +
-    (truth.publishedBuildingTotal !== null
-      ? `، ومبانيها المنشورة ${truth.publishedBuildingTotal} منها ${truth.positionedBuildings} بمواقع أصلية منشورة`
-      : `، ومبانيها بمواقع منشورة ${truth.positionedBuildings}`),
+    `المملكة: ${name || 'غير معروف الاسم'}`,
+    `سكانها المنشور عددهم ${truth.population}`,
+    `والظاهر منهم في الزيارة ${truth.displayedPeople}`,
   );
+  if (truth.publishedBuildingTotal !== null) {
+    linesAr.push(
+      `مبانيها المنشورة ${truth.publishedBuildingTotal}`,
+      `منها ${truth.positionedBuildings} بمواقع أصلية منشورة`,
+    );
+  } else {
+    linesAr.push(`مبانيها بمواقع منشورة ${truth.positionedBuildings}`);
+  }
   linesAr.push(...truth.noticesAr);
-  if (opts?.presenceLabelAr) linesAr.push(opts.presenceLabelAr);
+  if (opts?.presenceLabelAr) {
+    linesAr.push(...opts.presenceLabelAr.split('\n'));
+  }
   linesAr.push(
-    'أي نشر جديد من صاحبها (بناء أو هدم أو\nجلد أو لبس) يصل الزيارة في لحظته؛' +
-    'وغيابه يعني آخر صورة منشورة، مش بثًا حيًا من مملكته',
-  );
-  linesAr.push(
-    'الزيارة تقرأ الشكل البصري المنشور بس؛\nذهب صاحبها ومخزنه وهويات مواطنيه لا تُقرأ ولا تظهر',
+    'أي نشر جديد من صاحبها يصل الزيارة في لحظته',
+    '(بناء أو هدم أو جلد أو لبس)',
+    'غيابه يعني آخر صورة منشورة',
+    'مش بثًا حيًا من مملكته',
+    'الزيارة تقرأ الشكل البصري المنشور بس',
+    'ذهب صاحبها ومخزنه وهويات مواطنيه لا تُقرأ ولا تظهر',
   );
   if (opts?.movementMoved !== undefined && opts.movementMoved !== null) {
     linesAr.push(opts.movementMoved > 0

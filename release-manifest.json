@@ -1,6 +1,6 @@
 {
- "version": "V3.801",
- "digest": "f32f22a46778fe1519c6f794e68670399c805ebbe6ae67fd5f5361a3ca9f4afe",
+ "version": "V3.802",
+ "digest": "61618f74bb7f82fceff1a5ffec1f84c67f18867979e74c056fd8a67da0b65842",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "5c7f9c0966f1fe5d6b4199ed4bedfe916750c457ce523be1543066e398c73f91"
+   "sha256": "5e35512740508469e129a7e1c4ec9c2484380292e3f5a0664cf8c971dda1b2f1"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "deb3003891e63585af4374b957e660ca47623d719199d7959fe5a9e6a61e5502"
+   "sha256": "b0391e07b914655ea28030f3847a95abc3a60321e503ae7c12f07864a93a26ad"
   },
   {
    "path": "src/game/kingsCoin.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "88055b2cad1434867056f5ee1bcd704220fa84f37421b75c7c5e0b594623415b"
+   "sha256": "3f8b0706d984e1f5c8004a6c089ef900300f69e1bc5c2fa92ae4046183da28d1"
   },
   {
    "path": "src/game/visas.ts",
@@ -1564,7 +1564,7 @@
   },
   {
    "path": "src/net/worldTypes.ts",
-   "sha256": "5f6ea9d8418768aab0ffcf57b9a012766d8452336469ba831813a90fc9751537"
+   "sha256": "23516c46707a65db56340943d2bb5f997890065340340a02eea0f8b49c90ecf2"
   },
   {
    "path": "src/net/worldVisas.ts",

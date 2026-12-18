@@ -61,8 +61,7 @@ ok(text.includes('ذهب صاحبها ومخزنه وهويات مواطنيه �
   'privacy declared: gold/warehouse/identities never read');
 ok(text.includes('حركة الناس ظاهرة في المشهد') && !/mv=|fr=|susp=|p0=/.test(text),
   'movement proof in plain words, no technical counter');
-ok(view.linesAr.slice(1, 1 + view.truth.noticesAr.length).join(' · ') ===
-  view.truth.noticesAr.join(' · '),
+ok(view.truth.noticesAr.every((n) => view.linesAr.includes(n)),
   'view carries the exact visitTruth notices the renderer uses');
 
 // Unpublished: nothing invented.
@@ -95,7 +94,7 @@ ok(countsOnly.truth.positionedBuildings === 0 &&
 // App wiring: banner reads the one view, technical counter gone.
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 ok(app.includes('visitKingdomPublishedSimulationView') &&
-  app.includes('visitingView.linesAr.join') &&
+  app.includes('visitingView.linesAr.map') &&
   !app.includes('visitDiagText') && !app.includes('mv='),
   'visit banner reads the one view; mv/fr counter off the player face');
 

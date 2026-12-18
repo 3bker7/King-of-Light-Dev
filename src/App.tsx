@@ -4914,7 +4914,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                   <span className="min-w-0 max-w-full text-center leading-5">{visitingView?.titleAr} — {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}</span>
                   {visitingView && (
                     <span className="max-w-full text-center text-[11px] font-bold leading-5 opacity-95">
-                      {visitingView.linesAr.join(' · ')}
+                      {/* V3.802: each visit fact its own visual
+                          line under 12 words (احمد law 2026-12-17). */}
+                      {visitingView.linesAr.map((line, i) => (
+                        <span key={i} className="block">{line}</span>
+                      ))}
                     </span>
                   )}
                   <button type="button" className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
