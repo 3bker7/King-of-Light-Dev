@@ -1,6 +1,6 @@
 {
- "version": "V3.831",
- "digest": "1813ff4d05698c508e5e09153603f69b2d3a7040b67372c047342b5ddb1d7122",
+ "version": "V3.832",
+ "digest": "094b90c2ce4b85a7b18fa584cafb477873127f3e83a4cc64973fc01c35b3c37d",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "77fa92e5e64789c404601d135726ef3cf55f50ecb85717642268701f623b106a"
+   "sha256": "66504f5c8365140309e22f22670f3bb3fa65ef9553548453f8c1fa4d465e1aa5"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a73f1a41ae2efb7ed1331b533d17a9fb87f652a50e76c62908ac6e9f99a33d6c"
+   "sha256": "3add09e69276dcb1fd0987e41590a6b07f4833a5a3af0bafcf35e5b413497ab8"
   },
   {
    "path": "src/game/visas.ts",

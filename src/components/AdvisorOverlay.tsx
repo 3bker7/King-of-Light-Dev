@@ -780,9 +780,11 @@ export function AdvisorOverlay({
           </div>
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
             <div className="font-extrabold text-[#2B2118]">المواد الأساسية</div>
-            <div className="text-[#14524A] font-bold">{materialPulse.authorityLineAr}</div>
+            {/* V3.832: authority + chain facts are short visual lines;
+                preserve their breaks instead of one long line. */}
+            <div className="text-[#14524A] font-bold whitespace-pre-line">{materialPulse.authorityLineAr}</div>
             {materialPulse.chains.map((chain) => (
-              <div key={chain.id} className="text-[#4F3F2B] font-bold">{chain.lineAr}</div>
+              <div key={chain.id} className="text-[#4F3F2B] font-bold whitespace-pre-line">{chain.lineAr}</div>
             ))}
           </div>
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
