@@ -860,6 +860,10 @@ export function investmentOutlookNearestLinesAr(
     `مال تشغيل ${nearest.workingCapitalGold} + احتياطي ${nearest.reserveGold}.`,
     `إجمالي الخطة ${nearest.planTotal} ذهب.`,
     `يحتاج تمويل ${nearest.grantAsk} ذهب.`,
+    // V3.987: the plan total above includes reserve + working
+    // capital; financing never covers them (deficit only).
+    'التمويل لعجز الأرض والمشروع بس.',
+    'الاحتياطي ومال التشغيل مش مموّلين.',
   ];
 }
 

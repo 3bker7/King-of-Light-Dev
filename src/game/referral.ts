@@ -158,10 +158,12 @@ export function referralView(input: {
   // never verified and do not convert; a reward already ready
   // stays claimable (no confiscation); claimed stays history.
   if (s.inviteCodePending) {
-    linesAr.push('نظام الكود القديم انتهى — البديل رابط الإحالة.');
+    linesAr.push(published ? 'نظام الكود القديم انتهى — البديل رابط الإحالة.'
+      : 'نظام الكود القديم انتهى — البديل رابط الإحالة عند فتحه.');
     linesAr.push(`كودك «${s.inviteCodePending}» محلي غير متحقق، لا يتحول لجائزة.`);
   } else {
-    linesAr.push('نظام الكود القديم انتهى — البديل رابط الإحالة.');
+    linesAr.push(published ? 'نظام الكود القديم انتهى — البديل رابط الإحالة.'
+      : 'نظام الكود القديم انتهى — البديل رابط الإحالة عند فتحه.');
     linesAr.push('الأكواد المعلقة غير متحققة، لا تتحول لجوائز.');
   }
   if (s.ready.includes('invite-code')) {

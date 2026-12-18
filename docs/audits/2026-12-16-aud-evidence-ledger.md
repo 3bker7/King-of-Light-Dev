@@ -1024,3 +1024,19 @@ goods under the store lines with no limit beside them, now
 advisor distance declaration, chain inbound declaration,
 version; green after 15/15). No economy numbers changed,
 no Firebase publishing.
+
+V3.987 (AUD-11): citizen-investment + referral claims
+re-verified by execution — financing is capped at the land+
+project deficit only (ask 450 covering reserve + working
+capital financed 300), and the referral gate is closed with
+no link for guest or signed-in. Face defects fixed: the
+advisor nearest-candidate lines listed working capital +
+reserve, plan total and «يحتاج تمويل» with no limit beside
+them, now «التمويل لعجز الأرض والمشروع بس» and «الاحتياطي
+ومال التشغيل مش مموّلين»; the old-code lines named the
+referral link as the present alternative, now conditional
+«البديل رابط الإحالة عند فتحه» in referralView and the
+open-goals old invite card. Guard v3987 (5 fail before:
+nearest deficit, nearest unfunded, referralView alternative,
+open-goals alternative, version; green after 11/11). No
+economy numbers changed, no Firebase publishing.

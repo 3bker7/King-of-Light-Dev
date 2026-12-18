@@ -1,6 +1,6 @@
 {
- "version": "V3.986",
- "digest": "89bd350ef9c23064defd08d7491c5f83ec5887205ccc1af3ada8fb3e2007e422",
+ "version": "V3.987",
+ "digest": "73cb3a9b5308ded67d340a3b46b583c8617e556055d2b8329125b8b1fe742c38",
  "files": [
   {
    "path": "index.html",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "4442e3ed2dfbc2c9ac974d3880013d7c16d5f00f4bc14608085c0b2cc0d65162"
+   "sha256": "77d92bce76a03041d5b44bb8cf37a1872f07a0e6c601ad19ea3b525f8b5fb610"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1256,7 +1256,7 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "cc863c810ca2999e693bb70d1e065a372984277119945ba72622782f4b9a9ba7"
+   "sha256": "77f9ccc4d54aafd6def54c34a840779b0d94a9e4be58e0ea23c312eaf8cddb84"
   },
   {
    "path": "src/game/production.ts",
@@ -1280,7 +1280,7 @@
   },
   {
    "path": "src/game/referral.ts",
-   "sha256": "f844ff97ddafeb6d4dea6a0dee1aa56421fa9b45b2df80e8747c1e6f646f0d03"
+   "sha256": "20e49d381a48ec3edcba4274edad11c9def669c1d421750229b11e5f967b631a"
   },
   {
    "path": "src/game/remedies.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "2673c592a1fdb7415aec8b5682eab164e56521399f48efb43ef192284e91a8f6"
+   "sha256": "7eaae6c0ac8a9865385f4bd8b4498d9a4e0a49050dfe1d9581f04606ad27be3e"
   },
   {
    "path": "src/game/visas.ts",

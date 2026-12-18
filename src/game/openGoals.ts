@@ -1067,11 +1067,11 @@ export function openGoalCards(
       ? [{ ...card('invite-code', 'challenge', 'كود دعوة صديق (نظام قديم انتهى)',
           s.ready.includes('invite-code') || s.claimed.includes('invite-code') ? 1 : 0, 1,
           [['diamonds', 3], ['goldFlat', 300], ['coins', 3], ['goldPerCitizen', 3]],
-          false, [], 'انتهى وحلّ محله رابط الإحالة من الإعدادات'),
+          false, [], 'انتهى وحلّ محله رابط الإحالة عند فتحه'),
           natureAr: 'نظام قديم انتهى — الجاهز قابل للاستلام، المعلق لا',
           statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
-            : `الكود «${s.inviteCodePending}» محلي غير متحقق — البديل رابط الإحالة.` }]
+            : `الكود «${s.inviteCodePending}» محلي غير متحقق — البديل رابط الإحالة عند فتحه.` }]
       : []),
   ];
 }
