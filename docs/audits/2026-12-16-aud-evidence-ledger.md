@@ -178,3 +178,16 @@ exact face name, press opens goals daily where the section lives;
 goal counters were unlabeled (chip/tabs count claimed, header
 counts completed main objectives) — now labeled «مستلم» /
 «مكتمل» on the face.
+
+V3.932 (AUD-11): civil-registry monthsWorked + arrival-camp
+representation claims verified by execution — deceased monthsWorked
+is always written 0 (no lifetime work counter exists) and no
+component displays it, pinned with no invented total. Camp
+residentIds holds housing-queue applicants only: executed homeless
+family of three put one applicant in camp while all three were
+homeless, yet the card counted residents as people waiting with no
+applicant-only declaration, and tents are a fixed 2-3 visual.
+Face defect fixed: camp card now declares the count is applicants
+only, their families wait with them, and tents are scenery, not
+one tent per family. Guard v3932; stale version pins in v3931 and
+v3815 relaxed. No economy numbers changed.

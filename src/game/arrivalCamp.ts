@@ -30,6 +30,12 @@ export function arrivalCampCardLinesAr(
     residentCount === 1
       ? 'أسرة واحدة بلا بيت تنتظر في المخيم.'
       : `${residentCount} من شعبك بلا بيت ينتظرون في المخيم.`,
+    // V3.932: residentIds holds queue applicants only — the count
+    // is not every homeless family member, and tents are a fixed
+    // 2-3 visual, not one tent per family. Declare both limits.
+    'العدد ده لأصحاب الطلبات بس.',
+    'أسرهم مستنية معاهم بلا بيت.',
+    'الخيام منظر، مش خيمة لكل أسرة.',
     'ابنِ بيتًا من قائمة البناء.',
     'مكتب الإسكان يخصصه بالترتيب لأول طلب مناسب.',
     'ساكن المخيم يمشي لبيته الجديد في دوره.',

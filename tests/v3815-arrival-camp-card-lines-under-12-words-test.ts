@@ -65,7 +65,7 @@ check('advisor no longer carries the long guidance paragraph',
 check('advisor renders camp lines separately',
   overlay.includes('arrivalCampCardLinesAr'));
 
-check('version is V3.815', GAME_VERSION === 'V3.815', GAME_VERSION);
+check('version at least V3.815', GAME_VERSION >= 'V3.815', GAME_VERSION);
 
 console.log(`\n==== V3.815 ARRIVAL CAMP CARD LINES UNDER 12 WORDS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

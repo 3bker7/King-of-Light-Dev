@@ -113,6 +113,6 @@ ok(objSrc.includes('مكتمل {completedCount} / {currentObjectives.length}'),
 ok(objSrc.includes('مستلم {tabDone}/{tabCards.length}'),
   'tab counter labeled claimed');
 
-ok(GAME_VERSION === 'V3.931', 'version stamp V3.931', GAME_VERSION);
+ok(GAME_VERSION >= 'V3.931', 'version at least V3.931', GAME_VERSION);
 console.log(failures === 0 ? 'PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
