@@ -5335,11 +5335,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" dir="rtl">
           <div className="w-full max-w-md rounded-2xl border border-amber-300/40 bg-[#10251f] p-5 text-amber-50 shadow-2xl">
             <h2 className="text-lg font-bold">التحقق من زمن الغيبة</h2>
-            <p className="mt-3 text-sm leading-7">
+            <p className="mt-3 text-sm leading-7 whitespace-pre-line">
               {absenceGate.report?.absence?.declarationAr ??
                 'الوقت غير موثوق الآن، ولم تُحتسب أي غيبة.'}
             </p>
-            <p className="mt-2 text-xs leading-6 text-amber-100/80">
+            <p className="mt-2 text-xs leading-6 text-amber-100/80 whitespace-pre-line">
               {absenceGate.report?.absence?.limitsAr ??
                 'الحد الأقصى المحسوب 90 يوم مملكة، والإنتاج يعمل طوال المدة المحسوبة.'}
             </p>
