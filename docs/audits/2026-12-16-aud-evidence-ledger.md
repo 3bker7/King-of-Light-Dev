@@ -276,3 +276,15 @@ low tier); each line now renders as its own block. Guard v3938
 (3 fail before: joined segment, block render, version; 29/29
 green after); stale version pin in v3937 relaxed. No economy
 numbers changed.
+
+V3.939 (AUD-11): absence + ledger claims verified by execution —
+absence settlement is a local simulation at return capped at 90
+kingdom days and the shield never prevents deaths, disease or
+hunger, declared on the face; the gold ledger balance is
+treasury-only by execution (citizen/palace/bank excluded) and
+declares it is not all kingdom money, pinned. Face defect fixed:
+AwayReport rendered absence linesAr without whitespace-pre-line,
+swallowing explicit breaks and assembling segments past the
+under-12-words law; breaks are now preserved. Guard v3939
+(2 fail before: AwayReport breaks, version; green after); stale
+version pin in v3938 relaxed. No economy numbers changed.

@@ -82,6 +82,7 @@ export const CURATED = [
   'tests/v3936-build-cost-material-refusal-storage-cap-test.ts',
   'tests/v3937-alert-advisor-visit-limits-declared-test.ts',
   'tests/v3938-entry-settings-limits-declared-test.ts',
+  'tests/v3939-absence-ledger-limits-declared-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
