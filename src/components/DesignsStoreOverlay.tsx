@@ -378,7 +378,7 @@ export function DesignsStoreOverlay({
                     onClick={() => onClaimPackage?.(selectedPackageId)}
                     className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
                   >
-                    شراء الحزمة — {getPackagePriceLabelAr(selectedPkg)}
+                    أخذ الحزمة — {getPackagePriceLabelAr(selectedPkg)}
                   </button>
                 ) : (
                   <button
@@ -392,7 +392,7 @@ export function DesignsStoreOverlay({
                     }`}
                   >
                     {selectedFullyApplied
-                      ? 'مُطبّقة على المملكة كلها الآن'
+                      ? 'مُطبّقة كاملة الآن'
                       : selectedIsKingdom
                         ? 'إعادة تطبيق الحزمة كاملة'
                         : 'تفعيل على المملكة'}

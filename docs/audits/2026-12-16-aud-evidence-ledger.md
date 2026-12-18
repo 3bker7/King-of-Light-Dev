@@ -567,3 +567,21 @@ card title promised appointment, budget and decision, now
 declares the post does not exist yet. Guard v3959 (4 fail
 before: both preview declarations, minister title, version;
 green after). No economy numbers changed.
+
+V3.960 (AUD-11): weather/pack/diamonds + King's Coin claims
+re-verified by execution — weather is a visual tier flag
+declared visual-only with no economy/health effect, pinned;
+the Pharaonic pack restyles five buildings and claims free
+with zero diamond charge, diamonds unspendable, pinned;
+King's Coin shows lifetime issued/burned counters and
+declares no independent movement ledger, no market payment
+and no conversion to gold in hand, pinned. Face defects
+fixed: the claim button and intro cards said «شراء»
+although nothing is bought or charged, now «أخذ»; package
+buttons and toasts said «المملكة كلها» although only five
+buildings change, now «كاملة»; three coin rows assembled
+label+value blocks of 12+ words, values split with breaks
+preserved. Guard v3960 (7 fail before: claim wording,
+intro wording, whole-kingdom promise, applied label, coin
+row assembly, coin breaks, version; green after). No
+economy numbers changed.

@@ -1,6 +1,6 @@
 {
- "version": "V3.959",
- "digest": "64db5c4386e0b9c089eb0ec63e4c67eab34722f5131b8631ce23871ccb2d071b",
+ "version": "V3.960",
+ "digest": "62a9eac90afe859c736bbef6f655d82c5a9b9c0677bd50d5d331a587915cd408",
  "files": [
   {
    "path": "index.html",
@@ -536,7 +536,7 @@
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
-   "sha256": "80a679106df2b0442a788f6cc9cc898a1ec9edc34ae49b48b3ead37df43b0bfe"
+   "sha256": "88d925ed17e234413fb36ac458a5e9a51ee027f9f8faf922555c2ad1bb9a4be5"
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "73e42ace55e3016f2042e037302903159c97f317aa36b0dd6dc5c8de79e88d6c"
+   "sha256": "1744922d3b2f78671504bf3edafcba2ff8a96f84739577f7f1d130bf7d6d21fa"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "26360bd7bd74cb3ff6325411b943cd03b87b33f72f4764da15f1e08d13f68169"
+   "sha256": "bca1824d54b0fa6df8c27dca61bfbcd82d10efd3af956e87b84e938948465903"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1008,7 +1008,7 @@
   },
   {
    "path": "src/game/kingsCoin.ts",
-   "sha256": "02dc2a6860cdfe11698268bed61d92a5e3a3586a5fb9c9478a893260b573f4a3"
+   "sha256": "72133ea3d7f8e896c3e37126e73a6a7c87d88aacf003e35fca6223099343ff24"
   },
   {
    "path": "src/game/laborOffice.ts",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/themePackages.ts",
-   "sha256": "77c01e3dc2f89ef1c4b427b95a3f34a748fd7fa6212defb0122fd06869f8d290"
+   "sha256": "ccf228d9420cfc294aa543f37c1fcccbd271ad4f697701873bf82a467015daf2"
   },
   {
    "path": "src/game/timeSpeed.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0505285d4b57f5598ad5248698a286c75963439db73e249f9ab057ce104ae44b"
+   "sha256": "bdf15a098ffc764981279db67d13182a99913a2018d645c195b333f6c5c6b606"
   },
   {
    "path": "src/game/visas.ts",

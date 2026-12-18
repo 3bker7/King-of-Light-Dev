@@ -7031,7 +7031,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const hadOverrides = Object.keys(state.visualSelection.overrides).length > 0;
       if (state.visualSelection.packageId === action.packageId && !hadOverrides) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast(`${pkgName} شغالة أصلًا على المملكة كلها`, 'info', undefined, 'package-refusal'),
+          createToast(`${pkgName} شغالة أصلًا كاملة`, 'info', undefined, 'package-refusal'),
         ]) };
       }
       const next: VisualSelection = {
@@ -7045,8 +7045,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(
             hadOverrides
-              ? `اتفعّلت ${pkgName} على المملكة كلها واتشالت تبديلات المباني المنفردة`
-              : `اتفعّلت ${pkgName} على المملكة كلها`,
+              ? `اتفعّلت ${pkgName} كاملة واتشالت تبديلات المباني المنفردة`
+              : `اتفعّلت ${pkgName} كاملة`,
             'success', undefined, 'action-success'
           ),
         ]),

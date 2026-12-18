@@ -341,10 +341,10 @@ function PossessionsPanel({
                 }`}
               >
                 {fullyApplied
-                  ? 'مُطبّقة على المملكة كلها الآن'
+                  ? 'مُطبّقة كاملة الآن'
                   : isKingdomPackage
                     ? 'إعادة تطبيق الحزمة كاملة'
-                    : 'تفعيل على المملكة كلها'}
+                    : 'تفعيل الحزمة كاملة'}
               </button>
             </div>
           );
@@ -763,7 +763,7 @@ export function PalaceOfficesOverlay({
                       className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#4F3F2B]"
                     >
                       <span>{line.labelAr}</span>
-                      <span className="tabular-nums-latin text-[#14524A]">{line.valueAr}</span>
+                      <span className="tabular-nums-latin text-[#14524A] whitespace-pre-line">{line.valueAr}</span>
                     </div>
                   ))}
                 </div>

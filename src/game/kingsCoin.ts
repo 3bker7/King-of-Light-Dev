@@ -972,11 +972,11 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
       // collected today, so this declared fund stream is zero —
       // never present it as current income.
       labelAr: 'رسوم السوق والبورصة لصندوق المهام',
-      valueAr: 'صفر دلوقتي — مفيش رسم معاملة بيتحصل',
+      valueAr: 'صفر دلوقتي —\nمفيش رسم معاملة بيتحصل',
     },
     {
       labelAr: 'خصم الأجور التلقائي',
-      valueAr: `${coin.deductionRatePct}٪ من الأجر المدفوع — يحسبه النظام من اقتصاد مملكتك`,
+      valueAr: `${coin.deductionRatePct}٪ من الأجر المدفوع —\nيحسبه النظام من اقتصاد مملكتك`,
     },
     {
       labelAr: 'راتب مستحق لم يُصرف',
@@ -984,7 +984,7 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
     },
     {
       labelAr: 'لعب اليوم الحقيقي',
-      valueAr: `${playedLabel} موقعة · ${coin.play.dayKey === realDayKey(nowMs) ? coin.play.kinds.length : 0} أنواع أفعال (يلزم 60 دقيقة و3 أنواع)`,
+      valueAr: `${playedLabel} موقعة · ${coin.play.dayKey === realDayKey(nowMs) ? coin.play.kinds.length : 0} أنواع أفعال\n(يلزم 60 دقيقة و3 أنواع)`,
     },
     {
       labelAr: 'عروض المهام',
