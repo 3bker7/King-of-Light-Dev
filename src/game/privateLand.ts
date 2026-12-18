@@ -841,7 +841,28 @@ export interface InvestmentOutlookNearest {
   practiceMonths: number;
   eligibleNow: boolean;
   blockerAr: string;
+  blockerLinesAr: string[];
 }
+
+/** V3.837: nearest-candidate facts as separate short visual lines
+ * (احمد law 2026-12-17: full details under 12 words). The advisor
+ * used to join progress + gate + plan + financing into one line. */
+export function investmentOutlookNearestLinesAr(
+  nearest: InvestmentOutlookNearest
+): string[] {
+  return [
+    `جمع ${nearest.progressPct}% من المطلوب.`,
+    `معاه ${nearest.wealth} من ${Math.ceil(nearest.gateGold)} ذهب.`,
+    nearest.remainingGold > 0
+      ? `ينقصه ${nearest.remainingGold} ذهب.`
+      : 'بلغ المطلوب بنفسه.',
+    `الأرض ${nearest.landPrice} + المشروع ${nearest.projectCost}.`,
+    `مال تشغيل ${nearest.workingCapitalGold} + احتياطي ${nearest.reserveGold}.`,
+    `إجمالي الخطة ${nearest.planTotal} ذهب.`,
+    `يحتاج تمويل ${nearest.grantAsk} ذهب.`,
+  ];
+}
+
 export function deriveInvestmentOutlook(input: {
   cubes: Cube[];
   citizens: Citizen[];
@@ -938,9 +959,22 @@ export function deriveInvestmentOutlook(input: {
         reserveGold: plan.reserveGold, workingCapitalGold: plan.workingCapitalGold,
         planTotal: plan.planTotal,
         grantAsk: plan.grantAsk, practiceMonths, eligibleNow,
-        blockerAr: blockers.length > 0
-          ? blockers.join('؛ ')
-          : 'جاهز مالياً ومهنياً — ينتظر إشارة حاجة حقيقية في\nالمملكة (نقص أو بطالة) ليولد طلبه ويعرضه المستشار عليك',
+        // V3.837: each blocker fact keeps its own short line;
+        // joining with '؛ ' swallowed the breaks in the advisor.
+        blockerLinesAr: blockers.length > 0
+          ? blockers.flatMap((b) => b.split('\n'))
+          : [
+              'جاهز مالياً ومهنياً.',
+              'ينتظر إشارة حاجة حقيقية.',
+              'نقص أو بطالة تولّد الطلب.',
+            ],
+        blockerAr: (blockers.length > 0
+          ? blockers.flatMap((b) => b.split('\n'))
+          : [
+              'جاهز مالياً ومهنياً.',
+              'ينتظر إشارة حاجة حقيقية.',
+              'نقص أو بطالة تولّد الطلب.',
+            ]).join('\n'),
       };
       if (
         !nearest ||

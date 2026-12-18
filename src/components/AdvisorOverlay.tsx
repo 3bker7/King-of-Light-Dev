@@ -39,7 +39,10 @@ import {
 } from '../game/remedies';
 import { RemedyText } from './RemedyText';
 import { computeSalaryChoiceFigures, validateWageFloorDecree } from '../game/payroll';
-import { deriveInvestmentOutlook } from '../game/privateLand';
+import {
+  deriveInvestmentOutlook,
+  investmentOutlookNearestLinesAr,
+} from '../game/privateLand';
 import {
   citizenFinanceView,
   investmentFundingView,
@@ -970,14 +973,9 @@ export function AdvisorOverlay({
                       />
                     </div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                      جمع {investmentOutlook.nearest.progressPct}% — معاه {investmentOutlook.nearest.wealth}
-                      {' '}من {Math.ceil(investmentOutlook.nearest.gateGold)} ذهب لازم يجمعها بنفسه
-                      {investmentOutlook.nearest.remainingGold > 0
-                        ? ` · ينقصه ${investmentOutlook.nearest.remainingGold} ذهب`
-                        : ' · بلغها'}
-                      {' '}· الأرض {investmentOutlook.nearest.landPrice} + المشروع {investmentOutlook.nearest.projectCost}
-                      {' '}+ مال تشغيل {investmentOutlook.nearest.workingCapitalGold} + احتياطي {investmentOutlook.nearest.reserveGold} = {investmentOutlook.nearest.planTotal}
-                      {' '}· يحتاج تمويل {investmentOutlook.nearest.grantAsk} ذهب
+                      {investmentOutlookNearestLinesAr(investmentOutlook.nearest).map((line) => (
+                        <div key={line}>{line}</div>
+                      ))}
                     </div>
                     <div className="text-[#14524A] font-extrabold tabular-nums-latin">
                       {investmentFundingView({
@@ -992,7 +990,7 @@ export function AdvisorOverlay({
                         <div key={line}>{line}</div>
                       ))}
                     </div>
-                    <div className="text-[#14524A] font-extrabold">
+                    <div className="text-[#14524A] font-extrabold whitespace-pre-line">
                       {investmentOutlook.nearest.blockerAr}
                     </div>
                   </div>
