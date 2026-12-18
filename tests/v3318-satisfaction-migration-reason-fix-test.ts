@@ -182,7 +182,7 @@ const fresh = createFreshGameState(Date.UTC(2026, 11, 15, 12));
     new URL('../src/components/HudDetailsPanel.tsx', import.meta.url), 'utf8'
   );
   ok(panel.includes('satisfactionMigrationView(state)')
-    && panel.includes('الرضا والهجرة — سبب وحل')
+    && panel.includes('الرضا والهجرة — سبب وطريق')
     && panel.includes('الأسباب مرتبة من الأضعف')
     && !panel.includes('أضعف سبب بيقلل الرضا'),
     'satisfaction panel shows the migration card from the view');

@@ -104,7 +104,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
   { menuId: 'gold', labelAr: 'سجل ذهب الخزينة', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold سجل الذهب سجل الذهب — حركة ورصيد وسبب سجل ذهب الخزينة — حركة ورصيد وسبب' },
   { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people السجل المدني — مواطن وعيلة وعمل السكان — مسجل وظاهر وانتقال' },
-  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة رضا الناس: ليه؟ وإزاي تصلحه؟ الرضا والهجرة — سبب وحل الأكل والمية — مخزون واستهلاك وجوع' },
+  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة رضا الناس: ليه؟ وإزاي تصلحه؟ الرضا والهجرة — سبب وحل الرضا والهجرة — سبب وطريق الأكل والمية — مخزون واستهلاك وجوع' },
   { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation النجوم — تقييم، والسمعة لوحدها حساب وثقة ونفوذ' },
   // V3.880: exact face names search still could not find — advisor
   // briefing tab, palace offices title, build list title. Labels

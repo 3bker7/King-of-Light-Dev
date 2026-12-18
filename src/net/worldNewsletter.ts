@@ -82,7 +82,7 @@ export function buildNewsletterLines(
       // V3.859: title own line, each mover own short line —
       // joined three two-word names reached 13 words
       // (احمد law 2026-12-17).
-      lines.push('أبرز تحركات بورصة العالم:');
+      lines.push('أبرز تحركات آخر سعر عالم محفوظ:');
       for (const m of movers) {
         lines.push(
           `${STRINGS.resources[m.resource]} (${m.pct > 0 ? `+${m.pct}%` : `${m.pct}%`})`
@@ -120,10 +120,10 @@ export function buildNewsletterLines(
         MAX_KINGDOM_NAME_LENGTH
       );
       lines.push(
-        `تداولات السوق العالمي بالأمس: ${vol} وحدة — أكبر\nصفقة ${largestSaleSilver} فضة لمملكة «${seller}».`
+        `تداولات سوق اللاعبين بالأمس: ${vol} وحدة — أكبر\nصفقة ${largestSaleSilver} فضة لمملكة «${seller}».`
       );
     } else {
-      lines.push(`تداولات السوق العالمي بالأمس: ${vol} وحدة.`);
+      lines.push(`تداولات سوق اللاعبين بالأمس: ${vol} وحدة.`);
     }
   }
 

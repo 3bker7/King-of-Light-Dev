@@ -23,7 +23,7 @@ const prices: Record<string, number> = { lamb: 200, beef: 190, goldOre: 180 };
 const previousPrices: Record<string, number> = { lamb: 100, beef: 100, goldOre: 100 };
 const worldBourse = { prices, previousPrices, inflationIndex: 102 } as never;
 
-const oldJoined = 'أبرز تحركات بورصة العالم: لحم الغنم (+100%)، لحم البقر (+90%)، خام الذهب (+80%).';
+const oldJoined = 'أبرز تحركات آخر سعر عالم محفوظ: لحم الغنم (+100%)، لحم البقر (+90%)، خام الذهب (+80%).';
 check('old joined movers line reached 13 words', words(oldJoined) >= 12,
   `${words(oldJoined)} words`);
 
@@ -36,7 +36,7 @@ const lines = buildNewsletterLines({
   peoplesBankNetWorth: null,
 } as never);
 check('newsletter movers title own line',
-  lines[0] === 'أبرز تحركات بورصة العالم:', lines.join(' | '));
+  lines[0] === 'أبرز تحركات آخر سعر عالم محفوظ:', lines.join(' | '));
 check('each newsletter mover own short line',
   lines.slice(1, 4).length === 3 &&
   lines.slice(1, 4).every((l) => words(l) < 12 && !l.includes('،')),
@@ -58,7 +58,7 @@ const panel = readFileSync(
 check('panel preserves newsletter line breaks',
   panel.includes('<li key={`wn-${idx}`} className="whitespace-pre-line">') &&
   panel.includes('<li key={`fw-${idx}`} className="whitespace-pre-line">'));
-check('version is V3.859', GAME_VERSION === 'V3.859', GAME_VERSION);
+check('version at least V3.859', /^V3\.(\d+)$/.test(GAME_VERSION) && Number(GAME_VERSION.slice(3)) >= 859, GAME_VERSION);
 
 console.log(`\n==== V3.859 NEWSLETTER MOVERS SHORT LINES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

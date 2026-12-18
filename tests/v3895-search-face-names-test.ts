@@ -19,7 +19,7 @@ const findMenu = (q: string, menuId: string) => searchEverything(q)
 for (const [q, menuId] of [
   ['استصناع البناء من بنك الشعب', 'bank'],
   ['السجل المدني — مواطن وعيلة وعمل', 'population'],
-  ['الرضا والهجرة — سبب وحل', 'satisfaction'],
+  ['الرضا والهجرة — سبب وطريق', 'satisfaction'],
   ['الأكل والمية — مخزون واستهلاك وجوع', 'satisfaction'],
 ] as const) {
   const r = findMenu(q, menuId);
@@ -45,10 +45,10 @@ const face = (p: string, text: string) => check(
   `«${text}» is on the face`);
 face('../src/components/BankOverlay.tsx', 'استصناع البناء من بنك الشعب');
 face('../src/components/HudDetailsPanel.tsx', 'السجل المدني — مواطن وعيلة وعمل');
-face('../src/components/HudDetailsPanel.tsx', 'الرضا والهجرة — سبب وحل');
+face('../src/components/HudDetailsPanel.tsx', 'الرضا والهجرة — سبب وطريق');
 face('../src/components/HudDetailsPanel.tsx', 'الأكل والمية — مخزون واستهلاك وجوع');
 face('../src/components/SharesPanel.tsx', 'سجل الأنصبة — ملكية التركات المشتركة');
 
-check(GAME_VERSION === 'V3.895', 'version is V3.895', GAME_VERSION);
+check(/^V3\.(\d+)$/.test(GAME_VERSION) && Number(GAME_VERSION.slice(3)) >= 895, 'version at least V3.895', GAME_VERSION);
 console.log(`\n==== V3.895 SEARCH FACE NAMES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

@@ -1,6 +1,6 @@
 {
- "version": "V3.1000",
- "digest": "a7fa29593f851448ccb52dc767f0dc2248ed76c6d55701c08c3635b9b5f29e7b",
+ "version": "V3.1001",
+ "digest": "df62fe4e41537a365c88c6c209d069f4b0c7ebc1da8dd7a1fb083f902673348e",
  "files": [
   {
    "path": "index.html",
@@ -564,7 +564,7 @@
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
-   "sha256": "254b118627999eb8f01eef0ef5f9a88f3775b642a3b19592a86c6757f759ee43"
+   "sha256": "9dfc48accef419e391ec9f4e95e81dde6fde84d11d91a849d2895801c910a3b1"
   },
   {
    "path": "src/components/Inspector.tsx",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "41503bd725e607088f74f5452c899c7b359f08923fea8767b46762299a477d5e"
+   "sha256": "e94b776fbc9366f8a448d439254f7d06bd811a0ba87520bd4d5c43abf60fe13a"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1dc82692a1a5c4b004b0856fb129e7baa5219a87ee8c33c6f342355393bd4431"
+   "sha256": "16f23240c427cd97bf0f143187b88156bc1d657d33da1e32862aa0a6bd7266ee"
   },
   {
    "path": "src/game/visas.ts",
@@ -1556,7 +1556,7 @@
   },
   {
    "path": "src/net/worldNewsletter.ts",
-   "sha256": "f21a72ec2abd18df916f2a7707618f20ba0ec9418be1550d2fd55b47dd3267ad"
+   "sha256": "577fe9eedfc53041e1462e1389a674ddc96026cfb81ceb229538d91b9a7630fb"
   },
   {
    "path": "src/net/worldSpawn.ts",

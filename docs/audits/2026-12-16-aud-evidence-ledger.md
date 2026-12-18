@@ -1233,3 +1233,15 @@ and the ledger panel title «سجل الذهب» read as all kingdom
 gold (now «سجل ذهب الخزينة», old search words kept). Guard
 v31000 (6 fail before, green after 13/13). No economy
 numbers changed, no Firebase publishing.
+V3.1001 (AUD-11): population/satisfaction-press + bank-loan/
+world-bourse claims re-verified by execution — every advice
+card and satisfaction reason carries a route target only,
+qard hasan paid from People's Palace gold with bank gold
+unmoved, world bourse client writes closed and last saved
+price only. Two face defects fixed: satisfaction panel
+title «سبب وحل» promised a repair the press does not do
+(now «سبب وطريق», old search words kept), and the world
+newsletter announced live world-bourse movers and
+world-market trades (now saved-price movers and player-
+market volume). Guard v31001 (8 fail before, green after
+17/17). No economy numbers changed, no Firebase publishing.
