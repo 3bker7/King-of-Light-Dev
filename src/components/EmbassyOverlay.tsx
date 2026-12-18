@@ -172,9 +172,11 @@ export function EmbassyOverlay({
             <p className="whitespace-pre-line">{allianceView.doesNotWorkAr}</p>
             <p className="whitespace-pre-line">{allianceView.feeAr}</p>
             <p className="text-[10px] opacity-90">
-              رسم الشهر المدفوع مش بيترجع. طلب الحلّ يسري من الشهر الجاي بعد رسم
-              الشهر الجاري. الحد الأقصى {MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات
-              غير منحلّة، والطلبات المستنية داخلة في الحد.
+              <span className="block">رسم الشهر المدفوع مش بيترجع.</span>
+              <span className="block">طلب الحلّ يسري من الشهر الجاي.</span>
+              <span className="block">بعد رسم الشهر الجاري.</span>
+              <span className="block">الحد الأقصى {MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات غير منحلّة.</span>
+              <span className="block">الطلبات المستنية داخلة في الحد.</span>
             </p>
           </div>
 
