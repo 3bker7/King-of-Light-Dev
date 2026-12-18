@@ -708,6 +708,34 @@ export interface ProfessionToolSlot {
 }
 
 /**
+ * V3.831: chain-panel store facts, one short visual line each (احمد
+ * law 2026-12-17: details in full must not reach 12 words). The
+ * Inspector used to render every stored good plus every inbound good
+ * as inline spans in one line. An empty store declares itself.
+ */
+export function chainStoreLinesAr(
+  labels: ReadonlyArray<{ key: ChainResourceKey; label: string }>,
+  store: Partial<Record<ChainResourceKey, number>>,
+  inbound: Partial<Record<ChainResourceKey, number>>,
+): string[] {
+  const lines = labels
+    .filter((g) => (store[g.key] ?? 0) > 0)
+    .map((g) => `${g.label}: ${store[g.key]}`);
+  if (lines.length === 0) lines.push('المخزن فارغ');
+  for (const g of labels) {
+    if ((inbound[g.key] ?? 0) > 0) {
+      lines.push(`${g.label} في الطريق: ${inbound[g.key]}`);
+    }
+  }
+  return lines;
+}
+
+/** V3.831: crew tool kit, title then each tool its own short line. */
+export function toolSlotLinesAr(toolNamesAr: readonly string[]): string[] {
+  return ['العدّة:', ...toolNamesAr];
+}
+
+/**
  * E5 tools foundation (amendment B3): tool slots exist in data for the
  * chain professions, straight from the job-tools reference (2026-11-27).
  * Workshops will craft these post-20; for now the slots declare what each

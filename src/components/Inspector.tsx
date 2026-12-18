@@ -88,10 +88,12 @@ import { skillFactorForWorkers } from '../game/skills';
 import {
   CHAIN_INTRO_CARDS,
   PROFESSION_TOOL_SLOTS,
+  chainStoreLinesAr,
   getChainBuildingStatus,
   getClothingShopStatus,
   isChainTheme,
   operatingConditionsLinesAr,
+  toolSlotLinesAr,
 } from '../game/chains';
 import {
   getFoodShopStatus,
@@ -955,29 +957,22 @@ function SlotCard({
               </button>
             )}
           </div>
+          {/* V3.831: each stored/inbound good its own short line;
+              inline spans joined them into one long visual line. */}
           <div className="tabular-nums-latin">
-            {CHAIN_GOOD_LABELS.filter(
-              (g) => chainStatus.store[g.key] > 0
-            ).map((g) => (
-              <span key={g.key}>
-                {g.label}: {chainStatus.store[g.key]}{' '}
-              </span>
+            {chainStoreLinesAr(
+              CHAIN_GOOD_LABELS,
+              chainStatus.store,
+              chainStatus.inbound,
+            ).map((line) => (
+              <span key={line} className="block">{line}</span>
             ))}
-            {CHAIN_GOOD_LABELS.every((g) => chainStatus.store[g.key] === 0) && (
-              <span>المخزن فارغ</span>
-            )}
-            {CHAIN_GOOD_LABELS.filter((g) => chainStatus.inbound[g.key] > 0).map(
-              (g) => (
-                <span key={`in-${g.key}`}>
-                  {' '}
-                  · {g.label} في الطريق: {chainStatus.inbound[g.key]}
-                </span>
-              )
-            )}
           </div>
           {toolSlots && toolSlots.length > 0 && (
             <div className="text-[#4F3F2B]">
-              العدّة: {toolSlots.map((t) => t.nameAr).join(' · ')}
+              {toolSlotLinesAr(toolSlots.map((t) => t.nameAr)).map((line) => (
+                <span key={line} className="block">{line}</span>
+              ))}
             </div>
           )}
           {crewSkillFactor !== null && (
