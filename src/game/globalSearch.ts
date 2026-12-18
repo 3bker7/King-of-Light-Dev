@@ -9,7 +9,7 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
   | 'market' | 'embassies' | 'shared' | 'notifications' | 'provinces'
   | 'designs' | 'worldmap' | 'gold' | 'population' | 'satisfaction' | 'stars'
   | 'summary' | 'offices' | 'build'
-  | 'advisor-daily' | 'advisor-mail' | 'advisor-decrees'
+  | 'advisor-daily' | 'advisor-mail' | 'advisor-decrees' | 'advisor-investment'
   | 'goals-daily' | 'goals-weekly' | 'goals-monthly' | 'goals-challenge'
   | 'market-listings' | 'market-claims'
   | 'designs-civilization' | 'designs-building'
@@ -99,6 +99,10 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'advisor-daily', labelAr: 'تقرير اليوم', hintAr: 'المستشار الملكي', keys: 'تقرير يوم امس خزينة اجور daily report' },
   { menuId: 'advisor-mail', labelAr: 'البريد والبرقيات', hintAr: 'المستشار الملكي', keys: 'بريد برقيات دواوين تحليل mail telegrams' },
   { menuId: 'advisor-decrees', labelAr: 'سجل القرارات', hintAr: 'المستشار الملكي', keys: 'قرارات ملكية متوقع فعلي decrees decisions' },
+  // V3.888: the briefing's investment-requests section by its
+  // exact face name — tabs were indexed (V3.882) but the section
+  // the alert solution names returned nothing.
+  { menuId: 'advisor-investment', labelAr: 'طلبات استثمار المواطنين', hintAr: 'المستشار الملكي — يفتح القسم', keys: 'طلبات الاستثمار طلبات استثمار مواطنين مشروع محل قبول رفض investment requests' },
   // V3.883: the four goals tabs by their exact face names — only
   // the whole «أهداف اليوم» panel was indexed, so the daily/
   // weekly/monthly/challenge tabs returned nothing.

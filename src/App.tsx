@@ -4741,6 +4741,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'advisor-daily') handleOpenAdvisor('daily');
               else if (menuId === 'advisor-mail') handleOpenAdvisor('faxes');
               else if (menuId === 'advisor-decrees') handleOpenAdvisor('decrees');
+              // V3.888: investment-requests section by exact name.
+              else if (menuId === 'advisor-investment') handleOpenAdvisor('investment');
               // V3.883: goals tabs by exact face name.
               else if (menuId === 'goals-daily') openGoalsTab('daily');
               else if (menuId === 'goals-weekly') openGoalsTab('weekly');
