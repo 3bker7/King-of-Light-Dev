@@ -180,9 +180,12 @@ export function BuildingInfoCard({
             </p>
           )}
           {info.storageCapacityKg !== null && (
-            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
-              سعة التخزين: {info.storageCapacityKg} كجم / {info.storageCapacityLitres} لتر — لكل سلعة وزن وحجم، والمخزن يخدم محلات مالكه فقط
-            </p>
+            <>
+              <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+                سعة التخزين: {info.storageCapacityKg} كجم / {info.storageCapacityLitres} لتر — لكل سلعة وزن وحجم
+              </p>
+              <p className="text-xs font-bold leading-5 text-[#4F3F2B]">يخدم محلات مالكه فقط</p>
+            </>
           )}
           {info.graves !== null && (
             <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
