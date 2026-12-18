@@ -668,10 +668,8 @@ export function WorldMapOverlay({
             </div>
           ) : (
             <div className="flex items-center justify-between text-[11px] font-bold text-[#6F5C43]">
-              <span>
-                اضغط على أي مملكة لعرض بطاقتها الدبلوماسية واقتراح<br />
-                سفارة أو تصفح عروضها في السوق.
-              </span>
+              {/* V3.767: under-12-words law (owner 2026-12-17). */}
+              <span>اضغط مملكة: بطاقتها، سفارة، أو عروضها بالسوق.</span>
               <span className="shrink-0 text-[10px] text-[#8A5F12]">
                 السحب للتحريك · العجلة للتكبير
               </span>
