@@ -68,6 +68,7 @@ export const CURATED = [
   'tests/v3922-clinic-shop-limits-declared-test.ts',
   'tests/v3923-prayer-times-approx-declared-test.ts',
   'tests/v3924-land-transport-limits-declared-test.ts',
+  'tests/v3925-investment-working-capital-declared-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

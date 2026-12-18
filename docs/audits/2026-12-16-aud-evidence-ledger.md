@@ -85,3 +85,12 @@ shipping company. Real face defect fixed: WarehouseShopCard rendered
 warehouse/shop lines without whitespace-pre-line, collapsing explicit
 breaks into assembled lines over the under-12-words law; breaks now
 preserved, guard v3924. No economy numbers changed.
+
+V3.925 (AUD-11): citizen-investment working-capital claim disproven
+by execution and pinned — investmentFundingView caps financing at
+land+project even when the ask exceeds it, reserve and working
+capital stay outside the financed amount, and the advisor/inspector
+investment face already declares literally that financing covers
+only the land+project deficit, the reserve is not financed, and
+working capital is not prefunded and comes from sales. Guard v3925.
+No economy numbers changed.
