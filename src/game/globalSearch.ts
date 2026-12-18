@@ -55,6 +55,10 @@ export function normalizeSearchText(s: string): string {
     .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 }
 
+// V3.894: exact face titles «سجل الذهب — حركة ورصيد وسبب»/
+// «النجوم — حساب وثقة ونفوذ»/«رضا الناس: ليه؟ وإزاي تصلحه؟»/
+// «بيت حزم المظهر المستقل»/«أخبار المطوّر — تحديثات اللعبة»
+// returned nothing — full-title keys added.
 // V3.893: exact face names «أثر التحالف وقواعد السفارات»/
 // «التقرير الشهري للمستشار»/«تجارة الممالك المجاورة»/
 // «أهداف المستوى»/«الرضا والهجرة» returned nothing —
@@ -82,14 +86,14 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'market', labelAr: 'سوق اللاعبين', hintAr: 'قائمة', keys: 'سوق لاعبين بيع شراء عروض market players السوق العالمي' },
   { menuId: 'embassies', labelAr: 'السفارات والتحالفات', hintAr: 'قائمة', keys: 'سفارات تحالفات حلفاء embassies alliance أثر التحالف وقواعد السفارات' },
   { menuId: 'shared', labelAr: 'العالم المشترك', hintAr: 'قائمة', keys: 'عالم مشترك حساب تسجيل جيران shared world' },
-  { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications أخبار المطور' },
+  { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications أخبار المطور أخبار المطوّر — تحديثات اللعبة' },
   { menuId: 'provinces', labelAr: 'الولايات والقرى', hintAr: 'قائمة', keys: 'ولايات قرى مخيم وصول provinces villages' },
-  { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs حزم المظهر التي أملكها' },
+  { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs حزم المظهر التي أملكها بيت حزم المظهر المستقل' },
   { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
-  { menuId: 'gold', labelAr: 'سجل الذهب', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold' },
+  { menuId: 'gold', labelAr: 'سجل الذهب', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold سجل الذهب — حركة ورصيد وسبب' },
   { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people' },
-  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة' },
-  { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation' },
+  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة رضا الناس: ليه؟ وإزاي تصلحه؟' },
+  { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation النجوم — حساب وثقة ونفوذ' },
   // V3.880: exact face names search still could not find — advisor
   // briefing tab, palace offices title, build list title. Labels
   // match each home's own title; press opens that home.
