@@ -94,7 +94,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   // V3.884: «السوق العالمي» is the panel's own title and the
   // TopBar button title — searching it returned nothing.
   { menuId: 'market', labelAr: 'سوق اللاعبين', hintAr: 'قائمة', keys: 'سوق لاعبين بيع شراء عروض market players السوق العالمي' },
-  { menuId: 'embassies', labelAr: 'السفارات والتحالفات', hintAr: 'قائمة', keys: 'سفارات تحالفات حلفاء embassies alliance أثر التحالف وقواعد السفارات' },
+  { menuId: 'embassies', labelAr: 'السفارات الثنائية', hintAr: 'قائمة', keys: 'سفارات تحالفات حلفاء embassies alliance أثر التحالف وقواعد السفارات' },
   { menuId: 'shared', labelAr: 'العالم المشترك', hintAr: 'قائمة', keys: 'عالم مشترك حساب تسجيل جيران shared world' },
   { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications أخبار المطور أخبار المطوّر — تحديثات اللعبة' },
   { menuId: 'provinces', labelAr: 'الولايات والقرى', hintAr: 'قائمة', keys: 'ولايات قرى مخيم وصول provinces villages' },

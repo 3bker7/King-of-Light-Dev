@@ -939,7 +939,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
   {
     id: 'wardrobe',
     titleAr: 'خزانة المواطن',
-    benefitAr: 'المواطن يشتري ملابسه بفلوسه ويلبسها؛ تبلى فيرجع يشتري.',
+    benefitAr: 'يشتري شهريًا بفلوسه؛ الاهتراء للابسه بس،\nواللي بالخزانة مش بيهتري.',
     helpAr: 'افتح بطاقة المواطن للبسه وحالته؛ السعر سعر البورصة.',
   },
   {

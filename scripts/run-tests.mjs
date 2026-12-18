@@ -131,6 +131,7 @@ export const CURATED = [
   'tests/v3985-clinic-card-prayer-topbar-face-promise-test.ts',
   'tests/v3986-land-price-shipment-face-promise-test.ts',
   'tests/v3987-investment-referral-face-promise-test.ts',
+  'tests/v3988-embassy-title-wardrobe-face-promise-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

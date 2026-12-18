@@ -119,7 +119,7 @@ export function EmbassyOverlay({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="السفارات والتحالفات"
+        aria-label="السفارات الثنائية"
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[580px] max-h-[85dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
       >
@@ -128,7 +128,7 @@ export function EmbassyOverlay({
           <div className="flex items-center gap-2 text-[#2B2118]">
             <Handshake className="w-5 h-5 text-[#14524A]" />
             <div>
-              <h2 className="text-sm font-extrabold">السفارات والتحالفات</h2>
+              <h2 className="text-sm font-extrabold">السفارات الثنائية</h2>
               {/* V3.867: each header fact its own short visual line;
                   joined they reached 14 words (احمد law 2026-12-17). */}
               <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
@@ -197,7 +197,7 @@ export function EmbassyOverlay({
 
           {!isOnline && (
             <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-center font-bold text-[#6F5C43]">
-              سجّل الدخول عبر «العالم المشترك» لإدارة السفارات والتحالفات.
+              سجّل الدخول عبر «العالم المشترك» لإدارة السفارات الثنائية.
             </div>
           )}
 

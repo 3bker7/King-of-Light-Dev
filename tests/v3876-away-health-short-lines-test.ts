@@ -47,7 +47,7 @@ check(topBar.includes('{onOpenEmbassies && ('),
   'embassies entry always visible like market');
 const embassy = readFileSync(
   new URL('../src/components/EmbassyOverlay.tsx', import.meta.url), 'utf8');
-check(embassy.includes('لإدارة السفارات والتحالفات'),
+check(embassy.includes('لإدارة السفارات الثنائية'),
   'overlay explains sign-in to guests');
 
 check(GAME_VERSION === 'V3.876', 'version is V3.876', GAME_VERSION);

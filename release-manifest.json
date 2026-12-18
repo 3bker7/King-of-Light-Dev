@@ -1,6 +1,6 @@
 {
- "version": "V3.987",
- "digest": "73cb3a9b5308ded67d340a3b46b583c8617e556055d2b8329125b8b1fe742c38",
+ "version": "V3.988",
+ "digest": "43671aac38c5048a3af43c8b0568abcaae91a2569d96d7fdd602a04e6a65fc95",
  "files": [
   {
    "path": "index.html",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "98f62fa89455d1088742afaab3f56a979f26e851e78217ad84cadc5ad86fee4a"
+   "sha256": "0a6603e88f2017d8593c5ae6d63ef56a3851d5479d97643e3aa24da7f9ca605f"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "e5e8c67811bea0fdaf28ac92ef57a9a4b802fd6caeb5601d0b8d12bbdaf027cd"
+   "sha256": "8a262630229177b31b4f86058ba00b17bbc8f75cf8655be30b6844a0d821ff0b"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "ef31702e353bac91057ad1387c3a96dd323e56472c40bdeb051b8bce943bbc75"
+   "sha256": "51b89cc39b3840b4145b896e0cc4c9c147d58fe9a08ac03fbf2e84b36c0ac35c"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7eaae6c0ac8a9865385f4bd8b4498d9a4e0a49050dfe1d9581f04606ad27be3e"
+   "sha256": "ca5cd9c1e443d130a1ab951788bb55d4c236192d7176166050e09db36b7119d0"
   },
   {
    "path": "src/game/visas.ts",

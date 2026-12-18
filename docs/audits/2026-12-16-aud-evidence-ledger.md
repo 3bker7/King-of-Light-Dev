@@ -1040,3 +1040,19 @@ open-goals old invite card. Guard v3987 (5 fail before:
 nearest deficit, nearest unfunded, referralView alternative,
 open-goals alternative, version; green after 11/11). No
 economy numbers changed, no Firebase publishing.
+
+V3.988 (AUD-11): embassy + clothing claims re-verified by
+execution — embassies are bilateral only with no collective
+political alliance or shared defence (declared inside the
+panel), and clothing wear ages only the worn outfit/shoes
+while the wardrobe spare does not age, purchase monthly with
+no instant button. Face defects fixed: the embassy panel
+title, its sign-in line and the search label promised
+«السفارات والتحالفات» (alliances to manage), now
+«السفارات الثنائية» with old words kept in search keys; the
+wardrobe chain card promised «تبلى فيرجع يشتري» with no
+monthly or worn-only qualifier, now «يشتري شهريًا بفلوسه؛
+الاهتراء للابسه بس، واللي بالخزانة مش بيهتري». Guard v3988
+(6 fail before: panel title, sign-in line, search label,
+wardrobe monthly, wardrobe worn-only, version; green after
+11/11). No economy numbers changed, no Firebase publishing.
