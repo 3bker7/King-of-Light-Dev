@@ -506,11 +506,15 @@ export function citizenWageAmbitionView(
     linesAr.push(`يقدر يصرف فوقها ${surplus} ذهب.`);
     linesAr.push('الأكل واللبس الأساسي لا يُمنعان.');
   } else {
-    linesAr.push(
-      `طموحه «${traitAr}»: مش بيحمي احتياطي ادخار دلوقتي` +
-        (ownedProjects > 0 ? ` بعد ما وصل لهدفه (${ownedProjects} مشروع)` : '') +
-        '، فبيصرف من ماله عادي. الطموح هنا بيحكم\nالادخار والصرف، مش ترقية ولا وظيفة أعلى.'
-    );
+    // V3.946: split under the under-12-words law (was a
+    // 14-word segment); same facts, no numbers changed.
+    linesAr.push(`طموحه «${traitAr}».`);
+    linesAr.push('مش بيحمي احتياطي ادخار دلوقتي.');
+    if (ownedProjects > 0)
+      linesAr.push(`بعد ما وصل لهدفه (${ownedProjects} مشروع).`);
+    linesAr.push('فبيصرف من ماله عادي.');
+    linesAr.push('الطموح هنا بيحكم الادخار والصرف.');
+    linesAr.push('مش ترقية ولا وظيفة أعلى.');
   }
 
   return {

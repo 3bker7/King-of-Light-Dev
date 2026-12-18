@@ -364,3 +364,19 @@ assembling a 12-word segment past the under-12-words law; breaks
 are now preserved. Guard v3945 (2 fail before: refusal breaks,
 version; 15/15 green after); stale version pin in v3944 relaxed.
 No economy numbers changed.
+
+V3.946 (AUD-11): citizen food + wages/saving claims verified by
+execution — a family's pantry is never raided for another family
+and the face declares own-stock only with no individual meal
+record or calories promise, pinned; saving is a protected
+reserve inside own wealth with no separate bank account, and
+crown arrears are one aggregate pool with no per-worker debt,
+declared since V3.928, pinned. Face defects fixed: CitizenCard
+rendered food-effect lines without whitespace-pre-line,
+swallowing explicit breaks and assembling segments past the
+under-12-words law (one segment itself reached 12 words and was
+split); the non-saver wage line had a 14-word segment and was
+split into short lines. Guard v3946 (4 fail before: food
+segments, card breaks, non-saver segment, version; 16/16 green
+after); stale version pin in v3945 relaxed. No economy numbers
+changed.
