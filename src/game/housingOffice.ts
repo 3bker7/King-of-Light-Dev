@@ -77,8 +77,11 @@ export function getHousingQueue(
 
     const spouse =
       c.spouseId !== null ? byId.get(c.spouseId) ?? null : null;
+    // V3.763: a self spouseId is no marriage (V3.753 law) — the
+    // reciprocal check passed against himself, queueing a single
+    // applicant as married to himself at household size 2.
     const validSpouse =
-      spouse && spouse.spouseId === c.id && !headIds.has(spouse.id)
+      spouse && spouse.id !== c.id && spouse.spouseId === c.id && !headIds.has(spouse.id)
         ? spouse
         : null;
 
