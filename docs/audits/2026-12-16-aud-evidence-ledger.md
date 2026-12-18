@@ -1104,3 +1104,17 @@ salary-only limit beside them, now «ضريبة المرتبات…:
 v3991 (4 fail before: enrich tip, fill tip, collected-only,
 version; green after 19/19). No economy numbers changed,
 no Firebase publishing.
+
+V3.992 (AUD-11): Instinct V3.988 chapter-photo defect fixed —
+the lore slide photo frame was empty for the first seconds on
+cold load. Root by execution: SlidePhoto rendered the <img>
+alone (alt=""), the drawn scene appeared only on error, no
+onLoad state and no next-slide preload existed, so the frame
+stayed empty until the ~200KB WebP arrived. Fix: the drawn
+scene stays visible under the photo with an honest
+«جاري تحميل الصورة…» label until the real photo loads over
+it, and the next slide's photo preloads while the current
+shows. Placeholder never passed off as the photo; lore
+photos still 21/30, no completeness claim. Guard v3992
+(16 fail before, green after 19/19). No economy numbers
+changed, no Firebase publishing.

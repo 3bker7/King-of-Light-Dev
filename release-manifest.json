@@ -1,6 +1,6 @@
 {
- "version": "V3.991",
- "digest": "e365a33b17fcfc6e42e9244b6047f6155619a87722a4325d7e20e6f570e22d3e",
+ "version": "V3.992",
+ "digest": "21b2d7161cc1d0d656d041b983f80157102b2be17cc204b53ed38c4605086e46",
  "files": [
   {
    "path": "index.html",
@@ -576,7 +576,7 @@
   },
   {
    "path": "src/components/LoreSlides.tsx",
-   "sha256": "08b2f33252a42e02dee3c59c0792569c605d6b2e3ba122871bce16f99f502dc0"
+   "sha256": "df59bbfb54188dce4f82016b74004912e3b228d4bd644b70a064f2702bd5431f"
   },
   {
    "path": "src/components/MarketOverlay.tsx",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6f1a66dd87b9ac50a2c3fba1377d69f902476fb32260e94e3b1ba48821681856"
+   "sha256": "427d5250c13d5e3f45d702fe703bbf369f3ea964cf9775f0bd1f6d769cd17e7e"
   },
   {
    "path": "src/game/visas.ts",
@@ -1480,7 +1480,7 @@
   },
   {
    "path": "src/index.css",
-   "sha256": "e2c8047eaf7e4df7602b5e137c969763a7cbfb868351b28a58bf0cf7372c7436"
+   "sha256": "cb149b876067f44688dda88472a887e6c6051074725f4cdb8132d7358a210794"
   },
   {
    "path": "src/main.tsx",

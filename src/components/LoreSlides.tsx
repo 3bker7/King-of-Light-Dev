@@ -163,10 +163,24 @@ function Scene({ kind }: { kind: string }) {
  *  slot they land in, replacing the 2D scene slide by slide. */
 function SlidePhoto({ slide }: { slide: LoreSlide }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   if (failed) return <Scene kind={slide.scene} />;
+  // V3.992 (Instinct V3.988): the photo frame was EMPTY for the
+  // first seconds of a slide on cold load — the <img> stood alone
+  // until its WebP arrived. The drawn scene now stays visible
+  // under it with an honest loading label, and the real photo
+  // covers it only once it has actually loaded. The placeholder
+  // is never passed off as the photo.
   return (
-    <img className="lore-photo" src={`/lore/${slide.id}.webp`}
-      alt="" draggable={false} onError={() => setFailed(true)} />
+    <div className="lore-photo-slot">
+      <Scene kind={slide.scene} />
+        {!loaded &&
+          <span className="lore-photo-loading">جاري تحميل الصورة…</span>}
+      <img className={loaded ? 'lore-photo lore-photo-on' : 'lore-photo'}
+        src={`/lore/${slide.id}.webp`} alt="" draggable={false}
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)} />
+    </div>
   );
 }
 
@@ -211,6 +225,14 @@ export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
       () => setI((v) => Math.min(slides.length - 1, v + 1)), LORE_AUTO_FLIP_MS);
     return () => window.clearTimeout(t);
   }, [i, last]);
+  // V3.992: preload the next slide's photo while this one shows,
+  // so a flip never lands on a cold empty frame either.
+  useEffect(() => {
+    const nxt = slides[i + 1];
+    if (!nxt) return;
+    const im = new Image();
+    im.src = `/lore/${nxt.id}.webp`;
+  }, [i, slides]);
   return (
     <div className="lore-slides" dir="rtl"
       onTouchStart={(e) => {

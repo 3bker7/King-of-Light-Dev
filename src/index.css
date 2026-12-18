@@ -739,6 +739,10 @@ textarea:focus-visible,
 .lore-image{width:min(100%,400px);margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid rgba(245,192,78,.65);box-shadow:0 20px 46px rgba(0,0,0,.55),0 0 0 4px rgba(245,192,78,.10);cursor:pointer;background:#0A1428}
 .lore-scene-svg{display:block;width:100%;aspect-ratio:3/4;max-height:50dvh;animation:lore-zoom 9s ease-in-out infinite alternate}
 .lore-photo{display:block;width:100%;height:100%;aspect-ratio:3/4;max-height:50dvh;object-fit:cover;object-position:50% 38%;animation:lore-zoom 9s ease-in-out infinite alternate}
+.lore-photo-slot{position:relative}
+.lore-photo-slot .lore-photo{position:absolute;inset:0;opacity:0;transition:opacity .35s ease}
+.lore-photo-slot .lore-photo-on{opacity:1}
+.lore-photo-loading{position:absolute;inset-inline:0;bottom:14px;text-align:center;font-weight:800;font-size:14px;color:#FFE9A8;text-shadow:0 2px 10px rgba(0,0,0,.8);pointer-events:none}
 @keyframes lore-zoom{from{transform:scale(1)}to{transform:scale(1.06)}}
 .lore-shimmer{animation:lore-shimmer 3.2s ease-in-out infinite alternate}
 @keyframes lore-shimmer{from{opacity:.55}to{opacity:1}}
