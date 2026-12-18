@@ -1,6 +1,6 @@
 {
- "version": "V3.899",
- "digest": "deab24180156dd98a9037c9214cec4a7ee7b974189219dc2818a28dee06e50ec",
+ "version": "V3.900",
+ "digest": "0dcff941d658d9596f23aa06f65a8d542f69bfb585f60d4979857f721342db36",
  "files": [
   {
    "path": "index.html",
@@ -1408,7 +1408,7 @@
   },
   {
    "path": "src/game/taxPolicy.ts",
-   "sha256": "c2b52649d629497c63a44ab6e04b740e6793ebefa4c70c389c64d47fdc4641f0"
+   "sha256": "ccaff5b9f86c693086a9b154d52f35ba53d9b1457864a43e6d6f95f18b2e33e4"
   },
   {
    "path": "src/game/themePackages.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "2509b0d2558b6d15867b7fec14ddcf1cf4cce86ca0ff1217764935c385606bb2"
+   "sha256": "63a0f7e1ca93fec7bde36968615d27672bf4a2fabaefc46cd767c82a53029311"
   },
   {
    "path": "src/game/visas.ts",
@@ -1456,7 +1456,7 @@
   },
   {
    "path": "src/game/wageSettlement.ts",
-   "sha256": "a0957e157d08c259d0df0a89f1b376d55a5034682402e0843be4bdb9ce36c4d4"
+   "sha256": "9601c46e3ff9aab9318a69f8dc1e6d84a0cdcc9890a187424f0884f00d2319c0"
   },
   {
    "path": "src/game/wardrobe.ts",

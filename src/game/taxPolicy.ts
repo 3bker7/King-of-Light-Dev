@@ -51,6 +51,14 @@ export function sanitizeTaxPolicyOnHydrate(raw: unknown): TaxPolicy {
   return normalizeTaxPolicy(obj.mode, obj.percent);
 }
 
+/** V3.97 need taper, shared by every wage-grant path (V3.900):
+ * full below middle band (140), linearly to zero at rich entry
+ * (420) — same bands as classes. */
+export function wageGrantTaperFactor(citizenWealthGold: number): number {
+  const wealth = Math.max(0, citizenWealthGold);
+  return wealth <= 140 ? 1 : wealth >= 420 ? 0 : (420 - wealth) / 280;
+}
+
 export interface WageTaxTransformResult {
   credit: number;
   withheld: number;
@@ -88,11 +96,7 @@ export function applyWageTaxTransform(
       w,
       Math.round(w * (1 + safePolicy.percent / 100))
     );
-    // V3.97 need taper: a wage grant is support, not a universal
-    // top-up for the already-rich. Full below middle band (140),
-    // linearly to zero at rich entry (420) — same bands as classes.
-    const wealth = Math.max(0, citizenWealthGold);
-    const taper = wealth <= 140 ? 1 : wealth >= 420 ? 0 : (420 - wealth) / 280;
+    const taper = wageGrantTaperFactor(citizenWealthGold);
     const desiredBonus = Math.floor((desiredCredit - w) * taper);
     const cap = Number.isFinite(availableTreasuryGold)
       ? Math.max(0, Math.floor(availableTreasuryGold))

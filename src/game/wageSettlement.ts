@@ -10,7 +10,7 @@ import {
   type SilverPurse,
 } from './silver';
 import { formatTransferLabelAr } from './goldLedger';
-import { normalizeTaxPolicy } from './taxPolicy';
+import { normalizeTaxPolicy, wageGrantTaperFactor } from './taxPolicy';
 import { wageFactorFor } from './wagePressure';
 import type { Citizen, Cube, LedgerKind, TaxPolicy, ThemeId } from './types';
 
@@ -150,7 +150,8 @@ const VALVE_LABEL_AR = 'تغطية قصر الشعب لعجز الخزينة (ر
 
 function transformSilver(
   grossSilver: number,
-  policy: TaxPolicy
+  policy: TaxPolicy,
+  citizenWealthGold: number = 0
 ): { credit: number; withheld: number; bonus: number } {
   const gross = Math.max(0, Math.floor(grossSilver));
   if (gross === 0 || policy.mode === 'none' || policy.percent <= 0) {
@@ -165,7 +166,12 @@ function transformSilver(
     return { credit, withheld: gross - credit, bonus: 0 };
   }
   if (safe.mode === 'grant') {
-    const bonus = Math.round(gross * (safe.percent / 100));
+    // V3.900: same wealth taper as the private path — the face
+    // promises the grant fades with wealth and stops for the rich.
+    const bonus = Math.floor(
+      Math.round(gross * (safe.percent / 100)) *
+        wageGrantTaperFactor(citizenWealthGold)
+    );
     return { credit: gross + bonus, withheld: 0, bonus };
   }
   return { credit: gross, withheld: 0, bonus: 0 };
@@ -239,7 +245,7 @@ function settleEntitlements(
     bonusSilver: number;
   }
   const payables: Payable[] = citizenEnts.map((e, i) => {
-    const tr = transformSilver(e.grossSilver, input.taxPolicy);
+    const tr = transformSilver(e.grossSilver, input.taxPolicy, e.citizen?.wealth ?? 0);
     return {
       ent: e,
       credit: tr.credit + arrearsShares[i],
