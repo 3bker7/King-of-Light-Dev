@@ -1,6 +1,6 @@
 {
- "version": "V3.808",
- "digest": "cc134bcd23c9dc4edf2cd682a38f9d5d5686cb74efdb35d54204218aa8a81605",
+ "version": "V3.809",
+ "digest": "155cdfcbb5ab0c462cb632b52f3d6c5a5d40b5d7229bb535390cc8067a0e81ae",
  "files": [
   {
    "path": "index.html",
@@ -508,7 +508,7 @@
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "08bdff84441c3da1a11e573f893e570c0f3f2ff4eba80e282f2c24aa2970b078"
+   "sha256": "c922744bb2b6bf26931b69f742efdaee3c2a5d20e3584ab873af558b8b7d949c"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "99db4fbf20d21e5f80f8e408e5b26691e446f44556ed16eea416da6729146705"
+   "sha256": "31ff0331b18fe97e01f7fcefe90213d8d125f8222b3d6d9f30e6f0a12c0b17c7"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -884,7 +884,7 @@
   },
   {
    "path": "src/game/family.ts",
-   "sha256": "9c633b0162a5bdcf09297dcbf73c1a902ad22c892ac04a140bcc1f810293478b"
+   "sha256": "551d4e60d8bb167aa5aeb15fa7627555871e0b0a7cd2d7583e9f62efcee5cf93"
   },
   {
    "path": "src/game/faraid.ts",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "037f18bbf21e1952b2c237b98e7ad5ee3cd45538b05d2475420ff998a4e03205"
+   "sha256": "2b564e761c5e04cb0c7b43cee997649529d3f17c247c778553d219a5565665a9"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0212e6bec15e3fe58c0b9f4f8f510636e071e03f3025b21676cb37211a5380b6"
+   "sha256": "eb9abf4217a00601e708bfe5b4b2d44a120665050da49e738d1f449c2778ae7b"
   },
   {
    "path": "src/game/visas.ts",

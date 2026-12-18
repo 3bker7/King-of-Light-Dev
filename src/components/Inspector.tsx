@@ -2766,11 +2766,11 @@ export function Inspector({
               are recorded under the month in progress, so the latest
               entry is usually THIS month, not last month. */}
           {state.populationLedger.length > 0 && (
-            <p className="text-[11px] text-[#4F3F2B] font-bold leading-relaxed">
+            <p className="text-[11px] text-[#4F3F2B] font-bold leading-relaxed whitespace-pre-line">
               {formatPopulationCausesAr(
                 state.populationLedger[state.populationLedger.length - 1]
-              )}{' '}
-              —{' '}
+              )}
+              {'\n'}
               {populationLedgerMonthLabelAr(
                 state.populationLedger[state.populationLedger.length - 1]
                   .month,

@@ -545,28 +545,40 @@ export function sanitizePopulationLedgerOnHydrate(
 }
 
 /**
- * One truthful Arabic sentence naming a period's population causes —
+ * Truthful Arabic lines naming a period's population causes —
  * used by the away report and the monthly briefing so the player always
  * hears WHY the population moved, never just that it moved.
+ * V3.809: each cause and the net stand on their own visual line
+ * (احمد law 2026-12-17: details in full under 12 words); the old
+ * single joined line reached 16 words with all four causes.
  */
-export function formatPopulationCausesAr(causes: {
+export function populationCausesLinesAr(causes: {
   births: number;
   arrivals: number;
   deaths: number;
   emigrated: number;
-}): string {
+}): string[] {
   const parts: string[] = [];
   if (causes.births > 0) parts.push(`${causes.births} مولود جديد`);
   if (causes.arrivals > 0) parts.push(`${causes.arrivals} وافد جديد`);
   if (causes.deaths > 0) parts.push(`${causes.deaths} وفاة`);
   if (causes.emigrated > 0) parts.push(`${causes.emigrated} غادر المملكة`);
+  if (parts.length === 0) return ['لم يتغير عدد السكان'];
   const delta = populationDeltaOf(causes);
-  if (parts.length === 0) return 'لم يتغير عدد السكان';
   const deltaAr =
     delta > 0
       ? `صافي الزيادة ${delta}`
       : delta < 0
         ? `صافي النقصان ${Math.abs(delta)}`
         : 'الصافي صفر';
-  return `حركة السكان: ${parts.join(' · ')} — ${deltaAr}`;
+  return ['حركة السكان:', ...parts, deltaAr];
+}
+
+export function formatPopulationCausesAr(causes: {
+  births: number;
+  arrivals: number;
+  deaths: number;
+  emigrated: number;
+}): string {
+  return populationCausesLinesAr(causes).join('\n');
 }

@@ -247,7 +247,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               0) && (
               <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] font-bold text-[#2B2118]">
                 <Users className="w-4 h-4 text-[#14524A] shrink-0" />
-                <span className="tabular-nums-latin">
+                <span className="tabular-nums-latin whitespace-pre-line">
                   {formatPopulationCausesAr(report.populationCauses)}
                 </span>
               </div>
