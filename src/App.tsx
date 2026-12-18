@@ -102,6 +102,7 @@ import {
   hasPublishedKingdomShapeData,
   MAX_PUBLISHED_APPEARANCES,
   shapeBuildingSummaryAr,
+  shapeBuildingSummaryLinesAr,
   visitKingdomPublishedSimulationView,
 } from './game/kingdomShape';
 import { playAudioCue } from './game/audio';
@@ -1026,6 +1027,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     ? shapeBuildingSummaryAr(visitingRecord?.shape)
       || visitingKingdom.buildingsAr
     : '';
+  // V3.803: each building type its own visual line under
+  // 12 words (احمد law 2026-12-17); click-time fallback
+  // summary splits on its own separator the same way.
+  const visitingBuildingLinesAr = visitingKingdom
+    ? (shapeBuildingSummaryLinesAr(visitingRecord?.shape).length
+      ? shapeBuildingSummaryLinesAr(visitingRecord?.shape)
+      : visitingBuildingsAr.split(' · ').filter(Boolean))
+    : [];
   // V3.325: one honest visit view (kingdom/published/simulation)
   // over the same visitTruth the renderer uses; computed below
   // once presence + movement diagnostics are known.
@@ -4911,7 +4920,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             {visitingKingdom && (
               <div className="absolute bottom-24 sm:bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
                 <div className="pointer-events-auto flex max-h-[48vh] w-full max-w-xl flex-col items-center gap-1 overflow-y-auto px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
-                  <span className="min-w-0 max-w-full text-center leading-5">{visitingView?.titleAr} — {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}</span>
+                  <span className="min-w-0 max-w-full text-center leading-5">{visitingView?.titleAr}</span>
+                  {visitingBuildingLinesAr.length > 0 && (
+                    <span className="max-w-full text-center text-[11px] font-bold leading-5 opacity-95">
+                      {visitingBuildingLinesAr.map((line, i) => (
+                        <span key={i} className="block">{line}</span>
+                      ))}
+                    </span>
+                  )}
                   {visitingView && (
                     <span className="max-w-full text-center text-[11px] font-bold leading-5 opacity-95">
                       {/* V3.802: each visit fact its own visual

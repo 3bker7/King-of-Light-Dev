@@ -1,6 +1,6 @@
 {
- "version": "V3.802",
- "digest": "61618f74bb7f82fceff1a5ffec1f84c67f18867979e74c056fd8a67da0b65842",
+ "version": "V3.803",
+ "digest": "a0889f784a1e460946ff404d09a02e508586252957279c3fb4d3c83d1130baf6",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "5e35512740508469e129a7e1c4ec9c2484380292e3f5a0664cf8c971dda1b2f1"
+   "sha256": "b4c22ebe6fdb7c67e469be7821a0fa7640aa0ff2cba42562e5f8e17382825b49"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "b0391e07b914655ea28030f3847a95abc3a60321e503ae7c12f07864a93a26ad"
+   "sha256": "d2f18c8b9b0664aaa77bdaedf4b3f5d16864824dfd8fef1442d4382e89265fb9"
   },
   {
    "path": "src/game/kingsCoin.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3f8b0706d984e1f5c8004a6c089ef900300f69e1bc5c2fa92ae4046183da28d1"
+   "sha256": "4e66568b53a35db0bcccb9ee914a3a42a5b746bb0b2fb0c297e5a3ddaf849e38"
   },
   {
    "path": "src/game/visas.ts",

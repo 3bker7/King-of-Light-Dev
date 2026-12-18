@@ -989,9 +989,9 @@ export function visitKingdomPublishedSimulationView(
   return { titleAr: 'الزيارة — مملكة ومنشور ومحاكاة', linesAr, truth };
 }
 
-function buildingCountsSummaryAr(
+function buildingCountsEntriesAr(
   counts: Partial<Record<ThemeId, number>>,
-): string {
+): string[] {
   const entries = Object.entries(counts)
     .filter(([theme, n]) => VALID_THEMES.has(theme) && (n ?? 0) > 0)
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)
@@ -1003,7 +1003,13 @@ function buildingCountsSummaryAr(
   if (entries.length > shown.length) {
     shown.push(`و${entries.length - shown.length} أنواع أخرى`);
   }
-  return shown.join(' · ');
+  return shown;
+}
+
+function buildingCountsSummaryAr(
+  counts: Partial<Record<ThemeId, number>>,
+): string {
+  return buildingCountsEntriesAr(counts).join(' · ');
 }
 
 /** Building summary with its truth class attached, never bare
@@ -1026,4 +1032,27 @@ export function shapeBuildingSummaryAr(
   const counts = shape.publishedCounts ?? shape.counts;
   const summary = buildingCountsSummaryAr(counts);
   return summary ? `أعداد منشورة بلا مواقع: ${summary}` : '';
+}
+
+/** V3.803: same summary as visual lines — truth class on its own
+ *  line, each building type on its own line, every line under
+ *  12 words (احمد law 2026-12-17). Counts/honesty unchanged. */
+export function shapeBuildingSummaryLinesAr(
+  shape: KingdomShape | null | undefined,
+): string[] {
+  if (!shape) return [];
+  if (shape.provenance === 'genesis-inferred') {
+    const entries = buildingCountsEntriesAr(shape.counts);
+    return entries.length ? ['تأسيس مستنتج:', ...entries] : [];
+  }
+  if (shape.cells.length > 0) {
+    const cellCounts: Partial<Record<ThemeId, number>> = {};
+    for (const cell of shape.cells) {
+      cellCounts[cell.theme] = (cellCounts[cell.theme] ?? 0) + 1;
+    }
+    return buildingCountsEntriesAr(cellCounts);
+  }
+  const counts = shape.publishedCounts ?? shape.counts;
+  const entries = buildingCountsEntriesAr(counts);
+  return entries.length ? ['أعداد منشورة بلا مواقع:', ...entries] : [];
 }
