@@ -1,6 +1,6 @@
 {
- "version": "V3.823",
- "digest": "757c331317a0cea7e7eea517705c0d52e4078a3eec73bf1b0649aefd94c5d9e1",
+ "version": "V3.824",
+ "digest": "bb4042e5f2c3c1854eda83022be176aba25965401457b4d8512620b4c90b6457",
  "files": [
   {
    "path": "index.html",
@@ -508,7 +508,7 @@
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "c922744bb2b6bf26931b69f742efdaee3c2a5d20e3584ab873af558b8b7d949c"
+   "sha256": "330d5e4f1ea185dcd1cf8d97d57faf6778af9a49cc2fd7a10f2beb9c914f1029"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -1136,7 +1136,7 @@
   },
   {
    "path": "src/game/mortality.ts",
-   "sha256": "8268edd90042baab3e2d83ba96d4950f28d1d37d7b5b31566953259cb4c0e94a"
+   "sha256": "6ef9a4cc45109bb9ce4129271adb167af48207e1884a8564f74f6f9884e6ac04"
   },
   {
    "path": "src/game/mosqueView.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f4f186ecf42a5d072af8a323549d7c192d71f740b50e50cb5e069d49f500a986"
+   "sha256": "930dda4d4e39f58f8d09ea3dc9178d8dd96a13f6e1eb17d2b1cc63b4bb7940c5"
   },
   {
    "path": "src/game/visas.ts",

@@ -1089,19 +1089,27 @@ export function resolveDeceasedFamilyForCitizen(
 }
 
 /**
- * Somber, dignified Arabic summary line for deaths during an away period, naming up to 5 citizens.
+ * Somber, dignified Arabic summary for deaths during an away period,
+ * naming up to 5 citizens. V3.824: title, each name and the extras
+ * count are separate visual lines — joining five two-word names in
+ * one line passed احمد's under-12-words law (2026-12-17).
  */
-export function formatAwayDeathsLineAr(deaths: readonly DeceasedRecord[]): string {
+export function formatAwayDeathsLinesAr(
+  deaths: readonly DeceasedRecord[]
+): string[] {
   const count = deaths.length;
-  if (count === 0) return '';
+  if (count === 0) return [];
   const shown = deaths.slice(0, 5).map((d) => d.name);
   const extra = count - shown.length;
-  const names =
-    extra > 0 ? `${shown.join('، ')} +${extra} آخرون` : shown.join('، ');
-  if (count === 1) {
-    return `تُوفي أثناء غيابك: ${names}.`;
-  }
-  return `تُوفي أثناء غيابك (${count}): ${names}.`;
+  return [
+    count === 1 ? 'تُوفي أثناء غيابك:' : `تُوفي أثناء غيابك (${count}):`,
+    ...shown,
+    ...(extra > 0 ? [`و${extra} آخرون في السجل`] : []),
+  ];
+}
+
+export function formatAwayDeathsLineAr(deaths: readonly DeceasedRecord[]): string {
+  return formatAwayDeathsLinesAr(deaths).join('\n');
 }
 
 // ─── First-session fix S3: the departure record ─────────────────────────
@@ -1317,20 +1325,27 @@ export function getVisibleDepartureRecord(
  * why-band each record carries — the same honesty standard as
  * formatAwayDeathsLineAr. Names up to 5 citizens.
  */
-export function formatAwayEmigrationsLineAr(
+export function formatAwayEmigrationsLinesAr(
   departures: readonly DepartureRecord[]
-): string {
+): string[] {
   const count = departures.length;
-  if (count === 0) return '';
+  if (count === 0) return [];
   const shown = departures
     .slice(0, 5)
     .map((d) => `${d.name} (${DEPARTURE_REASON_LABELS_AR[d.reason]})`);
   const extra = count - shown.length;
-  const names =
-    extra > 0 ? `${shown.join('، ')} +${extra} آخرون` : shown.join('، ');
-  if (count === 1) {
-    return `غادر المملكة أثناء غيابك: ${names}.`;
-  }
-  return `غادر المملكة أثناء غيابك (${count}): ${names}.`;
+  return [
+    count === 1
+      ? 'غادر المملكة أثناء غيابك:'
+      : `غادر المملكة أثناء غيابك (${count}):`,
+    ...shown,
+    ...(extra > 0 ? [`و${extra} آخرون في السجل`] : []),
+  ];
+}
+
+export function formatAwayEmigrationsLineAr(
+  departures: readonly DepartureRecord[]
+): string {
+  return formatAwayEmigrationsLinesAr(departures).join('\n');
 }
 

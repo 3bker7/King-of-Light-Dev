@@ -2,8 +2,8 @@ import { AlertTriangle, BookOpen, Clock, Coins, Flag, Globe, Heart, Landmark, Sc
 import { TRADED_RESOURCES } from '../game/constants';
 import { formatPopulationCausesAr } from '../game/family';
 import {
-  formatAwayDeathsLineAr,
-  formatAwayEmigrationsLineAr,
+  formatAwayDeathsLinesAr,
+  formatAwayEmigrationsLinesAr,
 } from '../game/mortality';
 import { absenceTimeShieldSettlementView } from '../game/absenceView';
 import { STRINGS } from '../game/strings';
@@ -172,10 +172,9 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[#F3ECE0] border border-[#C5B8A2] font-bold text-[#3F352A] leading-relaxed">
               <BookOpen className="w-4 h-4 text-[#6B5B47] shrink-0 mt-0.5" />
               <span className="tabular-nums-latin">
-                {formatAwayDeathsLineAr(report.deaths.slice(0, 12))}
-                {report.deaths.length > 12
-                  ? ` · و${report.deaths.length - 12} آخرون في السجل`
-                  : ''}
+                {formatAwayDeathsLinesAr(report.deaths).map((line, i) => (
+                  <span key={`${i}-${line}`} className="block">{line}</span>
+                ))}
               </span>
             </div>
           )}
@@ -187,10 +186,9 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[#F3ECE0] border border-[#C5B8A2] font-bold text-[#3F352A] leading-relaxed">
               <BookOpen className="w-4 h-4 text-[#6B5B47] shrink-0 mt-0.5" />
               <span className="tabular-nums-latin">
-                {formatAwayEmigrationsLineAr(report.emigrated.slice(0, 12))}
-                {report.emigrated.length > 12
-                  ? ` · و${report.emigrated.length - 12} آخرون في السجل`
-                  : ''}
+                {formatAwayEmigrationsLinesAr(report.emigrated).map((line, i) => (
+                  <span key={`${i}-${line}`} className="block">{line}</span>
+                ))}
               </span>
             </div>
           )}
