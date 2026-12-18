@@ -1,6 +1,6 @@
 {
- "version": "V3.822",
- "digest": "ff18d872d0ea124b74c047c998bdc67539dd742ada0758e82ea133df147cbe50",
+ "version": "V3.823",
+ "digest": "757c331317a0cea7e7eea517705c0d52e4078a3eec73bf1b0649aefd94c5d9e1",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "e90dae5742b1a527924ba8abde701639f3e4f013cacf72ddadf18bbe962c55e5"
+   "sha256": "171b76343e984cdb846641bd42190c54c9bacc3c9881a2d56ef66fce28217dd8"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "f763bbfaf961a5bc0bb3ee83b424f116ec1a7db80baa2c9532c50737d820b2ed"
+   "sha256": "05f67813c38c790a7abac6e68ac7fb404af0731f20bb24058d541b4c0b746d7e"
   },
   {
    "path": "src/game/aging.ts",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/inheritance.ts",
-   "sha256": "795ae292412693b1a847e75dfabb1c1210adce60a0a3adc5f28a88353988c166"
+   "sha256": "4a53589e595220f4f2781b1e0217fe85c8d94016e3c3f5f1c0ad740fcfc05290"
   },
   {
    "path": "src/game/initializeGame.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1c8266ac293f171c4e5038a6fda59de89306b50572e415dd12dfb3d3c190817a"
+   "sha256": "f4f186ecf42a5d072af8a323549d7c192d71f740b50e50cb5e069d49f500a986"
   },
   {
    "path": "src/game/visas.ts",

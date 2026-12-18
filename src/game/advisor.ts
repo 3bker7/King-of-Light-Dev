@@ -41,6 +41,7 @@ import { playerLevelFromState } from './personalGoals';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { citizenHousingLabelAr } from './houses';
+import { settledEstatesFaxLinesAr } from './inheritance';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeJusticeStopAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
@@ -575,9 +576,30 @@ export function sanitizeOfficeFaxesOnHydrate(
       id = `${id}-dup-${idx}`;
     }
     seenIds.add(id);
+    // V3.823: rebuild the old joined settled-estates fax from its own
+    // stored count, names and totals; each fact gets its own line.
+    const settledFax =
+      typeof f.textAr === 'string'
+        ? /^سُوّيت (\d+) تركة هذا الشهر \((.*)\):\n(\d+) ذهب للورثة والأمانات، (\d+) ذهب لقصر الشعب\.$/.exec(
+            f.textAr
+          )
+        : null;
+    const textAr = settledFax
+      ? settledEstatesFaxLinesAr(
+          settledFax[2]
+            .replace(/\s*\+\d+ آخرون$/, '')
+            .split('،')
+            .map((name) => name.trim())
+            .filter(Boolean),
+          Number(settledFax[1]),
+          Number(settledFax[3]),
+          Number(settledFax[4])
+        ).join('\n')
+      : f.textAr;
     return {
       ...f,
       id,
+      textAr,
       status: VALID_FAX_STATUSES.has(f.status) ? f.status : 'unread',
     };
   });

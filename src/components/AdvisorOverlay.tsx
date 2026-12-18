@@ -1490,7 +1490,7 @@ export function AdvisorOverlay({
                           </span>
                         </div>
 
-                        <p className={`text-xs font-bold leading-relaxed ${advice.resolved ? 'text-[#6F5C43]' : 'text-[#2B2118]'}`}>
+                        <p className={`text-xs font-bold leading-relaxed whitespace-pre-line ${advice.resolved ? 'text-[#6F5C43]' : 'text-[#2B2118]'}`}>
                           {faxDisplayTextAr(fax, advice)}
                         </p>
 

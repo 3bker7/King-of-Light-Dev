@@ -1915,14 +1915,19 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
   // ---- Faxes ------------------------------------------------------------
   const newFaxes: OfficeFax[] = [];
   if (settled.length > 0) {
-    const names = settled.slice(0, 5).map((e) => e.name);
-    const extra = settled.length - names.length;
-    const namesText = extra > 0 ? `${names.join('، ')} +${extra} آخرون` : names.join('، ');
     newFaxes.push({
       id: `fax-inheritance-${month}`,
       month,
       office: 'registry',
-      textAr: `سُوّيت ${settled.length} تركة هذا الشهر (${namesText}):\n${totalToHeirs} ذهب للورثة والأمانات، ${totalToPalace} ذهب لقصر الشعب.`,
+      // V3.823: each deceased name and each total on its own visual
+      // line; joining five two-word names into the header ran past
+      // احمد's under-12-words law (2026-12-17).
+      textAr: settledEstatesFaxLinesAr(
+        settled.slice(0, 5).map((e) => e.name),
+        settled.length,
+        totalToHeirs,
+        totalToPalace
+      ).join('\n'),
       status: 'unread',
     });
   }
@@ -1989,6 +1994,26 @@ export function formatSilverAmountAr(silver: number): string {
   if (rem === 0) return `${gold} ذهب`;
   if (gold === 0) return `${rem} فضة`;
   return `${gold} ذهب و${rem} فضة`;
+}
+
+/** Short Arabic lines for the monthly settled-estates registry fax. */
+export function settledEstatesFaxLinesAr(
+  names: readonly string[],
+  totalCount: number,
+  totalToHeirs: number,
+  totalToPalace: number
+): string[] {
+  const shown = names.map((name) => name.trim()).filter(Boolean).slice(0, 5);
+  const total = Math.max(0, Math.trunc(totalCount));
+  const extra = Math.max(0, total - shown.length);
+  return [
+    `سُوّيت ${total} تركة هذا الشهر:`,
+    'المتوفون:',
+    ...(shown.length > 0 ? shown : ['الأسماء غير مسجلة']),
+    ...(shown.length > 0 && extra > 0 ? [`و${extra} آخرون`] : []),
+    `للورثة والأمانات: ${totalToHeirs} ذهب`,
+    `لقصر الشعب: ${totalToPalace} ذهب`,
+  ];
 }
 
 /** Short Arabic lines per share of a settled estate, for the eternal tab. */
