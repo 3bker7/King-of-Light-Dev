@@ -1345,3 +1345,18 @@ return-shield line carried no deaths/disease/hunger limit
 beside them (now declared). Guard v31008 (5 fail before
 incl. version stamp, green after 17/17). No economy
 numbers changed, no Firebase publishing.
+V3.1009 (AUD-11): stars/level + claim/warehouse claims pinned
+by execution — stars displayed rating only, no building,
+prize, price or attraction, reputation separate; no building
+unlocks above level 2; huge XP grant raises exactly one level
+with surplus retained; claim record local, no official
+anti-tamper proof; central storage 3000 per good, built
+warehouses do not raise it. Three face defects fixed: top-bar
+stars aria promised trust/influence for the stars themselves
+(now calculation, reputation separate); monthly/daily
+once-only and no-repeat lines promised absolute anti-repeat
+with no local-record scope (now scoped to the recorded claim
+in the save); building card capacity rows showed warehouse
+capacity with no central-cap limit beside it (now declared).
+Guard v31009 (6 fail before incl. version stamp, green after
+16/16). No economy numbers changed, no Firebase publishing.

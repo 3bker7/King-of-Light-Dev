@@ -500,7 +500,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('stars')}
-          aria-label={`نجوم المملكة ${stars} — اضغط لحسابها وثقة ونفوذ`}
+          aria-label={`نجوم المملكة ${stars} — اضغط لحسابها، والسمعة لوحدها`}
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={`نجوم المملكة: ${stars} — تقييم معروض بس (السمعة ${roundedRep})`}
         >

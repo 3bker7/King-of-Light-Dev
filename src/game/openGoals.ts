@@ -646,7 +646,7 @@ export function monthlyRewardsView(
     '500 = عملتان، 2000 = ماس.',
     'مجموع تراكمي من مشروعات وافقت عليها.',
     'مش بيتصفّر كل شهر.',
-    'كل واحد مرة واحدة بس.',
+    'المسجل مستلم في حفظك مرة بس.',
     'الإكمال لوحده مش بيصرف.',
     'اضغط «استلم الجائزة» بنفسك.',
     'كل هدف شهري مرة بالشهر.',
@@ -666,7 +666,7 @@ export function monthlyRewardsView(
   }
   if (claimedMonthly > 0) {
     linesAr.push(`استلمت ${claimedMonthly} من جوائز الشهر.`);
-    linesAr.push('مش هتتكرر في نفس الشهر.');
+    linesAr.push('المسجلة في حفظك مش هتتكرر بالشهر.');
   }
   return {
     monthKey: M, collectedMonth, loginDays, employed: emp,
@@ -734,7 +734,7 @@ export function loginDayHourView(
     'حوالين نص الليل ممكن يختلفا.',
     'الإكمال لوحده مش بيصرف.',
     'اضغط «استلم الجائزة» بنفسك.',
-    'كل هدف مرة واحدة بيومه.',
+    'المسجل مستلم في حفظك بيومه بس.',
     'فضة الدخول على سكان الاستلام.',
     'وبتوصلهم فعلًا بعد الضغط.',
     'عملة الساعة منحة مسجلة برصيدك.',
@@ -751,7 +751,7 @@ export function loginDayHourView(
   }
   if (loginClaimed || hourClaimed) {
     linesAr.push(`استلمت ${loginClaimed && hourClaimed ? 'جائزتي الدخول والساعة' : loginClaimed ? 'جائزة الدخول' : 'جائزة الساعة'} النهاردة.`);
-    linesAr.push('مش هتتكرر في نفس اليوم.');
+    linesAr.push('المسجلة في حفظك مش هتتكرر باليوم.');
   }
   return {
     dayKey: D, recordedToday, loginReady, loginClaimed,

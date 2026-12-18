@@ -45,7 +45,7 @@ ok(text.includes('«العب ساعة اليوم» اختياري تمامًا')
 ok(text.includes('الدخول وحده ما يجيبش العملة')
   && text.includes('عدم إكمال الساعة ما يوقفش الدخول'),
   'login alone earns no coin, hour never mandatory');
-ok(text.includes('الدقائق من لعب حقيقي شغال'),
+ok(text.includes('الدقائق واللعبة شغالة بس'),
   'real play only, time speed cannot accelerate the hour');
 ok(text.includes('الإغلاق والغياب ما يضيفش دقائق')
   && text.includes('وقت برّه اللعبة ما يتحسبش'),
@@ -54,7 +54,7 @@ ok(text.includes('يوم الجائزة موحد لكل اللاعبين')
   && text.includes('عداد الدقائق بيتصفّر بيوم جهازك'),
   'unified goal day versus device play counter declared');
 ok(text.includes('الإكمال لوحده مش بيصرف')
-  && text.includes('كل هدف مرة واحدة بيومه'),
+  && text.includes('المسجل مستلم في حفظك بيومه بس'),
   'manual claim, once each, claimed separately');
 ok(text.includes('فضة الدخول على سكان الاستلام'),
   'login silver at claim-time population, really delivered');

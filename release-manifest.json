@@ -1,6 +1,6 @@
 {
- "version": "V3.1008",
- "digest": "fa549e076abc7d5bf8cd8a7bbc2c65918a86731c058b2fa46c874a44d9256d0a",
+ "version": "V3.1009",
+ "digest": "e1ccabf00482a1f85b43dd1cf2dae54ec9bca18bd90bd3b6784333e1631b9109",
  "files": [
   {
    "path": "index.html",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "8600cf063b692db83993756c339582bd0d4f436bf3540ab51e38d7fc48ada307"
+   "sha256": "0034c7c45d390f21d3a4d112e6f0f9ca3a03676919e92314cb2d024f3c8d8f4f"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -636,7 +636,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "db4bdd396c8886da1525c180ad159ddb7a9d7419a8d61aa4434f19cbe3300022"
+   "sha256": "c30c9c3e4d46eee1d11029c4d17bf491bed64fe26ebf711cbfff783ee0e45369"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "09972ec5a79e3dc8a3939c1444568edae111440ce7b9874b0902a074c92c85d6"
+   "sha256": "15230a5b4c87c1ba5aa5d4a00e4be847e2fc010f82defff0edbc278c85446425"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f999a3eb468a3a0ed7668cab990dde8c0a2bd1a2e40946e71e02ba3577af2c5a"
+   "sha256": "7d6cd330989c7dd88dea8ce2e5598bb1973437dca8cf512cba04300daec54e61"
   },
   {
    "path": "src/game/visas.ts",

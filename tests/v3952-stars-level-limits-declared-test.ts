@@ -44,7 +44,7 @@ const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 check('topbar stars chip promises no world effect',
   !top.includes('تأثيرها في العالم'));
 check('topbar stars chip names calculation/trust',
-  top.includes('اضغط لحسابها وثقة ونفوذ'));
+  top.includes('اضغط لحسابها، والسمعة لوحدها'));
 
 // XP execution: huge grant = one level, surplus retained.
 const g1 = grantGoalXp(createPersonalGoalState(), 100000);

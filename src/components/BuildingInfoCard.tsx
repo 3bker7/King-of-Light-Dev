@@ -195,6 +195,9 @@ export function BuildingInfoCard({
                 سعة التخزين: {info.storageCapacityKg} كجم / {info.storageCapacityLitres} لتر — لكل سلعة وزن وحجم
               </p>
               <p className="text-xs font-bold leading-5 text-[#4F3F2B]">يخدم محلات مالكه فقط</p>
+              {themeId === 'warehouse_bldg' && (
+                <p className="text-xs font-bold leading-5 text-[#4F3F2B]">ما بيرفعش سعة المركزي 3000 لكل خامة</p>
+              )}
             </>
           )}
           {info.graves !== null && (
