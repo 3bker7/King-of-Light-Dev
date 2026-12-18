@@ -13,6 +13,7 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
   | 'goals-daily' | 'goals-weekly' | 'goals-monthly' | 'goals-challenge'
   | 'market-listings' | 'market-claims'
   | 'designs-civilization' | 'designs-building'
+  | 'people-workers' | 'people-jobless' | 'people-sick' | 'people-families'
   | 'build-food' | 'build-mines' | 'build-industry' | 'build-trade' | 'build-welfare';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
@@ -120,6 +121,13 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   // and «حسب المبنى» returned nothing.
   { menuId: 'designs-civilization', labelAr: 'حسب الحضارة', hintAr: 'متجر الماس — يفتح المحور', keys: 'حضارة حزم مظهر تصاميم فرعوني civilization packages' },
   { menuId: 'designs-building', labelAr: 'حسب المبنى', hintAr: 'متجر الماس — يفتح المحور', keys: 'مبنى تصاميم مظهر حزم building designs' },
+  // V3.889: the People's House registry filters by their exact
+  // face names — «المرضى»/«بلا عمل» returned nothing and
+  // «العمال»/«الأسر» only matched the whole panel.
+  { menuId: 'people-workers', labelAr: 'العمال', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'عمال يعملون شغل وظائف workers employed' },
+  { menuId: 'people-jobless', labelAr: 'بلا عمل', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'بلا عمل عاطل بطالة وظيفة jobless unemployed' },
+  { menuId: 'people-sick', labelAr: 'المرضى', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'مرضى مريض مرض عيادة علاج sick ill' },
+  { menuId: 'people-families', labelAr: 'الأسر', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'اسر عائلات عيلة بيت families households' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace

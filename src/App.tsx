@@ -514,6 +514,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [selectedCitizenId, setSelectedCitizenId] = useState<number | null>(null);
   // V3.198 (احمد): HUD vital details panel (gold/population/satisfaction/stars).
   const [hudDetail, setHudDetail] = useState<HudDetailKind | null>(null);
+  // V3.889: search press for a registry filter opens the
+  // population panel on it.
+  const [peopleFilterRequest, setPeopleFilterRequest] =
+    useState<{ filter: 'workers' | 'jobless' | 'sick' | 'families'; nonce: number } | null>(null);
+  const openPeopleFilter = (filter: 'workers' | 'jobless' | 'sick' | 'families') => {
+    setPeopleFilterRequest((prev) => ({ filter, nonce: (prev?.nonce ?? 0) + 1 }));
+    setHudDetail('population');
+  };
   // AUD-11: simple reason shown when advice points at something locked.
   const [adviceNoticeAr, setAdviceNoticeAr] = useState<string | null>(null);
   const [followCitizenId, setFollowCitizenId] = useState<number | null>(null);
@@ -4484,6 +4492,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {hudDetail && (
         <HudDetailsPanel
           kind={hudDetail}
+          peopleFilterRequest={peopleFilterRequest}
           state={state}
           onClose={() => setHudDetail(null)}
           onOpenCitizen={(citizenId) => {
@@ -4754,6 +4763,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               // V3.887: diamond-store axes by exact face name.
               else if (menuId === 'designs-civilization') openDesignsAxis('package');
               else if (menuId === 'designs-building') openDesignsAxis('building');
+              // V3.889: registry filters by exact face name.
+              else if (menuId === 'people-workers') openPeopleFilter('workers');
+              else if (menuId === 'people-jobless') openPeopleFilter('jobless');
+              else if (menuId === 'people-sick') openPeopleFilter('sick');
+              else if (menuId === 'people-families') openPeopleFilter('families');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />

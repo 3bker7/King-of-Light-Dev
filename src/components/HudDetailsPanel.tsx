@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Star, X } from 'lucide-react';
 import {
   citizenRegistryStatusAr,
@@ -42,12 +42,16 @@ export function HudDetailsPanel({
   onClose,
   onFix,
   onOpenCitizen,
+  peopleFilterRequest,
 }: {
   kind: HudDetailKind;
   state: GameState;
   onClose: () => void;
   onFix: (target: SatisfactionFixTarget) => void;
   onOpenCitizen: (citizenId: number) => void;
+  /** V3.889: search press asks for a registry filter by its face
+   *  name; nonce makes a repeat press land again. */
+  peopleFilterRequest?: { filter: PeoplePanelFilterId; nonce: number } | null;
 }) {
   return (
     <div
@@ -74,7 +78,7 @@ export function HudDetailsPanel({
 
         {kind === 'gold' && <GoldBody state={state} />}
         {kind === 'population' && (
-          <PopulationBody state={state} onOpenCitizen={onOpenCitizen} onFix={onFix} />
+          <PopulationBody state={state} onOpenCitizen={onOpenCitizen} onFix={onFix} peopleFilterRequest={peopleFilterRequest} />
         )}
         {kind === 'satisfaction' && (
           <SatisfactionBody state={state} onFix={onFix} />
@@ -178,14 +182,21 @@ function PopulationBody({
   state,
   onOpenCitizen,
   onFix,
+  peopleFilterRequest,
 }: {
   state: GameState;
   onOpenCitizen: (citizenId: number) => void;
   onFix: (target: SatisfactionFixTarget) => void;
+  peopleFilterRequest?: { filter: PeoplePanelFilterId; nonce: number } | null;
 }) {
   // V3.700 (Instinct V3.694): names inline with real filters —
   // hiding them behind a bottom button read as an empty registry.
   const [filter, setFilter] = useState<PeoplePanelFilterId>('all');
+  // V3.889: a search result for a registry filter opens the
+  // panel on that filter, not wherever it was last left.
+  useEffect(() => {
+    if (peopleFilterRequest) setFilter(peopleFilterRequest.filter);
+  }, [peopleFilterRequest]);
   const { stats, adviceAr } = populationDashboard(state);
   const populationView = populationRegisteredVisibleTransitionView(state);
   const registry = civilRegistryView(state);
