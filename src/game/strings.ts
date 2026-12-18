@@ -30,7 +30,7 @@ export const STRINGS = {
     tagline: 'مملكة تُبنى بالعدل… وتكبر بشعبها',
     stageSave: 'نقرأ سجل مملكتك…',
     stageGenesis: 'نُهيّئ أرض مملكتك الأولى…',
-    stageAbsence: 'نحسب ما جرى في غيابك…',
+    stageAbsence: 'نحسب غيبتك عند عودتك…',
     stageWorld: 'نرفع رايات المدينة…',
     readyLine: 'المملكة جاهزة لاستقبالك',
     returningTitle: (kingdomName: string | null) =>
@@ -38,7 +38,7 @@ export const STRINGS = {
     rulerLine: (rulerName: string | null) =>
       rulerName ? `بقيادة ${rulerName}` : '',
     awayDays: (days: number) =>
-      days === 1 ? 'مرّ يومٌ كامل في غيابك' : `مرّت ${days} أيام في غيابك`,
+      days === 1 ? 'اتسوّت غيبتك عن يوم مملكة عند عودتك' : `اتسوّت غيبتك عن ${days} يوم مملكة عند عودتك`,
     awayBirths: (n: number) => `وُلد ${n} من المواليد الجدد`,
     awayMarriages: (n: number) => `تمّت ${n} من الزيجات`,
     awayGold: (n: number) => `متاجر شعبك ربحت ${n} ذهب`,
@@ -735,7 +735,7 @@ export const STRINGS = {
     continuePlay: 'متابعة الحكم',
     awayTitle: 'بينما كنت غائباً',
     awaySubtitle: (durationText: string) =>
-      `استمرت مملكتك في العمل لمدة ${durationText}.`,
+      `اتسوّت مملكتك عند عودتك عن ${durationText}.`,
     awayCappedNote: '(الحد الأقصى لفترة الغياب المحسوبة هو 90 يوماً في المملكة)',
     awayShopGold: 'ذهب من المحلات والمطاعم',
     awayResources: 'الموارد المنتجة',

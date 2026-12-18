@@ -154,6 +154,7 @@ export const CURATED = [
   'tests/v31008-registry-housing-skill-thirst-shield-face-promise-test.ts',
   'tests/v31009-stars-aria-claim-repeat-warehouse-card-face-promise-test.ts',
   'tests/v31010-away-word-alert-label-visit-guest-face-test.ts',
+  'tests/v31011-absence-entry-ledger-name-population-route-face-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

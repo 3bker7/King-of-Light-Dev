@@ -396,7 +396,7 @@ export function satisfactionReasons(
       adviceAr: wageArrears > 0 && istisnaArrears > 0
         ? 'الأجور تتسوى مع الرواتب تلقائيًا.\nومتأخرات الاستصناع سدّدها من البنك.'
         : wageArrears > 0
-          ? 'راجعها في سجل الذهب؛\nتتسوى مع الرواتب، مش من السجل.'
+          ? 'راجعها في سجل ذهب الخزينة؛\nتتسوى مع الرواتب، مش من السجل.'
           : 'سدّد متأخرات الاستصناع من البنك عشان الخصم يقف.',
       fix: istisnaArrears > 0 ? { kind: 'bank' } : { kind: 'gold' },
     });

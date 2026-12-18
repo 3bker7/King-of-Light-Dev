@@ -1374,3 +1374,16 @@ embassies), and a shortage route promised building a source
 (now arms building the source). Guard v31010 (7 fail before
 incl. version stamp, green after 14/14). No economy numbers
 changed, no Firebase publishing.
+V3.1011 (AUD-11): absence/ledger + population/satisfaction
+claims pinned by execution — documented 100-hour absence
+settles exactly the 90-kingdom-day cap, excess unsettled;
+gold ledger balance/totals/recent are treasury only;
+population advice cards and satisfaction reasons all carry
+route targets and the press handler only routes. Face
+defects fixed: entry absence stage and away-days line
+implied the kingdom ran live while away (now settlement on
+return declared), away subtitle promised continued live
+work (now settled on return), arrears advice named the
+ledger bare (now treasury scope named). Guard v31011
+(6 fail before incl. version stamp, green after 12/12).
+No economy numbers changed, no Firebase publishing.

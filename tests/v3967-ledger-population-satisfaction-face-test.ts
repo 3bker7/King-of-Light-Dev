@@ -98,7 +98,7 @@ check('wage arrears advice promises no payment from the ledger',
   wageOnly?.adviceAr);
 check('wage arrears advice declares payroll settlement, not the ledger',
   Boolean(wageOnly) &&
-  wageOnly!.adviceAr.includes('راجعها في سجل الذهب') &&
+  wageOnly!.adviceAr.includes('راجعها في سجل ذهب الخزينة') &&
   wageOnly!.adviceAr.includes('تتسوى مع الرواتب') &&
   wageOnly!.adviceAr.includes('مش من السجل'),
   wageOnly?.adviceAr);
