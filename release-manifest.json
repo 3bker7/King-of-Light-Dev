@@ -1,6 +1,6 @@
 {
- "version": "V3.789",
- "digest": "a8e162533712680a28e50a0e170193bb16aa7c3bd030f8d22a5dc91bdb1e2592",
+ "version": "V3.791",
+ "digest": "1f4befe3194b85b36a13ca626354fa0f805ee8e374df6e9bf68e0913835b0fe4",
  "files": [
   {
    "path": "index.html",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "a0fc0d5a77c6d3e1352dae404a877f0924c98fb2da5a3d8d1cc572ebcfb54b88"
+   "sha256": "3cdbbf4bd4f5a1ebf4bdacfc78e6c71164f985379cfd4efed15022b0b9e368e2"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "0d8f300a64dcc46d77cdb3d9056744521709bdb9a966d8087f032929277958ea"
+   "sha256": "8a37c5ef187941b095ea34d99574ce3370578abb9df52bbe972580fbda418d1f"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "327e581d5e25d79e173271f438668e0f26d8753b59134e59716b3b1986513321"
+   "sha256": "e70ccae7086ae1fc8a1959d98c51ec35cda8521f574b0b5ceaf69915f1bf04ed"
   },
   {
    "path": "src/game/visas.ts",

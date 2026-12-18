@@ -95,7 +95,7 @@ ok(mRep.absence!.dailyWagePaidSilver === 0 && mRep.payrollPaid > 0,
   'monthly advance paid at the boundary, no daily wages invented',
   { payrollPaid: mRep.payrollPaid, daily: mRep.absence!.dailyWagePaidSilver });
 ok(absenceTimeShieldSettlementView(mRep).linesAr.join(' ')
-  .includes('من غير إعادة حساب الأجور اليومية'),
+  .includes('بلا إعادة أجور يومية'),
   'boundary-only payroll declared in player words');
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }

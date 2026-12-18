@@ -79,37 +79,37 @@ export function absenceTimeShieldSettlementView(
   const moneyLine = absence
     ? `الفلوس: ذهب الخزينة ${absence.goldDelta >= 0 ? '+' : ''}${absence.goldDelta} ذهب${
         typeof absence.silverDelta === 'number'
-          ? ` وفضة الخزينة ${absence.silverDelta >= 0 ? '+' : ''}${absence.silverDelta} فضة`
-          : '، وحركة فضة الخزينة مش في التقرير القديم ده'
-      }. ${
+          ? `\nوفضة الخزينة ${absence.silverDelta >= 0 ? '+' : ''}${absence.silverDelta} فضة`
+          : '\nحركة فضة الخزينة مش في التقرير القديم ده'
+      }.\n${
         absence.dailyWagePaidSilver > 0
           ? `أجور يومية مدفوعة ${formatSilverAr(absence.dailyWagePaidSilver)}.`
           : 'مفيش أجور يومية مدفوعة في التقرير ده.'
-      }${report.payrollPaid > 0 ? ` دفعات حدود الشهور وحدها ${report.payrollPaid} ذهب، من غير إعادة حساب الأجور اليومية.` : ''}${
+      }${report.payrollPaid > 0 ? `\nدفعات حدود الشهور ${report.payrollPaid} ذهب، بلا إعادة أجور يومية.` : ''}${
         typeof absence.arrearsDeltaSilver === 'number'
           ? absence.arrearsDeltaSilver > 0
-            ? ` صافي متأخرات الرواتب زاد ${formatSilverAr(absence.arrearsDeltaSilver)}.`
+            ? `\nصافي متأخرات الرواتب زاد ${formatSilverAr(absence.arrearsDeltaSilver)}.`
             : absence.arrearsDeltaSilver < 0
-              ? ` صافي متأخرات الرواتب نقص ${formatSilverAr(-absence.arrearsDeltaSilver)} (اتسدد من القديم).`
-              : ' صافي متأخرات الرواتب ما اتغيرش.'
+              ? `\nصافي متأخرات الرواتب نقص ${formatSilverAr(-absence.arrearsDeltaSilver)} (اتسدد من القديم).`
+              : '\nصافي متأخرات الرواتب ما اتغيرش.'
           : report.arrearsAdded > 0
-            ? ` متأخرات رواتب زادت ${report.arrearsAdded} ذهب.`
+            ? `\nمتأخرات رواتب زادت ${report.arrearsAdded} ذهب.`
             : ''
       }${
         typeof absence.privateWagePaidSilver === 'number'
           ? absence.privateWagePaidSilver > 0
-            ? ` أجور المشاريع الخاصة المدفوعة ${formatSilverAr(absence.privateWagePaidSilver)} (من أصحابها، مش من الخزينة).`
-            : ' مفيش أجور مشاريع خاصة مدفوعة في الغيبة دي.'
-          : ' أجور المشاريع الخاصة مش في التقرير القديم ده.'
+            ? `\nأجور مشاريع خاصة مدفوعة ${formatSilverAr(absence.privateWagePaidSilver)} (أصحابها لا الخزينة).`
+            : '\nمفيش أجور مشاريع خاصة مدفوعة في الغيبة دي.'
+          : '\nأجور المشاريع الخاصة مش في التقرير القديم ده.'
       }${
         typeof absence.privateArrearsDeltaSilver === 'number'
           ? absence.privateArrearsDeltaSilver > 0
-            ? ` متأخرات أصحاب المشاريع الخاصة زادت ${formatSilverAr(absence.privateArrearsDeltaSilver)}.`
+            ? `\nمتأخرات أصحاب المشاريع الخاصة زادت ${formatSilverAr(absence.privateArrearsDeltaSilver)}.`
             : absence.privateArrearsDeltaSilver < 0
-              ? ` متأخرات أصحاب المشاريع الخاصة نقصت ${formatSilverAr(-absence.privateArrearsDeltaSilver)} (اتسدد من القديم).`
+              ? `\nمتأخرات أصحاب المشاريع الخاصة نقصت ${formatSilverAr(-absence.privateArrearsDeltaSilver)} (اتسدد من القديم).`
               : ''
           : ''
-      }${absence.chainTradeQty > 0 ? ` صفقات سلاسل ${absence.chainTradeQty}.` : ''} السمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta}.`
+      }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty}.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta}.`
     : 'الفلوس: حركة الذهب والأجور غير معروفة في التقرير ده.';
   const shieldLine = absence
     ? `الحماية أثناء الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان\nأكتر من 10% من عددهم أول الغيبة (وبحد أدنى\nشخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة.\nالدرع منع مغادرة ${absence.shieldedDefections} ،\nلكنه ما بيمنعش الوفيات ولا بيوقف النمو.`
