@@ -1742,7 +1742,15 @@ export function computeAdvisorBriefing(
       const total = entries.reduce((a, [, n]) => a + n, 0);
       lines.push({
         severity: 'medium',
-        textAr: `${total} أسرة بلا احتياجها الشهر الماضي: ${entries.map(([g, n]) => `${g}: ${n}`).join('، ')}.`,
+        // V3.806: each unmet need on its own visual line with its
+        // Arabic name — never the raw English resource key, and no
+        // joined line reaching 12 words (احمد law 2026-12-17).
+        textAr: [
+          `${total} أسرة بلا احتياجها الشهر الماضي:`,
+          ...entries.map(
+            ([g, n]) => `${STRINGS.resources[g] ?? 'احتياج'}: ${n} أسرة`
+          ),
+        ].join('\n'),
         action: { type: 'none' },
       });
     }
