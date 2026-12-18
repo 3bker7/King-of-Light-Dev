@@ -348,7 +348,9 @@ export function repairHouseholdLinksOnHydrate(
     if (!isMinor(child, totalMonths)) continue;
     // V3.750: married means a living spouse (V3.743 law) — a stale
     // spouseId no longer keeps a minor from following his parent.
-    if (child.spouseId !== null && byId.has(child.spouseId)) continue;
+    // V3.760: a self spouseId is no marriage either (V3.753 law) —
+    // his own id in the living set must not skip him.
+    if (child.spouseId !== null && child.spouseId !== child.id && byId.has(child.spouseId)) continue;
     if (!child.parentIds) continue;
     const parents = child.parentIds
       .map((pid) => {
