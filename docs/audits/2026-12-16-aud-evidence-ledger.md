@@ -537,3 +537,18 @@ blocks of 12+ words because explicit breaks were swallowed /
 missing; breaks now preserved and the label split. Guard
 v3957 (4 fail before: both break defects, label assembly,
 version; green after). No economy numbers changed.
+
+V3.958 (AUD-11): embassy/clothing + food/wage claims verified
+by execution — embassy is bilateral only with no collective
+alliance declared, pinned; clothing purchase is monthly
+with no instant button declared, pinned; food is
+household-stock only with no meal-record or calorie
+promise, pinned; saving is a protected reserve inside own
+wealth with no separate bank account, pinned. Face defects
+fixed: the live-embassy price/fee line assembled a 13+
+word visual block, now split into short blocks; CitizenCard
+rendered wardrobe outfit/shoes lines without
+whitespace-pre-line, swallowing explicit breaks. Guard
+v3958 (4 fail before: price/fee assembly, outfit breaks,
+shoes breaks, version; green after). No economy numbers
+changed.

@@ -834,12 +834,12 @@ export function CitizenCard({
                   )}
                 </span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43]">
+              <div className="text-[11px] leading-snug text-[#6F5C43] whitespace-pre-line">
                 {wardrobeView.outfitAr}
               </div>
               {/* Chain Step 3, chain-plan element 5 (leather → shoes):
                   the feet — a bought pair with its wear, or barefoot. */}
-              <div className="text-[11px] leading-snug text-[#6F5C43]">
+              <div className="text-[11px] leading-snug text-[#6F5C43] whitespace-pre-line">
                 {wardrobeView.shoesAr}
               </div>
               {clothingPurchaseView && (

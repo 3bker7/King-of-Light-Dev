@@ -101,6 +101,7 @@ export const CURATED = [
   'tests/v3955-absence-ledger-population-advisor-limits-test.ts',
   'tests/v3956-bank-bourse-clinic-mosque-limits-test.ts',
   'tests/v3957-land-warehouse-investment-referral-limits-test.ts',
+  'tests/v3958-embassy-clothing-food-wage-limits-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

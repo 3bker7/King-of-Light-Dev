@@ -342,14 +342,21 @@ export function EmbassyOverlay({
                     </div>
 
                     <div className="text-[11px] text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
+                      {/* V3.958: price and fee each own short
+                          visual block (joined they reached 13+
+                          words, احمد law 2026-12-17). */}
                       <div>
+                        <span className="block">
                         مقابل التخصيص والاستضافة: {ag.priceAgreed} ذهب (
                         {ag.priceSettled ? 'تمت التسوية' : 'لسه ما اتسددش'})
+                        </span>
+                        <span className="block">
                         {!isHost
                           ? currentFee !== null
-                            ? ` · رسمك الشهري لقصر الشعب: ${currentFee} ذهب`
-                            : ' · رسمك الشهري لسه مش معروف'
-                          : ' · الرسم الشهري من الضيف لقصر الشعب، مش ليك'}
+                            ? `رسمك الشهري لقصر الشعب: ${currentFee} ذهب`
+                            : 'رسمك الشهري لسه مش معروف'
+                          : 'الرسم الشهري من الضيف لقصر الشعب، مش ليك'}
+                        </span>
                       </div>
                       <div className="whitespace-pre-line">{allianceView.statusAr(ag)}</div>
                       {ag.feeArrearsMonths > 0 && (
