@@ -103,8 +103,10 @@ export const STRINGS = {
   // allies), while grand_market is a building that sells the five raw
   // foods to your own citizens (foodChannel.ts) and the bourse trades
   // your warehouse stock at the day's prices (BoursePanel).
+  // V3.766: under-12-words law (owner 2026-12-17) — Instinct read
+  // the old ~35-word explainer live on V3.759. Cap + fee stay named.
   worldMarketExplainer:
-    'سوق مفتوح بين ممالك لاعبين حقيقيين،\nغير سوق المدينة وغير البورصة.\nتقدر تودع لحد 7500 فضة و240 وحدة بضاعة في\nاليوم بعمولة إيداع 5% لقصر الشعب،\nوتنشر عروضك وتشتري وتسحب وتحصّل.\nالتسوية بالفضة، ورسم بيع قصر العالم 5% (0% وخصم\n20% لحلفاء السفارات).',
+    'مفتوح بين الممالك، غير سوق المدينة والبورصة: إيداع 7500فضة/240بضاعة يوميًا، عمولة5%.',
 
   categories: {
     food: 'الغذاء والزراعة',
