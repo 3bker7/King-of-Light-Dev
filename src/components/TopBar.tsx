@@ -450,9 +450,9 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('gold')}
-          aria-label="الذهب — اضغط لسجل الوارد والصادر"
+          aria-label="ذهب الخزينة — اضغط لسجلها"
           className={`${chipCls} bg-[#0E3A34]/80 text-[#F6D377]`}
-          title={STRINGS.goldLabel}
+          title="ذهب الخزينة بس"
         >
           <ResourceIcon resource="gold" className="w-3.5 h-3.5 text-[#E6B64B] max-sm:portrait:hidden" />
           <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">ذهب</span>
@@ -482,7 +482,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('satisfaction')}
-          aria-label="الرضا — اضغط للسبب ومكان الحل"
+          aria-label="الرضا — اضغط للسبب وطريقه"
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={STRINGS.satisfactionLabel}
         >

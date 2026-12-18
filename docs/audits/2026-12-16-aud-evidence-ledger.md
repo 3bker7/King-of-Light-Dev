@@ -954,3 +954,20 @@ declared no device-only save beside itself, now «حفظ الجهاز
 guest button label, bare label, minister cap, uncapped
 line, version; green after). No economy numbers changed,
 no Firebase publishing.
+
+V3.983 (AUD-11): gold-ledger scope + population/
+satisfaction press claims re-verified by execution — the
+ledger balance, totals and recent rows are treasury only
+and exclude a logged non-treasury movement, never a
+unified book of all kingdom money; population advice
+cards and satisfaction reasons all carry route targets
+and their press labels declare routing, never repair.
+Face defects fixed: the top-bar gold chip showed
+treasury gold under a bare «الذهب» label, now «ذهب
+الخزينة — اضغط لسجلها» / «ذهب الخزينة بس»; the
+satisfaction chip promised «مكان الحل» although the
+press only opens the reasons panel, now «السبب
+وطريقه». Guard v3983 (5 fail before: gold chip scope,
+bare gold label, satisfaction route, solution-place
+promise, version; green after). No economy numbers
+changed, no Firebase publishing.

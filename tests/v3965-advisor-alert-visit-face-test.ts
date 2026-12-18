@@ -66,8 +66,8 @@ check('alert route hint segments under 12 words',
 const topBar = readFileSync('src/components/TopBar.tsx', 'utf8');
 check('satisfaction chip label promises no repair',
   !topBar.includes('اضغط لمعرفة السبب والإصلاح'));
-check('satisfaction chip label names cause and fix place',
-  topBar.includes('الرضا — اضغط للسبب ومكان الحل'));
+check('satisfaction chip label names cause and route',
+  topBar.includes('الرضا — اضغط للسبب وطريقه'));
 
 // Visit: simulation + last published picture declared.
 const visit = visitKingdomPublishedSimulationView(null, {});
