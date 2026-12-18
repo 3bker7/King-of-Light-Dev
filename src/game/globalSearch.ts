@@ -14,6 +14,7 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
   | 'market-listings' | 'market-claims'
   | 'designs-civilization' | 'designs-building'
   | 'people-workers' | 'people-jobless' | 'people-sick' | 'people-families'
+  | 'provinces-camp' | 'provinces-events'
   | 'build-food' | 'build-mines' | 'build-industry' | 'build-trade' | 'build-welfare';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
@@ -128,6 +129,10 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'people-jobless', labelAr: 'بلا عمل', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'بلا عمل عاطل بطالة وظيفة jobless unemployed' },
   { menuId: 'people-sick', labelAr: 'المرضى', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'مرضى مريض مرض عيادة علاج sick ill' },
   { menuId: 'people-families', labelAr: 'الأسر', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'اسر عائلات عيلة بيت families households' },
+  // V3.890: province panel sections by exact face names — both
+  // returned nothing, though the whole panel was indexed.
+  { menuId: 'provinces-camp', labelAr: 'مخيم الوصول', hintAr: 'الولايات والقرى — يفتح القسم', keys: 'مخيم وصول قادم في الطريق وافدين arrivals camp' },
+  { menuId: 'provinces-events', labelAr: 'أحداث الولايات', hintAr: 'الولايات والقرى — يفتح القسم', keys: 'احداث ولايات قرية انضمت انفصلت province events' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace

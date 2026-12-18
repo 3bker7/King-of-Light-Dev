@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   Briefcase,
   ChevronDown,
@@ -26,6 +27,8 @@ interface ProvincePanelProps {
   onToggle: () => void;
   onFlyToProvince: (centerCubeId: number) => void;
   onFlyToCube: (cubeId: number) => void;
+  /** V3.890: search press asks for a section by face name. */
+  openSectionRequest?: { section: 'camp' | 'events'; nonce: number } | null;
 }
 
 const PROVINCE_DOT_CLASS: Record<string, string> = {
@@ -101,7 +104,16 @@ export function ProvincePanel({
   onToggle,
   onFlyToProvince,
   onFlyToCube,
+  openSectionRequest,
 }: ProvincePanelProps) {
+  const campRef = useRef<HTMLDivElement | null>(null);
+  const eventsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!isOpen || !openSectionRequest) return;
+    const target = openSectionRequest.section === 'camp'
+      ? campRef.current : eventsRef.current;
+    target?.scrollIntoView({ block: 'start' });
+  }, [isOpen, openSectionRequest]);
   if (!isOpen) return null;
 
   const sortedProvinces = sortProvincesByPopulation(state.provinces);
@@ -142,7 +154,7 @@ export function ProvincePanel({
 
       {/* Arrival Camp status strip when active */}
       {hasCampActivity && (
-        <div className="rounded-xl bg-[#FDF3DF] border border-[#DFB968] p-2.5 space-y-1">
+        <div ref={campRef} className="rounded-xl bg-[#FDF3DF] border border-[#DFB968] p-2.5 space-y-1">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#2B2118]">
               <Tent className="w-3.5 h-3.5 text-[#B85D3B]" />
@@ -290,7 +302,7 @@ export function ProvincePanel({
       </ul>
 
       {/* Province events feed */}
-      <div className="pt-1.5 border-t border-[#E3D3AC] space-y-1.5">
+      <div ref={eventsRef} className="pt-1.5 border-t border-[#E3D3AC] space-y-1.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#2B2118]">
             <ScrollText className="w-3.5 h-3.5 text-[#14524A]" />

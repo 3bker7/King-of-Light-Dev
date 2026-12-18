@@ -592,6 +592,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setObjectivesOpen(true);
   };
   const [provincesOpen, setProvincesOpen] = useState(false);
+  // V3.890: search press for a province section opens the panel
+  // and scrolls to that section.
+  const [provinceSectionRequest, setProvinceSectionRequest] =
+    useState<{ section: 'camp' | 'events'; nonce: number } | null>(null);
+  const openProvinceSection = (section: 'camp' | 'events') => {
+    setProvinceSectionRequest((prev) => ({ section, nonce: (prev?.nonce ?? 0) + 1 }));
+    setProvincesOpen(true);
+  };
   // V3.403 owner law: remember the last large panel that closed so
   // the fixed side button can return to it («زر في جانب احتياطي»).
   const [lastPanel, setLastPanel] = useState<LastPanel | null>(null);
@@ -4768,6 +4776,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'people-jobless') openPeopleFilter('jobless');
               else if (menuId === 'people-sick') openPeopleFilter('sick');
               else if (menuId === 'people-families') openPeopleFilter('families');
+              // V3.890: province sections by exact face name.
+              else if (menuId === 'provinces-camp') openProvinceSection('camp');
+              else if (menuId === 'provinces-events') openProvinceSection('events');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />
@@ -4884,6 +4895,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               <ProvincePanel
                 state={state}
                 isOpen={provincesOpen}
+                openSectionRequest={provinceSectionRequest}
                 onToggle={handleToggleProvinces}
                 onFlyToProvince={(centerCubeId) => {
                   setFollowCitizenId(null);
