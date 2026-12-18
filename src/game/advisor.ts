@@ -896,7 +896,10 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
 
     return {
       dataAr,
-      recommendationAr: 'راجع لوحة البنك وادفع من الخزنة أو اسدد مبكراً جزئياً',
+      // V3.956: early repayment is full-only (executeRepayLoanFull
+      // refuses gold below the remaining debt) — never promise
+      // a partial early repayment that does not exist.
+      recommendationAr: 'راجع لوحة البنك: السداد المبكر كامل بس',
       action: { type: 'open_bank' },
       remedies: [{ labelAr: 'لوحة البنك', action: { type: 'open_bank' } }],
       resolved: false,

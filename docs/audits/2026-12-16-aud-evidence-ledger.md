@@ -505,3 +505,19 @@ routing to the place, and the satisfaction intro assembled
 13 words, now split into short blocks. Guard v3955 (5 fail
 before: both press promises, routing declaration, intro
 assembly, version; green after). No economy numbers changed.
+
+V3.956 (AUD-11): bank/bourse + clinic/mosque claims verified
+by execution — the qard hasan comes from People's Palace,
+never People's Bank, declared, pinned; early repayment is
+full-only, gold below the remaining debt is refused with no
+partial path, pinned; the world bourse face declares last
+saved price only with no world volume or moving world price,
+pinned; clinic medicine is clinic stock with no named
+pharmacy or medicine seller and not a shop-shelf good,
+declared, pinned; prayer times declare approximate kingdom
+times, never precise sharia times, pinned. Face defect
+fixed: the advisor recommended «اسدد مبكراً جزئياً» a partial
+early repayment that does not exist; it now declares
+full-only early repayment. Guard v3956 (3 fail before:
+partial promise, full-only declaration, version; 14/14 green
+after). No economy numbers changed.
