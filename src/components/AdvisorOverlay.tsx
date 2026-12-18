@@ -1082,9 +1082,15 @@ export function AdvisorOverlay({
                       ما ينقصك
                     </span>
                     {dailyMissingShown.length === 0 ? (
-                      <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
-                        مفيش نقص باقي بعد مراجعة أسبابه على حال المملكة دلوقتي.
-                      </div>
+                      dailyReport.derived ? (
+                        <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold">
+                          قسم النقص مش متشخّص في التقرير المركّب.
+                        </div>
+                      ) : (
+                        <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
+                          مفيش نقص باقي بعد مراجعة أسبابه على حال المملكة دلوقتي.
+                        </div>
+                      )
                     ) : (
                       <BriefingLineList
                         lines={dailyMissingShown}
@@ -1101,9 +1107,15 @@ export function AdvisorOverlay({
                       توجيه المستشار
                     </span>
                     {dailyGuidanceShown.length === 0 ? (
-                      <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
-                        مفيش توجيه باقي بعد مراجعة أسبابه على حال المملكة دلوقتي.
-                      </div>
+                      dailyReport.derived ? (
+                        <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold">
+                          قسم التوجيه مش متشخّص في التقرير المركّب.
+                        </div>
+                      ) : (
+                        <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
+                          مفيش توجيه باقي بعد مراجعة أسبابه على حال المملكة دلوقتي.
+                        </div>
+                      )
                     ) : (
                       <BriefingLineList
                         lines={dailyGuidanceShown}

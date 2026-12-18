@@ -43,3 +43,9 @@ V3.918 (AUD-11): gold-ledger scope claim disproven by execution and
 pinned (treasury book only, non-treasury recorded on opt-in, face
 declares it); v3328 stale phrase joins across explicit line breaks
 aligned and green in the curated runner. No economy numbers changed.
+
+V3.919 (AUD-11): advisor derived-from-records daily report no longer
+shows green «no shortage/guidance remains» for sections empty by
+construction; they declare not diagnosed. Stored last-7-days limit
+already declared. Marriage cap 3/month + work/two-CV gate declared
+on face, pinned. No economy numbers changed.
