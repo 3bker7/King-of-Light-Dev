@@ -55,7 +55,9 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals' },
   { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي' },
   { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب' },
-  { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market' },
+  // V3.884: «بورصة العالم» is the world-bourse face name —
+  // searching it returned nothing.
+  { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم' },
   { menuId: 'stock', labelAr: 'المخزون', hintAr: 'قائمة', keys: 'مخزون موارد مخزن stock warehouse' },
   { menuId: 'settings', labelAr: 'الإعدادات', hintAr: 'قائمة', keys: 'اعدادات ضبط صوت settings' },
   { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace قصر الحاكم' },
@@ -63,7 +65,9 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   // search (market/embassies/shared/notifications/provinces/
   // diamond shop/world map + the four HUD detail homes) — labels
   // match each panel's own title/button.
-  { menuId: 'market', labelAr: 'سوق اللاعبين', hintAr: 'قائمة', keys: 'سوق لاعبين بيع شراء عروض market players' },
+  // V3.884: «السوق العالمي» is the panel's own title and the
+  // TopBar button title — searching it returned nothing.
+  { menuId: 'market', labelAr: 'سوق اللاعبين', hintAr: 'قائمة', keys: 'سوق لاعبين بيع شراء عروض market players السوق العالمي' },
   { menuId: 'embassies', labelAr: 'السفارات والتحالفات', hintAr: 'قائمة', keys: 'سفارات تحالفات حلفاء embassies alliance' },
   { menuId: 'shared', labelAr: 'العالم المشترك', hintAr: 'قائمة', keys: 'عالم مشترك حساب تسجيل جيران shared world' },
   { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications' },
