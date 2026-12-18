@@ -165,7 +165,7 @@ export function landOwnershipPricePurchaseView(
 
   const fundingAr = purchasable
     ? plan.ok
-      ? `التمويل دلوقتي: من خزنتك ${formatGoldAmountAr(plan.fromTreasury)}${plan.fromValve > 0 ? ` وصمام قصر الشعب بيكمل ${formatGoldAmountAr(plan.fromValve)}` : ''}، والفلوس بتروح لقصر الشعب. الاستصناع ما بيمولش أرض أبدًا.`
+      ? `التمويل دلوقتي: من خزنتك ${formatGoldAmountAr(plan.fromTreasury)}${plan.fromValve > 0 ? `\nوصمام قصر الشعب بيكمل ${formatGoldAmountAr(plan.fromValve)}` : ''}\nوالفلوس بتروح لقصر الشعب.\nالاستصناع ما بيمولش أرض أبدًا.`
       : `التمويل دلوقتي مش مكفي: خزنتك وصمام قصر الشعب مع\nبعض ناقصهم ${formatGoldAmountAr(plan.shortfall)} ، فالشراء هيترفض كله من غير\nخصم جزئي. الاستصناع ما بيمولش أرض أبدًا.`
     : `التمويل لو بقت قابلة للشراء:\nخزنتك ذهب وفضة الأول، وبعدها صمام قصر الشعب —\nمتاح منه دلوقتي ${formatGoldAmountAr(valveRoom)} — والاستصناع ما بيمولش أرض\nأبدًا، والنقص بيرفض الشراء كله من غير خصم جزئي.`;
 
@@ -205,7 +205,7 @@ export function landOwnershipPricePurchaseView(
             ? `الشراء: الأرض دي مش ملاصقة لأرضك،\nفمش قابلة للشراء دلوقتي؛ وسّع أرضك لحد ما تلامسها.\nفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي،\nوالشراء المتعدد بحد أقصى ${BULK_BUY_MAX_CUBES} أرض في المرة وبيتسلسل\nمن أرض لأرض.`
             : `الشراء: مفيش شراء للأرض دي لأنها مش محايدة.\nاللي بيتباع هو الأرض المحايدة الملاصقة لأرضك بس،\nوفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي.`,
     fundingAr,
-    `الحدود: صمام قصر الشعب\nبيفتح من ذهب القصر\nفوق احتياطي ${PALACE_CONSTRUCTION_RESERVE} ذهب \nوبحد أقصى ${VALVE_CONSTRUCTION_MONTHLY_CAP} ذهب في الشهر. شراء الأرض ما بيبنيش\nالبناء خطوة تانية بفلوسها${cube?.isRocky ? '، والأرض دي صخرية فهي للمناجم اللي بتحتاج صخر' : ''}. ومفيش بيع أرضك لسوق\nولا تأجير أرض لحد.`,
+    `الحدود: صمام قصر الشعب\nبيفتح من ذهب القصر\nفوق احتياطي ${PALACE_CONSTRUCTION_RESERVE} ذهب \nوبحد أقصى ${VALVE_CONSTRUCTION_MONTHLY_CAP} ذهب في الشهر. شراء الأرض ما بيبنيش\nالبناء خطوة تانية بفلوسها${cube?.isRocky ? '.\nالأرض دي صخرية، فهي للمناجم\nاللي بتحتاج صخر' : ''}.\nومفيش بيع أرضك لسوق\nولا تأجير أرض لحد.`,
   ];
 
   return {

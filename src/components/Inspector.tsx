@@ -1405,8 +1405,8 @@ export function Inspector({
       <details className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B]">
         <summary className="cursor-pointer font-extrabold">تفاصيل الأرض</summary>
         <div className="mt-1.5 space-y-1">
-          {landView.linesAr.map((line) => (
-            <div key={line}>{line}</div>
+          {landView.linesAr.map((line, i) => (
+            <div key={i} className="whitespace-pre-line">{line}</div>
           ))}
         </div>
       </details>
