@@ -36,7 +36,7 @@ if (exit) {
   ok('roofless has no exit', exit([house], { homeCubeId: null, hotelCubeId: null }) === null);
 }
 const agents = readFileSync(new URL('../src/world3d/peopleAgents.ts', import.meta.url), 'utf8');
-ok('camp exit uses standing shelter', agents.includes('campExitShelterCube(cubes, cit)'));
+ok('camp exit uses standing shelter', agents.includes('campExitShelterTarget(cubes, cit)'));
 ok('no raw home camp walk remains', !agents.includes('cit.homeCubeId !== null'));
 console.log(fails ? `${fails} FAIL` : 'v3726 ok');
 process.exit(fails ? 1 : 0);

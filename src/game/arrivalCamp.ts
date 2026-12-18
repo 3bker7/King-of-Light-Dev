@@ -151,23 +151,38 @@ export function getUnhousedQueueApplicantIds(
  * non-degraded hotel (any slot); a stale home id on a farm/foreign
  * plot is no destination at all.
  */
-export function campExitShelterCube(
+export interface CampExitShelterTarget {
+  cube: Cube;
+  /** Which shelter on the plot he actually leaves for — V3.897:
+   * the walk anchor must follow this kind, not whichever building
+   * happens to sit in slot 0. */
+  themeId: 'house' | 'hotel';
+}
+
+export function campExitShelterTarget(
   cubes: readonly Cube[],
   citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>
-): Cube | null {
+): CampExitShelterTarget | null {
   const home = citizen.homeCubeId != null
     ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
   if (
     home?.owner === 'player' &&
     (home.themeId === 'house' || home.secondThemeId === 'house')
-  ) return home;
+  ) return { cube: home, themeId: 'house' };
   const hotel = citizen.hotelCubeId != null
     ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
   if (
     hotel?.owner === 'player' && !hotel.degraded &&
     (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
-  ) return hotel;
+  ) return { cube: hotel, themeId: 'hotel' };
   return null;
+}
+
+export function campExitShelterCube(
+  cubes: readonly Cube[],
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>
+): Cube | null {
+  return campExitShelterTarget(cubes, citizen)?.cube ?? null;
 }
 
 export interface SyncArrivalCampResult {
@@ -268,7 +283,8 @@ export function computeCampToHouseWalk(
   seaCoords: AnchorPoint[],
   campCubeId: number,
   houseCubeId: number,
-  bridges: readonly Bridge[] = []
+  bridges: readonly Bridge[] = [],
+  shelterThemeId?: 'house' | 'hotel'
 ): StreetPathResult {
   const campCube = cubes[campCubeId];
   const houseCube = cubes[houseCubeId];
@@ -276,16 +292,25 @@ export function computeCampToHouseWalk(
     return { reachable: false, waypoints: [], cellPath: [] };
   }
 
+  // V3.897: the shelter kind drives slot + anchor. Searching only
+  // for 'house' sent a second-slot hotel tenant to the first
+  // building's door. Without an explicit kind, infer house first
+  // (camp-exit priority), then hotel.
+  const wanted: 'house' | 'hotel' =
+    shelterThemeId ??
+    (houseCube.themeId === 'house' || houseCube.secondThemeId === 'house'
+      ? 'house'
+      : 'hotel');
   const slot: SlotIndex =
-    houseCube.themeId === 'house'
+    houseCube.themeId === wanted
       ? 0
-      : houseCube.secondThemeId === 'house'
+      : houseCube.secondThemeId === wanted
         ? 1
         : 0;
   const themeId =
     slot === 0
-      ? houseCube.themeId ?? 'house'
-      : houseCube.secondThemeId ?? 'house';
+      ? houseCube.themeId ?? wanted
+      : houseCube.secondThemeId ?? wanted;
 
   const campCenter = cellToWorldCenter(campCube.row, campCube.col);
   const houseCellPos = cellToWorldCenter(houseCube.row, houseCube.col);

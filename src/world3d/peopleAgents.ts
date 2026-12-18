@@ -10,7 +10,7 @@ import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
   CAMP_CAPACITY,
   CAMP_CITIZEN_CARD_TEXT_AR,
-  campExitShelterCube,
+  campExitShelterTarget,
   computeCampToHouseWalk,
 } from '../game/arrivalCamp';
 import { ageYears } from '../game/citizens';
@@ -6578,14 +6578,16 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       const cit = citizenById.get(citId);
       // V3.726: camp exit walks to standing shelter (house or
       // hotel, V3.704 law), never to a stale raw home id.
-      const exitCube = cit ? campExitShelterCube(cubes, cit) : null;
-      if (this.initialCampSyncDone && cit && exitCube) {
+      const target = cit ? campExitShelterTarget(cubes, cit) : null;
+      const exitCube = target?.cube ?? null;
+      if (this.initialCampSyncDone && cit && target && exitCube) {
         const walk = computeCampToHouseWalk(
           cubes,
           seaCoords,
           agent.campCubeId,
           exitCube.id,
-          this.bridges
+          this.bridges,
+          target.themeId
         );
         const houseCube = exitCube;
         const houseCenter = cellToWorldCenter(houseCube.row, houseCube.col);
