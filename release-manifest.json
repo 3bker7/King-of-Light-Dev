@@ -1,6 +1,6 @@
 {
- "version": "V3.870",
- "digest": "d0923982ab992916b78839586664f1b3586d35f5f474e5c39f3cd8cb6039620f",
+ "version": "V3.871",
+ "digest": "f23080db0a2cde2ab44b6cffa2c66fa760a718e27f691b92340fef0fc66cc132",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "1306542f4b3d5a739a50f9ac61c0f42b2f53fb947ae8d1fd1f50ee3025c8ef84"
+   "sha256": "6b9ba735b0cc813cf879b40d11b433bd7edfa53fa4d02e73ab9a963538d5193a"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -804,7 +804,7 @@
   },
   {
    "path": "src/game/clinicShopView.ts",
-   "sha256": "0c3a96045b4f902cfcea8023cf5533eb22827b72f42df5f3d82e85c909df288d"
+   "sha256": "1b90353d7fe601dd71d0c5f8ab15c6efc3aa46819487c4a66c8f6873f003d951"
   },
   {
    "path": "src/game/clock.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "30e382721017eaf2419f879a29a0fb14f1020464142763157957b9d4ce43d278"
+   "sha256": "ac485b234e6d704192c71b470f69a8482f9529074f19d2c3be4fed48a7804d02"
   },
   {
    "path": "src/game/visas.ts",

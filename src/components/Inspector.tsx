@@ -359,7 +359,7 @@ function SlotCard({
     <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B] space-y-1">
       <div className="font-extrabold">{clinicShopView.titleAr}</div>
       {clinicShopView.linesAr.map((line) => (
-        <div key={line}>{line}</div>
+        <div key={line} className="whitespace-pre-line">{line}</div>
       ))}
     </div>
   );
