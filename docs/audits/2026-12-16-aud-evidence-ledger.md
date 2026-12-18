@@ -702,3 +702,20 @@ press opened the gold ledger, now routes to the bank
 v3967 (7 fail before: wage advice x2, istisna route,
 mixed advice+route, app bank wiring, version; green
 after). No economy numbers changed.
+
+V3.968 (AUD-11): bank-loan + world-bourse claims
+re-verified by execution — the qard hasan is paid from
+People's Palace gold: palace falls by the principal,
+treasury rises by exactly it, and People's Bank gold
+does not move, and the face declares the loan is from
+the palace, not the bank and not minted gold, pinned;
+the world bourse face declares last saved world price
+only, deals settle in your kingdom, no world volume
+recorded and the world price does not move, pinned.
+Face defect fixed: the entry guest-lock reason for
+«بورصة العالم» promised «تداول على مستوى العالم
+المشترك» although client writes are closed and the
+panel is read-only last saved price, now declares
+«آخر سعر عالم محفوظ بس». Guard v3968 (3 fail before:
+entry-lock promise x2, version; green after). No
+economy numbers changed.

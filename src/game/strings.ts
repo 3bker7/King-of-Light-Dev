@@ -83,7 +83,7 @@ export const STRINGS = {
       },
       world_bourse: {
         label: 'بورصة العالم',
-        reason: 'تداول على مستوى العالم المشترك',
+        reason: 'آخر سعر عالم محفوظ بس',
       },
       world_map: {
         label: 'خريطة العالم والجيران',
