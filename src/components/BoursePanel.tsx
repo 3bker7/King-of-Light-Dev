@@ -35,6 +35,7 @@ import { SHARED_BOURSE_CLOSED_AR } from '../net/auditSecurity';
 import { playerLevelFromState } from '../game/personalGoals';
 import { boursePriceDealSourceView } from '../game/bourseView';
 import { formatGoldAmountAr } from '../game/silver';
+import { neighbourKingdomLineAr } from '../game/worldDemand';
 
 interface BoursePanelProps {
   state: GameState;
@@ -212,12 +213,14 @@ export function BoursePanel({
       {!isWorldBourse && state.worldDemand && (
         <div className="p-2.5 rounded-lg bg-[#EAF3F0] border border-[#8CC3B8] text-[11px] font-bold text-[#173F39] space-y-1">
           <div className="font-extrabold">تجارة الممالك المجاورة</div>
-          <p className="leading-relaxed">{state.worldDemand.lastTradeAr}</p>
-          <p className="tabular-nums-latin opacity-90">
-            {state.worldDemand.kingdoms
-              .map((k) => `${k.nameAr} (${k.specialtyAr}، سكانها ${k.population})`)
-              .join(' · ')}
-          </p>
+          {/* V3.810: each kingdom and each traded good on its own
+              short line (احمد law 2026-12-17). */}
+          <p className="leading-relaxed whitespace-pre-line">{state.worldDemand.lastTradeAr}</p>
+          {state.worldDemand.kingdoms.map((k) => (
+            <p key={k.id} className="tabular-nums-latin opacity-90">
+              {neighbourKingdomLineAr(k)}
+            </p>
+          ))}
           <p className="opacity-80 leading-relaxed">
 بنبيع الزيادة عن احتياجنا بس، وبنشتري اللي ناقصنا من زيادتهم.
           </p>

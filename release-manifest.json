@@ -1,6 +1,6 @@
 {
- "version": "V3.809",
- "digest": "155cdfcbb5ab0c462cb632b52f3d6c5a5d40b5d7229bb535390cc8067a0e81ae",
+ "version": "V3.810",
+ "digest": "789abcde7f4ccc60c1daac14d6a8f5b36fa1b5c3badf0f998542129d3e5f0ef8",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "c619e661171822bc11d6761d7e437173462de0b2ce6ff679a43db3515d69363c"
+   "sha256": "3a994bef868eeb1c35efd47fc3233297e2b594feac9119db6acf9e1e03b3f381"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "d35c17c396e56f6e231108e650d1db54adb1c01da27ced6926d59e0248bab882"
+   "sha256": "8dc68d7fff8e8b8e34ad9447f501a7ae8e64979185eb68b9083339a1306b5f31"
   },
   {
    "path": "src/game/mortality.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "eb9abf4217a00601e708bfe5b4b2d44a120665050da49e738d1f449c2778ae7b"
+   "sha256": "c45bb463c16cd10467bd7c976634d0460c1cebed36f42640167fc2ad115e8bb6"
   },
   {
    "path": "src/game/visas.ts",
@@ -1476,7 +1476,7 @@
   },
   {
    "path": "src/game/worldDemand.ts",
-   "sha256": "028c1156b24363572157a933a90103a7cc9151d48df2bc9b896ca406222c9ebb"
+   "sha256": "91839112634e5266bf9e57b333754f0960293dcafe9ab387b2f6f6b5781cb7b9"
   },
   {
    "path": "src/index.css",

@@ -147,6 +147,37 @@ function genesisKingdoms(): WorldDemandKingdom[] {
   ];
 }
 
+/** V3.810: one neighbouring kingdom per visual line (احمد law
+ *  2026-12-17, details in full under 12 words). The bourse panel
+ *  joined all three kingdoms into one 19-word line. */
+export function neighbourKingdomLineAr(k: WorldDemandKingdom): string {
+  return `${k.nameAr}: ${k.specialtyAr}، سكانها ${k.population}`;
+}
+
+/** V3.810: the month's neighbour trade as short visual lines —
+ *  header, each traded good, each silver total on its own line.
+ *  Was one joined 20+ word sentence. Amounts unchanged. */
+function neighbourTradeLinesAr(
+  exportLines: string[],
+  importLines: string[],
+  exportSilver: number,
+  importSilver: number,
+): string {
+  const lines: string[] = [];
+  if (exportLines.length > 0) {
+    lines.push('تصدير فائضنا الحقيقي للمجاورة:', ...exportLines,
+      `قبضنا ${exportSilver} فضة.`);
+  } else {
+    lines.push('ما صدّرناش حاجة الشهر ده.');
+  }
+  if (importLines.length > 0) {
+    lines.push('واستيراد ما ينقص مملكتنا:', ...importLines,
+      `دفعنا ${importSilver} فضة.`);
+  }
+  lines.push('بأسعار العالم الفضية، من مخزون مملوك.');
+  return lines.join('\n');
+}
+
 export function createWorldDemandState(): WorldDemandState {
   return {
     month: 0,
@@ -198,14 +229,34 @@ export function sanitizeWorldDemandState(raw: unknown): WorldDemandState {
       stock,
     };
   });
+  const lastExportSilver = clampNum(r.lastExportSilver, 0, 1e9, 0);
+  const lastImportSilver = clampNum(r.lastImportSilver, 0, 1e9, 0);
+  const lastExportUnits = Math.floor(clampNum(r.lastExportUnits, 0, 1e9, 0));
+  const lastImportUnits = Math.floor(clampNum(r.lastImportUnits, 0, 1e9, 0));
+  let lastTradeAr = typeof r.lastTradeAr === 'string'
+    ? r.lastTradeAr.slice(0, 400) : genesis.lastTradeAr;
+  // V3.810: old saves carry the long joined trade sentence; rebuild
+  // short lines from the stored totals (احمد law 2026-12-17).
+  const longLine = lastTradeAr.split('\n').some((l) =>
+    l.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length >= 12);
+  if (longLine) {
+    const lines = ['آخر تجارة مع المجاورة:'];
+    if (lastExportUnits > 0) {
+      lines.push(`صدّرنا ${lastExportUnits} وحدة بـ${lastExportSilver} فضة.`);
+    }
+    if (lastImportUnits > 0) {
+      lines.push(`واستوردنا ${lastImportUnits} وحدة بـ${lastImportSilver} فضة.`);
+    }
+    lastTradeAr = lines.length > 1 ? lines.join('\n') : genesis.lastTradeAr;
+  }
   return {
     month: Math.floor(clampNum(r.month, 0, 100000, 0)),
     kingdoms,
-    lastExportSilver: clampNum(r.lastExportSilver, 0, 1e9, 0),
-    lastImportSilver: clampNum(r.lastImportSilver, 0, 1e9, 0),
-    lastExportUnits: Math.floor(clampNum(r.lastExportUnits, 0, 1e9, 0)),
-    lastImportUnits: Math.floor(clampNum(r.lastImportUnits, 0, 1e9, 0)),
-    lastTradeAr: typeof r.lastTradeAr === 'string' ? r.lastTradeAr.slice(0, 400) : genesis.lastTradeAr,
+    lastExportSilver,
+    lastImportSilver,
+    lastExportUnits,
+    lastImportUnits,
+    lastTradeAr,
   };
 }
 
@@ -377,7 +428,7 @@ export function runWorldDemandMonth(input: {
     if (movedHere > 0) {
       warehouse[res] = Math.max(0, Math.floor(warehouse[res] ?? 0) - movedHere);
       soldVolumes[res] = movedHere;
-      exportLines.push(`${movedHere} ${RESOURCE_AR[res] ?? res}`);
+      exportLines.push(`${movedHere} ${RESOURCE_AR[res] ?? 'مورد'}`);
     }
   }
 
@@ -444,18 +495,13 @@ export function runWorldDemandMonth(input: {
     if (movedHere > 0) {
       warehouse[res] = stock + movedHere;
       boughtVolumes[res] = movedHere;
-      importLines.push(`${movedHere} ${RESOURCE_AR[res] ?? res}`);
+      importLines.push(`${movedHere} ${RESOURCE_AR[res] ?? 'مورد'}`);
     }
   }
 
   const lastTradeAr =
     exportUnits > 0 || importUnits > 0
-      ? `تصدير فائض حقيقي للممالك المجاورة: ${exportLines.join('، ') || 'لا شيء'} ` +
-        `بـ${exportSilver} فضة` +
-        (importUnits > 0
-          ? `؛ واستيراد ما ينقص المملكة: ${importLines.join('، ')} بـ${importSilver} فضة`
-          : '') +
-        ' — بأسعار العالم الفضية ومن مخزون مملوك فعلًا.'
+      ? neighbourTradeLinesAr(exportLines, importLines, exportSilver, importSilver)
       : 'لا فائض قابل للتصدير هذا الشهر فوق احتياطي\nالمملكة، ولا نقص يُستورد.';
 
   return {

@@ -1891,7 +1891,7 @@ export function runMonthlyProcessor(
       pushLedger(
         'trade',
         exportRevenueGold - importCostGold,
-        `الممالك المجاورة ⇄ خزينة المملكة — صافي تجارة الشهر: ${tradeRes.demand.lastTradeAr}`
+        'الممالك المجاورة ⇄ خزينة المملكة — صافي تجارة الشهر.'
       );
     }
   }
