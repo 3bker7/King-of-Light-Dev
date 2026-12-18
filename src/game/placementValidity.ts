@@ -207,31 +207,28 @@ function neededPairAchievable(
 function trappedPairGuidanceMessage(
   ctx: PlacementContext,
   cubes: Cube[],
-  themeId: ThemeId,
+  _themeId: ThemeId,
   farmNeeded: boolean,
   seaNeeded: boolean
 ): string {
-  const isFarm = themeId === 'farm' || themeId === 'wheat_farm';
   const farmLawful =
     !farmNeeded ||
     lawfulFullThemePlots(ctx, cubes, 'farm').length > 0 ||
     lawfulFullThemePlots(ctx, cubes, 'wheat_farm').length > 0;
   const seaLawful =
     !seaNeeded || lawfulFullThemePlots(ctx, cubes, 'sea').length > 0;
-  let body: string;
+  // Under-12-words law (owner, 2026-12-17): name what is trapped and
+  // the remedy in one short line.
   if (farmNeeded && seaNeeded && !farmLawful && !seaLawful) {
-    body = 'المزرعة والبحر لا مكان صالح لهما في أرضك الحالية';
-  } else if (farmNeeded && !farmLawful) {
-    body = 'المزرعة لا مكان صالح لها في أرضك الحالية';
-  } else if (seaNeeded && !seaLawful) {
-    body = 'البحر لا مكان صالح له في أرضك الحالية';
-  } else {
-    body = 'لا مكان صالح للمزرعة والبحر معًا في أرضك الحالية';
+    return 'لا مكان صالح للمزرعة والبحر؛ اهدم العائق أو اشترِ أرضًا';
   }
-  const prefix = isFarm
-    ? 'لا يمكن وضع المزرعة هنا — '
-    : 'لا يمكن وضع البحر هنا — ';
-  return `${prefix}${body}. اهدم المبنى الذي يغلق المكان أو اشترِ أرضًا جديدة أولًا`;
+  if (farmNeeded && !farmLawful) {
+    return 'لا مكان صالح للمزرعة هنا؛ اهدم العائق أو اشترِ أرضًا';
+  }
+  if (seaNeeded && !seaLawful) {
+    return 'لا مكان صالح للبحر هنا؛ اهدم العائق أو اشترِ أرضًا';
+  }
+  return 'لا مكان يجمع المزرعة والبحر؛ اهدم العائق أو اشترِ أرضًا';
 }
 
 function alreadyTrappedPairGuidance(
