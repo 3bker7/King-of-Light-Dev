@@ -12,6 +12,7 @@
  * bounded causal channels (specialized production, tax compliance,
  * founder capital threshold, migration pull, satisfaction pull).
  */
+import { STRINGS } from './strings';
 import type {
   KingdomPathState,
   TaxPolicyMode,
@@ -565,8 +566,10 @@ export function describeKingdomPath(raw: KingdomPathState | undefined): string {
     ...pathAr,
     'طرق متكافئة القوة، مختلفة النوعية.',
     'قراراتك تنقلك بينها ببطء.',
+    // V3.835: Arabic resource name, never the raw key («wheat») on
+    // the player's face; unknown declared, key never shown.
     ...(top && (top[1] ?? 0) >= 35
-      ? [`التخصص الأقوى ${top[0]} (${Math.round(top[1] ?? 0)}).`]
+      ? [`التخصص الأقوى ${(STRINGS.resources as Partial<Record<string, string>>)[top[0]] ?? 'سلعة غير معروفة'} (${Math.round(top[1] ?? 0)}).`]
       : []),
     `ثقة السوق ${Math.round(s.institutions.marketTrust)} · الرعاية ${Math.round(s.institutions.welfareCapacity)}.`,
     `الإكراه ${Math.round(s.institutions.coercion)} · أخلاق الضريبة ${Math.round(s.taxMorale)}.`,
