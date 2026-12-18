@@ -1273,7 +1273,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   )}
                   {authPending && (
                     <div className="mt-4 text-center text-sm font-bold text-[#F5C04E]">
-                      بنفتح حسابك… تقدر تدخل كضيف دلوقتي.
+                      بنفتح حسابك… تقدر تدخل كضيف — حفظ الجهاز فقط.
                     </div>
                   )}
                   <div className="entry-welcome-actions">

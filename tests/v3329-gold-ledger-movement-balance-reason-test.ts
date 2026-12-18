@@ -31,7 +31,7 @@ ok(formatExactSilverAr(1234.5) === '12 ذهب و34.5 فضة' &&
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);
 const freshView = goldLedgerMovementBalanceReasonView(fresh);
-ok(freshView.titleAr === 'سجل الذهب — حركة ورصيد وسبب' &&
+ok(freshView.titleAr === 'سجل ذهب الخزينة — حركة ورصيد وسبب' &&
   freshView.treasurySilverNow === fresh.gold * 100 + (fresh.treasurySilver ?? 0),
   'view title and treasury gold+silver balance derived from state', freshView);
 ok(freshView.linesAr.join(' ').includes('ده رصيد الخزينة بس') &&

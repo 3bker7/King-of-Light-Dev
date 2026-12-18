@@ -1,6 +1,6 @@
 {
- "version": "V3.999",
- "digest": "4e0f021b15c0ef04218000fdd63c75fc880c7892e43853f27b31a2ec0a2d56eb",
+ "version": "V3.1000",
+ "digest": "a7fa29593f851448ccb52dc767f0dc2248ed76c6d55701c08c3635b9b5f29e7b",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "6df4cf6639239ca0a1a4ba897c8e71acb3ecfd948862babd2c4443d7ef5208a1"
+   "sha256": "a4f05f0cbbd92aaa13df44cfe06b2ec88f524d9f354d27b1be8f1e7ea74cd87a"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -564,7 +564,7 @@
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
-   "sha256": "3762778c1ebb7e54d18da2d4e46a46bb41ec7ad098bdb8fdfff23ae577414fce"
+   "sha256": "254b118627999eb8f01eef0ef5f9a88f3775b642a3b19592a86c6757f759ee43"
   },
   {
    "path": "src/components/Inspector.tsx",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "2a1e7f6620f9e870659b8e46c6c0fdf1840189cbd81a29a8e8b3e27ac044f5fc"
+   "sha256": "41503bd725e607088f74f5452c899c7b359f08923fea8767b46762299a477d5e"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/goldLedgerView.ts",
-   "sha256": "4073c49ce224322450f592f8f277ca2da9d3e607019fd15b25dde261c0db10f3"
+   "sha256": "9e5598189a011ef69158290b7e695af0b208d44d8fce92080e9177c7f65d05b5"
   },
   {
    "path": "src/game/goldenSave.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ba9c95f30d6dfdd84b44b720cd8a5fcd024d1091d2b61530cefc01f6f4c7e25a"
+   "sha256": "1dc82692a1a5c4b004b0856fb129e7baa5219a87ee8c33c6f342355393bd4431"
   },
   {
    "path": "src/game/visas.ts",

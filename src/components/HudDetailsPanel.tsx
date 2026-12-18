@@ -23,7 +23,7 @@ import type { GameState } from '../game/types';
 export type HudDetailKind = 'gold' | 'population' | 'satisfaction' | 'stars';
 
 const TITLES: Record<HudDetailKind, string> = {
-  gold: 'سجل الذهب — حركة ورصيد وسبب',
+  gold: 'سجل ذهب الخزينة — حركة ورصيد وسبب',
   population: 'لوحة السكان',
   satisfaction: 'رضا الناس: ليه؟ وإزاي تصلحه؟',
   stars: 'النجوم — تقييم، والسمعة لوحدها',

@@ -182,7 +182,7 @@ export function goldLedgerMovementBalanceReasonView(
   ];
 
   return {
-    titleAr: 'سجل الذهب — حركة ورصيد وسبب',
+    titleAr: 'سجل ذهب الخزينة — حركة ورصيد وسبب',
     treasurySilverNow,
     inSilver: summary.inSilver,
     outSilver: summary.outSilver,

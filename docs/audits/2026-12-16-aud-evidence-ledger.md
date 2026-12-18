@@ -1221,3 +1221,15 @@ of scrolling — body now min-h-0, header pinned, continue
 button inside the scroll body. Guard v3999 (2 fail before,
 green after 8/8). No economy numbers changed, no Firebase
 publishing.
+V3.1000 (AUD-11): guest-save/loading-percent + absence-cap/
+ledger claims re-verified by execution — failed entry unit
+never raises percent to 100, guest save device-only with no
+cloud copy, trusted 100h absence settles exactly the
+90-kingdom-day cap, gold ledger balance/totals exclude
+non-treasury movements. Two face defects fixed: the
+auth-pending line invited guest entry without the
+device-only declaration beside it (now «حفظ الجهاز فقط»),
+and the ledger panel title «سجل الذهب» read as all kingdom
+gold (now «سجل ذهب الخزينة», old search words kept). Guard
+v31000 (6 fail before, green after 13/13). No economy
+numbers changed, no Firebase publishing.

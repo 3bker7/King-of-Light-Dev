@@ -17,7 +17,7 @@ const find = (q: string, menuId: string) => searchEverything(q)
   .find((r) => r.kind === 'menu' && r.menuId === menuId);
 
 for (const [q, menuId] of [
-  ['سجل الذهب — حركة ورصيد وسبب', 'gold'],
+  ['سجل ذهب الخزينة — حركة ورصيد وسبب', 'gold'],
   ['النجوم — تقييم، والسمعة لوحدها', 'stars'],
   ['رضا الناس: ليه؟ وإزاي تصلحه؟', 'satisfaction'],
   ['بيت حزم المظهر المستقل', 'designs'],
@@ -37,12 +37,13 @@ check(!!find('اشعارات', 'notifications'), 'control: اشعارات still 
 const face = (p: string, text: string) => check(
   readFileSync(new URL(p, import.meta.url), 'utf8').includes(text),
   `«${text}» is on the face`);
-face('../src/components/HudDetailsPanel.tsx', 'سجل الذهب — حركة ورصيد وسبب');
+face('../src/components/HudDetailsPanel.tsx', 'سجل ذهب الخزينة — حركة ورصيد وسبب');
 face('../src/components/HudDetailsPanel.tsx', 'النجوم — تقييم، والسمعة لوحدها');
 face('../src/components/HudDetailsPanel.tsx', 'رضا الناس: ليه؟ وإزاي تصلحه؟');
 face('../src/components/DesignsStoreOverlay.tsx', 'بيت حزم المظهر المستقل');
 face('../src/components/DevNewsPanel.tsx', 'أخبار المطوّر — تحديثات اللعبة');
 
-check(GAME_VERSION === 'V3.894', 'version is V3.894', GAME_VERSION);
+const vnum = (v) => { const m = /^V(\d+)\.(\d+)$/.exec(v); return m ? Number(m[1]) * 100000 + Number(m[2]) : 0; };
+check(vnum(GAME_VERSION) >= vnum('V3.894'), 'version at least V3.894', GAME_VERSION);
 console.log(`\n==== V3.894 SEARCH FACE NAMES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

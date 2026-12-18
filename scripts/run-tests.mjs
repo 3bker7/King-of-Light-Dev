@@ -143,6 +143,7 @@ export const CURATED = [
   'tests/v3997-thirst-shield-stars-title-face-promise-test.ts',
   'tests/v3998-claim-warehouse-arm-visit-face-promise-test.ts',
   'tests/v3999-water-spelling-away-modal-scroll-test.ts',
+  'tests/v31000-guest-entry-ledger-title-face-promise-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
