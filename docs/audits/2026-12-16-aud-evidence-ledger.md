@@ -440,3 +440,17 @@ build; now «التخصيص يومي وعند البناء، بالترتيب».
 (3 fail before: monthly claim, daily declaration, version; 12/12
 green after); stale version pin in v3949 relaxed. No economy
 numbers changed.
+
+V3.951 (AUD-11): food/water thirst + satisfaction/migration
+shield claims verified by execution — thirst is kingdom-level
+only (daily draw floor(population/2) through a standing well,
+no per-citizen thirst record), declared since V3.933, pinned;
+the absence shield caps shrink/defection loss and freezes ready
+monthly family exits but does not prevent deaths, disease or
+hunger, declared, pinned; no face guarantees departure
+prevention. Face defect fixed: the migration daily-loss line
+assembled a 12-word visual segment at level 1; explicit breaks
+now split it under the under-12-words law. Guard v3951 (3 fail
+before: migration segment, shield declaration probe, version;
+green after); stale version pin in v3950 relaxed. No economy
+numbers changed.
