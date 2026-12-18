@@ -99,8 +99,8 @@ const absenceView = absenceTimeShieldSettlementView({
 } as any);
 const absenceText = absenceView.linesAr.join(' ').replace(/\s+/g, ' ');
 check('absence declares local settlement, not a live server',
-  absenceText.includes('محاكاة محلية عند عودتك')
-    && absenceText.includes('مش خادم شغال لحظيًا'), absenceText);
+  absenceText.includes('بتتحسب عند عودتك')
+    && absenceText.includes('مش شغالة وانت قافل'), absenceText);
 check('absence declares excess never settled or saved',
   absenceText.includes('ما اتسوّتش خالص')
     && absenceText.includes('مش محفوظة لتسوية جاية'));

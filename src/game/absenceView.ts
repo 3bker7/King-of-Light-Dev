@@ -66,7 +66,7 @@ export function absenceTimeShieldSettlementView(
           } (الساعة الحقيقية بيوم مملكة)`;
 
   const timeLine = absence
-    ? `الزمن: ${absence.declarationAr}\nالتسوية محاكاة محلية عند عودتك بترتيب الأيام\nوالشهور، مش خادم شغال لحظيًا وانت قافل اللعبة،\nوساعة الجهاز لوحدها ما تمنحش أي مدة.`
+    ? `الزمن: ${absence.declarationAr}\nغيبتك بتتحسب عند عودتك بترتيب الأيام\nوالشهور، مش شغالة وانت قافل اللعبة،\nوساعة الجهاز لوحدها ما تمنحش أي مدة.`
     : 'الزمن: مصدر وقت الغيبة دي غير معروف في التقرير\nده، فمش هنسميها موثقة من عندنا.';
   const capLine =
     settledSeconds <= 0
@@ -134,6 +134,8 @@ export function absenceTimeShieldSettlementView(
     shieldUntilDay: absence?.shieldUntilDay ?? 0,
     headerSubtitleAr,
     kingdomDaysAr,
+    // V3.995 Instinct: each absence block in full under 12
+    // words — flatten explicit breaks into separate blocks.
     linesAr: [
       timeLine,
       capLine,
@@ -141,6 +143,6 @@ export function absenceTimeShieldSettlementView(
       moneyLine,
       shieldLine,
       returnShieldLine,
-    ],
+    ].flatMap((line) => line.split('\n').filter(Boolean)),
   };
 }

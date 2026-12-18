@@ -50,8 +50,8 @@ check('trusted absence settles in engine', !!run.awayReport?.absence);
 const view = absenceTimeShieldSettlementView(run.awayReport!);
 const text = view.linesAr.join('\n');
 check('face declares local settlement, not live server',
-  text.includes('محاكاة محلية عند عودتك') &&
-  text.includes('مش خادم شغال لحظيًا'));
+  text.includes('بتتحسب عند عودتك') &&
+  text.includes('مش شغالة وانت قافل'));
 check('face declares 90-day cap not crossed here',
   text.includes('حد الغياب المعلن 90 يوم مملكة'));
 check('face declares shield never prevents deaths/disease/hunger',
@@ -60,8 +60,8 @@ const segments = view.linesAr.flatMap((l) => l.split('\n'));
 check('every absence segment under 12 words',
   segments.every((s) => words(s) < 12),
   segments.filter((s) => words(s) >= 12).join(' | '));
-check('glued absence line would reach 12 words (defect is real)',
-  view.linesAr.some((l) => words(l) >= 12),
+check('every absence block under 12 words in full (V3.995)',
+  view.linesAr.every((l) => words(l) < 12),
   view.linesAr.map(words).join(','));
 const awaySrc = readFileSync('src/components/AwayReport.tsx', 'utf8');
 check('AwayReport preserves absence line breaks',

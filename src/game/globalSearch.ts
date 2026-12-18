@@ -21,6 +21,7 @@ export type SearchResult =
   | { kind: 'resource'; resource: TradedResourceKey; labelAr: string; hintAr: string }
   | { kind: 'citizen'; citizenId: number; labelAr: string; hintAr: string }
   | { kind: 'land'; cubeId: number; labelAr: string; hintAr: string }
+  | { kind: 'existingBuilding'; cubeId: number; themeId: ThemeId; labelAr: string; hintAr: string }
   | { kind: 'menu'; menuId: SearchMenuId; labelAr: string; hintAr: string }
   | { kind: 'office'; officeTab: PalaceOfficeTab; labelAr: string; hintAr: string }
   | { kind: 'bridge'; bridgeKind: BridgeKind; labelAr: string; hintAr: string }
@@ -35,6 +36,7 @@ export function searchResultKey(r: SearchResult): string {
     case 'resource': return `resource-${r.resource}`;
     case 'citizen': return `citizen-${r.citizenId}`;
     case 'land': return `land-${r.cubeId}`;
+    case 'existingBuilding': return `existing-${r.cubeId}-${r.themeId}`;
     case 'menu': return `menu-${r.menuId}`;
     case 'office': return `office-${r.officeTab}`;
     case 'bridge': return `bridge-${r.bridgeKind}`;
@@ -208,6 +210,17 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
   }
   for (const cube of ctx?.cubes ?? []) {
     if (cube.owner !== 'player') continue;
+    // V3.995 Instinct: searching «مخبز» armed build mode instead
+    // of leading to the existing bakery. Existing buildings (both
+    // slots) come first; press flies to the place and opens it.
+    for (const themeId of [cube.themeId, cube.secondThemeId]) {
+      if (!themeId || !(themeId in THEMES)) continue;
+      const name = STRINGS.themes[themeId as ThemeId]?.name ?? themeId;
+      const label = `${name} موجود (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
+      add({ kind: 'existingBuilding', cubeId: cube.id, themeId: themeId as ThemeId,
+        labelAr: label, hintAr: 'مبنى موجود — يوديك لمكانه' },
+        `${label} ${name} موجود مبنى ${themeId.replace(/_/g, ' ')}`, 0);
+    }
     const label = `أرض (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
     // V3.587: both slots — a second-slot building/sea/forest is
     // not empty land (the land panel reads both since V3.586).

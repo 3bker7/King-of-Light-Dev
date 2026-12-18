@@ -73,8 +73,8 @@ const run = simulateOfflineProgress(saved, T0 + 2 * HOUR, {
 ok(!!run.awayReport?.absence, 'trusted absence settles in engine');
 const view = absenceTimeShieldSettlementView(run.awayReport!);
 const text = view.linesAr.join(' · ');
-ok(text.includes('محاكاة محلية عند عودتك') &&
-  text.includes('مش خادم شغال لحظيًا'),
+ok(text.includes('بتتحسب عند عودتك') &&
+  text.includes('مش شغالة وانت قافل'),
   'local-at-return, not live server, declared');
 ok(text.includes('ما بيمنعش الوفيات'),
   'shield does not prevent deaths, declared');

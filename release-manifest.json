@@ -1,6 +1,6 @@
 {
- "version": "V3.994",
- "digest": "a29fccd6be645258b61bc2f7e70e4cc3b1e723383fcaf66da3f52c92bcefcd69",
+ "version": "V3.995",
+ "digest": "b0405bb5bda052d6fc0d82bd7ecc692fa99047bad8018caae7473cc34bcb8cc3",
  "files": [
   {
    "path": "index.html",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "37dea6941842b221fc32c56ad3e226e76533031d4e940be869188b07c68bd253"
+   "sha256": "f49edad2d5df253506898ecaa9ebc130da9978b31802b1b62d0d9dbca59dc714"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "f2c0668dd112c85ebfb2c8b731a61a22d92f8c895b983588c3c4f344278c9cce"
+   "sha256": "02dd869d1f181f4783d799356105a1fbef7f553a2969c8b4ee122631758861c2"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "51b89cc39b3840b4145b896e0cc4c9c147d58fe9a08ac03fbf2e84b36c0ac35c"
+   "sha256": "5a9273701693700d102bbfd20ca6621c41860bdb040b24525115931f9e6b8b66"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "259c8c728da0deaf7591724dbd8994785703c25d7d72099ff50c50c79693c653"
+   "sha256": "da25e4f1479779e7cb13489ab52c11e7b630595fe1d86e3b7e3253e1963fb3c8"
   },
   {
    "path": "src/game/visas.ts",

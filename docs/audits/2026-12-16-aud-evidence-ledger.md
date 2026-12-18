@@ -1151,3 +1151,16 @@ outfit note dangled «على المملكة» after «الحزمة كاملة»
 implying whole-kingdom application — removed. Guard v3994
 (3 fail before, green after 12/12). No economy numbers
 changed, no Firebase publishing.
+
+V3.995 (AUD-11): Instinct strong candidate verified by
+execution — searching «مخبز» returned only the build-theme
+result and armed build mode instead of leading to the
+existing bakery; absence blocks ran 17–43 words in full with
+technical words («خادم», «محاكاة محلية») on the face. Fix:
+existing buildings (both slots) are first search results
+labelled «موجود» leading to their place, build-new still
+offered after; absence blocks flattened so each is under
+12 words in full, plain wording «بتتحسب عند عودتك» /
+«مش شغالة وانت قافل». Guard v3995 (7 fail before, green
+after 10/10); pinning guards updated to plain wording.
+No economy numbers changed, no Firebase publishing.

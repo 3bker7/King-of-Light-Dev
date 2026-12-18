@@ -472,7 +472,7 @@ export function BuildDock({
                     else handlePickTheme(r.themeId, false);
                   } else if (r.kind === 'resource') onBuildProducer(r.resource);
                   else if (r.kind === 'citizen') onSearchCitizen?.(r.citizenId);
-                  else if (r.kind === 'land' || r.kind === 'bridgeSegment') onSearchLand?.(r.cubeId);
+                  else if (r.kind === 'land' || r.kind === 'existingBuilding' || r.kind === 'bridgeSegment') onSearchLand?.(r.cubeId);
                   else if (r.kind === 'bridge') onSelectBridge?.(r.bridgeKind);
                   else if (r.kind === 'office') onSearchOffice?.(r.officeTab);
                   else onSearchMenu?.(r.menuId);

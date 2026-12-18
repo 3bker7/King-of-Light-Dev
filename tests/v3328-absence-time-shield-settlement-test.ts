@@ -56,8 +56,8 @@ ok(view.titleAr === 'الغياب — زمن وحماية وتسوية' && view.
 ok(view.kingdomDaysAr.includes('تسوية 2 يوم مملكة كامل') &&
   view.headerSubtitleAr.includes('2 ساعة'),
   'kingdom days counted from settled seconds', view.kingdomDaysAr);
-ok(text.includes('محاكاة محلية عند عودتك') &&
-  text.includes('مش خادم شغال لحظيًا') &&
+ok(text.includes('بتتحسب عند عودتك') &&
+  text.includes('مش شغالة وانت قافل') &&
   text.includes('ساعة الجهاز لوحدها ما تمنحش'),
   'local-at-return settlement and device-clock limit declared');
 ok(text.includes('حد الغياب المعلن 90 يوم مملكة ما اتجاوزش') &&
