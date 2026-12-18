@@ -351,7 +351,10 @@ export function explainCitizenDrive(
       const bits: string[] = [];
       if (family.spouse) bits.push(`${family.spouse.relationAr} ${family.spouse.name}`);
       if (livingChildren > 0) bits.push(`${livingChildren} من الأبناء`);
-      lineAr = `أكثر ما يشغله الآن: أسرته — ${bits.length > 0 ? bits.join(' و') : 'أهل بيته'}${recentFamilyMemory ? '، وحدث عائلي قريب ما زال في باله' : ''}`;
+      // V3.827: spouse + children + recent memory joined reached
+      // 18 words in one visual line (احمد law 2026-12-17) — the
+      // family facts and the recent event sit on their own lines.
+      lineAr = `أكثر ما يشغله الآن: أسرته —\n${bits.length > 0 ? bits.join(' و') : 'أهل بيته'}${recentFamilyMemory ? '\nوحدث عائلي قريب ما زال في باله' : ''}`;
       break;
     }
     case 'rest':
@@ -366,10 +369,12 @@ export function explainCitizenDrive(
       break;
   }
 
+  // V3.827: the mood suffix is its own short line, never glued to
+  // the drive line's last visual line (احمد law 2026-12-17).
   if (mood <= MOOD_MOURNING_THRESHOLD) {
-    lineAr += ' — وهو حزين هذه الأيام، فتغلبه الهموم على كل شيء';
+    lineAr += '\nوهو حزين هذه الأيام، فتغلبه الهموم على كل شيء';
   } else if (mood >= MOOD_CELEBRATION_THRESHOLD) {
-    lineAr += ' — وهو في أحسن أحواله هذه الأيام';
+    lineAr += '\nوهو في أحسن أحواله هذه الأيام';
   }
 
   return {

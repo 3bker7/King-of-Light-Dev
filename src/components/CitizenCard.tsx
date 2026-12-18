@@ -1024,7 +1024,10 @@ export function CitizenCard({
                   )}
                 </span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43]">
+              {/* V3.827: preserve the drive line's breaks — without
+                  pre-line the browser swallowed them into one long
+                  visual line (احمد law 2026-12-17). */}
+              <div className="text-[11px] leading-snug text-[#6F5C43] whitespace-pre-line">
                 {driveView.lineAr}
               </div>
               {driveHelpOpen && driveCard && (
