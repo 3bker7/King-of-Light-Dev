@@ -10,6 +10,7 @@
 // adult votes for the candidate he trusts most (never himself);
 // no candidate or no voter reads «غير منشور», never a fake winner.
 import { ageYears } from './citizens';
+import { playerLevelFromState } from './personalGoals';
 import { workingCitizenIds } from './workerCounts';
 import type { GameState } from './types';
 
@@ -150,7 +151,10 @@ export function deriveLoreChapters(state: GameState): LoreChapter[] {
   const shops=state.cubes.filter(c=>c.themeId==='shop'||c.secondThemeId==='shop');
   const privateShops=shops.filter(c=>typeof c.privateOwnerId==='number').length;
   const rumor=state.marketStory.at(-1)?.textAr ?? 'غير منشور — لا إشاعة سوق مسجلة بعد';
-  const playerLevel=Math.max(1,Math.floor(state.personalGoal?.level ?? 1));
+  // V3.885: one unified level — reading the XP level alone left
+  // chapter part 2 «locked (your level 1)» in the advisor for a
+  // kingdom-level-2 player whose bar/entry story already opened it.
+  const playerLevel=playerLevelFromState(state);
   const page=(textAr:string,captionAr:string):LorePage=>({textAr,image:IMG,captionAr,imagePromptAr:`صورة قوية من عصور إنجوبيا نفسها: ${captionAr}، بلا لوجو وبلا علامة AI`});
   const all: Array<Omit<LoreChapter,'locked'|'lockAr'>>=[
    {level:1,titleAr:'الفصل 1 — الجزء 1: إمبراطور الثمانية عشر عامًا (حساب جديد)',pages:[

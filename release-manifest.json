@@ -1,6 +1,6 @@
 {
- "version": "V3.884",
- "digest": "ba8e618e6a81e5144505663bc8c379579a1748650c7e12a81170993333eb8cfa",
+ "version": "V3.885",
+ "digest": "a5ee8593db37e4ed482f5316663a4e5e67ecbeb1380b3beec3bcf3f3460e55c9",
  "files": [
   {
    "path": "index.html",
@@ -956,7 +956,7 @@
   },
   {
    "path": "src/game/ingobiaLore.ts",
-   "sha256": "fbdced8d25615c764238c000e0470f2324008416f9b8b38386da348096e2ad37"
+   "sha256": "9032c766cb3465e1ebaa52d274966ce8166106357ba00a6556c92ab826ca294a"
   },
   {
    "path": "src/game/inheritance.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "523300ac70a36f35cb999c674f38b40d0107e5f7505041cb207977a62fae6cd0"
+   "sha256": "50f5a0dfeadfb9c545283c76f3f52b8b03487982786112a20584442535b009a6"
   },
   {
    "path": "src/game/visas.ts",
