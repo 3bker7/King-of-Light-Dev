@@ -55,6 +55,10 @@ export function normalizeSearchText(s: string): string {
     .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 }
 
+// V3.895: exact face titles «استصناع البناء من بنك الشعب»/
+// «السجل المدني — مواطن وعيلة وعمل»/«الرضا والهجرة — سبب وحل»/
+// «الأكل والمية — مخزون واستهلاك وجوع»/«سجل الأنصبة — ملكية
+// التركات المشتركة» returned nothing — full-title keys added.
 // V3.894: exact face titles «سجل الذهب — حركة ورصيد وسبب»/
 // «النجوم — حساب وثقة ونفوذ»/«رضا الناس: ليه؟ وإزاي تصلحه؟»/
 // «بيت حزم المظهر المستقل»/«أخبار المطوّر — تحديثات اللعبة»
@@ -70,7 +74,7 @@ export function normalizeSearchText(s: string): string {
 const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals أهداف المستوى' },
   { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي أخبار الناس اليوم التقرير الشهري للمستشار' },
-  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب استصناع البناء' },
+  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب استصناع البناء استصناع البناء من بنك الشعب' },
   // V3.884: «بورصة العالم» is the world-bourse face name —
   // searching it returned nothing.
   { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم نشرة العالم تجارة الممالك المجاورة' },
@@ -91,8 +95,8 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs حزم المظهر التي أملكها بيت حزم المظهر المستقل' },
   { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
   { menuId: 'gold', labelAr: 'سجل الذهب', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold سجل الذهب — حركة ورصيد وسبب' },
-  { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people' },
-  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة رضا الناس: ليه؟ وإزاي تصلحه؟' },
+  { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people السجل المدني — مواطن وعيلة وعمل' },
+  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة رضا الناس: ليه؟ وإزاي تصلحه؟ الرضا والهجرة — سبب وحل الأكل والمية — مخزون واستهلاك وجوع' },
   { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation النجوم — حساب وثقة ونفوذ' },
   // V3.880: exact face names search still could not find — advisor
   // briefing tab, palace offices title, build list title. Labels
@@ -159,7 +163,7 @@ const OFFICES: Array<{ officeTab: PalaceOfficeTab; labelAr: string; keys: string
   { officeTab: 'travel', labelAr: 'مكتب السفر', keys: 'سفر تأشيرة حدود travel visa' },
   { officeTab: 'citizens', labelAr: 'سجل المواطنين', keys: 'مواطنين سكان سجل citizens registry' },
   { officeTab: 'eternal', labelAr: 'السجل الأبدي', keys: 'وفيات مقبرة ميراث eternal cemetery' },
-  { officeTab: 'shares', labelAr: 'سجل الأنصبة', keys: 'انصبة تركة ورثة shares inheritance' },
+  { officeTab: 'shares', labelAr: 'سجل الأنصبة', keys: 'انصبة تركة ورثة shares inheritance سجل الأنصبة — ملكية التركات المشتركة' },
   { officeTab: 'possessions', labelAr: 'ممتلكاتي', keys: 'ممتلكات اراضي مشاريع possessions' },
 ];
 
