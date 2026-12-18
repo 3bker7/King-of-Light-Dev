@@ -10,10 +10,6 @@ import {
 import { qualityMenuViewportLeft } from './headerLayout';
 import { GAME_VERSION } from '../game/updateGuard';
 import {
-  formatRenderDiagnostics,
-  getRenderDiagnostics,
-} from '../world3d/renderDiagnostics';
-import {
   FPS_MEASURING_DEADLINE_MS,
   FPS_STATS_MAX_STALE_MS,
   fpsDisplayState,
@@ -149,16 +145,15 @@ export function PerfSection({
 }) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
-  // Building render diagnostic (council merged audit 2026-12-10):
-  // last completed frame's onBeforeRender verdict, refreshed while
-  // Settings is open. Opening Settings suspends rendering, so the
-  // retained last-frame snapshot is exactly what a simulation reads.
-  const [, setDiagTick] = useState(0);
+  // V3.795: the raw English render-diagnostic line no longer shows
+  // on the player's face (no technical wording for players); the
+  // diagnostics stay internal/exportable. This tick only refreshes
+  // the presented-frame stats below while Settings is open.
+  const [, setTick] = useState(0);
   useEffect(() => {
-    const id = window.setInterval(() => setDiagTick((n) => n + 1), 500);
+    const id = window.setInterval(() => setTick((n) => n + 1), 500);
     return () => window.clearInterval(id);
   }, []);
-  const diagLine = formatRenderDiagnostics(getRenderDiagnostics());
   const modes: QualityMode[] = ['auto', 'high', 'medium', 'low'];
   // V3.90 independent measurement (presented frames via double-rAF,
   // long tasks, memory when the browser exposes it). Started here
@@ -229,13 +224,6 @@ export function PerfSection({
         <span>{GAME_VERSION}</span>
         <span>نسخة اللعبة</span>
       </div>
-      <div
-        className="text-[9px] font-bold text-[#8A7759] break-all leading-relaxed"
-        dir="ltr"
-      >
-        {diagLine}
-      </div>
-
       {/* V3.90: presented-frame measurement, independent of the
           engine JS tick. 30 FPS is a proposed budget, not a claim. */}
       <div className="pt-1 border-t border-[#E3D3AC] space-y-1.5">
