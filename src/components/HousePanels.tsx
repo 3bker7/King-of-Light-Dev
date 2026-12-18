@@ -89,11 +89,17 @@ export function ShopHousePanel({
   );
   const line = (label: string, l: typeof view.ledger.running) => (
     <div className="tabular-nums-latin">
-      {label}: مبيعات {l.sales} · مشتريات {l.purchases} · أجور {l.wages} ·
-      صيانة {l.upkeep} · ضريبة {formatGoldAmountAr(l.tax)} ·{' '}
-      <span className={l.net >= 0 ? 'text-[#2E7D43] font-extrabold' : 'text-[#A83629] font-extrabold'}>
-        صافي الربح {l.net} ذهب
-      </span>
+      {/* V3.798: each ledger line stays under احمد's 12-word law —
+          all six real values kept, split across two visual lines. */}
+      <div>
+        {label}: مبيعات {l.sales} · مشتريات {l.purchases} · أجور {l.wages}
+      </div>
+      <div>
+        صيانة {l.upkeep} · ضريبة {formatGoldAmountAr(l.tax)} ·{' '}
+        <span className={l.net >= 0 ? 'text-[#2E7D43] font-extrabold' : 'text-[#A83629] font-extrabold'}>
+          صافي الربح {l.net} ذهب
+        </span>
+      </div>
     </div>
   );
   return (
