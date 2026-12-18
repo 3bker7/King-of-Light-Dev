@@ -129,11 +129,16 @@ export function EmbassyOverlay({
             <Handshake className="w-5 h-5 text-[#14524A]" />
             <div>
               <h2 className="text-sm font-extrabold">السفارات والتحالفات</h2>
+              {/* V3.867: each header fact its own short visual line;
+                  joined they reached 14 words (احمد law 2026-12-17). */}
               <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-                طلبات مستنية {allianceView.pendingCount} · نشطة {allianceView.activeCount} · موقوفة {allianceView.suspendedCount} · الكل {nonDissolvedCount}/{MAX_EMBASSY_AGREEMENTS_PER_KINGDOM}
+                <span className="block">طلبات مستنية {allianceView.pendingCount}</span>
+                <span className="block">نشطة {allianceView.activeCount}</span>
+                <span className="block">موقوفة {allianceView.suspendedCount}</span>
+                <span className="block">الكل {nonDissolvedCount}/{MAX_EMBASSY_AGREEMENTS_PER_KINGDOM}</span>
                 {currentFee !== null
-                  ? ` · الرسم الشهري الحالي: ${currentFee} ذهب`
-                  : ' · الرسم الشهري لسه مش معروف'}
+                  ? <span className="block">الرسم الشهري الحالي: {currentFee} ذهب</span>
+                  : <span className="block">الرسم الشهري لسه مش معروف</span>}
               </p>
             </div>
           </div>
