@@ -550,9 +550,9 @@ export function CitizenCard({
                   {DEFECTION_STAGE_AR[defectionView.stage]} ({defectionView.score})
                 </span>
               </div>
-              {defectionView.reasonsAr.length > 0 && (
-                <div className="text-[#6F5C43]">{defectionView.reasonsAr.join('؛ ')}</div>
-              )}
+              {defectionView.reasonsAr.map((reasonAr, i) => (
+                <div key={i} className="text-[#6F5C43]">{reasonAr}</div>
+              ))}
             </div>
           )}
           {workplaceView && (

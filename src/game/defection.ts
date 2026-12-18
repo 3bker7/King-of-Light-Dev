@@ -497,9 +497,13 @@ export function defectionAdvisorLines(
     const [worstId, worst] = entries[0];
     const worstAssessment = byId.get(Number(worstId));
     const nameAr = worstAssessment ? headNameAr(worstAssessment) : 'أسرة';
-    const reasonsAr = worst.reasonsAr.length ? worst.reasonsAr.join('؛ ') : 'تراكم أسباب المعيشة';
+    // V3.793: each reason on its own visual line (under-12-words law);
+    // joining up to 4 reasons made one 25+ word line.
+    const reasonsAr = worst.reasonsAr.length
+      ? worst.reasonsAr.join('\n')
+      : 'تراكم أسباب المعيشة';
     const countAr = entries.length === 1 ? 'أسرة واحدة' : `${entries.length} أسر`;
-    const shieldAr = shielded ? ' — درع الغياب يجمّد الانشقاق حتى عودتك' : '';
+    const shieldAr = shielded ? '\nدرع الغياب يجمّد الانشقاق حتى عودتك' : '';
     const tailAr =
       stage === 4
         ? 'ستطلب أقرب ملك أفضل أو تخرج من المملكة إن استمرت الأسباب'
@@ -508,7 +512,7 @@ export function defectionAdvisorLines(
           : 'عالج الأسباب قبل أن يتدرج التحذير';
     lines.push({
       severity: stage >= 3 ? 'critical' : stage === 2 ? 'high' : 'medium',
-      textAr: `${DEFECTION_STAGE_AR[stage]}: ${countAr} (أشدّها أسرة ${nameAr}، ولاؤها\n${worst.score}) — الأسباب: ${reasonsAr}. ${tailAr}${shieldAr}`,
+      textAr: `${DEFECTION_STAGE_AR[stage]}: ${countAr} (أشدّها أسرة ${nameAr}، ولاؤها\n${worst.score})\nالأسباب:\n${reasonsAr}\n${tailAr}${shieldAr}`,
       action: { type: 'open_kingdom' },
     });
   }
