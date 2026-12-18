@@ -435,6 +435,9 @@ export function FpsChip({
           <div className="px-2 pb-1 text-[10px] font-bold text-[#A7D8CE]/80 leading-snug">
             <span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[0]}</span>
             <span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[2]}</span>
+            {/* V3.1006: the weather-stop line above must carry its
+                visual-only limit beside it in this menu too. */}
+            <span className="block">الطقس منظر بس، بلا أثر اقتصاد أو صحة.</span>
           </div>
           {modes.map((mode) => {
             const isActive = qualityMode === mode;

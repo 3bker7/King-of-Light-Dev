@@ -589,9 +589,9 @@ export function AdvisorOverlay({
 
   const taxPolicyLabel =
     state.taxPolicy.mode === 'take'
-      ? `ضريبة ${state.taxPolicy.percent}%`
+      ? `ضريبة مرتبات ${state.taxPolicy.percent}%`
       : state.taxPolicy.mode === 'grant'
-        ? `منحة ${state.taxPolicy.percent}%`
+        ? `منحة مرتبات ${state.taxPolicy.percent}%`
         : 'بلا ضريبة أو منحة';
 
   // Board repair V1: the wage-system card's figures — the player's

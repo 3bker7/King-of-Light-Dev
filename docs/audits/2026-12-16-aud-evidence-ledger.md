@@ -1300,3 +1300,20 @@ execution: nothing un-enters in-page, update guard defers
 reload mid-play and on short hide. Guard v31005 (14 fail
 before, green after 29/29). No economy numbers changed,
 no Firebase publishing.
+V3.1006 (AUD-11): tax/minister + weather/pack claims pinned
+by execution — wage tax salary-only (100 at 10% -> 90 + 10,
+zero salary withholds zero at 50%), collected-only declared,
+no wealth-tax promise; forged minister appoints nobody, no
+budget/decisions, card «الوزير — لسه مش موجود»; weather a
+visual tier flag declared visual-only; Pharaonic pack five
+buildings + ground, free claim, zero diamond charge. Three
+face defects fixed: advisor finance chip bare «ضريبة %»
+under bare «السياسة المالية» (now «ضريبة مرتبات %» /
+«منحة مرتبات %»); FPS quality menu showed the weather-stop
+line without the visual-only limit beside it (now declared
+in the menu); packages intro card opened «مملكةك تستطيع أن
+تغيّر جلدها» — typo plus whole-kingdom skin — although only
+five buildings change (now scoped to five buildings, rest
+declared base). Guard v31006 (4 fail before incl. version
+stamp, green after). No economy numbers changed, no
+Firebase publishing.
