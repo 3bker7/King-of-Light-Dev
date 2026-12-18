@@ -29,7 +29,7 @@ ok(forged.appointed === false && forged.budgetGold === null && forged.decisionsM
 // the only player-facing minister text is the honest card.
 const overlay = readFileSync(new URL('../src/components/PalaceOfficesOverlay.tsx', import.meta.url), 'utf8');
 ok(overlay.includes('ministerStatusView(state)'), 'palace offices read the one minister view');
-ok(overlay.includes('الوزير — تعيين وميزانية وقرار'), 'minister card titled appointment/budget/decision');
+ok(overlay.includes('الوزير — لسه مش موجود'), 'minister card title declares absence (V3.959)');
 const types = readFileSync(new URL('../src/game/types.ts', import.meta.url), 'utf8');
 ok(!/\bminister\b/i.test(types), 'no minister entity in game types (plan only)');
 

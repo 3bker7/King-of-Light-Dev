@@ -2080,6 +2080,18 @@ export function Inspector({
                     : previewMoodDelta}
                 </span>
               </div>
+              {/* V3.959: preview is the full gross percent — declare
+                  its limits beside the number, not only below. */}
+              {draftTaxMode === 'grant' && (
+                <div className="text-[10px] font-bold text-[#6F5C43]">
+                  قبل التناقص وسقف الخزنة.
+                </div>
+              )}
+              {draftTaxMode === 'take' && (
+                <div className="text-[10px] font-bold text-[#6F5C43]">
+                  قبل أي تهرب، المحصّل بس يوصل.
+                </div>
+              )}
             </div>
 
             {/* V3.306: honest wage-tax limits — withholding happens

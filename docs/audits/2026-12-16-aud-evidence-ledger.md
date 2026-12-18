@@ -552,3 +552,18 @@ whitespace-pre-line, swallowing explicit breaks. Guard
 v3958 (4 fail before: price/fee assembly, outfit breaks,
 shoes breaks, version; green after). No economy numbers
 changed.
+
+V3.959 (AUD-11): taxes/grants + minister claims re-verified
+by execution — wage withholding is on the wage only, grants
+are treasury-capped and taper to zero for the rich, project
+tax splits uncollected into compliance vs protected reserve,
+no comprehensive wealth tax or all-withheld-arrives promise,
+pinned; minister is plan only, forged save appoints nobody
+with no budget or decisions, pinned. Face defects fixed:
+the treasury-impact preview showed the full gross percent
+with no declared limits, now declares grant taper/treasury
+cap and collected-only tax beside the number; the minister
+card title promised appointment, budget and decision, now
+declares the post does not exist yet. Guard v3959 (4 fail
+before: both preview declarations, minister title, version;
+green after). No economy numbers changed.

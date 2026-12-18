@@ -710,7 +710,7 @@ export function PalaceOfficesOverlay({
                   actually decides instead of implying an office. */}
               <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
                 <div className="font-extrabold text-[#2B2118]">
-                  الوزير — تعيين وميزانية وقرار
+                  الوزير — لسه مش موجود
                 </div>
                 {ministerStatusView(state).linesAr.map((line) => (
                   <div
