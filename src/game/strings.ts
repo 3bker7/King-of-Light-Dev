@@ -714,8 +714,10 @@ export const STRINGS = {
     // well's production covers drinking, so waterDays is Infinity and
     // the toast printed the technical word «Infinity» on the player's
     // first screen. null = covered by production, said in plain words.
+    // V3.769: under-12-words law (owner 2026-12-17) — was 45-47
+    // words on the first screen; buffers + covered wording kept.
     foundingMissionWithWater: (foodDays: number | null, waterDays: number | null) =>
-      `مملكتك جاهزة من أول يوم: مزرعة ومحل أكل وبئر وبيوت لشعبك، وسلسلة خبز كاملة من مزرعة القمح للمطحنة للمخبز تشغّل كل من يقدر على الشغل. ${foodDays === null ? 'إنتاج الطعام مغطي أكل الشعب دلوقتي' : `مخزون الطعام يكفي نحو ${foodDays} أيام`} و${waterDays === null ? 'إنتاج البئر مغطي الشرب والشغل دلوقتي' : `الماء نحو ${waterDays} أيام`}، والمزرعة والبئر يجدّدانه. وسّع شغلك وبيوتك قبل ما يكبر شعبك.`,
+      `مملكتك جاهزة. ${foodDays === null ? 'إنتاج الطعام مغطي' : `الطعام نحو ${foodDays} أيام`}، ${waterDays === null ? 'إنتاج البئر مغطي' : `الماء نحو ${waterDays} أيام`}.`,
     waterShortageWarning: (days: number) =>
       days < 1
         ? 'الماء المتبقي يكفي أقل من يوم! ابنِ بئراً الآن\nحتى لا يعطش الشعب.'
