@@ -1496,7 +1496,7 @@ export function computeAdvisorBriefing(
       textAr:
         input.gold > 8000
           ? `خزينتك ${input.gold} ذهب — استثمرها قبل الغلاء.`
-          : `الخزينة ممتلئة (${input.gold}) — التوسع أو سداد المستقبل أرخص الآن`,
+          : `الخزينة ممتلئة (${input.gold}) — سعر الأرض بالمسافة، مش بيغلى بالوقت`,
       action: { type: 'none' },
     });
   }
@@ -2774,7 +2774,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.gold > 3000 && !activeLoan) {
     guidance.push({
       severity: 'positive',
-      textAr: `الخزينة ممتلئة (${input.gold}) — التوسع أو سداد المستقبل أرخص الآن`,
+      textAr: `الخزينة ممتلئة (${input.gold}) — سعر الأرض بالمسافة، مش بيغلى بالوقت`,
       action: { type: 'none' },
     });
   }

@@ -1,6 +1,6 @@
 {
- "version": "V3.985",
- "digest": "db1a97a48c30092097a22dff4d3b1637c346a37161d269703015ee82f69bedc6",
+ "version": "V3.986",
+ "digest": "89bd350ef9c23064defd08d7491c5f83ec5887205ccc1af3ada8fb3e2007e422",
  "files": [
   {
    "path": "index.html",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "141599de841304bb6ac777d80bc6752705268ffa7ee19732966ff29bb7bd7ae2"
+   "sha256": "39450f8a178d198bb18b0273181b2d02eb48aed434c418bfb580e63f4e810b0c"
   },
   {
    "path": "src/game/aging.ts",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "82355fc6ec953e4370249a35c6d6712b633e941adfbfac207b1746c322646142"
+   "sha256": "e5e8c67811bea0fdaf28ac92ef57a9a4b802fd6caeb5601d0b8d12bbdaf027cd"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "28fa6837ddf85eb6763e0542f4072b34c9facdb72e371a24dce3da186e2fe49a"
+   "sha256": "2673c592a1fdb7415aec8b5682eab164e56521399f48efb43ef192284e91a8f6"
   },
   {
    "path": "src/game/visas.ts",

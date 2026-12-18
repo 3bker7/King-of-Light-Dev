@@ -1005,3 +1005,22 @@ Guard v3985 (5 fail before: card pharmacy, card shelf,
 top-bar approximate, bare exact line, version; green
 after 17/17). No economy numbers changed, no Firebase
 publishing.
+
+V3.986 (AUD-11): land-market + shipment-arrival claims
+re-verified by execution — land price is an administrative
+distance formula (treasury/reputation do not move it), no
+sell-to-market/rent land action exists, and the land face
+declares «حساب مسافة إداري، مش عرض وطلب» with no market
+sale and no rent; in-transit goods are excluded from
+destination stock and the warehouse face declares «اللي
+بالطريق مش على الرف» and «ومش وصول مضمون بتاريخ». Face
+defects fixed: the advisor treasury-full line promised
+expansion is «أرخص الآن» although the land price never
+changes with time or treasury, now «سعر الأرض بالمسافة،
+مش بيغلى بالوقت»; the chain store lines showed inbound
+goods under the store lines with no limit beside them, now
+«اللي في الطريق مش مخزون هنا» and «ومش وصول مضمون
+بتاريخ». Guard v3986 (4 fail before: advisor cheaper-now,
+advisor distance declaration, chain inbound declaration,
+version; green after 15/15). No economy numbers changed,
+no Firebase publishing.

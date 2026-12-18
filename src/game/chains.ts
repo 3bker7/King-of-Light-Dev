@@ -722,10 +722,18 @@ export function chainStoreLinesAr(
     .filter((g) => (store[g.key] ?? 0) > 0)
     .map((g) => `${g.label}: ${store[g.key]}`);
   if (lines.length === 0) lines.push('المخزن فارغ');
+  let anyInbound = false;
   for (const g of labels) {
     if ((inbound[g.key] ?? 0) > 0) {
+      anyInbound = true;
       lines.push(`${g.label} في الطريق: ${inbound[g.key]}`);
     }
+  }
+  // V3.986: inbound under the store lines must declare beside
+  // it that it is not stock here and arrival has no date.
+  if (anyInbound) {
+    lines.push('اللي في الطريق مش مخزون هنا');
+    lines.push('ومش وصول مضمون بتاريخ');
   }
   return lines;
 }

@@ -30,7 +30,7 @@ const lines = chainStoreLinesAr(
   { wheat: 40, flour: 12, bread: 7, hide: 3, leather: 2, meal: 9, drink: 5 },
   { wheat: 10, flour: 4 },
 );
-check('each stored good own line', lines.length === 9, lines.join(' | '));
+check('each stored good own line', lines.length === 11, lines.join(' | '));
 check('store lines under 12 words', allShort(lines), lines.join(' | '));
 check('store lines name goods and counts',
   lines.includes('قمح: 40') && lines.includes('وجبات جاهزة: 9'),
