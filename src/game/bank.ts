@@ -947,7 +947,7 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `أقل قرض حسن من قصر الشعب ${MIN_LOAN} ذهب —\nزوّد المبلغ ${MIN_LOAN - principal} ذهب`,
+      errorAr: `أقل قرض حسن بقصر الشعب ${MIN_LOAN} ذهب؛ زوّد ${MIN_LOAN - principal}`,
     };
   }
   if (principal > maxLoanVal) {
