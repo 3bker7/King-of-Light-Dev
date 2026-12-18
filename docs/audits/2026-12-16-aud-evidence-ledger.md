@@ -772,3 +772,20 @@ now the mechanism is stated conditionally («عند الفتح»).
 Guard v3971 (4 fail before: alert declaration, closed
 referral lines, open-goal lines, version; green after
 14/14). No economy numbers changed, no Firebase publishing.
+
+V3.972 (AUD-11): embassy-alliance + clothing-purchase claims
+re-verified by execution — embassies are bilateral only and
+the face declares no collective political alliance or shared
+defence, pinned; clothing wear accrues only to the worn
+outfit/shoes (wardrobe spare and unworn stored outfit do not
+age), and the face declares monthly purchase with no instant
+button and stored items not wearing, pinned. Face defects
+fixed: two alert embassy routes promised «شركاء وحلفاء من
+الخارج» / «طلب مساعدة من الحلفاء» although pressing only
+opens the embassies panel, now «بيفتح السفارات بس، من غير
+مساعدة مضمونة»; the citizen-card shoes line promised
+«يشتري غيره من محل مخزّن» with no monthly/conditions
+qualifier, now «الشراء شهريًا بشروطه، من محل مخزّن».
+Guard v3972 (5 fail before: two alert hints, two shoes
+lines, version; green after 17/17). No economy numbers
+changed, no Firebase publishing.

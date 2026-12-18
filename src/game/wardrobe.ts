@@ -265,8 +265,8 @@ export function citizenClothingView(citizen: Citizen): CitizenClothingView {
   const shoesAr = shoes
     ? `لابس حذاء مشترى · اهتراء ${Math.round(shoes.wear)}%\nيهتري بعد ${monthsUntilWornOut(shoes.wear)} شهر لبس`
     : wardrobe.shoes
-      ? 'حذاؤه المشترى اهترى، حافي دلوقتي\nيشتري غيره من محل مخزّن'
-      : 'لم يشترِ حذاءً، حافي دلوقتي\nيشتري من محل مخزّن';
+      ? 'حذاؤه المشترى اهترى، حافي دلوقتي\nالشراء شهريًا بشروطه، من محل مخزّن'
+      : 'لم يشترِ حذاءً، حافي دلوقتي\nالشراء شهريًا بشروطه، من محل مخزّن';
 
   return {
     outfitAr,

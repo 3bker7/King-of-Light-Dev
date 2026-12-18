@@ -1,6 +1,6 @@
 {
- "version": "V3.971",
- "digest": "62dad2f222be0094951c325a802484567659e3b8217647463fd420aa7c60655e",
+ "version": "V3.972",
+ "digest": "ccbb53036d739b7788c79c3972b91d9e1c27ea53be707013b10a93cec3302cab",
  "files": [
   {
    "path": "index.html",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "e5693616149a9703e190877e48f424b3283140a43cf1b898c6e42829497e8f0b"
+   "sha256": "b54be36e3d72b0b69e6f8f661555157bafda507feae1233d3807c714cb4f1434"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a26d99341c2867a7b5512d3e1bd955d58471ddb8f83ffb2c7113896df66cbbf4"
+   "sha256": "bb1a78e46dee5995b81af3e08c6e4233fedb2ace52b205d7c1b49bf7f0f72fda"
   },
   {
    "path": "src/game/visas.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/wardrobe.ts",
-   "sha256": "b6df6c06313b5491c8ba955ad3c3a0ae52cd887e2f9c43e33c1954a93eccc174"
+   "sha256": "d50dccb669829c38017e8d6613af4d0fc494cc3e62f27b3f1c22c0a60efabfe9"
   },
   {
    "path": "src/game/warehouseShopView.ts",

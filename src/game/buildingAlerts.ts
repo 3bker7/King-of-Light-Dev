@@ -237,14 +237,14 @@ export function alertRoutes(
         go,
         { id: 'advisor', labelAr: 'قرار الاستثمار', hintAr: 'القرار نفسه من المستشار: قبول أو رفض' },
         { id: 'build', labelAr: 'بناء المشروع بنفسك', hintAr: 'يجهز المشروع، مش بيقبل الطلب ولا يلغيه', themeId: alert.themeId ?? undefined },
-        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'شركاء وحلفاء من الخارج' },
+        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير مساعدة مضمونة' },
       ];
     case 'project_waiting':
       return [
         go,
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس؛ البناء على صاحب المشروع شهريًا' },
         openBourse('بيفتح البورصة للأسعار بس، مش بيدفع لصاحب المشروع'),
-        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'طلب مساعدة من الحلفاء' },
+        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير مساعدة مضمونة' },
       ];
   }
 }
