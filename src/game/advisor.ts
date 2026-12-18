@@ -2476,7 +2476,11 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
             input.prices
           );
           if (!status || status.state === 'working') continue;
-          const blocker = status.blockerAr ?? status.conditionsAr.join('، ');
+          // V3.858: newer chains have no blocker sentence — name
+          // the building, then each condition its own short line
+          // (joined, a glass furnace reached 12 words unnamed).
+          const blocker = status.blockerAr
+            ?? [`${themeName(themeId)} واقفة:`, ...status.conditionsAr].join('\n');
           const remedy = status.remedies[0];
           idle.push({
             severity:
