@@ -389,8 +389,8 @@ function SatisfactionBody({
                   style={{ width: `${Math.max(0, Math.min(100, r.score))}%` }}
                 />
               </span>
-              <span className="block text-[13px] font-bold leading-snug">{r.reasonAr}</span>
-              <span className="block text-[12px] text-[#6F5C43] leading-snug mt-1">
+              <span className="block text-[13px] font-bold leading-snug whitespace-pre-line">{r.reasonAr}</span>
+              <span className="block text-[12px] text-[#6F5C43] leading-snug mt-1 whitespace-pre-line">
                 💡 {r.adviceAr}
               </span>
               <span className="block text-[12px] font-black text-[#14524A] mt-1">

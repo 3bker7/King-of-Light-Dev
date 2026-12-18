@@ -345,7 +345,7 @@ export function satisfactionReasons(
     reasonAr:
       `الحياة اليومية ${Math.round(needs.entertainment)} من 100.` +
       (standingMosque
-        ? ` منها +${ENTERTAINMENT_MOSQUE_BONUS} لوجود مسجد قائم، مش لعدد حضور الصلاة.`
+        ? `\nمنها +${ENTERTAINMENT_MOSQUE_BONUS} لوجود مسجد قائم، مش لعدد حضور الصلاة.`
         : ''),
     adviceAr: !venue.operating && venue.stopped
       ? 'مكان الحياة اليومية موجود بس واقف ومش شغال —\nصلّحه وشغّل عماله، أو ابنِ مقهى جديد.'
@@ -383,7 +383,7 @@ export function satisfactionReasons(
       id: 'arrears',
       labelAr: 'أجور متأخرة',
       score: 100 - penalty,
-      reasonAr: parts.join(' '),
+      reasonAr: parts.join('\n'),
       adviceAr: wageArrears > 0
         ? 'ادفع الأجور المتأخرة من سجل الذهب.'
         : 'سدّد متأخرات الاستصناع من البنك عشان الخصم يقف.',
