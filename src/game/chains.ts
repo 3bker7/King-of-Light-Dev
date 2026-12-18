@@ -17,6 +17,7 @@ import {
 } from './storageDistribution';
 import { bridgeCells, type Bridge } from './bridges';
 import { pathEffects } from './pathMemory';
+import { STRINGS } from './strings';
 import { mergePrivateBooks } from './privateBooks';
 import {
   combinedPaceFactorForWorkers,
@@ -2438,6 +2439,20 @@ export function getChainOperatingConditions(args: {
     });
   }
   return conditions;
+}
+
+/**
+ * V3.813: unmet operating conditions, one short visual line each
+ * (احمد law 2026-12-17: full details under 12 words). Joined into
+ * one inspector line, a stopped restaurant reached ~28 words.
+ * Header first, then every condition in engine order; blanks drop.
+ */
+export function operatingConditionsLinesAr(
+  conditionsAr: readonly string[],
+): string[] {
+  const labels = conditionsAr.map((c) => c.trim()).filter(Boolean);
+  if (labels.length === 0) return [];
+  return [`${STRINGS.inspector.operatingConditions}:`, ...labels];
 }
 
 /** The cube.shortage stamp for a no_input blocker (the field the old

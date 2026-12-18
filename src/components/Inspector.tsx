@@ -91,6 +91,7 @@ import {
   getChainBuildingStatus,
   getClothingShopStatus,
   isChainTheme,
+  operatingConditionsLinesAr,
 } from '../game/chains';
 import {
   getFoodShopStatus,
@@ -918,8 +919,11 @@ function SlotCard({
           </div>
           {cycleBlocked && (
             <div className="text-[11px] font-bold text-[#8E2A1F]">
-              {STRINGS.inspector.operatingConditions}:{' '}
-              {operatingConditions.join('، ')}
+              {/* V3.813: each unmet condition on its own short line;
+                  joined, a stopped restaurant reached ~28 words. */}
+              {operatingConditionsLinesAr(operatingConditions).map((line) => (
+                <span key={line} className="block">{line}</span>
+              ))}
             </div>
           )}
         </div>
