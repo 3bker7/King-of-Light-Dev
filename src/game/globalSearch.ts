@@ -7,7 +7,8 @@ import { BRIDGE_DEFS, type Bridge, type BridgeKind } from './bridges';
 
 export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock' | 'settings' | 'kingdom'
   | 'market' | 'embassies' | 'shared' | 'notifications' | 'provinces'
-  | 'designs' | 'worldmap' | 'gold' | 'population' | 'satisfaction' | 'stars';
+  | 'designs' | 'worldmap' | 'gold' | 'population' | 'satisfaction' | 'stars'
+  | 'summary' | 'offices' | 'build';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
   | { kind: 'resource'; resource: TradedResourceKey; labelAr: string; hintAr: string }
@@ -49,12 +50,12 @@ export function normalizeSearchText(s: string): string {
 
 const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals' },
-  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار نصيحة advisor' },
-  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan' },
+  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي' },
+  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب' },
   { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market' },
   { menuId: 'stock', labelAr: 'المخزون', hintAr: 'قائمة', keys: 'مخزون موارد مخزن stock warehouse' },
   { menuId: 'settings', labelAr: 'الإعدادات', hintAr: 'قائمة', keys: 'اعدادات ضبط صوت settings' },
-  { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace' },
+  { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace قصر الحاكم' },
   // V3.879: whole panels on the player's face were invisible to
   // search (market/embassies/shared/notifications/provinces/
   // diamond shop/world map + the four HUD detail homes) — labels
@@ -70,6 +71,12 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people' },
   { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction' },
   { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation' },
+  // V3.880: exact face names search still could not find — advisor
+  // briefing tab, palace offices title, build list title. Labels
+  // match each home's own title; press opens that home.
+  { menuId: 'summary', labelAr: 'موجز المملكة', hintAr: 'قائمة', keys: 'موجز مملكة ملخص summary briefing' },
+  { menuId: 'offices', labelAr: 'دواوين المملكة', hintAr: 'قائمة', keys: 'دواوين مملكة مكاتب قصر offices' },
+  { menuId: 'build', labelAr: 'قائمة البناء', hintAr: 'قائمة', keys: 'بناء قائمة مباني build buildings' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace

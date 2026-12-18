@@ -4706,6 +4706,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'population') setHudDetail('population');
               else if (menuId === 'satisfaction') setHudDetail('satisfaction');
               else if (menuId === 'stars') setHudDetail('stars');
+              // V3.880: exact face names search could not find.
+              else if (menuId === 'summary') handleOpenAdvisor('briefing');
+              else if (menuId === 'offices') setOpenOfficeTab('labor');
+              else if (menuId === 'build') setOpenBuildCategory('food');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />
