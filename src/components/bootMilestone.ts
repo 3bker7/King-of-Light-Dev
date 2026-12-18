@@ -163,9 +163,20 @@ export function prepareInternalSettings(
  *  other step; past it the unit is failed, never done, never pending. */
 export const TEXTURE_PRELOAD_CAP_MS = 4000;
 
+/** V3.993 (Instinct V3.991 cold load): one hung Image request
+ *  (neither onload nor onerror) left the unit failed forever —
+ *  no late success could ever arrive. A second, cache-busted
+ *  attempt gets a genuine fresh request past the hung one. */
+export const TEXTURE_PRELOAD_ATTEMPTS = 2;
+
 /** V3.86: preload one terrain texture; resolves true ONLY on a real
  *  load, false on error — a failed texture is never counted done.
- *  V3.974: also false at the cap, so it can never hang the percent. */
+ *  V3.974: also false at the cap, so it can never hang the percent.
+ *  V3.993: the first answer is still at the first cap/error (the
+ *  door never waits), but attempts continue: any genuine load —
+ *  retry or very late original — reports onLateSettle(true) and
+ *  upgrades the unit; only when every attempt has errored or
+ *  capped out does onLateSettle(false) declare final failure. */
 export function preloadTextureUnit(
   src: string,
   ImageCtor: new () => { onload: ((...args: never[]) => void) | null; onerror: ((...args: never[]) => void) | null; src: string } =
@@ -174,26 +185,47 @@ export function preloadTextureUnit(
   onLateSettle?: (ok: boolean) => void,
 ): Promise<boolean> {
   return new Promise((resolve) => {
-    if (!ImageCtor) { resolve(false); return; }
-    let settled = false;
-    let cappedOut = false;
-    const timer = setTimeout(() => { cappedOut = true; finish(false); }, capMs);
-    const finish = (ok: boolean) => {
-      if (!settled) { settled = true; clearTimeout(timer); resolve(ok); }
-      else if (cappedOut) {
-        // V3.990 cold load: texture arrived after its cap — a
-        // genuine late load upgrades the unit to done; a late
-        // error stays a real failure. Never silently frozen.
-        cappedOut = false;
-        onLateSettle?.(ok);
+    if (!ImageCtor) { resolve(false); onLateSettle?.(false); return; }
+    let answered = false;
+    let succeeded = false;
+    let finalFailure = false;
+    let attemptsStarted = 0;
+    let attemptsDead = 0;
+    const answer = (ok: boolean) => {
+      if (!answered) { answered = true; resolve(ok); }
+    };
+    const succeed = () => {
+      if (succeeded) return;
+      succeeded = true;
+      if (!answered) answer(true);
+      else onLateSettle?.(true);
+    };
+    const attemptDead = () => {
+      attemptsDead++;
+      if (succeeded || finalFailure) return;
+      if (attemptsStarted < TEXTURE_PRELOAD_ATTEMPTS) startAttempt();
+      else if (attemptsDead >= attemptsStarted) {
+        finalFailure = true;
+        answer(false);
+        onLateSettle?.(false);
       }
     };
-    try {
-      const img = new ImageCtor();
-      img.onload = () => finish(true);
-      img.onerror = () => finish(false);
-      img.src = src;
-    } catch { finish(false); }
+    const startAttempt = () => {
+      attemptsStarted++;
+      const n = attemptsStarted;
+      let dead = false;
+      const die = () => { if (!dead) { dead = true; attemptDead(); } };
+      const timer = setTimeout(() => { answer(false); die(); }, capMs);
+      try {
+        const img = new ImageCtor();
+        img.onload = () => { clearTimeout(timer); succeed(); };
+        img.onerror = () => { clearTimeout(timer); answer(false); die(); };
+        img.src = n === 1
+          ? src
+          : `${src}${src.includes('?') ? '&' : '?'}noor-retry=${n}`;
+      } catch { clearTimeout(timer); answer(false); die(); }
+    };
+    startAttempt();
   });
 }
 
@@ -253,8 +285,11 @@ export const BOOT_UNITS: BootUnit[] = [
 /** Exact progress: percent = floor(completed/total*100). Failed
  *  and timed-out units are neither completed nor pending, so any
  *  failure or timeout keeps the percent honestly below 100 — and
- *  V3.326: a unit whose cap already elapsed is never still named
- *  «لسه بنجهّز» in the stall note; only truly pending units are. */
+ *  V3.993 (Instinct V3.991 cold load): a timed-out unit whose
+ *  load is still pending stays pending — the card shows the
+ *  real percent and the stall note names it, instead of
+ *  declaring «تعثّر جزء» while loading has not finished.
+ *  Only a genuine final failure leaves pending. */
 export function entryProgressDetail(
   done: Partial<Record<string, boolean>>,
   failedIds: Iterable<string> = [],
@@ -271,7 +306,7 @@ export function entryProgressDetail(
     (u) => timedOut.has(u.id) && !failed.has(u.id),
   ).length;
   const pending = BOOT_UNITS.filter(
-    (u) => !done[u.id] && !failed.has(u.id) && !timedOut.has(u.id),
+    (u) => !done[u.id] && !failed.has(u.id),
   ).map((u) => u.label);
   return {
     doneUnits,

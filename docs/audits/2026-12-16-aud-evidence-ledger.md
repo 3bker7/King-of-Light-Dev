@@ -1118,3 +1118,22 @@ shows. Placeholder never passed off as the photo; lore
 photos still 21/30, no completeness claim. Guard v3992
 (16 fail before, green after 19/19). No economy numbers
 changed, no Firebase publishing.
+
+V3.993 (AUD-11): Instinct V3.991 cold-load defect fixed —
+entry card reached 92% at 13s, flipped to «تعثّر جزء،
+الدخول متاح» at 18s and never reached «مملكتك جاهزة» by
+53s. Root by execution: a unit whose cap elapsed while its
+load was still pending was classified timed-out/failed and
+removed from pending, so the card declared loading over
+while it had not finished; and a hung texture Image (neither
+onload nor onerror) or a rejected auth subscribe never got a
+second attempt, so no late success could ever arrive. Fix:
+timed-out-but-loading stays pending (real percent shown,
+stall note names it), texture preload retries once
+cache-busted past the hung request, auth subscribe retries
+once and a real callback clears failure marks. Genuine final
+failure still declares the stumble; percent never faked.
+Guard v3993 (11 fail before, green after 16/16). Note v3326
+fails one pre-existing check identically before (V3.992) and
+after, untouched. No economy numbers changed, no Firebase
+publishing.

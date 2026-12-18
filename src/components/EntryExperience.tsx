@@ -329,16 +329,22 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     });
     const preload = (id: string, src: string) => {
       void preloadTextureUnit(src, undefined, undefined, (ok) => {
-        // V3.990: texture genuinely loaded after its cap —
-        // upgrade to done and clear the failed mark; a late
-        // error leaves the honest failure standing.
-        if (cancelled || !ok) return;
-        setUnits((u) => (u[id] ? u : { ...u, [id]: true }));
-        setFailedUnits((prev) => prev.filter((x) => x !== id));
+        // V3.993: final texture failure only after every attempt
+        // errored/capped; a genuine load (retry or very late)
+        // upgrades to done and clears any failed mark. Until
+        // then the unit is honestly pending, never «تعثّر».
+        if (cancelled) return;
+        if (ok) {
+          setUnits((u) => (u[id] ? u : { ...u, [id]: true }));
+          setFailedUnits((prev) => prev.filter((x) => x !== id));
+        } else {
+          setFailedUnits((prev) => (prev.includes(id) ? prev : [...prev, id]));
+        }
       }).then((ok) => {
         if (cancelled) return;
         if (ok) setUnits((u) => (u[id] ? u : { ...u, [id]: true }));
-        else setFailedUnits((prev) => (prev.includes(id) ? prev : [...prev, id]));
+        // First not-done answer = cap/error with a retry still
+        // loading: pending, not failed (final settle decides).
       });
     };
     preload('tex-ground', '/textures/ground-atlas.jpg');
@@ -396,8 +402,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       markDone('auth');
       return;
     }
-    let unsub: (() => void) | null = null;
+    const unsubs: Array<() => void> = [];
     let capTimer = 0;
+    let retryTimer = 0;
+    let authAttempts = 0;
     let cancelled = false;
     // Mobile-safe sign-in completion: when this load is the return from
     // a Google redirect sign-in, resolve its result here. A user from the
@@ -415,31 +423,47 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         if (cancelled) return;
         setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
       });
-    void subscribeAuthState((u) => {
-      setUser(u);
-      // V3.990: restore arriving after its cap is a genuine
-      // settle — clear the timeout flag so the unit counts.
-      setAuthTimedOut(false);
-      if (!authStepSettledRef.current) {
-        authStepSettledRef.current = true;
-        window.clearTimeout(capTimer);
-        markDone('auth');
-      }
-    }).then((fn) => {
-      unsub = fn;
-    }).catch((err) => {
-      // V3.326: a failed session restore is a failed step with a
-      // visible reason, never a silent wait for the cap.
-      if (cancelled) return;
-      setAuthError(playerAuthErrorAr(err, 'تعذر استعادة حسابك'));
-      setFailedSteps((prev) => ({ ...prev, auth: true }));
-      setFailedUnits((prev) => (prev.includes('auth') ? prev : [...prev, 'auth']));
-      if (!authStepSettledRef.current) {
-        authStepSettledRef.current = true;
-        window.clearTimeout(capTimer);
-        markDone('auth');
-      }
-    });
+    const subscribe = () => {
+      authAttempts++;
+      void subscribeAuthState((u) => {
+        setUser(u);
+        // V3.990: restore arriving after its cap is a genuine
+        // settle — clear the timeout flag so the unit counts.
+        // V3.993: a real callback also clears any failure marks
+        // an earlier rejected attempt left behind.
+        setAuthTimedOut(false);
+        setFailedSteps((prev) => (prev.auth ? { ...prev, auth: false } : prev));
+        setFailedUnits((prev) => prev.filter((x) => x !== 'auth'));
+        if (!authStepSettledRef.current) {
+          authStepSettledRef.current = true;
+          window.clearTimeout(capTimer);
+          markDone('auth');
+        }
+      }).then((fn) => {
+        unsubs.push(fn);
+      }).catch((err) => {
+        if (cancelled) return;
+        // V3.993 cold load: a rejected subscribe (SDK chunk lost
+        // mid-deploy) retries once — servicesPromise resets on
+        // rejection, so the retry genuinely re-imports. Only a
+        // second rejection is the honest final failure.
+        if (authAttempts < 2) {
+          retryTimer = window.setTimeout(subscribe, 1000);
+          return;
+        }
+        // V3.326: a failed session restore is a failed step with a
+        // visible reason, never a silent wait for the cap.
+        setAuthError(playerAuthErrorAr(err, 'تعذر استعادة حسابك'));
+        setFailedSteps((prev) => ({ ...prev, auth: true }));
+        setFailedUnits((prev) => (prev.includes('auth') ? prev : [...prev, 'auth']));
+        if (!authStepSettledRef.current) {
+          authStepSettledRef.current = true;
+          window.clearTimeout(capTimer);
+          markDone('auth');
+        }
+      });
+    };
+    subscribe();
     capTimer = window.setTimeout(() => {
       if (!authStepSettledRef.current) {
         authStepSettledRef.current = true;
@@ -450,7 +474,8 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     return () => {
       cancelled = true;
       window.clearTimeout(capTimer);
-      if (unsub) unsub();
+      window.clearTimeout(retryTimer);
+      unsubs.forEach((fn) => fn());
     };
   }, [onlineEnabled]);
 
