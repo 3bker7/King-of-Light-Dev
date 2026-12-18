@@ -8,7 +8,8 @@ import { BRIDGE_DEFS, type Bridge, type BridgeKind } from './bridges';
 export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock' | 'settings' | 'kingdom'
   | 'market' | 'embassies' | 'shared' | 'notifications' | 'provinces'
   | 'designs' | 'worldmap' | 'gold' | 'population' | 'satisfaction' | 'stars'
-  | 'summary' | 'offices' | 'build';
+  | 'summary' | 'offices' | 'build'
+  | 'build-food' | 'build-mines' | 'build-industry' | 'build-trade' | 'build-welfare';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
   | { kind: 'resource'; resource: TradedResourceKey; labelAr: string; hintAr: string }
@@ -77,6 +78,13 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'summary', labelAr: 'موجز المملكة', hintAr: 'قائمة', keys: 'موجز مملكة ملخص summary briefing' },
   { menuId: 'offices', labelAr: 'دواوين المملكة', hintAr: 'قائمة', keys: 'دواوين مملكة مكاتب قصر offices' },
   { menuId: 'build', labelAr: 'قائمة البناء', hintAr: 'قائمة', keys: 'بناء قائمة مباني build buildings' },
+  // V3.881: the five build sections by their exact face names —
+  // searching one only matched its buildings, never the section.
+  { menuId: 'build-food', labelAr: 'الغذاء والزراعة', hintAr: 'قسم بناء', keys: 'غذاء زراعة قمح خبز food agriculture' },
+  { menuId: 'build-mines', labelAr: 'المناجم والموارد', hintAr: 'قسم بناء', keys: 'مناجم موارد حديد ذهب mines resources' },
+  { menuId: 'build-industry', labelAr: 'البناء والصناعة', hintAr: 'قسم بناء', keys: 'صناعة ورشة مصنع industry workshops' },
+  { menuId: 'build-trade', labelAr: 'الاستثمار والتجارة', hintAr: 'قسم بناء', keys: 'استثمار تجارة محل سوق trade investment' },
+  { menuId: 'build-welfare', labelAr: 'الرفاهية والمجتمع', hintAr: 'قسم بناء', keys: 'رفاهية مجتمع مسجد مدرسة عيادة welfare society' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace

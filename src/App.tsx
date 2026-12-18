@@ -4710,6 +4710,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'summary') handleOpenAdvisor('briefing');
               else if (menuId === 'offices') setOpenOfficeTab('labor');
               else if (menuId === 'build') setOpenBuildCategory('food');
+              // V3.881: build sections by exact face name.
+              else if (menuId === 'build-food') setOpenBuildCategory('food');
+              else if (menuId === 'build-mines') setOpenBuildCategory('mines');
+              else if (menuId === 'build-industry') setOpenBuildCategory('industry');
+              else if (menuId === 'build-trade') setOpenBuildCategory('trade');
+              else if (menuId === 'build-welfare') setOpenBuildCategory('welfare');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />
