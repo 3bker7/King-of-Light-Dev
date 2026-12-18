@@ -758,7 +758,7 @@ export function BankOverlay({
             {/* Last trade status line */}
             <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996] text-[11px] font-bold flex items-center justify-between">
               <span className="text-[#6F5C43]">آخر حركة تداول:</span>
-              <span className="text-[#2B2118] font-black">
+              <span className="text-[#2B2118] font-black whitespace-pre-line text-left">
                 {state.peoplesBank.lastTradeAr || 'ما اتداولش الشهر ده'}
               </span>
             </div>

@@ -400,7 +400,17 @@ export function sanitizePeoplesBankOnHydrate(raw: unknown): PeoplesBank {
       Number.isFinite(bank.lastTradeMonth)
         ? Math.max(0, Math.trunc(bank.lastTradeMonth))
         : null,
-    lastTradeAr: typeof bank.lastTradeAr === 'string' ? bank.lastTradeAr : null,
+    lastTradeAr:
+      typeof bank.lastTradeAr === 'string'
+        ? // V3.820: old saves joined every trade with '، ' into one
+          // line; rebuild one trade per visual line.
+          bank.lastTradeAr
+            .split('\n')
+            .flatMap((l) => l.split('، '))
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .join('\n') || null
+        : null,
   };
 }
 
@@ -839,7 +849,9 @@ export function processBankMonth(
   peoplesBank = { ...goldSlice.peoplesBank };
 
   if (trades.length > 0) {
-    peoplesBank.lastTradeAr = trades.join('، ');
+    // V3.820: each trade its own visual line (joined line ran past
+    // 12 words with five trades, far more with a full month).
+    peoplesBank.lastTradeAr = trades.join('\n');
     if (input.isOffline) {
       offlineStats.bankTradesCount += trades.length;
     }
