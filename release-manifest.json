@@ -1,6 +1,6 @@
 {
- "version": "V3.1006",
- "digest": "1029912ce8d94d29396f9729be2d3d34cf7e271582693ab8b23a0a5282e5aff4",
+ "version": "V3.1007",
+ "digest": "cc8ef0c7f0275b69f90cd655cdbeddea27ad4fd9e10f448267d786f5043779e6",
  "files": [
   {
    "path": "index.html",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "f49edad2d5df253506898ecaa9ebc130da9978b31802b1b62d0d9dbca59dc714"
+   "sha256": "2700e64fbf660ea733d2c556f605dc27c136abc40f649918b51943a1c29ac4e1"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "5e7b06e760408e1ec93ecb80ecba2253c4f8fd6beac8047cbf55927fbdfa8205"
+   "sha256": "a71ab67660443abe99c38bf0e8e739087399e67099e17b088ea5c3019c02d9cc"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "aea89fe660f507b4d673139e71c51cdfbae362adabe705053944d7ce3e93ded8"
+   "sha256": "16146f4e699f20b62a54208fd6da75600648ce281d91b28564c5465b2baee713"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f1181fb0642f128f080a3671783adee80b7d29b2f9c8f55aa66040a4eb222a1f"
+   "sha256": "fee04edca5c7d257c29646d78879e3b0134f5448da4a521876e49257882fb5e1"
   },
   {
    "path": "src/game/visas.ts",

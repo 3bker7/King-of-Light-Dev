@@ -1317,3 +1317,16 @@ five buildings change (now scoped to five buildings, rest
 declared base). Guard v31006 (4 fail before incl. version
 stamp, green after). No economy numbers changed, no
 Firebase publishing.
+V3.1007 (AUD-11): diamonds/coin + monthly/login claims pinned
+by execution — diamonds unspendable declared; coin no
+independent movement ledger, no market/bourse payment, no
+conversion to gold in hand; monthly completion only readies,
+press pays grant at zero treasury cost; login recorded
+locally, no official-presence proof. Three face defects
+fixed: coin intro card advertised «رسوم السوق والبورصة صفر»
+beside the coin (now build spend declared); build coin toggle
+said coins «تُحرق من الاحتياطي» (now coins burn, gold from
+reserve); goals tab headers named monthly/daily goals with no
+press/grant/local declaration (now declared in the headers).
+Guard v31007 (5 fail before incl. version stamp, green after
+11/11). No economy numbers changed, no Firebase publishing.

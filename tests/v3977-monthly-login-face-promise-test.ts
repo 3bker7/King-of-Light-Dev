@@ -62,7 +62,7 @@ check('monthly face declares manual claim and grant',
   monthly.linesAr.join(' | '));
 check('monthly face declares login days local, no server proof',
   monthly.linesAr.includes('تسجيل أيام الدخول محلي على جهازك.') &&
-    monthly.linesAr.includes('مش إثبات حضور عند خادم.'),
+    monthly.linesAr.includes('مش إثبات حضور رسمي.'),
   monthly.linesAr.join(' | '));
 check('monthly lines under 12 words',
   monthly.linesAr.every(segmentsUnder12),
@@ -77,7 +77,7 @@ check('login day recorded locally on the event',
 const login = loginDayHourView(fresh.goals, 30 * 60000, now);
 check('login face declares local, no server or interaction proof',
   login.linesAr.includes('التسجيل محلي على جهازك.') &&
-    login.linesAr.includes('مش إثبات حضور عند خادم.') &&
+    login.linesAr.includes('مش إثبات حضور رسمي.') &&
     login.linesAr.includes('الدقائق واللعبة شغالة بس.') &&
     login.linesAr.includes('مش إثبات تفاعل منك.'),
   login.linesAr.join(' | '));
@@ -95,12 +95,12 @@ check('advisor lines declare grant without treasury deduction',
   advisor.join(' | '));
 check('advisor lines declare login local, no server proof',
   advisor.includes('تسجيل الدخول والساعة محلي على جهازك.') &&
-    advisor.includes('مش إثبات حضور أو تفاعل عند خادم.'),
+    advisor.includes('مش إثبات حضور أو تفاعل رسمي.'),
   advisor.join(' | '));
 check('advisor lines under 12 words',
   advisor.every(segmentsUnder12),
   advisor.filter((l) => !segmentsUnder12(l)).join(' | '));
 
-check('version bumped', GAME_VERSION === 'V3.977', GAME_VERSION);
+check('version at least V3.977', /^V3\.(\d+)$/.test(GAME_VERSION) && Number(GAME_VERSION.slice(3)) >= 977, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3977 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

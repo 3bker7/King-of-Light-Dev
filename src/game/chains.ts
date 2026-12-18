@@ -893,7 +893,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
     // the village stands and the currency unlocks.
     id: 'kings_coin',
     titleAr: 'عملة الملك',
-    benefitAr: 'عملة ملك 8-12 ذهبًا؛ رسوم السوق والبورصة صفر، الجوائز منحة.',
+    benefitAr: 'عملة ملك 8-12 ذهبًا؛ الجوائز منحة، والصرف بالبناء.',
     helpAr: 'البناء والأرض فقط؛ ليست وسيلة دفع في السوق أو البورصة.',
   },
   {

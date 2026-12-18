@@ -83,7 +83,7 @@ ok(dock.includes('عملات الملك: حتى نصف الكلفة'), 'build bu
 const gameState = readFileSync(new URL('../src/game/gameState.ts', import.meta.url), 'utf8');
 ok((gameState.match(/spendCoins\(/g) ?? []).length === 2 && !gameState.includes("spendCoins(state.kingsCoin, 'market'") && !gameState.includes("spendCoins(state.kingsCoin, 'bourse'"), 'only construction spend paths are wired');
 const chains = readFileSync(new URL('../src/game/chains.ts', import.meta.url), 'utf8');
-ok(chains.includes('رسوم السوق والبورصة صفر'), 'advisor card declares zero fee stream');
+ok(chains.includes('الصرف بالبناء') && !chains.includes('رسوم السوق'), 'advisor card declares build spend, no market fee promise');
 ok(chains.includes('الجوائز منحة') && !chains.includes('بتموّلها الخزينة'), 'advisor card declares grant, no treasury funding');
 
 console.log(`v3309 kings coin funding reserve spend: ${pass}/${pass + fail}`);
