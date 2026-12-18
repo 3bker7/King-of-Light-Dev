@@ -1,6 +1,6 @@
 {
- "version": "V3.818",
- "digest": "6632b3268cc38f39e3829142beb39fe8a692e3977ed9da701e68104b4cd475e0",
+ "version": "V3.819",
+ "digest": "67e5d82950702299b70a6471bbd0604dc228e772412c9bba589e221dd9e9d8d8",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "7d81a615cddbb24cc9edb2088ae2b3a4a9728eb732e55b59de590fcc93b65ea8"
+   "sha256": "6dde57bc609454baf1aeaa6dd4bd5744f74bb489065d71a79dce27afa4e39b42"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/inheritance.ts",
-   "sha256": "c005d7ec19ef15899debaae36ff8a15ee4039ded44c31cbeac4e564d0930090a"
+   "sha256": "795ae292412693b1a847e75dfabb1c1210adce60a0a3adc5f28a88353988c166"
   },
   {
    "path": "src/game/initializeGame.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cf4028c10a5a6d7b76274c8c701cb9108805c61126a8027794b0c63911086f1e"
+   "sha256": "d34808553a16d16288a732ed656fc16c9e80ec5ad38fbf851923f358a524430b"
   },
   {
    "path": "src/game/visas.ts",

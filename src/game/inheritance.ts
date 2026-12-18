@@ -1991,7 +1991,7 @@ export function formatSilverAmountAr(silver: number): string {
   return `${gold} ذهب و${rem} فضة`;
 }
 
-/** One Arabic line per share of a settled estate, for the eternal tab. */
+/** Short Arabic lines per share of a settled estate, for the eternal tab. */
 export function formatEstateDistributionAr(
   estate: EstateRecord,
   nameOf: (citizenId: number) => string | null
@@ -2017,7 +2017,10 @@ export function formatEstateDistributionAr(
       parts.push(`${s.outfitCount} زي`);
     }
     if (parts.length === 0) continue;
-    lines.push(`${s.relationAr} ${name}: ${parts.join(' · ')}`);
+    // V3.819: header plus each share fact on its own visual line —
+    // joining trust amount, fraction, managed plots and outfits into
+    // one line ran past احمد's under-12-words law (2026-12-17).
+    lines.push(`${s.relationAr} ${name}:`, ...parts);
   }
   if (estate.toPalaceSilver > 0) {
     lines.push(

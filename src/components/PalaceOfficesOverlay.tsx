@@ -1583,9 +1583,9 @@ export function PalaceOfficesOverlay({
                                 سُوّيت التركة ({estate.goldTotal} ذهب) في {formatGameMonthAr(estate.settledMonth)}:
                               </div>
                               {formatEstateDistributionAr(estate, heirNameOf).map(
-                                (line) => (
+                                (line, lineIndex) => (
                                   <div
-                                    key={line}
+                                    key={`${lineIndex}-${line}`}
                                     className="text-[10px] font-bold text-[#7D5A1B] tabular-nums-latin"
                                   >
                                     {line}
