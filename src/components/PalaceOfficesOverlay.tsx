@@ -974,8 +974,13 @@ export function PalaceOfficesOverlay({
             <>
               {/* V3.437 Instinct: queue count first, even when zero. */}
               <div className="p-2.5 rounded-xl bg-[#14524A] text-[#FBF3DF] text-[11px] font-extrabold">
-                قائمة انتظار الإسكان: {housingQueue.length} طلب — بلا بيت دائم: {housingView.homeless} — في فندق: {housingView.hotelResidents} — بلا أي سقف: {housingView.withoutAnyRoof}
-                {housingQueue.length === 0 ? ' — لا طلبات سكن معلّقة حاليًا.' : ''}
+                <span className="block">قائمة انتظار الإسكان: {housingQueue.length} طلب</span>
+                <span className="block">بلا بيت دائم: {housingView.homeless}</span>
+                <span className="block">في فندق: {housingView.hotelResidents}</span>
+                <span className="block">بلا أي سقف: {housingView.withoutAnyRoof}</span>
+                {housingQueue.length === 0 && (
+                  <span className="block">لا طلبات سكن معلّقة حاليًا.</span>
+                )}
               </div>
               {latestHousingFax && (
                 <div className="p-3 rounded-xl bg-[#F8E7C1] border border-[#C9962E] space-y-2">
