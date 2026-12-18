@@ -168,9 +168,9 @@ export function EmbassyOverlay({
               <Info className="w-3.5 h-3.5 shrink-0" />
               <span>أثر التحالف وقواعد السفارات</span>
             </div>
-            <p>{allianceView.worksAr}</p>
-            <p>{allianceView.doesNotWorkAr}</p>
-            <p>{allianceView.feeAr}</p>
+            <p className="whitespace-pre-line">{allianceView.worksAr}</p>
+            <p className="whitespace-pre-line">{allianceView.doesNotWorkAr}</p>
+            <p className="whitespace-pre-line">{allianceView.feeAr}</p>
             <p className="text-[10px] opacity-90">
               رسم الشهر المدفوع مش بيترجع. طلب الحلّ يسري من الشهر الجاي بعد رسم
               الشهر الجاري. الحد الأقصى {MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات
@@ -247,9 +247,14 @@ export function EmbassyOverlay({
                       مقابل التخصيص والاستضافة المعروض: {ag.priceAgreed} ذهب
                     </span>
                   </div>
-                  <p className="text-[10px] text-[#6F5C43]">
-                    {allianceView.statusAr(ag)} لو قبلت، مقابل التخصيص والاستضافة يبقى مستحقًا على الضيف ويتحصّل بعد تسديده؛ والرسم الشهري بعد كده من الضيف لقصر الشعب.
-                  </p>
+                  <div className="text-[10px] text-[#6F5C43] space-y-0.5">
+                    <p className="whitespace-pre-line">{allianceView.statusAr(ag)}</p>
+                    <p>لو قبلت:</p>
+                    <p>مقابل التخصيص والاستضافة يستحق على الضيف.</p>
+                    <p>يتحصّل بعد ما الضيف يسدده.</p>
+                    <p>الرسم الشهري بعد كده على الضيف.</p>
+                    <p>الرسم يروح لقصر الشعب.</p>
+                  </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -339,7 +344,7 @@ export function EmbassyOverlay({
                             : ' · رسمك الشهري لسه مش معروف'
                           : ' · الرسم الشهري من الضيف لقصر الشعب، مش ليك'}
                       </div>
-                      <div>{allianceView.statusAr(ag)}</div>
+                      <div className="whitespace-pre-line">{allianceView.statusAr(ag)}</div>
                       {ag.feeArrearsMonths > 0 && (
                         <div className="text-[#A83629] font-bold flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3 shrink-0" />
@@ -401,7 +406,7 @@ export function EmbassyOverlay({
                       عرض {ag.priceAgreed} ذهب · مستني الموافقة
                     </span>
                   </div>
-                  <p className="text-[#6F5C43]">{allianceView.statusAr(ag)}</p>
+                  <p className="text-[#6F5C43] whitespace-pre-line">{allianceView.statusAr(ag)}</p>
                 </div>
               ))}
             </div>

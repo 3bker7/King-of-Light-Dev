@@ -316,7 +316,7 @@ export function embassyAllianceView(
           : 'السفارة نشطة وميزة السوق شغالة.\nمقابل التخصيص والاستضافة لسه ما اتسددش؛\nيتسدد من خزينة الضيف في معالجة الشهر لما تكفي،\nوبعدها المضيف يحصّله.';
         if (agreement.feeArrearsMonths > 0) {
           const catchup = catchupDueGold(agreement);
-          return `${base} \nعليها متأخرات رسوم ${Math.floor(agreement.feeArrearsMonths)} شهر؛ ${catchup !== null ? `المستحق بمعالجة شهر الضيف ${catchup} ذهب (المتأخرات والشهر الحالي مع بعض)` : 'مبلغ المستحق هيتعرف\nلما رقم الغلاء يوصل'}، \nالمتأخرات مش بتتمسح بشهر واحد.`;
+          return `${base}\nعليها متأخرات رسوم ${Math.floor(agreement.feeArrearsMonths)} شهر.\n${catchup !== null ? `المستحق بمعالجة شهر الضيف ${catchup} ذهب.\nالمبلغ ده المتأخرات والشهر الحالي مع بعض.` : 'مبلغ المستحق هيتعرف\nلما رقم الغلاء يوصل.'}\nالمتأخرات مش بتتمسح بشهر واحد.`;
         }
         return base;
       }
