@@ -1,6 +1,6 @@
 {
- "version": "V3.916",
- "digest": "ab898d9913336bf3e5d7e8710a74edce004a1c2df7cd5e3c9c1dfd10e7f9a816",
+ "version": "V3.917",
+ "digest": "74d2df4b3287ca87fe1d8a38d22ef4651adf474a47ba3cda04cf3e91a9f74ef2",
  "files": [
   {
    "path": "index.html",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "8a37c5ef187941b095ea34d99574ce3370578abb9df52bbe972580fbda418d1f"
+   "sha256": "f2c0668dd112c85ebfb2c8b731a61a22d92f8c895b983588c3c4f344278c9cce"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "2af97b1de06e76a5bce1418206825f9b6629342e788146a4a4270136e3b16d69"
+   "sha256": "6fe278690ba3351f23344834ae59c26af8757feffb8cda1024f82c5032090707"
   },
   {
    "path": "src/game/visas.ts",

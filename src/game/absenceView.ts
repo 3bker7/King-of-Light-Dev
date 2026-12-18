@@ -6,7 +6,8 @@
 // at return, not a live server running while the game is closed;
 // time beyond the declared 90-kingdom-day cap is not settled at
 // all; the shield caps satisfaction shrink and freezes monthly
-// family exits, but never prevents deaths. V3.358: the money
+// family exits, but never prevents deaths, disease or hunger
+// (disease/hunger named on the face from V3.917). V3.358: the money
 // line names treasury gold AND silver movement, boundary payroll
 // alone (never the daily wages a second time), and the net
 // arrears change in exact silver.
@@ -65,7 +66,7 @@ export function absenceTimeShieldSettlementView(
           } (الساعة الحقيقية بيوم مملكة)`;
 
   const timeLine = absence
-    ? `الزمن: ${absence.declarationAr} التسوية محاكاة محلية عند عودتك بترتيب الأيام\nوالشهور، مش خادم شغال لحظيًا وانت قافل اللعبة،\nوساعة الجهاز لوحدها ما تمنحش أي مدة.`
+    ? `الزمن: ${absence.declarationAr}\nالتسوية محاكاة محلية عند عودتك بترتيب الأيام\nوالشهور، مش خادم شغال لحظيًا وانت قافل اللعبة،\nوساعة الجهاز لوحدها ما تمنحش أي مدة.`
     : 'الزمن: مصدر وقت الغيبة دي غير معروف في التقرير\nده، فمش هنسميها موثقة من عندنا.';
   const capLine =
     settledSeconds <= 0
@@ -112,7 +113,7 @@ export function absenceTimeShieldSettlementView(
       }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty}.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta}.`
     : 'الفلوس: حركة الذهب والأجور غير معروفة في التقرير ده.';
   const shieldLine = absence
-    ? `الحماية أثناء الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان\nأكتر من 10% من عددهم أول الغيبة (وبحد أدنى\nشخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة.\nالدرع منع مغادرة ${absence.shieldedDefections} ،\nلكنه ما بيمنعش الوفيات ولا بيوقف النمو.`
+    ? `الحماية أثناء الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان\nأكتر من 10% من عددهم أول الغيبة (وبحد أدنى\nشخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة.\nالدرع منع مغادرة ${absence.shieldedDefections} ،\nلكنه ما بيمنعش الوفيات ولا المرض ولا الجوع، ولا بيوقف النمو.`
     : 'الحماية: أثر درع الغياب غير معروف في التقرير ده.';
   const returnShieldLine =
     absence && absence.shieldUntilDay > 0
