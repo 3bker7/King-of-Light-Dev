@@ -469,7 +469,7 @@ export function deriveBuildingAlerts(input: {
                 const stock = Math.max(0, Math.floor(input.warehouse![inp.resource] ?? 0));
                 return `يحتاج ${inp.amount} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة وبالمخزن ${stock} — ينقص ${Math.max(0, inp.amount - stock)}`;
               })
-              .join('؛ ')
+              .join('\n')
           : null;
         // V3.257: route to the input actually short (inputs vs
         // stock), and name every actually-missing input.
@@ -482,9 +482,11 @@ export function deriveBuildingAlerts(input: {
           missingResource: actual?.resource ?? null,
           missingQty: actual?.quantity ?? 1,
           titleAr: `${name} متوقف لنقص مدخل`,
+          // V3.794: every visual line under 12 words (احمد law);
+          // header, each exact input, and the tail on own lines.
           detailAr: exact
-            ? `${name}: ${SHORTAGE_LABEL_AR[shortage]} — ${exact}. ${actual ? 'الإنتاج متوقف حتى يتوفر الناقص ويوصل للمبنى.' : 'المخزن المركزي مغطي المدخل دلوقتي، فالتوقف عند مخزن المبنى أو النقل أو الطاقم أو الصيانة، ومفيش شراء جديد لازم.'}`
-            : `${name}: ${SHORTAGE_LABEL_AR[shortage]} — الإنتاج متوقف حتى يتوفر.`,
+            ? `${name}: ${SHORTAGE_LABEL_AR[shortage]}\n${exact}\n${actual ? 'الإنتاج متوقف حتى يتوفر الناقص ويوصل للمبنى.' : 'المخزن المركزي مغطي المدخل دلوقتي، مش شراء جديد.\nالتوقف عند مخزن المبنى أو النقل أو الطاقم أو الصيانة.'}`
+            : `${name}: ${SHORTAGE_LABEL_AR[shortage]}\nالإنتاج متوقف حتى يتوفر.`,
           remedyAr: missingNames
             ? `وفّر ${missingNames} الناقص من منتجه أو من السوق،\nووصوله للمخزن المركزي مش معناه إنه وصل للمبنى فورًا.`
             : 'راجع مخزن المبنى والنقل والطاقم والصيانة من المستشار؛\nشراء مدخل مغطى في المخزن المركزي مش هيصلح التوقف.',

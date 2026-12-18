@@ -2879,8 +2879,8 @@ export function Inspector({
                   <span className="text-xs font-extrabold text-[#2B2118] flex-1">{alert.titleAr}</span>
                   <span className="text-[11px] font-extrabold text-[#14524A] shrink-0">{routesOpen ? 'إخفاء الحلول' : 'اضغط للحلول ▾'}</span>
                 </button>
-                <p className="text-[11px] font-bold text-[#4F3F2B]">{alert.detailAr}</p>
-                <p className="text-[11px] font-extrabold text-[#14524A]">{alert.remedyAr}</p>
+                <p className="text-[11px] font-bold text-[#4F3F2B] whitespace-pre-line">{alert.detailAr}</p>
+                <p className="text-[11px] font-extrabold text-[#14524A] whitespace-pre-line">{alert.remedyAr}</p>
                 {routesOpen && (
                   <div className="grid grid-cols-2 gap-1.5 pt-1">
                     {alertRoutes(alert, playerLevelFromState(state), isDeveloper).map((route) => (
