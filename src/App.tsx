@@ -4694,6 +4694,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'stock') setStockOpen(true);
               else if (menuId === 'settings') setSettingsModalOpen(true);
               else if (menuId === 'kingdom') handleToggleKingdom();
+              // V3.879: panels search could not find at all.
+              else if (menuId === 'market') setMarketOverlayOpen(true);
+              else if (menuId === 'embassies') setEmbassyOverlayOpen(true);
+              else if (menuId === 'shared') setSharedWorldOpen(true);
+              else if (menuId === 'notifications') setNotificationsOpen(true);
+              else if (menuId === 'provinces') setProvincesOpen(true);
+              else if (menuId === 'designs') setDesignsStoreOpen(true);
+              else if (menuId === 'worldmap') setWorldMapOpen(true);
+              else if (menuId === 'gold') setHudDetail('gold');
+              else if (menuId === 'population') setHudDetail('population');
+              else if (menuId === 'satisfaction') setHudDetail('satisfaction');
+              else if (menuId === 'stars') setHudDetail('stars');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />

@@ -5,7 +5,9 @@ import { STRINGS } from './strings';
 import type { PalaceOfficeTab, ThemeCategory, ThemeId, TradedResourceKey } from './types';
 import { BRIDGE_DEFS, type Bridge, type BridgeKind } from './bridges';
 
-export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock' | 'settings' | 'kingdom';
+export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock' | 'settings' | 'kingdom'
+  | 'market' | 'embassies' | 'shared' | 'notifications' | 'provinces'
+  | 'designs' | 'worldmap' | 'gold' | 'population' | 'satisfaction' | 'stars';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
   | { kind: 'resource'; resource: TradedResourceKey; labelAr: string; hintAr: string }
@@ -53,6 +55,21 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'stock', labelAr: 'المخزون', hintAr: 'قائمة', keys: 'مخزون موارد مخزن stock warehouse' },
   { menuId: 'settings', labelAr: 'الإعدادات', hintAr: 'قائمة', keys: 'اعدادات ضبط صوت settings' },
   { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace' },
+  // V3.879: whole panels on the player's face were invisible to
+  // search (market/embassies/shared/notifications/provinces/
+  // diamond shop/world map + the four HUD detail homes) — labels
+  // match each panel's own title/button.
+  { menuId: 'market', labelAr: 'سوق اللاعبين', hintAr: 'قائمة', keys: 'سوق لاعبين بيع شراء عروض market players' },
+  { menuId: 'embassies', labelAr: 'السفارات والتحالفات', hintAr: 'قائمة', keys: 'سفارات تحالفات حلفاء embassies alliance' },
+  { menuId: 'shared', labelAr: 'العالم المشترك', hintAr: 'قائمة', keys: 'عالم مشترك حساب تسجيل جيران shared world' },
+  { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications' },
+  { menuId: 'provinces', labelAr: 'الولايات والقرى', hintAr: 'قائمة', keys: 'ولايات قرى مخيم وصول provinces villages' },
+  { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs' },
+  { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
+  { menuId: 'gold', labelAr: 'سجل الذهب', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold' },
+  { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people' },
+  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction' },
+  { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace
