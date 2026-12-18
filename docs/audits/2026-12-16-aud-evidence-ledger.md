@@ -351,3 +351,16 @@ closed; the button label now comes from referralView and declares
 (6 fail before: button labels, settings wiring, version; 18/18
 green after); stale version pin in v3943 relaxed. No economy
 numbers changed.
+
+V3.945 (AUD-11): embassy/alliance + clothing claims verified by
+execution — embassy is bilateral only and the face declares no
+collective political/military alliance and that bilateral
+embassies do not prove the group-alliance goal, pinned; clothing
+purchase is monthly with no instant button and wear applies to
+the worn item only, declared since V3.927, pinned. Face defect
+fixed: EmbassyOverlay rendered the propose-gate refusal reason
+without whitespace-pre-line, swallowing its explicit break and
+assembling a 12-word segment past the under-12-words law; breaks
+are now preserved. Guard v3945 (2 fail before: refusal breaks,
+version; 15/15 green after); stale version pin in v3944 relaxed.
+No economy numbers changed.

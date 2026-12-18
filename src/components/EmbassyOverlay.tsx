@@ -479,7 +479,7 @@ export function EmbassyOverlay({
                 <span>إرسال اقتراح السفارة</span>
               </button>
               {!proposeGate.ok && (
-                <p className="text-[11px] font-bold text-[#8A5F12]">
+                <p className="text-[11px] font-bold text-[#8A5F12] whitespace-pre-line">
                   {proposeGate.reasonAr}
                 </p>
               )}
