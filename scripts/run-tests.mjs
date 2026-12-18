@@ -56,6 +56,7 @@ export const CURATED = [
   'tests/v3908-card-spendable-wage-reserve-test.ts',
   'tests/v3909-percent-spacing-test.ts',
   'tests/v3912-food-need-flat-draw-stars-counter-pin-test.ts',
+  'tests/v3913-build-category-names-material-routes-pin-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
