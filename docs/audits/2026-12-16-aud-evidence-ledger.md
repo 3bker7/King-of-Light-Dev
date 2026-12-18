@@ -822,3 +822,17 @@ percent and 100 only when every unit settles. Guard v3974
 (5 fail before: cap constant, hung texture, settled-failed
 card, settled-timed-out card, version; green after 13/13).
 No economy numbers changed, no Firebase publishing.
+
+V3.975 (AUD-11): tax/grant + minister claims re-verified by
+execution — wage withholding from the wage only (100 -> 90+10),
+grant treasury-capped and zero for the rich, project-tax
+uncollected split compliance/protected reserve; no face
+promises a comprehensive wealth tax or all withheld reaching
+the treasury. Minister plan only: forged save appoints nobody,
+no budget, no decisions in the player's name. Face defect
+fixed: the decree log recorded the gross projected impact with
+no declared limits, now «قبل التهرب، المحصّل بس يوصل» /
+«قبل التناقص وسقف الخزنة» beside the number, under 12 words.
+Guard v3975 (3 fail before: decree tax limit, decree grant
+limit, version; green after 18/18). No economy numbers
+changed, no Firebase publishing.

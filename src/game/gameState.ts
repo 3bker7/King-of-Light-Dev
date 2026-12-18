@@ -6803,11 +6803,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             ? `منحة ملكية على المرتبات ${nextPolicy.percent}%`
             : 'إلغاء ضريبة ومنحة المرتبات';
 
+      // V3.975: the projection is the full gross percent — the
+      // decree record declares its limits beside the number,
+      // same as the Inspector preview (V3.959).
       const projectedAr =
         nextPolicy.mode === 'take'
-          ? `وارد متوقع +${projectedImpact} ذهب/شهر، وأثر المزاج ${moodDelta}`
+          ? `وارد متوقع +${projectedImpact} ذهب/شهر قبل التهرب، المحصّل بس يوصل، والمزاج ${moodDelta}`
           : nextPolicy.mode === 'grant'
-            ? `كلفة متوقعة ${projectedImpact} ذهب/شهر، وأثر المزاج +${moodDelta}`
+            ? `كلفة متوقعة ${projectedImpact} ذهب/شهر قبل التناقص وسقف الخزنة، والمزاج +${moodDelta}`
             : 'أثر الخزنة 0 ذهب/شهر، وأثر المزاج 0';
 
       const nextDecrees = logDecree(state.decrees, {
