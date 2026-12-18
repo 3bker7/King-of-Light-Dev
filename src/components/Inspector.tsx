@@ -1958,8 +1958,8 @@ export function Inspector({
                   not a palace office any more — signpost its real home
                   so nobody hunts for it inside the palace. */}
               <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
-                متجر الماس وحزم المظهر له مبناه المستقل بجانب القصر —
-                اضغط عليه في العالم لتفتح المتجر.
+                <span className="block">متجر الماس وحزم المظهر له مبناه المستقل بجانب القصر.</span>
+                <span className="block">اضغط عليه في العالم لتفتح المتجر.</span>
               </p>
             </div>
           )}
