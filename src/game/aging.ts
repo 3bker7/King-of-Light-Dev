@@ -44,7 +44,10 @@ export function getHousedHouseholdHeadIds(
     const couples: Array<[Citizen, Citizen]> = [];
     const seen = new Set<number>();
     for (const m of members) {
-      if (seen.has(m.id) || m.spouseId === null) continue;
+      // V3.762: a self spouseId is no marriage (V3.753 law) — he
+      // must not pair with himself and strip the elder housed
+      // member of headship into the housing queue.
+      if (seen.has(m.id) || m.spouseId === null || m.spouseId === m.id) continue;
       const spouse = byId.get(m.spouseId);
       if (
         spouse &&

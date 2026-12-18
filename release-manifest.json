@@ -1,6 +1,6 @@
 {
- "version": "V3.761",
- "digest": "12ea50ff75338bed38cae646010a2c76c571d1e0b043697387312a760e892d92",
+ "version": "V3.762",
+ "digest": "4f894b42223222ca53c779e8ece494d0b98f34c6eded4c1474583ad47ff89116",
  "files": [
   {
    "path": "index.html",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/aging.ts",
-   "sha256": "35e74eaa6a20695cec9219020e02064b7120ff88e81898d1f614b767cdd692fc"
+   "sha256": "d843dccda477cf6b7bf0eceedde989ab416456b4905f8f928c7e1894267efed6"
   },
   {
    "path": "src/game/ambitionSaving.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5e260fc78ae6dd5bfed4ae182ceef32cf592d4c3d8f31a05f492ad0b83e9e71b"
+   "sha256": "1c1131607a275e76fe13d768c98b006889c556afe3177a910f6458ff15b2e70d"
   },
   {
    "path": "src/game/visas.ts",
