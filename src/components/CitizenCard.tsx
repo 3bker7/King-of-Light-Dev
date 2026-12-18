@@ -922,8 +922,12 @@ export function CitizenCard({
                   )}
                 </span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43]">
-                {healthView.factorsAr.join(' · ')}
+              {/* V3.796: each health factor on its own visual line —
+                  joining them made one 30+ word line (احمد law). */}
+              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+                {healthView.factorsAr.map((factor, i) => (
+                  <div key={i}>{factor}</div>
+                ))}
               </div>
               {healthView.illnessLineAr && (
                 <div className="text-[11px] leading-snug font-extrabold text-[#B03A2E]">
