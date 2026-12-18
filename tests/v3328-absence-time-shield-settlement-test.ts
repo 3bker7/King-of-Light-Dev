@@ -47,7 +47,9 @@ ok(twoHours.absenceWindow.trusted &&
   !!twoHours.awayReport?.absence,
   'trusted two-hour absence settles in the engine', twoHours.absenceWindow);
 const view = absenceTimeShieldSettlementView(twoHours.awayReport!);
-const text = view.linesAr.join(' · ');
+// V3.918: lines now carry explicit breaks (under-12-words law); join
+// on single spaces so phrase checks read the player's continuous text.
+const text = view.linesAr.join(' ').replace(/\s+/g, ' ');
 ok(view.titleAr === 'الغياب — زمن وحماية وتسوية' && view.trusted &&
   view.settledSeconds === 7200 && !view.capped && view.excessSeconds === 0,
   'view title/trust/settled seconds derived from the report', view);
@@ -143,8 +145,10 @@ ok(away.includes('absenceTimeShieldSettlementView(report)') &&
   'return report reads the one view, header defects gone');
 const app = readFileSync(
   new URL('../src/App.tsx', import.meta.url), 'utf8');
-ok(app.includes('تنازل نهائي عن المدة دي') &&
-  app.includes('مش هتتسوّى لاحقًا حتى لو رجع الاتصال'),
+ok(app.replace(/<br \/>/g, ' ').replace(/\s+/g, ' ')
+    .includes('تنازل نهائي عن المدة دي') &&
+  app.replace(/<br \/>/g, ' ').replace(/\s+/g, ' ')
+    .includes('مش هتتسوّى لاحقًا حتى لو رجع الاتصال'),
   'time gate declares the forfeit final before the press');
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }

@@ -38,3 +38,8 @@ Owner-only blockers, plainly: candidate Firebase rules word
 steps (AUD-16), two-account market/referral phone proof
 (AUD-01/02/13/23), Mohamed entering the publishing version (visit
 clothing), and device proof for the player-visible fixes.
+
+V3.918 (AUD-11): gold-ledger scope claim disproven by execution and
+pinned (treasury book only, non-treasury recorded on opt-in, face
+declares it); v3328 stale phrase joins across explicit line breaks
+aligned and green in the curated runner. No economy numbers changed.
