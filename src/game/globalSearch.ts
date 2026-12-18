@@ -55,10 +55,12 @@ export function normalizeSearchText(s: string): string {
     .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 }
 
+// V3.891: exact face names «رضا الناس»/«أخبار المطوّر»/
+// «استصناع البناء» returned nothing — full-name keys added.
 const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals' },
   { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي' },
-  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب' },
+  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب استصناع البناء' },
   // V3.884: «بورصة العالم» is the world-bourse face name —
   // searching it returned nothing.
   { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم' },
@@ -74,13 +76,13 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'market', labelAr: 'سوق اللاعبين', hintAr: 'قائمة', keys: 'سوق لاعبين بيع شراء عروض market players السوق العالمي' },
   { menuId: 'embassies', labelAr: 'السفارات والتحالفات', hintAr: 'قائمة', keys: 'سفارات تحالفات حلفاء embassies alliance' },
   { menuId: 'shared', labelAr: 'العالم المشترك', hintAr: 'قائمة', keys: 'عالم مشترك حساب تسجيل جيران shared world' },
-  { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications' },
+  { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications أخبار المطور' },
   { menuId: 'provinces', labelAr: 'الولايات والقرى', hintAr: 'قائمة', keys: 'ولايات قرى مخيم وصول provinces villages' },
   { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs' },
   { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
   { menuId: 'gold', labelAr: 'سجل الذهب', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold' },
   { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people' },
-  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction' },
+  { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس' },
   { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation' },
   // V3.880: exact face names search still could not find — advisor
   // briefing tab, palace offices title, build list title. Labels
