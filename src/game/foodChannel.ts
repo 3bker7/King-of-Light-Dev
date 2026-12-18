@@ -267,7 +267,7 @@ export function explainFoodShortage(input: {
   if (found.cube.degraded) {
     return {
       good,
-      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} متوقف صيانة — ادفع صيانته يرجع ينتج.`,
+      sentenceAr: `لا ${goodAr}: المخزن فارغ و${PRODUCER_AR[good]} واقف صيانة — ادفعها يرجع ينتج.`,
       rootThemeId: producerTheme,
     };
   }
