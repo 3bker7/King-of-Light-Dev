@@ -49,7 +49,7 @@ const perf = readFileSync('src/components/perf.tsx', 'utf8').replace(/\s+/g, ' '
 // settings/chip read; check it there, not a stale copy in perf.
 const governorText = readFileSync('src/game/qualityGovernor.ts', 'utf8').replace(/\s+/g, ' ');
 ok('quality text names what low really stops',
-  governorText.includes('المنخفض (الخفيف) بيوقف أشعة الشمس الزخرفية وتموّج القماش والطقس والجسيمات واهتزاز الرايات') &&
+  governorText.includes('المنخفض: يوقف أشعة الشمس وتموّج القماش') && governorText.includes('يوقف الطقس والجسيمات واهتزاز الرايات') &&
   perf.includes('graphicsQualityView(qualityMode, effectiveTier)'));
 ok('quality text no longer promises vague ornament shedding at every step',
   !perf.includes('تخفّف اللعبة الزخارف والظلال وحدها'));

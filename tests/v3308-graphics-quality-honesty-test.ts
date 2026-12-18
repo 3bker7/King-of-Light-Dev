@@ -18,14 +18,14 @@ ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.313 (${GAME_VERSION})`);
 
 const auto = graphicsQualityView('auto', 1);
 ok(auto.manual === false, 'auto is not manual');
-ok(auto.linesAr.join(' ').includes('مش من لحظة بطء واحدة'), 'auto needs sustained slowness, declared');
+ok(auto.linesAr.join(' ').includes('ينزل درجة إن استمر البطء'), 'auto needs sustained slowness, declared');
 ok(auto.linesAr.join(' ').includes('كل المؤثرات شغالة'), 'medium keeps every ornament, declared');
 
 const low = graphicsQualityView('low', 2);
 ok(low.manual === true, 'manual low is pinned');
 const lowText = low.linesAr.join(' ');
 ok(lowText.includes('ثابتة على اختيارك'), 'manual pin declared');
-ok(lowText.includes('الخفيف') && lowText.includes('الظلال أخف — لكنها موجودة'), 'low stops ornaments, shadows remain');
+ok(lowText.includes('المنخفض: يوقف أشعة الشمس') && lowText.includes('الظلال أخف — لكنها موجودة'), 'low stops ornaments, shadows remain');
 const s2 = qualityTierSettings(2);
 ok(!s2.godRays && !s2.weather && s2.shadowMapSize > 0, 'low table really stops ornaments, keeps shadows');
 
@@ -33,9 +33,9 @@ const high = graphicsQualityView('high', 0);
 ok(high.linesAr.join(' ').includes('بأعلى وضوح'), 'high shadows declared');
 for (const v of [auto, low, high]) {
   const t = v.linesAr.join(' ');
-  ok(t.includes('مفيش درجة بتحذف مباني أو سكان أو خامات'), 'floor: nothing deleted');
-  ok(t.includes('مفيش درجة بتلمس اللعب أو الاقتصاد'), 'floor: gameplay/economy untouched');
-  ok(t.includes('الهاتف الضعيف بيبدأ منخفض'), 'weak phone start declared');
+  ok(t.includes('لا درجة تحذف مباني أو سكانًا أو خامات'), 'floor: nothing deleted');
+  ok(t.includes('لا درجة تلمس اللعب أو الاقتصاد'), 'floor: gameplay/economy untouched');
+  ok(t.includes('الضعيف منخفضًا'), 'weak phone start declared');
 }
 ok(initialTierForDevice({ coarsePointer: true, hardwareConcurrency: 4 }) === 2, 'weak phone really starts low');
 ok(initialTierForDevice({ coarsePointer: true, hardwareConcurrency: 8, deviceMemoryGb: 8 }) === 1, 'ordinary phone starts medium');

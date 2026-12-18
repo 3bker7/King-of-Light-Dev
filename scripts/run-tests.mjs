@@ -51,6 +51,8 @@ export const CURATED = [
   'tests/v3885-lore-unified-level-test.ts',
   'tests/v3212-lore-entry-sequence-test.ts',
   'tests/v3904-build-category-search-literal-test.ts',
+  'tests/v3308-graphics-quality-honesty-test.ts',
+  'tests/v3259-low-graphics-real-test.ts',
   'tests/v392-material-chains-test.ts',
   'tests/v3226-audit-security-test.ts',
   'tests/v3226-audit-player-test.ts',
