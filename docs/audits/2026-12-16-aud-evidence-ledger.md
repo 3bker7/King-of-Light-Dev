@@ -939,3 +939,18 @@ arming («جهّز بناء X» / «جهّز بيتًا» and kin). Guard v3981
 (3 fail before: arm button label, first-step buttonAr,
 version; green after 19/19). No economy numbers changed,
 no Firebase publishing.
+
+V3.982 (AUD-11): entry percent/guest-save + absence
+settlement claims re-verified by execution — entry percent
+counts settled units only and a failed unit never raises it
+to 100; guest save is device-only with no cloud copy;
+absence settles locally at return capped at 90 kingdom
+days with excess discarded, never a live server. Face
+defects fixed: the sign-out «continue as guest» button
+declared no device-only save beside itself, now «حفظ الجهاز
+فقط»; the minister card absence line promised uncapped
+«في غيابك المملكة تتحسب زي ما هي», now «غيابك يتسوّى عند
+عودتك، حتى 90 يوم مملكة». Guard v3982 (5 fail before:
+guest button label, bare label, minister cap, uncapped
+line, version; green after). No economy numbers changed,
+no Firebase publishing.

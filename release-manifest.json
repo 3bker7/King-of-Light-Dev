@@ -1,6 +1,6 @@
 {
- "version": "V3.981",
- "digest": "cc7ce0426ed53199e630bdd024c898b60d7edf78bfa312207881a01b7f92bb05",
+ "version": "V3.982",
+ "digest": "228559f4f113ccc3beff8bfd6476bf74eeaadb4717c7d781e2cdf37d8305e3a8",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "717b4671ac2d214fe0011148917c04b7a2642ad95ce7d54bbcf32422a5bd8bac"
+   "sha256": "c899444a40b151e6e3c334247388fd75b47bc0a32b07795fbcd8432cf8c2a46a"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/minister.ts",
-   "sha256": "b5ae2152b9bcf9609e0aead0668bc99c7347f797579e0e8e7d0f08435e4e4ebe"
+   "sha256": "fc5aa688c3f196e6ef8947c8bd2935382b3cab34b08a13f6dc508a786ee37091"
   },
   {
    "path": "src/game/mizanDetectors.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b0291616b45320b7f622c920901a1514842d84986a3dc8436ea88c6bf281510c"
+   "sha256": "b9bc35be0a5e9cd17d157fc6b39468125bf76d9899438a8d9297bd8eb5390d45"
   },
   {
    "path": "src/game/visas.ts",
