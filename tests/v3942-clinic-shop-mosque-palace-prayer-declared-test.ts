@@ -62,6 +62,6 @@ check('no face promises precise religious times',
 check('no face promises manual worshipper choice',
   !inspector.includes('اختيار المصلين') && !mosqueText.includes('اختيار المصلين'));
 
-check('version bumped', GAME_VERSION === 'V3.942', GAME_VERSION);
+check('version bumped', GAME_VERSION >= 'V3.942', GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3942 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

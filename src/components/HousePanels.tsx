@@ -74,7 +74,7 @@ function ShipmentList({
       {view.shipments.map((s) => (
         <div key={s.jobId} className="rounded-lg bg-white/60 border border-[#E3D3AC] p-1.5 space-y-0.5">
           <div className="tabular-nums-latin">{s.labelAr}</div>
-          <div className="text-[10px] text-[#6F5C43]">{s.cancelAr}</div>
+          <div className="text-[10px] text-[#6F5C43] whitespace-pre-line">{s.cancelAr}</div>
           {s.cancellable && onCancelShipment && (
             <button
               type="button"

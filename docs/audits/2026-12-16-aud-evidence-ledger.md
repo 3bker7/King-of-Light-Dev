@@ -324,3 +324,16 @@ religious times; it now declares «مواقيت مملكة تقريبية، مش
 دقيقة» like the mosque card. Guard v3942 (2 fail before: palace
 declaration, version; 11/11 green after); stale version pin in
 v3941 relaxed. No economy numbers changed.
+
+V3.943 (AUD-11): land + warehouse/shop claims verified by
+execution — land purchase pays the exact price from treasury and
+settles to People's Palace, with no named seller and no sale to
+market or land rental, declared since V3.924, pinned; warehouse/
+shop transport is a reserved citizen carrier with no independent
+shipping company and no guaranteed arrival date, declared on the
+face, pinned. Face defect fixed: ShipmentList rendered the
+shipment cancel line without whitespace-pre-line, swallowing its
+explicit break and assembling a 16-word segment past the
+under-12-words law; breaks are now preserved. Guard v3943 (2 fail
+before: cancel breaks, version; 18/18 green after); stale version
+pin in v3942 relaxed. No economy numbers changed.
