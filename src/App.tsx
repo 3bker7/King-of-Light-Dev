@@ -4838,10 +4838,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 {(bulkSummary.blockedIds.length > 0 || bulkSummary.totalPrice > state.gold) && (
                   <p className="text-[11px] font-bold text-[#A83629] leading-snug">
                     {bulkSummary.blockedIds.length > 0
-                      ? `منها ${bulkSummary.blockedIds.length} غير متاحة الآن ولن تُشترى. `
+                      ? `${bulkSummary.blockedIds.length} غير متاحة. `
                       : ''}
                     {bulkSummary.totalPrice > state.gold && bulkSummary.buyableIds.length > 0
-                      ? 'قد لا يكفي مالك للكل — سيُشترى بالترتيب ما\nيمكن شراؤه وسيُعلن ما تعذّر.'
+                      ? 'مالك لا يكفي الكل؛ نشتري بالترتيب ونعلن المتعذر.'
                       : ''}
                   </p>
                 )}
