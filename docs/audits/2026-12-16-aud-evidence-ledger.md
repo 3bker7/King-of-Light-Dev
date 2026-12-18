@@ -925,3 +925,17 @@ cap itself, now declares «سعة المركزي 3000 لكل خامة» beside
 it. Guard v3980 (5 fail before: absolute toast, open-goal
 scope, objective scope, limits cap, version; green after).
 No economy numbers changed, no Firebase publishing.
+
+V3.981 (AUD-11): advisor/alert press + visit broadcast
+claims re-verified by execution — an advisor arm_theme
+press only arms the build tool or opens the build menu with
+the named reason (no build dispatch), alert routes route
+only, and visit movement is a local simulation on published
+land with an absent owner shown as the last published
+picture, never a live broadcast. Face defect fixed: the
+standalone advisor build button and the first-step buttons
+promised building on press («ابنِ X»), now they declare
+arming («جهّز بناء X» / «جهّز بيتًا» and kin). Guard v3981
+(3 fail before: arm button label, first-step buttonAr,
+version; green after 19/19). No economy numbers changed,
+no Firebase publishing.

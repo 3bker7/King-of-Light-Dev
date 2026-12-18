@@ -205,7 +205,7 @@ function getActionButtonLabel(action: AdvisorAction): string {
   switch (action.type) {
     case 'arm_theme': {
       const name = nameOrFallbackAr(STRINGS.themes[action.themeId]?.name, 'theme');
-      return `ابنِ ${name}`;
+      return `جهّز بناء ${name}`;
     }
     case 'open_bourse':
       return 'افتح البورصة';

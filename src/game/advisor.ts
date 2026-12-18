@@ -507,7 +507,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       id: 'housing',
       titleAr: 'ابدأ من هنا: ابنِ بيتًا',
       reasonAr: `فيه ${homeless} من الناس بلا سكن — البيت هو أول خطوة.`,
-      buttonAr: 'ابنِ بيتًا',
+      buttonAr: 'جهّز بيتًا',
       action: { type: 'arm_theme', themeId: 'house' },
     });
   }
@@ -517,7 +517,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       id: 'water',
       titleAr: 'ابدأ من هنا: ابنِ بئرًا',
       reasonAr: `الماء يكفي ${Math.max(0, Math.floor(waterDays))} يوم — ابنِ بئرًا.`,
-      buttonAr: 'ابنِ بئرًا',
+      buttonAr: 'جهّز بئرًا',
       action: { type: 'arm_theme', themeId: 'well' },
     });
   }
@@ -527,7 +527,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       id: 'food_source',
       titleAr: 'ابدأ من هنا: ابنِ مزرعة',
       reasonAr: 'لا مصدر طعام بعد.\nالمزرعة أول خطوة عشان الناس تأكل.',
-      buttonAr: 'ابنِ مزرعة',
+      buttonAr: 'جهّز مزرعة',
       action: { type: 'arm_theme', themeId: 'farm' },
     });
   }
@@ -548,7 +548,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       id: 'food_stock',
       titleAr: 'ابدأ من هنا: زوّد الأكل',
       reasonAr: `الأكل يكفي ${Math.max(0, foodDays)} يوم — ابنِ مزرعة.`,
-      buttonAr: 'ابنِ مزرعة',
+      buttonAr: 'جهّز مزرعة',
       action: { type: 'arm_theme', themeId: 'farm' },
     });
   }
@@ -558,7 +558,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       id: 'jobs',
       titleAr: 'ابدأ من هنا: افتح شغلًا جديدًا',
       reasonAr: `فيه ${unemployed} عاطل عن الشغل — محل جديد يفتح مكان عمل.`,
-      buttonAr: 'ابنِ محلًا',
+      buttonAr: 'جهّز محلًا',
       action: { type: 'arm_theme', themeId: 'shop' },
     });
   }
