@@ -144,7 +144,7 @@ export function BoursePanel({
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="space-y-0.5">
-          <p className="text-[11px] leading-relaxed text-[#6F5C43]">
+          <p className="text-[11px] leading-relaxed text-[#6F5C43] whitespace-pre-line">
             {isWorldBourse ? STRINGS.bourse.subtitleWorld : STRINGS.bourse.subtitle}
           </p>
           <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#2B2118] bg-[#F4E7C8] border border-[#D8BE86] rounded-lg px-2 py-0.5 tabular-nums-latin">
@@ -161,7 +161,7 @@ export function BoursePanel({
             </p>
           )}
           {isWorldBourse && (
-            <p className="text-[10px] font-bold text-[#14524A]">
+            <p className="text-[10px] font-bold text-[#14524A] whitespace-pre-line">
               {SHARED_BOURSE_CLOSED_AR}
             </p>
           )}
