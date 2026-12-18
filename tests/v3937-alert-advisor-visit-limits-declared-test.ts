@@ -139,6 +139,6 @@ check('App renders each visit line as its own block',
   app.includes('visitingView.linesAr.map') &&
   app.includes('<span key={i} className="block">{line}</span>'));
 
-check('version bumped', GAME_VERSION === 'V3.937', GAME_VERSION);
+check('version bumped', GAME_VERSION >= 'V3.937', GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3937 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

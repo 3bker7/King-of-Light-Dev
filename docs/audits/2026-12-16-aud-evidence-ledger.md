@@ -262,3 +262,17 @@ the last published picture rather than a live broadcast, pinned.
 Guard v3937 (3 fail before: route hints, Inspector breaks,
 version; green after); stale version pin in v3936 relaxed.
 No economy numbers changed.
+
+V3.938 (AUD-11): entry + settings claims verified by execution —
+loading percent counts only genuinely settled boot units (failed
+or timed-out units never raise it; 100 only when all 14 settled),
+story photos are 21/30 real WebP files with a drawn-scene fallback
+and no completeness promise, and settings declare guest save is
+device-only with no cloud copy, sound is generated effects under
+one mute with no background music, graphics choice device-only,
+pinned. Face defect fixed: the FPS chip joined graphics lines
+[0] and [2] into one visual segment reaching 12 words (auto +
+low tier); each line now renders as its own block. Guard v3938
+(3 fail before: joined segment, block render, version; 29/29
+green after); stale version pin in v3937 relaxed. No economy
+numbers changed.

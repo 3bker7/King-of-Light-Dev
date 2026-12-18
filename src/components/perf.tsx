@@ -433,8 +433,8 @@ export function FpsChip({
             {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
           </div>
           <div className="px-2 pb-1 text-[10px] font-bold text-[#A7D8CE]/80 leading-snug">
-            {graphicsQualityView(qualityMode, effectiveTier).linesAr[0]}{' '}
-            {graphicsQualityView(qualityMode, effectiveTier).linesAr[2]}
+            <span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[0]}</span>
+            <span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[2]}</span>
           </div>
           {modes.map((mode) => {
             const isActive = qualityMode === mode;
