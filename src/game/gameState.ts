@@ -7968,7 +7968,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // announced; deferring twice answers instead of silence.
       if (pg.readyClaim) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast(`جائزة هدفك الشخصي جاهزة (${pg.chosen?.labelAr ?? 'هدفك الحالي'}) — استلمها الأول، التأجيل مش هيضيّعها`, 'warning', undefined, 'personal-goal-refusal'),
+          createToast(`جائزة هدفك الشخصي جاهزة (${pg.chosen?.labelAr ?? 'هدفك الحالي'}) —\nاستلمها الأول، التأجيل مش هيضيّعها`, 'warning', undefined, 'personal-goal-refusal'),
         ]) };
       }
       if (!pg.chosen && pg.deferred) {

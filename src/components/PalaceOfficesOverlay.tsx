@@ -1608,9 +1608,9 @@ export function PalaceOfficesOverlay({
                             )
                           )}
                           {grave && (
-                            <div className="text-[10px] font-bold text-[#5E5142] tabular-nums-latin">
+                            <div className="text-[10px] font-bold text-[#5E5142] tabular-nums-latin whitespace-pre-line">
                               {grave.cubeId !== null
-                                ? `مدفون في المقبرة — قبر رقم ${(grave.slot ?? 0) + 1}${grave.visits > 0 ? ` · زاره أهله ${grave.visits} مرة` : ''}`
+                                ? `مدفون في المقبرة — قبر رقم ${(grave.slot ?? 0) + 1}${grave.visits > 0 ? ` ·\nزاره أهله ${grave.visits} مرة` : ''}`
                                 : 'بانتظار قطعة مقبرة للدفن'}
                             </div>
                           )}

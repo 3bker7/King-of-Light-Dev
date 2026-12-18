@@ -585,3 +585,20 @@ preserved. Guard v3960 (7 fail before: claim wording,
 intro wording, whole-kingdom promise, applied label, coin
 row assembly, coin breaks, version; green after). No
 economy numbers changed.
+
+V3.961 (AUD-11): goal claim / daily login + civil registry
+claims re-verified by execution — goal reward treasury cost
+is exactly zero (game grant), completion alone does not pay
+and the face declares the manual «استلم الجائزة» press and
+no treasury deduction, pinned; daily-login recording is
+local on the device and the face declares it is not server
+presence proof, pinned; deceased monthsWorked is always
+written 0, never displayed, and no face promises a
+historical work record, service years or work months,
+pinned. Face defects fixed: the personal-goal defer
+refusal toast assembled a 14+ word segment with the goal
+label, now split; the eternal-record grave line assembled
+a 12-word segment when visits exist, now split with breaks
+preserved. Guard v3961 (4 fail before: defer toast, grave
+break, grave display, version; green after). No economy
+numbers changed.
