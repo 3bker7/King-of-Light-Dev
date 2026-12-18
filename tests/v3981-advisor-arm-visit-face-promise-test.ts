@@ -87,7 +87,7 @@ check('alert route hints promise no press repair',
 const visit = visitKingdomPublishedSimulationView(null, {});
 const visitText = visit.linesAr.join('\n');
 check('visit declares movement is visit simulation',
-  visitText.includes('حركة السكان محاكاة زيارة'), visitText);
+  visitText.includes('حركة السكان للعرض في الزيارة'), visitText);
 check('visit declares not owner live coordinates',
   visitText.includes('وليست إحداثياتهم الحية عند صاحبهم'));
 check('visit declares absent owner is last published picture',
@@ -100,7 +100,7 @@ const now = Date.UTC(2026, 11, 18, 12);
 const present = presenceStatusAr(now - 60_000, now);
 check('present label declares movement stays simulation',
   present.live === true
-    && present.labelAr.includes('الحركة محاكاة زيارة')
+    && present.labelAr.includes('الحركة للعرض في الزيارة')
     && !present.labelAr.includes('زيارة حية'), present.labelAr);
 const absent = presenceStatusAr(now - 3 * 3_600_000, now);
 check('absent label declares last published picture, no broadcast',

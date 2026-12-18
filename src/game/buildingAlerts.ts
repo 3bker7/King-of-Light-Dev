@@ -199,7 +199,7 @@ export function alertRoutes(
     case 'shortage':
       if (res) return [
         go,
-        { id: 'build', labelAr: `بناء مصدر ${resAr}`, hintAr: 'يجهز المنتج بقائمة البناء، مش بيبنيه فورًا', resource: res },
+        { id: 'build', labelAr: `جهّز بناء مصدر ${resAr}`, hintAr: 'يجهز المنتج بقائمة البناء، مش بيبنيه فورًا', resource: res },
         bourseLocked
           ? { id: 'bourse', labelAr: 'شراء من البورصة — مقفول', hintAr: `${bourseLockReasonAr}\nفالشراء الفوري مش متاح لسه؛\nابنِ المصدر أو انشر طلب شراء`, lockedReasonAr: bourseLockReasonAr }
           : { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} فورًا للمخزن المركزي بسعر البورصة،\nولسه وصوله للمبنى على النقل أو المحل`, resource: res, quantity: qty },
@@ -209,7 +209,7 @@ export function alertRoutes(
         go,
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس، مش بيصلح التوقف بنفسه' },
         openBourse('بيفتح البورصة للأسعار بس، الشراء قرارك'),
-        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير إرسال أو تسليم مضمون' },
+        { id: 'embassy', labelAr: 'السفارات الثنائية', hintAr: 'بيفتح السفارات بس، من غير إرسال أو تسليم مضمون' },
       ];
     case 'unstaffed':
       // Residents cannot be bought — housing, jobs and advice only.
@@ -224,7 +224,7 @@ export function alertRoutes(
         go,
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة صاحب المشروع؛ صيانته من ماله هو مش من خزينتك' },
         openBourse('أسعار بس، مش بيدفع صيانة صاحب المشروع'),
-        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير دفع أو تسليم مضمون' },
+        { id: 'embassy', labelAr: 'السفارات الثنائية', hintAr: 'بيفتح السفارات بس، من غير دفع أو تسليم مضمون' },
       ];
       return [
         go,
@@ -237,14 +237,14 @@ export function alertRoutes(
         go,
         { id: 'advisor', labelAr: 'قرار الاستثمار', hintAr: 'القرار نفسه من المستشار: قبول أو رفض' },
         { id: 'build', labelAr: 'بناء المشروع بنفسك', hintAr: 'يجهز المشروع، مش بيقبل الطلب ولا يلغيه', themeId: alert.themeId ?? undefined },
-        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير مساعدة مضمونة' },
+        { id: 'embassy', labelAr: 'السفارات الثنائية', hintAr: 'بيفتح السفارات بس، من غير مساعدة مضمونة' },
       ];
     case 'project_waiting':
       return [
         go,
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس؛ البناء على صاحب المشروع شهريًا' },
         openBourse('بيفتح البورصة للأسعار بس، مش بيدفع لصاحب المشروع'),
-        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير مساعدة مضمونة' },
+        { id: 'embassy', labelAr: 'السفارات الثنائية', hintAr: 'بيفتح السفارات بس، من غير مساعدة مضمونة' },
       ];
   }
 }

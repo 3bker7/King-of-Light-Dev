@@ -1360,3 +1360,17 @@ in the save); building card capacity rows showed warehouse
 capacity with no central-cap limit beside it (now declared).
 Guard v31009 (6 fail before incl. version stamp, green after
 16/16). No economy numbers changed, no Firebase publishing.
+V3.1010 (AUD-11): Instinct away-modal word + alert/visit +
+guest/loading claims pinned by execution — alert/advice press
+routes only, never builds, pays or repairs; visit movement is
+display-only in the visit, never a live broadcast; guest save
+is device-only; loading percent counts settled units only, a
+failed unit keeps it below 100. Face defects fixed: away
+modal used the technical word for documented time (now plain
+confirmed-from-outside-the-device wording), visit presence
+label said visit simulation (now display in the visit), an
+alert route promised alliance and embassies (now bilateral
+embassies), and a shortage route promised building a source
+(now arms building the source). Guard v31010 (7 fail before
+incl. version stamp, green after 14/14). No economy numbers
+changed, no Firebase publishing.

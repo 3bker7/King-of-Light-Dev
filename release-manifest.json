@@ -1,6 +1,6 @@
 {
- "version": "V3.1009",
- "digest": "e1ccabf00482a1f85b43dd1cf2dae54ec9bca18bd90bd3b6784333e1631b9109",
+ "version": "V3.1010",
+ "digest": "06ff2dc668ab4602bd0290e6d1a399451571e5504be97b177ff092377cab5e03",
  "files": [
   {
    "path": "index.html",
@@ -688,7 +688,7 @@
   },
   {
    "path": "src/game/absenceClock.ts",
-   "sha256": "b54687652f343e67090083faa38eb85b9233dfd7faae21a87d1e9725f27dfe50"
+   "sha256": "886fc0b22dc2603114b270694b79fb7a6fb0bde974021a2bdbfd845ec26d351f"
   },
   {
    "path": "src/game/absenceProduction.ts",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "5b2a34eda5751f8f0d2771b309e10d5a7340336a14b977ed4145bd18d4d4ce91"
+   "sha256": "7674b2e76168d56b40e0612cf21991855551cb032cde829a596981d2d7d617bb"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "b54be36e3d72b0b69e6f8f661555157bafda507feae1233d3807c714cb4f1434"
+   "sha256": "32a4bb6c5b531948e329d32b7f195e7e250cdf56bb61dd076593931010387e71"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7d6cd330989c7dd88dea8ce2e5598bb1973437dca8cf512cba04300daec54e61"
+   "sha256": "524df07f5811948744b7fc4e0ba7d6ff6984567b083ab0f548c5a2e02d118844"
   },
   {
    "path": "src/game/visas.ts",
@@ -1564,7 +1564,7 @@
   },
   {
    "path": "src/net/worldTypes.ts",
-   "sha256": "6f8b84de2778238bf095858e9dec199c5ddb0a1844259693bf8a64d68ada39a3"
+   "sha256": "13b5996dc21a647b7d928e3df03ed36497b26065a0b3990864da9881380b4135"
   },
   {
    "path": "src/net/worldVisas.ts",

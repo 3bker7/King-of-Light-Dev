@@ -309,7 +309,7 @@ export function presenceStatusAr(
   if (ageMs >= -60_000 && ageMs <= PRESENCE_LIVE_WINDOW_MS) {
     return {
       live: true,
-      labelAr: 'صاحبها حاضر الآن، نشره يصل الزيارة\nوالحركة محاكاة زيارة، مش بثًا حيًا',
+      labelAr: 'صاحبها حاضر الآن، نشره يصل الزيارة\nوالحركة للعرض في الزيارة، مش بثًا حيًا',
     };
   }
   const minutes = Math.max(1, Math.floor(Math.abs(ageMs) / 60_000));

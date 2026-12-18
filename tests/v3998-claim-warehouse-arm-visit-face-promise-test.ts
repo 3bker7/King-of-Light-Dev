@@ -39,7 +39,7 @@ const cv = claimPressFundingSpendView(
   Date.UTC(2026, 11, 18, 12));
 check('face declares claim record local, no server proof',
   cv.linesAr.some((l) => l.includes('سجل الاستلام محلي في حفظك'))
-  && cv.linesAr.some((l) => l.includes('مش إثبات خادمي ضد التلاعب')),
+  && cv.linesAr.some((l) => l.includes('مش إثبات رسمي ضد التلاعب')),
   cv.linesAr.join(' | '));
 check('no claim line promises server protection',
   !cv.linesAr.some((l) => /حماية خادم|محمي خادمي|يمنع التلاعب/.test(l)));
@@ -95,7 +95,7 @@ check('producer/fax handlers arm or open menu, no build dispatch',
 const visit = visitKingdomPublishedSimulationView(null, {});
 const visitText = visit.linesAr.join('\n');
 check('visit declares movement is visit simulation',
-  visitText.includes('حركة السكان محاكاة زيارة'), visitText);
+  visitText.includes('حركة السكان للعرض في الزيارة'), visitText);
 check('visit declares not a live broadcast from owner kingdom',
   visitText.includes('مش بثًا حيًا من مملكته'), visitText);
 

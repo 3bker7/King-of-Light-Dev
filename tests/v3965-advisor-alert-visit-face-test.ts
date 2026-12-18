@@ -73,7 +73,7 @@ check('satisfaction chip label names cause and route',
 const visit = visitKingdomPublishedSimulationView(null, {});
 const visitText = visit.linesAr.join('\n');
 check('visit declares movement is visit simulation',
-  visitText.includes('حركة السكان محاكاة زيارة'), visitText);
+  visitText.includes('حركة السكان للعرض في الزيارة'), visitText);
 check('visit declares not owner live coordinates',
   visitText.includes('وليست إحداثياتهم الحية عند صاحبهم'));
 check('visit declares absent owner is last published picture',
@@ -90,7 +90,7 @@ check('recent presence still counts present', present.live === true);
 check('present label does not call the visit live',
   !present.labelAr.includes('زيارة حية'), present.labelAr);
 check('present label declares movement stays simulation',
-  present.labelAr.includes('الحركة محاكاة زيارة'), present.labelAr);
+  present.labelAr.includes('الحركة للعرض في الزيارة'), present.labelAr);
 check('present label segments under 12 words',
   present.labelAr.split('\n').every((s) => words(s) < 12),
   present.labelAr);

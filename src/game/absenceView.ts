@@ -67,12 +67,12 @@ export function absenceTimeShieldSettlementView(
 
   const timeLine = absence
     ? `الزمن: ${absence.declarationAr}\nغيبتك بتتحسب عند عودتك بترتيب الأيام\nوالشهور، مش شغالة وانت قافل اللعبة،\nوساعة الجهاز لوحدها ما تمنحش أي مدة.`
-    : 'الزمن: مصدر وقت الغيبة دي غير معروف في التقرير\nده، فمش هنسميها موثقة من عندنا.';
+    : 'الزمن: مصدر وقت الغيبة دي غير معروف في التقرير\nده، فمش هنسميها مؤكدة من عندنا.';
   const capLine =
     settledSeconds <= 0
       ? 'المدة المحسوبة: صفر، فمفيش إنتاج ولا أجور ولا تسويات\nاتمنحت عن المدة دي.'
       : capped
-        ? `المدة: الغيبة الموثقة ${formatDurationArabic(rawSeconds)} ،\nواتسوّى منها ${capDays} يوم مملكة كحد أقصى معلن.\nالزيادة ${formatDurationArabic(excessSeconds)} ما اتسوّتش خالص:\nلا إنتاج ولا أجور ولا أحداث عنها،\nومش محفوظة لتسوية جاية.`
+        ? `المدة: الغيبة المؤكدة ${formatDurationArabic(rawSeconds)} ،\nواتسوّى منها ${capDays} يوم مملكة كحد أقصى معلن.\nالزيادة ${formatDurationArabic(excessSeconds)} ما اتسوّتش خالص:\nلا إنتاج ولا أجور ولا أحداث عنها،\nومش محفوظة لتسوية جاية.`
         : `المدة المحسوبة: ${formatDurationArabic(settledSeconds)} كلها اتسوّت،\nوحد الغياب المعلن ${capDays} يوم مملكة ما اتجاوزش في\nالغيبة دي.`;
   const settlementLine = absence
     ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)} ،\nوتسويات يومية ${absence.dailySettlements} وشهرية ${absence.monthlySettlements} بترتيبها الزمني،\nمش رقم ثابت مضروب في الأيام.\nالإنتاج ما وقفش بعد 12 ساعة،\nوأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
