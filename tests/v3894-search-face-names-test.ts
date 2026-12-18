@@ -1,5 +1,5 @@
 // V3.894 — exact face titles «سجل الذهب — حركة ورصيد وسبب»
-// (gold panel), «النجوم — حساب وثقة ونفوذ» (stars panel),
+// (gold panel), «النجوم — تقييم، والسمعة لوحدها» (stars panel),
 // «رضا الناس: ليه؟ وإزاي تصلحه؟» (satisfaction panel),
 // «بيت حزم المظهر المستقل» (diamond store) and
 // «أخبار المطوّر — تحديثات اللعبة» (notifications) are on the
@@ -18,7 +18,7 @@ const find = (q: string, menuId: string) => searchEverything(q)
 
 for (const [q, menuId] of [
   ['سجل الذهب — حركة ورصيد وسبب', 'gold'],
-  ['النجوم — حساب وثقة ونفوذ', 'stars'],
+  ['النجوم — تقييم، والسمعة لوحدها', 'stars'],
   ['رضا الناس: ليه؟ وإزاي تصلحه؟', 'satisfaction'],
   ['بيت حزم المظهر المستقل', 'designs'],
   ['أخبار المطوّر — تحديثات اللعبة', 'notifications'],
@@ -38,7 +38,7 @@ const face = (p: string, text: string) => check(
   readFileSync(new URL(p, import.meta.url), 'utf8').includes(text),
   `«${text}» is on the face`);
 face('../src/components/HudDetailsPanel.tsx', 'سجل الذهب — حركة ورصيد وسبب');
-face('../src/components/HudDetailsPanel.tsx', 'النجوم — حساب وثقة ونفوذ');
+face('../src/components/HudDetailsPanel.tsx', 'النجوم — تقييم، والسمعة لوحدها');
 face('../src/components/HudDetailsPanel.tsx', 'رضا الناس: ليه؟ وإزاي تصلحه؟');
 face('../src/components/DesignsStoreOverlay.tsx', 'بيت حزم المظهر المستقل');
 face('../src/components/DevNewsPanel.tsx', 'أخبار المطوّر — تحديثات اللعبة');

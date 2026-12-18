@@ -68,7 +68,7 @@ export function normalizeSearchText(s: string): string {
 // «الأكل والمية — مخزون واستهلاك وجوع»/«سجل الأنصبة — ملكية
 // التركات المشتركة» returned nothing — full-title keys added.
 // V3.894: exact face titles «سجل الذهب — حركة ورصيد وسبب»/
-// «النجوم — حساب وثقة ونفوذ»/«رضا الناس: ليه؟ وإزاي تصلحه؟»/
+// «النجوم — تقييم، والسمعة لوحدها»/«رضا الناس: ليه؟ وإزاي تصلحه؟»/
 // «بيت حزم المظهر المستقل»/«أخبار المطوّر — تحديثات اللعبة»
 // returned nothing — full-title keys added.
 // V3.893: exact face names «أثر التحالف وقواعد السفارات»/
@@ -105,7 +105,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'gold', labelAr: 'سجل الذهب', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold سجل الذهب — حركة ورصيد وسبب' },
   { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people السجل المدني — مواطن وعيلة وعمل السكان — مسجل وظاهر وانتقال' },
   { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة رضا الناس: ليه؟ وإزاي تصلحه؟ الرضا والهجرة — سبب وحل الأكل والمية — مخزون واستهلاك وجوع' },
-  { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation النجوم — حساب وثقة ونفوذ' },
+  { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation النجوم — تقييم، والسمعة لوحدها حساب وثقة ونفوذ' },
   // V3.880: exact face names search still could not find — advisor
   // briefing tab, palace offices title, build list title. Labels
   // match each home's own title; press opens that home.

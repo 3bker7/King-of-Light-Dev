@@ -140,6 +140,7 @@ export const CURATED = [
   'tests/v3994-weather-pack-diamond-coin-face-promise-test.ts',
   'tests/v3995-search-existing-bakery-absence-face-test.ts',
   'tests/v3996-monthly-card-registry-face-promise-test.ts',
+  'tests/v3997-thirst-shield-stars-title-face-promise-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

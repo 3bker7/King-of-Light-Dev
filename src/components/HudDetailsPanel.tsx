@@ -26,7 +26,7 @@ const TITLES: Record<HudDetailKind, string> = {
   gold: 'سجل الذهب — حركة ورصيد وسبب',
   population: 'لوحة السكان',
   satisfaction: 'رضا الناس: ليه؟ وإزاي تصلحه؟',
-  stars: 'النجوم — حساب وثقة ونفوذ',
+  stars: 'النجوم — تقييم، والسمعة لوحدها',
 };
 
 /**

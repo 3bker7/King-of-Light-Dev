@@ -109,6 +109,8 @@ check('level lines segments under 12 words',
   lv.linesAr.every((l) => words(l) < 12),
   lv.linesAr.filter((l) => words(l) >= 12).join(' | '));
 
-check('version bumped', GAME_VERSION === 'V3.979', GAME_VERSION);
+const [vmaj, vmin] = GAME_VERSION.replace('V', '').split('.').map(Number);
+check('version at least V3.979',
+  vmaj > 3 || (vmaj === 3 && vmin >= 979), GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3979 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

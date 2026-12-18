@@ -1,6 +1,6 @@
 {
- "version": "V3.996",
- "digest": "98004ec0ce77cc571f11b6a80c10583e3fc7d6473106b493ff23fde8113118f7",
+ "version": "V3.997",
+ "digest": "aab067d75a56003b6644230cc6e3f667e42e81e0c77b74fe547666026d995e06",
  "files": [
   {
    "path": "index.html",
@@ -564,7 +564,7 @@
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
-   "sha256": "fb8d05d02a6e3bc6fb81aef438d59799d3d6f3082cae2ac9c3787cdd666ff48e"
+   "sha256": "3762778c1ebb7e54d18da2d4e46a46bb41ec7ad098bdb8fdfff23ae577414fce"
   },
   {
    "path": "src/components/Inspector.tsx",
@@ -832,7 +832,7 @@
   },
   {
    "path": "src/game/dailyBond.ts",
-   "sha256": "34a5d7715ce42576688bb07a5679468d80bd2e02616465ffacab3a0f63042079"
+   "sha256": "01a1ff2e500bd6ffa2f97315a0c91059f9c394145d8a8225c6adcad328037f2a"
   },
   {
    "path": "src/game/dailyMatching.ts",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "5a9273701693700d102bbfd20ca6621c41860bdb040b24525115931f9e6b8b66"
+   "sha256": "2a1e7f6620f9e870659b8e46c6c0fdf1840189cbd81a29a8e8b3e27ac044f5fc"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "16321e4ea35fedb1b90702050db17d8805dcad16c93a9e0aa380a5b0aaa4bd29"
+   "sha256": "0dba397bc3cf8e21b182f4ba800667db4cb7c06c7effe6de87986d38dd2b9a03"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a6ba509fec3ebce5832e770529b7137cfbda9972ff54bc4def3932ba6ae9878d"
+   "sha256": "523979c5b4548730e961120ca070320a158704f1b87c612aebb6c8e36748f3fe"
   },
   {
    "path": "src/game/visas.ts",

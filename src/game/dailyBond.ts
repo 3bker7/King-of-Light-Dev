@@ -78,7 +78,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const shielded = (state.absenceShieldUntilDay ?? 0) >= state.day;
   const returnSummaryAr = [
     shielded
-      ? `ملخص عودة: درع انشقاق الغياب قائم حتى يوم ${state.absenceShieldUntilDay}\n— لا عقوبة غياب ولا مصادرة`
+      ? `ملخص عودة: درع انشقاق الغياب قائم حتى يوم ${state.absenceShieldUntilDay}\n— لا عقوبة غياب ولا مصادرة،\nبس ما بيمنعش الوفيات والمرض والجوع`
       : 'ملخص عودة: العالم يتحرك بقراراتك وناسه، بلا عقوبة غياب',
     due.length
       ? `قرار يهم الآن: ${due.length} عقد مستحق أوله مع ${nameOf(state, due[0].counterpartyCitizenId)}`

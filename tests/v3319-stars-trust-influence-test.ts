@@ -98,7 +98,7 @@ ok(
 
 // Panel wiring: title and lines come from the one view.
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
-ok(panel.includes('النجوم — حساب وثقة ونفوذ'), 'panel title names calculation/trust/influence');
+ok(panel.includes('النجوم — تقييم، والسمعة لوحدها'), 'panel title names calculation/trust/influence');
 ok(panel.includes('starsTrustInfluenceView(state)'), 'panel reads the one view');
 ok(panel.includes('view.linesAr.map'), 'panel renders the view lines');
 

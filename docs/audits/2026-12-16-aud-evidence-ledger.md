@@ -1178,3 +1178,19 @@ declaration beside them — now declare lifetime work duration
 unrecorded / last job only. Guard v3996 (7 fail before,
 green after 15/15). No economy numbers changed, no Firebase
 publishing.
+
+V3.997 (AUD-11): thirst/shield + stars/level claims
+re-verified by execution — thirst is kingdom-level (daily
+draw floor(population/2) through a standing well, no
+per-citizen thirst record, face declares it); absence
+shield freezes defection only; stars are a displayed rating
+only, reputation separate; huge XP grant raises exactly one
+level, surplus retained, no building above level 2. Face
+defects fixed: satisfaction/migration shield paragraph and
+daily-bond return summary promised the freeze / no absence
+punishment with no limit beside them — now declare it does
+not prevent deaths, disease or hunger; stars panel title
+promised trust/influence for the stars — now «النجوم —
+تقييم، والسمعة لوحدها», search keys keep literal title.
+Guard v3997 (6 fail before, green after 17/17). No economy
+numbers changed, no Firebase publishing.
