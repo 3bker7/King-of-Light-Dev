@@ -66,7 +66,7 @@ ok(clothing.linesAr.every((l) => wordCount(l) < 12),
 
 const food = citizenFoodNeedVarietyEffectView(fresh as never);
 ok(
-  food.linesAr.includes('كل أسرة بتاكل من مخزونها بس') ||
+  food.linesAr.includes('مخزون أسرة تانية مش بيتحسب لها') ||
     food.linesAr.includes('كل أسرة من مخزونها هي بس'),
   'food face declares each family eats only its own stock', food.linesAr,
 );

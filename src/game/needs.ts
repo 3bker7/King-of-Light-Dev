@@ -1022,7 +1022,11 @@ export function citizenFoodNeedVarietyEffectView(
           `من ${warehouseTypes} أنواع واصل للناس`,
           `مخزون بيوت الناس ${pantryTotal} وحدة`,
           `عند ${pantryHouseholds} أسرة`,
-          'كل أسرة بتاكل من مخزونها بس',
+          // V3.973: the remainder above comes from the kingdom
+          // warehouse when a source operates, so own-stock-only
+          // contradicted it; what stays true is another family's
+          // pantry is never counted for this one.
+          'مخزون أسرة تانية مش بيتحسب لها',
         ]
       : [
           'مفيش مصدر أكل شغال بطاقمه',

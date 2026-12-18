@@ -77,7 +77,7 @@ check('shoes line breaks preserved in render',
 // Food: household stock only, no meal record / calories.
 const food = citizenFoodNeedVarietyEffectView(fresh as never);
 check('food declares household stock only',
-  food.linesAr.some((l) => l.includes('مخزونها')) &&
+  food.linesAr.includes('مخزون أسرة تانية مش بيتحسب لها') &&
   food.linesAr.includes('مش سجل وجبة أكلها بنفسه'),
   food.linesAr.join(' | '));
 check('no calories promise on food face',

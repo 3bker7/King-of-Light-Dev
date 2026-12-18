@@ -789,3 +789,21 @@ qualifier, now «الشراء شهريًا بشروطه، من محل مخزّن
 Guard v3972 (5 fail before: two alert hints, two shoes
 lines, version; green after 17/17). No economy numbers
 changed, no Firebase publishing.
+
+V3.973 (AUD-11): citizen-food + saving/arrears claims
+re-verified by execution — a rich family's pantry is not
+raided for a poor family, and the face declares no
+individual meal record and no calories, pinned; saving is
+a protected reserve inside the citizen's own wealth with
+no separate bank account or return, and crown arrears are
+one aggregate pool, never a per-worker recorded debt,
+pinned. Face defects fixed: with an operating food source
+the food view declared the remainder comes from the kingdom
+warehouse and in the same breath «كل أسرة بتاكل من
+مخزونها بس», now «مخزون أسرة تانية مش بيتحسب لها»; the
+advisor briefing ordered «سدّدها» for wage arrears
+although its action is none and arrears settle with
+payroll, now «تتسوى مع الرواتب». Guard v3973 (3 fail
+before: food contradiction, advisor manual-pay order,
+version; green after 17/17). No economy numbers changed,
+no Firebase publishing.

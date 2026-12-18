@@ -44,7 +44,7 @@ check('poor family gets nothing from rich pantry', !after[1].foodPantry?.bread);
 // Food face: household-only declared, no meal/calorie promise.
 const food = citizenFoodNeedVarietyEffectView(fresh as never);
 check('food face declares own-stock only',
-  food.linesAr.includes('كل أسرة بتاكل من مخزونها بس') ||
+  food.linesAr.includes('مخزون أسرة تانية مش بيتحسب لها') ||
     food.linesAr.includes('كل أسرة من مخزونها هي بس'),
   food.linesAr.join(' | '));
 check('food face declares no individual meal record',

@@ -1239,7 +1239,9 @@ export function computeAdvisorBriefing(
       textAr:
         input.arrears >= 500
           ? `متأخرات رواتب ${input.arrears} ذهب تخفض الرضا شهريًا.`
-          : `متأخرات رواتب ${input.arrears} ذهب — سدّدها ليرتفع الرضا.`,
+          // V3.973: wage arrears settle with payroll; there is
+          // no manual payment to order (action is none).
+          : `متأخرات رواتب ${input.arrears} ذهب — تتسوى مع الرواتب.`,
       action: { type: 'none' },
     });
   }
