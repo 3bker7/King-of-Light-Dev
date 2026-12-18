@@ -73,6 +73,24 @@ export const CLASS_LABELS_AR: Record<CitizenClassId, string> = {
 
 export const CLASS_HISTORY_CAP = 12;
 
+/**
+ * V3.821: eternal-register class journey as short visual lines.
+ * Joining up to CLASS_HISTORY_CAP transitions with ' ← ' ran past
+ * احمد's 2026-12-17 under-12-words law; title and each transition
+ * now stand on their own line, order preserved, empty invents none.
+ */
+export function classJourneyLinesAr(
+  history: readonly ClassTransition[]
+): string[] {
+  if (history.length === 0) return [];
+  return [
+    'رحلته بين الطبقات:',
+    ...history.map((t, i) =>
+      i === 0 ? CLASS_LABELS_AR[t.classId] : `← ${CLASS_LABELS_AR[t.classId]}`
+    ),
+  ];
+}
+
 /** Score = wealth + 3 months of income + business capital + dress signal. */
 export const CLASS_SCORE_INCOME_MONTHS = 3;
 /** Legacy flat capital per business — superseded V3.67 by real

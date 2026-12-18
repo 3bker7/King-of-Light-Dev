@@ -43,7 +43,7 @@ import {
   MAX_ETERNAL_DISPLAY_ROWS,
   resolveDeceasedFamilyForCitizen,
 } from '../game/mortality';
-import { CLASS_LABELS_AR } from '../game/classes';
+import { CLASS_LABELS_AR, classJourneyLinesAr } from '../game/classes';
 import { recordedOriginLineAr } from '../game/citizenOrigin';
 import { opinionBandAr, TRAIT_LABELS_AR } from '../game/personality';
 import { STRINGS } from '../game/strings';
@@ -1667,10 +1667,9 @@ export function PalaceOfficesOverlay({
                                   )}
                                   {rec.lifeSummary.classHistory.length > 0 && (
                                     <div className="text-[10px] font-bold text-[#4F3F2B] tabular-nums-latin">
-                                      رحلته بين الطبقات:{' '}
-                                      {rec.lifeSummary.classHistory
-                                        .map((t) => CLASS_LABELS_AR[t.classId])
-                                        .join(' ← ')}
+                                      {classJourneyLinesAr(rec.lifeSummary.classHistory).map((line, i) => (
+                                        <span key={i} className="block">{line}</span>
+                                      ))}
                                     </div>
                                   )}
                                   <div className="text-[10px] font-bold text-[#4F3F2B] tabular-nums-latin">
