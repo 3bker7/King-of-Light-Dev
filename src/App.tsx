@@ -4159,7 +4159,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         existingPlots: latestStateRef.current.embassyPlots,
       });
       if (!res.ok) {
-        setWorldPanelError(res.errorAr ?? 'تعذر قبول اقتراح السفارة — لم يصل سبب محدد\nمن العالم؛ حدّث اللوحة وحاول مجددًا');
+        setWorldPanelError(res.errorAr ?? 'تعذر قبول اقتراح السفارة — السبب مش معروف؛ حدّث اللوحة وحاول مجددًا');
       } else {
         // V3.273: install the allocated plot marker returned by the
         // approval — dropping it left active embassies with no
