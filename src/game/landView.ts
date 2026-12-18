@@ -194,7 +194,7 @@ export function landOwnershipPricePurchaseView(
   const linesAr: string[] = [
     buildableAr,
     `الملك: خريطة المملكة ${GRID_SIZE} ×${GRID_SIZE} = ${state.cubes.length} أرض،\nمنهم ${playerPlots} ملكك (جواهم ${privatePlots} ملكية خاصة لمواطنين) و${neutralPlots}\nمحايدة (جواهم ${villagePlots} قرية مستقلة) و${bankPlots} عند بنك الشعب.\n${ownerAr}`,
-    `السعر: أساسه ${CUBE_PURCHASE_BASE_COST} ذهب، يزيد ${Math.round(CUBE_DISTANCE_PRICE_STEP * 100)} ٪ كل خطوة\nبعد عن القصر. بعدها ${distanceToPalace} خطوة.\n${priceAr} حساب مسافة إداري، مش عرض وطلب،\nومفيش بائع مسمى.`,
+    `السعر: أساسه ${CUBE_PURCHASE_BASE_COST} ذهب، يزيد ${Math.round(CUBE_DISTANCE_PRICE_STEP * 100)}٪ كل خطوة\nبعد عن القصر. بعدها ${distanceToPalace} خطوة.\n${priceAr} حساب مسافة إداري، مش عرض وطلب،\nومفيش بائع مسمى.`,
     purchasable
       ? `الشراء: الأرض دي ملاصقة لأرضك وقابلة للشراء دلوقتي،\nوفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي.\nالشراء المتعدد بحد أقصى ${BULK_BUY_MAX_CUBES} أرض في المرة،\nوبيتسلسل من أرض لأرض، واللي ما ينفعش في دوره\nبيتم تخطيه وبيتسمى بسببه.`
       : ownerKind === 'village'

@@ -945,7 +945,7 @@ export function deriveInvestmentOutlook(input: {
       const eligibleNow = remainingGold === 0 && earned && cooldownLeft === 0 && !capFull;
       const blockers: string[] = [];
       if (remainingGold > 0) {
-        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${plan.requiredSelfForAssetGold} ذهب،\n${Math.round(SELF_CONTRIBUTION_SHARE * 100)} ٪ من الأرض والمشروع بعد احتياطي ${plan.reserveGold} ذهب\nيبقى معه)`);
+        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${plan.requiredSelfForAssetGold} ذهب،\n${Math.round(SELF_CONTRIBUTION_SHARE * 100)}٪ من الأرض والمشروع بعد احتياطي ${plan.reserveGold} ذهب\nيبقى معه)`);
       }
       if (!earned) {
         blockers.push(`يحتاج ${SAVER_PRACTICE_MONTHS} أشهر عمل حقيقي (عنده ${practiceMonths} ) أو\nمهارة في المشروع أو طموحاً عالياً`);

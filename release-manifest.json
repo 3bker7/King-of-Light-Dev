@@ -1,6 +1,6 @@
 {
- "version": "V3.908",
- "digest": "c73861f28dfbefdaa67b9388b245f0566721fd6b1a2d9d23dd887c82cf71733f",
+ "version": "V3.909",
+ "digest": "1c7b7f056f03caf7891fc83cd6cf3d8340745cd3024f626912c1b59d3f06ebca",
  "files": [
   {
    "path": "index.html",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "2b564e761c5e04cb0c7b43cee997649529d3f17c247c778553d219a5565665a9"
+   "sha256": "50d295982efb2d17762259e6217c8c15e0a790344466c4062c730a418c2066e4"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1016,7 +1016,7 @@
   },
   {
    "path": "src/game/landView.ts",
-   "sha256": "dac74ff29ea70c08486cc4485a4311555d83c0637ba72e3639b967aba483bca3"
+   "sha256": "12fb6f6c68c202c3320ba71048fa91849c322bc83ea1cae9ce8be16b90cd1d5f"
   },
   {
    "path": "src/game/lastPanel.ts",
@@ -1256,7 +1256,7 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "712578a16207b892dc7cab401bd5750c18d586aedafd6df9758f8535cc3660fd"
+   "sha256": "cc863c810ca2999e693bb70d1e065a372984277119945ba72622782f4b9a9ba7"
   },
   {
    "path": "src/game/production.ts",
@@ -1396,7 +1396,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "f96d60eadead331779898e305a37ec10215581718f10c0c3f80b7bb85bc6dfa4"
+   "sha256": "664d1c27822f6e4fa9e181949669dd587fea627941da90fa346d7de7c7a01914"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "847209176c8d2632bc4f9d29e108a5c7fab0efb9ab85f395afd1741b306359ac"
+   "sha256": "3dceecd0facf50f2cfe480dbfdaa9f631d15d13dea7c31078a9fb6f78fe42489"
   },
   {
    "path": "src/game/visas.ts",

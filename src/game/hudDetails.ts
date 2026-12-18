@@ -505,7 +505,7 @@ export function satisfactionMigrationView(
     typeof state.absenceShieldFloor === 'number';
 
   const linesAr = [
-    `الرضا دلوقتي ${satisfaction} من 100.\nمكوناته قبل الحدود: أكل ${Math.round(state.needs.food)} بوزن ${Math.round(WEIGHT_FOOD * 100)} ٪،\nوماء ${Math.round(state.needs.water)} بوزن ${Math.round(WEIGHT_WATER * 100)} ٪،\nوسكن ${Math.round(state.needs.housing)} بوزن ${Math.round(WEIGHT_HOUSING * 100)} ٪،\nوحياة يومية ${Math.round(state.needs.entertainment)} بوزن ${Math.round(WEIGHT_ENTERTAINMENT * 100)} ٪.`,
+    `الرضا دلوقتي ${satisfaction} من 100.\nمكوناته قبل الحدود: أكل ${Math.round(state.needs.food)} بوزن ${Math.round(WEIGHT_FOOD * 100)}٪،\nوماء ${Math.round(state.needs.water)} بوزن ${Math.round(WEIGHT_WATER * 100)}٪،\nوسكن ${Math.round(state.needs.housing)} بوزن ${Math.round(WEIGHT_HOUSING * 100)}٪،\nوحياة يومية ${Math.round(state.needs.entertainment)} بوزن ${Math.round(WEIGHT_ENTERTAINMENT * 100)}٪.`,
     `أضعف أساسي دلوقتي ${weakest.labelAr} (${weakest.score} من 100)،\nوهو بيحد الرضا؛ الحياة اليومية ما تعوّضش أكل أو\nماء أو سكن أو شغل واقع.`,
     hungerActive
       ? `الجوع شغال وبيقفل الرضا عند ${HUNGER_SATISFACTION_CAP} كحد أقصى لحد\nما الأكل يوصل للناس.`
@@ -708,7 +708,7 @@ export function starsTrustInfluenceView(
   );
 
   const linesAr = [
-    `الحساب: خمسة جوانب بوزن متساوٍ — اقتصاد وناس وتأثير\nفي العالم وثقافة وخدمات وثقة — وكل جانب من\nصفر لمية. النجوم هي متوسطهم مضروب في خمسة ومقرب\nلأقرب نص نجمة. دلوقتي المتوسط ${Math.round(average * 100)} ٪ والنجوم ${stars}\n، فممكن جانب يتحرك والنجوم تفضل زي ما هي\nلحد ما المتوسط يعبر خطوة نص نجمة.`,
+    `الحساب: خمسة جوانب بوزن متساوٍ — اقتصاد وناس وتأثير\nفي العالم وثقافة وخدمات وثقة — وكل جانب من\nصفر لمية. النجوم هي متوسطهم مضروب في خمسة ومقرب\nلأقرب نص نجمة. دلوقتي المتوسط ${Math.round(average * 100)}٪ والنجوم ${stars}\n، فممكن جانب يتحرك والنجوم تفضل زي ما هي\nلحد ما المتوسط يعبر خطوة نص نجمة.`,
     'حد كل جانب: الاقتصاد ثروة المواطنين للفرد لحد 60\nذهب مضروبة في جودة التشغيل،\nوالناس نمو السكان فوق عشرة التأسيس لحد مية ساكن\nمضروب في الرضا، والثقافة خمس خدمات شغالة بطاقمها ومش\nمتدهورة ومسجد التأسيس وحده صفر.',
     `التأثير في العالم: صفقات البورصة نص الجانب لحد 100\nصفقة، وعقود التوريد المسوّاة 30٪ لحد 10 عقود،\nوالقرى المنضمة 20٪ لحد 5 قرى.\nدلوقتي صفقات ${tradeDeals} وعقود مسوّاة ${settledContracts} وقرى ${villagesJoined} .\nالعقد الموعود أو المسلّم أو المخلف صفر،\nالمسوّى بس اللي بيتحسب.`,
     'حد عدّاد الصفقات: هو عدّاد إيصالات البورصة،\nوصفقات سلاسل الإنتاج والمحلات في المحاكاة بتتسجل فيه كمان،\nمش صفقات شرائك وبيعك اليدوية بس،\nفممكن يزيد من غير ما تضغط شراء أو بيع.',

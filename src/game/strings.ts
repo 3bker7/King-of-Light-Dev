@@ -606,9 +606,9 @@ export const STRINGS = {
     } as Record<string, string>,
     openers: {
       pricesUp: (resourceAr: string, price: number, pct: number) =>
-        `سمعت أن سعر ${resourceAr} ارتفع إلى ${price} فضة —\nزاد ${pct} ٪ عن قيمته الأساسية.`,
+        `سمعت أن سعر ${resourceAr} ارتفع إلى ${price} فضة —\nزاد ${pct}٪ عن قيمته الأساسية.`,
       pricesDown: (resourceAr: string, price: number, pct: number) =>
-        `سمعت أن سعر ${resourceAr} انخفض إلى ${price} فضة —\nنقص ${pct} ٪ عن قيمته الأساسية.`,
+        `سمعت أن سعر ${resourceAr} انخفض إلى ${price} فضة —\nنقص ${pct}٪ عن قيمته الأساسية.`,
       vacancyJob: (themeAr: string) =>
         `يوجد مكان عمل شاغر في ${themeAr} لم يُشغَل بعد\n— والباحثون عن عمل كثر.`,
       vacancyHome: () =>
