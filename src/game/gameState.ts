@@ -5751,9 +5751,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           return `أرض ${where} — ${sk.reasonAr}`;
         });
         const rest = skipped.length - named.length;
+        // V3.822: header, each named land, and the rest count each
+        // own visual line — joining three named lands with reasons
+        // reached 38 words (احمد law 2026-12-17).
         toasts.push(
           createToast(
-            `تعذّر شراء ${skipped.length} من الأراضي المحددة: ${named.join('؛ ')}${rest > 0 ? `؛ و${rest} أخرى` : ''}`,
+            [
+              `تعذّر شراء ${skipped.length} من الأراضي المحددة:`,
+              ...named,
+              ...(rest > 0 ? [`و${rest} أخرى`] : []),
+            ].join('\n'),
             'warning', undefined, 'action-refusal'
           )
         );
