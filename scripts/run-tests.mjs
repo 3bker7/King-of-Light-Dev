@@ -42,6 +42,8 @@ export const CURATED = [
   'tests/update-guard-test.ts',
   'tests/path-memory-test.ts',
   'tests/v386-bridge-journey-simulation-test.ts',
+  'tests/v389-gradual-defection-test.ts',
+  'tests/v3898-absence-shield-monthly-count-test.ts',
   'tests/v392-material-chains-test.ts',
   'tests/v3226-audit-security-test.ts',
   'tests/v3226-audit-player-test.ts',

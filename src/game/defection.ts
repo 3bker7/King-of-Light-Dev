@@ -530,6 +530,10 @@ export interface DefectionExitResult {
   book: DefectionBook;
   departed: Citizen[];
   departedHouseholds: Array<{ householdId: number; members: number; reasonsAr: string[] }>;
+  /** V3.898: ready households the absence shield froze this month
+   * (same selection/cap as a real exit) — the away report counts
+   * their citizens as departures the shield prevented. */
+  shieldedHouseholds: Array<{ householdId: number; members: number }>;
   remaining: Citizen[];
   reputationDelta: number;
 }
@@ -552,10 +556,10 @@ export function executeReadyDefectionExits(
     book,
     departed: [],
     departedHouseholds: [],
+    shieldedHouseholds: [],
     remaining: [...citizens],
     reputationDelta: 0,
   };
-  if (absenceShield) return none;
   const assessments = new Map(assessHouseholds(citizens, ctx).map((a) => [a.householdId, a]));
   const ready = Object.entries(book.households)
     .filter(([, h]) => h.stage === 4 && h.readySinceMonth !== null && h.readySinceMonth < month)
@@ -563,6 +567,15 @@ export function executeReadyDefectionExits(
     .filter((r) => r.assessment && r.assessment.score < DEFECTION_RECOVER_SCORE)
     .sort((a, b) => (a.assessment!.score - b.assessment!.score) || a.householdId - b.householdId)
     .slice(0, DEFECTION_MAX_HOUSEHOLDS_EXIT_PER_MONTH);
+  if (absenceShield) {
+    return {
+      ...none,
+      shieldedHouseholds: ready.map((r) => ({
+        householdId: r.householdId,
+        members: r.assessment!.members.length,
+      })),
+    };
+  }
   if (ready.length === 0) return none;
 
   const departedIds = new Set<number>();
@@ -598,6 +611,7 @@ export function executeReadyDefectionExits(
     book,
     departed,
     departedHouseholds,
+    shieldedHouseholds: [],
     remaining,
     reputationDelta: -Math.min(6, departedHouseholds.length * 2),
   };

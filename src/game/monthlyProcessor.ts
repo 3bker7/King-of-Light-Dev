@@ -498,6 +498,8 @@ export interface MonthlyProcessorResult {
       departedHouseholds: number;
       departedCitizens: number;
       shielded: boolean;
+      /** V3.898: ready households frozen by the absence shield. */
+      shieldedHouseholds: Array<{ householdId: number; members: number }>;
     };
     /** V5 Prompt 11: this month's inheritance truth, named with amounts. */
     inheritance: {
@@ -3294,6 +3296,7 @@ export function runMonthlyProcessor(
         departedHouseholds: defectionExit.departedHouseholds.length,
         departedCitizens: defectionExit.departed.length,
         shielded: defectionMonth.shielded,
+        shieldedHouseholds: defectionExit.shieldedHouseholds,
       },
       inheritance: {
         settled: inheritanceRes.settled.length,

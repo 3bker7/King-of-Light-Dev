@@ -1602,6 +1602,9 @@ export function simulateOfflineProgress(
       : 0
   );
   let shieldedDefections = 0;
+  // V3.898: monthly frozen ready households count once per absence —
+  // the same family frozen two months is one prevented departure.
+  const countedShieldedHouseholds = new Set<number>();
   let dailySettlements = 0;
   let monthlySettlements = 0;
   let dailyWagePaidSilver = 0;
@@ -1859,6 +1862,11 @@ export function simulateOfflineProgress(
     offlineCauses.arrivals += mp.summary.populationCauses.arrivals;
     offlineCauses.deaths += mp.summary.populationCauses.deaths;
     offlineCauses.emigrated += mp.summary.populationCauses.emigrated;
+    for (const h of mp.summary.defection.shieldedHouseholds) {
+      if (countedShieldedHouseholds.has(h.householdId)) continue;
+      countedShieldedHouseholds.add(h.householdId);
+      shieldedDefections += h.members;
+    }
     nextTotalMonths = mp.totalMonths;
     // Shadow runtime: annual advance after the month, once at each
     // multiple of 12; never touches game balances/population.
