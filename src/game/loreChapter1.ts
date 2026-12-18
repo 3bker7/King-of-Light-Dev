@@ -152,6 +152,9 @@ export function lorePartsUpToLevel(playerLevel: number): LorePartId[] {
 export const PREV_CHAPTER_TEXT = 'الفصل السابق';
 export const NEXT_CHAPTER_TEXT = 'الفصل التالي';
 export const SKIP_STORY_TEXT = 'تخطي';
+/** V3.916: the film replays on every enter press; when every due
+ *  part was already seen the face says so, with skip always open. */
+export const REPLAY_STORY_TEXT = 'إعادة القصة — تخطي متاح دائمًا';
 export function loreChapterNav(
   playerLevel: number,
   current: LorePartId,

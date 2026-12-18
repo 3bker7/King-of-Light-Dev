@@ -59,6 +59,7 @@ export const CURATED = [
   'tests/v3913-build-category-names-material-routes-pin-test.ts',
   'tests/v3914-work-age-noorbrain-trust-pin-test.ts',
   'tests/v3915-visit-cap-level-unlock-pin-test.ts',
+  'tests/v3916-lore-photos-replay-declared-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

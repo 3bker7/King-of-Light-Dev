@@ -247,6 +247,8 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // V3.326: skipping the whole film must never be announced as
   // completing it on the «بدء اللعب» screen.
   const [storySkipped, setStorySkipped] = useState(false);
+  // V3.916: enter-press replay of already-seen parts is declared.
+  const [storyReplay, setStoryReplay] = useState(false);
   const enterTimerRef = useRef(0);
   // Ahmed defect 2026-12-14 (level 2, part 2 never showed): the level
   // captured at press time can be stale — the cloud save settles after
@@ -639,6 +641,8 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       // whoever wants to skip, skips — no same-entry exception.
       const due = lorePartsUpToLevel(playerLevelRef.current);
       if (due.length > 0) {
+        setStoryReplay(!!uid
+          && due.every((part) => seenLoreParts(uid).includes(part)));
         storyShownThisEntryRef.current = true;
         if (uid) setLoreRequestedFor(uid);
         setEnterAfterLore(true);
@@ -680,6 +684,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     }
     setLoreRequestedFor(null);
     setStorySkipped(false);
+    setStoryReplay(false);
     setStoryQueue(null);
     setStoryIdx(0);
     if (enterAfterLore) {
@@ -707,6 +712,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       setLoreDoneFor(user.uid);
     }
     setLoreRequestedFor(null);
+    setStoryReplay(false);
     setStoryQueue(null);
     setStoryIdx(0);
     if (enterAfterLore) {
@@ -1020,6 +1026,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               heading={LORE_PART_TITLES[storyQueue[storyIdx]]}
               lastLabel={storyIdx + 1 < storyQueue.length ? 'الجزء التالي' : 'إنهاء القصة'}
               onDone={finishStoryPart}
+              replay={storyReplay}
               onSkip={skipStory}
               hasPrevChapter={!!loreChapterNav(playerLevel, storyQueue[storyIdx]).prev}
               hasNextChapter={!!loreChapterNav(playerLevel, storyQueue[storyIdx]).next}

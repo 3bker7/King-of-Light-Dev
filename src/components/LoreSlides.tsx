@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   LORE_AUTO_FLIP_MS, LORE_CH1P1, NEXT_CHAPTER_TEXT, PREV_CHAPTER_TEXT,
-  SKIP_STORY_TEXT, type LoreSlide,
+  REPLAY_STORY_TEXT, SKIP_STORY_TEXT, type LoreSlide,
 } from '../game/loreChapter1';
 
 /** Chapter 1 Part 1 slides (Ahmed 2026-12-14): majestic static
@@ -171,9 +171,11 @@ function SlidePhoto({ slide }: { slide: LoreSlide }) {
 }
 
 export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
-  hasPrevChapter = false, hasNextChapter = false,
+  hasPrevChapter = false, hasNextChapter = false, replay = false,
   slides = LORE_CH1P1, heading = 'الفصل الأول — الجزء الأول', lastLabel = 'إنهاء القصة' }: {
   onDone: () => void;
+  /** Every due part already seen: declare the replay on the face. */
+  replay?: boolean;
   /** Skip the WHOLE story film (Ahmed: «لو حابب يتخطي يتخطي»). */
   onSkip?: () => void;
   /** Chapter boxes, tied to the level limit by the caller: no
@@ -237,7 +239,9 @@ export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
             disabled={!hasNextChapter} onClick={onNextChapter}>
             {NEXT_CHAPTER_TEXT}</button>
         </div>
-        <span className="lore-heading">{heading}</span>
+        <span className="lore-heading">{heading}
+          {replay && <small className="lore-replay"> {REPLAY_STORY_TEXT}</small>}
+        </span>
         <button type="button" className="lore-skip"
           onClick={onSkip ?? onDone}>{SKIP_STORY_TEXT}</button>
       </div>

@@ -1,6 +1,6 @@
 {
- "version": "V3.915",
- "digest": "9c26ccc60e401b42b3bfc1972a592808116d677b8a69d37b71d6ea5d5f8ad828",
+ "version": "V3.916",
+ "digest": "ab898d9913336bf3e5d7e8710a74edce004a1c2df7cd5e3c9c1dfd10e7f9a816",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "dca9e51f071d62eed8c5bd534be0db2fa7839ae15ef59433b541f87f10ebf5d6"
+   "sha256": "7367b0bfbdfc4b0cf25f296b1ad58154dba3dbe55475907d831427cf1ae9a313"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -576,7 +576,7 @@
   },
   {
    "path": "src/components/LoreSlides.tsx",
-   "sha256": "e0acb793bd613314d6b42095ad80c703426c4930895d2b5f4415343d6d00c8ef"
+   "sha256": "08b2f33252a42e02dee3c59c0792569c605d6b2e3ba122871bce16f99f502dc0"
   },
   {
    "path": "src/components/MarketOverlay.tsx",
@@ -1088,7 +1088,7 @@
   },
   {
    "path": "src/game/loreChapter1.ts",
-   "sha256": "e744ab860d0f3a50f39b3a13459353ad4535baa37f7fa55d34439c50bcbcfe1f"
+   "sha256": "e0c4571a5d410816d39337a7c61d4555d1a86b75dbd8ec37be30f01abc4e222b"
   },
   {
    "path": "src/game/marketStory.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "72a74db094fe0314a3edf0dcc6328e5ab1024189d88ac2b48aa5d7cd2adaac33"
+   "sha256": "2af97b1de06e76a5bce1418206825f9b6629342e788146a4a4270136e3b16d69"
   },
   {
    "path": "src/game/visas.ts",
