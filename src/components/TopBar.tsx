@@ -498,9 +498,9 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('stars')}
-          aria-label={`نجوم المملكة ${stars} — اضغط لتفاصيل تأثيرها في العالم`}
+          aria-label={`نجوم المملكة ${stars} — اضغط لحسابها وثقة ونفوذ`}
           className={`${chipCls} bg-[#0E3A34]/65`}
-          title={`نجوم المملكة: ${stars} — تأثيرها في العالم (السمعة ${roundedRep})`}
+          title={`نجوم المملكة: ${stars} — تقييم معروض بس (السمعة ${roundedRep})`}
         >
           <Star className="2xl:hidden w-3.5 h-3.5 text-[#E6B64B] fill-[#E6B64B] max-sm:portrait:hidden" />
           <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">نجوم</span>

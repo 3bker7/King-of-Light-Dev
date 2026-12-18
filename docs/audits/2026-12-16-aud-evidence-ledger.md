@@ -454,3 +454,14 @@ now split it under the under-12-words law. Guard v3951 (3 fail
 before: migration segment, shield declaration probe, version;
 green after); stale version pin in v3950 relaxed. No economy
 numbers changed.
+
+V3.952 (AUD-11): stars/trust + level/XP claims verified by
+execution — stars are a displayed rating only (no building,
+prize, price or attraction), reputation separate, declared,
+pinned; a huge XP grant raises exactly one level with surplus
+retained and building unlocks stop at level 2, declared,
+pinned. Face defect fixed: the TopBar stars chip promised a
+world effect for the stars themselves in aria/title; it now
+names calculation/trust and declares rating only. Guard v3952
+(4 fail before: declaration probe, chip promise, chip name,
+version; 15/15 green after). No economy numbers changed.
