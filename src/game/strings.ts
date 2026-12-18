@@ -167,7 +167,7 @@ export const STRINGS = {
     },
     diamond_shop: {
       name: 'متجر الماس',
-      summary: 'وسيط 20 كيلو/40 لتر، بهامش، لكل سلعة وزن وحجم.',
+      summary: 'بيت حزم المظهر؛ الماس رصيد وجائزة بس.',
     },
     signal_tower: {
       name: 'برج الإشارة',

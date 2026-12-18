@@ -1137,3 +1137,17 @@ Guard v3993 (11 fail before, green after 16/16). Note v3326
 fails one pre-existing check identically before (V3.992) and
 after, untouched. No economy numbers changed, no Firebase
 publishing.
+
+V3.994 (AUD-11): weather/pack + diamonds/King's Coin claims
+re-verified by execution — weather visual tier flag declared
+visual-only; Pharaonic pack five buildings + ground, free
+claim zero diamonds; diamonds unspendable; coin lifetime
+counters, no independent movement ledger, no market/bourse
+payment, no gold conversion. Face defects fixed: diamond-shop
+building summary was the shop broker line («وسيط 20 كيلو/40
+لتر، بهامش») implying commodity trading at the designs
+store — now «بيت حزم المظهر؛ الماس رصيد وجائزة بس»; store
+outfit note dangled «على المملكة» after «الحزمة كاملة»
+implying whole-kingdom application — removed. Guard v3994
+(3 fail before, green after 12/12). No economy numbers
+changed, no Firebase publishing.
