@@ -19,7 +19,7 @@
 // THEME_PACKAGES, so a future Greek / Roman / Islamic / Ice / Fire
 // package appears here automatically the day its data lands.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Eye, Gem, X } from 'lucide-react';
 import type { GameState } from '../game/types';
 import { STRINGS } from '../game/strings';
@@ -72,6 +72,10 @@ interface DesignsStoreOverlayProps {
   onSetPreview?: (selection: VisualSelection | null) => void;
   /** Admin pricing config (adminConfig/pricing, read at load): overrides win over built-in package prices. */
   pricingConfig?: PricingConfig | null;
+  /** V3.887: search press asks for a showcase axis by its face
+   *  name («حسب الحضارة»/«حسب المبنى»); nonce makes a repeat
+   *  press on the same axis land again. */
+  openAxisRequest?: { axis: 'package' | 'building'; nonce: number } | null;
 }
 
 function DesignCard({
@@ -182,10 +186,16 @@ export function DesignsStoreOverlay({
   previewSelection,
   onSetPreview,
   pricingConfig = null,
+  openAxisRequest,
 }: DesignsStoreOverlayProps) {
   const selection = state.visualSelection;
   const previewing = previewSelection != null;
   const [axis, setAxis] = useState<'package' | 'building'>('package');
+  // V3.887: a search result for a showcase axis opens the store
+  // on that axis, not wherever the player last left it.
+  useEffect(() => {
+    if (openAxisRequest) setAxis(openAxisRequest.axis);
+  }, [openAxisRequest]);
   const [selectedPackageId, setSelectedPackageId] = useState<PackageId>(
     selection.packageId
   );

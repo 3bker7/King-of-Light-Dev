@@ -12,6 +12,7 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
   | 'advisor-daily' | 'advisor-mail' | 'advisor-decrees'
   | 'goals-daily' | 'goals-weekly' | 'goals-monthly' | 'goals-challenge'
   | 'market-listings' | 'market-claims'
+  | 'designs-civilization' | 'designs-building'
   | 'build-food' | 'build-mines' | 'build-industry' | 'build-trade' | 'build-welfare';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
@@ -110,6 +111,11 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   // «مستحقاتي» returned nothing.
   { menuId: 'market-listings', labelAr: 'عروضي', hintAr: 'السوق العالمي — يفتح التبويب', keys: 'عروضي عروض سوق بيع listings offers' },
   { menuId: 'market-claims', labelAr: 'مستحقاتي', hintAr: 'السوق العالمي — يفتح التبويب', keys: 'مستحقاتي مستحقات فضة سوق تحصيل claims silver' },
+  // V3.887: the diamond-store showcase axes by their exact face
+  // names — only the whole panel was indexed, so «حسب الحضارة»
+  // and «حسب المبنى» returned nothing.
+  { menuId: 'designs-civilization', labelAr: 'حسب الحضارة', hintAr: 'متجر الماس — يفتح المحور', keys: 'حضارة حزم مظهر تصاميم فرعوني civilization packages' },
+  { menuId: 'designs-building', labelAr: 'حسب المبنى', hintAr: 'متجر الماس — يفتح المحور', keys: 'مبنى تصاميم مظهر حزم building designs' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace

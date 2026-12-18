@@ -784,6 +784,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // World-placement fix (2026-12-05): the designs store's own overlay,
   // opened from its own building beside the palace (or from «ممتلكاتي»).
   const [designsStoreOpen, setDesignsStoreOpen] = useState(false);
+  // V3.887: search press for a showcase axis opens the store on it.
+  const [designsAxisRequest, setDesignsAxisRequest] =
+    useState<{ axis: 'package' | 'building'; nonce: number } | null>(null);
+  const openDesignsAxis = (axis: 'package' | 'building') => {
+    setDesignsAxisRequest((prev) => ({ axis, nonce: (prev?.nonce ?? 0) + 1 }));
+    setDesignsStoreOpen(true);
+  };
   const [bankOverlayOpen, setBankOverlayOpen] = useState(false);
   const [advisorOverlayOpen, setAdvisorOverlayOpen] = useState(false);
   const [advisorInitialTab, setAdvisorInitialTab] = useState<
@@ -4742,6 +4749,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               // V3.886: market tabs by exact face name.
               else if (menuId === 'market-listings') openMarketTab('my_listings');
               else if (menuId === 'market-claims') openMarketTab('claims');
+              // V3.887: diamond-store axes by exact face name.
+              else if (menuId === 'designs-civilization') openDesignsAxis('package');
+              else if (menuId === 'designs-building') openDesignsAxis('building');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />
@@ -5163,6 +5173,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           previewSelection={visualPreview}
           onSetPreview={setVisualPreview}
           pricingConfig={pricingConfig}
+          openAxisRequest={designsAxisRequest}
         />
         </Suspense>
       )}

@@ -1,6 +1,6 @@
 {
- "version": "V3.886",
- "digest": "bbba0017c58491ab047be92c1990bfde011d32890131f2aa9aa633e2be8655a1",
+ "version": "V3.887",
+ "digest": "41bd0825f7d9094d296db62569c153c0a3e3c00d07ea6ebcb2a1eb92957be088",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "8dc7b4bda634a18e96b9994004c5dd63b7e22342b97c1144ccd5f930bcd5be4f"
+   "sha256": "3e5713b4778cd9426e40f2eb42536512a6771c0b35b95d3e704913978f18368e"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -536,7 +536,7 @@
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
-   "sha256": "414d7983f5183f309238256cd14c26634134db80e4f1e0d9f76a5bc44d34d550"
+   "sha256": "5e6ccb4195ef40c3a56fe2c68d39f6c446955e5b3cdabde4b62d542d6d12879c"
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "492be5d51748588cf2252dc24394ee474ef90a0b4a269007040b5f03a5f88e8d"
+   "sha256": "53f91947383fec3998b8b8259436d746ec715ef8524d1411f2331bfd5a06436a"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3892477db5c3b84c0c4de47c172d5fd6a3f1d3877ac67240d63235089a134e6c"
+   "sha256": "0a837412ec03b0e659d4f5b8a04c63d2398617d160d3f4bbf14f2252f6259861"
   },
   {
    "path": "src/game/visas.ts",
