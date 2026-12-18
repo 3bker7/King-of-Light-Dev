@@ -1541,7 +1541,9 @@ export function Inspector({
         </div>
         {cube.naturalFeature && (
           <p className="text-[11px] text-[#6F5C43] leading-relaxed">
-            سعر الاستخدام ربع سعر الأرض المكافئة ({getLandEquivalentPrice(state.cubes, cube)} ذهب) = {cubePrice} ذهب، ويبدأ العمل بعد الشراء بعمالك.
+            <span className="block">سعر الاستخدام ربع سعر الأرض المكافئة</span>
+            <span className="block">({getLandEquivalentPrice(state.cubes, cube)} ذهب) = {cubePrice} ذهب</span>
+            <span className="block">ويبدأ العمل بعد الشراء بعمالك.</span>
           </p>
         )}
         {/* V3.404: before paying, say plainly buildable or resource
