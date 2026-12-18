@@ -886,8 +886,12 @@ export function CitizenCard({
                   )}
                 </span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43]">
-                {classView.reasonsAr.join(' · ')}
+              {/* V3.797: each class reason on its own visual line —
+                  joining them made one 24-word line (احمد law). */}
+              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+                {classView.reasonsAr.map((reason, i) => (
+                  <div key={i}>{reason}</div>
+                ))}
               </div>
               {classHelpOpen && classCard && (
                 <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">

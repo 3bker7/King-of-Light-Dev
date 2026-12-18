@@ -86,7 +86,7 @@ const privExplain = explainClassAr(
   citizen({ employerId: 900 }), [owner, citizen({ employerId: 900 })],
   [cube({ privateOwnerId: 900 })], TM);
 ok('card still explains private wage',
-  privExplain.reasonsAr.some((r) => r.includes('عند صاحب مشروع خاص')),
+  privExplain.reasonsAr.some((r) => r.includes('لصاحب مشروع خاص')),
   privExplain.reasonsAr.join('|'));
 
 // Wiring: class context reads workingCitizenIds, derive passes the month.

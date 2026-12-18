@@ -455,7 +455,7 @@ export function explainClassAr(
     const jobName = STRINGS.themes[citizen.jobThemeId]?.name ?? 'عمل';
     reasons.push(
       typeof citizen.employerId === 'number'
-        ? `يعمل ${jobName} عند صاحب مشروع خاص بأجر شهري نحو ${inputs.monthlyIncome} ذهب`
+        ? `يعمل ${jobName} لصاحب مشروع خاص بأجر ${inputs.monthlyIncome} ذهب شهريًا`
         : `يعمل ${jobName} بأجر شهري نحو ${inputs.monthlyIncome} ذهب`
     );
   } else if (
@@ -475,7 +475,7 @@ export function explainClassAr(
     reasons.push('بلا عمل وبلا مشروع في الوقت الحالي');
   }
   reasons.push(
-    `صافي ثروته ${inputs.netWorthGold} ذهب (أصول قابلة للتحقق ${inputs.realizableAssetsGold}\n، سيولة نقدية ${inputs.liquidityGold})`
+    `صافي ثروته ${inputs.netWorthGold} ذهب (أصول للتحقق ${inputs.realizableAssetsGold}، سيولة ${inputs.liquidityGold})`
   );
   if (inputs.debtGold > 0) {
     reasons.push(`عليه تمويل قائم ${inputs.debtGold} ذهب يُخصم من صافي ثروته`);
