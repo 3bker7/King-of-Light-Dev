@@ -380,3 +380,18 @@ split into short lines. Guard v3946 (4 fail before: food
 segments, card breaks, non-saver segment, version; 16/16 green
 after); stale version pin in v3945 relaxed. No economy numbers
 changed.
+
+V3.947 (AUD-11): taxes/grants + minister claims verified by
+execution — wage withholding is exact from the wage only, grants
+are treasury-capped and taper to zero for the rich, project tax
+splits uncollected into compliance vs protected reserve with old
+statements declared unknown, and the face declares only collected
+reaches the treasury, no comprehensive wealth tax promise,
+pinned; minister is plan only, a forged save appoints nobody and
+grants no budget, declared since V3.929, pinned. Face defect
+fixed: Inspector rendered taxCollectionView lines without
+whitespace-pre-line, swallowing explicit breaks and assembling
+segments past the under-12-words law; breaks are now preserved.
+Guard v3947 (2 fail before: tax breaks, version; 23/23 green
+after); stale version pin in v3946 relaxed. No economy numbers
+changed.

@@ -2471,7 +2471,7 @@ export function Inspector({
                 {taxCollectionView(
                   state.lastMonthStats.projectTaxStatements
                 ).linesAr.map((line) => (
-                  <div key={line}>{line}</div>
+                  <div key={line} className="whitespace-pre-line">{line}</div>
                 ))}
                 {state.lastMonthStats.projectTaxStatements!.map((row) => (
                   <div
