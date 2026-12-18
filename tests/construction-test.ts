@@ -741,7 +741,7 @@ function richReady(over: Partial<GameState> = {}): GameState {
   const after = gameReducer(s, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'house' });
   check(
     'gate truth: a refused build names the arrears and their amount',
-    after.cubes[cube.id].themeId !== 'house' && after.toasts.some((t) => t.message.includes('متأخرات أجور 45')),
+    after.cubes[cube.id].themeId !== 'house' && after.toasts.some((t) => t.message.includes('متأخرات أجور مجمعة 45')),
     `toasts=${JSON.stringify(after.toasts.map((t) => t.message))}`
   );
 }

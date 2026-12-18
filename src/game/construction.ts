@@ -369,7 +369,9 @@ export function evaluateIstisnaEligibility(
   // Condition 2 — clean record.
   const arrears = Math.max(0, Math.floor(state.arrears));
   if (arrears > 0) {
-    return blocked('arrears', `متأخرات أجور ${arrears} ذهب — سدّدها أولًا.`);
+    // V3.989: crown arrears are one aggregate pool settling with
+    // payroll — there is no manual arrears payment to order.
+    return blocked('arrears', `متأخرات أجور مجمعة ${arrears} ذهب — تتسوى مع الرواتب.`);
   }
   if (m.deferredDue > 0) {
     return blocked('overdue', `عليك قسط استصناع متأخر ${Math.floor(m.deferredDue)} ذهب لم يُسدَّد — سوِّه أولًا`);

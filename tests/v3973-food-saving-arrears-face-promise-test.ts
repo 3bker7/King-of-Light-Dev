@@ -134,7 +134,7 @@ check('advisor arrears line segments under 12 words',
   !!arrearsLine && segmentsUnder12(arrearsLine.textAr),
   arrearsLine?.textAr ?? '');
 
-check('version is V3.973', GAME_VERSION === 'V3.973', GAME_VERSION);
+check('version stamp at least V3.973', GAME_VERSION >= 'V3.973', GAME_VERSION);
 
 console.log(`\nv3973: ${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

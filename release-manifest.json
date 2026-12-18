@@ -1,6 +1,6 @@
 {
- "version": "V3.988",
- "digest": "43671aac38c5048a3af43c8b0568abcaae91a2569d96d7fdd602a04e6a65fc95",
+ "version": "V3.989",
+ "digest": "b8d1c90a342a81edf0f96a2c05f7c3e3e49d16e98bad9f4f325a00680557abcb",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "6d892a0e8a21f3bb6297ec6fb47ef43b8a5e6f846f390ed28d8e7b1206b0028d"
+   "sha256": "409d28f66fc07d577330fa1a613c9d17f1e575f5de06a22413bb7706a2f78eb8"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "8a262630229177b31b4f86058ba00b17bbc8f75cf8655be30b6844a0d821ff0b"
+   "sha256": "aea89fe660f507b4d673139e71c51cdfbae362adabe705053944d7ce3e93ded8"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -824,7 +824,7 @@
   },
   {
    "path": "src/game/construction.ts",
-   "sha256": "ee72692badde9420c1ce87dac4d644aad546e5df9c686f1527091ddbecffc6c1"
+   "sha256": "1b94930ed51269d5fd393aab9895f0946f705ec511a7f44e61a158add9c6dc5d"
   },
   {
    "path": "src/game/conversations.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ca5cd9c1e443d130a1ab951788bb55d4c236192d7176166050e09db36b7119d0"
+   "sha256": "7fd46b8c3b799d72e9c54220a407871d8ed7be70f6bb63ca5c43e5305d2385ce"
   },
   {
    "path": "src/game/visas.ts",

@@ -1056,3 +1056,21 @@ monthly or worn-only qualifier, now «يشتري شهريًا بفلوسه؛
 (6 fail before: panel title, sign-in line, search label,
 wardrobe monthly, wardrobe worn-only, version; green after
 11/11). No economy numbers changed, no Firebase publishing.
+
+V3.989 (AUD-11): citizen-food + saving/arrears claims
+re-verified by execution — a rich family's pantry is never
+raided for a poor family (rich ate 10→9, poor took nothing),
+the food face declares no individual meal record and no
+calories, saving is a protected reserve inside the citizen's
+own wealth with no separate bank account or return, and crown
+arrears are one aggregate pool, never a per-worker recorded
+debt. Face defects fixed: the complete-family card said
+household food is one purchase for all with no own-stock
+limit beside it, now «مخزون أسرة تانية مش بيتحسب لها» with
+breaks preserved in the citizen card; the istisna arrears
+block ordered «سدّدها أولًا» although arrears settle with
+payroll and there is no manual payment, now «متأخرات أجور
+مجمعة … تتسوى مع الرواتب». Guard v3989 (4 fail before:
+family-card limit, manual-pay order, aggregate settlement,
+version; green after 18/18). No economy numbers changed, no
+Firebase publishing.

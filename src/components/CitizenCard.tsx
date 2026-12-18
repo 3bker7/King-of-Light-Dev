@@ -1099,8 +1099,8 @@ export function CitizenCard({
               {familyHelpOpen && familyCard && (
                 <div className="p-2 rounded-lg bg-[#FBEDF2] border border-[#E3B3C3] text-[#4F3F2B] space-y-1">
                   <div className="font-extrabold text-[#A83A5C]">{familyCard.titleAr}</div>
-                  <div>{familyCard.benefitAr}</div>
-                  <div>{familyCard.helpAr}</div>
+                  <div className="whitespace-pre-line">{familyCard.benefitAr}</div>
+                  <div className="whitespace-pre-line">{familyCard.helpAr}</div>
                 </div>
               )}
             </div>
