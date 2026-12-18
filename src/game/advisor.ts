@@ -43,7 +43,7 @@ import { satisfactionReasons } from './hudDetails';
 import { citizenHousingLabelAr } from './houses';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
-import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
+import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeJusticeStopAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
 import type {
   AdvisorAction,
   AdvisorBriefing,
@@ -1227,7 +1227,7 @@ export function computeAdvisorBriefing(
     const audit = auditDependenceNetwork(buildDependenceEdges(input.cubes, input.supplyContracts ?? []));
     lines.push({ severity: audit.singlePointOfFailure ? 'high' : 'info', textAr: describeDependenceAr(audit), action: { type: 'none' } });
     const justice = judgeJusticeStop({ arrearsGold: input.arrears, seatCaptureShare: seatCaptureShare(input.cubes), informationCaptureShare: 0, classImpoverished: false });
-    if (justice.stop) lines.push({ severity: 'high', textAr: `عدالة موقِفة: ${justice.reasonsAr.join('، ')} — أصلحها أولًا.`, action: { type: 'none' } });
+    if (justice.stop) lines.push({ severity: 'high', textAr: describeJusticeStopAr(justice), action: { type: 'none' } });
   }
 
   // 2. active loan && missedCount >= 2 -> critical

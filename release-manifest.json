@@ -1,6 +1,6 @@
 {
- "version": "V3.817",
- "digest": "fc32fb72292687e512e5fa33d36a3efcd7051efddbd5e7029adf432987877207",
+ "version": "V3.818",
+ "digest": "6632b3268cc38f39e3829142beb39fe8a692e3977ed9da701e68104b4cd475e0",
  "files": [
   {
    "path": "index.html",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "daccf8948fcecd1c5a10c8c6c0089cf485a813d1e40c6980c89011a1dc60a899"
+   "sha256": "f763bbfaf961a5bc0bb3ee83b424f116ec1a7db80baa2c9532c50737d820b2ed"
   },
   {
    "path": "src/game/aging.ts",
@@ -1000,7 +1000,7 @@
   },
   {
    "path": "src/game/kingdomIdentity.ts",
-   "sha256": "36728b05eaa9d4ad8f05b34dd9ee9784bcc727f93508f90e795c1a8b94fc688e"
+   "sha256": "d189e13db34c2cb69e195ac20c06f9baf962ee23005b5824290ada73cfd4e4eb"
   },
   {
    "path": "src/game/kingdomShape.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "50cd8633c9fce7e1c5bdaccfd87f2ca0cb57321af2ad3d65b0480874601efb87"
+   "sha256": "cf4028c10a5a6d7b76274c8c701cb9108805c61126a8027794b0c63911086f1e"
   },
   {
    "path": "src/game/visas.ts",

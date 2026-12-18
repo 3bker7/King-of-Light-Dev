@@ -168,6 +168,14 @@ export function judgeJusticeStop(s: JusticeSignals): JusticeVerdict {
   return { stop: reasonsAr.length > 0, reasonsAr };
 }
 
+/** V3.818: header on its own visual line, each reason on its own —
+ *  joining arrears + seat capture reached 13 words in one line,
+ *  breaking the under-12-words law (احمد 2026-12-17). */
+export function describeJusticeStopAr(v: JusticeVerdict): string {
+  if (!v.stop || v.reasonsAr.length === 0) return '';
+  return ['عدالة موقِفة — أصلحها أولًا.', ...v.reasonsAr].join('\n');
+}
+
 export interface PathCellOutcome {
   path: EconomicPathKind;
   /** Worker-without-a-project lens (R-071): the ordinary worker's
