@@ -130,3 +130,16 @@ arrears reason and tax card now declare the limits in short lines,
 CitizenCard preserves wage line breaks. Stale guards v3908 (version
 pin) and v3306 (line-break phrase) aligned. Guard v3928. No economy
 numbers changed.
+
+V3.929 (AUD-11): minister + graphics claims verified by execution —
+minister unimplemented (no appointment, budget or decisions; forged
+save field grants nothing) and face already declares plan-only with
+no promised date. Weather is visual only and the Pharaonic pack
+restyles exactly five buildings (palace/house/mosque/shop/grand
+market), claimed free during testing with zero diamond charge.
+Face defects fixed: weather visual-only limit undeclared on the
+quality face, pack tagline line break swallowed in the store (13
+assembled words), and store wording implied every building changes;
+quality face and store now declare the limits in short lines and
+tagline breaks are preserved. Guard v3929. No economy numbers
+changed.

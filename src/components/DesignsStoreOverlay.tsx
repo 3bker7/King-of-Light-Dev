@@ -361,7 +361,7 @@ export function DesignsStoreOverlay({
                                 : getPackagePriceLabelAr(pkg)}
                         </span>
                       </span>
-                      <span className="block text-[11px] text-[#4F3F2B] leading-relaxed">
+                      <span className="block text-[11px] text-[#4F3F2B] leading-relaxed whitespace-pre-line">
                         {pkg.taglineAr}
                       </span>
                     </button>
@@ -418,6 +418,14 @@ export function DesignsStoreOverlay({
                     : 'معاينة الحزمة كاملة'}
                 </button>
               </div>
+
+              {selectedPackageId === 'pharaonic' && (
+                <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
+                  <span className="block">الحزمة دي بتغيّر خمسة مباني بس.</span>
+                  <span className="block">باقي المباني على تصميمها الأساسي.</span>
+                  <span className="block">المطالبة مجانية دلوقتي، بلا خصم ماس.</span>
+                </p>
+              )}
 
               {/* The package's designs as cards, not rows */}
               <div className="grid grid-cols-2 gap-1.5">
