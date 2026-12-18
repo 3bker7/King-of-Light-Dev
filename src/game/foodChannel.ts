@@ -325,7 +325,7 @@ export function explainFoodShortage(input: {
   ) {
     return {
       good,
-      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف بلا\nعمال — زِد عدد السكان أو حرّر عاملًا.`,
+      sentenceAr: `لا ${goodAr}: المخزن فارغ و${PRODUCER_AR[good]} بلا عمال — زوّد السكان يشتغل.`,
       rootThemeId: producerTheme,
     };
   }
