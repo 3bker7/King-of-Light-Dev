@@ -49,3 +49,9 @@ shows green «no shortage/guidance remains» for sections empty by
 construction; they declare not diagnosed. Stored last-7-days limit
 already declared. Marriage cap 3/month + work/two-CV gate declared
 on face, pinned. No economy numbers changed.
+
+V3.920 (AUD-11): bank source/istisna terms claim disproven by
+execution and pinned (qard hasan from People's Palace not People's
+Bank, istisna 25% self-contribution first, collateral above 500,
+construction finance not cash, never full financing), guard v3920.
+No economy numbers changed.

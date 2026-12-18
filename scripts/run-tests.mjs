@@ -63,6 +63,7 @@ export const CURATED = [
   'tests/v3917-settings-absence-limits-declared-test.ts',
   'tests/v3918-gold-ledger-scope-pin-test.ts',
   'tests/v3919-advisor-derived-marriage-limits-test.ts',
+  'tests/v3920-bank-source-istisna-terms-pin-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
