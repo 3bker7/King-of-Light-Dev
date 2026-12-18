@@ -1279,8 +1279,8 @@ export function AdvisorOverlay({
                       </button>
                     </div>
                     <p className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed">
-                      حتى تختار، يعمل النظام اليومي (الأرخص). اختيارك يقفل
-                      لثلاثة شهور من بدء سريانه.
+                      <span className="block">حتى تختار، يعمل النظام اليومي (الأرخص).</span>
+                      <span className="block">اختيارك يقفل لثلاثة شهور من بدء سريانه.</span>
                     </p>
                   </div>
                 ) : salarySystem ? (
@@ -1321,9 +1321,12 @@ export function AdvisorOverlay({
                           }
                           className="w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
                         >
-                          التبديل إلى النظام{' '}
-                          {salarySystem.mode === 'monthly' ? 'اليومي' : 'الشهري'} —
-                          يبدأ من أول الشهر القادم ويقفل لثلاثة شهور
+                          <span className="block">
+                            التبديل إلى النظام{' '}
+                            {salarySystem.mode === 'monthly' ? 'اليومي' : 'الشهري'}
+                          </span>
+                          <span className="block">يبدأ من أول الشهر القادم</span>
+                          <span className="block">ويقفل لثلاثة شهور</span>
                         </button>
                       )
                     )}
