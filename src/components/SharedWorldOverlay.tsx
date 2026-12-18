@@ -292,8 +292,9 @@ export function SharedWorldOverlay({
               )}
 
               <p className="text-[10px] text-[#6F5C43] leading-relaxed">
-                اللعب المحلي لا يتطلب حساباً. عند الانضمام تُسجَّل مملكتك بجوار
-                الممالك القائمة وتنضم إلى بورصة العالم المشتركة.
+                <span className="block">اللعب المحلي لا يتطلب حساباً.</span>
+                <span className="block">عند الانضمام تُسجَّل مملكتك بجوار الممالك القائمة.</span>
+                <span className="block">وتنضم إلى بورصة العالم المشتركة.</span>
               </p>
             </div>
           )}
