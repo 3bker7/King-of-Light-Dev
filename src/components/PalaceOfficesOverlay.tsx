@@ -1377,7 +1377,7 @@ export function PalaceOfficesOverlay({
                             {opinionBandAr(c.opinionOfKing)}
                           </span>
                         </div>
-                        <div className="text-[10px] font-extrabold text-[#14524A]">
+                        <div className="text-[10px] font-extrabold text-[#14524A] whitespace-pre-line">
                           {row.ownershipAr}
                         </div>
                         {hasDeceasedFamily && (

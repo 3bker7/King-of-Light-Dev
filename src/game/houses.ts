@@ -187,7 +187,7 @@ export function peopleHouseView(
     const age = ageYears(citizen, opts.totalMonths);
     const ownedThemes = ownedThemesOf(citizen.id, cubes);
     const statusAr = workingIds.has(citizen.id) && citizen.jobThemeId
-      ? `${STRINGS.themes[citizen.jobThemeId]?.name ?? citizen.jobThemeId}${citizen.employerId != null ? ' (خاص)' : ''}`
+      ? `${STRINGS.themes[citizen.jobThemeId]?.name ?? 'مشروع'}${citizen.employerId != null ? ' (خاص)' : ''}`
       : registeredIds.has(citizen.id)
         ? 'شغله واقف صيانة'
         : age < ADULT_AGE_YEARS
@@ -199,8 +199,11 @@ export function peopleHouseView(
     // registered private seat in a degraded stopped workplace
     // works nothing and is paid no wage, so the ownership line
     // names the stop like the status line above (V3.637/V3.675).
+    // V3.807: each owned project on its own visual line with its
+    // Arabic name (was one joined line, 14 words at nine projects,
+    // raw English key for an unknown theme — احمد law 2026-12-17).
     const ownershipAr = ownedThemes.length > 0
-      ? `يملك: ${ownedThemes.map((t) => STRINGS.themes[t]?.name ?? t).join('، ')}`
+      ? ['يملك:', ...ownedThemes.map((t) => STRINGS.themes[t]?.name ?? 'مشروع')].join('\n')
       : workingIds.has(citizen.id) && citizen.employerId != null
         ? 'لا يملك مشروعًا — يعمل عند مالك خاص'
         : registeredIds.has(citizen.id) && citizen.employerId != null
