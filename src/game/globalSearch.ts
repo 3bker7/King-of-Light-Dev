@@ -55,6 +55,12 @@ export function normalizeSearchText(s: string): string {
     .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 }
 
+// V3.896: exact face titles «المستشار — تشخيص وطريق وإصلاح»/
+// «البنك — طلب ومصدر وسداد»/«البورصة — سعر وصفقة ومصدر»/
+// «الإعدادات — صوت ورسوم وحفظ»/«السكان — مسجل وظاهر وانتقال»
+// returned nothing — full-title keys added. (Mosque displayed-vs-
+// staffed capacity claim checked by execution and refuted: mosque
+// needs 0 workers, so standing == staffed; regression test pins it.)
 // V3.895: exact face titles «استصناع البناء من بنك الشعب»/
 // «السجل المدني — مواطن وعيلة وعمل»/«الرضا والهجرة — سبب وحل»/
 // «الأكل والمية — مخزون واستهلاك وجوع»/«سجل الأنصبة — ملكية
@@ -73,13 +79,13 @@ export function normalizeSearchText(s: string): string {
 // «استصناع البناء» returned nothing — full-name keys added.
 const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals أهداف المستوى' },
-  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي أخبار الناس اليوم التقرير الشهري للمستشار' },
-  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب استصناع البناء استصناع البناء من بنك الشعب' },
+  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي أخبار الناس اليوم التقرير الشهري للمستشار المستشار — تشخيص وطريق وإصلاح' },
+  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب استصناع البناء استصناع البناء من بنك الشعب البنك — طلب ومصدر وسداد' },
   // V3.884: «بورصة العالم» is the world-bourse face name —
   // searching it returned nothing.
-  { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم نشرة العالم تجارة الممالك المجاورة' },
+  { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم نشرة العالم تجارة الممالك المجاورة البورصة — سعر وصفقة ومصدر' },
   { menuId: 'stock', labelAr: 'المخزون', hintAr: 'قائمة', keys: 'مخزون موارد مخزن stock warehouse' },
-  { menuId: 'settings', labelAr: 'الإعدادات', hintAr: 'قائمة', keys: 'اعدادات ضبط صوت settings' },
+  { menuId: 'settings', labelAr: 'الإعدادات', hintAr: 'قائمة', keys: 'اعدادات ضبط صوت settings الإعدادات — صوت ورسوم وحفظ' },
   { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace قصر الحاكم السياسة المالية للمرتبات' },
   // V3.879: whole panels on the player's face were invisible to
   // search (market/embassies/shared/notifications/provinces/
@@ -95,7 +101,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs حزم المظهر التي أملكها بيت حزم المظهر المستقل' },
   { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
   { menuId: 'gold', labelAr: 'سجل الذهب', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold سجل الذهب — حركة ورصيد وسبب' },
-  { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people السجل المدني — مواطن وعيلة وعمل' },
+  { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people السجل المدني — مواطن وعيلة وعمل السكان — مسجل وظاهر وانتقال' },
   { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة رضا الناس: ليه؟ وإزاي تصلحه؟ الرضا والهجرة — سبب وحل الأكل والمية — مخزون واستهلاك وجوع' },
   { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation النجوم — حساب وثقة ونفوذ' },
   // V3.880: exact face names search still could not find — advisor
