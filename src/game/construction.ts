@@ -995,7 +995,10 @@ export function processIstisnaMonth(
   // like a bank-loan seizure), the treasury receives the price and
   // immediately settles what is owed from it; the SURPLUS stays
   // with the king. Every leg is a transfer — world gold conserved.
-  if (freezes && m.pledgedCubeId != null && owed > 0) {
+  // V3.899: retry on every frozen month, not only the freeze
+  // transition — if the bank could not afford the asset then, a
+  // later month with recovered liquidity must still sell it.
+  if (m.status === 'frozen' && m.pledgedCubeId != null && owed > 0) {
     const cube = cubes.find((c) => c.id === m.pledgedCubeId);
     if (
       cube &&
