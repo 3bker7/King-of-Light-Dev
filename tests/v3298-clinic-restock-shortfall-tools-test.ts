@@ -95,7 +95,11 @@ function view(stock: number, treasuryGold: number, sick = true) {
   const chains = readFileSync(new URL('../src/game/chains.ts', import.meta.url), 'utf8');
   check('inspector passes real treasury gold', inspector.includes('treasuryGold: gameState.gold'));
   check('inspector shows restock line', inspector.includes('clinicView.restockLineAr'));
-  check('inspector tools honest', inspector.includes('عدّته بس، مش شرط علاج'));
+  // V3.812: the kit-only note moved into doctorToolLinesAr (health.ts),
+  // rendered by the inspector as its own short line.
+  const health = readFileSync(new URL('../src/game/health.ts', import.meta.url), 'utf8');
+  check('inspector tools honest', inspector.includes('doctorToolLinesAr(')
+    && health.includes('عدّته بس، مش شرط علاج'));
   check('clinic card tools honest', chains.includes('أدواته عدّته بس، مش شرط علاج'));
 }
 

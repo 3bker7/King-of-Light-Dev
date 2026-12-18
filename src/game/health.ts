@@ -843,6 +843,36 @@ export function getClinicPanelView(input: {
   };
 }
 
+/**
+ * V3.812: clinic last-month / needing-medicine facts, one short visual
+ * line each (احمد law 2026-12-17: details in full under 12 words).
+ * Joined in the inspector they reached 18 words in one line. Counts
+ * and the no-record honesty are unchanged.
+ */
+export function clinicLastMonthLinesAr(view: ClinicPanelView): string[] {
+  const lines: string[] = [];
+  if (view.hasLastMonthRecord) {
+    lines.push(`اتعالج الشهر اللي فات: ${view.treatedLastMonth}`);
+    if (view.waitingLastMonth > 0) {
+      lines.push(`استنى من غير علاج: ${view.waitingLastMonth}`);
+    }
+  } else {
+    lines.push('لسه مفيش شهر علاج مسجل للعيادة دي');
+  }
+  lines.push(`محتاج دواء: ${view.kingdomNeedingMedicine}`);
+  lines.push(`خفيف مش محتاج دواء: ${view.kingdomNoMedicineNeeded}`);
+  return lines;
+}
+
+/**
+ * V3.812: the doctor's kit, one tool per short visual line. Joined
+ * with its «kit only, not a treatment condition» note it was a
+ * 17-word line; the note keeps its own line.
+ */
+export function doctorToolLinesAr(toolNamesAr: readonly string[]): string[] {
+  return ['أدوات الطبيب:', ...toolNamesAr, 'عدّته بس، مش شرط علاج.'];
+}
+
 // ── CitizenCard health view ─────────────────────────────────────────────
 
 export interface CitizenCardHealthView {

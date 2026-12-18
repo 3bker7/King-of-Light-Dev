@@ -54,7 +54,11 @@ import {
   formatGraveLineAr,
   getCemeteryStats,
 } from '../game/inheritance';
-import { getClinicPanelView } from '../game/health';
+import {
+  clinicLastMonthLinesAr,
+  doctorToolLinesAr,
+  getClinicPanelView,
+} from '../game/health';
 import { hotelTenantsView } from '../game/hotelView';
 import { clinicShopMedicineDoctorShelfView } from '../game/clinicShopView';
 import { mosquePrayerSatisfactionExistenceView } from '../game/mosqueView';
@@ -1186,21 +1190,12 @@ function SlotCard({
             <span> · الطبيب: {clinicView.staffed ? 'يعمل' : 'غائب'}</span>
             <span> · المرضى دلوقتي: {clinicView.kingdomSick}</span>
           </div>
+          {/* V3.812: each clinic fact on its own short line; joined
+              they reached 18 words (احمد law 2026-12-17). */}
           <div className="tabular-nums-latin">
-            {clinicView.hasLastMonthRecord ? (
-              <>
-                <span>اتعالج الشهر اللي فات: {clinicView.treatedLastMonth}</span>
-                {clinicView.waitingLastMonth > 0 && (
-                  <span> · استنى من غير علاج: {clinicView.waitingLastMonth}</span>
-                )}
-              </>
-            ) : (
-              <span>لسه مفيش شهر علاج مسجل للعيادة دي</span>
-            )}
-            <span>
-              {' '}· محتاج دواء: {clinicView.kingdomNeedingMedicine} · خفيف مش محتاج دواء:{' '}
-              {clinicView.kingdomNoMedicineNeeded}
-            </span>
+            {clinicLastMonthLinesAr(clinicView).map((line) => (
+              <span key={line} className="block">{line}</span>
+            ))}
           </div>
           {clinicView.restockLineAr && (
             <div className="tabular-nums-latin text-[#4F3F2B]">
@@ -1209,7 +1204,11 @@ function SlotCard({
           )}
           {toolSlots && toolSlots.length > 0 && (
             <div className="text-[#4F3F2B]">
-              أدوات الطبيب: {toolSlots.map((t) => t.nameAr).join(' · ')} — عدّته بس، مش شرط علاج.
+              {/* V3.812: one tool per short line; joined with the
+                  kit-only note it was 17 words. */}
+              {doctorToolLinesAr(toolSlots.map((t) => t.nameAr)).map((line) => (
+                <span key={line} className="block">{line}</span>
+              ))}
             </div>
           )}
           {clinicView.blockerAr && (
