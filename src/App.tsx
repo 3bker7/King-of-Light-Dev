@@ -3690,7 +3690,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           return {
             ok: false,
             messageAr:
-              'اتحفظ على الجهاز، لكن العالم المشترك ما أكّدش الحفظ.\nتحقق من اتصالك وحاول تاني.',
+              'اتحفظ محليًا؛ العالم المشترك ما أكّدش الحفظ.\nتحقق الاتصال وحاول تاني.',
           };
         }
         setMyWorldKingdom(updated);
