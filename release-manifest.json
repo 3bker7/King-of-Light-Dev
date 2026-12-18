@@ -1,6 +1,6 @@
 {
- "version": "V3.764",
- "digest": "73e9df1bd38db5c0def338a4c3e5593524fe5205d69c14f6b144ae9d2c228d39",
+ "version": "V3.765",
+ "digest": "99418ab38414a447af0a215b8371bc7cc967a1537c1e3cab4a8b97f48f680a86",
  "files": [
   {
    "path": "index.html",
@@ -1024,7 +1024,7 @@
   },
   {
    "path": "src/game/level2Grant.ts",
-   "sha256": "6262f7c7587da284a98456954a04d1610220832a6bf1c3dbdc96fcb664cc4da0"
+   "sha256": "a33140dc5df43d633d24c5a72fe079cfa99a7d4c2121fa2e23c6c3ae4abe520d"
   },
   {
    "path": "src/game/lifeEconomics.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f8455ad972a4c6c1ca1e276441bed84814119d61e153fefbb7837b5385e1951f"
+   "sha256": "db1b7d6310bda9cb7b9148ac27f72bb86a57e276e25422f695ea02f18f305109"
   },
   {
    "path": "src/game/visas.ts",

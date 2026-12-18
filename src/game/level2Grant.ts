@@ -76,8 +76,10 @@ export const RAW_MATERIALS: readonly ResourceKey[] = [
 ];
 
 export const LEVEL2_GRANT_NOTICE_TITLE_AR = 'منحة المستوى الثاني';
+// V3.765: under-12-words law (owner 2026-12-17) — the old body
+// ran 30 words on the notifications face (Instinct live V3.753).
 export const LEVEL2_GRANT_NOTICE_BODY_AR =
-  'تحديث: بمناسبة بلوغ مملكتك المستوى الثاني، أُضيف إلى\nمخزن المملكة +500 من كل مادة خام (خشب\nوحديد ونحاس وكل المواد الخام). إن لم تصلك\nالمنحة تلقائيًا فاضغط «فحص» لاستلامها حالًا.';
+  '+500 من كل مادة خام لمخزنك.\nما وصلتش؟ اضغط «فحص».';
 export const LEVEL2_GRANT_LEDGER_LABEL_AR =
   'منحة المستوى الثاني — +500 من كل مادة\nخام (قرار المالك 136)';
 
@@ -197,14 +199,11 @@ export function sanitizeSystemNoticesOnHydrate(
     out.push({
       id: row.id.slice(0, 64),
       kind: 'level2_grant',
-      titleAr:
-        typeof row.titleAr === 'string' && row.titleAr.length > 0
-          ? row.titleAr.slice(0, 120)
-          : LEVEL2_GRANT_NOTICE_TITLE_AR,
-      bodyAr:
-        typeof row.bodyAr === 'string' && row.bodyAr.length > 0
-          ? row.bodyAr.slice(0, 600)
-          : LEVEL2_GRANT_NOTICE_BODY_AR,
+      // V3.765: system wording is ours, not player text — always
+      // the current short title/body, so an old save's long body
+      // does not keep showing after the wording fix.
+      titleAr: LEVEL2_GRANT_NOTICE_TITLE_AR,
+      bodyAr: LEVEL2_GRANT_NOTICE_BODY_AR,
       day:
         typeof row.day === 'number' && Number.isFinite(row.day)
           ? Math.max(0, Math.floor(row.day))
