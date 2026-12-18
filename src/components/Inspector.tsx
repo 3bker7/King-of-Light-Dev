@@ -2569,7 +2569,9 @@ export function Inspector({
             <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-[11px] font-extrabold text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                متأخرات رواتب: {state.arrears} ذهب (سقف الرضا 50% حتى السداد)
+                متأخرات رواتب مجمعة: {state.arrears} ذهب (سقف الرضا 50% حتى السداد)
+                <br />
+                مش دين لكل عامل لوحده
               </span>
             </div>
           )}

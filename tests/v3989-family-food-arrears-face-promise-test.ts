@@ -123,7 +123,7 @@ check('istisna arrears block segments under 12 words',
   !!elig.block && segmentsUnder12(elig.block.detailAr),
   elig.block?.detailAr ?? '');
 
-check('version is V3.989', GAME_VERSION === 'V3.989', GAME_VERSION);
+check('version at least V3.989', Number(GAME_VERSION.replace('V3.', '')) >= 989, GAME_VERSION);
 
 console.log(`\nv3989: ${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

@@ -1273,3 +1273,18 @@ promised an alliance effect (now «أثر السفارة الثنائية
 وقواعدها», old search words kept in keys). Guard v31003
 (4 fail before, green after 12/12). No economy numbers
 changed, no Firebase publishing.
+V3.1004 (AUD-11): citizen-food + saving/arrears claims
+re-verified by execution — rich pantry never raided for a
+poor family, food face declares no individual meal record
+and no calories, saving is a protected reserve inside the
+citizen's own wealth with no separate bank account or
+return, crown arrears one aggregate pool. Two face defects
+fixed: advisor food-days aggregates every family pantry
+over the population yet said «المخزون N أيام» with no limit
+beside it (all eight faces now declare «مخزون أسرة ما
+بيغذي غيرها», first-step reason breaks preserved);
+Inspector arrears warning and daily-guidance arrears line
+showed the aggregate with no aggregate declaration beside
+it (now «مجمعة» + «مش دين لكل عامل لوحده»). Guard v31004
+(5 fail before incl. version stamp, green after 18/18).
+No economy numbers changed, no Firebase publishing.

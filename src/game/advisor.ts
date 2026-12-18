@@ -547,7 +547,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'food_stock',
       titleAr: 'ابدأ من هنا: زوّد الأكل',
-      reasonAr: `الأكل يكفي ${Math.max(0, foodDays)} يوم — ابنِ مزرعة.`,
+      reasonAr: `الأكل يكفي ${Math.max(0, foodDays)} يوم — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       buttonAr: 'جهّز مزرعة',
       action: { type: 'arm_theme', themeId: 'farm' },
     });
@@ -1734,10 +1734,10 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: daysLeft <= 3 ? 'critical' : 'high',
         textAr: foodSource.degraded
-          ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.`
+          ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
           : foodSource.exists
-            ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.`
-            : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.`,
+            ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+            : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
         action: foodSource.degraded && foodSource.idleCubeId !== null
           ? { type: 'focus_cube', cubeId: foodSource.idleCubeId }
           : foodSource.exists
@@ -2550,10 +2550,10 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     missing.push({
       severity: daysLeft <= 3 ? 'critical' : 'high',
       textAr: foodSourceStateNow.degraded
-        ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.`
+        ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
         : foodSourceStateNow.exists
-          ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.`
-          : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.`,
+          ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+          : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       action: foodSourceStateNow.degraded && foodSourceStateNow.idleCubeId !== null
         ? { type: 'focus_cube', cubeId: foodSourceStateNow.idleCubeId }
         : foodSourceStateNow.exists
@@ -2563,7 +2563,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   } else if (daysLeft <= 3) {
     missing.push({
       severity: 'high',
-      textAr: `الطعام يكفي ${daysLeft} أيام — ابنِ مزرعة.`,
+      textAr: `الطعام يكفي ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       action: { type: 'arm_theme', themeId: 'farm' },
     });
   }
@@ -2691,7 +2691,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.arrears > 0) {
     guidance.push({
       severity: 'critical',
-      textAr: `متأخرات رواتب ${input.arrears} ذهب — تخفض رضا الشعب حتى تُسدَّد`,
+      textAr: `متأخرات رواتب ${input.arrears} ذهب — تخفض رضا الشعب حتى تُسدَّد\nدي مجمعة، مش دين لكل عامل.`,
       action: { type: 'none' },
     });
   }
