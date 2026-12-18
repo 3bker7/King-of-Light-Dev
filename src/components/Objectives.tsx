@@ -42,7 +42,7 @@ export function ObjectivesChip({
   const dailyDone = dailyCards.filter((c) => c.claimed).length;
   return (
     <button type="button" onClick={onToggle} aria-label="أهداف اليوم" className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap">
-      <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" /><span>أهداف اليوم</span><span className="tabular-nums-latin text-[#14524A]">{dailyDone}/{dailyCards.length}</span>
+      <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" /><span>أهداف اليوم</span><span className="tabular-nums-latin text-[#14524A]">مستلم {dailyDone}/{dailyCards.length}</span>
       <ChevronDown
         className={`w-3.5 h-3.5 text-[#6F5C43] transition-transform duration-150 ${
           isOpen ? 'rotate-180' : ''
@@ -131,7 +131,7 @@ export function Objectives({
         </span>
         <div className="flex items-center gap-1.5">
           <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-            {completedCount} / {currentObjectives.length}
+            مكتمل {completedCount} / {currentObjectives.length}
           </span>
           <button
             type="button"
@@ -164,7 +164,7 @@ export function Objectives({
         {tab === 'weekly' && 'هدف الأسبوع: اجمع موارد حقيقية.'}
         {tab === 'monthly' && 'أهداف الشهر.'}
         {tab === 'challenge' && 'تحديات وهدفك الشخصي.'}
-        <span className="tabular-nums-latin"> · {tabDone}/{tabCards.length}</span>
+        <span className="tabular-nums-latin"> · مستلم {tabDone}/{tabCards.length}</span>
       </div>
       {(() => {
         const overall = tabCards.length

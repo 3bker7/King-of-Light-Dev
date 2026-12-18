@@ -74,6 +74,7 @@ export const CURATED = [
   'tests/v3928-wages-saving-tax-evasion-declared-test.ts',
   'tests/v3929-minister-weather-pack-declared-test.ts',
   'tests/v3930-kingscoin-diamond-limits-declared-test.ts',
+  'tests/v3931-trade-receipt-login-limits-declared-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

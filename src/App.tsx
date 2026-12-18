@@ -4765,6 +4765,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'goals-weekly') openGoalsTab('weekly');
               else if (menuId === 'goals-monthly') openGoalsTab('monthly');
               else if (menuId === 'goals-challenge') openGoalsTab('challenge');
+              else if (menuId === 'goals-claim-details') openGoalsTab('daily');
               // V3.886: market tabs by exact face name.
               else if (menuId === 'market-listings') openMarketTab('my_listings');
               else if (menuId === 'market-claims') openMarketTab('claims');

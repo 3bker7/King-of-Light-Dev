@@ -10,7 +10,7 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
   | 'designs' | 'worldmap' | 'gold' | 'population' | 'satisfaction' | 'stars'
   | 'summary' | 'offices' | 'build'
   | 'advisor-daily' | 'advisor-mail' | 'advisor-decrees' | 'advisor-investment'
-  | 'goals-daily' | 'goals-weekly' | 'goals-monthly' | 'goals-challenge'
+  | 'goals-daily' | 'goals-weekly' | 'goals-monthly' | 'goals-challenge' | 'goals-claim-details'
   | 'market-listings' | 'market-claims'
   | 'designs-civilization' | 'designs-building'
   | 'people-workers' | 'people-jobless' | 'people-sick' | 'people-families'
@@ -134,6 +134,9 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'goals-weekly', labelAr: 'أسبوعية', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'اهداف اسبوعية هدف الاسبوع weekly goals' },
   { menuId: 'goals-monthly', labelAr: 'شهرية', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'اهداف شهرية اهداف الشهر monthly goals' },
   { menuId: 'goals-challenge', labelAr: 'تحدي', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'تحدي تحديات هدف شخصي challenge' },
+  // V3.931 Instinct: «تفاصيل الاستلام» section in goals returned
+  // nothing in search.
+  { menuId: 'goals-claim-details', labelAr: 'تفاصيل الاستلام', hintAr: 'أهداف اليوم — يفتح القسم', keys: 'تفاصيل الاستلام استلام جائزة جوائز claim details' },
   // V3.886: the player-market tabs by their exact face names —
   // only the whole panel was indexed, so «عروضي» and
   // «مستحقاتي» returned nothing.

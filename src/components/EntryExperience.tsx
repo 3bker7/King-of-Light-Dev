@@ -1292,7 +1292,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         </div>
 
         {!entering && !storyQueue && (
-          <div className="entry-loading-story-start mt-4 w-full rounded-2xl border border-[#C9962E]/30 bg-[#0A2A25]/90 p-4 text-center shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
+          <button
+            type="button"
+            onClick={enterKingdom}
+            disabled={!loaded || cloudGateBlocksEntry}
+            className="entry-loading-story-start mt-4 w-full rounded-2xl border border-[#C9962E]/30 bg-[#0A2A25]/90 p-4 text-center shadow-[0_12px_36px_rgba(0,0,0,0.4)] transition hover:border-[#C9962E]/70 disabled:opacity-70"
+          >
             <div className="text-sm font-extrabold text-[#FFE9A8]">
               {entryView.titleAr}
             </div>
@@ -1306,7 +1311,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 </li>
               ))}
             </ul>
-          </div>
+          </button>
         )}
 
         <div className="entry-footer mt-4 text-center text-xs font-semibold text-[#FBF3DF]/55">

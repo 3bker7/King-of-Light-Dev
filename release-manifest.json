@@ -1,6 +1,6 @@
 {
- "version": "V3.930",
- "digest": "902042ede0b11a46025de8c88ae3b8771e4bfc1672e379943cb18fbd2144aa2f",
+ "version": "V3.931",
+ "digest": "e2bafe474eed7c853983662cca71da2a8d13e81cc203c37abcabb570476af508",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "d408051a1b847958dacc1577da2e20fab5e0a4ac9f19597808b2c4959cb09aca"
+   "sha256": "8f570096e77f8af6f6d0e787b01c15f844708ab7d8d802facd0a32e3caeafd57"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "7367b0bfbdfc4b0cf25f296b1ad58154dba3dbe55475907d831427cf1ae9a313"
+   "sha256": "717b4671ac2d214fe0011148917c04b7a2642ad95ce7d54bbcf32422a5bd8bac"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "9c6a9389210cf14452ffce7b1d19449e2ff4994f68dd21572942c73fa90511da"
+   "sha256": "091c72c622f0ec97f52b517ecfe17f5a5e6053f5d57998ac760e1d1b55f75e5f"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "e250a7cc28920d592d1b68b1588a1aabe2d8f0dd4bf8fb86624f3cb1c51d806f"
+   "sha256": "87546e77ae0a4c6324e746b3589b5cd974a82135acb96794ad51261778cc4fce"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "de1dfc083d98fc54fd569010f53b22c5b8100f8adf386fccc6bb6ad1e41defbf"
+   "sha256": "ccd702a3d85ed855fe7540044710333744ac83f6a48e05f85b955e47df2aadba"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "61b1655cd0a56d19b9e7c4126e6f0946f54e26d82bbaed2e47cac4e35e85621d"
+   "sha256": "65e2cb3b4d5aed8b040e168806780cd7bb956cbcb9e190f14053537a6d75a381"
   },
   {
    "path": "src/game/visas.ts",

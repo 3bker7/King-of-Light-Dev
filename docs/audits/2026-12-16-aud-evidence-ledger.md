@@ -156,3 +156,25 @@ no spend/transfer/purchase; face already declares it — pinned.
 Stale guards v3906 (version pin), v3309 (build-button wording) and
 v3310 (line-break phrases) aligned. Guard v3930. No economy
 numbers changed.
+
+V3.931 (AUD-11): monthly trade/alliance proof + daily login/hour
+claims verified by execution — trade-250 counts a seller only with
+a unique purchase receipt id (none/replayed rejected), alliance
+readies only with a receipt and the face already declares no
+reliable collective-alliance record; monthly face declares actual
+purchase receipt and distinct seller accounts — pinned. Daily
+hour accrual credits elapsed time while the game runs, capped per
+tick, with no interaction or server-attendance proof; face defect
+fixed: login/hour view claimed minutes from "real play running" —
+now declares local recording, no server attendance proof, minutes
+count game running, not proven interaction. Guard v3931. No
+economy numbers changed.
+Instinct V3.928 confirmed defects fixed in same slice: entry
+«الدخول / مملكتك جاهزة — ادخل» card was a plain div with no
+press (entry only via guest path) — card is now a button calling
+enterKingdom, disabled until loaded / while cloud gate pending;
+«تفاصيل الاستلام» was absent from dynamic search — indexed by
+exact face name, press opens goals daily where the section lives;
+goal counters were unlabeled (chip/tabs count claimed, header
+counts completed main objectives) — now labeled «مستلم» /
+«مكتمل» on the face.
