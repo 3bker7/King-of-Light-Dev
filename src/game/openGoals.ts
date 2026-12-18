@@ -426,7 +426,7 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
     const progress = def.progress(g, dailyCtx);
     claim(`${def.id}:${D}`, progress !== null && progress >= def.target, () => {
       for (const [kind, amount] of def.rewards) reward[kind] += amount;
-    }, `هدف يومي${def.optional ? ' اختياري' : ''}: ${def.labelAr} — ${def.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${def.id === 'play60' ? '، غير إجباري' : ''}`);
+    }, `هدف يومي${def.optional ? ' اختياري' : ''}: ${def.labelAr}\n${def.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${def.id === 'play60' ? '، غير إجباري' : ''}`);
   }
   // Weekly / monthly (calibrated targets, valuable whole coins):
   claim(`collect-week:${W}`, g.collectedWeek >= 2000, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, 'أسبوعي: جمع 2000 مورد — +2 عملة و+1 ذهب/مواطن');
@@ -482,7 +482,9 @@ export function claimOpenGoalReward(
   const daily = DAILY_GOAL_POOL.find((d) => d.id === baseId && claimId.includes(':'));
   if (daily) {
     for (const [kind, amount] of daily.rewards) reward[kind] += amount;
-    reward.labelsAr.push(`هدف يومي${daily.optional ? ' اختياري' : ''}: ${daily.labelAr} — ${daily.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${daily.id === 'play60' ? '، غير إجباري' : ''}`);
+    // V3.865: title and reward separate short lines — joined
+    // collect goals reached 12 words (احمد law 2026-12-17).
+    reward.labelsAr.push(`هدف يومي${daily.optional ? ' اختياري' : ''}: ${daily.labelAr}\n${daily.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${daily.id === 'play60' ? '، غير إجباري' : ''}`);
   } else if (baseId === 'collect-week') {
     reward.coins += 2; reward.goldPerCitizen += 1;
     reward.labelsAr.push('أسبوعي: جمع 2000 مورد — +2 عملة و+1 ذهب/مواطن');
