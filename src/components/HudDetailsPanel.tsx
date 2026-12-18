@@ -97,7 +97,7 @@ function GoldBody({ state }: { state: GameState }) {
         <div className="font-black mb-1.5">{view.titleAr}</div>
         <ul className="space-y-1.5">
           {view.linesAr.map((line) => (
-            <li key={line} className="text-[13px] font-bold leading-snug">
+            <li key={line} className="text-[13px] font-bold leading-snug whitespace-pre-line">
               {line}
             </li>
           ))}
@@ -239,7 +239,7 @@ function PopulationBody({
         <div className="font-black mb-1.5">{populationView.titleAr}</div>
         <ul className="space-y-1.5">
           {populationView.linesAr.map((line) => (
-            <li key={line} className="text-[13px] font-bold leading-snug">
+            <li key={line} className="text-[13px] font-bold leading-snug whitespace-pre-line">
               {line}
             </li>
           ))}
@@ -287,7 +287,7 @@ function PopulationBody({
         <div className="font-black mb-1.5">السجل المدني — مواطن وعيلة وعمل</div>
         <ul className="space-y-1.5">
           {registry.linesAr.map((line) => (
-            <li key={line} className="text-[13px] font-bold leading-snug">
+            <li key={line} className="text-[13px] font-bold leading-snug whitespace-pre-line">
               {line}
             </li>
           ))}
@@ -352,7 +352,7 @@ function SatisfactionBody({
         <div className="font-black mb-1.5">الرضا والهجرة — سبب وحل</div>
         <ul className="space-y-1.5">
           {migration.linesAr.map((line) => (
-            <li key={line} className="text-[13px] font-bold leading-snug">
+            <li key={line} className="text-[13px] font-bold leading-snug whitespace-pre-line">
               {line}
             </li>
           ))}
@@ -362,7 +362,7 @@ function SatisfactionBody({
         <div className="font-black mb-1.5">{citizenFood.titleAr}</div>
         <ul className="space-y-1.5">
           {citizenFood.linesAr.map((line, i) => (
-            <li key={i} className="text-[13px] font-bold leading-snug">
+            <li key={i} className="text-[13px] font-bold leading-snug whitespace-pre-line">
               {line}
             </li>
           ))}
@@ -372,7 +372,7 @@ function SatisfactionBody({
         <div className="font-black mb-1.5">الأكل والمية — مخزون واستهلاك وجوع</div>
         <ul className="space-y-1.5">
           {foodWater.linesAr.map((line) => (
-            <li key={line} className="text-[13px] font-bold leading-snug">
+            <li key={line} className="text-[13px] font-bold leading-snug whitespace-pre-line">
               {line}
             </li>
           ))}
@@ -473,7 +473,7 @@ function StarsBody({ state }: { state: GameState }) {
         {view.linesAr.map((line, i) => (
           <li
             key={i}
-            className="rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-[12px] font-bold leading-snug"
+            className="rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-[12px] font-bold leading-snug whitespace-pre-line"
           >
             {line}
           </li>

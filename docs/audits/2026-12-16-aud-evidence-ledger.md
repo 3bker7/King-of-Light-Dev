@@ -191,3 +191,17 @@ Face defect fixed: camp card now declares the count is applicants
 only, their families wait with them, and tents are scenery, not
 one tent per family. Guard v3932; stale version pins in v3931 and
 v3815 relaxed. No economy numbers changed.
+
+V3.933 (AUD-11): jobs skill/promotion/rejection + kingdom-level
+thirst claims verified by execution — practice skill does not enter
+the hiring score (equal score with 25 practice months vs none) and
+the jobs face already declares skill is no promotion or hiring
+priority, no guaranteed job date, no individual rejection reason,
+pinned. Thirst is kingdom-level: daily drinking draw
+floor(population/2) through a standing well, no per-citizen thirst
+record, and the food/water face declares it, pinned. Face defect
+fixed: HudDetailsPanel line lists (gold/population/registry/
+migration/citizen-food/food-water/stars) rendered linesAr without
+whitespace-pre-line, swallowing explicit line breaks and assembling
+segments into visual lines over the under-12-words law — preservation
+added to all seven lists. Guard v3933. No economy numbers changed.
