@@ -503,7 +503,9 @@ export function MarketOverlay({
 
                   <div>
                     <label className="block text-[10px] font-bold text-[#6F5C43] mb-1">
-                      الكمية (من {MARKET_DEPOSIT_MIN_GROSS} حتى {maxQtyForForm} — مخزونك {stockForForm} وحد إيداع البضاعة اليومي {MARKET_DEPOSIT_STOCK_PER_DAY})
+                      <span className="block">الكمية (من {MARKET_DEPOSIT_MIN_GROSS} حتى {maxQtyForForm})</span>
+                      <span className="block">مخزونك {stockForForm}</span>
+                      <span className="block">وحد إيداع البضاعة اليومي {MARKET_DEPOSIT_STOCK_PER_DAY}</span>
                     </label>
                     <input
                       type="text"
