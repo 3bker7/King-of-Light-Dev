@@ -1382,17 +1382,15 @@ export function PalaceOfficesOverlay({
                         </div>
                         {hasDeceasedFamily && (
                           <div className="text-[10px] font-bold text-[#7A6B58]">
-                            {deceasedParents.length > 0 && (
-                              <span>
-                                الوالدان:{' '}
-                                {deceasedParents
-                                  .map((p) => `${p.name} (متوفى)`)
-                                  .join('، ')}
+                            {/* V3.852: each deceased relative its own
+                                short line (joined line reached 12 words). */}
+                            {deceasedParents.map((p, i) => (
+                              <span key={`${p.name}-${i}`} className="block">
+                                الوالد: {p.name} (متوفى)
                               </span>
-                            )}
-                            {deceasedParents.length > 0 && deceasedSpouse && ' · '}
+                            ))}
                             {deceasedSpouse && (
-                              <span>
+                              <span className="block">
                                 زوج سابق: {deceasedSpouse.name} (متوفى)
                               </span>
                             )}
