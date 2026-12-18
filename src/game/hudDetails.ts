@@ -128,7 +128,8 @@ export type SatisfactionFixTarget =
   | { kind: 'build'; themeId: string }
   | { kind: 'advisor' }
   | { kind: 'investment' }
-  | { kind: 'gold' };
+  | { kind: 'gold' }
+  | { kind: 'bank' };
 
 export interface SatisfactionReason {
   id: 'food' | 'hunger' | 'water' | 'housing' | 'employment' | 'entertainment' | 'arrears';
@@ -388,10 +389,16 @@ export function satisfactionReasons(
       labelAr: 'أجور متأخرة',
       score: 100 - penalty,
       reasonAr: parts.join('\n'),
-      adviceAr: wageArrears > 0
-        ? 'ادفع الأجور المتأخرة من سجل الذهب.'
-        : 'سدّد متأخرات الاستصناع من البنك عشان الخصم يقف.',
-      fix: { kind: 'gold' },
+      // V3.967: wage arrears settle with payroll, never by a
+      // payment from the gold ledger (opening it moves nothing);
+      // istisna arrears are repaid at the bank, so the press
+      // routes there whenever an istisna part exists.
+      adviceAr: wageArrears > 0 && istisnaArrears > 0
+        ? 'الأجور تتسوى مع الرواتب تلقائيًا.\nومتأخرات الاستصناع سدّدها من البنك.'
+        : wageArrears > 0
+          ? 'راجعها في سجل الذهب؛\nتتسوى مع الرواتب، مش من السجل.'
+          : 'سدّد متأخرات الاستصناع من البنك عشان الخصم يقف.',
+      fix: istisnaArrears > 0 ? { kind: 'bank' } : { kind: 'gold' },
     });
   }
 

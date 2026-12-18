@@ -4523,6 +4523,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               handleFixHint(target.themeId as ThemeId);
             } else if (target.kind === 'investment') {
               handleOpenAdvisor('investment');
+            } else if (target.kind === 'bank') {
+              setBankOverlayOpen(true);
             } else {
               handleOpenAdvisor();
             }

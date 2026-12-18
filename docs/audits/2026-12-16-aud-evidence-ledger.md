@@ -684,3 +684,21 @@ now declares return settlement up to 90 kingdom days and
 the excess never settled. Guard v3966 (5 fail before:
 ready claim x2, uncapped absence x2, version; green
 after). No economy numbers changed.
+
+V3.967 (AUD-11): ledger + population/satisfaction claims
+re-verified by execution — the gold ledger is the treasury
+book only: balance, in/out/net and recent rows exclude a
+logged non-treasury movement, and the face declares it is
+not all kingdom money and opening it moves nothing,
+pinned; population advice cards all carry a route target
+and press labels declare routing, never repair, pinned.
+Face defects fixed: wage-arrears advice told the player
+to pay arrears from the gold ledger although arrears
+settle with payroll and the ledger pays nothing, now
+declares review in the ledger and settlement with
+payroll; istisna arrears advice named the bank while its
+press opened the gold ledger, now routes to the bank
+(mixed arrears route to the actionable bank). Guard
+v3967 (7 fail before: wage advice x2, istisna route,
+mixed advice+route, app bank wiring, version; green
+after). No economy numbers changed.
