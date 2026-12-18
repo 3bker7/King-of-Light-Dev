@@ -971,3 +971,21 @@ press only opens the reasons panel, now «السبب
 bare gold label, satisfaction route, solution-place
 promise, version; green after). No economy numbers
 changed, no Firebase publishing.
+
+V3.984 (AUD-11): bank loan/early-repayment + world
+bourse claims re-verified by execution — the qard hasan
+is paid from People's Palace gold with People's Bank gold
+unmoved, and early repayment is full-only (gold below the
+remaining debt refused, nothing partial taken); world
+bourse client writes are closed and the face is the last
+saved world price only, deals settle locally and never
+move the world price. Face defects fixed: the bank panel
+header subtitle named neither source («قرض برهن أرض»
+under the combined palace+bank title), now «قرض القصر
+برهن أرض، واستصناع البنك»; the world-bourse panel
+announced «السوق المشترك مفتوح» beside the saved world
+price, now «سوق اللاعبين مفتوح» naming the player market
+only. Guard v3984 (5 fail before: header source, bare
+subtitle, player-market line, shared-open promise,
+version; green after 16/16). No economy numbers changed,
+no Firebase publishing.

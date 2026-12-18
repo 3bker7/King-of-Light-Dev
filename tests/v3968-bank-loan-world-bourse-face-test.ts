@@ -84,6 +84,7 @@ check('entry lock declares last saved world price',
   lockReason.includes('آخر سعر عالم محفوظ'), lockReason);
 check('entry lock reason under 12 words', words(lockReason) < 12, lockReason);
 
-check('version stamp V3.968', GAME_VERSION === 'V3.968', GAME_VERSION);
+const ver968 = /^V3\.(\d+)$/.exec(GAME_VERSION);
+check('version at least V3.968', !!ver968 && Number(ver968[1]) >= 968, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

@@ -206,7 +206,7 @@ export function BankOverlay({
                 قصر الشعب وبنك الشعب
               </h3>
               <p className="text-xs text-[#6F5C43]">
-                قرض برهن أرض، واستصناع بناء
+                قرض القصر برهن أرض، واستصناع البنك
               </p>
             </div>
           </div>

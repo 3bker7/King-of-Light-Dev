@@ -43,7 +43,7 @@ for (const [name, text] of [
 }
 const bourse = read('src/components/BoursePanel.tsx');
 check('bourse panel says market open with cap+fee',
-  bourse.includes('السوق المشترك مفتوح') && bourse.includes('7500')
+  bourse.includes('سوق اللاعبين مفتوح') && bourse.includes('7500')
   && !bourse.includes('الإيداعات والعروض الجديدة موقوفة'));
 const world = read('src/net/worldMarket.ts');
 check('insufficient-wallet text points at capped deposit, not closure',

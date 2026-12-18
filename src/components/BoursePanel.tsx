@@ -155,7 +155,7 @@ export function BoursePanel({
           </p>
           {isWorldBourse && (
             <p className="text-[10px] font-bold text-[#14524A] tabular-nums-latin">
-              السوق المشترك مفتوح: 7500 فضة، 240 وحدة، عمولة 5%.
+              سوق اللاعبين مفتوح: 7500 فضة، 240 وحدة، عمولة 5%.
               <br />
               تنشر وتشتري وتسحب وتحصّل.
             </p>

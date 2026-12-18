@@ -62,7 +62,7 @@ for (const s of [
 
 // Market wording matches the fail-closed shared market: deposits and
 // new listings paused, exits open; never an unlimited-trade promise.
-ok(bourse.includes('السوق المشترك مفتوح') && bourse.includes('7500'), 'shared market open capped wording');
+ok(bourse.includes('سوق اللاعبين مفتوح') && bourse.includes('7500'), 'shared market open capped wording');
 ok(bourse.includes('تنشر وتشتري وتسحب وتحصّل'), 'shared market actions wording');
 ok(!bourse.includes('بورصة مفتوحة') && !bourse.includes('بلا سقف'), 'no unlimited market promise');
 

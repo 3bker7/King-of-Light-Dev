@@ -11,7 +11,7 @@ const bank = readFileSync('src/components/BankOverlay.tsx', 'utf8');
 const logic = readFileSync('src/game/bank.ts', 'utf8');
 
 for (const s of [
-  'قرض برهن أرض، واستصناع بناء',
+  'قرض القصر برهن أرض، واستصناع البنك',
   'ذهب القصر: منه القروض الحسنة، وإليه رسوم العالم.',
   'قرضك الحسن من قصر الشعب', 'ثقة القصر:',
   'قرض قائم — أصل بس، بلا زيادة',

@@ -166,7 +166,7 @@ function eligibleIds(state: GameState): number[] {
 const overlay = readFileSync('src/components/BankOverlay.tsx', 'utf8');
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 for (const text of [
-  'قرض برهن أرض، واستصناع بناء',
+  'قرض القصر برهن أرض، واستصناع البنك',
   'قرضك الحسن من قصر الشعب',
   'قيمة الرهن أرض ومبنى مع بعض.',
   'اطلب القرض من قصر الشعب',
