@@ -576,6 +576,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     useState<ThemeId | null>(null);
   const [pulsingTheme, setPulsingTheme] = useState<ThemeId | null>(null);
   const [objectivesOpen, setObjectivesOpen] = useState(false);
+  // V3.883: search press for a goals tab opens the panel on it.
+  const [objectivesTabRequest, setObjectivesTabRequest] =
+    useState<{ tab: 'daily' | 'weekly' | 'monthly' | 'challenge'; nonce: number } | null>(null);
+  const openGoalsTab = (tab: 'daily' | 'weekly' | 'monthly' | 'challenge') => {
+    setObjectivesTabRequest((prev) => ({ tab, nonce: (prev?.nonce ?? 0) + 1 }));
+    setObjectivesOpen(true);
+  };
   const [provincesOpen, setProvincesOpen] = useState(false);
   // V3.403 owner law: remember the last large panel that closed so
   // the fixed side button can return to it («زر في جانب احتياطي»).
@@ -4720,6 +4727,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'advisor-daily') handleOpenAdvisor('daily');
               else if (menuId === 'advisor-mail') handleOpenAdvisor('faxes');
               else if (menuId === 'advisor-decrees') handleOpenAdvisor('decrees');
+              // V3.883: goals tabs by exact face name.
+              else if (menuId === 'goals-daily') openGoalsTab('daily');
+              else if (menuId === 'goals-weekly') openGoalsTab('weekly');
+              else if (menuId === 'goals-monthly') openGoalsTab('monthly');
+              else if (menuId === 'goals-challenge') openGoalsTab('challenge');
             }}
             onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />
@@ -4830,6 +4842,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 embedded
                 ownPlayerId={myPlayerId}
                 signedIn={!!worldUser}
+                openTabRequest={objectivesTabRequest}
               />
 
               <ProvincePanel

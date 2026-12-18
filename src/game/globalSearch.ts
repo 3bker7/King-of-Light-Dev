@@ -10,6 +10,7 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
   | 'designs' | 'worldmap' | 'gold' | 'population' | 'satisfaction' | 'stars'
   | 'summary' | 'offices' | 'build'
   | 'advisor-daily' | 'advisor-mail' | 'advisor-decrees'
+  | 'goals-daily' | 'goals-weekly' | 'goals-monthly' | 'goals-challenge'
   | 'build-food' | 'build-mines' | 'build-industry' | 'build-trade' | 'build-welfare';
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
@@ -92,6 +93,13 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'advisor-daily', labelAr: 'تقرير اليوم', hintAr: 'المستشار الملكي', keys: 'تقرير يوم امس خزينة اجور daily report' },
   { menuId: 'advisor-mail', labelAr: 'البريد والبرقيات', hintAr: 'المستشار الملكي', keys: 'بريد برقيات دواوين تحليل mail telegrams' },
   { menuId: 'advisor-decrees', labelAr: 'سجل القرارات', hintAr: 'المستشار الملكي', keys: 'قرارات ملكية متوقع فعلي decrees decisions' },
+  // V3.883: the four goals tabs by their exact face names — only
+  // the whole «أهداف اليوم» panel was indexed, so the daily/
+  // weekly/monthly/challenge tabs returned nothing.
+  { menuId: 'goals-daily', labelAr: 'يومية', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'اهداف يومية مهام جوائز daily goals' },
+  { menuId: 'goals-weekly', labelAr: 'أسبوعية', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'اهداف اسبوعية هدف الاسبوع weekly goals' },
+  { menuId: 'goals-monthly', labelAr: 'شهرية', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'اهداف شهرية اهداف الشهر monthly goals' },
+  { menuId: 'goals-challenge', labelAr: 'تحدي', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'تحدي تحديات هدف شخصي challenge' },
 ];
 
 // V3.877 Instinct: search could not find «الإسكان» — palace

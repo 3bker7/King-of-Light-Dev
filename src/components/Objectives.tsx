@@ -24,6 +24,9 @@ interface ObjectivesProps {
   /** V3.339: own invite number + account state (App-owned). */
   ownPlayerId?: string;
   signedIn?: boolean;
+  /** V3.883: search press asks for a goals tab by its face name;
+   *  nonce makes a repeat press on the same tab land again. */
+  openTabRequest?: { tab: OpenGoalPeriod; nonce: number } | null;
 }
 
 export function ObjectivesChip({
@@ -62,6 +65,7 @@ export function Objectives({
   embedded = false,
   ownPlayerId,
   signedIn,
+  openTabRequest,
 }: ObjectivesProps) {
   const playerLevel = playerLevelFromState(state);
   const mainObjectiveLevel = mainObjectiveLevelFromState(state);
@@ -72,6 +76,11 @@ export function Objectives({
   // V3.194 (احمد): daily/weekly/monthly goals + challenge missions
   // as real cards with tabs — phone-first, 44px targets.
   const [tab, setTab] = useState<OpenGoalPeriod>('daily');
+  // V3.883: a search result for a goals tab opens the panel on
+  // that tab, not wherever the player last left it.
+  useEffect(() => {
+    if (openTabRequest) setTab(openTabRequest.tab);
+  }, [openTabRequest]);
   // V3.286: a pressed claim disables at once, so a fast second tap
   // can never dispatch again (or land on the next card that slid
   // into its place). If the treasury could not cover it the goal
