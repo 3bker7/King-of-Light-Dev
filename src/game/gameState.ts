@@ -5478,7 +5478,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(
             remainingName
-              ? `اتهد ${demolishedName} في أرض (${cube.row + 1}،${cube.col + 1}) وبقي ${remainingName} — مفيش خصم`
+              // V3.862: joined names reached 13 words with real
+              // three-word themes — each fact its own short line.
+              ? `اتهد ${demolishedName}\nفي أرض (${cube.row + 1}،${cube.col + 1})\nوبقي ${remainingName}\nمفيش خصم`
               : `اتهد ${demolishedName} في أرض (${cube.row + 1}،${cube.col + 1}) — مفيش خصم`,
             'success', undefined, 'action-success'
           ),
