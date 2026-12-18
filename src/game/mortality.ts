@@ -1060,7 +1060,9 @@ export function resolveDeceasedFamilyForCitizen(
     const seen = new Set<number>();
     for (let i = 0; i < citizen.parentIds.length; i++) {
       const pid = citizen.parentIds[i];
-      if (seen.has(pid)) continue;
+      // V3.764: a self parent link is no parent (V3.753 law) —
+      // never his own deceased parent in the registry.
+      if (pid === citizen.id || seen.has(pid)) continue;
       const rec = eternalById.get(pid);
       if (rec) {
         seen.add(pid);
@@ -1070,10 +1072,13 @@ export function resolveDeceasedFamilyForCitizen(
   }
 
   let deceasedSpouse: DeceasedRecord | null = null;
-  if (citizen.spouseId === null) {
+  // V3.764: a self spouseId is no marriage (V3.753 law) — it
+  // must not hide his real deceased former spouse, and his own
+  // eternal record is never that spouse.
+  if (citizen.spouseId === null || citizen.spouseId === citizen.id) {
     for (let i = eternalRecord.length - 1; i >= 0; i--) {
       const rec = eternalRecord[i];
-      if (rec.spouseId === citizen.id) {
+      if (rec.citizenId !== citizen.id && rec.spouseId === citizen.id) {
         deceasedSpouse = rec;
         break;
       }
