@@ -15,6 +15,27 @@ import { cellToWorldCenter } from '../world3d/worldMath';
 export const CAMP_CAPACITY = 6;
 export const CAMP_CITIZEN_CARD_TEXT_AR = 'في مخيم الوصول ينتظر سكناً';
 
+/** V3.815: arrival-camp advisor card as separate short visual lines
+ * (احمد law 2026-12-17: full details under 12 words). The card used
+ * to join up to CAMP_CAPACITY resident names into the title line and
+ * run a 24+ word guidance paragraph under it. Count comes from the
+ * resident ids, names only from citizens actually found — a stale id
+ * declares the count and invents no name. */
+export function arrivalCampCardLinesAr(
+  residentCount: number,
+  residentNames: readonly string[]
+): string[] {
+  return [
+    ...(residentNames.length > 0 ? ['السكان:', ...residentNames] : []),
+    residentCount === 1
+      ? 'أسرة واحدة بلا بيت تنتظر في المخيم.'
+      : `${residentCount} من شعبك بلا بيت ينتظرون في المخيم.`,
+    'ابنِ بيتًا من قائمة البناء.',
+    'مكتب الإسكان يخصصه بالترتيب لأول طلب مناسب.',
+    'ساكن المخيم يمشي لبيته الجديد في دوره.',
+  ];
+}
+
 export function borderDistance(cube: Pick<Cube, 'row' | 'col'>): number {
   return Math.min(
     cube.row,

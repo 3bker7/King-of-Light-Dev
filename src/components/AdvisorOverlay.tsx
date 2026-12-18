@@ -54,6 +54,7 @@ import { deriveInterdependenceLines, deriveSupplyOffers } from '../game/supplyCo
 import { deriveDailyBond } from '../game/dailyBond';
 import { openGoalLines } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
+import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
 import type {
   AdvisorAction,
@@ -1123,12 +1124,7 @@ export function AdvisorOverlay({
                     <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5 font-extrabold text-[#2B2118]">
-                          <span>
-                            مخيم الوصول
-                            {residentNames.length > 0
-                              ? ` — ${residentNames.join('، ')}`
-                              : ''}
-                          </span>
+                          <span>مخيم الوصول</span>
                         </div>
                         <IntroCardBlock
                           card={campCard}
@@ -1136,13 +1132,15 @@ export function AdvisorOverlay({
                           replayLabel="ما هو مخيم الوصول؟"
                         />
                       </div>
+                      {/* V3.815: each camp fact its own short line
+                          (احمد law 2026-12-17, under 12 words). */}
                       <p className="leading-relaxed text-[#4F3F2B]">
-                        {state.camp.residentIds.length === 1
-                          ? 'أسرة واحدة بلا بيت تنتظر في المخيم.'
-                          : `${state.camp.residentIds.length} من شعبك بلا بيت ينتظرون في المخيم.`}{' '}
-                        ابنِ بيتًا من قائمة البناء، ومكتب الإسكان هيخصصه
-                        بالترتيب لأول طلب مناسب في الدور، وسترى ساكن
-                        المخيم يمشي إلى بيته الجديد لما ييجي دوره.
+                        {arrivalCampCardLinesAr(
+                          state.camp.residentIds.length,
+                          residentNames
+                        ).map((line, i) => (
+                          <span key={i} className="block">{line}</span>
+                        ))}
                       </p>
                     </div>
                   );
