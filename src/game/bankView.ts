@@ -201,3 +201,37 @@ export function bankRequestSourceRepaymentView(
     bankLandsAsk,
   };
 }
+
+// ── V3.843 bank overlay short lines ────────────────────────────────
+// احمد law 2026-12-17: details in full must not reach 12 words.
+// The loan-clamp note and the istisna-blocked reason each joined
+// their facts into one visual line past 12 words; each fact now
+// gets its own short line. No loan/reserve numbers changed.
+export function bankLoanClampLinesAr(
+  effectivePrincipal: number,
+  minLoan: number,
+  maxLoan: number,
+  bankTrust: number
+): string[] {
+  return [
+    `المبلغ اتظبط لـ${effectivePrincipal} ذهب`,
+    `أقل قرض ${minLoan} ذهب`,
+    `أكتر قرض دلوقتي ${maxLoan} ذهب`,
+    `بثقة قصر الشعب ${bankTrust}٪`,
+  ];
+}
+
+export function bankIstisnaBlockedLinesAr(
+  bankGold: number,
+  reserveFloor: number
+): string[] {
+  const gold = Math.max(0, Math.floor(bankGold));
+  const needed = reserveFloor + 1 - gold;
+  if (needed <= 0) return [];
+  return [
+    `ذهب بنك الشعب ${gold} ذهب`,
+    `احتياطي البنك ${reserveFloor} ذهب`,
+    `محتاج يزيد ${needed} ذهب على الأقل`,
+    'عشان الاستصناع يتفعّل',
+  ];
+}

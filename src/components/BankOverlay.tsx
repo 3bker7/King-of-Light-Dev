@@ -42,7 +42,11 @@ import {
   ISTISNA_TERM_MONTHS,
   TRADED_RESOURCES,
 } from '../game/constants';
-import { bankRequestSourceRepaymentView } from '../game/bankView';
+import {
+  bankIstisnaBlockedLinesAr,
+  bankLoanClampLinesAr,
+  bankRequestSourceRepaymentView,
+} from '../game/bankView';
 import { findPalaceCube, getManhattanDistanceToPalace } from '../game/production';
 import { STRINGS } from '../game/strings';
 import type { Cube, GameState, TradedResourceKey } from '../game/types';
@@ -395,7 +399,14 @@ export function BankOverlay({
                     />
                     {inputPrincipal !== effectivePrincipal && (
                       <p className="text-[11px] font-bold text-[#8A5F12]">
-                        المبلغ اتظبط لـ{effectivePrincipal} ذهب: أقل قرض {MIN_LOAN} ذهب، وأكتر قرض دلوقتي {maxLoanVal} ذهب بثقة قصر الشعب {state.bankTrust}٪.
+                        {bankLoanClampLinesAr(
+                          effectivePrincipal,
+                          MIN_LOAN,
+                          maxLoanVal,
+                          state.bankTrust
+                        ).map((line, i) => (
+                          <span key={i} className="block">{line}</span>
+                        ))}
                       </p>
                     )}
                   </div>
@@ -645,7 +656,12 @@ export function BankOverlay({
                     </button>
                     {potential <= 0 && (
                       <p className="text-[11px] font-bold text-[#8E2A1F] text-center">
-                        ذهب بنك الشعب {Math.max(0, Math.floor(state.peoplesBank.gold))} ذهب، واحتياطي البنك {BANK_RESERVE_FLOOR} ذهب — محتاج ذهب البنك يزيد {BANK_RESERVE_FLOOR + 1 - Math.max(0, Math.floor(state.peoplesBank.gold))} ذهب على الأقل عشان الاستصناع يتفعّل.
+                        {bankIstisnaBlockedLinesAr(
+                          state.peoplesBank.gold,
+                          BANK_RESERVE_FLOOR
+                        ).map((line, i) => (
+                          <span key={i} className="block">{line}</span>
+                        ))}
                       </p>
                     )}
                   </div>
