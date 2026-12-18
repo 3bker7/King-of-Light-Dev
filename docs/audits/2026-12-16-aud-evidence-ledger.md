@@ -312,3 +312,15 @@ while writes are closed; it now declares last saved price only.
 Guard v3941 (5 fail before: active/join promises, declarations,
 version; 13/13 green after); stale version pin in v3940 relaxed.
 No economy numbers changed.
+
+V3.942 (AUD-11): clinic/shop + mosque/prayer claims verified by
+execution — medicine is imported clinic stock with no named pharmacy
+and a full shelf without a seller is not selling, declared since
+V3.922, pinned; prayer times are a fixed monthly table declared
+approximate in the mosque card since V3.923, pinned. Face defect
+fixed: the palace inspector prayer-times grid showed exact clock
+times with no approximate declaration beside it, implying precise
+religious times; it now declares «مواقيت مملكة تقريبية، مش شرعية
+دقيقة» like the mosque card. Guard v3942 (2 fail before: palace
+declaration, version; 11/11 green after); stale version pin in
+v3941 relaxed. No economy numbers changed.

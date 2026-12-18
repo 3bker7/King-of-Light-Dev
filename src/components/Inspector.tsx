@@ -1859,6 +1859,12 @@ export function Inspector({
                     );
                   })}
                 </div>
+                {/* V3.942: palace grid carries the same approximate
+                    declaration as the mosque card (fixed monthly
+                    table, not precise religious times). */}
+                <div className="text-[11px] font-bold text-[#7C684C]">
+                  مواقيت مملكة تقريبية، مش شرعية دقيقة
+                </div>
               </div>
             );
           })()}
