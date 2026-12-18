@@ -1,6 +1,6 @@
 {
- "version": "V3.1011",
- "digest": "91afa67d8d9c600a119b7b94ad05afe212f83ac0578027dc64a474484dc6aff0",
+ "version": "V3.1012",
+ "digest": "cca6c4a64516f1e525b019db4d1337e6bfb25282b78c83449c595c68c2ec08c1",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "0b3fb0d5582b52cf98e91683d15c89b2ad423c53f2a85f8e4ea562326b7572b8"
+   "sha256": "0719d438ba0cdb339520d0e6f8f288c778be6d18defc50d07a69f4d8eed2d823"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -500,7 +500,7 @@
   },
   {
    "path": "src/components/AdminConsolePanel.tsx",
-   "sha256": "6d831e87ef0d08e5e643416971e34dcc97867062f25cfce484daf45d46cf517a"
+   "sha256": "3ffc63b7c03632cb2437ca3ffe1248bc93cc2fdb79e6f06506b2073408a5ad5c"
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
@@ -600,7 +600,7 @@
   },
   {
    "path": "src/components/PrayerBanner.tsx",
-   "sha256": "31012a011a502245306ad578b64cdb5d857aee2a80673437eb5f3c13624c23eb"
+   "sha256": "b0fe1beb64b2eae69f467a791493585dd3c81ea5c4e07cc18a8718fa45fd1bd4"
   },
   {
    "path": "src/components/ProvincePanel.tsx",
@@ -760,7 +760,7 @@
   },
   {
    "path": "src/game/buildingInfo.ts",
-   "sha256": "dc5fc5adc411680898336b166e8383d51603a145242020c481aacb9444938f5e"
+   "sha256": "9deb582502bfb6d54ccad0792dd4461fce0d91f261abc82f08d759cfbea36e3f"
   },
   {
    "path": "src/game/businessSignals.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0e2a5888064f0336c96a5a04c806db9ce7e4f71deb0e4637afdbfc74cb2a4a0e"
+   "sha256": "79778571be6e8eae845afe767de6dddf25e101a9446e76dfe1ac3231c8360805"
   },
   {
    "path": "src/game/visas.ts",

@@ -343,7 +343,7 @@ export function AdminConsolePanel(props: Props) {
           onClick={() => handlers.onSetSuspended(selected.uid, false)}>إعادة تفعيل المملكة</button>
       ) : (
         <button type="button" className={dangerBtn} disabled={busy}
-          onClick={() => ask(`تعليق «${selected.nameAr || selected.uid}»؟ سيتوقف تداولها عبر العالم\nالمشترك حتى تعيد تفعيلها.`,
+          onClick={() => ask(`تعليق «${selected.nameAr || selected.uid}»؟ سيتوقف تداولها في سوق اللاعبين\nحتى تعيد تفعيلها.`,
             () => handlers.onSetSuspended(selected.uid, true))}>
           تعليق المملكة
         </button>

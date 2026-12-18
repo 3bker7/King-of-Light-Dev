@@ -4594,8 +4594,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       )}
       {ownSuspended && (
         <div dir="rtl" style={{ position: 'fixed', bottom: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 80, background: '#7f1d1d', color: '#fff', padding: '8px 14px', borderRadius: 10, fontWeight: 700, maxWidth: 'calc(100vw - 1rem)', textAlign: 'center' }}>
-          هذه المملكة مُعلّقة من الإدارة — التداول عبر<br />
-          العالم المشترك متوقف حتى إعادة التفعيل.
+          هذه المملكة مُعلّقة من الإدارة — التداول في سوق اللاعبين متوقف<br />
+          حتى إعادة التفعيل.
         </div>
       )}
       {pinnedBroadcast && (

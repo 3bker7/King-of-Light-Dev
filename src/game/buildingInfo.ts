@@ -316,6 +316,7 @@ function kingdomEffectsFor(id: ThemeId): string[] {
       return [
         `تعالج ${CLINIC_PATIENTS_PER_MONTH} مريضًا شهريًا، دواء ${CLINIC_MEDICINE_CAPACITY} وحدة.`,
         `خسارة السكان عند التراجع: ${POPULATION_CHANGE_STEP} ← ${Math.floor(POPULATION_CHANGE_STEP / 2)} شهريًا.`,
+        'الدواء مخزون عيادة، مش رف محل.',
         'ترفع صحة المواطنين شهريًا.',
       ];
     default:

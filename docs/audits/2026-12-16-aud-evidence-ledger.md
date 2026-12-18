@@ -1387,3 +1387,17 @@ work (now settled on return), arrears advice named the
 ledger bare (now treasury scope named). Guard v31011
 (6 fail before incl. version stamp, green after 12/12).
 No economy numbers changed, no Firebase publishing.
+V3.1012 (AUD-11): bank/world-bourse + clinic/prayer claims
+pinned by execution — qard hasan paid from People's Palace
+gold, bank gold still; world bourse client writes closed,
+last saved world price only; unstaffed shop is no point of
+sale, medicine clinic stock only; prayer times fixed
+monthly table, Maghrib at game sunset. Face defects fixed:
+suspension banner and admin suspension ask promised
+trading through the shared world (now player market named),
+prayer banner announced the prayer time bare (now
+approximate kingdom time declared), clinic building-info
+effects named medicine capacity with no clinic-stock limit
+(now declared not a shop shelf). Guard v31012 (8 fail
+before incl. version stamp, green after 20/20).
+No economy numbers changed, no Firebase publishing.
