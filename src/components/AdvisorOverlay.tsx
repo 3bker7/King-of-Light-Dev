@@ -1286,10 +1286,9 @@ export function AdvisorOverlay({
                     </p>
                     {salarySystem.pendingMode ? (
                       <p className="text-[11px] font-bold text-[#8A5F12] leading-relaxed">
-                        التبديل إلى النظام{' '}
+                        التبديل إلى{' '}
                         {salarySystem.pendingMode === 'monthly' ? 'الشهري' : 'اليومي'}{' '}
-                        يبدأ من أول الشهر القادم — لا تبديل في منتصف الشهر حتى لا
-                        تُدفع الرواتب مرتين.
+                        يبدأ أول الشهر القادم؛ منعًا لدفع الرواتب مرتين.
                       </p>
                     ) : salaryLocked ? (
                       <p className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed">
