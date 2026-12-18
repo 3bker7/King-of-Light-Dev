@@ -423,10 +423,18 @@ function StarsBody({ state }: { state: GameState }) {
           />
         ))}
       </div>
+      {/* V3.828: intro facts on own short lines (احمد law
+          2026-12-17: full details under 12 words) — was one
+          17-word paragraph. */}
       <p className="text-center text-sm font-bold mb-3">
-        <span className="tabular-nums-latin">{stars}</span> نجمة — كل مملكة تبدأ من
-        صفر، والنجوم بتتكسب بتأثير حقيقي في العالم في كل نواحي الحياة. السمعة{' '}
-        <span className="tabular-nums-latin">{Math.round(state.reputation)}</span>.
+        <span className="block">
+          <span className="tabular-nums-latin">{stars}</span> نجمة — كل مملكة تبدأ من صفر.
+        </span>
+        <span className="block">النجوم بتتكسب بتأثير حقيقي في كل نواحي الحياة.</span>
+        <span className="block">
+          السمعة{' '}
+          <span className="tabular-nums-latin">{Math.round(state.reputation)}</span>.
+        </span>
       </p>
       <ul className="space-y-2">
         {aspects.map((a) => (
@@ -443,7 +451,10 @@ function StarsBody({ state }: { state: GameState }) {
                 style={{ width: `${Math.round(a.value * 100)}%` }}
               />
             </div>
-            <div className="text-[12px] font-bold text-[#6F5C43]">{a.detailAr}</div>
+            {/* V3.828: preserve the detail's own line breaks —
+                without pre-line culture/trust details read as one
+                long visual line. */}
+            <div className="text-[12px] font-bold text-[#6F5C43] whitespace-pre-line">{a.detailAr}</div>
           </li>
         ))}
       </ul>
