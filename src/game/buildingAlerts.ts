@@ -404,10 +404,13 @@ export function deriveBuildingAlerts(input: {
     // every building on the plot and its real payer, never one
     // duplicate per slot each claiming the whole cube due.
     if (cube.degraded && (cube.themeId || cube.secondThemeId)) {
-      const names = [cube.themeId, cube.secondThemeId]
+      const nameList = [cube.themeId, cube.secondThemeId]
         .filter((t): t is ThemeId => Boolean(t))
-        .map((t) => STRINGS.themes[t]?.name ?? t)
-        .join(' و');
+        .map((t) => STRINGS.themes[t]?.name ?? t);
+      const names = nameList.join(' و');
+      // V3.845: each building name its own visual line — two long
+      // names joined reached 12 words (احمد law 2026-12-17).
+      const namesAr = nameList.join('\n');
       const due = upkeep.perCube.get(cube.id) ?? 0;
       const privateOwnerId = typeof cube.privateOwnerId === 'number'
         ? cube.privateOwnerId : null;
@@ -421,20 +424,22 @@ export function deriveBuildingAlerts(input: {
           cubeId: cube.id, slot: 0, themeId: cube.themeId ?? cube.secondThemeId,
           kind: 'degraded', upkeepPayer: 'private_owner',
           titleAr: `${names} متوقف عن العمل`,
-          detailAr: `${names} : صيانة القطعة غير مدفوعة — المطلوب في\nتسوية الشهر الجاية ${fmtGold(due)} ذهب،\nودي صيانة صاحب المشروع الخاص ${owner?.name ?? 'المواطن'} من ماله\nهو (معاه ${fmtGold(ownerFunds)} ذهب دلوقتي)،\nمش من خزينة المملكة ولا قصر الشعب،\nفهي خارج الخدمة حتى تُدفع.`,
+          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب في تسوية الشهر الجاية ${fmtGold(due)} ذهب،\nودي صيانة صاحب المشروع الخاص ${owner?.name ?? 'المواطن'} من ماله\nهو (معاه ${fmtGold(ownerFunds)} ذهب دلوقتي)،\nمش من خزينة المملكة ولا قصر الشعب،\nفهي خارج الخدمة حتى تُدفع.`,
           remedyAr: shortfall > 0
             ? `صاحب المشروع ناقصه ${fmtGold(shortfall)} ذهب على الأقل على صيانة\nالشهر الجاية؛ الدفع من ماله في التسوية الشهرية،\nوأزرار الحل بتفتح أماكن بس ومش بتدفع عنه.`
             : 'مال صاحب المشروع يكفي صيانة القطعة دلوقتي،\nوبتتسوى من ماله في الشهر الجاية لو فضل يكفي؛\nأزرار الحل بتفتح أماكن بس ومش بتدفع عنه.',
         });
       } else {
+        // V3.845: treasury/palace/total each own visual line —
+        // joined they reached 19 words (احمد law 2026-12-17).
         const fundsAr = treasuryValue !== null
-          ? `، وخزينتك ${fmtGold(treasuryValue)} ذهب${palaceValue !== null ? ` وقصر الشعب ${fmtGold(palaceValue)} ذهب`: ''}، وصيانة المملكة كلها في التسوية دي ${fmtGold(crownUpkeepTotal)}\nذهب بعدد النهاردة`
+          ? `\nخزينتك ${fmtGold(treasuryValue)} ذهب.${palaceValue !== null ? `\nقصر الشعب ${fmtGold(palaceValue)} ذهب.` : ''}\nصيانة المملكة كلها في التسوية دي\n${fmtGold(crownUpkeepTotal)} ذهب بعدد النهاردة.`
           : '';
         alerts.push({
           cubeId: cube.id, slot: 0, themeId: cube.themeId ?? cube.secondThemeId,
           kind: 'degraded', upkeepPayer: 'crown',
           titleAr: `${names} متوقف عن العمل`,
-          detailAr: `${names} : صيانة القطعة غير مدفوعة — المطلوب في\nتسوية الشهر الجاية ${fmtGold(due)} ذهب${fundsAr}،\nفهي خارج الخدمة حتى تُدفع.`,
+          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب في تسوية الشهر الجاية ${fmtGold(due)} ذهب.${fundsAr}\nفهي خارج الخدمة حتى تُدفع.`,
           remedyAr: 'الصيانة بتتسوى شهريًا من الخزينة وصمام قصر الشعب بترتيب\nالتسوية، مش فورًا من الزر؛\nرصيد النهاردة مش ضمان لأن الأجور والالتزامات والأعداد ممكن\nتتحرك قبل التسوية.',
         });
       }
