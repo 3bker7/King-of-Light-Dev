@@ -1209,3 +1209,15 @@ handlers only arm the build tool or open the build menu —
 now «جهّز بناء منتج الناقص» / «جهّز بيتًا». Guard v3998
 (4 fail before, green after 15/15). No economy numbers
 changed, no Firebase publishing.
+
+V3.999 (AUD-11): Instinct live defects on V3.995 — water
+spelling pinned by execution: the stock label is «المياه»
+and no «مياة» exists anywhere in src. Away modal defect
+proven and fixed: the «بينما كنت غائباً» dialog is capped
+at 55dvh with overflow-hidden, but its scroll body was a
+flex-1 item without min-h-0, so it never shrank below
+content height and the cap clipped the last lines instead
+of scrolling — body now min-h-0, header pinned, continue
+button inside the scroll body. Guard v3999 (2 fail before,
+green after 8/8). No economy numbers changed, no Firebase
+publishing.

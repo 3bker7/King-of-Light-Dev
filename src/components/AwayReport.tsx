@@ -65,7 +65,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
         <div className="space-y-3 text-xs">
           {absence && (
             <div className="p-3 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] space-y-1.5 font-bold text-[#1E4B44] leading-relaxed">
