@@ -433,6 +433,23 @@ export function computeClassDistribution(
   return dist;
 }
 
+/**
+ * V3.808: each present class on its own visual line for the palace
+ * face — joining all five reached 13 words, against احمد law
+ * (2026-12-17) that details in full stay under 12 words.
+ * Palace order preserved; zero classes omitted, never invented.
+ */
+export function classDistributionLinesAr(
+  dist: Record<CitizenClassId, number>,
+): string[] {
+  const order: CitizenClassId[] = [
+    'investor', 'rich', 'middle', 'working', 'unemployed',
+  ];
+  return order
+    .filter((id) => dist[id] > 0)
+    .map((id) => `${CLASS_LABELS_AR[id]} ${dist[id]}`);
+}
+
 /** CitizenCard "WHY": the deciding factors of this citizen's class, in Arabic. */
 export function explainClassAr(
   citizen: Citizen,

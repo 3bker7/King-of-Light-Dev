@@ -43,7 +43,7 @@ import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
-  CLASS_LABELS_AR,
+  classDistributionLinesAr,
   computeClassDistribution,
   crownUpkeepDue,
 } from '../game/classes';
@@ -1698,16 +1698,9 @@ export function Inspector({
             const priceLawCard = CHAIN_INTRO_CARDS.find(
               (c) => c.id === 'price_law'
             );
-            const classRows: Array<{
-              label: string;
-              count: number;
-            }> = [
-              { label: CLASS_LABELS_AR.investor, count: dist.investor },
-              { label: CLASS_LABELS_AR.rich, count: dist.rich },
-              { label: CLASS_LABELS_AR.middle, count: dist.middle },
-              { label: CLASS_LABELS_AR.working, count: dist.working },
-              { label: CLASS_LABELS_AR.unemployed, count: dist.unemployed },
-            ];
+            // V3.808: each class its own visual line (joined five
+            // classes reached 13 words on the palace face).
+            const classLines = classDistributionLinesAr(dist);
             return (
               <div className="space-y-1.5 pt-2 border-t border-[#EFE3C5] text-xs">
                 <div className="flex items-center justify-between">
@@ -1724,11 +1717,12 @@ export function Inspector({
                       </button>
                     )}
                   </span>
-                  <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                    {classRows
-                      .filter((r) => r.count > 0)
-                      .map((r) => `${r.label} ${r.count}`)
-                      .join(' · ') || '—'}
+                  <span className="font-extrabold text-[#2B2118] tabular-nums-latin text-left">
+                    {classLines.length > 0
+                      ? classLines.map((line) => (
+                          <span key={line} className="block">{line}</span>
+                        ))
+                      : '—'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
