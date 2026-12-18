@@ -976,19 +976,25 @@ export function CitizenCard({
                   key={`${r.fromCitizenId}-${r.settledMonth}`}
                   className="text-[11px] leading-snug text-[#6F5C43]"
                 >
-                  ورث عن {r.fromName} ({r.relationAr}):
-                  {r.gold > 0
-                    ? r.inTrust
-                      ? ` ${r.gold} ذهب أمانة لدى القصر`
-                      : ` ${r.gold} ذهب`
-                    : ''}
-                  {r.cubeIds.length > 0 ? ` · ${r.cubeIds.length} أرض/مشروع` : ''}
-                  {r.outfitCount > 0 ? ` · ${r.outfitCount} زي` : ''}
+                  <span className="block">ورث عن {r.fromName} ({r.relationAr}):</span>
+                  {r.gold > 0 && (
+                    <span className="block">
+                      {r.inTrust ? `${r.gold} ذهب أمانة لدى القصر` : `${r.gold} ذهب`}
+                    </span>
+                  )}
+                  {r.cubeIds.length > 0 && (
+                    <span className="block">{r.cubeIds.length} أرض/مشروع</span>
+                  )}
+                  {r.outfitCount > 0 && (
+                    <span className="block">{r.outfitCount} زي</span>
+                  )}
                 </div>
               ))}
               {inheritanceView.trust > 0 && (
                 <div className="text-[11px] leading-snug text-[#8A6414]">
-                  أمانة ميراث محفوظة لدى قصر الشعب حتى الرشد: {inheritanceView.trust} ذهب — لا تُنفق ولا تُمسّ قبل بلوغه 18.
+                  <span className="block">أمانة ميراث محفوظة لدى قصر الشعب.</span>
+                  <span className="block">حتى الرشد: {inheritanceView.trust} ذهب.</span>
+                  <span className="block">لا تُنفق قبل بلوغه 18.</span>
                 </div>
               )}
               {inheritanceHelpOpen && inheritanceCard && (
