@@ -1,6 +1,6 @@
 {
- "version": "V3.1007",
- "digest": "cc8ef0c7f0275b69f90cd655cdbeddea27ad4fd9e10f448267d786f5043779e6",
+ "version": "V3.1008",
+ "digest": "fa549e076abc7d5bf8cd8a7bbc2c65918a86731c058b2fa46c874a44d9256d0a",
  "files": [
   {
    "path": "index.html",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "02dd869d1f181f4783d799356105a1fbef7f553a2969c8b4ee122631758861c2"
+   "sha256": "5b2a34eda5751f8f0d2771b309e10d5a7340336a14b977ed4145bd18d4d4ce91"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "acd90a3910d038e0099eea09ecb961c88780bc71afc5c06c9d2e343aeb8334c4"
+   "sha256": "6a4df8a627c5faa30a2e055dec85b0332052876ae31c65101d8b7e2e7828cd8f"
   },
   {
    "path": "src/game/aging.ts",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "e47eec74abf3aae89a3e181aa4934cc7c4a5116918d0fc97ac33cb118ffe9f01"
+   "sha256": "8a8b683396ae42512c9e257f9bd3d43dc65ec9e4951de4608e2e165a10645cd8"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1396,7 +1396,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "b72580d8fdb145a29d71562a7a2b17d25bce7290a4d4b7623359873beaf6dede"
+   "sha256": "eafe0bc4a3cd3afad70c524dbbe88c947698bd6c6c2c3b5aab511892346de594"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fee04edca5c7d257c29646d78879e3b0134f5448da4a521876e49257882fb5e1"
+   "sha256": "f999a3eb468a3a0ed7668cab990dde8c0a2bd1a2e40946e71e02ba3577af2c5a"
   },
   {
    "path": "src/game/visas.ts",

@@ -753,7 +753,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
     return {
-      dataAr: `طابور الإسكان الحالي: ${queue.length} أسرة · أقدم انتظار: ${oldestWaiting} شهر`,
+      dataAr: `طابور الإسكان الحالي: ${queue.length} أسرة · أقدم انتظار: ${oldestWaiting} شهر\nومفيش معاد مضمون للسكن`,
       // V3.962: one house holds five and families share it —
       // never demand one house per waiting family.
       recommendationAr: 'يُنصح ببناء بيوت تكفي المنتظرين',

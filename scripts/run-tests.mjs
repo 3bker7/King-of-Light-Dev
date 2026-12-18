@@ -151,6 +151,7 @@ export const CURATED = [
   'tests/v31005-level-two-names-technical-words-test.ts',
   'tests/v31006-tax-chip-weather-menu-pack-card-face-promise-test.ts',
   'tests/v31007-coin-fees-goals-header-face-promise-test.ts',
+  'tests/v31008-registry-housing-skill-thirst-shield-face-promise-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

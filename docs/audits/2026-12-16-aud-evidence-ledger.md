@@ -1330,3 +1330,18 @@ reserve); goals tab headers named monthly/daily goals with no
 press/grant/local declaration (now declared in the headers).
 Guard v31007 (5 fail before incl. version stamp, green after
 11/11). No economy numbers changed, no Firebase publishing.
+V3.1008 (AUD-11): registry/housing/skill + thirst/shield
+claims pinned by execution — deceased monthsWorked always
+written 0 and never displayed, no lifetime work record;
+housing no guaranteed date; practice skill does not change
+hiring score (25 months = zero difference); thirst
+kingdom-level daily draw floor(population/2), no
+per-citizen thirst record; shield freezes defection only.
+Four face defects fixed: housing fax showed queue/wait
+with no no-guaranteed-date declaration beside it; work
+conversation tip promised a visible skill difference with
+no production-only limit; migration shield-floor line and
+return-shield line carried no deaths/disease/hunger limit
+beside them (now declared). Guard v31008 (5 fail before
+incl. version stamp, green after 17/17). No economy
+numbers changed, no Firebase publishing.
