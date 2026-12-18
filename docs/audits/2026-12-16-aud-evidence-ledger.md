@@ -428,3 +428,15 @@ completion although completion only readies it; now «بعد الإكمال
 تستلمها بنفسك». Guard v3949 (3 fail before: chip promise, chip
 declaration, version; 16/16 green after); stale version pin in
 v3948 relaxed. No economy numbers changed.
+
+V3.950 (AUD-11): housing allocation + jobs skill claims verified
+by execution — allocation is automatic in queue order, runs daily
+and immediately on build, camp count is applicants only, and no
+guaranteed housing date, declared; practice skill does not enter
+the hiring score and is no promotion, declared since V3.933,
+pinned. Face defect fixed: the housing card said allocation is
+reviewed monthly only, although execution allocates daily and on
+build; now «التخصيص يومي وعند البناء، بالترتيب». Guard v3950
+(3 fail before: monthly claim, daily declaration, version; 12/12
+green after); stale version pin in v3949 relaxed. No economy
+numbers changed.
