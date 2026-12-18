@@ -2196,8 +2196,10 @@ function settleHousingAndJobsNow(state: GameState): GameState {
     pendingArrivals: campSync.pendingArrivals,
     // Merge into the build-success toast: a separate toast pushed
     // the named build success out of the 3-toast cap (V3.398 law).
+    // V3.863: each note on its own visual line — gluing them with
+    // ' · ' reached 16 words in one line (احمد law 2026-12-17).
     toasts: notes.length ? state.toasts.map((t, i) => i === state.toasts.length - 1 && t.kind === 'action-success'
-      ? { ...t, message: `${t.message} · ${notes.join(' · ')}` } : t) : state.toasts,
+      ? { ...t, message: `${t.message}\n${notes.join('\n')}` } : t) : state.toasts,
   };
 }
 
