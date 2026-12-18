@@ -275,9 +275,10 @@ export function MarketOverlay({
                 حساب المطوّر — الإدارة فقط
               </p>
               <p className="text-[11px] text-[#6F5C43]">
-                لا بيع ولا شراء ولا تحصيل من حساب<br />
-                المطوّر في أي وضع — يمكنك
-                المشاهدة فقط، حتى لا يحرّك الحساب الإداري السوق المشترك.
+                <span className="block">لا بيع ولا شراء ولا تحصيل</span>
+                <span className="block">من حساب المطوّر في أي وضع</span>
+                <span className="block">يمكنك المشاهدة فقط</span>
+                <span className="block">حتى لا يحرّك السوق المشترك.</span>
               </p>
             </div>
           )}
