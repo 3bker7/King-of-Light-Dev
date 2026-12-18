@@ -170,12 +170,12 @@ for (const id of expectedBuildable) {
     info.flowNote ?? '(none)',
   );
 }
-// Retail shelves: shop + grand_market sell the same five raw foods.
+// Retail shelves: shop + grand_market sell the shelf foods plus bread.
 for (const id of ['shop', 'grand_market'] as const) {
   const info = getBuildingInfo(id)!;
   check(
-    `${id}: sells the five shelf foods`,
-    eq(info.sells, [...SHELF_FOOD_KEYS]),
+    `${id}: sells the shelf foods plus bread`,
+    eq(info.sells, [...SHELF_FOOD_KEYS, 'bread']),
     JSON.stringify(info.sells),
   );
 }

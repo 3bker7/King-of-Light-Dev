@@ -5,7 +5,11 @@
 // One panel at a time: App closes the build sheet (and any scene panel)
 // when the card opens, and restores the build sheet when it closes.
 import { Coins, HelpCircle, X } from 'lucide-react';
-import { buildingPriceLinesAr, getBuildingInfo } from '../game/buildingInfo';
+import {
+  buildingPriceLinesAr,
+  buildingSellsLinesAr,
+  getBuildingInfo,
+} from '../game/buildingInfo';
 import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
 import { STRINGS } from '../game/strings';
 import type { ChainResourceKey, PriceMap, ResourceKey, ThemeId } from '../game/types';
@@ -160,7 +164,9 @@ export function BuildingInfoCard({
               <p className="text-xs font-extrabold text-[#2B2118]">ماذا يقدّم</p>
               {info.sells && (
                 <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
-                  يبيع للمواطنين: {info.sells.map((r) => resourceName(r)).join('، ')}
+                  {buildingSellsLinesAr(info.sells).map((line) => (
+                    <span key={line} className="block">{line}</span>
+                  ))}
                 </p>
               )}
               {info.plainNote && (

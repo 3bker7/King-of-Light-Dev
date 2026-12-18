@@ -31,7 +31,7 @@ import {
   WAGE_BY_THEME,
 } from './constants';
 import { GRAVES_PER_CEMETERY_PLOT } from './inheritance';
-import { SHELF_FOOD_KEYS } from './foodChannel';
+import { posGoods } from './foodChannel';
 import { STRINGS } from './strings';
 import { capacityForTheme } from './storageDistribution';
 import type { ChainResourceKey, ResourceKey, ThemeId, TradedResourceKey } from './types';
@@ -126,6 +126,16 @@ export function buildingPriceLinesAr(
   ];
 }
 
+/** V3.816: sold goods as separate short visual lines (احمد law
+ * 2026-12-17: full details under 12 words). The shop shelf is the
+ * seven shelf foods plus bread; joining them reached 12 words. */
+export function buildingSellsLinesAr(
+  sells: readonly ResourceKey[],
+): string[] {
+  if (sells.length === 0) return [];
+  return ['يبيع للمواطنين:', ...sells.map((r) => resName(r))];
+}
+
 const ENTERTAINMENT: Partial<Record<ThemeId, number>> = {
   sea: ENTERTAINMENT_SEA_BONUS,
   shop: ENTERTAINMENT_SHOP_OR_MARKET_BONUS,
@@ -148,10 +158,10 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
   const gm = THEMES.grand_market;
   const self =
     id === 'shop'
-      ? [`${themeName('shop')}: يبيع الطعام الخام الخمسة لمواطنيك.`,
+      ? [`${themeName('shop')}: يبيع طعام الرف والخبز لمواطنيك.`,
          `${STRINGS.footprint[shop.footprint]} — ${shop.cost} ذهب، ${shop.workers} عامل.`]
       : id === 'grand_market'
-        ? [`${themeName('grand_market')}: يبيع الطعام الخام الخمسة، أكبر.`,
+        ? [`${themeName('grand_market')}: يبيع طعام الرف والخبز، أكبر.`,
            `${STRINGS.footprint[gm.footprint]} — ${gm.cost} ذهب، ${gm.workers} عمال.`,
            `وحده يرفع أسعار بيعك بالبورصة +${pct(GRAND_MARKET_SELL_BONUS)}%.`]
         : [`${themeName('trade_office')}: لا يبيع طعامًا أصلًا.`,
@@ -193,7 +203,7 @@ function differenceFor(id: ThemeId): string | null {
     case 'bakery':
       return L(
         `المخبز: ${THEMES.bakery.outputAmount} خبز كل ${THEMES.bakery.cycleSeconds} ثانية، من دقيق ومياه.`,
-        `${themeName('shop')} يبيع الخام الخمسة، لا يصنع.`,
+        `${themeName('shop')} يبيع طعام الرف والخبز، لا يصنع.`,
         `${themeName('mill')} تصنع الدقيق الذي يخبزه المخبز.`,
         'بلا طاحونة لا دقيق، بلا مخبز لا خبز.',
       );
@@ -205,7 +215,7 @@ function differenceFor(id: ThemeId): string | null {
       );
     case 'clothing_shop':
       return L(
-        `${themeName('shop')} يبيع الطعام الخام الخمسة.`,
+        `${themeName('shop')} يبيع طعام الرف والخبز.`,
         'محل الملابس يبيع ملابس وأحذية المواطنين.',
         'لا طعام هنا، لا ملابس هناك.',
       );
@@ -360,14 +370,15 @@ flowNote =
       `+ ${cattle.hidePerCycle} جلد خام كل دورة.`;
   }
 
+  // V3.816: the card reads the same shelf truth the engine sells
+  // from (posGoods) — bread included; it used to omit bread and
+  // call the seven shelf foods «الخمسة».
   const sells: readonly ResourceKey[] | null =
-    themeId === 'shop' || themeId === 'grand_market'
-      ? SHELF_FOOD_KEYS
-      : themeId === 'bakery'
-        ? ['bread']
-        : themeId === 'clothing_shop'
-          ? ['clothes', 'shoes']
-          : null;
+    themeId === 'shop' || themeId === 'grand_market' || themeId === 'bakery'
+      ? posGoods({ cubeId: 0, slot: 0, themeId, ownerId: null, storeKey: '' })
+      : themeId === 'clothing_shop'
+        ? ['clothes', 'shoes']
+        : null;
 
   const entertainment = ENTERTAINMENT[themeId] ?? null;
   const entertainmentNote =
