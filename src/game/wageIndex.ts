@@ -75,7 +75,8 @@ export function createWageIndexState(): WageIndexState {
     lastBasket: 100,
     targetFloorGold: GENESIS_MINIMUM_WAGE_GOLD,
     lastAdjustmentMonth: 0,
-    reasonAr: 'سلة المعيشة عند 100 — الحد الأدنى ثابت عند سعر التأسيس.',
+    // V3.836: short lines only (احمد law 2026-12-17, under 12 words).
+    reasonAr: 'سلة المعيشة عند 100\nالحد الأدنى ثابت بسعر التأسيس',
   };
 }
 
@@ -93,12 +94,25 @@ export function sanitizeWageIndexState(raw: unknown): WageIndexState {
     typeof v === 'number' && Number.isFinite(v)
       ? Math.max(0, Math.min(hi, v))
       : fallback;
+  const lastBasket = clean(r.lastBasket, 100, 100000);
+  const targetFloorGold = clean(
+    r.targetFloorGold, GENESIS_MINIMUM_WAGE_GOLD, 1000000
+  );
+  // V3.836: an old save's long joined reason is rebuilt short from
+  // its own stored facts (basket + target), never shown as one line.
+  const savedReason =
+    typeof r.reasonAr === 'string' ? r.reasonAr.slice(0, 300) : base.reasonAr;
+  const reasonAr = savedReason
+    .split('\n')
+    .every((l) => l.split(/\s+/).filter(Boolean).length < 12)
+    ? savedReason
+    : `سلة المعيشة ${Math.round(lastBasket)}\nالهدف الكامل ${fmtGold(targetFloorGold)} ذهب`;
   return {
     basketHistory: history,
-    lastBasket: clean(r.lastBasket, 100, 100000),
-    targetFloorGold: clean(r.targetFloorGold, GENESIS_MINIMUM_WAGE_GOLD, 1000000),
+    lastBasket,
+    targetFloorGold,
     lastAdjustmentMonth: Math.floor(clean(r.lastAdjustmentMonth, 0, 100000)),
-    reasonAr: typeof r.reasonAr === 'string' ? r.reasonAr.slice(0, 300) : base.reasonAr,
+    reasonAr,
   };
 }
 
@@ -140,19 +154,30 @@ export function evolveWageIndex(
     const step = Math.min(target - floor, cap);
     nextFloor = Math.round((floor + step) * 4) / 4;
     raised = nextFloor > floor;
-    reasonAr =
-      `سلة المعيشة ${basket} (متوسط 3 شهور ${Math.round(smoothed)}) — ` +
-      `الحد الأدنى يرتفع بهدوء من ${fmtGold(floor)} إلى ${fmtGold(nextFloor)} ذهب ` +
-      `هذا الربع حتى لا تفقد الأجور قوتها الشرائية،\nوالهدف الكامل ${fmtGold(target)} ذهب.`;
+    // V3.836: each fact its own short line (احمد law 2026-12-17).
+    reasonAr = [
+      `سلة المعيشة ${basket}`,
+      `متوسط 3 شهور ${Math.round(smoothed)}`,
+      `الحد الأدنى يرتفع بهدوء`,
+      `من ${fmtGold(floor)} إلى ${fmtGold(nextFloor)} ذهب`,
+      'حتى لا تفقد الأجور قوتها',
+      `الهدف الكامل ${fmtGold(target)} ذهب`,
+    ].join('\n');
   } else if (target > floor) {
-    reasonAr =
-      `سلة المعيشة ${basket} (متوسط 3 شهور ${Math.round(smoothed)}) — ` +
-      `الحد الأدنى ${fmtGold(floor)} ذهب وهدفه ${fmtGold(target)} ذهب؛ ` +
-      `الرفع التالي في موعده الربعي بخطوة متوازنة لا قفزة شهرية.`;
+    reasonAr = [
+      `سلة المعيشة ${basket}`,
+      `متوسط 3 شهور ${Math.round(smoothed)}`,
+      `الحد الأدنى ${fmtGold(floor)} ذهب`,
+      `الهدف الكامل ${fmtGold(target)} ذهب`,
+      'الرفع التالي في موعده الربعي',
+      'بخطوة متوازنة لا قفزة شهرية',
+    ].join('\n');
   } else {
-    reasonAr =
-      `سلة المعيشة ${basket} — الحد الأدنى ${fmtGold(floor)} ذهب يواكب الأسعار، ` +
-      `ولا رفع هذا الربع.`;
+    reasonAr = [
+      `سلة المعيشة ${basket}`,
+      `الحد الأدنى ${fmtGold(floor)} ذهب`,
+      'يواكب الأسعار، لا رفع الآن',
+    ].join('\n');
   }
 
   return {

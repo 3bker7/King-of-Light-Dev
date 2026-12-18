@@ -1322,24 +1322,26 @@ export function AdvisorOverlay({
                 ) : null}
 
                 <div className="border-t border-[#EFE3C5] pt-2 space-y-1.5">
+                  {/* V3.836: each wage fact its own short line. */}
                   <p className="text-xs font-bold text-[#4F3F2B] leading-relaxed">
-                    الحد الأدنى للأجور:{' '}
-                    <span className="font-extrabold text-[#2B2118]">
-                      {state.minimumWageGold} ذهب شهرياً
-                    </span>{' '}
-                    — يُطبق على كل عامل قبل أي علاوة، والمرسوم يرفعه فقط ولا
-                    يخفضه أبداً.
+                    <span className="block">
+                      الحد الأدنى للأجور:{' '}
+                      <span className="font-extrabold text-[#2B2118]">
+                        {state.minimumWageGold} ذهب شهرياً
+                      </span>
+                    </span>
+                    <span className="block">يُطبق على كل عامل قبل العلاوة</span>
+                    <span className="block">المرسوم يرفعه فقط، لا يخفضه</span>
                   </p>
                   {state.wageIndex && (
-                    <p className="text-[11px] font-bold text-[#14524A] leading-relaxed">
-                      ربط تلقائي بسلة المعيشة: {state.wageIndex.reasonAr}
+                    <p className="text-[11px] font-bold text-[#14524A] leading-relaxed whitespace-pre-line">
+                      {'ربط تلقائي بسلة المعيشة:\n' + state.wageIndex.reasonAr}
                     </p>
                   )}
                   <p className="text-[11px] font-bold text-[#8A5F12] leading-relaxed">
-                    رفع الحد إلى 1,000 ذهب مشروط بإعادة تسعير شاملة واحدة
-                    للاقتصاد (الأجور وتكاليف البناء والأسعار وشرائح الطبقات
-                    ومنحة التأسيس معاً) — حتى تتم، يعمل الحد بمقياس الاقتصاد
-                    الحالي حتى لا يفلس أول راتبٍ المملكة.
+                    <span className="block">رفع الحد لألف ذهب مشروط</span>
+                    <span className="block">بإعادة تسعير الاقتصاد كله معاً</span>
+                    <span className="block">حتى تتم، يعمل بمقياس اليوم</span>
                   </p>
                   {onSetMinimumWage && (
                     <div className="space-y-1.5">

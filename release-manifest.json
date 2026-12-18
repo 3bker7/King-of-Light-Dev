@@ -1,6 +1,6 @@
 {
- "version": "V3.834",
- "digest": "23c8a928243f7ccc42143a832f26128cc3448bab9ac0bfdf033f8d37703bb3a5",
+ "version": "V3.836",
+ "digest": "08aa533f6c613537a5479e99faeb18c0deb4937496ee8d8041732c7fac9588a0",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "b5312cd428aa26f049f377687cb9c34c04cae95eb85743aa3dc55c834fd3d105"
+   "sha256": "26f8e4ff38353aaaaaf8092cfc9023a875afa06eddfd0980a15eca95eb220904"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -1204,7 +1204,7 @@
   },
   {
    "path": "src/game/pathMemory.ts",
-   "sha256": "36405f90684edb2c24832947e57a0dbac9992a4bb49e162f442c3ba920b2fbcb"
+   "sha256": "b92fbdd313b74522b9753fc68603714f80e1fd530bd7054f7c891927e6c7e43f"
   },
   {
    "path": "src/game/payroll.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3bd096983b380f3c764579bae6eed2a2b45b427d09cfc4bec99c64305ae1aea0"
+   "sha256": "127a5e3c8e0413837ad26e53b320bcc3f0f7b92a99c5d5d2e6d19c667133ec1b"
   },
   {
    "path": "src/game/visas.ts",
@@ -1448,7 +1448,7 @@
   },
   {
    "path": "src/game/wageIndex.ts",
-   "sha256": "645ee2f51cf0a49893987ec1d546cf1558e2fe53d24fc5d1b85e4d38b603d258"
+   "sha256": "2ad9de7c7614564504a97ccced5bbf10705ca321d18970be1c2c292efd47486c"
   },
   {
    "path": "src/game/wagePressure.ts",
