@@ -55,6 +55,7 @@ export const CURATED = [
   'tests/v3907-play-hour-ready-same-tick-test.ts',
   'tests/v3908-card-spendable-wage-reserve-test.ts',
   'tests/v3909-percent-spacing-test.ts',
+  'tests/construction-test.ts',
   'tests/v392-material-chains-test.ts',
   'tests/v3226-audit-security-test.ts',
   'tests/v3226-audit-player-test.ts',

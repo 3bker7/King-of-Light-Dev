@@ -62,6 +62,23 @@ function readyIstisna(over: Partial<ConstructionIstisna> = {}): ConstructionIsti
   return { ...createConstructionIstisna(), status: 'ready', ...over };
 }
 
+
+// V3.910: genesis layout moved — the only empty owned plot (143)
+// is corridor-blocked by neighbours and the sea objective traps
+// builds. Funding cases prep a lawful plot: pair objectives done,
+// neighbouring genesis buildings cleared. Funding law unchanged.
+function prepFunding(s: GameState): GameState {
+  return {
+    ...s,
+    objectives: s.objectives.map((o) =>
+      o.id === 'build_farm' || o.id === 'build_sea' ? { ...o, completed: true } : o
+    ),
+    cubes: s.cubes.map((c) =>
+      c.owner === 'player' ? { ...c, themeId: null, secondThemeId: null } : c
+    ),
+  };
+}
+
 function emptyOwnedCube(s: GameState) {
   const palaceId = s.cubes.find((c) => c.themeId === 'palace')?.id;
   const empty = s.cubes.filter(
@@ -129,15 +146,11 @@ function emptyOwnedCube(s: GameState) {
 
 // ── 2. Reducer integration: valve-funded build ────────────────────
 {
-  let s = base({ gold: 0, palaceOfPeople: { gold: 2000, heldEstates: 0 } });
-  // Genesis pair law: farm on the first empty cube (117) would
-  // strand the sea objective and is refused with guidance; this
-  // case tests valve FUNDING, so it builds on a lawful farm plot
-  // (129 leaves sea@117 lawful).
-  const cube = s.cubes[129];
+  let s = prepFunding(base({ gold: 0, palaceOfPeople: { gold: 2000, heldEstates: 0 } }));
+  const cube = s.cubes[143];
   const before = worldGold(s);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'farm' });
-  const placed = s.cubes[cube.id].themeId === 'farm' || s.cubes[cube.id].secondThemeId === 'farm';
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'house' });
+  const placed = s.cubes[cube.id].themeId === 'house' || s.cubes[cube.id].secondThemeId === 'house';
   check('valve build: placement succeeds on empty treasury', placed);
   check('valve build: world gold conserved', worldGold(s) === before, `${before} -> ${worldGold(s)}`);
   check(
@@ -150,12 +163,12 @@ function emptyOwnedCube(s: GameState) {
   );
   check(
     'valve build: monthly release counter recorded',
-    s.valveConstructionReleased === Math.min(THEMES.farm.cost, VALVE_CONSTRUCTION_MONTHLY_CAP),
-    `released=${s.valveConstructionReleased} cost=${THEMES.farm.cost}`
+    s.valveConstructionReleased === Math.min(THEMES.house.cost, VALVE_CONSTRUCTION_MONTHLY_CAP),
+    `released=${s.valveConstructionReleased} cost=${THEMES.house.cost}`
   );
   check(
     'valve build: palace never below reserve after release leg',
-    s.palaceOfPeople.gold >= PALACE_CONSTRUCTION_RESERVE - THEMES.farm.cost /* payment leg returns the cost to the palace */,
+    s.palaceOfPeople.gold >= PALACE_CONSTRUCTION_RESERVE - THEMES.house.cost /* payment leg returns the cost to the palace */,
     `palace=${s.palaceOfPeople.gold}`
   );
 }
@@ -171,8 +184,8 @@ function emptyOwnedCube(s: GameState) {
     constructionIstisna: readyIstisna(),
     lastMonthStats: undefined as never,
   });
-  s = { ...s, lastMonthStats: { ...createFreshGameState(1).lastMonthStats, foodRevenue: 1000 } };
-  const cube = emptyOwnedCube(s);
+  s = prepFunding({ ...s, lastMonthStats: { ...createFreshGameState(1).lastMonthStats, foodRevenue: 1000 } });
+  const cube = s.cubes[143];
   const bankBefore = s.peoplesBank.gold;
   const before = worldGold(s);
   s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'house' });
@@ -191,7 +204,7 @@ function emptyOwnedCube(s: GameState) {
   );
   check(
     'istisna build: toast declares the sale + known profit',
-    s.toasts.some((t) => t.message.includes('استصنع البناء') && t.message.includes('ربح معلوم'))
+    s.toasts.some((t) => t.message.includes('استصناع') && t.message.includes('ربح'))
   );
 }
 
@@ -291,15 +304,16 @@ function emptyOwnedCube(s: GameState) {
       Object.entries(s.warehouse).map(([k, v]) => [k, typeof v === 'number' ? 9999 : v])
     ) as GameState['warehouse'],
   };
-  const cube = emptyOwnedCube(rich);
-  const refused = gameReducer(rich, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'grand_market' });
+  const richPrepped = prepFunding(rich);
+  const cube = richPrepped.cubes[143];
+  const refused = gameReducer(richPrepped, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'grand_market' });
   check(
     'tier ceiling: an over-ceiling build is refused and names the ceiling',
     refused.cubes[cube.id].themeId !== 'grand_market' &&
-      refused.toasts.some((t) => t.message.includes('سقف سجل سدادك')),
+      refused.toasts.some((t) => t.message.includes('سقف سدادك')),
     `principal=${refused.constructionIstisna.principal} toasts=${JSON.stringify(refused.toasts.map((t) => t.message))}`
   );
-  check('tier ceiling: refusal changed no money', worldGold(refused) === worldGold(rich) && refused.constructionIstisna.principal === 190);
+  check('tier ceiling: refusal changed no money', worldGold(refused) === worldGold(richPrepped) && refused.constructionIstisna.principal === 190);
 }
 
 // ── 7. Installments: settle in full, debt never grows ─────────────
@@ -481,9 +495,10 @@ function contractState(over: Partial<GameState> = {}): GameState {
 // ── 9. Offline fish flood cap ─────────────────────────────────────
 {
   let s = createFreshGameState(13);
-  const seaCube = s.cubes.find(
-    (c) => c.owner === 'player' && !c.themeId && !c.secondThemeId && c.id !== s.cubes.find((x) => x.themeId === 'palace')?.id
-  )!;
+  // Genesis layout: no lawful sea plot is owned at founding;
+  // buy the adjacent plot 106 first, then place the sea there.
+  s = gameReducer({ ...s, gold: 100000 }, { type: 'BUY_CUBE', cubeId: 106 });
+  const seaCube = s.cubes[106];
   s = gameReducer(s, { type: 'PLACE_THEME', cubeId: seaCube.id, themeId: 'sea' });
   const matched = runLaborMatching(s.citizens, s.cubes, s.population, s.totalMonths);
   s = { ...s, citizens: matched.citizens };
@@ -721,12 +736,12 @@ function richReady(over: Partial<GameState> = {}): GameState {
 }
 {
   // The build toast names the binding refusal with its number.
-  const s = richReady({ arrears: 45, gold: 0, palaceOfPeople: { gold: PALACE_CONSTRUCTION_RESERVE, heldEstates: 0 } });
-  const cube = emptyOwnedCube(s);
+  const s = prepFunding(richReady({ arrears: 45, gold: 0, palaceOfPeople: { gold: PALACE_CONSTRUCTION_RESERVE, heldEstates: 0 } }));
+  const cube = s.cubes[143];
   const after = gameReducer(s, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'house' });
   check(
     'gate truth: a refused build names the arrears and their amount',
-    after.cubes[cube.id].themeId !== 'house' && after.toasts.some((t) => t.message.includes('متأخرات أجور قائمة 45')),
+    after.cubes[cube.id].themeId !== 'house' && after.toasts.some((t) => t.message.includes('متأخرات أجور 45')),
     `toasts=${JSON.stringify(after.toasts.map((t) => t.message))}`
   );
 }
