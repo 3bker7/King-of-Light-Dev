@@ -116,7 +116,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'build-mines', labelAr: 'المناجم والموارد', hintAr: 'قسم بناء', keys: 'مناجم موارد حديد ذهب mines resources' },
   { menuId: 'build-industry', labelAr: 'البناء والصناعة', hintAr: 'قسم بناء', keys: 'صناعة ورشة مصنع industry workshops' },
   { menuId: 'build-trade', labelAr: 'الاستثمار والتجارة', hintAr: 'قسم بناء', keys: 'استثمار تجارة محل سوق trade investment' },
-  { menuId: 'build-welfare', labelAr: 'الرفاهية والمجتمع', hintAr: 'قسم بناء', keys: 'رفاهية مجتمع مسجد مدرسة عيادة welfare society' },
+  { menuId: 'build-welfare', labelAr: 'الرفاهية والمجتمع', hintAr: 'قسم بناء', keys: 'رفاهية رعاية مجتمع مسجد مدرسة عيادة welfare society' },
   // V3.882: the three remaining advisor tabs by their exact face
   // names — only the briefing tab was indexed (V3.880), so the
   // daily report, mail and decision register returned nothing.
