@@ -719,3 +719,20 @@ panel is read-only last saved price, now declares
 «آخر سعر عالم محفوظ بس». Guard v3968 (3 fail before:
 entry-lock promise x2, version; green after). No
 economy numbers changed.
+
+V3.969 (AUD-11): clinic/shop + mosque claims
+re-verified by execution — an unstaffed shop is not a
+point of sale at all while a staffed one is, and the
+face declares no named pharmacy, medicine is not a
+shelf good, and a full shelf without a seller does not
+mean citizens are buying now, pinned; prayer times are
+fixed within the month from the monthly table with
+Maghrib at game sunset 1080, and the mosque card
+declares approximate kingdom times, not precise sharia
+times, pinned. Face defect fixed: the mosque prayer
+grid in Inspector carried no approximate declaration
+beside the grid itself (only the palace grid did, and
+the mosque card below), now both grids declare
+«مواقيت مملكة تقريبية، مش شرعية دقيقة» beside them.
+Guard v3969 (2 fail before: mosque grid declaration,
+version; green after). No economy numbers changed.
