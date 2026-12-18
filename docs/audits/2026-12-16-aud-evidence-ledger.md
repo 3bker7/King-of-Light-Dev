@@ -220,3 +220,14 @@ price or attraction) and the deal counter declares simulation
 chain/shop receipts included, pinned. Guard v3934 (3 fail before:
 2 count + version; 10/10 after); stale version pin in v3898
 relaxed. No economy numbers changed.
+
+V3.935 (AUD-11): level/XP + claim claims verified by execution —
+one XP grant raises at most one level with surplus banked for the
+next grant, and the face declares it («خبرة كبيرة تطلع مستوى
+واحدًا», «والباقي يتحفظ، مش بيضيع») plus unlocks stopping at
+level 2, pinned. Claim anti-repeat is the local claimed list in
+the save with no server-atomic proof; the claim face promised
+no-repeat absolutely without declaring the local limit — fixed:
+«سجل الاستلام محلي في حفظك» and «مش إثبات خادمي ضد التلاعب».
+Guard v3935 (3 fail before: 2 declaration + version; green after);
+stale version pin in v3934 relaxed. No economy numbers changed.

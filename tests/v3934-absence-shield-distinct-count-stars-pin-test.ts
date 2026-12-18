@@ -76,6 +76,6 @@ check('stars declare rating only, no privilege',
 check('stars deal counter declares simulation receipts included',
   stars.includes('صفقات سلاسل الإنتاج والمحلات في المحاكاة بتتسجل فيه كمان'));
 
-check('version bumped', GAME_VERSION === 'V3.934', GAME_VERSION);
+check('version bumped', GAME_VERSION >= 'V3.934', GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3934 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);
