@@ -12,6 +12,7 @@
 import type {
   ChainResourceKey, Citizen, GameState, SupplyContract, SupplyContractKind,
 } from './types';
+import { STRINGS, nameOrFallbackAr } from './strings';
 
 export interface SupplyOffer {
   id: string; kind: SupplyContractKind; counterpartyCitizenId: number;
@@ -346,11 +347,16 @@ export function deriveInterdependenceLines(state: GameState): string[] {
   const breached = contracts.filter((c) => c.status === 'breached');
   const byResource = new Map<string, number>();
   for (const c of settled) byResource.set(c.resource, (byResource.get(c.resource) ?? 0) + c.deliveredQuantity);
-  const spec = [...byResource.entries()].sort((a, b) => b[1] - a[1])
-    .map(([r, q]) => `${r} ${q}`).join('، ');
+  // V3.805: Arabic resource names, each on its own visual line —
+  // never the raw English key joined into one long line.
+  const specLines = [...byResource.entries()].sort((a, b) => b[1] - a[1])
+    .map(([r, q]) =>
+      `${nameOrFallbackAr(STRINGS.resources[r as keyof typeof STRINGS.resources], 'resource')}: ${q}`);
   const due = contracts.filter((c) => c.status === 'promised' || c.status === 'delivered');
   return [
-    spec ? `تخصص مثبت بالتسليم: ${spec}` : 'تخصص مثبت بالتسليم: غير منشور — لا عقد مسوّى بعد',
+    ...(specLines.length
+      ? ['تخصص مثبت بالتسليم:', ...specLines]
+      : ['تخصص مثبت بالتسليم: غير منشور — لا عقد مسوّى بعد']),
     contracts.length
       ? `سمعة عقود: مسوّاة ${settled.length}/${settled.length + breached.length}، مخلّة\n${breached.length}، قائمة ${due.length}`
       : 'سمعة عقود: غير منشور — لا سجل بعد',
