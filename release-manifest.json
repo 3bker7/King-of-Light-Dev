@@ -1,6 +1,6 @@
 {
- "version": "V3.844",
- "digest": "d6fa2f49db73f78a810cb791bd6597460caf930e9f69e8c568a5952422c1bf26",
+ "version": "V3.846",
+ "digest": "f2f4667a3413d2b82274cc16704f2651302dd26e3e8599ce19caf232f1adc8d1",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "cf3b0997dfa3de86d10dabfb36ad5429ada7139018acc0817016efefbdd811e5"
+   "sha256": "2451c733da75ea12ad3eb84ff66e90115ea41e7bf0d5b5ceabdff4f2ef80cb10"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "5040df391190d0b16541ead5fa1dc526c44f58fabd21fedcd413aab66b29ea2a"
+   "sha256": "daa8e9d1f908150f23a4ac2e7f3dc191e9adb32f5b68595d10094bea5d7f44eb"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -832,7 +832,7 @@
   },
   {
    "path": "src/game/dailyBond.ts",
-   "sha256": "08af06787da30c8c426c3d72f6c2973d0a15e7b5ee0624d2a863cb8a182918ee"
+   "sha256": "34a5d7715ce42576688bb07a5679468d80bd2e02616465ffacab3a0f63042079"
   },
   {
    "path": "src/game/dailyMatching.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "24c69ec2e6e44e32f157bc969e9fde54ee11a398945c913d34c9a299af4d67bb"
+   "sha256": "2aa866f752a13ef6f7129b66a31b827f9859ccb4c74098da6e92108892d14c40"
   },
   {
    "path": "src/game/visas.ts",

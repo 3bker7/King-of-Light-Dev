@@ -839,8 +839,8 @@ export function AdvisorOverlay({
             {[...dailyBond.sharedProjectAr, ...dailyBond.relationsAr,
               ...dailyBond.returnSummaryAr, ...dailyBond.stewardshipAr,
               ...dailyBond.emergentAr, ...dailyBond.councilAr, ...dailyBond.historyAr,
-              ...dailyBond.loreAr, ...dailyBond.electionAr].map((line) => (
-              <div key={line} className="text-[#4F3F2B] font-bold whitespace-pre-line">{line}</div>
+              ...dailyBond.loreAr, ...dailyBond.electionAr].map((line, i) => (
+              <div key={`${line}-${i}`} className="text-[#4F3F2B] font-bold whitespace-pre-line">{line}</div>
             ))}
           </div>
           {(

@@ -121,9 +121,28 @@ export function deriveDailyBond(state: GameState): DailyBond {
 
   // 6) District council: public decisions are the recorded decrees
   // with projected vs actual effect; no invented votes/members.
+  // V3.846: title, label, projection and actual each on their own
+  // short visual line (احمد 2026-12-17: details in full must not
+  // reach 12 words); long recorded text is chunked, never dropped.
+  const shortLinesAr = (text: string): string[] =>
+    text.split('\n').flatMap((segment) => {
+      const words = segment.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const chunks: string[] = [];
+      for (let i = 0; i < words.length; i += 8) {
+        chunks.push(words.slice(i, i + 8).join(' '));
+      }
+      return chunks;
+    });
   const councilAr = state.decrees.length
-    ? state.decrees.slice(-3).map((d) =>
-        `مجلس حي — قرار شهر ${d.month}: ${d.labelAr}؛ المتوقع ${d.projectedAr}؛ الفعلي ${d.actualAr ?? 'لسه ما حصلش'}`)
+    ? state.decrees.slice(-3).flatMap((d) => [
+        `مجلس حي — قرار شهر ${d.month}:`,
+        ...shortLinesAr(d.labelAr),
+        'المتوقع:',
+        ...shortLinesAr(d.projectedAr),
+        'الفعلي:',
+        ...shortLinesAr(d.actualAr ?? 'لسه ما حصلش'),
+      ])
     : ['مجلس حي: لسه مفيش — لا قرار عام مسجل\nبعد، ولا أصوات مخترعة'];
   // 7) World history: only recorded market story + settled/breached
   // contracts, objective events with cause; absence never erases it.
