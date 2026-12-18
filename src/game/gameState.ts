@@ -3063,7 +3063,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         let inflow = 0;
         for (const k of Object.keys(next.warehouse)) inflow += Math.max(0, (next.warehouse[k as keyof typeof next.warehouse] ?? 0) - (state.warehouse[k as keyof typeof state.warehouse] ?? 0));
         ev.collected = inflow;
-        ev.playedMsToday = next.kingsCoin.play.playedMs;
+        // V3.907: read this tick's accrued play time, not the
+        // pre-accrual value — the completing tick readies the hour.
+        ev.playedMsToday = accruePlayTick(next.kingsCoin, goalNow).play.playedMs;
       }
       const themeCount = (st: GameState) => st.cubes.reduce((n, c) => n + (c.themeId ? 1 : 0) + (c.secondThemeId ? 1 : 0), 0);
       if (action.type === 'PLACE_THEME' || action.type === 'PLACE_THEME_WITH_LAND') ev.buildingsBuilt = Math.max(0, themeCount(next) - themeCount(state));

@@ -52,6 +52,7 @@ export const CURATED = [
   'tests/v3212-lore-entry-sequence-test.ts',
   'tests/v3904-build-category-search-literal-test.ts',
   'tests/v3906-kings-coin-grant-wording-pin-test.ts',
+  'tests/v3907-play-hour-ready-same-tick-test.ts',
   'tests/v392-material-chains-test.ts',
   'tests/v3226-audit-security-test.ts',
   'tests/v3226-audit-player-test.ts',
