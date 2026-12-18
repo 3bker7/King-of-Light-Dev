@@ -1,9 +1,9 @@
 // Complaints bundle (2026-12-05), FIX 5: event-driven daily labor matching.
 //
-// A workplace built, a worker arrived, a job lost, or a 14th birthday
+// A workplace built, a worker arrived, a job lost, or an 18th birthday
 // during the day is matched TODAY — not at month-end. This runs the
 // monthly processor's matching rules VERBATIM, only sooner:
-//   (a) CV filing for citizens who turned 14 (aging.ts milestone 1 rule;
+//   (a) CV filing for citizens who turned 18 (aging.ts milestone 1 rule;
 //       housing requests at 15 stay monthly),
 //   (b) crown matching (runLaborMatching) with the monthly processor's
 //       job_gained / job_lost memory wrap,
