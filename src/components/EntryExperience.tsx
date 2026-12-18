@@ -281,7 +281,13 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   useEffect(() => {
     let cancelled = false;
     const settle = (id: StepId, ready: Promise<unknown>) => {
-      void awaitMilestone(ready, BOOT_STEP_CAPS_MS[id]).then((result) => {
+      void awaitMilestone(ready, BOOT_STEP_CAPS_MS[id], () => {
+        // V3.990: genuine success after the cap upgrades the
+        // unit — cold load no longer strands the card at 92%.
+        if (!cancelled) {
+          setTimedOutSteps((prev) => ({ ...prev, [id]: false }));
+        }
+      }).then((result) => {
         if (cancelled) return;
         // Timeout/failure opens the gate with its fallback but is
         // NEVER counted as a completed unit (V3.86 honesty).
@@ -322,7 +328,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       markDone('settings');
     });
     const preload = (id: string, src: string) => {
-      void preloadTextureUnit(src).then((ok) => {
+      void preloadTextureUnit(src, undefined, undefined, (ok) => {
+        // V3.990: texture genuinely loaded after its cap —
+        // upgrade to done and clear the failed mark; a late
+        // error leaves the honest failure standing.
+        if (cancelled || !ok) return;
+        setUnits((u) => (u[id] ? u : { ...u, [id]: true }));
+        setFailedUnits((prev) => prev.filter((x) => x !== id));
+      }).then((ok) => {
         if (cancelled) return;
         if (ok) setUnits((u) => (u[id] ? u : { ...u, [id]: true }));
         else setFailedUnits((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -404,6 +417,9 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       });
     void subscribeAuthState((u) => {
       setUser(u);
+      // V3.990: restore arriving after its cap is a genuine
+      // settle — clear the timeout flag so the unit counts.
+      setAuthTimedOut(false);
       if (!authStepSettledRef.current) {
         authStepSettledRef.current = true;
         window.clearTimeout(capTimer);

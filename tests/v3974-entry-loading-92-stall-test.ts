@@ -103,7 +103,7 @@ check('every card line under 12 words',
 const entry = read('src/components/EntryExperience.tsx');
 check('entry preloads textures through the capped helper',
   entry.includes('preloadTextureUnit') && entry.includes('tex-ground'));
-check('version stamp V3.974', GAME_VERSION === 'V3.974', GAME_VERSION);
+check('version stamp at least V3.974', Number(GAME_VERSION.replace('V3.', '')) >= 974, GAME_VERSION);
 
 console.log(`\n${pass}/${pass + fail}`);
 if (fail) process.exit(1);

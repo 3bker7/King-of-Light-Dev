@@ -17,12 +17,15 @@
 export function awaitMilestone(
   ready: Promise<unknown>,
   capMs: number,
+  onLateReady?: () => void,
 ): Promise<'ready' | 'timeout' | 'failed'> {
   return new Promise((resolve) => {
     let settled = false;
+    let timedOut = false;
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true;
+        timedOut = true;
         resolve('timeout');
       }
     }, capMs);
@@ -31,6 +34,14 @@ export function awaitMilestone(
         settled = true;
         clearTimeout(timer);
         resolve(r);
+      } else if (timedOut && r === 'ready') {
+        // V3.990 cold load (Instinct): the cap opened the door,
+        // but the milestone then genuinely succeeded — report it
+        // so the unit upgrades to done instead of staying
+        // excluded forever at 92% with a permanent stumble line.
+        // A late rejection never upgrades.
+        timedOut = false;
+        onLateReady?.();
       }
     };
     void Promise.resolve(ready).then(() => finish('ready'), () => finish('failed'));
@@ -160,13 +171,22 @@ export function preloadTextureUnit(
   ImageCtor: new () => { onload: ((...args: never[]) => void) | null; onerror: ((...args: never[]) => void) | null; src: string } =
     typeof Image !== 'undefined' ? Image : (undefined as never),
   capMs: number = TEXTURE_PRELOAD_CAP_MS,
+  onLateSettle?: (ok: boolean) => void,
 ): Promise<boolean> {
   return new Promise((resolve) => {
     if (!ImageCtor) { resolve(false); return; }
     let settled = false;
-    const timer = setTimeout(() => finish(false), capMs);
+    let cappedOut = false;
+    const timer = setTimeout(() => { cappedOut = true; finish(false); }, capMs);
     const finish = (ok: boolean) => {
       if (!settled) { settled = true; clearTimeout(timer); resolve(ok); }
+      else if (cappedOut) {
+        // V3.990 cold load: texture arrived after its cap — a
+        // genuine late load upgrades the unit to done; a late
+        // error stays a real failure. Never silently frozen.
+        cappedOut = false;
+        onLateSettle?.(ok);
+      }
     };
     try {
       const img = new ImageCtor();

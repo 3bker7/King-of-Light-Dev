@@ -1074,3 +1074,18 @@ payroll and there is no manual payment, now «متأخرات أجور
 family-card limit, manual-pay order, aggregate settlement,
 version; green after 18/18). No economy numbers changed, no
 Firebase publishing.
+
+V3.990 (AUD-11): Instinct cold-load entry defect fixed —
+card reached 92%, flipped to «تعثّر جزء، الدخول متاح» and
+never reached ready even after 76s, entry itself available.
+Root by execution: any unit passing its cap on a cold load
+(fonts/page 1.2s, auth 2.5s, textures 4s) was excluded
+forever even when it later genuinely succeeded; late success
+never upgraded the unit, so percent stayed 13/14. Fix: late
+genuine success upgrades the unit to done (milestone, texture,
+auth restore), so the card reaches ready; a real failure or
+late rejection stays failed and declared, percent never faked.
+Guard v3990 (7 fail before: late texture, late texture error,
+late milestone, timed-out clear, texture upgrade, auth clear,
+version; green after 13/13). No economy numbers changed, no
+Firebase publishing.
