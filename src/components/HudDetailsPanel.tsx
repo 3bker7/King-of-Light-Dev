@@ -257,7 +257,7 @@ function PopulationBody({
               </span>
               {stat.adviceAr && (
                 <span className="block text-[11px] font-bold text-[#14524A] leading-snug mt-1">
-                  💡 {stat.adviceAr} اضغط للإصلاح ←
+                  💡 {stat.adviceAr} اضغط يوديك لمكانها ←
                 </span>
               )}
             </>
@@ -379,8 +379,11 @@ function SatisfactionBody({
         </ul>
       </div>
       <p className="text-sm font-bold mb-2">
-        الرضا الآن <span className="tabular-nums-latin">{state.satisfaction}</span>.
-        الأسباب مرتبة من الأضعف. اضغط السبب عشان تروح لمكان إصلاحه.
+        <span className="block">
+          الرضا الآن <span className="tabular-nums-latin">{state.satisfaction}</span>.
+        </span>
+        <span className="block">الأسباب مرتبة من الأضعف.</span>
+        <span className="block">اضغط السبب عشان تروح لمكانها.</span>
       </p>
       <ul className="space-y-2">
         {reasons.map((r) => (
@@ -405,7 +408,7 @@ function SatisfactionBody({
                 💡 {r.adviceAr}
               </span>
               <span className="block text-[12px] font-black text-[#14524A] mt-1">
-                اضغط عشان تصلح ←
+                اضغط يوديك لمكانها ←
               </span>
             </button>
           </li>

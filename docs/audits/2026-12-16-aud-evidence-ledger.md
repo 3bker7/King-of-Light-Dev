@@ -490,3 +490,18 @@ diagnosis and route only, and search keys match the literal
 title. Guard v3954 (3 fail before: title promise, title
 declaration, version; 20/20 green after). No economy numbers
 changed.
+
+V3.955 (AUD-11): absence/ledger + population/advisor claims
+verified by execution — absence settles locally at return,
+capped at 90 kingdom days with the excess discarded unsettled,
+declared, no live-server promise, pinned; the gold ledger
+balance is treasury only with citizen/palace/bank named
+separately, declared, pinned; registered population is the
+living citizen list and the advisor diagnoses and routes only,
+declared, pinned. Face defects fixed: population and
+satisfaction press labels promised repair («اضغط للإصلاح» /
+«اضغط عشان تصلح») the press does not do; they now declare
+routing to the place, and the satisfaction intro assembled
+13 words, now split into short blocks. Guard v3955 (5 fail
+before: both press promises, routing declaration, intro
+assembly, version; green after). No economy numbers changed.

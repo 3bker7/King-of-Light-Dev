@@ -18,8 +18,9 @@ const hud = readFileSync('src/game/hudDetails.ts', 'utf8');
 
 for (const s of [
   'رضا الناس: ليه؟ وإزاي تصلحه؟',
-  'الأسباب مرتبة من الأضعف. اضغط السبب عشان تروح لمكان إصلاحه.',
-  'اضغط عشان تصلح ←',
+  'الأسباب مرتبة من الأضعف.',
+  'اضغط السبب عشان تروح لمكانها.',
+  'اضغط يوديك لمكانها ←',
 ]) ok(panel.includes(s), `plain satisfaction panel: ${s}`);
 
 for (const s of [

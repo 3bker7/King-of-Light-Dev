@@ -98,6 +98,7 @@ export const CURATED = [
   'tests/v3952-stars-level-limits-declared-test.ts',
   'tests/v3953-claim-local-storage-cap-declared-test.ts',
   'tests/v3954-alerts-visit-entry-settings-limits-test.ts',
+  'tests/v3955-absence-ledger-population-advisor-limits-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
