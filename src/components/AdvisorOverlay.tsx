@@ -767,15 +767,17 @@ export function AdvisorOverlay({
               Derived live every render; nothing stored. */}
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
             <div className="font-extrabold text-[#2B2118]">حال المملكة اليوم</div>
+            {/* V3.833: observatory facts are short visual lines;
+                preserve their breaks instead of one long line. */}
             {observatory.measurement.linesAr.map((line) => (
-              <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
+              <div key={line} className="text-[#4F3F2B] font-bold whitespace-pre-line">{line}</div>
             ))}
-            <div className={observatory.extraction.blocked ? 'text-[#A83629] font-extrabold' : 'text-[#14524A] font-bold'}>
+            <div className={`${observatory.extraction.blocked ? 'text-[#A83629] font-extrabold' : 'text-[#14524A] font-bold'} whitespace-pre-line`}>
               {observatory.extraction.reasonAr}
             </div>
-            <div className="text-[#4F3F2B] font-bold">{observatory.policy.lineAr}</div>
+            <div className="text-[#4F3F2B] font-bold whitespace-pre-line">{observatory.policy.lineAr}</div>
             {observatory.activeDetectorsAr.map((line) => (
-              <div key={line} className="text-[#A83629] font-bold">{line}</div>
+              <div key={line} className="text-[#A83629] font-bold whitespace-pre-line">{line}</div>
             ))}
           </div>
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
