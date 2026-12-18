@@ -34,7 +34,7 @@ s = gameReducer(s, { type: 'SETTLE_SUPPLY_CONTRACT', contractId: offer.id });
 const bond = deriveDailyBond(s);
 check('relation ledger names owner settled', bond.relationsAr.join(' ').includes(owner.name)
   && bond.relationsAr.join(' ').includes('مسوّاة 1'));
-check('stewardship names facility stock seats', bond.stewardshipAr.join(' ').includes('رعاية shop')
+check('stewardship names facility stock seats', bond.stewardshipAr.join(' ').includes('رعاية محل تجاري')
   && bond.stewardshipAr.join(' ').includes('مقاعد 1/1'));
 check('emergent event from real hunger', bond.emergentAr.join(' ').includes('غذاء غير ملبّى 12'));
 check('shared project honest when none', bond.sharedProjectAr.join(' ').includes('غير منشور')

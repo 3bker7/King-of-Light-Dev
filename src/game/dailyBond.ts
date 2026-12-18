@@ -7,6 +7,7 @@
 // «غير منشور», never an invented reason to return.
 import type { GameState } from './types';
 import { deriveSupplyOffers } from './supplyContracts';
+import { STRINGS } from './strings';
 import { deriveIngobiaElection, deriveLoreChapters } from './ingobiaLore';
 
 export interface DailyBond {
@@ -24,6 +25,12 @@ export interface DailyBond {
 const nameOf = (s: GameState, id: number) =>
   s.citizens.find((c) => c.id === id)?.name ?? 'لسه مش معروف';
 
+// V3.825 — building names on the player's face read Arabic from
+// STRINGS.themes; an unknown theme is declared, never the raw key.
+const themeNameAr = (themeId: string) =>
+  (STRINGS.themes as Record<string, { name: string } | undefined>)[themeId]?.name
+  ?? 'مبنى غير معروف';
+
 export function deriveDailyBond(state: GameState): DailyBond {
   const contracts = state.supplyContracts ?? [];
   const due = contracts.filter((c) => c.status === 'promised' || c.status === 'delivered');
@@ -38,11 +45,18 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const filled = state.privateAds.length - vacant;
   const sharedProjectAr = req
     ? [
-        `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${req.businessThemeId} — إجمالي ${req.planTotal ?? req.totalCost} ذهب،\nطلب مشاركة خزينة ${req.grantAsk ?? 0}`,
+        `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${themeNameAr(req.businessThemeId)}\nإجمالي ${req.planTotal ?? req.totalCost} ذهب، طلب مشاركة خزينة ${req.grantAsk ?? 0}`,
         `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ممتلئة ${filled} وشاغرة ${vacant} — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
       ]
     : due.length
-      ? [`مشروع مشترك قائم:\n ${due.length} عقد مستحق مع ${[...new Set(due.map((c) => nameOf(state, c.counterpartyCitizenId)))].join('، ')} \nنتيجته تغير غدًا`]
+      ? [[
+          'مشروع مشترك قائم:',
+          `${due.length} عقد مستحق مع:`,
+          // V3.825 — each counterparty name its own short visual line
+          // (احمد 2026-12-17: details in full must not reach 12 words).
+          ...[...new Set(due.map((c) => nameOf(state, c.counterpartyCitizenId)))],
+          'نتيجته تغير غدًا',
+        ].join('\n')]
       : ['مشروع مشترك: لسه مفيش — لا طلب مشروع ولا\nعقد قائم بعد'];
 
   // 2) Relationship ledger: documented dealings per named person.
@@ -87,7 +101,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
       ? `مقاعد ${ads.filter((a) => a.filledBy !== null).length}/${ads.length}`
       : 'لا مقعد معلن';
     stewardshipAr.push(
-      `رعاية ${cube.themeId} عند ${nameOf(state, cube.privateOwnerId)}: مخزون ${stock}، ${seat}${stock < 10 ? ' — خطر توقف لنقص المخزون' : ''}`);
+      `رعاية ${themeNameAr(cube.themeId)} عند ${nameOf(state, cube.privateOwnerId)}: مخزون ${stock}، ${seat}${stock < 10 ? ' — خطر توقف لنقص المخزون' : ''}`);
     if (stewardshipAr.length >= 5) break;
   }
   if (!stewardshipAr.length) {
