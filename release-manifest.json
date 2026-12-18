@@ -1,6 +1,6 @@
 {
- "version": "V3.975",
- "digest": "f1f373298f20a7b8e514015892776c671980aec1291ec9006ab14649af73c79e",
+ "version": "V3.976",
+ "digest": "6f60b52b6c96b36fb9b2e48396f1e4b13d4d756d2dd5158f1017f4fbfe16b05e",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "1890be78413dff22c93e00791f6856c59d784b767853abe9555a8f320be550f8"
+   "sha256": "0b3fb0d5582b52cf98e91683d15c89b2ad423c53f2a85f8e4ea562326b7572b8"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -536,7 +536,7 @@
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
-   "sha256": "88d925ed17e234413fb36ac458a5e9a51ee027f9f8faf922555c2ad1bb9a4be5"
+   "sha256": "eb67af8039bd2557b78dcb886b19935d815c8eeac55e7bbc243301bfb0cbe019"
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "95f95f68e0ac84a2db4e41a85b97728e84a3549cd5639751823a0b2deca4faf7"
+   "sha256": "5f951485bf68e9e2dd7020d629b9b0db11e7d1d15355854029596b9d2f790a72"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "050dcf492b42422524e26bc6bce5435b294d909603897711b3cefc9e3ccda2b8"
+   "sha256": "ca66e9df96a0e53183f4fec59dc3070c78aa1444bc1a69f76b3137b1411aa4f4"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/themePackages.ts",
-   "sha256": "ccf228d9420cfc294aa543f37c1fcccbd271ad4f697701873bf82a467015daf2"
+   "sha256": "e337bded2b46262a105376825b0bc66daf9e883524d150b91a3041225c8c4c97"
   },
   {
    "path": "src/game/timeSpeed.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e1467b102d149959e6a3c698b9a4010d1ba2fb4764aaf4c6c3fb7b6fdb6a7c35"
+   "sha256": "b3d25328a57dda556e85fe5593614435823afccd382d7cfb58df1eefa8edeff2"
   },
   {
    "path": "src/game/visas.ts",

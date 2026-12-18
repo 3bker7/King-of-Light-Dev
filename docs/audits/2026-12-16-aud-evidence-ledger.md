@@ -836,3 +836,22 @@ no declared limits, now «قبل التهرب، المحصّل بس يوصل» /
 Guard v3975 (3 fail before: decree tax limit, decree grant
 limit, version; green after 18/18). No economy numbers
 changed, no Firebase publishing.
+
+V3.976 (AUD-11): weather/pack + diamonds/King's Coin claims
+re-verified by execution — weather is a visual tier flag
+declared «الطقس منظر بس، بلا أثر اقتصاد أو صحة»; the
+Pharaonic pack restyles exactly five buildings plus ground
+and claims free with zero diamond charge; diamonds
+spendable=false with no market/bourse payment; King's Coin
+shows lifetime issued/burned counters and declares no
+independent movement ledger, no market/bourse payment, no
+conversion to gold in hand. Face defects fixed: store and
+palace package chips still said «على المملكة» for a
+five-building pack, now «كاملة»; the packages intro card
+listed four buildings and omitted the shop, now lists all
+five plus ground; the referral grant summary named the pack
+contents while its line breaks were swallowed in display,
+now split and breaks preserved. Guard v3976 (6 fail before:
+store chip, palace chip, intro list, referral split,
+referral breaks, version; green after 15/15). No economy
+numbers changed, no Firebase publishing.

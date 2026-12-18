@@ -600,7 +600,7 @@ export function SettingsModal({
               {(referralReadyGrants ?? []).map((g) => (
                 <div key={g.id} className="rounded-xl border border-[#A9D69A] bg-[#E9F3E4] px-3 py-2 space-y-1">
                   <div className="text-[11px] font-extrabold text-[#285E33]">{g.labelAr} — جاهزة</div>
-                  <p className="text-[11px] leading-relaxed font-bold text-[#6F5C43]">{g.summaryAr}</p>
+                  <p className="text-[11px] leading-relaxed font-bold text-[#6F5C43] whitespace-pre-line">{g.summaryAr}</p>
                   <button
                     type="button"
                     disabled={!onClaimReferralGrant || claimingReferralId === g.id}

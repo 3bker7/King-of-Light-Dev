@@ -321,7 +321,7 @@ function PossessionsPanel({
                 <span className="font-extrabold text-[#2B2118]">{pkg.nameAr}</span>
                 <span className="px-1.5 py-0.5 rounded-md bg-[#E0EFEF] border border-[#8EC5C0] text-[#14524A] text-[10px] font-extrabold">
                   {fullyApplied
-                    ? 'مفعّلة على المملكة'
+                    ? 'مفعّلة كاملة'
                     : isKingdomPackage
                       ? 'مفعّلة مع تبديلات'
                       : 'مملوكة'}

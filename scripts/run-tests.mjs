@@ -119,6 +119,7 @@ export const CURATED = [
   'tests/v3973-food-saving-arrears-face-promise-test.ts',
   'tests/v3974-entry-loading-92-stall-test.ts',
   'tests/v3975-tax-decree-minister-face-promise-test.ts',
+  'tests/v3976-weather-pack-diamond-coin-face-promise-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

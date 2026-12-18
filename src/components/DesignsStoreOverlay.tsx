@@ -352,7 +352,7 @@ export function DesignsStoreOverlay({
                         >
                           {owned
                             ? isKingdom
-                              ? 'مُطبّقة على المملكة'
+                              ? 'مُطبّقة كاملة'
                               : 'في ممتلكاتك'
                             : TESTING_FREE
                               ? getPackagePriceLabelAr(pkg)
@@ -395,7 +395,7 @@ export function DesignsStoreOverlay({
                       ? 'مُطبّقة كاملة الآن'
                       : selectedIsKingdom
                         ? 'إعادة تطبيق الحزمة كاملة'
-                        : 'تفعيل على المملكة'}
+                        : 'تفعيل الحزمة كاملة'}
                   </button>
                 )}
                 <button
