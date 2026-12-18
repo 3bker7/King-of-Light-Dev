@@ -6343,10 +6343,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // read as silence. No share rule or price changed.
       const citizenName = (id: number) =>
         state.citizens.find((c) => c.id === id)?.name ?? 'مواطن';
-      const offerLine = (offer: { cubeId: number; num: number; den: number; priceSilver: number }) => {
+      // V3.864: each fact its own visual line — joining buyer,
+      // seller, fraction, land and price reached 15 words with
+      // two-word names (احمد law 2026-12-17, under 12).
+      const offerLines = (offer: { cubeId: number; num: number; den: number; priceSilver: number }) => {
         const cube = state.cubes.find((c) => c.id === offer.cubeId);
-        const land = cube ? ` في أرض (${cube.row + 1}،${cube.col + 1})` : '';
-        return `${offer.num}/${offer.den}${land} بـ${offer.priceSilver} فضة`;
+        return [
+          `نصيب ${offer.num}/${offer.den}`,
+          ...(cube ? [`في أرض (${cube.row + 1}،${cube.col + 1})`] : []),
+          `بـ${offer.priceSilver} فضة`,
+        ].join('\n');
       };
       const standingOffer = action.type === 'CREATE_SHARE_OFFER'
         ? undefined
@@ -6364,7 +6370,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextOfferId,
         });
         ok = res.ok;
-        if (res.ok && res.offer) toastAr = `سُجّل عرض ${citizenName(res.offer.sellerId)} لبيع نصيب ${offerLine(res.offer)} — للورثة الشركاء\nحق الشفعة حتى نهاية الشهر`;
+        if (res.ok && res.offer) toastAr = `سُجّل عرض ${citizenName(res.offer.sellerId)}\nلبيع ${offerLines(res.offer)}\nللورثة الشركاء\nحق الشفعة حتى نهاية الشهر`;
         else if (!res.ok) reasonAr = res.reasonAr;
       } else if (action.type === 'ACCEPT_SHARE_OFFER') {
         const res = acceptShareOffer(
@@ -6382,14 +6388,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ledgerItem = res.ledgerItem;
           toastAr = standingOffer
             ? res.collapsedToCitizenId !== undefined
-              ? `اشترى ${citizenName(action.buyerId)} نصيب ${offerLine(standingOffer)} من ${citizenName(standingOffer.sellerId)} بعقد فوري —\nاكتمل النصيب وعاد الأصل ملكًا كاملًا ل${citizenName(res.collapsedToCitizenId)}`
-              : `اشترى ${citizenName(action.buyerId)} نصيب ${offerLine(standingOffer)} من ${citizenName(standingOffer.sellerId)} بعقد فوري`
+              ? `اشترى ${citizenName(action.buyerId)}\n${offerLines(standingOffer)}\nمن ${citizenName(standingOffer.sellerId)}\nبعقد فوري\nاكتمل النصيب وعاد الأصل ملكًا كاملًا ل${citizenName(res.collapsedToCitizenId)}`
+              : `اشترى ${citizenName(action.buyerId)}\n${offerLines(standingOffer)}\nمن ${citizenName(standingOffer.sellerId)}\nبعقد فوري`
             : 'تم شراء النصيب بعقد فوري';
         } else reasonAr = res.reasonAr;
       } else {
         ok = cancelShareOffer(slice, action.offerId, action.byCitizenId);
         if (ok) toastAr = standingOffer
-          ? `أُلغي عرض ${citizenName(standingOffer.sellerId)} لبيع نصيب ${offerLine(standingOffer)}`
+          ? `أُلغي عرض ${citizenName(standingOffer.sellerId)}\nلبيع ${offerLines(standingOffer)}`
           : 'أُلغي عرض بيع النصيب';
         else reasonAr = 'لا يوجد عرض بهذا الرقم لهذا البائع';
       }
