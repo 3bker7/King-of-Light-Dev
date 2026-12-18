@@ -2539,6 +2539,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     () => summarizeBulkSelection(state.cubes, bulkSelectedCubeIds),
     [state.cubes, bulkSelectedCubeIds]
   );
+  // V3.970: the bulk bar judges funding the way execution does —
+  // treasury gold+silver, then the palace valve (land is never
+  // istisna'-financed) — never gold alone, or it would declare
+  // «مالك لا يكفي الكل» for a total the valve really completes.
+  const bulkFundingOk =
+    planConstructionFunding(state, bulkSummary.totalPrice, null).ok;
 
   // Dynamic land+build: the offer's honest numbers, recomputed from
   // live state — land price, derived build cost, one total — plus
@@ -4860,7 +4866,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               className={`absolute left-3 z-20 flex flex-col items-start max-w-[calc(100%-24px)] ${
                 !bulkBuyMode
                   ? 'top-3'
-                  : bulkSummary.blockedIds.length > 0 || bulkSummary.totalPrice > state.gold
+                  : bulkSummary.blockedIds.length > 0 || !bulkFundingOk
                     ? 'top-[140px]'
                     : 'top-[96px]'
               }`}
@@ -4927,7 +4933,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                   </span>
                   <span
                     className={`tabular-nums-latin whitespace-nowrap ${
-                      bulkSummary.totalPrice > state.gold
+                      !bulkFundingOk
                         ? 'text-[#A83629]'
                         : 'text-[#8A5F12]'
                     }`}
@@ -4935,12 +4941,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                     الإجمالي: {bulkSummary.totalPrice} ذهب
                   </span>
                 </div>
-                {(bulkSummary.blockedIds.length > 0 || bulkSummary.totalPrice > state.gold) && (
+                {(bulkSummary.blockedIds.length > 0 || !bulkFundingOk) && (
                   <p className="text-[11px] font-bold text-[#A83629] leading-snug">
                     {bulkSummary.blockedIds.length > 0
                       ? `${bulkSummary.blockedIds.length} غير متاحة. `
                       : ''}
-                    {bulkSummary.totalPrice > state.gold && bulkSummary.buyableIds.length > 0
+                    {!bulkFundingOk && bulkSummary.buyableIds.length > 0
                       ? 'مالك لا يكفي الكل؛ نشتري بالترتيب ونعلن المتعذر.'
                       : ''}
                   </p>

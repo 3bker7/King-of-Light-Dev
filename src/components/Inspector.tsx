@@ -1130,8 +1130,9 @@ function SlotCard({
             {[...SHELF_FOOD_KEYS, 'bread' as const].map((good) => (
               <span key={good} className="inline-block ml-2">
                 {RETAIL_FOOD_AR[good]}: {foodShopStatus.shelf[good]}
-                {foodShopStatus.inbound[good] > 0 &&
-                  ` (+${foodShopStatus.inbound[good]} في الطريق)`}
+                {foodShopStatus.inbound[good] > 0 && (
+                  <span> · في الطريق: {foodShopStatus.inbound[good]}</span>
+                )}
               </span>
             ))}
           </div>

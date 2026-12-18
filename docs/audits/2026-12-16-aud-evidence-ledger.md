@@ -736,3 +736,21 @@ the mosque card below), now both grids declare
 «مواقيت مملكة تقريبية، مش شرعية دقيقة» beside them.
 Guard v3969 (2 fail before: mosque grid declaration,
 version; green after). No economy numbers changed.
+
+V3.970 (AUD-11): land-market + shipment-arrival claims
+re-verified by execution — land price is an administrative
+distance formula (treasury/reputation do not move it), no
+sell/rent land action exists, and the face declares no
+market and no rent, pinned; in-transit goods are excluded
+from destination stock and the food shelf total, and the
+face declares in-transit is not on the shelf with no
+guaranteed arrival date, pinned. Face defects fixed: the
+bulk-buy bar compared the total to treasury gold only and
+declared «مالك لا يكفي الكل» although execution funds
+land from treasury gold+silver then the palace valve, now
+it judges by the real funding plan; the food shelf
+appended «(+N في الطريق)» to the shelf count although
+the shelf excludes inbound, now inbound is its own count.
+Guard v3970 (5 fail before: bulk gold-only x2, food
+shelf append x2, version; green after). No economy
+numbers changed.

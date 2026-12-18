@@ -1,6 +1,6 @@
 {
- "version": "V3.969",
- "digest": "942e1ba880f022a5379f6bb00f07f5cfac32054a0066f4420cfe8f0d0db6888e",
+ "version": "V3.970",
+ "digest": "b3ff14944772a919b90b5b0fea1a3b7a43f9fcc291cb7c516494424f88b0729f",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "842eaa69051ea0d12ca4a641ecf2e6d29e0e93a9bd505c252935098bd892db8c"
+   "sha256": "1890be78413dff22c93e00791f6856c59d784b767853abe9555a8f320be550f8"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "25a39cd961ea1e79fc9d6e3be2d4dc5535e2d41a2f27465b27ebfcdfa0bf6933"
+   "sha256": "b749ca4913e53260846a76a2854daab5d8ebd9e597db73091843f4e5db3a397b"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0703b835a5b83f68c88e93d9d1ebd69cabc1cf87377bc9d9a75ee8fdc79f948a"
+   "sha256": "65787c2ebfdeee2d054778810958967c380a9e0ecc30266ff21f9baeaa90fd95"
   },
   {
    "path": "src/game/visas.ts",
