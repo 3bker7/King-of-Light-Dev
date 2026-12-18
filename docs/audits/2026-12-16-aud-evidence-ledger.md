@@ -465,3 +465,14 @@ world effect for the stars themselves in aria/title; it now
 names calculation/trust and declares rating only. Guard v3952
 (4 fail before: declaration probe, chip promise, chip name,
 version; 15/15 green after). No economy numbers changed.
+
+V3.953 (AUD-11): claim + build/materials claims verified by
+execution — claim anti-repeat is a local claimed list with no
+server anti-tamper proof, declared, pinned; central storage
+cap is 3000 per good and built warehouses do not raise it,
+declared in both material branches, pinned. Face defect
+fixed: the level-1 picked-material header assembled one
+visual block above the under-12-words law; it is now split
+into short blocks with the same facts. Guard v3953 (3 fail
+before: assembled header, own-block declaration, version;
+green after). No economy numbers changed.

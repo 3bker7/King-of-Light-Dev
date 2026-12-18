@@ -129,9 +129,9 @@ export function MaterialRequirementsCard({
         {picked && pickedEntry && (
           <div className="pt-1.5 space-y-1.5" role="group" aria-label={`طرق الحصول على ${STRINGS.resources[picked]}`}>
             <div className="text-[11px] font-extrabold text-[#2B2118]">
-              {STRINGS.resources[picked]} — عندك {pickedEntry.have} والمطلوب من المستوى 2 {pickedEntry.needed}
-              {pickedEntry.missing > 0 ? `، الناقص ${pickedEntry.missing}` : '، مغطاة'}
-              . دلوقتي البناء من غيرها ومفيش خصم.
+              <span className="block">{STRINGS.resources[picked]} — عندك {pickedEntry.have}</span>
+              <span className="block">المطلوب من المستوى 2 {pickedEntry.needed}{pickedEntry.missing > 0 ? `، الناقص ${pickedEntry.missing}` : '، مغطاة'}</span>
+              <span className="block">دلوقتي البناء من غيرها ومفيش خصم</span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               <button type="button" disabled={!pickedEntry.producer || !onBuildProducer}
