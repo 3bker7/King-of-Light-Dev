@@ -3665,7 +3665,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       return {
         ok: false,
         messageAr:
-          'الاسم اتغيّر في اللعب، لكن الحفظ على الجهاز فشل\n— مساحة التخزين ممتلئة أو المتصفح مانع الحفظ.\nفضّي مساحة وحاول تاني.',
+          'الاسم اتغيّر، لكن حفظ الجهاز فشل: فضّي مساحة وحاول تاني.',
       };
     }
     if (onlineConfigEnabled && worldUser) {
@@ -3676,7 +3676,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         return {
           ok: false,
           messageAr:
-            'اتحفظ على الجهاز، لكن مكان مملكتك في العالم المشترك\nمش معروف فالحفظ هناك مش مؤكد.\nادخل العالم المشترك مرة وحاول تاني.',
+            'اتحفظ محليًا؛ مكان مملكتك بالعالم مش معروف. ادخله وحاول تاني.',
         };
       }
       try {
@@ -3698,7 +3698,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         return {
           ok: false,
           messageAr:
-            'اتحفظ على الجهاز، لكن الحفظ في العالم المشترك فشل.\nتحقق من اتصالك وحاول تاني.',
+            'اتحفظ محليًا؛ حفظ العالم المشترك فشل. تحقق وحاول تاني.',
         };
       }
     }
