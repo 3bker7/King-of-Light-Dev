@@ -123,6 +123,7 @@ export const CURATED = [
   'tests/v3977-monthly-login-face-promise-test.ts',
   'tests/v3978-registry-housing-skill-face-promise-test.ts',
   'tests/v3979-thirst-shield-stars-level-face-promise-test.ts',
+  'tests/v3980-claim-toast-warehouse-cap-face-promise-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

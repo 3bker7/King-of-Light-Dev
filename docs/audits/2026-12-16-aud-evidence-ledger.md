@@ -911,3 +911,17 @@ before: shield freeze limit, shield report limit, stars
 intro earning, stars intro declaration, version; green
 after 16/16). No economy numbers changed, no Firebase
 publishing.
+
+V3.980 (AUD-11): claim-record + warehouse-cap claims
+re-verified by execution — the claim record is local in the
+save with no server anti-tamper proof; central storage cap
+is 3000 per good and three built warehouses do not raise
+it. Face defects fixed: both claim refusal toasts promised
+an absolute never-again («مفيش استلام تاني»), now scoped to
+the recorded claim («المسجلة مستلمة في حفظك — مفيش صرف تاني
+منها»); the warehouse/shop limits line declared the built
+warehouse does not expand the central reserve but not the
+cap itself, now declares «سعة المركزي 3000 لكل خامة» beside
+it. Guard v3980 (5 fail before: absolute toast, open-goal
+scope, objective scope, limits cap, version; green after).
+No economy numbers changed, no Firebase publishing.

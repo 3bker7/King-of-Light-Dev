@@ -3105,7 +3105,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const claimRefusalAr =
         action.type === 'CLAIM_GOAL_REWARD' && 'status' in recorded && recorded.status !== 'paid'
           ? recorded.status === 'already'
-            ? 'جائزة الهدف ده اتستلمت خلاص — مفيش استلام تاني،\nومفيش حاجة اتغيرت.'
+            ? 'المسجلة مستلمة في حفظك — مفيش صرف تاني منها،\nومفيش حاجة اتغيرت.'
             : recorded.status === 'expired'
               ? 'جائزة الهدف ده انتهت فترتها قبل الاستلام — مفيش\nجائزة تستلمها منه دلوقتي.'
               : 'الهدف ده لسه مكملش أو مش جاهز للاستلام دلوقتي\n— كمّله الأول وبعدين اضغط «استلم الجائزة».'
@@ -8060,7 +8060,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ? 'الهدف ده مش موجود دلوقتي — مفيش جائزة تستلمها منه'
           : !obj.completed
             ? 'هدفك لسه مكملش — كمّله الأول وبعدين استلم الجائزة'
-            : 'جائزة الهدف ده اتستلمت خلاص — مفيش استلام تاني';
+            : 'المسجلة مستلمة في حفظك — مفيش صرف تاني منها';
         return { ...state, toasts: appendToasts(state.toasts, [
           createToast(why, 'warning', undefined, 'action-refusal'),
         ]), pendingAudioCue: makeCue('error') };
