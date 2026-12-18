@@ -269,10 +269,9 @@ export function DesignsStoreOverlay({
                 وضع المعاينة
               </div>
               <p className="text-[11px] font-bold text-[#7D530D] leading-relaxed">
-                الشكل الذي تراه في المملكة الآن معاينة مؤقتة<br />
-                — لم يُحفظ ولم
-                يُشترَ شيء. إنهاء المعاينة يرجع مملكتك لشكلها المحفوظ كما
-                كان بالضبط.
+                <span className="block">الشكل الذي تراه الآن معاينة مؤقتة.</span>
+                <span className="block">لم يُحفظ ولم يُشترَ شيء.</span>
+                <span className="block">إنهاء المعاينة يرجع شكلك المحفوظ بالضبط.</span>
               </p>
               <button
                 type="button"
