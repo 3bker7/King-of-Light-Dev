@@ -445,6 +445,18 @@ function withoutPlacementRefusals(toasts: ToastItem[]): ToastItem[] {
   return toasts.filter((t) => t.kind !== 'placement-refusal');
 }
 
+/** V3.936: material refusal names each missing material with
+ *  have/needed — the check already computes the list, the old
+ *  generic toast hid which material blocked the build. */
+function materialRefusalMessage(
+  missing: Array<{ resource: TradedResourceKey; needed: number; have: number }>
+): string {
+  const lines = missing.map(
+    (m) => `${STRINGS.resources[m.resource] ?? 'خامة'}: عندك ${m.have} من ${m.needed}`
+  );
+  return ['ما اتبناش — خامات ناقصة بالمخزن المركزي', ...lines].join('\n');
+}
+
 export function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[] {
   if (additions.length === 0) return existing;
   // Dynamic land+build (owner play 2026-12-05 22:18): the same refusal
@@ -4758,7 +4770,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughMaterials, 'warning', undefined, 'placement-refusal'),
+            createToast(materialRefusalMessage(matCheck.missing), 'warning', undefined, 'placement-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -4984,7 +4996,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughMaterials, 'warning', undefined, 'placement-refusal'),
+            createToast(materialRefusalMessage(matCheck.missing), 'warning', undefined, 'placement-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };

@@ -61,6 +61,6 @@ check('all face lines under 12 words',
   all.every((l) => l.split(/\s+/).filter(Boolean).length < 12),
   all.filter((l) => l.split(/\s+/).filter(Boolean).length >= 12).join(' | '));
 
-check('version bumped', GAME_VERSION === 'V3.935', GAME_VERSION);
+check('version bumped', GAME_VERSION >= 'V3.935', GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3935 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

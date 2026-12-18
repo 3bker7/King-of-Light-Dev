@@ -12,7 +12,9 @@
 // silver and fulfils only from a real local private store, and an
 // alliance request is recorded only awaiting the ally. No numbers
 // or material logic changed.
-import { MATERIAL_PRODUCER_THEME, THEMES, getStorageHeadroom } from './constants';
+import {
+  MATERIAL_PRODUCER_THEME, STORAGE_BASE_PER_GOOD, THEMES, getStorageHeadroom,
+} from './constants';
 import { getEffectiveBuyPrice } from './economy';
 import { STRINGS } from './strings';
 import { formatSilverAr } from './silver';
@@ -154,6 +156,8 @@ export function materialRequirementsView(input: {
         'مفيش بائع أو مخزون مقابل مسمى مثبت.',
         'السعر لحظي وبيتحرك باستمرار.',
         'الشراء يقف عند سعة التخزين.',
+        `سعة المركزي ${STORAGE_BASE_PER_GOOD} لكل خامة.`,
+        'المخزن المبني ما بيرفعهاش.',
         'مساحة ناقصة: الزر يقفل، لا جزئي.',
         'طلب السوق يحجز ضمانه عند النشر.',
         'التنفيذ من محل محلي خاص.',
@@ -188,6 +192,8 @@ export function materialRequirementsView(input: {
         'مطلوبة من المستوى 2 بس، مفيش خصم.',
         'البناء دلوقتي من غيرها تمامًا.',
         'المحسوب مخزن المملكة المركزي.',
+        `سعة المركزي ${STORAGE_BASE_PER_GOOD} لكل خامة.`,
+        'المخزن المبني ما بيرفعهاش.',
         `المغطى ${entries.length - missingEntries.length} من ${entries.length} نوع.`,
         `الناقص ${missingEntries.length} نوع · ${missingUnits} وحدة.`,
         'الناقص بأربع طرق من المستوى 2.',

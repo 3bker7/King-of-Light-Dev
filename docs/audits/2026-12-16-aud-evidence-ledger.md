@@ -231,3 +231,17 @@ no-repeat absolutely without declaring the local limit — fixed:
 «سجل الاستلام محلي في حفظك» and «مش إثبات خادمي ضد التلاعب».
 Guard v3935 (3 fail before: 2 declaration + version; green after);
 stale version pin in v3934 relaxed. No economy numbers changed.
+
+V3.936 (AUD-11): build-menu + materials claims verified by
+execution — dock displays derivedBuildCost and the engine charges
+the same function; a placed house's success toast deducts exactly
+the displayed cost, pinned. Real defect fixed: material refusal
+was generic («المواد المطلوبة للبناء غير كافية») although
+checkMaterialCosts computes the missing list; both PLACE_THEME
+and PLACE_THEME_WITH_LAND now name each missing material with
+have/needed. Central storage cap is 3000 per good and a built
+warehouse does not raise it (execution pinned), but the material
+face never named the cap — fixed: «سعة المركزي 3000 لكل خامة»
+(from STORAGE_BASE_PER_GOOD) and «المخزن المبني ما بيرفعهاش».
+Guard v3936 (9 fail before incl. version; green after); stale
+version pin in v3935 relaxed. No economy numbers changed.
