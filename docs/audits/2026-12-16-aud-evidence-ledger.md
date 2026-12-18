@@ -205,3 +205,18 @@ migration/citizen-food/food-water/stars) rendered linesAr without
 whitespace-pre-line, swallowing explicit line breaks and assembling
 segments into visual lines over the under-12-words law — preservation
 added to all seven lists. Guard v3933. No economy numbers changed.
+
+V3.934 (AUD-11): satisfaction/migration + stars claims verified by
+execution — a 36-citizen level-1 famine absence (90 kingdom days,
+the cap) ends at 33, not 36→0: shield allowance (10%) and the
+level-1 floor hold, and the face declares the shield does not
+prevent deaths, disease or hunger, pinned. Real defect fixed: the
+shield count summed each day's prevented gap, re-counting the same
+people daily («الدرع منع مغادرة 177» with 36 citizens); it is now
+distinct people prevented (actual minus a no-shield counterfactual
+mirroring every non-shield change, monthly frozen households once).
+Stars declare rating only with no privilege (no building, prize,
+price or attraction) and the deal counter declares simulation
+chain/shop receipts included, pinned. Guard v3934 (3 fail before:
+2 count + version; 10/10 after); stale version pin in v3898
+relaxed. No economy numbers changed.

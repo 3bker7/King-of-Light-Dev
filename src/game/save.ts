@@ -1602,6 +1602,14 @@ export function simulateOfflineProgress(
       : 0
   );
   let shieldedDefections = 0;
+  // V3.934: the shield count is distinct people prevented, never a
+  // daily sum — summing each day's gap re-counted the same people
+  // (36 citizens reported 177 prevented). Track a no-shield
+  // counterfactual population mirroring every non-shield change;
+  // prevented = actual − counterfactual, kept at its peak.
+  let counterfactualPopulation = startPopulation;
+  const shieldPopFloor =
+    saved.level === 1 ? LEVEL_1_POPULATION_FLOOR : 0;
   // V3.898: monthly frozen ready households count once per absence —
   // the same family frozen two months is one prevented departure.
   const countedShieldedHouseholds = new Set<number>();
@@ -1862,11 +1870,20 @@ export function simulateOfflineProgress(
     offlineCauses.arrivals += mp.summary.populationCauses.arrivals;
     offlineCauses.deaths += mp.summary.populationCauses.deaths;
     offlineCauses.emigrated += mp.summary.populationCauses.emigrated;
+    // V3.934: mirror the month's non-shield population change into
+    // the counterfactual; frozen households leave only there.
+    counterfactualPopulation += mp.population - nextPopulation;
     for (const h of mp.summary.defection.shieldedHouseholds) {
       if (countedShieldedHouseholds.has(h.householdId)) continue;
       countedShieldedHouseholds.add(h.householdId);
-      shieldedDefections += h.members;
+      counterfactualPopulation = Math.max(
+        shieldPopFloor, counterfactualPopulation - h.members
+      );
     }
+    shieldedDefections = Math.max(
+      shieldedDefections,
+      Math.max(0, mp.population - counterfactualPopulation)
+    );
     nextTotalMonths = mp.totalMonths;
     // Shadow runtime: annual advance after the month, once at each
     // multiple of 12; never touches game balances/population.
@@ -2145,6 +2162,7 @@ export function simulateOfflineProgress(
       nextCitizenWealth,
       nextPopulation
     );
+    const populationBeforeDay = nextPopulation;
     const peopleRes = processDayRolloverPeople(
       nextCubes,
       nextWarehouse,
@@ -2161,7 +2179,21 @@ export function simulateOfflineProgress(
     nextPopulation = peopleRes.population;
     nextReputation = peopleRes.reputation;
     nextHungerFlag = peopleRes.hungerFlag;
-    shieldedDefections += peopleRes.shieldedDefections;
+    // V3.934: distinct prevented people via the counterfactual —
+    // growth mirrors, unshielded shrink loss applies there in full.
+    {
+      const growth = Math.max(0, peopleRes.population - populationBeforeDay);
+      const unshieldedCandidate =
+        peopleRes.population - peopleRes.shieldedDefections;
+      const loss = Math.max(0, populationBeforeDay - unshieldedCandidate);
+      counterfactualPopulation = Math.max(
+        shieldPopFloor, counterfactualPopulation + growth - loss
+      );
+      shieldedDefections = Math.max(
+        shieldedDefections,
+        Math.max(0, peopleRes.population - counterfactualPopulation)
+      );
+    }
 
     // Materialise today's population change today (live order), so
     // tomorrow's staffing, food, wages and prices read real people.

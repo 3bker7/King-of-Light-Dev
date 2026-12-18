@@ -77,6 +77,7 @@ export const CURATED = [
   'tests/v3931-trade-receipt-login-limits-declared-test.ts',
   'tests/v3932-camp-applicant-count-monthsworked-declared-test.ts',
   'tests/v3933-jobs-skill-thirst-declared-test.ts',
+  'tests/v3934-absence-shield-distinct-count-stars-pin-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
