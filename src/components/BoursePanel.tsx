@@ -316,7 +316,8 @@ export function BoursePanel({
                 key={d.id}
                 className="p-1.5 rounded bg-[#FBE2DF] border border-[#E5ABA3] text-[#A83629] space-y-0.5"
               >
-                <div>{translateQuotedThemeIds(d.detailAr)}</div>
+                {/* V3.830: detector facts keep their own short lines. */}
+                <div className="whitespace-pre-line">{translateQuotedThemeIds(d.detailAr)}</div>
                 <div className="opacity-80">
                   {onExecuteRemedy && destRemedies.length > 0 ? (
                     <RemedyText

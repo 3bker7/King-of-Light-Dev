@@ -154,13 +154,20 @@ export function runMizanDetectors(
   const access: MizanDetectorReport = {
     id: 'unreachable_access',
     active: accessActive,
+    // V3.830: each fact its own short visual line (احمد law
+    // 2026-12-17: details in full must not reach 12 words); an
+    // unknown seat is declared, never its raw id on the face.
     detailAr: accessActive
-      ? `تعذّر وصول: ${stuckBoth
-          .map(
+      ? [
+          'تعذّر وصول لشهرين متتاليين:',
+          ...stuckBoth.map(
             (e) =>
-              `${ENTITY_AR[e.id] ?? e.id} مسجل ${e.recorded} ومتاح ${e.available} (فجوة ${Math.round(gapPct(e))}٪)`
-          )
-          .join('، ')} لشهرين متتاليين وبينما متأخرات أجور ${last.arrearsSilver} فضة قائمة — مال موجود وشغل متجمد: راجع الصمامات والاحتياطيات.`
+              `${ENTITY_AR[e.id] ?? 'حساب غير معروف'}: مسجل ${e.recorded}، متاح ${e.available} (فجوة ${Math.round(gapPct(e))}٪).`
+          ),
+          `متأخرات أجور ${last.arrearsSilver} فضة قائمة.`,
+          'مال موجود وشغل متجمد.',
+          'راجع الصمامات والاحتياطيات.',
+        ].join('\n')
       : '',
     numbers: {
       arrearsSilver: last.arrearsSilver,
@@ -252,7 +259,9 @@ export function runMizanDetectors(
     if (incomeGold !== null && outflowTotalGold > 0 && incomeGold < outflowTotalGold) {
       lines.push(`ودخل الشهر الماضي ${incomeGold} ذهب لم يغطِّ مصروفه.`);
     }
-    stressDetail = lines.join(' ');
+    // V3.830: keep the breaks — joined with spaces the four facts
+    // read as one line past 12 words (احمد law 2026-12-17).
+    stressDetail = lines.join('\n');
   }
   const treasuryStress: MizanDetectorReport = {
     id: 'treasury_stress',

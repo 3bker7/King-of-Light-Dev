@@ -1,6 +1,6 @@
 {
- "version": "V3.829",
- "digest": "9b93a521ce7e745f7439f00d594a8edf0c27c2cfb12ca7f4073b2f2404358f33",
+ "version": "V3.830",
+ "digest": "57327583b3259b936d93872309fec4580e99e24e2905c9137450c86e931c6e03",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "52d06fdedac2f26323202b6448f621422fb53cfd4dcc89033920c9024d082be1"
+   "sha256": "38a1a69d5ea5a473dac8d549bbb06088e0a68cd186f037f17f30bb3c3979dc07"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -1120,7 +1120,7 @@
   },
   {
    "path": "src/game/mizanDetectors.ts",
-   "sha256": "10350a60fb18173009b4131bb8f7690fcbf3a354ff5d22b910b3da3122f29ede"
+   "sha256": "c1b94164dd39eef88ecf9cc8e946d38440e948924999a4e9c9458d2fb671e14a"
   },
   {
    "path": "src/game/mizanGauges.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "82214571d344c2b3732fae71a9068bef00b3f0dea794b6aa7a230d40ec9f6e52"
+   "sha256": "e6e700058f91f8c57d381c759534e37d90a271d0426cd102f8081bd5c0181f7c"
   },
   {
    "path": "src/game/visas.ts",
