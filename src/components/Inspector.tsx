@@ -2466,15 +2466,15 @@ export function Inspector({
                     key={row.cubeId}
                     className="border-t border-[#EFE3C5] pt-1 tabular-nums-latin"
                   >
-                    <span className="font-bold">
+                    <span className="font-bold block">
                       {STRINGS.themes[row.themeId]?.name ?? 'مشروع خاص'}
                     </span>
-                    {' · '}موظفون {row.employees}
-                    {' · '}المستحق {fmtGoldSilver(row.dueGold)}
-                    {' · '}الامتثال {row.compliancePercent}%
-                    {' · '}اتخصم فعلًا {fmtGoldSilver(row.collectedGold)}
-                    {' · '}غير محصّل {fmtGoldSilver(row.uncollectedGold)}
-                    {' · '}الاحتياطي المحمي {fmtGoldSilver(row.reserveGold)}
+                    <span className="block">موظفون {row.employees}</span>
+                    <span className="block">المستحق {fmtGoldSilver(row.dueGold)}</span>
+                    <span className="block">الامتثال {row.compliancePercent}%</span>
+                    <span className="block">اتخصم فعلًا {fmtGoldSilver(row.collectedGold)}</span>
+                    <span className="block">غير محصّل {fmtGoldSilver(row.uncollectedGold)}</span>
+                    <span className="block">الاحتياطي المحمي {fmtGoldSilver(row.reserveGold)}</span>
                   </div>
                 ))}
               </div>
