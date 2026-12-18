@@ -1,3 +1,4 @@
+import { GAME_VERSION } from '../game/updateGuard';
 import { entryProgressDetail } from './bootMilestone';
 import { LoadingRefreshButton } from './LoadingRefreshButton';
 
@@ -83,6 +84,16 @@ export function BootFirstScreen({
 
       <div className="mt-auto w-full max-w-md border-t border-[#C9962E]/25 pt-1">
         <LoadingRefreshButton />
+      </div>
+      {/* V3.878 (Instinct live, twice): this first screen — including
+          its failed state — carried no version, so a stuck player
+          could not name the build that failed. Same pinned corner
+          stamp as the entry screen and in-game. */}
+      <div
+        className="boot-build-stamp pointer-events-none absolute bottom-2 left-2 z-10 text-[10px] font-semibold text-[#FBF3DF]/45"
+        dir="ltr"
+      >
+        إصدار {GAME_VERSION}
       </div>
     </div>
   );
