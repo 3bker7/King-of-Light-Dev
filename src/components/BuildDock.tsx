@@ -22,6 +22,7 @@ import type {
   ThemeCategory,
   ThemeId,
   MaterialRequest,
+  PalaceOfficeTab,
   TradedResourceKey,
   Warehouse,
 } from '../game/types';
@@ -75,6 +76,7 @@ interface BuildDockProps {
   activeBridgeKind?: BridgeKind | null;
   onSelectBridge?: (kind: BridgeKind | null) => void;
   onSearchMenu?: (menuId: SearchMenuId) => void;
+  onSearchOffice?: (tab: PalaceOfficeTab) => void;
   citizens?: ReadonlyArray<{ id: number; name: string }>;
   bridges?: ReadonlyArray<Bridge>;
   onSearchCitizen?: (citizenId: number) => void;
@@ -150,6 +152,7 @@ export function BuildDock({
   activeBridgeKind = null,
   onSelectBridge,
   onSearchMenu,
+  onSearchOffice,
   citizens,
   bridges,
   onSearchCitizen,
@@ -471,6 +474,7 @@ export function BuildDock({
                   else if (r.kind === 'citizen') onSearchCitizen?.(r.citizenId);
                   else if (r.kind === 'land' || r.kind === 'bridgeSegment') onSearchLand?.(r.cubeId);
                   else if (r.kind === 'bridge') onSelectBridge?.(r.bridgeKind);
+                  else if (r.kind === 'office') onSearchOffice?.(r.officeTab);
                   else onSearchMenu?.(r.menuId);
                 }}
                 className="w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2">

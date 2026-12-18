@@ -2,7 +2,7 @@
 // appear at once, one press opens the result's place.
 import { THEMES } from './constants';
 import { STRINGS } from './strings';
-import type { ThemeCategory, ThemeId, TradedResourceKey } from './types';
+import type { PalaceOfficeTab, ThemeCategory, ThemeId, TradedResourceKey } from './types';
 import { BRIDGE_DEFS, type Bridge, type BridgeKind } from './bridges';
 
 export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock' | 'settings' | 'kingdom';
@@ -12,6 +12,7 @@ export type SearchResult =
   | { kind: 'citizen'; citizenId: number; labelAr: string; hintAr: string }
   | { kind: 'land'; cubeId: number; labelAr: string; hintAr: string }
   | { kind: 'menu'; menuId: SearchMenuId; labelAr: string; hintAr: string }
+  | { kind: 'office'; officeTab: PalaceOfficeTab; labelAr: string; hintAr: string }
   | { kind: 'bridge'; bridgeKind: BridgeKind; labelAr: string; hintAr: string }
   | { kind: 'bridgeSegment'; cubeId: number; labelAr: string; hintAr: string };
 
@@ -25,6 +26,7 @@ export function searchResultKey(r: SearchResult): string {
     case 'citizen': return `citizen-${r.citizenId}`;
     case 'land': return `land-${r.cubeId}`;
     case 'menu': return `menu-${r.menuId}`;
+    case 'office': return `office-${r.officeTab}`;
     case 'bridge': return `bridge-${r.bridgeKind}`;
     case 'bridgeSegment': return `bridgeSegment-${r.cubeId}`;
   }
@@ -51,6 +53,22 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'stock', labelAr: 'المخزون', hintAr: 'قائمة', keys: 'مخزون موارد مخزن stock warehouse' },
   { menuId: 'settings', labelAr: 'الإعدادات', hintAr: 'قائمة', keys: 'اعدادات ضبط صوت settings' },
   { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace' },
+];
+
+// V3.877 Instinct: search could not find «الإسكان» — palace
+// offices were never indexed, so all nine tabs were invisible to
+// the search that must lead straight to the place. Labels match
+// the offices overlay tabs exactly.
+const OFFICES: Array<{ officeTab: PalaceOfficeTab; labelAr: string; keys: string }> = [
+  { officeTab: 'labor', labelAr: 'مكتب العمل', keys: 'عمل وظائف عاطل توظيف labor jobs' },
+  { officeTab: 'housing', labelAr: 'مكتب الإسكان', keys: 'اسكان سكن بيوت فندق housing' },
+  { officeTab: 'marriage', labelAr: 'مكتب الزواج', keys: 'زواج عزاب marriage' },
+  { officeTab: 'police', labelAr: 'الشرطة', keys: 'شرطة سجل مدني police' },
+  { officeTab: 'travel', labelAr: 'مكتب السفر', keys: 'سفر تأشيرة حدود travel visa' },
+  { officeTab: 'citizens', labelAr: 'سجل المواطنين', keys: 'مواطنين سكان سجل citizens registry' },
+  { officeTab: 'eternal', labelAr: 'السجل الأبدي', keys: 'وفيات مقبرة ميراث eternal cemetery' },
+  { officeTab: 'shares', labelAr: 'سجل الأنصبة', keys: 'انصبة تركة ورثة shares inheritance' },
+  { officeTab: 'possessions', labelAr: 'ممتلكاتي', keys: 'ممتلكات اراضي مشاريع possessions' },
 ];
 
 export function searchEverything(query: string, limit = 12, ctx?: SearchContext): SearchResult[] {
@@ -110,6 +128,7 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
       `${def.nameAr} كوبري كبري جسر bridge ${def.kind}`);
   }
   for (const m of MENUS) add({ kind: 'menu', menuId: m.menuId, labelAr: m.labelAr, hintAr: m.hintAr }, `${m.labelAr} ${m.keys}`);
+  for (const o of OFFICES) add({ kind: 'office', officeTab: o.officeTab, labelAr: o.labelAr, hintAr: 'دواوين المملكة — يفتح المكتب' }, `${o.labelAr} ${o.keys}`, 0);
   return scored.sort((a, b) => a.priority - b.priority || a.score - b.score || a.r.labelAr.localeCompare(b.r.labelAr, 'ar'))
     .slice(0, limit).map((x) => x.r);
 }

@@ -4695,6 +4695,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'settings') setSettingsModalOpen(true);
               else if (menuId === 'kingdom') handleToggleKingdom();
             }}
+            onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
           />
         </div>
 
