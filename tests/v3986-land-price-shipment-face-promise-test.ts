@@ -112,6 +112,8 @@ check('no inbound declaration when nothing inbound',
   !noInbound.some((l) => l.includes('في الطريق')),
   noInbound.join(' | '));
 
-check('version is V3.986', GAME_VERSION === 'V3.986', GAME_VERSION);
+const [vmaj, vmin] = GAME_VERSION.replace('V', '').split('.').map(Number);
+check('version at least V3.986',
+  vmaj > 3 || (vmaj === 3 && vmin >= 986), GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

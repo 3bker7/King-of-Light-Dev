@@ -1064,6 +1064,15 @@ function SlotCard({
             )}
             <span> · اتباع في المملكة كلها: {clothingShopStatus.shoesSoldToCitizens}</span>
           </div>
+          {/* V3.1002: inbound counts declare beside them they
+              are not on the shelf, arrival not guaranteed. */}
+          {(clothingShopStatus.inbound.clothes > 0 ||
+            clothingShopStatus.inbound.shoes > 0) && (
+            <div>
+              <div>اللي في الطريق مش على الرف</div>
+              <div>ومش وصول مضمون بتاريخ</div>
+            </div>
+          )}
           {/* V3.834: each purchase rule its own short visual line
               (احمد law 2026-12-17); raw render swallowed breaks. */}
           <div className="text-[#4F3F2B] whitespace-pre-line">{CLOTHING_PURCHASE_RULES_AR}</div>
@@ -1136,6 +1145,14 @@ function SlotCard({
               </span>
             ))}
           </div>
+          {/* V3.1002: inbound counts declare beside them they
+              are not on the shelf, arrival not guaranteed. */}
+          {Object.values(foodShopStatus.inbound).some((v) => v > 0) && (
+            <div>
+              <div>اللي في الطريق مش على الرف</div>
+              <div>ومش وصول مضمون بتاريخ</div>
+            </div>
+          )}
           {foodShopStatus.totalOnShelf === 0 && (
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -1201,6 +1218,9 @@ function SlotCard({
             <span> · الطبيب: {clinicView.staffed ? 'يعمل' : 'غائب'}</span>
             <span> · المرضى دلوقتي: {clinicView.kingdomSick}</span>
           </div>
+          {/* V3.1002: medicine stock declares beside it clinic
+              stock, not a shelf good, and no named pharmacy. */}
+          <div>مخزون عيادة، مش رف محل، ومفيش صيدلية مسماة</div>
           {/* V3.812: each clinic fact on its own short line; joined
               they reached 18 words (احمد law 2026-12-17). */}
           <div className="tabular-nums-latin">

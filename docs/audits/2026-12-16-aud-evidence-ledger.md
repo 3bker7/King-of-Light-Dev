@@ -1245,3 +1245,17 @@ newsletter announced live world-bourse movers and
 world-market trades (now saved-price movers and player-
 market volume). Guard v31001 (8 fail before, green after
 17/17). No economy numbers changed, no Firebase publishing.
+V3.1002 (AUD-11): clinic/prayer + land/shipment claims
+re-verified by execution — unstaffed shop is no point of
+sale, medicine is clinic stock with no named pharmacy and
+not a shelf good, prayer times fixed monthly table with
+Maghrib at sunset 1080, land price distance-only ignoring
+treasury/reputation with no sell/rent action, in-transit
+excluded from destination stock. Three face defects fixed:
+Inspector clinic panel medicine stock now declares clinic
+stock/not shelf/no named pharmacy beside it; land buy note
+now declares distance calculation, not supply/demand,
+beside the price; Inspector clothing/food inbound counts
+now declare not on shelf and no guaranteed arrival date
+beside them. Guard v31002 (6 fail before, green after
+19/19). No economy numbers changed, no Firebase publishing.

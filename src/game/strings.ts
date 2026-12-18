@@ -418,8 +418,10 @@ export const STRINGS = {
     neutralAdjacentHint: 'ملاصقة لأرضك ويمكنك شراؤها لتوسيع المملكة.',
     neutralFarHint: 'توسّع نحو الأراضي المجاورة أولاً للوصول إلى هذه المنطقة.',
     buyCubeAction: (cost: number) => `شراء الأرض (${cost} ذهب)`,
+    // V3.1002: beside the buy price, declare the price is a
+    // distance calculation, not supply/demand (landView law).
     distancePriceNote: (dist: number) =>
-      `السعر يزداد مع البعد عن قصر الحاكم (المسافة: ${dist})`,
+      `حساب مسافة عن القصر: ${dist} خطوة، مش عرض وطلب`,
     notEnoughGold: 'الذهب غير كافٍ',
     villageTitle: (name: string) => `قرية مستقلة — ${name}`,
     villageDesc:

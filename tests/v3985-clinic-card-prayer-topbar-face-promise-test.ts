@@ -103,7 +103,8 @@ check('top-bar next prayer declares approximate time',
 check('top-bar has no bare exact next-prayer line',
   !topBar.includes('`الصلاة القادمة: ${nextPrayer.nameAr}'), '');
 
+const [vmaj, vmin] = GAME_VERSION.replace('V', '').split('.').map(Number);
 check('version stamp at least V3.985',
-  GAME_VERSION >= 'V3.985', GAME_VERSION);
+  vmaj > 3 || (vmaj === 3 && vmin >= 985), GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);
