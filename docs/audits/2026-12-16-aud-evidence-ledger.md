@@ -62,3 +62,9 @@ record no world volume and do not move world price. Real face
 defect fixed: declaration/subtitle line breaks collapsed without
 whitespace-pre-line into one assembled line over the under-12-words
 law; breaks now preserved, guard v3921. No economy numbers changed.
+
+V3.922 (AUD-11): clinic/shop limits claim disproven by execution
+and pinned (no named pharmacy, medicine is monthly-imported
+clinic stock not a shelf good, full shelf without seller or with
+unpaid maintenance declared not selling, unstaffed clinic imports
+nothing), guard v3922. No economy numbers changed.

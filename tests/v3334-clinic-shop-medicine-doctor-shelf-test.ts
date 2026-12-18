@@ -102,10 +102,10 @@ ok(clinicView.isClinic && clinicView.medicineStock === 5 &&
   clinicView.kingdomSick === 2 && clinicView.needingMedicine === 1 &&
   clinicView.noMedicineNeeded === 1 && !clinicView.hasLastMonthRecord,
   'clinic: stock, sick split and no-record read live', clinicView);
-ok(clinicView.linesAr.join(' ').includes('لسه مفيش شهر علاج مسجل') &&
+ok(clinicView.linesAr.join(' ').replace(/\s+/g, ' ').includes('لسه مفيش شهر علاج مسجل') &&
   clinicView.linesAr.join(' ').includes('الدواء مش سلعة على رف المحل') &&
   clinicView.linesAr.join(' ').includes('الأشد مرضًا الأول') &&
-  clinicView.linesAr.join(' ').includes('بيتلغي وبيتحسب ملغي'),
+  clinicView.linesAr.join(' ').replace(/\s+/g, ' ').includes('بيتلغي وبيتحسب ملغي'),
   'no-record, medicine-not-shelf, triage and waiver declared');
 const panel = getClinicPanelView({
   cubes: clinicState.cubes, citizens: clinicState.citizens,
@@ -159,8 +159,7 @@ ok(inspector.includes('clinicShopMedicineDoctorShelfView(gameState, cube.id, slo
   inspector.includes('clinicShopView.linesAr.map'),
   'inspector reads the one view');
 ok(inspector.includes("[...SHELF_FOOD_KEYS, 'bread' as const].map") &&
-  inspector.includes('clinicView.hasLastMonthRecord') &&
-  inspector.includes('لسه مفيش شهر علاج مسجل للعيادة دي'),
+  inspector.includes('clinicLastMonthLinesAr(clinicView)'),
   'bread listed; no-record line wired');
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }
