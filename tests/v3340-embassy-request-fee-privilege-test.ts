@@ -22,6 +22,9 @@ import type { EmbassyAgreement } from '../src/net/worldTypes';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
+// V3.926: face lines were shortened into explicit short segments
+// (under-12-words law); normalize whitespace before phrase checks.
+const norm = (s: string) => s.replace(/\s+/g, ' ');
 ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.340 (${GAME_VERSION})`);
 
 const ag = (
@@ -67,16 +70,16 @@ ok(view.currentFeeGold === 300 && computeEmbassyFee(120) === 300
   && view.hostedWithoutPlotCount === 1,
   'fee/catchup/unsettled/collect/plot counts are live and exact');
 ok(view.linesAr.length === 5
-  && view.linesAr[0].includes('إرسال الطلب مش بيخصم حاجة')
-  && view.linesAr[0].includes('ملكيتها تفضل له')
-  && view.linesAr[1].includes('الضيف بس يدفع 300 ذهب شهريًا لقصر الشعب مش للمضيف')
-  && view.linesAr[1].includes('مفيش زر دفع فوري')
-  && view.linesAr[1].includes('تأخير شهرين يوقف الامتياز و3 شهور يحلّ')
-  && view.linesAr[2].includes('متأخرات سفاراتك النشطة المتأخرة والموقوفة 900 ذهب')
-  && view.linesAr[3].includes('النشطة بس تفتح عروض «للحلفاء فقط»')
-  && view.linesAr[3].includes('يدفع 80%')
-  && view.linesAr[3].includes('مفيش خصم بورصة ولا دفاع مشترك ولا تحالف جماعي')
-  && view.linesAr[4].includes('سبب غيابها مش مسجل فمش هيتخمن'),
+  && norm(view.linesAr[0]).includes('إرسال الطلب مش بيخصم حاجة')
+  && norm(view.linesAr[0]).includes('ملكيتها تفضل له')
+  && norm(view.linesAr[1]).includes('الضيف بس يدفع 300 ذهب شهريًا لقصر الشعب مش للمضيف')
+  && norm(view.linesAr[1]).includes('مفيش زر دفع فوري')
+  && norm(view.linesAr[1]).includes('تأخير شهرين يوقف الامتياز و3 شهور يحلّ')
+  && norm(view.linesAr[2]).includes('متأخرات سفاراتك النشطة المتأخرة والموقوفة 900 ذهب')
+  && norm(view.linesAr[3]).includes('النشطة بس تفتح عروض «للحلفاء فقط»')
+  && norm(view.linesAr[3]).includes('يدفع 80%')
+  && norm(view.linesAr[3]).includes('مفيش خصم بورصة ولا دفاع مشترك ولا تحالف جماعي')
+  && norm(view.linesAr[4]).includes('سبب غيابها مش مسجل'),
   'lines declare request, fee, arrears, privilege and plot limits');
 
 const unknown = embassyRequestFeePrivilegeView({
@@ -92,9 +95,9 @@ ok(unknown.currentFeeGold === null && unknown.monthlyFeeAsGuestGold === null
 // Defect: suspended revival is monthly processing, not a press.
 const alliance = embassyAllianceView(agreements, 120);
 const suspendedText = alliance.statusAr(agreements[4]);
-ok(suspendedText.includes('مفيش زر دفع فوري')
-  && suspendedText.includes('معالجة شهر الضيف الجاية بس')
-  && suspendedText.includes('900 ذهب'),
+ok(norm(suspendedText).includes('مفيش زر دفع فوري')
+  && norm(suspendedText).includes('ترجع نشطة بمعالجة شهر الضيف')
+  && norm(suspendedText).includes('900 ذهب'),
   'suspended text names monthly processing, no phantom pay press');
 const stepPoor = computeMonthlyEmbassyFeeStep(agreements[4], 300, 899, 5);
 const stepRich = computeMonthlyEmbassyFeeStep(agreements[4], 300, 900, 5);
@@ -139,13 +142,14 @@ ok(!checkEmbassyAcceptance(agreements[0], 'me', 4).ok
 
 // Overlay wiring: view card, gates, no invented plot reason.
 const overlay = readFileSync('src/components/EmbassyOverlay.tsx', 'utf8');
+const embassiesSrc = readFileSync('src/net/worldEmbassies.ts', 'utf8');
 ok(overlay.includes('embassyRequestFeePrivilegeView({')
   && overlay.includes('requestFeePrivilegeView.titleAr')
   && overlay.includes('embassyProposeGate({')
   && overlay.includes('disabled={busy || !proposeGate.ok}')
   && overlay.includes('checkEmbassyAcceptance(')
   && overlay.includes('disabled={busy || !acceptGate.ok}')
-  && overlay.includes('سبب غيابها مش مسجل فمش هيتخمن')
+  && norm(embassiesSrc).includes('سبب غيابها مش مسجل')
   && !overlay.includes('لعدم توفر أرض حدودية فارغة'),
   'overlay reads the view, gates both buttons, invents no plot reason');
 

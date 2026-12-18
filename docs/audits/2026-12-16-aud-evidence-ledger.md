@@ -94,3 +94,15 @@ investment face already declares literally that financing covers
 only the land+project deficit, the reserve is not financed, and
 working capital is not prefunded and comes from sales. Guard v3925.
 No economy numbers changed.
+
+V3.926 (AUD-11): embassy plot-gate claim verified by execution —
+checkEmbassyAcceptance's comment said acceptance succeeds without
+a plot, while approveEmbassyProposal runs embassyApprovalPlotGate
+before activation and refuses with no suitable land (proposal
+stays pending, no consideration deducted), and the face already
+declares approval requires suitable free land and no collective
+political alliance or joint defence exists. Misleading comment
+corrected, no logic change; embassy overlay now preserves explicit
+line breaks in request-view lines and refusal/error reasons so
+assembled lines stay under the under-12-words law. Guard v3926.
+No economy numbers changed.

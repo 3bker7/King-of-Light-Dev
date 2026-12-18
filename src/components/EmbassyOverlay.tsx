@@ -191,7 +191,7 @@ export function EmbassyOverlay({
               {requestFeePrivilegeView.titleAr}
             </div>
             {requestFeePrivilegeView.linesAr.map((line) => (
-              <p key={line}>{line}</p>
+              <p key={line} className="whitespace-pre-line">{line}</p>
             ))}
           </div>
 
@@ -202,7 +202,7 @@ export function EmbassyOverlay({
           )}
 
           {errorMessage && (
-            <div className="p-2.5 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] text-[#8E2A1F] font-bold">
+            <div className="p-2.5 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] text-[#8E2A1F] font-bold whitespace-pre-line">
               {errorMessage}
             </div>
           )}
@@ -283,7 +283,7 @@ export function EmbassyOverlay({
                     </button>
                   </div>
                   {!acceptGate.ok && (
-                    <p className="text-[11px] font-bold text-[#8A5F12]">
+                    <p className="text-[11px] font-bold text-[#8A5F12] whitespace-pre-line">
                       {acceptGate.reasonAr}
                     </p>
                   )}

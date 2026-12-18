@@ -62,9 +62,11 @@ function embassyRefusalReasonAr(err: unknown): string | null {
  *  2. the agreement still exists;
  *  3. the caller really is its host;
  *  4. it is still pending (not already accepted / suspended / dissolved).
- * Border land is NOT a precondition: acceptance succeeds without a
- * plot when no valid border cube is free, and the overlay already
- * says so honestly on the active agreement's card.
+ * A suitable free plot IS a precondition of approval, enforced
+ * separately by embassyApprovalPlotGate in approveEmbassyProposal
+ * BEFORE activation (V3.273): with no suitable land the proposal
+ * stays pending and no consideration is deducted. This checker
+ * alone passing never activates an embassy.
  */
 export function checkEmbassyAcceptance(
   agreement: EmbassyAgreement | null,
