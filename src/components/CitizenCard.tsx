@@ -1153,6 +1153,9 @@ export function CitizenCard({
                     </span>
                   </div>
                 ))}
+                {/* V3.978: skill only speeds production — no
+                    promotion or hiring priority beside the level. */}
+                <div>المهارة تسرّع الإنتاج بس؛ مش ترقية ولا أولوية تعيين.</div>
               </div>
             </div>
           )}

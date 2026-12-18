@@ -871,3 +871,22 @@ now declared beside the manual-claim line. Guard v3977
 declaration, advisor local declaration, version; green
 after 15/15). No economy numbers changed, no Firebase
 publishing.
+
+V3.978 (AUD-11): civil-registry work history + housing/skill
+claims re-verified by execution — deceased monthsWorked is
+always written 0 and never displayed, so no lifetime work
+duration or service years exist to show; housing allocation
+is automatic in queue order daily and on build with no
+manual assignment and no guaranteed date; practice skill
+(25 months) does not change the hiring score and only
+speeds production. Face defects fixed: the registry view
+showed work state and the separate deceased record with no
+declaration that lifetime work duration is unrecorded, now
+declared («مدة عمل العمر كلها مش مسجلة عندنا» / «آخر عمل
+معروف بس، مش سنين خدمة»); the citizen-card skills section
+showed level + practice months with no declaration beside
+them, now declared no promotion or hiring priority. Guard
+v3978 (4 fail before: registry duration declaration,
+registry service-years declaration, citizen-card skill
+declaration, version; green after 15/15). No economy
+numbers changed, no Firebase publishing.

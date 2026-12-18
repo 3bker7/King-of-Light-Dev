@@ -1009,6 +1009,10 @@ export function civilRegistryView(
       : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',
     `الأصل والجنسية: ${originCounts.bornHere} من مواليد مملكتنا،\nو${originCounts.documented} وافد بتأشيرة من دولة أم مسجلة باسمها وملكها\nوإحداثياتها في بطاقته، و${originCounts.empire} من الإمبراطورية (أصلهم الأول مش\nمسجل عندنا، فمش بننسب لهم دولة من عندنا).\nالتلاتة مجموعهم ${originCounts.total} وهو عدد الأحياء نفسه.`,
     `المتوفون مش في قائمة الأحياء:\nلهم سجل منفصل فيه ${deceasedRetained} قيد محفوظ دلوقتي،\nوبيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس،\nفالأقدم من كده بيتمسح ومش بيتحسب في الرقم.`,
+    // V3.978: deceased monthsWorked is always written 0 and
+    // never displayed — lifetime work duration is unrecorded,
+    // so the face must not imply service years exist.
+    'مدة عمل العمر كلها مش مسجلة عندنا.\nآخر عمل معروف بس، مش سنين خدمة.',
     'حدود السجل: ده سجل اللعبة للمواطنين،\nمش بطاقة رقم قومي ولا وثيقة حكومية.\nوشخصيات طاقم القصر اللي بتشوفها ممكن ما يكونش لها\nقيد مواطن، فمش داخلة في عدد الأحياء.',
   ];
   if (employment.staleRecords > 0) {
