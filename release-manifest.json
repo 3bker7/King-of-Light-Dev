@@ -1,6 +1,6 @@
 {
- "version": "V3.970",
- "digest": "b3ff14944772a919b90b5b0fea1a3b7a43f9fcc291cb7c516494424f88b0729f",
+ "version": "V3.971",
+ "digest": "62dad2f222be0094951c325a802484567659e3b8217647463fd420aa7c60655e",
  "files": [
   {
    "path": "index.html",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "81ce71348819ed7ca2ac32e69c01c59bb9f720bad5d42463932223bfd083dc5d"
+   "sha256": "e5693616149a9703e190877e48f424b3283140a43cf1b898c6e42829497e8f0b"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "c6d94ea72e7e7a01516e61329dce1a7f9e2187b9359b485db12430109cb31ebe"
+   "sha256": "a0aa00db6976286bb713319c93cff2653487a40d429211304df6dfe8fed83957"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1280,7 +1280,7 @@
   },
   {
    "path": "src/game/referral.ts",
-   "sha256": "5e6c3890230a8bdc71fdafdedca19f90a35aead6622237aa0afbe1ca6b782c4c"
+   "sha256": "f844ff97ddafeb6d4dea6a0dee1aa56421fa9b45b2df80e8747c1e6f646f0d03"
   },
   {
    "path": "src/game/remedies.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "65787c2ebfdeee2d054778810958967c380a9e0ecc30266ff21f9baeaa90fd95"
+   "sha256": "a26d99341c2867a7b5512d3e1bd955d58471ddb8f83ffb2c7113896df66cbbf4"
   },
   {
    "path": "src/game/visas.ts",

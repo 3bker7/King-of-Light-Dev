@@ -754,3 +754,21 @@ the shelf excludes inbound, now inbound is its own count.
 Guard v3970 (5 fail before: bulk gold-only x2, food
 shelf append x2, version; green after). No economy
 numbers changed.
+
+V3.971 (AUD-11): investment-financing + referral-link claims
+re-verified by execution — financing is capped at the land+
+project deficit even when the ask covers reserve and working
+capital, and the funding view declares reserve/working
+unfunded, pinned; referral gate is closed, no link for guest
+or signed-in, and the face declares nothing is registered
+now, pinned. Face defects fixed: the land-request alert
+listed land + project + reserve then «يطلب منحة» with no
+deficit-only declaration, now it declares the grant is for
+the land+project deficit only and reserve/working capital
+are not financed; referralView and openGoalLines promised
+in present tense that the friend opens the link and
+registration happens automatically while the gate is shut,
+now the mechanism is stated conditionally («عند الفتح»).
+Guard v3971 (4 fail before: alert declaration, closed
+referral lines, open-goal lines, version; green after
+14/14). No economy numbers changed, no Firebase publishing.

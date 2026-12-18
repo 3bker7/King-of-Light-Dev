@@ -513,7 +513,10 @@ export function deriveBuildingAlerts(input: {
         titleAr: 'طلب استثمار ينتظر قرارك',
         // V3.866: applicant/building and the reason each own visual
         // line — joined they reached 16 words (احمد law 2026-12-17).
-        detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا\n${req.reasonAr} .\nالأرض ${req.price} + المشروع ${projectCost} + احتياطي ${reserveGold} ذهب،\nيمتلك ${req.selfContribution} ${grantAsk > 0 ?` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.`,
+        // V3.971: the grant beside land+project+reserve must
+        // declare it covers the land+project deficit only —
+        // reserve and working capital are never financed.
+        detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا\n${req.reasonAr} .\nالأرض ${req.price} + المشروع ${projectCost} + احتياطي ${reserveGold} ذهب،\nيمتلك ${req.selfContribution} ${grantAsk > 0 ?` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.\nالمنحة لعجز الأرض والمشروع بس،\nالاحتياطي ومال التشغيل مش مموّلين.`,
         remedyAr: 'اقبل أو ارفض من قسم «طلبات استثمار المواطنين» في\nالمستشار؛ بناء المشروع بنفسك بيجهزه لو مؤهل ومش بيقبل\nالطلب ولا بيلغيه.',
       });
       // V3.292: a private project waiting on the same plot is not hidden.

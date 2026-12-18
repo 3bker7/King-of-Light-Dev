@@ -108,9 +108,16 @@ export function referralView(input: {
     ? referralLink(input.origin ?? '', input.ownUid)
     : null;
 
+  // V3.971: while the gate is closed the mechanism is stated
+  // conditionally («عند الفتح») — present tense promised a
+  // working link and registration that cannot happen now.
   const linesAr: string[] = [
-    'صديقك يفتح الرابط ويسجل دخوله.',
-    'الدعوة تتسجل تلقائيًا، وتكسبان معًا.',
+    published
+      ? 'صديقك يفتح الرابط ويسجل دخوله.'
+      : 'عند الفتح: صديقك يفتح الرابط ويسجل.',
+    published
+      ? 'الدعوة تتسجل تلقائيًا، وتكسبان معًا.'
+      : 'عند الفتح تتسجل الدعوة وتكسبان معًا.',
     'بلا تسجيل دخول: لا تسجيل ولا جائزة.',
     'الداعي: 10 ماس + 3 ذهب/مواطن.',
     `مواطنوك ${citizens} — مثالك الآن ${inviterGold} ذهب.`,
