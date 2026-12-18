@@ -1089,3 +1089,18 @@ Guard v3990 (7 fail before: late texture, late texture error,
 late milestone, timed-out clear, texture upgrade, auth clear,
 version; green after 13/13). No economy numbers changed, no
 Firebase publishing.
+
+V3.991 (AUD-11): taxes/grants + minister claims re-verified
+by execution — wage withholding is from the wage only (zero
+wage withholds zero at 50%), only collected tax reaches the
+treasury, grant tapers and is treasury-capped, preview is
+gross before taper/cap/evasion; minister is plan only
+(forged save appoints nobody, no budget, no decisions in
+the player's name) and its face declares all three. Face
+defect fixed: two loading tips promised tax «بتغني الخزنة»
+/ «تملأ الخزنة» absolutely with no collected-only or
+salary-only limit beside them, now «ضريبة المرتبات…:
+المحصّل بس يوصل الخزنة» under the 12-word law. Guard
+v3991 (4 fail before: enrich tip, fill tip, collected-only,
+version; green after 19/19). No economy numbers changed,
+no Firebase publishing.

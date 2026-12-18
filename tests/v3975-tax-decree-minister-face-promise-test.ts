@@ -92,7 +92,7 @@ check('minister card title declares absence',
   overlay.includes('الوزير — لسه مش موجود') &&
     !overlay.includes('الوزير — تعيين وميزانية وقرار'));
 
-check('version is V3.975', GAME_VERSION === 'V3.975', GAME_VERSION);
+check('version stamp at least V3.975', Number(GAME_VERSION.replace('V3.', '')) >= 975, GAME_VERSION);
 
 console.log(`\n${pass} pass, ${fail} fail`);
 if (fail > 0) process.exit(1);

@@ -299,7 +299,9 @@ export const LOADING_TIPS_AR: string[] = [
   'نصيحة: راقب أسعار البورصة كل يوم — الشراء وقت الرخص مكسب.',
   'نصيحة: زور مملكة جارك من الخريطة وشوف هو بنى إيه قبلك.',
   'نصيحة: المزرعة محتاجة أرض مناسبة، والبئر بيروي اللي حواليه.',
-  'نصيحة: الضريبة العالية بتغني الخزنة بس بتزعّل الشعب — وازِن.',
+  // V3.991: tax is salary withholding and only the collected
+  // part reaches the treasury — no absolute enrich promise.
+  'نصيحة: ضريبة المرتبات العالية: المحصّل بس يوصل الخزنة، وبتزعّل الشعب.',
   'نصيحة: أرضك المشتراة بتفضل مستوية وجاهزة للبناء فوراً.',
   'نصيحة: كل قرار يفرق — مملكتك ستختلف مع الوقت.',
   'نصيحة: لو الشاشة طولت، زر الريفريش تحت بيأكد اتصالك ويدخّلك.',
@@ -363,7 +365,7 @@ export const LOADING_TIP_CATALOG: LoadingTip[] = [
   { id: 'world-neighbours', family: 'world', text: 'جيرانك بجوارك على الخريطة؛ زُر ملكًا ترَ ما بناه قبلك.', when: () => true },
   { id: 'world-new', family: 'world', text: 'مملكة جديدة تولد اليوم على يديك — ابدأ بالطعام والسوق والعدل.', when: (k) => !k.hasSave },
   { id: 'life-people', family: 'life', text: 'ناسك يعيشون يومهم في مملكتك؛ قرب بيوتهم من عملهم وسوقهم.', when: (k) => k.population > 0 },
-  { id: 'economy-tax', family: 'economy', text: 'الضريبة العادلة تملأ الخزنة دون أن تفرغ بيوت الشعب.', when: () => true },
+  { id: 'economy-tax', family: 'economy', text: 'ضريبة المرتبات العادلة: المحصّل بس يوصل الخزنة، من غير إفراغ البيوت.', when: () => true },
   { id: 'rule-reputation', family: 'rule', text: 'سمعة الحاكم تسبقه إلى الممالك المجاورة قبل جيوشه وأمواله.', when: () => true },
   { id: 'world-forest', family: 'world', text: 'الغابة على السهل الأخضر خشب مملكتك، وسعرها ربع الأرض.', when: () => true },
   { id: 'world-coast', family: 'world', text: 'بين البحر واليابسة شاطئ رملي يليق بمملكة عظيمة.', when: () => true },
