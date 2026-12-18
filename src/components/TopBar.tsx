@@ -383,7 +383,7 @@ export function TopBar({
   const clockText = formatClock(minuteOfDay);
   const isNight = isNightMinute(minuteOfDay);
   const nextPrayer = getNextPrayer(state);
-  const nextPrayerLineAr = `الصلاة القادمة: ${nextPrayer.nameAr} ${formatClock(nextPrayer.minute)}`;
+  const nextPrayerLineAr = `الصلاة القادمة تقريبيًا: ${nextPrayer.nameAr} ${formatClock(nextPrayer.minute)}`;
   const clockTooltipAr = `اليوم في المملكة = ساعة حقيقية واحدة — ${nextPrayerLineAr}`;
   const dayProgressPct = Math.min(
     100,

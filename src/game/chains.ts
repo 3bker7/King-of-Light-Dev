@@ -1045,8 +1045,8 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
   {
     id: 'clinic',
     titleAr: 'العيادة والدواء',
-    benefitAr: 'دواء مستورد بفلوس؛ المريض يستهلكه ويدفع رسمًا أو يُعفى.',
-    helpAr: 'الطبيب حتى 12 مريضًا شهريًا؛ أدواته عدّته بس، مش شرط علاج.',
+    benefitAr: 'دواء العيادة مستورد؛ مش سلعة رف محل.',
+    helpAr: 'مفيش صيدلية مسماة ولا بائع دواء. الطبيب حتى 12 مريضًا شهريًا.',
   },
   {
     id: 'citizen_drive',

@@ -989,3 +989,19 @@ only. Guard v3984 (5 fail before: header source, bare
 subtitle, player-market line, shared-open promise,
 version; green after 16/16). No economy numbers changed,
 no Firebase publishing.
+
+V3.985 (AUD-11): clinic/shop + mosque/prayer claims
+re-verified by execution — medicine is clinic stock only
+with no named pharmacy and is not a shop shelf good, and
+an unstaffed shop is no point of sale at all while a
+staffed one is; prayer times come from a fixed monthly
+table with Maghrib at game sunset 1080. Face defects
+fixed: the standalone clinic help card («العيادة والدواء»)
+said imported medicine with no limit beside it, now
+«دواء العيادة مستورد؛ مش سلعة رف محل» and «مفيش صيدلية
+مسماة ولا بائع دواء»; the top-bar next-prayer line
+presented an exact time, now «الصلاة القادمة تقريبيًا».
+Guard v3985 (5 fail before: card pharmacy, card shelf,
+top-bar approximate, bare exact line, version; green
+after 17/17). No economy numbers changed, no Firebase
+publishing.
