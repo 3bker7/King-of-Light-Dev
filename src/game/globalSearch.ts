@@ -55,18 +55,21 @@ export function normalizeSearchText(s: string): string {
     .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 }
 
-// V3.891: exact face names «رضا الناس»/«أخبار المطوّر»/
+// V3.892: exact face names «نشرة العالم»/«أخبار الناس اليوم»/
+// «دواوين قصر الشعب»/«حزم المظهر التي أملكها»/
+// «السياسة المالية للمرتبات» returned nothing — full-name
+// keys added. V3.891: exact face names «رضا الناس»/«أخبار المطوّر»/
 // «استصناع البناء» returned nothing — full-name keys added.
 const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals' },
-  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي' },
+  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي أخبار الناس اليوم' },
   { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب استصناع البناء' },
   // V3.884: «بورصة العالم» is the world-bourse face name —
   // searching it returned nothing.
-  { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم' },
+  { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم نشرة العالم' },
   { menuId: 'stock', labelAr: 'المخزون', hintAr: 'قائمة', keys: 'مخزون موارد مخزن stock warehouse' },
   { menuId: 'settings', labelAr: 'الإعدادات', hintAr: 'قائمة', keys: 'اعدادات ضبط صوت settings' },
-  { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace قصر الحاكم' },
+  { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace قصر الحاكم السياسة المالية للمرتبات' },
   // V3.879: whole panels on the player's face were invisible to
   // search (market/embassies/shared/notifications/provinces/
   // diamond shop/world map + the four HUD detail homes) — labels
@@ -78,7 +81,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'shared', labelAr: 'العالم المشترك', hintAr: 'قائمة', keys: 'عالم مشترك حساب تسجيل جيران shared world' },
   { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications أخبار المطور' },
   { menuId: 'provinces', labelAr: 'الولايات والقرى', hintAr: 'قائمة', keys: 'ولايات قرى مخيم وصول provinces villages' },
-  { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs' },
+  { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs حزم المظهر التي أملكها' },
   { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
   { menuId: 'gold', labelAr: 'سجل الذهب', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold' },
   { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people' },
@@ -88,7 +91,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   // briefing tab, palace offices title, build list title. Labels
   // match each home's own title; press opens that home.
   { menuId: 'summary', labelAr: 'موجز المملكة', hintAr: 'قائمة', keys: 'موجز مملكة ملخص summary briefing' },
-  { menuId: 'offices', labelAr: 'دواوين المملكة', hintAr: 'قائمة', keys: 'دواوين مملكة مكاتب قصر offices' },
+  { menuId: 'offices', labelAr: 'دواوين المملكة', hintAr: 'قائمة', keys: 'دواوين مملكة مكاتب قصر offices دواوين قصر الشعب' },
   { menuId: 'build', labelAr: 'قائمة البناء', hintAr: 'قائمة', keys: 'بناء قائمة مباني build buildings' },
   // V3.881: the five build sections by their exact face names —
   // searching one only matched its buildings, never the section.
