@@ -788,14 +788,14 @@ export function AdvisorOverlay({
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
             <div className="font-extrabold text-[#2B2118]">عروض واتفاقات اليوم</div>
             {interdependenceLines.map((line) => (
-              <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
+              <div key={line} className="text-[#4F3F2B] font-bold whitespace-pre-line">{line}</div>
             ))}
             {supplyOffers.length === 0 && (
               <div className="text-[#4F3F2B] font-bold">مفيش عرض النهاردة.</div>
             )}
             {supplyOffers.map((offer) => (
               <div key={offer.id} className="rounded-lg bg-white/50 border border-[#DFC996] p-2 space-y-1">
-                <div className="text-[#14524A] font-extrabold">{offer.lineAr}</div>
+                <div className="text-[#14524A] font-extrabold whitespace-pre-line">{offer.lineAr}</div>
                 {onSupplyContract && (
                   <button type="button" onClick={() => onSupplyContract('accept', offer.id)}
                     className="w-full py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">
@@ -806,7 +806,12 @@ export function AdvisorOverlay({
             ))}
             {(state.supplyContracts ?? []).filter((c) => c.status === 'promised' || c.status === 'delivered').map((c) => (
               <div key={c.id} className="rounded-lg bg-white/50 border border-[#DFC996] p-2 space-y-1">
-                <div className="text-[#4F3F2B] font-bold">{c.reasonAr} — سُلّم {c.deliveredQuantity}/{c.quantity}، ضمان {c.escrowSilver} فضة، استحقاق شهر {c.dueMonth}</div>
+                {/* V3.829: reason + delivery facts own short lines. */}
+                <div className="text-[#4F3F2B] font-bold">
+                  <span className="whitespace-pre-line block">{c.reasonAr}</span>
+                  <span className="block">سُلّم {c.deliveredQuantity}/{c.quantity}، ضمان {c.escrowSilver} فضة</span>
+                  <span className="block">استحقاق شهر {c.dueMonth}</span>
+                </div>
                 {onSupplyContract && (
                   <div className="grid grid-cols-2 gap-1.5">
                     <button type="button" onClick={() => onSupplyContract('deliver', c.id)}
