@@ -1,6 +1,6 @@
 {
- "version": "V3.840",
- "digest": "e394a0662078acf9ff04759d98340ba36d7a7f829b8e497ac6c05fe761a34516",
+ "version": "V3.841",
+ "digest": "57b79ba2b64435c4ffa4270b6cb52dff8c2dc92678b0909609a4356b5d18092a",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "8ec68a44c88d5895bde839c19361b2ce976518eeaa73527966aa4495978fa7ed"
+   "sha256": "f12e3185e865bd8c38e846e7709a735656bed581b6a4f4e3da4b6a956494c8ca"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -564,7 +564,7 @@
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
-   "sha256": "8ec7ae312c1a075782f977d84762d7be1f4114f42685654f13e543c40bbc46b9"
+   "sha256": "35d0c88a3b669b1f098c4d8e9ccdc6c6eec0bc2ae26b2295c7e113bb2ce2850f"
   },
   {
    "path": "src/components/Inspector.tsx",
@@ -1188,7 +1188,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "4eeff34cb83c980a8561e4480a198d70b66f67c0266e14f38d21621ef4751ff4"
+   "sha256": "ec33b007a51c129c8ebf42b3051aade7a03773a7304e29321287c761637734c0"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7393ef7cf0ccecf596de1734c87a9d4d71abd4e7fa81eb645e034f62c22acc62"
+   "sha256": "a988e21ed94b980ed989e13d38889dc7d2aeb6f57e6e8553f619844296df51be"
   },
   {
    "path": "src/game/visas.ts",

@@ -350,8 +350,8 @@ function SatisfactionBody({
       <div className="rounded-xl bg-white/70 border border-[#E2D3AC] p-3 mb-3">
         <div className="font-black mb-1.5">{citizenFood.titleAr}</div>
         <ul className="space-y-1.5">
-          {citizenFood.linesAr.map((line) => (
-            <li key={line} className="text-[13px] font-bold leading-snug">
+          {citizenFood.linesAr.map((line, i) => (
+            <li key={i} className="text-[13px] font-bold leading-snug">
               {line}
             </li>
           ))}
