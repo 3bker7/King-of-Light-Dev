@@ -306,8 +306,10 @@ function contractRow(
     lineAr: [...view.linesAr, ...(partnerAr ? [partnerAr] : []), `عمر العقد ${ageMonths} شهر`].join(' · '),
     linesAr: [
       ...view.linesAr,
+      // V3.817: syndicates have no partner cap — joining six
+      // two-word names reached 14 words (احمد law 2026-12-17).
       ...(contract.kind === 'rich_musharaka'
-        ? [`الشركاء ${partnerNamesAr.length}: ${partnerNamesAr.join('، ')}`]
+        ? [`الشركاء ${partnerNamesAr.length}:`, ...partnerNamesAr]
         : []),
       `عمر العقد ${ageMonths} شهر`,
     ],
