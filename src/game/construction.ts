@@ -678,7 +678,9 @@ export function describeFundingSourcesAr(
       `استصناع ${plan.fromIstisna} ذهب، ربح ${margin}، على ${ISTISNA_TERM_MONTHS} أشهر.`
     );
   }
-  return parts.length > 0 ? parts.join(' · ') : null;
+  // V3.814: each source its own visual line (احمد law 2026-12-17);
+  // valve + istisna' joined reached 14 words in one toast line.
+  return parts.length > 0 ? parts.join('\n') : null;
 }
 
 // ============================================================================

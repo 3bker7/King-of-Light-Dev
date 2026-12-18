@@ -65,12 +65,12 @@ export function Toasts({
                 className="flex-1 flex items-center gap-2 min-w-0 text-right hover:underline"
               >
                 <MapPin className="w-4 h-4 shrink-0 text-[#14524A]" />
-                <span className="leading-snug break-words min-w-0">{toast.message}</span>
+                <span className="leading-snug break-words min-w-0 whitespace-pre-line">{toast.message}</span>
               </button>
             ) : (
               <div className="flex items-center gap-2 min-w-0">
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="leading-snug break-words min-w-0">{toast.message}</span>
+                <span className="leading-snug break-words min-w-0 whitespace-pre-line">{toast.message}</span>
               </div>
             )}
 

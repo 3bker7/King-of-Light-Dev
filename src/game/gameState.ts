@@ -4868,7 +4868,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         baseState = applied.state;
         fundingNote = describeFundingSourcesAr(plan, applied.marginRate);
         if (coinNote) {
-          fundingNote = fundingNote ? `${coinNote} — ${fundingNote}` : coinNote;
+          fundingNote = fundingNote ? `${coinNote}\n${fundingNote}` : coinNote;
         }
       }
 
@@ -5206,7 +5206,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         (p): p is string => p !== null
       );
       const fundingNote =
-        fundingParts.length > 0 ? fundingParts.join(' · ') : null;
+        fundingParts.length > 0 ? fundingParts.join('\n') : null;
       const successToasts: ToastItem[] = [];
       successToasts.push(
         createToast(
@@ -5741,7 +5741,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           )
         );
         if (fundingNotes.length > 0) {
-          toasts.push(createToast(fundingNotes.join(' · '), 'info'));
+          toasts.push(createToast(fundingNotes.join('\n'), 'info'));
         }
       }
       if (skipped.length > 0) {

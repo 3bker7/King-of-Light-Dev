@@ -1,6 +1,6 @@
 {
- "version": "V3.813",
- "digest": "2984eda6814f558432f90db5e74d570c7515942da290cb69e9764c5cf02a54df",
+ "version": "V3.814",
+ "digest": "829940811703e2b86f92edc36f037a407c91e3078faa31dcd5200ef2132fcc3e",
  "files": [
   {
    "path": "index.html",
@@ -632,7 +632,7 @@
   },
   {
    "path": "src/components/Toasts.tsx",
-   "sha256": "36cf3c28062f9a0c48dbd125cb29a30763adc495f2879abe1d0aa7b4350b8ed4"
+   "sha256": "826f052c16ac6b3ac2567afdbdd559e6cc525635521289a90f1351042bb257cf"
   },
   {
    "path": "src/components/TopBar.tsx",
@@ -824,7 +824,7 @@
   },
   {
    "path": "src/game/construction.ts",
-   "sha256": "dae515367b59666048fdb8579f0a1158c35efa18e32ec3ec56ee44f79b8fd139"
+   "sha256": "d98a60cdd5aa9c11ebf8ed7dabfb820f6304afca017fcd58e2124771deb150d3"
   },
   {
    "path": "src/game/conversations.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "64ce39dc554f30372fd59f191ae998464ae4b16f5fad28d40c14018dc727c926"
+   "sha256": "ad6e1309754471a20dc41b5e3fe951029f8eab3c09e17b6f760412bb7c01e6e7"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "51e0a556655476048b433823ae103df2e61c38f71b3f4fd931e93d9262f7ad6e"
+   "sha256": "589931175dec14170467b2c3ff8fef3293cc529f72298a780a71691337d97157"
   },
   {
    "path": "src/game/visas.ts",
