@@ -79,7 +79,7 @@ const palace = readFileSync(new URL('../src/components/PalaceOfficesOverlay.tsx'
 ok(palace.includes('kingsCoinFundingView(state.kingsCoin).linesAr'), 'palace card reads the one view');
 ok(palace.includes('عملة الملك — تمويل واحتياطي وصرف'), 'card titled funding/reserve/spending');
 const dock = readFileSync(new URL('../src/components/BuildDock.tsx', import.meta.url), 'utf8');
-ok(dock.includes('حتى نصف كلفة البناء أو الأرض مع مبناها'), 'build button declares the cap');
+ok(dock.includes('عملات الملك: حتى نصف الكلفة'), 'build button declares the cap');
 const gameState = readFileSync(new URL('../src/game/gameState.ts', import.meta.url), 'utf8');
 ok((gameState.match(/spendCoins\(/g) ?? []).length === 2 && !gameState.includes("spendCoins(state.kingsCoin, 'market'") && !gameState.includes("spendCoins(state.kingsCoin, 'bourse'"), 'only construction spend paths are wired');
 const chains = readFileSync(new URL('../src/game/chains.ts', import.meta.url), 'utf8');

@@ -23,7 +23,7 @@ check('reserve line present after exception',
 check('every line under 12 words',
   view.linesAr.every((l) => l.split(/\s+/).filter(Boolean).length < 12),
   view.linesAr.filter((l) => l.split(/\s+/).length >= 12).join(' | '));
-check('version bumped', GAME_VERSION === 'V3.906', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.slice(3)) >= 906, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3906 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

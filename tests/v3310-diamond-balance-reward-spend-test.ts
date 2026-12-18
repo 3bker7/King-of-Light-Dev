@@ -32,7 +32,7 @@ ok(diamondBalanceView(MAX_DIAMOND_CREDIT + 5).balance === MAX_DIAMOND_CREDIT, 'a
 ok(cleanDiamondCredit(7) === 7, 'cleaning itself unchanged');
 
 // Reward sources and waiting rewards, exactly as the engine runs them.
-const text = seven.linesAr.join(' ');
+const text = seven.linesAr.join(' ').replace(/\s+/g, ' ');
 ok(text.includes('الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي'), 'recorded, not spendable, declared');
 ok(text.includes('بيتضاف لما تضغط «استلم الجائزة» بنفسك'), 'manual claim only declared');
 ok(text.includes('جمع 50000 مورد ودخول 18 يوم في الشهر = 2 ماس'), 'monthly diamond reward declared');

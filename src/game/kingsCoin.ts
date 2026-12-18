@@ -931,6 +931,10 @@ export function kingsCoinFundingView(coin: KingsCoinState): KingsCoinFundingView
   linesAr.push('وبحد رصيدك والاحتياطي؛ العملات تتحرق عند الصرف.');
   linesAr.push('مش وسيلة دفع في السوق أو البورصة دلوقتي.');
   linesAr.push('لا ماس ولا زخارف، ولا بتتحول لذهب في إيدك.');
+  // V3.930: lifetime issued/burned counters are shown in
+  // kingsCoinLines, but there is no per-movement coin ledger —
+  // declare that instead of implying a full history exists.
+  linesAr.push('مفيش دفتر حركات مستقل للعملة دلوقتي.');
   return { unlocked: coin.unlocked, coverageFull, freeMissionSilver, owedCents, linesAr };
 }
 
@@ -989,6 +993,16 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
     {
       labelAr: 'مكافآت في طابور الدفع',
       valueAr: `${coin.missionQueue.length}`,
+    },
+    {
+      // V3.930: lifetime counters existed in state but were never
+      // shown; display the real recorded totals.
+      labelAr: 'إجمالي ما صدر من العملة',
+      valueAr: fmtCoins(coin.lifetimeIssuedCents),
+    },
+    {
+      labelAr: 'إجمالي ما اتحرق بالصرف',
+      valueAr: fmtCoins(coin.lifetimeBurnedCents),
     },
   ];
 }

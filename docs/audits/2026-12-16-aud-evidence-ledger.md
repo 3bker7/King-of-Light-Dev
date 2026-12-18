@@ -143,3 +143,16 @@ assembled words), and store wording implied every building changes;
 quality face and store now declare the limits in short lines and
 tagline breaks are preserved. Guard v3929. No economy numbers
 changed.
+
+V3.930 (AUD-11): King's Coin + diamonds claims verified by
+execution — coin spend is construction / land-with-building only at
+the callers, capped at 50% of cost, diamond/decoration refused,
+coins burn; face already declares path/cap and no market/bourse
+payment. Face defects fixed: lifetime issued/burned counters
+existed in state but were never shown (now displayed with real
+values), and the absence of an independent coin movement ledger
+was undeclared (now declared). Diamonds are a grant balance with
+no spend/transfer/purchase; face already declares it — pinned.
+Stale guards v3906 (version pin), v3309 (build-button wording) and
+v3310 (line-break phrases) aligned. Guard v3930. No economy
+numbers changed.
