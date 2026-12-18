@@ -1055,7 +1055,9 @@ function SlotCard({
             )}
             <span> · اتباع في المملكة كلها: {clothingShopStatus.shoesSoldToCitizens}</span>
           </div>
-          <div className="text-[#4F3F2B]">{CLOTHING_PURCHASE_RULES_AR}</div>
+          {/* V3.834: each purchase rule its own short visual line
+              (احمد law 2026-12-17); raw render swallowed breaks. */}
+          <div className="text-[#4F3F2B] whitespace-pre-line">{CLOTHING_PURCHASE_RULES_AR}</div>
           {clothingPurchaseView && (
             <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[11px] font-bold text-[#3E2344] space-y-1">
               <div className="font-extrabold">{clothingPurchaseView.titleAr}</div>
