@@ -464,8 +464,9 @@ export function DesignsStoreOverlay({
               </div>
 
               <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
-                ملابس الشعب من {selectedPkg.nameAr} لا تظهر إلا عند تطبيق
-                الحزمة كاملة على المملكة.
+                <span className="block">ملابس الشعب من {selectedPkg.nameAr}</span>
+                <span className="block">لا تظهر إلا عند تطبيق الحزمة كاملة</span>
+                <span className="block">على المملكة.</span>
               </p>
               {selectedOwned && !selectedFullyApplied && (
                 <p className="text-[10px] font-bold text-[#6F5C43]">
@@ -527,13 +528,18 @@ export function DesignsStoreOverlay({
               {THEME_PACKAGES[selection.packageId].nameAr}
             </div>
             <div className="text-[11px] font-bold text-[#4F3F2B]">
-              ملابس الشعب الحالية:{' '}
-              {resolveOutfitPaletteId(selection) === 'pharaonic_linen'
-                ? 'فرعونية — كتان أبيض وياقة ذهبية (الحزمة كاملة)'
-                : selection.packageId === 'pharaonic' &&
-                    !isCompletePackageApplied(selection, 'pharaonic')
-                  ? 'أساسية — الملابس الفرعونية تحتاج تطبيق الحزمة على كل المباني'
-                  : 'أساسية'}
+              <span className="block">ملابس الشعب الحالية:</span>
+              {resolveOutfitPaletteId(selection) === 'pharaonic_linen' ? (
+                <span className="block">فرعونية — كتان أبيض وياقة ذهبية (الحزمة كاملة)</span>
+              ) : selection.packageId === 'pharaonic' &&
+                  !isCompletePackageApplied(selection, 'pharaonic') ? (
+                <>
+                  <span className="block">أساسية — الملابس الفرعونية</span>
+                  <span className="block">تحتاج تطبيق الحزمة على كل المباني</span>
+                </>
+              ) : (
+                <span className="block">أساسية</span>
+              )}
             </div>
           </div>
         </div>
