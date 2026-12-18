@@ -543,8 +543,10 @@ export function warehouseHouseView(args: {
     ownerShopsAr: ownerShops.length > 0
       ? `يخدم محلات صاحبه بس (${ownerShops.length} محل).`
       : 'مفيش محلات لنفس الصاحب لسه، ومش بيخدم محل غيره.',
+    // V3.868: prefix own line — glued to the denial reason the
+    // first visual line reached 17 words (احمد law 2026-12-17).
     kingWithdrawAr: isPrivate
-      ? `الملك ما يقدرش يسحب من مخزن المواطن: ${kingAuth.reasonAr}`
+      ? `الملك ما يقدرش يسحب من مخزن المواطن:\n${kingAuth.reasonAr}`
       : 'مخزن الملك: سحبه لمحلات الملك استخدام داخلي.',
   };
 }

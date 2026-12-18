@@ -210,7 +210,7 @@ export function WarehouseHousePanel({
       <div>{view.ownerShopsAr}</div>
       <ShipmentList view={warehouseShopView} onCancelShipment={onCancelShipment} />
       <div className="text-[10px] text-[#6F5C43]">{view.transportCostAr}</div>
-      <div className="text-[10px] text-[#6F5C43]">{view.kingWithdrawAr}</div>
+      <div className="text-[10px] text-[#6F5C43] whitespace-pre-line">{view.kingWithdrawAr}</div>
     </div>
   );
 }
