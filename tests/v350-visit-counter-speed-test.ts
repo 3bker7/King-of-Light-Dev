@@ -76,23 +76,22 @@ check('mv monotonic (no reset 42->1)',
 // Structural wiring.
 const app = readFileSync('src/App.tsx', 'utf8');
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
-const bannerAt = app.indexOf('زيارة: {visitingKingdom.nameAr}');
+// V3.911: English diag counter left the player face (V3.795);
+// the banner is flex-col with each visit fact on its own line.
+const bannerAt = app.indexOf('{visitingView?.titleAr}');
 const banner = app.slice(Math.max(0, bannerAt - 600), bannerAt + 900);
-check('counter on own line (flex-col banner)', banner.includes('flex-col'));
-check('counter not inside truncate span',
-  !/truncate">[^<]*\{visitDiagText\}/.test(banner));
-check('counter full text mv fr susp p0 in DOM',
-  app.includes('mv=') && app.includes('fr=') &&
-  app.includes('susp=') && app.includes('p0='));
-check('counter nowrap unclipped', banner.includes('whitespace-nowrap'));
+check('visit facts on own lines (flex-col banner)',
+  banner.includes('flex-col') && banner.includes('visitingView.linesAr'));
+check('no English diag counter on player face',
+  !app.includes('mv=') && !app.includes('susp='));
 check('neighbour heartbeat interval independent of RAF',
   engine.includes('neighbourHeartbeat') && engine.includes('setInterval'));
 check('heartbeat cleared on dispose',
   engine.includes('clearInterval(this.neighbourHeartbeat'));
 check('light diag published from heartbeat step',
   engine.includes('publishNeighbourDiag'));
-check('version stamp V3.50',
-  readFileSync('src/game/updateGuard.ts', 'utf8').includes("'V3.50'"));
+check('version stamp V3.50+',
+  /GAME_VERSION = 'V3\.(5\d|[6-9]\d|\d{3,})'/.test(readFileSync('src/game/updateGuard.ts', 'utf8')));
 
 console.log(`\nv350 ${pass}/${pass + fail}`);
 if (fail > 0) process.exit(1);

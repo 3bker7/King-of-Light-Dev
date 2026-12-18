@@ -492,7 +492,7 @@ check('engine has no invented people ring or silent 28 cap',
   && !engineSrc.includes('Math.min(pop, 28)'));
 check('engine + banner share visitTruth displayed count',
   engineSrc.includes('truth.displayedPeople')
-  && appSrc.includes('visitingTruth.noticesAr'));
+  && appSrc.includes('visitingView.linesAr'));
 check('publish signature watches citizens + exact cube positions',
   appSrc.includes('state.citizens, state.totalMonths')
   && appSrc.includes('${c.id},${c.row},${c.col}'));
@@ -500,7 +500,8 @@ check('publish read-back verifies whole sanitized shape',
   authSrc.includes('canonical(actual) === canonical(expected)'));
 check('version stamped checkpoint V3.94+',
   /GAME_VERSION = 'V3\.(9[4-9]|\d{3,})'/.test(readFileSync('src/game/updateGuard.ts', 'utf8'))
-  && /إصدار V3\.(9[4-9]|\d{3,})/.test(readFileSync('index.html', 'utf8')));
+  && (readFileSync('index.html', 'utf8').includes('إصدار __GAME_VERSION__')
+    || /إصدار V3\.(9[4-9]|\d{3,})/.test(readFileSync('index.html', 'utf8'))));
 
 console.log(`v386 visit truth: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

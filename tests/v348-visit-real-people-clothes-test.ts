@@ -34,7 +34,10 @@ check('civilian robe = owner wardrobe robeColor', app.robe === render.robeColor)
 check('civilian accent = owner wardrobe accentColor', app.accent === render.accentColor);
 check('shoes = owner bought pair colour', app.shoes === render.shoesColor);
 check('skin is a real owner skin tone', [0xd2a47c, 0xbd8c5f, 0x8a5f3d].includes(app.skin));
-const farmer = citizen({ id: 8, jobThemeId: 'farm', jobCubeId: 1, jobSlot: 0 });
+// V3.911: a bought outfit shows on every profession (V3.352),
+// so the uniform case owns no outfit.
+const farmer = citizen({ id: 8, jobThemeId: 'farm', jobCubeId: 1, jobSlot: 0,
+  wardrobe: { outfits: [], current: -1, shoes: null } });
 check('farmer wears his real work uniform colour',
   citizenAppearance(farmer, 12, false).robe === 0x5c7a44);
 check('pharaonic farmer wears linen, not guessed colours',
@@ -89,11 +92,11 @@ check('visit banner at bottom, not top-3 over menu/time',
   banner.slice(0, 400).includes('bottom-') &&
   !banner.slice(0, 400).includes('top-3'));
 check('banner declares unpublished clothes honestly',
-  appTsx.includes('visitingTruth.noticesAr')
+  appTsx.includes('visitingView.linesAr')
   && readFileSync('src/game/kingdomShape.ts', 'utf8')
     .includes('لبس المواطنين وملامحهم غير منشورة'));
-check('version V3.86',
-  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.86'"));
+check('version stamped V3.86+',
+  /GAME_VERSION = 'V3\.(8[6-9]|9\d|\d{3,})'/.test(readFileSync('src/game/updateGuard.ts', 'utf8')));
 
 console.log(`\nv348 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

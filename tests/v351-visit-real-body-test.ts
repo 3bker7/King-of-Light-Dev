@@ -100,7 +100,9 @@ const shape = buildKingdomShape([], 2000, {
 } as never);
 const seen = sanitizeKingdomShape(kingdomShapeWire(shape)).visual?.appearances?.[0];
 check('visitor reads publisher real appearance exactly',
-  JSON.stringify(seen) === JSON.stringify(citizenAppearance(citizen, 12, false)));
+  // Standing-seat law: publish had no workplace cubes, so the
+  // direct read must also pass an empty working set.
+  JSON.stringify(seen) === JSON.stringify(citizenAppearance(citizen, 12, false, new Set())));
 if (build && seen) {
   const colours = coloursOf(build(seen, 0).root);
   check('visitor body wears publisher robe/skin/shoes exactly',
@@ -116,8 +118,8 @@ check('engine builds neighbour via peopleAgents body builder',
   engine.includes('createNeighbourBody'));
 check('engine swings neighbour limbs while walking',
   engine.includes('swingNeighbourLimbs'));
-check('version stamp V3.51',
-  readFileSync('src/game/updateGuard.ts', 'utf8').includes("'V3.51'"));
+check('version stamp V3.51+',
+  /GAME_VERSION = 'V3\.(5[1-9]|[6-9]\d|\d{3,})'/.test(readFileSync('src/game/updateGuard.ts', 'utf8')));
 
 console.log(`\nv351 ${pass}/${pass + fail}`);
 if (fail > 0) process.exit(1);
