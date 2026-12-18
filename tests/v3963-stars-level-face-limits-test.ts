@@ -111,6 +111,6 @@ check('level modal bodies preserve explicit breaks',
     && modals.includes('level3Body'));
 
 check('version at least V3.963',
-  GAME_VERSION >= 'V3.963', GAME_VERSION);
+  Number(GAME_VERSION.replace('V3.','')) >= 963, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

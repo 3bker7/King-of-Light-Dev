@@ -47,11 +47,11 @@ check('second press pays nothing (local claimed list)',
 
 const claimLines = claimPressFundingSpendView(
   first.goals, 10, 0, 1000, false, 0, now).linesAr.join('\n');
-check('face declares no-repeat', claimLines.includes('المصروف خلاص ما يتصرفش تاني'));
+check('face declares no-repeat', claimLines.includes('المسجل مستلم ما يتصرفش تاني'));
 check('face declares claim record is local',
   claimLines.includes('سجل الاستلام محلي في حفظك'), claimLines.slice(0, 300));
 check('face declares no server proof against tampering',
-  claimLines.includes('مش إثبات خادمي ضد التلاعب'));
+  claimLines.includes('مش إثبات رسمي ضد التلاعب'));
 check('no face line promises server protection',
   !/حماية خادمية|خادم بيمنع|مضمون من الخادم/.test(claimLines));
 
@@ -61,6 +61,6 @@ check('all face lines under 12 words',
   all.every((l) => l.split(/\s+/).filter(Boolean).length < 12),
   all.filter((l) => l.split(/\s+/).filter(Boolean).length >= 12).join(' | '));
 
-check('version bumped', GAME_VERSION >= 'V3.935', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.replace('V3.','')) >= 935, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3935 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

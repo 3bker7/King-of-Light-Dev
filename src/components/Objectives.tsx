@@ -68,6 +68,8 @@ export function Objectives({
   openTabRequest,
 }: ObjectivesProps) {
   const playerLevel = playerLevelFromState(state);
+  const kingdomLevel = Math.max(1, Math.floor(state.level) || 1);
+  const xpLevel = Math.max(1, Math.floor(state.personalGoal?.level ?? 1) || 1);
   const mainObjectiveLevel = mainObjectiveLevelFromState(state);
   const currentObjectives = state.objectives.filter(
     (obj) => obj.level === mainObjectiveLevel
@@ -126,7 +128,7 @@ export function Objectives({
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
           {playerLevel > mainObjectiveLevel
-            ? `المستوى ${playerLevel} — أهداف المستوى ${mainObjectiveLevel}`
+            ? `مملكة ${kingdomLevel} · خبرة ${xpLevel} — أهداف المستوى ${mainObjectiveLevel}`
             : STRINGS.levelTitles[mainObjectiveLevel]}
         </span>
         <div className="flex items-center gap-1.5">
@@ -412,7 +414,7 @@ export function Objectives({
         return (
           <div className="pt-2 mt-1.5 border-t border-[#E3D3AC]">
             <div className="text-xs font-extrabold text-[#2B2118]">
-              مستواك {effLevel} — هدفك الشخصي
+              مستوى الخبرة {xpLevel} — هدفك الشخصي
             </div>
             <div className="text-[11px] text-[#6F5C43] pb-1.5">
               اختر هدفك، أكمله، اضغط «استلم الجائزة» للخبرة.

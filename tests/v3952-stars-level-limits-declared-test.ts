@@ -73,6 +73,6 @@ check('level segments under 12 words',
   lv.linesAr.filter((s) => words(s) >= 12).join(' | '));
 
 check('version at least V3.952',
-  GAME_VERSION >= 'V3.952', GAME_VERSION);
+  Number(GAME_VERSION.replace('V3.','')) >= 952, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

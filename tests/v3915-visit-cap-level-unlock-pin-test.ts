@@ -18,17 +18,17 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION >= 'V3.915', `version at least V3.915 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.','')) >= 915, `version at least V3.915 (${GAME_VERSION})`);
 
 // (1) Execution cap is 28 and the strip declares cap + simulation.
 ok(MAX_PUBLISHED_APPEARANCES === 28, 'visit appearance cap is 28');
 const shapeSrc = readFileSync('src/game/kingdomShape.ts', 'utf8');
 ok(shapeSrc.includes('لحد أداء الزيارة'), 'strip declares visit performance cap');
 ok(shapeSrc.includes('الباقي لا يُمثَّل بصمت'), 'strip declares rest not silently represented');
-ok(shapeSrc.includes('حركة السكان محاكاة زيارة'), 'strip declares movement is visit simulation');
+ok(shapeSrc.includes('حركة السكان للعرض في الزيارة'), 'strip declares movement is visit simulation');
 ok(shapeSrc.includes('وليست إحداثياتهم الحية'), 'strip declares not live coordinates');
 const truth = visitTruth(null, { registryPopulation: 100 });
-ok(truth.noticesAr.some((l) => l.includes('محاكاة زيارة')),
+ok(truth.noticesAr.some((l) => l.includes('للعرض في الزيارة')),
   'executed visitTruth carries simulation notice', truth.noticesAr.join(' | '));
 ok(visitDisplayedPeopleCount(null, 100) === 0,
   'no published land means nobody drawn in invented places');
@@ -48,7 +48,7 @@ ok(view.linesAr.includes('مفيش مبنى فوق المستوى 2.'),
   'face declares no building above level 2');
 ok(view.linesAr.includes('الأهداف الرئيسية للمستويين 1 و2.'),
   'face declares main objectives only levels 1-2');
-ok(view.linesAr.includes('رقمك وخبرتك يكملان بعدها.'),
+ok(view.linesAr.includes('مستوى خبرتك يكمل بعدها.'),
   'face declares number and XP continue');
 ok(view.linesAr.includes('الفصل الثالث عند المستوى 3.'),
   'face declares story chapter 3 at level 3');

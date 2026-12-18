@@ -1,6 +1,6 @@
 {
- "version": "V3.1004",
- "digest": "acbc5f0d3f0ba2b8d32ded87b11e83f565b31e5ca18c7ae9dda0cf293fabdd1e",
+ "version": "V3.1005",
+ "digest": "31e5b7a6efcf61604930d4a361a44253eddf1d786bcad3db9391f5a71cf9ec54",
  "files": [
   {
    "path": "index.html",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "fb041775aee5a141224135d6fb387a272aec2245dd41f3813a59a4632f3b01ec"
+   "sha256": "5e7b06e760408e1ec93ecb80ecba2253c4f8fd6beac8047cbf55927fbdfa8205"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -636,7 +636,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "7c3ad4b78c18ddbcb79b0b7726aa7ea6fa8b893b7840ea55d0fd1492cd398532"
+   "sha256": "db4bdd396c8886da1525c180ad159ddb7a9d7419a8d61aa4434f19cbe3300022"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -744,7 +744,7 @@
   },
   {
    "path": "src/game/bourseView.ts",
-   "sha256": "342f758ac7c56f729bba3a287c777ba92299bd05ae321c77c5c0cc4cd3bdd831"
+   "sha256": "a8ee661185fb211a560911138c0afd1d7cc70b26a3382f9c585924d77c26d081"
   },
   {
    "path": "src/game/bridges.ts",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "0dba397bc3cf8e21b182f4ba800667db4cb7c06c7effe6de87986d38dd2b9a03"
+   "sha256": "e47eec74abf3aae89a3e181aa4934cc7c4a5116918d0fc97ac33cb118ffe9f01"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "d2f18c8b9b0664aaa77bdaedf4b3f5d16864824dfd8fef1442d4382e89265fb9"
+   "sha256": "544e9238df0d826afa9567eb4cf359546eaccb6c8cca7e0175cada0f736e89a3"
   },
   {
    "path": "src/game/kingsCoin.ts",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "d5c516c875126bfed76836fc14463dcc957fc2a2cdbeda5e1c5852dd60fd89c1"
+   "sha256": "09972ec5a79e3dc8a3939c1444568edae111440ce7b9874b0902a074c92c85d6"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1220,7 +1220,7 @@
   },
   {
    "path": "src/game/personalGoals.ts",
-   "sha256": "80088f1b712aac4993daf252e7e98000bb64df81733f2166bc8af47823b259c1"
+   "sha256": "3774cf3cac95968afaa37659deaf38774b49c7c3af38e96b14ceb814640cb983"
   },
   {
    "path": "src/game/personality.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "425b27a3f4015b2899fa9aadae27f618966cf6cd63cdae9f7c9f33f4dfff5c17"
+   "sha256": "d908b8cf8fe017c196b68b84e346dc6067456ca744970be747624cd3c918e291"
   },
   {
    "path": "src/game/visas.ts",

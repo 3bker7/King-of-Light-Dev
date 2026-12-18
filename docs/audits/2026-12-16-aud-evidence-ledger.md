@@ -1288,3 +1288,15 @@ showed the aggregate with no aggregate declaration beside
 it (now «مجمعة» + «مش دين لكل عامل لوحده»). Guard v31004
 (5 fail before incl. version stamp, green after 18/18).
 No economy numbers changed, no Firebase publishing.
+V3.1005 (AUD-11): Instinct level 3-vs-2 + technical words.
+Face showed one general level number (max of kingdom and XP
+tracks) beside main objectives capped at 2. Fixed per
+ChatGPT agreement: no general level number on the face —
+header chip, objectives header, personal-goal heading and
+level details each name kingdom level and XP level. Plain
+wording replaces خادم/محاكاة/الفعّال in goal, visit, bourse
+and ledger details. Entry-return candidate disproven by
+execution: nothing un-enters in-page, update guard defers
+reload mid-play and on short hide. Guard v31005 (14 fail
+before, green after 29/29). No economy numbers changed,
+no Firebase publishing.

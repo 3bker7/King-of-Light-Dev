@@ -356,9 +356,9 @@ export function levelXpUnlockView(state: GameState): LevelXpUnlockView {
   const watermark = pg.landsXpWatermark;
 
   const linesAr = [
-    `مستواك دلوقتي ${level}.`,
-    `الأعلى: مملكة ${kingdomLevel} · خبرة ${xpLevel}.`,
-    'الشريط والقصة والبناء والبورصة برقم واحد.',
+    `مستوى المملكة ${kingdomLevel}.`,
+    `مستوى الخبرة ${xpLevel}.`,
+    'الأعلى منهما يفتح القصة والبناء.',
     'المستوى ما بينزلش أبدًا.',
     `خبرتك ${xp} من ${xpNeeded}.`,
     `للمستوى ${level + 1}.`,
@@ -400,7 +400,7 @@ export function levelXpUnlockView(state: GameState): LevelXpUnlockView {
     'الأهداف الرئيسية للمستويين 1 و2.',
     'مفيش مبنى فوق المستوى 2.',
     `هتشوف أهداف المستوى ${mainObjectiveLevel}.`,
-    'رقمك وخبرتك يكملان بعدها.',
+    'مستوى خبرتك يكمل بعدها.',
     'الفصل الثالث عند المستوى 3.',
     'الخبرة تقدم مستوى بس.',
     'ما بتخلقش ذهبًا أو سكانًا.',

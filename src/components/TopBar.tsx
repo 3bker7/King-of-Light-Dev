@@ -399,6 +399,8 @@ export function TopBar({
   // the player's XP level (the same level that unlocks lore parts),
   // always visible, never folded into a menu.
   const playerLevel = playerLevelFromState(state);
+  const kingdomLevel = Math.max(1, Math.floor(state.level) || 1);
+  const xpLevel = Math.max(1, Math.floor(state.personalGoal?.level ?? 1) || 1);
   const playerXp = Math.max(0, Math.floor(state.personalGoal?.xp ?? 0));
   const xpNeeded = xpForLevel(playerLevel);
   const xpPct = Math.min(100, Math.round((playerXp / xpNeeded) * 100));
@@ -526,11 +528,11 @@ export function TopBar({
         <div
           className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-1 bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
           role="status"
-          aria-label={`مستوى ${playerLevel} — خبرة ${playerXp} من ${xpNeeded} للمستوى التالي`}
-          title={`مستواك ${playerLevel} — خبرة ${playerXp}/${xpNeeded} للمستوى ${playerLevel + 1}`}
+          aria-label={`مستوى المملكة ${kingdomLevel} ومستوى الخبرة ${xpLevel} — خبرة ${playerXp} من ${xpNeeded} للمستوى التالي`}
+          title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى ${playerLevel + 1}`}
         >
           <span className="text-[11px] max-sm:portrait:text-[9px] font-black leading-none whitespace-nowrap">
-            مستوى <span className="tabular-nums-latin">{playerLevel}</span>
+            مملكة <span className="tabular-nums-latin">{kingdomLevel}</span> · خبرة <span className="tabular-nums-latin">{xpLevel}</span>
           </span>
           <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:min-w-7 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
             <span className="block h-full bg-[#F5C04E] transition-[width] duration-300" style={{ width: `${xpPct}%` }} />

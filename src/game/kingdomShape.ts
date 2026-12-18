@@ -897,7 +897,7 @@ export function visitTruth(
   } else if (bridges === 'partial') {
     noticesAr.push('بيانات الجسور المنشورة ناقصة؛ الناقص لا يُخترع');
   }
-  noticesAr.push('حركة السكان محاكاة زيارة', 'على الأرض والجسور المنشورة', 'وليست إحداثياتهم الحية عند صاحبهم');
+  noticesAr.push('حركة السكان للعرض في الزيارة', 'على الأرض والجسور المنشورة', 'وليست إحداثياتهم الحية عند صاحبهم');
 
   return {
     provenance: genesis
@@ -986,7 +986,7 @@ export function visitKingdomPublishedSimulationView(
       ? 'حركة الناس ظاهرة في المشهد'
       : 'حركة الناس لسه مش ظاهرة في المشهد');
   }
-  return { titleAr: 'الزيارة — مملكة ومنشور ومحاكاة', linesAr, truth };
+  return { titleAr: 'الزيارة — مملكة ومنشور وعرض', linesAr, truth };
 }
 
 function buildingCountsEntriesAr(

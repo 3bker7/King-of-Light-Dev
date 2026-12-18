@@ -127,7 +127,7 @@ const visitText = visit.linesAr.join('\n');
 check('visit face declares performance cap',
   visitText.includes('لحد أداء الزيارة (28)'));
 check('visit face declares movement is visit simulation',
-  visitText.includes('حركة السكان محاكاة زيارة') &&
+  visitText.includes('حركة السكان للعرض في الزيارة') &&
   visitText.includes('وليست إحداثياتهم الحية عند صاحبهم'));
 check('visit face declares absent owner is last published picture',
   visitText.includes('غيابه يعني آخر صورة منشورة') &&
@@ -139,6 +139,6 @@ check('App renders each visit line as its own block',
   app.includes('visitingView.linesAr.map') &&
   app.includes('<span key={i} className="block">{line}</span>'));
 
-check('version bumped', GAME_VERSION >= 'V3.937', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.replace('V3.','')) >= 937, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3937 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

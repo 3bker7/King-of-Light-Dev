@@ -82,7 +82,7 @@ ok(coin2.play.playedMs > 0 && coin2.play.playedMs <= 2000,
 const login = loginDayHourView(g, 30 * 60000, now).linesAr;
 ok(login.includes('التسجيل محلي على جهازك.'),
   'login face declares local recording');
-ok(login.includes('مش إثبات حضور عند خادم.'),
+ok(login.includes('مش إثبات حضور رسمي.'),
   'login face declares no server attendance proof');
 ok(login.includes('الدقائق واللعبة شغالة بس.'),
   'hour face declares minutes while game runs');
@@ -113,6 +113,6 @@ ok(objSrc.includes('مكتمل {completedCount} / {currentObjectives.length}'),
 ok(objSrc.includes('مستلم {tabDone}/{tabCards.length}'),
   'tab counter labeled claimed');
 
-ok(GAME_VERSION >= 'V3.931', 'version at least V3.931', GAME_VERSION);
+ok(Number(GAME_VERSION.replace('V3.','')) >= 931, 'version at least V3.931', GAME_VERSION);
 console.log(failures === 0 ? 'PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
