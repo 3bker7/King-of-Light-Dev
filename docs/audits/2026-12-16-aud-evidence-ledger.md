@@ -653,3 +653,19 @@ now declared with its line break preserved in the building
 card. Guard v3964 (4 fail before: claim scope, warehouse
 summary, summary breaks, version; green after). No economy
 numbers changed.
+
+V3.965 (AUD-11): advisor/alert + visit claims re-verified
+by execution — advisor/alerts diagnose and route only, a
+press never builds, pays, employs, fixes the cause or
+guarantees an all-fix step, pinned; visit movement is a
+local simulation on published land, never the owner's
+live coordinates, and an absent owner is the last
+published picture, pinned. Face defects fixed: the
+satisfaction chip label promised «معرفة السبب والإصلاح»
+although its press only opens the detail, now names the
+cause and the place of the fix; a recent presence stamp
+called the visit itself «زيارة حية» although movement
+stays simulation, now declares his publish reaches the
+visit and movement is simulation, not a live broadcast.
+Guard v3965 (5 fail before: chip label x2, present label
+x2, version; green after). No economy numbers changed.

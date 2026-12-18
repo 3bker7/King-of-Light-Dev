@@ -482,7 +482,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('satisfaction')}
-          aria-label="الرضا — اضغط لمعرفة السبب والإصلاح"
+          aria-label="الرضا — اضغط للسبب ومكان الحل"
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={STRINGS.satisfactionLabel}
         >
