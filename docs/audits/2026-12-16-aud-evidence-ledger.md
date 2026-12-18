@@ -855,3 +855,19 @@ now split and breaks preserved. Guard v3976 (6 fail before:
 store chip, palace chip, intro list, referral split,
 referral breaks, version; green after 15/15). No economy
 numbers changed, no Firebase publishing.
+
+V3.977 (AUD-11): monthly goals + daily login/hour claims
+re-verified by execution — completing a monthly goal only
+readies it, the «استلم الجائزة» press pays the exact grant
+(5 coins + 45 gold/citizen) with treasury cost exactly zero;
+login day is recorded locally on the event and play minutes
+are game-running only, not server presence or interaction
+proof. Face defects fixed: the monthly view called login
+days «أيام حقيقية» with no local / no-server declaration
+beside them, now declared; the advisor goal lines listed
+monthly/login rewards with no grant / local declaration,
+now declared beside the manual-claim line. Guard v3977
+(4 fail before: monthly local declaration, advisor grant
+declaration, advisor local declaration, version; green
+after 15/15). No economy numbers changed, no Firebase
+publishing.
