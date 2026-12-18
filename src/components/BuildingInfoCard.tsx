@@ -102,7 +102,7 @@ export function BuildingInfoCard({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2.5 space-y-2.5 text-right">
-          <p className="text-xs font-bold leading-6 text-[#2B2118]">{info.summary}</p>
+          <p className="text-xs font-bold leading-6 text-[#2B2118] whitespace-pre-line">{info.summary}</p>
 
           {/* Full cost */}
           <section className="rounded-xl bg-[#F8EED8] border border-[#E3D3AC] p-2.5 space-y-1">

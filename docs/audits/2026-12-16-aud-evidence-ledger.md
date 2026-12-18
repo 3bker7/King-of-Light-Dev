@@ -639,3 +639,17 @@ whitespace-pre-line, swallowing explicit breaks, now preserved.
 Guard v3963 (6 fail before: period-expiry wording, modal
 subtitle, modal closed-level body, chapter declaration, modal
 breaks, version; green after). No economy numbers changed.
+
+V3.964 (AUD-11): claim-record + storage-cap claims
+re-verified by execution — the claim record is local in the
+save with no server anti-tamper proof, pinned; central
+storage cap is 3000 per good and three built warehouses do
+not raise it, pinned at material levels 1 and 2. Face
+defects fixed: the claim anti-repeat line promised an
+absolute never-again although the record is local, now
+scoped to the recorded claim; the warehouse building
+summary never declared it does not raise the central cap,
+now declared with its line break preserved in the building
+card. Guard v3964 (4 fail before: claim scope, warehouse
+summary, summary breaks, version; green after). No economy
+numbers changed.
