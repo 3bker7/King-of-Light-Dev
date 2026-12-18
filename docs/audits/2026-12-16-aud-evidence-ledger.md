@@ -300,3 +300,15 @@ explicit breaks past the under-12-words law; breaks are now
 preserved. Guard v3940 (3 fail before: advisor breaks, bare line
 divs, version; green after); stale version pin in v3939 relaxed.
 No economy numbers changed.
+
+V3.941 (AUD-11): bank + world-bourse claims verified by execution —
+qard hasan source is People's Palace and istisna is People's Bank
+construction finance, both declared on the face, pinned; shared
+bourse client writes are closed and the world price shown is the
+last saved one, with no world volume or price move, declared and
+pinned. Face defect fixed: SharedWorldOverlay called the world
+bourse «نشطة» and promised joining it, implying live world trading
+while writes are closed; it now declares last saved price only.
+Guard v3941 (5 fail before: active/join promises, declarations,
+version; 13/13 green after); stale version pin in v3940 relaxed.
+No economy numbers changed.

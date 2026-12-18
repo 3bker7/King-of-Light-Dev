@@ -61,6 +61,6 @@ check('investment lines preserve explicit breaks',
 check('no bare line div swallows breaks in advisor overlay',
   !overlay.includes('<div key={line}>{line}</div>'));
 
-check('version bumped', GAME_VERSION === 'V3.940', GAME_VERSION);
+check('version bumped', GAME_VERSION >= 'V3.940', GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3940 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

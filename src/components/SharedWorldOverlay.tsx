@@ -294,7 +294,7 @@ export function SharedWorldOverlay({
               <p className="text-[10px] text-[#6F5C43] leading-relaxed">
                 <span className="block">اللعب المحلي لا يتطلب حساباً.</span>
                 <span className="block">عند الانضمام تُسجَّل مملكتك بجوار الممالك القائمة.</span>
-                <span className="block">وتنضم إلى بورصة العالم المشتركة.</span>
+                <span className="block">وبورصة العالم آخر سعر محفوظ بس.</span>
               </p>
             </div>
           )}
@@ -414,7 +414,7 @@ export function SharedWorldOverlay({
               <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#E6F2EF] border border-[#B5D9D1] text-[11px] font-bold text-[#14524A]">
                 <span className="flex items-center gap-1.5">
                   <Cloud className="w-3.5 h-3.5" />
-                  بورصة العالم نشطة
+                  بورصة العالم: آخر سعر محفوظ
                 </span>
                 <span className="tabular-nums-latin">يوم العالم {worldBourseDay}</span>
               </div>

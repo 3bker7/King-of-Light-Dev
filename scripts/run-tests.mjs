@@ -84,6 +84,7 @@ export const CURATED = [
   'tests/v3938-entry-settings-limits-declared-test.ts',
   'tests/v3939-absence-ledger-limits-declared-test.ts',
   'tests/v3940-population-advisor-limits-declared-test.ts',
+  'tests/v3941-bank-bourse-source-closed-declared-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
