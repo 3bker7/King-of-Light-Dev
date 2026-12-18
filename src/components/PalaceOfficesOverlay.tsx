@@ -683,10 +683,14 @@ export function PalaceOfficesOverlay({
               {/* V3.437 Instinct: seekers/vacant must be first seen,
                   with the repair route when no seat is vacant. */}
               <div className="p-2.5 rounded-xl bg-[#14524A] text-[#FBF3DF] text-[11px] font-extrabold">
-                باحثون {activeCvs.length} · مقاعد شاغرة {workerCounts.vacant}
-                {activeCvs.length > 0 && workerCounts.vacant === 0
-                  ? ' — مفيش مقعد فاضي: ابنِ منشأة أو وافق على استثمار المواطنين.'
-                  : ''}
+                <span className="block">باحثون {activeCvs.length}</span>
+                <span className="block">مقاعد شاغرة {workerCounts.vacant}</span>
+                {activeCvs.length > 0 && workerCounts.vacant === 0 && (
+                  <>
+                    <span className="block">مفيش مقعد فاضي:</span>
+                    <span className="block">ابنِ منشأة أو وافق على استثمار المواطنين.</span>
+                  </>
+                )}
               </div>
               <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
                 <div className="font-extrabold text-[#2B2118]">
