@@ -1,6 +1,6 @@
 {
- "version": "V3.839",
- "digest": "c2cfab90ea1e5d313b86e7d0e0d08dbacf5abe21b6830d864719cf7e354341bd",
+ "version": "V3.840",
+ "digest": "e394a0662078acf9ff04759d98340ba36d7a7f829b8e497ac6c05fe761a34516",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "404b98f67f7b2935d7aebb5b71d0df989f52d718e59a032a7dd0592b4444d0a8"
+   "sha256": "8ec68a44c88d5895bde839c19361b2ce976518eeaa73527966aa4495978fa7ed"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "fced945138418e7a90773f0ffe1b471a6e3213daa7d834c0b12534a24588c1c7"
+   "sha256": "318da25a7682bec1dc4842d6729f40c483b1ab76b5cf5db8bf52153c8524ae50"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -816,7 +816,7 @@
   },
   {
    "path": "src/game/clothingView.ts",
-   "sha256": "bdcda28aa86e5d46a0b42182ecfa669c4fc15095c2505517b927980d3b7d2260"
+   "sha256": "7b997044d580134f29a7350281acb2bd63df4f8b8cf1298315784e5029d7f629"
   },
   {
    "path": "src/game/constants.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "21c1c0e88cdef5b9a9199549c87a7e131f5d4300ba92f803b42aaa28995cf229"
+   "sha256": "7393ef7cf0ccecf596de1734c87a9d4d71abd4e7fa81eb645e034f62c22acc62"
   },
   {
    "path": "src/game/visas.ts",

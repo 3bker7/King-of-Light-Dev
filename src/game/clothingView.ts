@@ -182,7 +182,7 @@ export function citizenClothingPurchaseWearView(
   let citizenNeedsShoes: boolean | null = null;
   let citizenOutfitShortfallSilver: number | null = null;
   let citizenShoesShortfallSilver: number | null = null;
-  let citizenLineAr: string | null = null;
+  let citizenLinesAr: string[] = [];
   if (citizen) {
     citizenAge = ageYears(citizen, state.totalMonths);
     citizenPurseSilver = purseValueSilver({
@@ -214,31 +214,83 @@ export function citizenClothingPurchaseWearView(
     const wearableNotWorn = wardrobe.outfits.filter(
       (o, i) => o.wear < WEAR_MAX && i !== wardrobe.current,
     ).length;
-    citizenLineAr =
-      `المواطن ده: عمره ${citizenAge} سنة، محفظته ${citizenPurseSilver} فضة، ` +
-      `احتياطيه المطلوب ${citizenRequiredReserveGold} ذهب (10 أساسي` +
-      `${citizenWageReserveGold > 0 ? ` + ${citizenWageReserveGold} أجور عليه` : ''})؛ ` +
-      (citizenAge < 15
-        ? 'لسه تحت 15 سنة فمش هيشتري ملابس ولا أحذية بنفسه دلوقتي'
-        : `${citizenNeedsOutfit ? `محتاج طقم${citizenOutfitShortfallSilver > 0 ? ` وناقصه ${citizenOutfitShortfallSilver} فضة فوق الاحتياطي بسعر النهارده` : ' ومحفظته تكفيه فوق الاحتياطي بسعر النهارده'}` : wearableNotWorn > 0 && !currentOutfit(citizen) ? 'عنده صالح بخزانته، هيلبسه شهريًا\nمش هيشتري طقم' : 'لابس طقم صالح فمش هيشتري طقم'}، ` +
-          `${citizenNeedsShoes ? `محتاج حذاء${citizenShoesShortfallSilver > 0 ? ` وناقصه ${citizenShoesShortfallSilver} فضة فوق الاحتياطي بسعر النهارده` : ' ومحفظته تكفيه فوق الاحتياطي بسعر النهارده'}` : 'لابس حذاء صالح فمش هيشتري حذاء'}`) +
-      `${wearableNotWorn > 0 ? `؛ في خزانته ${wearableNotWorn} طقم صالح مش لابسه دلوقتي` : ''}` +
-      '\nحساب النهارده، مش وعد شراء\nالأكل والسعر والمخزون يحسموا';
+    // V3.840: each fact its own visual line under 12 words.
+    citizenLinesAr = [
+      `المواطن ده عمره ${citizenAge} سنة`,
+      `محفظته ${citizenPurseSilver} فضة`,
+      `احتياطيه المطلوب ${citizenRequiredReserveGold} ذهب`,
+      'منه 10 ذهب أساسي',
+      ...(citizenWageReserveGold > 0
+        ? [`ومنه ${citizenWageReserveGold} أجور عليه`]
+        : []),
+      ...(citizenAge < 15
+        ? ['لسه تحت 15 سنة فمش هيشتري', 'ملابس ولا أحذية بنفسه دلوقتي']
+        : [
+            ...(citizenNeedsOutfit
+              ? [
+                  'محتاج طقم',
+                  ...(citizenOutfitShortfallSilver > 0
+                    ? [`ناقصه ${citizenOutfitShortfallSilver} فضة`,
+                       'فوق الاحتياطي بسعر النهارده']
+                    : ['محفظته تكفيه فوق الاحتياطي', 'بسعر النهارده']),
+                ]
+              : wearableNotWorn > 0 && !currentOutfit(citizen)
+                ? ['عنده صالح بخزانته', 'هيلبسه شهريًا', 'مش هيشتري طقم']
+                : ['لابس طقم صالح', 'فمش هيشتري طقم']),
+            ...(citizenNeedsShoes
+              ? [
+                  'محتاج حذاء',
+                  ...(citizenShoesShortfallSilver > 0
+                    ? [`ناقصه ${citizenShoesShortfallSilver} فضة`,
+                       'فوق الاحتياطي بسعر النهارده']
+                    : ['محفظته تكفيه فوق الاحتياطي', 'بسعر النهارده']),
+                ]
+              : ['لابس حذاء صالح', 'فمش هيشتري حذاء']),
+          ]),
+      ...(wearableNotWorn > 0
+        ? [`في خزانته ${wearableNotWorn} طقم صالح`, 'مش لابسه دلوقتي']
+        : []),
+      'حساب النهارده، مش وعد شراء',
+      'الأكل والسعر والمخزون يحسموا',
+    ];
   }
 
+  // V3.840: aggregate and shop facts each on their own short line.
   const linesAr = [
-    `المواطنين ${citizens.length}: لابسين طقم مشترى ${wearingOutfitCount}، ` +
-      `لابسين حذاء ${wearingShoesCount} وحفاة ${citizens.length - wearingShoesCount}؛ ` +
-      `من 15 سنة ${adultCount}، محتاجين طقم ${needingOutfitCount} وحذاء ${needingShoesCount} ` +
-      'المحتاج: بلا صالح لابسه أو بخزانته',
-    `محلات ملابس ${clothingShopCount}، اللي يبيع فعلًا في معالجة الشهر ${sellingShopCount} ` +
-      '(مشغّل ومش متدهور وعلى أرض المملكة)، على رفوفها ملابس ' +
-      `${sellingClothesStock} وأحذية ${sellingShoesStock}` +
-      `${sellingInboundClothes + sellingInboundShoes > 0 ? `، وفي الطريق ملابس ${sellingInboundClothes} وأحذية ${sellingInboundShoes} وده مش على الرف ومش بيتباع لحد ما يوصل` : ''}` +
-      `\nالطقم ${outfitPriceSilver} والحذاء ${shoesPriceSilver} فضة` +
-      (thisShopSelling !== null
-        ? `؛ المحل ده ${thisShopSelling ? 'بيبيع' : `مش بيبيع دلوقتي (${thisShopBlockAr})`}، على رفه ملابس ${thisShopClothes} وأحذية ${thisShopShoes}، وثمن بيعه ${thisShopOwnerIsCitizen ? 'لصاحبه المواطن' : 'لخزينة المملكة'}`
-        : ''),
+    `المواطنين ${citizens.length}`,
+    `لابسين طقم مشترى ${wearingOutfitCount}`,
+    `لابسين حذاء ${wearingShoesCount}`,
+    `حفاة ${citizens.length - wearingShoesCount}`,
+    `من 15 سنة ${adultCount}`,
+    `محتاجين طقم ${needingOutfitCount}`,
+    `محتاجين حذاء ${needingShoesCount}`,
+    'المحتاج: بلا صالح لابسه أو بخزانته',
+    `محلات ملابس ${clothingShopCount}`,
+    `يبيع فعلًا بمعالجة الشهر ${sellingShopCount}`,
+    'مشغّل، مش متدهور، بأرض المملكة',
+    `على رفوفها ملابس ${sellingClothesStock}`,
+    `على رفوفها أحذية ${sellingShoesStock}`,
+    ...(sellingInboundClothes + sellingInboundShoes > 0
+      ? [
+          `في الطريق ملابس ${sellingInboundClothes}`,
+          `في الطريق أحذية ${sellingInboundShoes}`,
+          'الطريق مش على الرف',
+          'ومش بيتباع لحد ما يوصل',
+        ]
+      : []),
+    `الطقم ${outfitPriceSilver} فضة`,
+    `الحذاء ${shoesPriceSilver} فضة`,
+    ...(thisShopSelling !== null
+      ? [
+          thisShopSelling ? 'المحل ده بيبيع' : 'المحل ده مش بيبيع دلوقتي',
+          ...(thisShopSelling ? [] : [`سبب الوقف: ${thisShopBlockAr}`]),
+          `على رفه ملابس ${thisShopClothes}`,
+          `على رفه أحذية ${thisShopShoes}`,
+          thisShopOwnerIsCitizen
+            ? 'ثمن بيعه لصاحبه المواطن'
+            : 'ثمن بيعه لخزينة المملكة',
+        ]
+      : []),
     'الشراء شهريًا، بلا زر فوري',
     'من 15 سنة بلا طقم صالح',
     'وبلا حذاء صالح لابسه',
@@ -264,7 +316,7 @@ export function citizenClothingPurchaseWearView(
     'لا شراء وفيه طقم صالح',
     'الجديد بمليانة يشيل مهتريًا',
     'الحذاء زوج، الجديد يستبدل القديم',
-    ...(citizenLineAr ? citizenLineAr.split('\n') : []),
+    ...citizenLinesAr,
   ];
 
   return {

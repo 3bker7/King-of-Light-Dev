@@ -1064,8 +1064,8 @@ function SlotCard({
           {clothingPurchaseView && (
             <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[11px] font-bold text-[#3E2344] space-y-1">
               <div className="font-extrabold">{clothingPurchaseView.titleAr}</div>
-              {clothingPurchaseView.linesAr.map((line) => (
-                <div key={line}>{line}</div>
+              {clothingPurchaseView.linesAr.map((line, i) => (
+                <div key={`${i}-${line}`}>{line}</div>
               ))}
             </div>
           )}
