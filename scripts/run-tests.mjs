@@ -48,6 +48,8 @@ export const CURATED = [
   'tests/v3900-royal-wage-grant-taper-test.ts',
   'tests/v3901-well-no-crew-water-source-pin-test.ts',
   'tests/v3902-satisfaction-collapse-floor-pin-test.ts',
+  'tests/v3885-lore-unified-level-test.ts',
+  'tests/v3212-lore-entry-sequence-test.ts',
   'tests/v392-material-chains-test.ts',
   'tests/v3226-audit-security-test.ts',
   'tests/v3226-audit-player-test.ts',

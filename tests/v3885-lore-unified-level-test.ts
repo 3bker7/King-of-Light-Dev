@@ -45,7 +45,7 @@ check(ch1[1].locked && ch1[1].pages.length === 0 &&
   ch1[1].lockAr.includes('مستواك 1'),
   'part 2 locked at true level 1', ch1[1].lockAr);
 
-check(GAME_VERSION === 'V3.885', 'version is V3.885', GAME_VERSION);
+check(parseFloat(GAME_VERSION.slice(1)) >= 3.885, 'version at least V3.885', GAME_VERSION);
 
 console.log(`\n==== V3.885 LORE UNIFIED LEVEL: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);
