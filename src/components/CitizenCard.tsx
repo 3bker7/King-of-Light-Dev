@@ -531,7 +531,7 @@ export function CitizenCard({
             ].map(({ label, value, Icon, bar }) => (
               <div key={label} className="rounded-xl bg-white/60 border border-[#E3D3AC] px-2 py-1.5">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-black text-[#4F3F2B]"><Icon className="w-3.5 h-3.5 text-[#14524A]" />{label}</span>
+                  <span className="inline-flex items-center gap-1 text-xs font-black text-[#4F3F2B]"><Icon className="w-3.5 h-3.5 text-[#14524A]" />{label}</span>
                   <span className="text-xs font-black tabular-nums-latin text-[#2B2118]">{value}</span>
                 </div>
                 <div className="mt-1 h-2 rounded-full bg-[#E5D5B2] overflow-hidden">
@@ -540,7 +540,7 @@ export function CitizenCard({
               </div>
             ))}
           </div>
-          <div className="space-y-0.5 text-[11px]">
+          <div className="space-y-0.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">أثر مزاجه ورأيه</span>
               <span className="tabular-nums-latin">{satisfactionView.effectiveFeelingDelta > 0 ? `+${satisfactionView.effectiveFeelingDelta}` : satisfactionView.effectiveFeelingDelta}</span>
@@ -558,7 +558,7 @@ export function CitizenCard({
             )}
           </div>
           {defectionView && defectionView.stage > 0 && (
-            <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-[11px]">
+            <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[#9E2E22]">ولاء أسرته</span>
                 <span className="font-extrabold text-[#9E2E22]">
@@ -571,7 +571,7 @@ export function CitizenCard({
             </div>
           )}
           {workplaceView && (
-            <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-[11px]">
+            <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[#6F5C43]">مهنته</span>
                 <span className="font-extrabold text-[#2B2118]">{workplaceView.professionAr}</span>
@@ -603,7 +603,7 @@ export function CitizenCard({
               {citizen.moodAr}
             </span>
           </div>
-          <div className="space-y-0.5 text-[11px]">
+          <div className="space-y-0.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">رضا المملكة (مقياس مزاج طاقم القصر)</span>
               <span className="tabular-nums-latin">{staffView.kingdomSatisfaction} / 100</span>
@@ -626,7 +626,7 @@ export function CitizenCard({
               المملكة كما هو مبيّن.
             </div>
           </div>
-          <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-[11px]">
+          <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">مهنته</span>
               <span className="font-extrabold text-[#2B2118]">{staffView.professionAr}</span>
@@ -650,7 +650,7 @@ export function CitizenCard({
               <Sparkles className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
               <span>الشخصية</span>
             </span>
-            <span className="text-[11px] text-[#6F5C43]">من طاقم القصر</span>
+            <span className="text-xs text-[#6F5C43]">من طاقم القصر</span>
           </div>
           <div className="flex items-start gap-2 pt-1.5 border-t border-[#EFE3C5]">
             <BookOpen className="w-3.5 h-3.5 text-[#6F5C43] shrink-0 mt-0.5" />
@@ -718,13 +718,13 @@ export function CitizenCard({
                 personalityView.distinctiveTraits.map((t) => (
                   <span
                     key={t.axis}
-                    className="px-2 py-0.5 rounded-md bg-[#F4E7C8] border border-[#DFC996] text-[11px] font-extrabold text-[#4F3F2B]"
+                    className="px-2 py-0.5 rounded-md bg-[#F4E7C8] border border-[#DFC996] text-xs font-extrabold text-[#4F3F2B]"
                   >
                     {t.labelAr}
                   </span>
                 ))
               ) : (
-                <span className="text-[11px] font-bold text-[#6F5C43]">
+                <span className="text-xs font-bold text-[#6F5C43]">
                   {personalityView.traitsFallbackAr}
                 </span>
               )}
@@ -806,7 +806,7 @@ export function CitizenCard({
           )}
 
           {foodEffectView && (
-            <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-0.5 text-[11px]">
+            <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-0.5 text-xs">
               <div className="text-[#6F5C43]">{foodEffectView.titleAr}</div>
               {foodEffectView.linesAr.map((line, i) => (
                 <div key={i} className="leading-snug whitespace-pre-line">{line}</div>
@@ -842,23 +842,23 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setWardrobeHelpOpen((v) => !v)}
-                      className="min-h-11 min-w-11 rounded-full border border-[#5B2A63] text-[#5B2A63] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#5B2A63] text-[#5B2A63] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
                   )}
                 </span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43] whitespace-pre-line">
+              <div className="text-xs leading-snug text-[#6F5C43] whitespace-pre-line">
                 {wardrobeView.outfitAr}
               </div>
               {/* Chain Step 3, chain-plan element 5 (leather → shoes):
                   the feet — a bought pair with its wear, or barefoot. */}
-              <div className="text-[11px] leading-snug text-[#6F5C43] whitespace-pre-line">
+              <div className="text-xs leading-snug text-[#6F5C43] whitespace-pre-line">
                 {wardrobeView.shoesAr}
               </div>
               {clothingPurchaseView && (
-                <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[11px] font-bold text-[#3E2344] space-y-1">
+                <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-xs font-bold text-[#3E2344] space-y-1">
                   <div className="font-extrabold">{clothingPurchaseView.titleAr}</div>
                   {clothingPurchaseView.linesAr.map((line, i) => (
                     <div key={`${i}-${line}`} className="leading-snug">{line}</div>
@@ -894,7 +894,7 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setClassHelpOpen((v) => !v)}
-                      className="min-h-11 min-w-11 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#8A6414] text-[#8A6414] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
@@ -903,7 +903,7 @@ export function CitizenCard({
               </div>
               {/* V3.797: each class reason on its own visual line —
                   joining them made one 24-word line (احمد law). */}
-              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+              <div className="text-xs leading-snug text-[#6F5C43] space-y-0.5">
                 {classView.reasonsAr.map((reason, i) => (
                   <div key={i}>{reason}</div>
                 ))}
@@ -934,7 +934,7 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setHealthHelpOpen((v) => !v)}
-                      className="min-h-11 min-w-11 rounded-full border border-[#B03A2E] text-[#B03A2E] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#B03A2E] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#B03A2E] text-[#B03A2E] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#B03A2E] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
@@ -943,18 +943,18 @@ export function CitizenCard({
               </div>
               {/* V3.796: each health factor on its own visual line —
                   joining them made one 30+ word line (احمد law). */}
-              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+              <div className="text-xs leading-snug text-[#6F5C43] space-y-0.5">
                 {healthView.factorsAr.map((factor, i) => (
                   <div key={i}>{factor}</div>
                 ))}
               </div>
               {healthView.illnessLineAr && (
-                <div className="text-[11px] leading-snug font-extrabold text-[#B03A2E] whitespace-pre-line">
+                <div className="text-xs leading-snug font-extrabold text-[#B03A2E] whitespace-pre-line">
                   {healthView.illnessLineAr}
                 </div>
               )}
               {healthView.treatmentLineAr && (
-                <div className="text-[11px] leading-snug text-[#6F5C43] whitespace-pre-line">
+                <div className="text-xs leading-snug text-[#6F5C43] whitespace-pre-line">
                   {healthView.treatmentLineAr}
                 </div>
               )}
@@ -980,7 +980,7 @@ export function CitizenCard({
                     type="button"
                     aria-label="ما هذا؟"
                     onClick={() => setInheritanceHelpOpen((v) => !v)}
-                    className="min-h-11 min-w-11 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
+                    className="min-h-11 min-w-11 rounded-full border border-[#8A6414] text-[#8A6414] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                   >
                     ؟
                   </button>
@@ -989,7 +989,7 @@ export function CitizenCard({
               {inheritanceView.received.map((r) => (
                 <div
                   key={`${r.fromCitizenId}-${r.settledMonth}`}
-                  className="text-[11px] leading-snug text-[#6F5C43]"
+                  className="text-xs leading-snug text-[#6F5C43]"
                 >
                   <span className="block">ورث عن {r.fromName} ({r.relationAr}):</span>
                   {r.gold > 0 && (
@@ -1006,7 +1006,7 @@ export function CitizenCard({
                 </div>
               ))}
               {inheritanceView.trust > 0 && (
-                <div className="text-[11px] leading-snug text-[#8A6414]">
+                <div className="text-xs leading-snug text-[#8A6414]">
                   <span className="block">أمانة ميراث محفوظة لدى قصر الشعب.</span>
                   <span className="block">حتى الرشد: {inheritanceView.trust} ذهب.</span>
                   <span className="block">لا تُنفق قبل بلوغه 18.</span>
@@ -1038,7 +1038,7 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setDriveHelpOpen((v) => !v)}
-                      className="min-h-11 min-w-11 rounded-full border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#8A5F12] text-[#8A5F12] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
@@ -1048,7 +1048,7 @@ export function CitizenCard({
               {/* V3.827: preserve the drive line's breaks — without
                   pre-line the browser swallowed them into one long
                   visual line (احمد law 2026-12-17). */}
-              <div className="text-[11px] leading-snug text-[#6F5C43] whitespace-pre-line">
+              <div className="text-xs leading-snug text-[#6F5C43] whitespace-pre-line">
                 {driveView.lineAr}
               </div>
               {driveHelpOpen && driveCard && (
@@ -1079,14 +1079,14 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setFamilyHelpOpen((v) => !v)}
-                      className="min-h-11 min-w-11 rounded-full border border-[#A83A5C] text-[#A83A5C] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#A83A5C] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#A83A5C] text-[#A83A5C] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#A83A5C] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
                   )}
                 </span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+              <div className="text-xs leading-snug text-[#6F5C43] space-y-0.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#6F5C43]">أهل البيت</span>
                   <span className="font-extrabold text-[#2B2118]">
@@ -1137,7 +1137,7 @@ export function CitizenCard({
               settlement (real money, shown, never invisible). */}
           {registryCitizen && (
             <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B]">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-[#6F5C43]">ماله</span>
                 <span className="font-extrabold text-[#2B2118]">
                   {registryCitizen.wealth} ذهب
@@ -1152,7 +1152,7 @@ export function CitizenCard({
           {/* V3.305: wage, ambition and saving — the same sources
               settlement and spending use (payroll.ts view). */}
           {wageAmbitionView && (
-            <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-0.5 text-[11px]">
+            <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-0.5 text-xs">
               <div className="text-[#6F5C43]">راتبه وطموحه وادخاره</div>
               {wageAmbitionView.linesAr.map((line) => (
                 <div key={line} className="leading-snug whitespace-pre-line">{line}</div>
@@ -1167,7 +1167,7 @@ export function CitizenCard({
                 <Wrench className="w-3.5 h-3.5 text-[#8A6D1F] shrink-0" />
                 <span>المهارات</span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+              <div className="text-xs leading-snug text-[#6F5C43] space-y-0.5">
                 {skillsView.map((row) => (
                   <div
                     key={row.themeId}
@@ -1193,7 +1193,7 @@ export function CitizenCard({
                 <Users className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
                 <span>دائرة العلاقات</span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+              <div className="text-xs leading-snug text-[#6F5C43] space-y-0.5">
                 {circleView.map((entry) => (
                   <button
                     key={entry.citizenId}
@@ -1217,9 +1217,9 @@ export function CitizenCard({
               <div className="flex items-center gap-1.5 text-[#6F5C43]">
                 <Lightbulb className="w-3.5 h-3.5 text-[#8A6D1F] shrink-0" />
                 <span>قراره الشهري — لماذا؟</span>
-                <span className="mr-auto text-[11px]">شهر {decisionView.month}</span>
+                <span className="mr-auto text-xs">شهر {decisionView.month}</span>
               </div>
-              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+              <div className="text-xs leading-snug text-[#6F5C43] space-y-0.5">
                 <div className="font-extrabold text-[#2B2118]">{decisionView.actionAr}</div>
                 {decisionView.factorsAr.length > 0 && (
                   <div>
@@ -1244,7 +1244,7 @@ export function CitizenCard({
                 <span>{STRINGS.conversations.title}</span>
               </div>
               {bookView.length === 0 && (
-                <div className="text-[11px] leading-snug text-[#6F5C43]">
+                <div className="text-xs leading-snug text-[#6F5C43]">
                   {STRINGS.conversations.empty}
                 </div>
               )}
@@ -1252,7 +1252,7 @@ export function CitizenCard({
                 {bookView.map((record) => (
                   <div
                     key={record.id}
-                    className="p-2 rounded-lg bg-[#F4F0FB] border border-[#D8CFF0] text-[11px] leading-snug text-[#4F3F2B] space-y-1"
+                    className="p-2 rounded-lg bg-[#F4F0FB] border border-[#D8CFF0] text-xs leading-snug text-[#4F3F2B] space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-extrabold text-[#5B4A8A]">
@@ -1260,7 +1260,7 @@ export function CitizenCard({
                       </span>
                       <span className="flex items-center gap-1.5 shrink-0">
                         {record.resolved && (
-                          <span className="rounded-full bg-[#E9F3E4] border border-[#C6DFBC] text-[#285E33] px-1.5 py-0.5 text-[11px] font-extrabold">
+                          <span className="rounded-full bg-[#E9F3E4] border border-[#C6DFBC] text-[#285E33] px-1.5 py-0.5 text-xs font-extrabold">
                             ✅ تم حلها
                           </span>
                         )}

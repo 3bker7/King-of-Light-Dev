@@ -2951,3 +2951,9 @@ V3.1216 (bourse readable text): bourse panel player text was
 after incl. 60 ticks; honest-text green. Build green
 V3.1216, manifest 422 digest ce1b89b8. No economy/Firebase/
 public change. Retest owed.
+
+V3.1217 (citizen card readable text): citizen card player
+text was 11px in 36 places — now text-xs (12px) across the
+card. Guard v31217 3 FAIL before, 4/4 after incl. 60 ticks;
+honest-text green. Build green V3.1217, manifest 422 digest
+b4cabca0. No economy/Firebase/public change. Retest owed.
