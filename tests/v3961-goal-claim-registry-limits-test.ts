@@ -97,7 +97,7 @@ check('grave line breaks before visits count',
 check('grave line display preserves breaks',
   /whitespace-pre-line[^>]*>\s*\{grave &&/.test(palace) ||
     palace.includes(
-      'className="text-[10px] font-bold text-[#5E5142] tabular-nums-latin whitespace-pre-line"'));
+      'className="text-xs font-bold text-[#5E5142] tabular-nums-latin whitespace-pre-line"'));
 
 check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 961, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3961 ok ${pass}/${pass}`);

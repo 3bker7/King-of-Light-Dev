@@ -59,7 +59,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
           <div className="p-3 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] space-y-1.5 font-bold text-[#1E4B44] leading-relaxed">
             <div className="font-extrabold">اللي حصل في غيابك</div>
             {summary.linesAr.map((line) => (
-              <div key={line} className="text-xs tabular-nums-latin">{line}</div>
+              <div key={line} className="text-xs tabular-nums-latin whitespace-pre-line">{line}</div>
             ))}
           </div>
           {/* Legacy shop gold row (only shown if non-zero) */}

@@ -3266,3 +3266,9 @@ pay, packages free zero deduction, referral in Settings).
 Reward amounts stay in goals. Guard v31278 2 FAIL before, 11/11
 after incl. 60 ticks; v3948/v3930/v31040/v3310 green. No
 economy/Firebase/public. Retest owed on owner device.
+
+V3.1279 absence/grave line breaks: absence summary lines carry
+explicit breaks but AwayReport had dropped whitespace-pre-line,
+so breaks were swallowed; restored. Grave pin updated to
+readable text-xs. Guard v31279 2 FAIL before, 5/5 after incl.
+60 ticks; v3939 12/12, v3961 16/16. No economy/Firebase/public.
