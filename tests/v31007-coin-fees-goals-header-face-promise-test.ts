@@ -62,7 +62,7 @@ check('coin intro card has no market/bourse fee promise',
   !!card && !card.benefitAr.includes('رسوم السوق') &&
     !card.benefitAr.includes('البورصة') &&
     card.benefitAr.includes('الصرف بالبناء') &&
-    card.helpAr.includes('ليست وسيلة دفع في السوق أو البورصة') &&
+    card.helpAr.includes('ليست دفع سوق أو بورصة') &&
     segmentsUnder12(card.benefitAr) && segmentsUnder12(card.helpAr),
   card ? `${card.benefitAr} | ${card.helpAr}` : 'missing card');
 
@@ -115,11 +115,8 @@ check('login recorded locally, declared no official proof',
 
 // Face defect: goals tab headers declare press/grant/local.
 const objectives = readFileSync('src/components/Objectives.tsx', 'utf8');
-check('monthly tab header declares press claim and grant',
-  objectives.includes('أهداف الشهر — الاستلام بضغطك، منحة.') &&
-    !objectives.includes("{tab === 'monthly' && 'أهداف الشهر.'}"));
-check('daily tab header declares local login/hour record',
-  objectives.includes('أهداف اليوم — الدخول والساعة تسجيل على جهازك.') &&
+check('goals header declares press claim and grant once',
+  objectives.includes('الجوائز منحة، تستلمها بضغطك بس.') &&
     !objectives.includes('ساعة اللعب اختيارية.'));
 
 const ver = /^V3\.(\d+)$/.exec(GAME_VERSION);

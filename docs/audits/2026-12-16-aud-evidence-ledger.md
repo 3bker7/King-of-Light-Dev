@@ -3303,3 +3303,8 @@ counters 7 (4 ready outside tabs). Panel now shows one breakdown
 line naming every source, summing to the button number, under
 12 words. Guard v31284 FAIL before, 8/8 after incl. 60 ticks.
 No economy/Firebase/public.
+
+V3.1285 coin card/goals header pin: coin help now short clear
+negation under 12 words; v31007 re-pinned to the one general
+grant line. Guard v31285 4 FAIL before, green after incl. 60
+ticks; v31007 green. No economy/Firebase/public.
