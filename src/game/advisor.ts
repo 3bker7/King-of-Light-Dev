@@ -44,6 +44,7 @@ import { citizenHousingLabelAr } from './houses';
 import { settledEstatesFaxLinesAr } from './inheritance';
 import { deathsNoticeLinesAr, orphanFaxLinesAr } from './mortality';
 import {
+  CLINIC_MEDICINE_CAPACITY,
   CLINIC_PATIENTS_PER_MONTH,
   DISEASE_BY_ID,
   MEDICINE_IMPORT_PRICE,
@@ -988,17 +989,19 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   // needing medicine (health.ts assignment requires stock), and
   // restock imports floor(gold / price) units — below one unit's
   // price that is zero forever, yet the advisor skipped the sick
-  // for clothing. Name the exact shortfall; stocked medicine, an
+  // for clothing. V3.1332: a partial stock/import short of the
+  // units the cases need leaves the rest untreated just the
+  // same. Name the exact gold shortfall; enough stock, an
   // affordable restock, or illness needing no medicine is silent.
-  const needingMedicine = citizens.filter((c) => {
+  const medicineUnitsNeeded = citizens.reduce((sum, c) => {
     const def = c.illness ? DISEASE_BY_ID.get(c.illness.diseaseId) : undefined;
-    return (def?.medicineUnits ?? 0) > 0;
-  }).length;
-  if (clinic.working && needingMedicine > 0 &&
-      (state.gold ?? 0) < MEDICINE_IMPORT_PRICE) {
+    return sum + (def?.medicineUnits ?? 0);
+  }, 0);
+  if (clinic.working && medicineUnitsNeeded > 0) {
     const staffing = computeStaffing(
       state.cubes ?? [], population, citizens);
     let workingMedicine = 0;
+    let importRoom = 0;
     for (const cube of state.cubes ?? []) {
       if (cube.owner !== 'player' || cube.degraded) continue;
       for (const slot of [0, 1] as const) {
@@ -1007,16 +1010,24 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         const key = makeSlotKey(cube.id, slot);
         if (!staffing.staffedSlots.has(key)) continue;
         const stock = state.health?.clinicStock?.[key];
-        if (typeof stock === 'number' && Number.isFinite(stock)) {
-          workingMedicine += Math.max(0, Math.floor(stock));
-        }
+        const units = typeof stock === 'number' && Number.isFinite(stock)
+          ? Math.max(0, Math.floor(stock)) : 0;
+        workingMedicine += units;
+        importRoom += Math.max(0, CLINIC_MEDICINE_CAPACITY - units);
       }
     }
-    if (workingMedicine <= 0) {
+    const gold = Math.max(0, Math.floor(state.gold ?? 0));
+    const affordableImport = Math.min(
+      importRoom, Math.floor(gold / MEDICINE_IMPORT_PRICE));
+    if (workingMedicine + affordableImport < medicineUnitsNeeded) {
+      const missingGold =
+        (medicineUnitsNeeded - workingMedicine) * MEDICINE_IMPORT_PRICE - gold;
       return step({
         id: 'medicine',
         titleAr: 'ابدأ من هنا: زوّد الخزينة للدواء',
-        reasonAr: `العيادة بلا دواء — الوحدة بـ${MEDICINE_IMPORT_PRICE} ذهب والخزينة ${Math.max(0, Math.floor(state.gold ?? 0))}.`,
+        reasonAr: workingMedicine <= 0 && gold < MEDICINE_IMPORT_PRICE
+          ? `العيادة بلا دواء — الوحدة بـ${MEDICINE_IMPORT_PRICE} ذهب والخزينة ${gold}.`
+          : `الدواء ما يكفيش المرضى — ناقص ${missingGold} ذهب للاستيراد.`,
         buttonAr: 'افتح البنك',
         action: { type: 'open_bank' },
       });

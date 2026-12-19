@@ -3612,3 +3612,14 @@ unconditionally. Now each summary names the working staff,
 under 12 words, numbers unchanged. Guard v31331 5 FAIL
 before, 12/12 after incl. 60 ticks; honest-text 36/36.
 No economy/Firebase/public.
+
+V3.1332 advisor names partial medicine shortfall:
+treatment consumes medicineUnits per case and restock imports
+floor(gold/2) units, yet the advisor spoke only at zero stock
+with under one unit's price in gold — 4 flu cases, 1 unit in
+stock and 4 gold (2 importable) passed in silence to clothing.
+Now stock plus affordable import below the units needed names
+the exact missing gold and opens the bank; enough stock/gold
+or a cold stays silent, lines under 12 words. Guard v31332
+3 FAIL before, green after incl. 60 ticks; honest-text,
+v31328 and advisor-daily green. No economy/Firebase/public.

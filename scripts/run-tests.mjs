@@ -472,6 +472,7 @@ export const CURATED = [
   'tests/v31329-clinic-school-card-staffed-test.ts',
   'tests/v31330-entertainment-card-staffed-test.ts',
   'tests/v31331-trade-hotel-summary-staffed-test.ts',
+  'tests/v31332-advisor-medicine-shortfall-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
