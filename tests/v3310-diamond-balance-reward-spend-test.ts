@@ -39,9 +39,8 @@ ok(text.includes('جمع 50000 ودخول 18 يوم: 2 ماس عند الاست�
 ok(text.includes('تجارة 250 لاعب بالشهر: 3 ماس عند الاستلام'), 'trade diamond reward declared');
 ok(text.includes('استثمار 2000 ذهب: ماسة عند الاستلام'), 'invest diamond reward declared');
 ok(text.includes('منحة أو كود بالماس بيوصلك لما تستلمه'), 'recorded grant source declared');
-ok(text.includes('كود صديق جديد = 3 ماس بعد التأكد'), 'invite code waits for verification');
-ok(text.includes('صديق يكمل 15 يوم وساعة لعب = 7 ماس'), 'invite friend waits for trusted link');
-ok(text.includes('تحالف أكثر من 3 لاعبين = 3 ماس. مش بيتحسب من السفارات الثنائية'), 'alliance reward not counted from embassies');
+ok(text.includes('تفاصيل الدعوة موجودة في الإعدادات'), 'referral details only in settings');
+ok(!text.includes('كود صديق جديد = 3 ماس'), 'old invite promise removed from store');
 ok(text.includes('رصيدك محفوظ مع مملكتك بعد القفل والفتح'), 'persistence declared');
 ok(text.includes('غيابك لا بيزوّده ولا بينقصه'), 'absence neither mints nor burns');
 

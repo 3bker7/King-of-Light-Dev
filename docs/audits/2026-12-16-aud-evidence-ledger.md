@@ -1644,3 +1644,12 @@ housing-queue lines showed queue/wait with no
 no-guaranteed-date declaration beside them, now declared.
 Guard v31029 (5 fail before incl. version stamp, green after
 17/17). No economy numbers changed, no Firebase publishing.
+
+V3.1030 (AUD-11): player top-bar perf chip raw number now
+developer-mode only, player reads smoothness band; referral
+details single-sourced in Settings, old 3/7/3 promises removed
+from diamond store and duplicated referral details removed from
+challenges/monthly lines, replaced by settings pointer. No
+reward number/condition/save/account/economy changed. Guard
+v31030 (10 fail before incl. version stamp, green after 17/17).
+No Firebase publishing.

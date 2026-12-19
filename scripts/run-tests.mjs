@@ -173,6 +173,7 @@ export const CURATED = [
   'tests/v31027-weather-pack-diamond-coin-face-test.ts',
   'tests/v31028-phone-settings-perf-raw-numbers-test.ts',
   'tests/v31029-monthly-login-registry-housing-skill-face-test.ts',
+  'tests/v31030-fps-chip-referral-single-source-face-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

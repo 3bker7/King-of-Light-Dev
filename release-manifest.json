@@ -1,6 +1,6 @@
 {
- "version": "V3.1029",
- "digest": "775c6d1a9bd3e1a3fbf73148b1d54a4e689b48d89415013c4c672d8853ce7ae3",
+ "version": "V3.1030",
+ "digest": "6f7d3b6efaabdf256df8998a696d16a3c87ecaaabcd3fd958e434a10bf326542",
  "files": [
   {
    "path": "index.html",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "ba4b6624ba2ba8f5884a496088cd987ddb4852c92a8da6ce4978f692a83fa1fc"
+   "sha256": "738b63e9ee3b9ad29a79fb87490a1689768992a5dda103209adc7861dc96a0dc"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -636,7 +636,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "79c1add6bf01663f143b649b4424fe9c9b2980e0007c76a076be230789080d28"
+   "sha256": "858dcf91c17d575cbde0031a35b8e454d13b934f9cf85d94b3cbfbd9898ed84e"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -680,7 +680,7 @@
   },
   {
    "path": "src/components/perf.tsx",
-   "sha256": "0f4fb5b974b97ddf8504956c321d176e596dd52134c3b844c85df8494add082e"
+   "sha256": "6135b7710bed1661ebdde2cb2f60903f9dcc3ac1bc0cda3e11243a326bce19aa"
   },
   {
    "path": "src/components/topBarEscape.ts",
@@ -868,7 +868,7 @@
   },
   {
    "path": "src/game/diamondBalance.ts",
-   "sha256": "c023c4ba7ee48ae6dddb9972a79c36d43cacaaa0cd3c537b38539038a15fdb11"
+   "sha256": "8f1ca23d8bbd79144cafd77289e130342080e4ca4492b27a81614e149091e2e3"
   },
   {
    "path": "src/game/economy.ts",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "e0fc82d14e2e6e9a9290b1ed4220feb4fc2fed77a938f5f41dedcd9d3a59770a"
+   "sha256": "03d44c9e292f16ed2de1543cdb7dc0211d14e675b2b3418f3cae065370b3ccdb"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "96950f2f6b8bce60dd75bcd0024cbde9a4a35ece43c4c86ba91c695425be2f19"
+   "sha256": "2592bb8ae24db28fdfafa9cc4fb1ada1f3ff652672020ff6f6caf93c2c898631"
   },
   {
    "path": "src/game/visas.ts",

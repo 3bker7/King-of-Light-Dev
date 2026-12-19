@@ -2,7 +2,6 @@ import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
 import { claimPressFundingSpendView, loginDayHourView, monthlyRewardsView, openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
-import { referralView } from '../game/referral';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
@@ -206,18 +205,9 @@ export function Objectives({
         </details>
       )}
       {tab === 'challenge' && (
-        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الإحالة</summary>
-          {referralView({
-            signedIn: !!signedIn,
-            ownUid: signedIn ? ownPlayerId : null,
-            origin: typeof window !== 'undefined' ? window.location.origin : '',
-            goals: state.openGoals,
-            citizens: state.citizens.length,
-          }).linesAr.map((line) => (
-            <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
-          ))}
-        </details>
+        <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+          <div className="text-[11px] font-bold leading-snug text-[#6F5C43]">تفاصيل الدعوة موجودة في الإعدادات</div>
+        </div>
       )}
       {tab === 'monthly' && (
         <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">

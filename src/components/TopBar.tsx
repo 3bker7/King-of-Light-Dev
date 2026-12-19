@@ -586,6 +586,7 @@ export function TopBar({
         {qualityMode && qualityTier !== undefined && onQualityModeChange && (
           <FpsChip
             fps={fps ?? null}
+            developerMode={isDeveloper}
             qualityMode={qualityMode}
             effectiveTier={qualityTier}
             onQualityModeChange={onQualityModeChange}
