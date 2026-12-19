@@ -912,7 +912,12 @@ export function formatCitizenCardHealth(
                 view.illness.treatedMonths === 1 ? 'مرة' : 'مرات'
               } — دواؤه ${d.medicineUnits} وحدة\nوكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
             : `محتاج علاج في العيادة: ${d.medicineUnits} وحدة دواء و\n${derivedClinicFee(d, prices)} ذهب في الشهر — لسه ما اتعالجش`
-          : 'مرض خفيف يخف بالراحة والوقت — مش محتاج دواء العيادة';
+          : cubes && !cubes.some(
+                (c) => c.owner === 'player' && !c.degraded &&
+                  (c.themeId === 'clinic' || c.secondThemeId === 'clinic')
+              )
+            ? 'مفيش عيادة — مستني علاج ومش هيخف لوحده'
+            : 'مرض خفيف — العيادة والراحة تخففه';
     }
   }
   return {
@@ -1280,30 +1285,24 @@ export function runHealthPass<S extends HealthPassSlice>(
     const constitutionAdj =
       constitution >= 70 ? 0.1 : constitution < 30 ? -0.1 : 0;
 
-    // Recovery
+    // Recovery — V3.1251 (owner): no healing without a real,
+    // standing, staffed clinic. Medicine cases heal only when
+    // actually treated this month; mild cases only while an
+    // operating clinic exists. Otherwise patients wait and may
+    // worsen below — never a silent natural cure, never a
+    // recovery message from a clinic that does not exist.
+    const anyOperatingClinic = clinicRuntime.some(
+      (rt) => rt.staffed && !rt.degraded
+    );
     let recoveryP: number;
     if (treated) {
       recoveryP = (TREATED_RECOVERY[def.severity] ?? 0.5) + constitutionAdj;
-    } else if (def.medicineUnits > 0 && def.id !== 'malnutrition') {
-      // V3.17 (owner: no injured treated by an unbuilt clinic): a
-      // medicine-requiring case without real clinic treatment does
-      // NOT recover inside its expected duration — the injury stays,
-      // may worsen (complication below), and the patient waits and
-      // complains. Only long past the expected duration can the body
-      // slowly mend on its own (5%/month) — that is nature, never
-      // reported as clinic treatment.
-      recoveryP = illness.monthsSick > def.durationMonths[1] ? 0.05 : 0;
-    } else if (def.id === 'malnutrition') {
-      // Untreated malnutrition recovers only if the citizen actually
-      // eats now — his real recent food history decides, not a dice
-      // divorced from his life.
-      const mean = meanNeedHistory7(citizen.needHistory7);
-      recoveryP = mean !== null && mean >= 60 ? 0.5 : 0.05;
-    } else {
+      if (illness.monthsSick > def.durationMonths[1]) recoveryP += 0.3;
+    } else if (def.medicineUnits === 0 && anyOperatingClinic) {
       recoveryP = (NATURAL_RECOVERY[def.severity] ?? 0.3) + constitutionAdj;
-    }
-    if (illness.monthsSick > def.durationMonths[1] && (treated || def.medicineUnits === 0)) {
-      recoveryP += treated ? 0.3 : 0.05;
+      if (illness.monthsSick > def.durationMonths[1]) recoveryP += 0.05;
+    } else {
+      recoveryP = 0;
     }
     recoveryP = Math.max(0, Math.min(0.98, recoveryP));
 
