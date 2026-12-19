@@ -290,7 +290,7 @@ export function DevNewsPanel({
           {!loading && !error && !isOnline && isLocalMode && (
             <p className="text-xs font-bold text-[#6F5C43] text-center py-6 leading-relaxed">
               <span className="block">أخبار المطوّر تصل مع العالم المشترك.</span>
-              <span className="block">هذه النسخة تعمل محليًا فقط.</span>
+              <span className="block">هذه النسخة على جهازك بس.</span>
               <span className="block">فلا أخبار بعد.</span>
             </p>
           )}

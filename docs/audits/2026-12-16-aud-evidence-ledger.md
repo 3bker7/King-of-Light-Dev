@@ -1878,3 +1878,17 @@ never squeezes the screen, press reopens exactly the last
 closed large panel and consumes the target. Guard v31045
 (4 fail before, green after 13/13). No economy numbers
 changed, no Firebase publishing.
+
+V3.1046 (AUD-11): entry-percent/guest-save/absence-cap +
+gold-ledger-scope/advice-press claims re-verified by
+execution — failed entry unit never raises percent to 100
+(100 only when all units settle), guest save is device-only
+with no cloud copy, absence settles capped at 90 kingdom
+days; gold ledger title scopes to treasury gold; advice
+press only routes and repairs nothing. Face defects fixed:
+market/shared-world/dev-news faces named technical
+«الوضع المحلي»/«اللعب المحلي»/«تعمل محليًا» on the player
+face — now plain device wording («مملكتك على جهازك بس»,
+«اللعب على جهازك لا يتطلب حساباً.», «هذه النسخة على جهازك
+بس.»). Guard v31046 (4 fail before, green after 12/12).
+No economy numbers changed, no Firebase publishing.

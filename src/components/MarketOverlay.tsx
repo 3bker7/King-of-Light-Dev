@@ -270,7 +270,7 @@ export function MarketOverlay({
           {!isOnline && (
             <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-center space-y-1">
               <p className="font-extrabold text-[#2B2118]">
-                الوضع المحلي نشط
+                مملكتك على جهازك بس
               </p>
               <p className="text-[11px] text-[#6F5C43]">
                 سجّل الدخول عبر «العالم المشترك» لعرض بضائعك أو<br />

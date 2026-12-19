@@ -1,6 +1,6 @@
 {
- "version": "V3.1045",
- "digest": "bf62c80c22988456f116af54d0c6cca3cf68d949fffda755f1ea62a07257663b",
+ "version": "V3.1046",
+ "digest": "186245e933c83fff21f369ed51fdb0a785cedaf7a621ffe96d7c4d38af1438f5",
  "files": [
   {
    "path": "index.html",
@@ -540,7 +540,7 @@
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
-   "sha256": "563d366340f3890cacb8144e86bbab99976aa4909b7fca99dd616f45920fc322"
+   "sha256": "94d3bad0de21920d87b9c9bd393046ca144391272ee8f74fbbc899df7590643a"
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "0040e988a8cd0e910cf8ee9bc8a46a5aceeb9e2d2a337b68deb25387d71210b6"
+   "sha256": "3cc548541a1616ea1d658add43dcfb9ab0d0b9bf6e04cce0c3ef23ad5d6c3a94"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -620,7 +620,7 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "33335bcddb97079f41ac09d56f853c2d4a8f89beed2d505c0e867dd32f57b074"
+   "sha256": "d745876b5d853858ba020e5fc8243e10a4d008e346921e65371f20c9aee7738c"
   },
   {
    "path": "src/components/SharesPanel.tsx",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9ea33af8432a96a78ca15ff9e4f083bf4f2c0e822ef8efd861762d9d57c33e5f"
+   "sha256": "441f5e9a60617a27dacc4a43fea4f42717a8a6dd83c6c55c06055f6cca215802"
   },
   {
    "path": "src/game/visas.ts",

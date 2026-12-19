@@ -14,12 +14,12 @@ const words = (s: string) =>
 const src = readFileSync(
   new URL('../src/components/SharedWorldOverlay.tsx', import.meta.url), 'utf8');
 
-const joined = 'اللعب المحلي لا يتطلب حساباً. عند الانضمام تُسجَّل مملكتك بجوار الممالك القائمة وتنضم إلى بورصة العالم المشتركة.';
+const joined = 'اللعب على جهازك لا يتطلب حساباً. عند الانضمام تُسجَّل مملكتك بجوار الممالك القائمة وتنضم إلى بورصة العالم المشتركة.';
 check(words(joined) >= 12, 'joined note reached 12 words', `${words(joined)} words`);
 check(!src.includes('بجوار\n                الممالك القائمة'), 'long joined note gone');
 
 for (const line of [
-  'اللعب المحلي لا يتطلب حساباً.',
+  'اللعب على جهازك لا يتطلب حساباً.',
   'عند الانضمام تُسجَّل مملكتك بجوار الممالك القائمة.',
   'وتنضم إلى بورصة العالم المشتركة.',
 ]) {

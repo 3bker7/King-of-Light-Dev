@@ -205,7 +205,7 @@ export function SharedWorldOverlay({
             <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
               <div className="flex items-center gap-2 font-extrabold text-[#2B2118]">
                 <CloudOff className="w-4 h-4 text-[#8A5F12] shrink-0" />
-                <span>الوضع المحلي نشط</span>
+                <span>مملكتك على جهازك بس</span>
               </div>
               <p className="text-[11px] leading-relaxed text-[#5D4C34]">
                 مملكتك محفوظة على جهازك. العالم المشترك غير مفعّل بعد.
@@ -292,7 +292,7 @@ export function SharedWorldOverlay({
               )}
 
               <p className="text-[10px] text-[#6F5C43] leading-relaxed">
-                <span className="block">اللعب المحلي لا يتطلب حساباً.</span>
+                <span className="block">اللعب على جهازك لا يتطلب حساباً.</span>
                 <span className="block">عند الانضمام تُسجَّل مملكتك بجوار الممالك القائمة.</span>
                 <span className="block">وبورصة العالم آخر سعر محفوظ بس.</span>
               </p>
