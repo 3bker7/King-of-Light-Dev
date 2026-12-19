@@ -3863,3 +3863,16 @@ honest-text, advisor-daily, level1-food-or, v31351, v31352 green;
 objective-display failure pre-existing on untouched head; build
 green boot stamp V3.1353; manifest 424 files digest 8896321f.
 No economy/Firebase/public. AUD 0/24.
+
+V3.1354 locked-water toast: V3.1352 taught the advisor
+summaries that stored water with no standing well reaches
+nobody, but the day-rollover water-shortage toast still
+gated on days of supply alone, so 5000 stored units and a
+stopped well read ~59 days and no toast fired while thirst
+scored zero and families left. Rollover now names the
+locked water («مفيش بئر — الماء المخزن ما يوصلش للناس.»)
+whenever people live with no standing well; a working
+well keeps the old low-days warning only. Guard v31354
+3 FAIL before, 8/8 after incl. 60 ticks; honest-text,
+advisor-daily, v31345, v31352 green; build green boot
+stamp V3.1354. No economy/Firebase/public. AUD 0/24.

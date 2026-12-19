@@ -1,6 +1,6 @@
 {
- "version": "V3.1352",
- "digest": "6e0a0f68ef382b97e5b9464c3d627f4a7cdfe2e0cc7d2356f1f34f117343ec6a",
+ "version": "V3.1354",
+ "digest": "0f491989693401451143bfe6d21ffbd5d3f4e60b2f36af17f5756052e9abf7d3",
  "files": [
   {
    "path": "index.html",
@@ -916,7 +916,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "21aaee994e08751765d2f37ac56b554970fb408983ea1a1b463834f08f5d7faa"
+   "sha256": "049632aa59d11328b1b4bdb6b1634d387dddbbc058647e881131273d031394d0"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1200,11 +1200,11 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "895098164b074609bc2dbf111ae788597c173f2bd455271a3d2bf976eebab85e"
+   "sha256": "55b61b3d339576f1b64a52f006927a46171cdba441c5db5cafd5aa62895af23c"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
-   "sha256": "4663cff5068ccb49c234d325eba8553eb7c2c060b1377e4c41380092efe2e3b7"
+   "sha256": "3d4d7e663b5e2c7195f84ec9afe11e9d4af059ef26a7c35b4e955fec08bda044"
   },
   {
    "path": "src/game/openGoals.ts",
@@ -1408,7 +1408,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "26a7846c0a05abeb0afe035df57bec74147c9db263950444c588b825b1c78cb6"
+   "sha256": "0d77a3c67c51acdd1471959f549dab3539f849ba2732edae964d0fff46b90527"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "41700f525b038779c6fc359d67931508be43d25e374abf1507373647d26fef71"
+   "sha256": "d8ab95e7f80981cc0bb3555b91f842fbeee1aa6c4b59035a67364188cb70c4be"
   },
   {
    "path": "src/game/visas.ts",

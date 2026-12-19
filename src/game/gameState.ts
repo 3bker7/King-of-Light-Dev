@@ -283,6 +283,7 @@ import {
   computeWaterDaysOfSupply,
   getPantryFoodTotal,
   getTotalFood,
+  hasRealWaterSource,
   processDayRolloverPeople,
 } from './people';
 import {
@@ -3792,7 +3793,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             nextCubes,
             nextPopulation
           );
-          if (waterDays < 2) {
+          // V3.1354: no standing well = locked water, thirst
+          // scores zero however full the storehouse is — name
+          // it, never let stored days read as plenty.
+          if (nextPopulation > 0 && !hasRealWaterSource(nextCubes)) {
+            newToasts.push(
+              createToast(STRINGS.toasts.lockedWaterWarning, 'warning')
+            );
+          } else if (waterDays < 2) {
             newToasts.push(
               createToast(
                 STRINGS.toasts.waterShortageWarning(Math.floor(waterDays)),

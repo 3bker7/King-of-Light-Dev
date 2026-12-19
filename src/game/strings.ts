@@ -724,6 +724,10 @@ export const STRINGS = {
     // words on the first screen; buffers + covered wording kept.
     foundingMissionWithWater: (foodDays: number | null, waterDays: number | null) =>
       `مملكتك جاهزة. ${foodDays === null ? 'إنتاج الطعام مغطي' : `الطعام نحو ${foodDays} أيام`}، ${waterDays === null ? 'إنتاج البئر مغطي' : `الماء نحو ${waterDays} أيام`}.`,
+    // V3.1354: stored water with no standing well reaches
+    // nobody however many days the arithmetic claims.
+    lockedWaterWarning:
+      'مفيش بئر — الماء المخزن ما يوصلش للناس.\nابنِ بئراً حتى لا يعطش الشعب.',
     waterShortageWarning: (days: number) =>
       days < 1
         ? 'الماء المتبقي، شرب وإنتاج معًا، يكفي أقل من يوم!\nابنِ بئراً الآن حتى لا يعطش الشعب.'
