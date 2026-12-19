@@ -4704,7 +4704,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         return (
           <div dir="rtl" className="w-full bg-[#14524A] border-b-2 border-[#C9962E] px-3 py-2 flex items-center justify-center gap-2 flex-wrap shrink-0">
             <span className="text-[#F2CA6B] text-xs font-extrabold">{step.titleAr}</span>
-            <span className="text-white text-[11px] font-bold">{step.reasonAr}</span>
+            <span className="text-white text-xs font-bold">{step.reasonAr}</span>
             <button
               type="button"
               onClick={() => { setDismissedFirstStepId(step.id); handleExecuteRemedy(step.action); }}
@@ -4809,7 +4809,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             onClick={handleSideReturn}
             aria-label={`ارجع إلى ${lastPanelLabelAr(lastPanel)}`}
             data-return-button="true"
-            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-[130] min-h-11 rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
+            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-[130] min-h-11 rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-xs font-extrabold text-[#FBF3DF] shadow-lg"
           >
             ↩ ارجع: {lastPanelLabelAr(lastPanel)}
           </button>
@@ -5096,11 +5096,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 </div>
                 {/* V3.1024: beside the total, declare the land
                     price is a distance calculation (landView law). */}
-                <p className="text-[11px] font-bold text-[#6F5C43]">
+                <p className="text-xs font-bold text-[#6F5C43]">
                   سعر الأرض حساب مسافة، مش عرض وطلب
                 </p>
                 {(bulkSummary.blockedIds.length > 0 || !bulkFundingOk) && (
-                  <p className="text-[11px] font-bold text-[#A83629] leading-snug">
+                  <p className="text-xs font-bold text-[#A83629] leading-snug">
                     {bulkSummary.blockedIds.length > 0
                       ? `${bulkSummary.blockedIds.length} غير متاحة. `
                       : ''}
@@ -5157,7 +5157,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 </span>
                 {/* V3.1024: beside the land price, declare it is
                     a distance calculation (landView law). */}
-                <span className="text-[11px] font-bold text-[#6F5C43]">
+                <span className="text-xs font-bold text-[#6F5C43]">
                   سعر الأرض حساب مسافة، مش عرض وطلب
                 </span>
                 <button
@@ -5182,14 +5182,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 <div className="pointer-events-auto flex max-h-[48vh] w-full max-w-xl flex-col items-center gap-1 overflow-y-auto px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
                   <span className="min-w-0 max-w-full text-center leading-5">{visitingView?.titleAr}</span>
                   {visitingBuildingLinesAr.length > 0 && (
-                    <span className="max-w-full text-center text-[11px] font-bold leading-5 opacity-95">
+                    <span className="max-w-full text-center text-xs font-bold leading-5 opacity-95">
                       {visitingBuildingLinesAr.map((line, i) => (
                         <span key={i} className="block">{line}</span>
                       ))}
                     </span>
                   )}
                   {visitingView && (
-                    <span className="max-w-full text-center text-[11px] font-bold leading-5 opacity-95">
+                    <span className="max-w-full text-center text-xs font-bold leading-5 opacity-95">
                       {/* V3.802: each visit fact its own visual
                           line under 12 words (احمد law 2026-12-17). */}
                       {visitingView.linesAr.map((line, i) => (
@@ -5207,7 +5207,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           </WorldCanvas>
           </Suspense>
           <div
-            className="in-game-build-stamp pointer-events-none absolute bottom-1 left-2 z-10 text-[11px] font-semibold text-[#2B2118]/60"
+            className="in-game-build-stamp pointer-events-none absolute bottom-1 left-2 z-10 text-xs font-semibold text-[#2B2118]/60"
             dir="ltr"
           >
             إصدار {GAME_VERSION}

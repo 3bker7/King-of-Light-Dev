@@ -105,19 +105,19 @@ function GoldBody({ state }: { state: GameState }) {
       </div>
       <div className="grid grid-cols-3 gap-2 text-center mb-3">
         <div className="rounded-xl bg-[#E3F3E6] border border-[#9CD0A7] p-2">
-          <div className="text-[11px] font-bold">الوارد</div>
+          <div className="text-xs font-bold">الوارد</div>
           <div className="font-black tabular-nums-latin text-[#2D6E3B]">
             +{formatExactSilverAr(view.inSilver)}
           </div>
         </div>
         <div className="rounded-xl bg-[#FBE7E3] border border-[#E5A79B] p-2">
-          <div className="text-[11px] font-bold">الصادر</div>
+          <div className="text-xs font-bold">الصادر</div>
           <div className="font-black tabular-nums-latin text-[#9C3A2B]">
             −{formatExactSilverAr(view.outSilver)}
           </div>
         </div>
         <div className="rounded-xl bg-[#EFE2C2] border border-[#C9962E] p-2">
-          <div className="text-[11px] font-bold">خزينة الآن</div>
+          <div className="text-xs font-bold">خزينة الآن</div>
           <div className="font-black tabular-nums-latin">
             {formatExactSilverAr(view.treasurySilverNow)}
           </div>
@@ -134,7 +134,7 @@ function GoldBody({ state }: { state: GameState }) {
             >
               <span className="font-bold leading-snug">
                 {e.labelAr}
-                <span className="block text-[11px] text-[#8A7759] tabular-nums-latin">
+                <span className="block text-xs text-[#8A7759] tabular-nums-latin">
                   يوم {e.day}
                 </span>
               </span>
@@ -151,7 +151,7 @@ function GoldBody({ state }: { state: GameState }) {
       )}
       {view.memoRecentAr.length > 0 && (
         <div className="mt-3">
-          <div className="text-[11px] font-extrabold text-[#6F5C43] mb-1.5">
+          <div className="text-xs font-extrabold text-[#6F5C43] mb-1.5">
             تفسيري — لا حركة نقدية
           </div>
           <ul className="space-y-1.5">
@@ -162,7 +162,7 @@ function GoldBody({ state }: { state: GameState }) {
               >
                 <span className="font-bold leading-snug text-[#6F5C43]">
                   {e.labelAr}
-                  <span className="block text-[11px] text-[#8A7759] tabular-nums-latin">
+                  <span className="block text-xs text-[#8A7759] tabular-nums-latin">
                     يوم {e.day}
                   </span>
                 </span>
@@ -218,7 +218,7 @@ function PopulationBody({
         className="w-full min-h-11 flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-right text-[13px] font-bold"
       >
         <span>{c.name}</span>
-        <span className="text-[11px] text-[#8A7759]">
+        <span className="text-xs text-[#8A7759]">
           {citizenRegistryStatusAr(c, registeredIds, state.totalMonths, workingIds)} ·{' '}
           {citizenHousingLabelAr(c, state.cubes)}
         </span>
@@ -256,7 +256,7 @@ function PopulationBody({
                 {stat.value}
               </span>
               {stat.adviceAr && (
-                <span className="block text-[11px] font-bold text-[#14524A] leading-snug mt-1">
+                <span className="block text-xs font-bold text-[#14524A] leading-snug mt-1">
                   💡 {stat.adviceAr} اضغط يوديك لمكانها ←
                 </span>
               )}

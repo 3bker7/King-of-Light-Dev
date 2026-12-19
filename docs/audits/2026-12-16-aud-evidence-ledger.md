@@ -3068,3 +3068,9 @@ V3.1235 (world map readable text): world map player text was
 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1235, manifest 422 digest 32ce2721. No
 economy/Firebase/public change. Retest owed.
+
+V3.1236 (hud details readable text): hud details player text was
+11px in 16 places — now text-xs (12px). Guard v31236
+FAIL before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1236, manifest 422 digest a0775d51. No
+economy/Firebase/public change. Retest owed.
