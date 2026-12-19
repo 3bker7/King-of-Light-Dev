@@ -2568,3 +2568,10 @@ stamps 10px/45% on dark green unreadable ->
 incl. 60 ticks; honest-text green. Build green
 V3.1162, manifest 422 digest 85d1dfb7.
 No economy/Firebase/public change. Retest owed.
+
+V3.1163 (entry readability): upcoming boot stages
+45% and sign-in placeholders 35% too faint ->
+65%/55%. Guard v31163 4 fail before, 5/5 after
+incl. 60 ticks; honest-text green. Build green
+V3.1163, manifest 422 digest 41fe240c.
+No economy/Firebase/public change. Retest owed.

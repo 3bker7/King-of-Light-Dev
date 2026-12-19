@@ -873,7 +873,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   if (gone) return null;
 
   const inputClass =
-    'w-full rounded-xl border border-[#C9962E]/35 bg-black/30 px-4 py-3 text-base font-bold text-[#FBF3DF] outline-none transition placeholder:text-[#FBF3DF]/35 focus:border-[#F5C04E] focus:bg-black/40';
+    'w-full rounded-xl border border-[#C9962E]/35 bg-black/30 px-4 py-3 text-base font-bold text-[#FBF3DF] outline-none transition placeholder:text-[#FBF3DF]/55 focus:border-[#F5C04E] focus:bg-black/40';
 
   return (
     <div
@@ -999,7 +999,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                           ? 'text-[#FBF3DF]'
                           : isCurrent
                             ? 'scale-[1.02] text-[#FFE9A8]'
-                            : 'text-[#FBF3DF]/45'
+                            : 'text-[#FBF3DF]/65'
                       }`}
                     >
                       {stageDone ? (
