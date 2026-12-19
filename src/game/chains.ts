@@ -2364,11 +2364,20 @@ export interface ChainOperatingCondition {
 // V3.554: the seed broker must be standing — a degraded shop /
 // grand market is stopped and sells nothing (foodChannel), so it
 // cannot block the wheat farm's saved-seed fallback.
-export function hasStandingBroker(cubes: Cube[]): boolean {
+// V3.1320: staffed too — a shop with no worker sells nothing
+// (foodChannel requires a staffed slot, V3.1309), so it is no
+// broker either. Without a staffed set the standing reading
+// stays for legacy callers.
+export function hasStandingBroker(
+  cubes: Cube[],
+  staffedSlots?: ReadonlySet<string>
+): boolean {
   return cubes.some(
     (c) => c.owner === 'player' && !c.degraded &&
-      (c.themeId === 'shop' || c.themeId === 'grand_market' ||
-       c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market')
+      (((c.themeId === 'shop' || c.themeId === 'grand_market') &&
+        (!staffedSlots || staffedSlots.has(makeSlotKey(c.id, 0)))) ||
+       ((c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market') &&
+        (!staffedSlots || staffedSlots.has(makeSlotKey(c.id, 1)))))
   );
 }
 
@@ -2619,7 +2628,7 @@ export function getChainBuildingStatus(
     warehouse,
     staffed: staffedSlots.has(key),
     degraded: cube.degraded ?? false,
-    hasBroker: hasStandingBroker(cubes),
+    hasBroker: hasStandingBroker(cubes, staffedSlots),
   });
   const first = conditions[0];
   const state: ChainBuildingStateKind = first ? first.state : 'working';
@@ -3780,7 +3789,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     return value;
   };
   // V3.113 perf: broker presence cannot change inside one tick.
-  const hasBrokerOnce = hasStandingBroker(cubes);
+  const hasBrokerOnce = hasStandingBroker(cubes, staffing.staffedSlots);
   // V3.153 perf: copy-on-write cubes. The old map cloned all 144
   // cubes every chain tick although only three sites mutate a cube
   // (books, shortage stamp, progress mirror). Unchanged cubes keep

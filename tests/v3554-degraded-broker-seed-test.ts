@@ -9,15 +9,15 @@ import { createFreshGameState } from '../src/game/gameState';
 import * as chains from '../src/game/chains';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.554', parseFloat(GAME_VERSION.slice(1)) >= 3.554, GAME_VERSION);
+ok('version >=V3.554', Number(GAME_VERSION.split('.')[1]) >= 554, GAME_VERSION);
 
 const src = readFileSync(new URL('../src/game/chains.ts', import.meta.url), 'utf8');
 ok('broker definition excludes degraded',
   /hasStandingBroker[\s\S]{0,400}!c\.degraded/.test(src));
 ok('tick reads standing-broker definition',
-  src.includes('hasBrokerOnce = hasStandingBroker(cubes)'));
+  src.includes('hasBrokerOnce = hasStandingBroker(cubes, staffing.staffedSlots)'));
 ok('panel status passes hasBroker like the tick',
-  /getChainOperatingConditions\(\{[^}]*hasBroker: hasStandingBroker\(cubes\)/.test(src));
+  /getChainOperatingConditions\(\{[^}]*hasBroker: hasStandingBroker\(cubes, staffedSlots\)/.test(src));
 
 const base = createFreshGameState();
 const withTheme = (themeId: string, degraded: boolean) =>

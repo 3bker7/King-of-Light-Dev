@@ -3497,3 +3497,11 @@ arms the school with declared cost, a teacherless or stopped
 school is opened not replaced, level 1 locked falls to goals.
 Guard v31319 5 FAIL before, 8/8 after incl. 60 ticks;
 honest-text green. No economy numbers/Firebase/public.
+
+V3.1320 seed broker needs staff: an unstaffed shop/grand market
+sells nothing yet counted as the standing seed broker, blocking
+the wheat farm's saved-seed fallback and stalling sowing with
+saved wheat in the farm store; staffed slot now required in the
+tick and the building panel, same law as V3.554/V3.1309. Guard
+v31320 4 FAIL before, green after incl. 60 ticks; honest-text
+green. No economy numbers/Firebase/public.
