@@ -324,7 +324,7 @@ export function MarketOverlay({
                     <button
                       type="button"
                       onClick={onClearSellerFilter}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E6F2EF] border border-[#8CC3B8] text-[#14524A] text-[11px] font-extrabold"
+                      className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E6F2EF] border border-[#8CC3B8] text-[#14524A] text-[11px] font-extrabold"
                     >
                       <span>البائع: {filteredSellerName}</span>
                       <X className="w-3 h-3" />

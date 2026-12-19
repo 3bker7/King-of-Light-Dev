@@ -1966,7 +1966,7 @@ export function Inspector({
                   <button
                     type="button"
                     onClick={onOpenBank}
-                    className="col-span-2 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#FAF2DC] hover:bg-[#F2E5C4] border border-[#C9962E] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                    className="col-span-2 min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#FAF2DC] hover:bg-[#F2E5C4] border border-[#C9962E] text-[11px] font-extrabold text-[#2B2118] transition-colors"
                   >
                     <span className="flex items-center gap-1.5 min-w-0 truncate">
                       <Landmark className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
@@ -1981,7 +1981,7 @@ export function Inspector({
                   <button
                     type="button"
                     onClick={() => onOpenAdvisor()}
-                    className="col-span-2 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                    className="col-span-2 min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
                   >
                     <span className="flex items-center gap-1.5 min-w-0 truncate">
                       <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B] shrink-0" />

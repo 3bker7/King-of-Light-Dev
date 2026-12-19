@@ -1605,7 +1605,7 @@ export function AdvisorOverlay({
                             <button
                               type="button"
                               onClick={() => onSetFaxStatus(fax.id, 'read')}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#4F3F2B] text-[10px] font-extrabold transition-colors"
+                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#4F3F2B] text-[10px] font-extrabold transition-colors"
                             >
                               تحديد كمقروء
                             </button>
@@ -1615,7 +1615,7 @@ export function AdvisorOverlay({
                             <button
                               type="button"
                               onClick={() => onSetFaxStatus(fax.id, 'dismissed')}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#E7D8B4] text-[#6F5C43] text-[10px] font-extrabold transition-colors"
+                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#E7D8B4] text-[#6F5C43] text-[10px] font-extrabold transition-colors"
                             >
                               إغلاق
                             </button>

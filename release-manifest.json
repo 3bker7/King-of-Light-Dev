@@ -1,6 +1,6 @@
 {
- "version": "V3.1108",
- "digest": "72a514794c77190811a7946f6a47cc6e33603878a99a7850241284a85cb81419",
+ "version": "V3.1109",
+ "digest": "8df841d035f46d6df5787b0c27ff439aced08b3f3ea15da983a646463044eb96",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "84b238984cf7cf55a191191294dfaaea79cbe641deae786cc909bf53d84f4eee"
+   "sha256": "9f5e0af4b2f1d92d40f69df06502db996bcd05656aa306d6bcda39ba2079415c"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "9c6c2512cff6f4c92e5e6a99fd0dc7cdc51547abd6ed7206153e177b4ad37afd"
+   "sha256": "f084337b2afe1675fc0426360cf47e107da842fe0578a634fe8ad4dcae2138e7"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "2ccee5f438dfd4a6c611f95a34c50e981a09c411d16d5715c0ca4cf6642e402a"
+   "sha256": "49042550a559a7ce5463d27bdcce43b8594ab9de7d5662269bbdc2a3e23d37c2"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "442d3f3a764c930b5c9675f8260741c2015410ec3ad50c4c40889099e50a3a4b"
+   "sha256": "9a765c7eaf2373dafb495367efc3b74d08a08d341258f03bbbb090ae1a2bf14a"
   },
   {
    "path": "src/game/visas.ts",
