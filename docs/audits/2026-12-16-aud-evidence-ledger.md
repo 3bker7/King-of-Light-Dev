@@ -2390,3 +2390,9 @@ Guard v31137 fail before, green after incl. 60 ticks;
 honest-text green. Build green V3.1137, manifest
 422 digest 021688b0. No economy/
 Firebase/public change. Retest owed.
+
+V3.1138 (app-banner touch): first-step and level-notice
+banner buttons ->44px. Guard v31138 fail before, green
+after incl. 60 ticks; honest-text green. Build green
+V3.1138, manifest 422. No economy/Firebase/public change.
+Retest owed.

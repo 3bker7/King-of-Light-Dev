@@ -4708,7 +4708,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             <button
               type="button"
               onClick={() => { setDismissedFirstStepId(step.id); handleExecuteRemedy(step.action); }}
-              className="px-3.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] text-[#2B2118] text-xs font-extrabold shadow-sm transition-colors"
+              className="min-h-11 px-3.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] text-[#2B2118] text-xs font-extrabold shadow-sm transition-colors"
             >
               {step.buttonAr}
             </button>
@@ -4716,7 +4716,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               type="button"
               aria-label="إغلاق التوجيه"
               onClick={() => setDismissedFirstStepId(step.id)}
-              className="px-2 py-1 rounded-lg text-white/80 hover:text-white text-xs font-extrabold"
+              className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-white/80 hover:text-white text-xs font-extrabold"
             >
               ✕
             </button>
@@ -4760,7 +4760,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             <button
               type="button"
               onClick={() => setShowLevel2Modal(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] text-[#2B2118] text-xs font-extrabold shadow-sm transition-colors"
+              className="min-h-11 flex items-center gap-1.5 px-3.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] text-[#2B2118] text-xs font-extrabold shadow-sm transition-colors"
             >
               <Award className="w-3.5 h-3.5" />
               <span>{STRINGS.level2ReadyBanner}</span>
@@ -4770,7 +4770,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             <button
               type="button"
               onClick={() => setShowLevel3Modal(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] text-[#2B2118] text-xs font-extrabold shadow-sm transition-colors"
+              className="min-h-11 flex items-center gap-1.5 px-3.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] text-[#2B2118] text-xs font-extrabold shadow-sm transition-colors"
             >
               <Award className="w-3.5 h-3.5" />
               <span>{STRINGS.level3ReadyBanner}</span>
