@@ -1,6 +1,6 @@
 {
- "version": "V3.1028",
- "digest": "612e0cc97694474ce5c2b77c8fa86bb96b023123381856857ca9184362b5a4e5",
+ "version": "V3.1029",
+ "digest": "775c6d1a9bd3e1a3fbf73148b1d54a4e689b48d89415013c4c672d8853ce7ae3",
  "files": [
   {
    "path": "index.html",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "1630f5e3e3ecdda27f9bf93fcbcf1965cf0ac498cff01599ecf53a433b23a2e4"
+   "sha256": "342d148bd5f6f55f33a5176cd9cac9be282d0282e4db809adbaaf71336c2d3fb"
   },
   {
    "path": "src/game/aging.ts",
@@ -868,7 +868,7 @@
   },
   {
    "path": "src/game/diamondBalance.ts",
-   "sha256": "9e08ba67d667fe659e019dfa331f2b42a5925236802894d8c70fe4016b618f13"
+   "sha256": "c023c4ba7ee48ae6dddb9972a79c36d43cacaaa0cd3c537b38539038a15fdb11"
   },
   {
    "path": "src/game/economy.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "576eec5313ea95e62252b8d49522de4dc14ec39a465d1984bd1b915a250c4176"
+   "sha256": "96950f2f6b8bce60dd75bcd0024cbde9a4a35ece43c4c86ba91c695425be2f19"
   },
   {
    "path": "src/game/visas.ts",

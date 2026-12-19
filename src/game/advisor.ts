@@ -1459,8 +1459,8 @@ export function computeAdvisorBriefing(
       severity: 'medium',
       textAr:
         housingQueue.length >= 15
-          ? `أسر بلا بيوت: ${housingQueue.length} أسرة تنتظر سكناً منذ شهور`
-          : `طابور الإسكان وصل ${housingQueue.length} أسرة`,
+          ? `أسر بلا بيوت: ${housingQueue.length} أسرة تنتظر سكناً منذ شهور، ومفيش معاد مضمون للسكن`
+          : `طابور الإسكان وصل ${housingQueue.length} أسرة، ومفيش معاد مضمون للسكن`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
   }
@@ -2446,8 +2446,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       severity: housingQueue.length >= 5 ? 'high' : 'medium',
       textAr:
         oldestWaiting > 0
-          ? `إسكان: ${housingQueue.length} أسرة؛ أقدم انتظار ${oldestWaiting} شهر.`
-          : `طابور الإسكان: ${housingQueue.length} أسرة تنتظر — ابنِ بيوتًا تكفيهم`,
+          ? `إسكان: ${housingQueue.length} أسرة؛ أقدم انتظار ${oldestWaiting} شهر، ومفيش معاد مضمون للسكن.`
+          : `طابور الإسكان: ${housingQueue.length} أسرة تنتظر — ابنِ بيوتًا تكفيهم، ومفيش معاد مضمون للسكن`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
   }

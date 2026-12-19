@@ -1630,3 +1630,17 @@ detailed numbers remain in the exported measurement file.
 New-game line shortened under 12 words. Guard v31028 (12 fail
 before incl. version stamp, green after 17/17). No economy
 numbers changed, no Firebase publishing.
+V3.1029 (AUD-11): monthly/login and registry/housing/skill
+re-verified by execution — monthly completion pays nothing by
+itself and only readies the goal, the press pays the grant
+(5 coins + 45 gold/citizen) at zero treasury cost, login
+recording is on the device and not official presence
+confirmation; deceased monthsWorked is always written 0 and
+never displayed, housing has no guaranteed date, practice
+skill does not change the hiring score. Face defects fixed:
+diamond-store goal lines read as bare equalities with no
+claim-press limit beside them, now «عند الاستلام»; advisor
+housing-queue lines showed queue/wait with no
+no-guaranteed-date declaration beside them, now declared.
+Guard v31029 (5 fail before incl. version stamp, green after
+17/17). No economy numbers changed, no Firebase publishing.
