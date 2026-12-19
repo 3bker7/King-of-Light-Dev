@@ -293,7 +293,7 @@ export function acceptDecision(args: {
 }): AcceptDecision {
   const zero: StorageCapacity = { weightGrams: 0, volumeMl: 0 };
   if (!args || typeof args !== 'object') {
-    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'طلب قبول غير صالح — مرفوض' };
+    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'طلب الاستلام مش مفهوم — اترفض' };
   }
   if (!args.reserved || typeof args.reserved !== 'object' || Array.isArray(args.reserved)) {
     return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'سعة مكان الوصول مش معروفة —\nلازم تتأكد قبل إرسال الشحنة' };
@@ -407,7 +407,7 @@ export function resolveLinkedShops(
   }
   const pool = shops.filter(s => isValidStorageFacility(s) && s.kind === 'shop');
   if (!Array.isArray(explicitKeys) || !explicitKeys.every(k => typeof k === 'string')) {
-    return { shops: [], rejectedAr: ['قائمة محلات المالك (ownerShopIds/storageLinks) غير معلنة — حذفها\nلا يوسّع الشبكة؛ أعلنها صراحة ولو فارغة'] };
+    return { shops: [], rejectedAr: ['قائمة محلات صاحب المخزن مش معروفة —\nلازم تتحدد قبل التوزيع'] };
   }
   const byKey = new Map(pool.map(s => [s.key, s]));
   const out: StorageFacility[] = [];
@@ -434,7 +434,7 @@ export function authorizeStorageUse(args: {
 }): { allowed: boolean; mode: StorageUseMode; reasonAr: string } {
   const { actorOwner, facility, tick, agreement } = args;
   if (!isValidStorageFacility(facility) || !isOwnerSeat(actorOwner) || !Number.isFinite(tick)) {
-    return { allowed: false, mode: 'denied', reasonAr: 'طلب استخدام تخزين غير صالح (منشأة/مالك/وقت) — مرفوض' };
+    return { allowed: false, mode: 'denied', reasonAr: 'طلب استخدام المخزن مش مفهوم — اترفض' };
   }
   if (actorOwner === facility.owner) {
     return { allowed: true, mode: 'internal', reasonAr: 'استخدام داخلي لمالك واحد' };
@@ -947,7 +947,7 @@ export function validateShipment(
   const bad = (reasonAr: string) => ({ ok: false, reasonAr });
   if (!s || typeof s !== 'object' || Array.isArray(s)) return bad('شحنة غير صالحة — مرفوضة');
   if (!carrier || typeof carrier !== 'object' || Array.isArray(carrier)) {
-    return bad('حامل الشحنة غير معلن — حذف الحامل لا\nيتجاوز فحص سعة الوزن/الحجم');
+    return bad('اللي هيشيل الشحنة مش معروف —\nلازم يتحدد قبل ما تتحرك');
   }
   if (typeof carrier.carrierId !== 'string' || !carrier.carrierId || !isOwnerSeat(carrier.owner)
     || !Number.isFinite(carrier.maxWeightGrams) || carrier.maxWeightGrams <= 0
@@ -1156,7 +1156,7 @@ export class ShipmentLedger {
     if (!isValidStorageFacility(returnDestination)
       || returnDestination.key !== r.fromKey
       || returnDestination.owner !== r.ownerBefore) {
-      return { ok: false, state: r.state, reasonAr: 'وجهة العودة غير معلنة أو ليست منشأة المرسل\nالمالك — الحمل يبقى مع الحامل، لا عودة\nوهمية' };
+      return { ok: false, state: r.state, reasonAr: 'مكان الرجوع مش معروف أو مش بتاع\nالمرسل — الحمل يفضل مع اللي شايله' };
     }
     const othersIncoming = this.incomingReservedFor(r.fromKey, r.id);
     const accept = acceptDecision({

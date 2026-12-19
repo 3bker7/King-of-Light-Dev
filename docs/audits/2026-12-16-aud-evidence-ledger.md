@@ -2814,3 +2814,10 @@ conversations and investment lines said «مطابقة/فحص» — now plain
 words. Guard v31199 7 FAIL before, 8/8 after incl. 60 ticks;
 honest-text green. Build green V3.1199. No economy/Firebase/
 public change. Retest owed.
+
+V3.1200 (plain storage face 2): storage refusal reasons carried
+raw field names and «غير معلن/غير صالح» jargon — now plain
+«مش معروف/مش مفهوم» lines, each under 12 words. Guard v31200
+6 FAIL before, 7/7 after incl. 60 ticks; honest-text green.
+Build green V3.1200. No economy/Firebase/public change.
+Retest owed.
