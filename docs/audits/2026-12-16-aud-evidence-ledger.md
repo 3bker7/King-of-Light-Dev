@@ -3362,3 +3362,9 @@ V3.1295 advisor compact tabs: tabs row and body padding slimmer
 on phone, 44px touch kept, first step/salary unchanged. Guard
 v31295 5 FAIL before, green after incl. 60 ticks; honest-text
 green. No economy/Firebase/public.
+
+V3.1296 mosque pray animation: mosque break dwell fell through
+to 0.02rad idle sway, a statue at prayer. Pray pose folds arms
+standing then slow bow and rise, feet planted. Guard v31296
+6 FAIL before, 8/8 after incl. 60 ticks; honest-text 36/36.
+No economy/Firebase/public.

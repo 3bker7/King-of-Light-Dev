@@ -20,6 +20,7 @@ export type CitizenAction =
   | 'play' // child hopping, reaching and stepping (V3.1291)
   | 'eat' // restaurant/cafe: hand to mouth in turns (V3.1293)
   | 'watch' // theater: lean, turn, clap (V3.1293)
+  | 'pray' // mosque: folded arms standing, slow bow (V3.1296)
   | 'rest'; // outdoor rest/wait: weight shift and breathing
 
 export interface ActionPose {
@@ -196,6 +197,27 @@ export function actionPose(action: CitizenAction, phase: number): ActionPose {
         bodyX: 0.1 + clap * 0.12,
         bodyZ: Math.sin(phase * 0.7) * 0.09,
         bob: clap * 0.03,
+      };
+    }
+    case 'pray': {
+      // At the mosque: stands with arms folded on the chest,
+      // then bows slowly with hands toward the knees and rises
+      // again. Feet planted, no sway — calm and plainly alive.
+      const t = (((phase % TAU) + TAU) % TAU) / TAU;
+      const bow = t < 0.45
+        ? 0
+        : t < 0.65
+          ? Math.sin(((t - 0.45) / 0.2) * Math.PI * 0.5)
+          : t < 0.8
+            ? 1
+            : Math.cos(((t - 0.8) / 0.2) * Math.PI * 0.5);
+      return {
+        armR: -0.62 + bow * 0.47,
+        armL: -0.58 + bow * 0.43,
+        legL: 0.04, legR: -0.03,
+        bodyX: 0.05 + bow * 0.68,
+        bodyZ: 0,
+        bob: -bow * 0.012,
       };
     }
     case 'rest': {

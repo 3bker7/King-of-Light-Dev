@@ -7816,6 +7816,21 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.bodyPivot.rotation.z = playPose.bodyZ;
             a.bodyPivot.position.y = playPose.bob;
           } else if (
+            a.state === 'ON_BREAK' && a.group.visible && !a.insideBuilding &&
+            a.activeBreakSpot?.themeId === 'mosque'
+          ) {
+            // V3.1296: prayer is an action — folded arms standing,
+            // a slow bow and rise; the mosque dwell was a statue.
+            a.workPhase += dt * 1.1;
+            const prayPose = actionPose('pray', a.workPhase + a.id);
+            a.limbs.armL.rotation.x = prayPose.armL;
+            a.limbs.armR.rotation.x = prayPose.armR;
+            a.limbs.legL.rotation.x = prayPose.legL;
+            a.limbs.legR.rotation.x = prayPose.legR;
+            a.bodyPivot.rotation.x = prayPose.bodyX + a.stoop;
+            a.bodyPivot.rotation.z = prayPose.bodyZ;
+            a.bodyPivot.position.y = prayPose.bob;
+          } else if (
             a.group.visible && !a.insideBuilding &&
             (a.state === 'WAITING' || a.state === 'PATROL' ||
               a.state === 'GATHERING' || a.state === 'AT_HOME' ||
@@ -7849,6 +7864,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 a.activeBreakSpot?.themeId === 'restaurant' ||
                 a.activeBreakSpot?.themeId === 'cafe' ||
                 a.activeBreakSpot?.themeId === 'theater' ||
+                a.activeBreakSpot?.themeId === 'mosque' ||
                 a.activeBreakSpot?.themeId === 'garden' ||
                 a.activeBreakSpot?.themeId === 'palace')) ||
             a.state === 'PLAYING' || a.state === 'WAITING' ||
