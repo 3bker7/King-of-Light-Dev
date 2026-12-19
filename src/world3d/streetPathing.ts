@@ -1,6 +1,8 @@
 import { GRID_SIZE, THEMES } from '../game/constants';
 import {
-  bridgeCells, validateBridge, type Bridge, type BridgeKind,
+  BRIDGE_DECK_WIDTH, bridgeCells, bridgeConnection,
+  bridgeDeckAtGeometry, bridgeStepLawful, validateBridge,
+  type Bridge, type BridgeKind,
 } from '../game/bridges';
 import type { Cube, SlotIndex, ThemeId } from '../game/types';
 import {
@@ -74,10 +76,8 @@ export interface StreetGrid {
   } | undefined>;
 }
 
-/** Deck widths = the drawn mesh widths (WorldEngine.makeBridgeMesh). */
-export const BRIDGE_DECK_WIDTH: Record<BridgeKind, number> = {
-  wooden: 3.2, stone: 4.6,
-};
+/** Deck widths: single source in game/bridges (mesh + strip law). */
+export { BRIDGE_DECK_WIDTH };
 /** Bodies allowed on one deck at once; the rest queue at the bank. */
 export const BRIDGE_DECK_CAPACITY: Record<BridgeKind, number> = {
   wooden: 2, stone: 4,
@@ -507,20 +507,52 @@ export function buildStreetGrid(
         // strip itself is the corridor (centre span = deck width
         // minus two body radii — two abreast on wood and stone).
         const halfW = BRIDGE_DECK_WIDTH[deck.kind] / 2;
-        if (deck.dir === 'E') {
-          obstacleRects.push(
-            { minX: cc.x - CELL_SIZE / 2 - pad, maxX: cc.x + CELL_SIZE / 2 + pad,
-              minZ: cc.z - CELL_SIZE / 2 - pad, maxZ: cc.z - halfW + pad },
-            { minX: cc.x - CELL_SIZE / 2 - pad, maxX: cc.x + CELL_SIZE / 2 + pad,
-              minZ: cc.z + halfW - pad, maxZ: cc.z + CELL_SIZE / 2 + pad },
-          );
-        } else {
-          obstacleRects.push(
-            { minX: cc.x - CELL_SIZE / 2 - pad, maxX: cc.x - halfW + pad,
-              minZ: cc.z - CELL_SIZE / 2 - pad, maxZ: cc.z + CELL_SIZE / 2 + pad },
-            { minX: cc.x + halfW - pad, maxX: cc.x + CELL_SIZE / 2 + pad,
-              minZ: cc.z - CELL_SIZE / 2 - pad, maxZ: cc.z + CELL_SIZE / 2 + pad },
-          );
+        // V3.1056: a perpendicular junction apron crosses the
+        // water beside this deck — split that side's obstacle
+        // rect around the apron corridor, never across it.
+        const sideBridge = acceptedBridges.find(
+          (b) => b.id === deck.bridgeId);
+        const gaps = sideBridge ? acceptedBridges.flatMap((other) => {
+          const conn = bridgeConnection(sideBridge, other);
+          return conn?.kind === 'end-to-side'
+            && conn.sideBridgeId === sideBridge.id
+            && conn.junctionCell?.r === c.row
+            && conn.junctionCell?.c === c.col
+            ? [{ other, conn }] : [];
+        }) : [];
+        for (const sideSign of [-1, 1] as const) {
+          const latMin = sideSign < 0
+            ? -CELL_SIZE / 2 - pad : halfW - pad;
+          const latMax = sideSign < 0
+            ? -halfW + pad : CELL_SIZE / 2 + pad;
+          const gap = gaps.find(({ other }) => {
+            const cells = bridgeCells(other);
+            const conn = bridgeConnection(sideBridge!, other)!;
+            const endCell = conn.end === 'start'
+              ? cells[0] : cells[cells.length - 1];
+            const sign = deck.dir === 'E'
+              ? Math.sign(endCell.r - c.row)
+              : Math.sign(endCell.c - c.col);
+            return sign === sideSign;
+          });
+          // Axis intervals (relative to cell centre) left solid.
+          let intervals: Array<[number, number]> =
+            [[-CELL_SIZE / 2 - pad, CELL_SIZE / 2 + pad]];
+          if (gap) {
+            const gapHalf = BRIDGE_DECK_WIDTH[gap.other.kind] / 2 - pad;
+            intervals = [
+              [-CELL_SIZE / 2 - pad, -gapHalf],
+              [gapHalf, CELL_SIZE / 2 + pad],
+            ];
+          }
+          for (const [a0, a1] of intervals) {
+            if (a1 <= a0) continue;
+            obstacleRects.push(deck.dir === 'E'
+              ? { minX: cc.x + a0, maxX: cc.x + a1,
+                  minZ: cc.z + latMin, maxZ: cc.z + latMax }
+              : { minX: cc.x + latMin, maxX: cc.x + latMax,
+                  minZ: cc.z + a0, maxZ: cc.z + a1 });
+          }
         }
       } else {
         obstacleRects.push({
@@ -625,29 +657,28 @@ export function isCellWalkable(
 }
 
 /**
- * V3.84: is this point ON a bridge deck strip (body fully on the
- * deck: centre within half-width minus body radius of the deck
- * centreline)? The sea beside the deck in the same cell is not.
+ * V3.84/V3.1056: is this point ON a real bridge deck surface —
+ * main deck, junction apron or wood/stone transition flare —
+ * with the body fully on it (lateral inset = body radius)? The
+ * sea beside the deck in the same cell is not deck. Geometry is
+ * the ONE definition in game/bridges (abstract cell centres at
+ * col*10/row*10; world centres are offset by -55).
  */
 export function isPointOnBridgeDeck(
   grid: StreetGrid, x: number, z: number,
 ): boolean {
-  const cell = worldToCell(x, z);
-  if (!cell) return false;
-  const deck = grid.bridgeDeckByCell?.[cell.id];
-  if (!deck) return false;
-  const cc = cellToWorldCenter(cell.row, cell.col);
-  const lateral = deck.dir === 'E' ? Math.abs(z - cc.z) : Math.abs(x - cc.x);
-  return lateral <= BRIDGE_DECK_WIDTH[deck.kind] / 2 - CITIZEN_BODY_RADIUS;
+  return bridgeDeckAtPoint(grid, x, z) !== undefined;
 }
 
 /** Deck identity at a point, or undefined off-deck. */
 export function bridgeDeckAtPoint(
   grid: StreetGrid, x: number, z: number,
 ): { bridgeId: number; kind: BridgeKind; dir: 'E' | 'S' } | undefined {
-  const cell = worldToCell(x, z);
-  if (!cell || !isPointOnBridgeDeck(grid, x, z)) return undefined;
-  return grid.bridgeDeckByCell?.[cell.id];
+  const bridge = bridgeDeckAtGeometry(
+    grid.bridges ?? [], x + 55, z + 55, CITIZEN_BODY_RADIUS);
+  return bridge
+    ? { bridgeId: bridge.id, kind: bridge.kind, dir: bridge.dir }
+    : undefined;
 }
 
 /**
@@ -658,10 +689,9 @@ export function bridgeDeckAtPoint(
 export function isPointOverWaterForGrid(
   grid: StreetGrid, x: number, z: number,
 ): boolean {
+  if (isPointOnBridgeDeck(grid, x, z)) return false;
   const cell = worldToCell(x, z);
-  if (cell && grid.bridgeDeckCells?.[cell.id] === 1) {
-    return !isPointOnBridgeDeck(grid, x, z);
-  }
+  if (cell && grid.bridgeDeckCells?.[cell.id] === 1) return true;
   return isPointOverWater(x, z, grid.seaCoords);
 }
 
@@ -1606,6 +1636,12 @@ export function computeStreetPath(
 
   const heuristic = (r: number, c: number) =>
     destCell ? Math.abs(r - destCell.row) + Math.abs(c - destCell.col) : 0;
+  // V3.1056 deck step law (same definition as planCellRoute):
+  // no side entry/exit of a sea deck, no side-to-side step
+  // between parallel decks; junction transfer is lawful.
+  const seaSet = new Set(grid.cubes
+    .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
+    .map((c) => `${c.row},${c.col}`));
 
   // Open-area preference (owner: «يمشوا في مناطق الفارغه»): a cell
   // hugging buildings/fields/water, a pinch cell, or a cell with
@@ -1694,6 +1730,8 @@ export function computeStreetPath(
         const nr = cr + CARDINAL_DIRS[d][0];
         const nc = cc + CARDINAL_DIRS[d][1];
         if (!isCellWalkable(grid, nr, nc)) continue;
+        if (!bridgeStepLawful(seaSet, grid.bridges ?? [],
+          { r: cr, c: cc }, { r: nr, c: nc })) continue;
         const nIdx = nr * GRID_SIZE + nc;
         if (closed[nIdx]) continue;
         // Farm law: never expand into a field cell that is not the

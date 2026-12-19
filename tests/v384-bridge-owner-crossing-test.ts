@@ -87,11 +87,11 @@ const deckWp = laned.find((w) => Math.abs(w.x - deck.x) < 2.5);
 check('lane offset keeps deck waypoint on deck strip',
   !!deckWp && isPointOnBridgeDeck(grid, deckWp.x, deckWp.z),
   JSON.stringify(deckWp));
-// Forged bridge over land/building opens nothing.
+// Any-terrain law: a bridge standing on dry land is a real deck.
 const forged = buildStreetGrid(cubes as never, seaCoords,
   [{ id: 9, kind: 'wooden', row: 5, col: 3, dir: 'E' }]);
-check('forged bridge over land creates no deck',
-  !isPointOnBridgeDeck(forged, west.x, west.z));
+check('bridge over dry land is a real deck (any terrain)',
+  isPointOnBridgeDeck(forged, west.x, west.z));
 
 // --- No bridge: sealed = unreachable, never sea ---
 const gridNo = buildStreetGrid(cubes as never, seaCoords, []);

@@ -87,7 +87,7 @@ check('joint pier drawn once across the pair',
 // Preview names the connection; direction aligns with neighbour.
 const verdict = bridgeAtCell(cubes, [seg(1, 3)], 'wooden', 5, 4);
 check('preview names the merge before building',
-  verdict.ok && verdict.messageAr.includes('هيتصل بالكوبري المجاور')
+  verdict.ok && verdict.messageAr.includes('هيكل واحد')
   && (verdict.joinsBridgeIds ?? []).includes(1), verdict.messageAr);
 const south: Bridge = { id: 1, kind: 'wooden', row: 3, col: 4, dir: 'S' };
 const aligned = bridgeAtCell(cubes, [south], 'wooden', 4, 4);

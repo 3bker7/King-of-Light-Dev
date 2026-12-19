@@ -6,7 +6,8 @@ import {
   type NeighbourDoorstep, type NeighbourWalker, type NeighbourRoutePlanner,
 } from './neighbourPeopleWalk';
 import {
-  BRIDGE_DEFS, bridgeAtCell, bridgeCells, bridgeDeckPlan, isSeaCube, validBridgeCells,
+  BRIDGE_DEFS, bridgeAtCell, bridgeCells, bridgeDeckPlan,
+  bridgeDeckWidthAt, isSeaCube, validBridgeCells,
   type Bridge, type BridgeKind,
 } from '../game/bridges';
 import { shouldRenderFrame } from './renderThrottle';
@@ -1720,12 +1721,18 @@ export class WorldEngine {
   // plots of border in world logic; compressed here to the terrain
   // edge so neighbours read at a glance without heavy geometry).
 
-  /** V3.53/V3.394: bridge deck on any terrain — wooden (1 cell)
-   * or wider stone (2 cells). Adjacent segments merge as one
-   * structure (bridgeDeckPlan): joined ends meet exactly at the
-   * cell boundary with continuous deck/rails and one shared
-   * joint post+pier; free ends keep a 2.5-unit abutment. Deck
-   * top y=0.42 so people read as ON the bridge. */
+  /** V3.53/V3.394/V3.1056: bridge deck on any terrain — wooden
+   * (1 cell) or wider stone (2 cells). Connected segments merge
+   * as one structure under the ONE connection definition
+   * (bridgeDeckPlan): end-to-end decks meet exactly at the cell
+   * boundary with one shared joint post+pier; a perpendicular
+   * junction apron reaches the side deck's edge where its rail
+   * opens a gap; a wood/stone joint flares the narrow deck
+   * gradually to the wide width. Free ends keep a 2.5-unit
+   * abutment. Deck top y=0.42 so people read as ON the bridge.
+   * Local +x runs start->end; for S segments rotation -PI/2 maps
+   * it north->south and local +z to world west, so world lateral
+   * sides flip sign in local space. */
   private makeBridgeMesh(bridge: Bridge, bridges: Bridge[]): THREE.Group {
     const g = new THREE.Group();
     const cells = bridgeCells(bridge);
@@ -1733,24 +1740,98 @@ export class WorldEngine {
     const last = cellToWorldCenter(cells[cells.length - 1].r, cells[cells.length - 1].c);
     const cx = (first.x + last.x) / 2, cz = (first.z + last.z) / 2;
     const plan = bridgeDeckPlan(bridge, bridges);
-    const width = bridge.kind === 'stone' ? 4.6 : 3.2;
+    const width = plan.width;
     const deckMat = new THREE.MeshBasicMaterial({
-      color: bridge.kind === 'stone' ? 0xb8a888 : 0x9a6b3f });
+      color: bridge.kind === 'stone' ? 0xb8a888 : 0x9a6b3f,
+      side: THREE.DoubleSide });
     const railMat = new THREE.MeshBasicMaterial({
       color: bridge.kind === 'stone' ? 0x8d7c5c : 0x6e4a26 });
     const deck = new THREE.Mesh(
       new THREE.BoxGeometry(plan.length, 0.5, width), deckMat);
     deck.position.set(plan.centerOffset, 0.17, 0);
     g.add(deck);
-    for (const side of [-1, 1]) {
-      const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(plan.length, 0.28, 0.28), railMat);
-      rail.position.set(plan.centerOffset, 1.15, side * (width / 2 - 0.14));
-      g.add(rail);
+    const axisStart = plan.centerOffset - plan.length / 2;
+    const axisEnd = plan.centerOffset + plan.length / 2;
+    const half = BRIDGE_DEFS[bridge.kind].span * 5;
+    // Transition flares: triangular wedges beside the narrow deck
+    // widening it to the wide deck's width at the joint.
+    for (const t of plan.transitions) {
+      const joint = t.end === 'end' ? half : -half;
+      const inward = joint + (t.end === 'end' ? -t.length : t.length);
+      for (const side of [-1, 1]) {
+        const a: [number, number] = [joint, side * t.fromWidth / 2];
+        const b: [number, number] = [joint, side * t.toWidth / 2];
+        const c: [number, number] = [inward, side * t.fromWidth / 2];
+        const y0 = -0.08, y1 = 0.42;
+        const tri = (pts: Array<[number, number, number]>) =>
+          pts.flatMap(([x, y, z]) => [x, y, z]);
+        const positions = new Float32Array([
+          ...tri([[a[0], y1, a[1]], [b[0], y1, b[1]], [c[0], y1, c[1]]]),
+          ...tri([[a[0], y0, a[1]], [c[0], y0, c[1]], [b[0], y0, b[1]]]),
+          ...tri([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]]]),
+          ...tri([[a[0], y0, a[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]]),
+          ...tri([[b[0], y0, b[1]], [c[0], y0, c[1]], [c[0], y1, c[1]]]),
+          ...tri([[b[0], y0, b[1]], [c[0], y1, c[1]], [b[0], y1, b[1]]]),
+          ...tri([[c[0], y0, c[1]], [a[0], y0, a[1]], [a[0], y1, a[1]]]),
+          ...tri([[c[0], y0, c[1]], [a[0], y1, a[1]], [c[0], y1, c[1]]]),
+        ]);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position',
+          new THREE.BufferAttribute(positions, 3));
+        geo.computeVertexNormals();
+        g.add(new THREE.Mesh(geo, deckMat));
+        // Diagonal rail following the flare edge.
+        const dx = joint - inward;
+        const dz = side * (t.toWidth - t.fromWidth) / 2;
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(Math.hypot(dx, dz), 0.28, 0.28), railMat);
+        rail.position.set((joint + inward) / 2, 1.15,
+          side * ((t.fromWidth + t.toWidth) / 4 - 0.14));
+        rail.rotation.y = -Math.atan2(dz, dx);
+        g.add(rail);
+      }
+    }
+    for (const side of [-1, 1] as const) {
+      // Rail intervals: full length minus junction gaps on this
+      // world side minus transition zones (diagonal rail there).
+      const worldSide = bridge.dir === 'S' ? -side : side;
+      let intervals: Array<[number, number]> = [[axisStart, axisEnd]];
+      const cut = (lo: number, hi: number) => {
+        intervals = intervals.flatMap(([a, b]) => {
+          if (hi <= a || lo >= b) return [[a, b] as [number, number]];
+          const out: Array<[number, number]> = [];
+          if (lo > a) out.push([a, lo]);
+          if (hi < b) out.push([hi, b]);
+          return out;
+        });
+      };
+      for (const gap of plan.railGaps) {
+        if (gap.side === worldSide) {
+          cut(gap.centerOffset - gap.width / 2,
+            gap.centerOffset + gap.width / 2);
+        }
+      }
+      for (const t of plan.transitions) {
+        const joint = t.end === 'end' ? half : -half;
+        const inward = joint + (t.end === 'end' ? -t.length : t.length);
+        cut(Math.min(joint, inward), Math.max(joint, inward));
+      }
+      for (const [a, b] of intervals) {
+        if (b - a < 0.05) continue;
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(b - a, 0.28, 0.28), railMat);
+        rail.position.set((a + b) / 2, 1.15, side * (width / 2 - 0.14));
+        g.add(rail);
+      }
       for (const x of plan.postOffsets) {
+        const inGap = plan.railGaps.some((gap) =>
+          gap.side === worldSide
+          && Math.abs(x - gap.centerOffset) < gap.width / 2);
+        if (inGap) continue;
         const post = new THREE.Mesh(
           new THREE.BoxGeometry(0.3, 1.15, 0.3), railMat);
-        post.position.set(x, 0.6, side * (width / 2 - 0.14));
+        post.position.set(x, 0.6,
+          side * (bridgeDeckWidthAt(plan, x) / 2 - 0.14));
         g.add(post);
       }
     }
@@ -1763,7 +1844,7 @@ export class WorldEngine {
       }
     }
     g.position.set(cx, 0, cz);
-    if (bridge.dir === 'S') g.rotation.y = Math.PI / 2;
+    if (bridge.dir === 'S') g.rotation.y = -Math.PI / 2;
     g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
     return g;
   }

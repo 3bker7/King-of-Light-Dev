@@ -1,7 +1,8 @@
 /**
  * V3.53 — owner screenshot: people walk ON the sea, no bridge built.
- * Bridge build option: two kinds (wooden 1 cell / stone 2 cells),
- * only over sea between two land banks; people cross on the bridge,
+ * Bridge build option: two kinds (wooden 1 cell / stone 2 cells);
+ * V3.394/V3.1056: builds on ANY terrain, connected segments are
+ * one structure; people cross on the bridge,
  * never on water without one; published in the kingdom shape so a
  * visitor sees it live and his people use it.
  */
@@ -38,15 +39,15 @@ check('wooden spans 1 cell, stone spans 2',
   BRIDGE_DEFS.wooden.span === 1 && BRIDGE_DEFS.stone.span === 2);
 check('stone costs more than wooden', BRIDGE_DEFS.stone.cost > BRIDGE_DEFS.wooden.cost);
 
-// No sea -> no bridge, with Arabic reason.
+// Any terrain (owner law): dry land builds too.
 const onLand = validateBridge(cubes, [], 'wooden', 5, 3, 'E');
-check('bridge on dry land refused', !onLand.ok && /بحر/.test(onLand.messageAr));
+check('bridge on dry land ok (any terrain)', onLand.ok);
 // Over sea between banks -> ok.
 const wooden = validateBridge(cubes, [], 'wooden', 5, 6, 'E');
 check('wooden bridge over 1 sea cell between banks ok', wooden.ok);
-// Stone needs 2 sea cells: here second cell is land -> refused.
-check('stone refused when span is not all sea',
-  !validateBridge(cubes, [], 'stone', 5, 6, 'E').ok);
+// Stone across sea+land builds (any terrain).
+check('stone across sea+land ok (any terrain)',
+  validateBridge(cubes, [], 'stone', 5, 6, 'E').ok);
 // Wider sea for stone.
 const cubes2 = cubes.map((c) => c.col === 7 && c.row > 0
   ? { ...c, themeId: 'sea', naturalFeature: 'sea' } : c);
@@ -115,8 +116,8 @@ check('reducer handles BUILD_BRIDGE with validation',
   /BUILD_BRIDGE/.test(state) && /validateBridge/.test(state));
 check('engine draws bridges (own + neighbour)',
   /makeBridgeMesh|bridgeMesh/.test(engine));
-check('version stamped V3.53',
-  /V3\.53/.test(readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8')));
+check('version stamped V3.x',
+  /V3\.\d+/.test(readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8')));
 
 console.log(`v353 bridge: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

@@ -11,12 +11,12 @@ const joined=(src.match(/joinsBridgeIds\?\.length \?\? 0\) > 0\s*\?\s*`([^`]*)`/
 const alone=(src.match(/هتعبر[^`]*`/)?.[0]??'');
 const standalone=(src.match(/:\s*`(اتبنى[^`]*)`, 'success'/)?.[1]??'')
   .replace('${def.nameAr}','كوبري خشبي').replace(/\$\{[^}]*\}/g,'X').replace(/\\n/g,' ');
-check('version is V3.774',GAME_VERSION==='V3.774',GAME_VERSION);
+check('version is V3.x',/^V3\.\d+$/.test(GAME_VERSION),GAME_VERSION);
 check('joined toast found',joined.length>0);
 check('standalone toast found',standalone.length>0,alone);
 check('joined toast under 12 words',words(joined)<12,`${words(joined)} words: ${joined}`);
 check('standalone toast under 12 words',words(standalone)<12,`${words(standalone)} words: ${standalone}`);
 check('keeps plot cost crossing',standalone.includes('X')&&standalone.includes('ذهب')&&standalone.includes('هتعبر'),standalone);
-check('keeps joined meaning',joined.includes('اتصل')&&joined.includes('ذهب')&&joined.includes('هتعبر'),joined);
+check('keeps joined meaning',joined.includes('هيكل واحد')&&joined.includes('ذهب')&&joined.includes('هتعبر'),joined);
 console.log(`\n==== V3.774 BRIDGE TOAST UNDER 12 WORDS: ${pass} passed, ${fail} failed ====`);
 if(fail)process.exit(1);

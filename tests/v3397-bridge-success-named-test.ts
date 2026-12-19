@@ -37,7 +37,7 @@ check('adjacent bridge builds', (joined.bridges?.length ?? 0) === 2);
 check('joined success names plot, cost and joining',
   joined.toasts.some((t: any) => t.kind === 'action-success'
     && t.message.includes('(1،2)') && t.message.includes('بـ50 ذهب')
-    && t.message.includes('اتصل بالكوبري المجاور')),
+    && t.message.includes('هيكل واحد')),
   JSON.stringify(joined.toasts.map((t: any) => t.message)));
 
 // Identical standalone success never merges into a standing toast.

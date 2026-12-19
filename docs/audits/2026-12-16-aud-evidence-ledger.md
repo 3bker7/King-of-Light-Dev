@@ -2012,3 +2012,17 @@ parseFloat); hotel v3472 17/17; tsc 9 pre-existing before/after;
 build green, boot stamp V3.1054; 61s simulation: 60 cycles, 2160
 visible + 1440 registry opens, 0 wrong owner, absent refused 60x.
 No economy numbers changed, no Firebase, public untouched.
+
+V3.1056 (bridge unified connection): one connection definition
+matching deck geometry — collinear end-to-end and perpendicular
+end-to-side (junction apron to the side deck edge + rail gap)
+merge into one structure; side-by-side touch alone is not a
+connection. Wood/stone collinear joints flare gradually. Cell
+route and street A* share the step law (no side entry/exit of a
+sea deck, no side-to-side step between parallel decks); sampled
+route points stay on land or real deck surface, junction seam
+included (body disc on the union of apron + side deck). Guard
+v31056 36/36 (was 34/36: seam geometry + side-cell auto-join
+toast truth); bridge guards v3394/v3397/v353/v3774/v384,
+honest-text and v3330 simulation green. No economy numbers
+changed, no Firebase rules publishing, public untouched.

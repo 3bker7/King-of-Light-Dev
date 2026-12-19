@@ -1,6 +1,6 @@
 {
- "version": "V3.1054",
- "digest": "d15de41ac9f7457f1619b75f7e3c2d1dba3f38c448d2c48909a78b2a9e9dcff0",
+ "version": "V3.1056",
+ "digest": "d209532019bd4475cf940def204ed78c53c3a2961a62388a08e32080a702a9b4",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "c6b44a97b4e84f9aa4a8943feccc30598f9d7e872e0d53842e28b2ec50f31c29"
+   "sha256": "791b192096560395fcc36e4898e17467b4863ec2a587130705628ce9406cefd9"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "2700e64fbf660ea733d2c556f605dc27c136abc40f649918b51943a1c29ac4e1"
+   "sha256": "995f822f7ff4bc878a8176c018b1be82ab4b82371bdec5cbd4eb4c2ae192a847"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -640,7 +640,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "858dcf91c17d575cbde0031a35b8e454d13b934f9cf85d94b3cbfbd9898ed84e"
+   "sha256": "5028f4501dd276226118a6584cd1608779b5143713320732041cd7644808d8ff"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -752,7 +752,7 @@
   },
   {
    "path": "src/game/bridges.ts",
-   "sha256": "9d0e8902b4230405e7b5ee582e248971aebf74817f7b021fe9542bc72f25a065"
+   "sha256": "0b8e1ff9b12b1836e5e7db8a23835632373c5868d240d49f9ab59eb50d5267b9"
   },
   {
    "path": "src/game/buildMenu.ts",
@@ -916,7 +916,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "0d430ab9e06715b1622181fa02b8f4dc3ced9bfc2d4e971589de2ee36f8abfe0"
+   "sha256": "fa9b408dd703c7a0c466f350790b926f38deb203f96529f60b0f531a10783dd1"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1448,7 +1448,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "223765f0d752ce868c05d244284b180645cafe3a0d56fdb0f24eb506f1f0d174"
+   "sha256": "10b5d1fe39c2e0451d9283e4d4c0330b795256681ce8f2112895fefca9723921"
   },
   {
    "path": "src/game/visas.ts",
@@ -1584,7 +1584,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "952a8351e5f8c2c1de8052692ab1d73982c22b41ca7202165b60cac841051f71"
+   "sha256": "4f4023f43e77a10d2836f30873a404112c4c996916f8ae4ddb3267fa3cea5a52"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",
@@ -1656,7 +1656,7 @@
   },
   {
    "path": "src/world3d/streetPathing.ts",
-   "sha256": "532075af2628480c07156a82f5f560e96268465bbe210d0893f008832e8e15b1"
+   "sha256": "877c883c5ade64b291f075e9bd436bc372495c35c3521bbc6cf68ea3ef90fd88"
   },
   {
    "path": "src/world3d/tapTargetPick.ts",

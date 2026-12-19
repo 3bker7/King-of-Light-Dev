@@ -7,15 +7,23 @@
  *
  * V3.394 owner law (2026-12-16): «كوبري يتعمل ف اي مكان مش شرط
  * بحر» — a bridge builds on ANY terrain (dry land, sea, river),
- * not sea only, and adjacent segments merge into ONE structure
+ * not sea only, and connected segments merge into ONE structure
  * logically and visually like a real bridge: continuous deck and
  * rails with no gap or overlap, a shared support at the joint
- * (never duplicated), the new segment's direction aligns with
- * its neighbour, and the placement preview names the connection
- * before building. Demolishing a middle segment splits the
- * structure cleanly; the remaining segments keep their own
+ * (never duplicated), and the placement preview names the
+ * connection before building. Demolishing a middle segment splits
+ * the structure cleanly; the remaining segments keep their own
  * free-end abutments. People cross on the deck; without a bridge
  * water is never walkable.
+ *
+ * V3.1056 — ONE connection definition, matching deck geometry
+ * (bridgeConnection): collinear end-to-end, or perpendicular
+ * end-to-side with a junction apron reaching the side deck's edge
+ * and a matching rail gap. Side-by-side touch alone is NOT a
+ * connection — parallel decks keep a real gap of water/ground
+ * between them, so they are separate structures and no route may
+ * step between them over sea. A wood/stone collinear joint widens
+ * the narrow deck gradually (transition flare) to the wide width.
  */
 import type { Cube } from './types';
 
@@ -38,12 +46,18 @@ export const BRIDGE_DEFS: Record<
 > = {
   wooden: {
     kind: 'wooden', nameAr: 'كوبري خشبي', span: 1, cost: 50,
-    descAr: 'يعبر قطعة واحدة، يتصل بالكوبري المجاور',
+    descAr: 'يعبر قطعة، يتصل من طرفه بالمجاور',
   },
   stone: {
     kind: 'stone', nameAr: 'كوبري حجري', span: 2, cost: 120,
-    descAr: 'يعبر قطعتين بسطح أوسع، يتصل بالمجاور',
+    descAr: 'يعبر قطعتين بسطح أوسع، يتصل من طرفه',
   },
+};
+
+/** Drawn deck widths (world units) — single source for mesh,
+ *  street strip law and junction geometry. */
+export const BRIDGE_DECK_WIDTH: Record<BridgeKind, number> = {
+  wooden: 3.2, stone: 4.6,
 };
 
 export function bridgeCells(b: Bridge): Array<{ r: number; c: number }> {
@@ -75,20 +89,92 @@ function bridgeBlockedByBuilding(cube: Cube): boolean {
     || typeof cube.privateOwnerId === 'number';
 }
 
-/** Bridges whose cells touch this candidate orthogonally. */
+export type BridgeConnectionKind = 'end-to-end' | 'end-to-side';
+
+export interface BridgeConnection {
+  kind: BridgeConnectionKind;
+  aId: number;
+  bId: number;
+  /** end-to-side only: segment whose END meets the other's side. */
+  endBridgeId?: number;
+  /** end-to-side only: segment whose SIDE is met. */
+  sideBridgeId?: number;
+  /** end-to-side only: which end of endBridge meets the side. */
+  end?: 'start' | 'end';
+  /** end-to-side only: side-bridge cell the junction lands on. */
+  junctionCell?: { r: number; c: number };
+}
+
+/** Cell just beyond a segment end (start = before first cell). */
+function bridgeEndBeyond(
+  b: Bridge, end: 'start' | 'end',
+): { r: number; c: number } {
+  const cells = bridgeCells(b);
+  const cell = end === 'start' ? cells[0] : cells[cells.length - 1];
+  const step = end === 'start' ? -1 : 1;
+  return b.dir === 'E'
+    ? { r: cell.r, c: cell.c + step }
+    : { r: cell.r + step, c: cell.c };
+}
+
+/**
+ * THE connection definition (V3.1056), matching deck geometry:
+ * - end-to-end: same axis, same line, cell intervals adjacent —
+ *   decks meet exactly at the shared cell boundary.
+ * - end-to-side: one segment's end faces the other's side cell —
+ *   its junction apron reaches that deck's edge (bridgeDeckPlan)
+ *   and the side rail opens a gap there, so the surface is one.
+ * Side-by-side parallel touch and diagonal touch are NOT
+ * connections: parallel decks keep a real gap between them.
+ */
+export function bridgeConnection(
+  a: Bridge, b: Bridge,
+): BridgeConnection | null {
+  if (a.id === b.id && a.id !== 0) return null;
+  const cellsA = bridgeCells(a);
+  const cellsB = bridgeCells(b);
+  const inCells = (cells: Array<{ r: number; c: number }>,
+    p: { r: number; c: number }) =>
+    cells.some((c) => c.r === p.r && c.c === p.c);
+  if (a.dir === b.dir) {
+    const sameLine = a.dir === 'E' ? a.row === b.row : a.col === b.col;
+    if (!sameLine) return null;
+    const endToEnd =
+      inCells(cellsB, bridgeEndBeyond(a, 'start'))
+      || inCells(cellsB, bridgeEndBeyond(a, 'end'));
+    return endToEnd
+      ? { kind: 'end-to-end', aId: a.id, bId: b.id } : null;
+  }
+  for (const [endBridge, sideBridge, sideCells] of [
+    [a, b, cellsB], [b, a, cellsA],
+  ] as const) {
+    for (const end of ['start', 'end'] as const) {
+      const beyond = bridgeEndBeyond(endBridge, end);
+      if (inCells(sideCells, beyond)) {
+        return {
+          kind: 'end-to-side', aId: a.id, bId: b.id,
+          endBridgeId: endBridge.id, sideBridgeId: sideBridge.id,
+          end, junctionCell: beyond,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+export function bridgesConnected(a: Bridge, b: Bridge): boolean {
+  return bridgeConnection(a, b) !== null;
+}
+
+/** Bridges truly connected to this candidate (deck geometry). */
 export function bridgeNeighbours(
   bridges: readonly Bridge[],
   candidate: Bridge,
 ): Bridge[] {
-  const cells = bridgeCells(candidate);
-  return bridges.filter((b) => {
-    if (b.id === candidate.id && candidate.id !== 0) return false;
-    return bridgeCells(b).some((bc) =>
-      cells.some((cc) => Math.abs(bc.r - cc.r) + Math.abs(bc.c - cc.c) === 1));
-  });
+  return bridges.filter((b) => bridgesConnected(b, candidate));
 }
 
-/** Every joined pair (adjacent segments = one structure). */
+/** Every joined pair (connected segments = one structure). */
 export function bridgeJoins(
   bridges: readonly Bridge[],
 ): Array<{ aId: number; bId: number }> {
@@ -131,20 +217,60 @@ export interface BridgeDeckPlan {
   length: number;
   /** Deck centre offset along its axis from the segment centre. */
   centerOffset: number;
+  /** Base deck width (BRIDGE_DECK_WIDTH of this kind). */
+  width: number;
   joinedStart: boolean;
   joinedEnd: boolean;
-  /** Rail-post offsets along the axis; a joint post is owned by
-   *  the lower bridge id only, so it is never drawn twice. */
+  /** Extension past the start/end cell boundary: free abutment
+   *  2.5, end-to-end joint 0, end-to-side junction apron reaching
+   *  the side deck's edge (5 - sideWidth/2). */
+  startExtension: number;
+  endExtension: number;
+  /** Rail-post offsets along the axis; an end-to-end joint post
+   *  is owned by the lower bridge id only, never drawn twice. */
   postOffsets: number[];
   /** Pier offsets along the axis; same shared-joint ownership. */
   pierOffsets: number[];
+  /** Rail openings where a perpendicular segment joins this
+   *  deck's side: side -1/+1 (lateral sign), centre offset along
+   *  the axis, opening width = joining deck width. */
+  railGaps: Array<{ side: -1 | 1; centerOffset: number; width: number }>;
+  /** Wood/stone collinear joints: the narrow deck widens
+   *  gradually over `length` to the wide deck's width at the
+   *  joint — a visible transition, never an abrupt step. */
+  transitions: Array<{
+    end: 'start' | 'end'; fromWidth: number; toWidth: number;
+    length: number;
+  }>;
+}
+
+/** Deck width at an axis offset (transition flare included). */
+export function bridgeDeckWidthAt(
+  plan: BridgeDeckPlan, axisOffset: number,
+): number {
+  let width = plan.width;
+  for (const t of plan.transitions) {
+    // Joint boundary sits at the span end; flare runs inward.
+    const joint = t.end === 'end'
+      ? plan.centerOffset + plan.length / 2 - plan.endExtension
+      : plan.centerOffset - plan.length / 2 + plan.startExtension;
+    const inward = t.end === 'end' ? joint - axisOffset : axisOffset - joint;
+    if (inward >= 0 && inward <= t.length) {
+      const f = 1 - inward / t.length;
+      width = Math.max(width,
+        t.fromWidth + (t.toWidth - t.fromWidth) * f);
+    }
+  }
+  return width;
 }
 
 /**
- * Merged-deck geometry for one segment. A free end extends 2.5
- * units as an abutment onto the ground; a joined end extends 0,
- * so two merged decks meet exactly at the cell boundary — no
- * gap, no overlap, rails continuous at the same height/offset.
+ * Merged-deck geometry for one segment, from the ONE connection
+ * definition. Free end: 2.5-unit abutment onto the ground.
+ * End-to-end joint: extends 0, decks meet exactly at the cell
+ * boundary. End-to-side junction: apron extends to the side
+ * deck's edge and that deck's rail opens a gap, so the walking
+ * surface is continuous with no gap and no overlap.
  */
 export function bridgeDeckPlan(
   bridge: Bridge,
@@ -153,48 +279,157 @@ export function bridgeDeckPlan(
   const span = BRIDGE_DEFS[bridge.kind].span;
   const half = span * 5;
   const cells = bridgeCells(bridge);
-  const first = cells[0];
-  const last = cells[cells.length - 1];
-  const before = bridge.dir === 'E'
-    ? { r: first.r, c: first.c - 1 } : { r: first.r - 1, c: first.c };
-  const after = bridge.dir === 'E'
-    ? { r: last.r, c: last.c + 1 } : { r: last.r + 1, c: last.c };
-  const ownerAt = (p: { r: number; c: number }) => bridges.find((b) =>
-    b.id !== bridge.id
-    && bridgeCells(b).some((c) => c.r === p.r && c.c === p.c));
-  const startNeighbour = ownerAt(before);
-  const endNeighbour = ownerAt(after);
-  const joinedStart = !!startNeighbour;
-  const joinedEnd = !!endNeighbour;
-  const start = -half - (joinedStart ? 0 : 2.5);
-  const end = half + (joinedEnd ? 0 : 2.5);
-  // Posts every 5 units from the start boundary; the joint post
-  // belongs to the lower id so the pair shares exactly one.
+  const width = BRIDGE_DECK_WIDTH[bridge.kind];
+  type EndJoin = {
+    other: Bridge; kind: BridgeConnectionKind;
+  } | undefined;
+  let startJoin: EndJoin;
+  let endJoin: EndJoin;
+  const railGaps: BridgeDeckPlan['railGaps'] = [];
+  for (const other of bridges) {
+    if (other.id === bridge.id) continue;
+    const conn = bridgeConnection(bridge, other);
+    if (!conn) continue;
+    if (conn.kind === 'end-to-end') {
+      const beyondStart = bridgeEndBeyond(bridge, 'start');
+      const otherCells = bridgeCells(other);
+      if (otherCells.some((c) => c.r === beyondStart.r
+        && c.c === beyondStart.c)) {
+        startJoin = { other, kind: conn.kind };
+      } else {
+        endJoin = { other, kind: conn.kind };
+      }
+    } else if (conn.endBridgeId === bridge.id) {
+      if (conn.end === 'start') startJoin = { other, kind: conn.kind };
+      else endJoin = { other, kind: conn.kind };
+    } else if (conn.sideBridgeId === bridge.id && conn.junctionCell) {
+      // Junction centre along this axis = joining segment's
+      // centreline; side = which lateral side it approaches from.
+      const otherCells = bridgeCells(other);
+      const endCell = conn.end === 'start'
+        ? otherCells[0] : otherCells[otherCells.length - 1];
+      const first = cells[0];
+      const last = cells[cells.length - 1];
+      const centerOffset = bridge.dir === 'E'
+        ? (conn.junctionCell.c - (first.c + last.c) / 2) * 10
+        : (conn.junctionCell.r - (first.r + last.r) / 2) * 10;
+      const side = (bridge.dir === 'E'
+        ? Math.sign(endCell.r - bridge.row)
+        : Math.sign(endCell.c - bridge.col)) as -1 | 1;
+      railGaps.push({
+        side, centerOffset, width: BRIDGE_DECK_WIDTH[other.kind],
+      });
+    }
+  }
+  const extension = (join: EndJoin): number => {
+    if (!join) return 2.5;
+    if (join.kind === 'end-to-end') return 0;
+    return 5 - BRIDGE_DECK_WIDTH[join.other.kind] / 2;
+  };
+  const startExtension = extension(startJoin);
+  const endExtension = extension(endJoin);
+  const start = -half - startExtension;
+  const end = half + endExtension;
+  // Posts every 5 units from the start boundary; an end-to-end
+  // joint post belongs to the lower id so the pair shares one.
   const postOffsets: number[] = [];
   for (let x = start; x <= end + 0.001; x += 5) {
-    const atStartJoint = joinedStart && Math.abs(x - start) < 0.001;
-    const atEndJoint = joinedEnd && Math.abs(x - end) < 0.001;
-    if (atStartJoint && startNeighbour && bridge.id > startNeighbour.id) continue;
-    if (atEndJoint && endNeighbour && bridge.id > endNeighbour.id) continue;
+    const atStartJoint = startJoin?.kind === 'end-to-end'
+      && Math.abs(x - start) < 0.001;
+    const atEndJoint = endJoin?.kind === 'end-to-end'
+      && Math.abs(x - end) < 0.001;
+    if (atStartJoint && startJoin && bridge.id > startJoin.other.id) continue;
+    if (atEndJoint && endJoin && bridge.id > endJoin.other.id) continue;
     postOffsets.push(Math.round(x * 10) / 10);
   }
-  // Piers under each spanned cell centre, plus one shared pier
-  // under each joint boundary (lower id owns it).
+  // Piers under each spanned cell centre, plus one under each
+  // joint boundary (end-to-end: lower id owns the shared pier;
+  // junction apron: the end segment owns its boundary pier).
   const pierOffsets: number[] = cells.map((_, i) => -half + 5 + i * 10);
-  if (joinedStart && startNeighbour && bridge.id < startNeighbour.id) {
+  if (startJoin && (startJoin.kind === 'end-to-side'
+    || bridge.id < startJoin.other.id)) {
     pierOffsets.push(-half);
   }
-  if (joinedEnd && endNeighbour && bridge.id < endNeighbour.id) {
+  if (endJoin && (endJoin.kind === 'end-to-side'
+    || bridge.id < endJoin.other.id)) {
     pierOffsets.push(half);
+  }
+  // Wood/stone transition: only the narrow deck flares.
+  const transitions: BridgeDeckPlan['transitions'] = [];
+  for (const [endName, join] of [
+    ['start', startJoin], ['end', endJoin],
+  ] as const) {
+    if (join?.kind === 'end-to-end'
+      && BRIDGE_DECK_WIDTH[join.other.kind] > width) {
+      transitions.push({
+        end: endName, fromWidth: width,
+        toWidth: BRIDGE_DECK_WIDTH[join.other.kind],
+        length: Math.min(5, span * 10),
+      });
+    }
   }
   return {
     length: end - start,
     centerOffset: (start + end) / 2,
-    joinedStart,
-    joinedEnd,
+    width,
+    joinedStart: !!startJoin,
+    joinedEnd: !!endJoin,
+    startExtension,
+    endExtension,
     postOffsets,
     pierOffsets: pierOffsets.sort((a, b) => a - b),
+    railGaps,
+    transitions,
   };
+}
+
+/**
+ * Is an abstract point (cell centre = col*10, row*10) on any of
+ * these bridges' real deck surfaces — main deck, junction apron
+ * and transition flare included? `inset` shrinks the surface
+ * (body radius) on the lateral sides only.
+ */
+export function isPointOnBridgeDeckGeometry(
+  bridges: readonly Bridge[], x: number, z: number, inset = 0,
+): boolean {
+  return bridgeDeckAtGeometry(bridges, x, z, inset) !== undefined;
+}
+
+/** The bridge whose deck surface carries the point, if any. */
+export function bridgeDeckAtGeometry(
+  bridges: readonly Bridge[], x: number, z: number, inset = 0,
+): Bridge | undefined {
+  const rawAt = (px: number, pz: number, shrink: number) => {
+    for (const bridge of bridges) {
+      const plan = bridgeDeckPlan(bridge, bridges);
+      const cells = bridgeCells(bridge);
+      const cx = (cells[0].c + cells[cells.length - 1].c) / 2 * 10;
+      const cz = (cells[0].r + cells[cells.length - 1].r) / 2 * 10;
+      const axis = bridge.dir === 'E' ? px - cx : pz - cz;
+      const lateral = bridge.dir === 'E' ? pz - cz : px - cx;
+      const start = plan.centerOffset - plan.length / 2;
+      const end = plan.centerOffset + plan.length / 2;
+      if (axis < start || axis > end) continue;
+      if (Math.abs(lateral)
+        <= bridgeDeckWidthAt(plan, axis) / 2 - shrink) return bridge;
+    }
+    return undefined;
+  };
+  const direct = rawAt(x, z, inset);
+  if (direct || inset <= 0) return direct;
+  // Junction seam: the body disc may straddle two deck surfaces
+  // (apron + side deck) while fitting neither alone with the
+  // lateral inset. It is on deck iff its centre and disc boundary
+  // all lie on some real deck surface (the union).
+  const centre = rawAt(x, z, 0);
+  if (!centre) return undefined;
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    if (!rawAt(x + Math.cos(a) * inset, z + Math.sin(a) * inset, 0)) {
+      return undefined;
+    }
+  }
+  return centre;
 }
 
 export interface BridgeVerdict {
@@ -243,7 +478,7 @@ export function validateBridge(
   return {
     ok: true,
     messageAr: joins.length > 0
-      ? `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب، وهيتصل\nبالكوبري المجاور كهيكل واحد`
+      ? `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب، هيكل واحد مع المجاور`
       : `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب`,
     bridge: candidate,
     joinsBridgeIds: joins.map((b) => b.id),
@@ -252,8 +487,9 @@ export function validateBridge(
 
 /**
  * Best valid bridge starting at (or covering) a tapped cell.
- * Direction aligns with an adjacent existing bridge first, so a
- * continuation segment runs the same way as its neighbour.
+ * A placement that truly connects wins; direction aligns with an
+ * adjacent existing bridge first, so a continuation segment runs
+ * the same way as its neighbour.
  */
 export function bridgeAtCell(
   cubes: readonly Cube[],
@@ -272,16 +508,23 @@ export function bridgeAtCell(
   const dirs = [...alignedDirs,
     ...(['E', 'S'] as BridgeDir[]).filter((d) => !alignedDirs.includes(d))];
   let firstReason = '';
+  let firstOk: BridgeVerdict | undefined;
   for (const dir of dirs) {
     for (let back = 0; back < span; back++) {
       const r = dir === 'S' ? row - back : row;
       const c = dir === 'E' ? col - back : col;
       const verdict = validateBridge(cubes, bridges, kind, r, c, dir);
-      if (verdict.ok) return verdict;
+      if (verdict.ok) {
+        // A placement that truly connects (deck geometry) wins
+        // over a merely side-touching one.
+        if ((verdict.joinsBridgeIds ?? []).length > 0) return verdict;
+        firstOk ??= verdict;
+      }
       if (!firstReason) firstReason = verdict.messageAr;
     }
   }
-  return { ok: false, messageAr: firstReason || 'لا يمكن بناء كوبري هنا' };
+  return firstOk
+    ?? { ok: false, messageAr: firstReason || 'لا يمكن بناء كوبري هنا' };
 }
 
 /** Every cell where this kind can start (placement preview). */
@@ -300,9 +543,40 @@ export function validBridgeCells(
 }
 
 /**
+ * May a walker step between two adjacent cells under deck law?
+ * Entering/leaving a SEA deck cell is lawful only along that
+ * deck's axis (through its end/abutment, or within the segment),
+ * or across a true junction to a connected bridge's deck cell.
+ * Side entry, side exit and side-to-side steps between parallel
+ * decks cross the water beside the deck — never lawful. A deck
+ * over dry land has ground beside it, so no restriction there.
+ */
+export function bridgeStepLawful(
+  seaSet: ReadonlySet<string>,
+  bridges: readonly Bridge[],
+  from: { r: number; c: number },
+  to: { r: number; c: number },
+): boolean {
+  const deckAt = (p: { r: number; c: number }) => bridges.find((b) =>
+    bridgeCells(b).some((c) => c.r === p.r && c.c === p.c));
+  const fromDeck = deckAt(from);
+  const toDeck = deckAt(to);
+  if (fromDeck && toDeck && fromDeck.id !== toDeck.id
+    && bridgesConnected(fromDeck, toDeck)) return true;
+  const alongAxis = (b: Bridge) => b.dir === 'E'
+    ? from.r === to.r : from.c === to.c;
+  if (fromDeck && seaSet.has(`${from.r},${from.c}`)
+    && !alongAxis(fromDeck)) return false;
+  if (toDeck && seaSet.has(`${to.r},${to.c}`)
+    && !alongAxis(toDeck)) return false;
+  return true;
+}
+
+/**
  * Cell route that never enters sea except on a bridge deck.
- * BFS over the 12x12 grid; null = no lawful way across (the
- * person stays at the bank — never swims, never teleports).
+ * BFS over the 12x12 grid under bridgeStepLawful; null = no
+ * lawful way across (the person stays at the bank — never
+ * swims, never teleports, never steps between parallel decks).
  */
 export function planCellRoute(
   seaSet: ReadonlySet<string>,
@@ -327,6 +601,8 @@ export function planCellRoute(
     for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const nr = r + dr, nc = c + dc, nk = `${nr},${nc}`;
       if (!walkable(nr, nc) || prev.has(nk)) continue;
+      if (!bridgeStepLawful(seaSet, bridges,
+        { r, c }, { r: nr, c: nc })) continue;
       prev.set(nk, key);
       queue.push(nk);
     }
