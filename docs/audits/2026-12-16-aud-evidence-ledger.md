@@ -2575,3 +2575,10 @@ V3.1163 (entry readability): upcoming boot stages
 incl. 60 ticks; honest-text green. Build green
 V3.1163, manifest 422 digest 41fe240c.
 No economy/Firebase/public change. Retest owed.
+
+V3.1164 (advisor treasury labels): الوارد/المنصرف/
+الصافي and month range were 10px -> 11px. Guard
+v31164 4 fail before, 5/5 after incl. 60 ticks;
+honest-text green. Build green V3.1164, manifest 422
+digest 35e3ce31. No economy/Firebase/public change.
+Retest owed.

@@ -1189,26 +1189,26 @@ export function AdvisorOverlay({
                     <Landmark className="w-4 h-4 text-[#14524A]" />
                     <span>ميزان الخزنة هذا الشهر</span>
                   </div>
-                  <span className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                  <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
                     يوم {monthSummary.monthStart}–{state.day}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-                    <div className="text-[10px] font-bold text-[#6F5C43]">الوارد</div>
+                    <div className="text-[11px] font-bold text-[#6F5C43]">الوارد</div>
                     <div className="text-xs font-extrabold text-[#2D6E3B] tabular-nums-latin">
                       +{formatExactSilverAr(monthSummary.monthInSilver)}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-                    <div className="text-[10px] font-bold text-[#6F5C43]">المنصرف</div>
+                    <div className="text-[11px] font-bold text-[#6F5C43]">المنصرف</div>
                     <div className="text-xs font-extrabold text-[#A83629] tabular-nums-latin">
                       −{formatExactSilverAr(monthSummary.monthOutSilver)}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-                    <div className="text-[10px] font-bold text-[#6F5C43]">الصافي</div>
+                    <div className="text-[11px] font-bold text-[#6F5C43]">الصافي</div>
                     <div
                       className={`text-xs font-extrabold tabular-nums-latin ${
                         monthSummary.monthNet >= 0
