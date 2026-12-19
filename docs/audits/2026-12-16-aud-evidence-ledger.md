@@ -3428,3 +3428,9 @@ mosque got silence (goals); stopped mosque reopened first,
 else build one, locked level falls to goals. Guard v31308
 4 FAIL before, green after incl. 60 ticks; honest-text green.
 No economy/Firebase/public.
+
+V3.1309 advisor shop staffed: a shop with no worker sells
+nothing but counted as working, so the advisor stayed silent;
+unstaffed shop is opened and named honestly, not maintenance.
+Guard v31309 7 FAIL before, green after incl. 60 ticks;
+honest-text green. No economy/Firebase/public.

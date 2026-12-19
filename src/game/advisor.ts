@@ -252,22 +252,44 @@ export function advisorClinicState(
 /** V3.1294: a shop counts only while standing and not degraded —
  *  without one citizens cannot buy food or clothes at all.
  *  V3.1299: a stopped shop is opened, not replaced — same law
- *  as the well/food/clinic steps. */
+ *  as the well/food/clinic steps.
+ *  V3.1309: a shop with no worker sells nothing (foodChannel
+ *  requires a staffed shop slot), so unstaffed is not working;
+ *  it is opened and named honestly, not called maintenance. */
 export function advisorShopState(
-  cubes: readonly Cube[]
-): { built: boolean; working: boolean; idleCubeId: number | null } {
+  cubes: readonly Cube[],
+  citizens?: Citizen[],
+  population?: number
+): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  const staffing = citizens
+    ? computeStaffing(cubes as Cube[], population ?? citizens.length, citizens)
+    : null;
   let built = false;
   let working = false;
+  let degraded = false;
   let idleCubeId: number | null = null;
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
-    if (c.themeId !== 'shop' && c.secondThemeId !== 'shop' &&
-        c.themeId !== 'grand_market' && c.secondThemeId !== 'grand_market') continue;
-    built = true;
-    if (!c.degraded) working = true;
-    else if (idleCubeId === null) idleCubeId = c.id;
+    for (const slot of [0, 1] as const) {
+      const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+      if (themeId !== 'shop' && themeId !== 'grand_market') continue;
+      built = true;
+      if (c.degraded) {
+        degraded = true;
+        if (idleCubeId === null) idleCubeId = c.id;
+      } else if (!staffing || staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
+        working = true;
+      } else if (idleCubeId === null) {
+        idleCubeId = c.id;
+      }
+    }
   }
-  return { built, working, idleCubeId: working ? null : idleCubeId };
+  return {
+    built,
+    working,
+    degraded: degraded && !working,
+    idleCubeId: working ? null : idleCubeId,
+  };
 }
 
 /** V3.1300: a stopped cemetery is opened, not replaced — same
@@ -808,13 +830,15 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       action: { type: 'arm_theme', themeId: 'cemetery' },
     });
   }
-  const shop = advisorShopState(state.cubes ?? []);
+  const shop = advisorShopState(state.cubes ?? [], citizens, population);
   if (!shop.working) {
     if (shop.built && shop.idleCubeId !== null) {
       return step({
         id: 'shop',
         titleAr: 'ابدأ من هنا: شغّل المحل',
-        reasonAr: 'المحل واقف صيانة — افتحه وشوف المطلوب.',
+        reasonAr: shop.degraded
+          ? 'المحل واقف صيانة — افتحه وشوف المطلوب.'
+          : 'المحل بلا عامل — افتحه وشوف مين يشتغل.',
         buttonAr: 'افتح المحل',
         action: { type: 'focus_cube', cubeId: shop.idleCubeId },
       });
