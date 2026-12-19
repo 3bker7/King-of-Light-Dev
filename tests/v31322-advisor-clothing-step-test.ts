@@ -28,6 +28,9 @@ const elders = [900, 901].map((id) => ({
 // Adults carry no outfit (wardrobe absent) and no clothing shop.
 const fresh: any = {
   ...base,
+  // V3.1327: the food shop must hold real shelf stock, or the
+  // advisor rightly names its empty shelf before clothing.
+  chains: { ...base.chains, stores: { ...base.chains.stores, '119:1': { crops: 10 }, '129:0': { crops: 10 } } },
   citizens: [...base.citizens, ...elders],
   population: base.population + 2,
   cubes: base.cubes.map((c: any) =>

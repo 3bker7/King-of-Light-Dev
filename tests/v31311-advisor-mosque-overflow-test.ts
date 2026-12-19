@@ -33,6 +33,8 @@ const extra = Array.from({ length: 25 }, (_, i) => ({
 }));
 const overflow: any = {
   ...fresh,
+  // V3.1327: stocked food shelf, or the advisor names it first.
+  chains: { ...fresh.chains, stores: { ...fresh.chains.stores, '119:1': { crops: 10 }, '129:0': { crops: 10 } } },
   citizens: [...fresh.citizens, ...extra],
   population: fresh.population + extra.length,
 };

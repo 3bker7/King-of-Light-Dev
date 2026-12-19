@@ -31,6 +31,8 @@ const fresh: any = {
   ...base,
   citizens: [...base.citizens, ...elders],
   population: base.population + 6,
+  // V3.1327: stocked food shelf, or the advisor names it first.
+  chains: { ...base.chains, stores: { ...base.chains.stores, '119:1': { crops: 10 }, '129:0': { crops: 10 } } },
   cubes: base.cubes.map((c: any) =>
     c.id === 118 ? { ...c, secondThemeId: 'school' }
     : c.id === 143 ? { ...c, themeId: 'clothing_shop' } : c),

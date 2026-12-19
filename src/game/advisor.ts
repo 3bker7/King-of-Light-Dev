@@ -262,8 +262,13 @@ export function advisorClinicState(
 export function advisorShopState(
   cubes: readonly Cube[],
   citizens?: Citizen[],
-  population?: number
-): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  population?: number,
+  stores?: Record<string, Record<string, number> | undefined>
+): {
+  built: boolean; working: boolean; degraded: boolean;
+  idleCubeId: number | null; workingCubeId: number | null;
+  stocked: boolean;
+} {
   const staffing = citizens
     ? computeStaffing(cubes as Cube[], population ?? citizens.length, citizens)
     : null;
@@ -271,17 +276,37 @@ export function advisorShopState(
   let working = false;
   let degraded = false;
   let idleCubeId: number | null = null;
+  let workingCubeId: number | null = null;
+  let stocked = false;
+  // V3.1327: spending.ts buys only where the shelf holds food
+  // (shelfStockOf > 0) — a staffed shop with an empty shelf
+  // sells nobody, same law as the clothing shop (V3.1325).
+  // Stocked bakery bread is real food for sale too.
+  const SHELF_FOODS = ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread'];
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
       const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+      const staffed = !staffing ||
+        staffing.staffedSlots.has(makeSlotKey(c.id, slot));
+      if (themeId === 'bakery' && !c.degraded && staffed) {
+        if ((stores?.[makeSlotKey(c.id, slot)]?.bread ?? 0) > 0) {
+          stocked = true;
+        }
+        continue;
+      }
       if (themeId !== 'shop' && themeId !== 'grand_market') continue;
       built = true;
       if (c.degraded) {
         degraded = true;
         if (idleCubeId === null) idleCubeId = c.id;
-      } else if (!staffing || staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
+      } else if (staffed) {
         working = true;
+        if (workingCubeId === null) workingCubeId = c.id;
+        const store = stores?.[makeSlotKey(c.id, slot)];
+        if (store && SHELF_FOODS.some((g) => (store[g] ?? 0) > 0)) {
+          stocked = true;
+        }
       } else if (idleCubeId === null) {
         idleCubeId = c.id;
       }
@@ -292,6 +317,8 @@ export function advisorShopState(
     working,
     degraded: degraded && !working,
     idleCubeId: working ? null : idleCubeId,
+    workingCubeId,
+    stocked,
   };
 }
 
@@ -995,7 +1022,20 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       action: { type: 'arm_theme', themeId: 'cemetery' },
     });
   }
-  const shop = advisorShopState(state.cubes ?? [], citizens, population);
+  const shop = advisorShopState(
+    state.cubes ?? [], citizens, population, state.chains?.stores);
+  if (shop.working && !shop.stocked && shop.workingCubeId !== null) {
+    // V3.1327: staffed but empty shelves sell nobody food
+    // (spending.ts stocked filter) — open the shop and name
+    // the shelf instead of moving on in silence.
+    return step({
+      id: 'shop',
+      titleAr: 'ابدأ من هنا: املأ المحل',
+      reasonAr: 'المحل فاضي — افتحه وشوف مخزونه.',
+      buttonAr: 'افتح المحل',
+      action: { type: 'focus_cube', cubeId: shop.workingCubeId },
+    });
+  }
   if (!shop.working) {
     if (shop.built && shop.idleCubeId !== null) {
       return step({

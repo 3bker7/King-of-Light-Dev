@@ -29,6 +29,8 @@ const elder: any = {
 const fresh: any = {
   ...base,
   citizens: [...base.citizens, elder],
+  // V3.1327: stocked food shelf, or the advisor names it first.
+  chains: { ...base.chains, stores: { ...base.chains.stores, '119:1': { crops: 10 }, '129:0': { crops: 10 } } },
   population: base.population + 1,
 };
 const step: any = deriveFirstStep(fresh, 2);

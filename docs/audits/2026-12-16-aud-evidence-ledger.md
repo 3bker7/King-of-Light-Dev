@@ -3559,3 +3559,14 @@ food only under 12 words, button and notes say update
 plainly. Guard v31326 5 FAIL before, 7/7 after incl. 60
 ticks; v332 pin updated to the plain word (2 pre-existing
 fails remain, was 3). No economy numbers/Firebase/public.
+
+V3.1327 advisor names the empty food shop: a staffed shop
+with an empty shelf sells nobody food (spending.ts buys only
+where shelfStockOf > 0), yet the advisor counted it covered
+and moved to entertainment while warehouse food sat unbuyable;
+now the empty shop is opened and its shelf named, a stocked
+shelf or stocked bakery bread stays silent. Guard v31327
+4 FAIL before, 9/9 after incl. 60 ticks; honest-text 36/36
+and advisor guards green (v31308/v31311/v31319/v31322/
+v31323/v31325 fixtures stocked with real shelf food).
+No economy numbers/Firebase/public.

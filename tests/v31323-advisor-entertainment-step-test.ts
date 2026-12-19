@@ -31,7 +31,7 @@ const fresh: any = {
   ...base,
   // V3.1325: the clothing shop must hold real stock, or the
   // advisor rightly names its empty shelves before entertainment.
-  chains: { ...base.chains, stores: { ...base.chains.stores, '143:0': { clothes: 5 } } },
+  chains: { ...base.chains, stores: { ...base.chains.stores, '143:0': { clothes: 5 }, '119:1': { crops: 10 }, '129:0': { crops: 10 } } },
   citizens: [...base.citizens, ...elders],
   population: base.population + 6,
   cubes: base.cubes.map((c: any) =>
