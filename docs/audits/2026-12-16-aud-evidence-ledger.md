@@ -3876,3 +3876,17 @@ well keeps the old low-days warning only. Guard v31354
 3 FAIL before, 8/8 after incl. 60 ticks; honest-text,
 advisor-daily, v31345, v31352 green; build green boot
 stamp V3.1354. No economy/Firebase/public. AUD 0/24.
+
+V3.1355 food/water card locked days: V3.1352/V3.1354 taught
+the advisor summaries and the day-rollover toast that stored
+water with no standing well reaches nobody, but the
+satisfaction panel's food/water card still printed a water-days
+planning estimate beside its own locked line, so 5000 stored
+units and a stopped well read ~59 days while thirst scored
+zero. The card now names the locked water («أيام المية مش
+محسوبة طول ما مفيش بئر شغال») instead of days; a working
+well keeps the estimate. Guard v31355 5 FAIL before, green
+after incl. 60 ticks; honest-text, advisor-daily, v31347,
+v31354, v3316 green (7/7 files); build green boot stamp
+V3.1355; manifest 424 files digest 33ad0b85, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
