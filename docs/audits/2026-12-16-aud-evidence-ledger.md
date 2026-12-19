@@ -2541,3 +2541,10 @@ were under 44px touch height -> min-h-11. Guard v31158
 36/36 green. Build green V3.1158, manifest 422 digest
 43a1af21. No economy/Firebase/public change.
 Retest owed.
+
+V3.1159 (nav label size): bottom-nav labels and design
+tier chips were 9px -> 10px/11px. Guard v31159 4 fail
+before, 5/5 after incl. 60 ticks; honest-text 36/36
+green. Build green V3.1159, manifest 422 digest
+5bebed5f. No economy/Firebase/public change.
+Retest owed.

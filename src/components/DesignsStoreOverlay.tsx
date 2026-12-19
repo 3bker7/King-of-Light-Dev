@@ -117,7 +117,7 @@ function DesignCard({
           {getPackageVariantDisplayName(packageId, themeId)}
         </span>
         <span
-          className={`px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES[tier]}`}
+          className={`px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES[tier]}`}
         >
           {DESIGN_TIER_LABELS_AR[tier]}
         </span>
@@ -450,7 +450,7 @@ export function DesignsStoreOverlay({
                       أرضية المملكة — {selectedPkg.nameAr}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES.original}`}
+                      className={`px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES.original}`}
                     >
                       أرضية الحزمة
                     </span>

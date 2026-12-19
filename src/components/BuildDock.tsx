@@ -705,7 +705,7 @@ export function BuildDock({
               : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]'
           }`}
         >
-          <Crown className="w-5 h-5" /><span className="text-[9px] font-black leading-none">القصر</span>
+          <Crown className="w-5 h-5" /><span className="text-[10px] font-black leading-none">القصر</span>
           {pendingLandRequests > 0 && (
             <span className="absolute -top-1 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C9962E] text-[#2B2118] border border-[#FBF3DF] text-[10px] font-extrabold flex items-center justify-center tabular-nums-latin">
               {pendingLandRequests}
@@ -715,7 +715,7 @@ export function BuildDock({
 
         <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
           className="min-h-11 w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
-          <Search className="w-5 h-5" /><span className="text-[9px] font-black leading-none">بحث</span>
+          <Search className="w-5 h-5" /><span className="text-[10px] font-black leading-none">بحث</span>
         </button>
         {CATEGORY_ORDER.map((cat) => {
           const locked = categoryAllLocked(cat);
@@ -744,7 +744,7 @@ export function BuildDock({
                     : 'bg-[#14524A] border-[#1E6259] text-[#FBF3DF]'
               }`}
             >
-              <CategoryIcon category={cat} className="w-5 h-5" /><span className="text-[9px] font-black leading-none">{STRINGS.categories[cat].split(' ')[0]}</span>
+              <CategoryIcon category={cat} className="w-5 h-5" /><span className="text-[10px] font-black leading-none">{STRINGS.categories[cat].split(' ')[0]}</span>
               {locked && (
                 <Lock className="w-2.5 h-2.5 absolute bottom-1 left-1 text-[#C9962E]" />
               )}
