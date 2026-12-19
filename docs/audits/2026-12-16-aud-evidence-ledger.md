@@ -2205,3 +2205,5 @@ V3.1099 (dusk lamps read lit): visible pool/halo/glass response sqrt(glow) ahead
 V3.1100 (family count declared): householdSize includes the card owner and kin rows may live elsewhere or be deceased — now declared on the card under 12 words each, with kinOutsideHousehold/deceasedKin counted in family.ts. Guard v31100 5 fail before, 7/7 after incl. 60 ticks; honest-text green; legacy family-test fails on unrelated trait/pooling anchors (not curated). Build green V3.1100, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
 
 V3.1101 (bourse raw key): unknown mizan entity id from an old snapshot rendered raw English; fallback now «حساب غير معروف». Guard v31101 3 fail before, 5/5 after incl. 60 ticks; honest-text green. Build green V3.1101, manifest 422. No economy/Firebase/public change. Instinct retest owed.
+
+V3.1102 (civil registry line guard): every registry/population line under 12 words across base, population-mismatch, homeless and deceased variants (max 9). Preventive guard v31102; honest-text green. Build green V3.1102, manifest 422. No economy/Firebase/public change.
