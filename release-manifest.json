@@ -1,6 +1,6 @@
 {
- "version": "V3.1122",
- "digest": "53ebb1c9342ead5a1360634674370e2a15c963dcb0c5e53b0ecb8623a0ca5d3b",
+ "version": "V3.1123",
+ "digest": "5c5ad6d38bf62836a636e38fe84bc9d701a30418c749250db745a7e797c6d50d",
  "files": [
   {
    "path": "index.html",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "3ba9fdb4445a9ad531ca4c155c133170a96824c32c21b83d7b9a82d53f1a04a2"
+   "sha256": "1eaafe194ee72831143ce896500c5b7bb7beb5708355b9979ea159b04782150b"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -644,11 +644,11 @@
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "dcd143d8e38ff29113a118517343a772fb15da379162181d3b496ef516eae9aa"
+   "sha256": "06a03684b920ebe44cdaa3aa0a6e7f411cb11e5c3b7e704e12b25fce1cd9b75c"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "1bf7bc3d6507d0afe611f090a23b7291289141e83eb3865ab7c74b2392ea4c65"
+   "sha256": "74131bb6d325972c9eff4379bb7103fce7b859d8e9f36b1327683fc4b295ad77"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e6b7f909c2e063a04f4de64c5e579bc116c9bf1169fc28da566abb054b60f835"
+   "sha256": "fb780b0a9ea599b8e1a2a6c8e56bdd12b7687a9a567391117d443d941cf3934f"
   },
   {
    "path": "src/game/visas.ts",

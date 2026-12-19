@@ -2300,3 +2300,9 @@ and bulk-buy / land-build confirm+cancel ~28-32px ->44px.
 Guard v31122 6 fail before, 7/7 after incl. 60 ticks;
 honest-text green. Build green V3.1122, manifest 422.
 No economy/Firebase/public change. Retest owed.
+
+V3.1123 (sound/cancel/visit touch): sound toggle, cancel-build
+and neighbour-visit ~24-32px ->44px. Guard v31123 4 fail
+before, 5/5 after incl. 60 ticks; honest-text green. Build
+green V3.1123, manifest 422. No economy/Firebase/public
+change. Retest owed.

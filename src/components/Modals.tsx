@@ -673,7 +673,7 @@ export function SettingsModal({
           <button
             type="button"
             onClick={onToggleMute}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${
+            className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${
               muted
                 ? 'bg-[#E5D5B2] text-[#5D4C34]'
                 : 'bg-[#14524A] text-white hover:bg-[#1B685E]'

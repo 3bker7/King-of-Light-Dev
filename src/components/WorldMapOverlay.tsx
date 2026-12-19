@@ -479,7 +479,7 @@ export function WorldMapOverlay({
                 <span key={k.uid} className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#C9962E] px-2.5 py-1 text-[11px] font-extrabold text-[#2B2118]">
                   {k.nameAr} · {k.rulerName}
                   {onVisitKingdom && (
-                    <button type="button" className="text-[#14524A] underline underline-offset-2" onClick={() => onVisitKingdom(k)}>زيارة</button>
+                    <button type="button" className="min-h-11 px-2 text-[#14524A] underline underline-offset-2" onClick={() => onVisitKingdom(k)}>زيارة</button>
                   )}
                 </span>
               ))}
