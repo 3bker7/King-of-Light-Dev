@@ -35,6 +35,7 @@ export { hasRealFoodSource };
 import { CHAIN_RECIPES } from './chains';
 import { needComfortBonus } from './humanNeeds';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
+import { computeStaffing, makeSlotKey } from './production';
 import { CLASS_RANK } from './classes';
 import type { Citizen, Cube, FoodResourceKey, NeedsBreakdown, ThemeId, Warehouse } from './types';
 
@@ -689,12 +690,18 @@ export function processDayRolloverPeople(
   );
 
   const capacity = getHouseCapacity(cubes);
-  // V3.17: a degraded clinic is not operating — it halves nothing.
+  // V3.1313: a clinic with no doctor halves nothing — staffed
+  // slot required, same law as treatment (V3.17 degraded too).
+  const staffing = computeStaffing(
+    cubes, population, citizens as Citizen[] | undefined);
   const clinicExists = cubes.some(
     (cube) =>
       cube.owner === 'player' &&
       !cube.degraded &&
-      (cube.themeId === 'clinic' || cube.secondThemeId === 'clinic')
+      ((cube.themeId === 'clinic' &&
+        staffing.staffedSlots.has(makeSlotKey(cube.id, 0))) ||
+        (cube.secondThemeId === 'clinic' &&
+          staffing.staffedSlots.has(makeSlotKey(cube.id, 1))))
   );
   const schoolExists = hasThemeBuilt(cubes, 'school');
 

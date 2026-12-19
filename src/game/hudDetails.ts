@@ -491,11 +491,18 @@ export function satisfactionMigrationView(
   const workingWorkers = workingCitizenIds(
     state.cubes, state.citizens ?? [], state.totalMonths
   ).size;
+  // V3.1313: only a staffed clinic halves decline — the face
+  // promises exactly what the engine does.
+  const staffing = computeStaffing(
+    state.cubes, state.population, state.citizens ?? []);
   const clinicStanding = state.cubes.some(
     (cube) =>
       cube.owner === 'player' &&
       !cube.degraded &&
-      (cube.themeId === 'clinic' || cube.secondThemeId === 'clinic')
+      ((cube.themeId === 'clinic' &&
+        staffing.staffedSlots.has(makeSlotKey(cube.id, 0))) ||
+        (cube.secondThemeId === 'clinic' &&
+          staffing.staffedSlots.has(makeSlotKey(cube.id, 1))))
   );
   const stageCounts: Record<1 | 2 | 3 | 4, number> = {
     1: 0, 2: 0, 3: 0, 4: 0,
@@ -522,7 +529,7 @@ export function satisfactionMigrationView(
       ? `الجوع شغال وبيقفل الرضا عند ${HUNGER_SATISFACTION_CAP} كحد أقصى لحد\nما الأكل يوصل للناس.`
       : 'الجوع مش شغال دلوقتي، فمفيش قفل جوع على الرضا.',
     `أثر سياسة الأجور على المزاج ${taxMoodDelta > 0 ? '+' : ''} ${taxMoodDelta} ،\nوراحة مشتريات الاحتياجات +${comfortBonus}، وخصم المتأخرات ${arrearsPenalty} نقطة من\nأقصى ${ARREARS_PENALTY_MAX} . دي حدود وخصومات،\nفجمع المكونات لوحده مش لازم يساوي الرقم النهائي.`,
-    `الهجرة تُحسم نهاية اليوم بعد الأكل والشرب.\nلو رضا نهاية اليوم أقل من ${SHRINK_SATISFACTION_BELOW} بينقص السكان\n${dailyLoss} في اليوم${clinicStanding ? ' لأن فيه عيادة قائمة\nبتقلل النقص للنص' : ''}${state.level === 1 ?`،\nومش بينزلوا بالحكم ده تحت ${LEVEL_1_POPULATION_FLOOR} في المستوى 1` : ''}${shieldActive ? `،\nودرع الغياب مانع النزول تحت ${Math.floor(state.absenceShieldFloor ?? 0)} لحد يوم ${state.absenceShieldUntilDay}،\nبس ما بيمنعش الوفيات والمرض والجوع` : ''}.`,
+    `الهجرة تُحسم نهاية اليوم بعد الأكل والشرب.\nلو رضا نهاية اليوم أقل من ${SHRINK_SATISFACTION_BELOW} بينقص السكان\n${dailyLoss} في اليوم${clinicStanding ? ' لأن فيه عيادة شغالة\nبتقلل النقص للنص' : ''}${state.level === 1 ?`،\nومش بينزلوا بالحكم ده تحت ${LEVEL_1_POPULATION_FLOOR} في المستوى 1` : ''}${shieldActive ? `،\nودرع الغياب مانع النزول تحت ${Math.floor(state.absenceShieldFloor ?? 0)} لحد يوم ${state.absenceShieldUntilDay}،\nبس ما بيمنعش الوفيات والمرض والجوع` : ''}.`,
     `الناس الجداد بييجوا بالحكم اليومي بس لو رضا نهاية\nاليوم ${GROWTH_SATISFACTION_MIN} أو أكتر، وفيه سعة سكن فاضية،\nومكان شغل شاغر؛ وقتها بيزيدوا ${POPULATION_CHANGE_STEP} .\nدلوقتي سعة البيوت ${houseCapacity} والسكان ${state.population} ،\nوأماكن الشغل ${jobSeats} والشغالين فعلًا ${workingWorkers} .`,
     defectionAssessed
       ? `انشقاق الأسر الشهري مسجل دلوقتي:\n${DEFECTION_STAGE_AR[1]} ${stageCounts[1]} ، و${DEFECTION_STAGE_AR[2]} ${stageCounts[2]} ،\nو${DEFECTION_STAGE_AR[3]} ${stageCounts[3]} ، و${DEFECTION_STAGE_AR[4]} ${stageCounts[4]} ،\nورحيل مسجل ${recordedDepartures} أسرة في آخر سجل.`
