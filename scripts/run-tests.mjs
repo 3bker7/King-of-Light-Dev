@@ -391,6 +391,7 @@ export const CURATED = [
   'tests/v31247-advisor-salary-auto-help-test.ts',
   'tests/v31249-fps-mini-side-bars-test.ts',
   'tests/v31248-advice-to-place-small-x-test.ts',
+  'tests/v31250-side-menu-clock-comfort-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

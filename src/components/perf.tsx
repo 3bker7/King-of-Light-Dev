@@ -496,26 +496,48 @@ export function FpsChip({
 export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMode }: {
   fps?: FpsDisplay;
   pacing?: import('../game/framePacing').FramePacingStats | null;
-  /** V3.1028: the raw pacing line is developer-only; the player
-   *  overlay reads the plain band. */
   developerMode?: boolean;
 }) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
   const ownPacing = useFramePacing();
   const pacing = pacingProp !== undefined ? pacingProp : ownPacing;
-
+  const [open, setOpen] = useState(false);
+  // V3.1248 owner: no full-width line. Mini side bars only;
+  // tap opens the details panel.
+  const lit = typeof fps !== 'number' ? 0 : fps >= 50 ? 5 : fps >= 40 ? 4 : fps >= 30 ? 3 : fps >= 20 ? 2 : 1;
   return (
-    <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-xs font-bold flex items-center gap-1.5 pointer-events-none">
-      <Gauge className="w-3 h-3" />
-      <span>{developerMode && typeof fps === 'number' ? `سرعة ${fps}` : `سلاسة اللعب · ${fpsBandLabel(fps)}`}</span>
-      {developerMode && pacing ? (
-        <span className="opacity-90" dir="ltr">
-          {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattributed ${pacing.unattributedAvgMs} bottleneck ${pacing.bottleneck}/${pacing.bottleneckConfidence} gpu ${pacing.gpuMeasured ? pacing.gpuP95Ms + 'ms' : 'unmeasured'}(${pacing.gpuSamples}) transition ${pacing.qualityTransitionApplyMs}+${pacing.qualityTransitionFirstRenderMs}ms draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms suspended ${pacing.renderSuspended} softwareGl ${pacing.isSoftwareGl}`}
+    <div className="fixed right-1 top-1/3 z-30 flex flex-col items-end gap-1">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label={`سلاسة اللعب: ${fpsBandLabel(fps)} — اضغط للتفاصيل`}
+        className="min-w-11 min-h-11 flex flex-col items-center justify-center gap-0.5 rounded-lg bg-black/45 px-1 py-1"
+      >
+        <span data-testid="fps-mini-bars" className="flex items-end gap-[2px]" aria-hidden="true">
+          {[5, 8, 11, 14, 17].map((h, idx) => (
+            <span
+              key={h}
+              style={{ height: h }}
+              className={`w-[3px] rounded-sm ${idx < lit ? 'bg-emerald-300' : 'bg-white/25'}`}
+            />
+          ))}
         </span>
-      ) : developerMode ? (
-        <span className="opacity-70">{fpsBandLabel(fps)}</span>
-      ) : null}
+        <span className="text-xs font-extrabold text-white tabular-nums-latin leading-none">
+          {typeof fps === 'number' ? fps : '…'}
+        </span>
+      </button>
+      {open && (
+        <div className="max-w-[220px] rounded-lg bg-black/70 px-2 py-1.5 text-xs font-bold text-white space-y-0.5">
+          <div>{typeof fps === 'number' ? `سرعة ${fps} · ${fpsBandLabel(fps)}` : fpsBandLabel(fps)}</div>
+          {developerMode && pacing ? (
+            <div className="opacity-90 break-words" dir="ltr">
+              {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms`}
+            </div>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

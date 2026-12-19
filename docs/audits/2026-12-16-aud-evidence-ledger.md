@@ -3156,3 +3156,10 @@ build/house/rocky target); build-cancel X compact 36px visual,
 44px touch, banner narrower, scene uncovered. Guard v31248
 5 FAIL before, 6/6 after incl. 60 ticks. Build green V3.1248.
 No economy/Firebase/public. Retest owed.
+
+V3.1249 FPS mini side bars: full-width overlay line replaced by
+small side bar list, tap opens details. Number honest: frames
+presented in last second, stall time counts (800ms freeze + 12
+fast frames read 63 before, ~13 after). Guard v31249 4 FAIL
+before, 7/7 after incl. 60 ticks. No economy/Firebase/public.
+Retest owed on owner device.

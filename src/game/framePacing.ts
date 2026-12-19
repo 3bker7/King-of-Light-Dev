@@ -475,14 +475,24 @@ export class FramePacingRecorder {
       // read ~20. Presented FPS is the CURRENT second only:
       // samples stamped inside the last 1000ms.
       presentedFps: (() => {
-        let count = 0, sum = 0;
+        // V3.1248 owner: number felt fake — count*1000/sum erased
+        // stall time (800ms freeze + 12 fast frames read 63).
+        // Honest: frames actually presented in the last second,
+        // divided by the covered window (full 1s once recording
+        // is older than that, so stalls lower the number).
+        let count = 0;
+        let earliest = Infinity;
         for (let k = 0; k < n; k++) {
           const i = (this.head - n + k + CAP * 2) % CAP;
-          if (this.lastSeenMs - this.stamp[i] <= 1000) {
-            count++; sum += this.frame[i];
-          }
+          if (this.stamp[i] < earliest) earliest = this.stamp[i];
+          if (this.lastSeenMs - this.stamp[i] <= 1000) count++;
         }
-        return count > 0 && sum > 0 ? Math.round((count * 1000) / sum) : 0;
+        if (count === 0) return 0;
+        const coveredMs = Math.min(
+          1000,
+          Math.max(1, this.lastSeenMs - earliest)
+        );
+        return Math.round((count * 1000) / coveredMs);
       })(),
       // 1% low: fps of the slowest 1% frames (p99 frame time).
       onePercentLowFps: p99Ms > 0 ? Math.round(1000 / p99Ms) : 0,
