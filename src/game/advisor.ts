@@ -202,7 +202,9 @@ export function advisorWellState(
     if (!c.degraded) working = true;
     else if (idleCubeId === null) idleCubeId = c.id;
   }
-  return { built, working, idleCubeId: working ? null : idleCubeId };
+  // V3.1304: a stopped well beside a working one is still
+  // offered — low water reopens it before building new.
+  return { built, working, idleCubeId };
 }
 
 /** A clinic treats only while staffed and non-degraded (health.ts
@@ -637,7 +639,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
   if (Number.isFinite(waterDays) && waterDays < 3) {
     const well = advisorWellState(state.cubes ?? []);
-    if (well.built && !well.working && well.idleCubeId !== null) {
+    if (well.built && well.idleCubeId !== null) {
       return step({
         id: 'water',
         titleAr: 'ابدأ من هنا: شغّل البئر',
