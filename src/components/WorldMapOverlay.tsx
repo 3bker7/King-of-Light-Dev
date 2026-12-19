@@ -430,15 +430,15 @@ export function WorldMapOverlay({
         aria-modal="true"
         aria-label="خريطة العالم"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[700px] max-h-[88dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
+        data-ui="worldmap-panel" className="game-panel w-full max-w-[700px] max-h-[88dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
-          <div className="flex items-center gap-2 text-[#2B2118]">
-            <Compass className="w-5 h-5 text-[#14524A]" />
+        <div data-ui="worldmap-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">
+          <div className="flex items-center gap-2 text-white">
+            <span className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Compass className="w-6 h-6" /></span>
             <div>
               <h2 className="text-sm font-extrabold">خريطة العالم</h2>
-              <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+              <p className="text-[11px] font-bold text-white/85 tabular-nums-latin">
                 أقرب {nearestOtherKingdoms.length} مملكة أخرى (بحد أقصى 200) · موقعك ({myPos.wx}, {myPos.wy})
               </p>
             </div>
@@ -449,7 +449,7 @@ export function WorldMapOverlay({
               onClick={onRefresh}
               disabled={loading}
               title="تحديث الخريطة"
-              className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#14524A] flex items-center justify-center transition-colors disabled:opacity-50"
+              className="w-10 h-10 min-h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -457,7 +457,7 @@ export function WorldMapOverlay({
               type="button"
               onClick={onClose}
               aria-label="إغلاق"
-              className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+              className="w-10 h-10 min-h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -468,7 +468,7 @@ export function WorldMapOverlay({
           <div className="flex items-center gap-2 px-4 py-2 bg-[#14524A] text-white text-[11px] font-extrabold shrink-0">
             <span className="shrink-0">رقمك:</span>
             <span className="truncate tabular-nums-latin" dir="ltr">{myPlayerId}</span>
-            <button type="button" onClick={() => void copyMyId()} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
+            <button type="button" onClick={() => void copyMyId()} className="ms-auto shrink-0 min-h-11 px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
           </div>
         )}
         {adjacentNeighbours.length > 0 && (
