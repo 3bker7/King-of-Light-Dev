@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { BootFirstScreen } from './components/BootFirstScreen';
 import {
   awaitBootImport,
+  awaitBootInit,
   bootRetryDecision,
   pickSmartLoadingTip,
   readKingdomSnapshot,
@@ -111,10 +112,17 @@ async function bootInner() {
   paintBoot();
   await yieldToScreen();
 
-  const bootInit = await initializeGamePhased((phase) => {
-    units[phase] = true;
-    paintBoot();
-  });
+  // V3.1226: phased init gets its own stall watchdog — progress
+  // resets the clock, a full silent window fails into the honest
+  // failed screen + bounded retry instead of hanging forever.
+  const bootInit = await awaitBootInit(
+    (progress) => initializeGamePhased((phase) => {
+      units[phase] = true;
+      paintBoot();
+      progress(phase);
+    }),
+    BOOT_TIMEOUT_MS,
+  );
   window.__noorBootUnits = { ...units };
   window.__noorStateReady = true;
   root.render(<App bootInit={bootInit} />);

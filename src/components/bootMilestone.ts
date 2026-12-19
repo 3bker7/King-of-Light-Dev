@@ -81,6 +81,50 @@ export async function awaitBootImport<T>(
   }
 }
 
+/**
+ * V3.1226 boot init stall: the phased init after the import was
+ * awaited with no watchdog, so a hang there stranded the waking
+ * screen with no failure state and no recovery. Phases are local
+ * work, not network: every reported phase resets the stall clock,
+ * so a slow device that keeps progressing never false-fires
+ * (V3.408 lesson), and only a full stall window with no phase at
+ * all rejects into the existing honest failed screen + bounded
+ * auto-retry. The save is never touched here.
+ */
+export function awaitBootInit<T>(
+  start: (progress: (phase: string) => void) => Promise<T>,
+  stallMs: number,
+  onStall?: () => void,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        onStall?.();
+        reject(new Error('boot-init-stalled'));
+      }, stallMs);
+    };
+    arm();
+    let running: Promise<T>;
+    try {
+      running = start(() => { if (!settled) arm(); });
+    } catch (err) {
+      settled = true;
+      clearTimeout(timer);
+      reject(err);
+      return;
+    }
+    running.then(
+      (value) => { if (!settled) { settled = true; clearTimeout(timer); resolve(value); } },
+      (err) => { if (!settled) { settled = true; clearTimeout(timer); reject(err); } },
+    );
+  });
+}
+
 export const BOOT_RETRY_BUDGET = 2;
 export const BOOT_RETRY_RESET_MS = 5 * 60_000;
 export function bootRetryDecision(

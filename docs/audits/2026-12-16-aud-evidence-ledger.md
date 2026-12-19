@@ -3005,3 +3005,12 @@ V3.1225 (top bar readable text): top bar player text was
 4/4 after incl. 60 ticks; honest-text green. Build green
 V3.1225, manifest 422 digest 526d9cf3. No
 economy/Firebase/public change. Retest owed.
+
+V3.1226 (boot init stall watchdog): phased init after the
+import had no timeout, so a hang stranded the waking screen
+with no recovery. Progress now resets a 30s stall clock; a
+full silent window fails into the honest failed screen +
+bounded retry, save untouched. Guard v31226 failed before
+(missing helper), 9/9 after incl. 60 ticks; v31215 and
+honest-text green. Build green V3.1226, manifest 422 digest
+43cb044c. No economy/Firebase/public change. Retest owed.
