@@ -2473,3 +2473,11 @@ V3.1149 (icon width touch): icon buttons 40px wide
 green. Build green V3.1149, manifest 422 digest
 b5d9ffb5. No economy/Firebase/public change.
 Retest owed.
+
+V3.1150 (label/range touch): market embassy-only
+checkbox label, tax percent range and import-save
+label were under 44px touch height -> min-h-11
+(checkbox h-5 w-5). Guard v31150 5 fail before,
+6/6 after incl. 60 ticks; honest-text green.
+Build green V3.1150, manifest 422 digest ac47039d.
+No economy/Firebase/public change. Retest owed.

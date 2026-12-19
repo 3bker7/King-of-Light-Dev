@@ -289,6 +289,7 @@ export const CURATED = [
   'tests/v31147-market-filter-touch-test.ts',
   'tests/v31148-recenter-touch-test.ts',
   'tests/v31149-icon-width-touch-test.ts',
+  'tests/v31150-label-range-touch-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

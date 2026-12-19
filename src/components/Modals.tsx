@@ -641,7 +641,7 @@ export function SettingsModal({
                   }}>نزّل نسخة</button>
               )}
               {onImportSave && (
-                <label className="flex-1 px-3 py-2 rounded-xl bg-[#C9962E] text-[#2B2118] text-xs font-extrabold text-center cursor-pointer">
+                <label className="flex-1 min-h-11 flex items-center justify-center px-3 py-2 rounded-xl bg-[#C9962E] text-[#2B2118] text-xs font-extrabold text-center cursor-pointer">
                   استرجع نسخة
                   <input type="file" accept="application/json,.json" className="hidden"
                     onChange={(e) => {

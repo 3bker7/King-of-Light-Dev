@@ -564,12 +564,12 @@ export function MarketOverlay({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4F3F2B] cursor-pointer">
+                  <label className="inline-flex min-h-11 items-center gap-1.5 text-[11px] font-bold text-[#4F3F2B] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formEmbassyOnly}
                       onChange={(e) => setFormEmbassyOnly(e.target.checked)}
-                      className="rounded border-[#C9962E]"
+                      className="h-5 w-5 rounded border-[#C9962E]"
                     />
                     <span>لحلفاء السفارات فقط</span>
                   </label>

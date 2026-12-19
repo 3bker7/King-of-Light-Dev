@@ -2066,7 +2066,7 @@ export function Inspector({
                   step={TAX_POLICY_STEP}
                   value={draftTaxPercent}
                   onChange={(e) => setDraftTaxPercent(Number(e.target.value))}
-                  className="w-full accent-[#14524A]"
+                  className="w-full min-h-11 accent-[#14524A]"
                 />
                 <div className="flex items-center justify-between text-[10px] font-bold text-[#7C684C] tabular-nums-latin">
                   <span>0%</span>

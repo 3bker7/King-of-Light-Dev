@@ -1,0 +1,20 @@
+// V3.1150 — player label/checkbox/range touch targets were under 44px.
+import { readFileSync } from 'node:fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass = 0, fail = 0;
+const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`); };
+const market = readFileSync(new URL('../src/components/MarketOverlay.tsx', import.meta.url), 'utf8');
+const inspector = readFileSync(new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
+const modals = readFileSync(new URL('../src/components/Modals.tsx', import.meta.url), 'utf8');
+ok('market embassy label 44px', /<label className="[^"]*min-h-11[^"]*cursor-pointer">\s*<input\s+type="checkbox"/.test(market));
+ok('market checkbox visible size', market.includes('className="h-5 w-5 rounded border-[#C9962E]"'));
+ok('tax range 44px', inspector.includes('className="w-full min-h-11 accent-[#14524A]"'));
+ok('import save label 44px', /<label className="[^"]*min-h-11[^"]*cursor-pointer">\s*استرجع نسخة/.test(modals));
+ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1150, GAME_VERSION);
+let sim: any = createFreshGameState(7);
+const now = Date.now();
+for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK', now: now + i * 1000 } as never);
+ok('60 ticks bounded', sim.satisfaction >= 0 && sim.satisfaction <= 100);
+console.log(fail ? `${fail} FAIL (${pass} pass)` : `v31150 ok ${pass}/${pass}`);
+if (fail) process.exit(1);
