@@ -164,20 +164,20 @@ export function SharedWorldOverlay({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md max-h-[88dvh] parchment-panel border-2 border-[#C9962E] p-5 flex flex-col gap-3.5"
+        data-ui="shared-panel" className="game-panel w-full max-w-md max-h-[88dvh] p-3 flex flex-col gap-3.5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3 panel-pinned-header">
+        <div data-ui="shared-hero" className="game-hero flex items-center justify-between px-3 py-2.5 panel-pinned-header">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0">
               <Globe className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-[#2B2118]">
+              <h2 className="text-base font-extrabold text-white">
                 العالم المشترك
               </h2>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#6F5C43]">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-white/85">
                 <span className={`w-2 h-2 rounded-full ${syncMeta.dotCls}`} />
                 <span>{syncMeta.labelAr}</span>
               </div>
@@ -188,7 +188,7 @@ export function SharedWorldOverlay({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center transition-colors"
+            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -240,7 +240,7 @@ export function SharedWorldOverlay({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="البريد الإلكتروني"
                   dir="ltr"
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+                  className="w-full px-3 py-2 min-h-11 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
                 />
                 <input
                   type="password"
@@ -250,13 +250,13 @@ export function SharedWorldOverlay({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="كلمة المرور (6 أحرف على الأقل)"
                   dir="ltr"
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+                  className="w-full px-3 py-2 min-h-11 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
                 />
                 <button
                   type="submit"
                   data-no-fullscreen="true"
                   disabled={authBusy}
-                  className="w-full py-2 px-3 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-50 text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                  className="w-full py-2 px-3 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-50 text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>
@@ -280,7 +280,7 @@ export function SharedWorldOverlay({
                 data-no-fullscreen="true"
                 disabled={authBusy}
                 onClick={() => void onSignInGoogle()}
-                className="w-full py-2 px-3 rounded-xl bg-[#F3E6C6] hover:bg-[#E7D4A6] disabled:opacity-50 border border-[#D8C59B] text-[#2B2118] font-extrabold transition-colors"
+                className="w-full py-2 px-3 min-h-11 rounded-xl bg-[#F3E6C6] hover:bg-[#E7D4A6] disabled:opacity-50 border border-[#D8C59B] text-[#2B2118] font-extrabold transition-colors"
               >
                 الدخول بحساب Google
               </button>

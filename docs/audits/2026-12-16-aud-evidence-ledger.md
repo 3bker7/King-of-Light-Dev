@@ -2183,3 +2183,5 @@ V3.1088 (game-feel menus slice 10, building card): game-panel, game-hero header/
 V3.1089 (game-feel menus slice 11, shop/warehouse houses): game-panel boxes, game-hero titles, cancel shipment 44px. Guard v31089 5 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1089, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
 
 V3.1090 (game-feel menus slice 12, away report): game-panel bottom sheet, game-hero header/medallion, close 40px/44px touch. Guard v31090 4 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1090, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
+
+V3.1091 (game-feel menus slice 13, shared world): game-panel, game-hero header/medallion, close 40px, actions/inputs 44px. Guard v31091 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1091, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
