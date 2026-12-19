@@ -662,7 +662,7 @@ export function TopBar({
               ? 'إخفاء القائمة'
               : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${sideMenuBadge}` : ''}`
           }
-          className="2xl:hidden flex items-center gap-1 min-h-11 px-3 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="2xl:hidden flex items-center gap-1.5 min-h-11 px-3 max-sm:portrait:px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Menu className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           {sideMenuOpen ? (
@@ -670,7 +670,7 @@ export function TopBar({
           ) : (
             <>
               <span>القائمة</span>
-              <span className="tabular-nums-latin text-[#A7D8CE]">{clockText}</span>
+              <span className="text-sm font-black tabular-nums-latin text-[#A7D8CE]">{clockText}</span>
               <span className="tabular-nums-latin text-[#F2CA6B]">
                 {timeSpeed === 0 ? 'متوقف' : `${timeSpeed}×`}
               </span>
@@ -692,7 +692,7 @@ export function TopBar({
             aria-hidden="true"
           />
         </button>
-      <div data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-1.5 max-2xl:py-2 max-2xl:shadow-xl max-2xl:w-[min(200px,72vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[62dvh] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
+      <div data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[62dvh] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button

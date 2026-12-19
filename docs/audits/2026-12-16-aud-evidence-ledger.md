@@ -3163,3 +3163,8 @@ presented in last second, stall time counts (800ms freeze + 12
 fast frames read 63 before, ~13 after). Guard v31249 4 FAIL
 before, 7/7 after incl. 60 ticks. No economy/Firebase/public.
 Retest owed on owner device.
+
+V3.1250 side menu/clock comfort: narrower menu, breathing
+padding, readable clock, compact portrait pill, 44px touch.
+Guard v31250 5 FAIL before, 7/7 after incl. 60 ticks.
+Build green. No economy/Firebase/public. Retest owed.
