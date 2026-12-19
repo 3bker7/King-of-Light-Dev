@@ -5114,7 +5114,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                     type="button"
                     disabled={bulkSummary.buyableIds.length === 0}
                     onClick={handleConfirmBulkBuy}
-                    className="flex-1 px-3 py-1.5 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold transition-colors"
+                    className="flex-1 min-h-11 px-3 py-1.5 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold transition-colors"
                   >
                     تأكيد الشراء ({bulkSummary.buyableIds.length})
                   </button>
@@ -5124,7 +5124,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                       setBulkBuyMode(false);
                       setBulkSelectedCubeIds([]);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-[#EFE2C2] hover:bg-[#E3D1A7] text-[#4F3F2B] font-extrabold transition-colors"
+                    className="min-h-11 px-3 py-1.5 rounded-xl bg-[#EFE2C2] hover:bg-[#E3D1A7] text-[#4F3F2B] font-extrabold transition-colors"
                   >
                     إلغاء
                   </button>
@@ -5164,14 +5164,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                   type="button"
                   disabled={!landBuildOfferDetails.affordable}
                   onClick={handleConfirmLandBuild}
-                  className="px-3 py-1 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold transition-colors"
+                  className="min-h-11 px-3 py-1 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold transition-colors"
                 >
                   شراء وبناء
                 </button>
                 <button
                   type="button"
                   onClick={handleCancelLandBuild}
-                  className="px-2.5 py-1 rounded-xl bg-[#EFE2C2] hover:bg-[#E3D1A7] text-[#4F3F2B] font-extrabold transition-colors"
+                  className="min-h-11 px-2.5 py-1 rounded-xl bg-[#EFE2C2] hover:bg-[#E3D1A7] text-[#4F3F2B] font-extrabold transition-colors"
                 >
                   إلغاء
                 </button>

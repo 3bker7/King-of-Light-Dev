@@ -2294,3 +2294,9 @@ world zoom in/out and world-map zoom buttons 32-36px ->44px.
 Guard v31121 2 fail before (6 buttons), 3/3 after incl. 60
 ticks; honest-text green. Build green V3.1121, manifest 422
 digest 6805a5fa. No economy/Firebase/public change. Retest owed.
+
+V3.1122 (inspector/buy touch): inspector close buttons 28px
+and bulk-buy / land-build confirm+cancel ~28-32px ->44px.
+Guard v31122 6 fail before, 7/7 after incl. 60 ticks;
+honest-text green. Build green V3.1122, manifest 422.
+No economy/Firebase/public change. Retest owed.

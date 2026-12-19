@@ -2641,7 +2641,7 @@ export function Inspector({
           type="button"
           onClick={onClose}
           aria-label={STRINGS.modals.close}
-          className="w-7 h-7 rounded-lg hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
+          className="w-11 h-11 rounded-lg hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -2869,7 +2869,7 @@ export function Inspector({
               type="button"
               onClick={onClose}
               aria-label={STRINGS.modals.close}
-              className="w-7 h-7 rounded-lg hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
+              className="w-11 h-11 rounded-lg hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
