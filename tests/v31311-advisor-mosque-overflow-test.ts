@@ -70,8 +70,8 @@ const within: any = {
   citizens: [...fresh.citizens, extra[0]],
   population: fresh.population + 1,
 };
-ok('within capacity: goals step, no mosque nag',
-  deriveFirstStep(within, 2).id === 'goals',
+ok('within capacity: no mosque nag (school step since V3.1319)',
+  deriveFirstStep(within, 2).id !== 'mosque',
   JSON.stringify(deriveFirstStep(within, 2)));
 // Locked at level 1: no mosque nag even on overflow.
 ok('level 1 locked: no mosque nag on overflow',

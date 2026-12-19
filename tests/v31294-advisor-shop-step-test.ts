@@ -32,7 +32,7 @@ ok('first step names shop before jobs/goals',
 ok('shop step arms shop with plain reason',
   src.includes("themeId: 'shop'") && src.includes('بلا محل'));
 ok('shop lines under 12 words',
-  ['ابدأ من هنا: ابنِ محلًا', 'بلا محل الناس ما تشتريش أكل ولا لبس.']
+  ['ابدأ من هنا: ابنِ محلًا', 'بلا محل الناس ما تشتريش أكل.']
     .every(s => s.split(/\s+/).length < 12));
 
 function lcg(seed: number): () => number {
