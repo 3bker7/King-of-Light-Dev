@@ -352,7 +352,7 @@ function ServerStatusRow({
             : 'لا يوجد اتصال الآن'}
       </span>
       {timeLabel && (
-        <span className="text-[10px] font-bold text-[#6F5C43]">
+        <span className="text-[11px] font-bold text-[#6F5C43]">
           آخر تحقق: {timeLabel}
         </span>
       )}
@@ -698,7 +698,7 @@ export function SettingsModal({
               <span>تغيير البيانات</span>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold text-[#6F5C43]">
+              <label className="block text-[11px] font-bold text-[#6F5C43]">
                 اسم المملكة (حد {MAX_KINGDOM_NAME_LENGTH} حرفاً)
               </label>
               <input
@@ -710,7 +710,7 @@ export function SettingsModal({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold text-[#6F5C43]">
+              <label className="block text-[11px] font-bold text-[#6F5C43]">
                 اسم الحاكم (حد {MAX_RULER_NAME_LENGTH} حرفاً)
               </label>
               <input
@@ -783,7 +783,7 @@ export function SettingsModal({
                 </div>
                 {accountUser.displayName && accountUser.email && (
                   <div
-                    className="text-[10px] font-bold text-[#6F5C43] truncate"
+                    className="text-[11px] font-bold text-[#6F5C43] truncate"
                     dir="ltr"
                   >
                     {accountUser.email}

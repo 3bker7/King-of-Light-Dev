@@ -2640,3 +2640,9 @@ Guard v31173 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1173,
 manifest 422 digest f942e39b. No economy/Firebase/
 public change. Retest owed.
+
+V3.1174 (modals): modal notes and form labels were 10px -> 11px.
+Guard v31174 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1174,
+manifest 422 digest d18a4145. No economy/Firebase/
+public change. Retest owed.
