@@ -2555,3 +2555,9 @@ Guard v31160 4 fail before, 5/5 after incl. 60 ticks;
 honest-text green. Build green V3.1160, manifest 422
 digest 078e0567. No economy/Firebase/public change.
 Retest owed.
+
+V3.1161 (build stamp size): in-game stamp 9px/45% ->
+10px/60%. Guard v31161 3 fail before, 4/4 after incl.
+60 ticks; honest-text green. Build green V3.1161,
+manifest 422 digest fc897f21. No economy/Firebase/
+public change. Retest owed.

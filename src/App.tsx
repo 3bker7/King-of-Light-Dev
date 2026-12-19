@@ -5207,7 +5207,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           </WorldCanvas>
           </Suspense>
           <div
-            className="in-game-build-stamp pointer-events-none absolute bottom-1 left-2 z-10 text-[9px] font-semibold text-[#2B2118]/45"
+            className="in-game-build-stamp pointer-events-none absolute bottom-1 left-2 z-10 text-[10px] font-semibold text-[#2B2118]/60"
             dir="ltr"
           >
             إصدار {GAME_VERSION}
