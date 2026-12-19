@@ -909,6 +909,35 @@ export interface OpenGoalCard {
   rewards: OpenGoalRewardChip[];
   requirements: OpenGoalRequirement[];
 }
+/** V3.1264: one truth for the goals filter and the claim-all
+ *  counter. «مكتمل» is ready OR claimed (a ready goal is finished,
+ *  only its press is missing); «محتاج استلام» is ready and not yet
+ *  claimed; «اللي لسه» is neither. Claim-all (V3.1260) gathers
+ *  every period plus level objectives and the personal goal, so
+ *  its count is wider than any single tab's filter — the button
+ *  label declares that scope instead of implying the open tab. */
+export type GoalCardFilter = 'all' | 'done' | 'pending' | 'ready';
+export function goalCardMatchesFilter(
+  c: { ready: boolean; claimed: boolean }, filter: GoalCardFilter,
+): boolean {
+  return filter === 'all' ? true
+    : filter === 'done' ? (c.ready || c.claimed)
+    : filter === 'ready' ? (c.ready && !c.claimed)
+    : (!c.ready && !c.claimed);
+}
+/** Exact claim ids one claim-all press dispatches, each once. */
+export function readyClaimIdsFromCards(cards: OpenGoalCard[]): string[] {
+  return [...new Set(cards
+    .filter((c) => c.ready && !c.claimed)
+    .flatMap((c) => c.claimIds))];
+}
+export function claimAllReadyCount(
+  cards: OpenGoalCard[], readyObjectives: number, personalReady: boolean,
+): number {
+  return readyClaimIdsFromCards(cards).length
+    + Math.max(0, Math.floor(readyObjectives) || 0)
+    + (personalReady ? 1 : 0);
+}
 const pct = (progress: number, target: number) =>
   Math.max(0, Math.min(100, Math.floor((progress / Math.max(1, target)) * 100)));
 const req = (labelAr: string, progress: number, target: number): OpenGoalRequirement => {

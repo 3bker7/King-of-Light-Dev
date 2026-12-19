@@ -138,7 +138,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'goals-challenge', labelAr: 'تحدي', hintAr: 'أهداف اليوم — يفتح التبويب', keys: 'تحدي تحديات هدف شخصي challenge' },
   // V3.931 Instinct: «تفاصيل الاستلام» section in goals returned
   // nothing in search.
-  { menuId: 'goals-claim-details', labelAr: 'استلم كل اللي خلص', hintAr: 'أهداف اليوم — يفتح القسم', keys: 'تفاصيل الاستلام استلام جائزة جوائز claim details' },
+  { menuId: 'goals-claim-details', labelAr: 'استلم كل الجاهز في كل الأهداف', hintAr: 'أهداف اليوم — يفتح القسم', keys: 'تفاصيل الاستلام استلام جائزة جوائز claim details' },
   // V3.886: the player-market tabs by their exact face names —
   // only the whole panel was indexed, so «عروضي» and
   // «مستحقاتي» returned nothing.

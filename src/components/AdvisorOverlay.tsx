@@ -733,6 +733,10 @@ export function AdvisorOverlay({
         </div>
 
         {/* Body */}
+        {/* V3.1264: V3.1263 pushed this file with the «باقي حال
+            المملكة» details closing after the daily tab, which
+            broke the build and froze live at V3.1262; the closing
+            tags now sit before the daily tab where they belong. */}
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           {/* V3.684: the first-step/diagnosis/today/investment
               preamble is the briefing tab's home only — rendered
@@ -1033,6 +1037,8 @@ export function AdvisorOverlay({
               )}
             </div>
           )}
+            </div>
+          </details>
             </>
           )}
           {activeTab === 'daily' && (
@@ -1149,8 +1155,6 @@ export function AdvisorOverlay({
                 </>
               )}
             </div>
-            </div>
-          </details>
           )}
 
           {activeTab === 'briefing' && (

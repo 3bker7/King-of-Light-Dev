@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
-import { openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { claimAllReadyCount, goalCardMatchesFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
@@ -117,22 +117,24 @@ export function Objectives({
   const tabDone = tabCards.filter((c) => c.claimed).length;
   // V3.1244 (احمد): one filter gathers done / pending / ready-to-claim,
   // and one press collects every ready reward — press only, never auto.
-  const [goalFilter, setGoalFilter] = useState<'all' | 'done' | 'pending' | 'ready'>('all');
-  const visibleTabCards = tabCards.filter((c) =>
-    goalFilter === 'all' ? true
-      : goalFilter === 'done' ? c.claimed
-      : goalFilter === 'ready' ? (c.ready && !c.claimed)
-      : (!c.claimed && !c.ready));
+  // V3.1264: «مكتمل» = ready or claimed (ready is finished, only the
+  // press is missing); counting claimed only showed done=0 beside
+  // 6 waiting claims. Filter counts are this tab only.
+  const [goalFilter, setGoalFilter] = useState<GoalCardFilter>('all');
+  const visibleTabCards = tabCards.filter((c) => goalCardMatchesFilter(c, goalFilter));
   // V3.1260 (owner screenshot): the collect button gathered only the
-  // OPEN tab, so ready rewards elsewhere stayed unclaimed and the
-  // player saw no button for «كل اللي خلص». One press now collects
-  // every ready reward across all periods, objectives and the
-  // personal goal — press only, never auto, grant not treasury.
-  const readyClaimIds = goalCards.filter((c) => c.ready && !c.claimed)
-    .flatMap((c) => c.claimIds).filter((id) => !pressedClaims.includes(id));
+  // OPEN tab, so ready rewards elsewhere stayed unclaimed. One press
+  // collects every ready reward across all periods, objectives and
+  // the personal goal — press only, never auto, grant not treasury.
+  // V3.1264: that wider scope is why the button can read 11 while
+  // this tab's «محتاج استلام» reads 6 — the label now says so.
+  const readyClaimIds = readyClaimIdsFromCards(goalCards)
+    .filter((id) => !pressedClaims.includes(id));
   const readyObjectiveIds = state.objectives.filter((o) => o.rewardReady).map((o) => o.id);
-  const readyCount = readyClaimIds.length + readyObjectiveIds.length
-    + (state.personalGoal?.readyClaim ? 1 : 0);
+  const pressedReady = pressedClaims.filter((id) =>
+    readyClaimIdsFromCards(goalCards).includes(id)).length;
+  const readyCount = claimAllReadyCount(goalCards, readyObjectiveIds.length,
+    !!state.personalGoal?.readyClaim) - pressedReady;
   const collectAllReady = () => {
     for (const claimId of readyClaimIds) {
       const attempt = pressClaimId(pressedRef.current, claimId);
@@ -196,14 +198,14 @@ export function Objectives({
       <div className="flex items-center gap-1 px-3 pt-2" role="group" aria-label="فلتر الأهداف">
         {([
           { id: 'all', labelAr: 'الكل' },
-          { id: 'done', labelAr: 'اللي خلص' },
+          { id: 'done', labelAr: 'مكتمل' },
           { id: 'pending', labelAr: 'اللي لسه' },
           { id: 'ready', labelAr: 'محتاج استلام' },
         ] as const).map((f) => (
           <button key={f.id} type="button" aria-pressed={goalFilter === f.id}
             onClick={() => setGoalFilter(f.id)}
             className={`min-h-11 flex-1 rounded-full border px-1 text-xs font-extrabold transition-colors ${goalFilter === f.id ? 'bg-[#C9962E] border-[#C9962E] text-[#2B2118]' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#6F5C43]'}`}>
-            {f.labelAr}
+            {f.labelAr} <span className="tabular-nums-latin opacity-80">{tabCards.filter((c) => goalCardMatchesFilter(c, f.id)).length}</span>
           </button>
         ))}
       </div>
@@ -211,7 +213,7 @@ export function Objectives({
         <div className="px-3 pt-2">
           <button type="button" onClick={collectAllReady}
             className="w-full min-h-11 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
-            استلم كل اللي خلص ({readyCount})
+            استلم كل الجاهز في كل الأهداف ({readyCount})
           </button>
         </div>
       )}
