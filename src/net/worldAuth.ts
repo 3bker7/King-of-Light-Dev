@@ -10,6 +10,10 @@ import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import { firebaseConfig } from './firebaseConfig';
 import { pickSpawnCellInWindow, SPAWN_WINDOW_RADII } from './worldSpawn';
 import {
+  createShapePublishGate,
+  runUnifiedPublish,
+} from './shapePublish';
+import {
   computeGoldBand,
   formatWorldCellKey,
   MAX_KINGDOM_NAME_LENGTH,
@@ -152,17 +156,34 @@ export async function heartbeatPresence(uid: string): Promise<boolean> {
   }
 }
 
+/** Canonical JSON for signature/read-back comparison. */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(canonicalJson).join(',')}]`;
+  }
+  if (value && typeof value === 'object') {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
 export async function publishKingdomShape(uid: string, state: GameState): Promise<boolean> {
-  // V3.34: publish is VERIFIED by read-back with one retry — a
-  // silently swallowed failure left visitors staring at empty
-  // land while the owner believed his kingdom was published.
-  // Still never blocks sign-in; failure is named in the console.
+  // V3.34: publish is VERIFIED by read-back — a silently swallowed
+  // failure left visitors staring at empty land while the owner
+  // believed his kingdom was published. V3.1053: ONE verified
+  // attempt here; bounded retry + owner notice live in the gate
+  // (requestVisitorPublish), the only caller path. Never blocks
+  // sign-in.
   if (!isOnlineWorldEnabled()) return false;
   const services = await getFirebaseServices();
   if (!services) return false;
   const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore');
   const wire = kingdomShapeWire(buildKingdomShape(state.cubes, Date.now(), { visualSelection: state.visualSelection, population: state.population, terrainSeed: terrainSeedForIdentity(uid), citizens: state.citizens, totalMonths: state.totalMonths, bridges: state.bridges ?? [] }));
-  for (let attempt = 0; attempt < 2; attempt++) {
+  {
     try {
       const ref = doc(services.db, 'kingdomShapes', uid);
       try {
@@ -173,31 +194,81 @@ export async function publishKingdomShape(uid: string, state: GameState): Promis
         await setDoc(ref, { uid, ...wire });
       }
       const back = await getDoc(ref);
-      if (!back.exists()) continue;
+      if (!back.exists()) return false;
       // V3.86: verify the whole published truth, not only cell
       // count — land, counts, clothes cap/total, faces and bridges
       // must survive the round trip before publish is called done.
       const expected = sanitizeKingdomShape(wire);
       const actual = sanitizeKingdomShape(back.data());
-      const canonical = (value: unknown): string => {
-        if (Array.isArray(value)) {
-          return `[${value.map(canonical).join(',')}]`;
-        }
-        if (value && typeof value === 'object') {
-          return `{${Object.entries(value as Record<string, unknown>)
-            .filter(([, v]) => v !== undefined)
-            .sort(([a], [b]) => a.localeCompare(b))
-            .map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`)
-            .join(',')}}`;
-        }
-        return JSON.stringify(value) ?? 'null';
-      };
-      if (canonical(actual) === canonical(expected)) return true;
+      if (canonicalJson(actual) === canonicalJson(expected)) return true;
     } catch (err) {
       console.warn('[noor] kingdom shape publish failed', err);
     }
   }
   return false;
+}
+
+/** V3.1053: THE one visitor-publish path. Registry doc (embedded
+ *  shape) and kingdomShapes doc publish together, once, through
+ *  the gate: signature commits only after both verify, failure
+ *  retries twice then tells the owner, and a registry failure is
+ *  never reported as publish success. */
+const visitorPublishListeners = new Set<(failed: boolean) => void>();
+const visitorPublishGate = createShapePublishGate({
+  maxAttempts: 2,
+  onFailure: () => visitorPublishListeners.forEach((cb) => cb(true)),
+  onSuccess: () => visitorPublishListeners.forEach((cb) => cb(false)),
+});
+
+export function onVisitorPublishState(
+  cb: (failed: boolean) => void
+): () => void {
+  visitorPublishListeners.add(cb);
+  return () => { visitorPublishListeners.delete(cb); };
+}
+
+export async function requestVisitorPublish(
+  uid: string,
+  state: GameState,
+  pos: WorldPos | null,
+  fallbackRulerName?: string | null
+): Promise<{ ok: boolean; payload: WorldKingdom | null }> {
+  if (!isOnlineWorldEnabled() || !uid) return { ok: false, payload: null };
+  const payload = pos
+    ? buildWorldKingdomPayload(uid, state, pos, Date.now(), fallbackRulerName)
+    : null;
+  const { updatedAt: _stamp, shape: signedShape, ...signed } = payload ?? {};
+  const { updatedAt: _shapeStamp, ...shapeSigned } = signedShape ?? {};
+  const signature = payload
+    ? canonicalJson({ ...signed, shape: shapeSigned })
+    : canonicalJson(kingdomShapeWire(buildKingdomShape(state.cubes, 0, {
+        visualSelection: state.visualSelection,
+        population: state.population,
+        terrainSeed: terrainSeedForIdentity(uid),
+        citizens: state.citizens,
+        totalMonths: state.totalMonths,
+        bridges: state.bridges ?? [],
+      })));
+  const result = await visitorPublishGate.request(signature, async () => {
+    const services = await getFirebaseServices();
+    if (!services) return false;
+    const steps: Array<() => Promise<boolean>> = [];
+    if (payload && pos) {
+      steps.push(async () => {
+        const { doc, serverTimestamp, setDoc } = await import('firebase/firestore');
+        await writeWorldKingdomDoc(
+          doc(services.db, 'worldKingdoms', uid),
+          payload,
+          setDoc as never,
+          serverTimestamp()
+        );
+        return true;
+      });
+    }
+    steps.push(() => publishKingdomShape(uid, state));
+    return runUnifiedPublish(steps);
+  });
+  return { ok: result.status !== 'failed', payload };
 }
 
 export async function subscribeAuthState(
@@ -485,8 +556,7 @@ export async function registerOrLoadWorldKingdom(
       now,
       user.displayName
     );
-    await writeWorldKingdomDoc(kingdomRef, refreshed, setDoc as never, serverTimestamp());
-    void publishKingdomShape(user.uid, state);
+    void requestVisitorPublish(user.uid, state, pos, user.displayName);
     return { kingdom: refreshed, isNew: false };
   }
 
@@ -577,8 +647,7 @@ export async function registerOrLoadWorldKingdom(
       // V3.25: transaction created the doc shape-free (live-safe);
       // now best-effort embed shape (works once live+shape rules
       // publish, permission-denied retry keeps registry intact).
-      void writeWorldKingdomDoc(kingdomRef, registered, setDoc as never, serverTimestamp()).catch(() => {});
-      void publishKingdomShape(user.uid, state);
+      void requestVisitorPublish(user.uid, state, candidatePos, user.displayName);
       return { kingdom: registered, isNew: true };
     } catch (err) {
       if (err instanceof Error && err.message === CELL_TAKEN_ERROR) {
@@ -602,24 +671,13 @@ export async function updateWorldKingdomRegistry(
   pos: WorldPos,
   fallbackRulerName?: string | null
 ): Promise<WorldKingdom | null> {
-  if (!isOnlineWorldEnabled()) return null;
-  const services = await getFirebaseServices();
-  if (!services) return null;
-
-  const { doc, serverTimestamp, setDoc } = await import(
-    'firebase/firestore'
+  // V3.1053: same unified gate as every visitor publish — no
+  // second shape publish hiding inside the registry update, and
+  // a failed publish returns null instead of a false success.
+  const { ok, payload } = await requestVisitorPublish(
+    uid, state, pos, fallbackRulerName
   );
-  const kingdomRef = doc(services.db, 'worldKingdoms', uid);
-  const payload = buildWorldKingdomPayload(
-    uid,
-    state,
-    pos,
-    Date.now(),
-    fallbackRulerName
-  );
-  await writeWorldKingdomDoc(kingdomRef, payload, setDoc as never, serverTimestamp());
-  void publishKingdomShape(uid, state);
-  return payload;
+  return ok ? payload : null;
 }
 
 /**

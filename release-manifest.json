@@ -1,6 +1,6 @@
 {
- "version": "V3.1052",
- "digest": "2ee4814aaf6cbd64a5d1b83b4de2c76db22f9c643d5d7e4b4c9f1faf63540e4f",
+ "version": "V3.1053",
+ "digest": "d27b685fa1df6afe470d3116e3e9c86ab465d7ade1b5ab148af8051635d279e1",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "ae0de333a39f2d5195b40c595678e169b05fa7981024ddae48d6ae8efaca533b"
+   "sha256": "8ed2e5b2c5f791ff18b73728511d5f9aa7d8b0eaf06eda45bbe701bf39fc84cd"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d43f12dedc2a428b5b37bf09436a1a33d52092c1d1aaa17a2402acd739ccf239"
+   "sha256": "bcdecc081df0979cd5001260a1a79ab8a7582b92212fffe03f1b0304e6157e1c"
   },
   {
    "path": "src/game/visas.ts",
@@ -1539,8 +1539,12 @@
    "sha256": "f29c48954dce8cf7d562d95af041e3ff906e41807715f457d094b00d93c5cc08"
   },
   {
+   "path": "src/net/shapePublish.ts",
+   "sha256": "414843d1adbec6b6e126f57708e739d61cae426868be9739abc8df4eed821338"
+  },
+  {
    "path": "src/net/worldAuth.ts",
-   "sha256": "9ece08738fe07819544db12265bdf9e9bb273a17ba2af4fb2bc219d112b58493"
+   "sha256": "32c0f9a69ad6eb60ad4cb65182f4d20192dc1c9f7100af8c1ba465fdf0fba2f6"
   },
   {
    "path": "src/net/worldBourse.ts",

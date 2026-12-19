@@ -273,7 +273,8 @@ import {
   heartbeatPresence,
   DEFAULT_RULER_NAME_AR,
   playerAuthErrorAr,
-  publishKingdomShape,
+  onVisitorPublishState,
+  requestVisitorPublish,
   registerOrLoadWorldKingdom,
   signInWithEmail,
   signInWithGoogle,
@@ -282,6 +283,7 @@ import {
   subscribeAuthState,
   updateWorldKingdomRegistry,
 } from './net/worldAuth';
+import { SHAPE_PUBLISH_FAILED_AR } from './net/shapePublish';
 import {
   ensureAndRollWorldBourse,
   fetchMyWorldBourseUsage,
@@ -984,39 +986,35 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [worldKingdoms, setWorldKingdoms] = useState<WorldKingdom[]>([]);
   const [visitingKingdom, setVisitingKingdom] = useState<{ uid: string; nameAr: string; buildingsAr: string } | null>(null);
   const myPlayerId = worldUser?.uid ?? localPlayerId();
-  // V3.24: visitors must see my CURRENT buildings — republish my
-  // shape whenever the building signature actually changes.
-  const shapeSignatureRef = useRef('');
+  // V3.24/V3.1053: visitors must see my CURRENT buildings. ONE
+  // unified publish path (registry + verified shape) owns the
+  // signature: it commits only after write+read-back succeed,
+  // retries twice, then shows the owner the failure line below.
+  // Nothing here pre-commits a signature or publishes twice.
+  const [visitorPublishFailed, setVisitorPublishFailed] = useState(false);
+  useEffect(() => onVisitorPublishState(setVisitorPublishFailed), []);
   useEffect(() => {
     if (!worldUser || absenceGateRef.current) return;
-    // V3.45: land too — buying empty land/sea/forest changes his
-    // published floor/terrain, so every cube's owner/feature/theme
-    // is in the signature and republishes live to visitors.
-    const sig = state.cubes
-      .map((c) => `${c.id},${c.row},${c.col}:${c.owner}:${c.naturalFeature ?? ''}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}:${c.pastureAnimal ?? ''}`)
-      .join('|') + `#${state.visualSelection.packageId}:${JSON.stringify(state.visualSelection.overrides)}:${state.population}`
-      // Real citizen clothes republish the moment they change.
-      // V3.86: citizens/totalMonths are effect dependencies below;
-      // before, wardrobe-only changes never reran this effect.
-      // The declared performance cap is named in the shape itself.
-      + `#${state.totalMonths}:${state.citizens.length}:`
-      + state.citizens.slice(0, MAX_PUBLISHED_APPEARANCES)
-        .map((c) => `${c.id},${c.gender},${c.birthMonth},${c.jobThemeId ?? ''},${c.wealth},${c.wealthClass ?? ''},${JSON.stringify(c.wardrobe ?? null)}`)
-        .join(';')
-      // V3.53: building a bridge republishes live to visitors.
-      + `#bridges:${JSON.stringify(state.bridges ?? [])}`;
-    if (sig === shapeSignatureRef.current) return;
-    shapeSignatureRef.current = sig;
-    void publishKingdomShape(worldUser.uid, state);
-    // V3.34: keep the EMBEDDED registry shape current too, not
-    // only at registration/month boundary — visitors read it in
-    // the same fetch, so a stale embedded copy hid new skins.
     const pos = myWorldKingdom
       ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy }
       : state.myWorldPos;
-    if (pos) void updateWorldKingdomRegistry(worldUser.uid, state, pos);
+    void requestVisitorPublish(worldUser.uid, state, pos ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [worldUser, state.cubes, state.visualSelection, state.population, state.bridges, state.citizens, state.totalMonths]);
+  }, [worldUser, myWorldKingdom, state.cubes, state.visualSelection, state.population, state.bridges, state.citizens, state.totalMonths]);
+  // Connection back: retry the still-uncommitted shape at once.
+  useEffect(() => {
+    if (!worldUser) return;
+    const retry = () => {
+      if (absenceGateRef.current) return;
+      const latest = latestStateRef.current;
+      const pos = myWorldKingdom
+        ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy }
+        : latest.myWorldPos;
+      void requestVisitorPublish(worldUser.uid, latest, pos ?? null);
+    };
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [worldUser, myWorldKingdom]);
   // V3.93: server-stamped presence heartbeat while signed in and
   // visible, so a visitor can tell a live kingdom from a stale
   // published picture. Frozen while the absence gate is pending.
@@ -4586,6 +4584,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
       {/* V5 Prompt 2 Element 5: Slim non-blocking Prayer Banner (auto-dismisses after 6s) */}
       <PrayerBanner banner={state.prayerBanner} />
+      {visitorPublishFailed && (
+        <div dir="rtl" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
+          {SHAPE_PUBLISH_FAILED_AR}
+        </div>
+      )}
 
       {/* Administration-only / suspension notices (katib 9b): the honest
           in-UI reason when a market path refuses the developer account

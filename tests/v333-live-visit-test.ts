@@ -38,6 +38,6 @@ ok(nb.includes('neighbourPeople'), 'live people spawned');
 ok(eng.includes('updateNeighbourPeople(dt)'), 'people move every frame (live, not picture)');
 ok(!nb.includes('BoxGeometry(w * scale'), 'no fallback coloured blocks');
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-ok(app.includes('visualSelection') && app.includes('publishKingdomShape'), 'app republishes on skin change');
+ok(app.includes('visualSelection') && app.includes('requestVisitorPublish'), 'app republishes on skin change');
 console.log(`v333 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

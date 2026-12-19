@@ -22,12 +22,12 @@ const auth = read('src/net/worldAuth.ts');
 check('registry payload embeds real shape', /shape: buildKingdomShape\(state\.cubes/.test(auth));
 check('embedded write falls back without shape (undeployed rules never break registry)',
   /writeWorldKingdomDoc/.test(auth) && /delete .*\.shape|shape: _shape|omitShape/.test(auth));
-check('shape published on first registration too', (auth.match(/publishKingdomShape\(user\.uid, state\)/g) ?? []).length >= 2);
+check('shape published on first registration too', (auth.match(/requestVisitorPublish\(user\.uid, state/g) ?? []).length >= 2);
 
 const app = read('src/App.tsx');
 check('visit fetches shape then focuses + banner names buildings',
   /fetchKingdomShape\(kingdom\.uid\)/.test(app) && /shapeBuildingSummaryAr/.test(app));
-check('own shape republished when buildings change', /publishKingdomShape\(worldUser\.uid/.test(app));
+check('own shape republished when buildings change', /requestVisitorPublish\(worldUser\.uid/.test(app));
 
 const rules = read('firestore.rules');
 check('rules allow embedded shape on worldKingdoms (create+update)',

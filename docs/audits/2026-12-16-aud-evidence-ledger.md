@@ -1980,3 +1980,20 @@ future, never beside an arrival day, visa funnel documented-only;
 forged collapses to empire, never rewritten retroactively. Guard
 v31050 (9 fail before incl. version stamp, green after 15/15).
 No economy numbers changed, no Firebase publishing.
+
+V3.1053 (visit truth): visitor publish retry honesty.
+Defect proven before the change (new guard 0/5): App committed
+the shape signature before the verified publish succeeded,
+failure was console-only, and the shape published twice
+(directly and via the registry update). Now one unified path
+(requestVisitorPublish + shapePublish gate): signature commits
+only after registry write + shape write/read-back verify,
+bounded retry (2 attempts), owner-visible failure line
+«بيانات الزيارة لسه متحدثتش» (4 words), retry on reconnect,
+newest shape during an attempt publishes next, and a registry
+failure is never reported as publish success. Guard v31053
+18/18; v386 back to its baseline 58/59 (1 pre-existing fail);
+tsc 9 pre-existing errors before and after; build green,
+boot stamp V3.1053; 61s simulation: 29 cycles, 0 false
+success, final shape committed. No economy numbers changed,
+no Firebase rules publishing, public untouched.

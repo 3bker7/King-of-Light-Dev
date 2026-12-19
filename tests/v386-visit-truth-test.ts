@@ -493,11 +493,12 @@ check('engine has no invented people ring or silent 28 cap',
 check('engine + banner share visitTruth displayed count',
   engineSrc.includes('truth.displayedPeople')
   && appSrc.includes('visitingView.linesAr'));
-check('publish signature watches citizens + exact cube positions',
+check('publish watches citizens + cubes, signature commits only after verify',
   appSrc.includes('state.citizens, state.totalMonths')
-  && appSrc.includes('${c.id},${c.row},${c.col}'));
+  && appSrc.includes('requestVisitorPublish')
+  && !appSrc.includes('shapeSignatureRef.current = sig'));
 check('publish read-back verifies whole sanitized shape',
-  authSrc.includes('canonical(actual) === canonical(expected)'));
+  authSrc.includes('canonicalJson(actual) === canonicalJson(expected)'));
 check('version stamped checkpoint V3.94+',
   /GAME_VERSION = 'V3\.(9[4-9]|\d{3,})'/.test(readFileSync('src/game/updateGuard.ts', 'utf8'))
   && (readFileSync('index.html', 'utf8').includes('إصدار __GAME_VERSION__')
