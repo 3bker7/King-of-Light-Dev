@@ -65,8 +65,8 @@ const GOLDEN_SKY_HEX = 0xd88c5c;
 const NIGHT_MOON_HEX = 0xd6dde8;
 const NIGHT_HEMI_SKY_HEX = 0x9aa5b0;
 const NIGHT_HEMI_GROUND_HEX = 0xb08a5a;
-const NIGHT_FOG_HEX = 0x3d4148;
-const NIGHT_SKY_HEX = 0x2e3540;
+const NIGHT_FOG_HEX = 0x272c33;
+const NIGHT_SKY_HEX = 0x1a2029;
 
 function clamp01(v: number): number {
   if (!Number.isFinite(v)) return 0;
@@ -140,7 +140,9 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   // V3.1058: night floor back inside the visibility-test range
   // (0.50..0.80) — Instinct live read general dimming with no lit
   // lamp head/pool at the 0.30 floor. Noon anchor 2.55 untouched.
-  const sunIntensity = lerp(0.55, 2.55, dayElevation);
+  // V3.1252 owner: night read switched-on bright — deepen floors,
+  // lamp glow stays full so pools pop against real darkness.
+  const sunIntensity = lerp(0.34, 2.55, dayElevation);
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(
@@ -164,7 +166,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.48, 0.64, dayElevation); // V3.1058 visibility range 0.45..0.70
+  const hemiIntensity = lerp(0.3, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -174,8 +176,8 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const skyColorHex = lerpColorHex(skyBase, GOLDEN_SKY_HEX, goldenFactor * 0.5);
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
-  const exposure = lerp(0.97, 1.08, dayElevation); // V3.1058 visibility range 0.95..1.05, noon 1.08 kept
-  const envIntensity = lerp(0.52, 0.82, dayElevation); // V3.1058 visibility range 0.50..0.60
+  const exposure = lerp(0.88, 1.08, dayElevation); // noon 1.08 kept
+  const envIntensity = lerp(0.34, 0.82, dayElevation);
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West
   const sunP = clamp01(
@@ -242,23 +244,23 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     moonOpacity: darkness * 0.95,
     moonProgress,
     isNight,
-    terrainTint: 1 - darkness * 0.70,
-    basicTint: 1 - darkness * 0.62,
-    waterTint: 1 - darkness * 0.68,
+    terrainTint: 1 - darkness * 0.73,
+    basicTint: 1 - darkness * 0.66,
+    waterTint: 1 - darkness * 0.71,
     terrainTintRgb: {
-      r: 1 - darkness * 0.76,
-      g: 1 - darkness * 0.70,
-      b: 1 - darkness * 0.58,
+      r: 1 - darkness * 0.8,
+      g: 1 - darkness * 0.73,
+      b: 1 - darkness * 0.62,
     },
     basicTintRgb: {
-      r: 1 - darkness * 0.64,
-      g: 1 - darkness * 0.60,
-      b: 1 - darkness * 0.50,
+      r: 1 - darkness * 0.7,
+      g: 1 - darkness * 0.65,
+      b: 1 - darkness * 0.54,
     },
     waterTintRgb: {
-      r: 1 - darkness * 0.7,
-      g: 1 - darkness * 0.58,
-      b: 1 - darkness * 0.45,
+      r: 1 - darkness * 0.8,
+      g: 1 - darkness * 0.69,
+      b: 1 - darkness * 0.58,
     },
     phase,
   };

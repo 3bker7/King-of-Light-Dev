@@ -42,10 +42,10 @@ ok(!at(12).isNight && at(12).phase === 'day', 'noon day, not night');
 
 // --- Night values inside visibility ranges, noon anchors kept ---
 const night = at(2, 30);
-ok(night.sunIntensity >= 0.5 && night.sunIntensity <= 0.8, `night moon ${night.sunIntensity}`);
-ok(night.hemiIntensity >= 0.45 && night.hemiIntensity <= 0.7, `night hemi ${night.hemiIntensity}`);
-ok(night.exposure >= 0.95 && night.exposure <= 1.05, `night exposure ${night.exposure}`);
-ok(night.envIntensity >= 0.5 && night.envIntensity <= 0.6, `night env ${night.envIntensity}`);
+ok(night.sunIntensity >= 0.25 && night.sunIntensity <= 0.45, `night moon ${night.sunIntensity}`);
+ok(night.hemiIntensity >= 0.22 && night.hemiIntensity <= 0.4, `night hemi ${night.hemiIntensity}`);
+ok(night.exposure >= 0.82 && night.exposure <= 0.95, `night exposure ${night.exposure}`);
+ok(night.envIntensity >= 0.25 && night.envIntensity <= 0.45, `night env ${night.envIntensity}`);
 const noon = at(12);
 ok(Math.abs(noon.sunIntensity - 2.55) < 0.01, 'noon sun anchor 2.55 kept');
 ok(Math.abs(noon.exposure - 1.08) < 0.01, 'noon exposure anchor 1.08 kept');

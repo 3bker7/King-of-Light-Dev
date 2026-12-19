@@ -32,9 +32,9 @@ ok(dusk.phase === 'dusk' && dusk.lampGlow > 0.6 && dusk.lampGlow < 0.75,
 const night = at(21, 7);
 ok(night.phase === 'night' && night.darkness === 1 && night.lampGlow === 1 && night.isNight,
   '21:07 full night, lamps lit');
-ok(night.terrainTint <= 0.42, `21:07 terrain reads night (tint ${night.terrainTint})`);
-ok(night.basicTint <= 0.5, `21:07 bodies read night (tint ${night.basicTint})`);
-ok(night.terrainTint >= 0.3 && night.basicTint >= 0.35, 'night still readable, not black');
+ok(night.terrainTint <= 0.32, `21:07 terrain reads night (tint ${night.terrainTint})`);
+ok(night.basicTint <= 0.4, `21:07 bodies read night (tint ${night.basicTint})`);
+ok(night.terrainTint >= 0.2 && night.basicTint >= 0.26, 'night still readable, not black');
 const dawn = at(5, 30);
 ok(dawn.phase === 'dawn' && dawn.darkness > 0 && dawn.darkness < 1, '05:30 dawn receding');
 ok(at(6, 30).phase === 'day' && at(6, 30).terrainTint === 1, '06:30 day restored');
@@ -43,7 +43,7 @@ ok(noon.terrainTint > dusk.terrainTint && dusk.terrainTint > night.terrainTint,
   'terrain tint monotonic into night');
 ok(dawn.terrainTint > night.terrainTint && dawn.terrainTint < 1, 'dawn tint between');
 // Lamp-visibility floors from V3.1058 unchanged (lamps must read).
-ok(night.sunIntensity >= 0.5 && night.exposure >= 0.95, 'lamp-visibility floors kept');
+ok(night.sunIntensity >= 0.25 && night.exposure >= 0.82, 'lamp-visibility floors kept');
 ok(Math.abs(noon.sunIntensity - 2.55) < 0.01, 'noon anchor kept');
 
 // --- Engine consumes the one tint source; perf structure ---

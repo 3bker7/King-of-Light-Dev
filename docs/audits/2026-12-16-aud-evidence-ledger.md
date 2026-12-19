@@ -3174,3 +3174,10 @@ gait knee-lift + body sway, sand finer/less plank-like.
 Guard v31251 6 FAIL before, 8/8 after incl. 60 ticks;
 v31058/v31076 green. Build green. No economy/Firebase/public.
 Retest owed.
+
+V3.1252 (night darker + merged gait): deeper night floors/tints
+than V3.1251 (moon .34/hemi .30/exposure .88, terrain .27),
+lamp glow full, noon kept; knee-lift gait merged with turn/
+blend/action animation. Guard v31252 14/14 incl. 60 ticks;
+v31058/v31076 updated ranges green; honest-text green. No
+economy/Firebase/public. Retest owed.
