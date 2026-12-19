@@ -311,14 +311,14 @@ function kingdomEffectsFor(id: ThemeId): string[] {
     case 'school':
       return [
         `يسرّع نمو السمعة ×${SCHOOL_REPUTATION_MULTIPLIER} وهي شغالة بمعلم.`,
-        'تعلّم أطفال 6–13: ذكاء ومهارة شهريًا.',
+        'تعلّم أطفال 6–13 بمعلم: ذكاء ومهارة شهريًا.',
       ];
     case 'clinic':
       return [
-        `تعالج ${CLINIC_PATIENTS_PER_MONTH} مريضًا شهريًا، دواء ${CLINIC_MEDICINE_CAPACITY} وحدة.`,
-        `خسارة السكان عند التراجع: ${POPULATION_CHANGE_STEP} ← ${Math.floor(POPULATION_CHANGE_STEP / 2)} شهريًا.`,
+        `تعالج ${CLINIC_PATIENTS_PER_MONTH} مريضًا شهريًا بطبيب، دواء ${CLINIC_MEDICINE_CAPACITY} وحدة.`,
+        `خسارة السكان عند التراجع: ${POPULATION_CHANGE_STEP} ← ${Math.floor(POPULATION_CHANGE_STEP / 2)} شهريًا وهي شغالة.`,
         'الدواء مخزون عيادة، مش رف محل.',
-        'ترفع صحة المواطنين شهريًا.',
+        'ترفع صحة المواطنين شهريًا بطبيب شغال.',
       ];
     default:
       return [];

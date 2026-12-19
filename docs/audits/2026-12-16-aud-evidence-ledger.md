@@ -3581,3 +3581,14 @@ medicine, an affordable restock, or a cold needing no
 medicine stays silent. Guard v31328 3 FAIL before (step was
 clothing), 9/9 after incl. 60 ticks; honest-text and advisor
 guards green. No economy numbers/Firebase/public.
+
+V3.1329 clinic/school cards promise only while staffed:
+treatment, monthly health and population-loss relief need a
+staffed clinic (V3.1251/V3.1312/V3.1313) and monthly learning
+needs a staffed school (V3.1310), yet the clinic/school info
+cards and the school summary promised all of it
+unconditionally. Now every effect line names the working
+doctor/teacher, each under 12 words. Guard v31329 5 content
+FAIL before, green after incl. 60 ticks; honest-text and
+v31314 green; building-info-cards (40 vs 51 themes) and
+v3514 version pin pre-existing. No economy/Firebase/public.
