@@ -2701,3 +2701,9 @@ Guard v31183 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1183,
 manifest 422 digest 5fef0003. No economy/Firebase/
 public change. Retest owed.
+
+V3.1184 (perf-labels): smoothness and settings labels were 10px -> 11px.
+Guard v31184 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1184,
+manifest 422 digest 8dc1f8e0. No economy/Firebase/
+public change. Retest owed.

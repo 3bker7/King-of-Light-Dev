@@ -226,7 +226,7 @@ export function PerfSection({
             : fpsBandLabel(fps)}
         </span>
       </div>
-      <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]" dir="ltr">
+      <div className="flex items-center justify-between text-[11px] font-bold text-[#8A7759]" dir="ltr">
         <span>{GAME_VERSION}</span>
         <span>نسخة اللعبة</span>
       </div>
@@ -249,11 +249,11 @@ export function PerfSection({
                   : 'جارٍ القياس…'}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#8A7759]">
               <span>مرات التقطيع</span>
               <span>{presented.freezesOver100Ms}</span>
             </div>
-            <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#8A7759]">
               <span>مرات البطء</span>
               <span>
                 {longTasks.available ? longTasks.count : 'مش بتتقاس هنا'}
@@ -261,7 +261,7 @@ export function PerfSection({
             </div>
           </>
         )}
-        <p className="text-[10px] leading-relaxed font-bold text-[#8A7759]">
+        <p className="text-[11px] leading-relaxed font-bold text-[#8A7759]">
           {budget.meetsP95 === null
             ? 'القياس لسه بيكمل على جهازك.'
             : budget.meetsP95
@@ -276,7 +276,7 @@ export function PerfSection({
           حفظ قياس الأداء
         </button>
         {exportMsg && (
-          <p className="text-[10px] font-bold text-[#14524A]">{exportMsg}</p>
+          <p className="text-[11px] font-bold text-[#14524A]">{exportMsg}</p>
         )}
       </div>
 
@@ -309,7 +309,7 @@ export function PerfSection({
             (line) => (
               <p
                 key={line}
-                className="text-[10px] leading-relaxed font-bold text-[#8A7759]"
+                className="text-[11px] leading-relaxed font-bold text-[#8A7759]"
               >
                 {line}
               </p>
@@ -430,7 +430,7 @@ export function FpsChip({
         className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-11 min-h-11 px-0.5 min-[400px]:px-1 sm:px-1.5 max-lg:landscape:h-[36px] max-lg:landscape:min-w-11 relative after:absolute after:inset-x-0 max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
       >
         <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
-        <span className="text-[10px] font-extrabold leading-none whitespace-nowrap">{developerMode ? 'سرعة' : 'سلاسة'}</span>
+        <span className="text-[11px] font-extrabold leading-none whitespace-nowrap">{developerMode ? 'سرعة' : 'سلاسة'}</span>
         <span className="text-xs font-extrabold tabular-nums-latin">
           {developerMode && typeof fps === 'number' ? fps : fpsBandLabel(fps)}
         </span>
@@ -450,7 +450,7 @@ export function FpsChip({
             جودة الرسوم — الآن: {QUALITY_TIER_NAMES_AR[effectiveTier]}
             {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
           </div>
-          <div className="px-2 pb-1 text-[10px] font-bold text-[#A7D8CE]/80 leading-snug">
+          <div className="px-2 pb-1 text-[11px] font-bold text-[#A7D8CE]/80 leading-snug">
             <span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[0]}</span>
             <span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[2]}</span>
             {/* V3.1006: the weather-stop line above must carry its
@@ -506,7 +506,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMod
   const pacing = pacingProp !== undefined ? pacingProp : ownPacing;
 
   return (
-    <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold flex items-center gap-1.5 pointer-events-none">
+    <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[11px] font-bold flex items-center gap-1.5 pointer-events-none">
       <Gauge className="w-3 h-3" />
       <span>{developerMode && typeof fps === 'number' ? `سرعة ${fps}` : `سلاسة اللعب · ${fpsBandLabel(fps)}`}</span>
       {developerMode && pacing ? (
