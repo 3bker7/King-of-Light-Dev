@@ -33,7 +33,7 @@ import { persuade } from './Deliberation';
 import { thinkChance } from './Thinking';
 import { deferenceOf, PLAYER_STANDING } from './Deference';
 import {
-  moralOf, newConduct, witness, hearAbout, appraisal, respectFor, fearOf, topicWeight, candorOf, taboo, GUILT_RESENTMENT, SOFT_SHRINK, LEGITIMACY,
+  moralOf, newConduct, witness, hearAbout, appraisal, respectFor, fearOf, topicWeight, candorOf, taboo, TABOO_AT, GUILT_RESENTMENT, SOFT_SHRINK, LEGITIMACY,
   futilityOf, learnVoice, fadeVoice, fadeFresh, refreshFresh, FUTILITY_SPREAD,
   type VoiceRecord, type RefreshKind, type Conduct, type MoralWeights, type Candor,
 } from './Morals';
@@ -239,9 +239,17 @@ export function respond(m: Mind, listenerId: number, incoming: Meaning | null, c
   const prior = m.talked[topic];
   const mk = (act0: Act, extra: Partial<Meaning> = {}): Meaning => {
     let act = act0;
-    const tb = taboo(m.moral, act, topic, ctx.listenerStanding, m.standing);
+    const tb = taboo(m.moral, act, topic, ctx.listenerStanding, m.standing, listenerId === KING);
     if (tb) { why.push(tb.why); act = tb.instead as Act; }
-    return { act, topic, stance: st.stance, amount: 0.3, sincere: st.sincere, candor: st.candor, guilt: st.guilt, recalls: prior && ctx.month - prior.month <= 6 && prior.with === listenerId ? { month: prior.month, act: prior.act } : undefined, why, ...extra };
+    // V3.1067: a softened act must be actually milder — drop the
+    // threat payload it carried (insult->complain kept feud). The
+    // same holds for a hostile payload aimed at the king by an
+    // authority-minded man under a non-taboo act (refuse kept
+    // feud/complain_up). Complaint pressure (leave) is untouched.
+    const hostileToKing = listenerId === KING && m.moral.authority >= TABOO_AT
+      && (extra.threatens?.kind === 'feud' || extra.threatens?.kind === 'complain_up');
+    const { threatens, ...rest } = extra;
+    return { act, topic, stance: st.stance, amount: 0.3, sincere: st.sincere, candor: st.candor, guilt: st.guilt, recalls: prior && ctx.month - prior.month <= 6 && prior.with === listenerId ? { month: prior.month, act: prior.act } : undefined, why, ...rest, ...(threatens && !tb && !hostileToKing ? { threatens } : {}) };
   };
 
   if (!incoming) {

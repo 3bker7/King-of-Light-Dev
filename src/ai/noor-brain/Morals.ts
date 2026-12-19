@@ -260,8 +260,12 @@ export type TabooAct = 'insult' | 'threaten' | 'refuse' | 'complain' | 'warn';
  * will not threaten someone weaker. Returns the milder act he says instead,
  * and why, or null when nothing is forbidden. `weaker` is the listener having less standing.
  */
-export function taboo(w: MoralWeights, act: string, topic: string, listenerStanding: number, ownStanding: number): { instead: string; why: string } | null {
-  const ruler = listenerStanding >= 0.8;
+export function taboo(w: MoralWeights, act: string, topic: string, listenerStanding: number, ownStanding: number, listenerIsRuler = listenerStanding >= 0.8): { instead: string; why: string } | null {
+  // V3.1067: the ruler fact is who the listener IS (respond passes
+  // listenerId===KING), not merely high standing — an ordinary
+  // notable at 0.95 does not get the king's protection. The default
+  // keeps direct callers' old standing reading.
+  const ruler = listenerIsRuler;
   if ((act === 'insult' || act === 'threaten') && w.authority >= TABOO_AT && ruler) return { instead: act === 'insult' ? 'complain' : 'warn', why: 'will not insult or threaten a ruler (authority)' };
   if (act === 'insult' && topic === 'faith' && w.sanctity >= TABOO_AT) return { instead: 'refuse', why: 'will not mock what is sacred (sanctity)' };
   if (act === 'threaten' && w.care >= TABOO_AT && listenerStanding < ownStanding) return { instead: 'warn', why: 'will not threaten someone weaker (care)' };

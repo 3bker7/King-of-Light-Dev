@@ -1,6 +1,6 @@
 {
- "version": "V3.1066",
- "digest": "a214e1ce03a486151bd194bdc5ead78798e3b630497b8a95607d5c45690d127f",
+ "version": "V3.1067",
+ "digest": "d902a72e2ab037e6bdbee6aba7a254b7b7e0597643a05e81b1ecb1f4c4d1d5ba",
  "files": [
   {
    "path": "index.html",
@@ -52,7 +52,7 @@
   },
   {
    "path": "src/ai/noor-brain/Dialogue.ts",
-   "sha256": "c847d144de7baa1c45374434a3215e5646220c0a4d5de02f87be3ce3f4e26ffe"
+   "sha256": "c4c492a04ab400f3bb9065f6c5a2bc42223d3865c282bfec6d9387ccc67ecab8"
   },
   {
    "path": "src/ai/noor-brain/EconomyPort.ts",
@@ -120,7 +120,7 @@
   },
   {
    "path": "src/ai/noor-brain/Morals.ts",
-   "sha256": "f1a14a336b320f0c89983b071207953f1a3759c868ea815b08164113a20d47c0"
+   "sha256": "63ab4c4534d7f98cac3decb42aa9d1eba13d896397047f18e64ad6f3873639b2"
   },
   {
    "path": "src/ai/noor-brain/Movement.ts",
@@ -1448,7 +1448,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0a525cf2ec028cbf988a480a55416366542d0f925d7bb43b4260c1e4f0b306b1"
+   "sha256": "b7d887232aae561c94989810ff38403281928346733d0f5e2bea36a51f6ffb67"
   },
   {
    "path": "src/game/visas.ts",

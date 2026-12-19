@@ -207,7 +207,7 @@ check('search land destination closes search first',
 check('pill still gated by sideReturnVisible at z-130',
   app.includes('sideReturnVisible(lastPanel,') && app.includes('z-[130]'));
 
-check('boot stamp V3.1066', GAME_VERSION === 'V3.1066', GAME_VERSION);
+check('boot stamp V3.1067', GAME_VERSION === 'V3.1067', GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
