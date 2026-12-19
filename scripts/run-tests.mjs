@@ -397,6 +397,7 @@ export const CURATED = [
   'tests/v31254-small-menu-header-settings-test.ts',
   'tests/v31255-return-pill-never-covers-test.ts',
   'tests/v31256-buildable-lamp-natural-light-test.ts',
+  'tests/v31257-advisor-touch-button-phone-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31248-action-animation-test.ts',
   'tests/v31246-gait-turn-blend-test.ts',

@@ -4,7 +4,6 @@ import {
   ChevronDown,
   Compass,
   Frown,
-  Gauge,
   Gem,
   Globe,
   Handshake,
@@ -378,8 +377,10 @@ export function TopBar({
   // Honest sum shown on the folded side-menu pill so folding never
   // masks the fact that something awaits the king (each count keeps its own
   // badge inside the expanded menu too).
+  // V3.1257: advisor count moved to its own touch segment beside
+  // the pill, so the pill badge carries only the rest.
   const sideMenuBadge =
-    advisorBadge + notificationsUnread + pendingEmbassyProposals;
+    notificationsUnread + pendingEmbassyProposals;
   const hasCriticalBrief = Boolean(
     state.advisorBriefing?.lines.some((l) => l.severity === 'critical') ||
       state.advisorDailyBriefings?.some((b) =>
@@ -653,6 +654,12 @@ export function TopBar({
           in that band; below lg the rail is the bottom bar and the
           right-edge anchor is correct. */}
       <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[158px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-40 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
+        {/* V3.1257 Instinct live V3.1245 (390x844): advisor button
+            measured 0x0 on main screen (inside folded menu, badge
+            unreachable). Now a real 44px touch segment joined to
+            the menu pill; advice opens from main screen with no
+            extra block. At 2xl the header advisor row carries it. */}
+        <div className="2xl:hidden flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => setSideMenuOpen((prev) => !prev)}
@@ -686,6 +693,29 @@ export function TopBar({
             aria-hidden="true"
           />
         </button>
+        <button
+          type="button"
+          data-ui="advisor-touch"
+          onClick={() => {
+            setSideMenuOpen(false);
+            onOpenAdvisor();
+          }}
+          title="المستشار الملكي"
+          aria-label={`المستشار — نصائح مملكتك${advisorBadge > 0 ? `، بانتظارك ${advisorBadge}` : ''}`}
+          className="relative flex items-center gap-1 min-h-11 min-w-11 justify-center px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+        >
+          <Sparkles className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
+          <span>المستشار</span>
+          {advisorBadge > 0 && (
+            <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin leading-tight">
+              {advisorBadge}
+            </span>
+          )}
+          {hasCriticalBrief && advisorBadge === 0 && (
+            <span className="w-2 h-2 rounded-full bg-[#F27A6E] shrink-0" />
+          )}
+        </button>
+        </div>
       <div data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[62dvh] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
@@ -1025,7 +1055,7 @@ export function TopBar({
           type="button"
           onClick={onOpenAdvisor}
           title="المستشار الملكي"
-          className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
+          className="relative hidden 2xl:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>المستشار</span>

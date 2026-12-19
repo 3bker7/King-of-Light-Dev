@@ -3201,3 +3201,11 @@ automatic every-6 lamps; pool radius 3.4->4.6, opacity
 natural warm pool, never daylight. Guard v31256 FAIL before,
 12/12 after incl. 60 ticks; v31058/v31099 pins updated.
 No economy/Firebase/public. Retest owed on owner device.
+
+V3.1257 advisor touch on phone: Instinct live V3.1245 measured the
+advisor button 0x0 on the main screen (inside folded side menu,
+badge unreachable). Advisor is now a 44px touch segment joined to
+the menu pill; pill badge no longer double-counts advisor;
+in-menu advisor row is 2xl-only. Guard v31257 12 FAIL before (on
+V3.1253), green after incl. 60 ticks; honest-text green.
+No economy/Firebase/public. Retest owed on owner device.
