@@ -22,7 +22,6 @@ import {
   buildPerfExport,
   evaluate30FpsBudget,
   getPerfRecorder,
-  readMemorySnapshot,
   startPerfRecorder,
 } from '../game/perfRecorder';
 
@@ -162,7 +161,6 @@ export function PerfSection({
   const rec = getPerfRecorder();
   const presented = rec.presentedStats();
   const longTasks = rec.longTaskStats();
-  const memory = readMemorySnapshot();
   const budget = evaluate30FpsBudget(presented);
   const [exportMsg, setExportMsg] = useState('');
   const exportPerfJson = () => {
@@ -198,9 +196,9 @@ export function PerfSection({
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-      setExportMsg('تم حفظ ملف قياس JSON على الجهاز.');
+      setExportMsg('تم حفظ ملف القياس على الجهاز.');
     } catch {
-      setExportMsg('حُفظ القياس داخل اللعبة؛ تعذّر تنزيل الملف في هذا المتصفح.');
+      setExportMsg('حُفظ القياس داخل اللعبة؛ تعذّر تنزيل الملف هنا.');
     }
   };
 
@@ -235,31 +233,32 @@ export function PerfSection({
               : 'جارٍ القياس…'}
           </span>
         </div>
-        <div className="text-[10px] leading-relaxed font-bold text-[#8A7759]">
-          تجميدات فوق 100ms: {presented.freezesOver100Ms} (الأطول{' '}
-          {presented.longestFreezeMs}ms) · مهام طويلة:{' '}
-          {longTasks.available
-            ? `${longTasks.count} (الأطول ${longTasks.worstMs}ms)`
-            : 'غير متاحة في هذا المتصفح'}{' '}
-          · ذاكرة JS:{' '}
-          {memory.available
-            ? `${memory.usedJsHeapMb}MB`
-            : 'غير متاحة في هذا المتصفح'}
+        {/* V3.1014: plain short lines only on the player's face —
+            no technical units or terms, each line under 12 words.
+            The detailed numbers stay in the exported file. */}
+        <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
+          <span>توقفات طويلة</span>
+          <span>{presented.freezesOver100Ms}</span>
+        </div>
+        <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
+          <span>مهام طويلة</span>
+          <span>
+            {longTasks.available ? longTasks.count : 'غير متاحة في هذا المتصفح'}
+          </span>
         </div>
         <p className="text-[10px] leading-relaxed font-bold text-[#8A7759]">
-          {budget.noteAr}
           {budget.meetsP95 === null
-            ? ' العينة لم تكتمل بعد (120 إطارًا).'
+            ? 'القياس لسه بيكمل على جهازك.'
             : budget.meetsP95
-              ? ' هذا الجهاز داخل الميزانية المقترحة حاليًا.'
-              : ' هذا الجهاز خارج الميزانية المقترحة حاليًا.'}
+              ? 'جهازك داخل حد السرعة المقترح.'
+              : 'جهازك خارج حد السرعة المقترح.'}
         </p>
         <button
           type="button"
           onClick={exportPerfJson}
           className="w-full py-1.5 rounded-xl text-[11px] font-extrabold bg-[#14524A] text-white hover:bg-[#1B685E] transition-colors"
         >
-          حفظ قياس الأداء JSON
+          حفظ قياس الأداء
         </button>
         {exportMsg && (
           <p className="text-[10px] font-bold text-[#14524A]">{exportMsg}</p>

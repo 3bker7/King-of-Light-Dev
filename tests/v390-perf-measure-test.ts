@@ -206,11 +206,11 @@ check('App starts independent recorder + logs quality',
   app.includes('startPerfRecorder()') && app.includes("recordQuality("));
 const perfUi = readFileSync('src/components/perf.tsx', 'utf8');
 check('Settings exports JSON measurement',
-  perfUi.includes('حفظ قياس الأداء JSON') &&
+  perfUi.includes('حفظ قياس الأداء') &&
   perfUi.includes('buildPerfExport') &&
   perfUi.includes('noor:perf-last-export'));
 check('UI shows presented frames + budget proposal',
-  perfUi.includes('إطارات معروضة فعليًا') && perfUi.includes('budget.noteAr'));
+  perfUi.includes('إطارات معروضة فعليًا') && perfUi.includes('جهازك داخل حد السرعة المقترح'));
 
 console.log(fail ? `${fail} FAILURES` : 'ALL PASS');
 if (fail) process.exit(1);

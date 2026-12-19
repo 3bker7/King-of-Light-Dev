@@ -1417,3 +1417,12 @@ with no not-stock / no-dated-arrival limit (now declared).
 Guard v31013 (17 fail before incl. version stamp, green
 after 30/30). No economy numbers changed, no Firebase
 publishing.
+V3.1014 (AUD-11): Instinct confirmed defect — Settings
+«الأداء» section showed technical wording on the player's
+face (ms/JS/p95/JSON, one 28-word line). Fixed with plain
+short lines under the 12-word law (freeze/long-task counts,
+plain budget line, plain export button/messages); detailed
+numbers stay in the exported measurement file only. Speed
+and quality controls unchanged. Guard v31014 (8 fail
+before incl. version stamp, green after 19/19).
+No economy numbers changed, no Firebase publishing.
