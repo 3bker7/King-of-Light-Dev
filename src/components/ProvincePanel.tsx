@@ -85,7 +85,7 @@ export function ProvincePanelChip({
         {provinceCount}
       </span>
       {pendingArrivals > 0 && (
-        <span className="px-1.5 py-0.5 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin">
+        <span className="px-1.5 py-0.5 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-extrabold tabular-nums-latin">
           +{pendingArrivals}
         </span>
       )}
@@ -136,7 +136,7 @@ export function ProvincePanel({
           </h2>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-white/85 tabular-nums-latin">
+          <span className="text-xs font-bold text-white/85 tabular-nums-latin">
             {sortedProvinces.length} ولاية
           </span>
           <button
@@ -160,12 +160,12 @@ export function ProvincePanel({
               <Tent className="w-3.5 h-3.5 text-[#B85D3B]" />
               <span>مخيم الوصول</span>
             </div>
-            <span className="text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+            <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
               {state.camp.residentIds.length} / 6
             </span>
           </div>
           {state.pendingArrivals > 0 && (
-            <div className="text-[11px] font-bold text-[#9E2E22]">
+            <div className="text-xs font-bold text-[#9E2E22]">
               {state.pendingArrivals} قادم في الطريق
               <div>ومفيش معاد وصول مضمون</div>
             </div>
@@ -221,7 +221,7 @@ export function ProvincePanel({
                       {formatProvinceTitle(prov.nameAr)}
                     </span>
                   </div>
-                  <span className="text-[11px] font-bold text-[#6F5C43] shrink-0">
+                  <span className="text-xs font-bold text-[#6F5C43] shrink-0">
                     {isPalace
                       ? 'مركز القصر'
                       : `على بُعد ${distFromPalace} قطعة أرض من القصر`}
@@ -229,36 +229,36 @@ export function ProvincePanel({
                 </div>
 
                 {centerCube?.villageName && (
-                  <div className="flex items-center gap-1 text-[11px] font-bold text-[#14524A]">
+                  <div className="flex items-center gap-1 text-xs font-bold text-[#14524A]">
                     <MapPin className="w-3 h-3 shrink-0" />
                     <span>قرية المركز: {centerCube.villageName}</span>
                   </div>
                 )}
 
-                <div className="grid grid-cols-3 gap-1.5 pt-0.5 text-[11px] text-[#4E3E2C]">
+                <div className="grid grid-cols-3 gap-1.5 pt-0.5 text-xs text-[#4E3E2C]">
                   <div className="flex items-center gap-1">
                     <Landmark className="w-3 h-3 text-[#8A5F12] shrink-0" />
                     <span className="tabular-nums-latin font-bold">
                       {prov.cubeIds.length}
                     </span>
-                    <span className="text-[11px] text-[#6F5C43]">أرض</span>
+                    <span className="text-xs text-[#6F5C43]">أرض</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Home className="w-3 h-3 text-[#14524A] shrink-0" />
                     <span className="tabular-nums-latin font-bold">
                       {prov.houseCount}
                     </span>
-                    <span className="text-[11px] text-[#6F5C43]">بيت</span>
+                    <span className="text-xs text-[#6F5C43]">بيت</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Users className="w-3 h-3 text-[#14524A] shrink-0" />
                     <span className="tabular-nums-latin font-bold">
                       {prov.population}
                     </span>
-                    <span className="text-[11px] text-[#6F5C43]">مواطن</span>
+                    <span className="text-xs text-[#6F5C43]">مواطن</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-[11px] text-[#6F5C43]">السكن</span>
+                    <span className="text-xs text-[#6F5C43]">السكن</span>
                     <span className="tabular-nums-latin font-bold text-[#14524A]">
                       {housedPct === null ? '—' : `${housedPct}%`}
                     </span>
@@ -268,7 +268,7 @@ export function ProvincePanel({
                     <span className="tabular-nums-latin font-bold">
                       {prov.employedCitizens}
                     </span>
-                    <span className="text-[11px] text-[#6F5C43]">
+                    <span className="text-xs text-[#6F5C43]">
                       موظفون · {prov.vacantSeats} شاغر
                     </span>
                   </div>
@@ -277,10 +277,10 @@ export function ProvincePanel({
                     <span className="tabular-nums-latin font-bold">
                       {prov.homelessCount}
                     </span>
-                    <span className="text-[11px] text-[#6F5C43]">بلا سكن</span>
+                    <span className="text-xs text-[#6F5C43]">بلا سكن</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-[11px] text-[#6F5C43]">خاص</span>
+                    <span className="text-xs text-[#6F5C43]">خاص</span>
                     <span className="tabular-nums-latin font-bold text-[#8A5F12]">
                       {prov.privatePlots}
                     </span>
@@ -288,7 +288,7 @@ export function ProvincePanel({
                 </div>
 
                 {prov.waitingHouseholds > 0 && (
-                  <div className="flex items-center gap-1 text-[11px] font-bold text-[#8E2A1F]">
+                  <div className="flex items-center gap-1 text-xs font-bold text-[#8E2A1F]">
                     <Tent className="w-3 h-3 shrink-0" />
                     <span>
                       أسر منتظرة للسكن: {prov.waitingHouseholds}، منها{' '}
@@ -305,17 +305,17 @@ export function ProvincePanel({
       {/* Province events feed */}
       <div ref={eventsRef} className="pt-1.5 border-t border-[#E3D3AC] space-y-1.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#2B2118]">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#2B2118]">
             <ScrollText className="w-3.5 h-3.5 text-[#14524A]" />
             <span>أحداث الولايات</span>
           </div>
-          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+          <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
             {newestEvents.length}
           </span>
         </div>
 
         {newestEvents.length === 0 ? (
-          <p className="text-[11px] text-[#6F5C43] py-1">
+          <p className="text-xs text-[#6F5C43] py-1">
             لا توجد أحداث ولايات مسجّلة بعد.
           </p>
         ) : (
@@ -335,13 +335,13 @@ export function ProvincePanel({
                     onClick={() => {
                       if (targetExists) onFlyToCube(ev.centerCubeId);
                     }}
-                    className={`w-full min-h-11 text-right rounded-lg border px-2 py-1.5 text-[11px] leading-snug transition-opacity ${toneClass} ${
+                    className={`w-full min-h-11 text-right rounded-lg border px-2 py-1.5 text-xs leading-snug transition-opacity ${toneClass} ${
                       targetExists ? 'hover:opacity-90' : 'opacity-75 cursor-default'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-bold">{ev.labelAr}</span>
-                      <span className="text-[11px] font-extrabold shrink-0 opacity-80 tabular-nums-latin">
+                      <span className="text-xs font-extrabold shrink-0 opacity-80 tabular-nums-latin">
                         ش {ev.month}
                       </span>
                     </div>

@@ -3020,3 +3020,9 @@ in 23 places — now text-xs (12px). Guard v31227 2 FAIL
 before, 4/4 after incl. 60 ticks; honest-text green. Build
 green V3.1227, manifest 422 digest 25139bec. No
 economy/Firebase/public change. Retest owed.
+
+V3.1228 (province readable text): province panel player
+text was 11px in 20 places — now text-xs (12px). Guard
+v31228 3 FAIL before, 4/4 after incl. 60 ticks; honest-text
+green. Build green V3.1228, manifest 422 digest f4d0175d.
+No economy/Firebase/public change. Retest owed.
