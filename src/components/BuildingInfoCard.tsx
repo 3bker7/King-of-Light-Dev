@@ -83,7 +83,7 @@ export function BuildingInfoCard({
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-extrabold truncate">{info.name}</h2>
-              <p className="text-[10px] font-bold text-white/85">
+              <p className="text-[11px] font-bold text-white/85">
                 {STRINGS.footprint[info.footprint]} ·{' '}
                 {info.unlockLevel === 1 ? 'المستوى 1' : 'المستوى 2'}
                 {info.rockyOnly ? ' · أرض صخرية فقط' : ''}
@@ -247,7 +247,7 @@ export function BuildingInfoCard({
           >
             فهمت — إغلاق
           </button>
-          <p className="text-[10px] font-bold text-center text-[#6F5C43]">
+          <p className="text-[11px] font-bold text-center text-[#6F5C43]">
             فتح هذه البطاقة لا يبدأ البناء ولا يخصم شيئاً
           </p>
         </div>

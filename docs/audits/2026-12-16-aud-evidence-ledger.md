@@ -2609,3 +2609,10 @@ notes were 10px -> 11px. Guard v31168 5 fail
 before, 7/7 after incl. 60 ticks; honest-text green.
 Build green V3.1168, manifest 422 digest bdbfa87e.
 No economy/Firebase/public change. Retest owed.
+
+V3.1169 (card labels): building footprint/level
+and no-charge note, citizen resolved chip, absence
+event month were 10px -> 11px. Guard v31169 8 fail
+before, 9/9 after incl. 60 ticks; honest-text green.
+Build green V3.1169, manifest 422 digest 9642ae3f.
+No economy/Firebase/public change. Retest owed.

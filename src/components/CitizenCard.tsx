@@ -1260,7 +1260,7 @@ export function CitizenCard({
                       </span>
                       <span className="flex items-center gap-1.5 shrink-0">
                         {record.resolved && (
-                          <span className="rounded-full bg-[#E9F3E4] border border-[#C6DFBC] text-[#285E33] px-1.5 py-0.5 text-[10px] font-extrabold">
+                          <span className="rounded-full bg-[#E9F3E4] border border-[#C6DFBC] text-[#285E33] px-1.5 py-0.5 text-[11px] font-extrabold">
                             ✅ تم حلها
                           </span>
                         )}

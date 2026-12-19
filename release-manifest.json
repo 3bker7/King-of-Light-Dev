@@ -1,6 +1,6 @@
 {
- "version": "V3.1168",
- "digest": "bdbfa87e9fc6d6a2ecc4406e0615eb55d96bc9092b67af42c71a72d0ab7af256",
+ "version": "V3.1169",
+ "digest": "9642ae3fd50f10f7a26db3f76fd195fdd04e373fa4fc91bbe6c5f6267a367176",
  "files": [
   {
    "path": "index.html",
@@ -508,7 +508,7 @@
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "4f44b9a49b8e9eb2d294046b18b12921c082110ba122f30a2157213d84cd5253"
+   "sha256": "dc5cd0c274c4f26aa8d540c1933f34bac448bf121ae1394255a5e2dea84d90f0"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -528,11 +528,11 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "0a53320579209b66209f4c145b590e54650e51cdc9cd5d58c048cac1d14f3264"
+   "sha256": "8c14db072b4b2aff5377bb7dae399d6ab1600618f99c85943d67025f84892b5a"
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "a142743c83db707048ae90eaef79456800a68a3f42e224e77f87889f010418d4"
+   "sha256": "aa8ff7bc967a11d78449120c45ad9c0cfe8b99ca74344ad4eb8986c5eb970168"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f9fcee63a6537fa546cf5a4e791fe30f626805fe692cf63ccf0de9abd72f0dc2"
+   "sha256": "94a9fcb0cc2e5a824b7ce5da7e88a6346571264c1c4d2cac53c99ddb358fbf90"
   },
   {
    "path": "src/game/visas.ts",

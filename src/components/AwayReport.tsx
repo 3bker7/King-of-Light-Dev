@@ -319,7 +319,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                     className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#4F3F2B]"
                   >
                     <span className="truncate">{ev.labelAr}</span>
-                    <span className="shrink-0 text-[10px] text-[#7A674D] tabular-nums-latin">
+                    <span className="shrink-0 text-[11px] text-[#7A674D] tabular-nums-latin">
                       شهر {ev.month}
                     </span>
                   </li>
