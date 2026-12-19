@@ -43,7 +43,7 @@ import type {
 export const LEVEL2_GRANT_NOTICE_ID = 'level2-materials-grant';
 
 /** The claim-check button's label for a checkable notice. */
-export const SYSTEM_NOTICE_CHECK_LABEL_AR = 'فحص';
+export const SYSTEM_NOTICE_CHECK_LABEL_AR = 'راجع';
 
 /**
  * A notice carries the «فحص» claim-check button iff it is checkable.
@@ -55,11 +55,11 @@ export function isCheckableNotice(notice: SystemNoticeRecord): boolean {
 
 /** Arabic result line shown under the notice after the check runs. */
 export const GRANT_CLAIM_RESULT_AR: Record<Level2GrantCheckResult, string> = {
-  granted: 'تم منح مواد المستوى الثاني — تحقّق من مخزونك.',
+  granted: 'وصلت مواد المستوى الثاني — شوف مخزونك.',
   already_received: 'تم الاستلام — المنحة في مخزونك بالفعل.',
   not_entitled: 'المنحة للمستوى الثاني — أكمل أهداف المستوى الأول أولًا.',
   entitled_uncredited:
-    'المنحة مستحقة ولم تُستلم بعد — اضغط «فحص» للاستلام.',
+    'منحتك جاهزة ولسه ما استلمتهاش — اضغط «راجع».',
 };
 
 /** The line the panel shows for a claim-check outcome, if any. */

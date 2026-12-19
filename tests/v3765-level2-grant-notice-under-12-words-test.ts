@@ -28,7 +28,7 @@ check('notice title under 12 words', words(LEVEL2_GRANT_NOTICE_TITLE_AR) < 12,
   LEVEL2_GRANT_NOTICE_TITLE_AR);
 check('body still names the amount and the check press',
   LEVEL2_GRANT_NOTICE_BODY_AR.includes('+500') &&
-  LEVEL2_GRANT_NOTICE_BODY_AR.includes('فحص'),
+  LEVEL2_GRANT_NOTICE_BODY_AR.includes('راجع'),
   LEVEL2_GRANT_NOTICE_BODY_AR);
 
 const built = buildLevel2GrantNotice(204);

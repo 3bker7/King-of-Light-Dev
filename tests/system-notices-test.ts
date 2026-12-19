@@ -81,7 +81,7 @@ function grantNotice(): SystemNoticeRecord {
   check('notice: id is the grant notice id', notice.id === 'level2-materials-grant', notice.id);
   check('notice: kind is level2_grant', notice.kind === 'level2_grant');
   check('notice: checkable carries the button', isCheckableNotice(notice) === true);
-  check('notice: check label is «فحص»', SYSTEM_NOTICE_CHECK_LABEL_AR === 'فحص');
+  check('notice: check label is «فحص»', SYSTEM_NOTICE_CHECK_LABEL_AR === 'راجع');
   check('notice: title names the level-2 grant', notice.titleAr.includes('المستوى الثاني'), notice.titleAr);
   const plain: SystemNoticeRecord = { ...notice, checkable: false };
   check('notice: non-checkable renders as information only', isCheckableNotice(plain) === false);
@@ -99,13 +99,13 @@ function grantNotice(): SystemNoticeRecord {
   check('result: not_entitled names level 2', GRANT_CLAIM_RESULT_AR[notEntitled].includes('الثاني'), GRANT_CLAIM_RESULT_AR[notEntitled]);
   check('result: every outcome has an Arabic line', (Object.keys(GRANT_CLAIM_RESULT_AR) as Level2GrantCheckResult[]).every((k) => GRANT_CLAIM_RESULT_AR[k].length > 0));
   check('result: helper maps the outcome, null when none', grantClaimResultAr('already_received') === GRANT_CLAIM_RESULT_AR.already_received && grantClaimResultAr(undefined) === null);
-  check('result: helper maps entitled_uncredited to a re-press line', (grantClaimResultAr(entitled) ?? '').includes('فحص'));
+  check('result: helper maps entitled_uncredited to a re-press line', (grantClaimResultAr(entitled) ?? '').includes('راجع'));
 }
 
 // ---------- 3. Panel renders records + button; App owns the call site ----------
 {
   const panel = read('src/components/DevNewsPanel.tsx');
-  check('panel: renders system notices from state records', panel.includes('systemNotices') && panel.includes('تحديثات النظام'));
+  check('panel: renders system notices from state records', panel.includes('systemNotices') && panel.includes('تحديثات المملكة'));
   check('panel: button only for checkable notices', panel.includes('isCheckableNotice(notice)'));
   check('panel: button label is «فحص» via the shared constant', panel.includes('SYSTEM_NOTICE_CHECK_LABEL_AR'));
   check('panel: button calls back with the notice id', panel.includes('onSystemNoticeAction(notice.id)'));

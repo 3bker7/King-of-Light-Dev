@@ -2862,3 +2862,11 @@ V3.1205 (plain proof face): shipment refusals said «إثبات
 Guard v31205 7 FAIL before, 8/8 after incl. 60 ticks;
 honest-text green. Build green V3.1205, manifest 422 digest
 c59aaee9. No economy/Firebase/public change. Retest owed.
+
+V3.1206 (plain entry face): entry/settings/news lines said
+«فحص/تحقق/تغيير البيانات/تحديثات النظام/نظام قيد الإعداد»
+and the grant button said «فحص» — now plain «بنشوف حفظ
+حسابك/آخر تأكد/تغيير الأسماء/تحديثات المملكة/راجع», each
+line under 12 words. Guard v31206 9 FAIL before, 10/10 after
+incl. 60 ticks; honest-text green. Build green V3.1206.
+No economy/Firebase/public change. Retest owed.

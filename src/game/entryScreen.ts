@@ -272,11 +272,11 @@ export function entryLoadingStoryStartView(
   // same computed parts/slides/next level as before.
   const cloudLine =
     input.cloudGate === 'pending'
-      ? 'بنفحص حفظ حسابك… استنى لحظة.'
+      ? 'بنشوف حفظ حسابك… استنى لحظة.'
       : input.cloudGate === 'ready'
         ? 'حفظ حسابك جاهز.'
         : input.cloudGate === 'failed' || input.cloudGate === 'timed-out'
-          ? 'ما قدرناش نفحص حفظ حسابك — تقدر تدخل بحفظ الجهاز.'
+          ? 'ما قدرناش نشوف حفظ حسابك — ادخل بحفظ الجهاز.'
           : 'كضيف، حفظك على الجهاز ده بس.';
   const linesAr = [
     // V3.966: essential-ready (save+world) opens the door below

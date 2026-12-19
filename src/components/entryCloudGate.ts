@@ -34,11 +34,11 @@ export function entryCloudGateFor(
 export function entryCloudGateNoteAr(state: EntryCloudGateState): string {
   switch (state) {
     case 'pending':
-      return 'بنفحص حفظ حسابك قبل الدخول…';
+      return 'بنشوف حفظ حسابك قبل الدخول…';
     case 'failed':
-      return 'تعذر فحص حفظ حسابك — تقدر تدخل بمملكتك على الجهاز.';
+      return 'ما قدرناش نشوف حفظ حسابك — ادخل بمملكتك على الجهاز.';
     case 'timed-out':
-      return 'تأخر فحص حفظ حسابك — تقدر تدخل بمملكتك على الجهاز.';
+      return 'اتأخرت رؤية حفظ حسابك — ادخل بمملكتك على الجهاز.';
     default:
       return '';
   }

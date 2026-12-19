@@ -34,9 +34,9 @@ ok(entryCloudGateFor('u1', { uid: 'u1', status: 'ready' }) === 'ready', 'complet
 ok(entryCloudGateFor('u1', { uid: 'u1', status: 'failed' }) === 'failed', 'failed check is its own visible state');
 ok(ENTRY_CLOUD_WAIT_CAP_MS > 0 && ENTRY_CLOUD_WAIT_CAP_MS <= 15000,
   `cloud wait is capped, never forever (${ENTRY_CLOUD_WAIT_CAP_MS}ms)`);
-ok(entryCloudGateNoteAr('pending').includes('بنفحص حفظ حسابك'), 'pending state is shown to the player');
-ok(entryCloudGateNoteAr('failed').includes('تعذر فحص حفظ حسابك'), 'failure state is shown to the player');
-ok(entryCloudGateNoteAr('timed-out').includes('تأخر فحص حفظ حسابك'), 'timeout state is shown to the player');
+ok(entryCloudGateNoteAr('pending').includes('بنشوف حفظ حسابك'), 'pending state is shown to the player');
+ok(entryCloudGateNoteAr('failed').includes('ما قدرناش نشوف حفظ حسابك'), 'failure state is shown to the player');
+ok(entryCloudGateNoteAr('timed-out').includes('اتأخرت رؤية حفظ حسابك'), 'timeout state is shown to the player');
 ok(entryCloudGateNoteAr('ready') === '', 'ready needs no warning');
 ok(entryCloudGateNoteAr('not-required') === '', 'guest needs no cloud warning');
 

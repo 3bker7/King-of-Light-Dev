@@ -137,7 +137,7 @@ export function DevNewsPanel({
         {systemNotices.length > 0 && (
           <div className="px-4 py-3 border-b border-[#E3D3AC] shrink-0">
             <h3 className="text-sm font-extrabold text-[#2B2118]">
-              تحديثات النظام
+              تحديثات المملكة
             </h3>
             <div className="mt-2 space-y-1.5">
               {systemNotices.map((notice) => (

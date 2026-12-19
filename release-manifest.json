@@ -1,6 +1,6 @@
 {
- "version": "V3.1205",
- "digest": "c59aaee96c2be986cc86c3806adba519de3425ecca793d5f87e665b2a407a56a",
+ "version": "V3.1206",
+ "digest": "e27a55890fb2ed0f7f91afbe5206ca1cd215c55eae0236c3f63c782dd1e77cf3",
  "files": [
   {
    "path": "index.html",
@@ -540,7 +540,7 @@
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
-   "sha256": "5827eedb74c3606809fe8cd1292a00559a4fe8403b0af2cd29a21b98fa2fa9ea"
+   "sha256": "cb691be815ec37a8f40d3591f2a86bdcc9ea82b0f457d5bf7a97b332082140bf"
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "977de1264a5c8f8cd0e1412d254a5407d8b8f5981b9ee41f83553a8dadb541ec"
+   "sha256": "b488f3ff56637f8ccc16cae8f79a63b945ba7c060bca2504a5416b74d683c36b"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -640,7 +640,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "544396927030eda92da2f587f9b2520c2411ac9931210015eb556fc1a032f7a0"
+   "sha256": "f05d0a502d3f380fcc0aa22b09b3690da7e3b28897e30157740369c142b14e37"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -660,7 +660,7 @@
   },
   {
    "path": "src/components/entryCloudGate.ts",
-   "sha256": "b869eddb6a52bfca4d1a0de720472e32331efdc3f1a5573657c20c8a4c520d55"
+   "sha256": "b3860f7d4054c0fa29aac9bd91a9f40520723a0df1127e7883f6853b12c200a8"
   },
   {
    "path": "src/components/firstTapFullscreen.ts",
@@ -888,7 +888,7 @@
   },
   {
    "path": "src/game/entryScreen.ts",
-   "sha256": "c9350e0b9fd0c629f1aad7918e516f4c3ecfb8464c0bde05b3494c830ed2d0e7"
+   "sha256": "e278d6499679dd32655556dbb3b6f57d3bb14cf3491ad6cfaa00c47656681e47"
   },
   {
    "path": "src/game/family.ts",
@@ -1032,7 +1032,7 @@
   },
   {
    "path": "src/game/level2Grant.ts",
-   "sha256": "a33140dc5df43d633d24c5a72fe079cfa99a7d4c2121fa2e23c6c3ae4abe520d"
+   "sha256": "e9c4359e82c56e5d29d2073f0a0869c55de41455bbd4c0d7bfcd0e66782f2fb4"
   },
   {
    "path": "src/game/lifeEconomics.ts",
@@ -1416,7 +1416,7 @@
   },
   {
    "path": "src/game/systemNotices.ts",
-   "sha256": "bd812d0af6e1fec199ea3b1cdbd702ccdc8ee58b5740c0ab33de93758a3689f5"
+   "sha256": "e6ee979e4910d40512644890e3ade46cf7912b5504040d90fa15e78bf8e94aec"
   },
   {
    "path": "src/game/taxPolicy.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fae99f8594ca5d938150219d46c264ac66fe90fea7694599e2eb35da56c869eb"
+   "sha256": "050be562244902e0719d3c824de9132db81e5acbabc3ee0d160b159f619b5bdd"
   },
   {
    "path": "src/game/visas.ts",

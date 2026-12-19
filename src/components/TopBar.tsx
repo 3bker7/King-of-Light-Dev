@@ -576,7 +576,7 @@ export function TopBar({
             fills this exact slot without re-laying-out the header. */}
         <div
           className="hidden 2xl:flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg border border-dashed border-[#2C7268]/90 text-[#A7D8CE] shrink-0"
-          title="تقييم المملكة — نظام قيد الإعداد، لا توجد قيمة بعد"
+          title="تقييم المملكة — لسه بيجهز، مفيش قيمة بعد"
         >
           <Medal className="w-3.5 h-3.5" />
           <span className="hidden xl:inline text-[11px] font-bold">

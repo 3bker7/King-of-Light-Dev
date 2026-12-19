@@ -79,7 +79,7 @@ export const LEVEL2_GRANT_NOTICE_TITLE_AR = 'منحة المستوى الثان�
 // V3.765: under-12-words law (owner 2026-12-17) — the old body
 // ran 30 words on the notifications face (Instinct live V3.753).
 export const LEVEL2_GRANT_NOTICE_BODY_AR =
-  '+500 من كل مادة خام لمخزنك.\nما وصلتش؟ اضغط «فحص».';
+  '+500 من كل مادة خام لمخزنك.\nما وصلتش؟ اضغط «راجع».';
 export const LEVEL2_GRANT_LEDGER_LABEL_AR =
   'منحة المستوى الثاني — +500 من كل مادة\nخام (قرار المالك 136)';
 

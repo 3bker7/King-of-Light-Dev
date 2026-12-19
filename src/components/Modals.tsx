@@ -346,14 +346,14 @@ function ServerStatusRow({
       />
       <span className="text-xs font-extrabold text-[#2B2118]">
         {checking && !record
-          ? 'جارٍ التحقق من الاتصال…'
+          ? 'جارٍ التأكد من الاتصال…'
           : record?.ok
             ? 'متصل'
             : 'لا يوجد اتصال الآن'}
       </span>
       {timeLabel && (
         <span className="text-[11px] font-bold text-[#6F5C43]">
-          آخر تحقق: {timeLabel}
+          آخر تأكد: {timeLabel}
         </span>
       )}
     </div>
@@ -695,7 +695,7 @@ export function SettingsModal({
           >
             <div className="flex items-center gap-2 text-xs font-extrabold text-[#2B2118]">
               <PencilLine className="w-4 h-4 text-[#14524A]" />
-              <span>تغيير البيانات</span>
+              <span>تغيير الأسماء</span>
             </div>
             <div className="space-y-1.5">
               <label className="block text-[11px] font-bold text-[#6F5C43]">

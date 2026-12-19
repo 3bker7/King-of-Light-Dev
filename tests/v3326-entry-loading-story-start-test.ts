@@ -82,7 +82,7 @@ const pending = entryLoadingStoryStartView({
 });
 ok(pending.storyParts === 2 && pending.storySlides === 20 &&
   pending.nextLockedLevel === 3 &&
-  pending.linesAr.join(' ').includes('بنفحص حفظ حسابك'),
+  pending.linesAr.join(' ').includes('بنشوف حفظ حسابك'),
   'level 2 story is two parts and pending cloud check blocks entry', pending);
 
 // Level 3, cloud failed, film skipped: never "completed".
@@ -98,7 +98,7 @@ ok(skipped.storyParts === 3 && skipped.storySlides === 30 &&
 ok(skippedText.includes('تقدر تدخل دلوقتي') &&
   skippedText.includes('92%') &&
   !skippedText.includes('مملكتك جاهزة') &&
-  skippedText.includes('ما قدرناش نفحص حفظ حسابك') &&
+  skippedText.includes('ما قدرناش نشوف حفظ حسابك') &&
   skippedText.includes('بحفظ الجهاز'),
   'door-ready line below 100 and failed cloud check declared briefly', skippedText);
 
