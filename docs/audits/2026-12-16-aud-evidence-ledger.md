@@ -3080,3 +3080,9 @@ V3.1237 (house away building readable text): house away building player text was
 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1237, manifest 422 digest 3a8791e8. No
 economy/Firebase/public change. Retest owed.
+
+V3.1238 (entry ticker canvas readable text): entry ticker canvas player text was
+11px in 8 places — now text-xs (12px). Guard v31238
+FAIL before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1238, manifest 422 digest c2c29bed. No
+economy/Firebase/public change. Retest owed.

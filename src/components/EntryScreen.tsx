@@ -56,7 +56,7 @@ function StageDot({ done, label, index }: { done: boolean; label: string; index:
   return (
     <div className="entry-fade-up flex items-center gap-2" style={{ animationDelay: `${index * 140}ms` }}>
       <span
-        className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold ${
+        className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-extrabold ${
           done ? 'bg-emerald-700 text-amber-50' : 'bg-stone-400/60 text-stone-100'
         }`}
       >

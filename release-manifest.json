@@ -1,6 +1,6 @@
 {
- "version": "V3.1237",
- "digest": "3a8791e8fadb041b0f9935e1a2a821ead116026cc590db19ccbcbb2518d8fb92",
+ "version": "V3.1238",
+ "digest": "c2c29bedbdd5c175739426133cbedb0ada6116fe5189d9a186a9ccfa08b88b67",
  "files": [
   {
    "path": "index.html",
@@ -516,7 +516,7 @@
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
-   "sha256": "ef6bacbbd71d2489fba17de6d88019c250dd38b66121a009701be9df8457a3fd"
+   "sha256": "a4bd7795a94cab5112abb22ba3526fbe8dd6b8f3aed6bdebae13f4bec9afc29d"
   },
   {
    "path": "src/components/BoursePanel.tsx",
@@ -548,11 +548,11 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "7de9a0702da992ba6c636ed548412d94984dc87570d29992c3af3efac1671266"
+   "sha256": "8233ec0d0ecde21183acdf51a0018a47848cf2caffd2d604ab7a77629be39b8e"
   },
   {
    "path": "src/components/EntryScreen.tsx",
-   "sha256": "b5d41d7d7f0e1731d984ff2fe6f8af208df2b0f9493c11868a41f03f262d3776"
+   "sha256": "29fd89a1b77953b9836cd7a57ca173536a0b89dd74a4bf15a11fff5357ea9301"
   },
   {
    "path": "src/components/FullscreenControls.tsx",
@@ -632,7 +632,7 @@
   },
   {
    "path": "src/components/Ticker.tsx",
-   "sha256": "b49e57779991229a6b4470a133caa3b9f5a06113ab04bc736b1e857af3ac8737"
+   "sha256": "9518ef81d9899f259b1308207ce69841c07c26598f98664dbf13c4c935023bf4"
   },
   {
    "path": "src/components/Toasts.tsx",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "f0d8f741c9d72a4e5046439e31a4046173bd1f08a033c0daa3bdda255e1c0f47"
+   "sha256": "ecdde1fd55f2ed1fbaceac6213b39d637a7d22dfa1aef79de1c2d093fbc6f6f8"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "20190416b20f8c4a7e7ac5ef9348daa7fbca2694a82cc26defac2f60b428cb10"
+   "sha256": "c8a83fa59dcdd0987ad9413b1fbf12d81588e7ef051381f6027f240a9087d76a"
   },
   {
    "path": "src/game/visas.ts",

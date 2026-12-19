@@ -46,14 +46,14 @@ export function Ticker({ message, level, onOpenBourse, isDeveloper = false }: Ti
     >
       <div className="px-2.5 h-full bg-[#B48222] flex items-center gap-1.5 shrink-0 border-l border-[#996C18] z-10">
         <TrendingUp className="w-3.5 h-3.5 text-[#2B2118]" />
-        <span className="text-[11px] font-extrabold whitespace-nowrap">
+        <span className="text-xs font-extrabold whitespace-nowrap">
           {interactive
             ? `${STRINGS.bourse.title} — اضغط للفتح`
             : `${STRINGS.bourse.title} — تُفتح في المستوى ٢`}
         </span>
       </div>
       <div className="flex-1 overflow-hidden relative h-full flex items-center">
-        <div className="ticker-track text-xs max-sm:portrait:text-[11px] max-lg:landscape:text-[11px] font-bold px-4">
+        <div className="ticker-track text-xs max-sm:portrait:text-xs max-lg:landscape:text-xs font-bold px-4">
           {message}
         </div>
       </div>

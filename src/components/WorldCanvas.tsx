@@ -442,7 +442,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
                   STRINGS.themes[activeBuildTheme].name
                 )}
                 {reserveRuleAr && (
-                  <span className="block text-[11px] text-[#8A5F12]">
+                  <span className="block text-xs text-[#8A5F12]">
                     {reserveRuleAr}
                   </span>
                 )}
@@ -461,7 +461,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
               <button
                 type="button"
                 onClick={onCancelBuild}
-                className="flex min-h-11 shrink-0 items-center gap-1 px-2 py-0.5 rounded-lg bg-[#14524A] text-white text-[11px] font-bold hover:bg-[#1B685E] transition-colors"
+                className="flex min-h-11 shrink-0 items-center gap-1 px-2 py-0.5 rounded-lg bg-[#14524A] text-white text-xs font-bold hover:bg-[#1B685E] transition-colors"
               >
                 <X className="w-3 h-3" />
                 <span>{STRINGS.buildDock.cancelBuild}</span>
