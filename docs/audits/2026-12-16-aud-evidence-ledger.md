@@ -2161,3 +2161,10 @@ tabs 44px pills, close 40px. Guard v31084 5 fail before, 6/6
 after incl. 60 ticks; honest-text/v31083 green. Build green
 V3.1084, release gate 422 files. No economy/Firebase/public
 change. Owner screenshot and Instinct live retest owed.
+
+V3.1085 (game-feel menus slice 8, embassies home): panel uses
+shared game-panel with game-hero header/medallion, icon buttons
+40px, action buttons 44px. Guard v31085 4 fail before, 5/5
+after incl. 60 ticks; honest-text/v31084 green. Build green
+V3.1085, release gate 422 files. No economy/Firebase/public
+change. Owner screenshot and Instinct live retest owed.

@@ -121,17 +121,18 @@ export function EmbassyOverlay({
         aria-modal="true"
         aria-label="السفارات الثنائية"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[580px] max-h-[85dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
+        data-ui="embassy-panel"
+        className="game-panel w-full max-w-[580px] max-h-[85dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
-          <div className="flex items-center gap-2 text-[#2B2118]">
-            <Handshake className="w-5 h-5 text-[#14524A]" />
+        <div data-ui="embassy-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">
+          <div className="flex items-center gap-2.5 text-white">
+            <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Handshake className="w-6 h-6" /></div>
             <div>
-              <h2 className="text-sm font-extrabold">السفارات الثنائية</h2>
+              <h2 className="text-base font-black">السفارات الثنائية</h2>
               {/* V3.867: each header fact its own short visual line;
                   joined they reached 14 words (احمد law 2026-12-17). */}
-              <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+              <p className="text-[11px] font-bold text-[#F2CA6B] tabular-nums-latin">
                 <span className="block">طلبات مستنية {allianceView.pendingCount}</span>
                 <span className="block">نشطة {allianceView.activeCount}</span>
                 <span className="block">موقوفة {allianceView.suspendedCount}</span>
@@ -149,7 +150,7 @@ export function EmbassyOverlay({
                 disabled={busy}
                 onClick={onRefresh}
                 title="تحديث السفارات"
-                className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#14524A] flex items-center justify-center transition-colors disabled:opacity-40"
+                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-40"
               >
                 <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />
               </button>
@@ -158,7 +159,7 @@ export function EmbassyOverlay({
               type="button"
               onClick={onClose}
               aria-label={STRINGS.modals.close}
-              className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -220,7 +221,7 @@ export function EmbassyOverlay({
                 type="button"
                 disabled={busy}
                 onClick={onCollectPayments}
-                className="px-3 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
+                className="px-3 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
               >
                 تحصيل
               </button>
@@ -267,7 +268,7 @@ export function EmbassyOverlay({
                       type="button"
                       disabled={busy || !acceptGate.ok}
                       onClick={() => onApprove(ag.id)}
-                      className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>قبول</span>
@@ -276,7 +277,7 @@ export function EmbassyOverlay({
                       type="button"
                       disabled={busy}
                       onClick={() => onReject(ag.id)}
-                      className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] disabled:opacity-40 text-[#8E2A1F] font-extrabold transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-1 min-h-11 rounded-xl bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] disabled:opacity-40 text-[#8E2A1F] font-extrabold transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>رفض</span>
@@ -445,7 +446,7 @@ export function EmbassyOverlay({
                     <select
                       value={effectiveTargetHostUid}
                       onChange={(e) => setTargetHostUid(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold"
+                      className="w-full px-2 min-h-11 rounded-xl bg-white border border-[#D8C496] text-[#2B2118] font-bold"
                     >
                       {otherKingdoms.map((k) => (
                         <option key={k.uid} value={k.uid}>
@@ -471,7 +472,7 @@ export function EmbassyOverlay({
                           )
                         )
                       }
-                      className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
+                      className="w-full px-2 min-h-11 rounded-xl bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
                     />
                   </div>
                 </div>
@@ -480,7 +481,7 @@ export function EmbassyOverlay({
                 type="button"
                 disabled={busy || !proposeGate.ok}
                 onClick={() => onPropose(effectiveTargetHostUid, priceOffer)}
-                className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
+                className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>إرسال اقتراح السفارة</span>
