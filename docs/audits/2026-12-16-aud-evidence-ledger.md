@@ -2138,3 +2138,11 @@ v31081 6 fail before, 7/7 after incl. 60 ticks; honest-text
 and v31080 green. Build green V3.1081, release gate 422 files.
 No economy numbers/Firebase/public change. Owner screenshot
 and Instinct live retest owed.
+
+V3.1082 (game-feel menus slice 5, bourse home): bourse opens
+with game-hero strip (subtitle + palace fund gold pill),
+buy/sell buttons 44px, mizan help target 40px. Guard v31082
+5 fail before, 6/6 after incl. 60 ticks; honest-text/v31081
+green. Build green V3.1082, release gate 422 files. No economy
+numbers/Firebase/public change. Owner screenshot and Instinct
+live retest owed.

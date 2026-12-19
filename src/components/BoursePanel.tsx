@@ -142,12 +142,12 @@ export function BoursePanel({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="space-y-0.5">
-          <p className="text-[11px] leading-relaxed text-[#6F5C43] whitespace-pre-line">
+      <div data-ui="bourse-hero" className="game-hero flex items-center justify-between gap-2 flex-wrap p-3">
+        <div className="space-y-1">
+          <p className="text-[11px] font-bold leading-relaxed text-white/85 whitespace-pre-line">
             {isWorldBourse ? STRINGS.bourse.subtitleWorld : STRINGS.bourse.subtitle}
           </p>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#2B2118] bg-[#F4E7C8] border border-[#D8BE86] rounded-lg px-2 py-0.5 tabular-nums-latin">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#2B2118] bg-[#F2CA6B] border border-[#C9962E] rounded-full px-2.5 py-1 tabular-nums-latin">
             <Landmark className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
             <span>
               صندوق قصر الشعب: {formatGoldAmountAr(state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100)}
@@ -239,7 +239,7 @@ export function BoursePanel({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setMizanHelpOpen((v) => !v)}
-                className="w-5 h-5 rounded-full border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
+                className="w-10 h-10 rounded-full border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -563,7 +563,7 @@ export function BoursePanel({
                     type="button"
                     disabled={developerMarketBlocked || maxBuy < qty}
                     onClick={() => onTrade(resource, 'buy', qty)}
-                    className="flex-1 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-bold tabular-nums-latin transition-colors"
+                    className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-bold tabular-nums-latin transition-colors"
                   >
                     +{qty}
                   </button>
@@ -572,7 +572,7 @@ export function BoursePanel({
                   type="button"
                   disabled={developerMarketBlocked || maxBuy <= 0}
                   onClick={() => onTrade(resource, 'buy', 'max')}
-                  className="flex-1 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-bold transition-colors"
+                  className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-bold transition-colors"
                 >
                   {STRINGS.bourse.maxLabel}
                 </button>
@@ -589,7 +589,7 @@ export function BoursePanel({
                     type="button"
                     disabled={developerMarketBlocked || !canSellAny || maxSell < qty}
                     onClick={() => onTrade(resource, 'sell', qty)}
-                    className="flex-1 py-1 rounded-lg bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-[11px] font-bold tabular-nums-latin transition-colors"
+                    className="flex-1 min-h-11 rounded-xl bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-[11px] font-bold tabular-nums-latin transition-colors"
                   >
                     -{qty}
                   </button>
@@ -598,7 +598,7 @@ export function BoursePanel({
                   type="button"
                   disabled={developerMarketBlocked || !canSellAny}
                   onClick={() => onTrade(resource, 'sell', 'max')}
-                  className="flex-1 py-1 rounded-lg bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-[11px] font-bold transition-colors"
+                  className="flex-1 min-h-11 rounded-xl bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-[11px] font-bold transition-colors"
                 >
                   {STRINGS.bourse.maxLabel}
                 </button>
