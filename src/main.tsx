@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { BootFirstScreen } from './components/BootFirstScreen';
 import {
+  awaitBootImport,
   bootRetryDecision,
   pickSmartLoadingTip,
   readKingdomSnapshot,
@@ -48,9 +49,9 @@ if (tip) {
 }
 window.__noorBootTip = tip ? { id: tip.id, text: tip.text } : null;
 
-const paintBoot = (failed = false) =>
+const paintBoot = (failed = false, slow = false) =>
   root.render(
-    <BootFirstScreen units={{ ...units }} tipText={tip?.text ?? null} failed={failed} />,
+    <BootFirstScreen units={{ ...units }} tipText={tip?.text ?? null} failed={failed} slow={slow} />,
   );
 
 // V3.405 owner hang, second gate: a hung dynamic import never
@@ -71,11 +72,6 @@ const paintBoot = (failed = false) =>
 // Local save is never deleted and no cloud state is touched here.
 const BOOT_TIMEOUT_MS = 30000;
 const BOOT_RETRY_BUDGET = 2;
-function bootTimeout(): Promise<never> {
-  return new Promise((_, reject) =>
-    setTimeout(() => reject(new Error('boot-timeout')), BOOT_TIMEOUT_MS),
-  );
-}
 function autoRetryOnce(): boolean {
   try {
     const retries =
@@ -103,10 +99,14 @@ async function bootInner() {
   units.screen = true;
   paintBoot();
 
-  const [{ default: App }, { initializeGamePhased }] = await Promise.race([
+  // V3.1215: past 30s the import is slow, not failed — say so and
+  // keep awaiting the same download instead of reloading into the
+  // newest chunks until the retry budget strands entry.
+  const [{ default: App }, { initializeGamePhased }] = await awaitBootImport(
     Promise.all([import('./App.tsx'), import('./game/initializeGame')]),
-    bootTimeout(),
-  ]);
+    BOOT_TIMEOUT_MS,
+    () => paintBoot(false, true),
+  );
   units.app = true;
   paintBoot();
   await yieldToScreen();

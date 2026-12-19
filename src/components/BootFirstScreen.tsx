@@ -13,10 +13,12 @@ export function BootFirstScreen({
   units,
   tipText,
   failed,
+  slow,
 }: {
   units: Partial<Record<string, boolean>>;
   tipText: string | null;
   failed?: boolean;
+  slow?: boolean;
 }) {
   const detail = entryProgressDetail(units);
   return (
@@ -73,6 +75,11 @@ export function BootFirstScreen({
         {failed && (
           <p className="mt-2 text-center text-sm font-bold leading-relaxed text-[#F5C04E]">
             شعبك بانتظارك خلف الباب — اضغط تحديث عشان تدخل مملكتك.
+          </p>
+        )}
+        {slow && !failed && (
+          <p className="mt-2 text-center text-sm font-bold leading-relaxed text-[#F5C04E]">
+            التحميل بطيء — لسه شغال، استنى شوية.
           </p>
         )}
         {tipText && (

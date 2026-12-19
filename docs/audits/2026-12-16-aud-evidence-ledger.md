@@ -2932,3 +2932,15 @@ each line under 12 words; v3339 pins updated to current
 truthful text. Guard v31214 6 FAIL before, 8/8 after incl.
 60 ticks; v3339 and honest-text green. Build green V3.1214,
 manifest 422. No economy/Firebase/public change. Retest owed.
+
+V3.1215 (boot slow import entry blocker): Instinct live V3.1205
+could not enter in 4 attempts, save intact. Root: App+
+initializeGame chunks ~2.4MB re-hash every deploy; the 30s
+import race declared a slow download failed, auto-retry
+reloaded into newest chunks, spent budget stranded entry.
+Fix: awaitBootImport keeps awaiting the same import past 30s
+with a plain slow note; only real rejection retries. Guard
+v31215 fail before (missing helper), 8/8 after incl. 60 ticks;
+honest-text and entry-watchdog green. Build green V3.1215,
+manifest 422 digest 68592f2a. No economy/Firebase/public
+change. Instinct live retest owed.

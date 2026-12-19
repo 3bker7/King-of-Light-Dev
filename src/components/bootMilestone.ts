@@ -58,6 +58,29 @@ export function awaitMilestone(
  * after 5 minutes: rapid retry loops stay capped at 2, a later
  * stall gets its own retries.
  */
+/**
+ * V3.1215 entry blocker (Instinct live V3.1205, 4 attempts): the
+ * App+initializeGame chunks are ~2.4MB and re-hash every deploy, so
+ * a slow connection legitimately needs >30s. Racing the import
+ * against a rejecting timeout declared that failure, auto-retry
+ * reloaded into the newest chunks, and the spent budget stranded
+ * entry on the loading bar. Slow is not hung: past the slow mark,
+ * report it once and keep awaiting the SAME import; only a real
+ * rejection (stale chunk) fails entry into the retry path.
+ */
+export async function awaitBootImport<T>(
+  loading: Promise<T>,
+  slowMs: number,
+  onSlow?: () => void,
+): Promise<T> {
+  const timer = setTimeout(() => onSlow?.(), slowMs);
+  try {
+    return await loading;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const BOOT_RETRY_BUDGET = 2;
 export const BOOT_RETRY_RESET_MS = 5 * 60_000;
 export function bootRetryDecision(
