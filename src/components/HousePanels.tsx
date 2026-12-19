@@ -21,8 +21,8 @@ import {
 } from '../game/warehouseShopView';
 
 const box =
-  'p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-[11px] font-bold text-[#4F3F2B]';
-const title = 'text-xs font-extrabold text-[#14524A]';
+  'game-panel p-2.5 space-y-1.5 text-[11px] font-bold text-[#4F3F2B]';
+const title = 'game-hero px-3 py-2 text-xs font-extrabold text-white';
 
 // V3.799: capacity/used/reserved/remaining each stay under احمد's
 // 12-word law — all real values kept, split across three visual lines.
@@ -88,7 +88,7 @@ function ShipmentList({
             <button
               type="button"
               onClick={() => onCancelShipment(s.jobId)}
-              className="py-1 px-2 rounded-lg bg-[#A83629] hover:bg-[#8E2A1F] text-white text-[11px] font-extrabold transition-colors"
+              className="min-h-11 py-1 px-3 rounded-lg bg-[#A83629] hover:bg-[#8E2A1F] text-white text-[11px] font-extrabold transition-colors"
             >
               إلغاء الشحنة
             </button>
@@ -136,8 +136,8 @@ export function ShopHousePanel({
     </div>
   );
   return (
-    <div className={box} dir="rtl">
-      <div className={title}>المحل — المبيعات والربح</div>
+    <div data-ui="houses-panel" className={box} dir="rtl">
+      <div data-ui="houses-hero" className={title}>المحل — المبيعات والربح</div>
       <WarehouseShopCard view={warehouseShopView} />
       <div>{view.ownerAr}</div>
       <CapacityLines view={view} />
@@ -203,8 +203,8 @@ export function WarehouseHousePanel({
     state, cube.id, slot
   );
   return (
-    <div className={box} dir="rtl">
-      <div className={title}>المخزن</div>
+    <div data-ui="houses-panel" className={box} dir="rtl">
+      <div data-ui="houses-hero" className={title}>المخزن</div>
       <WarehouseShopCard view={warehouseShopView} />
       <div>{view.ownerAr}</div>
       <CapacityLines view={view} />
