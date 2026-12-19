@@ -3374,3 +3374,8 @@ satisfaction until paid yet first step jumped to shop/jobs.
 Arrears named before shop with bank route. Guard v31297
 3 FAIL before, 6/6 after incl. 60 ticks; honest-text 36/36.
 No economy/Firebase/public.
+
+V3.1298 advisor well step: degraded well with low water said
+build a new well; now opens the stopped well first, same law
+as food/clinic. Guard v31298 4 FAIL before, 9/9 after incl.
+60 ticks; honest-text 36/36. No economy/Firebase/public.

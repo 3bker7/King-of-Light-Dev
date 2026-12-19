@@ -187,6 +187,24 @@ export function advisorHasWorkingWell(cubes: readonly Cube[]): boolean {
   );
 }
 
+/** V3.1298: a stopped well is opened, not replaced — same law
+ *  as the food source and clinic steps. */
+export function advisorWellState(
+  cubes: readonly Cube[]
+): { built: boolean; working: boolean; idleCubeId: number | null } {
+  let built = false;
+  let working = false;
+  let idleCubeId: number | null = null;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    if (c.themeId !== 'well' && c.secondThemeId !== 'well') continue;
+    built = true;
+    if (!c.degraded) working = true;
+    else if (idleCubeId === null) idleCubeId = c.id;
+  }
+  return { built, working, idleCubeId: working ? null : idleCubeId };
+}
+
 /** A clinic treats only while staffed and non-degraded (health.ts
  *  gates treatment and medicine import on both): a degraded clinic
  *  is a stopped clinic, so it never silences the sick warning. */
@@ -547,6 +565,16 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   }
   const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
   if (Number.isFinite(waterDays) && waterDays < 3) {
+    const well = advisorWellState(state.cubes ?? []);
+    if (well.built && !well.working && well.idleCubeId !== null) {
+      return step({
+        id: 'water',
+        titleAr: 'ابدأ من هنا: شغّل البئر',
+        reasonAr: 'البئر واقفة صيانة — افتحها وشوف المطلوب.',
+        buttonAr: 'افتح البئر',
+        action: { type: 'focus_cube', cubeId: well.idleCubeId },
+      });
+    }
     return step({
       id: 'water',
       titleAr: 'ابدأ من هنا: ابنِ بئرًا',
