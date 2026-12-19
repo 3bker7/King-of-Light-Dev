@@ -125,25 +125,25 @@ export function ProvincePanel({
   return (
     <section
       dir="rtl"
-      className="panel-rise mt-1.5 w-[332px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] parchment-panel border border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
+      data-ui="province-panel" className="game-panel panel-rise mt-1.5 w-[332px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] flex flex-col overflow-hidden"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
+      <div data-ui="province-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2.5 panel-pinned-header">
         <div className="flex items-center gap-1.5">
-          <Flag className="w-4 h-4 text-[#14524A]" />
-          <h2 className="text-xs font-extrabold text-[#2B2118]">
+          <span className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Flag className="w-6 h-6" /></span>
+          <h2 className="text-sm font-extrabold text-white">
             الولايات والقرى
           </h2>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+          <span className="text-[11px] font-bold text-white/85 tabular-nums-latin">
             {sortedProvinces.length} ولاية
           </span>
           <button
             type="button"
             onClick={onToggle}
             aria-label="إغلاق"
-            className="relative after:absolute after:-inset-2.5 w-6 h-6 rounded-md hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
+            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>

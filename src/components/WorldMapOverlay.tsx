@@ -449,7 +449,7 @@ export function WorldMapOverlay({
               onClick={onRefresh}
               disabled={loading}
               title="تحديث الخريطة"
-              className="w-10 h-10 min-h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-50"
+              className="w-10 h-10 rounded-full min-h-11 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -457,7 +457,7 @@ export function WorldMapOverlay({
               type="button"
               onClick={onClose}
               aria-label="إغلاق"
-              className="w-10 h-10 min-h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+              className="w-10 h-10 rounded-full min-h-11 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
