@@ -2561,3 +2561,10 @@ V3.1161 (build stamp size): in-game stamp 9px/45% ->
 60 ticks; honest-text green. Build green V3.1161,
 manifest 422 digest fc897f21. No economy/Firebase/
 public change. Retest owed.
+
+V3.1162 (entry stamp contrast): boot/entry build
+stamps 10px/45% on dark green unreadable ->
+11px/75%. Guard v31162 4 fail before, 5/5 after
+incl. 60 ticks; honest-text green. Build green
+V3.1162, manifest 422 digest 85d1dfb7.
+No economy/Firebase/public change. Retest owed.

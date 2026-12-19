@@ -90,7 +90,7 @@ export function BootFirstScreen({
           could not name the build that failed. Same pinned corner
           stamp as the entry screen and in-game. */}
       <div
-        className="boot-build-stamp pointer-events-none absolute bottom-2 left-2 z-10 text-[10px] font-semibold text-[#FBF3DF]/45"
+        className="boot-build-stamp pointer-events-none absolute bottom-2 left-2 z-10 text-[11px] font-semibold text-[#FBF3DF]/75"
         dir="ltr"
       >
         إصدار {GAME_VERSION}
