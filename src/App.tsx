@@ -4807,6 +4807,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         officeTab: openOfficeTab,
         palaceOpen: palacePanelOpen,
         citizenOpen: citizenInfo !== null,
+        inspectorOpen: selectedCubeId !== null,
       }) &&
         lastPanel && (
           <button

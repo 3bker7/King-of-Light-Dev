@@ -49,6 +49,7 @@ export interface PanelOpenState {
   officeTab?: PalaceOfficeTab | null;
   palaceOpen?: boolean;
   citizenOpen?: boolean;
+  inspectorOpen?: boolean;
 }
 
 /**
@@ -278,6 +279,9 @@ export function sideReturnVisible(
   // V3.1064 Instinct: the pill stayed over an open citizen card
   // and covered its content — hide while that card is open too.
   if (open.citizenOpen) return false;
+  // V3.1255 owner screenshot: pill covered the demolish button
+  // on the land/inspector card — hide while it is open.
+  if (open.inspectorOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;

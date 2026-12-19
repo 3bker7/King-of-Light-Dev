@@ -3188,3 +3188,8 @@ V3.1254 (owner phone screenshot): menu pill smaller on portrait
 gear in header at every width. Guard v31254 10 FAIL before,
 11/11 after incl. 60 ticks. No economy/Firebase/public.
 Retest owed on owner device.
+
+V3.1255 (owner screenshot): return pill covered demolish text
+on land card; pill now hides while inspector/land card open.
+Guard v31255 3 FAIL before, 5/5 after incl. 60 ticks.
+No economy/Firebase/public. Retest owed on owner device.
