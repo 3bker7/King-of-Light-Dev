@@ -584,7 +584,7 @@ export function applyConstructionFunding(
   };
 
   if (plan.fromValve > 0) {
-    if (!payExact('palace', 'treasury', plan.fromValve, 'صمام قصر الشعب — تمويل بناء')) return null;
+    if (!payExact('palace', 'treasury', plan.fromValve, 'قصر الشعب — تمويل بناء')) return null;
   }
 
   const treasuryPayment = plan.fromTreasury + plan.fromValve;
@@ -672,7 +672,7 @@ export function describeFundingSourcesAr(
 ): string | null {
   const parts: string[] = [];
   if (plan.fromValve > 0) {
-    parts.push(`صمام قصر الشعب موّل ${plan.fromValve} ذهب`);
+    parts.push(`قصر الشعب موّل ${plan.fromValve} ذهب`);
   }
   if (plan.fromIstisna > 0) {
     const margin = Math.round(plan.fromIstisna * marginRate);

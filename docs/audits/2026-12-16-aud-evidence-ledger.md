@@ -2750,3 +2750,9 @@ lines said «إثبات/مثبت» — now plain meaning («مش معناه إن
 v31190 5 FAIL before, green after incl. 60 ticks; honest-text green.
 Build green V3.1190, manifest 422 digest d466d4fc. No
 economy/Firebase/public change. Retest owed.
+
+V3.1191 (plain valve face): build menu, maintenance remedy and
+funding lines said «صمام قصر الشعب» — now plain «قصر الشعب»,
+each line under 12 words. Guard v31191 4 FAIL before, green after
+incl. 60 ticks; honest-text green. Build green V3.1191, manifest
+422 digest a108f654. No economy/Firebase/public change. Retest owed.
