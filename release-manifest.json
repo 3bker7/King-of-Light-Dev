@@ -1,6 +1,6 @@
 {
- "version": "V3.1153",
- "digest": "13ecd5118557b8302ec0f33112f5bf411c3191de12ae8ebc3730c10a826e0fc4",
+ "version": "V3.1154",
+ "digest": "bb0505c106368586a42fb2e0f9aae1c36d887c84f0346f924631020136bb393d",
  "files": [
   {
    "path": "index.html",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "23021842019b45b7702ae8ea96ba96a9c234bfab7487c86d0ad1ca24b63329eb"
+   "sha256": "fd602465b2ebea533f9927fe8198b028cbec6793285fed7beeb5fff78f3054b6"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -648,7 +648,7 @@
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "05792232f75ce2e5c92ba3f3b59109e05b4cde91b9f2d9ecaa3c58fd1f8f18df"
+   "sha256": "99197e2367ec60c953aab4bd346822c5c43300a7eb241b34738e78b6910e4890"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7851848313d7fd6d5cb45d38e37da49246b8c5e08fa40f9a95c7e31464db9c25"
+   "sha256": "2a0a98d16708d855ca6e5dc7966b88cc61a3225d4ac9d45f8ee3736a4268e808"
   },
   {
    "path": "src/game/visas.ts",

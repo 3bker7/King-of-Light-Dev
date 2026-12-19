@@ -452,7 +452,7 @@ export function BuildDock({
             <Search className="w-4 h-4 text-[#14524A] shrink-0" />
             <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث: بيت، قمح، مواطن، أرض…" aria-label="حقل البحث"
-              className="flex-1 min-w-0 rounded-lg border border-[#C9962E] bg-white px-2 py-2 text-sm font-bold text-[#2B2118]" />
+              className="flex-1 min-h-11 min-w-0 rounded-lg border border-[#C9962E] bg-white px-2 py-2 text-sm font-bold text-[#2B2118]" />
             <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
               className="w-11 h-11 shrink-0 rounded-lg bg-[#E7D5AE]/60 flex items-center justify-center"><X className="w-4 h-4" /></button>
           </div>

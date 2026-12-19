@@ -489,7 +489,7 @@ export function WorldMapOverlay({
         <div className="px-4 py-2 bg-[#FDF8EC] border-b border-[#E3D3AC] shrink-0">
           <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ابحث باسم المملكة أو رقمها" aria-label="ابحث باسم المملكة أو رقمها"
-            className="w-full px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs font-bold text-[#2B2118] focus:outline-none focus:border-[#14524A]" />
+            className="w-full min-h-11 px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs font-bold text-[#2B2118] focus:outline-none focus:border-[#14524A]" />
           {searchQuery.trim() && (
             <div className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
               {searchResults.length === 0 && <p className="text-[11px] font-bold text-[#6F5C43]">مفيش مملكة بالاسم ده.</p>}

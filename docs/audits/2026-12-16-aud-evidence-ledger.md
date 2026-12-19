@@ -2506,3 +2506,10 @@ whitespace-pre-line. Guard v31153 3 fail before, 6/6
 after incl. 60 ticks; honest-text green. Build green
 V3.1153, manifest 422 digest 13ecd511.
 No economy/Firebase/public change. Retest owed.
+
+V3.1154 (search input touch): build search and world-map
+search inputs under 44px -> min-h-11. Guard v31154
+3 fail before, 4/4 after incl. 60 ticks; honest-text
+green. Build green V3.1154, manifest 422
+digest bb0505c1. No economy/Firebase/public
+change. Retest owed.
