@@ -182,6 +182,7 @@ export const CURATED = [
   'tests/v31036-land-natural-reserved-plan-total-face-test.ts',
   'tests/v31037-alliance-goal-clothing-food-face-test.ts',
   'tests/v31038-saving-arrears-tax-minister-face-test.ts',
+  'tests/v31039-designs-store-static-open-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

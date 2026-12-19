@@ -1761,3 +1761,16 @@ and bare «بلا ضريبة أو منحة» labels read as a comprehensive
 tax switch. Guard v31038 (6 fail before incl. version stamp,
 green after 15/15). No economy numbers changed, no Firebase
 publishing.
+
+V3.1039 (AUD-11): Instinct defect — «فتح متجر الماس» still
+did not open at all on the phone after the V3.1034 error
+boundary. Root proven by execution: the store dialog renders
+fine from a fresh state (65,688 chars), so the failure was
+the React.lazy chunk fetch — deploys land every few minutes,
+the update guard defers reload mid-play, and the running
+tab's hashed store chunk no longer exists on the server.
+Fix: static import, the store rides in the loaded App bundle
+and opens with no network fetch; boundary kept. Guard
+v31039 (3 fail before incl. version stamp, green after 9/9);
+build emits no DesignsStoreOverlay chunk. No economy
+numbers changed, no Firebase publishing.

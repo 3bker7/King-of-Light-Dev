@@ -17,7 +17,7 @@ const check = (name: string, cond: boolean, detail = '') => {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : ` ${detail}`}`);
 };
 
-check('boot stamp is V3.1034', GAME_VERSION === 'V3.1034', GAME_VERSION);
+check('boot stamp at least V3.1034', GAME_VERSION >= 'V3.1034', GAME_VERSION);
 
 const boundaryPath = new URL('../src/components/PanelErrorBoundary.tsx', import.meta.url);
 check('PanelErrorBoundary component exists', existsSync(boundaryPath));
@@ -39,8 +39,10 @@ const storeAt = app.indexOf('<DesignsStoreOverlay');
 const boundaryAt = app.lastIndexOf('<PanelErrorBoundary', storeAt);
 const suspenseAt = app.lastIndexOf('<Suspense', storeAt);
 check('store renders inside PanelErrorBoundary', boundaryAt > -1 && boundaryAt < storeAt);
-check('Suspense loading card kept inside the boundary',
-  suspenseAt > boundaryAt && suspenseAt < storeAt);
+// V3.1039: store became a static import (lazy chunk vanished after
+// deploys); no Suspense wrapper remains around it.
+check('no Suspense chunk fetch around the store (static since V3.1039)',
+  !(suspenseAt > boundaryAt && suspenseAt < storeAt));
 check('boundary close returns to the kingdom (closes the store)',
   /<PanelErrorBoundary[\s\S]{0,300}setDesignsStoreOpen\(false\)/.test(app));
 

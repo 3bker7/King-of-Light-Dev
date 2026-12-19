@@ -7,6 +7,7 @@ import { BuildingInfoCard } from './components/BuildingInfoCard';
 import type { CitizenInfo } from './components/CitizenCard';
 import { Inspector } from './components/Inspector';
 import { PanelErrorBoundary } from './components/PanelErrorBoundary';
+import { DesignsStoreOverlay } from './components/DesignsStoreOverlay';
 import {
   BourseModal,
   Level2CelebrationModal,
@@ -80,9 +81,11 @@ const WorldCanvas = lazy(() =>
   import('./components/WorldCanvas').then((m) => ({ default: m.WorldCanvas }))
 );
 // AUD-20: heavy panels opened rarely load on first open, not at boot.
-const DesignsStoreOverlay = lazy(() =>
-  import('./components/DesignsStoreOverlay').then((m) => ({ default: m.DesignsStoreOverlay }))
-);
+// V3.1039 exception: the diamond store is a STATIC import. Deploys
+// land every few minutes and the update guard defers reload mid-play,
+// so a running tab's hashed lazy chunk vanishes from the server and
+// «فتح متجر الماس» failed to open at all on the phone (Instinct,
+// 2026-12-19). The store is small; it rides in the loaded bundle.
 const WorldMapOverlay = lazy(() =>
   import('./components/WorldMapOverlay').then((m) => ({ default: m.WorldMapOverlay }))
 );
@@ -5208,7 +5211,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             setDesignsStoreOpen(false);
           }}
         >
-        <Suspense fallback={<PanelLoading />}>
         <DesignsStoreOverlay
           state={state}
           onClose={() => {
@@ -5229,7 +5231,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           pricingConfig={pricingConfig}
           openAxisRequest={designsAxisRequest}
         />
-        </Suspense>
         </PanelErrorBoundary>
       )}
 
