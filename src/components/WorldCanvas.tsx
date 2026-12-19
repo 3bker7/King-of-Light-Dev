@@ -1,4 +1,4 @@
-import { AlertTriangle, Compass, Minus, Plus, X } from 'lucide-react';
+import { AlertTriangle, Compass, Minus, Plus } from 'lucide-react';
 import {
   forwardRef,
   type ReactNode,
@@ -468,12 +468,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
                 onClick={onCancelBuild}
                 aria-label="إلغاء البناء"
                 title={STRINGS.buildDock.cancelBuild}
-                className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[#14524A] hover:bg-[#EFE2C2] transition-colors"
-              >
-                <span className="flex w-9 h-9 items-center justify-center rounded-full bg-[#14524A] text-white shadow">
-                  <X className="w-4 h-4" />
-                </span>
-              </button>
+                className="flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[#14524A] px-3.5 text-white text-xs font-black shadow hover:bg-[#0F423C] transition-colors"
+              >إلغاء</button>
             </div>
           </div>
         )}

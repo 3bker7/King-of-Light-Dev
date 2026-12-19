@@ -1,6 +1,6 @@
 {
- "version": "V3.1260",
- "digest": "45c238cc54366ea35d43aa7061f626efdc504f784daaea9120aa0acca1e529fd",
+ "version": "V3.1261",
+ "digest": "79c53102a68b591731a439c04580443e8cd38fe3f01f35e8b3aa53cd55904ade",
  "files": [
   {
    "path": "index.html",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "68deb1192f03557b52a72f1bf4d943f894002e88b27489463b1c311204bec3a3"
+   "sha256": "1f2b238f2e98640c36c0b4ef932a960386c85003bf71066dba0241cacc039c4d"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
@@ -1408,7 +1408,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "a4f2274c0504c24cd24cd2b14e0e72a749495fdadd1a3ecb2699a7d3644cfa8b"
+   "sha256": "3472925acf0aea8198c3d5d8bbbd2938b1ed7a1d5bec9e1b823dce8125034387"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6333ce71f7a6e1f83b39daa5399d2ab6478e044a1df94856ab93705b4ccf329a"
+   "sha256": "7d641368e94ba80b00ccb1b613c9045470cd4beed27d3f5d05340e9fcce53190"
   },
   {
    "path": "src/game/visas.ts",

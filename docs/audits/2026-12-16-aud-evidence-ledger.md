@@ -3235,3 +3235,8 @@ across all periods + objectives + personal goal, press only;
 details walls (claim/login/monthly) deleted, one grant line;
 search retargeted. Guard v31260 9 FAIL before, 11/11 after incl.
 60 ticks. No economy/Firebase/public. Retest owed on owner device.
+
+V3.1261 no red X build cancel: owner order — build banner X
+deleted, cancel is a clear «إلغاء» text chip, hint names the blue
+mark. Guard v31261 4 FAIL before, green after incl. 60 ticks.
+No economy/Firebase/public. Retest owed on owner device.
