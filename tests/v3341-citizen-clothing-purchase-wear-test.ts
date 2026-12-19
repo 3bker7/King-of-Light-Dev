@@ -155,6 +155,18 @@ const degradedView = citizenClothingPurchaseWearView(state, {
 ok(degradedView.thisShopSelling === false
   && degradedView.linesAr[1].includes('مش بيبيع دلوقتي (متدهور'),
   'degraded shop named not selling with its reason');
+// V3.1060: a staffed shop with zero stock stays in the selling
+// count by design (it is open and staffed); the purchase pass
+// still sells nothing from it (engine check below).
+const zeroChains = { ...chains, stores: { ...chains.stores,
+  [sellingKey]: normalizeStore({ clothes: 0, shoes: 0 }) } };
+const zeroView = citizenClothingPurchaseWearView(
+  { ...state, chains: zeroChains },
+  { cubeId: sellingCube.id, slot: 0, staffedSlots: new Set([sellingKey]) });
+ok(zeroView.sellingShopCount === 1 && zeroView.sellingClothesStock === 0
+  && zeroView.sellingShoesStock === 0 && zeroView.thisShopSelling === true
+  && zeroView.thisShopClothes === 0 && zeroView.thisShopShoes === 0,
+  'staffed zero-stock shop stays in selling count with zero stock');
 ok(CLOTHING_PURCHASE_RULES_AR.includes('يقدر المواطن من 15 سنة يشتري الاتنين في نفس الشهر')
   && CLOTHING_PURCHASE_RULES_AR.includes('احتياطي 10 ذهب')
   && CLOTHING_PURCHASE_RULES_AR.includes('قصر الشعب صفر')
@@ -223,6 +235,11 @@ ok(purseOf(royalEmptyBuyer) - purseOf(royalBuyer) === outfitPrice + shoesPrice
 ok(Boolean(royalEmptyBuyer && !currentOutfit(royalEmptyBuyer)
   && !currentShoes(royalEmptyBuyer)),
   'engine: empty shelf creates no outfit or shoes');
+ok(royalEmpty.res.chains?.stores[royalEmpty.shopKey]?.clothes === 0
+  && royalEmpty.res.chains?.stores[royalEmpty.shopKey]?.shoes === 0
+  && royalEmpty.res.chains?.totals.clothesSoldToCitizens === 0
+  && royalEmpty.res.chains?.totals.shoesSoldToCitizens === 0,
+  'engine: staffed zero-stock shop sells nothing');
 
 // Own shop: stock falls and he wears it, but no money moves.
 const own = buildRun({

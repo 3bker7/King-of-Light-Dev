@@ -8005,8 +8005,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
 
     case 'CLAIM_GOAL_REWARD':
-      // Payment itself runs in the open-goals post-pass below,
-      // gated by the treasury; this only marks the press.
+      // Payment itself runs in the open-goals post-pass below
+      // as a game grant with no treasury deduction; this only
+      // marks the press.
       return { ...state, openGoals: sanitizeOpenGoalsOnHydrate(state.openGoals) };
 
     case 'CLAIM_PERSONAL_GOAL_REWARD': {

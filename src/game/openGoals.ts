@@ -461,10 +461,10 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
 }
 /** The press itself (Ahmed 2026-12-15): pays ONE ready goal, once.
  *  A second press, an unready id, or an expired period id pays
- *  nothing. Treasury coverage is the caller's gate: if it cannot
- *  cover, the caller keeps the pre-press state so the goal stays
- *  ready and claimable with the reason shown — never deducted,
- *  never doubled. Reward amounts are the exact existing table. */
+ *  nothing. The reward is a game grant (V3.409): no treasury
+ *  deduction and no treasury-coverage gate — an empty treasury
+ *  never defers the press, and it is never doubled. Reward
+ *  amounts are the exact existing table. */
 export function claimOpenGoalReward(
   prev: OpenGoalsState | undefined, claimId: string, nowMs: number,
 ): { goals: OpenGoalsState; reward: OpenGoalReward; status: 'paid' | 'not-ready' | 'already' | 'expired' } {

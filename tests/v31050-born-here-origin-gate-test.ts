@@ -130,7 +130,7 @@ check(
   'visa snapshot born_here lands empire, arrival unbroken',
   visaForged.addedCount === 1 &&
     visaForgedCitizen.origin?.kind === 'empire_unknown' &&
-    citizenOriginView(visaForgedCitizen).linesAr[0] === 'من الإمبراطورية.',
+    citizenOriginView(visaForgedCitizen).linesAr[0] === 'من الإمبراطورية',
   JSON.stringify(visaForgedCitizen.origin)
 );
 const funnel = reconcileCitizens({
@@ -223,7 +223,7 @@ check(
 check(
   'card+counts: forged born_here reads من الإمبراطورية, counted empire',
   forgedRecords.every(
-    (c) => citizenOriginView(c).linesAr[0] === 'من الإمبراطورية.'
+    (c) => citizenOriginView(c).linesAr[0] === 'من الإمبراطورية'
   ) &&
     citizenOriginCounts(forgedRecords).bornHere === 0 &&
     citizenOriginCounts(forgedRecords).empire === forgedRecords.length

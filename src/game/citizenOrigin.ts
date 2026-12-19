@@ -168,7 +168,7 @@ export function citizenOriginView(
     kind: origin.kind,
     titleAr: 'الأصل والجنسية',
     linesAr: [
-      'من الإمبراطورية.',
+      'من الإمبراطورية',
       'أصله الأول مش مسجل عندنا، فمش هننسب له\nدولة ولا ملك من عندنا.',
     ],
   };

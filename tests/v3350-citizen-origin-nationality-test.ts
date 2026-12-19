@@ -77,7 +77,7 @@ const founderView = citizenOriginView(fresh.citizens[0]);
 check(
   'card: founder reads من الإمبراطورية',
   founderView.titleAr === 'الأصل والجنسية' &&
-    founderView.linesAr[0] === 'من الإمبراطورية.',
+    founderView.linesAr[0] === 'من الإمبراطورية',
   founderView.linesAr.join(' | ')
 );
 
