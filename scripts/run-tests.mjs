@@ -318,6 +318,7 @@ export const CURATED = [
   'tests/v31176-materials-test.ts',
   'tests/v31177-palace-offices-test.ts',
   'tests/v31178-dev-news-test.ts',
+  'tests/v31179-province-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

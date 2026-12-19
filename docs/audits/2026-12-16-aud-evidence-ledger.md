@@ -2671,3 +2671,9 @@ Guard v31178 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1178,
 manifest 422 digest 3eb956db. No economy/Firebase/
 public change. Retest owed.
+
+V3.1179 (province): province labels and notes were 10px -> 11px.
+Guard v31179 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1179,
+manifest 422 digest a9f57694. No economy/Firebase/
+public change. Retest owed.

@@ -85,7 +85,7 @@ export function ProvincePanelChip({
         {provinceCount}
       </span>
       {pendingArrivals > 0 && (
-        <span className="px-1.5 py-0.5 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-extrabold tabular-nums-latin">
+        <span className="px-1.5 py-0.5 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin">
           +{pendingArrivals}
         </span>
       )}
@@ -221,7 +221,7 @@ export function ProvincePanel({
                       {formatProvinceTitle(prov.nameAr)}
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold text-[#6F5C43] shrink-0">
+                  <span className="text-[11px] font-bold text-[#6F5C43] shrink-0">
                     {isPalace
                       ? 'مركز القصر'
                       : `على بُعد ${distFromPalace} قطعة أرض من القصر`}
@@ -241,24 +241,24 @@ export function ProvincePanel({
                     <span className="tabular-nums-latin font-bold">
                       {prov.cubeIds.length}
                     </span>
-                    <span className="text-[10px] text-[#6F5C43]">أرض</span>
+                    <span className="text-[11px] text-[#6F5C43]">أرض</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Home className="w-3 h-3 text-[#14524A] shrink-0" />
                     <span className="tabular-nums-latin font-bold">
                       {prov.houseCount}
                     </span>
-                    <span className="text-[10px] text-[#6F5C43]">بيت</span>
+                    <span className="text-[11px] text-[#6F5C43]">بيت</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Users className="w-3 h-3 text-[#14524A] shrink-0" />
                     <span className="tabular-nums-latin font-bold">
                       {prov.population}
                     </span>
-                    <span className="text-[10px] text-[#6F5C43]">مواطن</span>
+                    <span className="text-[11px] text-[#6F5C43]">مواطن</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-[#6F5C43]">السكن</span>
+                    <span className="text-[11px] text-[#6F5C43]">السكن</span>
                     <span className="tabular-nums-latin font-bold text-[#14524A]">
                       {housedPct === null ? '—' : `${housedPct}%`}
                     </span>
@@ -268,7 +268,7 @@ export function ProvincePanel({
                     <span className="tabular-nums-latin font-bold">
                       {prov.employedCitizens}
                     </span>
-                    <span className="text-[10px] text-[#6F5C43]">
+                    <span className="text-[11px] text-[#6F5C43]">
                       موظفون · {prov.vacantSeats} شاغر
                     </span>
                   </div>
@@ -277,10 +277,10 @@ export function ProvincePanel({
                     <span className="tabular-nums-latin font-bold">
                       {prov.homelessCount}
                     </span>
-                    <span className="text-[10px] text-[#6F5C43]">بلا سكن</span>
+                    <span className="text-[11px] text-[#6F5C43]">بلا سكن</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-[#6F5C43]">خاص</span>
+                    <span className="text-[11px] text-[#6F5C43]">خاص</span>
                     <span className="tabular-nums-latin font-bold text-[#8A5F12]">
                       {prov.privatePlots}
                     </span>
@@ -309,7 +309,7 @@ export function ProvincePanel({
             <ScrollText className="w-3.5 h-3.5 text-[#14524A]" />
             <span>أحداث الولايات</span>
           </div>
-          <span className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
             {newestEvents.length}
           </span>
         </div>
@@ -341,7 +341,7 @@ export function ProvincePanel({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-bold">{ev.labelAr}</span>
-                      <span className="text-[10px] font-extrabold shrink-0 opacity-80 tabular-nums-latin">
+                      <span className="text-[11px] font-extrabold shrink-0 opacity-80 tabular-nums-latin">
                         ش {ev.month}
                       </span>
                     </div>

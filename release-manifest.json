@@ -1,6 +1,6 @@
 {
- "version": "V3.1178",
- "digest": "3eb956db422e9adff9a6b57683fd2b7fafe8f2c6901b7758e1d68544fa657d19",
+ "version": "V3.1179",
+ "digest": "a9f57694ed7e6d388a49093728af6961293166ed642cd154b95db6fdf0212ac0",
  "files": [
   {
    "path": "index.html",
@@ -608,7 +608,7 @@
   },
   {
    "path": "src/components/ProvincePanel.tsx",
-   "sha256": "1439fc2a1cc6d3e1c50764b4b7dc078df19d64d5e75e644fbf074c1fb4469742"
+   "sha256": "47f90d37c0da65b589e87316eec405c65d33b5745cec607588339a9bc812fc88"
   },
   {
    "path": "src/components/RemedyText.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "804dc63089f6c763f2aff68f7c18d80df15f6c04ac746e35a018f6dfaffa2d26"
+   "sha256": "78d4a6b936a2fe420d8cc97d96f3d38aaf4e333b79af847fd610f73108e96301"
   },
   {
    "path": "src/game/visas.ts",
