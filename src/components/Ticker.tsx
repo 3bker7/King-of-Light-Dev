@@ -15,10 +15,10 @@ export function Ticker({ message, level, onOpenBourse, isDeveloper = false }: Ti
 
   return (
     <div
-      className={`w-full h-7 max-sm:portrait:h-[18px] max-lg:landscape:h-[18px] bg-[#C9962E] text-[#2B2118] border-b border-[#A6781E] flex items-center overflow-hidden shrink-0 ${
+      className={`w-full bg-[#C9962E] text-[#2B2118] border-b border-[#A6781E] flex items-center overflow-hidden shrink-0 ${
         interactive
-          ? 'cursor-pointer hover:bg-[#D4A138] transition-colors'
-          : 'cursor-default opacity-80'
+          ? 'min-h-11 cursor-pointer hover:bg-[#D4A138] transition-colors'
+          : 'h-7 cursor-default opacity-80'
       }`}
       onClick={interactive ? onOpenBourse : undefined}
       role={interactive ? 'button' : undefined}

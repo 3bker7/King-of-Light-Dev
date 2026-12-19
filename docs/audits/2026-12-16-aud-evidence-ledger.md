@@ -2432,3 +2432,10 @@ Guard v31144 3 fail before, 4/4 after incl. 60 ticks;
 honest-text green. Build green V3.1144, manifest 422
 digest 7bc300d3. No economy/Firebase/public change.
 Retest owed.
+
+V3.1145 (ticker touch): interactive bourse ticker tap target
+18-28px ->44px; locked level-1 strip keeps slim height.
+Guard v31145 3 fail before, 5/5 after incl. 60 ticks;
+honest-text green. Build green V3.1145, manifest 422
+digest 36df1298. No economy/Firebase/public change.
+Retest owed.
