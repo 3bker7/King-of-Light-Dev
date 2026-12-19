@@ -77,7 +77,7 @@ ok(converted.coin.reserveSilver > coin.reserveSilver, 'conversion moves fund sil
 // The one view is what the player actually reads.
 const palace = readFileSync(new URL('../src/components/PalaceOfficesOverlay.tsx', import.meta.url), 'utf8');
 ok(palace.includes('kingsCoinFundingView(state.kingsCoin).linesAr'), 'palace card reads the one view');
-ok(palace.includes('عملة الملك — تمويل واحتياطي وصرف'), 'card titled funding/reserve/spending');
+ok(palace.includes('عملة الملك — صرفها بالبناء بس'), 'card titled building-only spend');
 const dock = readFileSync(new URL('../src/components/BuildDock.tsx', import.meta.url), 'utf8');
 ok(dock.includes('عملات الملك: حتى نصف الكلفة'), 'build button declares the cap');
 const gameState = readFileSync(new URL('../src/game/gameState.ts', import.meta.url), 'utf8');

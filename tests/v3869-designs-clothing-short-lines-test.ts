@@ -35,7 +35,7 @@ const panel = readFileSync(
   new URL('../src/components/DesignsStoreOverlay.tsx', import.meta.url), 'utf8');
 check(!panel.includes('لا تظهر إلا عند تطبيق\n'),
   'glued clothing note gone');
-check(panel.includes('<span className="block">ملابس الشعب من {selectedPkg.nameAr}</span>'),
+check(panel.includes('<span className="block">ملابس الشعب الفرعونية</span>'),
   'package fact on its own block line');
 check(panel.includes('<span className="block">لا تظهر إلا عند تطبيق الحزمة كاملة</span>'),
   'condition fact on its own block line');

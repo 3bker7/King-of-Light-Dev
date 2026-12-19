@@ -305,8 +305,8 @@ export function getDesignTier(
 }
 
 export const DESIGN_TIER_LABELS_AR: Record<DesignTier, string> = {
-  legendary: 'أسطوري · LEGENDARY',
-  epic: 'ملحمي · EPIC',
+  legendary: 'أسطوري',
+  epic: 'ملحمي',
   original: 'التصميم الأصلي',
 };
 

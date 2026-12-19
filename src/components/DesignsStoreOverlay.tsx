@@ -481,10 +481,12 @@ export function DesignsStoreOverlay({
                 </div>
               </div>
 
-              <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
-                <span className="block">ملابس الشعب من {selectedPkg.nameAr}</span>
-                <span className="block">لا تظهر إلا عند تطبيق الحزمة كاملة.</span>
-              </p>
+              {selectedPackageId === 'pharaonic' && (
+                <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
+                  <span className="block">ملابس الشعب الفرعونية</span>
+                  <span className="block">لا تظهر إلا عند تطبيق الحزمة كاملة.</span>
+                </p>
+              )}
               {selectedOwned && !selectedFullyApplied && (
                 <p className="text-[10px] font-bold text-[#6F5C43]">
                   التفعيل والتبديل بين ممتلكاتك متاح أيضًا من «ممتلكاتي»

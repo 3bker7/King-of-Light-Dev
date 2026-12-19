@@ -1455,3 +1455,16 @@ name salary tax/grant; shop ledger now names collected
 project tax. Guard v31016 (10 fail before incl. version
 stamp, green after 18/18). No economy numbers changed,
 no Firebase publishing.
+V3.1017 (AUD-11): weather/pack + diamonds/King's Coin claims
+pinned by execution — weather is a visual quality-tier flag
+declared view-only with no economy/health effect, Pharaonic
+pack changes exactly five buildings plus floor and claim
+charges zero diamonds, diamonds spendable=false declared,
+coin has no independent movement ledger, no market/bourse
+payment, no conversion to gold in hand. Face defects fixed:
+design-tier chips carried English LEGENDARY/EPIC on the
+Arabic store face, people's-clothing note showed for the
+base package too, coin card title named bare spend with no
+building-only limit beside it. Guard v31017 (4 fail before
+incl. version stamp, green after 11/11). No economy numbers
+changed, no Firebase publishing.
