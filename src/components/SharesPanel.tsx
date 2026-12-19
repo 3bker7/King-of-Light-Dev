@@ -99,7 +99,7 @@ export function SharesPanel({
     formSellers.find((s) => s.citizenId === formSellerId) ?? formSellers[0];
 
   return (
-    <div data-ui="shares-panel" className="game-panel space-y-2.5 p-2.5 text-[11px] font-bold text-[#2B2118]">
+    <div data-ui="shares-panel" className="game-panel space-y-2.5 p-2.5 text-xs font-bold text-[#2B2118]">
       <div data-ui="shares-hero" className="game-hero flex items-center justify-between gap-2 rounded-xl px-3 py-2">
         <span className="font-extrabold text-white">سجل الأنصبة — ملكية التركات المشتركة</span>
         {card && (
@@ -107,7 +107,7 @@ export function SharesPanel({
             type="button"
             aria-label="ما هذا؟"
             onClick={() => setHelpOpen((v) => !v)}
-            className="w-11 h-11 rounded-full shrink-0 border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
+            className="w-11 h-11 rounded-full shrink-0 border border-[#8A5F12] text-[#8A5F12] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
           >
             ؟
           </button>

@@ -3044,3 +3044,9 @@ V3.1231 (dev news readable text): dev news player text was
 3 FAIL before, 4/4 after incl. 60 ticks; honest-text
 green. Build green V3.1231, manifest 422 digest b9d367d3.
 No economy/Firebase/public change. Retest owed.
+
+V3.1232 (small panels readable text): small panels player text was
+11px in 8 places — now text-xs (12px). Guard v31232
+3 FAIL before, 4/4 after incl. 60 ticks; honest-text
+green. Build green V3.1232, manifest 422 digest fd9e49d8.
+No economy/Firebase/public change. Retest owed.

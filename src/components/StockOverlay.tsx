@@ -36,7 +36,7 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
           <div className="flex items-center gap-2">
             <span className="w-11 h-11 rounded-full bg-[#C9962E] flex items-center justify-center shrink-0"><WarehouseIcon className="w-5 h-5 text-white" /></span>
             <h2 className="text-base font-extrabold text-white">المخزون</h2>
-            <span className="text-[11px] font-bold text-[#F2CA6B]">
+            <span className="text-xs font-bold text-[#F2CA6B]">
               كل موارد المملكة وكمياتها الحقيقية
             </span>
           </div>

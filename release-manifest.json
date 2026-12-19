@@ -1,6 +1,6 @@
 {
- "version": "V3.1231",
- "digest": "b9d367d37b3910f72442e618c9285564905c9198c8a4376a7a5dccf3f92aca64",
+ "version": "V3.1232",
+ "digest": "fd9e49d8f51404c3b8445b300d9a8ab8346e90899035ebf21c080cd137e8a108",
  "files": [
   {
    "path": "index.html",
@@ -556,7 +556,7 @@
   },
   {
    "path": "src/components/FullscreenControls.tsx",
-   "sha256": "4ca5782e6d02ad92365aa2ec0a27c14d63e5efb943a7c4716aa9a6aa0f6ae55e"
+   "sha256": "897f7f5c013be2843a4268de946f99523f05b25f1b3bcdf3530f6d19832fb5af"
   },
   {
    "path": "src/components/HousePanels.tsx",
@@ -604,7 +604,7 @@
   },
   {
    "path": "src/components/PrayerBanner.tsx",
-   "sha256": "b0fe1beb64b2eae69f467a791493585dd3c81ea5c4e07cc18a8718fa45fd1bd4"
+   "sha256": "853e992a4b87963706664093a0af89b597cc49d4013dcbf5895243f9aebfed5c"
   },
   {
    "path": "src/components/ProvincePanel.tsx",
@@ -624,11 +624,11 @@
   },
   {
    "path": "src/components/SharesPanel.tsx",
-   "sha256": "8400a703f199259ca408afd81f8e0462abfa2c200d73a36ed5c24ca3edd6eaac"
+   "sha256": "9a5175e3eec4e4d890b6c80ab077c435deeeac7f315b89c3cd9b10fa0b83b4cd"
   },
   {
    "path": "src/components/StockOverlay.tsx",
-   "sha256": "da115e1403c13167b68cebf2ef9d11d615642bce6bb2a324beca54a255493443"
+   "sha256": "5521e5a05dd1395a976b7e40f929c654cc7a2e1f3c38898dd0c9e16265fa4649"
   },
   {
    "path": "src/components/Ticker.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "128bf70a76284b8395776033b0ef954d86edad01776f7571bcdfec340f915970"
+   "sha256": "450bdb516334ef436619e7fef593a01eae246805c54b080537a9bd3eef026859"
   },
   {
    "path": "src/game/visas.ts",

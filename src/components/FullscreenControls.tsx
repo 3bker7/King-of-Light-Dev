@@ -72,11 +72,11 @@ export function FullscreenSettingsRow() {
           </button>
         )}
       </div>
-      <p className="text-[11px] font-bold leading-relaxed text-[#6F5C43]">
+      <p className="text-xs font-bold leading-relaxed text-[#6F5C43]">
         {STATUS_AR[snap.status]}
       </p>
       {(snap.status === 'unsupported' || snap.status === 'rejected') && (
-        <p className="text-[11px] font-bold leading-relaxed text-[#6F5C43]">
+        <p className="text-xs font-bold leading-relaxed text-[#6F5C43]">
           لشاشة كاملة: أضف اللعبة للشاشة الرئيسية وافتحها من أيقونتها.
         </p>
       )}
@@ -105,7 +105,7 @@ export function FullscreenRetryChip() {
       onClick={(e) => e.stopPropagation()}
       className="fixed right-[max(0.5rem,env(safe-area-inset-right))] bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 box-border flex w-[min(272px,calc(100dvw-136px-env(safe-area-inset-left)-env(safe-area-inset-right)))] max-w-[calc(100dvw-1rem)] flex-wrap items-center gap-2 rounded-2xl border border-[#C9962E] bg-[#0E3A34]/95 px-3 py-2 shadow-lg"
     >
-      <span className="min-w-[104px] flex-1 text-[11px] font-extrabold leading-snug text-[#FBF3DF]">
+      <span className="min-w-[104px] flex-1 text-xs font-extrabold leading-snug text-[#FBF3DF]">
         شريط المتصفح ما زال ظاهراً
       </span>
       <button
@@ -127,7 +127,7 @@ export function FullscreenRetryChip() {
           e.stopPropagation();
           void controller.request();
         }}
-        className="min-h-11 rounded-xl bg-[#C9962E] px-3 py-1.5 text-[11px] font-extrabold text-[#2B2118]"
+        className="min-h-11 rounded-xl bg-[#C9962E] px-3 py-1.5 text-xs font-extrabold text-[#2B2118]"
       >
         تفعيل ملء الشاشة
       </button>

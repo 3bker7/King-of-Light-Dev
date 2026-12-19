@@ -41,7 +41,7 @@ export function PrayerBanner({ banner }: PrayerBannerProps) {
             حان وقت صلاة {banner.nameAr} بتوقيت المملكة التقريبي
           </div>
           {showAttendanceLine && (
-            <div className="text-[11px] font-bold text-[#14524A] truncate tabular-nums-latin">
+            <div className="text-xs font-bold text-[#14524A] truncate tabular-nums-latin">
               توجّه {banner.selectedCount} من المواطنين إلى المسجد
             </div>
           )}
