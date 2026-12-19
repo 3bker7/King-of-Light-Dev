@@ -1468,3 +1468,17 @@ base package too, coin card title named bare spend with no
 building-only limit beside it. Guard v31017 (4 fail before
 incl. version stamp, green after 11/11). No economy numbers
 changed, no Firebase publishing.
+V3.1018 (AUD-11): monthly/login + registry/housing/skill
+claims pinned by execution — monthly completion only
+readies, press pays grant (5 coins + 45 gold/citizen) at
+zero treasury cost, login recording on device declared not
+official presence confirmation; deceased monthsWorked
+always 0 and undisplayed, housing/jobs no guaranteed date,
+practice skill does not change hiring score. Face defects
+fixed: weekly and challenge goal tab headers were bare
+with no press/grant declaration beside them; housing-queue
+and active-CV cards showed waiting months with no
+no-guaranteed-date declaration beside the lists. Guard
+v31018 (5 fail before incl. version stamp, green after
+19/19). No economy numbers changed, no Firebase
+publishing.

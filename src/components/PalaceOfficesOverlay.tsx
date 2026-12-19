@@ -778,6 +778,9 @@ export function PalaceOfficesOverlay({
                     {activeCvs.length} باحث
                   </span>
                 </div>
+                <p className="text-[11px] font-bold text-[#6F5C43]">
+                  الانتظار بالأشهر، ومفيش معاد مضمون لشغل.
+                </p>
                 {activeCvs.length === 0 ? (
                   <p className="text-[11px] text-[#8A7759]">
                     لا توجد سير ذاتية بانتظار التوظيف حالياً.
@@ -1034,6 +1037,9 @@ export function PalaceOfficesOverlay({
                     {housingQueue.length} طلب
                   </span>
                 </div>
+                <p className="text-[11px] font-bold text-[#6F5C43]">
+                  الترتيب بالأولوية، ومفيش معاد مضمون للسكن.
+                </p>
                 {housingQueue.length === 0 ? (
                   <p className="text-[11px] text-[#8A7759]">
                     لا توجد طلبات سكن معلّقة حالياً.

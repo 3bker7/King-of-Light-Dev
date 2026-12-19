@@ -116,7 +116,7 @@ ok(daily.every((c) => c.ready || c.claimed || (c.percent ?? 0) < 100),
 // The nature is rendered on the card and headers name the mix.
 const ui = readFileSync(new URL('../src/components/Objectives.tsx', import.meta.url), 'utf8');
 ok(ui.includes('{c.natureAr}'), 'nature rendered on card');
-ok(ui.includes('تحديات وهدفك الشخصي'), 'challenge header names the mix');
+ok(ui.includes('تحديات وهدفك — الاستلام بضغطك، منحة.'), 'challenge header names the mix');
 ok(ui.includes('تفاصيل الجوائز الشهرية'), 'monthly header names cumulative exception');
 
 console.log(`v3356 challenge goal nature: ${pass}/${pass + fail}`);
