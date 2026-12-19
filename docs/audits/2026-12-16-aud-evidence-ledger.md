@@ -2548,3 +2548,10 @@ before, 5/5 after incl. 60 ticks; honest-text 36/36
 green. Build green V3.1159, manifest 422 digest
 5bebed5f. No economy/Firebase/public change.
 Retest owed.
+
+V3.1160 (topbar label size): vital labels, level line,
+PRO badge and settings label were 9px -> 10px/11px.
+Guard v31160 4 fail before, 5/5 after incl. 60 ticks;
+honest-text green. Build green V3.1160, manifest 422
+digest 078e0567. No economy/Firebase/public change.
+Retest owed.

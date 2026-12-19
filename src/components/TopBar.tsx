@@ -466,7 +466,7 @@ export function TopBar({
           title="ذهب الخزينة بس"
         >
           <ResourceIcon resource="gold" className="w-4 h-4 text-[#E6B64B]" />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">ذهب</span>
+          <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">ذهب</span>
           <span className="text-xs font-extrabold tabular-nums-latin">
             <span className="max-sm:hidden">{state.gold}</span>
             <span className="sm:hidden">{compactNum(state.gold)}</span>
@@ -482,7 +482,7 @@ export function TopBar({
           title={STRINGS.populationLabel}
         >
           <Users className="w-4 h-4 text-[#F2CA6B]" />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">سكان</span>
+          <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">سكان</span>
           <span className="text-xs font-bold tabular-nums-latin">
             <span className="max-sm:hidden">{(state.citizens ?? []).length}</span>
             <span className="sm:hidden">{compactNum((state.citizens ?? []).length)}</span>
@@ -498,7 +498,7 @@ export function TopBar({
           title={STRINGS.satisfactionLabel}
         >
           <SatisfactionIcon className={`w-4 h-4 ${satisfactionColor}`} />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">رضا الناس</span>
+          <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">رضا الناس</span>
           <span className="text-xs font-extrabold tabular-nums-latin text-[#FBF3DF]">
             {state.satisfaction}
           </span>
@@ -514,7 +514,7 @@ export function TopBar({
           title={`نجوم المملكة: ${stars} — تقييم معروض بس (السمعة ${roundedRep})`}
         >
           <Star className="2xl:hidden w-4 h-4 text-[#E6B64B] fill-[#E6B64B]" />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">نجوم</span>
+          <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">نجوم</span>
           <div className="hidden 2xl:flex items-center gap-0.5">
             {[0, 1, 2, 3, 4].map((idx) => (
               <Star
@@ -540,7 +540,7 @@ export function TopBar({
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
         >
-          <span className="text-[11px] max-sm:portrait:text-[9px] font-black leading-none whitespace-nowrap">
+          <span className="text-[11px] max-sm:portrait:text-[10px] font-black leading-none whitespace-nowrap">
             مملكة <span className="tabular-nums-latin">{kingdomLevel}</span> · خبرة <span className="tabular-nums-latin">{xpLevel}</span>
           </span>
           <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:min-w-7 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
@@ -883,7 +883,7 @@ export function TopBar({
                     </span>
                     <span>{proTimeSpeedNameAr(speed)}</span>
                     {locked && (
-                      <span className="ms-auto flex items-center gap-1 rounded-md border border-[#C9962E]/50 bg-[#C9962E]/15 px-1.5 py-0.5 text-[9px] font-extrabold text-[#F2CA6B]">
+                      <span className="ms-auto flex items-center gap-1 rounded-md border border-[#C9962E]/50 bg-[#C9962E]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#F2CA6B]">
                         <Lock className="w-2.5 h-2.5" aria-hidden="true" />
                         PRO
                       </span>
@@ -1182,7 +1182,7 @@ export function TopBar({
         className="hidden 2xl:flex min-h-11 min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-x-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
       >
         <Settings className="w-4 h-4 max-sm:portrait:hidden" />
-        <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">ضبط</span>
+        <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap">ضبط</span>
       </button>
     </header>
 

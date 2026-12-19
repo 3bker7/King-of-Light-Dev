@@ -299,6 +299,7 @@ export const CURATED = [
   'tests/v31157-remedy-link-touch-test.ts',
   'tests/v31158-profile-inputs-touch-test.ts',
   'tests/v31159-nav-label-size-test.ts',
+  'tests/v31160-topbar-label-size-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',
