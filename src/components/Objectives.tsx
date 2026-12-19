@@ -115,6 +115,30 @@ export function Objectives({
     kind === 'diamonds' ? Gem : kind === 'coins' ? Trophy : kind === 'goldPerCitizen' || kind === 'goldFlat' ? Coins : Sparkles;
   const tabCards = goalCards.filter((c) => c.period === tab);
   const tabDone = tabCards.filter((c) => c.claimed).length;
+  // V3.1244 (احمد): one filter gathers done / pending / ready-to-claim,
+  // and one press collects every ready reward — press only, never auto.
+  const [goalFilter, setGoalFilter] = useState<'all' | 'done' | 'pending' | 'ready'>('all');
+  const visibleTabCards = tabCards.filter((c) =>
+    goalFilter === 'all' ? true
+      : goalFilter === 'done' ? c.claimed
+      : goalFilter === 'ready' ? (c.ready && !c.claimed)
+      : (!c.claimed && !c.ready));
+  const readyClaimIds = tabCards.filter((c) => c.ready && !c.claimed)
+    .flatMap((c) => c.claimIds).filter((id) => !pressedClaims.includes(id));
+  const readyObjectiveIds = tab === 'challenge'
+    ? currentObjectives.filter((o) => o.rewardReady).map((o) => o.id) : [];
+  const readyCount = readyClaimIds.length + readyObjectiveIds.length
+    + (tab === 'challenge' && state.personalGoal?.readyClaim ? 1 : 0);
+  const collectAllReady = () => {
+    for (const claimId of readyClaimIds) {
+      const attempt = pressClaimId(pressedRef.current, claimId);
+      if (!attempt.accepted) continue;
+      setPressed(attempt.pressed);
+      onClaimGoalReward?.(claimId);
+    }
+    for (const id of readyObjectiveIds) onClaimObjective?.(id);
+    if (tab === 'challenge' && state.personalGoal?.readyClaim) onClaimPersonalGoal?.();
+  };
   const TABS: Array<{ id: OpenGoalPeriod; labelAr: string; Icon: typeof CalendarDays }> = [
     { id: 'daily', labelAr: 'يومية', Icon: CalendarDays },
     { id: 'weekly', labelAr: 'أسبوعية', Icon: CalendarRange },
@@ -159,6 +183,28 @@ export function Objectives({
           );
         })}
       </div>
+      <div className="flex items-center gap-1 px-3 pt-2" role="group" aria-label="فلتر الأهداف">
+        {([
+          { id: 'all', labelAr: 'الكل' },
+          { id: 'done', labelAr: 'اللي خلص' },
+          { id: 'pending', labelAr: 'اللي لسه' },
+          { id: 'ready', labelAr: 'محتاج استلام' },
+        ] as const).map((f) => (
+          <button key={f.id} type="button" aria-pressed={goalFilter === f.id}
+            onClick={() => setGoalFilter(f.id)}
+            className={`min-h-11 flex-1 rounded-full border px-1 text-xs font-extrabold transition-colors ${goalFilter === f.id ? 'bg-[#C9962E] border-[#C9962E] text-[#2B2118]' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#6F5C43]'}`}>
+            {f.labelAr}
+          </button>
+        ))}
+      </div>
+      {readyCount > 0 && (
+        <div className="px-3 pt-2">
+          <button type="button" onClick={collectAllReady}
+            className="w-full min-h-11 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
+            اجمع الجوائز كلها ({readyCount})
+          </button>
+        </div>
+      )}
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
       <div className="text-xs font-bold text-[#6F5C43] pb-1.5">
         {tab === 'daily' && 'أهداف اليوم — الدخول والساعة تسجيل على جهازك.'}
@@ -218,7 +264,8 @@ export function Objectives({
         </details>
       )}
       <ul className="space-y-1.5 pb-2">
-        {tabCards.map((c) => (
+        {visibleTabCards.length === 0 && (<li className="rounded-2xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 py-3 text-center text-xs font-extrabold text-[#6F5C43]">مفيش أهداف هنا دلوقتي</li>)}
+        {visibleTabCards.map((c) => (
           <li key={c.id} className={`rounded-2xl border px-3 py-2.5 shadow-sm ${c.claimed ? 'bg-[#E9F3E4] border-[#A9D69A]' : 'bg-[#FDF8EC] border-[#E8D9B5]'}`}>
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-start gap-1.5 min-w-0">

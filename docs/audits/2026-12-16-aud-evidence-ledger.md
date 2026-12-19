@@ -3127,3 +3127,9 @@ and unknown people declared plainly. Guard v31243 5 FAIL
 before, 6/6 after incl. 60 ticks; honest-text green. Build
 green V3.1243, manifest 422 digest 453b1340. No economy/
 Firebase/public change. Retest owed.
+
+V3.1244 goals filter (الكل/اللي خلص/اللي لسه/محتاج استلام) +
+اجمع الجوائز كلها press-only ready rewards, never auto, grant
+not from treasury. Guard v31244 7 FAIL before, 9/9 after incl.
+60 ticks; honest-text green. Build green V3.1244. No
+economy/Firebase/public change. Retest owed.
