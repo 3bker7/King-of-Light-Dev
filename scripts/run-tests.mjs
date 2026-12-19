@@ -235,6 +235,7 @@ export const CURATED = [
   'tests/v31093-province-game-panel-test.ts',
   'tests/v31094-hud-game-panel-test.ts',
   'tests/v31095-shares-game-panel-test.ts',
+  'tests/v31096-stock-game-panel-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',

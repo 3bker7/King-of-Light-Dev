@@ -27,16 +27,16 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
       onClick={onClose}
     >
       <div
-        className="panel-rise w-full sm:max-w-md parchment-panel border-2 border-[#C9962E] rounded-b-none sm:rounded-b-2xl max-h-[82dvh] flex flex-col overflow-hidden"
+        data-ui="stock-panel" className="game-panel panel-rise w-full sm:max-w-md rounded-b-none sm:rounded-b-2xl max-h-[82dvh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="المخزون"
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
+        <div data-ui="stock-hero" className="game-hero flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header m-2 mb-0">
           <div className="flex items-center gap-2">
-            <WarehouseIcon className="w-5 h-5 text-[#14524A]" />
-            <h2 className="text-base font-extrabold text-[#2B2118]">المخزون</h2>
-            <span className="text-[11px] font-bold text-[#6F5C43]">
+            <span className="w-10 h-10 rounded-full bg-[#C9962E] flex items-center justify-center shrink-0"><WarehouseIcon className="w-5 h-5 text-white" /></span>
+            <h2 className="text-base font-extrabold text-white">المخزون</h2>
+            <span className="text-[11px] font-bold text-[#F2CA6B]">
               كل موارد المملكة وكمياتها الحقيقية
             </span>
           </div>
@@ -44,7 +44,7 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="relative after:absolute after:-inset-1.5 w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center shrink-0"
+            className="relative w-10 h-10 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -55,7 +55,7 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
             {TRADED_RESOURCES.map((key) => (
               <div
                 key={key}
-                className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]"
+                className="min-h-11 flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] shadow-sm"
               >
                 <ResourceIcon
                   resource={key}
