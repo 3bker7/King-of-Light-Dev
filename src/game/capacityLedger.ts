@@ -59,12 +59,12 @@ export function calculateCapacity(args: {
   const zero: StorageCapacity = { weightGrams: 0, volumeMl: 0 };
   const errorsAr: string[] = [];
   if (!args || typeof args !== 'object') {
-    return { ok: false, errorsAr: ['طلب سعة غير صالح'], used: zero, reservedUsage: zero, remaining: zero, qtyAllowed: 0, binding: null, reasonAr: 'طلب سعة غير صالح — مرفوض' };
+    return { ok: false, errorsAr: ['طلب سعة مش مظبوط'], used: zero, reservedUsage: zero, remaining: zero, qtyAllowed: 0, binding: null, reasonAr: 'طلب سعة مش مظبوط — مرفوض' };
   }
   if (!args.capacity || typeof args.capacity !== 'object'
     || !Number.isFinite(args.capacity.weightGrams) || !Number.isFinite(args.capacity.volumeMl)
     || args.capacity.weightGrams < 0 || args.capacity.volumeMl < 0) {
-    errorsAr.push('سعة غير صالحة — مرفوضة');
+    errorsAr.push('سعة مش مظبوطة — مرفوضة');
   }
   errorsAr.push(...validateStockMap(args.current, 'الحالي').errorsAr);
   if (!args.reserved || typeof args.reserved !== 'object' || Array.isArray(args.reserved)) {
@@ -74,10 +74,10 @@ export function calculateCapacity(args: {
   }
   if (args.incoming) {
     if (!GOOD_PHYSICAL[args.incoming.good]) {
-      errorsAr.push(`سلعة واردة مجهولة «${String(args.incoming.good)}» — مرفوضة، لا تُتجاهل`);
+      errorsAr.push('سلعة مش معروفة عندنا — مرفوضة');
     }
     if (typeof args.incoming.qty !== 'number' || !Number.isFinite(args.incoming.qty) || args.incoming.qty < 0) {
-      errorsAr.push(`كمية واردة غير صالحة (${String(args.incoming.qty)}) — مرفوضة`);
+      errorsAr.push('كمية مش مظبوطة — مرفوضة');
     }
   }
   if (errorsAr.length > 0) {
@@ -174,7 +174,7 @@ export function destinationReservationDecision(args: {
     return fail('سعة مكان الوصول مش معروفة —\nلازم تتأكد قبل إرسال الشحنة');
   }
   if (!Number.isInteger(args.qty) || args.qty <= 0) {
-    return fail(`كمية شحنة غير صالحة (${String(args.qty)}) —\nوحدات كاملة موجبة فقط`);
+    return fail('كمية مش مظبوطة — وحدات كاملة موجبة بس');
   }
   const reservedCheck = validateStockMap(args.incomingReserved, 'محجوز الوجهة الوارد');
   if (!reservedCheck.ok) return fail(reservedCheck.errorsAr.join('؛ '));
@@ -256,10 +256,10 @@ export class CapacityLedger {
     });
     if (!args || typeof args !== 'object' || typeof args.id !== 'string' || !args.id) return fail('حجز بلا اسم واضح — مرفوض');
     if (!isValidStorageFacility(args.facility) || !isOwnerSeat(args.actorOwner)) {
-      return fail('حجز بمنشأة/مالك غير صالح — مرفوض');
+      return fail('حجز بمنشأة/مالك مش مظبوط — مرفوض');
     }
     if (!Number.isInteger(args.qty) || args.qty <= 0) {
-      return fail(`كمية حجز غير صالحة (${String(args.qty)}) —\nوحدات كاملة موجبة فقط`);
+      return fail('كمية مش مظبوطة — وحدات كاملة موجبة بس');
     }
     if (this.reservations.has(args.id)) return fail('حجز مكرر — نفس الحجز موجود أصلًا');
     if (args.actorOwner !== args.facility.owner) {
@@ -347,7 +347,7 @@ export function planInternalTransfer(args: {
   const sourceCheck = validateStockMap(args.from.stock, 'مخزون المصدر');
   if (!sourceCheck.ok) return fail(sourceCheck.errorsAr.join('؛ '));
   if (!Number.isInteger(args.qty) || args.qty <= 0) {
-    return fail(`كمية نقل غير صالحة (${String(args.qty)}) —\nوحدات كاملة موجبة فقط`);
+    return fail('كمية مش مظبوطة — وحدات كاملة موجبة بس');
   }
   const calc = calculateCapacity({
     capacity: capacityOfFacility(args.to),

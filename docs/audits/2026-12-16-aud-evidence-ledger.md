@@ -2839,3 +2839,11 @@ player face — now plain «الحجز ده مش موجود عندنا/الشح�
 before, 10/10 after incl. 60 ticks; honest-text green.
 Build green V3.1202. No economy/Firebase/public change.
 Retest owed.
+
+V3.1203 (plain invalid face): storage/capacity/material
+refusals said «غير صالح/مجهولة» and interpolated raw good
+keys and raw qty strings — now plain «مش مظبوطة/سلعة مش
+معروفة عندنا», each line under 12 words. Guard v31203
+7 FAIL before, 8/8 after incl. 60 ticks; honest-text and
+capacity-ledger green. Build green V3.1203. No economy/
+Firebase/public change. Retest owed.

@@ -208,11 +208,11 @@ export function validateStockMap(
 ): { ok: boolean; errorsAr: string[] } {
   const errorsAr: string[] = [];
   if (!stock || typeof stock !== 'object' || Array.isArray(stock)) {
-    return { ok: false, errorsAr: [`${labelAr} غير صالح`] };
+    return { ok: false, errorsAr: [`${labelAr} مش مظبوط`] };
   }
   for (const [good, qty] of Object.entries(stock)) {
     if (!GOOD_PHYSICAL[good as StorageGood]) {
-      errorsAr.push(`${labelAr}: سلعة مجهولة «${good}» —\nلا وزن/حجم معروف لها، مرفوضة لا تُتجاهل`);
+      errorsAr.push(`${labelAr}: سلعة مش معروفة عندنا —\nمرفوضة ومش هتتتجاهل`);
       continue;
     }
     if (typeof qty !== 'number' || !Number.isFinite(qty)) {
@@ -300,10 +300,10 @@ export function acceptDecision(args: {
   }
   const phys = GOOD_PHYSICAL[args.good];
   if (!phys) {
-    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: `سلعة مجهولة «${String(args.good)}» — مرفوضة، لا تُتجاهل` };
+    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'سلعة مش معروفة عندنا — مرفوضة' };
   }
   if (typeof args.qty !== 'number' || !Number.isFinite(args.qty) || args.qty < 0) {
-    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: `كمية واردة غير صالحة (${String(args.qty)}) — السالب/غير الرقمي مرفوض` };
+    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'كمية مش مظبوطة — مرفوضة' };
   }
   const stockCheck = validateStockMap(args.stock, 'مخزون الوجهة');
   const reservedCheck = validateStockMap(args.reserved, 'محجوز الوجهة');
@@ -313,7 +313,7 @@ export function acceptDecision(args: {
   if (!args.capacity || typeof args.capacity !== 'object'
     || !Number.isFinite(args.capacity.weightGrams) || !Number.isFinite(args.capacity.volumeMl)
     || args.capacity.weightGrams < 0 || args.capacity.volumeMl < 0) {
-    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'سعة وجهة غير صالحة — مرفوضة' };
+    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'سعة وجهة مش مظبوطة — مرفوضة' };
   }
   const used = storageUsage(args.stock);
   const reservedUsed = storageUsage(args.reserved);
@@ -403,7 +403,7 @@ export function resolveLinkedShops(
 ): { shops: StorageFacility[]; rejectedAr: string[] } {
   const rejectedAr: string[] = [];
   if (!isValidStorageFacility(warehouse) || !Array.isArray(shops)) {
-    return { shops: [], rejectedAr: ['مخزن/قائمة محلات غير صالحة — لا خدمة'] };
+    return { shops: [], rejectedAr: ['مخزن/قائمة محلات مش مظبوطة — لا خدمة'] };
   }
   const pool = shops.filter(s => isValidStorageFacility(s) && s.kind === 'shop');
   if (!Array.isArray(explicitKeys) || !explicitKeys.every(k => typeof k === 'string')) {
@@ -809,10 +809,10 @@ export function executeCrossOwnerStorageSale(args: {
     return fail('نقل داخلي لمالك واحد — ليس بيعًا ولا إيصال بورصة');
   }
   if (typeof args.qty !== 'number' || !Number.isFinite(args.qty) || args.qty <= 0) {
-    return fail(`كمية بيع غير صالحة (${String(args.qty)}) — مرفوضة`);
+    return fail('كمية مش مظبوطة — مرفوضة');
   }
   if (!Number.isFinite(args.buyerCashSilver) || args.buyerCashSilver < 0) {
-    return fail('نقد المشتري غير صالح — الصفقة مرفوضة والمخزون لم يتحرك');
+    return fail('نقد المشتري مش مظبوط — الصفقة مرفوضة والمخزون لم يتحرك');
   }
   const sellerCheck = validateStockMap(sellerStock, 'مخزون البائع');
   if (!sellerCheck.ok) return fail(sellerCheck.errorsAr.join('؛ '));
@@ -945,7 +945,7 @@ export function validateShipment(
   // string) made the comparison false and passed. Every field is
   // type-checked before any comparison reads it.
   const bad = (reasonAr: string) => ({ ok: false, reasonAr });
-  if (!s || typeof s !== 'object' || Array.isArray(s)) return bad('شحنة غير صالحة — مرفوضة');
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return bad('شحنة مش مظبوطة — مرفوضة');
   if (!carrier || typeof carrier !== 'object' || Array.isArray(carrier)) {
     return bad('اللي هيشيل الشحنة مش معروف —\nلازم يتحدد قبل ما تتحرك');
   }
@@ -956,14 +956,14 @@ export function validateShipment(
     return bad('أرقام الحامل مش مظبوطة — الشحنة مرفوضة');
   }
   const phys = GOOD_PHYSICAL[s.good];
-  if (!phys) return bad('شحنة بسلعة مجهولة — مرفوضة');
+  if (!phys) return bad('شحنة بسلعة مش معروفة — مرفوضة');
   if (typeof s.id !== 'string' || !s.id || typeof s.batchId !== 'string' || !s.batchId
     || typeof s.fromKey !== 'string' || !s.fromKey || typeof s.toKey !== 'string' || !s.toKey
     || !isOwnerSeat(s.ownerBefore) || !isOwnerSeat(s.ownerAfter)
     || !isOwnerSeat(s.custodianOwner) || !isOwnerSeat(s.carrierOwner)) {
     return bad('شحنة ناقصة مالك أو مسؤول — مرفوضة');
   }
-  if (!Number.isInteger(s.qty) || s.qty <= 0) return bad('كمية شحنة غير صالحة — مرفوضة');
+  if (!Number.isInteger(s.qty) || s.qty <= 0) return bad('كمية شحنة مش مظبوطة — مرفوضة');
   for (const [label, v] of [
     ['وزن', s.weightGrams], ['حجم', s.volumeMl], ['أجر نقل', s.transportFeeSilver],
     ['ثمن', s.goodsPriceSilver], ['ضمان محجوز', s.escrowSilver],
@@ -996,7 +996,7 @@ export function validateShipment(
   }
   if (!Number.isFinite(s.departTick) || !Number.isFinite(s.etaTick)
     || s.etaTick < s.departTick || !Number.isFinite(s.routeCells) || s.routeCells <= 0) {
-    return bad('مسار/وقت شحنة غير صالح');
+    return bad('مسار/وقت شحنة مش مظبوط');
   }
   return { ok: true, reasonAr: '' };
 }

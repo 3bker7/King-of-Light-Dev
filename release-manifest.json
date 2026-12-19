@@ -1,6 +1,6 @@
 {
- "version": "V3.1202",
- "digest": "b83a5d8a168677e49dfeeec5dcbb68f63d740c8f550d08ed4491d40f1528c1ef",
+ "version": "V3.1203",
+ "digest": "fbf60db73028bb0fcd3e0cbbf2e84401c1779f28757213d50ec4867616395880",
  "files": [
   {
    "path": "index.html",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/capacityLedger.ts",
-   "sha256": "23b06e7064d12898c279fd784847cecb2073abd8929b16136d68c4807bf6da1a"
+   "sha256": "3ba4394c9af4a1cacb69aa6890929bf938261b82608d5f7871cba6b497ce720e"
   },
   {
    "path": "src/game/chains.ts",
@@ -1108,7 +1108,7 @@
   },
   {
    "path": "src/game/materialChains.ts",
-   "sha256": "686719dd74d46014527ba1c80ee394296ee1a21d980dc2848f3d88c6ce3981cd"
+   "sha256": "cd1faeef5c0990c2f72fb30e7320b4d99434afd2ad915874332af5cd9ebca778"
   },
   {
    "path": "src/game/materialRequests.ts",
@@ -1404,7 +1404,7 @@
   },
   {
    "path": "src/game/storageDistribution.ts",
-   "sha256": "c6b7157beb5c70446a269d1d711c9acde96610aab020a5559c43c243e251a827"
+   "sha256": "e1d4e157a1c5db678ecbdcee5341d7a5e613bbd91ae1a65cea2bff2017edc460"
   },
   {
    "path": "src/game/strings.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9c46de6531aa5e527596c8b6ddf6ab935efb2662d5844f4b851d1b9ae6f47c2f"
+   "sha256": "438fb4dde0b2ac358cec4553868e1481eb005bad7d2efd028f3b955615bc1d2a"
   },
   {
    "path": "src/game/visas.ts",

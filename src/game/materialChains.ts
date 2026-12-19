@@ -105,7 +105,7 @@ export function capacityFit(args: {
   const def = PRODUCTION_RESOURCES[args.resource];
   const label = args.kind === 'warehouse' ? 'المخزن (40 كجم)' : 'المحل (20 كجم)';
   if (!def || !Number.isFinite(args.qty) || args.qty <= 0) {
-    return { ok: false, reasonAr: `سلعة أو كمية غير صالحة — مرفوضة عند ${label}`, remainingWeightGrams, remainingVolumeMl, maxQty: 0 };
+    return { ok: false, reasonAr: `سلعة أو كمية مش مظبوطة — مرفوضة عند ${label}`, remainingWeightGrams, remainingVolumeMl, maxQty: 0 };
   }
   const maxQty = Math.max(0, Math.min(
     Math.floor(remainingWeightGrams / def.massGramsPerUnit),
@@ -133,7 +133,7 @@ export function dispatchTransport(
 ): Result<{ ledger: ProductionLedger; batch: Batch }> {
   const source = ledger.batches[input.sourceBatchId];
   if (!source) {
-    return { ok: false, error: { code: 'INSUFFICIENT_BATCH', message: 'دفعة النقل مجهولة' } };
+    return { ok: false, error: { code: 'INSUFFICIENT_BATCH', message: 'دفعة النقل مش معروفة' } };
   }
   const fit = capacityFit({
     ledger, locationId: input.destLocationId, kind: input.destKind,
@@ -210,7 +210,7 @@ export function sellIntoShop(args: {
   competitors: number; tick: number; idempotencyKey: string; referenceId: string;
 }): Result<ShopTradeResult> {
   const source = args.ledger.batches[args.sourceBatchId];
-  if (!source) return { ok: false, error: { code: 'INSUFFICIENT_BATCH', message: 'دفعة البيع مجهولة' } };
+  if (!source) return { ok: false, error: { code: 'INSUFFICIENT_BATCH', message: 'دفعة البيع مش معروفة' } };
   const fit = capacityFit({
     ledger: args.ledger, locationId: args.shopLocationId, kind: 'shop',
     resource: source.resource, qty: args.quantity,
@@ -263,7 +263,7 @@ export function buyFromShop(args: {
   competitors: number; tick: number; idempotencyKey: string; referenceId: string;
 }): Result<ShopTradeResult> {
   const source = args.ledger.batches[args.shopBatchId];
-  if (!source) return { ok: false, error: { code: 'INSUFFICIENT_BATCH', message: 'دفعة المحل مجهولة — لا بيع من فراغ' } };
+  if (!source) return { ok: false, error: { code: 'INSUFFICIENT_BATCH', message: 'دفعة المحل مش معروفة — لا بيع من فراغ' } };
   const cashSilver = (args.balancesMilliSilver[source.ownerId] ?? 0) / 1000;
   const quote = isTradedMaterial(source.resource)
     ? brokerQuote({
@@ -300,7 +300,7 @@ export function buyFromShop(args: {
 /** Arabic provenance line: every ancestor good + the named source. */
 export function provenanceAr(ledger: ProductionLedger, batchId: string): string {
   const batch = ledger.batches[batchId];
-  if (!batch) return 'دفعة مجهولة — لا مصدر مخترع';
+  if (!batch) return 'دفعة مش معروفة — مفيش مصدر وهمي';
   const name = (r: string) => PRODUCTION_RESOURCES[r]?.nameAr ?? r;
   const ancestors = provenanceOf(ledger, batchId)
     .map(id => ledger.batches[id])
