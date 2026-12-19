@@ -242,6 +242,7 @@ export const CURATED = [
   'tests/v31100-family-count-declared-test.ts',
   'tests/v31101-bourse-raw-key-test.ts',
   'tests/v31102-registry-lines-guard-test.ts',
+  'tests/v31103-advisor-touch-targets-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',

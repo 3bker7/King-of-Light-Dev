@@ -1034,7 +1034,7 @@ export function AdvisorOverlay({
                       type="button"
                       disabled={effectiveDailyDay <= earliestDailyDay}
                       onClick={() => setDailyDay(effectiveDailyDay - 1)}
-                      className="px-2 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold transition-colors"
+                      className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold transition-colors"
                     >
                       السابق
                     </button>
@@ -1045,7 +1045,7 @@ export function AdvisorOverlay({
                       type="button"
                       disabled={effectiveDailyDay >= latestDailyDay}
                       onClick={() => setDailyDay(effectiveDailyDay + 1)}
-                      className="px-2 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold transition-colors"
+                      className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold transition-colors"
                     >
                       التالي
                     </button>
@@ -1487,7 +1487,7 @@ export function AdvisorOverlay({
                   <button
                     type="button"
                     onClick={onMarkAllFaxesRead}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#2B2118] text-[11px] font-extrabold transition-colors"
+                    className="min-h-11 flex items-center gap-1 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#2B2118] text-[11px] font-extrabold transition-colors"
                   >
                     <CheckCheck className="w-3.5 h-3.5 text-[#14524A]" />
                     <span>تحديد الكل كمقروء</span>
