@@ -1,6 +1,6 @@
 {
- "version": "V3.1348",
- "digest": "da138452eb447db8283010ea454aff7783a7d850794ba5c4712f1d3a6fcc53c3",
+ "version": "V3.1349",
+ "digest": "ae3ab514ad8ca514780f82fdaf4c3255aca18d70c18834bf1b461c82514875e4",
  "files": [
   {
    "path": "index.html",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/mizanGauges.ts",
-   "sha256": "b22edc96b3be09341b899eb1e653e2e9a96b2bb44751a67961fe1f39de1f65bd"
+   "sha256": "c9d3c70fb24101e745d810dc571bf14e7f5cecb69c75fd6f79e65d7c15b71195"
   },
   {
    "path": "src/game/modelWiring.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "73ed93399d563f7f18c3442b0009f7ecb9ccfa307ef3709ff2a0ba079f4434a8"
+   "sha256": "716e76c7f88ba8df88aaf6a22df3e8c82216713a4a15a0c8bdbfc4c138359ac1"
   },
   {
    "path": "src/game/visas.ts",

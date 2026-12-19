@@ -3795,3 +3795,16 @@ clothes are not food). Guard v31348 6 FAIL before, 67/67
 after incl. 60 ticks; honest-text, advisor-daily, v31343-
 v31345, v31347, v3316 green; v3342 21/25 pre-existing on the
 untouched head. No economy/Firebase/public.
+
+V3.1349 mizan gauge counts staffed shelf only: V3.1343-V3.1348
+taught the advisor, food guide, food/water card and citizen-food
+view that only a staffed shelf sells anybody, but the bourse
+«ميزان المملكة» gauge «أكل المحلات والمخزن يكفي» still listed
+every standing point of sale as staffed, so a full shelf in a
+workerless shop read 1500 reachable days while nobody could buy
+a unit; it also skipped dates and honey on a staffed shelf. The
+gauge now reads the one shared staffedShelfFood. Guard v31349
+4 FAIL before (unstaffed 1500, dates/honey 0), 8/8 after incl.
+60 ticks; honest-text 36/36, advisor-daily 83/83, v31343,
+v31347, v31348 green; mizan-panel and v3605/v3636 failures
+pre-existing on the untouched head. No economy/Firebase/public.

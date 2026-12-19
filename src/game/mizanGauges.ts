@@ -17,8 +17,7 @@ import { WAGE_BY_THEME } from './constants';
 import { computeInflationIndex } from './economy';
 import { flooredWage } from './payroll';
 import { getTotalFood } from './people';
-import { totalShelfStock, listFoodPointsOfSale } from './foodChannel';
-import { makeSlotKey } from './production';
+import { staffedShelfFood } from './needs';
 import { computeEmploymentCounts } from './workerCounts';
 import type {
   GameState,
@@ -133,21 +132,12 @@ export function computeMizanGauges(state: GameState): MizanGauges {
       : null;
 
   // Basics coverage: (shelf food + warehouse food) ÷ daily measured
-  // consumption (last month's shelf units sold ÷ 30). Shelf stock is
-  // physical — it counts whether or not a seller is seated this
-  // instant, so every standing point of sale is listed.
-  const citizenIds = new Set(state.citizens.map((c) => c.id));
-  const allSlots = new Set<string>();
-  for (const cube of state.cubes) {
-    if (cube.owner !== 'player') continue;
-    allSlots.add(makeSlotKey(cube.id, 0));
-    allSlots.add(makeSlotKey(cube.id, 1));
-  }
-  const posList = listFoodPointsOfSale(state.cubes, allSlots, citizenIds);
-  let shelfFood = 0;
-  for (const good of ['fish', 'crops', 'fruit', 'lamb', 'beef', 'bread'] as const) {
-    shelfFood += totalShelfStock(state.chains, posList, good);
-  }
+  // consumption (last month's shelf units sold ÷ 30). V3.1349: only
+  // a staffed shelf sells anybody (same law as V3.1343-V3.1348), so
+  // the gauge reads the one shared staffedShelfFood — an unstaffed
+  // shop's full shelf is not reachable food, and dates/honey on a
+  // staffed shelf are food like the rest.
+  const shelfFood = staffedShelfFood(state);
   const monthlyFoodMoved = state.lastMonthStats?.shelfFoodUnitsSold ?? 0;
   const basicsCoverageDays =
     monthlyFoodMoved > 0
