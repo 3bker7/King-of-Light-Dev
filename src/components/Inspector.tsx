@@ -1913,7 +1913,7 @@ export function Inspector({
                 <button
                   type="button"
                   onClick={() => onOpenOffice('labor')}
-                  className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
                 >
                   <span className="flex items-center gap-1 min-w-0 truncate">
                     <Briefcase className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
@@ -1926,7 +1926,7 @@ export function Inspector({
                 <button
                   type="button"
                   onClick={() => onOpenOffice('housing')}
-                  className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
                 >
                   <span className="flex items-center gap-1 min-w-0 truncate">
                     <Home className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
@@ -1939,7 +1939,7 @@ export function Inspector({
                 <button
                   type="button"
                   onClick={() => onOpenOffice('marriage')}
-                  className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
                 >
                   <span className="flex items-center gap-1 min-w-0 truncate">
                     <Heart className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
@@ -1952,7 +1952,7 @@ export function Inspector({
                 <button
                   type="button"
                   onClick={() => onOpenOffice('police')}
-                  className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
                 >
                   <span className="flex items-center gap-1 min-w-0 truncate">
                     <Shield className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
@@ -2653,10 +2653,10 @@ export function Inspector({
         <div className="space-y-1.5">
           <div className="text-[11px] font-extrabold text-[#4F3F2B]">دواوين قصر الشعب</div>
           <div className="grid grid-cols-2 gap-1.5">
-            <button type="button" onClick={() => onOpenOffice('labor')} className="px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب العمل · {officeCounts.cvs}</button>
-            <button type="button" onClick={() => onOpenOffice('housing')} className="px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب الإسكان · {officeCounts.housingQueue}</button>
-            <button type="button" onClick={() => onOpenOffice('marriage')} className="px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب الزواج · {officeCounts.marriagesThisMonth}</button>
-            <button type="button" onClick={() => onOpenOffice('police')} className="px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">الشرطة · {officeCounts.policeTotal}</button>
+            <button type="button" onClick={() => onOpenOffice('labor')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب العمل · {officeCounts.cvs}</button>
+            <button type="button" onClick={() => onOpenOffice('housing')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب الإسكان · {officeCounts.housingQueue}</button>
+            <button type="button" onClick={() => onOpenOffice('marriage')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب الزواج · {officeCounts.marriagesThisMonth}</button>
+            <button type="button" onClick={() => onOpenOffice('police')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">الشرطة · {officeCounts.policeTotal}</button>
           </div>
         </div>
       )}

@@ -2211,3 +2211,5 @@ V3.1102 (civil registry line guard): every registry/population line under 12 wor
 V3.1103 (advisor touch targets): daily prev/next and mark-all-faxes buttons 24px->44px. Guard v31103 4 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1103, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
 
 V3.1104 (market/citizen touch targets): cancel-listing button and citizen circle rows -> 44px. Guard v31104 3 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1104, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
+
+V3.1105 (office/advisor touch targets): palace office buttons (labor/housing/marriage/police, both rows) and advisor supply deliver/settle buttons -> 44px. Guard v31105 7 fail before, 14/14 after incl. 60 ticks; honest-text green. Build green V3.1105, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.

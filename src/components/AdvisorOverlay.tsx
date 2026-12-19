@@ -827,9 +827,9 @@ export function AdvisorOverlay({
                 {onSupplyContract && (
                   <div className="grid grid-cols-2 gap-1.5">
                     <button type="button" onClick={() => onSupplyContract('deliver', c.id)}
-                      className="py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">تنفيذ التسليم</button>
+                      className="min-h-11 py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">تنفيذ التسليم</button>
                     <button type="button" onClick={() => onSupplyContract('settle', c.id)}
-                      className="py-1.5 px-2 rounded-lg border border-[#DFC996] text-[#2B2118] text-[11px] font-extrabold">تسوية/إخلال</button>
+                      className="min-h-11 py-1.5 px-2 rounded-lg border border-[#DFC996] text-[#2B2118] text-[11px] font-extrabold">تسوية/إخلال</button>
                   </div>
                 )}
               </div>
@@ -945,7 +945,7 @@ export function AdvisorOverlay({
                           <button
                             type="button"
                             onClick={() => onResolveLandRequest(req.id, true)}
-                            className="py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
                           >
                             قبول (تمويل ذاتي كامل)
                           </button>
