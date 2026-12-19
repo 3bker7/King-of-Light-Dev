@@ -377,7 +377,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
+          className="min-h-11 w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
         >
           {STRINGS.modals.continuePlay}
         </button>

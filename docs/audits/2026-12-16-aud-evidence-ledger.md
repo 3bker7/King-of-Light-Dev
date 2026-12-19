@@ -2414,3 +2414,9 @@ V3.1141 (shared-world touch): close/link/action buttons
 60 ticks; honest-text green. Build green V3.1141,
 manifest 422 digest 320b1095. No economy/Firebase/public
 change. Retest owed.
+
+V3.1142 (overlays touch): world-map/designs/away buttons
+->44px. Guard v31142 fail before, green after incl.
+60 ticks; honest-text green. Build green V3.1142,
+manifest 422 digest db9ff763. No economy/Firebase/public
+change. Retest owed.

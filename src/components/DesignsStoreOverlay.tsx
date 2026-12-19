@@ -257,7 +257,7 @@ export function DesignsStoreOverlay({
               type="button"
               onClick={onClose}
               aria-label={STRINGS.modals.close}
-              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
+              className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

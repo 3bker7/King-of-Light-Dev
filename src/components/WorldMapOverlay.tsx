@@ -642,7 +642,7 @@ export function WorldMapOverlay({
                     disabled={!onVisitKingdom}
                     title={'زيارة المملكة'}
                     onClick={() => onVisitKingdom?.(selectedKingdom)}
-                    className="flex-1 py-2 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                    className="min-h-11 flex-1 py-2 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <MapPin className="w-3.5 h-3.5 text-[#F2CA6B]" />
                     <span>زيارة المملكة</span>
@@ -650,7 +650,7 @@ export function WorldMapOverlay({
                   <button
                     type="button"
                     onClick={() => onProposeEmbassy(selectedKingdom.uid)}
-                    className="flex-1 py-2 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                    className="min-h-11 flex-1 py-2 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Landmark className="w-3.5 h-3.5 text-[#F2CA6B]" />
                     <span>اقترح سفارة</span>
@@ -658,7 +658,7 @@ export function WorldMapOverlay({
                   <button
                     type="button"
                     onClick={() => onOpenSellerMarket(selectedKingdom.uid)}
-                    className="flex-1 py-2 px-3 rounded-lg bg-[#C9962E] hover:bg-[#B28323] text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                    className="min-h-11 flex-1 py-2 px-3 rounded-lg bg-[#C9962E] hover:bg-[#B28323] text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>عروضه في السوق</span>
