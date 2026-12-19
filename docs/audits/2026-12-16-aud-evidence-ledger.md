@@ -2743,3 +2743,10 @@ face; now «الفحص بيتكرر لوحده», «الحد 500 مورد في �
 before, green after incl. 60 ticks; honest-text green. Build green
 V3.1189, manifest 422 digest de96ca04. No economy/Firebase/public
 change. Retest owed.
+
+V3.1190 (plain proof face): satisfaction details and bourse/material
+lines said «إثبات/مثبت» — now plain meaning («مش معناه إن كل أسرة
+راضية», «مخزون مقابل معروف»), each line under 12 words. Guard
+v31190 5 FAIL before, green after incl. 60 ticks; honest-text green.
+Build green V3.1190, manifest 422 digest d466d4fc. No
+economy/Firebase/public change. Retest owed.

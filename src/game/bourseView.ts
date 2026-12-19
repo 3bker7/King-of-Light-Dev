@@ -105,7 +105,7 @@ export function boursePriceDealSourceView(
     `عنده دلوقتي ${formatSilverAr(palaceSilver)}.`,
     'أقل من تمنك: بيع جزئي.',
     'مشترياتك بلا بائع مسمى.',
-    'ولا مخزون مقابل مثبت.',
+    'ولا مخزون مقابل معروف.',
     'دي مش سوق اللاعبين.',
     'سوق اللاعبين مكانه لوحده.',
     `اليوم: اشتريت ${boughtToday} · بعت ${soldToday}.`,

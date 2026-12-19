@@ -1,6 +1,6 @@
 {
- "version": "V3.1189",
- "digest": "de96ca04c116519496010b9d17b8d173306553e50ee1f1eb2451c28907b2f4d0",
+ "version": "V3.1190",
+ "digest": "d466d4fc79ffdd2f370b7a57ab6af78b1f8ab3587d8b23034e0a031d9e9ec38b",
  "files": [
   {
    "path": "index.html",
@@ -748,7 +748,7 @@
   },
   {
    "path": "src/game/bourseView.ts",
-   "sha256": "a8ee661185fb211a560911138c0afd1d7cc70b26a3382f9c585924d77c26d081"
+   "sha256": "d58db8cd337008eea6e659bfa20d3caa36b49c67f8dec2ca8ef64b8dcb75bec9"
   },
   {
    "path": "src/game/bridges.ts",
@@ -956,7 +956,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "67dd8ccbb56fe6a56234d20fdbdd87f2529490f60b4bd1cda71a635eaf63c6ee"
+   "sha256": "5a4ce2b3df7989d468a3a83dc2674cb754b857b8a56b74c631ad0c8d9e9f0d87"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/materialRequirements.ts",
-   "sha256": "f92db39aeacd14e3db79ef17228bae401426d5900046bf2e754032c39c0183f3"
+   "sha256": "a6acdce7f4fc08642373e979ddd01644a82f13c93d631c697d34d8dbc82d17f1"
   },
   {
    "path": "src/game/meetings.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1f7bf3b66e32afd75c3270bb02b495e71a357fad2d83103433398c6dc276d8cb"
+   "sha256": "85f27ec6bd847865048a6d6eba5cc60dc3e15d83f163ddebce5a2f06cde2b50e"
   },
   {
    "path": "src/game/visas.ts",
