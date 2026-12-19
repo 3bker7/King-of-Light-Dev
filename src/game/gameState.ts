@@ -63,6 +63,7 @@ import {
 import { sanitizeInvestmentContractsOnHydrate } from './investmentFinance';
 import { BRIDGE_DEFS, bridgeAtCell, bridgeCells, bridgeStructures, sanitizeBridges, validateBridge, type BridgeKind } from './bridges';
 import {
+  advisorFoodDaysLeft,
   appendOrMergeFaxes,
   computeDailyBriefing,
   sanitizeAdvisorDaySnapshotOnHydrate,
@@ -3805,10 +3806,15 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         // NEW figure and the baseline moves with it (a recovery
         // silently ratchets the baseline up; no toast spam).
         {
-          const foodDaysNow = Math.floor(
-            (getTotalFood(nextWarehouse) +
-              getPantryFoodTotal(nextCitizens)) /
-              Math.max(1, nextPopulation * FOOD_PER_PERSON_PER_DAY)
+          // V3.1345: the guide counts the staffed shelf too —
+          // warehouse + pantry only collapsed it to 0 beside a
+          // full shelf (same law as advisorFoodDaysLeft).
+          const foodDaysNow = advisorFoodDaysLeft(
+            nextWarehouse,
+            nextPopulation,
+            nextCitizens,
+            nextChains.stores,
+            nextCubes
           );
           if (foodDaysNow >= nextLastFoodGuideDays) {
             nextLastFoodGuideDays = foodDaysNow;

@@ -3758,3 +3758,15 @@ nobody; unknown shelf keeps the old reading). Guard v31344
 4 FAIL before (incl. both false zero-days lines), 10/10 after
 incl. 60 ticks; honest-text 36/36, advisor-daily 83/83,
 v31343 green. No economy/Firebase/public.
+
+V3.1345 food guide counts the shelf: V3.1343/V3.1344 taught
+the advisor that staffed shelf food is real, but the
+day-rollover food-guide toast still counted warehouse +
+pantry only, so a full staffed shelf beside an empty
+warehouse collapsed the guide to ~1 day and re-issued
+«مخزون الطعام الحالي يكفي نحو 1 أيام». The guide now reads
+advisorFoodDaysLeft with the live stores + cubes (staffed
+shelf only; unstaffed shelf sells nobody). Guard v31345
+3 FAIL before (guide 1 beside a full shelf), green after
+incl. 60 ticks; honest-text, advisor-daily, v31343, v31344
+green. No economy/Firebase/public.
