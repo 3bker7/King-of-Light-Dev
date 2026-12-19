@@ -1,6 +1,6 @@
 {
- "version": "V3.1046",
- "digest": "186245e933c83fff21f369ed51fdb0a785cedaf7a621ffe96d7c4d38af1438f5",
+ "version": "V3.1047",
+ "digest": "a5ffb7bfa63cec93170349303cf762420cf3e579b7ba9b32132d14661a39623e",
  "files": [
   {
    "path": "index.html",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "b41b9f0838328c88317f3e066d976d8c0eaecb01e70cef02fa7e8493c418af34"
+   "sha256": "a5ef626021a408c875ecdca6266e836d3d5a896b7716cbf4d5355fbaf2e61b5c"
   },
   {
    "path": "src/game/aging.ts",
@@ -764,7 +764,7 @@
   },
   {
    "path": "src/game/buildingInfo.ts",
-   "sha256": "ac1146110b1ac54648d816df429e23431201108157c0542da0caf8c005b8d8ea"
+   "sha256": "4cd6e02b987aab113397509fcd1f7cf88d106957e880bdd2b4c9a2b160d7f521"
   },
   {
    "path": "src/game/businessSignals.ts",
@@ -820,7 +820,7 @@
   },
   {
    "path": "src/game/clothingView.ts",
-   "sha256": "1f430ed3f114a099613a0d04c4c229e9f9f767e618ba52db4c9dad5a5e7f1e4f"
+   "sha256": "c7f846fb491242368d9c6149b3d9df3a61d46d86b7b9bda5f4d4097d5eed7bae"
   },
   {
    "path": "src/game/constants.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "441f5e9a60617a27dacc4a43fea4f42717a8a6dd83c6c55c06055f6cca215802"
+   "sha256": "fac212b473237ac5fe4ca21e05a3fd265757c4b9cc57b4ae432557aed1d78a96"
   },
   {
    "path": "src/game/visas.ts",

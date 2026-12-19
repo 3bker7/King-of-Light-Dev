@@ -1892,3 +1892,19 @@ face — now plain device wording («مملكتك على جهازك بس»,
 «اللعب على جهازك لا يتطلب حساباً.», «هذه النسخة على جهازك
 بس.»). Guard v31046 (4 fail before, green after 12/12).
 No economy numbers changed, no Firebase publishing.
+
+V3.1047 (AUD-11): loan/bourse + shop/clinic/prayer claims
+re-verified by execution — qard hasan paid from People's
+Palace gold, People's Bank gold unmoved; world bourse last
+saved price only; shop without a working seller is not a
+point of sale; medicine is clinic stock, no named pharmacy;
+prayer fixed monthly table, Maghrib 1080, approximate.
+Face defects fixed: advisor active-loan line named no palace
+source beside it — now «القرض الحسن من قصر الشعب»; clothing
+card's shop line promised selling with no seller limit — now
+«ببائع شغال بس»; clothing counter called a staffed shop
+«يبيع فعلًا» even with an empty shelf (selling criteria never
+look at stock) — now «مشغّل ببائع للشهر» with «الرف الفاضي
+مش بيبيع», and this-shop label likewise. Guard v31047
+(6 fail before, green after 16/16). No economy numbers
+changed, no Firebase publishing.

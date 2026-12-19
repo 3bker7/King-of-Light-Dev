@@ -84,7 +84,7 @@ check('shop facts own lines',
   lines.includes('محلات ملابس 1') &&
   lines.includes('على رفوفها ملابس 5') &&
   lines.includes('في الطريق ملابس 2') &&
-  lines.includes('المحل ده بيبيع') &&
+  lines.includes('المحل ده مشغّل ببائع') &&
   lines.includes('على رفه أحذية 4') &&
   lines.includes('ثمن بيعه لصاحبه المواطن'),
   lines.join(' | '));

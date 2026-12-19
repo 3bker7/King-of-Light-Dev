@@ -215,7 +215,7 @@ function differenceFor(id: ThemeId): string | null {
       );
     case 'clothing_shop':
       return L(
-        `${themeName('shop')} يبيع طعام الرف والخبز.`,
+        `${themeName('shop')} يبيع طعام الرف والخبز ببائع شغال بس.`,
         'محل الملابس يبيع ملابس وأحذية المواطنين ببائع شغال بس.',
         'لا طعام هنا، لا ملابس هناك.',
       );

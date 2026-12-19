@@ -137,7 +137,7 @@ ok(view.citizenAge === 25 && view.citizenPurseSilver === purse2
 ok(view.linesAr.length === 6
   && view.linesAr[0].includes('بلا طقم صالح في خزانته يلبسه في معالجة الشهر قبل الشراء')
   && view.linesAr[1].includes('مش على الرف ومش بيتباع')
-  && view.linesAr[1].includes('المحل ده بيبيع')
+  && view.linesAr[1].includes('المحل ده مشغّل ببائع')
   && view.linesAr[2].includes('مفيش زر شراء فوري ولا حجز')
   && view.linesAr[2].includes('يقدر يشتري طقم وحذاء في نفس الشهر')
   && view.linesAr[2].includes('مفيش تاريخ مضمون')

@@ -870,7 +870,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
 
-    const dataAr = `القرض الحسن القائم: المسدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب · تعثرات: ${activeLoan.missedCount}/3`;
+    const dataAr = `القرض الحسن من قصر الشعب: المسدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب · تعثرات: ${activeLoan.missedCount}/3`;
 
     // Warehouse surplus: only stock ABOVE its reserve (a week of
     // food/water, else 20) priced at/above base, and only once the

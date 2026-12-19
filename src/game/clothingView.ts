@@ -266,8 +266,9 @@ export function citizenClothingPurchaseWearView(
     `محتاجين حذاء ${needingShoesCount}`,
     'المحتاج: بلا صالح لابسه أو بخزانته',
     `محلات ملابس ${clothingShopCount}`,
-    `يبيع فعلًا بمعالجة الشهر ${sellingShopCount}`,
-    'مشغّل، مش متدهور، بأرض المملكة',
+    `مشغّل ببائع للشهر ${sellingShopCount}`,
+    'مش متدهور، بأرض المملكة',
+    'الرف الفاضي مش بيبيع',
     `على رفوفها ملابس ${sellingClothesStock}`,
     `على رفوفها أحذية ${sellingShoesStock}`,
     ...(sellingInboundClothes + sellingInboundShoes > 0
@@ -284,7 +285,7 @@ export function citizenClothingPurchaseWearView(
     `الحذاء ${shoesPriceSilver} فضة`,
     ...(thisShopSelling !== null
       ? [
-          thisShopSelling ? 'المحل ده بيبيع' : 'المحل ده مش بيبيع دلوقتي',
+          thisShopSelling ? 'المحل ده مشغّل ببائع' : 'المحل ده مش بيبيع دلوقتي',
           ...(thisShopSelling ? [] : [`سبب الوقف: ${thisShopBlockAr}`]),
           `على رفه ملابس ${thisShopClothes}`,
           `على رفه أحذية ${thisShopShoes}`,
