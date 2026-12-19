@@ -3872,7 +3872,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         return {
           ok: false,
           messageAr:
-            'اتحفظ محليًا؛ مكان مملكتك بالعالم مش معروف. ادخله وحاول تاني.',
+            'اتحفظ على جهازك؛ مكان مملكتك مش معروف.\nادخل العالم المشترك وحاول تاني.',
         };
       }
       try {
@@ -3886,7 +3886,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           return {
             ok: false,
             messageAr:
-              'اتحفظ محليًا؛ العالم المشترك ما أكّدش الحفظ.\nتحقق الاتصال وحاول تاني.',
+              'اتحفظ على جهازك؛ العالم المشترك ما أكّدش.\nتحقق من الاتصال وحاول تاني.',
           };
         }
         setMyWorldKingdom(updated);
@@ -3894,7 +3894,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         return {
           ok: false,
           messageAr:
-            'اتحفظ محليًا؛ حفظ العالم المشترك فشل. تحقق وحاول تاني.',
+            'اتحفظ على جهازك؛ نشر الاسم فشل.\nتحقق من الاتصال وحاول تاني.',
         };
       }
     }

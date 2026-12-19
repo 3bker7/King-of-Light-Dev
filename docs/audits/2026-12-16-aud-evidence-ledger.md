@@ -2246,3 +2246,11 @@ sign-in and retry guidance, lines under 12 words. Guard v31114
 5 fail before, 6/6 after incl. 60 ticks; honest-text green.
 Build green V3.1114, manifest 422. No economy/Firebase/public
 change. Owner/Instinct retest owed.
+
+V3.1115 (plain local face): name-save messages said «اتحفظ
+محليًا» and bourse newsletter «المؤشر المحلي» — now «اتحفظ على
+جهازك» and «مؤشر مملكتك», lines under 12 words. Guard v31115
+5 fail before, 6/6 after incl. 60 ticks; honest-text/v31114
+green. Legacy v3787 pins old wording+version, not curated.
+Build green V3.1115, manifest 422. No economy/Firebase/public
+change. Owner/Instinct retest owed.

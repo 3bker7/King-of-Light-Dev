@@ -254,6 +254,7 @@ export const CURATED = [
   'tests/v31112-no-technical-local-face-test.ts',
   'tests/v31113-plain-save-wording-test.ts',
   'tests/v31114-plain-embassy-errors-test.ts',
+  'tests/v31115-plain-local-face-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',

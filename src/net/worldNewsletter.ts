@@ -227,10 +227,10 @@ export function buildLocalFromWorldLines(
     const diff = worldInf - localInf;
     const relation =
       diff === 0
-        ? 'متطابق مع المؤشر المحلي'
+        ? 'زي مؤشر مملكتك'
         : diff > 0
-          ? `أعلى من المؤشر المحلي بـ ${diff} نقطة`
-          : `أقل من المؤشر المحلي بـ ${Math.abs(diff)} نقطة`;
+          ? `أعلى من مؤشر مملكتك بـ ${diff} نقطة`
+          : `أقل من مؤشر مملكتك بـ ${Math.abs(diff)} نقطة`;
     lines.push(`الغلاء العالمي ${worldInf} (${relation}).`);
   }
 
