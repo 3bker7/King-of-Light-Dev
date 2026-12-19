@@ -1420,7 +1420,8 @@ export function Inspector({
   }
 
   const capacity = getHouseCapacity(state.cubes);
-  const ent = getEntertainmentBreakdown(state.cubes, state.warehouse);
+  const ent = getEntertainmentBreakdown(
+    state.cubes, state.warehouse, state.citizens, state.totalMonths);
   const secondsLeftInDay = Math.max(0, TICKS_PER_DAY - state.tickInDay);
   const ownedCount = state.cubes.filter((c) => c.owner === 'player').length;
 

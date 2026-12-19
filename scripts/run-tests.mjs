@@ -456,6 +456,7 @@ export const CURATED = [
   'tests/v31313-clinic-decline-needs-doctor-test.ts',
   'tests/v31314-school-reputation-needs-teacher-test.ts',
   'tests/v31315-leisure-venue-needs-staff-test.ts',
+  'tests/v31316-entertainment-needs-staff-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -3470,3 +3470,9 @@ staffed venues, but citizen drive, conversation need and card
 preferred venue read a merely standing unstaffed venue; staffed
 slot now required. Guard v31315 FAIL before, green after incl.
 60 ticks; honest-text green. No economy/Firebase/public.
+
+V3.1316 entertainment needs staff: unstaffed theater/cafe/
+restaurant/shop still raised entertainment score; staffed slot
+now required in breakdown and inspector face. Guard v31316
+4 FAIL before, green after incl. 60 ticks; honest-text green.
+No economy/Firebase/public.

@@ -208,8 +208,25 @@ export function getEntertainmentBreakdown(
   totalMonths = 0
 ) {
   const seaAdjacent = hasSeaAdjacentToHouse(cubes);
-  const shopOrMarket = hasAnyShopOrMarket(cubes);
-  const theater = hasThemeBuilt(cubes, 'theater');
+  // V3.1316: a venue with no staff serves nobody — its bonus is
+  // silent until a real crew stands in it (V3.1315 law). Without
+  // a citizen list the standing reading stays (legacy callers).
+  const staffedSlots = citizens && citizens.length > 0
+    ? computeStaffing(cubes, citizens.length, citizens as Citizen[])
+        .staffedSlots
+    : null;
+  const hasStaffed = (themeId: ThemeId): boolean =>
+    cubes.some(
+      (cube) =>
+        cube.owner === 'player' &&
+        !cube.degraded &&
+        ((cube.themeId === themeId &&
+          (!staffedSlots || staffedSlots.has(makeSlotKey(cube.id, 0)))) ||
+          (cube.secondThemeId === themeId &&
+            (!staffedSlots || staffedSlots.has(makeSlotKey(cube.id, 1)))))
+    );
+  const shopOrMarket = hasStaffed('shop') || hasStaffed('grand_market');
+  const theater = hasStaffed('theater');
   // V3.273: the mosque's +30 is an EXISTENCE effect — a standing
   // (non-degraded) mosque in the kingdom — not measured prayer
   // attendance. Attendance has its own real effects (prayer memory,
@@ -222,8 +239,8 @@ export function getEntertainmentBreakdown(
       (cube.themeId === 'mosque' || cube.secondThemeId === 'mosque')
   );
   const foodVariety = hasRealFoodSource(cubes, citizens, totalMonths) && getFoodVarietyCount(warehouse) >= ENTERTAINMENT_VARIETY_MIN_TYPES;
-  const cafe = hasThemeBuilt(cubes, 'cafe');
-  const restaurant = hasThemeBuilt(cubes, 'restaurant');
+  const cafe = hasStaffed('cafe');
+  const restaurant = hasStaffed('restaurant');
 
   // Exact WP4 formula, capped at 100
   const score = Math.min(
