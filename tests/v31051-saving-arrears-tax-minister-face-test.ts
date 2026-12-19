@@ -60,8 +60,8 @@ check('absence private arrears delta declares aggregate',
   !absence.includes('متأخرات أصحاب المشاريع الخاصة نقصت'));
 const settlement = src('src/game/wageSettlement.ts');
 check('arrears settlement ledger label declares aggregate',
-  settlement.includes("'تسوية متأخرات رواتب مجمعة'") &&
-  !settlement.includes("'تسوية متأخرات رواتب')"));
+  settlement.includes("'دفع متأخرات رواتب مجمعة'") &&
+  !settlement.includes("'دفع متأخرات رواتب')"));
 
 // Tax execution: wage-only withholding, collected short of due.
 const taxed = applyWageTaxTransform(100, { mode: 'take', percent: 10 });
@@ -103,7 +103,7 @@ check('minister face declares absence under 12 words',
 
 const fixedLines = [
   'ضريبة مشاريع محصّلة الشهر الماضي',
-  'تسوية متأخرات رواتب مجمعة',
+  'دفع متأخرات رواتب مجمعة',
   'ضريبة مرتبات محتجزة',
 ];
 check('fixed face lines under 12 words',

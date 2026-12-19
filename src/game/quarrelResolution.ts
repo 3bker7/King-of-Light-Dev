@@ -302,13 +302,13 @@ export function resolveQuarrel<S extends GoldStateSlice>(
     if (payable > 0) {
       const txIn = transferGold(state, {
         from: 'citizens', to: 'treasury', amount: payable,
-        kind: 'private_purchase', labelAr: 'تسوية نزاع',
+        kind: 'private_purchase', labelAr: 'حل نزاع',
         citizenId: loserC.id, exact: true,
       });
       if (txIn.ok) {
         const txOut = transferGold(txIn.state, {
           from: 'treasury', to: 'citizens', amount: payable,
-          kind: 'private_sale', labelAr: 'تسوية نزاع',
+          kind: 'private_sale', labelAr: 'حل نزاع',
           citizenId: winnerC.id, exact: true,
         });
         if (txOut.ok) {

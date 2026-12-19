@@ -557,7 +557,7 @@ export function settleArrearsPool(
   return settleEntitlements(
     input,
     entitlements,
-    formatTransferLabelAr('treasury', 'citizens', 'تسوية متأخرات رواتب مجمعة')
+    formatTransferLabelAr('treasury', 'citizens', 'دفع متأخرات رواتب مجمعة')
   );
 }
 

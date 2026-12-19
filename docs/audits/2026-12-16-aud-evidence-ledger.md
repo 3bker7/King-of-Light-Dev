@@ -3086,3 +3086,12 @@ V3.1238 (entry ticker canvas readable text): entry ticker canvas player text was
 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1238, manifest 422 digest c2c29bed. No
 economy/Firebase/public change. Retest owed.
+
+V3.1239 (plain settlement alerts face): «تسوية» engine jargon
+removed from building alerts, supply contract toasts, quarrel
+labels, investment line, wage arrears label and estate
+gathering — now دفع/حل/تقسيم, each line under 12 words.
+Guard v31239 6 FAIL before, 7/7 after incl. 60 ticks;
+honest-text and v31051 green. Build green V3.1239,
+manifest 422 digest ef6d983d. No economy/Firebase/public
+change. Retest owed.

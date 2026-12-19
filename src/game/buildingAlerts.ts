@@ -228,7 +228,7 @@ export function alertRoutes(
       ];
       return [
         go,
-        { id: 'kingdom', labelAr: 'خزينة المملكة', hintAr: 'بيفتح الخزينة بس؛ الصيانة بتتسوى شهريًا مش فورًا من الزر' },
+        { id: 'kingdom', labelAr: 'خزينة المملكة', hintAr: 'بيفتح الخزينة بس؛ الصيانة بتتدفع شهريًا مش فورًا من الزر' },
         openBourse('بيع فائض باختيارك لتوفير ذهب الصيانة'),
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة المال والالتزامات، من غير دفع بنفسه' },
       ];
@@ -424,23 +424,23 @@ export function deriveBuildingAlerts(input: {
           cubeId: cube.id, slot: 0, themeId: cube.themeId ?? cube.secondThemeId,
           kind: 'degraded', upkeepPayer: 'private_owner',
           titleAr: `${names} متوقف عن العمل`,
-          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب في تسوية الشهر الجاية ${fmtGold(due)} ذهب،\nودي صيانة صاحب المشروع الخاص ${owner?.name ?? 'المواطن'} من ماله\nهو (معاه ${fmtGold(ownerFunds)} ذهب دلوقتي)،\nمش من خزينة المملكة ولا قصر الشعب،\nفهي خارج الخدمة حتى تُدفع.`,
+          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب مع دفع الشهر الجاي ${fmtGold(due)} ذهب،\nودي صيانة صاحب المشروع الخاص ${owner?.name ?? 'المواطن'} من ماله\nهو (معاه ${fmtGold(ownerFunds)} ذهب دلوقتي)،\nمش من خزينة المملكة ولا قصر الشعب،\nفهي خارج الخدمة حتى تُدفع.`,
           remedyAr: shortfall > 0
-            ? `صاحب المشروع ناقصه ${fmtGold(shortfall)} ذهب على الأقل على صيانة\nالشهر الجاية؛ الدفع من ماله في التسوية الشهرية،\nوأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.`
-            : 'مال صاحب المشروع يكفي صيانة القطعة دلوقتي،\nوبتتسوى من ماله في الشهر الجاية لو فضل يكفي؛\nأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.',
+            ? `صاحب المشروع ناقصه ${fmtGold(shortfall)} ذهب على الأقل على صيانة\nالشهر الجاية؛ الدفع من ماله مع دفع الشهر،\nوأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.`
+            : 'مال صاحب المشروع يكفي صيانة القطعة دلوقتي،\nوبتتدفع من ماله في الشهر الجاية لو فضل يكفي؛\nأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.',
         });
       } else {
         // V3.845: treasury/palace/total each own visual line —
         // joined they reached 19 words (احمد law 2026-12-17).
         const fundsAr = treasuryValue !== null
-          ? `\nخزينتك ${fmtGold(treasuryValue)} ذهب.${palaceValue !== null ? `\nقصر الشعب ${fmtGold(palaceValue)} ذهب.` : ''}\nصيانة المملكة كلها في التسوية دي\n${fmtGold(crownUpkeepTotal)} ذهب بعدد النهاردة.`
+          ? `\nخزينتك ${fmtGold(treasuryValue)} ذهب.${palaceValue !== null ? `\nقصر الشعب ${fmtGold(palaceValue)} ذهب.` : ''}\nصيانة المملكة كلها في الدفعة دي\n${fmtGold(crownUpkeepTotal)} ذهب بعدد النهاردة.`
           : '';
         alerts.push({
           cubeId: cube.id, slot: 0, themeId: cube.themeId ?? cube.secondThemeId,
           kind: 'degraded', upkeepPayer: 'crown',
           titleAr: `${names} متوقف عن العمل`,
-          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب في تسوية الشهر الجاية ${fmtGold(due)} ذهب.${fundsAr}\nفهي خارج الخدمة حتى تُدفع.`,
-          remedyAr: 'الصيانة بتتسوى شهريًا من الخزينة وقصر الشعب بترتيب\nالتسوية، مش فورًا من الزر؛\nرصيد النهاردة مش ضمان لأن الأجور والالتزامات والأعداد ممكن\nتتحرك قبل التسوية.',
+          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب مع دفع الشهر الجاي ${fmtGold(due)} ذهب.${fundsAr}\nفهي خارج الخدمة حتى تُدفع.`,
+          remedyAr: 'الصيانة بتتدفع شهريًا من الخزينة وقصر الشعب بترتيب\nالدفع، مش فورًا من الزر؛\nرصيد النهاردة مش ضمان لأن الأجور والالتزامات والأعداد ممكن\nتتحرك قبل الدفع.',
         });
       }
       alerted = true;

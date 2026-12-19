@@ -133,7 +133,7 @@ export function investmentFundingView(plan: FinancingPlanLike): InvestmentFundin
     `احتياطيه ${reserveGold} ذهب من ماله، مش للبناء`,
     `مال التشغيل ${workingCapitalGold} ذهب مش مموّل مقدمًا`,
     'ينتظر مبيعات كل شهر',
-    'الشهر الضيّق يؤجّل التسوية بلا زيادة',
+    'الشهر الضيّق يؤجّل الدفع بلا زيادة',
   ];
   return {
     assetGold, founderAssetGold, financingGold, reserveGold,

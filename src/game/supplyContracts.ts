@@ -203,7 +203,7 @@ export function acceptSupplyOffer(state: GameState, offerId: string): ContractRe
   };
   return {
     ok: true,
-    toastAr: `وُعد بالعقد وحُجز الضمان ${offer.escrowSilver} فضة — التنفيذ\nثم التسوية، لا دفع قبل التسليم`,
+    toastAr: `وُعد بالعقد وحُجز الضمان ${offer.escrowSilver} فضة — التنفيذ\nثم الدفع، لا دفع قبل التسليم`,
     state: {
       ...state, citizens, ...treasury,
       citizenWealth: citizens.reduce((a, c) => a + Math.floor(c.wealth), 0),
@@ -219,10 +219,10 @@ export function deliverSupplyContract(state: GameState, contractId: string): Con
   if (contract.kind === 'labor_shift') {
     const ad = state.privateAds.find((a) => a.id === contract.adId);
     if (!ad || ad.filledBy !== contract.workerCitizenId) {
-      return fail(state, 'المقعد لم يعد ممتلئًا بالعامل نفسه — التسوية\nستكون إخلالًا/ردًا لا علاوة');
+      return fail(state, 'المقعد لم يعد ممتلئًا بالعامل نفسه — الحساب\nهيبقى إخلالًا/ردًا لا علاوة');
     }
     return {
-      ok: true, toastAr: 'المقعد ما زال ممتلئًا بالعامل — جاهز لتسوية العلاوة',
+      ok: true, toastAr: 'المقعد ما زال ممتلئًا بالعامل — جاهز لدفع العلاوة',
       state: { ...state, supplyContracts: replace(state, { ...contract, deliveredQuantity: 1, status: 'delivered' }) },
     };
   }
@@ -248,7 +248,7 @@ export function deliverSupplyContract(state: GameState, contractId: string): Con
   const deliveredQuantity = contract.deliveredQuantity + moved;
   return {
     ok: true,
-    toastAr: `نُفّذ التسليم ${moved}/${contract.quantity}\n${supplyResourceNameAr(contract.resource)} — التسوية تحرر الضمان\nمرة واحدة`,
+    toastAr: `نُفّذ التسليم ${moved}/${contract.quantity}\n${supplyResourceNameAr(contract.resource)} — الدفع يحرر الضمان\nمرة واحدة`,
     state: {
       ...state, warehouse, chains: { ...state.chains, stores },
       supplyContracts: replace(state, {

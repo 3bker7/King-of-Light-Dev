@@ -6267,7 +6267,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const { phase } = this.resolveAgentSchedule(heir);
         if (phase === 'sleep') continue;
         const off = offsets[staged];
-        heir.gatheringText = `يحضر تسوية تركة ${estate.name}`;
+        heir.gatheringText = `يحضر تقسيم تركة ${estate.name}`;
         heir.state = 'GATHERING';
         heir.stateTimer = 0;
         heir.activeBreakSpot = null;
@@ -7385,7 +7385,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           destinationAr = 'يتلقى العلاج داخل العيادة';
           break;
         case 'GATHERING':
-          destinationAr = a.gatheringText ?? 'يحضر تسوية تركة قريب';
+          destinationAr = a.gatheringText ?? 'يحضر تقسيم تركة قريب';
           break;
         case 'ENTERING_BUILDING': {
           // Mega-audit Tier 1 (V1): a patient stepping into the clinic
