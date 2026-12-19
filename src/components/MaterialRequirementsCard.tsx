@@ -68,8 +68,8 @@ export function MaterialRequirementsCard({
   // the explanation wall is folded behind «تفاصيل الخامات», closed
   // by default, never deleted.
   const honestyCard = (
-    <details className="rounded-xl border border-[#C9962E]/60 bg-[#FBF3DF] px-2.5 py-1.5">
-      <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">
+    <details data-ui="material-panel" className="game-panel px-2.5 py-1.5">
+      <summary className="min-h-11 flex items-center cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">
         تفاصيل الخامات
       </summary>
       <div className="mt-1.5 space-y-1">
@@ -111,7 +111,7 @@ export function MaterialRequirementsCard({
                   e.stopPropagation();
                   setPicked(isPicked ? null : res);
                 }}
-                className={`inline-flex items-center gap-1 px-2 py-1.5 min-h-[32px] rounded-md border text-[11px] font-extrabold tabular-nums-latin active:scale-95 transition-transform ${
+                className={`inline-flex items-center gap-1 px-2 py-1.5 min-h-[44px] rounded-md border text-[11px] font-extrabold tabular-nums-latin active:scale-95 transition-transform ${
                   isPicked
                     ? 'bg-[#14524A] border-[#14524A] text-white ring-2 ring-[#C9962E]'
                     : 'border-[#E3D3AC] bg-[#FDF8EC] text-[#6F5C43]'
@@ -191,7 +191,7 @@ export function MaterialRequirementsCard({
                 e.stopPropagation();
                 setPicked(isPicked ? null : res);
               }}
-              className={`inline-flex items-center gap-1 px-2 py-1.5 min-h-[32px] rounded-md border text-[11px] font-extrabold tabular-nums-latin active:scale-95 transition-transform ${
+              className={`inline-flex items-center gap-1 px-2 py-1.5 min-h-[44px] rounded-md border text-[11px] font-extrabold tabular-nums-latin active:scale-95 transition-transform ${
                 isPicked
                   ? 'bg-[#14524A] border-[#14524A] text-white ring-2 ring-[#C9962E]'
                   : covered
@@ -276,7 +276,7 @@ export function MaterialRequirementsCard({
                 </span>
                 <button type="button" aria-label="إلغاء الطلب واسترداد الضمان"
                   onClick={(e) => { e.stopPropagation(); onCancelMaterialRequest?.(r.id); }}
-                  className="inline-flex items-center gap-0.5 rounded-md bg-white/70 px-1.5 py-1 text-[10px] font-extrabold text-[#9E2A1F]">
+                  className="min-h-11 inline-flex items-center gap-0.5 rounded-xl bg-white/70 px-2 py-1 text-[10px] font-extrabold text-[#9E2A1F]">
                   <X className="w-3 h-3" /> إلغاء
                 </button>
               </div>
@@ -295,7 +295,7 @@ export function MaterialRequirementsCard({
                 e.stopPropagation();
                 onBuyMaterials(missingItems);
               }}
-              className="w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-50 text-white text-[11px] font-extrabold flex items-center justify-between gap-1.5 transition-colors"
+              className="min-h-11 w-full py-1.5 px-2 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-50 text-white text-[11px] font-extrabold flex items-center justify-between gap-1.5 transition-colors"
             >
               <span className="flex items-center gap-1 min-w-0 truncate">
                 <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-[#F2CA6B]" />
@@ -315,7 +315,7 @@ export function MaterialRequirementsCard({
                 e.stopPropagation();
                 onBuildProducer(firstMissing);
               }}
-              className="w-full py-1.5 px-2 rounded-lg bg-[#EFE0BC] hover:bg-[#E5CF9D] border border-[#D4B878] text-[#2B2118] text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors"
+              className="min-h-11 w-full py-1.5 px-2 rounded-xl bg-[#EFE0BC] hover:bg-[#E5CF9D] border border-[#D4B878] text-[#2B2118] text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors"
             >
               <Hammer className="w-3.5 h-3.5 shrink-0 text-[#8A5F12]" />
               <span>جهّز بناء منتج الناقص</span>
