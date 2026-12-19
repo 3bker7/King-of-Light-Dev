@@ -2981,3 +2981,9 @@ text was 11px in 142 places — now text-xs (12px). Guard
 v31221 3 FAIL before, 4/4 after incl. 60 ticks; honest-text
 green. Build green V3.1221, manifest 422 digest 5329ebf8.
 No economy/Firebase/public change. Retest owed.
+
+V3.1222 (palace offices readable text): palace offices
+player text was 11px in 117 places — now text-xs (12px).
+Guard v31222 3 FAIL before, 4/4 after incl. 60 ticks;
+honest-text green. Build green V3.1222, manifest 422 digest
+e383ee14. No economy/Firebase/public change. Retest owed.
