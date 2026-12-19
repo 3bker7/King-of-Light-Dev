@@ -2659,3 +2659,9 @@ Guard v31176 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1176,
 manifest 422 digest 92cb6d3d. No economy/Firebase/
 public change. Retest owed.
+
+V3.1177 (palace-offices): palace office chips and labels were 10px -> 11px.
+Guard v31177 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1177,
+manifest 422 digest c338b67b. No economy/Firebase/
+public change. Retest owed.

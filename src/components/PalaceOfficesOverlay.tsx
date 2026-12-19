@@ -319,7 +319,7 @@ function PossessionsPanel({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-extrabold text-[#2B2118]">{pkg.nameAr}</span>
-                <span className="px-1.5 py-0.5 rounded-md bg-[#E0EFEF] border border-[#8EC5C0] text-[#14524A] text-[10px] font-extrabold">
+                <span className="px-1.5 py-0.5 rounded-md bg-[#E0EFEF] border border-[#8EC5C0] text-[#14524A] text-[11px] font-extrabold">
                   {fullyApplied
                     ? 'مفعّلة كاملة'
                     : isKingdomPackage
@@ -810,16 +810,16 @@ export function PalaceOfficesOverlay({
                                 ({age} سنة)
                               </span>
                             </div>
-                            <div className="text-[10px] font-bold text-[#6F5C43]">
+                            <div className="text-[11px] font-bold text-[#6F5C43]">
                               الأبرز: {ATTR_LABELS_AR[cv.topAttribute]} (
                               {c.attrs[cv.topAttribute]})
                             </div>
                           </div>
                           <div className="text-left shrink-0">
-                            <div className="text-[10px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+                            <div className="text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
                               انتظار {cv.waitingMonths} شهر
                             </div>
-                            <div className="text-[10px] font-bold text-[#14524A]">
+                            <div className="text-[11px] font-bold text-[#14524A]">
                               يبحث عن عمل
                             </div>
                           </div>
@@ -911,7 +911,7 @@ export function PalaceOfficesOverlay({
                           <span className="font-bold text-[#2B2118] truncate">
                             {STRINGS.themes[line.themeId].name}
                           </span>
-                          <span className="text-[10px] font-bold text-[#6F5C43] text-left shrink-0">
+                          <span className="text-[11px] font-bold text-[#6F5C43] text-left shrink-0">
                             <span className="text-[11px] font-extrabold text-[#14524A] tabular-nums-latin">
                               الأجر {wage}
                               {line.factor !== 1
@@ -959,7 +959,7 @@ export function PalaceOfficesOverlay({
                             <div className="font-extrabold text-[#2B2118] truncate">
                               {STRINGS.themes[ad.themeId].name}
                             </div>
-                            <div className="text-[10px] font-bold text-[#6F5C43] truncate">
+                            <div className="text-[11px] font-bold text-[#6F5C43] truncate">
                               المالك: {owner?.name ?? 'مواطن'} · الأجر:{' '}
                               <span className="tabular-nums-latin text-[#8A5F12]">
                                 {ad.wage} ذهب
@@ -967,11 +967,11 @@ export function PalaceOfficesOverlay({
                             </div>
                           </div>
                           {worker ? (
-                            <span className="px-2 py-0.5 rounded-md bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[10px] font-extrabold shrink-0">
+                            <span className="px-2 py-0.5 rounded-md bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[11px] font-extrabold shrink-0">
                               {worker.name}
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-md bg-[#F8E7C1] border border-[#E2BA64] text-[#8A5F12] text-[10px] font-extrabold shrink-0">
+                            <span className="px-2 py-0.5 rounded-md bg-[#F8E7C1] border border-[#E2BA64] text-[#8A5F12] text-[11px] font-extrabold shrink-0">
                               شاغرة
                             </span>
                           )}
@@ -1003,7 +1003,7 @@ export function PalaceOfficesOverlay({
                       <FileText className="w-4 h-4 shrink-0" />
                       <span>برقية مكتب الإسكان</span>
                     </div>
-                    <span className="text-[10px] font-bold text-[#8A5F12] tabular-nums-latin">
+                    <span className="text-[11px] font-bold text-[#8A5F12] tabular-nums-latin">
                       شهر {latestHousingFax.month}
                     </span>
                   </div>
@@ -1067,7 +1067,7 @@ export function PalaceOfficesOverlay({
                               ? `${item.applicantName} و${item.spouseName}`
                               : item.applicantName}
                           </div>
-                          <div className="text-[10px] font-bold text-[#6F5C43]">
+                          <div className="text-[11px] font-bold text-[#6F5C43]">
                             انتظار {item.waitingMonths} شهر
                             {item.employed ? ' · يعمل' : ''}
                             {item.married ? ' · متزوج' : ''}
@@ -1075,7 +1075,7 @@ export function PalaceOfficesOverlay({
                               ? ` · ${item.children} أبناء`
                               : ''}
                           </div>
-                          <div className="text-[10px] font-bold text-[#8A3B12] leading-relaxed">
+                          <div className="text-[11px] font-bold text-[#8A3B12] leading-relaxed">
                             سبب الانتظار: {item.waitingReasonAr}
                           </div>
                         </div>
@@ -1143,7 +1143,7 @@ export function PalaceOfficesOverlay({
                         <span className="font-bold text-[#2B2118]">
                           {rec.textAr}
                         </span>
-                        <span className="text-[10px] font-extrabold text-[#8A5F12] shrink-0 tabular-nums-latin">
+                        <span className="text-[11px] font-extrabold text-[#8A5F12] shrink-0 tabular-nums-latin">
                           شهر {rec.month}
                         </span>
                       </div>
@@ -1179,7 +1179,7 @@ export function PalaceOfficesOverlay({
                       >
                         <div className="space-y-0.5 min-w-0">
                           <span
-                            className={`inline-block px-1.5 py-0.5 rounded border text-[10px] font-extrabold ${meta.cls}`}
+                            className={`inline-block px-1.5 py-0.5 rounded border text-[11px] font-extrabold ${meta.cls}`}
                           >
                             {meta.label}
                           </span>
@@ -1187,7 +1187,7 @@ export function PalaceOfficesOverlay({
                             {rec.textAr}
                           </div>
                         </div>
-                        <span className="text-[10px] font-extrabold text-[#6F5C43] shrink-0 tabular-nums-latin">
+                        <span className="text-[11px] font-extrabold text-[#6F5C43] shrink-0 tabular-nums-latin">
                           شهر {rec.month}
                         </span>
                       </div>
@@ -1206,7 +1206,7 @@ export function PalaceOfficesOverlay({
                     <div className="font-extrabold text-[#2B2118]">
                       سياسة الحدود والسفر
                     </div>
-                    <div className="text-[10px] font-bold text-[#6F5C43]">
+                    <div className="text-[11px] font-bold text-[#6F5C43]">
                       رسوم التأشيرة {VISA_FEE_GOLD} ذهب يدفعها المسافر لقصر العالم (حتى 3 شهرياً)
                     </div>
                   </div>
@@ -1260,7 +1260,7 @@ export function PalaceOfficesOverlay({
                             <div className="font-extrabold text-[#2B2118] truncate">
                               {c?.name ?? `مواطن #${app.citizenId}`}
                             </div>
-                            <div className="text-[10px] font-bold text-[#6F5C43]">
+                            <div className="text-[11px] font-bold text-[#6F5C43]">
                               {app.reasonAr} · الثروة:{' '}
                               <span className="tabular-nums-latin">
                                 {c?.wealth ?? 0}
@@ -1268,7 +1268,7 @@ export function PalaceOfficesOverlay({
                               ذهب
                             </div>
                           </div>
-                          <span className="px-2 py-0.5 rounded-md bg-[#E0EFEF] border border-[#8EC5C0] text-[#14524A] text-[10px] font-extrabold shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-[#E0EFEF] border border-[#8EC5C0] text-[#14524A] text-[11px] font-extrabold shrink-0">
                             إلى {app.toKingdomNameAr}
                           </span>
                         </div>
@@ -1302,14 +1302,14 @@ export function PalaceOfficesOverlay({
                           <div className="font-extrabold text-[#2B2118] truncate">
                             {rec.citizenName}
                           </div>
-                          <div className="text-[10px] font-bold text-[#6F5C43]">
+                          <div className="text-[11px] font-bold text-[#6F5C43]">
                             {rec.direction === 'out'
                               ? `غادر إلى ${rec.toKingdomNameAr ?? 'مملكة أخرى'}`
                               : `وصل من ${rec.toKingdomNameAr ?? 'مملكة أخرى'}`}
                           </div>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded border text-[10px] font-extrabold shrink-0 tabular-nums-latin ${
+                          className={`px-2 py-0.5 rounded border text-[11px] font-extrabold shrink-0 tabular-nums-latin ${
                             rec.direction === 'in'
                               ? 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]'
                               : 'bg-[#F8E7C1] border-[#E2BA64] text-[#8A5F12]'
@@ -1351,13 +1351,13 @@ export function PalaceOfficesOverlay({
                     key={f.id}
                     type="button"
                     onClick={() => { setPeopleFilter(f.id); setPeoplePage(0); }}
-                    className={`min-h-11 px-2 py-1 rounded-lg border text-[10px] font-extrabold ${peopleFilter === f.id ? 'bg-[#14524A] text-white border-[#14524A]' : 'bg-[#F7EED8] text-[#4F3F2B] border-[#E7D8B4]'}`}
+                    className={`min-h-11 px-2 py-1 rounded-lg border text-[11px] font-extrabold ${peopleFilter === f.id ? 'bg-[#14524A] text-white border-[#14524A]' : 'bg-[#F7EED8] text-[#4F3F2B] border-[#E7D8B4]'}`}
                   >
                     {f.labelAr}
                   </button>
                 ))}
               </div>
-              <p className="min-h-11 text-[10px] font-extrabold text-[#6F5C43] tabular-nums-latin">
+              <p className="min-h-11 text-[11px] font-extrabold text-[#6F5C43] tabular-nums-latin">
                 {peopleHouse.rangeAr}
               </p>
               <div className="space-y-1">
@@ -1381,7 +1381,7 @@ export function PalaceOfficesOverlay({
                             ({age} سنة)
                           </span>
                         </div>
-                        <div className="text-[10px] font-bold text-[#6F5C43]">
+                        <div className="text-[11px] font-bold text-[#6F5C43]">
                           {statusLabel} · أسرة #{c.householdId}
                           {citizenHousingLabelAr(c, state.cubes) === 'عنده سكن'
                             ? ''
@@ -1399,11 +1399,11 @@ export function PalaceOfficesOverlay({
                             {opinionBandAr(c.opinionOfKing)}
                           </span>
                         </div>
-                        <div className="text-[10px] font-extrabold text-[#14524A] whitespace-pre-line">
+                        <div className="text-[11px] font-extrabold text-[#14524A] whitespace-pre-line">
                           {row.ownershipAr}
                         </div>
                         {hasDeceasedFamily && (
-                          <div className="text-[10px] font-bold text-[#7A6B58]">
+                          <div className="text-[11px] font-bold text-[#7A6B58]">
                             {/* V3.852: each deceased relative its own
                                 short line (joined line reached 12 words). */}
                             {deceasedParents.map((p, i) => (
@@ -1585,16 +1585,16 @@ export function PalaceOfficesOverlay({
                                 ({rec.ageAtDeath} سنة)
                               </span>
                             </div>
-                            <span className="px-2 py-0.5 rounded border bg-[#ECE7DD] border-[#B9AE9A] text-[#4F4336] text-[10px] font-extrabold shrink-0">
+                            <span className="px-2 py-0.5 rounded border bg-[#ECE7DD] border-[#B9AE9A] text-[#4F4336] text-[11px] font-extrabold shrink-0">
                               {DEATH_CAUSE_LABELS_AR[rec.cause]}
                             </span>
                           </div>
-                          <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                          <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
                             الولادة: {formatGameMonthAr(rec.birthMonth)} · الوفاة:{' '}
                             {formatGameMonthAr(rec.deathMonth)}
                             {lastJobLabel ? ` · آخر عمل: ${lastJobLabel}` : ''}
                           </div>
-                          <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                          <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
                             {recordedOriginLineAr(rec.origin, rec.birthMonth)}
                             {rec.deathDetailAr
                               ? ` · المرض: ${rec.deathDetailAr}`
@@ -1602,14 +1602,14 @@ export function PalaceOfficesOverlay({
                           </div>
                           {estate ? (
                             <div className="space-y-0.5">
-                              <div className="text-[10px] font-extrabold text-[#14524A] tabular-nums-latin">
+                              <div className="text-[11px] font-extrabold text-[#14524A] tabular-nums-latin">
                                 سُوّيت التركة ({estate.goldTotal} ذهب) في {formatGameMonthAr(estate.settledMonth)}:
                               </div>
                               {formatEstateDistributionAr(estate, heirNameOf).map(
                                 (line, lineIndex) => (
                                   <div
                                     key={`${lineIndex}-${line}`}
-                                    className="text-[10px] font-bold text-[#7D5A1B] tabular-nums-latin"
+                                    className="text-[11px] font-bold text-[#7D5A1B] tabular-nums-latin"
                                   >
                                     {line}
                                   </div>
@@ -1618,13 +1618,13 @@ export function PalaceOfficesOverlay({
                             </div>
                           ) : (
                             estateLine && (
-                              <div className="text-[10px] font-extrabold text-[#7D5A1B] tabular-nums-latin">
+                              <div className="text-[11px] font-extrabold text-[#7D5A1B] tabular-nums-latin">
                                 {estateLine}
                               </div>
                             )
                           )}
                           {grave && (
-                            <div className="text-[10px] font-bold text-[#5E5142] tabular-nums-latin whitespace-pre-line">
+                            <div className="text-[11px] font-bold text-[#5E5142] tabular-nums-latin whitespace-pre-line">
                               {grave.cubeId !== null
                                 ? `مدفون في المقبرة — قبر رقم ${(grave.slot ?? 0) + 1}${grave.visits > 0 ? ` ·\nزاره أهله ${grave.visits} مرة` : ''}`
                                 : 'بانتظار قطعة مقبرة للدفن'}
@@ -1641,7 +1641,7 @@ export function PalaceOfficesOverlay({
                                     prev === rec.citizenId ? null : rec.citizenId
                                   )
                                 }
-                                className="min-h-11 px-2 py-0.5 rounded-md bg-[#EFE6D2] border border-[#C9BEA9] text-[10px] font-extrabold text-[#6F5528]"
+                                className="min-h-11 px-2 py-0.5 rounded-md bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
                               >
                                 {lifeBookFor === rec.citizenId
                                   ? 'إغلاق كتاب حياته'
@@ -1657,7 +1657,7 @@ export function PalaceOfficesOverlay({
                                     ).map((axis) => (
                                       <span
                                         key={axis}
-                                        className="px-1.5 py-0.5 rounded bg-[#F4E7C8] border border-[#DFC996] text-[10px] font-extrabold text-[#4F3F2B]"
+                                        className="px-1.5 py-0.5 rounded bg-[#F4E7C8] border border-[#DFC996] text-[11px] font-extrabold text-[#4F3F2B]"
                                       >
                                         {
                                           TRAIT_LABELS_AR[axis][
@@ -1671,31 +1671,31 @@ export function PalaceOfficesOverlay({
                                   </div>
                                   {rec.lifeSummary.topMemories.length > 0 ? (
                                     <div className="space-y-0.5">
-                                      <div className="text-[10px] font-extrabold text-[#14524A]">
+                                      <div className="text-[11px] font-extrabold text-[#14524A]">
                                         أبرز ما عاشه:
                                       </div>
                                       {rec.lifeSummary.topMemories.map((m) => (
                                         <div
                                           key={`${m.kind}-${m.month}`}
-                                          className="text-[10px] font-bold text-[#4F3F2B] tabular-nums-latin"
+                                          className="text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin"
                                         >
                                           • {m.textAr} ({formatGameMonthAr(m.month)})
                                         </div>
                                       ))}
                                     </div>
                                   ) : (
-                                    <div className="text-[10px] font-bold text-[#7A6B58]">
+                                    <div className="text-[11px] font-bold text-[#7A6B58]">
                                       لا ذكريات مسجلة في حياته
                                     </div>
                                   )}
                                   {rec.lifeSummary.classHistory.length > 0 && (
-                                    <div className="text-[10px] font-bold text-[#4F3F2B] tabular-nums-latin">
+                                    <div className="text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin">
                                       {classJourneyLinesAr(rec.lifeSummary.classHistory).map((line, i) => (
                                         <span key={i} className="block">{line}</span>
                                       ))}
                                     </div>
                                   )}
-                                  <div className="text-[10px] font-bold text-[#4F3F2B] tabular-nums-latin">
+                                  <div className="text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin">
                                     {rec.lifeSummary.finalClass
                                       ? `مات وهو في طبقة: ${CLASS_LABELS_AR[rec.lifeSummary.finalClass]} · `
                                       : ''}
@@ -1760,16 +1760,16 @@ export function PalaceOfficesOverlay({
                                   ({rec.ageAtDeparture} سنة)
                                 </span>
                               </div>
-                              <span className="px-2 py-0.5 rounded border bg-[#ECE7DD] border-[#B9AE9A] text-[#4F4336] text-[10px] font-extrabold shrink-0">
+                              <span className="px-2 py-0.5 rounded border bg-[#ECE7DD] border-[#B9AE9A] text-[#4F4336] text-[11px] font-extrabold shrink-0">
                                 {DEPARTURE_REASON_LABELS_AR[rec.reason]}
                               </span>
                             </div>
-                            <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                            <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
                               الولادة: {formatGameMonthAr(rec.birthMonth)} · المغادرة:{' '}
                               {formatGameMonthAr(rec.departureMonth)}
                               {lastJobLabel ? ` · آخر عمل: ${lastJobLabel}` : ''}
                             </div>
-                            <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                            <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
                               {recordedOriginLineAr(rec.origin, rec.birthMonth)}
                             </div>
                           </div>
