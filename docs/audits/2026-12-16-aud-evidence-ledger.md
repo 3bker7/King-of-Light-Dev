@@ -3346,3 +3346,8 @@ day/gold one meta line, salary text and help toggle share one
 row with 44px target. First step stays first, kingdom state
 stays folded. Guard v31292 6 FAIL before, 9/9 after incl.
 60 ticks; honest-text 36/36. No economy/Firebase/public.
+
+V3.1293 eat/watch animation: restaurant/cafe/theater breaks fell
+through to idle sway statues. Eat pose hand-to-mouth in turns,
+watch pose lean/turn/clap. Guard v31293 9 FAIL before, 11/11
+after incl. 60 ticks; honest-text green. No economy/Firebase/public.

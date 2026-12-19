@@ -7768,6 +7768,26 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.bodyPivot.rotation.x = buyPose.bodyX + a.stoop;
             a.bodyPivot.rotation.z = buyPose.bodyZ;
           } else if (
+            a.state === 'ON_BREAK' && a.group.visible && !a.insideBuilding &&
+            (a.activeBreakSpot?.themeId === 'restaurant' ||
+              a.activeBreakSpot?.themeId === 'cafe' ||
+              a.activeBreakSpot?.themeId === 'theater')
+          ) {
+            // V3.1293: eating and watching are actions — these
+            // venues fell through to the idle sway as statues.
+            const watching = a.activeBreakSpot?.themeId === 'theater';
+            a.workPhase += dt * (watching ? 3.0 : 2.6);
+            const venuePose = watching
+              ? actionPose('watch', a.workPhase + a.id)
+              : actionPose('eat', a.workPhase + a.id);
+            a.limbs.armL.rotation.x = venuePose.armL;
+            a.limbs.armR.rotation.x = venuePose.armR;
+            a.limbs.legL.rotation.x = venuePose.legL;
+            a.limbs.legR.rotation.x = venuePose.legR;
+            a.bodyPivot.rotation.x = venuePose.bodyX + a.stoop;
+            a.bodyPivot.rotation.z = venuePose.bodyZ;
+            a.bodyPivot.position.y = venuePose.bob;
+          } else if (
             a.conversationPartnerId !== null &&
             a.group.visible && !a.insideBuilding
           ) {
@@ -7826,6 +7846,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             (a.state === 'ON_BREAK' &&
               (a.activeBreakSpot?.themeId === 'shop' ||
                 a.activeBreakSpot?.themeId === 'grand_market' ||
+                a.activeBreakSpot?.themeId === 'restaurant' ||
+                a.activeBreakSpot?.themeId === 'cafe' ||
+                a.activeBreakSpot?.themeId === 'theater' ||
                 a.activeBreakSpot?.themeId === 'garden' ||
                 a.activeBreakSpot?.themeId === 'palace')) ||
             a.state === 'PLAYING' || a.state === 'WAITING' ||

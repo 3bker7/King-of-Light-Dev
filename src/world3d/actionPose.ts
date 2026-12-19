@@ -18,6 +18,8 @@ export type CitizenAction =
   | 'tend' // generic attentive work (manager/police/doctor...)
   | 'talk' // conversation gestures (V3.1289)
   | 'play' // child hopping, reaching and stepping (V3.1291)
+  | 'eat' // restaurant/cafe: hand to mouth in turns (V3.1293)
+  | 'watch' // theater: lean, turn, clap (V3.1293)
   | 'rest'; // outdoor rest/wait: weight shift and breathing
 
 export interface ActionPose {
@@ -164,6 +166,36 @@ export function actionPose(action: CitizenAction, phase: number): ActionPose {
         bodyX: 0.1 + hop * 0.14,
         bodyZ: Math.sin(phase * 0.85) * 0.09,
         bob: hop * 0.055,
+      };
+    }
+    case 'eat': {
+      // At a table: right hand scoops and lifts to the mouth,
+      // left hand steadies the plate and tears bread in turns,
+      // torso leans in with each bite. Never a statue dining.
+      const bite = Math.max(0, Math.sin(phase));
+      const tear = Math.max(0, Math.sin(phase + Math.PI));
+      return {
+        armR: -0.45 - bite * 1.05,
+        armL: -0.5 - tear * 0.55,
+        legL: 0.1, legR: -0.08,
+        bodyX: 0.16 + bite * 0.2,
+        bodyZ: Math.sin(phase * 0.5) * 0.04,
+        bob: bite * 0.008,
+      };
+    }
+    case 'watch': {
+      // Watching a show: leans toward the stage, turns with the
+      // act, hands rise and clap in bursts, small excited bob.
+      const clap = Math.max(0, Math.sin(phase * 2.2)) *
+        (0.5 + 0.5 * Math.sin(phase * 0.45));
+      return {
+        armR: -0.35 - clap * 0.85,
+        armL: -0.35 - Math.max(0, Math.sin(phase * 2.2 + 0.5)) * 0.8 *
+          (0.5 + 0.5 * Math.sin(phase * 0.45)),
+        legL: 0.1, legR: -0.08,
+        bodyX: 0.1 + clap * 0.12,
+        bodyZ: Math.sin(phase * 0.7) * 0.09,
+        bob: clap * 0.03,
       };
     }
     case 'rest': {
