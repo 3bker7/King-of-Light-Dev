@@ -3285,3 +3285,8 @@ wording; current advisor face declares queue + oldest wait +
 «بلا معاد مضمون» and recommends building houses, each segment
 under 12 words. Guard v31281 3 FAIL before, 7/7 after incl.
 60 ticks; v31008 green. No economy/Firebase/public.
+
+V3.1282 clinic/land version pin: v31002 failed only its exact
+version pin; 18 face/logic checks passed. Pin numeric >= 1002.
+Guard v31282 3 FAIL before, 4/4 after incl. 60 ticks; v31002
+green. No economy/Firebase/public.

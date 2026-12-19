@@ -143,6 +143,6 @@ check('new declaration lines under 12 words',
   words('اللي في الطريق مش على الرف') < 12 &&
   words('ومش وصول مضمون بتاريخ') < 12);
 
-check('version is V3.1002', GAME_VERSION === 'V3.1002', GAME_VERSION);
+check('version at least V3.1002', Number(GAME_VERSION.split('.')[1]) >= 1002, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);
