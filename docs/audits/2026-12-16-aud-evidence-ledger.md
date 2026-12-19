@@ -2177,3 +2177,5 @@ release gate 422 files. No economy/Firebase/public change.
 Owner screenshot and Instinct live retest owed.
 
 V3.1087 (real satisfaction): no artificial floor of 1 when basics absent (personal + kingdom cap), citizen card includes same taxMoodDelta as kingdom mean, build hint under 12 words no Escape. Guard v31087 6 fail before, 8/8 after incl. 60 ticks; honest-text/v31077 green. Build green V3.1087. No economy numbers/Firebase/public change. Owner device retest owed.
+
+V3.1088 (game-feel menus slice 10, building card): game-panel, game-hero header/medallion, close 40px, action 44px. Guard v31088 5 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1088, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.

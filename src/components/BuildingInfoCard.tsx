@@ -73,17 +73,17 @@ export function BuildingInfoCard({
         aria-modal="true"
         aria-label={`معلومات عن ${info.name}`}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[340px] max-h-[85dvh] parchment-panel border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        data-ui="building-panel" className="game-panel w-full max-w-[340px] max-h-[85dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-3 py-2.5 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0">
-          <div className="flex items-center gap-2 text-[#2B2118] min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#14524A]/10 text-[#14524A] flex items-center justify-center shrink-0">
+        <div data-ui="building-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2.5 shrink-0">
+          <div className="flex items-center gap-2 text-white min-w-0">
+            <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0">
               <ThemeIcon themeId={themeId} className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-extrabold truncate">{info.name}</h2>
-              <p className="text-[10px] font-bold text-[#6F5C43]">
+              <p className="text-[10px] font-bold text-white/85">
                 {STRINGS.footprint[info.footprint]} ·{' '}
                 {info.unlockLevel === 1 ? 'المستوى 1' : 'المستوى 2'}
                 {info.rockyOnly ? ' · أرض صخرية فقط' : ''}
@@ -94,7 +94,7 @@ export function BuildingInfoCard({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors shrink-0"
+            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -243,7 +243,7 @@ export function BuildingInfoCard({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold hover:bg-[#1B685E] transition-colors"
+            className="w-full min-h-11 py-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold hover:bg-[#1B685E] transition-colors"
           >
             فهمت — إغلاق
           </button>
