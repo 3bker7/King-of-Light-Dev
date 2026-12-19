@@ -118,7 +118,7 @@ const claimed = openGoalCards(
   { ...fresh, collectedWeek: 2000, claimed: [`collect-week:${weekKey}`] },
   0, now, 0,
 ).find((c) => c.period === 'weekly')!;
-ok(claimed.claimed && claimed.statusAr.includes('تمت المكافأة'),
+ok(claimed.claimed && claimed.statusAr.includes('مسجلة مستلمة في حفظك'),
   'claimed status plain');
 
 console.log(`v3236 plain goals: ${pass} passed, ${fail} failed`);

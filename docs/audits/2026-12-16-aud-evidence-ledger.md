@@ -1848,3 +1848,22 @@ number; and the level-details lines in Objectives lost
 their line breaks (no whitespace-pre-line) — now preserved.
 Guard v31043 (5 fail before incl. version stamp, green after
 18/18). No economy numbers changed, no Firebase publishing.
+
+V3.1044 (AUD-11): claim-record/central-capacity +
+advisor/alert-press/visit claims re-verified by execution —
+claim record lives in the player's save on their device, not
+an official anti-tamper proof; central capacity stays 3000
+per good with three warehouses built; advisor/alert press
+only routes (arm labels say «جهّز») and does not build, pay,
+hire or fix; visit movement is display only, not a live
+broadcast, and presence «حاضر الآن» only inside its bounded
+window (stale presence reads last published picture). Face
+defects fixed: invite-code claimed line, alliance/invest
+card lines and every «تمت المكافأة» claimed status stated
+absolute receipt / no-loss without the save constraint — now
+«مسجلة مستلمة في حفظك» / «تراكمي في حفظك — مرة واحدة
+بس»; and warehouse/shop capacity lines showed their kg/litre
+capacity without the central limit beside it — now declare
+«ما بيرفعش سعة المركزي 3000 لكل خامة». Guard v31044 (4 fail
+before, green after 15/15). No economy numbers changed, no
+Firebase publishing.

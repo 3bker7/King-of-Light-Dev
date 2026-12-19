@@ -115,7 +115,7 @@ export function inviteCodeVerificationRewardView(input: {
     linesAr.push('كودك غير ظاهر الآن — لا رقم ترسله.');
   }
   if (codeClaimed) {
-    linesAr.push('كود صديق: جائزته استُلمت — مرة واحدة، الصندوق مقفول.');
+    linesAr.push('كود صديق: جائزته مسجلة مستلمة في حفظك، الصندوق مقفول.');
   } else if (codeReady) {
     linesAr.push('كود صديق: الجائزة جاهزة — اضغط «استلم الجائزة».');
     linesAr.push('لا صرف تلقائي.');

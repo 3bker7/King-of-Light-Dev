@@ -97,7 +97,7 @@ check('compound monthly shows both requirement bars',
   && month35.percent === 50);
 const login = cards.find((c) => c.id.startsWith('login'))!;
 check('claimed card full bar + reward arrived status',
-  login.percent === 100 && login.statusAr.includes('تمت المكافأة'));
+  login.percent === 100 && login.statusAr.includes('مسجلة مستلمة في حفظك'));
 check('daily cards are exactly the selected 20',
   cards.filter((c) => c.period === 'daily').length === 20);
 

@@ -956,7 +956,7 @@ export function openGoalCards(
       rewardAr: chips.map((c) => c.labelAr).join(' و'),
       claimed, optional, percent, remaining,
       ready, claimIds: ready ? [id] : [],
-      statusAr: claimed ? 'تمت المكافأة ✓'
+      statusAr: claimed ? 'مسجلة مستلمة في حفظك ✓'
         : ready ? 'اكتمل. اضغط استلم الجائزة.'
         : percent === null ? 'اختياري. يبدأ مع لعبك اليوم.'
         : percent >= 100 ? 'اكتمل. اضغط استلم الجائزة.'
@@ -1028,17 +1028,17 @@ export function openGoalCards(
     card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', weekCollected, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
     card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة', 'شهري — بيتصفّر آخر الشهر · الدخول مسجل على جهازك'),
     card(`employ:${M}`, 'monthly', `شغّل ${monthEmploymentTarget} مواطن`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
-    card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
+    card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي في حفظك — مرة واحدة بس'),
     // Challenge missions: the hard, rare ones — same real claims.
     card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر آخر الشهر · الدخول مسجل على جهازك'),
     card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري — يتصفّر ويضيع آخر الشهر'),
-    card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
+    card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي في حفظك — مرة واحدة بس'),
     { ...card('alliance-once', 'challenge', 'تحالف أكثر من 3 — لسه مش محسوب', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
       id: 'alliance', natureAr: 'اجتماعي منتظر تأكيد — لا يُحسب من السفارات الثنائية', claimed: s.allianceClaimed,
       ready: !s.allianceClaimed && s.ready.includes('alliance'),
       claimIds: !s.allianceClaimed && s.ready.includes('alliance') ? ['alliance'] : [],
       percent: s.allianceClaimed || s.ready.includes('alliance') ? 100 : 0,
-      statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة'
+      statusAr: s.allianceClaimed ? 'مسجلة مستلمة في حفظك — مرة واحدة'
         : s.ready.includes('alliance') ? 'اكتمل. اضغط استلم الجائزة.'
         : 'لا يُحسب: مفيش سجل تحالف جماعي مؤكد بعد.' },
     // V3.364: old invite-friend goal — no new progress; the card
@@ -1056,7 +1056,7 @@ export function openGoalCards(
         percent: s.ready.some((id) => id.startsWith('invite-friend:')) ? 100 : pct(inviteBest, 15),
         statusAr: s.ready.some((id) => id.startsWith('invite-friend:'))
           ? 'اكتمل. اضغط استلم الجائزة.'
-          : 'تمت المكافأة ✓ — نظام قديم انتهى ومفيش تقدم جديد.' }]
+          : 'مسجلة مستلمة في حفظك — نظام قديم انتهى.' }]
       : []),
     // V3.251: the invite-code reward gets its own card while the
     // box is open (or ready/claimed) so «استلم الجائزة» is actually
@@ -1071,7 +1071,7 @@ export function openGoalCards(
           [['diamonds', 3], ['goldFlat', 300], ['coins', 3], ['goldPerCitizen', 3]],
           false, [], 'انتهى وحلّ محله رابط الإحالة عند فتحه'),
           natureAr: 'نظام قديم انتهى — الجاهز قابل للاستلام، المعلق لا',
-          statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
+          statusAr: s.claimed.includes('invite-code') ? 'مسجلة مستلمة في حفظك ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
             : `الكود «${s.inviteCodePending}» على جهازك وغير متأكد — البديل رابط الإحالة عند فتحه.` }]
       : []),

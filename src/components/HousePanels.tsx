@@ -51,6 +51,7 @@ function CapacityLines({ view }: {
           <div>ومش وصول مضمون بتاريخ</div>
         </>
       )}
+      <div>ما بيرفعش سعة المركزي 3000 لكل خامة</div>
       <div>{view.remainingAr}</div>
     </div>
   );
