@@ -150,10 +150,10 @@ const rowWNegGold = rowW - COMPACT_MAX + COMPACT_NEG_MAX;
 check('A5b one-row extremes with NEGATIVE gold extreme still fit 360 with >=12px slack',
   rowWNegGold <= 348,
   `row ${rowWNegGold.toFixed(1)} slack@360 ${(360 - rowWNegGold).toFixed(1)}`);
-check('A6 shipped portrait chip/stock sizing matches the model (chip px-[2px] gap-[3px] min-h-[28px]; stock px-1.5 gap-1 min-h-[36px])',
-  topBar.includes('max-sm:portrait:px-[2px]') &&
+check('A6 shipped portrait chip/stock sizing (V3.1078 icon-first chips px-1.5 gap-[3px] min-h-[32px]; stock px-1.5 gap-1 min-h-[36px])',
+  topBar.includes('max-sm:portrait:px-1.5') &&
   topBar.includes('max-sm:portrait:gap-[3px]') &&
-  topBar.includes('max-sm:portrait:min-h-[28px]') &&
+  topBar.includes('max-sm:portrait:min-h-[32px]') &&
   topBar.includes('max-sm:portrait:px-1.5') &&
   topBar.includes('max-sm:portrait:min-h-[36px]'));
 check('A7 FPS chip hidden only in portrait phones (merged to pill+menu); chip still rendered for landscape/tablet/desktop',

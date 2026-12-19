@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, Clock, Coins, Compass, Crown, Frown, Heart, Lightbulb, MapPin, Meh, MessagesSquare, Navigation, ScrollText, Shirt, Smile, Sparkles, User, Users, Utensils, Wrench, X } from 'lucide-react';
+import { BookOpen, Clock, Coins, Compass, Crown, Droplets, Frown, Heart, Home, Lightbulb, MapPin, Meh, MessagesSquare, Navigation, ScrollText, Shirt, Smile, Sparkles, User, Users, Utensils, Wrench, X } from 'lucide-react';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
 import { explainClassAr } from '../game/classes';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
@@ -439,28 +439,36 @@ export function CitizenCard({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between pb-2 border-b border-[#E3D3AC] panel-sticky-header -mx-3 px-3 -mt-3 pt-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[#14524A]/12 text-[#14524A] flex items-center justify-center shrink-0">
-            <User className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-sm font-extrabold text-[#2B2118] truncate">
-              {citizen.name}
-            </h3>
-            <div className="text-[11px] font-bold text-[#6F5C43]">
-              {citizen.roleLabelAr}
+      <div data-ui="citizen-hero" className="game-hero panel-sticky-header -mx-3 px-3 -mt-3 pt-3 pb-3 text-[#FBF3DF]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-12 h-12 rounded-full bg-[#C9962E] border-2 border-[#F2CA6B] text-[#2B2118] flex items-center justify-center shrink-0 shadow-lg">
+              <User className="w-6 h-6" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base font-black truncate">{citizen.name}</h3>
+              <div className="text-xs font-bold text-[#F2CA6B]">{citizen.roleLabelAr}</div>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-[#FBF3DF] flex items-center justify-center shrink-0"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="إغلاق"
-          className="w-7 h-7 rounded-lg hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors shrink-0"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span data-ui="mood-chip" className="game-chip inline-flex items-center gap-1 bg-[#FBF3DF] px-2.5 py-1 text-xs font-black text-[#14524A]">
+            <MoodIcon className="w-4 h-4" /> مزاجه: {citizen.moodAr}
+          </span>
+          {satisfactionView && (
+            <span className="game-chip inline-flex items-center gap-1 bg-[#C9962E] px-2.5 py-1 text-xs font-black text-[#2B2118]">
+              <Heart className="w-4 h-4" /> رضاه <span className="tabular-nums-latin">{satisfactionView.personalScore}/100</span>
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Live destination */}
@@ -514,23 +522,25 @@ export function CitizenCard({
               {satisfactionView.personalScore} / 100
             </span>
           </div>
+          <div data-ui="need-tiles" className="grid grid-cols-2 gap-1.5">
+            {[
+              { label: 'غذاؤه', value: satisfactionView.foodScore, Icon: Utensils, bar: 'bg-[#7A9A3D]' },
+              { label: 'الماء', value: satisfactionView.waterScore, Icon: Droplets, bar: 'bg-[#2E7FA8]' },
+              { label: 'سكنه', value: satisfactionView.housingScore, Icon: Home, bar: 'bg-[#B46A32]' },
+              { label: 'راحته', value: satisfactionView.entertainmentScore, Icon: Sparkles, bar: 'bg-[#C9962E]' },
+            ].map(({ label, value, Icon, bar }) => (
+              <div key={label} className="rounded-xl bg-white/60 border border-[#E3D3AC] px-2 py-1.5">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-black text-[#4F3F2B]"><Icon className="w-3.5 h-3.5 text-[#14524A]" />{label}</span>
+                  <span className="text-xs font-black tabular-nums-latin text-[#2B2118]">{value}</span>
+                </div>
+                <div className="mt-1 h-2 rounded-full bg-[#E5D5B2] overflow-hidden">
+                  <div data-need-bar className={`h-full rounded-full ${bar}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
           <div className="space-y-0.5 text-[11px]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43]">غذاؤه هو</span>
-              <span className="tabular-nums-latin">{satisfactionView.foodScore}</span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43]">الماء (على مستوى المملكة)</span>
-              <span className="tabular-nums-latin">{satisfactionView.waterScore}</span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43]">سكنه هو</span>
-              <span className="tabular-nums-latin">{satisfactionView.housingScore}</span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43]">ترفيهه وراحته</span>
-              <span className="tabular-nums-latin">{satisfactionView.entertainmentScore}</span>
-            </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">أثر مزاجه ورأيه</span>
               <span className="tabular-nums-latin">{satisfactionView.effectiveFeelingDelta > 0 ? `+${satisfactionView.effectiveFeelingDelta}` : satisfactionView.effectiveFeelingDelta}</span>

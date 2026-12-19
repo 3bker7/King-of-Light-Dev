@@ -217,6 +217,7 @@ export const CURATED = [
   'tests/v31074-age-crossing-work-seat-test.ts',
   'tests/v31076-night-darkness-perf-test.ts',
   'tests/v31077-satisfaction-people-truth-test.ts',
+  'tests/v31078-game-ui-phone-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',

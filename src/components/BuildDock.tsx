@@ -686,7 +686,8 @@ export function BuildDock({
       {isNarrow && (
       <nav
         aria-label={STRINGS.buildDock.title}
-        className="lg:hidden h-[56px] w-full bg-[#0E3A34] border-t border-[#1C5B52] px-2 flex items-center justify-around min-[560px]:justify-center gap-1 min-[560px]:gap-4 shrink-0 z-30"
+        data-ui="bottom-homes"
+        className="lg:hidden h-[64px] w-full bg-[#0E3A34] border-t-2 border-[#C9962E]/60 px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center justify-around min-[560px]:justify-center gap-1 min-[560px]:gap-4 shrink-0 z-30"
       >
         <button
           type="button"
@@ -698,13 +699,13 @@ export function BuildDock({
           data-crown-button="true"
           title={STRINGS.inspector.palaceTitle}
           aria-label={STRINGS.inspector.palaceTitle}
-          className={`relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
+          className={`relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
             kingdomOpen
               ? 'bg-[#C9962E] border-[#F2CA6B] text-[#2B2118]'
               : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]'
           }`}
         >
-          <Crown className="w-5 h-5" />
+          <Crown className="w-5 h-5" /><span className="text-[9px] font-black leading-none">القصر</span>
           {pendingLandRequests > 0 && (
             <span className="absolute -top-1 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C9962E] text-[#2B2118] border border-[#FBF3DF] text-[10px] font-extrabold flex items-center justify-center tabular-nums-latin">
               {pendingLandRequests}
@@ -713,8 +714,8 @@ export function BuildDock({
         </button>
 
         <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
-          className="w-11 h-11 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
-          <Search className="w-5 h-5" />
+          className="w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
+          <Search className="w-5 h-5" /><span className="text-[9px] font-black leading-none">بحث</span>
         </button>
         {CATEGORY_ORDER.map((cat) => {
           const locked = categoryAllLocked(cat);
@@ -735,7 +736,7 @@ export function BuildDock({
                   ? `${STRINGS.categories[cat]} — ${STRINGS.buildDock.level2LockedCat}`
                   : STRINGS.categories[cat]
               }
-              className={`relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
+              className={`relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
                 isOpen
                   ? 'bg-[#FBF3DF] border-[#C9962E] text-[#14524A]'
                   : locked
@@ -743,7 +744,7 @@ export function BuildDock({
                     : 'bg-[#14524A] border-[#1E6259] text-[#FBF3DF]'
               }`}
             >
-              <CategoryIcon category={cat} className="w-5 h-5" />
+              <CategoryIcon category={cat} className="w-5 h-5" /><span className="text-[9px] font-black leading-none">{STRINGS.categories[cat].split(' ')[0]}</span>
               {locked && (
                 <Lock className="w-2.5 h-2.5 absolute bottom-1 left-1 text-[#C9962E]" />
               )}

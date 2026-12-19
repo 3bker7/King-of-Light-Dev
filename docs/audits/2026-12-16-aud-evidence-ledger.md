@@ -2102,3 +2102,17 @@ Guard 11/11 after; v3491 fixture repaired to real house/hotel and
 green; v3512 version compare fixed. No frozen economy numbers
 changed beyond the proven satisfaction defect, no Firebase,
 public untouched. Owner device re-proof owed.
+
+V3.1078 (game-feel phone UI slice 1, owner 2026-12-19 13:22:
+UI/UX and menus bad, improve as a real game): citizen card now
+opens with a teal/gold hero (medallion, name, role, mood chip,
+رضاه chip) and food/water/housing/comfort as 2x2 icon tiles with
+bars instead of dashboard rows; HUD vitals are icon+number on
+portrait (words kept in aria/title and on wider screens, face icon
+visible); bottom homes are labelled (القصر/بحث/غذاء…) at 64px with
+52px targets; inspector sheet taller (62dvh) in shared game-panel
+style. Guard v31078 10 fail before, 11/11 after (incl. 60 ticks);
+header-menus3 A6 pin updated to new chip sizing, rest same as
+baseline (47 pass/12 pre-existing fail). Build green V3.1078,
+release gate 422 files. No economy/Firebase/public change.
+Before = owner screenshot; after screenshot on owner phone owed.

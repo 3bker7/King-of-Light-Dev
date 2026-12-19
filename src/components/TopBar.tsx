@@ -424,7 +424,7 @@ export function TopBar({
         : 'text-[#F27A6E]';
 
   const chipCls =
-    'flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg shrink-0 max-sm:portrait:gap-[3px] max-sm:portrait:px-[2px] max-sm:portrait:min-h-[28px]';
+    'game-chip flex items-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[3px] max-sm:portrait:px-1.5 max-sm:portrait:min-h-[32px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
@@ -445,7 +445,7 @@ export function TopBar({
           phones: header row 1 (with badge + gear); actions below form
           row 2 — defect 2 native portrait composition, see header
           comment. Wide screens: one row, groups in DOM order. */}
-      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1 shrink-0">
+      <div data-ui="hud-vitals" className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1 shrink-0">
         {/* Compact Game Logo (the name lives on the entry screen; on
             phones the mark steps aside so every vital fits the line) */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
@@ -465,8 +465,8 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/80 text-[#F6D377]`}
           title="ذهب الخزينة بس"
         >
-          <ResourceIcon resource="gold" className="w-3.5 h-3.5 text-[#E6B64B] max-sm:portrait:hidden" />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">ذهب</span>
+          <ResourceIcon resource="gold" className="w-4 h-4 text-[#E6B64B]" />
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">ذهب</span>
           <span className="text-xs font-extrabold tabular-nums-latin">
             <span className="max-sm:hidden">{state.gold}</span>
             <span className="sm:hidden">{compactNum(state.gold)}</span>
@@ -481,8 +481,8 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65 text-[#FBF3DF]`}
           title={STRINGS.populationLabel}
         >
-          <Users className="w-3.5 h-3.5 text-[#F2CA6B] max-sm:portrait:hidden" />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">سكان</span>
+          <Users className="w-4 h-4 text-[#F2CA6B]" />
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">سكان</span>
           <span className="text-xs font-bold tabular-nums-latin">
             <span className="max-sm:hidden">{(state.citizens ?? []).length}</span>
             <span className="sm:hidden">{compactNum((state.citizens ?? []).length)}</span>
@@ -497,8 +497,8 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={STRINGS.satisfactionLabel}
         >
-          <SatisfactionIcon className={`w-4 h-4 max-sm:portrait:hidden ${satisfactionColor}`} />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">رضا الناس</span>
+          <SatisfactionIcon className={`w-4 h-4 ${satisfactionColor}`} />
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">رضا الناس</span>
           <span className="text-xs font-extrabold tabular-nums-latin text-[#FBF3DF]">
             {state.satisfaction}
           </span>
@@ -513,8 +513,8 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={`نجوم المملكة: ${stars} — تقييم معروض بس (السمعة ${roundedRep})`}
         >
-          <Star className="2xl:hidden w-3.5 h-3.5 text-[#E6B64B] fill-[#E6B64B] max-sm:portrait:hidden" />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">نجوم</span>
+          <Star className="2xl:hidden w-4 h-4 text-[#E6B64B] fill-[#E6B64B]" />
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">نجوم</span>
           <div className="hidden 2xl:flex items-center gap-0.5">
             {[0, 1, 2, 3, 4].map((idx) => (
               <Star
@@ -565,8 +565,8 @@ export function TopBar({
           title="المخزون — كل الموارد وكمياتها"
           className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]"
         >
-          <Warehouse className="w-4 h-4 text-[#F2CA6B] max-sm:portrait:hidden" />
-          <span>المخزون</span>
+          <Warehouse className="w-4 h-4 text-[#F2CA6B]" />
+          <span className="max-sm:portrait:hidden">المخزون</span>
         </button>
 
         {/* Kingdom rating slot — PREPARED ONLY (owner, 2026-12-05:
