@@ -175,9 +175,9 @@ export function investmentContractView(contract: InvestmentContract): Investment
       : 'قائم';
   let nextAr: string;
   if (contract.status !== 'active') {
-    nextAr = 'مفيش تسوية جاية على العقد ده';
+    nextAr = 'مفيش دفع جاي على العقد ده';
   } else if (contract.kind === 'musharaka' || contract.kind === 'rich_musharaka') {
-    nextAr = `التسوية: ${contract.sharePct}٪ من صافي ربح الشهر`;
+    nextAr = `الدفع الجاي: ${contract.sharePct}٪ من ربح الشهر`;
   } else {
     const term = contract.kind === 'istisna' ? ISTISNA_TERM_MONTHS : QARD_TERM_MONTHS;
     const installment = Math.min(outstandingGold, Math.max(1, Math.ceil((clean(contract.amountGold) + clean(contract.marginGold)) / term)));

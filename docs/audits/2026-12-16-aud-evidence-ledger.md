@@ -2800,3 +2800,10 @@ V3.1197 (plain dependence face): entry said «الأسماء
 each line under 12 words. Guard v31197 7 FAIL before,
 green after incl. 60 ticks; honest-text green. Build green
 V3.1197. No economy/Firebase/public change. Retest owed.
+
+V3.1198 (plain settlement face): advisor, embassy, bourse and
+investment lines said «تسوية/استحقاق/مسوّى» — now plain
+«ميعاد التسليم/إنهاء العقد/اتدفع/الدفع الجاي», each line under
+12 words. Guard v31198 9 FAIL before, 11/11 after incl. 60
+ticks; honest-text green. Build green V3.1198. No
+economy/Firebase/public change. Retest owed.

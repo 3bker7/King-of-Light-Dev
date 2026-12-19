@@ -266,7 +266,7 @@ function replace(state: GameState, next: SupplyContract): SupplyContract[] {
 export function settleSupplyContract(state: GameState, contractId: string): ContractResult {
   const contract = (state.supplyContracts ?? []).find((c) => c.id === contractId);
   if (!contract || contract.status === 'settled' || contract.status === 'breached') {
-    return fail(state, 'العقد مسوّى بالفعل — لا دفع مزدوج');
+    return fail(state, 'العقد خلص خلاص — لا دفع مرتين');
   }
   const full = contract.deliveredQuantity >= contract.quantity;
   if (!full && state.totalMonths < contract.dueMonth && contract.deliveredQuantity === 0) {
@@ -384,12 +384,12 @@ export function deriveInterdependenceLines(state: GameState): string[] {
   const due = contracts.filter((c) => c.status === 'promised' || c.status === 'delivered');
   return [
     ...(specLines.length
-      ? ['تخصص مثبت بالتسليم:', ...specLines]
-      : ['تخصص مثبت بالتسليم: غير منشور — لا عقد مسوّى بعد']),
+      ? ['تخصصه باين من التسليم:', ...specLines]
+      : ['تخصصه لسه مش باين — لا عقد خلص بعد']),
     contracts.length
-      ? `سمعة عقود: مسوّاة ${settled.length}/${settled.length + breached.length}، مخلّة\n${breached.length}، قائمة ${due.length}`
+      ? `سمعة عقود: خلصت ${settled.length}/${settled.length + breached.length}، ما كملتش\n${breached.length}، قائمة ${due.length}`
       : 'سمعة عقود: غير منشور — لا سجل بعد',
     // V3.829: due month / reason / delivered each own short line.
-    ...due.map((c) => `مستحق شهر ${c.dueMonth}:\n${c.reasonAr}\nسُلّم ${c.deliveredQuantity}/${c.quantity}`),
+    ...due.map((c) => `ميعاده شهر ${c.dueMonth}:\n${c.reasonAr}\nسُلّم ${c.deliveredQuantity}/${c.quantity}`),
   ];
 }

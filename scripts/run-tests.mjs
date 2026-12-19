@@ -337,6 +337,7 @@ export const CURATED = [
   'tests/v31195-plain-diagnosis-face-test.ts',
   'tests/v31196-plain-capacity-face-test.ts',
   'tests/v31197-plain-dependence-face-test.ts',
+  'tests/v31198-plain-settlement-face-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

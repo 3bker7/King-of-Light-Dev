@@ -822,14 +822,14 @@ export function AdvisorOverlay({
                 <div className="text-[#4F3F2B] font-bold">
                   <span className="whitespace-pre-line block">{c.reasonAr}</span>
                   <span className="block">سُلّم {c.deliveredQuantity}/{c.quantity}، ضمان {c.escrowSilver} فضة</span>
-                  <span className="block">استحقاق شهر {c.dueMonth}</span>
+                  <span className="block">ميعاد التسليم شهر {c.dueMonth}</span>
                 </div>
                 {onSupplyContract && (
                   <div className="grid grid-cols-2 gap-1.5">
                     <button type="button" onClick={() => onSupplyContract('deliver', c.id)}
                       className="min-h-11 py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">تنفيذ التسليم</button>
                     <button type="button" onClick={() => onSupplyContract('settle', c.id)}
-                      className="min-h-11 py-1.5 px-2 rounded-lg border border-[#DFC996] text-[#2B2118] text-[11px] font-extrabold">تسوية/إخلال</button>
+                      className="min-h-11 py-1.5 px-2 rounded-lg border border-[#DFC996] text-[#2B2118] text-[11px] font-extrabold">إنهاء العقد</button>
                   </div>
                 )}
               </div>
