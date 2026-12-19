@@ -491,7 +491,7 @@ export function pickAdvisorSurplusResource(
 // to today's goals instead of inventing a shortage. The step is
 // derived, never stored: fix the shortage and it changes/vanishes.
 export interface FirstStep {
-  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'shop' | 'jobs' | 'goals';
+  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'arrears' | 'shop' | 'jobs' | 'goals';
   titleAr: string;
   reasonAr: string;
   buttonAr: string;
@@ -608,6 +608,17 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       id: 'treasury',
       titleAr: 'ابدأ من هنا: الخزينة فاضية',
       reasonAr: 'مفيش ذهب للبناء — افتح بنك الشعب.',
+      buttonAr: 'افتح البنك',
+      action: { type: 'open_bank' },
+    });
+  }
+  if ((state.arrears ?? 0) > 0) {
+    // V3.1297: unpaid wages cap satisfaction until paid — the
+    // advisor names them before shop/jobs instead of skipping.
+    return step({
+      id: 'arrears',
+      titleAr: 'ابدأ من هنا: ادفع الأجور المتأخرة',
+      reasonAr: `عليك ${state.arrears} ذهب أجور متأخرة مجمعة.\nرضا الناس محبوس لحد السداد.`,
       buttonAr: 'افتح البنك',
       action: { type: 'open_bank' },
     });

@@ -3368,3 +3368,9 @@ to 0.02rad idle sway, a statue at prayer. Pray pose folds arms
 standing then slow bow and rise, feet planted. Guard v31296
 6 FAIL before, 8/8 after incl. 60 ticks; honest-text 36/36.
 No economy/Firebase/public.
+
+V3.1297 advisor arrears step: unpaid wage arrears cap
+satisfaction until paid yet first step jumped to shop/jobs.
+Arrears named before shop with bank route. Guard v31297
+3 FAIL before, 6/6 after incl. 60 ticks; honest-text 36/36.
+No economy/Firebase/public.
