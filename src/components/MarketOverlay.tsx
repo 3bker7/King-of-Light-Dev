@@ -199,7 +199,7 @@ export function MarketOverlay({
                 disabled={busy}
                 onClick={onRefresh}
                 title="تحديث العروض"
-                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-40"
+                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-40"
               >
                 <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />
               </button>
@@ -208,7 +208,7 @@ export function MarketOverlay({
               type="button"
               onClick={onClose}
               aria-label={STRINGS.modals.close}
-              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+              className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -669,7 +669,7 @@ export function MarketOverlay({
                 type="button"
                 disabled={!isOnline || busy || developerMarketBlocked || pendingClaimSilver <= 0}
                 onClick={onCollectClaims}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-sm font-extrabold transition-colors"
+                className="w-full min-h-11 py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-sm font-extrabold transition-colors"
               >
                 تحصيل المستحقات إلى الخزينة
               </button>

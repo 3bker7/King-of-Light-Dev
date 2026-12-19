@@ -2372,3 +2372,9 @@ Guard v31134 fail before, green after incl. 60 ticks;
 honest-text green. Build green V3.1134, manifest 422
 digest aafb9a8d. No economy/Firebase/public change.
 Retest owed.
+
+V3.1135 (market touch): remaining small buttons ->44px.
+Guard v31135 fail before, green after incl. 60 ticks;
+honest-text green. Build green V3.1135, manifest
+422 digest aa4eb625. No economy/
+Firebase/public change. Retest owed.
