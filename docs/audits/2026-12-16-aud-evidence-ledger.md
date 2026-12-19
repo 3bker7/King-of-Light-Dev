@@ -3144,3 +3144,8 @@ V3.1246 declutter: portrait ticker slim label-only, advice as
 floating animated pill (reduced-motion respected), scene hero.
 Guard v31246 6 FAIL before, 7/7 after incl. 60 ticks.
 Build green V3.1246. No economy/Firebase/public. Retest owed.
+
+V3.1247 owner order: coloured status jewels above citizens removed
+(town, camp, carriers); illness/mood stay in card and behaviour.
+Guard v31247 5 FAIL before, 6/6 after incl. 60 ticks. Build green
+V3.1247. No economy/Firebase/public change. Retest owed.

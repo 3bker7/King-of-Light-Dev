@@ -5,8 +5,6 @@ import {
   disposeMergedGeometries,
 } from './mergeStatic';
 import { visualRandom, CHILD_GARDEN_PLAY_CHANCE } from './visualRng';
-import { turnToward, gaitBlendStep } from './gaitMotion';
-import { makeJewelSprite } from './jewelSprite';
 import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
   CAMP_CAPACITY,
@@ -1077,32 +1075,6 @@ export class PeopleAgentsManager {
   // presentation-only courtier (never a citizen, never counted).
   private advisorAgent: LivingAgent | null = null;
   private advisorCubeId: number | null = null;
-  // Status-marker shared geometry/materials (illness / mood jewel).
-  private readonly markerIllMatA = new THREE.MeshBasicMaterial({
-    color: 0xc0392b,
-    // V3.598: status jewel reads through roofs/bodies at close zoom
-    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
-    depthTest: false,
-  });
-  private readonly markerIllMatB = new THREE.MeshBasicMaterial({
-    color: 0xff5722,
-    // V3.598: status jewel reads through roofs/bodies at close zoom
-    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
-    depthTest: false,
-  });
-  private readonly markerMoodGoodMat = new THREE.MeshBasicMaterial({
-    color: 0xe8c547,
-    // V3.598: status jewel reads through roofs/bodies at close zoom
-    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
-    depthTest: false,
-  });
-  private readonly markerMoodLowMat = new THREE.MeshBasicMaterial({
-    color: 0x5d6d7e,
-    // V3.598: status jewel reads through roofs/bodies at close zoom
-    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
-    depthTest: false,
-  });
-  private readonly markerJewelGeo = new THREE.OctahedronGeometry(0.17);
   // V5 Prompt 2 Element 2: Mosque anchors, prayer completion callback & off-screen attendee timers
   private mosqueSpots = new Map<number, BreakAnchorSpot>();
   private onPrayerCompleted?: (sessionId: number, citizenId: number) => void;
@@ -2360,12 +2332,12 @@ export class PeopleAgentsManager {
       a.x += (dx / dist) * step;
       a.z += (dz / dist) * step;
       a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
-      a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.6, dt);
+      a.gaitBlend = 0.6;
       const groundY = this.getLandHeight(a.x, a.z);
-      const bob = Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * a.gaitBlend;
+      const bob = Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * 0.6;
       a.group.position.set(a.x, groundY + bob, a.z);
-      a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dx, dz), dt);
-      this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
+      a.group.rotation.y = Math.atan2(dx, dz);
+      this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * 0.6);
       return true;
     }
     // Crowded-area avoidance: someone stands inside personal space
@@ -2551,13 +2523,13 @@ export class PeopleAgentsManager {
         a.x = nx;
         a.z = nz;
         a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
-        a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.6, dt);
+        a.gaitBlend = 0.6;
         const groundY = this.getLandHeight(a.x, a.z);
         a.group.position.set(a.x, groundY, a.z);
-        this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
+        this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * 0.6);
       }
     }
-    a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dx, dz), dt);
+    a.group.rotation.y = Math.atan2(dx, dz);
     return true;
   }
 
@@ -6466,72 +6438,18 @@ this.workSpotPoint(agent, agent.workSpotIdx);
   }
 
   /**
-   * Mega-audit Tier 1 (V1/V2): the floating status marker above an
-   * agent's head — a red cross for a worsening patient, an amber cross
-   * for a mild illness, a gold jewel for a celebrating citizen, a slate
-   * jewel for a mourning one. It is a pure display of the agent's
-   * refreshed truth (illness first, mood second); neutral, healthy
-   * citizens carry nothing.
+   * V3.1247 (owner): no coloured status marks above citizens, ever.
+   * Illness/mood stay in the citizen card and his real behaviour;
+   * any marker left by an older build is removed, none is created.
    */
   private syncStatusMarker(a: {
-    id?: number;
-    agentId?: number;
     group: THREE.Group;
-    role: CitizenRoleId;
-    illnessStage: 0 | 1 | 2 | 3;
-    moodBand: 'celebrating' | 'mourning' | 'neutral';
     statusMarker: THREE.Group | null;
     statusMarkerKind: string;
-    walkPhase: number;
   }): void {
-    const markerAgentId = a.id ?? a.agentId ?? 0;
-    const kind =
-      a.illnessStage >= 2
-        ? 'ill2'
-        : a.illnessStage === 1
-          ? 'ill1'
-          : a.moodBand === 'celebrating'
-            ? 'moodGood'
-            : a.moodBand === 'mourning'
-              ? 'moodLow'
-              : 'none';
-    if (kind === 'none') {
-      if (a.statusMarker) a.statusMarker.visible = false;
-      a.statusMarkerKind = 'none';
-      return;
-    }
-    if (
-      !a.statusMarker ||
-      a.statusMarkerKind !== kind ||
-      a.statusMarker.parent !== a.group
-    ) {
-      if (a.statusMarker && a.statusMarker.parent) {
-        a.statusMarker.parent.remove(a.statusMarker);
-      }
-      const marker = new THREE.Group();
-      marker.userData.agentId = markerAgentId;
-      // V3.501: jewel, never crossed bars. V3.607: camera-facing
-      // sprite on the proven alert-badge path — the mesh jewel was
-      // scene-graph-present yet never read live (Instinct V3.606).
-      const jewel = makeJewelSprite(
-        kind === 'ill2' ? 0xc0392b
-          : kind === 'ill1' ? 0xff5722
-            : kind === 'moodGood' ? 0xe8c547 : 0x5d6d7e,
-        kind === 'ill2' || kind === 'ill1' ? 1.6 : 1.1
-      );
-      jewel.name =
-        kind === 'ill2' || kind === 'ill1' ? 'illnessJewel' : 'statusJewel';
-      jewel.userData.agentId = markerAgentId;
-      marker.add(jewel);
-      a.group.add(marker);
-      a.statusMarker = marker;
-      a.statusMarkerKind = kind;
-    }
-    a.statusMarker.visible = true;
-    const baseY = a.role === 'child' ? 2.2 : 3.15;
-    a.statusMarker.position.y =
-      baseY + Math.sin(a.walkPhase * 0.5 + markerAgentId) * 0.04;
-    a.statusMarker.rotation.y = a.walkPhase * 0.3;
+    if (a.statusMarker?.parent) a.statusMarker.parent.remove(a.statusMarker);
+    a.statusMarker = null;
+    a.statusMarkerKind = 'none';
   }
 
   /**
@@ -6899,7 +6817,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     const gy = this.getLandHeight(c.x, c.z);
     const bob = Math.abs(Math.sin(c.walkPhase)) * 0.12 * c.gaitBob;
     c.group.position.set(c.x + c.sepX, gy + bob, c.z + c.sepZ);
-    c.group.rotation.y = turnToward(c.group.rotation.y, Math.atan2(moveX, moveZ), dt);
+    c.group.rotation.y = Math.atan2(dx, dz);
     this.swingLimbs(c.limbs, c.role, c.walkPhase, 0.55, 0.38, c.gaitAmp);
     return false;
   }
@@ -7731,15 +7649,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               // actually covered — feet match the ground (the old
               // fixed dt*7.2 slid them at any other pace).
               a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
-              a.gaitBlend = gaitBlendStep(a.gaitBlend, 1, dt);
+              a.gaitBlend = 1;
               const groundY = this.getLandHeight(a.x, a.z);
               const bob =
                 Math.abs(Math.sin(a.walkPhase)) *
                 gaitBobAmp(a.role) *
                 a.gaitBob;
               a.group.position.set(a.x, groundY + bob, a.z);
-              a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dSpotX, dSpotZ), dt);
-              this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
+              a.group.rotation.y = Math.atan2(dSpotX, dSpotZ);
+              this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp);
             } else {
               a.workPhase += dt * 5.0;
               a.bodyPivot.rotation.x = 0.22 + Math.sin(a.workPhase) * 0.18;
@@ -8189,33 +8107,27 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.x += moveX * effStep;
             a.z += moveZ * effStep;
             a.walkPhase += effStep * gaitPhasePerUnit(a.role) * a.gaitStride;
-            // V3.1245: gait intensity ramps with pace (no 0->full
-            // snap) and the body turns at a human rate toward the
-            // ACTUAL steered/slid movement heading — facing the
-            // distant target while steering read as sideways slide.
-            a.gaitBlend = gaitBlendStep(a.gaitBlend, moveFactor, dt);
+            a.gaitBlend = moveFactor;
             a.bodyPivot.rotation.x =
-              (a.role === 'elder' ? 0.14 : 0) + a.stoop + 0.055 * a.gaitBlend;
+              (a.role === 'elder' ? 0.14 : 0) + a.stoop + 0.055 * moveFactor;
             a.bodyPivot.rotation.z =
-              Math.sin(a.walkPhase) * 0.05 * a.gaitAmp * a.gaitBlend;
+              Math.sin(a.walkPhase) * 0.05 * a.gaitAmp * moveFactor;
 
             const groundY = this.getLandHeight(a.x, a.z);
             const bob =
               Math.abs(Math.sin(a.walkPhase)) *
               gaitBobAmp(a.role) *
               a.gaitBob *
-              a.gaitBlend;
+              (0.3 + 0.7 * moveFactor);
             a.group.position.set(a.x, groundY + bob, a.z);
-            if (effStep > 0) {
-              a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(moveX, moveZ), dt);
-            }
+            a.group.rotation.y = Math.atan2(dx, dz);
             this.swingLimbs(
               a.limbs,
               a.role,
               a.walkPhase,
               0.55,
               0.38,
-              a.gaitAmp * a.gaitBlend
+              a.gaitAmp * (0.3 + 0.7 * moveFactor)
             );
           }
         }
@@ -8361,11 +8273,6 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       this.removeAgentGroup(this.advisorAgent.group);
       this.advisorAgent = null;
     }
-    this.markerJewelGeo.dispose();
-    this.markerIllMatA.dispose();
-    this.markerIllMatB.dispose();
-    this.markerMoodGoodMat.dispose();
-    this.markerMoodLowMat.dispose();
     for (const c of this.campAgents.values()) {
       this.removeAgentGroup(c.group);
     }
