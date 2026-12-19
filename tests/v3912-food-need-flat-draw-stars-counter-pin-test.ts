@@ -112,8 +112,8 @@ ok(stars.tradeDeals === 37, 'trade counter = receipt sequence');
 const starsText = stars.linesAr.join(' ');
 ok(starsText.includes('عدّاد إيصالات البورصة'),
   'stars panel names the receipt counter');
-ok(starsText.includes('صفقات سلاسل الإنتاج والمحلات في المحاكاة بتتسجل فيه كمان'),
-  'stars panel declares simulation deals included');
+ok(starsText.includes('وصفقات سلاسل الإنتاج والمحلات بتتسجل فيه كمان'),
+  'stars panel declares chain/shop deals included');
 ok(starsText.includes('مش صفقات شرائك وبيعك اليدوية بس'),
   'stars panel declares not manual trades only');
 ok(starsText.includes('ممكن يزيد من غير ما تضغط شراء أو بيع'),
