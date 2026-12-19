@@ -3417,3 +3417,8 @@ V3.1306 advisor cemetery beside working: unburied dead with a
 stopped cemetery beside a full working one said build new; the
 stopped cemetery is opened first. Guard v31306 4 FAIL before,
 green after incl. 60 ticks; honest-text green. No economy/Firebase/public.
+
+V3.1307 advisor clinic overflow: sick beyond working clinics'
+monthly capacity got no step; stopped clinic reopened first,
+else build another. Guard v31307 5 FAIL before, green after
+incl. 60 ticks; honest-text green. No economy/Firebase/public.

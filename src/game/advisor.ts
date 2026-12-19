@@ -43,6 +43,7 @@ import { satisfactionReasons } from './hudDetails';
 import { citizenHousingLabelAr } from './houses';
 import { settledEstatesFaxLinesAr } from './inheritance';
 import { deathsNoticeLinesAr, orphanFaxLinesAr } from './mortality';
+import { CLINIC_PATIENTS_PER_MONTH } from './health';
 import { STRINGS } from './strings';
 import { SILVER_PER_GOLD, roundToCopperStep } from './silver';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
@@ -219,12 +220,14 @@ export function advisorClinicState(
   cubes: Cube[],
   citizens: Citizen[],
   population: number
-): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null; stoppedCubeId: number | null; workingSlots: number } {
   const staffing = computeStaffing(cubes, population, citizens);
   let built = false;
   let working = false;
   let degraded = false;
   let idleCubeId: number | null = null;
+  let stoppedCubeId: number | null = null;
+  let workingSlots = 0;
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
@@ -233,15 +236,17 @@ export function advisorClinicState(
       built = true;
       if (cube.degraded) {
         degraded = true;
+        if (stoppedCubeId === null) stoppedCubeId = cube.id;
         if (idleCubeId === null) idleCubeId = cube.id;
       } else if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) {
         working = true;
+        workingSlots++;
       } else if (idleCubeId === null) {
         idleCubeId = cube.id;
       }
     }
   }
-  return { built, working, degraded: degraded && !working, idleCubeId };
+  return { built, working, degraded: degraded && !working, idleCubeId, stoppedCubeId, workingSlots };
 }
 
 /** V3.1294: a shop counts only while standing and not degraded —
@@ -717,6 +722,27 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       id: 'clinic',
       titleAr: 'ابدأ من هنا: ابنِ عيادة',
       reasonAr: `فيه ${sick} مرضى بلا عيادة — العيادة أول خطوة.`,
+      buttonAr: 'جهّز عيادة',
+      action: { type: 'arm_theme', themeId: 'clinic' },
+    });
+  }
+  if (sick > clinic.workingSlots * CLINIC_PATIENTS_PER_MONTH) {
+    // V3.1307: sick beyond the working clinics' monthly capacity
+    // wait untreated — reopen the stopped clinic first, else
+    // build another, instead of silence.
+    if (clinic.stoppedCubeId !== null) {
+      return step({
+        id: 'clinic',
+        titleAr: 'ابدأ من هنا: شغّل العيادة الواقفة',
+        reasonAr: 'مرضى أكثر من طاقة العيادة — افتح الواقفة.',
+        buttonAr: 'افتح العيادة',
+        action: { type: 'focus_cube', cubeId: clinic.stoppedCubeId },
+      });
+    }
+    return step({
+      id: 'clinic',
+      titleAr: 'ابدأ من هنا: ابنِ عيادة تانية',
+      reasonAr: 'مرضى أكثر من طاقة العيادة — عيادة تانية تلزم.',
       buttonAr: 'جهّز عيادة',
       action: { type: 'arm_theme', themeId: 'clinic' },
     });
