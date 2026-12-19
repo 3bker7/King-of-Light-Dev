@@ -3290,3 +3290,10 @@ V3.1282 clinic/land version pin: v31002 failed only its exact
 version pin; 18 face/logic checks passed. Pin numeric >= 1002.
 Guard v31282 3 FAIL before, 4/4 after incl. 60 ticks; v31002
 green. No economy/Firebase/public.
+
+V3.1283 goals filter counts: claim-all button read 11 while
+«محتاج استلام» filter read 7 (tab-only counts, undeclared).
+Filter chips now carry no numbers, one line, less crowd; the
+only ready number is the claim-all button's across all periods.
+Guard v31283 3 FAIL before, 6/6 after incl. 60 ticks; v31280
+and v31264 green. No economy/Firebase/public.

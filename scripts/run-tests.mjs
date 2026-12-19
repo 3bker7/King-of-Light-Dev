@@ -423,6 +423,7 @@ export const CURATED = [
   'tests/v31280-goals-filter-chips-two-line-test.ts',
   'tests/v31281-housing-fax-face-pin-test.ts',
   'tests/v31282-clinic-land-version-pin-test.ts',
+  'tests/v31283-goals-filter-no-tab-counts-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

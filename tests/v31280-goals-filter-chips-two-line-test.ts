@@ -20,12 +20,12 @@ ok('this guard is in the curated run-tests list',
 const obj = readFileSync('src/components/Objectives.tsx', 'utf8');
 const filterBlock = obj.slice(obj.indexOf('aria-label="فلتر الأهداف"'),
   obj.indexOf('استلم كل الجاهز'));
-ok('filter chips use intentional two-line layout',
-  filterBlock.includes('flex flex-col items-center justify-center'));
+ok('filter chips one line since V3.1283 (counts removed)',
+  filterBlock.includes('flex items-center justify-center'));
 ok('filter chip label never wraps mid-phrase',
   filterBlock.includes('whitespace-nowrap'));
-ok('filter chip count on its own line',
-  /<span className="tabular-nums-latin opacity-80">\{tabCards\.filter/.test(filterBlock));
+ok('filter chip carries no tab-only count since V3.1283',
+  !filterBlock.includes('tabCards.filter((c) => goalCardMatchesFilter(c, f.id)).length'));
 ok('filter labels unchanged for the player',
   ['الكل', 'مكتمل', 'اللي لسه', 'محتاج استلام'].every((l) => filterBlock.includes(l)));
 
