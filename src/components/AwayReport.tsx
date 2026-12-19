@@ -82,7 +82,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
               <div className="flex items-center gap-2 font-bold text-[#2B2118]">
                 <Wallet className="w-4 h-4 text-[#14524A]" />
-                <span>رواتب حدود الشهور أثناء غيابك: {report.payrollPaid}</span>
+                <span>رواتب اتدفعت وانت غايب: {report.payrollPaid}</span>
               </div>
               <span className="text-sm font-extrabold text-[#A83629] tabular-nums-latin">
                 -{report.payrollPaid}
@@ -99,8 +99,8 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
                 {typeof report.absence?.arrearsDeltaSilver === 'number'
-                  ? `صافي متأخرات الرواتب المجمعة زاد أثناء غيابك: ${report.absence.arrearsDeltaSilver} فضة`
-                  : `متأخرات رواتب مجمعة أثناء غيابك: ${report.arrearsAdded} ذهب`}
+                  ? `رواتب متجمعة لسه ما اتدفعتش زادت وانت غايب: ${report.absence.arrearsDeltaSilver} فضة`
+                  : `رواتب متجمعة لسه ما اتدفعتش وانت غايب: ${report.arrearsAdded} ذهب`}
               </span>
             </div>
           )}

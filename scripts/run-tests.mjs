@@ -351,6 +351,7 @@ export const CURATED = [
   'tests/v31209-plain-inflation-face-test.ts',
   'tests/v31210-plain-eating-face-test.ts',
   'tests/v31211-plain-news-face-test.ts',
+  'tests/v31212-plain-away-summary-face-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

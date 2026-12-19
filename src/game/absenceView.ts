@@ -65,7 +65,7 @@ export function awaySummaryView(report: AwayReportData): {
       absence.arrearsDeltaSilver > 0
     )
       linesAr.push(
-        `متأخرات رواتب مجمعة زادت ${formatSilverAr(absence.arrearsDeltaSilver)}`
+        `رواتب متجمعة لسه ما اتدفعتش زادت ${formatSilverAr(absence.arrearsDeltaSilver)}`
       );
     if (absence.reputationDelta !== 0)
       linesAr.push(
@@ -75,7 +75,7 @@ export function awaySummaryView(report: AwayReportData): {
       linesAr.push(`ناس كانت هتمشي وفضلت: ${absence.shieldedDefections}`);
   }
   if (report.wasCapped === true)
-    linesAr.push('الغياب الطويل اتحسب لحدّه المعلن بس');
+    linesAr.push('اتحسبت أول مدة بس من غيابك الطويل');
   if (linesAr.length === 0)
     linesAr.push('مفيش تغيير يذكر في مملكتك');
   return { subtitleAr, linesAr };

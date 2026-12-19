@@ -2908,3 +2908,11 @@ line under 12 words; admin developer face untouched. Guard
 v31211 9 FAIL before, 10/10 after incl. 60 ticks;
 honest-text green. Build green V3.1211, manifest 422 digest
 d6a93f93. No economy/Firebase/public change. Retest owed.
+
+V3.1212 (plain away summary face): away summary and legacy
+away rows said «متأخرات رواتب مجمعة/حدّه المعلن/رواتب حدود
+الشهور» — now plain «رواتب متجمعة لسه ما اتدفعتش/اتحسبت أول
+مدة بس/رواتب اتدفعت وانت غايب», each line under 12 words.
+Guard v31212 9 FAIL before, 11/11 after incl. 60 ticks;
+honest-text green. Build green V3.1212, manifest 422 digest
+327071e3. No economy/Firebase/public change. Retest owed.
