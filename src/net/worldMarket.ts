@@ -287,7 +287,7 @@ export function validateListingForm(input: ListingFormInput): string[] {
     );
   }
   if (!input.isOnline) {
-    reasons.push('الوضع المحلي نشط — سجّل الدخول أولًا للنشر في السوق العالمي.');
+    reasons.push('سجّل الدخول أولًا للنشر في السوق العالمي.');
   }
   if (input.busy) reasons.push('جارٍ تنفيذ عملية سابقة — انتظر لحظة.');
   if (input.activeListings >= MAX_LISTINGS_PER_KINGDOM) {
@@ -1022,7 +1022,7 @@ export async function listResource(
     return { ok: false, errorAr: MARKET_INGRESS_CLOSED_AR };
   }
   if (!isOnlineWorldEnabled() || !params.uid) {
-    return { ok: false, errorAr: 'الوضع المحلي نشط — سجّل الدخول للنشر في السوق العالمي' };
+    return { ok: false, errorAr: 'سجّل الدخول أولًا للنشر في السوق العالمي' };
   }
   const qty = Math.floor(params.qty);
   const unitPriceSilver = Math.floor(params.unitPriceSilver);
@@ -1437,7 +1437,7 @@ export async function buyListing(
   params: BuyListingParams
 ): Promise<BuyListingResult> {
   if (!isOnlineWorldEnabled() || !params.buyerUid || !params.listingId) {
-    return { ok: false, errorAr: 'السوق العالمي غير متاح في الوضع المحلي' };
+    return { ok: false, errorAr: 'سجّل الدخول أولًا للشراء من السوق العالمي' };
   }
   const requestedQty = Math.floor(params.qty);
   if (!Number.isInteger(requestedQty) || requestedQty < 1) {

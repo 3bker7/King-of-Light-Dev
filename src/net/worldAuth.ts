@@ -598,7 +598,7 @@ export async function registerOrLoadWorldKingdom(
       const candidate = pickSpawnCellInWindow(occupied, radius);
       if (candidate) return candidate;
     }
-    throw new Error('تعذر إثبات موقع متاح قريب في العالم المشترك\n— حاول مرة أخرى');
+    throw new Error('تعذر إيجاد موقع متاح قريب في العالم المشترك\n— حاول مرة أخرى');
   };
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {

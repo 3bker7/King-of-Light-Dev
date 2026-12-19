@@ -2225,3 +2225,10 @@ V3.1109 (fax/palace/market touch targets): advisor fax read/dismiss, palace bank
 V3.1110 (advisor/palace action touch targets): advisor intro dismiss and wage-fix, palace intro dismiss, store-go and prepare-house buttons ->44px. Guard v31110 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1110, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
 
 V3.1111 (demolish/store/export/save/sync touch targets): demolish and open-diamond-store, export-save and profile-save, sync-now and shared profile-save buttons ->44px. Guard v31111 7 fail before, 8/8 after incl. 60 ticks; honest-text green. Build green V3.1111, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
+
+V3.1112 (no technical local face): market/embassy/shared-world
+player errors said «الوضع المحلي/محلي/إثبات موقع» — now plain
+«سجّل الدخول أولًا…» and location fallback «غير منشور», each line
+under 12 words. Guard v31112 6 fail before, 7/7 after incl. 60
+ticks; honest-text green. Build green V3.1112, manifest 422.
+No economy/Firebase/public change. Owner/Instinct retest owed.

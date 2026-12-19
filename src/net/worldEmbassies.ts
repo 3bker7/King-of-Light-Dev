@@ -930,7 +930,7 @@ export async function proposeEmbassy(params: {
   currentWorldMonth?: number;
 }): Promise<{ ok: boolean; agreement?: EmbassyAgreement; errorAr?: string }> {
   if (!isOnlineWorldEnabled() || !params.guestUid || !params.hostUid) {
-    return { ok: false, errorAr: 'الوضع المحلي نشط — سجّل الدخول لاقتراح سفارة' };
+    return { ok: false, errorAr: 'سجّل الدخول أولًا لاقتراح سفارة' };
   }
   if (params.hostUid === params.guestUid) {
     return { ok: false, errorAr: 'لا يمكنك اقتراح سفارة مع مملكتك نفسها' };

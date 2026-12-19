@@ -381,7 +381,7 @@ export function SharedWorldOverlay({
                   الموقع
                 </span>
                 <span className="font-extrabold text-[#2B2118] tabular-nums-latin" dir="ltr">
-                  {activePos ? `(${activePos.wx}, ${activePos.wy})` : 'محلي'}
+                  {activePos ? `(${activePos.wx}, ${activePos.wy})` : 'غير منشور'}
                 </span>
               </div>
 
