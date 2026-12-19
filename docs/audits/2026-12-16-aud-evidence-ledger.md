@@ -2239,3 +2239,10 @@ sign-out); plain «محفوظة في حسابك / على جهازك» instead, l
 under 12 words. Guard v31113 13 fail before, 15/15 after incl. 60
 ticks; honest-text and related curated green. Build green V3.1113,
 manifest 422. No economy/Firebase/public change. Retest owed.
+
+V3.1114 (plain embassy errors): «قاعدة بيانات العالم/الوضع
+المتصل/بيانات ناقصة» removed from embassy player errors; plain
+sign-in and retry guidance, lines under 12 words. Guard v31114
+5 fail before, 6/6 after incl. 60 ticks; honest-text green.
+Build green V3.1114, manifest 422. No economy/Firebase/public
+change. Owner/Instinct retest owed.

@@ -1038,7 +1038,7 @@ export async function proposeEmbassy(params: {
     // name the failing stage instead (the world-database save).
     return {
       ok: false,
-      errorAr: 'تعذر إرسال اقتراح السفارة — فشل الحفظ في قاعدة\nبيانات العالم؛ تحقق من الاتصال وأعد المحاولة',
+      errorAr: 'تعذر إرسال اقتراح السفارة —\nتحقق من الاتصال وحاول تاني',
     };
   }
 }
@@ -1064,13 +1064,13 @@ export async function approveEmbassyProposal(params: {
   if (!isOnlineWorldEnabled()) {
     return {
       ok: false,
-      errorAr: 'قبول السفارة متاح في الوضع المتصل فقط — سجّل\nالدخول عبر «العالم المشترك» أولًا',
+      errorAr: 'سجّل الدخول أولًا من «العالم المشترك»\nلقبول السفارة',
     };
   }
   if (!params.hostUid || !params.agreementId) {
     return {
       ok: false,
-      errorAr: 'بيانات قبول السفارة ناقصة — أعد فتح لوحة السفارات وحاول مجددًا',
+      errorAr: 'معلومات قبول السفارة ناقصة —\nأعد فتح لوحة السفارات وحاول تاني',
     };
   }
   // V3.273 gate: allocation needs real land before anything activates.
@@ -1148,7 +1148,7 @@ export async function approveEmbassyProposal(params: {
     // Not a gate refusal: the save itself failed — name that stage.
     return {
       ok: false,
-      errorAr: 'تعذر قبول اقتراح السفارة — فشل حفظ القبول في\nقاعدة بيانات العالم؛ تحقق من الاتصال وأعد المحاولة',
+      errorAr: 'تعذر قبول اقتراح السفارة —\nتحقق من الاتصال وحاول تاني',
     };
   }
 }
@@ -1164,13 +1164,13 @@ export async function rejectEmbassyProposal(
   if (!isOnlineWorldEnabled()) {
     return {
       ok: false,
-      errorAr: 'رفض السفارة متاح في الوضع المتصل فقط — سجّل\nالدخول عبر «العالم المشترك» أولًا',
+      errorAr: 'سجّل الدخول أولًا من «العالم المشترك»\nلرفض السفارة',
     };
   }
   if (!hostUid || !agreementId) {
     return {
       ok: false,
-      errorAr: 'بيانات رفض السفارة ناقصة — أعد فتح لوحة السفارات وحاول مجددًا',
+      errorAr: 'معلومات رفض السفارة ناقصة —\nأعد فتح لوحة السفارات وحاول تاني',
     };
   }
   try {
@@ -1203,7 +1203,7 @@ export async function rejectEmbassyProposal(
     if (reasonAr) return { ok: false, errorAr: reasonAr };
     return {
       ok: false,
-      errorAr: 'تعذر رفض الطلب — فشل حفظ الرفض في قاعدة\nبيانات العالم؛ تحقق من الاتصال وأعد المحاولة',
+      errorAr: 'تعذر رفض الطلب —\nتحقق من الاتصال وحاول تاني',
     };
   }
 }
@@ -1222,13 +1222,13 @@ export async function requestDissolveEmbassy(params: {
   if (!isOnlineWorldEnabled()) {
     return {
       ok: false,
-      errorAr: 'حلّ السفارة متاح في الوضع المتصل فقط — سجّل\nالدخول عبر «العالم المشترك» أولًا',
+      errorAr: 'سجّل الدخول أولًا من «العالم المشترك»\nلحلّ السفارة',
     };
   }
   if (!params.actorUid || !params.agreementId) {
     return {
       ok: false,
-      errorAr: 'بيانات حلّ السفارة ناقصة — أعد فتح لوحة السفارات وحاول مجددًا',
+      errorAr: 'معلومات حلّ السفارة ناقصة —\nأعد فتح لوحة السفارات وحاول تاني',
     };
   }
   try {
@@ -1273,7 +1273,7 @@ export async function requestDissolveEmbassy(params: {
     if (reasonAr) return { ok: false, errorAr: reasonAr };
     return {
       ok: false,
-      errorAr: 'تعذر تسجيل طلب حلّ السفارة — فشل الحفظ في\nقاعدة بيانات العالم؛ تحقق من الاتصال وأعد المحاولة',
+      errorAr: 'تعذر تسجيل طلب حلّ السفارة —\nتحقق من الاتصال وحاول تاني',
     };
   }
 }
