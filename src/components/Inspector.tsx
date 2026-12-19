@@ -3067,7 +3067,7 @@ export function Inspector({
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-extrabold">
                           {selectedCube.privateSolvency.state === 'illiquid'
-                            ? 'حالة العمل: ضيق سيولة'
+                            ? 'حالة العمل: الفلوس ضيقة'
                             : 'حالة العمل: سليم دفتريًا'}
                         </span>
                         <span className="tabular-nums-latin">

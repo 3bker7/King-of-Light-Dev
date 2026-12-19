@@ -2878,3 +2878,10 @@ under 12 words. Guard v31207 8 FAIL before, 9/9 after incl.
 60 ticks; honest-text green. Build green V3.1207, manifest
 422 digest 16849cc3. No economy/Firebase/public change.
 Retest owed.
+
+V3.1208 (plain cash face): inspector/classes/bank/bourse
+lines said «سيولة/أصول للتحقق» — now plain «فلوس في
+الإيد/الفلوس ضيقة/حاجات تتباع», each line under 12 words.
+Guard v31208 6 FAIL before, 7/7 after incl. 60 ticks;
+honest-text green. Build green V3.1208. No economy/Firebase/
+public change. Retest owed.

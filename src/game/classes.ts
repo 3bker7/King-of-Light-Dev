@@ -510,7 +510,7 @@ export function explainClassAr(
     reasons.push('بلا عمل وبلا مشروع في الوقت الحالي');
   }
   reasons.push(
-    `صافي ثروته ${inputs.netWorthGold} ذهب (أصول للتحقق ${inputs.realizableAssetsGold}، سيولة ${inputs.liquidityGold})`
+    `صافي ثروته ${inputs.netWorthGold} ذهب (حاجات تتباع ${inputs.realizableAssetsGold}، فلوس في الإيد ${inputs.liquidityGold})`
   );
   if (inputs.debtGold > 0) {
     reasons.push(`عليه تمويل قائم ${inputs.debtGold} ذهب يُخصم من صافي ثروته`);

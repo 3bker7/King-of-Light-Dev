@@ -499,7 +499,7 @@ export const CHAIN_REGISTRY: readonly ChainNode[] = [
   { id: 'residues', nameAr: 'بقايا عضوية', stage: 'byproduct', producerAr: 'بقايا مطبخ/سوق/مخبز', buildingAr: 'محل/مطعم', professionAr: 'عامل نظافة/سماد', inputs: [], byproducts: [], recyclesTo: 'fertilizer', originAr: 'خبز بائت وبقايا خضار؛ علف أو كمبوست لا هالك صامت', seasonAr: 'يومية', shelfLifeDays: 7, live: false, lossRate: 0.2 },
   { id: 'land', nameAr: 'أرض', stage: 'origin', producerAr: 'قطعة أرض مملوكة/مستأجرة', buildingAr: 'مزرعة', professionAr: 'فلاح/مالك', inputs: [], byproducts: [], originAr: 'أصل كل زرع؛ خصوبتها تنخفض بلا سماد/إراحة وتتحسن بهما', seasonAr: 'إراحة دورية وتناوب محاصيل', shelfLifeDays: 0, live: true },
   { id: 'labour', nameAr: 'عمالة', stage: 'service', producerAr: 'مواطنون بأجر ومهارة', buildingAr: 'كل مبنى', professionAr: 'كل المهن', inputs: [{ good: 'bread', qty: 0 }], byproducts: [], originAr: 'الناس يأكلون ويسكنون ويتعلمون؛ الأجر من بيع المنتج', seasonAr: 'ذروة حصاد وزرع', shelfLifeDays: 0, live: true },
-  { id: 'broker', nameAr: 'محل وسيط/سمسار', stage: 'service', producerAr: 'يشتري كل شيء ويبيع كل شيء بهامش ومخاطرة', buildingAr: 'محل/سوق كبير', professionAr: 'تاجر/سمسار', inputs: [{ good: 'cash', qty: 0 }, { good: 'transport', qty: 0 }], byproducts: [], originAr: 'سيولة + مخزن + سمعة + نقل لأقرب\nمحل؛ بلا سيولة لا شراء', seasonAr: 'يخزن عبر المواسم ويتحمل الهالك وتقلب السعر', shelfLifeDays: 0, live: true },
+  { id: 'broker', nameAr: 'محل وسيط/سمسار', stage: 'service', producerAr: 'يشتري كل شيء ويبيع كل شيء بهامش ومخاطرة', buildingAr: 'محل/سوق كبير', professionAr: 'تاجر/سمسار', inputs: [{ good: 'cash', qty: 0 }, { good: 'transport', qty: 0 }], byproducts: [], originAr: 'فلوس في الإيد + مخزن + سمعة + نقل لأقرب\nمحل؛ بلا فلوس لا شراء', seasonAr: 'يخزن عبر المواسم ويتحمل الهالك وتقلب السعر', shelfLifeDays: 0, live: true },
 ];
 
 /** Registry sanity: unique ids, every live input resolves or is a declared external (water/tools/cash/transport/fertilizer...). */
@@ -717,7 +717,7 @@ export function brokerDecide(input: BrokerDecisionInput): BrokerDecision {
   const { quote, qty } = input;
   if (qty <= 0) return { action: 'refuse', qty: 0, onCreditSilver: 0, reasonAr: 'لا كمية' };
   if (quote.maxBuyQty <= 0)
-    return { action: 'refuse', qty: 0, onCreditSilver: 0, reasonAr: 'لا سيولة أو لا سعة — يرفض بصدق' };
+    return { action: 'refuse', qty: 0, onCreditSilver: 0, reasonAr: 'لا فلوس أو لا مكان — يرفض بصدق' };
   const take = Math.min(qty, quote.maxBuyQty);
   const cost = take * quote.bidSilver;
   const cashPart = Math.min(cost, Math.max(0, input.cashSilver));

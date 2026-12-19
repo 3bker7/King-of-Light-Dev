@@ -1,6 +1,6 @@
 {
- "version": "V3.1207",
- "digest": "16849cc3fd40b312e40b14b36150da517be9314e5bc87509ee4bf57224a6cd41",
+ "version": "V3.1208",
+ "digest": "5e1727286b56c0ba88ab65ba5a6feaef1f576027bba84ddb41392169c5e707eb",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "803f039c98372abacd1153a5b19e590201de388ee5beb3a6e42138978a0a511d"
+   "sha256": "bb419988c32d334a6318de56865e39c326128f7a0dee742fd1e362eb6891a89e"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -804,7 +804,7 @@
   },
   {
    "path": "src/game/classes.ts",
-   "sha256": "1feaf4d576857ee213b0faa1ccd64367fa72348fab9fe87bbb03d6de664e746c"
+   "sha256": "5d3365ebc18ab234d7b0f06b8892a5743cc78e5f64da817cc82c1165366af050"
   },
   {
    "path": "src/game/cleanAmounts.ts",
@@ -832,7 +832,7 @@
   },
   {
    "path": "src/game/construction.ts",
-   "sha256": "79d2a85ef2ecc69e8f35862b434a8a6e63a1169e29fd60548e0835163706a53b"
+   "sha256": "79f9fa46e170518dbc9d3f458b16ff717f781b99adfc50e4b3e5b807b996275a"
   },
   {
    "path": "src/game/conversations.ts",
@@ -916,7 +916,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "1f91f3db2f07d85220e321d0ea81c0f26e5d0b17c00ed86f23958bcc65cab3d4"
+   "sha256": "aebb2d3a267075681d70603cd776ce1393fd3699ac7aae99e0449b448b9714a7"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "fd8c43c96e68166565171b265e01829b3726ae82571140f10285bac49ebd82c5"
+   "sha256": "9698c72f59ca78209b87f9f3155bcee88aa3464bc80010b824a20645a036a085"
   },
   {
    "path": "src/game/housingOffice.ts",
@@ -1008,7 +1008,7 @@
   },
   {
    "path": "src/game/kingdomIdentity.ts",
-   "sha256": "79ff5beb92675ed7cb7beb87c2852a369732c44d33615e281c8ab2f6b0b454f3"
+   "sha256": "3f3df5111204367e55948765434a1c0bd426ac88d3a252736a29ee4d4e7228bb"
   },
   {
    "path": "src/game/kingdomShape.ts",
@@ -1040,7 +1040,7 @@
   },
   {
    "path": "src/game/liveBourse.ts",
-   "sha256": "bc8047aa93d4515c1f0fd28a664cd96b229462fcaa944d672fd0663a9eb17bd5"
+   "sha256": "dd31520698bd91676c448b26ed64e5d7a8aca2c1b9ab8337903756b2d55855d2"
   },
   {
    "path": "src/game/livingAllowance.ts",
@@ -1216,7 +1216,7 @@
   },
   {
    "path": "src/game/pathMemory.ts",
-   "sha256": "b92fbdd313b74522b9753fc68603714f80e1fd530bd7054f7c891927e6c7e43f"
+   "sha256": "4861c5fd18d30f875a6d374a87657a1f1a40ed9dafefa0d6488b14326aeadd8f"
   },
   {
    "path": "src/game/payroll.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "455b9f173d0ae799e164dd49c3d5fca69e559998d8fcdbaf2f7ac930c2673e85"
+   "sha256": "4f483ef94b9d2e3c3155b4e1bc953be4c05a1e91337ae893b28129cbbb11a8e7"
   },
   {
    "path": "src/game/visas.ts",

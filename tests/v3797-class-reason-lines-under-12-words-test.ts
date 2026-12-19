@@ -47,7 +47,7 @@ check('reason meaning kept',
   view.reasonsAr.some((r) => r.includes('لصاحب مشروع خاص')) &&
   view.reasonsAr.some((r) => r.includes('شهري')) &&
   view.reasonsAr.some((r) => r.includes('صافي ثروته')) &&
-  view.reasonsAr.some((r) => r.includes('سيولة')),
+  view.reasonsAr.some((r) => r.includes('فلوس في الإيد')),
   JSON.stringify(view.reasonsAr));
 
 const card = readFileSync(

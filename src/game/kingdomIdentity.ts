@@ -42,7 +42,7 @@ export const CENTRAL_PROBLEMS: Record<EconomicPathKind, CentralProblem> = {
   },
   trade: {
     path: 'trade',
-    problemAr: 'تحريك السلع والسيولة بين من يحتاج ومن يملك',
+    problemAr: 'تحريك السلع والفلوس بين من يحتاج ومن يملك',
     bottleneckAr: 'اعتماد على طرق وثقة وعقود ووسطاء',
     recoveryAr: 'التعافي ببدائل موردين ومسارات وعقود جديدة',
     knowledgeAr: 'معرفة أسعار وطلب وشركاء تتجدد بالتعامل',

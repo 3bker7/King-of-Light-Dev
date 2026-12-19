@@ -700,7 +700,7 @@ export function bourseHouseView(args: {
     requestsQty,
     requestsAr: requestsQty > 0
       ? `طلبات شراء المحلات (عجز الرف): ${requestsQty} وحدة${bestBid !== null ? ` حتى ${bestBid} فضة` : ''}`
-      : 'لا طلبات شراء: رفوف المحلات عند المستهدف أو بلا سيولة/مكان',
+      : 'لا طلبات شراء: رفوف المحلات عند المستهدف أو بلا فلوس/مكان',
     movementReasonAr,
   };
 }

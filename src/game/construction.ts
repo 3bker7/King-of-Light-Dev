@@ -464,7 +464,7 @@ export function evaluateIstisnaEligibility(
     if (!block) {
       block = {
         reason: 'bank_capacity',
-        detailAr: `سيولة بنك الشعب وسقف دخلك يحدّان التمويل المتاح الآن بـ${maxLeg} ذهب`,
+        detailAr: `فلوس بنك الشعب الجاهزة وسقف دخلك يحدّان التمويل دلوقتي بـ${maxLeg} ذهب`,
       };
     }
   }

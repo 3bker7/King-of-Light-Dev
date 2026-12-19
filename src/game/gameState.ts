@@ -6465,7 +6465,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             month: state.totalMonths,
             kind: 'loan_taken',
             labelAr: `قرض حسن من قصر الشعب (${newLoan.principal} ذهب)`,
-            projectedAr: `سيولة +${newLoan.principal} ذهب، يُردّ أصله فقط ${newLoan.repayable} ذهب على\n${newLoan.termMonths} أشهر بلا أي زيادة`,
+            projectedAr: `فلوس في الإيد +${newLoan.principal} ذهب، يُردّ أصله فقط ${newLoan.repayable} ذهب على\n${newLoan.termMonths} أشهر بلا أي زيادة`,
             projectedValue: newLoan.principal,
           })
         : res.state.decrees;
