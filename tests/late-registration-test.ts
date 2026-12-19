@@ -212,7 +212,10 @@ function craftedWorldSave(): ReturnType<typeof serializeGameState> {
     themeId: 'shop',
   });
   console.log(`[F] first shop: chronicle=${JSON.stringify(withShop.chronicle ?? null)}`);
-  check('F: first shop recorded in the chronicle in the same action', chronicleHas(withShop, 'first_shop'));
+  // V3.1358: «افتُتح أول متجر» means opened and working — this
+  // shop stands crewless (every founder already holds a seat), so
+  // it is not recorded as opened until a seller is seated.
+  check('F: crewless first shop not recorded as opened yet', !chronicleHas(withShop, 'first_shop'));
   // Population milestone 50 via visa arrivals (25 arrivals onto pop 25).
   const popBase: GameState = { ...fresh, population: 49 };
   const arrivals = Array.from({ length: 1 }, (_, i) => ({

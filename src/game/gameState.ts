@@ -324,11 +324,13 @@ import {
   advanceProductionTick,
   BULK_BUY_MAX_CUBES,
   checkMaterialCosts,
+  computeStaffing,
   getCubePurchasePrice,
   getLandEquivalentPrice,
   seedNaturalFeatures,
   isAdjacentToOwned,
   isPurchasableNeutralCube,
+  makeSlotKey,
   sanitizeCubesOnHydrate,
   validateBulkCubePurchase,
 } from './production';
@@ -2430,6 +2432,23 @@ interface EmergentMilestone {
   reached: (state: GameState) => boolean;
 }
 
+/** V3.1358: «افتُتح» means actually working — a crewless or
+ * maintenance-stopped shop/school serves nobody (staff-truth
+ * V3.1309/V3.1310), so the chronicle must not record it as opened
+ * until its crew is seated in a standing building. */
+function openedTheme(state: GameState, themeId: string): boolean {
+  const standing = state.cubes.filter((c) =>
+    c.owner === 'player' && !c.degraded &&
+    (c.themeId === themeId || c.secondThemeId === themeId));
+  if (standing.length === 0) return false;
+  const { staffedSlots } = computeStaffing(
+    state.cubes, state.population, state.citizens
+  );
+  return standing.some((c) =>
+    (c.themeId === themeId && staffedSlots.has(makeSlotKey(c.id, 0))) ||
+    (c.secondThemeId === themeId && staffedSlots.has(makeSlotKey(c.id, 1))));
+}
+
 const EMERGENT_MILESTONES: readonly EmergentMilestone[] = [
   {
     id: 'first_well',
@@ -2442,10 +2461,7 @@ const EMERGENT_MILESTONES: readonly EmergentMilestone[] = [
   {
     id: 'first_shop',
     labelAr: 'افتُتح أول متجر في المملكة',
-    reached: (s) =>
-      s.cubes.some(
-        (c) => c.owner === 'player' && (c.themeId === 'shop' || c.secondThemeId === 'shop')
-      ),
+    reached: (s) => openedTheme(s, 'shop'),
   },
   {
     id: 'first_mosque',
@@ -2458,10 +2474,7 @@ const EMERGENT_MILESTONES: readonly EmergentMilestone[] = [
   {
     id: 'first_school',
     labelAr: 'افتُتحت أول مدرسة في المملكة',
-    reached: (s) =>
-      s.cubes.some(
-        (c) => c.owner === 'player' && (c.themeId === 'school' || c.secondThemeId === 'school')
-      ),
+    reached: (s) => openedTheme(s, 'school'),
   },
   {
     id: 'first_private_business',

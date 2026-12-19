@@ -3921,3 +3921,19 @@ crew by design. Guard v31357 crewless read 4 before (want 1),
 on the untouched head; build green boot stamp V3.1357; manifest
 424 files, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1358 first-opened milestones staffed: the chronicle entries
+«افتُتح أول متجر» and «افتُتحت أول مدرسة» recorded the moment
+the building stood, crew or no crew, so a shop with no seller
+and a school with no teacher were written as opened while
+serving nobody — staff-truth V3.1309/V3.1310, welfare goal
+V3.1357. Opened now requires crew seated in a standing
+(non-degraded) building; «بُني أول مسجد»/«حُفر أول بئر» are
+built/dug claims and unchanged. Guard v31358 3 defect FAIL
+before (crewless shop, teacherless school, degraded pair all
+recorded), 10/10 after incl. 60 ticks; honest-text,
+advisor-daily, v31357 green; late-registration F pin updated to
+the new law, its other 10 failures pre-existing verbatim on the
+untouched head; build green boot stamp V3.1358; manifest 424
+files digest 1b714e0b, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
