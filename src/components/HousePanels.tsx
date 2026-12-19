@@ -43,6 +43,14 @@ function CapacityLines({ view }: {
       <div>
         والجاي في الطريق حاجز {view.reservedKg} كيلو/{view.reservedLitres} لتر
       </div>
+      {/* V3.1036: reserved in-transit capacity declares beside
+          it that it is not stock here, arrival has no date. */}
+      {(view.reservedKg > 0 || view.reservedLitres > 0) && (
+        <>
+          <div>اللي في الطريق مش مخزون هنا</div>
+          <div>ومش وصول مضمون بتاريخ</div>
+        </>
+      )}
       <div>{view.remainingAr}</div>
     </div>
   );

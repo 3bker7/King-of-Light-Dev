@@ -1721,3 +1721,16 @@ lines promised selling with no seller limit beside them.
 Guard v31035 (7 fail before incl. version stamp, green
 after 17/17). No economy numbers changed, no Firebase
 publishing.
+
+V3.1036 (AUD-11): land/shipment + investment/referral claims
+verified by execution — land price distance-only (treasury/
+reputation unmoved), no sale-to-market/rental; financing
+capped at land+project deficit (450 ask -> 300), reserve/
+working unfunded; referral gate closed, no link guest or
+signed-in. Face defects fixed: Inspector natural-feature
+price block had no distance limit beside it; warehouse/shop
+capacity card showed in-transit reserved capacity with no
+not-stock/no-dated-arrival limit; Inspector investment
+request card showed plan total bare. Guard v31036 (5 fail
+before incl. version stamp, green after 18/18). No economy
+numbers changed, no Firebase publishing.

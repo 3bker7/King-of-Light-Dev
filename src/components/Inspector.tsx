@@ -1570,6 +1570,9 @@ export function Inspector({
           <p className="text-[11px] text-[#6F5C43] leading-relaxed">
             <span className="block">سعر الاستخدام ربع سعر الأرض المكافئة</span>
             <span className="block">({getLandEquivalentPrice(state.cubes, cube)} ذهب) = {cubePrice} ذهب</span>
+            {/* V3.1036: equivalent-land price declares beside it
+                that land price is a distance calculation. */}
+            <span className="block">سعر الأرض حساب مسافة، مش عرض وطلب</span>
             <span className="block">ويبدأ العمل بعد الشراء بعمالك.</span>
           </p>
         )}
@@ -2289,6 +2292,10 @@ export function Inspector({
                           <span key={line} className="block">{line}</span>
                         ))}
                         <span className="block">إجمالي الخطة {row.planTotalGold}</span>
+                        {/* V3.1036: plan total includes reserve +
+                            working capital; financing never
+                            covers them (deficit only). */}
+                        <span className="block">الإجمالي شامل الاحتياطي ومال التشغيل، مش كله مموّل</span>
                       </div>
                       <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
                         {row.linesAr.map((line) => (
