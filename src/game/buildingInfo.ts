@@ -158,7 +158,7 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
   const gm = THEMES.grand_market;
   const self =
     id === 'shop'
-      ? [`${themeName('shop')}: يبيع طعام الرف والخبز لمواطنيك.`,
+      ? [`${themeName('shop')}: يبيع طعام الرف والخبز لمواطنيك ببائع شغال بس.`,
          `${STRINGS.footprint[shop.footprint]} — ${shop.cost} ذهب، ${shop.workers} عامل.`]
       : id === 'grand_market'
         ? [`${themeName('grand_market')}: يبيع طعام الرف والخبز، أكبر.`,
@@ -216,7 +216,7 @@ function differenceFor(id: ThemeId): string | null {
     case 'clothing_shop':
       return L(
         `${themeName('shop')} يبيع طعام الرف والخبز.`,
-        'محل الملابس يبيع ملابس وأحذية المواطنين.',
+        'محل الملابس يبيع ملابس وأحذية المواطنين ببائع شغال بس.',
         'لا طعام هنا، لا ملابس هناك.',
       );
     case 'wheat_farm':
@@ -273,6 +273,7 @@ function differenceFor(id: ThemeId): string | null {
         'نقاط المسجد لوجوده، لا لعدد الحضور.',
         `المسجد بلا عمال، المسرح ${THEMES.theater.workers} عمال.`,
         'الصلاة للمؤهلين المختارين وبسعة المسجد.',
+        'مواقيت المملكة تقريبية، مش شرعية دقيقة.',
       );
     case 'iron_mine':
     case 'copper_mine':

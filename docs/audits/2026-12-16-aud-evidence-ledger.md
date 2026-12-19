@@ -1535,3 +1535,16 @@ the technical trusted word, now plain confirmed wording.
 Guard v31022 (5 fail before incl. version stamp, green
 after 13/13). No economy numbers changed, no Firebase
 publishing.
+V3.1023 (AUD-11): loan/bourse + shop/clinic/prayer claims
+pinned by execution — qard hasan paid from People's Palace
+gold, People's Bank gold unmoved; world bourse last saved
+price only; shop without a working seller is not a point of
+sale; medicine is clinic stock, no named pharmacy; prayer
+fixed monthly table, Maghrib at game sunset 1080. Face
+defects fixed: away-report loan lines named no source, now
+People's Palace; shop/clothing building cards promised
+selling with no seller limit beside them, now working seller
+only; mosque card named prayer with no approximate-times
+limit beside it, now declared. Guard v31023 (6 fail before
+incl. version stamp, green after 16/16). No economy numbers
+changed, no Firebase publishing.

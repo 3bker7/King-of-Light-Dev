@@ -286,7 +286,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
               <div className="flex items-center gap-2 font-bold text-[#2B2118]">
                 <Landmark className="w-4 h-4 text-[#14524A]" />
-                <span>أقساط قرض حسن دُفعت أثناء غيابك</span>
+                <span>أقساط قرض حسن لقصر الشعب دُفعت أثناء غيابك</span>
               </div>
               <span className="text-sm font-extrabold text-[#A83629] tabular-nums-latin">
                 -{report.loanInstallmentsPaid}
@@ -298,7 +298,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] font-bold text-[#8E2A1F]">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
-                أقساط قرض حسن مؤجلة أثناء غيابك: {report.loanDeferredAdded} ذهب
+                أقساط قرض حسن لقصر الشعب مؤجلة أثناء غيابك: {report.loanDeferredAdded} ذهب
               </span>
             </div>
           )}
