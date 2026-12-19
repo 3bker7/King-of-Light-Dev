@@ -19,7 +19,7 @@ export const STREET_LAMP_WARM_HEX = 0xffb45e;
  * pool on the ground/buildings at night; daytime glow is 0, so
  * lamps stay fully off and colours stay natural.
  */
-export const STREET_LAMP_NIGHT_INTENSITY = 36;
+export const STREET_LAMP_NIGHT_INTENSITY = 30;
 
 export interface StreetLampSpec {
   cubeId: number;
@@ -54,7 +54,6 @@ export function computeStreetLampPlacements(
     .sort((a, b) => a.id - b.id);
 
   const targetCount = Math.floor(ownedLand.length / 6);
-  if (targetCount <= 0) return [];
 
   const isFreeLand = (c: Cube): boolean =>
     c.themeId === null && c.secondThemeId === null;
@@ -122,6 +121,17 @@ export function computeStreetLampPlacements(
     });
   }
 
+  // V3.1256 owner: player-built lamp posts light too, on top of
+  // the automatic every-6 lamps, deduped by cube.
+  for (const c of cubes) {
+    if (c.owner !== 'player' || isSeaCube(c)) continue;
+    if (c.themeId !== 'lamp_post' && c.secondThemeId !== 'lamp_post') continue;
+    if (usedIds.has(c.id)) continue;
+    usedIds.add(c.id);
+    const center = cellToWorldCenter(c.row, c.col);
+    placements.push({ cubeId: c.id, row: c.row, col: c.col, x: center.x, z: center.z });
+  }
+
   return placements;
 }
 
@@ -161,8 +171,11 @@ const UNLIT_GLASS_COLOR = new THREE.Color(0xd8d2c5);
 const LIT_GLASS_COLOR = new THREE.Color(0xfff3c4); // V3.1058 clearly lit head on touch
 /** V3.1058: ground pool must read without the PointLight (touch
  *  bodies ignore it) — 0.32 was invisible live. */
-export const STREET_LAMP_POOL_NIGHT_OPACITY = 0.55;
-export const STREET_LAMP_HALO_NIGHT_OPACITY = 0.38;
+export const STREET_LAMP_POOL_NIGHT_OPACITY = 0.42;
+/** V3.1256 owner: bigger, softer natural pool — warm and bounded,
+ *  never sun/daylight. */
+export const STREET_LAMP_POOL_RADIUS = 4.6;
+export const STREET_LAMP_HALO_NIGHT_OPACITY = 0.30;
 
 export class StreetLampsManager {
   public readonly group = new THREE.Group();
@@ -206,7 +219,7 @@ export class StreetLampsManager {
     this.glassGeo = new THREE.CylinderGeometry(0.13, 0.10, 0.30, 6);
     this.capGeo = new THREE.ConeGeometry(0.18, 0.14, 6);
 
-    this.poolGeo = new THREE.CircleGeometry(3.4, 24);
+    this.poolGeo = new THREE.CircleGeometry(STREET_LAMP_POOL_RADIUS, 28);
     this.poolMat = new THREE.MeshBasicMaterial({
       color: STREET_LAMP_WARM_HEX,
       transparent: true,
@@ -252,7 +265,7 @@ export class StreetLampsManager {
 
     // Hard-budgeted pool of 8 PointLights (warm 0xffb45e, modest radius, zero shadow cost)
     for (let i = 0; i < MAX_STREET_LAMP_POINT_LIGHTS; i++) {
-      const light = new THREE.PointLight(STREET_LAMP_WARM_HEX, 0, 16, 1.2);
+      const light = new THREE.PointLight(STREET_LAMP_WARM_HEX, 0, 18, 1.6);
       light.castShadow = false;
       light.visible = false;
       this.pointLightPool.push(light);

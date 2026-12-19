@@ -3189,10 +3189,15 @@ gear in header at every width. Guard v31254 10 FAIL before,
 11/11 after incl. 60 ticks. No economy/Firebase/public.
 Retest owed on owner device.
 
-V3.1255 owner screenshot: gold diamond still over heads — root was a
-parallel merge restoring jewel creation in peopleAgents (V3.1247
-removal overwritten). syncStatusMarker now only removes legacy
-markers, zero creation in every world path; body smoother tapered
-cloth/limbs + shoulder mass, scarf+agal, no face; gait hip/shoulder
-roll + outward arm sway. Guard v31255 10 FAIL before, after below.
-AUD 0/24, no economy/Firebase/public. Owner device retest owed.
+V3.1255 (owner screenshot): return pill covered demolish text
+on land card; pill now hides while inspector/land card open.
+Guard v31255 3 FAIL before, 5/5 after incl. 60 ticks.
+No economy/Firebase/public. Retest owed on owner device.
+
+V3.1256 (owner): lamp post buildable in welfare menu (15 gold,
+level 1, half plot, no workers), built lamps light with the
+automatic every-6 lamps; pool radius 3.4->4.6, opacity
+0.55->0.42, halo 0.38->0.30, intensity 36->30 — bigger softer
+natural warm pool, never daylight. Guard v31256 FAIL before,
+12/12 after incl. 60 ticks; v31058/v31099 pins updated.
+No economy/Firebase/public. Retest owed on owner device.

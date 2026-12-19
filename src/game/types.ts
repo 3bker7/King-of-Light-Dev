@@ -93,6 +93,8 @@ export type ThemeId =
   | 'mosque'
   | 'theater'
   | 'garden'
+  // V3.1256 owner: buildable street lamp post (welfare, half plot).
+  | 'lamp_post'
   | 'clinic'
   | 'school'
   // V5 Prompt 11: the cemetery — a real place with real graves (inheritance.ts)

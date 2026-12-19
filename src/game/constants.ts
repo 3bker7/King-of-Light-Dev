@@ -1212,6 +1212,18 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     workers: 0,
     unlockLevel: 2,
   },
+  // V3.1256 owner: lamp post as a buildable feature — cheap,
+  // level 1, no workers; lights its street at night.
+  lamp_post: {
+    id: 'lamp_post',
+    category: 'welfare',
+    footprint: 'half',
+    cost: 15,
+    materialCosts: {},
+    cycleSeconds: null,
+    workers: 0,
+    unlockLevel: 1,
+  },
   clinic: {
     id: 'clinic',
     category: 'welfare',

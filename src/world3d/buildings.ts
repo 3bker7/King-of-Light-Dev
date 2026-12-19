@@ -5290,6 +5290,11 @@ export function createBuildingVisual(
     case 'garden':
       bodyGroup = buildGarden(lib);
       break;
+    case 'lamp_post':
+      // V3.1256: the post itself is drawn by StreetLampsManager
+      // (same mesh/pool as automatic lamps) — no duplicate body.
+      bodyGroup = new THREE.Group();
+      break;
     case 'clinic':
       bodyGroup = buildClinic(lib);
       break;

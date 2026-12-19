@@ -1,6 +1,6 @@
 {
- "version": "V3.1255",
- "digest": "76ece3e91e6aee8e6a32639923bdf08141736d6cb9b66d2cbe9df0102563aefd",
+ "version": "V3.1256",
+ "digest": "5f53851f28f63c05b44ccd12032d1acc430668499bc131a16a6d3a92ac4370e5",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "ca87f4092ce7fbbe12f81cd2ad5898cfe347ef9c41a26408e0ae22881af5f700"
+   "sha256": "68d2571ab4800bd480d2f220e5961f6a69241db219d64079fe72239edcd5cd8f"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -828,7 +828,7 @@
   },
   {
    "path": "src/game/constants.ts",
-   "sha256": "8e7eb93c11bc5446494fa0790519827755197f9c00ace8998b2a4d4b42fe36b8"
+   "sha256": "38754b3187fcefa9c4dae9bb1383787c638c64d4b561bf3ee69461276a782496"
   },
   {
    "path": "src/game/construction.ts",
@@ -1028,7 +1028,7 @@
   },
   {
    "path": "src/game/lastPanel.ts",
-   "sha256": "fb38ed7b48222cc81d03fe8a26221523a72bac53f30cbcf6a8508661c7f619ca"
+   "sha256": "e9f1a914a2ae51394194b4be07e17ac2055404b92811802d285138a569219dbd"
   },
   {
    "path": "src/game/level2Grant.ts",
@@ -1408,7 +1408,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "85715ac0f52ee3573071f319d1a236e72e75f1b08eb09adc6fdc3e4d00908ba1"
+   "sha256": "a4f2274c0504c24cd24cd2b14e0e72a749495fdadd1a3ecb2699a7d3644cfa8b"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/types.ts",
-   "sha256": "dcde1a1f5ba8be832e2a1ed7229a4b52e1e35093ab4ddbc19a0edd43a8f9c780"
+   "sha256": "c387d7491ffa0a95f98e5296ed2673d20d71902420090ba677552834bb4dafdd"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "421019e5e07cbcc1e4c56dd30a7f55d20b029b9aa241d9ecf55e5d2eae4b47e7"
+   "sha256": "583a2304ee395a1d71a194514af65aceeca1475f39f751c693f7f896cb73b964"
   },
   {
    "path": "src/game/visas.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/buildings.ts",
-   "sha256": "76d7d44eb777d47ac2802f6c0b267d84ae87e6331d371a760c8f6a4e834b570a"
+   "sha256": "b4aaca8d233fca3353a364507a34b933101a46b68851a2bd0f799f8a041fb5e2"
   },
   {
    "path": "src/world3d/cemeteryVisuals.ts",
@@ -1636,7 +1636,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "2ed99c933b92f325c2b33a0cc96aa91554ace1529e360f7492720077b919cc22"
+   "sha256": "c3868fbeb04c6f1be97037d2b4211c08303ed6815534f14bd6b507836efa7953"
   },
   {
    "path": "src/world3d/placementCamera.ts",
@@ -1664,7 +1664,7 @@
   },
   {
    "path": "src/world3d/streetLamps.ts",
-   "sha256": "db3644cc83e0fe8015f2871d54b61627e1b2c7bfa87971895842fee19c844d47"
+   "sha256": "c80856d6ac5337181996d963a38d773c492f7a935f9c3f2ea200ce7985f6dd1a"
   },
   {
    "path": "src/world3d/streetPathing.ts",
