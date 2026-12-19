@@ -232,7 +232,7 @@ export function validateBulkCubePurchase(
         totalPrice: 0,
         workingCubes: cubes,
         invalidCubeId: typeof rawId === 'number' ? rawId : null,
-        reasonAr: 'تعذّر الشراء المتعدد: إحدى الأراضي المختارة غير صالحة.',
+        reasonAr: 'ما قدرناش نشتري الكل: أرض من المختارة مش مظبوطة.',
       };
     }
     if (!seen.has(rawId)) {

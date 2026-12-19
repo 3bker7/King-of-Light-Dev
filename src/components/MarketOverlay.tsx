@@ -338,7 +338,7 @@ export function MarketOverlay({
 
               {filteredListings.length === 0 ? (
                 <div className="py-8 text-center text-[#6F5C43] font-bold">
-                  لا توجد عروض نشطة مطابقة حالياً في السوق العالمي.
+                  لا عروض شغالة مناسبة دلوقتي في السوق العالمي.
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -674,7 +674,7 @@ export function MarketOverlay({
                 تحصيل المستحقات إلى الخزينة
               </button>
               <p className="text-[11px] text-[#6F5C43]">
-                يُصفَّر الرصيد داخل معاملة واحدة ويُقيَّد في دفتر<br />
+                الرصيد بيروح الخزينة مرة واحدة وبيتكتب في دفتر<br />
                 المملكة تحت «مبيعات السوق العالمي».
               </p>
             </div>

@@ -95,7 +95,7 @@ export async function grantVisaTransaction(
     return { ok: false, errorAr: 'خدمة العالم المشترك غير مهيأة' };
   }
   if (!input.fromUid || !input.toUid || input.fromUid === input.toUid) {
-    return { ok: false, errorAr: 'وجهة السفر غير صالحة' };
+    return { ok: false, errorAr: 'وجهة السفر مش مظبوطة' };
   }
 
   // V3.351: origin is stored only once the candidate rules that

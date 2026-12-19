@@ -427,7 +427,7 @@ export function createShareOffer(
   if (!record) return { ok: false, reasonAr: 'لا يوجد سجل أنصبة لهذا الأصل' };
   const offered = frac(input.num, input.den);
   if (offered.n <= 0 || fCmp(offered, FRAC_ONE) > 0) {
-    return { ok: false, reasonAr: 'نصيب معروض غير صالح' };
+    return { ok: false, reasonAr: 'النصيب المعروض مش مظبوط' };
   }
   const priceSilver = Math.trunc(input.priceSilver);
   if (!Number.isFinite(priceSilver) || priceSilver <= 0) {

@@ -2870,3 +2870,11 @@ and the grant button said «فحص» — now plain «بنشوف حفظ
 line under 12 words. Guard v31206 9 FAIL before, 10/10 after
 incl. 60 ticks; honest-text green. Build green V3.1206.
 No economy/Firebase/public change. Retest owed.
+
+V3.1207 (plain invalid face 2): offices/market/storage lines
+said «مطابقة/يُصفَّر ويُقيَّد/غير صالح» — now plain «التعيين
+يوميًا/الرصيد بيروح الخزينة مرة واحدة/مش مظبوط», each line
+under 12 words. Guard v31207 8 FAIL before, 9/9 after incl.
+60 ticks; honest-text green. Build green V3.1207, manifest
+422 digest 16849cc3. No economy/Firebase/public change.
+Retest owed.

@@ -304,7 +304,7 @@ export function validateListingForm(input: ListingFormInput): string[] {
     // V3.362: the 20..240 deposit law is named BEFORE publish —
     // it used to pass this form and refuse only inside listResource.
     reasons.push(
-      `الكمية أقل من الحد الأدنى للإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة —\nكبّر الكمية أو استنى لما مخزونك يكبر.`
+      `الكمية أقل من الحد إيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة —\nكبّر الكمية أو استنى لما مخزونك يكبر.`
     );
   } else if (input.qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
     reasons.push(
@@ -777,7 +777,7 @@ export async function depositMarketSilver(params: {
   }
   const amountSilver = Math.floor(params.amountSilver);
   if (!isOnlineWorldEnabled() || !params.uid || amountSilver < MARKET_DEPOSIT_MIN_GROSS) {
-    return { ok: false, errorAr: 'مبلغ الإيداع غير صالح — الحد الأدنى 20 فضة' };
+    return { ok: false, errorAr: 'مبلغ الإيداع مش مظبوط — أقل حاجة 20 فضة' };
   }
   if (amountSilver > MARKET_DEPOSIT_SILVER_PER_DAY) {
     return {
@@ -858,7 +858,7 @@ export async function withdrawMarketSilver(params: {
 }): Promise<WalletResult> {
   const amountSilver = Math.floor(params.amountSilver);
   if (!isOnlineWorldEnabled() || !params.uid || amountSilver < 1) {
-    return { ok: false, errorAr: 'مبلغ السحب غير صالح' };
+    return { ok: false, errorAr: 'مبلغ السحب مش مظبوط' };
   }
   if (amountSilver > MAX_MARKET_WALLET_SILVER) {
     return {
@@ -1028,12 +1028,12 @@ export async function listResource(
   const unitPriceSilver = Math.floor(params.unitPriceSilver);
   const stock = Math.max(0, Math.floor(params.localWarehouseStock));
   if (!isTradedResource(params.resource)) {
-    return { ok: false, errorAr: 'مورد غير صالح للتداول' };
+    return { ok: false, errorAr: 'السلعة دي مش للتداول' };
   }
   if (!Number.isInteger(qty) || qty < MARKET_DEPOSIT_MIN_GROSS || qty > stock) {
     return {
       ok: false,
-      errorAr: `الكمية غير صالحة أو تتجاوز المخزون المتاح — الحد\nالأدنى للإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة`,
+      errorAr: `الكمية مش مظبوطة أو أكبر من المخزون — أقل\nإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة`,
     };
   }
   if (qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
@@ -1441,7 +1441,7 @@ export async function buyListing(
   }
   const requestedQty = Math.floor(params.qty);
   if (!Number.isInteger(requestedQty) || requestedQty < 1) {
-    return { ok: false, errorAr: 'الكمية غير صالحة' };
+    return { ok: false, errorAr: 'الكمية مش مظبوطة' };
   }
   const key = keyOrNew(params.idempotencyKey);
   const worldDay = params.currentWorldDay ?? getWorldEpochDay();
@@ -1739,7 +1739,7 @@ export async function collectClaims(
       claimUpdatedAt: 0,
       errorAr:
         err instanceof Error && err.message === 'CORRUPT_MONEY_DOC'
-          ? 'تعذر التحصيل: سجل المستحقات غير مقروء — لم يُصفَّر شيء'
+          ? 'ما قدرناش نحصّل: السجل مش مقروء — ما اتغيرش حاجة'
           : 'تعذر تحصيل المستحقات',
     };
   }

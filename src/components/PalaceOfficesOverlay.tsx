@@ -846,7 +846,7 @@ export function PalaceOfficesOverlay({
                 </p>
                 {holdersByTheme.length === 0 ? (
                   <p className="text-[11px] text-[#8A7759]">
-                    لا عمال بعد — المطابقة يوميًا وشهريًا.
+                    لا عمال بعد — التعيين يوميًا وشهريًا.
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-1.5">

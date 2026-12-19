@@ -671,7 +671,7 @@ export const STRINGS = {
     // Mega-audit Tier 3 anti-cheat: shown when a hand-edited save is
     // rejected at load. Plain player language — no technical terms.
     saveTamperedNotice:
-      'اكتشفنا تعديلًا غير صالح في ملف الحفظ،\nفلم نقبله حفاظًا على عدل اللعبة — بدأت مملكة\nجديدة، ونسخة من الملف محفوظة للمراجعة.',
+      'لقينا تعديل مش مظبوط في ملف الحفظ،\nفلم نقبله حفاظًا على عدل اللعبة — بدأت مملكة\nجديدة، ونسخة من الملف محفوظة للمراجعة.',
     newFamilies: 'وصلت عائلات جديدة',
     familiesLeft: 'غادرت عائلات بسبب سوء الأحوال',
     hungerOccurred: 'أرفف الغذاء لا تكفي — الشعب يعاني من الجوع؛\nافتح المستشار لترى الحلقة المكسورة وسببها',
