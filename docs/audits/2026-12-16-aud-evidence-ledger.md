@@ -3032,3 +3032,9 @@ V3.1229 (shared world readable text): shared world player text was
 3 FAIL before, 4/4 after incl. 60 ticks; honest-text
 green. Build green V3.1229, manifest 422 digest 823795b2.
 No economy/Firebase/public change. Retest owed.
+
+V3.1230 (material requirements readable text): material requirements player text was
+11px in 20 places — now text-xs (12px). Guard v31230
+3 FAIL before, 4/4 after incl. 60 ticks; honest-text
+green. Build green V3.1230, manifest 422 digest 723c5b19.
+No economy/Firebase/public change. Retest owed.
