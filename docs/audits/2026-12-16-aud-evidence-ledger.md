@@ -2963,3 +2963,15 @@ V3.1218 (bank readable text): People's Bank player text was
 Guard v31218 3 FAIL before, 4/4 after incl. 60 ticks;
 honest-text green. Build green V3.1218, manifest 422 digest
 e28c6a7b. No economy/Firebase/public change. Retest owed.
+
+V3.1219 (designs store readable text): designs store player
+text was 11px in 29 places — now text-xs (12px). Guard
+v31219 3 FAIL before, 4/4 after incl. 60 ticks; honest-text
+green. Build green V3.1219, manifest 422 digest d5882e4d.
+No economy/Firebase/public change. Retest owed.
+
+V3.1220 (objectives readable text): objectives player text
+was 11px in 28 places — now text-xs (12px). Guard v31220
+3 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1220, manifest 422 digest b3c2d942. No
+economy/Firebase/public change. Retest owed.

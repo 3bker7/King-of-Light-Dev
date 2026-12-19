@@ -113,11 +113,11 @@ function DesignCard({
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] font-extrabold text-[#2B2118] leading-snug">
+        <span className="text-xs font-extrabold text-[#2B2118] leading-snug">
           {getPackageVariantDisplayName(packageId, themeId)}
         </span>
         <span
-          className={`px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES[tier]}`}
+          className={`px-1.5 py-0.5 rounded-md border text-xs font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES[tier]}`}
         >
           {DESIGN_TIER_LABELS_AR[tier]}
         </span>
@@ -125,7 +125,7 @@ function DesignCard({
 
       <div>
         <span
-          className={`px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold ${
+          className={`px-1.5 py-0.5 rounded-md border text-xs font-extrabold ${
             equippedHere
               ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
               : owned
@@ -152,7 +152,7 @@ function DesignCard({
                   buildPiecePreviewSelection(selection, themeId, packageId)
                 )
           }
-          className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+          className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
         >
           {isPiecePreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
         </button>
@@ -161,13 +161,13 @@ function DesignCard({
             type="button"
             disabled={!onSetBuildingVariant}
             onClick={() => onSetBuildingVariant?.(themeId, packageId)}
-            className="min-h-11 px-3 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+            className="min-h-11 px-3 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
           >
             تفعيل على هذا المبنى
           </button>
         )}
         {equippedHere && (
-          <span className="flex items-center gap-1 text-[11px] font-extrabold text-[#14524A]">
+          <span className="flex items-center gap-1 text-xs font-extrabold text-[#14524A]">
             <Check className="w-3.5 h-3.5" />
             يظهر الآن في مملكتك
           </span>
@@ -239,10 +239,10 @@ export function DesignsStoreOverlay({
             <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Gem className="w-6 h-6" /></div>
             <div>
               <h2 className="text-base font-black">متجر الماس</h2>
-              <p className="text-[11px] font-bold text-white/85">
+              <p className="text-xs font-bold text-white/85">
                 بيت حزم المظهر المستقل — بجانب قصر الحاكم
               </p>
-              <p className="text-[11px] font-extrabold text-[#F2CA6B]">
+              <p className="text-xs font-extrabold text-[#F2CA6B]">
                 الماس — رصيد وجائزة بس
               </p>
             </div>
@@ -268,7 +268,7 @@ export function DesignsStoreOverlay({
         <div className="flex-1 min-h-0 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
             {diamondBalanceView(state.adminDiamondCredit).linesAr.map((line) => (
-              <p key={line} className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed whitespace-pre-line">
+              <p key={line} className="text-xs font-bold text-[#4F3F2B] leading-relaxed whitespace-pre-line">
                 {line}
               </p>
             ))}
@@ -279,7 +279,7 @@ export function DesignsStoreOverlay({
                 <Eye className="w-4 h-4" />
                 وضع المعاينة
               </div>
-              <p className="text-[11px] font-bold text-[#7D530D] leading-relaxed">
+              <p className="text-xs font-bold text-[#7D530D] leading-relaxed">
                 <span className="block">الشكل الذي تراه الآن معاينة مؤقتة.</span>
                 <span className="block">لم يُحفظ ولم يُشترَ شيء.</span>
                 <span className="block">إنهاء المعاينة يرجع شكلك المحفوظ بالضبط.</span>
@@ -287,7 +287,7 @@ export function DesignsStoreOverlay({
               <button
                 type="button"
                 onClick={endPreview}
-                className="min-h-11 px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+                className="min-h-11 px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
               >
                 إنهاء المعاينة
               </button>
@@ -299,7 +299,7 @@ export function DesignsStoreOverlay({
             <button
               type="button"
               onClick={() => setAxis('package')}
-              className={`px-2.5 min-h-11 rounded-xl text-[11px] font-extrabold transition-colors ${
+              className={`px-2.5 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                 axis === 'package'
                   ? 'bg-[#14524A] text-white shadow-sm'
                   : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
@@ -310,7 +310,7 @@ export function DesignsStoreOverlay({
             <button
               type="button"
               onClick={() => setAxis('building')}
-              className={`px-2.5 min-h-11 rounded-xl text-[11px] font-extrabold transition-colors ${
+              className={`px-2.5 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                 axis === 'building'
                   ? 'bg-[#14524A] text-white shadow-sm'
                   : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
@@ -345,7 +345,7 @@ export function DesignsStoreOverlay({
                           {pkg.nameAr}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold ${
+                          className={`px-1.5 py-0.5 rounded-md border text-xs font-extrabold ${
                             owned
                               ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
                               : 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]'
@@ -362,7 +362,7 @@ export function DesignsStoreOverlay({
                                 : getPackagePriceLabelAr(pkg)}
                         </span>
                       </span>
-                      <span className="block text-[11px] text-[#4F3F2B] leading-relaxed whitespace-pre-line">
+                      <span className="block text-xs text-[#4F3F2B] leading-relaxed whitespace-pre-line">
                         {pkg.taglineAr}
                       </span>
                     </button>
@@ -377,7 +377,7 @@ export function DesignsStoreOverlay({
                     type="button"
                     disabled={!onClaimPackage}
                     onClick={() => onClaimPackage?.(selectedPackageId)}
-                    className="min-h-11 px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+                    className="min-h-11 px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
                   >
                     أخذ الحزمة — {getPackagePriceLabelAr(selectedPkg)}
                   </button>
@@ -386,7 +386,7 @@ export function DesignsStoreOverlay({
                     type="button"
                     disabled={selectedFullyApplied || !onApplyPackage}
                     onClick={() => onApplyPackage?.(selectedPackageId)}
-                    className={`min-h-11 px-4 rounded-xl text-[11px] font-extrabold transition-colors ${
+                    className={`min-h-11 px-4 rounded-xl text-xs font-extrabold transition-colors ${
                       selectedFullyApplied
                         ? 'bg-[#EFE2C2] text-[#8A5F12] cursor-default'
                         : 'bg-[#14524A] hover:bg-[#1B685E] text-white'
@@ -412,7 +412,7 @@ export function DesignsStoreOverlay({
                           )
                         )
                   }
-                  className="min-h-11 px-4 rounded-xl bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#7D530D] text-[11px] font-extrabold transition-colors"
+                  className="min-h-11 px-4 rounded-xl bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#7D530D] text-xs font-extrabold transition-colors"
                 >
                   {selectedPreviewed
                     ? 'إنهاء المعاينة'
@@ -421,7 +421,7 @@ export function DesignsStoreOverlay({
               </div>
 
               {selectedPackageId === 'pharaonic' && (
-                <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed px-1">
+                <p className="text-xs font-bold text-[#6F5C43] leading-relaxed px-1">
                   <span className="block">الحزمة دي بتغيّر خمسة مباني بس.</span>
                   <span className="block">باقي المباني على تصميمها الأساسي.</span>
                   <span className="block">المطالبة مجانية دلوقتي، بلا خصم ماس.</span>
@@ -446,16 +446,16 @@ export function DesignsStoreOverlay({
                 {/* The ground skin belongs to the package as a whole */}
                 <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[11px] font-extrabold text-[#2B2118] leading-snug">
+                    <span className="text-xs font-extrabold text-[#2B2118] leading-snug">
                       أرضية المملكة — {selectedPkg.nameAr}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES.original}`}
+                      className={`px-1.5 py-0.5 rounded-md border text-xs font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES.original}`}
                     >
                       أرضية الحزمة
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold text-[#4F3F2B]">
+                  <div className="text-xs font-bold text-[#4F3F2B]">
                     {GROUND_SKIN_NAMES_AR[selectedPkg.groundSkinId]}
                     {resolveGroundSkinId(selection) ===
                       selectedPkg.groundSkinId &&
@@ -475,7 +475,7 @@ export function DesignsStoreOverlay({
                             )
                           )
                     }
-                    className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                    className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
                   >
                     {selectedPreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
                   </button>
@@ -483,14 +483,14 @@ export function DesignsStoreOverlay({
               </div>
 
               {selectedPackageId === 'pharaonic' && (
-                <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed px-1">
+                <p className="text-xs font-bold text-[#6F5C43] leading-relaxed px-1">
                   <span className="block">ملابس الشعب الفرعونية</span>
                   <span className="block">لا تظهر إلا عند تطبيق الحزمة كاملة.</span>
                   <span className="block">الحزمة خمسة مباني وأرضية بس.</span>
                 </p>
               )}
               {selectedOwned && !selectedFullyApplied && (
-                <p className="text-[11px] font-bold text-[#6F5C43]">
+                <p className="text-xs font-bold text-[#6F5C43]">
                   التفعيل والتبديل بين ممتلكاتك متاح أيضًا من «ممتلكاتي»
                   بدواوين القصر.
                 </p>
@@ -507,7 +507,7 @@ export function DesignsStoreOverlay({
                     key={themeId}
                     type="button"
                     onClick={() => setSelectedThemeId(themeId)}
-                    className={`px-2 min-h-11 rounded-xl text-[11px] font-extrabold transition-colors ${
+                    className={`px-2 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                       selectedThemeId === themeId
                         ? 'bg-[#14524A] text-white shadow-sm'
                         : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
@@ -533,7 +533,7 @@ export function DesignsStoreOverlay({
                   />
                 ))}
               </div>
-              <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed px-1">
+              <p className="text-xs font-bold text-[#6F5C43] leading-relaxed px-1">
                 <span className="block">كل تصميم موجود لهذا المبنى يظهر هنا.</span>
                 <span className="block">وما لا يظهر غير موجود بعد.</span>
                 <span className="block">لا شيء مخفي عنك.</span>
@@ -543,12 +543,12 @@ export function DesignsStoreOverlay({
 
           {/* Truthful kingdom status (persisted selection, never the preview) */}
           <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
-            <div className="text-[11px] font-bold text-[#4F3F2B]">
+            <div className="text-xs font-bold text-[#4F3F2B]">
               أرضية المملكة المحفوظة:{' '}
               {GROUND_SKIN_NAMES_AR[resolveGroundSkinId(selection)]} —{' '}
               {THEME_PACKAGES[selection.packageId].nameAr}
             </div>
-            <div className="text-[11px] font-bold text-[#4F3F2B]">
+            <div className="text-xs font-bold text-[#4F3F2B]">
               <span className="block">ملابس الشعب الحالية:</span>
               {resolveOutfitPaletteId(selection) === 'pharaonic_linen' ? (
                 <span className="block">فرعونية — كتان أبيض وياقة ذهبية (الحزمة كاملة)</span>

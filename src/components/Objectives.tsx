@@ -131,7 +131,7 @@ export function Objectives({
             : STRINGS.levelTitles[mainObjectiveLevel]}
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+          <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
             مكتمل {completedCount} / {currentObjectives.length}
           </span>
           <button
@@ -152,7 +152,7 @@ export function Objectives({
           return (
             <button key={id} type="button" role="tab" aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`min-h-[44px] rounded-xl border text-[11px] font-extrabold flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === id ? 'bg-[#14524A] border-[#14524A] text-white' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E]'}`}>
+              className={`min-h-[44px] rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === id ? 'bg-[#14524A] border-[#14524A] text-white' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E]'}`}>
               <span className="inline-flex items-center gap-1"><Icon className="w-3.5 h-3.5" />{labelAr}</span>
               <span className="tabular-nums-latin opacity-80">{done}/{cards.length}</span>
             </button>
@@ -160,7 +160,7 @@ export function Objectives({
         })}
       </div>
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
-      <div className="text-[11px] font-bold text-[#6F5C43] pb-1.5">
+      <div className="text-xs font-bold text-[#6F5C43] pb-1.5">
         {tab === 'daily' && 'أهداف اليوم — الدخول والساعة تسجيل على جهازك.'}
         {tab === 'weekly' && 'هدف الأسبوع — الاستلام بضغطك، منحة.'}
         {tab === 'monthly' && 'أهداف الشهر — الاستلام بضغطك، منحة.'}
@@ -173,7 +173,7 @@ export function Objectives({
           : 0;
         return (
           <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-            <div className="flex items-center justify-between text-[11px] font-extrabold text-[#2B2118]">
+            <div className="flex items-center justify-between text-xs font-extrabold text-[#2B2118]">
               <span>تقدم مهمات {tab === 'daily' ? 'اليوم' : tab === 'weekly' ? 'الأسبوع' : tab === 'monthly' ? 'الشهر' : 'التحدي'}</span>
               <span className="tabular-nums-latin text-[#14524A]">{overall}%</span>
             </div>
@@ -184,7 +184,7 @@ export function Objectives({
         );
       })()}
       <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-        <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الاستلام</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل الاستلام</summary>
         {claimPressFundingSpendView(
           state.openGoals, state.citizens.length,
           Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0)),
@@ -193,27 +193,27 @@ export function Objectives({
           state.objectives.filter((o) => o.completed && o.rewardReady && o.rewardGold > 0).length,
           nowMs,
         ).linesAr.map((line) => (
-          <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
+          <div key={line} className="mt-1 text-xs font-bold leading-snug text-[#6F5C43]">{line}</div>
         ))}
       </details>
       {tab === 'daily' && (
         <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الدخول والساعة</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل الدخول والساعة</summary>
           {loginDayHourView(state.openGoals, playedMsToday, nowMs).linesAr.map((line) => (
-            <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
+            <div key={line} className="mt-1 text-xs font-bold leading-snug text-[#6F5C43]">{line}</div>
           ))}
         </details>
       )}
       {tab === 'challenge' && (
         <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <div className="text-[11px] font-bold leading-snug text-[#6F5C43]">تفاصيل الدعوة موجودة في الإعدادات</div>
+          <div className="text-xs font-bold leading-snug text-[#6F5C43]">تفاصيل الدعوة موجودة في الإعدادات</div>
         </div>
       )}
       {tab === 'monthly' && (
         <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الجوائز الشهرية</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل الجوائز الشهرية</summary>
           {monthlyRewardsView(state.openGoals, employed, nowMs).linesAr.map((line) => (
-            <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
+            <div key={line} className="mt-1 text-xs font-bold leading-snug text-[#6F5C43]">{line}</div>
           ))}
         </details>
       )}
@@ -229,8 +229,8 @@ export function Objectives({
                   <div className={`text-[13px] font-extrabold leading-snug text-[#2B2118] ${c.claimed ? 'line-through opacity-80' : ''}`}>
                     {c.labelAr}{c.optional && <span className="text-[#8A5F12]"> — اختياري</span>}
                   </div>
-                  <div className={`text-[11px] font-bold ${c.claimed ? 'text-[#285E33]' : 'text-[#6F5C43]'}`}>{c.statusAr}</div>
-                  <div className="text-[11px] font-bold text-[#8A5F12]">{c.natureAr}</div>
+                  <div className={`text-xs font-bold ${c.claimed ? 'text-[#285E33]' : 'text-[#6F5C43]'}`}>{c.statusAr}</div>
+                  <div className="text-xs font-bold text-[#8A5F12]">{c.natureAr}</div>
                 </div>
               </div>
               {c.percent !== null && (
@@ -241,7 +241,7 @@ export function Objectives({
             <div className="mt-2">
               {c.requirements.length > 0 ? c.requirements.map((r) => (
                 <div key={r.labelAr} className="mt-1.5 first:mt-0">
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#6F5C43]">
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#6F5C43]">
                     <span>{r.labelAr}</span>
                     <span className="tabular-nums-latin text-[#14524A]">
                       {r.progress.toLocaleString('en-US')}/{r.target.toLocaleString('en-US')}
@@ -262,13 +262,13 @@ export function Objectives({
             </div>
             {/* Reward UI: one chip per real reward part */}
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className={`inline-flex items-center gap-1 text-[11px] font-black ${c.claimed ? 'text-[#285E33]' : 'text-[#8A5F12]'}`}>
+              <span className={`inline-flex items-center gap-1 text-xs font-black ${c.claimed ? 'text-[#285E33]' : 'text-[#8A5F12]'}`}>
                 <Gift className="w-3.5 h-3.5" />{c.claimed ? 'الجائزة وصلت' : c.ready ? 'الجائزة جاهزة — استلمها بنفسك' : 'بعد الإكمال تستلمها بنفسك'}
               </span>
               {c.rewards.map((r) => {
                 const Icon = rewardIcon(r.kind);
                 return (
-                  <span key={r.kind} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-extrabold ${c.claimed ? 'bg-white/60 border-[#A9D69A] text-[#285E33]' : 'bg-[#FFF3D6] border-[#E3C878] text-[#7A5410]'}`}>
+                  <span key={r.kind} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-extrabold ${c.claimed ? 'bg-white/60 border-[#A9D69A] text-[#285E33]' : 'bg-[#FFF3D6] border-[#E3C878] text-[#7A5410]'}`}>
                     <Icon className="w-3.5 h-3.5" />{r.labelAr}
                   </span>
                 );
@@ -295,7 +295,7 @@ export function Objectives({
                     className="w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] disabled:opacity-60 text-white text-sm font-black shadow transition-colors">
                     {pressed ? 'جاري الاستلام…' : 'استلم الجائزة'}
                   </button>
-                  <div className="mt-1 text-[11px] font-bold text-[#6F5C43]">منحة من اللعبة للمواطنين — من غير خصم من الخزينة.</div>
+                  <div className="mt-1 text-xs font-bold text-[#6F5C43]">منحة من اللعبة للمواطنين — من غير خصم من الخزينة.</div>
                 </div>
               );
             })}
@@ -342,7 +342,7 @@ export function Objectives({
                     </div>
                     {display.progressText && (
                       <>
-                        <div className="text-[11px] text-[#6F5C43] tabular-nums-latin mt-0.5">
+                        <div className="text-xs text-[#6F5C43] tabular-nums-latin mt-0.5">
                           {display.progressText} · {Math.floor(display.progressFraction * 100)}%
                         </div>
                         <div className="h-3 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar" aria-valuenow={Math.floor(display.progressFraction * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -354,7 +354,7 @@ export function Objectives({
                       </>
                     )}
                     {display.prerequisiteAr && (
-                      <div className="text-[11px] text-[#8A5F12] leading-snug mt-0.5">
+                      <div className="text-xs text-[#8A5F12] leading-snug mt-0.5">
                         {display.prerequisiteAr}
                       </div>
                     )}
@@ -362,7 +362,7 @@ export function Objectives({
                 </div>
 
                 {obj.rewardGold > 0 && (
-                  <div className="flex items-center gap-0.5 text-[11px] font-extrabold text-[#8A5F12] shrink-0 mt-0.5">
+                  <div className="flex items-center gap-0.5 text-xs font-extrabold text-[#8A5F12] shrink-0 mt-0.5">
                     <Coins className="w-3 h-3 text-[#C9962E]" />
                     <span className="tabular-nums-latin">
                       +{obj.rewardGold}
@@ -377,7 +377,7 @@ export function Objectives({
                     استلم الجائزة
                   </button>
                   {state.palaceOfPeople.gold < obj.rewardGold && (
-                    <div className="mt-1 text-[11px] font-bold text-[#8A5F12] leading-snug">
+                    <div className="mt-1 text-xs font-bold text-[#8A5F12] leading-snug">
                       قصر الشعب مش مكفي الجائزة دلوقتي — الجائزة لسه قابلة للاستلام
                     </div>
                   )}
@@ -391,9 +391,9 @@ export function Objectives({
 
       {tab === 'challenge' && (
         <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">تفاصيل المستوى</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل المستوى</summary>
           {levelXpUnlockView(state).linesAr.map((line) => (
-            <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43] whitespace-pre-line">{line}</div>
+            <div key={line} className="mt-1 text-xs font-bold leading-snug text-[#6F5C43] whitespace-pre-line">{line}</div>
           ))}
         </details>
       )}
@@ -406,11 +406,11 @@ export function Objectives({
             <div className="text-xs font-extrabold text-[#2B2118]">
               مستوى الخبرة {xpLevel} — هدفك الشخصي
             </div>
-            <div className="text-[11px] text-[#6F5C43] pb-1.5">
+            <div className="text-xs text-[#6F5C43] pb-1.5">
               اختر هدفك، أكمله، اضغط «استلم الجائزة» للخبرة.
             </div>
             <div className="mb-1.5">
-              <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+              <div className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
                 خبرتك: {pg?.xp ?? 0} / {xpForLevel(effLevel)}
               </div>
               <div className="h-3 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar"
@@ -423,7 +423,7 @@ export function Objectives({
             {pg?.chosen && (
               <div className="text-xs font-bold text-[#14524A] bg-[#E9F3E4] border border-[#C6DFBC] rounded-xl px-2.5 py-2 mb-1.5">
                 {pg.chosen.labelAr}
-                <div className="text-[11px] text-[#6F5C43] tabular-nums-latin">
+                <div className="text-xs text-[#6F5C43] tabular-nums-latin">
                   {Math.min(personalGoalMetric(state, pg.chosen.category), pg.chosen.target)} / {pg.chosen.target}
                   {' · '}{Math.min(100, Math.floor((personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100))}%
                 </div>
@@ -450,7 +450,7 @@ export function Objectives({
                     className="w-full min-h-11 text-right text-xs py-2 px-2.5 rounded-xl border bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E] hover:bg-[#F7EBD0]"
                   >
                     <div className="font-bold leading-snug">{c.labelAr} <span className="text-[#C9962E]">+{c.xp ?? 0} خبرة</span></div>
-                    <div className="text-[11px] text-[#6F5C43] leading-snug">{c.reasonAr}</div>
+                    <div className="text-xs text-[#6F5C43] leading-snug">{c.reasonAr}</div>
                   </button>
                 </li>
               ))}
@@ -475,7 +475,7 @@ export function Objectives({
             {[...state.chronicle].reverse().map((entry) => (
               <li
                 key={entry.id}
-                className="flex items-start justify-between gap-2 text-[11px] py-1.5 px-2.5 rounded-lg bg-[#FDF8EC] border border-[#E8D9B5] text-[#2B2118]"
+                className="flex items-start justify-between gap-2 text-xs py-1.5 px-2.5 rounded-lg bg-[#FDF8EC] border border-[#E8D9B5] text-[#2B2118]"
               >
                 <span className="font-bold leading-snug">{entry.labelAr}</span>
                 <span className="text-[#6F5C43] tabular-nums-latin shrink-0">
