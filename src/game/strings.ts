@@ -38,7 +38,7 @@ export const STRINGS = {
     rulerLine: (rulerName: string | null) =>
       rulerName ? `بقيادة ${rulerName}` : '',
     awayDays: (days: number) =>
-      days === 1 ? 'اتسوّت غيبتك عن يوم مملكة عند عودتك' : `اتسوّت غيبتك عن ${days} يوم مملكة عند عودتك`,
+      days === 1 ? 'غيبتك اتحسبت عن يوم مملكة لما رجعت' : `غيبتك اتحسبت عن ${days} يوم مملكة لما رجعت`,
     awayBirths: (n: number) => `وُلد ${n} من المواليد الجدد`,
     awayMarriages: (n: number) => `تمّت ${n} من الزيجات`,
     awayGold: (n: number) => `متاجر شعبك ربحت ${n} ذهب`,
@@ -735,7 +735,7 @@ export const STRINGS = {
     continuePlay: 'متابعة الحكم',
     awayTitle: 'بينما كنت غائباً',
     awaySubtitle: (durationText: string) =>
-      `اتسوّت مملكتك عند عودتك عن ${durationText}.`,
+      `مملكتك اتحسبت لما رجعت عن ${durationText}.`,
     awayCappedNote: '(الحد الأقصى لفترة الغياب المحسوبة هو 90 يوماً في المملكة)',
     awayShopGold: 'ذهب من المحلات والمطاعم',
     awayResources: 'الموارد المنتجة',

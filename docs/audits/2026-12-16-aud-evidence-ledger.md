@@ -2916,3 +2916,11 @@ away rows said «متأخرات رواتب مجمعة/حدّه المعلن/رو
 Guard v31212 9 FAIL before, 11/11 after incl. 60 ticks;
 honest-text green. Build green V3.1212, manifest 422 digest
 327071e3. No economy/Firebase/public change. Retest owed.
+
+V3.1213 (plain entry away face): entry away line and away
+subtitle said «اتسوّت غيبتك/مملكتك عند عودتك» — now plain
+«غيبتك/مملكتك اتحسبت لما رجعت», each line under 12 words;
+v31011 pins updated to the plain truthful text. Guard v31213
+6 FAIL before, 9/9 after incl. 60 ticks; v31011 and
+honest-text green. Build green V3.1213, manifest 422 digest
+c97e5359. No economy/Firebase/public change. Retest owed.

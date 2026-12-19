@@ -52,13 +52,13 @@ check('entry absence stage declares settlement on return',
   !STRINGS.entry.stageAbsence.includes('ما جرى في غيابك'),
   STRINGS.entry.stageAbsence);
 check('entry away-days line declares settlement on return',
-  STRINGS.entry.awayDays(5).includes('اتسوّت') &&
-  STRINGS.entry.awayDays(5).includes('عند عودتك') &&
+  STRINGS.entry.awayDays(5).includes('اتحسبت') &&
+  STRINGS.entry.awayDays(5).includes('لما رجعت') &&
   words(STRINGS.entry.awayDays(5)) < 12,
   STRINGS.entry.awayDays(5));
 check('away subtitle never promises live running',
   !STRINGS.modals.awaySubtitle('يوم').includes('استمرت مملكتك في العمل') &&
-  STRINGS.modals.awaySubtitle('يوم').includes('عند عودتك'),
+  STRINGS.modals.awaySubtitle('يوم').includes('لما رجعت'),
   STRINGS.modals.awaySubtitle('يوم'));
 
 // Ledger by execution: non-treasury movement never enters
