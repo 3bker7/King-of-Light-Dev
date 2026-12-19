@@ -1793,3 +1793,18 @@ occurrences, the packages/possessions intro cards said
 before incl. version stamp, green after 17/17); stale v31027
 referral expectation updated to the V3.1030 single-source
 pointer. No economy numbers changed, no Firebase publishing.
+
+V3.1041 (AUD-11): Instinct confirmed two search defects live —
+every resource result promised «يفتح منتجه» while the press
+only arms building the producer (wood -> forest build mode)
+and resources with no producer building (fish) promised a
+producer that does not exist with a press that did nothing;
+and searching «مخبز» returned the same bakery twice when both
+slots held it (themeId + secondThemeId, same cube+theme, same
+result key). Fix: resource hint by producer existence
+(«مورد — يفتح بناء مصدره» / «مورد — لا يوجد مبنى منتج»,
+under 12 words), existing buildings deduped by cube+theme
+with different bakeries and second-slot-only still reachable
+and existing before build-new. Guard v31041 (7 fail before
+incl. version stamp, green after 9/9). No economy numbers
+changed, no Firebase publishing.

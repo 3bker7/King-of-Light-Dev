@@ -184,6 +184,7 @@ export const CURATED = [
   'tests/v31038-saving-arrears-tax-minister-face-test.ts',
   'tests/v31039-designs-store-static-open-test.ts',
   'tests/v31040-weather-pack-diamond-coin-face-test.ts',
+  'tests/v31041-search-resource-producer-bakery-duplicate-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

@@ -1,6 +1,6 @@
 // V3.413 owner: dynamic search over everything — type, results
 // appear at once, one press opens the result's place.
-import { THEMES } from './constants';
+import { MATERIAL_PRODUCER_THEME, THEMES } from './constants';
 import { STRINGS } from './strings';
 import type { PalaceOfficeTab, ThemeCategory, ThemeId, TradedResourceKey } from './types';
 import { BRIDGE_DEFS, type Bridge, type BridgeKind } from './bridges';
@@ -199,7 +199,12 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
       `${name} ${id.replace(/_/g, ' ')} ${STRINGS.categories[def.category]}`);
   }
   for (const [id, name] of Object.entries(STRINGS.resources)) {
-    add({ kind: 'resource', resource: id as TradedResourceKey, labelAr: name, hintAr: 'مورد — يفتح منتجه' },
+    // V3.1041 Instinct: unified «يفتح منتجه» promised a producer
+    // for resources that have none (fish) and hid that the press
+    // arms building the source. Hint by producer existence.
+    const hintAr = MATERIAL_PRODUCER_THEME[id as TradedResourceKey]
+      ? 'مورد — يفتح بناء مصدره' : 'مورد — لا يوجد مبنى منتج';
+    add({ kind: 'resource', resource: id as TradedResourceKey, labelAr: name, hintAr },
       `${name} ${id.replace(/_/g, ' ')}`);
   }
   // V3.427 Instinct: search named «كل شيء» but found no citizens or
@@ -213,7 +218,9 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
     // V3.995 Instinct: searching «مخبز» armed build mode instead
     // of leading to the existing bakery. Existing buildings (both
     // slots) come first; press flies to the place and opens it.
-    for (const themeId of [cube.themeId, cube.secondThemeId]) {
+    // V3.1041 Instinct: same theme in both slots returned the
+    // same building twice; dedupe by cube+theme identity.
+    for (const themeId of new Set([cube.themeId, cube.secondThemeId])) {
       if (!themeId || !(themeId in THEMES)) continue;
       const name = STRINGS.themes[themeId as ThemeId]?.name ?? themeId;
       const label = `${name} موجود (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
