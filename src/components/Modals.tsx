@@ -822,7 +822,7 @@ export function SettingsModal({
             <ShieldCheck className="w-4 h-4 text-[#C9962E]" />
             <span>{STRINGS.modals.goldenTitle}</span>
           </div>
-          <p className="text-[11px] leading-relaxed text-[#6F5C43]">
+          <p className="text-[11px] leading-relaxed text-[#6F5C43] whitespace-pre-line">
             {STRINGS.modals.goldenDesc}
           </p>
 
@@ -866,7 +866,7 @@ export function SettingsModal({
               setGoldenPinError(
                 onPinGolden()
                   ? null
-                  : 'الحفظ الذهبي لم يُكتب — التخزين ممتلئ. مملكتك كما هي.'
+                  : 'الحفظ الذهبي ما اتكتبش — مفيش مساحة. مملكتك زي ما هي.'
               )
             }
             className="w-full py-2 px-3 rounded-xl bg-[#C9962E] hover:bg-[#B3851F] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"

@@ -42,8 +42,8 @@ ok(guestText.includes('لا فشل مسجل') &&
   guestText.includes('بلا حساب') &&
   guestText.includes('لا نسخة سحابية'),
   'autosave deferral and guest local-only save declared');
-ok(guestText.includes('لا نقطة رجوع مثبتة بعد') &&
-  guestText.includes('الحفظ التلقائي العادي ليس الذهبي'),
+ok(guestText.includes('لسه مفيش نقطة رجوع') &&
+  guestText.includes('الحفظ العادي مش هو الذهبي'),
   'missing golden slot declared, never conflated with autosave');
 
 // Muted, manual low, local save failed, cloud failed, tampered golden.
@@ -63,7 +63,7 @@ ok(badText.includes('المؤثرات مكتومة الآن') &&
 ok(badText.includes('آخر محاولة فشلت') &&
   badText.includes('قد لا تكون محفوظة') &&
   badText.includes('فشل الحفظ السحابي') &&
-  badText.includes('الاستعادة مقفولة'),
+  badText.includes('الرجوع مقفول'),
   'failed local/cloud save and tampered golden declared');
 
 // Synced is last-known only; manual golden rewind declared.

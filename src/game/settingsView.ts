@@ -103,13 +103,13 @@ export function settingsSoundGraphicsSaveView(
   }
   if (goldenState === 'tampered') {
     linesAr.push('الحفظ الذهبي: النسخة معدّلة أو تالفة.');
-    linesAr.push('الاستعادة مقفولة — ملف غير موثوق.');
+    linesAr.push('الرجوع مقفول — النسخة مش مؤكدة.');
   } else if (goldenState === 'none') {
-    linesAr.push('الحفظ الذهبي: لا نقطة رجوع مثبتة بعد.');
+    linesAr.push('الحفظ الذهبي: لسه مفيش نقطة رجوع.');
     linesAr.push('ثبّت الحالة الحالية من أسفل.');
-    linesAr.push('الحفظ التلقائي العادي ليس الذهبي.');
+    linesAr.push('الحفظ العادي مش هو الذهبي.');
   } else {
-    linesAr.push(`الحفظ الذهبي: ${goldenState === 'manual' ? 'تثبيت يدوي' : 'لقطة شهرية تلقائية'}.`);
+    linesAr.push(`الحفظ الذهبي: ${goldenState === 'manual' ? 'تثبيت يدوي' : 'حفظ شهري لوحده'}.`);
     linesAr.push(`من يوم المملكة ${input.goldenMeta!.gameDay}.`);
     linesAr.push('الاستعادة رجوع كامل لذلك اليوم.');
     linesAr.push('تحذف التقدم الذي بعده.');

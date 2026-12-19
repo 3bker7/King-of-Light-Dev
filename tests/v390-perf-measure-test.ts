@@ -210,7 +210,7 @@ check('Settings exports JSON measurement',
   perfUi.includes('buildPerfExport') &&
   perfUi.includes('noor:perf-last-export'));
 check('UI shows presented frames + budget proposal',
-  perfUi.includes('إطارات معروضة فعليًا') && perfUi.includes('جهازك داخل حد السرعة المقترح'));
+  perfUi.includes('سلاسة الحركة') && perfUi.includes('جهازك داخل حد السرعة المقترح'));
 
 console.log(fail ? `${fail} FAILURES` : 'ALL PASS');
 if (fail) process.exit(1);

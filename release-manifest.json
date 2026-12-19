@@ -1,6 +1,6 @@
 {
- "version": "V3.1019",
- "digest": "0fe2b5fcf34b4d9e62f457c15687a152cfe23ba488059340c7abe76993443201",
+ "version": "V3.1020",
+ "digest": "cc7087798a5af09cfb5955590b7c6c1e6f74cc5e3021619d313ad23deb983fc5",
  "files": [
   {
    "path": "index.html",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "5f951485bf68e9e2dd7020d629b9b0db11e7d1d15355854029596b9d2f790a72"
+   "sha256": "6e5da911370c2889d8b09f0ecedc2a97e3561752a1b78aba1ea101218c714d8f"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -680,7 +680,7 @@
   },
   {
    "path": "src/components/perf.tsx",
-   "sha256": "8aac55ce08a4b69202fc5671f64366831943c24322d32acab8a4d977c666bd3a"
+   "sha256": "0e8e766ccd552bceec8bd5a23a7ab8f320c86f9b33f5539398bab85f223051a2"
   },
   {
    "path": "src/components/topBarEscape.ts",
@@ -868,7 +868,7 @@
   },
   {
    "path": "src/game/diamondBalance.ts",
-   "sha256": "0d4beeac98119ed50a87335ae652ebdc89b636025df6ec43e873fe34b74140b7"
+   "sha256": "9e08ba67d667fe659e019dfa331f2b42a5925236802894d8c70fe4016b618f13"
   },
   {
    "path": "src/game/economy.ts",
@@ -1332,7 +1332,7 @@
   },
   {
    "path": "src/game/settingsView.ts",
-   "sha256": "4e6f73bbea7710750301cd1077a2be513d1953e5f324b2addd8455352afceae5"
+   "sha256": "01ed3d669e45c538e6f851d7909d7d91ce5eac9808104d3657ce8f9f1cf10caa"
   },
   {
    "path": "src/game/shadow/shadowConfig.ts",
@@ -1396,7 +1396,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "3349219108780e424ae1e8cd48990a8f7b8aa31506a6dba5b0c6e04472c9bbe6"
+   "sha256": "986105f7096f55cdf709326b6626121bc657c456cb21bfa0c49dcab7d8c7c3f0"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d70eb12e7bebb156c902918e1a8e085b05388c94f7337ffe75a7282130dcafbf"
+   "sha256": "026714dea72804ef09e343224bae26ccd65c6d5c391204169ac90d87a521582a"
   },
   {
    "path": "src/game/visas.ts",

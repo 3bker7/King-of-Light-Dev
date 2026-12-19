@@ -226,7 +226,7 @@ export function PerfSection({
           engine JS tick. 30 FPS is a proposed budget, not a claim. */}
       <div className="pt-1 border-t border-[#E3D3AC] space-y-1.5">
         <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
-          <span>إطارات معروضة فعليًا</span>
+          <span>سلاسة الحركة — صور في الثانية</span>
           <span dir="ltr">
             {presented.presentedFrames > 0
               ? `${presented.presentedFps}`
@@ -237,13 +237,13 @@ export function PerfSection({
             no technical units or terms, each line under 12 words.
             The detailed numbers stay in the exported file. */}
         <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
-          <span>توقفات طويلة</span>
+          <span>مرات التقطيع</span>
           <span>{presented.freezesOver100Ms}</span>
         </div>
         <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
-          <span>مهام طويلة</span>
+          <span>مرات البطء</span>
           <span>
-            {longTasks.available ? longTasks.count : 'غير متاحة في هذا المتصفح'}
+            {longTasks.available ? longTasks.count : 'مش بتتقاس هنا'}
           </span>
         </div>
         <p className="text-[10px] leading-relaxed font-bold text-[#8A7759]">

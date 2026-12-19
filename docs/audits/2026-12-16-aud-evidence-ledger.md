@@ -1496,3 +1496,14 @@ no-building-above-2 limit beside it; stars trust line said
 trust is earned in the stars. Guard v31019 (4 fail before
 incl. version stamp, green after 16/16). No economy
 numbers changed, no Firebase publishing.
+V3.1020 (AUD-11): Instinct-confirmed face defects in golden
+save, performance numbers and diamond store fixed with
+plain short wording under 12 words: diamond store lines
+split from ~35-word blocks with technical words to short
+plain lines (balance, no spending, free packages, zero
+deduction still declared); golden description/restore
+prompts shortened in full with line breaks preserved;
+perf counters named in plain words (movement smoothness,
+stutter count, slowdown count). Guard v31020 (11 fail
+before incl. version stamp, green after 15/15). No
+economy numbers changed, no Firebase publishing.

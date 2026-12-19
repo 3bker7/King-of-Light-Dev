@@ -24,8 +24,8 @@ check('no JSON wording on settings face',
   !/[\u0600-\u06FF] JSON|JSON [\u0600-\u06FF]/.test(section));
 check('budget technical note not rendered', !section.includes('budget.noteAr'));
 check('no p95 wording on settings face', !section.includes('p95'));
-check('plain freeze line', section.includes('توقفات طويلة'));
-check('plain long-task line', section.includes('مهام طويلة'));
+check('plain freeze line', section.includes('مرات التقطيع'));
+check('plain long-task line', section.includes('مرات البطء'));
 check('plain budget lines',
   section.includes('القياس لسه بيكمل على جهازك') &&
   section.includes('جهازك داخل حد السرعة المقترح') &&
@@ -35,7 +35,7 @@ check('plain export messages',
   section.includes('تم حفظ ملف القياس على الجهاز') &&
   section.includes('حُفظ القياس داخل اللعبة'));
 check('speed face kept',
-  section.includes('سرعة اللعبة') && section.includes('إطارات معروضة فعليًا'));
+  section.includes('سرعة اللعبة') && section.includes('سلاسة الحركة'));
 check('quality control kept',
   section.includes('جودة الرسوم') && section.includes('إظهار الأداء أثناء اللعب'));
 check('export function kept', section.includes('buildPerfExport') &&

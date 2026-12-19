@@ -17,7 +17,7 @@ check('no diagnostics import on player face',
 check('no raw diag tokens in settings source',
   !/diag b=|meshes=|frustum=|obr=/.test(perf));
 check('plain Arabic performance face kept',
-  perf.includes('سرعة اللعبة') && perf.includes('إطارات معروضة فعليًا'));
+  perf.includes('سرعة اللعبة') && perf.includes('سلاسة الحركة'));
 check('perf export button kept', perf.includes('exportPerfJson'));
 check('diagnostics formatter still works internally',
   formatRenderDiagnostics(null).includes('—'));

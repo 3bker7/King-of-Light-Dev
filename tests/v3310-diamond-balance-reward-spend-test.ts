@@ -24,7 +24,7 @@ ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.313 (${GAME_VERSION})`);
 const zero = diamondBalanceView(undefined);
 ok(zero.balance === 0 && zero.linesAr[0].includes('صفر ماسة'), 'zero balance shown, not hidden');
 const seven = diamondBalanceView(7);
-ok(seven.balance === 7 && seven.linesAr[0].includes('رصيدك المسجّل: 7 ماسة'), 'recorded balance shown');
+ok(seven.balance === 7 && seven.linesAr[0].includes('عندك 7 ماسة'), 'recorded balance shown');
 for (const forged of [-3, 2.5, '9', Number.NaN, Number.POSITIVE_INFINITY]) {
   ok(diamondBalanceView(forged).balance === 0, `forged ${String(forged)} cleans to zero`);
 }
@@ -33,16 +33,16 @@ ok(cleanDiamondCredit(7) === 7, 'cleaning itself unchanged');
 
 // Reward sources and waiting rewards, exactly as the engine runs them.
 const text = seven.linesAr.join(' ').replace(/\s+/g, ' ');
-ok(text.includes('الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي'), 'recorded, not spendable, declared');
+ok(text.includes('الماس جائزة بس، مش عملة صرف دلوقتي'), 'recorded, not spendable, declared');
 ok(text.includes('بيتضاف لما تضغط «استلم الجائزة» بنفسك'), 'manual claim only declared');
-ok(text.includes('جمع 50000 مورد ودخول 18 يوم في الشهر = 2 ماس'), 'monthly diamond reward declared');
+ok(text.includes('جمع 50000 مورد ودخول 18 يوم = 2 ماس'), 'monthly diamond reward declared');
 ok(text.includes('تجارة مع 250 لاعب في الشهر = 3 ماس'), 'trade diamond reward declared');
 ok(text.includes('استثمار 2000 ذهب في شعبك = 1 ماس'), 'invest diamond reward declared');
-ok(text.includes('منحة إدارية أو كود ترويجي بالماس'), 'recorded grant source declared');
-ok(text.includes('كود صديق جديد = 3 ماس بعد تحقق صاحب الكود'), 'invite code waits for verification');
-ok(text.includes('صديق يكمل 15 يوم وساعة اللعب = 7 ماس بعد ربط موثوق'), 'invite friend waits for trusted link');
-ok(text.includes('تحالف أكثر من 3 لاعبين = 3 ماس ومش بيتحسب من السفارات الثنائية'), 'alliance reward not counted from embassies');
-ok(text.includes('بيتحفظ مع مملكتك وبيفضل بعد ما تقفل وتفتح'), 'persistence declared');
+ok(text.includes('منحة أو كود بالماس بيوصلك لما تستلمه'), 'recorded grant source declared');
+ok(text.includes('كود صديق جديد = 3 ماس بعد التأكد'), 'invite code waits for verification');
+ok(text.includes('صديق يكمل 15 يوم وساعة لعب = 7 ماس'), 'invite friend waits for trusted link');
+ok(text.includes('تحالف أكثر من 3 لاعبين = 3 ماس. مش بيتحسب من السفارات الثنائية'), 'alliance reward not counted from embassies');
+ok(text.includes('رصيدك محفوظ مع مملكتك بعد القفل والفتح'), 'persistence declared');
 ok(text.includes('غيابك لا بيزوّده ولا بينقصه'), 'absence neither mints nor burns');
 
 // Spending: none exists; packages are free and claim charges 0.
