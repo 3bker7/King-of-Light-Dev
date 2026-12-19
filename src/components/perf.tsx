@@ -18,6 +18,7 @@ import {
   type FramePacingStats,
   type FpsDisplay,
 } from '../game/framePacing';
+import { getRenderDiagnostics } from '../world3d/renderDiagnostics';
 import {
   buildPerfExport,
   evaluate30FpsBudget,
@@ -183,6 +184,7 @@ export function PerfSection({
       enginePacing: getLastFramePacingStats(performance.now())?.stats ?? null,
       qualityMode: qualityMode ?? 'auto',
       qualityTier: effectiveTier ?? -1,
+      visualDiagnostics: getRenderDiagnostics(),
     });
     const json = JSON.stringify(payload, null, 2);
     try {

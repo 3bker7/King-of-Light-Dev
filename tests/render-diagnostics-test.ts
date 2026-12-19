@@ -65,7 +65,8 @@ const perfSrc = readFileSync(
 // V3.795: diagnostics stay internal; no English technical line on
 // the player's face in Settings.
 check('perf section hides render diagnostics from player',
-  !perfSrc.includes('getRenderDiagnostics') && !perfSrc.includes('formatRenderDiagnostics'));
+  !perfSrc.includes('formatRenderDiagnostics') &&
+  perfSrc.includes('visualDiagnostics: getRenderDiagnostics()'));
 
 console.log(`\n${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

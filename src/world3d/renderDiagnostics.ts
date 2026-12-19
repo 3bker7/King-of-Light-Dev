@@ -30,6 +30,15 @@ export interface RenderDiagnostics {
   coarsePointer?: boolean;
   qualityTier?: number;
   softwareGl?: boolean;
+  /** Actual renderer pixel ratio (not the device's): the quality
+   *  governor lowers it, so the device value alone misdiagnoses
+   *  a blurry picture. */
+  pixelRatio?: number;
+  darkness?: number;
+  terrainTint?: number;
+  basicTint?: number;
+  waterTint?: number;
+  skyPhase?: string;
   neighbourPeople?: number;
   neighbourMoved?: number;
   neighbourRoot0?: [number, number] | null;
@@ -77,6 +86,12 @@ export function publishNeighbourDiag(patch: {
     coarsePointer: latest?.coarsePointer,
     qualityTier: latest?.qualityTier,
     softwareGl: latest?.softwareGl,
+    pixelRatio: latest?.pixelRatio,
+    darkness: latest?.darkness,
+    terrainTint: latest?.terrainTint,
+    basicTint: latest?.basicTint,
+    waterTint: latest?.waterTint,
+    skyPhase: latest?.skyPhase,
     ...patch,
     neighbourMoved: neighbourMovedFloor,
   };
@@ -105,6 +120,8 @@ export function formatRenderDiagnostics(
     `${first} env=${snap.environmentPresent ? 1 : 0}@${r2(snap.environmentIntensity)}` +
     ` shadow=${snap.shadowEnabled ? 1 : 0}/auto${snap.shadowAutoUpdate ? 1 : 0}` +
     ` touch=${snap.coarsePointer ? 1 : 0} tier=${snap.qualityTier ?? '-'} soft=${snap.softwareGl ? 1 : 0}` +
+    ` dpr=${snap.pixelRatio ?? '-'} dark=${snap.darkness ?? '-'} phase=${snap.skyPhase ?? '-'}` +
+    ` tint=${snap.terrainTint ?? '-'}/${snap.basicTint ?? '-'}/${snap.waterTint ?? '-'}` +
     ` nb=${snap.neighbourPeople ?? 0} mv=${r2(snap.neighbourMoved ?? 0)}` +
     ` p0=${snap.neighbourRoot0 ? snap.neighbourRoot0.map(r2).join(',') : '-'}` +
     ` err=${snap.tickErrors ?? 0}` +

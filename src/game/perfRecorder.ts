@@ -463,6 +463,9 @@ export interface PerfExportInput {
   enginePacing: unknown;
   qualityMode: string;
   qualityTier: number;
+  /** Latest render/sky diagnostics snapshot (developer export
+   *  only; never rendered on the player's face). */
+  visualDiagnostics?: unknown;
 }
 
 /** One self-describing JSON measurement. Honesty notes travel
@@ -489,6 +492,7 @@ export function buildPerfExport(rec: PerfRecorder, input: PerfExportInput) {
       transitions: rec.qualityTransitions(),
     },
     heavyWorkSlices: rec.heavyWorkStats(),
+    visualQuality: input.visualDiagnostics ?? null,
     budget30Fps: evaluate30FpsBudget(presented),
     honesty: {
       measuredOnThisDeviceOnly: true,

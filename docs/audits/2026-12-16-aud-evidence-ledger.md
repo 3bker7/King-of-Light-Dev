@@ -2452,3 +2452,12 @@ V3.1147 (market filter touch): resource filter select
 incl. 60 ticks; honest-text green. Build green V3.1147,
 manifest 422. No economy/Firebase/public change.
 Retest owed.
+
+V3.1148 (visual diagnostics export): renderer pixel ratio,
+sky darkness/phase and surface tints now publish into render
+diagnostics and the developer measurement export
+(visualQuality); nothing technical on the player face.
+Guard v31148 6 fail before, green after incl. 60 ticks;
+honest-text green. Build green V3.1148, manifest
+422 digest 414c3682. No economy/Firebase/public change.
+Retest owed (graphics/slowness on owner device).

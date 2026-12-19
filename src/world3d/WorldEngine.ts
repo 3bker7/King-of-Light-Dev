@@ -625,6 +625,7 @@ export class WorldEngine {
   private baseHemiIntensity = 1.05;
   private currentLampGlow = 0;
   private lastTintDarkness = -1;
+  private diagSky = { darkness: 0, terrainTint: 1, basicTint: 1, waterTint: 1, phase: 'day' };
   private lastTintMatCount = -1;
 
   private readonly brickTexture: THREE.CanvasTexture;
@@ -1442,6 +1443,7 @@ export class WorldEngine {
   private applySkyCycle(secondsOfDay: number): void {
     const sky = evaluateSkyState(secondsOfDay);
     this.currentLampGlow = sky.lampGlow;
+    this.diagSky = { darkness: sky.darkness, terrainTint: sky.terrainTint, basicTint: sky.basicTint, waterTint: sky.waterTint, phase: sky.phase };
 
     this.sunLight.color.setHex(sky.sunColorHex);
     this.baseSunIntensity = sky.sunIntensity;
@@ -4151,6 +4153,12 @@ export class WorldEngine {
       coarsePointer: this.coarsePointer,
       qualityTier: this.qualityTier,
       softwareGl: this.isSoftwareGl,
+      pixelRatio: this.renderer.getPixelRatio(),
+      darkness: this.diagSky.darkness,
+      terrainTint: this.diagSky.terrainTint,
+      basicTint: this.diagSky.basicTint,
+      waterTint: this.diagSky.waterTint,
+      skyPhase: this.diagSky.phase,
       neighbourPeople: this.neighbourPeople.length,
       neighbourMoved: this.neighbourMoved,
       neighbourRoot0: this.neighbourPeople[0]
