@@ -2329,3 +2329,9 @@ guest/login, loading refresh and store-closed back buttons ->44px.
 Guard v31127 10 fail before, 12/12 after incl. 60 ticks;
 honest-text green. Build green V3.1127, manifest 422 digest
 51a2d888. No economy/Firebase/public change. Retest owed.
+
+V3.1128 (settings perf touch): save-measurement, graphics-quality
+mode and overlay-toggle buttons ~28px ->44px. Guard v31128 4 fail
+before, 5/5 after incl. 60 ticks; honest-text green. Build green
+V3.1128, manifest 422 digest cf9605d4. No economy/Firebase/public
+change. Retest owed.
