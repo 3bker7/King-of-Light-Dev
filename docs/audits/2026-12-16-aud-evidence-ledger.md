@@ -3770,3 +3770,15 @@ shelf only; unstaffed shelf sells nobody). Guard v31345
 3 FAIL before (guide 1 beside a full shelf), green after
 incl. 60 ticks; honest-text, advisor-daily, v31343, v31344
 green. No economy/Firebase/public.
+
+V3.1347 food/water card counts the shelf: V3.1343-V3.1345
+taught the advisor and the food guide that staffed shelf food
+is real, but the satisfaction panel's food/water card still
+counted the warehouse only, so a full staffed bakery shelf
+beside an empty warehouse read «مخزون أكل المملكة 0» and
+«يكفي حوالي 0 يوم». The card now counts the staffed
+shop/market/bakery shelf (unstaffed shelf sells nobody;
+clothes are not food) and names it «رف المحل». Guard v31347
+7 FAIL before, 42/42 after incl. 60 ticks; honest-text 36/36,
+v3316, v31343-v31345, advisor-daily 83/83 green.
+No economy/Firebase/public.

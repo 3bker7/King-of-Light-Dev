@@ -1173,6 +1173,8 @@ export function citizenFoodNeedVarietyEffectView(
 
 export interface FoodWaterStockView {
   warehouseFood: number;
+  /** Food on a staffed shop/market/bakery shelf (V3.1347). */
+  shelfFood: number;
   foodTypes: number;
   pantryTotal: number;
   operatingSource: boolean;
@@ -1207,6 +1209,7 @@ export interface FoodWaterStockView {
  */
 export function foodWaterStockView(
   state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'cubes' | 'hungerFlag'>
+    & { chains?: GameState['chains'] }
 ): FoodWaterStockView {
   const population = Math.max(0, Math.floor(state.population) || 0);
   const warehouseFood = getTotalFood(state.warehouse);
@@ -1219,6 +1222,41 @@ export function foodWaterStockView(
   const dailyFoodUnits = population * FOOD_PER_PERSON_PER_DAY;
   const warehouseFoodDays = dailyFoodUnits > 0
     ? Math.floor(warehouseFood / dailyFoodUnits)
+    : 0;
+  // V3.1347: the shelf people buy from is real food too (same
+  // law as advisorFoodDaysLeft V3.1343) — only a staffed
+  // shop/market/bakery shelf counts; a stopped shop sells
+  // nobody, and clothes on the same shelf are not food.
+  const SHELF_FOODS = ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread'];
+  let shelfFood = 0;
+  const stores = state.chains?.stores;
+  if (stores) {
+    const staffing = computeStaffing(
+      state.cubes as Cube[], population, state.citizens as Citizen[]
+    );
+    for (const [key, store] of Object.entries(stores)) {
+      if (!store) continue;
+      const [cubeIdRaw, slotRaw] = key.split(':');
+      const cube = state.cubes.find((c) => c.id === Number(cubeIdRaw));
+      const slot = slotRaw === '1' ? 1 : 0;
+      const themeId = cube
+        ? (slot === 0 ? cube.themeId : cube.secondThemeId) : null;
+      if (!cube || cube.owner !== 'player' || cube.degraded ||
+          (themeId !== 'shop' && themeId !== 'grand_market' &&
+           themeId !== 'bakery') ||
+          !staffing.staffedSlots.has(makeSlotKey(cube.id, slot as 0 | 1))) {
+        continue;
+      }
+      for (const good of SHELF_FOODS) {
+        const qty = (store as Record<string, number>)[good];
+        if (typeof qty === 'number' && Number.isFinite(qty) && qty > 0) {
+          shelfFood += qty;
+        }
+      }
+    }
+  }
+  const stockFoodDays = dailyFoodUnits > 0
+    ? Math.floor((warehouseFood + shelfFood) / dailyFoodUnits)
     : 0;
   const avgFoodScore = Math.round(aggregateDailyFood({
     warehouse: state.warehouse,
@@ -1239,13 +1277,17 @@ export function foodWaterStockView(
     : 0;
   const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
   const linesAr: string[] = [
-    `مخزون أكل المملكة ${warehouseFood} وحدة من ${foodTypes} أنواع،\nومخزون بيوت الناس ${pantryTotal} وحدة؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`,
+    shelfFood > 0
+      ? `مخزون أكل المملكة ${warehouseFood} وحدة من ${foodTypes} أنواع،\nورف المحل ${shelfFood} وحدة،\nومخزون بيوت الناس ${pantryTotal} وحدة؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`
+      : `مخزون أكل المملكة ${warehouseFood} وحدة من ${foodTypes} أنواع،\nومخزون بيوت الناس ${pantryTotal} وحدة؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`,
     operatingSource
       ? 'مصدر الأكل شغال، فأكل المخزن واصل للناس.'
       : 'مفيش مصدر أكل شغال بطاقمه،\nفأكل المخزن مقفل ومش واصل لحد؛\nاللي في بيوت الناس بس هو اللي بيأكل أصحابه.',
     `أكل الناس: كل يوم بيتخصم ${dailyFoodUnits} وحدة أكل —\nوحدة واحدة عن كل شخص،\nرقم ثابت للكل؛ الطفل والكبير وصاحب الشغل التقيل زي\nبعض في الخصم. الخصم من مخزون البيت الأول بحد\nاحتياج أسرته، والباقي من مخزن المملكة لو المصدر شغال،\nولو المخزون ما كفاش بياكلوا الموجود والباقي مش دين\nعليهم.`,
     'الاحتياج التفصيلي — طفل أقل من 14 سنة 0.6،\nوبالغ 1، ومن 60 سنة 0.8،\nوالشغل التقيل ×1.3 — ده بيحسب درجة الغذاء والرضا\nبس، مش الوحدات اللي بتتخصم؛\nفالدرجة ممكن تنزل رغم إن الخصم اليومي ثابت.',
-    operatingSource
+    shelfFood > 0
+      ? `المخزن ورف المحل يكفي حوالي ${stockFoodDays} يوم\nبأكل اليوم ومن غير إنتاج جديد؛\nمخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
+      : operatingSource
       ? `مخزن المملكة يكفي حوالي ${warehouseFoodDays} يوم بأكل اليوم ومن\nغير إنتاج جديد؛ مخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
       : `مخزن المملكة فيه ما يكفي حوالي ${warehouseFoodDays} يوم،\nبس الرقم ده مش واصل للناس طول ما مفيش\nمصدر شغال؛ مخزون البيوت مش محسوب هنا\nلأنه لكل أسرة لوحدها.`,
     hungerActive
@@ -1260,7 +1302,7 @@ export function foodWaterStockView(
       : `تقدير أيام المية حوالي ${Math.floor(waterDays)} يوم،\nوده حساب تخطيطي بيجمع شرب الناس وسحب المزارع والإنتاج\nوإنتاج الآبار بوتيرة كاملة؛ الشرب مش السحب الوحيد من\nالمخزن.`,
   ];
   return {
-    warehouseFood, foodTypes, pantryTotal, operatingSource,
+    warehouseFood, shelfFood, foodTypes, pantryTotal, operatingSource,
     dailyFoodUnits, warehouseFoodDays, avgFoodScore, hungerActive,
     waterStock, waterSource, dailyWaterUnits, waterScore, waterDays,
     linesAr,
