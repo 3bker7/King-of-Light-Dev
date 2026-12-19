@@ -64,7 +64,7 @@ const guestText = guest.linesAr.join('\n');
 check('settings declare guest has no cloud copy',
   guestText.includes('دخلت بلا حساب') &&
   guestText.includes('الحفظ على هذا الجهاز فقط') &&
-  guestText.includes('لا نسخة سحابية لجهاز آخر'));
+  guestText.includes('لا نسخة في حسابك لجهاز آخر'));
 check('settings declare sound is generated effects, one mute, no music',
   guestText.includes('نغمات قصيرة مولّدة داخل اللعبة') &&
   guestText.includes('لا موسيقى خلفية') &&
