@@ -2130,3 +2130,11 @@ medallion, tabs and first-step button 44px pill targets, close
 honest-text and v31079 green. Build green V3.1080, release gate
 422 files. No economy/Firebase/public change. Owner phone
 screenshot owed; Instinct live retest owed.
+
+V3.1081 (game-feel menus slice 4, bank home): bank panel uses
+shared game-panel with game-hero header/medallion, primary
+actions, term chips and amount input 44px targets. Guard
+v31081 6 fail before, 7/7 after incl. 60 ticks; honest-text
+and v31080 green. Build green V3.1081, release gate 422 files.
+No economy numbers/Firebase/public change. Owner screenshot
+and Instinct live retest owed.

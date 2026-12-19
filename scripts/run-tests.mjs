@@ -220,6 +220,7 @@ export const CURATED = [
   'tests/v31078-game-ui-phone-test.ts',
   'tests/v31079-game-menus-test.ts',
   'tests/v31080-advisor-game-panel-test.ts',
+  'tests/v31081-bank-game-panel-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',

@@ -192,20 +192,21 @@ export function BankOverlay({
         aria-modal="true"
         aria-label="قصر الشعب وبنك الشعب"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[92dvh] flex flex-col parchment-panel border-2 border-[#C9962E] shadow-2xl rounded-2xl overflow-hidden"
+        data-ui="bank-panel"
+        className="game-panel w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden"
         dir="rtl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-[#E2BA64] bg-[#F7EED8]/80 panel-pinned-header">
+        <div data-ui="bank-hero" className="game-hero m-2 mb-0 flex items-center justify-between p-4 panel-pinned-header">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow-xs">
-              <Landmark className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow">
+              <Landmark className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-[#2B2118]">
+              <h3 className="text-base font-black text-white">
                 قصر الشعب وبنك الشعب
               </h3>
-              <p className="text-xs text-[#6F5C43]">
+              <p className="text-xs font-bold text-[#F2CA6B]">
                 قرض القصر برهن أرض، واستصناع البنك
               </p>
             </div>
@@ -214,7 +215,7 @@ export function BankOverlay({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-[#6F5C43] hover:text-[#2B2118] hover:bg-[#EFE3C5] transition-colors"
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -362,7 +363,7 @@ export function BankOverlay({
                         type="button"
                         disabled={state.gold < rem}
                         onClick={onRepayLoanFull}
-                        className="w-full py-2 px-3 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold flex items-center justify-center gap-2 transition-colors"
+                        className="w-full min-h-11 px-3 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold flex items-center justify-center gap-2 transition-colors"
                       >
                         <Check className="w-4 h-4 text-[#F2CA6B]" />
                         <span>ادفع الكل دلوقتي ({rem} ذهب)</span>
@@ -395,7 +396,7 @@ export function BankOverlay({
                       step={50}
                       value={inputPrincipal}
                       onChange={(e) => setInputPrincipal(Number(e.target.value))}
-                      className="w-full px-3 py-1.5 rounded-lg bg-[#FAF4E4] border border-[#DFC996] font-black text-[#2B2118] text-sm tabular-nums-latin focus:outline-hidden focus:border-[#C9962E]"
+                      className="w-full min-h-11 px-3 rounded-xl bg-[#FAF4E4] border border-[#DFC996] font-black text-[#2B2118] text-sm tabular-nums-latin focus:outline-hidden focus:border-[#C9962E]"
                     />
                     {inputPrincipal !== effectivePrincipal && (
                       <p className="text-[11px] font-bold text-[#8A5F12]">
@@ -422,7 +423,7 @@ export function BankOverlay({
                           key={t}
                           type="button"
                           onClick={() => setSelectedTerm(t)}
-                          className={`py-1.5 rounded-lg font-black text-xs transition-colors ${
+                          className={`min-h-11 rounded-full font-black text-xs transition-colors ${
                             selectedTerm === t
                               ? 'bg-[#14524A] text-white'
                               : 'bg-[#FAF4E4] border border-[#DFC996] text-[#2B2118] hover:bg-[#ECDDB8]'
@@ -513,7 +514,7 @@ export function BankOverlay({
                   type="button"
                   disabled={!canApply}
                   onClick={handleApplyLoan}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold text-xs transition-colors flex items-center justify-center gap-2"
+                  className="w-full min-h-11 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold text-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <CreditCard className="w-4 h-4 text-[#F2CA6B]" />
                   <span>اطلب القرض من قصر الشعب ({effectivePrincipal} ذهب)</span>
@@ -650,7 +651,7 @@ export function BankOverlay({
                       type="button"
                       disabled={potential <= 0}
                       onClick={onActivateIstisna}
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold text-xs transition-colors"
+                      className="w-full min-h-11 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold text-xs transition-colors"
                     >
                       {ist.status === 'settled' ? 'فعّله من جديد' : 'فعّل استصناع البناء'}
                     </button>
@@ -722,7 +723,7 @@ export function BankOverlay({
                       type="button"
                       disabled={state.gold < owed}
                       onClick={onRepayIstisnaFull}
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold text-xs transition-colors"
+                      className="w-full min-h-11 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold text-xs transition-colors"
                     >
                       ادفع الكل دلوقتي ({owed} ذهب)
                     </button>
