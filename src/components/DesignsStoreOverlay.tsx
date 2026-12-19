@@ -230,18 +230,19 @@ export function DesignsStoreOverlay({
         aria-modal="true"
         aria-label="متجر الماس — حزم المظهر"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[560px] max-h-[86dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
+        data-ui="store-panel"
+        className="game-panel w-full max-w-[560px] max-h-[86dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0">
-          <div className="flex items-center gap-2 text-[#2B2118]">
-            <Gem className="w-5 h-5 text-[#14524A]" />
+        <div data-ui="store-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0">
+          <div className="flex items-center gap-2.5 text-white">
+            <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Gem className="w-6 h-6" /></div>
             <div>
-              <h2 className="text-sm font-extrabold">متجر الماس</h2>
-              <p className="text-[11px] font-bold text-[#6F5C43]">
+              <h2 className="text-base font-black">متجر الماس</h2>
+              <p className="text-[11px] font-bold text-white/85">
                 بيت حزم المظهر المستقل — بجانب قصر الحاكم
               </p>
-              <p className="text-[11px] font-extrabold text-[#14524A]">
+              <p className="text-[11px] font-extrabold text-[#F2CA6B]">
                 الماس — رصيد وجائزة بس
               </p>
             </div>
@@ -256,7 +257,7 @@ export function DesignsStoreOverlay({
               type="button"
               onClick={onClose}
               aria-label={STRINGS.modals.close}
-              className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -286,7 +287,7 @@ export function DesignsStoreOverlay({
               <button
                 type="button"
                 onClick={endPreview}
-                className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+                className="min-h-11 px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
               >
                 إنهاء المعاينة
               </button>
@@ -298,7 +299,7 @@ export function DesignsStoreOverlay({
             <button
               type="button"
               onClick={() => setAxis('package')}
-              className={`px-2.5 py-2 rounded-lg text-[11px] font-extrabold transition-colors ${
+              className={`px-2.5 min-h-11 rounded-xl text-[11px] font-extrabold transition-colors ${
                 axis === 'package'
                   ? 'bg-[#14524A] text-white shadow-sm'
                   : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
@@ -309,7 +310,7 @@ export function DesignsStoreOverlay({
             <button
               type="button"
               onClick={() => setAxis('building')}
-              className={`px-2.5 py-2 rounded-lg text-[11px] font-extrabold transition-colors ${
+              className={`px-2.5 min-h-11 rounded-xl text-[11px] font-extrabold transition-colors ${
                 axis === 'building'
                   ? 'bg-[#14524A] text-white shadow-sm'
                   : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
@@ -376,7 +377,7 @@ export function DesignsStoreOverlay({
                     type="button"
                     disabled={!onClaimPackage}
                     onClick={() => onClaimPackage?.(selectedPackageId)}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+                    className="min-h-11 px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
                   >
                     أخذ الحزمة — {getPackagePriceLabelAr(selectedPkg)}
                   </button>
@@ -385,7 +386,7 @@ export function DesignsStoreOverlay({
                     type="button"
                     disabled={selectedFullyApplied || !onApplyPackage}
                     onClick={() => onApplyPackage?.(selectedPackageId)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
+                    className={`min-h-11 px-4 rounded-xl text-[11px] font-extrabold transition-colors ${
                       selectedFullyApplied
                         ? 'bg-[#EFE2C2] text-[#8A5F12] cursor-default'
                         : 'bg-[#14524A] hover:bg-[#1B685E] text-white'
@@ -411,7 +412,7 @@ export function DesignsStoreOverlay({
                           )
                         )
                   }
-                  className="px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#7D530D] text-[11px] font-extrabold transition-colors"
+                  className="min-h-11 px-4 rounded-xl bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#7D530D] text-[11px] font-extrabold transition-colors"
                 >
                   {selectedPreviewed
                     ? 'إنهاء المعاينة'
@@ -506,7 +507,7 @@ export function DesignsStoreOverlay({
                     key={themeId}
                     type="button"
                     onClick={() => setSelectedThemeId(themeId)}
-                    className={`px-2 py-1.5 rounded-lg text-[10px] font-extrabold transition-colors ${
+                    className={`px-2 min-h-11 rounded-xl text-[10px] font-extrabold transition-colors ${
                       selectedThemeId === themeId
                         ? 'bg-[#14524A] text-white shadow-sm'
                         : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'

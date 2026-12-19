@@ -2168,3 +2168,10 @@ shared game-panel with game-hero header/medallion, icon buttons
 after incl. 60 ticks; honest-text/v31084 green. Build green
 V3.1085, release gate 422 files. No economy/Firebase/public
 change. Owner screenshot and Instinct live retest owed.
+
+V3.1086 (game-feel menus slice 9, diamond store home): panel
+uses shared game-panel with game-hero header/medallion, close
+40px, actions 44px. Guard v31086 5 fail before, 6/6 after
+incl. 60 ticks; honest-text/v31085 green. Build green V3.1086,
+release gate 422 files. No economy/Firebase/public change.
+Owner screenshot and Instinct live retest owed.
