@@ -314,7 +314,7 @@ function BriefingLineList({
               <Icon className="w-4 h-4 shrink-0 mt-0.5 text-[#2B2118]" />
               <div className="flex-1 min-w-0 space-y-1">
                 <span
-                  className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold ${meta.badgeCls}`}
+                  className={`inline-block px-1.5 py-0.5 rounded text-[11px] font-extrabold ${meta.badgeCls}`}
                 >
                   {meta.label}
                 </span>
@@ -716,7 +716,7 @@ export function AdvisorOverlay({
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
                   <span
-                    className={`px-1.5 py-0.2 rounded-md text-[10px] font-black tabular-nums-latin ${
+                    className={`px-1.5 py-0.2 rounded-md text-[11px] font-black tabular-nums-latin ${
                       isActive
                         ? 'bg-[#C9962E] text-[#2B2118]'
                         : 'bg-[#14524A]/15 text-[#14524A]'
@@ -1445,7 +1445,7 @@ export function AdvisorOverlay({
                     التقرير الشهري للمستشار
                   </span>
                   {state.advisorBriefing && (
-                    <span className="text-[10px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+                    <span className="text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
                       تحديث شهر {state.advisorBriefing.month}
                     </span>
                   )}
@@ -1522,12 +1522,12 @@ export function AdvisorOverlay({
                               {OFFICE_LABELS[fax.office]}
                             </span>
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${statusMeta.cls}`}
+                              className={`px-1.5 py-0.5 rounded text-[11px] font-extrabold ${statusMeta.cls}`}
                             >
                               {statusMeta.label}
                             </span>
                           </div>
-                          <span className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin shrink-0">
+                          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin shrink-0">
                             شهر {fax.month}
                           </span>
                         </div>
@@ -1595,7 +1595,7 @@ export function AdvisorOverlay({
                             )}
 
                           {advice.resolved && (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[10px] font-extrabold">
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[11px] font-extrabold">
                               <Check className="w-3 h-3" />
                               <span>تمت المعالجة</span>
                             </span>
@@ -1605,7 +1605,7 @@ export function AdvisorOverlay({
                             <button
                               type="button"
                               onClick={() => onSetFaxStatus(fax.id, 'read')}
-                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#4F3F2B] text-[10px] font-extrabold transition-colors"
+                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#4F3F2B] text-[11px] font-extrabold transition-colors"
                             >
                               تحديد كمقروء
                             </button>
@@ -1615,7 +1615,7 @@ export function AdvisorOverlay({
                             <button
                               type="button"
                               onClick={() => onSetFaxStatus(fax.id, 'dismissed')}
-                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#E7D8B4] text-[#6F5C43] text-[10px] font-extrabold transition-colors"
+                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#E7D8B4] text-[#6F5C43] text-[11px] font-extrabold transition-colors"
                             >
                               إغلاق
                             </button>
@@ -1655,11 +1655,11 @@ export function AdvisorOverlay({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`inline-block px-1.5 py-0.5 rounded border text-[10px] font-extrabold ${meta.cls}`}
+                            className={`inline-block px-1.5 py-0.5 rounded border text-[11px] font-extrabold ${meta.cls}`}
                           >
                             {meta.label}
                           </span>
-                          <span className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
                             شهر {dec.month}
                           </span>
                         </div>

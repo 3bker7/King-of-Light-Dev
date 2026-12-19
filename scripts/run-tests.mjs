@@ -309,6 +309,7 @@ export const CURATED = [
   'tests/v31167-houses-labels-test.ts',
   'tests/v31168-bank-loan-labels-test.ts',
   'tests/v31169-card-labels-test.ts',
+  'tests/v31170-advisor-labels-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

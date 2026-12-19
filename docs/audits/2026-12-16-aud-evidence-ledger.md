@@ -2616,3 +2616,9 @@ event month were 10px -> 11px. Guard v31169 8 fail
 before, 9/9 after incl. 60 ticks; honest-text green.
 Build green V3.1169, manifest 422 digest 9642ae3f.
 No economy/Firebase/public change. Retest owed.
+
+V3.1170 (advisor labels): badges, counts and action
+labels were 10px -> 11px. Guard v31170 3 fail
+before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1170, manifest 422 digest c590ac49.
+No economy/Firebase/public change. Retest owed.
