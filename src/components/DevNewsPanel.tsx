@@ -113,7 +113,7 @@ export function DevNewsPanel({
           <div className="flex items-center gap-2">
             <Bell className="w-5 h-5 text-[#14524A]" />
             <h2 className="text-base font-extrabold text-[#2B2118]">إشعارات</h2>
-            <span className="text-[11px] font-bold text-[#6F5C43]">
+            <span className="text-xs font-bold text-[#6F5C43]">
               أخبار المطوّر — تحديثات اللعبة
             </span>
           </div>
@@ -148,7 +148,7 @@ export function DevNewsPanel({
                   <span className="text-xs font-extrabold text-[#2B2118] leading-snug">
                     {notice.titleAr}
                   </span>
-                  <span className="mt-0.5 block text-[11px] font-bold text-[#4A3A28] leading-relaxed">
+                  <span className="mt-0.5 block text-xs font-bold text-[#4A3A28] leading-relaxed">
                     {notice.bodyAr}
                   </span>
                   {isCheckableNotice(notice) && (
@@ -164,7 +164,7 @@ export function DevNewsPanel({
               ))}
             </div>
             {typeof level2GrantCheckResult === 'string' && (
-              <p className="mt-2 text-[11px] font-bold text-[#14524A]">
+              <p className="mt-2 text-xs font-bold text-[#14524A]">
                 {GRANT_CLAIM_RESULT_AR[level2GrantCheckResult]}
               </p>
             )}
@@ -182,7 +182,7 @@ export function DevNewsPanel({
               بانتظار ردّك
             </h3>
             {actionItems.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin leading-tight">
+              <span className="px-1.5 py-0.5 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin leading-tight">
                 {actionItems.length}
               </span>
             )}
@@ -210,15 +210,15 @@ export function DevNewsPanel({
                     <span className="text-xs font-extrabold text-[#2B2118] leading-snug">
                       {action.titleAr}
                     </span>
-                    <span className="flex items-center gap-1 shrink-0 text-[11px] font-black text-[#14524A]">
+                    <span className="flex items-center gap-1 shrink-0 text-xs font-black text-[#14524A]">
                       فتح {ACTION_TARGET_AR[action.target]}
                       <ChevronLeft className="w-3 h-3" />
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-[11px] font-bold text-[#4A3A28] leading-relaxed">
+                  <span className="mt-0.5 block text-xs font-bold text-[#4A3A28] leading-relaxed">
                     {action.bodyAr}
                   </span>
-                  <span className="mt-1 inline-block rounded-md bg-[#14524A]/10 px-1.5 py-0.5 text-[11px] font-black text-[#14524A]">
+                  <span className="mt-1 inline-block rounded-md bg-[#14524A]/10 px-1.5 py-0.5 text-xs font-black text-[#14524A]">
                     {ACTION_KIND_AR[action.kind]}
                   </span>
                 </button>
@@ -232,7 +232,7 @@ export function DevNewsPanel({
             client gate in net/devNews.ts refuses the write anyway). */}
         {isDeveloper && (
           <div className="px-4 py-3 border-b border-[#E3D3AC] bg-[#F4E7C8]/60 shrink-0">
-            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#14524A]">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#14524A]">
               <Megaphone className="w-3.5 h-3.5" />
               بث خبر جديد لكل اللاعبين
             </div>
@@ -268,7 +268,7 @@ export function DevNewsPanel({
                 {publishing ? 'جارٍ النشر…' : 'نشر الخبر'}
               </button>
               {publishMsg && (
-                <span className="text-[11px] font-bold text-[#6F5C43]">{publishMsg}</span>
+                <span className="text-xs font-bold text-[#6F5C43]">{publishMsg}</span>
               )}
             </div>
           </div>
@@ -319,7 +319,7 @@ export function DevNewsPanel({
                       {news.title}
                     </h3>
                     {isNew && (
-                      <span className="shrink-0 rounded-md bg-[#C9962E] px-1.5 py-0.5 text-[11px] font-black text-[#2B2118] leading-tight">
+                      <span className="shrink-0 rounded-md bg-[#C9962E] px-1.5 py-0.5 text-xs font-black text-[#2B2118] leading-tight">
                         جديد
                       </span>
                     )}
@@ -327,7 +327,7 @@ export function DevNewsPanel({
                   <p className="mt-1 text-xs font-bold text-[#4A3A28] leading-relaxed">
                     {news.body}
                   </p>
-                  <p className="mt-1.5 text-[11px] font-bold text-[#9A8B6D] tabular-nums-latin">
+                  <p className="mt-1.5 text-xs font-bold text-[#9A8B6D] tabular-nums-latin">
                     {new Date(news.createdAt).toLocaleDateString('ar-EG', {
                       day: 'numeric',
                       month: 'long',

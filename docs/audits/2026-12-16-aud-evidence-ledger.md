@@ -3038,3 +3038,9 @@ V3.1230 (material requirements readable text): material requirements player text
 3 FAIL before, 4/4 after incl. 60 ticks; honest-text
 green. Build green V3.1230, manifest 422 digest 723c5b19.
 No economy/Firebase/public change. Retest owed.
+
+V3.1231 (dev news readable text): dev news player text was
+11px in 11 places — now text-xs (12px). Guard v31231
+3 FAIL before, 4/4 after incl. 60 ticks; honest-text
+green. Build green V3.1231, manifest 422 digest b9d367d3.
+No economy/Firebase/public change. Retest owed.
