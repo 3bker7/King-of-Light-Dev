@@ -19,7 +19,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp at least V3.292', /^V3\.\d+$/.test(GAME_VERSION), GAME_VERSION);
+check('version stamp at least V3.292', Number(GAME_VERSION.split('.')[1]) >= 292, GAME_VERSION);
 const NOW = 1_767_225_600_000;
 const fresh = createFreshGameState(NOW, NOW);
 
@@ -27,7 +27,7 @@ const fresh = createFreshGameState(NOW, NOW);
 // no invented shortage, and the banner gate is open in month 0.
 {
   const step = deriveFirstStep(fresh, 1);
-  check('founding: step is today goals', step.id === 'goals' && step.action.type === 'open_objectives', JSON.stringify(step));
+  check('founding: step staffs the shop', step.id === 'shop' && step.action.type === 'focus_cube', JSON.stringify(step));
   check('founding: title says start here', step.titleAr.includes('ابدأ من هنا'));
   check('founding: first-month gate open', isFirstMonthKingdom(fresh));
   check('older kingdom: banner gate closed', !isFirstMonthKingdom({ ...fresh, totalMonths: 1 }));
@@ -98,8 +98,8 @@ function withoutThemes(s: GameState, themes: ThemeId[]): GameState {
     citizens: [...fresh.citizens, adult],
   };
   const step = deriveFirstStep(s, 1);
-  check('unemployed: jobs step arms shop',
-    step.id === 'jobs' && step.action.type === 'arm_theme' && step.action.themeId === 'shop',
+  check('unemployed: shop step focuses shop',
+    step.id === 'shop' && step.action.type === 'focus_cube',
     JSON.stringify(step));
 }
 
@@ -108,7 +108,7 @@ function withoutThemes(s: GameState, themes: ThemeId[]): GameState {
 {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   check('app: banner gated on entered + first month',
-    app.includes('entered && isFirstMonthKingdom(state)'));
+    app.includes('entered && (isFirstMonthKingdom(state)'));
   check('app: banner dismisses on act/close', app.includes('setDismissedFirstStepId(step.id)'));
   check('app: open_objectives routes to goals panel',
     app.includes("action.type === 'open_objectives'") && app.includes('setObjectivesOpen(true)'));

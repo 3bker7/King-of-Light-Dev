@@ -1,6 +1,6 @@
 {
- "version": "V3.1345",
- "digest": "71218774cb6720c3016cfdac1500ad3e535e2eab164185a5a93f41bd908ba426",
+ "version": "V3.1346",
+ "digest": "3b901d91685d0eae0e379cdc66b6839e1e385793e4fbb75c5bc89e399736a8b1",
  "files": [
   {
    "path": "index.html",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1abc73105a6cff2995fab55fb8b349eb27419f036d6a39f52c9617d73a6facf9"
+   "sha256": "e21caed095868bd389a5daaa2c179ddaf7bbc6ff7326e3a3a46a0b2d88947057"
   },
   {
    "path": "src/game/visas.ts",
