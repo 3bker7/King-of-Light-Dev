@@ -222,10 +222,10 @@ export const DAILY_GOAL_POOL: DailyGoalDef[] = [
   { id: 'collect-day', category: 'collect', labelAr: 'اجمع 50 مورد', target: 50, rewards: [['coins', 0.5], ['silverPerCitizen', 25]], progress: (s) => s.collectedDay },
   { id: 'collect75', category: 'collect', labelAr: 'اجمع 75 مورد', target: 75, rewards: coins(0.7), progress: (s) => s.collectedDay },
   { id: 'collect100', category: 'collect', labelAr: 'اجمع 100 مورد', target: 100, rewards: [['coins', 0.7], ['silverPerCitizen', 25]], progress: (s) => s.collectedDay },
-  { id: 'local-trade', category: 'trade', labelAr: 'تاجر محليًا مرة', target: 1, rewards: silver(15), progress: (s) => s.dailyLocalTrades },
-  { id: 'local-trade2', category: 'trade', labelAr: 'تاجر محليًا مرتين', target: 2, rewards: silver(25), progress: (s) => s.dailyLocalTrades },
-  { id: 'local-trade3', category: 'trade', labelAr: 'تاجر محليًا 3 مرات', target: 3, rewards: coins(0.3), progress: (s) => s.dailyLocalTrades },
-  { id: 'local-trade5', category: 'trade', labelAr: 'تاجر محليًا 5 مرات', target: 5, rewards: coins(0.5), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade', category: 'trade', labelAr: 'تاجر في مملكتك مرة', target: 1, rewards: silver(15), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade2', category: 'trade', labelAr: 'تاجر في مملكتك مرتين', target: 2, rewards: silver(25), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade3', category: 'trade', labelAr: 'تاجر في مملكتك 3 مرات', target: 3, rewards: coins(0.3), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade5', category: 'trade', labelAr: 'تاجر في مملكتك 5 مرات', target: 5, rewards: coins(0.5), progress: (s) => s.dailyLocalTrades },
   { id: 'trade-player-day', category: 'trade', labelAr: 'تاجر مع لاعب', target: 1, rewards: coins(0.5), progress: (s) => s.tradePlayersDay.length },
   { id: 'trade-3-day', category: 'trade', labelAr: 'تاجر مع 3 لاعبين', target: 3, rewards: coins(0.5), progress: (s) => s.tradePlayersDay.length },
   { id: 'trade-5-day', category: 'trade', labelAr: 'تاجر مع 5 لاعبين', target: 5, rewards: silver(50), progress: (s) => s.tradePlayersDay.length },
@@ -538,7 +538,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     'دخول وساعة لعب = عملة ملكية.',
     `أفعال إدارة (${s.dailyActions}) · أنواع (${s.dailyKinds.length}/5).`,
     `اجمع موارد (${Math.floor(s.collectedDay)}/50).`,
-    `تجارة محلية ولاعبين (${s.tradePlayersDay.length}/5).`,
+    `تجارة بمملكتك ولاعبين (${s.tradePlayersDay.length}/5).`,
     'بيع/شراء عالمي · ابنِ مبنى.',
     'استثمر 100 ذهب · شغّل مواطن.',
     'عقد أو مساعدة.',
@@ -561,8 +561,8 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     'التسجيل تلقائي بعد دخول المدعو عند الفتح.',
     'الصرف بضغط «استلم الجائزة».',
     'منحة الهدف مش بتتخصم من الخزينة.',
-    'تسجيل الدخول والساعة محلي على جهازك.',
-    'مش إثبات حضور أو تفاعل رسمي.',
+    'تسجيل الدخول والساعة على جهازك بس.',
+    'مش تأكيد رسمي لحضورك أو تفاعلك.',
     ...(s.inviteCodePending
       ? [`الكود القديم «${s.inviteCodePending}» انتهى.`,
          'انتهى بلا تحقق، لا يتحول لجائزة.']
@@ -573,7 +573,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     '500 ذهب = عملتان · 2000 = ماس.',
     'تحالف أكثر من 3 مرة = 3 ماس.',
     s.allianceClaimed ? 'التحالف: تم.' : 'لا يُحسب من السفارات الثنائية بعد.',
-    ...(s.allianceClaimed ? [] : ['مفيش سجل تحالف جماعي موثوق.']),
+    ...(s.allianceClaimed ? [] : ['مفيش سجل تحالف جماعي مؤكد.']),
   ];
 }
 
@@ -627,8 +627,8 @@ export function monthlyRewardsView(
     'تدوير البضاعة ما يصنعش تقدم.',
     'أيام الدخول أيام حقيقية مختلفة.',
     'مش ساعات لعب متراكمة.',
-    'تسجيل أيام الدخول محلي على جهازك.',
-    'مش إثبات حضور رسمي.',
+    'تسجيل أيام الدخول على جهازك بس.',
+    'مش تأكيد رسمي لحضورك.',
     `التوظيف: شغال ${emp}/${employmentTarget} مواطن.`,
     'في أماكن عمل حقيقية.',
     'الجائزة: عملتان وذهب لكل مواطن.',
@@ -714,8 +714,8 @@ export function loginDayHourView(
     `«دخول المملكة اليوم» = ${rewardAr(loginDef)}.`,
     'هدف لوحده، مش محتاج ساعة.',
     'يجهز بجلسة حية مسجلة.',
-    'التسجيل محلي على جهازك.',
-    'مش إثبات حضور رسمي.',
+    'التسجيل على جهازك بس.',
+    'مش تأكيد رسمي لحضورك.',
     'مش بمجرد تسجيل حسابك.',
     '«العب ساعة اليوم» اختياري تمامًا.',
     `لعبت ${playedMin}/${hourDef.target} دقيقة.`,
@@ -724,7 +724,7 @@ export function loginDayHourView(
     'الدخول وحده ما يجيبش العملة.',
     'عدم إكمال الساعة ما يوقفش الدخول.',
     'الدقائق واللعبة شغالة بس.',
-    'مش إثبات تفاعل منك.',
+    'مش تأكيد إنك بتتفاعل بنفسك.',
     'سرعة الزمن ما بتسرّعهاش.',
     'الإغلاق والغياب ما يضيفش دقائق.',
     'وقت برّه اللعبة ما يتحسبش.',
@@ -802,8 +802,8 @@ export function claimPressFundingSpendView(
     'الزر يقفل «جاري الاستلام…» فورًا.',
     'ضغطة سريعة تانية ما تصرفش مرتين من حفظك.',
     'المسجل مستلم ما يتصرفش تاني.',
-    'سجل الاستلام محلي في حفظك.',
-    'مش إثبات رسمي ضد التلاعب.',
+    'سجل الاستلام في حفظك على جهازك.',
+    'مش تأكيد رسمي ضد التلاعب.',
     `جاهز دلوقتي: ${ready.length} جائزة.`,
     `من فترة جارية: ${readyPeriod}.`,
     `من غير فترة: ${readyNonPeriod}.`,
@@ -1023,21 +1023,21 @@ export function openGoalCards(
       // V3.996: login/hour cards declare local recording on the
       // card itself, not only in the details below.
       def.id === 'login' || def.id === 'play60'
-        ? 'يومي — بيتصفّر آخر اليوم · تسجيل محلي'
+        ? 'يومي — بيتصفّر آخر اليوم · تسجيل على جهازك'
         : PERIOD_NATURE.daily
     ));
   return [
     ...dailyCards,
     card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', weekCollected, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
-    card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة', 'شهري — بيتصفّر آخر الشهر · الدخول مسجل محليًا'),
+    card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة', 'شهري — بيتصفّر آخر الشهر · الدخول مسجل على جهازك'),
     card(`employ:${M}`, 'monthly', `شغّل ${monthEmploymentTarget} مواطن`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
     card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
     // Challenge missions: the hard, rare ones — same real claims.
-    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر آخر الشهر · الدخول مسجل محليًا'),
+    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر آخر الشهر · الدخول مسجل على جهازك'),
     card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري — يتصفّر ويضيع آخر الشهر'),
     card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
     { ...card('alliance-once', 'challenge', 'انضم لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
-      id: 'alliance', natureAr: 'اجتماعي منتظر توثيق — لا يُحسب من السفارات الثنائية', claimed: s.allianceClaimed,
+      id: 'alliance', natureAr: 'اجتماعي منتظر تأكيد — لا يُحسب من السفارات الثنائية', claimed: s.allianceClaimed,
       ready: !s.allianceClaimed && s.ready.includes('alliance'),
       claimIds: !s.allianceClaimed && s.ready.includes('alliance') ? ['alliance'] : [],
       percent: s.allianceClaimed || s.ready.includes('alliance') ? 100 : 0,
@@ -1076,7 +1076,7 @@ export function openGoalCards(
           natureAr: 'نظام قديم انتهى — الجاهز قابل للاستلام، المعلق لا',
           statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
-            : `الكود «${s.inviteCodePending}» محلي غير متحقق — البديل رابط الإحالة عند فتحه.` }]
+            : `الكود «${s.inviteCodePending}» على جهازك وغير متأكد — البديل رابط الإحالة عند فتحه.` }]
       : []),
   ];
 }

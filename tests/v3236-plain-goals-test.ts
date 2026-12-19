@@ -21,7 +21,7 @@ const personal = readFileSync('src/game/personalGoals.ts', 'utf8');
 const strings = readFileSync('src/game/strings.ts', 'utf8');
 
 for (const s of [
-  'أهداف اليوم — الدخول والساعة تسجيل محلي.',
+  'أهداف اليوم — الدخول والساعة تسجيل على جهازك.',
   'هدف الأسبوع: اجمع موارد حقيقية.',
   'أهداف الشهر — الاستلام بضغطك، منحة.',
   'تحديات وهدفك الشخصي.',

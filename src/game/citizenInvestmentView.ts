@@ -59,6 +59,11 @@ export function investmentRequestFactsLinesAr(input: {
     `احتياطي ${clean(input.reserveGold)} ذهب`,
     `معاه ${clean(input.purseGold)} ذهب`,
     `ينقصه تمويل ${clean(input.financingGold)} ذهب`,
+    // V3.1013: the numbers above list working capital and
+    // reserve beside the financing gap — declare beside them
+    // that financing covers only the land+project deficit.
+    'التمويل لعجز الأرض والمشروع بس',
+    'الاحتياطي ومال التشغيل مش مموّلين',
     `الخزينة ${clean(input.treasuryGold)} ذهب`,
   ];
 }

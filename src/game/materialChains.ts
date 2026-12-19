@@ -459,7 +459,12 @@ export function deriveMaterialChainPulse(state: GameState): {
          LEDGER_ONLY_AR[chain.id] ?? ''].join('\n')
       : [`${chain.nameAr}: ${buildings} مبنى.`,
          `مقاعد عاملة ${staffedSeats} · مخزون ${stockUnits}.`,
-         ...(inTransitUnits ? [`في الطريق ${inTransitUnits}.`] : []),
+         // V3.1013: in-transit beside the stock count must
+         // declare it is not stock here and no dated arrival
+         // is promised.
+         ...(inTransitUnits ? [`في الطريق ${inTransitUnits}.`,
+           'اللي في الطريق مش مخزون هنا.',
+           'ومش وصول مضمون بتاريخ.'] : []),
          `${pulse.salesAr}.`,
          `${pulse.unmetAr}.`,
          ...(blockerAr

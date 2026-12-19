@@ -106,11 +106,11 @@ export function inviteCodeVerificationRewardView(input: {
   const linesAr: string[] = [];
   if (ownCode && input.signedIn) {
     linesAr.push(`كودك: «${ownCode}» — رقم حسابك لصديقك.`);
-    linesAr.push('إرساله لا يضمن جائزة — لا تحقق موثوق بعد.');
+    linesAr.push('إرساله لا يضمن جائزة — لا تحقق مؤكد بعد.');
   } else if (ownCode) {
-    linesAr.push(`كودك: «${ownCode}» — رقم محلي بهذا الجهاز.`);
+    linesAr.push(`كودك: «${ownCode}» — رقم على جهازك ده بس.`);
     linesAr.push('بتسجيل الدخول يصبح رقم حساب ثابتًا.');
-    linesAr.push('إرساله لا يضمن جائزة — لا تحقق موثوق بعد.');
+    linesAr.push('إرساله لا يضمن جائزة — لا تحقق مؤكد بعد.');
   } else {
     linesAr.push('كودك غير ظاهر الآن — لا رقم ترسله.');
   }
@@ -133,8 +133,8 @@ export function inviteCodeVerificationRewardView(input: {
     linesAr.push(`التحقق: ${recorded.pendingStatusAr}`);
   } else {
     linesAr.push('التحقق: لا كود مسجل عندك الآن.');
-    linesAr.push('لا تحقق موثوق يثبت صاحب الكود بعد.');
-    linesAr.push('الكتابة ليست إثباتًا — لا موعد مضمون.');
+    linesAr.push('لا تحقق مؤكد لصاحب الكود بعد.');
+    linesAr.push('الكتابة مش تأكيد — لا موعد مضمون.');
   }
   linesAr.push('جائزة الكود: 3 ماس + 300 ذهب.');
   linesAr.push('+3 عملات ملك + 3 ذهب/مواطن.');

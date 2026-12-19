@@ -98,8 +98,8 @@ const monthly = monthlyRewardsView(recorded.goals, 0, now);
 check('monthly face declares manual claim, grant, local login',
   monthly.linesAr.includes('الإكمال لوحده مش بيصرف.') &&
     monthly.linesAr.includes('المنحة مش بتتخصم من الخزينة.') &&
-    monthly.linesAr.includes('تسجيل أيام الدخول محلي على جهازك.') &&
-    monthly.linesAr.includes('مش إثبات حضور رسمي.') &&
+    monthly.linesAr.includes('تسجيل أيام الدخول على جهازك بس.') &&
+    monthly.linesAr.includes('مش تأكيد رسمي لحضورك.') &&
     monthly.linesAr.every(segmentsUnder12),
   monthly.linesAr.join(' | '));
 
@@ -108,8 +108,8 @@ const fresh = recordOpenGoalEvent(undefined, { employed: 0 }, now);
 const login = loginDayHourView(fresh.goals, 30 * 60000, now);
 check('login recorded locally, declared no official proof',
   fresh.goals.loginDaysMonth.includes(keys.dayKey) &&
-    login.linesAr.includes('التسجيل محلي على جهازك.') &&
-    login.linesAr.includes('مش إثبات حضور رسمي.') &&
+    login.linesAr.includes('التسجيل على جهازك بس.') &&
+    login.linesAr.includes('مش تأكيد رسمي لحضورك.') &&
     login.linesAr.every(segmentsUnder12),
   login.linesAr.join(' | '));
 
@@ -119,7 +119,7 @@ check('monthly tab header declares press claim and grant',
   objectives.includes('أهداف الشهر — الاستلام بضغطك، منحة.') &&
     !objectives.includes("{tab === 'monthly' && 'أهداف الشهر.'}"));
 check('daily tab header declares local login/hour record',
-  objectives.includes('أهداف اليوم — الدخول والساعة تسجيل محلي.') &&
+  objectives.includes('أهداف اليوم — الدخول والساعة تسجيل على جهازك.') &&
     !objectives.includes('ساعة اللعب اختيارية.'));
 
 const ver = /^V3\.(\d+)$/.exec(GAME_VERSION);

@@ -74,8 +74,8 @@ check('level face declares no building above 2, surplus kept',
 const cv = claimPressFundingSpendView(
   createOpenGoalsState(), 10, 10000, 100, false, 0, now);
 check('claim face declares local record, no official proof',
-  cv.linesAr.some((l) => l.includes('سجل الاستلام محلي في حفظك'))
-  && cv.linesAr.some((l) => l.includes('مش إثبات رسمي ضد التلاعب')),
+  cv.linesAr.some((l) => l.includes('سجل الاستلام في حفظك على جهازك'))
+  && cv.linesAr.some((l) => l.includes('مش تأكيد رسمي ضد التلاعب')),
   cv.linesAr.join(' | '));
 
 // Monthly/daily once-only lines scoped to the local record.

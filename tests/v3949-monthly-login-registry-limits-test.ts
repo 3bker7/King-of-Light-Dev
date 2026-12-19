@@ -42,13 +42,13 @@ check('monthly lines under 12 words',
 // Login execution/face: local recording, no server proof.
 const login = loginDayHourView(undefined, 0, now);
 check('login declares local device recording',
-  login.linesAr.includes('التسجيل محلي على جهازك.'),
+  login.linesAr.includes('التسجيل على جهازك بس.'),
   login.linesAr.join(' | '));
 check('login declares no server presence proof',
-  login.linesAr.includes('مش إثبات حضور عند خادم.'));
+  login.linesAr.includes('مش تأكيد رسمي لحضورك.'));
 check('login declares minutes are game-running only',
   login.linesAr.includes('الدقائق واللعبة شغالة بس.') &&
-    login.linesAr.includes('مش إثبات تفاعل منك.'));
+    login.linesAr.includes('مش تأكيد إنك بتتفاعل بنفسك.'));
 check('login lines under 12 words',
   login.linesAr.every(segmentsUnder12),
   login.linesAr.filter((l) => !segmentsUnder12(l)).join(' | '));
@@ -56,8 +56,8 @@ check('login lines under 12 words',
 // Claim face: local record, no server anti-tamper proof.
 const claim = claimPressFundingSpendView(undefined, 0, 0, 0, false, 0, now);
 check('claim declares local record, no server proof',
-  claim.linesAr.includes('سجل الاستلام محلي في حفظك.') &&
-    claim.linesAr.includes('مش إثبات خادمي ضد التلاعب.'),
+  claim.linesAr.includes('سجل الاستلام في حفظك على جهازك.') &&
+    claim.linesAr.includes('مش تأكيد رسمي ضد التلاعب.'),
   claim.linesAr.join(' | '));
 check('claim lines under 12 words',
   claim.linesAr.every(segmentsUnder12),

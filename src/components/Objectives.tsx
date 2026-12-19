@@ -162,7 +162,7 @@ export function Objectives({
       </div>
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
       <div className="text-[11px] font-bold text-[#6F5C43] pb-1.5">
-        {tab === 'daily' && 'أهداف اليوم — الدخول والساعة تسجيل محلي.'}
+        {tab === 'daily' && 'أهداف اليوم — الدخول والساعة تسجيل على جهازك.'}
         {tab === 'weekly' && 'هدف الأسبوع: اجمع موارد حقيقية.'}
         {tab === 'monthly' && 'أهداف الشهر — الاستلام بضغطك، منحة.'}
         {tab === 'challenge' && 'تحديات وهدفك الشخصي.'}

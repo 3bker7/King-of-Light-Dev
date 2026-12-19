@@ -1401,3 +1401,19 @@ effects named medicine capacity with no clinic-stock limit
 (now declared not a shop shelf). Guard v31012 (8 fail
 before incl. version stamp, green after 20/20).
 No economy numbers changed, no Firebase publishing.
+V3.1013 (AUD-11): Instinct plain-language priority +
+land/shipment and investment/referral claims pinned by
+execution — land price is distance only (treasury/reputation
+do not move it), no sale-to-market or rental declared;
+financing capped at land+project deficit (450 ask funds 300),
+referral gate closed with no link for guest or signed-in.
+Face defects fixed: technical «محلي/إثبات/موثّق» wording in
+goals/objectives/referral/invite faces replaced with plain
+«على جهازك»/«تأكيد» wording, meaning still declared;
+advisor request-facts card listed working capital + reserve
+beside the financing gap with no unfunded limit (now
+declared); material-chain pulse listed in-transit units
+with no not-stock / no-dated-arrival limit (now declared).
+Guard v31013 (17 fail before incl. version stamp, green
+after 30/30). No economy numbers changed, no Firebase
+publishing.

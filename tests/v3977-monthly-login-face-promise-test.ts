@@ -61,8 +61,8 @@ check('monthly face declares manual claim and grant',
     monthly.linesAr.includes('المنحة مش بتتخصم من الخزينة.'),
   monthly.linesAr.join(' | '));
 check('monthly face declares login days local, no server proof',
-  monthly.linesAr.includes('تسجيل أيام الدخول محلي على جهازك.') &&
-    monthly.linesAr.includes('مش إثبات حضور رسمي.'),
+  monthly.linesAr.includes('تسجيل أيام الدخول على جهازك بس.') &&
+    monthly.linesAr.includes('مش تأكيد رسمي لحضورك.'),
   monthly.linesAr.join(' | '));
 check('monthly lines under 12 words',
   monthly.linesAr.every(segmentsUnder12),
@@ -76,10 +76,10 @@ check('login day recorded locally on the event',
     fresh.reward.silverPerCitizen === 0);
 const login = loginDayHourView(fresh.goals, 30 * 60000, now);
 check('login face declares local, no server or interaction proof',
-  login.linesAr.includes('التسجيل محلي على جهازك.') &&
-    login.linesAr.includes('مش إثبات حضور رسمي.') &&
+  login.linesAr.includes('التسجيل على جهازك بس.') &&
+    login.linesAr.includes('مش تأكيد رسمي لحضورك.') &&
     login.linesAr.includes('الدقائق واللعبة شغالة بس.') &&
-    login.linesAr.includes('مش إثبات تفاعل منك.'),
+    login.linesAr.includes('مش تأكيد إنك بتتفاعل بنفسك.'),
   login.linesAr.join(' | '));
 check('login lines under 12 words',
   login.linesAr.every(segmentsUnder12),
@@ -94,8 +94,8 @@ check('advisor lines declare grant without treasury deduction',
   advisor.includes('منحة الهدف مش بتتخصم من الخزينة.'),
   advisor.join(' | '));
 check('advisor lines declare login local, no server proof',
-  advisor.includes('تسجيل الدخول والساعة محلي على جهازك.') &&
-    advisor.includes('مش إثبات حضور أو تفاعل رسمي.'),
+  advisor.includes('تسجيل الدخول والساعة على جهازك بس.') &&
+    advisor.includes('مش تأكيد رسمي لحضورك أو تفاعلك.'),
   advisor.join(' | '));
 check('advisor lines under 12 words',
   advisor.every(segmentsUnder12),

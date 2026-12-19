@@ -80,13 +80,13 @@ ok(coin2.play.playedMs > 0 && coin2.play.playedMs <= 2000,
 // no server attendance proof, minutes = game running not proven
 // interaction.
 const login = loginDayHourView(g, 30 * 60000, now).linesAr;
-ok(login.includes('التسجيل محلي على جهازك.'),
+ok(login.includes('التسجيل على جهازك بس.'),
   'login face declares local recording');
-ok(login.includes('مش إثبات حضور رسمي.'),
+ok(login.includes('مش تأكيد رسمي لحضورك.'),
   'login face declares no server attendance proof');
 ok(login.includes('الدقائق واللعبة شغالة بس.'),
   'hour face declares minutes while game runs');
-ok(login.includes('مش إثبات تفاعل منك.'),
+ok(login.includes('مش تأكيد إنك بتتفاعل بنفسك.'),
   'hour face declares no proven interaction');
 ok(!login.some((l) => l.includes('لعب حقيقي')),
   'no proven-play promise on login/hour face');

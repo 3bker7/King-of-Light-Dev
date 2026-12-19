@@ -61,15 +61,15 @@ const month50 = cards.find((c) => c.id === `collect-month50:${keys.monthKey}`);
 const login = cards.find((c) => c.id === `login:${keys.dayKey}`);
 const hour = cards.find((c) => c.id === `play60:${keys.dayKey}`);
 check('monthly card declares login recorded locally',
-  !!month35 && month35.natureAr.includes('الدخول مسجل محليًا'),
+  !!month35 && month35.natureAr.includes('الدخول مسجل على جهازك'),
   month35?.natureAr);
 check('challenge monthly card declares login recorded locally',
-  !!month50 && month50.natureAr.includes('الدخول مسجل محليًا'),
+  !!month50 && month50.natureAr.includes('الدخول مسجل على جهازك'),
   month50?.natureAr);
 check('login card declares local recording',
-  !!login && login.natureAr.includes('تسجيل محلي'), login?.natureAr);
+  !!login && login.natureAr.includes('تسجيل على جهازك'), login?.natureAr);
 check('hour card declares local recording',
-  !!hour && hour.natureAr.includes('تسجيل محلي'), hour?.natureAr);
+  !!hour && hour.natureAr.includes('تسجيل على جهازك'), hour?.natureAr);
 check('card nature lines under 12 words',
   cards.every((c) => words(c.natureAr) < 12),
   cards.filter((c) => words(c.natureAr) >= 12)
@@ -110,6 +110,6 @@ check('practice skill does not change hiring score',
   scoreCitizenForTheme(noSkill, 'farm', fresh.totalMonths) ===
     scoreCitizenForTheme(skilled, 'farm', fresh.totalMonths));
 
-check('version bumped', GAME_VERSION === 'V3.996', GAME_VERSION);
+check('version at least V3.996', /^V3\.(\d+)$/.test(GAME_VERSION) && Number(GAME_VERSION.slice(3)) >= 996, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3996 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

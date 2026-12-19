@@ -50,8 +50,8 @@ check('monthly lines under 12 words',
 
 const login = loginDayHourView(undefined, 0, now);
 check('login declares local recording, no server proof',
-  login.linesAr.includes('التسجيل محلي على جهازك.') &&
-    login.linesAr.includes('مش إثبات حضور عند خادم.'),
+  login.linesAr.includes('التسجيل على جهازك بس.') &&
+    login.linesAr.includes('مش تأكيد رسمي لحضورك.'),
   login.linesAr.join(' | '));
 check('login declares manual claim, grant not treasury',
   login.linesAr.includes('الإكمال لوحده مش بيصرف.') &&
@@ -62,8 +62,8 @@ check('login lines under 12 words',
 
 const claim = claimPressFundingSpendView(undefined, 0, 0, 0, false, 0, now);
 check('claim declares local record, no server proof',
-  claim.linesAr.includes('سجل الاستلام محلي في حفظك.') &&
-    claim.linesAr.includes('مش إثبات خادمي ضد التلاعب.'),
+  claim.linesAr.includes('سجل الاستلام في حفظك على جهازك.') &&
+    claim.linesAr.includes('مش تأكيد رسمي ضد التلاعب.'),
   claim.linesAr.join(' | '));
 check('claim lines under 12 words',
   claim.linesAr.every(segmentsUnder12),

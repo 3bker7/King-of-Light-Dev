@@ -27,10 +27,10 @@ const cv = claimPressFundingSpendView(
   createOpenGoalsState(), 10, 10000, 100, false, 0,
   Date.UTC(2026, 11, 18, 12));
 check('face declares claim record local',
-  cv.linesAr.some((l) => l.includes('سجل الاستلام محلي في حفظك')),
+  cv.linesAr.some((l) => l.includes('سجل الاستلام في حفظك على جهازك')),
   cv.linesAr.join(' | '));
 check('face declares no server anti-tamper proof',
-  cv.linesAr.some((l) => l.includes('مش إثبات خادمي ضد التلاعب')));
+  cv.linesAr.some((l) => l.includes('مش تأكيد رسمي ضد التلاعب')));
 check('no claim line promises server protection',
   !cv.linesAr.some((l) => /حماية خادم|محمي خادمي|يمنع التلاعب/.test(l)),
   cv.linesAr.join(' | '));
