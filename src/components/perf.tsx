@@ -134,6 +134,7 @@ export function PerfSection({
   qualityMode,
   onQualityModeChange,
   effectiveTier,
+  developerMode,
 }: {
   overlayEnabled: boolean;
   onToggleOverlay: () => void;
@@ -141,6 +142,9 @@ export function PerfSection({
   qualityMode?: QualityMode;
   onQualityModeChange?: (mode: QualityMode) => void;
   effectiveTier?: QualityTier;
+  /** V3.1028: raw measurement numbers render only in developer
+   *  mode; the player face reads the plain band. */
+  developerMode?: boolean;
 }) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
@@ -212,10 +216,12 @@ export function PerfSection({
       <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
         <span className="flex items-center gap-1.5">
           <Gauge className="w-3.5 h-3.5 text-[#8A7759]" />
-          سرعة اللعبة
+          سلاسة اللعب
         </span>
         <span>
-          {typeof fps === 'number' ? fps : '—'} · {fpsBandLabel(fps)}
+          {developerMode && typeof fps === 'number'
+            ? `${fps} · ${fpsBandLabel(fps)}`
+            : fpsBandLabel(fps)}
         </span>
       </div>
       <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]" dir="ltr">
@@ -225,27 +231,34 @@ export function PerfSection({
       {/* V3.90: presented-frame measurement, independent of the
           engine JS tick. 30 FPS is a proposed budget, not a claim. */}
       <div className="pt-1 border-t border-[#E3D3AC] space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
-          <span>سلاسة الحركة — صور في الثانية</span>
-          <span dir="ltr">
-            {presented.presentedFrames > 0
-              ? `${presented.presentedFps}`
-              : 'جارٍ القياس…'}
-          </span>
-        </div>
-        {/* V3.1014: plain short lines only on the player's face —
-            no technical units or terms, each line under 12 words.
-            The detailed numbers stay in the exported file. */}
-        <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
-          <span>مرات التقطيع</span>
-          <span>{presented.freezesOver100Ms}</span>
-        </div>
-        <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
-          <span>مرات البطء</span>
-          <span>
-            {longTasks.available ? longTasks.count : 'مش بتتقاس هنا'}
-          </span>
-        </div>
+        {/* V3.1028 Instinct defect: the raw counters (smoothness
+            number, freeze/slowness counts growing while standing)
+            sat on the player's face. They render only in developer
+            mode now; the player reads the plain band above and the
+            budget line below, and the detailed numbers stay in the
+            exported measurement file. */}
+        {developerMode && (
+          <>
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
+              <span>سلاسة الحركة — صور في الثانية</span>
+              <span dir="ltr">
+                {presented.presentedFrames > 0
+                  ? `${presented.presentedFps}`
+                  : 'جارٍ القياس…'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
+              <span>مرات التقطيع</span>
+              <span>{presented.freezesOver100Ms}</span>
+            </div>
+            <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]">
+              <span>مرات البطء</span>
+              <span>
+                {longTasks.available ? longTasks.count : 'مش بتتقاس هنا'}
+              </span>
+            </div>
+          </>
+        )}
         <p className="text-[10px] leading-relaxed font-bold text-[#8A7759]">
           {budget.meetsP95 === null
             ? 'القياس لسه بيكمل على جهازك.'
@@ -474,9 +487,12 @@ export function FpsChip({
  * `fps` comes from App's shared sampler when provided; otherwise the
  * chip samples for itself.
  */
-export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp }: {
+export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMode }: {
   fps?: FpsDisplay;
   pacing?: import('../game/framePacing').FramePacingStats | null;
+  /** V3.1028: the raw pacing line is developer-only; the player
+   *  overlay reads the plain band. */
+  developerMode?: boolean;
 }) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
@@ -486,14 +502,14 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp }: {
   return (
     <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold flex items-center gap-1.5 pointer-events-none">
       <Gauge className="w-3 h-3" />
-      <span>{typeof fps === 'number' ? `سرعة ${fps}` : fps === 'suspended' ? 'متوقفة' : 'سرعة —'}</span>
-      {pacing ? (
+      <span>{developerMode && typeof fps === 'number' ? `سرعة ${fps}` : `سلاسة اللعب · ${fpsBandLabel(fps)}`}</span>
+      {developerMode && pacing ? (
         <span className="opacity-90" dir="ltr">
           {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattributed ${pacing.unattributedAvgMs} bottleneck ${pacing.bottleneck}/${pacing.bottleneckConfidence} gpu ${pacing.gpuMeasured ? pacing.gpuP95Ms + 'ms' : 'unmeasured'}(${pacing.gpuSamples}) transition ${pacing.qualityTransitionApplyMs}+${pacing.qualityTransitionFirstRenderMs}ms draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms suspended ${pacing.renderSuspended} softwareGl ${pacing.isSoftwareGl}`}
         </span>
-      ) : (
+      ) : developerMode ? (
         <span className="opacity-70">{fpsBandLabel(fps)}</span>
-      )}
+      ) : null}
     </div>
   );
 }

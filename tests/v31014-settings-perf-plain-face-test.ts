@@ -35,7 +35,7 @@ check('plain export messages',
   section.includes('تم حفظ ملف القياس على الجهاز') &&
   section.includes('حُفظ القياس داخل اللعبة'));
 check('speed face kept',
-  section.includes('سرعة اللعبة') && section.includes('سلاسة الحركة'));
+  section.includes('سلاسة اللعب') && section.includes('سلاسة الحركة'));
 check('quality control kept',
   section.includes('جودة الرسوم') && section.includes('إظهار الأداء أثناء اللعب'));
 check('export function kept', section.includes('buildPerfExport') &&

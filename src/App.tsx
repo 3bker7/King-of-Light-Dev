@@ -5535,6 +5535,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           currentRulerName={state.rulerName ?? DEFAULT_RULER_NAME_AR}
           onUpdateProfile={handleUpdateWorldProfile}
           perfOverlayEnabled={perfOverlay}
+          developerMode={isDeveloperModeActive}
           onTogglePerfOverlay={handleTogglePerfOverlay}
           qualityMode={qualityMode}
           onQualityModeChange={handleQualityModeChange}
@@ -5656,7 +5657,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
       {/* «الأداء» overlay chip — only when the player enabled it in
           Settings. Player-chosen overlay, never a header item. */}
-      {perfOverlay && <PerfOverlayChip />}
+      {perfOverlay && <PerfOverlayChip developerMode={isDeveloperModeActive} />}
 
       {/* Stock panel (2026-12-05): the one home of all warehouse
           resources, opened from the header's «المخزون» button. */}

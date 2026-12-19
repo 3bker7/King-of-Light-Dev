@@ -1616,3 +1616,17 @@ investment-goal equations read as gold-to-diamond conversion,
 now prepared reward at claim. Guard v31027 (8 fail before incl.
 version stamp, green after 19/19). No economy numbers changed,
 no Firebase publishing.
+V3.1028 (AUD-11): Instinct confirmed phone defects fixed —
+header settings button was clipped off-screen below 2xl and
+the floating menu carried no settings entry, so a phone
+session had no route to Settings; the entry now lives inside
+the floating menu below 2xl (closes menu, same handler) and
+the header button renders at 2xl+ only. Raw performance
+numbers (speed/smoothness numbers, freeze/slowness counters)
+and the raw English pacing overlay line sat on the player's
+face; they render only in developer mode now, the player
+reads the plain smoothness band, quality/overlay/export stay,
+detailed numbers remain in the exported measurement file.
+New-game line shortened under 12 words. Guard v31028 (12 fail
+before incl. version stamp, green after 17/17). No economy
+numbers changed, no Firebase publishing.

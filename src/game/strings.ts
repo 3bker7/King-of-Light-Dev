@@ -764,7 +764,7 @@ export const STRINGS = {
     soundMuteAction: 'اكتمها',
     soundUnmuteAction: 'شغّلها',
     newGameTitle: 'بدء لعبة جديدة',
-    newGameDesc: 'سيؤدي هذا إلى حذف تقدمك المحفوظ والبدء من جديد\nبـ 750 ذهب.',
+    newGameDesc: 'هيتحذف تقدمك المحفوظ، وتبدأ من جديد\nبـ750 ذهب.',
     newGameButton: 'لعبة جديدة',
     newGameConfirmPrompt: 'متأكد؟ المملكة الحالية هتتمسح.\nالحفظ الذهبي يفضل زي ما هو.',
     newGameConfirmYes: 'نعم، ابدأ من جديد',

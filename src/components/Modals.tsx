@@ -392,6 +392,8 @@ interface SettingsModalProps {
   ) => Promise<{ ok: boolean; messageAr?: string }>;
   /** «الأداء» overlay toggle (all players; default OFF, App-owned). */
   perfOverlayEnabled?: boolean;
+  /** V3.1028: raw perf numbers in Settings are developer-only. */
+  developerMode?: boolean;
   onTogglePerfOverlay?: () => void;
   /** Dynamic quality scaling (owner ruling 2026-12-05 23:09): the
    * manual override + the effective tier + the shared FPS number,
@@ -434,6 +436,7 @@ export function SettingsModal({
   currentRulerName,
   onUpdateProfile,
   perfOverlayEnabled,
+  developerMode,
   onTogglePerfOverlay,
   qualityMode,
   onQualityModeChange,
@@ -755,6 +758,7 @@ export function SettingsModal({
             overlayEnabled={!!perfOverlayEnabled}
             onToggleOverlay={onTogglePerfOverlay}
             fps={qualityFps}
+            developerMode={developerMode}
             qualityMode={qualityMode}
             onQualityModeChange={onQualityModeChange}
             effectiveTier={qualityTier}

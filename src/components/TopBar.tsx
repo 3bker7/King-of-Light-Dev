@@ -1054,6 +1054,25 @@ export function TopBar({
             <span>{STRINGS.bourseButton}</span>
           </button>
         )}
+
+        {/* V3.1028 Instinct phone defect: the header «ضبط» button is
+            clipped off-screen below 2xl and this floating menu had
+            no settings entry, so a phone session had no route to
+            Settings. The entry lives inside the menu below 2xl,
+            closes it and opens Settings through the same handler;
+            at 2xl+ the header button carries it. */}
+        <button
+          type="button"
+          onClick={() => {
+            setSideMenuOpen(false);
+            onOpenSettings();
+          }}
+          title={STRINGS.settingsButton}
+          className="2xl:hidden relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
+        >
+          <Settings className="w-3.5 h-3.5 text-[#F2CA6B]" />
+          <span>إعدادات</span>
+        </button>
       </div>
       </div>
 
@@ -1131,7 +1150,7 @@ export function TopBar({
         onClick={onOpenSettings}
         aria-label={STRINGS.settingsButton}
         title={STRINGS.settingsButton}
-        className="h-8 px-1.5 gap-1 max-sm:portrait:h-9 max-lg:landscape:w-9 max-lg:landscape:h-9 relative after:absolute after:-inset-x-1 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] flex items-center justify-center transition-colors shrink-0"
+        className="hidden 2xl:flex h-8 px-1.5 gap-1 relative after:absolute after:-inset-x-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
       >
         <Settings className="w-4 h-4 max-sm:portrait:hidden" />
         <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">ضبط</span>
