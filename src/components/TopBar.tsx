@@ -24,7 +24,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { countUnreadDailyBriefings, countUnreadFaxes } from '../game/advisor';
-import { useFpsSampler, type FpsDisplay } from './perf';
+import { fpsBandLabel, useFpsSampler, type FpsDisplay } from './perf';
 import {
   CLOCK_CONSTANTS,
   formatClock,
@@ -673,7 +673,7 @@ export function TopBar({
               {qualityMode && (
                 <span className="flex items-center gap-0.5 tabular-nums-latin text-[#A7D8CE]">
                   <Gauge className="w-3.5 h-3.5" aria-hidden="true" />
-                  {typeof fps === 'number' ? fps : fps === 'suspended' ? 'معلّق' : '—'}
+                  {isDeveloper && typeof fps === 'number' ? fps : fpsBandLabel(fps)}
                 </span>
               )}
               {sideMenuBadge > 0 && (
@@ -902,7 +902,7 @@ export function TopBar({
               {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
               {' · '}
               <span className="tabular-nums-latin">
-                {typeof fps === 'number' ? `سرعة ${fps}` : fps === 'suspended' ? 'معلّق بسبب نافذة' : 'سرعة —'}
+                {isDeveloper && typeof fps === 'number' ? `سرعة ${fps}` : `سلاسة اللعب: ${fpsBandLabel(fps)}`}
               </span>
             </div>
             <div className="mt-1 grid grid-cols-2 gap-1">

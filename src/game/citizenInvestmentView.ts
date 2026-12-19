@@ -330,7 +330,7 @@ function requestView(
     alternatives,
     fundingLineAr,
     fundingLinesAr: fundingView.linesAr,
-    lineAr: linesAr.join(' · '),
+    lineAr: linesAr.join('\n'),
     linesAr,
   };
 }
@@ -354,9 +354,9 @@ function contractRow(
     0, Math.trunc(state.totalMonths) - contract.startMonth
   );
   const view = investmentContractView(contract);
-  const partnerAr = contract.kind === 'rich_musharaka'
-    ? ` · الشركاء ${partnerNamesAr.length}: ${partnerNamesAr.join('، ')}`
-    : '';
+  const partnerLinesAr = contract.kind === 'rich_musharaka'
+    ? [`الشركاء ${partnerNamesAr.length}:`, ...partnerNamesAr]
+    : [];
   return {
     contractId: contract.id,
     founderNameAr: founder?.name ?? 'مواطن',
@@ -367,14 +367,13 @@ function contractRow(
     paidGold: view.paidGold,
     outstandingGold: view.outstandingGold,
     deferredMonths: view.deferredMonths,
-    lineAr: [...view.linesAr, ...(partnerAr ? [partnerAr] : []), `عمر العقد ${ageMonths} شهر`].join(' · '),
+    lineAr: [...view.linesAr, ...partnerLinesAr, `عمر العقد ${ageMonths} شهر`].join('\n'),
     linesAr: [
       ...view.linesAr,
-      // V3.817: syndicates have no partner cap — joining six
-      // two-word names reached 14 words (احمد law 2026-12-17).
-      ...(contract.kind === 'rich_musharaka'
-        ? [`الشركاء ${partnerNamesAr.length}:`, ...partnerNamesAr]
-        : []),
+      // V3.817/V3.1059: syndicates have no partner cap — joining
+      // names (or whole lines) reached 14+ words (احمد law
+      // 2026-12-17), so each name and line stands alone.
+      ...partnerLinesAr,
       `عمر العقد ${ageMonths} شهر`,
     ],
   };

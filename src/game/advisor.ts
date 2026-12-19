@@ -310,7 +310,8 @@ export function satisfactionCauseLine(input: {
         : { type: 'none' };
   return {
     severity: input.satisfaction < 50 ? 'high' : 'medium',
-    textAr: `رضا الشعب ${input.satisfaction}: ${worst.labelAr} ${worst.score}/100 — ${worst.adviceAr}`,
+    // V3.1059: advice on its own line — joined it reached 17 words.
+    textAr: `رضا الشعب ${input.satisfaction}: ${worst.labelAr} ${worst.score}/100\n${worst.adviceAr}`,
     action,
   };
 }
@@ -1091,9 +1092,11 @@ export function gateLockedAdviceLines(
       .replace(/\s*(?:ابنِ|ازرع)[^.]*\.?$/, '')
       .trim();
     const unlock = availability.unlockLevel;
+    // V3.1059: cause, lock reason and unlock wait each on their
+    // own line — joined, the inflation line reached 16 words.
     return {
       ...line,
-      textAr: `${cause} — ${availability.lockedReasonAr ?? 'هذا غير متاح الآن.'}${unlock ? ` الحل ينتظر فتح المستوى ${unlock}.` : ''}`,
+      textAr: `${cause}\n${availability.lockedReasonAr ?? 'هذا غير متاح الآن.'}${unlock ? `\nالحل ينتظر فتح المستوى ${unlock}.` : ''}`,
       action: { type: 'none' } as AdvisorAction,
     };
   });

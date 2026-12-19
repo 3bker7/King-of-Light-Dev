@@ -138,7 +138,7 @@ export function investmentFundingView(plan: FinancingPlanLike): InvestmentFundin
   return {
     assetGold, founderAssetGold, financingGold, reserveGold,
     workingCapitalGold, planTotal,
-    lineAr: linesAr.join(' · '),
+    lineAr: linesAr.join('\n'),
     linesAr,
   };
 }
@@ -201,7 +201,7 @@ export function investmentContractView(contract: InvestmentContract): Investment
   ];
   return {
     labelAr, statusAr, paidGold, outstandingGold, deferredMonths, nextAr,
-    lineAr: linesAr.join(' · '),
+    lineAr: linesAr.join('\n'),
     linesAr,
   };
 }
