@@ -15,7 +15,7 @@ import {
   storageUsage, transportCostSilver, fatigueForLeg, walkTicks,
   congestionDelayTicks, type StorageCapacity, type StorageFacility, type StockMap,
 } from './storageDistribution';
-import { bridgeCells, type Bridge } from './bridges';
+import { bridgeCells, bridgeStepLawful, isSeaCube, type Bridge } from './bridges';
 import { pathEffects } from './pathMemory';
 import { STRINGS } from './strings';
 import { mergePrivateBooks } from './privateBooks';
@@ -1840,6 +1840,10 @@ function findChainPathCellListUncached(
   const bridgeCellKeys = new Set<string>(
     (bridges ?? []).flatMap((b) => bridgeCells(b).map((c) => `${c.r},${c.c}`))
   );
+  // V3.1056: carrier steps obey the same deck law as walkers —
+  // no side-to-side step between parallel decks over sea.
+  const seaSet = new Set(cubes.filter((c) => isSeaCube(c))
+    .map((c) => `${c.row},${c.col}`));
   if (fromCube.id === toCube.id) return [{ row: fromCube.row, col: fromCube.col }];
   const byId = new Map(cubes.map((c) => [c.id, c]));
   const key = (row: number, col: number) => row * GRID_SIZE + col;
@@ -1890,6 +1894,8 @@ function findChainPathCellListUncached(
       if (dist.has(nk)) continue;
       const cell = byId.get(nk);
       if (!cell || isCellBlockedForChainTransit(cell, bridgeCellKeys)) continue;
+      if (bridges?.length && !bridgeStepLawful(seaSet, bridges,
+        { r: cur.row, c: cur.col }, { r: nr, c: nc })) continue;
       dist.set(nk, d + 1);
       cameFrom.set(nk, curKey);
       queue.push({ row: nr, col: nc });

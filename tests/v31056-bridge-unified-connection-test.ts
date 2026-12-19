@@ -19,6 +19,7 @@ import {
   buildStreetGrid, computeStreetPath, isPointOnBridgeDeck,
 } from '../src/world3d/streetPathing';
 import { cellToWorldCenter, worldToCell } from '../src/world3d/worldMath';
+import { findChainPathCellList } from '../src/game/chains';
 
 let pass = 0, fail = 0;
 const check = (name: string, cond: boolean, extra = '') => {
@@ -28,7 +29,7 @@ const check = (name: string, cond: boolean, extra = '') => {
 const words = (s: string) =>
   s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-check('version V3.1056', GAME_VERSION === 'V3.1056', GAME_VERSION);
+check('version V3.1057', GAME_VERSION === 'V3.1057', GAME_VERSION);
 check('costs unchanged', BRIDGE_DEFS.wooden.cost === 50
   && BRIDGE_DEFS.stone.cost === 120);
 check('deck widths single source', BRIDGE_DECK_WIDTH.wooden === 3.2
@@ -218,6 +219,16 @@ const west = cellToWorldCenter(5, 3);
 const east = cellToWorldCenter(5, 9);
 const gridOffset = buildStreetGrid(
   mkSeaCubes(sea2) as never, seaCoordsOf(sea2), [W(1, 5, 6), W(2, 6, 7)]);
+// Carrier route (chains BFS) obeys the same deck law.
+{
+  const seaCubes = mkSeaCubes(sea2) as never[];
+  const at = (r: number, c: number) => seaCubes[r * 12 + c] as never;
+  check('carrier route: offset halves give no crossing',
+    findChainPathCellList(seaCubes as never, at(5, 3), at(5, 9),
+      [W(1, 5, 6), W(2, 6, 7)]) === null);
+  check('carrier route: collinear halves cross',
+    !!findChainPathCellList(seaCubes as never, at(5, 3), at(5, 9), straight));
+}
 check('street A*: offset halves unreachable across sea',
   !computeStreetPath(gridOffset, west.x, west.z, east, opts).reachable);
 const gridStraight = buildStreetGrid(
