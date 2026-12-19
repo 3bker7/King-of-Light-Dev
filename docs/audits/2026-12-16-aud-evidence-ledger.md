@@ -3513,3 +3513,20 @@ bonus all fired with zero people; an empty list is now known
 nobody in entertainment and trade prices, undefined keeps the
 legacy reading. Guard v31321 6 FAIL before, green after incl.
 60 ticks; honest-text green. No economy numbers/Firebase/public.
+
+V3.1322 advisor names the clothing shop: the shop step promised
+clothes from the food shop (which sells none), and adults with
+no outfit got silence (goals) although only a staffed clothing
+shop sells them one; advisor now names/opens/builds it after
+school, locked levels fall to goals, shop line corrected.
+Guard v31322 failed before, 9/9 after incl. 60 ticks;
+honest-text green; v31311 stale goals expectation fixed.
+No economy numbers/Firebase/public.
+
+V3.1323 advisor names entertainment: basics, school and
+clothing covered but no staffed theater/cafe/restaurant, so
+entertainment capped satisfaction while the advisor sent the
+player to goals; now one clear theater step, a crewless or
+stopped venue is opened not replaced, locked levels fall to
+goals. Guard v31323 failed before, 9/9 after incl. 60 ticks;
+honest-text green. No economy numbers/Firebase/public.

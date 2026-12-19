@@ -9,7 +9,7 @@ import {
 } from './constants';
 import { computePeoplesBankNetWorth, getBankCubeAskPrice } from './bank';
 import { computeWaterDaysOfSupply, getPantryFoodTotal, getTotalFood } from './people';
-import { computeNeedsAndSatisfaction } from './people';
+import { computeNeedsAndSatisfaction, getEntertainmentBreakdown } from './people';
 import { computeStaffing, makeSlotKey } from './production';
 import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
 import { computeTaxMoodDelta } from './taxPolicy';
@@ -46,6 +46,7 @@ import { deathsNoticeLinesAr, orphanFaxLinesAr } from './mortality';
 import { CLINIC_PATIENTS_PER_MONTH } from './health';
 import { MOSQUE_CAPACITY_PER_BUILDING } from './prayer';
 import { ageYears } from './citizens';
+import { currentOutfit, getWardrobe, wearableWardrobeOutfitIndex } from './wardrobe';
 import { STRINGS } from './strings';
 import { SILVER_PER_GOLD, roundToCopperStep } from './silver';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
@@ -397,6 +398,84 @@ export function advisorSchoolState(
     for (const slot of [0, 1] as const) {
       const themeId = slot === 0 ? c.themeId : c.secondThemeId;
       if (themeId !== 'school') continue;
+      built = true;
+      if (c.degraded) {
+        degraded = true;
+        if (idleCubeId === null) idleCubeId = c.id;
+      } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
+        working = true;
+      } else if (idleCubeId === null) {
+        idleCubeId = c.id;
+      }
+    }
+  }
+  return {
+    built,
+    working,
+    degraded: degraded && !working,
+    idleCubeId: working ? null : idleCubeId,
+  };
+}
+
+/** V3.1322: clothes sell only from a staffed standing clothing
+ *  shop (spending.ts gates the monthly purchase on both); a
+ *  sellerless or stopped one never silences the outfit warning,
+ *  and it is opened, not replaced — same law as school/shop. */
+export function advisorClothingShopState(
+  cubes: readonly Cube[],
+  citizens: Citizen[],
+  population: number
+): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  const staffing = computeStaffing(cubes as Cube[], population, citizens);
+  let built = false;
+  let working = false;
+  let degraded = false;
+  let idleCubeId: number | null = null;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    for (const slot of [0, 1] as const) {
+      const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+      if (themeId !== 'clothing_shop') continue;
+      built = true;
+      if (c.degraded) {
+        degraded = true;
+        if (idleCubeId === null) idleCubeId = c.id;
+      } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
+        working = true;
+      } else if (idleCubeId === null) {
+        idleCubeId = c.id;
+      }
+    }
+  }
+  return {
+    built,
+    working,
+    degraded: degraded && !working,
+    idleCubeId: working ? null : idleCubeId,
+  };
+}
+
+/** V3.1323: entertainment venues serve only while staffed and
+ *  standing (people.ts breakdown gates theater/cafe/restaurant
+ *  bonuses on both); a crewless or stopped venue never silences
+ *  the entertainment warning, and it is opened, not replaced —
+ *  same law as the school/clothing steps. */
+export function advisorEntertainmentState(
+  cubes: readonly Cube[],
+  citizens: Citizen[],
+  population: number
+): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  const staffing = computeStaffing(cubes as Cube[], population, citizens);
+  let built = false;
+  let working = false;
+  let degraded = false;
+  let idleCubeId: number | null = null;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    for (const slot of [0, 1] as const) {
+      const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+      if (themeId !== 'theater' && themeId !== 'cafe' &&
+          themeId !== 'restaurant') continue;
       built = true;
       if (c.degraded) {
         degraded = true;
@@ -910,7 +989,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'shop',
       titleAr: 'ابدأ من هنا: ابنِ محلًا',
-      reasonAr: 'بلا محل الناس ما تشتريش أكل ولا لبس.',
+      reasonAr: 'بلا محل الناس ما تشتريش أكل.',
       buttonAr: 'جهّز محلًا',
       action: { type: 'arm_theme', themeId: 'shop' },
     });
@@ -1010,6 +1089,67 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         action: { type: 'arm_theme', themeId: 'school' },
       });
     }
+  }
+  // V3.1322: adults with no outfit and no wearable spare buy
+  // only from a staffed clothing shop (spending.ts); with none
+  // working the advisor named nothing and sent the player to
+  // goals, while the shop step promised clothes it never sells.
+  const needingOutfit = citizens.filter(
+    (c) => !c.inCamp && ageYears(c, state.totalMonths) >= 15 &&
+      !currentOutfit(c) &&
+      wearableWardrobeOutfitIndex(getWardrobe(c)) < 0,
+  ).length;
+  if (needingOutfit > 0) {
+    const clothing = advisorClothingShopState(
+      state.cubes ?? [], citizens, population);
+    if (!clothing.working) {
+      if (clothing.built && clothing.idleCubeId !== null) {
+        return step({
+          id: 'clothing',
+          titleAr: 'ابدأ من هنا: شغّل محل الملابس',
+          reasonAr: clothing.degraded
+            ? 'محل الملابس واقف صيانة — افتحه وشوف المطلوب.'
+            : 'محل الملابس بلا بائع — افتحه وشوف مين يبيع.',
+          buttonAr: 'افتح محل الملابس',
+          action: { type: 'focus_cube', cubeId: clothing.idleCubeId },
+        });
+      }
+      return step({
+        id: 'clothing',
+        titleAr: 'ابدأ من هنا: ابنِ محل ملابس',
+        reasonAr: `فيه ${needingOutfit} بلا طقم — محل الملابس يكسوهم.`,
+        buttonAr: 'جهّز محل ملابس',
+        action: { type: 'arm_theme', themeId: 'clothing_shop' },
+      });
+    }
+  }
+  // V3.1323: basics, school and clothing covered, but no staffed
+  // theater/cafe/restaurant — entertainment caps satisfaction
+  // (people.ts) and the advisor named nothing. One clear step.
+  const entertainment = getEntertainmentBreakdown(
+    state.cubes ?? [], state.warehouse, citizens, state.totalMonths);
+  if (entertainment.score < 60 && !entertainment.theater &&
+      !entertainment.cafe && !entertainment.restaurant) {
+    const venue = advisorEntertainmentState(
+      state.cubes ?? [], citizens, population);
+    if (venue.built && venue.idleCubeId !== null) {
+      return step({
+        id: 'entertainment',
+        titleAr: 'ابدأ من هنا: شغّل مكان الترفيه',
+        reasonAr: venue.degraded
+          ? 'مكان الترفيه واقف صيانة — افتحه وشوف المطلوب.'
+          : 'مكان الترفيه بلا طاقم — افتحه وشوف مين يشتغل.',
+        buttonAr: 'افتح مكان الترفيه',
+        action: { type: 'focus_cube', cubeId: venue.idleCubeId },
+      });
+    }
+    return step({
+      id: 'entertainment',
+      titleAr: 'ابدأ من هنا: ابنِ مسرحًا',
+      reasonAr: 'مفيش ترفيه للناس — المسرح يرفع رضاهم.',
+      buttonAr: 'جهّز مسرحًا',
+      action: { type: 'arm_theme', themeId: 'theater' },
+    });
   }
   return goalsStep;
 }
