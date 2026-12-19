@@ -47,7 +47,8 @@ const TM = fresh.totalMonths;
     && view.dailyWaterUnits === 5 && view.waterScore === 100,
     'founding water, drinking draw and hunger state are real');
   ok(text.includes('رقم ثابت للكل')
-    && text.includes('بيحسب درجة الغذاء والرضا بس، مش الوحدات اللي بتتخصم')
+    && text.includes('بيحسب درجة الغذاء والرضا')
+    && text.includes('مش الوحدات اللي بتتخصم')
     && text.includes('مفيش سجل عطش لكل مواطن لوحده')
     && text.includes('مخزون البيت لأسرته بس'),
     'flat deduction vs detailed need and kingdom thirst declared');
@@ -99,7 +100,7 @@ const TM = fresh.totalMonths;
     && view.avgFoodScore === 0 && view.warehouseFood === 100,
     'locked storehouse scores zero and hunger is active');
   ok(text.includes('أكل المخزن مقفل')
-    && text.includes('مش واصل للناس طول ما مفيش مصدر شغال')
+    && text.includes('مش واصل للناس طول ما مفيش')
     && text.includes('الجوع شغال دلوقتي'),
     'locked stock and active hunger declared');
 }
@@ -121,7 +122,7 @@ const TM = fresh.totalMonths;
     new URL('../src/components/HudDetailsPanel.tsx', import.meta.url), 'utf8'
   );
   ok(panel.includes('foodWaterStockView(state)')
-    && panel.includes('الأكل والمية — مخزون واستهلاك وجوع'),
+    && panel.includes('الأكل والمية — مخزون وجوع'),
     'satisfaction panel shows the food/water card from the view');
 }
 

@@ -1,7 +1,7 @@
 // V3.895 — exact face titles «استصناع البناء من بنك الشعب»
 // (bank), «السجل المدني — مواطن وعيلة وعمل» (population),
 // «الرضا والهجرة — سبب وحل» and
-// «الأكل والمية — مخزون واستهلاك وجوع» (satisfaction), and
+// «الأكل والمية — مخزون وجوع» (satisfaction), and
 // «سجل الأنصبة — ملكية التركات المشتركة» (shares office) are
 // on the player's face, but dynamic search returned nothing.
 import { readFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ for (const [q, menuId] of [
   ['استصناع البناء من بنك الشعب', 'bank'],
   ['السجل المدني — مواطن وعيلة وعمل', 'population'],
   ['الرضا والهجرة — سبب وطريق', 'satisfaction'],
-  ['الأكل والمية — مخزون واستهلاك وجوع', 'satisfaction'],
+  ['الأكل والمية — مخزون وجوع', 'satisfaction'],
 ] as const) {
   const r = findMenu(q, menuId);
   check(!!r, `search «${q}» finds its panel`, JSON.stringify(r));
@@ -46,7 +46,7 @@ const face = (p: string, text: string) => check(
 face('../src/components/BankOverlay.tsx', 'استصناع البناء من بنك الشعب');
 face('../src/components/HudDetailsPanel.tsx', 'السجل المدني — مواطن وعيلة وعمل');
 face('../src/components/HudDetailsPanel.tsx', 'الرضا والهجرة — سبب وطريق');
-face('../src/components/HudDetailsPanel.tsx', 'الأكل والمية — مخزون واستهلاك وجوع');
+face('../src/components/HudDetailsPanel.tsx', 'الأكل والمية — مخزون وجوع');
 face('../src/components/SharesPanel.tsx', 'سجل الأنصبة — ملكية التركات المشتركة');
 
 check(/^V3\.(\d+)$/.test(GAME_VERSION) && Number(GAME_VERSION.slice(3)) >= 895, 'version at least V3.895', GAME_VERSION);

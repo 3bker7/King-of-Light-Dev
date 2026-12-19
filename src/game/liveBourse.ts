@@ -623,7 +623,7 @@ export class BatchLedger {
   consume(id: string, qty: number): { ok: boolean; reasonAr: string } {
     const b = this.batches.get(id);
     if (!b) return { ok: false, reasonAr: `دفعة مجهولة: ${id}` };
-    if (!(qty > 0) || qty > b.qty) return { ok: false, reasonAr: 'استهلاك أكبر من الدفعة' };
+    if (!(qty > 0) || qty > b.qty) return { ok: false, reasonAr: 'الكمية أكبر من الدفعة' };
     b.qty -= qty;
     this.consumed += qty;
     if (b.qty === 0) this.batches.delete(id);

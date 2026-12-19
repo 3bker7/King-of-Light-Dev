@@ -1,6 +1,6 @@
 {
- "version": "V3.1209",
- "digest": "f38b031411d3c96d26471581c7c4a2759717d2497ddbf27d9a333c9964533ab3",
+ "version": "V3.1210",
+ "digest": "179f0078efa3ff28e853bc1fc72bec127d6d46766d7d0543e39d67e39232a3b2",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "5d3fa2c4a279046818071a762a5504ed8d0974085626a8328c7b046ec81c7f7a"
+   "sha256": "9e976c2bf30399233b1b9dfd379691a70a14648e520749e1806fde9467aae325"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -564,7 +564,7 @@
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
-   "sha256": "26b04ffbc8df65715cef94678874a85973ac3c5c00c5ecc7687851fbfbcca6a2"
+   "sha256": "d28e98b7cf0757f9c8350576fc399da31d6269bac04e38a58211c37e4a2fdd85"
   },
   {
    "path": "src/components/Inspector.tsx",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "e65300f863ce526be0df59bb938720fda0ac80bda6cfdde9cf2a3ddc9a73eaf9"
+   "sha256": "3f2e3510b250bdd73810754a8bfa80a65c48445eee0af985c10dbf20e6e7c039"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1040,7 +1040,7 @@
   },
   {
    "path": "src/game/liveBourse.ts",
-   "sha256": "dd31520698bd91676c448b26ed64e5d7a8aca2c1b9ab8337903756b2d55855d2"
+   "sha256": "e9c41f604e46c8bf878a9f509db0262f7ec5970c85624f5b5f1ead29f1739317"
   },
   {
    "path": "src/game/livingAllowance.ts",
@@ -1200,7 +1200,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "79145308e5dbb742024fd803e4e4d0d5873d93e5561520437e7c14ba3ab5f018"
+   "sha256": "01d40a8452168f882d642f8b59eb5d2be0a08490d947b82f2d3d1f10cde3f6a1"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b439d70b3e317c35af3675b34c7c06881be807340386355e448a35cb1fdef4ca"
+   "sha256": "cc60cba49c7d4df716875707a079ae58473eca4a9ef446d33e37a11c3fb6c626"
   },
   {
    "path": "src/game/visas.ts",

@@ -275,8 +275,8 @@ export function BoursePanel({
               أكل المحلات والمخزن يكفي:{' '}
               {gauges.basicsCoverageDays !== null
                 ? `${gauges.basicsCoverageDays} يوم`
-                : 'لا استهلاك مسجل بعد'}
-              <div className="opacity-70">حسب استهلاك الشهر اللي فات</div>
+                : 'لا أكل مسجل بعد'}
+              <div className="opacity-70">حسب أكل الشهر اللي فات</div>
               <div className="opacity-70">مخزون البيوت مش محسوب هنا، ومش وصول مضمون للناس</div>
             </div>
           </div>

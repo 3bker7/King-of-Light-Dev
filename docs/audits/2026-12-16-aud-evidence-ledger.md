@@ -2892,3 +2892,11 @@ newsletter lines said «مؤشر الغلاء/مؤشر مملكتك» — now pl
 v31209 3 FAIL before, 7/7 after incl. 60 ticks; honest-text,
 v3257 and v31115 green. Build green V3.1209, manifest 422
 digest f38b0314. No economy/Firebase/public change. Retest owed.
+
+V3.1210 (plain eating face): bourse/food-panel/needs lines
+said «استهلاك» — now plain «أكل/أكل الناس/الكمية أكبر من
+الدفعة», each line under 12 words. Guard v31210 6 FAIL
+before, 7/7 after incl. 60 ticks; honest-text green; v3316
+line-break expectations repaired to current truthful text.
+Build green V3.1210, manifest 422. No economy/Firebase/
+public change. Retest owed.
