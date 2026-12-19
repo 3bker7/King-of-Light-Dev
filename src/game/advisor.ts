@@ -219,6 +219,23 @@ export function advisorClinicState(
   return { built, working, degraded: degraded && !working, idleCubeId };
 }
 
+/** V3.1294: a shop counts only while standing and not degraded —
+ *  without one citizens cannot buy food or clothes at all. */
+export function advisorShopState(
+  cubes: readonly Cube[]
+): { built: boolean; working: boolean } {
+  let built = false;
+  let working = false;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    if (c.themeId !== 'shop' && c.secondThemeId !== 'shop' &&
+        c.themeId !== 'grand_market' && c.secondThemeId !== 'grand_market') continue;
+    built = true;
+    if (!c.degraded) working = true;
+  }
+  return { built, working };
+}
+
 export function filterStaleAdvisorLines(
   lines: readonly BriefLine[],
   cubes: Cube[],
@@ -474,7 +491,7 @@ export function pickAdvisorSurplusResource(
 // to today's goals instead of inventing a shortage. The step is
 // derived, never stored: fix the shortage and it changes/vanishes.
 export interface FirstStep {
-  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'jobs' | 'goals';
+  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'shop' | 'jobs' | 'goals';
   titleAr: string;
   reasonAr: string;
   buttonAr: string;
@@ -593,6 +610,15 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       reasonAr: 'مفيش ذهب للبناء — افتح بنك الشعب.',
       buttonAr: 'افتح البنك',
       action: { type: 'open_bank' },
+    });
+  }
+  if (!advisorShopState(state.cubes ?? []).working) {
+    return step({
+      id: 'shop',
+      titleAr: 'ابدأ من هنا: ابنِ محلًا',
+      reasonAr: 'بلا محل الناس ما تشتريش أكل ولا لبس.',
+      buttonAr: 'جهّز محلًا',
+      action: { type: 'arm_theme', themeId: 'shop' },
     });
   }
   const unemployed = computeEmploymentCounts(state.cubes, citizens, state.totalMonths).unemployed;

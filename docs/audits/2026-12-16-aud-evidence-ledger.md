@@ -3351,3 +3351,9 @@ V3.1293 eat/watch animation: restaurant/cafe/theater breaks fell
 through to idle sway statues. Eat pose hand-to-mouth in turns,
 watch pose lean/turn/clap. Guard v31293 9 FAIL before, 11/11
 after incl. 60 ticks; honest-text green. No economy/Firebase/public.
+
+V3.1294 advisor shop step: basics covered and all employed but
+no standing shop jumped to goals though citizens cannot buy
+food/clothes. First step now names shop before jobs. Guard
+v31294 5 FAIL before, green after incl. 60 ticks; honest-text
+green. No economy/Firebase/public.
