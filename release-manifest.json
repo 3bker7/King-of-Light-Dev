@@ -1,6 +1,6 @@
 {
- "version": "V3.1053",
- "digest": "d27b685fa1df6afe470d3116e3e9c86ab465d7ade1b5ab148af8051635d279e1",
+ "version": "V3.1054",
+ "digest": "d15de41ac9f7457f1619b75f7e3c2d1dba3f38c448d2c48909a78b2a9e9dcff0",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "8ed2e5b2c5f791ff18b73728511d5f9aa7d8b0eaf06eda45bbe701bf39fc84cd"
+   "sha256": "c6b44a97b4e84f9aa4a8943feccc30598f9d7e872e0d53842e28b2ec50f31c29"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "409d28f66fc07d577330fa1a613c9d17f1e575f5de06a22413bb7706a2f78eb8"
+   "sha256": "a614d15715cbfaf3f59ad33e77e36ad455b381512def6ed4007ee35fcca01ffa"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "9dca88b25af8bd8c90849c245c203e56ad6ddc74a13bceeac7a669310cfd2894"
+   "sha256": "28754d8780cdafecbd4b2e60f25484951dbdb38c10decbe489ae05501e412b81"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -779,6 +779,10 @@
    "sha256": "aba51cfa3ba930892fd4fd469a2734fefb8db08d1d6c47ebf886b15c4e41b02d"
   },
   {
+   "path": "src/game/citizenFile.ts",
+   "sha256": "9f11897017a219e73e6b0d19963d176b3d27576cee0432de6be205cc600c34b7"
+  },
+  {
    "path": "src/game/citizenInvestmentView.ts",
    "sha256": "31ca44ea4d392e9e7fe97f6fd1d8cbbcd09f3db1b2a59200d7f5d793e12c9c6f"
   },
@@ -788,11 +792,11 @@
   },
   {
    "path": "src/game/citizenOrigin.ts",
-   "sha256": "df401e8e48443b5f9cbfd8c1f00d25f072eac5d3f13f7971777b63faf2b82c29"
+   "sha256": "be717e8e161db03d5804d6dfbd5062c72d1e24751eef1b2e4a2817ef90a40297"
   },
   {
    "path": "src/game/citizens.ts",
-   "sha256": "3335c50f1ced88d51f86d7aaf1f7b23e4d66c847f2752365ea14e1827dae3e1d"
+   "sha256": "7df9b85dc7a5bd35de6c8dfd28a7af2e14f64795994e6989b385a974c9a9dd1f"
   },
   {
    "path": "src/game/claimRetry.ts",
@@ -1140,7 +1144,7 @@
   },
   {
    "path": "src/game/mortality.ts",
-   "sha256": "01f87daa5ccf7bd0f43c1869c080bce494d9fbf71f4d877032884aed3b386b9d"
+   "sha256": "8436ed582b13f173760cf655ad52e5d1611c872b66ed3eb515ea93566dc5d5ab"
   },
   {
    "path": "src/game/mosqueView.ts",
@@ -1444,11 +1448,11 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bcdecc081df0979cd5001260a1a79ab8a7582b92212fffe03f1b0304e6157e1c"
+   "sha256": "223765f0d752ce868c05d244284b180645cafe3a0d56fdb0f24eb506f1f0d174"
   },
   {
    "path": "src/game/visas.ts",
-   "sha256": "79802c88dd9916796f4320587e15e001a80e1a12edebb7c1bd403979eae7d8c2"
+   "sha256": "18a0626c6c8721333a167ceebdc77345f467f1d32646e5f8223082a2e24fb0bf"
   },
   {
    "path": "src/game/wageIndex.ts",
