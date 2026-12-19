@@ -2622,3 +2622,9 @@ labels were 10px -> 11px. Guard v31170 3 fail
 before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1170, manifest 422 digest c590ac49.
 No economy/Firebase/public change. Retest owed.
+
+V3.1171 (designs-store): designs store chips, buttons and notes were 10px -> 11px.
+Guard v31171 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1171,
+manifest 422 digest 7541baec. No economy/Firebase/
+public change. Retest owed.

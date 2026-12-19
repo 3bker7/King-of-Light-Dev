@@ -125,7 +125,7 @@ function DesignCard({
 
       <div>
         <span
-          className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${
+          className={`px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold ${
             equippedHere
               ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
               : owned
@@ -152,7 +152,7 @@ function DesignCard({
                   buildPiecePreviewSelection(selection, themeId, packageId)
                 )
           }
-          className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors"
+          className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
         >
           {isPiecePreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
         </button>
@@ -161,13 +161,13 @@ function DesignCard({
             type="button"
             disabled={!onSetBuildingVariant}
             onClick={() => onSetBuildingVariant?.(themeId, packageId)}
-            className="min-h-11 px-3 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[10px] font-extrabold transition-colors"
+            className="min-h-11 px-3 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
           >
             تفعيل على هذا المبنى
           </button>
         )}
         {equippedHere && (
-          <span className="flex items-center gap-1 text-[10px] font-extrabold text-[#14524A]">
+          <span className="flex items-center gap-1 text-[11px] font-extrabold text-[#14524A]">
             <Check className="w-3.5 h-3.5" />
             يظهر الآن في مملكتك
           </span>
@@ -345,7 +345,7 @@ export function DesignsStoreOverlay({
                           {pkg.nameAr}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${
+                          className={`px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold ${
                             owned
                               ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
                               : 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]'
@@ -421,7 +421,7 @@ export function DesignsStoreOverlay({
               </div>
 
               {selectedPackageId === 'pharaonic' && (
-                <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
+                <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed px-1">
                   <span className="block">الحزمة دي بتغيّر خمسة مباني بس.</span>
                   <span className="block">باقي المباني على تصميمها الأساسي.</span>
                   <span className="block">المطالبة مجانية دلوقتي، بلا خصم ماس.</span>
@@ -475,7 +475,7 @@ export function DesignsStoreOverlay({
                             )
                           )
                     }
-                    className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors"
+                    className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
                   >
                     {selectedPreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
                   </button>
@@ -483,14 +483,14 @@ export function DesignsStoreOverlay({
               </div>
 
               {selectedPackageId === 'pharaonic' && (
-                <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
+                <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed px-1">
                   <span className="block">ملابس الشعب الفرعونية</span>
                   <span className="block">لا تظهر إلا عند تطبيق الحزمة كاملة.</span>
                   <span className="block">الحزمة خمسة مباني وأرضية بس.</span>
                 </p>
               )}
               {selectedOwned && !selectedFullyApplied && (
-                <p className="text-[10px] font-bold text-[#6F5C43]">
+                <p className="text-[11px] font-bold text-[#6F5C43]">
                   التفعيل والتبديل بين ممتلكاتك متاح أيضًا من «ممتلكاتي»
                   بدواوين القصر.
                 </p>
@@ -507,7 +507,7 @@ export function DesignsStoreOverlay({
                     key={themeId}
                     type="button"
                     onClick={() => setSelectedThemeId(themeId)}
-                    className={`px-2 min-h-11 rounded-xl text-[10px] font-extrabold transition-colors ${
+                    className={`px-2 min-h-11 rounded-xl text-[11px] font-extrabold transition-colors ${
                       selectedThemeId === themeId
                         ? 'bg-[#14524A] text-white shadow-sm'
                         : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
@@ -533,7 +533,7 @@ export function DesignsStoreOverlay({
                   />
                 ))}
               </div>
-              <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
+              <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed px-1">
                 <span className="block">كل تصميم موجود لهذا المبنى يظهر هنا.</span>
                 <span className="block">وما لا يظهر غير موجود بعد.</span>
                 <span className="block">لا شيء مخفي عنك.</span>
