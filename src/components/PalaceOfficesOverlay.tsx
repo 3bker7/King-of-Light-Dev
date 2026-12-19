@@ -190,7 +190,7 @@ export function IntroCardBlock({
         type="button"
         onClick={() => setIntroOpen(true)}
         aria-label={replayLabel}
-        className="w-6 h-6 rounded-full bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#8A5F12] flex items-center justify-center transition-colors shrink-0"
+        className="w-11 h-11 rounded-full bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#8A5F12] flex items-center justify-center transition-colors shrink-0"
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
@@ -340,7 +340,7 @@ function PossessionsPanel({
                 type="button"
                 disabled={fullyApplied || !onApplyPackage}
                 onClick={() => onApplyPackage?.(pkgId)}
-                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
+                className={`min-h-11 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
                   fullyApplied
                     ? 'bg-[#EFE2C2] text-[#8A5F12] cursor-default'
                     : 'bg-[#14524A] hover:bg-[#1B685E] text-white'
@@ -378,7 +378,7 @@ function PossessionsPanel({
                     type="button"
                     disabled={pid === current || !onSetBuildingVariant}
                     onClick={() => onSetBuildingVariant?.(themeId, pid)}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-extrabold transition-colors ${
+                    className={`min-h-11 px-2 py-1 rounded-lg text-[11px] font-extrabold transition-colors ${
                       pid === current
                         ? 'bg-[#EFE2C2] text-[#8A5F12] cursor-default'
                         : 'bg-[#14524A] hover:bg-[#1B685E] text-white'
@@ -398,7 +398,7 @@ function PossessionsPanel({
           type="button"
           disabled={isBaseClean || !onApplyPackage}
           onClick={() => onApplyPackage?.('base')}
-          className={`w-full px-2.5 py-2 rounded-lg text-[11px] font-extrabold transition-colors ${
+          className={`min-h-11 w-full px-2.5 py-2 rounded-lg text-[11px] font-extrabold transition-colors ${
             isBaseClean
               ? 'bg-[#EFE2C2] text-[#8A5F12] cursor-default'
               : 'bg-[#14524A] hover:bg-[#1B685E] text-white'
@@ -654,7 +654,7 @@ export function PalaceOfficesOverlay({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
+            className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -676,7 +676,7 @@ export function PalaceOfficesOverlay({
                     : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <Icon className="min-h-11 w-3.5 h-3.5 shrink-0" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -740,7 +740,7 @@ export function PalaceOfficesOverlay({
                     <button
                       type="button"
                       onClick={() => setKingsCoinHelpOpen((v) => !v)}
-                      className="px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
+                      className="min-h-11 px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
                     >
                       ؟ عملة الملك
                     </button>
@@ -878,7 +878,7 @@ export function PalaceOfficesOverlay({
                     <button
                       type="button"
                       onClick={() => setWageHelpOpen((v) => !v)}
-                      className="px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
+                      className="min-h-11 px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
                     >
                       ؟ أجور تتحرك بالسوق
                     </button>
@@ -1214,7 +1214,7 @@ export function PalaceOfficesOverlay({
                     type="button"
                     disabled={!onToggleBorderOpen}
                     onClick={() => onToggleBorderOpen?.(!state.borderOpen)}
-                    className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors disabled:opacity-60 ${
+                    className={`min-h-11 px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors disabled:opacity-60 ${
                       state.borderOpen
                         ? 'bg-[#14524A] hover:bg-[#1B685E] text-white'
                         : 'bg-[#A83629] hover:bg-[#8E2B20] text-white'
@@ -1351,13 +1351,13 @@ export function PalaceOfficesOverlay({
                     key={f.id}
                     type="button"
                     onClick={() => { setPeopleFilter(f.id); setPeoplePage(0); }}
-                    className={`px-2 py-1 rounded-lg border text-[10px] font-extrabold ${peopleFilter === f.id ? 'bg-[#14524A] text-white border-[#14524A]' : 'bg-[#F7EED8] text-[#4F3F2B] border-[#E7D8B4]'}`}
+                    className={`min-h-11 px-2 py-1 rounded-lg border text-[10px] font-extrabold ${peopleFilter === f.id ? 'bg-[#14524A] text-white border-[#14524A]' : 'bg-[#F7EED8] text-[#4F3F2B] border-[#E7D8B4]'}`}
                   >
                     {f.labelAr}
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] font-extrabold text-[#6F5C43] tabular-nums-latin">
+              <p className="min-h-11 text-[10px] font-extrabold text-[#6F5C43] tabular-nums-latin">
                 {peopleHouse.rangeAr}
               </p>
               <div className="space-y-1">
@@ -1436,7 +1436,7 @@ export function PalaceOfficesOverlay({
                   type="button"
                   disabled={peopleHouse.page <= 0}
                   onClick={() => setPeoplePage(peopleHouse.page - 1)}
-                  className="px-3 py-1.5 rounded-lg bg-[#14524A] disabled:opacity-40 text-white text-[11px] font-extrabold"
+                  className="min-h-11 px-3 py-1.5 rounded-lg bg-[#14524A] disabled:opacity-40 text-white text-[11px] font-extrabold"
                 >
                   السابق
                 </button>
@@ -1447,7 +1447,7 @@ export function PalaceOfficesOverlay({
                   type="button"
                   disabled={peopleHouse.page >= peopleHouse.pageCount - 1}
                   onClick={() => setPeoplePage(peopleHouse.page + 1)}
-                  className="px-3 py-1.5 rounded-lg bg-[#14524A] disabled:opacity-40 text-white text-[11px] font-extrabold"
+                  className="min-h-11 px-3 py-1.5 rounded-lg bg-[#14524A] disabled:opacity-40 text-white text-[11px] font-extrabold"
                 >
                   التالي
                 </button>
@@ -1487,7 +1487,7 @@ export function PalaceOfficesOverlay({
                   <button
                     type="button"
                     onClick={() => setInheritanceHelpOpen((v) => !v)}
-                    className="px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
+                    className="min-h-11 px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
                   >
                     ؟ الميراث
                   </button>
@@ -1496,7 +1496,7 @@ export function PalaceOfficesOverlay({
                   <button
                     type="button"
                     onClick={() => setCemeteryHelpOpen((v) => !v)}
-                    className="px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
+                    className="min-h-11 px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-[11px] font-extrabold text-[#6F5528]"
                   >
                     ؟ المقبرة
                   </button>
@@ -1641,7 +1641,7 @@ export function PalaceOfficesOverlay({
                                     prev === rec.citizenId ? null : rec.citizenId
                                   )
                                 }
-                                className="px-2 py-0.5 rounded-md bg-[#EFE6D2] border border-[#C9BEA9] text-[10px] font-extrabold text-[#6F5528]"
+                                className="min-h-11 px-2 py-0.5 rounded-md bg-[#EFE6D2] border border-[#C9BEA9] text-[10px] font-extrabold text-[#6F5528]"
                               >
                                 {lifeBookFor === rec.citizenId
                                   ? 'إغلاق كتاب حياته'
