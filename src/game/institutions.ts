@@ -3,6 +3,7 @@ import { hasThemeBuilt } from './people';
 import type { Citizen, Cube } from './types';
 import { needEffectPoints } from './humanNeeds';
 import { workingCitizenIds } from './workerCounts';
+import { computeStaffing, makeSlotKey } from './production';
 
 export const INSTITUTION_STAT_CAP = 90;
 export const ELDER_PHYSICAL_FLOOR = 10;
@@ -14,7 +15,18 @@ export function applyMonthlyInstitutions(
   cubes: Cube[],
   totalMonths: number
 ): Citizen[] {
-  const schoolExists = hasThemeBuilt(cubes, 'school');
+  // V3.1310: a school with no teacher teaches nobody — staffed
+  // slot required, same law as clinic/shop.
+  const staffing = computeStaffing(cubes, citizens.length, citizens);
+  const schoolExists = cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      ((cube.themeId === 'school' &&
+        staffing.staffedSlots.has(makeSlotKey(cube.id, 0))) ||
+        (cube.secondThemeId === 'school' &&
+          staffing.staffedSlots.has(makeSlotKey(cube.id, 1))))
+  );
   // V3.17: only a built, operating (non-degraded) clinic helps anyone.
   const clinicExists = cubes.some(
     (cube) =>

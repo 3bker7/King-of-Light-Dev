@@ -3434,3 +3434,8 @@ nothing but counted as working, so the advisor stayed silent;
 unstaffed shop is opened and named honestly, not maintenance.
 Guard v31309 7 FAIL before, green after incl. 60 ticks;
 honest-text green. No economy/Firebase/public.
+
+V3.1310 school needs teacher: an unstaffed school taught
+children monthly; staffed slot now required, same law as
+clinic/shop. Guard v31310 3 FAIL before, green after incl.
+60 ticks; honest-text green. No economy/Firebase/public.
