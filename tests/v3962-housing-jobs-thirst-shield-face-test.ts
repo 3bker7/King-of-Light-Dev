@@ -149,6 +149,7 @@ check('shield declares deaths/disease/hunger not prevented',
   av.linesAr.join(' | '));
 check('absence segments under 12 words', segmentsUnder12(av.linesAr));
 
-check('version bumped', GAME_VERSION >= 'V3.962', GAME_VERSION);
+const [vmaj962, vmin962] = GAME_VERSION.replace('V', '').split('.').map(Number);
+check('version bumped', vmaj962 > 3 || (vmaj962 === 3 && vmin962 >= 962), GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3962 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

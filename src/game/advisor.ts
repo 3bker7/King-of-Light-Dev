@@ -516,7 +516,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'water',
       titleAr: 'ابدأ من هنا: ابنِ بئرًا',
-      reasonAr: `الماء يكفي ${Math.max(0, Math.floor(waterDays))} يوم — ابنِ بئرًا.`,
+      reasonAr: `الماء يكفي ${Math.max(0, Math.floor(waterDays))} يوم، شرب وإنتاج معًا — ابنِ بئرًا.`,
       buttonAr: 'جهّز بئرًا',
       action: { type: 'arm_theme', themeId: 'well' },
     });
@@ -1766,7 +1766,7 @@ export function computeAdvisorBriefing(
           textAr:
             waterDays < 1
               ? 'الماء أقل من يوم — ابنِ بئرًا الآن.'
-              : `الماء يكفي ${Math.floor(waterDays)} أيام — ابنِ بئرًا.`,
+              : `الماء يكفي ${Math.floor(waterDays)} أيام، شرب وإنتاج معًا — ابنِ بئرًا.`,
           action: { type: 'arm_theme', themeId: 'well' },
         });
       } else if (!hasWell && hasFoodSource) {
@@ -2580,7 +2580,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
         textAr:
           waterDays < 1
             ? 'الماء أقل من يوم — ابنِ بئرًا الآن.'
-            : `الماء يكفي ${Math.floor(waterDays)} أيام — ابنِ بئرًا.`,
+            : `الماء يكفي ${Math.floor(waterDays)} أيام، شرب وإنتاج معًا — ابنِ بئرًا.`,
         action: { type: 'arm_theme', themeId: 'well' },
       });
     }

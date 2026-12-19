@@ -1830,3 +1830,21 @@ line breaks preserved in the advisor intro card. Guard
 v31042 (4 fail before incl. version stamp, green after
 17/17). No economy numbers changed, no Firebase
 publishing.
+
+V3.1043 (AUD-11): thirst/shield + stars/level claims
+re-verified by execution — thirst is kingdom-level (daily
+draw floor(population/2), no per-citizen thirst record) and
+the water-days figure mixes drinking with production draw
+and well output (100 stored, pop 20: 10 days drinking-only,
+fewer with one farm); the absence shield freezes defection
+only and does not prevent deaths, disease or hunger; stars
+are a displayed rating only with no privilege; a huge XP
+grant raises exactly one level, surplus retained, and no
+building unlocks above level 2. Face defects fixed: the
+three advisor water-days lines and the water-shortage toast
+showed the mixed figure bare, as if it were drinking days
+alone — now each declares «شرب وإنتاج معًا» beside the
+number; and the level-details lines in Objectives lost
+their line breaks (no whitespace-pre-line) — now preserved.
+Guard v31043 (5 fail before incl. version stamp, green after
+18/18). No economy numbers changed, no Firebase publishing.

@@ -9,7 +9,8 @@ import { createInitialPrices } from '../src/game/constants';
 import { computeAdvisorBriefing, filterStaleAdvisorLines } from '../src/game/advisor';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.540', parseFloat(GAME_VERSION.slice(1)) >= 3.540, GAME_VERSION);
+const [vmaj540, vmin540] = GAME_VERSION.replace('V', '').split('.').map(Number);
+ok('version >=V3.540', vmaj540 > 3 || (vmaj540 === 3 && vmin540 >= 540), GAME_VERSION);
 
 function briefing(well: 'none' | 'degraded' | 'working', water: number, population = 20) {
   const s = createFreshGameState();

@@ -722,8 +722,8 @@ export const STRINGS = {
       `مملكتك جاهزة. ${foodDays === null ? 'إنتاج الطعام مغطي' : `الطعام نحو ${foodDays} أيام`}، ${waterDays === null ? 'إنتاج البئر مغطي' : `الماء نحو ${waterDays} أيام`}.`,
     waterShortageWarning: (days: number) =>
       days < 1
-        ? 'الماء المتبقي يكفي أقل من يوم! ابنِ بئراً الآن\nحتى لا يعطش الشعب.'
-        : `الماء المتبقي يكفي نحو ${days === 1 ? 'يوم واحد' : `${days} أيام`} فقط —\nابنِ بئراً قبل أن يعطش الشعب.`,
+        ? 'الماء المتبقي، شرب وإنتاج معًا، يكفي أقل من يوم!\nابنِ بئراً الآن حتى لا يعطش الشعب.'
+        : `الماء المتبقي، شرب وإنتاج معًا، يكفي نحو ${days === 1 ? 'يوم واحد' : `${days} أيام`}\nفقط — ابنِ بئراً قبل أن يعطش الشعب.`,
     // First-session fix S8: the food-days guidance is re-issued, with the
     // new figure, when population growth materially shrinks it.
     foodGuideUpdate: (days: number) =>

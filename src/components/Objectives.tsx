@@ -393,7 +393,7 @@ export function Objectives({
         <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
           <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل المستوى</summary>
           {levelXpUnlockView(state).linesAr.map((line) => (
-            <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
+            <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43] whitespace-pre-line">{line}</div>
           ))}
         </details>
       )}
