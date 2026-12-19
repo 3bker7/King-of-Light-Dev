@@ -210,8 +210,9 @@ export function getEntertainmentBreakdown(
   const seaAdjacent = hasSeaAdjacentToHouse(cubes);
   // V3.1316: a venue with no staff serves nobody — its bonus is
   // silent until a real crew stands in it (V3.1315 law). Without
-  // a citizen list the standing reading stays (legacy callers).
-  const staffedSlots = citizens && citizens.length > 0
+  // a citizen list the standing reading stays (legacy callers);
+  // V3.1321: an empty list is known nobody, not an unknown.
+  const staffedSlots = citizens
     ? computeStaffing(cubes, citizens.length, citizens as Citizen[])
         .staffedSlots
     : null;

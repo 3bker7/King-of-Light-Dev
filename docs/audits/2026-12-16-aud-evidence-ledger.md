@@ -3505,3 +3505,11 @@ saved wheat in the farm store; staffed slot now required in the
 tick and the building panel, same law as V3.554/V3.1309. Guard
 v31320 4 FAIL before, green after incl. 60 ticks; honest-text
 green. No economy numbers/Firebase/public.
+
+V3.1321 empty people means no staff: an empty citizen list was
+read like a missing list (legacy standing reading), so theater
++30, cafe +10, trade-office discount and grand-market sell
+bonus all fired with zero people; an empty list is now known
+nobody in entertainment and trade prices, undefined keeps the
+legacy reading. Guard v31321 6 FAIL before, green after incl.
+60 ticks; honest-text green. No economy numbers/Firebase/public.

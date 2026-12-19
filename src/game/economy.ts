@@ -43,14 +43,15 @@ export const REVERSION_RATE = 0.1;
 
 // V3.1317: a trade venue with no staff serves nobody — its price
 // effect is silent until a real crew stands in it (V3.1315 law).
-// Without a citizen list the standing reading stays (legacy callers).
+// Without a citizen list the standing reading stays (legacy
+// callers); V3.1321: an empty list is known nobody, not unknown.
 function hasStaffedTheme(
   cubes: Cube[] | undefined,
   themeId: 'trade_office' | 'grand_market',
   citizens?: readonly Citizen[]
 ): boolean {
   if (!cubes) return false;
-  const staffedSlots = citizens && citizens.length > 0
+  const staffedSlots = citizens
     ? computeStaffing(cubes, citizens.length, citizens as Citizen[])
         .staffedSlots
     : null;
