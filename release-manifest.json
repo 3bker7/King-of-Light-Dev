@@ -1,6 +1,6 @@
 {
- "version": "V3.1263",
- "digest": "53efcb0c46545c9ce08ca408bbe7bf47128faee4f4e11ebf82038abc7ff1a56b",
+ "version": "V3.1274",
+ "digest": "a83510238f16b45366bc600b03428c9a306f714863506ffe80c9bee4a5f2c016",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "7f89ce24ffc965e8c2246cd8ae406eb3fafb0a1c0b33a4068d884e5f5b79a33b"
+   "sha256": "764c5e6510d2a571bf6ad9bbb1403b8be9c0c15228f15937a7204337f06bda8c"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "c605de559d4834d5e303037e75fee0396fa0346ae75b6339d77182580a02bcc4"
+   "sha256": "c5b735f2a700eed48e23ada1eae0d9522f9ecb7a9ba7fe8869d659abff1798fa"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "aad2c919cf5ed66c23fdb501f7ff9581d21bd3cd1abea4a1a76a266d11106c3b"
+   "sha256": "08276de3676496165372df763c0d57e222918de25df6e5af70324ea797e373f3"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -640,7 +640,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "c2ff7ae146becf08e501cc2b40f11669a2e55bae3fdb7bd9a9fcd2171cafafde"
+   "sha256": "04adb81ebbea3c18d62152aec3b61a8ad823c0024961e9bd9a85cad9b6d5b623"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -700,7 +700,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "0dc853aab8b67b8f9f7c50d4e6ebfdc023f6d1eaa731a7af89b447c699303f8c"
+   "sha256": "315166b77045d88ccbbfe15a458f8da7774ca6186095abf3ef7afec98e498cb2"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "8099c9b5b0775f80567fadadf38baa2b28264c867b38b579abf9e68a47614818"
+   "sha256": "8a8b56aaff57ade947b4ffc0d5759eef4d32bd5c875023f3f6a51b74dd7451a0"
   },
   {
    "path": "src/game/aging.ts",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "08e3e31fe111e272f652fcae478a64fba4a4d158ecfe6919b108468790900fb6"
+   "sha256": "9f50ec0eb2b24b242f2cb20c193c7d957b4c609b9dbac856f0473f3951d30427"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1208,7 +1208,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "f5ab289ea4ba75ab8c40c8e27a3f65c11e5292ede2a0abc448afede92bd767b3"
+   "sha256": "20c9743def084727e5cefc1d987d480e2bceecd7c3bbef9b27310e5a68578af3"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1296,7 +1296,7 @@
   },
   {
    "path": "src/game/remedies.ts",
-   "sha256": "d7b36c36f869b6085bcb75c2538445178c3c777dd82cc6e75771a2b53983bfa8"
+   "sha256": "52b263c06d502494662a7343ef29fdaf3b1441f634eb6725b2f1d2205db71622"
   },
   {
    "path": "src/game/reputation.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b3051b49f163e9d804d92bfa79317bfacb4c799ac1163273cf71383a3e4d0e77"
+   "sha256": "a0bd6a1e090216b2d2e3c31063490b62ee1a20a9d8bcc90d3b6d18945baccc24"
   },
   {
    "path": "src/game/visas.ts",
@@ -1636,7 +1636,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "2ed99c933b92f325c2b33a0cc96aa91554ace1529e360f7492720077b919cc22"
+   "sha256": "46a4ada34bad9605c8aeb89930683ad823c9baf1f92855ba6e1e26e91e4f63ce"
   },
   {
    "path": "src/world3d/placementCamera.ts",

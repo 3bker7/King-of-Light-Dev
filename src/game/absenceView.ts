@@ -73,7 +73,20 @@ export function awaySummaryView(report: AwayReportData): {
       );
     if (absence.shieldedDefections > 0)
       linesAr.push(`ناس كانت هتمشي وفضلت: ${absence.shieldedDefections}`);
+    // V3.1274 owner decision: kingdom stays alive while locked,
+    // so the summary must name both sides — wages paid and
+    // production — or a gold drop reads as silent punishment.
+    // Daily + month-boundary wages in ONE line, never double.
+    const wagesSilver =
+      Math.max(0, absence.dailyWagePaidSilver) +
+      Math.max(0, Math.round(report.payrollPaid * 100));
+    if (wagesSilver > 0)
+      linesAr.push(`رواتب اتدفعت وانت غايب: ${formatSilverAr(wagesSilver)}`);
   }
+  const producedUnits = Object.values(report.resourcesProduced).reduce(
+    (sum, n) => sum + Math.max(0, n ?? 0), 0);
+  if (producedUnits > 0)
+    linesAr.push(`إنتاج مملكتك وانت غايب: ${producedUnits} وحدة`);
   if (report.wasCapped === true)
     linesAr.push('اتحسبت أول مدة بس من غيابك الطويل');
   if (linesAr.length === 0)
