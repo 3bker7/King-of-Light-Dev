@@ -18,7 +18,7 @@
  */
 export const REFRESH_HINT_AR =
   'طال أكثر من 30 ثانية؟ اضغط تحديث للدخول.';
-export const REFRESH_LABEL_AR = 'ريفريش';
+export const REFRESH_LABEL_AR = 'تحديث';
 
 /** V3.217: zero wait — reload starts in the press tick itself. */
 export const REFRESH_FALLBACK_MS = 0;

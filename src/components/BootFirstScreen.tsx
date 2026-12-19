@@ -72,7 +72,7 @@ export function BootFirstScreen({
         </p>
         {failed && (
           <p className="mt-2 text-center text-sm font-bold leading-relaxed text-[#F5C04E]">
-            شعبك بانتظارك خلف الباب — اضغط ريفريش لتأكيد الاتصال ودخول مملكتك.
+            شعبك بانتظارك خلف الباب — اضغط تحديث عشان تدخل مملكتك.
           </p>
         )}
         {tipText && (

@@ -35,7 +35,7 @@ export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
     const icon = btn.querySelector<HTMLElement>('[data-refresh-icon]');
     if (icon) icon.style.display = 'none';
     const label = btn.querySelector<HTMLElement>('[data-refresh-label]');
-    if (label) label.textContent = 'جارٍ الريفريش…';
+    if (label) label.textContent = 'جارٍ التحديث…';
     const restore = () => {
       started.current = false;
       btn.style.background = '';

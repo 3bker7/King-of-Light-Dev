@@ -339,7 +339,7 @@ export const LOADING_TIPS_AR: string[] = [
   'نصيحة: ضريبة المرتبات العالية: المحصّل بس يوصل الخزنة، وبتزعّل الشعب.',
   'نصيحة: أرضك المشتراة بتفضل مستوية وجاهزة للبناء فوراً.',
   'نصيحة: كل قرار يفرق — مملكتك ستختلف مع الوقت.',
-  'نصيحة: لو الشاشة طولت، زر الريفريش تحت بيأكد اتصالك ويدخّلك.',
+  'نصيحة: لو الشاشة طولت، زر التحديث تحت بيدخّلك.',
 ];
 /** Random tip index, never repeating the previous one. */
 export function pickLoadingTip(randomValue: number, previousIndex: number): number {

@@ -2260,3 +2260,11 @@ no sub-40 square buttons left in CSS. Guard v31116 4 fail
 before, 5/5 after incl. 60 ticks; honest-text green. Build
 green V3.1116, manifest 422. No economy/Firebase/public
 change. Owner/Instinct retest owed.
+
+V3.1117 (plain refresh wording): entry face «ريفريش» -> «تحديث»
+(button label, loading label, failed-entry line, loading tip).
+Guard v31117 6 fail before, 7/7 after incl. 60 ticks;
+honest-text green. Curated v3326/v3402 fail on pre-existing
+«باب الدخول» entry wording, untouched by this slice. Build
+green V3.1117, manifest 422. No economy/Firebase/public
+change. Owner/Instinct retest owed.
