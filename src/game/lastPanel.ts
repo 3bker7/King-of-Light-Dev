@@ -49,6 +49,8 @@ export interface PanelOpenState {
   officeTab?: PalaceOfficeTab | null;
   palaceOpen?: boolean;
   citizenOpen?: boolean;
+  /** Land/building Inspector card open (scene card, not a panel). */
+  selectionOpen?: boolean;
 }
 
 /**
@@ -278,6 +280,10 @@ export function sideReturnVisible(
   // V3.1064 Instinct: the pill stayed over an open citizen card
   // and covered its content — hide while that card is open too.
   if (open.citizenOpen) return false;
+  // V3.1338: same over the land/building Inspector card — the
+  // pill (bottom 150px, z-130) covered its content and the
+  // demolish button on احمد's phone screenshot.
+  if (open.selectionOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;

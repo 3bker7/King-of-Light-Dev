@@ -3681,3 +3681,13 @@ stocked twin is named and opened («المطعم فاضي» / «المقهى
 priority under 60. Guard v31337 2 content FAIL before, 9/9 after
 incl. 60 ticks; honest-text 36/36, v31323/v31335/v31330 and
 advisor-daily green. No economy/Firebase/public.
+
+V3.1338 return pill yields to the Inspector card: the «ارجع» pill
+(fixed bottom 150px, z-130) rendered over the land/building card
+(fixed bottom 70px, inset-x-2, z-30), covering its content and
+the demolish button on احمد's 2026-12-19 phone screenshot. Now
+sideReturnVisible hides while a selection card is open (same law
+as the citizen card V3.1064) and returns after it closes. Guard
+v31338 2 content FAIL before, 8/8 after incl. 60 ticks;
+honest-text 36/36, v3403 16/16 green (exact-version pins in
+v31061/v31045 pre-existing). No economy/Firebase/public.
