@@ -416,6 +416,7 @@ export const CURATED = [
   'tests/v31273-guest-save-face-pin-test.ts',
   'tests/v31274-absence-wages-named-once-test.ts',
   'tests/v31275-stars-counter-face-pin-test.ts',
+  'tests/v31276-stars-counter-face-pin2-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

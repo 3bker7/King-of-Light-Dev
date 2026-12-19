@@ -73,8 +73,11 @@ const stars = starsTrustInfluenceView(state).linesAr.join('\n');
 check('stars declare rating only, no privilege',
   stars.includes('النجوم نفسها تقييم معروض بس') &&
   stars.includes('ما\nبتفتحش مبنى ولا بتدي جائزة'));
-check('stars deal counter declares simulation receipts included',
-  stars.includes('صفقات سلاسل الإنتاج والمحلات في المحاكاة بتتسجل فيه كمان'));
+check('stars deal counter declares chain/shop receipts included',
+  stars.includes('عدّاد إيصالات البورصة') &&
+  stars.includes('وصفقات سلاسل الإنتاج والمحلات بتتسجل فيه كمان') &&
+  stars.includes('مش صفقات شرائك وبيعك اليدوية بس') &&
+  !stars.includes('المحاكاة'));
 
 check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 934, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3934 ok ${pass}/${pass}`);
