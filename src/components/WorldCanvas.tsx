@@ -436,7 +436,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         {/* Active build banner floating cleanly at top center (below Objectives chip on mobile) */}
         {activeBuildTheme && !webglError && (
           <div className="pointer-events-none absolute top-12 sm:top-3 inset-x-0 flex justify-center z-20 px-3">
-            <div className="pointer-events-auto max-w-full px-3.5 py-1.5 rounded-xl bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold flex items-center gap-2.5 shadow-md">
+            <div className="pointer-events-auto max-w-[calc(100vw-96px)] px-2.5 py-1 rounded-xl bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold flex items-center gap-2.5 shadow-md">
               <span className="min-w-0">
                 {STRINGS.buildDock.activeHint(
                   STRINGS.themes[activeBuildTheme].name
@@ -461,10 +461,13 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
               <button
                 type="button"
                 onClick={onCancelBuild}
-                className="flex min-h-11 shrink-0 items-center gap-1 px-2 py-0.5 rounded-lg bg-[#14524A] text-white text-xs font-bold hover:bg-[#1B685E] transition-colors"
+                aria-label="إلغاء البناء"
+                title={STRINGS.buildDock.cancelBuild}
+                className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[#14524A] hover:bg-[#EFE2C2] transition-colors"
               >
-                <X className="w-3 h-3" />
-                <span>{STRINGS.buildDock.cancelBuild}</span>
+                <span className="flex w-9 h-9 items-center justify-center rounded-full bg-[#14524A] text-white shadow">
+                  <X className="w-4 h-4" />
+                </span>
               </button>
             </div>
           </div>

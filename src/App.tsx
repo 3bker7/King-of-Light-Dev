@@ -3214,6 +3214,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       );
       if (ownedRocky) {
         worldRef.current?.focusOnCube(ownedRocky.id);
+        worldRef.current?.highlightProvinceCenter(ownedRocky.id);
         return;
       }
       const purchasableRocky = findNearestCube(
@@ -3222,6 +3223,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       );
       if (purchasableRocky) {
         worldRef.current?.focusOnCube(purchasableRocky.id);
+        worldRef.current?.highlightProvinceCenter(purchasableRocky.id);
         return;
       }
     }
@@ -3232,6 +3234,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     );
     if (emptyOwned) {
       worldRef.current?.focusOnCube(emptyOwned.id);
+      worldRef.current?.highlightProvinceCenter(emptyOwned.id);
     }
   };
 
@@ -3300,6 +3303,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const target = emptyOwned ?? findPalaceCube(state.cubes);
     if (target) {
       worldRef.current?.focusOnCube(target.id);
+      worldRef.current?.highlightProvinceCenter(target.id);
     }
   };
 
