@@ -369,7 +369,7 @@ export const STRINGS = {
     },
     lamp_post: {
       name: 'عمود نور',
-      summary: 'ينور شارعه بالليل بنور دافئ هادئ.',
+      summary: 'ينور شارعه بالليل وهو شغال، بنور دافئ هادئ.',
     },
     clinic: {
       name: 'عيادة',

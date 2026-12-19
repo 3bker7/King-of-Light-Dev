@@ -77,13 +77,18 @@ export function computeStreetLampPlacements(
           break;
         }
       }
-      // Fallback if every owned land cube has a building: place at outer street corner of unused land cube
+      // Fallback if every owned land cube has a building: place at outer street corner of unused land cube.
+      // V3.1359: never resurrect a stopped built lamp's cube —
+      // the automatic lamp must not relight what upkeep darkened.
+      const isDarkLamp = (c: Cube): boolean =>
+        Boolean(c.degraded) &&
+        (c.themeId === 'lamp_post' || c.secondThemeId === 'lamp_post');
       if (!chosen) {
-        if (primary && !usedIds.has(primary.id)) {
+        if (primary && !usedIds.has(primary.id) && !isDarkLamp(primary)) {
           chosen = primary;
         } else {
           for (let i = 0; i < ownedLand.length; i++) {
-            if (!usedIds.has(ownedLand[i].id)) {
+            if (!usedIds.has(ownedLand[i].id) && !isDarkLamp(ownedLand[i])) {
               chosen = ownedLand[i];
               break;
             }
@@ -123,8 +128,11 @@ export function computeStreetLampPlacements(
 
   // V3.1256 owner: player-built lamp posts light too, on top of
   // the automatic every-6 lamps, deduped by cube.
+  // V3.1359: a lamp stopped for unpaid upkeep is dark — a
+  // degraded building serves nobody (V3.552 law), so its light
+  // pool stays off until a paid month restores it.
   for (const c of cubes) {
-    if (c.owner !== 'player' || isSeaCube(c)) continue;
+    if (c.owner !== 'player' || isSeaCube(c) || c.degraded) continue;
     if (c.themeId !== 'lamp_post' && c.secondThemeId !== 'lamp_post') continue;
     if (usedIds.has(c.id)) continue;
     usedIds.add(c.id);

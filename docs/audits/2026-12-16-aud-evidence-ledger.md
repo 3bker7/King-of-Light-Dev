@@ -3937,3 +3937,20 @@ the new law, its other 10 failures pre-existing verbatim on the
 untouched head; build green boot stamp V3.1358; manifest 424
 files digest 1b714e0b, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1359 degraded lamp dark: a player-built lamp post stopped
+for unpaid upkeep (degraded) still lit its street —
+computeStreetLampPlacements never read `degraded`, so the
+light pool stayed on while every other stopped building
+serves nobody (V3.552 law), and the build summary promised
+«ينور شارعه بالليل» unconditionally. A stopped lamp (either
+slot) is now dark until a paid month restores it, the
+automatic every-6 fallback never relights its cube, standing
+lamps and automatic lamps unchanged, summary names «وهو
+شغال» under 12 words. Guard v31359 3 defect FAIL before
+(degraded lamp lit both slots, summary unconditional),
+10/10 after incl. 60 ticks; honest-text 36/36,
+advisor-daily 83/83, v31256/v31058/v3596 green; build green
+boot stamp V3.1359; manifest 424 files digest acc7f092,
+candidate rules 8d6a81fc excluded. No economy/Firebase/
+public. AUD 0/24.
