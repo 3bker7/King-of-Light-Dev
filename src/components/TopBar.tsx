@@ -5,6 +5,7 @@ import {
   Compass,
   Frown,
   Gauge,
+  Gem,
   Globe,
   Handshake,
   Lock,
@@ -78,6 +79,9 @@ interface TopBarProps {
   onOpenMarket?: () => void;
   onOpenEmbassies?: () => void;
   onOpenWorldMap?: () => void;
+  /** V3.1055: «متجر الماس» menu row (phone side menu + desktop
+      cluster alike) — the store had no menu entry at all. */
+  onOpenDesignsStore?: () => void;
   onOpenAdvisor: () => void;
   onOpenBourse: () => void;
   onOpenSettings: () => void;
@@ -228,6 +232,7 @@ export function TopBar({
   onOpenMarket,
   onOpenEmbassies,
   onOpenWorldMap,
+  onOpenDesignsStore,
   onOpenAdvisor,
   onOpenBourse,
   onOpenSettings,
@@ -995,6 +1000,25 @@ export function TopBar({
           >
             <Compass className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>الخريطة</span>
+          </button>
+        )}
+
+        {/* V3.1055: «متجر الماس» row — Instinct/ChatGPT: the store
+            had no menu entry on phone or desktop. Same cluster as
+            market/embassies, so it shows in both; press closes
+            the menu and opens the store through App's handler. */}
+        {onOpenDesignsStore && (
+          <button
+            type="button"
+            onClick={() => {
+              setSideMenuOpen(false);
+              onOpenDesignsStore();
+            }}
+            title="متجر الماس"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
+          >
+            <Gem className="w-3.5 h-3.5 text-[#F2CA6B]" />
+<span>متجر الماس</span>
           </button>
         )}
 

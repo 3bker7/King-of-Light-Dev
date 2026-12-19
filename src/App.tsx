@@ -623,6 +623,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // V3.403 owner law: remember the last large panel that closed so
   // the fixed side button can return to it («زر في جانب احتياطي»).
   const [lastPanel, setLastPanel] = useState<LastPanel | null>(null);
+  // V3.1055 Instinct/ChatGPT: Escape-closing a panel registered
+  // that same panel as the «ارجع» target, so the pill survived
+  // Escape and reopened what it just closed. An Escape panel-
+  // close is marked explicitly: it cancels the return
+  // destination and neither tracking effect registers it.
+  // Ordinary closes (X, replacement) still register as before.
+  const escapePanelCloseRef = useRef(false);
+  const markEscapePanelClose = () => {
+    escapePanelCloseRef.current = true;
+    setLastPanel(null);
+  };
   const prevPanelsRef = useRef({ objectivesOpen, provincesOpen, openBuildCategory });
   useEffect(() => {
     const closed = panelJustClosed(prevPanelsRef.current, {
@@ -631,6 +642,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       openBuildCategory,
     });
     prevPanelsRef.current = { objectivesOpen, provincesOpen, openBuildCategory };
+    if (escapePanelCloseRef.current) {
+      escapePanelCloseRef.current = false;
+      return;
+    }
     if (closed) setLastPanel(closed);
   }, [objectivesOpen, provincesOpen, openBuildCategory]);
   // V3.453 Instinct V3.450/V3.451: «ارجع» press dead for search and
@@ -895,6 +910,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...next },
     );
     prevExtraPanelsRef.current = next;
+    if (escapePanelCloseRef.current) {
+      escapePanelCloseRef.current = false;
+      return;
+    }
     if (closed) setLastPanel(closed);
   }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab, palacePanelOpen]);
   const [resetSignal, setResetSignal] = useState(0);
@@ -2397,6 +2416,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         openBuildCategory !== null ||
         inspectedShortTheme !== null
       ) {
+        if (openBuildCategory !== null) markEscapePanelClose();
         setActiveBuildTheme(null);
         setActiveBridgeKind(null);
         setInspectedShortTheme(null);
@@ -2404,6 +2424,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setPulsingTheme(null);
         setPendingLandBuild(null);
       } else if (searchPanelOpen) {
+        markEscapePanelClose();
         setSearchPanelOpen(false);
       } else if (topBarMenuOpen) {
         setTopBarMenuCloseSignal((n) => n + 1);
@@ -2415,30 +2436,40 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       ) {
         handleCloseBuildingInfo();
       } else if (hudDetail) {
+        markEscapePanelClose();
         setHudDetail(null);
       } else if (adminConsoleOpen) {
         setAdminConsoleOpen(false);
       } else if (awayReport) {
         setAwayReport(null);
       } else if (stockOpen) {
+        markEscapePanelClose();
         setStockOpen(false);
       } else if (worldMapOpen) {
+        markEscapePanelClose();
         setWorldMapOpen(false);
       } else if (embassyOverlayOpen) {
+        markEscapePanelClose();
         setEmbassyOverlayOpen(false);
       } else if (marketOverlayOpen) {
+        markEscapePanelClose();
         setMarketOverlayOpen(false);
       } else if (sharedWorldOpen) {
+        markEscapePanelClose();
         setSharedWorldOpen(false);
       } else if (advisorOverlayOpen) {
+        markEscapePanelClose();
         setAdvisorOverlayOpen(false);
       } else if (designsStoreOpen) {
+        markEscapePanelClose();
         // Leaving the store ends any preview (it lives only there).
         setVisualPreview(null);
         setDesignsStoreOpen(false);
       } else if (bankOverlayOpen) {
+        markEscapePanelClose();
         setBankOverlayOpen(false);
       } else if (openOfficeTab !== null) {
+        markEscapePanelClose();
         closeOffices();
       } else if (bulkBuyMode) {
         setBulkBuyMode(false);
@@ -2451,6 +2482,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setPendingLandBuild(null);
         setSelectedCubeId(null);
       } else if (selectedCubeId !== null || kingdomCardOpen) {
+        if (palacePanelOpen) markEscapePanelClose();
         setSelectedCubeId(null);
         setKingdomCardOpen(false);
       } else if (adviceNoticeAr) {
@@ -2458,8 +2490,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // the Escape meant for the palace/selection layer.
         setAdviceNoticeAr(null);
       } else if (provincesOpen) {
+        markEscapePanelClose();
         setProvincesOpen(false);
       } else if (objectivesOpen) {
+        markEscapePanelClose();
         setObjectivesOpen(false);
       } else if (showLevel2Modal) {
         setShowLevel2Modal(false);
@@ -2468,10 +2502,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setShowLevel3Modal(false);
         dispatch({ type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' });
       } else if (bourseModalOpen) {
+        markEscapePanelClose();
         setBourseModalOpen(false);
       } else if (settingsModalOpen) {
+        markEscapePanelClose();
         setSettingsModalOpen(false);
       } else if (notificationsOpen) {
+        markEscapePanelClose();
         setNotificationsOpen(false);
       }
     };
@@ -2539,6 +2576,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     stockOpen,
     searchPanelOpen,
     topBarMenuOpen,
+    palacePanelOpen,
   ]);
 
   // Cancel active build theme if materials (Level 2+) drop below its
@@ -4502,6 +4540,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           closeScenePanelsOnPhone();
           setWorldMapOpen(true);
           void refreshEmbassyAndMapState();
+        }}
+        onOpenDesignsStore={() => {
+          closeScenePanelsOnPhone();
+          setDesignsStoreOpen(true);
         }}
         onOpenAdvisor={() => handleOpenAdvisor()}
         onOpenHudDetail={(kind) => setHudDetail(kind)}
