@@ -5340,11 +5340,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             faceTarget: anchors.faceTarget,
             approachOffset: anchors.approachOffset,
           });
-        } else if (entry.themeId === 'clinic') {
-          // Mega-audit Tier 1 (V1): patients route to the clinic door —
-          // collected for EVERY clinic, staffed or not (an unstaffed
-          // clinic still exists as a place; the health data decides
-          // who is sent, this list only says where the door is).
+        } else if (entry.themeId === 'clinic' && !c.degraded && staffedSlots.has(makeSlotKey(c.id, entry.slot))) {
+          // V3.1251 law, restored V3.1270: patients walk only to a
+          // standing, staffed clinic. An unstaffed or degraded
+          // clinic heals nobody, so sending a patient to its door
+          // would promise treatment that never happens.
           this.clinicSpots.push({
             cubeId: c.id,
             themeId: 'clinic',
