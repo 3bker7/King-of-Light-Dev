@@ -1,6 +1,6 @@
 {
- "version": "V3.1187",
- "digest": "448ecf2f384b0dc44e6fb326f5ec16c25e21e2b52eb94bab24c5a3ec9373099b",
+ "version": "V3.1188",
+ "digest": "7b11d520cbfef836b85ab10e2a485014a47d49a80df6f8c4e80d844ddd0929e1",
  "files": [
   {
    "path": "index.html",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4e7a72235a209e1e07199fc9443fb165dff408619564910c042d519e9e0954f7"
+   "sha256": "0a81acfa7ddb073e2bdc92ac891c686f617cc60a1e8a58043a9df36df7ea603f"
   },
   {
    "path": "src/game/visas.ts",
@@ -1552,7 +1552,7 @@
   },
   {
    "path": "src/net/worldAuth.ts",
-   "sha256": "ce9251377cc12f326cb7ff39f8a59ce057b2353cfa95bf7c7082fb6c26be320c"
+   "sha256": "54a7d7ba1dfa1755f1b5fc5d2a0331dfa7183882848712ee0f7a8bf1d85eb08b"
   },
   {
    "path": "src/net/worldBourse.ts",

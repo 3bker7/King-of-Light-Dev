@@ -726,9 +726,7 @@ export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
     raw.includes('API_KEY_HTTP_REFERRER_BLOCKED') ||
     raw.includes('requests-from-referer')
   ) {
-    const host =
-      typeof location !== 'undefined' ? location.hostname : 'هذا الرابط';
-    return `الدخول بحساب Google محجوب على ${host} بقيود مفتاح\nAPI (HTTP referrer) — أضف https://${host}/*\nإلى قيود المفتاح في Google Cloud Console، أو\nالعب كضيف الآن`;
+    return 'دخول Google محجوب هنا — العب كضيف الآن';
   }
   if (raw.includes('auth/unauthorized-domain')) {
     return 'الدخول بحساب Google غير مفعّل على هذا الرابط\nبعد — العب كضيف أو جرّب رابط الجمهور';

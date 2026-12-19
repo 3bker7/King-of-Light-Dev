@@ -2728,3 +2728,10 @@ to 7 words keeping the way out. Guard v31187 2 FAIL before,
 green after incl. 60 ticks; honest-text green. Build green
 V3.1187, manifest 422 digest 448ecf2f. No economy/Firebase/
 public change. Retest owed.
+
+V3.1188 (auth-technical-face): API-key-referrer auth error showed
+27 words of API/HTTP/Google Cloud Console plumbing on the player
+face; now one plain line under 12 words keeping guest way out.
+Guard v31188 3 FAIL before, green after incl. 60 ticks;
+honest-text green. Build green V3.1188, manifest 422 digest
+7b11d520. No economy/Firebase/public change. Retest owed.
