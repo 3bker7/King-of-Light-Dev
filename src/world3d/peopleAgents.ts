@@ -2472,7 +2472,19 @@ export class PeopleAgentsManager {
         !a.insideBuilding && !partner.insideBuilding &&
         (a.state === 'ON_BREAK' || a.state === 'AT_HOME') &&
         (partner.state === 'ON_BREAK' || partner.state === 'AT_HOME');
-      a.conversationTimer -= dt;
+      // V3.1069: the timer is talk time, not approach time. A pair
+      // may form up to 7u apart and stroll in at 0.4 pace, which
+      // alone can eat the whole 7s — the pair then parted at ~1.5u
+      // having never spoken. Count down only once they stand at
+      // speaking distance; a blocked approach still ends when a
+      // side's state changes (validity above).
+      if (
+        partner !== undefined &&
+        Math.hypot(partner.x - a.x, partner.z - a.z) <=
+          CONVERSATION_SPEAKING_DISTANCE + 0.08
+      ) {
+        a.conversationTimer -= dt;
+      }
       if (!valid || a.conversationTimer <= 0) {
         if (partner && partner.conversationPartnerId === a.id) {
           partner.conversationPartnerId = null;

@@ -150,6 +150,6 @@ check('one-minute simulation clean',
   Number.isFinite(sim.gold) && sim.citizens.length > 0,
   `gold=${sim.gold} citizens=${sim.citizens.length}`);
 
-check('boot stamp V3.1068', GAME_VERSION === 'V3.1068', GAME_VERSION);
+check('boot stamp V3.1069', GAME_VERSION === 'V3.1069', GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
