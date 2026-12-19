@@ -1697,3 +1697,14 @@ unknown-money line named bare «حركة الذهب», now «حركة ذهب
 الخزينة». Guard v31033 (7 fail before incl. version stamp,
 green after 15/15). No economy numbers changed, no
 Firebase publishing.
+
+V3.1034 (AUD-11): Instinct phone defect — «فتح متجر الماس» opened
+an empty green screen twice (V3.1029/V3.1030, 390x844). Root: the
+lazy store panel had Suspense but no error boundary anywhere, so a
+failed chunk import or render throw unmounted the whole app onto
+the green body background. Fix: new PanelErrorBoundary around the
+store (Suspense kept) with a short plain-Arabic card «متجر الماس
+قافل دلوقتي، ارجع تاني» and a clear «رجوع» return button; store
+scroll body gains min-h-0 for phone height. Guard v31034 (9 fail
+before incl. version stamp, green after 12/12). No economy numbers
+changed, no Firebase publishing.

@@ -6,6 +6,7 @@ import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
 import type { CitizenInfo } from './components/CitizenCard';
 import { Inspector } from './components/Inspector';
+import { PanelErrorBoundary } from './components/PanelErrorBoundary';
 import {
   BourseModal,
   Level2CelebrationModal,
@@ -5201,6 +5202,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* World-placement fix (2026-12-05): the Diamond & Designs Store —
           its own overlay for its own building beside the palace. */}
       {designsStoreOpen && (
+        <PanelErrorBoundary
+          onClose={() => {
+            setVisualPreview(null);
+            setDesignsStoreOpen(false);
+          }}
+        >
         <Suspense fallback={<PanelLoading />}>
         <DesignsStoreOverlay
           state={state}
@@ -5223,6 +5230,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           openAxisRequest={designsAxisRequest}
         />
         </Suspense>
+        </PanelErrorBoundary>
       )}
 
       {/* Prompt 5 Element 4: Bank Overlay (opens ONLY on explicit chip click, never auto-opens) */}

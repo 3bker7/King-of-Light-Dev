@@ -264,7 +264,7 @@ export function DesignsStoreOverlay({
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+        <div className="flex-1 min-h-0 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
             {diamondBalanceView(state.adminDiamondCredit).linesAr.map((line) => (
               <p key={line} className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed whitespace-pre-line">
