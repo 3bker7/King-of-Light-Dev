@@ -598,7 +598,7 @@ function SlotCard({
                 <button
                   type="button"
                   onClick={() => onSelectCitizen(w.id)}
-                  className="font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4 hover:text-[#1B685E] transition-colors"
+                  className="min-h-11 font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4 hover:text-[#1B685E] transition-colors"
                 >
                   {w.name}
                 </button>
@@ -682,7 +682,7 @@ function SlotCard({
                 <div key={t.citizenId} className="flex items-center justify-between gap-2 text-xs">
                   {onSelectCitizen ? (
                     <button type="button" onClick={() => onSelectCitizen(t.citizenId)}
-                      className="font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4">
+                      className="min-h-11 font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4">
                       {t.name}
                     </button>
                   ) : <span className="font-extrabold">{t.name}</span>}
@@ -718,7 +718,7 @@ function SlotCard({
                 pastureAnimal === 'cattle' ? 'sheep' : 'cattle'
               )
             }
-            className="px-2.5 py-1.5 rounded-lg bg-[#14524A] text-[#FDF8EC] text-[11px] font-extrabold"
+            className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#14524A] text-[#FDF8EC] text-[11px] font-extrabold"
           >
             {pastureAnimal === 'cattle'
               ? STRINGS.inspector.pastureConvertToSheep
@@ -823,7 +823,7 @@ function SlotCard({
                     type="button"
                     aria-label="ما هذا؟"
                     onClick={() => setCemeteryHelpOpen((v) => !v)}
-                    className="w-5 h-5 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
+                    className="w-11 h-11 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                   >
                     ؟
                   </button>
@@ -893,7 +893,7 @@ function SlotCard({
             <button
               type="button"
               onClick={() => onFixHint(producerTheme)}
-              className="w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors"
+              className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors"
             >
               <Hammer className="w-3 h-3" />
               <span>
@@ -960,7 +960,7 @@ function SlotCard({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setChainHelpOpen((v) => !v)}
-                className="w-5 h-5 rounded-full border border-[#14524A] text-[#14524A] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#14524A] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#14524A] text-[#14524A] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#14524A] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -1041,7 +1041,7 @@ function SlotCard({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setShopHelpOpen((v) => !v)}
-                className="w-5 h-5 rounded-full border border-[#5B2A63] text-[#5B2A63] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#5B2A63] text-[#5B2A63] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -1129,7 +1129,7 @@ function SlotCard({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setFoodHelpOpen((v) => !v)}
-                className="w-5 h-5 rounded-full border border-[#46691F] text-[#46691F] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#46691F] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#46691F] text-[#46691F] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#46691F] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -1205,7 +1205,7 @@ function SlotCard({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setClinicHelpOpen((v) => !v)}
-                className="w-5 h-5 rounded-full border border-[#8E2A1F] text-[#8E2A1F] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8E2A1F] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#8E2A1F] text-[#8E2A1F] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8E2A1F] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -1534,7 +1534,7 @@ export function Inspector({
             type="button"
             disabled={state.gold < askPrice}
             onClick={() => onBuybackCube?.(cube.id)}
-            className="w-full py-2 px-3 rounded-xl bg-[#2B6CB0] hover:bg-[#2C5282] disabled:opacity-45 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+            className="min-h-11 w-full py-2 px-3 rounded-xl bg-[#2B6CB0] hover:bg-[#2C5282] disabled:opacity-45 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
           >
             <Coins className="w-3.5 h-3.5 text-[#F6E05E]" />
             <span>استرداد الأرض ({askPrice} ذهب)</span>
@@ -1596,7 +1596,7 @@ export function Inspector({
               type="button"
               disabled={!landFunding.fundingOk}
               onClick={() => onBuyCube(cube.id)}
-              className="w-full py-2 px-3 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+              className="min-h-11 w-full py-2 px-3 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
               <Coins className="w-3.5 h-3.5 text-[#F2CA6B]" />
               <span>{STRINGS.inspector.buyCubeAction(cubePrice)}</span>
@@ -1605,7 +1605,7 @@ export function Inspector({
               <button
                 type="button"
                 onClick={() => onToggleBulkBuyMode(cube.id)}
-                className={`w-full py-1.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors border ${
+                className={`min-h-11 w-full py-1.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors border ${
                   bulkBuyMode
                     ? 'bg-[#C9962E] hover:bg-[#B88625] border-[#A87A1F] text-[#2B2118]'
                     : 'bg-[#F4E7C8] hover:bg-[#EAD8AE] border-[#DFC996] text-[#2B2118]'
@@ -1747,7 +1747,7 @@ export function Inspector({
                         type="button"
                         aria-label="ما هذا؟"
                         onClick={() => setUpkeepHelpOpen((v) => !v)}
-                        className="w-5 h-5 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
+                        className="w-11 h-11 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                       >
                         ؟
                       </button>
@@ -2040,7 +2040,7 @@ export function Inspector({
                       setDraftTaxPercent(10);
                     }
                   }}
-                  className={`py-1.5 px-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
+                  className={`min-h-11 py-1.5 px-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
                     draftTaxMode === opt.id
                       ? 'bg-[#14524A] text-white'
                       : 'bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[#2B2118]'
@@ -2148,7 +2148,7 @@ export function Inspector({
               onClick={() =>
                 onSetTaxPolicy(draftPolicy.mode, draftPolicy.percent)
               }
-              className="w-full py-1.5 px-3 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] disabled:opacity-45 text-[#2B2118] text-xs font-extrabold transition-colors"
+              className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] disabled:opacity-45 text-[#2B2118] text-xs font-extrabold transition-colors"
             >
               اعتماد سياسة المرتبات
             </button>
@@ -2166,7 +2166,7 @@ export function Inspector({
               <button
                 type="button"
                 onClick={() => setBusinessReqHelpOpen((v) => !v)}
-                className="w-4 h-4 rounded-full bg-[#F8E7C1] border border-[#E2BA64] text-[10px] font-extrabold text-[#8A5F12] leading-none"
+                className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#E2BA64] text-[10px] font-extrabold text-[#8A5F12] leading-none"
                 title="ما هذه الطلبات؟"
               >
                 ؟
@@ -2668,7 +2668,7 @@ export function Inspector({
           <button
             type="button"
             onClick={() => onChangeTab('info')}
-            className={`py-1 text-xs font-extrabold rounded-lg transition-colors ${
+            className={`min-h-11 py-1 text-xs font-extrabold rounded-lg transition-colors ${
               activeTab === 'info'
                 ? 'bg-[#14524A] text-white'
                 : 'text-[#4F3F2B] hover:text-[#2B2118]'
@@ -2679,13 +2679,13 @@ export function Inspector({
           <button
             type="button"
             onClick={() => onChangeTab('bourse')}
-            className={`py-1 text-xs font-extrabold rounded-lg transition-colors flex items-center justify-center gap-1 ${
+            className={`min-h-11 py-1 text-xs font-extrabold rounded-lg transition-colors flex items-center justify-center gap-1 ${
               activeTab === 'bourse'
                 ? 'bg-[#14524A] text-white'
                 : 'text-[#4F3F2B] hover:text-[#2B2118]'
             }`}
           >
-            <Store className="w-3.5 h-3.5" />
+            <Store className="min-h-11 w-3.5 h-3.5" />
             <span>{STRINGS.inspector.tabBourse}</span>
           </button>
         </div>
@@ -2982,7 +2982,7 @@ export function Inspector({
               <p className="text-[11px] font-bold text-[#6F5C43]">الناس بتعبر عليه، والمجاور مدمج معاه ككوبري واحد.<br />
 هدمه بيقطع العبور من هنا.</p>
               <button type="button" onClick={() => onDemolishBridge?.(selectedCube.id)}
-                className="w-full py-2 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] text-[#A83629] text-xs font-extrabold">
+                className="min-h-11 w-full py-2 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] text-[#A83629] text-xs font-extrabold">
                 اهدم الكوبري
               </button>
             </div>
@@ -3118,7 +3118,7 @@ export function Inspector({
                             onClick={() =>
                               setPrivateBooksHelpOpen((v) => !v)
                             }
-                            className="w-5 h-5 rounded-full bg-[#F8E7C1] border border-[#C9962E] text-[11px] font-extrabold text-[#6D4707]"
+                            className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#C9962E] text-[11px] font-extrabold text-[#6D4707]"
                           >
                             ؟
                           </button>
@@ -3185,7 +3185,7 @@ export function Inspector({
                             onClick={() =>
                               onClosePrivateProject(selectedCube.id)
                             }
-                            className="w-full py-1.5 rounded-lg bg-[#F3E2C0] border border-[#C9962E] text-[11px] font-extrabold text-[#6D4707]"
+                            className="min-h-11 w-full py-1.5 rounded-lg bg-[#F3E2C0] border border-[#C9962E] text-[11px] font-extrabold text-[#6D4707]"
                           >
                             إغلاق المشروع بطلب المالك — تُباع البضاعة بسعر
                             الجملة وتُسدَّد الأجور أولاً

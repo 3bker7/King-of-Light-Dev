@@ -2354,3 +2354,9 @@ Guard v31131 2 fail before (9 small), 4/4 after incl.
 60 ticks; honest-text green. Build green V3.1131, manifest
 422 digest 183afc59. No economy/Firebase/public change.
 Retest owed.
+
+V3.1132 (inspector touch): remaining small buttons ->44px.
+Guard v31132 fail before, green after incl. 60 ticks;
+honest-text green. Build green V3.1132, manifest 422
+digest 67b10fe6. No economy/Firebase/public change.
+Retest owed.
