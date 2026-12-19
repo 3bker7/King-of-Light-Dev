@@ -2066,3 +2066,11 @@ stayed in the CV queue (4/10 before). One shared upper bound
 gates workerCounts seat, laborOffice crown crew and CV queue.
 Guard 10/10 after. No economy numbers changed, no Firebase,
 public untouched.
+
+V3.1075 (claim status matches ready): a 100% card without a
+ready entry said «اكتمل. اضغط استلم الجائزة.» with empty
+claimIds — no button behind the promise, proven by guard
+v31075 before (4/8). Press promise is now ready-only; 100%
+without ready says the reward is not ready yet. Guard 8/8
+after, invariant checked across all cards. Grant/claim logic
+unchanged, no economy numbers, no Firebase, public untouched.

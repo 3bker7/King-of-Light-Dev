@@ -959,7 +959,9 @@ export function openGoalCards(
       statusAr: claimed ? 'مسجلة مستلمة في حفظك ✓'
         : ready ? 'اكتمل. اضغط استلم الجائزة.'
         : percent === null ? 'اختياري. يبدأ مع لعبك اليوم.'
-        : percent >= 100 ? 'اكتمل. اضغط استلم الجائزة.'
+        // V3.1075: 100% progress without a ready entry has no
+        // claim button behind it — never promise the press.
+        : percent >= 100 ? 'اكتمل التقدم — الجائزة لسه مش جاهزة.'
         : (() => { const left = requirements.find((r) => r.remaining > 0);
             return left ? `لسه باقي ${left.remaining.toLocaleString('en-US')} — ${left.labelAr}` : 'لسه ما اكتملش.'; })(),
       rewards: chips, requirements,
