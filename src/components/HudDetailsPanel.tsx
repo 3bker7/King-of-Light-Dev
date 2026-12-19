@@ -62,15 +62,15 @@ export function HudDetailsPanel({
         role="dialog"
         aria-modal="false"
         aria-label={TITLES[kind]}
-        className="pointer-events-auto w-full max-w-md max-h-[86dvh] overflow-y-auto rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] shadow-2xl p-4 text-[#2B2118]"
+        data-ui="hud-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[86dvh] overflow-y-auto p-3 text-[#2B2118]"
       >
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="text-base font-black">{TITLES[kind]}</h2>
+        <div data-ui="hud-hero" className="game-hero flex items-center justify-between gap-2 mb-3 px-3 py-2.5">
+          <h2 className="text-base font-black text-white">{TITLES[kind]}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="min-w-11 min-h-11 flex items-center justify-center rounded-xl bg-[#14524A] text-white"
+            className="w-10 h-10 rounded-full min-h-11 flex items-center justify-center bg-white/15 hover:bg-white/25 text-white"
           >
             <X className="w-5 h-5" />
           </button>
