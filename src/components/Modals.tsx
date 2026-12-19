@@ -629,7 +629,7 @@ export function SettingsModal({
             <p className="text-[11px] font-bold text-[#6F5C43]">نزّل نسخة احتياطية، أو استرجع نسخة قديمة.</p>
             <div className="flex gap-2">
               {onExportSave && (
-                <button type="button" className="flex-1 px-3 py-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold"
+                <button type="button" className="min-h-11 flex-1 px-3 py-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold"
                   onClick={() => {
                     const blob = new Blob([onExportSave()], { type: 'application/json' });
                     const a = document.createElement('a');
@@ -723,7 +723,7 @@ export function SettingsModal({
             </div>
             <button
               type="submit"
-              className="w-full py-1.5 px-3 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+              className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
               {profileSaving ? (
                 <span>جارٍ الحفظ…</span>

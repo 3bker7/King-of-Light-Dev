@@ -331,7 +331,7 @@ export function SharedWorldOverlay({
                     onClick={onSyncNow}
                     disabled={syncStatus === 'pending'}
                     title="احفظ مملكتك الآن"
-                    className="p-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] disabled:opacity-50 text-[#14524A] transition-colors"
+                    className="h-11 w-11 flex items-center justify-center rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] disabled:opacity-50 text-[#14524A] transition-colors"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${
@@ -462,7 +462,7 @@ export function SharedWorldOverlay({
             </div>
             <button
               type="submit"
-              className="w-full py-1.5 px-3 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+              className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
               {profileSaving ? (
                 <span>جارٍ الحفظ…</span>

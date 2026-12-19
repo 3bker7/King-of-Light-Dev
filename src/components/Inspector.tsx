@@ -1265,7 +1265,7 @@ function SlotCard({
         <button
           type="button"
           onClick={onDemolish}
-          className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-xs font-extrabold transition-colors"
+          className="min-h-11 w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-xs font-extrabold transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5" />
           <span>{STRINGS.inspector.demolish}</span>
@@ -3266,7 +3266,7 @@ export function Inspector({
                 type="button"
                 disabled={!onOpenDesignsStore}
                 onClick={onOpenDesignsStore}
-                className="w-full px-2.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                className="min-h-11 w-full px-2.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
               >
                 فتح متجر الماس — حزم المظهر والتصاميم
               </button>

@@ -2223,3 +2223,5 @@ V3.1108 (remaining touch targets): advisor help 24px->44px, build-dock close 28p
 V3.1109 (fax/palace/market touch targets): advisor fax read/dismiss, palace bank/advisor rows, market clear-seller-filter ->44px. Guard v31109 4 fail before, 5/5 after incl. 60 ticks; honest-text/v31108 green. Build green V3.1109, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
 
 V3.1110 (advisor/palace action touch targets): advisor intro dismiss and wage-fix, palace intro dismiss, store-go and prepare-house buttons ->44px. Guard v31110 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1110, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
+
+V3.1111 (demolish/store/export/save/sync touch targets): demolish and open-diamond-store, export-save and profile-save, sync-now and shared profile-save buttons ->44px. Guard v31111 7 fail before, 8/8 after incl. 60 ticks; honest-text green. Build green V3.1111, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
