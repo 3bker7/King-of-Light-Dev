@@ -108,6 +108,10 @@ const hotelState = {
     citizen(42, 'صاحب الملف', { hotelCubeId: 5 }),
     citizen(99, 'مواطن تاني', { hotelCubeId: 5 }),
     citizen(7, 'ساكن بيت', { hotelCubeId: 5, homeCubeId: 9 }),
+    // V3.1360: tenants list only under a staffed hotel (crew of 3).
+    citizen(201, 'طاقم', { cvFiled: true }),
+    citizen(202, 'طاقم', { cvFiled: true }),
+    citizen(203, 'طاقم', { cvFiled: true }),
   ],
   hotelGuests: [],
   cubes: [

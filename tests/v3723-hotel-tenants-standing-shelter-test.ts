@@ -34,8 +34,11 @@ const cubesWith = (a: Partial<Cube>): Cube[] =>
     if (i === 1) return { ...c, owner: 'player' as Cube['owner'], themeId: 'hotel' as Cube['themeId'], secondThemeId: null, degraded: false };
     return { ...c, themeId: null, secondThemeId: null, degraded: false };
   });
+// V3.1360: tenants list only under a staffed hotel — crew pool.
+const crew = [402, 403, 404, 405, 406, 407].map((id) =>
+  mk({ id, name: 'طاقم', hotelCubeId: null, cvFiled: true }));
 const view = (cit: Citizen, cubes: Cube[]) =>
-  hotelTenantsView({ citizens: [cit], hotelGuests: [], cubes }, hotelId);
+  hotelTenantsView({ citizens: [cit, ...crew], hotelGuests: [], cubes }, hotelId);
 
 // stale home on farm: lodged tenant must show
 let v = view(mk({ homeCubeId: staleId }), cubesWith({ themeId: 'farm' }));

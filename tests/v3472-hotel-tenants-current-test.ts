@@ -31,8 +31,11 @@ const [a, b, c] = fresh.citizens;
 const HOTEL = 42;
 const state = {
   ...fresh,
-  cubes: fresh.cubes.map((cube) => cube.id === HOTEL ? { ...cube, owner: 'player' as const, themeId: 'hotel' as const, degraded: false } : cube),
+  // V3.1360: tenants list only under a staffed hotel — only the
+  // hotel stands and the citizens are an adult crew pool.
+  cubes: fresh.cubes.map((cube) => cube.id === HOTEL ? { ...cube, owner: 'player' as const, themeId: 'hotel' as const, secondThemeId: null, degraded: false } : { ...cube, themeId: null, secondThemeId: null }),
   citizens: fresh.citizens.map((cit) => {
+    cit = { ...cit, birthMonth: fresh.totalMonths - 30 * 12, cvFiled: true, jobCubeId: null, jobThemeId: null, jobSlot: null, employerId: null };
     if (cit.id === a.id) return { ...cit, homeCubeId: null, hotelCubeId: HOTEL };
     if (cit.id === b.id) return { ...cit, homeCubeId: 7, hotelCubeId: null };
     if (cit.id === c.id) return { ...cit, homeCubeId: null, hotelCubeId: HOTEL + 1 };

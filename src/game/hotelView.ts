@@ -7,6 +7,7 @@
 // Owner law V3.405: tenants by count and name, zero said plainly,
 // never invented. A tenant's latest paid record rides as a
 // secondary line only.
+import { computeStaffing, makeSlotKey } from './production';
 import type { GameState } from './types';
 
 export interface HotelTenantView {
@@ -28,6 +29,19 @@ export function hotelTenantsView(
       (cube.themeId !== 'hotel' && cube.secondThemeId !== 'hotel')) {
     return { count: 0, tenants: [] };
   }
+  // V3.1360: a crewless hotel serves nobody (V3.1318) — the
+  // housing office lodges no one there and counts zero hotel
+  // residents, so the panel must not list tenants under it
+  // either. Same staffed-unit reading as housingOffice.
+  const staffedSlots = state.citizens.length > 0
+    ? computeStaffing(state.cubes, state.citizens.length, state.citizens)
+        .staffedSlots
+    : new Set<string>();
+  const staffed =
+    (cube.themeId === 'hotel' && staffedSlots.has(makeSlotKey(cube.id, 0))) ||
+    (cube.secondThemeId === 'hotel' &&
+      staffedSlots.has(makeSlotKey(cube.id, 1)));
+  if (!staffed) return { count: 0, tenants: [] };
   const tenants: HotelTenantView[] = [];
   for (const citizen of state.citizens) {
     if (citizen.hotelCubeId !== cubeId) continue;

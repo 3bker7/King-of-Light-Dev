@@ -500,6 +500,7 @@ export const CURATED = [
   'tests/v31357-personal-welfare-goal-staffed-test.ts',
   'tests/v31358-first-opened-milestone-staffed-test.ts',
   'tests/v31359-degraded-lamp-dark-test.ts',
+  'tests/v31360-hotel-tenants-staffed-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -3954,3 +3954,19 @@ advisor-daily 83/83, v31256/v31058/v3596 green; build green
 boot stamp V3.1359; manifest 424 files digest acc7f092,
 candidate rules 8d6a81fc excluded. No economy/Firebase/
 public. AUD 0/24.
+
+V3.1360 hotel tenants staffed: the hotel panel listed tenants
+under a merely standing hotel — a crewless hotel (3 workers)
+still showed «المستأجرون هنا» by name although the housing
+office lodges nobody there and counts zero hotel residents
+(V3.1318 staff-truth). Tenants now list only under a staffed
+hotel unit (either slot), same law as the degraded hotel
+(V3.703); staffed hotel lists as before, no new text. Guard
+v31360 2 defect FAIL before (crewless hotel listed tenant both
+slots), 8/8 after incl. 60 ticks; honest-text 36/36,
+advisor-daily 83/83, v31318/v3472 green; hotel fixtures
+v3472/v3703/v3723/v3691/v31054 given a real crew, their
+version-pin failures pre-existing verbatim on the untouched
+head; build green boot stamp V3.1360; manifest 424 files
+digest 2cc2f50a, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.

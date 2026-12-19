@@ -11,8 +11,10 @@ const base:any=createFreshGameState(Date.UTC(2026,11,17,12),11);
 const plot=base.cubes.find((c:any)=>c.owner==='player');
 const tenant={...base.citizens[0], homeCubeId:null, hotelCubeId:plot.id};
 const view=(themeId:any,degraded:boolean,secondThemeId:any=null,owner='player')=>{
- const cubes=base.cubes.map((c:any)=>c.id===plot.id?{...c,owner,themeId,secondThemeId,degraded}:c);
- return hotelTenantsView({...base,cubes,citizens:[tenant],hotelGuests:[]},plot.id).count;
+ const cubes=base.cubes.map((c:any)=>c.id===plot.id?{...c,owner,themeId,secondThemeId,degraded}:{...c,themeId:null,secondThemeId:null});
+ // V3.1360: a staffed hotel lists tenants — adult crew pool beside him.
+ const crew=base.citizens.slice(1).map((c:any)=>({...c,birthMonth:base.totalMonths-30*12,homeCubeId:null,hotelCubeId:null,cvFiled:true,jobCubeId:null,jobThemeId:null,jobSlot:null,employerId:null}));
+ return hotelTenantsView({...base,cubes,citizens:[tenant,...crew],hotelGuests:[]},plot.id).count;
 };
 ok('degraded hotel lists no tenants', view('hotel',true)===0, String(view('hotel',true)));
 ok('stale id on farm lists no tenants', view('farm',false)===0, String(view('farm',false)));

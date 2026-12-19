@@ -29,9 +29,11 @@ const wife = mk(902, { spouseId: 901, birthMonth: TM - 28 });
 const child = mk(903, { birthMonth: TM - 8, parentIds: [901, 902] });
 let st: any = {
   ...fresh, toasts: [],
+  // V3.1360: tenants list only under a staffed hotel.
   cubes: fresh.cubes.map((c: any) => c.id === plot.id
-    ? { ...c, themeId: 'hotel', secondThemeId: null, degraded: false } : c),
-  citizens: fresh.citizens.map((c: any) => ({ ...c, homeCubeId: null, hotelCubeId: null }))
+    ? { ...c, themeId: 'hotel', secondThemeId: null, degraded: false }
+    : { ...c, themeId: null, secondThemeId: null }),
+  citizens: fresh.citizens.map((c: any) => ({ ...c, birthMonth: TM - 30 * 12, cvFiled: true, jobCubeId: null, jobThemeId: null, jobSlot: null, employerId: null, homeCubeId: null, hotelCubeId: null }))
     .concat([husband, wife, child]),
   population: fresh.citizens.length + 3,
 };

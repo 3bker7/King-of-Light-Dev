@@ -1,6 +1,6 @@
 {
- "version": "V3.1359",
- "digest": "acc7f092b806fbf3bdcd0fcd20d37ea62ff261b16bc4b84ed61c4033d39ac66d",
+ "version": "V3.1360",
+ "digest": "2cc2f50a0a50d9904d51c6419b5ed38630a5bc909ac4dcc25034251bcabf1379",
  "files": [
   {
    "path": "index.html",
@@ -944,7 +944,7 @@
   },
   {
    "path": "src/game/hotelView.ts",
-   "sha256": "9beb9bf22230321b8b9015ae3ce2d3ec7179dce6c65e96309b7266acc6295faa"
+   "sha256": "31f2b4707c6ffeca87294de61d3084a303f232b5b9874d7dc92ce8f4b2a29747"
   },
   {
    "path": "src/game/houses.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3a8d213d0157b9ba8419eb2d58cef73ff83d9196ee3488879527d0af756a6006"
+   "sha256": "a935aff754232aaabcc95ad521ba43d8040ff5564e947bd39238081e95042e12"
   },
   {
    "path": "src/game/visas.ts",
