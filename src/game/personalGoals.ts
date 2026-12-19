@@ -5,6 +5,7 @@
 // change, or defer at any time with no punishment.
 import { THEMES } from './constants';
 import { reachableFoodTotal } from './needs';
+import { computeStaffing, makeSlotKey } from './production';
 import { countWorkingCitizens } from './workerCounts';
 import type {
   GameState,
@@ -67,14 +68,26 @@ export function personalGoalMetric(
         Object.values(state.dailySold ?? {}).reduce((a, b) => a + (b ?? 0), 0)
         + Object.values(state.dailyBought ?? {}).reduce((a, b) => a + (b ?? 0), 0)
       );
-    case 'welfare':
+    case 'welfare': {
       // V3.570: a degraded service building is stopped (unpaid
       // upkeep) and serves nobody, so it never advances the
       // welfare goal — same rule as V3.552-V3.569.
-      return owned.filter(
-        (c) => !c.degraded && (WELFARE_THEMES.includes(c.themeId ?? '')
-          || WELFARE_THEMES.includes(c.secondThemeId ?? ''))
+      // V3.1357: a crewless clinic/school/theater serves nobody
+      // either (staff-truth V3.1310–V3.1316), so it counts only
+      // with its crew seated; mosque/garden/cemetery need no
+      // crew by design and count standing as before.
+      const staffing = computeStaffing(
+        state.cubes, state.population, state.citizens
+      );
+      return owned.filter((c) => !c.degraded &&
+        ([0, 1] as const).some((slot) => {
+          const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+          if (!themeId || !WELFARE_THEMES.includes(themeId)) return false;
+          return (THEMES[themeId]?.workers ?? 0) <= 0 ||
+            staffing.staffedSlots.has(makeSlotKey(c.id, slot));
+        })
       ).length;
+    }
     case 'specialization':
       return Math.floor(Math.max(
         0,

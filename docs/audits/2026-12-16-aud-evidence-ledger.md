@@ -3906,3 +3906,18 @@ personal-goals/v3381/v3570 failures pre-existing verbatim on the
 untouched head; build green boot stamp V3.1356; manifest 424
 files digest cb04e5bc, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1357 personal welfare goal staffed: the welfare goal
+(«ابنِ N مبنى خدمة») counted every standing clinic, school and
+theater, crew or no crew, so a doctorless clinic, teacherless
+school and empty theater advanced it while serving nobody — the
+serves-nobody law that already excluded degraded buildings
+(V3.570) and staff-truth proved for treatment/education/
+entertainment (V3.1310–V3.1316). The metric now counts staffed
+themes only with crew seated; mosque/garden/cemetery need no
+crew by design. Guard v31357 crewless read 4 before (want 1),
+6/6 after incl. 60 ticks; honest-text 36/36, advisor-daily
+83/83, v31356 green; personal-goals 16/18 pre-existing verbatim
+on the untouched head; build green boot stamp V3.1357; manifest
+424 files, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.

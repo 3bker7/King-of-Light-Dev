@@ -1,6 +1,6 @@
 {
- "version": "V3.1356",
- "digest": "cb04e5bc2629a49bf66ec1e99c190a0593a91dbbd34f140d148995c3e9750f65",
+ "version": "V3.1357",
+ "digest": "b4d62338a4bcd6806f6b3930304e61320b8f790b2700bc6facb8e4af0a20e6bd",
  "files": [
   {
    "path": "index.html",
@@ -1232,7 +1232,7 @@
   },
   {
    "path": "src/game/personalGoals.ts",
-   "sha256": "47e597b25eb127217321e95466d4bb274aeb1d5a93af24118b265cfdc14e668b"
+   "sha256": "3bef6f213bb313319a9a6d21d964322a3d75548c13788045681a68330d3a1522"
   },
   {
    "path": "src/game/personality.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "55afe94155f172c466d8e60e0848cc261789c10b98ce5c19bffbc4c035eafb80"
+   "sha256": "1ac8f7e7b2b6087952019872b54182f03cabf6b4c3574a79a5b706a83676ba27"
   },
   {
    "path": "src/game/visas.ts",
