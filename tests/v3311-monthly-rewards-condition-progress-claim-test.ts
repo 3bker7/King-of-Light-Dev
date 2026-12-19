@@ -121,8 +121,7 @@ ok(staleTrade !== undefined && staleTrade.progress === 0, 'stale trade progress 
 
 // The one view is what the player actually reads in the monthly tab.
 const objectives = readFileSync(new URL('../src/components/Objectives.tsx', import.meta.url), 'utf8');
-ok(objectives.includes('monthlyRewardsView(state.openGoals, employed, nowMs).linesAr'), 'monthly tab reads the one view');
-ok(objectives.includes('تفاصيل الجوائز الشهرية'), 'card titled condition/progress/claim');
+ok(!objectives.includes('تفاصيل الجوائز الشهرية'), 'V3.1260 owner: monthly details wall deleted');
 const openGoals = readFileSync(new URL('../src/game/openGoals.ts', import.meta.url), 'utf8');
 ok(openGoals.includes('g.collectedMonth >= 35000 && login22')
   && openGoals.includes('g.collectedMonth >= 50000 && login18')

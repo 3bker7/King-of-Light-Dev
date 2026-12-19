@@ -128,9 +128,9 @@ ok(rich.kingsCoin.coinCents === s.kingsCoin.coinCents + 100
 
 // UI card is rendered in the objectives panel from the one view.
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
-ok(ui.includes('تفاصيل الاستلام')
-  && ui.includes('claimPressFundingSpendView('),
-  'claim card rendered from the one view');
+ok(ui.includes('الجوائز منحة، تستلمها بضغطك بس.')
+  && !ui.includes('تفاصيل الاستلام'),
+  'V3.1260 owner: claim wall deleted, one short grant line');
 
 console.log(`v3321 claim press funding spend: ${n - failed}/${n} passed`);
 if (failed > 0) process.exit(1);

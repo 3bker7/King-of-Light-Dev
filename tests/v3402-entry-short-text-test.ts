@@ -108,11 +108,10 @@ check('folded summaries within word budget (<=3 words visible)',
 // Objectives face budget + one big panel at a time (owner 19:37).
 const objectives = readFileSync(new URL('../src/components/Objectives.tsx', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-check('objectives walls folded closed behind details',
-  (objectives.match(/<details/g) ?? []).length >= 5
-    && !objectives.includes('<details open')
-    && objectives.includes('تفاصيل الدخول والساعة')
-    && objectives.includes('تفاصيل الاستلام'));
+check('objectives walls deleted, one short line (V3.1260 owner)',
+  !objectives.includes('تفاصيل الدخول والساعة')
+    && !objectives.includes('تفاصيل الاستلام')
+    && objectives.includes('الجوائز منحة، تستلمها بضغطك بس.'));
 check('objectives tabs/progress/claim stay on the face',
   objectives.includes('role="tablist"') && objectives.includes('استلم الجائزة'));
 check('opening objectives closes build menu; opening build closes objectives',

@@ -100,8 +100,8 @@ ok(entrySrc.includes('entry-loading-story-start') &&
   /onClick=\{enterKingdom\}[\s\S]{0,400}entry-loading-story-start/.test(entrySrc),
   'entry ready card press enters kingdom');
 const found = searchEverything('تفاصيل الاستلام');
-ok(found.some((r) => r.kind === 'menu' && r.labelAr === 'تفاصيل الاستلام'),
-  'search finds claim details by exact face name', found);
+ok(found.some((r) => r.kind === 'menu' && r.labelAr === 'استلم كل اللي خلص'),
+  'V3.1260: search finds claim-all by its face name', found);
 const appSrc = readFileSync('src/App.tsx', 'utf8');
 ok(appSrc.includes("menuId === 'goals-claim-details'"),
   'claim details search result opens goals');

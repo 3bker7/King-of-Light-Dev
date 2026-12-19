@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
-import { claimPressFundingSpendView, loginDayHourView, monthlyRewardsView, openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
@@ -123,12 +123,16 @@ export function Objectives({
       : goalFilter === 'done' ? c.claimed
       : goalFilter === 'ready' ? (c.ready && !c.claimed)
       : (!c.claimed && !c.ready));
-  const readyClaimIds = tabCards.filter((c) => c.ready && !c.claimed)
+  // V3.1260 (owner screenshot): the collect button gathered only the
+  // OPEN tab, so ready rewards elsewhere stayed unclaimed and the
+  // player saw no button for «كل اللي خلص». One press now collects
+  // every ready reward across all periods, objectives and the
+  // personal goal — press only, never auto, grant not treasury.
+  const readyClaimIds = goalCards.filter((c) => c.ready && !c.claimed)
     .flatMap((c) => c.claimIds).filter((id) => !pressedClaims.includes(id));
-  const readyObjectiveIds = tab === 'challenge'
-    ? currentObjectives.filter((o) => o.rewardReady).map((o) => o.id) : [];
+  const readyObjectiveIds = state.objectives.filter((o) => o.rewardReady).map((o) => o.id);
   const readyCount = readyClaimIds.length + readyObjectiveIds.length
-    + (tab === 'challenge' && state.personalGoal?.readyClaim ? 1 : 0);
+    + (state.personalGoal?.readyClaim ? 1 : 0);
   const collectAllReady = () => {
     for (const claimId of readyClaimIds) {
       const attempt = pressClaimId(pressedRef.current, claimId);
@@ -137,7 +141,7 @@ export function Objectives({
       onClaimGoalReward?.(claimId);
     }
     for (const id of readyObjectiveIds) onClaimObjective?.(id);
-    if (tab === 'challenge' && state.personalGoal?.readyClaim) onClaimPersonalGoal?.();
+    if (state.personalGoal?.readyClaim) onClaimPersonalGoal?.();
   };
   const TABS: Array<{ id: OpenGoalPeriod; labelAr: string; Icon: typeof CalendarDays }> = [
     { id: 'daily', labelAr: 'يومية', Icon: CalendarDays },
@@ -207,68 +211,12 @@ export function Objectives({
         <div className="px-3 pt-2">
           <button type="button" onClick={collectAllReady}
             className="w-full min-h-11 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
-            اجمع الجوائز كلها ({readyCount})
+            استلم كل اللي خلص ({readyCount})
           </button>
         </div>
       )}
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
-      <div className="text-xs font-bold text-[#6F5C43] pb-1.5">
-        {tab === 'daily' && 'أهداف اليوم — الدخول والساعة تسجيل على جهازك.'}
-        {tab === 'weekly' && 'هدف الأسبوع — الاستلام بضغطك، منحة.'}
-        {tab === 'monthly' && 'أهداف الشهر — الاستلام بضغطك، منحة.'}
-        {tab === 'challenge' && 'تحديات وهدفك — الاستلام بضغطك، منحة.'}
-        <span className="tabular-nums-latin"> · مستلم {tabDone}/{tabCards.length}</span>
-      </div>
-      {(() => {
-        const overall = tabCards.length
-          ? Math.floor(tabCards.reduce((sum, c) => sum + (c.percent ?? (c.claimed ? 100 : 0)), 0) / tabCards.length)
-          : 0;
-        return (
-          <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-            <div className="flex items-center justify-between text-xs font-extrabold text-[#2B2118]">
-              <span>تقدم مهمات {tab === 'daily' ? 'اليوم' : tab === 'weekly' ? 'الأسبوع' : tab === 'monthly' ? 'الشهر' : 'التحدي'}</span>
-              <span className="tabular-nums-latin text-[#14524A]">{overall}%</span>
-            </div>
-            <div className="h-3 mt-1.5 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar" aria-valuenow={overall} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-[#14524A] transition-all duration-500" style={{ width: `${overall}%` }} />
-            </div>
-          </div>
-        );
-      })()}
-      <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-        <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل الاستلام</summary>
-        {claimPressFundingSpendView(
-          state.openGoals, state.citizens.length,
-          Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0)),
-          state.kingsCoin.priceSilver,
-          state.personalGoal?.readyClaim === true,
-          state.objectives.filter((o) => o.completed && o.rewardReady && o.rewardGold > 0).length,
-          nowMs,
-        ).linesAr.map((line) => (
-          <div key={line} className="mt-1 text-xs font-bold leading-snug text-[#6F5C43]">{line}</div>
-        ))}
-      </details>
-      {tab === 'daily' && (
-        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل الدخول والساعة</summary>
-          {loginDayHourView(state.openGoals, playedMsToday, nowMs).linesAr.map((line) => (
-            <div key={line} className="mt-1 text-xs font-bold leading-snug text-[#6F5C43]">{line}</div>
-          ))}
-        </details>
-      )}
-      {tab === 'challenge' && (
-        <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <div className="text-xs font-bold leading-snug text-[#6F5C43]">تفاصيل الدعوة موجودة في الإعدادات</div>
-        </div>
-      )}
-      {tab === 'monthly' && (
-        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل الجوائز الشهرية</summary>
-          {monthlyRewardsView(state.openGoals, employed, nowMs).linesAr.map((line) => (
-            <div key={line} className="mt-1 text-xs font-bold leading-snug text-[#6F5C43]">{line}</div>
-          ))}
-        </details>
-      )}
+      <div className="text-xs font-bold text-[#6F5C43] pb-1.5">الجوائز منحة، تستلمها بضغطك بس.<span className="tabular-nums-latin"> · مستلم {tabDone}/{tabCards.length}</span></div>
       <ul className="space-y-1.5 pb-2">
         {visibleTabCards.length === 0 && (<li className="rounded-2xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 py-3 text-center text-xs font-extrabold text-[#6F5C43]">مفيش أهداف هنا دلوقتي</li>)}
         {visibleTabCards.map((c) => (

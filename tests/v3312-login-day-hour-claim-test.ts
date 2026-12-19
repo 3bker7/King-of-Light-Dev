@@ -138,10 +138,8 @@ ok(todayLogin !== undefined && todayLogin.progress === 1
 
 // The one view is what the player actually reads in the daily tab.
 const objectives = readFileSync(new URL('../src/components/Objectives.tsx', import.meta.url), 'utf8');
-ok(objectives.includes('loginDayHourView(state.openGoals, playedMsToday, nowMs).linesAr'),
-  'daily tab reads the one view');
-ok(objectives.includes('تفاصيل الدخول والساعة'),
-  'card titled day/claim');
+ok(!objectives.includes('تفاصيل الدخول والساعة'),
+  'V3.1260 owner: login details wall deleted');
 const openGoals = readFileSync(new URL('../src/game/openGoals.ts', import.meta.url), 'utf8');
 ok(openGoals.includes("labelAr: 'دخول المملكة اليوم', target: 1, rewards: silver(10)")
   && openGoals.includes("labelAr: 'العب ساعة اليوم', target: 60, rewards: coins(1), optional: true"),

@@ -3227,3 +3227,11 @@ market, embassy, shared world, world map, designs, search, office,
 palace) and re-docks bottom-right on close; zoom factors and 44px
 targets unchanged. Guard v31259 9 FAIL before, green after incl.
 60 ticks. No economy/Firebase/public. Retest owed on owner device.
+
+V3.1260 goals one claim-all, less talk: owner screenshot — panel
+was menus + «تفاصيل الاستلام» wall, collect button gathered only
+the open tab. «استلم كل اللي خلص» now collects every ready reward
+across all periods + objectives + personal goal, press only;
+details walls (claim/login/monthly) deleted, one grant line;
+search retargeted. Guard v31260 9 FAIL before, 11/11 after incl.
+60 ticks. No economy/Firebase/public. Retest owed on owner device.

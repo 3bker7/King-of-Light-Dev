@@ -1,6 +1,6 @@
 {
- "version": "V3.1259",
- "digest": "5fcfd5c2c75a54602d0ee938ea9f8b236ce6fe3430ef4769bfa88fbd81018bc5",
+ "version": "V3.1260",
+ "digest": "45c238cc54366ea35d43aa7061f626efdc504f784daaea9120aa0acca1e529fd",
  "files": [
   {
    "path": "index.html",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "0e921ce59de7d87b0e9747004ef25c7f0516c48c3bc18602bf9d775fabc9c241"
+   "sha256": "aad2c919cf5ed66c23fdb501f7ff9581d21bd3cd1abea4a1a76a266d11106c3b"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "3f2e3510b250bdd73810754a8bfa80a65c48445eee0af985c10dbf20e6e7c039"
+   "sha256": "08e3e31fe111e272f652fcae478a64fba4a4d158ecfe6919b108468790900fb6"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "608224fef2178f7364b518d95bf4b4b89f2b4da106b717a8fc90ef697f95e875"
+   "sha256": "6333ce71f7a6e1f83b39daa5399d2ab6478e044a1df94856ab93705b4ccf329a"
   },
   {
    "path": "src/game/visas.ts",

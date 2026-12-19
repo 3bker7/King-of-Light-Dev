@@ -10,7 +10,7 @@ ok('filter all', face.includes("'الكل'"));
 ok('filter done', face.includes('اللي خلص'));
 ok('filter pending', face.includes('اللي لسه'));
 ok('filter ready', face.includes('محتاج استلام'));
-ok('collect all button', face.includes('اجمع الجوائز كلها'));
+ok('collect all button', face.includes('استلم كل اللي خلص'));
 ok('collect only ready ids', /readyClaimIds/.test(face));
 ok('no auto claim effect', !/useEffect\([^)]*onClaimGoalReward/.test(face));
 ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1244, GAME_VERSION);
