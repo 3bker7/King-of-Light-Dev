@@ -29,7 +29,8 @@ import {
   WEIGHT_HOUSING,
   WEIGHT_WATER,
 } from './constants';
-import { aggregateDailyFood, hasRealFoodSource, pantryByHousehold, pantryTotals, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { aggregateDailyFood, citizenHousingScore, hasRealFoodSource, pantryByHousehold, pantryTotals, personalSatisfactionScore, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { computeCitizenMood } from './mood';
 export { hasRealFoodSource };
 import { CHAIN_RECIPES } from './chains';
 import { needComfortBonus } from './humanNeeds';
@@ -260,13 +261,14 @@ export function computeNeedsAndSatisfaction(
   const houseCapacity = getHouseCapacity(cubes);
 
   // V5 Prompt 6 Element 2: Food component is aggregated from each living citizen's daily need, access & variety.
-  const foodScore = aggregateDailyFood({
+  const foodAgg = aggregateDailyFood({
     warehouse,
     population,
     citizens,
     totalMonths,
     cubes,
-  }).avgScore;
+  });
+  const foodScore = foodAgg.avgScore;
   // V3.192: stored water nobody can draw (no well) satisfies no one.
   const waterScore = hasRealWaterSource(cubes)
     ? Math.min(100, (Math.max(0, warehouse.water) / denom) * 100)
@@ -281,7 +283,30 @@ export function computeNeedsAndSatisfaction(
     WEIGHT_ENTERTAINMENT * entertainmentScore;
 
   const baseFormula = Math.round(Math.max(0, Math.min(100, weighted)));
-  const withMood = Math.max(0, Math.min(100, baseFormula + taxMoodDelta + needComfortBonus(citizens ?? [], totalMonths)));
+  // V3.1077 (owner): kingdom satisfaction IS the people's own
+  // satisfaction — mean of each citizen's personal score (his food,
+  // shared water, his housing, entertainment + his comfort, his mood
+  // from memories, his opinion of the king), each capped by his
+  // weakest basic need. No separate services number contradicting
+  // the faces. Without a registry the aggregate formula stands.
+  const peopleMean = citizens && citizens.length > 0
+    ? Math.round(citizens.reduce((sum, c) => {
+        const comfort = c.needComfortMonth === totalMonths
+          ? Math.max(0, Math.min(5, c.needComfortPoints ?? 0)) : 0;
+        return sum + personalSatisfactionScore({
+          foodScore: foodAgg.scores.get(c.id) ?? foodScore,
+          waterScore,
+          housingScore: citizenHousingScore(c, cubes),
+          entertainmentScore: Math.min(100, entertainmentScore + comfort),
+          mood: computeCitizenMood(c, totalMonths),
+          opinionOfKing: c.opinionOfKing,
+          taxMoodDelta,
+        }).personalScore;
+      }, 0) / citizens.length)
+    : null;
+  const withMood = peopleMean !== null
+    ? Math.max(0, Math.min(100, peopleMean))
+    : Math.max(0, Math.min(100, baseFormula + taxMoodDelta + needComfortBonus(citizens ?? [], totalMonths)));
   // Active hunger cap: triggers when hungerFlag is set OR avg food score < 25 (caps satisfaction at 30).
   const effectiveHunger =
     hungerFlag || (population > 0 && foodScore < HUNGER_AVG_SCORE_THRESHOLD);

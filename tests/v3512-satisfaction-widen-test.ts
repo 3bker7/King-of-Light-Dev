@@ -9,7 +9,7 @@ let fails = 0;
 const ok = (n: string, c: boolean, d = '') => {
   if (!c) { fails++; console.log('FAIL', n, d); }
 };
-ok('version >=V3.512', parseFloat(GAME_VERSION.slice(1)) >= 3.512, GAME_VERSION);
+ok('version >=V3.512', Number(GAME_VERSION.split('.')[1]) >= 512, GAME_VERSION);
 const s: any = createFreshGameState(99);
 const c = { ...s.citizens[0], homeCubeId: 1, hotelCubeId: null, opinionOfKing: 0 };
 const d = (mood: number, opinion = 0) =>

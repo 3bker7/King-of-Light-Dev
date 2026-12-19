@@ -533,8 +533,11 @@ export function CitizenCard({
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">أثر مزاجه ورأيه</span>
-              <span className="tabular-nums-latin">{satisfactionView.feelingDelta > 0 ? `+${satisfactionView.feelingDelta}` : satisfactionView.feelingDelta}</span>
+              <span className="tabular-nums-latin">{satisfactionView.effectiveFeelingDelta > 0 ? `+${satisfactionView.effectiveFeelingDelta}` : satisfactionView.effectiveFeelingDelta}</span>
             </div>
+            {satisfactionView.capReasonAr && (
+              <div className="pt-1 border-t border-[#EFE3C5] text-[#9E2E22]">{satisfactionView.capReasonAr}</div>
+            )}
             {moodValue !== null && (
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#EFE3C5]">
                 <span className="text-[#6F5C43]">مزاجه من ذكرياته</span>

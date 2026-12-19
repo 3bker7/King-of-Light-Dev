@@ -564,9 +564,66 @@ export interface CitizenSatisfactionView {
   housingScore: number;
   /** Kingdom venues + his own bought comfort this month. */
   entertainmentScore: number;
-  /** Mood (±20 capped in sum) + opinion (±10), sum capped ±15. */
+  /** Raw mood + opinion pull before the basic-needs cap. */
   feelingDelta: number;
+  /** What mood/opinion actually moved after the cap (face value). */
+  effectiveFeelingDelta: number;
+  weakestBasic: number;
+  /** Short Arabic reason when a basic need caps the score, else null. */
+  capReasonAr: string | null;
   personalScore: number;
+}
+
+/** HIS housing: home 100, temporary hotel 50, roofless 0 (V3.702). */
+export function citizenHousingScore(
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
+  cubes: readonly Cube[]
+): number {
+  const homeCube = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  const hotelCube = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  return homeCube?.owner === 'player' &&
+    (homeCube.themeId === 'house' || homeCube.secondThemeId === 'house')
+    ? 100
+    : hotelCube?.owner === 'player' && !hotelCube.degraded &&
+        (hotelCube.themeId === 'hotel' || hotelCube.secondThemeId === 'hotel')
+      ? 50
+      : 0;
+}
+
+/**
+ * One personal-satisfaction truth (V3.1077, owner screenshot):
+ * needs weighted, then mood + opinion — but feeling can never lift
+ * a citizen over his weakest basic need. Water 0 + happy memory was
+ * personal 21 while kingdom read 1: two faces, two truths. Now the
+ * cap binds feeling too, and kingdom satisfaction averages these.
+ */
+export function personalSatisfactionScore(input: {
+  foodScore: number; waterScore: number; housingScore: number;
+  entertainmentScore: number; mood: number; opinionOfKing?: number;
+  taxMoodDelta?: number;
+}): { personalScore: number; feelingDelta: number; effectiveFeelingDelta: number; weakestBasic: number; capReasonAr: string | null } {
+  const weighted =
+    WEIGHT_FOOD * input.foodScore +
+    WEIGHT_WATER * input.waterScore +
+    WEIGHT_HOUSING * input.housingScore +
+    WEIGHT_ENTERTAINMENT * input.entertainmentScore;
+  const weakestBasic = Math.min(input.foodScore, input.waterScore, input.housingScore);
+  const cap = Math.max(1, Math.round(weakestBasic));
+  const base = Math.min(Math.round(Math.max(0, Math.min(100, weighted))), cap);
+  const feelingDelta = Math.max(-20, Math.min(20,
+    Math.max(-15, Math.min(15, Math.round(Math.max(-100, Math.min(100, input.mood)) / 2))) +
+    Math.max(-5, Math.min(5, Math.round(Math.max(-100, Math.min(100, input.opinionOfKing ?? 0)) / 5)))));
+  const personalScore = Math.max(1, Math.min(cap, base + feelingDelta + (input.taxMoodDelta ?? 0)));
+  const capReasonAr = base + feelingDelta > cap
+    ? input.waterScore <= input.foodScore && input.waterScore <= input.housingScore
+      ? 'مفيش ماء واصل، فالرضا محبوس'
+      : input.foodScore <= input.housingScore
+        ? 'الأكل ناقص، فالرضا محبوس'
+        : 'السكن ناقص، فالرضا محبوس'
+    : null;
+  return { personalScore, feelingDelta, effectiveFeelingDelta: personalScore - base, weakestBasic, capReasonAr };
 }
 
 /**
@@ -592,49 +649,17 @@ export function citizenSatisfactionView(
     agg.scores.get(citizen.id) ??
     citizenFoodScore(citizen, agg.access, state.totalMonths);
   const waterScore = state.needs.water;
-  // V3.702: housing reads the standing building, not raw ids —
-  // a stale home id on a plot with no house is roofless, and a
-  // degraded hotel roofs nobody (V3.557). Degraded-house
-  // residents keep their home (V3.600), so no degraded check there.
-  const homeCube = citizen.homeCubeId != null
-    ? state.cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
-  const hotelCube = citizen.hotelCubeId != null
-    ? state.cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
-  const housingScore =
-    homeCube?.owner === 'player' &&
-    (homeCube.themeId === 'house' || homeCube.secondThemeId === 'house')
-      ? 100
-      : hotelCube?.owner === 'player' && !hotelCube.degraded &&
-          (hotelCube.themeId === 'hotel' || hotelCube.secondThemeId === 'hotel')
-        ? 50
-        : 0;
+  const housingScore = citizenHousingScore(citizen, state.cubes);
   const comfort =
     citizen.needComfortMonth === state.totalMonths
       ? Math.max(0, Math.min(5, citizen.needComfortPoints ?? 0))
       : 0;
   const entertainmentScore = Math.min(100, state.needs.entertainment + comfort);
-  const weighted =
-    WEIGHT_FOOD * foodScore +
-    WEIGHT_WATER * waterScore +
-    WEIGHT_HOUSING * housingScore +
-    WEIGHT_ENTERTAINMENT * entertainmentScore;
-  const weakestBasic = Math.min(foodScore, waterScore, housingScore);
-  const base = Math.min(
-    Math.round(Math.max(0, Math.min(100, weighted))),
-    Math.max(1, Math.round(weakestBasic))
-  );
-  // V3.512: widened top — mood saturates at 30 not 20, sum cap
-  // 20 not 15, so +20 and +30 moods read differently.
-  const feelingDelta = Math.max(
-    -20,
-    Math.min(
-      20,
-      Math.max(-15, Math.min(15, Math.round(Math.max(-100, Math.min(100, mood)) / 2))) +
-        Math.max(-5, Math.min(5, Math.round(Math.max(-100, Math.min(100, citizen.opinionOfKing ?? 0)) / 5)))
-    )
-  );
-  const personalScore = Math.max(1, Math.min(100, base + feelingDelta));
-  return { foodScore, waterScore, housingScore, entertainmentScore, feelingDelta, personalScore };
+  const scored = personalSatisfactionScore({
+    foodScore, waterScore, housingScore, entertainmentScore,
+    mood, opinionOfKing: citizen.opinionOfKing,
+  });
+  return { foodScore, waterScore, housingScore, entertainmentScore, ...scored };
 }
 
 export interface CitizenFoodEffectView {

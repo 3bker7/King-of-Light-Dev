@@ -2087,3 +2087,18 @@ basic-material re-tint only when darkness/material count moves.
 Guard v31076 (four phases 12:00/18:26/21:07/05:30 sync) failed
 before, green after. No economy numbers, no Firebase, public
 untouched. Owner device re-proof owed.
+
+V3.1077 (satisfaction is the people's, owner screenshot 2026-12-19
+13:22): kingdom satisfaction 1 while Salma read personal 21/100
+and happy at water 0. Guard v31077 reproduced personal=21 exactly
+(8 fail before): feeling bypassed the weakest-basic cap and kingdom
+satisfaction was a separate services formula ignoring mood/opinion.
+Now one personalSatisfactionScore truth caps feeling by the weakest
+basic need, card shows effective feeling + cap reason under 12
+words, top bar reads رضا الناس, and kingdom satisfaction is the
+mean of citizens' personal scores (mood from memories via shared
+mood.ts, opinion of king) with hunger/employment caps kept.
+Guard 11/11 after; v3491 fixture repaired to real house/hotel and
+green; v3512 version compare fixed. No frozen economy numbers
+changed beyond the proven satisfaction defect, no Firebase,
+public untouched. Owner device re-proof owed.

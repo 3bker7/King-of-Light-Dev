@@ -493,12 +493,12 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('satisfaction')}
-          aria-label="الرضا — اضغط للسبب وطريقه"
+          aria-label="رضا الناس — اضغط للسبب وطريقه"
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={STRINGS.satisfactionLabel}
         >
           <SatisfactionIcon className={`w-4 h-4 max-sm:portrait:hidden ${satisfactionColor}`} />
-          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">رضا</span>
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">رضا الناس</span>
           <span className="text-xs font-extrabold tabular-nums-latin text-[#FBF3DF]">
             {state.satisfaction}
           </span>

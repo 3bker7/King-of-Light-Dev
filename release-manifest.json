@@ -1,6 +1,6 @@
 {
- "version": "V3.1075",
- "digest": "4cf29e7dcee28c7781d48f58cefaf54a64a097f4dfef1b7a2be33aa6740595c0",
+ "version": "V3.1077",
+ "digest": "09af0d06701256f0b43f78887930d6975d3c02a7bb0e4da814c9f2a2ec20d41f",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "f46f32b05e25cd745481268ef6132640003fa862ff0bcc7c3e4d999480919a9b"
+   "sha256": "81c044c341d2bb165a765ec6c1b85e03b95dad92134bd4db1825feb963564ea3"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -640,7 +640,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "c5211bd58c67c0194b70d3bfac1cce295265399786f88de9ec7616e1fbf580d5"
+   "sha256": "c13319bf17b0d208ab04a67c18e504e6170f5d3e3a0744a27c6e20875de85f1a"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -852,7 +852,7 @@
   },
   {
    "path": "src/game/decisions.ts",
-   "sha256": "32c7a7f7de3c7767dbaa80cf962e9358df2c34a18aafd6f74c98b6bb869507cb"
+   "sha256": "47b058d53751cf90aab69ae68ab055bae3bd8e71b431cca8561bf4ab97c89f4b"
   },
   {
    "path": "src/game/decrees.ts",
@@ -1143,6 +1143,10 @@
    "sha256": "75a5e7f32ab50f1ada6c646727479fea92461899e7db11fc65572842854464c6"
   },
   {
+   "path": "src/game/mood.ts",
+   "sha256": "50a242cf4a3a2c030253d2f051458a2dbac5942f8f67cea1576867f2ad87be49"
+  },
+  {
    "path": "src/game/mortality.ts",
    "sha256": "01f87daa5ccf7bd0f43c1869c080bce494d9fbf71f4d877032884aed3b386b9d"
   },
@@ -1196,7 +1200,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "6e2871644c4eaba180bc1b260165cc0b5d8046a7c28fabfbf5980cfb92df4608"
+   "sha256": "4500b36c3294e35f250dfec16e0d623155f3e73b088889ee0b5de3afde96b3d0"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1220,7 +1224,7 @@
   },
   {
    "path": "src/game/people.ts",
-   "sha256": "72cb4636c944c95100d6bb74c7ced6ccde5b402228076eb00d3c4cd622b5df5a"
+   "sha256": "fe6b08e7cc6a1f453a14403c8f9f88e0dd512a9850ac27a6ebd3f8fb2b39b210"
   },
   {
    "path": "src/game/perfRecorder.ts",
@@ -1448,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "089b10442135832b9e8ba41542ac6730c91714906231742855f8b74a245eaf6e"
+   "sha256": "7fcf1fdc362306aad2bb6623a4595cb7d7512e014f93bd87940267687bb52f71"
   },
   {
    "path": "src/game/visas.ts",
@@ -1584,7 +1588,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "8515f853d8d984cdb375fa2839cbc2720eb33df71ea817c332256eb19088dcc0"
+   "sha256": "985972384347e3decaf62a380462c28dbbc56d5cfcddf46b5e710b8f3c752181"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",
@@ -1644,7 +1648,7 @@
   },
   {
    "path": "src/world3d/skyCycle.ts",
-   "sha256": "3362d13ea08c1c81108634224ed78411f612fa0bab95e7a15ba1601f69d8e28b"
+   "sha256": "e3b63df5267fecf98b7bd56800757df84446ea5530eafb56bf1cdf165f9b5c78"
   },
   {
    "path": "src/world3d/softwareGl.ts",
