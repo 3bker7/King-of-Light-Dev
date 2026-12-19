@@ -311,7 +311,7 @@ export function MarketOverlay({
                     onChange={(e) =>
                       setResourceFilter(e.target.value as TradedResourceKey | 'all')
                     }
-                    className="px-2.5 py-1 rounded-lg bg-[#FDF8EC] border border-[#D8C496] text-[#2B2118] text-xs font-bold"
+                    className="min-h-11 px-2.5 py-1 rounded-lg bg-[#FDF8EC] border border-[#D8C496] text-[#2B2118] text-xs font-bold"
                   >
                     <option value="all">كل الموارد</option>
                     {TRADED_RESOURCES.map((r) => (

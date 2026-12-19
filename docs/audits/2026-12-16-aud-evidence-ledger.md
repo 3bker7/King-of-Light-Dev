@@ -2446,3 +2446,9 @@ Guard v31146 4 fail before, 5/5 after incl. 60 ticks;
 honest-text green. Build green V3.1146, manifest 422
 digest 3ba1ce5c. No economy/Firebase/public change.
 Retest owed.
+
+V3.1147 (market filter touch): resource filter select
+~28px ->44px. Guard v31147 3 fail before, 4/4 after
+incl. 60 ticks; honest-text green. Build green V3.1147,
+manifest 422. No economy/Firebase/public change.
+Retest owed.
