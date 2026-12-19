@@ -3522,3 +3522,20 @@ school, locked levels fall to goals, shop line corrected.
 Guard v31322 failed before, 9/9 after incl. 60 ticks;
 honest-text green; v31311 stale goals expectation fixed.
 No economy numbers/Firebase/public.
+
+V3.1323 advisor names entertainment: basics, school and
+clothing covered but no staffed theater/cafe/restaurant, so
+entertainment capped satisfaction while the advisor sent the
+player to goals; now one clear theater step, a crewless or
+stopped venue is opened not replaced, locked levels fall to
+goals. Guard v31323 failed before, 9/9 after incl. 60 ticks;
+honest-text green. No economy numbers/Firebase/public.
+
+V3.1324 advisor names the missing well: stored water nobody
+can draw scored water 0 and capped satisfaction at 0, yet a
+full warehouse kept days-of-supply high and the advisor
+skipped water for the shop; no standing well is now the water
+step whatever is stored, a stopped well is opened not
+replaced, working well beside a stopped spare stays silent.
+Guard v31324 4 FAIL before, 8/8 after incl. 60 ticks;
+honest-text 36/36 green. No economy numbers/Firebase/public.

@@ -9,7 +9,7 @@ import {
 } from './constants';
 import { computePeoplesBankNetWorth, getBankCubeAskPrice } from './bank';
 import { computeWaterDaysOfSupply, getPantryFoodTotal, getTotalFood } from './people';
-import { computeNeedsAndSatisfaction } from './people';
+import { computeNeedsAndSatisfaction, getEntertainmentBreakdown } from './people';
 import { computeStaffing, makeSlotKey } from './production';
 import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
 import { computeTaxMoodDelta } from './taxPolicy';
@@ -455,6 +455,46 @@ export function advisorClothingShopState(
   };
 }
 
+/** V3.1323: entertainment venues serve only while staffed and
+ *  standing (people.ts breakdown gates theater/cafe/restaurant
+ *  bonuses on both); a crewless or stopped venue never silences
+ *  the entertainment warning, and it is opened, not replaced —
+ *  same law as the school/clothing steps. */
+export function advisorEntertainmentState(
+  cubes: readonly Cube[],
+  citizens: Citizen[],
+  population: number
+): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  const staffing = computeStaffing(cubes as Cube[], population, citizens);
+  let built = false;
+  let working = false;
+  let degraded = false;
+  let idleCubeId: number | null = null;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    for (const slot of [0, 1] as const) {
+      const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+      if (themeId !== 'theater' && themeId !== 'cafe' &&
+          themeId !== 'restaurant') continue;
+      built = true;
+      if (c.degraded) {
+        degraded = true;
+        if (idleCubeId === null) idleCubeId = c.id;
+      } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
+        working = true;
+      } else if (idleCubeId === null) {
+        idleCubeId = c.id;
+      }
+    }
+  }
+  return {
+    built,
+    working,
+    degraded: degraded && !working,
+    idleCubeId: working ? null : idleCubeId,
+  };
+}
+
 /** V3.1303: a stopped workplace is opened, not replaced — same
  *  law as the house/well/food/clinic/shop/cemetery steps. A seat
  *  in a degraded workplace is no work and no wage (V3.680), so
@@ -792,8 +832,13 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     });
   }
   const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
-  if (Number.isFinite(waterDays) && waterDays < 3) {
-    const well = advisorWellState(state.cubes ?? []);
+  const well = advisorWellState(state.cubes ?? []);
+  // V3.1324: stored water nobody can draw satisfies no one
+  // (people.ts waterScore is 0 with no standing well), so a
+  // missing/stopped well is the water step whatever the stored
+  // days say; a working well beside a stopped one only steps
+  // in on low water (V3.1304).
+  if (!well.working || (Number.isFinite(waterDays) && waterDays < 3)) {
     if (well.built && well.idleCubeId !== null) {
       return step({
         id: 'water',
@@ -806,7 +851,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'water',
       titleAr: 'ابدأ من هنا: ابنِ بئرًا',
-      reasonAr: `الماء يكفي ${Math.max(0, Math.floor(waterDays))} يوم، شرب وإنتاج معًا — ابنِ بئرًا.`,
+      reasonAr: !well.working && waterDays >= 3
+        ? 'مفيش بئر — الماء المخزن ما يوصلش للناس.'
+        : `الماء يكفي ${Math.max(0, Math.floor(waterDays))} يوم، شرب وإنتاج معًا — ابنِ بئرًا.`,
       buttonAr: 'جهّز بئرًا',
       action: { type: 'arm_theme', themeId: 'well' },
     });
@@ -1082,6 +1129,34 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         action: { type: 'arm_theme', themeId: 'clothing_shop' },
       });
     }
+  }
+  // V3.1323: basics, school and clothing covered, but no staffed
+  // theater/cafe/restaurant — entertainment caps satisfaction
+  // (people.ts) and the advisor named nothing. One clear step.
+  const entertainment = getEntertainmentBreakdown(
+    state.cubes ?? [], state.warehouse, citizens, state.totalMonths);
+  if (entertainment.score < 60 && !entertainment.theater &&
+      !entertainment.cafe && !entertainment.restaurant) {
+    const venue = advisorEntertainmentState(
+      state.cubes ?? [], citizens, population);
+    if (venue.built && venue.idleCubeId !== null) {
+      return step({
+        id: 'entertainment',
+        titleAr: 'ابدأ من هنا: شغّل مكان الترفيه',
+        reasonAr: venue.degraded
+          ? 'مكان الترفيه واقف صيانة — افتحه وشوف المطلوب.'
+          : 'مكان الترفيه بلا طاقم — افتحه وشوف مين يشتغل.',
+        buttonAr: 'افتح مكان الترفيه',
+        action: { type: 'focus_cube', cubeId: venue.idleCubeId },
+      });
+    }
+    return step({
+      id: 'entertainment',
+      titleAr: 'ابدأ من هنا: ابنِ مسرحًا',
+      reasonAr: 'مفيش ترفيه للناس — المسرح يرفع رضاهم.',
+      buttonAr: 'جهّز مسرحًا',
+      action: { type: 'arm_theme', themeId: 'theater' },
+    });
   }
   return goalsStep;
 }
