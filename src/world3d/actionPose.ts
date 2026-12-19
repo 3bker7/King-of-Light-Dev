@@ -15,7 +15,8 @@ export type CitizenAction =
   | 'knead' // baker / miller hands in the work
   | 'serve' // shopkeeper handing goods over
   | 'buy' // customer reach, inspect, take
-  | 'tend'; // generic attentive work (manager/police/doctor...)
+  | 'tend' // generic attentive work (manager/police/doctor...)
+  | 'talk'; // conversation gestures (V3.1289)
 
 export interface ActionPose {
   armL: number; // rotation.x, negative = raised forward
@@ -133,6 +134,20 @@ export function actionPose(action: CitizenAction, phase: number): ActionPose {
         bodyX: 0.12 + Math.abs(s) * 0.1,
         bodyZ: c * 0.04,
         bob: 0,
+      };
+    }
+    case 'talk': {
+      // Speaking: hands take turns emphasising, torso nods toward
+      // the partner, weight shifts foot to foot. Listening half
+      // of the cycle is quieter, never frozen.
+      const speak = 0.55 + 0.45 * Math.sin(phase * 0.5);
+      return {
+        armR: -0.35 - Math.max(0, s) * 0.75 * speak,
+        armL: -0.3 - Math.max(0, -s) * 0.65 * speak,
+        legL: 0.12, legR: -0.1,
+        bodyX: 0.08 + Math.abs(Math.sin(phase * 1.5)) * 0.12,
+        bodyZ: Math.sin(phase * 0.5) * 0.06,
+        bob: Math.abs(c) * 0.012,
       };
     }
     default: // tend

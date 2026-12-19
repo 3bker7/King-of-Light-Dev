@@ -429,6 +429,7 @@ export const CURATED = [
   'tests/v31286-guest-save-pin-test.ts',
   'tests/v31287-away-goals-pin-test.ts',
   'tests/v31288-header-chip-touch-test.ts',
+  'tests/v31289-talk-animation-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

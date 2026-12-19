@@ -3323,3 +3323,8 @@ V3.1288 header chip touch: vital chips stayed visually 28px on
 portrait phones but touch was only 28px. Invisible extension now
 reaches 44px, header stays small. Guard v31288 3 FAIL before,
 green after incl. 60 ticks. No economy/Firebase/public.
+
+V3.1289 talk animation: conversation partners stood as statues
+(idle sway only, limbs settled). Talk pose now gestures with
+alternating hands, nodding torso, braced stance. Guard v31289
+4 FAIL before, 9/9 after incl. 60 ticks. No economy/Firebase/public.

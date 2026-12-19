@@ -7767,6 +7767,20 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.limbs.legR.rotation.x = buyPose.legR;
             a.bodyPivot.rotation.x = buyPose.bodyX + a.stoop;
             a.bodyPivot.rotation.z = buyPose.bodyZ;
+          } else if (
+            a.conversationPartnerId !== null &&
+            a.group.visible && !a.insideBuilding
+          ) {
+            // V3.1289: talking is an action — gesture, nod, shift
+            // weight; partners no longer stand as statues.
+            a.workPhase += dt * 3.6;
+            const talkPose = actionPose('talk', a.workPhase + a.id);
+            a.limbs.armL.rotation.x = talkPose.armL;
+            a.limbs.armR.rotation.x = talkPose.armR;
+            a.limbs.legL.rotation.x = talkPose.legL;
+            a.limbs.legR.rotation.x = talkPose.legR;
+            a.bodyPivot.rotation.x = talkPose.bodyX + a.stoop;
+            a.bodyPivot.rotation.z = talkPose.bodyZ;
           } else if (a.group.visible && !a.insideBuilding) {
             a.idlePhase += dt * 1.1;
             a.bodyPivot.rotation.z = Math.sin(a.idlePhase) * 0.02;
@@ -7774,9 +7788,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.bodyPivot.rotation.z = 0;
           }
           if (!(
-            a.state === 'ON_BREAK' &&
-            (a.activeBreakSpot?.themeId === 'shop' ||
-              a.activeBreakSpot?.themeId === 'grand_market')
+            (a.state === 'ON_BREAK' &&
+              (a.activeBreakSpot?.themeId === 'shop' ||
+                a.activeBreakSpot?.themeId === 'grand_market')) ||
+            a.conversationPartnerId !== null
           )) {
             a.bodyPivot.rotation.x =
               (a.role === 'elder' ? 0.14 : 0) + a.stoop;
