@@ -117,10 +117,10 @@ export function lastPanelLabelAr(panel: LastPanel): string {
   if (panel.kind === 'hud')
     return { gold: 'الذهب', population: 'السكان', satisfaction: 'الرضا', stars: 'النجوم' }[panel.detail];
   if (panel.kind === 'market') return 'سوق اللاعبين';
-  if (panel.kind === 'embassy') return 'السفارة';
+  if (panel.kind === 'embassy') return 'السفارات الثنائية';
   if (panel.kind === 'shared') return 'العالم المشترك';
   if (panel.kind === 'worldmap') return 'خريطة العالم';
-  if (panel.kind === 'designs') return 'متجر التصاميم';
+  if (panel.kind === 'designs') return 'متجر الماس'; // V3.1045 Instinct: literal panel title
   if (panel.kind === 'search') return 'البحث';
   if (panel.kind === 'office') return 'دواوين المملكة';
   if (panel.kind === 'palace') return 'القصر';

@@ -1867,3 +1867,14 @@ capacity without the central limit beside it — now declare
 «ما بيرفعش سعة المركزي 3000 لكل خامة». Guard v31044 (4 fail
 before, green after 15/15). No economy numbers changed, no
 Firebase publishing.
+
+V3.1045 (AUD-11): Instinct return-pill wrong name fixed — after
+closing the designs store the side return pill read «ارجع إلى
+متجر التصاميم», a name that exists nowhere on the player's face;
+the panel's literal title is «متجر الماس». Return labels now
+carry literal panel titles (designs «متجر الماس», embassy
+«السفارات الثنائية»); pill stays a small fixed side pill that
+never squeezes the screen, press reopens exactly the last
+closed large panel and consumes the target. Guard v31045
+(4 fail before, green after 13/13). No economy numbers
+changed, no Firebase publishing.
