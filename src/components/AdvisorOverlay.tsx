@@ -1454,7 +1454,8 @@ export function AdvisorOverlay({
                 {openGoalLines(state.openGoals, countWorkingCitizens(state.cubes, state.citizens, state.totalMonths)).map((line, i) => (
                   <div key={i} className={i === 0 ? 'font-extrabold text-[#2B2118]' : 'text-xs font-bold text-[#4F3F2B] leading-relaxed'}>{line}</div>
                 ))}
-                <div className="text-xs font-bold text-[#4F3F2B]">رصيدك: {(state.kingsCoin.coinCents / 100).toFixed(2)} عملة ملكية · {state.adminDiamondCredit ?? 0} ماس مسجّل (غير قابل للصرف دلوقتي)</div>
+                <div className="text-xs font-bold text-[#4F3F2B]">رصيدك: {(state.kingsCoin.coinCents / 100).toFixed(2)} عملة ملكية</div>
+                <div className="text-xs font-bold text-[#4F3F2B]">{state.adminDiamondCredit ?? 0} ماس مسجّل — مش للصرف دلوقتي</div>
               </div>
 
               {/* Monthly Advisor Briefing */}
@@ -1477,9 +1478,7 @@ export function AdvisorOverlay({
                 ) : filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens, currentAdvisorState(state)).length === 0 ? (
                   <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>مفيش تنبيه شهري باقي بعد مراجعة أسبابه على<br />
-حال المملكة دلوقتي — ده مش شهادة إن<br />
-مفيش مشكلة جديدة.</span>
+                    <span>مفيش تنبيه شهري باقي دلوقتي.</span>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -1516,7 +1515,7 @@ export function AdvisorOverlay({
 
               {reversedFaxes.length === 0 ? (
                 <div className="p-4 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-center text-[#8A7759] font-bold">
-                  لا توجد برقيات واردة من الدواوين أو البنك حتى الآن.
+                  مفيش برقيات لسه.
                 </div>
               ) : (
                 <div className="space-y-2.5">
