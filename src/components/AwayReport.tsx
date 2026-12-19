@@ -59,7 +59,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
           <div className="p-3 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] space-y-1.5 font-bold text-[#1E4B44] leading-relaxed">
             <div className="font-extrabold">اللي حصل في غيابك</div>
             {summary.linesAr.map((line) => (
-              <div key={line} className="text-[11px] tabular-nums-latin">{line}</div>
+              <div key={line} className="text-xs tabular-nums-latin">{line}</div>
             ))}
           </div>
           {/* Legacy shop gold row (only shown if non-zero) */}
@@ -306,7 +306,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 <Flag className="w-4 h-4 text-[#14524A] shrink-0" />
                 <span>أحداث الولايات أثناء غيابك</span>
               </div>
-              <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+              <div className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
                 {report.provinceEvents.length} حدثاً مجمعاً
                 {provinceGroups.size > 0
                   ? ` في ${provinceGroups.size} أنواع`
@@ -316,16 +316,16 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 {report.provinceEvents.slice(0, 8).map((ev) => (
                   <li
                     key={ev.id}
-                    className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#4F3F2B]"
+                    className="flex items-center justify-between gap-2 text-xs font-bold text-[#4F3F2B]"
                   >
                     <span className="truncate">{ev.labelAr}</span>
-                    <span className="shrink-0 text-[11px] text-[#7A674D] tabular-nums-latin">
+                    <span className="shrink-0 text-xs text-[#7A674D] tabular-nums-latin">
                       شهر {ev.month}
                     </span>
                   </li>
                 ))}
                 {report.provinceEvents.length > 8 && (
-                  <li className="text-[11px] font-bold text-[#7A674D] tabular-nums-latin">
+                  <li className="text-xs font-bold text-[#7A674D] tabular-nums-latin">
                     و{report.provinceEvents.length - 8} أحداث أخرى في السجل
                   </li>
                 )}
@@ -340,7 +340,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 <Globe className="w-4 h-4 shrink-0" />
                 <span>أحداث العالم المشترك أثناء غيابك</span>
               </div>
-              <ul className="space-y-1 max-h-28 overflow-y-auto pr-0.5 text-[11px] font-bold text-[#1E4B44]">
+              <ul className="space-y-1 max-h-28 overflow-y-auto pr-0.5 text-xs font-bold text-[#1E4B44]">
                 {report.worldSummary.lines.map((line, idx) => (
                   <li key={`ws-${idx}`}>• {line}</li>
                 ))}

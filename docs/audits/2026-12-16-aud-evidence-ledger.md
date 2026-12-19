@@ -3074,3 +3074,9 @@ V3.1236 (hud details readable text): hud details player text was
 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1236, manifest 422 digest a0775d51. No
 economy/Firebase/public change. Retest owed.
+
+V3.1237 (house away building readable text): house away building player text was
+11px in 17 places — now text-xs (12px). Guard v31237
+FAIL before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1237, manifest 422 digest 3a8791e8. No
+economy/Firebase/public change. Retest owed.

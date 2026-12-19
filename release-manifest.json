@@ -1,6 +1,6 @@
 {
- "version": "V3.1236",
- "digest": "a0775d517941dd3ac467a1df428ffbfb9e926fcf3fb2ef0a3f0c8e7bde3ba669",
+ "version": "V3.1237",
+ "digest": "3a8791e8fadb041b0f9935e1a2a821ead116026cc590db19ccbcbb2518d8fb92",
  "files": [
   {
    "path": "index.html",
@@ -508,7 +508,7 @@
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "f5cbb8b7652f16a307cab08a2523f79936aad9792bab4d841b7e125c2af15493"
+   "sha256": "a578e3622d87acc5fdee88941f363ad7a73ada8d118ac1429b598205ba992eb9"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "8c14db072b4b2aff5377bb7dae399d6ab1600618f99c85943d67025f84892b5a"
+   "sha256": "e56ebaf9f09137c11f06024758c23d5c2f29cb0ea50b8bea098673fe6983cf2e"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -560,7 +560,7 @@
   },
   {
    "path": "src/components/HousePanels.tsx",
-   "sha256": "56504b568a6c2c250a3b81381698507e2de4b8fd5fbdd49cba85f49b1e7f294c"
+   "sha256": "7d82d76c573c748d07a9572c241ce0237ff9d6464149cc41bf90521b41bd46ba"
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e53ddbae7f878f4c7df5671ad95e765e6663d66df2049590fa0b778f979482cc"
+   "sha256": "20190416b20f8c4a7e7ac5ef9348daa7fbca2694a82cc26defac2f60b428cb10"
   },
   {
    "path": "src/game/visas.ts",
