@@ -669,18 +669,19 @@ export function AdvisorOverlay({
         aria-label="المستشار الملكي"
         dir="rtl"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[580px] max-h-[86dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl rounded-2xl flex flex-col overflow-hidden"
+        data-ui="advisor-panel"
+        className="game-panel w-full max-w-[580px] max-h-[86dvh] flex flex-col overflow-hidden"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
-          <div className="flex items-center gap-2.5 text-[#2B2118]">
-            <div className="w-9 h-9 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow-xs">
-              <Sparkles className="w-5 h-5" />
+        {/* Header — game hero (V3.1080) */}
+        <div data-ui="advisor-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">
+          <div className="flex items-center gap-2.5 text-white">
+            <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow">
+              <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-sm font-extrabold">المستشار الملكي</h2>
-              <p className="text-[11px] font-bold text-[#14524A]">اقتراح سريع لخطوتك الجاية في اللعب</p>
-              <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+              <h2 className="text-base font-black">المستشار الملكي</h2>
+              <p className="text-[11px] font-bold text-[#F2CA6B]">اقتراح سريع لخطوتك الجاية في اللعب</p>
+              <p className="text-[11px] font-bold text-white/80 tabular-nums-latin">
                 الشهر {state.totalMonths} · يوم {state.day} · الخزنة {state.gold} ذهب
               </p>
             </div>
@@ -689,9 +690,9 @@ export function AdvisorOverlay({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -705,7 +706,7 @@ export function AdvisorOverlay({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors ${
+                className={`flex min-h-11 items-center gap-1.5 px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-[#14524A] text-white shadow-sm'
                     : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
@@ -749,7 +750,7 @@ export function AdvisorOverlay({
                 <button
                   type="button"
                   onClick={() => onExecuteAction(step.action, { labelAr: step.titleAr, projectedAr: step.reasonAr })}
-                  className="w-full py-1.5 px-2 rounded-lg bg-[#C9962E] text-[#2B2118] text-[11px] font-extrabold"
+                  className="w-full min-h-11 px-3 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-[#2B2118] text-sm font-black transition-colors"
                 >
                   {step.buttonAr}
                 </button>

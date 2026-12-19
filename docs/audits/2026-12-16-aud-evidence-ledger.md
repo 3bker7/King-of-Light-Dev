@@ -2122,3 +2122,11 @@ goals and build panels use shared game-panel, goals close 40px,
 side menu gold-framed rounded-3xl. Guard v31079 6 fail before,
 7/7 after incl. 60 ticks. No economy/Firebase/public change.
 Owner phone screenshot owed.
+
+V3.1080 (game-feel menus slice 3, advisor home): advisor panel
+uses shared game-panel with teal/gold game-hero header and
+medallion, tabs and first-step button 44px pill targets, close
+40px. Guard v31080 6 fail before, 7/7 after incl. 60 ticks;
+honest-text and v31079 green. Build green V3.1080, release gate
+422 files. No economy/Firebase/public change. Owner phone
+screenshot owed; Instinct live retest owed.
