@@ -474,6 +474,7 @@ export const CURATED = [
   'tests/v31331-trade-hotel-summary-staffed-test.ts',
   'tests/v31332-advisor-medicine-shortfall-test.ts',
   'tests/v31333-advisor-clothing-shortfall-test.ts',
+  'tests/v31334-advisor-medicine-per-clinic-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

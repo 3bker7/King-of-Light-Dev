@@ -3634,3 +3634,15 @@ shop; empty shelf keeps its line, covering stock stays silent,
 lines under 12 words. Guard v31333 4 FAIL before, green after
 incl. 60 ticks; honest-text, v31322, v31325, advisor-daily green.
 No economy/Firebase/public.
+
+V3.1334 advisor medicine truth is per clinic: treatment
+assignment needs ONE clinic holding a case's medicineUnits, yet
+the advisor summed stock across clinics — two staffed clinics
+with 1 unit each cannot treat pneumonia (2 units) and the
+advisor fell silent to treasury at zero gold. Now it mirrors
+health.ts (sequential import into staffed clinics, triage
+first-fit assignment) and names the exact missing gold;
+concentrated stock, affordable import, or split single-unit
+cases stay silent, lines under 12 words. Guard v31334 3 FAIL
+before, 9/9 after incl. 60 ticks; honest-text, v31328, v31332,
+advisor-daily green. No economy/Firebase/public.

@@ -997,17 +997,33 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   // price that is zero forever, yet the advisor skipped the sick
   // for clothing. V3.1332: a partial stock/import short of the
   // units the cases need leaves the rest untreated just the
-  // same. Name the exact gold shortfall; enough stock, an
-  // affordable restock, or illness needing no medicine is silent.
-  const medicineUnitsNeeded = citizens.reduce((sum, c) => {
-    const def = c.illness ? DISEASE_BY_ID.get(c.illness.diseaseId) : undefined;
-    return sum + (def?.medicineUnits ?? 0);
-  }, 0);
-  if (clinic.working && medicineUnitsNeeded > 0) {
+  // same. V3.1334: stock is per clinic, not summed — assignment
+  // needs ONE clinic holding a case's units, so 1+1 across two
+  // clinics cannot treat pneumonia (2 units). Mirror health.ts:
+  // sequential import fills staffed clinics in cube order, then
+  // triage assigns each case to the first clinic with capacity
+  // and enough stock. Name the exact gold shortfall that makes
+  // every case treatable; treatable cases stay silent.
+  const medicineSeekers = citizens
+    .flatMap((c) => {
+      const def = c.illness
+        ? DISEASE_BY_ID.get(c.illness.diseaseId) : undefined;
+      return def && def.medicineUnits > 0 && c.illness
+        ? [{ id: c.id, def, illness: c.illness }] : [];
+    })
+    .sort((a, b) => {
+      const sevA = a.def.severity * 10 + a.illness.stage;
+      const sevB = b.def.severity * 10 + b.illness.stage;
+      if (sevB !== sevA) return sevB - sevA;
+      if (b.illness.monthsSick !== a.illness.monthsSick) {
+        return b.illness.monthsSick - a.illness.monthsSick;
+      }
+      return a.id - b.id;
+    });
+  if (clinic.working && medicineSeekers.length > 0) {
     const staffing = computeStaffing(
       state.cubes ?? [], population, citizens);
-    let workingMedicine = 0;
-    let importRoom = 0;
+    const clinicStocks: number[] = [];
     for (const cube of state.cubes ?? []) {
       if (cube.owner !== 'player' || cube.degraded) continue;
       for (const slot of [0, 1] as const) {
@@ -1016,18 +1032,49 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         const key = makeSlotKey(cube.id, slot);
         if (!staffing.staffedSlots.has(key)) continue;
         const stock = state.health?.clinicStock?.[key];
-        const units = typeof stock === 'number' && Number.isFinite(stock)
-          ? Math.max(0, Math.floor(stock)) : 0;
-        workingMedicine += units;
-        importRoom += Math.max(0, CLINIC_MEDICINE_CAPACITY - units);
+        clinicStocks.push(
+          typeof stock === 'number' && Number.isFinite(stock)
+            ? Math.max(0, Math.floor(stock)) : 0);
       }
     }
+    const workingMedicine = clinicStocks.reduce((s, u) => s + u, 0);
+    const importRoom = clinicStocks.reduce(
+      (s, u) => s + Math.max(0, CLINIC_MEDICINE_CAPACITY - u), 0);
     const gold = Math.max(0, Math.floor(state.gold ?? 0));
-    const affordableImport = Math.min(
-      importRoom, Math.floor(gold / MEDICINE_IMPORT_PRICE));
-    if (workingMedicine + affordableImport < medicineUnitsNeeded) {
-      const missingGold =
-        (medicineUnitsNeeded - workingMedicine) * MEDICINE_IMPORT_PRICE - gold;
+    const allTreatable = (extraImportUnits: number): boolean => {
+      const stocks = [...clinicStocks];
+      let importLeft = Math.min(
+        importRoom,
+        Math.floor(gold / MEDICINE_IMPORT_PRICE) + extraImportUnits);
+      for (let i = 0; i < stocks.length && importLeft > 0; i++) {
+        const add = Math.min(
+          Math.max(0, CLINIC_MEDICINE_CAPACITY - stocks[i]), importLeft);
+        stocks[i] += add;
+        importLeft -= add;
+      }
+      const capacity = stocks.map(() => CLINIC_PATIENTS_PER_MONTH);
+      for (const seeker of medicineSeekers) {
+        const idx = stocks.findIndex(
+          (u, i) => capacity[i] > 0 && u >= seeker.def.medicineUnits);
+        if (idx < 0) return false;
+        stocks[idx] -= seeker.def.medicineUnits;
+        capacity[idx] -= 1;
+      }
+      return true;
+    };
+    if (!allTreatable(0)) {
+      let extraUnits = 0;
+      while (extraUnits < importRoom && !allTreatable(extraUnits + 1)) {
+        extraUnits += 1;
+      }
+      extraUnits += 1;
+      const missingGold = extraUnits <= importRoom
+        ? extraUnits * MEDICINE_IMPORT_PRICE -
+          (gold % MEDICINE_IMPORT_PRICE)
+        : Math.max(
+            MEDICINE_IMPORT_PRICE,
+            (medicineSeekers.reduce((s, x) => s + x.def.medicineUnits, 0) -
+              workingMedicine) * MEDICINE_IMPORT_PRICE - gold);
       return step({
         id: 'medicine',
         titleAr: 'ابدأ من هنا: زوّد الخزينة للدواء',
