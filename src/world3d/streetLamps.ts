@@ -395,14 +395,20 @@ export class StreetLampsManager {
     if (Math.abs(clamped - this.lastGlow) < 0.002) return;
     this.lastGlow = clamped;
 
+    // V3.1099 dusk: real lamps switch on ahead of full darkness.
+    // At 18:26 glow is 0.68 but the linear pool/halo/glass read
+    // unlit against the still-bright dusk (Instinct). The visible
+    // response runs ahead (sqrt: 0.68 -> 0.82); noon stays 0 and
+    // full night stays 1, point-light intensity unchanged.
+    const visibleGlow = Math.sqrt(clamped);
     const glass = this.glassMat as THREE.MeshStandardMaterial &
       THREE.MeshBasicMaterial;
-    glass.color.copy(UNLIT_GLASS_COLOR).lerp(LIT_GLASS_COLOR, clamped);
-    if (!this.touchSafe) glass.emissiveIntensity = clamped * 2.65;
+    glass.color.copy(UNLIT_GLASS_COLOR).lerp(LIT_GLASS_COLOR, visibleGlow);
+    if (!this.touchSafe) glass.emissiveIntensity = visibleGlow * 2.65;
     // Warm pool disc: visible light pool on the ground at night,
     // fully off by day so colours stay natural.
-    this.poolMat.opacity = clamped * STREET_LAMP_POOL_NIGHT_OPACITY;
-    this.haloMat.opacity = clamped * STREET_LAMP_HALO_NIGHT_OPACITY;
+    this.poolMat.opacity = visibleGlow * STREET_LAMP_POOL_NIGHT_OPACITY;
+    this.haloMat.opacity = visibleGlow * STREET_LAMP_HALO_NIGHT_OPACITY;
     for (const lamp of this.lamps) {
       lamp.pool.visible = clamped > 0.01;
       lamp.halo.visible = clamped > 0.01;

@@ -2199,3 +2199,5 @@ V3.1096 (game-feel menus slice 18, stock): game-panel, game-hero header/medallio
 V3.1097 (game-feel menus slice 19, material requirements): game-panel details, summary 44px, material chips 32px->44px, actions 44px. Guard v31097 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1097, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
 
 V3.1098 (game-feel menus slice 20, modals/settings): all four modals game-panel, settings game-hero/medallion, close 40px, actions/inputs 44px. Guard v31098 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1098, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
+
+V3.1099 (dusk lamps read lit): visible pool/halo/glass response sqrt(glow) ahead of darkness; 18:26 pool 0.374->0.453, noon 0, night unchanged, thresholds unchanged. Guard v31099 3 fail before, 7/7 after incl. 60 ticks; v31058/v31076/honest-text green. Build green V3.1099, manifest 422. No economy/Firebase/public change. Instinct dusk re-measure owed.

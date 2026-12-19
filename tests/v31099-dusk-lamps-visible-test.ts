@@ -1,0 +1,24 @@
+// V3.1099 — dusk lamps read lit: visible glow ahead of darkness.
+import { evaluateSkyState } from '../src/world3d/skyCycle';
+import { StreetLampsManager } from '../src/world3d/streetLamps';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass = 0, fail = 0;
+const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`); };
+const dusk = evaluateSkyState(18 * 3600 + 26 * 60);
+ok('18:26 dusk glow ~0.68', dusk.phase === 'dusk' && dusk.lampGlow > 0.6 && dusk.lampGlow < 0.75, String(dusk.lampGlow));
+const lamps: any = new StreetLampsManager(true);
+lamps.updateGlow(dusk.lampGlow);
+ok('pool reads lit at dusk', lamps.poolMat.opacity >= 0.45, String(lamps.poolMat.opacity));
+ok('halo reads lit at dusk', lamps.haloMat.opacity >= 0.3, String(lamps.haloMat.opacity));
+lamps.updateGlow(0);
+ok('noon lamps off', lamps.poolMat.opacity === 0 && lamps.haloMat.opacity === 0);
+lamps.updateGlow(1);
+ok('night full pool', Math.abs(lamps.poolMat.opacity - 0.55) < 0.001, String(lamps.poolMat.opacity));
+ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1099, GAME_VERSION);
+let sim: any = createFreshGameState(7);
+const t = Date.now();
+for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK', now: t + i * 1000 } as never);
+ok('60 ticks bounded', sim.satisfaction >= 0 && sim.satisfaction <= 100);
+console.log(fail ? `${fail} FAIL (${pass} pass)` : `v31099 ok ${pass}/${pass}`);
+process.exit(fail ? 1 : 0);
