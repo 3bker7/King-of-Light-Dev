@@ -3,6 +3,7 @@ import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPL
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
 import { STRINGS } from './strings';
 import { workingCitizenIds } from './workerCounts';
+import { computeStaffing, makeSlotKey } from './production';
 import { computeTaxMoodDelta } from './taxPolicy';
 import type { Citizen, Cube, GameState, ThemeId, Warehouse } from './types';
 
@@ -502,14 +503,27 @@ function isLeisureVenueTheme(t: ThemeId | null): t is LeisureVenueTheme {
  */
 export function resolvePreferredLeisureTheme(
   citizen: Pick<Citizen, 'preferredVenueCubeId'>,
-  cubes: readonly Cube[]
+  cubes: readonly Cube[],
+  staff?: { population: number; citizens: Citizen[] }
 ): LeisureVenueTheme | null {
   const cubeId = citizen.preferredVenueCubeId;
   if (typeof cubeId !== 'number' || !Number.isFinite(cubeId)) return null;
   const cube = cubes.find((c) => c.id === cubeId && c.owner === 'player' && !c.degraded);
   if (!cube) return null;
-  if (isLeisureVenueTheme(cube.themeId)) return cube.themeId;
-  if (isLeisureVenueTheme(cube.secondThemeId)) return cube.secondThemeId;
+  // V3.1315: leisure spending serves only staffed venues — an
+  // unstaffed venue is no favourite and adds no leisure drive.
+  const staffedSlots = staff
+    ? computeStaffing(cubes as Cube[], staff.population, staff.citizens)
+        .staffedSlots
+    : null;
+  if (
+    isLeisureVenueTheme(cube.themeId) &&
+    (!staffedSlots || staffedSlots.has(makeSlotKey(cube.id, 0)))
+  ) return cube.themeId;
+  if (
+    isLeisureVenueTheme(cube.secondThemeId) &&
+    (!staffedSlots || staffedSlots.has(makeSlotKey(cube.id, 1)))
+  ) return cube.secondThemeId;
   return null;
 }
 
@@ -543,7 +557,8 @@ export function formatCitizenCardNeeds(
     avg7 !== null
       ? `الغذاء اليوم: ${todayFoodScore} — متوسط آخر ٧ أيام: ${avg7}`
       : `الغذاء اليوم: ${todayFoodScore}`;
-  const preferredThemeId = resolvePreferredLeisureTheme(citizen, state.cubes);
+  const preferredThemeId = resolvePreferredLeisureTheme(citizen, state.cubes,
+    { population: state.population, citizens: state.citizens });
   const preferredVenueNameAr = preferredThemeId
     ? STRINGS.themes[preferredThemeId].name
     : null;

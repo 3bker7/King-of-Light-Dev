@@ -3464,3 +3464,9 @@ sped reputation gain x1.5 and the card promised it while merely
 standing; staffed slot now required in engine and card. Guard
 v31314 2 defect FAIL before, green after incl. 60 ticks;
 honest-text green. No economy/Firebase/public.
+
+V3.1315 leisure venue needs staff: leisure spending serves only
+staffed venues, but citizen drive, conversation need and card
+preferred venue read a merely standing unstaffed venue; staffed
+slot now required. Guard v31315 FAIL before, green after incl.
+60 ticks; honest-text green. No economy/Firebase/public.

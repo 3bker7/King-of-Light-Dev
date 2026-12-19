@@ -482,7 +482,8 @@ function needsOfCitizen(
   push(
     'leisure',
     TRAIT_STRENGTH.sociability[citizen.traits.sociability] * 0.5 +
-      (resolvePreferredLeisureTheme(citizen, cubes) !== null ? 25 : 0) +
+      (resolvePreferredLeisureTheme(citizen, cubes,
+        { population: citizens.length, citizens }) !== null ? 25 : 0) +
       computeCitizenMood(citizen, totalMonths) / 5
   );
   const family = getFamilyView(citizen, citizens, eternalRecord, totalMonths);
@@ -2042,7 +2043,8 @@ export function selectModelConversationPairs(
     // degraded stopped venue serves nobody (V3.559), and a
     // demolished or repurposed favourite is no meeting place
     // (resolvePreferredLeisureTheme law, same as the seed path).
-    if (c.preferredVenueCubeId != null && resolvePreferredLeisureTheme(c, cubes) !== null) {
+    if (c.preferredVenueCubeId != null && resolvePreferredLeisureTheme(c, cubes,
+        { population: citizens.length, citizens }) !== null) {
       const group = venueGroups.get(c.preferredVenueCubeId) ?? [];
       group.push(c);
       venueGroups.set(c.preferredVenueCubeId, group);
@@ -2059,7 +2061,8 @@ export function selectModelConversationPairs(
   for (const group of venueGroups.values()) {
     // V3.640: the place is the standing venue's real leisure
     // theme (either slot) — stale pointers never reach here.
-    const theme = resolvePreferredLeisureTheme(group[0], cubes);
+    const theme = resolvePreferredLeisureTheme(group[0], cubes,
+      { population: citizens.length, citizens });
     if (!theme) continue;
     const place: ModelConversationPlace = placeForTheme(theme);
     const sorted = [...group].sort((x, y) => x.id - y.id);

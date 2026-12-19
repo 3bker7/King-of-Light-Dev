@@ -62,7 +62,10 @@ export {
   MOOD_MOURNING_THRESHOLD, MOOD_CELEBRATION_THRESHOLD,
   MOOD_OPINION_PULL_MAX, computeCitizenMood, moodBandAr, moodOpinionPull,
 } from './mood';
-import { computeCitizenMood, moodBandAr } from './mood';
+import {
+  computeCitizenMood, moodBandAr,
+  MOOD_MOURNING_THRESHOLD, MOOD_CELEBRATION_THRESHOLD,
+} from './mood';
 
 
 // ---------------------------------------------------------------------------
@@ -192,7 +195,8 @@ export function explainCitizenDrive(
     ? TRAIT_STRENGTH.piety[citizen.traits.piety] * 0.8
     : 0;
 
-  const preferredTheme = resolvePreferredLeisureTheme(citizen, state.cubes);
+  const preferredTheme = resolvePreferredLeisureTheme(citizen, state.cubes,
+    { population: state.population, citizens: state.citizens });
   const leisureWeight =
     TRAIT_STRENGTH.sociability[citizen.traits.sociability] * 0.5 +
     (preferredTheme !== null ? 25 : 0) +

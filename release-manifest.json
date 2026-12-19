@@ -1,6 +1,6 @@
 {
- "version": "V3.1314",
- "digest": "d31830e1fb91bb97bb73182a77c6b91bc70ef9faae44269a7790ead89a0dd7cf",
+ "version": "V3.1315",
+ "digest": "dc16cd164cc194fa36954a234c1d986f48cf7c00142ff9a562fdeaa250742ed2",
  "files": [
   {
    "path": "index.html",
@@ -852,7 +852,7 @@
   },
   {
    "path": "src/game/decisions.ts",
-   "sha256": "47b058d53751cf90aab69ae68ab055bae3bd8e71b431cca8561bf4ab97c89f4b"
+   "sha256": "11de6ff5d73c5661adedc4f2eefe31865072a2db0ba15aa60a384608998be7cc"
   },
   {
    "path": "src/game/decrees.ts",
@@ -1136,7 +1136,7 @@
   },
   {
    "path": "src/game/modelWiring.ts",
-   "sha256": "75f5db3185bdd7d5b69c66cc86306bd65e3ae2f3559ea60a4a7c655919c3c0a8"
+   "sha256": "10487a8b9e93f499c9af54d3377dbc67e6f6fec5be3c1838b9a3e09cd626b66f"
   },
   {
    "path": "src/game/monthlyProcessor.ts",
@@ -1200,7 +1200,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "01d40a8452168f882d642f8b59eb5d2be0a08490d947b82f2d3d1f10cde3f6a1"
+   "sha256": "d5963e59eedaddc36137cefbc8a92228d22017a96bacbbf5282e51c198a5f04d"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9b3f5709483015224166563a561c6b694807fa9836586be71db44b2739bd64a6"
+   "sha256": "b9d819381f93367e9513b63c736159fdba2eff8fe86157aa4bbb0dc2eca44dc8"
   },
   {
    "path": "src/game/visas.ts",
