@@ -2254,3 +2254,9 @@ V3.1115 (plain local face): name-save messages said «اتحفظ
 green. Legacy v3787 pins old wording+version, not curated.
 Build green V3.1115, manifest 422. No economy/Firebase/public
 change. Owner/Instinct retest owed.
+
+V3.1116 (story touch targets): lore side arrows 38px->44px;
+no sub-40 square buttons left in CSS. Guard v31116 4 fail
+before, 5/5 after incl. 60 ticks; honest-text green. Build
+green V3.1116, manifest 422. No economy/Firebase/public
+change. Owner/Instinct retest owed.
