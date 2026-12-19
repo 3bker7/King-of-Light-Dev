@@ -3570,3 +3570,14 @@ shelf or stocked bakery bread stays silent. Guard v31327
 and advisor guards green (v31308/v31311/v31319/v31322/
 v31323/v31325 fixtures stocked with real shelf food).
 No economy numbers/Firebase/public.
+
+V3.1328 advisor names the medicine-blocked clinic: a staffed
+clinic with zero medicine treats nobody needing medicine
+(health.ts assignment requires stock), and restock imports
+floor(gold / 2) units monthly, so 1 gold buys zero forever;
+the advisor skipped the sick patient for clothing. Now the
+exact shortfall is named and the bank opened; stocked
+medicine, an affordable restock, or a cold needing no
+medicine stays silent. Guard v31328 3 FAIL before (step was
+clothing), 9/9 after incl. 60 ticks; honest-text and advisor
+guards green. No economy numbers/Firebase/public.

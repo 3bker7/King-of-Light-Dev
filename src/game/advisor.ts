@@ -43,7 +43,11 @@ import { satisfactionReasons } from './hudDetails';
 import { citizenHousingLabelAr } from './houses';
 import { settledEstatesFaxLinesAr } from './inheritance';
 import { deathsNoticeLinesAr, orphanFaxLinesAr } from './mortality';
-import { CLINIC_PATIENTS_PER_MONTH } from './health';
+import {
+  CLINIC_PATIENTS_PER_MONTH,
+  DISEASE_BY_ID,
+  MEDICINE_IMPORT_PRICE,
+} from './health';
 import { MOSQUE_CAPACITY_PER_BUILDING } from './prayer';
 import { ageYears } from './citizens';
 import { currentOutfit, getWardrobe, wearableWardrobeOutfitIndex } from './wardrobe';
@@ -809,7 +813,7 @@ export function pickAdvisorSurplusResource(
 // to today's goals instead of inventing a shortage. The step is
 // derived, never stored: fix the shortage and it changes/vanishes.
 export interface FirstStep {
-  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'arrears' | 'cemetery' | 'shop' | 'jobs' | 'mosque' | 'school' | 'clothing' | 'entertainment' | 'goals';
+  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'medicine' | 'treasury' | 'arrears' | 'cemetery' | 'shop' | 'jobs' | 'mosque' | 'school' | 'clothing' | 'entertainment' | 'goals';
   titleAr: string;
   reasonAr: string;
   buttonAr: string;
@@ -979,6 +983,44 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       buttonAr: 'جهّز عيادة',
       action: { type: 'arm_theme', themeId: 'clinic' },
     });
+  }
+  // V3.1328: a staffed clinic with zero medicine treats nobody
+  // needing medicine (health.ts assignment requires stock), and
+  // restock imports floor(gold / price) units — below one unit's
+  // price that is zero forever, yet the advisor skipped the sick
+  // for clothing. Name the exact shortfall; stocked medicine, an
+  // affordable restock, or illness needing no medicine is silent.
+  const needingMedicine = citizens.filter((c) => {
+    const def = c.illness ? DISEASE_BY_ID.get(c.illness.diseaseId) : undefined;
+    return (def?.medicineUnits ?? 0) > 0;
+  }).length;
+  if (clinic.working && needingMedicine > 0 &&
+      (state.gold ?? 0) < MEDICINE_IMPORT_PRICE) {
+    const staffing = computeStaffing(
+      state.cubes ?? [], population, citizens);
+    let workingMedicine = 0;
+    for (const cube of state.cubes ?? []) {
+      if (cube.owner !== 'player' || cube.degraded) continue;
+      for (const slot of [0, 1] as const) {
+        const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+        if (themeId !== 'clinic') continue;
+        const key = makeSlotKey(cube.id, slot);
+        if (!staffing.staffedSlots.has(key)) continue;
+        const stock = state.health?.clinicStock?.[key];
+        if (typeof stock === 'number' && Number.isFinite(stock)) {
+          workingMedicine += Math.max(0, Math.floor(stock));
+        }
+      }
+    }
+    if (workingMedicine <= 0) {
+      return step({
+        id: 'medicine',
+        titleAr: 'ابدأ من هنا: زوّد الخزينة للدواء',
+        reasonAr: `العيادة بلا دواء — الوحدة بـ${MEDICINE_IMPORT_PRICE} ذهب والخزينة ${Math.max(0, Math.floor(state.gold ?? 0))}.`,
+        buttonAr: 'افتح البنك',
+        action: { type: 'open_bank' },
+      });
+    }
   }
   if ((state.gold ?? 0) <= 0) {
     return step({
