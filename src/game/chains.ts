@@ -904,7 +904,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
     id: 'arrival_camp',
     titleAr: 'مخيم الوصول',
     benefitAr: 'أسر بلا بيت تنتظر؛ الإسكان يخصص لأول طلب مناسب في الدور.',
-    helpAr: 'افتح مكتب الإسكان بالقصر لترى طابور الانتظار.',
+    helpAr: 'افتح مكتب الإسكان بالقصر لترى طابور الانتظار،\nومفيش معاد مضمون للسكن.',
   },
   {
     id: 'mill',

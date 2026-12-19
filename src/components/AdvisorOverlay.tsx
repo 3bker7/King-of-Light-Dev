@@ -421,8 +421,8 @@ function IntroCardBlock({
           <div className="text-[12px] font-extrabold">
             المستشار: {card.titleAr}
           </div>
-          <p className="leading-relaxed">{card.benefitAr}</p>
-          <p className="leading-relaxed text-white/85">{card.helpAr}</p>
+          <p className="leading-relaxed whitespace-pre-line">{card.benefitAr}</p>
+          <p className="leading-relaxed text-white/85 whitespace-pre-line">{card.helpAr}</p>
           <button
             type="button"
             onClick={dismissIntro}

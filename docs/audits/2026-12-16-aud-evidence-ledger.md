@@ -1808,3 +1808,25 @@ with different bakeries and second-slot-only still reachable
 and existing before build-new. Guard v31041 (7 fail before
 incl. version stamp, green after 9/9). No economy numbers
 changed, no Firebase publishing.
+
+V3.1042 (AUD-11): monthly/login + registry/housing/skill
+claims re-verified by execution — monthly completion pays
+nothing by itself and only readies the goal, the press pays
+5 coins + 45 gold/citizen at zero treasury cost, login
+recording is on the device and not official presence
+confirmation; deceased monthsWorked is always written 0
+and displayed in no component, housing and jobs views
+declare no guaranteed date, and 25 practice months change
+the hiring score by zero. Face defects fixed: the advisor
+goals list (openGoalLines) showed monthly prizes and a
+bare «دخول وساعة لعب = عملة ملكية» equation with no
+claim-press declaration anywhere in the list — now the
+line names the claim press and the list declares
+«الإكمال لوحده مش بيصرف» / «اضغط «استلم الجائزة» بنفسك»;
+and the arrival-camp intro card promised housing
+allocation to the first suitable queue request with no
+no-guaranteed-date limit beside it — now declared, with
+line breaks preserved in the advisor intro card. Guard
+v31042 (4 fail before incl. version stamp, green after
+17/17). No economy numbers changed, no Firebase
+publishing.

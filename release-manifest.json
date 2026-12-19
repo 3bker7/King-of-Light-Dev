@@ -1,6 +1,6 @@
 {
- "version": "V3.1041",
- "digest": "35fdbe6ab858a45944c0e23f4b36d5101da2018ff2cd90ec9276204ce02e3440",
+ "version": "V3.1042",
+ "digest": "13618f012380ecf6cafb3323e74a6720eabc5ae09e86d9ff13115a0aea9db854",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "e0416c9687858748dd70ac18481341748b0999ac41163c62101d54d902cb0212"
+   "sha256": "f6bae86eaa958bc981fec5da31971402468ee032c01c298a3c770b2d9030075c"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -776,7 +776,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "fea49991c0ba11ecab8bf56f0c82001a2e70c402ea1f27f8a4f06c97aa86deab"
+   "sha256": "aba51cfa3ba930892fd4fd469a2734fefb8db08d1d6c47ebf886b15c4e41b02d"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -1200,7 +1200,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "f73ccd89b8e34740c0f5c169fc41e5af7e848ca49c6bbe4bbc7e5bf21db51e32"
+   "sha256": "f438e046b755db48c3b2efa390f605d0c1c1a3ae1ee620d9881caaa9188679f1"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "64901feaec4b901e3009e2c2460642c2a53a5274234ecac93bd2ddff30d7f8be"
+   "sha256": "d9f71bfb0409d027bf8ce961f3dd19f5a16568cf7df716fda4215e928163f759"
   },
   {
    "path": "src/game/visas.ts",

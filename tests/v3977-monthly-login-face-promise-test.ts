@@ -88,7 +88,8 @@ check('login lines under 12 words',
 // Advisor goal lines: same declarations beside the rewards.
 const advisor = openGoalLines(recorded.goals, 0);
 check('advisor lines declare manual claim press',
-  advisor.includes('الصرف بضغط «استلم الجائزة».'),
+  advisor.includes('الإكمال لوحده مش بيصرف.') &&
+    advisor.includes('اضغط «استلم الجائزة» بنفسك.'),
   advisor.join(' | '));
 check('advisor lines declare grant without treasury deduction',
   advisor.includes('منحة الهدف مش بتتخصم من الخزينة.'),
