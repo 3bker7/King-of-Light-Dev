@@ -3549,3 +3549,13 @@ a stocked shop stays silent. Guard v31325 5 FAIL before, 8/8
 after incl. 60 ticks; honest-text and advisor guards green;
 v31323 fixture stocked with real clothes. No economy
 numbers/Firebase/public.
+
+V3.1326 boot tip honest: pre-React loading tip promised food
+and clothes from the shop, but the shop sells food only
+(clothes come from the clothing shop); boot refresh button
+and stall note still said the refresh loanword after V3.1117
+removed it from the face — index.html was missed. Tip now
+food only under 12 words, button and notes say update
+plainly. Guard v31326 5 FAIL before, 7/7 after incl. 60
+ticks; v332 pin updated to the plain word (2 pre-existing
+fails remain, was 3). No economy numbers/Firebase/public.

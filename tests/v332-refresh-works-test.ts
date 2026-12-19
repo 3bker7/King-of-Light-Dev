@@ -16,7 +16,7 @@ check('react: fires on touchstart AND pointerdown AND click', /onTouchStart/.tes
 check('react: direct DOM dark style on press (no state dependency)', /(currentTarget|btn)\.style\.background/.test(btn) && /#5C3D10/.test(btn));
 check('react: spinner element always in DOM, shown by direct style', /data-refresh-spinner/.test(btn) && /style\.display/.test(btn));
 check('react: spinner uses real keyframes class', /refresh-spin/.test(btn) && /@keyframes refresh-spin/.test(css) && /\.refresh-spin\s*\{[^}]*animation:\s*refresh-spin/.test(css));
-check('react: label switches to refreshing text', /جارٍ الريفريش/.test(btn) && /textContent/.test(btn));
+check('react: label switches to refreshing text', /جارٍ التحديث/.test(btn) && /textContent/.test(btn));
 check('lib: no artificial hold, guard resets (V3.86)', !/setTimeout\(go, 600\)/.test(lib) && /REFRESH_FALLBACK_MS = 120/.test(lib) && /\.reload\(\)/.test(lib) && /refreshGuard = false/.test(lib));
 check('boot: touchstart + pointerdown + click', /touchstart/.test(html) && /pointerdown/.test(html) && /onclick|addEventListener\('click'/.test(html));
 check('boot: direct dark style + spinner shown', /btn\.style\.background/.test(html) && /boot-spin/.test(html));
