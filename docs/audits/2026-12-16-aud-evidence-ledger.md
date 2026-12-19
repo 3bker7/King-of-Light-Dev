@@ -2048,3 +2048,12 @@ cap and pays only for units received (value conserved); cap, lot
 and thresholds unchanged. Guard 8/8 after; v31071/honest-text/
 v3330 green. No economy numbers changed, no Firebase, public
 untouched.
+
+V3.1073 (citizen-card health lines): Instinct read an 18-word
+health line live; guard v31073 generated every disease x
+treated/untreated and proved 15-21 word illness lines plus
+missing whitespace-pre-line collapsing the treatment break
+(14/31 before). Illness now breaks disease/duration, symptoms
+and origin onto own visual lines; both health divs render
+pre-line. Guard 31/31 after. No logic/economy change, no
+Firebase, public untouched.

@@ -936,12 +936,12 @@ export function CitizenCard({
                 ))}
               </div>
               {healthView.illnessLineAr && (
-                <div className="text-[11px] leading-snug font-extrabold text-[#B03A2E]">
+                <div className="text-[11px] leading-snug font-extrabold text-[#B03A2E] whitespace-pre-line">
                   {healthView.illnessLineAr}
                 </div>
               )}
               {healthView.treatmentLineAr && (
-                <div className="text-[11px] leading-snug text-[#6F5C43]">
+                <div className="text-[11px] leading-snug text-[#6F5C43] whitespace-pre-line">
                   {healthView.treatmentLineAr}
                 </div>
               )}

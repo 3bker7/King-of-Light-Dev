@@ -14,7 +14,7 @@ const check = (name: string, cond: boolean, detail = '') => {
   cond ? pass++ : fail++;
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : ` ${detail}`}`);
 };
-check('boot stamp V3.1072', GAME_VERSION === 'V3.1072', GAME_VERSION);
+check('boot stamp >=V3.1072', Number(GAME_VERSION.split('.')[1]) >= 1072, GAME_VERSION);
 check('cap/lot anchors unchanged', BANK_PORTFOLIO_CAP === 500 && BANK_TRADE_UNITS === 100);
 
 const s = createFreshGameState(99);

@@ -899,9 +899,11 @@ export function formatCitizenCardHealth(
     if (view.incubating) {
       illnessLineAr = `يحمل عدوى ${d.nameAr} — لسه ما ظهرتش أعراضه`;
     } else {
+      // V3.1073: one visual line each (احمد law, details under
+      // 12 words) — joined, this ran to 21 words for work injury.
       illnessLineAr =
         `مريض بـ${d.nameAr} منذ ${view.illness.monthsSick} ` +
-        `${view.illness.monthsSick === 1 ? 'شهر' : 'أشهر'} — ${d.symptomsAr} ` +
+        `${view.illness.monthsSick === 1 ? 'شهر' : 'أشهر'}\n${d.symptomsAr}\n` +
         `(${ILLNESS_ORIGIN_LABELS_AR[view.illness.origin]})`;
       treatmentLineAr =
         d.medicineUnits > 0
