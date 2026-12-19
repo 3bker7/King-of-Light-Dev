@@ -2341,3 +2341,9 @@ V3.1129 (world-map return touch): return-to-my-kingdom button
 before, 5/5 after incl. 60 ticks; honest-text green. Build
 green V3.1129, manifest 422 digest 90ba20fc. No economy/
 Firebase/public change. Retest owed.
+
+V3.1130 (fullscreen touch): toggle/retry/dismiss buttons
+40px ->44px. Guard v31130 4 fail before, 5/5 after incl.
+60 ticks; honest-text green. Build green V3.1130, manifest
+422 digest 91154caf. No economy/Firebase/public change.
+Retest owed.

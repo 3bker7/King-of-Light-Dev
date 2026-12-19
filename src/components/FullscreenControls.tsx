@@ -62,7 +62,7 @@ export function FullscreenSettingsRow() {
               e.stopPropagation();
               void controller.toggle();
             }}
-            className="min-h-10 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#14524A] text-white hover:bg-[#1B685E] transition-colors"
+            className="min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#14524A] text-white hover:bg-[#1B685E] transition-colors"
           >
             {snap.status === 'active'
               ? 'الخروج من ملء الشاشة'
@@ -116,7 +116,7 @@ export function FullscreenRetryChip() {
           e.stopPropagation();
           setDismissedFor(snap.attempts);
         }}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#FBF3DF]/70"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#FBF3DF]/70"
       >
         <X className="h-4 w-4" />
       </button>
@@ -127,7 +127,7 @@ export function FullscreenRetryChip() {
           e.stopPropagation();
           void controller.request();
         }}
-        className="min-h-10 rounded-xl bg-[#C9962E] px-3 py-1.5 text-[11px] font-extrabold text-[#2B2118]"
+        className="min-h-11 rounded-xl bg-[#C9962E] px-3 py-1.5 text-[11px] font-extrabold text-[#2B2118]"
       >
         تفعيل ملء الشاشة
       </button>
