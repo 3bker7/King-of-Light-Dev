@@ -2360,3 +2360,9 @@ Guard v31132 fail before, green after incl. 60 ticks;
 honest-text green. Build green V3.1132, manifest 422
 digest 67b10fe6. No economy/Firebase/public change.
 Retest owed.
+
+V3.1133 (build-dock touch): remaining small buttons ->44px.
+Guard v31133 fail before, green after incl. 60 ticks;
+honest-text green. Build green V3.1133, manifest 422
+digest 0b6cf3b2. No economy/Firebase/public change.
+Retest owed.

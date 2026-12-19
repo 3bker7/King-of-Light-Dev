@@ -239,7 +239,7 @@ export function BuildDock({
             disabled={!affordable}
             aria-pressed={selected}
             onClick={() => onSelectBridge?.(selected ? null : def.kind)}
-            className={`w-full text-right rounded-xl border p-2.5 transition-all ${
+            className={`min-h-11 w-full text-right rounded-xl border p-2.5 transition-all ${
               selected
                 ? 'bg-[#F3E2BD] border-[#C9962E] ring-2 ring-[#C9962E]/60'
                 : affordable
@@ -338,11 +338,11 @@ export function BuildDock({
                 type="button"
                 disabled={isLocked}
                 onClick={() => handlePickTheme(id, isShortMaterials)}
-                className={`flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${
+                className={`min-h-11 flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${
                   isLocked ? 'opacity-55 grayscale' : ''
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="min-h-11 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-[#14524A]/10 text-[#14524A] flex items-center justify-center shrink-0">
                       <ThemeIcon themeId={id} className="w-4 h-4" />
@@ -398,7 +398,7 @@ export function BuildDock({
                 onClick={() => onOpenInfo(id)}
                 aria-label={`معلومات عن ${STRINGS.themes[id].name}`}
                 title={`معلومات عن ${STRINGS.themes[id].name}`}
-                className="w-10 shrink-0 my-1.5 ml-1.5 rounded-xl border border-[#C9962E] bg-[#FBF3DF] text-[#8A5F12] text-lg font-extrabold flex items-center justify-center hover:bg-[#F4E7C8] active:bg-[#EEDFAF] transition-colors"
+                className="min-h-11 w-10 shrink-0 my-1.5 ml-1.5 rounded-xl border border-[#C9962E] bg-[#FBF3DF] text-[#8A5F12] text-lg font-extrabold flex items-center justify-center hover:bg-[#F4E7C8] active:bg-[#EEDFAF] transition-colors"
               >
                 ؟
               </button>
@@ -438,7 +438,7 @@ export function BuildDock({
           type="button"
           onClick={() => { onSelectTheme(null, true); onSelectBridge?.(null); }}
           aria-label="إلغاء وضع البناء"
-          className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-[80] flex min-h-16 -translate-x-1/2 items-center gap-2 rounded-full border-4 border-white bg-[#C44536] px-4 py-2 text-white shadow-2xl animate-bounce"
+          className="min-h-11 fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-[80] flex min-h-16 -translate-x-1/2 items-center gap-2 rounded-full border-4 border-white bg-[#C44536] px-4 py-2 text-white shadow-2xl animate-bounce"
         >
           <X className="h-10 w-10 animate-pulse" strokeWidth={3.5} />
           <span className="text-sm font-extrabold">
@@ -503,7 +503,7 @@ export function BuildDock({
             data-crown-button="true"
             title={STRINGS.inspector.palaceTitle}
             aria-label={STRINGS.inspector.palaceTitle}
-            className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
+            className={`min-h-11 relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
               kingdomOpen
                 ? 'bg-[#C9962E] border-[#F2CA6B] text-[#2B2118] shadow-md'
                 : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]'
@@ -520,7 +520,7 @@ export function BuildDock({
           <div className="w-7 h-px bg-[#1E5E55]" />
 
           <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
-            className="w-10 h-10 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
+            className="min-h-11 w-10 h-10 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
             <Search className="w-5 h-5" />
           </button>
           {/* 5 Build Category Icons */}
@@ -543,7 +543,7 @@ export function BuildDock({
                     ? `${STRINGS.categories[cat]} — ${STRINGS.buildDock.level2LockedCat}`
                     : STRINGS.categories[cat]
                 }
-                className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
+                className={`min-h-11 relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
                   isOpen
                     ? 'bg-[#FBF3DF] border-[#C9962E] text-[#14524A] shadow-md'
                     : locked
@@ -577,7 +577,7 @@ export function BuildDock({
                 type="button"
                 aria-pressed={pastureAnimal === opt.id}
                 onClick={() => onSetPastureAnimal?.(opt.id)}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                className={`min-h-11 px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
                   pastureAnimal === opt.id
                     ? 'bg-[#14524A] text-white'
                     : 'text-[#2B2118] hover:bg-[#F4E7C8]'
@@ -595,7 +595,7 @@ export function BuildDock({
             aria-pressed={payWithCoins}
             onClick={() => onSetPayWithCoins?.(!payWithCoins)}
             title="عملات الملك: حتى نصف الكلفة، تتحرق والذهب من الاحتياطي."
-            className={`px-2.5 py-2 rounded-xl border text-[11px] font-extrabold shadow-md transition-colors ${
+            className={`min-h-11 px-2.5 py-2 rounded-xl border text-[11px] font-extrabold shadow-md transition-colors ${
               payWithCoins
                 ? 'bg-[#8A5F12] border-[#A9761B] text-white'
                 : 'bg-[#FBF6E9] border-[#C9962E] text-[#6F5528] hover:bg-[#F4E7C8]'
@@ -611,7 +611,7 @@ export function BuildDock({
             onClick={() => onSelectTheme(null, true)}
             title={STRINGS.buildDock.cancelBuild}
             aria-label={STRINGS.buildDock.cancelBuild}
-            className="w-10 h-10 rounded-xl bg-[#C44536] hover:bg-[#D45242] text-white flex items-center justify-center shadow-md transition-colors"
+            className="min-h-11 w-10 h-10 rounded-xl bg-[#C44536] hover:bg-[#D45242] text-white flex items-center justify-center shadow-md transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -639,7 +639,7 @@ export function BuildDock({
               type="button"
               onClick={() => onToggleCategory(null)}
               aria-label={STRINGS.modals.close}
-              className="w-10 h-10 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+              className="min-h-11 w-10 h-10 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -669,7 +669,7 @@ export function BuildDock({
                 type="button"
                 onClick={() => onToggleCategory(null)}
                 aria-label={STRINGS.modals.close}
-                className="w-10 h-10 rounded-lg bg-[#E7D5AE]/60 text-[#2B2118] flex items-center justify-center"
+                className="min-h-11 w-10 h-10 rounded-lg bg-[#E7D5AE]/60 text-[#2B2118] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -699,7 +699,7 @@ export function BuildDock({
           data-crown-button="true"
           title={STRINGS.inspector.palaceTitle}
           aria-label={STRINGS.inspector.palaceTitle}
-          className={`relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
+          className={`min-h-11 relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
             kingdomOpen
               ? 'bg-[#C9962E] border-[#F2CA6B] text-[#2B2118]'
               : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]'
@@ -714,7 +714,7 @@ export function BuildDock({
         </button>
 
         <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
-          className="w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
+          className="min-h-11 w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
           <Search className="w-5 h-5" /><span className="text-[9px] font-black leading-none">بحث</span>
         </button>
         {CATEGORY_ORDER.map((cat) => {
@@ -736,7 +736,7 @@ export function BuildDock({
                   ? `${STRINGS.categories[cat]} — ${STRINGS.buildDock.level2LockedCat}`
                   : STRINGS.categories[cat]
               }
-              className={`relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
+              className={`min-h-11 relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
                 isOpen
                   ? 'bg-[#FBF3DF] border-[#C9962E] text-[#14524A]'
                   : locked
