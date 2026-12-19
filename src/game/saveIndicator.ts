@@ -27,13 +27,13 @@ export function writeLastSavedAtMarker(savedAt: number): void {
 export function cloudSyncLabelAr(status: CloudSyncStatus): string {
   switch (status) {
     case 'synced':
-      return 'متزامن سحابيًا';
+      return 'محفوظة في حسابك';
     case 'pending':
-      return 'المزامنة قيد الانتظار';
+      return 'بنحفظ في حسابك…';
     case 'local-only':
       return 'حفظ على الجهاز فقط';
     case 'failed':
-      return 'فشل الحفظ السحابي';
+      return 'تعذر الحفظ في حسابك';
   }
 }
 

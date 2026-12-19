@@ -118,7 +118,7 @@ export async function registerPendingReferral(
       clearPendingReferralRef();
       return {
         status: 'rejected',
-        reasonAr: 'جائزة المدعو للحساب الجديد فقط — حسابك له مملكة سحابية.',
+        reasonAr: 'جائزة المدعو للحساب الجديد فقط — حسابك له مملكة محفوظة.',
       };
     }
     if (!inviterSnap.exists()) {

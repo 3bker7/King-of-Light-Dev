@@ -2232,3 +2232,10 @@ player errors said «الوضع المحلي/محلي/إثبات موقع» — 
 under 12 words. Guard v31112 6 fail before, 7/7 after incl. 60
 ticks; honest-text green. Build green V3.1112, manifest 422.
 No economy/Firebase/public change. Owner/Instinct retest owed.
+
+V3.1113 (plain save wording): «سحابي/مزامنة/متزامن» removed from
+the player's face (save indicator, settings, entry, shared world,
+sign-out); plain «محفوظة في حسابك / على جهازك» instead, lines
+under 12 words. Guard v31113 13 fail before, 15/15 after incl. 60
+ticks; honest-text and related curated green. Build green V3.1113,
+manifest 422. No economy/Firebase/public change. Retest owed.

@@ -22,7 +22,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION >= 'V3.917', `version at least V3.917 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.split('.')[1]) >= 917, `version at least V3.917 (${GAME_VERSION})`);
 
 // (1) Settings face, executed.
 const settings = settingsSoundGraphicsSaveView({
@@ -33,7 +33,7 @@ const settings = settingsSoundGraphicsSaveView({
 const settingsText = settings.linesAr.join(' · ');
 ok(settingsText.includes('اختيار الرسوم محفوظ على هذا الجهاز فقط'),
   'graphics choice declared device-only');
-ok(settingsText.includes('ليس داخل حفظ المملكة السحابي'),
+ok(settingsText.includes('ليس داخل حفظ حسابك'),
   'graphics choice declared outside cloud save');
 ok(settingsText.includes('جهاز آخر قد يبدأ باختيار مختلف'),
   'other-device difference declared');

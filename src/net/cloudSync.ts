@@ -5,7 +5,7 @@ import type { GameState, PersistedSaveData } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import type { CloudKingdomSave } from './worldTypes';
 
-export const CLOUD_SYNC_TOAST_AR = 'تمت المزامنة من السحابة';
+export const CLOUD_SYNC_TOAST_AR = 'وصل حفظ حسابك';
 const MAX_CLOUD_SAVE_BYTES = 900_000;
 
 /**

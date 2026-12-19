@@ -1,6 +1,6 @@
 {
- "version": "V3.1112",
- "digest": "f7f6c1fe86e6abbdde59d2119d4921be371b15bef99efbfe5c069436146e71a0",
+ "version": "V3.1113",
+ "digest": "281eb040ad261726d8eafb76b13c30dc25ee8e257368d9bd1daf33b8173253a2",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "dd0fd0641020166e5a33d6ba205abdc8d6a5eb62879b314577ff4c6cc9a85325"
+   "sha256": "77b379c882308bd780487afcfbe8b26eab55f7d9f2dbf3e80beff8f937f1de5e"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "ae250ff078815ee97bcc1c9dcaaa36ff13c9a693f358e03a4e2a6bed750debab"
+   "sha256": "7a057430f3b16939bfe8f660542d418a6f311bc7dc9e6842be9c3d08d3650edc"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -620,7 +620,7 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "a1facdc9158d0625f287b2fae3ca2f9bb6118e834525a583f98aa4ae0cdaf7db"
+   "sha256": "6386766e1936aa35bd824e2941814cebbe8d190c700a2f97f8dc1ef20c7b1317"
   },
   {
    "path": "src/components/SharesPanel.tsx",
@@ -660,7 +660,7 @@
   },
   {
    "path": "src/components/entryCloudGate.ts",
-   "sha256": "8e1ab172535f6d53d39e54989709a0c9331a417fdf03ce53ed58c2b057a0dfb3"
+   "sha256": "b869eddb6a52bfca4d1a0de720472e32331efdc3f1a5573657c20c8a4c520d55"
   },
   {
    "path": "src/components/firstTapFullscreen.ts",
@@ -1316,7 +1316,7 @@
   },
   {
    "path": "src/game/saveIndicator.ts",
-   "sha256": "172b012dde3f00e46543b074958555eae85a88849d0b86e16f24b93cccff51c3"
+   "sha256": "6b9fa6e5d6376ce0e06cd579878c28ee89a24a6011a8732ef0ecbd8d79bb0ea2"
   },
   {
    "path": "src/game/saveIntegrity.ts",
@@ -1344,7 +1344,7 @@
   },
   {
    "path": "src/game/settingsView.ts",
-   "sha256": "01ed3d669e45c538e6f851d7909d7d91ce5eac9808104d3657ce8f9f1cf10caa"
+   "sha256": "2c5bad1d8642e133c0d72fa1b7c6788aa035199a90eb635636b847ea38e693df"
   },
   {
    "path": "src/game/shadow/shadowConfig.ts",
@@ -1408,7 +1408,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "9ce7be5133b54ff9f1974cdcde8f569dd0a7124e18589171b719d511284a7ece"
+   "sha256": "c907e9f462cad6971ac1c6e0ad4a6aabf549e9caa35060c3298b9f8801e2791c"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "39c2b4c91cf30a9bd43ec7485f50abcd963ac3bead29946a3b121fcebfbea3a5"
+   "sha256": "979a4034623efa4c6fd053dc8554b558cb96fa9eb80c1f1aabd75f5d37d1e0e6"
   },
   {
    "path": "src/game/visas.ts",
@@ -1512,7 +1512,7 @@
   },
   {
    "path": "src/net/cloudSync.ts",
-   "sha256": "16b4b148456d977a2d06274f16f17d7dba27a2e942443474a586929fa1d86a8f"
+   "sha256": "fdda91b4e5409893e041b35f8d1423c39d551f673f45bbafdccccbb10c801c92"
   },
   {
    "path": "src/net/cursorPages.ts",
@@ -1544,7 +1544,7 @@
   },
   {
    "path": "src/net/referral.ts",
-   "sha256": "f29c48954dce8cf7d562d95af041e3ff906e41807715f457d094b00d93c5cc08"
+   "sha256": "86b448e87df2da44215c349c9c390dac0e8eb16e1facbfe02fc9cbd31399c880"
   },
   {
    "path": "src/net/shapePublish.ts",

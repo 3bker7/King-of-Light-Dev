@@ -1682,7 +1682,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           // kingdom, claim the slot, or upload the stranger's local save.
           setCloudSyncStatus('failed');
           setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
-          setAuthError('تعذر قراءة حفظك السحابي — لم نغيّر مملكتك، حاول تاني');
+          setAuthError('تعذر قراءة حفظ حسابك — لم نغيّر مملكتك، حاول تاني');
           return;
         }
         if (ownCloud.status === 'found') {
@@ -1741,7 +1741,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           cloudReadFailed = true;
           setCloudSyncStatus('failed');
           setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
-          setAuthError('تعذر قراءة حفظك السحابي — مملكتك على الجهاز كما هي');
+          setAuthError('تعذر قراءة حفظ حسابك — مملكتك على الجهاز كما هي');
         }
         if (cloudDownload.status === 'newer') {
           if (deferLateCloudSave()) return;
@@ -1807,7 +1807,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         if (!active) return;
         setCloudSyncStatus(proofUpload.ok ? 'synced' : 'failed');
         if (!proofUpload.ok) {
-          setAuthError('تعذر حفظ مملكتك سحابيًا — مملكتك على الجهاز كما هي');
+          setAuthError('تعذر حفظ مملكتك في حسابك — مملكتك على الجهاز كما هي');
         }
       } else if (referralRegistered) {
         setCloudSyncStatus('synced');
@@ -3830,7 +3830,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         const signOutUpload = await uploadCloudSave(worldUser.uid, latestStateRef.current);
         if (!signOutUpload.ok) {
           setCloudSyncStatus('failed');
-          setAuthError('تعذر حفظ مملكتك سحابيًا قبل الخروج — لسه داخل\nحسابك، حاول تاني');
+          setAuthError('تعذر حفظ مملكتك في حسابك قبل الخروج — لسه داخل\nحسابك، حاول تاني');
           return;
         }
       }
@@ -3966,7 +3966,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             ? 'الحفظ أكبر من حد السحابة — لعبك محفوظ على جهازك'
             : res.failure === 'denied'
               ? 'السحابة رفضت الحفظ — لعبك محفوظ على جهازك، جرّب تاني'
-              : 'تعذّر الحفظ السحابي — لعبك محفوظ على جهازك، جرّب تاني'
+              : 'تعذّر الحفظ في حسابك — لعبك محفوظ على جهازك، جرّب تاني'
         );
       }
     });

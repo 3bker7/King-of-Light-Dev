@@ -35,12 +35,12 @@ ok(guestText.includes('المؤثرات مفعّلة الآن') &&
 ok(guestText.includes('اختيارك تلقائي') &&
   guestText.includes('الدرجة الشغالة الآن متوسط') &&
   guestText.includes('محفوظ على هذا الجهاز فقط') &&
-  guestText.includes('ليس داخل حفظ المملكة السحابي'),
+  guestText.includes('ليس داخل حفظ حسابك'),
   'graphics mode/tier and device-local choice declared');
 ok(guestText.includes('لا فشل مسجل') &&
   guestText.includes('ليس كتابة فورية مع كل ضغطة') &&
   guestText.includes('بلا حساب') &&
-  guestText.includes('لا نسخة سحابية'),
+  guestText.includes('لا نسخة في حسابك'),
   'autosave deferral and guest local-only save declared');
 ok(guestText.includes('لسه مفيش نقطة رجوع') &&
   guestText.includes('الحفظ العادي مش هو الذهبي'),
@@ -62,7 +62,7 @@ ok(badText.includes('المؤثرات مكتومة الآن') &&
   'muted effects and low-tier ornament stop declared');
 ok(badText.includes('آخر محاولة فشلت') &&
   badText.includes('قد لا تكون محفوظة') &&
-  badText.includes('فشل الحفظ السحابي') &&
+  badText.includes('تعذر الحفظ في حسابك') &&
   badText.includes('الرجوع مقفول'),
   'failed local/cloud save and tampered golden declared');
 

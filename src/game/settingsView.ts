@@ -70,7 +70,7 @@ export function settingsSoundGraphicsSaveView(
     linesAr.push('لن نسمي درجة من عندنا.');
   }
   linesAr.push('اختيار الرسوم محفوظ على هذا الجهاز فقط.');
-  linesAr.push('ليس داخل حفظ المملكة السحابي.');
+  linesAr.push('ليس داخل حفظ حسابك.');
   linesAr.push('جهاز آخر قد يبدأ باختيار مختلف.');
 
   if (input.localSaveFailed) {
@@ -85,21 +85,21 @@ export function settingsSoundGraphicsSaveView(
     linesAr.push('ليس كتابة فورية مع كل ضغطة.');
   }
   if (!input.signedIn) {
-    linesAr.push('الحفظ السحابي: دخلت بلا حساب.');
+    linesAr.push('حفظ حسابك: دخلت بلا حساب.');
     linesAr.push('الحفظ على هذا الجهاز فقط.');
-    linesAr.push('لا نسخة سحابية لجهاز آخر.');
+    linesAr.push('لا نسخة في حسابك لجهاز آخر.');
   } else if (input.cloudSyncStatus === 'synced') {
-    linesAr.push(`الحفظ السحابي: ${cloudSyncLabelAr(input.cloudSyncStatus)} — آخر نتيجة معروفة.`);
+    linesAr.push(`حفظ حسابك: ${cloudSyncLabelAr(input.cloudSyncStatus)} — آخر نتيجة معروفة.`);
     linesAr.push('ليس ضمانًا أن تغيير الآن وصل.');
   } else if (input.cloudSyncStatus === 'pending') {
-    linesAr.push(`الحفظ السحابي: ${cloudSyncLabelAr(input.cloudSyncStatus)}.`);
-    linesAr.push('النسخة السحابية غير مؤكدة بعد.');
+    linesAr.push(`حفظ حسابك: ${cloudSyncLabelAr(input.cloudSyncStatus)}.`);
+    linesAr.push('نسخة حسابك غير مؤكدة بعد.');
   } else if (input.cloudSyncStatus === 'failed') {
-    linesAr.push(`الحفظ السحابي: ${cloudSyncLabelAr(input.cloudSyncStatus)}.`);
-    linesAr.push('اعتمد على حفظ الجهاز حتى تنجح مزامنة.');
+    linesAr.push(`حفظ حسابك: ${cloudSyncLabelAr(input.cloudSyncStatus)}.`);
+    linesAr.push('اعتمد على حفظ الجهاز حتى ينجح الحفظ.');
   } else {
-    linesAr.push(`الحفظ السحابي: ${cloudSyncLabelAr(input.cloudSyncStatus)} في هذه الجلسة.`);
-    linesAr.push('لا تأكيد مزامنة سحابية بعد.');
+    linesAr.push(`حفظ حسابك: ${cloudSyncLabelAr(input.cloudSyncStatus)} في هذه الجلسة.`);
+    linesAr.push('لا تأكيد حفظ في حسابك بعد.');
   }
   if (goldenState === 'tampered') {
     linesAr.push('الحفظ الذهبي: النسخة معدّلة أو تالفة.');

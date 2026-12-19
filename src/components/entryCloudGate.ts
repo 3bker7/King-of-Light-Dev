@@ -34,11 +34,11 @@ export function entryCloudGateFor(
 export function entryCloudGateNoteAr(state: EntryCloudGateState): string {
   switch (state) {
     case 'pending':
-      return 'بنفحص حفظك السحابي قبل الدخول…';
+      return 'بنفحص حفظ حسابك قبل الدخول…';
     case 'failed':
-      return 'تعذر فحص حفظك السحابي — تقدر تدخل بمملكتك على الجهاز.';
+      return 'تعذر فحص حفظ حسابك — تقدر تدخل بمملكتك على الجهاز.';
     case 'timed-out':
-      return 'تأخر فحص حفظك السحابي — تقدر تدخل بمملكتك على الجهاز.';
+      return 'تأخر فحص حفظ حسابك — تقدر تدخل بمملكتك على الجهاز.';
     default:
       return '';
   }
@@ -58,4 +58,4 @@ export function lateCloudSaveDecision(entered: boolean): 'apply' | 'defer-declar
 }
 
 export const LATE_CLOUD_SAVE_DEFERRED_AR =
-  'حفظ سحابي أحدث — لم نغيّر مملكتك. أعد الفتح لتطبيقه.';
+  'حفظ أحدث في حسابك — لم نغيّر مملكتك. أعد الفتح لتطبيقه.';

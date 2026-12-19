@@ -34,8 +34,8 @@ const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.
 
 ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.292 (${GAME_VERSION})`);
 ok(types.includes("'failed'"), 'cloud status has an explicit failed state');
-ok((cloudSyncLabelAr('failed') ?? '').includes('فشل'), 'failed cloud status is labelled as failure');
-ok(shared.includes("failed: { labelAr: 'فشل الحفظ السحابي'"), 'shared-world panel shows cloud failure');
+ok((cloudSyncLabelAr('failed') ?? '').includes('تعذر'), 'failed cloud status is labelled as failure');
+ok(shared.includes("failed: { labelAr: 'تعذر الحفظ في حسابك'"), 'shared-world panel shows cloud failure');
 ok(topBar.includes("cloudSyncStatus === 'failed'"), 'top bar distinguishes cloud failure');
 ok(topBar.includes('فشل الحفظ على الجهاز'), 'local save failure is visible in top bar');
 
@@ -62,7 +62,7 @@ ok(app.includes("setCloudSyncStatus(res.ok ? 'synced' : 'failed')"),
 ok(app.includes('const signOutUpload = await uploadCloudSave(worldUser.uid, latestStateRef.current);'),
   'sign-out captures upload result');
 ok(app.includes('if (!signOutUpload.ok)'), 'sign-out checks upload failure before leaving');
-ok(app.includes('تعذر حفظ مملكتك سحابيًا قبل الخروج'), 'sign-out upload failure is shown to player');
+ok(app.includes('تعذر حفظ مملكتك في حسابك قبل الخروج'), 'sign-out upload failure is shown to player');
 ok(app.includes('setLocalSaveFailed(true)'), 'flush save records local failure');
 ok(app.includes('setLocalSaveFailed(false)'), 'flush save clears local failure after success');
 ok(app.includes('localSaveFailed={localSaveFailed}'), 'local failure state reaches the player UI');
