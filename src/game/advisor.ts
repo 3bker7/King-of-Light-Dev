@@ -298,6 +298,23 @@ export function advisorHouseState(
   return { built, working, idleCubeId };
 }
 
+/** V3.1303: a stopped workplace is opened, not replaced — same
+ *  law as the house/well/food/clinic/shop/cemetery steps. A seat
+ *  in a degraded workplace is no work and no wage (V3.680), so
+ *  its holder counts unemployed; reopening it is the first step
+ *  before building a new shop for jobs. */
+export function advisorStoppedWorkplaceCubeId(
+  cubes: readonly Cube[]
+): number | null {
+  for (const c of cubes) {
+    if (c.owner !== 'player' || !c.degraded) continue;
+    for (const themeId of [c.themeId, c.secondThemeId]) {
+      if (themeId && (THEMES[themeId]?.workers ?? 0) > 0) return c.id;
+    }
+  }
+  return null;
+}
+
 export function filterStaleAdvisorLines(
   lines: readonly BriefLine[],
   cubes: Cube[],
@@ -748,6 +765,16 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   }
   const unemployed = computeEmploymentCounts(state.cubes, citizens, state.totalMonths).unemployed;
   if (unemployed > 0) {
+    const stoppedWorkplace = advisorStoppedWorkplaceCubeId(state.cubes ?? []);
+    if (stoppedWorkplace !== null) {
+      return step({
+        id: 'jobs',
+        titleAr: 'ابدأ من هنا: شغّل مكان العمل الواقف',
+        reasonAr: 'مكان عمل واقف صيانة — افتحه وشوف المطلوب.',
+        buttonAr: 'افتح مكان العمل',
+        action: { type: 'focus_cube', cubeId: stoppedWorkplace },
+      });
+    }
     return step({
       id: 'jobs',
       titleAr: 'ابدأ من هنا: افتح شغلًا جديدًا',

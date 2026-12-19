@@ -3396,3 +3396,9 @@ house standing were told build a new house; the stopped house
 is opened first, same law as well/food/clinic/shop/cemetery.
 Guard v31301 FAIL before, green after incl. 60 ticks;
 honest-text green. No economy/Firebase/public.
+
+V3.1303 advisor jobs step: unemployed citizens with a degraded
+workplace standing were told build a new shop; the stopped
+workplace is opened first, same law as house/well/food/clinic.
+Guard v31303 4 FAIL before, green after incl. 60 ticks;
+honest-text green. No economy/Firebase/public.
