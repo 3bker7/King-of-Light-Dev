@@ -2670,10 +2670,13 @@ export function computeAdvisorBriefing(
               : `الماء يكفي ${Math.floor(waterDays)} أيام، شرب وإنتاج معًا — ابنِ بئرًا.`,
           action: { type: 'arm_theme', themeId: 'well' },
         });
-      } else if (!hasWell && hasFoodSource) {
+      } else if (!hasWell) {
+        // V3.1352: stored water with no standing well reaches
+        // nobody (waterScore 0) whatever the stored days say —
+        // name the locked water, not a gentle next lesson.
         lines.push({
-          severity: 'medium',
-          textAr: 'الطعام بدأ يتدفق.\nالدرس التالي: ابنِ بئراً\nحتى لا يعطش الشعب',
+          severity: 'high',
+          textAr: 'مفيش بئر — الماء المخزن ما يوصلش للناس، ابنِ بئراً.',
           action: { type: 'arm_theme', themeId: 'well' },
         });
       }
@@ -3503,6 +3506,14 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           waterDays < 1
             ? 'الماء أقل من يوم — ابنِ بئرًا الآن.'
             : `الماء يكفي ${Math.floor(waterDays)} أيام، شرب وإنتاج معًا — ابنِ بئرًا.`,
+        action: { type: 'arm_theme', themeId: 'well' },
+      });
+    } else {
+      // V3.1352: plenty stored but no standing well — the water
+      // is locked and thirst is real; never stay silent.
+      missing.push({
+        severity: 'high',
+        textAr: 'مفيش بئر — الماء المخزن ما يوصلش للناس، ابنِ بئراً.',
         action: { type: 'arm_theme', themeId: 'well' },
       });
     }

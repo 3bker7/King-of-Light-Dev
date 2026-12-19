@@ -3835,3 +3835,17 @@ unstaffed shop and farm all 375), 11/11 after incl. 60 ticks;
 honest-text 36/36, advisor-daily 83/83, v31343-v31345,
 v31347-v31350, v31004 green; v3533 literal version pin
 pre-existing. No economy/Firebase/public. AUD 0/24.
+
+V3.1352 advisor locked water: V3.1324 taught the first step
+that stored water with no standing well reaches nobody, but the
+monthly and daily advisor summaries gated their water warning
+on days-of-supply alone, so 5000 stored units and no well read
+as plenty — daily silent, monthly only a gentle next lesson —
+while thirst scored zero. Both summaries now name the locked
+water («مفيش بئر — الماء المخزن ما يوصلش للناس، ابنِ بئراً.»)
+whatever the stored days say; a working well keeps the old
+low-days warning only, and dry kingdoms keep the urgent line.
+Guard v31352 5 FAIL before, 13/13 after incl. 60 ticks;
+honest-text 36/36, advisor-daily 83/83, v3540, v31351 green;
+build green boot stamp V3.1352. No economy/Firebase/public.
+AUD 0/24.

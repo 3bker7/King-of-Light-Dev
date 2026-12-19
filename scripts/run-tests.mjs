@@ -492,6 +492,7 @@ export const CURATED = [
   'tests/v31349-mizan-shelf-staff-test.ts',
   'tests/v31350-mizan-locked-warehouse-test.ts',
   'tests/v31351-advisor-locked-warehouse-test.ts',
+  'tests/v31352-advisor-locked-water-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
