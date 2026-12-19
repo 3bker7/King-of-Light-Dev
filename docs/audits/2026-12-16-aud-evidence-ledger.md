@@ -3733,3 +3733,16 @@ centred PRO modal (z-70) and the full-screen admin console
 or the admin console is open and returns after it closes.
 Guard v31342 5 FAIL before, green after incl. 60 ticks;
 honest-text and v31338-v31341 green. No economy/Firebase/public.
+
+V3.1343 advisor food days count the shelf: advisorFoodDaysLeft
+read warehouse + pantry only, never the shop shelf people buy
+from (spending.ts shelf channel; mizanGauges already counts
+shelf + warehouse), so a full staffed shelf beside an empty
+warehouse read «الأكل يكفي 0 يوم — ابنِ مزرعة». Now shelf food
+counts in deriveFirstStep (staffed shop/market/bakery only — a
+stopped shop sells nobody; clothes are not food; forged
+quantities refused; unknown shelf keeps the old reading).
+Guard v31343 6 FAIL before (incl. the false zero-days step),
+green after incl. 60 ticks; honest-text, advisor-daily,
+v31004, v31327, v31337 green (v3533 exact-version pin
+pre-existing). No economy/Firebase/public.

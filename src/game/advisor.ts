@@ -701,14 +701,51 @@ export function advisorToolsStock(
 }
 
 /** Days the REAL food stock feeds the people: central warehouse
- *  plus families' bought pantry (eaten first). Flour is not food. */
+ *  plus families' bought pantry (eaten first) plus the shop
+ *  shelf people buy from (V3.1343: shelf food was invisible, so
+ *  a full shelf beside an empty warehouse read 0 days). Flour
+ *  is not food, and neither are clothes on the same shelf.
+ *  With cubes given, only a staffed shop/market/bakery shelf
+ *  counts — a stopped shop sells nobody (V3.1309 law); an
+ *  unknown shelf (no stores passed) keeps the old reading. */
 export function advisorFoodDaysLeft(
   warehouse: Warehouse,
   population: number,
-  citizens: readonly Pick<Citizen, 'foodPantry'>[] = []
+  citizens: readonly Pick<Citizen, 'foodPantry'>[] = [],
+  stores?: Record<string, Record<string, number> | undefined>,
+  cubes?: readonly Cube[]
 ): number {
+  const SHELF_FOODS = ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread'];
+  let shelf = 0;
+  if (stores) {
+    const staffing = cubes
+      ? computeStaffing(cubes as Cube[], population, citizens as Citizen[])
+      : null;
+    for (const [key, store] of Object.entries(stores)) {
+      if (!store) continue;
+      if (cubes && staffing) {
+        const [cubeIdRaw, slotRaw] = key.split(':');
+        const cube = cubes.find((c) => c.id === Number(cubeIdRaw));
+        const slot = slotRaw === '1' ? 1 : 0;
+        const themeId = cube
+          ? (slot === 0 ? cube.themeId : cube.secondThemeId) : null;
+        if (!cube || cube.owner !== 'player' || cube.degraded ||
+            (themeId !== 'shop' && themeId !== 'grand_market' &&
+             themeId !== 'bakery') ||
+            !staffing.staffedSlots.has(makeSlotKey(cube.id, slot as 0 | 1))) {
+          continue;
+        }
+      }
+      for (const good of SHELF_FOODS) {
+        const qty = store[good];
+        if (typeof qty === 'number' && Number.isFinite(qty) && qty > 0) {
+          shelf += qty;
+        }
+      }
+    }
+  }
   return Math.floor(
-    (getTotalFood(warehouse) + getPantryFoodTotal(citizens)) /
+    (getTotalFood(warehouse) + getPantryFoodTotal(citizens) + shelf) /
       Math.max(1, population * FOOD_PER_PERSON_PER_DAY)
   );
 }
@@ -957,7 +994,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       action: { type: 'focus_cube', cubeId: food.idleCubeId },
     });
   }
-  const foodDays = advisorFoodDaysLeft(state.warehouse, population, citizens);
+  const foodDays = advisorFoodDaysLeft(
+    state.warehouse, population, citizens,
+    state.chains?.stores, state.cubes ?? []);
   if (foodDays < 3) {
     // V3.1305: a stopped food source beside a working one is
     // reopened before building a new farm, same law as the well.

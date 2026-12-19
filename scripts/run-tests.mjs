@@ -483,6 +483,7 @@ export const CURATED = [
   'tests/v31340-return-pill-modals-test.ts',
   'tests/v31341-return-pill-notice-test.ts',
   'tests/v31342-return-pill-topbar-test.ts',
+  'tests/v31343-advisor-food-days-shelf-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
