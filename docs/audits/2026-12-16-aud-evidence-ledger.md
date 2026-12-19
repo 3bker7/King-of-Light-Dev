@@ -2957,3 +2957,9 @@ text was 11px in 36 places — now text-xs (12px) across the
 card. Guard v31217 3 FAIL before, 4/4 after incl. 60 ticks;
 honest-text green. Build green V3.1217, manifest 422 digest
 b4cabca0. No economy/Firebase/public change. Retest owed.
+
+V3.1218 (bank readable text): People's Bank player text was
+11px in 36 places — now text-xs (12px) across the panel.
+Guard v31218 3 FAIL before, 4/4 after incl. 60 ticks;
+honest-text green. Build green V3.1218, manifest 422 digest
+e28c6a7b. No economy/Firebase/public change. Retest owed.

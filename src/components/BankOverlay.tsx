@@ -230,7 +230,7 @@ export function BankOverlay({
               <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-1.5 shadow-xs">
                 <div className="font-extrabold text-[#2B2118] text-sm">{bankView.titleAr}</div>
                 {bankView.linesAr.map((line, i) => (
-                  <p key={i} className="text-[#6F5C43] font-bold text-[11px] leading-relaxed">{line}</p>
+                  <p key={i} className="text-[#6F5C43] font-bold text-xs leading-relaxed">{line}</p>
                 ))}
               </div>
             );
@@ -246,7 +246,7 @@ export function BankOverlay({
                 {state.palaceOfPeople.gold} ذهب
               </span>
             </div>
-            <p className="text-[#6F5C43] font-bold text-[11px] leading-relaxed">
+            <p className="text-[#6F5C43] font-bold text-xs leading-relaxed">
               ذهب القصر: منه القروض الحسنة، وإليه رسوم العالم.
             </p>
           </div>
@@ -260,10 +260,10 @@ export function BankOverlay({
               </div>
               {/* Trust Bar */}
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-extrabold text-[#6F5C43]">
+                <span className="text-xs font-extrabold text-[#6F5C43]">
                   ثقة القصر:
                 </span>
-                <span className="px-1.5 py-0.5 rounded-md bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[11px] font-black tabular-nums-latin">
+                <span className="px-1.5 py-0.5 rounded-md bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-xs font-black tabular-nums-latin">
                   {state.bankTrust}%
                 </span>
               </div>
@@ -278,7 +278,7 @@ export function BankOverlay({
                   </span>
                   {/* Warning Pips for Missed Count */}
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-bold text-[#8E2A1F]">
+                    <span className="text-xs font-bold text-[#8E2A1F]">
                       أقساط فاتت ({activeLoan.missedCount}):
                     </span>
                     <div className="flex items-center gap-1">
@@ -298,25 +298,25 @@ export function BankOverlay({
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC]">
-                    <div className="text-[11px] text-[#6F5C43] font-bold">أصل القرض</div>
+                    <div className="text-xs text-[#6F5C43] font-bold">أصل القرض</div>
                     <div className="font-black text-[#2B2118] tabular-nums-latin">
                       {activeLoan.principal} ذهب
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC]">
-                    <div className="text-[11px] text-[#6F5C43] font-bold">المطلوب كله (أصل بس)</div>
+                    <div className="text-xs text-[#6F5C43] font-bold">المطلوب كله (أصل بس)</div>
                     <div className="font-black text-[#8A5F12] tabular-nums-latin">
                       {activeLoan.repayable} ذهب
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC]">
-                    <div className="text-[11px] text-[#6F5C43] font-bold">اتدفع</div>
+                    <div className="text-xs text-[#6F5C43] font-bold">اتدفع</div>
                     <div className="font-black text-[#2D6E3B] tabular-nums-latin">
                       {activeLoan.paidSoFar} ذهب
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC]">
-                    <div className="text-[11px] text-[#6F5C43] font-bold">القسط القادم</div>
+                    <div className="text-xs text-[#6F5C43] font-bold">القسط القادم</div>
                     <div className="font-black text-[#A83629] tabular-nums-latin">
                       {Math.min(
                         activeLoan.repayable - activeLoan.paidSoFar,
@@ -335,7 +335,7 @@ export function BankOverlay({
 
                 {/* Collateral cubes */}
                 <div className="space-y-1">
-                  <div className="text-[11px] font-bold text-[#6F5C43]">
+                  <div className="text-xs font-bold text-[#6F5C43]">
                     الأرض المرهونة ({activeLoan.collateralCubeIds.length}):
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -345,7 +345,7 @@ export function BankOverlay({
                       return (
                         <span
                           key={cid}
-                          className="px-2 py-0.5 rounded-md bg-[#EAE0C5] text-[11px] font-bold text-[#2B2118] tabular-nums-latin"
+                          className="px-2 py-0.5 rounded-md bg-[#EAE0C5] text-xs font-bold text-[#2B2118] tabular-nums-latin"
                         >
                           {cube ? STRINGS.inspector.cubeTitle(cube.row, cube.col) : 'أرض'} (بعد {dist} عن القصر)
                         </span>
@@ -369,7 +369,7 @@ export function BankOverlay({
                         <span>ادفع الكل دلوقتي ({rem} ذهب)</span>
                       </button>
                       {state.gold < rem && (
-                        <p className="text-[11px] font-bold text-[#A83629] text-center mt-1">
+                        <p className="text-xs font-bold text-[#A83629] text-center mt-1">
                           ناقصك {rem - state.gold} ذهب عشان تدفع الكل
                         </p>
                       )}
@@ -383,7 +383,7 @@ export function BankOverlay({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Principal input */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#4F3F2B]">
+                    <div className="flex items-center justify-between text-xs font-bold text-[#4F3F2B]">
                       <span>عايز قرض كام؟ (ذهب)</span>
                       <span className="tabular-nums-latin text-[#8A5F12]">
                         أكتر حاجة: {maxLoanVal}
@@ -399,7 +399,7 @@ export function BankOverlay({
                       className="w-full min-h-11 px-3 rounded-xl bg-[#FAF4E4] border border-[#DFC996] font-black text-[#2B2118] text-sm tabular-nums-latin focus:outline-hidden focus:border-[#C9962E]"
                     />
                     {inputPrincipal !== effectivePrincipal && (
-                      <p className="text-[11px] font-bold text-[#8A5F12]">
+                      <p className="text-xs font-bold text-[#8A5F12]">
                         {bankLoanClampLinesAr(
                           effectivePrincipal,
                           MIN_LOAN,
@@ -414,7 +414,7 @@ export function BankOverlay({
 
                   {/* Term select */}
                   <div className="space-y-1">
-                    <div className="text-[11px] font-bold text-[#4F3F2B]">
+                    <div className="text-xs font-bold text-[#4F3F2B]">
                       هترده على كام شهر؟
                     </div>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -438,7 +438,7 @@ export function BankOverlay({
 
                 {/* Collateral Picker */}
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center justify-between text-xs">
                     <span className="font-extrabold text-[#2B2118]">
                       اختار أرض للرهن:
                     </span>
@@ -454,7 +454,7 @@ export function BankOverlay({
                   </div>
 
                   {eligibleCubes.length === 0 ? (
-                    <p className="text-[11px] text-[#8E2A1F] font-bold p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3]">
+                    <p className="text-xs text-[#8E2A1F] font-bold p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3]">
                       مفيش أرض تنفع للرهن — اشتري أو حرّر أرض.
                     </p>
                   ) : (
@@ -467,7 +467,7 @@ export function BankOverlay({
                             key={c.id}
                             type="button"
                             onClick={() => handleToggleCube(c.id)}
-                            className={`p-1.5 rounded-md text-right flex items-center justify-between text-[11px] transition-colors ${
+                            className={`p-1.5 rounded-md text-right flex items-center justify-between text-xs transition-colors ${
                               isSelected
                                 ? 'bg-[#14524A] text-white font-extrabold'
                                 : 'bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[#2B2118]'
@@ -491,7 +491,7 @@ export function BankOverlay({
                     <span className="font-black text-[#2B2118] tabular-nums-latin">
                       {previewRepayable} ذهب
                     </span>
-                    <span className="text-[11px] text-[#8A5F12] mr-1">
+                    <span className="text-xs text-[#8A5F12] mr-1">
                       (أصل القرض بس)
                     </span>
                   </div>
@@ -503,7 +503,7 @@ export function BankOverlay({
                   </div>
                 </div>
 
-                <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
+                <p className="text-xs font-bold text-[#6F5C43] leading-relaxed">
                   قيمة الرهن أرض ومبنى مع بعض.
                   <br />
                   البيع بنفس القيمة بسعر يوم البيع.
@@ -520,7 +520,7 @@ export function BankOverlay({
                   <span>اطلب القرض من قصر الشعب ({effectivePrincipal} ذهب)</span>
                 </button>
                 {!canApply && loanBlockReason && (
-                  <p className="text-[11px] font-bold text-[#8E2A1F] text-center">
+                  <p className="text-xs font-bold text-[#8E2A1F] text-center">
                     {loanBlockReason}
                   </p>
                 )}
@@ -575,11 +575,11 @@ export function BankOverlay({
                     <Landmark className="w-4 h-4 text-[#14524A]" />
                     <span>استصناع البناء من بنك الشعب</span>
                   </div>
-                  <span className="px-1.5 py-0.5 rounded-md bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[11px] font-black">
+                  <span className="px-1.5 py-0.5 rounded-md bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-xs font-black">
                     {statusAr}
                   </span>
                 </div>
-                <p className="text-[#6F5C43] font-bold text-[11px] leading-relaxed">
+                <p className="text-[#6F5C43] font-bold text-xs leading-relaxed">
                   البنك يبني ويتحمل خطر التسليم. الثمن ثابت، بلا زيادة تأخير.
                 </p>
                 {/* شروط الاستصناع (قرار المالك 2026-11-30): ستة شروط من
@@ -600,7 +600,7 @@ export function BankOverlay({
                     </div>
                   );
                   return (
-                    <div className="rounded-lg bg-[#F7EED8] px-2.5 py-2 space-y-1 text-[11px] font-bold text-[#6F5C43] leading-relaxed">
+                    <div className="rounded-lg bg-[#F7EED8] px-2.5 py-2 space-y-1 text-xs font-bold text-[#6F5C43] leading-relaxed">
                       <div className="font-black text-[#2B2118]">شروط الاستصناع — مش سهلة:</div>
                       {row(null, `١) تدفع ${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪ من مالك الأول`)}
                       {row(
@@ -637,11 +637,11 @@ export function BankOverlay({
                 })()}
                 {ist.status === 'none' || ist.status === 'settled' ? (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#6F5C43]">
+                    <div className="flex items-center justify-between text-xs font-bold text-[#6F5C43]">
                       <span>أكتر ما البنك يقدر يستصنعه دلوقتي:</span>
                       <span className="tabular-nums-latin text-[#2B2118] font-black">{potential} ذهب</span>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#6F5C43]">
+                    <div className="flex items-center justify-between text-xs font-bold text-[#6F5C43]">
                       <span>ربح البنك المعلن ({marginPct}٪ من تكلفة البناء):</span>
                       <span className="tabular-nums-latin text-[#2B2118] font-black">
                         {Math.round(potential * marginRate)} ذهب على الحد كله
@@ -656,7 +656,7 @@ export function BankOverlay({
                       {ist.status === 'settled' ? 'فعّله من جديد' : 'فعّل استصناع البناء'}
                     </button>
                     {potential <= 0 && (
-                      <p className="text-[11px] font-bold text-[#8E2A1F] text-center">
+                      <p className="text-xs font-bold text-[#8E2A1F] text-center">
                         {bankIstisnaBlockedLinesAr(
                           state.peoplesBank.gold,
                           BANK_RESERVE_FLOOR
@@ -667,7 +667,7 @@ export function BankOverlay({
                     )}
                   </div>
                 ) : ist.status === 'ready' ? (
-                  <div className="space-y-1.5 text-[11px] font-bold text-[#6F5C43]">
+                  <div className="space-y-1.5 text-xs font-bold text-[#6F5C43]">
                     <div className="flex items-center justify-between">
                       <span>المتاح دلوقتي:</span>
                       <span className="tabular-nums-latin text-[#2B2118] font-black">{capacity} ذهب</span>
@@ -682,7 +682,7 @@ export function BankOverlay({
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-1.5 text-[11px] font-bold text-[#6F5C43]">
+                    <div className="grid grid-cols-2 gap-1.5 text-xs font-bold text-[#6F5C43]">
                       <div className="flex items-center justify-between bg-[#F7EED8] rounded-lg px-2 py-1.5">
                         <span>تكلفة البناء:</span>
                         <span className="tabular-nums-latin text-[#2B2118] font-black">{ist.principal} ذهب</span>
@@ -709,13 +709,13 @@ export function BankOverlay({
                       </div>
                     </div>
                     {ist.deferredDue > 0 && (
-                      <p className="text-[11px] font-bold text-[#8A5F12] leading-relaxed">
+                      <p className="text-xs font-bold text-[#8A5F12] leading-relaxed">
                         أقساط مؤجلة {ist.deferredDue} ذهب — الثمن ما يزيدش
                         مهما طال التأجيل.
                       </p>
                     )}
                     {ist.status === 'frozen' && (
-                      <p className="text-[11px] font-bold text-[#9C2B2B] leading-relaxed">
+                      <p className="text-xs font-bold text-[#9C2B2B] leading-relaxed">
                         استصناع جديد موقوف لحد ما الدفع يستقر.
                       </p>
                     )}
@@ -728,7 +728,7 @@ export function BankOverlay({
                       ادفع الكل دلوقتي ({owed} ذهب)
                     </button>
                     {state.gold < owed && (
-                      <p className="text-[11px] font-bold text-[#8E2A1F] text-center">
+                      <p className="text-xs font-bold text-[#8E2A1F] text-center">
                         ناقصك {owed - state.gold} ذهب عشان تدفع الكل
                       </p>
                     )}
@@ -753,19 +753,19 @@ export function BankOverlay({
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
-                <div className="text-[11px] text-[#6F5C43] font-bold">ذهب البنك</div>
+                <div className="text-xs text-[#6F5C43] font-bold">ذهب البنك</div>
                 <div className="font-black text-[#2B2118] tabular-nums-latin">
                   {state.peoplesBank.gold} ذهب{(state.peoplesBank.silver ?? 0) > 0 ? ` و${state.peoplesBank.silver} فضة` : ''}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
-                <div className="text-[11px] text-[#6F5C43] font-bold">قيمة سلعه في البورصة</div>
+                <div className="text-xs text-[#6F5C43] font-bold">قيمة سلعه في البورصة</div>
                 <div className="font-black text-[#8A5F12] tabular-nums-latin">
                   {portfolioTotalVal} فضة
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
-                <div className="text-[11px] text-[#6F5C43] font-bold">أرض عنده</div>
+                <div className="text-xs text-[#6F5C43] font-bold">أرض عنده</div>
                 <div className="font-black text-[#14524A] tabular-nums-latin">
                   {bankCubes.length} أراضٍ ({bankLandsTotalAsk} ذهب)
                 </div>
@@ -773,7 +773,7 @@ export function BankOverlay({
             </div>
 
             {/* Last trade status line */}
-            <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996] text-[11px] font-bold flex items-center justify-between">
+            <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996] text-xs font-bold flex items-center justify-between">
               <span className="text-[#6F5C43]">آخر حركة تداول:</span>
               <span className="text-[#2B2118] font-black whitespace-pre-line text-left">
                 {state.peoplesBank.lastTradeAr || 'ما اتداولش الشهر ده'}

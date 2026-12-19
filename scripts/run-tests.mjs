@@ -357,6 +357,7 @@ export const CURATED = [
   'tests/v31215-boot-slow-import-entry-test.ts',
   'tests/v31216-bourse-readable-text-test.ts',
   'tests/v31217-citizen-card-readable-text-test.ts',
+  'tests/v31218-bank-readable-text-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',
