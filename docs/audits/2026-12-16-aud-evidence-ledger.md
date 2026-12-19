@@ -2735,3 +2735,11 @@ face; now one plain line under 12 words keeping guest way out.
 Guard v31188 3 FAIL before, green after incl. 60 ticks;
 honest-text green. Build green V3.1188, manifest 422 digest
 7b11d520. No economy/Firebase/public change. Retest owed.
+
+V3.1189 (plain tick face): material-requirements and monthly-goal
+lines said «كل نبضة/بالنبضة/محل محلي» — engine words on the player
+face; now «الفحص بيتكرر لوحده», «الحد 500 مورد في المرة»,
+«التنفيذ من محل خاص», each under 12 words. Guard v31189 6 FAIL
+before, green after incl. 60 ticks; honest-text green. Build green
+V3.1189, manifest 422 digest de96ca04. No economy/Firebase/public
+change. Retest owed.

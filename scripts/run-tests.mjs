@@ -328,6 +328,7 @@ export const CURATED = [
   'tests/v31186-fps-slow-reading-test.ts',
   'tests/v31187-embassy-error-words-test.ts',
   'tests/v31188-auth-technical-face-test.ts',
+  'tests/v31189-plain-tick-face-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

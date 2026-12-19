@@ -1,6 +1,6 @@
 {
- "version": "V3.1188",
- "digest": "7b11d520cbfef836b85ab10e2a485014a47d49a80df6f8c4e80d844ddd0929e1",
+ "version": "V3.1189",
+ "digest": "de96ca04c116519496010b9d17b8d173306553e50ee1f1eb2451c28907b2f4d0",
  "files": [
   {
    "path": "index.html",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/materialRequirements.ts",
-   "sha256": "0118be8baf0364158785450cf1e00f5cb48a55dde30218083f85b8a7c5f65c71"
+   "sha256": "f92db39aeacd14e3db79ef17228bae401426d5900046bf2e754032c39c0183f3"
   },
   {
    "path": "src/game/meetings.ts",
@@ -1208,7 +1208,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "a436d8a7e353f4ac13ed5c9f7863dc15deded23537cdd92e4494045ccf6a4f01"
+   "sha256": "0d6a646eada6ff59c49fee6f57c149159d02dee6e631311cf91eeb91078d7699"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0a81acfa7ddb073e2bdc92ac891c686f617cc60a1e8a58043a9df36df7ea603f"
+   "sha256": "1f7bf3b66e32afd75c3270bb02b495e71a357fad2d83103433398c6dc276d8cb"
   },
   {
    "path": "src/game/visas.ts",
