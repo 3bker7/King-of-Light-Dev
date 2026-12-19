@@ -163,22 +163,22 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
       : id === 'grand_market'
         ? [`${themeName('grand_market')}: يبيع طعام الرف والخبز ببائع شغال بس، أكبر.`,
            `${STRINGS.footprint[gm.footprint]} — ${gm.cost} ذهب، ${gm.workers} عمال.`,
-           `وحده يرفع أسعار بيعك بالبورصة +${pct(GRAND_MARKET_SELL_BONUS)}%.`]
+           `وحده وهو شغال بطاقمه يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`]
         : [`${themeName('trade_office')}: لا يبيع طعامًا أصلًا.`,
-           `يخفّض أسعار شرائك بالبورصة ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`];
+           `وهو شغال بطاقمه يخفّض شراءك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`];
   const vsBuilding =
     id === 'shop'
       ? [`${themeName('grand_market')} أكبر: ${gm.cost} ذهب، ${gm.workers} عمال، قطعة كاملة.`,
          `هنا: ${shop.cost} ذهب، عامل، نصف قطعة.`,
-         `السوق وحده يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
+         `السوق وهو شغال بطاقمه يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
          `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) متطابقان، لا يتضاعفان.`]
       : id === 'grand_market'
         ? [`${themeName('shop')} أصغر: ${shop.cost} ذهب، عامل، نصف قطعة.`,
            `هنا: ${gm.cost} ذهب، ${gm.workers} عمال، قطعة كاملة.`,
            'المحل لا يرفع أسعار بيعك بالبورصة.',
            `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) متطابقان، لا يتضاعفان.`]
-        : [`${themeName('grand_market')} يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
-           `مكتب التجارة يخفّض شراءك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`,
+        : [`${themeName('grand_market')} شغال بطاقمه يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
+           `مكتب التجارة شغال بطاقمه يخفّض شراءك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`,
            'تبيع أغلى هناك، تشتري أرخص هنا.'];
   const lines = [
     ...self,
@@ -302,11 +302,11 @@ function kingdomEffectsFor(id: ThemeId): string[] {
   switch (id) {
     case 'grand_market':
       return [
-        `يرفع أسعار بيعك بالبورصة +${pct(GRAND_MARKET_SELL_BONUS)}% ما دام قائمًا.`,
+        `يرفع أسعار بيعك بالبورصة +${pct(GRAND_MARKET_SELL_BONUS)}% وهو شغال بطاقمه.`,
       ];
     case 'trade_office':
       return [
-        `يخفّض أسعار شرائك بالبورصة ${pct(TRADE_OFFICE_BUY_DISCOUNT)}% ما دام قائمًا.`,
+        `يخفّض أسعار شرائك بالبورصة ${pct(TRADE_OFFICE_BUY_DISCOUNT)}% وهو شغال بطاقمه.`,
       ];
     case 'school':
       return [

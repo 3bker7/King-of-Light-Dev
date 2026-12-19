@@ -5,7 +5,7 @@ import {
   TRADE_OFFICE_BUY_DISCOUNT,
   TRADED_RESOURCES,
 } from './constants';
-import { hasThemeBuilt } from './people';
+import { getEffectiveBuyPrice, getSellPrice } from './economy';
 import { playerLevelFromState } from './personalGoals';
 import { formatSilverAr } from './silver';
 import type { GameState } from './types';
@@ -62,11 +62,13 @@ export function boursePriceDealSourceView(
     Math.max(0, Math.floor(state.palaceOfPeople.gold)) * 100 +
     Math.max(0, Math.floor(state.palaceOfPeople.silver ?? 0));
   const book = state.bourseReceipts;
-  // V3.553: same working definition as the price engine
-  // (hasThemeBuilt excludes degraded) — a stopped office/market
-  // grants no discount/bonus, so the panel must not claim one.
-  const hasTradeOffice = hasThemeBuilt(state.cubes, 'trade_office');
-  const hasGrandMarket = hasThemeBuilt(state.cubes, 'grand_market');
+  // V3.1317: same working definition as the price engine — a
+  // stopped or unstaffed office/market grants no discount/bonus,
+  // so the panel must not claim one.
+  const hasTradeOffice =
+    getEffectiveBuyPrice(100, state.cubes, state.citizens) < 100;
+  const hasGrandMarket =
+    getSellPrice(100, state.cubes, state.citizens) > getSellPrice(100);
   const degradedTheme = (themeId: string) => state.cubes.some(
     (c) => c.owner === 'player' && c.degraded &&
       (c.themeId === themeId || c.secondThemeId === themeId)
@@ -79,12 +81,12 @@ export function boursePriceDealSourceView(
       ? `سوق المدينة يرفع البيع ${Math.round(GRAND_MARKET_SELL_BONUS * 100)}٪.`
       : degradedTheme('grand_market')
         ? 'سوق المدينة متوقف صيانة — بلا مكافأة.'
-        : `سوق المدينة لو اتبنى: +${Math.round(GRAND_MARKET_SELL_BONUS * 100)}٪ بيع.`,
+        : `سوق المدينة شغال بطاقمه: +${Math.round(GRAND_MARKET_SELL_BONUS * 100)}٪ بيع.`,
     hasTradeOffice
       ? `مكتب التجارة يخفض الشراء ${Math.round(TRADE_OFFICE_BUY_DISCOUNT * 100)}٪.`
       : degradedTheme('trade_office')
         ? 'مكتب التجارة متوقف صيانة — بلا خصم.'
-        : `مكتب التجارة لو اتبنى: -${Math.round(TRADE_OFFICE_BUY_DISCOUNT * 100)}٪ شراء.`,
+        : `مكتب التجارة شغال بطاقمه: -${Math.round(TRADE_OFFICE_BUY_DISCOUNT * 100)}٪ شراء.`,
     `الغلاء دلوقتي ${state.inflationIndex}.`,
     'الصفقة بسعر ما قبلها.',
     'ضغطها يحرك السعر نفس الثانية.',

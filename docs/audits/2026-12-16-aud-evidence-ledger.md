@@ -3476,3 +3476,10 @@ restaurant/shop still raised entertainment score; staffed slot
 now required in breakdown and inspector face. Guard v31316
 4 FAIL before, green after incl. 60 ticks; honest-text green.
 No economy/Firebase/public.
+
+V3.1317 trade bonus needs staff: unstaffed trade office still
+discounted bourse buys and unstaffed grand market still raised
+sell prices; staffed slot now required in price engine, trade
+execution, material routes and bourse/building faces. Guard
+v31317 4 FAIL before, 7/7 after incl. 60 ticks; honest-text
+green. No economy numbers/Firebase/public.

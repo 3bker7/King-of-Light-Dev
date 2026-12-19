@@ -3234,6 +3234,7 @@ export function Inspector({
                     gold={state.gold + (state.treasurySilver ?? 0) / 100}
                     prices={state.prices}
                     cubes={state.cubes}
+                    citizens={state.citizens}
                     showActions
                     onBuyMaterials={onBuyMaterials}
                     onBuildProducer={onBuildProducer}
@@ -3364,6 +3365,7 @@ export function Inspector({
                         gold={state.gold + (state.treasurySilver ?? 0) / 100}
                         prices={state.prices}
                         cubes={state.cubes}
+                        citizens={state.citizens}
                         showActions
                         onBuyMaterials={onBuyMaterials}
                         onBuildProducer={onBuildProducer}

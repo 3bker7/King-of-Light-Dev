@@ -5833,7 +5833,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         action.side,
         action.quantity,
         action.maxQuantityCap,
-        state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100
+        state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100,
+        state.citizens
       );
 
       // V3.392: the partial-fill notice named no resource and
@@ -5873,7 +5874,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         } else if (action.side === 'buy' && getStorageHeadroom(state.cubes, state.warehouse, action.resource) <= 0) {
           zeroReason = `ما اتشراش حاجة — مكان تخزين ${resName0} في المخزن\nالمركزي مليان، ومفيش حاجة اتخصمت.`;
         } else if (action.side === 'buy') {
-          const unitPrice = getEffectiveBuyPrice(state.prices[action.resource], state.cubes);
+          const unitPrice = getEffectiveBuyPrice(state.prices[action.resource], state.cubes, state.citizens);
           zeroReason = `ما اتشراش حاجة — خزينتك ما تكفيش تمن وحدة\nواحدة من ${resName0} (${unitPrice} فضة)،\nومفيش حاجة اتخصمت.`;
         } else {
           zeroReason = `ما تمتش صفقة ${resName0} — ومفيش حاجة اتخصمت ولا اتنقلت.`;
@@ -6094,7 +6095,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       let total = 0;
       for (const [res, qty] of entries) {
-        const unitPrice = getEffectiveBuyPrice(state.prices[res], state.cubes);
+        const unitPrice = getEffectiveBuyPrice(state.prices[res], state.cubes, state.citizens);
         total += unitPrice * qty;
       }
 

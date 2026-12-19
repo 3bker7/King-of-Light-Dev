@@ -78,7 +78,7 @@ export function publishMaterialRequest(
   }
   const unitPriceSilver = Math.max(
     1,
-    Math.round(getEffectiveBuyPrice(state.prices[resource], state.cubes))
+    Math.round(getEffectiveBuyPrice(state.prices[resource], state.cubes, state.citizens))
   );
   const escrowSilver = unitPriceSilver * qty;
   const treasury = treasurySilverTotal(state);

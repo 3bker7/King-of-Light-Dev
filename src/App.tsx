@@ -3747,11 +3747,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const curState = latestStateRef.current;
     let expectedQty = 0;
     if (side === 'buy') {
-      const unitBuy = getEffectiveBuyPrice(curState.prices[resource], curState.cubes);
+      const unitBuy = getEffectiveBuyPrice(curState.prices[resource], curState.cubes, curState.citizens);
       const maxAff = unitBuy > 0 ? Math.floor(((curState.gold * 100) + (curState.treasurySilver ?? 0)) / unitBuy) : 0;
       expectedQty = quantity === 'max' ? maxAff : Math.max(0, Math.min(quantity, maxAff));
     } else {
-      const unitSell = getSellPrice(curState.prices[resource], curState.cubes);
+      const unitSell = getSellPrice(curState.prices[resource], curState.cubes, curState.citizens);
       const inStock = Math.max(0, curState.warehouse[resource] ?? 0);
       const raw = quantity === 'max' ? inStock : Math.max(0, Math.min(quantity, inStock));
       expectedQty = unitSell > 0 ? raw : 0;

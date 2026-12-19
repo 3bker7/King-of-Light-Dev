@@ -19,6 +19,7 @@ import { getEffectiveBuyPrice } from './economy';
 import { STRINGS } from './strings';
 import { formatSilverAr } from './silver';
 import type {
+  Citizen,
   Cube,
   MaterialRequest,
   PriceMap,
@@ -77,6 +78,7 @@ export function materialRequirementsView(input: {
   gold: number;
   prices: PriceMap;
   cubes: Cube[];
+  citizens?: readonly Citizen[];
   materialRequests?: MaterialRequest[];
   alliedCount?: number;
 }): MaterialRequirementsView {
@@ -96,7 +98,7 @@ export function materialRequirementsView(input: {
     .map(([resource, needed]) => {
       const have = warehouse[resource] ?? 0;
       const missing = Math.max(0, needed - have);
-      const unitBuySilver = getEffectiveBuyPrice(prices[resource], cubes);
+      const unitBuySilver = getEffectiveBuyPrice(prices[resource], cubes, input.citizens);
       const open = requests.filter(
         (r) => r.resource === resource && r.status === 'open'
       );

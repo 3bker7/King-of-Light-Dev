@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { materialRequirementsView } from '../game/materialRequirements';
 import { STRINGS } from '../game/strings';
 import type {
+  Citizen,
   Cube,
   MaterialRequest,
   PriceMap,
@@ -19,6 +20,7 @@ interface MaterialRequirementsCardProps {
   gold: number;
   prices: PriceMap;
   cubes: Cube[];
+  citizens?: readonly Citizen[];
   showActions?: boolean;
   /** Developer mode active: the level-2 material gate reads open. */
   isDeveloper?: boolean;
@@ -43,6 +45,7 @@ export function MaterialRequirementsCard({
   gold,
   prices,
   cubes,
+  citizens,
   showActions = false,
   isDeveloper = false,
   onBuyMaterials,
@@ -56,7 +59,7 @@ export function MaterialRequirementsCard({
   const [picked, setPicked] = useState<TradedResourceKey | null>(null);
 
   const view = materialRequirementsView({
-    themeId, level, isDeveloper, warehouse, gold, prices, cubes,
+    themeId, level, isDeveloper, warehouse, gold, prices, cubes, citizens,
     materialRequests, alliedCount,
   });
   const matEntries = view.entries.map(

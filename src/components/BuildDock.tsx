@@ -17,6 +17,7 @@ import { derivedBuildCost } from '../game/pricing';
 import { checkMaterialCosts } from '../game/production';
 import { STRINGS } from '../game/strings';
 import type {
+  Citizen,
   Cube,
   PriceMap,
   ThemeCategory,
@@ -77,7 +78,7 @@ interface BuildDockProps {
   onSelectBridge?: (kind: BridgeKind | null) => void;
   onSearchMenu?: (menuId: SearchMenuId) => void;
   onSearchOffice?: (tab: PalaceOfficeTab) => void;
-  citizens?: ReadonlyArray<{ id: number; name: string }>;
+  citizens?: readonly Citizen[];
   bridges?: ReadonlyArray<Bridge>;
   onSearchCitizen?: (citizenId: number) => void;
   onSearchLand?: (cubeId: number) => void;
@@ -414,6 +415,7 @@ export function BuildDock({
                   gold={gold}
                   prices={prices}
                   cubes={cubes}
+                  citizens={citizens}
                   showActions={isInspectedShort}
                   onBuyMaterials={onBuyMaterials}
                   onBuildProducer={onBuildProducer}

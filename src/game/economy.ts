@@ -15,11 +15,12 @@ import {
   TRADE_OFFICE_BUY_DISCOUNT,
   TRADED_RESOURCES,
 } from './constants';
-import { hasThemeBuilt } from './people';
+import { computeStaffing, makeSlotKey } from './production';
 import { STRINGS } from './strings';
 import { roundToCopperStep, SILVER_PER_GOLD } from './silver';
 import type {
   BourseHistoryMap,
+  Citizen,
   Cube,
   PriceMap,
   PriceMoveSummary,
@@ -40,14 +41,46 @@ import type {
  */
 export const REVERSION_RATE = 0.1;
 
-export function getEffectiveBuyPrice(baseBuyPrice: number, cubes?: Cube[]): number {
-  const hasOffice = cubes ? hasThemeBuilt(cubes, 'trade_office') : false;
+// V3.1317: a trade venue with no staff serves nobody — its price
+// effect is silent until a real crew stands in it (V3.1315 law).
+// Without a citizen list the standing reading stays (legacy callers).
+function hasStaffedTheme(
+  cubes: Cube[] | undefined,
+  themeId: 'trade_office' | 'grand_market',
+  citizens?: readonly Citizen[]
+): boolean {
+  if (!cubes) return false;
+  const staffedSlots = citizens && citizens.length > 0
+    ? computeStaffing(cubes, citizens.length, citizens as Citizen[])
+        .staffedSlots
+    : null;
+  return cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      ((cube.themeId === themeId &&
+        (!staffedSlots || staffedSlots.has(makeSlotKey(cube.id, 0)))) ||
+        (cube.secondThemeId === themeId &&
+          (!staffedSlots || staffedSlots.has(makeSlotKey(cube.id, 1)))))
+  );
+}
+
+export function getEffectiveBuyPrice(
+  baseBuyPrice: number,
+  cubes?: Cube[],
+  citizens?: readonly Citizen[]
+): number {
+  const hasOffice = hasStaffedTheme(cubes, 'trade_office', citizens);
   if (!hasOffice) return roundToCopperStep(baseBuyPrice);
   return Math.max(1, roundToCopperStep(baseBuyPrice * (1 - TRADE_OFFICE_BUY_DISCOUNT)));
 }
 
-export function getSellPrice(buyPrice: number, cubes?: Cube[]): number {
-  const hasGrandMarket = cubes ? hasThemeBuilt(cubes, 'grand_market') : false;
+export function getSellPrice(
+  buyPrice: number,
+  cubes?: Cube[],
+  citizens?: readonly Citizen[]
+): number {
+  const hasGrandMarket = hasStaffedTheme(cubes, 'grand_market', citizens);
   const baseSell = Math.floor(buyPrice * SELL_PRICE_RATIO * 2) / 2;
   if (!hasGrandMarket) return Math.max(0.5, baseSell);
   return Math.max(1, Math.floor(buyPrice * SELL_PRICE_RATIO * (1 + GRAND_MARKET_SELL_BONUS) * 2) / 2);
@@ -552,7 +585,8 @@ export function executeTrade(
   side: 'buy' | 'sell',
   quantity: number | 'max',
   maxQuantityCap?: number,
-  palaceGold?: number
+  palaceGold?: number,
+  citizens?: readonly Citizen[]
 ): TradeResult {
   const nextWarehouse: Warehouse = { ...warehouse };
   const nextBought: TradeVolumeMap = { ...dailyBought };
@@ -567,7 +601,7 @@ export function executeTrade(
     : Infinity;
 
   if (side === 'buy') {
-    const unitPrice = getEffectiveBuyPrice(prices[resource], cubes);
+    const unitPrice = getEffectiveBuyPrice(prices[resource], cubes, citizens);
     const maxAffordable = unitPrice > 0 ? Math.floor((gold * SILVER_PER_GOLD) / unitPrice) : 0;
     const rawQty =
       quantity === 'max'
@@ -618,7 +652,7 @@ export function executeTrade(
   }
 
   // Sell — settled against Palace of the People fund (capped by floor(palaceGold / unitSellPrice))
-  const unitSellPrice = getSellPrice(prices[resource], cubes);
+  const unitSellPrice = getSellPrice(prices[resource], cubes, citizens);
   const inStock = Math.max(0, Math.floor(warehouse[resource] ?? 0));
   const rawQty =
     quantity === 'max'

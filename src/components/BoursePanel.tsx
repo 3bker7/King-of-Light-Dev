@@ -383,10 +383,11 @@ export function BoursePanel({
         {TRADED_RESOURCES.map((resource) => {
           const buyPrice = getEffectiveBuyPrice(
             state.prices[resource],
-            state.cubes
+            state.cubes,
+            state.citizens
           );
           const prevPrice = state.previousPrices[resource] ?? state.prices[resource];
-          const sellPrice = getSellPrice(state.prices[resource], state.cubes);
+          const sellPrice = getSellPrice(state.prices[resource], state.cubes, state.citizens);
           const stock = state.warehouse[resource];
           const diff = state.prices[resource] - prevPrice;
           const pct = prevPrice > 0 ? Math.round((diff / prevPrice) * 100) : 0;
