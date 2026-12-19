@@ -204,7 +204,7 @@ export function IntroCardBlock({
           <button
             type="button"
             onClick={dismissIntro}
-            className="px-3 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+            className="min-h-11 px-3 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
           >
             فهمت
           </button>
@@ -422,7 +422,7 @@ function PossessionsPanel({
               type="button"
               disabled={!onGoToStore}
               onClick={onGoToStore}
-              className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
             >
               الحصول عليها من متجر الماس بجانب القصر —{' '}
               {getPackagePriceLabelAr(THEME_PACKAGES[pkgId])}
@@ -1013,7 +1013,7 @@ export function PalaceOfficesOverlay({
                   <button
                     type="button"
                     onClick={onBuildHouseFromFax}
-                    className="w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                    className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Hammer className="w-3.5 h-3.5 text-[#F2CA6B]" />
                     <span>جهّز بيتًا</span>

@@ -249,6 +249,7 @@ export const CURATED = [
   'tests/v31107-away-summary-fps-graphics-test.ts',
   'tests/v31108-touch-targets-test.ts',
   'tests/v31109-touch-targets-test.ts',
+  'tests/v31110-touch-targets-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',

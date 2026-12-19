@@ -426,7 +426,7 @@ function IntroCardBlock({
           <button
             type="button"
             onClick={dismissIntro}
-            className="px-3 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+            className="min-h-11 px-3 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
           >
             فهمت
           </button>
@@ -1411,7 +1411,7 @@ export function AdvisorOverlay({
                         <button
                           type="button"
                           onClick={submitCustomWage}
-                          className="py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                          className="min-h-11 py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
                         >
                           تثبيت الحد
                         </button>

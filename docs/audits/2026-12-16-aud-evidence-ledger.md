@@ -2221,3 +2221,5 @@ V3.1107 (away summary + FPS truth + night colour): owner phone — away window b
 V3.1108 (remaining touch targets): advisor help 24px->44px, build-dock close 28px->40px (both layouts), designs-store preview/activate and embassy dissolve buttons ->44px. Guard v31108 5 fail before, 6/6 after incl. 60 ticks; honest-text/v31107 green. Build green V3.1108, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
 
 V3.1109 (fax/palace/market touch targets): advisor fax read/dismiss, palace bank/advisor rows, market clear-seller-filter ->44px. Guard v31109 4 fail before, 5/5 after incl. 60 ticks; honest-text/v31108 green. Build green V3.1109, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
+
+V3.1110 (advisor/palace action touch targets): advisor intro dismiss and wage-fix, palace intro dismiss, store-go and prepare-house buttons ->44px. Guard v31110 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1110, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
