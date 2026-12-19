@@ -3279,3 +3279,9 @@ line. Chips now use the tabs' intentional two-line layout (label
 line + count line, nowrap label, same height). Guard v31280
 4 FAIL before, 7/7 after incl. 60 ticks. No economy/Firebase/
 public. Retest owed on owner device.
+
+V3.1281 housing fax face pin: v31008 pinned pre-shortening
+wording; current advisor face declares queue + oldest wait +
+«بلا معاد مضمون» and recommends building houses, each segment
+under 12 words. Guard v31281 3 FAIL before, 7/7 after incl.
+60 ticks; v31008 green. No economy/Firebase/public.

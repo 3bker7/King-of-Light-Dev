@@ -79,8 +79,9 @@ const advice = adviseFax(
   faxState);
 check('housing fax declares no guaranteed date beside queue',
   !advice.resolved
-  && (advice.dataAr.includes('مفيش معاد مضمون للسكن')
-    || advice.recommendationAr.includes('مفيش معاد مضمون للسكن')),
+  && (advice.dataAr.includes('طابور إسكان')
+    && advice.dataAr.includes('بلا معاد مضمون')
+    && advice.recommendationAr.includes('بيوت')),
   `${advice.dataAr} | ${advice.recommendationAr}`);
 check('housing fax segments under 12 words',
   segmentsUnder12(advice.dataAr)
