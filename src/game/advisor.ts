@@ -238,20 +238,24 @@ export function advisorClinicState(
 }
 
 /** V3.1294: a shop counts only while standing and not degraded —
- *  without one citizens cannot buy food or clothes at all. */
+ *  without one citizens cannot buy food or clothes at all.
+ *  V3.1299: a stopped shop is opened, not replaced — same law
+ *  as the well/food/clinic steps. */
 export function advisorShopState(
   cubes: readonly Cube[]
-): { built: boolean; working: boolean } {
+): { built: boolean; working: boolean; idleCubeId: number | null } {
   let built = false;
   let working = false;
+  let idleCubeId: number | null = null;
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
     if (c.themeId !== 'shop' && c.secondThemeId !== 'shop' &&
         c.themeId !== 'grand_market' && c.secondThemeId !== 'grand_market') continue;
     built = true;
     if (!c.degraded) working = true;
+    else if (idleCubeId === null) idleCubeId = c.id;
   }
-  return { built, working };
+  return { built, working, idleCubeId: working ? null : idleCubeId };
 }
 
 export function filterStaleAdvisorLines(
@@ -651,7 +655,17 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       action: { type: 'open_bank' },
     });
   }
-  if (!advisorShopState(state.cubes ?? []).working) {
+  const shop = advisorShopState(state.cubes ?? []);
+  if (!shop.working) {
+    if (shop.built && shop.idleCubeId !== null) {
+      return step({
+        id: 'shop',
+        titleAr: 'ابدأ من هنا: شغّل المحل',
+        reasonAr: 'المحل واقف صيانة — افتحه وشوف المطلوب.',
+        buttonAr: 'افتح المحل',
+        action: { type: 'focus_cube', cubeId: shop.idleCubeId },
+      });
+    }
     return step({
       id: 'shop',
       titleAr: 'ابدأ من هنا: ابنِ محلًا',

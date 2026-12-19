@@ -439,6 +439,7 @@ export const CURATED = [
   'tests/v31296-mosque-pray-animation-test.ts',
   'tests/v31297-advisor-arrears-step-test.ts',
   'tests/v31298-advisor-well-step-test.ts',
+  'tests/v31299-advisor-shop-step-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

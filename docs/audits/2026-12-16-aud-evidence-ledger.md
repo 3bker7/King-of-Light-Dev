@@ -3379,3 +3379,8 @@ V3.1298 advisor well step: degraded well with low water said
 build a new well; now opens the stopped well first, same law
 as food/clinic. Guard v31298 4 FAIL before, 9/9 after incl.
 60 ticks; honest-text 36/36. No economy/Firebase/public.
+
+V3.1299 advisor shop step: degraded shop said build a new shop;
+now opens the stopped shop first, same law as well/food/clinic.
+Guard v31299 4 FAIL before, green after incl. 60 ticks;
+honest-text green. No economy/Firebase/public.
