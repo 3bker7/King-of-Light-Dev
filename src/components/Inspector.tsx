@@ -2326,7 +2326,7 @@ export function Inspector({
                                   );
                                   setRejectReasonFor(null);
                                 }}
-                                className="py-1.5 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
+                                className="min-h-11 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
                               >
                                 {reason.labelAr}
                               </button>
@@ -2335,7 +2335,7 @@ export function Inspector({
                           <button
                             type="button"
                             onClick={() => setRejectReasonFor(null)}
-                            className="w-full py-1 px-2 rounded-lg text-[#8A7759] hover:text-[#5C4B32] text-[11px] font-extrabold transition-colors"
+                            className="w-full min-h-11 px-2 rounded-lg text-[#8A7759] hover:text-[#5C4B32] text-[11px] font-extrabold transition-colors"
                           >
                             تراجع
                           </button>
@@ -2346,7 +2346,7 @@ export function Inspector({
                             type="button"
                             disabled={approveBlocked}
                             onClick={() => onResolveLandRequest(req.id, true)}
-                            className="py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
                           >
                             {row.financingGold > 0
                               ? 'قبول بقرض حسن من الخزينة'
@@ -2355,7 +2355,7 @@ export function Inspector({
                           <button
                             type="button"
                             onClick={() => setRejectReasonFor(req.id)}
-                            className="py-1.5 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
                           >
                             رفض
                           </button>
