@@ -516,13 +516,20 @@ export function advisorClothingShopState(
 export function advisorEntertainmentState(
   cubes: readonly Cube[],
   citizens: Citizen[],
-  population: number
-): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  population: number,
+  stores?: Record<string, { meal?: number; drink?: number } | undefined>
+): {
+  built: boolean; working: boolean; degraded: boolean;
+  idleCubeId: number | null;
+  emptyVenue: { cubeId: number; themeId: 'cafe' | 'restaurant' } | null;
+} {
   const staffing = computeStaffing(cubes as Cube[], population, citizens);
   let built = false;
   let working = false;
   let idleDegraded = false;
   let idleCubeId: number | null = null;
+  const stockedTypes = new Set<string>();
+  const emptyVenues: { cubeId: number; themeId: 'cafe' | 'restaurant' }[] = [];
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
@@ -537,6 +544,18 @@ export function advisorEntertainmentState(
         }
       } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
         working = true;
+        // V3.1337: a staffed cafe/restaurant with an empty
+        // kitchen serves nobody (spending.ts venueStock: a paid
+        // visit consumes one real drink/meal) — named and
+        // opened, same law as the empty shop (V3.1327). A
+        // stocked venue of the same type serves, so it silences
+        // its empty twin; unknown stores stay unknown.
+        if (stores && themeId !== 'theater') {
+          const store = stores[makeSlotKey(c.id, slot)];
+          const units = themeId === 'cafe' ? store?.drink : store?.meal;
+          if ((units ?? 0) > 0) stockedTypes.add(themeId);
+          else emptyVenues.push({ cubeId: c.id, themeId });
+        }
       } else if (idleCubeId === null) {
         idleCubeId = c.id;
       }
@@ -550,6 +569,7 @@ export function advisorEntertainmentState(
     working,
     degraded: idleDegraded,
     idleCubeId,
+    emptyVenue: emptyVenues.find((v) => !stockedTypes.has(v.themeId)) ?? null,
   };
 }
 
@@ -1344,6 +1364,24 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         : 'مفيش ترفيه للناس — المسرح يرفع رضاهم.',
       buttonAr: 'جهّز مسرحًا',
       action: { type: 'arm_theme', themeId: 'theater' },
+    });
+  }
+  // V3.1337: score reads enough only because an empty kitchen
+  // still counts its bonus — name filling that venue instead
+  // of silence to goals.
+  const emptyVenue = advisorEntertainmentState(
+    state.cubes ?? [], citizens, population, state.chains?.stores,
+  ).emptyVenue;
+  if (emptyVenue !== null) {
+    const isCafe = emptyVenue.themeId === 'cafe';
+    return step({
+      id: 'entertainment',
+      titleAr: isCafe ? 'ابدأ من هنا: املأ المقهى' : 'ابدأ من هنا: املأ المطعم',
+      reasonAr: isCafe
+        ? 'المقهى فاضي — افتحه وشوف مخزونه.'
+        : 'المطعم فاضي — افتحه وشوف مخزونه.',
+      buttonAr: isCafe ? 'افتح المقهى' : 'افتح المطعم',
+      action: { type: 'focus_cube', cubeId: emptyVenue.cubeId },
     });
   }
   return goalsStep;

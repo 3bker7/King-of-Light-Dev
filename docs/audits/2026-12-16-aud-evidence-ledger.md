@@ -3669,3 +3669,15 @@ stays a search key so nobody who learned it gets lost. Guard
 v31336 8 FAIL before, green after incl. 60 ticks; honest-text
 green; old name pins updated (exact-version pins in v31045/
 v3879 etc. pre-existing). No economy/Firebase/public.
+
+V3.1337 advisor names the empty venue: a staffed cafe/restaurant
+with an empty kitchen serves nobody (spending.ts venueStock: a
+paid visit consumes one real drink/meal), yet its entertainment
+bonus can lift the score to enough — mosque +30, shop +15 and an
+empty restaurant +15 read exactly 60 — and the advisor fell
+silent to goals. Now a staffed empty cafe/restaurant with no
+stocked twin is named and opened («المطعم فاضي» / «المقهى
+فاضي»), stocked venues stay silent, and the theater step keeps
+priority under 60. Guard v31337 2 content FAIL before, 9/9 after
+incl. 60 ticks; honest-text 36/36, v31323/v31335/v31330 and
+advisor-daily green. No economy/Firebase/public.
