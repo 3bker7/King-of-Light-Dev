@@ -675,15 +675,14 @@ export function AdvisorOverlay({
         className="game-panel w-full max-w-[580px] max-h-[86dvh] flex flex-col overflow-hidden"
       >
         {/* Header — game hero (V3.1080) */}
-        <div data-ui="advisor-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">
+        <div data-ui="advisor-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2 shrink-0 panel-pinned-header">
           <div className="flex items-center gap-2.5 text-white">
             <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow">
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-base font-black">المستشار الملكي</h2>
-              <p className="text-xs font-bold text-[#F2CA6B]">اقتراح سريع لخطوتك الجاية في اللعب</p>
-              <p className="text-xs font-bold text-white/80 tabular-nums-latin">
+              <p className="text-xs font-bold text-[#F2CA6B] tabular-nums-latin">
                 الشهر {state.totalMonths} · يوم {state.day} · الخزنة {state.gold} ذهب
               </p>
             </div>
@@ -764,11 +763,11 @@ export function AdvisorOverlay({
               </div>
             );
           })()}
-          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-xs">
-            <div className="text-[#4F3F2B] font-bold">مرتب المستشار 5 ذهب — ينبّه ويجهّز، لا يصرف.</div>
+          <div className="flex items-center gap-2 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2 text-xs">
+            <div className="flex-1 text-[#4F3F2B] font-bold">مرتب المستشار 5 ذهب — ينبّه ويجهّز، لا يصرف.</div>
             <button type="button" onClick={() => onSetAdvisorHelp?.(!state.advisorHelp?.enabled)}
-              className="w-full min-h-11 px-3 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black transition-colors">
-              {state.advisorHelp?.enabled ? 'وقف مساعدة المستشار' : 'شغّل مساعدة المستشار'}
+              className="min-h-11 shrink-0 px-3 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black transition-colors">
+              {state.advisorHelp?.enabled ? 'وقف المساعدة' : 'شغّل المساعدة'}
             </button>
           </div>
           <details className="rounded-lg bg-[#F7EED8] border border-[#DFC996] px-2.5 py-1">

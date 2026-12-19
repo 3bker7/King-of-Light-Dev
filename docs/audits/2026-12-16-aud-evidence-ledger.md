@@ -3340,3 +3340,9 @@ as statues. Play pose hops/reaches/steps; rest pose shifts weight
 and breathes; shop/talk keep precedence. Guard v31291 8 FAIL
 before, 11/11 after incl. 60 ticks; honest-text 36/36.
 No economy/Firebase/public. Retest owed on owner device.
+
+V3.1292 advisor compact head: hero slogan line removed, month/
+day/gold one meta line, salary text and help toggle share one
+row with 44px target. First step stays first, kingdom state
+stays folded. Guard v31292 6 FAIL before, 9/9 after incl.
+60 ticks; honest-text 36/36. No economy/Firebase/public.
