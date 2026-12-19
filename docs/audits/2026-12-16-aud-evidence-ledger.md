@@ -2335,3 +2335,9 @@ mode and overlay-toggle buttons ~28px ->44px. Guard v31128 4 fail
 before, 5/5 after incl. 60 ticks; honest-text green. Build green
 V3.1128, manifest 422 digest cf9605d4. No economy/Firebase/public
 change. Retest owed.
+
+V3.1129 (world-map return touch): return-to-my-kingdom button
+32x32 ->44x44 like its zoom neighbours. Guard v31129 2 fail
+before, 5/5 after incl. 60 ticks; honest-text green. Build
+green V3.1129, manifest 422 digest 90ba20fc. No economy/
+Firebase/public change. Retest owed.

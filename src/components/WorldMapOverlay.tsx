@@ -550,7 +550,7 @@ export function WorldMapOverlay({
               }}
               title="العودة لمملكتي"
               aria-label="العودة لمملكتي"
-              className="w-8 h-8 rounded-lg bg-[#14524A] text-white hover:bg-[#1B685E] flex items-center justify-center shadow-sm"
+              className="w-11 h-11 rounded-lg bg-[#14524A] text-white hover:bg-[#1B685E] flex items-center justify-center shadow-sm"
             >
               <MapPin className="w-4 h-4 text-[#F2CA6B]" />
             </button>
