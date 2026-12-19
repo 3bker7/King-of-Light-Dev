@@ -390,7 +390,7 @@ export function EmbassyOverlay({
                           type="button"
                           disabled={busy}
                           onClick={() => onDissolve(ag.id)}
-                          className="px-2.5 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-[11px] font-extrabold transition-colors disabled:opacity-40"
+                          className="min-h-11 px-2.5 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-[11px] font-extrabold transition-colors disabled:opacity-40"
                         >
                           حلّ السفارة (عند الشهر التالي)
                         </button>

@@ -1,6 +1,6 @@
 {
- "version": "V3.1107",
- "digest": "1e21782f342c4e9895570366eea534cc446f4fa9732310833d99f1aabc46fed5",
+ "version": "V3.1108",
+ "digest": "72a514794c77190811a7946f6a47cc6e33603878a99a7850241284a85cb81419",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "29ba3d169668b2b6bf5b5d252791fb679708ff680cb246f0752d49c970d5dd3a"
+   "sha256": "84b238984cf7cf55a191191294dfaaea79cbe641deae786cc909bf53d84f4eee"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "2578b1660c548369626179247663548d186b85372fa880cc0d9605fc4c859fec"
+   "sha256": "a1f2c3468768232570fc159f62936498153138db7f6674faa6e7651dc6fc21f5"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -536,7 +536,7 @@
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
-   "sha256": "1d2d250b6267f3de854c208321f3bbf5900b48c605f820566805099e06866e00"
+   "sha256": "3508f1c5fc23534587e06d215e92ed44a4aa93eaadbf18f2c21bfee29c3c8e06"
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "996c11d3427b95040174aa5e5c97bb353ba6fe426403572487a1d41e3b280dd5"
+   "sha256": "78af07938d4702cc4ea4aeff06ff675d74b7cd38cb709f5fd872101396e1d5f7"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d5b992c3456383c877dd3bcde881ea49065fee68fa4306e233ca5baed4efb3d8"
+   "sha256": "442d3f3a764c930b5c9675f8260741c2015410ec3ad50c4c40889099e50a3a4b"
   },
   {
    "path": "src/game/visas.ts",

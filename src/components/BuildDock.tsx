@@ -639,7 +639,7 @@ export function BuildDock({
               type="button"
               onClick={() => onToggleCategory(null)}
               aria-label={STRINGS.modals.close}
-              className="w-7 h-7 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+              className="w-10 h-10 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -669,7 +669,7 @@ export function BuildDock({
                 type="button"
                 onClick={() => onToggleCategory(null)}
                 aria-label={STRINGS.modals.close}
-                className="w-7 h-7 rounded-lg bg-[#E7D5AE]/60 text-[#2B2118] flex items-center justify-center"
+                className="w-10 h-10 rounded-lg bg-[#E7D5AE]/60 text-[#2B2118] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>

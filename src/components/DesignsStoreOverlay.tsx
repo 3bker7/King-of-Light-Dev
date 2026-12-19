@@ -152,7 +152,7 @@ function DesignCard({
                   buildPiecePreviewSelection(selection, themeId, packageId)
                 )
           }
-          className="px-2 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors"
+          className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors"
         >
           {isPiecePreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
         </button>
@@ -161,7 +161,7 @@ function DesignCard({
             type="button"
             disabled={!onSetBuildingVariant}
             onClick={() => onSetBuildingVariant?.(themeId, packageId)}
-            className="px-2 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[10px] font-extrabold transition-colors"
+            className="min-h-11 px-3 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[10px] font-extrabold transition-colors"
           >
             تفعيل على هذا المبنى
           </button>
@@ -475,7 +475,7 @@ export function DesignsStoreOverlay({
                             )
                           )
                     }
-                    className="px-2 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors"
+                    className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors"
                   >
                     {selectedPreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
                   </button>

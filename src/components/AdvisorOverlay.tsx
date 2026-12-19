@@ -412,7 +412,7 @@ function IntroCardBlock({
         type="button"
         onClick={() => setIntroOpen(true)}
         aria-label={replayLabel}
-        className="w-6 h-6 rounded-full bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#8A5F12] flex items-center justify-center transition-colors shrink-0"
+        className="w-11 h-11 rounded-full bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#8A5F12] flex items-center justify-center transition-colors shrink-0"
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
