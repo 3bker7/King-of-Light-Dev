@@ -333,7 +333,7 @@ export function CitizenCard({
         <button
           type="button"
           onClick={() => onSelectCitizen(m.citizenId)}
-          className="font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4 hover:text-[#1B685E] transition-colors"
+          className="min-h-11 inline-flex items-center font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4 hover:text-[#1B685E] transition-colors"
         >
           {m.name}
           {m.ageYears !== null ? ` · ${m.ageYears} سنة` : ''}
@@ -454,7 +454,7 @@ export function CitizenCard({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-[#FBF3DF] flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-[#FBF3DF] flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -842,7 +842,7 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setWardrobeHelpOpen((v) => !v)}
-                      className="w-5 h-5 rounded-full border border-[#5B2A63] text-[#5B2A63] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#5B2A63] text-[#5B2A63] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
@@ -894,7 +894,7 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setClassHelpOpen((v) => !v)}
-                      className="w-5 h-5 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
@@ -934,7 +934,7 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setHealthHelpOpen((v) => !v)}
-                      className="w-5 h-5 rounded-full border border-[#B03A2E] text-[#B03A2E] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#B03A2E] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#B03A2E] text-[#B03A2E] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#B03A2E] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
@@ -980,7 +980,7 @@ export function CitizenCard({
                     type="button"
                     aria-label="ما هذا؟"
                     onClick={() => setInheritanceHelpOpen((v) => !v)}
-                    className="w-5 h-5 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
+                    className="min-h-11 min-w-11 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                   >
                     ؟
                   </button>
@@ -1038,7 +1038,7 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setDriveHelpOpen((v) => !v)}
-                      className="w-5 h-5 rounded-full border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
                     >
                       ؟
                     </button>
@@ -1079,7 +1079,7 @@ export function CitizenCard({
                       type="button"
                       aria-label="ما هذا؟"
                       onClick={() => setFamilyHelpOpen((v) => !v)}
-                      className="w-5 h-5 rounded-full border border-[#A83A5C] text-[#A83A5C] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#A83A5C] hover:text-white transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-[#A83A5C] text-[#A83A5C] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#A83A5C] hover:text-white transition-colors"
                     >
                       ؟
                     </button>

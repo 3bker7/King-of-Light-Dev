@@ -2396,3 +2396,9 @@ banner buttons ->44px. Guard v31138 fail before, green
 after incl. 60 ticks; honest-text green. Build green
 V3.1138, manifest 422. No economy/Firebase/public change.
 Retest owed.
+
+V3.1139 (citizen-card touch): close/info/link buttons
+->44px. Guard v31139 fail before, green after incl.
+60 ticks; honest-text green. Build green V3.1139,
+manifest 422. No economy/Firebase/public change.
+Retest owed.
