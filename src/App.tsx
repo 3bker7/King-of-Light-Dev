@@ -939,7 +939,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // tracker above still registers it as the return destination;
   // the pill itself hides while a full panel is open.
   const closeFullPanelByKind = (kind: FullPanelKind) => {
-    if (kind === 'designs') {
+    if (kind === 'palace') {
+      // V3.1064: palace is owned like every full panel — closing
+      // it clears the summary card and a selected palace cube,
+      // never another selected building.
+      setKingdomCardOpen(false);
+      setSelectedCubeId((prev) =>
+        prev !== null &&
+        state.cubes.find((c) => c.id === prev)?.themeId === 'palace'
+          ? null
+          : prev);
+    } else if (kind === 'designs') {
       // Leaving the store ends any preview (it lives only there).
       setVisualPreview(null);
       setDesignsStoreOpen(false);
@@ -4762,6 +4772,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         searchOpen: searchPanelOpen,
         officeTab: openOfficeTab,
         palaceOpen: palacePanelOpen,
+        citizenOpen: citizenInfo !== null,
       }) &&
         lastPanel && (
           <button

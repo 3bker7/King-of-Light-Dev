@@ -48,6 +48,7 @@ export interface PanelOpenState {
   searchQuery?: string;
   officeTab?: PalaceOfficeTab | null;
   palaceOpen?: boolean;
+  citizenOpen?: boolean;
 }
 
 /**
@@ -160,26 +161,32 @@ export function lastPanelLabelAr(panel: LastPanel): string {
  * visible one, and the «ارجع» pill (z-130) covered the
  * bottom-left of full panels on a 390x844 phone. Full panels
  * are the fixed full-screen overlays below; scene panels
- * (objectives, provinces, build sheet, palace card) are not
- * full panels and keep their desktop behaviour. The order is
+ * (objectives, provinces, build sheet) are not full panels and
+ * keep their desktop behaviour. V3.1064 Instinct live: the
+ * palace card was excluded too, so opening the palace over the
+ * designs store (crown rail z-60 above the store z-50) opened
+ * it hidden underneath and it never took ownership — palace
+ * joins the owner at the bottom of the order, as the scene
+ * card under every z-50 overlay. The order is
  * the real render order, bottom to top: every z-50 overlay in
  * App DOM order, then search (z-70), then hud and offices
  * (z-90, offices later in the DOM). The last open entry is the
  * panel the player actually sees.
  */
 export type FullPanelKind =
-  | 'designs' | 'bank' | 'advisor' | 'shared' | 'market'
+  | 'palace' | 'designs' | 'bank' | 'advisor' | 'shared' | 'market'
   | 'embassy' | 'worldmap' | 'bourse' | 'settings'
   | 'notifications' | 'stock' | 'search' | 'hud' | 'office';
 
 export const FULL_PANEL_ORDER: FullPanelKind[] = [
-  'designs', 'bank', 'advisor', 'shared', 'market', 'embassy',
+  'palace', 'designs', 'bank', 'advisor', 'shared', 'market', 'embassy',
   'worldmap', 'bourse', 'settings', 'notifications', 'stock',
   'search', 'hud', 'office',
 ];
 
 function fullPanelIsOpen(state: PanelOpenState, kind: FullPanelKind): boolean {
   switch (kind) {
+    case 'palace': return Boolean(state.palaceOpen);
     case 'designs': return Boolean(state.designsOpen);
     case 'bank': return Boolean(state.bankOpen);
     case 'advisor': return Boolean(state.advisorOpen);
@@ -216,6 +223,7 @@ export function closeFullPanel(
   kind: FullPanelKind,
 ): PanelOpenState {
   switch (kind) {
+    case 'palace': return { ...state, palaceOpen: false };
     case 'designs': return { ...state, designsOpen: false };
     case 'bank': return { ...state, bankOpen: false };
     case 'advisor': return { ...state, advisorOpen: false };
@@ -267,6 +275,9 @@ export function sideReturnVisible(
   open: PanelOpenState,
 ): boolean {
   if (!panel) return false;
+  // V3.1064 Instinct: the pill stayed over an open citizen card
+  // and covered its content — hide while that card is open too.
+  if (open.citizenOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;
