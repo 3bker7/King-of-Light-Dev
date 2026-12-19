@@ -83,7 +83,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
       else ctx.lineTo(x, y + wave);
     }
     ctx.strokeStyle =
-      y % 32 === 0 ? 'rgba(138, 120, 92, 0.22)' : 'rgba(255, 250, 238, 0.18)';
+      y % 32 === 0 ? 'rgba(138, 120, 92, 0.13)' : 'rgba(255, 250, 238, 0.11)';
     ctx.stroke();
   }
 
@@ -135,7 +135,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(8, 8); // V1.6: coarse detail visible live (28x shrank it below screen res)
+  tex.repeat.set(11, 11); // V1.6: coarse detail visible live (28x shrank it below screen res)
   tex.anisotropy = Math.min(16, maxAnisotropy); // terrain: most oblique, largest screen area
   tex.needsUpdate = true;
   return tex;
@@ -353,7 +353,7 @@ export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTextur
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(8, 8); // V1.6: bump aligned with colour detail
+  tex.repeat.set(11, 11); // V1.6: bump aligned with colour detail
   tex.anisotropy = Math.min(16, maxAnisotropy); // terrain: most oblique, largest screen area
   tex.needsUpdate = true;
   return tex;

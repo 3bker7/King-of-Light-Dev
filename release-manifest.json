@@ -1,6 +1,6 @@
 {
  "version": "V3.1251",
- "digest": "00af4c48d9e05a5b7eb6ff23a553210dde157d5b3b5899d4f080312142405361",
+ "digest": "e06a92be97ef60f4abaa8a7f72a942f71e0f2c3cb7f7749b14709297200d02b2",
  "files": [
   {
    "path": "index.html",
@@ -940,7 +940,7 @@
   },
   {
    "path": "src/game/health.ts",
-   "sha256": "bb4120087b8e6f560e75c6db3cfed8a7c3d89063c97bcacb3a53c8cf50299827"
+   "sha256": "6d81d5a0a721059a202649abf242852b456175083ef398a2f5f427fb2c9dc845"
   },
   {
    "path": "src/game/hotelView.ts",
@@ -1628,7 +1628,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "7c2a34d1091dd929f5675f5d58c846c40729363ee05872477b462bc86005f0f3"
+   "sha256": "90dc90c4b8a210a150d443e84d510986f2af6d8bd572e88f746d7c6d7de7e698"
   },
   {
    "path": "src/world3d/placementCamera.ts",
@@ -1648,7 +1648,7 @@
   },
   {
    "path": "src/world3d/skyCycle.ts",
-   "sha256": "602f8d6651bbb9451442a09f631766a022b8f124e10cfebc5f233d6f9b8c4466"
+   "sha256": "1ac3ecc74fd2e604d18c5e7854d7e4f95d4574fd8cdbddf85a7c0a714a0c67a9"
   },
   {
    "path": "src/world3d/softwareGl.ts",
@@ -1668,11 +1668,11 @@
   },
   {
    "path": "src/world3d/textures.ts",
-   "sha256": "d100157e6a0434bb39ba77a691946d9f5d5a26975d5d88929b5f1daf7ab46a7a"
+   "sha256": "10c7c7ea88fc55501c3cf6b0d78798a557e35597ddb48ff495911ad18665f2da"
   },
   {
    "path": "src/world3d/transportVisuals.ts",
-   "sha256": "8f1957974c2e033bce464c55c050be38c7403cf4979502b91856ca05a6b79621"
+   "sha256": "a158e7d8dcd7245711069098c238c0b4a2e696aa95e5899437de5639ddc9af89"
   },
   {
    "path": "src/world3d/visualRng.ts",

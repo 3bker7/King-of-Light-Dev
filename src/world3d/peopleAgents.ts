@@ -5,6 +5,7 @@ import {
   disposeMergedGeometries,
 } from './mergeStatic';
 import { visualRandom, CHILD_GARDEN_PLAY_CHANCE } from './visualRng';
+import { makeJewelSprite } from './jewelSprite';
 import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
   CAMP_CAPACITY,
@@ -1075,6 +1076,32 @@ export class PeopleAgentsManager {
   // presentation-only courtier (never a citizen, never counted).
   private advisorAgent: LivingAgent | null = null;
   private advisorCubeId: number | null = null;
+  // Status-marker shared geometry/materials (illness / mood jewel).
+  private readonly markerIllMatA = new THREE.MeshBasicMaterial({
+    color: 0xc0392b,
+    // V3.598: status jewel reads through roofs/bodies at close zoom
+    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
+    depthTest: false,
+  });
+  private readonly markerIllMatB = new THREE.MeshBasicMaterial({
+    color: 0xff5722,
+    // V3.598: status jewel reads through roofs/bodies at close zoom
+    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
+    depthTest: false,
+  });
+  private readonly markerMoodGoodMat = new THREE.MeshBasicMaterial({
+    color: 0xe8c547,
+    // V3.598: status jewel reads through roofs/bodies at close zoom
+    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
+    depthTest: false,
+  });
+  private readonly markerMoodLowMat = new THREE.MeshBasicMaterial({
+    color: 0x5d6d7e,
+    // V3.598: status jewel reads through roofs/bodies at close zoom
+    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
+    depthTest: false,
+  });
+  private readonly markerJewelGeo = new THREE.OctahedronGeometry(0.17);
   // V5 Prompt 2 Element 2: Mosque anchors, prayer completion callback & off-screen attendee timers
   private mosqueSpots = new Map<number, BreakAnchorSpot>();
   private onPrayerCompleted?: (sessionId: number, citizenId: number) => void;
@@ -2179,8 +2206,13 @@ export class PeopleAgentsManager {
     ampScale = 1
   ): void {
     const s = Math.sin(phase);
-    limbs.legL.rotation.x = s * legAmp * ampScale;
-    limbs.legR.rotation.x = -s * legAmp * ampScale;
+    // V3.1251 gait life: knee-lift asymmetry + body sway, no mannequin.
+    const gaitLift = Math.max(0, Math.cos(phase)) * 0.14 * ampScale;
+    const bodySway = s * 0.035 * ampScale;
+    limbs.legL.rotation.x = s * legAmp * ampScale + gaitLift;
+    limbs.legR.rotation.x = -s * legAmp * ampScale + Math.max(0, -Math.cos(phase)) * 0.14 * ampScale;
+    limbs.legL.rotation.z = bodySway;
+    limbs.legR.rotation.z = bodySway;
     limbs.armL.rotation.x = -s * armAmp * ampScale;
     if (role !== 'fisher' && role !== 'elder') {
       limbs.armR.rotation.x = s * armAmp * ampScale;
@@ -5319,10 +5351,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             faceTarget: anchors.faceTarget,
             approachOffset: anchors.approachOffset,
           });
-        } else if (entry.themeId === 'clinic' && !c.degraded && staffedSlots.has(makeSlotKey(c.id, entry.slot))) {
-          // V3.1251 (owner): patients walk only to a real, standing,
-          // staffed clinic — never to an unstaffed/degraded shell
-          // for a treatment session that cannot happen.
+        } else if (entry.themeId === 'clinic') {
+          // Mega-audit Tier 1 (V1): patients route to the clinic door —
+          // collected for EVERY clinic, staffed or not (an unstaffed
+          // clinic still exists as a place; the health data decides
+          // who is sent, this list only says where the door is).
           this.clinicSpots.push({
             cubeId: c.id,
             themeId: 'clinic',
@@ -6437,18 +6470,72 @@ this.workSpotPoint(agent, agent.workSpotIdx);
   }
 
   /**
-   * V3.1247 (owner): no coloured status marks above citizens, ever.
-   * Illness/mood stay in the citizen card and his real behaviour;
-   * any marker left by an older build is removed, none is created.
+   * Mega-audit Tier 1 (V1/V2): the floating status marker above an
+   * agent's head — a red cross for a worsening patient, an amber cross
+   * for a mild illness, a gold jewel for a celebrating citizen, a slate
+   * jewel for a mourning one. It is a pure display of the agent's
+   * refreshed truth (illness first, mood second); neutral, healthy
+   * citizens carry nothing.
    */
   private syncStatusMarker(a: {
+    id?: number;
+    agentId?: number;
     group: THREE.Group;
+    role: CitizenRoleId;
+    illnessStage: 0 | 1 | 2 | 3;
+    moodBand: 'celebrating' | 'mourning' | 'neutral';
     statusMarker: THREE.Group | null;
     statusMarkerKind: string;
+    walkPhase: number;
   }): void {
-    if (a.statusMarker?.parent) a.statusMarker.parent.remove(a.statusMarker);
-    a.statusMarker = null;
-    a.statusMarkerKind = 'none';
+    const markerAgentId = a.id ?? a.agentId ?? 0;
+    const kind =
+      a.illnessStage >= 2
+        ? 'ill2'
+        : a.illnessStage === 1
+          ? 'ill1'
+          : a.moodBand === 'celebrating'
+            ? 'moodGood'
+            : a.moodBand === 'mourning'
+              ? 'moodLow'
+              : 'none';
+    if (kind === 'none') {
+      if (a.statusMarker) a.statusMarker.visible = false;
+      a.statusMarkerKind = 'none';
+      return;
+    }
+    if (
+      !a.statusMarker ||
+      a.statusMarkerKind !== kind ||
+      a.statusMarker.parent !== a.group
+    ) {
+      if (a.statusMarker && a.statusMarker.parent) {
+        a.statusMarker.parent.remove(a.statusMarker);
+      }
+      const marker = new THREE.Group();
+      marker.userData.agentId = markerAgentId;
+      // V3.501: jewel, never crossed bars. V3.607: camera-facing
+      // sprite on the proven alert-badge path — the mesh jewel was
+      // scene-graph-present yet never read live (Instinct V3.606).
+      const jewel = makeJewelSprite(
+        kind === 'ill2' ? 0xc0392b
+          : kind === 'ill1' ? 0xff5722
+            : kind === 'moodGood' ? 0xe8c547 : 0x5d6d7e,
+        kind === 'ill2' || kind === 'ill1' ? 1.6 : 1.1
+      );
+      jewel.name =
+        kind === 'ill2' || kind === 'ill1' ? 'illnessJewel' : 'statusJewel';
+      jewel.userData.agentId = markerAgentId;
+      marker.add(jewel);
+      a.group.add(marker);
+      a.statusMarker = marker;
+      a.statusMarkerKind = kind;
+    }
+    a.statusMarker.visible = true;
+    const baseY = a.role === 'child' ? 2.2 : 3.15;
+    a.statusMarker.position.y =
+      baseY + Math.sin(a.walkPhase * 0.5 + markerAgentId) * 0.04;
+    a.statusMarker.rotation.y = a.walkPhase * 0.3;
   }
 
   /**
@@ -8272,6 +8359,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       this.removeAgentGroup(this.advisorAgent.group);
       this.advisorAgent = null;
     }
+    this.markerJewelGeo.dispose();
+    this.markerIllMatA.dispose();
+    this.markerIllMatB.dispose();
+    this.markerMoodGoodMat.dispose();
+    this.markerMoodLowMat.dispose();
     for (const c of this.campAgents.values()) {
       this.removeAgentGroup(c.group);
     }

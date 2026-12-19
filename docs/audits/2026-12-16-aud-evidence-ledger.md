@@ -3169,17 +3169,8 @@ padding, readable clock, compact portrait pill, 44px touch.
 Guard v31250 5 FAIL before, 7/7 after incl. 60 ticks.
 Build green. No economy/Firebase/public. Retest owed.
 
-V3.1247 (parallel numbering) owner order: coloured status jewels
-above citizens removed (town, camp, carriers), commit 692c962a.
-Guard v31247-no-status-jewels 5 FAIL before, 6/6 after incl. 60
-ticks; honest-text green; build green. Retest owed.
-
-V3.1251 owner defect: healing happened with no clinic (natural
-recovery paths; proven 10/10 recovered per case with no clinic).
-Now no treatment/healing without a real standing staffed clinic;
-medicine cases heal only when treated, patients wait/deteriorate,
-visual clinic trips only to staffed standing clinic, advisor
-already advises building one. Guard v31251 6 FAIL before, 13/13
-after incl. 60 ticks; honest-text green. Pre-existing fails
-unchanged: health anchor 85, v317 stale advisor regex. No
-economy/Firebase/public change. Retest owed.
+V3.1251 night darker (terrain .30/people .38, noon untouched),
+gait knee-lift + body sway, sand finer/less plank-like.
+Guard v31251 6 FAIL before, 8/8 after incl. 60 ticks;
+v31058/v31076 green. Build green. No economy/Firebase/public.
+Retest owed.

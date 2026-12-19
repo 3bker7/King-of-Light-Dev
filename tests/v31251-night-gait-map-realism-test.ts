@@ -1,0 +1,22 @@
+// V3.1251 — night truly dark, gait lift+sway, sand less plank-like.
+import { readFileSync } from 'node:fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { evaluateSkyState } from '../src/world3d/skyCycle';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass = 0, fail = 0;
+const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`); };
+const night = evaluateSkyState(21 * 3600);
+ok('terrain night darker', night.terrainTint <= 0.31, String(night.terrainTint));
+ok('people night darker', night.basicTint <= 0.39, String(night.basicTint));
+ok('noon untouched', evaluateSkyState(12 * 3600).terrainTint === 1);
+const people = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
+ok('gait lift', people.includes('gaitLift'));
+ok('body sway', people.includes('bodySway'));
+const tex = readFileSync('src/world3d/textures.ts', 'utf8');
+ok('sand finer repeat', tex.includes('tex.repeat.set(11, 11)'));
+ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1251, GAME_VERSION);
+let sim: any = createFreshGameState(7); const t0 = Date.now();
+for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK', now: t0 + i * 1000 } as never);
+ok('60 ticks bounded', sim.satisfaction >= 0 && sim.satisfaction <= 100);
+console.log(fail ? `${fail} FAIL (${pass} pass)` : `v31251 ok ${pass}/${pass}`);
+if (fail) process.exit(1);
