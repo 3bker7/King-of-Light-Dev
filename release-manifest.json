@@ -1,6 +1,6 @@
 {
- "version": "V3.1037",
- "digest": "7bdc6b337deffd85d0f319e133a84bd41b16316265974eff6885c82c3c43f348",
+ "version": "V3.1038",
+ "digest": "9f556737640b43eac1b2ae4bde2e6ab6d76e55334508472bd6e4e61949c07225",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "9afbae302ba9bc2ca8f5f531beccfd3345d7d073cc9706b32f88d427b0ba4d33"
+   "sha256": "e0416c9687858748dd70ac18481341748b0999ac41163c62101d54d902cb0212"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -512,7 +512,7 @@
   },
   {
    "path": "src/components/BankOverlay.tsx",
-   "sha256": "f45eed6e4310e08b909929c99d431a125c2e1448d3dc70c5dc15ef1b98a60a76"
+   "sha256": "0d5834554ee67f97848a20a11d0da9646bdd54a2ecd5e89c138fc3617c796f71"
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "f7467df29753b9f9af090fe5a41d4252ae72f73ccf15ed3c7ba785a199620312"
+   "sha256": "fb0a135a2c0dc41db4d4a2f93b6e6caaf6dbd78dfa0607acc6ab212d792f8ea4"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -980,7 +980,7 @@
   },
   {
    "path": "src/game/integrationAudit.ts",
-   "sha256": "01d0b6aa07eaf8197688108e29d605854405422d62b84149dbdec38740c27f99"
+   "sha256": "e5a9a5b545df290fd5008b7b2e5d3aff8c4feda96292b98a55f715ae3f62a698"
   },
   {
    "path": "src/game/inventoryAuthority.ts",
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/game/kingdomIdentity.ts",
-   "sha256": "d189e13db34c2cb69e195ac20c06f9baf962ee23005b5824290ada73cfd4e4eb"
+   "sha256": "2f8b2fc88be07f7415ed11d8810ad8c2355b1ad49fae89b76827b8bcedbcfc47"
   },
   {
    "path": "src/game/kingdomShape.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9a3d2d4d0759076cd7a938390c5af815bfd4ca55e4617f83afb15b6f76f1c42d"
+   "sha256": "03dfdb35f6ffc38eab030b45bf53031768a3d5c5e5afa85d6b0f2b3b74f82457"
   },
   {
    "path": "src/game/visas.ts",

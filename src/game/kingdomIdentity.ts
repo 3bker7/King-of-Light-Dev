@@ -161,7 +161,7 @@ export interface JusticeVerdict {
 /** R-088/089: justice stop is independent of similarity. */
 export function judgeJusticeStop(s: JusticeSignals): JusticeVerdict {
   const reasonsAr: string[] = [];
-  if (s.arrearsGold > 0) reasonsAr.push('متأخرات أجور قائمة');
+  if (s.arrearsGold > 0) reasonsAr.push('متأخرات أجور مجمعة قائمة');
   if (s.seatCaptureShare > 0.5) reasonsAr.push('أسر مقاعد إنتاجية بيد مالك واحد');
   if (s.informationCaptureShare > 0.5) reasonsAr.push('احتكار معلومات السوق');
   if (s.classImpoverished) reasonsAr.push('طبقة محفوظة فقيرة لحفظ الاختلاف');

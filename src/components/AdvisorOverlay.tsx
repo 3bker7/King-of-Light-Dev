@@ -592,7 +592,7 @@ export function AdvisorOverlay({
       ? `ضريبة مرتبات ${state.taxPolicy.percent}%`
       : state.taxPolicy.mode === 'grant'
         ? `منحة مرتبات ${state.taxPolicy.percent}%`
-        : 'بلا ضريبة أو منحة';
+        : 'بلا ضريبة مرتبات أو منحة';
 
   // Board repair V1: the wage-system card's figures — the player's
   // OWN crew priced under both systems, from real state.
@@ -1231,7 +1231,7 @@ export function AdvisorOverlay({
 
                 <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
                   <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]">
-                    <span className="font-bold text-[#6F5C43]">السياسة المالية</span>
+                    <span className="font-bold text-[#6F5C43]">السياسة المالية للمرتبات</span>
                     <span className="font-extrabold text-[#2B2118]">
                       {taxPolicyLabel}
                     </span>

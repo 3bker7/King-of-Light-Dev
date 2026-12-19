@@ -180,7 +180,7 @@ export function policyChain(state: MeasurementState): PolicyChain {
     taxMoodDelta,
     defectionRiskHouseholds: m.defectionRiskHouseholds,
     households: m.households,
-    lineAr: `سلسلة القرار: ${decisionAr} ومتأخرات ${m.arrearsGold} ذهب ← أثر\nمزاج ${taxMoodDelta} ← سمعة ${Math.round(state.reputation)} تتحرك بالرضا ورأي\nالناس لا بالمستويات ← أسر في خطر انشقاق\n${m.defectionRiskHouseholds} من ${m.households}.`,
+    lineAr: `سلسلة القرار: ${decisionAr} ومتأخرات مجمعة ${m.arrearsGold} ذهب ← أثر\nمزاج ${taxMoodDelta} ← سمعة ${Math.round(state.reputation)} تتحرك بالرضا ورأي\nالناس لا بالمستويات ← أسر في خطر انشقاق\n${m.defectionRiskHouseholds} من ${m.households}.`,
   };
 }
 

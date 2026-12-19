@@ -605,7 +605,7 @@ export function BankOverlay({
                       {row(
                         state.arrears <= 0 && ist.deferredDue <= 0 && ist.status !== 'frozen',
                         state.arrears > 0
-                          ? `٢) سجل نضيف: عليك أجور متأخرة ${state.arrears} ذهب، ادفعها الأول`
+                          ? `٢) سجل نضيف: عليك أجور متأخرة مجمعة ${state.arrears} ذهب، ادفعها الأول`
                           : ist.deferredDue > 0
                             ? `٢) سجل نضيف: عليك قسط متأخر ${ist.deferredDue} ذهب`
                             : ist.status === 'frozen'

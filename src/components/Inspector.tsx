@@ -2017,14 +2017,14 @@ export function Inspector({
                   ? `ضريبة مرتبات ${state.taxPolicy.percent}%`
                   : state.taxPolicy.mode === 'grant'
                     ? `منحة مرتبات ${state.taxPolicy.percent}%`
-                    : 'بلا ضريبة أو منحة'}
+                    : 'بلا ضريبة مرتبات أو منحة'}
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-1">
               {(
                 [
-                  { id: 'none' as const, label: 'بلا ضريبة أو منحة' },
+                  { id: 'none' as const, label: 'بلا ضريبة مرتبات أو منحة' },
                   { id: 'grant' as const, label: 'منحة مرتبات' },
                   { id: 'take' as const, label: 'ضريبة مرتبات' },
                 ] as const
@@ -2150,7 +2150,7 @@ export function Inspector({
               }
               className="w-full py-1.5 px-3 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] disabled:opacity-45 text-[#2B2118] text-xs font-extrabold transition-colors"
             >
-              اعتماد السياسة المالية
+              اعتماد سياسة المرتبات
             </button>
           </div>
         )}

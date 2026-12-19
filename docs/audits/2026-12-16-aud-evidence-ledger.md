@@ -1747,3 +1747,17 @@ that does not exist; monthly-rewards alliance line was a
 bare equation with no confirmation limit. Guard v31037
 (3 fail before incl. version stamp, green after 11/11).
 No economy numbers changed, no Firebase publishing.
+
+V3.1038 (AUD-11): saving/arrears + tax/minister claims
+verified by execution — saving is a protected reserve inside
+the citizen's own wealth, no separate bank account or return;
+crown arrears one aggregate pool; wage tax withholds from the
+wage only (100 at 10% -> 90 + 10, zero wage zero), collected
+project tax short of due; forged minister appoints nobody, no
+budget or decisions. Face defects fixed: bank istisna arrears
+number, decision-chain arrears number and justice-stop arrears
+reason had no aggregate declaration; advisor fiscal heading
+and bare «بلا ضريبة أو منحة» labels read as a comprehensive
+tax switch. Guard v31038 (6 fail before incl. version stamp,
+green after 15/15). No economy numbers changed, no Firebase
+publishing.
