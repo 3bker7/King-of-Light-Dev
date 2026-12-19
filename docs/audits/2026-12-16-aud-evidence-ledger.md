@@ -3808,3 +3808,16 @@ gauge now reads the one shared staffedShelfFood. Guard v31349
 60 ticks; honest-text 36/36, advisor-daily 83/83, v31343,
 v31347, v31348 green; mizan-panel and v3605/v3636 failures
 pre-existing on the untouched head. No economy/Firebase/public.
+
+V3.1350 mizan gauge locked warehouse: V3.1349 taught the bourse
+«ميزان المملكة» gauge that only a staffed shelf sells anybody,
+but its warehouse half still counted unconditionally, so a full
+warehouse with no standing food source at all read 1500 reachable
+days while the food card says «أكل المخزن مقفل ومش واصل لحد»
+(V3.192 law). Warehouse food now counts only when reachable — a
+real operating food source (seated crew) or a staffed point of
+sale whose shelf the warehouse can restock. Guard v31350 4 FAIL
+before (locked warehouse 1500, unstaffed shop 1500), 7/7 after
+incl. 60 ticks; v31349, honest-text 36/36, advisor-daily 83/83
+green; mizan-panel crash pre-existing on the untouched head.
+No economy/Firebase/public. AUD 0/24.

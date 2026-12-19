@@ -17,7 +17,8 @@ import { WAGE_BY_THEME } from './constants';
 import { computeInflationIndex } from './economy';
 import { flooredWage } from './payroll';
 import { getTotalFood } from './people';
-import { staffedShelfFood } from './needs';
+import { hasRealFoodSource, staffedShelfFood } from './needs';
+import { computeStaffing, makeSlotKey } from './production';
 import { computeEmploymentCounts } from './workerCounts';
 import type {
   GameState,
@@ -138,10 +139,29 @@ export function computeMizanGauges(state: GameState): MizanGauges {
   // shop's full shelf is not reachable food, and dates/honey on a
   // staffed shelf are food like the rest.
   const shelfFood = staffedShelfFood(state);
+  // V3.1350: warehouse food counts only when reachable — a real
+  // operating food source (seated crew, V3.192 law) or a staffed
+  // point of sale whose shelf the warehouse can restock. A full
+  // warehouse with no source at all is a locked storehouse and
+  // feeds nobody, however many days it would last.
+  const staffing = computeStaffing(state.cubes, state.population, state.citizens);
+  const staffedPointOfSale = state.cubes.some((cube) =>
+    cube.owner === 'player' && !cube.degraded &&
+    ([0, 1] as const).some((slot) => {
+      const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+      return (themeId === 'shop' || themeId === 'grand_market' ||
+        themeId === 'bakery') &&
+        staffing.staffedSlots.has(makeSlotKey(cube.id, slot));
+    }));
+  const warehouseFood =
+    hasRealFoodSource(state.cubes, state.citizens, state.totalMonths) ||
+    staffedPointOfSale
+      ? getTotalFood(state.warehouse)
+      : 0;
   const monthlyFoodMoved = state.lastMonthStats?.shelfFoodUnitsSold ?? 0;
   const basicsCoverageDays =
     monthlyFoodMoved > 0
-      ? Math.floor((shelfFood + getTotalFood(state.warehouse)) / (monthlyFoodMoved / 30))
+      ? Math.floor((shelfFood + warehouseFood) / (monthlyFoodMoved / 30))
       : null;
 
   // Entities + descriptive lines ride the measured snapshots.
