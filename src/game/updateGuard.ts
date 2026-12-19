@@ -38,7 +38,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.1065';
+export const GAME_VERSION = 'V3.1066';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
@@ -182,11 +182,16 @@ export function createUpdateGuard(deps: UpdateGuardDeps): UpdateGuard {
   };
 }
 
-// ---------- App-wide busy flag (placement / modal in progress) ----------
+// ---------- App-wide busy flag (entered play / placement / modal) ----------
 
 let appBusy = false;
 
-/** Called by App whenever placement or a modal opens/closes. */
+/**
+ * Called by App whenever entered/placement/modal state changes.
+ * V3.1066: `entered` is part of busy, so no automatic reload can
+ * fire while the king is playing; only the entry screen (not yet
+ * entered) still earns the long-hide stale-tab reload.
+ */
 export function setUpdateGuardBusy(busy: boolean): void {
   appBusy = busy;
 }

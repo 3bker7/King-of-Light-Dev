@@ -167,7 +167,7 @@ check('pill gate receives citizen-card state',
 check('App still has exactly one full-panel owner call site',
   (app.match(/resolveFullPanelOwner\(/g) ?? []).length === 1);
 
-check('boot stamp V3.1065', GAME_VERSION === 'V3.1065', GAME_VERSION);
+check('boot stamp V3.1066', GAME_VERSION === 'V3.1066', GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

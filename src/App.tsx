@@ -1239,12 +1239,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [pendingEmbassyPaymentGold, setPendingEmbassyPaymentGold] = useState(0);
   const [worldNewsletter, setWorldNewsletter] = useState<WorldNewsletter | null>(null);
   const [worldPanelBusy, setWorldPanelBusy] = useState(false);
-  // Update-guard busy mirror: while the king is placing a building or
-  // has any modal/overlay open, a confirmed update waits instead of
-  // reloading under his hands; it fires on the next clear check.
+  // Update-guard busy mirror: once the king has entered, play itself
+  // is busy — a confirmed update never auto-reloads mid-play (V3.1066:
+  // return from a >5m hide used to reload him back to the entry
+  // screen); the new build loads on his own manual reload/reopen.
+  // Before entry, placement/modals still hold the stale-tab reload.
   useEffect(() => {
     setUpdateGuardBusy(
-      activeBuildTheme !== null ||
+      entered ||
+        activeBuildTheme !== null ||
         bourseModalOpen ||
         settingsModalOpen ||
         showLevel2Modal ||
@@ -1256,6 +1259,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         worldPanelBusy,
     );
   }, [
+    entered,
     activeBuildTheme,
     bourseModalOpen,
     settingsModalOpen,
