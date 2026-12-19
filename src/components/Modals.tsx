@@ -352,7 +352,7 @@ function ServerStatusRow({
             : 'لا يوجد اتصال الآن'}
       </span>
       {timeLabel && (
-        <span className="text-[11px] font-bold text-[#6F5C43]">
+        <span className="text-xs font-bold text-[#6F5C43]">
           آخر تأكد: {timeLabel}
         </span>
       )}
@@ -570,7 +570,7 @@ export function SettingsModal({
         <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
           <div className="text-xs font-extrabold text-[#2B2118]">{settingsView.titleAr}</div>
           {settingsView.linesAr.map((line) => (
-            <p key={line} className="text-[11px] leading-relaxed font-bold text-[#6F5C43]">{line}</p>
+            <p key={line} className="text-xs leading-relaxed font-bold text-[#6F5C43]">{line}</p>
           ))}
         </div>
         {(() => {
@@ -587,7 +587,7 @@ export function SettingsModal({
             <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
               <div className="text-xs font-extrabold text-[#2B2118]">{view.titleAr}</div>
               {view.linesAr.map((line) => (
-                <p key={line} className="text-[11px] leading-relaxed font-bold text-[#6F5C43]">{line}</p>
+                <p key={line} className="text-xs leading-relaxed font-bold text-[#6F5C43]">{line}</p>
               ))}
               {view.link ? (
                 <div className="flex items-center gap-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold px-3 py-2">
@@ -602,8 +602,8 @@ export function SettingsModal({
               )}
               {(referralReadyGrants ?? []).map((g) => (
                 <div key={g.id} className="rounded-xl border border-[#A9D69A] bg-[#E9F3E4] px-3 py-2 space-y-1">
-                  <div className="text-[11px] font-extrabold text-[#285E33]">{g.labelAr} — جاهزة</div>
-                  <p className="text-[11px] leading-relaxed font-bold text-[#6F5C43] whitespace-pre-line">{g.summaryAr}</p>
+                  <div className="text-xs font-extrabold text-[#285E33]">{g.labelAr} — جاهزة</div>
+                  <p className="text-xs leading-relaxed font-bold text-[#6F5C43] whitespace-pre-line">{g.summaryAr}</p>
                   <button
                     type="button"
                     disabled={!onClaimReferralGrant || claimingReferralId === g.id}
@@ -618,7 +618,7 @@ export function SettingsModal({
                 </div>
               ))}
               {referralMessageAr && (
-                <p className="text-[11px] leading-relaxed font-extrabold text-[#8A5F12]">{referralMessageAr}</p>
+                <p className="text-xs leading-relaxed font-extrabold text-[#8A5F12]">{referralMessageAr}</p>
               )}
             </div>
           );
@@ -626,7 +626,7 @@ export function SettingsModal({
         {(onExportSave || onImportSave) && (
           <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
             <div className="text-xs font-extrabold text-[#2B2118]">نسخة من مملكتك</div>
-            <p className="text-[11px] font-bold text-[#6F5C43]">نزّل نسخة احتياطية، أو استرجع نسخة قديمة.</p>
+            <p className="text-xs font-bold text-[#6F5C43]">نزّل نسخة احتياطية، أو استرجع نسخة قديمة.</p>
             <div className="flex gap-2">
               {onExportSave && (
                 <button type="button" className="min-h-11 flex-1 px-3 py-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold"
@@ -654,7 +654,7 @@ export function SettingsModal({
                 </label>
               )}
             </div>
-            {transferMsg && <p className="text-[11px] font-extrabold text-[#8A5F12]">{transferMsg}</p>}
+            {transferMsg && <p className="text-xs font-extrabold text-[#8A5F12]">{transferMsg}</p>}
           </div>
         )}
         {/* Fullscreen: true state + deliberate re-entry (defect 4) */}
@@ -698,7 +698,7 @@ export function SettingsModal({
               <span>تغيير الأسماء</span>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-[#6F5C43]">
+              <label className="block text-xs font-bold text-[#6F5C43]">
                 اسم المملكة (حد {MAX_KINGDOM_NAME_LENGTH} حرفاً)
               </label>
               <input
@@ -710,7 +710,7 @@ export function SettingsModal({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-[#6F5C43]">
+              <label className="block text-xs font-bold text-[#6F5C43]">
                 اسم الحاكم (حد {MAX_RULER_NAME_LENGTH} حرفاً)
               </label>
               <input
@@ -737,7 +737,7 @@ export function SettingsModal({
               )}
             </button>
             {profileError && (
-              <p className="text-[11px] font-bold leading-relaxed text-[#A83629]">
+              <p className="text-xs font-bold leading-relaxed text-[#A83629]">
                 {profileError}
               </p>
             )}
@@ -783,7 +783,7 @@ export function SettingsModal({
                 </div>
                 {accountUser.displayName && accountUser.email && (
                   <div
-                    className="text-[11px] font-bold text-[#6F5C43] truncate"
+                    className="text-xs font-bold text-[#6F5C43] truncate"
                     dir="ltr"
                   >
                     {accountUser.email}
@@ -806,7 +806,7 @@ export function SettingsModal({
               </span>
             </button>
             {signOutError && (
-              <p className="p-2 rounded-lg bg-[#FBE2DF] text-[11px] font-bold leading-relaxed text-[#A83629]">
+              <p className="p-2 rounded-lg bg-[#FBE2DF] text-xs font-bold leading-relaxed text-[#A83629]">
                 {signOutError}
               </p>
             )}
@@ -814,7 +814,7 @@ export function SettingsModal({
         ) : justSignedOut ? (
           <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
             <CheckCircle2 className="w-4 h-4 text-[#14524A] shrink-0 mt-0.5" />
-            <p className="text-[11px] font-bold leading-relaxed text-[#2B2118]">
+            <p className="text-xs font-bold leading-relaxed text-[#2B2118]">
               خرجت من حسابك. مملكتك محفوظة، وتقدر تكمل لعب على الجهاز ده.
             </p>
           </div>
@@ -826,19 +826,19 @@ export function SettingsModal({
             <ShieldCheck className="w-4 h-4 text-[#C9962E]" />
             <span>{STRINGS.modals.goldenTitle}</span>
           </div>
-          <p className="text-[11px] leading-relaxed text-[#6F5C43] whitespace-pre-line">
+          <p className="text-xs leading-relaxed text-[#6F5C43] whitespace-pre-line">
             {STRINGS.modals.goldenDesc}
           </p>
 
           {goldenTampered ? (
             <div className="flex items-start gap-2 p-2 rounded-lg bg-[#FBF0EE] border border-[#DFB9B3]">
               <ShieldAlert className="w-4 h-4 text-[#A83629] shrink-0 mt-0.5" />
-              <p className="text-[11px] font-bold leading-relaxed text-[#A83629]">
+              <p className="text-xs font-bold leading-relaxed text-[#A83629]">
                 {STRINGS.modals.goldenTampered}
               </p>
             </div>
           ) : goldenMeta ? (
-            <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC] space-y-1 text-[11px] font-bold text-[#2B2118]">
+            <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC] space-y-1 text-xs font-bold text-[#2B2118]">
               <div>
                 {goldenMeta.kind === 'manual'
                   ? STRINGS.modals.goldenKindManual
@@ -854,13 +854,13 @@ export function SettingsModal({
               </div>
             </div>
           ) : (
-            <p className="text-[11px] font-bold text-[#6F5C43]">
+            <p className="text-xs font-bold text-[#6F5C43]">
               {STRINGS.modals.goldenNone}
             </p>
           )}
 
           {goldenPinError && (
-            <p className="text-[11px] font-bold leading-relaxed text-[#A83629]">
+            <p className="text-xs font-bold leading-relaxed text-[#A83629]">
               {goldenPinError}
             </p>
           )}
@@ -891,7 +891,7 @@ export function SettingsModal({
           )}
           {goldenMeta && !goldenTampered && confirmingGoldenRestore && (
             <div className="space-y-2 pt-1">
-              <p className="text-[11px] font-extrabold text-[#A83629]">
+              <p className="text-xs font-extrabold text-[#A83629]">
                 {STRINGS.modals.goldenRestoreConfirmPrompt}
               </p>
               <div className="flex items-center gap-2">
@@ -928,7 +928,7 @@ export function SettingsModal({
           <div className="text-xs font-extrabold text-[#2B2118]">
             {STRINGS.modals.newGameTitle}
           </div>
-          <p className="text-[11px] leading-relaxed text-[#6F5C43]">
+          <p className="text-xs leading-relaxed text-[#6F5C43]">
             {STRINGS.modals.newGameDesc}
           </p>
 
@@ -943,11 +943,11 @@ export function SettingsModal({
             </button>
           ) : (
             <div className="space-y-2 pt-1">
-              <p className="text-[11px] font-extrabold text-[#A83629]">
+              <p className="text-xs font-extrabold text-[#A83629]">
                 {STRINGS.modals.newGameConfirmPrompt}
               </p>
               {newGameError && (
-                <p className="text-[11px] font-bold leading-relaxed text-[#A83629]">
+                <p className="text-xs font-bold leading-relaxed text-[#A83629]">
                   {newGameError}
                 </p>
               )}
