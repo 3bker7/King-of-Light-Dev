@@ -1482,3 +1482,17 @@ no-guaranteed-date declaration beside the lists. Guard
 v31018 (5 fail before incl. version stamp, green after
 19/19). No economy numbers changed, no Firebase
 publishing.
+V3.1019 (AUD-11): thirst/shield + stars/level claims pinned
+by execution — thirst kingdom-level (daily draw
+floor(population/2) through a standing well, no per-citizen
+thirst record), absence shield freezes defection only and
+does not prevent deaths, disease or hunger; stars displayed
+rating only, reputation separate; huge XP grant raises
+exactly one level, surplus retained, no building above
+level 2. Face defects fixed: absence report title promised
+bare protection with no shield scope beside it; top-bar
+level chip pointed at next level with no
+no-building-above-2 limit beside it; stars trust line said
+trust is earned in the stars. Guard v31019 (4 fail before
+incl. version stamp, green after 16/16). No economy
+numbers changed, no Firebase publishing.

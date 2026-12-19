@@ -87,7 +87,8 @@ const away = readFileSync('src/components/AwayReport.tsx', 'utf8');
 check('away report preserves breaks',
   away.includes('whitespace-pre-line'));
 
+const [vmaj, vmin] = GAME_VERSION.replace('V', '').split('.').map(Number);
 check('version at least V3.951',
-  GAME_VERSION >= 'V3.951', GAME_VERSION);
+  vmaj > 3 || (vmaj === 3 && vmin >= 951), GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

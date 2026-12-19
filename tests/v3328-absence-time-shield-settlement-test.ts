@@ -50,7 +50,7 @@ const view = absenceTimeShieldSettlementView(twoHours.awayReport!);
 // V3.918: lines now carry explicit breaks (under-12-words law); join
 // on single spaces so phrase checks read the player's continuous text.
 const text = view.linesAr.join(' ').replace(/\s+/g, ' ');
-ok(view.titleAr === 'الغياب — زمن وحماية وتسوية' && view.trusted &&
+ok(view.titleAr === 'الغياب — زمن وتسوية ودرع انشقاق' && view.trusted &&
   view.settledSeconds === 7200 && !view.capped && view.excessSeconds === 0,
   'view title/trust/settled seconds derived from the report', view);
 ok(view.kingdomDaysAr.includes('تسوية 2 يوم مملكة كامل') &&
@@ -129,7 +129,7 @@ const legacyView = absenceTimeShieldSettlementView({
 });
 ok(!legacyView.trusted &&
   legacyView.linesAr.join(' ').includes('غير معروف في التقرير ده') &&
-  legacyView.linesAr.join(' ').includes('مش هنسميها موثقة'),
+  legacyView.linesAr.join(' ').includes('مش هنسميها مؤكدة'),
   'missing absence truth named unknown, never invented');
 
 // Wiring: the return report and the time gate read the one view /

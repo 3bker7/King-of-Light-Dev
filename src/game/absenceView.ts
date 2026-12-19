@@ -121,7 +121,7 @@ export function absenceTimeShieldSettlementView(
       : 'درع العودة: مفيش درع عودة ممنوح في التقرير ده.';
 
   return {
-    titleAr: 'الغياب — زمن وحماية وتسوية',
+    titleAr: 'الغياب — زمن وتسوية ودرع انشقاق',
     trusted: absence?.trusted === true,
     settledSeconds,
     rawSeconds,
