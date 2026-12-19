@@ -298,25 +298,25 @@ export function BankOverlay({
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC]">
-                    <div className="text-[10px] text-[#6F5C43] font-bold">أصل القرض</div>
+                    <div className="text-[11px] text-[#6F5C43] font-bold">أصل القرض</div>
                     <div className="font-black text-[#2B2118] tabular-nums-latin">
                       {activeLoan.principal} ذهب
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC]">
-                    <div className="text-[10px] text-[#6F5C43] font-bold">المطلوب كله (أصل بس)</div>
+                    <div className="text-[11px] text-[#6F5C43] font-bold">المطلوب كله (أصل بس)</div>
                     <div className="font-black text-[#8A5F12] tabular-nums-latin">
                       {activeLoan.repayable} ذهب
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC]">
-                    <div className="text-[10px] text-[#6F5C43] font-bold">اتدفع</div>
+                    <div className="text-[11px] text-[#6F5C43] font-bold">اتدفع</div>
                     <div className="font-black text-[#2D6E3B] tabular-nums-latin">
                       {activeLoan.paidSoFar} ذهب
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#FDF8EC] border border-[#E3D3AC]">
-                    <div className="text-[10px] text-[#6F5C43] font-bold">القسط القادم</div>
+                    <div className="text-[11px] text-[#6F5C43] font-bold">القسط القادم</div>
                     <div className="font-black text-[#A83629] tabular-nums-latin">
                       {Math.min(
                         activeLoan.repayable - activeLoan.paidSoFar,
@@ -753,19 +753,19 @@ export function BankOverlay({
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
-                <div className="text-[10px] text-[#6F5C43] font-bold">ذهب البنك</div>
+                <div className="text-[11px] text-[#6F5C43] font-bold">ذهب البنك</div>
                 <div className="font-black text-[#2B2118] tabular-nums-latin">
                   {state.peoplesBank.gold} ذهب{(state.peoplesBank.silver ?? 0) > 0 ? ` و${state.peoplesBank.silver} فضة` : ''}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
-                <div className="text-[10px] text-[#6F5C43] font-bold">قيمة سلعه في البورصة</div>
+                <div className="text-[11px] text-[#6F5C43] font-bold">قيمة سلعه في البورصة</div>
                 <div className="font-black text-[#8A5F12] tabular-nums-latin">
                   {portfolioTotalVal} فضة
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
-                <div className="text-[10px] text-[#6F5C43] font-bold">أرض عنده</div>
+                <div className="text-[11px] text-[#6F5C43] font-bold">أرض عنده</div>
                 <div className="font-black text-[#14524A] tabular-nums-latin">
                   {bankCubes.length} أراضٍ ({bankLandsTotalAsk} ذهب)
                 </div>

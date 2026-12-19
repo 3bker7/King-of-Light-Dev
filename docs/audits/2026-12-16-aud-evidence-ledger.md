@@ -2582,3 +2582,9 @@ v31164 4 fail before, 5/5 after incl. 60 ticks;
 honest-text green. Build green V3.1164, manifest 422
 digest 35e3ce31. No economy/Firebase/public change.
 Retest owed.
+
+V3.1165 (bank labels): loan and bank-wealth tile
+labels were 10px -> 11px. Guard v31165 3 fail
+before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1165, manifest 422 digest feee4abc.
+No economy/Firebase/public change. Retest owed.
