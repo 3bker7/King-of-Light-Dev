@@ -448,6 +448,7 @@ export const CURATED = [
   'tests/v31305-advisor-food-beside-working-test.ts',
   'tests/v31306-advisor-cemetery-beside-working-test.ts',
   'tests/v31307-advisor-clinic-overflow-test.ts',
+  'tests/v31308-advisor-mosque-step-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

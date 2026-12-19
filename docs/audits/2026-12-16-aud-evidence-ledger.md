@@ -3422,3 +3422,9 @@ V3.1307 advisor clinic overflow: sick beyond working clinics'
 monthly capacity got no step; stopped clinic reopened first,
 else build another. Guard v31307 5 FAIL before, green after
 incl. 60 ticks; honest-text green. No economy/Firebase/public.
+
+V3.1308 advisor mosque step: basics covered with no working
+mosque got silence (goals); stopped mosque reopened first,
+else build one, locked level falls to goals. Guard v31308
+4 FAIL before, green after incl. 60 ticks; honest-text green.
+No economy/Firebase/public.

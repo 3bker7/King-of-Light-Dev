@@ -311,6 +311,25 @@ export function advisorHouseState(
   return { built, working, idleCubeId };
 }
 
+/** V3.1308: prayer needs a standing mosque (prayer.ts sends
+ *  citizens only to a non-degraded staffed mosque); a stopped
+ *  mosque is opened, not replaced — same law as the other steps. */
+export function advisorMosqueState(
+  cubes: readonly Cube[]
+): { built: boolean; working: boolean; idleCubeId: number | null } {
+  let built = false;
+  let working = false;
+  let idleCubeId: number | null = null;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    if (c.themeId !== 'mosque' && c.secondThemeId !== 'mosque') continue;
+    built = true;
+    if (!c.degraded) working = true;
+    else if (idleCubeId === null) idleCubeId = c.id;
+  }
+  return { built, working, idleCubeId: working ? null : idleCubeId };
+}
+
 /** V3.1303: a stopped workplace is opened, not replaced — same
  *  law as the house/well/food/clinic/shop/cemetery steps. A seat
  *  in a degraded workplace is no work and no wage (V3.680), so
@@ -583,7 +602,7 @@ export function pickAdvisorSurplusResource(
 // to today's goals instead of inventing a shortage. The step is
 // derived, never stored: fix the shortage and it changes/vanishes.
 export interface FirstStep {
-  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'arrears' | 'cemetery' | 'shop' | 'jobs' | 'goals';
+  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'arrears' | 'cemetery' | 'shop' | 'jobs' | 'mosque' | 'goals';
   titleAr: string;
   reasonAr: string;
   buttonAr: string;
@@ -826,6 +845,27 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       reasonAr: `فيه ${unemployed} عاطل عن الشغل — محل جديد يفتح مكان عمل.`,
       buttonAr: 'جهّز محلًا',
       action: { type: 'arm_theme', themeId: 'shop' },
+    });
+  }
+  const mosque = advisorMosqueState(state.cubes ?? []);
+  if (!mosque.working) {
+    // V3.1308: basics covered but prayer has no standing mosque —
+    // name it instead of silence; locked levels fall to goals.
+    if (mosque.built && mosque.idleCubeId !== null) {
+      return step({
+        id: 'mosque',
+        titleAr: 'ابدأ من هنا: شغّل المسجد',
+        reasonAr: 'المسجد واقف صيانة — افتحه وشوف المطلوب.',
+        buttonAr: 'افتح المسجد',
+        action: { type: 'focus_cube', cubeId: mosque.idleCubeId },
+      });
+    }
+    return step({
+      id: 'mosque',
+      titleAr: 'ابدأ من هنا: ابنِ مسجدًا',
+      reasonAr: 'بلا مسجد الناس ما تصليش جماعة.',
+      buttonAr: 'جهّز مسجدًا',
+      action: { type: 'arm_theme', themeId: 'mosque' },
     });
   }
   return goalsStep;
