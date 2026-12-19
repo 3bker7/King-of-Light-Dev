@@ -422,27 +422,41 @@ export function pickLoadingTip(randomValue: number, previousIndex: number): numb
  *  saved state, never repeating the last 10, never inapplicable. */
 export interface KingdomSnapshot {
   hasSave: boolean; hasShop: boolean; hasClinic: boolean; hasFarm: boolean;
+  /** V3.1301: a degraded building stands stopped — it is opened,
+   *  not replaced, and never praised as working. */
+  stoppedShop: boolean; stoppedClinic: boolean; stoppedFarm: boolean;
   hasSea: boolean; population: number; satisfaction: number; gold: number; hunger: boolean;
 }
 export function readKingdomSnapshot(
   storage: Pick<Storage, 'getItem'> | null = typeof localStorage !== 'undefined' ? localStorage : null,
 ): KingdomSnapshot {
-  const empty: KingdomSnapshot = { hasSave: false, hasShop: false, hasClinic: false, hasFarm: false, hasSea: false, population: 0, satisfaction: 0, gold: 0, hunger: false };
+  const empty: KingdomSnapshot = { hasSave: false, hasShop: false, hasClinic: false, hasFarm: false, stoppedShop: false, stoppedClinic: false, stoppedFarm: false, hasSea: false, population: 0, satisfaction: 0, gold: 0, hunger: false };
   if (!storage) return empty;
   try {
     const raw = storage.getItem('noor-alshaab-save-v1');
     if (!raw) return empty;
     const save = JSON.parse(raw) as Record<string, unknown>;
     const cubes = Array.isArray(save.cubes) ? (save.cubes as Record<string, unknown>[]) : [];
-    const themes = new Set<string>();
-    for (const c of cubes) { if (typeof c.themeId === 'string') themes.add(c.themeId); if (typeof c.secondThemeId === 'string') themes.add(c.secondThemeId); }
+    const working = new Set<string>();
+    const stopped = new Set<string>();
+    for (const c of cubes) {
+      // Only the player's buildings are his kingdom's news; a
+      // missing owner is a legacy save shape, counted as his.
+      if (c.owner !== undefined && c.owner !== 'player') continue;
+      const into = c.degraded === true ? stopped : working;
+      if (typeof c.themeId === 'string') into.add(c.themeId);
+      if (typeof c.secondThemeId === 'string') into.add(c.secondThemeId);
+    }
     const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
     return {
       hasSave: true,
-      hasShop: themes.has('shop') || themes.has('grand_market'),
-      hasClinic: themes.has('clinic'),
-      hasFarm: themes.has('farm') || themes.has('wheat_farm'),
-      hasSea: themes.has('sea'),
+      hasShop: working.has('shop') || working.has('grand_market'),
+      hasClinic: working.has('clinic'),
+      hasFarm: working.has('farm') || working.has('wheat_farm'),
+      stoppedShop: stopped.has('shop') || stopped.has('grand_market'),
+      stoppedClinic: stopped.has('clinic'),
+      stoppedFarm: stopped.has('farm') || stopped.has('wheat_farm'),
+      hasSea: working.has('sea') || stopped.has('sea'),
       population: num(save.population), satisfaction: num(save.satisfaction),
       gold: num(save.gold), hunger: save.hungerFlag === true,
     };
@@ -451,9 +465,12 @@ export function readKingdomSnapshot(
 export type TipFamily = 'life' | 'build' | 'economy' | 'rule' | 'world';
 export interface LoadingTip { id: string; family: TipFamily; text: string; when: (k: KingdomSnapshot) => boolean }
 export const LOADING_TIP_CATALOG: LoadingTip[] = [
-  { id: 'build-shop', family: 'build', text: 'شعبك ينتظر محلًا لطعامه ولباسه — ابنِه اليوم.', when: (k) => k.hasSave && !k.hasShop },
-  { id: 'build-clinic', family: 'build', text: 'لا عيادة في مملكتك بعد؛ المصاب ينتظر رحمتك قبل علاجه.', when: (k) => k.hasSave && !k.hasClinic },
-  { id: 'build-farm', family: 'build', text: 'أرضك تنادي من يزرعها — مزرعة واحدة تبدأ بها خزائن القمح.', when: (k) => k.hasSave && !k.hasFarm },
+  { id: 'build-shop', family: 'build', text: 'شعبك ينتظر محلًا لطعامه ولباسه — ابنِه اليوم.', when: (k) => k.hasSave && !k.hasShop && !k.stoppedShop },
+  { id: 'build-clinic', family: 'build', text: 'لا عيادة في مملكتك بعد؛ المصاب ينتظر رحمتك قبل علاجه.', when: (k) => k.hasSave && !k.hasClinic && !k.stoppedClinic },
+  { id: 'build-farm', family: 'build', text: 'أرضك تنادي من يزرعها — مزرعة واحدة تبدأ بها خزائن القمح.', when: (k) => k.hasSave && !k.hasFarm && !k.stoppedFarm },
+  { id: 'reopen-shop', family: 'build', text: 'محلك واقف صيانة — افتحه وشوف المطلوب.', when: (k) => k.hasSave && !k.hasShop && k.stoppedShop },
+  { id: 'reopen-clinic', family: 'build', text: 'عيادتك واقفة صيانة — افتحها وشوف المطلوب.', when: (k) => k.hasSave && !k.hasClinic && k.stoppedClinic },
+  { id: 'reopen-farm', family: 'build', text: 'مزرعتك واقفة صيانة — افتحها وشوف المطلوب.', when: (k) => k.hasSave && !k.hasFarm && k.stoppedFarm },
   { id: 'life-hunger', family: 'life', text: 'في مملكتك جوعى — قرّب الطعام من الناس.', when: (k) => k.hunger },
   { id: 'life-shop', family: 'life', text: 'سوقك يعمل وشعبك يشتري منه — كلما تنوعت البضاعة ازداد الرضا.', when: (k) => k.hasShop },
   { id: 'life-clinic', family: 'life', text: 'عيادتك تعالج مصابيك فعلًا؛ صحة الشعب جزء من قوة المملكة.', when: (k) => k.hasClinic },
