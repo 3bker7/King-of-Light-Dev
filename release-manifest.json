@@ -1,6 +1,6 @@
 {
- "version": "V3.1310",
- "digest": "58faaa1bb3630dff9bc9c0b71b3b4d63efac4fe01eaf3ecedc2941a531956afa",
+ "version": "V3.1308",
+ "digest": "e289051f9819091a6bf114bdfb5c421931212e7da65fbbd9bc8ad4cbcd4f5993",
  "files": [
   {
    "path": "index.html",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "3c7ca3bdc0a487fb812bb065e0341a497fe89c1877c3bb372be7c3c7986db3e7"
+   "sha256": "2533a3597b5d8ba9e0393a7cb131275ebb8eb81354dcf6bed4e93be2dec37fd4"
   },
   {
    "path": "src/game/aging.ts",
@@ -980,7 +980,7 @@
   },
   {
    "path": "src/game/institutions.ts",
-   "sha256": "a43f9a79f1cc58e92e5100b02baa7b89b02d78e4de4fdce3b087bb7b7543bba1"
+   "sha256": "d46a0a12544bb7a060a9de3df71a44fae4e93296fa2255cde4f4518182834f93"
   },
   {
    "path": "src/game/integrationAudit.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "129eb0bcf7ed6e87a14f117ff1b818f65935827ae9b16dd580a13d40e2c598cf"
+   "sha256": "97b893aab951765afdc91bc618e1a95796d1d9acb2537c13f60f4523d0d019c8"
   },
   {
    "path": "src/game/visas.ts",

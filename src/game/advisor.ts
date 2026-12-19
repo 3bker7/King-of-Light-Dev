@@ -44,6 +44,8 @@ import { citizenHousingLabelAr } from './houses';
 import { settledEstatesFaxLinesAr } from './inheritance';
 import { deathsNoticeLinesAr, orphanFaxLinesAr } from './mortality';
 import { CLINIC_PATIENTS_PER_MONTH } from './health';
+import { MOSQUE_CAPACITY_PER_BUILDING } from './prayer';
+import { ageYears } from './citizens';
 import { STRINGS } from './strings';
 import { SILVER_PER_GOLD, roundToCopperStep } from './silver';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
@@ -335,21 +337,44 @@ export function advisorHouseState(
 
 /** V3.1308: prayer needs a standing mosque (prayer.ts sends
  *  citizens only to a non-degraded staffed mosque); a stopped
- *  mosque is opened, not replaced — same law as the other steps. */
+ *  mosque is opened, not replaced — same law as the other steps.
+ *  V3.1311: capacity counts too — each standing mosque holds
+ *  MOSQUE_CAPACITY_PER_BUILDING worshippers (prayer.ts), so a
+ *  stopped mosque beside a working one is still offered when
+ *  worshippers overflow, same law as the clinic (V3.1307). */
 export function advisorMosqueState(
   cubes: readonly Cube[]
-): { built: boolean; working: boolean; idleCubeId: number | null } {
+): {
+  built: boolean;
+  working: boolean;
+  idleCubeId: number | null;
+  stoppedCubeId: number | null;
+  workingCount: number;
+} {
   let built = false;
   let working = false;
   let idleCubeId: number | null = null;
+  let stoppedCubeId: number | null = null;
+  let workingCount = 0;
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
     if (c.themeId !== 'mosque' && c.secondThemeId !== 'mosque') continue;
     built = true;
-    if (!c.degraded) working = true;
-    else if (idleCubeId === null) idleCubeId = c.id;
+    if (!c.degraded) {
+      working = true;
+      workingCount++;
+    } else {
+      if (stoppedCubeId === null) stoppedCubeId = c.id;
+      if (idleCubeId === null) idleCubeId = c.id;
+    }
   }
-  return { built, working, idleCubeId: working ? null : idleCubeId };
+  return {
+    built,
+    working,
+    idleCubeId: working ? null : idleCubeId,
+    stoppedCubeId,
+    workingCount,
+  };
 }
 
 /** V3.1303: a stopped workplace is opened, not replaced — same
@@ -888,6 +913,31 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       id: 'mosque',
       titleAr: 'ابدأ من هنا: ابنِ مسجدًا',
       reasonAr: 'بلا مسجد الناس ما تصليش جماعة.',
+      buttonAr: 'جهّز مسجدًا',
+      action: { type: 'arm_theme', themeId: 'mosque' },
+    });
+  }
+  // V3.1311: worshippers beyond the standing mosques' places
+  // (prayer.ts: age 14+, not in camp, 24 per mosque) have
+  // nowhere to pray — reopen the stopped mosque first, else
+  // build another, instead of silence.
+  const worshippers = citizens.filter(
+    (c) => !c.inCamp && ageYears(c, state.totalMonths) >= 14,
+  ).length;
+  if (worshippers > mosque.workingCount * MOSQUE_CAPACITY_PER_BUILDING) {
+    if (mosque.stoppedCubeId !== null) {
+      return step({
+        id: 'mosque',
+        titleAr: 'ابدأ من هنا: شغّل المسجد الواقف',
+        reasonAr: 'المصلين أكثر من سعة المسجد — افتح الواقف.',
+        buttonAr: 'افتح المسجد',
+        action: { type: 'focus_cube', cubeId: mosque.stoppedCubeId },
+      });
+    }
+    return step({
+      id: 'mosque',
+      titleAr: 'ابدأ من هنا: ابنِ مسجدًا تانيًا',
+      reasonAr: 'المصلين أكثر من سعة المسجد — مسجد تاني يلزم.',
       buttonAr: 'جهّز مسجدًا',
       action: { type: 'arm_theme', themeId: 'mosque' },
     });

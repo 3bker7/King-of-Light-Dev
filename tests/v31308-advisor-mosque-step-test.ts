@@ -18,7 +18,18 @@ const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v31308-advisor-mosque-step-test.ts'"));
 
-const fresh: any = createFreshGameState(1_700_000_000_000, 4242);
+const base: any = createFreshGameState(1_700_000_000_000, 4242);
+// V3.1311: since V3.1309 the fresh shop is unstaffed and its
+// step outranks the mosque; one CV elder staffs it.
+const elder: any = {
+  ...base.citizens[0], id: 900, spouseId: null, birthMonth: -65,
+  jobCubeId: null, jobSlot: null, jobThemeId: null, cvFiled: true,
+};
+const fresh: any = {
+  ...base,
+  citizens: [...base.citizens, elder],
+  population: base.population + 1,
+};
 const noMosque: any = {
   ...fresh,
   cubes: fresh.cubes.map((c: any) => ({

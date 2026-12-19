@@ -3439,3 +3439,11 @@ V3.1310 school needs teacher: an unstaffed school taught
 children monthly; staffed slot now required, same law as
 clinic/shop. Guard v31310 3 FAIL before, green after incl.
 60 ticks; honest-text green. No economy/Firebase/public.
+
+V3.1311 advisor mosque overflow: worshippers beyond standing
+mosques' places (24 each, prayer.ts) got silence (goals);
+stopped mosque reopened first, else build another, locked
+level falls to goals. Guard v31311 4 FAIL before, 9/9 after
+incl. 60 ticks and composite deriveFirstStep states; v31308
+guard repaired for the V3.1309 unstaffed-shop priority;
+honest-text green. No economy/Firebase/public.
