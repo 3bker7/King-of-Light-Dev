@@ -473,11 +473,13 @@ export function pickAdvisorSurplusResource(
 // to today's goals instead of inventing a shortage. The step is
 // derived, never stored: fix the shortage and it changes/vanishes.
 export interface FirstStep {
-  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'jobs' | 'goals';
+  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'jobs' | 'goals';
   titleAr: string;
   reasonAr: string;
   buttonAr: string;
   action: AdvisorAction;
+  /** V3.1245: honest build cost + shortage, one short line. */
+  costAr?: string;
 }
 
 /** The banner is for a kingdom in its first month only; an older
@@ -497,8 +499,21 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     buttonAr: 'افتح أهداف اليوم',
     action: { type: 'open_objectives' },
   };
+  const RES_AR: Record<string, string> = { wood: 'خشب', stone: 'حجر', iron: 'حديد', wheat: 'قمح', bread: 'خبز' };
+  const withCost = (s: FirstStep): FirstStep => {
+    if (s.action.type !== 'arm_theme') return s;
+    const def = THEMES[s.action.themeId];
+    const missing = Object.entries(def.materialCosts ?? {})
+      .filter(([res, amt]) => (state.warehouse?.[res as never] ?? 0) < (amt ?? 0))
+      .map(([res, amt]) => `${amt} ${RES_AR[res] ?? res}`);
+    const goldShort = (state.gold ?? 0) < def.cost;
+    s.costAr = missing.length || goldShort
+      ? `التكلفة ${def.cost} ذهب — ناقصك ${[...(goldShort ? ['ذهب'] : []), ...missing].join(' و')}.`
+      : `التكلفة ${def.cost} ذهب — جاهز، اضغط وحطّه.`;
+    return s;
+  };
   const step = (s: FirstStep): FirstStep =>
-    adviceAvailability(s.action, playerLevel).available ? s : goalsStep;
+    adviceAvailability(s.action, playerLevel).available ? withCost(s) : goalsStep;
 
   const homeless = citizens.filter(
     (c) => citizenHousingLabelAr(c, state.cubes ?? []) === 'بلا سكن',
@@ -551,6 +566,32 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       reasonAr: `الأكل يكفي ${Math.max(0, foodDays)} يوم — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       buttonAr: 'جهّز مزرعة',
       action: { type: 'arm_theme', themeId: 'farm' },
+    });
+  }
+  const sick = advisorSickCount(citizens);
+  const clinic = advisorClinicState(state.cubes ?? [], citizens, population);
+  if (sick > 0 && !clinic.working) {
+    return step(clinic.built && clinic.idleCubeId !== null ? {
+      id: 'clinic',
+      titleAr: 'ابدأ من هنا: شغّل العيادة',
+      reasonAr: `فيه ${sick} مرضى والعيادة واقفة — افتحها.`,
+      buttonAr: 'افتح العيادة',
+      action: { type: 'focus_cube', cubeId: clinic.idleCubeId },
+    } : {
+      id: 'clinic',
+      titleAr: 'ابدأ من هنا: ابنِ عيادة',
+      reasonAr: `فيه ${sick} مرضى بلا عيادة — العيادة أول خطوة.`,
+      buttonAr: 'جهّز عيادة',
+      action: { type: 'arm_theme', themeId: 'clinic' },
+    });
+  }
+  if ((state.gold ?? 0) <= 0) {
+    return step({
+      id: 'treasury',
+      titleAr: 'ابدأ من هنا: الخزينة فاضية',
+      reasonAr: 'مفيش ذهب للبناء — افتح بنك الشعب.',
+      buttonAr: 'افتح البنك',
+      action: { type: 'open_bank' },
     });
   }
   const unemployed = computeEmploymentCounts(state.cubes, citizens, state.totalMonths).unemployed;

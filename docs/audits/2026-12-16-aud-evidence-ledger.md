@@ -3133,3 +3133,9 @@ V3.1244 goals filter (الكل/اللي خلص/اللي لسه/محتاج است
 not from treasury. Guard v31244 7 FAIL before, 9/9 after incl.
 60 ticks; honest-text green. Build green V3.1244. No
 economy/Firebase/public change. Retest owed.
+
+V3.1245 smarter advisor first step: sick/clinic + empty treasury
+priorities join housing/water/food/jobs; build cost + shortage
+declared on advice card/banner, one press arms+focuses.
+Guard v31245 4 FAIL before, 6/6 after incl. 60 ticks.
+Build green V3.1245. No economy/Firebase/public. Retest owed.

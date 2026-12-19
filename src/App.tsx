@@ -4705,6 +4705,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           <div dir="rtl" className="w-full bg-[#14524A] border-b-2 border-[#C9962E] px-3 py-2 flex items-center justify-center gap-2 flex-wrap shrink-0">
             <span className="text-[#F2CA6B] text-xs font-extrabold">{step.titleAr}</span>
             <span className="text-white text-xs font-bold">{step.reasonAr}</span>
+            {step.costAr && <span className="text-[#F2CA6B] text-xs font-bold">{step.costAr}</span>}
             <button
               type="button"
               onClick={() => { setDismissedFirstStepId(step.id); handleExecuteRemedy(step.action); }}

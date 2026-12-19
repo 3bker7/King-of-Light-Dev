@@ -386,6 +386,7 @@ export const CURATED = [
   'tests/v31242-perf-readable-text-test.ts',
   'tests/v31243-shares-plain-labels-face-test.ts',
   'tests/v31244-goals-filter-collect-all-test.ts',
+  'tests/v31245-advisor-priority-quick-build-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
