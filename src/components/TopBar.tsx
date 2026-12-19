@@ -538,7 +538,7 @@ export function TopBar({
           className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-1 bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
           role="status"
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
-          title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى ${playerLevel + 1}، مفيش مبنى فوق 2`}
+          title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
         >
           <span className="text-[11px] max-sm:portrait:text-[9px] font-black leading-none whitespace-nowrap">
             مملكة <span className="tabular-nums-latin">{kingdomLevel}</span> · خبرة <span className="tabular-nums-latin">{xpLevel}</span>

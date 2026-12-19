@@ -754,7 +754,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
     return {
-      dataAr: `طابور الإسكان الحالي: ${queue.length} أسرة · أقدم انتظار: ${oldestWaiting} شهر\nومفيش معاد مضمون للسكن`,
+      dataAr: `طابور إسكان: ${queue.length} أسرة · أقدمهم ${oldestWaiting} شهر، بلا معاد مضمون`,
       // V3.962: one house holds five and families share it —
       // never demand one house per waiting family.
       recommendationAr: 'يُنصح ببناء بيوت تكفي المنتظرين',
@@ -871,7 +871,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
 
-    const dataAr = `القرض الحسن من قصر الشعب: المسدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب · تعثرات: ${activeLoan.missedCount}/3`;
+    const dataAr = `قرض حسن: سُدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب · تعثر ${activeLoan.missedCount}/3`;
 
     // Warehouse surplus: only stock ABOVE its reserve (a week of
     // food/water, else 20) priced at/above base, and only once the
@@ -1462,7 +1462,7 @@ export function computeAdvisorBriefing(
       severity: 'medium',
       textAr:
         housingQueue.length >= 15
-          ? `أسر بلا بيوت: ${housingQueue.length} أسرة تنتظر سكناً منذ شهور، ومفيش معاد مضمون للسكن`
+          ? `أسر بلا بيوت: ${housingQueue.length} تنتظر منذ شهور، بلا معاد مضمون`
           : `طابور الإسكان وصل ${housingQueue.length} أسرة، ومفيش معاد مضمون للسكن`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
@@ -2450,7 +2450,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr:
         oldestWaiting > 0
           ? `إسكان: ${housingQueue.length} أسرة؛ أقدم انتظار ${oldestWaiting} شهر، ومفيش معاد مضمون للسكن.`
-          : `طابور الإسكان: ${housingQueue.length} أسرة تنتظر — ابنِ بيوتًا تكفيهم، ومفيش معاد مضمون للسكن`,
+          : `طابور إسكان: ${housingQueue.length} أسرة — ابنِ بيوتًا، بلا معاد مضمون`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
   }

@@ -2312,3 +2312,9 @@ level aria-label reached 12+ words; both shortened under 12.
 Guard v31124 2 fail before, 6/6 after incl. 60 ticks;
 honest-text green. Build green V3.1124, manifest 422.
 No economy/Firebase/public change. Retest owed.
+
+V3.1125 (advisor short lines): advisor loan/housing lines and
+header level title reached 12+ words with numbers; shortened
+under 12, meaning kept. Guard v31125 6 fail before, 9/9 after
+incl. 60 ticks; honest-text green. Build green V3.1125,
+manifest 422. No economy/Firebase/public change. Retest owed.
