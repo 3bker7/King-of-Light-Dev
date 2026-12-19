@@ -188,7 +188,7 @@ export function SharedWorldOverlay({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+            className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -226,7 +226,7 @@ export function SharedWorldOverlay({
                   onClick={() =>
                     setAuthMode((m) => (m === 'signin' ? 'signup' : 'signin'))
                   }
-                  className="text-[11px] font-extrabold text-[#14524A] hover:underline"
+                  className="min-h-11 text-[11px] font-extrabold text-[#14524A] hover:underline"
                 >
                   {authMode === 'signin' ? 'حساب جديد؟' : 'لديك حساب؟'}
                 </button>
@@ -344,7 +344,7 @@ export function SharedWorldOverlay({
                     data-no-fullscreen="true"
                     disabled={authBusy}
                     onClick={() => void onSignOut()}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#FBE2DF] hover:bg-[#F5D0CB] text-[#A83629] text-[11px] font-extrabold flex items-center gap-1 transition-colors"
+                    className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#FBE2DF] hover:bg-[#F5D0CB] text-[#A83629] text-[11px] font-extrabold flex items-center gap-1 transition-colors"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>خروج</span>
@@ -500,7 +500,7 @@ export function SharedWorldOverlay({
                   type="button"
                   disabled={!promoInput.trim()}
                   onClick={() => onRedeemPromo(promoInput)}
-                  className="py-1.5 px-3 rounded-lg bg-[#14524A] text-white font-extrabold text-xs disabled:opacity-50"
+                  className="min-h-11 py-1.5 px-3 rounded-lg bg-[#14524A] text-white font-extrabold text-xs disabled:opacity-50"
                 >
                   استخدام الكود
                 </button>
