@@ -97,7 +97,26 @@ export function placementRefusalMessage(
   }
 }
 
+// V3.1262 (owner: building tap heavy): one refusal re-judged every
+// plot through the pair-trap search again and again on the same
+// cubes array. Memoize per cubes identity — a tap reuses it, the
+// next tick's new array recomputes honestly.
+const lawfulCache = new WeakMap<Cube[], Map<string, Cube[]>>();
 function lawfulFullThemePlots(
+  ctx: PlacementContext,
+  cubes: Cube[],
+  themeId: ThemeId
+): Cube[] {
+  const cacheKey = `${themeId}:${ctx.level}:${[...embassySet(ctx)].join(',')}`;
+  let perCubes = lawfulCache.get(cubes);
+  const hit = perCubes?.get(cacheKey);
+  if (hit) return hit;
+  const computed = lawfulFullThemePlotsUncached(ctx, cubes, themeId);
+  if (!perCubes) { perCubes = new Map(); lawfulCache.set(cubes, perCubes); }
+  perCubes.set(cacheKey, computed);
+  return computed;
+}
+function lawfulFullThemePlotsUncached(
   ctx: PlacementContext,
   cubes: Cube[],
   themeId: ThemeId
@@ -481,9 +500,16 @@ export function validPlacementPlots(
   const out: Array<{ cube: Cube; targetSlot: SlotIndex }> = [];
   for (const cube of ctx.cubes) {
     if (cube.owner !== 'player') continue;
-    const verdict = evaluatePlacement(ctx, cube, themeId);
+    const verdict = evaluatePlacement(ctx, cube, themeId, { guidance: false });
     if (verdict.valid && verdict.targetSlot !== null) {
       out.push({ cube, targetSlot: verdict.targetSlot });
+      // V3.1262 (owner: more available places): a half-size building
+      // on a fully empty plot can take either half — mark both blue
+      // halves so the player sees every place he can build.
+      if (THEMES[themeId].footprint === 'half'
+        && cube.themeId === null && cube.secondThemeId === null) {
+        out.push({ cube, targetSlot: (1 - verdict.targetSlot) as SlotIndex });
+      }
     }
   }
   return out;

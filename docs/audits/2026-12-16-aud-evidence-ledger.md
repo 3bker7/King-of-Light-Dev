@@ -3240,3 +3240,13 @@ V3.1261 no red X build cancel: owner order — build banner X
 deleted, cancel is a clear «إلغاء» text chip, hint names the blue
 mark. Guard v31261 4 FAIL before, green after incl. 60 ticks.
 No economy/Firebase/public. Retest owed on owner device.
+
+V3.1262 build light + blue/yellow marks: owner — building tap
+heavy, places refuse, more available places with blue mark and
+yellow buy+build mark. Armed tap goes straight to plot (no
+alert/citizen/tag raycast steal); pair-trap plot search memoized
+per cubes identity (cold refusal 38.6ms -> ~9ms desktop probe);
+blue 0x2e9bff owned / yellow 0xffd23e buyable, bigger marks,
+both halves of empty plot marked (2 plots -> 4 marks probe),
+legend on banner. Guard v31262 5 FAIL before, 8/8 after incl.
+60 ticks. No economy/Firebase/public. Retest owed owner device.

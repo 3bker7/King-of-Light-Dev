@@ -1,6 +1,6 @@
 {
- "version": "V3.1261",
- "digest": "79c53102a68b591731a439c04580443e8cd38fe3f01f35e8b3aa53cd55904ade",
+ "version": "V3.1262",
+ "digest": "a9564675597c20e4113192f48c23080834154543b651a612c33638dd23ebb559",
  "files": [
   {
    "path": "index.html",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "1f2b238f2e98640c36c0b4ef932a960386c85003bf71066dba0241cacc039c4d"
+   "sha256": "8235346ea0463da75959f9ce08876ef534d684df2740b411e4a7d8a00df8b6aa"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
@@ -1244,7 +1244,7 @@
   },
   {
    "path": "src/game/placementValidity.ts",
-   "sha256": "8c0a5993ea263c486746222485eed72d2f8eb08b0805c1feed030b49540d522e"
+   "sha256": "ceddf31251894d3306042e419b0d32f4559591d7956e3451ee23d8e53a6fcd83"
   },
   {
    "path": "src/game/prayer.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7d641368e94ba80b00ccb1b613c9045470cd4beed27d3f5d05340e9fcce53190"
+   "sha256": "65c3a3d940d5771163cc1d216130c501214092a3dddf3184ee0bb13e492e289d"
   },
   {
    "path": "src/game/visas.ts",
@@ -1588,7 +1588,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "a3e4f781c36e9e548d966e35ad190d31b76e75448460436173c7c89c96067c56"
+   "sha256": "5523d98ec127eb955594aaef1c4abbcca8a0934f860f6dae31eced991a07640d"
   },
   {
    "path": "src/world3d/actionPose.ts",

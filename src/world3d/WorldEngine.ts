@@ -1281,7 +1281,7 @@ export class WorldEngine {
       polygonOffsetFactor: -3,
       polygonOffsetUnits: -3,
     });
-    this.validPlotsMesh = new THREE.InstancedMesh(selGeo, validPlotsMat, 144);
+    this.validPlotsMesh = new THREE.InstancedMesh(selGeo, validPlotsMat, 288);
     this.validPlotsMesh.count = 0;
     this.validPlotsMesh.visible = false;
     this.validPlotsMesh.renderOrder = 11;
@@ -4454,10 +4454,10 @@ export class WorldEngine {
       const matrix = new THREE.Matrix4();
       const posVec = new THREE.Vector3();
       const scaleVec = new THREE.Vector3(0.96, 0.96, 0.96);
-      const green = new THREE.Color(0x2ee59d);
+      const green = new THREE.Color(0x2e9bff);
       let count = 0;
       for (const cell of validBridgeCells(state.cubes, state.bridges ?? [], kind)) {
-        if (count >= 144) break;
+        if (count >= 288) break;
         const pos = cellToWorldCenter(cell.r, cell.c);
         posVec.set(pos.x, WATER_SURFACE_Y + 0.55, pos.z);
         matrix.compose(posVec, new THREE.Quaternion(), scaleVec);
@@ -4502,11 +4502,13 @@ export class WorldEngine {
     const quaternion = new THREE.Quaternion();
     const scaleVec = new THREE.Vector3();
     const posVec = new THREE.Vector3();
-    const green = new THREE.Color(0x2ee59d);
-    const gold = new THREE.Color(0xc9962e);
+    // V3.1262 (owner): blue mark = build here on owned land,
+    // yellow mark = buy this land and build on it.
+    const green = new THREE.Color(0x2e9bff);
+    const gold = new THREE.Color(0xffd23e);
     let count = 0;
     const place = (cube: Cube, slot: SlotIndex, color: THREE.Color) => {
-      if (count >= 144) return;
+      if (count >= 288) return;
       const pos =
         def.footprint === 'half'
           ? cellSlotToWorld(cube.row, cube.col, 'half', slot)
@@ -4515,7 +4517,7 @@ export class WorldEngine {
         WATER_SURFACE_Y + 0.08,
         getTerrainHeightAt(pos.x, pos.z, this.seaCoords) + 0.18
       );
-      const scale = def.footprint === 'half' ? 0.56 : 0.96;
+      const scale = def.footprint === 'half' ? 0.7 : 1.1;
       posVec.set(pos.x, y, pos.z);
       scaleVec.setScalar(scale);
       matrix.compose(posVec, quaternion, scaleVec);
@@ -4612,7 +4614,7 @@ export class WorldEngine {
       this.hoverDecalMesh.position.set(pos.x, groundY, pos.z);
       this.hoverDecalMesh.scale.setScalar(scale);
       this.hoverDecalMat.color.setHex(
-        check.valid ? 0xfff0b8 : buyable ? 0xc9962e : 0xe05848
+        check.valid ? 0x2e9bff : buyable ? 0xffd23e : 0xe05848
       );
       this.hoverDecalMesh.visible = true;
       return;
@@ -5055,6 +5057,15 @@ export class WorldEngine {
     }
 
     if (wasClick) {
+      // V3.1262 (owner: building heavy, places don't accept): with a
+      // build tool armed the tap goes straight to the plot — no
+      // alert/citizen/tag raycasts stealing it or costing frames.
+      if (this.latestState?.activeBuildTheme || this.latestState?.activeBridgeKind) {
+        this.refreshPlacementHoverAtClient(e.clientX, e.clientY);
+        const armedCellId = this.raycastCellAtClient(e.clientX, e.clientY);
+        this.onCubeClick(armedCellId ?? -1);
+        return;
+      }
       // V3.291: a single click/tap names the same placement verdict
       // a drag hover would — never silent.
       this.refreshPlacementHoverAtClient(e.clientX, e.clientY);

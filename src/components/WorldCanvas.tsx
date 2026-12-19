@@ -446,6 +446,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
                 {STRINGS.buildDock.activeHint(
                   STRINGS.themes[activeBuildTheme].name
                 )}
+                <span className="block text-xs text-[#14524A]">أزرق: ابني هنا · أصفر: اشتري وابني</span>
                 {reserveRuleAr && (
                   <span className="block text-xs text-[#8A5F12]">
                     {reserveRuleAr}
