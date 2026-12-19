@@ -9,7 +9,7 @@ import {
   LEVEL_2_GOLD_TARGET,
   LEVEL_2_POPULATION_TARGET,
 } from './constants';
-import { getTotalFood } from './people';
+import { reachableFoodTotal } from './needs';
 import { STRINGS, nameOrFallbackAr } from './strings';
 import { playerLevelFromState } from './personalGoals';
 import type { GameState, ObjectiveState } from './types';
@@ -47,7 +47,9 @@ const STATUS_AR: Record<ObjectiveStatus, string> = {
 function metric(state: GameState, id: string): { value: number; target: number } | null {
   switch (id) {
     case 'hold_30_food':
-      return { value: getTotalFood(state.warehouse), target: LEVEL_1_FOOD_TARGET };
+      // V3.1353: same reachable-food reading as progression, so
+      // the shown progress can never promise what the rule denies.
+      return { value: reachableFoodTotal(state), target: LEVEL_1_FOOD_TARGET };
     case 'reach_60_satisfaction':
       return { value: state.satisfaction, target: LEVEL_1_SATISFACTION_TARGET };
     case 'reach_25_pop':

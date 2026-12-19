@@ -3849,3 +3849,17 @@ Guard v31352 5 FAIL before, 13/13 after incl. 60 ticks;
 honest-text 36/36, advisor-daily 83/83, v3540, v31351 green;
 build green boot stamp V3.1352. No economy/Firebase/public.
 AUD 0/24.
+
+V3.1353 food objective reachable: the level-1 food objective
+counted the central warehouse alone, so 300 crops behind stopped
+farm/bakery and crewless shops completed «اجمع 150 وحدة طعام»
+while nobody could reach a unit, and a staffed bakery shelf
+holding 300 bread counted zero. Objective and display now read
+one reachableFoodTotal — warehouse only through a staffed food
+source or staffed point of sale (V3.1351 law), plus the staffed
+shelf (V3.1343 law); unstaffed shelf and clothes count nothing.
+Guard v31353 6 FAIL before, 12/12 after incl. 60 ticks;
+honest-text, advisor-daily, level1-food-or, v31351, v31352 green;
+objective-display failure pre-existing on untouched head; build
+green boot stamp V3.1353; manifest 424 files digest 8896321f.
+No economy/Firebase/public. AUD 0/24.

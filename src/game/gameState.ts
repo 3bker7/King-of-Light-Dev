@@ -259,7 +259,7 @@ import {
   sanitizeEternalRecordOnHydrate,
   sanitizePalaceOfPeopleOnHydrate,
 } from './mortality';
-import { aggregateDailyFood, appendNeedHistory7 } from './needs';
+import { aggregateDailyFood, appendNeedHistory7, reachableFoodTotal } from './needs';
 import {
   recordPopulationCauses,
   repairHouseholdLinksOnHydrate,
@@ -2143,8 +2143,10 @@ function isObjectiveSatisfied(state: GameState, objectiveId: string): boolean {
             c.secondThemeId === 'farm' || c.secondThemeId === 'wheat_farm')
       );
     case 'hold_30_food':
-      // Strictly counts Fish + Crops + Wheat + Fruit + Meat + Bread (Water never counts)
-      return getTotalFood(state.warehouse) >= LEVEL_1_FOOD_TARGET;
+      // V3.1353: reachable food only — a locked warehouse feeds
+      // nobody and completes nothing; a staffed shelf really held
+      // counts. Water never counts.
+      return reachableFoodTotal(state) >= LEVEL_1_FOOD_TARGET;
     case 'reach_60_satisfaction':
       return state.satisfaction >= LEVEL_1_SATISFACTION_TARGET;
     case 'reach_25_pop':

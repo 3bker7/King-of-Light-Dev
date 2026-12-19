@@ -784,6 +784,36 @@ export function staffedShelfFood(
   return shelfFood;
 }
 
+// V3.1353: one reachable-food total — warehouse food only when it
+// can reach people through a staffed food source or a staffed
+// point of sale whose shelf the warehouse can restock (the
+// advisor's V3.1351 law: a standing shop with no crew sells
+// nobody), plus the staffed shelf itself (V3.1343 law). A full
+// warehouse behind stopped buildings is a locked storehouse.
+export function reachableFoodTotal(
+  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'cubes' | 'totalMonths'>
+    & { chains?: GameState['chains'] }
+): number {
+  const REACH_THEMES = [
+    'farm', 'wheat_farm', 'sea', 'orchard', 'pasture',
+    'shop', 'grand_market', 'bakery',
+  ];
+  const staffing = computeStaffing(
+    state.cubes as Cube[], state.population, state.citizens as Citizen[]
+  );
+  const warehouseReachable = state.cubes.some((cube) =>
+    cube.owner === 'player' && !cube.degraded &&
+    ([0, 1] as const).some((slot) => {
+      const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+      return themeId !== null && REACH_THEMES.includes(themeId) &&
+        staffing.staffedSlots.has(makeSlotKey(cube.id, slot));
+    }));
+  const warehouseFood = warehouseReachable
+    ? getTotalFood(state.warehouse)
+    : 0;
+  return warehouseFood + staffedShelfFood(state);
+}
+
 // ── V3.342 citizen food need/variety/effect honesty ────────────────
 // One view over the same aggregateDailyFood scores the engine
 // records at day rollover, read by the citizen card (one citizen in
