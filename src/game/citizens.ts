@@ -925,6 +925,18 @@ function buildBirthCoupleIndex(
 
   const candidates: BirthCoupleCandidate[] = [];
 
+  // V3.1071: one birth per couple per month. There is no twin
+  // mechanic, so a couple that already bore a child this month
+  // (parentIds + birthMonth === totalMonths, read from the save
+  // itself — no new field) is not a candidate again this month.
+  const bornPairsThisMonth = new Set<string>();
+  for (const c of citizens) {
+    if (c.parentIds && Math.trunc(c.birthMonth) === totalMonths) {
+      const [p, q] = c.parentIds;
+      bornPairsThisMonth.add(`${Math.min(p, q)}:${Math.max(p, q)}`);
+    }
+  }
+
   const seenPairs = new Set<string>();
   for (const c of citizens) {
     if (c.spouseId === null || standingHomeOf(c) === null) continue;
@@ -936,6 +948,7 @@ function buildBirthCoupleIndex(
     const pairKey = `${a}:${b}`;
     if (seenPairs.has(pairKey)) continue;
     seenPairs.add(pairKey);
+    if (bornPairsThisMonth.has(pairKey)) continue;
 
     const wife = c.gender === 'f' ? c : spouse.gender === 'f' ? spouse : null;
     const husband = c.gender === 'm' ? c : spouse.gender === 'm' ? spouse : null;
@@ -1036,6 +1049,9 @@ function pickFromBirthCoupleIndex(
         }
       }
     }
+    // V3.1071: a picked couple is done for this month — the same
+    // reconcile must not pick them again for a second newborn.
+    cand.exhausted = true;
     return { father: cand.father, mother: cand.mother, homeCubeId: cand.homeCubeId };
   }
   return null;

@@ -211,6 +211,7 @@ export const CURATED = [
   'tests/v31068-search-same-name-identity-test.ts',
   'tests/v31069-citizen-conversation-integration-test.ts',
   'tests/v31070-missing-lines-integrity-test.ts',
+  'tests/v31071-one-birth-per-couple-month-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

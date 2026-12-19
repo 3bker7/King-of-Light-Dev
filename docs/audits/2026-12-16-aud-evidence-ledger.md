@@ -2026,3 +2026,17 @@ v31056 36/36 (was 34/36: seam geometry + side-cell auto-join
 toast truth); bridge guards v3394/v3397/v353/v3774/v384,
 honest-text and v3330 simulation green. No economy numbers
 changed, no Firebase rules publishing, public untouched.
+
+V3.1071 (one birth per couple per month): ChatGPT audit proved the
+same couple could bear more than one newborn in one monthly cycle
+(no twin mechanic in code). Guard v31071 failed before (3/8: two
+newborns same couple same month, second birth after a same-month
+baby, two couples collapsed to one pair) and passes 8/8 after:
+bornPairsThisMonth derived from parentIds + birthMonth ===
+totalMonths (no new save field) excludes already-borne couples,
+and a picked couple is exhausted for the rest of the reconcile.
+Population target unchanged; extra growth arrives instead.
+Related v3386/v3350/v31050/honest-text/v3330 green; v3729 one
+pre-existing version-parseFloat fail on base too. Build green,
+boot stamp V3.1071. No economy numbers changed, no Firebase
+rules publishing, public untouched.
