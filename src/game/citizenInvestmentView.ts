@@ -216,7 +216,7 @@ function requestView(
 
   const approvalBlockersAr: string[] = [];
   if (!applicant || !cube) {
-    approvalBlockersAr.push('المواطن أو الأرض مش موجودة؛ هيتلغي عند الفحص');
+    approvalBlockersAr.push('المواطن أو الأرض مش موجودة؛ هيتلغي قبل التنفيذ');
   } else {
     if (reserveShortfallGold > 0) {
       approvalBlockersAr.push(
@@ -246,7 +246,7 @@ function requestView(
       cube.secondThemeId !== null ||
       !themeFitsTerrain(cube, req.businessThemeId);
     if (plotInvalid) {
-      approvalBlockersAr.push('الأرض ما عادتش صالحة؛ هيتلغي عند الفحص');
+      approvalBlockersAr.push('الأرض ما عادتش صالحة؛ هيتلغي قبل التنفيذ');
     }
   }
 

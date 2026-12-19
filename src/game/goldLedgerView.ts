@@ -174,7 +174,7 @@ export function goldLedgerMovementBalanceReasonView(
         ]),
     'تفاصيل الأقدم سطرًا بسطر مش معروضة.',
     ...(unrecordedSilver === 0
-      ? ['المطابقة: الصافي يساوي الرصيد بالظبط.']
+      ? ['الحساب مظبوط: الباقي هو الرصيد بالظبط.']
       : [
           `فرق غير مسجل: ${unrecordedSilver > 0 ? '+' : '−'}${formatExactSilverAr(unrecordedSilver)}.`,
           'سببه غير معروف من السجل وحده.',

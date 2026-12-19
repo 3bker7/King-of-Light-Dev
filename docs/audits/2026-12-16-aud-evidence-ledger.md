@@ -2807,3 +2807,10 @@ investment lines said «تسوية/استحقاق/مسوّى» — now plain
 12 words. Guard v31198 9 FAIL before, 11/11 after incl. 60
 ticks; honest-text green. Build green V3.1198. No
 economy/Firebase/public change. Retest owed.
+
+V3.1199 (plain matching face): ledger, labor office, materials,
+conversations and investment lines said «مطابقة/فحص» — now plain
+«الحساب مظبوط/بنراجع/هيتلغي قبل التنفيذ», each line under 12
+words. Guard v31199 7 FAIL before, 8/8 after incl. 60 ticks;
+honest-text green. Build green V3.1199. No economy/Firebase/
+public change. Retest owed.

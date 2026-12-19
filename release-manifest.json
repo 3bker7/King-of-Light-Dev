@@ -1,6 +1,6 @@
 {
- "version": "V3.1198",
- "digest": "d846627949b8d1f1ce83f1eaa6398f65e21190f2f65bcc5258e87d95269103bd",
+ "version": "V3.1199",
+ "digest": "eae3c3f55e0779b2635ec44d891b468f548e039c40e73d06f68285a02a8fd5de",
  "files": [
   {
    "path": "index.html",
@@ -784,7 +784,7 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "5e4d68366ee8ace2f1c34b7e09488b01b90e0e431d36d4e7019f5f2f03c8a039"
+   "sha256": "fd0db3f03010712559f6567368af955253c597bd10c076c751ad8583f592d14e"
   },
   {
    "path": "src/game/citizenLook.ts",
@@ -836,7 +836,7 @@
   },
   {
    "path": "src/game/conversations.ts",
-   "sha256": "740c9e3decbdd5fa2d3b44438d80e1fe2133af6a273efa42ae47199e840884a4"
+   "sha256": "3d97ce59b4880ff43241be7d4427c73f227ed53fd433700f94e22ae45a75b05e"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -928,7 +928,7 @@
   },
   {
    "path": "src/game/goldLedgerView.ts",
-   "sha256": "9e5598189a011ef69158290b7e695af0b208d44d8fce92080e9177c7f65d05b5"
+   "sha256": "27448fefd9f3b4ca039d39a02cdad5731f0a17b2f4b77fd2dfce12e43f31a68d"
   },
   {
    "path": "src/game/goldenSave.ts",
@@ -1020,7 +1020,7 @@
   },
   {
    "path": "src/game/laborOffice.ts",
-   "sha256": "846d8dc4f469007eb8d4ab4db9f7e4f233db7c7a6f66648ee60a5284530b1db4"
+   "sha256": "c10198fa6f9615622916e9375dae7bf33f3bd0ee76fe9b23d3f2e2078584aff5"
   },
   {
    "path": "src/game/landView.ts",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/materialRequirements.ts",
-   "sha256": "a6acdce7f4fc08642373e979ddd01644a82f13c93d631c697d34d8dbc82d17f1"
+   "sha256": "442ad88f17d434e8a1413040741308802ed0031e4e8629071382320808001073"
   },
   {
    "path": "src/game/meetings.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a1ea842ea440b55c1f6561f010b4c53d2b693f811e8c92a2bb7e8a8be8ca8e6d"
+   "sha256": "cc68a0d4e0116a2f663ccd65cef719660ad44472659260edec3dcc7baaad9338"
   },
   {
    "path": "src/game/visas.ts",

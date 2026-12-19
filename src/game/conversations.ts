@@ -719,7 +719,7 @@ export function formatConversationBook(
       const verdict = checkGrammar(line.textAr);
       return {
         speakerName: byId.get(line.speakerId)?.name ?? 'مواطن',
-        textAr: verdict.pass ? line.textAr : 'حديث لم يجتز فحص اللغة',
+        textAr: verdict.pass ? line.textAr : 'حديث اتحجب لغلط في كلامه',
         ...(verdict.pass ? {} : { grammarRules: verdict.rules }),
       };
     });
