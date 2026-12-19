@@ -2721,3 +2721,10 @@ Pause line is now 2s; hidden-tab pauses still publish nothing.
 Guard v31186 4 FAIL before, green after incl. 60 ticks;
 honest-text green. Build green V3.1186. No economy/Firebase/
 public change. Retest owed.
+
+V3.1187 (embassy-error-words): embassy accept fallback was
+12 words on the player face, over the under-12 law; shortened
+to 7 words keeping the way out. Guard v31187 2 FAIL before,
+green after incl. 60 ticks; honest-text green. Build green
+V3.1187, manifest 422 digest 448ecf2f. No economy/Firebase/
+public change. Retest owed.

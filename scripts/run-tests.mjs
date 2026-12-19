@@ -326,6 +326,7 @@ export const CURATED = [
   'tests/v31184-perf-labels-test.ts',
   'tests/v31185-app-stamp-test.ts',
   'tests/v31186-fps-slow-reading-test.ts',
+  'tests/v31187-embassy-error-words-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',
