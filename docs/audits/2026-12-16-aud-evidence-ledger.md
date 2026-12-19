@@ -2707,3 +2707,9 @@ Guard v31184 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1184,
 manifest 422 digest 8dc1f8e0. No economy/Firebase/
 public change. Retest owed.
+
+V3.1185 (app-stamp): in-game version stamp were 10px -> 11px.
+Guard v31185 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1185,
+manifest 422 digest 568aef87. No economy/Firebase/
+public change. Retest owed.
