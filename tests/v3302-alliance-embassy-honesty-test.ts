@@ -15,6 +15,10 @@ import { computeSaleSplit } from '../src/net/worldMarket';
 import type { EmbassyAgreement } from '../src/net/worldTypes';
 
 let pass = 0, fail = 0;
+// V3.1269: the face wraps phrases across display lines; pin the
+// same phrases with whitespace flattened so a line wrap alone
+// cannot break an assertion (wording itself unchanged).
+const flat = (t: string) => t.replace(/\s+/g, ' ');
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.302 (${GAME_VERSION})`);
 
@@ -34,43 +38,43 @@ ok(view.pendingCount === 1 && view.activeCount === 1
 ok(view.currentFeeGold === 300 && computeEmbassyFee(120) === 300
   && computeEmbassyFee(80) === 200 && computeEmbassyFee(100) === 250,
   'monthly fee formula unchanged');
-ok(view.worksAr.includes('طلب سفارة وموافقة أو رفض المضيف')
-  && view.worksAr.includes('من غير نقل ملكيتها')
-  && view.worksAr.includes('السفارة النشطة بس')
-  && view.worksAr.includes('يدفع 80%')
-  && view.worksAr.includes('قصر الشعب ياخد صفر'),
+ok(flat(view.worksAr).includes('طلب سفارة وموافقة أو رفض المضيف')
+  && flat(view.worksAr).includes('من غير نقل ملكيتها')
+  && flat(view.worksAr).includes('السفارة النشطة بس')
+  && flat(view.worksAr).includes('يدفع 80%')
+  && flat(view.worksAr).includes('قصر الشعب ياخد صفر'),
   'works text names request, plot, active-only market privilege');
-ok(view.doesNotWorkAr.includes('تحالف جماعي سياسي')
-  && view.doesNotWorkAr.includes('دفاع مشترك')
-  && view.doesNotWorkAr.includes('نقل أرض')
-  && view.doesNotWorkAr.includes('تصويت وقرارات جماعية')
-  && view.doesNotWorkAr.includes('عقوبات أو طرد')
-  && view.doesNotWorkAr.includes('مفيش خصم سفارات في البورصة')
-  && view.doesNotWorkAr.includes('مش بتثبت هدف'),
+ok(flat(view.doesNotWorkAr).includes('تحالف جماعي سياسي')
+  && flat(view.doesNotWorkAr).includes('دفاع مشترك')
+  && flat(view.doesNotWorkAr).includes('نقل أرض')
+  && flat(view.doesNotWorkAr).includes('تصويت وقرارات جماعية')
+  && flat(view.doesNotWorkAr).includes('عقوبات أو طرد')
+  && flat(view.doesNotWorkAr).includes('مفيش خصم سفارات في البورصة')
+  && flat(view.doesNotWorkAr).includes('مش بتثبت هدف'),
   'does-not-work text names absent political alliance');
-ok(view.feeAr.includes('الضيف يدفع الرسم الشهري 300 ذهب لقصر الشعب، مش للمضيف')
-  && view.feeAr.includes('مرة واحدة بس')
-  && view.feeAr.includes('تأخير شهرين يوقف')
-  && view.feeAr.includes('3 شهور يحلّ'),
+ok(flat(view.feeAr).includes('الضيف يدفع الرسم الشهري 300 ذهب لقصر الشعب، مش للمضيف')
+  && flat(view.feeAr).includes('مرة واحدة بس')
+  && flat(view.feeAr).includes('تأخير شهرين يوقف')
+  && flat(view.feeAr).includes('3 شهور يحلّ'),
   'fee text names payer, destination, thresholds');
 const unknown = embassyAllianceView(agreements, null);
 ok(unknown.currentFeeGold === null
-  && unknown.feeAr.includes('لسه مش معروف')
-  && unknown.feeAr.includes('مش هتخمنه')
-  && unknown.feeAr.includes('مش هيتخصم رسم ولا يتحسب تأخير'),
+  && flat(unknown.feeAr).includes('لسه مش معروف')
+  && flat(unknown.feeAr).includes('مش هتخمنه')
+  && flat(unknown.feeAr).includes('مش هيتخصم رسم ولا يتحسب تأخير'),
   'unknown inflation fee is not guessed or charged');
-ok(view.statusAr(ag('pending')).includes('مفيش ميزة سوق ومفيش مقابل أو رسم اتخصم')
-  && view.statusAr(ag('pending')).includes('شهر عالمي كامل'),
+ok(flat(view.statusAr(ag('pending'))).includes('مفيش ميزة سوق ومفيش مقابل أو رسم اتخصم')
+  && flat(view.statusAr(ag('pending'))).includes('شهر عالمي كامل'),
   'pending has no privilege/deduction and names rejection cooldown');
-ok(view.statusAr(ag('active')).includes('ميزة السوق شغالة')
-  && view.statusAr(ag('active')).includes('لسه ما اتسددش')
-  && view.statusAr(ag('active', { priceSettled: true })).includes('اتسدد'),
+ok(flat(view.statusAr(ag('active'))).includes('ميزة السوق شغالة')
+  && flat(view.statusAr(ag('active'))).includes('لسه ما اتسددش')
+  && flat(view.statusAr(ag('active', { priceSettled: true }))).includes('اتسدد'),
   'active status separates privilege from consideration settlement');
 ok(view.catchupDueGold(ag('suspended', { feeArrearsMonths: 2 })) === 900
-  && view.statusAr(ag('suspended', { feeArrearsMonths: 2 })).includes('900 ذهب')
-  && view.statusAr(ag('suspended', { feeArrearsMonths: 2 })).includes('ميزة السوق واقفة'),
+  && flat(view.statusAr(ag('suspended', { feeArrearsMonths: 2 }))).includes('900 ذهب')
+  && flat(view.statusAr(ag('suspended', { feeArrearsMonths: 2 }))).includes('ميزة السوق واقفة'),
   'suspended catch-up is arrears plus current month');
-ok(view.statusAr(ag('dissolved')).includes('مفيش ميزة سوق'),
+ok(flat(view.statusAr(ag('dissolved'))).includes('مفيش ميزة سوق'),
   'dissolved has no privilege');
 ok(getActiveAlliedUids(agreements, 'guest').size === 1
   && getActiveAlliedUids([ag('pending'), ag('suspended')], 'guest').size === 0,
@@ -98,7 +102,7 @@ const T = Date.UTC(2026, 11, 15, 12);
 const goals = { ...createOpenGoalsState(), accountCreatedMs: T };
 const card = openGoalCards(goals, 0, T, 0).find((c) => c.id === 'alliance');
 ok(!!card && !card.ready && card.claimIds.length === 0
-  && card.statusAr.includes('لا سجل تحالف جماعي موثوق'),
+  && card.statusAr.includes('مفيش سجل تحالف جماعي مؤكد بعد'),
   'alliance goal card honestly waits for a group record');
 ok(card?.rewards.map((r) => `${r.kind}:${r.amount}`).join(',') === 'diamonds:3',
   'alliance goal reward unchanged');
