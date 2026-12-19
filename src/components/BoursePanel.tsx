@@ -284,7 +284,7 @@ export function BoursePanel({
             <div className="tabular-nums-latin">
               {gauges.entities.map((e) => (
                 <span key={e.id} className="inline-block ml-2">
-                  {entityAr[e.id] ?? e.id}: مسجل {e.recorded} · متاح {e.available}
+                  {entityAr[e.id] ?? 'حساب غير معروف'}: مسجل {e.recorded} · متاح {e.available}
                 </span>
               ))}
             </div>
