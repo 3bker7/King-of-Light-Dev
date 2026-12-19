@@ -2628,3 +2628,9 @@ Guard v31171 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1171,
 manifest 422 digest 7541baec. No economy/Firebase/
 public change. Retest owed.
+
+V3.1172 (embassy): embassy notes, chips and form labels were 10px -> 11px.
+Guard v31172 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1172,
+manifest 422 digest 09619dbe. No economy/Firebase/
+public change. Retest owed.

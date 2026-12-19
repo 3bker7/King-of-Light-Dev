@@ -177,7 +177,7 @@ export function EmbassyOverlay({
             <p className="whitespace-pre-line">{allianceView.worksAr}</p>
             <p className="whitespace-pre-line">{allianceView.doesNotWorkAr}</p>
             <p className="whitespace-pre-line">{allianceView.feeAr}</p>
-            <p className="text-[10px] opacity-90">
+            <p className="text-[11px] opacity-90">
               <span className="block">رسم الشهر المدفوع مش بيترجع.</span>
               <span className="block">طلب الحلّ يسري من الشهر الجاي.</span>
               <span className="block">بعد رسم الشهر الجاري.</span>
@@ -255,7 +255,7 @@ export function EmbassyOverlay({
                       مقابل التخصيص والاستضافة المعروض: {ag.priceAgreed} ذهب
                     </span>
                   </div>
-                  <div className="text-[10px] text-[#6F5C43] space-y-0.5">
+                  <div className="text-[11px] text-[#6F5C43] space-y-0.5">
                     <p className="whitespace-pre-line">{allianceView.statusAr(ag)}</p>
                     <p>لو قبلت:</p>
                     <p>مقابل التخصيص والاستضافة يستحق على الضيف.</p>
@@ -327,12 +327,12 @@ export function EmbassyOverlay({
                         <span className="font-extrabold text-[#2B2118]">
                           {partnerName}
                         </span>
-                        <span className="text-[10px] font-bold text-[#6F5C43]">
+                        <span className="text-[11px] font-bold text-[#6F5C43]">
                           ({isHost ? 'أنت المضيف' : 'أنت الضيف'})
                         </span>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           isSuspended
                             ? 'bg-[#F8E7C1] text-[#8A5F12]'
                             : 'bg-[#E3F3E6] text-[#2D6E3B]'
@@ -440,7 +440,7 @@ export function EmbassyOverlay({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#6F5C43] mb-1">
+                    <label className="block text-[11px] font-bold text-[#6F5C43] mb-1">
                       المملكة المضيفة
                     </label>
                     <select
@@ -456,7 +456,7 @@ export function EmbassyOverlay({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#6F5C43] mb-1">
+                    <label className="block text-[11px] font-bold text-[#6F5C43] mb-1">
                       مقابل التخصيص والاستضافة المعروض ({EMBASSY_MIN_PRICE}–{EMBASSY_MAX_PRICE} ذهب)
                     </label>
                     <input
