@@ -208,6 +208,7 @@ export const CURATED = [
   'tests/v31065-escape-visible-layer-order-test.ts',
   'tests/v31066-update-guard-entered-busy-test.ts',
   'tests/v31067-respond-king-taboo-test.ts',
+  'tests/v31068-search-same-name-identity-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

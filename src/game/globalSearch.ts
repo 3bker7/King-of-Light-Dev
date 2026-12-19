@@ -209,8 +209,30 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
   }
   // V3.427 Instinct: search named «كل شيء» but found no citizens or
   // lands. Citizens by name; lands by «أرض» or row/col numbers.
+  // V3.1068 Instinct/ChatGPT: two «سامي المغربي» rows — identity
+  // guard found (a) a repeated citizenId produced two rows with
+  // the same key, (b) same-name citizens were byte-identical
+  // rows the player could not tell apart. Dedupe by id (first
+  // record wins); a shared name declares each row's place among
+  // the same-name citizens. Each row opens only his own file.
+  const citizensById = new Map<number, { id: number; name: string; jobAr?: string }>();
   for (const c of ctx?.citizens ?? []) {
-    add({ kind: 'citizen', citizenId: c.id, labelAr: c.name, hintAr: c.jobAr ? `مواطن — ${c.jobAr}` : 'مواطن — يفتح ملفه' },
+    if (!citizensById.has(c.id)) citizensById.set(c.id, c);
+  }
+  const nameCounts = new Map<string, number>();
+  for (const c of citizensById.values()) {
+    const key = normalizeSearchText(c.name);
+    nameCounts.set(key, (nameCounts.get(key) ?? 0) + 1);
+  }
+  const nameSeen = new Map<string, number>();
+  for (const c of citizensById.values()) {
+    const key = normalizeSearchText(c.name);
+    const total = nameCounts.get(key) ?? 1;
+    const place = (nameSeen.get(key) ?? 0) + 1;
+    nameSeen.set(key, place);
+    const base = c.jobAr ? `مواطن — ${c.jobAr}` : 'مواطن — يفتح ملفه';
+    const hintAr = total > 1 ? `${base} (${place} من ${total} بنفس الاسم)` : base;
+    add({ kind: 'citizen', citizenId: c.id, labelAr: c.name, hintAr },
       `${c.name} مواطن ${c.jobAr ?? ''}`);
   }
   for (const cube of ctx?.cubes ?? []) {
