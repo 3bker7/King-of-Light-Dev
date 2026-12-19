@@ -15,7 +15,7 @@
  * right after; it is never dropped and never double-run. */
 
 /** Owner-visible failure line (4 words, under the 12-word law). */
-export const SHAPE_PUBLISH_FAILED_AR = 'بيانات الزيارة لسه متحدثتش';
+export const SHAPE_PUBLISH_FAILED_AR = 'زيارتك لسه ما اتحدثتش';
 
 export type ShapePublishResult = {
   status: 'published' | 'failed' | 'skipped';

@@ -1540,7 +1540,7 @@ export function AdvisorOverlay({
                         <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E2D0A4] space-y-1 text-[11px]">
                           <div className="font-bold text-[#4F3F2B]">
                             <span className="text-[#14524A] font-extrabold">
-                              البيانات الحالية:{' '}
+                              الأرقام الحالية:{' '}
                             </span>
                             {advice.dataAr}
                           </div>

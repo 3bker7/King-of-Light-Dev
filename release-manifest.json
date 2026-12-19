@@ -1,6 +1,6 @@
 {
- "version": "V3.1210",
- "digest": "179f0078efa3ff28e853bc1fc72bec127d6d46766d7d0543e39d67e39232a3b2",
+ "version": "V3.1211",
+ "digest": "d6a93f9329ac97983279f0bd1f35639144082ca8e9496b2a51e92fbefea9deed",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "e20147f74af85e744b225fd59913497e38c433005b9a20a4931b6b0d8680c722"
+   "sha256": "7f24567be63a5fbb488279ddcf3a36da228372adcfe7c522abef264c295d8560"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "ec7008291a87b1653dfa4720bb4b416221d3836450bac0fe610c0c9e5a80bbdc"
+   "sha256": "30dcc75e0b382827cd1b0007a7ec69280403706510e7ef1ba55b661dbdeb099e"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cc60cba49c7d4df716875707a079ae58473eca4a9ef446d33e37a11c3fb6c626"
+   "sha256": "be4be510e83fe47ceef84c952a4a37e1f0143577177d22ec719e1f8e8e1cfa9f"
   },
   {
    "path": "src/game/visas.ts",
@@ -1548,7 +1548,7 @@
   },
   {
    "path": "src/net/shapePublish.ts",
-   "sha256": "414843d1adbec6b6e126f57708e739d61cae426868be9739abc8df4eed821338"
+   "sha256": "26927c2bd98e666a3952bdef08433089e1fa94caef25ffcaf43f5ab71a894ff3"
   },
   {
    "path": "src/net/worldAuth.ts",

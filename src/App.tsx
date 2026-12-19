@@ -4099,7 +4099,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
       }
     } catch {
-      setWorldPanelError('تعذر تحديث بيانات السوق العالمي');
+      setWorldPanelError('تعذر تحديث أخبار السوق العالمي');
     } finally {
       setWorldPanelBusy(false);
     }
@@ -4130,7 +4130,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       );
       dispatch({ type: 'SET_EMBASSY_PLOTS', plots: nextPlots });
     } catch {
-      setWorldPanelError('تعذر تحديث بيانات السفارات والخريطة');
+      setWorldPanelError('تعذر تحديث أخبار السفارات والخريطة');
     } finally {
       setWorldPanelBusy(false);
     }

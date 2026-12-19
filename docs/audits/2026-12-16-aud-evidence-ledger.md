@@ -2900,3 +2900,11 @@ before, 7/7 after incl. 60 ticks; honest-text green; v3316
 line-break expectations repaired to current truthful text.
 Build green V3.1210, manifest 422. No economy/Firebase/
 public change. Retest owed.
+
+V3.1211 (plain news face): world/advisor/visit lines said
+«بيانات السوق/السفارات/الحالية/الزيارة» — now plain
+«أخبار السوق/أخبار السفارات/الأرقام الحالية/زيارتك», each
+line under 12 words; admin developer face untouched. Guard
+v31211 9 FAIL before, 10/10 after incl. 60 ticks;
+honest-text green. Build green V3.1211, manifest 422 digest
+d6a93f93. No economy/Firebase/public change. Retest owed.
