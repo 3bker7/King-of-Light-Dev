@@ -2993,3 +2993,9 @@ was 11px in 60 places — now text-xs (12px). Guard v31223
 3 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1223, manifest 422 digest e77ece8d. No
 economy/Firebase/public change. Retest owed.
+
+V3.1224 (market readable text): market player text was
+11px — now text-xs (12px). Guard v31224 3 FAIL before,
+4/4 after incl. 60 ticks; honest-text green. Build green
+V3.1224, manifest 422 digest 1b0d6693. No
+economy/Firebase/public change. Retest owed.

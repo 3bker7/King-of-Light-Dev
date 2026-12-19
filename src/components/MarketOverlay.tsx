@@ -187,7 +187,7 @@ export function MarketOverlay({
             <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Store className="w-6 h-6" /></div>
             <div>
               <h2 className="text-base font-black">السوق العالمي</h2>
-              <p className="text-[11px] font-bold text-[#F2CA6B] whitespace-pre-line">
+              <p className="text-xs font-bold text-[#F2CA6B] whitespace-pre-line">
                 {STRINGS.worldMarketExplainer}
               </p>
             </div>
@@ -228,7 +228,7 @@ export function MarketOverlay({
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>السوق</span>
-            <span className="text-[11px] opacity-80 tabular-nums-latin">
+            <span className="text-xs opacity-80 tabular-nums-latin">
               ({filteredListings.length})
             </span>
           </button>
@@ -243,7 +243,7 @@ export function MarketOverlay({
           >
             <Package className="w-3.5 h-3.5" />
             <span>عروضي</span>
-            <span className="text-[11px] opacity-80 tabular-nums-latin">
+            <span className="text-xs opacity-80 tabular-nums-latin">
               ({myListings.length}/{MAX_LISTINGS_PER_KINGDOM})
             </span>
           </button>
@@ -259,7 +259,7 @@ export function MarketOverlay({
             <Coins className="w-3.5 h-3.5" />
             <span>مستحقاتي</span>
             {pendingClaimSilver > 0 && (
-              <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin">
+              <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin">
                 {pendingClaimSilver}
               </span>
             )}
@@ -273,7 +273,7 @@ export function MarketOverlay({
               <p className="font-extrabold text-[#2B2118]">
                 مملكتك على جهازك بس
               </p>
-              <p className="text-[11px] text-[#6F5C43]">
+              <p className="text-xs text-[#6F5C43]">
                 سجّل الدخول عبر «العالم المشترك» لعرض بضائعك أو<br />
                 الشراء من الممالك الأخرى.
               </p>
@@ -285,7 +285,7 @@ export function MarketOverlay({
               <p className="font-extrabold text-[#8A5F12]">
                 حساب المطوّر — الإدارة فقط
               </p>
-              <p className="text-[11px] text-[#6F5C43]">
+              <p className="text-xs text-[#6F5C43]">
                 <span className="block">لا بيع ولا شراء ولا تحصيل</span>
                 <span className="block">من حساب المطوّر في أي وضع</span>
                 <span className="block">يمكنك المشاهدة فقط</span>
@@ -324,14 +324,14 @@ export function MarketOverlay({
                     <button
                       type="button"
                       onClick={onClearSellerFilter}
-                      className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E6F2EF] border border-[#8CC3B8] text-[#14524A] text-[11px] font-extrabold"
+                      className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E6F2EF] border border-[#8CC3B8] text-[#14524A] text-xs font-extrabold"
                     >
                       <span>البائع: {filteredSellerName}</span>
                       <X className="w-3 h-3" />
                     </button>
                   )}
                 </div>
-                <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
                   خزينتك: {formatSilverAr(treasurySilverValue)}
                 </span>
               </div>
@@ -384,22 +384,22 @@ export function MarketOverlay({
                                 <span className="font-extrabold text-[#2B2118]">
                                   {STRINGS.resources[listing.resource]}
                                 </span>
-                                <span className="text-[11px] font-bold text-[#14524A] tabular-nums-latin">
+                                <span className="text-xs font-bold text-[#14524A] tabular-nums-latin">
                                   ×{listing.qty}
                                 </span>
                                 {isAllied && (
-                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[11px] font-extrabold">
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-xs font-extrabold">
                                     <Handshake className="w-3 h-3" />
                                     <span>حليف -20%</span>
                                   </span>
                                 )}
                                 {listing.embassyOnly && (
-                                  <span className="px-1.5 py-0.5 rounded bg-[#F8E7C1] border border-[#E2BA64] text-[#8A5F12] text-[11px] font-extrabold">
+                                  <span className="px-1.5 py-0.5 rounded bg-[#F8E7C1] border border-[#E2BA64] text-[#8A5F12] text-xs font-extrabold">
                                     للحلفاء فقط
                                   </span>
                                 )}
                               </div>
-                              <div className="flex items-center gap-2 text-[11px] text-[#6F5C43]">
+                              <div className="flex items-center gap-2 text-xs text-[#6F5C43]">
                                 <span className="truncate font-bold">
                                   {listing.sellerNameAr}
                                   {isMine ? ' (أنت)' : ''}
@@ -417,7 +417,7 @@ export function MarketOverlay({
                               {listing.unitPriceSilver} فضة / وحدة
                             </div>
                             {isAllied && (
-                              <div className="text-[11px] font-bold text-[#2D6E3B] tabular-nums-latin">
+                              <div className="text-xs font-bold text-[#2D6E3B] tabular-nums-latin">
                                 بعد خصم الحليف: {oneSplit.buyerPaysSilver} فضة
                               </div>
                             )}
@@ -435,7 +435,7 @@ export function MarketOverlay({
                                 treasurySilverValue < oneSplit.buyerPaysSilver
                               }
                               onClick={() => onBuyListing(listing.id, 1)}
-                              className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold tabular-nums-latin transition-colors"
+                              className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold tabular-nums-latin transition-colors"
                             >
                               شراء 1 ({oneSplit.buyerPaysSilver} فضة)
                             </button>
@@ -449,7 +449,7 @@ export function MarketOverlay({
                                   treasurySilverValue < tenSplit.buyerPaysSilver
                                 }
                                 onClick={() => onBuyListing(listing.id, 10)}
-                                className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold tabular-nums-latin transition-colors"
+                                className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold tabular-nums-latin transition-colors"
                               >
                                 شراء 10 ({tenSplit.buyerPaysSilver} فضة)
                               </button>
@@ -462,7 +462,7 @@ export function MarketOverlay({
                               onClick={() =>
                                 onBuyListing(listing.id, maxAffordableQty)
                               }
-                              className="flex-1 min-h-11 rounded-xl bg-[#C9962E] hover:bg-[#D6A43E] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin transition-colors"
+                              className="flex-1 min-h-11 rounded-xl bg-[#C9962E] hover:bg-[#D6A43E] disabled:opacity-40 text-[#2B2118] text-xs font-extrabold tabular-nums-latin transition-colors"
                             >
                               الكل ({maxAffordableQty})
                             </button>
@@ -485,14 +485,14 @@ export function MarketOverlay({
                   <span className="font-extrabold text-[#2B2118]">
                     عرض بضاعة جديدة
                   </span>
-                  <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                  <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
                     المتاح لديك: {stockForForm} / المطلوب للعرض: {formQty}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6F5C43] mb-1">
+                    <label className="block text-xs font-bold text-[#6F5C43] mb-1">
                       المورد
                     </label>
                     <select
@@ -513,7 +513,7 @@ export function MarketOverlay({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6F5C43] mb-1">
+                    <label className="block text-xs font-bold text-[#6F5C43] mb-1">
                       <span className="block">الكمية (من {MARKET_DEPOSIT_MIN_GROSS} حتى {maxQtyForForm})</span>
                       <span className="block">مخزونك {stockForForm}</span>
                       <span className="block">وحد إيداع البضاعة اليومي {MARKET_DEPOSIT_STOCK_PER_DAY}</span>
@@ -532,14 +532,14 @@ export function MarketOverlay({
                       className="w-full min-h-11 px-3 rounded-xl bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
                     />
                     {qtyInput.messageAr && (
-                      <span className="block text-[11px] font-bold text-[#C44536] mt-1">
+                      <span className="block text-xs font-bold text-[#C44536] mt-1">
                         {qtyInput.messageAr}
                       </span>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6F5C43] mb-1">
+                    <label className="block text-xs font-bold text-[#6F5C43] mb-1">
                       سعر الوحدة بالفضة ({priceBounds.min}–{priceBounds.max})
                     </label>
                     <input
@@ -564,7 +564,7 @@ export function MarketOverlay({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <label className="inline-flex min-h-11 items-center gap-1.5 text-[11px] font-bold text-[#4F3F2B] cursor-pointer">
+                  <label className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-[#4F3F2B] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formEmbassyOnly}
@@ -590,13 +590,13 @@ export function MarketOverlay({
                   </button>
                 </div>
 
-                <p className="text-[11px] text-[#6F5C43] leading-relaxed">
+                <p className="text-xs text-[#6F5C43] leading-relaxed">
                   {MARKET_RESERVATION_EXPLANATION_AR}
                   {canSubmitListing &&
                     ` ستحجز الآن ${formQty} وحدة ويتبقى في مخزنك ${stockForForm - formQty}.`}
                 </p>
                 {listingReasons.length > 0 && (
-                  <ul className="text-[11px] font-bold text-[#8E2A1F] space-y-0.5">
+                  <ul className="text-xs font-bold text-[#8E2A1F] space-y-0.5">
                     {listingReasons.map((reason) => (
                       <li key={reason}>• {reason}</li>
                     ))}
@@ -628,7 +628,7 @@ export function MarketOverlay({
                               {STRINGS.resources[l.resource]} ×{l.qty} ·{' '}
                               {l.unitPriceSilver} فضة
                             </div>
-                            <div className="text-[11px] text-[#6F5C43] tabular-nums-latin">
+                            <div className="text-xs text-[#6F5C43] tabular-nums-latin">
                               متبقي {daysLeft} يوم حقيقي
                               {l.embassyOnly ? ' · للحلفاء فقط' : ''}
                             </div>
@@ -638,7 +638,7 @@ export function MarketOverlay({
                           type="button"
                           disabled={busy || developerMarketBlocked}
                           onClick={() => onCancelListing(l.id)}
-                          className="min-h-11 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-[11px] font-extrabold transition-colors disabled:opacity-40"
+                          className="min-h-11 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-xs font-extrabold transition-colors disabled:opacity-40"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>إلغاء واسترجاع</span>
@@ -658,7 +658,7 @@ export function MarketOverlay({
                 <Coins className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-[11px] font-bold text-[#6F5C43]">
+                <p className="text-xs font-bold text-[#6F5C43]">
                   مستحقات مبيعات السوق العالمي الجاهزة للتحصيل
                 </p>
                 <p className="text-2xl font-black text-[#8A5F12] tabular-nums-latin mt-1">
@@ -673,7 +673,7 @@ export function MarketOverlay({
               >
                 تحصيل المستحقات إلى الخزينة
               </button>
-              <p className="text-[11px] text-[#6F5C43]">
+              <p className="text-xs text-[#6F5C43]">
                 الرصيد بيروح الخزينة مرة واحدة وبيتكتب في دفتر<br />
                 المملكة تحت «مبيعات السوق العالمي».
               </p>
