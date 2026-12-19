@@ -214,6 +214,7 @@ export const CURATED = [
   'tests/v31071-one-birth-per-couple-month-test.ts',
   'tests/v31072-bank-portfolio-cap-test.ts',
   'tests/v31073-citizen-card-health-lines-test.ts',
+  'tests/v31074-age-crossing-work-seat-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

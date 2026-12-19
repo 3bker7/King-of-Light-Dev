@@ -182,6 +182,9 @@ export function sanitizePoliceRecordsOnHydrate(
 export const ADULT_AGE_YEARS = 18;
 export const MIN_MARRIAGE_AGE_YEARS = ADULT_AGE_YEARS;
 export const MIN_WORK_SEEKING_AGE_YEARS = ADULT_AGE_YEARS;
+// V3.1074: working age is 18..64 (upper bound in constants.ts,
+// re-exported here beside the minimum so gates cannot fork).
+export { MAX_WORK_SEEKING_AGE_YEARS_EXCLUSIVE } from './constants';
 export const MIN_PARENT_AGE_YEARS = ADULT_AGE_YEARS;
 
 export function ageYears(

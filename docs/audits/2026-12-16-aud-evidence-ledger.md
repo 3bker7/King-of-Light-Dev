@@ -2057,3 +2057,12 @@ missing whitespace-pre-line collapsing the treatment break
 and origin onto own visual lines; both health divs render
 pre-line. Guard 31/31 after. No logic/economy change, no
 Firebase, public untouched.
+
+V3.1074 (age crossing 64->65): working age is 18..64 but the
+live-seat gate only checked >=18 — guard v31074 proved a 65+
+holder counted registered/working, sat in the crown crew and
+stayed in the CV queue (4/10 before). One shared upper bound
+(65 exclusive, constants.ts, re-exported from citizens.ts) now
+gates workerCounts seat, laborOffice crown crew and CV queue.
+Guard 10/10 after. No economy numbers changed, no Firebase,
+public untouched.

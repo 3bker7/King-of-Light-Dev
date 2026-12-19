@@ -1758,3 +1758,7 @@ export const THEME_PROFESSION_AR: Partial<Record<ThemeId, string>> = {
   gem_mine: 'عامل المنجم',
   oil_well: 'عامل البئر',
 };
+
+// V3.1074: working age is 18..64; the upper bound lives here so
+// citizens, workerCounts and laborOffice share it without a cycle.
+export const MAX_WORK_SEEKING_AGE_YEARS_EXCLUSIVE = 65;

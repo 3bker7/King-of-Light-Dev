@@ -23,7 +23,7 @@
 //                       (V3.603), floored at 0.
 // Pure and deterministic: no Date.now, no randomness, no mutation.
 
-import { THEMES } from './constants';
+import { MAX_WORK_SEEKING_AGE_YEARS_EXCLUSIVE, THEMES } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
 import type { Citizen, Cube, SlotIndex, ThemeId } from './types';
 
@@ -67,7 +67,7 @@ function slotThemeOf(cube: Cube, slot: SlotIndex): ThemeId | null {
 }
 
 const WORKING_AGE_MIN = 18;
-const WORKING_AGE_MAX_EXCLUSIVE = 65;
+const WORKING_AGE_MAX_EXCLUSIVE = MAX_WORK_SEEKING_AGE_YEARS_EXCLUSIVE;
 
 /**
  * V3.258: the one employment source for the population panel, civil
@@ -129,7 +129,7 @@ export function computeEmploymentCounts(
       citizen.jobCubeId === null ? undefined : cubeById.get(citizen.jobCubeId);
     const themeId = citizen.jobThemeId;
     let live =
-      (age === null || age >= WORKING_AGE_MIN) &&
+      (age === null || (age >= WORKING_AGE_MIN && age < WORKING_AGE_MAX_EXCLUSIVE)) &&
       cube !== undefined &&
       cube.owner === 'player' &&
       (slot === 0 || slot === 1) &&
