@@ -1121,7 +1121,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                     data-no-fullscreen="true"
                     onClick={handleSignOut}
                     disabled={authBusy}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#FBF3DF]/25 px-4 py-2.5 text-sm font-bold text-[#FBF3DF]/85 transition hover:bg-white/5 disabled:opacity-50"
+                    className="mt-2 flex w-full min-h-11 items-center justify-center gap-2 rounded-xl border border-[#FBF3DF]/25 px-4 py-2.5 text-sm font-bold text-[#FBF3DF]/85 transition hover:bg-white/5 disabled:opacity-50"
                   >
                     <LogOut className="h-4 w-4" />
                     تسجيل الخروج والمتابعة كضيف — حفظ الجهاز فقط
@@ -1232,7 +1232,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 data-no-fullscreen="true"
                 onClick={handleSignOut}
                 disabled={authBusy}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#FBF3DF]/25 px-4 py-2.5 text-sm font-bold text-[#FBF3DF]/85 transition hover:bg-white/5 disabled:opacity-50"
+                className="mt-2 flex w-full min-h-11 items-center justify-center gap-2 rounded-xl border border-[#FBF3DF]/25 px-4 py-2.5 text-sm font-bold text-[#FBF3DF]/85 transition hover:bg-white/5 disabled:opacity-50"
               >
                 <LogOut className="h-4 w-4" />
                 تسجيل الخروج

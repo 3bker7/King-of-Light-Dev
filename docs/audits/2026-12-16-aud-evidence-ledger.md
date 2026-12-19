@@ -2513,3 +2513,10 @@ search inputs under 44px -> min-h-11. Guard v31154
 green. Build green V3.1154, manifest 422
 digest bb0505c1. No economy/Firebase/public
 change. Retest owed.
+
+V3.1155 (entry sign-out touch): both entry sign-out
+buttons under 44px -> min-h-11. Guard v31155
+2 fail before, 4/4 after incl. 60 ticks; honest-text
+green. Build green V3.1155, manifest 422
+digest 4358591a. No economy/Firebase/public
+change. Retest owed.

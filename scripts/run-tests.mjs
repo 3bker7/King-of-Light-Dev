@@ -294,6 +294,7 @@ export const CURATED = [
   'tests/v31152-world-market-explainer-lines-test.ts',
   'tests/v31153-land-sale-decree-lines-test.ts',
   'tests/v31154-search-input-touch-test.ts',
+  'tests/v31155-entry-signout-touch-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',
