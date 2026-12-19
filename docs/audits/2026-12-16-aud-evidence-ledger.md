@@ -2197,3 +2197,5 @@ V3.1095 (game-feel menus slice 17, shares/estates): game-panel, game-hero header
 V3.1096 (game-feel menus slice 18, stock): game-panel, game-hero header/medallion, close 40px, resource tiles 44px. Guard v31096 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1096, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
 
 V3.1097 (game-feel menus slice 19, material requirements): game-panel details, summary 44px, material chips 32px->44px, actions 44px. Guard v31097 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1097, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
+
+V3.1098 (game-feel menus slice 20, modals/settings): all four modals game-panel, settings game-hero/medallion, close 40px, actions/inputs 44px. Guard v31098 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1098, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.

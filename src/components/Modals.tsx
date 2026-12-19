@@ -84,7 +84,7 @@ export function BourseModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl max-h-[86vh] parchment-panel border-2 border-[#C9962E] p-5 flex flex-col gap-3"
+        className="w-full max-w-xl max-h-[86vh] game-panel p-5 flex flex-col gap-3"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3 panel-pinned-header">
@@ -107,7 +107,7 @@ export function BourseModal({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center transition-colors"
+            className="w-10 h-10 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -139,7 +139,7 @@ interface Level2ModalProps {
 export function Level2CelebrationModal({ onClose }: Level2ModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55">
-      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll parchment-panel border-2 border-[#C9962E] p-5 space-y-4">
+      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll game-panel p-5 space-y-4">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow">
             <Crown className="w-6 h-6" />
@@ -186,7 +186,7 @@ interface Level3SoonModalProps {
 export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55">
-      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll parchment-panel border-2 border-[#C9962E] p-5 space-y-4 text-center">
+      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll game-panel p-5 space-y-4 text-center">
         <div className="w-12 h-12 mx-auto rounded-2xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow">
           <Award className="w-6 h-6" />
         </div>
@@ -546,13 +546,13 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm max-h-[92dvh] parchment-panel border-2 border-[#C9962E] flex flex-col overflow-hidden"
+        className="w-full max-w-sm max-h-[92dvh] game-panel flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#E3D3AC] px-5 pt-5 pb-3 panel-pinned-header">
+        <div data-ui="settings-hero" className="game-hero flex items-center justify-between px-4 py-3 panel-pinned-header m-2 mb-0">
           <div className="flex items-center gap-2">
-            <Settings className="w-5 h-5 text-[#14524A]" />
-            <h2 className="text-base font-extrabold text-[#2B2118]">
+            <span className="w-10 h-10 rounded-full bg-[#C9962E] flex items-center justify-center shrink-0"><Settings className="w-5 h-5 text-white" /></span>
+            <h2 className="text-base font-extrabold text-white">
               {STRINGS.modals.settingsTitle}
             </h2>
           </div>
@@ -560,7 +560,7 @@ export function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="relative after:absolute after:-inset-1.5 w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center"
+            className="relative w-10 h-10 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
@@ -593,7 +593,7 @@ export function SettingsModal({
                 <div className="flex items-center gap-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold px-3 py-2">
                   <span className="shrink-0">رابط دعوتك:</span>
                   <span className="truncate tabular-nums-latin" dir="ltr">{view.link}</span>
-                  <button type="button" onClick={() => void copyReferralLink(view.link!)} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ الرابط'}</button>
+                  <button type="button" onClick={() => void copyReferralLink(view.link!)} className="min-h-11 ms-auto shrink-0 px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ الرابط'}</button>
                 </div>
               ) : (
                 <button type="button" disabled className="w-full px-3 py-2 rounded-xl bg-[#E5D5B2] text-[#5D4C34] text-xs font-extrabold cursor-not-allowed">
@@ -613,7 +613,7 @@ export function SettingsModal({
                       onClaimReferralGrant(g.id);
                       window.setTimeout(() => setClaimingReferralId(null), 3000);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-[#14524A] text-white text-xs font-extrabold disabled:opacity-60"
+                    className="min-h-11 px-3 py-1.5 rounded-xl bg-[#14524A] text-white text-xs font-extrabold disabled:opacity-60"
                   >{claimingReferralId === g.id ? 'جاري الاستلام…' : 'استلم الجائزة'}</button>
                 </div>
               ))}
@@ -706,7 +706,7 @@ export function SettingsModal({
                 maxLength={MAX_KINGDOM_NAME_LENGTH}
                 value={kingdomInput}
                 onChange={(e) => setKingdomInput(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+                className="min-h-11 w-full px-2.5 py-1.5 rounded-xl bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
               />
             </div>
             <div className="space-y-1.5">
@@ -718,7 +718,7 @@ export function SettingsModal({
                 maxLength={MAX_RULER_NAME_LENGTH}
                 value={rulerInput}
                 onChange={(e) => setRulerInput(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+                className="min-h-11 w-full px-2.5 py-1.5 rounded-xl bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
               />
             </div>
             <button
