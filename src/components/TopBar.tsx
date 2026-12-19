@@ -84,6 +84,10 @@ interface TopBarProps {
       cluster alike) — the store had no menu entry at all. */
   onOpenDesignsStore?: () => void;
   onOpenAdvisor: () => void;
+  /** V3.1266: advisor first step merged into the advisor button
+      itself (no new block); null while the advice pill or a long
+      panel is open. Tap still opens the panel. */
+  advisorStepAr?: string | null;
   onOpenBourse: () => void;
   onOpenSettings: () => void;
   /** V3.198 (احمد): tapping a HUD vital opens its real details. */
@@ -237,6 +241,7 @@ export function TopBar({
   onOpenWorldMap,
   onOpenDesignsStore,
   onOpenAdvisor,
+  advisorStepAr,
   onOpenBourse,
   onOpenSettings,
   onOpenHudDetail,
@@ -701,11 +706,14 @@ export function TopBar({
             onOpenAdvisor();
           }}
           title="المستشار الملكي"
-          aria-label={`المستشار — نصائح مملكتك${advisorBadge > 0 ? `، بانتظارك ${advisorBadge}` : ''}`}
+          aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${advisorBadge}` : ''}`}
           className="relative flex items-center gap-1 min-h-11 min-w-11 justify-center px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Sparkles className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           <span>المستشار</span>
+          {advisorStepAr && (
+            <span className="text-[#F2CA6B]">· {advisorStepAr}</span>
+          )}
           {advisorBadge > 0 && (
             <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin leading-tight">
               {advisorBadge}
@@ -1059,6 +1067,9 @@ export function TopBar({
         >
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>المستشار</span>
+          {advisorStepAr && (
+            <span className="text-[#F2CA6B]">· {advisorStepAr}</span>
+          )}
           {advisorBadge > 0 && (
             <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin leading-tight">
               {advisorBadge}

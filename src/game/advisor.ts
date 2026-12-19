@@ -608,6 +608,26 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   return goalsStep;
 }
 
+/** V3.1266 (احمد 16:16; Instinct live V3.1262): the advisor's first
+ *  step on the MAIN screen for every kingdom — the advice pill only
+ *  shows in the first month / with advisor help on, so an older
+ *  kingdom saw no advice until opening the panel. Same
+ *  deriveFirstStep the panel shows first, shortened for the existing
+ *  advisor button (no new block on a crowded screen). Hidden while
+ *  the pill itself or a long panel is open. Derived, never stored:
+ *  fix the shortage and the text updates on its own. */
+export function mainScreenAdvisorStepAr(
+  state: GameState,
+  playerLevel: number,
+  opts: { pillVisible: boolean; longPanelOpen: boolean }
+): string | null {
+  if (opts.pillVisible || opts.longPanelOpen) return null;
+  return deriveFirstStep(state, playerLevel).titleAr.replace(
+    /^ابدأ من هنا:\s*/,
+    ''
+  );
+}
+
 export function sanitizeOfficeFaxesOnHydrate(
   raw: OfficeFax[] | undefined
 ): OfficeFax[] {

@@ -31,7 +31,7 @@ import {
   type EntryCloudGate,
 } from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
-import { deriveFirstStep, isFirstMonthKingdom } from './game/advisor';
+import { deriveFirstStep, isFirstMonthKingdom, mainScreenAdvisorStepAr } from './game/advisor';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
 import {
@@ -4583,6 +4583,24 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     stockOpen ||
     adminConsoleOpen;
 
+  // V3.1266: advisor first step inside the advisor button itself —
+  // hidden while the advice pill already shows it or a long panel
+  // is open (same panel list that hides the camera cluster).
+  const advisorStepAr = entered
+    ? mainScreenAdvisorStepAr(state, playerLevel, {
+        pillVisible:
+          (isFirstMonthKingdom(state) || Boolean(state.advisorHelp?.enabled)) &&
+          deriveFirstStep(state, playerLevel).id !== dismissedFirstStepId,
+        longPanelOpen:
+          objectivesOpen || provincesOpen || advisorOverlayOpen ||
+          bankOverlayOpen || bourseModalOpen || settingsModalOpen ||
+          notificationsOpen || stockOpen || hudDetail !== null ||
+          marketOverlayOpen || embassyOverlayOpen || sharedWorldOpen ||
+          worldMapOpen || designsStoreOpen || searchPanelOpen ||
+          openOfficeTab !== null || palacePanelOpen,
+      })
+    : null;
+
   return (
     <div
       dir="rtl"
@@ -4635,6 +4653,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setDesignsStoreOpen(true);
         }}
         onOpenAdvisor={() => handleOpenAdvisor()}
+        advisorStepAr={advisorStepAr}
         onOpenHudDetail={(kind) => setHudDetail(kind)}
         onOpenBourse={() => {
           closeScenePanelsOnPhone();
