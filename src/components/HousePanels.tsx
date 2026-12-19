@@ -83,7 +83,7 @@ function ShipmentList({
       {view.shipments.map((s) => (
         <div key={s.jobId} className="rounded-lg bg-white/60 border border-[#E3D3AC] p-1.5 space-y-0.5">
           <div className="tabular-nums-latin whitespace-pre-line">{s.labelAr}</div>
-          <div className="text-[10px] text-[#6F5C43] whitespace-pre-line">{s.cancelAr}</div>
+          <div className="text-[11px] text-[#6F5C43] whitespace-pre-line">{s.cancelAr}</div>
           {s.cancellable && onCancelShipment && (
             <button
               type="button"
@@ -159,7 +159,7 @@ export function ShopHousePanel({
           {view.ledger.lastMonth && line('الشهر الماضي', view.ledger.lastMonth)}
         </>
       ) : null}
-      <div className="text-[10px] text-[#6F5C43] whitespace-pre-line">{view.ledger.sourceAr}</div>
+      <div className="text-[11px] text-[#6F5C43] whitespace-pre-line">{view.ledger.sourceAr}</div>
     </div>
   );
 }
@@ -218,8 +218,8 @@ export function WarehouseHousePanel({
       )}
       <div>{view.ownerShopsAr}</div>
       <ShipmentList view={warehouseShopView} onCancelShipment={onCancelShipment} />
-      <div className="text-[10px] text-[#6F5C43]">{view.transportCostAr}</div>
-      <div className="text-[10px] text-[#6F5C43] whitespace-pre-line">{view.kingWithdrawAr}</div>
+      <div className="text-[11px] text-[#6F5C43]">{view.transportCostAr}</div>
+      <div className="text-[11px] text-[#6F5C43] whitespace-pre-line">{view.kingWithdrawAr}</div>
     </div>
   );
 }

@@ -2595,3 +2595,10 @@ v31166 3 fail before, 5/5 after incl. 60 ticks;
 honest-text green. Build green V3.1166, manifest 422
 digest 3cabfcb2. No economy/Firebase/public change.
 Retest owed.
+
+V3.1167 (houses labels): shipment cancel terms,
+ledger source, transport cost and king-withdraw
+notes were 10px -> 11px. Guard v31167 6 fail
+before, 7/7 after incl. 60 ticks; honest-text green.
+Build green V3.1167, manifest 422 digest 7d80c516.
+No economy/Firebase/public change. Retest owed.
