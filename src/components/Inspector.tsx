@@ -2125,7 +2125,7 @@ export function Inspector({
                 before the wage reaches the citizen; the grant is
                 treasury money and tapers away for the rich. */}
             <div className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
-              <span className="block">الضريبة تُخصم قبل وصول المرتب.</span>
+              <span className="block">ضريبة المرتبات تُخصم قبل وصول المرتب.</span>
               {/* V3.928: private-owner evasion exists only with the
                   optional politics substrate; withheld is not all
                   remitted then, and the monthly report hides it. */}

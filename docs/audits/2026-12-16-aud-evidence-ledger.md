@@ -1581,3 +1581,21 @@ scarcity line said bare stock readable as family food, now
 market stock. Guard v31025 (6 fail before incl. version
 stamp, green after 14/14). No economy numbers changed, no
 Firebase publishing.
+V3.1026 (AUD-11): saving/arrears + tax/minister claims
+pinned by execution — saving is a protected reserve inside
+the citizen's own wealth, no separate bank account or
+return; crown arrears one aggregate pool, never a
+per-worker debt; wage tax withholds from the wage only
+(100 at 10% -> 90 + 10, zero wage withholds zero), only
+collected tax reaches the treasury, project tax due is
+8 + 2 per actual employee; forged-save minister appoints
+nobody, no budget or decisions. Face defects fixed:
+arrears numbers in stars/trust details, istisna line,
+observatory, extraction gate and mizan detector declared
+aggregate beside the number; palace tax note named salary
+tax; land-sale decree promised a nonexistent 10% business
+tax, now the real project-tax formula; advisor
+investment-empty line declares saving from own money.
+Guard v31026 (9 fail before incl. version stamp, green
+after 18/18). No economy numbers changed, no Firebase
+publishing.

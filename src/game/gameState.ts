@@ -6254,8 +6254,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             labelAr: 'الموافقة على بيع أرض لمواطن',
             projectedAr:
               res.grantPaid > 0
-                ? `تمويل استثمار ${res.grantPaid} ذهب\n(${res.contract?.kind === 'rich_musharaka' ? 'من شريك غني، الخزينة صفر' : 'يُسدد للخزينة'})\nإيراد أرض +${saleAmount} ذهب\nضريبة أعمال 10% مستقبلاً`
-                : `إيراد فوري +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`,
+                ? `تمويل استثمار ${res.grantPaid} ذهب\n(${res.contract?.kind === 'rich_musharaka' ? 'من شريك غني، الخزينة صفر' : 'يُسدد للخزينة'})\nإيراد أرض +${saleAmount} ذهب\nضريبة مشروع شهريًا: 8 + 2 عن كل موظف`
+                : `إيراد فوري +${saleAmount} ذهب وضريبة مشروع شهريًا: 8 + 2 عن كل موظف`,
             projectedValue: saleAmount - res.grantPaid,
           })
         : logDecree(state.decrees, {

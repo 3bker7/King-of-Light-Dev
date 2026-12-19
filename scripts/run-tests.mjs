@@ -169,6 +169,7 @@ export const CURATED = [
   'tests/v31023-loan-bourse-shop-clinic-prayer-face-test.ts',
   'tests/v31024-land-bars-shipment-advisor-total-face-test.ts',
   'tests/v31025-ally-label-food-stock-face-promise-test.ts',
+  'tests/v31026-saving-arrears-tax-minister-face-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

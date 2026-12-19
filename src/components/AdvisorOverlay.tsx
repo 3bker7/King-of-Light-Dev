@@ -1013,7 +1013,7 @@ export function AdvisorOverlay({
                   </div>
                 ) : (
                   <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B]">
-                    مفيش طلبات استثمار: محتاج شغل وادخار نصف الأرض والمشروع وحاجة حقيقية.
+                    مفيش طلبات: شغل وادخار من ماله نصف الأرض والمشروع.
                   </div>
                 )
               )}

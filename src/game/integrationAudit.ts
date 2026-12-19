@@ -120,7 +120,7 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     `الأغنياء: ${pct(m.rich)} مواطن (سقف المالك ٣٠٪)`,
     `البطالة: ${pct(m.unemployment)} بالغ`,
     `مشاريع خاصة قائمة: ${m.privateProjects} · طلبات استثمار معلقة:\n${m.pendingInvestmentRequests} (تمويل مطلوب ${m.pendingGrantAskGold} ذهب)`,
-    `متأخرات رواتب: ${m.arrearsGold} ذهب · أسر في خطر\nانشقاق: ${m.defectionRiskHouseholds} من ${m.households}`,
+    `متأخرات رواتب مجمعة: ${m.arrearsGold} ذهب · أسر في خطر\nانشقاق: ${m.defectionRiskHouseholds} من ${m.households}`,
   ];
   return m;
 }
@@ -146,7 +146,7 @@ export function extractionGate(
       blocked: true,
       reasonAr: extracting
         ? `بوابة الاستخلاص مغلقة: اقتطاع ${taxPolicy.percent}٪ من الأجور\nولا مشروع خاص واحد قائم — ابنِ/موّل مشاريع\nأولًا ثم اقتطع من دخل حقيقي.`
-        : `بوابة الاستخلاص مغلقة: متأخرات رواتب ${Math.floor(arrearsGold)} ذهب ولا\nمشروع خاص واحد قائم — سدّد وموّل مشاريع\nقبل أي اقتطاع.`,
+        : `بوابة الاستخلاص مغلقة: متأخرات رواتب مجمعة ${Math.floor(arrearsGold)} ذهب ولا\nمشروع خاص واحد قائم — سدّد وموّل مشاريع\nقبل أي اقتطاع.`,
     };
   }
   return { blocked: false, reasonAr: 'بوابة الاستخلاص مفتوحة: يوجد قاعدة مشاريع أو لا اقتطاع ولا متأخرات.' };

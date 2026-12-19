@@ -164,7 +164,7 @@ export function runMizanDetectors(
             (e) =>
               `${ENTITY_AR[e.id] ?? 'حساب غير معروف'}: مسجل ${e.recorded}، متاح ${e.available} (فجوة ${Math.round(gapPct(e))}٪).`
           ),
-          `متأخرات أجور ${last.arrearsSilver} فضة قائمة.`,
+          `متأخرات أجور مجمعة ${last.arrearsSilver} فضة قائمة.`,
           'مال موجود وشغل متجمد.',
           'راجع الصمامات والاحتياطيات.',
         ].join('\n')
