@@ -47,7 +47,7 @@ export class PanelErrorBoundary extends Component<
           <button
             type="button"
             onClick={this.props.onClose}
-            className="px-4 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
+            className="min-h-11 px-4 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
           >
             رجوع
           </button>

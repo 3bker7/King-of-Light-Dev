@@ -2323,3 +2323,9 @@ V3.1126 (land-request touch): approve/reject/rejection-reason/back
 buttons ~24-28px ->44px. Guard v31126 5 fail before, 7/7 after
 incl. 60 ticks; honest-text green. Build green V3.1126, manifest
 422 digest 850a8aa0. No economy/Firebase/public change. Retest owed.
+
+V3.1127 (entry/follow touch): follow-citizen, entry enter/skip/
+guest/login, loading refresh and store-closed back buttons ->44px.
+Guard v31127 10 fail before, 12/12 after incl. 60 ticks;
+honest-text green. Build green V3.1127, manifest 422 digest
+51a2d888. No economy/Firebase/public change. Retest owed.

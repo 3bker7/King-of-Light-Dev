@@ -59,7 +59,7 @@ export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
         onTouchStart={start}
         onPointerDown={start}
         onClick={start}
-        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold shadow active:scale-90 ${
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold shadow active:scale-90 ${
           dark
             ? 'bg-[#C9962E] text-[#2B2118]'
             : 'bg-emerald-800 text-amber-50'

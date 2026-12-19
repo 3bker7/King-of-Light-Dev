@@ -1088,7 +1088,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               <button
                 type="button"
                 onClick={() => { setAwaitStartPlay(false); doEnter(); }}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-4 text-lg font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:text-[#F5C04E]"
+                className="mt-4 flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-4 text-lg font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:text-[#F5C04E]"
               >
                 <Play className="h-6 w-6" />
                 {START_PLAY_TEXT}
@@ -1111,7 +1111,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                     type="button"
                     onClick={enterKingdom}
                     disabled={cloudGateBlocksEntry}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
+                    className="mt-4 flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
                   >
                     <Play className="h-5 w-5" />
                     دخول المملكة الآن
@@ -1184,7 +1184,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 type="button"
                 onClick={submitIdentity}
                 disabled={cloudGateBlocksEntry}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
+                className="mt-5 flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
               >
                 <Castle className="h-5 w-5" />
                 تأسيس المملكة — دخول
@@ -1193,7 +1193,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 type="button"
                 onClick={enterKingdom}
                 disabled={cloudGateBlocksEntry}
-                className="mt-2 w-full px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF] disabled:opacity-50"
+                className="mt-2 w-full min-h-11 px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF] disabled:opacity-50"
               >
                 تخطَّ — بالأسماء الافتراضية
               </button>
@@ -1222,7 +1222,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 type="button"
                 onClick={enterKingdom}
                 disabled={cloudGateBlocksEntry}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E] disabled:opacity-50"
+                className="mt-4 flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E] disabled:opacity-50"
               >
                 <Play className="h-5 w-5" />
                 دخول المملكة
@@ -1282,7 +1282,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                     data-no-fullscreen="true"
                     onClick={handleGoogle}
                     disabled={authBusy || authPending}
-                    className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:bg-[#FBF3DF] disabled:opacity-60"
+                    className="mt-5 flex w-full min-h-11 items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:bg-[#FBF3DF] disabled:opacity-60"
                   >
                     <GoogleMark />
                     {authBusy ? 'جارٍ فتح نافذة Google…' : 'إنشاء حساب جديد'}
@@ -1303,7 +1303,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   <button
                     type="button"
                     onClick={enterKingdom}
-                    className="mt-2 w-full px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF]"
+                    className="mt-2 w-full min-h-11 px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF]"
                   >
                     اللعب كضيف — الحفظ على هذا الجهاز فقط
                   </button>
@@ -1320,7 +1320,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   <button
                     type="button"
                     onClick={enterKingdom}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
+                    className="mt-4 flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
                   >
                     <Play className="h-5 w-5" />
                     ابدأ اللعب
@@ -1336,7 +1336,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
             type="button"
             onClick={enterKingdom}
             disabled={!loaded || cloudGateBlocksEntry}
-            className="entry-loading-story-start mt-4 w-full rounded-2xl border border-[#C9962E]/30 bg-[#0A2A25]/90 p-4 text-center shadow-[0_12px_36px_rgba(0,0,0,0.4)] transition hover:border-[#C9962E]/70 disabled:opacity-70"
+            className="entry-loading-story-start mt-4 w-full min-h-11 rounded-2xl border border-[#C9962E]/30 bg-[#0A2A25]/90 p-4 text-center shadow-[0_12px_36px_rgba(0,0,0,0.4)] transition hover:border-[#C9962E]/70 disabled:opacity-70"
           >
             <div className="text-sm font-extrabold text-[#FFE9A8]">
               {entryView.titleAr}

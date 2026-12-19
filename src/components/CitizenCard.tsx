@@ -1296,7 +1296,7 @@ export function CitizenCard({
       <button
         type="button"
         onClick={onToggleFollow}
-        className={`w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors border ${
+        className={`w-full min-h-11 py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors border ${
           isFollowing
             ? 'bg-[#C9962E] hover:bg-[#D6A43E] border-[#A87A1F] text-[#2B2118]'
             : 'bg-[#14524A] hover:bg-[#1B685E] border-[#14524A] text-white'

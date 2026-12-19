@@ -1,6 +1,6 @@
 {
- "version": "V3.1126",
- "digest": "850a8aa07ec903e85678bc681dec94c244228bc142edcac523b65303767c1b0e",
+ "version": "V3.1127",
+ "digest": "51a2d888be52662f7c2f2a7086d7b5230c4a80b27bd456a1e4feb4213a1b4884",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "f1640a677b5d63edcbd0459684dfe6f2961d0e4b65ab0077cde2304acfb00969"
+   "sha256": "914578ac16ffbc1eb0aedc88d24c10bec1ff21b6262341b993b6bae1eab245ed"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "7a057430f3b16939bfe8f660542d418a6f311bc7dc9e6842be9c3d08d3650edc"
+   "sha256": "851a1c3c84b55909dfe5221b514b59406b87c9dd2a7c1bcd8d0be44d9848e8af"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -572,7 +572,7 @@
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
-   "sha256": "c05f8f16d88042579f7f2d964f7c4dbc9989a9aa5aa022bf2e5167164490b70a"
+   "sha256": "3001cc8069dcda98206256ebf38621450ea280a87c9f97e49d324f7836a135e7"
   },
   {
    "path": "src/components/LoreSlides.tsx",
@@ -600,7 +600,7 @@
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
-   "sha256": "3a34302dd9d28c2a66235a7c23bad622557e08591d0ae55cdedddbf0c6637d1d"
+   "sha256": "e6579a180906c604d27ca63d19ccd899ad075de7433e3cb97dfb2b71f927dbf6"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f5afd4c8b63d34b1107bbaff81ffc14c04646db2a38fd72b39892cd22b853adf"
+   "sha256": "3c639ff6a04b72c6ead0d8bb76b15102602d560fd4eaa37eb6a1a082a52ce89f"
   },
   {
    "path": "src/game/visas.ts",
