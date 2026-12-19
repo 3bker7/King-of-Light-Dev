@@ -272,11 +272,12 @@ export function BoursePanel({
               <div className="opacity-70">حسب مصروف الشهر اللي فات</div>
             </div>
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
-              أكل المملكة يكفي:{' '}
+              أكل المحلات والمخزن يكفي:{' '}
               {gauges.basicsCoverageDays !== null
                 ? `${gauges.basicsCoverageDays} يوم`
                 : 'لا استهلاك مسجل بعد'}
-              <div className="opacity-70">من المحلات والمخزن، حسب استهلاك الشهر اللي فات</div>
+              <div className="opacity-70">حسب استهلاك الشهر اللي فات</div>
+              <div className="opacity-70">مخزون البيوت مش محسوب هنا، ومش وصول مضمون للناس</div>
             </div>
           </div>
           {gauges.entities.length > 0 && (

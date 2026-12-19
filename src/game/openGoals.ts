@@ -508,7 +508,7 @@ export function claimOpenGoalReward(
     reward.labelsAr.push('هدف: استثمار 2000 ذهب في شعبك — +1 ماس');
   } else if (claimId === 'alliance') {
     reward.diamonds += 3;
-    reward.labelsAr.push('مرة واحدة: تحالف أكثر من 3 لاعبين — +3 ماس');
+    reward.labelsAr.push('مرة واحدة: تحالف أكثر من 3 عند تأكيده — +3 ماس');
   } else if (baseId === 'invite-friend') {
     reward.diamonds += 7; reward.goldPerCitizen += 10;
     reward.labelsAr.push('صديق: 15 يوم دخول وساعة يومية — +7 ماس و+10 ذهب/مواطن');

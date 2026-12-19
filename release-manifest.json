@@ -1,6 +1,6 @@
 {
- "version": "V3.1048",
- "digest": "a5e3116ae0443c5e4f2f99c1a0df07084342a1a27bf7d7f090686a3078a734bb",
+ "version": "V3.1049",
+ "digest": "fc1d6da11dd0d159ae5b6d5eb22ee00568b88c5b59fbf0f79239ff4c1b75a6ba",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "2581da73d779edfd63596e6aff94cb5438443be9e97053a91a0c6dfee7444da5"
+   "sha256": "c421bd2c16cc9c57327ce7363b41071f17b57e77cc2ef5c709f5fc7909f7cca4"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -1200,7 +1200,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "7d9ae279247e1018e48e7b55a032ba5e5fe6336b0b47f5780370ab8f899e2a25"
+   "sha256": "5fe07dd8cf9f1b27930d95fe18b4a55aaa5ec847e36bc0e1cbeeb6be288de3bb"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1400,7 +1400,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "45857ee8dd7db6f476d92e188e79db7a0a534742f652c56a6a7dba49a0f2404e"
+   "sha256": "40dfaa93aad9f92b86df9d0a76f306900f97992a5b21d7f18bc91e4a0e074c24"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d4f5de7c6aabe294338c1c897a7f947986818baecad0738185c4b735aa053bdb"
+   "sha256": "a10e20bfb4290f042eb9a7ffec06ffb837a184fe1e3b05b7b0b63cc552beda86"
   },
   {
    "path": "src/game/visas.ts",

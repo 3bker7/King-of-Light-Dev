@@ -1927,3 +1927,21 @@ no scope in the same lines — now declare deficit-only and
 reserve/working unfunded beside it. Guard v31048
 (11 fail before, green after). No economy numbers
 changed, no Firebase publishing.
+
+V3.1049 (AUD-11): alliance/clothing + citizen-food claims
+re-verified by execution — embassies bilateral only, no
+collective alliance or shared defence declared; clothing
+purchase monthly, no instant button, wear only on the worn
+item, wardrobe spare does not wear; rich family pantry
+never raided for a poor family, no individual meal record
+or calories promised. Face defects fixed: alliance claim
+reward label was bare with no confirmation limit — now
+«تحالف أكثر من 3 عند تأكيده»; clothing-shop build summary
+promised selling/wearing with no seller/monthly limit —
+now names both; bourse basics gauge read «أكل المملكة
+يكفي» although it counts shelf+warehouse only and excludes
+household pantries — now «أكل المحلات والمخزن يكفي» with
+pantries excluded and reach not guaranteed declared.
+Guard v31049 (6 fail before incl. version stamp, green
+after 13/13). No economy numbers changed, no Firebase
+publishing.
