@@ -426,6 +426,7 @@ export const CURATED = [
   'tests/v31283-goals-filter-no-tab-counts-test.ts',
   'tests/v31284-claim-all-breakdown-test.ts',
   'tests/v31285-coin-card-goals-header-pin-test.ts',
+  'tests/v31286-guest-save-pin-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -42,7 +42,7 @@ const guest = settingsSoundGraphicsSaveView({
 const guestText = guest.linesAr.join('\n');
 check('settings declare guest save device-only, no cloud copy',
   guestText.includes('الحفظ على هذا الجهاز فقط') &&
-  guestText.includes('لا نسخة سحابية لجهاز آخر'), guestText);
+  guestText.includes('لا نسخة في حسابك لجهاز آخر'), guestText);
 
 // Face defect 1: auth-pending guest invitation must declare
 // device-only save beside itself.
