@@ -480,6 +480,7 @@ export const CURATED = [
   'tests/v31337-advisor-empty-venue-test.ts',
   'tests/v31338-return-pill-inspector-test.ts',
   'tests/v31339-return-pill-sheets-test.ts',
+  'tests/v31340-return-pill-modals-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

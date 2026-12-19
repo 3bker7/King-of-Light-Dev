@@ -4827,6 +4827,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         palaceOpen: palacePanelOpen,
         citizenOpen: citizenInfo !== null,
         selectionOpen: selectedCubeId !== null,
+        modalOpen: Boolean(awayReport) || infoTheme !== null ||
+          showLevel2Modal || showLevel3Modal ||
+          Boolean(landBuildOffer),
       }) &&
         lastPanel && (
           <button

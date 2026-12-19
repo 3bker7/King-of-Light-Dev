@@ -3702,3 +3702,13 @@ returns after it closes. Guard v31339 3 content FAIL before,
 10/10 after incl. 60 ticks; honest-text, v31338 and v3403
 green (exact-version pins in v31061/v31062/v31064/v31065
 pre-existing). No economy/Firebase/public.
+
+V3.1340 return pill yields to modals: the «ارجع» pill (bottom
+150px, z-130) still rendered over the centred modal layers —
+away report, building-info card and level 2/3 modals (fixed
+inset-0, z-50) — and the wrapping land-build offer bar,
+covering their content/buttons on a phone, same crowding
+defect one layer after V3.1339. Now sideReturnVisible hides
+while any modal is open and returns after it closes. Guard
+v31340 4 FAIL before, 9/9 after incl. 60 ticks; honest-text,
+v31338 and v31339 green. No economy/Firebase/public.

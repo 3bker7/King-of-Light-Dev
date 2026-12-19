@@ -51,6 +51,8 @@ export interface PanelOpenState {
   citizenOpen?: boolean;
   /** Land/building Inspector card open (scene card, not a panel). */
   selectionOpen?: boolean;
+  /** Centred modal open (away report, building info, level, offer). */
+  modalOpen?: boolean;
 }
 
 /**
@@ -291,6 +293,11 @@ export function sideReturnVisible(
   // to every open sheet/panel and returns after it closes.
   if (open.openBuildCategory !== null) return false;
   if (open.objectivesOpen || open.provincesOpen) return false;
+  // V3.1340: centred modals (away report, building info, level
+  // 2/3 — fixed inset-0, z-50) and the wrapping land-build
+  // offer bar run under the pill (z-130) too, so it floated
+  // over their content/buttons.
+  if (open.modalOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;
