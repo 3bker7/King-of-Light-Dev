@@ -3318,3 +3318,8 @@ V3.1287 away/goals pins: v31010/v31013 stale pins for shortened
 plain faces. Re-pinned, no face/logic change. Guard v31287
 4 FAIL before, green after incl. 60 ticks; both green.
 No economy/Firebase/public.
+
+V3.1288 header chip touch: vital chips stayed visually 28px on
+portrait phones but touch was only 28px. Invisible extension now
+reaches 44px, header stays small. Guard v31288 3 FAIL before,
+green after incl. 60 ticks. No economy/Firebase/public.

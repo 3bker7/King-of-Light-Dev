@@ -430,7 +430,7 @@ export function TopBar({
         : 'text-[#F27A6E]';
 
   const chipCls =
-    'game-chip flex items-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[3px] max-sm:portrait:px-1.5 max-sm:portrait:min-h-[28px]';
+    'game-chip relative flex items-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[3px] max-sm:portrait:px-1.5 max-sm:portrait:min-h-[28px] after:absolute after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[8px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
