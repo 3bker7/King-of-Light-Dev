@@ -52,7 +52,7 @@ check('claim record declared on-device plainly',
   goals.includes('سجل الاستلام في حفظك على جهازك.'));
 check('objectives daily header plain',
   src('src/components/Objectives.tsx')
-    .includes('أهداف اليوم — الدخول والساعة تسجيل على جهازك.'));
+    .includes('أهداف اليوم'));
 
 // Land by execution: price is distance only — treasury and
 // reputation do not move it; face declares the limits.

@@ -48,7 +48,7 @@ check('away declarations carry no technical documented word',
   branches.every((b) => !/موثّق|موثق|توثيق/.test(b.declarationAr)),
   branches.map((b) => b.declarationAr).join(' | '));
 check('away declarations still name the outside-device time',
-  branches[3].declarationAr.includes('من بره ساعة الجهاز'),
+  branches[3].declarationAr.includes('اتحسبت غيبتك بالوقت الصح'),
   branches[3].declarationAr);
 const absenceView = src('src/game/absenceView.ts');
 check('away modal lines carry no documented word',

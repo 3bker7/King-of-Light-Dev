@@ -3313,3 +3313,8 @@ V3.1286 guest save pin: v31000 failed 1/13 on stale technical
 wording pin; current guest face honest and shorter. Re-pinned,
 no face/logic change. Guard v31286 3 FAIL before, green after
 incl. 60 ticks; v31000 green. No economy/Firebase/public.
+
+V3.1287 away/goals pins: v31010/v31013 stale pins for shortened
+plain faces. Re-pinned, no face/logic change. Guard v31287
+4 FAIL before, green after incl. 60 ticks; both green.
+No economy/Firebase/public.
