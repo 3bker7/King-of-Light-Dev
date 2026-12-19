@@ -2426,3 +2426,9 @@ chips and province toggle/close ->44px. Guard v31143
 6 fail before, 7/7 after incl. 60 ticks; honest-text green.
 Build green V3.1143, manifest 422. No economy/Firebase/
 public change. Retest owed.
+
+V3.1144 (lore touch): story chapter/skip buttons ->44px.
+Guard v31144 3 fail before, 4/4 after incl. 60 ticks;
+honest-text green. Build green V3.1144, manifest 422
+digest 7bc300d3. No economy/Firebase/public change.
+Retest owed.
