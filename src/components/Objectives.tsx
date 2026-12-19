@@ -138,7 +138,7 @@ export function Objectives({
             type="button"
             onClick={onToggle}
             aria-label={STRINGS.modals.close}
-            className="w-10 h-10 rounded-full hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
+            className="w-11 h-11 rounded-full hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -315,7 +315,7 @@ export function Objectives({
               <button
                 type="button"
                 onClick={() => onSelectObjective(obj.id)}
-                className={`w-full text-right flex items-start justify-between gap-2 text-xs py-2 px-2.5 rounded-xl border transition-colors ${
+                className={`w-full min-h-11 text-right flex items-start justify-between gap-2 text-xs py-2 px-2.5 rounded-xl border transition-colors ${
                   obj.completed
                     ? 'bg-[#E9F3E4] border-[#C6DFBC] text-[#285E33] hover:bg-[#DFEDD8]'
                     : locked
@@ -447,7 +447,7 @@ export function Objectives({
                   <button
                     type="button"
                     onClick={() => onChoosePersonalGoal?.(c.category)}
-                    className="w-full text-right text-xs py-2 px-2.5 rounded-xl border bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E] hover:bg-[#F7EBD0]"
+                    className="w-full min-h-11 text-right text-xs py-2 px-2.5 rounded-xl border bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E] hover:bg-[#F7EBD0]"
                   >
                     <div className="font-bold leading-snug">{c.labelAr} <span className="text-[#C9962E]">+{c.xp ?? 0} خبرة</span></div>
                     <div className="text-[11px] text-[#6F5C43] leading-snug">{c.reasonAr}</div>
@@ -458,7 +458,7 @@ export function Objectives({
             <button
               type="button"
               onClick={() => onDeferPersonalGoal?.()}
-              className="mt-1.5 w-full text-xs font-bold py-2 rounded-xl border border-[#E8D9B5] text-[#6F5C43]"
+              className="mt-1.5 w-full min-h-11 text-xs font-bold py-2 rounded-xl border border-[#E8D9B5] text-[#6F5C43]"
             >
               أجّل الهدف والعب بحرية
             </button>

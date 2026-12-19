@@ -2384,3 +2384,9 @@ Guard v31136 fail before, green after incl. 60 ticks;
 honest-text green. Build green V3.1136, manifest
 422 digest 46c78361. No economy/
 Firebase/public change. Retest owed.
+
+V3.1137 (objectives touch): remaining small buttons ->44px.
+Guard v31137 fail before, green after incl. 60 ticks;
+honest-text green. Build green V3.1137, manifest
+422 digest 021688b0. No economy/
+Firebase/public change. Retest owed.
