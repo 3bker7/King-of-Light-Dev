@@ -3489,3 +3489,11 @@ families and emptied the camp; staffed units only now grant, count
 and keep lodging, and the card names its crew. Guard v31318
 4 FAIL before, 7/7 after incl. 60 ticks; honest-text green.
 No economy numbers/Firebase/public.
+
+V3.1319 advisor names the school: basics covered with a child
+aged 6-13 and no staffed school, the advisor stayed silent
+(goals) while the child learned nothing; now one clear step
+arms the school with declared cost, a teacherless or stopped
+school is opened not replaced, level 1 locked falls to goals.
+Guard v31319 5 FAIL before, 8/8 after incl. 60 ticks;
+honest-text green. No economy numbers/Firebase/public.

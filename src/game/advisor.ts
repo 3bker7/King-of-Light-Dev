@@ -377,6 +377,45 @@ export function advisorMosqueState(
   };
 }
 
+/** V3.1319: a school teaches only while staffed and standing
+ *  (institutions.ts gates the monthly learning on both): a
+ *  teacherless or stopped school never silences the children
+ *  warning, and it is opened, not replaced — same law as the
+ *  clinic/shop steps. */
+export function advisorSchoolState(
+  cubes: readonly Cube[],
+  citizens: Citizen[],
+  population: number
+): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  const staffing = computeStaffing(cubes as Cube[], population, citizens);
+  let built = false;
+  let working = false;
+  let degraded = false;
+  let idleCubeId: number | null = null;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    for (const slot of [0, 1] as const) {
+      const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+      if (themeId !== 'school') continue;
+      built = true;
+      if (c.degraded) {
+        degraded = true;
+        if (idleCubeId === null) idleCubeId = c.id;
+      } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
+        working = true;
+      } else if (idleCubeId === null) {
+        idleCubeId = c.id;
+      }
+    }
+  }
+  return {
+    built,
+    working,
+    degraded: degraded && !working,
+    idleCubeId: working ? null : idleCubeId,
+  };
+}
+
 /** V3.1303: a stopped workplace is opened, not replaced — same
  *  law as the house/well/food/clinic/shop/cemetery steps. A seat
  *  in a degraded workplace is no work and no wage (V3.680), so
@@ -941,6 +980,36 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       buttonAr: 'جهّز مسجدًا',
       action: { type: 'arm_theme', themeId: 'mosque' },
     });
+  }
+  // V3.1319: children aged 6-13 learn only from a staffed
+  // standing school (institutions.ts); with none working the
+  // advisor named nothing and sent the player to goals.
+  const children = citizens.filter(
+    (c) => !c.inCamp && ageYears(c, state.totalMonths) >= 6 &&
+      ageYears(c, state.totalMonths) <= 13,
+  ).length;
+  if (children > 0) {
+    const school = advisorSchoolState(state.cubes ?? [], citizens, population);
+    if (!school.working) {
+      if (school.built && school.idleCubeId !== null) {
+        return step({
+          id: 'school',
+          titleAr: 'ابدأ من هنا: شغّل المدرسة',
+          reasonAr: school.degraded
+            ? 'المدرسة واقفة صيانة — افتحها وشوف المطلوب.'
+            : 'المدرسة بلا معلم — افتحها وشوف مين يعلّم.',
+          buttonAr: 'افتح المدرسة',
+          action: { type: 'focus_cube', cubeId: school.idleCubeId },
+        });
+      }
+      return step({
+        id: 'school',
+        titleAr: 'ابدأ من هنا: ابنِ مدرسة',
+        reasonAr: `فيه ${children} طفل بلا مدرسة — المدرسة تعلّمهم.`,
+        buttonAr: 'جهّز مدرسة',
+        action: { type: 'arm_theme', themeId: 'school' },
+      });
+    }
   }
   return goalsStep;
 }
