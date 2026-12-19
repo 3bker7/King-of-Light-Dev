@@ -503,7 +503,7 @@ export function BuildDock({
             data-crown-button="true"
             title={STRINGS.inspector.palaceTitle}
             aria-label={STRINGS.inspector.palaceTitle}
-            className={`min-h-11 relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
+            className={`min-h-11 relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
               kingdomOpen
                 ? 'bg-[#C9962E] border-[#F2CA6B] text-[#2B2118] shadow-md'
                 : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]'
@@ -520,7 +520,7 @@ export function BuildDock({
           <div className="w-7 h-px bg-[#1E5E55]" />
 
           <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
-            className="min-h-11 w-10 h-10 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
+            className="min-h-11 w-11 h-11 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
             <Search className="w-5 h-5" />
           </button>
           {/* 5 Build Category Icons */}
@@ -543,7 +543,7 @@ export function BuildDock({
                     ? `${STRINGS.categories[cat]} — ${STRINGS.buildDock.level2LockedCat}`
                     : STRINGS.categories[cat]
                 }
-                className={`min-h-11 relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
+                className={`min-h-11 relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
                   isOpen
                     ? 'bg-[#FBF3DF] border-[#C9962E] text-[#14524A] shadow-md'
                     : locked
@@ -611,7 +611,7 @@ export function BuildDock({
             onClick={() => onSelectTheme(null, true)}
             title={STRINGS.buildDock.cancelBuild}
             aria-label={STRINGS.buildDock.cancelBuild}
-            className="min-h-11 w-10 h-10 rounded-xl bg-[#C44536] hover:bg-[#D45242] text-white flex items-center justify-center shadow-md transition-colors"
+            className="min-h-11 w-11 h-11 rounded-xl bg-[#C44536] hover:bg-[#D45242] text-white flex items-center justify-center shadow-md transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -639,7 +639,7 @@ export function BuildDock({
               type="button"
               onClick={() => onToggleCategory(null)}
               aria-label={STRINGS.modals.close}
-              className="min-h-11 w-10 h-10 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+              className="min-h-11 w-11 h-11 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -669,7 +669,7 @@ export function BuildDock({
                 type="button"
                 onClick={() => onToggleCategory(null)}
                 aria-label={STRINGS.modals.close}
-                className="min-h-11 w-10 h-10 rounded-lg bg-[#E7D5AE]/60 text-[#2B2118] flex items-center justify-center"
+                className="min-h-11 w-11 h-11 rounded-lg bg-[#E7D5AE]/60 text-[#2B2118] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>

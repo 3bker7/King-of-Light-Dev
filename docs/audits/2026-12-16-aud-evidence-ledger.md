@@ -2466,3 +2466,10 @@ Guard v31148 6 fail before, green after incl. 60 ticks;
 honest-text green. Build green V3.1148, manifest
 422 digest 414c3682. No economy/Firebase/public change.
 Retest owed (graphics/slowness on owner device).
+
+V3.1149 (icon width touch): icon buttons 40px wide
+->44px in away/build/hud/world-map. Guard v31149
+6 fail before, 10/10 after incl. 60 ticks; honest-text
+green. Build green V3.1149, manifest 422 digest
+b5d9ffb5. No economy/Firebase/public change.
+Retest owed.

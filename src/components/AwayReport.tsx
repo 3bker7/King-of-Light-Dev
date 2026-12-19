@@ -48,7 +48,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-10 h-10 rounded-full min-h-11 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 mr-auto"
+            className="w-11 h-11 rounded-full min-h-11 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 mr-auto"
           >
             <X className="w-4 h-4" />
           </button>
