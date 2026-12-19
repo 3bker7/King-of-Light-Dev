@@ -240,7 +240,7 @@ function MeterBar({ label, value }: { label: string; value: number }) {
   const clamped = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between text-[11px] font-bold">
+      <div className="flex items-center justify-between text-xs font-bold">
         <span className="text-[#4F3F2B]">{label}</span>
         <span className="tabular-nums-latin text-[#2B2118]">{clamped}%</span>
       </div>
@@ -356,7 +356,7 @@ function SlotCard({
       ? clinicShopMedicineDoctorShelfView(gameState, cube.id, slot, isStaffed)
       : null;
   const clinicShopCard = clinicShopView && (
-    <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B] space-y-1">
+    <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-xs font-bold text-[#4F3F2B] space-y-1">
       <div className="font-extrabold">{clinicShopView.titleAr}</div>
       {clinicShopView.linesAr.map((line) => (
         <div key={line} className="whitespace-pre-line">{line}</div>
@@ -370,7 +370,7 @@ function SlotCard({
       ? mosquePrayerSatisfactionExistenceView(gameState, cube.id, slot)
       : null;
   const mosqueCard = mosqueView && (
-    <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B] space-y-1">
+    <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-xs font-bold text-[#4F3F2B] space-y-1">
       <div className="font-extrabold">{mosqueView.titleAr}</div>
       {mosqueView.linesAr.map((line) => (
         <div key={line}>{line}</div>
@@ -570,7 +570,7 @@ function SlotCard({
           </div>
           <div>
             {slotTitle && (
-              <div className="text-[11px] font-bold text-[#7C684C]">
+              <div className="text-xs font-bold text-[#7C684C]">
                 {slotTitle}
               </div>
             )}
@@ -582,7 +582,7 @@ function SlotCard({
             </div>
           </div>
         </div>
-        <span className="text-[11px] font-bold text-[#6F5C43]">
+        <span className="text-xs font-bold text-[#6F5C43]">
           {STRINGS.footprint[def.footprint]}
         </span>
       </div>
@@ -591,7 +591,7 @@ function SlotCard({
           profile (reachable even while she works indoors). */}
       {slotWorkers.length > 0 && (
         <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1">
-          <div className="text-[11px] font-bold text-[#14524A]">{slotCrewLabelAr(cube.degraded)}</div>
+          <div className="text-xs font-bold text-[#14524A]">{slotCrewLabelAr(cube.degraded)}</div>
           {slotWorkers.map((w) => (
             <div key={w.id} className="flex items-center justify-between gap-2 text-xs">
               {onSelectCitizen ? (
@@ -605,7 +605,7 @@ function SlotCard({
               ) : (
                 <span className="font-extrabold text-[#2B2118]">{w.name}</span>
               )}
-              <span className="text-[11px] font-bold text-[#6F5C43]">
+              <span className="text-xs font-bold text-[#6F5C43]">
                 {ageYears(w, gameState!.totalMonths)} سنة
               </span>
             </div>
@@ -623,13 +623,13 @@ function SlotCard({
                 STRINGS.resources.fish
               )}
             </div>
-            <div className="text-[11px] font-bold text-[#14524A] mt-0.5">
+            <div className="text-xs font-bold text-[#14524A] mt-0.5">
               {STRINGS.inspector.seaAdjacencyBonus(
                 seaStats.bonusPercent,
                 seaStats.adjacentSeas
               )}
             </div>
-            <div className="text-[11px] text-[#6F5C43] mt-0.5">
+            <div className="text-xs text-[#6F5C43] mt-0.5">
               {STRINGS.inspector.seaEntertainmentNote}
             </div>
           </>
@@ -657,7 +657,7 @@ function SlotCard({
         )}
 
         {themeId === 'hotel' && (
-          <div className="text-[11px] text-[#6F5C43] mt-0.5">
+          <div className="text-xs text-[#6F5C43] mt-0.5">
             الدخل من إقامات المواطنين الأثرياء ومشترياتهم
           </div>
         )}
@@ -671,11 +671,11 @@ function SlotCard({
           const { count, tenants } = hotelTenantsView(gameState, cube.id);
           return (
             <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1 mt-1">
-              <div className="text-[11px] font-bold text-[#14524A]">
+              <div className="text-xs font-bold text-[#14524A]">
                 المستأجرون هنا: {count}
               </div>
               {count === 0 ? (
-                <div className="text-[11px] font-bold text-[#6F5C43]">
+                <div className="text-xs font-bold text-[#6F5C43]">
                   مفيش مستأجرين ساكنين هنا دلوقتي — صفر.
                 </div>
               ) : tenants.map((t) => (
@@ -686,7 +686,7 @@ function SlotCard({
                       {t.name}
                     </button>
                   ) : <span className="font-extrabold">{t.name}</span>}
-                  <span className="text-[11px] font-bold text-[#6F5C43]">
+                  <span className="text-xs font-bold text-[#6F5C43]">
                     {t.paidSilver !== undefined
                       ? `دفع ${t.paidSilver} فضة — شهر ${(t.month ?? 0) + 1}`
                       : 'ساكن مؤقتًا منتظر بيت'}
@@ -703,7 +703,7 @@ function SlotCard({
           restaurant cooks from it, and the herd the player sees. */}
       {themeId === 'pasture' && onSetPastureAnimal && (
         <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
-          <div className="text-[11px] font-extrabold text-[#4F3F2B]">
+          <div className="text-xs font-extrabold text-[#4F3F2B]">
             {STRINGS.inspector.pastureHerdLabel(
               pastureAnimal === 'cattle'
                 ? STRINGS.inspector.pastureCattle
@@ -718,13 +718,13 @@ function SlotCard({
                 pastureAnimal === 'cattle' ? 'sheep' : 'cattle'
               )
             }
-            className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#14524A] text-[#FDF8EC] text-[11px] font-extrabold"
+            className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#14524A] text-[#FDF8EC] text-xs font-extrabold"
           >
             {pastureAnimal === 'cattle'
               ? STRINGS.inspector.pastureConvertToSheep
               : STRINGS.inspector.pastureConvertToCattle}
           </button>
-          <div className="text-[11px] text-[#6F5C43] leading-relaxed">
+          <div className="text-xs text-[#6F5C43] leading-relaxed">
             {STRINGS.inspector.pastureConvertCost}
           </div>
         </div>
@@ -740,7 +740,7 @@ function SlotCard({
             : null;
         return (
           <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
-            <div className="text-[11px] font-extrabold text-[#4F3F2B]">
+            <div className="text-xs font-extrabold text-[#4F3F2B]">
               مواقيت الصلاة اليوم
             </div>
             <div className="grid grid-cols-5 gap-1 text-center">
@@ -754,7 +754,7 @@ function SlotCard({
                 return (
                   <div
                     key={p.key}
-                    className={`px-1 py-1 rounded-lg border text-[11px] leading-tight ${
+                    className={`px-1 py-1 rounded-lg border text-xs leading-tight ${
                       isNext
                         ? 'bg-[#F8E7C1] border-[#C9962E] text-[#8A5F12] font-extrabold'
                         : 'bg-[#F7EED8] border-[#E7D8B4] text-[#4F3F2B] font-bold'
@@ -771,16 +771,16 @@ function SlotCard({
             {/* V3.969: mosque grid carries the same approximate
                 declaration beside it as the palace grid (fixed
                 monthly table, not precise religious times). */}
-            <div className="text-[11px] font-bold text-[#7C684C]">
+            <div className="text-xs font-bold text-[#7C684C]">
               مواقيت مملكة تقريبية، مش شرعية دقيقة
             </div>
             {mosqueView?.nextPrayerTomorrow && (
-              <div className="text-[11px] font-bold text-[#8A5F12]">
+              <div className="text-xs font-bold text-[#8A5F12]">
                 الصلاة الجاية {mosqueView.nextPrayerNameAr} بكرة{' '}
                 {formatClock(mosqueView.nextPrayerMinute)}، مش فجر النهارده
               </div>
             )}
-            <div className="text-[11px] font-bold text-[#14524A] pt-1">
+            <div className="text-xs font-bold text-[#14524A] pt-1">
               {lastPrayer ? (
                 <span className="tabular-nums-latin">
                   آخر صلاة مسجلة في المملكة: {PRAYER_NAMES_AR[lastPrayer.key]}{' '}
@@ -810,11 +810,11 @@ function SlotCard({
         return (
           <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[11px] font-extrabold text-[#4F3F2B]">
+              <div className="text-xs font-extrabold text-[#4F3F2B]">
                 قبور هذه القطعة
               </div>
               <span className="flex items-center gap-1.5">
-                <span className="text-[11px] font-extrabold text-[#6F5528] tabular-nums-latin">
+                <span className="text-xs font-extrabold text-[#6F5528] tabular-nums-latin">
                   {plotGraves.length}/30
                   {stats.queued > 0 ? ` · ${stats.queued} بانتظار قبر` : ''}
                 </span>
@@ -823,7 +823,7 @@ function SlotCard({
                     type="button"
                     aria-label="ما هذا؟"
                     onClick={() => setCemeteryHelpOpen((v) => !v)}
-                    className="w-11 h-11 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
+                    className="w-11 h-11 rounded-full border border-[#8A6414] text-[#8A6414] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                   >
                     ؟
                   </button>
@@ -831,7 +831,7 @@ function SlotCard({
               </span>
             </div>
             {plotGraves.length === 0 ? (
-              <div className="text-[11px] font-bold text-[#7C684C]">
+              <div className="text-xs font-bold text-[#7C684C]">
                 لا قبور هنا بعد — أرض خالية تنتظر.
               </div>
             ) : (
@@ -842,7 +842,7 @@ function SlotCard({
                   return (
                     <div
                       key={g.citizenId}
-                      className="text-[11px] font-bold text-[#4F3F2B]"
+                      className="text-xs font-bold text-[#4F3F2B]"
                     >
                       {formatGraveLineAr(g, rec)}
                     </div>
@@ -851,7 +851,7 @@ function SlotCard({
               </div>
             )}
             {cemeteryHelpOpen && card && (
-              <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[11px] font-bold text-[#4F3F2B] space-y-1">
+              <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-xs font-bold text-[#4F3F2B] space-y-1">
                 <div className="font-extrabold text-[#8A6414]">{card.titleAr}</div>
                 <div>{card.benefitAr}</div>
                 <div>{card.helpAr}</div>
@@ -864,7 +864,7 @@ function SlotCard({
       {/* V5 Prompt 9 (A2): degraded building banner — unpaid upkeep.
           Chain buildings ALSO say it in their own chain panel. */}
       {cube.degraded && (
-        <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-[11px] font-bold text-[#8E2A1F]">
+        <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-xs font-bold text-[#8E2A1F]">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>
             هذا المبنى متدهور — صيانته الشهرية غير مدفوعة<br />
@@ -876,7 +876,7 @@ function SlotCard({
 
       {/* Unstaffed warning (chain buildings report via their chain panel) */}
       {unstaffed && !chainStatus && (
-        <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-bold text-[#6D4707]">
+        <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#F8E7C1] border border-[#E2BA64] text-xs font-bold text-[#6D4707]">
           <UserX className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>{STRINGS.inspector.unstaffedDetail}</span>
         </div>
@@ -884,7 +884,7 @@ function SlotCard({
 
       {/* Missing input shortage diagnostic + smart producer navigation button */}
       {!unstaffed && shortage && !chainStatus && (
-        <div className="p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-[11px] font-bold text-[#8E2A1F] space-y-1.5">
+        <div className="p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-xs font-bold text-[#8E2A1F] space-y-1.5">
           <div className="flex items-start gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>{STRINGS.inspector.shortages[shortage]}</span>
@@ -893,7 +893,7 @@ function SlotCard({
             <button
               type="button"
               onClick={() => onFixHint(producerTheme)}
-              className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors"
+              className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold flex items-center justify-center gap-1 transition-colors"
             >
               <Hammer className="w-3 h-3" />
               <span>
@@ -912,7 +912,7 @@ function SlotCard({
           are named below it. */}
       {produces && (
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#6F5C43]">
+          <div className="flex items-center justify-between text-xs font-bold text-[#6F5C43]">
             <span>{STRINGS.inspector.cycleLabel}</span>
             <span className="tabular-nums-latin">
               {cycleBlocked
@@ -929,7 +929,7 @@ function SlotCard({
             />
           </div>
           {cycleBlocked && (
-            <div className="text-[11px] font-bold text-[#8E2A1F]">
+            <div className="text-xs font-bold text-[#8E2A1F]">
               {/* V3.813: each unmet condition on its own short line;
                   joined, a stopped restaurant reached ~28 words. */}
               {operatingConditionsLinesAr(operatingConditions).map((line) => (
@@ -943,7 +943,7 @@ function SlotCard({
       {/* V5 Prompt 7: chain panel — local stock, in-transit goods, state,
           blocker sentence, tool kit, and the advisor intro card ('?'). */}
       {chainStatus && (
-        <div className="p-2 rounded-lg bg-[#EFF6F1] border border-[#B9D6C3] text-[11px] font-bold text-[#234434] space-y-1.5">
+        <div className="p-2 rounded-lg bg-[#EFF6F1] border border-[#B9D6C3] text-xs font-bold text-[#234434] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[#14524A] font-extrabold">{chainPanelTitle}</span>
             <span
@@ -960,7 +960,7 @@ function SlotCard({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setChainHelpOpen((v) => !v)}
-                className="w-11 h-11 rounded-full border border-[#14524A] text-[#14524A] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#14524A] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#14524A] text-[#14524A] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#14524A] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -1026,7 +1026,7 @@ function SlotCard({
       {/* V5 Prompt 8: clothing shop panel — shelf stock, inbound garments,
           kingdom sales, and the wardrobe advisor card ('?'). */}
       {clothingShopStatus && (
-        <div className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-[11px] font-bold text-[#3E2344] space-y-1.5">
+        <div className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-xs font-bold text-[#3E2344] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[#5B2A63] font-extrabold">محل الملابس</span>
             <span
@@ -1041,7 +1041,7 @@ function SlotCard({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setShopHelpOpen((v) => !v)}
-                className="w-11 h-11 rounded-full border border-[#5B2A63] text-[#5B2A63] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#5B2A63] text-[#5B2A63] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -1077,7 +1077,7 @@ function SlotCard({
               (احمد law 2026-12-17); raw render swallowed breaks. */}
           <div className="text-[#4F3F2B] whitespace-pre-line">{CLOTHING_PURCHASE_RULES_AR}</div>
           {clothingPurchaseView && (
-            <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[11px] font-bold text-[#3E2344] space-y-1">
+            <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-xs font-bold text-[#3E2344] space-y-1">
               <div className="font-extrabold">{clothingPurchaseView.titleAr}</div>
               {clothingPurchaseView.linesAr.map((line, i) => (
                 <div key={`${i}-${line}`}>{line}</div>
@@ -1118,7 +1118,7 @@ function SlotCard({
           real stock per good, what is on the road to it, and the
           food-channel advisor card ('?'). An empty shelf says so. */}
       {foodShopStatus && (
-        <div className="p-2 rounded-lg bg-[#F3F7EC] border border-[#C4D6A4] text-[11px] font-bold text-[#2F4420] space-y-1.5">
+        <div className="p-2 rounded-lg bg-[#F3F7EC] border border-[#C4D6A4] text-xs font-bold text-[#2F4420] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[#46691F] font-extrabold">أكل المحل</span>
             <span className={foodShopStatus.totalOnShelf > 0 ? 'text-[#2E7D43]' : 'text-[#A83629]'}>
@@ -1129,7 +1129,7 @@ function SlotCard({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setFoodHelpOpen((v) => !v)}
-                className="w-11 h-11 rounded-full border border-[#46691F] text-[#46691F] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#46691F] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#46691F] text-[#46691F] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#46691F] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -1186,7 +1186,7 @@ function SlotCard({
       {/* V5 Prompt 12: clinic panel — medicine stock, doctor, last
           month's patients, tool kit, blocker, advisor card ('?'). */}
       {clinicView && clinicView.hasClinic && (
-        <div className="p-2 rounded-lg bg-[#FDF0EF] border border-[#E3B7B2] text-[11px] font-bold text-[#4A2320] space-y-1.5">
+        <div className="p-2 rounded-lg bg-[#FDF0EF] border border-[#E3B7B2] text-xs font-bold text-[#4A2320] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[#8E2A1F] font-extrabold">العيادة</span>
             <span
@@ -1205,7 +1205,7 @@ function SlotCard({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setClinicHelpOpen((v) => !v)}
-                className="w-11 h-11 rounded-full border border-[#8E2A1F] text-[#8E2A1F] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8E2A1F] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#8E2A1F] text-[#8E2A1F] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8E2A1F] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -1429,7 +1429,7 @@ export function Inspector({
   const landCard = (cube: Cube) => {
     const landView = landOwnershipPricePurchaseView(state, cube.id);
     return (
-      <details className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B]">
+      <details className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-xs font-bold text-[#4F3F2B]">
         <summary className="flex min-h-11 cursor-pointer items-center font-extrabold">تفاصيل الأرض</summary>
         <div className="mt-1.5 space-y-1">
           {landView.linesAr.map((line, i) => (
@@ -1465,7 +1465,7 @@ export function Inspector({
           </p>
 
           <div className="space-y-1">
-            <div className="text-[11px] font-extrabold text-[#14524A]">
+            <div className="text-xs font-extrabold text-[#14524A]">
               {STRINGS.inspector.villageProgress(
                 cube.villageLoyaltyDays,
                 VILLAGE_JOIN_REQUIRED_DAYS
@@ -1480,12 +1480,12 @@ export function Inspector({
           </div>
 
           {!adjacent && (
-            <p className="text-[11px] font-bold text-[#8A5F12] bg-[#F8E7C1] border border-[#E2BA64] rounded-lg p-2">
+            <p className="text-xs font-bold text-[#8A5F12] bg-[#F8E7C1] border border-[#E2BA64] rounded-lg p-2">
               {STRINGS.inspector.villageNeedAdjacent}
             </p>
           )}
           {!repReady && (
-            <p className="text-[11px] font-bold text-[#8A5F12] bg-[#F8E7C1] border border-[#E2BA64] rounded-lg p-2">
+            <p className="text-xs font-bold text-[#8A5F12] bg-[#F8E7C1] border border-[#E2BA64] rounded-lg p-2">
               {STRINGS.inspector.villageNeedRep}
             </p>
           )}
@@ -1507,12 +1507,12 @@ export function Inspector({
               <Landmark className="w-4 h-4 text-[#718096] shrink-0" />
               <span>أرض لدى بنك الشعب</span>
             </div>
-            <span className="px-2 py-0.5 rounded-md bg-[#EDF2F7] text-[11px] font-extrabold text-[#4A5568]">
+            <span className="px-2 py-0.5 rounded-md bg-[#EDF2F7] text-xs font-extrabold text-[#4A5568]">
               محجوزة ({held} شهر)
             </span>
           </div>
 
-          <p className="text-[11px] text-[#4A5568] leading-relaxed">
+          <p className="text-xs text-[#4A5568] leading-relaxed">
             أرض اشتراها بنك الشعب بعد تعثر قرض حسن<br />
             من قصر الشعب. سعر استردادها بينزل تدريجيًا.
           </p>
@@ -1524,7 +1524,7 @@ export function Inspector({
                 {askPrice} ذهب
               </span>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#718096]">
+            <div className="flex items-center justify-between text-xs text-[#718096]">
               <span>قيمة الأرض والمبنى:</span>
               <span className="tabular-nums-latin">{plainPrice} ذهب</span>
             </div>
@@ -1540,7 +1540,7 @@ export function Inspector({
             <span>استرداد الأرض ({askPrice} ذهب)</span>
           </button>
           {state.gold < askPrice && (
-            <p className="text-[11px] font-bold text-[#A83629] text-center">
+            <p className="text-xs font-bold text-[#A83629] text-center">
               ناقصك {askPrice - Math.max(0, Math.floor(state.gold))} ذهب عشان تسترد الأرض من بنك الشعب
             </p>
           )}
@@ -1567,7 +1567,7 @@ export function Inspector({
               : STRINGS.inspector.neutralSand}
         </div>
         {cube.naturalFeature && (
-          <p className="text-[11px] text-[#6F5C43] leading-relaxed">
+          <p className="text-xs text-[#6F5C43] leading-relaxed">
             <span className="block">سعر الاستخدام ربع سعر الأرض المكافئة</span>
             <span className="block">({getLandEquivalentPrice(state.cubes, cube)} ذهب) = {cubePrice} ذهب</span>
             {/* V3.1036: equivalent-land price declares beside it
@@ -1578,11 +1578,11 @@ export function Inspector({
         )}
         {/* V3.404: before paying, say plainly buildable or resource
             only, with coordinates row,column like every refusal. */}
-        <p className="text-[11px] font-extrabold text-[#8A5F12] whitespace-pre-line">
+        <p className="text-xs font-extrabold text-[#8A5F12] whitespace-pre-line">
           أرض ({cube.row + 1}،{cube.col + 1}) — {landFunding.buildableAr}
         </p>
         {cube.isRocky && (
-          <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#EFE4CC] border border-[#D4C29A] text-[11px] font-extrabold text-[#4F3F2B]">
+          <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#EFE4CC] border border-[#D4C29A] text-xs font-extrabold text-[#4F3F2B]">
             <Mountain className="w-3.5 h-3.5 text-[#6F5C43] shrink-0" />
             <span>{STRINGS.inspector.rockyBadge}</span>
           </div>
@@ -1614,11 +1614,11 @@ export function Inspector({
                 <span>{bulkBuyMode ? 'إلغاء الشراء المتعدد' : 'شراء متعدد'}</span>
               </button>
             )}
-            <p className="text-[11px] text-[#6F5C43] leading-relaxed">
+            <p className="text-xs text-[#6F5C43] leading-relaxed">
               {STRINGS.inspector.distancePriceNote(dist)}
             </p>
             {!landFunding.fundingOk && (
-              <p className="text-[11px] font-bold text-[#A83629] text-center">
+              <p className="text-xs font-bold text-[#A83629] text-center">
                 <span className="block">خزنتك وقصر الشعب مع بعض</span>
                 <span className="block">ناقصهم {landFunding.shortfall} ذهب عشان تشتري الأرض دي</span>
               </p>
@@ -1696,7 +1696,7 @@ export function Inspector({
               <div className="text-sm font-extrabold text-[#2B2118]">
                 {STRINGS.inspector.palaceTitle}
               </div>
-              <div className="text-[11px] font-bold text-[#6F5C43]">
+              <div className="text-xs font-bold text-[#6F5C43]">
                 {STRINGS.themes.palace.summary}
               </div>
             </div>
@@ -1747,7 +1747,7 @@ export function Inspector({
                         type="button"
                         aria-label="ما هذا؟"
                         onClick={() => setUpkeepHelpOpen((v) => !v)}
-                        className="w-11 h-11 rounded-full border border-[#8A6414] text-[#8A6414] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
+                        className="w-11 h-11 rounded-full border border-[#8A6414] text-[#8A6414] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                       >
                         ؟
                       </button>
@@ -1787,7 +1787,7 @@ export function Inspector({
                   </div>
                 )}
                 {upkeepHelpOpen && upkeepCard && (
-                  <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-[11px]">
+                  <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
                     <div className="font-extrabold text-[#8A6414]">
                       {upkeepCard.titleAr}
                     </div>
@@ -1863,7 +1863,7 @@ export function Inspector({
             const nextPrayer = getNextPrayer(state);
             return (
               <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
-                <div className="text-[11px] font-extrabold text-[#4F3F2B]">
+                <div className="text-xs font-extrabold text-[#4F3F2B]">
                   مواقيت الصلاة اليوم
                 </div>
                 <div className="grid grid-cols-5 gap-1 text-center">
@@ -1875,7 +1875,7 @@ export function Inspector({
                     return (
                       <div
                         key={p.key}
-                        className={`px-1 py-1 rounded-lg border text-[11px] leading-tight ${
+                        className={`px-1 py-1 rounded-lg border text-xs leading-tight ${
                           isNext
                             ? 'bg-[#F8E7C1] border-[#C9962E] text-[#8A5F12] font-extrabold'
                             : 'bg-[#F7EED8] border-[#E7D8B4] text-[#4F3F2B] font-bold'
@@ -1892,28 +1892,28 @@ export function Inspector({
                 {/* V3.942: palace grid carries the same approximate
                     declaration as the mosque card (fixed monthly
                     table, not precise religious times). */}
-                <div className="text-[11px] font-bold text-[#7C684C]">
+                <div className="text-xs font-bold text-[#7C684C]">
                   مواقيت مملكة تقريبية، مش شرعية دقيقة
                 </div>
               </div>
             );
           })()}
 
-          <p className="text-[11px] font-bold text-[#8A5F12] pt-1.5 border-t border-[#EFE3C5]">
+          <p className="text-xs font-bold text-[#8A5F12] pt-1.5 border-t border-[#EFE3C5]">
             {STRINGS.inspector.palaceNonDemolishable}
           </p>
 
           {/* Element 7.1: دواوين المملكة — compact 4-chip office row */}
           {onOpenOffice && (
             <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
-              <div className="text-[11px] font-extrabold text-[#4F3F2B]">
+              <div className="text-xs font-extrabold text-[#4F3F2B]">
                 دواوين المملكة
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => onOpenOffice('labor')}
-                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118] transition-colors"
                 >
                   <span className="flex items-center gap-1 min-w-0 truncate">
                     <Briefcase className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
@@ -1926,7 +1926,7 @@ export function Inspector({
                 <button
                   type="button"
                   onClick={() => onOpenOffice('housing')}
-                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118] transition-colors"
                 >
                   <span className="flex items-center gap-1 min-w-0 truncate">
                     <Home className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
@@ -1939,7 +1939,7 @@ export function Inspector({
                 <button
                   type="button"
                   onClick={() => onOpenOffice('marriage')}
-                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118] transition-colors"
                 >
                   <span className="flex items-center gap-1 min-w-0 truncate">
                     <Heart className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
@@ -1952,7 +1952,7 @@ export function Inspector({
                 <button
                   type="button"
                   onClick={() => onOpenOffice('police')}
-                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                  className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118] transition-colors"
                 >
                   <span className="flex items-center gap-1 min-w-0 truncate">
                     <Shield className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
@@ -1966,13 +1966,13 @@ export function Inspector({
                   <button
                     type="button"
                     onClick={onOpenBank}
-                    className="col-span-2 min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#FAF2DC] hover:bg-[#F2E5C4] border border-[#C9962E] text-[11px] font-extrabold text-[#2B2118] transition-colors"
+                    className="col-span-2 min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#FAF2DC] hover:bg-[#F2E5C4] border border-[#C9962E] text-xs font-extrabold text-[#2B2118] transition-colors"
                   >
                     <span className="flex items-center gap-1.5 min-w-0 truncate">
                       <Landmark className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
                       <span>قصر الشعب وبنك الشعب</span>
                     </span>
-                    <span className="text-[#8A5F12] text-[11px] font-extrabold">
+                    <span className="text-[#8A5F12] text-xs font-extrabold">
                       {state.bankLoans.some((l) => l.status === 'active') ? 'قرض قائم' : 'جاهز'}
                     </span>
                   </button>
@@ -1981,13 +1981,13 @@ export function Inspector({
                   <button
                     type="button"
                     onClick={() => onOpenAdvisor()}
-                    className="col-span-2 min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                    className="col-span-2 min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
                   >
                     <span className="flex items-center gap-1.5 min-w-0 truncate">
                       <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B] shrink-0" />
                       <span>المستشار الملكي وسجل القرارات</span>
                     </span>
-                    <span className="px-1.5 py-0.2 rounded bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin">
+                    <span className="px-1.5 py-0.2 rounded bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin">
                       {unreadFaxes > 0 ? `${unreadFaxes} جديد` : `${state.decrees.length} قرار`}
                     </span>
                   </button>
@@ -1996,7 +1996,7 @@ export function Inspector({
               {/* World-placement fix (2026-12-05): the designs store is
                   not a palace office any more — signpost its real home
                   so nobody hunts for it inside the palace. */}
-              <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
+              <p className="text-xs font-bold text-[#6F5C43] leading-relaxed">
                 <span className="block">متجر الماس وحزم المظهر له مبناه المستقل بجانب القصر.</span>
                 <span className="block">اضغط عليه في العالم لتفتح المتجر.</span>
               </p>
@@ -2012,7 +2012,7 @@ export function Inspector({
                 <Scale className="w-4 h-4 text-[#14524A] shrink-0" />
                 <h4 className="text-xs font-extrabold">السياسة المالية للمرتبات</h4>
               </div>
-              <span className="text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+              <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
                 {state.taxPolicy.mode === 'take'
                   ? `ضريبة مرتبات ${state.taxPolicy.percent}%`
                   : state.taxPolicy.mode === 'grant'
@@ -2040,7 +2040,7 @@ export function Inspector({
                       setDraftTaxPercent(10);
                     }
                   }}
-                  className={`min-h-11 py-1.5 px-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
+                  className={`min-h-11 py-1.5 px-1.5 rounded-lg text-xs font-extrabold transition-colors ${
                     draftTaxMode === opt.id
                       ? 'bg-[#14524A] text-white'
                       : 'bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[#2B2118]'
@@ -2053,7 +2053,7 @@ export function Inspector({
 
             {draftTaxMode !== 'none' && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#4F3F2B]">
+                <div className="flex items-center justify-between text-xs font-bold text-[#4F3F2B]">
                   <span>النسبة المئوية</span>
                   <span className="font-extrabold text-[#14524A] tabular-nums-latin">
                     {draftTaxPercent}%
@@ -2068,7 +2068,7 @@ export function Inspector({
                   onChange={(e) => setDraftTaxPercent(Number(e.target.value))}
                   className="w-full min-h-11 accent-[#14524A]"
                 />
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#7C684C] tabular-nums-latin">
+                <div className="flex items-center justify-between text-xs font-bold text-[#7C684C] tabular-nums-latin">
                   <span>0%</span>
                   <span>25%</span>
                   <span>50%</span>
@@ -2076,7 +2076,7 @@ export function Inspector({
               </div>
             )}
 
-            <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] space-y-1 text-[11px]">
+            <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] space-y-1 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[#6F5C43] font-bold">الأثر المتوقع على الخزنة</span>
                 <span
@@ -2113,12 +2113,12 @@ export function Inspector({
               {/* V3.959: preview is the full gross percent — declare
                   its limits beside the number, not only below. */}
               {draftTaxMode === 'grant' && (
-                <div className="text-[11px] font-bold text-[#6F5C43]">
+                <div className="text-xs font-bold text-[#6F5C43]">
                   قبل التناقص وسقف الخزنة.
                 </div>
               )}
               {draftTaxMode === 'take' && (
-                <div className="text-[11px] font-bold text-[#6F5C43]">
+                <div className="text-xs font-bold text-[#6F5C43]">
                   قبل أي تهرب، المحصّل بس يوصل.
                 </div>
               )}
@@ -2127,7 +2127,7 @@ export function Inspector({
             {/* V3.306: honest wage-tax limits — withholding happens
                 before the wage reaches the citizen; the grant is
                 treasury money and tapers away for the rich. */}
-            <div className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
+            <div className="text-xs font-bold text-[#6F5C43] leading-relaxed">
               <span className="block">ضريبة المرتبات تُخصم قبل وصول المرتب.</span>
               {/* V3.928: private-owner evasion exists only with the
                   optional politics substrate; withheld is not all
@@ -2166,12 +2166,12 @@ export function Inspector({
               <button
                 type="button"
                 onClick={() => setBusinessReqHelpOpen((v) => !v)}
-                className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-extrabold text-[#8A5F12] leading-none"
+                className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#E2BA64] text-xs font-extrabold text-[#8A5F12] leading-none"
                 title="ما هذه الطلبات؟"
               >
                 ؟
               </button>
-              <span className="px-1.5 py-0.5 rounded-md bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+              <span className="px-1.5 py-0.5 rounded-md bg-[#F8E7C1] border border-[#E2BA64] text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
                 {state.landRequests.length}
               </span>
             </span>
@@ -2184,7 +2184,7 @@ export function Inspector({
               );
               if (!card) return null;
               return (
-                <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-[11px]">
+                <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
                   <div className="font-extrabold text-[#8A6414]">
                     {card.titleAr}
                   </div>
@@ -2194,7 +2194,7 @@ export function Inspector({
               );
             })()}
 
-          <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-[11px]">
+          <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-xs">
             <div className="font-extrabold text-[#14524A]">{investmentView.titleAr}</div>
             {investmentView.linesAr.map((line) => (
               <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
@@ -2202,7 +2202,7 @@ export function Inspector({
           </div>
 
           {state.landRequests.length === 0 ? (
-            <p className="text-[11px] text-[#8A7759]">
+            <p className="text-xs text-[#8A7759]">
               لا توجد طلبات شراء أراضٍ معلّقة حالياً.
             </p>
           ) : (
@@ -2231,7 +2231,7 @@ export function Inspector({
                 return (
                   <div
                     key={req.id}
-                    className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-[11px]"
+                    className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-extrabold text-[#2B2118] truncate">
@@ -2244,7 +2244,7 @@ export function Inspector({
                         {req.price} ذهب
                       </span>
                     </div>
-                    <div className="text-[11px] font-bold text-[#4F3F2B] space-y-0.5">
+                    <div className="text-xs font-bold text-[#4F3F2B] space-y-0.5">
                       <div>
                         العمل: {jobLabel} · الثروة:{' '}
                         <span className="tabular-nums-latin">
@@ -2310,7 +2310,7 @@ export function Inspector({
                     {onResolveLandRequest &&
                       (rejectReasonFor === req.id ? (
                         <div className="pt-1 space-y-1.5">
-                          <div className="text-[11px] font-extrabold text-[#A83629]">
+                          <div className="text-xs font-extrabold text-[#A83629]">
                             سبب الرفض — يُسجَّل على المواطن كما اخترته:
                           </div>
                           <div className="grid grid-cols-2 gap-1.5">
@@ -2326,7 +2326,7 @@ export function Inspector({
                                   );
                                   setRejectReasonFor(null);
                                 }}
-                                className="min-h-11 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
+                                className="min-h-11 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-xs font-extrabold transition-colors"
                               >
                                 {reason.labelAr}
                               </button>
@@ -2335,7 +2335,7 @@ export function Inspector({
                           <button
                             type="button"
                             onClick={() => setRejectReasonFor(null)}
-                            className="w-full min-h-11 px-2 rounded-lg text-[#8A7759] hover:text-[#5C4B32] text-[11px] font-extrabold transition-colors"
+                            className="w-full min-h-11 px-2 rounded-lg text-[#8A7759] hover:text-[#5C4B32] text-xs font-extrabold transition-colors"
                           >
                             تراجع
                           </button>
@@ -2346,7 +2346,7 @@ export function Inspector({
                             type="button"
                             disabled={approveBlocked}
                             onClick={() => onResolveLandRequest(req.id, true)}
-                            className="min-h-11 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold transition-colors"
                           >
                             {row.financingGold > 0
                               ? 'قبول بقرض حسن من الخزينة'
@@ -2355,7 +2355,7 @@ export function Inspector({
                           <button
                             type="button"
                             onClick={() => setRejectReasonFor(req.id)}
-                            className="min-h-11 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-xs font-extrabold transition-colors"
                           >
                             رفض
                           </button>
@@ -2375,7 +2375,7 @@ export function Inspector({
               <Landmark className="w-4 h-4 text-[#14524A] shrink-0" />
               <h4 className="text-xs font-extrabold">خزينة المملكة</h4>
             </div>
-            <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+            <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
               يوم {monthStart}–{state.day}
             </span>
           </div>
@@ -2383,19 +2383,19 @@ export function Inspector({
           {/* Current-month IN / OUT / NET */}
           <div className="grid grid-cols-3 gap-1.5 text-center">
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-              <div className="text-[11px] font-bold text-[#6F5C43]">الوارد</div>
+              <div className="text-xs font-bold text-[#6F5C43]">الوارد</div>
               <div className="text-xs font-extrabold text-[#2D6E3B] tabular-nums-latin">
                 +{formatExactSilverAr(monthInSilver)}
               </div>
             </div>
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-              <div className="text-[11px] font-bold text-[#6F5C43]">المنصرف</div>
+              <div className="text-xs font-bold text-[#6F5C43]">المنصرف</div>
               <div className="text-xs font-extrabold text-[#A83629] tabular-nums-latin">
                 −{formatExactSilverAr(monthOutSilver)}
               </div>
             </div>
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-              <div className="text-[11px] font-bold text-[#6F5C43]">الصافي</div>
+              <div className="text-xs font-bold text-[#6F5C43]">الصافي</div>
               <div
                 className={`text-xs font-extrabold tabular-nums-latin ${
                   monthNetSilver >= 0 ? 'text-[#2D6E3B]' : 'text-[#A83629]'
@@ -2407,7 +2407,7 @@ export function Inspector({
           </div>
 
           {(memoDueSilver > 0 || memoTaxSilver > 0) && (
-            <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+            <div className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
               تفسيري — لا حركة نقدية: مستحق رواتب {formatExactSilverAr(memoDueSilver)}
               {memoTaxSilver > 0 ? ` · ضريبة مرتبات محتجزة ${formatExactSilverAr(memoTaxSilver)}` : ''}
             </div>
@@ -2415,14 +2415,14 @@ export function Inspector({
 
           <ul className="space-y-1">
             {goldLedgerView.linesAr.map((line) => (
-              <li key={line} className="text-[11px] font-bold leading-snug text-[#4F3F2B]">
+              <li key={line} className="text-xs font-bold leading-snug text-[#4F3F2B]">
                 {line}
               </li>
             ))}
           </ul>
 
           {/* Last payroll, citizen wealth, inflation index */}
-          <div className="space-y-1.5 text-[11px]">
+          <div className="space-y-1.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43] font-bold">آخر رواتب</span>
               {state.lastPayroll ? (
@@ -2504,7 +2504,7 @@ export function Inspector({
             </div>
 
             {(state.lastMonthStats.projectTaxStatements?.length ?? 0) > 0 && (
-              <div className="rounded-lg bg-[#FFF8E8] border border-[#EFE3C5] p-2 space-y-1 text-[11px] text-[#4F3F2B]">
+              <div className="rounded-lg bg-[#FFF8E8] border border-[#EFE3C5] p-2 space-y-1 text-xs text-[#4F3F2B]">
                 <div className="font-extrabold">كشف ضريبة المشاريع الخاصة الشهر الماضي</div>
                 <div>
                   كل مشروع: 8 ذهب + 2 ذهب عن<br />
@@ -2563,7 +2563,7 @@ export function Inspector({
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43] font-bold">الغلاء</span>
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-extrabold tabular-nums-latin ${inflationTone}`}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-extrabold tabular-nums-latin ${inflationTone}`}
               >
                 <Gauge className="w-3 h-3" />
                 <span>{state.inflationIndex}</span>
@@ -2573,7 +2573,7 @@ export function Inspector({
 
           {/* Red arrears warning when arrears > 0 */}
           {state.arrears > 0 && (
-            <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-[11px] font-extrabold text-[#8E2A1F]">
+            <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-xs font-extrabold text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
                 متأخرات رواتب مجمعة: {state.arrears} ذهب (سقف الرضا 50% حتى السداد)
@@ -2585,11 +2585,11 @@ export function Inspector({
 
           {/* Last 8 ledger rows */}
           <div className="pt-2 border-t border-[#EFE3C5] space-y-1">
-            <div className="text-[11px] font-extrabold text-[#4F3F2B]">
+            <div className="text-xs font-extrabold text-[#4F3F2B]">
               سجل الخزنة (آخر الحركات)
             </div>
             {recentLedger.length === 0 ? (
-              <p className="text-[11px] text-[#8A7759]">
+              <p className="text-xs text-[#8A7759]">
                 لا توجد حركات مسجلة بعد.
               </p>
             ) : (
@@ -2597,10 +2597,10 @@ export function Inspector({
                 {recentLedger.map((entry) => (
                   <div
                     key={entry.id}
-                    className="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-[#F7EED8] text-[11px]"
+                    className="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-[#F7EED8] text-xs"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[11px] font-bold text-[#7C684C] shrink-0 tabular-nums-latin">
+                      <span className="text-xs font-bold text-[#7C684C] shrink-0 tabular-nums-latin">
                         {entry.day === 0 ? 'تأسيس' : `ي${entry.day}`}
                       </span>
                       <span className="font-bold text-[#2B2118] truncate">
@@ -2651,12 +2651,12 @@ export function Inspector({
           housing/labor unreachable. Same دواوين row as palace card. */}
       {onOpenOffice && (
         <div className="space-y-1.5">
-          <div className="text-[11px] font-extrabold text-[#4F3F2B]">دواوين قصر الشعب</div>
+          <div className="text-xs font-extrabold text-[#4F3F2B]">دواوين قصر الشعب</div>
           <div className="grid grid-cols-2 gap-1.5">
-            <button type="button" onClick={() => onOpenOffice('labor')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب العمل · {officeCounts.cvs}</button>
-            <button type="button" onClick={() => onOpenOffice('housing')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب الإسكان · {officeCounts.housingQueue}</button>
-            <button type="button" onClick={() => onOpenOffice('marriage')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب الزواج · {officeCounts.marriagesThisMonth}</button>
-            <button type="button" onClick={() => onOpenOffice('police')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">الشرطة · {officeCounts.policeTotal}</button>
+            <button type="button" onClick={() => onOpenOffice('labor')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118]">مكتب العمل · {officeCounts.cvs}</button>
+            <button type="button" onClick={() => onOpenOffice('housing')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118]">مكتب الإسكان · {officeCounts.housingQueue}</button>
+            <button type="button" onClick={() => onOpenOffice('marriage')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118]">مكتب الزواج · {officeCounts.marriagesThisMonth}</button>
+            <button type="button" onClick={() => onOpenOffice('police')} className="min-h-11 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118]">الشرطة · {officeCounts.policeTotal}</button>
           </div>
         </div>
       )}
@@ -2705,7 +2705,7 @@ export function Inspector({
         />
       ) : (
         <section className="space-y-2.5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#6F5C43]">
+          <div className="flex items-center justify-between text-xs font-bold text-[#6F5C43]">
             <span className="tabular-nums-latin">
               {STRINGS.people.housingRatio(state.population, capacity)}
             </span>
@@ -2722,13 +2722,13 @@ export function Inspector({
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-[11px] font-bold text-[#6F5C43]">
+          <div className="flex items-center gap-1 text-xs font-bold text-[#6F5C43]">
             <Clock className="w-3 h-3 text-[#C9962E]" />
             <span>{STRINGS.people.dayRolloverHint(secondsLeftInDay)}</span>
           </div>
 
           {state.hungerFlag && (
-            <div className="p-2 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] text-[11px] font-bold text-[#8E2A1F] flex items-start gap-1.5">
+            <div className="p-2 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] text-xs font-bold text-[#8E2A1F] flex items-start gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>{STRINGS.people.hungerWarning}</span>
             </div>
@@ -2759,7 +2759,7 @@ export function Inspector({
               />
             </div>
 
-            <div className="pt-1.5 border-t border-[#EFE3C5] space-y-1 text-[11px] text-[#6F5C43]">
+            <div className="pt-1.5 border-t border-[#EFE3C5] space-y-1 text-xs text-[#6F5C43]">
               {[
                 { active: ent.seaAdjacent, label: STRINGS.people.entertainmentSea },
                 { active: ent.shopOrMarket, label: STRINGS.people.entertainmentShop },
@@ -2802,17 +2802,17 @@ export function Inspector({
                 style={{ width: `${Math.round(state.reputation)}%` }}
               />
             </div>
-            <p className="text-[11px] text-[#6F5C43]">
+            <p className="text-xs text-[#6F5C43]">
               {STRINGS.people.reputationHint}
             </p>
           </div>
 
           {state.satisfaction >= 60 ? (
-            <p className="text-[11px] text-[#2D6E3B] font-bold leading-relaxed">
+            <p className="text-xs text-[#2D6E3B] font-bold leading-relaxed">
               {STRINGS.people.growthHintHigh}
             </p>
           ) : state.satisfaction < 35 ? (
-            <p className="text-[11px] text-[#A83629] font-bold leading-relaxed">
+            <p className="text-xs text-[#A83629] font-bold leading-relaxed">
               {STRINGS.people.growthHintLow}{' '}
               {playerLevelFromState(state) === 1 ? STRINGS.people.growthHintLevel1Floor : ''}
             </p>
@@ -2823,7 +2823,7 @@ export function Inspector({
               are recorded under the month in progress, so the latest
               entry is usually THIS month, not last month. */}
           {state.populationLedger.length > 0 && (
-            <p className="text-[11px] text-[#4F3F2B] font-bold leading-relaxed whitespace-pre-line">
+            <p className="text-xs text-[#4F3F2B] font-bold leading-relaxed whitespace-pre-line">
               {formatPopulationCausesAr(
                 state.populationLedger[state.populationLedger.length - 1]
               )}
@@ -2886,7 +2886,7 @@ export function Inspector({
               <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
                 <div className="text-xs font-extrabold text-[#8A6414]">التنبيهات — مشكلة وسبب وطريق</div>
                 {view.linesAr.map((line) => (
-                  <p key={line} className="text-[11px] font-bold text-[#4F3F2B]">{line}</p>
+                  <p key={line} className="text-xs font-bold text-[#4F3F2B]">{line}</p>
                 ))}
               </div>
             );
@@ -2928,10 +2928,10 @@ export function Inspector({
                 >
                   <span className="w-8 h-8 rounded-full bg-[#E8A33D] border-2 border-[#2B2118] text-[#2B2118] font-black flex items-center justify-center shrink-0">!</span>
                   <span className="text-xs font-extrabold text-[#2B2118] flex-1">{alert.titleAr}</span>
-                  <span className="text-[11px] font-extrabold text-[#14524A] shrink-0">{routesOpen ? 'إخفاء الطرق' : 'اضغط للطرق ▾'}</span>
+                  <span className="text-xs font-extrabold text-[#14524A] shrink-0">{routesOpen ? 'إخفاء الطرق' : 'اضغط للطرق ▾'}</span>
                 </button>
-                <p className="text-[11px] font-bold text-[#4F3F2B] whitespace-pre-line">{alert.detailAr}</p>
-                <p className="text-[11px] font-extrabold text-[#14524A] whitespace-pre-line">{alert.remedyAr}</p>
+                <p className="text-xs font-bold text-[#4F3F2B] whitespace-pre-line">{alert.detailAr}</p>
+                <p className="text-xs font-extrabold text-[#14524A] whitespace-pre-line">{alert.remedyAr}</p>
                 {routesOpen && (
                   <div className="grid grid-cols-2 gap-1.5 pt-1">
                     {alertRoutes(alert, playerLevelFromState(state), isDeveloper).map((route) => (
@@ -2943,7 +2943,7 @@ export function Inspector({
                         className="min-h-[52px] rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F7EBD0] px-2 py-1.5 text-right active:scale-95 transition-transform disabled:opacity-50 disabled:active:scale-100"
                       >
                         <span className="block text-xs font-extrabold text-[#2B2118] leading-snug">{route.labelAr}</span>
-                        <span className="block text-[11px] font-bold text-[#6F5C43] leading-snug whitespace-pre-line">{route.hintAr}</span>
+                        <span className="block text-xs font-bold text-[#6F5C43] leading-snug whitespace-pre-line">{route.hintAr}</span>
                       </button>
                     ))}
                     {alertRequestOpenFor === alertKey && requestRoute?.resource && (
@@ -2964,7 +2964,7 @@ export function Inspector({
                           {alliedCount > 0 ? 'طلب من حليفك' : 'السفارات الثنائية'}
                         </button>
                         {alliedCount > 0 && (
-                          <p className="col-span-2 text-[11px] font-bold text-[#6F5C43]">
+                          <p className="col-span-2 text-xs font-bold text-[#6F5C43]">
                             طلب مسجل عندك — التنفيذ على الحليف، مش تسليم مضمون
                           </p>
                         )}
@@ -2979,7 +2979,7 @@ export function Inspector({
           {(state.bridges ?? []).some((b) => b.row === selectedCube.row && b.col === selectedCube.col) && (
             <div className="p-3 rounded-xl bg-[#FDF8EC] border-2 border-[#C9962E] space-y-2">
               <div className="text-sm font-extrabold text-[#2B2118]">كوبري — صف {selectedCube.row + 1}، عمود {selectedCube.col + 1}</div>
-              <p className="text-[11px] font-bold text-[#6F5C43]">الناس بتعبر عليه، والمجاور مدمج معاه ككوبري واحد.<br />
+              <p className="text-xs font-bold text-[#6F5C43]">الناس بتعبر عليه، والمجاور مدمج معاه ككوبري واحد.<br />
 هدمه بيقطع العبور من هنا.</p>
               <button type="button" onClick={() => onDemolishBridge?.(selectedCube.id)}
                 className="min-h-11 w-full py-2 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] text-[#A83629] text-xs font-extrabold">
@@ -3018,13 +3018,13 @@ export function Inspector({
                         <Landmark className="w-3.5 h-3.5 shrink-0" />
                         <span>ملكية خاصة</span>
                       </span>
-                      <span className="text-[11px] font-extrabold text-[#2B2118] truncate">
+                      <span className="text-xs font-extrabold text-[#2B2118] truncate">
                         المالك: {owner?.name ?? 'مواطن'}
                       </span>
                     </div>
                     {!selectedCube.themeId &&
                       (selectedCube.privateIntendedTheme ? (
-                        <div className="text-[11px] font-bold text-[#4F3F2B]">
+                        <div className="text-xs font-bold text-[#4F3F2B]">
                           المشروع المخطط: {intendedName} — يبدأ البناء في الشهر القادم
                           {(selectedCube.privateBuildRetries ?? 0) > 0 && (
                             <span className="text-[#8A5F12] tabular-nums-latin">
@@ -3034,7 +3034,7 @@ export function Inspector({
                           )}
                         </div>
                       ) : (
-                        <div className="text-[11px] font-bold text-[#4F3F2B]">
+                        <div className="text-xs font-bold text-[#4F3F2B]">
                           مشروع مغلق — أُغلق هذا المشروع وبقيت الأرض
                           ملكًا لصاحبها
                           {lastBooks && (
@@ -3058,7 +3058,7 @@ export function Inspector({
                       business's health inside its own building. */}
                   {selectedCube.themeId && selectedCube.privateSolvency && (
                     <div
-                      className={`p-2 rounded-xl border text-[11px] font-bold space-y-0.5 ${
+                      className={`p-2 rounded-xl border text-xs font-bold space-y-0.5 ${
                         selectedCube.privateSolvency.state === 'illiquid'
                           ? 'bg-[#FBE2DF] border-[#E5ABA3] text-[#A83629]'
                           : 'bg-[#EFF6E4] border-[#B9D29A] text-[#2F4420]'
@@ -3118,13 +3118,13 @@ export function Inspector({
                             onClick={() =>
                               setPrivateBooksHelpOpen((v) => !v)
                             }
-                            className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#C9962E] text-[11px] font-extrabold text-[#6D4707]"
+                            className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#C9962E] text-xs font-extrabold text-[#6D4707]"
                           >
                             ؟
                           </button>
                         </div>
                         {privateBooksHelpOpen && ownershipCard && (
-                          <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-[11px]">
+                          <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
                             <div className="font-extrabold text-[#8A6414]">
                               {ownershipCard.titleAr}
                             </div>
@@ -3133,7 +3133,7 @@ export function Inspector({
                           </div>
                         )}
                         {lastBooks && (
-                          <div className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed">
+                          <div className="text-xs font-bold text-[#4F3F2B] leading-relaxed">
                             الشهر الماضي: مبيعات{' '}
                             <span className="tabular-nums-latin">
                               {lastBooks.sales}
@@ -3162,7 +3162,7 @@ export function Inspector({
                             runningBooks.purchases > 0 ||
                             runningBooks.wages > 0 ||
                             runningBooks.upkeep > 0) && (
-                            <div className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed">
+                            <div className="text-xs font-bold text-[#4F3F2B] leading-relaxed">
                               الشهر الجاري (حتى الآن): صافي{' '}
                               <span className="tabular-nums-latin">
                                 {privateBooksNet(runningBooks)}
@@ -3171,7 +3171,7 @@ export function Inspector({
                             </div>
                           )}
                         {unpaidDebts > 0 && (
-                          <div className="text-[11px] font-extrabold text-[#8A2F2F]">
+                          <div className="text-xs font-extrabold text-[#8A2F2F]">
                             أجور متأخرة على المشروع:{' '}
                             <span className="tabular-nums-latin">
                               {unpaidDebts}
@@ -3185,7 +3185,7 @@ export function Inspector({
                             onClick={() =>
                               onClosePrivateProject(selectedCube.id)
                             }
-                            className="min-h-11 w-full py-1.5 rounded-lg bg-[#F3E2C0] border border-[#C9962E] text-[11px] font-extrabold text-[#6D4707]"
+                            className="min-h-11 w-full py-1.5 rounded-lg bg-[#F3E2C0] border border-[#C9962E] text-xs font-extrabold text-[#6D4707]"
                           >
                             إغلاق المشروع بطلب المالك — تُباع البضاعة بسعر
                             الجملة وتُسدَّد الأجور أولاً
@@ -3203,7 +3203,7 @@ export function Inspector({
                 {STRINGS.inspector.ownedSand}
               </div>
               {selectedCube.isRocky && (
-                <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#EFE4CC] border border-[#D4C29A] text-[11px] font-extrabold text-[#4F3F2B]">
+                <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#EFE4CC] border border-[#D4C29A] text-xs font-extrabold text-[#4F3F2B]">
                   <Mountain className="w-3.5 h-3.5 text-[#6F5C43] shrink-0" />
                   <span>{STRINGS.inspector.rockyBadge}</span>
                 </div>
@@ -3215,7 +3215,7 @@ export function Inspector({
               {/* V3.293: level 1 sees the explanatory material card too. */}
               {(activeBuildTheme || inspectedShortTheme) && (
                 <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
-                  <div className="text-[11px] font-extrabold text-[#2B2118]">
+                  <div className="text-xs font-extrabold text-[#2B2118]">
                     متطلبات بناء{' '}
                     {
                       STRINGS.themes[
@@ -3266,11 +3266,11 @@ export function Inspector({
                 type="button"
                 disabled={!onOpenDesignsStore}
                 onClick={onOpenDesignsStore}
-                className="min-h-11 w-full px-2.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                className="min-h-11 w-full px-2.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
               >
                 فتح متجر الماس — حزم المظهر والتصاميم
               </button>
-              <p className="text-[11px] font-bold text-[#8A5F12]">
+              <p className="text-xs font-bold text-[#8A5F12]">
                 {STRINGS.inspector.palaceNonDemolishable}
               </p>
             </div>
@@ -3282,7 +3282,7 @@ export function Inspector({
               <p className="text-xs text-[#6F5C43] leading-relaxed">
                 {STRINGS.themes.signal_tower.summary}
               </p>
-              <p className="text-[11px] font-bold text-[#8A5F12]">
+              <p className="text-xs font-bold text-[#8A5F12]">
                 {STRINGS.inspector.palaceNonDemolishable}
               </p>
             </div>
@@ -3350,7 +3350,7 @@ export function Inspector({
                   onCancelShipment={onCancelShipment}
                 />
               ) : (
-                <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-[11px] font-bold text-[#6F5C43]">
+                <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-xs font-bold text-[#6F5C43]">
                   <div>{STRINGS.inspector.emptyHalf}</div>
                   {(activeBuildTheme || inspectedShortTheme) && (
                       <MaterialRequirementsCard

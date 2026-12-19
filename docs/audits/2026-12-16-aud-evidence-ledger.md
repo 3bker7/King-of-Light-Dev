@@ -2975,3 +2975,9 @@ was 11px in 28 places — now text-xs (12px). Guard v31220
 3 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1220, manifest 422 digest b3c2d942. No
 economy/Firebase/public change. Retest owed.
+
+V3.1221 (inspector readable text): inspector sheet player
+text was 11px in 142 places — now text-xs (12px). Guard
+v31221 3 FAIL before, 4/4 after incl. 60 ticks; honest-text
+green. Build green V3.1221, manifest 422 digest 5329ebf8.
+No economy/Firebase/public change. Retest owed.
