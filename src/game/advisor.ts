@@ -461,7 +461,7 @@ export function advisorClothingShopState(
 ): {
   built: boolean; working: boolean; degraded: boolean;
   idleCubeId: number | null; workingCubeId: number | null;
-  stocked: boolean;
+  stocked: boolean; stockTotal: number;
 } {
   const staffing = computeStaffing(cubes as Cube[], population, citizens);
   let built = false;
@@ -470,6 +470,7 @@ export function advisorClothingShopState(
   let idleCubeId: number | null = null;
   let workingCubeId: number | null = null;
   let stocked = false;
+  let stockTotal = 0;
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
@@ -484,8 +485,12 @@ export function advisorClothingShopState(
         if (workingCubeId === null) workingCubeId = c.id;
         // V3.1325: spending.ts buys only from a stocked shop —
         // a staffed shop with empty shelves sells nobody.
-        if ((stores?.[makeSlotKey(c.id, slot)]?.clothes ?? 0) > 0) {
+        // V3.1333: each outfit consumes one unit, so the total
+        // across working shops is what can actually be sold.
+        const units = stores?.[makeSlotKey(c.id, slot)]?.clothes ?? 0;
+        if (Number.isFinite(units) && units > 0) {
           stocked = true;
+          stockTotal += Math.floor(units);
         }
       } else if (idleCubeId === null) {
         idleCubeId = c.id;
@@ -499,6 +504,7 @@ export function advisorClothingShopState(
     idleCubeId: working ? null : idleCubeId,
     workingCubeId,
     stocked,
+    stockTotal,
   };
 }
 
@@ -1217,15 +1223,20 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   if (needingOutfit > 0) {
     const clothing = advisorClothingShopState(
       state.cubes ?? [], citizens, population, state.chains?.stores);
-    if (clothing.working && !clothing.stocked &&
+    if (clothing.working && clothing.stockTotal < needingOutfit &&
         clothing.workingCubeId !== null) {
       // V3.1325: staffed but empty shelves sell nobody an
       // outfit (spending.ts stocked filter) — open the shop
       // and name the stock instead of moving on in silence.
+      // V3.1333: a partial stock short of the adults needing
+      // an outfit leaves the rest unclothed just the same —
+      // each outfit consumes one unit.
       return step({
         id: 'clothing',
         titleAr: 'ابدأ من هنا: املأ محل الملابس',
-        reasonAr: 'محل الملابس فاضي — افتحه وشوف مخزونه.',
+        reasonAr: clothing.stockTotal <= 0
+          ? 'محل الملابس فاضي — افتحه وشوف مخزونه.'
+          : `الملابس ما تكفيش الكل — ناقص ${needingOutfit - clothing.stockTotal} طقم.`,
         buttonAr: 'افتح محل الملابس',
         action: { type: 'focus_cube', cubeId: clothing.workingCubeId },
       });

@@ -3623,3 +3623,14 @@ the exact missing gold and opens the bank; enough stock/gold
 or a cold stays silent, lines under 12 words. Guard v31332
 3 FAIL before, green after incl. 60 ticks; honest-text,
 v31328 and advisor-daily green. No economy/Firebase/public.
+
+V3.1333 advisor names partial clothing shortfall: each outfit
+consumes one clothes unit (spending.ts), yet a staffed clothing
+shop holding one outfit counted as covered while 12 adults stood
+with no outfit — the rest buy nothing and the advisor moved on
+to the theater. Now working-shop stock total below the adults
+needing an outfit names the exact missing outfits and opens the
+shop; empty shelf keeps its line, covering stock stays silent,
+lines under 12 words. Guard v31333 4 FAIL before, green after
+incl. 60 ticks; honest-text, v31322, v31325, advisor-daily green.
+No economy/Firebase/public.

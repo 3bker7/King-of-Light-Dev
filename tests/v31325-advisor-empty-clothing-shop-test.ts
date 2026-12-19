@@ -57,7 +57,8 @@ const stocked: any = {
   ...fresh,
   chains: {
     ...fresh.chains,
-    stores: { ...fresh.chains.stores, '143:0': { clothes: 5 } },
+    // V3.1333: stock must cover everyone needing an outfit.
+    stores: { ...fresh.chains.stores, '143:0': { clothes: 50 } },
   },
 };
 const stockedState = advisorClothingShopState(
