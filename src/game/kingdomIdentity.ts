@@ -29,21 +29,21 @@ export const CENTRAL_PROBLEMS: Record<EconomicPathKind, CentralProblem> = {
   sustenance: {
     path: 'sustenance',
     problemAr: 'إطعام الناس بثبات عبر المواسم',
-    bottleneckAr: 'شبكة اعتماد على الماء والبذور والمخزون والمحل الوسيط',
+    bottleneckAr: 'اعتماد على الماء والبذور والمخزون والمحل',
     recoveryAr: 'التعافي بالمخزون والتضامن وإعادة توزيع القوت',
-    knowledgeAr: 'معرفة موسمية محلية بالتربة والماء والبذور',
+    knowledgeAr: 'معرفة موسمية بالتربة والماء والبذور',
   },
   craft: {
     path: 'craft',
     problemAr: 'صنع قيمة عالية من مهارة نادرة',
-    bottleneckAr: 'شبكة اعتماد على حرفيين ومدخلات متخصصة وجودة ثابتة',
+    bottleneckAr: 'اعتماد على حرفيين وخامات وجودة ثابتة',
     recoveryAr: 'التعافي بإعادة تدريب وتدرج مهارة وسمعة جودة',
     knowledgeAr: 'معرفة ضمنية حرفية تنتقل بالممارسة لا بالنص وحده',
   },
   trade: {
     path: 'trade',
     problemAr: 'تحريك السلع والسيولة بين من يحتاج ومن يملك',
-    bottleneckAr: 'شبكة اعتماد على طرق وثقة وعقود ووسطاء متعددين',
+    bottleneckAr: 'اعتماد على طرق وثقة وعقود ووسطاء',
     recoveryAr: 'التعافي ببدائل موردين ومسارات وعقود جديدة',
     knowledgeAr: 'معرفة أسعار وطلب وشركاء تتجدد بالتعامل',
   },
@@ -296,7 +296,7 @@ export function seatCaptureShare(cubes: readonly DependenceCubeView[]): number {
 export function describeDependenceAr(audit: DependenceAudit): string {
   if (audit.distinctOwners === 0) {
     return [
-      'شبكة الاعتماد: لا وسطاء خاصين بعد.',
+      'الاعتماد على غيرك: لا وسطاء بعد.',
       'ولا عقود توريد مفتوحة.',
       'غير منشور، لا يُخترع بديل.',
     ].join('\n');
@@ -309,10 +309,10 @@ export function describeDependenceAr(audit: DependenceAudit): string {
         'نقطة ارتكاز واحدة خطرة.',
         `إزالته تفقد المملكة ${pct}%.`,
         'البديل: مورد بمالك آخر.',
-        'لا واجهة ثانية لنفس المالك.',
+        'لا اسم ثانٍ لنفس المالك.',
       ].join('\n')
     : [
-        `شبكة الاعتماد: ${audit.distinctOwners} مالك حقيقي.`,
+        `الاعتماد على غيرك: ${audit.distinctOwners} مالك حقيقي.`,
         `أكبرهم يمسك ${pct}%.`,
         'لا نقطة ارتكاز واحدة.',
       ].join('\n');

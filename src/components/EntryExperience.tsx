@@ -1195,7 +1195,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 disabled={cloudGateBlocksEntry}
                 className="mt-2 w-full min-h-11 px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF] disabled:opacity-50"
               >
-                تخطَّ — بالأسماء الافتراضية
+                تخطَّ — بالأسماء الجاهزة
               </button>
               </div>
               {authError && (

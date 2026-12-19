@@ -27,6 +27,6 @@ check('describe single point named', describeDependenceAr(shells).includes('نق
 // and kingdomPath now reaches briefing (identity after month>0)
 const state=createFreshGameState(11 as never);
 const brief=advisorBriefing(state as never);
-check('advisor dependence line present', brief.lines.some(l=>l.textAr.includes('شبكة الاعتماد')), brief.lines.map(l=>l.textAr).join(' | ').slice(0,300));
+check('advisor dependence line present', brief.lines.some(l=>l.textAr.includes('الاعتماد على غيرك')), brief.lines.map(l=>l.textAr).join(' | ').slice(0,300));
 console.log(`v3123 ${pass}/${pass+fail}`);
 if(fail) process.exit(1);

@@ -2793,3 +2793,10 @@ network jargon) — now plain «مكان الوصول/مكان التسليم»
 lines, each under 12 words. Guard v31196 8 FAIL before,
 green after incl. 60 ticks; honest-text green. Build green
 V3.1196. No economy/Firebase/public change. Retest owed.
+
+V3.1197 (plain dependence face): entry said «الأسماء
+الافتراضية» and kingdom identity said «شبكة اعتماد/محلية/
+واجهة ثانية» — now «الأسماء الجاهزة/الاعتماد على غيرك»,
+each line under 12 words. Guard v31197 7 FAIL before,
+green after incl. 60 ticks; honest-text green. Build green
+V3.1197. No economy/Firebase/public change. Retest owed.
