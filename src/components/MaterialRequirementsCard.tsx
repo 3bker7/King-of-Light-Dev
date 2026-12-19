@@ -74,7 +74,7 @@ export function MaterialRequirementsCard({
       </summary>
       <div className="mt-1.5 space-y-1">
         {view.linesAr.map((line) => (
-          <div key={line} className="text-[10px] font-semibold text-[#6F5528]">
+          <div key={line} className="text-[11px] font-semibold text-[#6F5528]">
             {line}
           </div>
         ))}
@@ -138,23 +138,23 @@ export function MaterialRequirementsCard({
                 onClick={(e) => { e.stopPropagation(); onBuildProducer?.(picked); }}
                 className={`${choiceCls} bg-[#EFE0BC] border-[#D4B878] text-[#2B2118]`}>
                 <Hammer className="w-4 h-4 text-[#8A5F12]" /> بناء المنتج
-                <span className="font-semibold text-[10px]">{pickedEntry.producer ? STRINGS.themes[pickedEntry.producer].name : 'لا منتج معروف'}</span>
+                <span className="font-semibold text-[11px]">{pickedEntry.producer ? STRINGS.themes[pickedEntry.producer].name : 'لا منتج معروف'}</span>
               </button>
               <button type="button" disabled
                 className={`${choiceCls} bg-[#14524A] border-[#14524A] text-white`}>
                 <ShoppingBag className="w-4 h-4 text-[#F2CA6B]" /> شراء من البورصة
-                <span className="font-semibold text-[10px]">مقفول — يفتح من المستوى 2</span>
+                <span className="font-semibold text-[11px]">مقفول — يفتح من المستوى 2</span>
               </button>
               <button type="button" disabled
                 className={`${choiceCls} bg-[#FDF8EC] border-[#C9962E] text-[#2B2118]`}>
                 <Megaphone className="w-4 h-4 text-[#8A5F12]" /> نشر طلب شراء في السوق
-                <span className="font-semibold text-[10px]">مقفول — يفتح من المستوى 2</span>
+                <span className="font-semibold text-[11px]">مقفول — يفتح من المستوى 2</span>
               </button>
               <button type="button" disabled={alliedCount > 0 || !onOpenAlliance}
                 onClick={(e) => { e.stopPropagation(); onOpenAlliance?.(); }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
                 <Handshake className="w-4 h-4" /> طلب من حليفك
-                <span className="font-semibold text-[10px]">{alliedCount > 0 ? 'طلب الحليف يفتح من المستوى 2' : 'لا حليف بعد — افتح السفارات'}</span>
+                <span className="font-semibold text-[11px]">{alliedCount > 0 ? 'طلب الحليف يفتح من المستوى 2' : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
           </div>
@@ -241,19 +241,19 @@ export function MaterialRequirementsCard({
                 onClick={(e) => { e.stopPropagation(); onBuildProducer?.(picked); }}
                 className={`${choiceCls} bg-[#EFE0BC] border-[#D4B878] text-[#2B2118]`}>
                 <Hammer className="w-4 h-4 text-[#8A5F12]" /> بناء
-                <span className="font-semibold text-[10px]">{producer ? STRINGS.themes[producer].name : 'لا منتج معروف'}</span>
+                <span className="font-semibold text-[11px]">{producer ? STRINGS.themes[producer].name : 'لا منتج معروف'}</span>
               </button>
               <button type="button" disabled={!onBuyMaterials || !entry?.fitsStorage || view.treasurySilver < (entry?.buySilver ?? 0)}
                 onClick={(e) => { e.stopPropagation(); onBuyMaterials?.({ [picked]: missingQty }); }}
                 className={`${choiceCls} bg-[#14524A] border-[#14524A] text-white`}>
                 <ShoppingBag className="w-4 h-4 text-[#F2CA6B]" /> شراء من البورصة
-                <span className="font-semibold text-[10px] tabular-nums-latin">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.buySilver ?? 0) ? `خزينتك ما تكفيش ${entry?.buySilver} فضة` : `${entry?.buySilver} فضة`}</span>
+                <span className="font-semibold text-[11px] tabular-nums-latin">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.buySilver ?? 0) ? `خزينتك ما تكفيش ${entry?.buySilver} فضة` : `${entry?.buySilver} فضة`}</span>
               </button>
               <button type="button" disabled={!onPublishMaterialRequest || !entry?.fitsStorage || view.treasurySilver < (entry?.requestSilver ?? 0)}
                 onClick={(e) => { e.stopPropagation(); onPublishMaterialRequest?.('market', picked, missingQty); }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#C9962E] text-[#2B2118]`}>
                 <Megaphone className="w-4 h-4 text-[#8A5F12]" /> نشر طلب شراء في السوق
-                <span className="font-semibold text-[10px]">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `ضمان ${entry?.requestSilver} فضة`}</span>
+                <span className="font-semibold text-[11px]">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `ضمان ${entry?.requestSilver} فضة`}</span>
               </button>
               <button type="button" disabled={alliedCount > 0 && (!onPublishMaterialRequest || view.treasurySilver < (entry?.requestSilver ?? 0))}
                 onClick={(e) => {
@@ -263,7 +263,7 @@ export function MaterialRequirementsCard({
                 }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
                 <Handshake className="w-4 h-4" /> طلب من حليفك
-                <span className="font-semibold text-[10px]">{alliedCount > 0 ? (view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `طلب مسجل — التنفيذ على الحليف (${alliedCount})`) : 'لا حليف بعد — افتح السفارات'}</span>
+                <span className="font-semibold text-[11px]">{alliedCount > 0 ? (view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `طلب مسجل — التنفيذ على الحليف (${alliedCount})`) : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
             )}
@@ -276,7 +276,7 @@ export function MaterialRequirementsCard({
                 </span>
                 <button type="button" aria-label="إلغاء الطلب واسترداد الضمان"
                   onClick={(e) => { e.stopPropagation(); onCancelMaterialRequest?.(r.id); }}
-                  className="min-h-11 inline-flex items-center gap-0.5 rounded-xl bg-white/70 px-2 py-1 text-[10px] font-extrabold text-[#9E2A1F]">
+                  className="min-h-11 inline-flex items-center gap-0.5 rounded-xl bg-white/70 px-2 py-1 text-[11px] font-extrabold text-[#9E2A1F]">
                   <X className="w-3 h-3" /> إلغاء
                 </button>
               </div>

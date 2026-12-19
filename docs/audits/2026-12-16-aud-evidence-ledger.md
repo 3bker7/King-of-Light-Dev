@@ -2653,3 +2653,9 @@ v31175 3 fail before, 4/4 after incl. 60 ticks;
 honest-text green. Build green V3.1175, manifest
 422 digest 51f95082. No economy/Firebase/public
 change. Retest owed.
+
+V3.1176 (materials): material requirement labels and notes were 10px -> 11px.
+Guard v31176 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1176,
+manifest 422 digest 92cb6d3d. No economy/Firebase/
+public change. Retest owed.
