@@ -2829,3 +2829,13 @@ health and king's-coin lines said «المعامل/[0.65-1.35]/نطاق/
 v31201 8 FAIL before, 9/9 after incl. 60 ticks; honest-text
 green. Build green V3.1201. No economy/Firebase/public
 change. Retest owed.
+
+V3.1202 (plain identifier face): storage/capacity/material
+refusal reasons said «معرف» and interpolated raw ids, raw
+state enums and maxWeightGrams/maxVolumeMl field names on the
+player face — now plain «الحجز ده مش موجود عندنا/الشحنة دي
+مش موجودة عندنا/أرقام الحامل مش مظبوطة», each line under
+12 words, no raw identifier shown. Guard v31202 9 FAIL
+before, 10/10 after incl. 60 ticks; honest-text green.
+Build green V3.1202. No economy/Firebase/public change.
+Retest owed.

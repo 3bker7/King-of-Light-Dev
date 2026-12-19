@@ -160,7 +160,7 @@ export function arriveTransport(
 ): Result<{ ledger: ProductionLedger; batch: Batch }> {
   const batch = ledger.batches[input.inTransitBatchId];
   if (!batch || !batch.locationId.startsWith('in-transit:')) {
-    return { ok: false, error: { code: 'INVALID_TRANSFER', message: 'لا حمل في الطريق بهذا المعرف — لا وصول مخترع' } };
+    return { ok: false, error: { code: 'INVALID_TRANSFER', message: 'الحمل ده مش في الطريق — مفيش وصول وهمي' } };
   }
   return transferBatch(ledger, {
     sourceBatchId: batch.id, quantity: batch.remaining,

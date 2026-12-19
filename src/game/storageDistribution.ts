@@ -800,7 +800,7 @@ export function executeCrossOwnerStorageSale(args: {
   }
   if (typeof args.receiptId !== 'string' || !args.receiptId
     || !Number.isFinite(args.tick) || !Number.isFinite(args.seq)) {
-    return fail('صفقة بلا معرف إيصال/وقت صالح — مرفوضة');
+    return fail('صفقة بلا إيصال واضح — مرفوضة');
   }
   if (!isOwnerSeat(args.executorOwner) || args.executorOwner !== args.seller.owner) {
     return fail('تنفيذ البيع للبائع مالك المصدر فقط — المشتري\nلا ينفّذ بيعًا من منشأة البائع إلا بتفويض/عقد\nصريح (لاحقًا، غير مفعّل الآن)');
@@ -953,7 +953,7 @@ export function validateShipment(
     || !Number.isFinite(carrier.maxWeightGrams) || carrier.maxWeightGrams <= 0
     || !Number.isFinite(carrier.maxVolumeMl) || carrier.maxVolumeMl <= 0
     || !Number.isFinite(carrier.reputation) || carrier.reputation < 0 || carrier.reputation > 100) {
-    return bad('بيانات حامل فاسدة (سعة وزن/حجم maxWeightGrams/maxVolumeMl أو سمعة)\n— مرفوضة بلا رمي');
+    return bad('أرقام الحامل مش مظبوطة — الشحنة مرفوضة');
   }
   const phys = GOOD_PHYSICAL[s.good];
   if (!phys) return bad('شحنة بسلعة مجهولة — مرفوضة');
@@ -961,7 +961,7 @@ export function validateShipment(
     || typeof s.fromKey !== 'string' || !s.fromKey || typeof s.toKey !== 'string' || !s.toKey
     || !isOwnerSeat(s.ownerBefore) || !isOwnerSeat(s.ownerAfter)
     || !isOwnerSeat(s.custodianOwner) || !isOwnerSeat(s.carrierOwner)) {
-    return bad('شحنة بلا معرف/دفعة/مالك/عهدة صالحة — مرفوضة');
+    return bad('شحنة ناقصة مالك أو مسؤول — مرفوضة');
   }
   if (!Number.isInteger(s.qty) || s.qty <= 0) return bad('كمية شحنة غير صالحة — مرفوضة');
   for (const [label, v] of [
@@ -969,7 +969,7 @@ export function validateShipment(
     ['ثمن', s.goodsPriceSilver], ['ضمان محجوز', s.escrowSilver],
     ['تأمين', s.insuranceSilver], ['ضمان', s.guaranteeSilver],
   ] as const) {
-    if (!Number.isFinite(v) || v < 0) return bad(`${label} شحنة فاسد (${String(v)}) — مرفوض بلا رمي`);
+    if (!Number.isFinite(v) || v < 0) return bad(`${label} الشحنة مش مظبوط — مرفوض`);
   }
   if (s.weightGrams !== s.qty * phys.weightGrams || s.volumeMl !== s.qty * phys.volumeMl) {
     return bad('وزن/حجم الشحنة لا يطابق السلعة — تهرب من السعة مرفوض');
@@ -982,7 +982,7 @@ export function validateShipment(
   }
   if (s.returnOfShipmentId !== undefined
     && (typeof s.returnOfShipmentId !== 'string' || !s.returnOfShipmentId)) {
-    return bad('مرجع مرتجع فاسد — مرفوض');
+    return bad('المرتجع ده مش معروف — مرفوض');
   }
   const thirdParty = s.carrierOwner !== s.ownerBefore;
   if (thirdParty && s.transportFeeSilver <= 0) {
@@ -1073,7 +1073,7 @@ export class ShipmentLedger {
     if (destination.owner !== s.ownerAfter) {
       return fail('وجهة الشحنة منشأة طرف ثالث لا مالكها المستلم\n— لا حجز على رف غيره');
     }
-    if (this.records.has(s.id)) return fail(`شحنة مكررة: ${s.id}`);
+    if (this.records.has(s.id)) return fail('شحنة مكررة — نفس الشحنة موجودة أصلًا');
     if (this.activeBatch.has(s.batchId)) {
       return fail('الدفعة نفسها في شحنة نشطة — لا ازدواج\nملكية ولا بيع في الطريق مرتين');
     }
@@ -1126,14 +1126,14 @@ export class ShipmentLedger {
     id: string, returnDestination: StorageFacility
   ): { ok: boolean; state: ShipmentState | null; reasonAr: string } {
     const r = this.records.get(id);
-    if (!r) return { ok: false, state: null, reasonAr: `شحنة مجهولة: ${id}` };
+    if (!r) return { ok: false, state: null, reasonAr: 'الشحنة دي مش موجودة عندنا' };
     if (r.state === 'reserved') {
       const t = this.transition(id, 'cancelled', { tick: r.departTick });
       return { ok: t.ok, state: r.state, reasonAr: 'إلغاء قبل التحميل: اتفك حجز مكان الوصول\nوالبضاعة متاحة في مخزن مالكها' };
     }
     if (r.state !== 'picked_up' && r.state !== 'in_transit'
       && r.state !== 'returning' && r.state !== 'return_blocked') {
-      return { ok: false, state: r.state, reasonAr: `لا إلغاء من حالة ${r.state} — التسليم/الإثبات لا يُلغى بأثر رجعي` };
+      return { ok: false, state: r.state, reasonAr: 'التسليم خلص خلاص — مفيش إلغاء بعده' };
     }
     return this.attemptReturn(r, returnDestination);
   }
@@ -1143,9 +1143,9 @@ export class ShipmentLedger {
     id: string, returnDestination: StorageFacility
   ): { ok: boolean; state: ShipmentState | null; reasonAr: string } {
     const r = this.records.get(id);
-    if (!r) return { ok: false, state: null, reasonAr: `شحنة مجهولة: ${id}` };
+    if (!r) return { ok: false, state: null, reasonAr: 'الشحنة دي مش موجودة عندنا' };
     if (r.state !== 'return_blocked' && r.state !== 'returning') {
-      return { ok: false, state: r.state, reasonAr: `لا عودة معلّقة في حالة ${r.state}` };
+      return { ok: false, state: r.state, reasonAr: 'مفيش عودة مستنية دلوقتي' };
     }
     return this.attemptReturn(r, returnDestination);
   }
@@ -1184,14 +1184,14 @@ export class ShipmentLedger {
     args: { tick: number; proofCodeHash?: string; receiverOwner?: OwnerSeat } = { tick: 0 }
   ): { ok: boolean; reasonAr: string } {
     const r = this.records.get(id);
-    if (!r) return { ok: false, reasonAr: `شحنة مجهولة: ${id}` };
+    if (!r) return { ok: false, reasonAr: 'الشحنة دي مش موجودة عندنا' };
     if (next === 'returning' || next === 'return_blocked') {
       // Return states are entered only through cancelAfterLoading /
       // retryReturn, which check return-shelf room first (V3.83).
       return { ok: false, reasonAr: 'حالة العودة تُدخل من إلغاء بعد التحميل فقط\nبعد فحص مكان العودة — الانتقال المباشر يتجاوز\nفحص السعة' };
     }
     if (!SHIPMENT_TRANSITIONS[r.state].includes(next)) {
-      return { ok: false, reasonAr: `انتقال شحنة غير قانوني: ${r.state} ← ${next}` };
+      return { ok: false, reasonAr: 'حركة الشحنة دي مش مسموحة دلوقتي' };
     }
     if (next === 'proof_confirmed') {
       if (!args.proofCodeHash) return { ok: false, reasonAr: 'لا إثبات تسليم — الملكية والدفع يبقيان مقفلين' };

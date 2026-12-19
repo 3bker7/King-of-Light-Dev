@@ -254,14 +254,14 @@ export class CapacityLedger {
       incomingReservedKg: args?.facility?.key ? this.incomingReservedKgFor(args.facility.key) : 0,
       reasonAr,
     });
-    if (!args || typeof args !== 'object' || typeof args.id !== 'string' || !args.id) return fail('حجز بلا معرف — مرفوض');
+    if (!args || typeof args !== 'object' || typeof args.id !== 'string' || !args.id) return fail('حجز بلا اسم واضح — مرفوض');
     if (!isValidStorageFacility(args.facility) || !isOwnerSeat(args.actorOwner)) {
       return fail('حجز بمنشأة/مالك غير صالح — مرفوض');
     }
     if (!Number.isInteger(args.qty) || args.qty <= 0) {
       return fail(`كمية حجز غير صالحة (${String(args.qty)}) —\nوحدات كاملة موجبة فقط`);
     }
-    if (this.reservations.has(args.id)) return fail(`حجز مكرر: ${args.id} — لا حجزين بنفس المعرف`);
+    if (this.reservations.has(args.id)) return fail('حجز مكرر — نفس الحجز موجود أصلًا');
     if (args.actorOwner !== args.facility.owner) {
       return fail('لا يحجز في منشأة غيره: مخزن الشخصية ليس\nللملك، ومخزن الملك ليس لشخصية — ما عداه\nبيع/اتفاق مدفوع');
     }
@@ -291,13 +291,13 @@ export class CapacityLedger {
 
   /** Delivered: reservation ends, caller counts the stock itself. */
   confirm(id: string): { ok: boolean; reasonAr: string } {
-    if (!this.reservations.delete(id)) return { ok: false, reasonAr: `حجز مجهول أو مؤكد من قبل: ${id}` };
+    if (!this.reservations.delete(id)) return { ok: false, reasonAr: 'الحجز ده مش موجود أو اتأكد قبل كده' };
     return { ok: true, reasonAr: '' };
   }
 
   /** Cancelled before delivery: shelf space frees. */
   release(id: string): { ok: boolean; reasonAr: string } {
-    if (!this.reservations.delete(id)) return { ok: false, reasonAr: `حجز مجهول: ${id}` };
+    if (!this.reservations.delete(id)) return { ok: false, reasonAr: 'الحجز ده مش موجود عندنا' };
     return { ok: true, reasonAr: '' };
   }
 
@@ -382,14 +382,14 @@ export function executeConfirmedCrossOwnerSale(
     || typeof args.receiptId !== 'string' || !args.receiptId
     || !isValidStorageFacility(args.seller) || !isValidStorageFacility(args.buyer)) {
     return {
-      ok: false, reasonAr: 'صفقة بلا معرف/بائع/مشتري صالح — مرفوضة والمخزون لم يتحرك',
+      ok: false, reasonAr: 'صفقة ناقصة بائع أو مشتري — المخزون ثابت',
       totalSilver: 0, unitSilver: 0, qtyRequested: 0, qtyAccepted: 0, partial: false,
       sellerStock: {}, buyerStock: {}, receipt: null, instant: null,
     };
   }
   if (ledger.hasConfirmedDeal(args.receiptId)) {
     return {
-      ok: false, reasonAr: `صفقة مؤكدة من قبل: ${args.receiptId} — لا تنفيذ\nثانٍ ولا بيع مزدوج`,
+      ok: false, reasonAr: 'صفقة مؤكدة قبل كده — مفيش بيع مزدوج',
       totalSilver: 0, unitSilver: 0, qtyRequested: 0, qtyAccepted: 0, partial: false,
       sellerStock: { ...args.seller.stock }, buyerStock: { ...args.buyer.stock },
       receipt: null, instant: null,
