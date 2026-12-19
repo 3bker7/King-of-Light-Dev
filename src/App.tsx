@@ -1394,7 +1394,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     dispatch({
       type: 'APPLY_CLOUD_SAVE',
       save: result.restored,
-      toastMessage: 'حُسبت غيبتك بساعة موثوقة',
+      toastMessage: 'حُسبت غيبتك بوقت مؤكد من بره',
     });
     if (result.awayReport) setAwayReport(result.awayReport);
     saveGameToStorage(hydrateGameState(result.restored));
@@ -1484,8 +1484,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               ...gate.report.absence,
               declarationAr:
                 trustedNow !== null
-                  ? 'دخلت دون احتساب الغيبة بقرارك،\nولن تُحتسب هذه المدة لاحقاً.\nثُبّتت نقطة الزمن الموثوقة من الآن،\nوأي غيبة بعدها تُحسب منها.'
-                  : 'دخلت دون احتساب الغيبة بقرارك،\nولن تُحتسب هذه المدة لاحقاً.\nأول وقت موثوق عند عودة الاتصال سيكون نقطة البداية،\nدون حساب ما قبلها.',
+                  ? 'دخلت دون احتساب الغيبة بقرارك،\nولن تُحتسب هذه المدة لاحقاً.\nثُبّتت نقطة الوقت المؤكد من الآن،\nوأي غيبة بعدها تُحسب منها.'
+                  : 'دخلت دون احتساب الغيبة بقرارك،\nولن تُحتسب هذه المدة لاحقاً.\nأول وقت مؤكد عند عودة الاتصال نقطة البداية،\nدون حساب ما قبلها.',
             }
           : gate.report.absence,
       });
@@ -5436,7 +5436,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             <h2 className="text-lg font-bold">التحقق من زمن الغيبة</h2>
             <p className="mt-3 text-sm leading-7 whitespace-pre-line">
               {absenceGate.report?.absence?.declarationAr ??
-                'الوقت غير موثوق الآن، ولم تُحتسب أي غيبة.'}
+                'الوقت مش مؤكد الآن، ولم تُحتسب أي غيبة.'}
             </p>
             <p className="mt-2 text-xs leading-6 text-amber-100/80 whitespace-pre-line">
               {absenceGate.report?.absence?.limitsAr ??
@@ -5459,10 +5459,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               </button>
               <p className="text-xs leading-6 text-amber-100/80">
                 إعادة المحاولة ما بتحسبش حاجة لحد ما يوصل<br />
-                وقت موثوق. والدخول دون احتساب الغيبة تنازل نهائي<br />
+                وقت مؤكد من بره. والدخول بلا احتساب تنازل نهائي<br />
                 عن المدة دي: مش هتتسوّى لاحقًا حتى لو<br />
                 رجع الاتصال، وأي غيبة بعدها تتحسب من نقطة<br />
-                زمن موثوقة جديدة.
+                نقطة وقت مؤكدة جديدة.
               </p>
             </div>
           </div>

@@ -366,7 +366,7 @@ function productionInput(state: GameState, seconds: number) {
   const none = presenceStatusAr(null, T0);
   check(
     'no presence stamp declares untrusted, never live',
-    !none.live && none.labelAr.includes('لا يوجد ختم حضور موثوق')
+    !none.live && none.labelAr.includes('مفيش تأكيد حضور لصاحبها')
   );
   check(
     'no trusted visitor clock cannot confirm liveness',

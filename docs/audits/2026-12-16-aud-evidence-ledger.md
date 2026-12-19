@@ -1522,3 +1522,16 @@ technical word for trusted, now constrained and plain.
 Guard v31021 (8 fail before incl. version stamp, green
 after 16/16). No economy numbers changed, no Firebase
 publishing.
+V3.1022 (AUD-11): entry/guest/absence + ledger/advice claims
+pinned by execution — failed entry unit never raises percent
+to 100, 100 only when all units settle; guest save on this
+device only, no cloud copy promised; absence settles capped
+at exactly 90 kingdom days; gold ledger scoped to treasury
+gold; population/satisfaction advice press only routes.
+Face defects fixed: satisfaction line promised a fix and
+named the bare gold ledger, now route and treasury gold
+ledger; absence gate, toast and visit presence labels used
+the technical trusted word, now plain confirmed wording.
+Guard v31022 (5 fail before incl. version stamp, green
+after 13/13). No economy numbers changed, no Firebase
+publishing.

@@ -201,7 +201,7 @@ check('App dispatches forfeit action',
 check('App persists forfeit before closing gate',
   app.includes('if (!saveGameToStorage(forfeitedState))'));
 check('App declaration names first trusted anchor honestly',
-  app.includes('أول وقت موثوق'));
+  app.includes('أول وقت مؤكد'));
 
 console.log(`\n${pass}/${pass + fail} passed`);
 if (fail > 0) process.exit(1);
