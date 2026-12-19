@@ -147,7 +147,13 @@ export function Objectives({
   ];
 
   const card = isOpen ? (
-    <section data-ui="goals-panel" className="panel-rise game-panel mt-1.5 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] flex flex-col overflow-hidden">
+    // V3.1258 (Instinct live 390x844): on phone portrait the panel
+    // used to open right under the chip row (~y158), exactly where
+    // the fixed time/menu bar sits (top 158, 44px, z-40), so the bar
+    // covered this header and clipped «مكتمل 3 / 4». Anchor the
+    // panel top below the bar (158+44+8 gap = 210) instead of
+    // raising z, which would bury the clock/menu.
+    <section data-ui="goals-panel" className="panel-rise game-panel mt-1.5 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] max-sm:portrait:fixed max-sm:portrait:top-[210px] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-222px)] flex flex-col overflow-hidden">
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
           {playerLevel > mainObjectiveLevel

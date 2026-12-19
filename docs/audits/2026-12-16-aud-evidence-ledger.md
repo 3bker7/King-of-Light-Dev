@@ -3209,3 +3209,11 @@ the menu pill; pill badge no longer double-counts advisor;
 in-menu advisor row is 2xl-only. Guard v31257 12 FAIL before (on
 V3.1253), green after incl. 60 ticks; honest-text green.
 No economy/Firebase/public. Retest owed on owner device.
+
+V3.1258 goals panel below time bar on phone portrait: Instinct
+live V3.1245 (390x844, twice) — time/menu bar 264x44 at (118,158)
+z-40 covered goals panel header, «مكتمل 3 / 4» clipped to «3/».
+Panel now fixed at top 210 (158+44+8 gap) on phone portrait,
+max-h 100dvh-222; z not raised, clock/menu stays visible 44px.
+Guard v31258 6 FAIL before, green after incl. 60 ticks.
+No economy/Firebase/public. Retest owed on owner device.

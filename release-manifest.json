@@ -1,6 +1,6 @@
 {
- "version": "V3.1257",
- "digest": "4df29db3faa5b812816f18a7173d6477e1078272ac099b115a62337d7590e425",
+ "version": "V3.1258",
+ "digest": "4b63ed3421294ebfc654e9f49bfb2677b0513a09b98660f3435b49cfab188916",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "68d2571ab4800bd480d2f220e5961f6a69241db219d64079fe72239edcd5cd8f"
+   "sha256": "ca87f4092ce7fbbe12f81cd2ad5898cfe347ef9c41a26408e0ae22881af5f700"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "78c6e13c46d3a0a95a5c8ab33eaa65daf7c68f133be8a2bd0bb696d2af6cc973"
+   "sha256": "0e921ce59de7d87b0e9747004ef25c7f0516c48c3bc18602bf9d775fabc9c241"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -1028,7 +1028,7 @@
   },
   {
    "path": "src/game/lastPanel.ts",
-   "sha256": "e9f1a914a2ae51394194b4be07e17ac2055404b92811802d285138a569219dbd"
+   "sha256": "fb38ed7b48222cc81d03fe8a26221523a72bac53f30cbcf6a8508661c7f619ca"
   },
   {
    "path": "src/game/level2Grant.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ce8fb7e798fc46c17c3e20faab3596b5a0901d6252b1e0ac9b9c451bf16dcef3"
+   "sha256": "2081b6bd3119fcde2ece4b4cd61e27f85321bc80ee41e1b1080ea41b5fbe3e64"
   },
   {
    "path": "src/game/visas.ts",
