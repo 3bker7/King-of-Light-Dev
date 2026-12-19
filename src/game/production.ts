@@ -934,6 +934,11 @@ export const OPERATING_GOOD_AR: Record<string, string> = {
   beef: 'لحم بقر',
   iron: 'حديد',
   wood: 'خشب',
+  // V3.1070: stone/copper were missing, so brick kiln / glass
+  // furnace / gear workshop shortage lines fell back to the raw
+  // English key on the player face («stone في مخزن المملكة»).
+  stone: 'حجر',
+  copper: 'نحاس',
   water: 'مياه',
   goldOre: 'خام ذهب',
   gem: 'أحجار كريمة',

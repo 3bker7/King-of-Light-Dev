@@ -198,6 +198,6 @@ const phantom = priv.agents.some((o) => {
 check('no agent anywhere holds a one-sided phantom pair', !phantom);
 
 mgr.dispose();
-check('boot stamp V3.1069', GAME_VERSION === 'V3.1069', GAME_VERSION);
+check('boot stamp V3.1070', GAME_VERSION === 'V3.1070', GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

@@ -116,7 +116,7 @@ check('return press consumes the target',
   app.includes('setLastPanel(null);') &&
   app.includes("else if (target.kind === 'designs') setDesignsStoreOpen(true);"));
 
-check('boot stamp V3.1069', GAME_VERSION === 'V3.1069', GAME_VERSION);
+check('boot stamp V3.1070', GAME_VERSION === 'V3.1070', GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
