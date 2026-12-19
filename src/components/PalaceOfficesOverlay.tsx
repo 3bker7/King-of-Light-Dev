@@ -1343,7 +1343,7 @@ export function PalaceOfficesOverlay({
                 onChange={(e) => { setPeopleQuery(e.target.value); setPeoplePage(0); }}
                 placeholder="ابحث بالاسم…"
                 aria-label="بحث في الشعب بالاسم"
-                className="w-full px-2.5 py-1.5 rounded-lg bg-white/80 border border-[#DFC996] text-[12px] font-bold text-[#2B2118]"
+                className="w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-white/80 border border-[#DFC996] text-[12px] font-bold text-[#2B2118]"
               />
               <div className="flex flex-wrap gap-1">
                 {PEOPLE_FILTERS_AR.map((f) => (

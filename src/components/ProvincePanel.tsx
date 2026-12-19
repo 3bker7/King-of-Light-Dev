@@ -335,7 +335,7 @@ export function ProvincePanel({
                     onClick={() => {
                       if (targetExists) onFlyToCube(ev.centerCubeId);
                     }}
-                    className={`w-full text-right rounded-lg border px-2 py-1.5 text-[11px] leading-snug transition-opacity ${toneClass} ${
+                    className={`w-full min-h-11 text-right rounded-lg border px-2 py-1.5 text-[11px] leading-snug transition-opacity ${toneClass} ${
                       targetExists ? 'hover:opacity-90' : 'opacity-75 cursor-default'
                     }`}
                   >

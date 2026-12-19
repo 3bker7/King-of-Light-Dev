@@ -1,6 +1,6 @@
 {
- "version": "V3.1155",
- "digest": "4358591acca85d1e99fb3c4df2acd08d50366f0f0d73bcf2cf0d66334ed40b80",
+ "version": "V3.1158",
+ "digest": "43a1af210d4eca76ec8cd7e82bf8e7dd76583565edbe3d2e8648d469ccfbe81f",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "27a81063020acbdd1b9032cddecfad45ca8332b61382afdd8001526c9a7ae094"
+   "sha256": "3da869b1c89065ee5682cc1d10a7bb55ff6dcf454eadc86ae0405ca32dafc387"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -608,7 +608,7 @@
   },
   {
    "path": "src/components/ProvincePanel.tsx",
-   "sha256": "2fde8c9cd268327e31ef131fb2e1c58ba5247bc6863bf9e61f07652704279af2"
+   "sha256": "1439fc2a1cc6d3e1c50764b4b7dc078df19d64d5e75e644fbf074c1fb4469742"
   },
   {
    "path": "src/components/RemedyText.tsx",
@@ -620,7 +620,7 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "cfe8a3c781eea8d14630df8dfaead33830c338c2bd147b83a59b5c8f65408aba"
+   "sha256": "44e4a8ec9db4822afb13b53c5589c7aa911d74471eaa04d2d05d9d28b1e766fb"
   },
   {
    "path": "src/components/SharesPanel.tsx",
@@ -636,7 +636,7 @@
   },
   {
    "path": "src/components/Toasts.tsx",
-   "sha256": "826f052c16ac6b3ac2567afdbdd559e6cc525635521289a90f1351042bb257cf"
+   "sha256": "8879e9e6cd206515dcd62162660c0edcd6997b2ef8bffe796e29b74d78774758"
   },
   {
    "path": "src/components/TopBar.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "63c7b1a6b79a5fc65964e2fdd19ffed6772aa615a103627f08e3e5ef998c5e2e"
+   "sha256": "336298d0f5861e268d71eca34fcde97467329cf74c298ffcfdad8e97a5e2d781"
   },
   {
    "path": "src/game/visas.ts",
@@ -1492,7 +1492,7 @@
   },
   {
    "path": "src/index.css",
-   "sha256": "072f3e9651e74a95aad47607e5f4e7e61ab2bba36bd11bec169fb7932a854b72"
+   "sha256": "96e86e8a3d849f37f4aafe8de44012c7a2d74b858c85cae6a133260e19266148"
   },
   {
    "path": "src/main.tsx",

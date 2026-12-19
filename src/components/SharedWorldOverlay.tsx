@@ -445,7 +445,7 @@ export function SharedWorldOverlay({
                 maxLength={MAX_KINGDOM_NAME_LENGTH}
                 value={kingdomInput}
                 onChange={(e) => setKingdomInput(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+                className="w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
               />
             </div>
             <div className="space-y-1.5">
@@ -457,7 +457,7 @@ export function SharedWorldOverlay({
                 maxLength={MAX_RULER_NAME_LENGTH}
                 value={rulerInput}
                 onChange={(e) => setRulerInput(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+                className="w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
               />
             </div>
             <button
@@ -494,7 +494,7 @@ export function SharedWorldOverlay({
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}
                   placeholder="أدخل الكود هنا"
-                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+                  className="flex-1 min-h-11 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
                 />
                 <button
                   type="button"

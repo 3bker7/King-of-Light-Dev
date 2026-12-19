@@ -2533,3 +2533,11 @@ V3.1157 (remedy link touch): inline remedy link under
 36/36 green. Build green V3.1157, manifest 422
 digest 77815001. No economy/Firebase/public change.
 Retest owed.
+
+V3.1158 (profile inputs touch): people-search, kingdom/
+ruler name and promo inputs plus province event button
+were under 44px touch height -> min-h-11. Guard v31158
+5 fail before, 6/6 after incl. 60 ticks; honest-text
+36/36 green. Build green V3.1158, manifest 422 digest
+43a1af21. No economy/Firebase/public change.
+Retest owed.
