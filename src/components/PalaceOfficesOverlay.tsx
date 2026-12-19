@@ -330,6 +330,12 @@ function PossessionsPanel({
               <p className="text-[11px] font-bold text-[#6F5C43]">
                 أرضية: {GROUND_SKIN_NAMES_AR[pkg.groundSkinId]}
               </p>
+              {pkgId === 'pharaonic' && (
+                <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
+                  <span className="block">بتغيّر خمسة مباني بس.</span>
+                  <span className="block">باقي المباني على تصميمها الأساسي.</span>
+                </p>
+              )}
               <button
                 type="button"
                 disabled={fullyApplied || !onApplyPackage}

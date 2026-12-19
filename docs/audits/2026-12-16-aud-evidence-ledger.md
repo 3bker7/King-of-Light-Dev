@@ -1599,3 +1599,20 @@ investment-empty line declares saving from own money.
 Guard v31026 (9 fail before incl. version stamp, green
 after 18/18). No economy numbers changed, no Firebase
 publishing.
+V3.1027 (AUD-11): weather/pack + diamonds/King's Coin claims
+pinned by execution — weather is a visual quality flag with
+no economy/health effect; Pharaonic pack changes exactly five
+buildings plus the floor, claim charges zero diamonds and
+records ownership only; diamonds unspendable; coin spending
+wired only to construction (building or land with its
+building), diamond/decoration refused, no independent movement
+ledger, no market/bourse payment, no gold-in-hand conversion.
+Face defects fixed: palace owned-package card and package
+toasts said full with no five-building limit beside them, now
+declared; referral faces promised Pharaonic housing complete
+with no contents limit, now five buildings and floor declared;
+coin intro named bare land, now land with its building;
+investment-goal equations read as gold-to-diamond conversion,
+now prepared reward at claim. Guard v31027 (8 fail before incl.
+version stamp, green after 19/19). No economy numbers changed,
+no Firebase publishing.

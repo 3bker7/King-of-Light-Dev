@@ -7026,6 +7026,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ]) };
       }
       const pkgName = THEME_PACKAGES[action.packageId].nameAr;
+      const fullLimit = action.packageId === 'pharaonic' ? ' — خمسة مباني بس' : '';
       if (!canActivatePackage(state.visualSelection, action.packageId)) {
         return { ...state, toasts: appendToasts(state.toasts, [
           createToast(`${pkgName} لسه مش عندك — استلمها الأول وبعدين فعّلها`, 'warning', undefined, 'package-refusal'),
@@ -7034,7 +7035,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const hadOverrides = Object.keys(state.visualSelection.overrides).length > 0;
       if (state.visualSelection.packageId === action.packageId && !hadOverrides) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast(`${pkgName} شغالة أصلًا كاملة`, 'info', undefined, 'package-refusal'),
+          createToast(`${pkgName} شغالة أصلًا كاملة${fullLimit}`, 'info', undefined, 'package-refusal'),
         ]) };
       }
       const next: VisualSelection = {
@@ -7048,8 +7049,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(
             hadOverrides
-              ? `اتفعّلت ${pkgName} كاملة واتشالت تبديلات المباني المنفردة`
-              : `اتفعّلت ${pkgName} كاملة`,
+              ? `اتفعّلت ${pkgName} كاملة${fullLimit} واتشالت تبديلات المباني المنفردة`
+              : `اتفعّلت ${pkgName} كاملة${fullLimit}`,
             'success', undefined, 'action-success'
           ),
         ]),

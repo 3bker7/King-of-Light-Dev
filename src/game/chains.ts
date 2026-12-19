@@ -894,7 +894,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
     id: 'kings_coin',
     titleAr: 'عملة الملك',
     benefitAr: 'عملة ملك 8-12 ذهبًا؛ الجوائز منحة، والصرف بالبناء.',
-    helpAr: 'البناء والأرض فقط؛ ليست وسيلة دفع في السوق أو البورصة.',
+    helpAr: 'البناء أو الأرض بمبناها فقط؛ مش دفع سوق أو بورصة.',
   },
   {
     // Genesis-camp fix (owner, 2026-12-05): the arrival camp used to
