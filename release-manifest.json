@@ -1,6 +1,6 @@
 {
  "version": "V3.1255",
- "digest": "f09ea516cf8d2064d5fa65bbf8a96db2a416bd6d95ceb418c6b2ea6dad432192",
+ "digest": "76ece3e91e6aee8e6a32639923bdf08141736d6cb9b66d2cbe9df0102563aefd",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "68d2571ab4800bd480d2f220e5961f6a69241db219d64079fe72239edcd5cd8f"
+   "sha256": "ca87f4092ce7fbbe12f81cd2ad5898cfe347ef9c41a26408e0ae22881af5f700"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -1028,7 +1028,7 @@
   },
   {
    "path": "src/game/lastPanel.ts",
-   "sha256": "e9f1a914a2ae51394194b4be07e17ac2055404b92811802d285138a569219dbd"
+   "sha256": "fb38ed7b48222cc81d03fe8a26221523a72bac53f30cbcf6a8508661c7f619ca"
   },
   {
    "path": "src/game/level2Grant.ts",
@@ -1636,7 +1636,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "c3868fbeb04c6f1be97037d2b4211c08303ed6815534f14bd6b507836efa7953"
+   "sha256": "2ed99c933b92f325c2b33a0cc96aa91554ace1529e360f7492720077b919cc22"
   },
   {
    "path": "src/world3d/placementCamera.ts",

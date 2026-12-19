@@ -3189,7 +3189,10 @@ gear in header at every width. Guard v31254 10 FAIL before,
 11/11 after incl. 60 ticks. No economy/Firebase/public.
 Retest owed on owner device.
 
-V3.1255 (owner screenshot): return pill covered demolish text
-on land card; pill now hides while inspector/land card open.
-Guard v31255 3 FAIL before, 5/5 after incl. 60 ticks.
-No economy/Firebase/public. Retest owed on owner device.
+V3.1255 owner screenshot: gold diamond still over heads — root was a
+parallel merge restoring jewel creation in peopleAgents (V3.1247
+removal overwritten). syncStatusMarker now only removes legacy
+markers, zero creation in every world path; body smoother tapered
+cloth/limbs + shoulder mass, scarf+agal, no face; gait hip/shoulder
+roll + outward arm sway. Guard v31255 10 FAIL before, after below.
+AUD 0/24, no economy/Firebase/public. Owner device retest owed.
