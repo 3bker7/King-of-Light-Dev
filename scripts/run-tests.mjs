@@ -343,6 +343,7 @@ export const CURATED = [
   'tests/v31201-plain-coefficient-face-test.ts',
   'tests/v31202-plain-identifier-face-test.ts',
   'tests/v31203-plain-invalid-face-test.ts',
+  'tests/v31204-goals-chip-touch-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

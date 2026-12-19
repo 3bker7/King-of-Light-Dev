@@ -199,7 +199,7 @@ interface TopBarProps {
  * 360px extremes — each owns >=44px in both dimensions. Header
  * stays 70px, stack 90px. The pill anchors below the stack at every
  * width: 72 landscape <lg (66+6, incl. sub-640), 82 tablet portrait
- * (76+6), 138 phone portrait (90 + chips 42 + 6); the expanded
+ * (76+6), 158 phone portrait (chips row measured live y108-152, +6; V3.1204); the expanded
  * scroll cap is recalibrated per anchor (100dvh-190/-200/-256) so
  * the expanded menu always ends 12px above the 56px dock.
  *
@@ -642,8 +642,8 @@ export function TopBar({
           nothing is removed or silently hidden.
           Pill anchors below the header+ticker stack at every width
           (fix round): 72 landscape <lg (stack 66+6, incl. sub-640),
-          82 tablet portrait (76+6), 138 phone portrait (90 + canvas
-          chips top-3+30 + 6, below goals/provinces). */}
+          82 tablet portrait (76+6), 158 phone portrait (below the 44px goals/provinces
+          chip row measured live y108-152; V3.1204). */}
       {/* V3.439 Instinct live V3.437: at lg..<2xl the folded pill
           (top 68px, right edge) sat exactly over the 56px icon rail's
           crown button, and the open side menu covered the search
@@ -652,7 +652,7 @@ export function TopBar({
           whole cluster left of the rail (64px = 56px rail + 8px gap)
           in that band; below lg the rail is the bottom bar and the
           right-edge anchor is correct. */}
-      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-40 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
+      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[158px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-40 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
         <button
           type="button"
           onClick={() => setSideMenuOpen((prev) => !prev)}

@@ -1,6 +1,6 @@
 {
- "version": "V3.1203",
- "digest": "fbf60db73028bb0fcd3e0cbbf2e84401c1779f28757213d50ec4867616395880",
+ "version": "V3.1204",
+ "digest": "599603bbb526b4effffd328bf327c6fa1070c1d558908e0e07813506c2593c83",
  "files": [
   {
    "path": "index.html",
@@ -640,7 +640,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "1afe5157b42b3dcffccd67c54b22a6e9dc41334cc7a9e1dbdf2faa19be51d0dd"
+   "sha256": "544396927030eda92da2f587f9b2520c2411ac9931210015eb556fc1a032f7a0"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "438fb4dde0b2ac358cec4553868e1481eb005bad7d2efd028f3b955615bc1d2a"
+   "sha256": "d01074ea69d10ebd31f8247733095af0d7a0839225575686a46839fbda127ca2"
   },
   {
    "path": "src/game/visas.ts",

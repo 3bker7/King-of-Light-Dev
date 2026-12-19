@@ -2847,3 +2847,11 @@ keys and raw qty strings — now plain «مش مظبوطة/سلعة مش
 7 FAIL before, 8/8 after incl. 60 ticks; honest-text and
 capacity-ledger green. Build green V3.1203. No economy/
 Firebase/public change. Retest owed.
+
+V3.1204 (goals chip touch): Instinct live measured the
+«أهداف اليوم» chip (y108-152) under the folded menu pill
+(y110-154) on phone portrait, so tapping goals opened the
+menu. Pill anchor moved 110 -> 158px, below the 44px chip
+row. Guard v31204 2 FAIL before, 6/6 after incl. 60 ticks;
+honest-text green. Build green V3.1204, manifest 422 digest
+599603bb. No economy/Firebase/public change. Retest owed.
