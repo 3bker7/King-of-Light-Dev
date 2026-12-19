@@ -1564,3 +1564,20 @@ including reserve and working capital with no limit beside it,
 now declared not all financed. Guard v31024 (5 fail before
 incl. version stamp, green after 19/19). No economy numbers
 changed, no Firebase publishing.
+V3.1025 (AUD-11): alliance/clothing + citizen-food claims
+pinned by execution — embassies bilateral only, no collective
+political alliance or shared defence; clothing purchase
+monthly with no instant button, wear accrues only to the worn
+item, wardrobe spare does not wear; rich family pantry never
+raided for a poor family (rich ate 10->9, poor took nothing),
+no individual meal record or calories promised. Face defects
+fixed: open material-request row and material-routes line
+named a collective ally-request label, now one bilateral
+ally; supply rescue reason named alliance although the
+counterparty is a citizen inside the kingdom, now hunger
+rescue; non-operating food branch showed warehouse days with
+no family-stock limit beside it, now declared; market
+scarcity line said bare stock readable as family food, now
+market stock. Guard v31025 (6 fail before incl. version
+stamp, green after 14/14). No economy numbers changed, no
+Firebase publishing.

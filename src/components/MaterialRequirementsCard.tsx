@@ -270,7 +270,7 @@ export function MaterialRequirementsCard({
             {openReqs.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#F4E7C8] border border-[#E3D3AC] px-2 py-1.5 text-[11px] font-bold text-[#2B2118]">
                 <span>
-                  <span className="block">{r.channel === 'market' ? 'طلب سوق مفتوح' : 'طلب تحالف مسجل'}</span>
+                  <span className="block">{r.channel === 'market' ? 'طلب سوق مفتوح' : 'طلب حليف مسجل'}</span>
                   <span className="block">{r.channel === 'market' ? 'هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه' : 'مستني تنفيذ الحليف، مش تسليم مضمون'}</span>
                   <span className="block">{r.quantity} · ضمان {r.escrowSilver} فضة</span>
                 </span>

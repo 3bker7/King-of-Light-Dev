@@ -22,7 +22,7 @@ check('card no longer returns null at level 1',
 check('level-1 branch explains level-2 opening',
   view.includes('مطلوبة من المستوى 2 بس') && card.includes('honestyCard'));
 check('all four routes named for level 1',
-  ['بناء المنتج', 'شراء فوري من البورصة', 'طلب سوق بضمان', 'طلب تحالف مسجل']
+  ['بناء المنتج', 'شراء فوري من البورصة', 'طلب سوق بضمان', 'طلب حليف مسجل']
     .every((t) => view.includes(t)));
 check('level-1 branch: chip opens four routes, buy/publish locked (V3.368)',
   (() => {
@@ -36,7 +36,7 @@ check('level-1 branch: chip opens four routes, buy/publish locked (V3.368)',
       branch.includes('مقفول — يفتح من المستوى 2');
   })());
 check('level-2 four-route buttons still present',
-  ['بناء', 'شراء من البورصة', 'نشر طلب شراء في السوق', 'طلب تحالف مسجل']
+  ['بناء', 'شراء من البورصة', 'نشر طلب شراء في السوق', 'طلب حليف مسجل']
     .every((t) => card.includes(t)));
 
 const dock = read('src/components/BuildDock.tsx');

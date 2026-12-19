@@ -69,7 +69,7 @@ function rebuildSupplyReasonAr(reasonAr: string, resource: ChainResourceKey): st
   let m = /^عقد توريد: (.+) يحتاج \S+ \(عنده (\d+)\) والمخزن فيه (\d+)$/.exec(reasonAr);
   if (m) return `عقد توريد: ${m[1]}\nيحتاج ${name}، عنده ${m[2]}\nالمخزن فيه ${m[3]}`;
   m = /^إنقاذ تحالف: غذاء غير ملبّى الشهر الماضي (\d+)\nوفائض \S+ عند (.+)$/.exec(reasonAr);
-  if (m) return `إنقاذ تحالف: غذاء غير ملبّى\nالشهر الماضي ${m[1]}\nفائض ${name} عند ${m[2]}`;
+  if (m) return `إنقاذ جوع: غذاء غير ملبّى\nالشهر الماضي ${m[1]}\nفائض ${name} عند ${m[2]}`;
   m = /^توريد دولة: مخزون \S+ (\d+) أقل من حاجة\nالمملكة وفائض عند (.+)$/.exec(reasonAr);
   if (m) return `توريد دولة: مخزون ${name} ${m[1]}\nأقل من حاجة المملكة\nفائض عند ${m[2]}`;
   m = /^اتفاق عمل: علاوة بقاء مقعد (.+) عند (.+) \(أجر (\d+) ذهب\)$/.exec(reasonAr);
@@ -142,7 +142,7 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
           counterpartyCitizenId: owner.id, cubeId: cube.id, slot,
           resource, quantity, unitPriceSilver,
           reasonAr: rescue
-            ? `إنقاذ تحالف: غذاء غير ملبّى\nالشهر الماضي ${state.lastMonthStats.unmetFood ?? 0}\nفائض ${supplyResourceNameAr(resource)} عند ${owner.name}`
+            ? `إنقاذ جوع: غذاء غير ملبّى\nالشهر الماضي ${state.lastMonthStats.unmetFood ?? 0}\nفائض ${supplyResourceNameAr(resource)} عند ${owner.name}`
             : `توريد دولة: مخزون ${supplyResourceNameAr(resource)} ${warehouseHave}\nأقل من حاجة المملكة\nفائض عند ${owner.name}`,
         });
       }

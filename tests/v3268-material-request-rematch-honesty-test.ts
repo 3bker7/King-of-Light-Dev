@@ -133,7 +133,7 @@ const card = readFileSync(
 const inspector = readFileSync(
   new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
 check('card labels open alliance request as awaiting ally',
-  card.includes('طلب تحالف مسجل') && card.includes('مستني تنفيذ الحليف، مش تسليم مضمون'));
+  card.includes('طلب حليف مسجل') && card.includes('مستني تنفيذ الحليف، مش تسليم مضمون'));
 check('card labels open market request as awaiting enough private stock',
   card.includes('طلب سوق مفتوح') && card.includes('هيتنفذ لما يتوفر مخزون خاص يكفي'));
 check('inspector says alliance execution is on the ally',

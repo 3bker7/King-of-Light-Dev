@@ -1,6 +1,6 @@
 {
- "version": "V3.1024",
- "digest": "f5435495284fccd593ba18c826222c4537c1f6da440ffe7d3f20177e2e092bc7",
+ "version": "V3.1025",
+ "digest": "93b90aafadd29db2f512a45acfe3af064a5f2d0c7543419a46c6a837f165b3f8",
  "files": [
   {
    "path": "index.html",
@@ -584,7 +584,7 @@
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
-   "sha256": "e86990b2b3aa5115486940da2c1c2700b3d48cc847a8f47540a409443517306b"
+   "sha256": "613f5a712e236c8bc9e76f02f8130946a601209c88d570b47ed944dda8053557"
   },
   {
    "path": "src/components/Modals.tsx",
@@ -1108,7 +1108,7 @@
   },
   {
    "path": "src/game/materialRequirements.ts",
-   "sha256": "ce375df50130a50f0f2aa4524592c782f0ddc1a01fb35801644746b29323af1c"
+   "sha256": "0118be8baf0364158785450cf1e00f5cb48a55dde30218083f85b8a7c5f65c71"
   },
   {
    "path": "src/game/meetings.ts",
@@ -1188,7 +1188,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "1661a13f52f891f5189e589d7d43fe1b3edf6a7dd0984e69cabca07a08708824"
+   "sha256": "6e2871644c4eaba180bc1b260165cc0b5d8046a7c28fabfbf5980cfb92df4608"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1396,11 +1396,11 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "986105f7096f55cdf709326b6626121bc657c456cb21bfa0c49dcab7d8c7c3f0"
+   "sha256": "79194c34c7525cd2bd67752c9799c53b17159c0a840d7741776b4f6653fe2610"
   },
   {
    "path": "src/game/supplyContracts.ts",
-   "sha256": "5bef793e73f5a529758cd912340b1913db0d10da418cfced34ca975e13573884"
+   "sha256": "e4ae0d0084c8d1078822a285ef3796af7e4a195446e4954736aacadf507f6d48"
   },
   {
    "path": "src/game/systemNotices.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "11b5e4f22e8428bddb734268ae25e09564594b85940b945cbb019627d514f4b9"
+   "sha256": "de2316cf32f23bf4153b4faffc9f9c68fc0f3d5843d064cff077ddcf81ea3c8f"
   },
   {
    "path": "src/game/visas.ts",

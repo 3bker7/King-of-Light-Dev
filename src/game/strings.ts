@@ -577,7 +577,7 @@ export const STRINGS = {
     priceMoveDown: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
       `هبط سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} فضة (${pct}٪)`,
     scarcity: (resource: TradedResourceKey, coverDays: number) =>
-      `${STRINGS.resources[resource]} قليل: المخزون يكفي ${coverDays} يوم بس`,
+      `${STRINGS.resources[resource]} قليل: مخزون السوق يكفي ${coverDays} يوم بس`,
     illiquid: (ownerName: string) =>
       `عمل ${ownerName} فلوسه ضيقة: مش مكفية أجوره وشغله الجاي`,
     insolvent: (ownerName: string) =>

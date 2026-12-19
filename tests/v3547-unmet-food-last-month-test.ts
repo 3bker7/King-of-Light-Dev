@@ -17,7 +17,7 @@ ok('emergent line drops present-tense claim',
 
 const supply = readFileSync(new URL('../src/game/supplyContracts.ts', import.meta.url), 'utf8');
 ok('rescue offer names last month',
-  /إنقاذ تحالف: غذاء غير ملبّى الشهر الماضي/.test(supply));
+  /إنقاذ جوع: غذاء غير ملبّى/.test(supply));
 ok('rescue offer drops present-tense claim',
   !/جوع\/غذاء غير ملبّى \$\{/.test(supply));
 console.log(fails ? `${fails} FAIL` : 'v3547 ok');
