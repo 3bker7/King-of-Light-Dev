@@ -5,6 +5,7 @@ import {
   disposeMergedGeometries,
 } from './mergeStatic';
 import { visualRandom, CHILD_GARDEN_PLAY_CHANCE } from './visualRng';
+import { turnToward, gaitBlendStep } from './gaitMotion';
 import { makeJewelSprite } from './jewelSprite';
 import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
@@ -2359,12 +2360,12 @@ export class PeopleAgentsManager {
       a.x += (dx / dist) * step;
       a.z += (dz / dist) * step;
       a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
-      a.gaitBlend = 0.6;
+      a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.6, dt);
       const groundY = this.getLandHeight(a.x, a.z);
-      const bob = Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * 0.6;
+      const bob = Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * a.gaitBlend;
       a.group.position.set(a.x, groundY + bob, a.z);
-      a.group.rotation.y = Math.atan2(dx, dz);
-      this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * 0.6);
+      a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dx, dz), dt);
+      this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
       return true;
     }
     // Crowded-area avoidance: someone stands inside personal space
@@ -2550,13 +2551,13 @@ export class PeopleAgentsManager {
         a.x = nx;
         a.z = nz;
         a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
-        a.gaitBlend = 0.6;
+        a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.6, dt);
         const groundY = this.getLandHeight(a.x, a.z);
         a.group.position.set(a.x, groundY, a.z);
-        this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * 0.6);
+        this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
       }
     }
-    a.group.rotation.y = Math.atan2(dx, dz);
+    a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dx, dz), dt);
     return true;
   }
 
@@ -6898,7 +6899,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     const gy = this.getLandHeight(c.x, c.z);
     const bob = Math.abs(Math.sin(c.walkPhase)) * 0.12 * c.gaitBob;
     c.group.position.set(c.x + c.sepX, gy + bob, c.z + c.sepZ);
-    c.group.rotation.y = Math.atan2(dx, dz);
+    c.group.rotation.y = turnToward(c.group.rotation.y, Math.atan2(moveX, moveZ), dt);
     this.swingLimbs(c.limbs, c.role, c.walkPhase, 0.55, 0.38, c.gaitAmp);
     return false;
   }
@@ -7730,15 +7731,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               // actually covered — feet match the ground (the old
               // fixed dt*7.2 slid them at any other pace).
               a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
-              a.gaitBlend = 1;
+              a.gaitBlend = gaitBlendStep(a.gaitBlend, 1, dt);
               const groundY = this.getLandHeight(a.x, a.z);
               const bob =
                 Math.abs(Math.sin(a.walkPhase)) *
                 gaitBobAmp(a.role) *
                 a.gaitBob;
               a.group.position.set(a.x, groundY + bob, a.z);
-              a.group.rotation.y = Math.atan2(dSpotX, dSpotZ);
-              this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp);
+              a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dSpotX, dSpotZ), dt);
+              this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
             } else {
               a.workPhase += dt * 5.0;
               a.bodyPivot.rotation.x = 0.22 + Math.sin(a.workPhase) * 0.18;
@@ -8188,27 +8189,33 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.x += moveX * effStep;
             a.z += moveZ * effStep;
             a.walkPhase += effStep * gaitPhasePerUnit(a.role) * a.gaitStride;
-            a.gaitBlend = moveFactor;
+            // V3.1245: gait intensity ramps with pace (no 0->full
+            // snap) and the body turns at a human rate toward the
+            // ACTUAL steered/slid movement heading — facing the
+            // distant target while steering read as sideways slide.
+            a.gaitBlend = gaitBlendStep(a.gaitBlend, moveFactor, dt);
             a.bodyPivot.rotation.x =
-              (a.role === 'elder' ? 0.14 : 0) + a.stoop + 0.055 * moveFactor;
+              (a.role === 'elder' ? 0.14 : 0) + a.stoop + 0.055 * a.gaitBlend;
             a.bodyPivot.rotation.z =
-              Math.sin(a.walkPhase) * 0.05 * a.gaitAmp * moveFactor;
+              Math.sin(a.walkPhase) * 0.05 * a.gaitAmp * a.gaitBlend;
 
             const groundY = this.getLandHeight(a.x, a.z);
             const bob =
               Math.abs(Math.sin(a.walkPhase)) *
               gaitBobAmp(a.role) *
               a.gaitBob *
-              (0.3 + 0.7 * moveFactor);
+              a.gaitBlend;
             a.group.position.set(a.x, groundY + bob, a.z);
-            a.group.rotation.y = Math.atan2(dx, dz);
+            if (effStep > 0) {
+              a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(moveX, moveZ), dt);
+            }
             this.swingLimbs(
               a.limbs,
               a.role,
               a.walkPhase,
               0.55,
               0.38,
-              a.gaitAmp * (0.3 + 0.7 * moveFactor)
+              a.gaitAmp * a.gaitBlend
             );
           }
         }
