@@ -1165,7 +1165,7 @@ export function advisorDiagnosisRouteFixView(
           `التقرير الشهري لشهر ${state.advisorBriefing.month}.`,
           `المحفوظ ${stored.length} سطر · الظاهر ${shown.length}.`,
           `المحذوف لانتهاء سببه: ${stored.length - shown.length}.`,
-          'مش تشخيص لحظي لكل مشكلة.',
+          'مش كشف لحظي لكل مشكلة.',
           'أحداث تقرير اليوم التاريخية ثابتة.',
         ]
       : [
@@ -1194,7 +1194,7 @@ export function advisorDiagnosisRouteFixView(
     '«اتحلّت» من حال المملكة دلوقتي.',
   ];
   return {
-    titleAr: 'المستشار — تشخيص وطريق بس',
+    titleAr: 'المستشار — يعرف المشكلة وطريقها',
     linesAr,
     firstStepId: step.id,
     monthlyMonth: state.advisorBriefing?.month ?? null,

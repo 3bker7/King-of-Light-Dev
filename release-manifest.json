@@ -1,6 +1,6 @@
 {
- "version": "V3.1194",
- "digest": "02d464e7603faf4d45dc5e7c2ccd9db0204d57aae64a7d103b7ea8443da5d741",
+ "version": "V3.1195",
+ "digest": "1839df587191b8922be874561e09bf7994c28d56580b350d8d43197625843733",
  "files": [
   {
    "path": "index.html",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "d1a3c7d491061963fd2afe08bdd9b560210523d5573b2e2cf854ed11650c08d7"
+   "sha256": "d50d5dbbb9d43043ca71e8382ae3a9861ca651d5c65fa2d03e2397a326cab064"
   },
   {
    "path": "src/game/aging.ts",
@@ -776,7 +776,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "d08d4c70d46aa10de3ac4b869286a5421a0100cd0bf259574495eed26de511ef"
+   "sha256": "43932bf478d4a1d787c73b4e0f739a4e8c0fc1849474a5fdb8fa7843e587ba7a"
   },
   {
    "path": "src/game/citizenFile.ts",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "cab48af868ff28e764d7e0c3a2b480ab649f388f5d2b698ccd4eb44da439d0a1"
+   "sha256": "e65300f863ce526be0df59bb938720fda0ac80bda6cfdde9cf2a3ddc9a73eaf9"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/humanNeeds.ts",
-   "sha256": "658f3edc3b386583bd9b5db38b8c306d787d213417956cd443ad84c330d34ae5"
+   "sha256": "bf2910e7b50735d71f7b012d1251be8a884dfd6c9b965c0167bd6e70f6948d55"
   },
   {
    "path": "src/game/ingobiaLore.ts",
@@ -1152,7 +1152,7 @@
   },
   {
    "path": "src/game/mosqueView.ts",
-   "sha256": "b40cb68b732f3bc242898a72d356dfc64f60a3c9615a5bd7896848dbe672ea33"
+   "sha256": "91be8bc085ddaf2e6f49458638124f2e6ef4ddfc071864e703898af1d0a253fc"
   },
   {
    "path": "src/game/moveLog/classifier.ts",
@@ -1208,7 +1208,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "0d6a646eada6ff59c49fee6f57c149159d02dee6e631311cf91eeb91078d7699"
+   "sha256": "d8fd5e011aeca4d87a1e42872fb177a31c562d789fc783ecba06cfac86b978e6"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1344,7 +1344,7 @@
   },
   {
    "path": "src/game/settingsView.ts",
-   "sha256": "2c5bad1d8642e133c0d72fa1b7c6788aa035199a90eb635636b847ea38e693df"
+   "sha256": "9648334578e1a2db8e5b364448adff322ef02c712faa3d25e73761fff3fc4de1"
   },
   {
    "path": "src/game/shadow/shadowConfig.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8d5451d1ff9d3c03b12515798386cfc62dbd2caeb2701fd69bfed0b59f8df847"
+   "sha256": "7eb2bc75c9c44415497a9962074c6eed4031b79ed894dee36fb4c992e88c8ff9"
   },
   {
    "path": "src/game/visas.ts",

@@ -51,7 +51,7 @@ export const HUMAN_NEEDS: readonly HumanNeedDef[] = [
   { kind: 'clothing', good: 'wool', substitute: 'cloth', producerTheme: 'sheep_pasture',
     needAr: 'صوف لملابس مناسبة ودافئة', effectAr: 'حضور اجتماعي وفرصة تعارف وزواج باختيار الطرفين', effectKind: 'social_marriage', comfort: 4, months: [10, 11, 0, 1] },
   { kind: 'drink', good: 'tea', substitute: 'dates', producerTheme: 'tea_farm',
-    needAr: 'شاي ضيافة وتركيز للعامل', effectAr: 'يقظة محدودة لجلسة تعلم أو عمل وضيافة', effectKind: 'alertness_learning', comfort: 3, months: [] },
+    needAr: 'شاي ضيافة وتركيز للعامل', effectAr: 'يقظة محدودة لوقت تعلم أو عمل وضيافة', effectKind: 'alertness_learning', comfort: 3, months: [] },
   { kind: 'food', good: 'honey', substitute: 'fruit', producerTheme: 'apiary',
     needAr: 'عسل ضيافة ورعاية أسرة', effectAr: 'استعداد واستقرار أسري بلا ضمان إنجاب', effectKind: 'family_readiness', comfort: 4, months: [] },
   { kind: 'food', good: 'dates', substitute: 'crops', producerTheme: 'palm_grove',

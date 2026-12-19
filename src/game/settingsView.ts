@@ -98,7 +98,7 @@ export function settingsSoundGraphicsSaveView(
     linesAr.push(`حفظ حسابك: ${cloudSyncLabelAr(input.cloudSyncStatus)}.`);
     linesAr.push('اعتمد على حفظ الجهاز حتى ينجح الحفظ.');
   } else {
-    linesAr.push(`حفظ حسابك: ${cloudSyncLabelAr(input.cloudSyncStatus)} في هذه الجلسة.`);
+    linesAr.push(`حفظ حسابك: ${cloudSyncLabelAr(input.cloudSyncStatus)} في هذه الزيارة.`);
     linesAr.push('لا تأكيد حفظ في حسابك بعد.');
   }
   if (goldenState === 'tampered') {

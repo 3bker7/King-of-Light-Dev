@@ -24,7 +24,7 @@ ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.331 (${GAME_VERSION})`);
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);
 const view = advisorDiagnosisRouteFixView(fresh);
-ok(view.titleAr === 'المستشار — تشخيص وطريق بس' &&
+ok(view.titleAr === 'المستشار — يعرف المشكلة وطريقها' &&
   view.monthlyMonth === null && view.monthlyStoredLines === 0,
   'fresh kingdom: no monthly briefing yet', view);
 ok(view.linesAr.join(' ').includes('غيابه مش معناه مفيش مشكلة') &&

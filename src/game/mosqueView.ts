@@ -188,7 +188,7 @@ export function mosquePrayerSatisfactionExistenceView(
       : ['مفيش صلاة جارية دلوقتي.']),
     'المختار مش معناه حضر.',
     'المحسوب: وصل وصلى فعلًا.',
-    `الجلسة تقفل بعد ${PRAYER_SESSION_MAX_MINUTES} دقيقة مملكة.`,
+    `باب الصلاة يقفل بعد ${PRAYER_SESSION_MAX_MINUTES} دقيقة مملكة.`,
     'الظاهرون بيمشوا بنفسهم.',
     `فوق ${MAX_VISIBLE_CITIZEN_FIGURES} ظاهرًا: زمن مشي حقيقي.`,
     'اللي ما وصلش ما بيتحسبش.',

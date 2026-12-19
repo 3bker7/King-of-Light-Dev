@@ -844,7 +844,7 @@ export const PROFESSION_TOOL_SLOTS: Partial<Record<ThemeId, ProfessionToolSlot[]
   // depleting with every treated patient.
   clinic: [
     { toolId: 'stethoscope', nameAr: 'سماعة طبيب', family: 'tools', consumable: false },
-    { toolId: 'medicine_bag', nameAr: 'حقيبة فحص وأدوات تشخيص', family: 'tools', consumable: false },
+    { toolId: 'medicine_bag', nameAr: 'حقيبة فحص وأدوات علاج', family: 'tools', consumable: false },
     { toolId: 'herbal_pouch', nameAr: 'أكياس أعشاب ومراهم علاجية', family: 'tools', consumable: true },
   ],
   // Chain Step 3, chain-plan element 6 (iron/tools): the two new
@@ -970,7 +970,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
     id: 'mizan',
     titleAr: 'ميزان المملكة',
     benefitAr: 'ميزانك: غلاء، أجر حقيقي، تغطية خزينة، أيام أكل.',
-    helpAr: 'كاشفات الفشل الستّ تُريك المرض، منها إجهاد الخزينة؛ العلاج قراراتك.',
+    helpAr: 'علامات الخطر الستّ تُريك المرض، منها إجهاد الخزينة؛ العلاج قراراتك.',
   },
   {
     id: 'living_allowance',

@@ -40,7 +40,7 @@ check('advisor declares no guaranteed all-fix step',
 check('advisor title does not promise repair',
   !adv.titleAr.includes('إصلاح'), adv.titleAr);
 check('advisor title declares diagnosis and route only',
-  adv.titleAr.includes('تشخيص وطريق بس'), adv.titleAr);
+  adv.titleAr.includes('يعرف المشكلة وطريقها'), adv.titleAr);
 check('search finds literal advisor title',
   searchEverything(adv.titleAr).some((r: any) => r.kind === 'menu' && r.menuId === 'advisor'),
   JSON.stringify(searchEverything(adv.titleAr)));

@@ -2777,3 +2777,11 @@ identity/shape and save-transfer lines said «بيانات/النظام/
 each line under 12 words. Guard v31194 8 FAIL before,
 11/11 after incl. 60 ticks; honest-text green. Build green
 V3.1194. No economy/Firebase/public change. Retest owed.
+
+V3.1195 (plain diagnosis face): advisor title/lines, chains,
+mosque, open goals, settings and human-needs lines said
+«تشخيص/كاشفات/جلسة» — now plain «يعرف المشكلة وطريقها/
+علامات الخطر/باب الصلاة», each line under 12 words; search
+keys follow the plain title. Guard v31195 9 FAIL before,
+10/10 after incl. 60 ticks; honest-text green. Build green
+V3.1195. No economy/Firebase/public change. Retest owed.

@@ -57,7 +57,7 @@ export function normalizeSearchText(s: string): string {
     .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 }
 
-// V3.896: exact face titles «المستشار — تشخيص وطريق بس»/
+// V3.896: exact face titles «المستشار — يعرف المشكلة وطريقها»/
 // «البنك — طلب ومصدر وسداد»/«البورصة — سعر وصفقة ومصدر»/
 // «الإعدادات — صوت ورسوم وحفظ»/«السكان — مسجل وظاهر وانتقال»
 // returned nothing — full-title keys added. (Mosque displayed-vs-
@@ -81,7 +81,7 @@ export function normalizeSearchText(s: string): string {
 // «استصناع البناء» returned nothing — full-name keys added.
 const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals أهداف المستوى' },
-  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي أخبار الناس اليوم التقرير الشهري للمستشار المستشار — تشخيص وطريق بس' },
+  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي أخبار الناس اليوم التقرير الشهري للمستشار المستشار — يعرف المشكلة وطريقها' },
   { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب استصناع البناء استصناع البناء من بنك الشعب البنك — طلب ومصدر وسداد' },
   // V3.884: «بورصة العالم» is the world-bourse face name —
   // searching it returned nothing.
