@@ -744,6 +744,46 @@ export function citizenFoodEffectView(
   return { needPerDay, varietyCount, varietyBonus, avg7, workFactor, linesAr };
 }
 
+// V3.1348: one staffed-shelf food reading shared by the citizen
+// food view and the food/water card (same law as
+// advisorFoodDaysLeft V3.1343) — only a staffed shop/market/bakery
+// shelf counts; a stopped shop sells nobody, and clothes on the
+// same shelf are not food. Absent store data reads zero shelf.
+export function staffedShelfFood(
+  state: Pick<GameState, 'population' | 'citizens' | 'cubes'>
+    & { chains?: GameState['chains'] }
+): number {
+  const SHELF_FOODS = ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread'];
+  let shelfFood = 0;
+  const stores = state.chains?.stores;
+  if (!stores) return 0;
+  const population = Math.max(0, Math.floor(state.population) || 0);
+  const staffing = computeStaffing(
+    state.cubes as Cube[], population, state.citizens as Citizen[]
+  );
+  for (const [key, store] of Object.entries(stores)) {
+    if (!store) continue;
+    const [cubeIdRaw, slotRaw] = key.split(':');
+    const cube = state.cubes.find((c) => c.id === Number(cubeIdRaw));
+    const slot = slotRaw === '1' ? 1 : 0;
+    const themeId = cube
+      ? (slot === 0 ? cube.themeId : cube.secondThemeId) : null;
+    if (!cube || cube.owner !== 'player' || cube.degraded ||
+        (themeId !== 'shop' && themeId !== 'grand_market' &&
+         themeId !== 'bakery') ||
+        !staffing.staffedSlots.has(makeSlotKey(cube.id, slot as 0 | 1))) {
+      continue;
+    }
+    for (const good of SHELF_FOODS) {
+      const qty = (store as Record<string, number>)[good];
+      if (typeof qty === 'number' && Number.isFinite(qty) && qty > 0) {
+        shelfFood += qty;
+      }
+    }
+  }
+  return shelfFood;
+}
+
 // ── V3.342 citizen food need/variety/effect honesty ────────────────
 // One view over the same aggregateDailyFood scores the engine
 // records at day rollover, read by the citizen card (one citizen in
@@ -769,6 +809,7 @@ export interface CitizenFoodNeedVarietyEffectView {
   hungerActive: boolean;
   operatingSource: boolean;
   warehouseFood: number;
+  shelfFood: number;
   warehouseTypes: number;
   pantryTotal: number;
   pantryHouseholds: number;
@@ -806,7 +847,8 @@ export interface CitizenFoodNeedVarietyEffectView {
 }
 
 export function citizenFoodNeedVarietyEffectView(
-  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'cubes' | 'hungerFlag'>,
+  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'cubes' | 'hungerFlag'>
+    & { chains?: GameState['chains'] },
   citizenId?: number | null,
 ): CitizenFoodNeedVarietyEffectView {
   const citizens = state.citizens ?? [];
@@ -822,6 +864,7 @@ export function citizenFoodNeedVarietyEffectView(
   const households = pantryByHousehold(citizens);
   const workingIds = workingCitizenIds(state.cubes, citizens, state.totalMonths);
   const warehouseFood = getTotalFood(state.warehouse);
+  const shelfFood = staffedShelfFood(state);
   let warehouseTypes = 0;
   for (const key of FOOD_RESOURCES) {
     if ((state.warehouse[key] ?? 0) > 0) warehouseTypes += 1;
@@ -1064,6 +1107,9 @@ export function citizenFoodNeedVarietyEffectView(
       ? [
           'مصدر الأكل شغال بطاقمه',
           `مخزن المملكة ${warehouseFood} وحدة`,
+          ...(shelfFood > 0
+            ? [`ورف المحل ${shelfFood} وحدة أكل للبيع`]
+            : []),
           `من ${warehouseTypes} أنواع واصل للناس`,
           `مخزون بيوت الناس ${pantryTotal} وحدة`,
           `عند ${pantryHouseholds} أسرة`,
@@ -1076,6 +1122,9 @@ export function citizenFoodNeedVarietyEffectView(
       : [
           'مفيش مصدر أكل شغال بطاقمه',
           `مخزن المملكة ${warehouseFood} وحدة`,
+          ...(shelfFood > 0
+            ? [`ورف المحل ${shelfFood} وحدة أكل للبيع`]
+            : []),
           `من ${warehouseTypes} أنواع مقفل ومش واصل لحد`,
           `اللي بيأكل الناس مخزون بيوتهم ${pantryTotal}`,
           `عند ${pantryHouseholds} أسرة`,
@@ -1134,6 +1183,7 @@ export function citizenFoodNeedVarietyEffectView(
     hungerActive,
     operatingSource,
     warehouseFood,
+    shelfFood,
     warehouseTypes,
     pantryTotal,
     pantryHouseholds,
@@ -1223,38 +1273,8 @@ export function foodWaterStockView(
   const warehouseFoodDays = dailyFoodUnits > 0
     ? Math.floor(warehouseFood / dailyFoodUnits)
     : 0;
-  // V3.1347: the shelf people buy from is real food too (same
-  // law as advisorFoodDaysLeft V3.1343) — only a staffed
-  // shop/market/bakery shelf counts; a stopped shop sells
-  // nobody, and clothes on the same shelf are not food.
-  const SHELF_FOODS = ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread'];
-  let shelfFood = 0;
-  const stores = state.chains?.stores;
-  if (stores) {
-    const staffing = computeStaffing(
-      state.cubes as Cube[], population, state.citizens as Citizen[]
-    );
-    for (const [key, store] of Object.entries(stores)) {
-      if (!store) continue;
-      const [cubeIdRaw, slotRaw] = key.split(':');
-      const cube = state.cubes.find((c) => c.id === Number(cubeIdRaw));
-      const slot = slotRaw === '1' ? 1 : 0;
-      const themeId = cube
-        ? (slot === 0 ? cube.themeId : cube.secondThemeId) : null;
-      if (!cube || cube.owner !== 'player' || cube.degraded ||
-          (themeId !== 'shop' && themeId !== 'grand_market' &&
-           themeId !== 'bakery') ||
-          !staffing.staffedSlots.has(makeSlotKey(cube.id, slot as 0 | 1))) {
-        continue;
-      }
-      for (const good of SHELF_FOODS) {
-        const qty = (store as Record<string, number>)[good];
-        if (typeof qty === 'number' && Number.isFinite(qty) && qty > 0) {
-          shelfFood += qty;
-        }
-      }
-    }
-  }
+  // V3.1347/V3.1348: shared staffed-shelf reading above.
+  const shelfFood = staffedShelfFood(state);
   const stockFoodDays = dailyFoodUnits > 0
     ? Math.floor((warehouseFood + shelfFood) / dailyFoodUnits)
     : 0;

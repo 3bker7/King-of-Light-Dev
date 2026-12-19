@@ -488,6 +488,7 @@ export const CURATED = [
   'tests/v31345-food-guide-shelf-test.ts',
   'tests/v31346-v3288-version-floor-test.ts',
   'tests/v31347-food-water-shelf-test.ts',
+  'tests/v31348-citizen-food-shelf-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

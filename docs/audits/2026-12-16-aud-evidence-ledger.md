@@ -3782,3 +3782,16 @@ clothes are not food) and names it «رف المحل». Guard v31347
 7 FAIL before, 42/42 after incl. 60 ticks; honest-text 36/36,
 v3316, v31343-v31345, advisor-daily 83/83 green.
 No economy/Firebase/public.
+
+V3.1348 citizen-food view counts the shelf: V3.1343-V3.1347
+taught the advisor, the food guide and the food/water card
+that staffed shelf food is real, but the citizen-food view
+(citizen card + HUD details) still named warehouse and
+pantries only, so a full staffed bakery shelf beside an empty
+warehouse read «مخزن المملكة 0 وحدة» with no shelf line. The
+view now counts and names the staffed shelf via one shared
+staffedShelfFood reading (unstaffed shelf sells nobody;
+clothes are not food). Guard v31348 6 FAIL before, 67/67
+after incl. 60 ticks; honest-text, advisor-daily, v31343-
+v31345, v31347, v3316 green; v3342 21/25 pre-existing on the
+untouched head. No economy/Firebase/public.
