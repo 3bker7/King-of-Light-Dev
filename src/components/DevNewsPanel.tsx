@@ -182,7 +182,7 @@ export function DevNewsPanel({
               بانتظار ردّك
             </h3>
             {actionItems.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
+              <span className="px-1.5 py-0.5 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin leading-tight">
                 {actionItems.length}
               </span>
             )}
@@ -210,7 +210,7 @@ export function DevNewsPanel({
                     <span className="text-xs font-extrabold text-[#2B2118] leading-snug">
                       {action.titleAr}
                     </span>
-                    <span className="flex items-center gap-1 shrink-0 text-[10px] font-black text-[#14524A]">
+                    <span className="flex items-center gap-1 shrink-0 text-[11px] font-black text-[#14524A]">
                       فتح {ACTION_TARGET_AR[action.target]}
                       <ChevronLeft className="w-3 h-3" />
                     </span>
@@ -218,7 +218,7 @@ export function DevNewsPanel({
                   <span className="mt-0.5 block text-[11px] font-bold text-[#4A3A28] leading-relaxed">
                     {action.bodyAr}
                   </span>
-                  <span className="mt-1 inline-block rounded-md bg-[#14524A]/10 px-1.5 py-0.5 text-[10px] font-black text-[#14524A]">
+                  <span className="mt-1 inline-block rounded-md bg-[#14524A]/10 px-1.5 py-0.5 text-[11px] font-black text-[#14524A]">
                     {ACTION_KIND_AR[action.kind]}
                   </span>
                 </button>
@@ -319,7 +319,7 @@ export function DevNewsPanel({
                       {news.title}
                     </h3>
                     {isNew && (
-                      <span className="shrink-0 rounded-md bg-[#C9962E] px-1.5 py-0.5 text-[10px] font-black text-[#2B2118] leading-tight">
+                      <span className="shrink-0 rounded-md bg-[#C9962E] px-1.5 py-0.5 text-[11px] font-black text-[#2B2118] leading-tight">
                         جديد
                       </span>
                     )}
@@ -327,7 +327,7 @@ export function DevNewsPanel({
                   <p className="mt-1 text-xs font-bold text-[#4A3A28] leading-relaxed">
                     {news.body}
                   </p>
-                  <p className="mt-1.5 text-[10px] font-bold text-[#9A8B6D] tabular-nums-latin">
+                  <p className="mt-1.5 text-[11px] font-bold text-[#9A8B6D] tabular-nums-latin">
                     {new Date(news.createdAt).toLocaleDateString('ar-EG', {
                       day: 'numeric',
                       month: 'long',
