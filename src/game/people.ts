@@ -703,7 +703,16 @@ export function processDayRolloverPeople(
         (cube.secondThemeId === 'clinic' &&
           staffing.staffedSlots.has(makeSlotKey(cube.id, 1))))
   );
-  const schoolExists = hasThemeBuilt(cubes, 'school');
+  // V3.1314: a school with no teacher speeds no reputation.
+  const schoolExists = cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      ((cube.themeId === 'school' &&
+        staffing.staffedSlots.has(makeSlotKey(cube.id, 0))) ||
+        (cube.secondThemeId === 'school' &&
+          staffing.staffedSlots.has(makeSlotKey(cube.id, 1))))
+  );
 
   let nextPopulation = population;
   let popEvent: 'grow' | 'shrink' | 'none' = 'none';

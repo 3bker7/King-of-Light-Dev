@@ -3458,3 +3458,9 @@ daily population decline and the face promised it; staffed slot
 now required in engine and face. Guard v31313 2 defect FAIL before,
 green after incl. 60 ticks; honest-text green. No economy/
 Firebase/public.
+
+V3.1314 school reputation needs teacher: an unstaffed school
+sped reputation gain x1.5 and the card promised it while merely
+standing; staffed slot now required in engine and card. Guard
+v31314 2 defect FAIL before, green after incl. 60 ticks;
+honest-text green. No economy/Firebase/public.

@@ -310,7 +310,7 @@ function kingdomEffectsFor(id: ThemeId): string[] {
       ];
     case 'school':
       return [
-        `يسرّع نمو السمعة ×${SCHOOL_REPUTATION_MULTIPLIER} ما دامت قائمة.`,
+        `يسرّع نمو السمعة ×${SCHOOL_REPUTATION_MULTIPLIER} وهي شغالة بمعلم.`,
         'تعلّم أطفال 6–13: ذكاء ومهارة شهريًا.',
       ];
     case 'clinic':
