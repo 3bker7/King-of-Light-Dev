@@ -62,7 +62,7 @@ export function Toasts({
               <button
                 type="button"
                 onClick={() => onFocusToast?.(toast)}
-                className="flex-1 flex items-center gap-2 min-w-0 text-right hover:underline"
+                className="flex-1 flex min-h-11 items-center gap-2 min-w-0 text-right hover:underline"
               >
                 <MapPin className="w-4 h-4 shrink-0 text-[#14524A]" />
                 <span className="leading-snug break-words min-w-0 whitespace-pre-line">{toast.message}</span>

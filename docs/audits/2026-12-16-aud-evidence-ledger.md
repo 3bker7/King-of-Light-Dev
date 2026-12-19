@@ -2520,3 +2520,9 @@ buttons under 44px -> min-h-11. Guard v31155
 green. Build green V3.1155, manifest 422
 digest 4358591a. No economy/Firebase/public
 change. Retest owed.
+
+V3.1156 (toast nav touch): navigable toast button
+under 44px -> min-h-11. Guard v31156 2 fail before,
+4/4 after incl. 60 ticks; honest-text 36/36 green.
+Build green V3.1156, manifest 422 digest 183e1589.
+No economy/Firebase/public change. Retest owed.
