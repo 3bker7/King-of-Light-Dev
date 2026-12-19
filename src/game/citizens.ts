@@ -1115,7 +1115,11 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
     parentIds: c.parentIds ? ([c.parentIds[0], c.parentIds[1]] as [number, number]) : null,
     // V3.350: origin snapshot survives reconcile, whitelist-cleaned;
     // absent (pre-V3.350) stays empire, never becomes born_here.
-    origin: sanitizeCitizenOrigin(c.origin, { maxMonth: totalMonths }),
+    origin: sanitizeCitizenOrigin(c.origin, {
+      maxMonth: totalMonths,
+      expectedBirthMonth: c.birthMonth,
+      arrivedDay: c.arrivedDay ?? null,
+    }),
   }));
   let nextId = Math.max(
     input.nextCitizenId,
@@ -1226,9 +1230,15 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
         housingRequestMonth: totalMonths,
         marriedMonth: null,
         lastVisaMonth: Math.min(totalMonths, Math.trunc(arrival.lastVisaMonth)),
-        origin: sanitizeCitizenOrigin(arrival.origin, {
-          maxMonth: totalMonths,
-        }),
+        // V3.1052: a visa arrival was born elsewhere by definition —
+        // only a documented mother kingdom rides in; a born_here (or
+        // any non-documented) claim at this funnel lands empire.
+        origin: (() => {
+          const o = sanitizeCitizenOrigin(arrival.origin, {
+            maxMonth: totalMonths,
+          });
+          return o.kind === 'documented' ? o : { ...EMPIRE_ORIGIN };
+        })(),
       });
       newArrivalIds.add(id);
       cvsFiledCount += 1;
@@ -1650,6 +1660,8 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
         const origin = sanitizeCitizenOrigin(list[i].origin, {
           maxMonth: totalMonths,
           maxDay: stampDay,
+          expectedBirthMonth: list[i].birthMonth,
+          arrivedDay: stampDay,
         });
         list[i] = {
           ...list[i],
@@ -2141,6 +2153,13 @@ export function sanitizeCitizensOnHydrate(
       origin: sanitizeCitizenOrigin(raw.origin, {
         maxMonth: safeTotalMonths,
         maxDay: (safeTotalMonths + 1) * 31,
+        expectedBirthMonth: birthMonth,
+        arrivedDay:
+          typeof raw.arrivedDay === 'number' &&
+          Number.isFinite(raw.arrivedDay) &&
+          raw.arrivedDay >= 1
+            ? raw.arrivedDay
+            : null,
       }),
     });
   }

@@ -1963,3 +1963,20 @@ execution but read bare «ضرائب الأعمال» — now «ضريبة
 «ضرائب محتجزة» — now «ضريبة مرتبات محتجزة». Guard
 v31051 (6 fail before incl. version stamp, green after).
 No economy numbers changed, no Firebase publishing.
+
+V3.1052 (origin gate): born_here re-verified by execution — real
+birth records born_here at the citizen's own birth month and
+survives reconcile/reload unchanged; documented visa arrival keeps
+country/king/coords + real entry day; founders/local arrivals/
+legacy absent origin read «من الإمبراطورية» with nothing invented.
+Defects proven and fixed: the reconcile funnel accepted a visa
+arrival carrying born_here (landed «من مواليد مملكتنا» beside an
+arrival day), and forged save records (arrival-day contradiction,
+origin month != citizen birth month, future/fractional month) read
+born-here on card, registry counts and frozen death/departure
+records, with future months clamped into plausible records. Gate
+now: born_here only at the citizen's own integer birth month, not
+future, never beside an arrival day, visa funnel documented-only;
+forged collapses to empire, never rewritten retroactively. Guard
+v31050 (9 fail before incl. version stamp, green after 15/15).
+No economy numbers changed, no Firebase publishing.

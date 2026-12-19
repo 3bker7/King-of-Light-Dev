@@ -76,7 +76,11 @@ export function freezeDeceasedRecord(record: DeceasedRecord): DeceasedRecord {
   // V3.350: the origin snapshot freezes with the record.
   const frozenOrigin =
     record.origin !== undefined
-      ? Object.freeze(sanitizeCitizenOrigin(record.origin))
+      ? Object.freeze(
+          sanitizeCitizenOrigin(record.origin, {
+            expectedBirthMonth: record.birthMonth,
+          })
+        )
       : undefined;
   return Object.freeze({
     ...record,
@@ -385,7 +389,11 @@ export function sanitizeEternalRecordOnHydrate(
         // V3.350: origin re-validated on load; absent on older
         // records stays absent (empire when read), never invented.
         ...(rec.origin !== undefined
-          ? { origin: sanitizeCitizenOrigin(rec.origin) }
+          ? {
+              origin: sanitizeCitizenOrigin(rec.origin, {
+                expectedBirthMonth: birthMonth,
+              }),
+            }
           : {}),
       })
     );
@@ -879,6 +887,8 @@ export function processDeaths<S extends MortalityStateSlice>(
       // V3.350: his origin snapshot is frozen into the record.
       origin: sanitizeCitizenOrigin(citizen.origin, {
         maxMonth: totalMonths,
+        expectedBirthMonth: citizen.birthMonth,
+        arrivedDay: citizen.arrivedDay ?? null,
       }),
     });
 
@@ -1204,6 +1214,8 @@ export function buildDepartureRecord(
     // V3.350: his origin snapshot travels into the departure record.
     origin: sanitizeCitizenOrigin(citizen.origin, {
       maxMonth: totalMonths,
+      expectedBirthMonth: citizen.birthMonth,
+      arrivedDay: citizen.arrivedDay ?? null,
     }),
   };
 }
@@ -1330,7 +1342,11 @@ export function sanitizeDepartureRecordOnHydrate(
           : 0,
       wasMarried: rec.wasMarried === true,
       ...(rec.origin !== undefined
-        ? { origin: sanitizeCitizenOrigin(rec.origin) }
+        ? {
+            origin: sanitizeCitizenOrigin(rec.origin, {
+              expectedBirthMonth: Math.trunc(rec.birthMonth),
+            }),
+          }
         : {}),
     });
   }

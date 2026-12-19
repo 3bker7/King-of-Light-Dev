@@ -324,7 +324,10 @@ export function applyVisaDepartureLocally(
   // from this kingdom carries THIS kingdom as his documented origin
   // — only when her real name, king and coordinates are on record,
   // never invented defaults.
-  const priorOrigin = sanitizeCitizenOrigin(citizen.origin);
+  const priorOrigin = sanitizeCitizenOrigin(citizen.origin, {
+    expectedBirthMonth: citizen.birthMonth,
+    arrivedDay: citizen.arrivedDay ?? null,
+  });
   const senderOrigin: CitizenOrigin | undefined =
     priorOrigin.kind === 'documented'
       ? priorOrigin

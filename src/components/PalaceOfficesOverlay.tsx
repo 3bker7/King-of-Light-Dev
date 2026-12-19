@@ -1594,7 +1594,7 @@ export function PalaceOfficesOverlay({
                             {lastJobLabel ? ` · آخر عمل: ${lastJobLabel}` : ''}
                           </div>
                           <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
-                            {recordedOriginLineAr(rec.origin)}
+                            {recordedOriginLineAr(rec.origin, rec.birthMonth)}
                             {rec.deathDetailAr
                               ? ` · المرض: ${rec.deathDetailAr}`
                               : ''}
@@ -1769,7 +1769,7 @@ export function PalaceOfficesOverlay({
                               {lastJobLabel ? ` · آخر عمل: ${lastJobLabel}` : ''}
                             </div>
                             <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
-                              {recordedOriginLineAr(rec.origin)}
+                              {recordedOriginLineAr(rec.origin, rec.birthMonth)}
                             </div>
                           </div>
                         );

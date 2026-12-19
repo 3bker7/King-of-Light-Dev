@@ -48,12 +48,12 @@ check('overlay imports origin line helper',
   overlay.includes("recordedOriginLineAr") &&
   overlay.includes("from '../game/citizenOrigin'"));
 check('eternal record shows origin line',
-  overlay.includes('{recordedOriginLineAr(rec.origin)}'));
+  overlay.includes('{recordedOriginLineAr(rec.origin, rec.birthMonth)}'));
 check('eternal record shows disease detail when recorded',
   overlay.includes('rec.deathDetailAr') &&
   overlay.includes('· المرض: ${rec.deathDetailAr}'));
 check('departure record shows origin line',
-  (overlay.match(/recordedOriginLineAr\(rec\.origin\)/g) ?? []).length >= 2);
+  (overlay.match(/recordedOriginLineAr\(rec\.origin, rec\.birthMonth\)/g) ?? []).length >= 2);
 
 // One-minute simulation clean.
 const T = Date.UTC(2026, 11, 17, 12);

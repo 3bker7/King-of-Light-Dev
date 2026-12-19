@@ -194,6 +194,7 @@ export const CURATED = [
   'tests/v31048-land-arrival-investment-referral-face-test.ts',
   'tests/v31049-alliance-clothing-food-face-test.ts',
   'tests/v31051-saving-arrears-tax-minister-face-test.ts',
+  'tests/v31050-born-here-origin-gate-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

@@ -1,6 +1,6 @@
 {
- "version": "V3.1051",
- "digest": "91fe9437834b5444f8505f4969c836fd6b5683ee954d3ac474cdb257c70a9f51",
+ "version": "V3.1052",
+ "digest": "2ee4814aaf6cbd64a5d1b83b4de2c76db22f9c643d5d7e4b4c9f1faf63540e4f",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "28754d8780cdafecbd4b2e60f25484951dbdb38c10decbe489ae05501e412b81"
+   "sha256": "9dca88b25af8bd8c90849c245c203e56ad6ddc74a13bceeac7a669310cfd2894"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -788,11 +788,11 @@
   },
   {
    "path": "src/game/citizenOrigin.ts",
-   "sha256": "be717e8e161db03d5804d6dfbd5062c72d1e24751eef1b2e4a2817ef90a40297"
+   "sha256": "df401e8e48443b5f9cbfd8c1f00d25f072eac5d3f13f7971777b63faf2b82c29"
   },
   {
    "path": "src/game/citizens.ts",
-   "sha256": "7df9b85dc7a5bd35de6c8dfd28a7af2e14f64795994e6989b385a974c9a9dd1f"
+   "sha256": "3335c50f1ced88d51f86d7aaf1f7b23e4d66c847f2752365ea14e1827dae3e1d"
   },
   {
    "path": "src/game/claimRetry.ts",
@@ -1140,7 +1140,7 @@
   },
   {
    "path": "src/game/mortality.ts",
-   "sha256": "8436ed582b13f173760cf655ad52e5d1611c872b66ed3eb515ea93566dc5d5ab"
+   "sha256": "01f87daa5ccf7bd0f43c1869c080bce494d9fbf71f4d877032884aed3b386b9d"
   },
   {
    "path": "src/game/mosqueView.ts",
@@ -1444,11 +1444,11 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5489b5d7acd379e856014b02962825275fc3e8415344f3c30c0df1f66e8715a3"
+   "sha256": "d43f12dedc2a428b5b37bf09436a1a33d52092c1d1aaa17a2402acd739ccf239"
   },
   {
    "path": "src/game/visas.ts",
-   "sha256": "18a0626c6c8721333a167ceebdc77345f467f1d32646e5f8223082a2e24fb0bf"
+   "sha256": "79802c88dd9916796f4320587e15e001a80e1a12edebb7c1bd403979eae7d8c2"
   },
   {
    "path": "src/game/wageIndex.ts",

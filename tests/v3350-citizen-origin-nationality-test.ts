@@ -315,7 +315,10 @@ check(
 
 // 9. Registry origin categories sum exactly to the living.
 const mixed = [
-  citizen({ id: 701, origin: { kind: 'born_here', birthMonth: TM - 20 } }),
+  citizen({
+    id: 701, birthMonth: TM - 20,
+    origin: { kind: 'born_here', birthMonth: TM - 20 },
+  }),
   citizen({ id: 702, origin: documented }),
   citizen({ id: 703, origin: { kind: 'empire_unknown' } }),
   citizen({ id: 704 }),

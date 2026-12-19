@@ -43,22 +43,44 @@ function cleanCoord(raw: unknown): number | null {
  */
 export function sanitizeCitizenOrigin(
   raw: unknown,
-  opts?: { maxMonth?: number; maxDay?: number }
+  opts?: {
+    maxMonth?: number;
+    maxDay?: number;
+    /** V3.1052: the citizen/record's own birth month — a born_here
+     *  claim at any other month is forged, not a birth here. */
+    expectedBirthMonth?: number;
+    /** V3.1052: a recorded arrival day contradicts born_here. */
+    arrivedDay?: number | null;
+  }
 ): CitizenOrigin {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ...EMPIRE_ORIGIN };
   }
   const r = raw as Record<string, unknown>;
   if (r.kind === 'born_here') {
+    // V3.1052 born_here gate: only the real birth event writes this,
+    // at the citizen's own integer birth month, never in the future,
+    // and never beside an arrival day. Anything else is forged and
+    // collapses to empire — a future/mismatched month is rejected,
+    // never clamped into a plausible record (no retroactive rewrite).
     const bm = r.birthMonth;
-    if (typeof bm !== 'number' || !Number.isFinite(bm) || bm < 0) {
+    if (
+      typeof bm !== 'number' ||
+      !Number.isInteger(bm) ||
+      bm < 0 ||
+      (typeof opts?.maxMonth === 'number' &&
+        Number.isFinite(opts.maxMonth) &&
+        bm > Math.max(0, Math.trunc(opts.maxMonth))) ||
+      (typeof opts?.expectedBirthMonth === 'number' &&
+        Number.isFinite(opts.expectedBirthMonth) &&
+        bm !== Math.trunc(opts.expectedBirthMonth)) ||
+      (typeof opts?.arrivedDay === 'number' &&
+        Number.isFinite(opts.arrivedDay) &&
+        opts.arrivedDay >= 1)
+    ) {
       return { ...EMPIRE_ORIGIN };
     }
-    const cap =
-      typeof opts?.maxMonth === 'number' && Number.isFinite(opts.maxMonth)
-        ? Math.max(0, Math.trunc(opts.maxMonth))
-        : Math.trunc(bm);
-    return { kind: 'born_here', birthMonth: Math.min(cap, Math.trunc(bm)) };
+    return { kind: 'born_here', birthMonth: bm };
   }
   if (r.kind === 'documented') {
     const countryNameAr = cleanOriginName(r.countryNameAr);
@@ -101,11 +123,16 @@ export function sanitizeCitizenOrigin(
   return { ...EMPIRE_ORIGIN };
 }
 
-/** The origin a citizen actually carries; absent = empire_unknown. */
+/** The origin a citizen actually carries; absent = empire_unknown.
+ *  V3.1052: cross-checked against his own birth month and arrival
+ *  day, so a forged born_here never reaches any face or count. */
 export function citizenOriginOf(
-  citizen: Pick<Citizen, 'origin'>
+  citizen: Pick<Citizen, 'origin' | 'birthMonth' | 'arrivedDay'>
 ): CitizenOrigin {
-  return sanitizeCitizenOrigin(citizen.origin);
+  return sanitizeCitizenOrigin(citizen.origin, {
+    expectedBirthMonth: citizen.birthMonth,
+    arrivedDay: citizen.arrivedDay ?? null,
+  });
 }
 
 export interface CitizenOriginView {
@@ -116,7 +143,7 @@ export interface CitizenOriginView {
 
 /** Player wording for the citizen card — short, no technical terms. */
 export function citizenOriginView(
-  citizen: Pick<Citizen, 'origin'>
+  citizen: Pick<Citizen, 'origin' | 'birthMonth' | 'arrivedDay'>
 ): CitizenOriginView {
   const origin = citizenOriginOf(citizen);
   if (origin.kind === 'born_here') {
@@ -153,8 +180,13 @@ export function citizenOriginView(
  * face never showed it. Absent/forged collapses through the same
  * sanitizer to «من الإمبراطورية» — never invented.
  */
-export function recordedOriginLineAr(origin?: unknown): string {
-  const clean = sanitizeCitizenOrigin(origin);
+export function recordedOriginLineAr(
+  origin?: unknown,
+  birthMonth?: number
+): string {
+  const clean = sanitizeCitizenOrigin(origin, {
+    expectedBirthMonth: birthMonth,
+  });
   if (clean.kind === 'born_here') return 'أصله: من مواليد مملكتنا';
   if (clean.kind === 'documented') {
     return `أصله: ${clean.countryNameAr} · ملكها ${clean.kingNameAr} · ${clean.wx}، ${clean.wy}`;
@@ -172,7 +204,9 @@ export interface CitizenOriginCounts {
 
 /** Registry origin statistics; every living citizen counted once. */
 export function citizenOriginCounts(
-  citizens: ReadonlyArray<Pick<Citizen, 'origin'>>
+  citizens: ReadonlyArray<
+    Pick<Citizen, 'origin' | 'birthMonth' | 'arrivedDay'>
+  >
 ): CitizenOriginCounts {
   let bornHere = 0;
   let documented = 0;
