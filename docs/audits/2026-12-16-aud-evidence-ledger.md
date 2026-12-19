@@ -3483,3 +3483,9 @@ sell prices; staffed slot now required in price engine, trade
 execution, material routes and bourse/building faces. Guard
 v31317 4 FAIL before, 7/7 after incl. 60 ticks; honest-text
 green. No economy numbers/Firebase/public.
+
+V3.1318 hotel needs staff: an unstaffed hotel (3 workers) lodged
+families and emptied the camp; staffed units only now grant, count
+and keep lodging, and the card names its crew. Guard v31318
+4 FAIL before, 7/7 after incl. 60 ticks; honest-text green.
+No economy numbers/Firebase/public.

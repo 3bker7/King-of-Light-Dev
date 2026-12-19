@@ -8,7 +8,7 @@ import { runHousingOffice, housingCapacityView } from '../src/game/housingOffice
 import { getUnhousedQueueApplicantIds } from '../src/game/arrivalCamp';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.557', parseFloat(GAME_VERSION.slice(1)) >= 3.557, GAME_VERSION);
+ok('version >=V3.557', Number(GAME_VERSION.split('.')[1]) >= 557, GAME_VERSION);
 
 const base = createFreshGameState();
 const hotelCubeId = base.cubes[0].id;

@@ -264,7 +264,7 @@ function differenceFor(id: ThemeId): string | null {
     case 'hotel':
       return L(
         `البيت يؤوي ${HOUSE_CAPACITY} إقامة دائمة.`,
-        `الفندق يؤوي ${THEMES.hotel.shelters ?? 0} إقامة مؤقتة.`,
+        `الفندق يؤوي ${THEMES.hotel.shelters ?? 0} إقامة مؤقتة وهو شغال بطاقمه.`,
       );
     case 'mosque':
     case 'theater':

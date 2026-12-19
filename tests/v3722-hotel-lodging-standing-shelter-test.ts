@@ -12,7 +12,7 @@ import type { Citizen, Cube } from '../src/game/types';
 
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.722', parseFloat(GAME_VERSION.slice(1)) >= 3.722, GAME_VERSION);
+ok('version >=V3.722', Number(GAME_VERSION.split('.')[1]) >= 722, GAME_VERSION);
 
 const fresh = createFreshGameState(99);
 const template = fresh.citizens[0];
@@ -22,7 +22,7 @@ const hotelId = fresh.cubes[1].id;
 const mk = (over: Partial<Citizen>): Citizen => ({
   ...template, id: 401, birthMonth: TM - 30 * 12, householdId: 401,
   spouseId: null, parentIds: null,
-  jobCubeId: null, jobSlot: null, jobThemeId: null, employerId: null,
+  jobCubeId: null, jobSlot: null, jobThemeId: null, employerId: null, cvFiled: true,
   homeCubeId: null, hotelCubeId: null, housingRequestMonth: TM - 3,
   inCamp: true,
   attrs: { ...template.attrs, health: 90 },
@@ -36,8 +36,11 @@ const cubesWith = (a: Partial<Cube>): Cube[] =>
     if (i === 1) return { ...c, owner: 'player' as Cube['owner'], themeId: 'hotel' as Cube['themeId'], secondThemeId: null, degraded: false };
     return { ...c, themeId: null, secondThemeId: null, degraded: false };
   });
+const crew = [402, 403, 404, 405, 406, 407, 408, 409].map((id) => mk({
+  id, householdId: id, housingRequestMonth: null, inCamp: false, cvFiled: true,
+}));
 const lodged = (cit: Citizen, cubes: Cube[]) => {
-  const res = runHousingOffice([cit], cubes, TM, [], []);
+  const res = runHousingOffice([cit, ...crew], cubes, TM, [], []);
   const after = res.citizens.find((c) => c.id === 401)!;
   return { granted: res.hotelGranted, hotelCubeId: after.hotelCubeId ?? null, inCamp: after.inCamp };
 };

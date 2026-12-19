@@ -8,6 +8,7 @@ import {
 } from './citizens';
 import { addCitizenMemory } from './personality';
 import { workingCitizenIds } from './workerCounts';
+import { computeStaffing, makeSlotKey } from './production';
 import type { Citizen, Cube, OfficeFax, PoliceRecord } from './types';
 
 // V3.600: a degraded (stopped) house grants nobody new and is no
@@ -25,6 +26,25 @@ function standingHouseUnits(cubes: Cube[]) {
 // own id in the living set no longer excludes him.
 function hasLivingSpouse(c: Citizen, citizens: Citizen[]): boolean {
   return c.spouseId !== null && c.spouseId !== c.id && citizens.some((x) => x.id === c.spouseId);
+}
+
+
+// V3.1318: a hotel with no crew serves nobody — lodging grants,
+// resident counts and stale-lodging cleanup all read staffed hotel
+// units only, same law as the degraded hotel (V3.557).
+function staffedHotelUnits(cubes: Cube[], citizens: Citizen[]): Map<number, number> {
+  const staffedSlots = citizens.length > 0
+    ? computeStaffing(cubes, citizens.length, citizens).staffedSlots
+    : new Set<string>();
+  const units = new Map<number, number>();
+  for (const cube of cubes) {
+    if (cube.owner !== 'player' || cube.degraded) continue;
+    let count = 0;
+    if (cube.themeId === 'hotel' && staffedSlots.has(makeSlotKey(cube.id, 0))) count++;
+    if (cube.secondThemeId === 'hotel' && staffedSlots.has(makeSlotKey(cube.id, 1))) count++;
+    if (count) units.set(cube.id, count);
+  }
+  return units;
 }
 
 export interface HousingQueueItem {
@@ -272,6 +292,7 @@ export function housingCapacityView(
     standingUnitsByCube.set(unit.cubeId, (standingUnitsByCube.get(unit.cubeId) ?? 0) + 1);
   }
   const cubeById = new Map(cubes.map((cube) => [cube.id, cube]));
+  const staffedHotels = staffedHotelUnits(cubes, citizens);
   const degradedHouseUnits = units.filter(
     (unit) => cubeById.get(unit.cubeId)?.degraded
   ).length;
@@ -300,7 +321,7 @@ export function housingCapacityView(
         ? cubeById.get(citizen.hotelCubeId)
         : undefined;
       // V3.557: a degraded hotel is stopped — its residents are not roofed.
-      if (hotel?.owner === 'player' && !hotel.degraded && (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')) {
+      if (hotel?.owner === 'player' && staffedHotels.has(hotel.id)) {
         hotelResidents += 1;
       }
     }
@@ -485,6 +506,7 @@ export function runHousingOffice(
   // V3.730: only a standing house ends lodging (V3.704 law) — a
   // stale home id on a farm/foreign plot is roofless, so the
   // tenant V3.722 lodged is not evicted and re-lodged every pass.
+  const staffedHotels = staffedHotelUnits(cubes, next);
   for (const c of next) {
     if (c.hotelCubeId == null) continue;
     const hc = cubes[c.hotelCubeId];
@@ -492,7 +514,7 @@ export function runHousingOffice(
       ? cubes.find((x) => x.id === c.homeCubeId) : undefined;
     const housed = home?.owner === 'player' &&
       (home.themeId === 'house' || home.secondThemeId === 'house');
-    if (!hc || hc.owner !== 'player' || hc.degraded || (hc.themeId !== 'hotel' && hc.secondThemeId !== 'hotel') || housed) c.hotelCubeId = null;
+    if (!hc || !staffedHotels.has(hc.id) || housed) c.hotelCubeId = null;
   }
   let nextHouseholdId = getNextHouseholdId(next);
   let housingGranted = 0;
@@ -589,13 +611,8 @@ export function runHousingOffice(
   // keep their permanent-house request and queue place, and leave
   // the camp. A later house grant above clears hotelCubeId.
   {
-    const hotelUnitsByCube = new Map<number, number>();
-    for (const cube of cubes) {
-      // V3.557: a degraded hotel is stopped and lodges nobody new.
-      if (cube.owner !== 'player' || cube.degraded) continue;
-      const units = (cube.themeId === 'hotel' ? 1 : 0) + (cube.secondThemeId === 'hotel' ? 1 : 0);
-      if (units) hotelUnitsByCube.set(cube.id, units);
-    }
+    // V3.557/V3.1318: a degraded or unstaffed hotel lodges nobody new.
+    const hotelUnitsByCube = staffedHotelUnits(cubes, next);
     while (hotelUnitsByCube.size > 0) {
       const queue = getHousingQueue(next, totalMonths, cubes)
         .filter((item) => {

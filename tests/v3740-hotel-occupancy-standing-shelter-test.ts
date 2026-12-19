@@ -14,7 +14,7 @@ import type { Citizen, Cube } from '../src/game/types';
 
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.740', parseFloat(GAME_VERSION.slice(1)) >= 3.740, GAME_VERSION);
+ok('version >=V3.740', Number(GAME_VERSION.split('.')[1]) >= 740, GAME_VERSION);
 
 const fresh = createFreshGameState(99);
 const template = fresh.citizens[0];
@@ -30,7 +30,7 @@ const cubes: Cube[] = fresh.cubes.map((c, i) => ({
 const person = (id: number, over: Partial<Citizen> = {}): Citizen => ({
   ...template, id, birthMonth: TM - 360, householdId: id,
   spouseId: null, parentIds: null,
-  jobCubeId: null, jobSlot: null, jobThemeId: null, employerId: null,
+  jobCubeId: null, jobSlot: null, jobThemeId: null, employerId: null, cvFiled: true,
   homeCubeId: null, hotelCubeId: null, housingRequestMonth: null,
   inCamp: false, attrs: { ...template.attrs, health: 90 }, ...over,
 });
