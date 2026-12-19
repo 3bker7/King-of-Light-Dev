@@ -3250,3 +3250,10 @@ blue 0x2e9bff owned / yellow 0xffd23e buyable, bigger marks,
 both halves of empty plot marked (2 plots -> 4 marks probe),
 legend on banner. Guard v31262 5 FAIL before, 8/8 after incl.
 60 ticks. No economy/Firebase/public. Retest owed owner device.
+
+V3.1263 advisor one step, less talk: owner — advisor menu
+smarter/easier. Briefing opens with one first step + button to
+place/build, salary help one compact line, diagnosis/today/
+materials/offers/news/report boxes folded behind «باقي حال
+المملكة». Guard v31263 5 FAIL before, 7/7 after incl. 60 ticks.
+No economy/Firebase/public. Retest owed on owner device.

@@ -18,7 +18,7 @@ poor = gameReducer(poor, { type: 'SET_ADVISOR_HELP', enabled: true } as never);
 ok('cannot enable unpaid', poor.advisorHelp?.enabled !== true && poor.gold === 2);
 const overlay = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 ok('salary declared', overlay.includes('مرتب المستشار 5 ذهب'));
-ok('limits declared', overlay.includes('لا يبني ولا يصرف'));
+ok('limits declared', overlay.includes('ينبّه ويجهّز، لا يصرف'));
 ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1247, GAME_VERSION);
 let sim: any = createFreshGameState(7); const t0 = Date.now();
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK', now: t0 + i * 1000 } as never);

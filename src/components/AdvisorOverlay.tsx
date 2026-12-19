@@ -761,15 +761,15 @@ export function AdvisorOverlay({
             );
           })()}
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-xs">
-            <div className="font-extrabold text-[#2B2118]">مساعدة المستشار الذكية</div>
-            <div className="text-[#4F3F2B] font-bold">مرتب المستشار 5 ذهب كل شهر.</div>
-            <div className="text-[#4F3F2B] font-bold">بينبّهك ويجهّز البناء — لا يبني ولا يصرف.</div>
-            <div className="text-[#4F3F2B] font-bold">قراراتك المصيرية بتاعتك، وتقدر توقفه.</div>
+            <div className="text-[#4F3F2B] font-bold">مرتب المستشار 5 ذهب — ينبّه ويجهّز، لا يصرف.</div>
             <button type="button" onClick={() => onSetAdvisorHelp?.(!state.advisorHelp?.enabled)}
               className="w-full min-h-11 px-3 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black transition-colors">
               {state.advisorHelp?.enabled ? 'وقف مساعدة المستشار' : 'شغّل مساعدة المستشار'}
             </button>
           </div>
+          <details className="rounded-lg bg-[#F7EED8] border border-[#DFC996] px-2.5 py-1">
+            <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">باقي حال المملكة</summary>
+            <div className="space-y-3 pb-2">
           {(() => {
             const advisorView = advisorDiagnosisRouteFixView(state, isDeveloper);
             return (
@@ -1149,6 +1149,8 @@ export function AdvisorOverlay({
                 </>
               )}
             </div>
+            </div>
+          </details>
           )}
 
           {activeTab === 'briefing' && (
