@@ -34,7 +34,7 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
       >
         <div data-ui="stock-hero" className="game-hero flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header m-2 mb-0">
           <div className="flex items-center gap-2">
-            <span className="w-10 h-10 rounded-full bg-[#C9962E] flex items-center justify-center shrink-0"><WarehouseIcon className="w-5 h-5 text-white" /></span>
+            <span className="w-11 h-11 rounded-full bg-[#C9962E] flex items-center justify-center shrink-0"><WarehouseIcon className="w-5 h-5 text-white" /></span>
             <h2 className="text-base font-extrabold text-white">المخزون</h2>
             <span className="text-[11px] font-bold text-[#F2CA6B]">
               كل موارد المملكة وكمياتها الحقيقية
@@ -44,7 +44,7 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="relative w-10 h-10 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center shrink-0"
+            className="relative w-11 h-11 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" />
           </button>

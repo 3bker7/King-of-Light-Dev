@@ -1,6 +1,6 @@
 {
- "version": "V3.1135",
- "digest": "aa4eb6257df7e72f7c82b5507dfb7898f9a7272c165a8e08eb6595f71b6afd1b",
+ "version": "V3.1136",
+ "digest": "46c783614b47383b1739f1401e7d059461e193aef9f2217678661153e23fb0e3",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "d0b1170287e7cae26aba4cdac0b03490d8daf8780c4466e0d3e2be79b00cd5b8"
+   "sha256": "3e4d6ee2d97b5319f4216926916130d7f86ac1cf4062634540686ff3f567035f"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "9dfc7daef4c8be2d446d0506d461f3c902a2a08a30d2b08a9c8ecbe0613c9a0e"
+   "sha256": "0a53320579209b66209f4c145b590e54650e51cdc9cd5d58c048cac1d14f3264"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "78af07938d4702cc4ea4aeff06ff675d74b7cd38cb709f5fd872101396e1d5f7"
+   "sha256": "1b518e72eaf4c8103416e8019b743ca54cb73af2c114025aabf6075c9e0a4921"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -624,11 +624,11 @@
   },
   {
    "path": "src/components/SharesPanel.tsx",
-   "sha256": "dbf004d8ab3a1c32e2324031a6d4bc32d92a79c6e89bd44828182724d5c286a8"
+   "sha256": "8400a703f199259ca408afd81f8e0462abfa2c200d73a36ed5c24ca3edd6eaac"
   },
   {
    "path": "src/components/StockOverlay.tsx",
-   "sha256": "dc4a8ba6bab7bd2d2afb09a6a57e3447a3cf5b4c0aa302e500757fb359f0e95d"
+   "sha256": "da115e1403c13167b68cebf2ef9d11d615642bce6bb2a324beca54a255493443"
   },
   {
    "path": "src/components/Ticker.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cdde3836e52dc195dcb336ca110c55c08680be7ddbbbe857992e1e10906034f2"
+   "sha256": "2898c20b32987db36efca4c8a9b0a24e0baf5c34765867c4b600b228f253bcd6"
   },
   {
    "path": "src/game/visas.ts",

@@ -107,7 +107,7 @@ export function SharesPanel({
             type="button"
             aria-label="ما هذا؟"
             onClick={() => setHelpOpen((v) => !v)}
-            className="w-10 h-10 rounded-full shrink-0 border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
+            className="w-11 h-11 rounded-full shrink-0 border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
           >
             ؟
           </button>
