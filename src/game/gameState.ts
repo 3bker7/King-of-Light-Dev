@@ -2721,6 +2721,7 @@ type GameActionBase =
   | { type: 'SET_TAX_POLICY'; mode: TaxPolicyMode; percent: number }
   // Tier 4 wage system: the king's cadence choice (3-month lock).
   | { type: 'SET_SALARY_SYSTEM'; mode: SalarySystemMode }
+  | { type: 'SET_ADVISOR_HELP'; enabled: boolean }
   // Tier 4 wage floor: the royal minimum-wage decree (raise-only,
   // never below MINIMUM_WAGE_DECREE_MIN once issued).
   | { type: 'SET_MINIMUM_WAGE'; amount: number }
@@ -2985,6 +2986,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
   }
   let next = withEventRegistration(state, gameReducerInner(start, action));
+  if (action.type === 'TICK' && next.advisorHelp?.enabled && next.advisorHelp.paidMonth < next.totalMonths) {
+    next = next.gold >= 5
+      ? { ...next, gold: next.gold - 5, advisorHelp: { enabled: true, paidMonth: next.totalMonths },
+          toasts: appendToasts(next.toasts, [createToast('اتخصم مرتب المستشار 5 ذهب.', 'success')]) }
+      : { ...next, advisorHelp: { enabled: false, paidMonth: next.advisorHelp.paidMonth },
+          toasts: appendToasts(next.toasts, [createToast('المستشار وقف — الخزينة مش مكفية مرتبه.', 'warning')]) };
+  }
   if (next !== state) {
     const month = state.totalMonths;
     const burden = (p: TaxPolicy) => p.mode === 'take' ? p.percent : p.mode === 'grant' ? -p.percent : 0;
@@ -6580,6 +6588,23 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       return evaluateObjectivesAndProgression(updated);
     }
 
+    case 'SET_ADVISOR_HELP': {
+      // V3.1247 (احمد): paid smart advisor — 5 gold/month from the
+      // treasury, declared, stoppable, no hidden spend. Auto-help
+      // only surfaces the real first step; never builds/spends/claims.
+      if (!action.enabled) {
+        return { ...state, advisorHelp: { enabled: false, paidMonth: state.advisorHelp?.paidMonth ?? -1 } };
+      }
+      if (state.advisorHelp?.enabled) return state;
+      if (state.gold < 5) {
+        return { ...state, toasts: appendToasts(state.toasts, [createToast('الخزينة مش مكفية مرتب المستشار — 5 ذهب.', 'warning')]) };
+      }
+      return {
+        ...state, gold: state.gold - 5,
+        advisorHelp: { enabled: true, paidMonth: state.totalMonths },
+        toasts: appendToasts(state.toasts, [createToast('المستشار اشتغل — اتخصم مرتبه 5 ذهب.', 'success')]),
+      };
+    }
     case 'SET_SALARY_SYSTEM': {
       // Wage system (board repair V1): the king picks the cadence.
       // - The FIRST choice (from the advisor's card at the first

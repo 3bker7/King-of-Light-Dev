@@ -4698,7 +4698,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           step from its real shortage, one tap to the remedy. It
           vanishes when acted on/closed, when the shortage is fixed
           (derived, never stored), and never shows to older kingdoms. */}
-      {entered && isFirstMonthKingdom(state) && (() => {
+      {entered && (isFirstMonthKingdom(state) || state.advisorHelp?.enabled) && (() => {
         const step = deriveFirstStep(state, playerLevel);
         if (step.id === dismissedFirstStepId) return null;
         return (
@@ -5408,6 +5408,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onSetFaxStatus={(faxId, status) =>
             dispatch({ type: 'SET_FAX_STATUS', faxId, status })
           }
+          onSetAdvisorHelp={(enabled) => dispatch({ type: 'SET_ADVISOR_HELP', enabled })}
           onSetSalarySystem={(mode) =>
             dispatch({ type: 'SET_SALARY_SYSTEM', mode })
           }

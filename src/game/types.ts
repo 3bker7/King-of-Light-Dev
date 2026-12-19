@@ -3364,6 +3364,8 @@ export interface PersistedSaveData {
   lastPayroll?: PayrollRecord | null;
   // Tier 4 wage system (optional for pre-Tier-4 saves).
   salarySystem?: SalarySystemState;
+  /** V3.1247 paid smart advisor: salary month stamp. */
+  advisorHelp?: { enabled: boolean; paidMonth: number };
   // S1 — King's Currency (optional for pre-S1 saves).
   kingsCoin?: KingsCoinState;
   openGoals?: import('./openGoals').OpenGoalsState;

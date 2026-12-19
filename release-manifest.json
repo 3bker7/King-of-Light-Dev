@@ -1,6 +1,6 @@
 {
  "version": "V3.1247",
- "digest": "451f98e687e8401d435ddcf9c74a6b4efcce4fd6aaf9c6c9acfe2d5916c9bd2c",
+ "digest": "0ff1d70ed90b7f291c6c325f6c5e3993d5088b7dff25c248939f929d84b0179d",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "84b5f14ed5fcd4bd745f3fca35edd99226dd1a2318b2492617071280f8e45287"
+   "sha256": "5c9ca8307a4496194fb468205b273c77084f3718e76dcc4e558c9f07f0526cd1"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "8eda1bfedfe9f5f5f59b6adfd138b54c6feab00c9a9e0dc65c812c52a849a626"
+   "sha256": "8863611ec1322dcd2374a95a1dc059534394ddf7ae563a02dd64fbadc48a92dd"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -916,7 +916,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "6451984d1d8aad0630c2c1e01038279114038219284341e8e67cfb2f496e3132"
+   "sha256": "1d8dc8d475e2440889be0cd53df0d508ef97479aed2457a9e8a435b91cc8ab27"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/types.ts",
-   "sha256": "8b4de083c351b24f611e47a6dc2ca380cdfe6deb214e2fae042faa56612ec596"
+   "sha256": "dcde1a1f5ba8be832e2a1ed7229a4b52e1e35093ab4ddbc19a0edd43a8f9c780"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1628,7 +1628,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "e3fa3518b84119db4c28f0570b5c3b9e49e8d810fa17bbd2f7fd7359eb1c6664"
+   "sha256": "ef35a640f4a0f3f73cbe5cec424c1151101826c4d76d6f8b961b580aee4b8f19"
   },
   {
    "path": "src/world3d/placementCamera.ts",
@@ -1672,7 +1672,7 @@
   },
   {
    "path": "src/world3d/transportVisuals.ts",
-   "sha256": "8f1957974c2e033bce464c55c050be38c7403cf4979502b91856ca05a6b79621"
+   "sha256": "a158e7d8dcd7245711069098c238c0b4a2e696aa95e5899437de5639ddc9af89"
   },
   {
    "path": "src/world3d/visualRng.ts",

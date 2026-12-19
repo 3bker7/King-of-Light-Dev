@@ -97,6 +97,7 @@ interface AdvisorOverlayProps {
   // dispatched to the game reducer (optional so other hosts of this
   // overlay keep working read-only).
   onSetSalarySystem?: (mode: SalarySystemMode) => void;
+  onSetAdvisorHelp?: (enabled: boolean) => void;
   onSetMinimumWage?: (amount: number) => void;
   // V3.55: investment/land requests decided here by the king —
   // approve pays the grant ask from the treasury and starts the
@@ -445,6 +446,7 @@ export function AdvisorOverlay({
   onMarkAllFaxesRead,
   onClose,
   onSetSalarySystem,
+  onSetAdvisorHelp,
   onSetMinimumWage,
   onMarkDailyBriefingsRead,
   onResolveLandRequest,
@@ -758,6 +760,16 @@ export function AdvisorOverlay({
               </div>
             );
           })()}
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-xs">
+            <div className="font-extrabold text-[#2B2118]">مساعدة المستشار الذكية</div>
+            <div className="text-[#4F3F2B] font-bold">مرتب المستشار 5 ذهب كل شهر.</div>
+            <div className="text-[#4F3F2B] font-bold">بينبّهك ويجهّز البناء — لا يبني ولا يصرف.</div>
+            <div className="text-[#4F3F2B] font-bold">قراراتك المصيرية بتاعتك، وتقدر توقفه.</div>
+            <button type="button" onClick={() => onSetAdvisorHelp?.(!state.advisorHelp?.enabled)}
+              className="w-full min-h-11 px-3 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black transition-colors">
+              {state.advisorHelp?.enabled ? 'وقف مساعدة المستشار' : 'شغّل مساعدة المستشار'}
+            </button>
+          </div>
           {(() => {
             const advisorView = advisorDiagnosisRouteFixView(state, isDeveloper);
             return (
