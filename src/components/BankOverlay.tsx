@@ -278,7 +278,7 @@ export function BankOverlay({
                   </span>
                   {/* Warning Pips for Missed Count */}
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold text-[#8E2A1F]">
+                    <span className="text-[11px] font-bold text-[#8E2A1F]">
                       أقساط فاتت ({activeLoan.missedCount}):
                     </span>
                     <div className="flex items-center gap-1">
@@ -345,7 +345,7 @@ export function BankOverlay({
                       return (
                         <span
                           key={cid}
-                          className="px-2 py-0.5 rounded-md bg-[#EAE0C5] text-[10px] font-bold text-[#2B2118] tabular-nums-latin"
+                          className="px-2 py-0.5 rounded-md bg-[#EAE0C5] text-[11px] font-bold text-[#2B2118] tabular-nums-latin"
                         >
                           {cube ? STRINGS.inspector.cubeTitle(cube.row, cube.col) : 'أرض'} (بعد {dist} عن القصر)
                         </span>
@@ -369,7 +369,7 @@ export function BankOverlay({
                         <span>ادفع الكل دلوقتي ({rem} ذهب)</span>
                       </button>
                       {state.gold < rem && (
-                        <p className="text-[10px] font-bold text-[#A83629] text-center mt-1">
+                        <p className="text-[11px] font-bold text-[#A83629] text-center mt-1">
                           ناقصك {rem - state.gold} ذهب عشان تدفع الكل
                         </p>
                       )}
@@ -491,7 +491,7 @@ export function BankOverlay({
                     <span className="font-black text-[#2B2118] tabular-nums-latin">
                       {previewRepayable} ذهب
                     </span>
-                    <span className="text-[10px] text-[#8A5F12] mr-1">
+                    <span className="text-[11px] text-[#8A5F12] mr-1">
                       (أصل القرض بس)
                     </span>
                   </div>

@@ -2602,3 +2602,10 @@ notes were 10px -> 11px. Guard v31167 6 fail
 before, 7/7 after incl. 60 ticks; honest-text green.
 Build green V3.1167, manifest 422 digest 7d80c516.
 No economy/Firebase/public change. Retest owed.
+
+V3.1168 (bank loan labels): missed-installment
+label, collateral chips, shortfall and principal
+notes were 10px -> 11px. Guard v31168 5 fail
+before, 7/7 after incl. 60 ticks; honest-text green.
+Build green V3.1168, manifest 422 digest bdbfa87e.
+No economy/Firebase/public change. Retest owed.
