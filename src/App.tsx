@@ -1508,7 +1508,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     dispatch({
       type: 'APPLY_CLOUD_SAVE',
       save: result.restored,
-      toastMessage: 'حُسبت غيبتك بوقت مؤكد من بره',
+      toastMessage: 'اتحسبت غيبتك بالوقت الصح',
     });
     if (result.awayReport) setAwayReport(result.awayReport);
     saveGameToStorage(hydrateGameState(result.restored));
@@ -1575,7 +1575,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 ? {
                     ...gate.report.absence,
                     declarationAr:
-                      'تعذّر حفظ قرارك على هذا الجهاز،\nفلم يُسجَّل التنازل بعد. حرّر مساحة أو أعد المحاولة،\nأو أعد محاولة الاتصال.',
+                      'ما قدرناش نحفظ قرارك.\nلسه ما اتسجلش.\nفضّي مساحة وجرّب تاني.',
                   }
                 : gate.report.absence,
             }
@@ -1598,8 +1598,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               ...gate.report.absence,
               declarationAr:
                 trustedNow !== null
-                  ? 'دخلت دون احتساب الغيبة بقرارك،\nولن تُحتسب هذه المدة لاحقاً.\nثُبّتت نقطة الوقت المؤكد من الآن،\nوأي غيبة بعدها تُحسب منها.'
-                  : 'دخلت دون احتساب الغيبة بقرارك،\nولن تُحتسب هذه المدة لاحقاً.\nأول وقت مؤكد عند عودة الاتصال نقطة البداية،\nدون حساب ما قبلها.',
+                  ? 'دخلت من غير ما تتحسب غيبتك.\nالمدة دي مش هتتحسب بعدين.\nالغيبة الجاية تتحسب من دلوقتي.'
+                  : 'دخلت من غير ما تتحسب غيبتك.\nالمدة دي مش هتتحسب بعدين.\nالغيبة الجاية تتحسب من رجوع النت.',
             }
           : gate.report.absence,
       });
@@ -5601,14 +5601,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {absenceGate && absenceGate.status === 'untrusted' && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" dir="rtl">
           <div className="w-full max-w-md rounded-2xl border border-amber-300/40 bg-[#10251f] p-5 text-amber-50 shadow-2xl">
-            <h2 className="text-lg font-bold">التحقق من زمن الغيبة</h2>
+            <h2 className="text-lg font-bold">غيبتك لسه ما اتحسبتش</h2>
             <p className="mt-3 text-sm leading-7 whitespace-pre-line">
               {absenceGate.report?.absence?.declarationAr ??
-                'الوقت مش مؤكد الآن، ولم تُحتسب أي غيبة.'}
+                'ما قدرناش نحسب غيبتك دلوقتي.'}
             </p>
             <p className="mt-2 text-xs leading-6 text-amber-100/80 whitespace-pre-line">
               {absenceGate.report?.absence?.limitsAr ??
-                'الحد الأقصى المحسوب 90 يوم مملكة، والإنتاج يعمل طوال المدة المحسوبة.'}
+                'أقصى غياب يتحسب: 90 يوم مملكة.'}
             </p>
             <div className="mt-5 flex flex-col gap-2">
               <button
@@ -5616,21 +5616,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 onClick={handleAbsenceRetry}
                 className="rounded-xl bg-amber-400 px-4 py-3 font-bold text-[#10251f] disabled:opacity-50"
               >
-                إعادة محاولة الاتصال
+                حاول تاني بالنت
               </button>
               <button
                 type="button"
                 onClick={handleAbsenceForfeit}
                 className="rounded-xl border border-amber-200/40 px-4 py-3 font-bold text-amber-50"
               >
-                الدخول دون احتساب الغيبة
+                ادخل من غير حساب الغيبة
               </button>
               <p className="text-xs leading-6 text-amber-100/80">
-                إعادة المحاولة ما بتحسبش حاجة لحد ما يوصل<br />
-                وقت مؤكد من بره. والدخول بلا احتساب تنازل نهائي<br />
-                عن المدة دي: مش هتتسوّى لاحقًا حتى لو<br />
-                رجع الاتصال، وأي غيبة بعدها تتحسب من نقطة<br />
-                نقطة وقت مؤكدة جديدة.
+                إعادة المحاولة ما بتحسبش حاجة لوحدها.<br />
+                والدخول من غير حساب نهائي للمدة دي.
               </p>
             </div>
           </div>

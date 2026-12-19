@@ -2481,3 +2481,13 @@ label were under 44px touch height -> min-h-11
 6/6 after incl. 60 ticks; honest-text green.
 Build green V3.1150, manifest 422 digest ac47039d.
 No economy/Firebase/public change. Retest owed.
+
+V3.1151 (absence gate plain face): gate title/declaration/
+limits/footnote and absence toasts were a technical wall
+(«وقت مؤكد من بره/تنازل/تسوية»); now plain short lines
+under 12 words saying only what happened and the choice.
+Logic untouched. Guard v31151 11 fail before, 21/21 after
+incl. 60 ticks; v3279 pins updated 21/21, v3857 31/31,
+honest-text 36/36. Build green V3.1151, manifest 422
+digest c472dfe2. No economy/Firebase/public change.
+Retest owed.

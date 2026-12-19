@@ -115,7 +115,7 @@ check('first trusted sample becomes the new anchor',
   anchoredAgain.restored.trustedSavedAt === T0 + 72 * HOUR
   && anchoredAgain.restored.absenceForfeitPendingAnchor === undefined);
 check('anchor declaration says waived window will not be counted',
-  (anchoredAgain.awayReport?.absence?.declarationAr ?? '').includes('لن تُحتسب'));
+  (anchoredAgain.awayReport?.absence?.declarationAr ?? '').includes('مش هتتحسب بعدين'));
 
 // Absence after that new anchor is legitimate and still settles.
 const later = simulateOfflineProgress(
@@ -201,7 +201,7 @@ check('App dispatches forfeit action',
 check('App persists forfeit before closing gate',
   app.includes('if (!saveGameToStorage(forfeitedState))'));
 check('App declaration names first trusted anchor honestly',
-  app.includes('أول وقت مؤكد'));
+  app.includes('الغيبة الجاية تتحسب من رجوع النت'));
 
 console.log(`\n${pass}/${pass + fail} passed`);
 if (fail > 0) process.exit(1);
