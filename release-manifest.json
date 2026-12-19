@@ -1,6 +1,6 @@
 {
- "version": "V3.1253",
- "digest": "c4236b906921dc9024fe6f60355dede4845b44314891447dab308b1b0d67b2a8",
+ "version": "V3.1254",
+ "digest": "49589b31734daf0be3b9b5e7ce17d5d6559c18e87524534ae4989169a335eb39",
  "files": [
   {
    "path": "index.html",
@@ -640,7 +640,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "e3779d7083db4cb266010fdc3b23e2c19292ca9734ef2b4690326d1f13a1c2d0"
+   "sha256": "f14ee68039d8a94d1db927dc3a8459e49d7de1559cbbf4de5339a3b142dd8b49"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -940,7 +940,7 @@
   },
   {
    "path": "src/game/health.ts",
-   "sha256": "6d81d5a0a721059a202649abf242852b456175083ef398a2f5f427fb2c9dc845"
+   "sha256": "bb4120087b8e6f560e75c6db3cfed8a7c3d89063c97bcacb3a53c8cf50299827"
   },
   {
    "path": "src/game/hotelView.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1ec60df92a11e7809a3cf1d34fdd523f5361c4c51da5ff8a20dfce68ef348ee2"
+   "sha256": "ef3020ce8d114a1bb77e971c410fe67f1aa7ef58db264c1da01f88c8e14c4d76"
   },
   {
    "path": "src/game/visas.ts",
@@ -1680,7 +1680,7 @@
   },
   {
    "path": "src/world3d/transportVisuals.ts",
-   "sha256": "a158e7d8dcd7245711069098c238c0b4a2e696aa95e5899437de5639ddc9af89"
+   "sha256": "8f1957974c2e033bce464c55c050be38c7403cf4979502b91856ca05a6b79621"
   },
   {
    "path": "src/world3d/visualRng.ts",

@@ -394,6 +394,7 @@ export const CURATED = [
   'tests/v31250-side-menu-clock-comfort-test.ts',
   'tests/v31251-night-gait-map-realism-test.ts',
   'tests/v31253-map-realism-test.ts',
+  'tests/v31254-small-menu-header-settings-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31248-action-animation-test.ts',
   'tests/v31246-gait-turn-blend-test.ts',

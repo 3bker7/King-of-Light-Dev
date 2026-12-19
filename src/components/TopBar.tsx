@@ -424,7 +424,7 @@ export function TopBar({
         : 'text-[#F27A6E]';
 
   const chipCls =
-    'game-chip flex items-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[3px] max-sm:portrait:px-1.5 max-sm:portrait:min-h-[32px]';
+    'game-chip flex items-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[3px] max-sm:portrait:px-1.5 max-sm:portrait:min-h-[28px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
@@ -662,7 +662,7 @@ export function TopBar({
               ? 'إخفاء القائمة'
               : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${sideMenuBadge}` : ''}`
           }
-          className="2xl:hidden flex items-center gap-1.5 min-h-11 px-3 max-sm:portrait:px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="2xl:hidden relative flex items-center gap-1.5 min-h-11 px-3 max-sm:portrait:min-h-9 max-sm:portrait:px-2 max-sm:portrait:gap-1 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[4px] rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Menu className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           {sideMenuOpen ? (
@@ -670,16 +670,10 @@ export function TopBar({
           ) : (
             <>
               <span>القائمة</span>
-              <span className="text-sm font-black tabular-nums-latin text-[#A7D8CE]">{clockText}</span>
+              <span className="text-xs font-black tabular-nums-latin text-[#A7D8CE]">{clockText}</span>
               <span className="tabular-nums-latin text-[#F2CA6B]">
                 {timeSpeed === 0 ? 'متوقف' : `${timeSpeed}×`}
               </span>
-              {qualityMode && (
-                <span className="flex items-center gap-0.5 tabular-nums-latin text-[#A7D8CE]">
-                  <Gauge className="w-3.5 h-3.5" aria-hidden="true" />
-                  {isDeveloper && typeof fps === 'number' ? fps : fpsBandLabel(fps)}
-                </span>
-              )}
               {sideMenuBadge > 0 && (
                 <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin leading-tight">
                   {sideMenuBadge}
@@ -1166,23 +1160,26 @@ export function TopBar({
         onPointerDown={onHeaderDragStart} onPointerMove={onHeaderDragMove}
         onPointerUp={onHeaderDragEnd} onPointerCancel={onHeaderDragEnd}
         onDoubleClick={() => { setHeaderOffsetY(0); try { localStorage.setItem(HEADER_OFFSET_KEY, '0'); } catch { /* best-effort */ } }}
-        className="header-fold-btn min-h-11 min-w-11 shrink-0 px-1.5 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-xs font-extrabold cursor-grab touch-none select-none">⠿</button>
+        className="header-fold-btn max-sm:portrait:hidden min-h-11 min-w-11 shrink-0 px-1.5 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-xs font-extrabold cursor-grab touch-none select-none">⠿</button>
       <button type="button" onClick={() => setHeaderFolded((v) => !v)}
         aria-expanded={!headerFolded}
-        className="header-fold-btn min-h-11 min-w-11 shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap">
-        {headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}
+        aria-label={headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}
+        className="header-fold-btn relative min-h-9 min-w-9 sm:min-h-11 sm:min-w-11 shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap after:absolute after:-inset-y-[4px] after:inset-x-0 sm:after:hidden">
+        <span aria-hidden="true" className="sm:hidden">{headerFolded ? '▾' : '▴'}</span>
+        <span className="max-sm:portrait:hidden">{headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}</span>
       </button>
       {/* Settings Trigger — the settings entry: sound, profile editing
           (تغيير البيانات), account + sign-out, golden save, new game. */}
       <button
         type="button"
+        data-ui="header-settings"
         onClick={onOpenSettings}
         aria-label={STRINGS.settingsButton}
         title={STRINGS.settingsButton}
-        className="hidden 2xl:flex min-h-11 min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-x-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
+        className="flex min-h-9 min-w-9 sm:min-h-11 sm:min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-y-[4px] after:inset-x-0 sm:after:hidden rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
       >
-        <Settings className="w-4 h-4 max-sm:portrait:hidden" />
-        <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap">ضبط</span>
+        <Settings className="w-4 h-4 text-[#F2CA6B]" />
+        <span className="text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">إعدادات</span>
       </button>
     </header>
 

@@ -3181,3 +3181,10 @@ grid lines); dune/plateau soft cap tightened and seabed/beach
 slopes gentler — max height step 0.449 -> <0.4 per 0.5u.
 Guard v31253 6 FAIL before, 7/7 after incl. 60 ticks;
 honest-text green. No economy/Firebase/public. Retest owed.
+
+V3.1254 (owner phone screenshot): menu pill smaller on portrait
+(36px visual, 44px hit, FPS band leaves pill), header compact
+(chips 28px, fold icon-only, drag hidden portrait), settings
+gear in header at every width. Guard v31254 10 FAIL before,
+11/11 after incl. 60 ticks. No economy/Firebase/public.
+Retest owed on owner device.
