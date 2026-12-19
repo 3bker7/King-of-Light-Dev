@@ -180,6 +180,7 @@ export const CURATED = [
   'tests/v31034-designs-store-error-boundary-test.ts',
   'tests/v31035-loan-bourse-grandmarket-bakery-face-test.ts',
   'tests/v31036-land-natural-reserved-plan-total-face-test.ts',
+  'tests/v31037-alliance-goal-clothing-food-face-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

@@ -566,7 +566,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     'مش عملة قابلة للصرف دلوقتي.',
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500.`,
     'استثمار 500 يجهّز عملتين، و2000 يجهّز ماسة.',
-    'تحالف أكثر من 3 مرة = 3 ماس.',
+    'تحالف أكثر من 3: 3 ماس عند تأكيده.',
     s.allianceClaimed ? 'التحالف: تم.' : 'لا يُحسب من السفارات الثنائية بعد.',
     ...(s.allianceClaimed ? [] : ['مفيش سجل تحالف جماعي مؤكد.']),
   ];
@@ -1031,7 +1031,7 @@ export function openGoalCards(
     card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر آخر الشهر · الدخول مسجل على جهازك'),
     card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري — يتصفّر ويضيع آخر الشهر'),
     card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي — لا يتصفّر ولا يضيع، مرة واحدة'),
-    { ...card('alliance-once', 'challenge', 'انضم لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
+    { ...card('alliance-once', 'challenge', 'تحالف أكثر من 3 — لسه مش محسوب', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
       id: 'alliance', natureAr: 'اجتماعي منتظر تأكيد — لا يُحسب من السفارات الثنائية', claimed: s.allianceClaimed,
       ready: !s.allianceClaimed && s.ready.includes('alliance'),
       claimIds: !s.allianceClaimed && s.ready.includes('alliance') ? ['alliance'] : [],

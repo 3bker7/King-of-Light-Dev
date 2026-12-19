@@ -1734,3 +1734,16 @@ not-stock/no-dated-arrival limit; Inspector investment
 request card showed plan total bare. Guard v31036 (5 fail
 before incl. version stamp, green after 18/18). No economy
 numbers changed, no Firebase publishing.
+
+V3.1037 (AUD-11): alliance/clothing + citizen-food claims
+verified by execution — embassies bilateral only, no
+collective alliance or shared defence; clothing purchase
+monthly, no instant button, wear only on the worn item,
+wardrobe spare unworn; rich pantry never raided for a poor
+family (10->9 own stock, poor got nothing), no individual
+meal record or calories. Face defects fixed: alliance
+challenge card title ordered joining a collective alliance
+that does not exist; monthly-rewards alliance line was a
+bare equation with no confirmation limit. Guard v31037
+(3 fail before incl. version stamp, green after 11/11).
+No economy numbers changed, no Firebase publishing.
