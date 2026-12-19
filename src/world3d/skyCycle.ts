@@ -18,6 +18,13 @@ export interface SkySample {
   moonOpacity: number; // 0 by day, 0.95 at night
   moonProgress: number; // 0 at 18:00, 0.5 at 00:00, 1 at 06:00
   isNight: boolean;
+  /** V3.1076 unlit-surface night tints (owner phone 21:07 read as
+   *  daylight): terrain/basic/water are MeshBasicMaterial, so the
+   *  lit-light floors never darkened them; tinting only to
+   *  0.60/0.65 left night bright. One source here, engine consumes. */
+  terrainTint: number; // 1 by day, 0.38 full night
+  basicTint: number; // 1 by day, 0.45 full night (bodies/people)
+  waterTint: number; // 1 by day, 0.40 full night
   /** V3.1058 ONE visible lighting phase: entry icon/palette, sky
    *  and lamps all derive from this sample — no second boundary
    *  table. Citizen work schedules keep their own clock law. */
@@ -228,6 +235,9 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     moonOpacity: darkness * 0.95,
     moonProgress,
     isNight,
+    terrainTint: 1 - darkness * 0.62,
+    basicTint: 1 - darkness * 0.55,
+    waterTint: 1 - darkness * 0.6,
     phase,
   };
 }

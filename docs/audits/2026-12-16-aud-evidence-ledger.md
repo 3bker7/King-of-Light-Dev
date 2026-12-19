@@ -2074,3 +2074,16 @@ v31075 before (4/8). Press promise is now ready-only; 100%
 without ready says the reward is not ready yet. Guard 8/8
 after, invariant checked across all cards. Grant/claim logic
 unchanged, no economy numbers, no Firebase, public untouched.
+
+V3.1076 (night darkness + frame cost, owner phone 2026-12-19
+13:17): clock 21:07 read as daylight and game felt slow.
+evaluateSkyState was correct (darkness=1, lamp pools lit in the
+screenshot); root was unlit MeshBasicMaterial surfaces (terrain,
+touch bodies) tinted only 0.60/0.65 at full night. Sky sample now
+owns terrain/basic/water tints (0.38/0.45/0.40 night, 1 noon);
+lamp-visibility floors and noon anchors untouched. Perf: badge
+scale loop hoisted out of per-building loop (B*A -> A ops/frame);
+basic-material re-tint only when darkness/material count moves.
+Guard v31076 (four phases 12:00/18:26/21:07/05:30 sync) failed
+before, green after. No economy numbers, no Firebase, public
+untouched. Owner device re-proof owed.

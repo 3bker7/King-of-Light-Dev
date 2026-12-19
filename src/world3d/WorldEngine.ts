@@ -624,6 +624,8 @@ export class WorldEngine {
   private baseSunIntensity = 1.35;
   private baseHemiIntensity = 1.05;
   private currentLampGlow = 0;
+  private lastTintDarkness = -1;
+  private lastTintMatCount = -1;
 
   private readonly brickTexture: THREE.CanvasTexture;
   private readonly naturalGroundTexture: THREE.Texture;
@@ -1461,27 +1463,37 @@ export class WorldEngine {
     const decalTint = 0.92 - sky.darkness * 0.38;
     this.buildingLib.materials.packedEarth.color.setRGB(decalTint, decalTint, decalTint);
     this.buildingLib.materials.blobShadow.opacity = 0.72 - sky.darkness * 0.27;
-    // Touch basic body materials ignore lights by design (guaranteed
-    // visible); tint them by darkness so colours stay natural:
-    // full colour by day, ~55% at full night, never self-glowing.
-    const basicTint = 1 - sky.darkness * 0.35; // V3.1058 touch bodies readable at night (0.65), lamp pool/halo carry the warm light
-    for (const entry of this.buildingLib.basicBodyMaterials) {
-      entry.mat.color.copy(entry.base).multiplyScalar(basicTint);
+    // V3.1076: unlit basic surfaces carry the visible night. Owner
+    // phone 21:07 read as daylight because these tints stopped at
+    // 0.60/0.65; the sky sample now owns deeper tints (terrain
+    // 0.38, bodies 0.45, water 0.40 at full night) while lamp
+    // pools/halos carry the warm light. Re-tint loops run only
+    // when darkness actually moved (constant all day / all night).
+    const tintMatCount =
+      this.buildingLib.basicBodyMaterials.length +
+      this.peopleAgents.basicPeopleMaterials.length;
+    if (
+      Math.abs(sky.darkness - this.lastTintDarkness) > 0.002 ||
+      tintMatCount !== this.lastTintMatCount
+    ) {
+      this.lastTintDarkness = sky.darkness;
+      this.lastTintMatCount = tintMatCount;
+      for (const entry of this.buildingLib.basicBodyMaterials) {
+        entry.mat.color.copy(entry.base).multiplyScalar(sky.basicTint);
+      }
+      for (const entry of this.peopleAgents.basicPeopleMaterials) {
+        entry.mat.color.copy(entry.base).multiplyScalar(sky.basicTint);
+      }
+      this.terrainMaterial.color.copy(this.terrainSkinTint)
+        .multiplyScalar(sky.terrainTint);
+      this.ownedTerrainMaterial.color.copy(this.terrainSkinTint)
+        .multiplyScalar(sky.terrainTint);
+      this.horizonTerrainMaterial.color.copy(this.terrainSkinTint)
+        .multiplyScalar(sky.terrainTint);
+      this.wilderness.setNightTint(sky.basicTint);
+      this.waterMaterial.color.setHex(0x7fb0c2)
+        .multiplyScalar(sky.waterTint);
     }
-    for (const entry of this.peopleAgents.basicPeopleMaterials) {
-      entry.mat.color.copy(entry.base).multiplyScalar(basicTint);
-    }
-    // V2.0 basic terrain: full biome colour by day, 62% at full
-    // night — visible desert/plain/plateau, never self-glowing.
-    this.terrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.4);
-    this.ownedTerrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.4);
-    this.horizonTerrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.4);
-    this.wilderness.setNightTint(1 - sky.darkness * 0.35);
-    this.waterMaterial.color.setHex(0x7fb0c2)
-      .multiplyScalar(1 - sky.darkness * 0.4);
 
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
     // a small exposure lift keeps colours readable instead of dull.
@@ -5399,11 +5411,6 @@ export class WorldEngine {
         sprite.scale.set(badgeScale, badgeScale, 1);
       }
 
-      for (const item of this.alertBadgeSprites) {
-        const badgeScale = alertBadgeScaleForFrustum(this.currentFrustumHeight);
-        item.sprite.scale.set(badgeScale, badgeScale, 1);
-      }
-
       if (handle.animals.length > 0) {
         for (let i = 0; i < handle.animals.length; i++) {
           const a = handle.animals[i];
@@ -5487,6 +5494,13 @@ export class WorldEngine {
         fx.glowMaterial.opacity =
           this.currentGoldenFactor * 0.55 * pulse + this.currentLampGlow * 0.3;
       }
+    }
+
+    // V3.1076 hoisted: purchasable-tag badge scale once per frame,
+    // not once per building per badge (was B*A ops/frame).
+    for (const item of this.alertBadgeSprites) {
+      const badgeScale = alertBadgeScaleForFrustum(this.currentFrustumHeight);
+      item.sprite.scale.set(badgeScale, badgeScale, 1);
     }
 
     // Dust puff particles (dynamic quality: off at Low)
