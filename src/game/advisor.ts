@@ -278,6 +278,26 @@ export function advisorCemeteryState(
   return { built, working, idleCubeId: working ? null : idleCubeId };
 }
 
+/** V3.1301: a stopped house is opened, not replaced — same law
+ *  as the well/food/clinic/shop/cemetery steps. A degraded house
+ *  grants nobody new (V3.600), so while people are homeless it
+ *  is named even beside a working house. */
+export function advisorHouseState(
+  cubes: readonly Cube[]
+): { built: boolean; working: boolean; idleCubeId: number | null } {
+  let built = false;
+  let working = false;
+  let idleCubeId: number | null = null;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    if (c.themeId !== 'house' && c.secondThemeId !== 'house') continue;
+    built = true;
+    if (!c.degraded) working = true;
+    else if (idleCubeId === null) idleCubeId = c.id;
+  }
+  return { built, working, idleCubeId };
+}
+
 export function filterStaleAdvisorLines(
   lines: readonly BriefLine[],
   cubes: Cube[],
@@ -579,6 +599,16 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     (c) => citizenHousingLabelAr(c, state.cubes ?? []) === 'بلا سكن',
   ).length;
   if (homeless > 0) {
+    const house = advisorHouseState(state.cubes ?? []);
+    if (house.idleCubeId !== null) {
+      return step({
+        id: 'housing',
+        titleAr: 'ابدأ من هنا: شغّل البيت الواقف',
+        reasonAr: 'بيت واقف صيانة — افتحه وشوف المطلوب.',
+        buttonAr: 'افتح البيت',
+        action: { type: 'focus_cube', cubeId: house.idleCubeId },
+      });
+    }
     return step({
       id: 'housing',
       titleAr: 'ابدأ من هنا: ابنِ بيتًا',

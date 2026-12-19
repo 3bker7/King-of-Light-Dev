@@ -3390,3 +3390,9 @@ space never reached the first step; now named before shop/jobs,
 and a stopped cemetery is opened, not replaced. Guard v31300
 5 FAIL before, green after incl. 60 ticks; honest-text green.
 No economy/Firebase/public.
+
+V3.1301 advisor house step: homeless citizens with a degraded
+house standing were told build a new house; the stopped house
+is opened first, same law as well/food/clinic/shop/cemetery.
+Guard v31301 FAIL before, green after incl. 60 ticks;
+honest-text green. No economy/Firebase/public.
