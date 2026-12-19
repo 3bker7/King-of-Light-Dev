@@ -107,7 +107,7 @@ export function BourseModal({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-10 h-10 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center transition-colors"
+            className="w-11 h-11 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -170,7 +170,7 @@ export function Level2CelebrationModal({ onClose }: Level2ModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
+          className="min-h-11 w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
         >
           {STRINGS.modals.continuePlay}
         </button>
@@ -204,7 +204,7 @@ export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
+          className="min-h-11 w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
         >
           {STRINGS.modals.continuePlay}
         </button>
@@ -560,7 +560,7 @@ export function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="relative w-10 h-10 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center"
+            className="relative w-11 h-11 rounded-full bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
@@ -596,7 +596,7 @@ export function SettingsModal({
                   <button type="button" onClick={() => void copyReferralLink(view.link!)} className="min-h-11 ms-auto shrink-0 px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ الرابط'}</button>
                 </div>
               ) : (
-                <button type="button" disabled className="w-full px-3 py-2 rounded-xl bg-[#E5D5B2] text-[#5D4C34] text-xs font-extrabold cursor-not-allowed">
+                <button type="button" disabled className="min-h-11 w-full px-3 py-2 rounded-xl bg-[#E5D5B2] text-[#5D4C34] text-xs font-extrabold cursor-not-allowed">
                   {view.linkButtonAr}
                 </button>
               )}
@@ -796,7 +796,7 @@ export function SettingsModal({
               data-no-fullscreen="true"
               onClick={() => void handleSignOutClick()}
               disabled={signingOut || accountBusy}
-              className="w-full py-2 px-3 rounded-xl bg-[#FBE2DF] hover:bg-[#F5D0CB] disabled:opacity-60 text-[#A83629] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+              className="min-h-11 w-full py-2 px-3 rounded-xl bg-[#FBE2DF] hover:bg-[#F5D0CB] disabled:opacity-60 text-[#A83629] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>
@@ -873,7 +873,7 @@ export function SettingsModal({
                   : 'الحفظ الذهبي ما اتكتبش — مفيش مساحة. مملكتك زي ما هي.'
               )
             }
-            className="w-full py-2 px-3 rounded-xl bg-[#C9962E] hover:bg-[#B3851F] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+            className="min-h-11 w-full py-2 px-3 rounded-xl bg-[#C9962E] hover:bg-[#B3851F] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
           >
             <Pin className="w-3.5 h-3.5" />
             <span>{STRINGS.modals.goldenPinButton}</span>
@@ -883,7 +883,7 @@ export function SettingsModal({
             <button
               type="button"
               onClick={() => setConfirmingGoldenRestore(true)}
-              className="w-full py-2 px-3 rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F3E7C8] text-[#7A5B12] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+              className="min-h-11 w-full py-2 px-3 rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F3E7C8] text-[#7A5B12] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
               <History className="w-3.5 h-3.5" />
               <span>{STRINGS.modals.goldenRestoreButton}</span>
@@ -914,7 +914,7 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setConfirmingGoldenRestore(false)}
-                  className="flex-1 py-2 px-3 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] text-xs font-extrabold transition-colors"
+                  className="min-h-11 flex-1 py-2 px-3 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] text-xs font-extrabold transition-colors"
                 >
                   {STRINGS.modals.newGameConfirmCancel}
                 </button>
@@ -936,7 +936,7 @@ export function SettingsModal({
             <button
               type="button"
               onClick={() => setConfirmingReset(true)}
-              className="w-full py-2 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+              className="min-h-11 w-full py-2 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{STRINGS.modals.newGameButton}</span>
@@ -973,7 +973,7 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setConfirmingReset(false)}
-                  className="flex-1 py-2 px-3 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] text-xs font-extrabold transition-colors"
+                  className="min-h-11 flex-1 py-2 px-3 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] text-xs font-extrabold transition-colors"
                 >
                   {STRINGS.modals.newGameConfirmCancel}
                 </button>

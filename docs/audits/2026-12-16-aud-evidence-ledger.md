@@ -2402,3 +2402,9 @@ V3.1139 (citizen-card touch): close/info/link buttons
 60 ticks; honest-text green. Build green V3.1139,
 manifest 422. No economy/Firebase/public change.
 Retest owed.
+
+V3.1140 (modals touch): modal close/action buttons
+->44px. Guard v31140 fail before, green after incl.
+60 ticks; honest-text green. Build green V3.1140,
+manifest 422 digest e776e8b2. No economy/Firebase/public
+change. Retest owed.
