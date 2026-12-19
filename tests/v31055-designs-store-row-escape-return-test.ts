@@ -1,5 +1,5 @@
 // V3.1055 — two confirmed defects (ChatGPT on V3.1053, Instinct
-// live on V3.1052): (1) no «متجر الماس» row in the TopBar menu on
+// live on V3.1052): (1) no «صندوق الماس» row in the TopBar menu on
 // phone or desktop — the store had no menu entry at all; (2) the
 // side «ارجع» pill survived Escape: Escape-closing a panel
 // registered that same panel as the return target, so the pill
@@ -23,14 +23,14 @@ const check = (name: string, cond: boolean, detail = '') => {
 const topBar = readFileSync('src/components/TopBar.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 
-// ── 1) «متجر الماس» row exists in the TopBar cluster (the same
+// ── 1) «صندوق الماس» row exists in the TopBar cluster (the same
 // cluster is the desktop header row and the phone side menu, so
 // one row serves both — it must not be hidden at either band).
 check('TopBar prop onOpenDesignsStore declared',
   /onOpenDesignsStore\?: \(\) => void;/.test(topBar));
 const rowMatch = topBar.match(
-  /\{onOpenDesignsStore && \([\s\S]{0,900}?متجر الماس[\s\S]{0,200}?\)\}/);
-check('متجر الماس row rendered when handler present', !!rowMatch);
+  /\{onOpenDesignsStore && \([\s\S]{0,900}?صندوق الماس[\s\S]{0,200}?\)\}/);
+check('صندوق الماس row rendered when handler present', !!rowMatch);
 check('row not hidden on desktop (no 2xl:hidden)',
   !!rowMatch && !rowMatch[0].includes('2xl:hidden'));
 check('row not hidden on phone (no max-2xl:hidden)',
@@ -105,8 +105,8 @@ for (const [key, kind] of [
 }
 const designs = panelJustClosed(
   { ...closed, designsOpen: true }, { ...closed, designsOpen: false });
-check('return pill names it متجر الماس',
-  designs !== null && lastPanelLabelAr(designs) === 'متجر الماس');
+check('return pill names it صندوق الماس',
+  designs !== null && lastPanelLabelAr(designs) === 'صندوق الماس');
 check('pill visible after ordinary store close',
   sideReturnVisible(designs, { ...closed, designsOpen: false }));
 check('pill hidden while store open',

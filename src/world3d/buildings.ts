@@ -2301,7 +2301,7 @@ function buildShopPharaonic(lib: BuildingLibrary): THREE.Group {
  * building beside the palace — a small marble pavilion with a turquoise
  * awning, a display counter of cut gems, and a tall sign pole crowned
  * by a large faceted diamond in a gold ring, so the building reads as
- * «متجر الماس» from across the kingdom and never as a house or a shop
+ * «صندوق الماس» from across the kingdom and never as a house or a shop
  * of goods. All geometry stays inside ±3.4 of the cell centre (the
  * full-footprint contract is ±3.5).
  */

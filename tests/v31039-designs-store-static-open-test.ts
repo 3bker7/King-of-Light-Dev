@@ -43,7 +43,7 @@ const html = renderToString(
   React.createElement(DesignsStoreOverlay, { state, onClose: () => {} })
 );
 check('store dialog renders (role=dialog)', html.includes('role="dialog"'));
-check('store title on the face', html.includes('متجر الماس'));
+check('store title on the face', html.includes('صندوق الماس'));
 check('store content present, not an empty screen', html.length > 10000, String(html.length));
 check('store fits a phone width (full width, capped height, scroll body)',
   html.includes('w-full max-w-[560px] max-h-[86dvh]') &&

@@ -13,11 +13,11 @@ const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const src = readFileSync(
   new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
 
-check(!src.includes('متجر الماس وحزم المظهر له مبناه المستقل بجانب القصر —'),
+check(!src.includes('صندوق الماس وحزم المظهر له مبناه المستقل بجانب القصر —'),
   'joined signpost line gone');
 
 const lines = [
-  'متجر الماس وحزم المظهر له مبناه المستقل بجانب القصر.',
+  'صندوق الماس وحزم المظهر له مبناه المستقل بجانب القصر.',
   'اضغط عليه في العالم لتفتح المتجر.',
 ];
 for (const l of lines) {

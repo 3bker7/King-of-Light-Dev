@@ -3658,3 +3658,14 @@ stays silent, lines under 12 words. Guard v31335 5 FAIL
 before, green after incl. 60 ticks; honest-text, v31316,
 v31323 (fixture stock covering all outfits), v31330 and
 advisor-daily green. No economy/Firebase/public.
+
+V3.1336 diamond box naming: «متجر الماس» promised a shop, yet
+diamonds are reward-only balance (never sold, never spent) and
+the appearance packs are free in trial. Team ruling (ChatGPT +
+Gemini): the place is «صندوق الماس» everywhere on the player's
+face — overlay title, menu row, building name, return pill,
+search label/hints, signposts and citizen labels; the old name
+stays a search key so nobody who learned it gets lost. Guard
+v31336 8 FAIL before, green after incl. 60 ticks; honest-text
+green; old name pins updated (exact-version pins in v31045/
+v3879 etc. pre-existing). No economy/Firebase/public.

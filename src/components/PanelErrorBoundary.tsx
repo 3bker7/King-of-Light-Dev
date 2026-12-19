@@ -1,5 +1,5 @@
 // V3.1034 — Instinct defect (2026-12-19, phone 390x844, twice):
-// «فتح متجر الماس» opened a completely empty green screen. The store
+// «فتح صندوق الماس» opened a completely empty green screen. The store
 // is a React.lazy panel behind Suspense with no error boundary
 // anywhere, so a failed chunk import (stale tab after a deploy) or a
 // render throw unmounted the whole app and left only the green body
@@ -38,11 +38,11 @@ export class PanelErrorBoundary extends Component<
       >
         <div
           role="alertdialog"
-          aria-label="متجر الماس قافل دلوقتي، ارجع تاني"
+          aria-label="صندوق الماس قافل دلوقتي، ارجع تاني"
           className="w-full max-w-[360px] rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] shadow-2xl px-5 py-4 text-center space-y-3"
         >
           <p className="text-sm font-extrabold text-[#2B2118]">
-            متجر الماس قافل دلوقتي، ارجع تاني
+            صندوق الماس قافل دلوقتي، ارجع تاني
           </p>
           <button
             type="button"

@@ -1,6 +1,6 @@
 // V3.1045 — Instinct: after closing the designs store the side
 // return pill read «ارجع إلى متجر التصاميم» — a wrong name; the
-// panel's own title is «متجر الماس». The return pill must name
+// panel's own title is «صندوق الماس». The return pill must name
 // the last closed large panel by its literal player-facing title,
 // stay a small fixed pill that never squeezes the screen, and
 // reopen exactly that panel. Same wrong-name class: embassy
@@ -27,8 +27,8 @@ const designs = panelJustClosed(
   { ...closed, designsOpen: true }, { ...closed, designsOpen: false });
 check('closing designs store registers return target',
   designs?.kind === 'designs');
-check('return pill names it متجر الماس (literal panel title)',
-  designs !== null && lastPanelLabelAr(designs) === 'متجر الماس',
+check('return pill names it صندوق الماس (literal panel title)',
+  designs !== null && lastPanelLabelAr(designs) === 'صندوق الماس',
   designs ? lastPanelLabelAr(designs) : 'null');
 check('pill visible after store closes',
   sideReturnVisible(designs, { ...closed, designsOpen: false }));

@@ -100,7 +100,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'shared', labelAr: 'العالم المشترك', hintAr: 'قائمة', keys: 'عالم مشترك حساب تسجيل جيران shared world' },
   { menuId: 'notifications', labelAr: 'إشعارات', hintAr: 'قائمة', keys: 'اشعارات تنبيهات اخبار مطور notifications أخبار المطور أخبار المطوّر — تحديثات اللعبة' },
   { menuId: 'provinces', labelAr: 'الولايات والقرى', hintAr: 'قائمة', keys: 'ولايات قرى مخيم وصول provinces villages' },
-  { menuId: 'designs', labelAr: 'متجر الماس', hintAr: 'قائمة', keys: 'ماس حزم مظهر تصاميم فرعوني diamonds designs حزم المظهر التي أملكها بيت حزم المظهر المستقل' },
+  { menuId: 'designs', labelAr: 'صندوق الماس', hintAr: 'قائمة', keys: 'متجر الماس ماس حزم مظهر تصاميم فرعوني diamonds designs حزم المظهر التي أملكها بيت حزم المظهر المستقل' },
   { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
   { menuId: 'gold', labelAr: 'سجل ذهب الخزينة', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold سجل الذهب سجل الذهب — حركة ورصيد وسبب سجل ذهب الخزينة — حركة ورصيد وسبب' },
   { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people السجل المدني — مواطن وعيلة وعمل السكان — مسجل وظاهر وانتقال' },
@@ -147,8 +147,8 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   // V3.887: the diamond-store showcase axes by their exact face
   // names — only the whole panel was indexed, so «حسب الحضارة»
   // and «حسب المبنى» returned nothing.
-  { menuId: 'designs-civilization', labelAr: 'حسب الحضارة', hintAr: 'متجر الماس — يفتح المحور', keys: 'حضارة حزم مظهر تصاميم فرعوني civilization packages' },
-  { menuId: 'designs-building', labelAr: 'حسب المبنى', hintAr: 'متجر الماس — يفتح المحور', keys: 'مبنى تصاميم مظهر حزم building designs' },
+  { menuId: 'designs-civilization', labelAr: 'حسب الحضارة', hintAr: 'صندوق الماس — يفتح المحور', keys: 'حضارة حزم مظهر تصاميم فرعوني civilization packages' },
+  { menuId: 'designs-building', labelAr: 'حسب المبنى', hintAr: 'صندوق الماس — يفتح المحور', keys: 'مبنى تصاميم مظهر حزم building designs' },
   // V3.889: the People's House registry filters by their exact
   // face names — «المرضى»/«بلا عمل» returned nothing and
   // «العمال»/«الأسر» only matched the whole panel.

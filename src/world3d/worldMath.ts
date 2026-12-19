@@ -629,7 +629,7 @@ export function getSeaDepressionAt(
 }
 
 // V3.41 (V3.40 sim: huge flat grey block وسط مباني Mohamed Nasr
-// يحجب البيتين ومتجر الماس): MY horizon/detailed terrain relief
+// يحجب البيتين وصندوق الماس): MY horizon/detailed terrain relief
 // (plateau/dunes up to ~5.8u at the 155u neighbour distance) was
 // never cleared under neighbour kingdoms, so my grey plateau
 // stood through his flat kingdom and hid his houses/diamond shop.

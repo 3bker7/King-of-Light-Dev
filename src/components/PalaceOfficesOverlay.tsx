@@ -216,7 +216,7 @@ export function IntroCardBlock({
 
 /**
  * World-placement fix (2026-12-05): the Skins Store no longer lives
- * here. «متجر الماس» — the designs system — moved to its own building
+ * here. «صندوق الماس» — the designs system — moved to its own building
  * beside the palace and its own overlay (DesignsStoreOverlay.tsx),
  * opened by tapping that building. The palace offices keep the royal
  * diwans and «ممتلكاتي»; the store is not a palace office any more.
@@ -424,7 +424,7 @@ function PossessionsPanel({
               onClick={onGoToStore}
               className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
             >
-              الحصول عليها من متجر الماس بجانب القصر —{' '}
+              الحصول عليها من صندوق الماس بجانب القصر —{' '}
               {getPackagePriceLabelAr(THEME_PACKAGES[pkgId])}
             </button>
           </div>

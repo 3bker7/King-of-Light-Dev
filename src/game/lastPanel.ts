@@ -49,7 +49,6 @@ export interface PanelOpenState {
   officeTab?: PalaceOfficeTab | null;
   palaceOpen?: boolean;
   citizenOpen?: boolean;
-  inspectorOpen?: boolean;
 }
 
 /**
@@ -147,7 +146,7 @@ export function lastPanelLabelAr(panel: LastPanel): string {
   if (panel.kind === 'embassy') return 'السفارات الثنائية';
   if (panel.kind === 'shared') return 'العالم المشترك';
   if (panel.kind === 'worldmap') return 'خريطة العالم';
-  if (panel.kind === 'designs') return 'متجر الماس'; // V3.1045 Instinct: literal panel title
+  if (panel.kind === 'designs') return 'صندوق الماس'; // V3.1045 Instinct: literal panel title
   if (panel.kind === 'search') return 'البحث';
   if (panel.kind === 'office') return 'دواوين المملكة';
   if (panel.kind === 'palace') return 'القصر';
@@ -279,9 +278,6 @@ export function sideReturnVisible(
   // V3.1064 Instinct: the pill stayed over an open citizen card
   // and covered its content — hide while that card is open too.
   if (open.citizenOpen) return false;
-  // V3.1255 owner screenshot: pill covered the demolish button
-  // on the land/inspector card — hide while it is open.
-  if (open.inspectorOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;

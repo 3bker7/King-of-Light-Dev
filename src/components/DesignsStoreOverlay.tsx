@@ -1,4 +1,4 @@
-// World-placement fix (2026-12-05) — «متجر الماس» (Diamond & Designs
+// World-placement fix (2026-12-05) — «صندوق الماس» (Diamond & Designs
 // Store). The designs system finally has its own home: this overlay is
 // opened by tapping the store's own building beside the palace (one
 // tap from the play screen), NOT from inside the palace offices where
@@ -228,7 +228,7 @@ export function DesignsStoreOverlay({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="متجر الماس — حزم المظهر"
+        aria-label="صندوق الماس — حزم المظهر"
         onClick={(e) => e.stopPropagation()}
         data-ui="store-panel"
         className="game-panel w-full max-w-[560px] max-h-[86dvh] flex flex-col overflow-hidden"
@@ -238,7 +238,7 @@ export function DesignsStoreOverlay({
           <div className="flex items-center gap-2.5 text-white">
             <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Gem className="w-6 h-6" /></div>
             <div>
-              <h2 className="text-base font-black">متجر الماس</h2>
+              <h2 className="text-base font-black">صندوق الماس</h2>
               <p className="text-xs font-bold text-white/85">
                 بيت حزم المظهر المستقل — بجانب قصر الحاكم
               </p>
@@ -251,7 +251,7 @@ export function DesignsStoreOverlay({
             <IntroCardBlock
               card={SKINS_STORE_INTRO_CARD}
               seenKey={STORE_INTRO_SEEN_KEY}
-              replayLabel="ما هو متجر الماس؟"
+              replayLabel="ما هو صندوق الماس؟"
             />
             <button
               type="button"

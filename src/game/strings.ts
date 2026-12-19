@@ -166,7 +166,7 @@ export const STRINGS = {
       summary: 'قلب المملكة ومقر الحكم ومنطلق الحراس. لا يمكن هدمه.',
     },
     diamond_shop: {
-      name: 'متجر الماس',
+      name: 'صندوق الماس',
       summary: 'بيت حزم المظهر؛ الماس رصيد وجائزة بس.',
     },
     signal_tower: {

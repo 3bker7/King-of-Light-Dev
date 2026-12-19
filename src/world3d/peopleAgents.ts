@@ -466,7 +466,7 @@ export const RETURNING_FROM_PRAYER_TEXT = 'عائد من الصلاة';
 
 export const THEME_GOING_TEXT: Record<ThemeId, string> = {
   palace: 'في طريقه إلى ساحة قصر الحاكم',
-  diamond_shop: 'في طريقه إلى متجر الماس',
+  diamond_shop: 'في طريقه إلى صندوق الماس',
   signal_tower: 'في طريقه إلى برج الإشارة',
   wheat_farm: 'في طريقه إلى مزرعة القمح',
   farm: 'في طريقه إلى مزرعة الخضروات',
@@ -524,7 +524,7 @@ export const THEME_GOING_TEXT: Record<ThemeId, string> = {
 
 export const THEME_ARRIVED_TEXT: Record<ThemeId, string> = {
   palace: 'في ساحة قصر الحاكم',
-  diamond_shop: 'يتفرّج على التصاميم في متجر الماس',
+  diamond_shop: 'يتفرّج على التصاميم في صندوق الماس',
   signal_tower: 'يراقب ضوء برج الإشارة الأحمر',
   wheat_farm: 'يحصد سنابل القمح في الحقل',
   farm: 'يحرث أرض مزرعة الخضروات',
@@ -588,7 +588,7 @@ export const THEME_ARRIVED_TEXT: Record<ThemeId, string> = {
  */
 export const THEME_ARRIVED_TEXT_2: Record<ThemeId, string> = {
   palace: 'يدير شؤون القصر من ساحته',
-  diamond_shop: 'يعاين حزم المظهر في متجر الماس',
+  diamond_shop: 'يعاين حزم المظهر في صندوق الماس',
   signal_tower: 'يتابع ومضات برج الإشارة',
   wheat_farm: 'يعتني بسنابل القمح في الحقل',
   farm: 'يسقي الخضروات في مزرعة الخضروات',

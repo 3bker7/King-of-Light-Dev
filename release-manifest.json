@@ -1,6 +1,6 @@
 {
- "version": "V3.1335",
- "digest": "69ec06271f8c8aaf144ccfc9b012e8c6993ad4990f11b86b4319c6d16ddd785c",
+ "version": "V3.1336",
+ "digest": "79cd54c22b29e6fef00c29b9be94bd535d2754c12a87c604b8371de82a18e0e2",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "83aa5b12728584a2564ade259daa72fa4ac73e35f2db5a9a9264efd051771f94"
+   "sha256": "2490bf152a7030e0b5078e7bc0207219e32a5fc3b2d2c760dcffa706dd3b06fb"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -536,7 +536,7 @@
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
-   "sha256": "e9d36941e85835f4996087fdb02fad82623e0a8fc9146d480e36df8d27d82a7b"
+   "sha256": "9d6b4617e3fa4df43def50c4ea67e61b32642b36101882fd79899824c6b0dff5"
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "4d91adf3cf0d5d15df41b79b0d3f5d1ac13464321975caf83af4b8e41f33d349"
+   "sha256": "7c2af2d1be3de24c174c64dbfe50a6b0a332820d426bb014bcb884608c85506b"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -596,11 +596,11 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "591b4cb295046a48dda173615062f649e9cd58a62525df6ee937b521f9f81d22"
+   "sha256": "4474f74768e06fc03972c0bda85251e98b6e9c351d6dd85b3d2ce045c38eae54"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
-   "sha256": "e6579a180906c604d27ca63d19ccd899ad075de7433e3cb97dfb2b71f927dbf6"
+   "sha256": "23c3c4c289e494c860bf28a72470758252677820f9ff22282064e857600ed18c"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -640,7 +640,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "9bd3e9160689d28866c647a970c0e15805f7a3633822ffd0939aad9011ffe359"
+   "sha256": "0cfbaf740c9ce5afb4cecfb0d6e6adbad84ec2697d716ff8ea89e4b301c591f0"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "9f50ec0eb2b24b242f2cb20c193c7d957b4c609b9dbac856f0473f3951d30427"
+   "sha256": "2af582a4d5f90f94a2f65fa74667224cd619c5b08851306a8f79cf6e3971c4f5"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1028,7 +1028,7 @@
   },
   {
    "path": "src/game/lastPanel.ts",
-   "sha256": "fb38ed7b48222cc81d03fe8a26221523a72bac53f30cbcf6a8508661c7f619ca"
+   "sha256": "4114c5e5032484ada5f246d730554b4e0e02b4403f8c0ded47c50ac5a7f353cf"
   },
   {
    "path": "src/game/level2Grant.ts",
@@ -1408,7 +1408,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "9070e8da4fa4af04be400a2c2340867f9d275b9d4304587f412d6735b111e1e5"
+   "sha256": "26a7846c0a05abeb0afe035df57bec74147c9db263950444c588b825b1c78cb6"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1424,7 +1424,7 @@
   },
   {
    "path": "src/game/themePackages.ts",
-   "sha256": "41bd4a0116aaa0b42c7ffed9509ddf4d10dc4c3d5226bf8988d7d704ea98adc8"
+   "sha256": "cfaf4763af527c4a6ddbb8a3e994e63bfb03163bd1f1c14d3bf011baf248e8b6"
   },
   {
    "path": "src/game/timeSpeed.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "506a170e0ae212ccaa249073e9348996068b1e596647bd78e3c56b569c539291"
+   "sha256": "10950bb726d9b745e668730b76822f30d8a4bd32860ae1dda3f61fe2f5c25a97"
   },
   {
    "path": "src/game/visas.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/buildings.ts",
-   "sha256": "b4aaca8d233fca3353a364507a34b933101a46b68851a2bd0f799f8a041fb5e2"
+   "sha256": "ac51595dca9dd797f1c514cbf5281ea64cfa1763942821ad54911aadb2b795c5"
   },
   {
    "path": "src/world3d/cemeteryVisuals.ts",
@@ -1636,7 +1636,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "3a9fa499aae9c499342176e1de6d8dbbaa9d8415c3e27639cc372ede6fc29a02"
+   "sha256": "3b56ba2f2014afd4b8bce45aa8008cbddb6d4c00e5bcbfa1768cf534f1c3702f"
   },
   {
    "path": "src/world3d/placementCamera.ts",
@@ -1696,7 +1696,7 @@
   },
   {
    "path": "src/world3d/worldMath.ts",
-   "sha256": "fb72ba34404d82b03c1016528f2425f49402e04102d34933229c97204b7a815a"
+   "sha256": "c9a825e60fe6e8be4c278a8b0c3466ad2bed8854aaec82f154db609f91705664"
   }
  ],
  "excluded": [

@@ -61,7 +61,7 @@ const panels: Array<[string, Partial<PanelOpenState>, string]> = [
   ['embassy', { embassyOpen: true }, 'السفارات الثنائية'],
   ['shared', { sharedOpen: true }, 'العالم المشترك'],
   ['worldmap', { worldMapOpen: true }, 'خريطة العالم'],
-  ['designs', { designsOpen: true }, 'متجر الماس'],
+  ['designs', { designsOpen: true }, 'صندوق الماس'],
   ['search', { searchOpen: true, searchQuery: 'قمح' }, 'البحث'],
   ['office', { officeTab: 'labor' }, 'دواوين المملكة'],
   ['palace', { palaceOpen: true }, 'القصر'],

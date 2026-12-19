@@ -182,7 +182,7 @@ interface InspectorProps {
   onBuildProducer?: (resource: TradedResourceKey) => void;
   onOpenOffice?: (tab: PalaceOfficeTab) => void;
   onOpenBank?: () => void;
-  /** World-placement fix (2026-12-05): opens «متجر الماس» — the designs
+  /** World-placement fix (2026-12-05): opens «صندوق الماس» — the designs
    * store's own overlay, homed in its own building beside the palace. */
   onOpenDesignsStore?: () => void;
   onOpenAdvisor?: (tab?: AdvisorTab) => void;
@@ -1998,8 +1998,8 @@ export function Inspector({
                   not a palace office any more — signpost its real home
                   so nobody hunts for it inside the palace. */}
               <p className="text-xs font-bold text-[#6F5C43] leading-relaxed">
-                <span className="block">متجر الماس وحزم المظهر له مبناه المستقل بجانب القصر.</span>
-                <span className="block">اضغط عليه في العالم لتفتح المتجر.</span>
+                <span className="block">صندوق الماس وحزم المظهر له مبناه المستقل بجانب القصر.</span>
+                <span className="block">اضغط عليه في العالم لتفتحه.</span>
               </p>
             </div>
           )}
@@ -3270,7 +3270,7 @@ export function Inspector({
                 onClick={onOpenDesignsStore}
                 className="min-h-11 w-full px-2.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
               >
-                فتح متجر الماس — حزم المظهر والتصاميم
+                فتح صندوق الماس — حزم المظهر والتصاميم
               </button>
               <p className="text-xs font-bold text-[#8A5F12]">
                 {STRINGS.inspector.palaceNonDemolishable}
