@@ -215,7 +215,7 @@ export function PerfSection({
         <span>الأداء</span>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
+      <div className="flex items-center justify-between text-xs font-bold text-[#2B2118]">
         <span className="flex items-center gap-1.5">
           <Gauge className="w-3.5 h-3.5 text-[#8A7759]" />
           سلاسة اللعب
@@ -226,7 +226,7 @@ export function PerfSection({
             : fpsBandLabel(fps)}
         </span>
       </div>
-      <div className="flex items-center justify-between text-[11px] font-bold text-[#8A7759]" dir="ltr">
+      <div className="flex items-center justify-between text-xs font-bold text-[#8A7759]" dir="ltr">
         <span>{GAME_VERSION}</span>
         <span>نسخة اللعبة</span>
       </div>
@@ -241,7 +241,7 @@ export function PerfSection({
             exported measurement file. */}
         {developerMode && (
           <>
-            <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
+            <div className="flex items-center justify-between text-xs font-bold text-[#2B2118]">
               <span>سلاسة الحركة — صور في الثانية</span>
               <span dir="ltr">
                 {presented.presentedFrames > 0
@@ -249,11 +249,11 @@ export function PerfSection({
                   : 'جارٍ القياس…'}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[11px] font-bold text-[#8A7759]">
+            <div className="flex items-center justify-between text-xs font-bold text-[#8A7759]">
               <span>مرات التقطيع</span>
               <span>{presented.freezesOver100Ms}</span>
             </div>
-            <div className="flex items-center justify-between text-[11px] font-bold text-[#8A7759]">
+            <div className="flex items-center justify-between text-xs font-bold text-[#8A7759]">
               <span>مرات البطء</span>
               <span>
                 {longTasks.available ? longTasks.count : 'مش بتتقاس هنا'}
@@ -261,7 +261,7 @@ export function PerfSection({
             </div>
           </>
         )}
-        <p className="text-[11px] leading-relaxed font-bold text-[#8A7759]">
+        <p className="text-xs leading-relaxed font-bold text-[#8A7759]">
           {budget.meetsP95 === null
             ? 'القياس لسه بيكمل على جهازك.'
             : budget.meetsP95
@@ -271,18 +271,18 @@ export function PerfSection({
         <button
           type="button"
           onClick={exportPerfJson}
-          className="w-full min-h-11 py-1.5 rounded-xl text-[11px] font-extrabold bg-[#14524A] text-white hover:bg-[#1B685E] transition-colors"
+          className="w-full min-h-11 py-1.5 rounded-xl text-xs font-extrabold bg-[#14524A] text-white hover:bg-[#1B685E] transition-colors"
         >
           حفظ قياس الأداء
         </button>
         {exportMsg && (
-          <p className="text-[11px] font-bold text-[#14524A]">{exportMsg}</p>
+          <p className="text-xs font-bold text-[#14524A]">{exportMsg}</p>
         )}
       </div>
 
       {qualityMode && onQualityModeChange && effectiveTier !== undefined && (
         <div className="pt-1 border-t border-[#E3D3AC] space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
+          <div className="flex items-center justify-between text-xs font-bold text-[#2B2118]">
             <span>جودة الرسوم</span>
             <span>
               {QUALITY_TIER_NAMES_AR[effectiveTier]}
@@ -295,7 +295,7 @@ export function PerfSection({
                 key={mode}
                 type="button"
                 onClick={() => onQualityModeChange(mode)}
-                className={`flex-1 min-h-11 py-1.5 text-[11px] font-extrabold transition-colors ${
+                className={`flex-1 min-h-11 py-1.5 text-xs font-extrabold transition-colors ${
                   qualityMode === mode
                     ? 'bg-[#14524A] text-white'
                     : 'bg-[#EFE2C2] text-[#5D4C34] hover:bg-[#E4D1A5]'
@@ -309,7 +309,7 @@ export function PerfSection({
             (line) => (
               <p
                 key={line}
-                className="text-[11px] leading-relaxed font-bold text-[#8A7759]"
+                className="text-xs leading-relaxed font-bold text-[#8A7759]"
               >
                 {line}
               </p>
@@ -319,7 +319,7 @@ export function PerfSection({
       )}
 
       <div className="flex items-center justify-between pt-1 border-t border-[#E3D3AC]">
-        <span className="text-[11px] font-bold text-[#2B2118]">
+        <span className="text-xs font-bold text-[#2B2118]">
           إظهار الأداء أثناء اللعب
         </span>
         <button
@@ -430,7 +430,7 @@ export function FpsChip({
         className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-11 min-h-11 px-0.5 min-[400px]:px-1 sm:px-1.5 max-lg:landscape:h-[36px] max-lg:landscape:min-w-11 relative after:absolute after:inset-x-0 max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
       >
         <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
-        <span className="text-[11px] font-extrabold leading-none whitespace-nowrap">{developerMode ? 'سرعة' : 'سلاسة'}</span>
+        <span className="text-xs font-extrabold leading-none whitespace-nowrap">{developerMode ? 'سرعة' : 'سلاسة'}</span>
         <span className="text-xs font-extrabold tabular-nums-latin">
           {developerMode && typeof fps === 'number' ? fps : fpsBandLabel(fps)}
         </span>
@@ -446,11 +446,11 @@ export function FpsChip({
           style={{ left: menuLeft ?? 0 }}
           className="absolute top-full mt-1.5 z-40 w-[min(224px,calc(100vw-1rem))] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
         >
-          <div className="px-2 pt-1 pb-0.5 text-[11px] font-bold text-[#A7D8CE] leading-snug">
+          <div className="px-2 pt-1 pb-0.5 text-xs font-bold text-[#A7D8CE] leading-snug">
             جودة الرسوم — الآن: {QUALITY_TIER_NAMES_AR[effectiveTier]}
             {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
           </div>
-          <div className="px-2 pb-1 text-[11px] font-bold text-[#A7D8CE]/80 leading-snug">
+          <div className="px-2 pb-1 text-xs font-bold text-[#A7D8CE]/80 leading-snug">
             <span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[0]}</span>
             <span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[2]}</span>
             {/* V3.1006: the weather-stop line above must carry its
@@ -469,7 +469,7 @@ export function FpsChip({
                   onQualityModeChange(mode);
                   onMenuClose();
                 }}
-                className={`flex items-center gap-2 px-2 py-1.5 max-lg:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-colors ${
+                className={`flex items-center gap-2 px-2 py-1.5 max-lg:min-h-11 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-[#C9962E] text-[#2B2118]'
                     : 'text-[#A7D8CE] hover:bg-[#0B2E29] hover:text-[#FBF3DF]'
@@ -506,7 +506,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMod
   const pacing = pacingProp !== undefined ? pacingProp : ownPacing;
 
   return (
-    <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[11px] font-bold flex items-center gap-1.5 pointer-events-none">
+    <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-xs font-bold flex items-center gap-1.5 pointer-events-none">
       <Gauge className="w-3 h-3" />
       <span>{developerMode && typeof fps === 'number' ? `سرعة ${fps}` : `سلاسة اللعب · ${fpsBandLabel(fps)}`}</span>
       {developerMode && pacing ? (

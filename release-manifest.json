@@ -1,6 +1,6 @@
 {
- "version": "V3.1238",
- "digest": "c2c29bedbdd5c175739426133cbedb0ada6116fe5189d9a186a9ccfa08b88b67",
+ "version": "V3.1242",
+ "digest": "9017a8d488f9907e19b89bbd3ebb5ebcc052644c2e5ae2229f9c2ebe38aae0c5",
  "files": [
   {
    "path": "index.html",
@@ -624,7 +624,7 @@
   },
   {
    "path": "src/components/SharesPanel.tsx",
-   "sha256": "9a5175e3eec4e4d890b6c80ab077c435deeeac7f315b89c3cd9b10fa0b83b4cd"
+   "sha256": "98d4d34cc58b9b722d2cbd31f61aa825848eebc2a2b940ef686e84a59b86c83b"
   },
   {
    "path": "src/components/StockOverlay.tsx",
@@ -684,7 +684,7 @@
   },
   {
    "path": "src/components/perf.tsx",
-   "sha256": "29f64f1b685d11a4102553c0ab5cfc45afc0adf8bbe57fde1d150d7ceb560f9e"
+   "sha256": "69c6a41c6c68d4e8924b2665bf8dd45a7363ea006f81d3920cb495b6ca56770a"
   },
   {
    "path": "src/components/topBarEscape.ts",
@@ -760,7 +760,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "dd6dace344c73dce6fd3b1597d7f6bc728dce9316514e68b8b11add48f5ca9b8"
+   "sha256": "566598a0b82f2f3dfa775c8883258050abb42759cc6f81b5ae9c1e0a10b34253"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -792,7 +792,7 @@
   },
   {
    "path": "src/game/citizenOrigin.ts",
-   "sha256": "ef02de889c3cf8c15172a4fe179364e8db39bffc1450b1497d458fab1d3c3576"
+   "sha256": "1253b3a0a40b4381942c07604c6a4d07fcb673bbebf13d62890b66ecc610358c"
   },
   {
    "path": "src/game/citizens.ts",
@@ -956,7 +956,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "5a4ce2b3df7989d468a3a83dc2674cb754b857b8a56b74c631ad0c8d9e9f0d87"
+   "sha256": "b3ca55a6ba636859d93a8fa0ae9ccf1518724a0b53378a2b831f9938081b82a4"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -976,7 +976,7 @@
   },
   {
    "path": "src/game/insolvency.ts",
-   "sha256": "f51902acc4947f61f2cf9d414a7021eca8afcde617af69cc8b70f7cd4b23f319"
+   "sha256": "e5cbf2b34dccbea56499eaa71dbf0302d457168cafd13c6fe2f2a98009f40fac"
   },
   {
    "path": "src/game/institutions.ts",
@@ -992,7 +992,7 @@
   },
   {
    "path": "src/game/investmentFinance.ts",
-   "sha256": "fca6f665d556b85d29a1d19be10900415f4935e2ec2773286ebc43b6c68ccca2"
+   "sha256": "a44975530abd0695516b5a0ea456707b52c2aa27e905aad8753dd0fe21970d16"
   },
   {
    "path": "src/game/inviteView.ts",
@@ -1128,7 +1128,7 @@
   },
   {
    "path": "src/game/mizanDetectors.ts",
-   "sha256": "77b8f56b07f0f3d925a29094eeb6c2b77d9988fe06335f2be5543056d3e0250e"
+   "sha256": "79d3ece0c229f65819d0fce3e23d7d14a86ba8c716585fb17306b6ba7bea0328"
   },
   {
    "path": "src/game/mizanGauges.ts",
@@ -1288,7 +1288,7 @@
   },
   {
    "path": "src/game/quarrelResolution.ts",
-   "sha256": "40706efdbb7b20db8c0a1b04141da8f0cf4fea8fd31cc8560161192a039eddf6"
+   "sha256": "46ad5755f940c7561a366ceaa1a4e1c9e96a43433c49a5954f73a460c42303b6"
   },
   {
    "path": "src/game/referral.ts",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/supplyContracts.ts",
-   "sha256": "bb5f74fae01339d1789b6e4013aa51ffda347b0c7b3b1fc7911c40e6e17da63a"
+   "sha256": "014c59838ed16f1e898ce6a9c493bed55274c6449a380fcc8488826abe99abdb"
   },
   {
    "path": "src/game/systemNotices.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c8a83fa59dcdd0987ad9413b1fbf12d81588e7ef051381f6027f240a9087d76a"
+   "sha256": "409af800c11675fd3098fecbdb1f313069561020a5e97e82434a06b5db238198"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/wageSettlement.ts",
-   "sha256": "55b3cbaa7ffe2459f598aba0cf45ba02935d3d15b5f8fee71e66116ffffef67b"
+   "sha256": "b5dd620e2c558f8bf6ba4c3b0d30ff607d4650b7c7b9a3ec49c5e5bea144e0b7"
   },
   {
    "path": "src/game/wardrobe.ts",
@@ -1552,7 +1552,7 @@
   },
   {
    "path": "src/net/worldAuth.ts",
-   "sha256": "54a7d7ba1dfa1755f1b5fc5d2a0331dfa7183882848712ee0f7a8bf1d85eb08b"
+   "sha256": "59278a27a6be017a88f646c7106989848a57deb0177b2250c75a749206a7f2ca"
   },
   {
    "path": "src/net/worldBourse.ts",
@@ -1572,7 +1572,7 @@
   },
   {
    "path": "src/net/worldNewsletter.ts",
-   "sha256": "ed34816b763cf92d82eb71ea3fcba5bb9c976f4721acade367d5b9e87cb82ce7"
+   "sha256": "ff2c63cf9f5a902a87a974b9c04db01b7c2d50ca4797f5be6dcd0bcdeabcf00d"
   },
   {
    "path": "src/net/worldSpawn.ts",
@@ -1628,7 +1628,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "97f5d27dcf4cbfcfe5a24f3136d9dff7def791e4c52824813d8d832634f5f9eb"
+   "sha256": "ef35a640f4a0f3f73cbe5cec424c1151101826c4d76d6f8b961b580aee4b8f19"
   },
   {
    "path": "src/world3d/placementCamera.ts",

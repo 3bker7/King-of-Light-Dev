@@ -3113,3 +3113,10 @@ v31241 6 FAIL before, 7/7 after incl. 60 ticks;
 honest-text green (text-audit legacy crash pre-existing,
 unrelated). Build green V3.1241, manifest 422 digest
 077f994e. No economy/Firebase/public change. Retest owed.
+
+V3.1242 (perf readable text): performance settings player
+text was 11px in 17 places, the last small text in src —
+now text-xs (12px). Guard v31242 4 FAIL before, 5/5 after
+incl. 60 ticks; honest-text green. Build green V3.1242,
+manifest 422 digest 9017a8d4. No economy/Firebase/public
+change. Retest owed.
