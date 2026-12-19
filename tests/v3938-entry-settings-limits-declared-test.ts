@@ -94,6 +94,6 @@ check('FPS chip renders each graphics line as its own block',
   perfSrc.includes('<span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[0]}</span>') &&
   perfSrc.includes('<span className="block">{graphicsQualityView(qualityMode, effectiveTier).linesAr[2]}</span>'));
 
-check('version bumped', GAME_VERSION >= 'V3.938', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 938, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3938 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

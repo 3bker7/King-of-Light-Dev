@@ -86,6 +86,6 @@ check('ledger lines under 12 words',
   ledgerView.linesAr.every((l) => words(l) < 12),
   ledgerView.linesAr.filter((l) => words(l) >= 12).join(' | '));
 
-check('version bumped', GAME_VERSION >= 'V3.939', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 939, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3939 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

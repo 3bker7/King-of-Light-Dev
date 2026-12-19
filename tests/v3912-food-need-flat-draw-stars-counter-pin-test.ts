@@ -25,7 +25,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION >= 'V3.912', `version at least V3.912 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.split('.')[1]) >= 912, `version at least V3.912 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 18, 12);
 const MONTH = 100;

@@ -72,6 +72,6 @@ check('jobs declares skill is no promotion or priority',
 check('jobs lines under 12 words',
   jobs.linesAr.every((l: string) => words(l) < 12));
 
-check('version at least V3.950', GAME_VERSION >= 'V3.950', GAME_VERSION);
+check('version at least V3.950', Number(GAME_VERSION.split('.')[1]) >= 950, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3950 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

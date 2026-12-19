@@ -69,7 +69,7 @@ const monthly = readFileSync(
   new URL('../src/game/monthlyProcessor.ts', import.meta.url), 'utf8');
 check('monthly summary carries shielded households',
   monthly.includes('shieldedHouseholds: defectionExit.shieldedHouseholds'));
-check('version bumped', GAME_VERSION >= 'V3.898', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 898, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3898 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

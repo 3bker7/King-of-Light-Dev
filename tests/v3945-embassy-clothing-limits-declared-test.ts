@@ -73,6 +73,6 @@ check('no instant clothing buy promise on face',
   !inspector.includes('اشتري ملابس دلوقتي') &&
   !inspector.includes('شراء ملابس فوري'));
 
-check('version bumped', GAME_VERSION >= 'V3.945', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 945, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3945 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

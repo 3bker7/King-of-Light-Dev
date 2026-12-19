@@ -75,6 +75,6 @@ check('picked header declares no deduction now as own block',
   card.includes('<span className="block">دلوقتي البناء من غيرها ومفيش خصم</span>'));
 
 check('version at least V3.953',
-  GAME_VERSION >= 'V3.953', GAME_VERSION);
+  Number(GAME_VERSION.split('.')[1]) >= 953, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

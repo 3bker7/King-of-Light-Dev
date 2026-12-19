@@ -17,7 +17,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION >= 'V3.916', `version at least V3.916 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.split('.')[1]) >= 916, `version at least V3.916 (${GAME_VERSION})`);
 
 // (1) Count photos per slide id, literally.
 const slides = LORE_PART_ORDER.flatMap((p) => LORE_PART_SLIDES[p]);

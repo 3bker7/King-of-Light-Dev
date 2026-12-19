@@ -72,6 +72,6 @@ check('settings renders view button label', modals.includes('view.linkButtonAr')
 check('settings has no hardcoded sign-in link promise',
   !modals.includes('سجل دخولك عشان يظهر رابط دعوتك'));
 
-check('version bumped', GAME_VERSION >= 'V3.944', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 944, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3944 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

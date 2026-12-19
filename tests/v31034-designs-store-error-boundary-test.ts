@@ -17,7 +17,7 @@ const check = (name: string, cond: boolean, detail = '') => {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : ` ${detail}`}`);
 };
 
-check('boot stamp at least V3.1034', GAME_VERSION >= 'V3.1034', GAME_VERSION);
+check('boot stamp at least V3.1034', Number(GAME_VERSION.split('.')[1]) >= 1034, GAME_VERSION);
 
 const boundaryPath = new URL('../src/components/PanelErrorBoundary.tsx', import.meta.url);
 check('PanelErrorBoundary component exists', existsSync(boundaryPath));

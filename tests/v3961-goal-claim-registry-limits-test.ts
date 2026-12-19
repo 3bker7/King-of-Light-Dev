@@ -99,6 +99,6 @@ check('grave line display preserves breaks',
     palace.includes(
       'className="text-[10px] font-bold text-[#5E5142] tabular-nums-latin whitespace-pre-line"'));
 
-check('version bumped', GAME_VERSION >= 'V3.961', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 961, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3961 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

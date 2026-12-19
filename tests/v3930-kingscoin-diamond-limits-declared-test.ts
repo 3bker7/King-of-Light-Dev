@@ -84,7 +84,7 @@ ok(diamondText.includes('ومفيش شراء ماس بفلوس'),
 ok(segmentsUnder12(diamonds.linesAr), 'diamond lines under 12 words',
   diamonds.linesAr.filter((l) => !segmentsUnder12([l])));
 
-ok(GAME_VERSION >= 'V3.930', `version stamped >=V3.930 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.split('.')[1]) >= 930, `version stamped >=V3.930 (${GAME_VERSION})`);
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }
 console.log('v3930 kingscoin/diamond limits declarations: all ok');

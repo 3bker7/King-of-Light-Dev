@@ -22,7 +22,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
 const wordCount = (line: string) =>
   line.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-ok(GAME_VERSION >= 'V3.932', 'version at least V3.932', GAME_VERSION);
+ok(Number(GAME_VERSION.split('.')[1]) >= 932, 'version at least V3.932', GAME_VERSION);
 
 // Execution 1: monthsWorked written zero, never displayed.
 const mortality = readFileSync('src/game/mortality.ts', 'utf8');

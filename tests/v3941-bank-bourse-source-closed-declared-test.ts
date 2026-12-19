@@ -60,6 +60,6 @@ check('shared overlay never promises joining live world bourse',
 check('shared overlay join line declares saved-price limit',
   shared.includes('وبورصة العالم آخر سعر محفوظ بس.'));
 
-check('version bumped', GAME_VERSION >= 'V3.941', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 941, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3941 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

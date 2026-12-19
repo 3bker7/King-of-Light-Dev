@@ -104,6 +104,6 @@ check('every prayer grid declares approximate times beside it',
   gridCount >= 2 && declCount >= gridCount,
   `grids=${gridCount} declarations=${declCount}`);
 
-check('version stamp at least V3.969', GAME_VERSION >= 'V3.969', GAME_VERSION);
+check('version stamp at least V3.969', Number(GAME_VERSION.split('.')[1]) >= 969, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

@@ -26,7 +26,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
 const wordCount = (line: string) =>
   line.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-ok(GAME_VERSION >= 'V3.933', 'version at least V3.933', GAME_VERSION);
+ok(Number(GAME_VERSION.split('.')[1]) >= 933, 'version at least V3.933', GAME_VERSION);
 
 const T = Date.UTC(2026, 11, 18, 12);
 const fresh: any = createFreshGameState(T, 11, createSeededRng(11));

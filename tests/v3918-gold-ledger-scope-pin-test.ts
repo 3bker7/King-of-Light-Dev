@@ -14,7 +14,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION >= 'V3.918', `version stamped V3.918 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.split('.')[1]) >= 918, `version stamped V3.918 (${GAME_VERSION})`);
 
 const base = {
   gold: 100, treasurySilver: 0, citizenWealth: 500,

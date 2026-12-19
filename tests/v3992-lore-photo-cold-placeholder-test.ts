@@ -15,7 +15,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION >= 'V3.992', `version at least V3.992 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.split('.')[1]) >= 992, `version at least V3.992 (${GAME_VERSION})`);
 
 const src = readFileSync('src/components/LoreSlides.tsx', 'utf8');
 const css = readFileSync('src/index.css', 'utf8');

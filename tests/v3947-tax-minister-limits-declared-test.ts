@@ -104,6 +104,6 @@ check('minister segments under 12 words',
   minister.linesAr.every(segmentsUnder12),
   minister.linesAr.filter((l) => !segmentsUnder12(l)).join(' | '));
 
-check('version bumped', GAME_VERSION >= 'V3.947', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 947, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3947 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

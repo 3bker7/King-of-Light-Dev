@@ -91,6 +91,6 @@ check('material face lines under 12 words',
   view.linesAr.every((l) => words(l) < 12),
   view.linesAr.filter((l) => words(l) >= 12).join(' | '));
 
-check('version at least V3.936', GAME_VERSION >= 'V3.936', GAME_VERSION);
+check('version at least V3.936', Number(GAME_VERSION.split('.')[1]) >= 936, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3936 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

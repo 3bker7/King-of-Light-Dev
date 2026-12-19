@@ -85,6 +85,6 @@ check('unready chip does not promise reward at completion',
 check('unready chip declares manual claim after completion',
   objectives.includes("'بعد الإكمال تستلمها بنفسك'"));
 
-check('version bumped', GAME_VERSION >= 'V3.949', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.split('.')[1]) >= 949, GAME_VERSION);
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3949 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

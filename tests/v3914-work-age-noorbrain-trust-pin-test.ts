@@ -14,7 +14,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION >= 'V3.914', `version at least V3.914 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.split('.')[1]) >= 914, `version at least V3.914 (${GAME_VERSION})`);
 
 // (1) Execution age and face age agree at 18.
 ok(ADULT_AGE_YEARS === 18, 'adult age 18');
