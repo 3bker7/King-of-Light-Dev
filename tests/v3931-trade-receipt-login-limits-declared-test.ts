@@ -1,8 +1,10 @@
 // V3.931 — monthly trade/alliance proof + daily login/hour limits.
 // Execution: trade-250 counts a seller only with a unique receipt id
 // (no receipt / replayed receipt rejected); alliance readies only
-// with a receipt too, and the face already declares no reliable
-// collective-alliance record. Daily hour: accruePlayTick credits
+// with a receipt too, and the face declares no confirmed collective
+// alliance record and no counting from bilateral embassies (V3.1268:
+// pinned by execution in the current plain wording — the old pin
+// used the removed technical word «موثوق»). Daily hour: accruePlayTick credits
 // real elapsed time while the game runs (capped per tick) with no
 // interaction or server-attendance proof — face defect fixed: the
 // login/hour view now declares local recording, no server
@@ -12,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import {
   createOpenGoalsState, recordOpenGoalEvent,
   monthlyRewardsView, loginDayHourView,
+  openGoalLines, openGoalCards,
 } from '../src/game/openGoals';
 import {
   createKingsCoinState, accruePlayTick,
@@ -56,15 +59,23 @@ ok(a.ready.includes('alliance'),
   'alliance with receipt ready', a.ready);
 
 // Face 1: monthly view declares actual purchase receipt; alliance
-// card declares no reliable collective record (pinned, no change).
+// face declares no confirmed collective record and no counting from
+// bilateral embassies (execution, current plain wording).
 const monthly = monthlyRewardsView(g, 10, now).linesAr;
 ok(monthly.includes('لازم إيصال شراء فعلي.'),
   'monthly face declares actual purchase receipt');
 ok(monthly.includes('حسابات بائعين مختلفة بسوق اللاعبين.'),
   'monthly face declares distinct seller accounts');
-const goalsSrc = readFileSync('src/game/openGoals.ts', 'utf8');
-ok(goalsSrc.includes('لا يُحسب: لا سجل تحالف جماعي موثوق بعد.'),
-  'alliance face declares no reliable collective record');
+const goalLines = openGoalLines(createOpenGoalsState(), 10);
+ok(goalLines.includes('لا يُحسب من السفارات الثنائية بعد.'),
+  'alliance face declares not counted from bilateral embassies');
+ok(goalLines.includes('مفيش سجل تحالف جماعي مؤكد.'),
+  'alliance face declares no confirmed collective record');
+const allianceCard = openGoalCards(createOpenGoalsState(), 10, now)
+  .find((c) => c.id === 'alliance');
+ok(allianceCard?.statusAr === 'لا يُحسب: مفيش سجل تحالف جماعي مؤكد بعد.',
+  'alliance card status declares no confirmed collective record',
+  allianceCard?.statusAr);
 ok(segmentsUnder12(monthly), 'monthly lines under 12 words');
 
 // Execution 2: hour accrual credits elapsed running time, capped,
