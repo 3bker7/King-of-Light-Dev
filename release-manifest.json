@@ -1,6 +1,6 @@
 {
- "version": "V3.1185",
- "digest": "568aef87f90298d609f9e4667517ad54d4d81533b65ffe4426634e91b5ead10c",
+ "version": "V3.1186",
+ "digest": "15dfdfdb6a4073dd113f5d17a6c657d72b7062bd4414fba50707170654fa1752",
  "files": [
   {
    "path": "index.html",
@@ -904,7 +904,7 @@
   },
   {
    "path": "src/game/fpsSampler.ts",
-   "sha256": "fb877558c6b9f45dc2de9fa6adff732a86545cf804162bd98bc395ce4128710e"
+   "sha256": "96da58ae4af724d84ce305828bacb10e2710af79721b8bbdca704a9c0b9e1a0b"
   },
   {
    "path": "src/game/frameChunk.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "72dc4bb4b94455cb96c42d1ebc27bed44cb743439f9e28111ba8a1f856c545b2"
+   "sha256": "feca7f9413a582acf504e778907fdbbc783f2ed19a15cb9bb2316b64ab0bc8f1"
   },
   {
    "path": "src/game/visas.ts",

@@ -72,13 +72,17 @@ export function createFpsSampler(options: FpsSamplerOptions = {}): FpsSampler {
     // A covered tab/modal can pause rAF for seconds. That is not a
     // 1-FPS scene; restart the evidence window instead of publishing
     // a bogus sample that disagrees with every other FPS surface.
-    if (lastFrameAt !== null && t - lastFrameAt > 250) {
+    // V3.1186: the pause line is 2s, not 250ms — at 250ms a truly
+    // slow scene (~2fps live) reset the window every frame, never
+    // published, and the FPS face kept a stale number (owner:
+    // "fps مش بيقرا صح").
+    if (lastFrameAt !== null && t - lastFrameAt > 2000) {
       frames = 0;
       frameTimes.length = 0;
       windowStart = t;
     }
     frames += 1;
-    if (lastFrameAt !== null && t - lastFrameAt <= 250) {
+    if (lastFrameAt !== null && t - lastFrameAt <= 2000) {
       frameTimes.push(t - lastFrameAt);
     }
     lastFrameAt = t;

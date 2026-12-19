@@ -2713,3 +2713,11 @@ Guard v31185 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1185,
 manifest 422 digest 568aef87. No economy/Firebase/
 public change. Retest owed.
+
+V3.1186 (fps-slow-reading): frames slower than 250ms reset the
+FPS evidence window every frame, so under ~4fps no sample ever
+published and the face kept a stale number (owner fps defect).
+Pause line is now 2s; hidden-tab pauses still publish nothing.
+Guard v31186 4 FAIL before, green after incl. 60 ticks;
+honest-text green. Build green V3.1186. No economy/Firebase/
+public change. Retest owed.
