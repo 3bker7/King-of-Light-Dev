@@ -636,15 +636,16 @@ export function PalaceOfficesOverlay({
         aria-modal="true"
         aria-label="دواوين المملكة"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[520px] max-h-[82dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
+        data-ui="palace-panel"
+        className="game-panel w-full max-w-[520px] max-h-[82dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
-          <div className="flex items-center gap-2 text-[#2B2118]">
-            <ScrollText className="w-5 h-5 text-[#14524A]" />
+        <div data-ui="palace-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">
+          <div className="flex items-center gap-2.5 text-white">
+            <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><ScrollText className="w-6 h-6" /></div>
             <div>
-              <h2 className="text-sm font-extrabold">دواوين المملكة</h2>
-              <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+              <h2 className="text-base font-black">دواوين المملكة</h2>
+              <p className="text-[11px] font-bold text-[#F2CA6B] tabular-nums-latin">
                 الشهر {totalMonths} · {citizens.length} مواطن
               </p>
             </div>
@@ -653,7 +654,7 @@ export function PalaceOfficesOverlay({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -669,7 +670,7 @@ export function PalaceOfficesOverlay({
                 key={tab.id}
                 type="button"
                 onClick={() => onChangeTab(tab.id)}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-colors ${
+                className={`flex min-h-11 items-center gap-1 px-3 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-[#14524A] text-white shadow-sm'
                     : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
