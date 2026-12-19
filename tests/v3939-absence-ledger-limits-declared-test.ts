@@ -12,7 +12,10 @@ import {
   clearTrustedTimeSampleForTests,
   type TrustedTimeSample,
 } from '../src/game/absenceClock';
-import { absenceTimeShieldSettlementView } from '../src/game/absenceView';
+import {
+  absenceTimeShieldSettlementView,
+  awaySummaryView,
+} from '../src/game/absenceView';
 import { createFreshGameState } from '../src/game/gameState';
 import { goldLedgerMovementBalanceReasonView } from '../src/game/goldLedgerView';
 import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
@@ -63,10 +66,22 @@ check('every absence segment under 12 words',
 check('every absence block under 12 words in full (V3.995)',
   view.linesAr.every((l) => words(l) < 12),
   view.linesAr.map(words).join(','));
+// V3.1278 re-pin: since V3.1107 AwayReport renders awaySummaryView
+// (what happened only), not the settlement view. Its lines carry
+// no explicit breaks to swallow, each is under 12 words, and each
+// renders in its own block — stronger than the old pre-line pin.
+const summary = awaySummaryView(run.awayReport!);
+check('away summary lines carry no explicit breaks',
+  summary.linesAr.every((l) => !l.includes('\n')),
+  summary.linesAr.join(' | '));
+check('every away summary line under 12 words',
+  summary.linesAr.every((l) => words(l) < 12),
+  summary.linesAr.join(' | '));
 const awaySrc = readFileSync('src/components/AwayReport.tsx', 'utf8');
-check('AwayReport preserves absence line breaks',
+check('AwayReport renders each summary line in its own block',
+  awaySrc.includes('{summary.linesAr.map((line) => (') &&
   awaySrc.includes(
-    '<div key={line} className="text-[11px] whitespace-pre-line">{line}</div>'));
+    '<div key={line} className="text-xs tabular-nums-latin">{line}</div>'));
 
 // Ledger: treasury-only by execution, declared, no unified promise.
 const ledgerView = goldLedgerMovementBalanceReasonView({
