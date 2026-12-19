@@ -44,6 +44,7 @@ import { citizenHousingLabelAr } from './houses';
 import { settledEstatesFaxLinesAr } from './inheritance';
 import { deathsNoticeLinesAr, orphanFaxLinesAr } from './mortality';
 import { STRINGS } from './strings';
+import { SILVER_PER_GOLD, roundToCopperStep } from './silver';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeJusticeStopAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
 import type {
@@ -2286,6 +2287,26 @@ function signed(n: number): string {
 }
 
 /**
+ * V3.1265: brief ledger totals are gold amounts that can carry
+ * half-silver precision (1 gold = 100 silver, 2 copper = 1 silver),
+ * so 455.115 gold is exactly «+455 ذهب و11.5 فضة» — never the raw
+ * three-decimal «+455.115 ذهب» the player saw. Display only: the
+ * ledger amount and every sum stay untouched. (formatGoldAmountAr
+ * rounds to whole silver and would lose the half.)
+ */
+export function formatAdvisorBriefGoldAr(gold: number): string {
+  const totalSilver = roundToCopperStep(Math.abs(gold) * SILVER_PER_GOLD);
+  const wholeGold = Math.floor(totalSilver / SILVER_PER_GOLD);
+  const silver = totalSilver - wholeGold * SILVER_PER_GOLD;
+  const silverText = Number.isInteger(silver) ? `${silver}` : silver.toFixed(1);
+  const sign = gold > 0 ? '+' : gold < 0 ? '-' : '';
+  if (wholeGold > 0 && silver > 0) return `${sign}${wholeGold} ذهب و${silverText} فضة`;
+  if (wholeGold > 0) return `${sign}${wholeGold} ذهب`;
+  if (silver > 0) return `${sign}${silverText} فضة`;
+  return '0 ذهب';
+}
+
+/**
  * Pure, deterministic daily briefing for the day just ended. Every
  * section is built from the inputs only — no Date.now, no randomness,
  * no stored prose. Sections are severity-sorted (critical first).
@@ -2445,8 +2466,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
         severity: 'info',
         textAr:
           g.count === 1
-            ? `${label}: ${signed(g.total)} ذهب`
-            : `${label}: ${signed(g.total)} ذهب (${g.count} حركات)`,
+            ? `${label}: ${formatAdvisorBriefGoldAr(g.total)}`
+            : `${label}: ${formatAdvisorBriefGoldAr(g.total)} (${g.count} حركات)`,
         action: ledgerKindAction(g.kind),
       });
     }
@@ -2456,7 +2477,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       const restCount = rest.reduce((s, [, g]) => s + g.count, 0);
       events.push({
         severity: 'info',
-        textAr: `حركات أخرى: ${signed(restTotal)} ذهب (${restCount} حركات)`,
+        textAr: `حركات أخرى: ${formatAdvisorBriefGoldAr(restTotal)} (${restCount} حركات)`,
         action: { type: 'none' },
       });
     }
@@ -2901,8 +2922,8 @@ export function deriveDailyBriefingFromRecords(input: {
       severity: 'info',
       textAr:
         g.count === 1
-          ? `${label}: ${signed(g.total)} ذهب`
-          : `${label}: ${signed(g.total)} ذهب (${g.count} حركات)`,
+          ? `${label}: ${formatAdvisorBriefGoldAr(g.total)}`
+          : `${label}: ${formatAdvisorBriefGoldAr(g.total)} (${g.count} حركات)`,
       action: ledgerKindAction(g.kind),
     });
   }
@@ -2910,7 +2931,7 @@ export function deriveDailyBriefingFromRecords(input: {
     const rest = groups.slice(3);
     events.push({
       severity: 'info',
-      textAr: `حركات أخرى ${rest.reduce((s, [, g]) => s + g.count, 0)}: ${signed(rest.reduce((s, [, g]) => s + g.total, 0))} ذهب.`,
+      textAr: `حركات أخرى ${rest.reduce((s, [, g]) => s + g.count, 0)}: ${formatAdvisorBriefGoldAr(rest.reduce((s, [, g]) => s + g.total, 0))}.`,
       action: { type: 'none' },
     });
   }

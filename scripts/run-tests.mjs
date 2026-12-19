@@ -404,6 +404,8 @@ export const CURATED = [
   'tests/v31261-no-red-x-build-cancel-test.ts',
   'tests/v31262-build-light-blue-yellow-marks-test.ts',
   'tests/v31263-advisor-one-step-less-talk-test.ts',
+  'tests/v31264-goals-filter-done-ready-claim-all-scope-test.ts',
+  'tests/v31265-advisor-brief-gold-silver-format-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31248-action-animation-test.ts',
   'tests/v31246-gait-turn-blend-test.ts',
