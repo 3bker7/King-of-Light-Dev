@@ -609,7 +609,7 @@ export function marriageFormationView(
   const linesAr = [
     `عزاب بالغون ${singles.length} (${males.length} رجال و${females.length} نساء)`,
     `لهم شريك ممكن ${withPossiblePartner} من ${possiblePairs} زوج ممكن.`,
-    `الزواج بمعالجة آخر الشهر، بحد أقصى ${MAX_MARRIAGES_PER_MONTH} عقود.`,
+    `الزواج آخر الشهر، بحد أقصى ${MAX_MARRIAGES_PER_MONTH} عقود.`,
     'مش كل الشركاء يتزوجون بشهر واحد، بلا معاد مضمون.',
     `الشرط: سن ${MIN_MARRIAGE_AGE_YEARS}+ وشغل أو سيرتان نشطتان.`,
     'القرايب القريبون ما يتجوزوش.',

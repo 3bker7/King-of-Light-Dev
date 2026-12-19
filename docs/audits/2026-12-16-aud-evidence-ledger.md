@@ -2763,3 +2763,10 @@ toast and mizan advice still said «صمام» — now plain
 before, green after incl. 60 ticks; honest-text, v3847,
 v3873 green. Build green V3.1192. No economy/Firebase/public
 change. Retest owed.
+
+V3.1193 (plain processing face): embassy, marriage office,
+clothing, advisor and world-embassy lines said «معالجة» —
+now plain month/solved words, each line under 12 words.
+Guard v31193 7 FAIL before, green after incl. 60 ticks;
+honest-text green. Build green V3.1193. No economy/Firebase/
+public change. Retest owed.

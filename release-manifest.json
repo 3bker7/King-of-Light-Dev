@@ -1,6 +1,6 @@
 {
- "version": "V3.1192",
- "digest": "16c505a5a89da537fc471f5d7bc6ed7fb440dd4861cd059504c32093979c483d",
+ "version": "V3.1193",
+ "digest": "b534fc1aa70ca87860780f47ce87cfe1980e864e82df91b651cf213087f9305f",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "b5d89ada6887c24c143946e8a3b9097980242fa252e791a266f98836a204436e"
+   "sha256": "ec9b0e33fc729bc712b1cebf8fdf5a29775832fa44b6b03d6aeb0b286aa652c7"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "42b94e0ac392fc63a2445854446dc53d0145e696128919fc2b334a4eacb93d50"
+   "sha256": "8a4eddded1082b9ed0cc81357f6aa02afe6514db58e8a572ec2bba527e2f71be"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "1e9e303742961b705a20975e42fed5061eea51c02c050372d3238559138a45d6"
+   "sha256": "fac9568e1409771d639b0ebcbbb449768c6fd68426bd166231445272af53c869"
   },
   {
    "path": "src/game/aging.ts",
@@ -824,7 +824,7 @@
   },
   {
    "path": "src/game/clothingView.ts",
-   "sha256": "c7f846fb491242368d9c6149b3d9df3a61d46d86b7b9bda5f4d4097d5eed7bae"
+   "sha256": "771df86bda421648995d91a74ef43a52b0172063f4c051a43d15a6b363e282cf"
   },
   {
    "path": "src/game/constants.ts",
@@ -1104,7 +1104,7 @@
   },
   {
    "path": "src/game/marriageOffice.ts",
-   "sha256": "e0c8917d1b5bfbcd2b01d4160e91800319315a44db34cd53d16f88421ed50256"
+   "sha256": "4da9aacbdb652ccf4d320f8f40547fa8c77f7e2db83c265f7f1b4dac561667ab"
   },
   {
    "path": "src/game/materialChains.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4b32a0f91f8d0690303ccc69ba05d5233ef3eb545f05826f1cf4386e789baadf"
+   "sha256": "feffcf825ff739b7b28cbb705280b3844d4621720a961037b8bbe349095eebd3"
   },
   {
    "path": "src/game/visas.ts",
@@ -1560,7 +1560,7 @@
   },
   {
    "path": "src/net/worldEmbassies.ts",
-   "sha256": "d158f912aec4a3d4fe1f4c761e9332a13c56262192cd3018a8da277a9bab38f9"
+   "sha256": "606a123bce0c3f1fb264bc9003af0faafdbf732d586a3777fd9ce0c3752f306a"
   },
   {
    "path": "src/net/worldMap.ts",

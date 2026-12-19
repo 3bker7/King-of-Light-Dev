@@ -1597,7 +1597,7 @@ export function AdvisorOverlay({
                           {advice.resolved && (
                             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[11px] font-extrabold">
                               <Check className="w-3 h-3" />
-                              <span>تمت المعالجة</span>
+                              <span>اتحلّت</span>
                             </span>
                           )}
 

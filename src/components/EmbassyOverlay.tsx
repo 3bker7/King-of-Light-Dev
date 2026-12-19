@@ -377,7 +377,7 @@ export function EmbassyOverlay({
                       )}
                       {hasDissolveScheduled && (
                         <div className="text-[#8E2A1F] font-bold">
-                          طلب الحل مسجل؛ يسري بمعالجة شهر الضيف {ag.dissolveEffectiveMonth}.<br />
+                          طلب الحل مسجل؛ يسري في شهر الضيف {ag.dissolveEffectiveMonth}.<br />
                           بعد استحقاق رسم الشهر الجاري.<br />
                           قد يتأخر لغياب الضيف أو غلاء العالم.
                         </div>
