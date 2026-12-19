@@ -353,6 +353,7 @@ export const CURATED = [
   'tests/v31211-plain-news-face-test.ts',
   'tests/v31212-plain-away-summary-face-test.ts',
   'tests/v31213-plain-entry-away-face-test.ts',
+  'tests/v31214-plain-invite-face-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

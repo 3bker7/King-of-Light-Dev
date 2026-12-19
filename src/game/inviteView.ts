@@ -106,11 +106,11 @@ export function inviteCodeVerificationRewardView(input: {
   const linesAr: string[] = [];
   if (ownCode && input.signedIn) {
     linesAr.push(`كودك: «${ownCode}» — رقم حسابك لصديقك.`);
-    linesAr.push('إرساله لا يضمن جائزة — لا تحقق مؤكد بعد.');
+    linesAr.push('إرساله مش ضمان جائزة — لسه مش مؤكد.');
   } else if (ownCode) {
     linesAr.push(`كودك: «${ownCode}» — رقم على جهازك ده بس.`);
     linesAr.push('بتسجيل الدخول يصبح رقم حساب ثابتًا.');
-    linesAr.push('إرساله لا يضمن جائزة — لا تحقق مؤكد بعد.');
+    linesAr.push('إرساله مش ضمان جائزة — لسه مش مؤكد.');
   } else {
     linesAr.push('كودك غير ظاهر الآن — لا رقم ترسله.');
   }
@@ -130,10 +130,10 @@ export function inviteCodeVerificationRewardView(input: {
     linesAr.push('كود صديق: انتهت أول 10 ساعات، الصندوق مقفول.');
   }
   if (recorded.pendingCode) {
-    linesAr.push(`التحقق: ${recorded.pendingStatusAr}`);
+    linesAr.push(`التأكيد: ${recorded.pendingStatusAr}`);
   } else {
-    linesAr.push('التحقق: لا كود مسجل عندك الآن.');
-    linesAr.push('لا تحقق مؤكد لصاحب الكود بعد.');
+    linesAr.push('التأكيد: مفيش كود مسجل عندك.');
+    linesAr.push('صاحب الكود لسه مش مؤكد.');
     linesAr.push('الكتابة مش تأكيد — لا موعد مضمون.');
   }
   linesAr.push('جائزة الكود: 3 ماس + 300 ذهب.');
@@ -154,7 +154,7 @@ export function inviteCodeVerificationRewardView(input: {
   if (lastAttemptAr) linesAr.push(lastAttemptAr.trim());
 
   return {
-    titleAr: 'الدعوة — كود وتحقق وجائزة',
+    titleAr: 'الدعوة — كودك وجائزتك',
     ownCode,
     ownCodeIsAccount: !!ownCode && input.signedIn,
     windowKnown,

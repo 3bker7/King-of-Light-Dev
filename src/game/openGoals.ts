@@ -562,7 +562,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     'مش تأكيد رسمي لحضورك أو تفاعلك.',
     ...(s.inviteCodePending
       ? [`الكود القديم «${s.inviteCodePending}» انتهى.`,
-         'انتهى بلا تحقق، لا يتحول لجائزة.']
+         'انتهى من غير تأكيد، مفيش جائزة.']
       : []),
     'الماس رصيد منحة مسجّل.',
     'مش عملة قابلة للصرف دلوقتي.',

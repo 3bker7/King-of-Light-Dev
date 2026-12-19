@@ -165,7 +165,7 @@ export function referralView(input: {
   } else {
     linesAr.push(published ? 'نظام الكود القديم انتهى — البديل رابط الإحالة.'
       : 'نظام الكود القديم انتهى — البديل رابط الإحالة عند فتحه.');
-    linesAr.push('الأكواد المعلقة غير متحققة، لا تتحول لجوائز.');
+    linesAr.push('الأكواد المعلقة مش مؤكدة، مفيش جوائز منها.');
   }
   if (s.ready.includes('invite-code')) {
     linesAr.push('جائزة كودك القديمة جاهزة بالأهداف — لا تُصادر.');

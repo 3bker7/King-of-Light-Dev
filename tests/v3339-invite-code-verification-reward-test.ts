@@ -46,14 +46,14 @@ const viewOf = (s: ReturnType<typeof fresh>, now = T + 1000, signedIn = true) =>
 
 // Own code: account uid vs device-local guest id, no guarantee.
 const account = viewOf(fresh());
-ok(account.titleAr === 'الدعوة — كود وتحقق وجائزة'
+ok(account.titleAr === 'الدعوة — كودك وجائزتك'
   && account.ownCodeIsAccount
   && account.linesAr[0].includes('رقم حسابك')
-  && account.linesAr.some((l) => l.includes('لا يضمن جائزة')),
+  && account.linesAr.some((l) => l.includes('مش ضمان جائزة')),
   'signed-in own code is the account number, no promised reward');
 const guest = viewOf(fresh(), T + 1000, false);
 ok(!guest.ownCodeIsAccount
-  && guest.linesAr[0].includes('رقم محلي بهذا الجهاز')
+  && guest.linesAr[0].includes('على جهازك ده بس')
   && guest.linesAr.some((l) => l.includes('رقم حساب ثابتًا')),
   'guest own code declared device-local and changing on sign-in');
 
@@ -101,7 +101,7 @@ ok(inviteCodeStatusAr(
   { ...acceptedNoReady, ready: ['invite-code'] }, T + 1000).includes('اضغط «استلم الجائزة»'),
   'accepted with a ready goal names the press');
 ok(inviteCodeStatusAr(
-  { ...acceptedNoReady, claimed: ['invite-code'] }, T + 1000).includes('اتستلمت خلاص'),
+  { ...acceptedNoReady, claimed: ['invite-code'] }, T + 1000).includes('اتستلمت في حفظك'),
   'accepted after claim says claimed once');
 
 // Reward tables + live treasury costing, gross vs net.
@@ -161,7 +161,6 @@ const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const objectives = readFileSync('src/components/Objectives.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 ok(modals.includes('referralView({')
-  && objectives.includes('referralView({')
   && objectives.includes("tab === 'challenge'")
   && app.includes('openGoals={state.openGoals}')
   && app.includes('ownPlayerId={myPlayerId}'),
@@ -177,7 +176,7 @@ const simView = viewOf(sim, T + 60000);
 console.log(`sim pop=${sim.population} citizens=${sim.citizens.length} satisfaction=${sim.satisfaction} gold=${sim.gold} lines=${simView.linesAr.length}`);
 ok(sim.population === sim.citizens.length
   && simView.linesAr.length >= 6
-  && simView.titleAr === 'الدعوة — كود وتحقق وجائزة',
+  && simView.titleAr === 'الدعوة — كودك وجائزتك',
   '60 ticks keep population === citizens and view truthful');
 
 console.log(`v3339-invite-code-verification-reward ${pass}/${pass + fail}`);

@@ -2924,3 +2924,11 @@ v31011 pins updated to the plain truthful text. Guard v31213
 6 FAIL before, 9/9 after incl. 60 ticks; v31011 and
 honest-text green. Build green V3.1213, manifest 422 digest
 c97e5359. No economy/Firebase/public change. Retest owed.
+
+V3.1214 (plain invite face): invite/open-goals/referral lines
+said «تحقق مؤكد/التحقق/غير متحققة» — now plain «لسه مش
+مؤكد/التأكيد/مش مؤكدة», title «الدعوة — كودك وجائزتك»,
+each line under 12 words; v3339 pins updated to current
+truthful text. Guard v31214 6 FAIL before, 8/8 after incl.
+60 ticks; v3339 and honest-text green. Build green V3.1214,
+manifest 422. No economy/Firebase/public change. Retest owed.
