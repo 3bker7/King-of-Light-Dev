@@ -557,7 +557,7 @@ export function WorldMapOverlay({
           </div>
 
           {/* Compact Legend */}
-          <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1.5 rounded-lg bg-[#FDF8EC]/92 border border-[#E3D3AC] text-[10px] font-bold text-[#4F3F2B] flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1.5 rounded-lg bg-[#FDF8EC]/92 border border-[#E3D3AC] text-[11px] font-bold text-[#4F3F2B] flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="flex items-center gap-1">
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#14524A] ring-2 ring-[#D4AF37]" />
               مملكتك
@@ -582,7 +582,7 @@ export function WorldMapOverlay({
                   <div className="text-sm font-extrabold text-[#2B2118] flex items-center gap-1.5">
                     <span>{selectedKingdom.nameAr}</span>
                     {selectedKingdom.uid === myUid && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#14524A] text-white text-[10px] font-extrabold">
+                      <span className="px-1.5 py-0.5 rounded bg-[#14524A] text-white text-[11px] font-extrabold">
                         مملكتك
                       </span>
                     )}
@@ -602,19 +602,19 @@ export function WorldMapOverlay({
 
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]">
-                  <div className="text-[10px] font-bold text-[#6F5C43]">السمعة</div>
+                  <div className="text-[11px] font-bold text-[#6F5C43]">السمعة</div>
                   <div className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
                     {selectedKingdom.reputation}/100
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]">
-                  <div className="text-[10px] font-bold text-[#6F5C43]">السكان</div>
+                  <div className="text-[11px] font-bold text-[#6F5C43]">السكان</div>
                   <div className="text-xs font-extrabold text-[#2B2118] tabular-nums-latin">
                     {selectedKingdom.population}
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]">
-                  <div className="text-[10px] font-bold text-[#6F5C43]">الأقاليم</div>
+                  <div className="text-[11px] font-bold text-[#6F5C43]">الأقاليم</div>
                   <div className="text-xs font-extrabold text-[#2B2118] tabular-nums-latin">
                     {selectedKingdom.provincesCount}
                   </div>
@@ -626,7 +626,7 @@ export function WorldMapOverlay({
                   {selectedAgreements.map((ag) => (
                     <span
                       key={ag.id}
-                      className="px-2 py-0.5 rounded-md bg-[#EFE2C2] border border-[#D8C18A] text-[10px] font-extrabold text-[#4F3F2B]"
+                      className="px-2 py-0.5 rounded-md bg-[#EFE2C2] border border-[#D8C18A] text-[11px] font-extrabold text-[#4F3F2B]"
                     >
                       {ag.hostUid === myUid ? 'ضيف لديك' : 'مضيف لك'}:{' '}
                       {agreementStatusAr(ag.status)}
@@ -670,7 +670,7 @@ export function WorldMapOverlay({
             <div className="flex items-center justify-between text-[11px] font-bold text-[#6F5C43]">
               {/* V3.767: under-12-words law (owner 2026-12-17). */}
               <span>اضغط مملكة: بطاقتها، سفارة، أو عروضها بالسوق.</span>
-              <span className="shrink-0 text-[10px] text-[#8A5F12]">
+              <span className="shrink-0 text-[11px] text-[#8A5F12]">
                 السحب للتحريك · العجلة للتكبير
               </span>
             </div>
