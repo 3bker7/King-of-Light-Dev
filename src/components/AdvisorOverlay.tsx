@@ -349,7 +349,7 @@ function BriefingLineList({
                       projectedAr: line.textAr,
                     })
                   }
-                  className="w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                  className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                 >
                   {line.action.type === 'open_bourse' ? (
                     <Store className="w-3.5 h-3.5 text-[#F2CA6B]" />
@@ -690,7 +690,7 @@ export function AdvisorOverlay({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
+            className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -712,7 +712,7 @@ export function AdvisorOverlay({
                     : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <Icon className="min-h-11 w-3.5 h-3.5 shrink-0" />
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
                   <span
@@ -932,7 +932,7 @@ export function AdvisorOverlay({
                                 alt.kind, alt.partnerCitizenId
                               )
                             }
-                            className="w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
                           >
                             قبول بـ{alt.labelAr}
                           </button>
@@ -953,7 +953,7 @@ export function AdvisorOverlay({
                         <button
                           type="button"
                           onClick={() => onResolveLandRequest(req.id, false, 'not_needed')}
-                          className="py-1.5 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
+                          className="min-h-11 py-1.5 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
                         >
                           رفض
                         </button>
@@ -1276,7 +1276,7 @@ export function AdvisorOverlay({
                         type="button"
                         disabled={!onSetSalarySystem}
                         onClick={() => onSetSalarySystem?.('daily')}
-                        className="p-2.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-right transition-colors disabled:opacity-50"
+                        className="min-h-11 p-2.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-right transition-colors disabled:opacity-50"
                       >
                         <div className="text-xs font-extrabold">النظام اليومي</div>
                         <div className="text-[11px] font-bold leading-relaxed">
@@ -1288,7 +1288,7 @@ export function AdvisorOverlay({
                         type="button"
                         disabled={!onSetSalarySystem}
                         onClick={() => onSetSalarySystem?.('monthly')}
-                        className="p-2.5 rounded-lg bg-[#8A5F12] hover:bg-[#A8741A] text-white text-right transition-colors disabled:opacity-50"
+                        className="min-h-11 p-2.5 rounded-lg bg-[#8A5F12] hover:bg-[#A8741A] text-white text-right transition-colors disabled:opacity-50"
                       >
                         <div className="text-xs font-extrabold">النظام الشهري</div>
                         <div className="text-[11px] font-bold leading-relaxed">
@@ -1338,7 +1338,7 @@ export function AdvisorOverlay({
                               salarySystem.mode === 'monthly' ? 'daily' : 'monthly'
                             )
                           }
-                          className="w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                          className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
                         >
                           <span className="block">
                             التبديل إلى النظام{' '}
@@ -1384,7 +1384,7 @@ export function AdvisorOverlay({
                             onClick={() =>
                               onSetMinimumWage(state.minimumWageGold + step)
                             }
-                            className="flex-1 py-1.5 px-2 rounded-lg bg-[#F7EED8] hover:bg-[#EFE3C5] border border-[#E7D8B4] text-[#4F3F2B] text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 flex-1 py-1.5 px-2 rounded-lg bg-[#F7EED8] hover:bg-[#EFE3C5] border border-[#E7D8B4] text-[#4F3F2B] text-[11px] font-extrabold transition-colors"
                           >
                             رفع الحد +{step} ذهب
                           </button>
@@ -1587,7 +1587,7 @@ export function AdvisorOverlay({
                                     faxId: fax.id,
                                   })
                                 }
-                                className="flex-1 py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                                className="min-h-11 flex-1 py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                               >
                                 <ArrowUpLeft className="w-3.5 h-3.5 text-[#F2CA6B]" />
                                 <span>{actionLabel}</span>

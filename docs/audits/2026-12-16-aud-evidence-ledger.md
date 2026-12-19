@@ -2347,3 +2347,10 @@ V3.1130 (fullscreen touch): toggle/retry/dismiss buttons
 60 ticks; honest-text green. Build green V3.1130, manifest
 422 digest 91154caf. No economy/Firebase/public change.
 Retest owed.
+
+V3.1131 (advisor touch): remaining nine advisor buttons
+(close 40px, action/land/salary/wage/fax ~28px) ->44px.
+Guard v31131 2 fail before (9 small), 4/4 after incl.
+60 ticks; honest-text green. Build green V3.1131, manifest
+422 digest 183afc59. No economy/Firebase/public change.
+Retest owed.
