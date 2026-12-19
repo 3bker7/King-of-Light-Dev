@@ -707,7 +707,12 @@ export function advisorToolsStock(
  *  is not food, and neither are clothes on the same shelf.
  *  With cubes given, only a staffed shop/market/bakery shelf
  *  counts — a stopped shop sells nobody (V3.1309 law); an
- *  unknown shelf (no stores passed) keeps the old reading. */
+ *  unknown shelf (no stores passed) keeps the old reading.
+ *  V3.1351: with cubes given, warehouse food counts only when
+ *  reachable — a staffed food source or staffed point of sale
+ *  (same law as the mizan gauge V3.1350); a locked storehouse
+ *  feeds nobody, however full. Pantry food already home counts
+ *  either way; unknown cubes keep the old reading. */
 export function advisorFoodDaysLeft(
   warehouse: Warehouse,
   population: number,
@@ -716,11 +721,21 @@ export function advisorFoodDaysLeft(
   cubes?: readonly Cube[]
 ): number {
   const SHELF_FOODS = ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread'];
+  const staffing = cubes
+    ? computeStaffing(cubes as Cube[], population, citizens as Citizen[])
+    : null;
+  const warehouseReachable = !cubes || !staffing || cubes.some((cube) =>
+    cube.owner === 'player' && !cube.degraded &&
+    ([0, 1] as const).some((slot) => {
+      const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+      return themeId !== null &&
+        (FOOD_SOURCE_THEME_IDS.includes(themeId) ||
+          themeId === 'shop' || themeId === 'grand_market' ||
+          themeId === 'bakery') &&
+        staffing.staffedSlots.has(makeSlotKey(cube.id, slot));
+    }));
   let shelf = 0;
   if (stores) {
-    const staffing = cubes
-      ? computeStaffing(cubes as Cube[], population, citizens as Citizen[])
-      : null;
     for (const [key, store] of Object.entries(stores)) {
       if (!store) continue;
       if (cubes && staffing) {
@@ -745,7 +760,8 @@ export function advisorFoodDaysLeft(
     }
   }
   return Math.floor(
-    (getTotalFood(warehouse) + getPantryFoodTotal(citizens) + shelf) /
+    ((warehouseReachable ? getTotalFood(warehouse) : 0) +
+      getPantryFoodTotal(citizens) + shelf) /
       Math.max(1, population * FOOD_PER_PERSON_PER_DAY)
   );
 }

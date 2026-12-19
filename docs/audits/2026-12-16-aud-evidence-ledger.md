@@ -3821,3 +3821,17 @@ before (locked warehouse 1500, unstaffed shop 1500), 7/7 after
 incl. 60 ticks; v31349, honest-text 36/36, advisor-daily 83/83
 green; mizan-panel crash pre-existing on the untouched head.
 No economy/Firebase/public. AUD 0/24.
+
+V3.1351 advisor locked warehouse: V3.1350 taught the bourse
+gauge that warehouse food counts only when reachable, but the
+advisor's food-days count (first step, monthly/daily summaries,
+food-guide toast) still counted a locked warehouse
+unconditionally, so 3000 units with no standing source read
+375 days while nobody could reach a unit. Warehouse food now
+counts only through a staffed food source or staffed point of
+sale; pantry food already home still counts, unknown cubes
+keep the old reading. Guard v31351 4 FAIL before (locked,
+unstaffed shop and farm all 375), 11/11 after incl. 60 ticks;
+honest-text 36/36, advisor-daily 83/83, v31343-v31345,
+v31347-v31350, v31004 green; v3533 literal version pin
+pre-existing. No economy/Firebase/public. AUD 0/24.
