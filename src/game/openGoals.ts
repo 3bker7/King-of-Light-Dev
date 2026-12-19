@@ -938,6 +938,26 @@ export function claimAllReadyCount(
     + Math.max(0, Math.floor(readyObjectives) || 0)
     + (personalReady ? 1 : 0);
 }
+
+// V3.1284: visible breakdown so claim-all number never hides
+// ready rewards outside the open tab (11 vs counters 7).
+export function claimAllBreakdownAr(
+  cards: OpenGoalCard[], readyObjectives: number, personalReady: boolean,
+): string {
+  const names: Record<string, string> = {
+    daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري', challenge: 'تحدي',
+  };
+  const parts: string[] = [];
+  for (const period of ['daily', 'weekly', 'monthly', 'challenge']) {
+    const n = readyClaimIdsFromCards(cards.filter((c) => c.period === period)).length;
+    if (n > 0) parts.push(`${names[period]} ${n}`);
+  }
+  const obj = Math.max(0, Math.floor(readyObjectives) || 0);
+  if (obj > 0) parts.push(`مستوى ${obj}`);
+  if (personalReady) parts.push('شخصي 1');
+  return parts.join(' · ');
+}
+
 const pct = (progress: number, target: number) =>
   Math.max(0, Math.min(100, Math.floor((progress / Math.max(1, target)) * 100)));
 const req = (labelAr: string, progress: number, target: number): OpenGoalRequirement => {

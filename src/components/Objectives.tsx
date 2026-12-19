@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
-import { claimAllReadyCount, goalCardMatchesFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { claimAllBreakdownAr, claimAllReadyCount, goalCardMatchesFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
@@ -215,6 +215,9 @@ export function Objectives({
             className="w-full min-h-11 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
             استلم كل الجاهز في كل الأهداف ({readyCount})
           </button>
+          <div className="pt-1 text-center text-xs font-bold text-[#6F5C43] tabular-nums-latin">
+            {claimAllBreakdownAr(goalCards, readyObjectiveIds.length, !!state.personalGoal?.readyClaim)}
+          </div>
         </div>
       )}
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">

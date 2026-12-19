@@ -3297,3 +3297,9 @@ Filter chips now carry no numbers, one line, less crowd; the
 only ready number is the claim-all button's across all periods.
 Guard v31283 3 FAIL before, 6/6 after incl. 60 ticks; v31280
 and v31264 green. No economy/Firebase/public.
+
+V3.1284 claim-all breakdown: button 11 still unexplained vs tab
+counters 7 (4 ready outside tabs). Panel now shows one breakdown
+line naming every source, summing to the button number, under
+12 words. Guard v31284 FAIL before, 8/8 after incl. 60 ticks.
+No economy/Firebase/public.

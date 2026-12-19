@@ -1,6 +1,6 @@
 {
- "version": "V3.1283",
- "digest": "cbc7bdcced797d7cdfd4aff51fc8102d9fdbaaa8ce587fcd01634b24a0ad2a1c",
+ "version": "V3.1284",
+ "digest": "c014c3eefbf5fc6f86367f8db91399c962eae47a5fde0e4ef9230005da75d0ee",
  "files": [
   {
    "path": "index.html",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "ef4ce19f3919d5ea3db8adb537fc9cbb4cbfa989dbfd1bff811f144841ea8ce6"
+   "sha256": "66066030fafc5c139a0482f5ef902df8dd7f0859e7396fa44bd216497073386c"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -1208,7 +1208,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "20c9743def084727e5cefc1d987d480e2bceecd7c3bbef9b27310e5a68578af3"
+   "sha256": "2877e282b40db8508dde333b14b6ed0925afd760e6236a7f0f71232e6471d170"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "98540ad88b69cc649e6971ad411730259f55511d7299feaff5c621320df74b20"
+   "sha256": "af83ef04a07b896bb6cdbc1d04f43eb24c460aa9e4bec7cc8c0452cae3bf519b"
   },
   {
    "path": "src/game/visas.ts",
