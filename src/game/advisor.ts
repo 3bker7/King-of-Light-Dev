@@ -521,7 +521,7 @@ export function advisorEntertainmentState(
   const staffing = computeStaffing(cubes as Cube[], population, citizens);
   let built = false;
   let working = false;
-  let degraded = false;
+  let idleDegraded = false;
   let idleCubeId: number | null = null;
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
@@ -531,8 +531,10 @@ export function advisorEntertainmentState(
           themeId !== 'restaurant') continue;
       built = true;
       if (c.degraded) {
-        degraded = true;
-        if (idleCubeId === null) idleCubeId = c.id;
+        if (idleCubeId === null) {
+          idleCubeId = c.id;
+          idleDegraded = true;
+        }
       } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
         working = true;
       } else if (idleCubeId === null) {
@@ -540,11 +542,14 @@ export function advisorEntertainmentState(
       }
     }
   }
+  // V3.1335: a staffed cafe beside a crewless/stopped theater —
+  // the idle venue is still opened, not hidden by the working
+  // one, and degraded names that venue, not any venue.
   return {
     built,
     working,
-    degraded: degraded && !working,
-    idleCubeId: working ? null : idleCubeId,
+    degraded: idleDegraded,
+    idleCubeId,
   };
 }
 
@@ -1312,10 +1317,12 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   // V3.1323: basics, school and clothing covered, but no staffed
   // theater/cafe/restaurant — entertainment caps satisfaction
   // (people.ts) and the advisor named nothing. One clear step.
+  // V3.1335: a staffed cafe alone still leaves entertainment at
+  // 55 (mosque 30 + shop 15 + cafe 10) — below enough — so the
+  // step keys on the missing theater, not on every venue.
   const entertainment = getEntertainmentBreakdown(
     state.cubes ?? [], state.warehouse, citizens, state.totalMonths);
-  if (entertainment.score < 60 && !entertainment.theater &&
-      !entertainment.cafe && !entertainment.restaurant) {
+  if (entertainment.score < 60 && !entertainment.theater) {
     const venue = advisorEntertainmentState(
       state.cubes ?? [], citizens, population);
     if (venue.built && venue.idleCubeId !== null) {
@@ -1332,7 +1339,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'entertainment',
       titleAr: 'ابدأ من هنا: ابنِ مسرحًا',
-      reasonAr: 'مفيش ترفيه للناس — المسرح يرفع رضاهم.',
+      reasonAr: entertainment.cafe || entertainment.restaurant
+        ? 'الترفيه لسه قليل — المسرح يرفع رضاهم.'
+        : 'مفيش ترفيه للناس — المسرح يرفع رضاهم.',
       buttonAr: 'جهّز مسرحًا',
       action: { type: 'arm_theme', themeId: 'theater' },
     });

@@ -3646,3 +3646,15 @@ concentrated stock, affordable import, or split single-unit
 cases stay silent, lines under 12 words. Guard v31334 3 FAIL
 before, 9/9 after incl. 60 ticks; honest-text, v31328, v31332,
 advisor-daily green. No economy/Firebase/public.
+
+V3.1335 advisor names theater beside a staffed cafe: mosque
++30, shop +15 and cafe +10 leave entertainment at 55, under
+the 60 the advisor treats as enough, yet the step required no
+theater AND no cafe AND no restaurant, so a cafe-only kingdom
+fell silent to goals. Now the step keys on the missing theater
+while score is under 60; a crewless/stopped theater beside the
+staffed cafe is opened and named honestly, a staffed theater
+stays silent, lines under 12 words. Guard v31335 5 FAIL
+before, green after incl. 60 ticks; honest-text, v31316,
+v31323 (fixture stock covering all outfits), v31330 and
+advisor-daily green. No economy/Firebase/public.
