@@ -55,6 +55,10 @@ export interface PanelOpenState {
   modalOpen?: boolean;
   /** Advice notice open (bottom bar, «فهمت» button at the left). */
   noticeOpen?: boolean;
+  /** Any TopBar layer open (dev menu bottom-left, PRO modal). */
+  topBarOpen?: boolean;
+  /** Admin console open (full-screen, developer only). */
+  adminOpen?: boolean;
 }
 
 /**
@@ -303,6 +307,13 @@ export function sideReturnVisible(
   // V3.1341: the advice notice (inset-x-3, bottom-24, z-95)
   // puts its «فهمت» button at the left in RTL, under the pill.
   if (open.noticeOpen) return false;
+  // V3.1342: the TopBar's own layers run under the pill too —
+  // the developer menu opens upward from the bottom-left chip
+  // (bottom 92px, z-50) exactly under it, the PRO modal is
+  // centred (z-70), and the admin console is full-screen
+  // (z-90). The pill yields to them and returns after.
+  if (open.topBarOpen) return false;
+  if (open.adminOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;

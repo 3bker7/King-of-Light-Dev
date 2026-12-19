@@ -3723,3 +3723,13 @@ counts as a modal; the pill returns after either closes.
 Guard v31341 5 FAIL before, 10/10 after incl. 60 ticks;
 honest-text 36/36, v31338/v31339/v31340 green. No
 economy/Firebase/public.
+
+V3.1342 return pill yields to topbar layers: the «ارجع» pill
+(bottom 150px, z-130) still rendered over the TopBar's own
+layers — the developer menu opening upward from the
+bottom-left chip (bottom 92px, z-50) exactly under it, the
+centred PRO modal (z-70) and the full-screen admin console
+(z-90). Now sideReturnVisible hides while any TopBar layer
+or the admin console is open and returns after it closes.
+Guard v31342 5 FAIL before, green after incl. 60 ticks;
+honest-text and v31338-v31341 green. No economy/Firebase/public.

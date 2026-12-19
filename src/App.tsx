@@ -4832,6 +4832,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           Boolean(landBuildOffer) ||
           (absenceGate?.status === 'untrusted'),
         noticeOpen: Boolean(adviceNoticeAr),
+        topBarOpen: topBarLayer !== null,
+        adminOpen: adminConsoleOpen,
       }) &&
         lastPanel && (
           <button
