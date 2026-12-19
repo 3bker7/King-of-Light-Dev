@@ -623,7 +623,7 @@ export function BuildDock({
       {!isNarrow && openCategory && openThemes.length > 0 && (
         <aside
           aria-label={STRINGS.categories[openCategory]}
-          className="panel-rise hidden lg:flex flex-col absolute top-2 bottom-3 right-[64px] w-[260px] z-30 parchment-panel border border-[#C9962E] shadow-2xl overflow-hidden"
+          data-ui="build-panel" className="panel-rise game-panel hidden lg:flex flex-col absolute top-2 bottom-3 right-[64px] w-[280px] z-30 overflow-hidden"
         >
           <div className="flex items-center justify-between px-3 py-2.5 bg-[#F4E7C8] border-b border-[#E3D3AC] panel-pinned-header">
             <div className="flex items-center gap-2 text-[#2B2118] min-w-0">

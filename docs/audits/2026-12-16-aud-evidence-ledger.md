@@ -2116,3 +2116,9 @@ header-menus3 A6 pin updated to new chip sizing, rest same as
 baseline (47 pass/12 pre-existing fail). Build green V3.1078,
 release gate 422 files. No economy/Firebase/public change.
 Before = owner screenshot; after screenshot on owner phone owed.
+
+V3.1079 (game-feel menus slice 2): goals chip is a 44px game-chip,
+goals and build panels use shared game-panel, goals close 40px,
+side menu gold-framed rounded-3xl. Guard v31079 6 fail before,
+7/7 after incl. 60 ticks. No economy/Firebase/public change.
+Owner phone screenshot owed.
