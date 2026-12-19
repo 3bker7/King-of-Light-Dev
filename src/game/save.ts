@@ -2690,7 +2690,7 @@ export function simulateOfflineProgress(
         'camp_full',
         finalEventMonth,
         campRefCubeId,
-        `مخيم الوصول ممتلئ — ${nextPendingArrivals} قادم في الطريق`
+        `مخيم الوصول ممتلئ — ${nextPendingArrivals} قادم في الطريق، ومفيش معاد مضمون`
       )
     );
   }

@@ -180,7 +180,7 @@ const DECREE_KIND_META: Record<DecreeKind, { label: string; cls: string }> = {
     cls: 'bg-[#F8E7C1] border-[#E2BA64] text-[#8A5F12]',
   },
   land_sale: {
-    label: 'بيع أرض',
+    label: 'بيع أرض لمواطن',
     cls: 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]',
   },
   land_reject: {

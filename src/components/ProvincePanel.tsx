@@ -167,6 +167,7 @@ export function ProvincePanel({
           {state.pendingArrivals > 0 && (
             <div className="text-[11px] font-bold text-[#9E2E22]">
               {state.pendingArrivals} قادم في الطريق
+              <div>ومفيش معاد وصول مضمون</div>
             </div>
           )}
           {state.camp.cubeId !== null && (

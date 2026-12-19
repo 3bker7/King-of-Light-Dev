@@ -293,6 +293,10 @@ function requestView(
     `معاه ${purse} ذهب، مساهمته بعد احتياطيه ${selfForAssetGold}`,
     `المطلوب منه ${requiredSelfForAssetGold} ذهب (65٪)`,
     `التمويل المطلوب دلوقتي ${financingGold} ذهب`,
+    // V3.1048: the amount above sits in these lines with no
+    // scope — declare beside it deficit-only financing.
+    'التمويل لعجز الأرض والمشروع بس',
+    'الاحتياطي ومال التشغيل مش مموّلين',
     ...(financingChanged
       ? [`كان ${storedFinancingGold} وقت الطلب؛ القبول بالرقم الحي`]
       : []),

@@ -2680,7 +2680,7 @@ export function runMonthlyProcessor(
         'camp_full',
         nextTotalMonths,
         campRefCubeId,
-        `مخيم الوصول ممتلئ — ${nextPendingArrivals} قادم في الطريق`
+        `مخيم الوصول ممتلئ — ${nextPendingArrivals} قادم في الطريق، ومفيش معاد مضمون`
       )
     );
   }

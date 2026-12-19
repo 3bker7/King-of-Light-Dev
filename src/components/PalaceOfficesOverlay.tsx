@@ -136,7 +136,7 @@ const POLICE_KIND_LABELS: Record<PoliceRecordKind, { label: string; cls: string 
     cls: 'bg-[#FBE2DF] border-[#E5ABA3] text-[#A83629]',
   },
   land_sale: {
-    label: 'بيع أرض',
+    label: 'بيع أرض لمواطن',
     cls: 'bg-[#FBF0D2] border-[#C9962E] text-[#7D530D]',
   },
   death: {

@@ -1710,7 +1710,7 @@ export function computeAdvisorBriefing(
   if (pendingArrivals > 0) {
     lines.push({
       severity: 'medium',
-      textAr: `مخيم الوصول ممتلئ — ${pendingArrivals} قادم ينتظر`,
+      textAr: `مخيم الوصول ممتلئ — ${pendingArrivals} قادم ينتظر، ومفيش معاد مضمون`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
   }
@@ -2589,7 +2589,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.pendingArrivals > 0) {
     missing.push({
       severity: 'medium',
-      textAr: `قادمون ${input.pendingArrivals} ينتظرون بيوتًا.`,
+      textAr: `قادمون ${input.pendingArrivals} ينتظرون بيوتًا، ومفيش معاد مضمون.`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
   }

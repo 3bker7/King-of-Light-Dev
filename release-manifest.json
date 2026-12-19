@@ -1,6 +1,6 @@
 {
- "version": "V3.1047",
- "digest": "a5ffb7bfa63cec93170349303cf762420cf3e579b7ba9b32132d14661a39623e",
+ "version": "V3.1048",
+ "digest": "a5e3116ae0443c5e4f2f99c1a0df07084342a1a27bf7d7f090686a3078a734bb",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "f6bae86eaa958bc981fec5da31971402468ee032c01c298a3c770b2d9030075c"
+   "sha256": "04af263c235392cffb5e005d46c5b7a0421dfda5bef11ae3f3c8a81ca2875539"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "10ecef31668d78a09cfab804bc74f713ac8440c9b27b647056f5bf15b0121822"
+   "sha256": "28754d8780cdafecbd4b2e60f25484951dbdb38c10decbe489ae05501e412b81"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -608,7 +608,7 @@
   },
   {
    "path": "src/components/ProvincePanel.tsx",
-   "sha256": "7a98a63aca0d08177540590281f69322addb91adc115a2802635a9038c23a7e9"
+   "sha256": "5b42a7f01918b979fb646c975158cdf6c21d4f7bba10a0848ca28390d13216c5"
   },
   {
    "path": "src/components/RemedyText.tsx",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "a5ef626021a408c875ecdca6266e836d3d5a896b7716cbf4d5355fbaf2e61b5c"
+   "sha256": "794c75134cc24b57b226bf8af2324573cb4f479dcb74538aa6a53487179a1d3b"
   },
   {
    "path": "src/game/aging.ts",
@@ -780,7 +780,7 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "3ee4663ce6bc1c7482d7f4df4ec33a43675c9838ac995a36a64a303aba0fad09"
+   "sha256": "31ca44ea4d392e9e7fe97f6fd1d8cbbcd09f3db1b2a59200d7f5d793e12c9c6f"
   },
   {
    "path": "src/game/citizenLook.ts",
@@ -1136,7 +1136,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "93c89522c270c23aa83151b27a05ec6baf3db9776b542c106116fb73004dd232"
+   "sha256": "75a5e7f32ab50f1ada6c646727479fea92461899e7db11fc65572842854464c6"
   },
   {
    "path": "src/game/mortality.ts",
@@ -1304,7 +1304,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "7fd2947176956dbdf650613dddc6baef4de117304eb841692796344e33b3bf7c"
+   "sha256": "3908a9f7687506b8a359755175b7a0578844e6241780ceacd63001791af56352"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fac212b473237ac5fe4ca21e05a3fd265757c4b9cc57b4ae432557aed1d78a96"
+   "sha256": "d4f5de7c6aabe294338c1c897a7f947986818baecad0738185c4b735aa053bdb"
   },
   {
    "path": "src/game/visas.ts",

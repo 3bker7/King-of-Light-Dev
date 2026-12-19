@@ -1908,3 +1908,22 @@ look at stock) — now «مشغّل ببائع للشهر» with «الرف ال
 مش بيبيع», and this-shop label likewise. Guard v31047
 (6 fail before, green after 16/16). No economy numbers
 changed, no Firebase publishing.
+
+V3.1048 (AUD-11): land/shipment + investment/referral claims
+re-verified by execution — land price is a distance
+calculation (treasury/reputation do not move it), no
+sale-to-market or rental declared; in-transit not on the
+shelf, no guaranteed arrival date; citizen-project
+financing capped at land+project deficit (450 ask -> 300),
+reserve/working unfunded; referral gate closed, no link
+for guest or signed-in. Face defects fixed: decree chips
+read bare «بيع أرض» although the only land-sale decree is
+to a citizen — now «بيع أرض لمواطن» in both overlays;
+pending-arrival counts (province panel, advisor lines,
+camp-full events in monthly + save paths) promised
+arrival with no limit — now declare «ومفيش معاد مضمون»;
+investment request lines named the financing amount with
+no scope in the same lines — now declare deficit-only and
+reserve/working unfunded beside it. Guard v31048
+(11 fail before, green after). No economy numbers
+changed, no Firebase publishing.
