@@ -110,6 +110,11 @@ export interface FamilyView {
   householdOthers: FamilyMemberRef[];
   /** True when this citizen is a minor living with no adult in the household. */
   minorWithoutAdult: boolean;
+  /** V3.1100: living spouse/parents/children NOT in this household —
+   *  their rows explain why rows != householdSize - 1. */
+  kinOutsideHousehold: number;
+  /** V3.1100: deceased parents/children shown from the eternal record. */
+  deceasedKin: number;
 }
 
 function livingRef(
@@ -242,6 +247,12 @@ export function getFamilyView(
     parents,
     children,
     householdOthers,
+    kinOutsideHousehold: [...familyIds].filter(
+      (id) => !members.some((m) => m.id === id)
+    ).length,
+    deceasedKin:
+      parents.filter((p) => !p.alive).length +
+      children.filter((ch) => !ch.alive).length,
     minorWithoutAdult: isMinor(citizen, totalMonths) && !hasAdult,
   };
 }

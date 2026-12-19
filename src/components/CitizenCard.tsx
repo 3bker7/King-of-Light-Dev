@@ -1095,6 +1095,17 @@ export function CitizenCard({
                     {housingLabel ? ` · ${housingLabel}` : ''}
                   </span>
                 </div>
+                <div className="text-[#6F5C43]">العدد يشمل صاحب البطاقة</div>
+                {familyView.kinOutsideHousehold > 0 && (
+                  <div className="text-[#6F5C43]">
+                    {familyView.kinOutsideHousehold} من الأقارب يسكنون بيتًا آخر
+                  </div>
+                )}
+                {familyView.deceasedKin > 0 && (
+                  <div className="text-[#6F5C43]">
+                    {familyView.deceasedKin} من الأقارب متوفون في السجل
+                  </div>
+                )}
                 {familyView.spouse && renderFamilyMember(familyView.spouse)}
                 {familyView.parents.map(renderFamilyMember)}
                 {familyView.children.map(renderFamilyMember)}
