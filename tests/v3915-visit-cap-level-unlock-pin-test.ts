@@ -26,7 +26,7 @@ const shapeSrc = readFileSync('src/game/kingdomShape.ts', 'utf8');
 ok(shapeSrc.includes('لحد أداء الزيارة'), 'strip declares visit performance cap');
 ok(shapeSrc.includes('الباقي لا يُمثَّل بصمت'), 'strip declares rest not silently represented');
 ok(shapeSrc.includes('حركة السكان للعرض في الزيارة'), 'strip declares movement is visit simulation');
-ok(shapeSrc.includes('وليست إحداثياتهم الحية'), 'strip declares not live coordinates');
+ok(shapeSrc.includes('وليست أماكنهم الحية'), 'strip declares not live coordinates');
 const truth = visitTruth(null, { registryPopulation: 100 });
 ok(truth.noticesAr.some((l) => l.includes('للعرض في الزيارة')),
   'executed visitTruth carries simulation notice', truth.noticesAr.join(' | '));

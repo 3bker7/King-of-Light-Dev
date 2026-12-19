@@ -89,7 +89,7 @@ const visitText = visit.linesAr.join('\n');
 check('visit declares movement is visit simulation',
   visitText.includes('حركة السكان للعرض في الزيارة'), visitText);
 check('visit declares not owner live coordinates',
-  visitText.includes('وليست إحداثياتهم الحية عند صاحبهم'));
+  visitText.includes('وليست أماكنهم الحية عند صاحبهم'));
 check('visit declares absent owner is last published picture',
   visitText.includes('غيابه يعني آخر صورة منشورة')
     && visitText.includes('مش بثًا حيًا من مملكته'));

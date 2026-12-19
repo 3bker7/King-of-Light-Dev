@@ -128,7 +128,7 @@ check('visit face declares performance cap',
   visitText.includes('لحد أداء الزيارة (28)'));
 check('visit face declares movement is visit simulation',
   visitText.includes('حركة السكان للعرض في الزيارة') &&
-  visitText.includes('وليست إحداثياتهم الحية عند صاحبهم'));
+  visitText.includes('وليست أماكنهم الحية عند صاحبهم'));
 check('visit face declares absent owner is last published picture',
   visitText.includes('غيابه يعني آخر صورة منشورة') &&
   visitText.includes('مش بثًا حيًا من مملكته'));

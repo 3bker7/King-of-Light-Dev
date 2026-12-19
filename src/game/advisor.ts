@@ -1191,7 +1191,7 @@ export function advisorDiagnosisRouteFixView(
     `البرقيات ${faxes.length} · جديدة ${countUnreadFaxes(faxes)}.`,
     `فتحت طريقها ${faxRouteOpened} · مغلقة ${faxDismissed}.`,
     '«فتحت طريقها» مش معناها اتحلّت.',
-    '«اتحلّت» من بيانات دلوقتي.',
+    '«اتحلّت» من حال المملكة دلوقتي.',
   ];
   return {
     titleAr: 'المستشار — تشخيص وطريق بس',

@@ -51,7 +51,7 @@ ok(text.includes('مملكة الاختبار') && text.includes('سكانها �
 ok(view.truth.displayedPeople === MAX_PUBLISHED_APPEARANCES &&
   view.truth.movement === 'inferred',
   'shown people capped, movement declared inferred simulation');
-ok(text.includes('محاكاة زيارة') && text.includes('ليست إحداثياتهم الحية'),
+ok(text.includes('محاكاة زيارة') && text.includes('ليست أماكنهم الحية'),
   'walking declared a visit simulation, not owner live coordinates');
 ok(text.includes('آخر صورة منشورة') && text.includes('مش بثًا حيًا'),
   'absent owner declared last published picture, not a live broadcast');

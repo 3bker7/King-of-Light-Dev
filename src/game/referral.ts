@@ -135,7 +135,7 @@ export function referralView(input: {
     'مرة واحدة لكل حساب جديد.',
     'يلزم حساب Google مؤكد البريد وأول مملكة.',
     'الحساب القديم لا يأخذ جائزة المدعو.',
-    'النظام يثبت حسابًا جديدًا مختلفًا.',
+    'اللعبة تتأكد إنه حساب جديد مختلف.',
     'لا يثبت أن الحسابين لإنسانين مختلفين.',
   ];
 
@@ -175,7 +175,7 @@ export function referralView(input: {
   const readyFriends = s.ready.filter((id) => id.startsWith('invite-friend:')).length;
   if (readyFriends > 0) {
     linesAr.push(`عندك ${readyFriends} جائزة صديق قديمة جاهزة بالأهداف.`);
-    linesAr.push('لا تُصادر — ولا تقدم جديد بالنظام القديم.');
+    linesAr.push('لا تُصادر — ولا تقدم جديد بالدعوة القديمة.');
   }
 
   const linkButtonAr = !published

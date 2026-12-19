@@ -53,7 +53,7 @@ export function parseSaveTransfer(text: string): SaveTransferResult {
     !parsed.save ||
     typeof parsed.save !== 'object'
   ) {
-    return { ok: false, reasonAr: 'الملف ناقص بيانات الحفظ — اترفض.' };
+    return { ok: false, reasonAr: 'الملف ناقص حفظ المملكة — اترفض.' };
   }
   if (parsed.version > SAVE_VERSION) {
     return { ok: false, reasonAr: 'الحفظ من نسخة أحدث من اللعبة — حدّث الأول.' };

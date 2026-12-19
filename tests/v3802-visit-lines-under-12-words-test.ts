@@ -53,7 +53,7 @@ check('published counts kept (population/shown/buildings)',
   text.includes(`والظاهر منهم في الزيارة ${MAX_PUBLISHED_APPEARANCES}`) &&
   /مبانيها المنشورة \d+/.test(text), text);
 check('simulation/privacy/publish honesty kept',
-  text.includes('محاكاة زيارة') && text.includes('ليست إحداثياتهم الحية') &&
+  text.includes('محاكاة زيارة') && text.includes('ليست أماكنهم الحية') &&
   text.includes('يصل الزيارة في لحظته') &&
   text.includes('ذهب صاحبها ومخزنه وهويات مواطنيه لا تُقرأ'), text);
 check('presence honesty kept, split short',

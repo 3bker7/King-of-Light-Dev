@@ -848,7 +848,7 @@ export function visitTruth(
     }
     if (land === 'published') noticesAr.push('الأرض والبحر والغابة منشورة');
     else if (land === 'partial') {
-      noticesAr.push('بيانات الأرض المنشورة ناقصة', 'الجزء الناقص غير معروف ولا يُخترع');
+      noticesAr.push('أخبار الأرض المنشورة ناقصة', 'الجزء الناقص غير معروف ولا يُخترع');
     } else {
       noticesAr.push('الأرض الكاملة غير منشورة', 'الظاهر من قطع المباني المنشورة فقط');
     }
@@ -895,9 +895,9 @@ export function visitTruth(
   if (bridges === 'unpublished') {
     noticesAr.push('الجسور غير منشورة بعد', 'الحركة لا تخترع عبورًا فوق الماء');
   } else if (bridges === 'partial') {
-    noticesAr.push('بيانات الجسور المنشورة ناقصة؛ الناقص لا يُخترع');
+    noticesAr.push('أخبار الجسور المنشورة ناقصة؛ الناقص لا يُخترع');
   }
-  noticesAr.push('حركة السكان للعرض في الزيارة', 'على الأرض والجسور المنشورة', 'وليست إحداثياتهم الحية عند صاحبهم');
+  noticesAr.push('حركة السكان للعرض في الزيارة', 'على الأرض والجسور المنشورة', 'وليست أماكنهم الحية عند صاحبهم');
 
   return {
     provenance: genesis

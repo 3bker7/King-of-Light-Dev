@@ -333,6 +333,7 @@ export const CURATED = [
   'tests/v31191-plain-valve-face-test.ts',
   'tests/v31192-plain-valve-face2-test.ts',
   'tests/v31193-plain-processing-face-test.ts',
+  'tests/v31194-plain-data-face-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',

@@ -153,7 +153,7 @@ check('partial land masks parsed as incomplete',
   && partialLand.land?.partial === true);
 check('partial land declared incomplete in truth',
   visitTruth(partialLand).land === 'partial'
-  && hasNotice(visitTruth(partialLand).noticesAr, 'بيانات الأرض المنشورة ناقصة'));
+  && hasNotice(visitTruth(partialLand).noticesAr, 'أخبار الأرض المنشورة ناقصة'));
 
 // --- Genesis fallback is inference, never current published fact.
 const genesis = shapeFromGenesisKingdom(17);

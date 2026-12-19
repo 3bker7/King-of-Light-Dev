@@ -196,7 +196,7 @@ export interface PathEquivalenceVerdict {
 export function judgePathEquivalence(cells: PathCellOutcome[]): PathEquivalenceVerdict {
   const usable = cells.filter((c) => c.adultEmploymentPct !== null && c.adultIncomePoorPct !== null);
   if (usable.length < 2) {
-    return { dominantPath: null, verdictAr: 'تكافؤ الطرق غير منشور — بيانات عامل بلا مشروع غير كافية' };
+    return { dominantPath: null, verdictAr: 'تكافؤ الطرق غير منشور — أخبار العمال بلا مشروع ناقصة' };
   }
   for (const c of usable) {
     const dominates = usable.every((o) => o === c
@@ -347,7 +347,7 @@ export function judgeDifferenceStrategy(i: DifferenceStrategyInput): DifferenceS
   const eq = judgePathEquivalence(i.pathCells);
   const imitation = eq.dominantPath === null && !eq.verdictAr.includes('غير منشور')
     && i.dependence.distinctOwners >= 2 && !i.dependence.singlePointOfFailure;
-  if (!imitation) reasonsAr.push('مقاومة التقليد غير مثبتة بعد\nطريق مهيمن أو بيانات ناقصة');
+  if (!imitation) reasonsAr.push('مقاومة التقليد غير مثبتة بعد\nطريق مهيمن أو أخبار ناقصة');
   const lenses = { freedom, justice, measurement, imitation };
   return { pass: freedom && justice && measurement && imitation, lenses, reasonsAr };
 }
@@ -359,7 +359,7 @@ export function judgeCosmeticDifference(cells: PathCellOutcome[]): {
   cosmetic: boolean | null; verdictAr: string;
 } {
   const usable = cells.filter((c) => c.adultEmploymentPct !== null && c.adultIncomePoorPct !== null);
-  if (usable.length < 2) return { cosmetic: null, verdictAr: 'اختبار إزالة الأسماء غير منشور — بيانات غير كافية' };
+  if (usable.length < 2) return { cosmetic: null, verdictAr: 'اختبار إزالة الأسماء غير منشور — أخبار ناقصة' };
   const key = (c: PathCellOutcome) => `${c.adultEmploymentPct}|${c.adultIncomePoorPct}|${c.arrearsGold}`;
   const cosmetic = usable.every((c) => key(c) === key(usable[0]));
   return {

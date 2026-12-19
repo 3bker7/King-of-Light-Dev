@@ -1,6 +1,6 @@
 {
- "version": "V3.1193",
- "digest": "b534fc1aa70ca87860780f47ce87cfe1980e864e82df91b651cf213087f9305f",
+ "version": "V3.1194",
+ "digest": "02d464e7603faf4d45dc5e7c2ccd9db0204d57aae64a7d103b7ea8443da5d741",
  "files": [
   {
    "path": "index.html",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "fac9568e1409771d639b0ebcbbb449768c6fd68426bd166231445272af53c869"
+   "sha256": "d1a3c7d491061963fd2afe08bdd9b560210523d5573b2e2cf854ed11650c08d7"
   },
   {
    "path": "src/game/aging.ts",
@@ -1008,11 +1008,11 @@
   },
   {
    "path": "src/game/kingdomIdentity.ts",
-   "sha256": "2f8b2fc88be07f7415ed11d8810ad8c2355b1ad49fae89b76827b8bcedbcfc47"
+   "sha256": "0f2cf098ad89eb524a0ca164b48a1af760a658c8d42c11ce50a9b9f5fa0d2b04"
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "544e9238df0d826afa9567eb4cf359546eaccb6c8cca7e0175cada0f736e89a3"
+   "sha256": "1d805cd760b6446192fe8822fe59d85ad668a241abfed29db9422927e72c5431"
   },
   {
    "path": "src/game/kingsCoin.ts",
@@ -1292,7 +1292,7 @@
   },
   {
    "path": "src/game/referral.ts",
-   "sha256": "46cdaffce24fb47b40646c2f4a23052dc66b54c22ba727fcc48f564a77d54be9"
+   "sha256": "89f2bc2fcf026b88f555a14f4129a48231e65ad48de29e76d420d43e5f27cf18"
   },
   {
    "path": "src/game/remedies.ts",
@@ -1324,7 +1324,7 @@
   },
   {
    "path": "src/game/saveTransfer.ts",
-   "sha256": "2bb8f4974c37e2e79b575346ed4d3748184af4ac3e3e509f8975f2c651ea2717"
+   "sha256": "08c3687636b7ae8a71c5f53153b56ba15ab8fd4f441e37a2818fc8e65b86cd44"
   },
   {
    "path": "src/game/scenarioFund.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "feffcf825ff739b7b28cbb705280b3844d4621720a961037b8bbe349095eebd3"
+   "sha256": "8d5451d1ff9d3c03b12515798386cfc62dbd2caeb2701fd69bfed0b59f8df847"
   },
   {
    "path": "src/game/visas.ts",
