@@ -203,6 +203,7 @@ export const CURATED = [
   'tests/v31060-monthly-expiry-personal-claim-origin-test.ts',
   'tests/v31061-unified-panel-close-return-test.ts',
   'tests/v31062-full-panel-owner-order-test.ts',
+  'tests/v31063-entry-transition-save-integration-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
