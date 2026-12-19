@@ -4807,7 +4807,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         officeTab: openOfficeTab,
         palaceOpen: palacePanelOpen,
         citizenOpen: citizenInfo !== null,
-        inspectorOpen: selectedCubeId !== null,
       }) &&
         lastPanel && (
           <button
@@ -5005,6 +5004,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             neighbourKingdoms={neighbourKingdoms}
             qualityTier={qualityTier}
             renderSuspended={heavyOverlayOpen}
+            cameraControlsHidden={
+              objectivesOpen || provincesOpen || advisorOverlayOpen ||
+              bankOverlayOpen || bourseModalOpen || settingsModalOpen ||
+              notificationsOpen || stockOpen || hudDetail !== null ||
+              marketOverlayOpen || embassyOverlayOpen || sharedWorldOpen ||
+              worldMapOpen || designsStoreOpen || searchPanelOpen ||
+              openOfficeTab !== null || palacePanelOpen
+            }
             onCubeClick={handleCubeClick}
             onCitizenClick={handleCitizenClick}
             onAlertBadgeClick={handleAlertBadgeClick}

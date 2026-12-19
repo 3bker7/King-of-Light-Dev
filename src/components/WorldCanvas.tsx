@@ -96,6 +96,10 @@ interface WorldCanvasProps {
    *  simulation + WebGL drawing to a heartbeat (renderThrottle.ts)
    *  instead of collapsing FPS underneath the window. */
   renderSuspended?: boolean;
+  /** V3.1259: a long panel (goals/provinces/…) is open over the
+   *  scene — hide the camera cluster so it never floats over the
+   *  panel's cards; it re-docks bottom-right when the panel closes. */
+  cameraControlsHidden?: boolean;
   onCubeClick: (cubeId: number) => void;
   onCitizenClick: (agentId: number) => void;
   onAlertBadgeClick?: (cubeId: number) => void;
@@ -149,6 +153,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       landRequests,
       qualityTier = 0,
       renderSuspended = false,
+      cameraControlsHidden = false,
       onCubeClick,
       onCitizenClick,
       onAlertBadgeClick,
@@ -474,8 +479,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         )}
 
         {/* Compact solid parchment camera controls (zero backdrop-filter over WebGL) */}
-        {!webglError && (
-          <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5">
+        {!webglError && !cameraControlsHidden && (
+          <div data-ui="camera-controls" className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {

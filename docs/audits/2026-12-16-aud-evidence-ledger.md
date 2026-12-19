@@ -3217,3 +3217,13 @@ Panel now fixed at top 210 (158+44+8 gap) on phone portrait,
 max-h 100dvh-222; z not raised, clock/menu stays visible 44px.
 Guard v31258 6 FAIL before, green after incl. 60 ticks.
 No economy/Firebase/public. Retest owed on owner device.
+
+V3.1259 camera cluster hides under long panels: Instinct live
+V3.1245+V3.1253 (390x844) — recenter+zoom cluster 141x46 floated
+over the open goals panel cards, back at right edge on close.
+Cluster now hidden while any long panel is open (goals, provinces,
+advisor, bank, bourse, settings, notifications, stock, HUD detail,
+market, embassy, shared world, world map, designs, search, office,
+palace) and re-docks bottom-right on close; zoom factors and 44px
+targets unchanged. Guard v31259 9 FAIL before, green after incl.
+60 ticks. No economy/Firebase/public. Retest owed on owner device.
