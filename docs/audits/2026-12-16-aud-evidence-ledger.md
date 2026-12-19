@@ -1682,3 +1682,18 @@ as an arm-only link; alert remedy lines named «أزرار الحل»
 while buttons only open places, now «أزرار الطريق».
 Guard v31032 (4 fail before incl. version stamp, green after
 12/12). No economy numbers changed, no Firebase publishing.
+
+V3.1033 (AUD-11): entry-percent/guest-save/absence-cap and
+gold-ledger-scope/advice-press re-verified by execution
+(failed entry unit never raises percent to 100; guest save
+device-only, no cloud copy; absence settles capped at 90
+kingdom days; ledger treasury gold only; advice press routes
+only, repairs nothing). Proven face defects fixed: entry
+timeout/offline notes and device-only entry line used
+technical «محلياً», now «على جهازك»; save indicator named
+«حفظ محلي فقط», now «حفظ على الجهاز فقط»; advisor route
+line promised «مكان الحل», now «مكان الطريق»; away-report
+unknown-money line named bare «حركة الذهب», now «حركة ذهب
+الخزينة». Guard v31033 (7 fail before incl. version stamp,
+green after 15/15). No economy numbers changed, no
+Firebase publishing.

@@ -1,6 +1,6 @@
 {
- "version": "V3.1032",
- "digest": "aed6b23586c8c5a4f3efabd8f9773a5b7116c6164124052df84a15a3d4a3deed",
+ "version": "V3.1033",
+ "digest": "2d1f01012ae6059318a78b9df4454ace84a77e5da81ca2131377a3f9bda7760d",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "a4f05f0cbbd92aaa13df44cfe06b2ec88f524d9f354d27b1be8f1e7ea74cd87a"
+   "sha256": "ae250ff078815ee97bcc1c9dcaaa36ff13c9a693f358e03a4e2a6bed750debab"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "24b8ce478e7f2b0c2353b5183bda0924023a949911cfce21ed24eeadb028eada"
+   "sha256": "fcf747fa9d59206d5746a512ba0c1cdca1446f62242a958d7f930eeaa8e8a99f"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "9e5bf1834c28a84917230e6a4d46504ed9ab5981f7639daf7d169febbd55ccd8"
+   "sha256": "cbfae02a1fa01aaa21641a3e38567897caf6903a9b037d7b73df3441b64f0440"
   },
   {
    "path": "src/game/aging.ts",
@@ -1304,7 +1304,7 @@
   },
   {
    "path": "src/game/saveIndicator.ts",
-   "sha256": "c21063ddc960fc0e4bd7316852bcebdc3ed8f1f842fcbf1518d0be1f9f3e9ec4"
+   "sha256": "172b012dde3f00e46543b074958555eae85a88849d0b86e16f24b93cccff51c3"
   },
   {
    "path": "src/game/saveIntegrity.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bc61e3529af72b6187167d5d63ef9bc5c3de230b5a3017b6640f939bf0afc545"
+   "sha256": "b0a80a00391fe21d4b97f1a558926f76b7596d3bb497ec34db95065b40345ad3"
   },
   {
    "path": "src/game/visas.ts",

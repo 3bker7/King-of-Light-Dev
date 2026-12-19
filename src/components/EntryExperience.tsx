@@ -142,7 +142,7 @@ const PENDING_IDENTITY_KEY = 'noor:pending-identity';
  *  longer-standing note below. */
 const STEP_TIMEOUT_NOTES: Partial<Record<StepId, string>> = {
   fonts: 'تأخر الخط — المتابعة بخط الجهاز',
-  save: 'تأخرت قراءة الحفظ — المتابعة محلياً متاحة',
+  save: 'تأخرت قراءة الحفظ — المتابعة على جهازك متاحة',
   world: 'تأخر بناء المشهد — المتابعة متاحة',
   page: 'تأخر اكتمال الصفحة — المتابعة متاحة',
 };
@@ -1016,7 +1016,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                         <span className="text-xs text-[#FBF3DF]/50">(لا حساب في هذه النسخة)</span>
                       )}
                       {stage.id === 'account' && authTimedOut && !user && (
-                        <span className="text-xs text-[#F5C04E]">(تعذر الاتصال — المتابعة محلياً متاحة)</span>
+                        <span className="text-xs text-[#F5C04E]">(تعذر الاتصال — المتابعة على جهازك متاحة)</span>
                       )}
                       {stage.steps.some((id) => timedOutSteps[id]) && (
                         <span className="text-xs text-[#F5C04E]">
@@ -1315,8 +1315,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               ) : (
                 <>
                   <p className="mt-3 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/75">
-                    هذه النسخة تعمل محلياً بالكامل — مملكتك محفوظة على هذا
-                    الجهاز.
+                    هذه النسخة على جهازك بالكامل — مملكتك محفوظة هنا.
                   </p>
                   <button
                     type="button"

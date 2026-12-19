@@ -89,7 +89,7 @@ check(
   'E3: timed-out steps carry a player-visible Arabic note',
   src.includes('STEP_TIMEOUT_NOTES') &&
     src.includes('timedOutSteps') &&
-    src.includes('المتابعة محلياً متاحة'),
+    src.includes('المتابعة على جهازك متاحة'),
 );
 check(
   'E4: classification races a timeout (D3)',
