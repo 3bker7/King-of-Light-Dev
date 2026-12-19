@@ -1188,14 +1188,14 @@ export class ShipmentLedger {
     if (next === 'returning' || next === 'return_blocked') {
       // Return states are entered only through cancelAfterLoading /
       // retryReturn, which check return-shelf room first (V3.83).
-      return { ok: false, reasonAr: 'حالة العودة تُدخل من إلغاء بعد التحميل فقط\nبعد فحص مكان العودة — الانتقال المباشر يتجاوز\nفحص السعة' };
+      return { ok: false, reasonAr: 'العودة تبدأ من إلغاء بعد التحميل بس' };
     }
     if (!SHIPMENT_TRANSITIONS[r.state].includes(next)) {
       return { ok: false, reasonAr: 'حركة الشحنة دي مش مسموحة دلوقتي' };
     }
     if (next === 'proof_confirmed') {
-      if (!args.proofCodeHash) return { ok: false, reasonAr: 'لا إثبات تسليم — الملكية والدفع يبقيان مقفلين' };
-      if (args.receiverOwner !== r.ownerAfter) return { ok: false, reasonAr: 'إثبات التسليم من غير المستلم المالك — مرفوض' };
+      if (!args.proofCodeHash) return { ok: false, reasonAr: 'مفيش تأكيد تسليم — الملكية والدفع مقفولين' };
+      if (args.receiverOwner !== r.ownerAfter) return { ok: false, reasonAr: 'تأكيد التسليم من غير صاحب الشحنة — مرفوض' };
       r.proofCodeHash = args.proofCodeHash;
       r.currentOwner = r.ownerAfter;
       if (r.paymentMode === 'cod') r.codReleasedSilver = r.goodsPriceSilver;
@@ -1204,8 +1204,8 @@ export class ShipmentLedger {
     if (next === 'delivered') r.lateTicks = Math.max(0, args.tick - r.etaTick);
     if (next === 'lost' || next === 'damaged') {
       r.claimAr = next === 'lost'
-        ? `فقد أثناء النقل: مطالبة تأمين/ضمان ${r.insuranceSilver + r.guaranteeSilver} فضة، والملكية لم تنتقل`
-        : `تلف أثناء النقل: مطالبة تأمين/ضمان ${r.insuranceSilver + r.guaranteeSilver} فضة`;
+        ? `ضاعت في الطريق: تعويضك ${r.insuranceSilver + r.guaranteeSilver} فضة`
+        : `اتلفت في الطريق: تعويضك ${r.insuranceSilver + r.guaranteeSilver} فضة`;
     }
     r.state = next;
     if (SHIPMENT_TERMINAL.has(next)) {
