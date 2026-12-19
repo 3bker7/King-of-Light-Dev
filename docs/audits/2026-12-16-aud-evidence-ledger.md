@@ -3691,3 +3691,14 @@ as the citizen card V3.1064) and returns after it closes. Guard
 v31338 2 content FAIL before, 8/8 after incl. 60 ticks;
 honest-text 36/36, v3403 16/16 green (exact-version pins in
 v31061/v31045 pre-existing). No economy/Firebase/public.
+
+V3.1339 return pill yields to scene sheets: the «ارجع» pill
+(bottom 150px, z-130) still rendered over the mobile build
+sheet (bottom 56px, max-h 45dvh, z-30) and the portrait goals
+panel (top 210px, left-3), covering their cards — same crowding
+defect one layer after V3.1338. Now sideReturnVisible hides
+while the build sheet, goals or provinces panel is open and
+returns after it closes. Guard v31339 3 content FAIL before,
+10/10 after incl. 60 ticks; honest-text, v31338 and v3403
+green (exact-version pins in v31061/v31062/v31064/v31065
+pre-existing). No economy/Firebase/public.

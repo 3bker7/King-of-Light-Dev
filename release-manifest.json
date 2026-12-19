@@ -1,6 +1,6 @@
 {
- "version": "V3.1338",
- "digest": "e29e9baf0d1ddf0f7e155388937956b0911996f20aff6c154af0811da85a3ff0",
+ "version": "V3.1339",
+ "digest": "14860c7eb5e4f517bbcadf9bfaacd4aff4bd78bdd0ebf3a9d3b7295339812b01",
  "files": [
   {
    "path": "index.html",
@@ -1028,7 +1028,7 @@
   },
   {
    "path": "src/game/lastPanel.ts",
-   "sha256": "b3c77083ca85a672dfcb1e03a843596cbe9ad6951ff02335db3090fa8d159840"
+   "sha256": "2a4c34f2ef7eeb3aa03b9c8ef279a9e17d80e8dabc649139c16e63a247c75bad"
   },
   {
    "path": "src/game/level2Grant.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "32feb51a2aa839571bebc0bb5bccf8d19c8ae18c8e3bde74d130592603c546ef"
+   "sha256": "a6ab7340f5ea668e53d30ef8b800d4360a987e0377a5d948bd809df3b1c5e458"
   },
   {
    "path": "src/game/visas.ts",

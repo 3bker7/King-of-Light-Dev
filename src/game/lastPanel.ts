@@ -284,6 +284,13 @@ export function sideReturnVisible(
   // pill (bottom 150px, z-130) covered its content and the
   // demolish button on احمد's phone screenshot.
   if (open.selectionOpen) return false;
+  // V3.1339: the scene sheets reach the pill's zone too — the
+  // mobile build sheet (bottom 56px, max-h 45dvh, z-30) and
+  // the portrait goals panel (top 210px, left-3) run under
+  // bottom 150px, so the pill covered their cards. It yields
+  // to every open sheet/panel and returns after it closes.
+  if (open.openBuildCategory !== null) return false;
+  if (open.objectivesOpen || open.provincesOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;
