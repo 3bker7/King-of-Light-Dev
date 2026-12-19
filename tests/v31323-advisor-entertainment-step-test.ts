@@ -29,6 +29,9 @@ const elders = [900, 901, 902, 903, 904, 905].map((id) => ({
 // No theater, cafe or restaurant stands anywhere.
 const fresh: any = {
   ...base,
+  // V3.1325: the clothing shop must hold real stock, or the
+  // advisor rightly names its empty shelves before entertainment.
+  chains: { ...base.chains, stores: { ...base.chains.stores, '143:0': { clothes: 5 } } },
   citizens: [...base.citizens, ...elders],
   population: base.population + 6,
   cubes: base.cubes.map((c: any) =>

@@ -3539,3 +3539,13 @@ step whatever is stored, a stopped well is opened not
 replaced, working well beside a stopped spare stays silent.
 Guard v31324 4 FAIL before, 8/8 after incl. 60 ticks;
 honest-text 36/36 green. No economy numbers/Firebase/public.
+
+V3.1325 advisor names the empty clothing shop: a staffed
+clothing shop with zero clothes in stock sells nobody an
+outfit (spending.ts stocked filter), yet the advisor counted
+it covered and moved to entertainment while adults stood with
+no outfit; now the empty shop is opened and its stock named,
+a stocked shop stays silent. Guard v31325 5 FAIL before, 8/8
+after incl. 60 ticks; honest-text and advisor guards green;
+v31323 fixture stocked with real clothes. No economy
+numbers/Firebase/public.

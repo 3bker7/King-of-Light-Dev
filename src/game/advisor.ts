@@ -424,13 +424,20 @@ export function advisorSchoolState(
 export function advisorClothingShopState(
   cubes: readonly Cube[],
   citizens: Citizen[],
-  population: number
-): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  population: number,
+  stores?: Record<string, { clothes?: number } | undefined>
+): {
+  built: boolean; working: boolean; degraded: boolean;
+  idleCubeId: number | null; workingCubeId: number | null;
+  stocked: boolean;
+} {
   const staffing = computeStaffing(cubes as Cube[], population, citizens);
   let built = false;
   let working = false;
   let degraded = false;
   let idleCubeId: number | null = null;
+  let workingCubeId: number | null = null;
+  let stocked = false;
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
@@ -442,6 +449,12 @@ export function advisorClothingShopState(
         if (idleCubeId === null) idleCubeId = c.id;
       } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
         working = true;
+        if (workingCubeId === null) workingCubeId = c.id;
+        // V3.1325: spending.ts buys only from a stocked shop —
+        // a staffed shop with empty shelves sells nobody.
+        if ((stores?.[makeSlotKey(c.id, slot)]?.clothes ?? 0) > 0) {
+          stocked = true;
+        }
       } else if (idleCubeId === null) {
         idleCubeId = c.id;
       }
@@ -452,6 +465,8 @@ export function advisorClothingShopState(
     working,
     degraded: degraded && !working,
     idleCubeId: working ? null : idleCubeId,
+    workingCubeId,
+    stocked,
   };
 }
 
@@ -767,7 +782,7 @@ export function pickAdvisorSurplusResource(
 // to today's goals instead of inventing a shortage. The step is
 // derived, never stored: fix the shortage and it changes/vanishes.
 export interface FirstStep {
-  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'arrears' | 'cemetery' | 'shop' | 'jobs' | 'mosque' | 'goals';
+  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'arrears' | 'cemetery' | 'shop' | 'jobs' | 'mosque' | 'school' | 'clothing' | 'entertainment' | 'goals';
   titleAr: string;
   reasonAr: string;
   buttonAr: string;
@@ -1108,7 +1123,20 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   ).length;
   if (needingOutfit > 0) {
     const clothing = advisorClothingShopState(
-      state.cubes ?? [], citizens, population);
+      state.cubes ?? [], citizens, population, state.chains?.stores);
+    if (clothing.working && !clothing.stocked &&
+        clothing.workingCubeId !== null) {
+      // V3.1325: staffed but empty shelves sell nobody an
+      // outfit (spending.ts stocked filter) — open the shop
+      // and name the stock instead of moving on in silence.
+      return step({
+        id: 'clothing',
+        titleAr: 'ابدأ من هنا: املأ محل الملابس',
+        reasonAr: 'محل الملابس فاضي — افتحه وشوف مخزونه.',
+        buttonAr: 'افتح محل الملابس',
+        action: { type: 'focus_cube', cubeId: clothing.workingCubeId },
+      });
+    }
     if (!clothing.working) {
       if (clothing.built && clothing.idleCubeId !== null) {
         return step({
