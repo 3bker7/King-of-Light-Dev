@@ -167,7 +167,7 @@ check(
   'card: documented origin names country, king, coordinates',
   visaView.linesAr.some((l) => l.includes('جنسيته الأم: مملكة النيل')) &&
     visaView.linesAr.some((l) => l.includes('ملك دولته وقت وصوله: الملك سامر')) &&
-    visaView.linesAr.some((l) => l.includes('إحداثيات مملكته الأم: 12، -7')),
+    visaView.linesAr.some((l) => l.includes('مكان مملكته الأم: 12، -7')),
   visaView.linesAr.join(' | ')
 );
 

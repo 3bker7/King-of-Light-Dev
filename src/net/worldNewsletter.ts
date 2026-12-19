@@ -182,7 +182,7 @@ export function buildNewsletterLines(
       }
     }
     lines.push(
-      `صافي أصول بنك الشعب: ${Math.floor(
+      `صافي ما يملكه بنك الشعب: ${Math.floor(
         aggregates.peoplesBankNetWorth
       )} ذهب، مقارنة بأعلى شريحة\nبين الممالك (${GOLD_BAND_LABELS_AR[richestBand]}).`
     );

@@ -9,7 +9,7 @@ const text=block.replace(/<br\s*\/>/g,' ').replace(/\s+/g,' ').trim();
 const words=text.split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;
 check('empty shares text found',text.length>0,text);
 check('empty shares text under 12 words',words<12,`${words}: ${text}`);
-check('empty state kept',text.includes('لا أصول مشتركة بعد'),text);
+check('empty state kept',text.includes('لا حاجات مشتركة بعد'),text);
 check('house/project estate kept',text.includes('بيت')&&text.includes('مشروع')&&text.includes('تركة'),text);
 check('heir shares kept',text.includes('بأنصبة الورثة'),text);
 check('version is V3.778',GAME_VERSION==='V3.778',GAME_VERSION);

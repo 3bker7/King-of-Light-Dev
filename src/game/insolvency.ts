@@ -329,7 +329,7 @@ export function runDailySolvencyPass(
 
     const baseCauses = [
       `النقد: ${metrics.cash} ذهب`,
-      `الالتزامات (أجور ${metrics.wageBill} + مدخلات دورة ${metrics.inputCost}): ${metrics.obligations} ذهب`,
+      `اللي عليك (أجور ${metrics.wageBill} + مدخلات دورة ${metrics.inputCost}): ${metrics.obligations} ذهب`,
       `قيمة المخزون بسعر السوق: ${metrics.stockValue} ذهب`,
       `أجور متأخرة مسجلة: ${metrics.unpaidWages} ذهب`,
       `صافي المركز: ${metrics.equity} ذهب`,

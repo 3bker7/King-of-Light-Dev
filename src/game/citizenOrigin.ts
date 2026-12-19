@@ -157,7 +157,7 @@ export function citizenOriginView(
     const linesAr = [
       `جنسيته الأم: ${origin.countryNameAr}.`,
       `ملك دولته وقت وصوله: ${origin.kingNameAr}.`,
-      `إحداثيات مملكته الأم: ${origin.wx}، ${origin.wy}.`,
+      `مكان مملكته الأم: ${origin.wx}، ${origin.wy}.`,
     ];
     if (origin.enteredDay != null) {
       linesAr.push(`دخل مملكتنا في اليوم ${origin.enteredDay} بتأشيرة.`);

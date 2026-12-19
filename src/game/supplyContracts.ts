@@ -270,7 +270,7 @@ export function settleSupplyContract(state: GameState, contractId: string): Cont
   }
   const full = contract.deliveredQuantity >= contract.quantity;
   if (!full && state.totalMonths < contract.dueMonth && contract.deliveredQuantity === 0) {
-    return fail(state, 'لم يحن الاستحقاق ولا تسليم بعد — نفّذ\nأولًا أو انتظر الموعد');
+    return fail(state, 'لم يحن الموعد ولا تسليم بعد — نفّذ\nأولًا أو انتظر الموعد');
   }
   const deliveredValue = contract.deliveredQuantity * contract.unitPriceSilver;
   const undelivered = contract.quantity - contract.deliveredQuantity;

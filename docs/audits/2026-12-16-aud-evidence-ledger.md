@@ -3095,3 +3095,13 @@ Guard v31239 6 FAIL before, 7/7 after incl. 60 ticks;
 honest-text and v31051 green. Build green V3.1239,
 manifest 422 digest ef6d983d. No economy/Firebase/public
 change. Retest owed.
+
+V3.1240 (plain place/due face): «إحداثيات/استحقاق/التزامات/
+أصول» removed from citizen origin, hud details, supply
+contracts, insolvency, building alerts, shares panel, mizan
+detectors and world newsletter — now مكان/الموعد/اللي عليك/
+حاجات. Guard v31240 7 FAIL before, 8/8 after incl. 60
+ticks; honest-text and v3350 green (v3778 legacy version
+pin stale before this slice). Build green V3.1240,
+manifest 422 digest a40dcebe. No economy/Firebase/public
+change. Retest owed.

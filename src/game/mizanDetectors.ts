@@ -133,7 +133,7 @@ export function runMizanDetectors(
     active: divergence >= CLASS_INFLATION_DIVERGENCE && last.foodBasketIndex > 100,
     detailAr:
       divergence >= CLASS_INFLATION_DIVERGENCE && last.foodBasketIndex > 100
-        ? `تضخم طبقي: أكل ${Math.round(last.foodBasketIndex)}، أصول ${Math.round(last.assetIndex)}.`
+        ? `تضخم طبقي: أكل ${Math.round(last.foodBasketIndex)}، حاجات تتباع ${Math.round(last.assetIndex)}.`
         : '',
     numbers: {
       foodBasketIndex: last.foodBasketIndex,
