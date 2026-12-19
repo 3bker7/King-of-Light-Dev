@@ -3120,3 +3120,10 @@ now text-xs (12px). Guard v31242 4 FAIL before, 5/5 after
 incl. 60 ticks; honest-text green. Build green V3.1242,
 manifest 422 digest 9017a8d4. No economy/Firebase/public
 change. Retest owed.
+
+V3.1243 (shares plain labels): estates panel printed raw
+cube/citizen ids and theme keys — now land by row/column
+and unknown people declared plainly. Guard v31243 5 FAIL
+before, 6/6 after incl. 60 ticks; honest-text green. Build
+green V3.1243, manifest 422 digest 453b1340. No economy/
+Firebase/public change. Retest owed.

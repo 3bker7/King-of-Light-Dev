@@ -70,14 +70,14 @@ export function SharesPanel({
   );
   const nameOf = (id: number | null | undefined): string =>
     id !== null && id !== undefined
-      ? (citizenById.get(id)?.name ?? `مواطن ${id}`)
+      ? (citizenById.get(id)?.name ?? 'مواطن غير معروف')
       : '—';
   const assetLabel = (cubeId: number): string => {
     const cube = cubeById.get(cubeId);
-    if (!cube) return `أصل ${cubeId}`;
+    if (!cube) return 'أرض غير معروفة';
     const theme = cube.themeId ?? cube.secondThemeId;
-    const themeName = theme ? (STRINGS.themes[theme]?.name ?? theme) : 'أرض';
-    return `${themeName} (قطعة ${cubeId})`;
+    const themeName = theme ? (STRINGS.themes[theme]?.name ?? 'مبنى') : 'أرض';
+    return `${themeName} — ${STRINGS.inspector.cubeTitle(cube.row, cube.col)}`;
   };
   const purseSilver = (id: number): number => {
     const c = citizenById.get(id);

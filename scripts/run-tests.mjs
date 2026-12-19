@@ -384,6 +384,7 @@ export const CURATED = [
   'tests/v31240-plain-place-due-face-test.ts',
   'tests/v31241-plain-auth-errors-face-test.ts',
   'tests/v31242-perf-readable-text-test.ts',
+  'tests/v31243-shares-plain-labels-face-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
