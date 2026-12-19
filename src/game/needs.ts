@@ -3,6 +3,7 @@ import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPL
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
 import { STRINGS } from './strings';
 import { workingCitizenIds } from './workerCounts';
+import { computeTaxMoodDelta } from './taxPolicy';
 import type { Citizen, Cube, GameState, ThemeId, Warehouse } from './types';
 
 /**
@@ -610,12 +611,12 @@ export function personalSatisfactionScore(input: {
     WEIGHT_HOUSING * input.housingScore +
     WEIGHT_ENTERTAINMENT * input.entertainmentScore;
   const weakestBasic = Math.min(input.foodScore, input.waterScore, input.housingScore);
-  const cap = Math.max(1, Math.round(weakestBasic));
+  const cap = Math.max(0, Math.round(weakestBasic)); // V3.1087: no artificial floor — absent basics mean zero
   const base = Math.min(Math.round(Math.max(0, Math.min(100, weighted))), cap);
   const feelingDelta = Math.max(-20, Math.min(20,
     Math.max(-15, Math.min(15, Math.round(Math.max(-100, Math.min(100, input.mood)) / 2))) +
     Math.max(-5, Math.min(5, Math.round(Math.max(-100, Math.min(100, input.opinionOfKing ?? 0)) / 5)))));
-  const personalScore = Math.max(1, Math.min(cap, base + feelingDelta + (input.taxMoodDelta ?? 0)));
+  const personalScore = Math.max(0, Math.min(cap, base + feelingDelta + (input.taxMoodDelta ?? 0)));
   const capReasonAr = base + feelingDelta > cap
     ? input.waterScore <= input.foodScore && input.waterScore <= input.housingScore
       ? 'مفيش ماء واصل، فالرضا محبوس'
@@ -635,7 +636,7 @@ export function personalSatisfactionScore(input: {
  */
 export function citizenSatisfactionView(
   citizen: Citizen,
-  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'needs' | 'cubes'>,
+  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'needs' | 'cubes'> & Partial<Pick<GameState, 'taxPolicy' | 'citizenWealth'>>,
   mood = 0
 ): CitizenSatisfactionView {
   const agg = aggregateDailyFood({
@@ -655,9 +656,13 @@ export function citizenSatisfactionView(
       ? Math.max(0, Math.min(5, citizen.needComfortPoints ?? 0))
       : 0;
   const entertainmentScore = Math.min(100, state.needs.entertainment + comfort);
+  // V3.1087: same tax mood delta the kingdom mean uses — one truth.
+  const taxMoodDelta = state.taxPolicy
+    ? computeTaxMoodDelta(state.taxPolicy, state.citizenWealth ?? 0, state.population)
+    : 0;
   const scored = personalSatisfactionScore({
     foodScore, waterScore, housingScore, entertainmentScore,
-    mood, opinionOfKing: citizen.opinionOfKing,
+    mood, opinionOfKing: citizen.opinionOfKing, taxMoodDelta,
   });
   return { foodScore, waterScore, housingScore, entertainmentScore, ...scored };
 }

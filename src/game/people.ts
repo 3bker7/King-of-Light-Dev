@@ -328,7 +328,7 @@ export function computeNeedsAndSatisfaction(
   }
   const capped =
     population > 0
-      ? Math.min(hungerCapped, Math.max(1, Math.round(weakestBasic)))
+      ? Math.min(hungerCapped, Math.max(0, Math.round(weakestBasic))) // V3.1087: no floor of 1
       : hungerCapped;
 
   return {
