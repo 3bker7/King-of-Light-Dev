@@ -832,8 +832,13 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     });
   }
   const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
-  if (Number.isFinite(waterDays) && waterDays < 3) {
-    const well = advisorWellState(state.cubes ?? []);
+  const well = advisorWellState(state.cubes ?? []);
+  // V3.1324: stored water nobody can draw satisfies no one
+  // (people.ts waterScore is 0 with no standing well), so a
+  // missing/stopped well is the water step whatever the stored
+  // days say; a working well beside a stopped one only steps
+  // in on low water (V3.1304).
+  if (!well.working || (Number.isFinite(waterDays) && waterDays < 3)) {
     if (well.built && well.idleCubeId !== null) {
       return step({
         id: 'water',
@@ -846,7 +851,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'water',
       titleAr: 'ابدأ من هنا: ابنِ بئرًا',
-      reasonAr: `الماء يكفي ${Math.max(0, Math.floor(waterDays))} يوم، شرب وإنتاج معًا — ابنِ بئرًا.`,
+      reasonAr: !well.working && waterDays >= 3
+        ? 'مفيش بئر — الماء المخزن ما يوصلش للناس.'
+        : `الماء يكفي ${Math.max(0, Math.floor(waterDays))} يوم، شرب وإنتاج معًا — ابنِ بئرًا.`,
       buttonAr: 'جهّز بئرًا',
       action: { type: 'arm_theme', themeId: 'well' },
     });
