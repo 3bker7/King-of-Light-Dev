@@ -1653,3 +1653,18 @@ challenges/monthly lines, replaced by settings pointer. No
 reward number/condition/save/account/economy changed. Guard
 v31030 (10 fail before incl. version stamp, green after 17/17).
 No Firebase publishing.
+
+V3.1031 (AUD-11): thirst/shield and stars/level re-verified
+by execution — thirst is kingdom-level (daily draw
+floor(population/2) through a standing well, no per-citizen
+thirst record, citizen card names water kingdom-level); the
+absence shield freezes defection only and does not prevent
+deaths, disease or hunger; stars are a displayed rating only
+with no privilege; huge XP raises exactly one level, surplus
+retained, no building above level 2. Face defects fixed:
+absence shield line headed bare «الحماية» with no defection
+scope in its heading, now «درع انشقاق الغياب»; level line
+«الأعلى منهما يفتح القصة والبناء» carried no
+building-stop-at-2 limit beside it, now declared beside it.
+Guard v31031 (4 fail before incl. version stamp, green after
+17/17). No economy numbers changed, no Firebase publishing.

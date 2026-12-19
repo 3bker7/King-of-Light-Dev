@@ -358,7 +358,7 @@ export function levelXpUnlockView(state: GameState): LevelXpUnlockView {
   const linesAr = [
     `مستوى المملكة ${kingdomLevel}.`,
     `مستوى الخبرة ${xpLevel}.`,
-    'الأعلى منهما يفتح القصة والبناء.',
+    'الأعلى منهما يفتح القصة،\nوالبناء لحد المستوى 2 بس.',
     'المستوى ما بينزلش أبدًا.',
     `خبرتك ${xp} من ${xpNeeded}.`,
     `للمستوى ${level + 1}.`,
