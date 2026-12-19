@@ -1,6 +1,6 @@
 {
- "version": "V3.1015",
- "digest": "5f1a806f9626863443e1bc1ac0d6446e8f393a50157e4a03e4a8965cae9ec6f9",
+ "version": "V3.1016",
+ "digest": "76c5332078fff2fbd61cec448ee608b53d50316dd7a0641018808d054cbf6a47",
  "files": [
   {
    "path": "index.html",
@@ -508,7 +508,7 @@
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "1f6bbda8512a8447de8f161383e5780f77c8210a4196c101170c5d19eb8052c5"
+   "sha256": "b225e64e21ba168250ebfff8fd141b00b5c63f97a6aa5d35890cfdf65279a73e"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -560,7 +560,7 @@
   },
   {
    "path": "src/components/HousePanels.tsx",
-   "sha256": "7d628a8a011904e607028484ecd67afe922254208ae02a33e25803297c22c87b"
+   "sha256": "3a3566e43bb8398e5418336771ae31db859ac0df26765ccb3083e4305fb077ec"
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "dc6fb809572be2720078f6461dfe7e637c5e4d604a1c6b6b9c5395d97df04f44"
+   "sha256": "1967ec45265b42a566f8f9a48867e34014ec56a0e8a3e5e4485e274df70a4e47"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "7674b2e76168d56b40e0612cf21991855551cb032cde829a596981d2d7d617bb"
+   "sha256": "d4ae8ddfafe44a163ceca04d95066bd95e67de6d133d6887f5f969712fd7aadf"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "6a4df8a627c5faa30a2e055dec85b0332052876ae31c65101d8b7e2e7828cd8f"
+   "sha256": "1630f5e3e3ecdda27f9bf93fcbcf1965cf0ac498cff01599ecf53a433b23a2e4"
   },
   {
    "path": "src/game/aging.ts",
@@ -852,7 +852,7 @@
   },
   {
    "path": "src/game/defection.ts",
-   "sha256": "ca10015f60d3159c95f2d5e8a2d850a1ed00efcca320c13587f48199c44d13ae"
+   "sha256": "db979e9387329d961fecc6d66cd226aae4026552cd57e2642d0dc1096a672bb0"
   },
   {
    "path": "src/game/devNews.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "e3e43853a938b5ec8b85247744a6885b335763365eed451bf05e7f70f7f89476"
+   "sha256": "b5ac50eb20e65a1bf8d0d6f1bbd378e242c06f8f521fab837577214d3df54072"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -940,7 +940,7 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "590eddefc8e5ac00fbe7fa4789e6f678ac91671ef58ceb414330491ccaf7dfb3"
+   "sha256": "fd8c43c96e68166565171b265e01829b3726ae82571140f10285bac49ebd82c5"
   },
   {
    "path": "src/game/housingOffice.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "31cba8123d60542089c8c61625d6f58cd3ca50175a0daad43cb0eb64408a03f3"
+   "sha256": "c090f060075421bcd76f3ee53728ae540b6d7f9d2a3bc1ca88fb7d9c56e8bca5"
   },
   {
    "path": "src/game/visas.ts",

@@ -362,7 +362,7 @@ export function shopHouseView(args: {
       running: ledgerLine(args.cube.privateBooks),
       lastMonth: args.cube.privateBooksLastMonth ? ledgerLine(args.cube.privateBooksLastMonth) : null,
       sourceAr: isPrivate
-        ? 'الدفتر: مبيعات ناقص مشتريات وأجور وصيانة وضريبة.'
+        ? 'الدفتر: مبيعات ناقص مشتريات وأجور\nوصيانة وضريبة مشروع محصّلة.'
         : 'محل الملك: مبيعاته تدخل الخزينة على طول، مفيش دفتر ربح خاص.',
     },
   };

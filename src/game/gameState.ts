@@ -4147,7 +4147,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           } else {
             newToasts.push(
               createToast(
-                `تحذير: الخزنة لم تكفِ الرواتب — متأخرات ${nextArrears} ذهب`,
+                `تحذير: الخزنة لم تكفِ الرواتب — متأخرات مجمعة ${nextArrears} ذهب`,
                 'warning'
               )
             );

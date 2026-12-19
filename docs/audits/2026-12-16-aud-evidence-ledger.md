@@ -1440,3 +1440,18 @@ now names the one bilateral ally / bilateral embassies.
 Guard v31015 (8 fail before incl. version stamp, green
 after 15/15). No economy numbers changed, no Firebase
 publishing.
+V3.1016 (AUD-11): saving/arrears + tax/minister claims
+pinned by execution — saving is a protected reserve inside
+the citizen's own wealth (no separate bank account, no
+return declared), crown arrears are one aggregate pool,
+wage tax withholds from the wage only (100 -> 90 + 10,
+zero wage withholds zero), project tax collected falls
+short of due, minister forged save appoints nobody with
+no budget or decisions. Face defects fixed: arrears
+numbers in advisor lines, absence report, away banner,
+payroll warning and defection reason now declare
+aggregate beside the number; palace tax chip/buttons now
+name salary tax/grant; shop ledger now names collected
+project tax. Guard v31016 (10 fail before incl. version
+stamp, green after 18/18). No economy numbers changed,
+no Firebase publishing.

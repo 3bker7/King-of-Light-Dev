@@ -89,12 +89,12 @@ export function absenceTimeShieldSettlementView(
       }${report.payrollPaid > 0 ? `\nدفعات حدود الشهور ${report.payrollPaid} ذهب، بلا إعادة أجور يومية.` : ''}${
         typeof absence.arrearsDeltaSilver === 'number'
           ? absence.arrearsDeltaSilver > 0
-            ? `\nصافي متأخرات الرواتب زاد ${formatSilverAr(absence.arrearsDeltaSilver)}.`
+            ? `\nصافي متأخرات الرواتب المجمعة زاد ${formatSilverAr(absence.arrearsDeltaSilver)}.`
             : absence.arrearsDeltaSilver < 0
-              ? `\nصافي متأخرات الرواتب نقص ${formatSilverAr(-absence.arrearsDeltaSilver)} (اتسدد من القديم).`
-              : '\nصافي متأخرات الرواتب ما اتغيرش.'
+              ? `\nصافي متأخرات الرواتب المجمعة نقص ${formatSilverAr(-absence.arrearsDeltaSilver)} (اتسدد من القديم).`
+              : '\nصافي متأخرات الرواتب المجمعة ما اتغيرش.'
           : report.arrearsAdded > 0
-            ? `\nمتأخرات رواتب زادت ${report.arrearsAdded} ذهب.`
+            ? `\nمتأخرات رواتب مجمعة زادت ${report.arrearsAdded} ذهب.`
             : ''
       }${
         typeof absence.privateWagePaidSilver === 'number'

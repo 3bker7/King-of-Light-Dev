@@ -159,6 +159,7 @@ export const CURATED = [
   'tests/v31013-plain-local-land-shipment-investment-referral-face-test.ts',
   'tests/v31014-settings-perf-plain-face-test.ts',
   'tests/v31015-ally-request-food-face-promise-test.ts',
+  'tests/v31016-saving-arrears-tax-minister-face-promise-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

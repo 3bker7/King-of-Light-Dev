@@ -1238,10 +1238,10 @@ export function computeAdvisorBriefing(
       severity: 'critical',
       textAr:
         input.arrears >= 500
-          ? `متأخرات رواتب ${input.arrears} ذهب تخفض الرضا شهريًا.`
+          ? `متأخرات رواتب مجمعة ${input.arrears} ذهب تخفض الرضا شهريًا.`
           // V3.973: wage arrears settle with payroll; there is
           // no manual payment to order (action is none).
-          : `متأخرات رواتب ${input.arrears} ذهب — تتسوى مع الرواتب.`,
+          : `متأخرات رواتب مجمعة ${input.arrears} ذهب — تتسوى مع الرواتب.`,
       action: { type: 'none' },
     });
   }
@@ -1375,7 +1375,7 @@ export function computeAdvisorBriefing(
         const palace = input.cubes.find((c) => c.themeId === 'palace');
         lines.push({
           severity: 'high',
-          textAr: `متأخرات أجور ${input.arrears} ذهب تمنع الاستصناع.`,
+          textAr: `متأخرات أجور مجمعة ${input.arrears} ذهب تمنع الاستصناع.`,
           action: palace
             ? { type: 'focus_cube', cubeId: palace.id }
             : { type: 'open_bank' },

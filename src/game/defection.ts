@@ -310,7 +310,7 @@ export function assessHousehold(
     : 0;
   if (ctx.arrears > 0 && employedShare > 0) {
     score -= 8 * employedShare;
-    reasons.push({ weight: 9, textAr: `متأخرات رواتب الملك (${Math.round(ctx.arrears)} ذهب) تمسّ عمال الأسرة` });
+    reasons.push({ weight: 9, textAr: `متأخرات رواتب الملك المجمعة (${Math.round(ctx.arrears)} ذهب) تمسّ عمال الأسرة` });
   }
   // a tax take / grant weighs by the household's own means.
   const meansFactor = wealthPerMember < 50 ? 1 : wealthPerMember < 200 ? 0.65 : 0.4;

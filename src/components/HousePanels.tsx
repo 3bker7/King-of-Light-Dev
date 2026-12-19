@@ -119,7 +119,7 @@ export function ShopHousePanel({
         {label}: مبيعات {l.sales} · مشتريات {l.purchases} · أجور {l.wages}
       </div>
       <div>
-        صيانة {l.upkeep} · ضريبة {formatGoldAmountAr(l.tax)} ·{' '}
+        صيانة {l.upkeep} · ضريبة مشروع محصّلة {formatGoldAmountAr(l.tax)} ·{' '}
         <span className={l.net >= 0 ? 'text-[#2E7D43] font-extrabold' : 'text-[#A83629] font-extrabold'}>
           صافي الربح {l.net} ذهب
         </span>
@@ -150,7 +150,7 @@ export function ShopHousePanel({
           {view.ledger.lastMonth && line('الشهر الماضي', view.ledger.lastMonth)}
         </>
       ) : null}
-      <div className="text-[10px] text-[#6F5C43]">{view.ledger.sourceAr}</div>
+      <div className="text-[10px] text-[#6F5C43] whitespace-pre-line">{view.ledger.sourceAr}</div>
     </div>
   );
 }

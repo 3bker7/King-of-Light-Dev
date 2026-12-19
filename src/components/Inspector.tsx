@@ -2011,9 +2011,9 @@ export function Inspector({
               </div>
               <span className="text-[10px] font-extrabold text-[#8A5F12] tabular-nums-latin">
                 {state.taxPolicy.mode === 'take'
-                  ? `ضريبة ${state.taxPolicy.percent}%`
+                  ? `ضريبة مرتبات ${state.taxPolicy.percent}%`
                   : state.taxPolicy.mode === 'grant'
-                    ? `منحة ${state.taxPolicy.percent}%`
+                    ? `منحة مرتبات ${state.taxPolicy.percent}%`
                     : 'بلا ضريبة أو منحة'}
               </span>
             </div>
@@ -2022,8 +2022,8 @@ export function Inspector({
               {(
                 [
                   { id: 'none' as const, label: 'بلا ضريبة أو منحة' },
-                  { id: 'grant' as const, label: 'منحة ملكية' },
-                  { id: 'take' as const, label: 'ضريبة' },
+                  { id: 'grant' as const, label: 'منحة مرتبات' },
+                  { id: 'take' as const, label: 'ضريبة مرتبات' },
                 ] as const
               ).map((opt) => (
                 <button
