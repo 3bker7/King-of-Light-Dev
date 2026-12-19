@@ -3145,8 +3145,9 @@ floating animated pill (reduced-motion respected), scene hero.
 Guard v31246 6 FAIL before, 7/7 after incl. 60 ticks.
 Build green V3.1246. No economy/Firebase/public. Retest owed.
 
-V3.1247 paid smart advisor: 5 gold/month from treasury declared,
-monthly renewal or honest stop, auto-help surfaces real first
-step any month, never builds/spends/claims, stoppable.
-Guard v31247 6 FAIL before, 8/8 after incl. 60 ticks.
-Build green V3.1247. No Firebase/public. Retest owed.
+V3.1248 (action animation): owner every action real animation —
+dig/fish/hoe/saw/hammer/knead/serve/buy distinct two-arm braced
+poses, buy at shop/market break, run gait by actual ground
+speed. Guard v31248 fail before (module missing) 19/19 after
+incl. 60 ticks; honest-text green. No economy/Firebase/public.
+Retest owed.

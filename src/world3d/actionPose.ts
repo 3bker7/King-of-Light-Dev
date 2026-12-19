@@ -1,0 +1,172 @@
+// V3.1248 — owner: «كل حركه ليها انميشن حقيقي مش مكعبات او
+// مجسمات وحركه للصيد وحركه للحفر وللمشي والجري و شراء و عمل»
+// Pure per-action pose waveforms: every visible action moves both
+// arms, braces the legs and drives the torso in its own rhythm —
+// no shared generic sway renamed per job. Phase is radians and
+// advances with time at the call site; poses are bounded so limbs
+// never fold through the body.
+
+export type CitizenAction =
+  | 'dig' // miner pickaxe chop
+  | 'fish' // cast, wait, reel
+  | 'hoe' // farmer field work
+  | 'saw' // woodcutter
+  | 'hammer' // craftsman / workshop
+  | 'knead' // baker / miller hands in the work
+  | 'serve' // shopkeeper handing goods over
+  | 'buy' // customer reach, inspect, take
+  | 'tend'; // generic attentive work (manager/police/doctor...)
+
+export interface ActionPose {
+  armL: number; // rotation.x, negative = raised forward
+  armR: number;
+  legL: number;
+  legR: number;
+  bodyX: number; // torso pitch, positive = lean into the work
+  bodyZ: number; // torso roll
+  bob: number; // vertical lift in world units
+}
+
+const TAU = Math.PI * 2;
+
+/** Asymmetric strike: slow raise, fast chop (dig/hammer feel). */
+function strike(phase: number): number {
+  const t = ((phase % TAU) + TAU) % TAU / TAU;
+  return t < 0.62
+    ? -1 + (t / 0.62) * 0.35 // wind up overhead
+    : -0.65 + ((t - 0.62) / 0.38) * 1.65; // chop down through
+}
+
+export function actionPose(action: CitizenAction, phase: number): ActionPose {
+  const s = Math.sin(phase);
+  const c = Math.cos(phase);
+  switch (action) {
+    case 'dig': {
+      const k = strike(phase);
+      return {
+        armR: -0.9 + k * 0.95,
+        armL: -0.75 + k * 0.8,
+        legL: 0.22, legR: -0.18,
+        bodyX: 0.18 + Math.max(0, k) * 0.42,
+        bodyZ: s * 0.04,
+        bob: Math.max(0, -k) * 0.03,
+      };
+    }
+    case 'fish': {
+      // One long cycle: wind back, cast forward, wait with small
+      // rod-tip tremble, then reel with alternating hands.
+      const t = (((phase % (TAU * 2)) + TAU * 2) % (TAU * 2)) / (TAU * 2);
+      const cast = t < 0.18
+        ? -0.4 - Math.sin((t / 0.18) * Math.PI) * 0.9
+        : t < 0.3
+          ? -1.3 + ((t - 0.18) / 0.12) * 1.5
+          : 0.2 + Math.sin(phase * 3) * 0.05;
+      const reel = t > 0.72 ? Math.sin(phase * 4) * 0.35 : 0;
+      return {
+        armR: cast,
+        armL: -0.35 + reel,
+        legL: 0.14, legR: -0.1,
+        bodyX: 0.05 + (t < 0.3 ? Math.sin((t / 0.3) * Math.PI) * 0.22 : 0.04),
+        bodyZ: s * 0.03,
+        bob: 0,
+      };
+    }
+    case 'hoe':
+      return {
+        armR: -0.85 + s * 0.55,
+        armL: -0.7 + s * 0.45,
+        legL: 0.18, legR: -0.14,
+        bodyX: 0.34 + s * 0.2,
+        bodyZ: c * 0.05,
+        bob: Math.abs(c) * 0.02,
+      };
+    case 'saw':
+      return {
+        armR: -0.7 + s * 0.6,
+        armL: -0.55 + s * 0.5,
+        legL: 0.24, legR: -0.2,
+        bodyX: 0.22 + s * 0.16,
+        bodyZ: s * 0.06,
+        bob: 0,
+      };
+    case 'hammer': {
+      const k = strike(phase * 1.4);
+      return {
+        armR: -0.8 + k * 0.8,
+        armL: -0.55 + Math.sin(phase * 1.4) * 0.12,
+        legL: 0.16, legR: -0.12,
+        bodyX: 0.16 + Math.max(0, k) * 0.3,
+        bodyZ: s * 0.03,
+        bob: Math.max(0, -k) * 0.02,
+      };
+    }
+    case 'knead':
+      return {
+        armR: -0.75 + s * 0.4,
+        armL: -0.75 - s * 0.4,
+        legL: 0.1, legR: -0.08,
+        bodyX: 0.26 + Math.abs(s) * 0.14,
+        bodyZ: s * 0.08,
+        bob: Math.abs(c) * 0.015,
+      };
+    case 'serve':
+      return {
+        armR: -0.65 + Math.max(0, s) * 0.55,
+        armL: -0.45 + Math.max(0, -s) * 0.4,
+        legL: 0.08, legR: -0.06,
+        bodyX: 0.1 + Math.abs(s) * 0.08,
+        bodyZ: s * 0.05,
+        bob: 0,
+      };
+    case 'buy': {
+      // Reach to the goods, lift and inspect, lower to take them.
+      const t = (((phase % TAU) + TAU) % TAU) / TAU;
+      const reach = t < 0.4
+        ? -0.2 - Math.sin((t / 0.4) * Math.PI * 0.5) * 0.85
+        : t < 0.7
+          ? -1.05 + Math.sin(phase * 2) * 0.08
+          : -1.05 + ((t - 0.7) / 0.3) * 0.8;
+      return {
+        armR: reach,
+        armL: -0.3 + Math.max(0, Math.sin(phase - 0.7)) * 0.45,
+        legL: 0.1, legR: -0.08,
+        bodyX: 0.12 + Math.abs(s) * 0.1,
+        bodyZ: c * 0.04,
+        bob: 0,
+      };
+    }
+    default: // tend
+      return {
+        armR: -0.4 + s * 0.3,
+        armL: -0.35 - s * 0.25,
+        legL: 0.08, legR: -0.06,
+        bodyX: 0.12 + Math.abs(c) * 0.08,
+        bodyZ: s * 0.05,
+        bob: Math.abs(s) * 0.01,
+      };
+  }
+}
+
+/** Which action a working role performs at his doorstep/spot. */
+export function actionForRole(role: string, themeId?: string): CitizenAction {
+  if (themeId && /workshop|forge|smith|gear|shoe/.test(themeId)) return 'hammer';
+  if (themeId && /bakery|mill/.test(themeId)) return 'knead';
+  if (themeId && /shop|market/.test(themeId)) return 'serve';
+  switch (role) {
+    case 'miner': return 'dig';
+    case 'fisher': return 'fish';
+    case 'farmer': return 'hoe';
+    case 'woodcutter': return 'saw';
+    case 'baker': case 'miller': return 'knead';
+    case 'shopkeeper': return 'serve';
+    default: return 'tend';
+  }
+}
+
+/** 0 = walking gait, 1 = full run, by actual ground speed. */
+export function runFactorForSpeed(speed: number): number {
+  if (!Number.isFinite(speed) || speed <= 2.1) return 0;
+  if (speed >= 2.9) return 1;
+  const t = (speed - 2.1) / 0.8;
+  return t * t * (3 - 2 * t);
+}
