@@ -152,13 +152,122 @@ export function lastPanelLabelAr(panel: LastPanel): string {
   return STRINGS.categories[panel.category];
 }
 
-/** The side button shows only when there is somewhere to return to
- *  and that panel is not already open. */
+/**
+ * V3.1062 one owner/order for the active full panel (ChatGPT
+ * ruling on V3.1060): opening a full panel did not always close
+ * the previous one, choosing bank/advisor from search left
+ * search open, Escape could close a panel hidden under the
+ * visible one, and the «ارجع» pill (z-130) covered the
+ * bottom-left of full panels on a 390x844 phone. Full panels
+ * are the fixed full-screen overlays below; scene panels
+ * (objectives, provinces, build sheet, palace card) are not
+ * full panels and keep their desktop behaviour. The order is
+ * the real render order, bottom to top: every z-50 overlay in
+ * App DOM order, then search (z-70), then hud and offices
+ * (z-90, offices later in the DOM). The last open entry is the
+ * panel the player actually sees.
+ */
+export type FullPanelKind =
+  | 'designs' | 'bank' | 'advisor' | 'shared' | 'market'
+  | 'embassy' | 'worldmap' | 'bourse' | 'settings'
+  | 'notifications' | 'stock' | 'search' | 'hud' | 'office';
+
+export const FULL_PANEL_ORDER: FullPanelKind[] = [
+  'designs', 'bank', 'advisor', 'shared', 'market', 'embassy',
+  'worldmap', 'bourse', 'settings', 'notifications', 'stock',
+  'search', 'hud', 'office',
+];
+
+function fullPanelIsOpen(state: PanelOpenState, kind: FullPanelKind): boolean {
+  switch (kind) {
+    case 'designs': return Boolean(state.designsOpen);
+    case 'bank': return Boolean(state.bankOpen);
+    case 'advisor': return Boolean(state.advisorOpen);
+    case 'shared': return Boolean(state.sharedOpen);
+    case 'market': return Boolean(state.marketOpen);
+    case 'embassy': return Boolean(state.embassyOpen);
+    case 'worldmap': return Boolean(state.worldMapOpen);
+    case 'bourse': return Boolean(state.bourseOpen);
+    case 'settings': return Boolean(state.settingsOpen);
+    case 'notifications': return Boolean(state.notificationsOpen);
+    case 'stock': return Boolean(state.stockOpen);
+    case 'search': return Boolean(state.searchOpen);
+    case 'hud': return Boolean(state.hudDetail);
+    case 'office': return Boolean(state.officeTab);
+  }
+}
+
+/** Open full panels, bottom to top in render order. */
+export function openFullPanels(state: PanelOpenState): FullPanelKind[] {
+  return FULL_PANEL_ORDER.filter((kind) => fullPanelIsOpen(state, kind));
+}
+
+/** The full panel the player sees, or null when none is open. */
+export function topmostFullPanel(
+  state: PanelOpenState,
+): FullPanelKind | null {
+  const open = openFullPanels(state);
+  return open.length ? open[open.length - 1] : null;
+}
+
+/** The same state with one full panel closed. */
+export function closeFullPanel(
+  state: PanelOpenState,
+  kind: FullPanelKind,
+): PanelOpenState {
+  switch (kind) {
+    case 'designs': return { ...state, designsOpen: false };
+    case 'bank': return { ...state, bankOpen: false };
+    case 'advisor': return { ...state, advisorOpen: false };
+    case 'shared': return { ...state, sharedOpen: false };
+    case 'market': return { ...state, marketOpen: false };
+    case 'embassy': return { ...state, embassyOpen: false };
+    case 'worldmap': return { ...state, worldMapOpen: false };
+    case 'bourse': return { ...state, bourseOpen: false };
+    case 'settings': return { ...state, settingsOpen: false };
+    case 'notifications': return { ...state, notificationsOpen: false };
+    case 'stock': return { ...state, stockOpen: false };
+    case 'search': return { ...state, searchOpen: false };
+    case 'hud': return { ...state, hudDetail: null };
+    case 'office': return { ...state, officeTab: null };
+  }
+}
+
+/**
+ * The one owner rule App applies to every PanelOpenState
+ * transition: a newly opened full panel is the only one kept —
+ * every other open full panel closes, search included, so no
+ * hidden panel stays pending under the visible one. When
+ * several open in one transition, the visible (topmost) one is
+ * kept. With nothing newly opened, a lone open panel stands
+ * and a legacy stack collapses to its visible panel.
+ */
+export function resolveFullPanelOwner(
+  prev: PanelOpenState,
+  next: PanelOpenState,
+): { keep: FullPanelKind | null; close: FullPanelKind[] } {
+  const openNext = openFullPanels(next);
+  if (openNext.length <= 1)
+    return { keep: openNext[0] ?? null, close: [] };
+  const newlyOpened = openNext.filter(
+    (kind) => !fullPanelIsOpen(prev, kind));
+  const keep = newlyOpened.length
+    ? newlyOpened[newlyOpened.length - 1]
+    : openNext[openNext.length - 1];
+  return { keep, close: openNext.filter((kind) => kind !== keep) };
+}
+
+/** The side button shows only when there is somewhere to return to,
+ *  that panel is not already open, and no full panel is open —
+ *  at z-130 it covered the bottom-left of full panels on a
+ *  390x844 phone (V3.1062); it returns once the panel closes if
+ *  a destination remains. */
 export function sideReturnVisible(
   panel: LastPanel | null,
   open: PanelOpenState,
 ): boolean {
   if (!panel) return false;
+  if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;
   if (panel.kind === 'advisor') return !open.advisorOpen;

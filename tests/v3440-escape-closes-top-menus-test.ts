@@ -46,13 +46,15 @@ for (const setter of [
 const app = readFileSync('src/App.tsx', 'utf8');
 const escapeAt = app.indexOf('const handleEscape');
 const stack = app.slice(escapeAt, escapeAt + 2500);
-const searchBranch = stack.indexOf('else if (searchPanelOpen) {');
+const fullPanelBranch = stack.indexOf('else if (visibleFullPanel() !== null) {');
 const topBarBranch = stack.indexOf('else if (topBarMenuOpen) {');
 const buildBranch = stack.indexOf('activeBuildTheme !== null ||');
 // V3.446 Instinct V3.445: armed tool first (search/TopBar ate the
-// press and the tool stayed armed); then search, then TopBar.
-ok(buildBranch > 0 && searchBranch > buildBranch && topBarBranch > searchBranch,
-  'App Escape order: build tool, search, TopBar menu');
+// press and the tool stayed armed). V3.1062: then the one
+// visible full panel (search included, real render order), then
+// the TopBar menu it covers.
+ok(buildBranch > 0 && fullPanelBranch > buildBranch && topBarBranch > fullPanelBranch,
+  'App Escape order: build tool, visible full panel, TopBar menu');
 ok(app.includes('searchOpen={searchPanelOpen}') && !app.includes('searchCloseSignal'),
   'App owns search-open directly, no close signal');
 ok(app.includes('onMenuOpenChange={setTopBarMenuOpen}') &&

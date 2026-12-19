@@ -61,26 +61,20 @@ const suppressChecks =
 check('the one unified tracker honours the escape marker',
   suppressChecks.length === 1, `found ${suppressChecks.length}`);
 
-// Every tracked panel Escape branch marks the close explicitly:
-// designs, market, bank, settings, embassy (acceptance set) plus
-// the rest of the tracked stack.
+// V3.1062: every full panel Escape-close goes through the one
+// visible-panel branch, which marks the close explicitly —
+// designs, market, bank, settings, embassy, search, hud, stock,
+// world map, shared, advisor, offices, bourse and notifications
+// alike, in real render order instead of a hand-kept stack that
+// could close a hidden panel. Provinces/objectives (scene
+// panels) keep their own marked branches.
+check('Escape full-panel branch marks escape-close',
+  /else if \(visibleFullPanel\(\) !== null\) \{[\s\S]*?markEscapePanelClose\(\);/.test(app));
+check('Escape offices keep one step back to the palace',
+  app.includes("if (kind === 'office') closeOffices();"));
 for (const [name, branch] of [
-  ['designs store', /else if \(designsStoreOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['market', /else if \(marketOverlayOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['bank', /else if \(bankOverlayOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['settings', /else if \(settingsModalOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['embassy', /else if \(embassyOverlayOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['search', /else if \(searchPanelOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['hud detail', /else if \(hudDetail\) \{\s*markEscapePanelClose\(\);/],
-  ['stock', /else if \(stockOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['world map', /else if \(worldMapOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['shared world', /else if \(sharedWorldOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['advisor', /else if \(advisorOverlayOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['offices', /else if \(openOfficeTab !== null\) \{\s*markEscapePanelClose\(\);/],
   ['provinces', /else if \(provincesOpen\) \{\s*markEscapePanelClose\(\);/],
   ['objectives', /else if \(objectivesOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['bourse', /else if \(bourseModalOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['notifications', /else if \(notificationsOpen\) \{\s*markEscapePanelClose\(\);/],
 ] as const) {
   check(`Escape closing ${name} marks escape-close`, branch.test(app));
 }
@@ -119,7 +113,7 @@ check('return press consumes the target',
   app.includes('setLastPanel(null);') &&
   app.includes("else if (target.kind === 'designs') setDesignsStoreOpen(true);"));
 
-check('boot stamp V3.1055', GAME_VERSION === 'V3.1055', GAME_VERSION);
+check('boot stamp V3.1062', GAME_VERSION === 'V3.1062', GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

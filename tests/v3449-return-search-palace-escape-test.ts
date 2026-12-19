@@ -68,13 +68,15 @@ check('crown closes search and disarms bridge',
   crown.indexOf('setSearchPanelOpen(false)') < crown.indexOf('setSelectedCubeId(palace') &&
   crown.includes('setActiveBridgeKind(null)'));
 
-// Escape reaches palace branch: armed tool, then search, then
-// palace selection — with crown clearing the first two, one
-// Escape after crown closes the palace panel.
+// Escape reaches palace branch: armed tool, then the visible
+// full panel (search included, V3.1062 one branch), then palace
+// selection — with crown clearing the first two, one Escape
+// after crown closes the palace panel.
 const esc = app.slice(app.indexOf('const handleEscape'));
-check('Escape order tool -> search -> palace selection',
-  esc.indexOf('activeBuildTheme !== null') < esc.indexOf('searchPanelOpen') &&
-  esc.indexOf('searchPanelOpen') <
+check('Escape order tool -> visible full panel -> palace selection',
+  esc.indexOf('activeBuildTheme !== null') <
+    esc.indexOf('else if (visibleFullPanel() !== null)') &&
+  esc.indexOf('else if (visibleFullPanel() !== null)') <
     esc.indexOf('selectedCubeId !== null || kingdomCardOpen'));
 
 // 4. Input name distinct from toggle button name.

@@ -176,7 +176,7 @@ check('return to search restores query then opens',
   /else if \(target\.kind === 'search'\) \{\s*setSearchQuery\(target\.query\);\s*handleSetSearchOpen\(true\);/.test(app));
 check('resolver documented in lastPanel', lastPanelSrc.includes('resolveReturnTarget'));
 
-check('boot stamp V3.1061', GAME_VERSION === 'V3.1061', GAME_VERSION);
+check('boot stamp V3.1062', GAME_VERSION === 'V3.1062', GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

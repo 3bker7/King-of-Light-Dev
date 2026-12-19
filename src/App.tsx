@@ -234,8 +234,11 @@ import { buildSaveTransfer, parseSaveTransfer } from './game/saveTransfer';
 import { STRINGS } from './game/strings';
 import {
   lastPanelLabelAr,
+  resolveFullPanelOwner,
   resolveReturnTarget,
   sideReturnVisible,
+  topmostFullPanel,
+  type FullPanelKind,
   type LastPanel,
   type PanelOpenState,
 } from './game/lastPanel';
@@ -925,6 +928,60 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     prevPanelsRef.current = next;
     setLastPanel((current) =>
       resolveReturnTarget(prev, next, escapeClose, current));
+  }, [objectivesOpen, provincesOpen, openBuildCategory, advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab, palacePanelOpen]);
+  // V3.1062 one owner/order for the active full panel: opening a
+  // full panel did not always close the previous one, and
+  // choosing bank/advisor from search left search open over it.
+  // Whatever path opened the newest full panel, this single
+  // owner closes every other full panel (search included) in
+  // the same commit, so no hidden panel stays pending under the
+  // visible one. The replaced panel's close is ordinary, so the
+  // tracker above still registers it as the return destination;
+  // the pill itself hides while a full panel is open.
+  const closeFullPanelByKind = (kind: FullPanelKind) => {
+    if (kind === 'designs') {
+      // Leaving the store ends any preview (it lives only there).
+      setVisualPreview(null);
+      setDesignsStoreOpen(false);
+    } else if (kind === 'bank') setBankOverlayOpen(false);
+    else if (kind === 'advisor') setAdvisorOverlayOpen(false);
+    else if (kind === 'shared') setSharedWorldOpen(false);
+    else if (kind === 'market') setMarketOverlayOpen(false);
+    else if (kind === 'embassy') setEmbassyOverlayOpen(false);
+    else if (kind === 'worldmap') setWorldMapOpen(false);
+    else if (kind === 'bourse') setBourseModalOpen(false);
+    else if (kind === 'settings') setSettingsModalOpen(false);
+    else if (kind === 'notifications') setNotificationsOpen(false);
+    else if (kind === 'stock') setStockOpen(false);
+    else if (kind === 'search') setSearchPanelOpen(false);
+    else if (kind === 'hud') setHudDetail(null);
+    else if (kind === 'office') {
+      // Replaced, not closed back to the palace: no resurrection
+      // of the palace card under the panel that replaced it.
+      officeReturnToPalaceRef.current = false;
+      setOpenOfficeTab(null);
+    }
+  };
+  const prevFullPanelsRef = useRef<PanelOpenState>({
+    objectivesOpen: false, provincesOpen: false, openBuildCategory: null,
+  });
+  useEffect(() => {
+    const next: PanelOpenState = {
+      objectivesOpen, provincesOpen, openBuildCategory,
+      advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen,
+      bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen,
+      notificationsOpen, stockOpen, hudDetail,
+      marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,
+      sharedOpen: sharedWorldOpen, worldMapOpen,
+      designsOpen: designsStoreOpen, searchOpen: searchPanelOpen,
+      searchQuery, officeTab: openOfficeTab, palaceOpen: palacePanelOpen,
+    };
+    const prev = prevFullPanelsRef.current;
+    prevFullPanelsRef.current = next;
+    for (const kind of resolveFullPanelOwner(prev, next).close)
+      closeFullPanelByKind(kind);
+    // closeFullPanelByKind only calls stable setters and a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [objectivesOpen, provincesOpen, openBuildCategory, advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab, palacePanelOpen]);
   const [resetSignal, setResetSignal] = useState(0);
 
@@ -2406,6 +2463,20 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // One press = one layer: repeats are ignored, and keyup only
   // acts when its keydown was truly missed.
   const escapeKeyDownRef = useRef(false);
+  // V3.1062: Escape reads the same render order the full-panel
+  // owner enforces — the visible panel is the topmost one, never
+  // a hidden panel underneath it (store under bank closed first
+  // before). One press closes that panel only.
+  const visibleFullPanel = () => topmostFullPanel({
+    objectivesOpen, provincesOpen, openBuildCategory,
+    advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen,
+    bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen,
+    notificationsOpen, stockOpen, hudDetail,
+    marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,
+    sharedOpen: sharedWorldOpen, worldMapOpen,
+    designsOpen: designsStoreOpen, searchOpen: searchPanelOpen,
+    officeTab: openOfficeTab, palaceOpen: palacePanelOpen,
+  });
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       // V3.450 Instinct V3.449: first Escape did not cancel the
@@ -2433,9 +2504,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setOpenBuildCategory(null);
         setPulsingTheme(null);
         setPendingLandBuild(null);
-      } else if (searchPanelOpen) {
+      } else if (adminConsoleOpen) {
+        setAdminConsoleOpen(false);
+      } else if (awayReport) {
+        setAwayReport(null);
+      } else if (visibleFullPanel() !== null) {
+        // V3.1062: one branch for every full panel — Escape
+        // closes the visible (topmost) one only and registers
+        // no return destination (V3.1061 law). Offices keep
+        // their one step back to the palace (V3.454/V3.456).
         markEscapePanelClose();
-        setSearchPanelOpen(false);
+        const kind = visibleFullPanel()!;
+        if (kind === 'office') closeOffices();
+        else closeFullPanelByKind(kind);
       } else if (topBarMenuOpen) {
         setTopBarMenuCloseSignal((n) => n + 1);
       } else if (
@@ -2445,42 +2526,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         inspectedShortTheme === null
       ) {
         handleCloseBuildingInfo();
-      } else if (hudDetail) {
-        markEscapePanelClose();
-        setHudDetail(null);
-      } else if (adminConsoleOpen) {
-        setAdminConsoleOpen(false);
-      } else if (awayReport) {
-        setAwayReport(null);
-      } else if (stockOpen) {
-        markEscapePanelClose();
-        setStockOpen(false);
-      } else if (worldMapOpen) {
-        markEscapePanelClose();
-        setWorldMapOpen(false);
-      } else if (embassyOverlayOpen) {
-        markEscapePanelClose();
-        setEmbassyOverlayOpen(false);
-      } else if (marketOverlayOpen) {
-        markEscapePanelClose();
-        setMarketOverlayOpen(false);
-      } else if (sharedWorldOpen) {
-        markEscapePanelClose();
-        setSharedWorldOpen(false);
-      } else if (advisorOverlayOpen) {
-        markEscapePanelClose();
-        setAdvisorOverlayOpen(false);
-      } else if (designsStoreOpen) {
-        markEscapePanelClose();
-        // Leaving the store ends any preview (it lives only there).
-        setVisualPreview(null);
-        setDesignsStoreOpen(false);
-      } else if (bankOverlayOpen) {
-        markEscapePanelClose();
-        setBankOverlayOpen(false);
-      } else if (openOfficeTab !== null) {
-        markEscapePanelClose();
-        closeOffices();
       } else if (bulkBuyMode) {
         setBulkBuyMode(false);
         setBulkSelectedCubeIds([]);
@@ -2511,15 +2556,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       } else if (showLevel3Modal) {
         setShowLevel3Modal(false);
         dispatch({ type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' });
-      } else if (bourseModalOpen) {
-        markEscapePanelClose();
-        setBourseModalOpen(false);
-      } else if (settingsModalOpen) {
-        markEscapePanelClose();
-        setSettingsModalOpen(false);
-      } else if (notificationsOpen) {
-        markEscapePanelClose();
-        setNotificationsOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -4801,6 +4837,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               handleSelectCitizenByRegistryId(id);
             }}
             onSearchLand={(cubeId) => {
+              setSearchPanelOpen(false);
               // V3.440 Instinct: saved bridge not visible after
               // zoom/drag — search press flies to the place and
               // opens its panel (bridge panel carries demolish).
@@ -4808,6 +4845,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               worldRef.current?.focusOnCube(cubeId);
             }}
             onSearchMenu={(menuId) => {
+              setSearchPanelOpen(false);
               if (menuId === 'objectives') setObjectivesOpen(true);
               else if (menuId === 'advisor') handleOpenAdvisor();
               else if (menuId === 'bank') setBankOverlayOpen(true);
@@ -4864,7 +4902,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'provinces-camp') openProvinceSection('camp');
               else if (menuId === 'provinces-events') openProvinceSection('events');
             }}
-            onSearchOffice={(tab) => { setOpenOfficeTab(tab); }}
+            onSearchOffice={(tab) => { setSearchPanelOpen(false); setOpenOfficeTab(tab); }}
           />
         </div>
 
