@@ -3050,3 +3050,9 @@ V3.1232 (small panels readable text): small panels player text was
 3 FAIL before, 4/4 after incl. 60 ticks; honest-text
 green. Build green V3.1232, manifest 422 digest fd9e49d8.
 No economy/Firebase/public change. Retest owed.
+
+V3.1233 (build dock readable text): build dock player text was
+11px in 20 places — now text-xs (12px). Guard v31233
+3 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1233, manifest 422 digest fd9e49d8. No
+economy/Firebase/public change. Retest owed.
