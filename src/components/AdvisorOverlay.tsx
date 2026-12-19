@@ -1669,7 +1669,7 @@ export function AdvisorOverlay({
                         </div>
 
                         <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] space-y-1 text-[11px]">
-                          <div className="text-[#4F3F2B] font-bold">
+                          <div className="text-[#4F3F2B] font-bold whitespace-pre-line">
                             <span className="text-[#8A5F12] font-extrabold">
                               المتوقع عند القرار:{' '}
                             </span>

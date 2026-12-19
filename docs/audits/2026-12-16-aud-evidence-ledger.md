@@ -2498,3 +2498,11 @@ V3.1152 (world-market explainer lines): explainer reached
 2 fail before, 4/4 after incl. 60 ticks; honest-text
 36/36. Build green V3.1152, manifest 422 digest b98f515d.
 No economy/Firebase/public change. Retest owed.
+
+V3.1153 (land-sale decree lines): projection was one
+12+ word line and multi-line decree projections collapsed
+in advisor register; split sale/tax lines and added
+whitespace-pre-line. Guard v31153 3 fail before, 6/6
+after incl. 60 ticks; honest-text green. Build green
+V3.1153, manifest 422 digest 13ecd511.
+No economy/Firebase/public change. Retest owed.

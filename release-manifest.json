@@ -1,6 +1,6 @@
 {
- "version": "V3.1147",
- "digest": "07671ad6e03b54e6b63ad96cd0333f3961fd6b5bd7101d33b25ce673dcc40279",
+ "version": "V3.1153",
+ "digest": "13ecd5118557b8302ec0f33112f5bf411c3191de12ae8ebc3730c10a826e0fc4",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "4195a6ae206426d5bce15aaa94e34780f5915f17e94ebf96b2b3075a5ec0a356"
+   "sha256": "1f79d032de3262d0083f74f20336a20410be7d5f81e97c3f5ae93a14184276cc"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -504,11 +504,11 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "bf828a624165ed8da602595acdd54abd8c35db68ac0d217cea5591a9ec648015"
+   "sha256": "d280b85f635dff787cb56d4af0a0e1bb3f99069e91157b861e98d26685ae9156"
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "23fbc11fde723b307b96c835b39abb8d39dd2181ba1db1ae01643265f0381f90"
+   "sha256": "4f44b9a49b8e9eb2d294046b18b12921c082110ba122f30a2157213d84cd5253"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "16a1726ce8d707ee3edd5c1c1b4ad86fd435fc8c05654dbb43f1b025802dd7d7"
+   "sha256": "23021842019b45b7702ae8ea96ba96a9c234bfab7487c86d0ad1ca24b63329eb"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -564,11 +564,11 @@
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
-   "sha256": "84d4f4f972e67f0b82d8b6239e3d4f24344676b4de61794493872bbbe63b69a4"
+   "sha256": "26b04ffbc8df65715cef94678874a85973ac3c5c00c5ecc7687851fbfbcca6a2"
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "ef7d802651526407f9c1e77d0bf1224bf0dc3c5689733e4f3883f8da6ae10bfc"
+   "sha256": "e0b9ae4edb5fb6919ba7085a2a9c13aa6d8d7eb14a80513689ac3c80980d36c1"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "6395924f81bb85092753f62f71fb5e2af96304297ea66308adbe8ecf7439b005"
+   "sha256": "8ea38d8e996fe5f37a3b637f3b20475c9c78ab0c26d10f3ec9ffcf0dc83f9780"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "a9bfea2c684b912e7bd5931bfdc058271b7a8ca8f8101e34697d24673acb3b1b"
+   "sha256": "4bd3137c500b8b58689fefe3793bef10f01db90c20aa0d649be4da3f74b85c30"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -644,11 +644,11 @@
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "06a03684b920ebe44cdaa3aa0a6e7f411cb11e5c3b7e704e12b25fce1cd9b75c"
+   "sha256": "f0d8f741c9d72a4e5046439e31a4046173bd1f08a033c0daa3bdda255e1c0f47"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "98e3d188ab7c230a2fcd29bd1134851b8244c5ab30f5760e53541e00f87d024c"
+   "sha256": "05792232f75ce2e5c92ba3f3b59109e05b4cde91b9f2d9ecaa3c58fd1f8f18df"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -684,7 +684,7 @@
   },
   {
    "path": "src/components/perf.tsx",
-   "sha256": "adce070b6491f01e6aae5608605d5f5ff6b0ff9e7809828671304e866267dbb5"
+   "sha256": "c46ac9623f9e58b7316edf45fd52242556a88e64e2c2e19073dc7ef4d387f78f"
   },
   {
    "path": "src/components/topBarEscape.ts",
@@ -692,7 +692,7 @@
   },
   {
    "path": "src/game/absenceClock.ts",
-   "sha256": "886fc0b22dc2603114b270694b79fb7a6fb0bde974021a2bdbfd845ec26d351f"
+   "sha256": "f0282093e10b65cd1cd7c81ee73df32b9293dd3a623f03921aa3aa1e358a5ca8"
   },
   {
    "path": "src/game/absenceProduction.ts",
@@ -916,7 +916,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "4701270c02148bf490b508c637f8e53c6e8bf5efd680469ce5a7c4316ab0f1f3"
+   "sha256": "46e3144c3e036474561231e1e56d25b83367657e1ca7c4c668e14742972ce716"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1228,7 +1228,7 @@
   },
   {
    "path": "src/game/perfRecorder.ts",
-   "sha256": "a16ed370738a5122a57091d6beb7d7c24b41004b122ec5458669e99d40156291"
+   "sha256": "f8ff0b4ed4b5953583b9d2d790d46b278a9737f91001e873c48cdb23ef30a870"
   },
   {
    "path": "src/game/personalGoals.ts",
@@ -1408,7 +1408,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "c907e9f462cad6971ac1c6e0ad4a6aabf549e9caa35060c3298b9f8801e2791c"
+   "sha256": "cf886356e7e6577676613fcc301a15d8dd5004eaba379e6954b0501364987657"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ca8e5b19fa3bcb45c35b420a201b91feb018c8dd16be4863ff54a089abc48421"
+   "sha256": "7851848313d7fd6d5cb45d38e37da49246b8c5e08fa40f9a95c7e31464db9c25"
   },
   {
    "path": "src/game/visas.ts",
@@ -1588,7 +1588,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "edf93aaf8d8f4efa3a5c916b60160f0fdfe6c44e420d4d38622dbda09f146fb8"
+   "sha256": "a3e4f781c36e9e548d966e35ad190d31b76e75448460436173c7c89c96067c56"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",
@@ -1640,7 +1640,7 @@
   },
   {
    "path": "src/world3d/renderDiagnostics.ts",
-   "sha256": "40107f6bd7b3d18bddb361d94e18885ad7e5e9c1d01ad45e52e3e1a69de0d469"
+   "sha256": "77d974dffdaa8ccaaeee5059205777cba6844fabd4cb3ec08bf87e0d3d4be243"
   },
   {
    "path": "src/world3d/renderThrottle.ts",
