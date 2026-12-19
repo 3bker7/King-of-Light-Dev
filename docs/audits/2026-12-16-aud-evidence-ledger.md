@@ -1668,3 +1668,17 @@ scope in its heading, now «درع انشقاق الغياب»; level line
 building-stop-at-2 limit beside it, now declared beside it.
 Guard v31031 (4 fail before incl. version stamp, green after
 17/17). No economy numbers changed, no Firebase publishing.
+
+V3.1032 (AUD-11): claim-record/central-capacity and
+advisor+alert-press/visit re-verified by execution (capacity
+3000 per good with three warehouses; claim record in save on
+device, no official anti-tamper proof; advisor press builds/
+pays/hires/fixes nothing; visit movement display only).
+Proven face defects fixed: old invite-code claimed line stated
+absolute receipt, now constrained to the save; housing
+advisor remedy label did not occur in its recommendation so
+the press route silently vanished, now verbatim and renders
+as an arm-only link; alert remedy lines named «أزرار الحل»
+while buttons only open places, now «أزرار الطريق».
+Guard v31032 (4 fail before incl. version stamp, green after
+12/12). No economy numbers changed, no Firebase publishing.

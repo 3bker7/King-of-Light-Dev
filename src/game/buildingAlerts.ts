@@ -426,8 +426,8 @@ export function deriveBuildingAlerts(input: {
           titleAr: `${names} متوقف عن العمل`,
           detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب في تسوية الشهر الجاية ${fmtGold(due)} ذهب،\nودي صيانة صاحب المشروع الخاص ${owner?.name ?? 'المواطن'} من ماله\nهو (معاه ${fmtGold(ownerFunds)} ذهب دلوقتي)،\nمش من خزينة المملكة ولا قصر الشعب،\nفهي خارج الخدمة حتى تُدفع.`,
           remedyAr: shortfall > 0
-            ? `صاحب المشروع ناقصه ${fmtGold(shortfall)} ذهب على الأقل على صيانة\nالشهر الجاية؛ الدفع من ماله في التسوية الشهرية،\nوأزرار الحل بتفتح أماكن بس ومش بتدفع عنه.`
-            : 'مال صاحب المشروع يكفي صيانة القطعة دلوقتي،\nوبتتسوى من ماله في الشهر الجاية لو فضل يكفي؛\nأزرار الحل بتفتح أماكن بس ومش بتدفع عنه.',
+            ? `صاحب المشروع ناقصه ${fmtGold(shortfall)} ذهب على الأقل على صيانة\nالشهر الجاية؛ الدفع من ماله في التسوية الشهرية،\nوأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.`
+            : 'مال صاحب المشروع يكفي صيانة القطعة دلوقتي،\nوبتتسوى من ماله في الشهر الجاية لو فضل يكفي؛\nأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.',
         });
       } else {
         // V3.845: treasury/palace/total each own visual line —
@@ -551,7 +551,7 @@ export function deriveBuildingAlerts(input: {
         // each own visual line — joined they reached 13 words
         // (احمد law 2026-12-17).
         detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)} ذهب\nبناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)}${ownerFunds !== null ?`\nومعاه ${fmtGold(ownerFunds)} ذهب${ownerFunds < totalGold ? `\nينقصه ${fmtGold(totalGold - ownerFunds)} ذهب` : ''}` : ''}\nمحاولات البناء الفاشلة المسجلة ${retries}.`,
-        remedyAr: 'بيتبني تلقائيًا في المحاولة الشهرية لو الأرض صالحة وصاحبه\nيقدر على الفاتورة كلها؛ أزرار الحل بتفتح أماكن بس\nومش بتدفع عنه، وتكرار الفشل بيرجع الأرض للتاج.',
+        remedyAr: 'بيتبني تلقائيًا في المحاولة الشهرية لو الأرض صالحة وصاحبه\nيقدر على الفاتورة كلها؛ أزرار الطريق بتفتح أماكن بس\nومش بتدفع عنه، وتكرار الفشل بيرجع الأرض للتاج.',
       });
     }
   }

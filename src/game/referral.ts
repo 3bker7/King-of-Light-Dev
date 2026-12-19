@@ -170,7 +170,7 @@ export function referralView(input: {
   if (s.ready.includes('invite-code')) {
     linesAr.push('جائزة كودك القديمة جاهزة بالأهداف — لا تُصادر.');
   } else if (s.claimed.includes('invite-code')) {
-    linesAr.push('جائزة كودك القديمة اتستلمت خلاص وبقيت في تاريخك.');
+    linesAr.push('جائزة كودك القديمة مسجلة مستلمة في حفظك.');
   }
   const readyFriends = s.ready.filter((id) => id.startsWith('invite-friend:')).length;
   if (readyFriends > 0) {

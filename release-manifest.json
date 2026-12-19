@@ -1,6 +1,6 @@
 {
- "version": "V3.1031",
- "digest": "70bf2d49e063b7002f2ccb70b2ae0482bf4bcf1e35042d7cbc6f1e828b59bb2e",
+ "version": "V3.1032",
+ "digest": "aed6b23586c8c5a4f3efabd8f9773a5b7116c6164124052df84a15a3d4a3deed",
  "files": [
   {
    "path": "index.html",
@@ -712,7 +712,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "342d148bd5f6f55f33a5176cd9cac9be282d0282e4db809adbaaf71336c2d3fb"
+   "sha256": "9e5bf1834c28a84917230e6a4d46504ed9ab5981f7639daf7d169febbd55ccd8"
   },
   {
    "path": "src/game/aging.ts",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "d427132e9baf93465fd8ec71caf05d4307536d5841c5b3a2156515b5ba887613"
+   "sha256": "a5b607f5c9a39f60a9e6919063ec4e8debf50cd983106544c32619894b518bee"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -1280,7 +1280,7 @@
   },
   {
    "path": "src/game/referral.ts",
-   "sha256": "021de498ce7b641a680f5be2257487590c2d1cc8ec33609442800c0a9ff3cf5f"
+   "sha256": "46cdaffce24fb47b40646c2f4a23052dc66b54c22ba727fcc48f564a77d54be9"
   },
   {
    "path": "src/game/remedies.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "66b7d38f5e8d4720d8d199dacb06caca3adbedaf00964a669f874867e99c7851"
+   "sha256": "bc61e3529af72b6187167d5d63ef9bc5c3de230b5a3017b6640f939bf0afc545"
   },
   {
    "path": "src/game/visas.ts",

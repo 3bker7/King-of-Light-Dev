@@ -760,7 +760,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       action: { type: 'arm_theme', themeId: 'house' },
       remedies: [
         {
-          labelAr: 'ببناء بيوت للمنتظرين',
+          labelAr: 'ببناء بيوت تكفي المنتظرين',
           action: { type: 'arm_theme', themeId: 'house' },
         },
       ],
