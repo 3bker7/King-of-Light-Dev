@@ -484,7 +484,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
               }}
               title={STRINGS.world3d.recenterMap}
               aria-label={STRINGS.world3d.recenterMap}
-              className="h-9 px-2.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold flex items-center gap-1.5 shadow-md transition-colors"
+              className="min-h-11 min-w-11 px-2.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-colors"
             >
               <Compass className="w-4 h-4 text-[#14524A]" />
               <span className="hidden sm:inline">

@@ -2453,6 +2453,11 @@ incl. 60 ticks; honest-text green. Build green V3.1147,
 manifest 422. No economy/Firebase/public change.
 Retest owed.
 
+V3.1148 (recenter touch): camera recenter button 36px
+->44px beside 44px zoom. Guard v31148 3 fail before,
+5/5 after incl. 60 ticks; honest-text green. Build green
+V3.1148, manifest 422 digest 15742e1c. No economy/
+Firebase/public change. Retest owed.
 V3.1148 (visual diagnostics export): renderer pixel ratio,
 sky darkness/phase and surface tints now publish into render
 diagnostics and the developer measurement export
