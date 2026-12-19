@@ -407,6 +407,8 @@ export const CURATED = [
   'tests/v31264-goals-filter-done-ready-claim-all-scope-test.ts',
   'tests/v31265-advisor-brief-gold-silver-format-test.ts',
   'tests/v31266-advisor-step-on-main-screen-test.ts',
+  'tests/v31267-advisor-daily-fixture-current-shape-test.ts',
+  'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31248-action-animation-test.ts',
   'tests/v31246-gait-turn-blend-test.ts',

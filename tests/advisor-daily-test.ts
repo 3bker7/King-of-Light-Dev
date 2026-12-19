@@ -99,6 +99,35 @@ function firstEmptyOwned(s: GameState) {
   )!;
 }
 
+/** Fresh-kingdom shape (fixed V3.1267): the starting kingdom is now
+ * built up — 11 of its 12 owned plots already carry a theme and
+ * only ONE empty owned plot remains, so scenarios that build two or
+ * three things in a day crashed on `undefined` before ever calling
+ * the briefing. Claim neutral empty plots as player-owned in the
+ * fixture copy (an expanded kingdom — a real data shape) until the
+ * scenario has its plots; assertions are unchanged. */
+function emptyBuildPlots(cubes: GameState['cubes'], n: number) {
+  const plots = cubes.filter(
+    (c) => c.owner === 'player' && c.themeId === null && !c.isRocky
+  );
+  for (const c of cubes) {
+    if (plots.length >= n) break;
+    if (
+      c.owner === 'neutral' &&
+      c.themeId === null &&
+      !c.isRocky &&
+      !c.isVillage
+    ) {
+      c.owner = 'player';
+      plots.push(c);
+    }
+  }
+  if (plots.length < n) {
+    throw new Error(`fixture needs ${n} empty build plots, found ${plots.length}`);
+  }
+  return plots.slice(0, n);
+}
+
 /** Farm-spacing gate-fix (2026-12-07): the first empty owned plot
  * (119) breaks the widened 2.6 seam for a bakery, and 117/129
  * would trap the farm+sea pair. The intent is "the king built a
@@ -106,9 +135,30 @@ function firstEmptyOwned(s: GameState) {
  * one accepts (141 does). Returns state + cube so callers can
  * assert on the actual plot. */
 function placeLawfulBakery(s: GameState): { s: GameState; cubeId: number } {
-  for (const c of s.cubes) {
-    if (c.owner !== 'player' || c.themeId !== null || c.isRocky) continue;
-    const next = gameReducer(s, {
+  // V3.1267: the fresh kingdom has ONE empty owned plot and it
+  // refuses a bakery (spacing), so after owned empties, claim
+  // neutral empty plots one at a time (an expanded kingdom) and
+  // keep scanning through the real reducer until one accepts.
+  const candidates = [
+    ...s.cubes.filter(
+      (c) => c.owner === 'player' && c.themeId === null && !c.isRocky
+    ),
+    ...s.cubes.filter(
+      (c) =>
+        c.owner === 'neutral' && c.themeId === null && !c.isRocky && !c.isVillage
+    ),
+  ];
+  for (const c of candidates) {
+    const base =
+      c.owner === 'player'
+        ? s
+        : {
+            ...s,
+            cubes: s.cubes.map((x) =>
+              x.id === c.id ? { ...x, owner: 'player' as const } : x
+            ),
+          };
+    const next = gameReducer(base, {
       type: 'PLACE_THEME',
       cubeId: c.id,
       themeId: 'bakery',
@@ -118,12 +168,57 @@ function placeLawfulBakery(s: GameState): { s: GameState; cubeId: number } {
   return { s, cubeId: firstEmptyOwned(s).id };
 }
 
+/** The fresh kingdom now starts WITH a bakery (second slot), and
+ * its spacing rule refuses a second bakery on the sole empty plot.
+ * Sections 9/10 test "the king built a bakery today", so start
+ * from the same kingdom without that starting bakery. */
+function withoutStartingBakery(s: GameState): GameState {
+  return {
+    ...s,
+    cubes: s.cubes.map((c) =>
+      c.themeId === 'bakery' || c.secondThemeId === 'bakery'
+        ? {
+            ...c,
+            themeId: c.themeId === 'bakery' ? null : c.themeId,
+            secondThemeId:
+              c.secondThemeId === 'bakery' ? null : c.secondThemeId,
+          }
+        : c
+    ),
+  };
+}
+
 function crossMidnight(s: GameState): GameState {
+  // Clock invariant (current shape): time-of-day is DERIVED from
+  // totalGameSeconds with an 08:00 start, so setting secondsOfDay
+  // alone no longer moves the clock. Advance totalGameSeconds to
+  // 23:59:59 of the current day, then one tick wraps the day.
+  const total = s.clock.totalGameSeconds;
+  const cur = (8 * 3600 + total) % 86_400;
+  const delta = (86_399 - cur + 86_400) % 86_400;
   const x = {
     ...s,
-    clock: { secondsOfDay: 86_399, totalGameSeconds: s.clock.totalGameSeconds },
+    clock: { secondsOfDay: 86_399, totalGameSeconds: total + delta },
   };
   return gameReducer(x, { type: 'TICK' });
+}
+
+/** Idle-line scenarios (V3.1267): the fresh kingdom now starts with
+ * many workplaces, and the briefing names at most 3 idle places —
+ * the scenario's workplace was pushed into the overflow line.
+ * Clear every other player theme in the fixture copy so the named
+ * workplace is the idle one under test; assertions unchanged. */
+function isolateWorkplaces(
+  cubes: GameState['cubes'],
+  keepIds: ReadonlySet<number>
+) {
+  for (const c of cubes) {
+    if (c.owner === 'player' && !keepIds.has(c.id)) {
+      c.themeId = null;
+      c.secondThemeId = null;
+    }
+  }
+  return cubes;
 }
 
 // ---------- (0) Fresh state carries no daily fields (soak guard) ----------
@@ -199,12 +294,9 @@ function crossMidnight(s: GameState): GameState {
   const snap = takeAdvisorDaySnapshot(1, s.gold, s.population, s.cubes);
   // Build a bakery + a farm during the day: the snapshot diff must name them.
   const built = s.cubes.map((c) => ({ ...c }));
-  const bakeryCube = built.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky)!;
+  const [bakeryCube, farmCube] = emptyBuildPlots(built, 2);
   bakeryCube.themeId = 'bakery';
   bakeryCube.builtAt = NOW;
-  const farmCube = built.find(
-    (c) => c.owner === 'player' && c.themeId === null && !c.isRocky && c.id !== bakeryCube.id
-  )!;
   farmCube.themeId = 'farm';
   farmCube.builtAt = NOW;
   const ledger: LedgerEntry[] = [
@@ -236,6 +328,9 @@ function crossMidnight(s: GameState): GameState {
       wagePaidGold: 48,
       wageDueGold: 48,
       wageWorkers: 4,
+      // A kingdom trading on the bourse is level 2+; at level 1 the
+      // gate honestly strips the bourse link from the price line.
+      playerLevel: 2,
     })
   );
   const eventsText = b.events.map((l) => l.textAr).join(' | ');
@@ -302,6 +397,7 @@ function crossMidnight(s: GameState): GameState {
   const cubes = s.cubes.map((c) => ({ ...c }));
   const weaverCube = cubes.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky)!;
   weaverCube.themeId = 'weaver';
+  isolateWorkplaces(cubes, new Set([weaverCube.id]));
   const b = computeDailyBriefing(baseDailyInput(s, 1, { cubes }));
   const missingText = b.missing.map((l) => l.textAr).join(' | ');
   check(
@@ -326,7 +422,10 @@ function crossMidnight(s: GameState): GameState {
   const cubesBakery = s.cubes.map((c) => ({ ...c }));
   const bakeryCube = cubesBakery.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky)!;
   bakeryCube.themeId = 'bakery';
-  const bBakery = computeDailyBriefing(baseDailyInput(s, 1, { cubes: cubesBakery }));
+  isolateWorkplaces(cubesBakery, new Set([bakeryCube.id]));
+  const bBakery = computeDailyBriefing(
+    baseDailyInput(s, 1, { cubes: cubesBakery, playerLevel: 2 })
+  );
   check(
     'idle bakery (no flour) appears with its real blocker sentence',
     bBakery.missing.some((l) => l.textAr.includes('المخبز واقف') && l.textAr.includes('لا يوجد دقيق')),
@@ -344,12 +443,14 @@ function crossMidnight(s: GameState): GameState {
   // Staffing reads real eligible citizens (not population alone): two CV adults seat the farm; the sea (non-chain)
   // and the weaver (chain) stay unstaffed — both idle paths at once.
   const cubesShort = s.cubes.map((c) => ({ ...c }));
-  const farmCube = cubesShort.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky)!;
+  const [farmCube, seaCube, weaverCube2] = emptyBuildPlots(cubesShort, 3);
   farmCube.themeId = 'farm';
-  const seaCube = cubesShort.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky && c.id !== farmCube.id)!;
   seaCube.themeId = 'sea';
-  const weaverCube2 = cubesShort.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky && c.id !== farmCube.id && c.id !== seaCube.id)!;
   weaverCube2.themeId = 'weaver';
+  isolateWorkplaces(
+    cubesShort,
+    new Set([farmCube.id, seaCube.id, weaverCube2.id])
+  );
   const bShort = computeDailyBriefing(
     baseDailyInput(s, 1, { cubes: cubesShort, population: 2, citizens: s.citizens.filter((c) => c.cvFiled).slice(0, 2) })
   );
@@ -509,8 +610,8 @@ function crossMidnight(s: GameState): GameState {
     const remedies = briefingLineRemedies(housing, {});
     const segments = splitTextByRemedies(housing.textAr, remedies);
     check(
-      'housing remedy renders as an inline link «ابنِ بيت»',
-      segments.some((seg) => seg.remedy?.labelAr === 'ابنِ بيت' && seg.remedy.action.type === 'arm_theme'),
+      'housing remedy renders as an inline link «بيوتًا»',
+      segments.some((seg) => seg.remedy?.labelAr === 'بيوتًا' && seg.remedy.action.type === 'arm_theme'),
       JSON.stringify(segments)
     );
   }
@@ -521,10 +622,18 @@ function crossMidnight(s: GameState): GameState {
     cvFiled: true,
     cvFiledMonth: 0,
     jobCubeId: null,
-    birthMonth: -300,
+    // Age unit (current shape): birthMonth = totalMonths - ageYears,
+    // so -24 at totalMonths 1 is a 25-year-old, not 301.
+    birthMonth: -24,
   }));
+  // No workplace seats: with the fresh kingdom's workplaces standing,
+  // every adult CV holder is seated and the queue is honestly empty.
+  const laborCubes = isolateWorkplaces(
+    laborState.cubes.map((c) => ({ ...c })),
+    new Set()
+  );
   const laborBriefing = computeDailyBriefing(
-    baseDailyInput(laborState, 1, { citizens: cvCitizens })
+    baseDailyInput(laborState, 1, { citizens: cvCitizens, cubes: laborCubes })
   );
   const labor = laborBriefing.missing.find(
     (l) => l.action.type === 'open_office' && l.action.tab === 'labor'
@@ -569,7 +678,7 @@ function crossMidnight(s: GameState): GameState {
 
 // ---------- (9) REDUCER: rollover writes the briefing, the toast, the snapshot ----------
 {
-  let s: any = createFreshGameState(NOW, 4242, lcg(777));
+  let s: any = withoutStartingBakery(createFreshGameState(NOW, 4242, lcg(777)));
   // First tick seeds the baseline from the genesis state.
   s = gameReducer(s, { type: 'TICK' });
   check('first tick seeds the day snapshot (day 1)', s.advisorDailySnapshot?.day === 1, JSON.stringify(s.advisorDailySnapshot));
@@ -580,7 +689,8 @@ function crossMidnight(s: GameState): GameState {
   s = placedBakery.s;
   const cubeId = placedBakery.cubeId;
   check('bakery placement succeeds', s.cubes[cubeId].themeId === 'bakery', `theme=${s.cubes[cubeId].themeId}`);
-  const toastsBefore = s.toasts.length;
+  // Toast list is capped at 3, so track ids, not a slice index.
+  const toastIdsBefore = new Set(s.toasts.map((t: any) => t.id));
   s = crossMidnight(s);
   check('rollover advances to day 2', s.day === 2, `day=${s.day}`);
   const briefings: DailyBriefing[] = s.advisorDailyBriefings ?? [];
@@ -594,8 +704,11 @@ function crossMidnight(s: GameState): GameState {
   );
   check(
     'rollover announces the briefing with a toast',
-    s.toasts.slice(toastsBefore).some((t: any) => t.message.includes('تقرير المستشار اليومي')),
-    JSON.stringify(s.toasts.slice(toastsBefore))
+    s.toasts.some(
+      (t: any) =>
+        !toastIdsBefore.has(t.id) && t.message.includes('تقرير المستشار اليومي')
+    ),
+    JSON.stringify(s.toasts)
   );
   check('rollover refreshes the snapshot to the new day', s.advisorDailySnapshot?.day === 2, JSON.stringify(s.advisorDailySnapshot));
   check('new briefing starts unread (badge)', countUnreadDailyBriefings(briefings) === 1);
@@ -624,7 +737,7 @@ function crossMidnight(s: GameState): GameState {
 
 // ---------- (10) SAVE roundtrip + offline restore preserve (never invent) the briefings ----------
 {
-  let s: any = createFreshGameState(NOW, 4242, lcg(777));
+  let s: any = withoutStartingBakery(createFreshGameState(NOW, 4242, lcg(777)));
   s = gameReducer(s, { type: 'TICK' });
   s = { ...s, level: 2, gold: 5000, warehouse: { ...s.warehouse, wood: 50, stone: 50 } };
   s = placeLawfulBakery(s).s;
@@ -743,3 +856,4 @@ function crossMidnight(s: GameState): GameState {
 }
 
 console.log(`\n==== ADVISOR-DAILY RESULT: ${pass} passed, ${fail} failed ====`);
+if (fail > 0) process.exit(1);
