@@ -2588,3 +2588,10 @@ labels were 10px -> 11px. Guard v31165 3 fail
 before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1165, manifest 422 digest feee4abc.
 No economy/Firebase/public change. Retest owed.
+
+V3.1166 (bourse labels): market limits, trade
+blockers and causes were 10px -> 11px. Guard
+v31166 3 fail before, 5/5 after incl. 60 ticks;
+honest-text green. Build green V3.1166, manifest 422
+digest 3cabfcb2. No economy/Firebase/public change.
+Retest owed.

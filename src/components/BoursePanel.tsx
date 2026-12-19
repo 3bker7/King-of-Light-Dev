@@ -154,14 +154,14 @@ export function BoursePanel({
             </span>
           </p>
           {isWorldBourse && (
-            <p className="text-[10px] font-bold text-[#14524A] tabular-nums-latin">
+            <p className="text-[11px] font-bold text-[#14524A] tabular-nums-latin">
               سوق اللاعبين مفتوح: 7500 فضة، 240 وحدة، عمولة 5%.
               <br />
               تنشر وتشتري وتسحب وتحصّل.
             </p>
           )}
           {isWorldBourse && (
-            <p className="text-[10px] font-bold text-[#14524A] whitespace-pre-line">
+            <p className="text-[11px] font-bold text-[#14524A] whitespace-pre-line">
               {SHARED_BOURSE_CLOSED_AR}
             </p>
           )}
@@ -172,7 +172,7 @@ export function BoursePanel({
               <Globe className="w-3.5 h-3.5 shrink-0" />
               <span>بورصة العالم — آخر سعر محفوظ</span>
               {worldBourseDay !== null && (
-                <span className="text-[10px] opacity-80 tabular-nums-latin">
+                <span className="text-[11px] opacity-80 tabular-nums-latin">
                   · {new Date(worldBourseDay * 86_400_000).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </span>
               )}
@@ -190,7 +190,7 @@ export function BoursePanel({
       </div>
 
       {gate.openedByDeveloper && (
-        <p className="text-[10px] font-bold text-[#8A5F12]">{gate.reasonAr}</p>
+        <p className="text-[11px] font-bold text-[#8A5F12]">{gate.reasonAr}</p>
       )}
       {developerMarketBlocked && (
         <div className="p-2.5 rounded-lg bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-bold text-[#8A5F12]">
@@ -543,7 +543,7 @@ export function BoursePanel({
                     [...(state.marketStory ?? [])].reverse().find((e) => e.resource === resource)?.textAr ?? null,
                 });
                 return (
-                  <div className="p-2 rounded-lg bg-[#FBF6E9] border border-[#E7D9AE] text-[10px] font-bold text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
+                  <div className="p-2 rounded-lg bg-[#FBF6E9] border border-[#E7D9AE] text-[11px] font-bold text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
                     <div>{house.lastDealAr}</div>
                     <div>{house.volumeAr}</div>
                     <div>{house.offersAr} · {house.requestsAr}</div>
@@ -604,26 +604,26 @@ export function BoursePanel({
                 </button>
               </div>
               {!developerMarketBlocked && maxBuy <= 0 && (
-                <p className="text-[10px] font-bold text-[#8A5F12]">
+                <p className="text-[11px] font-bold text-[#8A5F12]">
                   {storageRoom <= 0
                     ? 'مكان تخزين السلعة دي مليان دلوقتي، فمفيش شراء.'
                     : 'ذهبك وفضتك مش مكفيين للشراء دلوقتي.'}
                 </p>
               )}
               {!developerMarketBlocked && maxBuy > 0 && storageRoom < affordableBuy && (
-                <p className="text-[10px] font-bold text-[#8A5F12] tabular-nums-latin">
+                <p className="text-[11px] font-bold text-[#8A5F12] tabular-nums-latin">
                   مكان التخزين الفاضي يكفي {storageRoom} وحدة بس دلوقتي
                 </p>
               )}
               {!developerMarketBlocked && !canSellAny && (
-                <p className="text-[10px] font-bold text-[#8A5F12]">
+                <p className="text-[11px] font-bold text-[#8A5F12]">
                   {maxSell <= 0
                     ? 'مفيش مخزون من السلعة دي للبيع.'
                     : 'سعر البيع صفر دلوقتي، فمفيش بيع.'}
                 </p>
               )}
               {palaceLimitsSell && (
-                <p className="text-[10px] font-bold text-[#8A5F12] tabular-nums-latin">
+                <p className="text-[11px] font-bold text-[#8A5F12] tabular-nums-latin">
                   {palaceMaxSell === 0
                     ? 'صندوق قصر الشعب مش مكفي يشتري وحدة دلوقتي'
                     : `صندوق قصر الشعب يكفي يشتري ${palaceMaxSell} وحدة دلوقتي`}
@@ -667,7 +667,7 @@ export function BoursePanel({
                     {entry.causes.map((cause, ci) => (
                       <div
                         key={ci}
-                        className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin whitespace-pre-line"
+                        className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin whitespace-pre-line"
                       >
                         {cause}
                       </div>
@@ -685,7 +685,7 @@ export function BoursePanel({
               <Newspaper className="w-4 h-4 text-[#14524A]" />
               <span>نشرة العالم</span>
             </span>
-            <span className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+            <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
               {new Date(worldNewsletter.day * 86_400_000).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}
             </span>
           </div>
