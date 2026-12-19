@@ -3105,3 +3105,11 @@ ticks; honest-text and v3350 green (v3778 legacy version
 pin stale before this slice). Build green V3.1240,
 manifest 422 digest a40dcebe. No economy/Firebase/public
 change. Retest owed.
+
+V3.1241 (plain auth errors face): entry errors said
+«بيانات الدخول/ملفات تعريف الارتباط/صيغة/تحقق» — now
+«البريد أو كلمة المرور غلط» and plain wording. Guard
+v31241 6 FAIL before, 7/7 after incl. 60 ticks;
+honest-text green (text-audit legacy crash pre-existing,
+unrelated). Build green V3.1241, manifest 422 digest
+077f994e. No economy/Firebase/public change. Retest owed.

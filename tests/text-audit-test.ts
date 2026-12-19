@@ -209,7 +209,7 @@ const sdkError = new Error('Firebase: Error (auth/wrong-password).');
 const mapped = playerAuthErrorAr(sdkError, 'احتياطي');
 check(
   'B2: SDK error maps to Arabic with no plumbing showing',
-  mapped.includes('بيانات الدخول غير صحيحة') &&
+  mapped.includes('البريد أو كلمة المرور غلط') &&
     !mapped.includes('Firebase') &&
     !mapped.includes('auth/')
 );

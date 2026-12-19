@@ -697,7 +697,7 @@ export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
     raw.includes('auth/wrong-password') ||
     raw.includes('auth/user-not-found')
   ) {
-    return 'بيانات الدخول غير صحيحة — تحقق من البريد الإلكتروني وكلمة المرور';
+    return 'البريد أو كلمة المرور غلط — راجعهم وحاول تاني';
   }
   if (raw.includes('auth/email-already-in-use')) {
     return 'هذا البريد مسجّل من قبل — جرّب تسجيل\nالدخول بدلاً من إنشاء حساب';
@@ -706,16 +706,16 @@ export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
     return 'كلمة المرور ضعيفة — اختر كلمة أطول';
   }
   if (raw.includes('auth/invalid-email')) {
-    return 'صيغة البريد الإلكتروني غير صحيحة';
+    return 'البريد مكتوب غلط — راجعه وحاول تاني';
   }
   if (raw.includes('auth/network-request-failed')) {
-    return 'تعذر الاتصال بالشبكة — تحقق من اتصالك وحاول مجدداً';
+    return 'مفيش اتصال — شوف النت عندك وحاول تاني';
   }
   if (raw.includes('auth/too-many-requests')) {
     return 'محاولات كثيرة في وقت قصير — انتظر قليلاً ثم حاول مجدداً';
   }
   if (raw.includes('auth/web-storage-unsupported')) {
-    return 'المتصفح منع حفظ بيانات الدخول — اسمح بملفات\nتعريف الارتباط لهذا الموقع وحاول مجدداً';
+    return 'المتصفح منع حفظ دخولك — اسمح بحفظ الدخول\nللموقع ده وحاول تاني';
   }
   if (raw.includes('auth/account-exists-with-different-credential')) {
     return 'هذا البريد مسجّل بطريقة دخول مختلفة — جرّب\nالطريقة التي سجّلت بها أول مرة';
