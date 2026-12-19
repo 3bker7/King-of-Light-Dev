@@ -14,7 +14,7 @@ ok('plain device-save wording', app.includes('اتحفظ على جهازك'));
 
 const news = strip(read('../src/net/worldNewsletter.ts'));
 ok('no local-index wording', !news.includes('المؤشر المحلي'));
-ok('plain kingdom-index wording', news.includes('مؤشر مملكتك'));
+ok('plain kingdom-inflation wording', news.includes('غلاء مملكتك'));
 
 ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1115, GAME_VERSION);
 let sim: any = createFreshGameState(7);

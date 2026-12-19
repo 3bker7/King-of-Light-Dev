@@ -85,7 +85,7 @@ export function boursePriceDealSourceView(
       : degradedTheme('trade_office')
         ? 'مكتب التجارة متوقف صيانة — بلا خصم.'
         : `مكتب التجارة لو اتبنى: -${Math.round(TRADE_OFFICE_BUY_DISCOUNT * 100)}٪ شراء.`,
-    `مؤشر الغلاء دلوقتي ${state.inflationIndex}.`,
+    `الغلاء دلوقتي ${state.inflationIndex}.`,
     'الصفقة بسعر ما قبلها.',
     'ضغطها يحرك السعر نفس الثانية.',
     'حسب صافي الطلب والعرض والندرة.',

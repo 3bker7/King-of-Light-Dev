@@ -255,7 +255,7 @@ export function filterStaleAdvisorLines(
     if (unemployedShare !== null && unemployedShare < 0.34 &&
       /بلا عمل/.test(t)) return false;
     if (current.inflationIndex !== undefined && current.inflationIndex <= 130 &&
-      /مؤشر الغلاء/.test(t)) return false;
+      /الغلاء/.test(t)) return false;
     if (current.satisfaction !== undefined && current.satisfaction < 75 &&
       /الشعب راضٍ|رضا الشعب في قمته/.test(t)) return false;
     if (current.satisfaction !== undefined && current.satisfaction >= 75 &&
@@ -1413,7 +1413,7 @@ export function computeAdvisorBriefing(
   if (input.inflationIndex > 130) {
     lines.push({
       severity: 'high',
-      textAr: `مؤشر الغلاء ${input.inflationIndex} — الأسعار تلتهم المرتبات`,
+      textAr: `الغلاء ${input.inflationIndex} — الأسعار تلتهم المرتبات`,
       action: { type: 'open_bourse' },
     });
   }
@@ -2741,7 +2741,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.inflationIndex > 130) {
     guidance.push({
       severity: 'high',
-      textAr: `مؤشر الغلاء ${input.inflationIndex} — الأسعار تلتهم المرتبات — راجع البورصة`,
+      textAr: `الغلاء ${input.inflationIndex} — الأسعار تلتهم المرتبات — راجع البورصة`,
       action: { type: 'open_bourse' },
     });
   }

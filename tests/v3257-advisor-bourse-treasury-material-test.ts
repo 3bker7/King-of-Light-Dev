@@ -33,7 +33,7 @@ function monthlyAtLevel(playerLevel: number) {
   });
 }
 const m1 = monthlyAtLevel(1);
-const m1Line = m1.lines.find((l) => l.textAr.includes('مؤشر الغلاء'));
+const m1Line = m1.lines.find((l) => l.textAr.includes('الغلاء'));
 ok(!!m1Line, 'monthly level 1 keeps the real inflation cause');
 ok(m1Line?.action.type === 'none', 'monthly level 1 gives no open_bourse action');
 ok(!!m1Line && m1Line.textAr.includes('البورصة تفتح في المستوى 2'),
@@ -41,7 +41,7 @@ ok(!!m1Line && m1Line.textAr.includes('البورصة تفتح في المستو
 ok(!m1.lines.some((l) => l.action.type === 'open_bourse'),
   'monthly level 1 has no open_bourse action anywhere');
 const m2 = monthlyAtLevel(2);
-const m2Line = m2.lines.find((l) => l.textAr.includes('مؤشر الغلاء'));
+const m2Line = m2.lines.find((l) => l.textAr.includes('الغلاء'));
 ok(m2Line?.action.type === 'open_bourse', 'monthly level 2 keeps the real bourse action');
 
 // ---- Daily inflation guidance ----
@@ -67,7 +67,7 @@ function dailyAtLevel(playerLevel: number) {
   return computeDailyBriefing(input);
 }
 const d1 = dailyAtLevel(1);
-const d1Line = d1.guidance.find((l) => l.textAr.includes('مؤشر الغلاء'));
+const d1Line = d1.guidance.find((l) => l.textAr.includes('الغلاء'));
 ok(!!d1Line, 'daily level 1 keeps the real inflation cause');
 ok(d1Line?.action.type === 'none', 'daily level 1 gives no open_bourse action');
 ok(!!d1Line && d1Line.textAr.includes('البورصة تفتح في المستوى 2'),
@@ -77,7 +77,7 @@ ok(!!d1Line && !d1Line.textAr.includes('راجع البورصة'),
 ok(![...d1.events, ...d1.missing, ...d1.guidance].some((l) => l.action.type === 'open_bourse'),
   'daily level 1 has no open_bourse action anywhere');
 const d2 = dailyAtLevel(2);
-ok(d2.guidance.some((l) => l.textAr.includes('مؤشر الغلاء') && l.action.type === 'open_bourse'),
+ok(d2.guidance.some((l) => l.textAr.includes('الغلاء') && l.action.type === 'open_bourse'),
   'daily level 2 keeps the real bourse action');
 
 // ---- Missed-day records derivation ----

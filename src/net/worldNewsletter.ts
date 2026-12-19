@@ -195,9 +195,9 @@ export function buildNewsletterLines(
     Number.isFinite(aggregates.worldBourse.inflationIndex)
   ) {
     lines.push(
-      `مؤشر الغلاء العالمي اليوم: ${Math.round(
+      `الغلاء العالمي اليوم: ${Math.round(
         aggregates.worldBourse.inflationIndex
-      )} نقطة.`
+      )}.`
     );
   }
 
@@ -227,10 +227,10 @@ export function buildLocalFromWorldLines(
     const diff = worldInf - localInf;
     const relation =
       diff === 0
-        ? 'زي مؤشر مملكتك'
+        ? 'زي غلاء مملكتك'
         : diff > 0
-          ? `أعلى من مؤشر مملكتك بـ ${diff} نقطة`
-          : `أقل من مؤشر مملكتك بـ ${Math.abs(diff)} نقطة`;
+          ? `أعلى من غلاء مملكتك بـ ${diff}`
+          : `أقل من غلاء مملكتك بـ ${Math.abs(diff)}`;
     lines.push(`الغلاء العالمي ${worldInf} (${relation}).`);
   }
 

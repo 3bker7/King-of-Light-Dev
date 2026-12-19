@@ -184,7 +184,7 @@ export function BoursePanel({
             )}`}
           >
             <Gauge className="w-3.5 h-3.5 shrink-0" />
-            <span>مؤشر الغلاء: {state.inflationIndex}</span>
+            <span>الغلاء: {state.inflationIndex}</span>
           </div>
         </div>
       </div>

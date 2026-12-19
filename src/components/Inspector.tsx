@@ -2561,7 +2561,7 @@ export function Inspector({
             )}
 
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6F5C43] font-bold">مؤشر الغلاء</span>
+              <span className="text-[#6F5C43] font-bold">الغلاء</span>
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-extrabold tabular-nums-latin ${inflationTone}`}
               >

@@ -2885,3 +2885,10 @@ lines said «سيولة/أصول للتحقق» — now plain «فلوس في
 Guard v31208 6 FAIL before, 7/7 after incl. 60 ticks;
 honest-text green. Build green V3.1208. No economy/Firebase/
 public change. Retest owed.
+
+V3.1209 (plain inflation face): bourse/inspector/advisor/
+newsletter lines said «مؤشر الغلاء/مؤشر مملكتك» — now plain
+«الغلاء/غلاء مملكتك», each line under 12 words. Guard
+v31209 3 FAIL before, 7/7 after incl. 60 ticks; honest-text,
+v3257 and v31115 green. Build green V3.1209, manifest 422
+digest f38b0314. No economy/Firebase/public change. Retest owed.
