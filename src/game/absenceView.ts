@@ -105,9 +105,9 @@ export function absenceTimeShieldSettlementView(
       }${
         typeof absence.privateArrearsDeltaSilver === 'number'
           ? absence.privateArrearsDeltaSilver > 0
-            ? `\nمتأخرات أصحاب المشاريع الخاصة زادت ${formatSilverAr(absence.privateArrearsDeltaSilver)}.`
+            ? `\nمتأخرات أصحاب المشاريع الخاصة المجمعة زادت ${formatSilverAr(absence.privateArrearsDeltaSilver)}.`
             : absence.privateArrearsDeltaSilver < 0
-              ? `\nمتأخرات أصحاب المشاريع الخاصة نقصت ${formatSilverAr(-absence.privateArrearsDeltaSilver)} (اتسدد من القديم).`
+              ? `\nمتأخرات أصحاب المشاريع الخاصة المجمعة نقصت ${formatSilverAr(-absence.privateArrearsDeltaSilver)} (اتسدد من القديم).`
               : ''
           : ''
       }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty}.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta}.`

@@ -276,7 +276,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               <Coins className="w-4 h-4 text-[#C9962E] shrink-0" />
               <span className="tabular-nums-latin">
                 أثناء غيابك: المواطنون أنفقوا {report.citizenSpentTotal ?? 0} ذهب،
-                وضرائب الأعمال {formatGoldAmountAr(report.businessTaxTotal ?? 0)}
+                وضريبة المشاريع المحصّلة {formatGoldAmountAr(report.businessTaxTotal ?? 0)}
               </span>
             </div>
           )}

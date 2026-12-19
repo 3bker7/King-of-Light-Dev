@@ -1,6 +1,6 @@
 {
- "version": "V3.1049",
- "digest": "fc1d6da11dd0d159ae5b6d5eb22ee00568b88c5b59fbf0f79239ff4c1b75a6ba",
+ "version": "V3.1051",
+ "digest": "91fe9437834b5444f8505f4969c836fd6b5683ee954d3ac474cdb257c70a9f51",
  "files": [
   {
    "path": "index.html",
@@ -504,11 +504,11 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "04af263c235392cffb5e005d46c5b7a0421dfda5bef11ae3f3c8a81ca2875539"
+   "sha256": "73576b9c9d0cb0d9a1780801c22160c99906d0cf8065e9430ba7e56dd5d97390"
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "0c4b770f40fb45447329eb9a5d19ddfeebdc58e43adfce4df5b0dad4e539485c"
+   "sha256": "e9614e9b449b19685be8018f3b211d3e3e7a0f4b667365fc291fb499d1bc4c09"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "fb0a135a2c0dc41db4d4a2f93b6e6caaf6dbd78dfa0607acc6ab212d792f8ea4"
+   "sha256": "279d0a8c6d064f4c3f7cb0aa6ffe59161a5b566b6a65dcdd7dfaf6af52768f8f"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -700,7 +700,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "fcf747fa9d59206d5746a512ba0c1cdca1446f62242a958d7f930eeaa8e8a99f"
+   "sha256": "038999dc5df1fa29918d264751f0249a66a9ca350b7596525522256be4ecdb59"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -1444,7 +1444,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a10e20bfb4290f042eb9a7ffec06ffb837a184fe1e3b05b7b0b63cc552beda86"
+   "sha256": "5489b5d7acd379e856014b02962825275fc3e8415344f3c30c0df1f66e8715a3"
   },
   {
    "path": "src/game/visas.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/wageSettlement.ts",
-   "sha256": "9601c46e3ff9aab9318a69f8dc1e6d84a0cdcc9890a187424f0884f00d2319c0"
+   "sha256": "55b3cbaa7ffe2459f598aba0cf45ba02935d3d15b5f8fee71e66116ffffef67b"
   },
   {
    "path": "src/game/wardrobe.ts",

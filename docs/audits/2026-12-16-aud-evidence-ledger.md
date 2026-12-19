@@ -1945,3 +1945,21 @@ pantries excluded and reach not guaranteed declared.
 Guard v31049 (6 fail before incl. version stamp, green
 after 13/13). No economy numbers changed, no Firebase
 publishing.
+
+V3.1051 (AUD-11): saving/arrears + tax/minister claims
+re-verified by execution — saving is a protected reserve
+inside the citizen's own wealth, no separate bank account
+or return declared; arrears are aggregate pools, never a
+per-worker debt record; wage tax withholds from the wage
+only (100 at 10% -> 90 + 10, zero wage withholds zero),
+project tax collected falls short of due, minister forged
+in a save appoints nobody with no budget or decisions.
+Face defects fixed: absence private-arrears delta and the
+arrears-settlement ledger label stood with no aggregate
+declaration — now declare «المجمعة»/«مجمعة»; inspector
+and away-report business-tax totals are collected only by
+execution but read bare «ضرائب الأعمال» — now «ضريبة
+مشاريع محصّلة»; memo withheld-tax lines were bare
+«ضرائب محتجزة» — now «ضريبة مرتبات محتجزة». Guard
+v31051 (6 fail before incl. version stamp, green after).
+No economy numbers changed, no Firebase publishing.

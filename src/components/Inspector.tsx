@@ -2409,7 +2409,7 @@ export function Inspector({
           {(memoDueSilver > 0 || memoTaxSilver > 0) && (
             <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
               تفسيري — لا حركة نقدية: مستحق رواتب {formatExactSilverAr(memoDueSilver)}
-              {memoTaxSilver > 0 ? ` · ضرائب محتجزة ${formatExactSilverAr(memoTaxSilver)}` : ''}
+              {memoTaxSilver > 0 ? ` · ضريبة مرتبات محتجزة ${formatExactSilverAr(memoTaxSilver)}` : ''}
             </div>
           )}
 
@@ -2496,7 +2496,7 @@ export function Inspector({
 
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43] font-bold">
-                ضرائب الأعمال الخاصة الشهر الماضي
+                ضريبة مشاريع محصّلة الشهر الماضي
               </span>
               <span className="font-extrabold text-[#2D6E3B] tabular-nums-latin">
                 {fmtGoldSilver(state.lastMonthStats.businessTax)}

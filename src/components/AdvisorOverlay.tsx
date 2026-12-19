@@ -1225,7 +1225,7 @@ export function AdvisorOverlay({
                 {(monthSummary.memoDueSilver > 0 || monthSummary.memoTaxSilver > 0) && (
                   <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
                     تفسيري — لا حركة نقدية: مستحق رواتب {formatExactSilverAr(monthSummary.memoDueSilver)}
-                    {monthSummary.memoTaxSilver > 0 ? ` · ضرائب محتجزة ${formatExactSilverAr(monthSummary.memoTaxSilver)}` : ''}
+                    {monthSummary.memoTaxSilver > 0 ? ` · ضريبة مرتبات محتجزة ${formatExactSilverAr(monthSummary.memoTaxSilver)}` : ''}
                   </div>
                 )}
 
