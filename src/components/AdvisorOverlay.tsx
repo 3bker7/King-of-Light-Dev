@@ -698,7 +698,7 @@ export function AdvisorOverlay({
         </div>
 
         {/* Tabs */}
-        <div className="px-3 pt-2.5 pb-2 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div className="px-2 pt-1.5 pb-1.5 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1.5 overflow-x-auto shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -707,7 +707,7 @@ export function AdvisorOverlay({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex min-h-11 items-center gap-1.5 px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
+                className={`flex min-h-11 items-center gap-1 px-2.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-[#14524A] text-white shadow-sm'
                     : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
@@ -736,7 +736,7 @@ export function AdvisorOverlay({
             المملكة» details closing after the daily tab, which
             broke the build and froze live at V3.1262; the closing
             tags now sit before the daily tab where they belong. */}
-        <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+        <div className="flex-1 overflow-y-auto parchment-scroll p-2.5 space-y-2 text-xs">
           {/* V3.684: the first-step/diagnosis/today/investment
               preamble is the briefing tab's home only — rendered
               unconditionally it buried daily/faxes/decrees content

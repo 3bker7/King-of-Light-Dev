@@ -3357,3 +3357,8 @@ no standing shop jumped to goals though citizens cannot buy
 food/clothes. First step now names shop before jobs. Guard
 v31294 5 FAIL before, green after incl. 60 ticks; honest-text
 green. No economy/Firebase/public.
+
+V3.1295 advisor compact tabs: tabs row and body padding slimmer
+on phone, 44px touch kept, first step/salary unchanged. Guard
+v31295 5 FAIL before, green after incl. 60 ticks; honest-text
+green. No economy/Firebase/public.

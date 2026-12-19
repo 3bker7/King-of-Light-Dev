@@ -435,6 +435,7 @@ export const CURATED = [
   'tests/v31292-advisor-compact-head-test.ts',
   'tests/v31293-eat-watch-animation-test.ts',
   'tests/v31294-advisor-shop-step-test.ts',
+  'tests/v31295-advisor-compact-tabs-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
