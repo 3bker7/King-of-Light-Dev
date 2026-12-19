@@ -27,9 +27,17 @@ ok(!sideReturnVisible({ kind: 'search' }, { ...base, searchOpen: true }),
 ok(STREET_LAMP_LABEL_AR === 'عمود نور', 'street lamp named عمود نور in code');
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-ok(app.includes('hudDetail, marketOpen: marketOverlayOpen'), 'App tracks hud/market closings');
-ok(app.includes('onSearchOpenChange={setSearchPanelOpen}'), 'App tracks search closing');
-ok(app.includes("lastPanel.kind === 'search'"), 'return reopens search');
+// V3.1061: wiring now asserted against the one unified tracker
+// (complete PanelOpenState snapshot) and the consuming return
+// handler that restores the search query.
+ok(app.includes('notificationsOpen, stockOpen, hudDetail,') &&
+  app.includes('marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,'),
+  'App tracks hud/market closings');
+ok(app.includes('searchOpen: searchPanelOpen,') &&
+  app.includes('resolveReturnTarget(prev, next, escapeClose, current)'),
+  'App tracks search closing');
+ok(app.includes("else if (target.kind === 'search')") &&
+  app.includes('setSearchQuery(target.query);'), 'return reopens search');
 
 console.log(`v3435-return-all-panels: ${pass} pass, ${fail} fail`);
 if (fail > 0) process.exit(1);

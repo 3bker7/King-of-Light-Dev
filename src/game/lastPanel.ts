@@ -51,10 +51,13 @@ export interface PanelOpenState {
 }
 
 /**
- * Given the previous and current open-state of the three large
- * panels, return the panel that just closed (to remember), or null
- * when nothing closed. Closing because another panel replaced it
- * still counts — that is exactly when the player wants a way back.
+ * Given the previous and current open-state of every large panel,
+ * return the panel that just closed (to remember), or null when
+ * nothing closed. Closing because another panel replaced it still
+ * counts — that is exactly when the player wants a way back. When
+ * several close in one transition, the order below is the single
+ * deciding rule (V3.1061: App used to run two split trackers, so
+ * simultaneous closes were decided by effect order instead).
  */
 export function panelJustClosed(
   prev: PanelOpenState,
@@ -103,6 +106,28 @@ export function panelJustClosed(
   )
     return { kind: 'build', category: prev.openBuildCategory };
   return null;
+}
+
+/**
+ * V3.1061 unified close tracking: the one rule App applies to
+ * every complete prev/next PanelOpenState transition.
+ * - Escape close: the destination is cancelled and the panel
+ *   Escape just closed is never registered (V3.1055 law).
+ * - Ordinary close (X, press-outside, replaced by another panel
+ *   opened from search or advisor advice): the panel that
+ *   actually closed becomes the destination — never the one
+ *   that opened.
+ * - No close: the current destination stands (the return press
+ *   consumes it in App; the next ordinary close re-registers).
+ */
+export function resolveReturnTarget(
+  prev: PanelOpenState,
+  next: PanelOpenState,
+  escapeClose: boolean,
+  current: LastPanel | null,
+): LastPanel | null {
+  if (escapeClose) return null;
+  return panelJustClosed(prev, next) ?? current;
 }
 
 export function lastPanelLabelAr(panel: LastPanel): string {

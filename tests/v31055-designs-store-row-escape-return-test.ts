@@ -6,7 +6,7 @@
 // reopened what Escape just closed (or an older stale panel).
 // Fix: TopBar row + one App handler (close menu/phone panels,
 // open once); Escape panel-closes explicitly cancel the return
-// destination and are not registered by either tracking effect,
+// destination and are not registered by the tracking effect,
 // while ordinary closes still register. No economy numbers.
 import { readFileSync } from 'node:fs';
 import {
@@ -52,13 +52,14 @@ check('App handler closes phone panels then opens store once',
     handlerMatch[1].indexOf('setDesignsStoreOpen(true)'));
 
 // ── 2) Escape panel-close cancels the return destination and is
-// not registered by either tracking effect.
+// not registered by the tracking effect (V3.1061: the split pair
+// of trackers became one unified tracker consuming the marker).
 check('escape-close marker defined (suppress + clear destination)',
   /const markEscapePanelClose = \(\) => \{\s*escapePanelCloseRef\.current = true;\s*setLastPanel\(null\);\s*\};/.test(app));
 const suppressChecks =
-  app.match(/if \(escapePanelCloseRef\.current\) \{\s*escapePanelCloseRef\.current = false;/g) ?? [];
-check('both tracking effects honour the escape marker',
-  suppressChecks.length === 2, `found ${suppressChecks.length}`);
+  app.match(/const escapeClose = escapePanelCloseRef\.current;\s*escapePanelCloseRef\.current = false;/g) ?? [];
+check('the one unified tracker honours the escape marker',
+  suppressChecks.length === 1, `found ${suppressChecks.length}`);
 
 // Every tracked panel Escape branch marks the close explicitly:
 // designs, market, bank, settings, embassy (acceptance set) plus

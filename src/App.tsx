@@ -234,9 +234,10 @@ import { buildSaveTransfer, parseSaveTransfer } from './game/saveTransfer';
 import { STRINGS } from './game/strings';
 import {
   lastPanelLabelAr,
-  panelJustClosed,
+  resolveReturnTarget,
   sideReturnVisible,
   type LastPanel,
+  type PanelOpenState,
 } from './game/lastPanel';
 import {
   getEffectiveBuyPrice,
@@ -627,27 +628,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // that same panel as the «ارجع» target, so the pill survived
   // Escape and reopened what it just closed. An Escape panel-
   // close is marked explicitly: it cancels the return
-  // destination and neither tracking effect registers it.
-  // Ordinary closes (X, replacement) still register as before.
+  // destination and the unified tracker below never registers
+  // it. Ordinary closes (X, press-outside, replacement) still
+  // register as before.
   const escapePanelCloseRef = useRef(false);
   const markEscapePanelClose = () => {
     escapePanelCloseRef.current = true;
     setLastPanel(null);
   };
-  const prevPanelsRef = useRef({ objectivesOpen, provincesOpen, openBuildCategory });
-  useEffect(() => {
-    const closed = panelJustClosed(prevPanelsRef.current, {
-      objectivesOpen,
-      provincesOpen,
-      openBuildCategory,
-    });
-    prevPanelsRef.current = { objectivesOpen, provincesOpen, openBuildCategory };
-    if (escapePanelCloseRef.current) {
-      escapePanelCloseRef.current = false;
-      return;
-    }
-    if (closed) setLastPanel(closed);
-  }, [objectivesOpen, provincesOpen, openBuildCategory]);
   // V3.453 Instinct V3.450/V3.451: «ارجع» press dead for search and
   // palace alike. Pointer-down activation unmounted the button
   // mid-press (panel opens, button hides), so the trailing click
@@ -901,21 +889,43 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
   };
   const [topBarMenuCloseSignal, setTopBarMenuCloseSignal] = useState(0);
-  // V3.427: return button tracks every large panel, not only three.
-  const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false, hudDetail: null as typeof hudDetail, marketOpen: false, embassyOpen: false, sharedOpen: false, worldMapOpen: false, designsOpen: false, searchOpen: false, searchQuery: '', officeTab: null as PalaceOfficeTab | null, palaceOpen: false });
+  // V3.427: return button tracks every large panel, not only
+  // three. V3.1061: ONE unified tracker — the old split pair
+  // (objectives/provinces/build here, extra panels there with
+  // the first three stubbed false) let effect order decide
+  // simultaneous closes and consumed the Escape marker in
+  // whichever effect ran first. Now every transition passes the
+  // complete PanelOpenState prev/next to resolveReturnTarget:
+  // Escape cancels and never registers, an ordinary close
+  // registers the panel that actually closed by its correct
+  // name, and the search query snapshot rides along so
+  // returning to search restores it.
+  const prevPanelsRef = useRef<PanelOpenState>({
+    objectivesOpen: false, provincesOpen: false, openBuildCategory: null,
+    advisorOpen: false, bankOpen: false, bourseOpen: false,
+    settingsOpen: false, notificationsOpen: false, stockOpen: false,
+    hudDetail: null, marketOpen: false, embassyOpen: false,
+    sharedOpen: false, worldMapOpen: false, designsOpen: false,
+    searchOpen: false, searchQuery: '', officeTab: null, palaceOpen: false,
+  });
   useEffect(() => {
-    const next = { advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen, bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen, sharedOpen: sharedWorldOpen, worldMapOpen, designsOpen: designsStoreOpen, searchOpen: searchPanelOpen, searchQuery, officeTab: openOfficeTab, palaceOpen: palacePanelOpen };
-    const closed = panelJustClosed(
-      { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...prevExtraPanelsRef.current },
-      { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...next },
-    );
-    prevExtraPanelsRef.current = next;
-    if (escapePanelCloseRef.current) {
-      escapePanelCloseRef.current = false;
-      return;
-    }
-    if (closed) setLastPanel(closed);
-  }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab, palacePanelOpen]);
+    const next: PanelOpenState = {
+      objectivesOpen, provincesOpen, openBuildCategory,
+      advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen,
+      bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen,
+      notificationsOpen, stockOpen, hudDetail,
+      marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,
+      sharedOpen: sharedWorldOpen, worldMapOpen,
+      designsOpen: designsStoreOpen, searchOpen: searchPanelOpen,
+      searchQuery, officeTab: openOfficeTab, palaceOpen: palacePanelOpen,
+    };
+    const escapeClose = escapePanelCloseRef.current;
+    escapePanelCloseRef.current = false;
+    const prev = prevPanelsRef.current;
+    prevPanelsRef.current = next;
+    setLastPanel((current) =>
+      resolveReturnTarget(prev, next, escapeClose, current));
+  }, [objectivesOpen, provincesOpen, openBuildCategory, advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab, palacePanelOpen]);
   const [resetSignal, setResetSignal] = useState(0);
 
   // ── Phone panel system (owner, 2026-12-05): below the lg breakpoint
