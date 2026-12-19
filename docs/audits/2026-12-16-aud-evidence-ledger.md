@@ -2306,3 +2306,9 @@ and neighbour-visit ~24-32px ->44px. Guard v31123 4 fail
 before, 5/5 after incl. 60 ticks; honest-text green. Build
 green V3.1123, manifest 422. No economy/Firebase/public
 change. Retest owed.
+
+V3.1124 (short face lines): sign-out save error and header
+level aria-label reached 12+ words; both shortened under 12.
+Guard v31124 2 fail before, 6/6 after incl. 60 ticks;
+honest-text green. Build green V3.1124, manifest 422.
+No economy/Firebase/public change. Retest owed.

@@ -3830,7 +3830,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         const signOutUpload = await uploadCloudSave(worldUser.uid, latestStateRef.current);
         if (!signOutUpload.ok) {
           setCloudSyncStatus('failed');
-          setAuthError('تعذر حفظ مملكتك في حسابك قبل الخروج — لسه داخل\nحسابك، حاول تاني');
+          setAuthError('تعذر الحفظ قبل الخروج — لسه داخل حسابك');
           return;
         }
       }
