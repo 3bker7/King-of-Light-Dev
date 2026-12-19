@@ -1913,6 +1913,8 @@ export interface AdvisorBriefingInput {
   // Tier 4 (D1): the advisor reads the real stores for the founding
   // food guidance. Optional so older direct callers keep compiling.
   warehouse?: Warehouse;
+  /** Live shop shelves; absent ⇒ shelf unknown, old reading. */
+  stores?: Record<string, Record<string, number> | undefined>;
   // Mega-audit Tier 6 (F5): the bourse's 7-day memory. When present,
   // the §7.4 price-advice rule speaks (with its honesty note); when
   // absent or short, it honestly stays silent.
@@ -2613,7 +2615,7 @@ export function computeAdvisorBriefing(
     );
     const hasFoodSource = foodSource.working;
     if (!hasFoodSource) {
-      const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population, input.citizens);
+      const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population, input.citizens, input.stores, input.cubes);
       lines.push({
         severity: daysLeft <= 3 ? 'critical' : 'high',
         textAr: foodSource.degraded
@@ -2813,6 +2815,7 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
     provinceEvents: state.provinceEvents,
     pendingArrivals: state.pendingArrivals,
     warehouse: state.warehouse,
+    stores: state.chains?.stores,
     priceHistory: state.priceHistory,
     stockHistory: state.stockHistory,
     palaceGold: state.palaceOfPeople.gold,
@@ -3448,7 +3451,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     input.citizens
   );
   const foodSource = foodSourceStateNow.working;
-  const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population, input.citizens);
+  const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population, input.citizens, input.chains?.stores, input.cubes);
   if (!foodSource) {
     missing.push({
       severity: daysLeft <= 3 ? 'critical' : 'high',

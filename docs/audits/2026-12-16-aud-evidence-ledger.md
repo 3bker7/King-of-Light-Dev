@@ -3746,3 +3746,15 @@ Guard v31343 6 FAIL before (incl. the false zero-days step),
 green after incl. 60 ticks; honest-text, advisor-daily,
 v31004, v31327, v31337 green (v3533 exact-version pin
 pre-existing). No economy/Firebase/public.
+
+V3.1344 advisor briefings count the shelf: V3.1343 taught
+deriveFirstStep that shelf food is real, but the monthly
+briefing and the daily secretary still counted warehouse +
+pantry only, so a full staffed shelf beside an empty warehouse
+read «المخزون 0 أيام» / «الطعام يكفي 0 أيام» in both. Both
+briefings now pass the live stores + cubes to
+advisorFoodDaysLeft (staffed shelf only; stopped shelf sells
+nobody; unknown shelf keeps the old reading). Guard v31344
+4 FAIL before (incl. both false zero-days lines), 10/10 after
+incl. 60 ticks; honest-text 36/36, advisor-daily 83/83,
+v31343 green. No economy/Firebase/public.
