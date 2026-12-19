@@ -570,7 +570,7 @@ function SlotCard({
           </div>
           <div>
             {slotTitle && (
-              <div className="text-[10px] font-bold text-[#7C684C]">
+              <div className="text-[11px] font-bold text-[#7C684C]">
                 {slotTitle}
               </div>
             )}
@@ -591,7 +591,7 @@ function SlotCard({
           profile (reachable even while she works indoors). */}
       {slotWorkers.length > 0 && (
         <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1">
-          <div className="text-[10px] font-bold text-[#14524A]">{slotCrewLabelAr(cube.degraded)}</div>
+          <div className="text-[11px] font-bold text-[#14524A]">{slotCrewLabelAr(cube.degraded)}</div>
           {slotWorkers.map((w) => (
             <div key={w.id} className="flex items-center justify-between gap-2 text-xs">
               {onSelectCitizen ? (
@@ -671,7 +671,7 @@ function SlotCard({
           const { count, tenants } = hotelTenantsView(gameState, cube.id);
           return (
             <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1 mt-1">
-              <div className="text-[10px] font-bold text-[#14524A]">
+              <div className="text-[11px] font-bold text-[#14524A]">
                 المستأجرون هنا: {count}
               </div>
               {count === 0 ? (
@@ -754,7 +754,7 @@ function SlotCard({
                 return (
                   <div
                     key={p.key}
-                    className={`px-1 py-1 rounded-lg border text-[10px] leading-tight ${
+                    className={`px-1 py-1 rounded-lg border text-[11px] leading-tight ${
                       isNext
                         ? 'bg-[#F8E7C1] border-[#C9962E] text-[#8A5F12] font-extrabold'
                         : 'bg-[#F7EED8] border-[#E7D8B4] text-[#4F3F2B] font-bold'
@@ -1507,7 +1507,7 @@ export function Inspector({
               <Landmark className="w-4 h-4 text-[#718096] shrink-0" />
               <span>أرض لدى بنك الشعب</span>
             </div>
-            <span className="px-2 py-0.5 rounded-md bg-[#EDF2F7] text-[10px] font-extrabold text-[#4A5568]">
+            <span className="px-2 py-0.5 rounded-md bg-[#EDF2F7] text-[11px] font-extrabold text-[#4A5568]">
               محجوزة ({held} شهر)
             </span>
           </div>
@@ -1875,7 +1875,7 @@ export function Inspector({
                     return (
                       <div
                         key={p.key}
-                        className={`px-1 py-1 rounded-lg border text-[10px] leading-tight ${
+                        className={`px-1 py-1 rounded-lg border text-[11px] leading-tight ${
                           isNext
                             ? 'bg-[#F8E7C1] border-[#C9962E] text-[#8A5F12] font-extrabold'
                             : 'bg-[#F7EED8] border-[#E7D8B4] text-[#4F3F2B] font-bold'
@@ -1972,7 +1972,7 @@ export function Inspector({
                       <Landmark className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
                       <span>قصر الشعب وبنك الشعب</span>
                     </span>
-                    <span className="text-[#8A5F12] text-[10px] font-extrabold">
+                    <span className="text-[#8A5F12] text-[11px] font-extrabold">
                       {state.bankLoans.some((l) => l.status === 'active') ? 'قرض قائم' : 'جاهز'}
                     </span>
                   </button>
@@ -1987,7 +1987,7 @@ export function Inspector({
                       <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B] shrink-0" />
                       <span>المستشار الملكي وسجل القرارات</span>
                     </span>
-                    <span className="px-1.5 py-0.2 rounded bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin">
+                    <span className="px-1.5 py-0.2 rounded bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin">
                       {unreadFaxes > 0 ? `${unreadFaxes} جديد` : `${state.decrees.length} قرار`}
                     </span>
                   </button>
@@ -1996,7 +1996,7 @@ export function Inspector({
               {/* World-placement fix (2026-12-05): the designs store is
                   not a palace office any more — signpost its real home
                   so nobody hunts for it inside the palace. */}
-              <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
+              <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
                 <span className="block">متجر الماس وحزم المظهر له مبناه المستقل بجانب القصر.</span>
                 <span className="block">اضغط عليه في العالم لتفتح المتجر.</span>
               </p>
@@ -2012,7 +2012,7 @@ export function Inspector({
                 <Scale className="w-4 h-4 text-[#14524A] shrink-0" />
                 <h4 className="text-xs font-extrabold">السياسة المالية للمرتبات</h4>
               </div>
-              <span className="text-[10px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+              <span className="text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
                 {state.taxPolicy.mode === 'take'
                   ? `ضريبة مرتبات ${state.taxPolicy.percent}%`
                   : state.taxPolicy.mode === 'grant'
@@ -2068,7 +2068,7 @@ export function Inspector({
                   onChange={(e) => setDraftTaxPercent(Number(e.target.value))}
                   className="w-full min-h-11 accent-[#14524A]"
                 />
-                <div className="flex items-center justify-between text-[10px] font-bold text-[#7C684C] tabular-nums-latin">
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#7C684C] tabular-nums-latin">
                   <span>0%</span>
                   <span>25%</span>
                   <span>50%</span>
@@ -2113,12 +2113,12 @@ export function Inspector({
               {/* V3.959: preview is the full gross percent — declare
                   its limits beside the number, not only below. */}
               {draftTaxMode === 'grant' && (
-                <div className="text-[10px] font-bold text-[#6F5C43]">
+                <div className="text-[11px] font-bold text-[#6F5C43]">
                   قبل التناقص وسقف الخزنة.
                 </div>
               )}
               {draftTaxMode === 'take' && (
-                <div className="text-[10px] font-bold text-[#6F5C43]">
+                <div className="text-[11px] font-bold text-[#6F5C43]">
                   قبل أي تهرب، المحصّل بس يوصل.
                 </div>
               )}
@@ -2127,7 +2127,7 @@ export function Inspector({
             {/* V3.306: honest wage-tax limits — withholding happens
                 before the wage reaches the citizen; the grant is
                 treasury money and tapers away for the rich. */}
-            <div className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
+            <div className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
               <span className="block">ضريبة المرتبات تُخصم قبل وصول المرتب.</span>
               {/* V3.928: private-owner evasion exists only with the
                   optional politics substrate; withheld is not all
@@ -2166,12 +2166,12 @@ export function Inspector({
               <button
                 type="button"
                 onClick={() => setBusinessReqHelpOpen((v) => !v)}
-                className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#E2BA64] text-[10px] font-extrabold text-[#8A5F12] leading-none"
+                className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-extrabold text-[#8A5F12] leading-none"
                 title="ما هذه الطلبات؟"
               >
                 ؟
               </button>
-              <span className="px-1.5 py-0.5 rounded-md bg-[#F8E7C1] border border-[#E2BA64] text-[10px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+              <span className="px-1.5 py-0.5 rounded-md bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
                 {state.landRequests.length}
               </span>
             </span>
@@ -2244,7 +2244,7 @@ export function Inspector({
                         {req.price} ذهب
                       </span>
                     </div>
-                    <div className="text-[10px] font-bold text-[#4F3F2B] space-y-0.5">
+                    <div className="text-[11px] font-bold text-[#4F3F2B] space-y-0.5">
                       <div>
                         العمل: {jobLabel} · الثروة:{' '}
                         <span className="tabular-nums-latin">
@@ -2375,7 +2375,7 @@ export function Inspector({
               <Landmark className="w-4 h-4 text-[#14524A] shrink-0" />
               <h4 className="text-xs font-extrabold">خزينة المملكة</h4>
             </div>
-            <span className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+            <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
               يوم {monthStart}–{state.day}
             </span>
           </div>
@@ -2383,19 +2383,19 @@ export function Inspector({
           {/* Current-month IN / OUT / NET */}
           <div className="grid grid-cols-3 gap-1.5 text-center">
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-              <div className="text-[10px] font-bold text-[#6F5C43]">الوارد</div>
+              <div className="text-[11px] font-bold text-[#6F5C43]">الوارد</div>
               <div className="text-xs font-extrabold text-[#2D6E3B] tabular-nums-latin">
                 +{formatExactSilverAr(monthInSilver)}
               </div>
             </div>
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-              <div className="text-[10px] font-bold text-[#6F5C43]">المنصرف</div>
+              <div className="text-[11px] font-bold text-[#6F5C43]">المنصرف</div>
               <div className="text-xs font-extrabold text-[#A83629] tabular-nums-latin">
                 −{formatExactSilverAr(monthOutSilver)}
               </div>
             </div>
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-              <div className="text-[10px] font-bold text-[#6F5C43]">الصافي</div>
+              <div className="text-[11px] font-bold text-[#6F5C43]">الصافي</div>
               <div
                 className={`text-xs font-extrabold tabular-nums-latin ${
                   monthNetSilver >= 0 ? 'text-[#2D6E3B]' : 'text-[#A83629]'
@@ -2600,7 +2600,7 @@ export function Inspector({
                     className="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-[#F7EED8] text-[11px]"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[10px] font-bold text-[#7C684C] shrink-0 tabular-nums-latin">
+                      <span className="text-[11px] font-bold text-[#7C684C] shrink-0 tabular-nums-latin">
                         {entry.day === 0 ? 'تأسيس' : `ي${entry.day}`}
                       </span>
                       <span className="font-bold text-[#2B2118] truncate">
@@ -2943,7 +2943,7 @@ export function Inspector({
                         className="min-h-[52px] rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F7EBD0] px-2 py-1.5 text-right active:scale-95 transition-transform disabled:opacity-50 disabled:active:scale-100"
                       >
                         <span className="block text-xs font-extrabold text-[#2B2118] leading-snug">{route.labelAr}</span>
-                        <span className="block text-[10px] font-bold text-[#6F5C43] leading-snug whitespace-pre-line">{route.hintAr}</span>
+                        <span className="block text-[11px] font-bold text-[#6F5C43] leading-snug whitespace-pre-line">{route.hintAr}</span>
                       </button>
                     ))}
                     {alertRequestOpenFor === alertKey && requestRoute?.resource && (
@@ -2964,7 +2964,7 @@ export function Inspector({
                           {alliedCount > 0 ? 'طلب من حليفك' : 'السفارات الثنائية'}
                         </button>
                         {alliedCount > 0 && (
-                          <p className="col-span-2 text-[10px] font-bold text-[#6F5C43]">
+                          <p className="col-span-2 text-[11px] font-bold text-[#6F5C43]">
                             طلب مسجل عندك — التنفيذ على الحليف، مش تسليم مضمون
                           </p>
                         )}
