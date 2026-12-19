@@ -268,7 +268,8 @@ export function advisorShopState(
 /** V3.1300: a stopped cemetery is opened, not replaced — same
  *  law as the well/food/clinic/shop steps. A degraded cemetery
  *  receives no burial (V3.568), so it never silences the
- *  unburied warning. */
+ *  unburied warning. V3.1306: beside a full working cemetery it
+ *  is still offered — reopening beats building new. */
 export function advisorCemeteryState(
   cubes: readonly Cube[]
 ): { built: boolean; working: boolean; idleCubeId: number | null } {
@@ -282,7 +283,7 @@ export function advisorCemeteryState(
     if (!c.degraded) working = true;
     else if (idleCubeId === null) idleCubeId = c.id;
   }
-  return { built, working, idleCubeId: working ? null : idleCubeId };
+  return { built, working, idleCubeId };
 }
 
 /** V3.1301: a stopped house is opened, not replaced — same law
@@ -745,7 +746,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     // V3.1300: the unburied dead outrank shop/jobs — dignity
     // first; a stopped cemetery is opened, not replaced.
     const cemetery = advisorCemeteryState(state.cubes ?? []);
-    if (cemetery.built && !cemetery.working && cemetery.idleCubeId !== null) {
+    if (cemetery.built && cemetery.idleCubeId !== null) {
       return step({
         id: 'cemetery',
         titleAr: 'ابدأ من هنا: شغّل المقبرة',
