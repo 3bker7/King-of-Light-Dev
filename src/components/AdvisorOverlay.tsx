@@ -314,7 +314,7 @@ function BriefingLineList({
               <Icon className="w-4 h-4 shrink-0 mt-0.5 text-[#2B2118]" />
               <div className="flex-1 min-w-0 space-y-1">
                 <span
-                  className={`inline-block px-1.5 py-0.5 rounded text-[11px] font-extrabold ${meta.badgeCls}`}
+                  className={`inline-block px-1.5 py-0.5 rounded text-xs font-extrabold ${meta.badgeCls}`}
                 >
                   {meta.label}
                 </span>
@@ -349,7 +349,7 @@ function BriefingLineList({
                       projectedAr: line.textAr,
                     })
                   }
-                  className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                  className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                 >
                   {line.action.type === 'open_bourse' ? (
                     <Store className="w-3.5 h-3.5 text-[#F2CA6B]" />
@@ -426,7 +426,7 @@ function IntroCardBlock({
           <button
             type="button"
             onClick={dismissIntro}
-            className="min-h-11 px-3 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+            className="min-h-11 px-3 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
           >
             فهمت
           </button>
@@ -680,8 +680,8 @@ export function AdvisorOverlay({
             </div>
             <div>
               <h2 className="text-base font-black">المستشار الملكي</h2>
-              <p className="text-[11px] font-bold text-[#F2CA6B]">اقتراح سريع لخطوتك الجاية في اللعب</p>
-              <p className="text-[11px] font-bold text-white/80 tabular-nums-latin">
+              <p className="text-xs font-bold text-[#F2CA6B]">اقتراح سريع لخطوتك الجاية في اللعب</p>
+              <p className="text-xs font-bold text-white/80 tabular-nums-latin">
                 الشهر {state.totalMonths} · يوم {state.day} · الخزنة {state.gold} ذهب
               </p>
             </div>
@@ -716,7 +716,7 @@ export function AdvisorOverlay({
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
                   <span
-                    className={`px-1.5 py-0.2 rounded-md text-[11px] font-black tabular-nums-latin ${
+                    className={`px-1.5 py-0.2 rounded-md text-xs font-black tabular-nums-latin ${
                       isActive
                         ? 'bg-[#C9962E] text-[#2B2118]'
                         : 'bg-[#14524A]/15 text-[#14524A]'
@@ -744,7 +744,7 @@ export function AdvisorOverlay({
           {(() => {
             const step = deriveFirstStep(state, playerLevelFromState(state));
             return (
-              <div className="space-y-1.5 rounded-lg bg-[#14524A] border border-[#C9962E] p-2.5 text-[11px]">
+              <div className="space-y-1.5 rounded-lg bg-[#14524A] border border-[#C9962E] p-2.5 text-xs">
                 <div className="font-extrabold text-[#F2CA6B]">{step.titleAr}</div>
                 <div className="text-white font-bold whitespace-pre-line">{step.reasonAr}</div>
                 <button
@@ -760,7 +760,7 @@ export function AdvisorOverlay({
           {(() => {
             const advisorView = advisorDiagnosisRouteFixView(state, isDeveloper);
             return (
-              <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+              <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-xs">
                 <div className="font-extrabold text-[#2B2118]">{advisorView.titleAr}</div>
                 {advisorView.linesAr.map((line) => (
                   <div key={line} className="text-[#4F3F2B] font-bold leading-relaxed whitespace-pre-line">{line}</div>
@@ -773,7 +773,7 @@ export function AdvisorOverlay({
               breakdown, accept/reject here. With none: the nearest
               real candidate and his exact progress toward the gate.
               Derived live every render; nothing stored. */}
-          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-xs">
             <div className="font-extrabold text-[#2B2118]">حال المملكة اليوم</div>
             {/* V3.833: observatory facts are short visual lines;
                 preserve their breaks instead of one long line. */}
@@ -788,7 +788,7 @@ export function AdvisorOverlay({
               <div key={line} className="text-[#A83629] font-bold whitespace-pre-line">{line}</div>
             ))}
           </div>
-          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-xs">
             <div className="font-extrabold text-[#2B2118]">المواد الأساسية</div>
             {/* V3.832: authority + chain facts are short visual lines;
                 preserve their breaks instead of one long line. */}
@@ -797,7 +797,7 @@ export function AdvisorOverlay({
               <div key={chain.id} className="text-[#4F3F2B] font-bold whitespace-pre-line">{chain.lineAr}</div>
             ))}
           </div>
-          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-xs">
             <div className="font-extrabold text-[#2B2118]">عروض واتفاقات اليوم</div>
             {interdependenceLines.map((line) => (
               <div key={line} className="text-[#4F3F2B] font-bold whitespace-pre-line">{line}</div>
@@ -810,7 +810,7 @@ export function AdvisorOverlay({
                 <div className="text-[#14524A] font-extrabold whitespace-pre-line">{offer.lineAr}</div>
                 {onSupplyContract && (
                   <button type="button" onClick={() => onSupplyContract('accept', offer.id)}
-                    className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">
+                    className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-xs font-extrabold">
                     قبول العرض
                   </button>
                 )}
@@ -827,15 +827,15 @@ export function AdvisorOverlay({
                 {onSupplyContract && (
                   <div className="grid grid-cols-2 gap-1.5">
                     <button type="button" onClick={() => onSupplyContract('deliver', c.id)}
-                      className="min-h-11 py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">تنفيذ التسليم</button>
+                      className="min-h-11 py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-xs font-extrabold">تنفيذ التسليم</button>
                     <button type="button" onClick={() => onSupplyContract('settle', c.id)}
-                      className="min-h-11 py-1.5 px-2 rounded-lg border border-[#DFC996] text-[#2B2118] text-[11px] font-extrabold">إنهاء العقد</button>
+                      className="min-h-11 py-1.5 px-2 rounded-lg border border-[#DFC996] text-[#2B2118] text-xs font-extrabold">إنهاء العقد</button>
                   </div>
                 )}
               </div>
             ))}
           </div>
-          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-xs">
             <div className="font-extrabold text-[#2B2118]">أخبار الناس اليوم</div>
             {[...dailyBond.sharedProjectAr, ...dailyBond.relationsAr,
               ...dailyBond.returnSummaryAr, ...dailyBond.stewardshipAr,
@@ -849,7 +849,7 @@ export function AdvisorOverlay({
               <div className="font-extrabold text-[#2B2118]">
                 طلبات استثمار المواطنين ({state.landRequests.length})
               </div>
-              <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-[11px]">
+              <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-xs">
                 <div className="font-extrabold text-[#14524A]">{investmentView.titleAr}</div>
                 {investmentView.linesAr.map((line) => (
                   <div key={line} className="text-[#4F3F2B] font-bold whitespace-pre-line">{line}</div>
@@ -873,7 +873,7 @@ export function AdvisorOverlay({
                   contracts: state.investmentContracts ?? [],
                 });
                 return (
-                  <div key={req.id} className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-[11px]">
+                  <div key={req.id} className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-extrabold text-[#2B2118] truncate">
                         {applicant?.name ?? 'مواطن'} — {STRINGS.themes[req.businessThemeId].name}
@@ -932,7 +932,7 @@ export function AdvisorOverlay({
                                 alt.kind, alt.partnerCitizenId
                               )
                             }
-                            className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold transition-colors"
                           >
                             قبول بـ{alt.labelAr}
                           </button>
@@ -945,7 +945,7 @@ export function AdvisorOverlay({
                           <button
                             type="button"
                             onClick={() => onResolveLandRequest(req.id, true)}
-                            className="min-h-11 py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
                           >
                             قبول (تمويل ذاتي كامل)
                           </button>
@@ -953,7 +953,7 @@ export function AdvisorOverlay({
                         <button
                           type="button"
                           onClick={() => onResolveLandRequest(req.id, false, 'not_needed')}
-                          className="min-h-11 py-1.5 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
+                          className="min-h-11 py-1.5 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-xs font-extrabold transition-colors"
                         >
                           رفض
                         </button>
@@ -968,7 +968,7 @@ export function AdvisorOverlay({
                     عقود استثمار المواطنين ({(state.investmentContracts ?? []).length})
                   </div>
                   {investmentView.contracts.map((contract) => (
-                    <div key={contract.contractId} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin">
+                    <div key={contract.contractId} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-xs font-bold text-[#4F3F2B] tabular-nums-latin">
                       <div>{contract.founderNameAr} — {contract.themeNameAr}</div>
                       {contract.linesAr.map((line) => (
                         <div key={line} className="whitespace-pre-line">{line}</div>
@@ -979,7 +979,7 @@ export function AdvisorOverlay({
               )}
               {state.landRequests.length === 0 && (
                 investmentOutlook?.nearest ? (
-                  <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-[11px]">
+                  <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-xs">
                     <div className="font-extrabold text-[#2B2118]">
                       لا طلبات استثمار الآن — أقرب مرشح: {investmentOutlook.nearest.name}
                       {' '}({STRINGS.themes[investmentOutlook.nearest.themeId].name})
@@ -1013,7 +1013,7 @@ export function AdvisorOverlay({
                     </div>
                   </div>
                 ) : (
-                  <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B]">
+                  <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] text-xs font-bold text-[#4F3F2B]">
                     مفيش طلبات: شغل وادخار من ماله نصف الأرض والمشروع.
                   </div>
                 )
@@ -1034,18 +1034,18 @@ export function AdvisorOverlay({
                       type="button"
                       disabled={effectiveDailyDay <= earliestDailyDay}
                       onClick={() => setDailyDay(effectiveDailyDay - 1)}
-                      className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold transition-colors"
+                      className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-xs font-extrabold transition-colors"
                     >
                       السابق
                     </button>
-                    <span className="px-1.5 text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+                    <span className="px-1.5 text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
                       يوم {effectiveDailyDay}
                     </span>
                     <button
                       type="button"
                       disabled={effectiveDailyDay >= latestDailyDay}
                       onClick={() => setDailyDay(effectiveDailyDay + 1)}
-                      className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold transition-colors"
+                      className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-xs font-extrabold transition-colors"
                     >
                       التالي
                     </button>
@@ -1189,26 +1189,26 @@ export function AdvisorOverlay({
                     <Landmark className="w-4 h-4 text-[#14524A]" />
                     <span>ميزان الخزنة هذا الشهر</span>
                   </div>
-                  <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                  <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
                     يوم {monthSummary.monthStart}–{state.day}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-                    <div className="text-[11px] font-bold text-[#6F5C43]">الوارد</div>
+                    <div className="text-xs font-bold text-[#6F5C43]">الوارد</div>
                     <div className="text-xs font-extrabold text-[#2D6E3B] tabular-nums-latin">
                       +{formatExactSilverAr(monthSummary.monthInSilver)}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-                    <div className="text-[11px] font-bold text-[#6F5C43]">المنصرف</div>
+                    <div className="text-xs font-bold text-[#6F5C43]">المنصرف</div>
                     <div className="text-xs font-extrabold text-[#A83629] tabular-nums-latin">
                       −{formatExactSilverAr(monthSummary.monthOutSilver)}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
-                    <div className="text-[11px] font-bold text-[#6F5C43]">الصافي</div>
+                    <div className="text-xs font-bold text-[#6F5C43]">الصافي</div>
                     <div
                       className={`text-xs font-extrabold tabular-nums-latin ${
                         monthSummary.monthNet >= 0
@@ -1224,13 +1224,13 @@ export function AdvisorOverlay({
                 </div>
 
                 {(monthSummary.memoDueSilver > 0 || monthSummary.memoTaxSilver > 0) && (
-                  <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                  <div className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
                     تفسيري — لا حركة نقدية: مستحق رواتب {formatExactSilverAr(monthSummary.memoDueSilver)}
                     {monthSummary.memoTaxSilver > 0 ? ` · ضريبة مرتبات محتجزة ${formatExactSilverAr(monthSummary.memoTaxSilver)}` : ''}
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
                   <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]">
                     <span className="font-bold text-[#6F5C43]">السياسة المالية للمرتبات</span>
                     <span className="font-extrabold text-[#2B2118]">
@@ -1279,7 +1279,7 @@ export function AdvisorOverlay({
                         className="min-h-11 p-2.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-right transition-colors disabled:opacity-50"
                       >
                         <div className="text-xs font-extrabold">النظام اليومي</div>
-                        <div className="text-[11px] font-bold leading-relaxed">
+                        <div className="text-xs font-bold leading-relaxed">
                           {salaryFigures.dailyMonthTotal} ذهب في الشهر — تُدفع
                           الأجور يوماً بيوم
                         </div>
@@ -1291,13 +1291,13 @@ export function AdvisorOverlay({
                         className="min-h-11 p-2.5 rounded-lg bg-[#8A5F12] hover:bg-[#A8741A] text-white text-right transition-colors disabled:opacity-50"
                       >
                         <div className="text-xs font-extrabold">النظام الشهري</div>
-                        <div className="text-[11px] font-bold leading-relaxed">
+                        <div className="text-xs font-bold leading-relaxed">
                           {salaryFigures.monthlyAdvanceTotal} ذهب مقدماً في أول
                           الشهر — تشمل علاوة النظام الشهري ٢٥٪ لعمالك
                         </div>
                       </button>
                     </div>
-                    <p className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed">
+                    <p className="text-xs font-bold text-[#4F3F2B] leading-relaxed">
                       <span className="block">حتى تختار، يعمل النظام اليومي (الأرخص).</span>
                       <span className="block">اختيارك يقفل لثلاثة شهور من بدء سريانه.</span>
                     </p>
@@ -1320,13 +1320,13 @@ export function AdvisorOverlay({
                         : ''}
                     </p>
                     {salarySystem.pendingMode ? (
-                      <p className="text-[11px] font-bold text-[#8A5F12] leading-relaxed">
+                      <p className="text-xs font-bold text-[#8A5F12] leading-relaxed">
                         التبديل إلى{' '}
                         {salarySystem.pendingMode === 'monthly' ? 'الشهري' : 'اليومي'}{' '}
                         يبدأ أول الشهر القادم؛ منعًا لدفع الرواتب مرتين.
                       </p>
                     ) : salaryLocked ? (
-                      <p className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed">
+                      <p className="text-xs font-bold text-[#4F3F2B] leading-relaxed">
                         الاختيار مقفل حتى شهر {salarySystem.lockedUntilMonth}.
                       </p>
                     ) : (
@@ -1338,7 +1338,7 @@ export function AdvisorOverlay({
                               salarySystem.mode === 'monthly' ? 'daily' : 'monthly'
                             )
                           }
-                          className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                          className="min-h-11 w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
                         >
                           <span className="block">
                             التبديل إلى النظام{' '}
@@ -1365,11 +1365,11 @@ export function AdvisorOverlay({
                     <span className="block">المرسوم يرفعه فقط، لا يخفضه</span>
                   </p>
                   {state.wageIndex && (
-                    <p className="text-[11px] font-bold text-[#14524A] leading-relaxed whitespace-pre-line">
+                    <p className="text-xs font-bold text-[#14524A] leading-relaxed whitespace-pre-line">
                       {'ربط تلقائي بسلة المعيشة:\n' + state.wageIndex.reasonAr}
                     </p>
                   )}
-                  <p className="text-[11px] font-bold text-[#8A5F12] leading-relaxed">
+                  <p className="text-xs font-bold text-[#8A5F12] leading-relaxed">
                     <span className="block">رفع الحد لألف ذهب مشروط</span>
                     <span className="block">بإعادة تسعير الاقتصاد كله معاً</span>
                     <span className="block">حتى تتم، يعمل بمقياس اليوم</span>
@@ -1384,7 +1384,7 @@ export function AdvisorOverlay({
                             onClick={() =>
                               onSetMinimumWage(state.minimumWageGold + step)
                             }
-                            className="min-h-11 flex-1 py-1.5 px-2 rounded-lg bg-[#F7EED8] hover:bg-[#EFE3C5] border border-[#E7D8B4] text-[#4F3F2B] text-[11px] font-extrabold transition-colors"
+                            className="min-h-11 flex-1 py-1.5 px-2 rounded-lg bg-[#F7EED8] hover:bg-[#EFE3C5] border border-[#E7D8B4] text-[#4F3F2B] text-xs font-extrabold transition-colors"
                           >
                             رفع الحد +{step} ذهب
                           </button>
@@ -1406,23 +1406,23 @@ export function AdvisorOverlay({
                           }}
                           placeholder="اكتب رقمك بنفسك"
                           aria-label="اكتب الحد الأدنى للأجور بنفسك"
-                          className="flex-1 min-w-0 min-h-11 py-1.5 px-2 rounded-lg bg-white border border-[#E7D8B4] text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin placeholder:text-[#8A7759] focus:outline-none focus:border-[#C9962E]"
+                          className="flex-1 min-w-0 min-h-11 py-1.5 px-2 rounded-lg bg-white border border-[#E7D8B4] text-[#2B2118] text-xs font-extrabold tabular-nums-latin placeholder:text-[#8A7759] focus:outline-none focus:border-[#C9962E]"
                         />
                         <button
                           type="button"
                           onClick={submitCustomWage}
-                          className="min-h-11 py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                          className="min-h-11 py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
                         >
                           تثبيت الحد
                         </button>
                       </div>
                       {customWageError && (
-                        <p className="text-[11px] font-bold text-[#A83629] leading-relaxed">
+                        <p className="text-xs font-bold text-[#A83629] leading-relaxed">
                           {customWageError}
                         </p>
                       )}
                       {customWageApplied !== null && (
-                        <p className="text-[11px] font-bold text-[#2D6E3B] leading-relaxed">
+                        <p className="text-xs font-bold text-[#2D6E3B] leading-relaxed">
                           تم تثبيت الحد على {customWageApplied} ذهباً شهرياً.
                         </p>
                       )}
@@ -1433,9 +1433,9 @@ export function AdvisorOverlay({
 
               <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-1.5">
                 {openGoalLines(state.openGoals, countWorkingCitizens(state.cubes, state.citizens, state.totalMonths)).map((line, i) => (
-                  <div key={i} className={i === 0 ? 'font-extrabold text-[#2B2118]' : 'text-[11px] font-bold text-[#4F3F2B] leading-relaxed'}>{line}</div>
+                  <div key={i} className={i === 0 ? 'font-extrabold text-[#2B2118]' : 'text-xs font-bold text-[#4F3F2B] leading-relaxed'}>{line}</div>
                 ))}
-                <div className="text-[11px] font-bold text-[#4F3F2B]">رصيدك: {(state.kingsCoin.coinCents / 100).toFixed(2)} عملة ملكية · {state.adminDiamondCredit ?? 0} ماس مسجّل (غير قابل للصرف دلوقتي)</div>
+                <div className="text-xs font-bold text-[#4F3F2B]">رصيدك: {(state.kingsCoin.coinCents / 100).toFixed(2)} عملة ملكية · {state.adminDiamondCredit ?? 0} ماس مسجّل (غير قابل للصرف دلوقتي)</div>
               </div>
 
               {/* Monthly Advisor Briefing */}
@@ -1445,7 +1445,7 @@ export function AdvisorOverlay({
                     التقرير الشهري للمستشار
                   </span>
                   {state.advisorBriefing && (
-                    <span className="text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+                    <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
                       تحديث شهر {state.advisorBriefing.month}
                     </span>
                   )}
@@ -1487,7 +1487,7 @@ export function AdvisorOverlay({
                   <button
                     type="button"
                     onClick={onMarkAllFaxesRead}
-                    className="min-h-11 flex items-center gap-1 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#2B2118] text-[11px] font-extrabold transition-colors"
+                    className="min-h-11 flex items-center gap-1 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#2B2118] text-xs font-extrabold transition-colors"
                   >
                     <CheckCheck className="w-3.5 h-3.5 text-[#14524A]" />
                     <span>تحديد الكل كمقروء</span>
@@ -1522,12 +1522,12 @@ export function AdvisorOverlay({
                               {OFFICE_LABELS[fax.office]}
                             </span>
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[11px] font-extrabold ${statusMeta.cls}`}
+                              className={`px-1.5 py-0.5 rounded text-xs font-extrabold ${statusMeta.cls}`}
                             >
                               {statusMeta.label}
                             </span>
                           </div>
-                          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin shrink-0">
+                          <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin shrink-0">
                             شهر {fax.month}
                           </span>
                         </div>
@@ -1537,7 +1537,7 @@ export function AdvisorOverlay({
                         </p>
 
                         {/* Live Advisor Enrichment */}
-                        <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E2D0A4] space-y-1 text-[11px]">
+                        <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E2D0A4] space-y-1 text-xs">
                           <div className="font-bold text-[#4F3F2B]">
                             <span className="text-[#14524A] font-extrabold">
                               الأرقام الحالية:{' '}
@@ -1587,7 +1587,7 @@ export function AdvisorOverlay({
                                     faxId: fax.id,
                                   })
                                 }
-                                className="min-h-11 flex-1 py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                                className="min-h-11 flex-1 py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                               >
                                 <ArrowUpLeft className="w-3.5 h-3.5 text-[#F2CA6B]" />
                                 <span>{actionLabel}</span>
@@ -1595,7 +1595,7 @@ export function AdvisorOverlay({
                             )}
 
                           {advice.resolved && (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[11px] font-extrabold">
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-xs font-extrabold">
                               <Check className="w-3 h-3" />
                               <span>اتحلّت</span>
                             </span>
@@ -1605,7 +1605,7 @@ export function AdvisorOverlay({
                             <button
                               type="button"
                               onClick={() => onSetFaxStatus(fax.id, 'read')}
-                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#4F3F2B] text-[11px] font-extrabold transition-colors"
+                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#4F3F2B] text-xs font-extrabold transition-colors"
                             >
                               تحديد كمقروء
                             </button>
@@ -1615,7 +1615,7 @@ export function AdvisorOverlay({
                             <button
                               type="button"
                               onClick={() => onSetFaxStatus(fax.id, 'dismissed')}
-                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#E7D8B4] text-[#6F5C43] text-[11px] font-extrabold transition-colors"
+                              className="min-h-11 px-2.5 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#E7D8B4] text-[#6F5C43] text-xs font-extrabold transition-colors"
                             >
                               إغلاق
                             </button>
@@ -1635,7 +1635,7 @@ export function AdvisorOverlay({
                 <span className="font-extrabold text-[#2B2118]">
                   سجل القرارات الملكية (المتوقع مقابل الفعلي)
                 </span>
-                <span className="text-[11px] font-extrabold text-[#14524A] tabular-nums-latin">
+                <span className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
                   {state.decrees.length} قرار
                 </span>
               </div>
@@ -1655,11 +1655,11 @@ export function AdvisorOverlay({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`inline-block px-1.5 py-0.5 rounded border text-[11px] font-extrabold ${meta.cls}`}
+                            className={`inline-block px-1.5 py-0.5 rounded border text-xs font-extrabold ${meta.cls}`}
                           >
                             {meta.label}
                           </span>
-                          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                          <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
                             شهر {dec.month}
                           </span>
                         </div>
@@ -1668,7 +1668,7 @@ export function AdvisorOverlay({
                           {dec.labelAr}
                         </div>
 
-                        <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] space-y-1 text-[11px]">
+                        <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] space-y-1 text-xs">
                           <div className="text-[#4F3F2B] font-bold whitespace-pre-line">
                             <span className="text-[#8A5F12] font-extrabold">
                               المتوقع عند القرار:{' '}

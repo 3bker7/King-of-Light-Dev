@@ -2987,3 +2987,9 @@ player text was 11px in 117 places — now text-xs (12px).
 Guard v31222 3 FAIL before, 4/4 after incl. 60 ticks;
 honest-text green. Build green V3.1222, manifest 422 digest
 e383ee14. No economy/Firebase/public change. Retest owed.
+
+V3.1223 (advisor readable text): advisor panel player text
+was 11px in 60 places — now text-xs (12px). Guard v31223
+3 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1223, manifest 422 digest e77ece8d. No
+economy/Firebase/public change. Retest owed.
