@@ -1,6 +1,6 @@
 {
- "version": "V3.1120",
- "digest": "bc7633fb0e924f03681732939bf7fb49fb68f08f99252458e5f8812bef84d1c2",
+ "version": "V3.1121",
+ "digest": "6805a5fae8bdb76bb4462db57ce6489fec025498f7197ce58ccfb0e45eb77eea",
  "files": [
   {
    "path": "index.html",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "5b7ec1e85f640adcb1ccab40e60849e6b1e7dc5994ecbf6cd5bd1c4a50bace9d"
+   "sha256": "02ffb96e6b3d061229390ed5e6ac0510de0a95b77e8a3868afc7610f9359182b"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -540,7 +540,7 @@
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
-   "sha256": "94d3bad0de21920d87b9c9bd393046ca144391272ee8f74fbbc899df7590643a"
+   "sha256": "4d32bf7385116e77380c9e8dc4376280032cfeb25ab00d74f27b8e8007f65605"
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
@@ -644,11 +644,11 @@
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "27e9d3e358c2fe4d80eee0cb70346ede2b645bf4931efb56f4db0c2b097b91a2"
+   "sha256": "dcd143d8e38ff29113a118517343a772fb15da379162181d3b496ef516eae9aa"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "d6b635b300fc0a5bad146ec5d6d754580363b29d74cda125d16448adee152923"
+   "sha256": "1bf7bc3d6507d0afe611f090a23b7291289141e83eb3865ab7c74b2392ea4c65"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bf981c5d50d59e5d0be3affa2d55a11195207e567df92562e7d352082b9d087b"
+   "sha256": "9650cdb76d3a55e44f1594c13807c576440d9067090dc9cf2ecf1ec558e31eab"
   },
   {
    "path": "src/game/visas.ts",

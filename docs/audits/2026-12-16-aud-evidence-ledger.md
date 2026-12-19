@@ -2288,3 +2288,9 @@ buttons ->44px targets; folded header h-11 to fit. Guard
 v31120 5 fail before, 9/9 after incl. 60 ticks; honest-text
 green. Build green V3.1120, manifest 422 digest bc7633fb.
 No economy/Firebase/public change. Retest owed.
+
+V3.1121 (square touch targets): search close, news close,
+world zoom in/out and world-map zoom buttons 32-36px ->44px.
+Guard v31121 2 fail before (6 buttons), 3/3 after incl. 60
+ticks; honest-text green. Build green V3.1121, manifest 422
+digest 6805a5fa. No economy/Firebase/public change. Retest owed.

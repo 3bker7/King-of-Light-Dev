@@ -528,7 +528,7 @@ export function WorldMapOverlay({
                 setZoom((z) => Math.min(MAX_ZOOM, Number((z * 1.2).toFixed(2))))
               }
               aria-label="تكبير"
-              className="w-8 h-8 rounded-lg bg-[#FDF8EC]/95 border border-[#C9962E] text-[#2B2118] hover:bg-[#F4E7C8] flex items-center justify-center shadow-sm"
+              className="w-11 h-11 rounded-lg bg-[#FDF8EC]/95 border border-[#C9962E] text-[#2B2118] hover:bg-[#F4E7C8] flex items-center justify-center shadow-sm"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -538,7 +538,7 @@ export function WorldMapOverlay({
                 setZoom((z) => Math.max(MIN_ZOOM, Number((z * 0.84).toFixed(2))))
               }
               aria-label="تصغير"
-              className="w-8 h-8 rounded-lg bg-[#FDF8EC]/95 border border-[#C9962E] text-[#2B2118] hover:bg-[#F4E7C8] flex items-center justify-center shadow-sm"
+              className="w-11 h-11 rounded-lg bg-[#FDF8EC]/95 border border-[#C9962E] text-[#2B2118] hover:bg-[#F4E7C8] flex items-center justify-center shadow-sm"
             >
               <Minus className="w-4 h-4" />
             </button>

@@ -121,7 +121,7 @@ export function DevNewsPanel({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="w-8 h-8 rounded-lg bg-[#F4E7C8] hover:bg-[#EADFC2] text-[#2B2118] flex items-center justify-center transition-colors shrink-0"
+            className="w-11 h-11 rounded-lg bg-[#F4E7C8] hover:bg-[#EADFC2] text-[#2B2118] flex items-center justify-center transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>

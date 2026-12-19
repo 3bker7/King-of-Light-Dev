@@ -498,7 +498,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
                 onClick={() => engineRef.current?.zoomBy(0.84)}
                 title={STRINGS.world3d.zoomIn}
                 aria-label={STRINGS.world3d.zoomIn}
-                className="w-9 h-9 flex items-center justify-center text-[#14524A] hover:bg-[#F3E4BE] transition-colors"
+                className="w-11 h-11 flex items-center justify-center text-[#14524A] hover:bg-[#F3E4BE] transition-colors"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -508,7 +508,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
                 onClick={() => engineRef.current?.zoomBy(1.18)}
                 title={STRINGS.world3d.zoomOut}
                 aria-label={STRINGS.world3d.zoomOut}
-                className="w-9 h-9 flex items-center justify-center text-[#14524A] hover:bg-[#F3E4BE] transition-colors"
+                className="w-11 h-11 flex items-center justify-center text-[#14524A] hover:bg-[#F3E4BE] transition-colors"
               >
                 <Minus className="w-4 h-4" />
               </button>
