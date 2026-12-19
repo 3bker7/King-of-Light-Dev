@@ -810,7 +810,7 @@ export function AdvisorOverlay({
                 <div className="text-[#14524A] font-extrabold whitespace-pre-line">{offer.lineAr}</div>
                 {onSupplyContract && (
                   <button type="button" onClick={() => onSupplyContract('accept', offer.id)}
-                    className="w-full py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">
+                    className="min-h-11 w-full py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">
                     قبول العرض
                   </button>
                 )}

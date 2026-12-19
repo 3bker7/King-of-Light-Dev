@@ -1,0 +1,25 @@
+// V3.1106 — accept-offer, kingdom search rows, visit return become 44px.
+import { readFileSync } from 'node:fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass = 0, fail = 0;
+const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`); };
+const advisor = readFileSync(new URL('../src/components/AdvisorOverlay.tsx', import.meta.url), 'utf8');
+const world = readFileSync(new URL('../src/components/WorldMapOverlay.tsx', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const accept = advisor.match(/onSupplyContract\('accept', offer\.id\)[\s\S]*?className="([^"]*)"/);
+ok('accept found', Boolean(accept));
+ok('accept 44px', /min-h-11/.test(accept?.[1] ?? ''), accept?.[1]);
+const row = world.match(/key=\{k\.uid\} type="button" className="([^"]*)"/);
+ok('search row found', Boolean(row));
+ok('search row 44px', /min-h-11/.test(row?.[1] ?? ''), row?.[1]);
+const ret = app.match(/className="([^"]*)"\s*\n\s*onClick=\{\(\) => \{ setVisitingKingdom\(null\)/);
+ok('return found', Boolean(ret));
+ok('return 44px', /min-h-11/.test(ret?.[1] ?? ''), ret?.[1]);
+ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1106, GAME_VERSION);
+let sim: any = createFreshGameState(7);
+const t = Date.now();
+for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK', now: t + i * 1000 } as never);
+ok('60 ticks bounded', sim.satisfaction >= 0 && sim.satisfaction <= 100);
+console.log(fail ? `${fail} FAIL (${pass} pass)` : `v31106 ok ${pass}/${pass}`);
+process.exit(fail ? 1 : 0);

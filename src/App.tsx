@@ -5197,7 +5197,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                       ))}
                     </span>
                   )}
-                  <button type="button" className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
+                  <button type="button" className="min-h-11 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
                     onClick={() => { setVisitingKingdom(null); worldRef.current?.focusHomeKingdom(); }}>
                     عودة لمملكتي
                   </button>

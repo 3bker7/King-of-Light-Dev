@@ -494,7 +494,7 @@ export function WorldMapOverlay({
             <div className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
               {searchResults.length === 0 && <p className="text-[11px] font-bold text-[#6F5C43]">مفيش مملكة بالاسم ده.</p>}
               {searchResults.map((k) => (
-                <button key={k.uid} type="button" className="text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-[11px] font-extrabold text-[#2B2118]"
+                <button key={k.uid} type="button" className="min-h-11 text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-[11px] font-extrabold text-[#2B2118]"
                   onClick={() => { setSelectedUid(k.uid); setPan({ x: -(k.wx - myPos.wx) * CELL_SPACING * zoom, y: -(k.wy - myPos.wy) * CELL_SPACING * zoom }); }}>
                   {k.nameAr} · {k.rulerName} · <span dir="ltr" className="tabular-nums-latin text-[#6F5C43]">{k.uid}</span>
                 </button>
