@@ -470,7 +470,20 @@ export class FramePacingRecorder {
       renderAvgMs: r2(n ? this.renderSum / n : 0), renderP95Ms: r2(renderP95Ms),
       unattributedAvgMs: r2(n ? this.unattributedSum / n : 0),
       unattributedP95Ms: r2(unattributedP95Ms),
-      presentedFps: avgMs > 0 ? Math.round(1000 / avgMs) : 0,
+      // V3.1107 owner: FPS read wrong — it averaged up to 240
+      // samples / 10s, so a smooth second after heaviness still
+      // read ~20. Presented FPS is the CURRENT second only:
+      // samples stamped inside the last 1000ms.
+      presentedFps: (() => {
+        let count = 0, sum = 0;
+        for (let k = 0; k < n; k++) {
+          const i = (this.head - n + k + CAP * 2) % CAP;
+          if (this.lastSeenMs - this.stamp[i] <= 1000) {
+            count++; sum += this.frame[i];
+          }
+        }
+        return count > 0 && sum > 0 ? Math.round((count * 1000) / sum) : 0;
+      })(),
       // 1% low: fps of the slowest 1% frames (p99 frame time).
       onePercentLowFps: p99Ms > 0 ? Math.round(1000 / p99Ms) : 0,
       drawCalls: this.drawCalls,

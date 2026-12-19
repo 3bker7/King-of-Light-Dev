@@ -25,6 +25,13 @@ export interface SkySample {
   terrainTint: number; // 1 by day, 0.38 full night
   basicTint: number; // 1 by day, 0.45 full night (bodies/people)
   waterTint: number; // 1 by day, 0.40 full night
+  /** V3.1107 owner: graphics got worse — the grey scalar tint
+   *  washed night colours muddy. Per-channel cool tints keep hue
+   *  separation (blue lifted, red cut) so sand/buildings/people
+   *  stay distinct against warm lamp pools; noon stays 1/1/1. */
+  terrainTintRgb: { r: number; g: number; b: number };
+  basicTintRgb: { r: number; g: number; b: number };
+  waterTintRgb: { r: number; g: number; b: number };
   /** V3.1058 ONE visible lighting phase: entry icon/palette, sky
    *  and lamps all derive from this sample — no second boundary
    *  table. Citizen work schedules keep their own clock law. */
@@ -238,6 +245,21 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     terrainTint: 1 - darkness * 0.62,
     basicTint: 1 - darkness * 0.55,
     waterTint: 1 - darkness * 0.6,
+    terrainTintRgb: {
+      r: 1 - darkness * 0.7,
+      g: 1 - darkness * 0.62,
+      b: 1 - darkness * 0.5,
+    },
+    basicTintRgb: {
+      r: 1 - darkness * 0.58,
+      g: 1 - darkness * 0.53,
+      b: 1 - darkness * 0.42,
+    },
+    waterTintRgb: {
+      r: 1 - darkness * 0.7,
+      g: 1 - darkness * 0.58,
+      b: 1 - darkness * 0.45,
+    },
     phase,
   };
 }

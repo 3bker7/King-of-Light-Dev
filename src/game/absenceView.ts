@@ -36,6 +36,51 @@ export interface AbsenceTimeShieldSettlementView {
   linesAr: string[];
 }
 
+/** V3.1107 owner ruling: the away window is a summary of what
+ *  happened in his kingdom, not a lesson in how the game works.
+ *  Real settled numbers only, each line under 12 words, no time /
+ *  settlement / shield mechanics on the player's face. */
+export function awaySummaryView(report: AwayReportData): {
+  subtitleAr: string;
+  linesAr: string[];
+} {
+  const settledSeconds = Math.max(0, Math.floor(report.elapsedSeconds));
+  const subtitleAr =
+    settledSeconds > 0
+      ? `غبت ${formatDurationArabic(settledSeconds)}`
+      : 'مفيش غياب محسوب المرة دي';
+  const linesAr: string[] = [];
+  const absence = report.absence;
+  if (absence) {
+    if (absence.goldDelta !== 0)
+      linesAr.push(
+        `ذهب الخزينة ${absence.goldDelta > 0 ? 'زاد' : 'نقص'} ${Math.abs(absence.goldDelta)}`
+      );
+    if (typeof absence.silverDelta === 'number' && absence.silverDelta !== 0)
+      linesAr.push(
+        `فضة الخزينة ${absence.silverDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.silverDelta)}`
+      );
+    if (
+      typeof absence.arrearsDeltaSilver === 'number' &&
+      absence.arrearsDeltaSilver > 0
+    )
+      linesAr.push(
+        `متأخرات رواتب مجمعة زادت ${formatSilverAr(absence.arrearsDeltaSilver)}`
+      );
+    if (absence.reputationDelta !== 0)
+      linesAr.push(
+        `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.reputationDelta)}`
+      );
+    if (absence.shieldedDefections > 0)
+      linesAr.push(`ناس كانت هتمشي وفضلت: ${absence.shieldedDefections}`);
+  }
+  if (report.wasCapped === true)
+    linesAr.push('الغياب الطويل اتحسب لحدّه المعلن بس');
+  if (linesAr.length === 0)
+    linesAr.push('مفيش تغيير يذكر في مملكتك');
+  return { subtitleAr, linesAr };
+}
+
 export function absenceTimeShieldSettlementView(
   report: AwayReportData
 ): AbsenceTimeShieldSettlementView {

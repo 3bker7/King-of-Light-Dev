@@ -5,7 +5,7 @@ import {
   formatAwayDeathsLinesAr,
   formatAwayEmigrationsLinesAr,
 } from '../game/mortality';
-import { absenceTimeShieldSettlementView } from '../game/absenceView';
+import { awaySummaryView } from '../game/absenceView';
 import { STRINGS } from '../game/strings';
 import type { AwayReportData } from '../game/types';
 import { formatGoldAmountAr } from '../game/silver';
@@ -20,21 +20,18 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
   const producedEntries = TRADED_RESOURCES.filter(
     (key) => (report.resourcesProduced[key] ?? 0) > 0
   );
-  // Honesty rule (S3): true ONLY when raw real absence strictly exceeded 90 game days (never on an exact 90-day absence)
-  const wasCapped = report.wasCapped === true;
   const absence = report.absence;
   const provinceGroups = new Map<string, number>();
   for (const ev of report.provinceEvents ?? []) {
     provinceGroups.set(ev.kind, (provinceGroups.get(ev.kind) ?? 0) + 1);
   }
-  // V3.328: one honest absence view over the settled report itself.
-  const absenceView = absenceTimeShieldSettlementView(report);
+  // V3.1107 owner ruling: summary of what happened only.
+  const summary = awaySummaryView(report);
 
-  // V3.417 Instinct: absence report must not cover the map —
-  // bottom sheet, no backdrop, map stays pressable.
+  // V3.1107 owner ruling: centered window, not a bottom sheet.
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center p-2 pointer-events-none">
-      <div role="dialog" aria-modal="true" aria-label={STRINGS.modals.awayTitle} dir="rtl" onClick={(e) => e.stopPropagation()} data-ui="away-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[55dvh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 pointer-events-none">
+      <div role="dialog" aria-modal="true" aria-label={STRINGS.modals.awayTitle} dir="rtl" onClick={(e) => e.stopPropagation()} data-ui="away-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[85dvh] flex flex-col overflow-hidden">
         <div data-ui="away-hero" className="game-hero m-2 mb-0 flex items-center gap-2.5 px-4 py-3 panel-pinned-header">
           <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0">
             <Clock className="w-5 h-5" />
@@ -43,17 +40,9 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <h2 className="text-lg font-extrabold text-white">
               {STRINGS.modals.awayTitle}
             </h2>
-            <p className="text-xs text-white/85">
-              {absenceView.headerSubtitleAr}
-            </p>
             <p className="text-xs font-extrabold text-[#F2CA6B] tabular-nums-latin">
-              {absenceView.kingdomDaysAr}
+              {summary.subtitleAr}
             </p>
-            {wasCapped && (
-              <p className="text-[11px] font-bold text-[#F2CA6B]">
-                مرّ وقت أطول من الحد المعلن، والزيادة ما اتسوّتش
-              </p>
-            )}
           </div>
           <button
             type="button"
@@ -67,14 +56,12 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
 
         <div className="flex-1 min-h-0 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
         <div className="space-y-3 text-xs">
-          {absence && (
-            <div className="p-3 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] space-y-1.5 font-bold text-[#1E4B44] leading-relaxed">
-              <div className="font-extrabold">{absenceView.titleAr}</div>
-              {absenceView.linesAr.map((line) => (
-                <div key={line} className="text-[11px] whitespace-pre-line">{line}</div>
-              ))}
-            </div>
-          )}
+          <div className="p-3 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] space-y-1.5 font-bold text-[#1E4B44] leading-relaxed">
+            <div className="font-extrabold">اللي حصل في غيابك</div>
+            {summary.linesAr.map((line) => (
+              <div key={line} className="text-[11px] tabular-nums-latin">{line}</div>
+            ))}
+          </div>
           {/* Legacy shop gold row (only shown if non-zero) */}
           {report.goldEarnedByShops > 0 && (
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">

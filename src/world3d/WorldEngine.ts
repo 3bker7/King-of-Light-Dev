@@ -1478,21 +1478,32 @@ export class WorldEngine {
     ) {
       this.lastTintDarkness = sky.darkness;
       this.lastTintMatCount = tintMatCount;
+      // V3.1107: per-channel cool tints (sky.terrainTint /
+      // sky.basicTint scalars remain the darkness depth record);
+      // grey scalar alone washed night colours muddy.
+      const tintRgb = (
+        color: THREE.Color,
+        rgb: { r: number; g: number; b: number }
+      ) => { color.r *= rgb.r; color.g *= rgb.g; color.b *= rgb.b; };
       for (const entry of this.buildingLib.basicBodyMaterials) {
-        entry.mat.color.copy(entry.base).multiplyScalar(sky.basicTint);
+        entry.mat.color.copy(entry.base);
+        tintRgb(entry.mat.color, sky.basicTintRgb);
       }
       for (const entry of this.peopleAgents.basicPeopleMaterials) {
-        entry.mat.color.copy(entry.base).multiplyScalar(sky.basicTint);
+        entry.mat.color.copy(entry.base);
+        tintRgb(entry.mat.color, sky.basicTintRgb);
       }
-      this.terrainMaterial.color.copy(this.terrainSkinTint)
-        .multiplyScalar(sky.terrainTint);
-      this.ownedTerrainMaterial.color.copy(this.terrainSkinTint)
-        .multiplyScalar(sky.terrainTint);
-      this.horizonTerrainMaterial.color.copy(this.terrainSkinTint)
-        .multiplyScalar(sky.terrainTint);
+      for (const mat of [
+        this.terrainMaterial,
+        this.ownedTerrainMaterial,
+        this.horizonTerrainMaterial,
+      ]) {
+        mat.color.copy(this.terrainSkinTint);
+        tintRgb(mat.color, sky.terrainTintRgb);
+      }
       this.wilderness.setNightTint(sky.basicTint);
-      this.waterMaterial.color.setHex(0x7fb0c2)
-        .multiplyScalar(sky.waterTint);
+      this.waterMaterial.color.setHex(0x7fb0c2);
+      tintRgb(this.waterMaterial.color, sky.waterTintRgb);
     }
 
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
