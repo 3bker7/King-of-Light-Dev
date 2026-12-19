@@ -2491,3 +2491,10 @@ incl. 60 ticks; v3279 pins updated 21/21, v3857 31/31,
 honest-text 36/36. Build green V3.1151, manifest 422
 digest c472dfe2. No economy/Firebase/public change.
 Retest owed.
+
+V3.1152 (world-market explainer lines): explainer reached
+12 words on one line; split into two visible lines
+(whitespace-pre-line), caps/fee unchanged. Guard v31152
+2 fail before, 4/4 after incl. 60 ticks; honest-text
+36/36. Build green V3.1152, manifest 422 digest b98f515d.
+No economy/Firebase/public change. Retest owed.

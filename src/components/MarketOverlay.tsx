@@ -187,7 +187,7 @@ export function MarketOverlay({
             <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Store className="w-6 h-6" /></div>
             <div>
               <h2 className="text-base font-black">السوق العالمي</h2>
-              <p className="text-[11px] font-bold text-[#F2CA6B]">
+              <p className="text-[11px] font-bold text-[#F2CA6B] whitespace-pre-line">
                 {STRINGS.worldMarketExplainer}
               </p>
             </div>

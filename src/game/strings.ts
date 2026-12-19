@@ -106,7 +106,7 @@ export const STRINGS = {
   // V3.766: under-12-words law (owner 2026-12-17) — Instinct read
   // the old ~35-word explainer live on V3.759. Cap + fee stay named.
   worldMarketExplainer:
-    'مفتوح بين الممالك، غير سوق المدينة والبورصة: إيداع 7500 فضة / 240 بضاعة يوميًا، عمولة 5%.',
+    'مفتوح بين الممالك، غير سوق المدينة والبورصة.\nإيداع 7500 فضة / 240 بضاعة يوميًا، عمولة 5%.',
 
   categories: {
     food: 'الغذاء والزراعة',
