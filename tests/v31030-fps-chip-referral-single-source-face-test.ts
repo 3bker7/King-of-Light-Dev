@@ -44,7 +44,7 @@ check('settings still declares rewards',
 const objectives = src('src/components/Objectives.tsx');
 check('objectives has no referralView details', !objectives.includes('referralView'));
 check('objectives points to settings',
-  objectives.includes('تفاصيل الدعوة موجودة في الإعدادات'));
+  objectives.includes('تفاصيل الدعوة في الإعدادات'));
 
 // Monthly/challenge view: no referral reward numbers.
 const monthly = { linesAr: openGoalLines(createOpenGoalsState(), 0) };
@@ -52,7 +52,7 @@ check('monthly view has no referral numbers',
   !monthly.linesAr.some((l) => /الداعي:|المدعو|10 ماس و3|20 ماس/.test(l)),
   monthly.linesAr.join(' | '));
 check('monthly view points to settings',
-  monthly.linesAr.includes('تفاصيل الدعوة موجودة في الإعدادات.'));
+  monthly.linesAr.includes('تفاصيل الدعوة في الإعدادات.'));
 
 // Diamond store: old 3/7/3 promises gone, pointer only.
 const diamond = diamondBalanceView(0);
@@ -60,7 +60,7 @@ check('diamond store old promises gone',
   !diamond.linesAr.some((l) => /كود صديق جديد|صديق يكمل 15|تحالف أكثر من 3 لاعبين =|جوائز الدعوة/.test(l)),
   diamond.linesAr.join(' | '));
 check('diamond store points to settings',
-  diamond.linesAr.includes('تفاصيل الدعوة موجودة في الإعدادات.'));
+  diamond.linesAr.includes('تفاصيل الدعوة في الإعدادات.'));
 check('diamond lines under 12 words',
   diamond.linesAr.every((l) => words(l) < 12));
 check('monthly lines under 12 words',

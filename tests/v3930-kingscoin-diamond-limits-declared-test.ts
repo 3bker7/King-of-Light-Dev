@@ -75,11 +75,11 @@ ok(!!burned && burned.valueAr.includes('6.78'),
 // Execution/face 3: diamonds grant-only, declared, nothing to spend.
 const diamonds = diamondBalanceView(5);
 const diamondText = diamonds.linesAr.join('\n');
-ok(diamondText.includes('مش عملة قابلة للصرف دلوقتي'),
+ok(diamondText.includes('الماس جائزة بس'),
   'diamond face declares not spendable', diamonds.linesAr);
-ok(diamondText.includes('مفيش صرف للماس دلوقتي أصلًا'),
+ok(diamondText.includes('مفيش صرف دلوقتي'),
   'diamond face declares no spend path', diamonds.linesAr);
-ok(diamondText.includes('ومفيش شراء ماس بفلوس'),
+ok(diamondText.includes('مفيش شراء'),
   'diamond face declares no purchase/transfer', diamonds.linesAr);
 ok(segmentsUnder12(diamonds.linesAr), 'diamond lines under 12 words',
   diamonds.linesAr.filter((l) => !segmentsUnder12([l])));

@@ -1,6 +1,6 @@
 {
- "version": "V3.1274",
- "digest": "a83510238f16b45366bc600b03428c9a306f714863506ffe80c9bee4a5f2c016",
+ "version": "V3.1278",
+ "digest": "7b543371f5ddadf54de922c72c0da656ae9555adc4a511104454f09613bfb5aa",
  "files": [
   {
    "path": "index.html",
@@ -876,7 +876,7 @@
   },
   {
    "path": "src/game/diamondBalance.ts",
-   "sha256": "8f1ca23d8bbd79144cafd77289e130342080e4ca4492b27a81614e149091e2e3"
+   "sha256": "c841f88dfae23bd5136b7430a657e639ff2c99eafd66a11ef15f01a6e30950c7"
   },
   {
    "path": "src/game/economy.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a0bd6a1e090216b2d2e3c31063490b62ee1a20a9d8bcc90d3b6d18945baccc24"
+   "sha256": "64efae172eb1df2be88fad886a541b67a1eac2691239716c60560f133ef0b8a8"
   },
   {
    "path": "src/game/visas.ts",

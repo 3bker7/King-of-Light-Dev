@@ -18,7 +18,7 @@ const base = { ...createOpenGoalsState(), accountCreatedMs: T };
 ok(!openGoalCards(base, 0, T, 0)
     .some((c) => c.id === 'invite-code' || c.id === 'invite-friend'),
   'fresh goals: no old invite cards');
-ok(openGoalLines(base, 0).join('\n').includes('تفاصيل الدعوة موجودة في الإعدادات'),
+ok(openGoalLines(base, 0).join('\n').includes('تفاصيل الدعوة في الإعدادات'),
   'goal lines point to settings for referral');
 
 const pending = { ...base, inviteCodePending: 'friend-123' };

@@ -69,13 +69,13 @@ check('claim records ownership without charge',
 const diamonds = diamondBalanceView(5);
 check('diamonds not spendable by execution', diamonds.spendable === false);
 check('diamond face declares no spend path',
-  diamonds.linesAr.some((l) => l.includes('مفيش صرف للماس دلوقتي أصلًا')),
+  diamonds.linesAr.some((l) => l.includes('مفيش صرف دلوقتي')),
   diamonds.linesAr.join(' | '));
 check('diamond segments under 12 words',
   diamonds.linesAr.every(segmentsUnder12),
   diamonds.linesAr.filter((l) => !segmentsUnder12(l)).join(' | '));
-check('diamond assembled line reaches 12 words',
-  diamonds.linesAr.some((l) => words(l) >= 12),
+check('diamond face is a quick summary, no line reaches 12 words',
+  diamonds.linesAr.length <= 8 && diamonds.linesAr.every((l) => words(l) < 12),
   diamonds.linesAr.join(' | '));
 
 // King's Coin face: no independent movement ledger, counters shown.

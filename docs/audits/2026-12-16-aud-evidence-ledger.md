@@ -3257,3 +3257,12 @@ place/build, salary help one compact line, diagnosis/today/
 materials/offers/news/report boxes folded behind «باقي حال
 المملكة». Guard v31263 5 FAIL before, 7/7 after incl. 60 ticks.
 No economy/Firebase/public. Retest owed on owner device.
+
+V3.1278 diamond face less talk: owner — too many menus, too much
+talk, details not understood. Diamond store face rendered 20
+repetitive lines; now 7-line quick summary (balance, reward-only
+no spend, rare rewards/grants, claim by press, no buy/convert/
+pay, packages free zero deduction, referral in Settings).
+Reward amounts stay in goals. Guard v31278 2 FAIL before, 11/11
+after incl. 60 ticks; v3948/v3930/v31040/v3310 green. No
+economy/Firebase/public. Retest owed on owner device.

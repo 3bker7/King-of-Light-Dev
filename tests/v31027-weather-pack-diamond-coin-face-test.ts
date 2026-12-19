@@ -91,7 +91,7 @@ check('referral view declares pack contents',
     !referral.includes('سكن الفراعنة كاملًا'));
 const openGoals = src('src/game/openGoals.ts');
 check('open goals referral declares pack contents',
-  openGoals.includes('تفاصيل الدعوة موجودة في الإعدادات.') &&
+  openGoals.includes('تفاصيل الدعوة في الإعدادات.') &&
     !openGoals.includes('المدعو: 20 ماس وسكن الفراعنة.') &&
     !openGoals.includes('سكن الفراعنة كاملًا'));
 const app = src('src/App.tsx');
@@ -105,8 +105,8 @@ const diamonds = diamondBalanceView(5);
 check('diamonds not spendable, declared',
   diamonds.spendable === false &&
     diamonds.packagesFreeNow === true &&
-    diamonds.linesAr.some((l) => l.includes('مفيش صرف للماس دلوقتي أصلًا')) &&
-    diamonds.linesAr.some((l) => l.includes('ولا دفع بيه في السوق أو البورصة')) &&
+    diamonds.linesAr.some((l) => l.includes('مفيش صرف دلوقتي')) &&
+    diamonds.linesAr.some((l) => l.includes('دفع بالماس')) &&
     diamonds.linesAr.every(segmentsUnder12));
 check('investment lines name prepared reward, no conversion equation',
   openGoals.includes('استثمار 500 يجهّز عملتين، و2000 يجهّز ماسة.') &&

@@ -70,8 +70,8 @@ check('claim charge is zero diamonds during testing',
 const diamonds = diamondBalanceView(5);
 check('diamonds not spendable, declared',
   diamonds.spendable === false &&
-    diamonds.linesAr.some((l) => l.includes('مفيش صرف للماس دلوقتي أصلًا')) &&
-    diamonds.linesAr.some((l) => l.includes('ولا دفع بيه في السوق أو البورصة')) &&
+    diamonds.linesAr.some((l) => l.includes('مفيش صرف دلوقتي')) &&
+    diamonds.linesAr.some((l) => l.includes('دفع بالماس')) &&
     diamonds.linesAr.every(segmentsUnder12));
 
 // Face defects: no whole-kingdom package promise anywhere.

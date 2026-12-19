@@ -72,7 +72,7 @@ const diamondView = readFileSync('src/game/diamondBalance.ts', 'utf8');
 ok(diamondView.includes('الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي')
   && designs.includes('diamondBalanceView(state.adminDiamondCredit).linesAr'),
   'diamond store names balance honestly');
-ok(objectives.includes('تفاصيل الدعوة موجودة في الإعدادات')
+ok(objectives.includes('تفاصيل الدعوة في الإعدادات')
   && !objectives.includes('referralView'),
   'goals point to settings for referral');
 ok(advisor.includes('ماس مسجّل (غير قابل للصرف دلوقتي)'), 'advisor names diamonds honestly');

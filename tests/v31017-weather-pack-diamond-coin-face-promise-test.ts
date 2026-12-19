@@ -84,8 +84,8 @@ check('clothing note only for pharaonic package',
 const diamonds = diamondBalanceView(5);
 check('diamonds not spendable, declared',
   diamonds.spendable === false &&
-    diamonds.linesAr.some((l) => l.includes('مفيش صرف للماس دلوقتي أصلًا')) &&
-    diamonds.linesAr.some((l) => l.includes('ولا دفع بيه في السوق أو البورصة')) &&
+    diamonds.linesAr.some((l) => l.includes('مفيش صرف دلوقتي')) &&
+    diamonds.linesAr.some((l) => l.includes('دفع بالماس')) &&
     diamonds.linesAr.every(segmentsUnder12));
 
 // Coin execution/face: no ledger, no market payment, no gold.

@@ -35,10 +35,10 @@ check('diamond lines plain, no technical words',
   dv.linesAr.every(plain),
   dv.linesAr.filter((l) => !plain(l)).join(' | '));
 check('diamond face still declares no spending now',
-  dv.linesAr.some((l) => l.includes('مفيش صرف للماس')));
+  dv.linesAr.some((l) => l.includes('مفيش صرف دلوقتي')));
 check('diamond face still declares free packages, zero deduction',
   dv.linesAr.some((l) => l.includes('مجانية'))
-  && dv.linesAr.some((l) => l.includes('صفر ماس')));
+  && dv.linesAr.some((l) => l.includes('صفر خصم')));
 
 // Golden save face: description short in full, plain words.
 const m: any = (STRINGS as any).modals;

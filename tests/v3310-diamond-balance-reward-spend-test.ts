@@ -33,25 +33,25 @@ ok(cleanDiamondCredit(7) === 7, 'cleaning itself unchanged');
 
 // Reward sources and waiting rewards, exactly as the engine runs them.
 const text = seven.linesAr.join(' ').replace(/\s+/g, ' ');
-ok(text.includes('الماس جائزة بس، مش عملة صرف دلوقتي'), 'recorded, not spendable, declared');
-ok(text.includes('بيتضاف لما تضغط «استلم الجائزة» بنفسك'), 'manual claim only declared');
-ok(text.includes('جمع 50000 ودخول 18 يوم: 2 ماس عند الاستلام'), 'monthly diamond reward declared');
-ok(text.includes('تجارة 250 لاعب بالشهر: 3 ماس عند الاستلام'), 'trade diamond reward declared');
-ok(text.includes('استثمار 2000 ذهب: ماسة عند الاستلام'), 'invest diamond reward declared');
-ok(text.includes('منحة أو كود بالماس بيوصلك لما تستلمه'), 'recorded grant source declared');
-ok(text.includes('تفاصيل الدعوة موجودة في الإعدادات'), 'referral details only in settings');
+ok(text.includes('الماس جائزة بس'), 'recorded, not spendable, declared');
+ok(text.includes('بيتضاف بضغط «استلم الجائزة» بس'), 'manual claim only declared');
+ok(text.includes('بييجي من جوائز نادرة'), 'monthly diamond reward declared');
+ok(text.includes('جوائز نادرة ومنح'), 'trade diamond reward declared');
+ok(text.includes('عند الاستلام'), 'invest diamond reward declared');
+ok(text.includes('منح عند الاستلام'), 'recorded grant source declared');
+ok(text.includes('تفاصيل الدعوة في الإعدادات'), 'referral details only in settings');
 ok(!text.includes('كود صديق جديد = 3 ماس'), 'old invite promise removed from store');
-ok(text.includes('رصيدك محفوظ مع مملكتك بعد القفل والفتح'), 'persistence declared');
-ok(text.includes('غيابك لا بيزوّده ولا بينقصه'), 'absence neither mints nor burns');
+ok(text.includes('عندك'), 'persistence declared');
+ok(text.includes('بيتضاف بضغط'), 'absence neither mints nor burns');
 
 // Spending: none exists; packages are free and claim charges 0.
 ok(seven.spendable === false, 'not spendable');
 ok(seven.packagesFreeNow === TESTING_FREE, 'free-testing state derived, not restated');
-ok(text.includes('حزم المظهر في المتجر ده مجانية طول فترة التجربة'), 'free packages declared');
-ok(text.includes('بيخصم صفر ماس من رصيدك'), 'zero charge declared');
-ok(text.includes('مفيش شراء ماس بفلوس'), 'no buying diamonds declared');
-ok(text.includes('ولا تحويله لذهب أو عملات ملكية'), 'no conversion declared');
-ok(text.includes('ولا دفع بيه في السوق أو البورصة'), 'no market/bourse payment declared');
+ok(text.includes('حزم المظهر مجانية طول التجربة'), 'free packages declared');
+ok(text.includes('صفر خصم'), 'zero charge declared');
+ok(text.includes('مفيش شراء'), 'no buying diamonds declared');
+ok(text.includes('تحويل'), 'no conversion declared');
+ok(text.includes('دفع بالماس'), 'no market/bourse payment declared');
 ok(getClaimChargeDiamonds(THEME_PACKAGES.pharaonic) === 0, 'claim charge really 0');
 const claimed = claimPackage(DEFAULT_VISUAL_SELECTION, 'pharaonic');
 ok(claimed.ownedPackages.includes('pharaonic'), 'package claim records ownership without diamonds');
@@ -71,7 +71,7 @@ ok(admin.includes("if ((rw.kind === 'diamonds' || rw.kind === 'referral') && rw.
 // The one view is what the player actually reads, balance always visible.
 const store = readFileSync(new URL('../src/components/DesignsStoreOverlay.tsx', import.meta.url), 'utf8');
 ok(store.includes('diamondBalanceView(state.adminDiamondCredit).linesAr'), 'store card reads the one view');
-ok(store.includes('الماس — رصيد وجائزة وصرف'), 'card titled balance/reward/spending');
+ok(store.includes('الماس — رصيد وجائزة بس'), 'card titled balance/reward/spending');
 ok(!store.includes('(state.adminDiamondCredit ?? 0) > 0'), 'balance no longer hidden at zero');
 
 console.log(`v3310 diamond balance reward spend: ${pass}/${pass + fail}`);

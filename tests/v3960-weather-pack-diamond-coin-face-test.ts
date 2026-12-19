@@ -71,7 +71,7 @@ check('claim charge is zero diamonds during testing',
 const diamonds = diamondBalanceView(5);
 check('diamonds not spendable, declared',
   diamonds.spendable === false &&
-    diamonds.linesAr.some((l) => l.includes('مفيش صرف للماس دلوقتي أصلًا')) &&
+    diamonds.linesAr.some((l) => l.includes('مفيش صرف دلوقتي')) &&
     diamonds.linesAr.every(segmentsUnder12));
 
 // Face defects: no purchase wording for a free claim, no
