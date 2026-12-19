@@ -376,6 +376,7 @@ export const CURATED = [
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/v31233-build-dock-readable-text-test.ts',
   'tests/v31234-embassy-readable-text-test.ts',
+  'tests/v31235-world-map-readable-text-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

@@ -3062,3 +3062,9 @@ V3.1234 (embassy readable text): embassy player text was
 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
 Build green V3.1234, manifest 422 digest 172e0a64. No
 economy/Firebase/public change. Retest owed.
+
+V3.1235 (world map readable text): world map player text was
+11px in 16 places — now text-xs (12px). Guard v31235
+FAIL before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1235, manifest 422 digest 32ce2721. No
+economy/Firebase/public change. Retest owed.
