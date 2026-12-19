@@ -2526,3 +2526,10 @@ under 44px -> min-h-11. Guard v31156 2 fail before,
 4/4 after incl. 60 ticks; honest-text 36/36 green.
 Build green V3.1156, manifest 422 digest 183e1589.
 No economy/Firebase/public change. Retest owed.
+
+V3.1157 (remedy link touch): inline remedy link under
+44px -> min-height 44px inline-flex. Guard v31157
+2 fail before, 4/4 after incl. 60 ticks; honest-text
+36/36 green. Build green V3.1157, manifest 422
+digest 77815001. No economy/Firebase/public change.
+Retest owed.
