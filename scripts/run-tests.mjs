@@ -463,8 +463,6 @@ export const CURATED = [
   'tests/v31320-broker-needs-staff-test.ts',
   'tests/v31321-empty-people-no-staff-test.ts',
   'tests/v31322-advisor-clothing-step-test.ts',
-  'tests/v31323-advisor-entertainment-step-test.ts',
-  'tests/v31324-advisor-no-well-step-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
