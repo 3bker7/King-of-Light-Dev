@@ -1406,7 +1406,7 @@ export function AdvisorOverlay({
                           }}
                           placeholder="اكتب رقمك بنفسك"
                           aria-label="اكتب الحد الأدنى للأجور بنفسك"
-                          className="flex-1 min-w-0 py-1.5 px-2 rounded-lg bg-white border border-[#E7D8B4] text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin placeholder:text-[#8A7759] focus:outline-none focus:border-[#C9962E]"
+                          className="flex-1 min-w-0 min-h-11 py-1.5 px-2 rounded-lg bg-white border border-[#E7D8B4] text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin placeholder:text-[#8A7759] focus:outline-none focus:border-[#C9962E]"
                         />
                         <button
                           type="button"

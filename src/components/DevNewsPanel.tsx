@@ -155,7 +155,7 @@ export function DevNewsPanel({
                     <button
                       type="button"
                       onClick={() => onSystemNoticeAction(notice.id)}
-                      className="mt-1.5 rounded-lg bg-[#14524A] px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1B685E]"
+                      className="mt-1.5 min-h-11 rounded-lg bg-[#14524A] px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1B685E]"
                     >
                       {SYSTEM_NOTICE_CHECK_LABEL_AR}
                     </button>
@@ -243,7 +243,7 @@ export function DevNewsPanel({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="عنوان الخبر — مثال: ضفنا سوقًا جديدًا"
               aria-label="عنوان الخبر"
-              className="mt-2 w-full rounded-lg border border-[#E3D3AC] bg-white px-2.5 py-1.5 text-xs font-bold text-[#2B2118] placeholder:text-[#9A8B6D] outline-none focus:border-[#C9962E]"
+              className="mt-2 min-h-11 w-full rounded-lg border border-[#E3D3AC] bg-white px-2.5 py-1.5 text-xs font-bold text-[#2B2118] placeholder:text-[#9A8B6D] outline-none focus:border-[#C9962E]"
             />
             <textarea
               value={body}
@@ -252,7 +252,7 @@ export function DevNewsPanel({
               onChange={(e) => setBody(e.target.value)}
               placeholder="نص الخبر — مثال: مكان السوق تغيّر إلى الساحة الشرقية."
               aria-label="نص الخبر"
-              className="mt-1.5 w-full rounded-lg border border-[#E3D3AC] bg-white px-2.5 py-1.5 text-xs font-bold text-[#2B2118] placeholder:text-[#9A8B6D] outline-none focus:border-[#C9962E] resize-none"
+              className="mt-1.5 min-h-11 w-full rounded-lg border border-[#E3D3AC] bg-white px-2.5 py-1.5 text-xs font-bold text-[#2B2118] placeholder:text-[#9A8B6D] outline-none focus:border-[#C9962E] resize-none"
             />
             <div className="mt-2 flex items-center gap-2">
               <button
@@ -263,7 +263,7 @@ export function DevNewsPanel({
                   setTitle('');
                   setBody('');
                 }}
-                className="rounded-lg bg-[#14524A] px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1B685E] disabled:opacity-40"
+                className="min-h-11 rounded-lg bg-[#14524A] px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1B685E] disabled:opacity-40"
               >
                 {publishing ? 'جارٍ النشر…' : 'نشر الخبر'}
               </button>

@@ -2439,3 +2439,10 @@ Guard v31145 3 fail before, 5/5 after incl. 60 ticks;
 honest-text green. Build green V3.1145, manifest 422
 digest 36df1298. No economy/Firebase/public change.
 Retest owed.
+
+V3.1146 (inputs touch): news check/publish buttons, news
+title/body fields and advisor wage input ~28px ->44px.
+Guard v31146 4 fail before, 5/5 after incl. 60 ticks;
+honest-text green. Build green V3.1146, manifest 422
+digest 3ba1ce5c. No economy/Firebase/public change.
+Retest owed.
