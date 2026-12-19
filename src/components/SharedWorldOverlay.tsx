@@ -269,7 +269,7 @@ export function SharedWorldOverlay({
                 </button>
               </form>
 
-              <div className="flex items-center gap-2 text-[10px] text-[#8A7759]">
+              <div className="flex items-center gap-2 text-[11px] text-[#8A7759]">
                 <div className="flex-1 h-px bg-[#E3D3AC]" />
                 <span>أو</span>
                 <div className="flex-1 h-px bg-[#E3D3AC]" />
@@ -291,7 +291,7 @@ export function SharedWorldOverlay({
                 </p>
               )}
 
-              <p className="text-[10px] text-[#6F5C43] leading-relaxed">
+              <p className="text-[11px] text-[#6F5C43] leading-relaxed">
                 <span className="block">اللعب على جهازك لا يتطلب حساباً.</span>
                 <span className="block">عند الانضمام تُسجَّل مملكتك بجوار الممالك القائمة.</span>
                 <span className="block">وبورصة العالم آخر سعر محفوظ بس.</span>
@@ -316,7 +316,7 @@ export function SharedWorldOverlay({
                     </div>
                     {user.email && (
                       <div
-                        className="text-[10px] text-[#6F5C43] truncate"
+                        className="text-[11px] text-[#6F5C43] truncate"
                         dir="ltr"
                       >
                         {user.email}
@@ -368,7 +368,7 @@ export function SharedWorldOverlay({
                 <span>بطاقة المملكة في العالم</span>
               </div>
               <span
-                className={`px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${goldBandMeta.cls}`}
+                className={`px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${goldBandMeta.cls}`}
               >
                 {goldBandMeta.labelAr}
               </span>
@@ -420,7 +420,7 @@ export function SharedWorldOverlay({
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 text-[10px] text-[#6F5C43]">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#6F5C43]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
               <span>
                 الخصوصية محفوظة: يظهر للآخرين تصنيف الخزنة فقط دون رصيدك الدقيق.
@@ -437,7 +437,7 @@ export function SharedWorldOverlay({
               هوية المملكة والحاكم
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold text-[#6F5C43]">
+              <label className="block text-[11px] font-bold text-[#6F5C43]">
                 اسم المملكة (حد {MAX_KINGDOM_NAME_LENGTH} حرفاً)
               </label>
               <input
@@ -449,7 +449,7 @@ export function SharedWorldOverlay({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold text-[#6F5C43]">
+              <label className="block text-[11px] font-bold text-[#6F5C43]">
                 اسم الحاكم (حد {MAX_RULER_NAME_LENGTH} حرفاً)
               </label>
               <input
@@ -508,7 +508,7 @@ export function SharedWorldOverlay({
               {promoMessage && (
                 <p className="text-[11px] font-bold text-[#6F5C43]">{promoMessage}</p>
               )}
-              <p className="text-[10px] text-[#6F5C43]">
+              <p className="text-[11px] text-[#6F5C43]">
                 كل كود يُستخدم مرة واحدة فقط لكل حساب،<br />
                 وتُسجَّل مكافأته في دفتر المملكة.
               </p>

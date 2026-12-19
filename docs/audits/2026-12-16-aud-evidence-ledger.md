@@ -2677,3 +2677,9 @@ Guard v31179 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1179,
 manifest 422 digest a9f57694. No economy/Firebase/
 public change. Retest owed.
+
+V3.1180 (shared-world): shared world labels and notes were 10px -> 11px.
+Guard v31180 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1180,
+manifest 422 digest 2147fe9d. No economy/Firebase/
+public change. Retest owed.
