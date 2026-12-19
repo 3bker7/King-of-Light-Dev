@@ -3447,3 +3447,8 @@ level falls to goals. Guard v31311 4 FAIL before, 9/9 after
 incl. 60 ticks and composite deriveFirstStep states; v31308
 guard repaired for the V3.1309 unstaffed-shop priority;
 honest-text green. No economy/Firebase/public.
+
+V3.1312 clinic needs doctor: an unstaffed clinic granted every
+citizen +1 health monthly; staffed slot now required, same law
+as treatment/school. Guard v31312 3 FAIL before, green after
+incl. 60 ticks; honest-text green. No economy/Firebase/public.

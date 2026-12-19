@@ -15,25 +15,22 @@ export function applyMonthlyInstitutions(
   cubes: Cube[],
   totalMonths: number
 ): Citizen[] {
-  // V3.1310: a school with no teacher teaches nobody — staffed
-  // slot required, same law as clinic/shop.
+  // V3.1310/V3.1312: a school with no teacher teaches nobody and
+  // a clinic with no doctor helps nobody — staffed slot required,
+  // same law as treatment/shop.
   const staffing = computeStaffing(cubes, citizens.length, citizens);
-  const schoolExists = cubes.some(
-    (cube) =>
-      cube.owner === 'player' &&
-      !cube.degraded &&
-      ((cube.themeId === 'school' &&
-        staffing.staffedSlots.has(makeSlotKey(cube.id, 0))) ||
-        (cube.secondThemeId === 'school' &&
-          staffing.staffedSlots.has(makeSlotKey(cube.id, 1))))
-  );
-  // V3.17: only a built, operating (non-degraded) clinic helps anyone.
-  const clinicExists = cubes.some(
-    (cube) =>
-      cube.owner === 'player' &&
-      !cube.degraded &&
-      (cube.themeId === 'clinic' || cube.secondThemeId === 'clinic')
-  );
+  const hasStaffedTheme = (themeId: string) =>
+    cubes.some(
+      (cube) =>
+        cube.owner === 'player' &&
+        !cube.degraded &&
+        ((cube.themeId === themeId &&
+          staffing.staffedSlots.has(makeSlotKey(cube.id, 0))) ||
+          (cube.secondThemeId === themeId &&
+            staffing.staffedSlots.has(makeSlotKey(cube.id, 1))))
+    );
+  const schoolExists = hasStaffedTheme('school');
+  const clinicExists = hasStaffedTheme('clinic');
 
   // V3.624: work-linked need effects read standing workplaces
   // only — a degraded stopped building pays no wage and its
