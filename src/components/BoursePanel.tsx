@@ -144,24 +144,24 @@ export function BoursePanel({
     <div className="space-y-2.5">
       <div data-ui="bourse-hero" className="game-hero flex items-center justify-between gap-2 flex-wrap p-3">
         <div className="space-y-1">
-          <p className="text-[11px] font-bold leading-relaxed text-white/85 whitespace-pre-line">
+          <p className="text-xs font-bold leading-relaxed text-white/85 whitespace-pre-line">
             {isWorldBourse ? STRINGS.bourse.subtitleWorld : STRINGS.bourse.subtitle}
           </p>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#2B2118] bg-[#F2CA6B] border border-[#C9962E] rounded-full px-2.5 py-1 tabular-nums-latin">
+          <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#2B2118] bg-[#F2CA6B] border border-[#C9962E] rounded-full px-2.5 py-1 tabular-nums-latin">
             <Landmark className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
             <span>
               صندوق قصر الشعب: {formatGoldAmountAr(state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100)}
             </span>
           </p>
           {isWorldBourse && (
-            <p className="text-[11px] font-bold text-[#14524A] tabular-nums-latin">
+            <p className="text-xs font-bold text-[#14524A] tabular-nums-latin">
               سوق اللاعبين مفتوح: 7500 فضة، 240 وحدة، عمولة 5%.
               <br />
               تنشر وتشتري وتسحب وتحصّل.
             </p>
           )}
           {isWorldBourse && (
-            <p className="text-[11px] font-bold text-[#14524A] whitespace-pre-line">
+            <p className="text-xs font-bold text-[#14524A] whitespace-pre-line">
               {SHARED_BOURSE_CLOSED_AR}
             </p>
           )}
@@ -172,7 +172,7 @@ export function BoursePanel({
               <Globe className="w-3.5 h-3.5 shrink-0" />
               <span>بورصة العالم — آخر سعر محفوظ</span>
               {worldBourseDay !== null && (
-                <span className="text-[11px] opacity-80 tabular-nums-latin">
+                <span className="text-xs opacity-80 tabular-nums-latin">
                   · {new Date(worldBourseDay * 86_400_000).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </span>
               )}
@@ -190,10 +190,10 @@ export function BoursePanel({
       </div>
 
       {gate.openedByDeveloper && (
-        <p className="text-[11px] font-bold text-[#8A5F12]">{gate.reasonAr}</p>
+        <p className="text-xs font-bold text-[#8A5F12]">{gate.reasonAr}</p>
       )}
       {developerMarketBlocked && (
-        <div className="p-2.5 rounded-lg bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-bold text-[#8A5F12]">
+        <div className="p-2.5 rounded-lg bg-[#F8E7C1] border border-[#E2BA64] text-xs font-bold text-[#8A5F12]">
           حساب المطوّر للإدارة بس: مفيش شراء ولا بيع منه، مشاهدة فقط.
         </div>
       )}
@@ -201,7 +201,7 @@ export function BoursePanel({
       {(() => {
         const bourseView = boursePriceDealSourceView(state, isWorldBourse);
         return (
-          <div className="p-2.5 rounded-lg bg-[#FBF6E9] border border-[#D8BE86] text-[11px] font-bold text-[#3A2E1A] space-y-1">
+          <div className="p-2.5 rounded-lg bg-[#FBF6E9] border border-[#D8BE86] text-xs font-bold text-[#3A2E1A] space-y-1">
             <div className="font-extrabold text-[#8A5F12]">{bourseView.titleAr}</div>
             {bourseView.linesAr.map((line, i) => (
               <p key={i} className="leading-relaxed tabular-nums-latin">{line}</p>
@@ -211,7 +211,7 @@ export function BoursePanel({
       })()}
 
       {!isWorldBourse && state.worldDemand && (
-        <div className="p-2.5 rounded-lg bg-[#EAF3F0] border border-[#8CC3B8] text-[11px] font-bold text-[#173F39] space-y-1">
+        <div className="p-2.5 rounded-lg bg-[#EAF3F0] border border-[#8CC3B8] text-xs font-bold text-[#173F39] space-y-1">
           <div className="font-extrabold">تجارة الممالك المجاورة</div>
           {/* V3.810: each kingdom and each traded good on its own
               short line (احمد law 2026-12-17). */}
@@ -228,7 +228,7 @@ export function BoursePanel({
       )}
 
       {gauges && (
-        <div className="p-2.5 rounded-lg bg-[#FBF6E9] border border-[#D8BE86] text-[11px] font-bold text-[#3A2E1A] space-y-1.5">
+        <div className="p-2.5 rounded-lg bg-[#FBF6E9] border border-[#D8BE86] text-xs font-bold text-[#3A2E1A] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[#8A5F12] font-extrabold">
               <Scale className="w-3.5 h-3.5 shrink-0" />
@@ -239,7 +239,7 @@ export function BoursePanel({
                 type="button"
                 aria-label="ما هذا؟"
                 onClick={() => setMizanHelpOpen((v) => !v)}
-                className="w-11 h-11 rounded-full border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
+                className="w-11 h-11 rounded-full border border-[#8A5F12] text-[#8A5F12] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
               >
                 ؟
               </button>
@@ -433,14 +433,14 @@ export function BoursePanel({
                     <div className="text-xs font-extrabold text-[#2B2118]">
                       {STRINGS.resources[resource]}
                     </div>
-                    <div className="text-[11px] text-[#6F5C43]">
+                    <div className="text-xs text-[#6F5C43]">
                       {STRINGS.bourse.inStock}:{' '}
                       <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
                         {stock}
                       </span>
                     </div>
                     {!isWorldBourse && (
-                      <div className="text-[11px] text-[#6F5C43]">
+                      <div className="text-xs text-[#6F5C43]">
                         <span className="tabular-nums-latin">
                           {STRINGS.bourse.volumeLine(
                             state.dailyBought[resource] ?? 0,
@@ -482,7 +482,7 @@ export function BoursePanel({
                           return null;
                         }
                         return (
-                          <div className="text-[11px] font-extrabold text-[#A83629]">
+                          <div className="text-xs font-extrabold text-[#A83629]">
                             <span className="tabular-nums-latin">
                               {STRINGS.marketStory.coverLabel(
                                 Math.round(cover * 10) / 10
@@ -496,7 +496,7 @@ export function BoursePanel({
 
                 {/* Price & Daily change */}
                 <div className="text-left">
-                  <div className="flex items-center justify-end gap-1 text-[11px] font-bold">
+                  <div className="flex items-center justify-end gap-1 text-xs font-bold">
                     {diff > 0 ? (
                       <span className="text-[#3E9B4F] flex items-center gap-0.5 tabular-nums-latin">
                         <ArrowUpRight className="w-3 h-3" />+{pct}%
@@ -513,7 +513,7 @@ export function BoursePanel({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-[#6F5C43]">
+                  <div className="text-xs text-[#6F5C43]">
                     {STRINGS.bourse.buyPrice}{' '}
                     <span className="font-extrabold text-[#8A5F12] tabular-nums-latin">
                       {buyPrice}
@@ -543,7 +543,7 @@ export function BoursePanel({
                     [...(state.marketStory ?? [])].reverse().find((e) => e.resource === resource)?.textAr ?? null,
                 });
                 return (
-                  <div className="p-2 rounded-lg bg-[#FBF6E9] border border-[#E7D9AE] text-[11px] font-bold text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
+                  <div className="p-2 rounded-lg bg-[#FBF6E9] border border-[#E7D9AE] text-xs font-bold text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
                     <div>{house.lastDealAr}</div>
                     <div>{house.volumeAr}</div>
                     <div>{house.offersAr} · {house.requestsAr}</div>
@@ -554,7 +554,7 @@ export function BoursePanel({
 
               {/* Buy row */}
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-extrabold text-[#14524A] w-9 shrink-0">
+                <span className="text-xs font-extrabold text-[#14524A] w-9 shrink-0">
                   {STRINGS.bourse.buyAction}
                 </span>
                 {TRADE_BATCH_QUANTITIES.map((qty) => (
@@ -563,7 +563,7 @@ export function BoursePanel({
                     type="button"
                     disabled={developerMarketBlocked || maxBuy < qty}
                     onClick={() => onTrade(resource, 'buy', qty)}
-                    className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-bold tabular-nums-latin transition-colors"
+                    className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-bold tabular-nums-latin transition-colors"
                   >
                     +{qty}
                   </button>
@@ -572,7 +572,7 @@ export function BoursePanel({
                   type="button"
                   disabled={developerMarketBlocked || maxBuy <= 0}
                   onClick={() => onTrade(resource, 'buy', 'max')}
-                  className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-bold transition-colors"
+                  className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-bold transition-colors"
                 >
                   {STRINGS.bourse.maxLabel}
                 </button>
@@ -580,7 +580,7 @@ export function BoursePanel({
 
               {/* Sell row */}
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-extrabold text-[#8A5F12] w-9 shrink-0">
+                <span className="text-xs font-extrabold text-[#8A5F12] w-9 shrink-0">
                   {STRINGS.bourse.sellAction}
                 </span>
                 {TRADE_BATCH_QUANTITIES.map((qty) => (
@@ -589,7 +589,7 @@ export function BoursePanel({
                     type="button"
                     disabled={developerMarketBlocked || !canSellAny || maxSell < qty}
                     onClick={() => onTrade(resource, 'sell', qty)}
-                    className="flex-1 min-h-11 rounded-xl bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-[11px] font-bold tabular-nums-latin transition-colors"
+                    className="flex-1 min-h-11 rounded-xl bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-xs font-bold tabular-nums-latin transition-colors"
                   >
                     -{qty}
                   </button>
@@ -598,32 +598,32 @@ export function BoursePanel({
                   type="button"
                   disabled={developerMarketBlocked || !canSellAny}
                   onClick={() => onTrade(resource, 'sell', 'max')}
-                  className="flex-1 min-h-11 rounded-xl bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-[11px] font-bold transition-colors"
+                  className="flex-1 min-h-11 rounded-xl bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-xs font-bold transition-colors"
                 >
                   {STRINGS.bourse.maxLabel}
                 </button>
               </div>
               {!developerMarketBlocked && maxBuy <= 0 && (
-                <p className="text-[11px] font-bold text-[#8A5F12]">
+                <p className="text-xs font-bold text-[#8A5F12]">
                   {storageRoom <= 0
                     ? 'مكان تخزين السلعة دي مليان دلوقتي، فمفيش شراء.'
                     : 'ذهبك وفضتك مش مكفيين للشراء دلوقتي.'}
                 </p>
               )}
               {!developerMarketBlocked && maxBuy > 0 && storageRoom < affordableBuy && (
-                <p className="text-[11px] font-bold text-[#8A5F12] tabular-nums-latin">
+                <p className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
                   مكان التخزين الفاضي يكفي {storageRoom} وحدة بس دلوقتي
                 </p>
               )}
               {!developerMarketBlocked && !canSellAny && (
-                <p className="text-[11px] font-bold text-[#8A5F12]">
+                <p className="text-xs font-bold text-[#8A5F12]">
                   {maxSell <= 0
                     ? 'مفيش مخزون من السلعة دي للبيع.'
                     : 'سعر البيع صفر دلوقتي، فمفيش بيع.'}
                 </p>
               )}
               {palaceLimitsSell && (
-                <p className="text-[11px] font-bold text-[#8A5F12] tabular-nums-latin">
+                <p className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
                   {palaceMaxSell === 0
                     ? 'صندوق قصر الشعب مش مكفي يشتري وحدة دلوقتي'
                     : `صندوق قصر الشعب يكفي يشتري ${palaceMaxSell} وحدة دلوقتي`}
@@ -644,7 +644,7 @@ export function BoursePanel({
             <span>{STRINGS.marketStory.title}</span>
           </div>
           {(state.marketStory ?? []).length === 0 ? (
-            <div className="text-[11px] font-bold text-[#6F5C43]">
+            <div className="text-xs font-bold text-[#6F5C43]">
               {STRINGS.marketStory.empty}
             </div>
           ) : (
@@ -657,7 +657,7 @@ export function BoursePanel({
                     key={`ms-${entry.day}-${entry.kind}-${entry.resource ?? entry.cubeId ?? 'x'}-${idx}`}
                     className="p-1.5 rounded bg-white/70 border border-[#E7D9AE] space-y-0.5"
                   >
-                    <div className="text-[11px] font-extrabold text-[#2B2118]">
+                    <div className="text-xs font-extrabold text-[#2B2118]">
                       {entry.textAr}
                       <span className="text-[#8A7759] font-bold tabular-nums-latin">
                         {' '}
@@ -667,7 +667,7 @@ export function BoursePanel({
                     {entry.causes.map((cause, ci) => (
                       <div
                         key={ci}
-                        className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin whitespace-pre-line"
+                        className="text-xs font-bold text-[#6F5C43] tabular-nums-latin whitespace-pre-line"
                       >
                         {cause}
                       </div>
@@ -685,11 +685,11 @@ export function BoursePanel({
               <Newspaper className="w-4 h-4 text-[#14524A]" />
               <span>نشرة العالم</span>
             </span>
-            <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+            <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
               {new Date(worldNewsletter.day * 86_400_000).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}
             </span>
           </div>
-          <ul className="space-y-1 text-[11px] font-bold text-[#3B2F20] leading-relaxed">
+          <ul className="space-y-1 text-xs font-bold text-[#3B2F20] leading-relaxed">
             {worldNewsletter.lines.map((line, idx) => (
               <li key={`wn-${idx}`} className="whitespace-pre-line">• {line}</li>
             ))}
@@ -699,10 +699,10 @@ export function BoursePanel({
 
       {isWorldBourse && worldFromLocalLines && worldFromLocalLines.length > 0 && (
         <div className="p-2.5 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] space-y-1">
-          <div className="text-[11px] font-extrabold text-[#14524A]">
+          <div className="text-xs font-extrabold text-[#14524A]">
             من العالم
           </div>
-          <ul className="space-y-0.5 text-[11px] font-bold text-[#1E4B44] leading-relaxed">
+          <ul className="space-y-0.5 text-xs font-bold text-[#1E4B44] leading-relaxed">
             {worldFromLocalLines.map((line, idx) => (
               <li key={`fw-${idx}`} className="whitespace-pre-line">• {line}</li>
             ))}

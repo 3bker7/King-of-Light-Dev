@@ -2944,3 +2944,10 @@ v31215 fail before (missing helper), 8/8 after incl. 60 ticks;
 honest-text and entry-watchdog green. Build green V3.1215,
 manifest 422 digest 68592f2a. No economy/Firebase/public
 change. Instinct live retest owed.
+
+V3.1216 (bourse readable text): bourse panel player text was
+11px in 34 places, too small on the phone — now text-xs
+(12px) across the panel. Guard v31216 3 FAIL before, 4/4
+after incl. 60 ticks; honest-text green. Build green
+V3.1216, manifest 422 digest ce1b89b8. No economy/Firebase/
+public change. Retest owed.

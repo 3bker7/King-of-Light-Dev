@@ -1,6 +1,6 @@
 {
- "version": "V3.1214",
- "digest": "0fcbd37dd7712afeb27f18378586daff6612e8754d1e1a7621b5659bb15f8af5",
+ "version": "V3.1216",
+ "digest": "ce1b89b8c51f39b0b8619789c8bdd0cac8fccec4c87567da927622abe2f95231",
  "files": [
   {
    "path": "index.html",
@@ -516,11 +516,11 @@
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
-   "sha256": "eb4f7f376dfd5b74b8614723ef4b23b22c636b26a31fc4c0d6b5ae99ca2b914d"
+   "sha256": "ef6bacbbd71d2489fba17de6d88019c250dd38b66121a009701be9df8457a3fd"
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "9e976c2bf30399233b1b9dfd379691a70a14648e520749e1806fde9467aae325"
+   "sha256": "79aa65627c46b1680093242c4061582dedfc72f24b4c55453382e15f2da92346"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -656,7 +656,7 @@
   },
   {
    "path": "src/components/bootMilestone.ts",
-   "sha256": "3036aa26c68736a5b689bdd227dfc8f37d993c14fcbefd6f16543ce47a0ede89"
+   "sha256": "fc19a80048dfeaaa3df26165fb0f30e18d2e75d5b1a0baca2137b81ebd65b89c"
   },
   {
    "path": "src/components/entryCloudGate.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c5fa25a89c39e2c13a88e6cb6bebee7119093652529301ebf3a94ac3b2e4d816"
+   "sha256": "32483dc552c2202ee8d1f8854048fcb7cf9b31d336597a533736e589c7603821"
   },
   {
    "path": "src/game/visas.ts",
@@ -1496,7 +1496,7 @@
   },
   {
    "path": "src/main.tsx",
-   "sha256": "dc9dc8379bbbf8eb0978f91afe0c21d9b2e2aecf54b04365f3980b2e9040b77c"
+   "sha256": "d503a154a3e1d55585fcc7c3906ecd192e5a2329dead87f163b9c691e8dee4fb"
   },
   {
    "path": "src/net/actionNotifications.ts",
