@@ -2877,7 +2877,7 @@ export function Inspector({
             });
             return (
               <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
-                <div className="text-xs font-extrabold text-[#8A6414]">التنبيهات — مشكلة وسبب وحل</div>
+                <div className="text-xs font-extrabold text-[#8A6414]">التنبيهات — مشكلة وسبب وطريق</div>
                 {view.linesAr.map((line) => (
                   <p key={line} className="text-[11px] font-bold text-[#4F3F2B]">{line}</p>
                 ))}
@@ -2915,13 +2915,13 @@ export function Inspector({
                 <button
                   type="button"
                   aria-expanded={routesOpen}
-                  aria-label={`${alert.titleAr} — اختر طريقة الحل`}
+                  aria-label={`${alert.titleAr} — اختر الطريق`}
                   onClick={() => { setAlertRoutesFor(routesOpen ? null : alertKey); setAlertRequestOpenFor(null); }}
                   className="w-full min-h-[44px] flex items-center gap-2 text-right active:scale-[0.99] transition-transform"
                 >
                   <span className="w-8 h-8 rounded-full bg-[#E8A33D] border-2 border-[#2B2118] text-[#2B2118] font-black flex items-center justify-center shrink-0">!</span>
                   <span className="text-xs font-extrabold text-[#2B2118] flex-1">{alert.titleAr}</span>
-                  <span className="text-[11px] font-extrabold text-[#14524A] shrink-0">{routesOpen ? 'إخفاء الحلول' : 'اضغط للحلول ▾'}</span>
+                  <span className="text-[11px] font-extrabold text-[#14524A] shrink-0">{routesOpen ? 'إخفاء الطرق' : 'اضغط للطرق ▾'}</span>
                 </button>
                 <p className="text-[11px] font-bold text-[#4F3F2B] whitespace-pre-line">{alert.detailAr}</p>
                 <p className="text-[11px] font-extrabold text-[#14524A] whitespace-pre-line">{alert.remedyAr}</p>

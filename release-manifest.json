@@ -1,6 +1,6 @@
 {
- "version": "V3.1020",
- "digest": "cc7087798a5af09cfb5955590b7c6c1e6f74cc5e3021619d313ad23deb983fc5",
+ "version": "V3.1021",
+ "digest": "8ccf0a104c2f7e2f0cb2336b90c715d5e8d5648777a2fa213b42ed2ca1aa0c3f",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "1967ec45265b42a566f8f9a48867e34014ec56a0e8a3e5e4485e274df70a4e47"
+   "sha256": "0e63926ec1f04b6b57d5e52b697f417612f5fb1ac6584a97eb4a45894635f450"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "b140f29c8d919fc15ec766f8e4e6e42c8b3273369f9d5766d89af17f63205606"
+   "sha256": "d427132e9baf93465fd8ec71caf05d4307536d5841c5b3a2156515b5ba887613"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -988,7 +988,7 @@
   },
   {
    "path": "src/game/inviteView.ts",
-   "sha256": "bfb9666042915203e1f98e38026e46d2889cac6f9201962f02e3dbeac77ab181"
+   "sha256": "6399d4f46be1d44a28322734720ff61e99ed8878e69e9f91fe0687c51d262a03"
   },
   {
    "path": "src/game/kingdomAdvisory.ts",
@@ -1196,7 +1196,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "58ba32e968a1c9a309118773a9dafbe6c75400824b84ee07ffd08fe909da72bd"
+   "sha256": "77ef94ef2de65a7ebe5c144274827aaa888c067c2371ceccdf248c2e3b07dad8"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "026714dea72804ef09e343224bae26ccd65c6d5c391204169ac90d87a521582a"
+   "sha256": "e2e40d4c510112b441c224a548bdd87668269995e0b47a71f5de2aa0493154d8"
   },
   {
    "path": "src/game/visas.ts",

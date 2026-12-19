@@ -149,7 +149,7 @@ ok(text.includes('مش مخزن ولا وعد') && text.includes('ما بيصر�
 // App arms fix routes by level + materials, not treasury gold alone.
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 ok(inspector.includes('buildingAlertProblemCauseFixView') &&
-  inspector.includes('التنبيهات — مشكلة وسبب وحل') &&
+  inspector.includes('التنبيهات — مشكلة وسبب وطريق') &&
   inspector.includes('treasurySilver: state.treasurySilver') &&
   inspector.includes('palaceGold: state.palaceOfPeople.gold') &&
   inspector.includes('prices: state.prices'),

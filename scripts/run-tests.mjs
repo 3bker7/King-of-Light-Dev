@@ -164,6 +164,7 @@ export const CURATED = [
   'tests/v31018-goals-header-queue-cv-face-promise-test.ts',
   'tests/v31019-thirst-shield-stars-level-face-promise-test.ts',
   'tests/v31020-golden-perf-diamond-plain-face-test.ts',
+  'tests/v31021-claim-capacity-alert-visit-face-promise-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

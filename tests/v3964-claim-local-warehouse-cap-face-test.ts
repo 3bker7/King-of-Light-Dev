@@ -41,7 +41,7 @@ check('no claim line promises server protection',
   !cv.linesAr.some((l) => /حماية خادم|محمي خادمي|يمنع التلاعب/.test(l)),
   cv.linesAr.join(' | '));
 check('anti-repeat scoped to recorded claim, not absolute',
-  cv.linesAr.some((l) => l.includes('المسجل مستلم ما يتصرفش تاني'))
+  cv.linesAr.some((l) => l.includes('المسجل مستلم في حفظك ما يتصرفش تاني'))
     && !cv.linesAr.some((l) => l.includes('المصروف خلاص ما يتصرفش تاني')),
   cv.linesAr.join(' | '));
 check('claim segments under 12 words',
@@ -90,6 +90,6 @@ check('building summary preserves explicit breaks',
   /whitespace-pre-line[^>]*>\{info\.summary\}/.test(card));
 
 check('version at least V3.964',
-  GAME_VERSION >= 'V3.964', GAME_VERSION);
+  Number(GAME_VERSION.replace('V3.','')) >= 964, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

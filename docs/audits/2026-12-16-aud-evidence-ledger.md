@@ -1507,3 +1507,18 @@ perf counters named in plain words (movement smoothness,
 stutter count, slowdown count). Guard v31020 (11 fail
 before incl. version stamp, green after 15/15). No
 economy numbers changed, no Firebase publishing.
+V3.1021 (AUD-11): claim/capacity + alert/visit claims pinned
+by execution — claim record in the player's save on their
+device, no official anti-tamper proof; central capacity
+3000 per good with three built warehouses raising nothing;
+advisor press builds/pays/hires/fixes nothing; visit
+movement display only, not a live broadcast. Face defects
+fixed: alert route buttons said build house/shop/project
+while handlers only arm the build tool, now prepare;
+alerts title and press label promised a fix while press
+only opens routes, now route; claim/invite no-repeat lines
+stated absolute without the save constraint and used the
+technical word for trusted, now constrained and plain.
+Guard v31021 (8 fail before incl. version stamp, green
+after 16/16). No economy numbers changed, no Firebase
+publishing.

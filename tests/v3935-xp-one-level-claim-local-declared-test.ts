@@ -47,11 +47,11 @@ check('second press pays nothing (local claimed list)',
 
 const claimLines = claimPressFundingSpendView(
   first.goals, 10, 0, 1000, false, 0, now).linesAr.join('\n');
-check('face declares no-repeat', claimLines.includes('المسجل مستلم ما يتصرفش تاني'));
+check('face declares no-repeat', claimLines.includes('المسجل مستلم في حفظك ما يتصرفش تاني'));
 check('face declares claim record is local',
-  claimLines.includes('سجل الاستلام محلي في حفظك'), claimLines.slice(0, 300));
+  claimLines.includes('سجل الاستلام في حفظك على جهازك'), claimLines.slice(0, 300));
 check('face declares no server proof against tampering',
-  claimLines.includes('مش إثبات رسمي ضد التلاعب'));
+  claimLines.includes('مش تأكيد رسمي ضد التلاعب'));
 check('no face line promises server protection',
   !/حماية خادمية|خادم بيمنع|مضمون من الخادم/.test(claimLines));
 

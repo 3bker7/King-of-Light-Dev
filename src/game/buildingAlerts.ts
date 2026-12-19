@@ -215,9 +215,9 @@ export function alertRoutes(
       // Residents cannot be bought — housing, jobs and advice only.
       return [
         go,
-        { id: 'house', labelAr: 'بناء بيت', hintAr: 'يجهز بيتًا؛ السكان مش للشراء، بلا وصول مضمون', themeId: 'house' },
+        { id: 'house', labelAr: 'جهّز بيتًا', hintAr: 'يجهز بيتًا؛ السكان مش للشراء، بلا وصول مضمون', themeId: 'house' },
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس؛ التعيين تلقائي ومش بيتم من الزر' },
-        { id: 'build', labelAr: 'بناء محل', hintAr: 'يجهز محلًا، مش بيبنيه ولا يجيب سكان فورًا', themeId: 'shop' },
+        { id: 'build', labelAr: 'جهّز محلًا', hintAr: 'يجهز محلًا، مش بيبنيه ولا يجيب سكان فورًا', themeId: 'shop' },
       ];
     case 'degraded':
       if (alert.upkeepPayer === 'private_owner') return [
@@ -236,7 +236,7 @@ export function alertRoutes(
       return [
         go,
         { id: 'advisor', labelAr: 'قرار الاستثمار', hintAr: 'القرار نفسه من المستشار: قبول أو رفض' },
-        { id: 'build', labelAr: 'بناء المشروع بنفسك', hintAr: 'يجهز المشروع، مش بيقبل الطلب ولا يلغيه', themeId: alert.themeId ?? undefined },
+        { id: 'build', labelAr: 'جهّز المشروع بنفسك', hintAr: 'يجهز المشروع، مش بيقبل الطلب ولا يلغيه', themeId: alert.themeId ?? undefined },
         { id: 'embassy', labelAr: 'السفارات الثنائية', hintAr: 'بيفتح السفارات بس، من غير مساعدة مضمونة' },
       ];
     case 'project_waiting':

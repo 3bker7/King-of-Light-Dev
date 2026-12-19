@@ -44,7 +44,7 @@ check('no claim line promises server protection',
   !cv.linesAr.some((l) => /حماية خادم|محمي خادمي|يمنع التلاعب/.test(l)),
   cv.linesAr.join(' | '));
 check('anti-repeat scoped to recorded claim',
-  cv.linesAr.some((l) => l.includes('المسجل مستلم ما يتصرفش تاني')));
+  cv.linesAr.some((l) => l.includes('المسجل مستلم في حفظك ما يتصرفش تاني')));
 const gs = readFileSync('src/game/gameState.ts', 'utf8');
 check('no refusal toast promises absolute never-again',
   !gs.includes('مفيش استلام تاني'));

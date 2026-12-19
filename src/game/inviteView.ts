@@ -148,7 +148,7 @@ export function inviteCodeVerificationRewardView(input: {
   linesAr.push(`المسجل ${recorded.recordedFriends} — أفضل تقدم ${recorded.bestFriendDays}/15 يوم.`);
   linesAr.push(`الجاهز ${recorded.readyFriends} — المستلم ${recorded.claimedFriends}.`);
   linesAr.push('جائزة الصديق منحة — لا خصم من الخزينة.');
-  linesAr.push('لا ربط موثوق يثبت دخول صديق وساعته.');
+  linesAr.push('مفيش ربط مؤكد يثبت دخول صديق وساعته.');
   linesAr.push('تقدم 15 يومًا لا يُحسب تلقائيًا.');
   linesAr.push('«قبول» مسجل بلا جائزة جاهزة لا يفتح استلامًا.');
   if (lastAttemptAr) linesAr.push(lastAttemptAr.trim());

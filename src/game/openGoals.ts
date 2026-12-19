@@ -73,7 +73,7 @@ export function inviteRecordedView(
   const day = pendingAtMs > 0
     ? ` يوم ${new Date(pendingAtMs).toISOString().slice(0, 10)}` : '';
   const pendingStatusAr = pendingCode
-    ? `الكود «${pendingCode}»${day} مسجل — لا تحقق موثوق بعد${nowMs === undefined ? '' : canCorrect ? '، التصحيح مفتوح.' : '، التصحيح انتهى.'}`
+    ? `الكود «${pendingCode}»${day} مسجل — مش تأكيد رسمي بعد${nowMs === undefined ? '' : canCorrect ? '، التصحيح مفتوح.' : '، التصحيح انتهى.'}`
     : '';
   const friends = Object.entries(s.inviteFriends);
   const bestFriendDays = Math.max(0, ...friends.map(([, f]) =>
@@ -85,7 +85,7 @@ export function inviteRecordedView(
     ? 'اكتمل. اضغط استلم الجائزة.'
     : claimedFriends > 0
       ? `أنجزت ${claimedFriends} — كررها مع صديق جديد.`
-      : friends.length ? `لا ربط موثوق بعد — المسجل ${friends.length}، أفضل تقدم ${bestFriendDays}/15.` : 'كل صديق يكملها له جائزة، بلا حد.';
+      : friends.length ? `مفيش ربط مؤكد بعد — المسجل ${friends.length}، أفضل تقدم ${bestFriendDays}/15.` : 'كل صديق يكملها له جائزة، بلا حد.';
   return {
     pendingCode, pendingAtMs, canCorrect,
     recordedFriends: friends.length, bestFriendDays,
@@ -99,12 +99,12 @@ export function inviteCodeStatusAr(g: OpenGoalsState | undefined, nowMs?: number
     // promise the press. Otherwise say so instead of sending the
     // player to a claim button that pays nothing.
     case 'accepted':
-      if (g?.claimed.includes('invite-code')) return 'جائزة كود الدعوة اتستلمت خلاص — مرة واحدة بس.';
+      if (g?.claimed.includes('invite-code')) return 'جائزة كود الدعوة اتستلمت في حفظك — مرة واحدة بس.';
       if (g?.ready.includes('invite-code')) return 'قُبل الكود — اضغط «استلم الجائزة» بالأهداف.';
-      return 'قبول مسجل — الجائزة غير جاهزة، لا تحقق موثوق بعد.';
+      return 'قبول مسجل — الجائزة غير جاهزة، مش تأكيد رسمي بعد.';
     case 'pending': return inviteRecordedView(g, nowMs).pendingStatusAr
-      || 'الكود مسجل — لا تحقق موثوق، لا جائزة بالكتابة.';
-    case 'already': return 'الكود مستخدم قبل كده — الجائزة مرة واحدة بس.';
+      || 'الكود مسجل — مش تأكيد رسمي، لا جائزة بالكتابة.';
+    case 'already': return 'الكود مستخدم في حفظك قبل كده — مرة واحدة بس.';
     case 'self': return 'ده كودك أنت — استخدم كود صديق تاني.';
     case 'late': return 'انتهت أول 10 ساعات — صندوق كود الدعوة اتقفل.';
     case 'invalid': return 'الكود مش صحيح — راجعه واكتبه زي ما وصلك.';
@@ -801,7 +801,7 @@ export function claimPressFundingSpendView(
     'كل ضغطة تستلم هدفًا واحدًا.',
     'الزر يقفل «جاري الاستلام…» فورًا.',
     'ضغطة سريعة تانية ما تصرفش مرتين من حفظك.',
-    'المسجل مستلم ما يتصرفش تاني.',
+    'المسجل مستلم في حفظك ما يتصرفش تاني.',
     'سجل الاستلام في حفظك على جهازك.',
     'مش تأكيد رسمي ضد التلاعب.',
     `جاهز دلوقتي: ${ready.length} جائزة.`,
@@ -1043,7 +1043,7 @@ export function openGoalCards(
       percent: s.allianceClaimed || s.ready.includes('alliance') ? 100 : 0,
       statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة'
         : s.ready.includes('alliance') ? 'اكتمل. اضغط استلم الجائزة.'
-        : 'لا يُحسب: لا سجل تحالف جماعي موثوق بعد.' },
+        : 'لا يُحسب: مفيش سجل تحالف جماعي مؤكد بعد.' },
     // V3.364: old invite-friend goal — no new progress; the card
     // survives only while a reward is ready (claimable, never
     // confiscated) or claimed (history).
