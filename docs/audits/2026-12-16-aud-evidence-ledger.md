@@ -2040,3 +2040,11 @@ Related v3386/v3350/v31050/honest-text/v3330 green; v3729 one
 pre-existing version-parseFloat fail on base too. Build green,
 boot stamp V3.1071. No economy numbers changed, no Firebase
 rules publishing, public untouched.
+
+V3.1072 (People's Bank portfolio cap): buy gate was current < 500
+then added a full 100 lot — 450 + 100 = 550 over cap, proven by
+guard v31072 before (4/8). Fix buys only the room left under the
+cap and pays only for units received (value conserved); cap, lot
+and thresholds unchanged. Guard 8/8 after; v31071/honest-text/
+v3330 green. No economy numbers changed, no Firebase, public
+untouched.

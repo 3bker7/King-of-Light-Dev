@@ -19,7 +19,8 @@ const check = (name: string, cond: boolean, detail = '') => {
   cond ? pass++ : fail++;
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : ` ${detail}`}`);
 };
-check('boot stamp V3.1071', GAME_VERSION === 'V3.1071', GAME_VERSION);
+check('boot stamp >=V3.1071',
+  Number(GAME_VERSION.split('.')[1]) >= 1071, GAME_VERSION);
 
 const fresh = createFreshGameState(99);
 const template: any = fresh.citizens[0];

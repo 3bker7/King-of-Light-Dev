@@ -770,18 +770,23 @@ export function processBankMonth(
     const buyThreshold = BANK_BUY_AT * base;
     const sellThreshold = BANK_SELL_AT * base;
 
+    // V3.1072: buy only the room left under the portfolio cap —
+    // the old gate (current < cap) then added a full lot, so
+    // 450 + 100 = 550 broke the 500 cap. Paying only for the
+    // units actually received keeps value conserved.
+    const buyUnits = Math.min(BANK_TRADE_UNITS, BANK_PORTFOLIO_CAP - currentPortfolio);
     if (
       price <= buyThreshold &&
-      goldSlice.peoplesBank.gold + (goldSlice.peoplesBank.silver ?? 0) / 100 - (BANK_TRADE_UNITS * price) / 100 > BANK_RESERVE_FLOOR &&
-      currentPortfolio < BANK_PORTFOLIO_CAP
+      buyUnits > 0 &&
+      goldSlice.peoplesBank.gold + (goldSlice.peoplesBank.silver ?? 0) / 100 - (buyUnits * price) / 100 > BANK_RESERVE_FLOOR
     ) {
-      const cost = BANK_TRADE_UNITS * price;
+      const cost = buyUnits * price;
       const tx = transferSilverExact(goldSlice, {
         from: 'bank',
         to: 'palace',
         amountSilver: cost,
         kind: 'trade',
-        labelAr: `شراء بنك الشعب ${BANK_TRADE_UNITS} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`,
+        labelAr: `شراء بنك الشعب ${buyUnits} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`,
         exact: true,
       });
       if (tx.ok) {
@@ -791,12 +796,12 @@ export function processBankMonth(
             ...tx.state.peoplesBank,
             portfolio: {
               ...tx.state.peoplesBank.portfolio,
-              [res]: currentPortfolio + BANK_TRADE_UNITS,
+              [res]: currentPortfolio + buyUnits,
             },
           },
         };
-        dailyBought[res] = (dailyBought[res] ?? 0) + BANK_TRADE_UNITS;
-        trades.push(`اشترى ${BANK_TRADE_UNITS} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`);
+        dailyBought[res] = (dailyBought[res] ?? 0) + buyUnits;
+        trades.push(`اشترى ${buyUnits} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`);
       }
     } else if (price >= sellThreshold && currentPortfolio >= BANK_TRADE_UNITS) {
       const unitSell = Math.max(0.5, Math.floor(price * 0.7 * 2) / 2); // silver
