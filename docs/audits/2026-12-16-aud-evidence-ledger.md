@@ -2785,3 +2785,11 @@ mosque, open goals, settings and human-needs lines said
 keys follow the plain title. Guard v31195 9 FAIL before,
 10/10 after incl. 60 ticks; honest-text green. Build green
 V3.1195. No economy/Firebase/public change. Retest owed.
+
+V3.1196 (plain capacity face): shipment refusal reasons in
+capacityLedger/storageDistribution carried raw code words
+(incomingReserved, true/false, {}, field-deletion and owner-
+network jargon) — now plain «مكان الوصول/مكان التسليم»
+lines, each under 12 words. Guard v31196 8 FAIL before,
+green after incl. 60 ticks; honest-text green. Build green
+V3.1196. No economy/Firebase/public change. Retest owed.

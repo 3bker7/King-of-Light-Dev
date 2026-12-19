@@ -68,7 +68,7 @@ export function calculateCapacity(args: {
   }
   errorsAr.push(...validateStockMap(args.current, 'الحالي').errorsAr);
   if (!args.reserved || typeof args.reserved !== 'object' || Array.isArray(args.reserved)) {
-    errorsAr.push('محجوز الوجهة غير معلن — أعلن {} إن\nلم يوجد حجز؛ حذف الحقل لا يتجاوز فحص\nالمحجوز');
+    errorsAr.push('سعة مكان الوصول مش معروفة —\nلازم تتأكد قبل إرسال الشحنة');
   } else {
     errorsAr.push(...validateStockMap(args.reserved, 'المحجوز').errorsAr);
   }
@@ -171,7 +171,7 @@ export function destinationReservationDecision(args: {
   }
   if (!args.incomingReserved || typeof args.incomingReserved !== 'object'
     || Array.isArray(args.incomingReserved)) {
-    return fail('محجوز الوجهة الوارد (incomingReserved) غير معلن — أعلن\n{} إن لم يوجد حجز؛ حذف الحقل لا\nيتجاوز فحص سعة الوجهة');
+    return fail('سعة مكان الوصول مش معروفة —\nلازم تتأكد قبل إرسال الشحنة');
   }
   if (!Number.isInteger(args.qty) || args.qty <= 0) {
     return fail(`كمية شحنة غير صالحة (${String(args.qty)}) —\nوحدات كاملة موجبة فقط`);
@@ -266,7 +266,7 @@ export class CapacityLedger {
       return fail('لا يحجز في منشأة غيره: مخزن الشخصية ليس\nللملك، ومخزن الملك ليس لشخصية — ما عداه\nبيع/اتفاق مدفوع');
     }
     if (!networkDeclares(args.networkKeys, args.facility.key)) {
-      return fail('شبكة المالك غير معلنة أو الوجهة خارجها —\nأعلن مفاتيح منشآتك؛ حذف الحقل لا يتجاوز الفحص');
+      return fail('مكان الوصول مش من منشآتك —\nاختر مكانًا تابعًا لمملكتك');
     }
     const calc = calculateCapacity({
       capacity: capacityOfFacility(args.facility),
@@ -335,14 +335,14 @@ export function planInternalTransfer(args: {
   }
   if (!args.destinationReserved || typeof args.destinationReserved !== 'object'
     || Array.isArray(args.destinationReserved)) {
-    return fail('محجوز الوجهة غير معلن — أعلن {} إن\nلم يوجد حجز؛ حذف الحقل لا يتجاوز فحص\nالمحجوز');
+    return fail('سعة مكان الوصول مش معروفة —\nلازم تتأكد قبل إرسال الشحنة');
   }
   if (args.from.owner !== args.to.owner) {
     return fail('نقل بين مالكين ليس داخليًا — يلزم بيع/اتفاق\nمدفوع، ومخزن الشخصية لا يسحبه الملك');
   }
   if (!networkDeclares(args.networkKeys, args.from.key)
     || !networkDeclares(args.networkKeys, args.to.key)) {
-    return fail('شبكة المالك غير معلنة أو أحد طرفي النقل\nخارجها — أعلن مفاتيح منشآتك؛ حذف الحقل لا\nيتجاوز الفحص');
+    return fail('أحد طرفي النقل مش من منشآتك —\nاختر أماكن تابعة لمملكتك');
   }
   const sourceCheck = validateStockMap(args.from.stock, 'مخزون المصدر');
   if (!sourceCheck.ok) return fail(sourceCheck.errorsAr.join('؛ '));

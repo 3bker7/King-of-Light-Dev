@@ -296,7 +296,7 @@ export function acceptDecision(args: {
     return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'طلب قبول غير صالح — مرفوض' };
   }
   if (!args.reserved || typeof args.reserved !== 'object' || Array.isArray(args.reserved)) {
-    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'محجوز الوجهة غير معلن — أعلن {} إن\nلم يوجد حجز؛ حذف الحقل لا يتجاوز فحص\nالمحجوز' };
+    return { ok: false, qtyAllowed: 0, binding: null, remaining: zero, reasonAr: 'سعة مكان الوصول مش معروفة —\nلازم تتأكد قبل إرسال الشحنة' };
   }
   const phys = GOOD_PHYSICAL[args.good];
   if (!phys) {
@@ -790,13 +790,13 @@ export function executeCrossOwnerStorageSale(args: {
     return fail('بيع بلا بائع/مشتري صالح معلن — مرفوض والمخزون لم يتحرك');
   }
   if (typeof args.allowWarehouseDestination !== 'boolean') {
-    return fail('قرار وجهة المشتري غير معلن — أعلن true\nلمخزن المشتري أو false لمحله؛ حذف الحقل لا\nيتجاوز الفحص');
+    return fail('مكان التسليم مش محدد —\nاختر مخزن المشتري أو محله');
   }
   if (!networkDeclares(args.buyerNetworkKeys, args.buyer.key)) {
-    return fail('شبكة المشتري غير معلنة أو وجهة البيع خارجها\n(طرف ثالث) — أعلن مفاتيح منشآت المشتري؛ حذف\nالحقل لا يتجاوز الفحص');
+    return fail('مكان التسليم مش تابع للمشتري —\nاختر مخزنه أو محله');
   }
   if (!args.buyerReserved || typeof args.buyerReserved !== 'object' || Array.isArray(args.buyerReserved)) {
-    return fail('محجوز وجهة المشتري غير معلن — أعلن {}\nإن لم يوجد حجز؛ حذف الحقل لا يتجاوز\nفحص المحجوز');
+    return fail('سعة مكان التسليم مش معروفة —\nلازم تتأكد قبل إرسال الشحنة');
   }
   if (typeof args.receiptId !== 'string' || !args.receiptId
     || !Number.isFinite(args.tick) || !Number.isFinite(args.seq)) {
@@ -817,7 +817,7 @@ export function executeCrossOwnerStorageSale(args: {
   const sellerCheck = validateStockMap(sellerStock, 'مخزون البائع');
   if (!sellerCheck.ok) return fail(sellerCheck.errorsAr.join('؛ '));
   if (args.buyer.kind === 'warehouse' && args.allowWarehouseDestination !== true) {
-    return fail('بيع مباشر لمخزن المشتري يحتاج قرار وجهة صريح\nوشبكة مالك — الافتراضي التسليم لمحل المشتري');
+    return fail('التسليم لمخزن المشتري يحتاج تأكيدًا —\nمن غيره التسليم لمحل المشتري');
   }
   const qtyRequested = Math.floor(args.qty);
   if ((sellerStock[args.good] ?? 0) < qtyRequested) return fail('البائع لا يملك الكمية — لا بيع من عدم');
@@ -1065,7 +1065,7 @@ export class ShipmentLedger {
     const valid = validateShipment(s, carrier);
     if (!valid.ok) return fail(valid.reasonAr);
     if (!isValidStorageFacility(destination)) {
-      return fail('وجهة الشحنة غير معلنة — حجز سعة الوجهة\n(incomingReservedKg) إلزامي عند الإرسال؛ حذف الوجهة لا يتجاوز\nالفحص');
+      return fail('مكان وصول الشحنة مش محدد —\nحدده قبل الإرسال');
     }
     if (destination.key !== s.toKey) {
       return fail(`وجهة الحجز ${destination.key} ليست وجهة الشحنة ${s.toKey} — مرفوضة`);
@@ -1095,7 +1095,7 @@ export class ShipmentLedger {
     });
     if (accept.qtyAllowed < s.qty) {
       const heldKg = storageUsage(incoming).weightGrams / 1000;
-      return fail(`${accept.reasonAr} — المحجوز الوارد أصلًا ${heldKg} كجم (incomingReservedKg)،\nفلا تُرسل شحنة تتجاوز سعة وجهتها وزنًا أو\nحجمًا`);
+      return fail(`${accept.reasonAr} — المحجوز في الطريق أصلًا ${heldKg} كجم،\nفلا تُرسل شحنة تتجاوز سعة مكان وصولها`);
     }
     this.records.set(s.id, {
       ...s, state: 'reserved', currentOwner: s.ownerBefore,
@@ -1129,7 +1129,7 @@ export class ShipmentLedger {
     if (!r) return { ok: false, state: null, reasonAr: `شحنة مجهولة: ${id}` };
     if (r.state === 'reserved') {
       const t = this.transition(id, 'cancelled', { tick: r.departTick });
-      return { ok: t.ok, state: r.state, reasonAr: 'إلغاء قبل التحميل: فُك حجز سعة الوجهة (incomingReservedKg)\nوالبضاعة متاحة في مخزن مالكها' };
+      return { ok: t.ok, state: r.state, reasonAr: 'إلغاء قبل التحميل: اتفك حجز مكان الوصول\nوالبضاعة متاحة في مخزن مالكها' };
     }
     if (r.state !== 'picked_up' && r.state !== 'in_transit'
       && r.state !== 'returning' && r.state !== 'return_blocked') {
@@ -1167,7 +1167,7 @@ export class ShipmentLedger {
     });
     if (accept.qtyAllowed < r.qty) {
       r.state = 'return_blocked';
-      r.claimAr = `return_blocked: إلغاء بعد التحميل ولا مكان عودة —\n${accept.reasonAr}؛ الحمل ${r.incomingReservedKg} كجم يبقى مع الحامل\nوحجزه (incomingReservedKg) منقول لوجهة العودة بأولوية، لا اختفاء\nولا تسليم وهمي`;
+      r.claimAr = `إلغاء بعد التحميل ولا مكان عودة —\n${accept.reasonAr}؛ الحمل ${r.incomingReservedKg} كجم يبقى مع الحامل\nوحجزه محفوظ لمكان العودة، لا اختفاء ولا تسليم وهمي`;
       return { ok: true, state: r.state, reasonAr: r.claimAr };
     }
     r.state = 'returning';
@@ -1220,7 +1220,7 @@ export function transportIncidentAr(kind: 'cancel_before_loading' | 'cancel_afte
   switch (kind) {
     case 'cancel_before_loading': return 'إلغاء قبل التحميل: الحجز يفك والبضاعة تعود متاحة في مخزن مالكها';
     case 'cancel_after_loading': return 'إلغاء بعد التحميل: العامل يعود بالحمل لمخزن المالك\n— لا اختفاء ولا تسليم وهمي';
-    case 'return_blocked': return 'return_blocked: إلغاء بعد التحميل ولا مكان عودة في\nمخزن المالك (المخزون + المحجوز الوارد يملآن السعة)\n— الحمل يبقى مع العامل وحجزه بأولوية حتى\nيفرغ مكان، لا اختفاء ولا تسليم وهمي';
+    case 'return_blocked': return 'إلغاء بعد التحميل ولا مكان عودة —\nمخزن المالك مليان بالمخزون والمحجوز،\nالحمل يبقى مع العامل حتى يفضى مكان';
     case 'delay': return 'تأخير معلن: وقت الوصول يمتد بالازدحام/الحمل، والمحل يعرف\nأن الطلب في الطريق';
     case 'damage': return 'تلف معلن: الكمية التالفة تُخصم من الحمل وتُسجل\nخسارة، لا تصل للمحل';
   }
