@@ -1,6 +1,6 @@
 {
- "version": "V3.1114",
- "digest": "84aa4c8eec90c105b05f59ac50594e6024a34a399bd990454d36200104c92540",
+ "version": "V3.1120",
+ "digest": "bc7633fb0e924f03681732939bf7fb49fb68f08f99252458e5f8812bef84d1c2",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "77b379c882308bd780487afcfbe8b26eab55f7d9f2dbf3e80beff8f937f1de5e"
+   "sha256": "191fe271fbfc6cc55e59a424c81e48395823569cbccbb52fba8bfd89f9424d02"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -516,7 +516,7 @@
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
-   "sha256": "11137641cb889b2237695ba2d461edf622ec1938b415e22890d04a787f0beec0"
+   "sha256": "e745a28e4611ae14755ef72b61ff315e1c5b19badd2e6ec7ccdb276062f7eee4"
   },
   {
    "path": "src/components/BoursePanel.tsx",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "a1f2c3468768232570fc159f62936498153138db7f6674faa6e7651dc6fc21f5"
+   "sha256": "5b7ec1e85f640adcb1ccab40e60849e6b1e7dc5994ecbf6cd5bd1c4a50bace9d"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -552,7 +552,7 @@
   },
   {
    "path": "src/components/EntryScreen.tsx",
-   "sha256": "f5dcad0fc64241041b35dec066ea6beb4f153f48f3195929e18d030c36c87ce2"
+   "sha256": "b5d41d7d7f0e1731d984ff2fe6f8af208df2b0f9493c11868a41f03f262d3776"
   },
   {
    "path": "src/components/FullscreenControls.tsx",
@@ -568,11 +568,11 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "6184beea2652f5f6d062927f139ccc36bd62e9ebf57e5b05de7d1d34e9a82f98"
+   "sha256": "3183e039fbfa3368653495e03d1b4f3c4c3a48578f5cd0b6a4414ddebeeb834c"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
-   "sha256": "bd5f4885f722f76de1178da39dd0bbf5e415c279ad711af10672641865f138a4"
+   "sha256": "c05f8f16d88042579f7f2d964f7c4dbc9989a9aa5aa022bf2e5167164490b70a"
   },
   {
    "path": "src/components/LoreSlides.tsx",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "fb7767a8a93a1cce7771b7de488ceefc542a1172c2778260a216e1df304314b5"
+   "sha256": "d02d8f6bdce52ea866a09461ed3b69cbf385a621a9be50bbc38d5ce1b2ce2524"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -640,7 +640,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "608a89f344ba92868b5fba55698eeb87179fd55467de8e186d9a22785f171561"
+   "sha256": "873fecec0ee9dbf04a5847043b6c809b118fbab834501fd5239256177f69709b"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -656,7 +656,7 @@
   },
   {
    "path": "src/components/bootMilestone.ts",
-   "sha256": "308ab0f6050b2721f7965ad8ae72c903ceb5522e706bfd89a98b8ead3591d9de"
+   "sha256": "3036aa26c68736a5b689bdd227dfc8f37d993c14fcbefd6f16543ce47a0ede89"
   },
   {
    "path": "src/components/entryCloudGate.ts",
@@ -676,7 +676,7 @@
   },
   {
    "path": "src/components/loadingRefresh.ts",
-   "sha256": "4d2edb9b9a93b5be02b6138899573ea1c833c6df6843e6b643866db757886a86"
+   "sha256": "a2d5252939107a1001f125058bcd5f6275da1a45f3ed6057dbd883a06122f48b"
   },
   {
    "path": "src/components/localAnalytics.ts",
@@ -888,7 +888,7 @@
   },
   {
    "path": "src/game/entryScreen.ts",
-   "sha256": "97056803cef9cfc5df6496bc307a2b535bb952521b1b6dc8fea93552e0211c49"
+   "sha256": "c9350e0b9fd0c629f1aad7918e516f4c3ecfb8464c0bde05b3494c830ed2d0e7"
   },
   {
    "path": "src/game/family.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "97ba2ae7f309381b6dc1b0f257e704b38956d105fcaa25ac22b422623c2eb136"
+   "sha256": "bf981c5d50d59e5d0be3affa2d55a11195207e567df92562e7d352082b9d087b"
   },
   {
    "path": "src/game/visas.ts",
@@ -1492,7 +1492,7 @@
   },
   {
    "path": "src/index.css",
-   "sha256": "2a02d9192f8f5a7d25e007a8c68951352869a4f7a9bc5895f278e0bbc7658ee0"
+   "sha256": "b9d3c597c5abd94bf42588de51de2bc878d800964dd3988dcca50edbaf12a240"
   },
   {
    "path": "src/main.tsx",
@@ -1572,7 +1572,7 @@
   },
   {
    "path": "src/net/worldNewsletter.ts",
-   "sha256": "577fe9eedfc53041e1462e1389a674ddc96026cfb81ceb229538d91b9a7630fb"
+   "sha256": "fc8e832583dfdf0e2bfae794341303850b49d193b448a8ee5224a042616b2ddf"
   },
   {
    "path": "src/net/worldSpawn.ts",

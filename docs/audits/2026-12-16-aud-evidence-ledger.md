@@ -2281,3 +2281,10 @@ V3.1119 (objectives summary touch): four details summaries
 ->44px targets. Guard v31119 2 fail before, 4/4 after incl.
 60 ticks; honest-text green. Build green V3.1119, manifest
 422. No economy/Firebase/public change. Retest owed.
+
+V3.1120 (summary/fold touch): remaining details summaries
+(build menu, entry locks, land details) and header drag/fold
+buttons ->44px targets; folded header h-11 to fit. Guard
+v31120 5 fail before, 9/9 after incl. 60 ticks; honest-text
+green. Build green V3.1120, manifest 422 digest bc7633fb.
+No economy/Firebase/public change. Retest owed.

@@ -215,7 +215,7 @@ export default function EntryScreen({ scene, progress, hasSave, onEnter }: Entry
           {!hasSave && <p className="mt-2 text-center text-xs font-bold text-stone-500">{e.newKingNote}</p>}
 
           <details className="mt-4 rounded-lg border border-stone-300/80 bg-stone-50/70 px-3 py-2">
-            <summary className="cursor-pointer text-sm font-extrabold text-stone-700">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-stone-700">
               {e.locksTitle} — {e.enterGuest}؟
             </summary>
             <p className="mt-2 text-[13px] font-semibold leading-relaxed text-stone-600">{e.guestBlurb}</p>

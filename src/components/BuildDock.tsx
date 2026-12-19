@@ -281,7 +281,7 @@ export function BuildDock({
           deleted. Cards come first. */}
       {openCategory && (
         <details className="rounded-xl border border-[#C9962E]/60 bg-[#FBF3DF] px-2.5 py-1.5">
-          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">
             تفاصيل القائمة
           </summary>
           <div className="mt-1.5 space-y-1">
