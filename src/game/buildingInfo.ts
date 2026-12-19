@@ -269,8 +269,8 @@ function differenceFor(id: ThemeId): string | null {
     case 'mosque':
     case 'theater':
       return L(
-        `كلاهما +${ENTERTAINMENT_MOSQUE_BONUS} للحياة اليومية.`,
-        'نقاط المسجد لوجوده، لا لعدد الحضور.',
+        `كلاهما +${ENTERTAINMENT_MOSQUE_BONUS}: المسجد لوجوده، المسرح شغال بطاقمه.`,
+        'نقاط المسجد لا لعدد حضور الصلاة.',
         `المسجد بلا عمال، المسرح ${THEMES.theater.workers} عمال.`,
         'الصلاة للمؤهلين المختارين وبسعة المسجد.',
         'مواقيت المملكة تقريبية، مش شرعية دقيقة.',
@@ -383,12 +383,16 @@ flowNote =
         : null;
 
   const entertainment = ENTERTAINMENT[themeId] ?? null;
+  // V3.1330: entertainment from a staffed place only (V3.1316) —
+  // the card line must name the staff, like clinic/school cards.
   const entertainmentNote =
     themeId === 'sea'
       ? 'للبيوت المجاورة للبحر فقط.'
       : themeId === 'shop' || themeId === 'grand_market'
-        ? 'محل أو سوق يكفي — لا يضاعفها الثاني.'
-        : null;
+        ? 'واحد شغال يكفي، لا يضاعفها الثاني.'
+        : themeId === 'theater' || themeId === 'cafe' || themeId === 'restaurant'
+          ? 'وهو شغال بطاقمه بس.'
+          : null;
 
   const plainNote =
     themeId === 'hotel'

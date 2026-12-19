@@ -3592,3 +3592,13 @@ doctor/teacher, each under 12 words. Guard v31329 5 content
 FAIL before, green after incl. 60 ticks; honest-text and
 v31314 green; building-info-cards (40 vs 51 themes) and
 v3514 version pin pre-existing. No economy/Firebase/public.
+
+V3.1330 entertainment card promises only while staffed:
+theater/cafe/restaurant/shop/market entertainment needs a
+real staff (V3.1316), yet the building info card promised
+«ترفيه: +N لرضا المملكة» unconditionally and the theater
+summary/difference promised +30 without the staff condition.
+Now every entertainment line names the working staff, each
+under 12 words; mosque (no workers) unchanged. Guard v31330
+10 FAIL before, 15/15 after incl. 60 ticks; honest-text 36/36
+and v31316 green. No economy/Firebase/public.

@@ -361,7 +361,7 @@ export const STRINGS = {
     },
     theater: {
       name: 'مسرح',
-      summary: 'يمنح +30 ترفيهاً للمملكة ويحتاج عاملين.',
+      summary: 'يمنح +30 ترفيهًا وهو شغال بعاملين.',
     },
     garden: {
       name: 'حديقة عامة',
