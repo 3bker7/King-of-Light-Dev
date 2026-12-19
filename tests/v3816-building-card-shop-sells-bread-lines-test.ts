@@ -34,7 +34,7 @@ for (const id of ['shop', 'grand_market'] as const) {
 const shop = getBuildingInfo('shop')!;
 const lines = buildingSellsLinesAr(shop.sells ?? []);
 check('sells heading is its own short line',
-  lines[0] === 'يبيع للمواطنين:' && words(lines[0]) < 12, lines.join(' | '));
+  lines[0] === 'يبيع للمواطنين ببائع شغال بس:' && words(lines[0]) < 12, lines.join(' | '));
 check('every sold good is its own line',
   lines.length === (shop.sells?.length ?? 0) + 1, lines.join(' | '));
 check('bread is named on its own line', lines.includes('الخبز'), lines.join(' | '));
@@ -45,7 +45,7 @@ check('all seven shelf foods still named',
 
 const bakeryLines = buildingSellsLinesAr(getBuildingInfo('bakery')!.sells ?? []);
 check('bakery sells bread only, short lines',
-  bakeryLines.join('|') === 'يبيع للمواطنين:|الخبز', bakeryLines.join(' | '));
+  bakeryLines.join('|') === 'يبيع للمواطنين ببائع شغال بس:|الخبز', bakeryLines.join(' | '));
 const clothingLines = buildingSellsLinesAr(
   getBuildingInfo('clothing_shop')!.sells ?? []);
 check('clothing shop goods each own line',

@@ -1708,3 +1708,16 @@ store (Suspense kept) with a short plain-Arabic card «متجر الماس
 scroll body gains min-h-0 for phone height. Guard v31034 (9 fail
 before incl. version stamp, green after 12/12). No economy numbers
 changed, no Firebase publishing.
+
+V3.1035 (AUD-11): loan/bourse + shop/clinic/prayer claims
+verified by execution — qard hasan paid from People's Palace
+gold, People's Bank gold unmoved; world bourse last saved
+price only; medicine clinic stock, no named pharmacy;
+prayer fixed monthly table, Maghrib at game sunset 1080.
+Face defects fixed: bourse chip and trade-difference line
+named world bourse/today prices with no last-saved limit
+beside them; grand-market, bakery-card and sells-header
+lines promised selling with no seller limit beside them.
+Guard v31035 (7 fail before incl. version stamp, green
+after 17/17). No economy numbers changed, no Firebase
+publishing.

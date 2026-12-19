@@ -170,7 +170,7 @@ export function BoursePanel({
           {isWorldBourse && (
             <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border bg-[#E6F2EF] border-[#8CC3B8] text-[#14524A] text-xs font-extrabold">
               <Globe className="w-3.5 h-3.5 shrink-0" />
-              <span>بورصة العالم</span>
+              <span>بورصة العالم — آخر سعر محفوظ</span>
               {worldBourseDay !== null && (
                 <span className="text-[10px] opacity-80 tabular-nums-latin">
                   · {new Date(worldBourseDay * 86_400_000).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}

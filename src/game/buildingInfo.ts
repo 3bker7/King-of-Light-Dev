@@ -133,7 +133,7 @@ export function buildingSellsLinesAr(
   sells: readonly ResourceKey[],
 ): string[] {
   if (sells.length === 0) return [];
-  return ['يبيع للمواطنين:', ...sells.map((r) => resName(r))];
+  return ['يبيع للمواطنين ببائع شغال بس:', ...sells.map((r) => resName(r))];
 }
 
 const ENTERTAINMENT: Partial<Record<ThemeId, number>> = {
@@ -161,7 +161,7 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
       ? [`${themeName('shop')}: يبيع طعام الرف والخبز لمواطنيك ببائع شغال بس.`,
          `${STRINGS.footprint[shop.footprint]} — ${shop.cost} ذهب، ${shop.workers} عامل.`]
       : id === 'grand_market'
-        ? [`${themeName('grand_market')}: يبيع طعام الرف والخبز، أكبر.`,
+        ? [`${themeName('grand_market')}: يبيع طعام الرف والخبز ببائع شغال بس، أكبر.`,
            `${STRINGS.footprint[gm.footprint]} — ${gm.cost} ذهب، ${gm.workers} عمال.`,
            `وحده يرفع أسعار بيعك بالبورصة +${pct(GRAND_MARKET_SELL_BONUS)}%.`]
         : [`${themeName('trade_office')}: لا يبيع طعامًا أصلًا.`,
@@ -184,10 +184,10 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
     ...self,
     ...vsBuilding,
     'السوق العالمي شاشة مع لاعبين، ليس مبنى.',
-    'البورصة شاشة أسعار اليوم، ليست مبنى.',
+    'البورصة شاشة أسعار، وبورصة العالم آخر سعر محفوظ.',
   ];
   if (id === 'shop') {
-    lines.push(`${themeName('bakery')} يصنع الخبز ويبيعه.`);
+    lines.push(`${themeName('bakery')} يصنع الخبز ويبيعه ببائع شغال بس.`);
     lines.push('هذا المحل يبيع الخام، لا يصنع شيئًا.');
   }
   return lines.join('\n');
@@ -203,7 +203,7 @@ function differenceFor(id: ThemeId): string | null {
     case 'bakery':
       return L(
         `المخبز: ${THEMES.bakery.outputAmount} خبز كل ${THEMES.bakery.cycleSeconds} ثانية، من دقيق ومياه.`,
-        `${themeName('shop')} يبيع طعام الرف والخبز، لا يصنع.`,
+        `${themeName('shop')} يبيع طعام الرف والخبز ببائع شغال بس، لا يصنع.`,
         `${themeName('mill')} تصنع الدقيق الذي يخبزه المخبز.`,
         'بلا طاحونة لا دقيق، بلا مخبز لا خبز.',
       );

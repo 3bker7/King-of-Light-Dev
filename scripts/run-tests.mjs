@@ -178,6 +178,7 @@ export const CURATED = [
   'tests/v31032-claim-capacity-advisor-alert-visit-face-test.ts',
   'tests/v31033-entry-guest-absence-ledger-advice-face-test.ts',
   'tests/v31034-designs-store-error-boundary-test.ts',
+  'tests/v31035-loan-bourse-grandmarket-bakery-face-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',
