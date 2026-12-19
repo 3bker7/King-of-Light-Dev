@@ -1464,7 +1464,7 @@ export class WorldEngine {
     // Touch basic body materials ignore lights by design (guaranteed
     // visible); tint them by darkness so colours stay natural:
     // full colour by day, ~55% at full night, never self-glowing.
-    const basicTint = 1 - sky.darkness * 0.58; // V3.437 Instinct 21:49 read full day
+    const basicTint = 1 - sky.darkness * 0.35; // V3.1058 touch bodies readable at night (0.65), lamp pool/halo carry the warm light
     for (const entry of this.buildingLib.basicBodyMaterials) {
       entry.mat.color.copy(entry.base).multiplyScalar(basicTint);
     }
@@ -1474,14 +1474,14 @@ export class WorldEngine {
     // V2.0 basic terrain: full biome colour by day, 62% at full
     // night — visible desert/plain/plateau, never self-glowing.
     this.terrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.66);
+      .multiplyScalar(1 - sky.darkness * 0.4);
     this.ownedTerrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.66);
+      .multiplyScalar(1 - sky.darkness * 0.4);
     this.horizonTerrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.66);
-    this.wilderness.setNightTint(1 - sky.darkness * 0.55);
+      .multiplyScalar(1 - sky.darkness * 0.4);
+    this.wilderness.setNightTint(1 - sky.darkness * 0.35);
     this.waterMaterial.color.setHex(0x7fb0c2)
-      .multiplyScalar(1 - sky.darkness * 0.66);
+      .multiplyScalar(1 - sky.darkness * 0.4);
 
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
     // a small exposure lift keeps colours readable instead of dull.

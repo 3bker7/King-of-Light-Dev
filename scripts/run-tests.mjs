@@ -198,6 +198,7 @@ export const CURATED = [
   'tests/v31053-visitor-publish-retry-test.ts',
   'tests/v31054-citizen-file-nonvisible-test.ts',
   'tests/v31056-bridge-unified-connection-test.ts',
+  'tests/v31058-night-lamps-visible-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

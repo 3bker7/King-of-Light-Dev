@@ -54,15 +54,15 @@ for (let i = 0; i < 9; i++) {
   });
 }
 lamps.sync(fakeCubes, [], 45, 45);
-ok(lamps.getLampCount() >= 2, 'lamp posts placed on fresh kingdom');
+ok(lamps.getLampCount() === 1, 'one lamp post on 9 lands (floor(9/6)=1, V3.1058)');
 const meshes: any[] = [];
 lamps.group.traverse((o: any) => { if (o.isMesh) meshes.push(o); });
 ok(meshes.length > 0 && meshes.every((m) => m.material?.isMeshBasicMaterial),
   'touch lamp meshes all basic material (phone-guaranteed)');
 lamps.updateGlow(1);
 const pools = meshes.filter((m) => m.name === 'lamp-pool');
-ok(pools.length >= 2, 'warm pool disc per lamp');
-ok(pools.every((p) => p.visible && p.material.opacity > 0.15),
+ok(pools.length === 1, 'warm pool disc per lamp (1 lamp on 9 lands)');
+ok(pools.every((p) => p.visible && p.material.opacity >= 0.5),
   'pools visible at night');
 lamps.updateGlow(0);
 ok(pools.every((p) => !p.visible || p.material.opacity === 0),

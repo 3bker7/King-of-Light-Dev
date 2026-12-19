@@ -6,7 +6,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 import { computeStreetLampPlacements } from '../src/world3d/streetLamps';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.596', parseFloat(GAME_VERSION.slice(1)) >= 3.596, GAME_VERSION);
+ok('version >=V3.596', Number(GAME_VERSION.match(/^V3\.(\d+)$/)?.[1]) >= 596, GAME_VERSION); // V3.1058 parseFloat read 3.1058<3.596
 
 const cube = (id: number, over: Record<string, unknown> = {}) => ({
   id, row: Math.floor((id - 1) / 4), col: (id - 1) % 4,

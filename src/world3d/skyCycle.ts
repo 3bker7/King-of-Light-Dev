@@ -18,6 +18,10 @@ export interface SkySample {
   moonOpacity: number; // 0 by day, 0.95 at night
   moonProgress: number; // 0 at 18:00, 0.5 at 00:00, 1 at 06:00
   isNight: boolean;
+  /** V3.1058 ONE visible lighting phase: entry icon/palette, sky
+   *  and lamps all derive from this sample — no second boundary
+   *  table. Citizen work schedules keep their own clock law. */
+  phase: 'day' | 'dusk' | 'night' | 'dawn';
 }
 
 const DAWN_START_S = 5 * 3_600; // 05:00 (18,000)
@@ -119,7 +123,10 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   // the Dec-9 material/merge changes; owner: «كانت كويسه»). The
   // 1.45/1.1/1.28/0.85 floors made 3am daylight; the 0.55/0.5/1.0/
   // 0.35 cut plus Lambert bodies made night bodies indistinguishable.
-  const sunIntensity = lerp(0.30, 2.55, dayElevation); // V3.436 Instinct: 19:44/20:09 read full day live
+  // V3.1058: night floor back inside the visibility-test range
+  // (0.50..0.80) — Instinct live read general dimming with no lit
+  // lamp head/pool at the 0.30 floor. Noon anchor 2.55 untouched.
+  const sunIntensity = lerp(0.55, 2.55, dayElevation);
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(
@@ -143,7 +150,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.16, 0.64, dayElevation); // V3.427: night hemi was ~day (0.62) — 04:18 looked daytime live
+  const hemiIntensity = lerp(0.48, 0.64, dayElevation); // V3.1058 visibility range 0.45..0.70
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -153,8 +160,8 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const skyColorHex = lerpColorHex(skyBase, GOLDEN_SKY_HEX, goldenFactor * 0.5);
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
-  const exposure = lerp(0.70, 1.08, dayElevation); // V3.427 night exposure down with hemi
-  const envIntensity = lerp(0.07, 0.82, dayElevation); // RoomEnvironment IBL at 0.52 flooded night like studio day
+  const exposure = lerp(0.97, 1.08, dayElevation); // V3.1058 visibility range 0.95..1.05, noon 1.08 kept
+  const envIntensity = lerp(0.52, 0.82, dayElevation); // V3.1058 visibility range 0.50..0.60
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West
   const sunP = clamp01(
@@ -186,6 +193,19 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     z: lerp(moonArcZ, sunArcZ, sunWeight),
   };
 
+  // Visible phase from the same darkness curve the sky/lamps use:
+  // dusk 17:30->19:00, night 19:00->05:00, dawn 05:00->06:30.
+  const phase: SkySample['phase'] =
+    secondsOfDay >= DUSK_START_S && secondsOfDay < DUSK_END_S
+      ? 'dusk'
+      : secondsOfDay >= DAWN_START_S && secondsOfDay < DAWN_END_S
+        ? 'dawn'
+        : darkness === 1
+          ? 'night'
+          : 'day';
+  // Icon boundary stays 18:00/06:00, now read from this same sample
+  // (entry palette derives from evaluateSkyState, not a second table):
+  // at 18:00 icon=night, phase=dusk, lamps ramping — one transition.
   const isNight =
     secondsOfDay < CLOCK_CONSTANTS.SUNRISE_SECONDS ||
     secondsOfDay >= CLOCK_CONSTANTS.SUNSET_SECONDS;
@@ -208,5 +228,6 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     moonOpacity: darkness * 0.95,
     moonProgress,
     isNight,
+    phase,
   };
 }

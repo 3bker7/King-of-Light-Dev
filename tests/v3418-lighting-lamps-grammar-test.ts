@@ -12,7 +12,7 @@ const T=Date.UTC(2026,11,16,12);const st:any=createFreshGameState(T,11,createSee
 const owned=st.cubes.filter((c:any)=>c.owner==='player'&&!c.isRocky&&c.themeId!=='sea').length;
 ok(computeStreetLampPlacements(st.cubes).length===Math.floor(owned/6),'lamp every 6 lands',`${owned}`);
 const night=evaluateSkyState(4*3600+18*60),noon=evaluateSkyState(12*3600),dawn=evaluateSkyState(5*3600+25*60),dusk=evaluateSkyState(18*3600+15*60);
-ok(night.darkness===1&&night.lampGlow===1&&night.sunIntensity<0.5,'04:18 full night, lamps lit');
+ok(night.darkness===1&&night.lampGlow===1&&night.sunIntensity>=0.5&&night.sunIntensity<=0.8,'04:18 full night readable, lamps lit (V3.1058)');
 ok(noon.darkness===0&&noon.lampGlow===0,'noon day, lamps off');
 ok(dawn.darkness>0.5&&dawn.darkness<1,'05:25 sunrise transition');
 ok(dusk.darkness>0&&dusk.darkness<1,'18:15 sunset transition');

@@ -29,7 +29,7 @@ const check = (name: string, cond: boolean, extra = '') => {
 const words = (s: string) =>
   s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-check('version V3.1057', GAME_VERSION === 'V3.1057', GAME_VERSION);
+check('version at least V3.1056', Number(GAME_VERSION.match(/^V3\.(\d+)$/)?.[1]) >= 1056, GAME_VERSION);
 check('costs unchanged', BRIDGE_DEFS.wooden.cost === 50
   && BRIDGE_DEFS.stone.cost === 120);
 check('deck widths single source', BRIDGE_DECK_WIDTH.wooden === 3.2

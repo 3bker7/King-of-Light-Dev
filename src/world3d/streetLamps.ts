@@ -154,10 +154,15 @@ interface PlacedLampVisual {
   y: number;
   group: THREE.Group;
   pool: THREE.Mesh;
+  halo: THREE.Mesh;
 }
 
 const UNLIT_GLASS_COLOR = new THREE.Color(0xd8d2c5);
-const LIT_GLASS_COLOR = new THREE.Color(0xffe4a8);
+const LIT_GLASS_COLOR = new THREE.Color(0xfff3c4); // V3.1058 clearly lit head on touch
+/** V3.1058: ground pool must read without the PointLight (touch
+ *  bodies ignore it) — 0.32 was invisible live. */
+export const STREET_LAMP_POOL_NIGHT_OPACITY = 0.55;
+export const STREET_LAMP_HALO_NIGHT_OPACITY = 0.38;
 
 export class StreetLampsManager {
   public readonly group = new THREE.Group();
@@ -174,6 +179,8 @@ export class StreetLampsManager {
   private readonly glassMat: THREE.Material;
   private readonly poolGeo: THREE.CircleGeometry;
   private readonly poolMat: THREE.MeshBasicMaterial;
+  private readonly haloGeo: THREE.SphereGeometry;
+  private readonly haloMat: THREE.MeshBasicMaterial;
   private readonly touchSafe: boolean;
 
   private readonly pointLightPool: THREE.PointLight[] = [];
@@ -205,6 +212,17 @@ export class StreetLampsManager {
       transparent: true,
       opacity: 0,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    // V3.1058 halo around the glass so the lit head reads on touch
+    // (basic material, additive) even where PointLight cannot reach.
+    this.haloGeo = new THREE.SphereGeometry(0.36, 12, 8);
+    this.haloMat = new THREE.MeshBasicMaterial({
+      color: STREET_LAMP_WARM_HEX,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
     });
     if (touchSafe) {
       this.plinthMat = new THREE.MeshBasicMaterial({ color: 0x8f7e63 });
@@ -267,6 +285,7 @@ export class StreetLampsManager {
     for (let i = 0; i < this.lamps.length; i++) {
       this.group.remove(this.lamps[i].group);
       this.group.remove(this.lamps[i].pool);
+      this.group.remove(this.lamps[i].halo);
     }
     this.lamps = [];
 
@@ -282,10 +301,16 @@ export class StreetLampsManager {
       pool.renderOrder = 2;
       pool.visible = this.lastGlow > 0.01;
       this.group.add(pool);
+      const halo = new THREE.Mesh(this.haloGeo, this.haloMat);
+      halo.name = 'lamp-halo';
+      halo.position.set(spec.x + 0.24, y + 2.38, spec.z);
+      halo.renderOrder = 3;
+      halo.visible = this.lastGlow > 0.01;
+      this.group.add(halo);
       // Slight deterministic yaw so lantern bracket angles naturally toward the street
       post.rotation.y = ((spec.cubeId % 4) * Math.PI) / 2 + Math.PI / 4;
       this.group.add(post);
-      this.lamps.push({ spec, y, group: post, pool });
+      this.lamps.push({ spec, y, group: post, pool, halo });
     }
 
     this.lastFocusCellKey = '';
@@ -314,6 +339,7 @@ export class StreetLampsManager {
     bracket.position.set(0.14, 2.52, 0);
 
     const glass = new THREE.Mesh(this.glassGeo, this.glassMat);
+    glass.name = 'lamp-glass';
     glass.position.set(0.24, 2.38, 0);
 
     const cap = new THREE.Mesh(this.capGeo, this.poleMat);
@@ -375,8 +401,12 @@ export class StreetLampsManager {
     if (!this.touchSafe) glass.emissiveIntensity = clamped * 2.65;
     // Warm pool disc: visible light pool on the ground at night,
     // fully off by day so colours stay natural.
-    this.poolMat.opacity = clamped * 0.32;
-    for (const lamp of this.lamps) lamp.pool.visible = clamped > 0.01;
+    this.poolMat.opacity = clamped * STREET_LAMP_POOL_NIGHT_OPACITY;
+    this.haloMat.opacity = clamped * STREET_LAMP_HALO_NIGHT_OPACITY;
+    for (const lamp of this.lamps) {
+      lamp.pool.visible = clamped > 0.01;
+      lamp.halo.visible = clamped > 0.01;
+    }
 
     this.applyLightIntensities(clamped);
   }
@@ -408,6 +438,8 @@ export class StreetLampsManager {
     this.glassMat.dispose();
     this.poolGeo.dispose();
     this.poolMat.dispose();
+    this.haloGeo.dispose();
+    this.haloMat.dispose();
     this.lamps = [];
     this.group.clear();
   }

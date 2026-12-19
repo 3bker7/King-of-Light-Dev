@@ -1,6 +1,6 @@
 {
- "version": "V3.1057",
- "digest": "118c532613725d323c36874bced2a3e3847dcd3abbfa40b7b153619375b7cda3",
+ "version": "V3.1058",
+ "digest": "76eb6189631bfd45d40ecc6bb490aa9d31fdcc858e06d2fa7184f3fefff2cf87",
  "files": [
   {
    "path": "index.html",
@@ -888,7 +888,7 @@
   },
   {
    "path": "src/game/entryScreen.ts",
-   "sha256": "2f0b06d222200f04a2d9e14e25f92316132e02a2b7c766680bec67239bd46b54"
+   "sha256": "97056803cef9cfc5df6496bc307a2b535bb952521b1b6dc8fea93552e0211c49"
   },
   {
    "path": "src/game/family.ts",
@@ -1448,7 +1448,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "756b68a20118c909c5f4f7455468ac61fb5b49828389361517eccd16534d611c"
+   "sha256": "0f346da5bd24d9efc9a3a4d7770cdc89a821c2a90cc2c8bc419113456a364550"
   },
   {
    "path": "src/game/visas.ts",
@@ -1584,7 +1584,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "4f4023f43e77a10d2836f30873a404112c4c996916f8ae4ddb3267fa3cea5a52"
+   "sha256": "8515f853d8d984cdb375fa2839cbc2720eb33df71ea817c332256eb19088dcc0"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",
@@ -1644,7 +1644,7 @@
   },
   {
    "path": "src/world3d/skyCycle.ts",
-   "sha256": "7d4eb904b69bddff0760a1b667f2467e1f2f1754857fb9b448909ffc107f5766"
+   "sha256": "3362d13ea08c1c81108634224ed78411f612fa0bab95e7a15ba1601f69d8e28b"
   },
   {
    "path": "src/world3d/softwareGl.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/streetLamps.ts",
-   "sha256": "d16fa7e3c0cc9f2e80244aad5e6ea3c9150fc22ae1e3993345c3379c16db3e4a"
+   "sha256": "6127500c5f6dead71894ab6312deb24f50c677b539b8611e5004c62ba3aa18aa"
   },
   {
    "path": "src/world3d/streetPathing.ts",

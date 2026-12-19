@@ -12,9 +12,9 @@ ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped (${GAME_VERSION})`);
 for (const t of [19 * 3600 + 44 * 60, 20 * 3600 + 9 * 60, 4 * 3600 + 18 * 60]) {
   const sky = evaluateSkyState(t);
   ok(sky.darkness === 1 && sky.isNight, `darkness full at ${t}`);
-  ok(sky.envIntensity <= 0.1, `night IBL low at ${t} (${sky.envIntensity})`);
-  ok(sky.exposure <= 0.72 && sky.sunIntensity <= 0.32 && sky.hemiIntensity <= 0.18,
-    `night light low at ${t}`);
+  ok(sky.envIntensity >= 0.5 && sky.envIntensity <= 0.6, `night IBL readable at ${t} (${sky.envIntensity})`);
+  ok(sky.exposure >= 0.95 && sky.exposure <= 1.05 && sky.sunIntensity >= 0.5 && sky.sunIntensity <= 0.8 && sky.hemiIntensity >= 0.45 && sky.hemiIntensity <= 0.7,
+    `night light readable at ${t} (V3.1058)`);
   ok(sky.starOpacity > 0.5 && sky.lampGlow === 1, `stars+lamps at ${t}`);
 }
 const noon = evaluateSkyState(12 * 3600);

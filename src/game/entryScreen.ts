@@ -3,7 +3,8 @@
 // here from REAL game state — the golden rule applies to the first screen
 // the player ever sees:
 //   * the sky palette is a function of the kingdom's real clock
-//     (sunProgressOf / isNightMinute over GameClock.secondsOfDay);
+//     (evaluateSkyState over GameClock.secondsOfDay — V3.1058 one
+//     visible lighting phase for icon, sky and lamps);
 //   * every fact line (population, provinces, gold, day, away-report
 //     numbers) is read from the actual GameState / AwayReportData — a
 //     line exists only when its number exists;
@@ -15,12 +16,8 @@
 //     Firebase uid) — the screen declares them up front, honestly,
 //     instead of letting a guest discover them mid-play.
 
-import {
-  CLOCK_CONSTANTS,
-  isNightMinute,
-  minuteOfDayOf,
-  sunProgressOf,
-} from './clock';
+import { CLOCK_CONSTANTS } from './clock';
+import { evaluateSkyState } from '../world3d/skyCycle';
 import { MONTH_DAYS } from './constants';
 import {
   LORE_PART_SLIDES,
@@ -72,11 +69,13 @@ export interface EntryScene {
 }
 
 export function paletteOfClock(state: GameState): EntryPalette {
-  const minuteOfDay = minuteOfDayOf(state.clock);
-  if (isNightMinute(minuteOfDay)) return 'night';
-  const p = sunProgressOf(minuteOfDay);
-  if (p < 0.18) return 'dawn';
-  if (p > 0.82) return 'dusk';
+  // V3.1058: ONE visible lighting phase source — the entry palette
+  // derives from the same evaluateSkyState sample as sky and lamps
+  // (icon boundary 18:00/06:00 inside it), no second boundary table.
+  const sky = evaluateSkyState(state.clock.secondsOfDay);
+  if (sky.isNight) return 'night';
+  if (sky.phase === 'dawn') return 'dawn';
+  if (sky.phase === 'dusk') return 'dusk';
   return 'day';
 }
 
