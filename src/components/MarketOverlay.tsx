@@ -417,7 +417,7 @@ export function MarketOverlay({
                             </div>
                             {isAllied && (
                               <div className="text-[10px] font-bold text-[#2D6E3B] tabular-nums-latin">
-                                بعد خصم التحالف: {oneSplit.buyerPaysSilver} فضة
+                                بعد خصم الحليف: {oneSplit.buyerPaysSilver} فضة
                               </div>
                             )}
                           </div>

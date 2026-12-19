@@ -111,7 +111,7 @@ if (rematch) {
   check('alliance request records with escrow',
     ally.ok && ally.state.materialRequests?.[0]?.status === 'open', ally.messageAr);
   check('alliance message says recorded + awaiting ally + not guaranteed',
-    ally.messageAr.includes('اتسجل طلب التحالف') &&
+    ally.messageAr.includes('اتسجل طلب الحليف') &&
     ally.messageAr.includes('مستني تنفيذ الحليف') &&
     ally.messageAr.includes('مش تسليم مضمون') &&
     !ally.messageAr.includes('أُرسل'),

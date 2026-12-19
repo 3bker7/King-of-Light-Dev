@@ -76,7 +76,7 @@ check('hydrate keeps valid, drops junk',
 
 // UI: four choices wired in the card.
 const card = readFileSync(new URL('../src/components/MaterialRequirementsCard.tsx', import.meta.url), 'utf8');
-for (const label of ['بناء', 'شراء من البورصة', 'نشر طلب شراء في السوق', 'طلب من التحالف']) {
+for (const label of ['بناء', 'شراء من البورصة', 'نشر طلب شراء في السوق', 'طلب من حليفك']) {
   check(`choice present: ${label}`, card.includes(label));
 }
 check('chip is a real button', card.includes('aria-label={`${STRINGS.resources[res]}'));

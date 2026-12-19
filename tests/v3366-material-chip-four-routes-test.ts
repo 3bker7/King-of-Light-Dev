@@ -26,11 +26,11 @@ ok(level1.includes('<button')
   && level1.includes('setPicked(isPicked ? null : res)'),
   'level-1 material chip is a button that opens the choice');
 for (const route of ['بناء المنتج', 'شراء من البورصة',
-  'نشر طلب شراء في السوق', 'طلب من التحالف']) {
+  'نشر طلب شراء في السوق', 'طلب من حليفك']) {
   ok(level1.includes(route), `level-1 route button present: ${route}`);
 }
 ok((level1.match(/مقفول — يفتح من المستوى 2/g) ?? []).length === 2
-  && level1.includes('طلب التحالف يفتح من المستوى 2')
+  && level1.includes('طلب الحليف يفتح من المستوى 2')
   && level1.includes('لا حليف بعد — افتح السفارات')
   && level1.includes('onBuildProducer?.(picked)')
   && level1.includes('onOpenAlliance?.()'),
@@ -38,7 +38,7 @@ ok((level1.match(/مقفول — يفتح من المستوى 2/g) ?? []).length
 // Level 2: all four buttons + disabled reasons named.
 const level2 = card.slice(card.indexOf('const missingItems:'));
 for (const route of ['بناء', 'شراء من البورصة',
-  'نشر طلب شراء في السوق', 'طلب من التحالف']) {
+  'نشر طلب شراء في السوق', 'طلب من حليفك']) {
   ok(level2.includes(route), `level-2 route button present: ${route}`);
 }
 ok(level2.includes('خزينتك ما تكفيش')

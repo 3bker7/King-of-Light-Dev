@@ -446,7 +446,7 @@ export function embassyRequestFeePrivilegeView(input: {
     `الحلّ والأرض:\nطلبات حلّ مجدولة ${dissolveScheduledCount}، بتسرى بمعالجة شهر الضيف\nبعد رسم الشهر الجاري\nالغياب أو تأخر الغلاء يؤخرها.${hostedWithoutPlotCount > 0 ? ` عندك ${hostedWithoutPlotCount} سفارة بلا قطعة\nسبب غيابها مش مسجل\nالامتياز من حالة الاتفاقية` : ''}`,
   ];
   return {
-    titleAr: 'السفارة والتحالف — طلب ورسم وامتياز',
+    titleAr: 'السفارة الثنائية — طلب ورسم وامتياز',
     incomingPending,
     outgoingPending,
     activeAsHost,

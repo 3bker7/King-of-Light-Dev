@@ -56,7 +56,7 @@ const view = embassyRequestFeePrivilegeView({
   pendingPaymentGold: 450,
   embassyPlotAgreementIds: [],
 });
-ok(view.titleAr === 'السفارة والتحالف — طلب ورسم وامتياز'
+ok(view.titleAr === 'السفارة الثنائية — طلب ورسم وامتياز'
   && view.incomingPending === 1 && view.outgoingPending === 1
   && view.activeAsHost === 1 && view.activeAsGuest === 1
   && view.suspendedCount === 1 && view.dissolvedCount === 1

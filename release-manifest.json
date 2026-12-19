@@ -1,6 +1,6 @@
 {
- "version": "V3.1014",
- "digest": "0df8b3832ecfb1a80d1dc115d7bcbd21d5a86aa6a02b1a36e4db01cdbffb9dcb",
+ "version": "V3.1015",
+ "digest": "5f1a806f9626863443e1bc1ac0d6446e8f393a50157e4a03e4a8965cae9ec6f9",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "beffdbe106ef5cc3eb4af97f516cd85c0f61b6a8d2fbb4a55e72fd324cc8551b"
+   "sha256": "dc6fb809572be2720078f6461dfe7e637c5e4d604a1c6b6b9c5395d97df04f44"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -580,11 +580,11 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "8ce3f63ea92fdc274bb1d67dedd29f2a8f883c8e0d143c9f5021939672095d94"
+   "sha256": "0040e988a8cd0e910cf8ee9bc8a46a5aceeb9e2d2a337b68deb25387d71210b6"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
-   "sha256": "3517c898a24e85a7dbb48e19a3975a3a8ee27e1ca04eab40d6ea4c50a33f3b11"
+   "sha256": "e86990b2b3aa5115486940da2c1c2700b3d48cc847a8f47540a409443517306b"
   },
   {
    "path": "src/components/Modals.tsx",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "32a4bb6c5b531948e329d32b7f195e7e250cdf56bb61dd076593931010387e71"
+   "sha256": "b140f29c8d919fc15ec766f8e4e6e42c8b3273369f9d5766d89af17f63205606"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -1104,11 +1104,11 @@
   },
   {
    "path": "src/game/materialRequests.ts",
-   "sha256": "af6efbe20b1c9cd73008b29198178e36409ca8f112ecf55c9121c042d1fac406"
+   "sha256": "80095cc8ac5177362a998c5a129f3a10931d3953346dc483f6d7fe86461b80ae"
   },
   {
    "path": "src/game/materialRequirements.ts",
-   "sha256": "f33839bed58fd44aa1558327508612942db1030da9d297b9d45f71fb98f97423"
+   "sha256": "ce375df50130a50f0f2aa4524592c782f0ddc1a01fb35801644746b29323af1c"
   },
   {
    "path": "src/game/meetings.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1a78401f6f1364fbd9cfa01d6a44d702d0606fac49225d772464abff9e38120b"
+   "sha256": "31cba8123d60542089c8c61625d6f58cd3ca50175a0daad43cb0eb64408a03f3"
   },
   {
    "path": "src/game/visas.ts",
@@ -1544,7 +1544,7 @@
   },
   {
    "path": "src/net/worldEmbassies.ts",
-   "sha256": "f31599ef3d801438bdcf2beb5f95c0f0b870ced85e2f0be6bf3a062b6c7b776f"
+   "sha256": "220c4a9831bc10ef1e790b3cfe6d22b35a9ca484bc8463aa9ad24df92c535d1d"
   },
   {
    "path": "src/net/worldMap.ts",

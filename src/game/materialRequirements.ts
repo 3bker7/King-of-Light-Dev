@@ -171,7 +171,7 @@ export function materialRequirementsView(input: {
         'الإلغاء بيرجع الضمان كله.',
         ...(alliedCount > 0
           ? [
-              `طلب التحالف مسجل، مستني الحليف (${alliedCount}).`,
+              `طلب الحليف مسجل، مستني الحليف (${alliedCount}).`,
               'مفيش إرسال أو تسليم مضمون.',
               'الإلغاء بيرجع الضمان كله.',
             ]

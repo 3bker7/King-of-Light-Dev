@@ -2954,7 +2954,7 @@ export function Inspector({
                             ? onPublishMaterialRequest?.('alliance', requestRoute.resource!, requestRoute.quantity ?? 1)
                             : onOpenAlliance?.()}
                           className="min-h-[44px] rounded-xl border border-[#14524A] text-[#14524A] text-xs font-extrabold active:scale-95 transition-transform">
-                          {alliedCount > 0 ? 'طلب من التحالف' : 'التحالف والسفارات'}
+                          {alliedCount > 0 ? 'طلب من حليفك' : 'السفارات الثنائية'}
                         </button>
                         {alliedCount > 0 && (
                           <p className="col-span-2 text-[10px] font-bold text-[#6F5C43]">

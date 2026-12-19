@@ -58,7 +58,7 @@ const view = materialRequirementsView({
 });
 ok(view.missingTypes > 0, 'clinic materials missing in fixture');
 const text = view.linesAr.join(' ');
-ok(text.includes('طلب التحالف مسجل، مستني الحليف'),
+ok(text.includes('طلب الحليف مسجل، مستني الحليف'),
   'alliance request declared recorded awaiting ally');
 ok(text.includes('مفيش إرسال أو تسليم مضمون'),
   'alliance delivery declared not guaranteed');

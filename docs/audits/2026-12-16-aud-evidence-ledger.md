@@ -1426,3 +1426,17 @@ numbers stay in the exported measurement file only. Speed
 and quality controls unchanged. Guard v31014 (8 fail
 before incl. version stamp, green after 19/19).
 No economy numbers changed, no Firebase publishing.
+V3.1015 (AUD-11): alliance/clothing + citizen-food claims
+pinned by execution — embassies bilateral only (no collective
+political alliance or shared defence declared), clothing
+purchase monthly with no instant button and wear only on the
+worn item (wardrobe spare does not age), rich family pantry
+never raided for a poor family (10 -> 9 own stock, poor gets
+nothing), food face declares no individual meal record and
+no calories. Face defects fixed: collective «التحالف»
+naming on inspector button, material card, market discount,
+alert hint, request messages and embassy fee/privilege title
+now names the one bilateral ally / bilateral embassies.
+Guard v31015 (8 fail before incl. version stamp, green
+after 15/15). No economy numbers changed, no Firebase
+publishing.

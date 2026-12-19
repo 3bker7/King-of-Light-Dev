@@ -153,8 +153,8 @@ export function MaterialRequirementsCard({
               <button type="button" disabled={alliedCount > 0 || !onOpenAlliance}
                 onClick={(e) => { e.stopPropagation(); onOpenAlliance?.(); }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
-                <Handshake className="w-4 h-4" /> طلب من التحالف
-                <span className="font-semibold text-[10px]">{alliedCount > 0 ? 'طلب التحالف يفتح من المستوى 2' : 'لا حليف بعد — افتح السفارات'}</span>
+                <Handshake className="w-4 h-4" /> طلب من حليفك
+                <span className="font-semibold text-[10px]">{alliedCount > 0 ? 'طلب الحليف يفتح من المستوى 2' : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
           </div>
@@ -262,7 +262,7 @@ export function MaterialRequirementsCard({
                   else onOpenAlliance?.();
                 }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
-                <Handshake className="w-4 h-4" /> طلب من التحالف
+                <Handshake className="w-4 h-4" /> طلب من حليفك
                 <span className="font-semibold text-[10px]">{alliedCount > 0 ? (view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `طلب مسجل — التنفيذ على الحليف (${alliedCount})`) : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
