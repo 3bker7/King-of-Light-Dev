@@ -259,7 +259,7 @@ export function BuildDock({
               {def.descAr}
             </span>
             {!affordable && (
-              <span className="block text-[10px] font-extrabold text-[#A63A2E] mt-1">
+              <span className="block text-[11px] font-extrabold text-[#A63A2E] mt-1">
                 ذهب خزينتك مش مكفي — الكوبري محتاج {def.cost} ذهب من الخزينة بس
               </span>
             )}
@@ -288,7 +288,7 @@ export function BuildDock({
             {buildMenuLockReasonView({
               category: openCategory, level, isDeveloper, gold, warehouse, prices,
             }).linesAr.map((line) => (
-              <div key={line} className="text-[10px] font-semibold text-[#6F5528]">
+              <div key={line} className="text-[11px] font-semibold text-[#6F5528]">
                 {line}
               </div>
             ))}
@@ -351,7 +351,7 @@ export function BuildDock({
                       <div className="text-xs font-extrabold text-[#2B2118] truncate">
                         {STRINGS.themes[id].name}
                       </div>
-                      <div className="text-[10px] font-semibold text-[#6F5C43]">
+                      <div className="text-[11px] font-semibold text-[#6F5C43]">
                         {STRINGS.footprint[def.footprint]} ·{' '}
                         {STRINGS.buildDock.workersNeeded(def.workers)}
                       </div>
@@ -364,7 +364,7 @@ export function BuildDock({
                 </div>
 
                 {def.rockyOnly && (
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-[#6F5C43]">
+                  <div className="flex items-center gap-1 text-[11px] font-bold text-[#6F5C43]">
                     <Mountain className="w-3 h-3 shrink-0" />
                     <span>{STRINGS.buildDock.rockyOnlyTag}</span>
                   </div>
@@ -373,16 +373,16 @@ export function BuildDock({
                     plainly and separately: level lock vs gold vs
                     materials — never one silent grey card. */}
                 {isLocked ? (
-                  <div className="flex items-center gap-1 text-[10px] font-extrabold text-[#8A5F12]">
+                  <div className="flex items-center gap-1 text-[11px] font-extrabold text-[#8A5F12]">
                     <Lock className="w-3 h-3 shrink-0" />
                     <span>{STRINGS.buildDock.lockedAtLevel(def.unlockLevel)}</span>
                   </div>
                 ) : !hasGold ? (
-                  <div className="text-[10px] font-extrabold text-[#A63A2E]">
+                  <div className="text-[11px] font-extrabold text-[#A63A2E]">
                     {STRINGS.buildDock.notEnoughGoldFor(buildCost)}
                   </div>
                 ) : isShortMaterials ? (
-                  <div className="text-[10px] font-extrabold text-[#A63A2E]">
+                  <div className="text-[11px] font-extrabold text-[#A63A2E]">
                     {STRINGS.buildDock.materialsShort}
                   </div>
                 ) : null}
@@ -479,7 +479,7 @@ export function BuildDock({
                 }}
                 className="w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2">
                 <span className="block text-xs font-extrabold text-[#2B2118]">{r.labelAr}</span>
-                <span className="block text-[10px] font-bold text-[#6F5C43]">{r.hintAr}</span>
+                <span className="block text-[11px] font-bold text-[#6F5C43]">{r.hintAr}</span>
               </button>
             ))}
           </div>
@@ -511,7 +511,7 @@ export function BuildDock({
           >
             <Crown className="w-5 h-5" />
             {pendingLandRequests > 0 && (
-              <span className="absolute -top-1 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C9962E] text-[#2B2118] border border-[#FBF3DF] text-[10px] font-extrabold flex items-center justify-center tabular-nums-latin">
+              <span className="absolute -top-1 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C9962E] text-[#2B2118] border border-[#FBF3DF] text-[11px] font-extrabold flex items-center justify-center tabular-nums-latin">
                 {pendingLandRequests}
               </span>
             )}
@@ -705,9 +705,9 @@ export function BuildDock({
               : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]'
           }`}
         >
-          <Crown className="w-5 h-5" /><span className="text-[10px] font-black leading-none">القصر</span>
+          <Crown className="w-5 h-5" /><span className="text-[11px] font-black leading-none">القصر</span>
           {pendingLandRequests > 0 && (
-            <span className="absolute -top-1 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C9962E] text-[#2B2118] border border-[#FBF3DF] text-[10px] font-extrabold flex items-center justify-center tabular-nums-latin">
+            <span className="absolute -top-1 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C9962E] text-[#2B2118] border border-[#FBF3DF] text-[11px] font-extrabold flex items-center justify-center tabular-nums-latin">
               {pendingLandRequests}
             </span>
           )}
@@ -715,7 +715,7 @@ export function BuildDock({
 
         <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
           className="min-h-11 w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
-          <Search className="w-5 h-5" /><span className="text-[10px] font-black leading-none">بحث</span>
+          <Search className="w-5 h-5" /><span className="text-[11px] font-black leading-none">بحث</span>
         </button>
         {CATEGORY_ORDER.map((cat) => {
           const locked = categoryAllLocked(cat);
@@ -744,7 +744,7 @@ export function BuildDock({
                     : 'bg-[#14524A] border-[#1E6259] text-[#FBF3DF]'
               }`}
             >
-              <CategoryIcon category={cat} className="w-5 h-5" /><span className="text-[10px] font-black leading-none">{STRINGS.categories[cat].split(' ')[0]}</span>
+              <CategoryIcon category={cat} className="w-5 h-5" /><span className="text-[11px] font-black leading-none">{STRINGS.categories[cat].split(' ')[0]}</span>
               {locked && (
                 <Lock className="w-2.5 h-2.5 absolute bottom-1 left-1 text-[#C9962E]" />
               )}

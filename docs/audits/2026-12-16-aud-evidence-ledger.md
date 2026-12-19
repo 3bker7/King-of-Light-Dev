@@ -2689,3 +2689,9 @@ Guard v31181 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1181,
 manifest 422 digest 93f0dc33. No economy/Firebase/
 public change. Retest owed.
+
+V3.1182 (build-dock): build dock labels and notes were 10px -> 11px.
+Guard v31182 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1182,
+manifest 422 digest aa7d5c84. No economy/Firebase/
+public change. Retest owed.
