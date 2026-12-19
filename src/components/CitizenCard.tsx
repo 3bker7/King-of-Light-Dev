@@ -1199,7 +1199,7 @@ export function CitizenCard({
                     key={entry.citizenId}
                     type="button"
                     onClick={() => onSelectCitizen?.(entry.citizenId)}
-                    className="w-full flex items-center justify-between gap-2 text-right hover:bg-[#F7EFDA] rounded-md px-1 py-0.5 transition-colors"
+                    className="min-h-11 w-full flex items-center justify-between gap-2 text-right hover:bg-[#F7EFDA] rounded-md px-2 py-0.5 transition-colors"
                   >
                     <span className="truncate">{entry.name}</span>
                     <span className="font-extrabold text-[#2B2118] shrink-0">

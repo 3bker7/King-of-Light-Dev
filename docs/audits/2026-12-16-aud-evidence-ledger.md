@@ -2209,3 +2209,5 @@ V3.1101 (bourse raw key): unknown mizan entity id from an old snapshot rendered 
 V3.1102 (civil registry line guard): every registry/population line under 12 words across base, population-mismatch, homeless and deceased variants (max 9). Preventive guard v31102; honest-text green. Build green V3.1102, manifest 422. No economy/Firebase/public change.
 
 V3.1103 (advisor touch targets): daily prev/next and mark-all-faxes buttons 24px->44px. Guard v31103 4 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1103, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.
+
+V3.1104 (market/citizen touch targets): cancel-listing button and citizen circle rows -> 44px. Guard v31104 3 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1104, manifest 422. No economy/Firebase/public change. Owner/Instinct retest owed.

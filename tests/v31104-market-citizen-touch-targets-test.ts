@@ -1,0 +1,21 @@
+// V3.1104 — market cancel + citizen circle rows become 44px targets.
+import { readFileSync } from 'node:fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass = 0, fail = 0;
+const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`); };
+const market = readFileSync(new URL('../src/components/MarketOverlay.tsx', import.meta.url), 'utf8');
+const card = readFileSync(new URL('../src/components/CitizenCard.tsx', import.meta.url), 'utf8');
+const cancel = market.match(/onClick=\{\(\) => onCancelListing\(l\.id\)\}[\s\S]*?className="([^"]*)"/);
+ok('cancel button found', Boolean(cancel));
+ok('cancel 44px', /min-h-11/.test(cancel?.[1] ?? ''), cancel?.[1]);
+const circle = card.match(/onClick=\{\(\) => onSelectCitizen\?\.\(entry\.citizenId\)\}[\s\S]*?className="([^"]*)"/);
+ok('circle row found', Boolean(circle));
+ok('circle row 44px', /min-h-11/.test(circle?.[1] ?? ''), circle?.[1]);
+ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1104, GAME_VERSION);
+let sim: any = createFreshGameState(7);
+const t = Date.now();
+for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK', now: t + i * 1000 } as never);
+ok('60 ticks bounded', sim.satisfaction >= 0 && sim.satisfaction <= 100);
+console.log(fail ? `${fail} FAIL (${pass} pass)` : `v31104 ok ${pass}/${pass}`);
+process.exit(fail ? 1 : 0);

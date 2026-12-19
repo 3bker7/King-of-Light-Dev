@@ -638,7 +638,7 @@ export function MarketOverlay({
                           type="button"
                           disabled={busy || developerMarketBlocked}
                           onClick={() => onCancelListing(l.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-[11px] font-extrabold transition-colors disabled:opacity-40"
+                          className="min-h-11 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-[11px] font-extrabold transition-colors disabled:opacity-40"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>إلغاء واسترجاع</span>
