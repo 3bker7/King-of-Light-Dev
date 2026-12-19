@@ -291,9 +291,9 @@ export function entryLoadingStoryStartView(
       : input.essentialReady
         && input.pendingUnits === 0
         && input.failedUnits + input.timedOutUnits > 0
-        ? 'باب الدخول جاهز — تعثّر جزء، الدخول متاح.'
+        ? `تقدر تدخل دلوقتي — التحميل ${input.percent}%`
         : input.essentialReady
-          ? `باب الدخول جاهز — التحميل ${input.percent}%`
+          ? `تقدر تدخل دلوقتي — التحميل ${input.percent}%`
           : `بنجهّز مملكتك… ${input.percent}%`,
     cloudLine,
   ];

@@ -2268,3 +2268,11 @@ honest-text green. Curated v3326/v3402 fail on pre-existing
 «باب الدخول» entry wording, untouched by this slice. Build
 green V3.1117, manifest 422. No economy/Firebase/public
 change. Owner/Instinct retest owed.
+
+V3.1118 (entry door wording): banned «باب الدخول جاهز» replaced
+by «تقدر تدخل دلوقتي — التحميل N%»; stumble line keeps the
+honest percent again. Guard v31118 5 fail before, 7/7 after
+incl. 60 ticks; honest-text/v3326 green (assertion updated to
+new wording). v3402 still fails one pre-existing objectives
+details count (4 vs 5). Build green V3.1118, manifest 422.
+No economy/Firebase/public change. Retest owed.

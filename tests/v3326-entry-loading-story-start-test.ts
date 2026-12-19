@@ -95,7 +95,7 @@ const skippedText = skipped.linesAr.join(' · ');
 ok(skipped.storyParts === 3 && skipped.storySlides === 30 &&
   skipped.nextLockedLevel === null,
   'level 3 story is all three written parts, nothing above invented', skipped);
-ok(skippedText.includes('باب الدخول جاهز') &&
+ok(skippedText.includes('تقدر تدخل دلوقتي') &&
   skippedText.includes('92%') &&
   !skippedText.includes('مملكتك جاهزة') &&
   skippedText.includes('ما قدرناش نفحص حفظ حسابك') &&
