@@ -420,6 +420,7 @@ export const CURATED = [
   'tests/v31277-material-route-seller-face-pin-test.ts',
   'tests/v31278-diamond-face-less-talk-test.ts',
   'tests/v31279-absence-grave-line-breaks-test.ts',
+  'tests/v31280-goals-filter-chips-two-line-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

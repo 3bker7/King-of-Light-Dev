@@ -204,8 +204,9 @@ export function Objectives({
         ] as const).map((f) => (
           <button key={f.id} type="button" aria-pressed={goalFilter === f.id}
             onClick={() => setGoalFilter(f.id)}
-            className={`min-h-11 flex-1 rounded-full border px-1 text-xs font-extrabold transition-colors ${goalFilter === f.id ? 'bg-[#C9962E] border-[#C9962E] text-[#2B2118]' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#6F5C43]'}`}>
-            {f.labelAr} <span className="tabular-nums-latin opacity-80">{tabCards.filter((c) => goalCardMatchesFilter(c, f.id)).length}</span>
+            className={`min-h-11 flex-1 rounded-2xl border px-1 py-1 text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 transition-colors ${goalFilter === f.id ? 'bg-[#C9962E] border-[#C9962E] text-[#2B2118]' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#6F5C43]'}`}>
+            <span className="whitespace-nowrap">{f.labelAr}</span>
+            <span className="tabular-nums-latin opacity-80">{tabCards.filter((c) => goalCardMatchesFilter(c, f.id)).length}</span>
           </button>
         ))}
       </div>

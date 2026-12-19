@@ -3272,3 +3272,10 @@ explicit breaks but AwayReport had dropped whitespace-pre-line,
 so breaks were swallowed; restored. Grave pin updated to
 readable text-xs. Guard v31279 2 FAIL before, 5/5 after incl.
 60 ticks; v3939 12/12, v3961 16/16. No economy/Firebase/public.
+
+V3.1280 goals filter chips two-line: Instinct live at phone width
+saw «محتاج استلام» chip wrap randomly while neighbours stayed one
+line. Chips now use the tabs' intentional two-line layout (label
+line + count line, nowrap label, same height). Guard v31280
+4 FAIL before, 7/7 after incl. 60 ticks. No economy/Firebase/
+public. Retest owed on owner device.
