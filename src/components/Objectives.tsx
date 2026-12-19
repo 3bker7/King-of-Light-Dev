@@ -184,7 +184,7 @@ export function Objectives({
         );
       })()}
       <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-        <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الاستلام</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الاستلام</summary>
         {claimPressFundingSpendView(
           state.openGoals, state.citizens.length,
           Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0)),
@@ -198,7 +198,7 @@ export function Objectives({
       </details>
       {tab === 'daily' && (
         <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الدخول والساعة</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الدخول والساعة</summary>
           {loginDayHourView(state.openGoals, playedMsToday, nowMs).linesAr.map((line) => (
             <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
           ))}
@@ -211,7 +211,7 @@ export function Objectives({
       )}
       {tab === 'monthly' && (
         <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الجوائز الشهرية</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الجوائز الشهرية</summary>
           {monthlyRewardsView(state.openGoals, employed, nowMs).linesAr.map((line) => (
             <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
           ))}
@@ -391,7 +391,7 @@ export function Objectives({
 
       {tab === 'challenge' && (
         <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل المستوى</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-[11px] font-extrabold text-[#8A5F12]">تفاصيل المستوى</summary>
           {levelXpUnlockView(state).linesAr.map((line) => (
             <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43] whitespace-pre-line">{line}</div>
           ))}

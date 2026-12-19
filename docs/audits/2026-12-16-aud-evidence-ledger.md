@@ -2276,3 +2276,8 @@ incl. 60 ticks; honest-text/v3326 green (assertion updated to
 new wording). v3402 still fails one pre-existing objectives
 details count (4 vs 5). Build green V3.1118, manifest 422.
 No economy/Firebase/public change. Retest owed.
+
+V3.1119 (objectives summary touch): four details summaries
+->44px targets. Guard v31119 2 fail before, 4/4 after incl.
+60 ticks; honest-text green. Build green V3.1119, manifest
+422. No economy/Firebase/public change. Retest owed.
