@@ -496,6 +496,7 @@ export const CURATED = [
   'tests/v31353-food-objective-reachable-test.ts',
   'tests/v31354-locked-water-toast-test.ts',
   'tests/v31355-food-water-locked-days-test.ts',
+  'tests/v31356-personal-food-goal-reachable-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

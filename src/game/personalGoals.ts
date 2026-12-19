@@ -4,7 +4,7 @@
 // of the game he has not tried, and never lock free play: choose,
 // change, or defer at any time with no punishment.
 import { THEMES } from './constants';
-import { getTotalFood } from './people';
+import { reachableFoodTotal } from './needs';
 import { countWorkingCitizens } from './workerCounts';
 import type {
   GameState,
@@ -33,7 +33,10 @@ export function personalGoalMetric(
   const owned = state.cubes.filter((c) => c.owner === 'player');
   switch (category) {
     case 'food':
-      return Math.floor(getTotalFood(state.warehouse));
+      // V3.1356: same reachable-food law as the level-1 objective
+      // (V3.1353) — a locked warehouse behind stopped buildings
+      // feeds nobody, and a staffed shelf is real held food.
+      return Math.floor(reachableFoodTotal(state));
     case 'housing': {
       // V3.571: a stale home record (demolished or non-house cube)
       // is not housed — the housing office counts it stale, so the

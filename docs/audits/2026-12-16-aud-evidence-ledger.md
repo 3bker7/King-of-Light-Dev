@@ -3890,3 +3890,19 @@ after incl. 60 ticks; honest-text, advisor-daily, v31347,
 v31354, v3316 green (7/7 files); build green boot stamp
 V3.1355; manifest 424 files digest 33ad0b85, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1356 personal food goal reachable: V3.1353 taught the level-1
+food objective that warehouse food counts only when reachable,
+but the personal food goal («اجمع مخزون غذاء») still counted the
+central warehouse alone, so 300 crops behind stopped farm/bakery
+and crewless shops advanced the goal while nobody could reach a
+unit, and a staffed bakery shelf holding 300 bread counted zero.
+The metric now reads the one reachableFoodTotal — warehouse only
+through a staffed food source or staffed point of sale, plus the
+staffed shelf; unstaffed shelf and clothes count nothing. Guard
+v31356 2 defect FAIL before (locked 300, shelf 0), 8/8 after
+incl. 60 ticks; honest-text, advisor-daily, v31353 green;
+personal-goals/v3381/v3570 failures pre-existing verbatim on the
+untouched head; build green boot stamp V3.1356; manifest 424
+files digest cb04e5bc, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
