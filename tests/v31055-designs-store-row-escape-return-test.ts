@@ -68,22 +68,25 @@ check('the one unified tracker honours the escape marker',
 // alike, in real render order instead of a hand-kept stack that
 // could close a hidden panel. Provinces/objectives (scene
 // panels) keep their own marked branches.
+// V3.1065: the one visible-layer order dispatches by kind;
+// every tracked-panel case marks the Escape close, and the
+// build-menu case only exists when a category is really open
+// (topmostEscapeLayer never returns it otherwise), so no
+// lingering suppression. Palace is a full-panel case now.
 check('Escape full-panel branch marks escape-close',
-  /else if \(visibleFullPanel\(\) !== null\) \{[\s\S]*?markEscapePanelClose\(\);/.test(app));
+  /case 'full-panel':\s*markEscapePanelClose\(\);/.test(app));
 check('Escape offices keep one step back to the palace',
-  app.includes("if (kind === 'office') closeOffices();"));
+  app.includes("if (layer.panel === 'office') closeOffices();"));
 for (const [name, branch] of [
-  ['provinces', /else if \(provincesOpen\) \{\s*markEscapePanelClose\(\);/],
-  ['objectives', /else if \(objectivesOpen\) \{\s*markEscapePanelClose\(\);/],
+  ['provinces', /case 'provinces':\s*markEscapePanelClose\(\);/],
+  ['objectives', /case 'objectives':\s*markEscapePanelClose\(\);/],
 ] as const) {
   check(`Escape closing ${name} marks escape-close`, branch.test(app));
 }
-// Build-category and palace branches only mark when the tracked
-// state itself is actually closing (no lingering suppression).
 check('Escape build layer marks only when a category closes',
-  app.includes('if (openBuildCategory !== null) markEscapePanelClose();'));
+  /case 'build-menu':\s*markEscapePanelClose\(\);/.test(app));
 check('Escape palace layer marks only when palace panel closes',
-  app.includes('if (palacePanelOpen) markEscapePanelClose();'));
+  app.includes("palaceOpen: palacePanelOpen,"));
 
 // ── 3) Ordinary close still registers the return target, named
 // by the literal panel title, consumed on press.
@@ -113,7 +116,7 @@ check('return press consumes the target',
   app.includes('setLastPanel(null);') &&
   app.includes("else if (target.kind === 'designs') setDesignsStoreOpen(true);"));
 
-check('boot stamp V3.1062', GAME_VERSION === 'V3.1062', GAME_VERSION);
+check('boot stamp V3.1065', GAME_VERSION === 'V3.1065', GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

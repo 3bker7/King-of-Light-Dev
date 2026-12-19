@@ -116,7 +116,7 @@ const liveAfterLateCloud = lateCloudSaveDecision(true) === 'apply'
 check('late cloud never applied over started progress',
   liveAfterLateCloud === progressed && fingerprint() === fpAfterProgress);
 
-check('version bumped to V3.1063', GAME_VERSION === 'V3.1063', GAME_VERSION);
+check('version bumped to V3.1065', GAME_VERSION === 'V3.1065', GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

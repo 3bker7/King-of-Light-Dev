@@ -34,8 +34,8 @@ ok(topBarEscapeLayer({ ...none, devMenuOpen: true, sideMenuOpen: true }) === 'de
 const topBar = readFileSync('src/components/TopBar.tsx', 'utf8');
 ok(!topBar.includes("addEventListener('keydown'"),
   'TopBar adds no second Escape listener (V3.371 single-owner law)');
-ok(topBar.includes('onMenuOpenChange?.(topBarMenuOpen)'),
-  'TopBar reports local menu open state to App');
+ok(topBar.includes('onMenuLayerChange?.(topBarLayer)'),
+  'TopBar reports which local layer is open to App (V3.1065)');
 ok(topBar.includes('if (menuCloseSignal <= 0) return;'),
   'TopBar closes only on App signal');
 for (const setter of [
@@ -45,19 +45,19 @@ for (const setter of [
 
 const app = readFileSync('src/App.tsx', 'utf8');
 const escapeAt = app.indexOf('const handleEscape');
-const stack = app.slice(escapeAt, escapeAt + 2500);
-const fullPanelBranch = stack.indexOf('else if (visibleFullPanel() !== null) {');
-const topBarBranch = stack.indexOf('else if (topBarMenuOpen) {');
-const buildBranch = stack.indexOf('activeBuildTheme !== null ||');
-// V3.446 Instinct V3.445: armed tool first (search/TopBar ate the
-// press and the tool stayed armed). V3.1062: then the one
-// visible full panel (search included, real render order), then
-// the TopBar menu it covers.
-ok(buildBranch > 0 && fullPanelBranch > buildBranch && topBarBranch > fullPanelBranch,
-  'App Escape order: build tool, visible full panel, TopBar menu');
+const stack = app.slice(escapeAt, escapeAt + 4000);
+// V3.1065: one pure order (real z + DOM) decides the single
+// layer Escape closes — armed-tool banner z-80 over search
+// z-70 and panels z-50, side menu z-40 under panels, build
+// sheet z-30 under everything it hides behind. The old
+// hand-written branch order closed the hidden build sheet
+// before the visible panel.
+ok(stack.includes('topmostEscapeLayer({') &&
+   !stack.includes('openBuildCategory !== null ||'),
+  'App Escape order: one visible-layer order, no build-first branch');
 ok(app.includes('searchOpen={searchPanelOpen}') && !app.includes('searchCloseSignal'),
   'App owns search-open directly, no close signal');
-ok(app.includes('onMenuOpenChange={setTopBarMenuOpen}') &&
+ok(app.includes('onMenuLayerChange={setTopBarLayer}') &&
    app.includes('menuCloseSignal={topBarMenuCloseSignal}'),
   'App wires TopBar menu report + close signal');
 

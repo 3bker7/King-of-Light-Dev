@@ -205,6 +205,7 @@ export const CURATED = [
   'tests/v31062-full-panel-owner-order-test.ts',
   'tests/v31063-entry-transition-save-integration-test.ts',
   'tests/v31064-palace-panel-owner-test.ts',
+  'tests/v31065-escape-visible-layer-order-test.ts',
   'tests/construction-test.ts',
   'tests/v348-visit-real-people-clothes-test.ts',
   'tests/v350-visit-counter-speed-test.ts',

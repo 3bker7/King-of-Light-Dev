@@ -49,10 +49,10 @@ check('offices overlay X uses closeOffices',
   app.includes('onClose={closeOffices}'));
 // V3.1062: offices Escape-close lives in the one visible
 // full-panel branch and still steps back via closeOffices.
-const escIdx = app.indexOf('else if (visibleFullPanel() !== null) {');
+const escIdx = app.indexOf("case 'full-panel':");
 const escBlock = app.slice(escIdx, escIdx + 500);
 check('Escape offices layer uses closeOffices',
-  escIdx >= 0 && escBlock.includes("if (kind === 'office') closeOffices();"));
+  escIdx >= 0 && escBlock.includes("if (layer.panel === 'office') closeOffices();"));
 
 // Non-palace entries must not resurrect the palace: side-return
 // reopening offices clears the marker.

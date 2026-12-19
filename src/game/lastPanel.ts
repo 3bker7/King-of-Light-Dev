@@ -298,3 +298,157 @@ export function sideReturnVisible(
   if (panel.kind === 'palace') return !open.palaceOpen;
   return open.openBuildCategory !== panel.category;
 }
+
+/**
+ * V3.1065 one Escape order for every visible layer (ChatGPT
+ * ruling on V3.1063, still open after V3.1064): App checked the
+ * build tools / openBuildCategory before visibleFullPanel, and
+ * the full-panel order excluded the build menu, so with the
+ * build sheet open under a full panel Escape closed the hidden
+ * sheet first instead of the panel the player sees. The side
+ * menu, citizen card, search and armed tool sat in hand-written
+ * branches that did not match the real render order either.
+ * This is the single order, bottom to top by real z-index and
+ * DOM order: objectives/provinces (z-20), build sheet and the
+ * Inspector scene cards (z-30, Inspector later in the DOM),
+ * palace scene card, TopBar menus (z-40), z-50 overlays in DOM
+ * order, PRO modal and search (z-70), armed-tool banner (z-80),
+ * hud/offices/admin (z-90). The «ارجع» pill (z-130) is not a
+ * closable layer: it is never in this order, so it can never
+ * swallow a press. The advice notice is a non-modal status
+ * line (V3.453): it yields to every real layer and closes only
+ * when nothing else is open. One Escape closes exactly the
+ * topmost entry; the next press walks one step down.
+ */
+export type TopBarLayerKind =
+  | 'pro' | 'dev' | 'speed' | 'fps' | 'clock' | 'side';
+
+export interface EscapeLayerState {
+  panels: PanelOpenState;
+  armedToolOpen?: boolean;
+  inspectedThemeOpen?: boolean;
+  topBarLayer?: TopBarLayerKind | null;
+  buildingInfoOpen?: boolean;
+  bulkBuyOpen?: boolean;
+  landOfferOpen?: boolean;
+  selectionOpen?: boolean;
+  adviceNoticeOpen?: boolean;
+  awayReportOpen?: boolean;
+  adminOpen?: boolean;
+  level2Open?: boolean;
+  level3Open?: boolean;
+  /** Visible but never closable by Escape — see above. */
+  returnPillVisible?: boolean;
+}
+
+export type EscapeLayer =
+  | { kind: 'full-panel'; panel: FullPanelKind }
+  | { kind: 'objectives' | 'provinces' | 'advice-notice' }
+  | { kind: 'build-menu' | 'inspected-theme' | 'armed-tool' }
+  | { kind: 'bulk-buy' | 'land-offer' | 'selection' | 'citizen-card' }
+  | { kind: 'topbar-menu' | 'topbar-modal' }
+  | { kind: 'building-info' | 'away-report' | 'admin' }
+  | { kind: 'level2' | 'level3' };
+
+/** Bottom to top; full panels appear by their render slot. */
+export const ESCAPE_LAYER_ORDER: string[] = [
+  'objectives', 'provinces', 'advice-notice',
+  'build-menu', 'inspected-theme', 'bulk-buy', 'land-offer',
+  'selection', 'citizen-card', 'full-panel:palace',
+  'topbar-menu',
+  'full-panel:designs', 'full-panel:bank', 'full-panel:advisor',
+  'full-panel:shared', 'building-info', 'full-panel:market',
+  'full-panel:embassy', 'full-panel:worldmap', 'away-report',
+  'full-panel:bourse', 'level2', 'level3', 'full-panel:settings',
+  'full-panel:notifications', 'full-panel:stock',
+  'topbar-modal', 'full-panel:search',
+  'armed-tool',
+  'full-panel:hud', 'full-panel:office', 'admin',
+];
+
+function escapeLayerIsOpen(
+  state: EscapeLayerState,
+  key: string,
+): EscapeLayer | null {
+  const p = state.panels;
+  if (key.startsWith('full-panel:')) {
+    const panel = key.slice('full-panel:'.length) as FullPanelKind;
+    return fullPanelIsOpen(p, panel) ? { kind: 'full-panel', panel } : null;
+  }
+  switch (key) {
+    case 'objectives': return p.objectivesOpen ? { kind: 'objectives' } : null;
+    case 'provinces': return p.provincesOpen ? { kind: 'provinces' } : null;
+    case 'advice-notice':
+      return state.adviceNoticeOpen ? { kind: 'advice-notice' } : null;
+    case 'build-menu':
+      return p.openBuildCategory !== null ? { kind: 'build-menu' } : null;
+    case 'inspected-theme':
+      return state.inspectedThemeOpen ? { kind: 'inspected-theme' } : null;
+    case 'bulk-buy': return state.bulkBuyOpen ? { kind: 'bulk-buy' } : null;
+    case 'land-offer':
+      return state.landOfferOpen ? { kind: 'land-offer' } : null;
+    case 'selection':
+      return state.selectionOpen ? { kind: 'selection' } : null;
+    case 'citizen-card':
+      return p.citizenOpen ? { kind: 'citizen-card' } : null;
+    case 'topbar-menu':
+      return state.topBarLayer && state.topBarLayer !== 'pro'
+        ? { kind: 'topbar-menu' } : null;
+    case 'topbar-modal':
+      return state.topBarLayer === 'pro' ? { kind: 'topbar-modal' } : null;
+    case 'building-info':
+      return state.buildingInfoOpen ? { kind: 'building-info' } : null;
+    case 'away-report':
+      return state.awayReportOpen ? { kind: 'away-report' } : null;
+    case 'level2': return state.level2Open ? { kind: 'level2' } : null;
+    case 'level3': return state.level3Open ? { kind: 'level3' } : null;
+    case 'armed-tool':
+      return state.armedToolOpen ? { kind: 'armed-tool' } : null;
+    case 'admin': return state.adminOpen ? { kind: 'admin' } : null;
+    default: return null;
+  }
+}
+
+/** The one visible layer an Escape press closes, or null. */
+export function topmostEscapeLayer(
+  state: EscapeLayerState,
+): EscapeLayer | null {
+  for (let i = ESCAPE_LAYER_ORDER.length - 1; i >= 0; i--) {
+    const layer = escapeLayerIsOpen(state, ESCAPE_LAYER_ORDER[i]);
+    if (layer) return layer;
+  }
+  return null;
+}
+
+/** The same state with exactly that one layer closed. */
+export function closeEscapeLayer(
+  state: EscapeLayerState,
+  layer: EscapeLayer,
+): EscapeLayerState {
+  const p = state.panels;
+  switch (layer.kind) {
+    case 'full-panel':
+      return { ...state, panels: closeFullPanel(p, layer.panel) };
+    case 'objectives':
+      return { ...state, panels: { ...p, objectivesOpen: false } };
+    case 'provinces':
+      return { ...state, panels: { ...p, provincesOpen: false } };
+    case 'build-menu':
+      return { ...state, panels: { ...p, openBuildCategory: null } };
+    case 'citizen-card':
+      return { ...state, panels: { ...p, citizenOpen: false } };
+    case 'advice-notice': return { ...state, adviceNoticeOpen: false };
+    case 'inspected-theme': return { ...state, inspectedThemeOpen: false };
+    case 'bulk-buy': return { ...state, bulkBuyOpen: false };
+    case 'land-offer': return { ...state, landOfferOpen: false };
+    case 'selection': return { ...state, selectionOpen: false };
+    case 'topbar-menu':
+    case 'topbar-modal': return { ...state, topBarLayer: null };
+    case 'building-info': return { ...state, buildingInfoOpen: false };
+    case 'away-report': return { ...state, awayReportOpen: false };
+    case 'level2': return { ...state, level2Open: false };
+    case 'level3': return { ...state, level3Open: false };
+    case 'armed-tool': return { ...state, armedToolOpen: false };
+    case 'admin': return { ...state, adminOpen: false };
+  }
+}

@@ -72,12 +72,15 @@ check('crown closes search and disarms bridge',
 // full panel (search included, V3.1062 one branch), then palace
 // selection — with crown clearing the first two, one Escape
 // after crown closes the palace panel.
-const esc = app.slice(app.indexOf('const handleEscape'));
+// V3.1065 one visible-layer order: armed tool z-80 above
+// z-50 panels, palace scene card above selection z-30 — with
+// crown clearing tool/search, one Escape closes the palace.
+const escOrder = readFileSync('src/game/lastPanel.ts', 'utf8');
+const orderAt = (k: string) => escOrder.indexOf(`'${k}'`,
+  escOrder.indexOf('ESCAPE_LAYER_ORDER'));
 check('Escape order tool -> visible full panel -> palace selection',
-  esc.indexOf('activeBuildTheme !== null') <
-    esc.indexOf('else if (visibleFullPanel() !== null)') &&
-  esc.indexOf('else if (visibleFullPanel() !== null)') <
-    esc.indexOf('selectedCubeId !== null || kingdomCardOpen'));
+  orderAt('armed-tool') > orderAt('full-panel:bank') &&
+  orderAt('full-panel:palace') > orderAt('selection'));
 
 // 4. Input name distinct from toggle button name.
 check('search input has its own aria-label',

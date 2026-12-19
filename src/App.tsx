@@ -237,8 +237,9 @@ import {
   resolveFullPanelOwner,
   resolveReturnTarget,
   sideReturnVisible,
-  topmostFullPanel,
+  topmostEscapeLayer,
   type FullPanelKind,
+  type TopBarLayerKind,
   type LastPanel,
   type PanelOpenState,
 } from './game/lastPanel';
@@ -871,7 +872,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
     setSearchPanelOpen(open);
   };
-  const [topBarMenuOpen, setTopBarMenuOpen] = useState(false);
+  // V3.1065: TopBar reports WHICH layer is open (z-40 menus vs
+  // the z-70 PRO modal), so the one Escape order can place it.
+  const [topBarLayer, setTopBarLayer] =
+    useState<TopBarLayerKind | null>(null);
   // V3.451: effective palace panel state — the kingdom summary card
   // (legacy fallback) or the selected palace cube (crown/building).
   const palacePanelOpen =
@@ -2473,99 +2477,119 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // One press = one layer: repeats are ignored, and keyup only
   // acts when its keydown was truly missed.
   const escapeKeyDownRef = useRef(false);
-  // V3.1062: Escape reads the same render order the full-panel
-  // owner enforces — the visible panel is the topmost one, never
-  // a hidden panel underneath it (store under bank closed first
-  // before). One press closes that panel only.
-  const visibleFullPanel = () => topmostFullPanel({
-    objectivesOpen, provincesOpen, openBuildCategory,
-    advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen,
-    bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen,
-    notificationsOpen, stockOpen, hudDetail,
-    marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,
-    sharedOpen: sharedWorldOpen, worldMapOpen,
-    designsOpen: designsStoreOpen, searchOpen: searchPanelOpen,
-    officeTab: openOfficeTab, palaceOpen: palacePanelOpen,
-  });
+  // V3.1065: one Escape order for every visible layer
+  // (topmostEscapeLayer in lastPanel.ts — real z + DOM order).
+  // Before, build tools/category were checked before the
+  // visible full panel, so Escape closed the build sheet
+  // hidden under a panel instead of the panel on screen.
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      // V3.450 Instinct V3.449: first Escape did not cancel the
-      // armed tool. This capture-phase handler is the single
-      // Escape owner — stop the press here so no later handler
-      // can re-arm or swallow the layer decision.
+      // V3.450 Instinct V3.449: this capture-phase handler is
+      // the single Escape owner — stop the press here so no
+      // later handler can re-arm or swallow the layer decision.
       e.preventDefault();
       e.stopPropagation();
-      // V3.446 Instinct V3.445: Escape did not cancel the armed
-      // build tool (cancel button worked) — search/TopBar layers
-      // ate the press first. The armed tool is the topmost action
-      // layer: Escape cancels it FIRST, as its own text promises.
-      // Escape closes the build menu/tool FIRST;
-      // one Escape closes ONE layer — panels stay for next press.
-      if (
-        activeBuildTheme !== null ||
-        activeBridgeKind !== null ||
-        openBuildCategory !== null ||
-        inspectedShortTheme !== null
-      ) {
-        if (openBuildCategory !== null) markEscapePanelClose();
-        setActiveBuildTheme(null);
-        setActiveBridgeKind(null);
-        setInspectedShortTheme(null);
-        setOpenBuildCategory(null);
-        setPulsingTheme(null);
-        setPendingLandBuild(null);
-      } else if (adminConsoleOpen) {
-        setAdminConsoleOpen(false);
-      } else if (awayReport) {
-        setAwayReport(null);
-      } else if (visibleFullPanel() !== null) {
-        // V3.1062: one branch for every full panel — Escape
-        // closes the visible (topmost) one only and registers
-        // no return destination (V3.1061 law). Offices keep
-        // their one step back to the palace (V3.454/V3.456).
-        markEscapePanelClose();
-        const kind = visibleFullPanel()!;
-        if (kind === 'office') closeOffices();
-        else closeFullPanelByKind(kind);
-      } else if (topBarMenuOpen) {
-        setTopBarMenuCloseSignal((n) => n + 1);
-      } else if (
-        infoTheme !== null &&
-        activeBuildTheme === null &&
-        openBuildCategory === null &&
-        inspectedShortTheme === null
-      ) {
-        handleCloseBuildingInfo();
-      } else if (bulkBuyMode) {
-        setBulkBuyMode(false);
-        setBulkSelectedCubeIds([]);
-      } else if (selectedCitizenId !== null || selectedRegistryCitizenId !== null) {
-        clearCitizenSelection();
-      } else if (landBuildOffer) {
-        // V3.411 Instinct: Escape must close the land panel itself,
-        // not only the selection behind it.
-        setPendingLandBuild(null);
-        setSelectedCubeId(null);
-      } else if (selectedCubeId !== null || kingdomCardOpen) {
-        if (palacePanelOpen) markEscapePanelClose();
-        setSelectedCubeId(null);
-        setKingdomCardOpen(false);
-      } else if (adviceNoticeAr) {
-        // V3.453: a status notice, not a modal — it must not eat
-        // the Escape meant for the palace/selection layer.
-        setAdviceNoticeAr(null);
-      } else if (provincesOpen) {
-        markEscapePanelClose();
-        setProvincesOpen(false);
-      } else if (objectivesOpen) {
-        markEscapePanelClose();
-        setObjectivesOpen(false);
-      } else if (showLevel2Modal) {
-        setShowLevel2Modal(false);
-        dispatch({ type: 'CLEAR_LEVEL2_NOTICE' });
-      } else if (showLevel3Modal) {
-        setShowLevel3Modal(false);
-        dispatch({ type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' });
+      const layer = topmostEscapeLayer({
+        panels: {
+          objectivesOpen, provincesOpen, openBuildCategory,
+          advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen,
+          bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen,
+          notificationsOpen, stockOpen, hudDetail,
+          marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,
+          sharedOpen: sharedWorldOpen, worldMapOpen,
+          designsOpen: designsStoreOpen, searchOpen: searchPanelOpen,
+          officeTab: openOfficeTab, palaceOpen: palacePanelOpen,
+          citizenOpen:
+            selectedCitizenId !== null ||
+            selectedRegistryCitizenId !== null,
+        },
+        armedToolOpen:
+          activeBuildTheme !== null || activeBridgeKind !== null,
+        inspectedThemeOpen: inspectedShortTheme !== null,
+        topBarLayer,
+        buildingInfoOpen: infoTheme !== null,
+        bulkBuyOpen: bulkBuyMode,
+        landOfferOpen: Boolean(landBuildOffer),
+        selectionOpen: selectedCubeId !== null && !palacePanelOpen,
+        adviceNoticeOpen: Boolean(adviceNoticeAr),
+        awayReportOpen: Boolean(awayReport),
+        adminOpen: adminConsoleOpen,
+        level2Open: showLevel2Modal,
+        level3Open: showLevel3Modal,
+        returnPillVisible: lastPanel !== null,
+      });
+      if (!layer) return;
+      // One press closes exactly this visible layer. Tracked
+      // panels mark the Escape close so no return destination
+      // is registered (V3.1061 law); offices keep their one
+      // step back to the palace (V3.454/V3.456).
+      switch (layer.kind) {
+        case 'full-panel':
+          markEscapePanelClose();
+          if (layer.panel === 'office') closeOffices();
+          else closeFullPanelByKind(layer.panel);
+          break;
+        case 'objectives':
+          markEscapePanelClose();
+          setObjectivesOpen(false);
+          break;
+        case 'provinces':
+          markEscapePanelClose();
+          setProvincesOpen(false);
+          break;
+        case 'build-menu':
+          markEscapePanelClose();
+          setOpenBuildCategory(null);
+          setPulsingTheme(null);
+          break;
+        case 'armed-tool':
+          setActiveBuildTheme(null);
+          setActiveBridgeKind(null);
+          setPulsingTheme(null);
+          break;
+        case 'inspected-theme':
+          setInspectedShortTheme(null);
+          break;
+        case 'topbar-menu':
+        case 'topbar-modal':
+          setTopBarMenuCloseSignal((n) => n + 1);
+          break;
+        case 'building-info':
+          handleCloseBuildingInfo();
+          break;
+        case 'bulk-buy':
+          setBulkBuyMode(false);
+          setBulkSelectedCubeIds([]);
+          break;
+        case 'citizen-card':
+          clearCitizenSelection();
+          break;
+        case 'land-offer':
+          // V3.411 Instinct: Escape closes the land panel
+          // itself, not only the selection behind it.
+          setPendingLandBuild(null);
+          setSelectedCubeId(null);
+          break;
+        case 'selection':
+          setSelectedCubeId(null);
+          break;
+        case 'advice-notice':
+          setAdviceNoticeAr(null);
+          break;
+        case 'away-report':
+          setAwayReport(null);
+          break;
+        case 'admin':
+          setAdminConsoleOpen(false);
+          break;
+        case 'level2':
+          setShowLevel2Modal(false);
+          dispatch({ type: 'CLEAR_LEVEL2_NOTICE' });
+          break;
+        case 'level3':
+          setShowLevel3Modal(false);
+          dispatch({ type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' });
+          break;
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -2631,8 +2655,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     awayReport,
     stockOpen,
     searchPanelOpen,
-    topBarMenuOpen,
+    topBarLayer,
     palacePanelOpen,
+    lastPanel,
   ]);
 
   // Cancel active build theme if materials (Level 2+) drop below its
@@ -4614,7 +4639,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           refreshGoldenMeta();
           setSettingsModalOpen(true);
         }}
-        onMenuOpenChange={setTopBarMenuOpen}
+        onMenuLayerChange={setTopBarLayer}
         menuCloseSignal={topBarMenuCloseSignal}
       />
 

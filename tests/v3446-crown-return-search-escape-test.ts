@@ -71,15 +71,18 @@ ok(!!closed && !sideReturnVisible(closed,
   'return hidden while search open');
 
 // 3. Escape cancels every armed tool, bridge included.
-ok(app.includes('activeBridgeKind !== null ||') &&
+ok(app.includes('activeBridgeKind !== null') &&
    app.includes('setActiveBridgeKind(null);'),
   'Escape branch includes and clears bridge tool');
 
 const sim0: GameState = createFreshGameState(1_700_000_000_000, 1_700_000_000_000, undefined, true, undefined, true);
-// Escape order: armed tool before search/TopBar layers.
-const esc = app.slice(app.indexOf('const handleEscape'));
-ok(esc.indexOf('activeBuildTheme !== null') < esc.indexOf('searchPanelOpen') &&
-   esc.indexOf('activeBuildTheme !== null') < esc.indexOf('topBarMenuOpen'),
+// Escape order (V3.1065 one visible-layer order): armed-tool
+// banner z-80 sits above search z-70 and TopBar menus z-40.
+const escOrder = readFileSync('src/game/lastPanel.ts', 'utf8');
+const orderAt = (k: string) => escOrder.indexOf(`'${k}'`,
+  escOrder.indexOf('ESCAPE_LAYER_ORDER'));
+ok(orderAt('armed-tool') > orderAt('full-panel:search') &&
+   orderAt('armed-tool') > orderAt('topbar-menu'),
   'Escape cancels armed tool before search/TopBar layers');
 ok(app.includes("window.addEventListener('keydown', onKeyDown, true)"),
   'Escape listener capture phase, cannot be swallowed');

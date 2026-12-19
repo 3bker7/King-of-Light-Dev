@@ -196,8 +196,10 @@ check('pill returns after the full panel closes',
 // search destinations close search even when not full panels.
 check('App has exactly one full-panel owner call site',
   (app.match(/resolveFullPanelOwner\(/g) ?? []).length === 1);
-check('Escape closes via topmostFullPanel',
-  (app.match(/topmostFullPanel\(/g) ?? []).length === 1);
+// V3.1065: Escape decides via the one visible-layer order,
+// whose full-panel slots keep this render order.
+check('Escape closes via topmostEscapeLayer',
+  (app.match(/topmostEscapeLayer\(/g) ?? []).length === 1);
 check('search menu destination closes search first',
   /onSearchMenu=\{\(menuId\) => \{\s*setSearchPanelOpen\(false\);/.test(app));
 check('search land destination closes search first',
@@ -205,7 +207,7 @@ check('search land destination closes search first',
 check('pill still gated by sideReturnVisible at z-130',
   app.includes('sideReturnVisible(lastPanel,') && app.includes('z-[130]'));
 
-check('boot stamp V3.1062', GAME_VERSION === 'V3.1062', GAME_VERSION);
+check('boot stamp V3.1065', GAME_VERSION === 'V3.1065', GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

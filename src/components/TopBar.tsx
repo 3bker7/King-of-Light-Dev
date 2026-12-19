@@ -59,7 +59,9 @@ import { STRINGS } from '../game/strings';
 import type { GameState } from '../game/types';
 import type { CloudSyncStatus, OnlineWorldUser } from '../net/worldTypes';
 import { clampHeaderOffset, compactHeaderNumber, HEADER_OFFSET_KEY } from './headerLayout';
-import { topBarEscapeLayer } from './topBarEscape';
+import {
+  topBarEscapeLayer, type TopBarEscapeLayer,
+} from './topBarEscape';
 import { FpsChip } from './perf';
 import { ResourceIcon } from './ResourceIcon';
 import { kingdomStars } from '../game/hudDetails';
@@ -108,9 +110,11 @@ interface TopBarProps {
   /** PRO from the account's subscription doc / promo PRO (App computes it with the real clock). */
   accountProActive?: boolean;
   /** V3.440: App owns the single Escape listener/order (V3.371 law);
-      TopBar only reports whether a local menu is open and closes
-      its topmost layer when App bumps the signal. */
-  onMenuOpenChange?: (open: boolean) => void;
+      TopBar only reports which local layer is open (V3.1065: the
+      z-40 menus vs the z-70 PRO modal sit at different heights in
+      the one order) and closes its topmost layer when App bumps
+      the signal. */
+  onMenuLayerChange?: (layer: TopBarEscapeLayer | null) => void;
   menuCloseSignal?: number;
 }
 
@@ -248,7 +252,7 @@ export function TopBar({
   onDeveloperModeChange,
   onOpenAdminConsole,
   accountProActive = false,
-  onMenuOpenChange,
+  onMenuLayerChange,
   menuCloseSignal = 0,
 }: TopBarProps) {
   const ownFps = useFpsSampler(fpsProp === undefined);
@@ -327,12 +331,12 @@ export function TopBar({
   // single Escape listener and order (V3.371 law): TopBar reports
   // "a local menu is open" and, on App's close signal, closes
   // exactly its topmost layer — one press, one layer.
-  const topBarMenuOpen = topBarEscapeLayer({
+  const topBarLayer = topBarEscapeLayer({
     proStubOpen, devMenuOpen, speedMenuOpen,
     fpsMenuOpen, clockTipOpen, sideMenuOpen,
-  }) !== null;
-  useEffect(() => { onMenuOpenChange?.(topBarMenuOpen); },
-    [topBarMenuOpen, onMenuOpenChange]);
+  });
+  useEffect(() => { onMenuLayerChange?.(topBarLayer); },
+    [topBarLayer, onMenuLayerChange]);
   useEffect(() => {
     if (menuCloseSignal <= 0) return;
     const layer = topBarEscapeLayer({

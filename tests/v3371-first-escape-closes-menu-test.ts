@@ -20,7 +20,7 @@ ok(!card.includes("addEventListener('keydown'"),
   'info card has no Escape listener of its own');
 ok(app.includes('handleCloseBuildingInfo();'),
   'App Escape owns the info card');
-ok(app.includes('one Escape closes ONE layer'),
+ok(app.includes('One press closes exactly this visible layer'),
   'build-menu Escape closes menu/tool only; info card is next layer (V3.423)');
 const fixHint = app.slice(app.indexOf('const handleFixHint'));
 ok(fixHint.slice(0, 800).includes('setInfoTheme(null)'),

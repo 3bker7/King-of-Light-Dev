@@ -48,18 +48,19 @@ check('Escape keyup fallback registered',
 check('Escape keyup deduped against handled keydown',
   app.includes('escapeHandledAtRef'));
 
-// Advice notice must not eat Escape before palace/selection layer.
-const adviceIdx = app.indexOf('} else if (adviceNoticeAr) {');
-const selectionIdx = app.indexOf(
-  '} else if (selectedCubeId !== null || kingdomCardOpen) {');
+// Advice notice must not eat Escape before palace/selection
+// layer (V3.1065: it sits near the bottom of the one order).
+const escOrder = readFileSync('src/game/lastPanel.ts', 'utf8');
+const orderAt = (k: string) => escOrder.indexOf(`'${k}'`,
+  escOrder.indexOf('ESCAPE_LAYER_ORDER'));
 check('advice layer below selection layer in Escape order',
-  adviceIdx > selectionIdx && selectionIdx >= 0,
-  `advice=${adviceIdx} selection=${selectionIdx}`);
+  orderAt('advice-notice') < orderAt('selection') &&
+  orderAt('advice-notice') >= 0,
+  `advice=${orderAt('advice-notice')} selection=${orderAt('selection')}`);
 
-// Armed tool still first Escape layer.
-const toolIdx = app.indexOf('activeBuildTheme !== null ||');
+// Armed tool (z-80 banner) still above search/panels.
 check('armed tool still first Escape layer',
-  toolIdx >= 0 && toolIdx < selectionIdx);
+  orderAt('armed-tool') > orderAt('full-panel:search'));
 
 // One-minute simulation clean.
 const T = Date.UTC(2026, 11, 17, 12);
