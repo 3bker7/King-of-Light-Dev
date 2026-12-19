@@ -178,15 +178,16 @@ export function MarketOverlay({
         aria-modal="true"
         aria-label="السوق العالمي"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[600px] max-h-[85dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
+        data-ui="market-panel"
+        className="game-panel w-full max-w-[600px] max-h-[85dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
-          <div className="flex items-center gap-2 text-[#2B2118]">
-            <Store className="w-5 h-5 text-[#14524A]" />
+        <div data-ui="market-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">
+          <div className="flex items-center gap-2.5 text-white">
+            <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Store className="w-6 h-6" /></div>
             <div>
-              <h2 className="text-sm font-extrabold">السوق العالمي</h2>
-              <p className="text-[11px] font-bold text-[#6F5C43]">
+              <h2 className="text-base font-black">السوق العالمي</h2>
+              <p className="text-[11px] font-bold text-[#F2CA6B]">
                 {STRINGS.worldMarketExplainer}
               </p>
             </div>
@@ -198,7 +199,7 @@ export function MarketOverlay({
                 disabled={busy}
                 onClick={onRefresh}
                 title="تحديث العروض"
-                className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#14524A] flex items-center justify-center transition-colors disabled:opacity-40"
+                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-40"
               >
                 <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />
               </button>
@@ -207,7 +208,7 @@ export function MarketOverlay({
               type="button"
               onClick={onClose}
               aria-label={STRINGS.modals.close}
-              className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -219,7 +220,7 @@ export function MarketOverlay({
           <button
             type="button"
             onClick={() => setTab('market')}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-extrabold transition-colors ${
+            className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'market'
                 ? 'bg-[#14524A] text-white'
                 : 'text-[#4F3F2B] hover:bg-[#EFE0BC]'
@@ -234,7 +235,7 @@ export function MarketOverlay({
           <button
             type="button"
             onClick={() => setTab('my_listings')}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-extrabold transition-colors ${
+            className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'my_listings'
                 ? 'bg-[#14524A] text-white'
                 : 'text-[#4F3F2B] hover:bg-[#EFE0BC]'
@@ -249,7 +250,7 @@ export function MarketOverlay({
           <button
             type="button"
             onClick={() => setTab('claims')}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-extrabold transition-colors ${
+            className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'claims'
                 ? 'bg-[#14524A] text-white'
                 : 'text-[#4F3F2B] hover:bg-[#EFE0BC]'
@@ -434,7 +435,7 @@ export function MarketOverlay({
                                 treasurySilverValue < oneSplit.buyerPaysSilver
                               }
                               onClick={() => onBuyListing(listing.id, 1)}
-                              className="flex-1 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold tabular-nums-latin transition-colors"
+                              className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold tabular-nums-latin transition-colors"
                             >
                               شراء 1 ({oneSplit.buyerPaysSilver} فضة)
                             </button>
@@ -448,7 +449,7 @@ export function MarketOverlay({
                                   treasurySilverValue < tenSplit.buyerPaysSilver
                                 }
                                 onClick={() => onBuyListing(listing.id, 10)}
-                                className="flex-1 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold tabular-nums-latin transition-colors"
+                                className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold tabular-nums-latin transition-colors"
                               >
                                 شراء 10 ({tenSplit.buyerPaysSilver} فضة)
                               </button>
@@ -461,7 +462,7 @@ export function MarketOverlay({
                               onClick={() =>
                                 onBuyListing(listing.id, maxAffordableQty)
                               }
-                              className="flex-1 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#D6A43E] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin transition-colors"
+                              className="flex-1 min-h-11 rounded-xl bg-[#C9962E] hover:bg-[#D6A43E] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin transition-colors"
                             >
                               الكل ({maxAffordableQty})
                             </button>
@@ -501,7 +502,7 @@ export function MarketOverlay({
                           e.target.value as TradedResourceKey
                         )
                       }
-                      className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold"
+                      className="w-full min-h-11 px-3 rounded-xl bg-white border border-[#D8C496] text-[#2B2118] font-bold"
                     >
                       {TRADED_RESOURCES.map((r) => (
                         <option key={r} value={r}>
@@ -528,7 +529,7 @@ export function MarketOverlay({
                         setFormQty(parsed.qty);
                       }}
                       onBlur={() => setFormQtyText(null)}
-                      className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
+                      className="w-full min-h-11 px-3 rounded-xl bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
                     />
                     {qtyInput.messageAr && (
                       <span className="block text-[11px] font-bold text-[#C44536] mt-1">
@@ -557,7 +558,7 @@ export function MarketOverlay({
                           )
                         )
                       }
-                      className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
+                      className="w-full min-h-11 px-3 rounded-xl bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
                     />
                   </div>
                 </div>
@@ -583,7 +584,7 @@ export function MarketOverlay({
                         formEmbassyOnly
                       )
                     }
-                    className="px-4 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
+                    className="min-h-11 px-5 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
                   >
                     نشر العرض (يُخصم من المخزن)
                   </button>

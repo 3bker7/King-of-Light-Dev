@@ -2146,3 +2146,11 @@ buy/sell buttons 44px, mizan help target 40px. Guard v31082
 green. Build green V3.1082, release gate 422 files. No economy
 numbers/Firebase/public change. Owner screenshot and Instinct
 live retest owed.
+
+V3.1083 (game-feel menus slice 6, world market home): market
+panel uses shared game-panel with game-hero header/medallion,
+tabs/actions/inputs 44px, refresh/close 40px. Guard v31083
+6 fail before, 7/7 after incl. 60 ticks; honest-text/v31082
+green. Build green V3.1083, release gate 422 files. No economy
+numbers/Firebase/public change. Owner screenshot and Instinct
+live retest owed.
