@@ -1774,3 +1774,22 @@ and opens with no network fetch; boundary kept. Guard
 v31039 (3 fail before incl. version stamp, green after 9/9);
 build emits no DesignsStoreOverlay chunk. No economy
 numbers changed, no Firebase publishing.
+
+V3.1040 (AUD-11): weather/pack + diamonds/King's Coin claims
+re-verified by execution — weather is a visual tier flag only
+and the face declares no economy/health effect; the Pharaonic
+pack covers exactly five buildings plus the floor, claiming
+charges zero diamonds and records ownership only; diamonds
+spendable=false with no market/bourse payment declared;
+King's Coin spend is wired only to construction (diamond and
+decoration refused), no independent movement ledger, and
+conversion by execution runs fund silver -> reserve plus
+issued coins, never coins -> gold in hand. Face defects
+fixed: the store clothing note and saved-status box said
+«الحزمة كاملة» with no five-building limit beside those
+occurrences, the packages/possessions intro cards said
+«كاملة» the same way, and the coin funding view named a bare
+«التحويل» with no direction beside it. Guard v31040 (6 fail
+before incl. version stamp, green after 17/17); stale v31027
+referral expectation updated to the V3.1030 single-source
+pointer. No economy numbers changed, no Firebase publishing.

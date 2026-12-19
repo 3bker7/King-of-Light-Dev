@@ -91,8 +91,8 @@ check('referral view declares pack contents',
     !referral.includes('سكن الفراعنة كاملًا'));
 const openGoals = src('src/game/openGoals.ts');
 check('open goals referral declares pack contents',
-  openGoals.includes('المدعو: 20 ماس وسكن الفراعنة.') &&
-    openGoals.includes('السكن خمسة مباني وأرضية بس.') &&
+  openGoals.includes('تفاصيل الدعوة موجودة في الإعدادات.') &&
+    !openGoals.includes('المدعو: 20 ماس وسكن الفراعنة.') &&
     !openGoals.includes('سكن الفراعنة كاملًا'));
 const app = src('src/App.tsx');
 check('referral grant summary declares pack contents',

@@ -915,7 +915,7 @@ export function kingsCoinFundingView(coin: KingsCoinState): KingsCoinFundingView
   linesAr.push('عملات جوائز الأهداف منحة من اللعبة وقت الاستلام.');
   linesAr.push('من غير خصم من الخزينة.');
   linesAr.push('الاحتياطي ذهب يغطي العملات القائمة.');
-  linesAr.push('التحويل عند دفع راتب أو مكافأة أو مهمة.');
+  linesAr.push('ذهب الصندوق يتحول لاحتياطي وعملات عند الدفع.');
   linesAr.push('المستحق اللي الصندوق مش مكفيه بيستنى.');
   linesAr.push(
     `السعر بين ${PRICE_MIN_SILVER / SILVER_PER_GOLD} و${PRICE_MAX_SILVER / SILVER_PER_GOLD} ذهب حوالين ${PRICE_ANCHOR_SILVER / SILVER_PER_GOLD}.`

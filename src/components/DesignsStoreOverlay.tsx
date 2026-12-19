@@ -485,6 +485,7 @@ export function DesignsStoreOverlay({
                 <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
                   <span className="block">ملابس الشعب الفرعونية</span>
                   <span className="block">لا تظهر إلا عند تطبيق الحزمة كاملة.</span>
+                  <span className="block">الحزمة خمسة مباني وأرضية بس.</span>
                 </p>
               )}
               {selectedOwned && !selectedFullyApplied && (
@@ -559,6 +560,7 @@ export function DesignsStoreOverlay({
               ) : (
                 <span className="block">أساسية</span>
               )}
+              <span className="block">الحزمة خمسة مباني وأرضية بس.</span>
             </div>
           </div>
         </div>
