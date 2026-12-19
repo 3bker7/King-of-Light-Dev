@@ -412,6 +412,7 @@ export const CURATED = [
   'tests/v31269-embassy-face-current-wording-test.ts',
   'tests/v31270-curated-list-clinic-gate-test.ts',
   'tests/v31271-version-compare-numeric-test.ts',
+  'tests/v31272-bridge-farmers-seated-triple-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

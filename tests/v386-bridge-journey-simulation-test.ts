@@ -52,9 +52,15 @@ const seaCoords = cubes.filter((c) => c.themeId === 'sea')
   .map((c) => cellToWorldCenter(c.row, c.col));
 const wooden: Bridge[] = [{ id: 1, kind: 'wooden', row: 5, col: 6, dir: 'E' }];
 const deckCentre = cellToWorldCenter(5, 6);
+// V3.1272: seat each farmer with the full registry triple
+// (jobCubeId + jobSlot + jobThemeId, crown employerId null) — the
+// strict employment source (V3.258) rightly rejects a bare
+// cube/theme record, and fresh citizen 3 carries jobSlot null, so
+// he stayed home as a non-worker and never crossed.
 const citizens = fresh.citizens.slice(0, 3).map((c, i) => ({
   ...c, gender: 'm' as const, birthMonth: -30,
   homeCubeId: idAt(5, 3), jobCubeId: idAt(4 + i, 9),
+  jobSlot: 0 as const, employerId: null,
   jobThemeId: 'wheat_farm' as const, illness: null,
 }));
 const staffed = new Set([4, 5, 6].map((r) => `${idAt(r, 9)}:0`));
