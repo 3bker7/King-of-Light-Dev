@@ -258,6 +258,26 @@ export function advisorShopState(
   return { built, working, idleCubeId: working ? null : idleCubeId };
 }
 
+/** V3.1300: a stopped cemetery is opened, not replaced — same
+ *  law as the well/food/clinic/shop steps. A degraded cemetery
+ *  receives no burial (V3.568), so it never silences the
+ *  unburied warning. */
+export function advisorCemeteryState(
+  cubes: readonly Cube[]
+): { built: boolean; working: boolean; idleCubeId: number | null } {
+  let built = false;
+  let working = false;
+  let idleCubeId: number | null = null;
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    if (c.themeId !== 'cemetery' && c.secondThemeId !== 'cemetery') continue;
+    built = true;
+    if (!c.degraded) working = true;
+    else if (idleCubeId === null) idleCubeId = c.id;
+  }
+  return { built, working, idleCubeId: working ? null : idleCubeId };
+}
+
 export function filterStaleAdvisorLines(
   lines: readonly BriefLine[],
   cubes: Cube[],
@@ -513,7 +533,7 @@ export function pickAdvisorSurplusResource(
 // to today's goals instead of inventing a shortage. The step is
 // derived, never stored: fix the shortage and it changes/vanishes.
 export interface FirstStep {
-  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'arrears' | 'shop' | 'jobs' | 'goals';
+  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'clinic' | 'treasury' | 'arrears' | 'cemetery' | 'shop' | 'jobs' | 'goals';
   titleAr: string;
   reasonAr: string;
   buttonAr: string;
@@ -653,6 +673,28 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       reasonAr: `عليك ${state.arrears} ذهب أجور متأخرة مجمعة.\nرضا الناس محبوس لحد السداد.`,
       buttonAr: 'افتح البنك',
       action: { type: 'open_bank' },
+    });
+  }
+  const unburied = advisorUnburiedCount(state.cemetery?.graves ?? []);
+  if (unburied > 0 && cemeteryLacksSpace(state.cubes ?? [], state.cemetery?.graves ?? [])) {
+    // V3.1300: the unburied dead outrank shop/jobs — dignity
+    // first; a stopped cemetery is opened, not replaced.
+    const cemetery = advisorCemeteryState(state.cubes ?? []);
+    if (cemetery.built && !cemetery.working && cemetery.idleCubeId !== null) {
+      return step({
+        id: 'cemetery',
+        titleAr: 'ابدأ من هنا: شغّل المقبرة',
+        reasonAr: 'المقبرة واقفة صيانة — افتحها وشوف المطلوب.',
+        buttonAr: 'افتح المقبرة',
+        action: { type: 'focus_cube', cubeId: cemetery.idleCubeId },
+      });
+    }
+    return step({
+      id: 'cemetery',
+      titleAr: 'ابدأ من هنا: ابنِ مقبرة',
+      reasonAr: `فيه ${unburied} متوفى بلا قبر — المقبرة أول خطوة.`,
+      buttonAr: 'جهّز مقبرة',
+      action: { type: 'arm_theme', themeId: 'cemetery' },
     });
   }
   const shop = advisorShopState(state.cubes ?? []);

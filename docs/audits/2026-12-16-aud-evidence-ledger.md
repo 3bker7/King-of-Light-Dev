@@ -3384,3 +3384,9 @@ V3.1299 advisor shop step: degraded shop said build a new shop;
 now opens the stopped shop first, same law as well/food/clinic.
 Guard v31299 4 FAIL before, green after incl. 60 ticks;
 honest-text green. No economy/Firebase/public.
+
+V3.1300 advisor cemetery step: unburied dead with no cemetery
+space never reached the first step; now named before shop/jobs,
+and a stopped cemetery is opened, not replaced. Guard v31300
+5 FAIL before, green after incl. 60 ticks; honest-text green.
+No economy/Firebase/public.
