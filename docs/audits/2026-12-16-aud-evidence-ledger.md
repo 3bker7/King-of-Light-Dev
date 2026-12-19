@@ -2191,3 +2191,5 @@ V3.1092 (game-feel menus slice 14, world map): game-panel, game-hero header/meda
 V3.1093 (game-feel menus slice 15, provinces): game-panel, game-hero header/medallion, close 40px, actions 44px; also fixes v31092 close-class order so its guard passes. Guard v31093 fail before, 6/6 after incl. 60 ticks; v31092/honest-text green. Build green V3.1093, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
 
 V3.1094 (game-feel menus slice 16, HUD details): game-panel, game-hero header, close 40px/44px touch, actions 44px. Guard v31094 fail before, 6/6 after incl. 60 ticks; honest-text green. Build green V3.1094, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.
+
+V3.1095 (game-feel menus slice 17, shares/estates): game-panel, game-hero header, help 40px, actions/inputs 44px. Guard v31095 6 fail before, 7/7 after incl. 60 ticks; honest-text green. Build green V3.1095, manifest 422. No economy/Firebase/public change. Owner screenshot retest owed.

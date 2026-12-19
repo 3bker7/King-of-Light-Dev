@@ -99,15 +99,15 @@ export function SharesPanel({
     formSellers.find((s) => s.citizenId === formSellerId) ?? formSellers[0];
 
   return (
-    <div className="space-y-2.5 text-[11px] font-bold text-[#2B2118]">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[#8A5F12] font-extrabold">سجل الأنصبة — ملكية التركات المشتركة</span>
+    <div data-ui="shares-panel" className="game-panel space-y-2.5 p-2.5 text-[11px] font-bold text-[#2B2118]">
+      <div data-ui="shares-hero" className="game-hero flex items-center justify-between gap-2 rounded-xl px-3 py-2">
+        <span className="font-extrabold text-white">سجل الأنصبة — ملكية التركات المشتركة</span>
         {card && (
           <button
             type="button"
             aria-label="ما هذا؟"
             onClick={() => setHelpOpen((v) => !v)}
-            className="w-5 h-5 rounded-full border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
+            className="w-10 h-10 rounded-full shrink-0 border border-[#8A5F12] text-[#8A5F12] text-[11px] font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
           >
             ؟
           </button>
@@ -194,7 +194,7 @@ export function SharesPanel({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <select
                     aria-label="المشتري"
-                    className="border border-[#C9962E] rounded px-1.5 py-1 bg-white"
+                    className="min-h-11 border border-[#C9962E] rounded-xl px-2 py-1 bg-white"
                     value={buyerId ?? ''}
                     onChange={(e) =>
                       setBuyerByOffer((prev) => ({
@@ -216,14 +216,14 @@ export function SharesPanel({
                     type="button"
                     disabled={!buyerId}
                     onClick={() => buyerId && onAcceptOffer(offer.id, buyerId)}
-                    className="px-2 py-1 rounded bg-[#14524A] text-white disabled:opacity-40"
+                    className="min-h-11 px-3 py-1 rounded-xl bg-[#14524A] text-white disabled:opacity-40"
                   >
                     قبول العرض
                   </button>
                   <button
                     type="button"
                     onClick={() => onCancelOffer(offer.id, offer.sellerId)}
-                    className="px-2 py-1 rounded border border-[#A83629] text-[#A83629]"
+                    className="min-h-11 px-3 py-1 rounded-xl border border-[#A83629] text-[#A83629]"
                   >
                     إلغاء العرض
                   </button>
@@ -240,7 +240,7 @@ export function SharesPanel({
           <div className="flex items-center gap-1.5 flex-wrap">
             <select
               aria-label="الأصل"
-              className="border border-[#C9962E] rounded px-1.5 py-1 bg-white"
+              className="min-h-11 border border-[#C9962E] rounded-xl px-2 py-1 bg-white"
               value={formRecord.cubeId}
               onChange={(e) => {
                 setFormCubeId(Number(e.target.value));
@@ -255,7 +255,7 @@ export function SharesPanel({
             </select>
             <select
               aria-label="البائع"
-              className="border border-[#C9962E] rounded px-1.5 py-1 bg-white"
+              className="min-h-11 border border-[#C9962E] rounded-xl px-2 py-1 bg-white"
               value={formSeller.citizenId}
               onChange={(e) => setFormSellerId(Number(e.target.value))}
             >
@@ -267,7 +267,7 @@ export function SharesPanel({
             </select>
             <select
               aria-label="النصيب المعروض"
-              className="border border-[#C9962E] rounded px-1.5 py-1 bg-white"
+              className="min-h-11 border border-[#C9962E] rounded-xl px-2 py-1 bg-white"
               value={formFrac}
               onChange={(e) => setFormFrac(e.target.value)}
             >
@@ -281,7 +281,7 @@ export function SharesPanel({
               aria-label="السعر بالفضة"
               type="number"
               min={1}
-              className="w-24 border border-[#C9962E] rounded px-1.5 py-1 bg-white tabular-nums-latin"
+              className="min-h-11 w-24 border border-[#C9962E] rounded-xl px-2 py-1 bg-white tabular-nums-latin"
               value={formPrice}
               onChange={(e) => setFormPrice(e.target.value)}
             />
@@ -297,7 +297,7 @@ export function SharesPanel({
                   onCreateOffer(formSeller.citizenId, formRecord.cubeId, n, d, price);
                 }
               }}
-              className="px-2 py-1 rounded bg-[#8A5F12] text-white"
+              className="min-h-11 px-3 py-1 rounded-xl bg-[#8A5F12] text-white"
             >
               سجّل العرض
             </button>
