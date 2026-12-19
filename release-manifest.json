@@ -1,6 +1,6 @@
 {
  "version": "V3.1246",
- "digest": "74e7eecdee7233f39be2d9c625fd13859d7b14442dff6be34a6068a6a21103d3",
+ "digest": "26747ebb085e35f19d9eace28feee1cf5830b906d4da1c0178bbe641b13dce8d",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "ba3165bf60c3177825c596c459e6dd57eea6b7a6663ad80b16d557e413d603e2"
+   "sha256": "84b5f14ed5fcd4bd745f3fca35edd99226dd1a2318b2492617071280f8e45287"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -632,7 +632,7 @@
   },
   {
    "path": "src/components/Ticker.tsx",
-   "sha256": "9518ef81d9899f259b1308207ce69841c07c26598f98664dbf13c4c935023bf4"
+   "sha256": "9c453a937179399151a7a53069e21661f95636e4db41a1416b5ad41317f225e2"
   },
   {
    "path": "src/components/Toasts.tsx",
@@ -1492,7 +1492,7 @@
   },
   {
    "path": "src/index.css",
-   "sha256": "96e86e8a3d849f37f4aafe8de44012c7a2d74b858c85cae6a133260e19266148"
+   "sha256": "cb7099e6f59b0358d3005f68cb0dbd1d0cc06f03d35ea34d842719e92b77cefd"
   },
   {
    "path": "src/main.tsx",
@@ -1615,10 +1615,6 @@
    "sha256": "4f877be4049ad0367709494e48889b75ea1d1ef5a9d2b76580eafd9c80324f2f"
   },
   {
-   "path": "src/world3d/gaitMotion.ts",
-   "sha256": "5f7c0d81c1593ba36f82f10777a33d6ebaed058cacaaac70a9eb8c20055c5531"
-  },
-  {
    "path": "src/world3d/jewelSprite.ts",
    "sha256": "e66cc9c90e5325c349b3b9d0aa2aefc284b2b59b1f6a2c54071810ab0ddb5507"
   },
@@ -1632,7 +1628,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "e5407dafa61118e6ba33e43f531884f79bf943a8d516ebd508cdf5e1e15a3bb7"
+   "sha256": "ef35a640f4a0f3f73cbe5cec424c1151101826c4d76d6f8b961b580aee4b8f19"
   },
   {
    "path": "src/world3d/placementCamera.ts",

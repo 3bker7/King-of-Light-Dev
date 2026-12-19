@@ -4702,7 +4702,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         const step = deriveFirstStep(state, playerLevel);
         if (step.id === dismissedFirstStepId) return null;
         return (
-          <div dir="rtl" className="w-full bg-[#14524A] border-b-2 border-[#C9962E] px-3 py-2 flex items-center justify-center gap-2 flex-wrap shrink-0">
+          <div dir="rtl" className="advice-pill mx-2 mt-1.5 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-lg px-3 py-1.5 flex items-center justify-center gap-2 flex-wrap shrink-0">
             <span className="text-[#F2CA6B] text-xs font-extrabold">{step.titleAr}</span>
             <span className="text-white text-xs font-bold">{step.reasonAr}</span>
             {step.costAr && <span className="text-[#F2CA6B] text-xs font-bold">{step.costAr}</span>}

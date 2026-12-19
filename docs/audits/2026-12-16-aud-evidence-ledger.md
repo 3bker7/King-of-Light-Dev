@@ -3140,10 +3140,7 @@ declared on advice card/banner, one press arms+focuses.
 Guard v31245 4 FAIL before, 6/6 after incl. 60 ticks.
 Build green V3.1245. No economy/Firebase/public. Retest owed.
 
-V3.1246 (gait turn/blend): owner animation complaint — body
-snapped instantly to target heading while steering/sliding read
-as sideways slide, gait jumped 0->full. Now rate-limited turn
-toward actual movement heading + pace-ramped gait blend in main
-walk/mill/conversation/camp/work-spot. Guard v31246 fail before
-(module missing) 11/11 after incl. 60 ticks; honest-text green.
-No economy/Firebase/public change. Retest owed.
+V3.1246 declutter: portrait ticker slim label-only, advice as
+floating animated pill (reduced-motion respected), scene hero.
+Guard v31246 6 FAIL before, 7/7 after incl. 60 ticks.
+Build green V3.1246. No economy/Firebase/public. Retest owed.
