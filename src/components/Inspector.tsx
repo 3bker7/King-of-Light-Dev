@@ -1619,7 +1619,7 @@ export function Inspector({
             </p>
             {!landFunding.fundingOk && (
               <p className="text-[11px] font-bold text-[#A83629] text-center">
-                <span className="block">خزنتك وصمام قصر الشعب مع بعض</span>
+                <span className="block">خزنتك وقصر الشعب مع بعض</span>
                 <span className="block">ناقصهم {landFunding.shortfall} ذهب عشان تشتري الأرض دي</span>
               </p>
             )}

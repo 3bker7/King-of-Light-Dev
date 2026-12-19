@@ -49,7 +49,7 @@ const valveView = landOwnershipPricePurchaseView(valveOnly, plain.id);
 check('valve land card lines each under 12 words', allShort(valveView.linesAr),
   visual(valveView.linesAr).filter((l) => words(l) >= 12).join(' | '));
 check('valve fact preserved on its own line',
-  visual(valveView.linesAr).some((l) => l.includes('صمام قصر الشعب بيكمل')),
+  visual(valveView.linesAr).some((l) => l.includes('قصر الشعب بيكمل')),
   visual(valveView.linesAr).join(' | '));
 
 // Rocky plot: the mine-only fact must not join past 12 words.

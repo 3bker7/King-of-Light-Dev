@@ -6552,7 +6552,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const updated = {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
-          createToast('تم تفعيل استصناع البناء — بنك الشعب سيستصنع المباني\nعند نقص الخزينة والصمام ويبيعها للملك بثمن مؤجل معلن', 'success', undefined, 'action-success'),
+          createToast('تم تفعيل استصناع البناء — بنك الشعب سيستصنع المباني\nعند نقص الخزينة وقصر الشعب ويبيعها للملك بثمن مؤجل معلن', 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('trade'),
       };

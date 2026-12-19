@@ -2756,3 +2756,10 @@ funding lines said «صمام قصر الشعب» — now plain «قصر الش�
 each line under 12 words. Guard v31191 4 FAIL before, green after
 incl. 60 ticks; honest-text green. Build green V3.1191, manifest
 422 digest a108f654. No economy/Firebase/public change. Retest owed.
+
+V3.1192 (plain valve face 2): land card, inspector, istisna
+toast and mizan advice still said «صمام» — now plain
+«قصر الشعب», each line under 12 words. Guard v31192 5 FAIL
+before, green after incl. 60 ticks; honest-text, v3847,
+v3873 green. Build green V3.1192. No economy/Firebase/public
+change. Retest owed.

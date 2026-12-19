@@ -1,6 +1,6 @@
 {
- "version": "V3.1191",
- "digest": "a108f654b9e9949cfb5108410a4a2f3cc7524d3c938c0f8e82ca30d1573cb9be",
+ "version": "V3.1192",
+ "digest": "16c505a5a89da537fc471f5d7bc6ed7fb440dd4861cd059504c32093979c483d",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "f2fc95660cc4d1ebcca0a04fbc2efec0427ca96561f58138f1bb763e9a55c665"
+   "sha256": "803f039c98372abacd1153a5b19e590201de388ee5beb3a6e42138978a0a511d"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -916,7 +916,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "46e3144c3e036474561231e1e56d25b83367657e1ca7c4c668e14742972ce716"
+   "sha256": "1f91f3db2f07d85220e321d0ea81c0f26e5d0b17c00ed86f23958bcc65cab3d4"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1024,7 +1024,7 @@
   },
   {
    "path": "src/game/landView.ts",
-   "sha256": "12fb6f6c68c202c3320ba71048fa91849c322bc83ea1cae9ce8be16b90cd1d5f"
+   "sha256": "8378d259bf84ffc881a329de99203108671a5ded84f40183f7a724a34a4e4432"
   },
   {
    "path": "src/game/lastPanel.ts",
@@ -1128,7 +1128,7 @@
   },
   {
    "path": "src/game/mizanDetectors.ts",
-   "sha256": "ba1466795f7e5952538cf5a6d49104c41b62b5e30db347515cf976071980f17c"
+   "sha256": "77b8f56b07f0f3d925a29094eeb6c2b77d9988fe06335f2be5543056d3e0250e"
   },
   {
    "path": "src/game/mizanGauges.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d0f1027484a3a389c0b0b53d908643823842b2b98aae0a40d654981279517ee2"
+   "sha256": "4b32a0f91f8d0690303ccc69ba05d5233ef3eb545f05826f1cf4386e789baadf"
   },
   {
    "path": "src/game/visas.ts",
