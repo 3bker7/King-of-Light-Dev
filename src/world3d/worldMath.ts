@@ -425,7 +425,9 @@ export function getBaseDesertHeight(x: number, z: number): number {
   // cap: the old squared suppression multiplied tall far relief
   // into 2.7/unit cliffs where a plain met a dune ridge.
   const landH = w.desert * desertH + w.plateau * plateauH + duneRidge * w.desert;
-  const cappedLandH = 5.8 * Math.tanh(landH / 5.8);
+  // V3.1253 owner map realism: tighter soft cap so dune/plateau
+  // slopes roll instead of cliff-stepping between vertices.
+  const cappedLandH = 3.4 * Math.tanh(landH / 3.4);
   return (w.plain * plainH + (1 - w.plain) * cappedLandH) * terrainSeedOffsets.amp;
 }
 
@@ -606,11 +608,11 @@ export function getSeaBasinBlendAt(
 // and land overlapped.
 function getSeaBasinHeightAt(dist: number): number {
   if (dist <= 0) {
-    const deep = THREE.MathUtils.smoothstep(-dist, 0, 3.5);
+    const deep = THREE.MathUtils.smoothstep(-dist, 0, 6.5); // V3.1253 gentler seabed slope
     return WATER_SURFACE_Y - 0.02 - 1.9 * deep;
   }
   return WATER_SURFACE_Y + 0.02 +
-    THREE.MathUtils.smoothstep(dist, 0, 5.5) * 0.75;
+    THREE.MathUtils.smoothstep(dist, 0, 8) * 0.75;
 }
 
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.

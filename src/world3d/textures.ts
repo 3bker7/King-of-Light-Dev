@@ -157,21 +157,38 @@ export function createBrickPavingTexture(maxAnisotropy: number): THREE.CanvasTex
   const cols = 4;
   const brickW = size / cols;
   const brickH = size / rows;
-  const mortar = 2; // V3.406: thin joints, no grid read at zoom
-  ctx.fillStyle = '#D8C4A2'; // mortar close to brick tone (V3.406)
+  const mortar = 2; // thin joints, no grid read at zoom
+  ctx.fillStyle = '#DCC8A8'; // mortar near brick tone
   ctx.fillRect(0, 0, size, size);
+  // V3.1253 owner map realism: hand-laid irregular stone, not a
+  // brick grid — jittered insets/sizes, rounded corners, varied
+  // warm tones, no bevel highlight lines (the plank/grid tell).
   for (let row = 0; row < rows; row++) {
-    const offset = (row % 2) * (brickW / 2);
+    const offset = (row % 2) * (brickW / 2) + (rand() - 0.5) * 14;
     for (let col = -1; col <= cols; col++) {
-      const bx = col * brickW + offset;
-      const by = row * brickH;
-      const shade = Math.floor((rand() - 0.5) * 22);
-      ctx.fillStyle = `rgb(${238 + shade}, ${222 + shade}, ${196 + shade})`;
-      ctx.fillRect(bx + mortar / 2, by + mortar / 2, brickW - mortar, brickH - mortar);
-      ctx.fillStyle = 'rgba(255,250,238,0.20)';
-      ctx.fillRect(bx + mortar / 2, by + mortar / 2, brickW - mortar, 3);
-      ctx.fillStyle = 'rgba(120,92,64,0.18)';
-      ctx.fillRect(bx + mortar / 2, by + brickH - mortar / 2 - 3, brickW - mortar, 3);
+      const jitterX = (rand() - 0.5) * 7;
+      const jitterY = (rand() - 0.5) * 5;
+      const bx = col * brickW + offset + jitterX;
+      const by = row * brickH + jitterY;
+      const bw = brickW - mortar - rand() * 6;
+      const bh = brickH - mortar - rand() * 4;
+      const shade = Math.floor((rand() - 0.5) * 34);
+      const warm = Math.floor((rand() - 0.5) * 14);
+      ctx.fillStyle = `rgb(${236 + shade + warm}, ${219 + shade}, ${192 + shade - warm})`;
+      ctx.beginPath();
+      ctx.roundRect(bx + mortar / 2, by + mortar / 2, bw, bh, 7 + rand() * 6);
+      ctx.fill();
+    }
+  }
+  // Sand drifted over the joints breaks every straight seam.
+  for (let i = 0; i < 46; i++) {
+    const cx = rand() * size, cy = rand() * size, r = 26 + rand() * 80;
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      const grad = ctx.createRadialGradient(cx + ox, cy + oy, 2, cx + ox, cy + oy, r);
+      grad.addColorStop(0, 'rgba(232,214,178,0.20)');
+      grad.addColorStop(1, 'rgba(232,214,178,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx + ox, cy + oy, r, 0, Math.PI * 2); ctx.fill();
     }
   }
   for (let i = 0; i < 2600; i++) {

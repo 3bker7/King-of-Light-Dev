@@ -3175,9 +3175,9 @@ Guard v31251 6 FAIL before, 8/8 after incl. 60 ticks;
 v31058/v31076 green. Build green. No economy/Firebase/public.
 Retest owed.
 
-V3.1252 (night darker + merged gait): deeper night floors/tints
-than V3.1251 (moon .34/hemi .30/exposure .88, terrain .27),
-lamp glow full, noon kept; knee-lift gait merged with turn/
-blend/action animation. Guard v31252 14/14 incl. 60 ticks;
-v31058/v31076 updated ranges green; honest-text green. No
-economy/Firebase/public. Retest owed.
+V3.1253 (map realism): owned paving hand-laid irregular stone
+(jitter, rounded corners, sand drift over joints, no bevel
+grid lines); dune/plateau soft cap tightened and seabed/beach
+slopes gentler — max height step 0.449 -> <0.4 per 0.5u.
+Guard v31253 6 FAIL before, 7/7 after incl. 60 ticks;
+honest-text green. No economy/Firebase/public. Retest owed.
