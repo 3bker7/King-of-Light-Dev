@@ -132,7 +132,7 @@ export function EmbassyOverlay({
               <h2 className="text-base font-black">السفارات الثنائية</h2>
               {/* V3.867: each header fact its own short visual line;
                   joined they reached 14 words (احمد law 2026-12-17). */}
-              <p className="text-[11px] font-bold text-[#F2CA6B] tabular-nums-latin">
+              <p className="text-xs font-bold text-[#F2CA6B] tabular-nums-latin">
                 <span className="block">طلبات مستنية {allianceView.pendingCount}</span>
                 <span className="block">نشطة {allianceView.activeCount}</span>
                 <span className="block">موقوفة {allianceView.suspendedCount}</span>
@@ -169,7 +169,7 @@ export function EmbassyOverlay({
         {/* Body */}
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           {/* Honest N1.5 & Harden N1 rules notice */}
-          <div className="p-2.5 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] text-[#14524A] space-y-1 text-[11px] leading-relaxed">
+          <div className="p-2.5 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] text-[#14524A] space-y-1 text-xs leading-relaxed">
             <div className="flex items-center gap-1.5 font-extrabold">
               <Info className="w-3.5 h-3.5 shrink-0" />
               <span>أثر السفارة الثنائية وقواعدها</span>
@@ -177,7 +177,7 @@ export function EmbassyOverlay({
             <p className="whitespace-pre-line">{allianceView.worksAr}</p>
             <p className="whitespace-pre-line">{allianceView.doesNotWorkAr}</p>
             <p className="whitespace-pre-line">{allianceView.feeAr}</p>
-            <p className="text-[11px] opacity-90">
+            <p className="text-xs opacity-90">
               <span className="block">رسم الشهر المدفوع مش بيترجع.</span>
               <span className="block">طلب الحلّ يسري من الشهر الجاي.</span>
               <span className="block">بعد رسم الشهر الجاري.</span>
@@ -187,7 +187,7 @@ export function EmbassyOverlay({
           </div>
 
           {/* V3.340: one honest request/fee/privilege view */}
-          <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-[#4F3F2B] space-y-1 text-[11px] leading-relaxed">
+          <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-[#4F3F2B] space-y-1 text-xs leading-relaxed">
             <div className="font-extrabold text-[#2B2118]">
               {requestFeePrivilegeView.titleAr}
             </div>
@@ -221,7 +221,7 @@ export function EmbassyOverlay({
                 type="button"
                 disabled={busy}
                 onClick={onCollectPayments}
-                className="px-3 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
+                className="px-3 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold transition-colors"
               >
                 تحصيل
               </button>
@@ -251,11 +251,11 @@ export function EmbassyOverlay({
                     <div className="font-extrabold text-[#2B2118]">
                       طلب من {ag.guestNameAr ?? 'مملكة مجاورة'}
                     </div>
-                    <span className="text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+                    <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
                       مقابل التخصيص والاستضافة المعروض: {ag.priceAgreed} ذهب
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#6F5C43] space-y-0.5">
+                  <div className="text-xs text-[#6F5C43] space-y-0.5">
                     <p className="whitespace-pre-line">{allianceView.statusAr(ag)}</p>
                     <p>لو قبلت:</p>
                     <p>مقابل التخصيص والاستضافة يستحق على الضيف.</p>
@@ -284,7 +284,7 @@ export function EmbassyOverlay({
                     </button>
                   </div>
                   {!acceptGate.ok && (
-                    <p className="text-[11px] font-bold text-[#8A5F12] whitespace-pre-line">
+                    <p className="text-xs font-bold text-[#8A5F12] whitespace-pre-line">
                       {acceptGate.reasonAr}
                     </p>
                   )}
@@ -327,12 +327,12 @@ export function EmbassyOverlay({
                         <span className="font-extrabold text-[#2B2118]">
                           {partnerName}
                         </span>
-                        <span className="text-[11px] font-bold text-[#6F5C43]">
+                        <span className="text-xs font-bold text-[#6F5C43]">
                           ({isHost ? 'أنت المضيف' : 'أنت الضيف'})
                         </span>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
+                        className={`px-2 py-0.5 rounded text-xs font-extrabold ${
                           isSuspended
                             ? 'bg-[#F8E7C1] text-[#8A5F12]'
                             : 'bg-[#E3F3E6] text-[#2D6E3B]'
@@ -342,7 +342,7 @@ export function EmbassyOverlay({
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
+                    <div className="text-xs text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
                       {/* V3.958: price and fee each own short
                           visual block (joined they reached 13+
                           words, احمد law 2026-12-17). */}
@@ -390,7 +390,7 @@ export function EmbassyOverlay({
                           type="button"
                           disabled={busy}
                           onClick={() => onDissolve(ag.id)}
-                          className="min-h-11 px-2.5 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-[11px] font-extrabold transition-colors disabled:opacity-40"
+                          className="min-h-11 px-2.5 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-xs font-extrabold transition-colors disabled:opacity-40"
                         >
                           حلّ السفارة (عند الشهر التالي)
                         </button>
@@ -411,7 +411,7 @@ export function EmbassyOverlay({
               {outgoingPending.map((ag) => (
                 <div
                   key={ag.id}
-                  className="p-2 rounded-xl bg-[#F8EED8] border border-[#E3D3AC] text-[11px] space-y-1"
+                  className="p-2 rounded-xl bg-[#F8EED8] border border-[#E3D3AC] text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-[#2B2118]">
@@ -434,13 +434,13 @@ export function EmbassyOverlay({
                 اقتراح سفارة جديدة
               </div>
               {otherKingdoms.length === 0 ? (
-                <p className="text-[11px] text-[#6F5C43]">
+                <p className="text-xs text-[#6F5C43]">
                   لا توجد ممالك أخرى مسجلة بعد في العالم المشترك.
                 </p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6F5C43] mb-1">
+                    <label className="block text-xs font-bold text-[#6F5C43] mb-1">
                       المملكة المضيفة
                     </label>
                     <select
@@ -456,7 +456,7 @@ export function EmbassyOverlay({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6F5C43] mb-1">
+                    <label className="block text-xs font-bold text-[#6F5C43] mb-1">
                       مقابل التخصيص والاستضافة المعروض ({EMBASSY_MIN_PRICE}–{EMBASSY_MAX_PRICE} ذهب)
                     </label>
                     <input
@@ -487,11 +487,11 @@ export function EmbassyOverlay({
                 <span>إرسال اقتراح السفارة</span>
               </button>
               {!proposeGate.ok && (
-                <p className="text-[11px] font-bold text-[#8A5F12] whitespace-pre-line">
+                <p className="text-xs font-bold text-[#8A5F12] whitespace-pre-line">
                   {proposeGate.reasonAr}
                 </p>
               )}
-              <p className="text-[11px] text-[#6F5C43]">
+              <p className="text-xs text-[#6F5C43]">
                 إرسال الطلب مش بيخصم حاجة. الخصم يبدأ بعد<br />
                 موافقة المضيف وتخصيص أرض مناسبة.
               </p>

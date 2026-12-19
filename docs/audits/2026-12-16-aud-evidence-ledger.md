@@ -3054,5 +3054,11 @@ No economy/Firebase/public change. Retest owed.
 V3.1233 (build dock readable text): build dock player text was
 11px in 20 places — now text-xs (12px). Guard v31233
 3 FAIL before, 4/4 after incl. 60 ticks; honest-text green.
-Build green V3.1233, manifest 422 digest fd9e49d8. No
+Build green V3.1233, manifest 422 digest a58150f2. No
+economy/Firebase/public change. Retest owed.
+
+V3.1234 (embassy readable text): embassy player text was
+11px in 18 places — now text-xs (12px). Guard v31234
+FAIL before, 4/4 after incl. 60 ticks; honest-text green.
+Build green V3.1234, manifest 422 digest 172e0a64. No
 economy/Firebase/public change. Retest owed.
