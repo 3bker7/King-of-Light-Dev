@@ -123,6 +123,9 @@ export interface FoodSourceState {
   /** A food building stands stopped by unpaid upkeep (degraded
    *  produces nothing) and none is working. */
   degraded: boolean;
+  /** V3.1305: first stopped food building, even beside a working
+   *  one — low food reopens it before building new. */
+  stoppedCubeId: number | null;
 }
 
 export function foodSourceState(
@@ -135,6 +138,7 @@ export function foodSourceState(
   let working = false;
   let idleCubeId: number | null = null;
   let degraded = false;
+  let stoppedCubeId: number | null = null;
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
@@ -146,6 +150,7 @@ export function foodSourceState(
       // food warning.
       if (cube.degraded) {
         degraded = true;
+        if (stoppedCubeId === null) stoppedCubeId = cube.id;
         if (idleCubeId === null) idleCubeId = cube.id;
       } else if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) {
         working = true;
@@ -154,7 +159,7 @@ export function foodSourceState(
       }
     }
   }
-  return { exists, working, idleCubeId, degraded: degraded && !working };
+  return { exists, working, idleCubeId, degraded: degraded && !working, stoppedCubeId };
 }
 
 export interface AdvisorCurrentState {
@@ -679,6 +684,17 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   }
   const foodDays = advisorFoodDaysLeft(state.warehouse, population, citizens);
   if (foodDays < 3) {
+    // V3.1305: a stopped food source beside a working one is
+    // reopened before building a new farm, same law as the well.
+    if (food.stoppedCubeId !== null) {
+      return step({
+        id: 'food_stock',
+        titleAr: 'ابدأ من هنا: شغّل مصدر الطعام الواقف',
+        reasonAr: 'مصدر طعام واقف صيانة — افتحه وشوف المطلوب.',
+        buttonAr: 'افتح مصدر الطعام',
+        action: { type: 'focus_cube', cubeId: food.stoppedCubeId },
+      });
+    }
     return step({
       id: 'food_stock',
       titleAr: 'ابدأ من هنا: زوّد الأكل',

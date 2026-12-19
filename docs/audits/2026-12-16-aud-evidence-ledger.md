@@ -3407,3 +3407,8 @@ V3.1304 advisor well beside working: low water with a degraded
 well beside a working one said build a new well; the stopped
 well is opened first. Guard v31304 4 FAIL before, green after
 incl. 60 ticks; honest-text green. No economy/Firebase/public.
+
+V3.1305 advisor food beside working: food under 3 days with a
+stopped food source beside a working one said build a new farm;
+the stopped source is opened first. Guard v31305 5 FAIL before,
+green after incl. 60 ticks; honest-text green. No economy/Firebase/public.
