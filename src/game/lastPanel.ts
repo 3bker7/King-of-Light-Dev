@@ -53,6 +53,8 @@ export interface PanelOpenState {
   selectionOpen?: boolean;
   /** Centred modal open (away report, building info, level, offer). */
   modalOpen?: boolean;
+  /** Advice notice open (bottom bar, «فهمت» button at the left). */
+  noticeOpen?: boolean;
 }
 
 /**
@@ -298,6 +300,9 @@ export function sideReturnVisible(
   // offer bar run under the pill (z-130) too, so it floated
   // over their content/buttons.
   if (open.modalOpen) return false;
+  // V3.1341: the advice notice (inset-x-3, bottom-24, z-95)
+  // puts its «فهمت» button at the left in RTL, under the pill.
+  if (open.noticeOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;

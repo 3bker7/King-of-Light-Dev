@@ -4829,7 +4829,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         selectionOpen: selectedCubeId !== null,
         modalOpen: Boolean(awayReport) || infoTheme !== null ||
           showLevel2Modal || showLevel3Modal ||
-          Boolean(landBuildOffer),
+          Boolean(landBuildOffer) ||
+          (absenceGate?.status === 'untrusted'),
+        noticeOpen: Boolean(adviceNoticeAr),
       }) &&
         lastPanel && (
           <button

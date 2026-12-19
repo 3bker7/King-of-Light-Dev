@@ -3712,3 +3712,14 @@ defect one layer after V3.1339. Now sideReturnVisible hides
 while any modal is open and returns after it closes. Guard
 v31340 4 FAIL before, 9/9 after incl. 60 ticks; honest-text,
 v31338 and v31339 green. No economy/Firebase/public.
+
+V3.1341 return pill yields to notice and absence gate: the
+«ارجع» pill (bottom 150px, z-130) still rendered over the
+advice notice (inset-x-3, bottom-24, z-95 — its «فهمت» button
+at the left in RTL, under the pill) and the absence gate
+(fixed inset-0, z-120), which modalOpen never counted. Now
+sideReturnVisible hides while the notice is open and the gate
+counts as a modal; the pill returns after either closes.
+Guard v31341 5 FAIL before, 10/10 after incl. 60 ticks;
+honest-text 36/36, v31338/v31339/v31340 green. No
+economy/Firebase/public.
