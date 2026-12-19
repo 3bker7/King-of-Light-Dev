@@ -1,6 +1,6 @@
 {
- "version": "V3.1023",
- "digest": "a8ad2741f3c4cce431eb2c4e2a3189b34d1da4a2a5dc08cbfb1b59d71839d873",
+ "version": "V3.1024",
+ "digest": "f5435495284fccd593ba18c826222c4537c1f6da440ffe7d3f20177e2e092bc7",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "453c5b503085e546a8193b5eae8a7e80df58e2bd182193decd6d5228568a3583"
+   "sha256": "3b8f5debd68f51a20c8f764b7ea9fb5567cabbd7e1ac40690cf1b5fbf0c1d3e0"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "74db735efe463605dd2b223692c77ce0cb260e91987e4606e21b72b6a726687f"
+   "sha256": "8678f61dd5a32f9c32b74d91126c541a0272b41c8999d6c47ecd46c5f040aaca"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -816,7 +816,7 @@
   },
   {
    "path": "src/game/clothingView.ts",
-   "sha256": "7b997044d580134f29a7350281acb2bd63df4f8b8cf1298315784e5029d7f629"
+   "sha256": "1f430ed3f114a099613a0d04c4c229e9f9f767e618ba52db4c9dad5a5e7f1e4f"
   },
   {
    "path": "src/game/constants.ts",
@@ -892,7 +892,7 @@
   },
   {
    "path": "src/game/foodChannel.ts",
-   "sha256": "dbc4a23432d906c1fd0384a69b6123c0ae429a28ad7d36fc83a6de656f4d1d46"
+   "sha256": "d3af582097d218bbcffa4612de3faef62659e9755ee57ccb5d6117cffbf3c191"
   },
   {
    "path": "src/game/fpsSampler.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6ed12e0e8e14a3f53a0fa86d404a494c0e078190854f1ef850b569561c6bc78c"
+   "sha256": "11b5e4f22e8428bddb734268ae25e09564594b85940b945cbb019627d514f4b9"
   },
   {
    "path": "src/game/visas.ts",

@@ -247,7 +247,7 @@ export function explainFoodShortage(input: {
     return {
       good,
       sentenceAr: inbound
-        ? `لا ${goodAr} على الرفوف بعد:\n${inWarehouse} في مخزن المملكة وحمّال في الطريق بها إلى\nالرف — النقص حلقة نقل لم تكتمل.`
+        ? `لا ${goodAr} على الرفوف بعد:\n${inWarehouse} في مخزن المملكة وحمّال في الطريق بها إلى\nالرف — النقص حلقة نقل لم تكتمل.\nومش وصول مضمون بتاريخ.`
         : `لا ${goodAr} على الرفوف: ${inWarehouse} في مخزن المملكة لكن\nلا طلب نقل وصل بالرف بعد — حلقة النقل\nهي المكسورة.`,
       rootThemeId: null,
     };

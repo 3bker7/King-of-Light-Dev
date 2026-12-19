@@ -1548,3 +1548,19 @@ only; mosque card named prayer with no approximate-times
 limit beside it, now declared. Guard v31023 (6 fail before
 incl. version stamp, green after 16/16). No economy numbers
 changed, no Firebase publishing.
+V3.1024 (AUD-11): land/shipment + investment/referral claims
+pinned by execution — land price is a distance calculation,
+treasury and reputation do not move it; no land sale-to-market
+or rental; in-transit goods are not on the shelf and carry no
+guaranteed arrival date; citizen-project financing capped at
+the land+project deficit (450 ask incl. reserve/working funded
+300 only); referral gate closed, no link for guest or signed-in
+user. Face defects fixed: bulk-buy bar and land+build bar
+showed land prices with no distance-calculation limit beside
+them, now declared; clothing in-transit lines and the food
+carrier sentence carried no no-dated-arrival limit, now
+declared; advisor investment card header showed the plan total
+including reserve and working capital with no limit beside it,
+now declared not all financed. Guard v31024 (5 fail before
+incl. version stamp, green after 19/19). No economy numbers
+changed, no Firebase publishing.

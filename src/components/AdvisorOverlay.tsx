@@ -881,6 +881,12 @@ export function AdvisorOverlay({
                         الإجمالي {planTotal} ذهب
                       </span>
                     </div>
+                    {/* V3.1024: the header total includes reserve
+                        and working capital — declare beside it
+                        that not all of it is financed. */}
+                    <div className="text-[#6F5C43] font-bold">
+                      الإجمالي شامل الاحتياطي ومال التشغيل، مش كله مموّل
+                    </div>
                     <div className="text-[#14524A] font-extrabold">{req.reasonAr}</div>
                     {/* V3.838: each plan fact its own short line. */}
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">

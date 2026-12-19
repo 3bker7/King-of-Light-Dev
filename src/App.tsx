@@ -4941,6 +4941,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                     الإجمالي: {bulkSummary.totalPrice} ذهب
                   </span>
                 </div>
+                {/* V3.1024: beside the total, declare the land
+                    price is a distance calculation (landView law). */}
+                <p className="text-[11px] font-bold text-[#6F5C43]">
+                  سعر الأرض حساب مسافة، مش عرض وطلب
+                </p>
                 {(bulkSummary.blockedIds.length > 0 || !bulkFundingOk) && (
                   <p className="text-[11px] font-bold text-[#A83629] leading-snug">
                     {bulkSummary.blockedIds.length > 0
@@ -4996,6 +5001,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                   }`}
                 >
                   الإجمالي: {landBuildOfferDetails.total} ذهب
+                </span>
+                {/* V3.1024: beside the land price, declare it is
+                    a distance calculation (landView law). */}
+                <span className="text-[11px] font-bold text-[#6F5C43]">
+                  سعر الأرض حساب مسافة، مش عرض وطلب
                 </span>
                 <button
                   type="button"

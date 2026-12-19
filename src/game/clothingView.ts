@@ -276,6 +276,8 @@ export function citizenClothingPurchaseWearView(
           `في الطريق أحذية ${sellingInboundShoes}`,
           'الطريق مش على الرف',
           'ومش بيتباع لحد ما يوصل',
+          // V3.1024: in-transit counters carry the dated limit.
+          'ومش وصول مضمون بتاريخ',
         ]
       : []),
     `الطقم ${outfitPriceSilver} فضة`,
