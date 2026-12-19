@@ -62,8 +62,13 @@ ok(text.includes('طلب الحليف مسجل، مستني الحليف'),
   'alliance request declared recorded awaiting ally');
 ok(text.includes('مفيش إرسال أو تسليم مضمون'),
   'alliance delivery declared not guaranteed');
-ok(text.includes('مفيش بائع أو مخزون مقابل مسمى مثبت'),
-  'instant buy declared with no named seller');
+ok(text.includes('مفيش بائع أو مخزون مقابل معروف.'),
+  'instant buy declared with no known seller');
+ok(text.includes('الفضة بتروح لقصر الشعب.'),
+  'instant buy silver destination declared');
+ok(text.includes('السعر لحظي وبيتحرك باستمرار.'),
+  'instant buy live moving price declared');
+ok(!text.includes('مثبت'), 'no technical proven word on the face');
 ok(text.includes('البورصة تسلّم بمخزنك فورًا'),
   'instant buy delivery itself declared');
 // Button sublabels declare it on the press surface too.
