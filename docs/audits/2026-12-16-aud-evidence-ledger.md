@@ -2420,3 +2420,9 @@ V3.1142 (overlays touch): world-map/designs/away buttons
 60 ticks; honest-text green. Build green V3.1142,
 manifest 422 digest db9ff763. No economy/Firebase/public
 change. Retest owed.
+
+V3.1143 (header/province touch): stock/settings/smoothness
+chips and province toggle/close ->44px. Guard v31143
+6 fail before, 7/7 after incl. 60 ticks; honest-text green.
+Build green V3.1143, manifest 422. No economy/Firebase/
+public change. Retest owed.

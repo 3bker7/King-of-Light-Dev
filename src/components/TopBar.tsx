@@ -563,7 +563,7 @@ export function TopBar({
           type="button"
           onClick={onOpenStock}
           title="المخزون — كل الموارد وكمياتها"
-          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]"
+          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 min-h-11 min-w-11 justify-center rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]"
         >
           <Warehouse className="w-4 h-4 text-[#F2CA6B]" />
           <span className="max-sm:portrait:hidden">المخزون</span>
@@ -1179,7 +1179,7 @@ export function TopBar({
         onClick={onOpenSettings}
         aria-label={STRINGS.settingsButton}
         title={STRINGS.settingsButton}
-        className="hidden 2xl:flex h-8 px-1.5 gap-1 relative after:absolute after:-inset-x-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
+        className="hidden 2xl:flex min-h-11 min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-x-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
       >
         <Settings className="w-4 h-4 max-sm:portrait:hidden" />
         <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">ضبط</span>

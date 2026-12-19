@@ -77,7 +77,7 @@ export function ProvincePanelChip({
     <button
       type="button"
       onClick={onToggle}
-      className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap"
+      className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap"
     >
       <Flag className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
       <span>الولايات</span>
@@ -143,7 +143,7 @@ export function ProvincePanel({
             type="button"
             onClick={onToggle}
             aria-label="إغلاق"
-            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+            className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
