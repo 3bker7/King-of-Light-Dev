@@ -16,7 +16,9 @@ export type CitizenAction =
   | 'serve' // shopkeeper handing goods over
   | 'buy' // customer reach, inspect, take
   | 'tend' // generic attentive work (manager/police/doctor...)
-  | 'talk'; // conversation gestures (V3.1289)
+  | 'talk' // conversation gestures (V3.1289)
+  | 'play' // child hopping, reaching and stepping (V3.1291)
+  | 'rest'; // outdoor rest/wait: weight shift and breathing
 
 export interface ActionPose {
   armL: number; // rotation.x, negative = raised forward
@@ -148,6 +150,35 @@ export function actionPose(action: CitizenAction, phase: number): ActionPose {
         bodyX: 0.08 + Math.abs(Math.sin(phase * 1.5)) * 0.12,
         bodyZ: Math.sin(phase * 0.5) * 0.06,
         bob: Math.abs(c) * 0.012,
+      };
+    }
+    case 'play': {
+      // A child at play: small hops, arms reaching in turns and
+      // feet stepping around the spot — lively, never a statue.
+      const hop = Math.max(0, Math.sin(phase * 1.7));
+      return {
+        armR: -0.45 - Math.max(0, s) * 0.85,
+        armL: -0.45 - Math.max(0, -s) * 0.85,
+        legL: 0.28 * Math.sin(phase * 1.7),
+        legR: -0.28 * Math.sin(phase * 1.7),
+        bodyX: 0.1 + hop * 0.14,
+        bodyZ: Math.sin(phase * 0.85) * 0.09,
+        bob: hop * 0.055,
+      };
+    }
+    case 'rest': {
+      // Resting or waiting outdoors: slow weight shift from foot
+      // to foot, breathing arms and a gentle torso turn. Calm,
+      // but plainly a living person.
+      const shift = Math.sin(phase * 0.65);
+      return {
+        armR: -0.12 + Math.sin(phase) * 0.16,
+        armL: -0.12 - Math.sin(phase) * 0.16,
+        legL: 0.1 + shift * 0.07,
+        legR: -0.08 + shift * 0.07,
+        bodyX: 0.04 + Math.abs(Math.sin(phase)) * 0.035,
+        bodyZ: shift * 0.07,
+        bob: Math.abs(Math.cos(phase)) * 0.006,
       };
     }
     default: // tend

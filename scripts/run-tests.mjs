@@ -431,6 +431,7 @@ export const CURATED = [
   'tests/v31288-header-chip-touch-test.ts',
   'tests/v31289-talk-animation-test.ts',
   'tests/v31290-advisor-less-text-test.ts',
+  'tests/v31291-play-rest-animation-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

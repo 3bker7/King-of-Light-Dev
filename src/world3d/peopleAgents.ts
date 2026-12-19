@@ -7781,16 +7781,56 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.limbs.legR.rotation.x = talkPose.legR;
             a.bodyPivot.rotation.x = talkPose.bodyX + a.stoop;
             a.bodyPivot.rotation.z = talkPose.bodyZ;
+          } else if (
+            a.state === 'PLAYING' && a.group.visible && !a.insideBuilding
+          ) {
+            // V3.1291: a playing child hops, reaches and steps —
+            // the old 0.02rad sway read as a statue at play.
+            a.workPhase += dt * 4.4;
+            const playPose = actionPose('play', a.workPhase + a.id);
+            a.limbs.armL.rotation.x = playPose.armL;
+            a.limbs.armR.rotation.x = playPose.armR;
+            a.limbs.legL.rotation.x = playPose.legL;
+            a.limbs.legR.rotation.x = playPose.legR;
+            a.bodyPivot.rotation.x = playPose.bodyX + a.stoop;
+            a.bodyPivot.rotation.z = playPose.bodyZ;
+            a.bodyPivot.position.y = playPose.bob;
+          } else if (
+            a.group.visible && !a.insideBuilding &&
+            (a.state === 'WAITING' || a.state === 'PATROL' ||
+              a.state === 'GATHERING' || a.state === 'AT_HOME' ||
+              (a.state === 'ON_BREAK' &&
+                (a.activeBreakSpot?.themeId === 'garden' ||
+                  a.activeBreakSpot?.themeId === 'palace')))
+          ) {
+            // V3.1291: resting/waiting outdoors shifts weight and
+            // breathes instead of freezing with limbs at rest.
+            a.workPhase += dt * 1.6;
+            const restPose = actionPose('rest', a.workPhase + a.id);
+            a.limbs.armL.rotation.x = restPose.armL;
+            a.limbs.armR.rotation.x = restPose.armR;
+            a.limbs.legL.rotation.x = restPose.legL;
+            a.limbs.legR.rotation.x = restPose.legR;
+            a.bodyPivot.rotation.x = restPose.bodyX + a.stoop;
+            a.bodyPivot.rotation.z = restPose.bodyZ;
+            a.bodyPivot.position.y = restPose.bob;
           } else if (a.group.visible && !a.insideBuilding) {
             a.idlePhase += dt * 1.1;
             a.bodyPivot.rotation.z = Math.sin(a.idlePhase) * 0.02;
+            a.bodyPivot.position.y = 0;
           } else {
             a.bodyPivot.rotation.z = 0;
+            a.bodyPivot.position.y = 0;
           }
           if (!(
             (a.state === 'ON_BREAK' &&
               (a.activeBreakSpot?.themeId === 'shop' ||
-                a.activeBreakSpot?.themeId === 'grand_market')) ||
+                a.activeBreakSpot?.themeId === 'grand_market' ||
+                a.activeBreakSpot?.themeId === 'garden' ||
+                a.activeBreakSpot?.themeId === 'palace')) ||
+            a.state === 'PLAYING' || a.state === 'WAITING' ||
+            a.state === 'PATROL' || a.state === 'GATHERING' ||
+            a.state === 'AT_HOME' ||
             a.conversationPartnerId !== null
           )) {
             a.bodyPivot.rotation.x =
@@ -7806,6 +7846,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           a.bodyPivot.rotation.x =
             (a.role === 'elder' ? 0.14 : 0) + a.stoop;
           a.bodyPivot.rotation.z = 0;
+          a.bodyPivot.position.y = 0;
           if (a.castingPivot) {
             a.castingPivot.rotation.x = 0;
           }

@@ -3333,3 +3333,10 @@ V3.1290 advisor less text: balance split coin/diamond lines,
 no-alert briefing one short line, empty faxes short. Guard
 v31290 5 FAIL before, 6/6 after incl. 60 ticks.
 No economy/Firebase/public.
+
+V3.1291 play/rest animation: visible playing children and outdoor
+rest/wait dwells had only 0.02rad sway with limbs settled, reading
+as statues. Play pose hops/reaches/steps; rest pose shifts weight
+and breathes; shop/talk keep precedence. Guard v31291 8 FAIL
+before, 11/11 after incl. 60 ticks; honest-text 36/36.
+No economy/Firebase/public. Retest owed on owner device.
