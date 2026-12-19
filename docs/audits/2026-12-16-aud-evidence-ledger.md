@@ -2683,3 +2683,9 @@ Guard v31180 fail before, green after incl. 60
 ticks; honest-text green. Build green V3.1180,
 manifest 422 digest 2147fe9d. No economy/Firebase/
 public change. Retest owed.
+
+V3.1181 (topbar): top bar labels and chips were 10px -> 11px.
+Guard v31181 fail before, green after incl. 60
+ticks; honest-text green. Build green V3.1181,
+manifest 422 digest 93f0dc33. No economy/Firebase/
+public change. Retest owed.

@@ -466,7 +466,7 @@ export function TopBar({
           title="ذهب الخزينة بس"
         >
           <ResourceIcon resource="gold" className="w-4 h-4 text-[#E6B64B]" />
-          <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">ذهب</span>
+          <span className="text-[11px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">ذهب</span>
           <span className="text-xs font-extrabold tabular-nums-latin">
             <span className="max-sm:hidden">{state.gold}</span>
             <span className="sm:hidden">{compactNum(state.gold)}</span>
@@ -482,7 +482,7 @@ export function TopBar({
           title={STRINGS.populationLabel}
         >
           <Users className="w-4 h-4 text-[#F2CA6B]" />
-          <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">سكان</span>
+          <span className="text-[11px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">سكان</span>
           <span className="text-xs font-bold tabular-nums-latin">
             <span className="max-sm:hidden">{(state.citizens ?? []).length}</span>
             <span className="sm:hidden">{compactNum((state.citizens ?? []).length)}</span>
@@ -498,7 +498,7 @@ export function TopBar({
           title={STRINGS.satisfactionLabel}
         >
           <SatisfactionIcon className={`w-4 h-4 ${satisfactionColor}`} />
-          <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">رضا الناس</span>
+          <span className="text-[11px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">رضا الناس</span>
           <span className="text-xs font-extrabold tabular-nums-latin text-[#FBF3DF]">
             {state.satisfaction}
           </span>
@@ -514,7 +514,7 @@ export function TopBar({
           title={`نجوم المملكة: ${stars} — تقييم معروض بس (السمعة ${roundedRep})`}
         >
           <Star className="2xl:hidden w-4 h-4 text-[#E6B64B] fill-[#E6B64B]" />
-          <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">نجوم</span>
+          <span className="text-[11px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">نجوم</span>
           <div className="hidden 2xl:flex items-center gap-0.5">
             {[0, 1, 2, 3, 4].map((idx) => (
               <Star
@@ -540,7 +540,7 @@ export function TopBar({
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
         >
-          <span className="text-[11px] max-sm:portrait:text-[10px] font-black leading-none whitespace-nowrap">
+          <span className="text-[11px] max-sm:portrait:text-[11px] font-black leading-none whitespace-nowrap">
             مملكة <span className="tabular-nums-latin">{kingdomLevel}</span> · خبرة <span className="tabular-nums-latin">{xpLevel}</span>
           </span>
           <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:min-w-7 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
@@ -681,7 +681,7 @@ export function TopBar({
                 </span>
               )}
               {sideMenuBadge > 0 && (
-                <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
+                <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin leading-tight">
                   {sideMenuBadge}
                 </span>
               )}
@@ -883,7 +883,7 @@ export function TopBar({
                     </span>
                     <span>{proTimeSpeedNameAr(speed)}</span>
                     {locked && (
-                      <span className="ms-auto flex items-center gap-1 rounded-md border border-[#C9962E]/50 bg-[#C9962E]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#F2CA6B]">
+                      <span className="ms-auto flex items-center gap-1 rounded-md border border-[#C9962E]/50 bg-[#C9962E]/15 px-1.5 py-0.5 text-[11px] font-extrabold text-[#F2CA6B]">
                         <Lock className="w-2.5 h-2.5" aria-hidden="true" />
                         PRO
                       </span>
@@ -939,11 +939,11 @@ export function TopBar({
         >
           <Globe className="w-3.5 h-3.5 text-[#A7D8CE]" />
 <span>العالم المشترك</span>
-          <span className="hidden 2xl:inline text-[10px] font-bold text-[#A7D8CE]">
+          <span className="hidden 2xl:inline text-[11px] font-bold text-[#A7D8CE]">
             {lastSaveLabel}
           </span>
           {localSaveFailed && (
-            <span className="text-[10px] font-bold text-[#FFB3A7]">
+            <span className="text-[11px] font-bold text-[#FFB3A7]">
               فشل الحفظ على الجهاز
             </span>
           )}
@@ -988,7 +988,7 @@ export function TopBar({
             <Handshake className="w-3.5 h-3.5 text-[#A7D8CE]" />
 <span>السفارات</span>
             {pendingEmbassyProposals > 0 && (
-              <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
+              <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin leading-tight">
                 {pendingEmbassyProposals}
               </span>
             )}
@@ -1036,7 +1036,7 @@ export function TopBar({
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>المستشار</span>
           {advisorBadge > 0 && (
-            <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
+            <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin leading-tight">
               {advisorBadge}
             </span>
           )}
@@ -1064,7 +1064,7 @@ export function TopBar({
             <Bell className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>إشعارات</span>
             {notificationsUnread > 0 && (
-              <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
+              <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[11px] font-black tabular-nums-latin leading-tight">
                 {notificationsUnread}
               </span>
             )}
@@ -1111,7 +1111,7 @@ export function TopBar({
           guest ever sees it, because there is no path to it. */}
       {isDeveloper && (
         <span
-          className="hidden 2xl:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap shrink-0"
+          className="hidden 2xl:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[11px] font-extrabold whitespace-nowrap shrink-0"
           title="وضع المطوّر مفعّل — كل البوابات مفتوحة وسرعات PRO متاحة"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#F2CA6B]" aria-hidden="true" />
@@ -1137,7 +1137,7 @@ export function TopBar({
             type="button"
             data-no-fullscreen="true"
             onClick={() => onDeveloperModeChange?.('developer')}
-            className={`px-2 py-0.5 rounded-lg border text-[10px] font-extrabold whitespace-nowrap ${developerModePref === 'developer' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
+            className={`px-2 py-0.5 rounded-lg border text-[11px] font-extrabold whitespace-nowrap ${developerModePref === 'developer' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
           >
             {DEVELOPER_MODE_LABELS_AR.developer}
           </button>
@@ -1145,7 +1145,7 @@ export function TopBar({
             type="button"
             data-no-fullscreen="true"
             onClick={() => onDeveloperModeChange?.('player')}
-            className={`px-2 py-0.5 rounded-lg border text-[10px] font-extrabold whitespace-nowrap ${developerModePref === 'player' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
+            className={`px-2 py-0.5 rounded-lg border text-[11px] font-extrabold whitespace-nowrap ${developerModePref === 'player' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
           >
             {DEVELOPER_MODE_LABELS_AR.player}
           </button>
@@ -1154,7 +1154,7 @@ export function TopBar({
               type="button"
               data-no-fullscreen="true"
               onClick={onOpenAdminConsole}
-              className="px-2 py-0.5 rounded-lg border border-[#C9962E] text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap"
+              className="px-2 py-0.5 rounded-lg border border-[#C9962E] text-[#F2CA6B] text-[11px] font-extrabold whitespace-nowrap"
             >
               لوحة المطوّر
             </button>
@@ -1166,10 +1166,10 @@ export function TopBar({
         onPointerDown={onHeaderDragStart} onPointerMove={onHeaderDragMove}
         onPointerUp={onHeaderDragEnd} onPointerCancel={onHeaderDragEnd}
         onDoubleClick={() => { setHeaderOffsetY(0); try { localStorage.setItem(HEADER_OFFSET_KEY, '0'); } catch { /* best-effort */ } }}
-        className="header-fold-btn min-h-11 min-w-11 shrink-0 px-1.5 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-[10px] font-extrabold cursor-grab touch-none select-none">⠿</button>
+        className="header-fold-btn min-h-11 min-w-11 shrink-0 px-1.5 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-[11px] font-extrabold cursor-grab touch-none select-none">⠿</button>
       <button type="button" onClick={() => setHeaderFolded((v) => !v)}
         aria-expanded={!headerFolded}
-        className="header-fold-btn min-h-11 min-w-11 shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-[10px] font-extrabold whitespace-nowrap">
+        className="header-fold-btn min-h-11 min-w-11 shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-[11px] font-extrabold whitespace-nowrap">
         {headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}
       </button>
       {/* Settings Trigger — the settings entry: sound, profile editing
@@ -1182,7 +1182,7 @@ export function TopBar({
         className="hidden 2xl:flex min-h-11 min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-x-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
       >
         <Settings className="w-4 h-4 max-sm:portrait:hidden" />
-        <span className="text-[10px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap">ضبط</span>
+        <span className="text-[11px] sm:text-[11px] font-extrabold leading-none whitespace-nowrap">ضبط</span>
       </button>
     </header>
 

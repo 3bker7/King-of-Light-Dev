@@ -320,6 +320,7 @@ export const CURATED = [
   'tests/v31178-dev-news-test.ts',
   'tests/v31179-province-test.ts',
   'tests/v31180-shared-world-test.ts',
+  'tests/v31181-topbar-test.ts',
   'tests/v31075-claim-status-ready-test.ts',
   'tests/v31148-visual-quality-diagnostics-export-test.ts',
   'tests/construction-test.ts',
