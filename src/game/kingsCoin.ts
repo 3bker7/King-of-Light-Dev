@@ -955,7 +955,7 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
     { labelAr: 'رصيدك من عملة الملك', valueAr: fmtCoins(coin.coinCents) },
     {
       labelAr: 'سعر اليوم',
-      valueAr: `${(coin.priceSilver / SILVER_PER_GOLD).toFixed(2)} ذهب للعملة (النطاق المعلن 8–12)`,
+      valueAr: `${(coin.priceSilver / SILVER_PER_GOLD).toFixed(2)} ذهب للعملة (بين 8 و12)`,
     },
     {
       labelAr: 'تغطية العملة',
@@ -976,7 +976,7 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
     },
     {
       labelAr: 'خصم الأجور التلقائي',
-      valueAr: `${coin.deductionRatePct}٪ من الأجر المدفوع —\nيحسبه النظام من اقتصاد مملكتك`,
+      valueAr: `${coin.deductionRatePct}٪ من الأجر المدفوع —\nيتحسب من حال مملكتك`,
     },
     {
       labelAr: 'راتب مستحق لم يُصرف',

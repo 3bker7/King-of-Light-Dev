@@ -2821,3 +2821,11 @@ raw field names and «غير معلن/غير صالح» jargon — now plain
 6 FAIL before, 7/7 after incl. 60 ticks; honest-text green.
 Build green V3.1200. No economy/Firebase/public change.
 Retest owed.
+
+V3.1201 (plain coefficient face): wage-market, price-law,
+health and king's-coin lines said «المعامل/[0.65-1.35]/نطاق/
+عشوائية/يحسبه النظام» — now plain «بين 65٪ و135٪/في حدودها/
+مفيش حظ فيها/بين 8 و12», each line under 12 words. Guard
+v31201 8 FAIL before, 9/9 after incl. 60 ticks; honest-text
+green. Build green V3.1201. No economy/Firebase/public
+change. Retest owed.

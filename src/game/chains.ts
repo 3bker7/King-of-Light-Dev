@@ -982,7 +982,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
     id: 'wage_market',
     titleAr: 'أجور تتحرك بالسوق',
     benefitAr: 'أجر المهنة يستجيب لشواغرها ومنتظريها، فوق أرضيتك الملكية دائمًا.',
-    helpAr: 'المعامل داخل [0.65-1.35]، يتحرك بعُشر شهريًا كحد أقصى.',
+    helpAr: 'الأجر يتحرك بين 65٪ و135٪، بحد أقصى عُشر شهريًا.',
   },
   {
     id: 'pasture_meat',
@@ -1011,7 +1011,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
   {
     id: 'price_law',
     titleAr: 'قانون الأسعار',
-    benefitAr: 'الأسعار تتحرك بالبورصة داخل نطاقها؛ الزي والحذاء بسعرهما الحي.',
+    benefitAr: 'الأسعار تتحرك بالبورصة في حدودها؛ الزي والحذاء بسعرهما الحي.',
     helpAr: 'مستوى أول 80٪ إلى 125٪، ثانٍ 60٪ إلى 160٪.',
   },
   {
@@ -1049,7 +1049,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
   {
     id: 'health',
     titleAr: 'صحة المواطن',
-    benefitAr: 'الصحة من البنية والغذاء والسن والسكن والمرض؛ بلا عشوائية.',
+    benefitAr: 'الصحة من البنية والغذاء والسن والسكن والمرض؛ مفيش حظ فيها.',
     helpAr: 'الجوع والعدوى والعمل الشاق والحر يمرضون؛ الشديد قد يقتل.',
   },
   {

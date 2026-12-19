@@ -1,6 +1,6 @@
 {
- "version": "V3.1200",
- "digest": "0d71659e8704224279779be6e055acee7924ff0a063c342fae0e1a9f2ed96ea9",
+ "version": "V3.1201",
+ "digest": "a0c71ef4bf237bb4c90db10039b4c43e598ab8931617287c36c44f3ae0697c3f",
  "files": [
   {
    "path": "index.html",
@@ -776,7 +776,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "43932bf478d4a1d787c73b4e0f739a4e8c0fc1849474a5fdb8fa7843e587ba7a"
+   "sha256": "02bc468b91f8ffa535c9e1e43375b43abcbeed3ff6fc6c03f49849bcf620e97a"
   },
   {
    "path": "src/game/citizenFile.ts",
@@ -1016,7 +1016,7 @@
   },
   {
    "path": "src/game/kingsCoin.ts",
-   "sha256": "7ac9d851c5a264e4513067197c98c250cfd1b7c1cb6ff6ad5f23a78bf85ab6cc"
+   "sha256": "976c55e13cbd63d5847064d2a5fbdce9df9b493c71dad72cea834bdf2f9b6088"
   },
   {
    "path": "src/game/laborOffice.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cb8b18feb13697f215c745948255fac4e2f0c7532c77569b6dd84130d76ad85a"
+   "sha256": "7305665d29034c870ba1c0edcbc4d1d7882de5a37737675625b499245140dc03"
   },
   {
    "path": "src/game/visas.ts",
