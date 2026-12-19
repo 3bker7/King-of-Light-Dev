@@ -51,6 +51,7 @@ import {
   recordLocalEvent,
 } from './components/localAnalytics';
 import type { SatisfactionFixTarget } from './game/hudDetails';
+import { registryCitizenInfo, resolveCitizenFile } from './game/citizenFile';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
@@ -518,6 +519,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // Single coherent UI overlay state — ALL panels closed by default on load
   const [selectedCubeId, setSelectedCubeId] = useState<number | null>(null);
   const [selectedCitizenId, setSelectedCitizenId] = useState<number | null>(null);
+  // V3.1054: registry file of a citizen with no visible body
+  // (search/hotel press past the 36-body cap) — mutually exclusive
+  // with the live-agent selection above.
+  const [selectedRegistryCitizenId, setSelectedRegistryCitizenId] =
+    useState<number | null>(null);
   // V3.198 (احمد): HUD vital details panel (gold/population/satisfaction/stars).
   const [hudDetail, setHudDetail] = useState<HudDetailKind | null>(null);
   // V3.889: search press for a registry filter opens the
@@ -532,6 +538,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [adviceNoticeAr, setAdviceNoticeAr] = useState<string | null>(null);
   const [followCitizenId, setFollowCitizenId] = useState<number | null>(null);
   const [citizenInfo, setCitizenInfo] = useState<CitizenInfo | null>(null);
+  // V3.1054: every close path clears BOTH selections, or the
+  // registry file would resurrect after the card was put away.
+  const clearCitizenSelection = () => {
+    setSelectedCitizenId(null);
+    setSelectedRegistryCitizenId(null);
+    setFollowCitizenId(null);
+    setCitizenInfo(null);
+  };
   const [kingdomCardOpen, setKingdomCardOpen] = useState(false);
 
   const [openBuildCategory, setOpenBuildCategory] =
@@ -918,9 +932,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setProvincesOpen(false);
     setOpenBuildCategory(null);
     setSelectedCubeId(null);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
   };
   // Full-screen overlays replace the scene panels on phones.
@@ -938,9 +950,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setOpenBuildCategory(null);
     if (isNarrow) {
       setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setKingdomCardOpen(false);
     }
     setProvincesOpen(false);
@@ -955,9 +965,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (isNarrow) {
       setOpenBuildCategory(null);
       setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setKingdomCardOpen(false);
     }
     setObjectivesOpen(false);
@@ -2291,8 +2299,36 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // closes immediately if the citizen dies or leaves the living registry.
   useEffect(() => {
     if (selectedCitizenId === null) {
-      setCitizenInfo(null);
-      return;
+      // V3.1054: registry file (no visible body) stays live off the
+      // record itself; if his body appears, upgrade to the live
+      // agent file; if he leaves the registry, close — no ghost.
+      if (selectedRegistryCitizenId === null) {
+        setCitizenInfo(null);
+        return;
+      }
+      const refreshRegistry = () => {
+        const citizen = state.citizens.find(
+          (c) => c.id === selectedRegistryCitizenId
+        );
+        if (!citizen) {
+          clearCitizenSelection();
+          return;
+        }
+        const agentId =
+          worldRef.current?.getAgentIdForCitizen(citizen.id) ?? null;
+        const info = agentId !== null
+          ? worldRef.current?.getCitizenInfo(agentId) ?? null : null;
+        if (agentId !== null && info?.citizenId === citizen.id) {
+          setSelectedRegistryCitizenId(null);
+          setSelectedCitizenId(agentId);
+          setCitizenInfo(info);
+          return;
+        }
+        setCitizenInfo(registryCitizenInfo(citizen, state.totalMonths));
+      };
+      refreshRegistry();
+      const timer = window.setInterval(refreshRegistry, 350);
+      return () => window.clearInterval(timer);
     }
     const refresh = () => {
       const info = worldRef.current?.getCitizenInfo(selectedCitizenId) ?? null;
@@ -2301,9 +2337,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         typeof info.citizenId === 'number' &&
         !state.citizens.some((c) => c.id === info.citizenId);
       if (!info || isDeceasedOrGone) {
-        setSelectedCitizenId(null);
-        setFollowCitizenId(null);
-        setCitizenInfo(null);
+        clearCitizenSelection();
       } else {
         setCitizenInfo(info);
       }
@@ -2311,7 +2345,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     refresh();
     const timer = window.setInterval(refresh, 350);
     return () => window.clearInterval(timer);
-  }, [selectedCitizenId, state.citizens]);
+  }, [selectedCitizenId, selectedRegistryCitizenId, state.citizens, state.totalMonths]);
 
   useEffect(() => {
     recordLocalEvent(browserLocalAnalyticsStorage(), 'session_start');
@@ -2409,10 +2443,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       } else if (bulkBuyMode) {
         setBulkBuyMode(false);
         setBulkSelectedCubeIds([]);
-      } else if (selectedCitizenId !== null) {
-        setSelectedCitizenId(null);
-        setFollowCitizenId(null);
-        setCitizenInfo(null);
+      } else if (selectedCitizenId !== null || selectedRegistryCitizenId !== null) {
+        clearCitizenSelection();
       } else if (landBuildOffer) {
         // V3.411 Instinct: Escape must close the land panel itself,
         // not only the selection behind it.
@@ -2483,6 +2515,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     openOfficeTab,
     bulkBuyMode,
     selectedCitizenId,
+    selectedRegistryCitizenId,
     selectedCubeId,
     kingdomCardOpen,
     activeBuildTheme,
@@ -2620,9 +2653,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setInspectedShortTheme(null);
     setOpenBuildCategory(null);
     setPulsingTheme(null);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
     setBulkBuyMode(true);
     if (typeof seedCubeId === 'number') {
@@ -2684,9 +2715,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setPendingLandBuild(null);
     setPulsingTheme(null);
     setOpenBuildCategory(null);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
     setSelectedCubeId(cubeId);
   };
@@ -2781,9 +2810,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setOpenBuildCategory(null);
       return;
     }
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
     setOpenBuildCategory(null);
     setPulsingTheme(null);
@@ -2824,6 +2851,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setSelectedCubeId(null);
     setKingdomCardOpen(false);
     setFollowCitizenId(null);
+    setSelectedRegistryCitizenId(null);
     setSelectedCitizenId(agentId);
     const info = worldRef.current?.getCitizenInfo(agentId) ?? null;
     setCitizenInfo(info);
@@ -2845,9 +2873,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setPulsingTheme(null);
     if (themeId !== null) {
       setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setKingdomCardOpen(false);
       // Phone panel system: placing a building owns the whole scene.
       if (isNarrow) {
@@ -2870,9 +2896,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
     if (cat !== null && isNarrow) {
       setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setKingdomCardOpen(false);
     }
     setOpenBuildCategory(cat);
@@ -2890,9 +2914,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setProvincesOpen(false);
     setKingdomCardOpen(false);
     setSelectedCubeId(null);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setInfoTheme(themeId);
   };
   const handleCloseBuildingInfo = () => {
@@ -2908,9 +2930,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // its offices), and only fall back to the summary if no palace cube
     // exists in a legacy save. Close stays on X / Escape.
     const palace = palaceCubeForCrown(state.cubes);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setActiveBuildTheme(null);
     // V3.449 Instinct V3.447: palace Escape did not close — search
     // and bridge layers ate the press first. Crown clears both.
@@ -2929,9 +2949,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
   const handleCloseOverlayCard = () => {
     setSelectedCubeId(null);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
   };
 
@@ -2942,15 +2960,34 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     );
   };
 
-  // V5 Prompt 10 (E7): family navigation — the CitizenCard family list
-  // passes a living-registry citizen id; resolve it to the live agent so
-  // the existing selection flow opens that relative's card. A relative
-  // with no live agent simply does not navigate (button disabled there).
+  // V5 Prompt 10 (E7) + V3.1054: every registry-id press (family,
+  // search, hotel tenant, registry row) opens THAT citizen's file —
+  // his live agent when a body stands on screen, his registry file
+  // when none does (past the 36-body cap the press used to die).
+  // An id mismatch never opens another citizen; an absent id
+  // opens nothing.
   const handleSelectCitizenByRegistryId = (citizenId: number) => {
     const agentId = worldRef.current?.getAgentIdForCitizen(citizenId) ?? null;
-    if (agentId !== null) {
-      setSelectedCitizenId(agentId);
+    const selection = resolveCitizenFile({
+      citizenId,
+      citizens: state.citizens,
+      totalMonths: state.totalMonths,
+      agentId,
+      agentInfo: agentId !== null
+        ? worldRef.current?.getCitizenInfo(agentId) ?? null : null,
+    });
+    if (!selection) return;
+    setSelectedCubeId(null);
+    setKingdomCardOpen(false);
+    setFollowCitizenId(null);
+    if (selection.kind === 'agent') {
+      setSelectedRegistryCitizenId(null);
+      setSelectedCitizenId(selection.agentId);
+    } else {
+      setSelectedCitizenId(null);
+      setSelectedRegistryCitizenId(selection.citizenId);
     }
+    setCitizenInfo(selection.info);
   };
 
   // Element 5.2: Objectives smart navigation — every build_* objective
@@ -2963,9 +3000,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (buildTheme) {
       const targetTheme: ThemeId = buildTheme;
       setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setKingdomCardOpen(false);
       setOpenBuildCategory(THEMES[targetTheme].category ?? 'food');
       // V3.367: a deep link opens and pulses the card; arming is
@@ -2988,9 +3023,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       objectiveId === 'reach_60_satisfaction'
     ) {
       setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setActiveBuildTheme(null);
       setPulsingTheme(null);
       setOpenBuildCategory(null);
@@ -3006,9 +3039,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     ) {
       const palace = findPalaceCube(state.cubes);
       if (palace) {
-        setSelectedCitizenId(null);
-        setFollowCitizenId(null);
-        setCitizenInfo(null);
+        clearCitizenSelection();
         setKingdomCardOpen(false);
         setActiveBuildTheme(null);
         setPulsingTheme(null);
@@ -3026,9 +3057,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setPulsingTheme(null);
     setOpenBuildCategory(null);
     setObjectivesOpen(false);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
     setSelectedCubeId(toast.focusCubeId);
     worldRef.current?.focusOnCube(toast.focusCubeId);
@@ -3039,9 +3068,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const handleFixHint = (producerTheme: ThemeId) => {
     const def = THEMES[producerTheme];
     setSelectedCubeId(null);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
     setInfoTheme(null);
     setInfoReturnCategory(null);
@@ -3129,9 +3156,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     officeReturnToPalaceRef.current = false;
     setOpenOfficeTab(null);
     setSelectedCubeId(null);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
 
     const houseDef = THEMES.house;
@@ -3516,9 +3541,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setInspectedShortTheme(null);
       setPulsingTheme(null);
       setOpenBuildCategory(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setKingdomCardOpen(false);
       setSelectedCubeId(action.cubeId);
       worldRef.current?.focusOnCube(action.cubeId);
@@ -3528,9 +3551,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setObjectivesOpen(false);
         setProvincesOpen(false);
         setSelectedCubeId(null);
-        setSelectedCitizenId(null);
-        setFollowCitizenId(null);
-        setCitizenInfo(null);
+        clearCitizenSelection();
         setKingdomCardOpen(false);
       }
       setInspectedShortTheme(null);
@@ -3543,9 +3564,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setObjectivesOpen(true);
     } else if (action.type === 'open_kingdom') {
       setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setActiveBuildTheme(null);
       setPulsingTheme(null);
       setOpenBuildCategory(null);
@@ -4309,9 +4328,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setObjectivesOpen(false);
     setProvincesOpen(false);
     setSelectedCubeId(null);
-    setSelectedCitizenId(null);
-    setFollowCitizenId(null);
-    setCitizenInfo(null);
+    clearCitizenSelection();
     setKingdomCardOpen(false);
     setInspectorTab('info');
     setBourseModalOpen(false);
@@ -4368,9 +4385,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setObjectivesOpen(false);
       setProvincesOpen(false);
       setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
+      clearCitizenSelection();
       setKingdomCardOpen(false);
       setInspectorTab('info');
       setBourseModalOpen(false);
@@ -4729,6 +4744,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               // V3.664 Instinct V3.650: search carries the registry
               // citizenId; selection resolves live AGENT ids. Passing
               // the registry id raw opened a different citizen's card.
+              setSearchPanelOpen(false);
               setSelectedCubeId(null);
               handleSelectCitizenByRegistryId(id);
             }}
@@ -4736,7 +4752,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               // V3.440 Instinct: saved bridge not visible after
               // zoom/drag — search press flies to the place and
               // opens its panel (bridge panel carries demolish).
-              setSelectedCubeId(cubeId); setSelectedCitizenId(null);
+              setSelectedCubeId(cubeId); clearCitizenSelection();
               worldRef.current?.focusOnCube(cubeId);
             }}
             onSearchMenu={(menuId) => {

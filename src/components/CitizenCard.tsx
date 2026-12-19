@@ -67,6 +67,8 @@ export interface CitizenInfo {
   moodTone: 'good' | 'neutral' | 'low';
   workThemeId: ThemeId | null;
   prayerStatus?: 'to_prayer' | 'praying' | 'returning' | null;
+  /** V3.1054: false = registry file, no body on screen to follow. */
+  liveAgent?: boolean;
   x: number;
   z: number;
 }
@@ -1264,7 +1266,9 @@ export function CitizenCard({
         </div>
       )}
 
-      {/* Follow toggle button */}
+      {/* Follow toggle — only a body on screen can be followed
+          (V3.1054 registry file has none; no dead promise). */}
+      {citizen.liveAgent !== false && (
       <button
         type="button"
         onClick={onToggleFollow}
@@ -1277,6 +1281,7 @@ export function CitizenCard({
         <Compass className="w-3.5 h-3.5" />
         <span>{isFollowing ? 'إيقاف التتبع' : 'تتبع'}</span>
       </button>
+      )}
     </div>
   );
 }

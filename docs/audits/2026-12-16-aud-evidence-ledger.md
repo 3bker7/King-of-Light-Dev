@@ -1997,3 +1997,18 @@ tsc 9 pre-existing errors before and after; build green,
 boot stamp V3.1053; 61s simulation: 29 cycles, 0 false
 success, final shape committed. No economy numbers changed,
 no Firebase rules publishing, public untouched.
+
+V3.1054 (citizen file): non-visible citizen file from search+hotel.
+Defect proven before the change (new guard 6/11): search indexed
+every registry citizen and the hotel listed tenants by citizenId,
+but App resolved the press to a live agent only; past the 36-body
+cap agentId is null and «مواطن — يفتح ملفه» opened nothing. Now
+one resolver (citizenFile): live agent file when visible, his own
+registry file when not, mismatch never opens another citizen,
+absent opens nothing, search closes over the file, no follow
+promise without a body, hotel count/names/zero unchanged. Guard
+v31054 16/16; v3664 1 pre-existing fail on base too (version
+parseFloat); hotel v3472 17/17; tsc 9 pre-existing before/after;
+build green, boot stamp V3.1054; 61s simulation: 60 cycles, 2160
+visible + 1440 registry opens, 0 wrong owner, absent refused 60x.
+No economy numbers changed, no Firebase, public untouched.
