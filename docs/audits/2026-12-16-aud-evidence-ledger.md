@@ -3602,3 +3602,13 @@ Now every entertainment line names the working staff, each
 under 12 words; mosque (no workers) unchanged. Guard v31330
 10 FAIL before, 15/15 after incl. 60 ticks; honest-text 36/36
 and v31316 green. No economy/Firebase/public.
+
+V3.1331 trade/hotel summaries promise only while staffed:
+the grand-market sell bonus and entertainment need a real
+staff (V3.1316/V3.1317), the trade-office discount too, and
+the hotel shelters only with its full staff (V3.1318), yet
+their build-menu summaries promised all of it
+unconditionally. Now each summary names the working staff,
+under 12 words, numbers unchanged. Guard v31331 5 FAIL
+before, 12/12 after incl. 60 ticks; honest-text 36/36.
+No economy/Firebase/public.
