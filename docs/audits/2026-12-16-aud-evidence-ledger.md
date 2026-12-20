@@ -5312,3 +5312,17 @@ v31459/v31458/v31457/v31425/v31423/honest-text/advisor-daily
 green; build green boot stamp V3.1460; manifest 426 files
 digest 45162afb, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1461 loading tip locked clinic named: the smart loading
+tip catalog promises never inapplicable, but build-clinic
+fired for a level-1 kingdom although the clinic unlocks at
+level 2 (AUD-11, same law as V3.1457-60). Snapshot now reads
+the effective level (kingdom or goal-XP, higher wins, forged
+reads 1); level 1 gets «العيادة تفتح في المستوى 2 — كمّل
+أهدافك واصعد», level 2 keeps the build tip. Guard v31461
+7 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31460/v31302/honest-text/advisor-daily green
+(v31301 curated-list pin failure identical in V3.1460 base);
+build green boot stamp V3.1461; manifest 426 files digest
+7a9535f1, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

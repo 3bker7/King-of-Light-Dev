@@ -426,11 +426,14 @@ export interface KingdomSnapshot {
    *  not replaced, and never praised as working. */
   stoppedShop: boolean; stoppedClinic: boolean; stoppedFarm: boolean;
   hasSea: boolean; population: number; satisfaction: number; gold: number; hunger: boolean;
+  /** V3.1461: effective player level (kingdom or goal-XP, higher
+   *  wins) so a tip never promises a level-locked building. */
+  level: number;
 }
 export function readKingdomSnapshot(
   storage: Pick<Storage, 'getItem'> | null = typeof localStorage !== 'undefined' ? localStorage : null,
 ): KingdomSnapshot {
-  const empty: KingdomSnapshot = { hasSave: false, hasShop: false, hasClinic: false, hasFarm: false, stoppedShop: false, stoppedClinic: false, stoppedFarm: false, hasSea: false, population: 0, satisfaction: 0, gold: 0, hunger: false };
+  const empty: KingdomSnapshot = { hasSave: false, hasShop: false, hasClinic: false, hasFarm: false, stoppedShop: false, stoppedClinic: false, stoppedFarm: false, hasSea: false, population: 0, satisfaction: 0, gold: 0, hunger: false, level: 1 };
   if (!storage) return empty;
   try {
     const raw = storage.getItem('noor-alshaab-save-v1');
@@ -448,6 +451,8 @@ export function readKingdomSnapshot(
       if (typeof c.secondThemeId === 'string') into.add(c.secondThemeId);
     }
     const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    const pg = save.personalGoal as Record<string, unknown> | null;
+    const level = Math.max(1, Math.floor(num(save.level)), Math.floor(num(pg?.level)));
     return {
       hasSave: true,
       hasShop: working.has('shop') || working.has('grand_market'),
@@ -459,6 +464,7 @@ export function readKingdomSnapshot(
       hasSea: working.has('sea') || stopped.has('sea'),
       population: num(save.population), satisfaction: num(save.satisfaction),
       gold: num(save.gold), hunger: save.hungerFlag === true,
+      level,
     };
   } catch { return empty; }
 }
@@ -466,7 +472,9 @@ export type TipFamily = 'life' | 'build' | 'economy' | 'rule' | 'world';
 export interface LoadingTip { id: string; family: TipFamily; text: string; when: (k: KingdomSnapshot) => boolean }
 export const LOADING_TIP_CATALOG: LoadingTip[] = [
   { id: 'build-shop', family: 'build', text: 'شعبك ينتظر محلًا لطعامه ولباسه — ابنِه اليوم.', when: (k) => k.hasSave && !k.hasShop && !k.stoppedShop },
-  { id: 'build-clinic', family: 'build', text: 'لا عيادة في مملكتك بعد؛ المصاب ينتظر رحمتك قبل علاجه.', when: (k) => k.hasSave && !k.hasClinic && !k.stoppedClinic },
+  { id: 'build-clinic', family: 'build', text: 'لا عيادة في مملكتك بعد؛ المصاب ينتظر رحمتك قبل علاجه.', when: (k) => k.hasSave && !k.hasClinic && !k.stoppedClinic && k.level >= 2 },
+  // V3.1461: clinic unlocks at level 2 — name it, never promise it.
+  { id: 'clinic-locked', family: 'build', text: 'العيادة تفتح في المستوى 2 — كمّل أهدافك واصعد.', when: (k) => k.hasSave && !k.hasClinic && !k.stoppedClinic && k.level < 2 },
   { id: 'build-farm', family: 'build', text: 'أرضك تنادي من يزرعها — مزرعة واحدة تبدأ بها خزائن القمح.', when: (k) => k.hasSave && !k.hasFarm && !k.stoppedFarm },
   { id: 'reopen-shop', family: 'build', text: 'محلك واقف صيانة — افتحه وشوف المطلوب.', when: (k) => k.hasSave && !k.hasShop && k.stoppedShop },
   { id: 'reopen-clinic', family: 'build', text: 'عيادتك واقفة صيانة — افتحها وشوف المطلوب.', when: (k) => k.hasSave && !k.hasClinic && k.stoppedClinic },
