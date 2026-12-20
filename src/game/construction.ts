@@ -371,7 +371,7 @@ export function evaluateIstisnaEligibility(
   // exact pool's silver remainder lives in salarySystem.unpaidSilver.
   const arrearsSilver =
     Math.max(0, Math.floor(state.arrears)) * 100 +
-    Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0)));
+    Math.min(99.5, Math.max(0, Math.round((state.salarySystem?.unpaidSilver ?? 0) * 2) / 2));
   if (arrearsSilver > 0) {
     // V3.989: crown arrears are one aggregate pool settling with
     // payroll — there is no manual arrears payment to order.

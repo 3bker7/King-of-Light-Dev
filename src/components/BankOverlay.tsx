@@ -593,8 +593,8 @@ export function BankOverlay({
                   const arrearsAmount =
                     Math.max(0, Math.floor(state.arrears)) +
                     Math.min(
-                      99,
-                      Math.max(0, Math.floor(state.salarySystem.unpaidSilver ?? 0))
+                      99.5,
+                      Math.max(0, Math.round((state.salarySystem.unpaidSilver ?? 0) * 2) / 2)
                     ) / 100;
                   const pledgeCube =
                     ist.pledgedCubeId != null

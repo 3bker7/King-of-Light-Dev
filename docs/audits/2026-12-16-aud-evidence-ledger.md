@@ -6124,3 +6124,11 @@ green after incl. 60 ticks; v31523/honest-text/advisor-daily
 green (11/11 files); build green boot stamp V3.1524; manifest
 426 files digest 76098363, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1525 istisna arrears half silver: clean-record gate and bank
+face floored arrears silver, so 0.5 silver arrears passed as a
+clean record and mixed arrears hid the half. Both now keep the
+half, forged clamped at 99.5. Guard v31525 5 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31524/v31501/
+honest-text/advisor-daily green. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
