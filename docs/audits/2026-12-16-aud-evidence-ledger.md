@@ -4515,3 +4515,18 @@ v31319, v31400, v31361 and v31362 green (13/13 files);
 build green boot stamp V3.1401; manifest regenerated,
 candidate rules 8d6a81fc excluded. No economy/Firebase/
 public. AUD 0/24.
+
+V3.1402 population deceased cemetery advice: the deceased
+stat carried no advice and the summary stayed calm
+(«الناس ساكنة وبتشتغل») even with unburied dead and no
+cemetery space, though the advisor names the cemetery step
+itself (V3.1300/V3.1306). The stat and summary now name
+the real cure and route to it: pay the stopped cemetery
+(either half, even beside a full working one) or build
+one; space waiting for burial and nobody unburied stay
+silent. Guard v31402 12 defect FAIL before (plus
+version/list), 25/25 after incl. 60 ticks; honest-text,
+advisor-daily, v31300, v31306, v31373, v31400 and v31401
+green (17/17 files); build green boot stamp V3.1402;
+manifest regenerated, candidate rules 8d6a81fc excluded.
+No economy/Firebase/public. AUD 0/24.

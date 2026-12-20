@@ -1403,6 +1403,37 @@ export function populationDashboard(state: GameState): PopulationDashboard {
     ? undefined
     : schoolCubes[0];
   const unschooled = schoolAge > 0 && !workingSchool;
+  // V3.1402: unburied dead with no cemetery space are named
+  // by the advisor itself (V3.1300: a stopped cemetery is
+  // opened, not replaced; V3.1306: even beside a full
+  // working one) — the deceased stat carried no advice and
+  // the summary stayed calm. Same reading as the advisor:
+  // queued graves beyond 30 per standing plot lack space;
+  // space waiting for the burial pass is not a defect.
+  const graves = state.cemetery?.graves ?? [];
+  const unburied = graves.filter((g) => g.cubeId === null).length;
+  const standingCemeteryIds = new Set(
+    state.cubes
+      .filter(
+        (c) =>
+          c.owner === 'player' && !c.degraded &&
+          (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
+      )
+      .map((c) => c.id)
+  );
+  const buriedStanding = graves.filter(
+    (g) => g.cubeId !== null && standingCemeteryIds.has(g.cubeId)
+  ).length;
+  const cemeteryLacksSpace =
+    unburied > standingCemeteryIds.size * 30 - buriedStanding;
+  const stoppedCemetery = cemeteryLacksSpace
+    ? state.cubes.find(
+        (c) =>
+          c.owner === 'player' && c.degraded &&
+          (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
+      )
+    : undefined;
+  const unburiedNeedsCemetery = unburied > 0 && cemeteryLacksSpace;
 
   const stats: PopulationStat[] = [
     { id: 'total', labelAr: 'كل السكان', value: citizens.length },
@@ -1424,7 +1455,13 @@ export function populationDashboard(state: GameState): PopulationDashboard {
     { id: 'pensioners', labelAr: 'كبار السن', value: pensioners },
     // V3.330: retained records only (last MAX_ETERNAL_RECORD_ENTRIES),
     // never every death since founding.
-    { id: 'deceased', labelAr: 'المتوفون المحفوظون', value: deceased },
+    {
+      id: 'deceased',
+      labelAr: 'المتوفون المحفوظون',
+      value: deceased,
+      adviceAr: unburiedNeedsCemetery ? (stoppedCemetery ? 'المقبرة واقفة صيانة — ادفعها عشان تستقبل الدفن.' : 'فيه متوفون بلا قبر — ابنِ مقبرة تليق بهم.') : undefined,
+      fix: unburiedNeedsCemetery ? (stoppedCemetery ? { kind: 'cube', cubeId: stoppedCemetery.id } : { kind: 'build', themeId: 'cemetery' }) : undefined,
+    },
     {
       id: 'homeless',
       labelAr: 'بلا سكن',
@@ -1475,7 +1512,11 @@ export function populationDashboard(state: GameState): PopulationDashboard {
               : stoppedClinic
                 ? `فيه ${sick} مريض — العيادة واقفة صيانة، ادفعها.`
                 : `فيه ${sick} مريض — ابنِ عيادة عشان يتعالجوا.`
-          : unschooled
+          : unburiedNeedsCemetery
+            ? stoppedCemetery
+              ? `فيه ${unburied} متوفى بلا قبر — المقبرة واقفة صيانة، ادفعها.`
+              : `فيه ${unburied} متوفى بلا قبر — ابنِ مقبرة.`
+            : unschooled
             ? stoppedSchool
               ? `فيه ${schoolAge} طفل — المدرسة واقفة صيانة، ادفعها.`
               : teacherlessSchool
