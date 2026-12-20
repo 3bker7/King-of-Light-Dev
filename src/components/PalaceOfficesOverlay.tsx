@@ -1421,7 +1421,7 @@ export function PalaceOfficesOverlay({
                         )}
                       </div>
                       <span className="font-extrabold text-[#8A5F12] shrink-0 tabular-nums-latin">
-                        {c.wealth} ذهب
+                        {row.wealthAr}
                       </span>
                     </div>
                   );

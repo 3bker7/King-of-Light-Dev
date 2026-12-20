@@ -6425,3 +6425,15 @@ green (inheritance-test 194/195, its 1 failure identical on
 V3.1548 base); build green boot stamp V3.1549; manifest 426 files
 digest a0c3a3a1, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1550 people house purse silver: a citizen's silver purse
+settles in half-silver steps to 99.5 beside whole-gold wealth and
+his card names both, but the People's House row named whole gold
+alone — 0 gold + 99.5 silver read «0 ذهب», hiding his whole purse.
+Row now carries wealthAr naming gold and silver through the exact
+formatter, forged purse clamped at 99.5; whole wealth unchanged.
+Guard v31550 7 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31549/honest-text/advisor-daily green (11/11
+files); build green boot stamp V3.1550; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

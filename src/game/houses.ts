@@ -36,6 +36,7 @@ import {
   maxAdditionalUnits, remainingCapacity, signedCapacityAr, storageUsage,
   type OwnerSeat, type StockMap, type StorageFacility, type StorageGood,
 } from './storageDistribution';
+import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import type {
@@ -146,6 +147,8 @@ export interface PeopleRow {
   statusAr: string;
   /** Explicit ownership — never implied by working somewhere. */
   ownershipAr: string;
+  /** V3.1550: wealth with its silver purse, never whole gold alone. */
+  wealthAr: string;
   ownedThemes: ThemeId[];
 }
 
@@ -209,7 +212,11 @@ export function peopleHouseView(
         : registeredIds.has(citizen.id) && citizen.employerId != null
           ? 'لا يملك مشروعًا — شغله واقف عند مالك خاص'
           : 'لا يملك مشروعًا خاصًا';
-    return { citizen, age, statusAr, ownershipAr, ownedThemes };
+    const wealthAr = formatGoldAmountAr(
+      Math.max(0, Math.floor(citizen.wealth ?? 0))
+      + Math.min(99.5, Math.max(0,
+        Math.round((citizen.wageSilver ?? 0) * 2) / 2)) / 100);
+    return { citizen, age, statusAr, ownershipAr, wealthAr, ownedThemes };
   });
   const filtered = rowsAll.filter((row) => {
     if (query && !normalizeArabic(row.citizen.name).includes(query)) return false;
