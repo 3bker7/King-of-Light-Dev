@@ -4545,3 +4545,15 @@ defect FAIL before (plus version/list), green after incl.
 v31402 green (13/13 files); build green boot stamp
 V3.1403; manifest regenerated, candidate rules 8d6a81fc
 excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1404 advisor village/province place action: the monthly
+joined-village and formed-province lines and the daily
+joined-village line named the place with no action, while
+the defected-village line already focuses its center
+(V3.1382). All three now focus the village/province center
+cube (daily jv.id is the joined cube itself). Guard v31404
+3 defect FAIL before (plus version/list), 15/15 after incl.
+60 ticks; honest-text, advisor-daily, v31382 and v31403
+green (12/12 files); build green boot stamp V3.1404;
+manifest regenerated, candidate rules 8d6a81fc excluded.
+No economy/Firebase/public. AUD 0/24.

@@ -2799,7 +2799,9 @@ export function computeAdvisorBriefing(
       pushUniqueLine({
         severity: 'positive',
         textAr: `انضمت قرية جديدة — ${title} كبرت`,
-        action: { type: 'none' },
+        // V3.1404: a line naming the village takes the player
+        // to its place, like the defected line below (V3.1382).
+        action: { type: 'focus_cube', cubeId: ev.centerCubeId },
       });
     } else if (ev.kind === 'village_defected') {
       const title = resolveProvinceTitle(ev.centerCubeId);
@@ -2815,7 +2817,8 @@ export function computeAdvisorBriefing(
       pushUniqueLine({
         severity: 'info',
         textAr: `تشكلت ولاية جديدة: ${title}`,
-        action: { type: 'none' },
+        // V3.1404: same place law as the joined/defected lines.
+        action: { type: 'focus_cube', cubeId: ev.centerCubeId },
       });
     }
   }
@@ -3536,7 +3539,10 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     events.push({
       severity: 'positive',
       textAr: `انضمت قرية ${jv.name} إلى مملكتك`,
-      action: { type: 'none' },
+      // V3.1404: jv.id is the joined village's own cube
+      // (gameState joinedVillagesThisTick) — take the player
+      // to the place the line names.
+      action: { type: 'focus_cube', cubeId: jv.id },
     });
   }
 
