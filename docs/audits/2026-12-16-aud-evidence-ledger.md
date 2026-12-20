@@ -5983,3 +5983,16 @@ green (12/12 files); build green boot stamp V3.1512; manifest
 426 files digest 1c70a34f, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1513 satisfaction-cause arrears silver: advisor
+satisfaction-cause line built a partial state without the
+arrears silver remainder, so silver-only arrears (99 silver)
+never named themselves as the cause and mixed arrears scored
+by whole gold only, while panel and penalty read exact pool.
+Cause line now carries remainder; monthly/daily pass it.
+Guard v31513 4 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31512/honest-text/advisor-daily/v3296
+green (12/12 files); v31059 failure identical to V3.1512
+base; build green boot stamp V3.1513; manifest 426 files
+digest 002727ec, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

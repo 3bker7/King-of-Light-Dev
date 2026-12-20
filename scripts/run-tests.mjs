@@ -653,6 +653,7 @@ export const CURATED = [
   'tests/v31510-justice-arrears-silver-test.ts',
   'tests/v31511-satisfaction-arrears-silver-test.ts',
   'tests/v31512-poverty-arrears-silver-test.ts',
+  'tests/v31513-satisfaction-cause-arrears-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -802,6 +802,8 @@ export function satisfactionCauseLine(input: {
   citizens: Citizen[];
   totalMonths: number;
   arrears: number;
+  /** Silver remainder of the arrears pool (0–99). Absent ⇒ 0. */
+  arrearsSilver?: number;
   population: number;
   hungerFlag?: boolean;
   constructionIstisna?: ConstructionIstisna;
@@ -814,6 +816,10 @@ export function satisfactionCauseLine(input: {
     citizens: input.citizens,
     totalMonths: input.totalMonths,
     arrears: input.arrears,
+    // V3.1513: exact arrears pool — the silver remainder reaches
+    // the reasons, so silver-only arrears name themselves here
+    // exactly as on the satisfaction panel (V3.1502).
+    salarySystem: { unpaidSilver: input.arrearsSilver } as never,
     population: input.population,
     hungerFlag: Boolean(input.hungerFlag),
     constructionIstisna: input.constructionIstisna as ConstructionIstisna,
@@ -2796,6 +2802,7 @@ export function computeAdvisorBriefing(
     citizens: input.citizens,
     totalMonths: input.totalMonths,
     arrears: input.arrears,
+    arrearsSilver: input.arrearsSilver,
     population: input.population,
     hungerFlag: input.hungerFlag,
     constructionIstisna: input.constructionIstisna,
@@ -4315,6 +4322,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     citizens: input.citizens,
     totalMonths: input.totalMonths,
     arrears: input.arrears,
+    arrearsSilver: input.arrearsSilver,
     population: input.population,
     hungerFlag: input.hungerFlag,
     constructionIstisna: input.constructionIstisna,
