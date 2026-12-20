@@ -760,6 +760,7 @@ export const CURATED = [
   'tests/v31617-market-badge-bank-tile-silver-test.ts',
   'tests/v31618-citizen-card-purse-silver-test.ts',
   'tests/v31619-estate-header-pool-silver-test.ts',
+  'tests/v31620-bankview-palace-bank-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

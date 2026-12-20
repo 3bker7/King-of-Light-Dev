@@ -7347,3 +7347,18 @@ inheritance-test 194/195 identical to V3.1618 base. One-minute
 simulation sound (93,088 ticks, satisfaction 91, gold 1573
 bounded). Build green boot stamp V3.1619; manifest 426 files,
 candidate rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1620 bankview palace/bank silver (2026-12-20)
+The bank request/source/repayment view at the top of BankOverlay
+added palace and People's Bank silver raw: forged 9000 silver
+named «109 ذهب» (+90 invented gold), NaN silver hid 19 gold as
+«0 فضة», negative silver named «-31 ذهب». Both lines now use
+treasuryExactGold like their sibling wallet faces (forged
+clamped 99.5, NaN/negative zero) under 12 words. No gate or
+frozen-economy number changed, display only. Guard v31620 9
+defect FAIL before (plus version/list), 16/16 green after incl.
+60 ticks; honest-text, v31619, advisor-daily green (11/11
+files). One-minute simulation sound (93,350 ticks, satisfaction
+91, gold 1573 bounded). Build green boot stamp V3.1620;
+manifest 426 files digest 5f787fa0, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

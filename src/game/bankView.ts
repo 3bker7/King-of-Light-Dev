@@ -23,7 +23,12 @@ import {
   ISTISNA_SELF_CONTRIBUTION_PERCENT,
   ISTISNA_TERM_MONTHS,
 } from './constants';
-import { formatGoldAmountAr, formatSilverAr, roundToCopperStep } from './silver';
+import {
+  formatGoldAmountAr,
+  formatSilverAr,
+  roundToCopperStep,
+  treasuryExactGold,
+} from './silver';
 import type { GameState } from './types';
 
 // ── V3.332 bank request/source/repayment honesty ───────────────────
@@ -142,12 +147,12 @@ export function bankRequestSourceRepaymentView(
     `ثقة قصر الشعب ${trust}٪`,
     `المدة ${LOAN_TERMS.join(' أو ')} شهر`,
     'الرهن أرض ومبنى مع بعض',
-    `ذهب قصر الشعب ${formatGoldAmountAr(Math.max(0, state.palaceOfPeople.gold) + (state.palaceOfPeople.silver ?? 0) / 100)}`,
+    `ذهب قصر الشعب ${formatGoldAmountAr(treasuryExactGold(state.palaceOfPeople.gold, state.palaceOfPeople.silver))}`,
     'القرض من القصر، مش البنك',
     'مش بنك الشعب ومش ذهب من العدم',
     'ذهب القصر أقل؟ يترفض أو يتقلّل',
     `احتياطي بنك الشعب ${BANK_RESERVE_FLOOR} ذهب`,
-    `ذهب بنك الشعب ${formatGoldAmountAr(Math.max(0, state.peoplesBank.gold) + (state.peoplesBank.silver ?? 0) / 100)}`,
+    `ذهب بنك الشعب ${formatGoldAmountAr(treasuryExactGold(state.peoplesBank.gold, state.peoplesBank.silver))}`,
     'السداد أصل بس، من غير زيادة',
     ...(loan ? [`القسط القادم ${loanNextDue} ذهب`] : []),
     'يُخصم شهريًا من الخزينة',
