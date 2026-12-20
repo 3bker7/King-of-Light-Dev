@@ -1,5 +1,5 @@
 import { tutorialStepById } from './tutorial';
-import { citizensHiredCountAr, familiesHousedCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, workersPaidCountAr } from './countNounAr';
+import { citizensHiredCountAr, familiesHousedCountAr, monthsCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, workersPaidCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -6551,7 +6551,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             month: state.totalMonths,
             kind: 'loan_taken',
             labelAr: `قرض حسن من قصر الشعب (${newLoan.principal} ذهب)`,
-            projectedAr: `فلوس في الإيد +${newLoan.principal} ذهب، يُردّ أصله فقط ${newLoan.repayable} ذهب على\n${newLoan.termMonths} أشهر بلا أي زيادة`,
+            projectedAr: `فلوس في الإيد +${newLoan.principal} ذهب، يُردّ أصله فقط ${newLoan.repayable} ذهب على\n${monthsCountAr(newLoan.termMonths)} بلا أي زيادة`,
             projectedValue: newLoan.principal,
           })
         : res.state.decrees;
@@ -6561,7 +6561,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(res.state.toasts, [
           // V3.399: bank successes name amount/plot, never merge.
           createToast(newLoan
-            ? `تم استلام القرض الحسن ${newLoan.principal} ذهب من قصر الشعب\n— يُردّ أصله على ${newLoan.termMonths} أشهر بلا زيادة`
+            ? `تم استلام القرض الحسن ${newLoan.principal} ذهب من قصر الشعب\n— يُردّ أصله على ${monthsCountAr(newLoan.termMonths)} بلا زيادة`
             : 'تم استلام القرض الحسن من قصر الشعب بنجاح', 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('trade'),

@@ -9494,3 +9494,14 @@ V3.1765 base. One-minute simulation sound (92,648 ticks,
 gold 1574, population 16). Build green boot stamp V3.1766;
 manifest 427 files digest 7baa93df, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1767 loan term months counted noun: loan decree projection
+and success toast printed a fixed counted noun («على 12 أشهر»);
+now monthsCountAr («3 أشهر», «6 أشهر», «12 شهر»). Guard v31767
+fail-before (3 defect fails + version/list) then green incl.
+60 ticks; v31766, v3399, v3846, honest-text, advisor-daily
+green (14/14 files); v3231 fail identical on V3.1766 base.
+One-minute simulation sound (88,521 ticks, gold 656,
+population 16). Build green boot stamp V3.1767; manifest 427
+files digest b57eec97, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
