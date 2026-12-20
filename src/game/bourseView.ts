@@ -148,3 +148,24 @@ export function boursePriceDealSourceView(
     isWorldBourse,
   };
 }
+
+// ── V3.1474 buy batch limit honesty ───────────────────────────────
+// The buy row is +1 / +10 / max (TRADE_BATCH_QUANTITIES). When
+// gold+silver affords only 1-9 units, +10 sits disabled with no
+// explanation: the zero-buy line covers maxBuy<=0 and the storage
+// line covers storageRoom<affordableBuy, but the money-limited
+// partial case said nothing. Name the real affordable count then;
+// stay silent when +10 is reachable, when nothing is affordable
+// (already explained), and when storage is the limiter (the
+// storage line already speaks). A money/storage tie still speaks,
+// because the storage line needs storageRoom<affordableBuy.
+export function bourseBuyBatchLimitLineAr(
+  maxBuy: number,
+  affordableBuy: number,
+  storageRoom: number
+): string | null {
+  const batch = Math.max(...TRADE_BATCH_QUANTITIES);
+  if (maxBuy <= 0 || maxBuy >= batch) return null;
+  if (affordableBuy > storageRoom) return null;
+  return `ذهبك وفضتك يكفيان ${maxBuy} وحدة بس دلوقتي`;
+}

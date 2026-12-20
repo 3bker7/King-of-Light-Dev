@@ -5480,3 +5480,15 @@ advisor-daily green (13/13 files); build green boot stamp
 V3.1473; manifest 426 files digest b791bb0b, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1474 bourse buy batch limit line: the buy row is +1/+10/max,
+but when gold+silver afforded only 1-9 units +10 sat disabled
+with no explanation (zero-buy and storage-full already spoke).
+The card now names the real affordable count in that case, and
+stays silent when +10 is reachable or storage is the limiter.
+Guard v31474 2 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31473/v31472/v31471/v31470/honest-text/
+advisor-daily green (14/14 files); build green boot stamp
+V3.1474; manifest 426 files digest b42afca6, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

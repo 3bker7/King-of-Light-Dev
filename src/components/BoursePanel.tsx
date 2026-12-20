@@ -33,7 +33,10 @@ import { deriveStorageFacilities, type OwnerSeat } from '../game/storageDistribu
 import { RemedyText } from './RemedyText';
 import { SHARED_BOURSE_CLOSED_AR } from '../net/auditSecurity';
 import { playerLevelFromState } from '../game/personalGoals';
-import { boursePriceDealSourceView } from '../game/bourseView';
+import {
+  bourseBuyBatchLimitLineAr,
+  boursePriceDealSourceView,
+} from '../game/bourseView';
 import { formatGoldAmountAr } from '../game/silver';
 import { neighbourKingdomLineAr } from '../game/worldDemand';
 
@@ -616,6 +619,12 @@ export function BoursePanel({
                   مكان التخزين الفاضي يكفي {storageRoom} وحدة بس دلوقتي
                 </p>
               )}
+              {!developerMarketBlocked &&
+                bourseBuyBatchLimitLineAr(maxBuy, affordableBuy, storageRoom) && (
+                  <p className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
+                    {bourseBuyBatchLimitLineAr(maxBuy, affordableBuy, storageRoom)}
+                  </p>
+                )}
               {!developerMarketBlocked && !canSellAny && (
                 <p className="text-xs font-bold text-[#8A5F12]">
                   {maxSell <= 0
