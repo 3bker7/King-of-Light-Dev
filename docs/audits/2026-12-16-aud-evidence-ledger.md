@@ -8340,3 +8340,19 @@ v31284, v3931 green (13/13 files). One-minute simulation sound
 (92,505 ticks, gold 1286, population 13). Build green boot
 stamp V3.1684; manifest 426 files digest 02012332, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1685 advisor card count units named (2026-12-20)
+Advisor definition-card counts printed bare («الظاهر 2»,
+«المحذوف لانتهاء سببه: 1», «لسه ما اتفتحش: 1», «أسطر بزر
+طريق: 1», «طريقها مقفول بمستواك: 1», «البرقيات 4 · جديدة
+1», «فتحت طريقها 1 · مغلقة 1») with no unit, while neighbouring
+lines name «سطر» and «يوم». Every count now names its unit
+(سطر/تقريرًا/سطرًا/طريقًا/برقية), every line under 12 words.
+Display only, no frozen-economy number changed. Guard v31685
+7 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31684, honest-text, advisor-daily green (11/12
+files, v3331 failure identical to the V3.1684 base).
+One-minute simulation sound (93,081 ticks, gold 1286,
+population 13). Build green boot stamp V3.1685; manifest 426
+files digest fcbaf814, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

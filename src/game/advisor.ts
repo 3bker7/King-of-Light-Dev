@@ -2371,8 +2371,8 @@ export function advisorDiagnosisRouteFixView(
     ...(state.advisorBriefing
       ? [
           `التقرير الشهري لشهر ${state.advisorBriefing.month}.`,
-          `المحفوظ ${stored.length} سطر · الظاهر ${shown.length}.`,
-          `المحذوف لانتهاء سببه: ${stored.length - shown.length}.`,
+          `المحفوظ ${stored.length} سطر · الظاهر ${shown.length} سطر.`,
+          `المحذوف لانتهاء سببه: ${stored.length - shown.length} سطر.`,
           'مش كشف لحظي لكل مشكلة.',
           'أحداث تقرير اليوم التاريخية ثابتة.',
         ]
@@ -2383,11 +2383,11 @@ export function advisorDiagnosisRouteFixView(
         ]),
     `تقرير اليوم المحفوظ: ${daily.length} يوم.`,
     'المحفوظ آخر 7 أيام بس.',
-    `لسه ما اتفتحش: ${countUnreadDailyBriefings(daily)}.`,
+    `لسه ما اتفتحش: ${countUnreadDailyBriefings(daily)} تقريرًا.`,
     'اليوم غير المحفوظ يُركّب من سجلاته.',
     'ومش بيتحفظ بعدها.',
-    `أسطر بزر طريق: ${routeButtons}.`,
-    `طريقها مقفول بمستواك: ${lockedRoutes}.`,
+    `أسطر بزر طريق: ${routeButtons} سطرًا.`,
+    `طريقها مقفول بمستواك: ${lockedRoutes} طريقًا.`,
     'القفل يُسمّى سببه ومستوى فتحه.',
     'الزر يوديك لمكان الطريق.',
     'أو يجهّز المبنى في إيدك.',
@@ -2396,8 +2396,8 @@ export function advisorDiagnosisRouteFixView(
     'ولا يشغّل حد ولا يصلح السبب.',
     'البناء والدفع بخطواتك بعد الوصول.',
     'مفيش ضمان خطوة تحل الكل.',
-    `البرقيات ${faxes.length} · جديدة ${countUnreadFaxes(faxes)}.`,
-    `فتحت طريقها ${faxRouteOpened} · مغلقة ${faxDismissed}.`,
+    `البرقيات ${faxes.length} برقية · جديدة ${countUnreadFaxes(faxes)} برقية.`,
+    `فتحت طريقها ${faxRouteOpened} برقية · مغلقة ${faxDismissed} برقية.`,
     '«فتحت طريقها» مش معناها اتحلّت.',
     '«اتحلّت» من حال المملكة دلوقتي.',
   ];
