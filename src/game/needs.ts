@@ -1039,7 +1039,7 @@ export function citizenFoodNeedVarietyEffectView(
       `تغطيته ${citizenCoverage} من حاجته`,
       `درجة غذاؤه دلوقتي ${citizenFoodScore} من 100`,
       ...(citizenHealthDrag < 0
-        ? ['صحته تحت 30', 'الدرجة ناقصة 10 بسببها']
+        ? ['صحته تحت 30 من 100', 'الدرجة ناقصة 10 نقطة بسببها']
         : []),
       'الدرجة من مخزون واصل',
       'مش وجبة مسجلة أكلها بنفسه',

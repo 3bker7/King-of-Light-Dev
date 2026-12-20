@@ -7921,3 +7921,18 @@ One-minute simulation sound (93,084 ticks, gold 648,
 population 16). Build green boot stamp V3.1658; manifest 426
 files, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1659 health scale named (2026-12-20)
+Citizen health is a 0..100 scale (rollBellStat/clampStat bound it
+0..100; citizen card prints score/100; food-need face names
+«درجة غذاؤه … من 100» and «+N نقطة في الدرجة»), but the drive
+rest line printed the bare health number and the food-need
+health-drag lines printed «صحته تحت 30» / «الدرجة ناقصة 10»
+with no scale or points. All now name «من 100» / «نقطة», every
+line under 12 words. Display only, no frozen-economy number
+changed. Guard v31659 4 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31658, honest-text, advisor-daily
+green (11/11 files). One-minute simulation sound (85,849 ticks,
+gold 656, population 18). Build green boot stamp V3.1659;
+manifest 426 files digest b5921510, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
