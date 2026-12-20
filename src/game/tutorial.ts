@@ -51,7 +51,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'chain-build', chapter: 2, titleAr: 'سلاسل البناء',
     textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز وصل المخزون.' },
   { id: 'staff-service', chapter: 2, titleAr: 'الخدمة بطاقمها',
-    textAr: 'عيادة بلا طبيب ومدرسة بلا معلم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school'], practiceHintAr: 'العيادة أو المدرسة محتاجة طاقم شغال.' },
+    textAr: 'عيادة ومدرسة ومسرح بلا طاقم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'theater', 'cafe', 'restaurant', 'cemetery'], practiceHintAr: 'شغّل خدمة بطاقمها أو ابنِ مقبرة.' },
   { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
     textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3, practiceFlag: 'satisfaction-opened', practiceHintAr: 'اضغط رضا الناس الأول وشوف السبب.' },
   { id: 'goals-claim', chapter: 2, titleAr: 'جوائز الأهداف',
@@ -152,6 +152,10 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1426: cemetery/entertainment obstacles teach staff-service,
+// so its practice also accepts a standing cemetery and a staffed
+// theater/cafe/restaurant — building what the advisor asked for
+// must finish the step it taught.
 // V3.1425: services-faith practice also accepts a standing
 // mosque — the mosque obstacle maps here, so building the mosque
 // the advisor asked for must finish the step it taught.

@@ -4840,3 +4840,18 @@ advisor-daily green (14/14 files, two stale pins updated);
 build green boot stamp V3.1425; manifest 426 files, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed.
 No Firebase/public. AUD 0/24.
+
+V3.1426 tutorial cemetery/entertainment practice: cemetery and
+entertainment obstacles taught staff-service, whose text named
+only clinic/school and practice accepted only staffed
+clinic/school, so building the cemetery or theater the advisor
+asked for never finished the step. Text now names theater,
+practice also accepts standing cemetery (either half, own,
+non-degraded) and staffed theater/cafe/restaurant, hint names
+crew service or cemetery build, under 12 words. Guard v31426
+6 defect FAIL before (plus version/list), 20/20 after incl.
+60 ticks; v31425/v31424/v31423/v31422/v31418/honest-text/
+advisor-daily green (15/15 files, one stale pin updated);
+build green boot stamp V3.1426; manifest 426 files, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.
