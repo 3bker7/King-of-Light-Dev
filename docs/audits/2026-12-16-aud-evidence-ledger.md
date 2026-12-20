@@ -7538,3 +7538,17 @@ sound (93,000 ticks, gold 1573, population 16). Build green
 boot stamp V3.1633; manifest 426 files digest c52138b7,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1634 investment blocker currency named (2026-12-20)
+Citizen-investment approval blockers left whole-gold amounts
+bare: «احتياطي {reserve} من ماله» and «مساهمته {self} أقل
+من 65٪ ({required})؛ ينقصه {shortfall}», while the same
+file and privateLand name reserve/self/required «ذهب». All
+four amounts now name ذهب under 12 words; display only, no
+frozen-economy number changed. Guard v31634 4 defect FAIL
+before (plus version/list), 9/9 green after incl. 60 ticks;
+v31633, v31632, honest-text, advisor-daily green. One-minute
+simulation sound (92,570 ticks, gold 1573, population 16).
+Build green boot stamp V3.1634; manifest 426 files digest
+d8120b9c, candidate rules 8d6a81fc excluded. No Firebase/
+public. AUD 0/24.

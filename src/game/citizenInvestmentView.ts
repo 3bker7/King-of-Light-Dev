@@ -274,12 +274,12 @@ function requestView(
   } else {
     if (reserveShortfallGold > 0) {
       approvalBlockersAr.push(
-        `احتياطي ${reserveGold} من ماله؛ ينقصه ${reserveShortfallGold} ذهب`
+        `احتياطي ${reserveGold} ذهب من ماله؛ ينقصه ${reserveShortfallGold} ذهب`
       );
     }
     if (selfShortfallGold > 0) {
       approvalBlockersAr.push(
-        `مساهمته ${selfForAssetGold} أقل من 65٪ (${requiredSelfForAssetGold})؛ ينقصه ${selfShortfallGold}`
+        `مساهمته ${selfForAssetGold} ذهب أقل من 65٪ (${requiredSelfForAssetGold} ذهب)؛ ينقصه ${selfShortfallGold} ذهب`
       );
     }
     if (state.cubes.some(
