@@ -7639,7 +7639,7 @@ v31640 5 FAIL before (3 defect + version/list), green after
 incl. 60 ticks; v31639, honest-text, advisor-daily green.
 One-minute simulation sound (96,710 ticks, gold 1570,
 population 16). Build green boot stamp V3.1640; manifest 426
-files, candidate rules 8d6a81fc excluded. No Firebase/public.
+files digest e3dbd261, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
 
 ## V3.1641 istisna margin currency named (2026-12-20)
@@ -7919,7 +7919,7 @@ before (plus version/list), green after incl. 60 ticks;
 v31657, honest-text, advisor-daily green (11/11 files).
 One-minute simulation sound (93,084 ticks, gold 648,
 population 16). Build green boot stamp V3.1658; manifest 426
-files, candidate rules 8d6a81fc excluded. No Firebase/public.
+files digest e3dbd261, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
 
 ## V3.1659 health scale named (2026-12-20)
@@ -8118,3 +8118,21 @@ identical to the V3.1669 base. One-minute simulation sound
 (93,539 ticks, gold 648, population 16). Build green boot
 stamp V3.1670; manifest 426 files digest 73e52c37, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1671 mosque count units named (2026-12-20)
+Mosque panel counts printed bare with no unit: kingdom mosques,
+standing/maintenance mosques, per-mosque and total capacity,
+selected/completed worshippers (kingdom and here), buffed
+citizens and last-prayer attendance all ended in naked numbers,
+while the lines beside them name «نقطة» / «دقيقة» / «ظاهرًا»
+and the advisor names the same capacity as worshippers; the
+inspector's last-prayer twin was bare too. All now name
+«مسجدًا» / «مصليًا» / «مواطنًا», every line under 12 words.
+Display only, no frozen-economy number changed. Guard v31671
+8 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31670, honest-text, advisor-daily green (11/11
+files); v3335 three failures identical to the V3.1670 base.
+One-minute simulation sound (92,610 ticks, gold 648,
+population 16). Build green boot stamp V3.1671; manifest 426
+files digest e3dbd261, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

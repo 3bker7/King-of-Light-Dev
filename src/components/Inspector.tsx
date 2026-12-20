@@ -788,7 +788,7 @@ function SlotCard({
               {lastPrayer ? (
                 <span className="tabular-nums-latin">
                   آخر صلاة مسجلة في المملكة: {PRAYER_NAMES_AR[lastPrayer.key]}{' '}
-                  في اليوم {lastPrayer.day} — كملها {lastPrayer.attendance}،
+                  في اليوم {lastPrayer.day} — كملها {lastPrayer.attendance} مواطنًا،
                   وده رقم المملكة مش المسجد ده لوحده
                 </span>
               ) : (

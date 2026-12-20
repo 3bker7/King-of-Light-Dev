@@ -143,8 +143,8 @@ export function mosquePrayerSatisfactionExistenceView(
       : null;
 
   const linesAr: string[] = [
-    `مساجد المملكة: ${mosqueCubes}.`,
-    `قائم ${standingMosques} · واقف صيانة ${degradedMosques}.`,
+    `مساجد المملكة: ${mosqueCubes} مسجدًا.`,
+    `قائم ${standingMosques} مسجدًا · واقف صيانة ${degradedMosques} مسجدًا.`,
     degraded ? 'المسجد ده واقف صيانة.' : 'المسجد ده قائم.',
     ...(degraded
       ? ['لا نقاط وجود ولا مصلين.', 'لحد ما تتدفع الصيانة.']
@@ -177,13 +177,13 @@ export function mosquePrayerSatisfactionExistenceView(
     'مش في مخيم الوصول.',
     'مرحلته شغل أو مساء.',
     'الأحرص أولًا، وبعده الأقرب لبيته.',
-    `السعة ${MOSQUE_CAPACITY_PER_BUILDING} لكل مسجد قائم.`,
-    `السعة كلها دلوقتي ${capacity}.`,
+    `السعة ${MOSQUE_CAPACITY_PER_BUILDING} مصليًا لكل مسجد قائم.`,
+    `السعة كلها دلوقتي ${capacity} مصليًا.`,
     ...(session
       ? [
           `الصلاة الجارية: ${session.nameAr}.`,
-          `اتختار ${activeSelected} · كمل ${activeCompleted}.`,
-          `للمسجد ده: ${activeSelectedHere} · كمل ${activeCompletedHere}.`,
+          `اتختار ${activeSelected} مواطنًا · كمل ${activeCompleted} مواطنًا.`,
+          `للمسجد ده: ${activeSelectedHere} مواطنًا · كمل ${activeCompletedHere} مواطنًا.`,
         ]
       : ['مفيش صلاة جارية دلوقتي.']),
     'المختار مش معناه حضر.',
@@ -197,12 +197,12 @@ export function mosquePrayerSatisfactionExistenceView(
     `إنتاج الشغل لحد +${Math.round(PRAYER_EFFICIENCY_BONUS * 100)}٪.`,
     'بنسبة العمال أصحاب النشاط.',
     'مش زيادة ثابتة لكل المملكة.',
-    `عندهم النشاط دلوقتي ${buffedCitizens}.`,
+    `عندهم النشاط دلوقتي ${buffedCitizens} مواطنًا.`,
     'الحضور ما بيزودش رضا مباشرة.',
     ...(last
       ? [
           `آخر صلاة: ${PRAYER_NAMES_AR[last.key]}.`,
-          `اليوم ${last.day} · كملها ${last.attendance}.`,
+          `اليوم ${last.day} · كملها ${last.attendance} مواطنًا.`,
           'ده رقم المملكة كلها.',
           'مش حضور المسجد ده لوحده.',
         ]
