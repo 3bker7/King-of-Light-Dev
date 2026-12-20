@@ -8003,3 +8003,18 @@ to V3.1662 base. One-minute simulation sound (75,348 ticks,
 gold 668, population 18). Build green boot stamp V3.1663;
 manifest 426 files digest 90d9411b, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1664 investment count units named (2026-12-20)
+Citizen-investment counts printed bare with no unit: inspector
+crew «الطاقم 3», financing summary pending requests / waiting
+projects / built projects / active contracts / private plots
+and cap, and settled/written-off contracts all ended in naked
+numbers, while the gold lines beside them name «ذهب». All now
+name «عاملًا» / «طلبًا» / «مشروعًا» / «عقدًا» / «أرضًا», every
+line under 12 words. Display only, no frozen-economy number
+changed. Guard v31664 5 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31663, honest-text, advisor-daily
+green (11/11 files). One-minute simulation sound (95,337 ticks,
+gold 1688, population 16). Build green boot stamp V3.1664;
+manifest 426 files digest 454fe437, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

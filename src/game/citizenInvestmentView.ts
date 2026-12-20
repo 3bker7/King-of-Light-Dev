@@ -119,7 +119,9 @@ export function investmentRequestInspectorLinesAr(input: {
     `معاه دلوقتي ${treasuryTextAr(input.purseGold, input.purseSilver)}`,
     `الأرض والمشروع ${land + project} ذهب`,
     `الأرض ${land} ذهب + المشروع ${project} ذهب`,
-    `الطاقم ${clean(input.crewNeeded)}`,
+    // V3.1664: crew count names its workers, like the gold
+    // lines above name «ذهب».
+    `الطاقم ${clean(input.crewNeeded)} عاملًا`,
   ];
 }
 
@@ -471,9 +473,11 @@ export function citizenInvestmentFinancingProjectContractView(
   ).length;
 
   const linesAr = [
-    `طلبات معلقة ${requests.length}، مستنية بناء ${waitingBuildProjects}`,
-    `مشاريع مبنية ${builtPrivateProjects}، عقود قائمة ${active.length}`,
-    `أراضٍ خاصة ${privatePlots} من سقف ${privatePlotCap}`,
+    // V3.1664: summary counts name their unit, like the gold
+    // lines below name «ذهب».
+    `طلبات معلقة ${requests.length} طلبًا، مستنية بناء ${waitingBuildProjects} مشروعًا`,
+    `مشاريع مبنية ${builtPrivateProjects} مشروعًا، عقود قائمة ${active.length} عقدًا`,
+    `أراضٍ خاصة ${privatePlots} أرضًا من سقف ${privatePlotCap} أرضًا`,
     'المؤسس يدفع 65٪ على الأقل بعد احتياطيه',
     'التمويل يغطي عجز الأرض والمشروع بس',
     'الاحتياطي ما بيتموّلش، من مال المؤسس',
@@ -503,7 +507,7 @@ export function citizenInvestmentFinancingProjectContractView(
     'الاستصناع يلغي هامشه؛ الأصل بس',
     'القرض الحسن أصله يفضل مستحقًا',
     `اتدفع ${activePaidGold} ذهب، الباقي ${activeOutstandingGold} ذهب`,
-    `تأجيلات ${activeDeferredMonths} شهر، خلصت ${settledContracts}، مشطوبة ${writtenOffContracts}`,
+    `تأجيلات ${activeDeferredMonths} شهر، خلصت ${settledContracts} عقدًا، مشطوبة ${writtenOffContracts} عقدًا`,
     'مش ضمان إن المشروع يتبني أو يربح',
     'الأرقام لحظة القبول، ممكن تتغير',
   ];
