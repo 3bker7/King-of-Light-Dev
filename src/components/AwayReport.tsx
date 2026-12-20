@@ -115,7 +115,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               <span>
                 {typeof report.absence?.arrearsDeltaSilver === 'number'
                   ? `متأخرات رواتب مجمعة زادت وانت غايب: ${formatSilverAr(report.absence.arrearsDeltaSilver)}`
-                  : `رواتب متجمعة لسه ما اتدفعتش وانت غايب: ${report.arrearsAdded} ذهب`}
+                  : `رواتب متجمعة لسه ما اتدفعتش وانت غايب: ${formatGoldAmountAr(report.arrearsAdded)}`}
               </span>
             </div>
           )}

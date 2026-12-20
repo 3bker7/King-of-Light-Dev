@@ -9680,3 +9680,13 @@ One-minute simulation sound (96,423 ticks, gold 1569,
 population 16). Build green boot stamp V3.1780; manifest
 427 files digest 890f457e, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1781 away arrears exact money: legacy away arrears faces
+printed raw fractional gold («2.5 ذهب») in AwayReport and
+the absence money line; now formatGoldAmountAr («2 ذهب و50
+فضة», «50 فضة»). Guard v31781 fail-before (6 defect fails +
+version/list) then green incl. 60 ticks; v31780, v31642,
+v31682, v31691, honest-text, advisor-daily green (15/15).
+One-minute simulation sound (92,634 ticks, gold 1573,
+population 16). Build green boot stamp V3.1781; manifest
+427 files digest d3e95699, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

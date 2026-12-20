@@ -161,7 +161,7 @@ export function absenceTimeShieldSettlementView(
               ? `\nصافي متأخرات الرواتب المجمعة نقص ${formatSilverAr(-absence.arrearsDeltaSilver)} (اتسدد من القديم).`
               : '\nصافي متأخرات الرواتب المجمعة ما اتغيرش.'
           : report.arrearsAdded > 0
-            ? `\nمتأخرات رواتب مجمعة زادت ${report.arrearsAdded} ذهب.`
+            ? `\nمتأخرات رواتب مجمعة زادت ${formatGoldAmountAr(report.arrearsAdded)}.`
             : ''
       }${
         typeof absence.privateWagePaidSilver === 'number'
