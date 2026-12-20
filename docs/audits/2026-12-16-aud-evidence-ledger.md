@@ -5792,3 +5792,16 @@ ticks; v31488/v31487/honest-text/advisor-daily green (12/12
 files); build green boot stamp V3.1497; manifest 426 files,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1498 advisor treasury silver denomination: bank-fax advice
+(seize-resolved and net-worth data) and monthly/daily
+full-treasury lines printed whole gold only, so 99 silver in the
+treasury purse vanished from the player's own treasury face. All
+five faces now name gold and silver via formatGoldAmountAr; two
+lines shortened to stay under 12 words; v3986 pin updated; no
+logic/threshold/number change. Guard v31498 5 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31497/v3986/honest-text/advisor-daily green (12/12 files); build
+green boot stamp V3.1498; manifest 426 files digest b5e66e3e,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

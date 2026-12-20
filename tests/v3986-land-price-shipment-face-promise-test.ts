@@ -57,7 +57,7 @@ const advisor = readFileSync('src/game/advisor.ts', 'utf8');
 check('advisor does not promise cheaper expansion now',
   !advisor.includes('أرخص الآن'));
 check('advisor declares land price by distance, not time',
-  advisor.includes('سعر الأرض بالمسافة، مش بيغلى بالوقت'));
+  advisor.includes('سعر الأرض بالمسافة، مش بالوقت'));
 
 // Shipment: in-transit goods are not destination stock.
 const whCube = fresh.cubes[0];

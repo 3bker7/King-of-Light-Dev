@@ -1960,7 +1960,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       if (kind === 'seize') {
         if (bankCubes.length === 0) {
           return {
-            dataAr: `أراضي بنك الشعب حالياً: 0 · خزينة المملكة: ${state.gold} ذهب`,
+            dataAr: `أراضي بنك الشعب: 0 · خزينة المملكة: ${formatGoldAmountAr(state.gold + (state.treasurySilver ?? 0) / 100)}`,
             recommendationAr: 'انتهت الحاجة — تم استرداد الأراضي المحجوزة',
             action: { type: 'none' },
             resolved: true,
@@ -1987,7 +1987,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       }
 
       // People's Bank netWorth warning fax
-      const dataAr = `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} · وخزينتك ${state.gold} ذهب`;
+      const dataAr = `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} · وخزينتك ${formatGoldAmountAr(state.gold + (state.treasurySilver ?? 0) / 100)}`;
       // V3.737: the warning fax fires above 3x (bank.ts); it
       // resolves at the same 3x — resolving only at 2x kept it
       // presented as a current «تجاوزت 3 أضعاف» warning at 2.30x
@@ -2756,8 +2756,8 @@ export function computeAdvisorBriefing(
       severity: 'positive',
       textAr:
         input.gold > 8000
-          ? `خزينتك ${input.gold} ذهب — استثمرها قبل الغلاء.`
-          : `الخزينة ممتلئة (${input.gold}) — سعر الأرض بالمسافة، مش بيغلى بالوقت`,
+          ? `خزينتك ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)} — استثمرها قبل الغلاء.`
+          : `الخزينة ممتلئة (${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)}) سعر الأرض بالمسافة، مش بالوقت`,
       action: { type: 'none' },
     });
   }
@@ -4244,7 +4244,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.gold > 3000 && !activeLoan) {
     guidance.push({
       severity: 'positive',
-      textAr: `الخزينة ممتلئة (${input.gold}) — سعر الأرض بالمسافة، مش بيغلى بالوقت`,
+      textAr: `الخزينة ممتلئة (${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)}) سعر الأرض بالمسافة، مش بالوقت`,
       action: { type: 'none' },
     });
   }
