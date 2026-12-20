@@ -5381,3 +5381,15 @@ v31464/v31458/v31457/honest-text/advisor-daily green (13/13
 files); build green boot stamp V3.1465; manifest 426 files
 digest ceb9b632, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1466 satisfaction effective level: daily-life lock read
+kingdom level only, so a kingdom-1 / XP-2 king who can
+already build the cafe was told «المقهى والمسجد يفتح في
+المستوى 2» and routed to the advisor (AUD-11, same law as
+V3.1457-65). Lock now reads playerLevelFromState (higher of
+kingdom/XP); both-1 stays locked, either-2 builds cafe.
+Guard v31466 2 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31465/v31459/honest-text/advisor-daily
+green (12/12 files); build green boot stamp V3.1466;
+manifest 426 files, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

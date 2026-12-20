@@ -216,7 +216,7 @@ export function satisfactionReasons(
   state: Pick<
     GameState,
     | 'needs' | 'cubes' | 'citizens' | 'totalMonths' | 'arrears'
-    | 'population' | 'hungerFlag' | 'constructionIstisna'
+    | 'population' | 'hungerFlag' | 'constructionIstisna' | 'personalGoal'
   > & { chains?: GameState['chains']; level?: number }
 ): SatisfactionReason[] {
   const reasons: SatisfactionReason[] = [];
@@ -613,8 +613,13 @@ export function satisfactionReasons(
   // level 1 the generic cure named locked places and the
   // press armed a locked cafe. Name the opening level and
   // route to the advisor (goals path) instead (AUD-11).
+  // V3.1466: effective level (higher of kingdom/XP) — a
+  // kingdom-1 / XP-2 king can already build the cafe, so
+  // reading kingdom level alone called it locked.
   const entertainmentLocked =
-    (state.level ?? 2) < THEMES.cafe.unlockLevel &&
+    playerLevelFromState({
+      level: state.level ?? 2, personalGoal: state.personalGoal,
+    }) < THEMES.cafe.unlockLevel &&
     !stoppedMosque && !showIdleVenue && !idleShopMarket &&
     !emptyVenue && !venue.operating && !venue.stopped;
   reasons.push({
