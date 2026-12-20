@@ -10023,3 +10023,15 @@ to V3.1808 base). One-minute simulation sound (91,361
 ticks, gold 1333, pop 17). Build green boot stamp
 V3.1809; manifest 427 files digest 2c66315e, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1810 embassy headings counted noun: panel headings printed
+counts bare («طلبات سفارة واردة (2)», «السفارات القائمة (3)»,
+«طلبات مرسلة بانتظار موافقة المضيف (11)»). Now via
+requestsCountAr and existing embassiesCountAr («2 طلبان»,
+«3 سفارات», «11 طلبًا»). Guard v31810 fail-before (6 defect
+fails + version/list) then 20/20 green incl. 60 ticks;
+v31809, v3302, honest-text, advisor-daily green. One-minute
+simulation sound (93,073 ticks, gold 1329, pop 17). Build
+green boot stamp V3.1810; manifest 427 files digest
+1526db1c, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

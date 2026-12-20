@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { monthsCountAr } from '../game/countNounAr';
+import { embassiesCountAr, monthsCountAr, requestsCountAr } from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import type { EmbassyPlotMarker } from '../game/types';
 import {
@@ -233,7 +233,7 @@ export function EmbassyOverlay({
           {incomingPending.length > 0 && (
             <div className="space-y-2">
               <h3 className="font-extrabold text-[#2B2118]">
-                طلبات سفارة واردة ({incomingPending.length})
+                طلبات سفارة واردة ({requestsCountAr(incomingPending.length)})
               </h3>
               {incomingPending.map((ag) => {
                 const acceptGate = checkEmbassyAcceptance(
@@ -298,7 +298,7 @@ export function EmbassyOverlay({
           {/* Active & Suspended embassies */}
           <div className="space-y-2">
             <h3 className="font-extrabold text-[#2B2118]">
-              السفارات القائمة ({liveAgreements.length})
+              السفارات القائمة ({embassiesCountAr(liveAgreements.length)})
             </h3>
             {liveAgreements.length === 0 ? (
               <p className="text-[#6F5C43] py-2">
@@ -407,7 +407,7 @@ export function EmbassyOverlay({
           {outgoingPending.length > 0 && (
             <div className="space-y-1.5">
               <h3 className="font-extrabold text-[#2B2118]">
-                طلبات مرسلة بانتظار موافقة المضيف ({outgoingPending.length})
+                طلبات مرسلة بانتظار موافقة المضيف ({requestsCountAr(outgoingPending.length)})
               </h3>
               {outgoingPending.map((ag) => (
                 <div
