@@ -117,7 +117,9 @@ export function boursePriceDealSourceView(
     `اليوم: اشتريت ${boughtToday} · بعت ${soldToday}.`,
     `الإيصالات: ${book?.totalDeals ?? 0} صفقة.`,
     `مجموعها ${book?.totalQty ?? 0} وحدة.`,
-    `و${book?.totalSilver ?? 0} فضة مسجلة.`,
+    // V3.1561: receipt totals accumulate exact half-silver deal
+    // prices past one gold — name gold and silver, not raw silver.
+    `و${formatSilverAr(book?.totalSilver ?? 0)} مسجلة.`,
     'مفيش رسم صفقة دلوقتي.',
     ...(isWorldBourse
       ? [
