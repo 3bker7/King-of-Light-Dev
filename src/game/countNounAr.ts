@@ -168,6 +168,16 @@ export const faxesCountAr = (n: number): string =>
 export const daysCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DAY_COUNT_FORMS_AR)}`;
 
+export const REAL_DAY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'يوم حقيقي', two: 'يومان حقيقيان',
+  few: 'أيام حقيقية', many: 'يوم حقيقي',
+};
+
+/** «2 يومان حقيقيان» / «3 أيام حقيقية» — real-day count with
+ *  adjective agreement (market listing expiry). */
+export const realDaysCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, REAL_DAY_COUNT_FORMS_AR)}`;
+
 export const FAMILY_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'أسرة', two: 'أسرتان', few: 'أسر', many: 'أسرة',
 };

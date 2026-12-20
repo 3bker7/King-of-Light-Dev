@@ -9867,3 +9867,15 @@ this slice). One-minute simulation sound (94,082 ticks,
 gold 1329, population 17). Build green boot stamp V3.1796;
 manifest 427 files digest 7715eaad, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1797 market listing real-days counted noun: my-listings
+expiry line printed a fixed singular for every remaining
+real-day count («متبقي 2 يوم حقيقي», «متبقي 3 يوم حقيقي»).
+Now via new realDaysCountAr with adjective agreement
+(«2 يومان حقيقيان», «3 أيام حقيقية», «30 يوم حقيقي») on the
+my-listings face. Guard v31797 fail-before (helper missing +
+fixed form in source) then green incl. 60 ticks; v31796,
+honest-text, advisor-daily green (12/12). One-minute
+simulation sound (89,245 ticks, gold 1333, population 17).
+Build green boot stamp V3.1797; manifest 427 files digest
+d07c2844, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

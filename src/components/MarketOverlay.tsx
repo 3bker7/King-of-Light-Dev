@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { TRADED_RESOURCES } from '../game/constants';
-import { unitsCountAr } from '../game/countNounAr';
+import { realDaysCountAr, unitsCountAr } from '../game/countNounAr';
 import { formatSilverAr, purseValueSilver } from '../game/silver';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
@@ -647,7 +647,7 @@ export function MarketOverlay({
                               {formatSilverAr(l.unitPriceSilver)}
                             </div>
                             <div className="text-xs text-[#6F5C43] tabular-nums-latin">
-                              متبقي {daysLeft} يوم حقيقي
+                              متبقي {realDaysCountAr(daysLeft)}
                               {l.embassyOnly ? ' · للحلفاء فقط' : ''}
                             </div>
                           </div>

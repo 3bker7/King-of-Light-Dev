@@ -1,6 +1,6 @@
 {
- "version": "V3.1796",
- "digest": "7715eaadfd035f20818d279388f90f0da9192b57100efbb33995e9fed1a024c5",
+ "version": "V3.1797",
+ "digest": "d07c28442931b2ac19801d032cb4c06610974fe957b4f0a38154d51cd42e066f",
  "files": [
   {
    "path": "index.html",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "c886da8bfae0ef5841d84f0b48f848b3d13799520fe73f951cf01c9a4157bdea"
+   "sha256": "a322720a9da189a8480bd165556df81d0053f89f211b280445b936878a68e564"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "b92facedfef3fb7bc797fe4a4edfd4ec2b8f045e4a97f4fe82fb5a8d041261fc"
+   "sha256": "ae0bf2f97c1b2d5f1f7cfab09b6fe99e87f3f5a6024c208fb6a8ebdf803140c9"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "57e11a90d2e16239c169f0c3dcfeaee9c3434d724b5e5e7df98bd6515bea676c"
+   "sha256": "7f8302588ac0631ab0da9186c3f52b69f8734f7b5cec982ca618666418e581ee"
   },
   {
    "path": "src/game/visas.ts",
