@@ -699,28 +699,28 @@ export function BankOverlay({
                       </div>
                       <div className="flex items-center justify-between bg-[#F7EED8] rounded-lg px-2 py-1.5">
                         <span>الربح المتفق عليه:</span>
-                        <span className="tabular-nums-latin text-[#2B2118] font-black">{ist.margin} ذهب</span>
+                        <span className="tabular-nums-latin text-[#2B2118] font-black">{formatGoldAmountAr(ist.margin)}</span>
                       </div>
                       <div className="flex items-center justify-between bg-[#F7EED8] rounded-lg px-2 py-1.5">
                         <span>الثمن كله:</span>
-                        <span className="tabular-nums-latin text-[#2B2118] font-black">{ist.repayable} ذهب</span>
+                        <span className="tabular-nums-latin text-[#2B2118] font-black">{formatGoldAmountAr(ist.repayable)}</span>
                       </div>
                       <div className="flex items-center justify-between bg-[#F7EED8] rounded-lg px-2 py-1.5">
                         <span>اتدفع:</span>
-                        <span className="tabular-nums-latin text-[#2B2118] font-black">{ist.paidSoFar} ذهب</span>
+                        <span className="tabular-nums-latin text-[#2B2118] font-black">{formatGoldAmountAr(ist.paidSoFar)}</span>
                       </div>
                       <div className="flex items-center justify-between bg-[#F7EED8] rounded-lg px-2 py-1.5">
                         <span>الباقي:</span>
-                        <span className="tabular-nums-latin text-[#2B2118] font-black">{owed} ذهب</span>
+                        <span className="tabular-nums-latin text-[#2B2118] font-black">{formatGoldAmountAr(owed)}</span>
                       </div>
                       <div className="flex items-center justify-between bg-[#F7EED8] rounded-lg px-2 py-1.5">
                         <span>القسط القادم:</span>
-                        <span className="tabular-nums-latin text-[#2B2118] font-black">{nextDue} ذهب</span>
+                        <span className="tabular-nums-latin text-[#2B2118] font-black">{formatGoldAmountAr(nextDue)}</span>
                       </div>
                     </div>
                     {ist.deferredDue > 0 && (
                       <p className="text-xs font-bold text-[#8A5F12] leading-relaxed">
-                        أقساط مؤجلة {ist.deferredDue} ذهب — الثمن ما يزيدش
+                        أقساط مؤجلة {formatGoldAmountAr(ist.deferredDue)} — الثمن ما يزيدش
                         مهما طال التأجيل.
                       </p>
                     )}
@@ -735,7 +735,7 @@ export function BankOverlay({
                       onClick={onRepayIstisnaFull}
                       className="w-full min-h-11 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold text-xs transition-colors"
                     >
-                      ادفع الكل دلوقتي ({owed} ذهب)
+                      ادفع الكل دلوقتي ({formatGoldAmountAr(owed)})
                     </button>
                     {state.gold < owed && (
                       <p className="text-xs font-bold text-[#8E2A1F] text-center">

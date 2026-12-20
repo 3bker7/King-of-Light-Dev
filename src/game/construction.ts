@@ -381,7 +381,7 @@ export function evaluateIstisnaEligibility(
     );
   }
   if (m.deferredDue > 0) {
-    return blocked('overdue', `عليك قسط استصناع متأخر ${Math.floor(m.deferredDue)} ذهب لم يُسدَّد — سوِّه أولًا`);
+    return blocked('overdue', `عليك قسط استصناع متأخر ${formatGoldAmountAr(m.deferredDue)}\nلم يُسدَّد — سوِّه أولًا`);
   }
   // Condition 4 — real need or a productive asset (land is not a building).
   if (args.themeId === null) {
@@ -1001,7 +1001,7 @@ export function processIstisnaMonth(
     id: `fax-istisna-${input.totalMonths}-${missedCount}`,
     month: input.totalMonths,
     office: 'bank',
-    textAr: `قسط تعذّر (${missedCount}/${ISTISNA_FREEZE_MISSES}): تأجّل ${m.deferredDue} بلا زيادة.`,
+    textAr: `قسط تعذّر (${missedCount}/${ISTISNA_FREEZE_MISSES}): تأجّل ${formatGoldAmountAr(m.deferredDue)} بلا زيادة.`,
     status: 'unread',
   });
   if (freezes) {

@@ -6989,3 +6989,15 @@ advisor-daily green. Build green boot stamp V3.1594;
 manifest 426 files, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1595 istisna contract name: contract-card margin/repayable/
+paid/owed/next-due/deferred and pay-all button named fractional
+gold bare («18.75 ذهب»); overdue eligibility floored it
+(«متأخر 18 ذهب»); missed-installment fax named it with no
+currency. All now name gold/silver through formatGoldAmountAr;
+overdue line split under 12 words. Guard v31595 15 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31594/honest-text/advisor-daily green (4/4 files). Build green
+boot stamp V3.1595; manifest 426 files digest 8b44512b,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
