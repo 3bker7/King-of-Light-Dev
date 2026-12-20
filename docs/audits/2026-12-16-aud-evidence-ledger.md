@@ -4152,3 +4152,16 @@ advisor-daily, v31364, v31366 and v31371 green; build green
 boot stamp V3.1372; manifest 424 files digest 0a3a3b27,
 candidate rules 8d6a81fc excluded. No economy/Firebase/public.
 AUD 0/24.
+
+V3.1373 advisor summaries stopped cemetery: the advisor first
+step opens a maintenance-stopped cemetery first (V3.1300), but
+both summaries' unburied lines still said «ابنِ مقبرة» and
+armed a new cemetery beside one. They now name it —
+«المقبرة واقفة صيانة، ادفعها» — and focus it, in either
+slot; no cemetery keeps the build line and action, a standing
+cemetery with space stays quiet. Guard v31373 12 defect FAIL
+before (plus version/list), 23/23 after incl. 60 ticks;
+honest-text 36/36, advisor-daily 83/83, v31300, v31306 and
+v31372 green; build green boot stamp V3.1373; manifest 424
+files digest 9f25f9c6, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.

@@ -2733,13 +2733,20 @@ export function computeAdvisorBriefing(
       ? advisorUnburiedCount(input.graves)
       : (input.lastMonthStats.unburiedGraves ?? 0);
     if (unburied > 10 && cemeteryLacksSpace(input.cubes, input.graves ?? Array.from({ length: unburied }, () => ({ cubeId: null })))) {
+      // V3.1373: a stopped cemetery is opened, not replaced
+      // (first-step law V3.1300) — name it and focus it instead
+      // of arming a new cemetery beside one.
+      const stoppedCemetery = advisorCemeteryState(input.cubes).idleCubeId;
       lines.push({
         severity: 'high',
-        textAr:
-          unburied > 30
+        textAr: stoppedCemetery !== null
+          ? `${unburied} قبرًا بلا دفن — المقبرة واقفة صيانة، ادفعها.`
+          : unburied > 30
             ? `${unburied} قبرًا بلا دفن — ابنِ مقبرة.`
             : `${unburied} قبراً بلا دفن — ابنِ مقبرة تليق بموتى المملكة`,
-        action: { type: 'arm_theme', themeId: 'cemetery' },
+        action: stoppedCemetery !== null
+          ? { type: 'focus_cube', cubeId: stoppedCemetery }
+          : { type: 'arm_theme', themeId: 'cemetery' },
       });
     }
   }
@@ -3629,13 +3636,18 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       : (input.lastMonthStats.unburiedGraves ?? 0);
     if (unburied > 10) {
       if (cemeteryLacksSpace(input.cubes, input.graves ?? Array.from({ length: unburied }, () => ({ cubeId: null })))) {
+        // V3.1373: same stopped-cemetery law as the monthly line.
+        const stoppedCemetery = advisorCemeteryState(input.cubes).idleCubeId;
         missing.push({
           severity: 'high',
-          textAr:
-            unburied > 30
+          textAr: stoppedCemetery !== null
+            ? `${unburied} قبرًا بلا دفن — المقبرة واقفة صيانة، ادفعها.`
+            : unburied > 30
               ? `${unburied} قبرًا بلا دفن — ابنِ مقبرة.`
               : `${unburied} قبراً بلا دفن حالياً — ابنِ مقبرة تليق بموتى المملكة`,
-          action: { type: 'arm_theme', themeId: 'cemetery' },
+          action: stoppedCemetery !== null
+            ? { type: 'focus_cube', cubeId: stoppedCemetery }
+            : { type: 'arm_theme', themeId: 'cemetery' },
         });
       }
     }
