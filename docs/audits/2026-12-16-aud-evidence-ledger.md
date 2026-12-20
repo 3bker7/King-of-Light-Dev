@@ -8276,3 +8276,19 @@ One-minute simulation sound (96,144 ticks, gold 1282,
 population 13). Build green boot stamp V3.1680; manifest 426
 files digest 0822d377, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1681 land count units named (2026-12-20)
+Land ownership counts printed bare («منهم 12 ملكك», «جواهم 0
+ملكية خاصة», «132 محايدة», «0 عند بنك الشعب») and the
+village-join progress/reputation dropped their day/100 scale,
+while neighbouring lines name «أرض» / «يوم». All now name their
+unit/scale («12 قطعة ملكك», «132 قطعة محايدة», «تقدمها دلوقتي
+0 يوم من 2 يوم», «سمعتك 55 من 100»), every line under 12
+words. Display only, no frozen-economy number changed. Guard
+v31681 7 defect FAIL before (plus version/list), 12/12 green
+after incl. 60 ticks; v31680, honest-text, advisor-daily,
+v3847 green; v3336 four failures identical to the V3.1680
+base. One-minute simulation sound (92,678 ticks, gold 1286,
+population 13). Build green boot stamp V3.1681; manifest 426
+files digest c07a5300, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

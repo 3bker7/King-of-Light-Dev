@@ -193,12 +193,12 @@ export function landOwnershipPricePurchaseView(
 
   const linesAr: string[] = [
     buildableAr,
-    `الملك: خريطة المملكة ${GRID_SIZE} ×${GRID_SIZE} = ${state.cubes.length} أرض،\nمنهم ${playerPlots} ملكك (جواهم ${privatePlots} ملكية خاصة لمواطنين) و${neutralPlots}\nمحايدة (جواهم ${villagePlots} قرية مستقلة) و${bankPlots} عند بنك الشعب.\n${ownerAr}`,
+    `الملك: خريطة المملكة ${GRID_SIZE} ×${GRID_SIZE} = ${state.cubes.length} أرض،\nمنهم ${playerPlots} قطعة ملكك، جواهم ${privatePlots} قطعة خاصة\nو${neutralPlots} قطعة محايدة، جواهم ${villagePlots} قرية مستقلة\nو${bankPlots} قطعة عند بنك الشعب.\n${ownerAr}`,
     `السعر: أساسه ${CUBE_PURCHASE_BASE_COST} ذهب، يزيد ${Math.round(CUBE_DISTANCE_PRICE_STEP * 100)}٪ كل خطوة\nبعد عن القصر. بعدها ${distanceToPalace} خطوة.\n${priceAr} حساب مسافة إداري، مش عرض وطلب،\nومفيش بائع مسمى.`,
     purchasable
       ? `الشراء: الأرض دي ملاصقة لأرضك وقابلة للشراء دلوقتي،\nوفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي.\nالشراء المتعدد بحد أقصى ${BULK_BUY_MAX_CUBES} أرض في المرة،\nوبيتسلسل من أرض لأرض، واللي ما ينفعش في دوره\nبيتم تخطيه وبيتسمى بسببه.`
       : ownerKind === 'village'
-        ? `الشراء: القرية ما بتتشريش؛ بتنضم مجانًا لو لاصقت أرضك\nوفضلت سمعتك ${VILLAGE_JOIN_MIN_REPUTATION} أو أكتر لمدة ${VILLAGE_JOIN_REQUIRED_DAYS} يوم —\nتقدمها دلوقتي ${cube?.villageLoyaltyDays ?? 0} من ${VILLAGE_JOIN_REQUIRED_DAYS} وسمعتك ${Math.floor(state.reputation)} — ولو\nشرط وقع العد بيتصفر، وبتنضم ببيتين جاهزين.`
+        ? `الشراء: القرية ما بتتشريش؛ بتنضم مجانًا لو لاصقت أرضك\nوفضلت سمعتك ${VILLAGE_JOIN_MIN_REPUTATION} من 100 أو أكتر\nلمدة ${VILLAGE_JOIN_REQUIRED_DAYS} يوم — تقدمها دلوقتي ${cube?.villageLoyaltyDays ?? 0} يوم من ${VILLAGE_JOIN_REQUIRED_DAYS} يوم\nوسمعتك ${Math.floor(state.reputation)} من 100 — ولو شرط وقع\nالعد بيتصفر، وبتنضم ببيتين جاهزين.`
         : ownerKind === 'bank'
           ? `الشراء: استردادها من بنك الشعب بسعر ${formatGoldAmountAr(bankAskPrice ?? 0)} دلوقتي —\nبينزل من ١٫٢ ضعف\nقيمة الأرض والمبنى (${formatGoldAmountAr(bankCollateralValue ?? 0)})\nلقيمتها خلال 12 شهر، وهي عند البنك من ${bankHeldMonths ?? 0}\nشهر — والاسترداد من ذهب خزنتك بس،\nلا فضة ولا قصر الشعب ولا استصناع.`
           : ownerKind === 'neutral'
