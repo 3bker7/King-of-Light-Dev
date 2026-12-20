@@ -819,6 +819,7 @@ export const CURATED = [
   'tests/v31676-citizen-food-count-units-test.ts',
   'tests/v31677-supply-contract-count-units-test.ts',
   'tests/v31678-inflation-index-points-test.ts',
+  'tests/v31679-warehouse-bourse-count-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

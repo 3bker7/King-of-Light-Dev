@@ -8244,3 +8244,18 @@ four failures identical to the V3.1677 base. One-minute simulation
 sound (93,897 ticks, gold 1286, population 13). Build green boot
 stamp V3.1678; manifest 426 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1679 warehouse/bourse count units named (2026-12-20)
+Warehouse and bourse house quantities printed bare («عيش × 4»,
+«في المخزن: عيش × 5», inbound × 3, shop twin shipment,
+«آخر صفقة: 6×9 فضة», volume/movement demand-supply) while
+neighbouring lines name «وحدة»; the shipment label also sat at
+exactly 12 words. All now name «وحدة», shipment state on its own
+rendered line, every line under 12 words. Display only, no
+frozen-economy number changed. Guard v31679 8 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31678,
+honest-text, advisor-daily, v3299 green; houses-unify and v3337
+failures identical to the V3.1678 base. One-minute simulation
+sound (96,278 ticks, gold 1282, population 13). Build green boot
+stamp V3.1679; manifest 426 files digest a5059cd8, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

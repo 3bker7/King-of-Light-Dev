@@ -120,7 +120,7 @@ function shipmentLine(
     stateAr,
     cancellable,
     cancelAr,
-    labelAr: `${direction === 'in' ? `جاية ${facilityAr === 'المخزن' ? 'للمخزن' : 'للمحل'}` : `طالعة من ${facilityAr}`}: ${nameAr} × ${job.amount}\n${stateAr}`,
+    labelAr: `${direction === 'in' ? `جاية ${facilityAr === 'المخزن' ? 'للمخزن' : 'للمحل'}` : `طالعة من ${facilityAr}`}: ${nameAr} × ${job.amount} وحدة\n${stateAr}`,
   };
 }
 

@@ -471,7 +471,7 @@ export function warehouseShipmentLine(job: WarehouseShipmentInput): WarehouseShi
     transportCostSilver: cost,
     cancellable,
     cancelAr,
-    labelAr: `${job.direction === 'in' ? 'جاية للمخزن' : 'طالعة من المخزن'}: ${nameAr} × ${job.amount} — ${stateAr}`,
+    labelAr: `${job.direction === 'in' ? 'جاية للمخزن' : 'طالعة من المخزن'}: ${nameAr} × ${job.amount} وحدة\n${stateAr}`,
   };
 }
 
@@ -508,13 +508,13 @@ export function warehouseHouseView(args: {
         good: good as StorageGood,
         qty: qty ?? 0,
         inbound: false,
-        labelAr: `في المخزن: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} × ${qty}`,
+        labelAr: `في المخزن: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} × ${qty} وحدة`,
       })),
     ...args.inbound.map((job) => ({
       good: job.resource,
       qty: job.amount,
       inbound: true,
-      labelAr: `في الطريق للمخزن: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} × ${job.amount}${job.phase === 'return_blocked' ? ' (راجعة لحد ما يفضى مكان)' : ''}`,
+      labelAr: `في الطريق للمخزن: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} × ${job.amount} وحدة${job.phase === 'return_blocked' ? ' (راجعة لحد ما يفضى مكان)' : ''}`,
     })),
   ];
   const kingAuth = authorizeStorageUse({ actorOwner: 'treasury', facility: wh, tick: 0 });
@@ -694,12 +694,12 @@ export function bourseHouseView(args: {
     ? `سبب الحركة المسجل: ${args.marketStoryAr}`
     : !recorded
       ? 'لا حركة مسجلة بعد — لا سبب مخترع'
-      : `طلب ${args.dailyBought}، عرض ${args.dailySold}، حجم ${volumeToday} وحدة`;
+      : `طلب ${args.dailyBought} وحدة، عرض ${args.dailySold} وحدة، حجم ${volumeToday} وحدة`;
   return {
     lastDealAr: last
-      ? `آخر صفقة: ${last.qty}×${formatSilverAr(last.unitPriceSilver)}، يوم ${last.day}`
+      ? `آخر صفقة: ${last.qty} وحدة × ${formatSilverAr(last.unitPriceSilver)}، يوم ${last.day}`
       : 'لا صفقة مسجلة بعد لهذه السلعة',
-    volumeAr: `حجم صفقات حقيقية اليوم: ${volumeToday} وحدة (طلب ${args.dailyBought} / عرض ${args.dailySold})`,
+    volumeAr: `حجم صفقات اليوم: ${volumeToday} وحدة (طلب ${args.dailyBought} وحدة، عرض ${args.dailySold} وحدة)`,
     offersQty,
     offersAr: offersQty > 0
       ? `عروض رفوف المحلات: ${offersQty} وحدة${bestAsk !== null ? ` من ${formatSilverAr(bestAsk)}` : ''}`
