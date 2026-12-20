@@ -44,7 +44,7 @@ const view = jobsSkillUnemploymentView(
 const line = (re: RegExp) => view.linesAr.find((l) => re.test(l)) ?? '';
 
 ok('appointed counts working seats only',
-  line(/معيّن/).includes(`معيّن ${workingIds.size} ·`), line(/معيّن/));
+  line(/معيّن/).includes(`معيّن ${workingIds.size} عاملًا ·`), line(/معيّن/));
 ok('crown workers are working seats only',
   view.crownWorkers === workingIds.size && view.privateWorkers === 0,
   `${view.crownWorkers}/${view.privateWorkers} vs ${workingIds.size}/0`);
@@ -62,7 +62,7 @@ const standing = jobsSkillUnemploymentView(
   seated as never, standingCubes as never, seated.length, base.totalMonths);
 ok('standing mill holder counts as appointed',
   (standing.linesAr.find((l) => /معيّن/.test(l)) ?? '')
-    .includes(`معيّن ${workingIds.size + 1} ·`),
+    .includes(`معيّن ${workingIds.size + 1} عاملًا ·`),
   standing.linesAr.find((l) => /معيّن/.test(l)));
 ok('standing mill holder counts as crown worker',
   standing.crownWorkers === workingIds.size + 1, String(standing.crownWorkers));

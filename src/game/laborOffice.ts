@@ -804,21 +804,21 @@ export function jobsSkillUnemploymentView(
   const linesAr = [
     counts.needed === 0
       ? 'مكان العمل: مفيش مقاعد مطلوبة في مباني قائمة دلوقتي.'
-      : `المطلوب ${counts.needed} مقعد · معيّن ${workingIds.size} · الشاغر ${counts.vacant}`,
+      : `المطلوب ${counts.needed} مقعد · معيّن ${workingIds.size} عاملًا · الشاغر ${counts.vacant} مقعدًا`,
     ...(counts.needed === 0
       ? []
       : [
-          `منهم ${crownWorkers} بمنشآت المملكة و${privateWorkers} عند مواطنين.`,
-          `مقاعد التشغيل ${counts.staffedCapacity}: سعة تشغيل مش عدد ناس.`,
+          `منهم ${crownWorkers} عاملًا بمنشآت المملكة و${privateWorkers} عاملًا عند مواطنين.`,
+          `مقاعد التشغيل ${counts.staffedCapacity} مقعدًا: سعة تشغيل مش عدد ناس.`,
         ]),
     'التعيين: مكان واحد لكل مواطن، والطاقم بحد عمال المنشأة.',
     'التوزيع بالدور على المنشآت قبل أي زيادة.',
     'التعيين بيتراجع كل يوم وآخر الشهر.',
     `الاختيار بالكفاءة و${LABOR_WAITING_BONUS_PER_MONTH} نقطة لكل شهر انتظار.`,
     'المهارة المكتسبة بالممارسة مش داخلة في أولوية التعيين.',
-    `سن الشغل ١٨–٦٤: ${counts.workingAge} · بلا مكان: ${unemployed}`,
-    `نسبة التشغيل ${ratePct}٪ · باحثون بسيرة نشطة: ${seekerIds.size}`,
-    ...(seniorSeekers > 0 ? [`من الباحثين ${seniorSeekers} فوق ٦٤.`] : []),
+    `سن الشغل ١٨–٦٤: ${counts.workingAge} مواطنًا · بلا مكان: ${unemployed} مواطنًا`,
+    `نسبة التشغيل ${ratePct}٪ · باحثون بسيرة نشطة: ${seekerIds.size} باحثًا`,
+    ...(seniorSeekers > 0 ? [`من الباحثين ${seniorSeekers} مواطنًا فوق ٦٤ سنة.`] : []),
     ...(longestWaitMonths > 0 ? [`أطول انتظار ${longestWaitMonths} شهر.`] : []),
     'العاطل والباحث مش نفس العدد.',
     'كبير السن ممكن يتعيّن ويتحسب بيشتغل.',
@@ -826,13 +826,13 @@ export function jobsSkillUnemploymentView(
       ? [`فيه ${unemployedWithoutCv} عاطل لسه سيرته مش نشطة.`]
       : []),
     `شهر شغل فعلي في المهنة بيزوّد ${SKILL_LEVEL_PER_MONTH} نقاط.`,
-    `الحد ${SKILL_LEVEL_MAX} بعد ${SKILL_LEVEL_MAX / SKILL_LEVEL_PER_MONTH} شهر؛ السرعة لحد +٥٠٪.`,
+    `الحد ${SKILL_LEVEL_MAX} نقطة بعد ${SKILL_LEVEL_MAX / SKILL_LEVEL_PER_MONTH} شهر؛ السرعة لحد +٥٠٪.`,
     'شهر الممارسة بعد شغله فعلًا، مش عند التعيين.',
     'مهنة جديدة تبدأ من صفر والمهارة القديمة محفوظة.',
-    `ممارسون حاليًا ${skilledWorkers} · بالحد الكامل ${masterWorkers}`,
+    `ممارسون حاليًا ${skilledWorkers} عاملًا · بالحد الكامل ${masterWorkers} عاملًا`,
     'المهارة تسرّع الإنتاج؛ مش ترقية ولا أولوية تعيين.',
     'العامل القاعد ما بيطلعش عشان منتظر أقدم منه.',
-    `الإحلال بفرق ${LABOR_REPLACEMENT_THRESHOLD} نقطة فوق الأضعف والأقدمية (لحد ${LABOR_TENURE_BONUS_MAX}).`,
+    `الإحلال بفرق ${LABOR_REPLACEMENT_THRESHOLD} نقطة فوق الأضعف والأقدمية (لحد ${LABOR_TENURE_BONUS_MAX} نقطة).`,
     'مفيش معاد مضمون لشغل.',
     'مفيش سبب رفض فردي مسجل.',
   ];

@@ -8018,3 +8018,20 @@ green (11/11 files). One-minute simulation sound (95,337 ticks,
 gold 1688, population 16). Build green boot stamp V3.1664;
 manifest 426 files digest 454fe437, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1665 labor count units named (2026-12-20)
+Labor-office counts printed bare with no unit: appointed/vacant,
+crown/private workers, staffed capacity, working-age/unemployed,
+seekers, senior seekers, skilled/master workers and the skill
+and replacement-tenure point caps all ended in naked numbers,
+while the seat line beside them names «مقعد» and the waiting
+bonus names «نقطة». All now name «عاملًا» / «مقعدًا» / «مواطنًا» /
+«باحثًا» / «نقطة», every line under 12 words. Display only, no
+frozen-economy number changed. Guard v31665 8 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31664,
+honest-text, advisor-daily green; v3679/v3315 pins updated to
+the named wording, their remaining failures identical to the
+V3.1664 base. One-minute simulation sound (95,683 ticks, gold
+1688, population 16). Build green boot stamp V3.1665; manifest
+426 files digest f3e9a796, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

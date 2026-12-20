@@ -136,7 +136,7 @@ function citizen(over: Partial<Citizen>): Citizen {
     && text.includes('عاطل لسه سيرته مش نشطة'),
     'unemployment versus seeker limits declared');
   ok(text.includes('شهر شغل فعلي في المهنة بيزوّد 4 نقاط')
-    && text.includes('الحد 100 بعد 25 شهر')
+    && text.includes('الحد 100 نقطة بعد 25 شهر')
     && text.includes('مهنة جديدة تبدأ من صفر والمهارة القديمة محفوظة')
     && text.includes('مش ترقية ولا أولوية تعيين'),
     'skill growth, cap, new-trade and no-promotion declared');
