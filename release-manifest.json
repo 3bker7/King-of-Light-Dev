@@ -1,6 +1,6 @@
 {
- "version": "V3.1803",
- "digest": "c2574f8afe8db2832def5a270e15751b3774441c7e8d59591e18ab809b726077",
+ "version": "V3.1804",
+ "digest": "c8b67509893bfc46b47ca546440361f2f5cad9fb97861e4e8485a31e77bd9ecb",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "de296417bee479d1700ab375d5da4bad37176b319c82124fca4be768366a7346"
+   "sha256": "3db78e835573f4900813a35c91601133b7b2c44386d07473f560033db243e225"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f5ee403eff78d5f013d6039873a1caa9bb0d0a65aa6bb4238ea89fac41117d9f"
+   "sha256": "5377d658a1f8c54605d21c5884958485d41880495b18c3756fbf20d17c14b287"
   },
   {
    "path": "src/game/visas.ts",
@@ -1484,7 +1484,7 @@
   },
   {
    "path": "src/game/wardrobe.ts",
-   "sha256": "30cd4a176bc5e16388af0a8428e51aab09a7032bb54198596e71d0c578add042"
+   "sha256": "559c3d5d53842a97cfb172bc5664af5497563a60d7badafb16320d4dbadf07bc"
   },
   {
    "path": "src/game/warehouseShopView.ts",

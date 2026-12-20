@@ -9945,3 +9945,14 @@ green (12/12 files). One-minute simulation sound
 (92,940 ticks, gold 1329, pop 17). Build green boot stamp
 V3.1803; manifest 427 files digest c2574f8a, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1804 wardrobe closet counted noun: citizen clothing face
+printed the closet size bare («خزانته 2») and a fixed
+worn-out adjective («منها 2 مهتري»). Now via
+outfitSetsCountAr/wornOutOutfitsCountAr («2 طقمان»,
+«3 مهترية»). Guard v31804 fail-before (helper missing +
+bare face in source) then green 28/28 incl. 60 ticks;
+v31803, v3303, v31692, honest-text, advisor-daily green
+(6/6 files). One-minute simulation sound (94,495 ticks,
+gold 1329, pop 17). Build green boot stamp V3.1804;
+manifest 427 files digest c8b67509, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

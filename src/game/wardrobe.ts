@@ -1,4 +1,8 @@
-import { sinceMonthsCountAr } from './countNounAr';
+import {
+  outfitSetsCountAr,
+  sinceMonthsCountAr,
+  wornOutOutfitsCountAr,
+} from './countNounAr';
 import type { Citizen, CitizenWardrobe, ThemeId, WardrobeOutfit, WardrobeShoes } from './types';
 
 /**
@@ -256,7 +260,7 @@ export function citizenClothingView(citizen: Citizen): CitizenClothingView {
   const wearableOutfitCount = ownedOutfitCount - wornOutOutfitCount;
 
   const outfitAr = outfit
-    ? `لابس طقم مشترى · اهتراء ${Math.round(outfit.wear)}%\nيهتري بعد ${sinceMonthsCountAr(monthsUntilWornOut(outfit.wear))} · خزانته ${ownedOutfitCount}${wornOutOutfitCount > 0 ? ` منها ${wornOutOutfitCount} مهتري` : ''}`
+    ? `لابس طقم مشترى · اهتراء ${Math.round(outfit.wear)}%\nيهتري بعد ${sinceMonthsCountAr(monthsUntilWornOut(outfit.wear))} · خزانته ${outfitSetsCountAr(ownedOutfitCount)}${wornOutOutfitCount > 0 ? ` منها ${wornOutOutfitsCountAr(wornOutOutfitCount)}` : ''}`
     : wearableOutfitCount > 0
       ? 'مش لابس مشترى، وخزانته فيها صالح\nهيلبسه شهريًا قبل أي شراء'
       : ownedOutfitCount > 0
