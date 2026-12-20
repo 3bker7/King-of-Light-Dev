@@ -4227,3 +4227,13 @@ advisor-daily, v31375, v31376 and v31377 green; build green
 boot stamp V3.1378; manifest 424 files digest 0cc9bbd6,
 candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1379 advisor arrears action: the monthly and daily arrears
+lines were critical but carried no action, while the advisor
+first step opens the bank for the same unpaid wages (V3.1297).
+Both summaries now open the bank; zero arrears stays quiet.
+Guard v31379 3 defect FAIL before (plus version/list), 15/15
+after incl. 60 ticks; honest-text, advisor-daily, v31375,
+v31376, v31377 and v31378 green; build green boot stamp
+V3.1379; manifest 424 files digest 1eb597cc, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.

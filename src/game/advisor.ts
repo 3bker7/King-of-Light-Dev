@@ -2180,9 +2180,11 @@ export function computeAdvisorBriefing(
         input.arrears >= 500
           ? `متأخرات رواتب مجمعة ${input.arrears} ذهب تخفض الرضا شهريًا.`
           // V3.973: wage arrears settle with payroll; there is
-          // no manual payment to order (action is none).
+          // no manual payment to order.
           : `متأخرات رواتب مجمعة ${input.arrears} ذهب — تتسوى مع الرواتب.`,
-      action: { type: 'none' },
+      // V3.1379: critical line, same remedy as the first step
+      // (V3.1297) — open the bank instead of naming it buttonless.
+      action: { type: 'open_bank' },
     });
   }
 
@@ -3720,7 +3722,9 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     guidance.push({
       severity: 'critical',
       textAr: `متأخرات رواتب ${input.arrears} ذهب — تخفض رضا الشعب حتى تُسدَّد\nدي مجمعة، مش دين لكل عامل.`,
-      action: { type: 'none' },
+      // V3.1379: same bank remedy as the monthly line and the
+      // first step (V3.1297).
+      action: { type: 'open_bank' },
     });
   }
   if (activeLoan && activeLoan.missedCount >= 2) {
