@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -4027,7 +4027,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (hiddenPlaces > 0) {
       missing.push({
         severity: 'medium',
-        textAr: `و${hiddenPlaces} أماكن متوقفة أخرى.`,
+        textAr: `و${stoppedPlacesCountAr(hiddenPlaces)}.`,
         action: { type: 'open_kingdom' },
       });
     }

@@ -9854,3 +9854,16 @@ simulation sound (101,193 ticks, gold 1321, population 17).
 Build green boot stamp V3.1795; manifest 427 files digest
 8cad0558, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1796 hidden stopped-places counted noun: advisor daily
+overflow line printed a fixed plural for every hidden count
+(«و1 أماكن متوقفة أخرى», «و2 أماكن», «و11 أماكن»). Now via
+new stoppedPlacesCountAr with adjective agreement («1 مكان
+متوقف آخر», «2 مكانان متوقفان آخران», «11 مكانًا متوقفًا
+آخر») on the daily-briefing missing face. Guard v31796
+fail-before (4 defect fails + version) then green incl. 60
+ticks; v31795, honest-text, advisor-daily green (12/13;
+v3692 exact-old-version pin identical on V3.1795 base, not
+this slice). One-minute simulation sound (94,082 ticks,
+gold 1329, population 17). Build green boot stamp V3.1796;
+manifest 427 files digest 7715eaad, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

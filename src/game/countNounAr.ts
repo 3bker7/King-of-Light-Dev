@@ -555,6 +555,16 @@ export const PLACE_COUNT_FORMS_AR: CountNounFormsAr = {
 export const placesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PLACE_COUNT_FORMS_AR)}`;
 
+export const PLACE_STOPPED_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مكان متوقف آخر', two: 'مكانان متوقفان آخران',
+  few: 'أماكن متوقفة أخرى', many: 'مكانًا متوقفًا آخر',
+};
+
+/** «2 مكانان متوقفان آخران» / «11 مكانًا متوقفًا آخر» — hidden
+ *  stopped-place count with adjective agreement. */
+export const stoppedPlacesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PLACE_STOPPED_COUNT_FORMS_AR)}`;
+
 export const RECORD_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'قيد', two: 'قيدان', few: 'قيود', many: 'قيدًا',
 };
