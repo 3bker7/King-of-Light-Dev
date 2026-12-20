@@ -2256,7 +2256,44 @@ export function computeAdvisorBriefing(
   // actual private intermediaries, open contracts and arrears.
   {
     const audit = auditDependenceNetwork(buildDependenceEdges(input.cubes, input.supplyContracts ?? []));
-    lines.push({ severity: audit.singlePointOfFailure ? 'high' : 'info', textAr: describeDependenceAr(audit), action: { type: 'none' } });
+    // V3.1385: high line, never buttonless — focus the top
+    // owner's own intermediary cube (either half); a contract-
+    // only single point has no cube, so prepare the alternative
+    // shop the line itself names as the remedy.
+    let dependenceAction: AdvisorAction = { type: 'none' };
+    if (audit.singlePointOfFailure) {
+      const intermediary = new Set(['shop', 'grand_market', 'clothing_shop']);
+      const slots = new Map<number, number>();
+      for (const c of input.cubes) {
+        if (c.privateOwnerId == null || c.degraded) continue;
+        for (const theme of [c.themeId, c.secondThemeId]) {
+          if (theme && intermediary.has(theme)) {
+            slots.set(c.privateOwnerId, (slots.get(c.privateOwnerId) ?? 0) + 1);
+          }
+        }
+      }
+      // Same weights the audit itself uses: every edge counts 1
+      // (auditDependenceNetwork clamps each share to at most 1),
+      // so a contract-heavy owner is never mistaken for the
+      // minority shop owner, and vice versa.
+      for (const k of input.supplyContracts ?? []) {
+        if (k.status !== 'promised') continue;
+        const open = Math.max(0, k.quantity - k.deliveredQuantity);
+        if (open > 0) {
+          slots.set(k.counterpartyCitizenId,
+            (slots.get(k.counterpartyCitizenId) ?? 0) + 1);
+        }
+      }
+      const topOwner = [...slots.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+      const topCube = input.cubes.find((c) =>
+        c.privateOwnerId === topOwner && !c.degraded &&
+        ((c.themeId && intermediary.has(c.themeId)) ||
+          (c.secondThemeId && intermediary.has(c.secondThemeId))));
+      dependenceAction = topCube
+        ? { type: 'focus_cube', cubeId: topCube.id }
+        : { type: 'arm_theme', themeId: 'shop' };
+    }
+    lines.push({ severity: audit.singlePointOfFailure ? 'high' : 'info', textAr: describeDependenceAr(audit), action: dependenceAction });
     const justice = judgeJusticeStop({ arrearsGold: input.arrears, seatCaptureShare: seatCaptureShare(input.cubes), informationCaptureShare: 0, classImpoverished: false });
     if (justice.stop) {
       // V3.1383: high line, never buttonless — arrears open the

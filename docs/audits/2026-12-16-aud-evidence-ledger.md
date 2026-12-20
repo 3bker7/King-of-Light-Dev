@@ -4297,3 +4297,16 @@ advisor-daily, v31379, v31381 and v31383 green; build green
 boot stamp V3.1384; manifest 424 files digest 21162cd3,
 candidate rules 8d6a81fc excluded. No economy/Firebase/public.
 AUD 0/24.
+
+V3.1385 advisor dependence action: the monthly dependence line
+was high severity when one beneficial owner held most dependence
+but carried no action. It now focuses the top owner's own
+intermediary cube in either half, with the audit's own edge
+weights so a contract-heavy owner is never mistaken for the
+minority shop owner; a contract-only single point prepares the
+alternative shop the line names. Diverse and empty dependence
+stay info buttonless. Guard v31385 3 defect FAIL before (plus
+version/list), 30/30 after incl. 60 ticks; honest-text,
+advisor-daily, v31383, v31384 and v3123 green; build green boot
+stamp V3.1385; manifest 424 files digest 75ab01ad, candidate
+rules 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
