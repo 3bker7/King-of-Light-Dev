@@ -4557,3 +4557,15 @@ cube (daily jv.id is the joined cube itself). Guard v31404
 green (12/12 files); build green boot stamp V3.1404;
 manifest regenerated, candidate rules 8d6a81fc excluded.
 No economy/Firebase/public. AUD 0/24.
+
+V3.1405 food-cause water root: a monthly food cause saying
+«ابنِ بئرًا» (or naming the stopped well) recorded the
+producer as its root, so the advisor button armed another
+farm instead of the well the words named. The root is now
+the well: arm a well when none stands, focus the stopped
+well when one stands. Guard v31405 4 defect FAIL before
+(plus version/list), 11/11 after incl. 60 ticks; v31369,
+honest-text, advisor-daily and v31404 green (5/5 files);
+build green boot stamp V3.1405; manifest regenerated,
+candidate rules 8d6a81fc excluded. No economy/Firebase/
+public. AUD 0/24.

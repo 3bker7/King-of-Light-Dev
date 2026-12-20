@@ -345,13 +345,13 @@ export function explainFoodShortage(input: {
       return {
         good,
         sentenceAr: `لا ${goodAr}: المخزن فارغ و${PRODUCER_AR[good]} واقف لنقص الماء —\nالبئر واقف صيانة، ادفعها يوصل الماء.`,
-        rootThemeId: producerTheme,
+        rootThemeId: 'well',
       };
     }
     return {
       good,
       sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف لنقص\nالماء — ابنِ بئرًا.`,
-      rootThemeId: producerTheme,
+      rootThemeId: 'well',
     };
   }
   if (shortage) {
