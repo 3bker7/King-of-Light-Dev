@@ -259,24 +259,24 @@ export function citizenClothingPurchaseWearView(
 
   // V3.840: aggregate and shop facts each on their own short line.
   const linesAr = [
-    `المواطنين ${citizens.length}`,
-    `لابسين طقم مشترى ${wearingOutfitCount}`,
-    `لابسين حذاء ${wearingShoesCount}`,
-    `حفاة ${citizens.length - wearingShoesCount}`,
-    `من 15 سنة ${adultCount}`,
-    `محتاجين طقم ${needingOutfitCount}`,
-    `محتاجين حذاء ${needingShoesCount}`,
+    `المواطنين ${citizens.length} مواطنًا`,
+    `لابسين طقم مشترى ${wearingOutfitCount} مواطنًا`,
+    `لابسين حذاء ${wearingShoesCount} مواطنًا`,
+    `حفاة ${citizens.length - wearingShoesCount} مواطنًا`,
+    `من 15 سنة ${adultCount} مواطنًا`,
+    `محتاجين طقم ${needingOutfitCount} مواطنًا`,
+    `محتاجين حذاء ${needingShoesCount} مواطنًا`,
     'المحتاج: بلا صالح لابسه أو بخزانته',
-    `محلات ملابس ${clothingShopCount}`,
-    `مشغّل ببائع للشهر ${sellingShopCount}`,
+    `محلات ملابس ${clothingShopCount} محل`,
+    `مشغّل ببائع للشهر ${sellingShopCount} محل`,
     'مش متدهور، بأرض المملكة',
     'الرف الفاضي مش بيبيع',
-    `على رفوفها ملابس ${sellingClothesStock}`,
-    `على رفوفها أحذية ${sellingShoesStock}`,
+    `على رفوفها ملابس ${sellingClothesStock} وحدة`,
+    `على رفوفها أحذية ${sellingShoesStock} وحدة`,
     ...(sellingInboundClothes + sellingInboundShoes > 0
       ? [
-          `في الطريق ملابس ${sellingInboundClothes}`,
-          `في الطريق أحذية ${sellingInboundShoes}`,
+          `في الطريق ملابس ${sellingInboundClothes} وحدة`,
+          `في الطريق أحذية ${sellingInboundShoes} وحدة`,
           'الطريق مش على الرف',
           'ومش بيتباع لحد ما يوصل',
           // V3.1024: in-transit counters carry the dated limit.
@@ -289,8 +289,8 @@ export function citizenClothingPurchaseWearView(
       ? [
           thisShopSelling ? 'المحل ده مشغّل ببائع' : 'المحل ده مش بيبيع دلوقتي',
           ...(thisShopSelling ? [] : [`سبب الوقف: ${thisShopBlockAr}`]),
-          `على رفه ملابس ${thisShopClothes}`,
-          `على رفه أحذية ${thisShopShoes}`,
+          `على رفه ملابس ${thisShopClothes} وحدة`,
+          `على رفه أحذية ${thisShopShoes} وحدة`,
           thisShopOwnerIsCitizen
             ? 'ثمن بيعه لصاحبه المواطن'
             : 'ثمن بيعه لخزينة المملكة',

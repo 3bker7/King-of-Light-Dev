@@ -74,18 +74,18 @@ check('every clothing visual line under 12 words',
   lines.every((l) => words(l) < 12),
   lines.filter((l) => words(l) >= 12).join(' | '));
 check('aggregate facts own lines',
-  lines.includes('المواطنين 3') &&
-  lines.includes('لابسين طقم مشترى 1') &&
-  lines.includes('حفاة 2') &&
+  lines.includes('المواطنين 3 مواطنًا') &&
+  lines.includes('لابسين طقم مشترى 1 مواطنًا') &&
+  lines.includes('حفاة 2 مواطنًا') &&
   lines.some((l) => l.startsWith('محتاجين طقم')) &&
   lines.some((l) => l.startsWith('محتاجين حذاء')),
   lines.join(' | '));
 check('shop facts own lines',
-  lines.includes('محلات ملابس 1') &&
-  lines.includes('على رفوفها ملابس 5') &&
-  lines.includes('في الطريق ملابس 2') &&
+  lines.includes('محلات ملابس 1 محل') &&
+  lines.includes('على رفوفها ملابس 5 وحدة') &&
+  lines.includes('في الطريق ملابس 2 وحدة') &&
   lines.includes('المحل ده مشغّل ببائع') &&
-  lines.includes('على رفه أحذية 4') &&
+  lines.includes('على رفه أحذية 4 وحدة') &&
   lines.includes('ثمن بيعه لصاحبه المواطن'),
   lines.join(' | '));
 check('citizen facts own lines',

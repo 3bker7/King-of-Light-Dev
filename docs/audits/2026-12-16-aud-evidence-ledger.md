@@ -7969,3 +7969,20 @@ green boot stamp V3.1661; manifest 426 files digest 1ad0bffc,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24. Renumbered V3.1661 above a parallel
 V3.1660 push, synced without overwriting it.
+
+## V3.1662 clothing count units named (2026-12-20)
+Clothing aggregate/shop counts printed bare with no unit:
+citizens wearing/needing/barefoot/adults, clothing shops and
+selling shops, shelf and in-transit clothes/shoes, and this
+shop's shelf all ended in a naked number, while the wardrobe
+line beside them names «طقم» and the wardrobe cap names
+«أطقم». All now name «مواطنًا» / «محل» / «وحدة», every line
+under 12 words. Display only, no frozen-economy number
+changed. Guard v31662 15 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31661,
+honest-text, advisor-daily green (11/11 files); v3840 pins
+updated to the named wording. One-minute simulation sound
+(86,643 ticks, gold 656, population 16). Build green boot
+stamp V3.1662; manifest 426 files digest 4902b129,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
