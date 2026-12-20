@@ -8738,3 +8738,20 @@ One-minute simulation sound (94,201 ticks, gold 1688,
 population 16). Build green boot stamp V3.1709;
 manifest 427 files digest faef1a2c, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1710 population-causes counted-noun form (2026-12-20)
+Population-cause lines printed one fixed counted form
+for every births/arrivals/deaths/emigrated/net count
+(«3 مولود جديد», «3 وافد جديد», «3 وفاة»,
+«3 مواطنًا غادر المملكة», «صافي الزيادة 3 مواطنًا»);
+now via countedNounAr newbornsCountAr/arrivalsCountAr/
+deathsCountAr/citizensCountAr («3 مواليد جدد»,
+«5 وافدين جدد», «4 وفيات», «3 مواطنين غادروا المملكة»,
+«صافي الزيادة 5 مواطنين»). Guard v31710:
+14 defect fails before (plus version/list), green
+after incl. 60 ticks; v31680 pins updated to the
+correct form, honest-text and advisor-daily green.
+One-minute simulation sound (94,607 ticks, gold 1688,
+population 16). Build green boot stamp V3.1710;
+manifest 427 files digest 5e2c51c3, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

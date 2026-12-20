@@ -850,6 +850,7 @@ export const CURATED = [
   'tests/v31707-chain-store-counted-noun-test.ts',
   'tests/v31708-daily-bond-counted-noun-test.ts',
   'tests/v31709-investment-counted-noun-test.ts',
+  'tests/v31710-population-causes-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

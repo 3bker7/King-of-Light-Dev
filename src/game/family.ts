@@ -26,6 +26,12 @@
 // ============================================================================
 
 import { ADULT_AGE_YEARS, ageYears } from './citizens';
+import {
+  arrivalsCountAr,
+  citizensCountAr,
+  deathsCountAr,
+  newbornsCountAr,
+} from './countNounAr';
 import type {
   Citizen,
   Cube,
@@ -570,17 +576,24 @@ export function populationCausesLinesAr(causes: {
   emigrated: number;
 }): string[] {
   const parts: string[] = [];
-  if (causes.births > 0) parts.push(`${causes.births} مولود جديد`);
-  if (causes.arrivals > 0) parts.push(`${causes.arrivals} وافد جديد`);
-  if (causes.deaths > 0) parts.push(`${causes.deaths} وفاة`);
-  if (causes.emigrated > 0) parts.push(`${causes.emigrated} مواطنًا غادر المملكة`);
+  if (causes.births > 0) parts.push(newbornsCountAr(causes.births));
+  if (causes.arrivals > 0) parts.push(arrivalsCountAr(causes.arrivals));
+  if (causes.deaths > 0) parts.push(deathsCountAr(causes.deaths));
+  if (causes.emigrated > 0) {
+    const verb = causes.emigrated === 2
+      ? 'غادرا'
+      : causes.emigrated >= 3 && causes.emigrated <= 10
+        ? 'غادروا'
+        : 'غادر';
+    parts.push(`${citizensCountAr(causes.emigrated)} ${verb} المملكة`);
+  }
   if (parts.length === 0) return ['لم يتغير عدد السكان'];
   const delta = populationDeltaOf(causes);
   const deltaAr =
     delta > 0
-      ? `صافي الزيادة ${delta} مواطنًا`
+      ? `صافي الزيادة ${citizensCountAr(delta)}`
       : delta < 0
-        ? `صافي النقصان ${Math.abs(delta)} مواطنًا`
+        ? `صافي النقصان ${citizensCountAr(Math.abs(delta))}`
         : 'الصافي صفر';
   return ['حركة السكان:', ...parts, deltaAr];
 }

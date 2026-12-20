@@ -26,13 +26,13 @@ ok('guard in curated list',
 const up = populationCausesLinesAr(
   { births: 3, arrivals: 0, deaths: 0, emigrated: 1 });
 ok('net increase names citizens',
-  up.some((l) => l === 'صافي الزيادة 2 مواطنًا'), up.join(' | '));
+  up.some((l) => l === 'صافي الزيادة 2 مواطنان'), up.join(' | '));
 ok('emigrated names citizens',
-  up.some((l) => l === '1 مواطنًا غادر المملكة'), up.join(' | '));
+  up.some((l) => l === '1 مواطن غادر المملكة'), up.join(' | '));
 const down = populationCausesLinesAr(
   { births: 0, arrivals: 0, deaths: 2, emigrated: 1 });
 ok('net decrease names citizens',
-  down.some((l) => l === 'صافي النقصان 3 مواطنًا'), down.join(' | '));
+  down.some((l) => l === 'صافي النقصان 3 مواطنين'), down.join(' | '));
 ok('population lines under 12 words',
   [...up, ...down].every((l) => words(l) < 12), [...up, ...down].join(' | '));
 
@@ -60,9 +60,9 @@ ok('clothing sold counts name unit',
   'bare clothing counts');
 const advisor = readFileSync('src/game/advisor.ts', 'utf8');
 ok('advisor added buildings name unit',
-  advisor.includes('إلى المملكة ×${delta} مبنى'), 'bare added delta');
+  advisor.includes('إلى المملكة ×${buildingsCountAr(delta)}'), 'bare added delta');
 ok('advisor removed buildings name unit',
-  advisor.includes('من المملكة ×${-delta} مبنى'), 'bare removed delta');
+  advisor.includes('من المملكة ×${buildingsCountAr(-delta)}'), 'bare removed delta');
 
 // 60 ticks stay sound.
 let t = createFreshGameState(1767225600000, 11, createSeededRng(11));

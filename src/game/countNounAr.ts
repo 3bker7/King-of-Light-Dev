@@ -298,3 +298,29 @@ export const LAND_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 أراضٍ» / «11 أرضًا» — count with its land noun. */
 export const landsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, LAND_COUNT_FORMS_AR)}`;
+
+export const NEWBORN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مولود جديد', two: 'مولودان جديدان',
+  few: 'مواليد جدد', many: 'مولودًا جديدًا',
+};
+
+/** «3 مواليد جدد» / «11 مولودًا جديدًا» — newborn count. */
+export const newbornsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, NEWBORN_COUNT_FORMS_AR)}`;
+
+export const ARRIVAL_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'وافد جديد', two: 'وافدان جديدان',
+  few: 'وافدين جدد', many: 'وافدًا جديدًا',
+};
+
+/** «5 وافدين جدد» / «12 وافدًا جديدًا» — arrival count. */
+export const arrivalsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ARRIVAL_COUNT_FORMS_AR)}`;
+
+export const DEATH_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'وفاة', two: 'وفاتان', few: 'وفيات', many: 'وفاة',
+};
+
+/** «4 وفيات» / «11 وفاة» — death count. */
+export const deathsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, DEATH_COUNT_FORMS_AR)}`;
