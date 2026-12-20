@@ -6042,3 +6042,14 @@ honest-text/advisor-daily green; build green boot stamp
 V3.1517; manifest 426 files digest d1a7116e, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1518 palace badge silver: bank face palace badge read whole
+palace gold only, so palace 50 gold + 99 silver showed «50 ذهب»
+and hid the 99 silver bankView lines already name. Badge now
+names gold and silver via formatSilverAr, forged purse clamped
+under one gold, line under 12 words. Guard v31518 3 defect FAIL
+before (plus version/list), green after incl. 60 ticks; v31517/
+honest-text/advisor-daily green (11/11 files); build green boot
+stamp V3.1518; manifest 426 files digest bf2a38e1, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

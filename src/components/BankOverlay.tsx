@@ -49,7 +49,7 @@ import {
 } from '../game/bankView';
 import { findPalaceCube, getManhattanDistanceToPalace } from '../game/production';
 import { STRINGS } from '../game/strings';
-import { formatGoldAmountAr } from '../game/silver';
+import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import type { Cube, GameState, TradedResourceKey } from '../game/types';
 
 interface BankOverlayProps {
@@ -246,7 +246,7 @@ export function BankOverlay({
                 <span>قصر الشعب (الخزانة العامة)</span>
               </div>
               <span className="px-2.5 py-1 rounded-lg bg-[#F3E6C6] border border-[#DFC996] text-[#8A5F12] font-black text-sm tabular-nums-latin">
-                {state.palaceOfPeople.gold} ذهب
+                {formatSilverAr(Math.max(0, state.palaceOfPeople.gold) * 100 + Math.min(99, Math.max(0, Math.floor(state.palaceOfPeople.silver ?? 0))))}
               </span>
             </div>
             <p className="text-[#6F5C43] font-bold text-xs leading-relaxed">
