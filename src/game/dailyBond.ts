@@ -46,7 +46,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const sharedProjectAr = req
     ? [
         `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${themeNameAr(req.businessThemeId)}\nإجمالي ${req.planTotal ?? req.totalCost} ذهب، طلب مشاركة خزينة ${req.grantAsk ?? 0} ذهب`,
-        `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ممتلئة ${filled} وشاغرة ${vacant} — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
+        `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ممتلئة ${filled} مقعدًا وشاغرة ${vacant} مقعدًا — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
       ]
     : due.length
       ? [[
@@ -70,7 +70,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   }
   const relationsAr = byPerson.size
     ? [...byPerson.entries()].slice(0, 6).map(([id, r]) =>
-        `علاقة موثقة مع ${nameOf(state, id)}: مسوّاة ${r.settled}، مخلّة ${r.breached}، قائمة ${r.due}`)
+        `علاقة موثقة مع ${nameOf(state, id)}:\nمسوّاة ${r.settled} عقدًا، مخلّة ${r.breached} عقدًا، قائمة ${r.due} عقدًا`)
     : ['سجل علاقات: لسه مفيش — أول عقد يبني أول علاقة موثقة'];
 
   // 3) Return summary: what changed, who is affected, what
@@ -83,7 +83,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
     due.length
       ? `قرار يهم الآن: ${due.length} عقد مستحق أوله مع ${nameOf(state, due[0].counterpartyCitizenId)}`
       : offers.length
-        ? `قرار يهم الآن: ${offers.length} عرض اعتماد حقيقي أوله: ${offers[0].reasonAr}`
+        ? `قرار يهم الآن: ${offers.length} عرضًا اعتماد حقيقي أوله: ${offers[0].reasonAr}`
         : 'قرار يهم الآن: لا عقد ولا عرض قائم — لسه مفيش',
   ];
 
@@ -98,10 +98,10 @@ export function deriveDailyBond(state: GameState): DailyBond {
       : 0;
     const ads = state.privateAds.filter((a) => a.cubeId === cube.id);
     const seat = ads.length
-      ? `مقاعد ${ads.filter((a) => a.filledBy !== null).length}/${ads.length}`
+      ? `مقاعد ${ads.filter((a) => a.filledBy !== null).length} مقعدًا من ${ads.length} مقعدًا`
       : 'لا مقعد معلن';
     stewardshipAr.push(
-      `رعاية ${themeNameAr(cube.themeId)} عند ${nameOf(state, cube.privateOwnerId)}: مخزون ${stock}، ${seat}${stock < 10 ? ' — خطر توقف لنقص المخزون' : ''}`);
+      `رعاية ${themeNameAr(cube.themeId)} عند ${nameOf(state, cube.privateOwnerId)}:\nمخزون ${stock} وحدة، ${seat}${stock < 10 ? ' — خطر توقف لنقص المخزون' : ''}`);
     if (stewardshipAr.length >= 5) break;
   }
   if (!stewardshipAr.length) {

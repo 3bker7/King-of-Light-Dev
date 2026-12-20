@@ -35,7 +35,7 @@ const bond = deriveDailyBond(s);
 check('relation ledger names owner settled', bond.relationsAr.join(' ').includes(owner.name)
   && bond.relationsAr.join(' ').includes('مسوّاة 1'));
 check('stewardship names facility stock seats', bond.stewardshipAr.join(' ').includes('رعاية محل تجاري')
-  && bond.stewardshipAr.join(' ').includes('مقاعد 1/1'));
+  && bond.stewardshipAr.join(' ').includes('مقاعد 1 مقعدًا من 1 مقعدًا'));
 check('emergent event from real hunger', bond.emergentAr.join(' ').includes('غذاء غير ملبّى 12'));
 check('shared project honest when none', bond.sharedProjectAr.join(' ').includes('غير منشور')
   || bond.sharedProjectAr.join(' ').includes('مشروع مشترك'));

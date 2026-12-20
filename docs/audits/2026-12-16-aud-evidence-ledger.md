@@ -8136,3 +8136,20 @@ One-minute simulation sound (92,610 ticks, gold 648,
 population 16). Build green boot stamp V3.1671; manifest 426
 files digest e3dbd261, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1672 daily-bond count units named (2026-12-20)
+Daily-bond counts printed bare with no unit: shared-project
+filled/vacant seats, relationship-ledger settled/breached/due
+contracts, return-summary offers and stewardship stock/seats
+all ended in naked numbers, while the lines beside them name
+«ذهب» / «عقد مستحق» / «مواطنًا». All now name «مقعدًا» /
+«عقدًا» / «عرضًا» / «وحدة», long lines split on real rendered
+breaks, every line under 12 words. Display only, no
+frozen-economy number changed. Guard v31672 5 defect FAIL
+before (plus version/list), 9/9 green after incl. 60 ticks;
+v31671, honest-text, advisor-daily green; v3100 6/8 with the
+same two failures identical to the V3.1671 base. One-minute
+simulation sound (94,700 ticks, gold 648, population 16).
+Build green boot stamp V3.1672; manifest 426 files digest
+0e25f5af, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
