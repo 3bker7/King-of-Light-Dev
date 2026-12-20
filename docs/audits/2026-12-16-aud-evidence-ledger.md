@@ -7671,3 +7671,20 @@ base V3.1641. One-minute simulation sound (92,153 ticks, gold
 1578, population 16). Build green boot stamp V3.1642; manifest
 426 files, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1643 invest goal currency named (2026-12-20)
+Invest-goal explanation lines were bare numbers in both the
+open-goals lines and the monthly-rewards lines: «استثمر في
+شعبك: 321/500», «استثمار 500 يجهّز عملتين، و2000 يجهّز
+ماسة» and «استثمار 500 عملتان، و2000 ماسة عند الاستلام»
+named no currency, while the goal cards themselves say
+«استثمر 500 ذهب في شعبك». All four lines now name ذهب on
+short lines under 12 words; display only, no frozen-economy
+number changed. Guard v31643 4 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31642,
+honest-text, advisor-daily green (11/11 files); v31027 pin
+updated to the named wording, its 2 remaining fails
+identical in base V3.1642. One-minute simulation sound
+(92,772 ticks, gold 1574, population 16). Build green boot
+stamp V3.1643; manifest 426 files digest 5dfb1ca3, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

@@ -109,8 +109,8 @@ check('diamonds not spendable, declared',
     diamonds.linesAr.some((l) => l.includes('دفع بالماس')) &&
     diamonds.linesAr.every(segmentsUnder12));
 check('investment lines name prepared reward, no conversion equation',
-  openGoals.includes('استثمار 500 يجهّز عملتين، و2000 يجهّز ماسة.') &&
-    openGoals.includes('استثمار 500 عملتان، و2000 ماسة عند الاستلام.') &&
+  openGoals.includes('استثمار 500 ذهب يجهّز عملتين، و2000 ذهب يجهّز ماسة.') &&
+    openGoals.includes('استثمار 500 ذهب عملتان، و2000 ذهب ماسة عند الاستلام.') &&
     !openGoals.includes('500 ذهب = عملتان') &&
     !openGoals.includes('500 = عملتان، 2000 = ماس'));
 
@@ -150,8 +150,8 @@ const fixedLines = [
   'باقي المباني على تصميمها الأساسي.',
   'المدعو: 20 ماس + سكن الفراعنة دائمًا.',
   'السكن خمسة مباني وأرضية بس.',
-  'استثمار 500 يجهّز عملتين، و2000 يجهّز ماسة.',
-  'استثمار 500 عملتان، و2000 ماسة عند الاستلام.',
+  'استثمار 500 ذهب يجهّز عملتين، و2000 ذهب يجهّز ماسة.',
+  'استثمار 500 ذهب عملتان، و2000 ذهب ماسة عند الاستلام.',
   'البناء أو الأرض بمبناها فقط؛ مش دفع سوق أو بورصة.',
 ];
 check('fixed face lines under 12 words',
