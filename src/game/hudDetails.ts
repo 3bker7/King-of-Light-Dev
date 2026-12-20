@@ -314,7 +314,7 @@ export function satisfactionReasons(
     ? idleFoodPoint.degraded
       ? `${idleFoodPoint.nameAr} واقف صيانة — ادفعها عشان يبيع.`
       : idleFoodPoint.partialCrew > 0
-        ? `${idleFoodPoint.nameAr} طاقمه ناقص: ${idleFoodPoint.partialCrew} من ${idleFoodPoint.neededCrew} — زوّد عاملًا.`
+        ? `${idleFoodPoint.nameAr} طاقمه ناقص: ${idleFoodPoint.partialCrew} عاملًا من ${idleFoodPoint.neededCrew} عاملًا.\nزوّد عاملًا.`
         : `${idleFoodPoint.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
     : emptyShelf
       ? 'محل الأكل شغال بس رفه فاضي — املأه بالأكل.'
@@ -642,7 +642,7 @@ export function satisfactionReasons(
         ? idleShopMarket.degraded
           ? `${idleShopMarket.nameAr} واقف صيانة — ادفعها عشان يشتغل.`
           : idleShopMarket.partialCrew > 0
-            ? `${idleShopMarket.nameAr} طاقمه ناقص: ${idleShopMarket.partialCrew} من ${idleShopMarket.neededCrew} — زوّد عاملًا.`
+            ? `${idleShopMarket.nameAr} طاقمه ناقص: ${idleShopMarket.partialCrew} عاملًا من ${idleShopMarket.neededCrew} عاملًا.\nزوّد عاملًا.`
             : `${idleShopMarket.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
       : emptyVenue
         ? emptyVenue.themeId === 'cafe'

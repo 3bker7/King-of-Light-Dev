@@ -1294,7 +1294,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       reasonAr: food.degraded
         ? 'مصدر الطعام متوقف صيانة.\nافتحه وشوف الصيانة المطلوبة.'
         : food.partialCrew > 0
-          ? `مصدر الطعام طاقمه ناقص: ${food.partialCrew} من ${food.neededCrew}.\nزوّد عاملًا يكمل الطاقم.`
+          ? `مصدر الطعام طاقمه ناقص: ${food.partialCrew} عاملًا من ${food.neededCrew} عاملًا.\nزوّد عاملًا يكمل الطاقم.`
           : 'مصدر الطعام بلا عمال.\nافتحه وشوف مين يشتغل فيه.',
       buttonAr: 'افتح مصدر الطعام',
       action: { type: 'focus_cube', cubeId: food.idleCubeId },
@@ -1530,7 +1530,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         reasonAr: shop.degraded
           ? `${shop.idleNameAr} واقف صيانة — افتحه وشوف المطلوب.`
           : shop.partialCrew > 0
-            ? `${shop.idleNameAr} طاقمه ناقص: ${shop.partialCrew} من ${shop.neededCrew} — زوّد عاملًا.`
+            ? `${shop.idleNameAr} طاقمه ناقص: ${shop.partialCrew} عاملًا من ${shop.neededCrew} عاملًا.\nزوّد عاملًا.`
             : `${shop.idleNameAr} بلا عامل — افتحه وشوف مين يشتغل.`,
         buttonAr: `افتح ${shop.idleNameAr}`,
         action: { type: 'focus_cube', cubeId: shop.idleCubeId },
@@ -3108,7 +3108,7 @@ export function computeAdvisorBriefing(
         textAr: foodSource.degraded
           ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
           : foodSource.partialCrew > 0
-            ? `مصدر طعام طاقمه ناقص: ${foodSource.partialCrew} من ${foodSource.neededCrew}؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+            ? `مصدر طعام طاقمه ناقص: ${foodSource.partialCrew} عاملًا من ${foodSource.neededCrew} عاملًا.\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.`
             : foodSource.exists
               ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
               : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
@@ -4007,7 +4007,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
             textAr: cube.degraded
               ? `${name} واقفة صيانة — ادفع صيانتها ترجع تشتغل`
               : partial > 0
-                ? `${name} طاقمه ناقص: ${partial} من ${workers} — زوّد عاملًا.`
+                ? `${name} طاقمه ناقص: ${partial} عاملًا من ${workers} عاملًا.\nزوّد عاملًا.`
                 : `${name} بلا عمال — لا أحد يعمل فيها اليوم`,
             action: { type: 'focus_cube', cubeId: cube.id },
           });
@@ -4046,7 +4046,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr: foodSourceStateNow.degraded
         ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
         : foodSourceStateNow.partialCrew > 0
-          ? `مصدر طعام طاقمه ناقص: ${foodSourceStateNow.partialCrew} من ${foodSourceStateNow.neededCrew}؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+          ? `مصدر طعام طاقمه ناقص: ${foodSourceStateNow.partialCrew} عاملًا من ${foodSourceStateNow.neededCrew} عاملًا.\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.`
           : foodSourceStateNow.exists
             ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
             : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
@@ -4126,7 +4126,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr: stoppedFood !== null
         ? 'الشعب جائع اليوم — مصدر طعام واقف صيانة، ادفعها'
         : !foodSource && foodSourceStateNow.partialCrew > 0
-          ? `الشعب جائع اليوم — مصدر طعام طاقمه ناقص: ${foodSourceStateNow.partialCrew} من ${foodSourceStateNow.neededCrew}`
+          ? `الشعب جائع اليوم — مصدر طعام طاقمه ناقص:\n${foodSourceStateNow.partialCrew} عاملًا من ${foodSourceStateNow.neededCrew} عاملًا`
           : !foodSource && foodSourceStateNow.exists
             ? 'الشعب جائع اليوم — مصدر طعام بلا عمال'
             : 'الشعب جائع اليوم — المخزون لم يكفِ الجميع — ابنِ مزرعة',

@@ -8385,3 +8385,20 @@ green. One-minute simulation sound (94,658 ticks, gold
 1286, population 13). Build green boot stamp V3.1687;
 manifest 426 files digest f5d52aa2, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1688 partial-crew count units named (2026-12-20)
+Partial-crew counts printed bare («طاقمه ناقص: 1 من 3»)
+on eight advisor/hud faces with no unit named, while the
+neighbouring workers line names «العمال: 3 عاملًا من
+5 عاملًا». Both counts now name «عاملًا»; remedy/stock/
+hunger counts split onto their own rendered line where the
+named line would reach 12 words, every line under 12.
+Display only, no frozen-economy number changed. Guard
+v31688 10 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31687, honest-text, advisor-daily,
+v31412, v31413, v31414 green (pins updated to named form);
+v31004 one failure identical on V3.1687 base. One-minute
+simulation sound (77,841 ticks, gold 1306, population 13).
+Build green boot stamp V3.1688; manifest 426 files,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

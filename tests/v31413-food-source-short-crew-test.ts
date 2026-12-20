@@ -101,7 +101,7 @@ for (const second of [false, true]) {
   ok(`first step is food (${half} half)`, step.id === 'food_source',
     JSON.stringify(step));
   ok(`first step counts short crew (${half} half)`,
-    step.reasonAr.includes('طاقمه ناقص: 1 من 2'), step.reasonAr);
+    step.reasonAr.includes('طاقمه ناقص: 1 عاملًا من 2 عاملًا'), step.reasonAr);
   ok(`first step never workerless (${half} half)`,
     !step.reasonAr.includes('بلا عمال'), step.reasonAr);
   ok(`first step opens farm (${half} half)`,
@@ -111,7 +111,7 @@ for (const second of [false, true]) {
 
   const monthly: any = foodLine(advisorBriefing(stateFor(cubes, people)).lines);
   ok(`monthly counts short crew (${half} half)`,
-    !!monthly?.textAr.includes('طاقمه ناقص: 1 من 2'), monthly?.textAr);
+    !!monthly?.textAr.includes('طاقمه ناقص: 1 عاملًا من 2 عاملًا'), monthly?.textAr);
   ok(`monthly never workerless (${half} half)`,
     !!monthly && !monthly.textAr.includes('بلا عمال'), monthly?.textAr);
   ok(`monthly opens labor (${half} half)`,
@@ -122,12 +122,12 @@ for (const second of [false, true]) {
   const dailyLines = daily(cubes, people);
   const founding: any = foodLine(dailyLines);
   ok(`daily counts short crew (${half} half)`,
-    !!founding?.textAr.includes('طاقمه ناقص: 1 من 2'), founding?.textAr);
+    !!founding?.textAr.includes('طاقمه ناقص: 1 عاملًا من 2 عاملًا'), founding?.textAr);
   ok(`daily never workerless (${half} half)`,
     !!founding && !founding.textAr.includes('بلا عمال'), founding?.textAr);
   const hunger: any = hungerLine(dailyLines);
   ok(`hunger counts short crew (${half} half)`,
-    !!hunger?.textAr.includes('طاقمه ناقص: 1 من 2'), hunger?.textAr);
+    !!hunger?.textAr.includes('طاقمه ناقص:\n1 عاملًا من 2 عاملًا'), hunger?.textAr);
   ok(`hunger never workerless (${half} half)`,
     !!hunger && !hunger.textAr.includes('بلا عمال'), hunger?.textAr);
   ok(`hunger opens labor (${half} half)`,
