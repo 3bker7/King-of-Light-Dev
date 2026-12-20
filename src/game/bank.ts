@@ -15,6 +15,7 @@ import { findPalaceCube, getCubePurchasePrice } from './production';
 import { derivedBuildCost } from './pricing';
 import { STRINGS, nameOrFallbackAr } from './strings';
 import { formatGoldAmountAr, treasuryExactGold } from './silver';
+import { pledgedLandsCountAr } from './countNounAr';
 import type {
   BankLoan,
   Cube,
@@ -739,15 +740,15 @@ export function processBankMonth(
                 office: 'bank',
                 textAr:
                   shortfall > 0
-                    ? `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بقيمة\nالأرض والمبنى (${proceeds} ذهب) وسُدّد منها ${settledFromSale} ذهب من\nالقرض الحسن، وتحمّل قصر الشعب باقي الدين ${shortfall} ذهب`
-                    : `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بقيمة\nالأرض والمبنى (${proceeds} ذهب) وسُدّد منها كامل القرض الحسن\nوبقي لك فائض ${surplus} ذهب في خزنتك`,
+                    ? `قصر الشعب: بيعت ${pledgedLandsCountAr(soldCount)} لبنك الشعب بقيمة\nالأرض والمبنى (${proceeds} ذهب) وسُدّد منها ${settledFromSale} ذهب من\nالقرض الحسن، وتحمّل قصر الشعب باقي الدين ${shortfall} ذهب`
+                    : `قصر الشعب: بيعت ${pledgedLandsCountAr(soldCount)} لبنك الشعب بقيمة\nالأرض والمبنى (${proceeds} ذهب) وسُدّد منها كامل القرض الحسن\nوبقي لك فائض ${surplus} ذهب في خزنتك`,
                 status: 'unread',
               });
               toastMsg = {
                 message:
                   shortfall > 0
-                    ? `بيعت ${soldCount} أرض مرهونة بقيمة الأرض والمبنى ${proceeds} ذهب\nوسُدّد الدين من ثمنها`
-                    : `بيعت ${soldCount} أرض مرهونة بقيمة الأرض والمبنى ${proceeds} ذهب:\nسُدّد القرض الحسن وبقي لك فائض ${surplus} ذهب`,
+                    ? `بيعت ${pledgedLandsCountAr(soldCount)} بقيمة الأرض والمبنى ${proceeds} ذهب\nوسُدّد الدين من ثمنها`
+                    : `بيعت ${pledgedLandsCountAr(soldCount)} بقيمة الأرض والمبنى ${proceeds} ذهب:\nسُدّد القرض الحسن وبقي لك فائض ${surplus} ذهب`,
                 tone: 'warning',
               };
             }

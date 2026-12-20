@@ -9057,3 +9057,15 @@ advisor-daily green (5/5). One-minute simulation sound
 (94,943 ticks, gold 1329, population 17). Build green boot
 stamp V3.1734; manifest 427 files digest 94e2568d, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1735 pledged-land counted nouns: bank pledged-land sale
+fax/toast printed fixed form («بيعت 3 أرض مرهونة», «2 أرض
+مرهونة»); now pledgedLandsCountAr («3 أراضٍ مرهونة»,
+«2 أرضان مرهونتان», «11 أرضًا مرهونة»). Guard v31735
+fail-before (helper missing, fixed form in bank face) then
+green incl. 60 ticks; v31734, honest-text, advisor-daily
+green; v3899 stale version pin fail identical on V3.1734
+base. One-minute simulation sound (92,775 ticks, gold 1329,
+population 17). Build green boot stamp V3.1735; manifest
+427 files digest af79d580, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

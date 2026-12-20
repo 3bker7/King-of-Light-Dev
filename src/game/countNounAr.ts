@@ -315,6 +315,15 @@ export const LAND_COUNT_FORMS_AR: CountNounFormsAr = {
 export const landsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, LAND_COUNT_FORMS_AR)}`;
 
+export const PLEDGED_LAND_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أرض مرهونة', two: 'أرضان مرهونتان',
+  few: 'أراضٍ مرهونة', many: 'أرضًا مرهونة',
+};
+
+/** «3 أراضٍ مرهونة» / «2 أرضان مرهونتان» — pledged-land count. */
+export const pledgedLandsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PLEDGED_LAND_COUNT_FORMS_AR)}`;
+
 export const NEWBORN_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'مولود جديد', two: 'مولودان جديدان',
   few: 'مواليد جدد', many: 'مولودًا جديدًا',
