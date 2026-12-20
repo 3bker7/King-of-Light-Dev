@@ -9891,3 +9891,14 @@ pins identical on V3.1797 base, not this slice. One-minute
 simulation sound. Build green boot stamp V3.1798; manifest
 427 files digest 8c569741, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1799 employment adults counted noun: satisfaction «الشغل»
+reason printed fixed singular («0 من 3 بالغ بيشتغلوا»,
+«0 من 11 بالغ»). Now via existing adultsCountAr («2 بالغان»,
+«3 بالغين», «11 بالغًا»). Guard v31799 fail-before (5 defect
+fails + version/list) then green incl. 60 ticks; v31798, v3258,
+v3237, honest-text, advisor-daily green (pins updated to correct
+form); v3678 stale parseFloat version pin identical on V3.1798
+base, not this slice. One-minute simulation sound (93,482 ticks,
+gold 1329, pop 17). Build green boot stamp V3.1799; manifest
+427 files digest 96adcfcc, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

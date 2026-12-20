@@ -10,6 +10,7 @@ import {
   satisfactionReasons,
 } from '../src/game/hudDetails';
 import { workingCitizenIds } from '../src/game/workerCounts';
+import { adultsCountAr } from '../src/game/countNounAr';
 
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
@@ -44,7 +45,7 @@ ok('stopped holder is working-age', age(seated.find((c) => c.id === 7)!) >= 18 &
 const reason = satisfactionReasons(state).find((r) => r.id === 'employment');
 ok('employment reason exists', !!reason);
 ok('reason counts working adults only',
-  reason?.reasonAr === `${workingAdults} من ${workingAge.length} بالغ بيشتغلوا.`,
+  reason?.reasonAr === `${workingAdults} من ${adultsCountAr(workingAge.length)} بيشتغلوا.`,
   reason?.reasonAr);
 const expectedScore = Math.round((workingAdults / workingAge.length) * 100);
 ok('employment score is working share', reason?.score === expectedScore,
@@ -71,7 +72,7 @@ const standingReason = satisfactionReasons(standingState)
   .find((r) => r.id === 'employment');
 ok('standing mill holder counts as working',
   standingReason?.reasonAr ===
-    `${workingAdults + 1} من ${workingAge.length} بالغ بيشتغلوا.`,
+    `${workingAdults + 1} من ${adultsCountAr(workingAge.length)} بيشتغلوا.`,
   standingReason?.reasonAr);
 
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); }

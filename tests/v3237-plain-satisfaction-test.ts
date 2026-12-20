@@ -79,7 +79,7 @@ ok(!!arrears && arrears.reasonAr.includes('12'), 'arrears amount shown from real
 
 // Employment reason counts real adults only.
 const emp = reasons.find((r) => r.id === 'employment');
-ok(!emp || /بالغ بيشتغلوا/.test(emp.reasonAr), 'employment reason in plain words');
+ok(!emp || /بالغ(ين|ان|ًا)? بيشتغلوا/.test(emp.reasonAr), 'employment reason in plain words');
 
 console.log(`v3237-plain-satisfaction ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

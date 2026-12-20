@@ -102,7 +102,7 @@ ok(byId.children === 1 && byId.pensioners === 1,
 
 const emp = satisfactionReasons(state).find((r) => r.id === 'employment');
 ok(emp?.score === 30, `satisfaction employment score = 30 (got ${emp?.score})`);
-ok(emp?.reasonAr === '3 من 10 بالغ بيشتغلوا.',
+ok(emp?.reasonAr === '3 من 10 بالغين بيشتغلوا.',
   `satisfaction employment text matches source (${emp?.reasonAr})`);
 
 const economy = kingdomStars(state).aspects.find((a) => a.id === 'economy');
