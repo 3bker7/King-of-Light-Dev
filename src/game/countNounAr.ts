@@ -1118,3 +1118,12 @@ export const starsOrFractionCountAr = (n: number): string =>
   Number.isInteger(n)
     ? `${n} ${countedNounAr(n, STAR_COUNT_FORMS_AR)}`
     : `${n} نجمة`;
+
+export const INDIVIDUAL_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'فرد', two: 'فردان', few: 'أفراد', many: 'فردًا',
+};
+
+/** «2 فردان» / «3 أفراد» / «11 فردًا» — count with its
+ *  individual noun (unmet-food households face). */
+export const individualsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, INDIVIDUAL_COUNT_FORMS_AR)}`;

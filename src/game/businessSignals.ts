@@ -31,7 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
-import { adultsCountAr, citizensCountAr, countedNounAr, familiesNeedingCountAr, sinceMonthsCountAr } from './countNounAr';
+import { adultsCountAr, citizensCountAr, countedNounAr, familiesNeedingCountAr, individualsCountAr, sinceMonthsCountAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -613,8 +613,8 @@ export function computeBusinessSignals(input: {
       source: 'unmet_demand',
       themeId: theme,
       reasonAr: incomeAlternative
-        ? `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي\nوالمحاصيل موجودة والمحل قائم — الفجوة دخل لا إنتاج،\nوالمملكة تحتاج مقاعد دخل ${themeAr(theme)} بأجر يشتري الغذاء`
-        : `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي\n— المملكة تحتاج ${themeAr(theme)}`,
+        ? `${individualsCountAr(unmetFood)} من الأسر ${unmetFood === 1 ? 'لم يجد' : unmetFood === 2 ? 'لم يجدا' : 'لم يجدوا'} طعامًا الشهر الماضي\nوالمحاصيل موجودة والمحل قائم — الفجوة دخل لا إنتاج،\nوالمملكة تحتاج مقاعد دخل ${themeAr(theme)} بأجر يشتري الغذاء`
+        : `${individualsCountAr(unmetFood)} من الأسر ${unmetFood === 1 ? 'لم يجد' : unmetFood === 2 ? 'لم يجدا' : 'لم يجدوا'} طعامًا الشهر الماضي\n— المملكة تحتاج ${themeAr(theme)}`,
     });
   }
 

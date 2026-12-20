@@ -9803,3 +9803,16 @@ advisor-daily green (12/12). One-minute simulation sound
 (92,534 ticks, gold 1573, population 16). Build green boot
 stamp V3.1791; manifest 427 files digest 665c6091, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1792 unmet-food individuals counted noun: business
+signal printed fixed accusative singular and plural verb
+for every count («2 فردًا من الأسر لم يجدوا», «3 فردًا»).
+Now via new individualsCountAr with verb agreement
+(«2 فردان لم يجدا», «3 أفراد», «11 فردًا») on both faces.
+Guard v31792 fail-before (12 defect fails + version/list)
+then green incl. 60 ticks; v31791, v31719, honest-text,
+advisor-daily green (5/5); business-signals/v3266/v3569
+ten failures identical on V3.1791 base, not this slice.
+One-minute simulation sound (97,566 ticks, gold 1570,
+population 16). Build green boot stamp V3.1792; manifest
+427 files digest e9e881e1, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
