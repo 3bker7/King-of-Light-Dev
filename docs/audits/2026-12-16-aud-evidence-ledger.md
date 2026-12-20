@@ -5535,3 +5535,16 @@ v31476/v31475/v31474/honest-text/advisor-daily green (13/13
 files); build green boot stamp V3.1477; manifest 426 files
 digest 4b37b5b7, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1478 land-build offer shortfall line: the «شراء وبناء» offer
+bar disabled its confirm button when the land or build funding
+leg could not complete, showing only the total in red with no
+line naming how much more gold the offer needs. The offer now
+carries the failing leg's real plan shortfall and the bar names
+it exactly (fractional quarter-price land included), under 12
+words; silent when affordable. Guard v31478 3 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31477/v31476/v31475/v31474/honest-text/advisor-daily green
+(14/14 files); build green boot stamp V3.1478; manifest 426
+files digest a5a34a96, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

@@ -531,6 +531,24 @@ export function planConstructionFunding(
   };
 }
 
+// ── V3.1478 land+build offer shortfall honesty ───────────────────
+// The «شراء وبناء» offer bar disables its confirm button when the
+// land leg or the build leg cannot complete, but it only showed
+// the total in red — the player could not tell how much more gold
+// the offer needs. Name the exact plan shortfall then (fractional
+// quarter-price land included, never floored away); stay silent
+// when the offer is affordable.
+export function landBuildOfferShortfallLineAr(
+  shortfallGold: number
+): string | null {
+  const shortfall = Math.round((Number(shortfallGold) || 0) * 100) / 100;
+  if (!(shortfall > 0)) return null;
+  const shown = Number.isInteger(shortfall)
+    ? String(shortfall)
+    : String(shortfall).replace(/0+$/, '').replace(/\.$/, '');
+  return `ناقصك ${shown} ذهب عشان تشتري وتبني هنا`;
+}
+
 export interface AppliedConstructionFunding {
   state: GameState;
   marginRate: number;

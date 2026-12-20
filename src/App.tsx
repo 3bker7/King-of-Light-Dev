@@ -180,6 +180,7 @@ import {
 } from './game/placementOutcome';
 import {
   applyConstructionFunding,
+  landBuildOfferShortfallLineAr,
   planConstructionFunding,
 } from './game/construction';
 import {
@@ -2831,9 +2832,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       ? 0
       : derivedBuildCost(activeBuildTheme, state.prices);
     let affordable = true;
+    // V3.1478: carry the failing leg's real shortfall so the bar
+    // names how much more gold the offer needs instead of only
+    // disabling its confirm button beside a red total.
+    let shortfall = 0;
     if (!payWithCoins) {
       const landPlan = planConstructionFunding(state, landPrice, null);
       affordable = landPlan.ok;
+      if (!affordable) shortfall = landPlan.shortfall;
       if (affordable) {
         const landApplied = applyConstructionFunding(state, landPlan, 'land', 'شراء أرض');
         if (!landApplied) {
@@ -2848,6 +2854,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             activeBuildTheme
           );
           affordable = buildPlan.ok;
+          if (!affordable) shortfall = buildPlan.shortfall;
         }
       }
     }
@@ -2859,6 +2866,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       buildCost,
       total: landPrice + buildCost,
       affordable,
+      shortfall,
     };
   }, [landBuildOffer, activeBuildTheme, state, payWithCoins]);
 
@@ -5324,6 +5332,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 <span className="text-xs font-bold text-[#6F5C43]">
                   سعر الأرض حساب مسافة، مش عرض وطلب
                 </span>
+                {!landBuildOfferDetails.affordable &&
+                  landBuildOfferShortfallLineAr(
+                    landBuildOfferDetails.shortfall
+                  ) && (
+                    <span className="text-xs font-bold text-[#A83629] tabular-nums-latin">
+                      {landBuildOfferShortfallLineAr(
+                        landBuildOfferDetails.shortfall
+                      )}
+                    </span>
+                  )}
                 <button
                   type="button"
                   disabled={!landBuildOfferDetails.affordable}
