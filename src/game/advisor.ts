@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -1666,7 +1666,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         titleAr: 'ابدأ من هنا: املأ محل الملابس',
         reasonAr: clothing.stockTotal <= 0
           ? 'محل الملابس فاضي — افتحه وشوف مخزونه.'
-          : `الملابس ما تكفيش الكل — ناقص ${needingOutfit - clothing.stockTotal} طقم.`,
+          : `الملابس ما تكفيش الكل — ناقص ${outfitSetsCountAr(needingOutfit - clothing.stockTotal)}.`,
         buttonAr: 'افتح محل الملابس',
         action: { type: 'focus_cube', cubeId: clothing.workingCubeId },
       });

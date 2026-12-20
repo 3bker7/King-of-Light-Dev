@@ -1,6 +1,7 @@
 import { getClothingShopStatus } from './chains';
 import {
-  citizensCountAr, countedNounAr, UNIT_COUNT_FORMS_AR, yearsCountAr,
+  citizensCountAr, countedNounAr, OUTFIT_SET_COUNT_FORMS_AR,
+  UNIT_COUNT_FORMS_AR, yearsCountAr,
   type CountNounFormsAr,
 } from './countNounAr';
 import { ageYears } from './citizens';
@@ -21,9 +22,6 @@ import {
 
 const SHOP_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'محل', two: 'محلان', few: 'محلات', many: 'محلًا',
-};
-const OUTFIT_COUNT_FORMS_AR: CountNounFormsAr = {
-  one: 'طقم', two: 'طقمان', few: 'أطقم', many: 'طقمًا',
 };
 const SHOES_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'حذاء', two: 'حذاءان', few: 'أحذية', many: 'حذاءً',
@@ -331,7 +329,7 @@ export function citizenClothingPurchaseWearView(
     'الثمن لصاحب المحل أو الخزينة',
     'قصر الشعب صفر من البيع',
     'من محله: لا فلوس تتحرك',
-    `اتباع بالمملكة: ${soldOutfitsKingdom} ${countedNounAr(soldOutfitsKingdom, OUTFIT_COUNT_FORMS_AR)} و${soldShoesKingdom} ${countedNounAr(soldShoesKingdom, SHOES_COUNT_FORMS_AR)}`,
+    `اتباع بالمملكة: ${soldOutfitsKingdom} ${countedNounAr(soldOutfitsKingdom, OUTFIT_SET_COUNT_FORMS_AR)} و${soldShoesKingdom} ${countedNounAr(soldShoesKingdom, SHOES_COUNT_FORMS_AR)}`,
     `الاهتراء ${OUTFIT_WEAR_PER_MONTH}% شهريًا للابسه بس`,
     'اللي بالخزانة مش بيهتري',
     `عند ${WEAR_MAX}% يبطل صالحًا`,

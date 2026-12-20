@@ -383,6 +383,14 @@ export const OUTFIT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const outfitsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, OUTFIT_COUNT_FORMS_AR)}`;
 
+export const OUTFIT_SET_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'طقم', two: 'طقمان', few: 'أطقم', many: 'طقمًا',
+};
+
+/** «3 أطقم» / «11 طقمًا» — outfit-set count. */
+export const outfitSetsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OUTFIT_SET_COUNT_FORMS_AR)}`;
+
 export const NEW_GRAVE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'قبر جديد', two: 'قبران جديدان',
   few: 'قبور جديدة', many: 'قبرًا جديدًا',

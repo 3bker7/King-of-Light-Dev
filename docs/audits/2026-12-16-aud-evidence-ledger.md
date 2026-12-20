@@ -9402,3 +9402,15 @@ sound (95,751 ticks, gold 1574, population 16). Build
 green boot stamp V3.1759; manifest 427 files digest
 d0395bbd, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1760 advisor clothing outfit-set counted noun: clothing
+shortfall step printed a fixed counted noun («ناقص 3 طقم»);
+now outfitSetsCountAr («ناقص 2 طقمان», «ناقص 3 أطقم»,
+«ناقص 11 طقمًا»), clothingView shares the same forms.
+Guard v31760 fail-before (4 defect fails + version/list)
+then green incl. 60 ticks; v31759, v31333, v31322, v31325,
+v31692, honest-text, advisor-daily green (16/16). One-minute
+simulation sound (93,437 ticks, gold 1573, population 16).
+Build green boot stamp V3.1760; manifest 427 files digest
+b8772d7a, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
