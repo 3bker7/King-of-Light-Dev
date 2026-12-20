@@ -4066,3 +4066,17 @@ advisor-daily 83/83, v31364, v31365 green; build green
 boot stamp V3.1366; manifest 424 files digest 7d017267,
 candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1367 food reason empty shelf: the satisfaction food
+reason advised building a new food shop even when a staffed
+food point stood with an empty shelf selling nobody (advisor
+law V3.1327: a staffed empty shop is filled, not replaced).
+It now names it — «محل الأكل شغال بس رفه فاضي — املأه
+بالأكل» routed to that food point; stocked shelf, absent
+shelf data and full food score keep the old advice, clothes
+on the shelf are not food. Guard v31367 3 defect FAIL before
+(empty/clothes-only shelf read build-a-shop), 15/15 after
+incl. 60 ticks; honest-text 36/36, advisor-daily 83/83,
+v31365, v31366, v3277 green; build green boot stamp
+V3.1367; manifest 424 files digest ad107fa2, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.

@@ -13,7 +13,7 @@ import {
   WEIGHT_HOUSING,
   WEIGHT_WATER,
 } from './constants';
-import { HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
 import {
@@ -212,7 +212,7 @@ export function satisfactionReasons(
     GameState,
     | 'needs' | 'cubes' | 'citizens' | 'totalMonths' | 'arrears'
     | 'population' | 'hungerFlag' | 'constructionIstisna'
-  >
+  > & { chains?: GameState['chains'] }
 ): SatisfactionReason[] {
   const reasons: SatisfactionReason[] = [];
   const { needs, cubes } = state;
@@ -225,9 +225,17 @@ export function satisfactionReasons(
     : foodPoint.stopped
       ? { kind: 'cube', cubeId: foodPoint.stopped.id }
       : { kind: 'build', themeId: 'shop' };
+  // V3.1367: a staffed food point with an empty shelf sells
+  // nobody (advisor law V3.1327) — name the empty shelf and
+  // fill it instead of advising another shop. Absent shelf
+  // data keeps the old reading.
+  const emptyShelf = !!foodPoint.operating && needs.food < 100 &&
+    !!state.chains?.stores && staffedShelfFood(state) <= 0;
   const foodAdvice = !foodPoint.operating && foodPoint.stopped
     ? 'محل الأكل موجود بس واقف ومش شغال — صلّحه\nوشغّل عماله، أو ابنِ محل أكل أو مخبز جديد.'
-    : 'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.';
+    : emptyShelf
+      ? 'محل الأكل شغال بس رفه فاضي — املأه بالأكل.'
+      : 'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.';
   reasons.push({
     id: 'food',
     labelAr: 'الأكل',
