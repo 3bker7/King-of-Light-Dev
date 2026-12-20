@@ -536,6 +536,7 @@ export const CURATED = [
   'tests/v31393-advisor-food-cause-stopped-test.ts',
   'tests/v31394-advisor-poverty-action-test.ts',
   'tests/v31395-advisor-thefts-action-test.ts',
+  'tests/v31396-water-reason-stopped-well-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

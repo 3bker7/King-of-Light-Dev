@@ -4437,3 +4437,16 @@ silent. Guard v31395 3 defect FAIL before (plus version/list),
 83/83 and v31394 green; build green boot stamp V3.1395;
 manifest regenerated, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1396 satisfaction water reason stopped well: with a working
+well beside a maintenance-stopped one and water short, the
+reason advised adding wells and routed to the working well,
+though the stopped well draws again once its maintenance is
+paid (advisor law V3.1304/V3.1391). It now names the stopped
+well (either half) and routes to it; working well alone keeps
+the add-wells advice, full water stays silent on it. Guard
+v31396 5 defect FAIL before (plus version/list), green after
+incl. 60 ticks; honest-text, advisor-daily, v3270 and v31365
+green (12/12 files); build green boot stamp V3.1396; manifest
+424 files digest 7d0a816d, candidate rules 8d6a81fc excluded.
+No economy/Firebase/public. AUD 0/24.

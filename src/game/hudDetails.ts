@@ -275,6 +275,13 @@ export function satisfactionReasons(
   );
   const operatingWell = wells.find((c) => !c.degraded);
   const waterScore = Math.round(needs.water);
+  // V3.1396: a maintenance-stopped well beside a working one
+  // draws again once its maintenance is paid — the advisor
+  // (V3.1304/V3.1391) opens it first instead of adding wells,
+  // so this reason names it the same way while water is short.
+  const stoppedWell = waterScore < 100
+    ? wells.find((c) => c.degraded)
+    : undefined;
   reasons.push({
     id: 'water',
     labelAr: 'الماء',
@@ -294,12 +301,16 @@ export function satisfactionReasons(
         ? 'ابنِ بئر قريب من البيوت، وزوّد الآبار مع زيادة السكان.'
         : !operatingWell
           ? 'صلّح البئر الواقف، أو ابنِ بئر جديد قريب من البيوت.'
-          : 'زوّد الآبار مع زيادة السكان عشان الماء المخزن يكفي الناس.',
-    fix: operatingWell
-      ? { kind: 'cube', cubeId: operatingWell.id }
-      : wells.length > 0
-        ? { kind: 'cube', cubeId: wells[0].id }
-        : { kind: 'build', themeId: 'well' },
+          : stoppedWell
+            ? 'فيه بئر واقف صيانة — ادفعها عشان الماء يوصل.'
+            : 'زوّد الآبار مع زيادة السكان عشان الماء المخزن يكفي الناس.',
+    fix: stoppedWell && operatingWell
+      ? { kind: 'cube', cubeId: stoppedWell.id }
+      : operatingWell
+        ? { kind: 'cube', cubeId: operatingWell.id }
+        : wells.length > 0
+          ? { kind: 'cube', cubeId: wells[0].id }
+          : { kind: 'build', themeId: 'well' },
   });
   // V3.1365: a maintenance-stopped house houses nobody until its
   // maintenance is paid, then it houses again — the advisor
