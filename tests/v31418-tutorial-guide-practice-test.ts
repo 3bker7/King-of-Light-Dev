@@ -66,7 +66,7 @@ ok('practice on nearly every rewarded step',
   `${rewarded.filter(hasPractice).length}/${rewarded.length}`);
 for (const [id, themes] of [
   ['staff-service', ['clinic', 'school']],
-  ['services-faith', ['clinic', 'school']],
+  ['services-faith', ['clinic', 'school', 'mosque']],
   ['clothing-family', ['clothing_shop']],
   ['night-bridge', ['bridge', 'lamp_post']],
 ] as const) {

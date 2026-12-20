@@ -38,9 +38,11 @@ ok('service hint names crew, not build',
   /طاقم|طبيب|معلم/.test(step('staff-service').practiceHintAr)
     && !step('staff-service').practiceHintAr.startsWith('ابنِ'),
   step('staff-service').practiceHintAr);
-ok('faith hint names crew, not build',
-  /طاقم|طبيب|معلم/.test(step('services-faith').practiceHintAr)
-    && !step('services-faith').practiceHintAr.startsWith('ابنِ'),
+// V3.1425: faith hint names the mosque build or crew-staffed
+// clinic/school — either real practice finishes the step.
+ok('faith hint names mosque or crew',
+  /مسجد/.test(step('services-faith').practiceHintAr)
+    && /طاقم|طبيب|معلم/.test(step('services-faith').practiceHintAr),
   step('services-faith').practiceHintAr);
 ok('clothing hint names crew, not build',
   /عامل|طاقم/.test(step('clothing-family').practiceHintAr)

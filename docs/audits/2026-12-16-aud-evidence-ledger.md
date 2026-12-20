@@ -4827,3 +4827,16 @@ honest-text/advisor-daily green (12/12 files); build green boot
 stamp V3.1424; manifest 426 files digest 416e4fc9, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed.
 No Firebase/public. AUD 0/24.
+
+V3.1425 tutorial mosque practice: mosque obstacle taught
+services-faith (text names the mosque) but practice accepted
+only staffed clinic/school, so building the mosque the advisor
+asked for never finished the step. Standing mosque (either
+half, own, non-degraded) now verifies it; hint names mosque
+build or crew-staffed clinic/school, under 12 words. Guard
+v31425 2 defect FAIL before (plus version/list), 13/13 after
+incl. 60 ticks; v31424/v31423/v31422/v31418/honest-text/
+advisor-daily green (14/14 files, two stale pins updated);
+build green boot stamp V3.1425; manifest 426 files, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.

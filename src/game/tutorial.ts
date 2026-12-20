@@ -61,7 +61,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'build-conditions', chapter: 2, titleAr: 'شروط البناء',
     textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'build-opened', practiceHintAr: 'افتح قائمة البناء الأول وشوف الشروط.' },
   { id: 'services-faith', chapter: 2, titleAr: 'صحة وتعليم وصلاة',
-    textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school'], practiceHintAr: 'العيادة أو المدرسة محتاجة طاقم شغال.' },
+    textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'mosque'], practiceHintAr: 'ابنِ مسجدًا أو شغّل عيادة/مدرسة بطاقمها.' },
   { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
     textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'السكان', rewardGold: 3, practiceThemes: ['clothing_shop'], practiceHintAr: 'محل الملابس محتاج عامل شغال.' },
   { id: 'level-growth', chapter: 2, titleAr: 'مستوى المملكة',
@@ -152,6 +152,9 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1425: services-faith practice also accepts a standing
+// mosque — the mosque obstacle maps here, so building the mosque
+// the advisor asked for must finish the step it taught.
 // V3.1418: a current obstacle is taught before any new system —
 // the advisor's real first step maps to its tutorial explanation,
 // silent once learned (claimed) or already shown (seen).
