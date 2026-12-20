@@ -1,6 +1,6 @@
 {
- "version": "V3.1708",
- "digest": "0d7609fa04b14e01000300381ad171ba1553fcd45b2194e6957c2078530df818",
+ "version": "V3.1709",
+ "digest": "faef1a2cfcc59c193903570029bc5f02f7b85079b2ef9ae69919105b3c78d42f",
  "files": [
   {
    "path": "index.html",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "3573bc9c3a799b97c51cbce1226893582d718863454b8f7492c58547c80162eb"
+   "sha256": "69d64c888e145b75b59a25e2768c3fc0cd4fc41e9e83af3d6b0641f5f2189308"
   },
   {
    "path": "src/game/citizenLook.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "a5201684013aa48c81bc55d78334c94175f5a7dd1ddb174b7240085530396d61"
+   "sha256": "368405992f1f459774d3e7936efee8c13ef5caa2cbe8de74785b8027011a7dff"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1000,7 +1000,7 @@
   },
   {
    "path": "src/game/investmentFinance.ts",
-   "sha256": "23d867b260627514968d548bb643b7e12a22f12ad4cc352181a933a0c27c9c37"
+   "sha256": "f90cdea7ae760e28ca222484157cf5dedab99423ee305fc113e78aa7d10a5eec"
   },
   {
    "path": "src/game/inviteView.ts",
@@ -1276,7 +1276,7 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "da314d9f9de72ab82f3595711c57ebaef6595ee7aefa2f10df344d4601dad956"
+   "sha256": "d3923a10e96aa62803447bb44e102464ffb16f0db3471255819ee5f408ce0de3"
   },
   {
    "path": "src/game/production.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5c76cfc00113a19c74085f77d6ad930011a38d04164b099ef6dcb6d84cae9ef8"
+   "sha256": "3bacaa31d764af05bbdf8ada43e2145996fbd3581e4b44994e272ed5c5fcfed5"
   },
   {
    "path": "src/game/visas.ts",

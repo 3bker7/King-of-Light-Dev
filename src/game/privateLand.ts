@@ -27,6 +27,7 @@ import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
 import { formatGoldAmountAr, purseAdd, purseValueSilver } from './silver';
+import { monthsCountAr, plotsCountAr } from './countNounAr';
 import { economicPathShares } from './pathMemory';
 import { needEffectPoints } from './humanNeeds';
 import { findPalaceCube, getCubePurchasePrice } from './production';
@@ -962,10 +963,10 @@ export function deriveInvestmentOutlook(input: {
         blockers.push(`ينقصه ${formatGoldAmountAr(remainingExactGold)} ليبلغ مساهمته الذاتية (${plan.requiredSelfForAssetGold} ذهب،\n${Math.round(SELF_CONTRIBUTION_SHARE * 100)}٪ من الأرض والمشروع بعد احتياطي ${plan.reserveGold} ذهب\nيبقى معه)`);
       }
       if (!earned) {
-        blockers.push(`يحتاج ${SAVER_PRACTICE_MONTHS} أشهر عمل حقيقي (عنده ${practiceMonths} شهر) أو\nمهارة في المشروع أو طموحاً عالياً`);
+        blockers.push(`يحتاج ${monthsCountAr(SAVER_PRACTICE_MONTHS)} عمل حقيقي (عنده ${monthsCountAr(practiceMonths)}) أو\nمهارة في المشروع أو طموحاً عالياً`);
       }
-      if (cooldownLeft > 0) blockers.push(`في فترة تهدئة بعد رفض سابق — باقٍ ${cooldownLeft} شهر`);
-      if (capFull) blockers.push(`سقف الأراضي الخاصة ممتلئ: ${privatePlots} قطعة من ${privatePlotCap} قطعة`);
+      if (cooldownLeft > 0) blockers.push(`في فترة تهدئة بعد رفض سابق — باقٍ ${monthsCountAr(cooldownLeft)}`);
+      if (capFull) blockers.push(`سقف الأراضي الخاصة ممتلئ: ${plotsCountAr(privatePlots)} من ${plotsCountAr(privatePlotCap)}`);
       const candidate: InvestmentOutlookNearest = {
         citizenId: c.id, name: c.name, themeId: theme, wealth,
         wealthExactGold, gateGold, remainingGold, remainingExactGold,

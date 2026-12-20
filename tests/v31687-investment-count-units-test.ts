@@ -20,18 +20,18 @@ ok('guard in curated list',
 
 const view = readFileSync('src/game/citizenInvestmentView.ts', 'utf8');
 ok('request cap names plots',
-  view.includes('سقف الأراضي الخاصة ممتلئ: ${countPrivatePlots(state.cubes)} قطعة من ${getPrivatePlotCap(state.cubes)} قطعة'));
+  view.includes('سقف الأراضي الخاصة ممتلئ: ${plotsCountAr(countPrivatePlots(state.cubes))} من ${plotsCountAr(getPrivatePlotCap(state.cubes))}'));
 ok('request months left names month',
-  view.includes('عمر الطلب ${requestAgeMonths} شهر، باقي ${requestMonthsLeft} شهر'));
+  view.includes('عمر الطلب ${monthsCountAr(requestAgeMonths)}، باقي ${monthsCountAr(requestMonthsLeft)}'));
 ok('no bare request counts',
   !view.includes('ممتلئ (${countPrivatePlots') &&
   !view.includes('باقي ${requestMonthsLeft}`'));
 
 const land = readFileSync('src/game/privateLand.ts', 'utf8');
 ok('practice months name month',
-  land.includes('(عنده ${practiceMonths} شهر)'));
+  land.includes('(عنده ${monthsCountAr(practiceMonths)})'));
 ok('outlook cap names plots',
-  land.includes('سقف الأراضي الخاصة ممتلئ: ${privatePlots} قطعة من ${privatePlotCap} قطعة'));
+  land.includes('سقف الأراضي الخاصة ممتلئ: ${plotsCountAr(privatePlots)} من ${plotsCountAr(privatePlotCap)}'));
 ok('no bare outlook counts',
   !land.includes('ممتلئ (${privatePlots}') &&
   !land.includes('(عنده ${practiceMonths} )'));

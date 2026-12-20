@@ -31,22 +31,22 @@ const inspector = investmentRequestInspectorLinesAr({
   purseGold: 100, landPriceGold: 40, projectCostGold: 60, crewNeeded: 3,
 });
 ok('crew names workers',
-  inspector.includes('الطاقم 3 عاملًا'), inspector.join(' | '));
+  inspector.includes('الطاقم 3 عمال'), inspector.join(' | '));
 
 const fresh = createFreshGameState(Date.UTC(2026, 11, 20, 12), 4242);
 const view = citizenInvestmentFinancingProjectContractView(fresh as never);
 const lines = view.linesAr ?? [];
 ok('pending requests name unit',
-  lines.some((l) => /^طلبات معلقة \d+ طلبًا، مستنية بناء \d+ مشروعًا$/.test(l)),
+  lines.some((l) => /^طلبات معلقة \d+ (طلب|طلبان|طلبات|طلبًا)، مستنية بناء \d+ (مشروع|مشروعان|مشاريع|مشروعًا)$/.test(l)),
   lines.join(' | '));
 ok('built projects and contracts name unit',
-  lines.some((l) => /^مشاريع مبنية \d+ مشروعًا، عقود قائمة \d+ عقدًا$/.test(l)),
+  lines.some((l) => /^مشاريع مبنية \d+ (مشروع|مشروعان|مشاريع|مشروعًا)، عقود قائمة \d+ (عقد|عقدان|عقود|عقدًا)$/.test(l)),
   lines.join(' | '));
 ok('private plots and cap name unit',
-  lines.some((l) => /^أراضٍ خاصة \d+ أرضًا من سقف \d+ أرضًا$/.test(l)),
+  lines.some((l) => /^أراضٍ خاصة \d+ (أرض|أرضان|أراضٍ|أرضًا) من سقف \d+ (أرض|أرضان|أراضٍ|أرضًا)$/.test(l)),
   lines.join(' | '));
 ok('settled and written-off contracts name unit',
-  lines.some((l) => /^تأجيلات \d+ شهر، خلصت \d+ عقدًا، مشطوبة \d+ عقدًا$/.test(l)),
+  lines.some((l) => /^تأجيلات \d+ (شهر|شهران|أشهر)، خلصت \d+ (عقد|عقدان|عقود|عقدًا)، مشطوبة \d+ (عقد|عقدان|عقود|عقدًا)$/.test(l)),
   lines.join(' | '));
 ok('every summary line under 12 words',
   lines.every((l) => words(l) < 12),

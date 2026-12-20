@@ -274,3 +274,27 @@ export const OFFER_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 عروض» / «11 عرضًا» — count with its offer noun. */
 export const offersCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, OFFER_COUNT_FORMS_AR)}`;
+
+export const REQUEST_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا',
+};
+
+/** «3 طلبات» / «11 طلبًا» — count with its request noun. */
+export const requestsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, REQUEST_COUNT_FORMS_AR)}`;
+
+export const PROJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مشروع', two: 'مشروعان', few: 'مشاريع', many: 'مشروعًا',
+};
+
+/** «3 مشاريع» / «11 مشروعًا» — count with its project noun. */
+export const projectsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PROJECT_COUNT_FORMS_AR)}`;
+
+export const LAND_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أرض', two: 'أرضان', few: 'أراضٍ', many: 'أرضًا',
+};
+
+/** «3 أراضٍ» / «11 أرضًا» — count with its land noun. */
+export const landsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LAND_COUNT_FORMS_AR)}`;

@@ -36,6 +36,15 @@ import {
 import { getCubePurchasePrice } from './production';
 import { formatGoldAmountAr, formatSilverAr, roundToCopperStep } from './silver';
 import { STRINGS } from './strings';
+import {
+  contractsCountAr,
+  landsCountAr,
+  monthsCountAr,
+  plotsCountAr,
+  projectsCountAr,
+  requestsCountAr,
+  workersCountAr,
+} from './countNounAr';
 import type { GameState, InvestmentContract, LandRequest } from './types';
 
 const clean = (v: unknown): number =>
@@ -121,7 +130,7 @@ export function investmentRequestInspectorLinesAr(input: {
     `الأرض ${land} ذهب + المشروع ${project} ذهب`,
     // V3.1664: crew count names its workers, like the gold
     // lines above name «ذهب».
-    `الطاقم ${clean(input.crewNeeded)} عاملًا`,
+    `الطاقم ${workersCountAr(clean(input.crewNeeded))}`,
   ];
 }
 
@@ -291,7 +300,7 @@ function requestView(
     }
     if (countPrivatePlots(state.cubes) >= getPrivatePlotCap(state.cubes)) {
       approvalBlockersAr.push(
-        `سقف الأراضي الخاصة ممتلئ: ${countPrivatePlots(state.cubes)} قطعة من ${getPrivatePlotCap(state.cubes)} قطعة`
+        `سقف الأراضي الخاصة ممتلئ: ${plotsCountAr(countPrivatePlots(state.cubes))} من ${plotsCountAr(getPrivatePlotCap(state.cubes))}`
       );
     }
     const plotInvalid =
@@ -356,8 +365,8 @@ function requestView(
     ...(financingChanged
       ? [`كان ${storedFinancingGold} ذهب وقت الطلب؛ القبول بالرقم الحي`]
       : []),
-    `عمر الطلب ${requestAgeMonths} شهر، باقي ${requestMonthsLeft} شهر`,
-    `يتلغي بعد ${LAND_REQUEST_EXPIRY_MONTHS} أشهر من غير قرار`,
+    `عمر الطلب ${monthsCountAr(requestAgeMonths)}، باقي ${monthsCountAr(requestMonthsLeft)}`,
+    `يتلغي بعد ${monthsCountAr(LAND_REQUEST_EXPIRY_MONTHS)} من غير قرار`,
     ...(approvalBlockersAr.length > 0
       ? ['القبول واقف دلوقتي:', ...approvalBlockersAr]
       : []),
@@ -424,14 +433,14 @@ function contractRow(
     paidGold: view.paidGold,
     outstandingGold: view.outstandingGold,
     deferredMonths: view.deferredMonths,
-    lineAr: [...view.linesAr, ...partnerLinesAr, `عمر العقد ${ageMonths} شهر`].join('\n'),
+    lineAr: [...view.linesAr, ...partnerLinesAr, `عمر العقد ${monthsCountAr(ageMonths)}`].join('\n'),
     linesAr: [
       ...view.linesAr,
       // V3.817/V3.1059: syndicates have no partner cap — joining
       // names (or whole lines) reached 14+ words (احمد law
       // 2026-12-17), so each name and line stands alone.
       ...partnerLinesAr,
-      `عمر العقد ${ageMonths} شهر`,
+      `عمر العقد ${monthsCountAr(ageMonths)}`,
     ],
   };
 }
@@ -475,9 +484,9 @@ export function citizenInvestmentFinancingProjectContractView(
   const linesAr = [
     // V3.1664: summary counts name their unit, like the gold
     // lines below name «ذهب».
-    `طلبات معلقة ${requests.length} طلبًا، مستنية بناء ${waitingBuildProjects} مشروعًا`,
-    `مشاريع مبنية ${builtPrivateProjects} مشروعًا، عقود قائمة ${active.length} عقدًا`,
-    `أراضٍ خاصة ${privatePlots} أرضًا من سقف ${privatePlotCap} أرضًا`,
+    `طلبات معلقة ${requestsCountAr(requests.length)}، مستنية بناء ${projectsCountAr(waitingBuildProjects)}`,
+    `مشاريع مبنية ${projectsCountAr(builtPrivateProjects)}، عقود قائمة ${contractsCountAr(active.length)}`,
+    `أراضٍ خاصة ${landsCountAr(privatePlots)} من سقف ${landsCountAr(privatePlotCap)}`,
     'المؤسس يدفع 65٪ على الأقل بعد احتياطيه',
     'التمويل يغطي عجز الأرض والمشروع بس',
     'الاحتياطي ما بيتموّلش، من مال المؤسس',
@@ -491,8 +500,8 @@ export function citizenInvestmentFinancingProjectContractView(
     `بعد ${PRIVATE_BUILD_MAX_RETRIES} محاولات فاشلة ترجع للتاج`,
     'محاولات، مش وعد بثلاثة أشهر كاملة',
     'أرض خاصة واحدة لكل مواطن',
-    `الطلب يتلغي بعد ${LAND_REQUEST_EXPIRY_MONTHS} أشهر بلا قرار`,
-    `الرفض يوقف نفس المشروع ${LAND_DENIAL_COOLDOWN_MONTHS} أشهر`,
+    `الطلب يتلغي بعد ${monthsCountAr(LAND_REQUEST_EXPIRY_MONTHS)} بلا قرار`,
+    `الرفض يوقف نفس المشروع ${monthsCountAr(LAND_DENIAL_COOLDOWN_MONTHS)}`,
     'القرض الحسن أصله بس',
     'الاستصناع أصل وهامش ثابت من العقد',
     'الشراكة حصة من صافي ربح الشهر',
@@ -507,7 +516,7 @@ export function citizenInvestmentFinancingProjectContractView(
     'الاستصناع يلغي هامشه؛ الأصل بس',
     'القرض الحسن أصله يفضل مستحقًا',
     `اتدفع ${activePaidGold} ذهب، الباقي ${activeOutstandingGold} ذهب`,
-    `تأجيلات ${activeDeferredMonths} شهر، خلصت ${settledContracts} عقدًا، مشطوبة ${writtenOffContracts} عقدًا`,
+    `تأجيلات ${monthsCountAr(activeDeferredMonths)}، خلصت ${contractsCountAr(settledContracts)}، مشطوبة ${contractsCountAr(writtenOffContracts)}`,
     'مش ضمان إن المشروع يتبني أو يربح',
     'الأرقام لحظة القبول، ممكن تتغير',
   ];

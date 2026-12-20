@@ -29,6 +29,7 @@
 // month defers, and deferral adds nothing. Every leg is a transfer
 // of existing gold — nothing is minted, nothing burned.
 import { ISTISNA_MARGIN_BASE } from './constants';
+import { monthsCountAr } from './countNounAr';
 import { privateBooksNet } from './privateBooks';
 import type {
   Citizen,
@@ -209,7 +210,7 @@ export function investmentContractView(contract: InvestmentContract): Investment
   const linesAr = [
     `${labelAr} — ${statusAr}`,
     `اتدفع ${paidGold} ذهب، الباقي ${outstandingGold} ذهب`,
-    ...(deferredMonths > 0 ? [`تأجل ${deferredMonths} شهر`] : []),
+    ...(deferredMonths > 0 ? [`تأجل ${monthsCountAr(deferredMonths)}`] : []),
     nextAr,
     ...(contract.status === 'active'
       ? [

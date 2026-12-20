@@ -8719,3 +8719,22 @@ One-minute simulation sound (92,509 ticks, gold 1688,
 population 16). Build green boot stamp V3.1708;
 manifest 427 files digest 0d7609fa, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1709 investment counted-noun form (2026-12-20)
+Citizen-investment face printed one fixed counted form
+for every crew/plot/month/request/project/contract/land
+count («الطاقم 3 عاملًا», «3 قطعة», «عمر الطلب 3 شهر»,
+«طلبات معلقة 3 طلبًا», «3 مشروعًا», «3 عقدًا»,
+«3 أرضًا»), and its private-land and contract-deferral
+twins did the same; now via countedNounAr
+workersCountAr/plotsCountAr/monthsCountAr/
+requestsCountAr/projectsCountAr/contractsCountAr/
+landsCountAr («3 عمال», «3 طلبات», «3 مشاريع»,
+«3 عقود», «0 أرض من سقف 6 أراضٍ»). Guard v31709:
+15 defect fails before (plus version/list), 20/20
+green after incl. 60 ticks; v31708, v31664, v31687,
+honest-text and advisor-daily green.
+One-minute simulation sound (94,201 ticks, gold 1688,
+population 16). Build green boot stamp V3.1709;
+manifest 427 files digest faef1a2c, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
