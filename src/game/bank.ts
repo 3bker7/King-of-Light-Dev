@@ -14,6 +14,7 @@ import { cubeHasResidenceRight } from './assetShares';
 import { findPalaceCube, getCubePurchasePrice } from './production';
 import { derivedBuildCost } from './pricing';
 import { STRINGS, nameOrFallbackAr } from './strings';
+import { formatGoldAmountAr } from './silver';
 import type {
   BankLoan,
   Cube,
@@ -1193,7 +1194,7 @@ export function executeBuybackCube(
     return {
       state,
       success: false,
-      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${askPrice - Math.max(0, Math.floor(state.gold))} ذهب`,
+      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${formatGoldAmountAr(askPrice - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)}`,
     };
   }
 
@@ -1221,7 +1222,7 @@ export function executeBuybackCube(
     return {
       state,
       success: false,
-      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${askPrice - Math.max(0, Math.floor(state.gold))} ذهب`,
+      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${formatGoldAmountAr(askPrice - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)}`,
     };
   }
 

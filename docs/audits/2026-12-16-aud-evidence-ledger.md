@@ -5646,3 +5646,15 @@ v31485/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1486; manifest 426 files digest 05d125e9,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1487 buyback shortfall silver: the bank-land buyback card
+and refusal ignored the treasury silver purse — gold one under
+the ask with 99 silver was told «ناقصك 1 ذهب» although the real
+shortfall is 1 silver. Both now name the true shortfall
+including silver; no price/logic change. Guard v31487 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31486/v31485/honest-text/advisor-daily green; bank-test and
+v3231 failures identical on V3.1486 base; build green boot
+stamp V3.1487; manifest 426 files digest 47973019, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.

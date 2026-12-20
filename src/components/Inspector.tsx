@@ -40,6 +40,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
+import { formatGoldAmountAr } from '../game/silver';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -1544,7 +1545,7 @@ export function Inspector({
           </button>
           {state.gold < askPrice && (
             <p className="text-xs font-bold text-[#A83629] text-center">
-              ناقصك {askPrice - Math.max(0, Math.floor(state.gold))} ذهب عشان تسترد الأرض من بنك الشعب
+              ناقصك {formatGoldAmountAr(askPrice - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)} عشان تسترد الأرض من بنك الشعب
             </p>
           )}
           {landCard(cube)}

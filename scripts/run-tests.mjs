@@ -627,6 +627,7 @@ export const CURATED = [
   'tests/v31484-auth-error-lines-test.ts',
   'tests/v31485-origin-lines-test.ts',
   'tests/v31486-away-spend-tax-lines-test.ts',
+  'tests/v31487-buyback-shortfall-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
