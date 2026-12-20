@@ -6161,3 +6161,13 @@ v31527/v31513/honest-text/advisor-daily green (12/12 files);
 build green boot stamp V3.1528; manifest 426 files digest
 6c24ad76, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1529 stars arrears half silver: stars/trust floored arrears
+silver, so 0.5 silver arrears showed no arrears, deducted
+nothing, and mixed arrears hid the half. Both faces now keep
+the half, forged clamped at 99.5. Guard v31529 5 defect FAIL
+before (plus version/list), 11/11 after incl. 60 ticks;
+v31528/v31505/honest-text/advisor-daily green; build green
+boot stamp V3.1529; manifest 426 files digest fb3c1529,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
