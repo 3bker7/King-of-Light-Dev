@@ -8581,3 +8581,19 @@ pre-existing in V3.1698 base. One-minute simulation sound
 (92,710 ticks, gold 1286, population 13). Build green boot
 stamp V3.1699; manifest 427 files digest 40c7443f, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1700 Inspector counted-noun form (2026-12-20)
+Inspector counts printed the 11-99 counted form for every
+count («كملها 3 مواطنًا», «محجوزة (3 شهر)», «3 عامل»,
+«3 نقطة», «تغطية النقد: 3 يوم», «3 سنة», «3 بانتظار قبر»,
+«3 جديد», «3 قرار»); now via countedNounAr with new
+point/year/decision forms («3 مواطنين», «3 أشهر»,
+«3 عمال», «3 نقاط», «3 أيام», «3 سنوات», «3 متوفون
+بانتظار قبر», «3 برقيات بلا قراءة», «3 قرارات»).
+Guard v31700: 11 fails before (incl. version/list), green
+after incl. 60 ticks; v31671 pin updated, v31699,
+honest-text, advisor-daily green (12/12 files). One-minute
+simulation sound (90,445 ticks, gold 1290, population 13).
+Build green boot stamp V3.1700; manifest 427 files digest
+1fc67d74, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

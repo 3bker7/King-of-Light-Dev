@@ -69,7 +69,7 @@ ok('last attendance names citizens',
   text.includes('كملها 4 مواطنين.'), text);
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 ok('inspector last attendance names citizens',
-  inspector.includes('كملها {lastPrayer.attendance} مواطنًا'),
+  inspector.includes('كملها {citizensCountAr(lastPrayer.attendance)}'),
   'bare inspector attendance');
 ok('every line under 12 words',
   view.linesAr.every((l) => words(l) < 12),

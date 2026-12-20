@@ -206,3 +206,23 @@ export const DECEASED_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 متوفون» / «11 متوفى» — count with its deceased noun. */
 export const deceasedCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DECEASED_COUNT_FORMS_AR)}`;
+
+/** «3 نقاط» / «11 نقطة» — count with its point noun. */
+export const pointsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, POINT_COUNT_FORMS_AR)}`;
+
+export const YEAR_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سنة', two: 'سنتان', few: 'سنوات', many: 'سنة',
+};
+
+/** «3 سنوات» / «11 سنة» — count with its year noun. */
+export const yearsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, YEAR_COUNT_FORMS_AR)}`;
+
+export const DECISION_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قرار', two: 'قراران', few: 'قرارات', many: 'قرارًا',
+};
+
+/** «3 قرارات» / «11 قرارًا» — count with its decision noun. */
+export const decisionsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, DECISION_COUNT_FORMS_AR)}`;

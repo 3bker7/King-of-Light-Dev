@@ -42,7 +42,7 @@ import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { purseExactGold } from '../game/investmentFinance';
-import { workersCountAr } from '../game/countNounAr';
+import { citizensCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, monthsCountAr, pointsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -611,7 +611,7 @@ function SlotCard({
                 <span className="font-extrabold text-[#2B2118]">{w.name}</span>
               )}
               <span className="text-xs font-bold text-[#6F5C43]">
-                {ageYears(w, gameState!.totalMonths)} سنة
+                {yearsCountAr(ageYears(w, gameState!.totalMonths))}
               </span>
             </div>
           ))}
@@ -789,7 +789,7 @@ function SlotCard({
               {lastPrayer ? (
                 <span className="tabular-nums-latin">
                   آخر صلاة مسجلة في المملكة: {PRAYER_NAMES_AR[lastPrayer.key]}{' '}
-                  في اليوم {lastPrayer.day} — كملها {lastPrayer.attendance} مواطنًا،
+                  في اليوم {lastPrayer.day} — كملها {citizensCountAr(lastPrayer.attendance)}،
                   وده رقم المملكة مش المسجد ده لوحده
                 </span>
               ) : (
@@ -821,7 +821,7 @@ function SlotCard({
               <span className="flex items-center gap-1.5">
                 <span className="text-xs font-extrabold text-[#6F5528] tabular-nums-latin">
                   {plotGraves.length}/30
-                  {stats.queued > 0 ? ` · ${stats.queued} بانتظار قبر` : ''}
+                  {stats.queued > 0 ? ` · ${deceasedCountAr(stats.queued)} بانتظار قبر` : ''}
                 </span>
                 {card && (
                   <button
@@ -1515,7 +1515,7 @@ export function Inspector({
               <span>أرض لدى بنك الشعب</span>
             </div>
             <span className="px-2 py-0.5 rounded-md bg-[#EDF2F7] text-xs font-extrabold text-[#4A5568]">
-              محجوزة ({held} شهر)
+              محجوزة ({monthsCountAr(held)})
             </span>
           </div>
 
@@ -1996,7 +1996,7 @@ export function Inspector({
                       <span>المستشار الملكي وسجل القرارات</span>
                     </span>
                     <span className="px-1.5 py-0.2 rounded bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin">
-                      {unreadFaxes > 0 ? `${unreadFaxes} جديد` : `${state.decrees.length} قرار`}
+                      {unreadFaxes > 0 ? `${faxesCountAr(unreadFaxes)} بلا قراءة` : decisionsCountAr(state.decrees.length)}
                     </span>
                   </button>
                 )}
@@ -2250,7 +2250,7 @@ export function Inspector({
                       <span className="font-extrabold text-[#2B2118] truncate">
                         {applicant?.name ?? 'مواطن'}{' '}
                         <span className="font-bold text-[#6F5C43] tabular-nums-latin">
-                          ({applicantAge} سنة)
+                          ({yearsCountAr(applicantAge)})
                         </span>
                       </span>
                       <span className="font-extrabold text-[#8A5F12] shrink-0 tabular-nums-latin">
@@ -2448,7 +2448,7 @@ export function Inspector({
               <span className="text-[#6F5C43] font-bold">آخر رواتب</span>
               {state.lastPayroll ? (
                 <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                  {state.lastPayroll.workers} عامل ·{' '}
+                  {workersCountAr(state.lastPayroll.workers)} ·{' '}
                   {fmtGoldSilver(state.lastPayroll.paid)}/
                   {fmtGoldSilver(state.lastPayroll.due)}
                 </span>
@@ -2588,7 +2588,7 @@ export function Inspector({
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-extrabold tabular-nums-latin ${inflationTone}`}
               >
                 <Gauge className="w-3 h-3" />
-                <span>{state.inflationIndex} نقطة</span>
+                <span>{pointsCountAr(state.inflationIndex)}</span>
               </span>
             </div>
           </div>
@@ -3099,7 +3099,7 @@ export function Inspector({
                         </span>
                         <span className="tabular-nums-latin">
                           تغطية النقد:{' '}
-                          {selectedCube.privateSolvency.cashCoverDays} يوم
+                          {daysCountAr(selectedCube.privateSolvency.cashCoverDays)}
                         </span>
                       </div>
                       <div className="tabular-nums-latin opacity-80">
