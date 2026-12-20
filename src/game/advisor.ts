@@ -2589,7 +2589,9 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: 'high',
         textAr: `${sick} مرضى بلا عيادة — ابنِ عيادة.`,
-        action: { type: 'none' },
+        // V3.1375: advice takes the player to the place — arm the
+        // clinic build instead of naming it with no action.
+        action: { type: 'arm_theme', themeId: 'clinic' },
       });
     } else if (sick >= 1 && clinic.degraded) {
       lines.push({
@@ -2603,7 +2605,11 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: 'high',
         textAr: `${sick} مرضى والعيادة بلا طبيب — الدواء وحده لا يعالج أحدًا`,
-        action: { type: 'none' },
+        // V3.1375: focus the doctorless clinic itself, like the
+        // degraded line above already does.
+        action: clinic.idleCubeId !== null
+          ? { type: 'focus_cube', cubeId: clinic.idleCubeId }
+          : { type: 'none' },
       });
     } else if (
       sick >= 3 &&
