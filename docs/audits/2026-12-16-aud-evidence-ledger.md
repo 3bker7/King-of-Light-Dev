@@ -6299,3 +6299,15 @@ v31506/v31539/honest-text/advisor-daily green; build green boot
 stamp V3.1540; manifest 426 files digest 2e79722c, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1541 supply-contract half silver: citizen and treasury purses
+settle in half-silver steps to 99.5, but supply-contract money
+helpers floored both purses at whole silver — settling a contract
+destroyed the credited citizen's half silver and the treasury's
+half silver, and a forged remainder read past 99.5. Contract money
+keeps the exact half, forged clamped at 99.5. Guard v31541 5 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31540/v3829/honest-text/advisor-daily green (12/12 files); build
+green boot stamp V3.1541; manifest 426 files digest f287078c,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

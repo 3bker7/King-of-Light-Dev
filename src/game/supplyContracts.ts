@@ -13,6 +13,7 @@ import type {
   ChainResourceKey, Citizen, GameState, SupplyContract, SupplyContractKind,
 } from './types';
 import { STRINGS, nameOrFallbackAr } from './strings';
+import { purseValueSilver, roundToCopperStep } from './silver';
 
 export interface SupplyOffer {
   id: string; kind: SupplyContractKind; counterpartyCitizenId: number;
@@ -38,18 +39,21 @@ const NEED_BY_THEME: Record<string, ChainResourceKey[]> = {
   brick_kiln: ['coal'], glass_furnace: ['coal'],
 };
 const storeKey = (cubeId: number, slot: number) => `${cubeId}:${slot}`;
+// V3.1541: purses settle in half-silver steps to 99.5 — contract
+// money reads the exact half, forged clamped at 99.5, so settling
+// never destroys a citizen's or the treasury's half silver.
 const citizenSilver = (c: Citizen) =>
-  Math.max(0, Math.floor(c.wealth) * 100 + Math.floor(c.wageSilver ?? 0));
-const withCitizenSilver = (c: Citizen, total: number): Citizen => ({
-  ...c, wealth: Math.floor(Math.max(0, total) / 100),
-  wageSilver: Math.max(0, total) % 100,
-});
+  purseValueSilver({ gold: c.wealth, silver: c.wageSilver ?? 0 });
+const withCitizenSilver = (c: Citizen, total: number): Citizen => {
+  const t = Math.max(0, roundToCopperStep(total));
+  return { ...c, wealth: Math.floor(t / 100), wageSilver: t % 100 };
+};
 const treasurySilverTotal = (s: GameState) =>
-  Math.max(0, Math.floor(s.gold) * 100 + Math.floor(s.treasurySilver ?? 0));
-const withTreasurySilver = (s: GameState, total: number) => ({
-  gold: Math.floor(Math.max(0, total) / 100),
-  treasurySilver: Math.max(0, total) % 100,
-});
+  purseValueSilver({ gold: s.gold, silver: s.treasurySilver ?? 0 });
+const withTreasurySilver = (s: GameState, total: number) => {
+  const t = Math.max(0, roundToCopperStep(total));
+  return { gold: Math.floor(t / 100), treasurySilver: t % 100 };
+};
 
 /** V3.829: the good's Arabic name for the player's face. meal/drink
  * are chain goods with no STRINGS.resources entry; an unknown key is

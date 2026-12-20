@@ -681,6 +681,7 @@ export const CURATED = [
   'tests/v31538-arrears-settlement-half-silver-test.ts',
   'tests/v31539-share-purse-half-silver-test.ts',
   'tests/v31540-observatory-arrears-half-silver-test.ts',
+  'tests/v31541-supply-contract-half-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
