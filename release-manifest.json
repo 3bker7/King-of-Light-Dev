@@ -1,6 +1,6 @@
 {
- "version": "V3.1544",
- "digest": "696972ae390d7c1f7e471d8805957bfe561b308195b49927c72a9fa45c66d79e",
+ "version": "V3.1545",
+ "digest": "7e043721c0ace7e4b0d16145cc0f16c551d594b25263bbd90580787037976f01",
  "files": [
   {
    "path": "index.html",
@@ -932,7 +932,7 @@
   },
   {
    "path": "src/game/goldLedgerView.ts",
-   "sha256": "27448fefd9f3b4ca039d39a02cdad5731f0a17b2f4b77fd2dfce12e43f31a68d"
+   "sha256": "06a98658536ba58679b3aa6726861531caf1a5b4c82d6ca225c7cfaf2f718268"
   },
   {
    "path": "src/game/goldenSave.ts",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "01f582cc1e03c6947100daa59ec42d041b0fb9a7210449a00da4de968d0c06fa"
+   "sha256": "392b9098889b2029099b405916b4d2cf5f89ed199bd857f8e736b451e7af33d0"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1396,7 +1396,7 @@
   },
   {
    "path": "src/game/silver.ts",
-   "sha256": "cca78db647110ee1eae1d624f66cef0a300805b3df66e276a21a93252dbce3aa"
+   "sha256": "62de431293569f27507e15e8a37b90bae07cfa279169a12a625f7d0dc734eaf2"
   },
   {
    "path": "src/game/skills.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a63619048266592f117751ad2d644110dbce03acc6a9d8f811e0e20b4dc4ba00"
+   "sha256": "14a4e5ebcd63f9c237d523dfccb62318844fc1cee96776cf2bdb39e788fc07e5"
   },
   {
    "path": "src/game/visas.ts",

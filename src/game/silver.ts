@@ -69,6 +69,27 @@ export function formatSilverAr(totalSilver: number): string {
   return `${silverText} فضة`;
 }
 
+/** V3.1545: citizens' true wealth in exact silver — whole-gold
+ *  wealth plus each wageSilver purse (half-silver steps, forged
+ *  clamped at the 99.5 fraction cap). Faces naming citizen wealth
+ *  from whole gold alone hid every purse. Absent citizens keep
+ *  the recorded whole-gold total, never invented silver. */
+export function citizenWealthSilver(
+  citizens: readonly { wealth?: number; wageSilver?: number }[] | undefined,
+  recordedGold: number
+): number {
+  if (!Array.isArray(citizens)) {
+    return Math.max(0, Math.floor(recordedGold) || 0) * SILVER_PER_GOLD;
+  }
+  let total = 0;
+  for (const c of citizens) {
+    total += Math.max(0, Math.floor(c?.wealth ?? 0) || 0) * SILVER_PER_GOLD
+      + Math.min(99.5, Math.max(0,
+        Math.round((c?.wageSilver ?? 0) * 2) / 2));
+  }
+  return total;
+}
+
 /** Player-facing gold amount that may carry silver fractions (tax
  *  statements): "12 ذهب و34 فضة", never a bare decimal gold. */
 export function formatGoldAmountAr(gold: number): string {

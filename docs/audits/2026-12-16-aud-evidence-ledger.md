@@ -6351,3 +6351,17 @@ crash identical to base); build green boot stamp V3.1544;
 manifest 426 files digest 696972ae, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1545 citizen wealth purse silver: citizens carry wageSilver
+purses settling in half-silver steps to 99.5 beside whole-gold
+wealth, but the gold-ledger balance line and stars economy line
+named citizen wealth from whole gold alone — ten citizens at
+99.5 silver each read 0 gold while 9 gold 95 silver sat in
+purses, under a face claiming exact silver. Both faces now sum
+wealth plus clamped purses via citizenWealthSilver; stars value
+unchanged. Guard v31545 3 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31544/honest-text/advisor-daily/
+v3329/v3489 green (13/13 files); build green boot stamp V3.1545;
+manifest 426 files digest 7e043721, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No Firebase/public.
+AUD 0/24.

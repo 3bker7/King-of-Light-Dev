@@ -28,7 +28,7 @@ import { computeTaxMoodDelta } from './taxPolicy';
 import { istisnaOverdue } from './construction';
 import { computeStaffing, makeSlotKey } from './production';
 import { isTreasuryLedgerEntry, ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
-import { formatGoldAmountAr } from './silver';
+import { citizenWealthSilver, formatGoldAmountAr, formatSilverAr } from './silver';
 import {
   formatPopulationCausesAr,
   POPULATION_LEDGER_CAP,
@@ -970,7 +970,7 @@ export function kingdomStars(state: GameState): KingdomStars {
         clamp01((pop > 0 ? state.citizenWealth / pop : 0) / 60) *
           (0.6 + 0.4 * clamp01(employment))
       ),
-      detailAr: `ثروة المواطنين ${Math.round(state.citizenWealth)} ذهب، والتشغيل ${Math.round(employment * 100)}%.`,
+      detailAr: `ثروة المواطنين ${formatSilverAr(citizenWealthSilver(state.citizens, state.citizenWealth))}، والتشغيل ${Math.round(employment * 100)}%.`,
     },
     {
       id: 'people',

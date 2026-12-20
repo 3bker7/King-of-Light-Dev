@@ -14,7 +14,7 @@ import {
   ledgerMonthStart,
 } from './goldLedger';
 import { goldLedgerSummary } from './hudDetails';
-import { roundToCopperStep } from './silver';
+import { citizenWealthSilver, roundToCopperStep } from './silver';
 import type { GameState, LedgerEntry } from './types';
 
 /** Exact gold+silver text, copper half-steps kept: "12 ذهب و34.5 فضة",
@@ -62,7 +62,7 @@ export interface GoldLedgerMovementBalanceReasonView {
 type GoldLedgerStateSlice = Pick<
   GameState,
   'gold' | 'treasurySilver' | 'citizenWealth' | 'palaceOfPeople' | 'peoplesBank' | 'ledger' | 'day'
->;
+> & { citizens?: GameState['citizens'] };
 
 function rowAr(e: LedgerEntry): GoldLedgerRowAr {
   const signedSilver = ledgerEntrySilver(e);
@@ -121,7 +121,7 @@ export function goldLedgerMovementBalanceReasonView(
     'الذهب وفضة الخزينة مع بعض.',
     'ده رصيد الخزينة بس.',
     'مش كل فلوس المملكة.',
-    `ثروة المواطنين: ${formatExactSilverAr(Math.max(0, state.citizenWealth) * 100)}.`,
+    `ثروة المواطنين: ${formatExactSilverAr(citizenWealthSilver(state.citizens, state.citizenWealth))}.`,
     `قصر الشعب: ${formatExactSilverAr(Math.max(0, state.palaceOfPeople.gold) * 100 + Math.max(0, state.palaceOfPeople.silver ?? 0))}.`,
     `بنك الشعب: ${formatExactSilverAr(Math.max(0, state.peoplesBank.gold) * 100 + Math.max(0, state.peoplesBank.silver ?? 0))}.`,
     'كل حساب لوحده تمامًا.',
