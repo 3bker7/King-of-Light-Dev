@@ -5860,3 +5860,13 @@ v31501/honest-text/advisor-daily green; build green boot stamp
 V3.1502; manifest 426 files digest 497109e1, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1503 advisor arrears silver: first step + monthly arrears and
+istisna lines read the exact arrears pool (gold + unpaidSilver);
+silver-only arrears now named, stale satisfaction-cap claim
+replaced with gradual wording. Guard v31503 6 defect FAIL before
+(plus version/list), 11/11 after incl. 60 ticks;
+v31502/honest-text/advisor-daily/v31297/v31379 green; build green
+boot stamp V3.1503; manifest 426 files digest af50f585, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

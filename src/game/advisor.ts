@@ -933,7 +933,19 @@ export function advisorPayrollAvailable(input: {
  * payroll/upkeep warnings printed a bare decimal with no currency
  * («مواردك 1.25»). Name gold and silver; zero stays «0 ذهب».
  */
-export function advisorAvailableAr(available: number): string {
+export // V3.1503: wage arrears are one exact pool — whole gold in
+// state.arrears plus the silver remainder in
+// salarySystem.unpaidSilver. Advisor faces name both.
+function arrearsAmountAr(gold: number, silverRemainder?: number): string {
+  const silver = Math.min(99, Math.max(0, Math.floor(silverRemainder ?? 0)));
+  return formatGoldAmountAr(Math.max(0, Math.floor(gold)) + silver / 100);
+}
+function arrearsPoolSilver(gold: number, silverRemainder?: number): number {
+  return Math.max(0, Math.floor(gold)) * 100 +
+    Math.min(99, Math.max(0, Math.floor(silverRemainder ?? 0)));
+}
+
+function advisorAvailableAr(available: number): string {
   return available > 0 ? formatGoldAmountAr(available) : '0 ذهب';
 }
 
@@ -1441,13 +1453,13 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       action: { type: 'open_bank' },
     });
   }
-  if ((state.arrears ?? 0) > 0) {
-    // V3.1297: unpaid wages cap satisfaction until paid — the
+  if (arrearsPoolSilver(state.arrears ?? 0, state.salarySystem?.unpaidSilver) > 0) {
+    // V3.1297: unpaid wages lower satisfaction gradually — the
     // advisor names them before shop/jobs instead of skipping.
     return step({
       id: 'arrears',
       titleAr: 'ابدأ من هنا: ادفع الأجور المتأخرة',
-      reasonAr: `عليك ${state.arrears} ذهب أجور متأخرة مجمعة.\nرضا الناس محبوس لحد السداد.`,
+      reasonAr: `عليك ${arrearsAmountAr(state.arrears ?? 0, state.salarySystem?.unpaidSilver)} أجور متأخرة مجمعة.\nبتخصم من الرضا بالتدريج، وبتتسوى مع الرواتب.`,
       buttonAr: 'افتح البنك',
       action: { type: 'open_bank' },
     });
@@ -2175,6 +2187,8 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
 export interface AdvisorBriefingInput {
   month: number;
   arrears: number;
+  /** Silver remainder of the arrears pool (0–99). Absent ⇒ 0. */
+  arrearsSilver?: number;
   bankLoans: BankLoan[];
   inflationIndex: number;
   lastMonthStats: LastMonthStats;
@@ -2402,15 +2416,15 @@ export function computeAdvisorBriefing(
   // phrasing chosen by the band of their own driving value, so a
   // months-long condition does not read byte-identical every month —
   // the wording changes because the kingdom's numbers changed.
-  if (input.arrears > 0) {
+  if (arrearsPoolSilver(input.arrears, input.arrearsSilver) > 0) {
     lines.push({
       severity: 'critical',
       textAr:
         input.arrears >= 500
-          ? `متأخرات رواتب مجمعة ${input.arrears} ذهب تخفض الرضا شهريًا.`
+          ? `متأخرات رواتب مجمعة ${arrearsAmountAr(input.arrears, input.arrearsSilver)} تخفض الرضا شهريًا.`
           // V3.973: wage arrears settle with payroll; there is
           // no manual payment to order.
-          : `متأخرات رواتب مجمعة ${input.arrears} ذهب — تتسوى مع الرواتب.`,
+          : `متأخرات رواتب مجمعة ${arrearsAmountAr(input.arrears, input.arrearsSilver)} — تتسوى مع الرواتب.`,
       // V3.1379: critical line, same remedy as the first step
       // (V3.1297) — open the bank instead of naming it buttonless.
       action: { type: 'open_bank' },
@@ -2600,11 +2614,11 @@ export function computeAdvisorBriefing(
       (istisna.status === 'ready' || istisna.status === 'active') &&
       input.gold < 100
     ) {
-      if (input.arrears > 0) {
+      if (arrearsPoolSilver(input.arrears, input.arrearsSilver) > 0) {
         const palace = input.cubes.find((c) => c.themeId === 'palace');
         lines.push({
           severity: 'high',
-          textAr: `متأخرات أجور مجمعة ${input.arrears} ذهب تمنع الاستصناع.`,
+          textAr: `متأخرات أجور مجمعة ${arrearsAmountAr(input.arrears, input.arrearsSilver)} تمنع الاستصناع.`,
           action: palace
             ? { type: 'focus_cube', cubeId: palace.id }
             : { type: 'open_bank' },
@@ -3274,6 +3288,7 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
   return computeAdvisorBriefing({
     month: state.totalMonths,
     arrears: state.arrears,
+    arrearsSilver: state.salarySystem?.unpaidSilver,
     bankLoans: state.bankLoans,
     inflationIndex: state.inflationIndex,
     lastMonthStats: state.lastMonthStats,

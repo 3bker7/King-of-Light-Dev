@@ -2879,6 +2879,7 @@ export function runMonthlyProcessor(
     ? computeAdvisorBriefing({
         month: nextTotalMonths,
         arrears: nextArrears,
+        arrearsSilver: wageRes.arrears.silver,
         bankLoans,
         inflationIndex: input.inflationIndex,
         lastMonthStats,
