@@ -52,7 +52,7 @@ ok('real shortfall exact', (short.errorAr ?? '').includes('ينقصك 2 ذهب �
 const overlay = readFileSync('src/components/BankOverlay.tsx', 'utf8');
 ok('overlay shortfall clamped / whole-gold aware',
   overlay.includes('السداد بذهب كامل، زوّد ذهبك') &&
-  overlay.includes('owed - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100 > 0'),
+  overlay.includes('owed - treasuryExactGold(state.gold, state.treasurySilver) > 0'),
   'overlay still renders raw shortfall');
 ok('overlay palace-loan shortfall whole-gold aware',
   overlay.includes('القرض بذهب كامل، فضة القصر ما تكفيش') &&

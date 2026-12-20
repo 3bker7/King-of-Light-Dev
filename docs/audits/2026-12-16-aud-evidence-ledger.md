@@ -7277,3 +7277,17 @@ v31613/honest-text/advisor-daily green (11/11 files). Build
 green boot stamp V3.1614; manifest 426 files, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed.
 No Firebase/public. AUD 0/24.
+
+## V3.1615 istisna exact treasury (2026-12-20)
+Istisna full-repay refusal and its bank card line still read raw
+treasurySilver after V3.1613 clamped the loan/buyback faces:
+forged silver named «ذهبك 100 ذهب» and hid the real shortfall,
+negative silver named negative gold, NaN named «0 فضة». Both
+faces now use treasuryExactGold (forged clamped 99.5, NaN zero)
+under 12 words; whole-gold repay gate and every frozen-economy
+number untouched, display only. Renumbered over parallel V3.1614
+bourse slice. Guard 13 FAIL before on V3.1613 base (incl.
+version/list), green after incl. 60 ticks; honest-text, v31488,
+v31610, v31613, v31614 green. One-minute simulation sound. Build
+green boot stamp V3.1615; manifest 426 files, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

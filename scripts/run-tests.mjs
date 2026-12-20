@@ -755,6 +755,7 @@ export const CURATED = [
   'tests/v31612-advisor-medicine-silver-test.ts',
   'tests/v31613-bank-whole-gold-shortfall-test.ts',
   'tests/v31614-bourse-buy-sell-price-silver-test.ts',
+  'tests/v31615-istisna-exact-treasury-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

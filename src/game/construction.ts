@@ -31,7 +31,7 @@ import {
   VALVE_CONSTRUCTION_MONTHLY_CAP,
 } from './constants';
 import { transferGold, transferSilverExact } from './goldLedger';
-import { formatGoldAmountAr, formatSilverAr, roundToCopperStep } from './silver';
+import { formatGoldAmountAr, formatSilverAr, roundToCopperStep, treasuryExactGold } from './silver';
 import type {
   ConstructionIstisna,
   Cube,
@@ -788,12 +788,14 @@ export function executeRepayIstisnaFull(state: GameState): {
   if (state.gold < remaining) {
     // V3.1610: silver may cover the price while whole gold does
     // not — name that blocker, never a negative shortfall.
-    const shortfall =
-      remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100;
+    // V3.1614: exact treasury (forged clamped 99.5, NaN zero) —
+    // raw silver named «ذهبك 100 ذهب» and hid the real shortfall.
+    const treasuryExact = treasuryExactGold(state.gold, state.treasurySilver);
+    const shortfall = remaining - treasuryExact;
     return {
       state,
       success: false,
-      errorAr: `باقي الاستصناع ${formatGoldAmountAr(remaining)}\nذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)}، ${shortfall > 0 ? `ينقصك ${formatGoldAmountAr(shortfall)}` : 'السداد بذهب كامل، زوّد ذهبك'}.`,
+      errorAr: `باقي الاستصناع ${formatGoldAmountAr(remaining)}\nذهبك ${formatGoldAmountAr(treasuryExact)}، ${shortfall > 0 ? `ينقصك ${formatGoldAmountAr(shortfall)}` : 'السداد بذهب كامل، زوّد ذهبك'}.`,
     };
   }
   const tx = transferGold(state, {
@@ -808,7 +810,7 @@ export function executeRepayIstisnaFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي الاستصناع ${formatGoldAmountAr(remaining)}\nذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)}، ينقصك ${formatGoldAmountAr(Math.max(0, remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100))}.`,
+      errorAr: `باقي الاستصناع ${formatGoldAmountAr(remaining)}\nذهبك ${formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}، ينقصك ${formatGoldAmountAr(Math.max(0, remaining - treasuryExactGold(state.gold, state.treasurySilver)))}.`,
     };
   }
   // Settlement releases any pledge and grows the king's credit record.
