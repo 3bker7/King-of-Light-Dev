@@ -580,6 +580,7 @@ export const CURATED = [
   'tests/v31437-tutorial-skip-all-silence-test.ts',
   'tests/v31438-tutorial-land-glow-test.ts',
   'tests/v31439-tutorial-market-visit-glow-test.ts',
+  'tests/v31440-tutorial-guide-replay-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

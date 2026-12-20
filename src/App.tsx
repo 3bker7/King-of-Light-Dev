@@ -5983,8 +5983,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       <TutorialOverlay
         key={tutorialNonce}
         active={entered && (tutorialOpen || !!jitStepId || !!replayStepId)}
-        jitStepId={tutorialOpen ? null : (replayStepId ?? jitStepId)}
-        replay={!tutorialOpen && !!replayStepId}
+        // V3.1440: a guide replay the player picked shows even
+        // while the main card is open — it used to be hidden by
+        // the main sequence and then cleared on close, lost.
+        jitStepId={replayStepId ?? (tutorialOpen ? null : jitStepId)}
+        replay={!!replayStepId}
         buildingThemes={practiceBuildingThemes(state.cubes, state.population, state.citizens)}
         practiceFlags={[...openedFlags,
           ...((state.warehouse?.bread ?? 0) > 0 ? ['bread-stocked'] : [])]}
@@ -5992,8 +5995,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         claimedIds={state.tutorialClaimed ?? []}
         onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
         onClose={() => {
+          // V3.1440: closing a replay returns to the main card
+          // underneath instead of clearing the whole program.
+          if (replayStepId) { setReplayStepId(null); return; }
           setTutorialOpen(false); setJitStepId(null);
-          setReplayStepId(null);
         }}
       />
       <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => { enteredRef.current = true; setEntered(true); }} playerLevel={playerLevel} />

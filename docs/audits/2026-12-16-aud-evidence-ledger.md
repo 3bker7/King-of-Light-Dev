@@ -5012,3 +5012,16 @@ v31438/v31437/v31436/honest-text/advisor-daily green; build
 green boot stamp V3.1439; manifest 426 files, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1440 tutorial guide replay: picking an explanation in
+«دليل المملكة» while the main tutorial card was open set
+replayStepId, but overlay props gave the main sequence
+priority, so the picked explanation never appeared and
+closing the main card cleared it silently. Replay now wins
+over the main card, and closing it returns to the main card
+underneath. Guard v31440 4 defect FAIL before (plus
+version/list), 12/12 after incl. 60 ticks;
+v31439/v31438/v31437/honest-text/advisor-daily green (13/13
+files); build green boot stamp V3.1440; manifest 426 files
+digest 7ca84763, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
