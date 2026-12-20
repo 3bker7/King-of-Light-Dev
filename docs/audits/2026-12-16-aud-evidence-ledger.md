@@ -6248,3 +6248,15 @@ hud pin failure identical to V3.1535 base); build green boot
 stamp V3.1536; manifest 426 files digest c1c5e32f, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1537 justice arrears half silver: arrears silver settles in
+half steps to 99.5 and the advisor arrears pool reads the exact
+half, but the justice stop floored it at 99 — arrears of 0.5
+silver alone did not stop justice and mixed arrears hid the
+half. Justice keeps the half, forged clamped at 99.5; v31510
+pin updated. Guard v31537 4 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31536/v31510/
+honest-text/advisor-daily green (12/12 files); build green boot
+stamp V3.1537; manifest 426 files digest 77041600, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

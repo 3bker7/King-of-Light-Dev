@@ -165,10 +165,11 @@ export interface JusticeVerdict {
 export function judgeJusticeStop(s: JusticeSignals): JusticeVerdict {
   const reasonsAr: string[] = [];
   // V3.1510: exact arrears pool — silver-only arrears stop too,
-  // and the reason names gold and silver.
+  // and the reason names gold and silver. V3.1537: arrears silver
+  // settles in half steps to 99.5 — keep the half, forged clamped.
   const arrearsSilverTotal =
     Math.max(0, Math.floor(s.arrearsGold)) * 100 +
-    Math.min(99, Math.max(0, Math.floor(s.arrearsSilver ?? 0)));
+    Math.min(99.5, Math.max(0, Math.round((s.arrearsSilver ?? 0) * 2) / 2));
   if (arrearsSilverTotal > 0) {
     reasonsAr.push(`متأخرات أجور مجمعة ${formatSilverAr(arrearsSilverTotal)} قائمة`);
   }

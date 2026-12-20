@@ -40,10 +40,10 @@ ok('every line under 12 words',
 const none = judgeJusticeStop({ arrearsGold: 0, arrearsSilver: 0, ...base } as any);
 ok('no arrears passes', !none.stop, JSON.stringify(none));
 
-// Forged silver remainder clamps under one gold.
+// Forged silver remainder clamps under one gold (99.5 since V3.1537).
 const forged = judgeJusticeStop({ arrearsGold: 0, arrearsSilver: 5000, ...base } as any);
 ok('forged silver clamped',
-  forged.reasonsAr.some((r) => r.includes('99 فضة')) &&
+  forged.reasonsAr.some((r) => r.includes('99.5 فضة')) &&
     !forged.reasonsAr.join(' ').includes('5000'),
   forged.reasonsAr.join(' | '));
 
