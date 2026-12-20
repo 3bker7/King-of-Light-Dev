@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5975,8 +5975,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         active={entered && (tutorialOpen || !!jitStepId || !!replayStepId)}
         jitStepId={tutorialOpen ? null : (replayStepId ?? jitStepId)}
         replay={!tutorialOpen && !!replayStepId}
-        buildingThemes={state.cubes.flatMap((c) =>
-          [c.themeId, c.secondThemeId].filter(Boolean) as string[])}
+        buildingThemes={practiceBuildingThemes(state.cubes)}
         practiceFlags={[...openedFlags,
           ...((state.warehouse?.bread ?? 0) > 0 ? ['bread-stocked'] : [])]}
         muted={state.muted}

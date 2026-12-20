@@ -4782,3 +4782,14 @@ v31415/v31416/v31418/honest-text/advisor-daily green; build
 green boot stamp V3.1420; manifest 426 files digest 18e05de3,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1421 tutorial practice working building: App fed every cube
+theme to tutorial practice, so a maintenance-stopped well (or a
+neutral/bank building) finished «ابنِ بئرًا شغالًا» and paid the
+grant with nothing working for the player. Practice themes are
+now the player's own non-degraded buildings only, either half.
+Guard v31421 defect FAIL before (plus version/list), 15/15 after
+incl. 60 ticks; v31418/v31420/honest-text/advisor-daily green
+(12/12 files); build green boot stamp V3.1421; manifest 426
+files digest 7b3180d3, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

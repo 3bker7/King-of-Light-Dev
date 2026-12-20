@@ -561,6 +561,7 @@ export const CURATED = [
   'tests/v31418-tutorial-guide-practice-test.ts',
   'tests/v31419-tutorial-phone-compact-test.ts',
   'tests/v31420-tutorial-jit-restart-test.ts',
+  'tests/v31421-tutorial-practice-working-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -110,6 +110,18 @@ export function justInTimeStep(trigger: string, seen: string[]) {
   return step && !seen.includes(step.id) ? step : null;
 }
 
+/** V3.1421: practice themes are the player's own working
+ *  buildings only — a maintenance-stopped building serves
+ *  nobody, and a neutral/bank building is not the player's. */
+export function practiceBuildingThemes(cubes: {
+  owner: string; themeId: string | null;
+  secondThemeId: string | null; degraded?: boolean;
+}[]): string[] {
+  return cubes
+    .filter((c) => c.owner === 'player' && !c.degraded)
+    .flatMap((c) => [c.themeId, c.secondThemeId].filter(Boolean) as string[]);
+}
+
 /** Real practice: a build step is done only when its building
  *  theme actually stands (either half). Other steps: done. */
 export function practiceDone(step: TutorialStep, buildingThemes: string[],
