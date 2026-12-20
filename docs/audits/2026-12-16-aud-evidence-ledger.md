@@ -9841,3 +9841,16 @@ simulation sound (92,410 ticks, gold 1329, population 17).
 Build green boot stamp V3.1794; manifest 427 files digest
 869145bb, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1795 clothing-stock signal counted noun: missing-clothing-shop
+signal printed a fixed plural for every warehouse count
+(«يوجد 1 ملابس», «يوجد 2 أحذية», «يوجد 11 ملابس»). Now via
+clothesCountAr/shoesCountAr («1 لبس», «2 لبسان», «11 لبسًا»,
+«2 حذاءان», «11 حذاءً») on the business-signal reason face.
+Guard v31795 fail-before (8 defect fails + version/list)
+then green 14/14 incl. 60 ticks; v31794, honest-text (36/36),
+advisor-daily (83/83) green; business-signals 21 legacy fails
+same count on V3.1794 base, not this slice. One-minute
+simulation sound (101,193 ticks, gold 1321, population 17).
+Build green boot stamp V3.1795; manifest 427 files digest
+8cad0558, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

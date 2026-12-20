@@ -31,7 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
-import { adultsCountAr, citizensCountAr, countedNounAr, familiesNeedingCountAr, individualsCountAr, sinceMonthsCountAr } from './countNounAr';
+import { adultsCountAr, citizensCountAr, clothesCountAr, countedNounAr, familiesNeedingCountAr, individualsCountAr, shoesCountAr, sinceMonthsCountAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -749,13 +749,14 @@ export function computeBusinessSignals(input: {
         kind: 'service',
         source: 'missing_service',
         themeId: 'clothing_shop',
+        // V3.1795: stock counts take their counted-noun form.
         reasonAr:
           clothes > 0 && shoes > 0
-            ? `يوجد ${clothes} ملابس و${shoes} أحذية في المخزن ولا يوجد\nمحل ملابس يبيعها`
+            ? `يوجد ${clothesCountAr(clothes)} و${shoesCountAr(shoes)} في المخزن ولا يوجد\nمحل ملابس يبيعها`
             : clothes > 0
-              ? `يوجد ${clothes} ملابس في المخزن ولا يوجد محل ملابس يبيعها`
+              ? `يوجد ${clothesCountAr(clothes)} في المخزن ولا يوجد محل ملابس يبيعها`
               : shoes > 0
-                ? `يوجد ${shoes} أحذية في المخزن ولا يوجد محل ملابس يبيعها`
+                ? `يوجد ${shoesCountAr(shoes)} في المخزن ولا يوجد محل ملابس يبيعها`
                 : factoryRuns
                   ? 'مصنع الملابس يعمل ولا يوجد محل ملابس يبيع إنتاجه'
                   : 'ورشة الأحذية تعمل ولا يوجد محل ملابس يبيع إنتاجها',
