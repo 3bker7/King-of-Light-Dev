@@ -938,6 +938,7 @@ export const CURATED = [
   'tests/v31795-clothing-stock-signal-counted-noun-test.ts',
   'tests/v31796-hidden-stopped-places-counted-noun-test.ts',
   'tests/v31797-market-listing-real-days-counted-noun-test.ts',
+  'tests/v31798-building-info-amount-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -9879,3 +9879,15 @@ simulation sound (89,245 ticks, gold 1333, population 17).
 Build green boot stamp V3.1797; manifest 427 files digest
 d07c2844, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1798 building-info amount units: card difference/flow lines
+printed bare resource amounts with no unit («المخبز: 2 خبز»,
+«الإنتاج نفسه: 3», «هذا ينتج الحديد: 2»). Now via unitsCountAr
+(«2 وحدتان خبز», «3 وحدات») on bakery/mill/cotton-flax/
+smith/carpenter/mine/weaver/restaurant/pasture faces, lines
+shortened under 12 words. Guard v31798 fail-before (10 defect
+fails + version/list) then green incl. 60 ticks; v31797,
+honest-text, advisor-daily green; v3514/building-info-cards
+pins identical on V3.1797 base, not this slice. One-minute
+simulation sound. Build green boot stamp V3.1798; manifest
+427 files digest 8c569741, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

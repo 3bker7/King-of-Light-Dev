@@ -213,14 +213,14 @@ function differenceFor(id: ThemeId): string | null {
       return tradeDifferences(id);
     case 'bakery':
       return L(
-        `المخبز: ${THEMES.bakery.outputAmount} خبز كل ${secondsCountAr(THEMES.bakery.cycleSeconds)}، من دقيق ومياه.`,
+        `المخبز: ${unitsCountAr(THEMES.bakery.outputAmount)} خبز كل ${secondsCountAr(THEMES.bakery.cycleSeconds)}، من دقيق ومياه.`,
         `${themeName('shop')} يبيع طعام الرف والخبز ببائع شغال بس، لا يصنع.`,
         `${themeName('mill')} تصنع الدقيق الذي يخبزه المخبز.`,
         'بلا طاحونة لا دقيق، بلا مخبز لا خبز.',
       );
     case 'mill':
       return L(
-        `الطاحونة: ${THEMES.mill.inputs?.[0]?.amount} قمح ← ${THEMES.mill.outputAmount} دقيق كل ${secondsCountAr(THEMES.mill.cycleSeconds)}.`,
+        `الطاحونة: ${unitsCountAr(THEMES.mill.inputs?.[0]?.amount ?? 0)} قمح ← ${unitsCountAr(THEMES.mill.outputAmount)} دقيق كل ${secondsCountAr(THEMES.mill.cycleSeconds)}.`,
         'المخبز يخبز الدقيق خبزًا.',
         'الطاحونة تجهّز المادة، المخبز يصنع الطعام.',
       );
@@ -245,8 +245,8 @@ function differenceFor(id: ThemeId): string | null {
     case 'flax_farm':
       return L(
         `${themeName('cotton_farm')} و${themeName('flax_farm')}: قماش واحد بالنسيج.`,
-        `الكتان أسرع: ${THEMES.flax_farm.cycleSeconds} مقابل ${secondsCountAr(THEMES.cotton_farm.cycleSeconds)}.`,
-        `الإنتاج نفسه: ${THEMES.cotton_farm.outputAmount}.`,
+        `الكتان أسرع: ${secondsCountAr(THEMES.flax_farm.cycleSeconds)} مقابل ${secondsCountAr(THEMES.cotton_farm.cycleSeconds)}.`,
+        `الإنتاج نفسه: ${unitsCountAr(THEMES.cotton_farm.outputAmount)}.`,
         'القطن أبطأ، الكتان أرخص للوحدة.',
       );
     case 'blacksmith':
@@ -259,8 +259,8 @@ function differenceFor(id: ThemeId): string | null {
       const w = THEMES.workshop;
       return L(
         'ثلاث قنوات لصنع الأدوات.',
-        `${themeName('blacksmith')} حديد فقط: ${smithIron} ← ${toolsCountAr(b.outputAmount)} كل ${secondsCountAr(b.cycleSeconds)}.`,
-        `${themeName('carpenter')} خشب فقط: ${carpWood} ← ${toolsCountAr(c.outputAmount)} كل ${secondsCountAr(c.cycleSeconds)}.`,
+        `${themeName('blacksmith')} حديد: ${unitsCountAr(smithIron)} ← ${toolsCountAr(b.outputAmount)} / ${secondsCountAr(b.cycleSeconds)}.`,
+        `${themeName('carpenter')} خشب: ${unitsCountAr(carpWood)} ← ${toolsCountAr(c.outputAmount)} / ${secondsCountAr(c.cycleSeconds)}.`,
         `${themeName('workshop')} حديد وخشب: ${toolsCountAr(w.outputAmount)} كل ${secondsCountAr(w.cycleSeconds)}.`,
       );
     }
@@ -294,7 +294,7 @@ function differenceFor(id: ThemeId): string | null {
       const others = mines.filter((m) => m !== id);
       return L(
         'المناجم على الأرض الصخرية فقط.',
-        `هذا ينتج ${resName(THEMES[id].outputResource ?? 'iron')}: ${THEMES[id].outputAmount} كل ${secondsCountAr(THEMES[id].cycleSeconds)}.`,
+        `هذا ينتج ${resName(THEMES[id].outputResource ?? 'iron')}: ${unitsCountAr(THEMES[id].outputAmount)} كل ${secondsCountAr(THEMES[id].cycleSeconds)}.`,
         ...others.map((m) => `${themeName(m)} ينتج ${resName(THEMES[m].outputResource ?? 'iron')}.`),
       );
     }
@@ -360,12 +360,12 @@ export function getBuildingInfo(themeId: ThemeId): BuildingInfo | null {
     }
     output = { resource: recipe.outputResource, amount: recipe.outputAmount };
     if (themeId === 'weaver') {
-      flowNote = `${recipe.inputAmount} ${resName(recipe.inputResource ?? 'cotton')} أو ${recipe.altInputAmount} ${resName(recipe.altInputResource ?? 'flax')} ← ${recipe.outputAmount} ${resName(recipe.outputResource)}.\nالقماش واحد في الحالتين.`;
+      flowNote = `${unitsCountAr(recipe.inputAmount)} ${resName(recipe.inputResource ?? 'cotton')} أو ${unitsCountAr(recipe.altInputAmount ?? 0)} ${resName(recipe.altInputResource ?? 'flax')} ← ${unitsCountAr(recipe.outputAmount)} ${resName(recipe.outputResource)}.\nالقماش واحد في الحالتين.`;
     }
     if (themeId === 'restaurant' && recipe.storeMeatChoice) {
       // The meat is a store choice, not a fixed recipe input: 1 meat
       // (lamb or beef, whichever the restaurant's store holds).
-      flowNote = `+ ${recipe.storeMeatChoice} لحم كل دورة، غنم أو بقر.`;
+      flowNote = `+ ${unitsCountAr(recipe.storeMeatChoice)} لحم كل دورة، غنم أو بقر.`;
     }
   } else {
     inputs = (def.inputs ?? []).map((i) => ({ resource: i.resource, amount: i.amount }));
@@ -377,10 +377,10 @@ export function getBuildingInfo(themeId: ThemeId): BuildingInfo | null {
     const sheep = PASTURE_SPECS.sheep;
     const cattle = PASTURE_SPECS.cattle;
 flowNote =
-      `أغنام: ${sheep.inputCrops} خضروات ← ${sheep.outputAmount} ${resName(sheep.outputResource)} كل ${secondsCountAr(sheep.cycleSeconds)}.\n` +
-      `+ ${sheep.hidePerCycle} جلد خام كل دورة.\n` +
-      `أبقار: ${cattle.inputCrops} خضروات ← ${cattle.outputAmount} ${resName(cattle.outputResource)} كل ${secondsCountAr(cattle.cycleSeconds)}.\n` +
-      `+ ${cattle.hidePerCycle} جلد خام كل دورة.`;
+      `أغنام ${unitsCountAr(sheep.inputCrops)} خضروات ← ${unitsCountAr(sheep.outputAmount)} ${resName(sheep.outputResource)} ${secondsCountAr(sheep.cycleSeconds)}.\n` +
+      `+ ${unitsCountAr(sheep.hidePerCycle)} جلد خام كل دورة.\n` +
+      `أبقار ${unitsCountAr(cattle.inputCrops)} خضروات ← ${unitsCountAr(cattle.outputAmount)} ${resName(cattle.outputResource)} ${secondsCountAr(cattle.cycleSeconds)}.\n` +
+      `+ ${unitsCountAr(cattle.hidePerCycle)} جلد خام كل دورة.`;
   }
 
   // V3.816: the card reads the same shelf truth the engine sells
