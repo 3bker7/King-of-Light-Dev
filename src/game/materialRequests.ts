@@ -21,7 +21,7 @@
 import type { GameState, MaterialRequest, TradedResourceKey } from './types';
 import { getStorageHeadroom } from './constants';
 import { getEffectiveBuyPrice } from './economy';
-import { purseValueSilver, roundToCopperStep } from './silver';
+import { formatSilverAr, purseValueSilver, roundToCopperStep } from './silver';
 
 export interface MaterialRequestResult {
   state: GameState;
@@ -29,6 +29,9 @@ export interface MaterialRequestResult {
   messageAr: string;
 }
 
+// V3.1555: publish/cancel messages name the escrow gold and
+// silver through formatSilverAr — quantity x price routinely
+// passes one gold and the raw silver count hid the gold part.
 // V3.1542: purses settle in half-silver steps to 99.5 — request
 // money reads the exact half, forged clamped at 99.5, so publish,
 // cancel and fulfilment never destroy a half silver.
@@ -116,8 +119,8 @@ export function publishMaterialRequest(
     ok: true,
     messageAr:
       channel === 'market'
-        ? `نُشر طلب الشراء في السوق بضمان ${escrowSilver} فضة\n— هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة\nتخزين تستوعبه`
-        : `اتسجل طلب الحليف بضمان ${escrowSilver} فضة — مستني\nتنفيذ الحليف، مش تسليم مضمون`,
+        ? `نُشر طلب الشراء في السوق بضمان ${formatSilverAr(escrowSilver)}\n— هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة\nتخزين تستوعبه`
+        : `اتسجل طلب الحليف بضمان ${formatSilverAr(escrowSilver)} — مستني\nتنفيذ الحليف، مش تسليم مضمون`,
   };
 }
 
@@ -228,7 +231,7 @@ export function cancelMaterialRequest(
   }
   return {
     ok: true,
-    messageAr: `أُلغي الطلب ورجع الضمان ${request.escrowSilver} فضة للخزنة`,
+    messageAr: `أُلغي الطلب ورجع الضمان ${formatSilverAr(request.escrowSilver)} للخزنة`,
     state: {
       ...state,
       ...withTreasurySilver(state, treasurySilverTotal(state) + request.escrowSilver),

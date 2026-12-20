@@ -4724,7 +4724,7 @@ actually stands — press alone waits with «ابنِه فعلًا الأول، 
 grant. فهمت/تخطي/إعادة stay; reward once per step forever.
 Guard v31416 20 FAIL before, green after incl. 60 ticks;
 v31415 green; build green boot stamp V3.1416; manifest 426
-files, candidate rules 8d6a81fc excluded. No frozen-economy
+files digest d232782b, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
 
 V3.1417 tutorial phase 3 (full curriculum + ChatGPT decisions):
@@ -6493,4 +6493,17 @@ unchanged. Guard v31554 8 defect FAIL before (plus version/list),
 advisor-daily green (v3323 22/23 identical to V3.1553 base);
 build green boot stamp V3.1554; manifest 426 files digest
 23c539ba, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
+
+V3.1555 material-request escrow silver name: request escrow is
+quantity x unit price in silver and routinely passes one gold,
+but publish (market and ally) and cancel messages named the raw
+silver count — escrow 244 silver read «بضمان 244 فضة», hiding
+the gold part beside the V3.1554 material card naming gold and
+silver. All three messages now name gold and silver through
+formatSilverAr; whole silver under a gold unchanged. Guard
+v31555 6 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31554/v31542/honest-text/advisor-daily green
+(12/12 files); build green boot stamp V3.1555; manifest 426
+files digest d232782b, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
