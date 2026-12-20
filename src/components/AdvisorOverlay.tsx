@@ -841,7 +841,7 @@ export function AdvisorOverlay({
                 {/* V3.829: reason + delivery facts own short lines. */}
                 <div className="text-[#4F3F2B] font-bold">
                   <span className="whitespace-pre-line block">{c.reasonAr}</span>
-                  <span className="block">سُلّم {c.deliveredQuantity}/{c.quantity}، ضمان {c.escrowSilver} فضة</span>
+                  <span className="block">سُلّم {c.deliveredQuantity}/{c.quantity}، ضمان {formatSilverAr(c.escrowSilver)}</span>
                   <span className="block">ميعاد التسليم شهر {c.dueMonth}</span>
                 </div>
                 {onSupplyContract && (

@@ -6576,3 +6576,16 @@ incl. 60 ticks; v31560/honest-text/advisor-daily green; build green
 boot stamp V3.1561; manifest 426 files digest 08ac27cc, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1562 advisor-contract-escrow silver name: supply-contract
+escrow is quantity × unit price in silver and routinely passes
+one gold; offer/accept/settle faces name gold and silver
+(V3.1556), but the advisor contract card still named the raw
+silver count («ضمان 300 فضة»), hiding the gold part. Card now
+names gold and silver through formatSilverAr; under-gold half
+unchanged. Guard v31562 2 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31561/v31556/honest-text/
+advisor-daily green (12/12 files); build green boot stamp
+V3.1562; manifest 426 files digest 7ef5d8c0, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

@@ -702,6 +702,7 @@ export const CURATED = [
   'tests/v31559-warehouse-money-silver-name-test.ts',
   'tests/v31560-share-money-silver-name-test.ts',
   'tests/v31561-bourse-receipts-silver-name-test.ts',
+  'tests/v31562-advisor-contract-escrow-silver-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
