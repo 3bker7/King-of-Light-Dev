@@ -1,7 +1,9 @@
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import {
-  citizensCountAr, hoursCountAr, minutesCountAr,
-  secondsRemainingCountAr, workersCountAr,
+  citizensCountAr, daysOrFractionCountAr, hoursCountAr,
+  marriagesDoneCountAr, minutesCountAr, newbornsCountAr,
+  secondsRemainingCountAr, sinceDaysCountAr, soulsCountAr,
+  stepsCountAr, unitsCountAr, workersCountAr,
 } from './countNounAr';
 import type {
   ResourceKey,
@@ -43,13 +45,13 @@ export const STRINGS = {
     rulerLine: (rulerName: string | null) =>
       rulerName ? `بقيادة ${rulerName}` : '',
     awayDays: (days: number) =>
-      days === 1 ? 'غيبتك اتحسبت عن يوم مملكة لما رجعت' : `غيبتك اتحسبت عن ${days} يوم مملكة لما رجعت`,
-    awayBirths: (n: number) => `وُلد ${n} من المواليد الجدد`,
-    awayMarriages: (n: number) => `تمّت ${n} من الزيجات`,
+      days === 1 ? 'غيبتك اتحسبت عن يوم مملكة لما رجعت' : `غيبتك اتحسبت عن ${sinceDaysCountAr(days)} مملكة لما رجعت`,
+    awayBirths: (n: number) => `وُلد ${newbornsCountAr(n)}`,
+    awayMarriages: (n: number) => marriagesDoneCountAr(n),
     awayGold: (n: number) => `متاجر شعبك ربحت ${formatGoldAmountAr(n)}`,
-    awayPopGrew: (n: number) => `ازداد شعبك ${n} نسمة`,
-    awayPopShrank: (n: number) => `نقص شعبك ${n} نسمة`,
-    populationLine: (n: number) => `شعبك: ${n} نسمة`,
+    awayPopGrew: (n: number) => `ازداد شعبك ${soulsCountAr(n)}`,
+    awayPopShrank: (n: number) => `نقص شعبك ${soulsCountAr(n)}`,
+    populationLine: (n: number) => `شعبك: ${soulsCountAr(n)}`,
     provincesLine: (n: number) =>
       n > 0 ? `مقاطعاتك: ${n}` : 'لا مقاطعات بعد — الأرض بانتظار أول مقاطعة',
     goldLine: (n: number) => `خزانتك: ${n} ذهب`,
@@ -430,13 +432,13 @@ export const STRINGS = {
     // V3.1002: beside the buy price, declare the price is a
     // distance calculation, not supply/demand (landView law).
     distancePriceNote: (dist: number) =>
-      `حساب مسافة عن القصر: ${dist} خطوة، مش عرض وطلب`,
+      `حساب مسافة عن القصر: ${stepsCountAr(dist)}، مش عرض وطلب`,
     notEnoughGold: 'الذهب غير كافٍ',
     villageTitle: (name: string) => `قرية مستقلة — ${name}`,
     villageDesc:
       'تنضم هذه القرية لمملكتك مجاناً وطوعاً عند مجاورتها لأرضك\nوبقاء السمعة 55 من 100 أو أكثر\nليومين كاملين.',
     villageProgress: (days: number, required: number) =>
-      `تقدم الانضمام الطوعي: ${days} / ${required} يوم`,
+      `تقدم الانضمام الطوعي: ${days} / ${sinceDaysCountAr(required)}`,
     villageNeedAdjacent: 'وسّع أرضك حتى تلامس هذه القرية لبدء كسب ولائها.',
     villageNeedRep: 'ارفع سمعتك إلى 55 من 100 على الأقل\nلكسب ولاء القرية.',
     palaceTitle: 'قصر الحاكم',
@@ -562,7 +564,7 @@ export const STRINGS = {
     // speaks only from the engine's own anchor (base price) with its
     // honesty note attached.
     volumeLine: (bought: number, sold: number) =>
-      `تداول اليوم: شراء ${bought} وحدة · بيع ${sold} وحدة`,
+      `تداول اليوم: شراء ${unitsCountAr(bought)} · بيع ${unitsCountAr(sold)}`,
     sevenDayLabel: 'خلال ٧ أيام',
     adviceBuy: (resource: TradedResourceKey, pctBelowBase: number) =>
       `نصيحة البورصة: ${STRINGS.resources[resource]} أرخص من قيمته الأساسية بنحو ${pctBelowBase}\n٪ — اشتري أو خزّن،\nومتِبِعش دلوقتي`,
@@ -581,7 +583,7 @@ export const STRINGS = {
   marketStory: {
     title: 'ليه الأسعار اتحركت؟',
     empty: 'لسه مفيش أحداث كبيرة. لما سعر يتحرك جامد أو\nسلعة تقل، السبب هيتكتب هنا.',
-    coverLabel: (days: number) => `التغطية: ${days} يوم`,
+    coverLabel: (days: number) => `التغطية: ${daysOrFractionCountAr(days)}`,
     // V3.1584: name both prices in gold and silver — jewelry
     // starts at 220 silver, so the raw count hid the gold part.
     priceMoveUp: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
@@ -589,7 +591,7 @@ export const STRINGS = {
     priceMoveDown: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
       `${STRINGS.resources[resource]} ${pct}٪:\n${formatSilverAr(from)} ← ${formatSilverAr(to)}`,
     scarcity: (resource: TradedResourceKey, coverDays: number) =>
-      `${STRINGS.resources[resource]} قليل: مخزون السوق يكفي ${coverDays} يوم بس`,
+      `${STRINGS.resources[resource]} قليل: مخزون السوق يكفي ${daysOrFractionCountAr(coverDays)} بس`,
     illiquid: (ownerName: string) =>
       `عمل ${ownerName} فلوسه ضيقة: مش مكفية أجوره وشغله الجاي`,
     insolvent: (ownerName: string) =>

@@ -888,6 +888,7 @@ export const CURATED = [
   'tests/v31745-advisor-labor-counted-noun-test.ts',
   'tests/v31746-monthly-employment-counted-noun-test.ts',
   'tests/v31747-food-water-counted-noun-test.ts',
+  'tests/v31748-strings-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -9237,3 +9237,20 @@ One-minute simulation sound (92,665 ticks, gold 1329,
 population 17). Build green boot stamp V3.1747;
 manifest 427 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1748 strings counted nouns: strings faces printed a
+fixed counted noun («عن 3 يوم», «وُلد 3 من المواليد»,
+«3 نسمة», «3 خطوة», «شراء 3 وحدة», «التغطية: 3 يوم»);
+now sinceDays/newborns/marriagesDone/souls/steps/units/
+daysOrFraction CountAr («عن 3 أيام», «عن 2 يومين»,
+«3 مواليد جدد», «3 نسمات», «3 خطوات», «3 وحدات»,
+fraction «0.6 يوم» stays singular). Guard v31748
+fail-before (17 defect fails + version/list) then green
+incl. 60 ticks; v31747, honest-text, advisor-daily green
+(12/12); v31686 pin updated to correct wording, its one
+remaining failure identical to V3.1747 base; v3328 two
+failures identical to base. One-minute simulation sound
+(97,204 ticks, gold 1684, population 16). Build green
+boot stamp V3.1748; manifest 427 files digest 90ec34c0,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

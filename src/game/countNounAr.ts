@@ -913,3 +913,17 @@ export const TYPE_AFTER_MIN_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «من 3 أنواع» / «من 2 نوعين» — type count after من. */
 export const typesAfterMinCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, TYPE_AFTER_MIN_COUNT_FORMS_AR)}`;
+
+/** «3 نسمات» / «11 نسمة» — soul (نسمة) count. */
+export const soulsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SOUL_COUNT_FORMS_AR)}`;
+
+/** «تمّت 3 زيجات» / «تمّ 2 زواجان» — marriages done, verb agrees. */
+export const marriagesDoneCountAr = (n: number): string =>
+  n === 2 || (n % 100 >= 11 && n % 100 <= 99)
+    ? `تمّ ${marriagesCountAr(n)}`
+    : `تمّت ${marriagesCountAr(n)}`;
+
+/** «3 أيام» / «0.6 يوم» — day count, fraction singular. */
+export const daysOrFractionCountAr = (n: number): string =>
+  Number.isInteger(n) ? daysCountAr(n) : `${n} يوم`;
