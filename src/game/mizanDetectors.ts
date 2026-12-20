@@ -33,6 +33,7 @@ import type {
   MizanMonthSnapshot,
   ThemeId,
 } from './types';
+import { formatSilverAr } from './silver';
 
 export type MizanDetectorId =
   | 'inflation'
@@ -164,7 +165,7 @@ export function runMizanDetectors(
             (e) =>
               `${ENTITY_AR[e.id] ?? 'حساب غير معروف'}: مسجل ${e.recorded}، متاح ${e.available} (فجوة ${Math.round(gapPct(e))}٪).`
           ),
-          `متأخرات أجور مجمعة ${last.arrearsSilver} فضة قائمة.`,
+          `متأخرات أجور مجمعة ${formatSilverAr(last.arrearsSilver)} قائمة.`,
           'مال موجود وشغل متجمد.',
           'راجع قصر الشعب والاحتياطيات.',
         ].join('\n')
@@ -291,6 +292,13 @@ function cleanNum(v: unknown): number {
   return Math.max(0, Math.floor(n));
 }
 
+/** V3.1544: arrears silver settles in half-silver steps; flooring
+ *  on revive erased the half from the snapshot ring. */
+function cleanArrearsSilver(v: unknown): number {
+  const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
+  return Math.max(0, Math.round(n * 2) / 2);
+}
+
 /** V3.469: treasury gold records revive on the copper step they were
  *  recorded on; flooring rewrote the snapshot month on re-entry. */
 function cleanGold(v: unknown): number {
@@ -366,7 +374,7 @@ export function sanitizeMizanSnapshotsOnHydrate(raw: unknown): MizanMonthSnapsho
         typeof s.treasuryIncomeGold === 'number' && Number.isFinite(s.treasuryIncomeGold)
           ? cleanGold(s.treasuryIncomeGold)
           : null,
-      arrearsSilver: cleanNum(s.arrearsSilver),
+      arrearsSilver: cleanArrearsSilver(s.arrearsSilver),
       entities,
       waitingByTheme,
       vacantThemes: Array.isArray(s.vacantThemes)

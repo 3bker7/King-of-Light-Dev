@@ -3173,7 +3173,7 @@ export function runMonthlyProcessor(
       treasuryIncomeGold,
       arrearsSilver:
         Math.max(0, Math.floor(wageRes.arrears.gold)) * 100 +
-        Math.min(99, Math.max(0, Math.floor(wageRes.arrears.silver))),
+        Math.min(99.5, Math.max(0, Math.round(wageRes.arrears.silver * 2) / 2)),
       entities: [
         { id: 'treasury', recorded: Math.max(0, Math.floor(gold)), available: Math.max(0, Math.floor(gold)) },
         {

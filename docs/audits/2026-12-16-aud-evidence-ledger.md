@@ -6336,3 +6336,18 @@ v31542/honest-text/advisor-daily green (11/11 files); build green
 boot stamp V3.1543; manifest 426 files digest d96783c8,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1544 mizan arrears half silver: wage-arrears silver settles in
+half-silver steps to 99.5 and every face reads the exact half,
+but the monthly Mizan snapshot floored the arrears remainder at
+whole silver and its revive floored again — half-silver arrears
+alone vanished from the unreachable-access detector, and mixed
+arrears hid the half behind a raw whole-silver count. Snapshot
+and revive keep the exact half, detector names gold and silver.
+Guard v31544 4 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v3830 pin updated to gold/silver naming,
+v31543/honest-text/advisor-daily green (12/12 files; mizan-panel
+crash identical to base); build green boot stamp V3.1544;
+manifest 426 files digest 696972ae, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No Firebase/public.
+AUD 0/24.

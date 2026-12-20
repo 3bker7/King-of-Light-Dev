@@ -58,7 +58,7 @@ check('access names seats in Arabic, never the raw id',
   && !access.detailAr.includes('treasury'),
   access.detailAr);
 check('access still states arrears and remedy',
-  access.detailAr.includes('250') && access.detailAr.includes('الاحتياطيات'),
+  access.detailAr.includes('2 ذهب و50 فضة') && access.detailAr.includes('الاحتياطيات'),
   access.detailAr);
 
 // 2) Treasury stress: cover + direction + top outflow + shortfall.
