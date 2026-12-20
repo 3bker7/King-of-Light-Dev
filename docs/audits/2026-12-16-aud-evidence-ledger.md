@@ -5696,3 +5696,16 @@ pins updated to the silver wording; build green boot stamp
 V3.1490; manifest 426 files, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1491 advisor available silver denomination: monthly/daily
+payroll and upkeep warnings printed available funds as a bare
+decimal with no currency («مواردك 1.25», «المتاح 1.25») because
+available includes the treasury/palace silver purses. All five
+faces now name gold and silver («1 ذهب و25 فضة», zero «0 ذهب»);
+no logic/number change. Guard v31491 8 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31490/v31380/honest-text/advisor-daily green (v31059 pill failure
+identical on V3.1490 base); build green boot stamp V3.1491;
+manifest 426 files digest 5e552b3a, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No Firebase/public.
+AUD 0/24.

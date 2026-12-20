@@ -54,7 +54,7 @@ import { MOSQUE_CAPACITY_PER_BUILDING } from './prayer';
 import { ageYears } from './citizens';
 import { currentOutfit, getWardrobe, wearableWardrobeOutfitIndex } from './wardrobe';
 import { STRINGS } from './strings';
-import { SILVER_PER_GOLD, roundToCopperStep } from './silver';
+import { SILVER_PER_GOLD, formatGoldAmountAr, roundToCopperStep } from './silver';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeJusticeStopAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
 import type {
@@ -928,6 +928,15 @@ export function advisorPayrollAvailable(input: {
 
 /** Sick citizens NOW, from the live registry — not last month's
  *  snapshot, which alarmed for the cured and hid the newly sick. */
+/**
+ * V3.1491: available funds include the silver purses, so the
+ * payroll/upkeep warnings printed a bare decimal with no currency
+ * («مواردك 1.25»). Name gold and silver; zero stays «0 ذهب».
+ */
+export function advisorAvailableAr(available: number): string {
+  return available > 0 ? formatGoldAmountAr(available) : '0 ذهب';
+}
+
 export function advisorSickCount(
   citizens: readonly Pick<Citizen, 'illness'>[]
 ): number {
@@ -2429,8 +2438,8 @@ export function computeAdvisorBriefing(
         severity: 'high',
         textAr:
           input.salaryMode === 'monthly'
-            ? `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`
-            : `رواتب يومية قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`,
+            ? `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`
+            : `رواتب يومية قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`,
         // V3.1381: high warning, same bank place the arrears
         // lines open for these wages (V3.1379) — never buttonless.
         action: { type: 'open_bank' },
@@ -2824,7 +2833,7 @@ export function computeAdvisorBriefing(
     if (crownUpkeep > available) {
       lines.push({
         severity: 'high',
-        textAr: `صيانة قادمة ${crownUpkeep} ذهب؛ المتاح ${Math.round(available * 100) / 100}.`,
+        textAr: `صيانة قادمة ${crownUpkeep} ذهب؛ المتاح ${advisorAvailableAr(available)}.`,
         // V3.1380: high warning, same palace place that shows
         // the upkeep forecast — never buttonless.
         action: advisorPalaceAction(input.cubes),
@@ -4173,7 +4182,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (projected.workers > 0 && projected.due > available / 4) {
       guidance.push({
         severity: 'high',
-        textAr: `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`,
+        textAr: `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`,
         // V3.1381: same bank remedy as the monthly line.
         action: { type: 'open_bank' },
       });
@@ -4226,7 +4235,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (crownUpkeep > available) {
       guidance.push({
         severity: 'high',
-        textAr: `صيانة قادمة ${crownUpkeep} ذهب؛ المتاح ${Math.round(available * 100) / 100}.`,
+        textAr: `صيانة قادمة ${crownUpkeep} ذهب؛ المتاح ${advisorAvailableAr(available)}.`,
         // V3.1380: same palace remedy as the monthly line.
         action: advisorPalaceAction(input.cubes),
       });
