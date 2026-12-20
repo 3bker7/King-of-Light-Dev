@@ -4004,3 +4004,18 @@ after incl. 60 ticks; honest-text 36/36, advisor-daily
 83/83, v31361 green; build green boot stamp V3.1362;
 manifest 424 files, candidate rules 8d6a81fc excluded.
 No economy/Firebase/public. AUD 0/24.
+
+V3.1363 homeless stopped house: the population dashboard
+told homeless citizens «ابنِ بيوت» in the stat advice and
+the summary even when a maintenance-stopped house stood
+ready to reopen (advisor law V3.1301: a stopped house is
+opened first, not replaced). Both now name it — stat
+«فيه بيت واقف صيانة — ادفعها عشان الناس تسكن» routed to
+that house, summary «فيه N بلا سكن — بيت واقف صيانة،
+ادفعها»; absent/standing houses keep the build advice.
+Guard v31363 6 defect FAIL before (stopped house, both
+slots, read build-houses), 17/17 after incl. 60 ticks;
+honest-text, advisor-daily, v31361, v31362 green; build
+green boot stamp V3.1363; manifest 424 files digest
+efd373d7, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.

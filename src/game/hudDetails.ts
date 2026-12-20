@@ -1138,6 +1138,15 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const stoppedClinic = treatingClinic || doctorlessClinic
     ? undefined
     : clinicCubes[0];
+  // V3.1363: a maintenance-stopped house houses nobody until
+  // its maintenance is paid, and the advisor opens it first
+  // instead of building another (V3.1301) — the homeless
+  // advice and summary name it the same way.
+  const stoppedHouse = state.cubes.find(
+    (c) =>
+      c.owner === 'player' && c.degraded &&
+      (c.themeId === 'house' || c.secondThemeId === 'house')
+  );
 
   const stats: PopulationStat[] = [
     { id: 'total', labelAr: 'كل السكان', value: citizens.length },
@@ -1158,11 +1167,13 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       id: 'homeless',
       labelAr: 'بلا سكن',
       value: homeless,
-      adviceAr: homeless > 0 ? 'ابنِ بيوت جديدة عشان الناس تسكن.' : undefined,
+      adviceAr: homeless > 0 ? (stoppedHouse ? 'فيه بيت واقف صيانة — ادفعها عشان الناس تسكن.' : 'ابنِ بيوت جديدة عشان الناس تسكن.') : undefined,
       // V3.592: same law as the satisfaction housing reason
       // (V3.277) — a shortage is solved by building another
       // house; visiting an existing full house fixes nothing.
-      fix: homeless > 0 ? { kind: 'build', themeId: 'house' } : undefined,
+      // V3.1363: a maintenance-stopped house is the exception
+      // (V3.1301) — reopening it houses people first.
+      fix: homeless > 0 ? (stoppedHouse ? { kind: 'cube', cubeId: stoppedHouse.id } : { kind: 'build', themeId: 'house' }) : undefined,
     },
     { id: 'households', labelAr: 'الأسر', value: households },
     { id: 'married', labelAr: 'المتزوجون', value: married },
@@ -1181,7 +1192,9 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   // clinic really treats; absent/doctorless/stopped are named.
   const adviceAr =
     homeless > 0
-      ? `فيه ${homeless} بلا سكن — ابنِ بيوت الأول.`
+      ? stoppedHouse
+        ? `فيه ${homeless} بلا سكن — بيت واقف صيانة، ادفعها.`
+        : `فيه ${homeless} بلا سكن — ابنِ بيوت الأول.`
       : unemployed > 0
         ? `فيه ${unemployed} عاطل — افتح شغل جديد.`
         : sick > 0
