@@ -951,6 +951,7 @@ export const CURATED = [
   'tests/v31808-citizen-card-family-counted-noun-test.ts',
   'tests/v31809-bulk-buy-bar-counted-noun-test.ts',
   'tests/v31810-embassy-headings-counted-noun-test.ts',
+  'tests/v31811-advisor-headings-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

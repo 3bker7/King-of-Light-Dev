@@ -10035,3 +10035,15 @@ simulation sound (93,073 ticks, gold 1329, pop 17). Build
 green boot stamp V3.1810; manifest 427 files digest
 1526db1c, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1811 advisor headings counted noun: advisor panel
+headings printed counts bare («طلبات استثمار المواطنين (2)»,
+«عقود استثمار المواطنين (3)», «برقيات الدواوين وتحليل
+المستشار (11)»). Now via existing requestsCountAr,
+contractsCountAr and faxesCountAr («2 طلبان», «3 عقود»,
+«11 برقية»). Guard v31811 fail-before (6 defect fails +
+version/list) then 21/21 green incl. 60 ticks; v31810,
+honest-text, advisor-daily, v31702, v31709 and v31683
+green (7/7 files). One-minute simulation sound (94,029
+ticks, gold 1329, pop 17). Build green boot stamp
+V3.1811; manifest 427 files digest 25e9e5ef, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

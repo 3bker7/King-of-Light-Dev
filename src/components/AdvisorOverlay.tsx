@@ -64,7 +64,7 @@ import { openGoalLines } from '../game/openGoals';
 import { formatCoinsAr } from '../game/kingsCoin';
 import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { countWorkingCitizens } from '../game/workerCounts';
-import { pointsCountAr, registeredDiamondsCountAr, unitsCountAr, workersCountAr } from '../game/countNounAr';
+import { contractsCountAr, faxesCountAr, pointsCountAr, registeredDiamondsCountAr, requestsCountAr, unitsCountAr, workersCountAr } from '../game/countNounAr';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
 import type {
@@ -868,7 +868,7 @@ export function AdvisorOverlay({
           {(
             <div className="space-y-2" id="advisor-investment-section">
               <div className="font-extrabold text-[#2B2118]">
-                طلبات استثمار المواطنين ({state.landRequests.length})
+                طلبات استثمار المواطنين ({requestsCountAr(state.landRequests.length)})
               </div>
               <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-xs">
                 <div className="font-extrabold text-[#14524A]">{investmentView.titleAr}</div>
@@ -990,7 +990,7 @@ export function AdvisorOverlay({
               {(state.investmentContracts ?? []).length > 0 && (
                 <div className="space-y-1.5">
                   <div className="font-extrabold text-[#2B2118]">
-                    عقود استثمار المواطنين ({(state.investmentContracts ?? []).length})
+                    عقود استثمار المواطنين ({contractsCountAr((state.investmentContracts ?? []).length)})
                   </div>
                   {investmentView.contracts.map((contract) => (
                     <div key={contract.contractId} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-xs font-bold text-[#4F3F2B] tabular-nums-latin">
@@ -1507,7 +1507,7 @@ export function AdvisorOverlay({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-extrabold text-[#2B2118]">
-                  برقيات الدواوين وتحليل المستشار ({state.officeFaxes.length})
+                  برقيات الدواوين وتحليل المستشار ({faxesCountAr(state.officeFaxes.length)})
                 </span>
                 {unreadCount > 0 && (
                   <button
