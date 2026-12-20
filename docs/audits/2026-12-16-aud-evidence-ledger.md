@@ -6365,3 +6365,19 @@ v3329/v3489 green (13/13 files); build green boot stamp V3.1545;
 manifest 426 files digest 7e043721, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1546 founder purse silver: founder wageSilver purse settles
+in half-silver steps to 99.5 beside whole-gold wealth, but the
+investment request faces named it from whole gold alone — a
+founder holding 20 gold + 99.5 silver read 20 gold on advisor
+facts, inspector facts and request lines, hiding the purse
+silver beside a treasury line already naming its own exactly.
+All three faces now name gold and silver, forged clamped at
+99.5, absent applicant keeps stored whole gold. Guard v31546
+7 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31545/v31516/honest-text/advisor-daily/v3838 green
+(13/13 files; v31516 forged pin updated to 99.5 naming, its
+1 failure identical on V3.1545 base); build green boot stamp
+V3.1546; manifest 426 files digest 7ea6b225, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

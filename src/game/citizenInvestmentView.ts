@@ -66,6 +66,7 @@ export function investmentRequestFactsLinesAr(input: {
   workingCapitalGold: number;
   reserveGold: number;
   purseGold: number;
+  purseSilver?: number;
   financingGold: number;
   treasuryGold: number;
   treasurySilver?: number;
@@ -75,7 +76,8 @@ export function investmentRequestFactsLinesAr(input: {
     `المشروع ${clean(input.projectCostGold)} ذهب`,
     `مال تشغيل ${clean(input.workingCapitalGold)} ذهب`,
     `احتياطي ${clean(input.reserveGold)} ذهب`,
-    `معاه ${clean(input.purseGold)} ذهب`,
+    // V3.1546: founder purse silver named beside his gold.
+    `معاه ${treasuryTextAr(input.purseGold, input.purseSilver)}`,
     `ينقصه تمويل ${clean(input.financingGold)} ذهب`,
     // V3.1013: the numbers above list working capital and
     // reserve beside the financing gap — declare beside them
@@ -104,6 +106,7 @@ export function investmentRequestFinanceLinesAr(input: {
 /** V3.838: inspector request purse/plan/crew facts, one per line. */
 export function investmentRequestInspectorLinesAr(input: {
   purseGold: number;
+  purseSilver?: number;
   landPriceGold: number;
   projectCostGold: number;
   crewNeeded: number;
@@ -111,7 +114,7 @@ export function investmentRequestInspectorLinesAr(input: {
   const land = clean(input.landPriceGold);
   const project = clean(input.projectCostGold);
   return [
-    `معاه دلوقتي ${clean(input.purseGold)} ذهب`,
+    `معاه دلوقتي ${treasuryTextAr(input.purseGold, input.purseSilver)}`,
     `الأرض والمشروع ${land + project} ذهب`,
     `الأرض ${land} + المشروع ${project}`,
     `الطاقم ${clean(input.crewNeeded)}`,
@@ -150,6 +153,8 @@ export interface CitizenInvestmentRequestView {
   planTotalGold: number;
   /** Founder's whole purse now (gold + wage silver), live. */
   purseGold: number;
+  /** V3.1546: wage-silver remainder beside purseGold (0-99.5). */
+  purseSilver: number;
   selfForAssetGold: number;
   requiredSelfForAssetGold: number;
   /** Financing approval would actually move now (live recompute). */
@@ -241,6 +246,13 @@ function requestView(
     : clean(req.planTotal) || landPriceGold + projectCostGold + reserveGold + workingCapitalGold;
   const financingGold = livePlan ? livePlan.grantAsk : storedFinancingGold;
   const purse = applicant ? purseGold(applicant) : clean(req.selfContribution);
+  const purseSilver = applicant
+    ? Math.min(99.5, roundToCopperStep(
+        typeof applicant.wageSilver === 'number' &&
+        Number.isFinite(applicant.wageSilver)
+          ? Math.max(0, applicant.wageSilver)
+          : 0))
+    : 0;
   const selfForAssetGold = livePlan
     ? livePlan.selfForAssetGold
     : Math.max(0, purse - reserveGold);
@@ -330,7 +342,7 @@ function requestView(
   const financingChanged = financingGold !== storedFinancingGold;
   const linesAr = [
     'التمويل يتحسب لحظة القبول بالأسعار الحية',
-    `معاه ${purse} ذهب، مساهمته بعد احتياطيه ${selfForAssetGold}`,
+    `معاه ${treasuryTextAr(purse, purseSilver)}، بعد احتياطيه مساهمته ${selfForAssetGold}`,
     `المطلوب منه ${requiredSelfForAssetGold} ذهب (65٪)`,
     `التمويل المطلوب دلوقتي ${financingGold} ذهب`,
     // V3.1048: the amount above sits in these lines with no
@@ -356,6 +368,7 @@ function requestView(
     workingCapitalGold,
     planTotalGold,
     purseGold: purse,
+    purseSilver,
     selfForAssetGold,
     requiredSelfForAssetGold,
     financingGold,

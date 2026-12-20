@@ -2283,6 +2283,7 @@ export function Inspector({
                       <div className="tabular-nums-latin">
                         {investmentRequestInspectorLinesAr({
                           purseGold: row.purseGold,
+                          purseSilver: row.purseSilver,
                           landPriceGold: row.landPriceGold,
                           projectCostGold: row.projectCostGold,
                           crewNeeded: req.crewNeeded,

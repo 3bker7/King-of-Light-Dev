@@ -43,8 +43,8 @@ const forgedFacts = investmentRequestFactsLinesAr({
   reserveGold: 70, purseGold: 10, financingGold: 300,
   treasuryGold: 50, treasurySilver: 999,
 } as any);
-ok('forged purse clamped under one gold',
-  forgedFacts.some((l) => l.includes('الخزينة 50 ذهب و99 فضة')),
+ok('forged purse clamped at 99.5',
+  forgedFacts.some((l) => l.includes('الخزينة 50 ذهب و99.5 فضة')),
   forgedFacts.join(' | '));
 
 const base: any = createFreshGameState(1_700_000_000_000, 4242);

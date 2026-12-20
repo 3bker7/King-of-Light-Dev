@@ -917,6 +917,7 @@ export function AdvisorOverlay({
                         workingCapitalGold,
                         reserveGold,
                         purseGold: row.purseGold,
+                        purseSilver: row.purseSilver,
                         financingGold: grantAsk,
                         treasuryGold: state.gold,
                         treasurySilver: state.treasurySilver,
