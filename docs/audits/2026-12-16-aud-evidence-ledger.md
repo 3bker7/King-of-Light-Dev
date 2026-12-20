@@ -8565,3 +8565,19 @@ route/fax/day forms («3 أسطر», «2 سطران», «4 برقيات»,
 gold 1290, population 13). Build green boot stamp V3.1698;
 manifest 427 files digest 3b17fd51, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1699 advisor counted-noun form (2026-12-20)
+Remaining advisor counts printed the 11-99 counted form for
+every count («تعثر 2 مرة من 3 مرة», «3 قطعة», «شراء تعاوني
+3 مرة», «×3 مبنى», «2 حركات», «3 أسرة», «3 شهر», «3 سرقة»);
+now via countedNounAr family/month/building/movement/theft/
+injury/deceased forms («2 مرتان من 3 مرات», «3 قطع»,
+«3 أسر», «3 أشهر», «4 سرقات»). Inflation «نقطة» lines only
+speak above 130, already right, left. Guard v31699: 7 fails
+before (incl. version/list), green after incl. 60 ticks;
+v31683/v31395 pins updated, v31698/v31690/v31697, honest-text,
+advisor-daily green; v31004/v31392/v3540/v3541 failures
+pre-existing in V3.1698 base. One-minute simulation sound
+(92,710 ticks, gold 1286, population 13). Build green boot
+stamp V3.1699; manifest 427 files digest 40c7443f, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

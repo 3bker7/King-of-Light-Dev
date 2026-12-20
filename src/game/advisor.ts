@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { citizensCountAr, countedNounAr, daysCountAr, faxesCountAr, linesCountAr, reportsCountAr, routesCountAr, workersCountAr } from './countNounAr';
+import { buildingsCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, plotsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -275,7 +275,7 @@ export function advisorWaterSummaryLine(
       textAr: waterDays < 1
         ? 'الماء أقل من يوم — البئر واقف صيانة، ادفعها.'
         : waterDays < 5
-          ? `الماء يكفي ${Math.floor(waterDays)} أيام — البئر واقف صيانة، ادفعها.`
+          ? `الماء يكفي ${daysCountAr(Math.floor(waterDays))} — البئر واقف صيانة، ادفعها.`
           : 'البئر واقف صيانة — الماء المخزن ما يوصلش للناس.',
       action: { type: 'focus_cube', cubeId: well.idleCubeId },
     };
@@ -284,7 +284,7 @@ export function advisorWaterSummaryLine(
     return {
       textAr: waterDays < 1
         ? 'الماء أقل من يوم — ابنِ بئرًا الآن.'
-        : `الماء يكفي ${Math.floor(waterDays)} أيام، شرب وإنتاج معًا — ابنِ بئرًا.`,
+        : `الماء يكفي ${daysCountAr(Math.floor(waterDays))}، شرب وإنتاج معًا — ابنِ بئرًا.`,
       action: { type: 'arm_theme', themeId: 'well' },
     };
   }
@@ -1273,7 +1273,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       titleAr: 'ابدأ من هنا: ابنِ بئرًا',
       reasonAr: !well.working && waterDays >= 3
         ? 'مفيش بئر — الماء المخزن ما يوصلش للناس.'
-        : `الماء يكفي ${Math.max(0, Math.floor(waterDays))} يوم، شرب وإنتاج معًا — ابنِ بئرًا.`,
+        : `الماء يكفي ${daysCountAr(Math.max(0, Math.floor(waterDays)))}، شرب وإنتاج معًا — ابنِ بئرًا.`,
       buttonAr: 'جهّز بئرًا',
       action: { type: 'arm_theme', themeId: 'well' },
     });
@@ -1319,7 +1319,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'food_stock',
       titleAr: 'ابدأ من هنا: زوّد الأكل',
-      reasonAr: `الأكل يكفي ${Math.max(0, foodDays)} يوم — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
+      reasonAr: `الأكل يكفي ${daysCountAr(Math.max(0, foodDays))} — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       buttonAr: 'جهّز مزرعة',
       action: { type: 'arm_theme', themeId: 'farm' },
     });
@@ -1504,7 +1504,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'cemetery',
       titleAr: 'ابدأ من هنا: ابنِ مقبرة',
-      reasonAr: `فيه ${unburied} متوفى بلا قبر — المقبرة أول خطوة.`,
+      reasonAr: `فيه ${deceasedCountAr(unburied)} بلا قبر — المقبرة أول خطوة.`,
       buttonAr: 'جهّز مقبرة',
       action: { type: 'arm_theme', themeId: 'cemetery' },
     });
@@ -1953,7 +1953,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
     return {
-      dataAr: `طابور إسكان: ${queue.length} أسرة · أقدمهم ${oldestWaiting} شهر، بلا معاد مضمون`,
+      dataAr: `طابور إسكان: ${familiesCountAr(queue.length)} · أقدمهم ${monthsCountAr(oldestWaiting)}، بلا معاد مضمون`,
       // V3.962: one house holds five and families share it —
       // never demand one house per waiting family.
       recommendationAr: 'يُنصح ببناء بيوت تكفي المنتظرين',
@@ -2002,7 +2002,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
           };
         }
         return {
-          dataAr: `أراضي لدى بنك الشعب: ${bankCubes.length} قطعة\nأرخص سعر استرداد: ${cheapestAsk} ذهب`,
+          dataAr: `أراضي لدى بنك الشعب: ${plotsCountAr(bankCubes.length)}\nأرخص سعر استرداد: ${cheapestAsk} ذهب`,
           recommendationAr: cheapestCube
             ? `راجع الأراضي المحجوزة للاسترداد (الأرخص حالياً ${cheapestAsk} ذهب)`
             : 'راجع لوحة البنك لاسترداد الأراضي المحجوزة',
@@ -2070,7 +2070,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
 
-    const dataAr = `قرض حسن: سُدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب\nتعثر ${activeLoan.missedCount} مرة من 3 مرة`;
+    const dataAr = `قرض حسن: سُدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب\nتعثر ${timesCountAr(activeLoan.missedCount)} من ${timesCountAr(3)}`;
 
     // Warehouse surplus: only stock ABOVE its reserve (a week of
     // food/water, else 20) priced at/above base, and only once the
@@ -2118,7 +2118,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     );
     if (fax.id.startsWith('fax-orphan-')) {
       return {
-        dataAr: `بلاغ أسرة يتيمة من السجل المدني\nإجمالي السجل الأبدي: ${totalDeceased} متوفى`,
+        dataAr: `بلاغ أسرة يتيمة من السجل المدني\nإجمالي السجل الأبدي: ${deceasedCountAr(totalDeceased)}`,
         recommendationAr: 'الأطفال في مسكنهم بأمان — تابع أحوال السجل المدني ورعايتهم',
         action: { type: 'none' },
         resolved: false,
@@ -2130,15 +2130,15 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     const unburied = advisorUnburiedCount(state.cemetery.graves);
     if (unburied > 0 && cemeteryLacksSpace(state.cubes, state.cemetery.graves)) {
       return {
-        dataAr: `وفيات السجل الأبدي: ${totalDeceased} متوفى · تركات محفوظة: ${heldEstatesAr}`,
-        recommendationAr: `ابنِ مقبرة: ${unburied} متوفى بلا قبر.`,
+        dataAr: `وفيات السجل الأبدي: ${deceasedCountAr(totalDeceased)} · تركات محفوظة: ${heldEstatesAr}`,
+        recommendationAr: `ابنِ مقبرة: ${deceasedCountAr(unburied)} بلا قبر.`,
         action: { type: 'arm_theme', themeId: 'cemetery' },
         remedies: [buildThemeRemedy('cemetery')],
         resolved: false,
       };
     }
     return {
-      dataAr: `وفيات السجل الأبدي: ${totalDeceased} متوفى · تركات محفوظة: ${heldEstatesAr}`,
+      dataAr: `وفيات السجل الأبدي: ${deceasedCountAr(totalDeceased)} · تركات محفوظة: ${heldEstatesAr}`,
       recommendationAr: 'اطّلع على تبويب السجل الأبدي في مكاتب القصر لحفظ أسماء المتوفين',
       action: { type: 'none' },
       remedies: [
@@ -2672,7 +2672,7 @@ export function computeAdvisorBriefing(
         if (Number.isFinite(tierCap) && tierCap < potential) {
           lines.push({
             severity: 'medium',
-            textAr: `سقف استصناعك ${tierCap} ذهب؛ سددت ${istisna.settledContracts} عقدًا.`,
+            textAr: `سقف استصناعك ${tierCap} ذهب؛ سددت ${contractsCountAr(istisna.settledContracts)}.`,
             action: { type: 'open_bank' },
           });
         }
@@ -2714,7 +2714,7 @@ export function computeAdvisorBriefing(
     const stoppedFarm = advisorStoppedThemeCubeId(input.cubes, 'farm');
     lines.push({
       severity: 'high',
-      textAr: `${input.lastMonthStats.unmetFood} مواطن لم يجد غذاءً كافياً الشهر الماضي`,
+      textAr: `${citizensCountAr(input.lastMonthStats.unmetFood)} لم يجد غذاءً كافياً الشهر الماضي`,
       action:
         shortageCauses.length > 0
           ? { type: 'none' }
@@ -2748,10 +2748,10 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr: stoppedHouse !== null
-        ? `طابور الإسكان ${housingQueue.length} أسرة — بيت واقف صيانة، ادفعها.`
+        ? `طابور الإسكان ${familiesCountAr(housingQueue.length)} — بيت واقف صيانة، ادفعها.`
         : housingQueue.length >= 15
           ? `أسر بلا بيوت: ${housingQueue.length} تنتظر منذ شهور، بلا معاد مضمون`
-          : `طابور الإسكان وصل ${housingQueue.length} أسرة، ومفيش معاد مضمون للسكن`,
+          : `طابور الإسكان وصل ${familiesCountAr(housingQueue.length)}، ومفيش معاد مضمون للسكن`,
       action: stoppedHouse !== null
         ? { type: 'focus_cube', cubeId: stoppedHouse }
         : { type: 'arm_theme', themeId: 'house' },
@@ -2938,8 +2938,8 @@ export function computeAdvisorBriefing(
         lines.push({
           severity: 'medium',
           textAr: stoppedFarm !== null
-            ? `ضُبطت ${stats.theftsCaught} سرقة الشهر الماضي — مزرعة واقفة صيانة، ادفعها.`
-            : `ضُبطت ${stats.theftsCaught} سرقة الشهر الماضي — جائعون يائسون يمدّون أيديهم`,
+            ? `ضُبطت ${theftsCountAr(stats.theftsCaught)} الشهر الماضي — مزرعة واقفة صيانة، ادفعها.`
+            : `ضُبطت ${theftsCountAr(stats.theftsCaught)} الشهر الماضي — جائعون يائسون يمدّون أيديهم`,
           action: stoppedFarm !== null
             ? { type: 'focus_cube', cubeId: stoppedFarm }
             : { type: 'arm_theme', themeId: 'farm' },
@@ -3019,7 +3019,7 @@ export function computeAdvisorBriefing(
     } else if ((stats.newIllnessCases ?? 0) >= 5) {
       lines.push({
         severity: 'medium',
-        textAr: `انتشار مرضي: ${stats.newIllnessCases} إصابة جديدة الشهر الماضي — راقب العيادات والمخالطين`,
+        textAr: `انتشار مرضي: ${injuriesCountAr(stats.newIllnessCases)} جديدة الشهر الماضي — راقب العيادات والمخالطين`,
         // V3.1378: «راقب العيادات» must take the player there —
         // arm the missing clinic, open the idle one, or open
         // the working clinic the line tells him to watch.
@@ -3107,12 +3107,12 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: daysLeft <= 3 ? 'critical' : 'high',
         textAr: foodSource.degraded
-          ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+          ? `مصدر طعام متوقف صيانة؛ المخزون ${daysCountAr(daysLeft)}.\nمخزون أسرة ما بيغذي غيرها.`
           : foodSource.partialCrew > 0
-            ? `مصدر طعام طاقمه ناقص: ${workersCountAr(foodSource.partialCrew)} من ${workersCountAr(foodSource.neededCrew)}.\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.`
+            ? `مصدر طعام طاقمه ناقص: ${workersCountAr(foodSource.partialCrew)} من ${workersCountAr(foodSource.neededCrew)}.\nالمخزون ${daysCountAr(daysLeft)}، مخزون أسرة ما بيغذي غيرها.`
             : foodSource.exists
-              ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
-              : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
+              ? `مصدر طعام بلا عمال؛ المخزون ${daysCountAr(daysLeft)}.\nمخزون أسرة ما بيغذي غيرها.`
+              : `لا مصدر طعام؛ المخزون ${daysCountAr(daysLeft)} — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
         action: foodSource.degraded && foodSource.idleCubeId !== null
           ? { type: 'focus_cube', cubeId: foodSource.idleCubeId }
           : foodSource.exists
@@ -3219,9 +3219,9 @@ export function computeAdvisorBriefing(
         // Arabic name — never the raw English resource key, and no
         // joined line reaching 12 words (احمد law 2026-12-17).
         textAr: [
-          `${total} أسرة بلا احتياجها الشهر الماضي:`,
+          `${familiesCountAr(total)} بلا احتياجها الشهر الماضي:`,
           ...entries.map(
-            ([g, n]) => `${STRINGS.resources[g] ?? 'احتياج'}: ${n} أسرة`
+            ([g, n]) => `${STRINGS.resources[g] ?? 'احتياج'}: ${familiesCountAr(n)}`
           ),
         ].join('\n'),
         action: unmetAction,
@@ -3232,7 +3232,7 @@ export function computeAdvisorBriefing(
   if ((input.lastMonthStats.humanNeedGroupBuys ?? 0) > 0) {
     lines.push({
       severity: 'info',
-      textAr: `شراء تعاوني الشهر الماضي ${input.lastMonthStats.humanNeedGroupBuys} مرة بسعر جملة.`,
+      textAr: `شراء تعاوني الشهر الماضي ${timesCountAr(input.lastMonthStats.humanNeedGroupBuys)} بسعر جملة.`,
       action: { type: 'none' },
     });
   }
@@ -3252,8 +3252,8 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr: stoppedBlacksmith !== null
-        ? `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} مرة — الحداد واقف صيانة، ادفعها.`
-        : `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} مرة — زوّد الحدادين والنجارين.`,
+        ? `صيانة عدّة ناقصة الشهر الماضي ${timesCountAr(input.lastMonthStats.toolRepairsUnmet)} — الحداد واقف صيانة، ادفعها.`
+        : `صيانة عدّة ناقصة الشهر الماضي ${timesCountAr(input.lastMonthStats.toolRepairsUnmet)} — زوّد الحدادين والنجارين.`,
       action: stoppedBlacksmith !== null
         ? { type: 'focus_cube', cubeId: stoppedBlacksmith }
         : { type: 'arm_theme', themeId: 'blacksmith' },
@@ -3266,8 +3266,8 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr: stoppedWorkshop !== null
-        ? `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} مرة — الورشة واقفة صيانة، ادفعها.`
-        : `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} مرة — مخزن الأدوات فارغ.`,
+        ? `عدّة ناقصة الشهر الماضي ${timesCountAr(input.lastMonthStats.toolConsumablesUnmet)} — الورشة واقفة صيانة، ادفعها.`
+        : `عدّة ناقصة الشهر الماضي ${timesCountAr(input.lastMonthStats.toolConsumablesUnmet)} — مخزن الأدوات فارغ.`,
       action: stoppedWorkshop !== null
         ? { type: 'focus_cube', cubeId: stoppedWorkshop }
         : { type: 'arm_theme', themeId: 'workshop' },
@@ -3734,7 +3734,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           textAr:
             delta === 1
               ? `أضفت ${themeName(themeId)} إلى المملكة`
-              : `أضفت ${themeName(themeId)} إلى المملكة ×${delta} مبنى`,
+              : `أضفت ${themeName(themeId)} إلى المملكة ×${buildingsCountAr(delta)}`,
           action: { type: 'none' },
         });
       } else if (delta < 0) {
@@ -3743,7 +3743,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           textAr:
             delta === -1
               ? `أُزيل ${themeName(themeId)} من المملكة`
-              : `أُزيل ${themeName(themeId)} من المملكة ×${-delta} مبنى`,
+              : `أُزيل ${themeName(themeId)} من المملكة ×${buildingsCountAr(-delta)}`,
           // V3.1386: a removed buildable building prepares its
           // rebuild — never a medium loss line buttonless. Crown
           // landmarks (no build-dock category: palace, diamond
@@ -3883,7 +3883,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
         textAr:
           g.count === 1
             ? `${label}: ${formatAdvisorBriefGoldAr(g.total)}`
-            : `${label}: ${formatAdvisorBriefGoldAr(g.total)} (${g.count} حركات)`,
+            : `${label}: ${formatAdvisorBriefGoldAr(g.total)} (${movementsCountAr(g.count)})`,
         action: ledgerKindAction(g.kind),
       });
     }
@@ -3893,7 +3893,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       const restCount = rest.reduce((s, [, g]) => s + g.count, 0);
       events.push({
         severity: 'info',
-        textAr: `حركات أخرى: ${formatAdvisorBriefGoldAr(restTotal)} (${restCount} حركات)`,
+        textAr: `حركات أخرى: ${formatAdvisorBriefGoldAr(restTotal)} (${movementsCountAr(restCount)})`,
         action: { type: 'none' },
       });
     }
@@ -3929,10 +3929,10 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     missing.push({
       severity: housingQueue.length >= 5 ? 'high' : 'medium',
       textAr: stoppedHouse !== null
-        ? `طابور إسكان: ${housingQueue.length} أسرة — بيت واقف صيانة، ادفعها.`
+        ? `طابور إسكان: ${familiesCountAr(housingQueue.length)} — بيت واقف صيانة، ادفعها.`
         : oldestWaiting > 0
-          ? `إسكان: ${housingQueue.length} أسرة؛ أقدم انتظار ${oldestWaiting} شهر، ومفيش معاد مضمون للسكن.`
-          : `طابور إسكان: ${housingQueue.length} أسرة — ابنِ بيوتًا، بلا معاد مضمون`,
+          ? `إسكان: ${familiesCountAr(housingQueue.length)}؛ أقدم انتظار ${monthsCountAr(oldestWaiting)}، ومفيش معاد مضمون للسكن.`
+          : `طابور إسكان: ${familiesCountAr(housingQueue.length)} — ابنِ بيوتًا، بلا معاد مضمون`,
       action: stoppedHouse !== null
         ? { type: 'focus_cube', cubeId: stoppedHouse }
         : { type: 'arm_theme', themeId: 'house' },
@@ -4045,12 +4045,12 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     missing.push({
       severity: daysLeft <= 3 ? 'critical' : 'high',
       textAr: foodSourceStateNow.degraded
-        ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+        ? `مصدر طعام متوقف صيانة؛ المخزون ${daysCountAr(daysLeft)}.\nمخزون أسرة ما بيغذي غيرها.`
         : foodSourceStateNow.partialCrew > 0
-          ? `مصدر طعام طاقمه ناقص: ${workersCountAr(foodSourceStateNow.partialCrew)} من ${workersCountAr(foodSourceStateNow.neededCrew)}.\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.`
+          ? `مصدر طعام طاقمه ناقص: ${workersCountAr(foodSourceStateNow.partialCrew)} من ${workersCountAr(foodSourceStateNow.neededCrew)}.\nالمخزون ${daysCountAr(daysLeft)}، مخزون أسرة ما بيغذي غيرها.`
           : foodSourceStateNow.exists
-            ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
-            : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
+            ? `مصدر طعام بلا عمال؛ المخزون ${daysCountAr(daysLeft)}.\nمخزون أسرة ما بيغذي غيرها.`
+            : `لا مصدر طعام؛ المخزون ${daysCountAr(daysLeft)} — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       action: foodSourceStateNow.degraded && foodSourceStateNow.idleCubeId !== null
         ? { type: 'focus_cube', cubeId: foodSourceStateNow.idleCubeId }
         : foodSourceStateNow.exists
@@ -4066,8 +4066,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     missing.push({
       severity: 'high',
       textAr: stoppedFood !== null
-        ? `الطعام يكفي ${daysLeft} أيام — مصدر طعام واقف صيانة، ادفعها.\nمخزون أسرة ما بيغذي غيرها.`
-        : `الطعام يكفي ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
+        ? `الطعام يكفي ${daysCountAr(daysLeft)} — مصدر طعام واقف صيانة، ادفعها.\nمخزون أسرة ما بيغذي غيرها.`
+        : `الطعام يكفي ${daysCountAr(daysLeft)} — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       action: stoppedFood !== null
         ? { type: 'focus_cube', cubeId: stoppedFood }
         : { type: 'arm_theme', themeId: 'farm' },
@@ -4418,7 +4418,7 @@ export function deriveDailyBriefingFromRecords(input: {
       textAr:
         g.count === 1
           ? `${label}: ${formatAdvisorBriefGoldAr(g.total)}`
-          : `${label}: ${formatAdvisorBriefGoldAr(g.total)} (${g.count} حركات)`,
+          : `${label}: ${formatAdvisorBriefGoldAr(g.total)} (${movementsCountAr(g.count)})`,
       action: ledgerKindAction(g.kind),
     });
   }

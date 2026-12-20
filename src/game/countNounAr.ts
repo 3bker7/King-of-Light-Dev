@@ -150,3 +150,59 @@ export const faxesCountAr = (n: number): string =>
 /** «5 أيام» / «11 يوم» — count with its day noun. */
 export const daysCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DAY_COUNT_FORMS_AR)}`;
+
+export const FAMILY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أسرة', two: 'أسرتان', few: 'أسر', many: 'أسرة',
+};
+
+/** «3 أسر» / «11 أسرة» — count with its family noun. */
+export const familiesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, FAMILY_COUNT_FORMS_AR)}`;
+
+export const MONTH_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شهر', two: 'شهران', few: 'أشهر', many: 'شهر',
+};
+
+/** «3 أشهر» / «11 شهر» — count with its month noun. */
+export const monthsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MONTH_COUNT_FORMS_AR)}`;
+
+export const BUILDING_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مبنى', two: 'مبنيان', few: 'مبانٍ', many: 'مبنى',
+};
+
+/** «3 مبانٍ» / «11 مبنى» — count with its building noun. */
+export const buildingsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, BUILDING_COUNT_FORMS_AR)}`;
+
+export const MOVEMENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حركة', two: 'حركتان', few: 'حركات', many: 'حركة',
+};
+
+/** «3 حركات» / «11 حركة» — count with its movement noun. */
+export const movementsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MOVEMENT_COUNT_FORMS_AR)}`;
+
+export const THEFT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سرقة', two: 'سرقتان', few: 'سرقات', many: 'سرقة',
+};
+
+/** «3 سرقات» / «11 سرقة» — count with its theft noun. */
+export const theftsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, THEFT_COUNT_FORMS_AR)}`;
+
+export const INJURY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'إصابة', two: 'إصابتان', few: 'إصابات', many: 'إصابة',
+};
+
+/** «3 إصابات» / «11 إصابة» — count with its injury noun. */
+export const injuriesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, INJURY_COUNT_FORMS_AR)}`;
+
+export const DECEASED_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'متوفى', two: 'متوفيان', few: 'متوفون', many: 'متوفى',
+};
+
+/** «3 متوفون» / «11 متوفى» — count with its deceased noun. */
+export const deceasedCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, DECEASED_COUNT_FORMS_AR)}`;

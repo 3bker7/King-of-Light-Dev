@@ -53,7 +53,7 @@ const lines: string[] = [];
   const s2: GameState = { ...s, bankLoans: [loan] };
   const a = adviseFax(fax('fax-bank-1', 'bank'), s2);
   lines.push(a.dataAr);
-  ok('missed names times', a.dataAr.includes('تعثر 1 مرة من 3 مرة'), a.dataAr);
+  ok('missed names times', a.dataAr.includes('تعثر 1 مرة من 3 مرات'), a.dataAr);
 }
 // Registry orphan + deaths.
 {
@@ -65,11 +65,11 @@ const lines: string[] = [];
   const orphan = adviseFax(fax('fax-orphan-1', 'registry'), s2);
   lines.push(orphan.dataAr);
   ok('orphan total names deceased',
-    orphan.dataAr.includes('إجمالي السجل الأبدي: 2 متوفى'), orphan.dataAr);
+    orphan.dataAr.includes('إجمالي السجل الأبدي: 2 متوفيان'), orphan.dataAr);
   const deaths = adviseFax(fax('fax-death-1', 'registry'), s2);
   lines.push(deaths.dataAr);
   ok('deaths name deceased',
-    deaths.dataAr.includes('وفيات السجل الأبدي: 2 متوفى'), deaths.dataAr);
+    deaths.dataAr.includes('وفيات السجل الأبدي: 2 متوفيان'), deaths.dataAr);
 }
 // Labor CVs + vacant ads.
 {

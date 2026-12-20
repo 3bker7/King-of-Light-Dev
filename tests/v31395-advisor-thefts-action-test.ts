@@ -43,7 +43,7 @@ const monthly = (over: any = {}) =>
 
 const theftLine = (lines: any[]) =>
   lines.find((l: any) =>
-    l.textAr.includes('سرقة الشهر الماضي') ||
+    l.textAr.includes('سرقات الشهر الماضي') ||
     l.textAr.includes('مزرعة واقفة صيانة'));
 
 // No farm standing: arm the farm that grows more food.
