@@ -21,8 +21,9 @@ const tut: any = await import('../src/game/tutorial');
 ok('practice themes helper exists',
   typeof tut.practiceBuildingThemes === 'function');
 
+let cubeId = 0;
 const cube = (owner: string, themeId: any, secondThemeId: any = null,
-  degraded = false) => ({ owner, themeId, secondThemeId, degraded });
+  degraded = false) => ({ id: ++cubeId, owner, themeId, secondThemeId, degraded });
 const themes = typeof tut.practiceBuildingThemes === 'function'
   ? tut.practiceBuildingThemes([
       cube('player', 'well', null, true),       // stopped: no count
@@ -30,7 +31,7 @@ const themes = typeof tut.practiceBuildingThemes === 'function'
       cube('bank', 'house'),                    // not player's
       cube('player', null, 'clinic'),           // second half counts
       cube('player', 'school', 'house', true),  // stopped both halves
-    ]) : [];
+    ], 10, []) : [];
 ok('degraded well not counted', !themes.includes('well'), themes.join(','));
 ok('neutral shop not counted', !themes.includes('shop'));
 ok('bank house not counted', !themes.includes('house'));
@@ -45,7 +46,7 @@ ok('working well finishes step',
 
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('app feeds filtered themes',
-  app.includes('practiceBuildingThemes(state.cubes)'));
+  app.includes('practiceBuildingThemes(state.cubes, state.population, state.citizens)'));
 ok('app no raw all-cube themes',
   !app.includes('buildingThemes={state.cubes'));
 

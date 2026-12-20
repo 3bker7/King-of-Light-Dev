@@ -5975,7 +5975,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         active={entered && (tutorialOpen || !!jitStepId || !!replayStepId)}
         jitStepId={tutorialOpen ? null : (replayStepId ?? jitStepId)}
         replay={!tutorialOpen && !!replayStepId}
-        buildingThemes={practiceBuildingThemes(state.cubes)}
+        buildingThemes={practiceBuildingThemes(state.cubes, state.population, state.citizens)}
         practiceFlags={[...openedFlags,
           ...((state.warehouse?.bread ?? 0) > 0 ? ['bread-stocked'] : [])]}
         muted={state.muted}

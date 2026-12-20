@@ -6,6 +6,7 @@
 // program is phased: a short start chapter for a new king, then
 // later chapters offered when their place first matters — never
 // all steps back to back. Every line stays under 12 words.
+import { computeStaffing, makeSlotKey } from './production';
 
 export interface TutorialStep {
   id: string;
@@ -112,14 +113,26 @@ export function justInTimeStep(trigger: string, seen: string[]) {
 
 /** V3.1421: practice themes are the player's own working
  *  buildings only — a maintenance-stopped building serves
- *  nobody, and a neutral/bank building is not the player's. */
+ *  nobody, and a neutral/bank building is not the player's.
+ *  V3.1422: working also means staffed — a workerless shop or
+ *  doctorless clinic serves nobody, so it cannot finish its
+ *  step; crewless buildings (well, house) count standing. */
 export function practiceBuildingThemes(cubes: {
-  owner: string; themeId: string | null;
+  id: number; owner: string; themeId: string | null;
   secondThemeId: string | null; degraded?: boolean;
-}[]): string[] {
-  return cubes
-    .filter((c) => c.owner === 'player' && !c.degraded)
-    .flatMap((c) => [c.themeId, c.secondThemeId].filter(Boolean) as string[]);
+}[], population: number, citizens: unknown[] = []): string[] {
+  const staffing = computeStaffing(cubes as never[], population,
+    citizens as never[]);
+  const themes: string[] = [];
+  for (const c of cubes) {
+    if (c.owner !== 'player' || c.degraded) continue;
+    const halves: (string | null)[] = [c.themeId, c.secondThemeId];
+    halves.forEach((theme, slot) => {
+      if (theme && staffing.staffedSlots.has(
+        makeSlotKey(c.id, slot === 0 ? 0 : 1))) themes.push(theme);
+    });
+  }
+  return themes;
 }
 
 /** Real practice: a build step is done only when its building

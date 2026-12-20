@@ -4793,3 +4793,15 @@ incl. 60 ticks; v31418/v31420/honest-text/advisor-daily green
 (12/12 files); build green boot stamp V3.1421; manifest 426
 files digest 7b3180d3, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1422 tutorial practice staffed building: «محل شغال يبيع
+للناس» finished with a workerless shop and a doctorless clinic
+finished the service step, paying the grant while nobody is
+served. Practice themes now read computeStaffing truth — only
+a staffed slot counts, either half; crewless well/house count
+standing, degraded excluded. Guard v31422 5 defect FAIL before
+(plus version/list), 16/16 after incl. 60 ticks;
+v31421/honest-text/advisor-daily green; build green boot stamp
+V3.1422; manifest 426 files digest b20a75a0, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
