@@ -6465,3 +6465,17 @@ incl. 60 ticks; v31551/honest-text/advisor-daily green (11/11
 files); build green boot stamp V3.1552; manifest 426 files digest
 3164cc47, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1553 clothing purse silver name: a citizen's clothing purse is
+whole-gold wealth plus his half-silver wage purse, and his
+outfit/shoes shortfall includes the 10-gold reserve plus any wage
+reserve, so both pass 100 silver routinely. The clothing face
+named the raw silver count — 20 gold + 99.5 silver read
+«محفظته 2099.5 فضة» and a 920.5-silver shortfall hid its gold
+part. Purse and both shortfalls now name gold and silver through
+formatSilverAr; whole silver unchanged. Guard v31553 5 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31552/v3840/honest-text/advisor-daily green (12/12 files); build
+green boot stamp V3.1553; manifest 426 files digest 35651d9e,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

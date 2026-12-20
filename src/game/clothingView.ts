@@ -2,7 +2,7 @@ import { getClothingShopStatus } from './chains';
 import { ageYears } from './citizens';
 import { derivedClothingPrice, derivedShoesPrice } from './pricing';
 import { computeStaffing, makeSlotKey } from './production';
-import { purseValueSilver } from './silver';
+import { formatSilverAr, purseValueSilver } from './silver';
 import type { GameState, SlotIndex } from './types';
 import {
   CLOTHING_BUY_RESERVE,
@@ -217,7 +217,9 @@ export function citizenClothingPurchaseWearView(
     // V3.840: each fact its own visual line under 12 words.
     citizenLinesAr = [
       `المواطن ده عمره ${citizenAge} سنة`,
-      `محفظته ${citizenPurseSilver} فضة`,
+      // V3.1553: purse/shortfall pass 100 silver routinely (gold
+      // wealth + reserve) — name gold and silver, never raw count.
+      `محفظته ${formatSilverAr(citizenPurseSilver)}`,
       `احتياطيه المطلوب ${citizenRequiredReserveGold} ذهب`,
       'منه 10 ذهب أساسي',
       ...(citizenWageReserveGold > 0
@@ -230,7 +232,7 @@ export function citizenClothingPurchaseWearView(
               ? [
                   'محتاج طقم',
                   ...(citizenOutfitShortfallSilver > 0
-                    ? [`ناقصه ${citizenOutfitShortfallSilver} فضة`,
+                    ? [`ناقصه ${formatSilverAr(citizenOutfitShortfallSilver)}`,
                        'فوق الاحتياطي بسعر النهارده']
                     : ['محفظته تكفيه فوق الاحتياطي', 'بسعر النهارده']),
                 ]
@@ -241,7 +243,7 @@ export function citizenClothingPurchaseWearView(
               ? [
                   'محتاج حذاء',
                   ...(citizenShoesShortfallSilver > 0
-                    ? [`ناقصه ${citizenShoesShortfallSilver} فضة`,
+                    ? [`ناقصه ${formatSilverAr(citizenShoesShortfallSilver)}`,
                        'فوق الاحتياطي بسعر النهارده']
                     : ['محفظته تكفيه فوق الاحتياطي', 'بسعر النهارده']),
                 ]
