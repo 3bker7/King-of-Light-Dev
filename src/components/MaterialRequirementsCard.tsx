@@ -1,6 +1,9 @@
 import { Coins, Hammer, Handshake, Megaphone, ShoppingBag, X } from 'lucide-react';
 import { useState } from 'react';
-import { materialRequirementsView } from '../game/materialRequirements';
+import {
+  materialBuyAllBlockLineAr,
+  materialRequirementsView,
+} from '../game/materialRequirements';
 import { STRINGS } from '../game/strings';
 import type {
   Citizen,
@@ -309,6 +312,11 @@ export function MaterialRequirementsCard({
                 <span>{totalMissingSilver} فضة</span>
               </span>
             </button>
+          )}
+          {onBuyMaterials && materialBuyAllBlockLineAr(view) && (
+            <p className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
+              {materialBuyAllBlockLineAr(view)}
+            </p>
           )}
 
           {firstMissing && producerTheme && onBuildProducer && (

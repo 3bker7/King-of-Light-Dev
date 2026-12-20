@@ -69,6 +69,34 @@ export interface MaterialRequirementsView {
 const fmtSilver = (v: number) =>
   Number.isInteger(v) ? `${v}` : v.toFixed(1);
 
+// ── V3.1475 aggregate buy-all block honesty ────────────────────────
+// The «اشترِ الناقص من البورصة» button disables when the treasury
+// cannot cover the whole missing cost or storage cannot fit it,
+// but its face showed only the total silver — the binding reason
+// lived in the folded details or behind picking a chip. Name the
+// real blocker on the card face: exact silver shortfall, storage
+// not fitting, or both. Silent when buyable or nothing missing.
+export function materialBuyAllBlockLineAr(view: {
+  missingTypes: number;
+  totalBuySilver: number;
+  treasurySilver: number;
+  canAffordBuyAll: boolean;
+  fitsAllStorage: boolean;
+}): string | null {
+  if (view.missingTypes <= 0) return null;
+  const moneyShort = !view.canAffordBuyAll;
+  const storageShort = !view.fitsAllStorage;
+  if (!moneyShort && !storageShort) return null;
+  const shortSilver = fmtSilver(view.totalBuySilver - view.treasurySilver);
+  if (moneyShort && storageShort) {
+    return `ناقصك ${shortSilver} فضة ومساحة التخزين ما تكفيش`;
+  }
+  if (moneyShort) {
+    return `ناقصك ${shortSilver} فضة عشان تشتري الناقص كله`;
+  }
+  return 'مساحة التخزين ما تكفيش الناقص كله دلوقتي';
+}
+
 export function materialRequirementsView(input: {
   themeId: ThemeId;
   level: 1 | 2;

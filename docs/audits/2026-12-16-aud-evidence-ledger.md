@@ -5492,3 +5492,18 @@ advisor-daily green (14/14 files); build green boot stamp
 V3.1474; manifest 426 files digest b42afca6, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1475 material buy-all block line: the aggregate
+«اشترِ الناقص من البورصة» button sat disabled whenever the
+treasury could not cover the whole missing cost or storage
+could not fit it, but its face showed only the total silver —
+the binding reason lived in the folded details or behind
+picking a chip. The card now names the real blocker on its
+face: exact silver shortfall, storage not fitting, or both,
+each line under 12 words; silent when buyable or nothing
+missing. Guard v31475 2 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31474/v31473/honest-text/
+advisor-daily green (12/12 files); build green boot stamp
+V3.1475; manifest 426 files digest 7c3a7121, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
