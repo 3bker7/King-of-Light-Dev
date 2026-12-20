@@ -139,8 +139,12 @@ export function BankOverlay({
         ? `الرهن ${collateralTotalValue}، القرض ${effectivePrincipal} ذهب — ناقص ${effectivePrincipal - collateralTotalValue}`
         : palaceGold < effectivePrincipal
           ? palaceGold >= MIN_LOAN
-            ? `ذهب القصر ${formatGoldAmountAr(palaceTotal)}\nناقص ${formatGoldAmountAr(effectivePrincipal - palaceTotal)} عشان القرض ده`
-            : `ذهب القصر ${formatGoldAmountAr(palaceTotal)}\nناقص ${formatGoldAmountAr(MIN_LOAN - palaceTotal)} عن أقل قرض`
+            ? effectivePrincipal - palaceTotal > 0
+              ? `ذهب القصر ${formatGoldAmountAr(palaceTotal)}\nناقص ${formatGoldAmountAr(effectivePrincipal - palaceTotal)} عشان القرض ده`
+              : `ذهب القصر ${formatGoldAmountAr(palaceTotal)}\nالقرض بذهب كامل، فضة القصر ما تكفيش`
+            : MIN_LOAN - palaceTotal > 0
+              ? `ذهب القصر ${formatGoldAmountAr(palaceTotal)}\nناقص ${formatGoldAmountAr(MIN_LOAN - palaceTotal)} عن أقل قرض`
+              : `ذهب القصر ${formatGoldAmountAr(palaceTotal)}\nالقرض بذهب كامل، فضة القصر ما تكفيش`
           : null;
 
   const handleToggleCube = (cid: number) => {
@@ -739,7 +743,9 @@ export function BankOverlay({
                     </button>
                     {state.gold < owed && (
                       <p className="text-xs font-bold text-[#8E2A1F] text-center">
-                        ناقصك {formatGoldAmountAr(owed - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)} عشان تدفع الكل
+                        {owed - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100 > 0
+                          ? `ناقصك ${formatGoldAmountAr(owed - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)} عشان تدفع الكل`
+                          : 'السداد بذهب كامل، زوّد ذهبك'}
                       </p>
                     )}
                   </div>

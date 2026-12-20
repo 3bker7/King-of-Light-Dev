@@ -786,10 +786,14 @@ export function executeRepayIstisnaFull(state: GameState): {
     return { state, success: false, errorAr: 'عقد استصناع بنك الشعب اتدفع كله أصلًا — مفيش باقي تدفعه' };
   }
   if (state.gold < remaining) {
+    // V3.1610: silver may cover the price while whole gold does
+    // not — name that blocker, never a negative shortfall.
+    const shortfall =
+      remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100;
     return {
       state,
       success: false,
-      errorAr: `باقي الاستصناع ${formatGoldAmountAr(remaining)}\nذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)}، ينقصك ${formatGoldAmountAr(remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)}.`,
+      errorAr: `باقي الاستصناع ${formatGoldAmountAr(remaining)}\nذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)}، ${shortfall > 0 ? `ينقصك ${formatGoldAmountAr(shortfall)}` : 'السداد بذهب كامل، زوّد ذهبك'}.`,
     };
   }
   const tx = transferGold(state, {

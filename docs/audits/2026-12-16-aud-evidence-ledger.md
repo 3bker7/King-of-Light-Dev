@@ -7198,3 +7198,18 @@ finite gold 1574). Build green boot stamp V3.1609; manifest
 426 files digest cb31b6bf, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1610 istisna/palace shortfall silver: when treasury (or palace)
+silver covered the istisna full-repay price (or loan principal)
+but whole gold alone did not, the refusal and bank overlay named
+a NEGATIVE shortfall («ينقصك -49.5 فضة» for 10 gold + 99.5 silver
+vs 10.5 owed). Both faces now name the whole-gold blocker
+(«السداد بذهب كامل، زوّد ذهبك» / «القرض بذهب كامل، فضة القصر ما
+تكفيش»); real shortfalls stay exact, gates untouched, display
+only. Guard v31610 4 defect FAIL before (plus version/list),
+14/14 green after incl. 60 ticks; honest-text, v31609 and v31602
+green. One-minute simulation sound (96,005 ticks, satisfaction
+98, finite gold 1569). Build green boot stamp V3.1610; manifest
+426 files digest f97edaf7, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public.
+AUD 0/24.

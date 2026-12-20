@@ -750,6 +750,7 @@ export const CURATED = [
   'tests/v31607-newsletter-palace-bank-silver-test.ts',
   'tests/v31608-inspector-applicant-purse-silver-test.ts',
   'tests/v31609-card-spendable-surplus-silver-test.ts',
+  'tests/v31610-istisna-shortfall-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
