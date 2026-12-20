@@ -2593,7 +2593,7 @@ export function Inspector({
               <span>
                 متأخرات رواتب مجمعة: {formatGoldAmountAr(
                   Math.max(0, Math.floor(state.arrears)) +
-                  Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))) / 100
+                  Math.min(99.5, Math.max(0, Math.round((state.salarySystem?.unpaidSilver ?? 0) * 2) / 2)) / 100
                 )}
                 <br />
                 بتخصم من الرضا بالتدريج، وبتتسوى مع الرواتب
