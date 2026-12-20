@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, plotsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, workersCountAr } from './countNounAr';
+import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, plotsCountAr, pointsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -2684,7 +2684,7 @@ export function computeAdvisorBriefing(
   if (input.inflationIndex > 130) {
     lines.push({
       severity: 'high',
-      textAr: `الغلاء ${input.inflationIndex} نقطة — الأسعار تلتهم المرتبات`,
+      textAr: `الغلاء ${pointsCountAr(input.inflationIndex)} — الأسعار تلتهم المرتبات`,
       action: { type: 'open_bourse' },
     });
   }
@@ -4294,7 +4294,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.inflationIndex > 130) {
     guidance.push({
       severity: 'high',
-      textAr: `الغلاء ${input.inflationIndex} نقطة — الأسعار تلتهم المرتبات — راجع البورصة`,
+      textAr: `الغلاء ${pointsCountAr(input.inflationIndex)} — الأسعار تلتهم المرتبات — راجع البورصة`,
       action: { type: 'open_bourse' },
     });
   }
