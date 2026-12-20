@@ -7047,3 +7047,16 @@ v31598/honest-text/advisor-daily/v3358/v31274 green, v3791 only
 stale version pin as base. Build green boot stamp V3.1599;
 manifest 426 files, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1600 advisor wages name: advisor wage lines named raw
+fractional gold / hid silver — projected payroll («رواتب قادمة
+12.5 ذهب», wage floor rises in half-gold steps), today's settled
+wages floored to whole gold in gameState with unpaid shown bare
+with no currency, month payroll paid raw fractional
+(paidSilver / 100). All now name gold/silver through
+formatGoldAmountAr and daily figures keep exact silver. Guard
+v31600 10 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31599/honest-text/advisor-daily green (11/11).
+Build green boot stamp V3.1600; manifest 426 files digest
+8551f266, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

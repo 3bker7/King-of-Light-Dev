@@ -2470,8 +2470,8 @@ export function computeAdvisorBriefing(
         severity: 'high',
         textAr:
           input.salaryMode === 'monthly'
-            ? `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`
-            : `رواتب يومية قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`,
+            ? `رواتب قادمة ${formatGoldAmountAr(projected.due)} لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`
+            : `رواتب يومية قادمة ${formatGoldAmountAr(projected.due)} لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`,
         // V3.1381: high warning, same bank place the arrears
         // lines open for these wages (V3.1379) — never buttonless.
         action: { type: 'open_bank' },
@@ -3826,8 +3826,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       severity: unpaid > 0 ? 'high' : 'info',
       textAr:
         unpaid > 0
-          ? `رواتب اليوم ${input.wagePaidGold} ذهب؛ متأخر ${unpaid}.`
-          : `رواتب اليوم: دُفع ${input.wagePaidGold} ذهب لـ${input.wageWorkers} عاملاً`,
+          ? `رواتب اليوم ${formatGoldAmountAr(input.wagePaidGold)}؛ متأخر ${formatGoldAmountAr(unpaid)}.`
+          : `رواتب اليوم: دُفع ${formatGoldAmountAr(input.wagePaidGold)} لـ${input.wageWorkers} عاملاً`,
       // V3.1384: unpaid wages are the arrears the bank line
       // opens for (V3.1379) — never a high line buttonless.
       action: unpaid > 0 ? { type: 'open_bank' } : { type: 'none' },
@@ -3835,7 +3835,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   } else if (input.monthPayrollWorkers > 0) {
     events.push({
       severity: 'info',
-      textAr: `رواتب الشهر: دُفع ${input.monthPayrollPaid} ذهب لـ${input.monthPayrollWorkers} عاملاً`,
+      textAr: `رواتب الشهر: دُفع ${formatGoldAmountAr(input.monthPayrollPaid)} لـ${input.monthPayrollWorkers} عاملاً`,
       action: { type: 'none' },
     });
   }
@@ -4257,7 +4257,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (projected.workers > 0 && projected.due > available / 4) {
       guidance.push({
         severity: 'high',
-        textAr: `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`,
+        textAr: `رواتب قادمة ${formatGoldAmountAr(projected.due)} لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`,
         // V3.1381: same bank remedy as the monthly line.
         action: { type: 'open_bank' },
       });

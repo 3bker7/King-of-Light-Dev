@@ -4301,10 +4301,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             palaceWageSilver: dailyRes.arrears.palaceSilver ?? 0,
           };
           // Daily secretary: today's settled wages ride out to the
-          // briefing (dailyRes lives in this inner block; silver-exact
-          // figures are quoted in whole gold, the ledger's unit).
-          dayWagePaidGold = Math.floor(dailyRes.paidSilver / SILVER_PER_GOLD);
-          dayWageDueGold = Math.floor(dailyRes.dueSilver / SILVER_PER_GOLD);
+          // briefing (dailyRes lives in this inner block; V3.1600
+          // silver-exact — flooring to whole gold hid the silver
+          // part from the advisor's wage line).
+          dayWagePaidGold = dailyRes.paidSilver / SILVER_PER_GOLD;
+          dayWageDueGold = dailyRes.dueSilver / SILVER_PER_GOLD;
           dayWageWorkers = dailyRes.workers;
           // S1 — the King's Currency levy rides on the wages
           // ACTUALLY PAID today (post-settlement before/after diff,

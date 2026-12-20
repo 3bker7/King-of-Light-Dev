@@ -740,6 +740,7 @@ export const CURATED = [
   'tests/v31597-salary-card-name-test.ts',
   'tests/v31598-away-spent-name-test.ts',
   'tests/v31599-away-payroll-name-test.ts',
+  'tests/v31600-advisor-wages-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
