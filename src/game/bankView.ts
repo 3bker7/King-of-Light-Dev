@@ -29,6 +29,7 @@ import {
   roundToCopperStep,
   treasuryExactGold,
 } from './silver';
+import { landsCountAr } from './countNounAr';
 import type { GameState } from './types';
 
 // ── V3.332 bank request/source/repayment honesty ───────────────────
@@ -139,7 +140,7 @@ export function bankRequestSourceRepaymentView(
     ...(loan
       ? [
           `قرض قائم: باقي ${loanRemaining} ذهب`,
-          `مرهون له ${loan.collateralCubeIds.length} أرض`,
+          `مرهون له ${landsCountAr(loan.collateralCubeIds.length)}`,
           'مفيش قرض تاني قبل ما يخلص',
         ]
       : ['قرض حسن واحد بس في المرة']),
@@ -179,7 +180,7 @@ export function bankRequestSourceRepaymentView(
     'بيتداول شهريًا من نفسه',
     'انت ما بتأمرش صفقاته',
     'يشتري الرخيص ويبيع الغالي',
-    `عنده ${bankCubes.length} أرض للاسترداد`,
+    `عنده ${landsCountAr(bankCubes.length)} للاسترداد`,
     `سعر الاسترداد ${bankLandsAsk} ذهب`,
     'بينزل من ١٫٢ ضعف لقيمتها',
     'خلال 12 شهر، من بطاقة الأرض',

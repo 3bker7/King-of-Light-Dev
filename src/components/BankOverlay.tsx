@@ -48,6 +48,7 @@ import {
   bankRequestSourceRepaymentView,
 } from '../game/bankView';
 import { findPalaceCube, getManhattanDistanceToPalace } from '../game/production';
+import { contractsCountAr } from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import { formatGoldAmountAr, formatSilverAr, treasuryExactGold } from '../game/silver';
 import type { Cube, GameState, TradedResourceKey } from '../game/types';
@@ -638,8 +639,8 @@ export function BankOverlay({
                       {row(
                         null,
                         Number.isFinite(tierCap)
-                          ? `٥) دفعت ${ist.settledContracts} عقد — حدك ${tierCap} ذهب`
-                          : `٥) دفعت ${ist.settledContracts} عقد — أعلى حد`
+                          ? `٥) دفعت ${contractsCountAr(ist.settledContracts)} — حدك ${tierCap} ذهب`
+                          : `٥) دفعت ${contractsCountAr(ist.settledContracts)} — أعلى حد`
                       )}
                       {row(
                         null,

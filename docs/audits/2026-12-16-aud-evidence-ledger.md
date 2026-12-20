@@ -8861,3 +8861,17 @@ business-signals and v3866 failures identical to
 V3.1718 base. Build green boot stamp V3.1719; manifest
 427 files digest ff8c5d24, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1720 bank counted nouns: bank faces printed fixed forms
+(«دفعت 3 عقد», «مرهون له 3 أرض», «عنده 2 أرض للاسترداد»);
+now countedNounAr («3 عقود», «3 أراضٍ», «2 أرضان»,
+«11 أرضًا») on the istisna settled-contracts row and the
+pledged/bank-held land lines. Guard v31720 fail-before
+(8 defect fails) then green incl. 60 ticks; v31718,
+honest-text, advisor-daily, v31001, v31620 and bank pins
+v3941/v3956/v3968/v3984 green (13/13 + 7/10); v3920,
+v31165, v31168 failures identical to V3.1719 base.
+One-minute simulation sound (85,294 ticks, gold 1696,
+population 16). Build green boot stamp V3.1720; manifest
+427 files digest ce918a61, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
