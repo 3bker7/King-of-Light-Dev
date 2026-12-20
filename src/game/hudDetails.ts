@@ -708,7 +708,7 @@ export function satisfactionReasons(
     }
     parts.push(
       penalty > 0
-        ? `المتأخرات بتخصم ${penalty} نقاط من الرضا دلوقتي، وأقصى خصم ${ARREARS_PENALTY_MAX} نقاط.`
+        ? `المتأخرات بتخصم ${pointsObjectCountAr(penalty)} من الرضا دلوقتي، وأقصى خصم ${pointsCountAr(ARREARS_PENALTY_MAX)}.`
         : 'خصمها من الرضا صفر دلوقتي لأنها صغيرة على عدد\nالسكان، وبيكبر كل ما المتأخرات تكبر.'
     );
     reasons.push({

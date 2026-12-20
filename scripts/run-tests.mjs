@@ -908,6 +908,7 @@ export const CURATED = [
   'tests/v31765-since-dual-counted-noun-test.ts',
   'tests/v31766-health-age-counted-noun-test.ts',
   'tests/v31767-loan-term-months-counted-noun-test.ts',
+  'tests/v31768-arrears-points-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

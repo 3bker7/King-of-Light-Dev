@@ -38,7 +38,7 @@ ok(small?.fix.kind === 'gold', 'arrears fix still gold ledger');
 const heavy = arrearsOf({ ...fresh, arrears: 100000, population: 10 });
 ok(heavy?.score === 100 - ARREARS_PENALTY_MAX,
   'heavy arrears score = 100 - capped penalty', JSON.stringify(heavy));
-ok(!!heavy && heavy.reasonAr.includes(`${ARREARS_PENALTY_MAX} نقاط`),
+ok(!!heavy && heavy.reasonAr.includes(`${ARREARS_PENALTY_MAX} نقطة`),
   'heavy arrears reason names capped deduction', heavy?.reasonAr);
 
 // 3. Istisna overdue feeds the same engine channel, so it is counted

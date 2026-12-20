@@ -9505,3 +9505,16 @@ One-minute simulation sound (88,521 ticks, gold 656,
 population 16). Build green boot stamp V3.1767; manifest 427
 files digest b57eec97, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1768 arrears points counted noun: arrears satisfaction
+face printed a fixed counted noun («بتخصم 2 نقاط», «أقصى
+خصم 30 نقاط»); now pointsObjectCountAr/pointsCountAr
+(«1 نقطة», «2 نقطتين», «3 نقاط», «11 نقطة», «30 نقطة»).
+Guard v31768 fail-before (10 defect fails + version/list)
+then green incl. 60 ticks; v31767, honest-text,
+advisor-daily green; v3277 entertainment fail identical
+on V3.1767 base (13/14 both, arrears pin updated).
+One-minute simulation sound (93,469 ticks, gold 1286,
+population 13). Build green boot stamp V3.1768; manifest
+427 files digest cf1ddc15, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
