@@ -6223,3 +6223,15 @@ advisor-daily green (12/12 files); build green boot stamp
 V3.1534; manifest 426 files digest bd726d72, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1535 absence arrears half silver: arrears silver settles in
+half steps to 99.5 and the live penalty reads the exact pool,
+but the absence-return path floored it at 99, deducting less
+satisfaction than the live face for the same pool (56.5 silver,
+one citizen: 4 instead of 5). Return path keeps the half,
+forged clamped at 99.5. Guard v31535 1 defect FAIL before
+(plus version/list), 5/5 after incl. 60 ticks; v31534/v31532/
+honest-text/advisor-daily green (12/12 files); build green boot
+stamp V3.1535; manifest 426 files digest 6b5b27dd, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

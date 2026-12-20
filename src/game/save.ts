@@ -2759,10 +2759,13 @@ export function simulateOfflineProgress(
   );
   // Mega-audit Tier 2 (S3): proportional arrears penalty (people.ts),
   // identical to the live and monthly paths.
+  // V3.1535: arrears silver settles in half steps to 99.5 — keep
+  // the half here too, or returning from absence deducts less
+  // than the live face for the same pool.
   const finalSatisfaction = applyArrearsPenalty(
     finalEval.satisfaction,
     nextArrears +
-      Math.min(99, Math.max(0, Math.floor(nextSalarySystem.unpaidSilver ?? 0))) / 100,
+      Math.min(99.5, Math.max(0, Math.round((nextSalarySystem.unpaidSilver ?? 0) * 2) / 2)) / 100,
     nextPopulation
   );
 
