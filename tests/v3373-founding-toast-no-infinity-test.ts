@@ -27,7 +27,7 @@ for (const seed of [11, 42, 7]) {
 const covered = STRINGS.toasts.foundingMissionWithWater(13, null);
 ok(covered.includes('إنتاج البئر مغطي') && !covered.includes('Infinity'),
   'covered water said in plain words', covered);
-ok(covered.includes('13 أيام'), 'finite food days kept', covered);
+ok(covered.includes('13 يوم'), 'finite food days kept', covered);
 const finite = STRINGS.toasts.foundingMissionWithWater(13, 5);
 ok(finite.includes('الماء نحو 5 أيام'), 'finite water days kept', finite);
 const bothCovered = STRINGS.toasts.foundingMissionWithWater(null, null);

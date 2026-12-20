@@ -15,7 +15,7 @@ for (const [name,f,w] of [['finite',13,5],['covered',null,null],['mixed',13,null
   check(`${name} under 12 words`,words(msg)<12,`${words(msg)} words: ${msg}`);
 }
 const finite=STRINGS.toasts.foundingMissionWithWater(13,5);
-check('keeps both buffers',finite.includes('13 أيام')&&finite.includes('الماء نحو 5 أيام'),finite);
+check('keeps both buffers',finite.includes('13 يوم')&&finite.includes('الماء نحو 5 أيام'),finite);
 const covered=STRINGS.toasts.foundingMissionWithWater(null,null);
 check('keeps covered wording, no Infinity',covered.includes('إنتاج البئر مغطي')&&!/Infinity|NaN/.test(covered),covered);
 console.log(`\n==== V3.769 FOUNDING TOAST UNDER 12 WORDS: ${pass} passed, ${fail} failed ====`);

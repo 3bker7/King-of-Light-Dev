@@ -9547,3 +9547,16 @@ V3.1769 base. One-minute simulation sound (91,643 ticks,
 gold 1290, population 13). Build green boot stamp V3.1770;
 manifest 427 files digest fbbc40f3, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1771 founding days counted noun: founding food/water,
+water-shortage and food-guide toasts printed a fixed form
+for every count («الطعام نحو 13 أيام», «يكفي نحو 2 أيام»);
+now daysCountAr («1 يوم», «2 يومان», «3 أيام», «11 يوم»).
+Guard v31771 fail-before (11 defect fails + version/list)
+then green incl. 60 ticks; v31770, v3373-founding,
+honest-text, advisor-daily green (13/15 files); v3373-badge
+and v3769 stale version pin fails identical on V3.1770
+base. One-minute simulation sound (84,551 ticks, gold 1298,
+population 13). Build green boot stamp V3.1771; manifest
+427 files, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

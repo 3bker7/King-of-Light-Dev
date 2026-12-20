@@ -911,6 +911,7 @@ export const CURATED = [
   'tests/v31768-arrears-points-counted-noun-test.ts',
   'tests/v31769-alert-resource-name-ar-test.ts',
   'tests/v31770-trade-quantity-unit-test.ts',
+  'tests/v31771-founding-days-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

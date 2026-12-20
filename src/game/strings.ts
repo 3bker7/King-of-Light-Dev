@@ -1,6 +1,6 @@
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import {
-  citizensCountAr, daysOrFractionCountAr, hoursCountAr,
+  citizensCountAr, daysCountAr, daysOrFractionCountAr, hoursCountAr,
   marriagesDoneCountAr, minutesCountAr, newbornsCountAr,
   secondsRemainingCountAr, sinceDaysCountAr, soulsCountAr,
   stepsCountAr, unitsObjectCountAr, workersCountAr,
@@ -695,7 +695,7 @@ export const STRINGS = {
     // Tier 4 (D1): the founding lesson — the buffer is visible in the
     // stores, its days are computed from the real endowment.
     foundingMission: (days: number) =>
-      `بدأت مملكتك بمخزون طعام يكفي نحو ${days} أيام —\nمهمتك الأولى: ابنِ مصدر طعام (مزرعة أو بحر) قبل\nأن ينفد.`,
+      `بدأت مملكتك بمخزون طعام يكفي نحو ${daysCountAr(days)} —\nمهمتك الأولى: ابنِ مصدر طعام (مزرعة أو بحر) قبل\nأن ينفد.`,
     objectiveCompleted: (label: string, reward: number) =>
       reward > 0
         ? `تم إنجاز الهدف: ${label} (+${reward} ذهب)`
@@ -736,7 +736,7 @@ export const STRINGS = {
     // V3.769: under-12-words law (owner 2026-12-17) — was 45-47
     // words on the first screen; buffers + covered wording kept.
     foundingMissionWithWater: (foodDays: number | null, waterDays: number | null) =>
-      `مملكتك جاهزة. ${foodDays === null ? 'إنتاج الطعام مغطي' : `الطعام نحو ${foodDays} أيام`}، ${waterDays === null ? 'إنتاج البئر مغطي' : `الماء نحو ${waterDays} أيام`}.`,
+      `مملكتك جاهزة. ${foodDays === null ? 'إنتاج الطعام مغطي' : `الطعام نحو ${daysCountAr(foodDays)}`}، ${waterDays === null ? 'إنتاج البئر مغطي' : `الماء نحو ${daysCountAr(waterDays)}`}.`,
     // V3.1354: stored water with no standing well reaches
     // nobody however many days the arithmetic claims.
     lockedWaterWarning:
@@ -744,11 +744,11 @@ export const STRINGS = {
     waterShortageWarning: (days: number) =>
       days < 1
         ? 'الماء المتبقي، شرب وإنتاج معًا، يكفي أقل من يوم!\nابنِ بئراً الآن حتى لا يعطش الشعب.'
-        : `الماء المتبقي، شرب وإنتاج معًا، يكفي نحو ${days === 1 ? 'يوم واحد' : `${days} أيام`}\nفقط — ابنِ بئراً قبل أن يعطش الشعب.`,
+        : `الماء المتبقي، شرب وإنتاج معًا، يكفي نحو ${days === 1 ? 'يوم واحد' : daysCountAr(days)}\nفقط — ابنِ بئراً قبل أن يعطش الشعب.`,
     // First-session fix S8: the food-days guidance is re-issued, with the
     // new figure, when population growth materially shrinks it.
     foodGuideUpdate: (days: number) =>
-      `كبر شعبك وتغيّر الحساب: مخزون الطعام الحالي يكفي نحو\n${days} أيام فقط بالمعدل الجديد — ابنِ مصدر طعام\nإضافياً.`,
+      `كبر شعبك وتغيّر الحساب: مخزون الطعام الحالي يكفي نحو\n${daysCountAr(days)} فقط بالمعدل الجديد — ابنِ مصدر طعام\nإضافياً.`,
   },
 
   modals: {
