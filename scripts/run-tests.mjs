@@ -918,6 +918,7 @@ export const CURATED = [
   'tests/v31775-hotel-tenant-paid-silver-face-test.ts',
   'tests/v31776-monthly-reward-unit-face-test.ts',
   'tests/v31777-syndicate-citizens-counted-noun-test.ts',
+  'tests/v31778-funding-sources-currency-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

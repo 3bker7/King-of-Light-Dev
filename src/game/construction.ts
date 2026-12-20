@@ -32,6 +32,7 @@ import {
 } from './constants';
 import { transferGold, transferSilverExact } from './goldLedger';
 import { formatGoldAmountAr, formatSilverAr, roundToCopperStep, treasuryExactGold } from './silver';
+import { monthsCountAr } from './countNounAr';
 import type {
   ConstructionIstisna,
   Cube,
@@ -698,12 +699,12 @@ export function describeFundingSourcesAr(
 ): string | null {
   const parts: string[] = [];
   if (plan.fromValve > 0) {
-    parts.push(`قصر الشعب موّل ${plan.fromValve} ذهب`);
+    parts.push(`قصر الشعب موّل ${formatGoldAmountAr(plan.fromValve)}`);
   }
   if (plan.fromIstisna > 0) {
     const margin = Math.round(plan.fromIstisna * marginRate);
     parts.push(
-      `استصناع ${plan.fromIstisna} ذهب، ربح ${margin} ذهب، على ${ISTISNA_TERM_MONTHS} أشهر.`
+      `استصناع ${formatGoldAmountAr(plan.fromIstisna)}، ربح ${formatGoldAmountAr(margin)}، على ${monthsCountAr(ISTISNA_TERM_MONTHS)}.`
     );
   }
   // V3.814: each source its own visual line (احمد law 2026-12-17);

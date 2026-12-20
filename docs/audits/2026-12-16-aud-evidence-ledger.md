@@ -9642,3 +9642,16 @@ v31637 (pin updated), honest-text, advisor-daily green
 gold 1573, population 16). Build green boot stamp V3.1777;
 manifest 427 files digest 96f5e68f, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1778 funding-source currency face: the funding toast printed
+raw decimal gold for fractional quarter-price costs («موّل
+11.25 ذهب», «استصناع 52.5 ذهب»); now valve, istisna and
+margin amounts name exact gold/silver via formatGoldAmountAr
+and the term uses monthsCountAr. Guard v31778 fail-before
+(9 defect fails + version/list) then green incl. 60 ticks;
+v31777, v31641, honest-text, advisor-daily green (13/14
+files); construction-test 2 fails identical on V3.1777 base.
+One-minute simulation sound (91,304 ticks, gold 1577,
+population 16). Build green boot stamp V3.1778; manifest
+427 files digest 95ac9f68, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
