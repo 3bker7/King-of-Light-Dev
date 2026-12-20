@@ -42,7 +42,7 @@ check('headroom capped at central 3000',
 // beside their own kg/litre capacity.
 const panels = readFileSync('src/components/HousePanels.tsx', 'utf8');
 check('capacity lines declare central 3000 limit beside capacity',
-  panels.includes('ما بيرفعش سعة المركزي 3000 لكل خامة'));
+  panels.includes('ما بيرفعش سعة المركزي 3000 وحدة لكل خامة'));
 
 // Claim record execution: save-on-device, no official proof.
 const cv = claimPressFundingSpendView(

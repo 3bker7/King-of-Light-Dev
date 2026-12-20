@@ -73,7 +73,7 @@ const mv = materialRequirementsView({
   prices: fresh.prices, cubes: fresh.cubes,
 });
 check('material face declares cap + warehouse limit',
-  mv.linesAr.some((l) => l.includes('سعة المركزي 3000 لكل خامة'))
+  mv.linesAr.some((l) => l.includes('سعة المركزي 3000 وحدة لكل خامة'))
   && mv.linesAr.some((l) => l.includes('المخزن المبني ما بيرفعهاش')),
   mv.linesAr.join(' | '));
 const info = getBuildingInfo('warehouse_bldg' as any);
@@ -85,7 +85,7 @@ const limits = wv.linesAr.find((l) => l.startsWith('الحدود:')) ?? '';
 check('limits line declares built warehouse does not expand central',
   limits.includes('المخزن المبني ما بيوسّعوش'), limits);
 check('limits line declares central cap 3000 per good',
-  limits.includes('سعة المركزي 3000 لكل خامة'), limits);
+  limits.includes('سعة المركزي 3000 وحدة لكل خامة'), limits);
 check('limits segments under 12 words',
   limits.split('\n').every((s) => words(s) < 12), limits);
 

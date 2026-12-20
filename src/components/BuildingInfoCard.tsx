@@ -196,7 +196,7 @@ export function BuildingInfoCard({
               </p>
               <p className="text-xs font-bold leading-5 text-[#4F3F2B]">يخدم محلات مالكه فقط</p>
               {themeId === 'warehouse_bldg' && (
-                <p className="text-xs font-bold leading-5 text-[#4F3F2B]">ما بيرفعش سعة المركزي 3000 لكل خامة</p>
+                <p className="text-xs font-bold leading-5 text-[#4F3F2B]">ما بيرفعش سعة المركزي 3000 وحدة لكل خامة</p>
               )}
             </>
           )}

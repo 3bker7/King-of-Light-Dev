@@ -113,7 +113,7 @@ export function MaterialRequirementsCard({
                 key={res}
                 type="button"
                 aria-pressed={isPicked}
-                aria-label={`${STRINGS.resources[res]} ${warehouse[res] ?? 0}/${needed} — اختر طريقة الحصول`}
+                aria-label={`${STRINGS.resources[res]} ${warehouse[res] ?? 0}/${needed} وحدة — اختر طريقة الحصول`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setPicked(isPicked ? null : res);
@@ -136,8 +136,8 @@ export function MaterialRequirementsCard({
         {picked && pickedEntry && (
           <div className="pt-1.5 space-y-1.5" role="group" aria-label={`طرق الحصول على ${STRINGS.resources[picked]}`}>
             <div className="text-xs font-extrabold text-[#2B2118]">
-              <span className="block">{STRINGS.resources[picked]} — عندك {pickedEntry.have}</span>
-              <span className="block">المطلوب من المستوى 2 {pickedEntry.needed}{pickedEntry.missing > 0 ? `، الناقص ${pickedEntry.missing}` : '، مغطاة'}</span>
+              <span className="block">{STRINGS.resources[picked]} — عندك {pickedEntry.have} وحدة</span>
+              <span className="block">المطلوب من المستوى 2 {pickedEntry.needed} وحدة{pickedEntry.missing > 0 ? `، الناقص ${pickedEntry.missing} وحدة` : '، مغطاة'}</span>
               <span className="block">دلوقتي البناء من غيرها ومفيش خصم</span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -193,7 +193,7 @@ export function MaterialRequirementsCard({
               key={res}
               type="button"
               aria-pressed={isPicked}
-              aria-label={`${STRINGS.resources[res]} ${have}/${needed} — اختر طريقة الحصول`}
+              aria-label={`${STRINGS.resources[res]} ${have}/${needed} وحدة — اختر طريقة الحصول`}
               onClick={(e) => {
                 e.stopPropagation();
                 setPicked(isPicked ? null : res);
@@ -232,13 +232,13 @@ export function MaterialRequirementsCard({
             <div className="text-xs font-extrabold text-[#2B2118]">
               {missingQty === 0 ? (
                 <>
-                  <span className="block">{STRINGS.resources[picked]} مغطاة — عندك {have} والمطلوب {needed}</span>
+                  <span className="block">{STRINGS.resources[picked]} مغطاة — عندك {have} وحدة والمطلوب {needed} وحدة</span>
                   <span className="block">مفيش ناقص ولا طريق شراء لازم</span>
                 </>
               ) : (
                 <>
-                  <span className="block">{STRINGS.resources[picked]} — الناقص {missingQty}</span>
-                  <span className="block">سعر البورصة {formatSilverAr(entry?.unitBuySilver ?? 0)} · مساحة {entry?.storageHeadroom}</span>
+                  <span className="block">{STRINGS.resources[picked]} — الناقص {missingQty} وحدة</span>
+                  <span className="block">سعر البورصة {formatSilverAr(entry?.unitBuySilver ?? 0)} · مساحة {entry?.storageHeadroom} وحدة</span>
                 </>
               )}
             </div>
@@ -270,7 +270,7 @@ export function MaterialRequirementsCard({
                 }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
                 <Handshake className="w-4 h-4" /> طلب من حليفك
-                <span className="font-semibold text-xs">{alliedCount > 0 ? (view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${formatSilverAr(entry?.requestSilver ?? 0)}` : `طلب مسجل — التنفيذ على الحليف (${alliedCount})`) : 'لا حليف بعد — افتح السفارات'}</span>
+                <span className="font-semibold text-xs">{alliedCount > 0 ? (view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${formatSilverAr(entry?.requestSilver ?? 0)}` : `طلب مسجل — التنفيذ على الحليف (${alliedCount} حليف)`) : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
             )}
@@ -279,7 +279,7 @@ export function MaterialRequirementsCard({
                 <span>
                   <span className="block">{r.channel === 'market' ? 'طلب سوق مفتوح' : 'طلب حليف مسجل'}</span>
                   <span className="block">{r.channel === 'market' ? 'هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه' : 'مستني تنفيذ الحليف، مش تسليم مضمون'}</span>
-                  <span className="block">{r.quantity} · ضمان {formatSilverAr(r.escrowSilver)}</span>
+                  <span className="block">{r.quantity} وحدة · ضمان {formatSilverAr(r.escrowSilver)}</span>
                 </span>
                 <button type="button" aria-label="إلغاء الطلب واسترداد الضمان"
                   onClick={(e) => { e.stopPropagation(); onCancelMaterialRequest?.(r.id); }}

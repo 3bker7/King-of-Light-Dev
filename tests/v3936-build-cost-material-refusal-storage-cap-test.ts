@@ -84,7 +84,7 @@ const view = materialRequirementsView({
 });
 const lines = view.linesAr.join('\n');
 check('material face declares 3000 cap per material',
-  lines.includes('سعة المركزي 3000 لكل خامة'), lines.slice(0, 400));
+  lines.includes('سعة المركزي 3000 وحدة لكل خامة'), lines.slice(0, 400));
 check('material face declares built warehouse does not raise it',
   lines.includes('المخزن المبني ما بيرفعهاش'));
 check('material face lines under 12 words',

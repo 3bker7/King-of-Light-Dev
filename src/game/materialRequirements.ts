@@ -192,7 +192,7 @@ export function materialRequirementsView(input: {
         'مفيش بائع أو مخزون مقابل معروف.',
         'السعر لحظي وبيتحرك باستمرار.',
         'الشراء يقف عند سعة التخزين.',
-        `سعة المركزي ${STORAGE_BASE_PER_GOOD} لكل خامة.`,
+        `سعة المركزي ${STORAGE_BASE_PER_GOOD} وحدة لكل خامة.`,
         'المخزن المبني ما بيرفعهاش.',
         'مساحة ناقصة: الزر يقفل، لا جزئي.',
         'طلب السوق يحجز ضمانه عند النشر.',
@@ -207,7 +207,7 @@ export function materialRequirementsView(input: {
         'الإلغاء بيرجع الضمان كله.',
         ...(alliedCount > 0
           ? [
-              `طلب الحليف مسجل، مستني الحليف (${alliedCount}).`,
+              `طلب الحليف مسجل، مستني الحليف (${alliedCount} حليف).`,
               'مفيش إرسال أو تسليم مضمون.',
               'الإلغاء بيرجع الضمان كله.',
             ]
@@ -218,7 +218,7 @@ export function materialRequirementsView(input: {
             ]),
         ...(openCount > 0
           ? [
-              `طلبات مفتوحة ${openCount} · ضمان ${formatSilverAr(openEscrow)}.`,
+              `طلبات مفتوحة ${openCount} طلب · ضمان ${formatSilverAr(openEscrow)}.`,
               'تكرار نفس الخامة والجهة يترفض.',
             ]
           : []),
@@ -228,7 +228,7 @@ export function materialRequirementsView(input: {
         'مطلوبة من المستوى 2 بس، مفيش خصم.',
         'البناء دلوقتي من غيرها تمامًا.',
         'المحسوب مخزن المملكة المركزي.',
-        `سعة المركزي ${STORAGE_BASE_PER_GOOD} لكل خامة.`,
+        `سعة المركزي ${STORAGE_BASE_PER_GOOD} وحدة لكل خامة.`,
         'المخزن المبني ما بيرفعهاش.',
         `المغطى ${entries.length - missingEntries.length} من ${entries.length} نوع.`,
         `الناقص ${missingEntries.length} نوع · ${missingUnits} وحدة.`,

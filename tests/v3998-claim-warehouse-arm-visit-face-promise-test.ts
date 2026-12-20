@@ -65,7 +65,7 @@ const mv = materialRequirementsView({
   prices: fresh.prices, cubes: fresh.cubes,
 });
 check('material face declares cap + warehouse limit',
-  mv.linesAr.some((l) => l.includes('سعة المركزي 3000 لكل خامة'))
+  mv.linesAr.some((l) => l.includes('سعة المركزي 3000 وحدة لكل خامة'))
   && mv.linesAr.some((l) => l.includes('المخزن المبني ما بيرفعهاش')),
   mv.linesAr.join(' | '));
 

@@ -458,7 +458,7 @@ function materialRefusalMessage(
   missing: Array<{ resource: TradedResourceKey; needed: number; have: number }>
 ): string {
   const lines = missing.map(
-    (m) => `${STRINGS.resources[m.resource] ?? 'خامة'}: عندك ${m.have} من ${m.needed}`
+    (m) => `${STRINGS.resources[m.resource] ?? 'خامة'}: عندك ${m.have} وحدة من ${m.needed} وحدة`
   );
   return ['ما اتبناش — خامات ناقصة بالمخزن المركزي', ...lines].join('\n');
 }

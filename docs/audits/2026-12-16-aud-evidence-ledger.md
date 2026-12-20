@@ -7986,3 +7986,20 @@ updated to the named wording. One-minute simulation sound
 stamp V3.1662; manifest 426 files digest 4902b129,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1663 material count units named (2026-12-20)
+Material-card counts printed bare with no unit: have/needed/
+missing on the picked chip at both levels, storage headroom,
+open-request quantity, ally count, central capacity on every
+face, open-request count, and the build-refusal toast all
+ended in a naked number, while the folded details beside them
+name «وحدة» / «نوع». All now name «وحدة» / «حليف» / «طلب»,
+every line under 12 words. Display only, no frozen-economy
+number changed. Guard v31663 13 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31662, honest-text,
+advisor-daily and material/capacity pins green (17/18 files);
+v31044 version-pin and v3998 claim-wording failures identical
+to V3.1662 base. One-minute simulation sound (75,348 ticks,
+gold 668, population 18). Build green boot stamp V3.1663;
+manifest 426 files digest 90d9411b, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

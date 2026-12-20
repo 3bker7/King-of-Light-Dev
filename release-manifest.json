@@ -1,6 +1,6 @@
 {
- "version": "V3.1662",
- "digest": "4902b1294e0c705dfdd00303a038cc9bf85d50417750ec897688de6d30489383",
+ "version": "V3.1663",
+ "digest": "90d9411b74edc0b995c52a588605ca0af783b82af9abd506a583531dd366aaec",
  "files": [
   {
    "path": "index.html",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "bb865e7c8b08eb89383b58bbd5d49afbc476faa9c8f834196e66a2098c1ffa8a"
+   "sha256": "dace30030b2fd5ee589dd88f4907e8c3b5d6770bc3e820f017a2fd959628c7a5"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -560,7 +560,7 @@
   },
   {
    "path": "src/components/HousePanels.tsx",
-   "sha256": "d0f71ca54cd8dbc566c332845d161d25ac2956451d84ac3760f32d33ead59267"
+   "sha256": "6a03d0d5958b9813c6bf9657bb088b2eb5b4bcf12f8f841159f770260d041052"
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
@@ -584,7 +584,7 @@
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
-   "sha256": "56e6f6c8e04416e972ff8ef055ae2229efcd73bbb95bba9b6270366fbc31d856"
+   "sha256": "cfeaa8066a277c44e8af96d36f0ff0ba98dc1baa182d8bed062220367de45f7a"
   },
   {
    "path": "src/components/Modals.tsx",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "a3ffcad1436229d39661501371332c584df5bb21394da74b02a40f9db6ebc76d"
+   "sha256": "76d55a0dabdfeaa6af12dbdef2354c9dbcf0fb8c0d6cea3e579f64e552d95aca"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1120,7 +1120,7 @@
   },
   {
    "path": "src/game/materialRequirements.ts",
-   "sha256": "3e284fc0ce8e33ed5509a073f905917f949483711934168d5ade00a6378fde75"
+   "sha256": "81448b6f6bb0298615fd3e00dc4df186c02258c50a22efb22bb7c477ed96759d"
   },
   {
    "path": "src/game/meetings.ts",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "a5a2a839d5969aaea06838dd0e75bc1102cfcf4c2ff4a8b6e3828f6fd513079f"
+   "sha256": "e54bd0150bf68dc29d39fb88adc84798dfa659337c792c5c5e36b43e67a26298"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4947a4bbf63ab975adc86be65506f89381e40ac6e68874f6494dfe529a29b3de"
+   "sha256": "d73b0f8e56d00574bfe47bae1a73adf3d7470d16fe75d3a8fb41ab22f1107db3"
   },
   {
    "path": "src/game/visas.ts",
@@ -1484,7 +1484,7 @@
   },
   {
    "path": "src/game/warehouseShopView.ts",
-   "sha256": "83e68784dfc8ec53c93adb1cb5bddf10211c15f67f9e32020949569c9e7aded3"
+   "sha256": "322957be816ac3b66b7cd563b5f91248a7e5d494231b43c584db826c2594acbd"
   },
   {
    "path": "src/game/workerCounts.ts",

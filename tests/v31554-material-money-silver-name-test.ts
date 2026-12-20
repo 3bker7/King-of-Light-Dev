@@ -47,7 +47,7 @@ ok('buy cost not raw silver count',
   view.linesAr.join(' | '));
 ok('open escrow named gold and silver',
   view.linesAr.includes(
-    `طلبات مفتوحة 1 · ضمان ${formatSilverAr(250.5)}.`),
+    `طلبات مفتوحة 1 طلب · ضمان ${formatSilverAr(250.5)}.`),
   view.linesAr.join(' | '));
 ok('open escrow not raw silver count',
   !view.linesAr.some((l) => l.includes('250.5 فضة')),

@@ -58,7 +58,7 @@ for (const level of [1, 2] as const) {
     prices: fresh.prices, cubes: fresh.cubes,
   });
   check(`level ${level} face declares central cap 3000`,
-    mv.linesAr.some((l) => l.includes('سعة المركزي 3000 لكل خامة')),
+    mv.linesAr.some((l) => l.includes('سعة المركزي 3000 وحدة لكل خامة')),
     mv.linesAr.join(' | '));
   check(`level ${level} face declares warehouse does not raise it`,
     mv.linesAr.some((l) => l.includes('المخزن المبني ما بيرفعهاش')));

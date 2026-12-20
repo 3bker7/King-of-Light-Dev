@@ -116,7 +116,7 @@ const capIdx = card.indexOf('سعة التخزين:');
 check('building card capacity declares central cap limit',
   capIdx >= 0
   && card.slice(capIdx, capIdx + 600)
-    .includes('ما بيرفعش سعة المركزي 3000 لكل خامة'),
+    .includes('ما بيرفعش سعة المركزي 3000 وحدة لكل خامة'),
   card.slice(Math.max(0, capIdx), capIdx + 600));
 
 const versionNum = Number(GAME_VERSION.replace('V3.', ''));
