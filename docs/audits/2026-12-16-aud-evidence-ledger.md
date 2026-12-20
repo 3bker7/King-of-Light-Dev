@@ -9925,3 +9925,12 @@ fail-before (12 defect fails + version/list) then green incl.
 gold 1333, pop 17). Build green boot stamp V3.1801; manifest
 427 files digest f1cfd59c, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1802 building card flow units: building info card production
+flow printed raw amounts with no unit («يدخل: 2 القمح»,
+«يخرج: 2 الخبز»). Now via unitsCountAr («2 وحدتان القمح»,
+«1 وحدة الدقيق»). Guard v31802 fail-before (3 defect fails +
+version/list) then green 15/15 incl. 60 ticks; v31801,
+honest-text, advisor-daily green. One-minute simulation sound
+(94,143 ticks, gold 1329, pop 17). Build green boot stamp
+V3.1802; manifest 427 files digest 2084d5ea, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

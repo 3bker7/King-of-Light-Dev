@@ -12,7 +12,7 @@ import {
 } from '../game/buildingInfo';
 import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
 import { STRINGS } from '../game/strings';
-import { gravesCountAr, secondsCountAr } from '../game/countNounAr';
+import { gravesCountAr, secondsCountAr, unitsCountAr } from '../game/countNounAr';
 import type { ChainResourceKey, PriceMap, ResourceKey, ThemeId } from '../game/types';
 import { ThemeIcon } from './ResourceIcon';
 
@@ -148,12 +148,12 @@ export function BuildingInfoCard({
                 يدخل:{' '}
                 {info.inputs.length > 0
                   ? info.inputs
-                      .map((i) => `${i.amount} ${resourceName(i.resource)}`)
+                      .map((i) => `${unitsCountAr(i.amount)} ${resourceName(i.resource)}`)
                       .join(' + ')
                   : 'لا يحتاج مدخلات'}
               </p>
               <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
-                يخرج: {info.output.amount} {resourceName(info.output.resource)}
+                يخرج: {unitsCountAr(info.output.amount)} {resourceName(info.output.resource)}
                 {info.cycleSeconds !== null && ` كل ${secondsCountAr(info.cycleSeconds)}`}
               </p>
               {info.flowNote && (
