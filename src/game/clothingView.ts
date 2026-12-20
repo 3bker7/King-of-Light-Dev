@@ -1,6 +1,6 @@
 import { getClothingShopStatus } from './chains';
 import {
-  citizensCountAr, countedNounAr, UNIT_COUNT_FORMS_AR,
+  citizensCountAr, countedNounAr, UNIT_COUNT_FORMS_AR, yearsCountAr,
   type CountNounFormsAr,
 } from './countNounAr';
 import { ageYears } from './citizens';
@@ -238,7 +238,7 @@ export function citizenClothingPurchaseWearView(
     ).length;
     // V3.840: each fact its own visual line under 12 words.
     citizenLinesAr = [
-      `المواطن ده عمره ${citizenAge} سنة`,
+      `المواطن ده عمره ${yearsCountAr(citizenAge)}`,
       // V3.1553: purse/shortfall pass 100 silver routinely (gold
       // wealth + reserve) — name gold and silver, never raw count.
       `محفظته ${formatSilverAr(citizenPurseSilver)}`,

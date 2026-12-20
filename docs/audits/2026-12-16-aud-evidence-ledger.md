@@ -9047,3 +9047,13 @@ honest-text, advisor-daily green (13/13). One-minute simulation
 sound (92,459 ticks, gold 1688, population 16). Build green boot
 stamp V3.1733; manifest 427 files digest 852b71b1, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1734 citizen-age counted nouns: clothing and food faces
+printed fixed age form («عمره 3 سنة», «عمره 2 سنة»); now
+yearsCountAr («عمره 3 سنوات», «عمره 2 سنتان», 11+ unchanged).
+Guard v31734 fail-before (5 defect fails, ages 3/2 both faces)
+then green incl. 60 ticks; v31733, v3840, honest-text,
+advisor-daily green (5/5). One-minute simulation sound
+(94,943 ticks, gold 1329, population 17). Build green boot
+stamp V3.1734; manifest 427 files digest 94e2568d, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

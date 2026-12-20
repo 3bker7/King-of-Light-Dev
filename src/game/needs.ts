@@ -1,4 +1,5 @@
 import { ageYears } from './citizens';
+import { yearsCountAr } from './countNounAr';
 import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPLE_PER_WATER_PER_DAY, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
 import { STRINGS } from './strings';
@@ -1017,7 +1018,7 @@ export function citizenFoodNeedVarietyEffectView(
     // V3.841: each fact its own short visual line (under-12 law);
     // panels render one entry per line and swallowed embedded breaks.
     citizenLinesAr = [
-      `المواطن ده عمره ${citizenAge} سنة`,
+      `المواطن ده عمره ${yearsCountAr(citizenAge)}`,
       `حاجته التفصيلية ${citizenNeedPerDay} وحدة يوميًا`,
       ...(heavy
         ? ['شغل تقيل ×1.3']
