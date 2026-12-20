@@ -7610,3 +7610,20 @@ One-minute simulation sound (92,647 ticks, gold 1573,
 population 16). Build green boot stamp V3.1638; manifest 426
 files digest 4d6239ab, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1639 istisna income currency named (2026-12-20)
+Istisna income lines left gold bare: bank conditions «دخلك
+{income}، قسط لحد {cap}» named neither amount while sibling
+condition lines name «ذهب»; coverage refusals «دخل {income}
+لا يغطي قسط {installment}» and «دخل {income} يغطي قسطًا حتى
+{cap}» named neither while the tier-ceiling sibling names
+«ذهب»; collateral line named the threshold gold but left the
+needed pledge value bare. All four now name ذهب on short lines
+under 12 words; display only, no frozen-economy number
+changed. Guard v31639 7 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31638, honest-text, advisor-daily
+green; construction-test 2 fails identical to V3.1638 base.
+One-minute simulation sound (92,528 ticks, gold 1574,
+population 16). Build green boot stamp V3.1639; manifest 426
+files digest 27d9ce30, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

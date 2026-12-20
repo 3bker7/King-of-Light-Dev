@@ -411,7 +411,7 @@ export function evaluateIstisnaEligibility(
     const installment = Math.ceil(Math.max(0, outstanding) / ISTISNA_TERM_MONTHS);
     return blocked(
       'coverage',
-      `دخل ${income} لا يغطي قسط ${installment} ×${ISTISNA_COVERAGE_MULTIPLE} أمانًا.`
+      `دخل ${income} ذهب لا يغطي قسط ${installment} ذهب ×${ISTISNA_COVERAGE_MULTIPLE} أمانًا.`
     );
   }
   let maxLeg = Math.min(remaining, legByCoverage);
@@ -419,7 +419,7 @@ export function evaluateIstisnaEligibility(
     maxLeg < remaining
       ? {
           reason: 'coverage',
-          detailAr: `دخل ${income} يغطي قسطًا حتى ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} شهريًا.`,
+          detailAr: `دخل ${income} ذهب يغطي قسطًا حتى ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} ذهب شهريًا.`,
         }
       : null;
   // Condition 5 — graduated ceiling by the king's record.
@@ -459,7 +459,7 @@ export function evaluateIstisnaEligibility(
         maxLeg = noPledgeLeg;
         block = {
           reason: 'collateral',
-          detailAr: `فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يحتاج رهنًا بقيمة ${needed} — لا أصل.`,
+          detailAr: `فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يحتاج رهنًا بقيمة ${needed} ذهب — لا أصل.`,
         };
       }
     } else {

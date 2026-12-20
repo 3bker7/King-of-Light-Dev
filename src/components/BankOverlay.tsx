@@ -631,7 +631,7 @@ export function BankOverlay({
                       {row(
                         income > 0,
                         income > 0
-                          ? `٣) دخلك ${income}، قسط لحد ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} (أمان ×${ISTISNA_COVERAGE_MULTIPLE})`
+                          ? `٣) دخلك ${income} ذهب، قسط لحد ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} ذهب (أمان ×${ISTISNA_COVERAGE_MULTIPLE})`
                           : '٣) لسه مفيش دخل مسجل — اثبت دخل شهر كامل الأول'
                       )}
                       {row(null, '٤) بناء لشغل يدر دخل، مش أرض')}
