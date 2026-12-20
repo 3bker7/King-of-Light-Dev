@@ -264,7 +264,7 @@ export function BoursePanel({
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               الأجر الحقيقي:{' '}
               {gauges.realWageGold !== null
-                ? `${gauges.realWageGold} ذهب (الأجر نفسه ${gauges.nominalMedianWage})`
+                ? `${formatGoldAmountAr(gauges.realWageGold)} (نفسه ${formatGoldAmountAr(gauges.nominalMedianWage ?? 0)})`
                 : 'لا عمال بعد'}
               <div className="opacity-70">الأجر الحقيقي: الأجر ده يشتري إيه فعلًا من احتياجات المعيشة</div>
             </div>

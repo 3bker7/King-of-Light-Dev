@@ -6940,3 +6940,15 @@ v31589/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1590; manifest 426 files digest a007dd41,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1591 real wage silver name: the bourse «الأجر الحقيقي»
+gauge named the real median wage as decimal gold («12.3 ذهب»,
+realWageGold rounded to a tenth of a gold) hiding its silver
+part, and the nominal wage beside it carried no currency.
+Both now name gold/silver through formatGoldAmountAr; the line
+stays under 12 words. Guard v31591 3 defect FAIL before (plus
+version/list/word-count), green after incl. 60 ticks;
+v31590/honest-text/advisor-daily green; build green boot stamp
+V3.1591; manifest 426 files, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

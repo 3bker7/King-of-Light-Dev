@@ -731,6 +731,7 @@ export const CURATED = [
   'tests/v31588-storage-sale-total-silver-name-test.ts',
   'tests/v31589-shipment-claim-silver-name-test.ts',
   'tests/v31590-daily-wage-silver-name-test.ts',
+  'tests/v31591-real-wage-silver-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
