@@ -1192,3 +1192,11 @@ export const OLD_FRIEND_PRIZE_COUNT_FORMS_AR: CountNounFormsAr = {
  *  friend prize count. */
 export const oldFriendPrizesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, OLD_FRIEND_PRIZE_COUNT_FORMS_AR)}`;
+
+export const FIGURE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شكل', two: 'شكلان', few: 'أشكال', many: 'شكلًا',
+};
+
+/** «2 شكلان» / «36 شكلًا» — visible-figure count. */
+export const figuresCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, FIGURE_COUNT_FORMS_AR)}`;

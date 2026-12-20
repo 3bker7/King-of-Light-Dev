@@ -9914,3 +9914,14 @@ One-minute simulation sound (91,508 ticks, gold 1333, pop 17).
 Build green boot stamp V3.1800; manifest 427 files digest
 7f368462, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1801 population details counted noun: population details face
+printed bare counts («المحفوظ دلوقتي 11 )», «سكان مخيم الوصول
+(2)», «وسقفها دلوقتي 36 من …», «عدد السكان المخزن (11)»).
+Now via months/citizens/new figures helpers («2 شهران»,
+«3 مواطنين», «36 شكلًا», «11 مواطنًا»). Guard v31801
+fail-before (12 defect fails + version/list) then green incl.
+60 ticks; v31800, v3330, honest-text, advisor-daily green
+(13/13 files). One-minute simulation sound (88,846 ticks,
+gold 1333, pop 17). Build green boot stamp V3.1801; manifest
+427 files digest f1cfd59c, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

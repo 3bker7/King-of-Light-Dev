@@ -941,6 +941,7 @@ export const CURATED = [
   'tests/v31798-building-info-amount-units-test.ts',
   'tests/v31799-employment-adults-counted-noun-test.ts',
   'tests/v31800-ready-prizes-counted-noun-test.ts',
+  'tests/v31801-population-details-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

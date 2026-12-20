@@ -15,9 +15,10 @@ import {
 } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
 import {
-  adultsCountAr, bachelorsCountAr, childrenCountAr, deceasedCountAr, familiesAtCountAr,
-  familiesCountAr,
-  livingCitizensCountAr, marriedCountAr, patientsCountAr, recordsCountAr,
+  adultsCountAr, bachelorsCountAr, childrenCountAr, citizensCountAr,
+  deceasedCountAr, familiesAtCountAr, familiesCountAr, figuresCountAr,
+  livingCitizensCountAr, marriedCountAr, monthsCountAr, patientsCountAr,
+  recordsCountAr,
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
   pointsCountAr, pointsObjectCountAr, unemployedCountAr, visaArrivalsCountAr,
   workersCountAr,
@@ -1171,18 +1172,18 @@ export function populationRegisteredVisibleTransitionView(
   const linesAr = [
     storedPopulation === registered
       ? `المسجل: ${livingCitizensCountAr(registered)} في السجل،\nوعدد السكان المخزن هو نفس الرقم.\nكل واحد فيهم له بطاقة،\nوفتح اللوحة دي ما بيخلقش حد ولا بيمشي حد.`
-      : `المسجل: ${livingCitizensCountAr(registered)} في السجل،\nلكن عدد السكان المخزن (${storedPopulation}) مش زيه؛\nاللوحة بتعد الأحياء نفسهم والفرق ده مش هنخترع له\nسبب.`,
+      : `المسجل: ${livingCitizensCountAr(registered)} في السجل،\nلكن عدد السكان المخزن (${citizensCountAr(storedPopulation)}) مش زيه؛\nاللوحة بتعد الأحياء نفسهم والفرق ده مش هنخترع له\nسبب.`,
     `المتوفون مش داخلين في عدد الأحياء:\nالمحفوظ منهم دلوقتي ${recordsCountAr(deceasedRetained)} في سجل منفصل بيحتفظ\nبآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس، فهو مش عدد كل من\nمات من أول المملكة.`,
     registered > visibleFigureCeiling
-      ? `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${visibleFigureCeiling} من ${registeredFromCountAr(registered)}.\nاللي مش مرسوم مش محذوف:\nلسه في السجل وبيتحسب في الأكل والشغل والرضا،\nوممكن الشكل المرسوم نفسه يكون جوه مبنى فمش باين\nفي اللحظة دي.`
-      : `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${visibleFigureCeiling} وهو كل المسجلين.\nالشكل المرسوم ممكن يكون جوه مبنى فمش باين في\nاللحظة دي، وغيابه عن عينك مش حذف من السجل.`,
+      ? `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${figuresCountAr(visibleFigureCeiling)} من ${registeredFromCountAr(registered)}.\nاللي مش مرسوم مش محذوف:\nلسه في السجل وبيتحسب في الأكل والشغل والرضا،\nوممكن الشكل المرسوم نفسه يكون جوه مبنى فمش باين\nفي اللحظة دي.`
+      : `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${figuresCountAr(visibleFigureCeiling)} وهو كل المسجلين.\nالشكل المرسوم ممكن يكون جوه مبنى فمش باين في\nاللحظة دي، وغيابه عن عينك مش حذف من السجل.`,
     campResidents > 0
-      ? `سكان مخيم الوصول (${campResidents}) مسجلين أصلًا ولهم أشكالهم في\nالمخيم بره سقف الشارع والشغل،\nوشكل المستشار اللي بتشوفه مش مواطن ومش داخل في\nعدد السكان.`
+      ? `سكان مخيم الوصول: ${citizensCountAr(campResidents)}.\nتسجيلهم أصلًا قائم ولهم أشكالهم في المخيم\nبره سقف الشارع والشغل، وشكل المستشار\nمش مواطن ومش داخل في عدد السكان.`
       : 'مفيش سكان مخيم وصول دلوقتي،\nوشكل المستشار اللي بتشوفه مش مواطن ومش داخل في\nعدد السكان.',
     latest
       ? `الانتقال: آخر حركة مسجلة في ${latestMonthLabelAr}.\n${formatPopulationCausesAr(latest)}\nالمواليد والوافدون بيزيدوا، والوفيات والمغادرون بينقصوا،\nوالصافي هو الفرق بينهم.`
       : 'الانتقال: لسه مفيش حركة سكان مسجلة في الدفتر،\nوسكان التأسيس مش وافدين ومش بيتحسبوا حركة.',
-    `حد الدفتر: بيحتفظ بآخر ${POPULATION_LEDGER_CAP} شهر حركة بس (المحفوظ\nدلوقتي ${ledger.length} )، والأقدم من كده بيتمسح من الدفتر\nفمش هنعرضه كأنه معروف.`,
+    `حد الدفتر: بيحتفظ بآخر ${POPULATION_LEDGER_CAP} شهر حركة بس،\nوالمحفوظ دلوقتي ${monthsCountAr(ledger.length)}.\nالأقدم من كده بيتمسح من الدفتر،\nفمش هنعرضه كأنه معروف.`,
   ];
 
   return {
