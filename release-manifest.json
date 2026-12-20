@@ -1,6 +1,6 @@
 {
- "version": "V3.1610",
- "digest": "f97edaf7cb90da7403ef02dbea54290b36384edeb9e5abf89fc278dce03e84c9",
+ "version": "V3.1611",
+ "digest": "39c92585dab9b8b7df4c8ae1c3294ec7cfb172f60e5da44f1d9fab3857ab10d1",
  "files": [
   {
    "path": "index.html",
@@ -1272,7 +1272,7 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "77f9ccc4d54aafd6def54c34a840779b0d94a9e4be58e0ea23c312eaf8cddb84"
+   "sha256": "5468695eef5527762cccb2de6526265bdb28a57fa3cd824825b2922b90560682"
   },
   {
    "path": "src/game/production.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c306429acae4b6ae24bc3170c549d7c64d0126270471163de00248c4525fa71a"
+   "sha256": "2bc93e5aec6a5ad627bc38f968518f1596fcd21c6b08df21b4b767bcf411ba8e"
   },
   {
    "path": "src/game/visas.ts",

@@ -26,7 +26,7 @@ import { makeSlotKey } from './production';
 import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
-import { purseAdd, purseValueSilver } from './silver';
+import { formatGoldAmountAr, purseAdd, purseValueSilver } from './silver';
 import { economicPathShares } from './pathMemory';
 import { needEffectPoints } from './humanNeeds';
 import { findPalaceCube, getCubePurchasePrice } from './production';
@@ -34,6 +34,7 @@ import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 import {
   createInvestmentContract,
   pickPartnerSyndicate,
+  purseExactGold,
   purseGold,
   pickRichPartner,
   wageBillProtectionByCitizen,
@@ -829,8 +830,13 @@ export interface InvestmentOutlookNearest {
   name: string;
   themeId: ThemeId;
   wealth: number;
+  /** V3.1611: exact purse for display (gold + wageSilver
+   *  fraction); wealth/remainingGold stay whole-gold gate math. */
+  wealthExactGold: number;
   gateGold: number;
   remainingGold: number;
+  /** V3.1611: exact shortfall to the gate for display. */
+  remainingExactGold: number;
   progressPct: number;
   landPrice: number;
   projectCost: number;
@@ -852,9 +858,11 @@ export function investmentOutlookNearestLinesAr(
 ): string[] {
   return [
     `جمع ${nearest.progressPct}% من المطلوب.`,
-    `معاه ${nearest.wealth} من ${Math.ceil(nearest.gateGold)} ذهب.`,
-    nearest.remainingGold > 0
-      ? `ينقصه ${nearest.remainingGold} ذهب.`
+    // V3.1611: name the exact purse/shortfall — 19 gold +
+    // 99.5 silver at a 20 gate is 0.5 silver short, not 1 gold.
+    `معاه ${formatGoldAmountAr(nearest.wealthExactGold)} من ${Math.ceil(nearest.gateGold)} ذهب.`,
+    nearest.remainingExactGold > 0
+      ? `ينقصه ${formatGoldAmountAr(nearest.remainingExactGold)}.`
       : 'بلغ المطلوب بنفسه.',
     `الأرض ${nearest.landPrice} + المشروع ${nearest.projectCost}.`,
     `مال تشغيل ${nearest.workingCapitalGold} + احتياطي ${nearest.reserveGold}.`,
@@ -925,6 +933,7 @@ export function deriveInvestmentOutlook(input: {
     if (ageYears(c, currentMonth) < 18) continue;
     if (ownedPlotByCitizen.has(c.id) || pendingCitizenIds.has(c.id)) continue;
     const wealth = purseGold(c);
+    const wealthExactGold = purseExactGold(c);
     const practiceMonths = totalPracticeMonths(c);
     for (const [theme, target] of targetByTheme) {
       const plan = computeInvestmentPlan({
@@ -933,6 +942,7 @@ export function deriveInvestmentOutlook(input: {
       });
       const gateGold = plan.reserveGold + plan.requiredSelfForAssetGold;
       const remainingGold = Math.max(0, Math.ceil(gateGold - wealth));
+      const remainingExactGold = Math.max(0, gateGold - wealthExactGold);
       const progressPct = gateGold > 0
         ? Math.min(100, Math.floor((wealth / gateGold) * 100))
         : 100;
@@ -949,7 +959,7 @@ export function deriveInvestmentOutlook(input: {
       const eligibleNow = remainingGold === 0 && earned && cooldownLeft === 0 && !capFull;
       const blockers: string[] = [];
       if (remainingGold > 0) {
-        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${plan.requiredSelfForAssetGold} ذهب،\n${Math.round(SELF_CONTRIBUTION_SHARE * 100)}٪ من الأرض والمشروع بعد احتياطي ${plan.reserveGold} ذهب\nيبقى معه)`);
+        blockers.push(`ينقصه ${formatGoldAmountAr(remainingExactGold)} ليبلغ مساهمته الذاتية (${plan.requiredSelfForAssetGold} ذهب،\n${Math.round(SELF_CONTRIBUTION_SHARE * 100)}٪ من الأرض والمشروع بعد احتياطي ${plan.reserveGold} ذهب\nيبقى معه)`);
       }
       if (!earned) {
         blockers.push(`يحتاج ${SAVER_PRACTICE_MONTHS} أشهر عمل حقيقي (عنده ${practiceMonths} ) أو\nمهارة في المشروع أو طموحاً عالياً`);
@@ -958,7 +968,8 @@ export function deriveInvestmentOutlook(input: {
       if (capFull) blockers.push(`سقف الأراضي الخاصة ممتلئ (${privatePlots}/${privatePlotCap})`);
       const candidate: InvestmentOutlookNearest = {
         citizenId: c.id, name: c.name, themeId: theme, wealth,
-        gateGold, remainingGold, progressPct,
+        wealthExactGold, gateGold, remainingGold, remainingExactGold,
+        progressPct,
         landPrice: target.landPrice, projectCost: plan.projectCost,
         reserveGold: plan.reserveGold, workingCapitalGold: plan.workingCapitalGold,
         planTotal: plan.planTotal,

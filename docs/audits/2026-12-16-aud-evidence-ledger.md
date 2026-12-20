@@ -7213,3 +7213,21 @@ green. One-minute simulation sound (96,005 ticks, satisfaction
 426 files digest f97edaf7, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1611 investment outlook purse silver: the advisor's nearest-
+candidate face named whole gold only («معاه 19 من 20 ذهب» /
+«ينقصه 1 ذهب» for 19 gold + 99.5 silver at a 20 gate, exact
+shortfall 0.5 silver), and the blocker line repeated the whole-
+gold shortfall. InvestmentOutlookNearest now carries the exact
+purse/shortfall (purseExactGold) and both faces name gold/silver
+exactly via formatGoldAmountAr under 12 words (forged clamped
+99.5, NaN zero); whole-gold eligibility (remainingGold, pinned
+by v361/v3262) and every frozen-economy number untouched,
+display only. Guard v31611 11 defect FAIL before (plus
+version/list), 30/30 green after incl. 60 ticks; honest-text
+36/36, v3262 17/17 and v31610 green, v361/v31059 failures
+identical to the V3.1610 base, tsc errors identical to base.
+One-minute simulation sound (107,797 ticks, satisfaction 97,
+finite gold 1962). Build green boot stamp V3.1611; manifest
+426 files digest 39c92585, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
