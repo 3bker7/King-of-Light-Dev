@@ -7657,3 +7657,17 @@ identical in kind to base. One-minute simulation sound
 (92,688 ticks, gold 1573, population 16). Build green boot
 stamp V3.1641; manifest 426 files digest f57f4587, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1642 away summary currency named (2026-12-20)
+Away summary treasury lines were bare numbers: «ذهب الخزينة
+نقص 6» and «فضة الخزينة زادت 12.5» named no currency, while
+the detail money line and wages line beside them name ذهب/فضة.
+Both now name their currency, silver keeping its exact half
+via formatSilverAr, on short lines under 12 words; display
+only, no frozen-economy number changed. Guard v31642 4 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31641, honest-text, v31274 green; v31212 crash identical in
+base V3.1641. One-minute simulation sound (92,153 ticks, gold
+1578, population 16). Build green boot stamp V3.1642; manifest
+426 files, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

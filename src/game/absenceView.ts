@@ -52,13 +52,15 @@ export function awaySummaryView(report: AwayReportData): {
   const linesAr: string[] = [];
   const absence = report.absence;
   if (absence) {
+    // V3.1642: summary treasury lines name their currency like
+    // the detail money line; silver keeps its exact half.
     if (absence.goldDelta !== 0)
       linesAr.push(
-        `ذهب الخزينة ${absence.goldDelta > 0 ? 'زاد' : 'نقص'} ${Math.abs(absence.goldDelta)}`
+        `ذهب الخزينة ${absence.goldDelta > 0 ? 'زاد' : 'نقص'} ${Math.abs(absence.goldDelta)} ذهب`
       );
     if (typeof absence.silverDelta === 'number' && absence.silverDelta !== 0)
       linesAr.push(
-        `فضة الخزينة ${absence.silverDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.silverDelta)}`
+        `فضة الخزينة ${absence.silverDelta > 0 ? 'زادت' : 'نقصت'} ${formatSilverAr(Math.abs(absence.silverDelta))}`
       );
     if (
       typeof absence.arrearsDeltaSilver === 'number' &&
