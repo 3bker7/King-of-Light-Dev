@@ -32,6 +32,7 @@ import { resolveLevelGate } from '../game/developerMode';
 import { ThemeIcon } from './ResourceIcon';
 import { BRIDGE_DEFS, type Bridge, type BridgeKind } from '../game/bridges';
 import { buildMenuLockReasonView } from '../game/buildMenu';
+import { formatCoinsAr } from '../game/kingsCoin';
 import { searchEverything, searchResultKey, type SearchMenuId } from '../game/globalSearch';
 
 interface BuildDockProps {
@@ -603,7 +604,7 @@ export function BuildDock({
                 : 'bg-[#FBF6E9] border-[#C9962E] text-[#6F5528] hover:bg-[#F4E7C8]'
             }`}
           >
-            بعملات الملك ({(kingsCoinCents / 100).toFixed(2)})
+            بعملات الملك ({formatCoinsAr(kingsCoinCents)})
           </button>
         )}
 

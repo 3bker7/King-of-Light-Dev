@@ -48,7 +48,7 @@ ok(paid.ledger.length === ledger0,
   'coin-only grant writes no ledger row: no treasury movement to record');
 ok(paid.palaceOfPeople.gold === s.palaceOfPeople.gold,
   'palace never charged for the grant either');
-ok(paid.toasts.some((t) => t.message.includes('+1 عملة ملكية'))
+ok(paid.toasts.some((t) => t.message.includes('+عملة واحدة'))
   && !paid.toasts.some((t) => t.message.includes('اتخصم من الخزينة')),
   'coin grant named in toast, no deduction claimed');
 ok(paid.openGoals!.claimed.includes(playId) && !paid.openGoals!.ready.includes(playId),

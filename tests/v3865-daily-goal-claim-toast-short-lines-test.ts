@@ -1,5 +1,5 @@
 // V3.865 — daily-goal claim toast joined goal title and reward
-// into one visual line. «هدف يومي: اجمع 50 مورد — +0.5 عملة
+// into one visual line. «هدف يومي: اجمع 50 مورد — +50 جزءًا من عملة الملك
 // ملكية و+25 فضة لكل مواطن» reached exactly 12 words (same for
 // اجمع 100 مورد), past احمد's under-12 law (2026-12-17: details
 // in full must not reach 12 words). Title and reward are now
@@ -20,7 +20,7 @@ const words = (s: string) =>
   s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 const joined =
-  'هدف يومي: اجمع 50 مورد — +0.5 عملة ملكية و+25 فضة لكل مواطن';
+  'هدف يومي: اجمع 50 مورد — +50 جزءًا من عملة الملك و+25 فضة لكل مواطن';
 check(words(joined) >= 12, 'joined collect toast reached 12 words',
   `${words(joined)} words`);
 

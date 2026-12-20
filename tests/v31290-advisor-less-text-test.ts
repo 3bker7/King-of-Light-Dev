@@ -10,7 +10,7 @@ ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1290, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list', runTests.includes("'tests/v31290-advisor-less-text-test.ts'"));
 const adv = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
-ok('balance split coin/diamond lines', adv.includes('عملة ملكية') && adv.includes('ماس مسجّل — مش للصرف دلوقتي') && !adv.includes('(غير قابل للصرف دلوقتي)'));
+ok('balance split coin/diamond lines', adv.includes('رصيدك من عملة الملك') && adv.includes('ماس مسجّل — مش للصرف دلوقتي') && !adv.includes('(غير قابل للصرف دلوقتي)'));
 ok('no-alert one short line', adv.includes('مفيش تنبيه شهري باقي دلوقتي.') && !adv.includes('ده مش شهادة'));
 ok('empty faxes short', adv.includes('مفيش برقيات لسه.') && !adv.includes('لا توجد برقيات واردة'));
 function lcg(seed: number): () => number { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }

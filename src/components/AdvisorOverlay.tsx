@@ -61,6 +61,7 @@ import { deriveMaterialChainPulse } from '../game/materialChains';
 import { deriveInterdependenceLines, deriveSupplyOffers } from '../game/supplyContracts';
 import { deriveDailyBond } from '../game/dailyBond';
 import { openGoalLines } from '../game/openGoals';
+import { formatCoinsAr } from '../game/kingsCoin';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
@@ -1454,7 +1455,7 @@ export function AdvisorOverlay({
                 {openGoalLines(state.openGoals, countWorkingCitizens(state.cubes, state.citizens, state.totalMonths)).map((line, i) => (
                   <div key={i} className={i === 0 ? 'font-extrabold text-[#2B2118]' : 'text-xs font-bold text-[#4F3F2B] leading-relaxed'}>{line}</div>
                 ))}
-                <div className="text-xs font-bold text-[#4F3F2B]">رصيدك: {(state.kingsCoin.coinCents / 100).toFixed(2)} عملة ملكية</div>
+                <div className="text-xs font-bold text-[#4F3F2B]">رصيدك من عملة الملك: {formatCoinsAr(state.kingsCoin.coinCents)}</div>
                 <div className="text-xs font-bold text-[#4F3F2B]">{state.adminDiamondCredit ?? 0} ماس مسجّل — مش للصرف دلوقتي</div>
               </div>
 

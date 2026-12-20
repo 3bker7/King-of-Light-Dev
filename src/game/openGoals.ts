@@ -9,6 +9,8 @@
  * buildings, explicit player-trade / alliance / investment events
  * from the world layer). Nothing is claimed twice per period.
  */
+import { formatCoinsAr } from './kingsCoin';
+
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
   collectedDay: number; collectedWeek: number; collectedMonth: number;
@@ -178,7 +180,8 @@ export function openGoalPeriodKeys(nowMs: number): { dayKey: string; weekKey: st
 }
 
 const REWARD_LABEL: Record<OpenGoalRewardKind, (n: number) => string> = {
-  coins: (n) => `+${n} عملة ملكية`,
+  // V3.1496: half-coin rewards name their parts, not «+0.5 عملة».
+  coins: (n) => `+${formatCoinsAr(Math.round(n * 100))}`,
   goldPerCitizen: (n) => `+${n} ذهب لكل مواطن`,
   silverPerCitizen: (n) => `+${n} فضة لكل مواطن`,
   diamonds: (n) => `+${n} ماس مسجّل`,

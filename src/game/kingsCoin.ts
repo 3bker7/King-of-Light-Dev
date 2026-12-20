@@ -942,9 +942,29 @@ export function kingsCoinFundingView(coin: KingsCoinState): KingsCoinFundingView
 // E7 — inspector/card lines (real counts as the reasons)
 // ------------------------------------------------------------------
 
+// V3.1496: coin amounts are exact hundredths — name whole coins
+// and their parts («عملة واحدة و25 جزءًا») instead of bare decimals
+// («1.25 عملة»); parts are already «أجزاء عملة ملكية» to the player.
+export function formatCoinsAr(cents: number): string {
+  const safe = Math.max(0, Math.floor(cents));
+  const whole = Math.floor(safe / COIN_CENTS);
+  const part = safe % COIN_CENTS;
+  const coinWord = whole === 1 ? 'عملة واحدة'
+    : whole === 2 ? 'عملتان'
+    : whole >= 3 && whole <= 10 ? `${whole} عملات`
+    : `${whole} عملة`;
+  const partWord = part === 1 ? 'جزء واحد'
+    : part === 2 ? 'جزآن'
+    : part >= 3 && part <= 10 ? `${part} أجزاء`
+    : `${part} جزءًا`;
+  if (whole === 0 && part === 0) return '0 عملة';
+  if (part === 0) return coinWord;
+  if (whole === 0) return `${partWord} من عملة الملك`;
+  return `${coinWord} و${partWord}`;
+}
+
 export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now()): Array<{ labelAr: string; valueAr: string }> {
-  const fmtCoins = (cents: number) =>
-    `${(cents / COIN_CENTS).toFixed(2).replace(/\.?0+$/, '') || '0'} عملة`;
+  const fmtCoins = formatCoinsAr;
   const fmtGold = (silver: number) => formatSilverAr(silver);
   const b = coverageB(coin.reserveSilver, coin.coinCents, coin.priceSilver);
   const offers = missionOffersOpen(coin);

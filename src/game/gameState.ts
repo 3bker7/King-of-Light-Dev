@@ -222,6 +222,7 @@ import {
   accruePlayTick,
   applyWageLevy,
   createKingsCoinState,
+  formatCoinsAr,
   sanitizeKingsCoinOnHydrate,
   signPlayAction,
   spendCoins,
@@ -4907,7 +4908,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               treasurySilver: purse.silver,
               kingsCoin: spend.coin,
             };
-            coinNote = `دُفع ${(spend.coinsUsedCents / 100).toFixed(2)} من عملات الملك (${formatSilverAr(spend.goldOutSilver)} من الاحتياطي)`;
+            coinNote = `دُفع ${formatCoinsAr(spend.coinsUsedCents)} (${formatSilverAr(spend.goldOutSilver)} من الاحتياطي)`;
           }
         }
         const plan = planConstructionFunding(fundingBase, buildCost, action.themeId);
@@ -5137,7 +5138,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             treasurySilver: purse.silver,
             kingsCoin: spend.coin,
           };
-          coinNote = `دُفع ${(spend.coinsUsedCents / 100).toFixed(2)} من عملات الملك (${formatSilverAr(spend.goldOutSilver)} من الاحتياطي)`;
+          coinNote = `دُفع ${formatCoinsAr(spend.coinsUsedCents)} (${formatSilverAr(spend.goldOutSilver)} من الاحتياطي)`;
         }
       }
 

@@ -1,6 +1,6 @@
 {
- "version": "V3.1495",
- "digest": "a6d2cf1ac8df50fa022502b5b0d1e846b1080201e06f2022d8d421b5c18d8a16",
+ "version": "V3.1496",
+ "digest": "41403016a9fce369aa5a409876476ef4e3cd467a54877659a14a014fb326ee95",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "f59538805d79761948bd15db4a9487cce075efc8cab85b725a20607cd7e68482"
+   "sha256": "d737014958d52686883acac19153bfe61aff2ba23cfc9e9d6761e1e7d3cfbedf"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "b830e9f8255add4ffa6d4f4909f738c9f0f298bd20bf9147476b6f5a57b0c847"
+   "sha256": "5b0a3e99edc43c5352493a71c127a3570977460d9add3fb0c7ba4e81f4b47a39"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "0ba6700bc5ad9b8ae4facecc338ff8f1819aa0be4219b04f37fabbabfb4ce3b1"
+   "sha256": "c691266386c5ad8a5f03556c0c981f36b20f42d65c11642186b0f0b56abd5199"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1020,7 +1020,7 @@
   },
   {
    "path": "src/game/kingsCoin.ts",
-   "sha256": "d64204c3fc6f24bca19baf39ac3ae16cfff297261a10f255309f3a9e6d9a00da"
+   "sha256": "746d42feb3444e28de7af9862079a78db2661978b0f8eed6542d023afb61b9ae"
   },
   {
    "path": "src/game/laborOffice.ts",
@@ -1212,7 +1212,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "2ad3462b57035d77bf6085d13ebcbddfbfd67d4157b40805797aa43b0f174953"
+   "sha256": "8e75ca13fdd1838b81ae358e803f37ad714d1119be3a56f71ab19188013d946d"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "848dcc70aa796e1b876a33eca7fc63161024120776afce31f55607c8b6a35359"
+   "sha256": "55f20c0df890db155943507267172f858b42127d5ea1847a95ec379204aa2cfd"
   },
   {
    "path": "src/game/visas.ts",

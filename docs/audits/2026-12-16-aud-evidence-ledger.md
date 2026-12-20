@@ -5764,3 +5764,18 @@ ticks; v31494/v3309/v3930/honest-text/advisor-daily green; build
 green boot stamp V3.1495; manifest 426 files digest a6d2cf1a,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1496 king's-coin parts denomination: King's Coin amounts are
+exact hundredths (125 cents = one coin and 25 parts; parts are
+already «أجزاء عملة ملكية» to the player), but the coin card,
+advisor balance, build-dock toggle, both paid coin notes and the
+goal reward label printed bare decimals («1.25 عملة», «رصيدك:
+1.00», «دُفع 1.00», «+0.5 عملة ملكية»). All five faces now name
+whole coins and parts via formatCoinsAr; v31290/v3865/v3286 pins
+updated; no logic/number change. Guard v31496 defect FAIL before
+(plus version/list), 16/16 green after incl. 60 ticks;
+v31495/honest-text/advisor-daily green, v31290/v3286 green;
+v3865 sole failure is its stale version pin, identical on the
+V3.1495 base; build green boot stamp V3.1496; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
