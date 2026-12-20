@@ -7566,3 +7566,18 @@ simulation sound (93,574 ticks, gold 1573, population 16).
 Build green boot stamp V3.1635; manifest 426 files digest
 3f70ef8e, candidate rules 8d6a81fc excluded. No Firebase/
 public. AUD 0/24.
+
+## V3.1636 collateral shortfall currency named (2026-12-20)
+Loan collateral block reason «الرهن {value}، القرض {principal}
+ذهب — ناقص {shortfall}» left the collateral value and the
+shortfall bare, while the bank.ts twin for the same refusal
+names every amount «ذهب»; the collateral picker header
+«قيمتها {value} / القرض {principal} ذهب» left the value bare
+too. All three now name ذهب on short lines under 12 words;
+display only, no frozen-economy number changed. Guard v31636
+4 defect FAIL before (plus version/list), 10/10 green after
+incl. 60 ticks; v31635, v31634, honest-text, advisor-daily
+green. One-minute simulation sound (92,569 ticks, gold 1573,
+population 16). Build green boot stamp V3.1636; manifest 426
+files digest 4c70a0b9, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

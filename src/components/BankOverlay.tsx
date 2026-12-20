@@ -136,7 +136,7 @@ export function BankOverlay({
         ? 'مفيش أرض تنفع للرهن — اشتري أو حرّر أرض.'
         : `اختار أرض للرهن قيمتها ${effectivePrincipal} ذهب على الأقل الأول.`
       : collateralTotalValue < effectivePrincipal
-        ? `الرهن ${collateralTotalValue}، القرض ${effectivePrincipal} ذهب — ناقص ${effectivePrincipal - collateralTotalValue}`
+        ? `الرهن ${collateralTotalValue} ذهب، القرض ${effectivePrincipal} ذهب\nناقص رهن بقيمة ${effectivePrincipal - collateralTotalValue} ذهب`
         : palaceGold < effectivePrincipal
           ? palaceGold >= MIN_LOAN
             ? effectivePrincipal - palaceTotal > 0
@@ -458,7 +458,7 @@ export function BankOverlay({
                           : 'text-[#A83629]'
                       }`}
                     >
-                      قيمتها {collateralTotalValue} / القرض {effectivePrincipal} ذهب
+                      قيمتها {collateralTotalValue} ذهب / القرض {effectivePrincipal} ذهب
                     </span>
                   </div>
 
