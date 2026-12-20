@@ -1707,7 +1707,7 @@ export function PalaceOfficesOverlay({
                                       : ''}
                                     رأيه الأخير في الملك:{' '}
                                     {opinionBandAr(rec.lifeSummary.opinionOfKing)}{' '}
-                                    ({rec.lifeSummary.opinionOfKing})
+                                    ({rec.lifeSummary.opinionOfKing} على مقياس -100 لـ100)
                                   </div>
                                 </div>
                               )}

@@ -53,7 +53,7 @@ function factorAr(factor: { key: string; weight: number }): string {
 function outcomeAr(record: DecisionRecord): string {
   if (record.action === 'mood_opinion') {
     const sign = record.outcome > 0 ? '+' : '';
-    return `تغيّر رأيه في الملك ${sign}${record.outcome}`;
+    return `تغيّر رأيه في الملك ${sign}${record.outcome} نقطة`;
   }
   if (record.outcome === 1) return 'تمّ القرار';
   if (record.outcome === 0) return 'لم يتمّ القرار';

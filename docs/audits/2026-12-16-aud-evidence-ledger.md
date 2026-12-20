@@ -7936,3 +7936,18 @@ green (11/11 files). One-minute simulation sound (85,849 ticks,
 gold 656, population 18). Build green boot stamp V3.1659;
 manifest 426 files digest b5921510, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1660 opinion scale named (2026-12-20)
+Opinion of the king is a -100..+100 scale (clampOpinion bounds
+it; opinionBandAr bands it), but every player face printed the
+bare number: citizen card «راضٍ (+42)», deceased record «رأيه
+الأخير … (42)», defection reason «رأي الأسرة في الملك متدنٍّ
+(-45)», decision-evidence change «تغيّر رأيه في الملك +5». All
+now name «على مقياس -100 لـ100» / «نقطة», every line under 12
+words. Display only, no frozen-economy number changed. Guard
+v31660 6 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31659, v31658, honest-text green. One-minute
+simulation sound (56,009 ticks, gold 692, population 18).
+Build green boot stamp V3.1660; manifest 426 files digest
+72c0e660, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

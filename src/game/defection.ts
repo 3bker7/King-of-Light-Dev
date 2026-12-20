@@ -241,7 +241,7 @@ export function assessHousehold(
   const worstOpinion = opinions.length ? Math.min(...opinions) : 0;
   score += (avgOpinion / 100) * 20 + (Math.min(0, worstOpinion) / 100) * 10;
   if (avgOpinion <= -30) {
-    reasons.push({ weight: -avgOpinion, textAr: `رأي الأسرة في الملك متدنٍّ (${Math.round(avgOpinion)})` });
+    reasons.push({ weight: -avgOpinion, textAr: `رأي الأسرة في الملك متدنٍّ (${Math.round(avgOpinion)} على مقياس -100 لـ100)` });
   }
 
   // Food: each member's own recent food history; the kingdom figure is

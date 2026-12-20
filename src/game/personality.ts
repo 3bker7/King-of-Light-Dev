@@ -677,8 +677,10 @@ export function formatCitizenCardPersonality(
   const memories = Array.isArray(citizen.memories) ? citizen.memories : [];
   const lastMem = memories.length > 0 ? memories[memories.length - 1] : null;
   const opinionValue = clampOpinion(citizen.opinionOfKing);
+  // V3.1660: opinion is -100..+100 — name the bipolar scale, the
+  // bare signed number read as an unbounded count.
   const opinionSignedText =
-    opinionValue > 0 ? `+${opinionValue}` : `${opinionValue}`;
+    `${opinionValue > 0 ? '+' : ''}${opinionValue} على مقياس -100 لـ100`;
   const opinionTone: 'positive' | 'neutral' | 'negative' =
     opinionValue >= 10
       ? 'positive'
