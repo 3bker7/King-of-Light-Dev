@@ -14,7 +14,12 @@ import {
   WEIGHT_WATER,
 } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
-import { bachelorsCountAr, childrenCountAr, deceasedCountAr, patientsCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
+import {
+  bachelorsCountAr, childrenCountAr, deceasedCountAr, familiesCountAr,
+  livingCitizensCountAr, marriedCountAr, patientsCountAr, recordsCountAr,
+  registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
+  unemployedCountAr, visaArrivalsCountAr, workersCountAr,
+} from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
 import {
@@ -1163,11 +1168,11 @@ export function populationRegisteredVisibleTransitionView(
 
   const linesAr = [
     storedPopulation === registered
-      ? `المسجل: ${registered} مواطن حي في السجل،\nوعدد السكان المخزن هو نفس الرقم.\nكل واحد فيهم له بطاقة،\nوفتح اللوحة دي ما بيخلقش حد ولا بيمشي حد.`
-      : `المسجل: ${registered} مواطن حي في السجل،\nلكن عدد السكان المخزن (${storedPopulation}) مش زيه؛\nاللوحة بتعد الأحياء نفسهم والفرق ده مش هنخترع له\nسبب.`,
-    `المتوفون مش داخلين في عدد الأحياء:\nالمحفوظ منهم دلوقتي ${deceasedRetained} قيد في سجل منفصل بيحتفظ\nبآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس، فهو مش عدد كل من\nمات من أول المملكة.`,
+      ? `المسجل: ${livingCitizensCountAr(registered)} في السجل،\nوعدد السكان المخزن هو نفس الرقم.\nكل واحد فيهم له بطاقة،\nوفتح اللوحة دي ما بيخلقش حد ولا بيمشي حد.`
+      : `المسجل: ${livingCitizensCountAr(registered)} في السجل،\nلكن عدد السكان المخزن (${storedPopulation}) مش زيه؛\nاللوحة بتعد الأحياء نفسهم والفرق ده مش هنخترع له\nسبب.`,
+    `المتوفون مش داخلين في عدد الأحياء:\nالمحفوظ منهم دلوقتي ${recordsCountAr(deceasedRetained)} في سجل منفصل بيحتفظ\nبآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس، فهو مش عدد كل من\nمات من أول المملكة.`,
     registered > visibleFigureCeiling
-      ? `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${visibleFigureCeiling} من ${registered} مسجل.\nاللي مش مرسوم مش محذوف:\nلسه في السجل وبيتحسب في الأكل والشغل والرضا،\nوممكن الشكل المرسوم نفسه يكون جوه مبنى فمش باين\nفي اللحظة دي.`
+      ? `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${visibleFigureCeiling} من ${registeredFromCountAr(registered)}.\nاللي مش مرسوم مش محذوف:\nلسه في السجل وبيتحسب في الأكل والشغل والرضا،\nوممكن الشكل المرسوم نفسه يكون جوه مبنى فمش باين\nفي اللحظة دي.`
       : `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${visibleFigureCeiling} وهو كل المسجلين.\nالشكل المرسوم ممكن يكون جوه مبنى فمش باين في\nاللحظة دي، وغيابه عن عينك مش حذف من السجل.`,
     campResidents > 0
       ? `سكان مخيم الوصول (${campResidents}) مسجلين أصلًا ولهم أشكالهم في\nالمخيم بره سقف الشارع والشغل،\nوشكل المستشار اللي بتشوفه مش مواطن ومش داخل في\nعدد السكان.`
@@ -1342,14 +1347,14 @@ export function civilRegistryView(
   const deceasedRetained = state.eternalRecord?.length ?? 0;
   const originCounts = citizenOriginCounts(citizens);
   const linesAr = [
-    `السجل فيه ${living} مواطن حي،\nوكل واحد له اسم وعمر وعيلة وسكن وحالة عمل\nفي بطاقته. عدد السكان اللي فوق هو نفس عدد\nالأحياء دول، مش رقم لوحده.`,
-    `العيلة: ${households} أسرة، ${married} متزوج من شريك حي،\nو${children} طفل تحت ١٨ سنة.\nبطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد\nبروابط حقيقية، والوالد أو الابن المتوفى بيظهر من سجل\nالمتوفين.`,
-    `العمل: ${workingCount} بيشتغلوا فعلًا في أماكن عمل حقيقية،\nو${employment.unemployed} عاطل من سن الشغل (١٨ لـ٦٤ سنة) مش\nبيشتغلوا.${stoppedCount > 0 ? `\nو${stoppedCount} شغلهم واقف صيانة، مش بيشتغلوا ولا بيقبضوا.` : ''} الأطفال وكبار السن (${pensioners}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
+    `السجل فيه ${livingCitizensCountAr(living)}،\nوكل واحد له اسم وعمر وعيلة وسكن وحالة عمل\nفي بطاقته. عدد السكان اللي فوق هو نفس عدد\nالأحياء دول، مش رقم لوحده.`,
+    `العيلة: ${familiesCountAr(households)}، ${marriedCountAr(married)} من شريك حي،\nو${childrenCountAr(children)} تحت ١٨ سنة.\nبطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد\nبروابط حقيقية، والوالد أو الابن المتوفى بيظهر من سجل\nالمتوفين.`,
+    `العمل: ${workingCount} بيشتغلوا فعلًا في أماكن عمل حقيقية،\nو${unemployedCountAr(employment.unemployed)} من سن الشغل (١٨ لـ٦٤ سنة) مش\nبيشتغلوا.${stoppedCount > 0 ? `\nو${stoppedCount} شغلهم واقف صيانة، مش بيشتغلوا ولا بيقبضوا.` : ''} الأطفال وكبار السن (${pensioners}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
     homeless > 0
       ? `السكن: ${homeless} بلا سكن مسجل،\nودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.`
       : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',
-    `الأصل والجنسية: ${originCounts.bornHere} من مواليد مملكتنا،\nو${originCounts.documented} وافد بتأشيرة من دولة أم مسجلة باسمها وملكها\nومكانها في بطاقته، و${originCounts.empire} من الإمبراطورية (أصلهم الأول مش\nمسجل عندنا، فمش بننسب لهم دولة من عندنا).\nالتلاتة مجموعهم ${originCounts.total} وهو عدد الأحياء نفسه.`,
-    `المتوفون مش في قائمة الأحياء:\nلهم سجل منفصل فيه ${deceasedRetained} قيد محفوظ دلوقتي،\nوبيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس،\nفالأقدم من كده بيتمسح ومش بيتحسب في الرقم.`,
+    `الأصل والجنسية: ${originCounts.bornHere} من مواليد مملكتنا،\nو${visaArrivalsCountAr(originCounts.documented)} بتأشيرة من دولة أم مسجلة باسمها وملكها\nومكانها في بطاقته، و${originCounts.empire} من الإمبراطورية (أصلهم الأول مش\nمسجل عندنا، فمش بننسب لهم دولة من عندنا).\nالتلاتة مجموعهم ${originCounts.total} وهو عدد الأحياء نفسه.`,
+    `المتوفون مش في قائمة الأحياء:\nلهم سجل منفصل فيه ${retainedRecordsCountAr(deceasedRetained)} دلوقتي،\nوبيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس،\nفالأقدم من كده بيتمسح ومش بيتحسب في الرقم.`,
     // V3.978: deceased monthsWorked is always written 0 and
     // never displayed — lifetime work duration is unrecorded,
     // so the face must not imply service years exist.
@@ -1358,7 +1363,7 @@ export function civilRegistryView(
   ];
   if (employment.staleRecords > 0) {
     linesAr.push(
-      `فيه ${employment.staleRecords} قيد عمل قديم ما عادش مكان عمل\nحقيقي، ودول مش بيتحسبوا شغل في السجل.`
+      `فيه ${staleRecordsCountAr(employment.staleRecords)} مش مكان عمل\nحقيقي، ودول مش بيتحسبوا شغل في السجل.`
     );
   }
   if (state.population !== living) {

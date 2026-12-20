@@ -13,6 +13,7 @@ import {
   populationDashboard,
 } from '../src/game/hudDetails';
 import { computeEmploymentCounts } from '../src/game/workerCounts';
+import { familiesCountAr, livingCitizensCountAr } from '../src/game/countNounAr';
 import { MAX_ETERNAL_RECORD_ENTRIES } from '../src/game/mortality';
 
 let pass = 0, fail = 0;
@@ -24,11 +25,11 @@ const fresh = createFreshGameState(NOW);
 const view = civilRegistryView(fresh);
 const text = view.linesAr.join(' ');
 ok(view.living === fresh.citizens.length && view.living === fresh.population
-  && text.includes(`السجل فيه ${view.living} مواطن حي`)
+  && text.includes(`السجل فيه ${livingCitizensCountAr(view.living)}`)
   && text.includes('عدد السكان اللي فوق هو نفس عدد الأحياء دول، مش رقم لوحده'),
   'living count is the citizen list, population agrees');
 ok(view.households === new Set(fresh.citizens.map((c) => c.householdId)).size
-  && text.includes(`${view.households} أسرة`)
+  && text.includes(familiesCountAr(view.households))
   && text.includes('بطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد بروابط حقيقية'),
   'households and family links derived, card shows real links');
 const employment = computeEmploymentCounts(
@@ -82,7 +83,7 @@ ok(forgedView.married === forged.citizens.filter(
   (c) => c.spouseId !== null && livingIds.has(c.spouseId)
 ).length, 'dangling spouse link is not counted married');
 ok(forgedView.staleJobRecords >= 1
-  && forgedText.includes('قيد عمل قديم ما عادش مكان عمل حقيقي')
+  && forgedText.includes('مش مكان عمل')
   && forgedText.includes('مش بيتحسبوا شغل في السجل'),
   'stale job record named and not counted as work');
 ok(forgedView.living === forged.citizens.length

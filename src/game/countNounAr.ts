@@ -602,3 +602,45 @@ export const SHIPMENT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 شحنات» / «11 شحنة» — shipment count. */
 export const shipmentsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, SHIPMENT_COUNT_FORMS_AR)}`;
+
+export const LIVING_CITIZEN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مواطن حي', two: 'مواطنان حيان',
+  few: 'مواطنين أحياء', many: 'مواطنًا حيًا',
+};
+
+/** «3 مواطنين أحياء» / «11 مواطنًا حيًا» — living-citizen count. */
+export const livingCitizensCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LIVING_CITIZEN_COUNT_FORMS_AR)}`;
+
+export const MARRIED_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'متزوج', two: 'متزوجان', few: 'متزوجون', many: 'متزوجًا',
+};
+
+/** «3 متزوجون» / «11 متزوجًا» — married count. */
+export const marriedCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MARRIED_COUNT_FORMS_AR)}`;
+
+export const REGISTERED_FROM_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مسجل', two: 'مسجلين', few: 'مسجلين', many: 'مسجلًا',
+};
+
+/** «من 3 مسجلين» / «من 11 مسجلًا» — registered count after من. */
+export const registeredFromCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, REGISTERED_FROM_COUNT_FORMS_AR)}`;
+
+export const RETAINED_RECORD_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قيد محفوظ', two: 'قيدان محفوظان',
+  few: 'قيود محفوظة', many: 'قيدًا محفوظًا',
+};
+
+/** «3 قيود محفوظة» / «11 قيدًا محفوظًا» — retained-record count. */
+export const retainedRecordsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, RETAINED_RECORD_COUNT_FORMS_AR)}`;
+
+export const VISA_ARRIVAL_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'وافد', two: 'وافدان', few: 'وافدين', many: 'وافدًا',
+};
+
+/** «3 وافدين» / «11 وافدًا» — visa-arrival count. */
+export const visaArrivalsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, VISA_ARRIVAL_COUNT_FORMS_AR)}`;

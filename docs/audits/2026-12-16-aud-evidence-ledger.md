@@ -9021,3 +9021,17 @@ identical on V3.1730 base. One-minute simulation sound
 (95,742 ticks, gold 1688, population 16). Build green boot
 stamp V3.1731; manifest 427 files digest d4352811, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1732 civil-registry counted nouns: civil registry and
+population transition faces printed fixed forms («السجل فيه
+3 مواطن حي», «3 أسرة، 3 متزوج», «و3 طفل», «3 عاطل»,
+«3 وافد», «3 قيد»); now countedNounAr («3 مواطنين أحياء»,
+«2 مواطنان حيان», «3 متزوجون», «3 قيود محفوظة»,
+«من 3 مسجلين»). Guard v31732 fail-before (helpers missing,
+fixed forms in face) then green 64/64 incl. 60 ticks; v31731,
+v3313/v3755 (pins updated), v3330, honest-text, advisor-daily
+green; v3755 version pin fail identical on V3.1731 base.
+One-minute simulation sound (89,016 ticks, gold 1692,
+population 16). Build green boot stamp V3.1732; manifest
+427 files digest 0484cae5, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

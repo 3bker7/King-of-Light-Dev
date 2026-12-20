@@ -38,7 +38,7 @@ const couple = [
 ok('control couple married', stat(couple, 'married') === 2, String(stat(couple, 'married')));
 ok('control couple not single', stat(couple, 'singles') === 0, String(stat(couple, 'singles')));
 ok('control civil registry counts 2 married',
-  civilRegistryView(state(couple)).linesAr.some((l) => l.includes('2 متزوج من شريك حي')));
+  civilRegistryView(state(couple)).linesAr.some((l) => l.includes('2 متزوجان من شريك حي')));
 
 // Control: plain single and stale spouse unchanged.
 ok('control plain single', stat([person()], 'singles') === 1 && stat([person()], 'married') === 0);
