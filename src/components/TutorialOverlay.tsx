@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
-  loadTutorialProgress, saveTutorialProgress, pickGlowTarget,
+  loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -109,11 +109,12 @@ export function TutorialOverlay({ active, onClaim, onClose,
     softChime(muted); onClaim(step.id);
     if (replay) { onClose(); return; }
     if (jitStepId) { markSeen(step.id); onClose(); return; }
-    const next = index + 1;
-    saveTutorialProgress({ index: next, skipped: false,
+    const adv = tutorialAdvance(index);
+    saveTutorialProgress({ index: adv.next, skipped: false,
       seen: loadTutorialProgress()?.seen ?? [] });
     setWaiting(false);
-    if (next >= TUTORIAL_MAIN_STEPS.length) onClose(); else setIndex(next);
+    if (adv.pause || adv.next >= TUTORIAL_MAIN_STEPS.length) onClose();
+    else setIndex(adv.next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, builtNow, waiting, practiceFlags]);
 
@@ -124,11 +125,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
     saveTutorialProgress({ index: p?.index ?? index, skipped: p?.skipped ?? false,
       seen: [...new Set([...(p?.seen ?? []), id])] });
   };
-  const go = (next: number, skipped = false) => {
+  const go = (next: number, skipped = false, pause = false) => {
     setWaiting(false);
     saveTutorialProgress({ index: next, skipped,
       seen: loadTutorialProgress()?.seen ?? [] });
-    if (next >= TUTORIAL_MAIN_STEPS.length) { onClose(); return; }
+    if (pause || next >= TUTORIAL_MAIN_STEPS.length) { onClose(); return; }
     setIndex(next);
   };
   const understood = () => {
@@ -140,7 +141,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
     softChime(muted); onClaim(step.id);
     if (replay) { onClose(); return; }
     if (jitStepId) { markSeen(step.id); onClose(); return; }
-    go(index + 1);
+    const adv = tutorialAdvance(index);
+    go(adv.next, false, adv.pause);
   };
   const skipChapter = () => {
     if (replay) { onClose(); return; }
@@ -213,7 +215,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
           <div className="mt-2 flex flex-wrap gap-1.5">
             <button type="button" onClick={understood}
               className="min-h-11 rounded-xl bg-[#14524A] px-4 text-sm font-black text-white shadow">
-              {jitStepId ? 'فهمت' : index + 1 >= TUTORIAL_MAIN_STEPS.length ? 'فهمت، خلصنا' : 'فهمت، التالي'}
+              {jitStepId ? 'فهمت' : index + 1 >= TUTORIAL_MAIN_STEPS.length ? 'فهمت، خلصنا' : tutorialAdvance(index).pause ? 'فهمت، نكمل بعدين' : 'فهمت، التالي'}
             </button>
             <button type="button" onClick={skipChapter}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">

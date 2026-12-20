@@ -4899,3 +4899,15 @@ after incl. 60 ticks; v31429/v31418/honest-text/advisor-daily
 green (12/12 files); build green boot stamp V3.1430; manifest
 426 files, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1431 tutorial chapter pause: finishing chapter 1 rolled
+straight into chapter 2 (and 2 into 3) in one sitting — 15
+main steps back to back, against Ahmed's «مش كله ورا بعض».
+tutorialAdvance now pauses at a chapter end (button «فهمت،
+نكمل بعدين»), progress saves at the next chapter and the next
+entry resumes it; press and practice auto-finish both pause.
+Guard v31431 7 defect FAIL before (plus version/list), 14/14
+after incl. 60 ticks; v31430/v31429/v31418/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1431; manifest 426 files, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.

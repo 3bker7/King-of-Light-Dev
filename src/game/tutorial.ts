@@ -226,6 +226,17 @@ export function saveTutorialProgress(p: TutorialProgress) {
   try { localStorage.setItem(TUTORIAL_STORAGE_KEY, JSON.stringify(p)); } catch { /* private mode */ }
 }
 
+/** V3.1431: a chapter end pauses the program (Ahmed: «مش كله
+ *  ورا بعض») — progress saves at the next chapter and the next
+ *  entry resumes it; inside a chapter it advances at once. */
+export function tutorialAdvance(index: number) {
+  const next = index + 1;
+  const pause = next < TUTORIAL_MAIN_STEPS.length &&
+    TUTORIAL_MAIN_STEPS[next].chapter !==
+      TUTORIAL_MAIN_STEPS[index]?.chapter;
+  return { next, pause };
+}
+
 /** V3.1429: full restart replays the main sequence only — places
  *  already taught just-in-time stay seen and never repeat. */
 export function restartTutorialProgress(
