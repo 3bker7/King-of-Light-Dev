@@ -536,3 +536,11 @@ export const ADULT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 بالغين» / «11 بالغًا» — adult count. */
 export const adultsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, ADULT_COUNT_FORMS_AR)}`;
+
+export const PAIR_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'زوج', two: 'زوجان', few: 'أزواج', many: 'زوجًا',
+};
+
+/** «3 أزواج» / «11 زوجًا» — shoe-pair count. */
+export const pairsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PAIR_COUNT_FORMS_AR)}`;

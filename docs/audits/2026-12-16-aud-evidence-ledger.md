@@ -8955,3 +8955,17 @@ on V3.1725 base (v3325 pin updated to «منذ 2 ساعتين», same
 gold 1692, population 16). Build green boot stamp
 V3.1726; manifest 427 files digest e7c4ccd9, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1727 material-chain counted nouns: chain pulse printed
+fixed forms (clothes «3 قطعة», shoes «3 زوجًا», shelf fish
+«3 وحدة», carpenter wood «3 خشبًا», wood/stone stock
+«3 وحدة», chain line «3 مبنى»/stock/transit «3 وحدة»);
+now countedNounAr («3 قطع», «3 أزواج», «3 وحدات»,
+«3 مبانٍ»). Guard v31727 fail-before (pair helper missing,
+fixed forms) then green incl. 60 ticks; v31726, v31689,
+v3488, honest-text, advisor-daily green; v31661/chains2
+failures identical on V3.1726 base. One-minute simulation
+sound (94,088 ticks, gold 1688, population 16). Build
+green boot stamp V3.1727; manifest 427 files digest
+07cdef57, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

@@ -28,7 +28,10 @@ import {
 } from './liveBourse';
 import { SHOP_CAPACITY, WAREHOUSE_CAPACITY } from './storageDistribution';
 import type { PriceMap, TradedResourceKey } from './types';
-import { citizensCountAr, timesCountAr } from './countNounAr';
+import {
+  buildingsCountAr, citizensCountAr, pairsCountAr, plotsCountAr,
+  timesCountAr, unitsCountAr,
+} from './countNounAr';
 
 export interface MaterialChain {
   id: string;
@@ -398,11 +401,11 @@ export function deriveMaterialChainPulse(state: GameState): {
   const noShoes = state.citizens.filter((c) =>
     !c.wardrobe?.shoes || c.wardrobe.shoes.wear >= 100).length;
   const salesAr: Record<string, string> = {
-    clothes: `بيع للمواطنين ${totals.clothesSoldToCitizens} قطعة`,
-    leather: `بيع أحذية للمواطنين ${totals.shoesSoldToCitizens} زوجًا`,
+    clothes: `بيع للمواطنين ${plotsCountAr(totals.clothesSoldToCitizens)}`,
+    leather: `بيع أحذية للمواطنين ${pairsCountAr(totals.shoesSoldToCitizens)}`,
     tools: `صيانة أدوات الشهر الماضي: خُدم ${timesCountAr(state.lastMonthStats.toolRepairsServed ?? 0)}`,
-    fish: `أسماك الرفوف الشهر الماضي: ${state.lastMonthStats.shelfFoodUnitsSold ?? 0} وحدة`,
-    wood: `استهلك النجار ${totals.woodConsumedByCarpenter} خشبًا`,
+    fish: `أسماك الرفوف الشهر الماضي: ${unitsCountAr(state.lastMonthStats.shelfFoodUnitsSold ?? 0)}`,
+    wood: `استهلك النجار ${unitsCountAr(totals.woodConsumedByCarpenter)} خشب`,
     stone: 'يُستهلك في البناء من المخزن المركزي',
   };
   const unmetAr: Record<string, string> = {
@@ -412,8 +415,8 @@ export function deriveMaterialChainPulse(state: GameState): {
       (state.lastMonthStats.toolRepairsUnmet ?? 0)
       + (state.lastMonthStats.toolConsumablesUnmet ?? 0))}`,
     fish: `غذاء غير ملبّى الشهر الماضي ${citizensCountAr(state.lastMonthStats.unmetFood)}`,
-    wood: `مخزون الخشب ${state.warehouse.wood} وحدة`,
-    stone: `مخزون الحجر ${state.warehouse.stone} وحدة`,
+    wood: `مخزون الخشب ${unitsCountAr(state.warehouse.wood)}`,
+    stone: `مخزون الحجر ${unitsCountAr(state.warehouse.stone)}`,
   };
 
   const chains = MATERIAL_CHAINS.map((chain) => {
@@ -459,12 +462,12 @@ export function deriveMaterialChainPulse(state: GameState): {
       ? [`${chain.nameAr}: لا مبنى قائمًا بعد.`,
          `${pulse.unmetAr}.`,
          LEDGER_ONLY_AR[chain.id] ?? ''].join('\n')
-      : [`${chain.nameAr}: ${buildings} مبنى.`,
-         `مقاعد عاملة ${staffedSeats} · مخزون ${stockUnits} وحدة.`,
+      : [`${chain.nameAr}: ${buildingsCountAr(buildings)}.`,
+         `مقاعد عاملة ${staffedSeats} · مخزون ${unitsCountAr(stockUnits)}.`,
          // V3.1013: in-transit beside the stock count must
          // declare it is not stock here and no dated arrival
          // is promised.
-         ...(inTransitUnits ? [`في الطريق ${inTransitUnits} وحدة.`,
+         ...(inTransitUnits ? [`في الطريق ${unitsCountAr(inTransitUnits)}.`,
            'اللي في الطريق مش مخزون هنا.',
            'ومش وصول مضمون بتاريخ.'] : []),
          `${pulse.salesAr}.`,
