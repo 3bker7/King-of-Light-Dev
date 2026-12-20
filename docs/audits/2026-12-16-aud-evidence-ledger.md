@@ -4484,3 +4484,19 @@ silent. Guard v31399 6 defect FAIL before (plus version/list),
 v31368, v31397 and v31398 green (13/13 files); build green
 boot stamp V3.1399; manifest regenerated, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1400 population sick advice clinic capacity: with one
+treating clinic and more sick than its monthly capacity
+(12 per staffed clinic), the sick advice and summary said
+«تابع العيادة» even beside a maintenance-stopped or
+doctorless clinic, though the advisor reopens the stopped
+clinic first in exactly that case (V3.1307). They now name
+the real overflow cure and route to it: pay the stopped
+clinic (either half), staff the doctorless one, or build
+another; within capacity the treating advice is unchanged.
+Guard v31400 12 defect FAIL before (plus version/list),
+27/27 after incl. 60 ticks; honest-text 36/36,
+advisor-daily 83/83, v31307, v31361 and v31362 green;
+build green boot stamp V3.1400; manifest regenerated,
+candidate rules 8d6a81fc excluded. No economy/Firebase/
+public. AUD 0/24.

@@ -36,6 +36,7 @@ import {
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import { MAX_ETERNAL_RECORD_ENTRIES } from './mortality';
 import { citizenHousingLabelAr } from './houses';
+import { CLINIC_PATIENTS_PER_MONTH } from './health';
 import type { Citizen, Cube, GameState, LedgerEntry, ThemeId } from './types';
 
 /**
@@ -1329,6 +1330,30 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const stoppedClinic = treatingClinic || doctorlessClinic
     ? undefined
     : clinicCubes[0];
+  // V3.1400: sick beyond the treating clinics' monthly capacity
+  // (12 per staffed clinic) wait untreated — the advisor
+  // reopens the stopped clinic first in exactly that case
+  // (V3.1307), so this advice names the real overflow cure
+  // instead of «تابع العلاج»: pay the stopped clinic, staff
+  // the doctorless one, or build another. Within capacity
+  // the treating advice is unchanged.
+  const treatingSlots = clinicCubes.reduce((n, c) => n + (c.degraded ? 0 :
+    (c.themeId === 'clinic' &&
+      clinicStaffing.staffedSlots.has(makeSlotKey(c.id, 0)) ? 1 : 0) +
+    (c.secondThemeId === 'clinic' &&
+      clinicStaffing.staffedSlots.has(makeSlotKey(c.id, 1)) ? 1 : 0)), 0);
+  const clinicOverflow = !!treatingClinic &&
+    sick > treatingSlots * CLINIC_PATIENTS_PER_MONTH;
+  const overflowStoppedClinic = clinicOverflow
+    ? clinicCubes.find((c) => c.degraded)
+    : undefined;
+  const overflowDoctorlessClinic = clinicOverflow && !overflowStoppedClinic
+    ? clinicCubes.find((c) => !c.degraded && (
+        (c.themeId === 'clinic' &&
+          !clinicStaffing.staffedSlots.has(makeSlotKey(c.id, 0))) ||
+        (c.secondThemeId === 'clinic' &&
+          !clinicStaffing.staffedSlots.has(makeSlotKey(c.id, 1)))))
+    : undefined;
   // V3.1363: a maintenance-stopped house houses nobody until
   // its maintenance is paid, and the advisor opens it first
   // instead of building another (V3.1301) — the homeless
@@ -1386,8 +1411,8 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       id: 'sick',
       labelAr: 'المرضى',
       value: sick,
-      adviceAr: sick > 0 ? (treatingClinic ? 'افتح العيادة الموجودة وتابع العلاج.' : doctorlessClinic ? 'العيادة بلا طبيب — شغّل طبيبًا عشان تعالج.' : stoppedClinic ? 'العيادة واقفة صيانة — ادفع صيانتها عشان تعالج.' : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
-      fix: sick > 0 ? (treatingClinic ? { kind: 'cube', cubeId: treatingClinic.id } : doctorlessClinic ? { kind: 'cube', cubeId: doctorlessClinic.id } : stoppedClinic ? { kind: 'cube', cubeId: stoppedClinic.id } : { kind: 'build', themeId: 'clinic' }) : undefined,
+      adviceAr: sick > 0 ? (overflowStoppedClinic ? 'المرضى فوق طاقة العيادة — العيادة الواقفة صيانة، ادفعها.' : overflowDoctorlessClinic ? 'المرضى فوق طاقة العيادة — عيادة بلا طبيب، شغّل طبيبًا.' : clinicOverflow ? 'المرضى فوق طاقة العيادة — ابنِ عيادة تانية.' : treatingClinic ? 'افتح العيادة الموجودة وتابع العلاج.' : doctorlessClinic ? 'العيادة بلا طبيب — شغّل طبيبًا عشان تعالج.' : stoppedClinic ? 'العيادة واقفة صيانة — ادفع صيانتها عشان تعالج.' : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
+      fix: sick > 0 ? (overflowStoppedClinic ? { kind: 'cube', cubeId: overflowStoppedClinic.id } : overflowDoctorlessClinic ? { kind: 'cube', cubeId: overflowDoctorlessClinic.id } : clinicOverflow ? { kind: 'build', themeId: 'clinic' } : treatingClinic ? { kind: 'cube', cubeId: treatingClinic.id } : doctorlessClinic ? { kind: 'cube', cubeId: doctorlessClinic.id } : stoppedClinic ? { kind: 'cube', cubeId: stoppedClinic.id } : { kind: 'build', themeId: 'clinic' }) : undefined,
     },
   ];
 
@@ -1404,7 +1429,13 @@ export function populationDashboard(state: GameState): PopulationDashboard {
           ? `فيه ${unemployed} عاطل — مكان عمل واقف صيانة، ادفعها.`
           : `فيه ${unemployed} عاطل — افتح شغل جديد.`
         : sick > 0
-          ? treatingClinic
+          ? overflowStoppedClinic
+            ? `فيه ${sick} مريض — فوق طاقة العيادة، ادفع صيانة الواقفة.`
+            : overflowDoctorlessClinic
+              ? `فيه ${sick} مريض — فوق الطاقة، عيادة بلا طبيب.`
+              : clinicOverflow
+                ? `فيه ${sick} مريض — فوق طاقة العيادة، ابنِ عيادة تانية.`
+          : treatingClinic
             ? `فيه ${sick} مريض — تابع العيادة.`
             : doctorlessClinic
               ? `فيه ${sick} مريض — العيادة بلا طبيب، شغّل طبيبًا.`
