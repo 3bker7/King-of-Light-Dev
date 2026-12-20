@@ -5601,3 +5601,15 @@ boot stamp V3.1482; manifest 426 files digest 8fe2670c,
 candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1483 close-project button words: the close-private-project
+button label in the inspector was one 12-word line on the
+player's face, against the law that full details never reach
+12 words. The label is now short and keeps the meaning:
+owner-requested close, goods at wholesale and wages first; no
+logic change. Guard v31483 1 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31482/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1483; manifest 426 files digest a37ec650,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

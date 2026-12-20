@@ -3200,8 +3200,7 @@ export function Inspector({
                             }
                             className="min-h-11 w-full py-1.5 rounded-lg bg-[#F3E2C0] border border-[#C9962E] text-xs font-extrabold text-[#6D4707]"
                           >
-                            إغلاق المشروع بطلب المالك — تُباع البضاعة بسعر
-                            الجملة وتُسدَّد الأجور أولاً
+                            إغلاق بطلب المالك — البضاعة بالجملة والأجور أولاً
                           </button>
                         )}
                       </div>

@@ -623,6 +623,7 @@ export const CURATED = [
   'tests/v31480-share-offer-no-buyer-line-test.ts',
   'tests/v31481-profile-error-lines-test.ts',
   'tests/v31482-invite-code-status-lines-test.ts',
+  'tests/v31483-close-project-button-words-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
