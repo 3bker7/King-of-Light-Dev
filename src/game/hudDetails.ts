@@ -332,14 +332,32 @@ export function satisfactionReasons(
       cubes, state.citizens ?? [], state.totalMonths
     );
     const score = Math.round((employed / employment.workingAge) * 100);
+    // V3.1366: a maintenance-stopped workplace employs nobody
+    // until its maintenance is paid, then it employs again —
+    // the advisor (V3.1303) and population panel (V3.1364)
+    // open it first instead of opening new work, so this
+    // reason names it the same way while anyone is jobless.
+    const stoppedWorkplace = employed < employment.workingAge
+      ? cubes.find(
+          (c) =>
+            c.owner === 'player' &&
+            c.degraded &&
+            [c.themeId, c.secondThemeId].some(
+              (t) => t && (THEMES[t]?.workers ?? 0) > 0
+            )
+        )
+      : undefined;
     reasons.push({
       id: 'employment',
       labelAr: 'الشغل',
       score,
       reasonAr: `${employed} من ${employment.workingAge} بالغ بيشتغلوا.`,
-      adviceAr:
-        'افتح مشاريع ومحلات، ووافق على استثمار المواطنين من المستشار.',
-      fix: { kind: 'advisor' },
+      adviceAr: stoppedWorkplace
+        ? 'فيه مكان عمل واقف صيانة — ادفعها عشان يشتغلوا.'
+        : 'افتح مشاريع ومحلات، ووافق على استثمار المواطنين من المستشار.',
+      fix: stoppedWorkplace
+        ? { kind: 'cube', cubeId: stoppedWorkplace.id }
+        : { kind: 'advisor' },
     });
   }
 

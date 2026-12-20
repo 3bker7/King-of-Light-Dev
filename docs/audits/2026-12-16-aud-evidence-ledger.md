@@ -4049,3 +4049,20 @@ ticks; honest-text, advisor-daily, v31363, v31364 green;
 build green boot stamp V3.1365; manifest 424 files digest
 868544b5, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1366 employment reason stopped workplace: the
+satisfaction employment reason advised opening new projects
+and routed to the advisor even when a maintenance-stopped
+workplace stood ready to employ people again once its
+maintenance is paid (advisor law V3.1303, population law
+V3.1364: a stopped workplace is opened first, not
+replaced). It now names it — «فيه مكان عمل واقف صيانة —
+ادفعها عشان يشتغلوا» routed to that workplace;
+absent/standing workplaces keep the new-projects advice.
+Guard v31366 5 defect FAIL before (stopped workplace, both
+slots, read open-new-projects and routed to advisor),
+16/16 after incl. 60 ticks; honest-text 36/36,
+advisor-daily 83/83, v31364, v31365 green; build green
+boot stamp V3.1366; manifest 424 files digest 7d017267,
+candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
