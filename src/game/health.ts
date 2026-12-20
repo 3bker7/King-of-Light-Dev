@@ -9,6 +9,7 @@ import {
   livingFactorForWorkers,
   meanNeedHistory7,
 } from './needs';
+import { monthsCountAr, patientsCountAr, pointsCountAr, timesCountAr, unitsCountAr } from './countNounAr';
 import { addCitizenMemory } from './personality';
 import { derivedClinicFee } from './pricing';
 import { makeSlotKey } from './production';
@@ -510,14 +511,14 @@ export function computeHealthView(
     score -= drag;
     factors.push({
       mag: drag,
-      text: `غذاؤه الأخير ضعيف (متوسط ${meanNeed} من 100) يخصم ${drag} نقطة`,
+      text: `غذاؤه الأخير ضعيف (متوسط ${meanNeed} من 100) يخصم ${pointsCountAr(drag)}`,
     });
   }
 
   if (age >= 60) {
     const drag = Math.min(20, age - 60 + 5);
     score -= drag;
-    factors.push({ mag: drag, text: `تقدّم سنّه (${age} عامًا) يخصم ${drag} نقطة` });
+    factors.push({ mag: drag, text: `تقدّم سنّه (${age} عامًا) يخصم ${pointsCountAr(drag)}` });
   } else if (age < 6) {
     score -= 5;
     factors.push({ mag: 5, text: `صغر سنّه (${age} أعوام) يخصم 5 نقطة` });
@@ -552,7 +553,7 @@ export function computeHealthView(
             : illness.stage === 2
               ? ' — حالته تتفاقم'
               : ''
-        } يخصم ${drag} نقطة`,
+        } يخصم ${pointsCountAr(drag)}`,
       });
     }
   }
@@ -826,8 +827,8 @@ export function getClinicPanelView(input: {
   if (hasClinic && staffed && !degraded && medicineMissing > 0 && treasuryGold !== null) {
     restockLineAr =
       restockShortfallGold !== null && restockShortfallGold > 0
-        ? `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب)\nهيتشري ${affordableUnits} وحدة بس — ناقص ${formatSilverAr(restockShortfallSilver ?? 0)}`
-        : `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب) — تتملي أول الشهر`;
+        ? `دواء ناقص ${unitsCountAr(medicineMissing)} (${restockCostGold} ذهب)\nهيتشري ${unitsCountAr(affordableUnits ?? 0)} بس — ناقص ${formatSilverAr(restockShortfallSilver ?? 0)}`
+        : `دواء ناقص ${unitsCountAr(medicineMissing)} (${restockCostGold} ذهب) — تتملي أول الشهر`;
   }
 
   let blockerAr: string | null = null;
@@ -875,15 +876,15 @@ export function getClinicPanelView(input: {
 export function clinicLastMonthLinesAr(view: ClinicPanelView): string[] {
   const lines: string[] = [];
   if (view.hasLastMonthRecord) {
-    lines.push(`اتعالج الشهر اللي فات: ${view.treatedLastMonth} مريضًا`);
+    lines.push(`اتعالج الشهر اللي فات: ${patientsCountAr(view.treatedLastMonth)}`);
     if (view.waitingLastMonth > 0) {
-      lines.push(`استنى من غير علاج: ${view.waitingLastMonth} مريضًا`);
+      lines.push(`استنى من غير علاج: ${patientsCountAr(view.waitingLastMonth)}`);
     }
   } else {
     lines.push('لسه مفيش شهر علاج مسجل للعيادة دي');
   }
-  lines.push(`محتاج دواء: ${view.kingdomNeedingMedicine} مريضًا`);
-  lines.push(`خفيف مش محتاج دواء: ${view.kingdomNoMedicineNeeded} مريضًا`);
+  lines.push(`محتاج دواء: ${patientsCountAr(view.kingdomNeedingMedicine)}`);
+  lines.push(`خفيف مش محتاج دواء: ${patientsCountAr(view.kingdomNoMedicineNeeded)}`);
   return lines;
 }
 
@@ -925,16 +926,13 @@ export function formatCitizenCardHealth(
       // V3.1073: one visual line each (احمد law, details under
       // 12 words) — joined, this ran to 21 words for work injury.
       illnessLineAr =
-        `مريض بـ${d.nameAr} منذ ${view.illness.monthsSick} ` +
-        `${view.illness.monthsSick === 1 ? 'شهر' : 'أشهر'}\n${d.symptomsAr}\n` +
+        `مريض بـ${d.nameAr} منذ ${monthsCountAr(view.illness.monthsSick)}\n${d.symptomsAr}\n` +
         `(${ILLNESS_ORIGIN_LABELS_AR[view.illness.origin]})`;
       treatmentLineAr =
         d.medicineUnits > 0
           ? view.illness.treatedMonths > 0
-            ? `اتعالج في العيادة ${view.illness.treatedMonths} ${
-                view.illness.treatedMonths === 1 ? 'مرة' : 'مرات'
-              } — دواؤه ${d.medicineUnits} وحدة\nوكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
-            : `محتاج علاج في العيادة: ${d.medicineUnits} وحدة دواء و\n${derivedClinicFee(d, prices)} ذهب في الشهر — لسه ما اتعالجش`
+            ? `اتعالج في العيادة ${timesCountAr(view.illness.treatedMonths)} — دواؤه ${unitsCountAr(d.medicineUnits)}\nوكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
+            : `محتاج علاج في العيادة: ${unitsCountAr(d.medicineUnits)} دواء و\n${derivedClinicFee(d, prices)} ذهب في الشهر — لسه ما اتعالجش`
           : cubes && !cubes.some(
                 (c) => c.owner === 'player' && !c.degraded &&
                   (c.themeId === 'clinic' || c.secondThemeId === 'clinic')
@@ -1130,7 +1128,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     ledgerItems.push({
       kind: 'materials',
       amount: -stats.restockCost,
-      labelAr: `استيراد أدوية للعيادات: ${stats.medicineRestocked} وحدة`,
+      labelAr: `استيراد أدوية للعيادات: ${unitsCountAr(stats.medicineRestocked)}`,
     });
   }
 
@@ -1291,7 +1289,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     ledgerItems.push({
       kind: 'shop',
       amount: stats.feesCollected,
-      labelAr: `رسوم علاج العيادات (${stats.treated} مريض)`,
+      labelAr: `رسوم علاج العيادات (${patientsCountAr(stats.treated)})`,
     });
   }
 

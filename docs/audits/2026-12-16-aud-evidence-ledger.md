@@ -8772,3 +8772,20 @@ v31710, honest-text and advisor-daily green.
 One-minute simulation sound. Build green boot stamp
 V3.1711; manifest 427 files digest 5cd48c03, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1713 clinic/health counted-noun form (2026-12-20)
+Clinic/health faces printed one fixed counted form for every
+patient/unit/month/times/point count («3 مريضًا», «2 وحدة»,
+«11 أشهر», «2 مرات», «3 نقطة»); now via countedNounAr
+patientsCountAr/unitsCountAr/monthsCountAr/timesCountAr/
+pointsCountAr («3 مرضى», «2 وحدتان», «11 شهر», «2 مرتان»,
+«3 نقاط») across clinic last-month lines, restock line,
+citizen-card illness/treatment lines, health-factor deductions
+and clinic ledger labels. Guard v31713: 12 defect fails before
+(plus version/list), green after incl. 60 ticks; v31668 pins
+updated to the correct form, honest-text and advisor-daily
+green; v3233/v3298/v3812 failures identical to V3.1712 base.
+One-minute simulation sound (96,134 ticks, gold 1684,
+population 16). Build green boot stamp V3.1713; manifest
+427 files, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

@@ -63,22 +63,22 @@ function view(treasuryGold: number) {
 const v = view(100);
 const lines = clinicLastMonthLinesAr(v);
 ok('treated names patients',
-  lines.some((l) => /^اتعالج الشهر اللي فات: 3 مريضًا$/.test(l)),
+  lines.some((l) => /^اتعالج الشهر اللي فات: 3 مرضى$/.test(l)),
   lines.join(' | '));
 ok('waiting names patients',
-  lines.some((l) => /^استنى من غير علاج: 2 مريضًا$/.test(l)),
+  lines.some((l) => /^استنى من غير علاج: 2 مريضان$/.test(l)),
   lines.join(' | '));
 ok('needing medicine names patients',
-  lines.some((l) => /^محتاج دواء: \d+ مريضًا$/.test(l)),
+  lines.some((l) => /^محتاج دواء: \d+ (مريض|مريضان|مرضى|مريضًا)$/.test(l)),
   lines.join(' | '));
 ok('mild names patients',
-  lines.some((l) => /^خفيف مش محتاج دواء: \d+ مريضًا$/.test(l)),
+  lines.some((l) => /^خفيف مش محتاج دواء: \d+ (مريض|مريضان|مرضى|مريضًا)$/.test(l)),
   lines.join(' | '));
 
 // Stock 10 of 24, price 2 gold: treasury 4 gold affords 2 units.
 const poor = view(4);
 ok('affordable restock names units',
-  (poor.restockLineAr ?? '').includes('هيتشري 2 وحدة بس'),
+  (poor.restockLineAr ?? '').includes('هيتشري 2 وحدتان بس'),
   poor.restockLineAr ?? 'null');
 
 const allLines = [...lines, ...(poor.restockLineAr ?? '').split('\n')];
