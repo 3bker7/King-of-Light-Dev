@@ -2544,6 +2544,8 @@ export function computeAdvisorBriefing(
         // V3.1372: a maintenance-stopped workplace is opened, not
         // replaced (first-step law V3.1303) — name it and focus it
         // instead of advising new projects beside one.
+        // V3.1376: with none to reopen, «ابنِ مشاريع» arms the
+        // shop build, the same jobs remedy the first step offers.
         const stoppedWorkplace = advisorStoppedWorkplaceCubeId(input.cubes);
         lines.push({
           severity: 'high',
@@ -2554,7 +2556,7 @@ export function computeAdvisorBriefing(
               : `البطالة تضرب المملكة: ${dist.unemployed} من ${totalCitizens} بلا عمل ولا مشروع`,
           action: stoppedWorkplace !== null
             ? { type: 'focus_cube', cubeId: stoppedWorkplace }
-            : { type: 'none' },
+            : { type: 'arm_theme', themeId: 'shop' },
         });
       } else if ((stats.theftsCaught ?? 0) > 0) {
         lines.push({

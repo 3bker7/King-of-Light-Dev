@@ -516,6 +516,7 @@ export const CURATED = [
   'tests/v31373-advisor-summaries-stopped-cemetery-test.ts',
   'tests/v31374-advisor-monthly-housing-queue-stopped-house-test.ts',
   'tests/v31375-advisor-monthly-clinic-action-test.ts',
+  'tests/v31376-advisor-monthly-jobs-action-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

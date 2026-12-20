@@ -4189,3 +4189,15 @@ ticks; honest-text 36/36, advisor-daily 83/83, v31361 and
 v31362 green; build green boot stamp V3.1375; manifest 424
 files digest ebcc34fe, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1376 advisor monthly jobs action: the monthly unemployment
+line said «ابنِ مشاريع» but carried no action, while the
+advisor first step arms a new shop for jobs (V3.1303). With no
+maintenance-stopped workplace to reopen, the line now arms the
+shop build, standing shop in either slot or none; a stopped
+workplace still names and focuses itself. Guard v31376 3 defect
+FAIL before (plus version/list), 14/14 after incl. 60 ticks;
+honest-text 36/36, advisor-daily 83/83, v31372 and v31375
+green; build green boot stamp V3.1376; manifest 424 files
+digest ec06caaa, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
