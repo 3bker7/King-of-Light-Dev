@@ -26,7 +26,7 @@ ok('advisor phone-sized', overlay.includes('h-14 w-11') &&
 // secondary buttons (restart / skip-all) yield the place.
 ok('waiting compacts card', overlay.includes('waiting ?') &&
   overlay.includes('tutorial-compact'));
-ok('waiting hides restart', /!waiting && !replay/.test(overlay));
+ok('waiting hides restart', /!waiting && !jitStepId && !replay/.test(overlay));
 ok('waiting hides skip-all', /!waiting && !jitStepId/.test(overlay));
 ok('waiting hint still named', overlay.includes('practiceHintAr'));
 // Card never wider than the phone, touch targets stay 44px.

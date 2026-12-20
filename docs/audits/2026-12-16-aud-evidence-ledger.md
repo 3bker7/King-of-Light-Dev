@@ -4770,3 +4770,15 @@ after incl. 60 ticks; v31415/v31418/honest-text/advisor-daily
 green (12/12 files); build green boot stamp V3.1419; manifest
 426 files digest 760d2971, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1420 tutorial just-in-time restart: a place's first-open step
+offered «إعادة المرحلة», and restart() rewrites the MAIN
+sequence index to the chapter start — pressing it during a
+just-in-time step silently erased main tutorial progress while
+the shown step did not change. Restart is now main-sequence
+only, like skip-all. Guard v31420 1 defect FAIL before (plus
+version/list), 9/9 after incl. 60 ticks; v31419 pin updated,
+v31415/v31416/v31418/honest-text/advisor-daily green; build
+green boot stamp V3.1420; manifest 426 files digest 18e05de3,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

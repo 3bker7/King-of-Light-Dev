@@ -211,7 +211,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
               {replay ? 'إغلاق' : 'تخطي'}
             </button>
-            {!waiting && !replay && (
+            {!waiting && !jitStepId && !replay && (
             <button type="button" onClick={restart}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
               إعادة المرحلة
