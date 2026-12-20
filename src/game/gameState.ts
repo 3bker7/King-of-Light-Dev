@@ -1914,6 +1914,20 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
           (id): id is string => typeof id === 'string' &&
             !!tutorialStepById(id)))]
       : [],
+    // V3.1450: paid advisor restored, cleaned at the trust
+    // boundary — a real boolean and a paid month never in the
+    // future, so a reload keeps the help already paid for and
+    // a forged save invents no free months.
+    advisorHelp:
+      saved.advisorHelp &&
+      typeof saved.advisorHelp.enabled === 'boolean' &&
+      Number.isFinite(saved.advisorHelp.paidMonth)
+        ? {
+            enabled: saved.advisorHelp.enabled,
+            paidMonth: Math.max(-1, Math.min(totalMonths,
+              Math.floor(saved.advisorHelp.paidMonth))),
+          }
+        : undefined,
     openGoals: sanitizeOpenGoalsOnHydrate(saved.openGoals),
     // V3.281: recorded diamond balance, cleaned at the trust
     // boundary — absent on legacy saves = zero, forged = zero/capped.

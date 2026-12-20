@@ -3214,6 +3214,10 @@ export interface GameState {
   /** V3.1415 tutorial steps whose light gold grant was claimed
    *  by the player's press; restart/reload never re-grants. */
   tutorialClaimed?: string[];
+  /** V3.1247 paid smart advisor: 5 gold/month, stoppable.
+   *  V3.1450: persisted, so a reload never re-charges the
+   *  month already paid. */
+  advisorHelp?: { enabled: boolean; paidMonth: number };
   /** Epoch ms at which a promo-granted PRO lapses; absent = no promo PRO. */
   promoProExpiresAt?: number | null;
   /** Permanent grant-delivered PRO (no lapse). Distinct from absent:

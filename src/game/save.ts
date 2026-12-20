@@ -356,6 +356,10 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     // only once claimed, so an unclaimed save stays identical.
     ...(state.tutorialClaimed && state.tutorialClaimed.length > 0
       ? { tutorialClaimed: state.tutorialClaimed } : {}),
+    // V3.1450: the paid advisor crosses the reload — written
+    // only once touched, so an untouched save stays identical
+    // and the same month's salary is never charged twice.
+    ...(state.advisorHelp ? { advisorHelp: state.advisorHelp } : {}),
     minimumWageGold: state.minimumWageGold,
     worldDemand: state.worldDemand,
     wageIndex: state.wageIndex,

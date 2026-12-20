@@ -5154,3 +5154,19 @@ identical pre-existing in V3.1448); build green boot
 stamp V3.1449; manifest 426 files digest 0353419b,
 candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1450 paid advisor survives reload: advisorHelp lived
+only in memory — serializeGameState never wrote it and
+hydrate never restored it, so after every reload the help
+already paid 5 gold for this month was off and turning it
+back on charged the same month again (proven: gold
+1669 -> 1664 on re-enable after serialize+hydrate). Help
+now serializes once touched (untouched save identical) and
+hydrates cleaned — real boolean, paid month clamped to
+now, junk dropped; stopped stays stopped. Guard v31450
+5 defect FAIL before (plus version/list), 12/12 after
+incl. 60 ticks; v31449/v31448/honest-text/advisor-daily
+green; build green boot stamp V3.1450; manifest 426
+files digest 5e8e06d6, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public.
+AUD 0/24.
