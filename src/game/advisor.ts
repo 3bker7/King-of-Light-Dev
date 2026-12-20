@@ -2393,13 +2393,20 @@ export function computeAdvisorBriefing(
 
   // 5. housing queue >= 5 -> medium
   if (housingQueue.length >= 5) {
+    // V3.1374: same stopped-house law as the daily queue line
+    // (V3.1371) — a maintenance-stopped house is opened, not
+    // replaced, while families queue.
+    const stoppedHouse = advisorHouseState(input.cubes).idleCubeId;
     lines.push({
       severity: 'medium',
-      textAr:
-        housingQueue.length >= 15
+      textAr: stoppedHouse !== null
+        ? `طابور الإسكان ${housingQueue.length} أسرة — بيت واقف صيانة، ادفعها.`
+        : housingQueue.length >= 15
           ? `أسر بلا بيوت: ${housingQueue.length} تنتظر منذ شهور، بلا معاد مضمون`
           : `طابور الإسكان وصل ${housingQueue.length} أسرة، ومفيش معاد مضمون للسكن`,
-      action: { type: 'arm_theme', themeId: 'house' },
+      action: stoppedHouse !== null
+        ? { type: 'focus_cube', cubeId: stoppedHouse }
+        : { type: 'arm_theme', themeId: 'house' },
     });
   }
 

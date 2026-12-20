@@ -4165,3 +4165,15 @@ honest-text 36/36, advisor-daily 83/83, v31300, v31306 and
 v31372 green; build green boot stamp V3.1373; manifest 424
 files digest 9f25f9c6, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1374 advisor monthly housing queue stopped house: the daily
+housing-queue line names a maintenance-stopped house (V3.1371),
+but the monthly housing-queue line still armed a new house
+beside one. It now names it — «بيت واقف صيانة، ادفعها» — and
+focuses it, in either slot; no house keeps the queue line and
+build action, a standing house stays quiet. Guard v31374 4
+defect FAIL before (plus version/list), 12/12 after incl. 60
+ticks; honest-text, advisor-daily, v31371 and v31373 green;
+build green boot stamp V3.1374; manifest 424 files digest
+0ad9b7b0, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
