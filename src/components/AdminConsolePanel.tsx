@@ -22,6 +22,7 @@ import {
   type PromoCode,
 } from '../game/adminConsole';
 import { TESTING_FREE, THEME_PACKAGES, type PackageId } from '../game/themePackages';
+import { diamondsCountAr } from '../game/countNounAr';
 
 export interface AdminMessage {
   kind: 'success' | 'error' | 'warning';
@@ -709,7 +710,7 @@ export function AdminConsolePanel(props: Props) {
                 <section key={id} className={cardCls}>
                   <h3 className="mt-0 font-extrabold">{THEME_PACKAGES[id].nameAr}</h3>
                   <p className="text-sm text-stone-400">
-                    السعر المضبوط: {resolveSkinPriceDiamonds(pricing, id)} ماسة
+                    السعر المضبوط: {diamondsCountAr(resolveSkinPriceDiamonds(pricing, id))}
                     {pricing.skinPricesDiamonds[id] !== undefined ? ' (سعر مضبوط من الإدارة)' : ' (السعر الأساسي)'}
                     {TESTING_FREE ? ' — لا يُخصم حاليًا (تجربة مجانية)' : ''}
                   </p>

@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { Check, Eye, Gem, X } from 'lucide-react';
 import type { GameState } from '../game/types';
 import { STRINGS } from '../game/strings';
+import { diamondsCountAr } from '../game/countNounAr';
 import {
   DESIGN_TIER_LABELS_AR,
   GROUND_SKIN_NAMES_AR,
@@ -358,7 +359,7 @@ export function DesignsStoreOverlay({
                             : TESTING_FREE
                               ? getPackagePriceLabelAr(pkg)
                               : pricingConfig?.skinPricesDiamonds[pkg.id] !== undefined
-                                ? `${resolveSkinPriceDiamonds(pricingConfig, pkg.id)} ماسة — سعر الإدارة`
+                                ? `${diamondsCountAr(resolveSkinPriceDiamonds(pricingConfig, pkg.id))} — سعر الإدارة`
                                 : getPackagePriceLabelAr(pkg)}
                         </span>
                       </span>

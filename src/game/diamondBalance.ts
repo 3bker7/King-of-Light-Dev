@@ -15,6 +15,7 @@
 // This view is the one player-facing derivation of those facts; the
 // diamond store card reads it instead of restating fragments.
 import { cleanDiamondCredit } from './cleanAmounts';
+import { diamondsCountAr } from './countNounAr';
 import { TESTING_FREE } from './themePackages';
 
 export interface DiamondBalanceView {
@@ -32,7 +33,7 @@ export function diamondBalanceView(rawBalance: unknown): DiamondBalanceView {
   // V3.1278 owner: too much talk. Quick summary only; reward
   // amounts live in goals, referral details in Settings.
   const linesAr = [
-    balance > 0 ? `عندك ${balance} ماسة.` : 'عندك صفر ماسة.',
+    balance > 0 ? `عندك ${diamondsCountAr(balance)}.` : 'عندك صفر ماسة.',
     'الماس جائزة بس، مفيش صرف دلوقتي.',
     'بييجي من جوائز نادرة ومنح عند الاستلام.',
     'بيتضاف بضغط «استلم الجائزة» بس.',

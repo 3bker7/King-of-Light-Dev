@@ -18,6 +18,7 @@
 // it never invents a wallet field in GameState.
 
 import { appendGoldLedgerEntry } from './goldLedger';
+import { diamondsCountAr } from './countNounAr';
 import { THEME_PACKAGES } from './themePackages';
 import type { PackageId } from './themePackages';
 import type { LedgerEntry, ResourceKey } from './types';
@@ -578,7 +579,7 @@ export function rewardLabelAr(reward: GrantReward): string {
   switch (reward.kind) {
     case 'referral': return `${reward.diamonds ?? 0} ماس + ${reward.goldFlat ? `${reward.goldFlat} ذهب + ` : ''}${reward.goldPerCitizen ?? 0} ذهب لكل مواطن${reward.packageId ? ' + سكن الفراعنة' : ''}`;
     case 'gold': return `${reward.gold ?? 0} ذهب`;
-    case 'diamonds': return `${reward.diamonds ?? 0} ماسة`;
+    case 'diamonds': return diamondsCountAr(reward.diamonds ?? 0);
     case 'resources': {
       const parts = Object.entries(reward.resources ?? {})
         .filter(([, v]) => (v ?? 0) > 0)

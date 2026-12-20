@@ -1001,3 +1001,11 @@ export const MOSQUE_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 مساجد» / «11 مسجدًا» — mosque count. */
 export const mosquesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, MOSQUE_COUNT_FORMS_AR)}`;
+
+export const DIAMOND_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ماسة', two: 'ماستان', few: 'ماسات', many: 'ماسةً',
+};
+
+/** «3 ماسات» / «11 ماسةً» — diamond count. */
+export const diamondsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, DIAMOND_COUNT_FORMS_AR)}`;

@@ -901,6 +901,7 @@ export const CURATED = [
   'tests/v31758-tax-mood-points-counted-noun-test.ts',
   'tests/v31759-mosque-counted-noun-test.ts',
   'tests/v31760-advisor-clothing-outfit-count-test.ts',
+  'tests/v31761-diamond-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

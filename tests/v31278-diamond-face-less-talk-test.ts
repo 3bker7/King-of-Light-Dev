@@ -24,7 +24,7 @@ const view = diamondBalanceView(5);
 const text = view.linesAr.join(' ');
 ok('diamond face is a quick summary, at most 8 lines',
   view.linesAr.length <= 8, `${view.linesAr.length} lines`);
-ok('balance declared', text.includes('عندك 5 ماسة.'), text);
+ok('balance declared', text.includes('عندك 5 ماسات.'), text);
 ok('reward only, no spend now',
   text.includes('الماس جائزة بس') && text.includes('مفيش صرف'));
 ok('claim by press only', text.includes('استلم الجائزة'));

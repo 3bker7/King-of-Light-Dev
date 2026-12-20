@@ -24,7 +24,7 @@ ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.313 (${GAME_VERSION})`);
 const zero = diamondBalanceView(undefined);
 ok(zero.balance === 0 && zero.linesAr[0].includes('صفر ماسة'), 'zero balance shown, not hidden');
 const seven = diamondBalanceView(7);
-ok(seven.balance === 7 && seven.linesAr[0].includes('عندك 7 ماسة'), 'recorded balance shown');
+ok(seven.balance === 7 && seven.linesAr[0].includes('عندك 7 ماسات'), 'recorded balance shown');
 for (const forged of [-3, 2.5, '9', Number.NaN, Number.POSITIVE_INFINITY]) {
   ok(diamondBalanceView(forged).balance === 0, `forged ${String(forged)} cleans to zero`);
 }

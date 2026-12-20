@@ -16,6 +16,7 @@
 // (every covered building + the ground), never from single pieces.
 
 import { STRINGS } from './strings';
+import { diamondsCountAr } from './countNounAr';
 import type { ThemeId } from './types';
 
 export type PackageId = 'base' | 'pharaonic';
@@ -313,7 +314,7 @@ export const DESIGN_TIER_LABELS_AR: Record<DesignTier, string> = {
 /** Truthful price label: never shows a Diamond price while testing is free. */
 export function getPackagePriceLabelAr(pkg: ThemePackage): string {
   if (TESTING_FREE) return FREE_DURING_TESTING_LABEL_AR;
-  return pkg.priceDiamonds > 0 ? `${pkg.priceDiamonds} ماسة` : 'مجاني';
+  return pkg.priceDiamonds > 0 ? diamondsCountAr(pkg.priceDiamonds) : 'مجاني';
 }
 
 /**

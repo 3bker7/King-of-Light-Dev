@@ -9414,3 +9414,15 @@ simulation sound (93,437 ticks, gold 1573, population 16).
 Build green boot stamp V3.1760; manifest 427 files digest
 b8772d7a, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1761 diamond counted noun: diamond balance, package price,
+designs-store admin price, admin reward label and admin price
+printed a fixed counted noun («عندك 3 ماسة»); now
+diamondsCountAr («2 ماستان», «3 ماسات», «11 ماسةً»).
+Guard v31761 fail-before (15 defect fails + version/list)
+then green incl. 60 ticks; v31760, v31278/v3310 (pins
+updated), honest-text, advisor-daily green (6/6). One-minute
+simulation sound (93,252 ticks, gold 1574, population 16).
+Build green boot stamp V3.1761; manifest 427 files digest
+c0dc5558, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
