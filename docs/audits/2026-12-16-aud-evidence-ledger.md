@@ -9254,3 +9254,17 @@ failures identical to base. One-minute simulation sound
 boot stamp V3.1748; manifest 427 files digest 90ec34c0,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1749 world-demand counted nouns: neighbour face
+printed a fixed counted noun («سكانها 103 مواطنًا»,
+«صدّرنا 3 وحدة», «واستوردنا 2 وحدة»); now
+citizens/units CountAr («103 مواطنين», «215 مواطنًا»,
+«3 وحدات», «2 وحدتان»). Guard v31749 fail-before
+(5 defect fails + version/list) then green incl.
+60 ticks; v31748, honest-text, advisor-daily,
+v31680, v31557 green (14/15); v3810 9/12 identical
+to V3.1748 base. One-minute simulation sound
+(94,208 ticks, gold 1329, population 17). Build
+green boot stamp V3.1749; manifest 427 files digest
+d8d739f8, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

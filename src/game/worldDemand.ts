@@ -43,6 +43,7 @@
  */
 import { BASE_BUY_PRICES, TRADED_RESOURCES } from './constants';
 import { getSellPrice } from './economy';
+import { citizensCountAr, unitsCountAr } from './countNounAr';
 import { formatSilverAr, roundToCopperStep } from './silver';
 import type {
   PriceMap,
@@ -151,7 +152,7 @@ function genesisKingdoms(): WorldDemandKingdom[] {
  *  2026-12-17, details in full under 12 words). The bourse panel
  *  joined all three kingdoms into one 19-word line. */
 export function neighbourKingdomLineAr(k: WorldDemandKingdom): string {
-  return `${k.nameAr}: ${k.specialtyAr}، سكانها ${k.population} مواطنًا`;
+  return `${k.nameAr}: ${k.specialtyAr}، سكانها ${citizensCountAr(k.population)}`;
 }
 
 /** V3.810: the month's neighbour trade as short visual lines —
@@ -242,10 +243,10 @@ export function sanitizeWorldDemandState(raw: unknown): WorldDemandState {
   if (longLine) {
     const lines = ['آخر تجارة مع المجاورة:'];
     if (lastExportUnits > 0) {
-      lines.push(`صدّرنا ${lastExportUnits} وحدة بـ${formatSilverAr(lastExportSilver)}.`);
+      lines.push(`صدّرنا ${unitsCountAr(lastExportUnits)} بـ${formatSilverAr(lastExportSilver)}.`);
     }
     if (lastImportUnits > 0) {
-      lines.push(`واستوردنا ${lastImportUnits} وحدة بـ${formatSilverAr(lastImportSilver)}.`);
+      lines.push(`واستوردنا ${unitsCountAr(lastImportUnits)} بـ${formatSilverAr(lastImportSilver)}.`);
     }
     lastTradeAr = lines.length > 1 ? lines.join('\n') : genesis.lastTradeAr;
   }
