@@ -8085,3 +8085,21 @@ V3.1667 base. One-minute simulation sound (92,283 ticks, gold
 1692, population 16). Build green boot stamp V3.1668; manifest
 426 files digest 8b49c9a2, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1669 visit count units named (2026-12-20)
+Visit published counts printed bare with no unit: published
+population, shown people and published/positioned building
+counts all ended in naked numbers, while the notices beside
+them name «مواطنًا» / «مبنى» / «أنواع أخرى»; the visit
+performance cap, published-clothes count and unplaced
+population line were bare too. All now name «مواطنًا» / «مبنى»,
+every line under 12 words. Display only, no visit logic or
+frozen-economy number changed. Guard v31669 9 defect FAIL
+before (plus version/list), green after incl. 60 ticks
+(13/13); v31668, honest-text, advisor-daily, v3937 green
+(12/12 files); v3325/v3802 pin wording updated, their two
+failures each identical to the V3.1668 base. One-minute
+simulation sound (94,654 ticks, gold 1688, population 16).
+Build green boot stamp V3.1669; manifest 426 files digest
+6dce0621, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

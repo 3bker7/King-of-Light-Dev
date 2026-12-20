@@ -855,18 +855,18 @@ export function visitTruth(
   }
   if (population > 0 && displayedPeople === 0) {
     noticesAr.push(
-      `السكان ${population}`,
+      `السكان ${population} مواطنًا`,
       'لا أرض أو مبانٍ منشورة المواضع لوضعهم',
       'فلا يُرسمون في أماكن مخترعة',
     );
   } else if (population > displayedPeople) {
     noticesAr.push(
       `يظهر ${displayedPeople} من ${population} مواطنًا`,
-      `لحد أداء الزيارة (${MAX_PUBLISHED_APPEARANCES})`,
+      `لحد أداء الزيارة (${MAX_PUBLISHED_APPEARANCES} مواطنًا)`,
       'الباقي لا يُمثَّل بصمت',
     );
   } else if (population > 0) {
-    noticesAr.push(`يظهر كل السكان المنشور عددهم (${population})`);
+    noticesAr.push(`يظهر كل السكان المنشور عددهم (${population} مواطنًا)`);
   }
   if (!appearances) {
     noticesAr.push(
@@ -882,7 +882,7 @@ export function visitTruth(
       );
     } else if (displayedPeople > publishedAppearances) {
       noticesAr.push(
-        `اللبس الحقيقي منشور لـ${publishedAppearances} فقط`,
+        `اللبس الحقيقي منشور لـ${publishedAppearances} مواطنًا فقط`,
         'باقي الظاهرين بلبس محايد معلن',
       );
     } else if (publishedAppearances > 0) {
@@ -958,16 +958,16 @@ export function visitKingdomPublishedSimulationView(
   // (احمد law 2026-12-17); counts/honesty unchanged.
   linesAr.push(
     `المملكة: ${name || 'غير معروف الاسم'}`,
-    `سكانها المنشور عددهم ${truth.population}`,
-    `والظاهر منهم في الزيارة ${truth.displayedPeople}`,
+    `سكانها المنشور عددهم ${truth.population} مواطنًا`,
+    `والظاهر منهم في الزيارة ${truth.displayedPeople} مواطنًا`,
   );
   if (truth.publishedBuildingTotal !== null) {
     linesAr.push(
-      `مبانيها المنشورة ${truth.publishedBuildingTotal}`,
-      `منها ${truth.positionedBuildings} بمواقع أصلية منشورة`,
+      `مبانيها المنشورة ${truth.publishedBuildingTotal} مبنى`,
+      `منها ${truth.positionedBuildings} مبنى بمواقع أصلية منشورة`,
     );
   } else {
-    linesAr.push(`مبانيها بمواقع منشورة ${truth.positionedBuildings}`);
+    linesAr.push(`مبانيها بمواقع منشورة ${truth.positionedBuildings} مبنى`);
   }
   linesAr.push(...truth.noticesAr);
   if (opts?.presenceLabelAr) {

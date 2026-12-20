@@ -45,8 +45,8 @@ const view = visitKingdomPublishedSimulationView(shape, {
 });
 const text = view.linesAr.join(' · ');
 ok(view.titleAr === 'الزيارة — مملكة ومنشور ومحاكاة', 'visit title names kingdom/published/simulation');
-ok(text.includes('مملكة الاختبار') && text.includes('سكانها المنشور عددهم 40') &&
-  text.includes(`والظاهر منهم في الزيارة ${MAX_PUBLISHED_APPEARANCES}`),
+ok(text.includes('مملكة الاختبار') && text.includes('سكانها المنشور عددهم 40 مواطنًا') &&
+  text.includes(`والظاهر منهم في الزيارة ${MAX_PUBLISHED_APPEARANCES} مواطنًا`),
   'kingdom line shows published population and the capped shown count', text);
 ok(view.truth.displayedPeople === MAX_PUBLISHED_APPEARANCES &&
   view.truth.movement === 'inferred',

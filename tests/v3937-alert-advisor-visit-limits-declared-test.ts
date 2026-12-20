@@ -125,7 +125,7 @@ const visit = visitKingdomPublishedSimulationView(visitShape, {
 });
 const visitText = visit.linesAr.join('\n');
 check('visit face declares performance cap',
-  visitText.includes('لحد أداء الزيارة (28)'));
+  visitText.includes('لحد أداء الزيارة (28 مواطنًا)'));
 check('visit face declares movement is visit simulation',
   visitText.includes('حركة السكان للعرض في الزيارة') &&
   visitText.includes('وليست أماكنهم الحية عند صاحبهم'));
