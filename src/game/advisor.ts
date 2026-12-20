@@ -201,6 +201,22 @@ export function advisorHasWorkingWell(cubes: readonly Cube[]): boolean {
   );
 }
 
+/** V3.1380: the palace card shows the upkeep forecast, so an
+ *  upkeep warning takes the player there (either half); with
+ *  no palace standing, the kingdom card is the honest place. */
+export function advisorPalaceAction(
+  cubes: readonly Cube[]
+): AdvisorAction {
+  const palace = cubes.find(
+    (c) =>
+      c.owner === 'player' &&
+      (c.themeId === 'palace' || c.secondThemeId === 'palace')
+  );
+  return palace
+    ? { type: 'focus_cube', cubeId: palace.id }
+    : { type: 'open_kingdom' };
+}
+
 /** V3.1298: a stopped well is opened, not replaced — same law
  *  as the food source and clinic steps. */
 export function advisorWellState(
@@ -2521,7 +2537,9 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: 'high',
         textAr: `صيانة قادمة ${crownUpkeep} ذهب؛ المتاح ${Math.round(available * 100) / 100}.`,
-        action: { type: 'none' },
+        // V3.1380: high warning, same palace place that shows
+        // the upkeep forecast — never buttonless.
+        action: advisorPalaceAction(input.cubes),
       });
     } else if (
       typeof stats.upkeepDue === 'number' &&
@@ -2531,7 +2549,7 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: 'medium',
         textAr: `صيانة الشهر الماضي ناقصة: دُفع ${stats.upkeepPaid} من ${stats.upkeepDue}.`,
-        action: { type: 'none' },
+        action: advisorPalaceAction(input.cubes),
       });
     }
 
@@ -3799,7 +3817,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       guidance.push({
         severity: 'high',
         textAr: `صيانة قادمة ${crownUpkeep} ذهب؛ المتاح ${Math.round(available * 100) / 100}.`,
-        action: { type: 'none' },
+        // V3.1380: same palace remedy as the monthly line.
+        action: advisorPalaceAction(input.cubes),
       });
     }
   }

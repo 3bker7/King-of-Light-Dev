@@ -4237,3 +4237,16 @@ after incl. 60 ticks; honest-text, advisor-daily, v31375,
 v31376, v31377 and v31378 green; build green boot stamp
 V3.1379; manifest 424 files digest 1eb597cc, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1380 advisor upkeep action: the monthly and daily upkeep
+lines warned high/medium with no action, while the palace
+card itself shows the upkeep forecast. Upcoming upkeep
+beyond everything available and last month's short-paid
+upkeep now focus the palace in either half, falling back to
+the kingdom card with no palace standing; affordable upkeep
+stays quiet. Guard v31380 5 defect FAIL before (plus
+version/list), green after incl. 60 ticks; honest-text,
+advisor-daily, v31375, v31376, v31377, v31378 and v31379
+green; build green boot stamp V3.1380; manifest 424 files
+digest d1ec8107, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
