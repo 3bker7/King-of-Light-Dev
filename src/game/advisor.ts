@@ -2629,8 +2629,8 @@ export function computeAdvisorBriefing(
             // V3.1514: treasury named with its silver wallet, like
             // sibling lines — whole gold alone hid 99 silver.
             istisna.status === 'ready'
-              ? `خزينتك ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)}؛\nاستصناع حتى ${capacity} ذهب بربح ${marginPct}٪.`
-              : `خزينتك ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)}؛\nفعّل استصناعًا حتى ${capacity} ذهب بربح ${marginPct}٪.`,
+              ? `خزينتك ${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))}؛\nاستصناع حتى ${capacity} ذهب بربح ${marginPct}٪.`
+              : `خزينتك ${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))}؛\nفعّل استصناعًا حتى ${capacity} ذهب بربح ${marginPct}٪.`,
           action: { type: 'open_bank' },
         });
       }
@@ -2805,8 +2805,8 @@ export function computeAdvisorBriefing(
       severity: 'positive',
       textAr:
         input.gold > 8000
-          ? `خزينتك ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)} — استثمرها قبل الغلاء.`
-          : `الخزينة ممتلئة (${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)}) سعر الأرض بالمسافة، مش بالوقت`,
+          ? `خزينتك ${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))} — استثمرها قبل الغلاء.`
+          : `الخزينة ممتلئة (${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))}) سعر الأرض بالمسافة، مش بالوقت`,
       action: { type: 'none' },
     });
   }
@@ -2877,8 +2877,9 @@ export function computeAdvisorBriefing(
       input.population,
       input.totalMonths
     );
-    const available = input.gold + (input.treasurySilver ?? 0) / 100 +
-      (input.palaceGold ?? 0) + (input.palaceSilver ?? 0) / 100;
+    // V3.1623: exact wallets — raw silver invented/hid gold.
+    const available = treasuryExactGold(input.gold, input.treasurySilver) +
+      treasuryExactGold(input.palaceGold ?? 0, input.palaceSilver);
     const stats = input.lastMonthStats;
     if (crownUpkeep > available) {
       lines.push({
@@ -3759,13 +3760,13 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     // move and gets its line, named in gold and silver. Old
     // snapshots without silver keep the whole-gold truth only.
     if (typeof snap.treasurySilver === 'number') {
-      const nowSilver =
-        Math.floor(input.gold) * 100 + (input.treasurySilver ?? 0);
+      const nowSilver = Math.floor(input.gold) * 100 +
+        treasuryExactGold(0, input.treasurySilver) * 100;
       const deltaSilver = nowSilver - (snap.gold * 100 + snap.treasurySilver);
       if (deltaSilver !== 0) {
         events.push({
           severity: 'info',
-          textAr: `الخزينة: ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)} (${formatAdvisorBriefGoldAr(deltaSilver / 100)} عن أمس)`,
+          textAr: `الخزينة: ${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))} (${formatAdvisorBriefGoldAr(deltaSilver / 100)} عن أمس)`,
           action: { type: 'none' },
         });
       }
@@ -3774,7 +3775,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       if (goldDelta !== 0) {
         events.push({
           severity: 'info',
-          textAr: `الخزينة: ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)} (${signed(goldDelta)} عن أمس)`,
+          textAr: `الخزينة: ${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))} (${signed(goldDelta)} عن أمس)`,
           action: { type: 'none' },
         });
       }
@@ -4315,8 +4316,9 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       input.population,
       input.totalMonths
     );
-    const available = input.gold + (input.treasurySilver ?? 0) / 100 +
-      input.palaceGold + (input.palaceSilver ?? 0) / 100;
+    // V3.1623: exact wallets — raw silver invented/hid gold.
+    const available = treasuryExactGold(input.gold, input.treasurySilver) +
+      treasuryExactGold(input.palaceGold, input.palaceSilver);
     if (crownUpkeep > available) {
       guidance.push({
         severity: 'high',
@@ -4329,7 +4331,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.gold > 3000 && !activeLoan) {
     guidance.push({
       severity: 'positive',
-      textAr: `الخزينة ممتلئة (${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)}) سعر الأرض بالمسافة، مش بالوقت`,
+      textAr: `الخزينة ممتلئة (${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))}) سعر الأرض بالمسافة، مش بالوقت`,
       action: { type: 'none' },
     });
   }

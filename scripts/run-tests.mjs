@@ -763,6 +763,7 @@ export const CURATED = [
   'tests/v31620-bankview-palace-bank-silver-test.ts',
   'tests/v31621-palace-silver-faces-test.ts',
   'tests/v31622-away-shop-silver-test.ts',
+  'tests/v31623-advisor-treasury-exact-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
