@@ -563,3 +563,26 @@ export function acceptShareOffer(
     },
   };
 }
+
+/** V3.1480: why a share offer has no eligible buyer, named on the
+ *  offer card instead of a silent disabled accept button. The pool
+ *  is adult partners inside the shuf'a window, otherwise every
+ *  adult except the seller. Null when someone can actually pay. */
+export function shareOfferNoBuyerLineAr(input: {
+  inShufa: boolean;
+  priceSilver: number;
+  adultCount: number;
+  richestPurseSilver: number;
+}): string | null {
+  const price = Math.max(0, Math.floor(input.priceSilver) || 0);
+  const richest = Math.max(0, Math.floor(input.richestPurseSilver) || 0);
+  if (input.adultCount > 0 && richest >= price) return null;
+  if (input.adultCount <= 0) {
+    return input.inShufa
+      ? 'مفيش شريك بالغ غير البائع دلوقتي'
+      : 'مفيش بالغ غير البائع يشتري دلوقتي';
+  }
+  return input.inShufa
+    ? `أغنى شريك معاه ${richest} والثمن ${price} فضة`
+    : `أغنى بالغ معاه ${richest} والثمن ${price} فضة`;
+}

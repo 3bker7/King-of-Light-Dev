@@ -5562,3 +5562,18 @@ v31478/v31477/v31476/honest-text/advisor-daily/v3486 green
 (7/7 files); build green boot stamp V3.1479; manifest 426
 files digest e94c7db6, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1480 share-offer no-buyer line: a share offer with no
+eligible buyer showed only «لا مشترٍ مؤهل الآن» in the buyer
+select and a disabled accept button, with no reason — the
+player could not tell whether no adult partner exists in the
+shuf'a window or every purse is below the declared price. The
+offer card now names the real blocker, with the richest
+relevant purse against the price, under 12 words; silent when
+a buyer can pay. Guard v31480 2 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31479/honest-text/advisor-daily green (12/15 files;
+v31095/v3778/v3819 failures identical on base V3.1479); build
+green boot stamp V3.1480; manifest 426 files digest 56381513,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

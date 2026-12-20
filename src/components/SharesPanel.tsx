@@ -15,7 +15,7 @@
  */
 import { useMemo, useState } from 'react';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
-import { cubeHasResidenceRight, INHERITANCE_ADULT_AGE } from '../game/assetShares';
+import { cubeHasResidenceRight, INHERITANCE_ADULT_AGE, shareOfferNoBuyerLineAr } from '../game/assetShares';
 import { ageYears } from '../game/citizens';
 import { STRINGS } from '../game/strings';
 import type { GameState } from '../game/types';
@@ -228,6 +228,21 @@ export function SharesPanel({
                     إلغاء العرض
                   </button>
                 </div>
+                {eligibleBuyers.length === 0 && (() => {
+                  const pool = state.citizens.filter((c) =>
+                    c.id !== offer.sellerId && isAdult(c.id) &&
+                    (!inShufa || (record?.shares.some((s) => s.citizenId === c.id) ?? false)));
+                  const noBuyerLine = shareOfferNoBuyerLineAr({
+                    inShufa,
+                    priceSilver: offer.priceSilver,
+                    adultCount: pool.length,
+                    richestPurseSilver: pool.reduce(
+                      (max, c) => Math.max(max, purseSilver(c.id)), 0),
+                  });
+                  return noBuyerLine ? (
+                    <div className="text-[#8E2A1F] tabular-nums-latin">{noBuyerLine}</div>
+                  ) : null;
+                })()}
               </div>
             );
           })}
