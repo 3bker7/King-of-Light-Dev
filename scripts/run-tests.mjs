@@ -924,6 +924,7 @@ export const CURATED = [
   'tests/v31781-away-arrears-exact-money-test.ts',
   'tests/v31782-visa-applicant-exact-wealth-test.ts',
   'tests/v31783-goal-reward-gold-amount-test.ts',
+  'tests/v31784-clinic-shop-patient-counts-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

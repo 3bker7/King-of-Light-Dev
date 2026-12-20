@@ -46,8 +46,8 @@ const clinicSegs = segments(clinic.linesAr);
 check(clinicSegs.every((s) => words(s) < 12),
   'every clinic visual line under 12 words',
   clinicSegs.filter((s) => words(s) >= 12).join(' | '));
-check(clinicSegs.some((s) => s.includes('اتعالج هنا 3')) &&
-  clinicSegs.some((s) => s.includes('واستنى 2 من غير علاج')),
+check(clinicSegs.some((s) => s.includes('اتعالج هنا: 3 مرضى')) &&
+  clinicSegs.some((s) => s.includes('استنى من غير علاج: 2 مريضان')),
   'treated and waiting facts preserved');
 
 const shop = clinicShopMedicineDoctorShelfView(fresh, shopCube.id, 0, true);

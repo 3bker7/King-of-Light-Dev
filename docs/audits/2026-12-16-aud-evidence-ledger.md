@@ -9713,3 +9713,16 @@ One-minute simulation sound (92,666 ticks, gold 1573,
 population 16). Build green boot stamp V3.1783; manifest
 427 files digest 41422df5, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1784 clinic/shop patient counts: card printed bare counts
+with fixed singular verb («منهم 2 محتاج دواء العيادة و11 مرضه
+خفيف», «اتعالج هنا 3», «واستنى 2 من غير علاج»). Now label
+lines via patientsCountAr («2 مريضان», «11 مريضًا», «3 مرضى»)
+on clinic and shop faces. Guard v31784 fail-before (8 defect
+fails + version/list) then green 64/64 incl. 60 ticks; v31783,
+honest-text, advisor-daily, v31740, v3334, v31668, v31713
+green (8/10 files; v3782/v3922 stale exact-version pins, and
+v3871 pin updated, its stale exact-version pin remains).
+One-minute simulation sound (89,780 ticks, gold 1577,
+population 16). Build green boot stamp V3.1784; manifest
+427 files digest de2b07af, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
