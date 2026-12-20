@@ -940,8 +940,13 @@ export function kingdomStars(state: GameState): KingdomStars {
   // stability (no arrears) grants no points by itself — arrears only
   // deduct from earned trust, proportionally to their size.
   const earnedTrust = clamp01((state.reputation - 50) / 50);
-  const arrearsPenalty = state.arrears > 0
-    ? clamp01(state.arrears / Math.max(1, pop * 10))
+  // V3.1505: exact arrears pool — whole gold plus the 0..99 silver
+  // remainder, so silver-only arrears deduct and are named here.
+  const arrearsExact =
+    Math.max(0, Math.floor(state.arrears) || 0) +
+    Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))) / 100;
+  const arrearsPenalty = arrearsExact > 0
+    ? clamp01(arrearsExact / Math.max(1, pop * 10))
     : 0;
 
   const aspects: KingdomStarsAspect[] = [
@@ -987,7 +992,7 @@ export function kingdomStars(state: GameState): KingdomStars {
       id: 'stability',
       labelAr: 'الثقة المكتسبة والاستقرار المالي',
       value: clamp01(earnedTrust * (1 - arrearsPenalty)),
-      detailAr: `الثقة المكتسبة ${Math.round(earnedTrust * 100)} % من سمعة ${Math.round(state.reputation)} فوق بداية\n50. الاستقرار المالي: ${state.arrears > 0 ?`متأخرات مجمعة ${Math.round(state.arrears)} ذهب تخصم من الثقة` : 'لا متأخرات — ولا تمنح نقاطًا وحدها'}.`,
+      detailAr: `الثقة المكتسبة ${Math.round(earnedTrust * 100)} % من سمعة ${Math.round(state.reputation)} فوق بداية\n50. ${arrearsExact > 0 ?`متأخرات مجمعة ${formatGoldAmountAr(arrearsExact)} تخصم من الثقة` : 'لا متأخرات — ولا تمنح نقاطًا وحدها'}.`,
     },
   ];
 
@@ -1047,7 +1052,7 @@ export function starsTrustInfluenceView(
     'حد كل جانب: الاقتصاد ثروة المواطنين للفرد لحد 60\nذهب مضروبة في جودة التشغيل،\nوالناس نمو السكان فوق عشرة التأسيس لحد مية ساكن\nمضروب في الرضا، والثقافة خمس خدمات شغالة بطاقمها ومش\nمتدهورة ومسجد التأسيس وحده صفر.',
     `التأثير في العالم: صفقات البورصة نص الجانب لحد 100\nصفقة، وعقود التوريد المسوّاة 30٪ لحد 10 عقود،\nوالقرى المنضمة 20٪ لحد 5 قرى.\nدلوقتي صفقات ${tradeDeals} وعقود مسوّاة ${settledContracts} وقرى ${villagesJoined} .\nالعقد الموعود أو المسلّم أو المخلف صفر،\nالمسوّى بس اللي بيتحسب.`,
     'حد عدّاد الصفقات: هو عدّاد إيصالات البورصة،\nوصفقات سلاسل الإنتاج والمحلات بتتسجل فيه كمان،\nمش صفقات شرائك وبيعك اليدوية بس،\nفممكن يزيد من غير ما تضغط شراء أو بيع.',
-    `الثقة: السمعة دلوقتي ${Math.round(state.reputation)} من 100 وبدايتها 50،\nوجزء الثقة في حساب النجوم هو اللي فوق الخمسين بس\n(${earnedTrustPercent}٪). المتأخرات المجمعة ${Math.round(state.arrears)} ذهب بتخصم من الثقة على قد\nحجمها، وعدم وجود متأخرات وحده ما بيمنحش نقاط.`,
+    `الثقة: السمعة دلوقتي ${Math.round(state.reputation)} من 100 وبدايتها 50،\nوجزء الثقة في حساب النجوم هو اللي فوق الخمسين بس\n(${earnedTrustPercent}٪). المتأخرات المجمعة ${formatGoldAmountAr(Math.max(0, Math.floor(state.arrears) || 0) + Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))) / 100)} بتخصم من الثقة على قد\nحجمها، وعدم وجود متأخرات وحده ما بيمنحش نقاط.`,
     'السمعة بتتحرك كل يوم ناحية رضا الناس،\nوببطء أكتر ناحية رأي المواطنين في الملك مرجح بنفوذ\nكل واحد — طبقته ومنصبه وثروته وعيلته وأحداث حياته\nالمسجلة. نفوذ المواطن ده مكانته هو ووزن رأيه،\nمش نجوم المملكة.',
     'حد الأثر: النجوم نفسها تقييم معروض بس — ما\nبتفتحش مبنى ولا بتدي جائزة ولا بتغير سعر ولا\nبتجذب ناس لوحدها. السمعة منفصلة عنها ولها آثارها:\nبتأثر في انشقاق الأسر، وانضمام القرى محتاج سمعة 55\nعلى الأقل، وطلبات التأشيرة بتقارن سمعة الجار بسمعتك.',
   ];

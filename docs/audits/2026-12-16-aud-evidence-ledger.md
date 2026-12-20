@@ -5882,3 +5882,15 @@ v31503/honest-text/advisor-daily green (11/11 files); build green
 boot stamp V3.1504; manifest 426 files digest 6c8027c1, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1505 stars arrears silver: kingdom stars/trust read wage
+arrears as whole gold only, so silver-only arrears (99 silver)
+showed «لا متأخرات», deducted nothing from earned trust, and
+mixed arrears hid the silver. Stability aspect and trust view now
+read the exact pool (gold + unpaidSilver) and name gold and
+silver, line shortened under 12 words. Guard v31505 4 defect FAIL
+before (plus version/list), 10/10 after incl. 60 ticks;
+v31504/honest-text/advisor-daily green; v3198 failure identical to
+V3.1504 base; build green boot stamp V3.1505; manifest 426 files
+digest cb67f71e, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
