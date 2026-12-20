@@ -607,8 +607,14 @@ export function advisorEntertainmentState(
   const staffing = computeStaffing(cubes as Cube[], population, citizens);
   let built = false;
   let working = false;
-  let idleDegraded = false;
-  let idleCubeId: number | null = null;
+  // V3.1409: idle venues are collected, not first-wins — the
+  // step keys on the missing theater (V3.1335), so an idle
+  // theater outranks an idle restaurant, which outranks an
+  // idle cafe (same order as the satisfaction cause, V3.1397).
+  // First-wins let a crewless cafe hide a stopped theater.
+  const idleVenues: {
+    cubeId: number; themeId: string; degraded: boolean;
+  }[] = [];
   const stockedTypes = new Set<string>();
   const emptyVenues: { cubeId: number; themeId: 'cafe' | 'restaurant' }[] = [];
   for (const c of cubes) {
@@ -619,10 +625,7 @@ export function advisorEntertainmentState(
           themeId !== 'restaurant') continue;
       built = true;
       if (c.degraded) {
-        if (idleCubeId === null) {
-          idleCubeId = c.id;
-          idleDegraded = true;
-        }
+        idleVenues.push({ cubeId: c.id, themeId, degraded: true });
       } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
         working = true;
         // V3.1337: a staffed cafe/restaurant with an empty
@@ -637,19 +640,25 @@ export function advisorEntertainmentState(
           if ((units ?? 0) > 0) stockedTypes.add(themeId);
           else emptyVenues.push({ cubeId: c.id, themeId });
         }
-      } else if (idleCubeId === null) {
-        idleCubeId = c.id;
+      } else {
+        idleVenues.push({ cubeId: c.id, themeId, degraded: false });
       }
     }
   }
   // V3.1335: a staffed cafe beside a crewless/stopped theater —
   // the idle venue is still opened, not hidden by the working
   // one, and degraded names that venue, not any venue.
+  // V3.1409: the chosen idle venue is theater first, then
+  // restaurant, then cafe; degraded is that venue's own state,
+  // so the step's words and button name the same place.
+  const idle = ['theater', 'restaurant', 'cafe']
+    .map((t) => idleVenues.find((v) => v.themeId === t))
+    .find((v) => v !== undefined) ?? null;
   return {
     built,
     working,
-    degraded: idleDegraded,
-    idleCubeId,
+    degraded: idle?.degraded ?? false,
+    idleCubeId: idle?.cubeId ?? null,
     emptyVenue: emptyVenues.find((v) => !stockedTypes.has(v.themeId)) ?? null,
   };
 }

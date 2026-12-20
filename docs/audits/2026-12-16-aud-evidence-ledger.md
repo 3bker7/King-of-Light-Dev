@@ -4611,3 +4611,16 @@ before (plus version/list), green after incl. 60 ticks;
 v31407, advisor-daily and honest-text green (4/4 files); build
 green boot stamp V3.1408; manifest regenerated, candidate
 rules 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1409 advisor entertainment theater first: the entertainment
+step keys on the missing theater (V3.1335), but
+advisorEntertainmentState opened the first idle venue of any
+type, so a crewless cafe listed before a maintenance-stopped
+theater made the step say «بلا طاقم» and open the cafe while
+the stopped theater (+30, the missing type) was never named;
+a stopped cafe likewise hid a crewless theater. Idle venues
+are now chosen theater > restaurant > cafe (same order as the
+satisfaction cause V3.1397) and degraded is the chosen
+venue's own state, either order, either half. Guard v31409 5
+defect FAIL before (plus version/list), green after incl. 60
+ticks. No economy/Firebase/public. AUD 0/24.
