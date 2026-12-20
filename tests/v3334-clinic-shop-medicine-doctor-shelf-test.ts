@@ -75,7 +75,7 @@ ok(breadStatus.shelf.bread === 7 && breadStatus.totalOnShelf === 7,
   'bread-only shelf counts as food on the shelf', breadStatus);
 const breadView = clinicShopMedicineDoctorShelfView(breadState, shopCube.id, 0, true);
 ok(breadView.shelfBread === 7 && breadView.shelfTotal === 7 &&
-  breadView.linesAr.join(' ').includes('منها 7 خبز'),
+  breadView.linesAr.join(' ').includes('منها 7 وحدات خبز'),
   'view names the bread on the shelf', breadView.linesAr[0]);
 
 // Clinic view: no monthly record yet, sick split by medicine need.

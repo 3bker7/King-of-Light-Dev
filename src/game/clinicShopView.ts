@@ -12,7 +12,12 @@ import {
   isIncubating,
   MEDICINE_IMPORT_PRICE,
 } from './health';
-import { patientsCountAr, shoesCountAr, unitsCountAr } from './countNounAr';
+import {
+  clothesCountAr,
+  patientsCountAr,
+  shoesCountAr,
+  unitsCountAr,
+} from './countNounAr';
 import { makeSlotKey } from './production';
 import type { GameState, SlotIndex, ThemeId } from './types';
 
@@ -115,7 +120,7 @@ export function clinicShopMedicineDoctorShelfView(
     : clinic.kingdomSick > 2 ? 'أعراضهم' : 'أعراضه';
   const linesAr: string[] = isClinic
     ? [
-        `الدواء: مخزون العيادة دي ${clinic.stock} من ${CLINIC_MEDICINE_CAPACITY} وحدة،\nوبيستورد أول الشهر من خزينة المملكة بـ${MEDICINE_IMPORT_PRICE} ذهب للوحدة\nوفلوسه بتروح لقصر الشعب — مفيش صيدلية مسماة ولا\nبائع دواء معروف، والدواء مش سلعة على رف المحل.\nالاستيراد للعيادة الشغالة بس،\nبطبيب وصيانة مدفوعة.`,
+        `الدواء: مخزون العيادة دي ${unitsCountAr(clinic.stock)} من ${unitsCountAr(CLINIC_MEDICINE_CAPACITY)}،\nوبيستورد أول الشهر من خزينة المملكة بـ${MEDICINE_IMPORT_PRICE} ذهب للوحدة\nوفلوسه بتروح لقصر الشعب — مفيش صيدلية مسماة ولا\nبائع دواء معروف، والدواء مش سلعة على رف المحل.\nالاستيراد للعيادة الشغالة بس،\nبطبيب وصيانة مدفوعة.`,
         `الطبيب: ${staffed ? 'فيه طبيب شغال في العيادة دي' : 'مفيش طبيب في العيادة دي'}.\n${sellerAr}.\nأدوات الطبيب عدّته بس، مش شرط علاج، \nوفتح اللوحة لوحده ما بيعالجش حد.`,
         `المرضى: في المملكة ${patientsCountAr(clinic.kingdomSick)} ظهرت ${sickSymptomsAr}،\nمحتاج دواء العيادة: ${patientsCountAr(needingMedicine)}\nمرض خفيف مش محتاج دواء: ${patientsCountAr(noMedicineNeeded)}\nاللي لسه في فترة الحضانة مش محسوبين هنا.`,
         `العلاج: مرة واحدة في الشهر، الأشد مرضًا الأول،\n وبحد أقصى ${patientsCountAr(CLINIC_PATIENTS_PER_MONTH)} للعيادة الشغالة\nكل مريض يستهلك دواء مرضه\nمن مخزون العيادة.\n${clinic.hasLastMonthRecord ? `الشهر اللي فات اتعالج هنا: ${patientsCountAr(clinic.treatedLastMonth)}\nاستنى من غير علاج: ${patientsCountAr(clinic.waitingLastMonth)}.` : 'لسه مفيش شهر علاج مسجل\nفمفيش رقم شهر فات يتقال.'}`,
@@ -123,7 +128,7 @@ export function clinicShopMedicineDoctorShelfView(
         `الرف: رف المحل حاجة تانية — أكل وملابس وأحذية\nللبيع للمواطنين، والدواء مش بيتباع من عليه.\nمخزن المملكة بالجملة بس ومش بيبيع للأسرة مباشرة.`,
       ]
     : [
-        `الرف: ${food ? `على رف المحل ده ${unitsCountAr(shelfTotal)} أكل،\nمنها ${shelfBread} ${RETAIL_FOOD_AR.bread}، و${unitsCountAr(inboundTotal)} في الطريق\nمش على الرف لحد ما توصل.` : `على رف المحل ده ${clothes} لبس و${shoesCountAr(shoes)}،\nو${unitsCountAr(inboundTotal)} لسه في الطريق\nمش على الرف لحد ما توصل.`}\nاللي بالمخزن مش على الرف\nمش بيتباع للأسرة مباشرة\nالمخزن بالجملة بس.`,
+        `الرف: ${food ? `على رف المحل ده ${unitsCountAr(shelfTotal)} أكل،\nمنها ${unitsCountAr(shelfBread)} ${RETAIL_FOOD_AR.bread}، و${unitsCountAr(inboundTotal)} في الطريق\nمش على الرف لحد ما توصل.` : `على رف المحل ده ${clothesCountAr(clothes)} و${shoesCountAr(shoes)}،\nو${unitsCountAr(inboundTotal)} لسه في الطريق\nمش على الرف لحد ما توصل.`}\nاللي بالمخزن مش على الرف\nمش بيتباع للأسرة مباشرة\nالمخزن بالجملة بس.`,
         `البائع: ${sellerAr}.\nرف مليان من غير بائع أو\nبصيانة مش مدفوعة مش معناه إن المواطنين بيشتروا دلوقتي.`,
         `البيع: المواطن يشتري من الرف بفلوسه،\nواللي مش على الرف مش بيتباع حتى لو موجود\nفي المخزن أو في الطريق.\nمبيعات الملابس والأحذية المعروضة في اللوحة للمملكة كلها،\nمش للمحل ده لوحده.`,
         `الدواء: مش سلعة على رف المحل — دواء العيادة\nمخزون لوحده بيستورد من خزينة المملكة أول الشهر،\nومفيش صيدلية مسماة ولا بائع دواء معروف.`,

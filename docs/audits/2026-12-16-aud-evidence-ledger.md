@@ -9816,3 +9816,15 @@ One-minute simulation sound (97,566 ticks, gold 1570,
 population 16). Build green boot stamp V3.1792; manifest
 427 files digest e9e881e1, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1793 clinic/shop stock counted noun: medicine stock printed
+bare count with fixed unit («مخزون العيادة دي 3 من 24 وحدة»),
+shelf bread bare with no unit («منها 2 خبز»), clothing fixed
+singular («2 لبس»). Now via unitsCountAr and new clothesCountAr
+(«3 وحدات من 24 وحدة», «منها 2 وحدتان خبز», «2 لبسان»,
+«11 لبسًا») on the clinic/shop faces. Guard v31793 fail-before
+(8 defect fails + version/list) then green incl. 60 ticks;
+v31792, v31740, v3334 (pin updated), honest-text, advisor-daily
+green (13/13). One-minute simulation sound (94,646 ticks, gold
+1329, population 17). Build green boot stamp V3.1793; manifest
+427 files digest 4e4427b1, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

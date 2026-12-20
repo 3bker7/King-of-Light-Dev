@@ -1127,3 +1127,11 @@ export const INDIVIDUAL_COUNT_FORMS_AR: CountNounFormsAr = {
  *  individual noun (unmet-food households face). */
 export const individualsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, INDIVIDUAL_COUNT_FORMS_AR)}`;
+
+export const CLOTHES_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'لبس', two: 'لبسان', few: 'ملابس', many: 'لبسًا',
+};
+
+/** «2 لبسان» / «3 ملابس» / «11 لبسًا» — clothing count. */
+export const clothesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, CLOTHES_COUNT_FORMS_AR)}`;
