@@ -4805,3 +4805,14 @@ v31421/honest-text/advisor-daily green; build green boot stamp
 V3.1422; manifest 426 files digest b20a75a0, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1423 tutorial practice hint names crew/upkeep: after V3.1422 a
+workerless shop / doctorless clinic / clothing shop did not finish
+its step, but the waiting hint still said «ابنِه الأول» while the
+building stands — it needs crew, not a second build; degraded
+well/house/lamp hints now name upkeep. Guard v31423 7 defect FAIL
+before (plus version/list), 14/14 after incl. 60 ticks;
+v31422/v31421/v31418/v31419/honest-text/advisor-daily green
+(14/14 files); build green boot stamp V3.1423; manifest 426
+files digest ae47e77c, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
