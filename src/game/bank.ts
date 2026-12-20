@@ -1050,12 +1050,14 @@ export function executeTakeLoan(
   }
   if (state.palaceOfPeople.gold < principal) {
     const palaceGold = Math.max(0, Math.floor(state.palaceOfPeople.gold));
+    const palaceTotal = Math.max(0, state.palaceOfPeople.gold)
+      + (state.palaceOfPeople.silver ?? 0) / 100;
     return {
       state,
       success: false,
       errorAr: palaceGold >= MIN_LOAN
-        ? `ذهب قصر الشعب ${palaceGold} ذهب،\nوالقرض ${principal} ذهب — ناقص ${principal - palaceGold} ذهب،\nقلّل القرض لـ${palaceGold} ذهب أو استنى ذهب القصر يزيد`
-        : `ذهب قصر الشعب ${palaceGold} ذهب،\nوأقل قرض حسن ${MIN_LOAN} ذهب — استنى ذهب القصر\nيزيد ${MIN_LOAN - palaceGold} ذهب على الأقل`,
+        ? `ذهب قصر الشعب ${formatGoldAmountAr(palaceTotal)}،\nوالقرض ${principal} ذهب — ناقص ${formatGoldAmountAr(principal - palaceTotal)}،\nقلّل القرض لـ${palaceGold} ذهب أو استنى ذهب القصر يزيد`
+        : `ذهب قصر الشعب ${formatGoldAmountAr(palaceTotal)}،\nوأقل قرض حسن ${MIN_LOAN} ذهب — ناقص ${formatGoldAmountAr(MIN_LOAN - palaceTotal)}\nاستنى ذهب القصر يزيد على الأقل`,
     };
   }
 
@@ -1090,11 +1092,12 @@ export function executeTakeLoan(
     exact: true,
   });
   if (!tx.ok) {
-    const palaceGold = Math.max(0, Math.floor(state.palaceOfPeople.gold));
+    const palaceTotal = Math.max(0, state.palaceOfPeople.gold)
+      + (state.palaceOfPeople.silver ?? 0) / 100;
     return {
       state,
       success: false,
-      errorAr: `ذهب قصر الشعب ${palaceGold} ذهب ما كفاش قرض ${principal}\nذهب — قلّل القرض أو استنى ذهب القصر يزيد\n${Math.max(0, principal - palaceGold)} ذهب`,
+      errorAr: `ذهب قصر الشعب ${formatGoldAmountAr(palaceTotal)} ما كفاش قرض ${principal}\nذهب — قلّل القرض أو استنى ذهب القصر يزيد\n${formatGoldAmountAr(Math.max(0, principal - palaceTotal))}`,
     };
   }
 

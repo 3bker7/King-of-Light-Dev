@@ -100,7 +100,7 @@ function eligibleIds(state: GameState): number[] {
   emptyPalace.palaceOfPeople = { ...emptyPalace.palaceOfPeople, gold: 40 };
   has('palace below minimum names wait amount',
     executeTakeLoan(emptyPalace, { principal: MIN_LOAN, termMonths: 6, collateralCubeIds: ids }).errorAr,
-    'ذهب قصر الشعب 40 ذهب', `يزيد ${MIN_LOAN - 40} ذهب على الأقل`);
+    'ذهب قصر الشعب 40 ذهب', `ناقص ${MIN_LOAN - 40} ذهب`, 'استنى ذهب القصر يزيد على الأقل');
 }
 
 // Active loan, repayment and buyback rejections carry the remainder.

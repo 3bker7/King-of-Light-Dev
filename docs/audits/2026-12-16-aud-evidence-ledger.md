@@ -5818,3 +5818,17 @@ advisor-daily green (11/12 files; v3322 3 fails identical on the
 V3.1498 base); build green boot stamp V3.1499; manifest 426 files
 digest 213d3f9e, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1500 palace loan silver denomination: bank view printed whole
+palace/bank gold only, and loan block/refusal named the shortfall
+in whole gold, so palace 99 gold + 99 silver against a 100 loan
+read "short 1 gold" when the true shortfall is 1 silver. Bank
+view gold lines, overlay loan block (two short lines, breaks
+rendered) and both loan refusals now name gold and silver via
+formatGoldAmountAr; v3297 pin updated; no logic/number change.
+Guard v31500 5 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31499/honest-text/advisor-daily green
+(11/11 files); v3297/v3231/bank-test failures identical on the
+V3.1499 base; build green boot stamp V3.1500; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

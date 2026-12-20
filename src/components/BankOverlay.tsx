@@ -127,6 +127,8 @@ export function BankOverlay({
     collateralTotalValue >= effectivePrincipal &&
     state.palaceOfPeople.gold >= effectivePrincipal;
   const palaceGold = Math.max(0, Math.floor(state.palaceOfPeople.gold));
+  const palaceTotal = Math.max(0, state.palaceOfPeople.gold)
+    + (state.palaceOfPeople.silver ?? 0) / 100;
   const loanBlockReason = staleCollateralReason
     ? staleCollateralReason
     : selectedCollateral.length === 0
@@ -137,8 +139,8 @@ export function BankOverlay({
         ? `الرهن ${collateralTotalValue}، القرض ${effectivePrincipal} ذهب — ناقص ${effectivePrincipal - collateralTotalValue}`
         : palaceGold < effectivePrincipal
           ? palaceGold >= MIN_LOAN
-            ? `ذهب القصر ${palaceGold}، القرض ${effectivePrincipal} — ناقص ${effectivePrincipal - palaceGold} ذهب`
-            : `ذهب القصر ${palaceGold}، أقل قرض ${MIN_LOAN} — ناقص ${MIN_LOAN - palaceGold}`
+            ? `ذهب القصر ${formatGoldAmountAr(palaceTotal)}\nناقص ${formatGoldAmountAr(effectivePrincipal - palaceTotal)} عشان القرض ده`
+            : `ذهب القصر ${formatGoldAmountAr(palaceTotal)}\nناقص ${formatGoldAmountAr(MIN_LOAN - palaceTotal)} عن أقل قرض`
           : null;
 
   const handleToggleCube = (cid: number) => {
@@ -521,7 +523,7 @@ export function BankOverlay({
                   <span>اطلب القرض من قصر الشعب ({effectivePrincipal} ذهب)</span>
                 </button>
                 {!canApply && loanBlockReason && (
-                  <p className="text-xs font-bold text-[#8E2A1F] text-center">
+                  <p className="text-xs font-bold text-[#8E2A1F] text-center whitespace-pre-line">
                     {loanBlockReason}
                   </p>
                 )}
