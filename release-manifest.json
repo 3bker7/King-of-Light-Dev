@@ -1,6 +1,6 @@
 {
- "version": "V3.1666",
- "digest": "803f9df299b7b6e48918634b44c48358b1b673cd955b044a87efc14e7640796b",
+ "version": "V3.1667",
+ "digest": "c5b0f66e3e48e7832c6b3b0abb1d539887b80b8eb3ecef35394371202551a882",
  "files": [
   {
    "path": "index.html",
@@ -1108,7 +1108,7 @@
   },
   {
    "path": "src/game/marriageOffice.ts",
-   "sha256": "4da9aacbdb652ccf4d320f8f40547fa8c77f7e2db83c265f7f1b4dac561667ab"
+   "sha256": "cd426b9a2203d67196d2a89b0278a706a33e1570900042723bee6d89e6c4e4d1"
   },
   {
    "path": "src/game/materialChains.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "11423b09488bf621e9fb659eb9825e11f4085f7c3fb64fb74202807b6478f885"
+   "sha256": "b256f966f592f1b9e55590c6ed1da9f7b4daacc01d0728842c1417a342924f2c"
   },
   {
    "path": "src/game/visas.ts",

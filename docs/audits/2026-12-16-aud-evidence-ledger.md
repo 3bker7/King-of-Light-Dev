@@ -8052,3 +8052,20 @@ failures pre-existing on V3.1665 base). One-minute simulation
 sound (68,355 ticks, gold 676, population 18). Build green boot
 stamp V3.1666; manifest 426 files digest 803f9df2, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1667 marriage count units named (2026-12-20)
+Marriage-office counts printed bare with no unit: single-adult
+total, with/without a possible partner, the individually-eligible
+count and the four no-partner reason counts (no opposite single,
+only close relatives, work/CV condition, other recorded blocker)
+all ended in naked numbers, while the lines beside them name
+«رجال/نساء/زوج/عقود». All now name «مواطنًا», every line under
+12 words. Display only, no frozen-economy number changed. Guard
+v31667 7 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31666, v31665, honest-text, advisor-daily green
+(12/12 files); v3349/v3615/v3746/v3754 failures identical to
+the V3.1665 base. Renumbered above parallel V3.1666 housing
+slice without overwriting it. One-minute simulation sound
+(95,086 ticks, gold 1688, population 16). Build green boot
+stamp V3.1667; manifest 426 files digest c5b0f66e, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

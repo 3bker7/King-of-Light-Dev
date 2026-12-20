@@ -607,8 +607,8 @@ export function marriageFormationView(
   );
 
   const linesAr = [
-    `عزاب بالغون ${singles.length} (${males.length} رجال و${females.length} نساء)`,
-    `لهم شريك ممكن ${withPossiblePartner} من ${possiblePairs} زوج ممكن.`,
+    `عزاب بالغون ${singles.length} مواطنًا (${males.length} رجال و${females.length} نساء)`,
+    `لهم شريك ممكن ${withPossiblePartner} مواطنًا من ${possiblePairs} زوج ممكن.`,
     `الزواج آخر الشهر، بحد أقصى ${MAX_MARRIAGES_PER_MONTH} عقود.`,
     'مش كل الشركاء يتزوجون بشهر واحد، بلا معاد مضمون.',
     `الشرط: سن ${MIN_MARRIAGE_AGE_YEARS}+ وشغل أو سيرتان نشطتان.`,
@@ -617,21 +617,21 @@ export function marriageFormationView(
   if (withoutPossiblePartner > 0) {
     const parts: string[] = [];
     if (noOppositeSingle > 0) {
-      parts.push(`${noOppositeSingle} مفيش أعزب بالغ من الجنس التاني ليهم`);
+      parts.push(`${noOppositeSingle} مواطنًا مفيش أعزب بالغ من الجنس التاني ليهم`);
     }
     if (onlyRelatives > 0) {
-      parts.push(`${onlyRelatives} اللي موجودين من الجنس التاني قرايبهم القريبين`);
+      parts.push(`${onlyRelatives} مواطنًا اللي موجودين من الجنس التاني قرايبهم القريبين`);
     }
     if (responsibilityBlocked > 0) {
       parts.push(
-        `${responsibilityBlocked} شرط الشغل أو السيرة الذاتية غير متوفر`
+        `${responsibilityBlocked} مواطنًا شرط الشغل أو السيرة الذاتية غير متوفر`
       );
     }
     if (blockedOther > 0) {
-      parts.push(`${blockedOther} مانعهم سبب مسجل تاني في قيودهم`);
+      parts.push(`${blockedOther} مواطنًا مانعهم سبب مسجل تاني في قيودهم`);
     }
     linesAr.push(
-      `بلا شريك ممكن ${withoutPossiblePartner}، مؤهلون فرديًا ${individuallyEligible}.`
+      `بلا شريك ممكن ${withoutPossiblePartner} مواطنًا، مؤهلون فرديًا ${individuallyEligible} مواطنًا.`
     );
     for (const part of parts) linesAr.push(part);
   }
