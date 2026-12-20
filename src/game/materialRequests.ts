@@ -21,6 +21,7 @@
 import type { GameState, MaterialRequest, TradedResourceKey } from './types';
 import { getStorageHeadroom } from './constants';
 import { getEffectiveBuyPrice } from './economy';
+import { purseValueSilver, roundToCopperStep } from './silver';
 
 export interface MaterialRequestResult {
   state: GameState;
@@ -28,12 +29,15 @@ export interface MaterialRequestResult {
   messageAr: string;
 }
 
+// V3.1542: purses settle in half-silver steps to 99.5 — request
+// money reads the exact half, forged clamped at 99.5, so publish,
+// cancel and fulfilment never destroy a half silver.
 const treasurySilverTotal = (s: GameState) =>
-  Math.max(0, Math.floor(s.gold) * 100 + Math.floor(s.treasurySilver ?? 0));
-const withTreasurySilver = (s: GameState, total: number) => ({
-  gold: Math.floor(Math.max(0, total) / 100),
-  treasurySilver: Math.max(0, total) % 100,
-});
+  purseValueSilver({ gold: s.gold, silver: s.treasurySilver ?? 0 });
+const withTreasurySilver = (s: GameState, total: number) => {
+  const t = Math.max(0, roundToCopperStep(total));
+  return { gold: Math.floor(t / 100), treasurySilver: t % 100 };
+};
 
 export function openMaterialRequest(
   state: GameState,
@@ -144,7 +148,7 @@ export function tryFulfillFromPrivateStore(
       const owner = state.citizens.find((c) => c.id === cube.privateOwnerId);
       if (!owner) continue;
       const ownerSilver =
-        Math.max(0, Math.floor(owner.wealth) * 100 + Math.floor(owner.wageSilver ?? 0)) +
+        purseValueSilver({ gold: owner.wealth, silver: owner.wageSilver ?? 0 }) +
         request.escrowSilver;
       return {
         ok: true,

@@ -6311,3 +6311,16 @@ v31540/v3829/honest-text/advisor-daily green (12/12 files); build
 green boot stamp V3.1541; manifest 426 files digest f287078c,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1542 material-request half silver: treasury and citizen purses
+settle in half-silver steps to 99.5, but material-request money
+floored both purses at whole silver — publishing, cancelling or
+fulfilling a request destroyed the treasury's or the private
+owner's half silver, and a forged remainder read past 99.5.
+Request money keeps the exact half, forged clamped at 99.5.
+Guard v31542 5 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31541/v3193/v3343/honest-text/
+advisor-daily green (13/14 files; v3268 19/20 identical to
+V3.1541 base); build green boot stamp V3.1542; manifest 426
+files digest 6418dd2b, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
