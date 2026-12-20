@@ -784,9 +784,13 @@ export function satisfactionMigrationView(
   const hungerActive =
     state.population > 0 &&
     (state.hungerFlag || state.needs.food < HUNGER_AVG_SCORE_THRESHOLD);
+  // V3.1531: arrears silver settles in half-silver steps — keep
+  // the half (forged clamped at 99.5) so this penalty matches
+  // the arrears reason row instead of flooring it away.
   const arrearsTotal =
     Math.max(0, Math.floor(state.arrears) || 0) +
-    Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))) / 100 +
+    Math.min(99.5, Math.max(0,
+      Math.round((state.salarySystem?.unpaidSilver ?? 0) * 2) / 2)) / 100 +
     istisnaOverdue(state.constructionIstisna);
   const arrearsPenalty = arrearsSatisfactionPenalty(
     arrearsTotal, state.population

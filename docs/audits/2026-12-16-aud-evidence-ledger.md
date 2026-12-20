@@ -6182,3 +6182,13 @@ v31529/v31504/honest-text/advisor-daily green (12/12 files);
 build green boot stamp V3.1530; manifest 426 files,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1531 satisfaction view arrears half silver: satisfaction/
+migration view floored arrears silver, so its penalty disagreed
+with the arrears reason row (56.5 silver, one citizen: view 4,
+real 5). View now keeps the half, forged clamped at 99.5.
+Guard v31531 2 defect FAIL before (plus version/list), 9/9
+after incl. 60 ticks; v31530/v31528/v31513/honest-text/
+advisor-daily green; build green boot stamp V3.1531; manifest
+426 files digest 513d5b9b, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.
