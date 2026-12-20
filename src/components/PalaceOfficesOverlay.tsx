@@ -1541,7 +1541,7 @@ export function PalaceOfficesOverlay({
                   <span className="font-extrabold text-xs text-[#6F5528] tabular-nums-latin">
                     {formatGoldAmountAr(
                       Math.max(0, state.palaceOfPeople.heldEstates) +
-                      Math.min(99, Math.max(0, Math.floor(state.palaceOfPeople.silver ?? 0))) / 100
+                      Math.min(99.5, Math.max(0, Math.round((state.palaceOfPeople.silver ?? 0) * 2) / 2)) / 100
                     )}
                   </span>
                 </div>

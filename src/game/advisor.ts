@@ -2099,10 +2099,11 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
 
   if (fax.office === 'registry') {
     const totalDeceased = state.eternalRecord.length;
-    // V3.1521: custody is held gold plus palace silver fraction.
+    // V3.1521/V3.1533: custody is held gold plus palace silver
+    // fraction, half steps kept (forged clamped at 99.5).
     const heldEstatesAr = formatGoldAmountAr(
       Math.max(0, state.palaceOfPeople.heldEstates) +
-      Math.min(99, Math.max(0, Math.floor(state.palaceOfPeople.silver ?? 0))) / 100
+      Math.min(99.5, Math.max(0, Math.round((state.palaceOfPeople.silver ?? 0) * 2) / 2)) / 100
     );
     if (fax.id.startsWith('fax-orphan-')) {
       return {

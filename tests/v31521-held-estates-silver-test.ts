@@ -20,7 +20,7 @@ ok('guard in curated list',
 const palace = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 ok('palace face shows custody gold and silver',
   palace.includes('Math.max(0, state.palaceOfPeople.heldEstates) +') &&
-  palace.includes('Math.floor(state.palaceOfPeople.silver ?? 0)'));
+  palace.includes('Math.round((state.palaceOfPeople.silver ?? 0) * 2) / 2'));
 ok('silver-only custody is not hidden',
   !palace.includes('{state.palaceOfPeople.heldEstates > 0 && ('));
 ok('palace face no bare held gold',

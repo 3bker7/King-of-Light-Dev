@@ -6201,3 +6201,14 @@ incl. 60 ticks; v31531/honest-text/advisor-daily green; build
 green boot stamp V3.1532; manifest 426 files digest a43866dc,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1533 held-estates custody half silver: palace custody silver
+settles in half steps to 99.5, but palace face and advisor
+registry fax floored it at 99, hiding the last half silver
+(0.5 alone read «0 فضة»). Both faces keep the half, forged
+clamped at 99.5. Guard v31533 5 defect FAIL before (plus
+version/list), 10/10 after incl. 60 ticks; v31521 pin updated,
+v31532/honest-text/advisor-daily green (12/12 files); build
+green boot stamp V3.1533; manifest 426 files digest 1e9bdf3f,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
