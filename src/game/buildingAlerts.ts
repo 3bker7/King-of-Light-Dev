@@ -23,6 +23,7 @@ import { derivedBuildCost } from './pricing';
 import { formatGoldAmountAr, treasuryExactGold } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts } from './workerCounts';
+import { alertsCountAr, alliesCountAr, plotsCountAr } from './countNounAr';
 import type {
   Citizen,
   Cube,
@@ -282,15 +283,17 @@ export function buildingAlertProblemCauseFixView(input: {
   const linesAr: string[] = [
     // V3.1674: every count names its unit; the old glued line
     // printed bare kind counts with no unit at all.
-    `${input.alerts.length} تنبيهًا على ${cubeIds.size} قطعة؛ هنا ${selectedTotal} تنبيهًا`,
-    `صيانة ${counts.degraded} تنبيهًا · طاقم ${counts.unstaffed} تنبيهًا · مدخل ${counts.shortage} تنبيهًا`,
-    `استثمار ${counts.land_request} تنبيهًا · خاص ${counts.project_waiting} تنبيهًا`,
+    // V3.1695: counted-noun form follows the count (3-10 plural,
+    // 2 dual) instead of the fixed 11-99 form for every count.
+    `${alertsCountAr(input.alerts.length)} على ${plotsCountAr(cubeIds.size)}؛ هنا ${alertsCountAr(selectedTotal)}`,
+    `صيانة ${alertsCountAr(counts.degraded)} · طاقم ${alertsCountAr(counts.unstaffed)} · مدخل ${alertsCountAr(counts.shortage)}`,
+    `استثمار ${alertsCountAr(counts.land_request)} · خاص ${alertsCountAr(counts.project_waiting)}`,
     'مش مخزن ولا وعد، ما بيصرفش؛ حل تنبيه واحد ما بيمسحش.',
     'الصيانة تنبيه واحد للقطعة؛ المملكة شهريًا، والخاص من مال صاحبه.',
     'نقص الطاقم بالأرقام؛ التعيين تلقائي، والسكان مش للشراء، بلا تاريخ مضمون.',
     'المخزن المركزي مغطي؟ المشكلة نقل أو طاقم أو صيانة، مش شراء.',
     alliedCount > 0
-      ? `طلب الاستثمار بالمستشار؛ طلب الحليف عند ${alliedCount} حليفًا بلا تسليم مضمون.`
+      ? `طلب الاستثمار بالمستشار؛ طلب الحليف عند ${alliesCountAr(alliedCount)} بلا تسليم مضمون.`
       : 'طلب الاستثمار بالمستشار؛ من غير حليف، السفارات الثنائية بس.',
     'المشروع الخاص شهريًا بقدرة صاحبه؛ تكرار الفشل بيرجع الأرض للتاج.',
   ];

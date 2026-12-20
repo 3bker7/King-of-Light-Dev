@@ -88,14 +88,14 @@ const view = buildingAlertProblemCauseFixView({
 });
 const joined = view.linesAr.join('\n');
 ok('summary total names alerts and plots',
-  /تنبيهًا على \d+ قطعة/.test(joined), joined);
+  /\d+ تنبيه(ات|ًا|ان)? على \d+ قطع/.test(joined), joined);
 ok('summary here-count names alerts',
-  /هنا \d+ تنبيهًا/.test(joined), joined);
+  /هنا \d+ تنبيه(ات|ًا|ان)?/.test(joined), joined);
 ok('summary kind counts name alerts',
-  joined.includes('مدخل 1 تنبيهًا') && joined.includes('خاص 1 تنبيهًا'),
+  joined.includes('مدخل 1 تنبيه') && joined.includes('خاص 1 تنبيه'),
   joined);
 ok('summary allied count names allies',
-  joined.includes('2 حليفًا'), joined);
+  joined.includes('2 حليفان'), joined);
 ok('summary lines under 12 words',
   view.linesAr.every((l) => words(l) < 12), joined);
 

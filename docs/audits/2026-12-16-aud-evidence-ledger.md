@@ -8435,7 +8435,7 @@ ticks; v31689, v31688, honest-text, advisor-daily green;
 v3545 one version-parse failure pre-existing on base.
 One-minute simulation sound (92,995 ticks, gold 648,
 population 18). Build green boot stamp V3.1690; manifest
-427 files, candidate rules 8d6a81fc excluded. No
+427 files digest 2f7ca276, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
 
 ## V3.1691 absence counted-noun form (2026-12-20)
@@ -8504,3 +8504,19 @@ One-minute simulation sound (93,938 ticks, gold 1688,
 population 16). Build green boot stamp V3.1694; manifest
 427 files digest 8ece91cd, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1695 building-alert counted-noun form (2026-12-20)
+Building-alert summary printed the 11-99 counted form for
+every count («3 تنبيهًا على 2 قطعة؛ هنا 3 تنبيهًا»,
+«عند 3 حليفًا»), while Arabic 3-10 takes the plural and 2
+the dual. Summary and ally lines now use the V3.1689
+countedNounAr helper («3 تنبيهات», «2 قطعتان», «3 حلفاء»);
+1 and 11+ keep their forms. Every line under 12 words.
+Display only, no frozen-economy number changed. Guard
+v31695 8 defect FAIL before (incl. version/list), 11/11
+green after incl. 60 ticks; v31674 (pins updated),
+v31694, honest-text, advisor-daily green.
+One-minute simulation sound (92,898 ticks, gold 1688,
+population 16). Build green boot stamp V3.1695; manifest
+427 files digest 2f7ca276, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

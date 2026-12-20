@@ -78,3 +78,19 @@ export const GOAL_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 أهداف» / «11 هدفًا» — count with its goal noun. */
 export const goalsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, GOAL_COUNT_FORMS_AR)}`;
+
+export const PLOT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قطعة', two: 'قطعتان', few: 'قطع', many: 'قطعة',
+};
+
+/** «3 قطع» / «11 قطعة» — count with its land-plot noun. */
+export const plotsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PLOT_COUNT_FORMS_AR)}`;
+
+export const ALLY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حليف', two: 'حليفان', few: 'حلفاء', many: 'حليفًا',
+};
+
+/** «3 حلفاء» / «11 حليفًا» — count with its ally noun. */
+export const alliesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ALLY_COUNT_FORMS_AR)}`;
