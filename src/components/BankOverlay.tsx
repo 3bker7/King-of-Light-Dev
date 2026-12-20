@@ -590,6 +590,12 @@ export function BankOverlay({
                 {(() => {
                   const income = istisnaIncomeBaseline(state.lastMonthStats);
                   const tierCap = istisnaTierCap(ist.settledContracts);
+                  const arrearsAmount =
+                    Math.max(0, Math.floor(state.arrears)) +
+                    Math.min(
+                      99,
+                      Math.max(0, Math.floor(state.salarySystem.unpaidSilver ?? 0))
+                    ) / 100;
                   const pledgeCube =
                     ist.pledgedCubeId != null
                       ? state.cubes.find((c) => c.id === ist.pledgedCubeId)
@@ -607,9 +613,9 @@ export function BankOverlay({
                       <div className="font-black text-[#2B2118]">شروط الاستصناع — مش سهلة:</div>
                       {row(null, `١) تدفع ${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪ من مالك الأول`)}
                       {row(
-                        state.arrears <= 0 && ist.deferredDue <= 0 && ist.status !== 'frozen',
-                        state.arrears > 0
-                          ? `٢) سجل نضيف: عليك أجور متأخرة مجمعة ${state.arrears} ذهب، ادفعها الأول`
+                        arrearsAmount <= 0 && ist.deferredDue <= 0 && ist.status !== 'frozen',
+                        arrearsAmount > 0
+                          ? `٢) متأخرات مجمعة ${formatGoldAmountAr(arrearsAmount)} — تتسوى مع الرواتب`
                           : ist.deferredDue > 0
                             ? `٢) سجل نضيف: عليك قسط متأخر ${ist.deferredDue} ذهب`
                             : ist.status === 'frozen'

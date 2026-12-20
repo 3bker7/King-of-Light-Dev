@@ -367,12 +367,18 @@ export function evaluateIstisnaEligibility(
   if (m.status === 'frozen') {
     return blocked('frozen', 'التسهيل مجمّد — سدّد العقد القائم أولًا.');
   }
-  // Condition 2 — clean record.
-  const arrears = Math.max(0, Math.floor(state.arrears));
-  if (arrears > 0) {
+  // Condition 2 — clean record. state.arrears is whole gold; the
+  // exact pool's silver remainder lives in salarySystem.unpaidSilver.
+  const arrearsSilver =
+    Math.max(0, Math.floor(state.arrears)) * 100 +
+    Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0)));
+  if (arrearsSilver > 0) {
     // V3.989: crown arrears are one aggregate pool settling with
     // payroll — there is no manual arrears payment to order.
-    return blocked('arrears', `متأخرات أجور مجمعة ${arrears} ذهب — تتسوى مع الرواتب.`);
+    return blocked(
+      'arrears',
+      `متأخرات أجور مجمعة ${formatGoldAmountAr(arrearsSilver / 100)} — تتسوى مع الرواتب.`
+    );
   }
   if (m.deferredDue > 0) {
     return blocked('overdue', `عليك قسط استصناع متأخر ${Math.floor(m.deferredDue)} ذهب لم يُسدَّد — سوِّه أولًا`);

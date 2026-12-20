@@ -5832,3 +5832,18 @@ after incl. 60 ticks; v31499/honest-text/advisor-daily green
 V3.1499 base; build green boot stamp V3.1500; manifest 426 files,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1501 istisna' arrears silver gate: state.arrears is whole gold
+and salarySystem.unpaidSilver is the exact 0..99 remainder, but
+istisna' clean-record eligibility and the bank face read gold only,
+so silver-only wage arrears passed as «مفيش متأخرات» and mixed
+arrears hid the silver. Eligibility and bank clean-record row now
+use the exact pool and name gold and silver; bank row no longer
+orders manual payment, matching aggregate payroll settlement. No
+price/margin/term number changed. Guard v31501 5 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31500/honest-text/
+advisor-daily/v3989 green (12/13 files; construction-test 2 fails
+identical on the V3.1500 base); build green boot stamp V3.1501;
+manifest 426 files digest 4105abcb, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No Firebase/public.
+AUD 0/24.
