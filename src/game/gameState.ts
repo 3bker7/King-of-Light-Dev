@@ -217,7 +217,7 @@ import {
   settleDailyWageDay,
   sweepExitedCitizenSilver,
 } from './wageSettlement';
-import { creditCitizenSilver, purseAdd, SILVER_PER_GOLD } from './silver';
+import { creditCitizenSilver, formatSilverAr, purseAdd, SILVER_PER_GOLD } from './silver';
 import {
   accruePlayTick,
   applyWageLevy,
@@ -4907,7 +4907,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               treasurySilver: purse.silver,
               kingsCoin: spend.coin,
             };
-            coinNote = `دُفع ${(spend.coinsUsedCents / 100).toFixed(2)} من عملات الملك (${(spend.goldOutSilver / 100).toFixed(2)} ذهب من الاحتياطي)`;
+            coinNote = `دُفع ${(spend.coinsUsedCents / 100).toFixed(2)} من عملات الملك (${formatSilverAr(spend.goldOutSilver)} من الاحتياطي)`;
           }
         }
         const plan = planConstructionFunding(fundingBase, buildCost, action.themeId);
@@ -5137,7 +5137,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             treasurySilver: purse.silver,
             kingsCoin: spend.coin,
           };
-          coinNote = `دُفع ${(spend.coinsUsedCents / 100).toFixed(2)} من عملات الملك (${(spend.goldOutSilver / 100).toFixed(2)} ذهب من الاحتياطي)`;
+          coinNote = `دُفع ${(spend.coinsUsedCents / 100).toFixed(2)} من عملات الملك (${formatSilverAr(spend.goldOutSilver)} من الاحتياطي)`;
         }
       }
 

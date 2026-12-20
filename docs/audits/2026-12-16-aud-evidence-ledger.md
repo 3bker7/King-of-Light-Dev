@@ -5751,3 +5751,16 @@ identical on V3.1493 base; build green boot stamp V3.1494;
 manifest 426 files digest e6e4c601, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1495 king's-coin silver denomination: King's Coin amounts are
+exact silver (price/reserve 1125 silver = 11 gold and 25 silver),
+but the coin card printed bare decimal gold and rounded the
+reserve/funds to one decimal («11.3 ذهب», salary fund «0.3 ذهب»),
+and both build coin notes printed «11.25 ذهب من الاحتياطي». Price,
+reserve, salary/mission funds, milestone and both coin notes now
+name gold and silver; no logic/number change. Guard v31495 5
+defect FAIL before (plus version/list), green after incl. 60
+ticks; v31494/v3309/v3930/honest-text/advisor-daily green; build
+green boot stamp V3.1495; manifest 426 files digest a6d2cf1a,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

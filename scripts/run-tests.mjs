@@ -635,6 +635,7 @@ export const CURATED = [
   'tests/v31492-bank-networth-silver-test.ts',
   'tests/v31493-bank-face-networth-silver-test.ts',
   'tests/v31494-inheritance-card-silver-test.ts',
+  'tests/v31495-kings-coin-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

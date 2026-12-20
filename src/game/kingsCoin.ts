@@ -1,4 +1,4 @@
-import { purseValueSilver, SILVER_PER_GOLD } from './silver';
+import { formatSilverAr, purseValueSilver, SILVER_PER_GOLD } from './silver';
 import type {
   Citizen,
   KingsCoinMissionPayment,
@@ -945,7 +945,7 @@ export function kingsCoinFundingView(coin: KingsCoinState): KingsCoinFundingView
 export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now()): Array<{ labelAr: string; valueAr: string }> {
   const fmtCoins = (cents: number) =>
     `${(cents / COIN_CENTS).toFixed(2).replace(/\.?0+$/, '') || '0'} عملة`;
-  const fmtGold = (silver: number) => `${(silver / SILVER_PER_GOLD).toFixed(1)} ذهب`;
+  const fmtGold = (silver: number) => formatSilverAr(silver);
   const b = coverageB(coin.reserveSilver, coin.coinCents, coin.priceSilver);
   const offers = missionOffersOpen(coin);
   const playedMsToday = coin.play.dayKey === realDayKey(nowMs) ? coin.play.playedMs : 0;
@@ -955,7 +955,7 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
     { labelAr: 'رصيدك من عملة الملك', valueAr: fmtCoins(coin.coinCents) },
     {
       labelAr: 'سعر اليوم',
-      valueAr: `${(coin.priceSilver / SILVER_PER_GOLD).toFixed(2)} ذهب للعملة (بين 8 و12)`,
+      valueAr: `${formatSilverAr(coin.priceSilver)} للعملة (بين 8 و12 ذهب)`,
     },
     {
       labelAr: 'تغطية العملة',
