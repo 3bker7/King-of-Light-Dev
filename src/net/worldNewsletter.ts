@@ -1,9 +1,10 @@
 import { computePeoplesBankNetWorth } from '../game/bank';
-import { formatSilverAr } from '../game/silver';
+import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { TRADED_RESOURCES } from '../game/constants';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
+import { palaceSilver } from './marketCurrency';
 import { GOLD_BAND_LABELS_AR } from './worldMap';
 import {
   MAX_KINGDOM_NAME_LENGTH,
@@ -163,8 +164,9 @@ export function buildNewsletterLines(
     Number.isFinite(aggregates.worldPalaceGold) &&
     aggregates.worldPalaceGold >= 0
   ) {
+    // V3.1607: exact gold/silver — flooring hid the palace silver.
     lines.push(
-      `خزينة قصر العالم: ${Math.floor(aggregates.worldPalaceGold)} ذهب.`
+      `خزينة قصر العالم: ${formatGoldAmountAr(aggregates.worldPalaceGold)}.`
     );
   }
 
@@ -183,10 +185,11 @@ export function buildNewsletterLines(
         richestBand = band;
       }
     }
+    // V3.1607: exact gold/silver — net worth carries bank silver.
     lines.push(
-      `صافي ما يملكه بنك الشعب: ${Math.floor(
+      `صافي بنك الشعب: ${formatGoldAmountAr(
         aggregates.peoplesBankNetWorth
-      )} ذهب، مقارنة بأعلى شريحة\nبين الممالك (${GOLD_BAND_LABELS_AR[richestBand]}).`
+      )}، مقارنة بأعلى شريحة\nبين الممالك (${GOLD_BAND_LABELS_AR[richestBand]}).`
     );
   }
 
@@ -300,13 +303,14 @@ export async function fetchOrCreateDailyWorldNewsletter(
       ? (statsSnap.data() as MarketStatsDoc)
       : null;
 
-    const palaceRawGold = palaceSnap.exists()
-      ? (palaceSnap.data() as Record<string, unknown>).gold
+    // V3.1607: exact palace silver (fees land in silver; the gold
+    // field is only its floored mirror). Corrupt reads omit the
+    // line, never invent a number.
+    const palaceSilverExact = palaceSnap.exists()
+      ? palaceSilver(palaceSnap.data() as Record<string, unknown>)
       : null;
     const worldPalaceGold =
-      typeof palaceRawGold === 'number' && Number.isFinite(palaceRawGold)
-        ? Math.max(0, Math.floor(palaceRawGold))
-        : null;
+      palaceSilverExact === null ? null : palaceSilverExact / 100;
 
     const peoplesBankNetWorth = input.worldBourse
       ? computePeoplesBankNetWorth(

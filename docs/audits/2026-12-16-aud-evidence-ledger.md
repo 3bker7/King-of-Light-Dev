@@ -7146,3 +7146,19 @@ v377 green, v3613/v3657 failures identical to V3.1605 base.
 Build green boot stamp V3.1606; manifest 426 files digest
 53dfea2e, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1607 newsletter palace/bank silver: the world newsletter
+floored the world-palace treasury and the People's Bank net
+worth to whole gold, and read the palace from its floored gold
+mirror alone, so 12 gold + 34 silver read «12 ذهب» and a
+silver-only treasury read «0 ذهب». Exact palace silver via
+palaceSilver (corrupt omits the line) and formatGoldAmountAr
+for both values now name gold and silver on short lines;
+display only, no calculation changed. Guard v31607 8 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+honest-text/v31571/v3859/v31001/v31606 green, world2 internal
+mover-percent failure unrelated to this slice. One-minute
+simulation sound (94,168 ticks, finite gold). Build green
+boot stamp V3.1607; manifest 426 files digest ef85b180,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
