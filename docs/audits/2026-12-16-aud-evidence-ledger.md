@@ -9440,3 +9440,17 @@ simulation sound (93,372 ticks, gold 1574, population 16).
 Build green boot stamp V3.1762; manifest 427 files digest
 46ca7bf3, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1763 basket points counted noun: living-basket faces
+printed a fixed counted noun («سلة المعيشة 103 نقطة»,
+«متوسط 3 شهور 103 نقطة»); now pointsCountAr («103 نقاط»,
+«203 نقاط», «111 نقطة») in wage-index reason lines,
+old-save rebuild (bare or wrong unit) and mizan band lines.
+Guard v31763 fail-before (8 defect fails + version/list)
+then green 18/18 incl. 60 ticks; v31762, honest-text,
+advisor-daily, v3836 green (13/13); v31678 remaining 3
+fails identical on V3.1762 base. One-minute simulation
+sound (92,696 ticks, gold 1573, population 16).
+Build green boot stamp V3.1763; manifest 427 files digest
+c3d4f467, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

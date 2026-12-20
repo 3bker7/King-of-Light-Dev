@@ -70,13 +70,13 @@ const faces: Array<[string, string, string[]]> = [
   ['treasury warning', 'src/game/gameState.ts',
     ['الغلاء مرتفع (${nextInflationIndex} نقطة)']],
   ['mizan detectors', 'src/game/mizanDetectors.ts',
-    ['سلة المعيشة ${Math.round(last.basketIndex)} نقطة فوق',
-     'سلة المعيشة ${Math.round(last.basketIndex)} نقطة تحت']],
+    ['سلة المعيشة ${pointsCountAr(Math.round(last.basketIndex))} فوق',
+     'سلة المعيشة ${pointsCountAr(Math.round(last.basketIndex))} تحت']],
   ['world newsletter', 'src/net/worldNewsletter.ts',
     ['الغلاء العالمي اليوم: ${pointsCountAr(Math.round(']],
   ['wage index lines', 'src/game/wageIndex.ts',
-    ['سلة المعيشة ${basket} نقطة',
-     'متوسط 3 شهور ${Math.round(smoothed)} نقطة']],
+    ['سلة المعيشة ${pointsCountAr(basket)}',
+     'متوسط 3 شهور ${pointsCountAr(Math.round(smoothed))}']],
 ];
 for (const [name, path, needles] of faces) {
   const src = readFileSync(path, 'utf8');
