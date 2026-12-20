@@ -2680,10 +2680,19 @@ export function computeAdvisorBriefing(
             : { type: 'arm_theme', themeId: 'shop' },
         });
       } else if ((stats.theftsCaught ?? 0) > 0) {
+        // V3.1395: medium line naming hungry thieves, never
+        // buttonless — a maintenance-stopped farm is opened, not
+        // replaced; otherwise arm the farm that grows more food,
+        // the same hunger remedy the food lines offer.
+        const stoppedFarm = advisorStoppedThemeCubeId(input.cubes, 'farm');
         lines.push({
           severity: 'medium',
-          textAr: `ضُبطت ${stats.theftsCaught} سرقة الشهر الماضي — جائعون يائسون يمدّون أيديهم`,
-          action: { type: 'none' },
+          textAr: stoppedFarm !== null
+            ? `ضُبطت ${stats.theftsCaught} سرقة الشهر الماضي — مزرعة واقفة صيانة، ادفعها.`
+            : `ضُبطت ${stats.theftsCaught} سرقة الشهر الماضي — جائعون يائسون يمدّون أيديهم`,
+          action: stoppedFarm !== null
+            ? { type: 'focus_cube', cubeId: stoppedFarm }
+            : { type: 'arm_theme', themeId: 'farm' },
         });
       } else if (wealthyShare >= 0.25) {
         lines.push({

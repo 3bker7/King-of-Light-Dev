@@ -4426,3 +4426,14 @@ after incl. 60 ticks; honest-text, advisor-daily, v31393 and
 v31376 green (12/12 files); build green boot stamp V3.1394;
 manifest 424 files digest a8543e48, candidate rules 8d6a81fc
 excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1395 advisor monthly thefts line action: the monthly
+summary's caught-thefts line was medium severity with no button,
+naming hungry desperate thieves and taking the player nowhere.
+It now opens a maintenance-stopped farm (either half), arms the
+farm build only when none stands stopped, and no thefts stays
+silent. Guard v31395 3 defect FAIL before (plus version/list),
+12/12 after incl. 60 ticks; honest-text 36/36, advisor-daily
+83/83 and v31394 green; build green boot stamp V3.1395;
+manifest regenerated, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
