@@ -5406,3 +5406,14 @@ playtest-logic 5 failures identical on V3.1466 base; build
 green boot stamp V3.1467; manifest 426 files digest
 8be807ff, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1468 market reason lines: listing block reasons carry
+real line breaks (each line under 12 words) but the overlay
+rendered them in a plain li, collapsing breaks into one
+long block on the player's face. Reason items now render
+whitespace-pre-line. Guard v31468 1 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31467/honest-text/advisor-daily green (11/11 files);
+build green boot stamp V3.1468; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

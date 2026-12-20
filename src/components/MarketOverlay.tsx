@@ -598,7 +598,7 @@ export function MarketOverlay({
                 {listingReasons.length > 0 && (
                   <ul className="text-xs font-bold text-[#8E2A1F] space-y-0.5">
                     {listingReasons.map((reason) => (
-                      <li key={reason}>• {reason}</li>
+                      <li key={reason} className="whitespace-pre-line">• {reason}</li>
                     ))}
                   </ul>
                 )}

@@ -608,6 +608,7 @@ export const CURATED = [
   'tests/v31465-population-locked-fix-goals-test.ts',
   'tests/v31466-satisfaction-effective-level-test.ts',
   'tests/v31467-market-reservation-lines-test.ts',
+  'tests/v31468-market-reason-lines-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
