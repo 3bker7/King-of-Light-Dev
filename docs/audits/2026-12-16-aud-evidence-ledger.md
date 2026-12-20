@@ -7180,3 +7180,21 @@ v31607/v31606/v31604 green. One-minute simulation sound
 manifest 426 files digest b5824570, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1609 card spendable surplus silver: the citizen card's
+spendable-surplus line named whole gold only («يقدر يصرف فوقها
+769 ذهب» for 1000 gold + 99.5 silver above a 206 reserve and a
+25.505 wage reserve, exact 769 gold + 49 silver), and a
+silver-only surplus read «0 ذهب»; the wage-reserve line hid
+unpaidWageSilver the same way («25 ذهب» for 25.505). Both lines
+now name gold/silver exactly via purseExactGold and the exact
+unpaid silver (half-silver steps, forged clamped at 99.5, NaN
+zero); display only, reserve/spending gates untouched.
+Guard v31609 4 defect FAIL before (plus version/list), 12/12
+green after incl. 60 ticks; honest-text 36/36 and
+v3908/v31608 green, v3305 failures identical to V3.1608 base.
+One-minute simulation sound (95,626 ticks, satisfaction 98,
+finite gold 1574). Build green boot stamp V3.1609; manifest
+426 files digest cb31b6bf, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public.
+AUD 0/24.

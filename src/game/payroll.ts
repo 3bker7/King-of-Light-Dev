@@ -7,6 +7,7 @@ import {
   WAGE_BY_THEME,
 } from './constants';
 import { ambitionSavingProfile } from './ambitionSaving';
+import { purseExactGold } from './investmentFinance';
 import { computeCitizenMood } from './decisions';
 import { TRAIT_LABELS_AR } from './personality';
 import { computeStaffing, makeSlotKey } from './production';
@@ -485,15 +486,26 @@ export function citizenWageAmbitionView(
       : `بيكرر مشروع ورا مشروع وعنده ${ownedProjects} دلوقتي`;
     // V3.908: spending also protects the employer wage reserve
     // (filled ad wage + unpaid) — the card surplus must match.
+    // V3.1609: the card names money exactly — the wage reserve
+    // carries unpaidWageSilver and the spendable surplus carries
+    // the saver's wageSilver purse (half-silver steps, forged
+    // clamped at the 99.5 fraction cap). Whole-gold display hid
+    // up to 99.5 silver on both lines. Display only: reserve and
+    // spending gates are untouched.
     const wageReserve = state.privateAds
       .filter((a) => a.ownerId === citizen.id)
       .reduce(
         (sum, a) =>
           sum + (a.filledBy != null ? Math.max(0, a.wage) : 0) +
-          Math.max(0, a.unpaidWage ?? 0),
+          Math.max(0, a.unpaidWage ?? 0) +
+          Math.min(99.5, Math.max(0,
+            Math.round((typeof a.unpaidWageSilver === 'number' &&
+              Number.isFinite(a.unpaidWageSilver)
+              ? a.unpaidWageSilver : 0) * 2) / 2)) / 100,
         0
       );
-    const surplus = Math.max(0, citizen.wealth - profile.reserveGold - wageReserve);
+    const surplus = Math.max(
+      0, purseExactGold(citizen) - profile.reserveGold - wageReserve);
     linesAr.push(`طموحه «${traitAr}».`);
     linesAr.push(`${targetAr}.`);
     linesAr.push(`بيحمي ${profile.reserveGold} ذهب للادخار.`);
@@ -501,9 +513,9 @@ export function citizenWageAmbitionView(
     // not an independent bank account and it earns no return.
     linesAr.push('الادخار جزء محمي من ماله نفسه.');
     linesAr.push('مش حساب بنكي مستقل ولا عائد.');
-    if (wageReserve > 0) linesAr.push(`أجور عماله محجوزة ${wageReserve} ذهب.`);
+    if (wageReserve > 0) linesAr.push(`أجور عماله محجوزة ${formatGoldAmountAr(wageReserve)}.`);
     linesAr.push('مش بيصرفها على الترفيه.');
-    linesAr.push(`يقدر يصرف فوقها ${surplus} ذهب.`);
+    linesAr.push(`يقدر يصرف فوقها ${surplus > 0 ? formatGoldAmountAr(surplus) : '0 ذهب'}.`);
     linesAr.push('الأكل واللبس الأساسي لا يُمنعان.');
   } else {
     // V3.946: split under the under-12-words law (was a
