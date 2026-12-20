@@ -6651,3 +6651,15 @@ ledger/silver suites green (14/14 files); build green boot
 stamp V3.1567; manifest 426 files digest cff9f784, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1568 wage settlement silver name: wage settlement due, paid,
+grant and withheld-tax ledger labels named the raw silver count
+(«مستحق 7500 فضة»), hiding the gold part, although every real
+crew aggregate passes one gold. Labels now name gold and silver
+through formatSilverAr; memo labels still read exact silver,
+under-gold half unchanged. Guard v31568 12 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31567/honest-text/advisor-daily/v3244 green (12/12 files); build
+green boot stamp V3.1568; manifest 426 files digest 9fa8ea35,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

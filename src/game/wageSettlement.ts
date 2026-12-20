@@ -3,6 +3,7 @@ import { flooredWage } from './payroll';
 import {
   creditCitizenSilver,
   dailyWageSilver,
+  formatSilverAr,
   monthlyAdvanceSilver,
   purseAdd,
   purseValueSilver,
@@ -350,6 +351,7 @@ function settleEntitlements(
     treasury = purseAdd(treasury, -outflowSilver);
   }
 
+  // V3.1568: labels name gold and silver, not raw silver.
   // Separated silver-exact entries (V3.244). Due and withheld tax
   // are memos (0 movement: tax never leaves the treasury); the
   // grant share of the outflow is its own line; palace funding
@@ -360,7 +362,7 @@ function settleEntitlements(
       amount: 0,
       amountSilver: 0,
       memoSilver: dueSilver,
-      labelAr: `${labelAr} — مستحق ${dueSilver} فضة`,
+      labelAr: `${labelAr} — مستحق ${formatSilverAr(dueSilver)}`,
     });
   }
   const grantPaidSilver = Math.min(coveredBonusSilver, outflowSilver);
@@ -370,7 +372,7 @@ function settleEntitlements(
       kind: 'payroll',
       amount: -wagePaidSilver / SILVER_PER_GOLD,
       amountSilver: -wagePaidSilver,
-      labelAr: `${labelAr} (${wagePaidSilver} فضة)`,
+      labelAr: `${labelAr} (${formatSilverAr(wagePaidSilver)})`,
     });
   }
   if (grantPaidSilver > 0) {
@@ -380,7 +382,7 @@ function settleEntitlements(
       amountSilver: -grantPaidSilver,
       labelAr: formatTransferLabelAr(
         'treasury', 'citizens',
-        `منح ملكية على المرتبات (${grantPaidSilver} فضة)`),
+        `منح ملكية على المرتبات (${formatSilverAr(grantPaidSilver)})`),
     });
   }
   if (coveredWithheldSilver > 0) {
@@ -391,7 +393,7 @@ function settleEntitlements(
       memoSilver: coveredWithheldSilver,
       labelAr: formatTransferLabelAr(
         'citizens', 'treasury',
-        `ضرائب مرتبات محتجزة (${coveredWithheldSilver} فضة)`),
+        `ضرائب مرتبات محتجزة (${formatSilverAr(coveredWithheldSilver)})`),
     });
   }
 
