@@ -54,7 +54,7 @@ import { MOSQUE_CAPACITY_PER_BUILDING } from './prayer';
 import { ageYears } from './citizens';
 import { currentOutfit, getWardrobe, wearableWardrobeOutfitIndex } from './wardrobe';
 import { STRINGS } from './strings';
-import { SILVER_PER_GOLD, formatGoldAmountAr, roundToCopperStep } from './silver';
+import { SILVER_PER_GOLD, averageCitizenWealthGold, formatGoldAmountAr, roundToCopperStep } from './silver';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeJusticeStopAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
 import type {
@@ -754,7 +754,7 @@ export function filterStaleAdvisorLines(
       : null;
   const avgCitizenWealth =
     current.citizenWealth !== undefined
-      ? Math.floor(current.citizenWealth / Math.max(1, population))
+      ? averageCitizenWealthGold(citizens, current.citizenWealth, population)
       : null;
   return lines.filter((line) => {
     const t = line.textAr;
@@ -2423,8 +2423,8 @@ export function computeAdvisorBriefing(
     input.prices,
     input.totalMonths
   );
-  const avgCitizenWealth = Math.floor(
-    input.citizenWealth / Math.max(1, input.population)
+  const avgCitizenWealth = averageCitizenWealthGold(
+    input.citizens, input.citizenWealth, input.population
   );
 
   // 1. arrears > 0 -> critical. Mega-audit Tier 5: the old line claimed
@@ -2776,10 +2776,10 @@ export function computeAdvisorBriefing(
       severity: 'medium',
       textAr:
         !arrearsStanding && stoppedWorkplace !== null
-          ? `متوسط ثروة المواطن ${avgCitizenWealth} — مكان عمل واقف صيانة، ادفعها.`
+          ? `متوسط ثروة المواطن ${formatGoldAmountAr(avgCitizenWealth)} — مكان عمل واقف صيانة، ادفعها.`
           : avgCitizenWealth < 10
-            ? `جيوب المواطنين شبه فارغة: متوسط الثروة ${avgCitizenWealth} ذهب فقط`
-            : `متوسط ثروة المواطن ${avgCitizenWealth} — الشعب فقير`,
+            ? `جيوب المواطنين شبه فارغة: متوسط الثروة ${formatGoldAmountAr(avgCitizenWealth)} فقط`
+            : `متوسط ثروة المواطن ${formatGoldAmountAr(avgCitizenWealth)} — الشعب فقير`,
       action:
         arrearsStanding
           ? { type: 'open_bank' }

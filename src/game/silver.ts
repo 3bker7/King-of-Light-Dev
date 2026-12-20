@@ -90,6 +90,33 @@ export function citizenWealthSilver(
   return total;
 }
 
+/** V3.1603: average citizen wealth in exact gold — the recorded
+ *  whole-gold total plus every wageSilver purse (half-silver
+ *  steps, forged clamped at the 99.5 fraction cap), divided by
+ *  population without flooring. Flooring whole gold alone named
+ *  19 gold for citizens averaging 19 gold and 99.5 silver, and
+ *  could keep a poverty line alive above its own 20-gold line. */
+export function averageCitizenWealthGold(
+  citizens: readonly { wageSilver?: number }[] | undefined,
+  recordedGold: number,
+  population: number
+): number {
+  const recordedSilver =
+    Math.max(0, Math.floor(recordedGold) || 0) * SILVER_PER_GOLD;
+  let purseSilver = 0;
+  if (Array.isArray(citizens)) {
+    for (const c of citizens) {
+      const purse = c?.wageSilver;
+      if (typeof purse === 'number' && Number.isFinite(purse)) {
+        purseSilver += Math.min(99.5, Math.max(0,
+          Math.round(purse * 2) / 2));
+      }
+    }
+  }
+  const people = Math.max(1, Math.floor(population) || 1);
+  return (recordedSilver + purseSilver) / SILVER_PER_GOLD / people;
+}
+
 /** Player-facing gold amount that may carry silver fractions (tax
  *  statements): "12 ذهب و34 فضة", never a bare decimal gold. */
 export function formatGoldAmountAr(gold: number): string {

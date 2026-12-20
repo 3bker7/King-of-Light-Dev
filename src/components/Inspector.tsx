@@ -40,7 +40,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
-import { formatGoldAmountAr } from '../game/silver';
+import { averageCitizenWealthGold, formatGoldAmountAr } from '../game/silver';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -1645,8 +1645,8 @@ export function Inspector({
       computeMonthLedgerSummary(state.ledger, state.day);
     const goldLedgerView = goldLedgerMovementBalanceReasonView(state);
     const unreadFaxes = countUnreadFaxes(state.officeFaxes);
-    const avgCitizenWealth = Math.floor(
-      state.citizenWealth / Math.max(1, state.population)
+    const avgCitizenWealth = averageCitizenWealthGold(
+      state.citizens, state.citizenWealth, state.population
     );
     const draftPolicy = {
       mode: draftTaxMode,
@@ -2492,7 +2492,7 @@ export function Inspector({
                 متوسط ثروة المواطن
               </span>
               <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                {avgCitizenWealth} ذهب
+                {formatGoldAmountAr(avgCitizenWealth)}
               </span>
             </div>
 

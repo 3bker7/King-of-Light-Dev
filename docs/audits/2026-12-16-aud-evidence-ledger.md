@@ -7086,3 +7086,16 @@ v31602 6 defect FAIL before (plus version/list), green after incl.
 V3.1602; manifest 426 files digest 267ff76e, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1603 average citizen wealth silver: average citizen wealth
+read whole-gold wealth only and floored the division, so ten
+citizens with 19 gold + 99.5 silver each were named «19 ذهب»
+by the advisor and palace inspector, and a true average above
+the 20-gold poverty line could still trigger and keep the
+poverty line. The exact average now includes every wageSilver
+purse (forged clamped at 99.5) and names gold/silver. Guard
+v31603 9 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31602/v31512/v31394/honest-text/advisor-daily
+green. Build green boot stamp V3.1603; manifest 426 files
+digest 419b969e, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
