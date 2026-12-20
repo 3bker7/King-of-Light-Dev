@@ -2586,13 +2586,13 @@ export function computeAdvisorBriefing(
     if (istisna.status === 'frozen') {
       lines.push({
         severity: 'critical',
-        textAr: `استصناع مجمّد: باقي ${istisnaOutstanding(istisna)}، مؤجل ${istisna.deferredDue} ذهب.`,
+        textAr: `استصناع مجمّد: باقي ${formatGoldAmountAr(istisnaOutstanding(istisna))}،\nمؤجل ${formatGoldAmountAr(istisna.deferredDue)}.`,
         action: { type: 'open_bank' },
       });
     } else if (istisna.status === 'active' && istisna.deferredDue > 0) {
       lines.push({
         severity: 'high',
-        textAr: `أقساط مؤجلة ${istisna.deferredDue} من ${istisna.repayable} ذهب؛ لا زيادة.`,
+        textAr: `أقساط مؤجلة ${formatGoldAmountAr(istisna.deferredDue)} من\n${formatGoldAmountAr(istisna.repayable)}؛ لا زيادة.`,
         action: { type: 'open_bank' },
       });
     } else if (
@@ -4268,13 +4268,13 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (istisna.status === 'frozen') {
       guidance.push({
         severity: 'critical',
-        textAr: `استصناع مجمّد: باقي ${istisnaOutstanding(istisna)}، مؤجل ${istisna.deferredDue} ذهب.`,
+        textAr: `استصناع مجمّد: باقي ${formatGoldAmountAr(istisnaOutstanding(istisna))}،\nمؤجل ${formatGoldAmountAr(istisna.deferredDue)}.`,
         action: { type: 'open_bank' },
       });
     } else if (istisna.status === 'active' && istisna.deferredDue > 0) {
       guidance.push({
         severity: 'high',
-        textAr: `أقساط مؤجلة ${istisna.deferredDue} من ${istisna.repayable} ذهب؛ لا زيادة.`,
+        textAr: `أقساط مؤجلة ${formatGoldAmountAr(istisna.deferredDue)} من\n${formatGoldAmountAr(istisna.repayable)}؛ لا زيادة.`,
         action: { type: 'open_bank' },
       });
     }

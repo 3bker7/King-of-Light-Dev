@@ -617,7 +617,7 @@ export function BankOverlay({
                         arrearsAmount > 0
                           ? `٢) متأخرات مجمعة ${formatGoldAmountAr(arrearsAmount)} — تتسوى مع الرواتب`
                           : ist.deferredDue > 0
-                            ? `٢) سجل نضيف: عليك قسط متأخر ${ist.deferredDue} ذهب`
+                            ? `٢) سجل نضيف: عليك قسط متأخر ${formatGoldAmountAr(ist.deferredDue)}`
                             : ist.status === 'frozen'
                               ? '٢) سجل نضيف: التمويل موقوف لتعثر لسه ما اتحلش'
                               : '٢) سجل نضيف: مفيش متأخرات'

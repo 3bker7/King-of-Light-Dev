@@ -164,7 +164,7 @@ export function bankRequestSourceRepaymentView(
     'في غيابك القسط يتأجل بس من غير فوتة ولا بيع',
     `الاستصناع: ${istStatusAr}`,
     ...(ist.status === 'active' || ist.status === 'frozen'
-      ? [`باقي ${istOwed} ذهب`, `القسط القادم ${istNextDue} ذهب`]
+      ? [`باقي ${formatGoldAmountAr(istOwed)}`, `القسط القادم ${formatGoldAmountAr(istNextDue)}`]
       : [`يقدر يستصنع ${istPotential} ذهب`, `المتاح فعلًا ${istCapacity} ذهب`, `ربحه المعلن ${marginPct}٪`]),
     'ثمنه ثابت، ما يزيدش بالتأخير',
     'تمويل بناء بس، مش نقد',

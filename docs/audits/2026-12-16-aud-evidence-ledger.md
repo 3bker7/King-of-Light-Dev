@@ -6976,3 +6976,16 @@ incl. 60 ticks; v31592/honest-text/advisor-daily green
 base. Build green boot stamp V3.1593; manifest 426 files
 digest 30d5dee8, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1594 istisna installment name: bank view owed/next-due,
+bank overlay clean-record deferred row, and advisor
+monthly/daily frozen/deferred lines named fractional gold
+bare («باقي 37.5 ذهب», «مؤجل 18.75 ذهب») hiding silver.
+All seven faces now name gold/silver through
+formatGoldAmountAr; advisor lines split under 12 words.
+Guard v31594 11 defect FAIL before (plus version/list),
+24/24 after incl. 60 ticks; v31593/honest-text/
+advisor-daily green. Build green boot stamp V3.1594;
+manifest 426 files, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public.
+AUD 0/24.
