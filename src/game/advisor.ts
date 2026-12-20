@@ -646,6 +646,21 @@ export function advisorStoppedWorkplaceCubeId(
   return null;
 }
 
+/** V3.1392: a maintenance-stopped building of one theme (either
+ *  half) is opened, not replaced — the tool lines armed a new
+ *  blacksmith/workshop beside a stopped one ready to serve
+ *  again once its upkeep is paid. */
+export function advisorStoppedThemeCubeId(
+  cubes: readonly Cube[],
+  themeId: ThemeId
+): number | null {
+  for (const c of cubes) {
+    if (c.owner !== 'player' || !c.degraded) continue;
+    if (c.themeId === themeId || c.secondThemeId === themeId) return c.id;
+  }
+  return null;
+}
+
 export function filterStaleAdvisorLines(
   lines: readonly BriefLine[],
   cubes: Cube[],
@@ -2943,18 +2958,30 @@ export function computeAdvisorBriefing(
       action: { type: 'none' } });
   }
   if ((input.lastMonthStats.toolRepairsUnmet ?? 0) > 0) {
+    // V3.1392: a stopped blacksmith is opened, not replaced.
+    const stoppedBlacksmith = advisorStoppedThemeCubeId(input.cubes, 'blacksmith');
     lines.push({
       severity: 'medium',
-      textAr: `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} — زوّد الحدادين والنجارين.`,
-      action: { type: 'arm_theme', themeId: 'blacksmith' },
+      textAr: stoppedBlacksmith !== null
+        ? `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} — الحداد واقف صيانة، ادفعها.`
+        : `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} — زوّد الحدادين والنجارين.`,
+      action: stoppedBlacksmith !== null
+        ? { type: 'focus_cube', cubeId: stoppedBlacksmith }
+        : { type: 'arm_theme', themeId: 'blacksmith' },
     });
   }
   if ((input.lastMonthStats.toolConsumablesUnmet ?? 0) > 0 &&
     (!input.warehouse || advisorToolsStock(input.warehouse) <= 0)) {
+    // V3.1392: a stopped workshop is opened, not replaced.
+    const stoppedWorkshop = advisorStoppedThemeCubeId(input.cubes, 'workshop');
     lines.push({
       severity: 'medium',
-      textAr: `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} — مخزن الأدوات فارغ.`,
-      action: { type: 'arm_theme', themeId: 'workshop' },
+      textAr: stoppedWorkshop !== null
+        ? `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} — الورشة واقفة صيانة، ادفعها.`
+        : `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} — مخزن الأدوات فارغ.`,
+      action: stoppedWorkshop !== null
+        ? { type: 'focus_cube', cubeId: stoppedWorkshop }
+        : { type: 'arm_theme', themeId: 'workshop' },
     });
   }
 

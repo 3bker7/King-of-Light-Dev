@@ -4387,3 +4387,16 @@ advisor-daily, v31370 and v31390 green (10/10 files); build
 green boot stamp V3.1391; manifest 424 files digest 0fdae2e0,
 candidate rules 8d6a81fc excluded. No economy/Firebase/public.
 AUD 0/24.
+
+V3.1392 advisor monthly tool lines stopped buildings: the
+monthly summary's tool-repair and tool-consumable lines always
+armed a new blacksmith/workshop, even beside a
+maintenance-stopped blacksmith/workshop ready to serve again.
+They now name and open the stopped building (either half),
+arm the build only when none stands stopped, and stay silent
+with nothing unmet. Guard v31392 4 defect FAIL before (plus
+version/list), 21/21 after incl. 60 ticks; honest-text,
+advisor-daily and v31391 green (actionable-deep-links 13
+pre-existing fails, identical before); build green boot stamp
+V3.1392; manifest 424 files digest 7166847e, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
