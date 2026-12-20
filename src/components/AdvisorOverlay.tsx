@@ -263,6 +263,7 @@ function focusLabelForLine(
 function currentAdvisorState(state: GameState) {
   return {
     arrears: state.arrears,
+    arrearsSilver: state.salarySystem?.unpaidSilver,
     satisfaction: state.satisfaction,
     gold: state.gold,
     inflationIndex: state.inflationIndex,

@@ -193,6 +193,8 @@ export function foodSourceState(
 
 export interface AdvisorCurrentState {
   arrears?: number;
+  /** Silver remainder of the arrears pool (0–99). Absent ⇒ 0. */
+  arrearsSilver?: number;
   satisfaction?: number;
   gold?: number;
   inflationIndex?: number;
@@ -759,7 +761,10 @@ export function filterStaleAdvisorLines(
     if (food.working && /لا مصدر طعام|مصدر الطعام موجود لكنه بلا عمال/.test(t)) return false;
     if (food.exists && /لا مصدر طعام بعد/.test(t)) return false;
     if (hasWell && /الماء يكفي|ابنِ بئراً|لا مصدر مياه/.test(t)) return false;
-    if (current.arrears !== undefined && current.arrears <= 0 &&
+    // V3.1507: arrears are one exact pool — silver-only arrears
+    // (gold 0, silver standing) never resolve the stored line.
+    if (current.arrears !== undefined &&
+      arrearsPoolSilver(current.arrears, current.arrearsSilver) <= 0 &&
       /متأخرات رواتب|متأخرات أجور/.test(t)) return false;
     if (housingQueue !== null && housingQueue < 5 &&
       /طابور الإسكان|أسر بلا بيوت/.test(t)) return false;
@@ -2319,6 +2324,7 @@ export function advisorDiagnosisRouteFixView(
   const stored = state.advisorBriefing?.lines ?? [];
   const shown = filterStaleAdvisorLines(stored, state.cubes, state.population, state.citizens, {
     arrears: state.arrears,
+    arrearsSilver: state.salarySystem?.unpaidSilver,
     satisfaction: state.satisfaction,
     gold: state.gold,
     inflationIndex: state.inflationIndex,

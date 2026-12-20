@@ -5908,3 +5908,13 @@ identical to V3.1505 base, observatory pins updated to exact-silver
 phrasing; build green boot stamp V3.1506; manifest 426 files
 digest 7758bf61, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1507 stale-line arrears silver: stored advisor arrears line no
+longer dropped as resolved while silver-only arrears stand;
+filter reads exact pool, overlay+diagnosis pass silver remainder.
+Guard v31507 defect fails before, 9/9 after incl. 60-tick sim;
+v31506/v31503/v3296/honest-text/advisor-daily green;
+gemini-priorities 12/14 identical to V3.1506 base; build green
+boot stamp V3.1507; manifest 426 files, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No Firebase/public.
+AUD 0/24.
