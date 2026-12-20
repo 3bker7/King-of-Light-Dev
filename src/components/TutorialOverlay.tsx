@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
-  loadTutorialProgress, saveTutorialProgress,
+  loadTutorialProgress, saveTutorialProgress, pickGlowTarget,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -80,11 +80,17 @@ export function TutorialOverlay({ active, onClaim, onClose,
   useEffect(() => {
     if (!active || !step) { setRing(null); return; }
     const locate = () => {
-      const el = [...document.querySelectorAll('[aria-label]')]
-        .find((n) => (n.getAttribute('aria-label') ?? '')
-          .includes(step.targetAr)) as HTMLElement | undefined;
-      if (!el) { setRing(null); return; }
-      const r = el.getBoundingClientRect();
+      const candidates = [...document.querySelectorAll('[aria-label]')]
+        .map((n) => {
+          const r = (n as HTMLElement).getBoundingClientRect();
+          return { el: n as HTMLElement, rect: r,
+            label: n.getAttribute('aria-label') ?? '',
+            w: r.width, h: r.height,
+            insideTutorial: !!n.closest('[data-tutorial-overlay]') };
+        });
+      const hit = pickGlowTarget(candidates, step.targetAr);
+      if (!hit) { setRing(null); return; }
+      const r = hit.rect;
       setRing({ x: r.left - 6, y: r.top - 6, w: r.width + 12, h: r.height + 12 });
     };
     locate();
@@ -159,7 +165,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
   };
 
   return (
-    <div dir="rtl" className="pointer-events-none fixed inset-0 z-[95]">
+    <div dir="rtl" data-tutorial-overlay className="pointer-events-none fixed inset-0 z-[95]">
       <style>{`
         @keyframes tutorial-pulse {
           0%,100% { opacity: .95; transform: scale(1); }

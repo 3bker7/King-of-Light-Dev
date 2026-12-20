@@ -190,6 +190,16 @@ export function tutorialNextStep(args: {
     justInTimeStep(args.trigger, args.seen ?? []);
 }
 
+/** V3.1428: glow ring lights a visible place only — a folded
+ *  0x0 button or the tutorial's own advisor figure is not the
+ *  explained place, so both are skipped; none visible, no ring. */
+export function pickGlowTarget<T extends {
+  label: string; w: number; h: number; insideTutorial: boolean;
+}>(candidates: T[], targetAr: string): T | null {
+  return candidates.find((c) => c.label.includes(targetAr) &&
+    c.w > 0 && c.h > 0 && !c.insideTutorial) ?? null;
+}
+
 export const TUTORIAL_STORAGE_KEY = 'noor:tutorial:v1';
 
 export interface TutorialProgress {

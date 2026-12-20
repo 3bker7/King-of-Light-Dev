@@ -4866,3 +4866,13 @@ after incl. 60 ticks; v31426/v31425/v31418/honest-text/
 advisor-daily green; build green boot stamp V3.1427; manifest
 426 files, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1428 tutorial glow visible place: ring locate took the first
+aria-label match even when folded 0x0 or the tutorial's own
+advisor figure, so it could sit on nothing or on itself.
+pickGlowTarget now skips zero-size and inside-tutorial matches;
+none visible means no ring. Guard v31428 defect FAIL before
+(missing picker), 8/8 after incl. 60 ticks; v31427 green;
+build green boot stamp V3.1428; manifest 426 files, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.
