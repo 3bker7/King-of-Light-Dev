@@ -614,10 +614,13 @@ export const STRINGS = {
       smalltalk: 'حديث عابر',
     } as Record<string, string>,
     openers: {
+      // V3.1585: name the talked-about price in gold and silver —
+      // jewelry starts at 220 silver and gems at 120, so the raw
+      // count hid the gold part from the player reading the book.
       pricesUp: (resourceAr: string, price: number, pct: number) =>
-        `سمعت أن سعر ${resourceAr} ارتفع إلى ${price} فضة —\nزاد ${pct}٪ عن قيمته الأساسية.`,
+        `سمعت أن سعر ${resourceAr} ارتفع إلى ${formatSilverAr(price)}\nزاد ${pct}٪ عن قيمته الأساسية.`,
       pricesDown: (resourceAr: string, price: number, pct: number) =>
-        `سمعت أن سعر ${resourceAr} انخفض إلى ${price} فضة —\nنقص ${pct}٪ عن قيمته الأساسية.`,
+        `سمعت أن سعر ${resourceAr} انخفض إلى ${formatSilverAr(price)}\nنقص ${pct}٪ عن قيمته الأساسية.`,
       vacancyJob: (themeAr: string) =>
         `يوجد مكان عمل شاغر في ${themeAr} لم يُشغَل بعد\n— والباحثون عن عمل كثر.`,
       vacancyHome: () =>

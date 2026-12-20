@@ -6858,3 +6858,17 @@ incl. 60 ticks; v31583/honest-text/advisor-daily/market-bites
 green (13/13 files); build green boot stamp V3.1584; manifest
 426 files digest 48345456, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1585 conversation price silver name: citizen conversation
+price openers named the real bourse price as a raw silver count
+(«ارتفع إلى 250.5 فضة» for jewelry at its 220-silver base; gems
+start at 120) although it passes one gold, hiding the gold part,
+while bourse and market-story prices already name gold and
+silver. Both openers now name gold and silver through
+formatSilverAr, half-silver preserved; under-gold stays silver;
+the conversation book renders the opener's real line breaks.
+Guard v31585 6 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31584/honest-text/advisor-daily green
+(11/11 files); build green boot stamp V3.1585; manifest
+426 files digest b9ac7099, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.

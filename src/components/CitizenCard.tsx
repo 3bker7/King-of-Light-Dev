@@ -1281,7 +1281,7 @@ export function CitizenCard({
                         <span className="font-extrabold text-[#2B2118] shrink-0">
                           {line.speakerName}:
                         </span>
-                        <span>{line.textAr}</span>
+                        <span className="whitespace-pre-line">{line.textAr}</span>
                       </div>
                     ))}
                     <div className="text-[#6F5C43]">
