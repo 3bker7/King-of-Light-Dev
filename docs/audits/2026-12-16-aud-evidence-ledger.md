@@ -6663,3 +6663,15 @@ v31567/honest-text/advisor-daily/v3244 green (12/12 files); build
 green boot stamp V3.1568; manifest 426 files digest 9fa8ea35,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1569 private payroll silver name: private payroll tax and
+grant ledger labels named the raw silver count («200 فضة»),
+hiding the gold part, although one real private wage passes
+one gold. Labels now name gold and silver through
+formatSilverAr; exact amountSilver kept, under-gold half
+unchanged. Guard v31569 4 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31568/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1569; manifest 426 files digest 5f17026f,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

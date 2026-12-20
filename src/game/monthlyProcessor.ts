@@ -94,7 +94,7 @@ import {
   type WageArrearsPool,
   type WageSettlementResult,
 } from './wageSettlement';
-import { purseAdd, purseValueSilver, SILVER_PER_GOLD } from './silver';
+import { formatSilverAr, purseAdd, purseValueSilver, SILVER_PER_GOLD } from './silver';
 import { createWorldDemandState, runWorldDemandMonth } from './worldDemand';
 import { createWageIndexState, evolveWageIndex } from './wageIndex';
 import { evolveKingdomPathMonth, marketHHIFromOwners, monopolyShareFromSlots, pathEffects, sanitizeKingdomPathState } from './pathMemory';
@@ -1632,12 +1632,13 @@ export function runMonthlyProcessor(
   // Crown tax/grant lines already ride wageRes.ledgerItems
   // (payroll_tax memo / payroll_grant split) — only the PRIVATE
   // movement is ledgered here, in exact silver, never double-counted.
+  // V3.1569: labels name gold and silver, not raw silver.
   if (privPayRes.taxWithheldSilver > 0) {
     pushLedger(
       'payroll_tax',
       privPayRes.taxWithheldSilver / 100,
       formatTransferLabelAr('citizens', 'treasury',
-        `ضرائب مرتبات خاصة محتجزة (${privPayRes.taxWithheldSilver} فضة)`),
+        `ضرائب مرتبات خاصة محتجزة (${formatSilverAr(privPayRes.taxWithheldSilver)})`),
       privPayRes.taxWithheldSilver
     );
   }
@@ -1646,7 +1647,7 @@ export function runMonthlyProcessor(
       'payroll_grant',
       -privPayRes.grantsPaidSilver / 100,
       formatTransferLabelAr('treasury', 'citizens',
-        `منح ملكية على المرتبات الخاصة (${privPayRes.grantsPaidSilver} فضة)`),
+        `منح ملكية على المرتبات الخاصة (${formatSilverAr(privPayRes.grantsPaidSilver)})`),
       -privPayRes.grantsPaidSilver
     );
   }
