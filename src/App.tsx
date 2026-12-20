@@ -6027,6 +6027,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         practiceFlags={[...openedFlags,
           ...((state.warehouse?.bread ?? 0) > 0 ? ['bread-stocked'] : [])]}
         muted={state.muted}
+        playerLevel={playerLevel}
         claimedIds={state.tutorialClaimed ?? []}
         onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
         onClose={() => {

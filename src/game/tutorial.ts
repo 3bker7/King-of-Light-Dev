@@ -6,7 +6,7 @@
 // program is phased: a short start chapter for a new king, then
 // later chapters offered when their place first matters — never
 // all steps back to back. Every line stays under 12 words.
-import { TUTORIAL_STORAGE_KEY } from './constants';
+import { THEMES, TUTORIAL_STORAGE_KEY } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
 
 export { TUTORIAL_STORAGE_KEY };
@@ -147,6 +147,27 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
     return step.practiceThemes.some((t) => buildingThemes.includes(t));
   if (step.practiceFlag) return practiceFlags.includes(step.practiceFlag);
   return true;
+}
+
+/** V3.1460: a practice step whose every practice building is
+ *  still locked at the player's level (services-faith and
+ *  clothing-family at level 1 — clinic/school/mosque and the
+ *  clothing shop all unlock at level 2) must name the opening
+ *  level, never order an impossible build (AUD-11 law,
+ *  V3.1457-59). Any practice building already open keeps the
+ *  real practice hint. */
+export function tutorialPracticeHintAr(step: TutorialStep,
+  playerLevel: number): string {
+  const themes = [
+    ...(step.practiceTheme ? [step.practiceTheme] : []),
+    ...(step.practiceThemes ?? []),
+  ];
+  const unlockLevels = themes
+    .map((t) => THEMES[t as keyof typeof THEMES]?.unlockLevel)
+    .filter((n): n is number => typeof n === 'number');
+  if (unlockLevels.length && unlockLevels.every((n) => n > playerLevel))
+    return `تمرينها يفتح في المستوى ${Math.min(...unlockLevels)} — كمّل أهدافك.`;
+  return step.practiceHintAr ?? 'ابنِه فعلًا الأول، أنا مستنيك هنا.';
 }
 
 /** V3.1418 permanent kingdom guide: every explanation retrievable

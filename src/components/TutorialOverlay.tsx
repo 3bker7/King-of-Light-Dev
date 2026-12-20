@@ -10,6 +10,7 @@ import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
+  tutorialPracticeHintAr,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -51,7 +52,8 @@ function AdvisorFigure() {
 
 export function TutorialOverlay({ active, onClaim, onClose,
   jitStepId = null, buildingThemes = [], muted = false,
-  practiceFlags = [], replay = false, claimedIds = [] }: {
+  practiceFlags = [], replay = false, claimedIds = [],
+  playerLevel = 1 }: {
   active: boolean;
   onClaim: (stepId: string) => void;
   onClose: () => void;
@@ -68,6 +70,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
   replay?: boolean;
   /** V3.1424: claimed steps promise no gift again on replay. */
   claimedIds?: string[];
+  /** V3.1460: locked practice names its opening level. */
+  playerLevel?: number;
 }) {
   const [index, setIndex] = useState(() => {
     const p = loadTutorialProgress();
@@ -256,7 +260,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
           )}
           {waiting && (
             <p className="mt-1 text-sm font-black text-[#14524A]">
-              {step.practiceHintAr ?? 'ابنِه فعلًا الأول، أنا مستنيك هنا.'}
+              {tutorialPracticeHintAr(step, playerLevel)}
             </p>
           )}
           <div className="mt-2 flex flex-wrap gap-1.5">

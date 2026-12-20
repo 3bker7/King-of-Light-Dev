@@ -5298,3 +5298,17 @@ after incl. 60 ticks; v31458/honest-text/advisor-daily green
 (11/11 files); build green boot stamp V3.1459; manifest 426
 files digest da4d8789, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1460 tutorial locked practice hint named: services-faith
+(clinic/school/mosque) and clothing-family (clothing_shop)
+practice buildings all unlock at level 2, but their waiting
+hints ordered a level-1 king to build them (AUD-11, same law
+as V3.1457-59). Hint now names «تمرينها يفتح في المستوى 2 —
+كمّل أهدافك» when every practice building is locked; level 2
+and any-open-practice steps keep the real hint. Guard v31460
+defect FAIL before (missing level-aware hint; unlock levels
+proven by execution), 11/11 after incl. 60 ticks;
+v31459/v31458/v31457/v31425/v31423/honest-text/advisor-daily
+green; build green boot stamp V3.1460; manifest 426 files
+digest 45162afb, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
