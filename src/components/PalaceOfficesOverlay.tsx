@@ -77,7 +77,7 @@ import type {
   PoliceRecordKind,
   ThemeId,
 } from '../game/types';
-import { pickVisaApplicants, VISA_FEE_GOLD } from '../game/visas';
+import { pickVisaApplicants, visaApplicantFaceAr, VISA_FEE_GOLD } from '../game/visas';
 import { countWorkingPalaceGuards } from '../game/workerCounts';
 import type { WorldKingdom, WorldPos } from '../net/worldTypes';
 
@@ -1260,6 +1260,7 @@ export function PalaceOfficesOverlay({
                   <div className="space-y-1.5">
                     {visaApplicants.map((app) => {
                       const c = citizenById.get(app.citizenId);
+                      const face = visaApplicantFaceAr(c);
                       return (
                         <div
                           key={app.citizenId}
@@ -1267,14 +1268,10 @@ export function PalaceOfficesOverlay({
                         >
                           <div className="min-w-0">
                             <div className="font-extrabold text-[#2B2118] truncate">
-                              {c?.name ?? `مواطن #${app.citizenId}`}
+                              {face.nameAr}
                             </div>
                             <div className="text-xs font-bold text-[#6F5C43]">
-                              {app.reasonAr} · الثروة:{' '}
-                              <span className="tabular-nums-latin">
-                                {c?.wealth ?? 0}
-                              </span>{' '}
-                              ذهب
+                              {app.reasonAr} · الثروة: {face.wealthAr}
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded-md bg-[#E0EFEF] border border-[#8EC5C0] text-[#14524A] text-xs font-extrabold shrink-0">

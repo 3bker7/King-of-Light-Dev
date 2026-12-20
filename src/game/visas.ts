@@ -13,7 +13,7 @@ import {
   buildDepartureRecord,
 } from './mortality';
 import { recordPopulationCauses } from './family';
-import { purseAdd } from './silver';
+import { citizenWealthSilver, formatSilverAr, purseAdd } from './silver';
 import { pathEffects } from './pathMemory';
 import { readyDefectionHouseholds } from './defection';
 import { workingCitizenIds } from './workerCounts';
@@ -123,6 +123,19 @@ export function sanitizeCitizenSnapshot(
  *  - Longest CV wait first (earliest cvFiledMonth ASC, nulls last), tie-break lowest citizen.id ASC.
  *  - At most 3 applicants per month.
  */
+/** V3.1782: applicant card face — wealth is whole gold plus the
+ *  wageSilver purse, named exact; a missing citizen is unknown,
+ *  never a raw id or invented zero. */
+export function visaApplicantFaceAr(
+  citizen: Pick<Citizen, 'name' | 'wealth' | 'wageSilver'> | undefined
+): { nameAr: string; wealthAr: string } {
+  if (!citizen) return { nameAr: 'مواطن غير معروف', wealthAr: 'غير معروفة' };
+  return {
+    nameAr: citizen.name,
+    wealthAr: formatSilverAr(citizenWealthSilver([citizen], 0)),
+  };
+}
+
 export function pickVisaApplicants(
   state: Pick<
     GameState,

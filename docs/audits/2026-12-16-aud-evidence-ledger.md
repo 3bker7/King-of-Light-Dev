@@ -9690,3 +9690,14 @@ One-minute simulation sound (92,634 ticks, gold 1573,
 population 16). Build green boot stamp V3.1781; manifest
 427 files digest d3e95699, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1782 visa applicant exact wealth: applicant card printed
+whole-gold wealth only, hiding the wageSilver purse («5 ذهب»
+for 5 gold 50 silver), and a missing citizen as raw «مواطن
+#id» with invented 0. Now visaApplicantFaceAr names exact
+gold+silver; unknown named, never invented. Guard v31782
+fail-before (helper absent) then green incl. 60 ticks;
+v31781, honest-text, advisor-daily green (12/12).
+One-minute simulation sound (97,302 ticks, gold 1570,
+population 16). Build green boot stamp V3.1782; manifest
+427 files digest 887dc2f8, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
