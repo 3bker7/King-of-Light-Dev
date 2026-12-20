@@ -7552,3 +7552,17 @@ simulation sound (92,570 ticks, gold 1573, population 16).
 Build green boot stamp V3.1634; manifest 426 files digest
 d8120b9c, candidate rules 8d6a81fc excluded. No Firebase/
 public. AUD 0/24.
+
+## V3.1635 pledge-sale currency named (2026-12-20)
+Istisna pledge-sale fax and toast «بيع المرهون {price}: البنك
+{bankShare}، فائضك {surplus}» left all three gold amounts
+bare while the ledger line for the same sale names the price
+«ذهب». All three now name gold/silver via formatGoldAmountAr
+on two short lines under 12 words; display only, no
+frozen-economy number changed. Guard v31635 4 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31634, v31633, honest-text, advisor-daily green. One-minute
+simulation sound (93,574 ticks, gold 1573, population 16).
+Build green boot stamp V3.1635; manifest 426 files digest
+3f70ef8e, candidate rules 8d6a81fc excluded. No Firebase/
+public. AUD 0/24.

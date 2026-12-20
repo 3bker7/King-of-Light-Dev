@@ -1089,11 +1089,11 @@ export function processIstisnaMonth(
           id: `fax-istisna-sale-${input.totalMonths}`,
           month: input.totalMonths,
           office: 'bank',
-          textAr: `بيع المرهون ${price}: البنك ${bankShare}، فائضك ${price - bankShare}.`,
+          textAr: `بيع المرهون ${formatGoldAmountAr(price)}\nالبنك ${formatGoldAmountAr(bankShare)}، فائضك ${formatGoldAmountAr(price - bankShare)}.`,
           status: 'unread',
         });
         toastMsg = {
-          message: `بيع المرهون ${price}: للبنك ${bankShare}، فائضك ${price - bankShare}.`,
+          message: `بيع المرهون ${formatGoldAmountAr(price)}\nللبنك ${formatGoldAmountAr(bankShare)}، فائضك ${formatGoldAmountAr(price - bankShare)}.`,
           tone: 'warning',
         };
       }

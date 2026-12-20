@@ -1,6 +1,6 @@
 {
- "version": "V3.1634",
- "digest": "d8120b9ca8466c5a9333ff29b912acdadc56db5f62dcd80226b315838ad55854",
+ "version": "V3.1635",
+ "digest": "3f70ef8e77da0c72ad064e827d962a45b73628e9f53e84df1644c4802b90af41",
  "files": [
   {
    "path": "index.html",
@@ -836,7 +836,7 @@
   },
   {
    "path": "src/game/construction.ts",
-   "sha256": "7cff33b06bc5f29d811f6f0fa3b140a504362e94f7aeda8cc9d75f3cee37e2c5"
+   "sha256": "fe82f6a70ce521f8729cfe6742fe796a336406079ef5e11c8d66dc4b9f09604b"
   },
   {
    "path": "src/game/conversations.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "69d65ed236b78267885ac592cca9d93cef7d764edbb066702b850fd6d3445786"
+   "sha256": "c89fdb9aeedf7091f146bb71d5757b5eab93b13300f4c17e51d625766c7db20d"
   },
   {
    "path": "src/game/visas.ts",
