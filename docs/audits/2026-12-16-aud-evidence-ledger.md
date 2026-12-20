@@ -4888,3 +4888,14 @@ v31416/honest-text/advisor-daily green (13/13 files); build
 green boot stamp V3.1429; manifest 426 files, candidate rules
 8d6a81fc excluded. No frozen-economy number changed.
 No Firebase/public. AUD 0/24.
+
+V3.1430 tutorial new kingdom: clearing the save for a new
+kingdom left the old reign's finished tutorial progress, so
+the program never opened and every place stayed seen-silent
+while the fresh save's rewards were unclaimed. clearSavedGame
+now clears tutorial progress too; golden slot untouched.
+Guard v31430 defect FAIL before (plus version/list), 12/12
+after incl. 60 ticks; v31429/v31418/honest-text/advisor-daily
+green (12/12 files); build green boot stamp V3.1430; manifest
+426 files, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

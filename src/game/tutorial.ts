@@ -6,7 +6,10 @@
 // program is phased: a short start chapter for a new king, then
 // later chapters offered when their place first matters — never
 // all steps back to back. Every line stays under 12 words.
+import { TUTORIAL_STORAGE_KEY } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
+
+export { TUTORIAL_STORAGE_KEY };
 
 export interface TutorialStep {
   id: string;
@@ -199,8 +202,6 @@ export function pickGlowTarget<T extends {
   return candidates.find((c) => c.label.includes(targetAr) &&
     c.w > 0 && c.h > 0 && !c.insideTutorial) ?? null;
 }
-
-export const TUTORIAL_STORAGE_KEY = 'noor:tutorial:v1';
 
 export interface TutorialProgress {
   /** Next main-sequence index; >= main length means finished. */

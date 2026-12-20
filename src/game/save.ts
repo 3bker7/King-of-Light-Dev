@@ -22,6 +22,7 @@ import {
   THEMES,
   TOTAL_CUBES,
   TRADED_RESOURCES,
+  TUTORIAL_STORAGE_KEY,
   VILLAGE_JOIN_MIN_REPUTATION,
   VILLAGE_JOIN_REQUIRED_DAYS,
   VILLAGE_NAMES,
@@ -561,6 +562,10 @@ export function clearSavedGame(): boolean {
   try {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(LAST_SAVED_AT_KEY);
+    // V3.1430: a new kingdom is a new reign — its tutorial
+    // rewards are fresh, so the old reign's finished progress
+    // must not keep the program from opening or places silent.
+    localStorage.removeItem(TUTORIAL_STORAGE_KEY);
     return localStorage.getItem(SAVE_KEY) === null;
   } catch {
     return false;
