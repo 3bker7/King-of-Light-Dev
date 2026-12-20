@@ -4948,3 +4948,16 @@ v31417/v31416/v31415/v31424/honest-text/advisor-daily green;
 build green boot stamp V3.1434; manifest 426 files digest
 995c58b5, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1435 tutorial level practice: «مستوى المملكة» was the
+only rewarded step with no practice — its gift verified by
+press alone and its glow lit the goals chip, not the level
+badge. The badge is now a real button opening challenge
+goals («تفاصيل المستوى» home); pressing it latches
+'level-opened' and the glow rings the badge itself. Guard
+v31435 7 defect FAIL before (plus version/list), 15/15
+after incl. 60 ticks; v31434/v31433/v31418/v31417/
+honest-text/advisor-daily green; build green boot stamp
+V3.1435; manifest 426 files digest 8a420d92, candidate
+rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

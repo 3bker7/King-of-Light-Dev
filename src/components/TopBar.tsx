@@ -92,6 +92,8 @@ interface TopBarProps {
   onOpenSettings: () => void;
   /** V3.198 (احمد): tapping a HUD vital opens its real details. */
   onOpenHudDetail?: (kind: HudDetailKind) => void;
+  /** V3.1435: level badge press opens level details home. */
+  onOpenLevel?: () => void;
   /** Combined unread count (dev-news unread + actionable items) from the
       last fetch / live local state — never triggers a fetch itself. */
   notificationsUnread?: number;
@@ -245,6 +247,7 @@ export function TopBar({
   onOpenBourse,
   onOpenSettings,
   onOpenHudDetail,
+  onOpenLevel,
   notificationsUnread = 0,
   onOpenNotifications,
   fps: fpsProp,
@@ -540,9 +543,10 @@ export function TopBar({
 
         {/* Level — fixed in the header (Ahmed 2026-12-14), gold badge
             with the XP progress to the next level under it. */}
-        <div
+        <button
+          type="button"
+          onClick={onOpenLevel}
           className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-1 bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
-          role="status"
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
         >
@@ -552,7 +556,7 @@ export function TopBar({
           <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:min-w-7 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
             <span className="block h-full bg-[#F5C04E] transition-[width] duration-300" style={{ width: `${xpPct}%` }} />
           </span>
-        </div>
+        </button>
 
       </div>
 

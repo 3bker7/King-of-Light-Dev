@@ -4738,6 +4738,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         onOpenAdvisor={() => handleOpenAdvisor()}
         advisorStepAr={advisorStepAr}
         onOpenHudDetail={(kind) => setHudDetail(kind)}
+        onOpenLevel={() => {
+          // V3.1435: level badge opens challenge goals, where
+          // «تفاصيل المستوى» lives; latch tutorial practice.
+          setOpenedFlags((prev) => prev.includes('level-opened')
+            ? prev : [...prev, 'level-opened']);
+          openGoalsTab('challenge');
+        }}
         onOpenBourse={() => {
           closeScenePanelsOnPhone();
           setBourseModalOpen(true);

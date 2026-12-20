@@ -68,7 +68,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
     textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'السكان', rewardGold: 3, practiceThemes: ['clothing_shop'], practiceHintAr: 'محل الملابس محتاج عامل شغال.' },
   { id: 'level-growth', chapter: 2, titleAr: 'مستوى المملكة',
-    textAr: 'مستواك يكبر بالأهداف والتوسع ويفتح مباني.', targetAr: 'أهداف اليوم', rewardGold: 3 },
+    textAr: 'مستواك يكبر بالأهداف والتوسع ويفتح مباني.', targetAr: 'للمستوى التالي', rewardGold: 3, practiceFlag: 'level-opened', practiceHintAr: 'اضغط شارة مستوى مملكتك فوق وشوفها.' },
   { id: 'night-bridge', chapter: 2, titleAr: 'ليل وكوبري',
     textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['bridge', 'lamp_post'], practiceHintAr: 'عمود النور مش شغال: ابنِه أو صلّحه.' },
   // Chapter 3 — the wider world: trade, visit, settings.
@@ -155,6 +155,9 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1435: level-growth was the only rewarded step with no
+// practice — gift by press alone, glow on the goals chip.
+// Practice is pressing the level badge, opening its details.
 // V3.1434: build-conditions practice is opening a building's
 // own card (cost/workers/level), not chapter 1's latched
 // build-menu flag — a gift verifies only its own lesson.
