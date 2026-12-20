@@ -5805,3 +5805,16 @@ v31497/v3986/honest-text/advisor-daily green (12/12 files); build
 green boot stamp V3.1498; manifest 426 files digest b5e66e3e,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1499 treasury silver faces denomination: build-menu «ذهبك»
+floored the gold+silver/100 BuildDock passes, daily advisor
+treasury delta line printed whole gold only, and possessions
+«الذهب» row floored state.gold with treasury silver nowhere on
+the card, so 99 silver vanished from all three faces. All three
+now name gold and silver via formatGoldAmountAr; whole gold stays
+plain; no logic/number change. Guard v31499 4 defect FAIL before
+(plus version/list), 9/9 after incl. 60 ticks; v31498/honest-text/
+advisor-daily green (11/12 files; v3322 3 fails identical on the
+V3.1498 base); build green boot stamp V3.1499; manifest 426 files
+digest 213d3f9e, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

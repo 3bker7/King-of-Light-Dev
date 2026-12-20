@@ -3692,7 +3692,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (goldDelta !== 0) {
       events.push({
         severity: 'info',
-        textAr: `الخزينة: ${Math.floor(input.gold)} ذهب (${signed(goldDelta)} عن أمس)`,
+        textAr: `الخزينة: ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)} (${signed(goldDelta)} عن أمس)`,
         action: { type: 'none' },
       });
     }

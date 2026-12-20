@@ -18,6 +18,7 @@ import { CATEGORY_ORDER, CATEGORY_THEMES, THEMES } from './constants';
 import { resolveLevelGate } from './developerMode';
 import { derivedBuildCost } from './pricing';
 import { checkMaterialCosts } from './production';
+import { formatGoldAmountAr } from './silver';
 import type { PriceMap, ThemeCategory, Warehouse } from './types';
 
 export interface BuildMenuLockReasonView {
@@ -82,7 +83,7 @@ export function buildMenuLockReasonView(input: {
     'سبب واحد بالأولوية: مستوى، ذهب، خامات.',
     'نقص الذهب والخامات: الذهب أولًا.',
     'بطاقة الخامات تحتها توضح الناقص.',
-    `ذهبك ${Math.floor(gold)} · جاهز ${readyNow} مبنى.`,
+    `ذهبك ${formatGoldAmountAr(gold)} · جاهز ${readyNow} مبنى.`,
     `ذهب وحده ناقص ${goldShort} · خامات ${materialShort}.`,
     'اختيار المبنى ما بيخصمش حاجة.',
     'الخصم عند الوضع الناجح فقط.',
