@@ -310,7 +310,7 @@ export function MaterialRequirementsCard({
               </span>
               <span className="inline-flex items-center gap-0.5 text-[#F2CA6B] shrink-0 tabular-nums-latin">
                 <Coins className="w-3 h-3" />
-                <span>{totalMissingSilver} فضة</span>
+                <span>{formatSilverAr(totalMissingSilver)}</span>
               </span>
             </button>
           )}

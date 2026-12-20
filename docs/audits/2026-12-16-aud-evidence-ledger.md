@@ -6601,3 +6601,16 @@ v31562/honest-text/advisor-daily green (11/11 files); build green
 boot stamp V3.1563; manifest 426 files digest 54af730d, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1564 material-buyall silver name: the buy-all-missing button
+total is every missing material at bourse price in silver and
+routinely passes one gold, but its chip named the raw silver
+count («242 فضة»), hiding the gold part beside the same card's
+cost/shortage/escrow lines naming gold and silver since V3.1554.
+Chip now names gold and silver through formatSilverAr; under-gold
+half unchanged. Guard v31564 2 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31563/v31554/
+honest-text/advisor-daily green (12/12 files); build green boot
+stamp V3.1564; manifest 426 files digest 17d33fa5, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
