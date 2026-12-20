@@ -1,3 +1,4 @@
+import { tutorialStepById } from './tutorial';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -2739,6 +2740,7 @@ type GameActionBase =
   // Tier 4 wage system: the king's cadence choice (3-month lock).
   | { type: 'SET_SALARY_SYSTEM'; mode: SalarySystemMode }
   | { type: 'SET_ADVISOR_HELP'; enabled: boolean }
+  | { type: 'CLAIM_TUTORIAL_REWARD'; stepId: string }
   // Tier 4 wage floor: the royal minimum-wage decree (raise-only,
   // never below MINIMUM_WAGE_DECREE_MIN once issued).
   | { type: 'SET_MINIMUM_WAGE'; amount: number }
@@ -6618,6 +6620,21 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       return evaluateObjectivesAndProgression(updated);
     }
 
+    case 'CLAIM_TUTORIAL_REWARD': {
+      // V3.1415 tutorial: light gold grant from the game (never
+      // deducted from anywhere), by the player's press only, once
+      // per step forever — restart replays teaching, not rewards.
+      const step = tutorialStepById(action.stepId);
+      if (!step) return state;
+      const claimed = state.tutorialClaimed ?? [];
+      if (claimed.includes(step.id)) return state;
+      return {
+        ...state,
+        gold: state.gold + step.rewardGold,
+        tutorialClaimed: [...claimed, step.id],
+        toasts: appendToasts(state.toasts, [createToast(`أحسنت — هدية تعليم ${step.rewardGold} ذهب من اللعبة.`, 'success')]),
+      };
+    }
     case 'SET_ADVISOR_HELP': {
       // V3.1247 (احمد): paid smart advisor — 5 gold/month from the
       // treasury, declared, stoppable, no hidden spend. Auto-help

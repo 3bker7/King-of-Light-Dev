@@ -1,6 +1,8 @@
 import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
+import { TutorialOverlay } from './components/TutorialOverlay';
+import { loadTutorialProgress, saveTutorialProgress, TUTORIAL_STEPS } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -477,6 +479,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // scene is derived ONCE from the boot state, so its numbers are the
   // kingdom as it was at the door — they never tick under the reader.
   const [entered, setEntered] = useState(false);
+  // V3.1415 tutorial program: a new king (no saved progress) gets
+  // the short start chapter on entry; later chapters resume from
+  // saved progress, restart lives in Settings («البرنامج التعليمي»).
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [tutorialNonce, setTutorialNonce] = useState(0);
+  useEffect(() => {
+    if (!entered) return;
+    const progress = loadTutorialProgress();
+    if (!progress || progress.index < TUTORIAL_STEPS.length) {
+      setTutorialOpen(true);
+    }
+  }, [entered]);
   // V3.288 first-minute guidance: the dismissed step id (session
   // only). Acting on or closing the banner dismisses that step;
   // a different real shortage derives a different id and shows.
@@ -5740,6 +5754,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           qualityTier={qualityTier}
           localSaveFailed={localSaveFailed}
           cloudSyncStatus={cloudSyncStatus}
+          onRestartTutorial={() => {
+            saveTutorialProgress({ index: 0, skipped: false });
+            setSettingsModalOpen(false);
+            setTutorialNonce((n) => n + 1);
+            setTutorialOpen(true);
+          }}
         />
       )}
 
@@ -5869,6 +5889,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Entry experience (2026-12-05): animated loading + login gate.
           Pure overlay — never touches GameState or saves; unmounts itself
           once the player enters. */}
+      <TutorialOverlay
+        key={tutorialNonce}
+        active={entered && tutorialOpen}
+        onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
+        onClose={() => setTutorialOpen(false)}
+      />
       <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => { enteredRef.current = true; setEntered(true); }} playerLevel={playerLevel} />
     </div>
   );

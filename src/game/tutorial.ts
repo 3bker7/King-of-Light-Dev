@@ -1,0 +1,78 @@
+// V3.1415 — interactive tutorial program (Ahmed order 2026-12-20).
+// Psychology of teaching beginners (researched): learn by doing,
+// one idea at a time (working memory ~3 concepts), just-in-time
+// instead of front-loading everything, immediate feedback, light
+// reward after each learned step, never a wall of text. So the
+// program is phased: a short start chapter for a new king, then
+// later chapters offered when their place first matters — never
+// all steps back to back. Every line stays under 12 words.
+
+export interface TutorialStep {
+  id: string;
+  chapter: 1 | 2 | 3;
+  titleAr: string;
+  textAr: string;
+  /** aria-label substring of the place the glow ring highlights. */
+  targetAr: string;
+  /** Light gold grant from the game, claimed by the player's press. */
+  rewardGold: number;
+}
+
+export const TUTORIAL_STEPS: TutorialStep[] = [
+  // Chapter 1 — the first minutes: see, build, drink, eat, live.
+  { id: 'welcome-treasury', chapter: 1, titleAr: 'أهلًا بك يا ملك',
+    textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 2 },
+  { id: 'build-menu', chapter: 1, titleAr: 'ابنِ من هنا',
+    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2 },
+  { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
+    textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2 },
+  { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',
+    textAr: 'مزرعة تنتج، ومحل شغال يبيع للناس.', targetAr: 'قائمة البناء', rewardGold: 2 },
+  { id: 'house-work', chapter: 1, titleAr: 'سكن وشغل',
+    textAr: 'بيوت تسكّن الناس، وشغل يخليهم يقعدوا.', targetAr: 'السكان', rewardGold: 2 },
+  { id: 'advisor-goals', chapter: 1, titleAr: 'أنا معاك دايمًا',
+    textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3 },
+  // Chapter 2 — growing: chains, services, satisfaction.
+  { id: 'chain-build', chapter: 2, titleAr: 'سلاسل البناء',
+    textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3 },
+  { id: 'staff-service', chapter: 2, titleAr: 'الخدمة بطاقمها',
+    textAr: 'عيادة بلا طبيب ومدرسة بلا معلم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3 },
+  { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
+    textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3 },
+  { id: 'goals-claim', chapter: 2, titleAr: 'جوائز الأهداف',
+    textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3 },
+  // Chapter 3 — the wider world: trade, visit, settings.
+  { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
+    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'ذهب الخزينة', rewardGold: 4 },
+  { id: 'market-players', chapter: 3, titleAr: 'سوق اللاعبين',
+    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'العالم المشترك', rewardGold: 4 },
+  { id: 'visit-kingdoms', chapter: 3, titleAr: 'زيارة الممالك',
+    textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'العالم المشترك', rewardGold: 4 },
+  { id: 'settings-restart', chapter: 3, titleAr: 'الإعدادات والتعليم',
+    textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4 },
+];
+
+export const tutorialStepById = (id: string) =>
+  TUTORIAL_STEPS.find((s) => s.id === id) ?? null;
+
+export const TUTORIAL_STORAGE_KEY = 'noor:tutorial:v1';
+
+export interface TutorialProgress {
+  /** Next step index to show; >= steps length means finished. */
+  index: number;
+  skipped: boolean;
+}
+
+export function loadTutorialProgress(): TutorialProgress | null {
+  try {
+    const raw = localStorage.getItem(TUTORIAL_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.index !== 'number') return null;
+    return { index: parsed.index, skipped: !!parsed.skipped };
+  } catch { return null; }
+}
+
+export function saveTutorialProgress(p: TutorialProgress) {
+  try { localStorage.setItem(TUTORIAL_STORAGE_KEY, JSON.stringify(p)); } catch { /* private mode */ }
+}

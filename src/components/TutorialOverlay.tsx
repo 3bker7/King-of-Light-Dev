@@ -1,0 +1,142 @@
+// V3.1415 — tutorial program face (Ahmed order): the advisor
+// character appears with a speech box, a pulsing glow ring lights
+// the explained place, فهمت/التالي claims the light gold grant by
+// press, تخطي leaves without reward, إعادة restarts teaching
+// (rewards never re-grant). Light CSS/WebAudio only — no heavy
+// assets on the phone. The advisor's face stays covered by the
+// Arab keffiyeh, as everywhere in the game.
+import { useEffect, useRef, useState } from 'react';
+import {
+  TUTORIAL_STEPS, loadTutorialProgress, saveTutorialProgress,
+} from '../game/tutorial';
+
+function softChime() {
+  try {
+    const ctx = new (window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.26);
+  } catch { /* sound is decoration, never a blocker */ }
+}
+
+function AdvisorFigure() {
+  // Covered-face advisor: keffiyeh + agal + robe, no facial features.
+  return (
+    <svg viewBox="0 0 64 80" className="h-20 w-16 shrink-0 tutorial-bob"
+      role="img" aria-label="المستشار">
+      <path d="M14 78 L20 44 Q32 36 44 44 L50 78 Z" fill="#14524A" />
+      <path d="M20 44 Q32 52 44 44 L42 78 L22 78 Z" fill="#0E3A34" />
+      <path d="M32 6 Q48 6 48 24 L46 42 Q32 50 18 42 L16 24 Q16 6 32 6Z"
+        fill="#FBF3DF" />
+      <path d="M16 24 Q32 32 48 24 L46 42 Q32 50 18 42Z" fill="#E8D9B0" />
+      <ellipse cx="32" cy="14" rx="15" ry="5" fill="none"
+        stroke="#2B2118" strokeWidth="3" />
+      <path d="M24 46 L32 58 L40 46" fill="none" stroke="#C9962E"
+        strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function TutorialOverlay({ active, onClaim, onClose }: {
+  active: boolean;
+  onClaim: (stepId: string) => void;
+  onClose: () => void;
+}) {
+  const [index, setIndex] = useState(() =>
+    loadTutorialProgress()?.index ?? 0);
+  const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const step = TUTORIAL_STEPS[index];
+  const timer = useRef<number | null>(null);
+
+  // Glow ring follows the explained place (aria-label substring).
+  useEffect(() => {
+    if (!active || !step) { setRing(null); return; }
+    const locate = () => {
+      const el = [...document.querySelectorAll('[aria-label]')]
+        .find((n) => (n.getAttribute('aria-label') ?? '')
+          .includes(step.targetAr)) as HTMLElement | undefined;
+      if (!el) { setRing(null); return; }
+      const r = el.getBoundingClientRect();
+      setRing({ x: r.left - 6, y: r.top - 6, w: r.width + 12, h: r.height + 12 });
+    };
+    locate();
+    timer.current = window.setInterval(locate, 400);
+    return () => { if (timer.current) window.clearInterval(timer.current); };
+  }, [active, step]);
+
+  if (!active || !step) return null;
+
+  const go = (next: number, skipped = false) => {
+    saveTutorialProgress({ index: next, skipped });
+    if (next >= TUTORIAL_STEPS.length) { onClose(); return; }
+    setIndex(next);
+  };
+  const understood = () => { softChime(); onClaim(step.id); go(index + 1); };
+  const skipChapter = () => {
+    const next = TUTORIAL_STEPS.findIndex(
+      (s, i) => i > index && s.chapter !== step.chapter);
+    go(next === -1 ? TUTORIAL_STEPS.length : next, true);
+  };
+  const restart = () => { saveTutorialProgress({ index: 0, skipped: false }); setIndex(0); };
+
+  return (
+    <div dir="rtl" className="pointer-events-none fixed inset-0 z-[95]">
+      <style>{`
+        @keyframes tutorial-pulse {
+          0%,100% { opacity: .95; transform: scale(1); }
+          50% { opacity: .35; transform: scale(1.04); }
+        }
+        .tutorial-pulse { animation: tutorial-pulse 1.1s ease-in-out infinite; }
+        @keyframes tutorial-bob {
+          0%,100% { transform: translateY(0); }
+          50% { transform: translateY(-3px); }
+        }
+        .tutorial-bob { animation: tutorial-bob 2.2s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          .tutorial-pulse, .tutorial-bob { animation: none; }
+        }
+      `}</style>
+      {ring && (
+        <div aria-hidden className="tutorial-pulse fixed rounded-2xl border-4 border-[#F2CA6B] shadow-[0_0_24px_6px_rgba(242,202,107,.75)]"
+          style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }} />
+      )}
+      <div className="pointer-events-auto absolute inset-x-2 bottom-[calc(76px+env(safe-area-inset-bottom))] mx-auto flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 p-3 shadow-2xl">
+        <AdvisorFigure />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-black text-[#14524A]">{step.titleAr}</p>
+            <span className="text-xs font-extrabold text-[#8A6D2F]">
+              {index + 1}/{TUTORIAL_STEPS.length} · هدية {step.rewardGold} ذهب
+            </span>
+          </div>
+          <p className="mt-1 text-sm font-bold leading-snug text-[#2B2118]">
+            {step.textAr}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <button type="button" onClick={understood}
+              className="min-h-11 rounded-xl bg-[#14524A] px-4 text-sm font-black text-white shadow">
+              {index + 1 >= TUTORIAL_STEPS.length ? 'فهمت، خلصنا' : 'فهمت، التالي'}
+            </button>
+            <button type="button" onClick={skipChapter}
+              className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
+              تخطي
+            </button>
+            <button type="button" onClick={restart}
+              className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
+              إعادة البرنامج التعليمي
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

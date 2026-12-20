@@ -1,6 +1,6 @@
 {
- "version": "V3.1414",
- "digest": "fb9a2fa78719519d9732f2efed423e777e47567bf06937e124a6cb5aaecc6d29",
+ "version": "V3.1415",
+ "digest": "492fc69d6f78d4f5c34f138fdcbbc4dd979e8cd4b9e7b5f2fc572ec03cf2cd34",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "29439fd95b16abd47f69094a61d5541ac0b49de1d601c3c145e99e94ba2ddd74"
+   "sha256": "fafa13488e5b5de5d1b995c36c6e6c37e2b4ee375218ee7996d0155c0a2017ac"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "ec556149094f0d7c61532eb1e9d5ccdd0a49854bc77415d9c3a4844329388276"
+   "sha256": "58c44bf4084af51047c34ad33a362002d733446a980ca57594b7d3e235fefc61"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -641,6 +641,10 @@
   {
    "path": "src/components/TopBar.tsx",
    "sha256": "0cfbaf740c9ce5afb4cecfb0d6e6adbad84ec2697d716ff8ea89e4b301c591f0"
+  },
+  {
+   "path": "src/components/TutorialOverlay.tsx",
+   "sha256": "91923502dba82fb5dbc078e3680bd77328681aa49c9331070ff79fec2538fbcd"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -916,7 +920,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "77a44d5a4badf59fa1409e0729de6fab08451c5530923427c7ca3af3bab1adf3"
+   "sha256": "7f49dee4ebdd147835e9cf2d669e906fc3a82175124c0315093bcc764dabf286"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1443,8 +1447,12 @@
    "sha256": "adbec0af446748fe6c5a89a8102076fe6a8b96f529863c738f80175773f02853"
   },
   {
+   "path": "src/game/tutorial.ts",
+   "sha256": "31959aa1ac5c8890a3e4031513cb5b5d93fcd2e18cafab838cc59b54c4dd52ff"
+  },
+  {
    "path": "src/game/types.ts",
-   "sha256": "c387d7491ffa0a95f98e5296ed2673d20d71902420090ba677552834bb4dafdd"
+   "sha256": "faee3f96ae08835fcfe747f0ce563983e5e782fe56335b3e0c10400b365918b9"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1452,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "93255e81dc5686f457c644d2f8c7ce38d762e491b09c374f5fe293c41b54e8f9"
+   "sha256": "7123c69d26e11e941ae9b4d52727cb6bd31b1ba180915d1e6525171abf51ce00"
   },
   {
    "path": "src/game/visas.ts",

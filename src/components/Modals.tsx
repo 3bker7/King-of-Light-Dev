@@ -417,6 +417,8 @@ interface SettingsModalProps {
   palaceGold?: number;
   coinPriceSilver?: number;
   onExportSave?: () => string;
+  /** V3.1415: restart the tutorial program from Settings. */
+  onRestartTutorial?: () => void;
   onImportSave?: (text: string) => string;
 }
 
@@ -455,6 +457,7 @@ export function SettingsModal({
   coinPriceSilver,
   onExportSave,
   onImportSave,
+  onRestartTutorial,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [confirmingGoldenRestore, setConfirmingGoldenRestore] =
@@ -681,6 +684,15 @@ export function SettingsModal({
           >
             {muted ? STRINGS.modals.soundUnmuteAction : STRINGS.modals.soundMuteAction}
           </button>
+          {onRestartTutorial && (
+            <button
+              type="button"
+              onClick={onRestartTutorial}
+              className="min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#C9962E] text-[#2B2118] hover:bg-[#D8A73F] transition-colors"
+            >
+              البرنامج التعليمي
+            </button>
+          )}
         </div>
 
         {/* تغيير البيانات — kingdom & ruler name editor. Lives here in

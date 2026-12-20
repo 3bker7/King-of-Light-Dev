@@ -3368,6 +3368,9 @@ export interface PersistedSaveData {
   salarySystem?: SalarySystemState;
   /** V3.1247 paid smart advisor: salary month stamp. */
   advisorHelp?: { enabled: boolean; paidMonth: number };
+  /** V3.1415 tutorial steps whose light gold grant was claimed
+   *  by the player's press; restart never re-grants. */
+  tutorialClaimed?: string[];
   // S1 — King's Currency (optional for pre-S1 saves).
   kingsCoin?: KingsCoinState;
   openGoals?: import('./openGoals').OpenGoalsState;

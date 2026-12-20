@@ -4697,3 +4697,20 @@ v31399, v31309, v31327, honest-text and advisor-daily green
 (15/15 files); build green boot stamp V3.1414; manifest
 regenerated, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1415 tutorial program (Ahmed priority order): interactive
+phased tutorial — advisor character (covered face) with speech
+box, pulsing glow ring on the explained place, فهمت/التالي +
+تخطي + إعادة, 14 steps in 3 chapters (start short, later
+chapters resume, never all at once) covering build/water/food/
+house/work/advisor/goals/chains/staff/satisfaction/bourse/
+market/visit/settings, every line under 12 words. Light gold
+grant 2-4 per step from the game by press only, once per step
+forever (tutorialClaimed in save, forged step grants nothing,
+restart replays teaching not rewards). Restart reachable from
+Settings «البرنامج التعليمي». Guard v31415 27 FAIL before,
+green after incl. 60 ticks; honest-text and advisor-daily
+green; build green boot stamp V3.1415; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed except the declared tutorial grant. No Firebase/public.
+AUD 0/24.
