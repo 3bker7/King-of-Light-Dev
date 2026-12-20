@@ -242,3 +242,19 @@ export const DECISION_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 قرارات» / «11 قرارًا» — count with its decision noun. */
 export const decisionsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DECISION_COUNT_FORMS_AR)}`;
+
+export const DEAL_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'صفقة', two: 'صفقتان', few: 'صفقات', many: 'صفقة',
+};
+
+/** «3 صفقات» / «11 صفقة» — count with its deal noun. */
+export const dealsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, DEAL_COUNT_FORMS_AR)}`;
+
+export const GOODS_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سلعة', two: 'سلعتان', few: 'سلع', many: 'سلعة',
+};
+
+/** «3 سلع» / «11 سلعة» — count with its goods noun. */
+export const goodsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, GOODS_COUNT_FORMS_AR)}`;

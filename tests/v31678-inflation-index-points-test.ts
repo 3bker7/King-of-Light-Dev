@@ -64,7 +64,7 @@ const faces: Array<[string, string, string[]]> = [
   ['inspector badge', 'src/components/Inspector.tsx',
     ['<span>{state.inflationIndex} نقطة</span>']],
   ['bourse how-to', 'src/game/bourseView.ts',
-    ['الغلاء دلوقتي ${state.inflationIndex} نقطة.']],
+    ['الغلاء دلوقتي ${pointsCountAr(state.inflationIndex)}.']],
   ['advisor inflation', 'src/game/advisor.ts',
     ['الغلاء ${input.inflationIndex} نقطة — الأسعار تلتهم المرتبات']],
   ['treasury warning', 'src/game/gameState.ts',

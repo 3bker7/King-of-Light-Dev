@@ -8,6 +8,7 @@ import {
 import { getEffectiveBuyPrice, getSellPrice } from './economy';
 import { playerLevelFromState } from './personalGoals';
 import { formatSilverAr } from './silver';
+import { dealsCountAr, goodsCountAr, pointsCountAr, unitsCountAr } from './countNounAr';
 import type { GameState } from './types';
 
 // ── V3.333 bourse price/deal/source honesty ───────────────────────
@@ -110,7 +111,7 @@ export function boursePriceDealSourceView(
   );
   const sellPct = Math.round(SELL_PRICE_RATIO * 100);
   const linesAr: string[] = [
-    `${TRADED_RESOURCES.length} سلعة بأسعار فضة حية.`,
+    `${goodsCountAr(TRADED_RESOURCES.length)} بأسعار فضة حية.`,
     `سعر البيع ${sellPct}٪ من الشراء.`,
     hasGrandMarket
       ? `سوق المدينة يرفع البيع ${Math.round(GRAND_MARKET_SELL_BONUS * 100)}٪.`
@@ -122,7 +123,7 @@ export function boursePriceDealSourceView(
       : degradedTheme('trade_office')
         ? 'مكتب التجارة متوقف صيانة — بلا خصم.'
         : `مكتب التجارة شغال بطاقمه: -${Math.round(TRADE_OFFICE_BUY_DISCOUNT * 100)}٪ شراء.`,
-    `الغلاء دلوقتي ${state.inflationIndex} نقطة.`,
+    `الغلاء دلوقتي ${pointsCountAr(state.inflationIndex)}.`,
     'الصفقة بسعر ما قبلها.',
     'ضغطها يحرك السعر نفس الثانية.',
     'حسب صافي الطلب والعرض والندرة.',
@@ -145,9 +146,9 @@ export function boursePriceDealSourceView(
     'ولا مخزون مقابل معروف.',
     'دي مش سوق اللاعبين.',
     'سوق اللاعبين مكانه لوحده.',
-    `اليوم: اشتريت ${boughtToday} · بعت ${soldToday}.`,
-    `الإيصالات: ${book?.totalDeals ?? 0} صفقة.`,
-    `مجموعها ${book?.totalQty ?? 0} وحدة.`,
+    `اليوم: اشتريت ${unitsCountAr(boughtToday)} · بعت ${unitsCountAr(soldToday)}.`,
+    `الإيصالات: ${dealsCountAr(book?.totalDeals ?? 0)}.`,
+    `مجموعها ${unitsCountAr(book?.totalQty ?? 0)}.`,
     // V3.1561: receipt totals accumulate exact half-silver deal
     // prices past one gold — name gold and silver, not raw silver.
     `و${formatSilverAr(book?.totalSilver ?? 0)} مسجلة.`,
@@ -204,7 +205,7 @@ export function bourseBuyBatchLimitLineAr(
   const batch = Math.max(...TRADE_BATCH_QUANTITIES);
   if (maxBuy <= 0 || maxBuy >= batch) return null;
   if (affordableBuy > storageRoom) return null;
-  return `ذهبك وفضتك يكفيان ${maxBuy} وحدة بس دلوقتي`;
+  return `ذهبك وفضتك يكفيان ${unitsCountAr(maxBuy)} بس دلوقتي`;
 }
 
 // ── V3.1476 sell batch limit honesty ──────────────────────────────
@@ -223,5 +224,5 @@ export function bourseSellBatchLimitLineAr(
   const batch = Math.max(...TRADE_BATCH_QUANTITIES);
   if (maxSell <= 0 || maxSell >= batch) return null;
   if (palaceMaxSell < maxSell) return null;
-  return `مخزونك من السلعة دي ${maxSell} وحدة بس دلوقتي`;
+  return `مخزونك من السلعة دي ${unitsCountAr(maxSell)} بس دلوقتي`;
 }

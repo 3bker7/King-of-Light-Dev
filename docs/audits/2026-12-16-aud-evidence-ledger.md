@@ -8625,3 +8625,20 @@ sound (93,062 ticks, gold 1286, population 13).
 Build green boot stamp V3.1702; manifest 427 files
 digest 454ab9ee, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1703 bourse counted-noun form (2026-12-20)
+Bourse face printed one fixed counted form for every
+count («يكفيان 3 وحدة», «الإيصالات: 3 صفقة»,
+«مجموعها 5 وحدة», «الغلاء دلوقتي 5 نقطة») and today's
+bought/sold counts bare; now via countedNounAr with new
+deal/goods forms («3 وحدات», «2 وحدتان», «3 صفقات»,
+«5 نقاط», today counts named units). Guard v31703:
+defect fail before (helper missing/raw forms), green
+after incl. 60 ticks, behavioural via limit lines and
+boursePriceDealSourceView; v31702, v31474, v31476,
+honest-text and advisor-daily green; v31678 pin updated,
+its one inspector-badge failure identical to V3.1702
+base. One-minute simulation sound (79,994 ticks, gold
+664, population 16). Build green boot stamp V3.1703;
+manifest 427 files digest b14c0004, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
