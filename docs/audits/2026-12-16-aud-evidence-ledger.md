@@ -6638,3 +6638,16 @@ v31565/v3299/honest-text/advisor-daily green; build green boot
 stamp V3.1566; manifest 426 files digest 08f52f1c, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1567 ledger transfer silver name: a silver-exact ledger
+transfer can pass one gold, but its ledger label named the raw
+silver count («250.5 فضة»), hiding the gold part. Treasury and
+non-treasury labels now name gold and silver through
+formatSilverAr; memo labels naming gold and silver or whole gold
+read exact, legacy raw silver unchanged, under-gold half
+unchanged. Guard v31567 6 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31566/honest-text/advisor-daily and
+ledger/silver suites green (14/14 files); build green boot
+stamp V3.1567; manifest 426 files digest cff9f784, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

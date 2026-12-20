@@ -1,6 +1,6 @@
 import { MAX_LEDGER_ENTRIES, MONTH_DAYS } from './constants';
 import { kingsCoinWorldSilver } from './kingsCoin';
-import { purseAdd, purseValueSilver, roundToCopperStep, SILVER_PER_GOLD } from './silver';
+import { formatSilverAr, purseAdd, purseValueSilver, roundToCopperStep, SILVER_PER_GOLD } from './silver';
 import type {
   Citizen,
   KingsCoinState,
@@ -145,8 +145,20 @@ export function ledgerMemoSilver(entry: LedgerEntry): number {
     return Math.max(0, roundToCopperStep(entry.memoSilver));
   }
   if (ledgerEntrySilver(entry) !== 0) return 0;
-  const m = /(\d+(?:\.\d+)?)\s*فضة/.exec(entry.labelAr ?? '');
-  return m ? Math.max(0, roundToCopperStep(Number(m[1]))) : 0;
+  // V3.1567: memo labels may name gold and silver («2 ذهب و50.5
+  // فضة») or whole gold («3 ذهب»); legacy raw silver still reads.
+  const label = entry.labelAr ?? '';
+  const goldSilver = /(\d+(?:\.\d+)?)\s*ذهب\s*و\s*(\d+(?:\.\d+)?)\s*فضة/.exec(label);
+  if (goldSilver) {
+    return Math.max(0, roundToCopperStep(
+      Number(goldSilver[1]) * SILVER_PER_GOLD + Number(goldSilver[2])));
+  }
+  const m = /(\d+(?:\.\d+)?)\s*فضة/.exec(label);
+  if (m) return Math.max(0, roundToCopperStep(Number(m[1])));
+  const goldOnly = /(\d+(?:\.\d+)?)\s*ذهب/.exec(label);
+  return goldOnly
+    ? Math.max(0, roundToCopperStep(Number(goldOnly[1]) * SILVER_PER_GOLD))
+    : 0;
 }
 
 export function ledgerMonthStart(day: number): number {
@@ -828,11 +840,11 @@ export function transferSilverExact<S extends GoldStateSlice>(
   if (involvesTreasury) {
     const signed = (to === 'treasury' ? moved : -moved) / SILVER_PER_GOLD;
     nextLedger = appendGoldLedgerEntry(state.ledger, params.day ?? state.day, kind, signed,
-      formatTransferLabelAr(from, to, `${labelAr} (${moved} فضة)`),
+      formatTransferLabelAr(from, to, `${labelAr} (${formatSilverAr(moved)})`),
       to === 'treasury' ? moved : -moved);
   } else if (logNonTreasury) {
     nextLedger = appendGoldLedgerEntry(state.ledger, params.day ?? state.day, kind, 0,
-      formatTransferLabelAr(from, to, `${labelAr} (${moved} فضة)`));
+      formatTransferLabelAr(from, to, `${labelAr} (${formatSilverAr(moved)})`));
   }
 
   return {
