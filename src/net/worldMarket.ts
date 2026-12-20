@@ -48,6 +48,7 @@ import {
 } from './marketDepositCap';
 import { getWorldEpochDay } from './worldBourse';
 import { formatSilverAr } from '../game/silver';
+import { unitsCountAr, unitsObjectCountAr } from '../game/countNounAr';
 import type { QueryConstraint, QueryDocumentSnapshot } from 'firebase/firestore';
 import {
   makeEmbassyAgreementId,
@@ -126,7 +127,7 @@ export function marketListingBuyLimitLineAr(
   if (treasury >= ten) return null;
   const affordable = Math.floor(treasury / one);
   if (affordable < 10) {
-    return `خزينتك تكفي ${affordable} وحدة بس دلوقتي`;
+    return `خزينتك تكفي ${unitsObjectCountAr(affordable)} بس دلوقتي`;
   }
   return `ناقصك ${shortfall(ten)} عشان تشتري العشرة`;
 }
@@ -290,7 +291,7 @@ export function parseListingQtyInput(
     qty,
     overMax,
     messageAr: overMax
-      ? `الحد الأقصى ${maxQty} وحدة — كتبت ${qty} .\nانشر ${maxQty} النهاردة والباقي على أيام،\nأو قلّل الكمية.`
+      ? `الحد الأقصى ${unitsCountAr(maxQty)} — كتبت ${qty} .\nانشر ${maxQty} النهاردة والباقي على أيام،\nأو قلّل الكمية.`
       : null,
   };
 }
@@ -346,11 +347,11 @@ export function validateListingForm(input: ListingFormInput): string[] {
     // V3.362: the 20..240 deposit law is named BEFORE publish —
     // it used to pass this form and refuse only inside listResource.
     reasons.push(
-      `الكمية أقل من الحد إيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة —\nكبّر الكمية أو استنى لما مخزونك يكبر.`
+      `الكمية أقل من الحد إيداع ${unitsCountAr(MARKET_DEPOSIT_MIN_GROSS)} —\nكبّر الكمية أو استنى لما مخزونك يكبر.`
     );
   } else if (input.qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
     reasons.push(
-      `الكمية فوق حد إيداع البضاعة اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} وحدة —\nانشر ${MARKET_DEPOSIT_STOCK_PER_DAY} النهاردة والباقي على أيام.`
+      `الكمية فوق حد إيداع البضاعة اليومي ${unitsCountAr(MARKET_DEPOSIT_STOCK_PER_DAY)} —\nانشر ${MARKET_DEPOSIT_STOCK_PER_DAY} النهاردة والباقي على أيام.`
     );
   } else if (input.qty > stock) {
     reasons.push(`الكمية يجب أن تكون بين ${MARKET_DEPOSIT_MIN_GROSS} و${Math.min(stock, MARKET_DEPOSIT_STOCK_PER_DAY)} (مخزونك\nالحالي ${stock} وحد الإيداع اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} ).`);
@@ -1077,13 +1078,13 @@ export async function listResource(
   if (!Number.isInteger(qty) || qty < MARKET_DEPOSIT_MIN_GROSS || qty > stock) {
     return {
       ok: false,
-      errorAr: `الكمية مش مظبوطة أو أكبر من المخزون — أقل\nإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة`,
+      errorAr: `الكمية مش مظبوطة أو أكبر من المخزون — أقل\nإيداع ${unitsCountAr(MARKET_DEPOSIT_MIN_GROSS)}`,
     };
   }
   if (qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
     return {
       ok: false,
-      errorAr: `حد إيداع البضاعة اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} وحدة — انشر على أيام`,
+      errorAr: `حد إيداع البضاعة اليومي ${unitsCountAr(MARKET_DEPOSIT_STOCK_PER_DAY)} — انشر على أيام`,
     };
   }
   const netQty = depositNet(qty);

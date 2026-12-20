@@ -9308,3 +9308,17 @@ population 17). Build green boot stamp V3.1752;
 manifest 427 files digest c22a2169, candidate
 rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1753 world-market units counted nouns: player-market
+faces printed a fixed unit noun («خزينتك تكفي 3 وحدة»,
+«الحد الأقصى 2 وحدة», deposit-limit «20 وحدة» /
+«240 وحدة»); now unitsObjectCountAr / unitsCountAr
+(«تكفي 3 وحدات», «تكفي 2 وحدتين», «الحد الأقصى
+2 وحدتان»). Guard v31753 fail-before (9 defect fails +
+version/list) then green incl. 60 ticks; v31752,
+honest-text, advisor-daily, v31468, v31477 green
+(14/14). One-minute simulation sound (94,251 ticks,
+gold 1688, population 16). Build green boot stamp
+V3.1753; manifest 427 files digest f3da84a4, candidate
+rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
