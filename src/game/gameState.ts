@@ -6666,6 +6666,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return { ...state, advisorHelp: { enabled: false, paidMonth: state.advisorHelp?.paidMonth ?? -1 } };
       }
       if (state.advisorHelp?.enabled) return state;
+      // V3.1452: the first month's guidance already shows free
+      // (isFirstMonthKingdom pill), so enabling inside it charges
+      // nothing — the salary starts when month 1 begins.
+      if (Math.trunc(state.totalMonths ?? 0) < 1) {
+        return {
+          ...state,
+          advisorHelp: { enabled: true, paidMonth: state.totalMonths },
+          toasts: appendToasts(state.toasts, [createToast('المستشار اشتغل — أول شهر بلا مرتب.', 'success')]),
+        };
+      }
       // V3.1451: a month already paid stays paid — toggling off
       // and back on inside it re-enables free, and a treasury
       // under 5 gold cannot refuse a month already bought.

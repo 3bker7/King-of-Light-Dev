@@ -5184,3 +5184,19 @@ an unpaid poor treasury is still refused. Guard v31451
 build green boot stamp V3.1451; manifest 426 files digest
 ab600d27, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1452 paid advisor first month free: the first month's
+guidance pill already shows free (isFirstMonthKingdom), but
+pressing «شغّل المساعدة» inside month 0 charged the 5-gold
+salary for a month the player already sees (proven: gold
+1674 -> 1669), refused a poor treasury, and month 1 charged
+again. Enabling in the first month is now free and says so
+(«المستشار اشتغل — أول شهر بلا مرتب.»); month 1 charges
+once and an older kingdom still pays at press. Guard v31452
+3 defect FAIL before (plus version/list), 10/10 after incl.
+60 ticks; v31451/v31450/v31247/honest-text/advisor-daily
+green (stale first-month pins moved to an older kingdom);
+build green boot stamp V3.1452; manifest 426 files digest
+7d2b6db0, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public.
+AUD 0/24.

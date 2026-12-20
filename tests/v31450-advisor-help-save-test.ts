@@ -22,7 +22,7 @@ const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v31450-advisor-help-save-test.ts'"));
 
-const s: any = createFreshGameState(1_700_000_000_000, 4242);
+const s: any = { ...createFreshGameState(1_700_000_000_000, 4242), totalMonths: 3 }; // V3.1452: first month free
 const paid: any = gameReducer(s,
   { type: 'SET_ADVISOR_HELP', enabled: true } as any);
 ok('salary paid once by press', paid.gold === s.gold - 5,
