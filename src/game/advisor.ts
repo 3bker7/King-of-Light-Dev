@@ -1438,19 +1438,29 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         extraUnits += 1;
       }
       extraUnits += 1;
+      // V3.1612: name the treasury silver purse exactly — 4 gold
+      // + 99.5 silver lacks 1 gold + 0.5 silver for 3 units, not
+      // 2 whole gold. Forged silver clamped at the 99.5 fraction
+      // cap, NaN zero. Display only; the import gate is whole
+      // gold in health.ts and stays untouched.
+      const treasurySilver = Math.min(99.5, Math.max(0, Math.round(
+        (typeof state.treasurySilver === 'number' &&
+        Number.isFinite(state.treasurySilver)
+          ? state.treasurySilver : 0) * 2) / 2));
+      const treasuryExactGold = gold + treasurySilver / 100;
       const missingGold = extraUnits <= importRoom
         ? extraUnits * MEDICINE_IMPORT_PRICE -
-          (gold % MEDICINE_IMPORT_PRICE)
+          (gold % MEDICINE_IMPORT_PRICE) - treasurySilver / 100
         : Math.max(
             MEDICINE_IMPORT_PRICE,
             (medicineSeekers.reduce((s, x) => s + x.def.medicineUnits, 0) -
-              workingMedicine) * MEDICINE_IMPORT_PRICE - gold);
+              workingMedicine) * MEDICINE_IMPORT_PRICE - treasuryExactGold);
       return step({
         id: 'medicine',
         titleAr: 'ابدأ من هنا: زوّد الخزينة للدواء',
         reasonAr: workingMedicine <= 0 && gold < MEDICINE_IMPORT_PRICE
-          ? `العيادة بلا دواء — الوحدة بـ${MEDICINE_IMPORT_PRICE} ذهب والخزينة ${gold}.`
-          : `الدواء ما يكفيش المرضى — ناقص ${missingGold} ذهب للاستيراد.`,
+          ? `العيادة بلا دواء، الوحدة بـ${MEDICINE_IMPORT_PRICE} ذهب وخزينتك ${advisorAvailableAr(treasuryExactGold)}.`
+          : `الدواء ما يكفيش المرضى — ناقص ${formatGoldAmountAr(missingGold)} للاستيراد.`,
         buttonAr: 'افتح البنك',
         action: { type: 'open_bank' },
       });

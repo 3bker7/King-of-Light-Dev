@@ -7231,3 +7231,19 @@ One-minute simulation sound (107,797 ticks, satisfaction 97,
 finite gold 1962). Build green boot stamp V3.1611; manifest
 426 files digest 39c92585, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1612 advisor medicine silver: the medicine first-step named
+whole gold only («وخزينتك 1» for 1 gold + 99.5 silver at an
+empty clinic; «ناقص 2 ذهب» for 4 gold + 99.5 silver, 1 unit
+stocked, 4 flu cases, exact shortfall 1 gold + 0.5 silver to
+import the 3 missing units). Both faces now name the treasury
+silver purse exactly via formatGoldAmountAr/advisorAvailableAr
+under 12 words (forged clamped 99.5, NaN zero); the whole-gold
+medicine import gate in health.ts and every frozen-economy
+number untouched, display only. Guard v31612 5 defect FAIL
+before (plus version/list), 12/12 green after incl. 60 ticks;
+honest-text 36/36, v31328/v31332/v31334 9/9 each and v31611
+30/30 green. One-minute simulation sound (94,009 ticks,
+satisfaction 91, finite gold 1573). Build green boot stamp
+V3.1612; candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
