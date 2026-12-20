@@ -93,7 +93,7 @@ check('defer refusal toast breaks before claim instruction',
 // Face defect 2: grave line break preserved in display.
 const palace = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 check('grave line breaks before visits count',
-  palace.includes('` ·\\nزاره أهله ${grave.visits} مرة`'));
+  palace.includes('` ·\\nزاره أهله ${timesCountAr(grave.visits)}`'));
 check('grave line display preserves breaks',
   /whitespace-pre-line[^>]*>\s*\{grave &&/.test(palace) ||
     palace.includes(

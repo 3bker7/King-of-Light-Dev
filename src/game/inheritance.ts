@@ -76,6 +76,7 @@
 // ============================================================================
 
 import { MAX_GRAVE_VISITS } from './constants';
+import { deceasedCountAr, timesCountAr } from './countNounAr';
 import { cleanAmount } from './cleanAmounts';
 import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, sumCitizenWealth } from './citizens';
 import { computeCitizenMood } from './decisions';
@@ -1963,8 +1964,8 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       office: 'registry',
       textAr:
         plotCubes.length === 0
-          ? `لا توجد مقبرة في المملكة و${unburied} متوفى\nبلا قبر — ابنِ مقبرة (30 قبراً للقطعة)\nليُدفن موتاك بكرامة.`
-          : `المقبرة ممتلئة و${unburied} متوفى بلا قبر —\nابنِ قطعة مقبرة جديدة لتوسعتها.`,
+          ? `لا توجد مقبرة في المملكة و${deceasedCountAr(unburied)}\nبلا قبر — ابنِ مقبرة (30 قبراً للقطعة)\nليُدفن موتاك بكرامة.`
+          : `المقبرة ممتلئة و${deceasedCountAr(unburied)} بلا قبر —\nابنِ قطعة مقبرة جديدة لتوسعتها.`,
       status: 'unread',
     });
   }
@@ -2094,6 +2095,6 @@ export function formatGraveLineAr(
       ? `قبر رقم ${grave.slot !== null ? grave.slot + 1 : '؟'}`
       : 'بانتظار قطعة مقبرة';
   const visits =
-    grave.visits > 0 ? ` · زاره أهله ${grave.visits} مرة` : '';
+    grave.visits > 0 ? ` · زاره أهله ${timesCountAr(grave.visits)}` : '';
   return `${record.name} — ${burial}${visits}`;
 }

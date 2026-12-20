@@ -447,3 +447,19 @@ export const RECORD_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 قيود» / «11 قيدًا» — stale-record count. */
 export const recordsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, RECORD_COUNT_FORMS_AR)}`;
+
+export const GRAVE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قبر', two: 'قبران', few: 'قبور', many: 'قبرًا',
+};
+
+/** «3 قبور» / «11 قبرًا» — grave count. */
+export const gravesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, GRAVE_COUNT_FORMS_AR)}`;
+
+export const VISIT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'زيارة', two: 'زيارتان', few: 'زيارات', many: 'زيارة',
+};
+
+/** «3 زيارات» / «11 زيارة» — family-visit count. */
+export const visitsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, VISIT_COUNT_FORMS_AR)}`;

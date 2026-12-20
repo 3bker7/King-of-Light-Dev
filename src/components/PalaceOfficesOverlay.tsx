@@ -1,4 +1,8 @@
-import { citizensCountAr, requestsCountAr } from '../game/countNounAr';
+import {
+  citizensCountAr, countedNounAr, deceasedCountAr,
+  GRAVE_COUNT_FORMS_AR, plotsCountAr, requestsCountAr,
+  timesCountAr, visitsCountAr,
+} from '../game/countNounAr';
 import {
   Backpack,
   BookOpen,
@@ -1524,12 +1528,12 @@ export function PalaceOfficesOverlay({
               <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F3ECE0] border border-[#C9BEA9] text-[#3F352A]">
                 <span className="font-extrabold text-xs">مقبرة المملكة</span>
                 <span className="font-extrabold text-xs text-[#6F5528] tabular-nums-latin">
-                  {cemeteryStats.plots} قطعة · {cemeteryStats.buried}/{cemeteryStats.capacity} قبر
+                  {plotsCountAr(cemeteryStats.plots)} · {cemeteryStats.buried}/{cemeteryStats.capacity} {countedNounAr(cemeteryStats.capacity, GRAVE_COUNT_FORMS_AR)}
                   {cemeteryStats.queued > 0
-                    ? ` · ${cemeteryStats.queued} بانتظار قبر`
+                    ? ` · ${deceasedCountAr(cemeteryStats.queued)} بانتظار قبر`
                     : ''}
                   {cemeteryStats.totalVisits > 0
-                    ? ` · ${cemeteryStats.totalVisits} زيارة`
+                    ? ` · ${visitsCountAr(cemeteryStats.totalVisits)}`
                     : ''}
                 </span>
               </div>
@@ -1633,7 +1637,7 @@ export function PalaceOfficesOverlay({
                           {grave && (
                             <div className="text-xs font-bold text-[#5E5142] tabular-nums-latin whitespace-pre-line">
                               {grave.cubeId !== null
-                                ? `مدفون في المقبرة — قبر رقم ${(grave.slot ?? 0) + 1}${grave.visits > 0 ? ` ·\nزاره أهله ${grave.visits} مرة` : ''}`
+                                ? `مدفون في المقبرة — قبر رقم ${(grave.slot ?? 0) + 1}${grave.visits > 0 ? ` ·\nزاره أهله ${timesCountAr(grave.visits)}` : ''}`
                                 : 'بانتظار قطعة مقبرة للدفن'}
                             </div>
                           )}

@@ -8819,3 +8819,16 @@ One-minute simulation sound (80,623 ticks, gold 1704,
 population 16). Build green boot stamp V3.1715; manifest
 427 files digest 40d3a2b4, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1717 cemetery counted nouns (renumbered over parallel V3.1716 treasury, files synced): header plots/graves/queued/
+visits and grave-visit times printed fixed forms («3 قطعة»,
+«3 زيارة», «3 مرة», queued with no noun); fax unburied and
+grave line twins likewise. Now countedNounAr («3 قطع»,
+«3 قبور», «3 متوفون بانتظار قبر», «3 زيارات», «3 مرات»).
+Guard v31717 fail-before (helpers missing) then green incl.
+60 ticks; v31715/v31712/v31700/v31669/v3961 (pin updated)/
+honest-text/advisor-daily green. One-minute simulation
+sound (86,007 ticks, gold 1696, population 16). Build green
+boot stamp V3.1717; manifest 427 files (digest in release-manifest.json),
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
