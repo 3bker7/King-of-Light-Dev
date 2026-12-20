@@ -4816,3 +4816,14 @@ v31422/v31421/v31418/v31419/honest-text/advisor-daily green
 (14/14 files); build green boot stamp V3.1423; manifest 426
 files digest ae47e77c, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1424 tutorial reward honest: welcome step (reward 0) toasted
+«هدية تعليم 0 ذهب», and restarting/replaying a claimed step still
+promised «هدية N ذهب» while the grant never re-pays. Zero step
+toasts nothing; overlay receives claimedIds and hides the gift
+promise for claimed steps. Guard v31424 5 FAIL before (incl.
+version/list) -> 10/10 after incl. 60 ticks; v31423/v31422/
+honest-text/advisor-daily green (12/12 files); build green boot
+stamp V3.1424; manifest 426 files digest 416e4fc9, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.

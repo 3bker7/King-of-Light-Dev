@@ -50,7 +50,7 @@ function AdvisorFigure() {
 
 export function TutorialOverlay({ active, onClaim, onClose,
   jitStepId = null, buildingThemes = [], muted = false,
-  practiceFlags = [], replay = false }: {
+  practiceFlags = [], replay = false, claimedIds = [] }: {
   active: boolean;
   onClaim: (stepId: string) => void;
   onClose: () => void;
@@ -65,6 +65,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
   /** V3.1418: guide replay of one explanation; never advances
    *  progress, reward still once forever. */
   replay?: boolean;
+  /** V3.1424: claimed steps promise no gift again on replay. */
+  claimedIds?: string[];
 }) {
   const [index, setIndex] = useState(() =>
     loadTutorialProgress()?.index ?? 0);
@@ -189,7 +191,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-black text-[#14524A]">{step.titleAr}</p>
             <span className="text-xs font-extrabold text-[#8A6D2F]">
-              {jitStepId ? 'خطوة في وقتها' : `${index + 1}/${TUTORIAL_MAIN_STEPS.length}`}{step.rewardGold > 0 ? ` · هدية ${step.rewardGold} ذهب` : ''}
+              {jitStepId ? 'خطوة في وقتها' : `${index + 1}/${TUTORIAL_MAIN_STEPS.length}`}{step.rewardGold > 0 && !claimedIds.includes(step.id) ? ` · هدية ${step.rewardGold} ذهب` : ''}
             </span>
           </div>
           {!waiting && (

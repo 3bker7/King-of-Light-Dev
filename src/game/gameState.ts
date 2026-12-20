@@ -6632,7 +6632,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...state,
         gold: state.gold + step.rewardGold,
         tutorialClaimed: [...claimed, step.id],
-        toasts: appendToasts(state.toasts, [createToast(`أحسنت — هدية تعليم ${step.rewardGold} ذهب من اللعبة.`, 'success')]),
+        // V3.1424: a zero-reward step toasts no zero gift.
+        toasts: step.rewardGold > 0 ? appendToasts(state.toasts, [createToast(`أحسنت — هدية تعليم ${step.rewardGold} ذهب من اللعبة.`, 'success')]) : state.toasts,
       };
     }
     case 'SET_ADVISOR_HELP': {
