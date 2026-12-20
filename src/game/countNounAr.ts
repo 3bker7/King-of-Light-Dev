@@ -23,6 +23,17 @@ export function countedNounAr(n: number, forms: CountNounFormsAr): string {
   return forms.one;
 }
 
+/** Verb agreeing with its counted noun (V3.1812): 1 singular,
+ *  2 dual, 3-10 plural, 11-99 singular again («11 قريبًا يسكن»,
+ *  not «يسكنون»); compounds follow their last two digits, and
+ *  zero keeps the plural («0 تعافوا»). Display only. */
+export function countedVerbAr(
+  n: number, one: string, two: string, few: string,
+): string {
+  if (Math.abs(Math.floor(n)) === 0) return few;
+  return countedNounAr(n, { one, two, few, many: one });
+}
+
 export const CITIZEN_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'مواطن', two: 'مواطنان', few: 'مواطنين', many: 'مواطنًا',
 };
@@ -272,7 +283,7 @@ export const newcomersCountAr = (n: number): string =>
 
 /** Waiting verb agreeing with its count: ينتظر/ينتظران/ينتظرون. */
 export const waitingVerbAr = (n: number): string =>
-  n === 1 ? 'ينتظر' : n === 2 ? 'ينتظران' : 'ينتظرون';
+  countedVerbAr(n, 'ينتظر', 'ينتظران', 'ينتظرون');
 
 /** «3 قادمين ينتظرون» — waiting newcomers, noun and verb agreeing. */
 export const newcomersWaitingCountAr = (n: number): string =>
@@ -477,7 +488,7 @@ export const patientsCountAr = (n: number): string =>
 
 /** Recovered verb agreeing with its count: تعافى/تعافيا/تعافوا. */
 export const recoveredVerbAr = (n: number): string =>
-  n === 1 ? 'تعافى' : n === 2 ? 'تعافيا' : 'تعافوا';
+  countedVerbAr(n, 'تعافى', 'تعافيا', 'تعافوا');
 
 export const PLAIN_NEWBORN_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'مولود', two: 'مولودان', few: 'مواليد', many: 'مولودًا',
@@ -1230,7 +1241,7 @@ export const relativesCountAr = (n: number): string =>
 /** «1 قريب يسكن بيتًا آخر» / «2 قريبان يسكنان» — kin living
  *  outside the household, noun and verb agreeing. */
 export const relativesLivingAr = (n: number): string =>
-  `${relativesCountAr(n)} ${n === 1 ? 'يسكن' : n === 2 ? 'يسكنان' : 'يسكنون'} بيتًا آخر`;
+  `${relativesCountAr(n)} ${countedVerbAr(n, 'يسكن', 'يسكنان', 'يسكنون')} بيتًا آخر`;
 
 export const DECEASED_RELATIVE_FORMS_AR: CountNounFormsAr = {
   one: 'متوفى', two: 'متوفيان', few: 'متوفون', many: 'متوفى',

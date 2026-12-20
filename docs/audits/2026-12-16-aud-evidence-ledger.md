@@ -10047,3 +10047,16 @@ green (7/7 files). One-minute simulation sound (94,029
 ticks, gold 1329, pop 17). Build green boot stamp
 V3.1811; manifest 427 files digest 25e9e5ef, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1812 counted-verb agreement: waiting/recovered/relatives
+verbs kept plural at 11-99 («11 قريبًا يسكنون», «11 قادمًا
+ينتظرون», «11 تعافوا») beside accusative-singular nouns.
+Now via new countedVerbAr mirroring countedNounAr («يسكن/
+ينتظر/تعافى» at 11-99 and 111, plural at 3-10 and 103,
+zero keeps plural); stale pins in v31808/v31729 updated.
+Guard v31812 fail-before (11 defect fails + version/list)
+then 31/31 green incl. 60 ticks; v31811, v31808, v31729,
+honest-text, advisor-daily green (6/6 files). One-minute
+simulation sound (94,065 ticks, gold 1329, pop 17). Build
+green boot stamp V3.1812; manifest 427 files digest
+a387668f, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

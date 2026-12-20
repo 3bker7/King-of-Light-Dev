@@ -4,7 +4,7 @@
 // الطريق», while the counted noun 3-10 takes the plural, 2
 // the dual, and the verb agrees. Now via countedNounAr
 // («3 قادمين ينتظرون», «2 قادمان ينتظران», «11 قادمًا
-// ينتظرون»). Display only; remedy link on «بيوتًا» kept.
+// ينتظر»). Display only; remedy link on «بيوتًا» kept.
 import { readFileSync } from 'node:fs';
 import * as countNoun from '../src/game/countNounAr';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
@@ -33,7 +33,7 @@ ok('waiting 1/2/3/11 forms',
   && waiting(1) === '1 قادم ينتظر'
   && waiting(2) === '2 قادمان ينتظران'
   && waiting(3) === '3 قادمين ينتظرون'
-  && waiting(11) === '11 قادمًا ينتظرون',
+  && waiting(11) === '11 قادمًا ينتظر',
   typeof waiting === 'function'
     ? [1, 2, 3, 11].map((n) => waiting(n)).join(' | ') : 'missing');
 ok('newcomers 2/3/11 forms',

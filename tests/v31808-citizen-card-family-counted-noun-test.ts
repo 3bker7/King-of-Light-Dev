@@ -44,7 +44,7 @@ ok('two relatives living verb',
 ok('three relatives living verb',
   relativesLivingAr?.(3) === '3 أقارب يسكنون بيتًا آخر', relativesLivingAr?.(3));
 ok('eleven relatives living verb',
-  relativesLivingAr?.(11) === '11 قريبًا يسكنون بيتًا آخر', relativesLivingAr?.(11));
+  relativesLivingAr?.(11) === '11 قريبًا يسكن بيتًا آخر', relativesLivingAr?.(11));
 ok('one relative deceased',
   relativesDeceasedAr?.(1) === '1 قريب متوفى في السجل', relativesDeceasedAr?.(1));
 ok('two relatives deceased',
