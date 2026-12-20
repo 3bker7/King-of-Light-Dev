@@ -4,6 +4,7 @@ import {
   materialBuyAllBlockLineAr,
   materialRequirementsView,
 } from '../game/materialRequirements';
+import { formatSilverAr } from '../game/silver';
 import { STRINGS } from '../game/strings';
 import type {
   Citizen,
@@ -253,13 +254,13 @@ export function MaterialRequirementsCard({
                 onClick={(e) => { e.stopPropagation(); onBuyMaterials?.({ [picked]: missingQty }); }}
                 className={`${choiceCls} bg-[#14524A] border-[#14524A] text-white`}>
                 <ShoppingBag className="w-4 h-4 text-[#F2CA6B]" /> شراء من البورصة
-                <span className="font-semibold text-xs tabular-nums-latin">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.buySilver ?? 0) ? `خزينتك ما تكفيش ${entry?.buySilver} فضة` : `${entry?.buySilver} فضة`}</span>
+                <span className="font-semibold text-xs tabular-nums-latin">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.buySilver ?? 0) ? `خزينتك ما تكفيش ${formatSilverAr(entry?.buySilver ?? 0)}` : formatSilverAr(entry?.buySilver ?? 0)}</span>
               </button>
               <button type="button" disabled={!onPublishMaterialRequest || !entry?.fitsStorage || view.treasurySilver < (entry?.requestSilver ?? 0)}
                 onClick={(e) => { e.stopPropagation(); onPublishMaterialRequest?.('market', picked, missingQty); }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#C9962E] text-[#2B2118]`}>
                 <Megaphone className="w-4 h-4 text-[#8A5F12]" /> نشر طلب شراء في السوق
-                <span className="font-semibold text-xs">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `ضمان ${entry?.requestSilver} فضة`}</span>
+                <span className="font-semibold text-xs">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${formatSilverAr(entry?.requestSilver ?? 0)}` : `ضمان ${formatSilverAr(entry?.requestSilver ?? 0)}`}</span>
               </button>
               <button type="button" disabled={alliedCount > 0 && (!onPublishMaterialRequest || view.treasurySilver < (entry?.requestSilver ?? 0))}
                 onClick={(e) => {
@@ -269,7 +270,7 @@ export function MaterialRequirementsCard({
                 }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
                 <Handshake className="w-4 h-4" /> طلب من حليفك
-                <span className="font-semibold text-xs">{alliedCount > 0 ? (view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `طلب مسجل — التنفيذ على الحليف (${alliedCount})`) : 'لا حليف بعد — افتح السفارات'}</span>
+                <span className="font-semibold text-xs">{alliedCount > 0 ? (view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${formatSilverAr(entry?.requestSilver ?? 0)}` : `طلب مسجل — التنفيذ على الحليف (${alliedCount})`) : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
             )}
@@ -278,7 +279,7 @@ export function MaterialRequirementsCard({
                 <span>
                   <span className="block">{r.channel === 'market' ? 'طلب سوق مفتوح' : 'طلب حليف مسجل'}</span>
                   <span className="block">{r.channel === 'market' ? 'هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه' : 'مستني تنفيذ الحليف، مش تسليم مضمون'}</span>
-                  <span className="block">{r.quantity} · ضمان {r.escrowSilver} فضة</span>
+                  <span className="block">{r.quantity} · ضمان {formatSilverAr(r.escrowSilver)}</span>
                 </span>
                 <button type="button" aria-label="إلغاء الطلب واسترداد الضمان"
                   onClick={(e) => { e.stopPropagation(); onCancelMaterialRequest?.(r.id); }}

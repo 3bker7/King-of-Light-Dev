@@ -66,9 +66,6 @@ export interface MaterialRequirementsView {
   linesAr: string[];
 }
 
-const fmtSilver = (v: number) =>
-  Number.isInteger(v) ? `${v}` : v.toFixed(1);
-
 // ── V3.1475 aggregate buy-all block honesty ────────────────────────
 // The «اشترِ الناقص من البورصة» button disables when the treasury
 // cannot cover the whole missing cost or storage cannot fit it,
@@ -87,12 +84,15 @@ export function materialBuyAllBlockLineAr(view: {
   const moneyShort = !view.canAffordBuyAll;
   const storageShort = !view.fitsAllStorage;
   if (!moneyShort && !storageShort) return null;
-  const shortSilver = fmtSilver(view.totalBuySilver - view.treasurySilver);
+  // V3.1554: the shortfall routinely passes one gold; name gold
+  // and silver, never the raw silver count.
+  const shortSilver = formatSilverAr(
+    view.totalBuySilver - view.treasurySilver);
   if (moneyShort && storageShort) {
-    return `ناقصك ${shortSilver} فضة ومساحة التخزين ما تكفيش`;
+    return `ناقصك ${shortSilver} ومساحة التخزين ما تكفيش`;
   }
   if (moneyShort) {
-    return `ناقصك ${shortSilver} فضة عشان تشتري الناقص كله`;
+    return `ناقصك ${shortSilver} عشان تشتري الناقص كله`;
   }
   return 'مساحة التخزين ما تكفيش الناقص كله دلوقتي';
 }
@@ -173,7 +173,7 @@ export function materialRequirementsView(input: {
               'ضغط المغطاة بيأكد تغطيتها بس.',
             ]
           : [
-              `شراء الناقص: ${fmtSilver(totalBuySilver)} فضة من البورصة.`,
+              `شراء الناقص: ${formatSilverAr(totalBuySilver)} من البورصة.`,
               `خزينتك ${formatSilverAr(treasurySilver)}${treasurySilver >= totalBuySilver ? ' — تكفي' : ' — ما تكفيش'}.`,
             ]),
         'طريق البناء يجهّز مبنى المنتج.',
@@ -212,7 +212,7 @@ export function materialRequirementsView(input: {
             ]),
         ...(openCount > 0
           ? [
-              `طلبات مفتوحة ${openCount} · ضمان ${openEscrow} فضة.`,
+              `طلبات مفتوحة ${openCount} · ضمان ${formatSilverAr(openEscrow)}.`,
               'تكرار نفس الخامة والجهة يترفض.',
             ]
           : []),

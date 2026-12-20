@@ -6479,3 +6479,18 @@ v31552/v3840/honest-text/advisor-daily green (12/12 files); build
 green boot stamp V3.1553; manifest 426 files digest 35651d9e,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1554 material money silver name: missing-material buy cost,
+buy-all shortfall, request escrow and open-request escrow are
+silver counts that routinely pass one gold, but the material
+face named the raw silver count — buy cost 242 silver read
+«شراء الناقص: 242 فضة» and a 192-silver shortfall hid its gold
+part beside a treasury line naming gold and silver. Buy cost,
+shortfall, open escrow and per-entry buy/request/escrow money
+now name gold and silver through formatSilverAr; whole silver
+unchanged. Guard v31554 8 defect FAIL before (plus version/list),
+14/14 after incl. 60 ticks; v31553/v31475/honest-text/
+advisor-daily green (v3323 22/23 identical to V3.1553 base);
+build green boot stamp V3.1554; manifest 426 files digest
+23c539ba, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
