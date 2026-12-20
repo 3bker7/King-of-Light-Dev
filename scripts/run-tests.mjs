@@ -550,6 +550,7 @@ export const CURATED = [
   'tests/v31407-advisor-school-message-destination-test.ts',
   'tests/v31408-advisor-message-destination-test.ts',
   'tests/v31409-advisor-entertainment-theater-first-test.ts',
+  'tests/v31410-food-reason-crewless-shop-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -223,10 +223,37 @@ export function satisfactionReasons(
   // V3.277: route food to an operating point of sale; a stopped one
   // is named stopped with repair advice, never presented as the fix.
   const foodPoint = operatingCube(state, ['shop', 'grand_market', 'bakery']);
+  // V3.1410: operatingCube returns a crewless food point and a
+  // maintenance-stopped one alike as `stopped`, so a shop with
+  // no worker got repair words and build-another advice. The
+  // advisor names the crewless shop itself (V3.1309) and opens
+  // the stopped one when maintenance is named (V3.1408) — this
+  // reason now reads the same truth, degraded first either
+  // order, either half, each place by its own name.
+  const idleFoodPoint = ((): {
+    cubeId: number; nameAr: string; degraded: boolean;
+  } | null => {
+    if (foodPoint.operating) return null;
+    const names: Record<string, string> = {
+      shop: 'المحل', grand_market: 'السوق الكبير', bakery: 'المخبز',
+    };
+    let crewless: { cubeId: number; nameAr: string } | null = null;
+    for (const c of cubes) {
+      if (c.owner !== 'player') continue;
+      for (const themeId of [c.themeId, c.secondThemeId]) {
+        if (!themeId || !(themeId in names)) continue;
+        if (c.degraded) {
+          return { cubeId: c.id, nameAr: names[themeId], degraded: true };
+        }
+        crewless ??= { cubeId: c.id, nameAr: names[themeId] };
+      }
+    }
+    return crewless ? { ...crewless, degraded: false } : null;
+  })();
   const foodFix: SatisfactionFixTarget = foodPoint.operating
     ? { kind: 'cube', cubeId: foodPoint.operating.id }
-    : foodPoint.stopped
-      ? { kind: 'cube', cubeId: foodPoint.stopped.id }
+    : idleFoodPoint
+      ? { kind: 'cube', cubeId: idleFoodPoint.cubeId }
       : { kind: 'build', themeId: 'shop' };
   // V3.1367: a staffed food point with an empty shelf sells
   // nobody (advisor law V3.1327) — name the empty shelf and
@@ -234,8 +261,10 @@ export function satisfactionReasons(
   // data keeps the old reading.
   const emptyShelf = !!foodPoint.operating && needs.food < 100 &&
     !!state.chains?.stores && staffedShelfFood(state) <= 0;
-  const foodAdvice = !foodPoint.operating && foodPoint.stopped
-    ? 'محل الأكل موجود بس واقف ومش شغال — صلّحه\nوشغّل عماله، أو ابنِ محل أكل أو مخبز جديد.'
+  const foodAdvice = idleFoodPoint
+    ? idleFoodPoint.degraded
+      ? `${idleFoodPoint.nameAr} واقف صيانة — ادفعها عشان يبيع.`
+      : `${idleFoodPoint.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
     : emptyShelf
       ? 'محل الأكل شغال بس رفه فاضي — املأه بالأكل.'
       : 'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.';

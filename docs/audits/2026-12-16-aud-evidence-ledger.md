@@ -4624,3 +4624,15 @@ satisfaction cause V3.1397) and degraded is the chosen
 venue's own state, either order, either half. Guard v31409 5
 defect FAIL before (plus version/list), green after incl. 60
 ticks. No economy/Firebase/public. AUD 0/24.
+
+V3.1410 food reason crewless shop: the satisfaction food (and
+hunger) reason conflated a crewless food point with a
+maintenance-stopped one — operatingCube returns both as
+`stopped`, so a shop with no worker was advised «صلّحه وشغّل
+عماله، أو ابنِ محل أكل أو مخبز جديد», repair words for nothing
+to repair and build-another advice the advisor rejects
+(V3.1309/V3.1408). The reason now names «المحل بلا عامل» (bakery/
+grand market by their own names) or «واقف صيانة» and routes to
+that same place, degraded first either order, either half.
+Guard v31410 8 defect FAIL before (plus version/list), green
+after incl. 60 ticks. No economy/Firebase/public. AUD 0/24.
