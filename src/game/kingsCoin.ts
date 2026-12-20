@@ -1,5 +1,5 @@
 import { formatSilverAr, purseValueSilver, SILVER_PER_GOLD } from './silver';
-import { minutesCountAr } from './countNounAr';
+import { minutesCountAr, typesCountAr } from './countNounAr';
 import type {
   Citizen,
   KingsCoinMissionPayment,
@@ -972,6 +972,7 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
   const playedMsToday = coin.play.dayKey === realDayKey(nowMs) ? coin.play.playedMs : 0;
   const playedMin = Math.floor(playedMsToday / 60000);
   const playedLabel = playedMsToday > 0 && playedMin === 0 ? 'أقل من دقيقة' : minutesCountAr(playedMin);
+  const kindsToday = coin.play.dayKey === realDayKey(nowMs) ? coin.play.kinds.length : 0;
   return [
     { labelAr: 'رصيدك من عملة الملك', valueAr: fmtCoins(coin.coinCents) },
     {
@@ -1005,7 +1006,9 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
     },
     {
       labelAr: 'لعب اليوم الحقيقي',
-      valueAr: `${playedLabel} موقعة · ${coin.play.dayKey === realDayKey(nowMs) ? coin.play.kinds.length : 0} أنواع أفعال\n(يلزم 60 دقيقة و3 أنواع)`,
+      // V3.1794: kind count takes its counted-noun form
+      // («1 نوع», «2 نوعان», «11 نوعًا»), not a fixed plural.
+      valueAr: `${playedLabel} موقعة · ${typesCountAr(kindsToday)} من الأفعال\n(يلزم 60 دقيقة و3 أنواع)`,
     },
     {
       labelAr: 'عروض المهام',

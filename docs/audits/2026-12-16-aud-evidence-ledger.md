@@ -9828,3 +9828,16 @@ green (13/13). One-minute simulation sound (94,646 ticks, gold
 1329, population 17). Build green boot stamp V3.1793; manifest
 427 files digest 4e4427b1, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1794 King's Coin play-kinds counted noun: play-today line
+printed a fixed plural for every action-kind count
+(«1 أنواع أفعال», «2 أنواع أفعال», «11 أنواع أفعال»). Now via
+typesCountAr («1 نوع من الأفعال», «2 نوعان من الأفعال»,
+«11 نوعًا من الأفعال») on the palace-offices coin face.
+Guard v31794 fail-before (6 defect fails + version/list)
+then green incl. 60 ticks; v31793, honest-text, advisor-daily,
+v3906 green (14/16; v3907/v31066 exact-old-version pins
+identical on V3.1793 base, not this slice). One-minute
+simulation sound (92,410 ticks, gold 1329, population 17).
+Build green boot stamp V3.1794; manifest 427 files digest
+869145bb, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
