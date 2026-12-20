@@ -33,7 +33,7 @@ import {
   type EntryCloudGate,
 } from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
-import { advisorPillDismissalKey, advisorPillDismissed, deriveFirstStep, isFirstMonthKingdom, mainScreenAdvisorStepAr } from './game/advisor';
+import { ADVISOR_PILL_DISMISSAL_STORAGE_KEY, advisorPillDismissalKey, advisorPillDismissed, deriveFirstStep, isFirstMonthKingdom, mainScreenAdvisorStepAr, parseAdvisorPillDismissalKey } from './game/advisor';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
 import {
@@ -499,12 +499,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setTutorialOpen(true);
     }
   }, [entered]);
-  // V3.288 first-minute guidance, V3.1453: the dismissed step
-  // (session only), scoped to the month it was closed in — the
-  // paid advisor alerts again in a new paid month. Only the ✕
-  // dismisses; pressing the remedy keeps the pill until the
-  // step is actually done or a different shortage derives.
-  const [dismissedPillKey, setDismissedPillKey] = useState<string | null>(null);
+  // V3.288 first-minute guidance, V3.1453: the dismissed step is
+  // scoped to the month it was closed in — the paid advisor
+  // alerts again in a new paid month. V3.1454: the dismissal is
+  // saved, so a reload inside the same month does not nag again.
+  // Only the ✕ dismisses; pressing the remedy keeps the pill
+  // until the step is actually done or a different shortage
+  // derives.
+  const [dismissedPillKey, setDismissedPillKey] = useState<string | null>(() => {
+    try {
+      return parseAdvisorPillDismissalKey(
+        localStorage.getItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY));
+    } catch { return null; }
+  });
   const [worldReady, setWorldReady] = useState(false);
   useEffect(() => {
     // "World ready" = the world beneath the entry screen has actually
@@ -4562,6 +4569,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // V3.1442: the new reign learns live, not after reload —
     // saved progress was cleared above, so reopen the program
     // from step zero and drop the old reign's tutorial state.
+    // V3.1454: the new reign still gets first-month guidance —
+    // the old reign's saved pill dismissal does not carry over.
+    setDismissedPillKey(null);
+    try { localStorage.removeItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY); } catch { /* private mode */ }
     setJitStepId(null);
     setReplayStepId(null);
     setTutorialGuideOpen(false);
@@ -4844,7 +4855,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             <button
               type="button"
               aria-label="إغلاق التوجيه"
-              onClick={() => setDismissedPillKey(advisorPillDismissalKey(state.totalMonths, step.id))}
+              onClick={() => {
+                const k = advisorPillDismissalKey(state.totalMonths, step.id);
+                setDismissedPillKey(k);
+                try { localStorage.setItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY, k); } catch { /* private mode */ }
+              }}
               className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-white/80 hover:text-white text-xs font-extrabold"
             >
               ✕

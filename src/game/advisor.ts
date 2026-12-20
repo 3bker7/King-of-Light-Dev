@@ -1072,6 +1072,27 @@ export function advisorPillDismissed(
   return dismissedKey === advisorPillDismissalKey(totalMonths, stepId);
 }
 
+/** V3.1454: the dismissal survives a reload inside its month —
+ *  presentation state in localStorage, like tutorial progress.
+ *  Validated on load: a forged value cannot silence a step. */
+export const ADVISOR_PILL_DISMISSAL_STORAGE_KEY =
+  'noor:advisor-pill-dismissed';
+
+const ADVISOR_PILL_STEP_IDS = [
+  'housing', 'water', 'food_source', 'food_stock', 'clinic',
+  'medicine', 'treasury', 'arrears', 'cemetery', 'shop', 'jobs',
+  'mosque', 'school', 'clothing', 'entertainment', 'goals',
+];
+
+export function parseAdvisorPillDismissalKey(
+  raw: unknown
+): string | null {
+  if (typeof raw !== 'string') return null;
+  const m = /^(\d+):([a-z_]+)$/.exec(raw);
+  if (!m || !ADVISOR_PILL_STEP_IDS.includes(m[2])) return null;
+  return `${Number(m[1])}:${m[2]}`;
+}
+
 export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   const citizens = state.citizens ?? [];
   const population = Math.max(0, Math.trunc(state.population ?? citizens.length));

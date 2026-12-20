@@ -5215,3 +5215,17 @@ files); build green boot stamp V3.1453; manifest 426 files
 digest 12b68ab1, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1454 advisor pill dismissal persists its month: dismissal
+silenced the step for its month only (V3.1453) but lived in App
+memory, so reloading inside the same month brought the dismissed
+step straight back. The key now persists as presentation state,
+is validated on load so a forged value cannot silence a step,
+still expires next month, and a new reign clears it so the new
+king keeps first-month guidance. Guard v31454 4 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31453/v31452/honest-text/advisor-daily green (12/12 files);
+build green boot stamp V3.1454; manifest 426 files digest
+d1285d6b, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public.
+AUD 0/24.
