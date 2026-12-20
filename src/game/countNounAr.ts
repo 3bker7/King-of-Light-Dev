@@ -797,3 +797,11 @@ export const staysCountAr = (n: number, kind: 'دائمة' | 'مؤقتة'): stri
     few: `إقامات ${kind}`,
     many: `إقامة ${kind}`,
   })}`;
+
+export const SHOE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حذاء', two: 'حذاءان', few: 'أحذية', many: 'حذاءً',
+};
+
+/** «3 أحذية» / «11 حذاءً» — shoe count. */
+export const shoesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SHOE_COUNT_FORMS_AR)}`;

@@ -9122,3 +9122,16 @@ base. One-minute simulation sound (92,797 ticks, gold 1329,
 population 17). Build green boot stamp V3.1739; manifest
 427 files digest ae89ab34, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1740 clinic/shop counted nouns: clinic/shop face printed
+fixed forms («3 مريض ظهرت أعراضه», cap «12 مريض», shelf
+«7 وحدة أكل», inbound «2 وحدة», «3 حذاء»); now
+patientsCountAr/unitsCountAr/shoesCountAr («3 مرضى ظهرت
+أعراضهم», «12 مريضًا», «7 وحدات أكل», «2 وحدتان»,
+«3 أحذية»). Guard v31740 fail-before (6 defect fails +
+version/list) then green incl. 60 ticks; v31739, v3334,
+honest-text, advisor-daily green (13/13). One-minute
+simulation sound (92,199 ticks, gold 1333, population 17).
+Build green boot stamp V3.1740; manifest 427 files digest
+687ab315, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
