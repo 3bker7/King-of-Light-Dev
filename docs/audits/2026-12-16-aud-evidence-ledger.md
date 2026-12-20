@@ -9008,3 +9008,16 @@ One-minute simulation sound (93,812 ticks, gold 1688,
 population 16). Build green boot stamp V3.1730; manifest
 427 files digest beb5cff7, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1731 houses unit/shipment counted nouns: warehouse and
+bourse house faces and their warehouse/shop twin printed fixed
+forms («في المخزن: عيش × 3 وحدة», «طلب 3 وحدة، عرض 2 وحدة»,
+«آخر صفقة: 3 وحدة», «3 شحنة جاية»); now unitsCountAr and
+shipmentsCountAr («3 وحدات», «2 وحدتان», «11 وحدة»,
+«3 شحنات»). Guard v31731 fail-before (6 defect fails) then
+green incl. 60 ticks; v31730, v31679 (pins updated),
+honest-text, advisor-daily green (15/15); houses-unify fail
+identical on V3.1730 base. One-minute simulation sound
+(95,742 ticks, gold 1688, population 16). Build green boot
+stamp V3.1731; manifest 427 files digest d4352811, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

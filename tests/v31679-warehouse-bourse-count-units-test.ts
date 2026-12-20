@@ -37,7 +37,7 @@ const ship = warehouseShipmentLine({
   id: 1, resource: 'bread', amount: 4, direction: 'out',
   phase: 'to_source', transportCostSilver: 2.5,
 });
-ok('shipment qty names unit', ship.labelAr.includes('× 4 وحدة'), ship.labelAr);
+ok('shipment qty names unit', ship.labelAr.includes('× 4 وحدات'), ship.labelAr);
 ok('shipment line under 12 words',
   ship.labelAr.split('\n').every((l) => words(l) < 12), ship.labelAr);
 
@@ -50,10 +50,10 @@ const view = warehouseHouseView({
   shipments: [], ownerNameAr: null,
 });
 ok('shelf batch qty names unit',
-  view.batches.some((b) => b.labelAr.includes('× 5 وحدة')),
+  view.batches.some((b) => b.labelAr.includes('× 5 وحدات')),
   view.batches.map((b) => b.labelAr).join(' | '));
 ok('inbound batch qty names unit',
-  view.batches.some((b) => b.labelAr.includes('× 3 وحدة')),
+  view.batches.some((b) => b.labelAr.includes('× 3 وحدات')),
   view.batches.map((b) => b.labelAr).join(' | '));
 ok('batch lines under 12 words',
   view.batches.every((b) => words(b.labelAr) < 12),
@@ -71,14 +71,14 @@ const bourse = bourseHouseView({
   dailyBought: 4, dailySold: 2, livePressure: 0.2, marketStoryAr: null,
 });
 ok('last deal qty names unit',
-  bourse.lastDealAr.includes('6 وحدة'), bourse.lastDealAr);
+  bourse.lastDealAr.includes('6 وحدات'), bourse.lastDealAr);
 ok('volume demand/supply name unit',
-  bourse.volumeAr.includes('طلب 4 وحدة')
-    && bourse.volumeAr.includes('عرض 2 وحدة'),
+  bourse.volumeAr.includes('طلب 4 وحدات')
+    && bourse.volumeAr.includes('عرض 2 وحدتان'),
   bourse.volumeAr);
 ok('movement demand/supply name unit',
-  bourse.movementReasonAr.includes('طلب 4 وحدة')
-    && bourse.movementReasonAr.includes('عرض 2 وحدة'),
+  bourse.movementReasonAr.includes('طلب 4 وحدات')
+    && bourse.movementReasonAr.includes('عرض 2 وحدتان'),
   bourse.movementReasonAr);
 ok('bourse lines under 12 words',
   [bourse.lastDealAr, bourse.volumeAr, bourse.movementReasonAr]
@@ -88,7 +88,7 @@ ok('bourse lines under 12 words',
 // Shop/warehouse twin shipment label names the unit too.
 const twin = readFileSync('src/game/warehouseShopView.ts', 'utf8');
 ok('shop shipment qty names unit',
-  twin.includes('× ${job.amount} وحدة\\n${stateAr}'), 'bare twin');
+  twin.includes('× ${unitsCountAr(job.amount)}\\n${stateAr}'), 'bare twin');
 
 // 60 ticks stay sound.
 let t = createFreshGameState(1767225600000, 11, createSeededRng(11));

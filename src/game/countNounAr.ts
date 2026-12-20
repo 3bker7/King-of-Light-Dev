@@ -594,3 +594,11 @@ export const WORKER_PAID_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «لـ3 عمال» / «لـ2 عاملين» — paid-worker count after لـ. */
 export const workersPaidCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, WORKER_PAID_COUNT_FORMS_AR)}`;
+
+export const SHIPMENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شحنة', two: 'شحنتان', few: 'شحنات', many: 'شحنة',
+};
+
+/** «3 شحنات» / «11 شحنة» — shipment count. */
+export const shipmentsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SHIPMENT_COUNT_FORMS_AR)}`;

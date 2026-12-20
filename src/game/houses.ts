@@ -36,6 +36,7 @@ import {
   maxAdditionalUnits, remainingCapacity, signedCapacityAr, storageUsage,
   type OwnerSeat, type StockMap, type StorageFacility, type StorageGood,
 } from './storageDistribution';
+import { unitsCountAr } from './countNounAr';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
@@ -295,7 +296,7 @@ export function capacityStop(args: {
   if (legacyRoomUnits <= 0) {
     return {
       binding: 'legacy600', physicalRoomUnits, legacyRoomUnits,
-      reasonAr: `حد قديم ${LEGACY_PER_GOOD_LIMIT} ${phys.nameAr} — فاضي ${physicalRoomUnits} وحدة`,
+      reasonAr: `حد قديم ${LEGACY_PER_GOOD_LIMIT} ${phys.nameAr} — فاضي ${unitsCountAr(physicalRoomUnits)}`,
     };
   }
   return { binding: null, physicalRoomUnits, legacyRoomUnits, reasonAr: '' };
@@ -471,7 +472,7 @@ export function warehouseShipmentLine(job: WarehouseShipmentInput): WarehouseShi
     transportCostSilver: cost,
     cancellable,
     cancelAr,
-    labelAr: `${job.direction === 'in' ? 'جاية للمخزن' : 'طالعة من المخزن'}: ${nameAr} × ${job.amount} وحدة\n${stateAr}`,
+    labelAr: `${job.direction === 'in' ? 'جاية للمخزن' : 'طالعة من المخزن'}: ${nameAr} × ${unitsCountAr(job.amount)}\n${stateAr}`,
   };
 }
 
@@ -508,13 +509,13 @@ export function warehouseHouseView(args: {
         good: good as StorageGood,
         qty: qty ?? 0,
         inbound: false,
-        labelAr: `في المخزن: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} × ${qty} وحدة`,
+        labelAr: `في المخزن: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} × ${unitsCountAr(qty ?? 0)}`,
       })),
     ...args.inbound.map((job) => ({
       good: job.resource,
       qty: job.amount,
       inbound: true,
-      labelAr: `في الطريق للمخزن: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} × ${job.amount} وحدة${job.phase === 'return_blocked' ? ' (راجعة لحد ما يفضى مكان)' : ''}`,
+      labelAr: `في الطريق للمخزن: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} × ${unitsCountAr(job.amount)}${job.phase === 'return_blocked' ? ' (راجعة لحد ما يفضى مكان)' : ''}`,
     })),
   ];
   const kingAuth = authorizeStorageUse({ actorOwner: 'treasury', facility: wh, tick: 0 });
@@ -694,19 +695,19 @@ export function bourseHouseView(args: {
     ? `سبب الحركة المسجل: ${args.marketStoryAr}`
     : !recorded
       ? 'لا حركة مسجلة بعد — لا سبب مخترع'
-      : `طلب ${args.dailyBought} وحدة، عرض ${args.dailySold} وحدة، حجم ${volumeToday} وحدة`;
+      : `طلب ${unitsCountAr(args.dailyBought)}، عرض ${unitsCountAr(args.dailySold)}، حجم ${unitsCountAr(volumeToday)}`;
   return {
     lastDealAr: last
-      ? `آخر صفقة: ${last.qty} وحدة × ${formatSilverAr(last.unitPriceSilver)}، يوم ${last.day}`
+      ? `آخر صفقة: ${unitsCountAr(last.qty)} × ${formatSilverAr(last.unitPriceSilver)}، يوم ${last.day}`
       : 'لا صفقة مسجلة بعد لهذه السلعة',
-    volumeAr: `حجم صفقات اليوم: ${volumeToday} وحدة (طلب ${args.dailyBought} وحدة، عرض ${args.dailySold} وحدة)`,
+    volumeAr: `حجم صفقات اليوم: ${unitsCountAr(volumeToday)} (طلب ${unitsCountAr(args.dailyBought)}، عرض ${unitsCountAr(args.dailySold)})`,
     offersQty,
     offersAr: offersQty > 0
-      ? `عروض رفوف المحلات: ${offersQty} وحدة${bestAsk !== null ? ` من ${formatSilverAr(bestAsk)}` : ''}`
+      ? `عروض رفوف المحلات: ${unitsCountAr(offersQty)}${bestAsk !== null ? ` من ${formatSilverAr(bestAsk)}` : ''}`
       : 'لا عروض بيع: رفوف المحلات فارغة من هذه السلعة',
     requestsQty,
     requestsAr: requestsQty > 0
-      ? `طلبات المحلات (عجز الرف): ${requestsQty} وحدة${bestBid !== null ? ` حتى ${formatSilverAr(bestBid)}` : ''}`
+      ? `طلبات المحلات (عجز الرف): ${unitsCountAr(requestsQty)}${bestBid !== null ? ` حتى ${formatSilverAr(bestBid)}` : ''}`
       : 'لا طلبات شراء: رفوف المحلات عند المستهدف أو بلا فلوس/مكان',
     movementReasonAr,
   };
