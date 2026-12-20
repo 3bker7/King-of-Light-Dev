@@ -40,6 +40,7 @@ import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
+import { HUMAN_NEEDS } from './humanNeeds';
 import { citizenHousingLabelAr } from './houses';
 import { settledEstatesFaxLinesAr } from './inheritance';
 import { deathsNoticeLinesAr, orphanFaxLinesAr } from './mortality';
@@ -2881,6 +2882,33 @@ export function computeAdvisorBriefing(
     const entries = Object.entries(unmet).filter(([, n]) => n > 0);
     if (entries.length > 0) {
       const total = entries.reduce((a, [, n]) => a + n, 0);
+      // V3.1387: medium line, never buttonless — route to the
+      // biggest unmet need's own producer (HUMAN_NEEDS order
+      // breaks ties, the same truth the founding signal reads):
+      // standing producer (either half, stopped included) is
+      // focused, missing producer build is prepared; unknown
+      // goods have no producer truth and stay buttonless.
+      let unmetAction: AdvisorAction = { type: 'none' };
+      let biggest: (typeof HUMAN_NEEDS)[number] | null = null;
+      let biggestCount = 0;
+      for (const need of HUMAN_NEEDS) {
+        const n = unmet[need.good] ?? 0;
+        if (n > biggestCount) {
+          biggest = need;
+          biggestCount = n;
+        }
+      }
+      if (biggest) {
+        const producer = input.cubes.find(
+          (c) =>
+            c.owner === 'player' &&
+            (c.themeId === biggest.producerTheme ||
+              c.secondThemeId === biggest.producerTheme)
+        );
+        unmetAction = producer
+          ? { type: 'focus_cube', cubeId: producer.id }
+          : { type: 'arm_theme', themeId: biggest.producerTheme };
+      }
       lines.push({
         severity: 'medium',
         // V3.806: each unmet need on its own visual line with its
@@ -2892,7 +2920,7 @@ export function computeAdvisorBriefing(
             ([g, n]) => `${STRINGS.resources[g] ?? 'احتياج'}: ${n} أسرة`
           ),
         ].join('\n'),
-        action: { type: 'none' },
+        action: unmetAction,
       });
     }
   }

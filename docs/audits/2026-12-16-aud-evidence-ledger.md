@@ -4323,3 +4323,16 @@ honest-text 36/36, advisor-daily 83/83, v31384 and v31385
 green; build green boot stamp V3.1386; manifest 424 files
 digest ca7e1b42, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1387 advisor unmet-needs action: the monthly summary's
+unmet-needs line was medium severity with no action. It now
+routes to the biggest unmet need's own producer (HUMAN_NEEDS
+producerTheme, HUMAN_NEEDS order breaks ties): standing
+producer in either half, stopped included, is focused;
+missing producer build is prepared; unknown goods stay
+honestly buttonless; locked producer gated with opening
+level. Guard v31387 5 defect FAIL before (plus version/list),
+17/17 after incl. 60 ticks; honest-text 36/36, advisor-daily
+83/83, v31385 and v31386 green; build green boot stamp
+V3.1387; manifest 424 files digest 1f6b354c, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
