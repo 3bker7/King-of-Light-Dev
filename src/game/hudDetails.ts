@@ -1176,13 +1176,22 @@ export function populationDashboard(state: GameState): PopulationDashboard {
     },
   ];
 
+  // V3.1362: the summary names the same clinic truth as the
+  // sick stat (V3.1361) — «تابع العيادة» only when a staffed
+  // clinic really treats; absent/doctorless/stopped are named.
   const adviceAr =
     homeless > 0
       ? `فيه ${homeless} بلا سكن — ابنِ بيوت الأول.`
       : unemployed > 0
         ? `فيه ${unemployed} عاطل — افتح شغل جديد.`
         : sick > 0
-          ? `فيه ${sick} مريض — تابع العيادة.`
+          ? treatingClinic
+            ? `فيه ${sick} مريض — تابع العيادة.`
+            : doctorlessClinic
+              ? `فيه ${sick} مريض — العيادة بلا طبيب، شغّل طبيبًا.`
+              : stoppedClinic
+                ? `فيه ${sick} مريض — العيادة واقفة صيانة، ادفعها.`
+                : `فيه ${sick} مريض — ابنِ عيادة عشان يتعالجوا.`
           : 'الناس ساكنة وبتشتغل — حافظ على الأكل والماء والسكن.';
 
   return { stats, adviceAr };

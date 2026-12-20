@@ -3989,3 +3989,18 @@ on the untouched head (v3198/v3517 likewise); build green
 boot stamp V3.1361; manifest 424 files digest bd9c9e06,
 candidate rules 8d6a81fc excluded. No economy/Firebase/
 public. AUD 0/24.
+
+V3.1362 sick summary clinic truth: the population
+dashboard summary line said «فيه N مريض — تابع العيادة»
+whenever anyone was sick, even with no clinic at all, a
+doctorless clinic, or a maintenance-stopped one (V3.1361
+fixed the sick stat advice, not this summary). The summary
+now names the same clinic truth: staffed keeps «تابع
+العيادة», doctorless «العيادة بلا طبيب، شغّل طبيبًا»,
+stopped «العيادة واقفة صيانة، ادفعها», absent «ابنِ
+عيادة عشان يتعالجوا». Guard v31362 7 defect FAIL before
+(summary said follow-the-clinic in every state), 16/16
+after incl. 60 ticks; honest-text 36/36, advisor-daily
+83/83, v31361 green; build green boot stamp V3.1362;
+manifest 424 files, candidate rules 8d6a81fc excluded.
+No economy/Firebase/public. AUD 0/24.
