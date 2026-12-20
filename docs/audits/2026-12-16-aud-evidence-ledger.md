@@ -4450,3 +4450,17 @@ incl. 60 ticks; honest-text, advisor-daily, v3270 and v31365
 green (12/12 files); build green boot stamp V3.1396; manifest
 424 files digest 7d0a816d, candidate rules 8d6a81fc excluded.
 No economy/Firebase/public. AUD 0/24.
+
+V3.1397 satisfaction daily-life reason idle venue: with a
+staffed cafe beside a crewless/stopped theater, the reason
+gave generic advice and routed to the working cafe, though
+the idle theater is the missing entertainment type the
+advisor opens first (V3.1335). It now names the idle venue
+of a missing type (either half, maintenance or crewless)
+and routes to it; an idle duplicate type adds no bonus and
+stays unnamed, full entertainment stays silent. Guard
+v31397 4 defect FAIL before (plus version/list), 18/18
+after incl. 60 ticks; honest-text 36/36, advisor-daily
+83/83, v31368, v31335 and v31396 green; build green boot
+stamp V3.1397; manifest regenerated, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
