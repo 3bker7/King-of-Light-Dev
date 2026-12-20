@@ -8642,3 +8642,19 @@ base. One-minute simulation sound (79,994 ticks, gold
 664, population 16). Build green boot stamp V3.1703;
 manifest 427 files digest b14c0004, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1704 build-menu counted-noun form (2026-12-20)
+Build-menu face printed one fixed counted form for every
+building count («ناقص ذهب لـ6 مبنى», «جاهز 3 مبنى») and
+the unlocked/locked counts bare («المفتوح 6 · المقفل
+بالمستوى 11»); now via countedNounAr buildingsCountAr
+(«لـ6 مبانٍ», «المفتوح 6 مبانٍ · المقفل بالمستوى 11
+مبنى»). Guard v31704: 4 defect fails before (plus
+version/list), green after incl. 60 ticks, behavioural
+via buildMenuLockReasonView at levels 1-2; v31647,
+v3487, honest-text and advisor-daily green; v3322 (3)
+and v31499 (1) failures identical to V3.1703 base.
+One-minute simulation sound (92,681 ticks, gold 1573,
+population 16). Build green boot stamp V3.1704;
+manifest 427 files digest a3681963, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

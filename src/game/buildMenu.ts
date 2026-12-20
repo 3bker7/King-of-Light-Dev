@@ -18,6 +18,7 @@ import { CATEGORY_ORDER, CATEGORY_THEMES, THEMES } from './constants';
 import { resolveLevelGate } from './developerMode';
 import { derivedBuildCost } from './pricing';
 import { checkMaterialCosts } from './production';
+import { buildingsCountAr } from './countNounAr';
 import { formatGoldAmountAr } from './silver';
 import type { PriceMap, ThemeCategory, Warehouse } from './types';
 
@@ -75,16 +76,16 @@ export function buildMenuLockReasonView(input: {
     (sum, cat) => sum + CATEGORY_THEMES[cat].length, 0);
 
   const linesAr: string[] = [
-    `القسم: ${ids.length} من ${totalAll} مبنى.`,
-    `المفتوح ${unlocked} · المقفل بالمستوى ${locked}.`,
+    `القسم: ${ids.length} من ${buildingsCountAr(totalAll)}.`,
+    `المفتوح ${buildingsCountAr(unlocked)} · المقفل بالمستوى ${buildingsCountAr(locked)}.`,
     'المقفل ظاهر مش مخفي، زرّه لمستواه.',
     'المفتوح أولًا، وبعده المقفل.',
     'فتح قسم مقفل للفرجة والمعلومات بس.',
     'سبب واحد بالأولوية: مستوى، ذهب، خامات.',
     'نقص الذهب والخامات: الذهب أولًا.',
     'بطاقة الخامات تحتها توضح الناقص.',
-    `ذهبك ${formatGoldAmountAr(gold)} · جاهز ${readyNow} مبنى.`,
-    `ناقص ذهب لـ${goldShort} مبنى · خامات لـ${materialShort} مبنى.`,
+    `ذهبك ${formatGoldAmountAr(gold)} · جاهز ${buildingsCountAr(readyNow)}.`,
+    `ناقص ذهب لـ${buildingsCountAr(goldShort)} · خامات لـ${buildingsCountAr(materialShort)}.`,
     'اختيار المبنى ما بيخصمش حاجة.',
     'الخصم عند الوضع الناجح فقط.',
     'السعر وقت الوضع، وبيتحرك بالخامات.',
