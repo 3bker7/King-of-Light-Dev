@@ -295,7 +295,7 @@ export function MarketOverlay({
           )}
 
           {errorMessage && (
-            <div className="p-2.5 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] text-[#8E2A1F] font-bold">
+            <div className="p-2.5 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] text-[#8E2A1F] font-bold whitespace-pre-line">
               {errorMessage}
             </div>
           )}
