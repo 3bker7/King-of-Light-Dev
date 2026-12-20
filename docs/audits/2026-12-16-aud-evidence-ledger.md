@@ -7431,3 +7431,17 @@ changed. Guard v31625 6 defect FAIL before (plus version/list),
 advisor-daily green. Build green boot stamp V3.1625; manifest
 426 files digest 38d74b0a, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1626 bourse purse exact (2026-12-20)
+Bourse buy/sell limits read raw purse silver: forged 9000
+silver invented 90 gold of buying power, NaN silver hid a real
+10-gold treasury as «0 فضة» in the view, negative silver
+subtracted gold. Face and limits now share boursePurseSilver /
+bourseAffordableUnits (half-silver steps, forged clamped 99.5,
+NaN/negative zero) under 12 words; display/gate only, no
+frozen-economy number changed. Guard v31626 13 defect FAIL
+before (plus version/list), 17/17 green after incl. 60 ticks;
+v31625, v31474, v31476, v31524, v31614, honest-text,
+advisor-daily green. Build green boot stamp V3.1626; manifest
+426 files digest 381d9c77, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

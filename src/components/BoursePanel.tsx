@@ -34,6 +34,7 @@ import { RemedyText } from './RemedyText';
 import { SHARED_BOURSE_CLOSED_AR } from '../net/auditSecurity';
 import { playerLevelFromState } from '../game/personalGoals';
 import {
+  bourseAffordableUnits,
   bourseBuyBatchLimitLineAr,
   bourseSellBatchLimitLineAr,
   boursePriceDealSourceView,
@@ -413,14 +414,11 @@ export function BoursePanel({
                 )
               : null;
           const storageRoom = getStorageHeadroom(state.cubes, state.warehouse, resource);
-          const affordableBuy = buyPrice > 0 ? Math.floor(((state.gold * 100) + (state.treasurySilver ?? 0)) / buyPrice) : 0;
+          const affordableBuy = bourseAffordableUnits(state.gold, state.treasurySilver, buyPrice);
           const maxBuy = Math.min(affordableBuy, storageRoom);
           const maxSell = stock;
           const canSellAny = maxSell > 0 && sellPrice > 0;
-          const palaceMaxSell =
-            sellPrice > 0
-              ? Math.floor(((Math.max(0, state.palaceOfPeople.gold) * 100) + (state.palaceOfPeople.silver ?? 0)) / sellPrice)
-              : 0;
+          const palaceMaxSell = bourseAffordableUnits(state.palaceOfPeople.gold, state.palaceOfPeople.silver, sellPrice);
           const palaceLimitsSell = canSellAny && palaceMaxSell < maxSell;
 
           return (

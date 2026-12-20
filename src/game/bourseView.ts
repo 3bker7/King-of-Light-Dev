@@ -42,6 +42,28 @@ export interface BoursePriceDealSourceView {
   isWorldBourse: boolean;
 }
 
+/** V3.1626: one exact purse reader for the bourse face and its
+ * buy/sell limits — whole gold plus the half-silver remainder,
+ * forged silver clamped at 99.5, NaN/negative read zero so raw
+ * silver can neither invent gold nor hide a real treasury. */
+export function boursePurseSilver(
+  gold: number, silver: number | undefined
+): number {
+  const whole = Number.isFinite(gold) ? Math.max(0, Math.floor(gold)) : 0;
+  const rest = typeof silver === 'number' && Number.isFinite(silver)
+    ? Math.min(99.5, Math.max(0, Math.round(silver * 2) / 2))
+    : 0;
+  return whole * 100 + rest;
+}
+
+/** Units a purse truly affords at a silver unit price. */
+export function bourseAffordableUnits(
+  gold: number, silver: number | undefined, priceSilver: number
+): number {
+  if (!(priceSilver > 0) || !Number.isFinite(priceSilver)) return 0;
+  return Math.floor(boursePurseSilver(gold, silver) / priceSilver);
+}
+
 export function boursePriceDealSourceView(
   state: GameState,
   isWorldBourse = false
@@ -57,14 +79,10 @@ export function boursePriceDealSourceView(
   );
   // V3.1524: purses settle in half-silver steps — keep the half,
   // forged purse clamped under one gold like every silver remainder.
-  const purseSilver = (v: number | undefined) =>
-    Math.min(99.5, Math.max(0, Math.round((v ?? 0) * 2) / 2));
-  const treasurySilver =
-    Math.max(0, Math.floor(state.gold)) * 100 +
-    purseSilver(state.treasurySilver);
-  const palaceSilver =
-    Math.max(0, Math.floor(state.palaceOfPeople.gold)) * 100 +
-    purseSilver(state.palaceOfPeople.silver);
+  // V3.1626: NaN silver/gold read zero, never poison the purse.
+  const treasurySilver = boursePurseSilver(state.gold, state.treasurySilver);
+  const palaceSilver = boursePurseSilver(
+    state.palaceOfPeople.gold, state.palaceOfPeople.silver);
   const book = state.bourseReceipts;
   // V3.1317: same working definition as the price engine — a
   // stopped or unstaffed office/market grants no discount/bonus,

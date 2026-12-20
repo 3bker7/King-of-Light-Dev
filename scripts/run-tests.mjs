@@ -766,6 +766,7 @@ export const CURATED = [
   'tests/v31623-advisor-treasury-exact-test.ts',
   'tests/v31624-alert-treasury-exact-test.ts',
   'tests/v31625-material-treasury-half-test.ts',
+  'tests/v31626-bourse-purse-exact-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
