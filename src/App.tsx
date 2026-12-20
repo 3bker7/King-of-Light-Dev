@@ -5844,6 +5844,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onRestartTutorial={() => {
             saveTutorialProgress(restartTutorialProgress(loadTutorialProgress()));
             setSettingsModalOpen(false);
+            // V3.1448: an open guide replay rides over the main
+            // card (V3.1440) — clear it (and any just-in-time
+            // step) or the restarted program stays hidden under
+            // the old replay the player just left.
+            setReplayStepId(null);
+            setJitStepId(null);
+            setTutorialGuideOpen(false);
             setTutorialNonce((n) => n + 1);
             setTutorialOpen(true);
           }}

@@ -5123,3 +5123,18 @@ advisor-daily green (15/15 files); build green boot stamp
 V3.1447; manifest 426 files digest e948f700, candidate
 rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1448 tutorial restart clears replay: restarting the
+tutorial from Settings saved fresh progress and opened the
+main card but never cleared an open guide replay, which
+rides over the main card (V3.1440) — the player who pressed
+«البرنامج التعليمي» kept seeing the old replay and the
+restarted program stayed hidden underneath. Restart now
+clears replay and just-in-time step and closes the guide,
+so the restarted program shows at once. Guard v31448
+3 defect FAIL before (plus version/list), 8/8 after incl.
+60 ticks; v31447/v31446/v31445/v31444/v31443/v31440/
+honest-text/advisor-daily green (16/16 files); build green
+boot stamp V3.1448; manifest 426 files digest 24ad2eab,
+candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
