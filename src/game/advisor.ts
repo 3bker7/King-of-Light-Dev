@@ -2700,7 +2700,9 @@ export function computeAdvisorBriefing(
       pushUniqueLine({
         severity: 'critical',
         textAr: `قرية انفصلت عنك — راجع رضا ${title}`,
-        action: { type: 'none' },
+        // V3.1382: critical line takes the player to the
+        // defected village's own place, never buttonless.
+        action: { type: 'focus_cube', cubeId: ev.centerCubeId },
       });
     } else if (ev.kind === 'province_formed') {
       const title = resolveProvinceTitle(ev.centerCubeId);

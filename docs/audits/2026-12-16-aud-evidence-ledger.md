@@ -4262,3 +4262,14 @@ after incl. 60 ticks; honest-text, advisor-daily, v31379
 and v31380 green; build green boot stamp V3.1381; manifest
 424 files digest bf058b11, candidate rules 8d6a81fc
 excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1382 advisor defection action: the monthly summary named
+a defected village as a critical line with no action, telling
+the player to review satisfaction with no button to the place.
+The line now focuses the defected village's own center cube;
+no defection this month and old-month events stay quiet.
+Guard v31382 2 defect FAIL before (plus version/list), 10/10
+after incl. 60 ticks; honest-text, advisor-daily and v31381
+green; build green boot stamp V3.1382; manifest 424 files
+digest e9e74829, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
