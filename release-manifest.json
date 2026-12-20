@@ -1,6 +1,6 @@
 {
- "version": "V3.1751",
- "digest": "559ffbf131a04c96d0377cf69948e3bad59cb911ce8e5c72ffc064c6fb42f25b",
+ "version": "V3.1752",
+ "digest": "c22a2169b198fb10f5418b41b32a6545176ddc0323eda0140119dc226683198c",
  "files": [
   {
    "path": "index.html",
@@ -752,7 +752,7 @@
   },
   {
    "path": "src/game/bourseView.ts",
-   "sha256": "bccb9f8b70cc58a135d8c17341f5e5252e8c494fd111fe39276c5e7e59067ac5"
+   "sha256": "fcb5118e2bc63c8da619a15716f4e8cd8aa3b3fd4c109d90180c7b251d3b56b6"
   },
   {
    "path": "src/game/bridges.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "496b665e18640a54f2c77bde551a98ad9b588e73c4b3d08394478a6d1056cd41"
+   "sha256": "6e02679465ee92e46df3fc734fc61a11101ebd124d1acd25765dfc387395c7b3"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1416,7 +1416,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "1dbe92c8d4b33dc177bab7b163e02a757ccbc613161742ef19a61d6f3ea5c359"
+   "sha256": "98acf984f339311bd214b82c76b48f9afeee73127fc5c6dad44167b906e741d6"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bc9e4f4fbab66de7f4a0db0ce063ee1fdb95ccbbe130360e3b7f59b82a27ab67"
+   "sha256": "af4f81e0848e97a0d8cf42ad2189e3f97f34a735199844aa91f4e837015e56e6"
   },
   {
    "path": "src/game/visas.ts",
@@ -1500,7 +1500,7 @@
   },
   {
    "path": "src/game/worldDemand.ts",
-   "sha256": "efbb19813f1b092a69d0bcffd2d1a73cba6afdc1fb2deaf435380ab0247bf29b"
+   "sha256": "f37695e2b1a6d82a9a43ea3b3588a9456c51563b3fb5cb8da622fe1acca752dc"
   },
   {
    "path": "src/index.css",

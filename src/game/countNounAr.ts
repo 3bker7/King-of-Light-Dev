@@ -757,6 +757,11 @@ export const UNIT_AFTER_BA_COUNT_FORMS_AR: CountNounFormsAr = {
 export const unitsAfterBaCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, UNIT_AFTER_BA_COUNT_FORMS_AR)}`;
 
+/** «اشتريت 3 وحدات» / «بيع 2 وحدتين» — unit count as verb
+ *  object or after a verbal noun (oblique dual). */
+export const unitsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, UNIT_AFTER_BA_COUNT_FORMS_AR)}`;
+
 export const TYPE_AFTER_ILA_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'نوع', two: 'نوعين', few: 'أنواع', many: 'نوعًا',
 };

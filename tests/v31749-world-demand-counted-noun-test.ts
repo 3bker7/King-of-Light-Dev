@@ -50,7 +50,7 @@ const healed = sanitizeWorldDemandState({
 ok('rebuilt export units plural',
   healed.lastTradeAr.includes('صدّرنا 3 وحدات'), healed.lastTradeAr);
 ok('rebuilt import units dual',
-  healed.lastTradeAr.includes('واستوردنا 2 وحدتان'), healed.lastTradeAr);
+  healed.lastTradeAr.includes('واستوردنا 2 وحدتين'), healed.lastTradeAr);
 ok('rebuilt lines under 12 words',
   healed.lastTradeAr.split('\n').every((l) => words(l) < 12),
   healed.lastTradeAr);
@@ -63,7 +63,7 @@ const needles = [
 ok('world demand face counted', needles.every((n) => !src.includes(n)),
   needles.filter((n) => src.includes(n)).join(' | '));
 ok('world demand face uses helpers',
-  ['citizensCountAr(', 'unitsCountAr('].every((n) => src.includes(n)));
+  ['citizensCountAr(', 'unitsObjectCountAr('].every((n) => src.includes(n)));
 
 let game = createFreshGameState(1_700_000_000_000, 1_700_000_000_000,
   undefined, true, undefined, true);

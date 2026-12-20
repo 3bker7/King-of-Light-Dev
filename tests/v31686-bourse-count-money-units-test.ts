@@ -21,7 +21,7 @@ ok('guard in curated list',
   runTests.includes("'tests/v31686-bourse-count-money-units-test.ts'"));
 
 const volume = STRINGS.bourse.volumeLine(4, 2);
-ok('volume names unit', volume === 'تداول اليوم: شراء 4 وحدات · بيع 2 وحدتان', volume);
+ok('volume names unit', volume === 'تداول اليوم: شراء 4 وحدات · بيع 2 وحدتين', volume);
 ok('volume under 12 words', words(volume) < 12, volume);
 
 const panel = readFileSync('src/components/BoursePanel.tsx', 'utf8');

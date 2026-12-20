@@ -9292,3 +9292,19 @@ simulation sound (91,821 ticks, gold 1333, population
 17). Build green boot stamp V3.1751; manifest 427 files
 digest 559ffbf1, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1752 trade-units oblique dual: trade-verb faces
+printed the nominative dual in object position
+(«شراء 2 وحدتان · بيع 2 وحدتان», «اشتريت 2 وحدتان»,
+«واستوردنا 2 وحدتان»); now unitsObjectCountAr
+(«2 وحدتين») on strings volume, bourse today, and
+neighbour trade rebuild. Guard v31752 fail-before
+(7 defect fails + version/list) then green incl.
+60 ticks; v31751, v31749, v31748 (pins updated),
+honest-text, advisor-daily green; v31686 stock pin
+fail identical to V3.1751 base. One-minute
+simulation sound (96,112 ticks, gold 1325,
+population 17). Build green boot stamp V3.1752;
+manifest 427 files digest c22a2169, candidate
+rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

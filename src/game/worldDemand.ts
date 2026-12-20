@@ -43,7 +43,7 @@
  */
 import { BASE_BUY_PRICES, TRADED_RESOURCES } from './constants';
 import { getSellPrice } from './economy';
-import { citizensCountAr, unitsCountAr } from './countNounAr';
+import { citizensCountAr, unitsObjectCountAr } from './countNounAr';
 import { formatSilverAr, roundToCopperStep } from './silver';
 import type {
   PriceMap,
@@ -243,10 +243,10 @@ export function sanitizeWorldDemandState(raw: unknown): WorldDemandState {
   if (longLine) {
     const lines = ['آخر تجارة مع المجاورة:'];
     if (lastExportUnits > 0) {
-      lines.push(`صدّرنا ${unitsCountAr(lastExportUnits)} بـ${formatSilverAr(lastExportSilver)}.`);
+      lines.push(`صدّرنا ${unitsObjectCountAr(lastExportUnits)} بـ${formatSilverAr(lastExportSilver)}.`);
     }
     if (lastImportUnits > 0) {
-      lines.push(`واستوردنا ${unitsCountAr(lastImportUnits)} بـ${formatSilverAr(lastImportSilver)}.`);
+      lines.push(`واستوردنا ${unitsObjectCountAr(lastImportUnits)} بـ${formatSilverAr(lastImportSilver)}.`);
     }
     lastTradeAr = lines.length > 1 ? lines.join('\n') : genesis.lastTradeAr;
   }

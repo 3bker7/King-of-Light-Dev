@@ -3,7 +3,7 @@ import {
   citizensCountAr, daysOrFractionCountAr, hoursCountAr,
   marriagesDoneCountAr, minutesCountAr, newbornsCountAr,
   secondsRemainingCountAr, sinceDaysCountAr, soulsCountAr,
-  stepsCountAr, unitsCountAr, workersCountAr,
+  stepsCountAr, unitsObjectCountAr, workersCountAr,
 } from './countNounAr';
 import type {
   ResourceKey,
@@ -564,7 +564,7 @@ export const STRINGS = {
     // speaks only from the engine's own anchor (base price) with its
     // honesty note attached.
     volumeLine: (bought: number, sold: number) =>
-      `تداول اليوم: شراء ${unitsCountAr(bought)} · بيع ${unitsCountAr(sold)}`,
+      `تداول اليوم: شراء ${unitsObjectCountAr(bought)} · بيع ${unitsObjectCountAr(sold)}`,
     sevenDayLabel: 'خلال ٧ أيام',
     adviceBuy: (resource: TradedResourceKey, pctBelowBase: number) =>
       `نصيحة البورصة: ${STRINGS.resources[resource]} أرخص من قيمته الأساسية بنحو ${pctBelowBase}\n٪ — اشتري أو خزّن،\nومتِبِعش دلوقتي`,

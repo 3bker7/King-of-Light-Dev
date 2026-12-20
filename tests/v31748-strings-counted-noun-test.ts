@@ -44,7 +44,7 @@ const prog = STRINGS.inspector.villageProgress(1, 2);
 ok('village progress dual oblique', prog.includes('1 / 2 يومين'), prog);
 
 const vol = STRINGS.bourse.volumeLine(3, 2);
-ok('volume units', vol.includes('شراء 3 وحدات') && vol.includes('بيع 2 وحدتان'), vol);
+ok('volume units', vol.includes('شراء 3 وحدات') && vol.includes('بيع 2 وحدتين'), vol);
 ok('cover days plural',
   STRINGS.marketStory.coverLabel(3).includes('3 أيام'),
   STRINGS.marketStory.coverLabel(3));
@@ -69,7 +69,7 @@ ok('strings face counted', needles.every((n) => !src.includes(n)),
   needles.filter((n) => src.includes(n)).join(' | '));
 ok('strings face uses helpers',
   ['sinceDaysCountAr(', 'newbornsCountAr(', 'soulsCountAr(',
-   'stepsCountAr(', 'unitsCountAr(', 'daysOrFractionCountAr(',
+   'stepsCountAr(', 'unitsObjectCountAr(', 'daysOrFractionCountAr(',
   ].every((n) => src.includes(n)));
 
 let game = createFreshGameState(1_700_000_000_000, 1_700_000_000_000,
