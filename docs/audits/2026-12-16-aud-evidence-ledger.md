@@ -7318,3 +7318,17 @@ One-minute simulation sound (91,667 ticks, satisfaction 91,
 gold 1577 bounded). Build green boot stamp V3.1617; manifest
 426 files digest 4fe3b058, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1618 citizen-card purse silver (2026-12-20)
+The citizen card «ماله» row still read raw wealth and raw
+wageSilver: forged silver named «19 ذهب و9000 فضة» hiding 90
+gold, NaN wealth named «NaN ذهب», negative named negative gold.
+The row now uses formatGoldAmountAr(purseExactGold(...)) like
+its sibling purse faces (forged clamped 99.5, NaN zero) under
+12 words. No gate or frozen-economy number changed, display
+only. Guard v31618 3 defect FAIL before (plus version/list),
+15/15 green after incl. 60 ticks; honest-text, v31617,
+advisor-daily green (11/11 files). One-minute simulation sound
+(92,463 ticks, satisfaction 98, gold 1574 bounded). Build green
+boot stamp V3.1618; manifest 426 files, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

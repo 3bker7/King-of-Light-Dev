@@ -25,6 +25,8 @@ import { formatCitizenCardSkills } from '../game/skills';
 import { formatSilverAmountAr, getInheritanceReceivedBy } from '../game/inheritance';
 import { citizenFoodNeedVarietyEffectView, citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
 import { citizenWageAmbitionView } from '../game/payroll';
+import { purseExactGold } from '../game/investmentFinance';
+import { formatGoldAmountAr } from '../game/silver';
 import { citizenOriginView } from '../game/citizenOrigin';
 import { computeCitizenInfluence } from '../game/people';
 import { DEFECTION_STAGE_AR } from '../game/defection';
@@ -1149,10 +1151,7 @@ export function CitizenCard({
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-[#6F5C43]">ماله</span>
                 <span className="font-extrabold text-[#2B2118]">
-                  {registryCitizen.wealth} ذهب
-                  {(registryCitizen.wageSilver ?? 0) > 0
-                    ? ` و${registryCitizen.wageSilver} فضة`
-                    : ''}
+                  {formatGoldAmountAr(purseExactGold(registryCitizen))}
                 </span>
               </div>
             </div>

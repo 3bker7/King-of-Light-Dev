@@ -1,6 +1,6 @@
 {
- "version": "V3.1617",
- "digest": "4fe3b058d1cca0a3a11b79da9bddb74a55958d87462355ba025cf382aa45cfb2",
+ "version": "V3.1618",
+ "digest": "acb3152c74454dad1a570160d2b88ce67ce0580d413d73c725a3cfe752d5ea9b",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "d112b59cb213e93fa20d07583a781f57e4bc7845f33cb3b88f5c7994a0ccf8f7"
+   "sha256": "b978d3d01d3a0fa1b5f2769f626cef2a989c1d7face09b49de3d19b79540611f"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6460d8875798452c6458e2f663df618d0ccd8016d4b98077c0ce43134c9ba77a"
+   "sha256": "5b0ef3e051d5037f224824962ce0bae2d4b457fe8823e4fea00e6ba0b25efa1a"
   },
   {
    "path": "src/game/visas.ts",

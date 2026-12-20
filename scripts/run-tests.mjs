@@ -758,6 +758,7 @@ export const CURATED = [
   'tests/v31615-istisna-exact-treasury-test.ts',
   'tests/v31616-possessions-treasury-exact-test.ts',
   'tests/v31617-market-badge-bank-tile-silver-test.ts',
+  'tests/v31618-citizen-card-purse-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
