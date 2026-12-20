@@ -6758,3 +6758,14 @@ v31575/honest-text/advisor-daily green (houses-unify fail
 identical to base); build green boot stamp V3.1576; manifest
 426 files digest dbd444f4, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1577 supply unit price silver name: supply-offer unit line named
+the unit price as a raw silver count («1 × 250 فضة» labor premium
+at wage 25 gold), hiding the gold part beside escrow/cap lines
+that already name gold and silver (V3.1556). Unit line now names
+gold and silver through formatSilverAr; under-gold unchanged.
+Guard v31577 2 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31576/v31556/honest-text/advisor-daily green
+(12/12 files); build green boot stamp V3.1577; manifest 426 files
+digest b0299e19, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

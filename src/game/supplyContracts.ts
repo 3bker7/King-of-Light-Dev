@@ -99,7 +99,9 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
       // 2026-12-17); joined with the reason it passed 12 words.
       // V3.1556: escrow/cap are silver counts past a gold —
       // name gold and silver, never the raw count.
-      lineAr: `${o.reasonAr}\n${o.quantity} × ${o.unitPriceSilver} فضة\nضمان ${formatSilverAr(escrowSilver)}\nتعويض مثبت بسقف ${formatSilverAr(Math.floor(escrowSilver * 0.2))}`,
+      // V3.1577: the unit price itself can pass a gold (labor
+      // premium at wage 25 = 250 silver) — name it the same way.
+      lineAr: `${o.reasonAr}\n${o.quantity} × ${formatSilverAr(o.unitPriceSilver)}\nضمان ${formatSilverAr(escrowSilver)}\nتعويض مثبت بسقف ${formatSilverAr(Math.floor(escrowSilver * 0.2))}`,
     });
   };
 
