@@ -1994,14 +1994,14 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       if (kind === 'seize') {
         if (bankCubes.length === 0) {
           return {
-            dataAr: `أراضي بنك الشعب: 0 · خزينة المملكة: ${formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}`,
+            dataAr: `أراضي بنك الشعب: 0 قطعة · خزينة المملكة: ${formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}`,
             recommendationAr: 'انتهت الحاجة — تم استرداد الأراضي المحجوزة',
             action: { type: 'none' },
             resolved: true,
           };
         }
         return {
-          dataAr: `أراضي لدى بنك الشعب: ${bankCubes.length} · أرخص سعر استرداد: ${cheapestAsk} ذهب`,
+          dataAr: `أراضي لدى بنك الشعب: ${bankCubes.length} قطعة\nأرخص سعر استرداد: ${cheapestAsk} ذهب`,
           recommendationAr: cheapestCube
             ? `راجع الأراضي المحجوزة للاسترداد (الأرخص حالياً ${cheapestAsk} ذهب)`
             : 'راجع لوحة البنك لاسترداد الأراضي المحجوزة',
@@ -2069,7 +2069,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
 
-    const dataAr = `قرض حسن: سُدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب · تعثر ${activeLoan.missedCount}/3`;
+    const dataAr = `قرض حسن: سُدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب\nتعثر ${activeLoan.missedCount} مرة من 3 مرة`;
 
     // Warehouse surplus: only stock ABOVE its reserve (a week of
     // food/water, else 20) priced at/above base, and only once the
@@ -2117,7 +2117,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     );
     if (fax.id.startsWith('fax-orphan-')) {
       return {
-        dataAr: `بلاغ أسرة يتيمة من السجل المدني · إجمالي السجل الأبدي: ${totalDeceased}`,
+        dataAr: `بلاغ أسرة يتيمة من السجل المدني\nإجمالي السجل الأبدي: ${totalDeceased} متوفى`,
         recommendationAr: 'الأطفال في مسكنهم بأمان — تابع أحوال السجل المدني ورعايتهم',
         action: { type: 'none' },
         resolved: false,
@@ -2129,7 +2129,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     const unburied = advisorUnburiedCount(state.cemetery.graves);
     if (unburied > 0 && cemeteryLacksSpace(state.cubes, state.cemetery.graves)) {
       return {
-        dataAr: `وفيات السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstatesAr}`,
+        dataAr: `وفيات السجل الأبدي: ${totalDeceased} متوفى · تركات محفوظة: ${heldEstatesAr}`,
         recommendationAr: `ابنِ مقبرة: ${unburied} متوفى بلا قبر.`,
         action: { type: 'arm_theme', themeId: 'cemetery' },
         remedies: [buildThemeRemedy('cemetery')],
@@ -2137,7 +2137,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
     return {
-      dataAr: `وفيات السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstatesAr}`,
+      dataAr: `وفيات السجل الأبدي: ${totalDeceased} متوفى · تركات محفوظة: ${heldEstatesAr}`,
       recommendationAr: 'اطّلع على تبويب السجل الأبدي في مكاتب القصر لحفظ أسماء المتوفين',
       action: { type: 'none' },
       remedies: [
@@ -2150,7 +2150,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
   // office === 'labor'
   const cvs = getActiveCVs(state.citizens, state.totalMonths, state.cubes);
   const unfilledAds = state.privateAds.filter((a) => a.filledBy === null).length;
-  const dataAr = `السير الذاتية النشطة: ${cvs.length} · إعلانات القطاع الخاص الشاغرة: ${unfilledAds}`;
+  const dataAr = `السير الذاتية النشطة: ${cvs.length} سيرة\nإعلانات القطاع الخاص الشاغرة: ${unfilledAds} إعلانًا`;
 
   if (cvs.length === 0) {
     return {

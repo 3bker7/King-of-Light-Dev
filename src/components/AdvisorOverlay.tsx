@@ -1563,7 +1563,7 @@ export function AdvisorOverlay({
 
                         {/* Live Advisor Enrichment */}
                         <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E2D0A4] space-y-1 text-xs">
-                          <div className="font-bold text-[#4F3F2B]">
+                          <div className="font-bold text-[#4F3F2B] whitespace-pre-line">
                             <span className="text-[#14524A] font-extrabold">
                               الأرقام الحالية:{' '}
                             </span>

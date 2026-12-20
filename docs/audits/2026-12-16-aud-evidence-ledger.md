@@ -8308,3 +8308,20 @@ identical to the V3.1681 base. One-minute simulation sound
 (93,601 ticks, gold 1286, population 13). Build green boot
 stamp V3.1682; manifest 426 files digest 1c4de173, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1683 fax-advice count units named (2026-12-20)
+Advisor fax data lines printed bare counts («أراضي بنك الشعب: 0»,
+«تعثر 1/3», «وفيات السجل الأبدي: 2», «السير الذاتية النشطة: 1 ·
+إعلانات القطاع الخاص الشاغرة: 1») while neighbouring fax lines
+name «أسرة» / «شهر» / gold. All now name their unit («0 قطعة»,
+«1 مرة من 3 مرة», «2 متوفى», «1 سيرة», «1 إعلانًا»); long lines
+split on rendered breaks (dataAr now whitespace-pre-line) so
+every line stays under 12 words. Display only, no
+frozen-economy number changed. Guard v31683 7 defect FAIL
+before (plus version/list), green after incl. 60 ticks; v31682,
+honest-text, advisor-daily green; actionable-deep-links
+failures identical to the V3.1682 base. One-minute simulation
+sound (94,255 ticks, gold 1286, population 13). Build green
+boot stamp V3.1683; manifest 426 files digest 12b92fb2,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
