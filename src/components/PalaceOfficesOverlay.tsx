@@ -1532,13 +1532,17 @@ export function PalaceOfficesOverlay({
                 </span>
               </div>
 
-              {state.palaceOfPeople.heldEstates > 0 && (
+              {(state.palaceOfPeople.heldEstates > 0 ||
+                (state.palaceOfPeople.silver ?? 0) > 0) && (
                 <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F3ECE0] border border-[#C9BEA9] text-[#3F352A]">
                   <span className="font-extrabold text-xs">
                     أمانات التركات المحفوظة لدى قصر الشعب
                   </span>
                   <span className="font-extrabold text-xs text-[#6F5528] tabular-nums-latin">
-                    {state.palaceOfPeople.heldEstates} ذهب
+                    {formatGoldAmountAr(
+                      Math.max(0, state.palaceOfPeople.heldEstates) +
+                      Math.min(99, Math.max(0, Math.floor(state.palaceOfPeople.silver ?? 0))) / 100
+                    )}
                   </span>
                 </div>
               )}

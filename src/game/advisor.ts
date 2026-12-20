@@ -2098,7 +2098,11 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
 
   if (fax.office === 'registry') {
     const totalDeceased = state.eternalRecord.length;
-    const heldEstates = state.palaceOfPeople.heldEstates;
+    // V3.1521: custody is held gold plus palace silver fraction.
+    const heldEstatesAr = formatGoldAmountAr(
+      Math.max(0, state.palaceOfPeople.heldEstates) +
+      Math.min(99, Math.max(0, Math.floor(state.palaceOfPeople.silver ?? 0))) / 100
+    );
     if (fax.id.startsWith('fax-orphan-')) {
       return {
         dataAr: `بلاغ أسرة يتيمة من السجل المدني · إجمالي السجل الأبدي: ${totalDeceased}`,
@@ -2113,7 +2117,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     const unburied = advisorUnburiedCount(state.cemetery.graves);
     if (unburied > 0 && cemeteryLacksSpace(state.cubes, state.cemetery.graves)) {
       return {
-        dataAr: `إجمالي الوفيات في السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstates} ذهب`,
+        dataAr: `وفيات السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstatesAr}`,
         recommendationAr: `ابنِ مقبرة: ${unburied} متوفى بلا قبر.`,
         action: { type: 'arm_theme', themeId: 'cemetery' },
         remedies: [buildThemeRemedy('cemetery')],
@@ -2121,7 +2125,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
     return {
-      dataAr: `إجمالي الوفيات في السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstates} ذهب`,
+      dataAr: `وفيات السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstatesAr}`,
       recommendationAr: 'اطّلع على تبويب السجل الأبدي في مكاتب القصر لحفظ أسماء المتوفين',
       action: { type: 'none' },
       remedies: [

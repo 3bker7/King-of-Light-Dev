@@ -6078,3 +6078,15 @@ inheritance-test 194/195 failure identical to V3.1519 base;
 build green boot stamp V3.1520; manifest 426 files digest
 bd9b96ac, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1521 held estates silver: held-estate custody read whole
+gold only, though custody is heldEstates x 100 + palace silver
+fraction, so 99 silver vanished and silver-only custody hid
+entirely from palace face and advisor registry fax. Both now
+name gold and silver, forged fraction clamped under one gold,
+fax line shortened under 12 words. Guard v31521 5 defect FAIL
+before (plus version/list), green after incl. 60 ticks; v31520/
+honest-text/advisor-daily green (11/11 files); build green boot
+stamp V3.1521; manifest 426 files digest bd01db1b, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
