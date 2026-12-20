@@ -1,6 +1,6 @@
 {
- "version": "V3.1721",
- "digest": "9e3d66ced5635c8fa91c50d2c2c9be099226e7d9aed8e42bd304596608396b97",
+ "version": "V3.1722",
+ "digest": "0c177eee863edcbc2c81fa05cae095122f4e3a5115d77aae18bc774c0f9ef3d1",
  "files": [
   {
    "path": "index.html",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "88cda724ce28ad9ce18dc48d82cec9a13c651f651f21006e0feeb211fee4f6b3"
+   "sha256": "c886da8bfae0ef5841d84f0b48f848b3d13799520fe73f951cf01c9a4157bdea"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -1108,7 +1108,7 @@
   },
   {
    "path": "src/game/marketStory.ts",
-   "sha256": "5d9cd8ffb51b03414a26fe9a59cb9ca1dfc317811f9dd5be00cc71a82c8bbe0e"
+   "sha256": "37edf0a35ad271eae68e0fc56e349de78c0b1efe9d3bc9cc362132c202623786"
   },
   {
    "path": "src/game/marriageOffice.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "46edd3ed29faa3f9e4b3776f51d328fa4f2dc94d5634e7ddfd58916394d24ea7"
+   "sha256": "95806f5ae7b87ebd286ffa7fc2e9f596aec2f4264efab392e0460603b536f2d4"
   },
   {
    "path": "src/game/visas.ts",

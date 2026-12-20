@@ -8887,3 +8887,15 @@ One-minute simulation sound (95,395 ticks, gold 1688,
 population 16). Build green boot stamp V3.1721; manifest
 427 files digest 9e3d66ce, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1722 market counted nouns: market overlay reserve line
+and market-story causes printed fixed forms («ستحجز الآن 3
+وحدة», «الإغلاق: 3 وحدة», «تغطية المخزون: 3 يوم»); now
+countedNounAr («3 وحدات», «2 وحدتان», «3 أيام», fraction
+stays «0.8 يوم»). Guard v31722 fail-before (8 defect fails)
+then 15/15 green incl. 60 ticks; v31721, honest-text,
+market-bites, v31584 green (v31390 transient module fail,
+green on rerun). One-minute simulation sound (91,944 ticks,
+gold 1692, population 16). Build green boot stamp V3.1722;
+manifest 427 files digest 0c177eee, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

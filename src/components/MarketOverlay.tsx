@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { TRADED_RESOURCES } from '../game/constants';
+import { unitsCountAr } from '../game/countNounAr';
 import { formatSilverAr, purseValueSilver } from '../game/silver';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
@@ -610,7 +611,7 @@ export function MarketOverlay({
                 <p className="text-xs text-[#6F5C43] leading-relaxed whitespace-pre-line">
                   {MARKET_RESERVATION_EXPLANATION_AR}
                   {canSubmitListing &&
-                    `\nستحجز الآن ${formQty} وحدة ويتبقى في مخزنك ${stockForForm - formQty}.`}
+                    `\nستحجز الآن ${unitsCountAr(formQty)} ويتبقى في مخزنك ${stockForForm - formQty}.`}
                 </p>
                 {listingReasons.length > 0 && (
                   <ul className="text-xs font-bold text-[#8E2A1F] space-y-0.5">

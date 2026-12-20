@@ -9,6 +9,7 @@
 // scarcity band actually applied. Nothing here invents a narrative:
 // a builder that cannot name its numbers does not get called.
 import { PRICE_BANDS, TRADED_RESOURCES } from './constants';
+import { daysCountAr, unitsCountAr } from './countNounAr';
 import { scarcityCeilingMultiplier, type BourseMoveDetail } from './economy';
 import { STRINGS } from './strings';
 import type {
@@ -36,6 +37,11 @@ function signed(n: number): string {
   return `${n >= 0 ? '+' : '−'}${fmt1(Math.abs(n))}`;
 }
 
+/** Cover days counted («3 أيام»); a fraction stays singular («0.8 يوم»). */
+function coverDaysAr(n: number): string {
+  return Number.isInteger(n) ? daysCountAr(n) : `${fmt1(n)} يوم`;
+}
+
 export interface StoryContext {
   day: number;
   month: number;
@@ -56,9 +62,9 @@ export function buildPriceMoveEntries(
     if (Math.abs(m.percentChange) < MARKET_STORY_MOVE_THRESHOLD_PCT) continue;
     const causes: string[] = [];
     if (m.coverDays !== null) {
-      causes.push(`تغطية المخزون: ${fmt1(m.coverDays)} يوم`);
+      causes.push(`تغطية المخزون: ${coverDaysAr(m.coverDays)}`);
     }
-    causes.push(`مخزون المملكة عند الإغلاق: ${ctx.stockOf(m.resource)} وحدة`);
+    causes.push(`مخزون المملكة عند الإغلاق: ${unitsCountAr(ctx.stockOf(m.resource))}`);
     causes.push(`عودة نحو القيمة الأساسية: ${signed(m.reversionComponent)} ذهب`);
     causes.push(`ضغط التداول (بيع/شراء): ${signed(m.pressureComponent)} ذهب`);
     causes.push(`تذبذب السوق اليومي: ${signed(m.noiseComponent)} ذهب`);
@@ -123,8 +129,8 @@ export function buildScarcityEntries(
       kind: 'scarcity',
       resource,
       causes: [
-        `تغطية المخزون: ${fmt1(next)} يوم (كانت ${prevVal === Number.POSITIVE_INFINITY ? 'غير مقاسة' : `${fmt1(prevVal)} يوم`})`,
-        `مخزون المملكة عند الإغلاق: ${ctx.stockOf(resource)} وحدة`,
+        `تغطية المخزون: ${coverDaysAr(next)} (كانت ${prevVal === Number.POSITIVE_INFINITY ? 'غير مقاسة' : coverDaysAr(prevVal)})`,
+        `مخزون المملكة عند الإغلاق: ${unitsCountAr(ctx.stockOf(resource))}`,
       ],
       textAr: STRINGS.marketStory.scarcity(
         resource,
