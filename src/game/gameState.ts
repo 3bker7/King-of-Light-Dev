@@ -1906,6 +1906,14 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // S1 — King's Currency: sanitized on hydrate (bounded, clamped,
     // coverage-repaired); absent on pre-S1 saves = locked genesis.
     kingsCoin: sanitizeKingsCoinOnHydrate(saved.kingsCoin, totalMonths),
+    // V3.1449: claimed tutorial gifts restored, cleaned at the
+    // trust boundary — real step ids only, each once, so a
+    // reload or forged save never pays a gift twice.
+    tutorialClaimed: Array.isArray(saved.tutorialClaimed)
+      ? [...new Set(saved.tutorialClaimed.filter(
+          (id): id is string => typeof id === 'string' &&
+            !!tutorialStepById(id)))]
+      : [],
     openGoals: sanitizeOpenGoalsOnHydrate(saved.openGoals),
     // V3.281: recorded diamond balance, cleaned at the trust
     // boundary — absent on legacy saves = zero, forged = zero/capped.

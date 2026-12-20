@@ -5138,3 +5138,19 @@ honest-text/advisor-daily green (16/16 files); build green
 boot stamp V3.1448; manifest 426 files digest 24ad2eab,
 candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1449 tutorial claimed gift survives reload: the claim
+lived only in memory — serializeGameState never wrote
+tutorialClaimed and hydrate never restored it, so after
+every reload guide replay / restart paid the same light
+gold again (proven: gold 1676 -> 1678 on a second claim
+after serialize+hydrate), against once-per-step forever.
+Claim now serializes once claimed (unclaimed save
+identical) and hydrates cleaned to real step ids once.
+Guard v31449 4 defect FAIL before (plus version/list),
+10/10 after incl. 60 ticks; v31448-v31443/honest-text/
+advisor-daily green (16/17 files; golden-save 4 failures
+identical pre-existing in V3.1448); build green boot
+stamp V3.1449; manifest 426 files digest 0353419b,
+candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

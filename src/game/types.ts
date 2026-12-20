@@ -3211,6 +3211,9 @@ export interface GameState {
   claimedGrantIds?: string[];
   /** Recorded Diamond credit from claimed Diamond grants (no Diamond wallet exists in this tree). */
   adminDiamondCredit?: number;
+  /** V3.1415 tutorial steps whose light gold grant was claimed
+   *  by the player's press; restart/reload never re-grants. */
+  tutorialClaimed?: string[];
   /** Epoch ms at which a promo-granted PRO lapses; absent = no promo PRO. */
   promoProExpiresAt?: number | null;
   /** Permanent grant-delivered PRO (no lapse). Distinct from absent:

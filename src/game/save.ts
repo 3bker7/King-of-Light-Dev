@@ -352,6 +352,10 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     lastPayroll: state.lastPayroll,
     salarySystem: state.salarySystem,
     kingsCoin: sanitizeKingsCoinOnHydrate(state.kingsCoin, state.totalMonths),
+    // V3.1449: claimed tutorial gifts cross the reload — written
+    // only once claimed, so an unclaimed save stays identical.
+    ...(state.tutorialClaimed && state.tutorialClaimed.length > 0
+      ? { tutorialClaimed: state.tutorialClaimed } : {}),
     minimumWageGold: state.minimumWageGold,
     worldDemand: state.worldDemand,
     wageIndex: state.wageIndex,
