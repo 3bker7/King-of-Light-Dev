@@ -60,17 +60,17 @@ const relations = bond.relationsAr.join('\n');
 const steward = bond.stewardshipAr.join('\n');
 
 ok('shared seats name seats',
-  shared.includes('مقاعد خاصة ممتلئة 1 مقعدًا وشاغرة 1 مقعدًا'), shared);
+  shared.includes('مقاعد خاصة ممتلئة 1 مقعد وشاغرة 1 مقعد'), shared);
 ok('relations name contracts',
-  relations.includes('مسوّاة 1 عقدًا، مخلّة 1 عقدًا، قائمة 1 عقدًا'),
+  relations.includes('مسوّاة 1 عقد، مخلّة 1 عقد، قائمة 1 عقد'),
   relations);
 ok('stewardship stock names units',
   steward.includes('مخزون 30 وحدة'), steward);
 ok('stewardship seats name seats',
-  steward.includes('مقاعد 1 مقعدًا من 2 مقعدًا'), steward);
+  steward.includes('مقاعد 1 مقعد من 2 مقعدان'), steward);
 const bondSrc = readFileSync('src/game/dailyBond.ts', 'utf8');
 ok('return offers name offers',
-  bondSrc.includes('${offers.length} عرضًا اعتماد حقيقي'),
+  bondSrc.includes('offersCountAr(offers.length)'),
   'bare offers count');
 const allLines = [
   ...bond.sharedProjectAr, ...bond.relationsAr,

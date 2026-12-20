@@ -9,7 +9,19 @@ import type { GameState } from './types';
 import { deriveSupplyOffers } from './supplyContracts';
 import { STRINGS } from './strings';
 import { deriveIngobiaElection, deriveLoreChapters } from './ingobiaLore';
-import { citizensCountAr } from './countNounAr';
+import {
+  citizensCountAr, contractsCountAr, countedNounAr, offersCountAr,
+  seatsCountAr, unitsCountAr,
+} from './countNounAr';
+
+// V3.1708 — due-contract phrase agrees with its count:
+// 1 عقد مستحق, 2 عقدان مستحقان, 3-10 عقود مستحقة,
+// 11-99 عقدًا مستحقًا. Display only.
+const dueContractsAr = (n: number): string =>
+  `${n} ${countedNounAr(n, {
+    one: 'عقد مستحق', two: 'عقدان مستحقان',
+    few: 'عقود مستحقة', many: 'عقدًا مستحقًا',
+  })}`;
 
 export interface DailyBond {
   sharedProjectAr: string[];
@@ -47,12 +59,12 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const sharedProjectAr = req
     ? [
         `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${themeNameAr(req.businessThemeId)}\nإجمالي ${req.planTotal ?? req.totalCost} ذهب، طلب مشاركة خزينة ${req.grantAsk ?? 0} ذهب`,
-        `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ممتلئة ${filled} مقعدًا وشاغرة ${vacant} مقعدًا — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
+        `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ممتلئة ${seatsCountAr(filled)} وشاغرة ${seatsCountAr(vacant)} — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
       ]
     : due.length
       ? [[
           'مشروع مشترك قائم:',
-          `${due.length} عقد مستحق مع:`,
+          `${dueContractsAr(due.length)} مع:`,
           // V3.825 — each counterparty name its own short visual line
           // (احمد 2026-12-17: details in full must not reach 12 words).
           ...[...new Set(due.map((c) => nameOf(state, c.counterpartyCitizenId)))],
@@ -71,7 +83,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   }
   const relationsAr = byPerson.size
     ? [...byPerson.entries()].slice(0, 6).map(([id, r]) =>
-        `علاقة موثقة مع ${nameOf(state, id)}:\nمسوّاة ${r.settled} عقدًا، مخلّة ${r.breached} عقدًا، قائمة ${r.due} عقدًا`)
+        `علاقة موثقة مع ${nameOf(state, id)}:\nمسوّاة ${contractsCountAr(r.settled)}، مخلّة ${contractsCountAr(r.breached)}، قائمة ${contractsCountAr(r.due)}`)
     : ['سجل علاقات: لسه مفيش — أول عقد يبني أول علاقة موثقة'];
 
   // 3) Return summary: what changed, who is affected, what
@@ -82,9 +94,9 @@ export function deriveDailyBond(state: GameState): DailyBond {
       ? `ملخص عودة: درع انشقاق الغياب قائم حتى يوم ${state.absenceShieldUntilDay}\n— لا عقوبة غياب ولا مصادرة،\nبس ما بيمنعش الوفيات والمرض والجوع`
       : 'ملخص عودة: العالم يتحرك بقراراتك وناسه، بلا عقوبة غياب',
     due.length
-      ? `قرار يهم الآن: ${due.length} عقد مستحق أوله مع ${nameOf(state, due[0].counterpartyCitizenId)}`
+      ? `قرار يهم الآن: ${dueContractsAr(due.length)} أوله مع ${nameOf(state, due[0].counterpartyCitizenId)}`
       : offers.length
-        ? `قرار يهم الآن: ${offers.length} عرضًا اعتماد حقيقي أوله: ${offers[0].reasonAr}`
+        ? `قرار يهم الآن: ${offersCountAr(offers.length)} للاعتماد الحقيقي، أول عرض: ${offers[0].reasonAr}`
         : 'قرار يهم الآن: لا عقد ولا عرض قائم — لسه مفيش',
   ];
 
@@ -99,10 +111,10 @@ export function deriveDailyBond(state: GameState): DailyBond {
       : 0;
     const ads = state.privateAds.filter((a) => a.cubeId === cube.id);
     const seat = ads.length
-      ? `مقاعد ${ads.filter((a) => a.filledBy !== null).length} مقعدًا من ${ads.length} مقعدًا`
+      ? `مقاعد ${seatsCountAr(ads.filter((a) => a.filledBy !== null).length)} من ${seatsCountAr(ads.length)}`
       : 'لا مقعد معلن';
     stewardshipAr.push(
-      `رعاية ${themeNameAr(cube.themeId)} عند ${nameOf(state, cube.privateOwnerId)}:\nمخزون ${stock} وحدة، ${seat}${stock < 10 ? ' — خطر توقف لنقص المخزون' : ''}`);
+      `رعاية ${themeNameAr(cube.themeId)} عند ${nameOf(state, cube.privateOwnerId)}:\nمخزون ${unitsCountAr(stock)}، ${seat}${stock < 10 ? '\n— خطر توقف لنقص المخزون' : ''}`);
     if (stewardshipAr.length >= 5) break;
   }
   if (!stewardshipAr.length) {

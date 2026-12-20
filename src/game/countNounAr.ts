@@ -258,3 +258,19 @@ export const GOODS_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 سلع» / «11 سلعة» — count with its goods noun. */
 export const goodsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, GOODS_COUNT_FORMS_AR)}`;
+
+export const SEAT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مقعد', two: 'مقعدان', few: 'مقاعد', many: 'مقعدًا',
+};
+
+/** «3 مقاعد» / «11 مقعدًا» — count with its seat noun. */
+export const seatsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SEAT_COUNT_FORMS_AR)}`;
+
+export const OFFER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عرض', two: 'عرضان', few: 'عروض', many: 'عرضًا',
+};
+
+/** «3 عروض» / «11 عرضًا» — count with its offer noun. */
+export const offersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OFFER_COUNT_FORMS_AR)}`;

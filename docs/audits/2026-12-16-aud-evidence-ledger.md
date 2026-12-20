@@ -8703,3 +8703,19 @@ One-minute simulation sound (94,244 ticks, gold 1688,
 population 16). Build green boot stamp V3.1707;
 manifest 427 files digest 4080d1fc, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1708 daily-bond counted-noun form (2026-12-20)
+Daily-bond face printed one fixed counted form for
+every seat/contract/offer/unit count («3 مقعدًا»,
+«3 عقدًا», «3 عقد مستحق», «7 وحدة»); now via
+countedNounAr seatsCountAr/contractsCountAr/
+offersCountAr/unitsCountAr («3 مقاعد», «2 مقعدان»,
+«3 عقود مستحقة», «7 وحدات»); stewardship risk on
+its own rendered line. Guard v31708: 13 defect fails
+before (plus version/list), green after incl. 60
+ticks; v31707, v31672, honest-text and advisor-daily
+green; v3100 6/8 identical on V3.1707 base.
+One-minute simulation sound (92,509 ticks, gold 1688,
+population 16). Build green boot stamp V3.1708;
+manifest 427 files digest 0d7609fa, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
