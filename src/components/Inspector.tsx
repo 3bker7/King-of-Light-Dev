@@ -1673,12 +1673,9 @@ export function Inspector({
     const recentLedger = goldLedgerView.recentAr.slice(0, 8);
     // V3.265 payroll statement helpers: gold values are silver/100,
     // shown as whole gold plus remaining silver, never a bare decimal.
-    const fmtGoldSilver = (gold: number) => {
-      const silver = Math.round(Math.max(0, gold) * 100);
-      const g = Math.floor(silver / 100);
-      const rest = silver % 100;
-      return rest > 0 ? `${g} ذهب و${rest} فضة` : `${g} ذهب`;
-    };
+    // V3.1548: half silver is named by its half, never rounded up.
+    const fmtGoldSilver = (gold: number) =>
+      formatGoldAmountAr(gold);
     const measuredIncomeGold =
       Math.max(0, state.lastMonthStats.foodRevenue) +
       Math.max(0, state.lastMonthStats.leisureRevenue) +

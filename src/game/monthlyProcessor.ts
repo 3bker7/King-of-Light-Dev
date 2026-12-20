@@ -1506,7 +1506,12 @@ export function runMonthlyProcessor(
   const accGrantSilver = salaryMode === 'daily' && dailySettlement === 'live'
     ? Math.max(0, Math.floor(salarySystem.monthGrantsPaidSilver ?? 0)) : 0;
   const accDueSilver = Math.max(0, Math.floor(salarySystem.monthDueSilver ?? 0));
-  const accPaidSilver = Math.max(0, Math.floor(salarySystem.monthPaidSilver ?? 0));
+  // V3.1548: paid / crew accumulators settle in half-silver steps
+  // when arrears carry half silver — keep the half into the
+  // statement, forged clipped to the half step.
+  const accHalfSilver = (v: number | undefined): number =>
+    Math.max(0, Math.round((v ?? 0) * 2) / 2);
+  const accPaidSilver = accHalfSilver(salarySystem.monthPaidSilver);
   const payroll =
     salaryMode === 'daily' && dailySettlement === 'live'
       ? {
@@ -1526,11 +1531,11 @@ export function runMonthlyProcessor(
   const payrollStatement = {
     crewDue:
       ((liveDaily
-        ? Math.max(0, Math.floor(salarySystem.monthCrewDueSilver ?? 0))
+        ? accHalfSilver(salarySystem.monthCrewDueSilver)
         : 0) + wageRes.crewDueSilver) / 100,
     crewPaid:
       ((liveDaily
-        ? Math.max(0, Math.floor(salarySystem.monthCrewPaidSilver ?? 0))
+        ? accHalfSilver(salarySystem.monthCrewPaidSilver)
         : 0) + wageRes.crewPaidSilver) / 100,
     unpaidDebt:
       (wageRes.arrears.gold * 100 + wageRes.arrears.silver) / 100,

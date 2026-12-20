@@ -6395,3 +6395,17 @@ v31477/v31546/honest-text/advisor-daily green (5/5 files); build
 green boot stamp V3.1547; manifest 426 files digest fdadfcab,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1548 payroll statement half silver: live-daily paid and crew
+accumulators settle in half-silver steps when arrears carry half
+silver, but month close floored paid, crew due and crew paid to
+whole silver, and the palace statement formatter rounded half
+silver up to a whole silver. Accumulators now keep the half
+(forged clipped to the half step) and the statement names it by
+its half through the exact formatter; whole amounts unchanged.
+Guard v31548 6 defect FAIL before (plus version/list), 13/13
+after incl. 60 ticks; v31547/honest-text/advisor-daily green
+(11/12 files; payroll-crew failure identical on V3.1547 base);
+build green boot stamp V3.1548; manifest 426 files digest
+3a20c754, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
