@@ -16,7 +16,7 @@ import {
   totalGameMinutes,
 } from './prayer';
 import type { GameState, PrayerKey, SlotIndex } from './types';
-import { citizensCountAr } from './countNounAr';
+import { citizensCountAr, minutesCountAr, sinceMinutesCountAr } from './countNounAr';
 
 // ── V3.335 mosque prayer/satisfaction/existence honesty ───────────
 // One view over the same state the mosque panel reads: today's
@@ -172,7 +172,7 @@ export function mosquePrayerSatisfactionExistenceView(
     'مواقيت مملكة تقريبية، مش شرعية دقيقة.',
     `المغرب عند الغروب ${formatClock(CLOCK_CONSTANTS.SUNSET_MINUTE)}.`,
     `الجاية: ${next.nameAr} ${nextPrayerTomorrow ? 'بكرة' : 'النهارده'}.`,
-    `${formatClock(next.minute)} · بعد ${next.minutesUntil} دقيقة.`,
+    `${formatClock(next.minute)} · بعد ${sinceMinutesCountAr(next.minutesUntil)}.`,
     'فتح اللوحة ما بيصليش حد.',
     'الاختيار من عمر 14 سنة.',
     'مش في مخيم الوصول.',
@@ -189,12 +189,12 @@ export function mosquePrayerSatisfactionExistenceView(
       : ['مفيش صلاة جارية دلوقتي.']),
     'المختار مش معناه حضر.',
     'المحسوب: وصل وصلى فعلًا.',
-    `باب الصلاة يقفل بعد ${PRAYER_SESSION_MAX_MINUTES} دقيقة مملكة.`,
+    `باب الصلاة يقفل بعد ${sinceMinutesCountAr(PRAYER_SESSION_MAX_MINUTES)} مملكة.`,
     'الظاهرون بيمشوا بنفسهم.',
     `فوق ${MAX_VISIBLE_CITIZEN_FIGURES} ظاهرًا: زمن مشي حقيقي.`,
     'اللي ما وصلش ما بيتحسبش.',
     'الإتمام يسجل ذكرى عند المواطن.',
-    `نشاط ${PRAYER_BUFF_DURATION_MINUTES} دقيقة من زمن المملكة.`,
+    `نشاط ${minutesCountAr(PRAYER_BUFF_DURATION_MINUTES)} من زمن المملكة.`,
     `إنتاج الشغل لحد +${Math.round(PRAYER_EFFICIENCY_BONUS * 100)}٪.`,
     'بنسبة العمال أصحاب النشاط.',
     'مش زيادة ثابتة لكل المملكة.',

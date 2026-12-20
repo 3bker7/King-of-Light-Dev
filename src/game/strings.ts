@@ -1,5 +1,8 @@
 import { formatGoldAmountAr, formatSilverAr } from './silver';
-import { citizensCountAr, workersCountAr } from './countNounAr';
+import {
+  citizensCountAr, hoursCountAr, minutesCountAr,
+  secondsRemainingCountAr, workersCountAr,
+} from './countNounAr';
 import type {
   ResourceKey,
   ShortageReason,
@@ -445,7 +448,7 @@ export const STRINGS = {
     slotSecondary: 'النصف الثاني',
     emptyHalf: 'مساحة فارغة — يمكن إضافة مبنى آخر في النصف الفاضي بجانبه.',
     cycleLabel: 'دورة الإنتاج',
-    secondsRemaining: (s: number) => `${Math.max(1, Math.ceil(s))} ثانية متبقية`,
+    secondsRemaining: (s: number) => secondsRemainingCountAr(Math.max(1, Math.ceil(s))),
     // Production-cycle truth (owner play 2026-12-05 22:23): a stopped
     // cycle says so — no live countdown on a building whose operating
     // conditions are unmet.
@@ -873,10 +876,10 @@ export function formatDurationArabic(totalSeconds: number): string {
   const hours = Math.floor(clamped / 3600);
   const minutes = Math.floor((clamped % 3600) / 60);
   if (hours > 0 && minutes > 0) {
-    return `${hours} ساعة و ${minutes} دقيقة`;
+    return `${hoursCountAr(hours)} و ${minutesCountAr(minutes)}`;
   }
   if (hours > 0) {
-    return `${hours} ساعة`;
+    return hoursCountAr(hours);
   }
-  return `${Math.max(1, minutes)} دقيقة`;
+  return minutesCountAr(Math.max(1, minutes));
 }

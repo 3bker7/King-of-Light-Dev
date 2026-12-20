@@ -813,3 +813,44 @@ export const TRAVELER_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 مسافرين» / «11 مسافرًا» — visa traveler count. */
 export const travelersCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, TRAVELER_COUNT_FORMS_AR)}`;
+
+export const HOUR_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ساعة', two: 'ساعتان', few: 'ساعات', many: 'ساعة',
+};
+
+/** «3 ساعات» / «11 ساعة» — hour count. */
+export const hoursCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, HOUR_COUNT_FORMS_AR)}`;
+
+export const MINUTE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'دقيقة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة',
+};
+
+/** «5 دقائق» / «11 دقيقة» — minute count. */
+export const minutesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MINUTE_COUNT_FORMS_AR)}`;
+
+export const SINCE_MINUTE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'دقيقة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة',
+};
+
+/** «منذ 5 دقائق» / «منذ دقيقتين» — minute count after منذ/قبل/بعد. */
+export const sinceMinutesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SINCE_MINUTE_COUNT_FORMS_AR)}`;
+
+export const SECOND_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ثانية', two: 'ثانيتان', few: 'ثوانٍ', many: 'ثانية',
+};
+
+/** «3 ثوانٍ» / «11 ثانية» — second count. */
+export const secondsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SECOND_COUNT_FORMS_AR)}`;
+
+export const SECOND_REMAINING_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ثانية متبقية', two: 'ثانيتان متبقيتان',
+  few: 'ثوانٍ متبقية', many: 'ثانية متبقية',
+};
+
+/** «3 ثوانٍ متبقية» / «ثانيتان متبقيتان» — remaining seconds. */
+export const secondsRemainingCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SECOND_REMAINING_COUNT_FORMS_AR)}`;

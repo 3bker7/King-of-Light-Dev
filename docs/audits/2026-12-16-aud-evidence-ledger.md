@@ -9161,3 +9161,21 @@ sound (92,532 ticks, gold 1329, population 17).
 Build green boot stamp V3.1742; manifest 427 files
 digest 4b085494, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1743 time counted nouns: time faces printed a fixed
+counted noun («باقي 3 ساعة و5 دقيقة», «لعبت 3/60 دقيقة»,
+«كل 210 ثانية», «منذ 2 دقيقة»); now hoursCountAr /
+minutesCountAr / secondsCountAr / sinceMinutesCountAr
+(«3 ساعات», «2 دقيقتان», «210 ثوانٍ», «منذ 2 دقيقتين»)
+across duration/seconds-remaining, invite, kingsCoin,
+mosque, open goals, save indicator, presence, building
+info card and building info. Guard v31743 fail-before
+(12 defect fails + version/list) then green incl. 60
+ticks; v31742, honest-text, advisor-daily, v31671
+green; v3328 pins updated to correct wording, its 2
+remaining failures identical to V3.1742 base, as are
+building-design and v3312. One-minute simulation
+sound (88,936 ticks, gold 1333, population 17).
+Build green boot stamp V3.1743; manifest 427 files
+digest c0067c90, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

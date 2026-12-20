@@ -23,6 +23,7 @@ import {
   xpForClaimedGoal,
   type OpenGoalsState,
 } from './openGoals';
+import { hoursCountAr, minutesCountAr } from './countNounAr';
 
 export interface InviteCodeVerificationRewardView {
   titleAr: string;
@@ -123,7 +124,7 @@ export function inviteCodeVerificationRewardView(input: {
     linesAr.push('كود صديق: بداية أول 10 ساعات غير مسجلة.');
     linesAr.push('الصندوق مقفول — لا وعد بفتحه لاحقًا.');
   } else if (boxOpen) {
-    linesAr.push(`كود صديق: الصندوق مفتوح، باقي ${remainingHours} ساعة و${remainingMinutes} دقيقة.`);
+    linesAr.push(`كود صديق: الصندوق مفتوح، باقي ${hoursCountAr(remainingHours)} و${minutesCountAr(remainingMinutes)}.`);
     linesAr.push('الصيغة 6–80 حرفًا أو رقمًا أو - أو _.');
     linesAr.push('كودك أنت يُرفض — الكتابة تسجل فقط.');
   } else {

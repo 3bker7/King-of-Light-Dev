@@ -54,7 +54,7 @@ ok(view.titleAr === 'الغياب — زمن وتسوية ودرع انشقاق'
   view.settledSeconds === 7200 && !view.capped && view.excessSeconds === 0,
   'view title/trust/settled seconds derived from the report', view);
 ok(view.kingdomDaysAr.includes('تسوية 2 يومان مملكة كاملة') &&
-  view.headerSubtitleAr.includes('2 ساعة'),
+  view.headerSubtitleAr.includes('2 ساعتان'),
   'kingdom days counted from settled seconds', view.kingdomDaysAr);
 ok(text.includes('بتتحسب عند عودتك') &&
   text.includes('مش شغالة وانت قافل') &&
@@ -90,7 +90,7 @@ ok(cappedView.capped && cappedView.settledSeconds === 90 * 3600 &&
   cappedView.rawSeconds === 100 * 3600 &&
   cappedView.excessSeconds === 10 * 3600,
   'cap settles 90 kingdom days and discards the excess', cappedView);
-ok(cappedView.linesAr.join(' ').includes('الزيادة 10 ساعة ما اتسوّتش خالص') &&
+ok(cappedView.linesAr.join(' ').includes('الزيادة 10 ساعات ما اتسوّتش خالص') &&
   cappedView.linesAr.join(' ').includes('مش محفوظة لتسوية جاية'),
   'discarded excess declared, never banked for later');
 

@@ -6,7 +6,9 @@ import type {
   TradeVolumeMap,
 } from '../game/types';
 import type { KingdomShape } from '../game/kingdomShape';
-import { sinceDaysCountAr, sinceHoursCountAr } from '../game/countNounAr';
+import {
+  sinceDaysCountAr, sinceHoursCountAr, sinceMinutesCountAr,
+} from '../game/countNounAr';
 
 // Prompt 8 Shared World Hard Caps
 export const MAX_LISTINGS_PER_KINGDOM = 20;
@@ -316,7 +318,7 @@ export function presenceStatusAr(
   const minutes = Math.max(1, Math.floor(Math.abs(ageMs) / 60_000));
   const ageAr =
     minutes < 60
-      ? `منذ ${minutes} دقيقة`
+      ? `منذ ${sinceMinutesCountAr(minutes)}`
       : minutes < 60 * 24
         ? `منذ ${sinceHoursCountAr(Math.floor(minutes / 60))}`
         : `منذ ${sinceDaysCountAr(Math.floor(minutes / (60 * 24)))}`;

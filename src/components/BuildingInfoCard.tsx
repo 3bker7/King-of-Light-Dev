@@ -12,6 +12,7 @@ import {
 } from '../game/buildingInfo';
 import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
 import { STRINGS } from '../game/strings';
+import { secondsCountAr } from '../game/countNounAr';
 import type { ChainResourceKey, PriceMap, ResourceKey, ThemeId } from '../game/types';
 import { ThemeIcon } from './ResourceIcon';
 
@@ -153,7 +154,7 @@ export function BuildingInfoCard({
               </p>
               <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
                 يخرج: {info.output.amount} {resourceName(info.output.resource)}
-                {info.cycleSeconds !== null && ` كل ${info.cycleSeconds} ثانية`}
+                {info.cycleSeconds !== null && ` كل ${secondsCountAr(info.cycleSeconds)}`}
               </p>
               {info.flowNote && (
                 <p className="text-xs font-bold leading-5 text-[#6F5C43]">{info.flowNote.split('\n').map((l, i) => <span key={i} className="block">{l}</span>)}</p>

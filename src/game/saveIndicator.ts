@@ -1,5 +1,6 @@
 import { SAVE_KEY } from './constants';
 import type { CloudSyncStatus } from '../net/worldTypes';
+import { sinceMinutesCountAr } from './countNounAr';
 
 /** Tiny sidecar written only after the real local save succeeds. */
 export const LAST_SAVED_AT_KEY = `${SAVE_KEY}:last-saved-at`;
@@ -55,7 +56,7 @@ export function formatLastSaveAr(
     ageMs < 60_000
       ? 'قبل أقل من دقيقة'
       : ageMs < 3_600_000
-        ? `قبل ${Math.floor(ageMs / 60_000)} دقيقة`
+        ? `قبل ${sinceMinutesCountAr(Math.floor(ageMs / 60_000))}`
         : new Date(lastSavedAt).toLocaleTimeString('ar-EG', {
             hour: '2-digit',
             minute: '2-digit',

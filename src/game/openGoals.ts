@@ -11,6 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
+import { minutesCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -721,8 +722,8 @@ export function loginDayHourView(
     'مش تأكيد رسمي لحضورك.',
     'مش بمجرد تسجيل حسابك.',
     '«العب ساعة اليوم» اختياري تمامًا.',
-    `لعبت ${playedMin}/${hourDef.target} دقيقة.`,
-    remainingMin > 0 ? `باقي ${remainingMin} دقيقة.` : 'الساعة اكتملت.',
+    `لعبت ${playedMin}/${minutesCountAr(hourDef.target)}.`,
+    remainingMin > 0 ? `باقي ${minutesCountAr(remainingMin)}.` : 'الساعة اكتملت.',
     `جائزة الساعة = ${rewardAr(hourDef)}.`,
     'الدخول وحده ما يجيبش العملة.',
     'عدم إكمال الساعة ما يوقفش الدخول.',
