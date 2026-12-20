@@ -582,6 +582,7 @@ export const CURATED = [
   'tests/v31439-tutorial-market-visit-glow-test.ts',
   'tests/v31440-tutorial-guide-replay-test.ts',
   'tests/v31441-tutorial-skip-last-chapter-test.ts',
+  'tests/v31442-tutorial-new-kingdom-live-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

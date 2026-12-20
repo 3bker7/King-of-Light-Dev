@@ -4557,6 +4557,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setInfoTheme(null);
     setInfoReturnCategory(null);
     setAwayReport(null);
+    // V3.1442: the new reign learns live, not after reload —
+    // saved progress was cleared above, so reopen the program
+    // from step zero and drop the old reign's tutorial state.
+    setJitStepId(null);
+    setReplayStepId(null);
+    setTutorialGuideOpen(false);
+    setOpenedFlags([]);
+    setTutorialNonce((n) => n + 1);
+    setTutorialOpen(true);
     dispatch({ type: 'NEW_GAME' });
     setResetSignal((n) => n + 1);
     return true;

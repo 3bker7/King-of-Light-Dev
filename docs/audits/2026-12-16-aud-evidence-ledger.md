@@ -5038,3 +5038,17 @@ updated)/honest-text/advisor-daily green (15/15 files); build
 green boot stamp V3.1441; manifest 426 files digest 20d5af93,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1442 tutorial new kingdom live: V3.1430 cleared saved
+tutorial progress on new kingdom, but handleNewGame never
+reopened the program or remounted the overlay in the live
+session, so the new king got no tutorial until reload, and
+practice flags latched in the old reign could verify lessons
+never done in the new. New game now clears place/replay/guide
+state and old practice flags, remounts at step zero, and opens
+the program at once. Guard v31442 6 defect FAIL before (plus
+version/list), 14/14 after incl. 60 ticks;
+v31441/v31440/v31430/honest-text/advisor-daily green (13/13
+files); build green boot stamp V3.1442; manifest 426 files
+digest bfc56c33, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
