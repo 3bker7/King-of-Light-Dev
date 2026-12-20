@@ -5285,3 +5285,16 @@ advisor-daily green (two stale level-1 pins updated); build
 green boot stamp V3.1458; manifest 426 files, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed.
 No Firebase/public. AUD 0/24.
+
+V3.1459 satisfaction locked entertainment named: the
+daily-life satisfaction reason at level 1 named mosque/cafe/
+theater as the cure and its press armed a cafe, but all
+unlock at level 2 (AUD-11, same law as V3.1457/V3.1458).
+Advice now names «المقهى والمسجد يفتح في المستوى 2 — كمّل
+أهدافك» and routes to the advisor; level 2 keeps build-cafe.
+Advisor monthly/daily cause lines pass the real level too.
+Guard v31459 2 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31458/honest-text/advisor-daily green
+(11/11 files); build green boot stamp V3.1459; manifest 426
+files digest da4d8789, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

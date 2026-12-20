@@ -216,7 +216,7 @@ export function satisfactionReasons(
     GameState,
     | 'needs' | 'cubes' | 'citizens' | 'totalMonths' | 'arrears'
     | 'population' | 'hungerFlag' | 'constructionIstisna'
-  > & { chains?: GameState['chains'] }
+  > & { chains?: GameState['chains']; level?: number }
 ): SatisfactionReason[] {
   const reasons: SatisfactionReason[] = [];
   const { needs, cubes } = state;
@@ -608,6 +608,14 @@ export function satisfactionReasons(
     // Maintenance words open the stopped one (advisor law).
     return stopped ?? idle;
   })();
+  // V3.1459: mosque/cafe/theater all unlock at level 2 — at
+  // level 1 the generic cure named locked places and the
+  // press armed a locked cafe. Name the opening level and
+  // route to the advisor (goals path) instead (AUD-11).
+  const entertainmentLocked =
+    (state.level ?? 2) < THEMES.cafe.unlockLevel &&
+    !stoppedMosque && !showIdleVenue && !idleShopMarket &&
+    !emptyVenue && !venue.operating && !venue.stopped;
   reasons.push({
     id: 'entertainment',
     labelAr: 'الحياة اليومية',
@@ -635,7 +643,9 @@ export function satisfactionReasons(
           : 'المطعم فاضي — افتحه وشوف مخزونه.'
         : !venue.operating && venue.stopped
           ? 'مكان الحياة اليومية موجود بس واقف ومش شغال —\nصلّحه وشغّل عماله، أو ابنِ مقهى جديد.'
-          : 'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
+          : entertainmentLocked
+            ? `المقهى والمسجد يفتح في المستوى ${THEMES.cafe.unlockLevel} — كمّل أهدافك.`
+            : 'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
     fix: stoppedMosque
       ? { kind: 'cube', cubeId: stoppedMosque.id }
       : showIdleVenue && idleVenue
@@ -648,7 +658,9 @@ export function satisfactionReasons(
           ? { kind: 'cube', cubeId: venue.operating.id }
           : venue.stopped
             ? { kind: 'cube', cubeId: venue.stopped.id }
-            : { kind: 'build', themeId: 'cafe' },
+            : entertainmentLocked
+              ? { kind: 'advisor' }
+              : { kind: 'build', themeId: 'cafe' },
   });
 
   // V3.277: the arrears deduction is gradual — 8 points per gold

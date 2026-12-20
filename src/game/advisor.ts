@@ -800,6 +800,7 @@ export function satisfactionCauseLine(input: {
   population: number;
   hungerFlag?: boolean;
   constructionIstisna?: ConstructionIstisna;
+  level?: number;
 }): BriefLine | null {
   if (input.satisfaction >= 75 || !input.needs) return null;
   const worst = satisfactionReasons({
@@ -811,6 +812,7 @@ export function satisfactionCauseLine(input: {
     population: input.population,
     hungerFlag: Boolean(input.hungerFlag),
     constructionIstisna: input.constructionIstisna as ConstructionIstisna,
+    level: input.level,
   })[0];
   if (!worst || worst.score >= 100) return null;
   const action: AdvisorAction =
@@ -2763,6 +2765,7 @@ export function computeAdvisorBriefing(
     population: input.population,
     hungerFlag: input.hungerFlag,
     constructionIstisna: input.constructionIstisna,
+    level: input.playerLevel ?? 1,
   });
   if (satisfactionCause) lines.push(satisfactionCause);
   if (input.satisfaction >= 75) {
@@ -4246,6 +4249,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     population: input.population,
     hungerFlag: input.hungerFlag,
     constructionIstisna: input.constructionIstisna,
+    level: input.playerLevel ?? 1,
   });
   if (dailySatisfactionCause) guidance.push(dailySatisfactionCause);
   if (input.satisfaction >= 75) {
