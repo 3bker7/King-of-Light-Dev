@@ -504,6 +504,7 @@ export const CURATED = [
   'tests/v31361-sick-advice-clinic-staffed-test.ts',
   'tests/v31362-sick-summary-clinic-truth-test.ts',
   'tests/v31363-homeless-stopped-house-test.ts',
+  'tests/v31364-unemployed-stopped-workplace-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

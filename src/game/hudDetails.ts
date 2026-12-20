@@ -1147,6 +1147,19 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       c.owner === 'player' && c.degraded &&
       (c.themeId === 'house' || c.secondThemeId === 'house')
   );
+  // V3.1364: a maintenance-stopped workplace employs nobody
+  // until its maintenance is paid, and the advisor opens it
+  // first instead of building new work (V3.1303) — the
+  // unemployed advice and summary name it the same way. A
+  // workplace is any player building whose theme seats
+  // workers, exactly the advisor's reading.
+  const stoppedWorkplace = state.cubes.find(
+    (c) =>
+      c.owner === 'player' && c.degraded &&
+      [c.themeId, c.secondThemeId].some(
+        (t) => t && (THEMES[t]?.workers ?? 0) > 0
+      )
+  );
 
   const stats: PopulationStat[] = [
     { id: 'total', labelAr: 'كل السكان', value: citizens.length },
@@ -1155,8 +1168,8 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       id: 'unemployed',
       labelAr: 'العاطلون',
       value: unemployed,
-      adviceAr: unemployed > 0 ? 'افتح شغل جديد ووافق على استثمار المواطنين.' : undefined,
-      fix: unemployed > 0 ? { kind: 'investment' } : undefined,
+      adviceAr: unemployed > 0 ? (stoppedWorkplace ? 'فيه مكان عمل واقف صيانة — ادفعها عشان يشتغلوا.' : 'افتح شغل جديد ووافق على استثمار المواطنين.') : undefined,
+      fix: unemployed > 0 ? (stoppedWorkplace ? { kind: 'cube', cubeId: stoppedWorkplace.id } : { kind: 'investment' }) : undefined,
     },
     { id: 'children', labelAr: 'الأطفال', value: children },
     { id: 'pensioners', labelAr: 'كبار السن', value: pensioners },
@@ -1196,7 +1209,9 @@ export function populationDashboard(state: GameState): PopulationDashboard {
         ? `فيه ${homeless} بلا سكن — بيت واقف صيانة، ادفعها.`
         : `فيه ${homeless} بلا سكن — ابنِ بيوت الأول.`
       : unemployed > 0
-        ? `فيه ${unemployed} عاطل — افتح شغل جديد.`
+        ? stoppedWorkplace
+          ? `فيه ${unemployed} عاطل — مكان عمل واقف صيانة، ادفعها.`
+          : `فيه ${unemployed} عاطل — افتح شغل جديد.`
         : sick > 0
           ? treatingClinic
             ? `فيه ${sick} مريض — تابع العيادة.`

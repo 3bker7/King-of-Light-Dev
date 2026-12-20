@@ -4019,3 +4019,18 @@ honest-text, advisor-daily, v31361, v31362 green; build
 green boot stamp V3.1363; manifest 424 files digest
 efd373d7, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1364 unemployed stopped workplace: the population
+dashboard told unemployed citizens «افتح شغل جديد» in the
+stat advice and the summary even when a maintenance-stopped
+workplace stood ready to reopen (advisor law V3.1303: a
+stopped workplace is opened first, not replaced). Both now
+name it — stat «فيه مكان عمل واقف صيانة — ادفعها عشان
+يشتغلوا» routed to that workplace, summary «فيه N عاطل —
+مكان عمل واقف صيانة، ادفعها»; absent/standing workplaces
+keep the new-work advice. Guard v31364 6 defect FAIL before
+(stopped shop, both slots, read open-new-work), 17/17
+after incl. 60 ticks; honest-text, advisor-daily, v31362,
+v31363 green; build green boot stamp V3.1364; manifest 424
+files digest 4b7c06d1, candidate rules 8d6a81fc excluded.
+No economy/Firebase/public. AUD 0/24.
