@@ -217,7 +217,7 @@ import {
   settleDailyWageDay,
   sweepExitedCitizenSilver,
 } from './wageSettlement';
-import { creditCitizenSilver, formatSilverAr, purseAdd, SILVER_PER_GOLD } from './silver';
+import { creditCitizenSilver, formatSilverAr, purseAdd, roundToCopperStep, SILVER_PER_GOLD } from './silver';
 import {
   accruePlayTick,
   applyWageLevy,
@@ -3183,7 +3183,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const paidFlatGold = Math.max(0, Math.floor(reward.goldFlat));
       const paidPerCitizenSilver = Math.round(perCitizenGold * SILVER_PER_GOLD);
       const paidCoinCents = coinCents;
-      const silverOnHand = Math.max(0, Math.floor(next.treasurySilver ?? 0));
+      // V3.1543: the treasury purse settles in half-silver steps
+      // to 99.5; flooring here destroyed its half silver on every
+      // live tick. Keep the exact half, forged clamped at 99.5.
+      const silverOnHand = Math.min(99.5,
+        Math.max(0, roundToCopperStep(next.treasurySilver ?? 0)));
       // V3.276: grants roll through creditCitizenSilver — whole
       // gold lands in wealth and only the fraction stays in
       // wageSilver. Stuffing the whole reward into the fraction

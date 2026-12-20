@@ -6324,3 +6324,15 @@ advisor-daily green (13/14 files; v3268 19/20 identical to
 V3.1541 base); build green boot stamp V3.1542; manifest 426
 files digest 6418dd2b, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1543 goal-tick half silver: the treasury purse settles in
+half-silver steps to 99.5, but the open-goals block running on
+every live tick floored treasurySilver at whole silver — a live
+tick destroyed the treasury's half silver even with no goal
+claimed, and a forged remainder read past 99.5. The tick keeps
+the exact half, forged clamped at 99.5. Guard v31543 3 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31542/honest-text/advisor-daily green (11/11 files); build green
+boot stamp V3.1543; manifest 426 files digest d96783c8,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

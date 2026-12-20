@@ -1,6 +1,6 @@
 {
- "version": "V3.1541",
- "digest": "f287078c3f3964dd98413549f8694326adb58c0b5ea556f311a82b2a06c899f9",
+ "version": "V3.1543",
+ "digest": "d96783c85b091550ccd724cc21e6b5e972fa2c0d5055726ca56027d7965d142d",
  "files": [
   {
    "path": "index.html",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "c478b5149b05569fa692437cf25ae03fa80ae1eabbc4fdf19098e4d1a95dbac0"
+   "sha256": "d0f81ab290fa91c928a8a6e1c71e06337e2063031eab8c5634813b6a316b4441"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/materialRequests.ts",
-   "sha256": "2723a6e8cbbca7846cf1637823b24c7f31935fec156b6356ca90c01a8bf587ff"
+   "sha256": "2ee227bc15c7a18c4a285e561ea58e79e8b2293720c14d741d390e075497af28"
   },
   {
    "path": "src/game/materialRequirements.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "49beda10a3479a39896cc55a50035cb74732428ae901938d05f6b050ebc49429"
+   "sha256": "a69bfa4ae08b5541a18480f45e8bfa06c54d770d8de743d5e5d4d05fb0772ca9"
   },
   {
    "path": "src/game/visas.ts",

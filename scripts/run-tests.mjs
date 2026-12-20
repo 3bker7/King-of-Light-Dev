@@ -683,6 +683,7 @@ export const CURATED = [
   'tests/v31540-observatory-arrears-half-silver-test.ts',
   'tests/v31541-supply-contract-half-silver-test.ts',
   'tests/v31542-material-request-half-silver-test.ts',
+  'tests/v31543-goal-tick-half-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
