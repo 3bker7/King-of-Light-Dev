@@ -8437,3 +8437,21 @@ One-minute simulation sound (92,995 ticks, gold 648,
 population 18). Build green boot stamp V3.1690; manifest
 427 files, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1691 absence counted-noun form (2026-12-20)
+Absence faces printed the 11-99 counted form for every
+count («3 مواطنًا», «5 وحدة», «3 مرة», «تسوية 5 يوم»,
+«زادت 4 نقطة», «5 نسمة»), while Arabic 3-10 takes the
+plural. Summary and detail now use the V3.1689
+countedNounAr helper («3 مواطنين», «5 وحدات», «3 مرات»,
+«5 أيام», «4 نقاط», «5 نسمات»); 1, 2 and 11+ keep their
+forms, cap stays «90 يوم». Every line under 12 words.
+Display only, no frozen-economy number changed. Guard
+v31691 12 defect FAIL before (plus version), 19/19 green
+after incl. 60 ticks; v31690, v31689, v31682 (pins
+updated), honest-text, advisor-daily green (13/13 files);
+v3328 two failures identical on V3.1690 base.
+One-minute simulation sound (93,176 ticks, gold 1286,
+population 13). Build green boot stamp V3.1691; manifest
+427 files digest 4349e85f, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

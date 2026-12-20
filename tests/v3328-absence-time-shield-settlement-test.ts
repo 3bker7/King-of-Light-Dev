@@ -53,7 +53,7 @@ const text = view.linesAr.join(' ').replace(/\s+/g, ' ');
 ok(view.titleAr === 'الغياب — زمن وتسوية ودرع انشقاق' && view.trusted &&
   view.settledSeconds === 7200 && !view.capped && view.excessSeconds === 0,
   'view title/trust/settled seconds derived from the report', view);
-ok(view.kingdomDaysAr.includes('تسوية 2 يوم مملكة كامل') &&
+ok(view.kingdomDaysAr.includes('تسوية 2 يومان مملكة كاملة') &&
   view.headerSubtitleAr.includes('2 ساعة'),
   'kingdom days counted from settled seconds', view.kingdomDaysAr);
 ok(text.includes('بتتحسب عند عودتك') &&

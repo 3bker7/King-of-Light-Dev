@@ -38,3 +38,19 @@ export const citizensCountAr = (n: number): string =>
 /** «5 مرات» / «11 مرة» — count with its times noun. */
 export const timesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, TIMES_COUNT_FORMS_AR)}`;
+
+export const UNIT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'وحدة', two: 'وحدتان', few: 'وحدات', many: 'وحدة',
+};
+
+export const DAY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'يوم', two: 'يومان', few: 'أيام', many: 'يوم',
+};
+
+export const POINT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نقطة', two: 'نقطتان', few: 'نقاط', many: 'نقطة',
+};
+
+export const SOUL_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نسمة', two: 'نسمتان', few: 'نسمات', many: 'نسمة',
+};

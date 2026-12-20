@@ -1,6 +1,6 @@
 {
- "version": "V3.1690",
- "digest": "ef571355ff596c128423ceb1fdd379214a7fec8354e45028ca5ff4181854ec7a",
+ "version": "V3.1691",
+ "digest": "4349e85fcd34980f59717d4e7cdb653e6bdfd1b4ce916b6b7b824f6120636ce6",
  "files": [
   {
    "path": "index.html",
@@ -704,7 +704,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "162e804daab264e01684cc8d56a7c1be9ec01d230f1ea0e17760242d8b4c64da"
+   "sha256": "77e4c33e88719014978c8799155548c52087c58d8e4ce662b1dae76e17a013b4"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "f7d1c5747b531b3fff69e624f7fc1cb7b1671a00b84c3d5d04ae37a24f905f87"
+   "sha256": "d736bac44bb058cb8296d8eb7988948a534e6cc35cc0e68a2637add10d86aa29"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0e3fa373939098d5781d847892ac9e1d0cc9d16f33c0246ef39632a1c96ad524"
+   "sha256": "63f8c4b235093c25f1279c7168ab41f2488ba01e4d3fde4a468de8b968510392"
   },
   {
    "path": "src/game/visas.ts",

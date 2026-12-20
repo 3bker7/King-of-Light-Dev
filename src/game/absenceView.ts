@@ -14,6 +14,11 @@
 import { ABSENCE_MAX_SECONDS } from './absenceClock';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { formatDurationArabic } from './strings';
+import {
+  citizensCountAr, countedNounAr, timesCountAr,
+  DAY_COUNT_FORMS_AR, POINT_COUNT_FORMS_AR,
+  SOUL_COUNT_FORMS_AR, UNIT_COUNT_FORMS_AR,
+} from './countNounAr';
 import type { AwayReportData } from './types';
 
 export interface AbsenceTimeShieldSettlementView {
@@ -71,11 +76,11 @@ export function awaySummaryView(report: AwayReportData): {
       );
     if (absence.reputationDelta !== 0)
       linesAr.push(
-        `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.reputationDelta)} نقطة`
+        `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.reputationDelta)} ${countedNounAr(absence.reputationDelta, POINT_COUNT_FORMS_AR)}`
       );
     if (absence.shieldedDefections > 0)
       linesAr.push(
-        `ناس كانت هتمشي وفضلت: ${absence.shieldedDefections} مواطنًا`
+        `ناس كانت هتمشي وفضلت: ${citizensCountAr(absence.shieldedDefections)}`
       );
     // V3.1274 owner decision: kingdom stays alive while locked,
     // so the summary must name both sides — wages paid and
@@ -90,7 +95,7 @@ export function awaySummaryView(report: AwayReportData): {
   const producedUnits = Object.values(report.resourcesProduced).reduce(
     (sum, n) => sum + Math.max(0, n ?? 0), 0);
   if (producedUnits > 0)
-    linesAr.push(`إنتاج مملكتك وانت غايب: ${producedUnits} وحدة`);
+    linesAr.push(`إنتاج مملكتك وانت غايب: ${producedUnits} ${countedNounAr(producedUnits, UNIT_COUNT_FORMS_AR)}`);
   if (report.wasCapped === true)
     linesAr.push('اتحسبت أول مدة بس من غيابك الطويل');
   if (linesAr.length === 0)
@@ -121,7 +126,7 @@ export function absenceTimeShieldSettlementView(
       ? 'مفيش تسوية غياب في التقرير ده'
       : fullKingdomDays <= 0
         ? 'تسوية أقل من يوم مملكة كامل (الساعة الحقيقية بيوم مملكة)'
-        : `تسوية ${fullKingdomDays} يوم مملكة كامل${
+        : `تسوية ${fullKingdomDays} ${countedNounAr(fullKingdomDays, DAY_COUNT_FORMS_AR)} مملكة ${fullKingdomDays === 1 ? 'كامل' : 'كاملة'}${
             remainderSeconds > 0
               ? ` و${formatDurationArabic(remainderSeconds)} من اليوم اللي بعده`
               : ''
@@ -134,10 +139,10 @@ export function absenceTimeShieldSettlementView(
     settledSeconds <= 0
       ? 'المدة المحسوبة: صفر، فمفيش إنتاج ولا أجور ولا تسويات\nاتمنحت عن المدة دي.'
       : capped
-        ? `المدة: الغيبة المؤكدة ${formatDurationArabic(rawSeconds)} ،\nواتسوّى منها ${capDays} يوم مملكة كحد أقصى معلن.\nالزيادة ${formatDurationArabic(excessSeconds)} ما اتسوّتش خالص:\nلا إنتاج ولا أجور ولا أحداث عنها،\nومش محفوظة لتسوية جاية.`
-        : `المدة المحسوبة: ${formatDurationArabic(settledSeconds)} كلها اتسوّت،\nوحد الغياب المعلن ${capDays} يوم مملكة ما اتجاوزش في\nالغيبة دي.`;
+        ? `المدة: الغيبة المؤكدة ${formatDurationArabic(rawSeconds)} ،\nواتسوّى منها ${capDays} ${countedNounAr(capDays, DAY_COUNT_FORMS_AR)} مملكة كحد أقصى معلن.\nالزيادة ${formatDurationArabic(excessSeconds)} ما اتسوّتش خالص:\nلا إنتاج ولا أجور ولا أحداث عنها،\nومش محفوظة لتسوية جاية.`
+        : `المدة المحسوبة: ${formatDurationArabic(settledSeconds)} كلها اتسوّت،\nوحد الغياب المعلن ${capDays} ${countedNounAr(capDays, DAY_COUNT_FORMS_AR)} مملكة ما اتجاوزش في\nالغيبة دي.`;
   const settlementLine = absence
-    ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)} ،\nوتسويات يومية ${absence.dailySettlements} مرة وشهرية ${absence.monthlySettlements} مرة بترتيبها الزمني،\nمش رقم ثابت مضروب في الأيام.\nالإنتاج ما وقفش بعد 12 ساعة،\nوأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
+    ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)} ،\nوتسويات يومية ${timesCountAr(absence.dailySettlements)} وشهرية ${timesCountAr(absence.monthlySettlements)} بترتيبها الزمني،\nمش رقم ثابت مضروب في الأيام.\nالإنتاج ما وقفش بعد 12 ساعة،\nوأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
     : 'التسوية: أعداد التسويات اليومية والشهرية غير معروفة في التقرير ده.';
   const moneyLine = absence
     ? `الفلوس: ذهب الخزينة ${absence.goldDelta >= 0 ? '+' : ''}${absence.goldDelta} ذهب${
@@ -172,14 +177,14 @@ export function absenceTimeShieldSettlementView(
               ? `\nمتأخرات أصحاب المشاريع الخاصة المجمعة نقصت ${formatSilverAr(-absence.privateArrearsDeltaSilver)} (اتسدد من القديم).`
               : ''
           : ''
-      }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty} وحدة.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta} نقطة.`
+      }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty} ${countedNounAr(absence.chainTradeQty, UNIT_COUNT_FORMS_AR)}.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta} ${countedNounAr(absence.reputationDelta, POINT_COUNT_FORMS_AR)}.`
     : 'الفلوس: حركة ذهب الخزينة والأجور غير معروفة في التقرير ده.';
   const shieldLine = absence
-    ? `درع انشقاق الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان\nأكتر من 10% من عددهم أول الغيبة (وبحد أدنى\nشخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة.\nالدرع منع مغادرة ${absence.shieldedDefections} مواطنًا،\nلكنه ما بيمنعش الوفيات ولا المرض ولا الجوع، ولا بيوقف النمو.`
+    ? `درع انشقاق الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان\nأكتر من 10% من عددهم أول الغيبة (وبحد أدنى\nشخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة.\nالدرع منع مغادرة ${citizensCountAr(absence.shieldedDefections)}،\nلكنه ما بيمنعش الوفيات ولا المرض ولا الجوع، ولا بيوقف النمو.`
     : 'درع انشقاق الغياب: أثره غير معروف في التقرير ده.';
   const returnShieldLine =
     absence && absence.shieldUntilDay > 0
-      ? `درع العودة: انكماش الرضا اليومي ما ينزّلش السكان تحت\n${absence.shieldFloor} نسمة لحد يوم المملكة ${absence.shieldUntilDay} ،\nعشان تلحق تصلح الأسباب. بعد اليوم ده الحكم العادي\nيرجع، والدرع ما بيصلحش السبب بنفسه،\nوما بيمنعش الوفيات والمرض والجوع.`
+      ? `درع العودة: انكماش الرضا اليومي ما ينزّلش السكان تحت\n${absence.shieldFloor} ${countedNounAr(absence.shieldFloor, SOUL_COUNT_FORMS_AR)} لحد يوم المملكة ${absence.shieldUntilDay} ،\nعشان تلحق تصلح الأسباب. بعد اليوم ده الحكم العادي\nيرجع، والدرع ما بيصلحش السبب بنفسه،\nوما بيمنعش الوفيات والمرض والجوع.`
       : 'درع العودة: مفيش درع عودة ممنوح في التقرير ده.';
 
   return {

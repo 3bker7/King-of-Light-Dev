@@ -43,17 +43,17 @@ const report = {
 
 const summary = awaySummaryView(report).linesAr.join('\n');
 ok('summary shielded names citizens',
-  summary.includes('ناس كانت هتمشي وفضلت: 3 مواطنًا'), summary);
+  summary.includes('ناس كانت هتمشي وفضلت: 3 مواطنين'), summary);
 
 const detail = absenceTimeShieldSettlementView(report).linesAr.join('\n');
 ok('daily settlements name times',
-  detail.includes('تسويات يومية 3 مرة'), detail);
+  detail.includes('تسويات يومية 3 مرات'), detail);
 ok('monthly settlements name times',
   detail.includes('وشهرية 1 مرة'), detail);
 ok('chain trades name units',
-  detail.includes('صفقات سلاسل 5 وحدة'), detail);
+  detail.includes('صفقات سلاسل 5 وحدات'), detail);
 ok('shield departures name citizens',
-  detail.includes('الدرع منع مغادرة 3 مواطنًا'), detail);
+  detail.includes('الدرع منع مغادرة 3 مواطنين'), detail);
 ok('detail silver names gold and silver',
   detail.includes('وفضة الخزينة +2 ذهب و50.5 فضة'), detail);
 ok('detail silver never raw',
