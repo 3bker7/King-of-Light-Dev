@@ -6007,3 +6007,16 @@ v31513/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1514; manifest 426 files digest 886608f9,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1515 clinic medicine treasury silver: clinic panel read whole
+treasury gold only, so 1 gold + 99 silver lacked one silver for
+a 2-gold medicine unit but face said short a whole gold and hid
+99 silver; restock line named no exact shortfall. Panel now
+carries treasurySilver (forged clamped under one gold), names
+treasury and shortfall in exact silver, lines render with breaks.
+Guard v31515 4 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31514/honest-text/advisor-daily green;
+health-test 55/56 and v3623 failures identical to V3.1514 base;
+build green boot stamp V3.1515; manifest 426 files digest
+6d5dabed, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

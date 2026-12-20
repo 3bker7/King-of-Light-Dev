@@ -344,6 +344,7 @@ function SlotCard({
           slot,
           totalMonths: gameState.totalMonths,
           treasuryGold: gameState.gold,
+          treasurySilver: gameState.treasurySilver,
         })
       : null;
   const clinicCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'clinic');
@@ -1232,7 +1233,7 @@ function SlotCard({
             ))}
           </div>
           {clinicView.restockLineAr && (
-            <div className="tabular-nums-latin text-[#4F3F2B]">
+            <div className="tabular-nums-latin text-[#4F3F2B] whitespace-pre-line">
               {clinicView.restockLineAr}
             </div>
           )}
@@ -1248,7 +1249,7 @@ function SlotCard({
           {clinicView.blockerAr && (
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-              <span>{clinicView.blockerAr}</span>
+              <span className="whitespace-pre-line">{clinicView.blockerAr}</span>
             </div>
           )}
           {clinicHelpOpen && clinicCard && (

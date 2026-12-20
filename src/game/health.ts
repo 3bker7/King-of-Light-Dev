@@ -12,6 +12,7 @@ import {
 import { addCitizenMemory } from './personality';
 import { derivedClinicFee } from './pricing';
 import { makeSlotKey } from './production';
+import { formatSilverAr } from './silver';
 import { skillFactorForWorkers } from './skills';
 import { workingCitizenIds } from './workerCounts';
 import type {
@@ -753,6 +754,9 @@ export function getClinicPanelView(input: {
   /** Treasury gold, so a medicine-import shortfall can be named with
    *  its exact amount instead of a vague «لو فيها فلوس». */
   treasuryGold?: number;
+  /** Treasury silver purse (0-99) beside whole gold, so a medicine
+   *  shortfall names its exact silver (V3.1515). */
+  treasurySilver?: number;
 }): ClinicPanelView {
   const cube = input.cubes[input.cubeId];
   const key = clinicSlotKey(input.cubeId, input.slot);
@@ -793,17 +797,34 @@ export function getClinicPanelView(input: {
     hasClinic && typeof input.treasuryGold === 'number' && Number.isFinite(input.treasuryGold)
       ? Math.max(0, Math.floor(input.treasuryGold))
       : null;
-  const affordableUnits =
+  // V3.1515: exact treasury in silver — 1 gold + 99 silver lacks
+  // ONE silver for a 2-gold unit, not a whole gold. Forged purse
+  // clamped under one gold, like every silver remainder.
+  const treasurySilver =
     treasuryGold === null
+      ? 0
+      : Math.min(99, Math.max(0, Math.floor(
+          typeof input.treasurySilver === 'number' &&
+          Number.isFinite(input.treasurySilver)
+            ? input.treasurySilver : 0)));
+  const treasuryTotalSilver =
+    treasuryGold === null ? null : treasuryGold * 100 + treasurySilver;
+  const affordableUnits =
+    treasuryTotalSilver === null
       ? null
-      : Math.min(medicineMissing, Math.floor(treasuryGold / MEDICINE_IMPORT_PRICE));
+      : Math.min(medicineMissing,
+          Math.floor(treasuryTotalSilver / (MEDICINE_IMPORT_PRICE * 100)));
+  const restockShortfallSilver =
+    treasuryTotalSilver === null
+      ? null
+      : Math.max(0, restockCostGold * 100 - treasuryTotalSilver);
   const restockShortfallGold =
-    treasuryGold === null ? null : Math.max(0, restockCostGold - treasuryGold);
+    restockShortfallSilver === null ? null : restockShortfallSilver / 100;
   let restockLineAr: string | null = null;
   if (hasClinic && staffed && !degraded && medicineMissing > 0 && treasuryGold !== null) {
     restockLineAr =
       restockShortfallGold !== null && restockShortfallGold > 0
-        ? `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب) — هيتشري ${affordableUnits} بس`
+        ? `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب)\nهيتشري ${affordableUnits} بس — ناقص ${formatSilverAr(restockShortfallSilver ?? 0)}`
         : `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب) — تتملي أول الشهر`;
   }
 
@@ -816,7 +837,7 @@ export function getClinicPanelView(input: {
     } else if (stock <= 0 && kingdomSick > 0) {
       blockerAr =
         treasuryGold !== null && affordableUnits === 0
-          ? `الدواء خلص من العيادة، والخزينة فيها ${treasuryGold} ذهب\n— مش مكفية حتى وحدة دواء واحدة بـ\n${MEDICINE_IMPORT_PRICE} ذهب، ناقص ${MEDICINE_IMPORT_PRICE - treasuryGold} ذهب لأول وحدة. زوّد\nالخزينة عشان الاستيراد يمشي أول الشهر.`
+          ? `الدواء خلص من العيادة، والخزينة فيها ${formatSilverAr(treasuryTotalSilver ?? 0)}\n— مش مكفية حتى وحدة دواء واحدة بـ\n${MEDICINE_IMPORT_PRICE} ذهب، ناقص ${formatSilverAr(MEDICINE_IMPORT_PRICE * 100 - (treasuryTotalSilver ?? 0))} لأول وحدة. زوّد\nالخزينة عشان الاستيراد يمشي أول الشهر.`
           : 'الدواء خلص من العيادة: بيستورد كل شهر من\nالخزينة لو فيها فلوس.';
     }
   }

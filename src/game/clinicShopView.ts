@@ -76,6 +76,7 @@ export function clinicShopMedicineDoctorShelfView(
     slot,
     totalMonths: state.totalMonths,
     treasuryGold: state.gold,
+    treasurySilver: state.treasurySilver,
   });
   let needingMedicine = 0;
   let noMedicineNeeded = 0;
