@@ -84,7 +84,7 @@ export function buildMenuLockReasonView(input: {
     'نقص الذهب والخامات: الذهب أولًا.',
     'بطاقة الخامات تحتها توضح الناقص.',
     `ذهبك ${formatGoldAmountAr(gold)} · جاهز ${readyNow} مبنى.`,
-    `ذهب وحده ناقص ${goldShort} · خامات ${materialShort}.`,
+    `ناقص ذهب لـ${goldShort} مبنى · خامات لـ${materialShort} مبنى.`,
     'اختيار المبنى ما بيخصمش حاجة.',
     'الخصم عند الوضع الناجح فقط.',
     'السعر وقت الوضع، وبيتحرك بالخامات.',

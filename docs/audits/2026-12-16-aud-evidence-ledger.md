@@ -7733,3 +7733,18 @@ market-bites, v3116, v3826 green. One-minute simulation
 sound (95,829 ticks, gold 1573, population 16). Build green
 boot stamp V3.1646; manifest 426 files, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1647 build-menu shortage counts named (2026-12-20)
+Build-menu shortage line showed building counts bare:
+«ذهب وحده ناقص 17 · خامات 16» reads as 17 gold missing,
+but goldShort/materialShort count buildings in the open
+category whose cost/materials are short. Both counts now
+name their unit: «ناقص ذهب لـ17 مبنى · خامات لـ16 مبنى»,
+under 12 words; display only, no frozen-economy number
+changed. Guard v31647 3 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31646,
+honest-text, advisor-daily green (11/11 files); v3322
+3 failures identical to V3.1646 base. One-minute simulation
+sound (90,198 ticks, gold 1578, population 16). Build green
+boot stamp V3.1647; manifest 426 files, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
