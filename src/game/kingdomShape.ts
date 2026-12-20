@@ -14,6 +14,9 @@
  */
 import { STRINGS } from './strings';
 import {
+  buildingsCountAr, citizensCountAr, countedNounAr,
+} from './countNounAr';
+import {
   DEFAULT_VISUAL_SELECTION,
   resolveBuildingPackage,
   resolveOutfitPaletteId,
@@ -43,6 +46,27 @@ import {
 export type {
   CitizenAgeBand, CitizenGender, CitizenLook, CitizenProfession,
 };
+
+// V3.1723: counted forms after من/لـ take the oblique dual
+// («من 2 مواطنين», «لـ2 مبنيين»); pasture/other-type counted
+// forms for the visit notices. Display only.
+const citizensObliqueAr = (n: number): string =>
+  `${n} ${countedNounAr(n, {
+    one: 'مواطن', two: 'مواطنين', few: 'مواطنين', many: 'مواطنًا',
+  })}`;
+const buildingsObliqueAr = (n: number): string =>
+  `${n} ${countedNounAr(n, {
+    one: 'مبنى', two: 'مبنيين', few: 'مبانٍ', many: 'مبنى',
+  })}`;
+const pasturesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, {
+    one: 'مرعى', two: 'مرعيان', few: 'مراعٍ', many: 'مرعى',
+  })}`;
+const otherTypesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, {
+    one: 'نوع آخر', two: 'نوعان آخران',
+    few: 'أنواع أخرى', many: 'نوعًا آخر',
+  })}`;
 
 export interface KingdomShapeCell {
   r: number;
@@ -816,7 +840,7 @@ export function visitTruth(
     );
   } else if (unpositionedBuildings > 0) {
     noticesAr.push(
-      `${unpositionedBuildings} مبنى منشور العدد`,
+      `${buildingsCountAr(unpositionedBuildings)} منشور العدد`,
       'بلا موقع أصلي منشور فلا يُرسم',
     );
   } else if (positionedBuildings > 0) {
@@ -826,15 +850,15 @@ export function visitTruth(
   }
   if (missingSlots > 0 && !genesis) {
     noticesAr.push(
-      `الموضع الدقيق داخل القطعة غير منشور لـ${missingSlots} مبنى`,
+      `الموضع الدقيق داخل القطعة غير منشور لـ${buildingsObliqueAr(missingSlots)}`,
       'النموذج في مركز قطعته المنشورة فقط',
     );
   }
   if (missingPackages > 0 && !genesis) {
-    noticesAr.push(`جلد ${missingPackages} مبنى غير منشور`);
+    noticesAr.push(`جلد ${buildingsCountAr(missingPackages)} غير منشور`);
   }
   if (missingHerds > 0 && !genesis) {
-    noticesAr.push(`نوع قطيع ${missingHerds} مرعى غير منشور`);
+    noticesAr.push(`نوع قطيع ${pasturesCountAr(missingHerds)} غير منشور`);
   }
   if (!genesis && published && !shape?.visual?.packagePublished) {
     noticesAr.push('حزمة جلد المملكة غير منشورة في هذا الشكل القديم');
@@ -855,18 +879,18 @@ export function visitTruth(
   }
   if (population > 0 && displayedPeople === 0) {
     noticesAr.push(
-      `السكان ${population} مواطنًا`,
+      `السكان ${citizensCountAr(population)}`,
       'لا أرض أو مبانٍ منشورة المواضع لوضعهم',
       'فلا يُرسمون في أماكن مخترعة',
     );
   } else if (population > displayedPeople) {
     noticesAr.push(
-      `يظهر ${displayedPeople} من ${population} مواطنًا`,
-      `لحد أداء الزيارة (${MAX_PUBLISHED_APPEARANCES} مواطنًا)`,
+      `يظهر ${displayedPeople} من ${citizensObliqueAr(population)}`,
+      `لحد أداء الزيارة (${citizensCountAr(MAX_PUBLISHED_APPEARANCES)})`,
       'الباقي لا يُمثَّل بصمت',
     );
   } else if (population > 0) {
-    noticesAr.push(`يظهر كل السكان المنشور عددهم (${population} مواطنًا)`);
+    noticesAr.push(`يظهر كل السكان المنشور عددهم (${citizensCountAr(population)})`);
   }
   if (!appearances) {
     noticesAr.push(
@@ -876,13 +900,13 @@ export function visitTruth(
   } else {
     if ((appearanceTotal ?? 0) > publishedAppearances) {
       noticesAr.push(
-        `اللبس الحقيقي منشور لـ${publishedAppearances} من ${appearanceTotal} مواطنًا`,
+        `اللبس الحقيقي منشور لـ${citizensObliqueAr(publishedAppearances)} من ${citizensObliqueAr(appearanceTotal)}`,
         'لحد أداء النشر والزيارة',
         'لبس الباقي غير منشور',
       );
     } else if (displayedPeople > publishedAppearances) {
       noticesAr.push(
-        `اللبس الحقيقي منشور لـ${publishedAppearances} مواطنًا فقط`,
+        `اللبس الحقيقي منشور لـ${citizensObliqueAr(publishedAppearances)} فقط`,
         'باقي الظاهرين بلبس محايد معلن',
       );
     } else if (publishedAppearances > 0) {
@@ -958,16 +982,16 @@ export function visitKingdomPublishedSimulationView(
   // (احمد law 2026-12-17); counts/honesty unchanged.
   linesAr.push(
     `المملكة: ${name || 'غير معروف الاسم'}`,
-    `سكانها المنشور عددهم ${truth.population} مواطنًا`,
-    `والظاهر منهم في الزيارة ${truth.displayedPeople} مواطنًا`,
+    `سكانها المنشور عددهم ${citizensCountAr(truth.population)}`,
+    `والظاهر منهم في الزيارة ${citizensCountAr(truth.displayedPeople)}`,
   );
   if (truth.publishedBuildingTotal !== null) {
     linesAr.push(
-      `مبانيها المنشورة ${truth.publishedBuildingTotal} مبنى`,
-      `منها ${truth.positionedBuildings} مبنى بمواقع أصلية منشورة`,
+      `مبانيها المنشورة ${buildingsCountAr(truth.publishedBuildingTotal)}`,
+      `منها ${buildingsCountAr(truth.positionedBuildings)} بمواقع أصلية منشورة`,
     );
   } else {
-    linesAr.push(`مبانيها بمواقع منشورة ${truth.positionedBuildings} مبنى`);
+    linesAr.push(`مبانيها بمواقع منشورة ${buildingsCountAr(truth.positionedBuildings)}`);
   }
   linesAr.push(...truth.noticesAr);
   if (opts?.presenceLabelAr) {
@@ -1001,7 +1025,7 @@ function buildingCountsEntriesAr(
     return (n ?? 0) > 1 ? `${name} ×${n}` : name;
   });
   if (entries.length > shown.length) {
-    shown.push(`و${entries.length - shown.length} أنواع أخرى`);
+    shown.push(`و${otherTypesCountAr(entries.length - shown.length)}`);
   }
   return shown;
 }

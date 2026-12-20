@@ -51,7 +51,7 @@ const text = view.linesAr.join(' · ');
 check('published counts kept (population/shown/buildings)',
   text.includes('سكانها المنشور عددهم 40 مواطنًا') &&
   text.includes(`والظاهر منهم في الزيارة ${MAX_PUBLISHED_APPEARANCES} مواطنًا`) &&
-  /مبانيها المنشورة \d+ مبنى/.test(text), text);
+  /مبانيها المنشورة \d+ (مبنى|مبنيان|مبانٍ)/.test(text), text);
 check('simulation/privacy/publish honesty kept',
   text.includes('محاكاة زيارة') && text.includes('ليست أماكنهم الحية') &&
   text.includes('يصل الزيارة في لحظته') &&

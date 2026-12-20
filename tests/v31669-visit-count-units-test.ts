@@ -51,10 +51,10 @@ ok('shown people names citizens',
     l === `والظاهر منهم في الزيارة ${MAX_PUBLISHED_APPEARANCES} مواطنًا`),
   lines.join(' | '));
 ok('published buildings names buildings',
-  lines.some((l) => /^مبانيها المنشورة \d+ مبنى$/.test(l)),
+  lines.some((l) => /^مبانيها المنشورة \d+ (مبنى|مبنيان|مبانٍ)$/.test(l)),
   lines.join(' | '));
 ok('positioned buildings names buildings',
-  lines.some((l) => /^منها \d+ مبنى بمواقع أصلية منشورة$/.test(l)),
+  lines.some((l) => /^منها \d+ (مبنى|مبنيان|مبانٍ) بمواقع أصلية منشورة$/.test(l)),
   lines.join(' | '));
 ok('visit cap names citizens',
   lines.some((l) =>
@@ -66,18 +66,18 @@ const countsOnly = visitKingdomPublishedSimulationView(
   { registryPopulation: 5, registryUpdatedAt: 5 });
 ok('counts-only positioned names buildings',
   countsOnly.linesAr.some((l) =>
-    /^مبانيها بمواقع منشورة \d+ مبنى$/.test(l) ||
-    /^منها \d+ مبنى بمواقع أصلية منشورة$/.test(l)),
+    /^مبانيها بمواقع منشورة \d+ (مبنى|مبنيان|مبانٍ)$/.test(l) ||
+    /^منها \d+ (مبنى|مبنيان|مبانٍ) بمواقع أصلية منشورة$/.test(l)),
   countsOnly.linesAr.join(' | '));
 ok('published clothes names citizens',
-  lines.some((l) => /^اللبس الحقيقي منشور لـ\d+ مواطنًا فقط$/.test(l)),
+  lines.some((l) => /^اللبس الحقيقي منشور لـ\d+ (مواطن|مواطنين|مواطنًا) فقط$/.test(l)),
   lines.join(' | '));
 ok('counts-only population names citizens',
-  countsOnly.linesAr.some((l) => l === 'سكانها المنشور عددهم 5 مواطنًا'),
+  countsOnly.linesAr.some((l) => l === 'سكانها المنشور عددهم 5 مواطنين'),
   countsOnly.linesAr.join(' | '));
 
 ok('unplaced population names citizens',
-  countsOnly.linesAr.some((l) => l === 'السكان 5 مواطنًا'),
+  countsOnly.linesAr.some((l) => l === 'السكان 5 مواطنين'),
   countsOnly.linesAr.join(' | '));
 
 const allLines = [...lines, ...countsOnly.linesAr];

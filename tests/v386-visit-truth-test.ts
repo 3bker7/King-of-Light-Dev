@@ -136,7 +136,7 @@ check('published surplus building is unpositioned, not drawn',
   oldCellsTruth.unpositionedBuildings === 1
   && hasNotice(oldCellsTruth.noticesAr, 'بلا موقع أصلي منشور فلا يُرسم'));
 check('old cells missing package declared',
-  hasNotice(oldCellsTruth.noticesAr, 'جلد 3 مبنى غير منشور'));
+  hasNotice(oldCellsTruth.noticesAr, 'جلد 3 مبانٍ غير منشور'));
 check('old cells land + pattern not presented as published',
   oldCellsTruth.land === 'unpublished'
   && hasNotice(oldCellsTruth.noticesAr, 'الأرض الكاملة غير منشورة')
@@ -288,7 +288,7 @@ check('new publish truth: positions/land/bridges published',
   && newTruth.bridges === 'published');
 check('new publish clothes partial only by declared cap',
   newTruth.clothes === 'partial'
-  && hasNotice(newTruth.noticesAr, 'اللبس الحقيقي منشور لـ28 من 40')
+  && hasNotice(newTruth.noticesAr, 'اللبس الحقيقي منشور لـ28 مواطنًا من 40 مواطنًا')
   && hasNotice(newTruth.noticesAr, 'لحد أداء النشر والزيارة'));
 check('new publish displayed people declared 28 of 40',
   newTruth.displayedPeople === 28

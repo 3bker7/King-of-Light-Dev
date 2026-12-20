@@ -8899,3 +8899,17 @@ green on rerun). One-minute simulation sound (91,944 ticks,
 gold 1692, population 16). Build green boot stamp V3.1722;
 manifest 427 files digest 0c177eee, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1723 visit counted nouns: visit notices/banner and building
+summary printed fixed forms («السكان 5 مواطنًا», «3 مبنى»,
+«جلد 3 مبنى», «و2 أنواع أخرى»); now countedNounAr («5
+مواطنين», «2 مواطنان», oblique «من/لـ2 مواطنين/مبنيين»,
+«3 مبانٍ», «3 مراعٍ», «و2 نوعان آخران»). Guard v31723
+fail-before (10 defect fails) then green incl. 60 ticks;
+v31722, v31669 (pins updated), honest-text, advisor-daily
+green (12/12); v386 back to base 58/59, v3803/v3802/v3325
+failures identical to V3.1722 base (stale pins). One-minute
+simulation sound (94,323 ticks, gold 1688, population 16).
+Build green boot stamp V3.1723; manifest 427 files digest
+2f0db017, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

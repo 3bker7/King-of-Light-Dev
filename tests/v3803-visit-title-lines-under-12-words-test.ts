@@ -43,7 +43,7 @@ check('counts-only honesty line kept first',
   lines[0] === 'أعداد منشورة بلا مواقع:', lines.join(' / '));
 check('top type and overflow kept, nothing invented',
   lines.some((l) => l.includes('×9')) &&
-  lines.some((l) => l.includes('أنواع أخرى')), lines.join(' / '));
+  lines.some((l) => l.includes('نوع آخر')), lines.join(' / '));
 
 // Positioned published cells: no honesty prefix needed.
 const positioned = {
