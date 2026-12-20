@@ -9082,3 +9082,17 @@ base. One-minute simulation sound (92,421 ticks, gold 1329,
 population 17). Build green boot stamp V3.1736; manifest
 427 files digest 1b02c951, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1737 personal-goal counted nouns: personal-goal labels/reasons
+printed fixed forms («اجمع مخزون غذاء 10 وحدة», «أسكن 10
+مواطنًا», «ابنِ 3 مبنى خدمة», «نوّع مبانيك إلى 2 نوعًا») and
+level view «عندك دلوقتي N أرض»; now counted helpers incl.
+serviceBuildingsCountAr/unitsAfterBaCountAr/typesAfterIlaCountAr
+(«10 وحدات», «10 مواطنين», «3 مباني خدمة», «إلى 2 نوعين»).
+Guard v31737 fail-before (18 fails incl. version/list) then
+green incl. 60 ticks; v31736, v31654, honest-text,
+advisor-daily green; personal-goals 16/18 fail identical on
+V3.1736 base. One-minute simulation sound (91,639 ticks, gold
+1333, population 17). Build green boot stamp V3.1737; manifest
+427 files digest 7854cf05, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

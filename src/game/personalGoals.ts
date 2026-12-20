@@ -4,6 +4,11 @@
 // of the game he has not tried, and never lock free play: choose,
 // change, or defer at any time with no punishment.
 import { THEMES } from './constants';
+import {
+  buildingsCountAr, citizensCountAr, landsCountAr,
+  serviceBuildingsCountAr, typesAfterIlaCountAr, typesCountAr,
+  unitsAfterBaCountAr, unitsCountAr,
+} from './countNounAr';
 import { reachableFoodTotal } from './needs';
 import { computeStaffing, makeSlotKey } from './production';
 import { countWorkingCitizens } from './workerCounts';
@@ -115,36 +120,43 @@ export function personalGoalMetric(
 }
 
 const LABELS: Record<PersonalGoalCategory, (target: number) => string> = {
-  food: (t) => `اجمع مخزون غذاء ${t} وحدة`,
-  housing: (t) => `أسكن ${t} مواطنًا`,
-  work: (t) => `شغّل ${t} مواطنًا`,
+  food: (t) => `اجمع مخزون غذاء ${unitsCountAr(t)}`,
+  housing: (t) => `أسكن ${citizensCountAr(t)}`,
+  work: (t) => `شغّل ${citizensCountAr(t)}`,
   economy: (t) => `اجمع خزينة ${t} ذهب`,
-  trade: (t) => `تاجر بـ${t} وحدة اليوم`,
-  welfare: (t) => `ابنِ ${t} مبنى خدمة`,
+  trade: (t) => `تاجر بـ${unitsAfterBaCountAr(t)} اليوم`,
+  welfare: (t) => `ابنِ ${serviceBuildingsCountAr(t)}`,
   specialization: (t) => `ارفع تخصص مورد إلى ${t} من 100`,
   satisfaction: (t) => `ارفع رضا الشعب إلى ${t} من 100`,
-  population: (t) => `اجعل سكانك ${t} مواطنًا`,
-  buildings: (t) => `نوّع مبانيك إلى ${t} نوعًا`,
+  population: (t) => `اجعل سكانك ${citizensCountAr(t)}`,
+  buildings: (t) => `نوّع مبانيك إلى ${typesAfterIlaCountAr(t)}`,
   reputation: (t) => `ارفع سمعة المملكة إلى ${t} من 100`,
   path: (t) => `ارفع قوة مسار حكمك إلى ${t} من 100`,
 };
 
 // V3.1654: the choice reason names the same unit the label names,
 // never a bare «الآن {current}، والهدف {target}».
-const UNITS: Record<PersonalGoalCategory, string> = {
-  food: 'وحدة',
-  housing: 'مواطن',
-  work: 'مواطن',
-  economy: 'ذهب',
-  trade: 'وحدة',
-  welfare: 'مبنى خدمة',
-  specialization: 'من 100',
-  satisfaction: 'من 100',
-  population: 'مواطن',
-  buildings: 'نوع',
-  reputation: 'من 100',
-  path: 'من 100',
-};
+// V3.1737: the reason's unit follows the counted-noun form of
+// the actual current/target number, never a fixed noun.
+function unitCountAr(category: PersonalGoalCategory, n: number): string {
+  switch (category) {
+    case 'food':
+    case 'trade':
+      return unitsCountAr(n);
+    case 'housing':
+    case 'work':
+    case 'population':
+      return citizensCountAr(n);
+    case 'welfare':
+      return serviceBuildingsCountAr(n);
+    case 'buildings':
+      return typesCountAr(n);
+    case 'economy':
+      return `${n} ذهب`;
+    default:
+      return `${n} من 100`;
+  }
+}
 
 const REASONS: Record<PersonalGoalCategory, string> = {
   food: 'الأكل يحمي شعبك من الجوع.',
@@ -203,7 +215,7 @@ export function personalGoalChoices(state: GameState): PersonalGoalChoice[] {
     const choice = {
       category,
       labelAr: LABELS[category](target),
-      reasonAr: `${REASONS[category]}\nالآن ${current} ${UNITS[category]}، والهدف ${target} ${UNITS[category]}.`,
+      reasonAr: `${REASONS[category]}\nالآن ${unitCountAr(category, current)}، والهدف ${unitCountAr(category, target)}.`,
       current,
       target,
     };
@@ -413,7 +425,7 @@ export function levelXpUnlockView(state: GameState): LevelXpUnlockView {
     `كل ${LANDS_PER_XP_BLOCK} أراضٍ جديدة = ${LAND_BLOCK_XP} خبرة.`,
     'فوق أعلى عدد مدفوع عنه.',
     'تلقائيًا، من غير استلام.',
-    `عندك دلوقتي ${ownedLands} أرض.`,
+    `عندك دلوقتي ${landsCountAr(ownedLands)}.`,
     watermark === undefined
       ? 'أول قراءة تثبت خط الأساس.'
       : `خط الدفع عند ${watermark}.`,
@@ -422,7 +434,7 @@ export function levelXpUnlockView(state: GameState): LevelXpUnlockView {
       : 'بيع وشراء ما يصنعش خبرة.',
     'المستوى 2 بطريقين:',
     'أهداف المستوى 1، أو 100 خبرة.',
-    `يفتح ${level2Buildings} مبنى والبورصة.`,
+    `يفتح ${buildingsCountAr(level2Buildings)} والبورصة.`,
     'وخامات البناء من المستوى 2.',
     'وصرف عملة الملك بالبناء.',
     'والجزء الثاني من القصة.',

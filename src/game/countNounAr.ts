@@ -722,3 +722,28 @@ export const POSSIBLE_PAIR_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 أزواج ممكنة» / «11 زوجًا ممكنًا» — possible-pair count. */
 export const possiblePairsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, POSSIBLE_PAIR_COUNT_FORMS_AR)}`;
+
+export const SERVICE_BUILDING_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مبنى خدمة', two: 'مبنيا خدمة',
+  few: 'مباني خدمة', many: 'مبنى خدمة',
+};
+
+/** «3 مباني خدمة» / «11 مبنى خدمة» — service-building count. */
+export const serviceBuildingsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SERVICE_BUILDING_COUNT_FORMS_AR)}`;
+
+export const UNIT_AFTER_BA_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'وحدة', two: 'وحدتين', few: 'وحدات', many: 'وحدة',
+};
+
+/** «بـ3 وحدات» / «بـ2 وحدتين» — unit count after بـ. */
+export const unitsAfterBaCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, UNIT_AFTER_BA_COUNT_FORMS_AR)}`;
+
+export const TYPE_AFTER_ILA_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نوع', two: 'نوعين', few: 'أنواع', many: 'نوعًا',
+};
+
+/** «إلى 3 أنواع» / «إلى 2 نوعين» — type count after إلى. */
+export const typesAfterIlaCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, TYPE_AFTER_ILA_COUNT_FORMS_AR)}`;
