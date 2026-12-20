@@ -6675,3 +6675,14 @@ v31568/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1569; manifest 426 files digest 5f17026f,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1570 goal grant silver name: the per-citizen goal grant toast
+named the raw silver count («+4500 فضة لكل مواطن» for the
+monthly 45 gold/citizen reward), hiding the gold part. Toast now
+names gold and silver through formatSilverAr; under-gold daily
+grant unchanged. Guard v31570 2 defect FAIL before (plus
+version/list), 9/9 green after incl. 60 ticks;
+v31569/v3276/honest-text/advisor-daily/v3238 green; build green
+boot stamp V3.1570; manifest 426 files digest efa28b6c,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

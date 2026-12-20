@@ -3240,7 +3240,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           ...(paidFlatGold > 0
             ? [createToast(`منحة من اللعبة: +${paidFlatGold} ذهب لخزينة المملكة، من غير خصم منها`, 'info')] : []),
           ...(paidPerCitizenSilver > 0
-            ? [createToast(`منحة من اللعبة للمواطنين: +${paidPerCitizenSilver} فضة لكل مواطن،\nمن غير خصم من الخزينة`, 'info')] : []),
+            ? [createToast(`منحة من اللعبة للمواطنين: +${formatSilverAr(paidPerCitizenSilver)} لكل مواطن،\nمن غير خصم من الخزينة`, 'info')] : []),
           ...(goalXp > 0 ? [createToast(xpGranted && xpGranted.levelsGained > 0
             ? `+${goalXp} خبرة من أهدافك — فتح المستوى ${xpGranted.pg.level}`
             : `+${goalXp} خبرة من أهدافك نحو المستوى ${(xpGranted?.pg.level ?? 1) + 1}`, 'success')] : []),
