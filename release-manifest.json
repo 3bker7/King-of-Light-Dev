@@ -1,6 +1,6 @@
 {
- "version": "V3.1503",
- "digest": "af50f58579765d3aade3c6f508d73ea61d0e3ac2e85bde6427eb43937723b9af",
+ "version": "V3.1504",
+ "digest": "6c8027c140655c08db80625218bffce2338cfa6001edecb17316dec6bfec1d91",
  "files": [
   {
    "path": "index.html",
@@ -864,7 +864,7 @@
   },
   {
    "path": "src/game/defection.ts",
-   "sha256": "db979e9387329d961fecc6d66cd226aae4026552cd57e2642d0dc1096a672bb0"
+   "sha256": "df489dd538c27840c9425838038d973d03da577ee416e6466d1e17ac5c5d7560"
   },
   {
    "path": "src/game/devNews.ts",
@@ -988,7 +988,7 @@
   },
   {
    "path": "src/game/integrationAudit.ts",
-   "sha256": "e5a9a5b545df290fd5008b7b2e5d3aff8c4feda96292b98a55f715ae3f62a698"
+   "sha256": "b032f2c8131457bd5ea90b8a6bbb95095051d1c1b1abfedec936c10e0bc2d8ff"
   },
   {
    "path": "src/game/inventoryAuthority.ts",
@@ -1144,7 +1144,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "0d0bf9cc008236935c2822b2d7f527bcf8452535b66c63baa57a18b325027a80"
+   "sha256": "d3ad6ac59a88086ff14d05f752e02b1d5b170ea3e453a05006595611e0c8341d"
   },
   {
    "path": "src/game/mood.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e3e519cb0fb3c489dd55af25f9fa78ef67517cf361602bc58d338ccb713425ad"
+   "sha256": "d07f63f07417c393868a06c789d478ba11de7e68100e650897285e0fc67485eb"
   },
   {
    "path": "src/game/visas.ts",

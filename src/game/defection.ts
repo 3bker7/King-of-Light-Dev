@@ -28,6 +28,7 @@ import { ADULT_AGE_YEARS, ageYears } from './citizens';
 import { citizenHousingLabelAr } from './houses';
 import { meanNeedHistory7 } from './needs';
 import { workingCitizenIds } from './workerCounts';
+import { formatSilverAr } from './silver';
 import type { BriefLine, Citizen, Cube, TaxPolicy } from './types';
 
 export type DefectionStage = 0 | 1 | 2 | 3 | 4;
@@ -171,6 +172,8 @@ export interface DefectionContext {
   reputation: number;
   taxPolicy: TaxPolicy;
   arrears: number;
+  /** V3.1504: silver remainder (0-99) of the exact arrears pool. */
+  arrearsSilver?: number;
   /**
    * V3.612: live cubes so loyalty reads standing workplaces only.
    * A worker seated in a degraded stopped building (or a
@@ -308,9 +311,12 @@ export function assessHousehold(
   const employedShare = adults.length
     ? adults.filter((c) => isWorker(c)).length / adults.length
     : 0;
-  if (ctx.arrears > 0 && employedShare > 0) {
+  const arrearsSilverTotal =
+    Math.max(0, Math.floor(ctx.arrears)) * 100 +
+    Math.min(99, Math.max(0, Math.floor(ctx.arrearsSilver ?? 0)));
+  if (arrearsSilverTotal > 0 && employedShare > 0) {
     score -= 8 * employedShare;
-    reasons.push({ weight: 9, textAr: `متأخرات رواتب الملك المجمعة (${Math.round(ctx.arrears)} ذهب) تمسّ عمال الأسرة` });
+    reasons.push({ weight: 9, textAr: `متأخرات رواتب الملك المجمعة (${formatSilverAr(arrearsSilverTotal)}) تمسّ عمال الأسرة` });
   }
   // a tax take / grant weighs by the household's own means.
   const meansFactor = wealthPerMember < 50 ? 1 : wealthPerMember < 200 ? 0.65 : 0.4;

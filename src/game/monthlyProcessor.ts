@@ -807,6 +807,7 @@ export function runMonthlyProcessor(
     reputation: input.reputation ?? 55,
     taxPolicy,
     arrears: Math.max(0, Math.floor(input.arrears)),
+    arrearsSilver: Math.min(99, Math.max(0, Math.floor(input.salarySystem?.unpaidSilver ?? 0))),
     cubes, // V3.612 standing workplaces only
   };
   const defectionShield = input.absenceShield === true;
@@ -2871,7 +2872,7 @@ export function runMonthlyProcessor(
   const defectionMonth = runDefectionMonth(
     defectionBook,
     citizens,
-    { ...defectionCtx, satisfaction: observedSatisfaction, arrears: nextArrears, cubes },
+    { ...defectionCtx, satisfaction: observedSatisfaction, arrears: nextArrears, arrearsSilver: wageRes.arrears.silver, cubes },
     defectionShield
   );
   defectionBook = defectionMonth.book;

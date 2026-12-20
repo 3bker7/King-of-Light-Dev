@@ -5870,3 +5870,15 @@ v31502/honest-text/advisor-daily/v31297/v31379 green; build green
 boot stamp V3.1503; manifest 426 files digest af50f585, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1504 defection arrears silver: household loyalty read wage
+arrears as whole gold only, so silver-only arrears (99 silver)
+never touched a working family's score or reasons and mixed
+arrears hid the silver. Defection context now carries the exact
+pool remainder; early-exit, month-step and audit callers thread
+it, reason names gold and silver. Guard v31504 5 defect FAIL
+before (plus version/list), 11/11 after incl. 60 ticks;
+v31503/honest-text/advisor-daily green (11/11 files); build green
+boot stamp V3.1504; manifest 426 files digest 6c8027c1, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
