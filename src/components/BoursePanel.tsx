@@ -38,7 +38,7 @@ import {
   bourseSellBatchLimitLineAr,
   boursePriceDealSourceView,
 } from '../game/bourseView';
-import { formatGoldAmountAr } from '../game/silver';
+import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { neighbourKingdomLineAr } from '../game/worldDemand';
 
 interface BoursePanelProps {
@@ -521,11 +521,11 @@ export function BoursePanel({
                   <div className="text-xs text-[#6F5C43]">
                     {STRINGS.bourse.buyPrice}{' '}
                     <span className="font-extrabold text-[#8A5F12] tabular-nums-latin">
-                      {buyPrice}
+                      {formatSilverAr(buyPrice)}
                     </span>{' '}
                     · {STRINGS.bourse.sellPrice}{' '}
                     <span className="font-extrabold text-[#14524A] tabular-nums-latin">
-                      {sellPrice}
+                      {formatSilverAr(sellPrice)}
                     </span>
                   </div>
                 </div>

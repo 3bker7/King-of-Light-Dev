@@ -7264,3 +7264,16 @@ One-minute simulation sound (94,324 ticks, satisfaction 91,
 finite gold 1573). Build green boot stamp V3.1613; manifest
 426 files digest fbea74d9, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1614 bourse buy/sell price silver: the bourse card named
+buy/sell unit prices as raw silver («شراء (فضة) 220 · بيع
+(فضة) 154» for jewelry, base 220 silver), hiding the gold
+part, while every other bourse price face names gold/silver
+since V3.1576. Labels are now plain «شراء»/«بيع» and both
+prices name gold/silver via formatSilverAr; half silver
+preserved, under-gold stays silver. Guard v31614 3 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31613/honest-text/advisor-daily green (11/11 files). Build
+green boot stamp V3.1614; manifest 426 files, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.
