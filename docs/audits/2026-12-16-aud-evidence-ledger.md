@@ -5068,3 +5068,18 @@ v31418/honest-text/advisor-daily green (17/17 files);
 manifest 426 files digest 3c14b132, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1444 tutorial replay waiting reset: picking a guide
+explanation over a step left waiting for real practice swapped
+the displayed step in the same overlay without closing, so
+waiting=true was inherited — a replay whose practice was
+already done auto-claimed its gift with no press (reward by
+press only) and its text stayed hidden in the compact hint
+bar. Switching the displayed step now resets waiting and
+skip-all confirm; the new step waits for the player's press.
+Guard v31444 2 defect FAIL before (plus version/list), 10/10
+after incl. 60 ticks; v31443/v31440/v31433/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1444; manifest 426 files digest bdb70b4e, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

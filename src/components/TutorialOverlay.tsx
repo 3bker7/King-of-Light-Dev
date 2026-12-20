@@ -85,6 +85,13 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const close = () => {
     setWaiting(false); setConfirmSkipAll(false); onClose();
   };
+  useEffect(() => {
+    // V3.1444: switching the displayed step (guide replay over
+    // a waiting step, or back) resets waiting/confirm — the
+    // new step must not inherit waiting and auto-claim its
+    // gift with no press, nor hide its text in the hint bar.
+    setWaiting(false); setConfirmSkipAll(false);
+  }, [step?.id, replay]);
 
   // Glow ring follows the explained place (aria-label substring).
   useEffect(() => {
