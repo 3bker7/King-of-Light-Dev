@@ -324,3 +324,92 @@ export const DEATH_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «4 وفيات» / «11 وفاة» — death count. */
 export const deathsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DEATH_COUNT_FORMS_AR)}`;
+
+export const ESTATE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'تركة', two: 'تركتان', few: 'تركات', many: 'تركة',
+};
+
+/** «3 تركات» / «11 تركة» — settled-estate count. */
+export const estatesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ESTATE_COUNT_FORMS_AR)}`;
+
+export const NEW_GRAVE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قبر جديد', two: 'قبران جديدان',
+  few: 'قبور جديدة', many: 'قبرًا جديدًا',
+};
+
+/** «3 قبور جديدة» / «11 قبرًا جديدًا» — new-grave count. */
+export const newGravesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, NEW_GRAVE_COUNT_FORMS_AR)}`;
+
+export const NEW_INJURY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'إصابة جديدة', two: 'إصابتان جديدتان',
+  few: 'إصابات جديدة', many: 'إصابة جديدة',
+};
+
+/** «5 إصابات جديدة» / «11 إصابة جديدة» — new-case count. */
+export const newInjuriesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, NEW_INJURY_COUNT_FORMS_AR)}`;
+
+export const PATIENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مريض', two: 'مريضان', few: 'مرضى', many: 'مريضًا',
+};
+
+/** «4 مرضى» / «11 مريضًا» — patient count. */
+export const patientsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PATIENT_COUNT_FORMS_AR)}`;
+
+/** Recovered verb agreeing with its count: تعافى/تعافيا/تعافوا. */
+export const recoveredVerbAr = (n: number): string =>
+  n === 1 ? 'تعافى' : n === 2 ? 'تعافيا' : 'تعافوا';
+
+export const PLAIN_NEWBORN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مولود', two: 'مولودان', few: 'مواليد', many: 'مولودًا',
+};
+
+/** «3 مواليد» / «11 مولودًا» — newborn count, no adjective. */
+export const plainNewbornsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PLAIN_NEWBORN_COUNT_FORMS_AR)}`;
+
+export const MARRIAGE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'زواج', two: 'زواجان', few: 'زيجات', many: 'زواجًا',
+};
+
+/** «3 زيجات» / «11 زواجًا» — marriage count. */
+export const marriagesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MARRIAGE_COUNT_FORMS_AR)}`;
+
+export const FAMILY_HOUSED_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أسرة سكنت', two: 'أسرتان سكنتا',
+  few: 'أسر سكنت', many: 'أسرة سكنت',
+};
+
+/** «3 أسر سكنت» / «11 أسرة سكنت» — housed-family count. */
+export const familiesHousedCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, FAMILY_HOUSED_COUNT_FORMS_AR)}`;
+
+export const GROUPED_EVENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حدث مجمع', two: 'حدثان مجمعان',
+  few: 'أحداث مجمعة', many: 'حدثًا مجمعًا',
+};
+
+/** «3 أحداث مجمعة» / «11 حدثًا مجمعًا» — grouped-event count. */
+export const groupedEventsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, GROUPED_EVENT_COUNT_FORMS_AR)}`;
+
+export const EVENT_KIND_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نوع', two: 'نوعين', few: 'أنواع', many: 'نوعًا',
+};
+
+/** «في 3 أنواع» / «في نوعين» — event-kind count after في. */
+export const eventKindsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, EVENT_KIND_COUNT_FORMS_AR)}`;
+
+export const OTHER_EVENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حدث آخر', two: 'حدثان آخران',
+  few: 'أحداث أخرى', many: 'حدثًا آخر',
+};
+
+/** «3 أحداث أخرى» / «11 حدثًا آخر» — remaining-event count. */
+export const otherEventsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OTHER_EVENT_COUNT_FORMS_AR)}`;

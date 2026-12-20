@@ -6,6 +6,21 @@ import {
   formatAwayEmigrationsLinesAr,
 } from '../game/mortality';
 import { awaySummaryView } from '../game/absenceView';
+import {
+  dealsCountAr,
+  deceasedCountAr,
+  estatesCountAr,
+  eventKindsCountAr,
+  familiesHousedCountAr,
+  groupedEventsCountAr,
+  marriagesCountAr,
+  newGravesCountAr,
+  newInjuriesCountAr,
+  otherEventsCountAr,
+  patientsCountAr,
+  plainNewbornsCountAr,
+  recoveredVerbAr,
+} from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import type { AwayReportData } from '../game/types';
 import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
@@ -185,16 +200,16 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[#F3ECE0] border border-[#C5B8A2] font-bold text-[#3F352A] leading-relaxed">
               <ScrollText className="w-4 h-4 text-[#6B5B47] shrink-0 mt-0.5" />
               <span className="tabular-nums-latin">
-                سُوّيت {report.inheritance.settled} تركة أثناء غيابك:{' '}
+                سُوّيت {estatesCountAr(report.inheritance.settled)} أثناء غيابك:{' '}
                 {formatSilverAr(report.inheritance.toHeirsSilver ?? report.inheritance.toHeirs * 100)} للورثة والأمانات
                 {(report.inheritance.toPalaceSilver ?? report.inheritance.toPalace * 100) > 0
                   ? ` · ${formatSilverAr(report.inheritance.toPalaceSilver ?? report.inheritance.toPalace * 100)} لقصر الشعب (بلا وارث)`
                   : ''}
                 {report.inheritance.newGraves > 0
-                  ? ` · ${report.inheritance.newGraves} قبر جديد`
+                  ? ` · ${newGravesCountAr(report.inheritance.newGraves)}`
                   : ''}
                 {report.inheritance.unburied > 0
-                  ? ` · ${report.inheritance.unburied} بانتظار قطعة مقبرة`
+                  ? ` · ${deceasedCountAr(report.inheritance.unburied)} بانتظار قطعة مقبرة`
                   : ''}
               </span>
             </div>
@@ -211,16 +226,16 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                     glued they reached ~20 words, past احمد's law. */}
                 <span className="tabular-nums-latin">
                   <span className="block">الصحة أثناء غيابك:</span>
-                  <span className="block">{report.health.newCases} إصابة جديدة</span>
-                  <span className="block">{report.health.recovered} تعافوا</span>
+                  <span className="block">{newInjuriesCountAr(report.health.newCases)}</span>
+                  <span className="block">{report.health.recovered} {recoveredVerbAr(report.health.recovered)}</span>
                   {report.health.treated > 0 && (
-                    <span className="block">عالجت العيادات {report.health.treated} مريض</span>
+                    <span className="block">عالجت العيادات {patientsCountAr(report.health.treated)}</span>
                   )}
                   {report.health.deaths > 0 && (
                     <span className="block">توفي {report.health.deaths} بمرض</span>
                   )}
                   {report.health.sickNow > 0 && (
-                    <span className="block">ما زال {report.health.sickNow} مرضى الآن</span>
+                    <span className="block">ما زال {patientsCountAr(report.health.sickNow)} الآن</span>
                   )}
                 </span>
               </div>
@@ -250,8 +265,9 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] font-bold text-[#2B2118]">
               <ScrollText className="w-4 h-4 text-[#14524A] shrink-0" />
               <span className="tabular-nums-latin">
-                أثناء غيابك: {report.births ?? 0} مولود، {report.marriages ?? 0}{' '}
-                زواج، {report.housingGranted ?? 0} أسرة سكنت
+                أثناء غيابك: {plainNewbornsCountAr(report.births ?? 0)}،{' '}
+                {marriagesCountAr(report.marriages ?? 0)}،{' '}
+                {familiesHousedCountAr(report.housingGranted ?? 0)}
               </span>
             </div>
           )}
@@ -296,7 +312,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] font-bold text-[#2B2118]">
               <TrendingUp className="w-4 h-4 text-[#C9962E] shrink-0" />
               <span className="tabular-nums-latin">
-                صفقات بنك الشعب أثناء غيابك: {report.bankTradesCount} صفقة
+                صفقات بنك الشعب أثناء غيابك: {dealsCountAr(report.bankTradesCount ?? 0)}
               </span>
             </div>
           )}
@@ -309,9 +325,9 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 <span>أحداث الولايات أثناء غيابك</span>
               </div>
               <div className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
-                {report.provinceEvents.length} حدثاً مجمعاً
+                {groupedEventsCountAr(report.provinceEvents.length)}
                 {provinceGroups.size > 0
-                  ? ` في ${provinceGroups.size} أنواع`
+                  ? ` في ${eventKindsCountAr(provinceGroups.size)}`
                   : ''}
               </div>
               <ul className="space-y-1 max-h-28 overflow-y-auto pr-0.5">
@@ -328,7 +344,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 ))}
                 {report.provinceEvents.length > 8 && (
                   <li className="text-xs font-bold text-[#7A674D] tabular-nums-latin">
-                    و{report.provinceEvents.length - 8} أحداث أخرى في السجل
+                    و{otherEventsCountAr(report.provinceEvents.length - 8)} في السجل
                   </li>
                 )}
               </ul>

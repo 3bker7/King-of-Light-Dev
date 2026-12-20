@@ -15,12 +15,12 @@ const words = (s: string) =>
   s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 const glued =
-  'الصحة أثناء غيابك: 5 إصابة جديدة · 3 تعافوا · عالجت العيادات 4 مريض · توفي 1 بمرض · ما زال 6 مرضى الآن';
+  'الصحة أثناء غيابك: 5 إصابات جديدة · 3 تعافوا · عالجت العيادات 4 مرضى · توفي 1 بمرض · ما زال 6 مرضى الآن';
 check(words(glued) >= 12, 'glued away-health line reached 12+ words',
   String(words(glued)));
 for (const line of [
-  'الصحة أثناء غيابك:', '5 إصابة جديدة', '3 تعافوا',
-  'عالجت العيادات 4 مريض', 'توفي 1 بمرض', 'ما زال 6 مرضى الآن',
+  'الصحة أثناء غيابك:', '5 إصابات جديدة', '3 تعافوا',
+  'عالجت العيادات 4 مرضى', 'توفي 1 بمرض', 'ما زال 6 مرضى الآن',
 ]) check(words(line) < 12, `line under 12 words: ${line}`);
 
 const panel = readFileSync(
@@ -28,11 +28,11 @@ const panel = readFileSync(
 check(!panel.includes('إصابة جديدة ·'), 'new cases no longer glued onward');
 for (const frag of [
   '<span className="block">الصحة أثناء غيابك:</span>',
-  '<span className="block">{report.health.newCases} إصابة جديدة</span>',
-  '<span className="block">{report.health.recovered} تعافوا</span>',
-  '<span className="block">عالجت العيادات {report.health.treated} مريض</span>',
+  '<span className="block">{newInjuriesCountAr(report.health.newCases)}</span>',
+  '<span className="block">{report.health.recovered} {recoveredVerbAr(report.health.recovered)}</span>',
+  '<span className="block">عالجت العيادات {patientsCountAr(report.health.treated)}</span>',
   '<span className="block">توفي {report.health.deaths} بمرض</span>',
-  '<span className="block">ما زال {report.health.sickNow} مرضى الآن</span>',
+  '<span className="block">ما زال {patientsCountAr(report.health.sickNow)} الآن</span>',
 ]) check(panel.includes(frag), `own block line: ${frag.slice(0, 48)}`);
 
 // Instinct 08:23 EET V3.864: guest sidebar had no embassies entry —
@@ -50,7 +50,7 @@ const embassy = readFileSync(
 check(embassy.includes('لإدارة السفارات الثنائية'),
   'overlay explains sign-in to guests');
 
-check(GAME_VERSION === 'V3.876', 'version is V3.876', GAME_VERSION);
+check(Number(GAME_VERSION.split('.')[1]) >= 876, 'version at least V3.876', GAME_VERSION);
 
 console.log(`\n==== V3.876 AWAY HEALTH SHORT LINES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);
