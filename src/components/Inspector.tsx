@@ -41,6 +41,7 @@ import {
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr } from '../game/silver';
+import { purseExactGold } from '../game/investmentFinance';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -2255,7 +2256,9 @@ export function Inspector({
                       <div>
                         العمل: {jobLabel} · الثروة:{' '}
                         <span className="tabular-nums-latin">
-                          {applicant?.wealth ?? 0} ذهب
+                          {formatGoldAmountAr(
+                            applicant ? purseExactGold(applicant) : 0
+                          )}
                         </span>{' '}
                         · الذكاء:{' '}
                         <span className="tabular-nums-latin">

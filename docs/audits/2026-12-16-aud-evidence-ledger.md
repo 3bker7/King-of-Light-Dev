@@ -7162,3 +7162,21 @@ simulation sound (94,168 ticks, finite gold). Build green
 boot stamp V3.1607; manifest 426 files digest ef85b180,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1608 inspector applicant purse silver (renumbered merge of
+the parallel local Inspector slice that carried V3.1607, landed
+on top of the V3.1607 newsletter head): the Inspector
+land-request card named the applicant's wealth in whole gold
+only («الثروة: 19 ذهب»), hiding his real wageSilver purse
+(19 gold + 99.5 silver) on the line the king judges the
+request by, while the advisor twin face already named the
+exact purse since V3.1604. The line now names gold/silver via
+purseExactGold (half-silver steps, forged clamped at 99.5,
+NaN zero); silver-only stays silver, never «0 ذهب».
+Guard v31608 2 defect FAIL before (plus version/list), 13/13
+green after incl. 60 ticks; honest-text 36/36 and
+v31607/v31606/v31604 green. One-minute simulation sound
+(88,764 ticks, finite gold). Build green boot stamp V3.1608;
+manifest 426 files digest b5824570, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
