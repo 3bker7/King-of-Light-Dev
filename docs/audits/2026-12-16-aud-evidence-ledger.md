@@ -9532,3 +9532,18 @@ base. One-minute simulation sound (95,366 ticks, gold 1286,
 population 13). Build green boot stamp V3.1769; manifest
 427 files digest 0cdfa0ce, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1770 trade quantity unit: market reserve/purchase/return
+toasts, alert instant-buy hint and partial-acceptance sale
+named the resource without its unit («استرداد 5 قمح»,
+«تم شراء 2 خبز»); now unitsObjectCountAr/unitsCountAr by
+position («2 وحدتين», «3 وحدات», «11 وحدة»), accept reason
+reflowed so every line stays under 12 words. Guard v31770
+fail-before (18 defect fails + version/list) then green
+21/21 incl. 60 ticks; v31769, honest-text, advisor-daily,
+market-receipts, capacity-ledger, v31558, v31588 green
+(8/9 files); storage-distribution 1 fail identical on
+V3.1769 base. One-minute simulation sound (91,643 ticks,
+gold 1290, population 13). Build green boot stamp V3.1770;
+manifest 427 files digest fbbc40f3, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

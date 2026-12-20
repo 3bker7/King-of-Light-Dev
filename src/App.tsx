@@ -58,7 +58,7 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
-import { travelersCountAr, unitsCountAr } from './game/countNounAr';
+import { travelersCountAr, unitsCountAr, unitsObjectCountAr } from './game/countNounAr';
 import { referralGrantGold } from './game/referral';
 import {
   captureReferralRefFromUrl,
@@ -2027,7 +2027,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             resource: item.resource,
             qty: item.qty,
             receiptId: item.receiptId,
-            toastMessage: `استرداد ${item.qty} ${STRINGS.resources[item.resource]} بعد انتهاء العرض`,
+            toastMessage: `استرداد ${unitsObjectCountAr(item.qty)} ${STRINGS.resources[item.resource]} بعد انتهاء العرض`,
           });
           awayWorldLines.push(
             `عادت ${unitsCountAr(item.qty)} ${STRINGS.resources[item.resource]} من عرض منتهي في السوق العالمي`
@@ -2315,7 +2315,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             resource: item.resource,
             qty: item.qty,
             receiptId: item.receiptId,
-            toastMessage: `عادت ${item.qty} ${STRINGS.resources[item.resource]} بعد انتهاء مدة العرض`,
+            toastMessage: `عادت ${unitsCountAr(item.qty)} ${STRINGS.resources[item.resource]} بعد انتهاء مدة العرض`,
           });
         }
       }
@@ -4311,7 +4311,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             resource: res.resource,
             qty: res.returnedQty,
             receiptId: res.withdrawReceiptId ?? res.receiptId,
-            toastMessage: `تم إلغاء العرض واسترداد ${res.returnedQty} ${STRINGS.resources[res.resource]}`,
+            toastMessage: `تم إلغاء العرض واسترداد ${unitsObjectCountAr(res.returnedQty)} ${STRINGS.resources[res.resource]}`,
           });
         }
         clearPendingMarketKey(worldUser.uid, `cancel:${listingId}`);

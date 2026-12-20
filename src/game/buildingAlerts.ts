@@ -25,7 +25,7 @@ import { STRINGS } from './strings';
 import { computeEmploymentCounts } from './workerCounts';
 import {
   alertsCountAr, alliesCountAr, plotsCountAr,
-  timesCountAr, unitsCountAr, workersCountAr,
+  timesCountAr, unitsCountAr, unitsObjectCountAr, workersCountAr,
 } from './countNounAr';
 import type {
   Citizen,
@@ -207,7 +207,7 @@ export function alertRoutes(
         { id: 'build', labelAr: `جهّز بناء مصدر ${resAr}`, hintAr: 'يجهز المنتج بقائمة البناء، مش بيبنيه فورًا', resource: res },
         bourseLocked
           ? { id: 'bourse', labelAr: 'شراء من البورصة — مقفول', hintAr: `${bourseLockReasonAr}\nفالشراء الفوري مش متاح لسه؛\nابنِ المصدر أو انشر طلب شراء`, lockedReasonAr: bourseLockReasonAr }
-          : { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} فورًا للمخزن المركزي بسعر البورصة،\nولسه وصوله للمبنى على النقل أو المحل`, resource: res, quantity: qty },
+          : { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${unitsObjectCountAr(qty)} ${resAr} فورًا للمخزن المركزي بسعر البورصة،\nولسه وصوله للمبنى على النقل أو المحل`, resource: res, quantity: qty },
         { id: 'request', labelAr: 'نشر طلب شراء', hintAr: 'ضمان محجوز، بلا تاريخ تسليم مضمون', resource: res, quantity: qty },
       ];
       return [

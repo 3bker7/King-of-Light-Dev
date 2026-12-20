@@ -41,6 +41,7 @@
  * reason (the same law the central store already lived by).
  */
 import { brokerQuote, applyInstantTrades, createReceipt, type LivePressure, type TradeReceipt } from './liveBourse';
+import { unitsCountAr, unitsObjectCountAr } from './countNounAr';
 import { formatSilverAr } from './silver';
 import type {
   BuildingStore, ChainResourceKey, Cube, PriceMap, PurchaseOwner,
@@ -338,7 +339,7 @@ export function acceptDecision(args: {
   const roomAr = `${signedCapacityAr(remaining)} (يسع ${Math.max(0, byWeight)} بالوزن و${Math.max(0, byVolume)} بالحجم)`;
   const reasonAr = qtyAllowed === 0
     ? `${args.facilityAr} ممتلئ: سعته ${capKg} كجم/${capL} لتر، ${roomAr}\n— لا مكان لـ${phys.nameAr} (القيد ${bindingAr})`
-    : `${args.facilityAr} يقبل ${qtyAllowed} فقط من ${phys.nameAr} (قبول جزئي،\nيُدفع ثمن المقبول فقط): سعته ${capKg} كجم/${capL}\nلتر، ${roomAr} والقيد ${bindingAr} — الباقي ينتظر أو\nيذهب لمحل/مخزن آخر لنفس المالك`;
+    : `${args.facilityAr} يقبل ${unitsObjectCountAr(qtyAllowed)} فقط من ${phys.nameAr}\n(قبول جزئي، يُدفع ثمن المقبول فقط): سعته ${capKg} كجم/${capL}\nلتر، ${signedCapacityAr(remaining)}\n(يسع ${Math.max(0, byWeight)} بالوزن و${Math.max(0, byVolume)} بالحجم) والقيد ${bindingAr} — الباقي ينتظر أو\nيذهب لمحل/مخزن آخر لنفس المالك`;
   return { ok: false, qtyAllowed, binding, remaining, reasonAr };
 }
 
@@ -861,7 +862,7 @@ export function executeCrossOwnerStorageSale(args: {
   return {
     ok: true,
     reasonAr: partial
-      ? `قبول جزئي: بيع ${qty} من ${qtyRequested} ${GOOD_PHYSICAL[args.good].nameAr} ودُفع\nثمن المقبول فقط — ${accept.reasonAr}`
+      ? `قبول جزئي: بيع ${unitsObjectCountAr(qty)} من ${unitsCountAr(qtyRequested)} ${GOOD_PHYSICAL[args.good].nameAr} ودُفع\nثمن المقبول فقط.\n${accept.reasonAr}`
       : 'صفقة بورصة حقيقية بين مالكين بإيصال متسلسل —\nالسعر تحرك في نفس الثانية',
     totalSilver, unitSilver, qtyRequested, qtyAccepted: qty, partial,
     sellerStock, buyerStock, receipt, instant,

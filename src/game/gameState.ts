@@ -1,5 +1,5 @@
 import { tutorialStepById } from './tutorial';
-import { citizensHiredCountAr, familiesHousedCountAr, monthsCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, workersPaidCountAr } from './countNounAr';
+import { citizensHiredCountAr, familiesHousedCountAr, monthsCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, unitsObjectCountAr, workersPaidCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -7483,7 +7483,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         appliedMarketReceiptIds: withMarketReceiptApplied(state, action.receiptId),
         toasts: appendToasts(state.toasts, [
           createToast(
-            `تم عرض ${deducted} ${STRINGS.resources[action.resource]} في السوق العالمي`,
+            `تم عرض ${unitsObjectCountAr(deducted)} ${STRINGS.resources[action.resource]} في السوق العالمي`,
             'success'
           ),
         ]),
@@ -7580,7 +7580,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         appliedMarketReceiptIds: withMarketReceiptApplied(state, action.receiptId),
         toasts: appendToasts(state.toasts, [
           createToast(
-            `تم شراء ${qty} ${STRINGS.resources[action.resource]} مقابل ${formatSilverAr(costSilver)}`,
+            `تم شراء ${unitsObjectCountAr(qty)} ${STRINGS.resources[action.resource]} مقابل ${formatSilverAr(costSilver)}`,
             'success'
           ),
         ]),

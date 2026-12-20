@@ -1,6 +1,6 @@
 {
- "version": "V3.1769",
- "digest": "0cdfa0ce5eb26082f9bd285b61c287a3fd9b29cce484867a3ddad4c57656f433",
+ "version": "V3.1770",
+ "digest": "fbbc40f3817f2bb4b77274778ceea93cc7c12a9072996df036851c3aa4d7e210",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "27eeefa4d90e7e150dda385e20df5064b10ca5a1a2bbcd447c4fd81b951bec6d"
+   "sha256": "b21d42df9acf890cb7bd5f3965e0f3ebc30f986197967bdfb0929fb5db525c6d"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -764,7 +764,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "ff1ebae7c8311fcd858589838f44039b747503ac5ef93d8edb4b920bdf808ea4"
+   "sha256": "df5d6f419f9162bf7676641b4150b8d29cfef9c6b2fa0a28d26e835746a17518"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -924,7 +924,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "7890ae4889a0f04f4ff76db53138c4203e603101e85e511b4ba5192f2a5cd356"
+   "sha256": "9b5805d529c39ce46fcb53600dd907ac428e0fd9dd2f0c353ce1af863f4a37fa"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/storageDistribution.ts",
-   "sha256": "65543fe21a1ef4488d836a0934ca91ac5b159e81f9b0007b9fbba594389fc197"
+   "sha256": "df9865c946d2969626fdeb3af17214b62737d35044d5afdbf9eb81806448cccd"
   },
   {
    "path": "src/game/strings.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a2b60b548796523019d5cc162cabcdd79a7bc8ac105283c115cf3a959f535352"
+   "sha256": "6177640bf4e8d69a4b1c3262621e7502ff219302381a58e2af23cf38bb9dfc4f"
   },
   {
    "path": "src/game/visas.ts",
