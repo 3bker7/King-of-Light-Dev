@@ -6792,3 +6792,15 @@ green after incl. 60 ticks; v31578/honest-text/advisor-daily green
 (11/11 files); build green boot stamp V3.1579; manifest 426 files
 digest bdece2fa, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1580 share offer toast silver name: share-offer toast lines named
+the offer price as a raw silver count («بـ250 فضة») although a
+land-share price routinely passes one gold, hiding the gold part,
+while the shares panel and sale ledger already name gold and silver.
+Toast price now names gold and silver through formatSilverAr;
+under-gold unchanged. Guard v31580 2 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31579/honest-text/
+advisor-daily green (11/11 files); build green boot stamp V3.1580;
+manifest 426 files digest bbabe10a, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No Firebase/public.
+AUD 0/24.

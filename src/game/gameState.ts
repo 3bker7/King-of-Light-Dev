@@ -6443,7 +6443,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return [
           `نصيب ${offer.num}/${offer.den}`,
           ...(cube ? [`في أرض (${cube.row + 1}،${cube.col + 1})`] : []),
-          `بـ${offer.priceSilver} فضة`,
+          `بـ${formatSilverAr(offer.priceSilver)}`,
         ].join('\n');
       };
       const standingOffer = action.type === 'CREATE_SHARE_OFFER'
