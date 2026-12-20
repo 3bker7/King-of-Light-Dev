@@ -5520,3 +5520,18 @@ honest-text/advisor-daily green (12/12 files); build green boot
 stamp V3.1476; manifest 426 files digest adf630a4, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1477 market listing buy limit line: world-market listing
+buy buttons sat disabled with no explanation when the treasury
+limited — covering 1-9 units disabled شراء 10 silently (mirror
+of bourse +10 V3.1474), covering not even one unit disabled
+شراء 1 and الكل (0) with no shortfall line. The card now names
+the real affordable count or exact shortfall (allied rounding
+named from the real ten price), under 12 words; silent when ten
+is reachable, no ten button with one affordable, or embassy
+lock limits (its badge speaks). Guard v31477 2 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31476/v31475/v31474/honest-text/advisor-daily green (13/13
+files); build green boot stamp V3.1477; manifest 426 files
+digest 4b37b5b7, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

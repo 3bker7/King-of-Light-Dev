@@ -24,6 +24,7 @@ import {
   getDefaultListingForm,
   getListingPriceBoundsSilver,
   MARKET_RESERVATION_EXPLANATION_AR,
+  marketListingBuyLimitLineAr,
   parseListingQtyInput,
   validateListingForm,
 } from '../net/worldMarket';
@@ -468,6 +469,21 @@ export function MarketOverlay({
                             </button>
                           </div>
                         )}
+                        {isOnline && !isMine && (() => {
+                          const limitLine = marketListingBuyLimitLineAr(
+                            treasurySilverValue,
+                            oneSplit.buyerPaysSilver,
+                            listing.qty >= 10
+                              ? tenSplit.buyerPaysSilver
+                              : null,
+                            lockedByEmbassy
+                          );
+                          return limitLine ? (
+                            <p className="text-xs font-bold text-[#8E2A1F] text-center tabular-nums-latin">
+                              {limitLine}
+                            </p>
+                          ) : null;
+                        })()}
                       </div>
                     );
                   })}

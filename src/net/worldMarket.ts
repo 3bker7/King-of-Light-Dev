@@ -89,6 +89,41 @@ export function computeSaleSplit(
   };
 }
 
+// ── V3.1477 listing buy limit honesty ────────────────────────────
+// The listing buy row is شراء 1 / شراء 10 / الكل. When the
+// treasury is the limiter the disabled buttons said nothing:
+// covering only 1-9 units disables شراء 10 silently (mirror of
+// the bourse +10 defect V3.1474), and covering not even one unit
+// disables شراء 1 and الكل (0) with no shortfall line on the
+// card. Name the real affordable count / shortfall then; stay
+// silent when ten is reachable, when there is no ten button and
+// one unit is affordable, and when the embassy lock limits (its
+// «للحلفاء فقط» badge already speaks). Allied rounding can make
+// ten cost more than ten singles, so the ten shortfall is named
+// from the real ten price, never from the single-unit count.
+export function marketListingBuyLimitLineAr(
+  treasurySilver: number,
+  onePaysSilver: number,
+  tenPaysSilver: number | null,
+  lockedByEmbassy: boolean
+): string | null {
+  if (lockedByEmbassy) return null;
+  const treasury = Math.max(0, Math.floor(treasurySilver) || 0);
+  const one = Math.max(0, Math.floor(onePaysSilver) || 0);
+  if (one <= 0) return null;
+  if (treasury < one) {
+    return `ناقصك ${one - treasury} فضة عشان تشتري وحدة واحدة`;
+  }
+  if (tenPaysSilver === null) return null;
+  const ten = Math.max(0, Math.floor(tenPaysSilver) || 0);
+  if (treasury >= ten) return null;
+  const affordable = Math.floor(treasury / one);
+  if (affordable < 10) {
+    return `خزينتك تكفي ${affordable} وحدة بس دلوقتي`;
+  }
+  return `ناقصك ${ten - treasury} فضة عشان تشتري العشرة`;
+}
+
 export interface CitizenListingCandidate {
   id: string;
   sellerUid: string;
