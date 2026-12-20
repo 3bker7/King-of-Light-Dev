@@ -1666,6 +1666,9 @@ export interface DailyBriefing {
 export interface AdvisorDaySnapshot {
   day: number;
   gold: number;
+  /** Treasury silver remainder (0..99.5) at day start; absent on
+   *  pre-V3.1508 saves, whose silver baseline is unknown. */
+  treasurySilver?: number;
   population: number;
   /** Player-owned occupied building slots per theme (themeId + secondThemeId). */
   built: Partial<Record<ThemeId, number>>;

@@ -3424,11 +3424,24 @@ export function takeAdvisorDaySnapshot(
   day: number,
   gold: number,
   population: number,
-  cubes: Cube[]
+  cubes: Cube[],
+  treasurySilver?: number
 ): AdvisorDaySnapshot {
   return {
     day,
     gold: Math.max(0, Math.floor(gold)),
+    // V3.1508: keep the silver remainder so a silver-only treasury
+    // move still gets its daily line. Absent stays absent (old
+    // saves: silver baseline unknown, never invented).
+    ...(typeof treasurySilver === 'number' &&
+    Number.isFinite(treasurySilver)
+      ? {
+          treasurySilver: Math.min(
+            99.5,
+            Math.max(0, Math.round(treasurySilver * 2) / 2)
+          ),
+        }
+      : {}),
     population: Math.max(0, Math.floor(population)),
     built: countBuiltThemes(cubes),
   };
@@ -3709,13 +3722,30 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
         });
       }
     }
-    const goldDelta = Math.floor(input.gold) - snap.gold;
-    if (goldDelta !== 0) {
-      events.push({
-        severity: 'info',
-        textAr: `الخزينة: ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)} (${signed(goldDelta)} عن أمس)`,
-        action: { type: 'none' },
-      });
+    // V3.1508: exact silver delta when the snapshot carries the
+    // silver remainder — a silver-only move is a real treasury
+    // move and gets its line, named in gold and silver. Old
+    // snapshots without silver keep the whole-gold truth only.
+    if (typeof snap.treasurySilver === 'number') {
+      const nowSilver =
+        Math.floor(input.gold) * 100 + (input.treasurySilver ?? 0);
+      const deltaSilver = nowSilver - (snap.gold * 100 + snap.treasurySilver);
+      if (deltaSilver !== 0) {
+        events.push({
+          severity: 'info',
+          textAr: `الخزينة: ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)} (${formatAdvisorBriefGoldAr(deltaSilver / 100)} عن أمس)`,
+          action: { type: 'none' },
+        });
+      }
+    } else {
+      const goldDelta = Math.floor(input.gold) - snap.gold;
+      if (goldDelta !== 0) {
+        events.push({
+          severity: 'info',
+          textAr: `الخزينة: ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)} (${signed(goldDelta)} عن أمس)`,
+          action: { type: 'none' },
+        });
+      }
     }
     const popDelta = Math.floor(input.population) - snap.population;
     if (popDelta !== 0) {
@@ -4480,6 +4510,15 @@ export function sanitizeAdvisorDaySnapshotOnHydrate(
   return {
     day: Math.trunc(r.day),
     gold: Math.max(0, Math.floor(r.gold)),
+    ...(typeof r.treasurySilver === 'number' &&
+    Number.isFinite(r.treasurySilver)
+      ? {
+          treasurySilver: Math.min(
+            99.5,
+            Math.max(0, Math.round(r.treasurySilver * 2) / 2)
+          ),
+        }
+      : {}),
     population: Math.max(0, Math.floor(r.population)),
     built,
   };

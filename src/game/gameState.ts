@@ -3604,7 +3604,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           state.day,
           state.gold,
           state.population,
-          state.cubes
+          state.cubes,
+          state.treasurySilver
         );
       }
 
@@ -4554,7 +4555,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextDay,
           nextGold,
           nextPopulation,
-          nextCubes
+          nextCubes,
+          nextTreasurySilver
         );
         newToasts.push(
           createToast('وصل تقرير المستشار اليومي — افتح المستشار لقراءته', 'info')

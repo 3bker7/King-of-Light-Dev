@@ -5918,3 +5918,14 @@ gemini-priorities 12/14 identical to V3.1506 base; build green
 boot stamp V3.1507; manifest 426 files, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1508 treasury silver daily event: daily briefing treasury line
+read whole gold only, so a silver-only treasury move got no line
+and a mixed move hid its silver. Day snapshot now carries the
+silver remainder (callers pass the real purse, hydrate clamps,
+old snapshots keep whole-gold truth), delta named in gold and
+silver under 12 words. Guard v31508 10 defect FAIL before (plus
+version/list), 17/17 after incl. 60 ticks; v31507/advisor-daily/
+honest-text green (11/11 files); build green boot stamp V3.1508;
+manifest 426 files, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

@@ -1810,7 +1810,8 @@ export function simulateOfflineProgress(
             nextDay,
             cleanAmount(nextGold),
             nextPopulation,
-            nextCubes
+            nextCubes,
+            nextTreasurySilver
           ),
         }
       : {}),
