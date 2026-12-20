@@ -1,4 +1,5 @@
 import { borderDistance, isValidCampCube } from '../game/arrivalCamp';
+import { monthsCountAr } from '../game/countNounAr';
 import { findPalaceCube } from '../game/production';
 import { PROVINCE_COLORS } from '../game/provinces';
 import type { Cube, EmbassyPlotMarker } from '../game/types';
@@ -318,7 +319,7 @@ export function embassyAllianceView(
           : 'السفارة نشطة وميزة السوق شغالة.\nمقابل التخصيص والاستضافة لسه ما اتسددش؛\nيتسدد من خزينة الضيف آخر الشهر لما تكفي،\nوبعدها المضيف يحصّله.';
         if (agreement.feeArrearsMonths > 0) {
           const catchup = catchupDueGold(agreement);
-          return `${base}\nعليها متأخرات رسوم ${Math.floor(agreement.feeArrearsMonths)} شهر.\n${catchup !== null ? `المستحق في شهر الضيف ${catchup} ذهب.\nالمبلغ ده المتأخرات والشهر الحالي مع بعض.` : 'مبلغ المستحق هيتعرف\nلما رقم الغلاء يوصل.'}\nالمتأخرات مش بتتمسح بشهر واحد.`;
+          return `${base}\nعليها متأخرات رسوم ${monthsCountAr(Math.floor(agreement.feeArrearsMonths))}.\n${catchup !== null ? `المستحق في شهر الضيف ${catchup} ذهب.\nالمبلغ ده المتأخرات والشهر الحالي مع بعض.` : 'مبلغ المستحق هيتعرف\nلما رقم الغلاء يوصل.'}\nالمتأخرات مش بتتمسح بشهر واحد.`;
         }
         return base;
       }

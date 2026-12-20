@@ -9268,3 +9268,15 @@ to V3.1748 base. One-minute simulation sound
 green boot stamp V3.1749; manifest 427 files digest
 d8d739f8, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1750 embassy-arrears counted nouns: card and status
+faces printed a fixed counted noun («متأخرات الرسوم: 2
+شهر», «عليها متأخرات رسوم 3 شهر»); now monthsCountAr
+(«1 شهر», «2 شهران», «3 أشهر»). Guard v31750
+fail-before (4 defect fails + version/list) then green
+incl. 60 ticks; v31749, honest-text, advisor-daily,
+v3302 green (13/13). One-minute simulation sound
+(90,507 ticks, gold 1333, population 17). Build
+green boot stamp V3.1750; manifest 427 files digest
+a678208b, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

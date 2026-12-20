@@ -1,6 +1,6 @@
 {
- "version": "V3.1749",
- "digest": "d8d739f819befa5c8928d38e527865f6bc838794a70834aee3ec2fca53420a01",
+ "version": "V3.1750",
+ "digest": "a678208b0128ef597285cb871b5051433f63042c9ea4028188479f609a3d3bb8",
  "files": [
   {
    "path": "index.html",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "313381d10dc04c9c674f3cbd9f72c0c2bf9ab6bfe91d9bfd6ca5406dc3dac8ea"
+   "sha256": "cd80bbb2300a61a9e0f990b302abc60d0f7e9f451e79dc30e4e4e67d3dcabd51"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cfc4395c67d4ffe935e8759e5b4d47e76187abda2ec9530289a7c0ff4549cde6"
+   "sha256": "9405d3667d4b717f9eacd6677f62db79a70602c47bca8294d62fbfbae88cebf6"
   },
   {
    "path": "src/game/visas.ts",
@@ -1572,7 +1572,7 @@
   },
   {
    "path": "src/net/worldEmbassies.ts",
-   "sha256": "606a123bce0c3f1fb264bc9003af0faafdbf732d586a3777fd9ce0c3752f306a"
+   "sha256": "cef07e9a77742839a1c61700603d551341bf7947b25c38f4082911fdfa1f7f5b"
   },
   {
    "path": "src/net/worldMap.ts",

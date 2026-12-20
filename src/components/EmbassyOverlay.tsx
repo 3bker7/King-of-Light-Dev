@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { monthsCountAr } from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import type { EmbassyPlotMarker } from '../game/types';
 import {
@@ -364,7 +365,7 @@ export function EmbassyOverlay({
                         <div className="text-[#A83629] font-bold flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3 shrink-0" />
                           <span>
-                            متأخرات الرسوم: {ag.feeArrearsMonths} شهر (تنحلّ عند 3)
+                            متأخرات الرسوم: {monthsCountAr(ag.feeArrearsMonths)} (تنحلّ عند 3)
                           </span>
                         </div>
                       )}
