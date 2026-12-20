@@ -9701,3 +9701,15 @@ One-minute simulation sound (97,302 ticks, gold 1570,
 population 16). Build green boot stamp V3.1782; manifest
 427 files digest 887dc2f8, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1783 goal reward gold amount: weekly collect and monthly
+employment reward faces said «عملتان وذهب لكل مواطن» with no
+gold amount, while the engine pays exactly 1 gold per citizen
+and claim labels already say «+1 ذهب/مواطن». Now all three
+faces name «عملتان و1 ذهب/مواطن». Guard v31783 fail-before
+(4 defect fails + version/list) then green incl. 60 ticks;
+v31782, honest-text, advisor-daily green (12/12). v3167 and
+v3171 failures identical on V3.1782 base, not this slice.
+One-minute simulation sound (92,666 ticks, gold 1573,
+population 16). Build green boot stamp V3.1783; manifest
+427 files digest 41422df5, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
