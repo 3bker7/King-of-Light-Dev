@@ -5052,3 +5052,19 @@ v31441/v31440/v31430/honest-text/advisor-daily green (13/13
 files); build green boot stamp V3.1442; manifest 426 files
 digest bfc56c33, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1443 tutorial taught step no repeat: a main lesson taught
+early by a current obstacle (clinic obstacle teaches
+«صحة وتعليم وصلاة» just-in-time, gift claimed) repeated when
+the main sequence reached it, because main progress never
+moved. Resume/advance now skip a main step only when both
+seen and claimed; seen-unclaimed still teaches in main,
+claimed-unseen chapter restart still replays, full restart
+clears main seen while place lessons stay seen, and an
+all-taught remainder saves the end and closes. Guard v31443
+4 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31442/v31441/v31440/v31433/v31432/v31431/v31429/
+v31418/honest-text/advisor-daily green (17/17 files);
+manifest 426 files digest 3c14b132, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

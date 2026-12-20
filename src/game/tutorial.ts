@@ -284,6 +284,23 @@ export function tutorialAutoStepsOff(
  *  already taught just-in-time stay seen and never repeat. */
 export function restartTutorialProgress(
   progress: TutorialProgress | null): TutorialProgress {
+  // V3.1443: main lessons replay on restart, so their taught
+  // record clears; just-in-time place lessons stay seen (V3.1429).
+  const placeIds = new Set(TUTORIAL_STEPS
+    .filter((s) => s.trigger).map((s) => s.id));
   return { index: 0, skipped: false, autoOff: false,
-    seen: [...(progress?.seen ?? [])] };
+    seen: (progress?.seen ?? []).filter((id) => placeIds.has(id)) };
+}
+
+/** V3.1443: a main lesson taught early by a current obstacle
+ *  (shown just-in-time and claimed) never repeats when the main
+ *  sequence reaches it. Seen-but-unclaimed still teaches in
+ *  main; claimed-but-unseen (chapter restart) still replays. */
+export function tutorialResumeIndex(index: number,
+  seen: string[] = [], claimed: string[] = []): number {
+  let i = index;
+  while (i < TUTORIAL_MAIN_STEPS.length &&
+    seen.includes(TUTORIAL_MAIN_STEPS[i].id) &&
+    claimed.includes(TUTORIAL_MAIN_STEPS[i].id)) i++;
+  return i;
 }

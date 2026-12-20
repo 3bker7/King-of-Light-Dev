@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
-  tutorialSkipChapter,
+  tutorialSkipChapter, tutorialResumeIndex,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -69,8 +69,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
   /** V3.1424: claimed steps promise no gift again on replay. */
   claimedIds?: string[];
 }) {
-  const [index, setIndex] = useState(() =>
-    loadTutorialProgress()?.index ?? 0);
+  const [index, setIndex] = useState(() => {
+    const p = loadTutorialProgress();
+    // V3.1443: resume past main lessons already taught early.
+    return tutorialResumeIndex(p?.index ?? 0, p?.seen ?? [], claimedIds);
+  });
   const [waiting, setWaiting] = useState(false);
   const [confirmSkipAll, setConfirmSkipAll] = useState(false);
   const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -105,6 +108,19 @@ export function TutorialOverlay({ active, onClaim, onClose,
     return () => { if (timer.current) window.clearInterval(timer.current); };
   }, [active, step]);
 
+  // V3.1443: every remaining main lesson already taught early
+  // means the program is done — save the end and close instead
+  // of a blank card blocking just-in-time lessons.
+  useEffect(() => {
+    if (!active || jitStepId || index < TUTORIAL_MAIN_STEPS.length) return;
+    const p = loadTutorialProgress();
+    saveTutorialProgress({ index: TUTORIAL_MAIN_STEPS.length,
+      skipped: p?.skipped ?? false, autoOff: p?.autoOff,
+      seen: p?.seen ?? [] });
+    close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, jitStepId, index]);
+
   // V3.1416 real practice: building it while the step is open
   // finishes the step at once (immediate feedback + grant).
   const hasPractice = !!(step?.practiceTheme ||
@@ -117,11 +133,15 @@ export function TutorialOverlay({ active, onClaim, onClose,
     if (replay) { close(); return; }
     if (jitStepId) { markSeen(step.id); close(); return; }
     const adv = tutorialAdvance(index);
-    saveTutorialProgress({ index: adv.next, skipped: false, autoOff: false,
-      seen: loadTutorialProgress()?.seen ?? [] });
+    const seenNow = loadTutorialProgress()?.seen ?? [];
+    const landed = tutorialResumeIndex(adv.next, seenNow, claimedIds);
+    const pauseNow = adv.pause || (landed < TUTORIAL_MAIN_STEPS.length &&
+      TUTORIAL_MAIN_STEPS[landed].chapter !== step.chapter);
+    saveTutorialProgress({ index: landed, skipped: false, autoOff: false,
+      seen: seenNow });
     setWaiting(false);
-    if (adv.pause || adv.next >= TUTORIAL_MAIN_STEPS.length) close();
-    else setIndex(adv.next);
+    if (pauseNow || landed >= TUTORIAL_MAIN_STEPS.length) close();
+    else setIndex(landed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, builtNow, waiting, practiceFlags]);
 
@@ -136,10 +156,15 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const go = (next: number, skipped = false, pause = false,
     autoOff = false) => {
     setWaiting(false);
-    saveTutorialProgress({ index: next, skipped, autoOff,
-      seen: loadTutorialProgress()?.seen ?? [] });
-    if (pause || next >= TUTORIAL_MAIN_STEPS.length) { close(); return; }
-    setIndex(next);
+    const seenNow = loadTutorialProgress()?.seen ?? [];
+    // V3.1443: never land on a lesson already taught early;
+    // skipping past a chapter end still pauses (V3.1431).
+    const landed = tutorialResumeIndex(next, seenNow, claimedIds);
+    const pauseNow = pause || (landed < TUTORIAL_MAIN_STEPS.length &&
+      TUTORIAL_MAIN_STEPS[landed].chapter !== step.chapter);
+    saveTutorialProgress({ index: landed, skipped, autoOff, seen: seenNow });
+    if (pauseNow || landed >= TUTORIAL_MAIN_STEPS.length) { close(); return; }
+    setIndex(landed);
   };
   const understood = () => {
     // Practice steps finish by really building, not press alone:
@@ -166,7 +191,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
     const chapterStart = Math.max(0, TUTORIAL_MAIN_STEPS
       .findIndex((s) => s.chapter === step.chapter));
     saveTutorialProgress({ index: chapterStart, skipped: false, autoOff: false,
-      seen: loadTutorialProgress()?.seen ?? [] });
+      // V3.1443: replay must not be skipped as already taught.
+      seen: (loadTutorialProgress()?.seen ?? []).filter((id) =>
+        !TUTORIAL_MAIN_STEPS.some(
+          (s) => s.chapter === step.chapter && s.id === id)) });
     setWaiting(false); setConfirmSkipAll(false);
     setIndex(chapterStart);
   };
