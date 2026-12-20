@@ -7525,3 +7525,16 @@ advisor-daily green. One-minute simulation sound (89,329
 ticks, gold 1578, population 16). Build green boot stamp
 V3.1632; manifest 426 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1633 daily-bond grant currency named (2026-12-20)
+Daily-bond shared project «طلب مشاركة خزينة {grantAsk}» left
+the treasury share a bare number while buildingAlerts names
+the same grantAsk «ذهب». Whole gold now names ذهب under 12
+words; display only, no frozen-economy number changed. Guard
+v31633 3 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31632, honest-text, advisor-daily green;
+v3100 6/8 identical to V3.1632 base. One-minute simulation
+sound (93,000 ticks, gold 1573, population 16). Build green
+boot stamp V3.1633; manifest 426 files digest c52138b7,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

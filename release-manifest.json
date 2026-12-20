@@ -1,6 +1,6 @@
 {
- "version": "V3.1632",
- "digest": "710cfe2ff2b33028e655bb19d4c1b5d595d21d02251d5ea14296de2dfa522ecd",
+ "version": "V3.1633",
+ "digest": "c52138b7ce9ab2d5160497d7b3da9a3472d15525156299bec04a8f1b22ecad99",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/dailyBond.ts",
-   "sha256": "01a1ff2e500bd6ffa2f97315a0c91059f9c394145d8a8225c6adcad328037f2a"
+   "sha256": "8cc93b513602852d3cb7c132cd422afa42a20bdd8aac356629a14592f7ddcb52"
   },
   {
    "path": "src/game/dailyMatching.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a8f3099acfc795f475d0e35a8b98c56138fb34aecb1e4ff1d63ddb468b02b07c"
+   "sha256": "98c00ea23cfd969109c5cb6751ccb560691512548cf9cb32bd9d30a5c3713a10"
   },
   {
    "path": "src/game/visas.ts",

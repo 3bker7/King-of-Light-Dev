@@ -45,7 +45,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const filled = state.privateAds.length - vacant;
   const sharedProjectAr = req
     ? [
-        `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${themeNameAr(req.businessThemeId)}\nإجمالي ${req.planTotal ?? req.totalCost} ذهب، طلب مشاركة خزينة ${req.grantAsk ?? 0}`,
+        `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${themeNameAr(req.businessThemeId)}\nإجمالي ${req.planTotal ?? req.totalCost} ذهب، طلب مشاركة خزينة ${req.grantAsk ?? 0} ذهب`,
         `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ممتلئة ${filled} وشاغرة ${vacant} — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
       ]
     : due.length

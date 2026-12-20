@@ -773,6 +773,7 @@ export const CURATED = [
   'tests/v31630-market-claim-half-silver-test.ts',
   'tests/v31631-last-payroll-header-exact-test.ts',
   'tests/v31632-investment-plan-currency-test.ts',
+  'tests/v31633-daily-bond-grant-currency-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
