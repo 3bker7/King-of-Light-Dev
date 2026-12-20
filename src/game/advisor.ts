@@ -3898,7 +3898,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     for (const e of moves.slice(0, 2)) {
       events.push({
         severity: e.kind === 'scarcity' ? 'medium' : 'info',
-        textAr: `${e.textAr} — راجع البورصة`,
+        textAr: `${e.textAr}\n— راجع البورصة`,
         action: { type: 'open_bourse' },
       });
     }
@@ -4425,7 +4425,7 @@ export function deriveDailyBriefingFromRecords(input: {
   for (const e of moves.slice(0, 2)) {
     events.push({
       severity: e.kind === 'scarcity' ? 'medium' : 'info',
-      textAr: `${e.textAr} — راجع البورصة`,
+      textAr: `${e.textAr}\n— راجع البورصة`,
       action: { type: 'open_bourse' },
     });
   }

@@ -675,7 +675,7 @@ export function BoursePanel({
                     key={`ms-${entry.day}-${entry.kind}-${entry.resource ?? entry.cubeId ?? 'x'}-${idx}`}
                     className="p-1.5 rounded bg-white/70 border border-[#E7D9AE] space-y-0.5"
                   >
-                    <div className="text-xs font-extrabold text-[#2B2118]">
+                    <div className="text-xs font-extrabold text-[#2B2118] whitespace-pre-line">
                       {entry.textAr}
                       <span className="text-[#8A7759] font-bold tabular-nums-latin">
                         {' '}

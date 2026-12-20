@@ -6844,3 +6844,17 @@ v31582/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1583; manifest 426 files digest 6d04bac2,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1584 market-story price silver name: market-story price-move
+entries named both prices as raw silver counts («من 220 إلى
+250.5 فضة» for jewelry at its 220-silver base; gems start at
+120) although they pass one gold, hiding the gold part, while
+bourse face prices already name gold and silver since V3.1576.
+Both prices now name gold and silver through formatSilverAr on
+their own rendered line, half-silver preserved; under-gold stays
+silver; advisor bourse pointer moved to its own line. Guard
+v31584 6 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31583/honest-text/advisor-daily/market-bites
+green (13/13 files); build green boot stamp V3.1584; manifest
+426 files digest 48345456, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.

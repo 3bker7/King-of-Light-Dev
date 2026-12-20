@@ -1,3 +1,4 @@
+import { formatSilverAr } from './silver';
 import type {
   ResourceKey,
   ShortageReason,
@@ -576,10 +577,12 @@ export const STRINGS = {
     title: 'ليه الأسعار اتحركت؟',
     empty: 'لسه مفيش أحداث كبيرة. لما سعر يتحرك جامد أو\nسلعة تقل، السبب هيتكتب هنا.',
     coverLabel: (days: number) => `التغطية: ${days} يوم`,
+    // V3.1584: name both prices in gold and silver — jewelry
+    // starts at 220 silver, so the raw count hid the gold part.
     priceMoveUp: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
-      `قفز سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} فضة (+${pct}٪)`,
+      `${STRINGS.resources[resource]} +${pct}٪:\n${formatSilverAr(from)} ← ${formatSilverAr(to)}`,
     priceMoveDown: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
-      `هبط سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} فضة (${pct}٪)`,
+      `${STRINGS.resources[resource]} ${pct}٪:\n${formatSilverAr(from)} ← ${formatSilverAr(to)}`,
     scarcity: (resource: TradedResourceKey, coverDays: number) =>
       `${STRINGS.resources[resource]} قليل: مخزون السوق يكفي ${coverDays} يوم بس`,
     illiquid: (ownerName: string) =>
