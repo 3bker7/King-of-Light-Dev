@@ -62,6 +62,7 @@ import { deriveInterdependenceLines, deriveSupplyOffers } from '../game/supplyCo
 import { deriveDailyBond } from '../game/dailyBond';
 import { openGoalLines } from '../game/openGoals';
 import { formatCoinsAr } from '../game/kingsCoin';
+import { formatSilverAr } from '../game/silver';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
@@ -686,7 +687,7 @@ export function AdvisorOverlay({
             <div>
               <h2 className="text-base font-black">المستشار الملكي</h2>
               <p className="text-xs font-bold text-[#F2CA6B] tabular-nums-latin">
-                الشهر {state.totalMonths} · يوم {state.day} · الخزنة {state.gold} ذهب
+                الشهر {state.totalMonths} · يوم {state.day} · الخزنة {formatSilverAr(Math.max(0, state.gold) * 100 + Math.min(99, Math.max(0, Math.floor(state.treasurySilver ?? 0))))}
               </p>
             </div>
           </div>
