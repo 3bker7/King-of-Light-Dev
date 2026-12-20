@@ -217,7 +217,7 @@ import {
   settleDailyWageDay,
   sweepExitedCitizenSilver,
 } from './wageSettlement';
-import { creditCitizenSilver, formatSilverAr, purseAdd, roundToCopperStep, SILVER_PER_GOLD } from './silver';
+import { creditCitizenSilver, formatGoldAmountAr, formatSilverAr, purseAdd, roundToCopperStep, SILVER_PER_GOLD } from './silver';
 import {
   accruePlayTick,
   applyWageLevy,
@@ -4212,17 +4212,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             );
           }
 
-          if (nextArrears === 0) {
+          // V3.1601: paid settles in silver / 100 and arrears carry a
+          // silver remainder — name gold/silver, and silver-only
+          // arrears must not announce full payment.
+          if (nextArrears === 0 && (nextSalarySystem?.unpaidSilver ?? 0) === 0) {
             newToasts.push(
               createToast(
-                `تم صرف رواتب الشهر: ${mp.paid} ذهب لـ${mp.lastPayroll.workers} عامل`,
+                `تم صرف رواتب الشهر: ${formatGoldAmountAr(mp.paid)} لـ${mp.lastPayroll.workers} عامل`,
                 'info'
               )
             );
           } else {
             newToasts.push(
               createToast(
-                `تحذير: الخزنة لم تكفِ الرواتب — متأخرات مجمعة ${nextArrears} ذهب`,
+                `تحذير: الخزنة لم تكفِ الرواتب — متأخرات مجمعة ${formatGoldAmountAr(nextArrears + (nextSalarySystem?.unpaidSilver ?? 0) / SILVER_PER_GOLD)}`,
                 'warning'
               )
             );

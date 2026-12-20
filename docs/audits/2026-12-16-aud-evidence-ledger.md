@@ -7060,3 +7060,16 @@ incl. 60 ticks; v31599/honest-text/advisor-daily green (11/11).
 Build green boot stamp V3.1600; manifest 426 files digest
 8551f266, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1601 month payroll toast name: month payroll toast named raw
+fractional gold («تم صرف رواتب الشهر: 12.505 ذهب», paid settles
+in silver / 100) and the success branch checked whole-gold
+arrears only, so silver-only arrears (50.5 silver) still
+announced full payment while the warning hid the silver part.
+Both now name gold/silver through formatGoldAmountAr and the
+branch checks the exact arrears pool. Guard v31601 6 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31600/honest-text/advisor-daily green (11/11). Build green boot
+stamp V3.1601; manifest 426 files digest e2a6e904, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
