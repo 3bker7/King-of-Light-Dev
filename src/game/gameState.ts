@@ -1,4 +1,5 @@
 import { tutorialStepById } from './tutorial';
+import { pointsCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -4037,7 +4038,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextLastInflationWarnMonth = currentMonth;
           newToasts.push(
             createToast(
-              `تحذير الخزنة: الغلاء مرتفع (${nextInflationIndex} نقطة) — راجع نشرة البورصة`,
+              `تحذير الخزنة: الغلاء مرتفع (${pointsCountAr(nextInflationIndex)}) — راجع نشرة البورصة`,
               'warning'
             )
           );
