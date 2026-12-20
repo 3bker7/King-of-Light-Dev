@@ -7511,3 +7511,17 @@ One-minute simulation sound (92,292 ticks, gold 1577,
 population 16). Build green boot stamp V3.1631; manifest
 426 files digest 29b250c4, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1632 investment plan currency named (2026-12-20)
+Inspector «إجمالي الخطة {planTotalGold}» named no currency
+while the advisor header for the same total reads «الإجمالي
+… ذهب»; citizenInvestmentView lines likewise left the
+founder's self-contribution and the stored financing as bare
+numbers. All three whole gold now name ذهب under 12 words;
+display only, no frozen-economy number changed. Guard
+v31632 6 defect FAIL before (plus version/list), 12/12 green
+after incl. 60 ticks; v31631, v31036, honest-text,
+advisor-daily green. One-minute simulation sound (89,329
+ticks, gold 1578, population 16). Build green boot stamp
+V3.1632; manifest 426 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

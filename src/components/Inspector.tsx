@@ -2306,7 +2306,7 @@ export function Inspector({
                         {row.fundingLinesAr.map((line) => (
                           <span key={line} className="block">{line}</span>
                         ))}
-                        <span className="block">إجمالي الخطة {row.planTotalGold}</span>
+                        <span className="block">إجمالي الخطة {row.planTotalGold} ذهب</span>
                         {/* V3.1036: plan total includes reserve +
                             working capital; financing never
                             covers them (deficit only). */}

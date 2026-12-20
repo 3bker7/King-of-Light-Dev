@@ -344,7 +344,7 @@ function requestView(
   const financingChanged = financingGold !== storedFinancingGold;
   const linesAr = [
     'التمويل يتحسب لحظة القبول بالأسعار الحية',
-    `معاه ${treasuryTextAr(purse, purseSilver)}، بعد احتياطيه مساهمته ${selfForAssetGold}`,
+    `معاه ${treasuryTextAr(purse, purseSilver)}، بعد احتياطيه مساهمته ${selfForAssetGold} ذهب`,
     `المطلوب منه ${requiredSelfForAssetGold} ذهب (65٪)`,
     `التمويل المطلوب دلوقتي ${financingGold} ذهب`,
     // V3.1048: the amount above sits in these lines with no
@@ -352,7 +352,7 @@ function requestView(
     'التمويل لعجز الأرض والمشروع بس',
     'الاحتياطي ومال التشغيل مش مموّلين',
     ...(financingChanged
-      ? [`كان ${storedFinancingGold} وقت الطلب؛ القبول بالرقم الحي`]
+      ? [`كان ${storedFinancingGold} ذهب وقت الطلب؛ القبول بالرقم الحي`]
       : []),
     `عمر الطلب ${requestAgeMonths} شهر، باقي ${requestMonthsLeft}`,
     `يتلغي بعد ${LAND_REQUEST_EXPIRY_MONTHS} أشهر من غير قرار`,
