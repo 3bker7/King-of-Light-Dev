@@ -4336,3 +4336,15 @@ level. Guard v31387 5 defect FAIL before (plus version/list),
 83/83, v31385 and v31386 green; build green boot stamp
 V3.1387; manifest 424 files digest 1f6b354c, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1388 advisor daily hunger action: the daily summary's
+critical hunger line always armed a new farm, even beside a
+maintenance-stopped or workerless food source. It now names
+and opens the stopped source (either half), sends a
+workerless source to the labor office, and arms a farm only
+when no food source stands. Guard v31388 4 defect FAIL before
+(plus version/list), 17/17 after incl. 60 ticks; honest-text
+36/36, advisor-daily 83/83, v31384 and v31387 green; build
+green boot stamp V3.1388; manifest 424 files digest 96fb4f9d,
+candidate rules 8d6a81fc excluded. No economy/Firebase/public.
+AUD 0/24.

@@ -3745,10 +3745,24 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   }
 
   if (input.hungerFlag) {
+    // V3.1388: hunger never arms a new farm beside a stopped or
+    // workerless food source — same law as the founding line
+    // above: stopped source is named and opened, workerless
+    // source sends the king to labor, farm armed only when no
+    // food source stands at all.
+    const stoppedFood = foodSourceStateNow.stoppedCubeId;
     missing.push({
       severity: 'critical',
-      textAr: 'الشعب جائع اليوم — المخزون لم يكفِ الجميع — ابنِ مزرعة',
-      action: { type: 'arm_theme', themeId: 'farm' },
+      textAr: stoppedFood !== null
+        ? 'الشعب جائع اليوم — مصدر طعام واقف صيانة، ادفعها'
+        : !foodSource && foodSourceStateNow.exists
+          ? 'الشعب جائع اليوم — مصدر طعام بلا عمال'
+          : 'الشعب جائع اليوم — المخزون لم يكفِ الجميع — ابنِ مزرعة',
+      action: stoppedFood !== null
+        ? { type: 'focus_cube', cubeId: stoppedFood }
+        : !foodSource && foodSourceStateNow.exists
+          ? { type: 'open_office', tab: 'labor' }
+          : { type: 'arm_theme', themeId: 'farm' },
     });
   }
 
