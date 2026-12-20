@@ -1,6 +1,6 @@
 {
- "version": "V3.1771",
- "digest": "de30c40b92efe91be08f23d91315b054f6a2a13b05c2df6654c737b620d073d7",
+ "version": "V3.1772",
+ "digest": "31a3586c812d9ab04e993380d00cbfac8ef628f798db00d32496afde592acafa",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "b7fd427c8fc427e700009ffd3662393581dcc02c7b34030deacec9392103f7da"
+   "sha256": "fa02c5126884428e7edd4b2cf04a731655a2c695bc809ed7c76a5c6482036fba"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -924,7 +924,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "9b5805d529c39ce46fcb53600dd907ac428e0fd9dd2f0c353ce1af863f4a37fa"
+   "sha256": "4bead08b74788becbeca26f914d1fe6a10503efc5e03baa11ba1f38af6d31989"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1280,7 +1280,7 @@
   },
   {
    "path": "src/game/production.ts",
-   "sha256": "9557123e3d0a1c14d0f3c17c54977b7a523a9b33c125b47d505e4f087ab79fa6"
+   "sha256": "5859cb7911cdc5b640b78890c554019c892e320dac611f9f8fedfdfd635d86f6"
   },
   {
    "path": "src/game/productionLedger.ts",
@@ -1416,7 +1416,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "9e414a74ad286ee8af8df9e19b78f3ae155c2c280e05e65c65aca40582eb3973"
+   "sha256": "004a43bf244d8f07175458978f4ecb180128611e050b0695861bbf2e53353212"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "300f60d64c2997c5b77b15eb34107a8c0ea78f072266de43098e46e484b122dd"
+   "sha256": "3b82b89fae524ca04060374f527ef65a3c763c3663fb6caf82e23617ac3ab062"
   },
   {
    "path": "src/game/visas.ts",

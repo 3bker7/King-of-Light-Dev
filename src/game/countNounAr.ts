@@ -315,6 +315,15 @@ export const LAND_COUNT_FORMS_AR: CountNounFormsAr = {
 export const landsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, LAND_COUNT_FORMS_AR)}`;
 
+export const LAND_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أرض', two: 'أرضين', few: 'أراضٍ', many: 'أرضًا',
+};
+
+/** «شراء 2 أرضين» / «تم شراء 11 أرضًا» — land count as verb
+ *  object or after a verbal noun (oblique dual). */
+export const landsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LAND_OBJECT_COUNT_FORMS_AR)}`;
+
 export const PLEDGED_LAND_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'أرض مرهونة', two: 'أرضان مرهونتان',
   few: 'أراضٍ مرهونة', many: 'أرضًا مرهونة',

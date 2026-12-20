@@ -9560,3 +9560,18 @@ base. One-minute simulation sound (84,551 ticks, gold 1298,
 population 13). Build green boot stamp V3.1771; manifest
 427 files, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1772 land purchase counted noun + exact money: bulk/multi
+land-purchase success printed a fixed form and raw decimal
+gold («تم شراء 2 أراضٍ بمبلغ 52.5 ذهب»); now
+landsObjectCountAr («2 أرضين», «3 أراضٍ», «11 أرضًا») and
+formatGoldAmountAr («52 ذهب و50 فضة») on bulk/multi success,
+funding label, multi-buy cap faces and land+build toast.
+Guard v31772 fail-before (15 defect fails + version/list)
+then green 18/18 incl. 60 ticks; v31771, v3396, v3391,
+v3388, v31733, honest-text, advisor-daily green;
+multi-buy 17 fails and v3822 stale version pin identical
+on V3.1771 base. One-minute simulation sound (85,070 ticks,
+gold 1298, population 13). Build green boot stamp V3.1772;
+manifest 427 files digest 31a3586c, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

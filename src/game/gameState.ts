@@ -1,5 +1,5 @@
 import { tutorialStepById } from './tutorial';
-import { citizensHiredCountAr, familiesHousedCountAr, monthsCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, unitsObjectCountAr, workersPaidCountAr } from './countNounAr';
+import { citizensHiredCountAr, familiesHousedCountAr, landsObjectCountAr, monthsCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, unitsObjectCountAr, workersPaidCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -5699,7 +5699,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
 
       const count = check.uniqueIds.length;
-      const labelAr = count === 1 ? 'شراء أرض' : `شراء ${count} أراضٍ`;
+      const labelAr = count === 1 ? 'شراء أرض' : `شراء ${landsObjectCountAr(count)}`;
       const applied = applyConstructionFunding(state, plan, 'land', labelAr);
       if (!applied) {
         return {
@@ -5713,8 +5713,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const successMsg =
         count === 1
-          ? `تم شراء أرض واحدة بمبلغ ${check.totalPrice} ذهب`
-          : `تم شراء ${count} أراضٍ بمبلغ ${check.totalPrice} ذهب`;
+          ? `تم شراء أرض واحدة بمبلغ ${formatGoldAmountAr(check.totalPrice)}`
+          : `تم شراء ${landsObjectCountAr(count)} بمبلغ ${formatGoldAmountAr(check.totalPrice)}`;
       const fundingNote = describeFundingSourcesAr(plan, applied.marginRate);
 
       const updated: GameState = {
@@ -5780,7 +5780,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              `الحد الأقصى للشراء المتعدد هو ${BULK_BUY_MAX_CUBES} أرضاً في المرة الواحدة.`,
+              `الحد الأقصى للشراء المتعدد هو ${landsObjectCountAr(BULK_BUY_MAX_CUBES)} في المرة الواحدة.`,
               'warning', undefined, 'action-refusal'
             ),
           ]),
@@ -5835,8 +5835,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts.push(
           createToast(
             bought.length === 1
-              ? `تم شراء أرض واحدة بمبلغ ${totalSpent} ذهب`
-              : `تم شراء ${bought.length} أراضٍ بمبلغ ${totalSpent} ذهب`,
+              ? `تم شراء أرض واحدة بمبلغ ${formatGoldAmountAr(totalSpent)}`
+              : `تم شراء ${landsObjectCountAr(bought.length)} بمبلغ ${formatGoldAmountAr(totalSpent)}`,
             'success', undefined, 'action-success'
           )
         );

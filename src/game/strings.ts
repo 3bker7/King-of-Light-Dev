@@ -721,7 +721,7 @@ export const STRINGS = {
     bankOwnedPlacement: 'هذه الأرض ملك للبنك — لا يمكن البناء عليها',
     privateOwnedPlacement: 'هذه الأرض ملك خاص لأحد المواطنين — لا يمكن البناء عليها',
     landAndBuildPurchased: (themeName: string, total: number) =>
-      `تم شراء الأرض وبناء ${themeName} بمبلغ ${total} ذهب`,
+      `تم شراء الأرض وبناء ${themeName} بمبلغ ${formatGoldAmountAr(total)}`,
     // First-session fix S7: every placement refusal names its true reason.
     placementLevelLocked: (level: number) =>
       `هذا المبنى مقفل حتى المستوى ${level}`,

@@ -24,6 +24,7 @@ import {
   PRAYER_EFFICIENCY_BONUS,
 } from './prayer';
 import { pathEffects } from './pathMemory';
+import { landsObjectCountAr } from './countNounAr';
 import type {
   Citizen,
   Cube,
@@ -249,7 +250,7 @@ export function validateBulkCubePurchase(
       totalPrice: 0,
       workingCubes: cubes,
       invalidCubeId: uniqueIds[BULK_BUY_MAX_CUBES],
-      reasonAr: `الحد الأقصى للشراء المتعدد هو ${BULK_BUY_MAX_CUBES} أرضاً في المرة الواحدة.`,
+      reasonAr: `الحد الأقصى للشراء المتعدد هو ${landsObjectCountAr(BULK_BUY_MAX_CUBES)} في المرة الواحدة.`,
     };
   }
 
