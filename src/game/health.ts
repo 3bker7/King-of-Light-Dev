@@ -800,13 +800,15 @@ export function getClinicPanelView(input: {
   // V3.1515: exact treasury in silver — 1 gold + 99 silver lacks
   // ONE silver for a 2-gold unit, not a whole gold. Forged purse
   // clamped under one gold, like every silver remainder.
+  // V3.1534: the purse settles in half steps to 99.5 — keep the
+  // half, so 99.5 lacks half a silver, not a whole one.
   const treasurySilver =
     treasuryGold === null
       ? 0
-      : Math.min(99, Math.max(0, Math.floor(
-          typeof input.treasurySilver === 'number' &&
+      : Math.min(99.5, Math.max(0, Math.round(
+          (typeof input.treasurySilver === 'number' &&
           Number.isFinite(input.treasurySilver)
-            ? input.treasurySilver : 0)));
+            ? input.treasurySilver : 0) * 2) / 2));
   const treasuryTotalSilver =
     treasuryGold === null ? null : treasuryGold * 100 + treasurySilver;
   const affordableUnits =

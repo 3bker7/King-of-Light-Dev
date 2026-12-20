@@ -6212,3 +6212,14 @@ v31532/honest-text/advisor-daily green (12/12 files); build
 green boot stamp V3.1533; manifest 426 files digest 1e9bdf3f,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1534 clinic medicine half silver: treasury silver settles in
+half steps to 99.5, but clinic face floored it at 99, hiding the
+half and naming a whole-silver shortfall (1 gold + 99.5 silver
+lacks 0.5, face said 1). Face keeps the half, forged clamped at
+99.5. Guard v31534 4 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31533/v31515/honest-text/
+advisor-daily green (12/12 files); build green boot stamp
+V3.1534; manifest 426 files digest bd726d72, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

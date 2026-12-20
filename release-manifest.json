@@ -1,6 +1,6 @@
 {
- "version": "V3.1533",
- "digest": "1e9bdf3f824dc410a08f4d39de7b08abe41e5793a4c95daa584afe7631370fad",
+ "version": "V3.1534",
+ "digest": "bd726d725327f5111be23ebd846e5d4567ee7a81f4bf2f79b13adf7bc78a310b",
  "files": [
   {
    "path": "index.html",
@@ -944,7 +944,7 @@
   },
   {
    "path": "src/game/health.ts",
-   "sha256": "1a7ee0bc6ac5c624af79f5b2efe5df35e2b8220b6ebffc9a44775cb08da260cf"
+   "sha256": "5837f1d110f99ebab923cbb4e6940b13a5742c6c018bbe81ed5ae5494197a5e1"
   },
   {
    "path": "src/game/hotelView.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "648bf0ed15a7801626cda444db0bc133cb58876d66c77e898ce2348536b81183"
+   "sha256": "c2bc1b31aa24f88679628af827816ab054e8444ff2fcf8a4976f54b9d330c76c"
   },
   {
    "path": "src/game/visas.ts",
