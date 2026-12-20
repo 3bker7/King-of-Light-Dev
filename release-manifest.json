@@ -1,6 +1,6 @@
 {
- "version": "V3.1657",
- "digest": "f900429baa865b5cd51894b9d5e4f38d1917d7ebb7ecc96c2a76e124eedc4681",
+ "version": "V3.1658",
+ "digest": "88b4fe1f514c8ee3dfcf061b5a54d18edd85644b39ac41dc8c3ed9bfae6a428f",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "b978d3d01d3a0fa1b5f2769f626cef2a989c1d7face09b49de3d19b79540611f"
+   "sha256": "18be061fc52abc92ca8e9809045759ee3a19ed3a60daa56ebd2ecec21ac8bc4c"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -864,7 +864,7 @@
   },
   {
    "path": "src/game/defection.ts",
-   "sha256": "b949d33ed556a63433bf4401282815f6c2f5ccba74f12ca981d2059e61c552d3"
+   "sha256": "bbbf8a45602a423bebb173aa0a7931b2ed46198a5842a0754d5e2eb61702b879"
   },
   {
    "path": "src/game/devNews.ts",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "3ad6804b94f4056805b2dc8f652e0dfce098317b16b71cbe2ae219e0a6a3aa87"
+   "sha256": "a2a2f485e6bbc82a810af5e85f4452584c8c024f9645a933958c74679216902a"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "71f7b03a4b2b2b8c97d4d0771682f8d20b46f84327eb8a88883d7f3c25ee8261"
+   "sha256": "a5a2a839d5969aaea06838dd0e75bc1102cfcf4c2ff4a8b6e3828f6fd513079f"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4d22a98ba83e824b9579ae2cfe3e2e559c44f596ec48994d19740a9581a15120"
+   "sha256": "fc10bf765dcb6cf067ea49f2543d615d071d79c489b40d31c5d9a62d97dea955"
   },
   {
    "path": "src/game/visas.ts",

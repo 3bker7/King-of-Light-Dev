@@ -520,7 +520,7 @@ export function defectionAdvisorLines(
           : 'عالج الأسباب قبل أن يتدرج التحذير';
     lines.push({
       severity: stage >= 3 ? 'critical' : stage === 2 ? 'high' : 'medium',
-      textAr: `${DEFECTION_STAGE_AR[stage]}: ${countAr} (أشدّها أسرة ${nameAr}، ولاؤها\n${worst.score})\nالأسباب:\n${reasonsAr}\n${tailAr}${shieldAr}`,
+      textAr: `${DEFECTION_STAGE_AR[stage]}: ${countAr} (أشدّها أسرة ${nameAr}، ولاؤها\n${worst.score} من 100)\nالأسباب:\n${reasonsAr}\n${tailAr}${shieldAr}`,
       action: { type: 'open_kingdom' },
     });
   }

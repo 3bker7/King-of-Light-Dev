@@ -430,11 +430,11 @@ export const STRINGS = {
     notEnoughGold: 'الذهب غير كافٍ',
     villageTitle: (name: string) => `قرية مستقلة — ${name}`,
     villageDesc:
-      'تنضم هذه القرية لمملكتك مجاناً وطوعاً عند مجاورتها لأرضك\nوبقاء السمعة 55 أو أكثر ليومين كاملين.',
+      'تنضم هذه القرية لمملكتك مجاناً وطوعاً عند مجاورتها لأرضك\nوبقاء السمعة 55 من 100 أو أكثر\nليومين كاملين.',
     villageProgress: (days: number, required: number) =>
       `تقدم الانضمام الطوعي: ${days} / ${required} يوم`,
     villageNeedAdjacent: 'وسّع أرضك حتى تلامس هذه القرية لبدء كسب ولائها.',
-    villageNeedRep: 'ارفع سمعتك إلى 55 على الأقل لكسب ولاء القرية.',
+    villageNeedRep: 'ارفع سمعتك إلى 55 من 100 على الأقل\nلكسب ولاء القرية.',
     palaceTitle: 'قصر الحاكم',
     palaceTerritory: 'مساحة المملكة',
     palaceCubesUnit: 'قطعة أرض',

@@ -560,7 +560,7 @@ export function CitizenCard({
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#EFE3C5]">
                 <span className="text-[#6F5C43]">مزاجه من ذكرياته</span>
                 <span className="tabular-nums-latin">
-                  {moodBandAr(moodValue)} ({moodValue > 0 ? `+${moodValue}` : moodValue})
+                  {moodBandAr(moodValue)} ({moodValue > 0 ? `+${moodValue} نقطة` : `${moodValue} نقطة`})
                 </span>
               </div>
             )}
@@ -570,7 +570,7 @@ export function CitizenCard({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[#9E2E22]">ولاء أسرته</span>
                 <span className="font-extrabold text-[#9E2E22]">
-                  {DEFECTION_STAGE_AR[defectionView.stage]} ({defectionView.score})
+                  {DEFECTION_STAGE_AR[defectionView.stage]} ({defectionView.score} من 100)
                 </span>
               </div>
               {defectionView.reasonsAr.map((reasonAr, i) => (

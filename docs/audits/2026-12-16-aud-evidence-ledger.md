@@ -7906,3 +7906,18 @@ One-minute simulation sound (93,263 ticks, gold 648,
 population 16). Build green boot stamp V3.1657; manifest 426
 files digest f900429b, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1658 loyalty/reputation scale named (2026-12-20)
+Household loyalty and reputation are 0..100 scales (hudDetails
+names loyalty thresholds «من 100»; trust face names «السمعة
+دلوقتي … من 100»), but the defection alert («ولاؤها 38»), the
+citizen-card loyalty/mood rows, and the village-join reputation
+lines («السمعة 55») printed bare numbers. All now name «من 100»
+/ «نقطة», every line under 12 words. Display only, no
+frozen-economy number changed. Guard v31658 6 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31657, honest-text, advisor-daily green (11/11 files).
+One-minute simulation sound (93,084 ticks, gold 648,
+population 16). Build green boot stamp V3.1658; manifest 426
+files, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
