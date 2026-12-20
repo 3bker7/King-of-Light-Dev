@@ -9592,3 +9592,16 @@ One-minute simulation sound (94,891 ticks, gold 1286,
 population 13). Build green boot stamp V3.1773; manifest
 427 files digest 01b8674b, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1774 defection family counted noun: defection advisor and
+monthly exit-cap faces printed a fixed family plural for every
+count («2 أسر», «11 أسر», «بحد أقصى 2 أسر»); now
+familiesCountAr/familiesAtCountAr («2 أسرتان», «3 أسر»,
+«11 أسرة», «بحد أقصى 2 أسرتين»). Guard v31774 fail-before
+(6 defect fails + version/list) then green 13/13 incl. 60
+ticks; v31773, v31738, v389, honest-text, advisor-daily green;
+v3793 stale version pin identical on V3.1773 base. One-minute
+simulation sound (96,113 ticks, gold 1282, population 13).
+Build green boot stamp V3.1774; manifest 427 files digest
+10458e63, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

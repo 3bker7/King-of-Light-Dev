@@ -15,7 +15,8 @@ import {
 } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
 import {
-  bachelorsCountAr, childrenCountAr, deceasedCountAr, familiesCountAr,
+  bachelorsCountAr, childrenCountAr, deceasedCountAr, familiesAtCountAr,
+  familiesCountAr,
   livingCitizensCountAr, marriedCountAr, patientsCountAr, recordsCountAr,
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
   pointsCountAr, pointsObjectCountAr, unemployedCountAr, visaArrivalsCountAr,
@@ -866,7 +867,7 @@ export function satisfactionMigrationView(
     defectionAssessed
       ? `انشقاق الأسر الشهري مسجل دلوقتي:\n${DEFECTION_STAGE_AR[1]} ${stageCounts[1]} ، و${DEFECTION_STAGE_AR[2]} ${stageCounts[2]} ،\nو${DEFECTION_STAGE_AR[3]} ${stageCounts[3]} ، و${DEFECTION_STAGE_AR[4]} ${stageCounts[4]} ،\nورحيل مسجل ${familiesCountAr(recordedDepartures)} في آخر سجل.`
       : 'انشقاق الأسر الشهري لسه ما اتقيّمش في المملكة دي،\nفغياب التحذير مش معناه إن كل أسرة راضية.',
-    `كل أسرة بتتقيّم على حياتها هي — أكلها وسكنها\nوشغلها وفلوسها ورأيها ومرضها — ورضا المملكة جزء صغير\nبس. لو ولاؤها أقل من ${DEFECTION_RISK_SCORE} من 100 بتطلع درجة واحدة\nفي الشهر، ولو ${DEFECTION_RECOVER_SCORE} من 100 أو أكتر بتنزل درجة،\nولو ${DEFECTION_STRONG_RECOVER_SCORE} من 100 أو أكتر بتنزل درجتين.\nالجاهزة من شهر فات ولسه بتعاني ممكن تخرج كلها،\nبحد أقصى ${DEFECTION_MAX_HOUSEHOLDS_EXIT_PER_MONTH} أسر في الشهر،\nودرع الغياب بيجمّد الدرجات والخروج،\nبس ما بيمنعش الوفيات والمرض والجوع.`,
+    `كل أسرة بتتقيّم على حياتها هي — أكلها وسكنها\nوشغلها وفلوسها ورأيها ومرضها — ورضا المملكة جزء صغير\nبس. لو ولاؤها أقل من ${DEFECTION_RISK_SCORE} من 100 بتطلع درجة واحدة\nفي الشهر، ولو ${DEFECTION_RECOVER_SCORE} من 100 أو أكتر بتنزل درجة،\nولو ${DEFECTION_STRONG_RECOVER_SCORE} من 100 أو أكتر بتنزل درجتين.\nالجاهزة من شهر فات ولسه بتعاني ممكن تخرج كلها،\nبحد أقصى ${familiesAtCountAr(DEFECTION_MAX_HOUSEHOLDS_EXIT_PER_MONTH)} في الشهر،\nودرع الغياب بيجمّد الدرجات والخروج،\nبس ما بيمنعش الوفيات والمرض والجوع.`,
     'الطريق من أزرار الأسباب تحت:\nالضغطة بتوديك للمبنى أو البناء أو المستشار أو\nسجل ذهب الخزينة، لكنها مش بتبني ولا تدفع ولا تشغّل عمال\nولا ترجّع اللي مشي. الرضا والهجرة بيتحسنوا لما السبب\nنفسه يتصلح ويعدي حكم اليوم أو الشهر.',
   ];
 

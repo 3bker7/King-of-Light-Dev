@@ -29,7 +29,7 @@ import { citizenHousingLabelAr } from './houses';
 import { meanNeedHistory7 } from './needs';
 import { workingCitizenIds } from './workerCounts';
 import { formatSilverAr } from './silver';
-import { monthsObjectCountAr } from './countNounAr';
+import { familiesCountAr, monthsObjectCountAr } from './countNounAr';
 import type { BriefLine, Citizen, Cube, TaxPolicy } from './types';
 
 export type DefectionStage = 0 | 1 | 2 | 3 | 4;
@@ -509,7 +509,9 @@ export function defectionAdvisorLines(
     const reasonsAr = worst.reasonsAr.length
       ? worst.reasonsAr.join('\n')
       : 'تراكم أسباب المعيشة';
-    const countAr = entries.length === 1 ? 'أسرة واحدة' : `${entries.length} أسر`;
+    const countAr = entries.length === 1
+      ? 'أسرة واحدة'
+      : familiesCountAr(entries.length);
     const shieldAr = shielded
       ? '\nدرع الغياب يجمّد الانشقاق حتى عودتك،\nبس ما بيمنعش الوفيات والمرض والجوع'
       : '';

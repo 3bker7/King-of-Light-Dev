@@ -914,6 +914,7 @@ export const CURATED = [
   'tests/v31771-founding-days-counted-noun-test.ts',
   'tests/v31772-land-purchase-counted-noun-money-test.ts',
   'tests/v31773-registered-diamond-counted-noun-test.ts',
+  'tests/v31774-defection-family-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
