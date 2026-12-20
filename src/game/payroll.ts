@@ -284,7 +284,7 @@ export function sanitizeSalarySystemOnHydrate(
         : 0,
     choiceMade: Boolean(raw?.choiceMade),
     choicePending: Boolean(raw?.choicePending),
-    unpaidSilver: cleanSilver(raw?.unpaidSilver, 99),
+    unpaidSilver: cleanSilver(raw?.unpaidSilver, 99.5),
     monthDueSilver: cleanSilver(raw?.monthDueSilver, Number.MAX_SAFE_INTEGER),
     monthPaidSilver: cleanSilver(raw?.monthPaidSilver, Number.MAX_SAFE_INTEGER),
     monthTaxWithheldSilver: cleanSilver(raw?.monthTaxWithheldSilver, Number.MAX_SAFE_INTEGER),

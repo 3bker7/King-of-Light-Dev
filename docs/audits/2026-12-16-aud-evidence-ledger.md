@@ -6192,3 +6192,12 @@ after incl. 60 ticks; v31530/v31528/v31513/honest-text/
 advisor-daily green; build green boot stamp V3.1531; manifest
 426 files digest 513d5b9b, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1532 arrears half silver hydrate: hydrate capped unpaid
+arrears silver at 99, so re-entry erased the last half silver
+from a 99.5 pool. Cap now 99.5, forged clamped there. Guard
+v31532 2 defect FAIL before (plus version/list), 9/9 after
+incl. 60 ticks; v31531/honest-text/advisor-daily green; build
+green boot stamp V3.1532; manifest 426 files digest a43866dc,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
