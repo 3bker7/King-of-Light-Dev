@@ -64,6 +64,7 @@ import { openGoalLines } from '../game/openGoals';
 import { formatCoinsAr } from '../game/kingsCoin';
 import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { countWorkingCitizens } from '../game/workerCounts';
+import { pointsCountAr, unitsCountAr, workersCountAr } from '../game/countNounAr';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
 import type {
@@ -841,7 +842,7 @@ export function AdvisorOverlay({
                 {/* V3.829: reason + delivery facts own short lines. */}
                 <div className="text-[#4F3F2B] font-bold">
                   <span className="whitespace-pre-line block">{c.reasonAr}</span>
-                  <span className="block">سُلّم {c.deliveredQuantity} وحدة من {c.quantity} وحدة، ضمان {formatSilverAr(c.escrowSilver)}</span>
+                  <span className="block">سُلّم {unitsCountAr(c.deliveredQuantity)} من {unitsCountAr(c.quantity)}، ضمان {formatSilverAr(c.escrowSilver)}</span>
                   <span className="block">ميعاد التسليم شهر {c.dueMonth}</span>
                 </div>
                 {onSupplyContract && (
@@ -1274,7 +1275,7 @@ export function AdvisorOverlay({
                             : 'text-[#4F3F2B]'
                       }`}
                     >
-                      {taxMoodDelta > 0 ? `+${taxMoodDelta} نقطة` : `${taxMoodDelta} نقطة`}
+                      {taxMoodDelta > 0 ? `+${pointsCountAr(Math.abs(taxMoodDelta))}` : taxMoodDelta < 0 ? `-${pointsCountAr(Math.abs(taxMoodDelta))}` : pointsCountAr(0)}
                     </span>
                   </div>
                 </div>
@@ -1295,7 +1296,7 @@ export function AdvisorOverlay({
                   <div className="space-y-2">
                     <p className="text-xs font-bold text-[#4F3F2B] leading-relaxed">
                       حان وقت اختيار نظام رواتب مملكتك. طاقمك الحالي{' '}
-                      {salaryFigures.workers} عاملاً:
+                      {workersCountAr(salaryFigures.workers)}:
                     </p>
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -1338,7 +1339,7 @@ export function AdvisorOverlay({
                           : 'يومي — تُدفع الأجور يوماً بيوم'}
                       </span>
                       {salaryFigures.workers > 0
-                        ? ` · طاقمك ${salaryFigures.workers} عاملاً بـ${formatGoldAmountAr(
+                        ? ` · طاقمك ${workersCountAr(salaryFigures.workers)} بـ${formatGoldAmountAr(
                               salarySystem.mode === 'monthly'
                                 ? salaryFigures.monthlyAdvanceTotal
                                 : salaryFigures.dailyMonthTotal

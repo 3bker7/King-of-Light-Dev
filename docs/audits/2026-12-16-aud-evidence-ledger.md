@@ -8611,3 +8611,17 @@ green. One-minute simulation sound (102,732 ticks, gold
 1278, population 13). Build green boot stamp V3.1701;
 manifest 427 files digest f269f796, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1702 advisor overlay counted-noun form (2026-12-20)
+Advisor overlay printed one fixed counted form for
+every count («سُلّم 3 وحدة من 5 وحدة», «+3 نقطة»,
+«طاقمك 3 عاملاً»); now via countedNounAr
+(«3 وحدات», «3 نقاط», «3 عمال», dual/singular/
+11-99 forms correct). Guard v31702: 6 defect fails
+before (excl. version/list), 15/15 green after
+incl. 60 ticks; v31701, honest-text (36/36) and
+advisor-daily (83/83) green. One-minute simulation
+sound (93,062 ticks, gold 1286, population 13).
+Build green boot stamp V3.1702; manifest 427 files
+digest 454ab9ee, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
