@@ -7890,3 +7890,19 @@ simulation sound (88,800 ticks, gold 652, population 18).
 Build green boot stamp V3.1656; manifest 426 files digest
 15e74a6c, candidate rules 8d6a81fc excluded. No Firebase/
 public. AUD 0/24.
+
+## V3.1657 food-effect points named (2026-12-20)
+Food score is 0..100 (citizen-card food line named «من 100» in
+V3.1656; kingdom food view names the variety allowance
+«+5 نقطة»), but the citizen-card food-effect lines printed the
+variety bonus («بيزوّد غذاؤه +10») and the 7-day mean in all
+three work-effect branches («متوسط 80») as bare numbers. All
+now name «نقطة» / «من 100», every line under 12 words.
+Display only, no frozen-economy number changed. Guard v31657
+4 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31656, honest-text, advisor-daily green (11/11
+files); v3304 heavy-need failure identical to V3.1656 base.
+One-minute simulation sound (93,263 ticks, gold 648,
+population 16). Build green boot stamp V3.1657; manifest 426
+files digest f900429b, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
