@@ -5466,3 +5466,17 @@ advisor-daily green (13/13 files); build green boot stamp
 V3.1472; manifest 426 files digest a52e3e27, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1473 advice pill reason lines: the advisor first-step
+reason carries real line breaks (each line under 12 words)
+and the advisor panel renders them whitespace-pre-line, but
+the main-screen advice pill in App rendered the same
+reasonAr in a plain span, collapsing breaks into one long
+block on the player's face. The pill now renders
+whitespace-pre-line, like the panel.
+Guard v31473 1 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31472/v31471/v31470/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1473; manifest 426 files digest b791bb0b, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
