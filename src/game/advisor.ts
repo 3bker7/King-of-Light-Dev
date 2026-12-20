@@ -3251,8 +3251,8 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr: stoppedBlacksmith !== null
-        ? `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} — الحداد واقف صيانة، ادفعها.`
-        : `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} — زوّد الحدادين والنجارين.`,
+        ? `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} مرة — الحداد واقف صيانة، ادفعها.`
+        : `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} مرة — زوّد الحدادين والنجارين.`,
       action: stoppedBlacksmith !== null
         ? { type: 'focus_cube', cubeId: stoppedBlacksmith }
         : { type: 'arm_theme', themeId: 'blacksmith' },
@@ -3265,8 +3265,8 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr: stoppedWorkshop !== null
-        ? `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} — الورشة واقفة صيانة، ادفعها.`
-        : `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} — مخزن الأدوات فارغ.`,
+        ? `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} مرة — الورشة واقفة صيانة، ادفعها.`
+        : `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} مرة — مخزن الأدوات فارغ.`,
       action: stoppedWorkshop !== null
         ? { type: 'focus_cube', cubeId: stoppedWorkshop }
         : { type: 'arm_theme', themeId: 'workshop' },

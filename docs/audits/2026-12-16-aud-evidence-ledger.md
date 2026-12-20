@@ -7951,3 +7951,21 @@ simulation sound (56,009 ticks, gold 692, population 18).
 Build green boot stamp V3.1660; manifest 426 files digest
 72c0e660, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1661 unmet count units named (2026-12-20)
+Unmet/tool/stock counts printed bare with no unit: «غذاء غير
+ملبّى الشهر الماضي 5» (unmetFood counts citizens — advisor
+names it «مواطن», businessSignals «فردًا», clothes/leather chain
+lines beside it name «مواطنًا»), tool repairs served/unmet bare,
+wood/stone and chain stock/in-transit bare while the fish line
+beside them names «وحدة». All now name «مواطنًا» / «مرة» /
+«وحدة», every line under 12 words. Display only, no
+frozen-economy number changed. Guard v31661 9 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31660, v31659,
+honest-text, advisor-daily, v3832, v3488 green; v3100 6/8 and
+v3547 version-pin identical to V3.1659 base. One-minute
+simulation sound (77,826 ticks, gold 668, population 18). Build
+green boot stamp V3.1661; manifest 426 files digest 1ad0bffc,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24. Renumbered V3.1661 above a parallel
+V3.1660 push, synced without overwriting it.

@@ -1,6 +1,6 @@
 {
- "version": "V3.1660",
- "digest": "72c0e660c899db82ff30e1d4c9b8371b4be0a19c5076c13f7461af345a47903d",
+ "version": "V3.1661",
+ "digest": "1ad0bffcf262d637170c454373eb8ebb784bd8bfc10ab2088c0e91701985da77",
  "files": [
   {
    "path": "index.html",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "d5530e6efc54938c46b0bd10dcffed379f0689e03a1b01a26eeec1cea46c7317"
+   "sha256": "96ed9a315d632f082641e68a99463746f61373c541d9a4a430b295e2b6755519"
   },
   {
    "path": "src/game/aging.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/dailyBond.ts",
-   "sha256": "8cc93b513602852d3cb7c132cd422afa42a20bdd8aac356629a14592f7ddcb52"
+   "sha256": "4311e7b22f1cd5e6e0bdfb51c265a79f9d6a2631ab98eb58cb60bf9a4e8e110e"
   },
   {
    "path": "src/game/dailyMatching.ts",
@@ -1112,7 +1112,7 @@
   },
   {
    "path": "src/game/materialChains.ts",
-   "sha256": "cd1faeef5c0990c2f72fb30e7320b4d99434afd2ad915874332af5cd9ebca778"
+   "sha256": "f2df3dfb12ca2d6883449cb7091f774bb06d50caeff83c6104c59c6df61965e2"
   },
   {
    "path": "src/game/materialRequests.ts",
@@ -1416,7 +1416,7 @@
   },
   {
    "path": "src/game/supplyContracts.ts",
-   "sha256": "399134e51f644b4a49dbb0a8bb3a4a436a9489c355e7720b24c4b507ced87e6b"
+   "sha256": "30b969e7c69a13736f2f47a38557ad1e1b0934401f9cf6479592bc38eab62b1d"
   },
   {
    "path": "src/game/systemNotices.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "41fd75fa615495dc3a682958fc55084b0786efed50f25cfca6739b825d192de0"
+   "sha256": "0cd607dbb33017fea4dcc25bc26bd8081b806d2098f05a098f19258af68d1618"
   },
   {
    "path": "src/game/visas.ts",

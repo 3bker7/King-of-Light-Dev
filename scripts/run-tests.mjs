@@ -801,6 +801,7 @@ export const CURATED = [
   'tests/v31658-loyalty-reputation-scale-test.ts',
   'tests/v31659-health-scale-test.ts',
   'tests/v31660-opinion-scale-test.ts',
+  'tests/v31661-unmet-count-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

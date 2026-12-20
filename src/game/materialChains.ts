@@ -399,7 +399,7 @@ export function deriveMaterialChainPulse(state: GameState): {
   const salesAr: Record<string, string> = {
     clothes: `بيع للمواطنين ${totals.clothesSoldToCitizens} قطعة`,
     leather: `بيع أحذية للمواطنين ${totals.shoesSoldToCitizens} زوجًا`,
-    tools: `صيانة أدوات الشهر الماضي: خُدم ${state.lastMonthStats.toolRepairsServed ?? 0}`,
+    tools: `صيانة أدوات الشهر الماضي: خُدم ${state.lastMonthStats.toolRepairsServed ?? 0} مرة`,
     fish: `أسماك الرفوف الشهر الماضي: ${state.lastMonthStats.shelfFoodUnitsSold ?? 0} وحدة`,
     wood: `استهلك النجار ${totals.woodConsumedByCarpenter} خشبًا`,
     stone: 'يُستهلك في البناء من المخزن المركزي',
@@ -408,10 +408,10 @@ export function deriveMaterialChainPulse(state: GameState): {
     clothes: `بلا لباس صالح ${noOutfit} مواطنًا`,
     leather: `بلا حذاء صالح ${noShoes} مواطنًا`,
     tools: `صيانة غير ملباة الشهر الماضي ${(state.lastMonthStats.toolRepairsUnmet ?? 0)
-      + (state.lastMonthStats.toolConsumablesUnmet ?? 0)}`,
-    fish: `غذاء غير ملبّى الشهر الماضي ${state.lastMonthStats.unmetFood}`,
-    wood: `مخزون الخشب ${state.warehouse.wood}`,
-    stone: `مخزون الحجر ${state.warehouse.stone}`,
+      + (state.lastMonthStats.toolConsumablesUnmet ?? 0)} مرة`,
+    fish: `غذاء غير ملبّى الشهر الماضي ${state.lastMonthStats.unmetFood} مواطنًا`,
+    wood: `مخزون الخشب ${state.warehouse.wood} وحدة`,
+    stone: `مخزون الحجر ${state.warehouse.stone} وحدة`,
   };
 
   const chains = MATERIAL_CHAINS.map((chain) => {
@@ -458,11 +458,11 @@ export function deriveMaterialChainPulse(state: GameState): {
          `${pulse.unmetAr}.`,
          LEDGER_ONLY_AR[chain.id] ?? ''].join('\n')
       : [`${chain.nameAr}: ${buildings} مبنى.`,
-         `مقاعد عاملة ${staffedSeats} · مخزون ${stockUnits}.`,
+         `مقاعد عاملة ${staffedSeats} · مخزون ${stockUnits} وحدة.`,
          // V3.1013: in-transit beside the stock count must
          // declare it is not stock here and no dated arrival
          // is promised.
-         ...(inTransitUnits ? [`في الطريق ${inTransitUnits}.`,
+         ...(inTransitUnits ? [`في الطريق ${inTransitUnits} وحدة.`,
            'اللي في الطريق مش مخزون هنا.',
            'ومش وصول مضمون بتاريخ.'] : []),
          `${pulse.salesAr}.`,
