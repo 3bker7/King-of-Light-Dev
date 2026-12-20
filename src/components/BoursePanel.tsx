@@ -36,6 +36,7 @@ import { playerLevelFromState } from '../game/personalGoals';
 import {
   bourseAffordableUnits,
   bourseBuyBatchLimitLineAr,
+  bourseCashSilverOf,
   bourseSellBatchLimitLineAr,
   boursePriceDealSourceView,
 } from '../game/bourseView';
@@ -137,13 +138,10 @@ export function BoursePanel({
   // Houses unification: standing offers/requests read live shop
   // shelves; last deal/volume read the instant receipt book.
   const houseFacilities = deriveStorageFacilities(state.cubes, state.chains.stores, makeSlotKey);
+  // V3.1627: shop-request cash reads the exact purse (half-silver
+  // steps, forged clamped, NaN/negative zero), never raw silver.
   const cashSilverOf = (owner: OwnerSeat): number =>
-    owner === 'treasury'
-      ? Math.max(0, state.gold) * 100 + Math.max(0, state.treasurySilver ?? 0)
-      : (() => {
-          const c = state.citizens.find((x) => x.id === owner);
-          return c ? Math.max(0, c.wealth) * 100 + Math.max(0, c.wageSilver ?? 0) : 0;
-        })();
+    bourseCashSilverOf(state, owner);
 
   return (
     <div className="space-y-2.5">

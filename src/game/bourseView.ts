@@ -64,6 +64,19 @@ export function bourseAffordableUnits(
   return Math.floor(boursePurseSilver(gold, silver) / priceSilver);
 }
 
+/** V3.1627: cash behind a shop's standing bourse requests — the
+ *  treasury purse or the citizen owner's purse, read exactly like
+ *  every other bourse purse. Raw silver here invented shop buying
+ *  power (forged), poisoned requests (NaN) or hid real gold
+ *  (negative); unknown owners hold no cash. */
+export function bourseCashSilverOf(state: GameState, owner: string): number {
+  if (owner === 'treasury') {
+    return boursePurseSilver(state.gold, state.treasurySilver);
+  }
+  const c = state.citizens.find((x) => x.id === owner);
+  return c ? boursePurseSilver(c.wealth, c.wageSilver) : 0;
+}
+
 export function boursePriceDealSourceView(
   state: GameState,
   isWorldBourse = false

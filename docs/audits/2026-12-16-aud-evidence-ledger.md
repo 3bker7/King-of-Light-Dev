@@ -7445,3 +7445,19 @@ v31625, v31474, v31476, v31524, v31614, honest-text,
 advisor-daily green. Build green boot stamp V3.1626; manifest
 426 files digest 381d9c77, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1627 bourse shop cash exact (2026-12-20)
+Bourse standing shop requests read raw owner purse silver in
+BoursePanel cashSilverOf: forged 9000 silver invented 90 gold of
+shop buying power, NaN poisoned requests, negative subtracted
+gold, for treasury and citizen owners alike. Owner cash now
+shares bourseCashSilverOf/boursePurseSilver (half-silver steps,
+forged clamped 99.5, NaN/negative zero, unknown owner zero)
+under 12 words; display/gate only, no frozen-economy number
+changed. Guard v31627 12 defect FAIL before (plus version/list),
+15/15 green after incl. 60 ticks; v31626, honest-text,
+advisor-daily green; houses-unify failure identical to V3.1626
+base. One-minute simulation sound (95,820 ticks, gold 1573,
+population 16). Build green boot stamp V3.1627; manifest
+426 files digest 48758bcc, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
