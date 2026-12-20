@@ -85,7 +85,7 @@ const lines: string[] = [];
   lines.push(a.dataAr);
   ok('cvs name resumes', a.dataAr.includes('السير الذاتية النشطة: 1 سيرة'), a.dataAr);
   ok('ads name postings',
-    a.dataAr.includes('إعلانات القطاع الخاص الشاغرة: 1 إعلانًا'), a.dataAr);
+    a.dataAr.includes('إعلانات القطاع الخاص الشاغرة: 1 إعلان'), a.dataAr);
 }
 
 ok('fax data lines under 12 words',

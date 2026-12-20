@@ -887,3 +887,17 @@ export const AD_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 إعلانات» / «11 إعلانًا» — private-ad count. */
 export const adsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, AD_COUNT_FORMS_AR)}`;
+
+export const RESUME_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سيرة', two: 'سيرتان', few: 'سير', many: 'سيرةً',
+};
+
+/** «3 سير» / «11 سيرةً» — active resume count. */
+export const resumesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, RESUME_COUNT_FORMS_AR)}`;
+
+/** «3 سير ذاتية تنتظر» — resumes waiting, adjective+verb agree. */
+export const resumesWaitingCountAr = (n: number): string =>
+  n === 2
+    ? '2 سيرتان ذاتيتان تنتظران'
+    : `${resumesCountAr(n)} ذاتية تنتظر`;

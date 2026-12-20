@@ -9196,3 +9196,16 @@ One-minute simulation sound (92,541 ticks, gold 1329,
 population 17). Build green boot stamp V3.1744; manifest
 427 files digest 33c44cf7, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1745 advisor labor counted nouns: advisor labor face
+printed a fixed counted noun («3 سيرة», «3 إعلانًا»,
+daily «3 سيرة ذاتية تنتظر»); now resumes/ads/
+resumesWaiting CountAr («3 سير», «2 سيرتان ذاتيتان
+تنتظران», «3 إعلانات», «1 إعلان»). Guard v31745
+fail-before (5 defect fails + version/list) then green
+incl. 60 ticks; v31744, v31683 (pin updated to
+«1 إعلان»), honest-text, advisor-daily green (13/13).
+One-minute simulation sound (88,905 ticks, gold 1333,
+population 17). Build green boot stamp V3.1745; manifest
+427 files digest 4829af3b, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

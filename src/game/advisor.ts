@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -2151,7 +2151,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
   // office === 'labor'
   const cvs = getActiveCVs(state.citizens, state.totalMonths, state.cubes);
   const unfilledAds = state.privateAds.filter((a) => a.filledBy === null).length;
-  const dataAr = `السير الذاتية النشطة: ${cvs.length} سيرة\nإعلانات القطاع الخاص الشاغرة: ${unfilledAds} إعلانًا`;
+  const dataAr = `السير الذاتية النشطة: ${resumesCountAr(cvs.length)}\nإعلانات القطاع الخاص الشاغرة: ${adsCountAr(unfilledAds)}`;
 
   if (cvs.length === 0) {
     return {
@@ -4110,7 +4110,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (cvs.length > 0) {
     missing.push({
       severity: 'medium',
-      textAr: `${cvs.length} سيرة ذاتية تنتظر عملاً — راجع مكتب العمل`,
+      textAr: `${resumesWaitingCountAr(cvs.length)} عملاً — راجع مكتب العمل`,
       action: { type: 'open_office', tab: 'labor' },
     });
   }
