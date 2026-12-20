@@ -221,6 +221,9 @@ export interface TutorialProgress {
   /** Next main-sequence index; >= main length means finished. */
   index: number;
   skipped: boolean;
+  /** V3.1441: only confirmed «تخطي الكل» silences automatic
+   *  steps — skipping the last chapter must not. */
+  autoOff?: boolean;
   /** V3.1416 just-in-time step ids already shown. */
   seen?: string[];
 }
@@ -232,6 +235,7 @@ export function loadTutorialProgress(): TutorialProgress | null {
     const parsed = JSON.parse(raw);
     if (typeof parsed?.index !== 'number') return null;
     return { index: parsed.index, skipped: !!parsed.skipped,
+      autoOff: typeof parsed.autoOff === 'boolean' ? parsed.autoOff : undefined,
       seen: Array.isArray(parsed.seen) ? parsed.seen.filter((x: unknown) => typeof x === 'string') : [] };
   } catch { return null; }
 }
@@ -269,13 +273,17 @@ export function tutorialSkipChapter(index: number) {
  *  normally, or skipping one chapter, keeps place lessons. */
 export function tutorialAutoStepsOff(
   progress: TutorialProgress | null): boolean {
-  return !!progress?.skipped &&
-    progress.index >= TUTORIAL_MAIN_STEPS.length;
+  if (!progress || progress.index < TUTORIAL_MAIN_STEPS.length)
+    return false;
+  // V3.1441: explicit flag wins; legacy end+skipped (saved
+  // before the flag) was a confirmed skip-all, stays silent.
+  return progress.autoOff ?? !!progress.skipped;
 }
 
 /** V3.1429: full restart replays the main sequence only — places
  *  already taught just-in-time stay seen and never repeat. */
 export function restartTutorialProgress(
   progress: TutorialProgress | null): TutorialProgress {
-  return { index: 0, skipped: false, seen: [...(progress?.seen ?? [])] };
+  return { index: 0, skipped: false, autoOff: false,
+    seen: [...(progress?.seen ?? [])] };
 }

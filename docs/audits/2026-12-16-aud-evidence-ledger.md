@@ -5025,3 +5025,16 @@ v31439/v31438/v31437/honest-text/advisor-daily green (13/13
 files); build green boot stamp V3.1440; manifest 426 files
 digest 7ca84763, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1441 tutorial skip last chapter: pressing «تخطي» on the
+final main step saved {index:end, skipped:true}, the exact
+shape read as confirmed «تخطي الكل», silently silencing every
+just-in-time place lesson. Explicit autoOff flag now wins:
+chapter skip saves false, confirmed skip-all saves true,
+legacy end+skipped stays silent, restart clears it. Guard
+v31441 6 defect FAIL before (plus version/list), 14/14 after
+incl. 60 ticks; v31440/v31437/v31432/v31431/v31429 (pin
+updated)/honest-text/advisor-daily green (15/15 files); build
+green boot stamp V3.1441; manifest 426 files digest 20d5af93,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

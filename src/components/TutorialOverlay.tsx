@@ -117,7 +117,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     if (replay) { close(); return; }
     if (jitStepId) { markSeen(step.id); close(); return; }
     const adv = tutorialAdvance(index);
-    saveTutorialProgress({ index: adv.next, skipped: false,
+    saveTutorialProgress({ index: adv.next, skipped: false, autoOff: false,
       seen: loadTutorialProgress()?.seen ?? [] });
     setWaiting(false);
     if (adv.pause || adv.next >= TUTORIAL_MAIN_STEPS.length) close();
@@ -130,11 +130,13 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const markSeen = (id: string) => {
     const p = loadTutorialProgress();
     saveTutorialProgress({ index: p?.index ?? index, skipped: p?.skipped ?? false,
+      autoOff: p?.autoOff,
       seen: [...new Set([...(p?.seen ?? []), id])] });
   };
-  const go = (next: number, skipped = false, pause = false) => {
+  const go = (next: number, skipped = false, pause = false,
+    autoOff = false) => {
     setWaiting(false);
-    saveTutorialProgress({ index: next, skipped,
+    saveTutorialProgress({ index: next, skipped, autoOff,
       seen: loadTutorialProgress()?.seen ?? [] });
     if (pause || next >= TUTORIAL_MAIN_STEPS.length) { close(); return; }
     setIndex(next);
@@ -155,21 +157,22 @@ export function TutorialOverlay({ active, onClaim, onClose,
     if (replay) { close(); return; }
     if (jitStepId) { markSeen(step.id); close(); return; }
     const skip = tutorialSkipChapter(index);
-    go(skip.next, true, skip.pause);
+    // V3.1441: a chapter skip never silences place lessons.
+    go(skip.next, true, skip.pause, false);
   };
   const restart = () => {
     // Restart replays the current chapter only; full restart
     // lives in Settings. Rewards never re-grant either way.
     const chapterStart = Math.max(0, TUTORIAL_MAIN_STEPS
       .findIndex((s) => s.chapter === step.chapter));
-    saveTutorialProgress({ index: chapterStart, skipped: false,
+    saveTutorialProgress({ index: chapterStart, skipped: false, autoOff: false,
       seen: loadTutorialProgress()?.seen ?? [] });
     setWaiting(false); setConfirmSkipAll(false);
     setIndex(chapterStart);
   };
   const skipAll = () => {
     if (!confirmSkipAll) { setConfirmSkipAll(true); return; }
-    go(TUTORIAL_MAIN_STEPS.length, true);
+    go(TUTORIAL_MAIN_STEPS.length, true, false, true);
   };
 
   return (

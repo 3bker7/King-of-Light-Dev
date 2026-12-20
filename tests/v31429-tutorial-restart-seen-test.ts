@@ -36,7 +36,7 @@ ok('unseen place still teaches after restart',
 ok('restart with no progress is clean',
   typeof restart === 'function' &&
   JSON.stringify(restart(null)) ===
-    JSON.stringify({ index: 0, skipped: false, seen: [] }));
+    JSON.stringify({ index: 0, skipped: false, autoOff: false, seen: [] }));
 
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('settings restart uses helper', app.includes('restartTutorialProgress'));
