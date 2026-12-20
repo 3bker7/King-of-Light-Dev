@@ -476,6 +476,38 @@ export function satisfactionReasons(
   })();
   const showIdleVenue = !!idleVenue &&
     (needs.entertainment < 60 || !emptyVenue);
+  // V3.1399: a staffed shop/market grants +15 entertainment
+  // (getEntertainmentBreakdown, V3.1316 staff law) — an idle
+  // one grants nothing, and the advisor names the workerless
+  // shop itself (V3.1309). While no shop/market is staffed and
+  // daily life is short, this reason names the idle one (either
+  // half, crewless or maintenance-stopped) and routes to it
+  // instead of generic advice. A staffed twin already grants
+  // the bonus and silences it.
+  const idleShopMarket = ((): {
+    cubeId: number; nameAr: string; degraded: boolean;
+  } | null => {
+    if (needs.entertainment >= 100) return null;
+    let idle: { cubeId: number; nameAr: string; degraded: boolean } | null =
+      null;
+    for (const c of cubes) {
+      if (c.owner !== 'player') continue;
+      for (const slot of [0, 1] as const) {
+        const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+        if (themeId !== 'shop' && themeId !== 'grand_market') continue;
+        if (!c.degraded &&
+            venueStaffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
+          return null;
+        }
+        idle ??= {
+          cubeId: c.id,
+          nameAr: themeId === 'shop' ? 'المحل' : 'السوق الكبير',
+          degraded: !!c.degraded,
+        };
+      }
+    }
+    return idle;
+  })();
   reasons.push({
     id: 'entertainment',
     labelAr: 'الحياة اليومية',
@@ -491,6 +523,10 @@ export function satisfactionReasons(
       ? idleVenue.degraded
         ? `فيه ${idleVenue.nameAr} واقف صيانة — ادفعها عشان يشتغل.`
         : `فيه ${idleVenue.nameAr} بلا طاقم — افتحه وشوف مين يشتغل.`
+      : idleShopMarket
+        ? idleShopMarket.degraded
+          ? `${idleShopMarket.nameAr} واقف صيانة — ادفعها عشان يشتغل.`
+          : `${idleShopMarket.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
       : emptyVenue
         ? emptyVenue.themeId === 'cafe'
           ? 'المقهى فاضي — افتحه وشوف مخزونه.'
@@ -502,6 +538,8 @@ export function satisfactionReasons(
       ? { kind: 'cube', cubeId: stoppedMosque.id }
       : showIdleVenue && idleVenue
         ? { kind: 'cube', cubeId: idleVenue.cubeId }
+      : idleShopMarket
+        ? { kind: 'cube', cubeId: idleShopMarket.cubeId }
       : emptyVenue
         ? { kind: 'cube', cubeId: emptyVenue.cubeId }
         : venue.operating

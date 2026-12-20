@@ -4469,3 +4469,18 @@ after incl. 60 ticks; honest-text, advisor-daily, v31396
 and v31397 green (12/12 files); build green boot stamp
 V3.1398; manifest regenerated, candidate rules 8d6a81fc
 excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1399 satisfaction daily-life reason idle shop: with a shop
+standing but no worker seated, the reason gave generic advice
+and routed to building a cafe, though a staffed shop/market
+grants +15 entertainment (V3.1316 staff law) and the advisor
+names the workerless shop itself (V3.1309); fresh kingdom
+proved it (two idle shops, entertainment 30 mosque alone).
+It now names the idle shop/market (either half, crewless or
+maintenance-stopped) and routes to it; a staffed twin already
+grants the bonus and silences it, full entertainment stays
+silent. Guard v31399 6 defect FAIL before (plus version/list),
+19/19 after incl. 60 ticks; honest-text, advisor-daily,
+v31368, v31397 and v31398 green (13/13 files); build green
+boot stamp V3.1399; manifest regenerated, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
