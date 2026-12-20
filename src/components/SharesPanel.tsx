@@ -82,7 +82,7 @@ export function SharesPanel({
   const purseSilver = (id: number): number => {
     const c = citizenById.get(id);
     if (!c) return 0;
-    return Math.max(0, Math.floor(c.wealth)) * 100 + Math.min(99, Math.max(0, Math.floor(c.wageSilver ?? 0)));
+    return Math.max(0, Math.floor(c.wealth)) * 100 + Math.min(99.5, Math.max(0, Math.round((c.wageSilver ?? 0) * 2) / 2));
   };
   const isAdult = (id: number): boolean => {
     const c = citizenById.get(id);

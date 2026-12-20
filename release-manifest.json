@@ -1,6 +1,6 @@
 {
- "version": "V3.1538",
- "digest": "187cec15867aa17b5be6c2c1403843db055d515d938239358054c1a7627178a0",
+ "version": "V3.1539",
+ "digest": "91874168126d7a2840a9b21c3ee66c06001d246d92ec1b042d95fc6e4070547c",
  "files": [
   {
    "path": "index.html",
@@ -624,7 +624,7 @@
   },
   {
    "path": "src/components/SharesPanel.tsx",
-   "sha256": "96c803001d73f06740d9a0092416c4840a9d47abd4d33e3c2b20351d18217b9c"
+   "sha256": "3d463d916259647be9d631b21803f1bc8ed6e4a66fb6cef2a7d6b3b078bf642d"
   },
   {
    "path": "src/components/StockOverlay.tsx",
@@ -736,7 +736,7 @@
   },
   {
    "path": "src/game/assetShares.ts",
-   "sha256": "e1aeb58725f27dd1a831afb2935b2f2d4eb2f3addbb608c425323e1ff923b4db"
+   "sha256": "024a34efce9c47aa499c6ebcaf1e8d2f00912b9b1615a733dcb229685b4ac112"
   },
   {
    "path": "src/game/audio.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9c7b73233cfab4f80ccf6f6d919054eff68a4650d4ba1d4b7dc4a8862ff29788"
+   "sha256": "ac9427d955e47ca96bd3f498e9aaad568dd16d0ccee40fc788808fb43b851068"
   },
   {
    "path": "src/game/visas.ts",

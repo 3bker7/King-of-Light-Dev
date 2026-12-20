@@ -6274,3 +6274,15 @@ payroll-v1 failures identical to V3.1537 base); build green boot
 stamp V3.1538; manifest 426 files digest 187cec15, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1539 share purse half silver: citizen wage silver settles in
+half steps to 99.5 and share payment reads the exact half, but
+the shares panel floored the purse at 99 — a buyer holding 99.5
+silver was shown as 99 and the no-buyer line named 99 against
+the price. Panel purse and richest line keep the half, forged
+clamped at 99.5. Guard v31539 3 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31480/honest-text/
+advisor-daily green (11/11 files); build green boot stamp
+V3.1539; manifest 426 files digest 91874168, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

@@ -575,7 +575,8 @@ export function shareOfferNoBuyerLineAr(input: {
   richestPurseSilver: number;
 }): string | null {
   const price = Math.max(0, Math.floor(input.priceSilver) || 0);
-  const richest = Math.max(0, Math.floor(input.richestPurseSilver) || 0);
+  // V3.1539: richest purse keeps its half silver, as payment does.
+  const richest = Math.max(0, Math.round((input.richestPurseSilver || 0) * 2) / 2);
   if (input.adultCount > 0 && richest >= price) return null;
   if (input.adultCount <= 0) {
     return input.inShufa
