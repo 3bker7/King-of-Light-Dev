@@ -4414,3 +4414,15 @@ honest-text 36/36, advisor-daily 83/83 and v31392 green
 (causes-ui 4 and v3230 2 pre-existing fails, identical before);
 build green boot stamp V3.1393; manifest 424 files, candidate
 rules 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1394 advisor monthly poverty line action: the citizen-
+poverty line was medium severity with no button, naming empty
+pockets and taking the player nowhere. Unpaid wages now open
+the bank when arrears stand, a maintenance-stopped workplace
+is named and opened (either half), otherwise the shop build
+that opens jobs is armed; wealthy or few citizens stay silent.
+Guard v31394 4 defect FAIL before (plus version/list), green
+after incl. 60 ticks; honest-text, advisor-daily, v31393 and
+v31376 green (12/12 files); build green boot stamp V3.1394;
+manifest 424 files digest a8543e48, candidate rules 8d6a81fc
+excluded. No economy/Firebase/public. AUD 0/24.

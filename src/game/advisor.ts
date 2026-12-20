@@ -2530,13 +2530,26 @@ export function computeAdvisorBriefing(
 
   // 7. average citizen wealth < 20 && population >= 10 -> medium
   if (avgCitizenWealth < 20 && input.population >= 10) {
+    // V3.1394: poverty named with no button took the player
+    // nowhere. Unpaid wages are the direct cause when arrears
+    // stand (bank, same remedy as the arrears lines); a stopped
+    // workplace is opened, not replaced; otherwise the shop
+    // build that opens jobs is armed (V3.1376 remedy).
+    const stoppedWorkplace = advisorStoppedWorkplaceCubeId(input.cubes);
     lines.push({
       severity: 'medium',
       textAr:
-        avgCitizenWealth < 10
-          ? `جيوب المواطنين شبه فارغة: متوسط الثروة ${avgCitizenWealth} ذهب فقط`
-          : `متوسط ثروة المواطن ${avgCitizenWealth} — الشعب فقير`,
-      action: { type: 'none' },
+        input.arrears <= 0 && stoppedWorkplace !== null
+          ? `متوسط ثروة المواطن ${avgCitizenWealth} — مكان عمل واقف صيانة، ادفعها.`
+          : avgCitizenWealth < 10
+            ? `جيوب المواطنين شبه فارغة: متوسط الثروة ${avgCitizenWealth} ذهب فقط`
+            : `متوسط ثروة المواطن ${avgCitizenWealth} — الشعب فقير`,
+      action:
+        input.arrears > 0
+          ? { type: 'open_bank' }
+          : stoppedWorkplace !== null
+            ? { type: 'focus_cube', cubeId: stoppedWorkplace }
+            : { type: 'arm_theme', themeId: 'shop' },
     });
   }
 
