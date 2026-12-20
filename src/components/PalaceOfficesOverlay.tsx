@@ -31,7 +31,7 @@ import { housingCapacityView } from '../game/housingOffice';
 import { jobsSkillUnemploymentView } from '../game/laborOffice';
 import { flooredWage } from '../game/payroll';
 import { wageMarketLines } from '../game/wagePressure';
-import { formatGoldAmountAr } from '../game/silver';
+import { formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { marriageFormationView } from '../game/marriageOffice';
 import {
   DEATH_CAUSE_LABELS_AR,
@@ -277,7 +277,7 @@ function PossessionsPanel({
         <div className="flex items-center justify-between px-2 py-1 rounded-lg bg-[#F8EED6] border border-[#E3D3AC]">
           <span className="text-xs font-bold text-[#2B2118]">الذهب</span>
           <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
-            {formatGoldAmountAr(state.gold + (state.treasurySilver ?? 0) / 100)}
+            {formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}
           </span>
         </div>
         {resourceRows.length === 0 ? (

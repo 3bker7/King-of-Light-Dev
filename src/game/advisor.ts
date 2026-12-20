@@ -54,7 +54,7 @@ import { MOSQUE_CAPACITY_PER_BUILDING } from './prayer';
 import { ageYears } from './citizens';
 import { currentOutfit, getWardrobe, wearableWardrobeOutfitIndex } from './wardrobe';
 import { STRINGS } from './strings';
-import { SILVER_PER_GOLD, averageCitizenWealthGold, formatGoldAmountAr, roundToCopperStep } from './silver';
+import { SILVER_PER_GOLD, averageCitizenWealthGold, formatGoldAmountAr, roundToCopperStep, treasuryExactGold } from './silver';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeJusticeStopAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
 import type {
@@ -1994,7 +1994,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       if (kind === 'seize') {
         if (bankCubes.length === 0) {
           return {
-            dataAr: `أراضي بنك الشعب: 0 · خزينة المملكة: ${formatGoldAmountAr(state.gold + (state.treasurySilver ?? 0) / 100)}`,
+            dataAr: `أراضي بنك الشعب: 0 · خزينة المملكة: ${formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}`,
             recommendationAr: 'انتهت الحاجة — تم استرداد الأراضي المحجوزة',
             action: { type: 'none' },
             resolved: true,
@@ -2021,7 +2021,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       }
 
       // People's Bank netWorth warning fax
-      const dataAr = `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} · وخزينتك ${formatGoldAmountAr(state.gold + (state.treasurySilver ?? 0) / 100)}`;
+      const dataAr = `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} · وخزينتك ${formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}`;
       // V3.737: the warning fax fires above 3x (bank.ts); it
       // resolves at the same 3x — resolving only at 2x kept it
       // presented as a current «تجاوزت 3 أضعاف» warning at 2.30x

@@ -7291,3 +7291,15 @@ version/list), green after incl. 60 ticks; honest-text, v31488,
 v31610, v31613, v31614 green. One-minute simulation sound. Build
 green boot stamp V3.1615; manifest 426 files, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1616 possessions/advisor treasury exact (2026-12-20)
+«ممتلكاتي» gold row and the two advisor bank-telegram treasury
+lines still read raw treasurySilver: forged silver named 100
+invented gold, negative named negative gold, NaN named NaN.
+All three faces now use treasuryExactGold (forged clamped 99.5,
+NaN zero) under 12 words; no gate or frozen-economy number
+changed, display only. Guard v31616 4 defect FAIL before (plus
+version/list), green after incl. 60 ticks; honest-text, v31615,
+advisor-daily green. One-minute simulation sound. Build green
+boot stamp V3.1616; manifest 426 files, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
