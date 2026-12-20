@@ -7581,3 +7581,17 @@ green. One-minute simulation sound (92,569 ticks, gold 1573,
 population 16). Build green boot stamp V3.1636; manifest 426
 files digest 4c70a0b9, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1637 investment financing currency named (2026-12-20)
+Financing alternatives left gold bare: crown block named only
+the amount, the treasury-cap line named neither amount nor cap,
+istisna margin and rich-partner/syndicate cost left the gold
+unnamed while sibling alternatives name «ذهب». All five now
+name ذهب on short lines under 12 words; display only, no
+frozen-economy number changed. Guard v31637 5 defect FAIL
+before (plus version/list), 13/13 green after incl. 60 ticks;
+v31636, honest-text, advisor-daily green; v375 3 fails
+identical to V3.1636 base. One-minute simulation sound
+(107,145 ticks, gold 1962, population 16). Build green boot
+stamp V3.1637; manifest 426 files digest 2fd6cf23, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

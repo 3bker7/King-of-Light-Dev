@@ -371,10 +371,10 @@ export function computeFinancingAlternatives(input: {
   const crownBlockedAr = [
     ...approvalBlockers,
     ...(amount > 0 && treasury < amount
-      ? [`الخزينة (${treasury}) لا تكفي التمويل (${amount} ذهب)`]
+      ? [`الخزينة ${treasury} ذهب لا تكفي التمويل ${amount} ذهب`]
       : []),
     ...(amount > 0 && treasuryCap !== null && amount > treasuryCap
-      ? [`التمويل ${amount} فوق سقف فائض الخزينة ${treasuryCap}`]
+      ? [`التمويل ${amount} ذهب فوق سقف فائض الخزينة ${treasuryCap} ذهب`]
       : []),
   ].join('؛ ');
   const crownBlocked = crownBlockedAr.length > 0;
@@ -427,7 +427,7 @@ export function computeFinancingAlternatives(input: {
         amount > 0 ? Math.ceil((amount + margin) / ISTISNA_TERM_MONTHS) : 0,
       eligible: !crownBlocked,
       blockedAr: crownBlockedAr,
-      costAr: `استصناع ${istisnaPart} ذهب، هامش بيع ${margin} ثابت`,
+      costAr: `استصناع ${istisnaPart} ذهب، هامش بيع ${margin} ذهب ثابت`,
       riskAr: 'الهامش لا يتراكم؛ الباقي قرض حسن',
     },
     {
@@ -450,9 +450,9 @@ export function computeFinancingAlternatives(input: {
           : ['لا فائض مواطنين يكفي التمويل الآن']),
       ].join('؛ '),
       costAr: partner
-        ? `${partner.name} يدفع ${amount} مقابل ${sharePct}٪ الربح`
+        ? `${partner.name} يدفع ${amount} ذهب مقابل ${sharePct}٪ الربح`
         : syndicate
-          ? `${syndicate.length} مواطنين يدفعون ${amount} مقابل ${sharePct}٪ الربح`
+          ? `${syndicate.length} مواطنين يدفعون ${amount} ذهب مقابل ${sharePct}٪ الربح`
           : 'الخزينة صفر؛ المواطنون من مالهم',
       riskAr: 'الغني يتحمل المخاطرة؛ الخسارة بلا توزيع',
     },
