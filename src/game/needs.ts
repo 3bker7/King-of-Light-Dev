@@ -1186,7 +1186,7 @@ export function citizenFoodNeedVarietyEffectView(
     ...(hungerActive
       ? [
           'الجوع شغال دلوقتي',
-          `بيحد رضا المملكة عند ${HUNGER_SATISFACTION_CAP}`,
+          `بيحد رضا المملكة عند ${HUNGER_SATISFACTION_CAP} من 100`,
           `درجة الغذاء وزنها ${Math.round(WEIGHT_FOOD * 100)}% في الرضا`,
           'أضعف أساسي بيحد الرضا',
           'التنوع مش بيلغي حد الجوع',
@@ -1197,7 +1197,7 @@ export function citizenFoodNeedVarietyEffectView(
           `لو المتوسط نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD}`,
           'أو انقطع المصدر',
           'ومخزون البيوت ما غطاش',
-          `الجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP}`,
+          `الجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100`,
           `درجة الغذاء وزنها ${Math.round(WEIGHT_FOOD * 100)}% في الرضا`,
           'أضعف أساسي بيحده',
         ]),
@@ -1341,8 +1341,8 @@ export function foodWaterStockView(
       ? `مخزن المملكة يكفي حوالي ${warehouseFoodDays} يوم بأكل اليوم ومن\nغير إنتاج جديد؛ مخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
       : `مخزن المملكة فيه ما يكفي حوالي ${warehouseFoodDays} يوم،\nبس الرقم ده مش واصل للناس طول ما مفيش\nمصدر شغال؛ مخزون البيوت مش محسوب هنا\nلأنه لكل أسرة لوحدها.`,
     hungerActive
-      ? `الجوع شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} ،\nوالجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} لحد ما الأكل يوصل.`
-      : `الجوع مش شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} ؛\nلو نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} أو انقطع المصدر ومخزون البيوت\nما غطاش، الجوع بيشتغل وبيحد الرضا عند ${HUNGER_SATISFACTION_CAP} .`,
+      ? `الجوع شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} ،\nوالجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100 لحد ما الأكل يوصل.`
+      : `الجوع مش شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} ؛\nلو نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} أو انقطع المصدر ومخزون البيوت\nما غطاش، الجوع بيشتغل وبيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100.`,
     waterSource
       ? `المية المخزونة ${waterStock} وحدة والبئر شغال؛\nالشرب الفعلي ${dailyWaterUnits} وحدة في اليوم — وحدة عن\nكل شخصين — ودرجة المية ${waterScore} .`
       : `المية المخزونة ${waterStock} وحدة، بس مفيش بئر صالح،\nفالمية مش واصلة للناس ودرجة المية صفر ومفيش شرب\nبيتخصم.`,

@@ -981,7 +981,7 @@ export function kingdomStars(state: GameState): KingdomStars {
         clamp01((pop - 10) / 90) *
           (0.5 + 0.5 * clamp01(state.satisfaction / 100))
       ),
-      detailAr: `السكان ${pop}، والرضا ${Math.round(state.satisfaction)}.`,
+      detailAr: `السكان ${pop}، والرضا ${Math.round(state.satisfaction)} من 100.`,
     },
     {
       id: 'world',
@@ -1003,7 +1003,7 @@ export function kingdomStars(state: GameState): KingdomStars {
       id: 'stability',
       labelAr: 'الثقة المكتسبة والاستقرار المالي',
       value: clamp01(earnedTrust * (1 - arrearsPenalty)),
-      detailAr: `الثقة المكتسبة ${Math.round(earnedTrust * 100)} % من سمعة ${Math.round(state.reputation)} فوق بداية\n50. ${arrearsExact > 0 ?`متأخرات مجمعة ${formatGoldAmountAr(arrearsExact)} تخصم من الثقة` : 'لا متأخرات — ولا تمنح نقاطًا وحدها'}.`,
+      detailAr: `الثقة المكتسبة ${Math.round(earnedTrust * 100)} % من سمعة ${Math.round(state.reputation)} من 100 فوق بداية\n50. ${arrearsExact > 0 ?`متأخرات مجمعة ${formatGoldAmountAr(arrearsExact)} تخصم من الثقة` : 'لا متأخرات — ولا تمنح نقاطًا وحدها'}.`,
     },
   ];
 

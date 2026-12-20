@@ -835,7 +835,7 @@ export function satisfactionCauseLine(input: {
   return {
     severity: input.satisfaction < 50 ? 'high' : 'medium',
     // V3.1059: advice on its own line — joined it reached 17 words.
-    textAr: `رضا الشعب ${input.satisfaction}: ${worst.labelAr} ${worst.score}/100\n${worst.adviceAr}`,
+    textAr: `رضا الشعب ${input.satisfaction} من 100: ${worst.labelAr} ${worst.score}/100\n${worst.adviceAr}`,
     action,
   };
 }
@@ -2832,8 +2832,8 @@ export function computeAdvisorBriefing(
       severity: 'positive',
       textAr:
         input.satisfaction >= 90
-          ? `رضا الشعب في قمته (${input.satisfaction}) — مملكتك تجذب القادمين الجدد`
-          : `الشعب راضٍ (${input.satisfaction}) — ظروف مثالية للنمو والتوسع`,
+          ? `رضا الشعب في قمته (${input.satisfaction} من 100) — مملكتك تجذب القادمين الجدد`
+          : `الشعب راضٍ (${input.satisfaction} من 100) — ظروف مثالية للنمو والتوسع`,
       action: { type: 'none' },
     });
   }
@@ -4352,7 +4352,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.satisfaction >= 75) {
     guidance.push({
       severity: 'positive',
-      textAr: `الشعب راضٍ (${input.satisfaction}) — ظروف مثالية للنمو والتوسع`,
+      textAr: `الشعب راضٍ (${input.satisfaction} من 100) — ظروف مثالية للنمو والتوسع`,
       action: { type: 'none' },
     });
   }

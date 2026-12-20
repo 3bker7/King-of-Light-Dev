@@ -7779,3 +7779,19 @@ simulation sound (93,941 ticks, gold 1573, population 16).
 Build green boot stamp V3.1649; manifest 426 files digest
 2a92c74f, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1650 satisfaction scale named (2026-12-20)
+Bare satisfaction/reputation scale amounts beside named twins:
+advisor cause («رضا الشعب 42: ... 30/100»), advisor peak/content
+lines monthly+daily («في قمته (92)» / «الشعب راضٍ (80)»),
+TopBar stars title («السمعة 63»), stars aspect details («السكان
+16، والرضا 42» and «من سمعة 63 فوق بداية 50» vs trust view
+«السمعة دلوقتي 63 من 100»), hunger-cap lines («بيحد الرضا عند
+50»). All now name «من 100», under 12 words; display only, no
+frozen-economy number changed. Guard v31650 7 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31649,
+honest-text, advisor-daily green (11/11 files). One-minute
+simulation sound (84,200 ticks, gold 1586, population 16).
+Build green boot stamp V3.1650; manifest 426 files digest
+e41ee569, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
