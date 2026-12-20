@@ -5243,3 +5243,18 @@ honest-text/advisor-daily green; build green boot stamp
 V3.1455; manifest 426 files digest c7863c15, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1456 advisor pill dismissals are a set: dismissing the pill
+silenced that step for its month (V3.1453) and persisted
+(V3.1454), but only one dismissal was kept — closing a second
+step in the same month overwrote the first, so the first
+shortage nagged again that month despite the player's ✕.
+Dismissals are now a validated set for the month (forged
+entries dropped, legacy single-key save still loads, new month
+still alerts, new reign clears). Guard v31456 6 FAIL before
+(defect helpers/App shape plus version/list), green after incl.
+60 ticks; v31455/v31454/v31453/v31452/honest-text/advisor-daily
+green (14/14 files, two stale pins updated to the set shape);
+build green boot stamp V3.1456; manifest 426 files, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

@@ -45,12 +45,12 @@ if (typeof parse === 'function') {
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('App loads the saved dismissal',
   app.includes('ADVISOR_PILL_DISMISSAL_STORAGE_KEY') &&
-  app.includes('parseAdvisorPillDismissalKey('));
+  app.includes('parseAdvisorPillDismissalKeys('));
 ok('App saves the dismissal on ✕',
   /localStorage\.setItem\(ADVISOR_PILL_DISMISSAL_STORAGE_KEY/.test(app));
 ok('new reign clears the saved dismissal',
   /localStorage\.removeItem\(ADVISOR_PILL_DISMISSAL_STORAGE_KEY\)/.test(app) &&
-  app.includes('setDismissedPillKey(null)'));
+  app.includes('setDismissedPillKeys([])'));
 
 const s: any = createFreshGameState(1_700_000_000_000, 4242);
 let sim: any = s;

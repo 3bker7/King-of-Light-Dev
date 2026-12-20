@@ -33,7 +33,7 @@ import {
   type EntryCloudGate,
 } from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
-import { ADVISOR_PILL_DISMISSAL_STORAGE_KEY, advisorPillDismissalKey, advisorPillDismissed, deriveFirstStep, isFirstMonthKingdom, mainScreenAdvisorStepAr, parseAdvisorPillDismissalKey } from './game/advisor';
+import { ADVISOR_PILL_DISMISSAL_STORAGE_KEY, addAdvisorPillDismissal, advisorPillDismissed, deriveFirstStep, isFirstMonthKingdom, mainScreenAdvisorStepAr, parseAdvisorPillDismissalKeys } from './game/advisor';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
 import {
@@ -506,11 +506,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // Only the ✕ dismisses; pressing the remedy keeps the pill
   // until the step is actually done or a different shortage
   // derives.
-  const [dismissedPillKey, setDismissedPillKey] = useState<string | null>(() => {
+  // V3.1456: a set of this month's dismissals — closing a second
+  // step must not resurrect the first one closed this month.
+  const [dismissedPillKeys, setDismissedPillKeys] = useState<string[]>(() => {
     try {
-      return parseAdvisorPillDismissalKey(
+      return parseAdvisorPillDismissalKeys(
         localStorage.getItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY));
-    } catch { return null; }
+    } catch { return []; }
   });
   const [worldReady, setWorldReady] = useState(false);
   useEffect(() => {
@@ -4571,7 +4573,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // from step zero and drop the old reign's tutorial state.
     // V3.1454: the new reign still gets first-month guidance —
     // the old reign's saved pill dismissal does not carry over.
-    setDismissedPillKey(null);
+    setDismissedPillKeys([]);
     try { localStorage.removeItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY); } catch { /* private mode */ }
     setJitStepId(null);
     setReplayStepId(null);
@@ -4697,7 +4699,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     ? mainScreenAdvisorStepAr(state, playerLevel, {
         pillVisible:
           (isFirstMonthKingdom(state) || Boolean(state.advisorHelp?.enabled)) &&
-          !advisorPillDismissed(dismissedPillKey, state.totalMonths, deriveFirstStep(state, playerLevel).id),
+          !advisorPillDismissed(dismissedPillKeys, state.totalMonths, deriveFirstStep(state, playerLevel).id),
         longPanelOpen:
           objectivesOpen || provincesOpen || advisorOverlayOpen ||
           bankOverlayOpen || bourseModalOpen || settingsModalOpen ||
@@ -4839,7 +4841,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           (derived, never stored), and never shows to older kingdoms. */}
       {entered && (isFirstMonthKingdom(state) || state.advisorHelp?.enabled) && (() => {
         const step = deriveFirstStep(state, playerLevel);
-        if (advisorPillDismissed(dismissedPillKey, state.totalMonths, step.id)) return null;
+        if (advisorPillDismissed(dismissedPillKeys, state.totalMonths, step.id)) return null;
         return (
           <div dir="rtl" className="advice-pill mx-2 mt-1.5 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-lg px-3 py-1.5 flex items-center justify-center gap-2 flex-wrap shrink-0">
             <span className="text-[#F2CA6B] text-xs font-extrabold">{step.titleAr}</span>
@@ -4856,9 +4858,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               type="button"
               aria-label="إغلاق التوجيه"
               onClick={() => {
-                const k = advisorPillDismissalKey(state.totalMonths, step.id);
-                setDismissedPillKey(k);
-                try { localStorage.setItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY, k); } catch { /* private mode */ }
+                const keys = addAdvisorPillDismissal(dismissedPillKeys, state.totalMonths, step.id);
+                setDismissedPillKeys(keys);
+                try { localStorage.setItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY, JSON.stringify(keys)); } catch { /* private mode */ }
               }}
               className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-white/80 hover:text-white text-xs font-extrabold"
             >

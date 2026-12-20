@@ -42,7 +42,7 @@ if (typeof key === 'function' && typeof dismissed === 'function') {
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('pill dismissal is month-scoped in App',
   app.includes('advisorPillDismissed(') &&
-  app.includes('advisorPillDismissalKey('));
+  app.includes('addAdvisorPillDismissal(')); // V3.1456 set shape
 ok('remedy press does not dismiss the pill',
   !/setDismissed\w*\(step\.id\); handleExecuteRemedy/.test(app) &&
   !app.includes('dismissedFirstStepId'));

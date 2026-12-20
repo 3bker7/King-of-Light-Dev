@@ -1083,11 +1083,14 @@ export function advisorPillDismissalKey(
 }
 
 export function advisorPillDismissed(
-  dismissedKey: string | null,
+  dismissedKey: string | string[] | null,
   totalMonths: number,
   stepId: string
 ): boolean {
-  return dismissedKey === advisorPillDismissalKey(totalMonths, stepId);
+  const key = advisorPillDismissalKey(totalMonths, stepId);
+  return Array.isArray(dismissedKey)
+    ? dismissedKey.includes(key)
+    : dismissedKey === key;
 }
 
 /** V3.1454: the dismissal survives a reload inside its month —
@@ -1109,6 +1112,41 @@ export function parseAdvisorPillDismissalKey(
   const m = /^(\d+):([a-z_]+)$/.exec(raw);
   if (!m || !ADVISOR_PILL_STEP_IDS.includes(m[2])) return null;
   return `${Number(m[1])}:${m[2]}`;
+}
+
+/** V3.1456: dismissals are a set, not one slot — dismissing a
+ *  second step in the same month must not resurrect the first
+ *  step the player already closed that month. The saved set is
+ *  validated entry by entry (a forged entry cannot silence a
+ *  step), and the pre-V3.1456 single-key save still loads. */
+export function parseAdvisorPillDismissalKeys(
+  raw: unknown
+): string[] {
+  if (typeof raw !== 'string' || raw === '') return [];
+  let entries: unknown[] = [raw];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) entries = parsed;
+  } catch { /* legacy single key, not JSON */ }
+  const keys: string[] = [];
+  for (const entry of entries) {
+    const key = parseAdvisorPillDismissalKey(entry);
+    if (key && !keys.includes(key)) keys.push(key);
+  }
+  return keys.slice(-64);
+}
+
+export function addAdvisorPillDismissal(
+  keys: string[],
+  totalMonths: number,
+  stepId: string
+): string[] {
+  const month = Math.trunc(totalMonths ?? 0);
+  // Older months can never match again — prune them so the set
+  // stays this month's dismissals only.
+  const kept = keys.filter((k) => k.startsWith(`${month}:`));
+  const key = advisorPillDismissalKey(month, stepId);
+  return kept.includes(key) ? kept : [...kept, key].slice(-64);
 }
 
 export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
