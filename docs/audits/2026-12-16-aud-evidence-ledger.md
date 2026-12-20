@@ -5170,3 +5170,17 @@ green; build green boot stamp V3.1450; manifest 426
 files digest 5e8e06d6, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1451 paid advisor toggle same month free: stopping the
+paid advisor and turning it back on inside the same month
+charged the 5-gold salary a second time (proven: gold
+1669 -> 1664 on re-enable with paidMonth === totalMonths),
+and a treasury under 5 gold refused a month already bought.
+Re-enabling a paid month is now free and says so («المستشار
+اشتغل — مرتب الشهر مدفوع.»); a new month still charges and
+an unpaid poor treasury is still refused. Guard v31451
+3 defect FAIL before (plus version/list), 11/11 after incl.
+60 ticks; v31450/v31449/honest-text/advisor-daily green;
+build green boot stamp V3.1451; manifest 426 files digest
+ab600d27, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

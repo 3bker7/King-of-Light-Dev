@@ -6666,6 +6666,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return { ...state, advisorHelp: { enabled: false, paidMonth: state.advisorHelp?.paidMonth ?? -1 } };
       }
       if (state.advisorHelp?.enabled) return state;
+      // V3.1451: a month already paid stays paid — toggling off
+      // and back on inside it re-enables free, and a treasury
+      // under 5 gold cannot refuse a month already bought.
+      if (state.advisorHelp?.paidMonth === state.totalMonths) {
+        return {
+          ...state,
+          advisorHelp: { enabled: true, paidMonth: state.totalMonths },
+          toasts: appendToasts(state.toasts, [createToast('المستشار اشتغل — مرتب الشهر مدفوع.', 'success')]),
+        };
+      }
       if (state.gold < 5) {
         return { ...state, toasts: appendToasts(state.toasts, [createToast('الخزينة مش مكفية مرتب المستشار — 5 ذهب.', 'warning')]) };
       }
