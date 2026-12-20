@@ -33,7 +33,7 @@ function softChime(muted = false) {
 function AdvisorFigure() {
   // Covered-face advisor: keffiyeh + agal + robe, no facial features.
   return (
-    <svg viewBox="0 0 64 80" className="h-20 w-16 shrink-0 tutorial-bob"
+    <svg viewBox="0 0 64 80" className="h-14 w-11 sm:h-20 sm:w-16 shrink-0 tutorial-bob"
       role="img" aria-label="المستشار">
       <path d="M14 78 L20 44 Q32 36 44 44 L50 78 Z" fill="#14524A" />
       <path d="M20 44 Q32 52 44 44 L42 78 L22 78 Z" fill="#0E3A34" />
@@ -179,7 +179,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
           <span className="tutorial-arrow absolute -bottom-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>
         </div>
       )}
-      <div className="pointer-events-auto absolute inset-x-2 bottom-[calc(76px+env(safe-area-inset-bottom))] mx-auto flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 p-3 shadow-2xl">
+      {/* V3.1419 phone: while waiting for real practice the card
+          shrinks to a slim hint bar (tutorial-compact) so it stops
+          covering the phone build sheet / place modal the player
+          was sent to use. */}
+      <div className={`pointer-events-auto absolute inset-x-2 bottom-[calc(76px+env(safe-area-inset-bottom))] mx-auto flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 shadow-2xl ${waiting ? 'tutorial-compact p-2' : 'p-2.5 sm:p-3'}`}>
         <AdvisorFigure />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
@@ -188,9 +192,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
               {jitStepId ? 'خطوة في وقتها' : `${index + 1}/${TUTORIAL_MAIN_STEPS.length}`}{step.rewardGold > 0 ? ` · هدية ${step.rewardGold} ذهب` : ''}
             </span>
           </div>
+          {!waiting && (
           <p className="mt-1 text-sm font-bold leading-snug text-[#2B2118]">
             {step.textAr}
           </p>
+          )}
           {waiting && (
             <p className="mt-1 text-sm font-black text-[#14524A]">
               {step.practiceHintAr ?? 'ابنِه فعلًا الأول، أنا مستنيك هنا.'}
@@ -205,13 +211,13 @@ export function TutorialOverlay({ active, onClaim, onClose,
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
               {replay ? 'إغلاق' : 'تخطي'}
             </button>
-            {!replay && (
+            {!waiting && !replay && (
             <button type="button" onClick={restart}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
               إعادة المرحلة
             </button>
             )}
-            {!jitStepId && !replay && (
+            {!waiting && !jitStepId && !replay && (
               <button type="button" onClick={skipAll}
                 className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
                 {confirmSkipAll ? 'متأكد؟ تخطي الكل' : 'تخطي الكل'}
