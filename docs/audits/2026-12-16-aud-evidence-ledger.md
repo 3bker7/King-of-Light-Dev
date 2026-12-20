@@ -9135,3 +9135,16 @@ simulation sound (92,199 ticks, gold 1333, population 17).
 Build green boot stamp V3.1740; manifest 427 files digest
 687ab315, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1741 advisor sick counted nouns: advisor sick lines
+printed a fixed plural for every count («فيه 1 مرضى»,
+«2 مرضى بلا عيادة», «11 مرضى»); now patientsCountAr
+(«1 مريض», «2 مريضان», «3 مرضى», «11 مريضًا») in the
+first step and daily briefing, six lines. Guard v31741
+fail-before (defect fails + version/list) then green
+incl. 60 ticks; v31740, honest-text, advisor-daily
+green (12/12). One-minute simulation sound (92,843
+ticks, gold 1329, population 17). Build green boot
+stamp V3.1741; manifest 427 files digest fca3db48,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

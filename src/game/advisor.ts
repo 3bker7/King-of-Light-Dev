@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, plotsCountAr, pointsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
+import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -1330,13 +1330,13 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step(clinic.built && clinic.idleCubeId !== null ? {
       id: 'clinic',
       titleAr: 'ابدأ من هنا: شغّل العيادة',
-      reasonAr: `فيه ${sick} مرضى والعيادة واقفة — افتحها.`,
+      reasonAr: `فيه ${patientsCountAr(sick)} والعيادة واقفة — افتحها.`,
       buttonAr: 'افتح العيادة',
       action: { type: 'focus_cube', cubeId: clinic.idleCubeId },
     } : {
       id: 'clinic',
       titleAr: 'ابدأ من هنا: ابنِ عيادة',
-      reasonAr: `فيه ${sick} مرضى بلا عيادة — العيادة أول خطوة.`,
+      reasonAr: `فيه ${patientsCountAr(sick)} بلا عيادة — العيادة أول خطوة.`,
       buttonAr: 'جهّز عيادة',
       action: { type: 'arm_theme', themeId: 'clinic' },
     });
@@ -2985,7 +2985,7 @@ export function computeAdvisorBriefing(
     } else if (sick >= 1 && !clinic.built) {
       lines.push({
         severity: 'high',
-        textAr: `${sick} مرضى بلا عيادة — ابنِ عيادة.`,
+        textAr: `${patientsCountAr(sick)} بلا عيادة — ابنِ عيادة.`,
         // V3.1375: advice takes the player to the place — arm the
         // clinic build instead of naming it with no action.
         action: { type: 'arm_theme', themeId: 'clinic' },
@@ -2993,7 +2993,7 @@ export function computeAdvisorBriefing(
     } else if (sick >= 1 && clinic.degraded) {
       lines.push({
         severity: 'high',
-        textAr: `${sick} مرضى والعيادة متوقفة صيانة — ادفع الصيانة.`,
+        textAr: `${patientsCountAr(sick)} والعيادة متوقفة صيانة — ادفع الصيانة.`,
         action: clinic.idleCubeId !== null
           ? { type: 'focus_cube', cubeId: clinic.idleCubeId }
           : { type: 'none' },
@@ -3001,7 +3001,7 @@ export function computeAdvisorBriefing(
     } else if (sick >= 1 && clinic.built && !clinic.working) {
       lines.push({
         severity: 'high',
-        textAr: `${sick} مرضى والعيادة بلا طبيب — الدواء وحده لا يعالج أحدًا`,
+        textAr: `${patientsCountAr(sick)} والعيادة بلا طبيب — الدواء وحده لا يعالج أحدًا`,
         // V3.1375: focus the doctorless clinic itself, like the
         // degraded line above already does.
         action: clinic.idleCubeId !== null
@@ -3011,7 +3011,7 @@ export function computeAdvisorBriefing(
     } else if (sick >= 3 && medicineStock <= 0) {
       lines.push({
         severity: 'medium',
-        textAr: `${sick} مرضى ودواء العيادات نفد — الاستيراد يحتاج ذهبًا في الخزينة`,
+        textAr: `${patientsCountAr(sick)} ودواء العيادات نفد — الاستيراد يحتاج ذهبًا في الخزينة`,
         // V3.1377: the line names treasury gold — open the bank,
         // the same remedy the medicine first step offers.
         action: { type: 'open_bank' },
