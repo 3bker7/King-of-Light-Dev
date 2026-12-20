@@ -169,7 +169,13 @@ export function foodSourceState(
       }
     }
   }
-  return { exists, working, idleCubeId, degraded: degraded && !working, stoppedCubeId };
+  return {
+    exists, working,
+    // V3.1408: words read `degraded`, button reads idleCubeId —
+    // degraded words must open the stopped source (school law).
+    idleCubeId: degraded && !working ? stoppedCubeId : idleCubeId,
+    degraded: degraded && !working, stoppedCubeId,
+  };
 }
 
 export interface AdvisorCurrentState {
@@ -310,7 +316,12 @@ export function advisorClinicState(
       }
     }
   }
-  return { built, working, degraded: degraded && !working, idleCubeId, stoppedCubeId, workingSlots, workingCubeId };
+  return {
+    built, working, degraded: degraded && !working,
+    // V3.1408: degraded words open the stopped clinic.
+    idleCubeId: degraded && !working ? stoppedCubeId : idleCubeId,
+    stoppedCubeId, workingSlots, workingCubeId,
+  };
 }
 
 /** V3.1294: a shop counts only while standing and not degraded —
@@ -337,6 +348,7 @@ export function advisorShopState(
   let working = false;
   let degraded = false;
   let idleCubeId: number | null = null;
+  let stoppedCubeId: number | null = null;
   let workingCubeId: number | null = null;
   let stocked = false;
   // V3.1327: spending.ts buys only where the shelf holds food
@@ -360,6 +372,7 @@ export function advisorShopState(
       built = true;
       if (c.degraded) {
         degraded = true;
+        if (stoppedCubeId === null) stoppedCubeId = c.id;
         if (idleCubeId === null) idleCubeId = c.id;
       } else if (staffed) {
         working = true;
@@ -377,7 +390,9 @@ export function advisorShopState(
     built,
     working,
     degraded: degraded && !working,
-    idleCubeId: working ? null : idleCubeId,
+    // V3.1408: degraded words open the stopped shop.
+    idleCubeId: working ? null
+      : (degraded ? stoppedCubeId : idleCubeId),
     workingCubeId,
     stocked,
   };
@@ -530,6 +545,7 @@ export function advisorClothingShopState(
   let working = false;
   let degraded = false;
   let idleCubeId: number | null = null;
+  let stoppedCubeId: number | null = null;
   let workingCubeId: number | null = null;
   let stocked = false;
   let stockTotal = 0;
@@ -541,6 +557,7 @@ export function advisorClothingShopState(
       built = true;
       if (c.degraded) {
         degraded = true;
+        if (stoppedCubeId === null) stoppedCubeId = c.id;
         if (idleCubeId === null) idleCubeId = c.id;
       } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
         working = true;
@@ -563,7 +580,9 @@ export function advisorClothingShopState(
     built,
     working,
     degraded: degraded && !working,
-    idleCubeId: working ? null : idleCubeId,
+    // V3.1408: degraded words open the stopped clothing shop.
+    idleCubeId: working ? null
+      : (degraded ? stoppedCubeId : idleCubeId),
     workingCubeId,
     stocked,
     stockTotal,

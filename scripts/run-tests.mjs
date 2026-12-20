@@ -548,6 +548,7 @@ export const CURATED = [
   'tests/v31405-food-cause-water-root-test.ts',
   'tests/v31406-food-cause-input-root-test.ts',
   'tests/v31407-advisor-school-message-destination-test.ts',
+  'tests/v31408-advisor-message-destination-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

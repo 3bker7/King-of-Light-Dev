@@ -4597,3 +4597,17 @@ ticks; v31319, v31401, advisor-daily and honest-text green;
 build green boot stamp V3.1407; manifest regenerated,
 candidate rules 8d6a81fc excluded. No economy/Firebase/
 public. AUD 0/24.
+
+V3.1408 advisor message/destination (food/clinic/shop/
+clothing): same defect as school V3.1407 — reason words read
+`degraded` while the button opened the first idle building, so
+an unstaffed building listed before a maintenance-stopped one
+kept the destination while the words said «واقف صيانة».
+foodSourceState/advisorClinicState/advisorShopState/
+advisorClothingShopState now return the stopped building as
+idleCubeId whenever degraded is named, either order, either
+half; unstaffed alone opens itself. Guard v31408 8 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31407, advisor-daily and honest-text green (4/4 files); build
+green boot stamp V3.1408; manifest regenerated, candidate
+rules 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
