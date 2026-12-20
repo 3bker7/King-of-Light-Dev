@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
-  tutorialSkipChapter, tutorialResumeIndex,
+  tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -246,7 +246,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-black text-[#14524A]">{step.titleAr}</p>
             <span className="text-xs font-extrabold text-[#8A6D2F]">
-              {jitStepId ? 'خطوة في وقتها' : `${index + 1}/${TUTORIAL_MAIN_STEPS.length}`}{step.rewardGold > 0 && !claimedIds.includes(step.id) ? ` · هدية ${step.rewardGold} ذهب` : ''}
+              {tutorialStepContextLabel({ replay, jit: !!jitStepId, index, total: TUTORIAL_MAIN_STEPS.length })}{step.rewardGold > 0 && !claimedIds.includes(step.id) ? ` · هدية ${step.rewardGold} ذهب` : ''}
             </span>
           </div>
           {!waiting && (

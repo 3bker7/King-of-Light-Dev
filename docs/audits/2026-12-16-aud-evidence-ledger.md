@@ -5110,3 +5110,16 @@ v31443/v31440/v31439/v31438/honest-text/advisor-daily green
 (16/16 files); build green boot stamp V3.1446; manifest 426
 files digest 5bf670c3, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1447 tutorial replay label: a guide replay rides
+jitStepId (V3.1440) but the card header read jitStepId
+alone, so every replay was labelled «خطوة في وقتها» — a
+just-in-time step it is not. tutorialStepContextLabel now
+names the real context: replay «إعادة شرح», just-in-time
+keeps its label, main keeps its counter. Guard v31447
+5 defect FAIL before (plus version/list), 8/8 after incl.
+60 ticks; v31446/v31445/v31444/v31443/v31440/honest-text/
+advisor-daily green (15/15 files); build green boot stamp
+V3.1447; manifest 426 files digest e948f700, candidate
+rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

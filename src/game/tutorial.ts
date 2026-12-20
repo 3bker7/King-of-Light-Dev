@@ -315,3 +315,14 @@ export function tutorialResumeIndex(index: number,
     claimed.includes(TUTORIAL_MAIN_STEPS[i].id)) i++;
   return i;
 }
+
+/** V3.1447: card header names the step's real context — a
+ *  guide replay rides jitStepId (V3.1440) but is no
+ *  just-in-time step, so replay wins the label. */
+export function tutorialStepContextLabel(args: {
+  replay: boolean; jit: boolean; index: number; total: number;
+}): string {
+  if (args.replay) return 'إعادة شرح';
+  if (args.jit) return 'خطوة في وقتها';
+  return `${args.index + 1}/${args.total}`;
+}
