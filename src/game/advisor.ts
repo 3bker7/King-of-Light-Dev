@@ -3793,10 +3793,19 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       input.totalMonths
     ).needs;
     if (foodSource && needs.food < 50) {
+      // V3.1390: low food score never arms a new farm beside a
+      // stopped food source — same law as the first step and
+      // the low-food-days line (V3.1305/V3.1389): the stopped
+      // source is named and opened first.
+      const stoppedFood = foodSourceStateNow.stoppedCubeId;
       missing.push({
         severity: 'high',
-        textAr: `الغذاء لا يكفي الشعب حالياً (درجة الغذاء ${needs.food}/100) — ابنِ مزرعة`,
-        action: { type: 'arm_theme', themeId: 'farm' },
+        textAr: stoppedFood !== null
+          ? `الغذاء قليل (درجة ${needs.food}/100) — مصدر طعام واقف صيانة، ادفعها`
+          : `الغذاء لا يكفي الشعب حالياً (درجة الغذاء ${needs.food}/100) — ابنِ مزرعة`,
+        action: stoppedFood !== null
+          ? { type: 'focus_cube', cubeId: stoppedFood }
+          : { type: 'arm_theme', themeId: 'farm' },
       });
     }
     if (hasWell && needs.water < 50) {

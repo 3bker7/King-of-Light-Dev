@@ -4361,3 +4361,16 @@ v31305, v31344 and v31388 green (9/9 files); build green boot
 stamp V3.1389; manifest 424 files digest fe31dfb7, candidate
 rules 8d6a81fc excluded. No economy/Firebase/public.
 AUD 0/24.
+
+V3.1390 advisor daily food-need stopped source: the daily
+summary's food-need line always armed a new farm beside a
+working food source when the food score was low, even with a
+maintenance-stopped food source beside it ready to feed people
+again. It now names and opens the stopped source (either
+half), arms the farm only when none stands stopped, and stays
+silent with enough food at home. Guard v31390 4 defect FAIL
+before (plus version/list), 16/16 after incl. 60 ticks;
+honest-text, advisor-daily, v31388 and v31389 green (8/8
+files); build green boot stamp V3.1390; manifest 424 files
+digest 89999203, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
