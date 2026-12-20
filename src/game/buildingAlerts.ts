@@ -280,13 +280,17 @@ export function buildingAlertProblemCauseFixView(input: {
     : input.alerts.filter((a) => a.cubeId === input.selectedCubeId).length;
   const alliedCount = input.alliedCount ?? 0;
   const linesAr: string[] = [
-    `${input.alerts.length} تنبيه/${cubeIds.size} قطعة؛ هنا ${selectedTotal}: صيانة${counts.degraded} طاقم${counts.unstaffed} مدخل${counts.shortage} استثمار${counts.land_request} خاص${counts.project_waiting}`,
+    // V3.1674: every count names its unit; the old glued line
+    // printed bare kind counts with no unit at all.
+    `${input.alerts.length} تنبيهًا على ${cubeIds.size} قطعة؛ هنا ${selectedTotal} تنبيهًا`,
+    `صيانة ${counts.degraded} تنبيهًا · طاقم ${counts.unstaffed} تنبيهًا · مدخل ${counts.shortage} تنبيهًا`,
+    `استثمار ${counts.land_request} تنبيهًا · خاص ${counts.project_waiting} تنبيهًا`,
     'مش مخزن ولا وعد، ما بيصرفش؛ حل تنبيه واحد ما بيمسحش.',
     'الصيانة تنبيه واحد للقطعة؛ المملكة شهريًا، والخاص من مال صاحبه.',
     'نقص الطاقم بالأرقام؛ التعيين تلقائي، والسكان مش للشراء، بلا تاريخ مضمون.',
     'المخزن المركزي مغطي؟ المشكلة نقل أو طاقم أو صيانة، مش شراء.',
     alliedCount > 0
-      ? `طلب الاستثمار بالمستشار؛ طلب الحليف عند حليفك ${alliedCount} بلا تسليم مضمون.`
+      ? `طلب الاستثمار بالمستشار؛ طلب الحليف عند ${alliedCount} حليفًا بلا تسليم مضمون.`
       : 'طلب الاستثمار بالمستشار؛ من غير حليف، السفارات الثنائية بس.',
     'المشروع الخاص شهريًا بقدرة صاحبه؛ تكرار الفشل بيرجع الأرض للتاج.',
   ];
@@ -478,7 +482,9 @@ export function deriveBuildingAlerts(input: {
           ? inputs
               .map((inp) => {
                 const stock = Math.max(0, Math.floor(input.warehouse![inp.resource] ?? 0));
-                return `يحتاج ${inp.amount} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة وبالمخزن ${stock} — ينقص ${Math.max(0, inp.amount - stock)}`;
+                // V3.1674: stock and shortage name «وحدة» like the
+                // stewardship stock line; they ended bare.
+                return `يحتاج ${inp.amount} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة\nوبالمخزن ${stock} وحدة — ينقص ${Math.max(0, inp.amount - stock)} وحدة`;
               })
               .join('\n')
           : null;
@@ -556,7 +562,7 @@ export function deriveBuildingAlerts(input: {
         // V3.866: bill parts, owner funds, shortfall and retries
         // each own visual line — joined they reached 13 words
         // (احمد law 2026-12-17).
-        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)}\nبناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)}${ownerFunds !== null ?`\nومعاه ${fmtGold(ownerFunds)}${ownerFunds < totalGold ? `\nينقصه ${fmtGold(totalGold - ownerFunds)}` : ''}` : ''}\nمحاولات البناء الفاشلة المسجلة ${retries}.`,
+        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)}\nبناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)}${ownerFunds !== null ?`\nومعاه ${fmtGold(ownerFunds)}${ownerFunds < totalGold ? `\nينقصه ${fmtGold(totalGold - ownerFunds)}` : ''}` : ''}\nمحاولات البناء الفاشلة المسجلة ${retries} مرة.`,
         remedyAr: 'بيتبني تلقائيًا في المحاولة الشهرية لو الأرض صالحة وصاحبه\nيقدر على الفاتورة كلها؛ أزرار الطريق بتفتح أماكن بس\nومش بتدفع عنه، وتكرار الفشل بيرجع الأرض للتاج.',
       });
     }

@@ -84,7 +84,7 @@ check(waiting.detailAr.includes('سامي المغربي') &&
   waiting.detailAr.includes('فاتورته دلوقتي') &&
   waiting.detailAr.includes('ومعاه 1 ذهب') &&
   waiting.detailAr.includes('ينقصه') &&
-  waiting.detailAr.includes('محاولات البناء الفاشلة المسجلة 2'),
+  waiting.detailAr.includes('محاولات البناء الفاشلة المسجلة 2 مرة'),
   'waiting facts kept', waiting.detailAr);
 
 check(GAME_VERSION === 'V3.866', 'version is V3.866', GAME_VERSION);

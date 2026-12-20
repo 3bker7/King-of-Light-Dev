@@ -814,6 +814,7 @@ export const CURATED = [
   'tests/v31671-mosque-count-units-test.ts',
   'tests/v31672-daily-bond-count-units-test.ts',
   'tests/v31673-chain-store-count-units-test.ts',
+  'tests/v31674-building-alert-count-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

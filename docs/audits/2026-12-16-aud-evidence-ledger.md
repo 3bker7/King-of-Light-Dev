@@ -8165,3 +8165,19 @@ advisor-daily, v3831 green (12/12 files). One-minute simulation
 sound (95,414 ticks, gold 1688, population 16). Build green boot
 stamp V3.1673; manifest 426 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1674 building-alert count units named (2026-12-20)
+Building-alert counts printed bare with no unit: the shortage
+exact line ended in naked stock/shortage numbers, the
+waiting-project retries were bare, and the problem/cause/fix
+summary glued bare kind counts and a bare allied count, while
+neighbouring lines name «وحدة» / «ذهب» / «مواطنًا». All now name
+«وحدة» / «مرة» / «تنبيهًا» / «حليفًا», every line under 12
+words. Display only, no frozen-economy number changed. Guard
+v31674 7 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31673, honest-text, advisor-daily, v3324 green
+(12/12 files); v3866 pin updated, its version-pin failure is
+the pre-existing kind. One-minute simulation sound (95,263
+ticks, gold 648, population 16). Build green boot stamp
+V3.1674; manifest 426 files digest c0fe5a19, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
