@@ -17,7 +17,12 @@ import {
 import { computeEmploymentCounts, workingCitizenIds } from '../game/workerCounts';
 import { citizenHousingLabelAr } from '../game/houses';
 import { citizenFoodNeedVarietyEffectView, foodWaterStockView } from '../game/needs';
-import { starsOrFractionCountAr } from '../game/countNounAr';
+import {
+  citizensCountAr,
+  familiesCountAr,
+  individualsCountAr,
+  starsOrFractionCountAr,
+} from '../game/countNounAr';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import type { GameState } from '../game/types';
 
@@ -296,8 +301,8 @@ function PopulationBody({
       </div>
       <div className="font-black mb-1.5">
         {filter === 'families'
-          ? `السجل المدني — الأسر (${families.length})`
-          : `السجل المدني — أسماء الناس (${shown.length})`}
+          ? `السجل المدني — الأسر (${familiesCountAr(families.length)})`
+          : `السجل المدني — أسماء الناس (${citizensCountAr(shown.length)})`}
       </div>
       <div className="flex flex-wrap gap-1.5 mb-2">
         {FILTERS.map((f) => (
@@ -322,8 +327,8 @@ function PopulationBody({
           {families.map((family) => (
             <div key={family.householdId}>
               <div className="font-black text-[13px] mb-1">
-                أسرة {family.members[0].name} — {family.members.length}{' '}
-                {family.members.length === 1 ? 'فرد' : 'أفراد'}
+                أسرة {family.members[0].name} —{' '}
+                {individualsCountAr(family.members.length)}
               </div>
               <ul className="space-y-1.5">{family.members.map(citizenRow)}</ul>
             </div>

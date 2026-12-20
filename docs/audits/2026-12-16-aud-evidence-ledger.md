@@ -9979,3 +9979,15 @@ simulation sound (88,183 ticks, gold 1337, pop 17). Build
 green boot stamp V3.1806; manifest 427 files digest
 44b79f77, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1807 registry panel counted noun: civil-registry panel
+headings printed family/citizen counts bare («الأسر (2)»,
+«أسماء الناس (11)») and family row used fixed plural
+(«2 أفراد», «11 أفراد»). Now via familiesCountAr/
+citizensCountAr/individualsCountAr («2 أسرتان»,
+«11 مواطنًا», «2 فردان», «11 فردًا»). Guard v31807
+fail-before (6 defect fails + version/list) then green
+incl. 60 ticks; v31806, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound (88,691 ticks,
+gold 1337, pop 17). Build green boot stamp V3.1807;
+manifest 427 files digest ae70d126, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
