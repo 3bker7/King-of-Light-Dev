@@ -1205,8 +1205,8 @@ export class ShipmentLedger {
     if (next === 'delivered') r.lateTicks = Math.max(0, args.tick - r.etaTick);
     if (next === 'lost' || next === 'damaged') {
       r.claimAr = next === 'lost'
-        ? `ضاعت في الطريق: تعويضك ${r.insuranceSilver + r.guaranteeSilver} فضة`
-        : `اتلفت في الطريق: تعويضك ${r.insuranceSilver + r.guaranteeSilver} فضة`;
+        ? `ضاعت في الطريق: تعويضك ${formatSilverAr(r.insuranceSilver + r.guaranteeSilver)}`
+        : `اتلفت في الطريق: تعويضك ${formatSilverAr(r.insuranceSilver + r.guaranteeSilver)}`;
     }
     r.state = next;
     if (SHIPMENT_TERMINAL.has(next)) {

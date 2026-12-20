@@ -6914,3 +6914,17 @@ storage-distribution 1 fail identical to V3.1587 base); build
 green boot stamp V3.1588; manifest 426 files digest 0d9e82a1,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1589 shipment claim silver name: the lost/damaged shipment
+claim named the insurance+guarantee compensation as a raw
+silver count («تعويضك 250.5 فضة» for a jewelry shipment, base
+220 silver) although the compensation passes one gold, hiding
+the gold part, while market/bourse/storage-sale money already
+names gold and silver. The claim now names gold/silver through
+formatSilverAr, half-silver preserved; under-gold stays silver.
+Guard v31589 6 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31588/honest-text/advisor-daily green
+(storage-distribution 1 fail identical to V3.1588 base); build
+green boot stamp V3.1589; manifest 426 files digest ce897738,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
