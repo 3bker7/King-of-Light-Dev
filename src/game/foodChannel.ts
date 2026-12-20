@@ -355,9 +355,37 @@ export function explainFoodShortage(input: {
     };
   }
   if (shortage) {
+    // V3.1406: the missing input is named in Arabic and is the
+    // root — the raw shortage code (no_crops) reached the
+    // player's face, and the producer root armed another
+    // pasture instead of the farm whose crops it waits for.
+    const INPUT_ROOT: Partial<Record<string, { inputAr: string; root: ThemeId; rootAr: string }>> = {
+      no_crops: { inputAr: 'خضروات', root: 'farm', rootAr: 'مزرعة الخضروات' },
+      no_flour: { inputAr: 'دقيق', root: 'mill', rootAr: 'الطاحونة' },
+      no_wheat: { inputAr: 'قمح', root: 'wheat_farm', rootAr: 'مزرعة القمح' },
+    };
+    const input = INPUT_ROOT[shortage];
+    if (input) {
+      const rootCubes = cubes.filter(
+        (c) => c.owner === 'player' &&
+          (c.themeId === input.root || c.secondThemeId === input.root)
+      );
+      if (rootCubes.length > 0 && rootCubes.every((c) => c.degraded)) {
+        return {
+          good,
+          sentenceAr: `لا ${goodAr}: المخزن فارغ و${PRODUCER_AR[good]} واقف بلا ${input.inputAr} —\n${input.rootAr} واقفة صيانة، ادفعها.`,
+          rootThemeId: input.root,
+        };
+      }
+      return {
+        good,
+        sentenceAr: `لا ${goodAr}: المخزن فارغ و${PRODUCER_AR[good]} واقف بلا ${input.inputAr} —\nابنِ ${input.rootAr} تغذّيه.`,
+        rootThemeId: input.root,
+      };
+    }
     return {
       good,
-      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف لنقص\nمدخلاته (${shortage}) — أكمِل سلسلته.`,
+      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف لنقص\nمدخلاته — أكمِل سلسلته.`,
       rootThemeId: producerTheme,
     };
   }

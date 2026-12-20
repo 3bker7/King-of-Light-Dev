@@ -4569,3 +4569,17 @@ honest-text, advisor-daily and v31404 green (5/5 files);
 build green boot stamp V3.1405; manifest regenerated,
 candidate rules 8d6a81fc excluded. No economy/Firebase/
 public. AUD 0/24.
+
+V3.1406 food-cause input root: a producer stopped on a
+missing input printed the raw English shortage code on the
+player's face («مدخلاته (no_crops)») and recorded the
+producer as root, so the advisor armed another pasture
+instead of the farm whose crops it waits for. The missing
+input is now named in Arabic and roots at its producer
+(crops→farm, flour→mill, wheat→wheat farm): arm it when
+none stands, focus it when stopped. Guard v31406 9 defect
+FAIL before (plus version/list), green after incl. 60
+ticks; v31405, honest-text and advisor-daily green
+(11/11 files); build green boot stamp V3.1406; manifest
+regenerated, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
