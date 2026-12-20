@@ -5313,7 +5313,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             )}
             {visitingKingdom && (
               <div className="absolute bottom-24 sm:bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
-                <div className="pointer-events-auto flex max-h-[48vh] w-full max-w-xl flex-col items-center gap-1 overflow-y-auto px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
+                <div aria-label="زيارة مملكة" className="pointer-events-auto flex max-h-[48vh] w-full max-w-xl flex-col items-center gap-1 overflow-y-auto px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
                   <span className="min-w-0 max-w-full text-center leading-5">{visitingView?.titleAr}</span>
                   {visitingBuildingLinesAr.length > 0 && (
                     <span className="max-w-full text-center text-xs font-bold leading-5 opacity-95">

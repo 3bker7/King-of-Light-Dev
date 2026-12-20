@@ -75,9 +75,9 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
     textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'البورصة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-opened', practiceHintAr: 'افتح البورصة الأول وشوف الأسعار.' },
   { id: 'market-players', chapter: 3, titleAr: 'سوق اللاعبين',
-    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'العالم المشترك', rewardGold: 4, trigger: 'market', practiceFlag: 'market-opened', practiceHintAr: 'افتح سوق اللاعبين الأول وشوفه.' },
+    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'السوق العالمي', rewardGold: 4, trigger: 'market', practiceFlag: 'market-opened', practiceHintAr: 'افتح سوق اللاعبين الأول وشوفه.' },
   { id: 'visit-kingdoms', chapter: 3, titleAr: 'زيارة الممالك',
-    textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'العالم المشترك', rewardGold: 4, trigger: 'visit', practiceFlag: 'visit-opened', practiceHintAr: 'زور مملكة الأول وشوفها بنفسك.' },
+    textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'زيارة مملكة', rewardGold: 4, trigger: 'visit', practiceFlag: 'visit-opened', practiceHintAr: 'زور مملكة الأول وشوفها بنفسك.' },
   { id: 'settings-restart', chapter: 3, titleAr: 'الإعدادات والتعليم',
     textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4, practiceFlag: 'settings-opened', practiceHintAr: 'افتح الإعدادات الأول وشوف مكانها.' },
   // V3.1417 just-in-time: each place teaches itself on first open.
@@ -155,6 +155,8 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1439: market/visit glow rings the market panel and the
+// visit banner — both rang the shared-world chip instead.
 // V3.1438: land-expansion glow rings the provinces chip itself —
 // it opened from the provinces panel but rang the build menu,
 // a different place than the one explained.

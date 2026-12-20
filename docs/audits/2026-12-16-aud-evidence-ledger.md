@@ -4998,3 +4998,17 @@ advisor-daily green (13/13 files); build green boot stamp
 V3.1438; manifest 426 files, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1439 tutorial market/visit glow: the «سوق اللاعبين» step
+opens from the market overlay and «زيارة الممالك» while
+visiting, but both glow targets were the shared-world chip
+(«العالم المشترك») in the top bar — the ring lit a different
+place than the one explained, and the visit banner carried no
+label for the ring to find. Market now rings «السوق العالمي»
+and visit rings «زيارة مملكة», the banner carrying that
+aria-label. Guard v31439 5 defect FAIL before (plus
+version/list), 21/21 after incl. 60 ticks;
+v31438/v31437/v31436/honest-text/advisor-daily green; build
+green boot stamp V3.1439; manifest 426 files, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
