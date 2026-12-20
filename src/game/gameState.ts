@@ -5944,7 +5944,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           zeroReason = `ما اتشراش حاجة — مكان تخزين ${resName0} في المخزن\nالمركزي مليان، ومفيش حاجة اتخصمت.`;
         } else if (action.side === 'buy') {
           const unitPrice = getEffectiveBuyPrice(state.prices[action.resource], state.cubes, state.citizens);
-          zeroReason = `ما اتشراش حاجة — خزينتك ما تكفيش تمن وحدة\nواحدة من ${resName0} (${unitPrice} فضة)،\nومفيش حاجة اتخصمت.`;
+          // V3.1583: name the unit price in gold and silver — a
+          // jewelry unit starts at 220 silver, so the raw count
+          // hid the gold part from the player.
+          zeroReason = `ما اتشراش حاجة — خزينتك ما تكفيش تمن وحدة\nواحدة من ${resName0} (${formatSilverAr(unitPrice)})،\nومفيش حاجة اتخصمت.`;
         } else {
           zeroReason = `ما تمتش صفقة ${resName0} — ومفيش حاجة اتخصمت ولا اتنقلت.`;
         }

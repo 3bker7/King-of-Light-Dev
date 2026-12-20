@@ -723,6 +723,7 @@ export const CURATED = [
   'tests/v31580-share-offer-toast-silver-name-test.ts',
   'tests/v31581-market-price-bounds-silver-name-test.ts',
   'tests/v31582-market-buy-shortfall-silver-name-test.ts',
+  'tests/v31583-bourse-zero-buy-unit-price-silver-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

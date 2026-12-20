@@ -6831,3 +6831,16 @@ honest-text/advisor-daily green (7/7 files); build green boot
 stamp V3.1582; manifest 426 files digest e4b6b8a4, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1583 bourse zero-buy unit price silver name: the bourse
+zero-buy refusal named the unit price as a raw silver count
+(«(220 فضة)» for a jewelry unit at its 220-silver base) although
+it passes one gold, hiding the gold part, while bourse face
+prices already name gold and silver since V3.1576. The refusal
+now names gold and silver through formatSilverAr, half-silver
+preserved; under-gold unchanged. Guard v31583 5 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31582/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1583; manifest 426 files digest 6d04bac2,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
