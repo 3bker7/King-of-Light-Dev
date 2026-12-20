@@ -7830,3 +7830,16 @@ v395-integration, v3975 green (13/13 files). One-minute
 simulation sound (92,673 ticks, gold 1573, population 16).
 Build green boot stamp V3.1652; manifest 426 files, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1653 kingdom path scale named (2026-12-20)
+Advisor kingdom-path line printed specialization, market trust,
+welfare, coercion and tax morale as bare numbers although every
+one is clamped 0..100, while satisfaction/reputation faces name
+«من 100». All five now name «من 100», every line under 12 words.
+Display only, no frozen-economy number changed. Guard v31653
+5 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31652, honest-text, advisor-daily, v3835 green
+(12/12 files). One-minute simulation sound (94,424 ticks,
+gold 1573, population 16). Build green boot stamp V3.1653;
+manifest 426 files digest b7af173b, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

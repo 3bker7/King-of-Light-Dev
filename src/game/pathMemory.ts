@@ -569,9 +569,9 @@ export function describeKingdomPath(raw: KingdomPathState | undefined): string {
     // V3.835: Arabic resource name, never the raw key («wheat») on
     // the player's face; unknown declared, key never shown.
     ...(top && (top[1] ?? 0) >= 35
-      ? [`التخصص الأقوى ${(STRINGS.resources as Partial<Record<string, string>>)[top[0]] ?? 'سلعة غير معروفة'} (${Math.round(top[1] ?? 0)}).`]
+      ? [`التخصص الأقوى ${(STRINGS.resources as Partial<Record<string, string>>)[top[0]] ?? 'سلعة غير معروفة'} (${Math.round(top[1] ?? 0)} من 100).`]
       : []),
-    `ثقة السوق ${Math.round(s.institutions.marketTrust)} · الرعاية ${Math.round(s.institutions.welfareCapacity)}.`,
-    `الإكراه ${Math.round(s.institutions.coercion)} · أخلاق الضريبة ${Math.round(s.taxMorale)}.`,
+    `ثقة السوق ${Math.round(s.institutions.marketTrust)} من 100 · الرعاية ${Math.round(s.institutions.welfareCapacity)} من 100.`,
+    `الإكراه ${Math.round(s.institutions.coercion)} من 100 · أخلاق الضريبة ${Math.round(s.taxMorale)} من 100.`,
   ].join('\n');
 }
