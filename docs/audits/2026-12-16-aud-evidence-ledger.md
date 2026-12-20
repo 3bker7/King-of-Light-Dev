@@ -7023,3 +7023,14 @@ advisor-daily green (11/11 files). Build green boot stamp
 V3.1597; manifest 426 files digest 66cbb52f, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1598 away spent name: away-report citizen-spending line named
+fractional gold bare («المواطنون أنفقوا 12.5 ذهب») hiding silver,
+although citizen spending settles in silver and reaches the report
+divided by 100, beside the business-tax line already naming
+gold/silver. Now names gold/silver through formatGoldAmountAr.
+Guard v31598 2 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31597/honest-text/advisor-daily green.
+Build green boot stamp V3.1598; manifest 426 files digest
+e2693aa4, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

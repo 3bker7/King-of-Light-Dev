@@ -264,7 +264,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               <span className="tabular-nums-latin">
                 {/* V3.1486: each fact its own short line — glued with
                     a fractional tax they reached 13 words. */}
-                <span className="block">أثناء غيابك: المواطنون أنفقوا {report.citizenSpentTotal ?? 0} ذهب</span>
+                <span className="block">أثناء غيابك: المواطنون أنفقوا {formatGoldAmountAr(report.citizenSpentTotal ?? 0)}</span>
                 <span className="block">وضريبة المشاريع المحصّلة {formatGoldAmountAr(report.businessTaxTotal ?? 0)}</span>
               </span>
             </div>
