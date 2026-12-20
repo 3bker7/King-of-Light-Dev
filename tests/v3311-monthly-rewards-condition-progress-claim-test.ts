@@ -45,7 +45,7 @@ ok(text.includes('هدف 50000 بالتحدي، لكنه شهري'), '50k challe
 ok(text.includes('الجمع من مخزن المملكة فعلًا'), 'collected source is real warehouse inflow');
 ok(text.includes('الحد 500 مورد بالنبضة'), 'per-tick collect cap declared');
 ok(text.includes('أيام الدخول أيام حقيقية مختلفة'), 'login days are distinct real days');
-ok(text.includes('التوظيف: شغال 14/20 مواطن'), 'employment progress and reward declared');
+ok(text.includes('التوظيف: شغال 14 من 20 مواطنًا'), 'employment progress and reward declared');
 ok(text.includes('20 على الأقل، أو +ربع الشغالين'), 'employment target rule declared');
 ok(employmentGoalTarget(16) === 20 && employmentGoalTarget(40) === 50, 'employment target formula unchanged');
 ok(text.includes('تجارة 250 لاعب (2/250)'), 'trade progress declared');

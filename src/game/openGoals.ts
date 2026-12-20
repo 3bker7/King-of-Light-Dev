@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
-import { minutesCountAr } from './countNounAr';
+import { citizensCountAr, minutesCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -442,7 +442,7 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   const login18 = g.loginDaysMonth.length >= 18;
   claim(`collect-month35:${M}`, g.collectedMonth >= 35000 && login22, () => { reward.coins += 5; reward.goldPerCitizen += 45; }, 'شهري: 35000 مورد ودخول 22 يوم — +5 عملات و+45 ذهب/مواطن');
   claim(`collect-month50:${M}`, g.collectedMonth >= 50000 && login18, () => { reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2; }, '50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +2 ماس');
-  claim(`employ:${M}`, (ev.employed ?? 0) >= g.employmentTarget, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `شهري: توظيف ${g.employmentTarget} مواطن — +2 عملة و+1 ذهب/مواطن`);
+  claim(`employ:${M}`, (ev.employed ?? 0) >= g.employmentTarget, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `شهري: توظيف ${citizensCountAr(g.employmentTarget)} — +2 عملة و+1 ذهب/مواطن`);
   claim(`trade-250-month:${M}`, g.tradePlayersMonth.length >= 250, () => { reward.diamonds += 3; }, 'هدف شهري: تجارة مع 250 لاعباً — +3 ماس');
   if ((ev.allianceMembers ?? 0) > 3 && !g.allianceClaimed && !g.ready.includes('alliance')) {
     g = { ...g, ready: [...g.ready, 'alliance'].slice(-10000) };
@@ -501,7 +501,7 @@ export function claimOpenGoalReward(
     reward.labelsAr.push('50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +2 ماس');
   } else if (baseId === 'employ') {
     reward.coins += 2; reward.goldPerCitizen += 1;
-    reward.labelsAr.push(`شهري: توظيف ${g.employmentTarget} مواطن — +2 عملة و+1 ذهب/مواطن`);
+    reward.labelsAr.push(`شهري: توظيف ${citizensCountAr(g.employmentTarget)} — +2 عملة و+1 ذهب/مواطن`);
   } else if (baseId === 'trade-250-month') {
     reward.diamonds += 3;
     reward.labelsAr.push('هدف شهري: تجارة مع 250 لاعباً — +3 ماس');
@@ -633,7 +633,7 @@ export function monthlyRewardsView(
     'مش ساعات لعب متراكمة.',
     'تسجيل أيام الدخول على جهازك بس.',
     'مش تأكيد رسمي لحضورك.',
-    `التوظيف: شغال ${emp}/${employmentTarget} مواطن.`,
+    `التوظيف: شغال ${emp} من ${citizensCountAr(employmentTarget)}.`,
     'في أماكن عمل حقيقية.',
     'الجائزة: عملتان وذهب لكل مواطن.',
     'الهدف يتحدد أول الشهر.',
@@ -1096,7 +1096,7 @@ export function openGoalCards(
     ...dailyCards,
     card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', weekCollected, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
     card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة', 'شهري — بيتصفّر آخر الشهر · الدخول مسجل على جهازك'),
-    card(`employ:${M}`, 'monthly', `شغّل ${monthEmploymentTarget} مواطن`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
+    card(`employ:${M}`, 'monthly', `شغّل ${citizensCountAr(monthEmploymentTarget)}`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
     card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي في حفظك — مرة واحدة بس'),
     // Challenge missions: the hard, rare ones — same real claims.
     card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر آخر الشهر · الدخول مسجل على جهازك'),

@@ -1,6 +1,6 @@
 {
- "version": "V3.1745",
- "digest": "4829af3b1e99fce00804dae35b8e4d0fa39a892ec0daf6e69643cb289489875c",
+ "version": "V3.1746",
+ "digest": "f459e210918c34ee245312b11025972f4baca10d832db99d630aad4f53e41d31",
  "files": [
   {
    "path": "index.html",
@@ -1216,7 +1216,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "f7824a28d1479bd2c7d48196d836db3faf575481035167860fdc2288586f7f94"
+   "sha256": "6c15168db55371d255fd57ac28b0de789b5ccba3deac9fd06e11f8317ddf3982"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "347af6cfe6923ca4ffe041e59e68bfd61c565d26ccbbbaa0dafffc6c4883a7cb"
+   "sha256": "0d56e1d821cbe59af44041cc2cb65158e5741b4a6575e9b704921805ae2bbffd"
   },
   {
    "path": "src/game/visas.ts",

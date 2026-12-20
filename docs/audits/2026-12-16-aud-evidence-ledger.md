@@ -9209,3 +9209,17 @@ One-minute simulation sound (88,905 ticks, gold 1333,
 population 17). Build green boot stamp V3.1745; manifest
 427 files digest 4829af3b, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1746 monthly employment counted nouns: monthly
+employment goal printed a fixed counted noun
+(«شغّل 20 مواطن», «شغال 14/20 مواطن», «توظيف 20 مواطن»);
+now citizensCountAr («شغّل 20 مواطنًا»,
+«شغال 14 من 20 مواطنًا», «103 مواطنين», «100 مواطن»).
+Guard v31746 fail-before (6 defect fails + version/list)
+then green incl. 60 ticks; v31745, honest-text,
+advisor-daily green (12/13 with v3311 pin updated;
+its one remaining failure identical to V3.1745 base).
+One-minute simulation sound (95,706 ticks, gold 1329,
+population 17). Build green boot stamp V3.1746;
+manifest 427 files digest f459e210, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
