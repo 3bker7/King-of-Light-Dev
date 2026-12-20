@@ -808,6 +808,16 @@ export const PURCHASABLE_LAND_COUNT_FORMS_AR: CountNounFormsAr = {
 export const purchasableLandsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PURCHASABLE_LAND_COUNT_FORMS_AR)}`;
 
+export const UNAVAILABLE_LAND_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أرض غير متاحة', two: 'أرضان غير متاحتان',
+  few: 'أراضٍ غير متاحة', many: 'أرضًا غير متاحة',
+};
+
+/** «2 أرضان غير متاحتان» / «11 أرضًا غير متاحة» — blocked-land
+ *  count in the bulk-buy bar. */
+export const unavailableLandsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, UNAVAILABLE_LAND_COUNT_FORMS_AR)}`;
+
 export const STEP_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'خطوة', two: 'خطوتان', few: 'خطوات', many: 'خطوة',
 };

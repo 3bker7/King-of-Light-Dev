@@ -13,7 +13,7 @@ const insufficient=(src.match(/bulkSummary\.buyableIds\.length > 0\s*\?\s*'([^']
 check('short blocked text is shown',blocked.length>0);
 check('short insufficient-gold text is shown',insufficient.length>0);
 check('combined warning under 12 words',words(`${blocked} ${insufficient}`)<12,`${words(`${blocked} ${insufficient}`)} words: ${blocked} ${insufficient}`);
-check('keeps unavailable count',blocked.includes('3')&&blocked.includes('غير متاحة'),blocked);
+check('keeps unavailable count',src.includes('unavailableLandsCountAr(bulkSummary.blockedIds.length)'),blocked);
 check('keeps order and refused announcement',insufficient.includes('بالترتيب')&&insufficient.includes('نعلن المتعذر'),insufficient);
 console.log(`\n==== V3.773 BULK BUY WARNING UNDER 12 WORDS: ${pass} passed, ${fail} failed ====`);
 if(fail)process.exit(1);

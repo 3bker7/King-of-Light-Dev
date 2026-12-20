@@ -10006,3 +10006,20 @@ sound (93,766 ticks, gold 1329, pop 17). Build green boot
 stamp V3.1808; manifest 427 files digest dba91c74,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1809 bulk-buy bar counted noun: confirmation bar printed
+blocked lands bare with fixed adjective («2 غير متاحة»,
+«3 غير متاحة»), selected ratio with fixed singular
+(«2 / 20 أرض»), confirm button bare count
+(«تأكيد الشراء (2)»). Now via landsCountAr/
+landsObjectCountAr and new unavailableLandsCountAr
+(«2 أرضان غير متاحتان», «11 أرضًا غير متاحة»,
+«تأكيد شراء 2 أرضين»); v3773 pin updated to the named
+helper. Guard v31809 fail-before (11 defect fails +
+version/list) then green incl. 60 ticks; v31808,
+honest-text, advisor-daily green, v3773 back to base
+(12/13 files; remaining v3773 stale version pin identical
+to V3.1808 base). One-minute simulation sound (91,361
+ticks, gold 1333, pop 17). Build green boot stamp
+V3.1809; manifest 427 files digest 2c66315e, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

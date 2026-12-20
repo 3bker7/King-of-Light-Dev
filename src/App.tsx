@@ -58,7 +58,7 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
-import { citizensCountAr, registeredDiamondsCountAr, travelersCountAr, unitsCountAr, unitsObjectCountAr } from './game/countNounAr';
+import { citizensCountAr, landsCountAr, landsObjectCountAr, registeredDiamondsCountAr, travelersCountAr, unavailableLandsCountAr, unitsCountAr, unitsObjectCountAr } from './game/countNounAr';
 import { referralGrantGold } from './game/referral';
 import {
   captureReferralRefFromUrl,
@@ -5254,7 +5254,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                   <span className="flex items-center gap-2 min-w-0">
                     <span className="text-[#14524A]">شراء متعدد</span>
                     <span className="tabular-nums-latin text-[#6F5C43]">
-                      {bulkSummary.selectedCount} / {BULK_BUY_MAX_CUBES} أرض
+                      {landsCountAr(bulkSummary.selectedCount)} / {landsCountAr(BULK_BUY_MAX_CUBES)}
                     </span>
                   </span>
                   <span
@@ -5275,7 +5275,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 {(bulkSummary.blockedIds.length > 0 || !bulkFundingOk) && (
                   <p className="text-xs font-bold text-[#A83629] leading-snug">
                     {bulkSummary.blockedIds.length > 0
-                      ? `${bulkSummary.blockedIds.length} غير متاحة. `
+                      ? `${unavailableLandsCountAr(bulkSummary.blockedIds.length)}. `
                       : ''}
                     {!bulkFundingOk && bulkSummary.buyableIds.length > 0
                       ? 'مالك لا يكفي الكل؛ نشتري بالترتيب ونعلن المتعذر.'
@@ -5289,7 +5289,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                     onClick={handleConfirmBulkBuy}
                     className="flex-1 min-h-11 px-3 py-1.5 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold transition-colors"
                   >
-                    تأكيد الشراء ({bulkSummary.buyableIds.length})
+                    تأكيد شراء {landsObjectCountAr(bulkSummary.buyableIds.length)}
                   </button>
                   <button
                     type="button"
