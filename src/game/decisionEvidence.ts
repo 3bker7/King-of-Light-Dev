@@ -10,6 +10,7 @@
 // unknown actions/factors fall back to their raw recorded key, and a
 // citizen with no record yields null (the card hides the section).
 
+import { pointsObjectCountAr } from './countNounAr';
 import { STRINGS } from './strings';
 import type { DecisionRecord } from './types';
 
@@ -53,7 +54,7 @@ function factorAr(factor: { key: string; weight: number }): string {
 function outcomeAr(record: DecisionRecord): string {
   if (record.action === 'mood_opinion') {
     const sign = record.outcome > 0 ? '+' : '';
-    return `تغيّر رأيه في الملك ${sign}${record.outcome} نقطة`;
+    return `تغيّر رأيه في الملك ${sign}${pointsObjectCountAr(record.outcome)}`;
   }
   if (record.outcome === 1) return 'تمّ القرار';
   if (record.outcome === 0) return 'لم يتمّ القرار';

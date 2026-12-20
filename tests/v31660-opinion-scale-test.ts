@@ -71,7 +71,7 @@ const evidence = latestDecisionEvidence(
   1,
 );
 ok('evidence opinion change names points',
-  evidence?.outcomeAr === 'تغيّر رأيه في الملك +5 نقطة',
+  evidence?.outcomeAr === 'تغيّر رأيه في الملك +5 نقاط',
   evidence?.outcomeAr ?? '');
 ok('evidence line under 12 words',
   words(evidence?.outcomeAr ?? '') < 12, evidence?.outcomeAr ?? '');

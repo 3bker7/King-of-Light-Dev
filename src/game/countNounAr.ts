@@ -981,3 +981,7 @@ export const POINT_AFTER_BA_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «بـ3 نقاط» / «بـ2 نقطتين» — point count after بـ. */
 export const pointsAfterBaCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, POINT_AFTER_BA_COUNT_FORMS_AR)}`;
+
+/** «+3 نقاط» / «-2 نقطتين» — signed point change amount. */
+export const pointsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, POINT_AFTER_BA_COUNT_FORMS_AR)}`;

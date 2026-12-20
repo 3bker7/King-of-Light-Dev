@@ -9351,3 +9351,15 @@ ticks, gold 1325, population 17). Build green boot
 stamp V3.1755; manifest 427 files digest 2a8690f8,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1756 decision-evidence points counted noun: citizen
+decision evidence printed a fixed counted noun
+(«+3 نقطة», «-2 نقطة»); now pointsObjectCountAr
+(«+3 نقاط», «-2 نقطتين»). Guard v31756 fail-before
+(8 defect fails + version/list) then green incl.
+60 ticks; v31755, v31660 (pin updated), honest-text,
+advisor-daily green (13/13). One-minute simulation
+sound (93,637 ticks, gold 1329, population 17).
+Build green boot stamp V3.1756; manifest 427 files
+digest 05bbaf77, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
