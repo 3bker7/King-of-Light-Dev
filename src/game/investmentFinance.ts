@@ -29,7 +29,7 @@
 // month defers, and deferral adds nothing. Every leg is a transfer
 // of existing gold — nothing is minted, nothing burned.
 import { ISTISNA_MARGIN_BASE } from './constants';
-import { monthsCountAr } from './countNounAr';
+import { citizensCountAr, monthsCountAr } from './countNounAr';
 import { privateBooksNet } from './privateBooks';
 import type {
   Citizen,
@@ -453,7 +453,7 @@ export function computeFinancingAlternatives(input: {
       costAr: partner
         ? `${partner.name} يدفع ${amount} ذهب مقابل ${sharePct}٪ الربح`
         : syndicate
-          ? `${syndicate.length} مواطنين يدفعون ${amount} ذهب مقابل ${sharePct}٪ الربح`
+          ? `${citizensCountAr(syndicate.length)} ${syndicate.length === 2 ? 'يدفعان' : 'يدفعون'} ${amount} ذهب مقابل ${sharePct}٪ الربح`
           : 'الخزينة صفر؛ المواطنون من مالهم',
       riskAr: 'الغني يتحمل المخاطرة؛ الخسارة بلا توزيع',
     },

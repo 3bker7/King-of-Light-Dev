@@ -9629,3 +9629,16 @@ V3.1775 base. One-minute simulation sound (68,069 ticks,
 gold 1602, population 16). Build green boot stamp V3.1776;
 manifest 427 files digest fa0414fb, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1777 syndicate citizens counted noun: advisor financing
+cost and partnership ledger label printed a fixed citizen
+plural for every pool («2 مواطنين يدفعون», «11 مواطنين»);
+now citizensCountAr with dual verb and citizensObjectCountAr
+(«2 مواطنان يدفعان», «3 مواطنين يدفعون», «11 مواطنًا»,
+«شراكة 11 مواطنًا»). Guard v31777 fail-before (8 defect
+fails + version/list) then green incl. 60 ticks; v31776,
+v31637 (pin updated), honest-text, advisor-daily green
+(13/13 files). One-minute simulation sound (95,847 ticks,
+gold 1573, population 16). Build green boot stamp V3.1777;
+manifest 427 files digest 96f5e68f, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

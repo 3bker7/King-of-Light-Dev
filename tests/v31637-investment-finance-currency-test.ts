@@ -55,7 +55,7 @@ const synd = computeFinancingAlternatives({
 });
 const syndRich = synd.find((a: any) => a.kind === 'rich_musharaka') as any;
 ok('syndicate cost names gold',
-  syndRich.costAr.includes('يدفعون 50 ذهب مقابل'), syndRich.costAr);
+  syndRich.costAr.includes('يدفعان 50 ذهب مقابل'), syndRich.costAr);
 
 for (const line of [
   thinBy.qard_hasan.blockedAr, thinBy.istisna.costAr,

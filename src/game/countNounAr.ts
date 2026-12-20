@@ -35,6 +35,15 @@ export const TIMES_COUNT_FORMS_AR: CountNounFormsAr = {
 export const citizensCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, CITIZEN_COUNT_FORMS_AR)}`;
 
+export const CITIZEN_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مواطن', two: 'مواطنين', few: 'مواطنين', many: 'مواطنًا',
+};
+
+/** «شراكة 2 مواطنين» / «شراكة 11 مواطنًا» — citizen count after
+ *  a verbal noun (oblique dual). */
+export const citizensObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, CITIZEN_OBJECT_COUNT_FORMS_AR)}`;
+
 /** «5 مرات» / «11 مرة» — count with its times noun. */
 export const timesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, TIMES_COUNT_FORMS_AR)}`;

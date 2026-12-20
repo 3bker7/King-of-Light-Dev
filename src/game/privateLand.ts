@@ -27,7 +27,7 @@ import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
 import { formatGoldAmountAr, purseAdd, purseValueSilver } from './silver';
-import { monthsCountAr, plotsCountAr } from './countNounAr';
+import { citizensObjectCountAr, monthsCountAr, plotsCountAr } from './countNounAr';
 import { economicPathShares } from './pathMemory';
 import { needEffectPoints } from './humanNeeds';
 import { findPalaceCube, getCubePurchasePrice } from './production';
@@ -1753,7 +1753,7 @@ export function resolveLandRequest(input: {
         ? `استصناع مشروع المواطن ${citizen.name}`
         : financeKind === 'rich_musharaka'
           ? syndicate && syndicate.length > 1
-            ? `شراكة ${syndicate.length} مواطنين في مشروع ${citizen.name}`
+            ? `شراكة ${citizensObjectCountAr(syndicate.length)} في مشروع ${citizen.name}`
             : `شراكة المواطن الغني ${partner?.name ?? ''} في مشروع ${citizen.name}`
           : `قرض حسن استثماري للمواطن ${citizen.name} (يُسدد أصله فقط)`;
   let grantSlice = slice;
