@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, TUTORIAL_STEPS } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, TUTORIAL_MAIN_STEPS, justInTimeStep } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -484,10 +484,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // saved progress, restart lives in Settings («البرنامج التعليمي»).
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [tutorialNonce, setTutorialNonce] = useState(0);
+  // V3.1416 just-in-time tutorial: first open of bourse / player
+  // market / visit shows that place's step in its moment.
+  const [jitStepId, setJitStepId] = useState<string | null>(null);
   useEffect(() => {
     if (!entered) return;
     const progress = loadTutorialProgress();
-    if (!progress || progress.index < TUTORIAL_STEPS.length) {
+    if (!progress || progress.index < TUTORIAL_MAIN_STEPS.length) {
       setTutorialOpen(true);
     }
   }, [entered]);
@@ -1107,6 +1110,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   >({});
   const [worldKingdoms, setWorldKingdoms] = useState<WorldKingdom[]>([]);
   const [visitingKingdom, setVisitingKingdom] = useState<{ uid: string; nameAr: string; buildingsAr: string } | null>(null);
+  useEffect(() => {
+    if (!entered || tutorialOpen || jitStepId) return;
+    const trigger = bourseModalOpen ? 'bourse'
+      : marketOverlayOpen ? 'market'
+      : visitingKingdom ? 'visit' : null;
+    if (!trigger) return;
+    const step = justInTimeStep(trigger,
+      loadTutorialProgress()?.seen ?? []);
+    if (step) setJitStepId(step.id);
+  }, [entered, tutorialOpen, jitStepId, bourseModalOpen,
+    marketOverlayOpen, visitingKingdom]);
   const myPlayerId = worldUser?.uid ?? localPlayerId();
   // V3.24/V3.1053: visitors must see my CURRENT buildings. ONE
   // unified publish path (registry + verified shape) owns the
@@ -5891,9 +5905,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           once the player enters. */}
       <TutorialOverlay
         key={tutorialNonce}
-        active={entered && tutorialOpen}
+        active={entered && (tutorialOpen || !!jitStepId)}
+        jitStepId={tutorialOpen ? null : jitStepId}
+        buildingThemes={state.cubes.flatMap((c) =>
+          [c.themeId, c.secondThemeId].filter(Boolean) as string[])}
         onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
-        onClose={() => setTutorialOpen(false)}
+        onClose={() => { setTutorialOpen(false); setJitStepId(null); }}
       />
       <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => { enteredRef.current = true; setEntered(true); }} playerLevel={playerLevel} />
     </div>

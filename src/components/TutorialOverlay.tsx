@@ -7,7 +7,8 @@
 // Arab keffiyeh, as everywhere in the game.
 import { useEffect, useRef, useState } from 'react';
 import {
-  TUTORIAL_STEPS, loadTutorialProgress, saveTutorialProgress,
+  TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone,
+  loadTutorialProgress, saveTutorialProgress,
 } from '../game/tutorial';
 
 function softChime() {
@@ -46,15 +47,21 @@ function AdvisorFigure() {
   );
 }
 
-export function TutorialOverlay({ active, onClaim, onClose }: {
+export function TutorialOverlay({ active, onClaim, onClose,
+  jitStepId = null, buildingThemes = [] }: {
   active: boolean;
   onClaim: (stepId: string) => void;
   onClose: () => void;
+  /** V3.1416: single just-in-time step (first open of its place). */
+  jitStepId?: string | null;
+  /** V3.1416: standing building themes, for real practice. */
+  buildingThemes?: string[];
 }) {
   const [index, setIndex] = useState(() =>
     loadTutorialProgress()?.index ?? 0);
+  const [waiting, setWaiting] = useState(false);
   const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  const step = TUTORIAL_STEPS[index];
+  const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
   const timer = useRef<number | null>(null);
 
   // Glow ring follows the explained place (aria-label substring).
@@ -73,20 +80,55 @@ export function TutorialOverlay({ active, onClaim, onClose }: {
     return () => { if (timer.current) window.clearInterval(timer.current); };
   }, [active, step]);
 
+  // V3.1416 real practice: building it while the step is open
+  // finishes the step at once (immediate feedback + grant).
+  const builtNow = !!step?.practiceTheme &&
+    buildingThemes.includes(step.practiceTheme);
+  useEffect(() => {
+    if (!active || !step?.practiceTheme || !builtNow || !waiting) return;
+    softChime(); onClaim(step.id);
+    if (jitStepId) { markSeen(step.id); onClose(); return; }
+    const next = index + 1;
+    saveTutorialProgress({ index: next, skipped: false,
+      seen: loadTutorialProgress()?.seen ?? [] });
+    setWaiting(false);
+    if (next >= TUTORIAL_MAIN_STEPS.length) onClose(); else setIndex(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, builtNow, waiting]);
+
   if (!active || !step) return null;
 
+  const markSeen = (id: string) => {
+    const p = loadTutorialProgress();
+    saveTutorialProgress({ index: p?.index ?? index, skipped: p?.skipped ?? false,
+      seen: [...new Set([...(p?.seen ?? []), id])] });
+  };
   const go = (next: number, skipped = false) => {
-    saveTutorialProgress({ index: next, skipped });
-    if (next >= TUTORIAL_STEPS.length) { onClose(); return; }
+    setWaiting(false);
+    saveTutorialProgress({ index: next, skipped,
+      seen: loadTutorialProgress()?.seen ?? [] });
+    if (next >= TUTORIAL_MAIN_STEPS.length) { onClose(); return; }
     setIndex(next);
   };
-  const understood = () => { softChime(); onClaim(step.id); go(index + 1); };
-  const skipChapter = () => {
-    const next = TUTORIAL_STEPS.findIndex(
-      (s, i) => i > index && s.chapter !== step.chapter);
-    go(next === -1 ? TUTORIAL_STEPS.length : next, true);
+  const understood = () => {
+    // Practice steps finish by really building, not press alone:
+    // already standing counts; otherwise wait here for the build.
+    if (!practiceDone(step, buildingThemes)) { setWaiting(true); return; }
+    softChime(); onClaim(step.id);
+    if (jitStepId) { markSeen(step.id); onClose(); return; }
+    go(index + 1);
   };
-  const restart = () => { saveTutorialProgress({ index: 0, skipped: false }); setIndex(0); };
+  const skipChapter = () => {
+    if (jitStepId) { markSeen(step.id); onClose(); return; }
+    const next = TUTORIAL_MAIN_STEPS.findIndex(
+      (s, i) => i > index && s.chapter !== step.chapter);
+    go(next === -1 ? TUTORIAL_MAIN_STEPS.length : next, true);
+  };
+  const restart = () => {
+    saveTutorialProgress({ index: 0, skipped: false,
+      seen: loadTutorialProgress()?.seen ?? [] });
+    setWaiting(false); setIndex(0);
+  };
 
   return (
     <div dir="rtl" className="pointer-events-none fixed inset-0 z-[95]">
@@ -115,16 +157,21 @@ export function TutorialOverlay({ active, onClaim, onClose }: {
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-black text-[#14524A]">{step.titleAr}</p>
             <span className="text-xs font-extrabold text-[#8A6D2F]">
-              {index + 1}/{TUTORIAL_STEPS.length} · هدية {step.rewardGold} ذهب
+              {jitStepId ? 'خطوة في وقتها' : `${index + 1}/${TUTORIAL_MAIN_STEPS.length}`} · هدية {step.rewardGold} ذهب
             </span>
           </div>
           <p className="mt-1 text-sm font-bold leading-snug text-[#2B2118]">
             {step.textAr}
           </p>
+          {waiting && (
+            <p className="mt-1 text-sm font-black text-[#14524A]">
+              ابنِه فعلًا الأول، أنا مستنيك هنا.
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap gap-1.5">
             <button type="button" onClick={understood}
               className="min-h-11 rounded-xl bg-[#14524A] px-4 text-sm font-black text-white shadow">
-              {index + 1 >= TUTORIAL_STEPS.length ? 'فهمت، خلصنا' : 'فهمت، التالي'}
+              {jitStepId ? 'فهمت' : index + 1 >= TUTORIAL_MAIN_STEPS.length ? 'فهمت، خلصنا' : 'فهمت، التالي'}
             </button>
             <button type="button" onClick={skipChapter}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">

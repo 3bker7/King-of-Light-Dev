@@ -4714,3 +4714,15 @@ green; build green boot stamp V3.1415; manifest 426 files,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed except the declared tutorial grant. No Firebase/public.
 AUD 0/24.
+
+V3.1416 tutorial phase 2 (just-in-time + real practice): bourse/
+player-market/visit steps leave the main sequence and appear on
+first open of their place, once (seen ids in tutorial progress);
+build steps (well/shop/house) finish only when the building
+actually stands — press alone waits with «ابنِه فعلًا الأول، أنا
+مستنيك هنا», building during the step auto-completes with the
+grant. فهمت/تخطي/إعادة stay; reward once per step forever.
+Guard v31416 20 FAIL before, green after incl. 60 ticks;
+v31415 green; build green boot stamp V3.1416; manifest 426
+files, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
