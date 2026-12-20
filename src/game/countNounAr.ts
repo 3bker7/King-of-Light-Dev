@@ -544,3 +544,28 @@ export const PAIR_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 أزواج» / «11 زوجًا» — shoe-pair count. */
 export const pairsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PAIR_COUNT_FORMS_AR)}`;
+
+export const LAND_PLOT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قطعة أرض', two: 'قطعتا أرض', few: 'قطع أرض', many: 'قطعة أرض',
+};
+
+/** «3 قطع أرض» / «11 قطعة أرض» — land-plot distance count. */
+export const landPlotsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LAND_PLOT_COUNT_FORMS_AR)}`;
+
+export const HOUSE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'بيت', two: 'بيتان', few: 'بيوت', many: 'بيتًا',
+};
+
+/** «3 بيوت» / «11 بيتًا» — house count. */
+export const housesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, HOUSE_COUNT_FORMS_AR)}`;
+
+export const VACANT_SEAT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مقعد شاغر', two: 'مقعدان شاغران',
+  few: 'مقاعد شاغرة', many: 'مقعدًا شاغرًا',
+};
+
+/** «3 مقاعد شاغرة» / «11 مقعدًا شاغرًا» — vacant-seat count. */
+export const vacantSeatsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, VACANT_SEAT_COUNT_FORMS_AR)}`;

@@ -8969,3 +8969,16 @@ sound (94,088 ticks, gold 1688, population 16). Build
 green boot stamp V3.1727; manifest 427 files digest
 07cdef57, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1728 province counted nouns: province panel printed
+fixed forms (distance «على بُعد 3 قطعة أرض», grid «3 أرض»/
+«3 بيت»/«3 مواطن»/«3 شاغر»); now countedNounAr
+(«3 قطع أرض», «3 أراضٍ», «3 بيوت», «3 مواطنين»,
+«3 مقاعد شاغرة»). Guard v31728 fail-before (helpers
+missing, fixed forms) then green incl. 60 ticks; v31727,
+honest-text, advisor-daily green (12/12); v31093/v31179
+failures identical on V3.1727 base. One-minute simulation
+sound (92,279 ticks, gold 1692, population 16). Build
+green boot stamp V3.1728; manifest 427 files digest
+cb87b97e, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

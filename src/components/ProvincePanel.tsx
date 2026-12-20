@@ -20,6 +20,10 @@ import {
   PALACE_PROVINCE_NAME,
 } from '../game/provinces';
 import type { GameState, Province, ProvinceEventKind } from '../game/types';
+import {
+  CITIZEN_COUNT_FORMS_AR, HOUSE_COUNT_FORMS_AR, LAND_COUNT_FORMS_AR,
+  countedNounAr, landPlotsCountAr, vacantSeatsCountAr,
+} from '../game/countNounAr';
 
 interface ProvincePanelProps {
   state: GameState;
@@ -225,7 +229,7 @@ export function ProvincePanel({
                   <span className="text-xs font-bold text-[#6F5C43] shrink-0">
                     {isPalace
                       ? 'مركز القصر'
-                      : `على بُعد ${distFromPalace} قطعة أرض من القصر`}
+                      : `على بُعد ${landPlotsCountAr(distFromPalace)} من القصر`}
                   </span>
                 </div>
 
@@ -242,21 +246,21 @@ export function ProvincePanel({
                     <span className="tabular-nums-latin font-bold">
                       {prov.cubeIds.length}
                     </span>
-                    <span className="text-xs text-[#6F5C43]">أرض</span>
+                    <span className="text-xs text-[#6F5C43]">{countedNounAr(prov.cubeIds.length, LAND_COUNT_FORMS_AR)}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Home className="w-3 h-3 text-[#14524A] shrink-0" />
                     <span className="tabular-nums-latin font-bold">
                       {prov.houseCount}
                     </span>
-                    <span className="text-xs text-[#6F5C43]">بيت</span>
+                    <span className="text-xs text-[#6F5C43]">{countedNounAr(prov.houseCount, HOUSE_COUNT_FORMS_AR)}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Users className="w-3 h-3 text-[#14524A] shrink-0" />
                     <span className="tabular-nums-latin font-bold">
                       {prov.population}
                     </span>
-                    <span className="text-xs text-[#6F5C43]">مواطن</span>
+                    <span className="text-xs text-[#6F5C43]">{countedNounAr(prov.population, CITIZEN_COUNT_FORMS_AR)}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="text-xs text-[#6F5C43]">السكن</span>
@@ -270,7 +274,7 @@ export function ProvincePanel({
                       {prov.employedCitizens}
                     </span>
                     <span className="text-xs text-[#6F5C43]">
-                      موظفون · {prov.vacantSeats} شاغر
+                      موظفون · {vacantSeatsCountAr(prov.vacantSeats)}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
