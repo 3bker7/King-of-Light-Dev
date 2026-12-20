@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
-import { citizensCountAr, diamondsCountAr, minutesCountAr, registeredDiamondsCountAr } from './countNounAr';
+import { citizensCountAr, coinsCountAr, diamondsCountAr, minutesCountAr, registeredDiamondsCountAr, royalCoinsCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -434,7 +434,7 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
     }, `هدف يومي${def.optional ? ' اختياري' : ''}: ${def.labelAr}\n${def.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${def.id === 'play60' ? '، غير إجباري' : ''}`);
   }
   // Weekly / monthly (calibrated targets, valuable whole coins):
-  claim(`collect-week:${W}`, g.collectedWeek >= 2000, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, 'أسبوعي: جمع 2000 مورد — +2 عملة و+1 ذهب/مواطن');
+  claim(`collect-week:${W}`, g.collectedWeek >= 2000, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `أسبوعي: جمع 2000 مورد — +${coinsCountAr(2)} و+1 ذهب/مواطن`);
   // Ahmed exact monthly table (2026-12-13), mixed with valuable
   // Owner law V3.409: rewards are a game grant, never a treasury
   // deduction and never deferred for an uncovered treasury.
@@ -442,12 +442,12 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   const login18 = g.loginDaysMonth.length >= 18;
   claim(`collect-month35:${M}`, g.collectedMonth >= 35000 && login22, () => { reward.coins += 5; reward.goldPerCitizen += 45; }, 'شهري: 35000 مورد ودخول 22 يوم — +5 عملات و+45 ذهب/مواطن');
   claim(`collect-month50:${M}`, g.collectedMonth >= 50000 && login18, () => { reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2; }, `50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +${diamondsCountAr(2)}`);
-  claim(`employ:${M}`, (ev.employed ?? 0) >= g.employmentTarget, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `شهري: توظيف ${citizensCountAr(g.employmentTarget)} — +2 عملة و+1 ذهب/مواطن`);
+  claim(`employ:${M}`, (ev.employed ?? 0) >= g.employmentTarget, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `شهري: توظيف ${citizensCountAr(g.employmentTarget)} — +${coinsCountAr(2)} و+1 ذهب/مواطن`);
   claim(`trade-250-month:${M}`, g.tradePlayersMonth.length >= 250, () => { reward.diamonds += 3; }, `هدف شهري: تجارة مع 250 لاعباً — +${diamondsCountAr(3)}`);
   if ((ev.allianceMembers ?? 0) > 3 && !g.allianceClaimed && !g.ready.includes('alliance')) {
     g = { ...g, ready: [...g.ready, 'alliance'].slice(-10000) };
   }
-  claim('invest-500', g.investedGoldTotal >= 500, () => { reward.coins += 2; }, 'هدف: استثمار 500 ذهب في شعبك — +2 عملة ملكية');
+  claim('invest-500', g.investedGoldTotal >= 500, () => { reward.coins += 2; }, `هدف: استثمار 500 ذهب في شعبك — +${royalCoinsCountAr(2)}`);
   claim('invest-2000', g.investedGoldTotal >= 2000, () => { reward.diamonds += 1; }, `هدف: استثمار 2000 ذهب في شعبك — +${diamondsCountAr(1)}`);
   // Ahmed endless invite-friend goal (2026-12-13), exact: EVERY
   // invited friend who logs in 15 days AND completes the daily hour
@@ -492,7 +492,7 @@ export function claimOpenGoalReward(
     reward.labelsAr.push(`هدف يومي${daily.optional ? ' اختياري' : ''}: ${daily.labelAr}\n${daily.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${daily.id === 'play60' ? '، غير إجباري' : ''}`);
   } else if (baseId === 'collect-week') {
     reward.coins += 2; reward.goldPerCitizen += 1;
-    reward.labelsAr.push('أسبوعي: جمع 2000 مورد — +2 عملة و+1 ذهب/مواطن');
+    reward.labelsAr.push(`أسبوعي: جمع 2000 مورد — +${coinsCountAr(2)} و+1 ذهب/مواطن`);
   } else if (baseId === 'collect-month35') {
     reward.coins += 5; reward.goldPerCitizen += 45;
     reward.labelsAr.push('شهري: 35000 مورد ودخول 22 يوم — +5 عملات و+45 ذهب/مواطن');
@@ -501,13 +501,13 @@ export function claimOpenGoalReward(
     reward.labelsAr.push(`50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +${diamondsCountAr(2)}`);
   } else if (baseId === 'employ') {
     reward.coins += 2; reward.goldPerCitizen += 1;
-    reward.labelsAr.push(`شهري: توظيف ${citizensCountAr(g.employmentTarget)} — +2 عملة و+1 ذهب/مواطن`);
+    reward.labelsAr.push(`شهري: توظيف ${citizensCountAr(g.employmentTarget)} — +${coinsCountAr(2)} و+1 ذهب/مواطن`);
   } else if (baseId === 'trade-250-month') {
     reward.diamonds += 3;
     reward.labelsAr.push(`هدف شهري: تجارة مع 250 لاعباً — +${diamondsCountAr(3)}`);
   } else if (claimId === 'invest-500') {
     reward.coins += 2;
-    reward.labelsAr.push('هدف: استثمار 500 ذهب في شعبك — +2 عملة ملكية');
+    reward.labelsAr.push(`هدف: استثمار 500 ذهب في شعبك — +${royalCoinsCountAr(2)}`);
   } else if (claimId === 'invest-2000') {
     reward.diamonds += 1;
     reward.labelsAr.push(`هدف: استثمار 2000 ذهب في شعبك — +${diamondsCountAr(1)}`);

@@ -1028,6 +1028,23 @@ export const DIAMOND_COUNT_FORMS_AR: CountNounFormsAr = {
 export const diamondsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DIAMOND_COUNT_FORMS_AR)}`;
 
+export const COIN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عملة', two: 'عملتان', few: 'عملات', many: 'عملةً',
+};
+
+/** «2 عملتان» / «5 عملات» / «11 عملةً» — royal coin count. */
+export const coinsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, COIN_COUNT_FORMS_AR)}`;
+
+export const ROYAL_COIN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عملة ملكية', two: 'عملتان ملكيتان',
+  few: 'عملات ملكية', many: 'عملةً ملكية',
+};
+
+/** «2 عملتان ملكيتان» — royal coin count with its adjective. */
+export const royalCoinsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ROYAL_COIN_COUNT_FORMS_AR)}`;
+
 export const REGISTERED_DIAMOND_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'ماسة مسجلة', two: 'ماستان مسجلتان',
   few: 'ماسات مسجلة', many: 'ماسةً مسجلة',

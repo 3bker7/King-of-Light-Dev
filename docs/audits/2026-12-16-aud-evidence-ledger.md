@@ -9655,3 +9655,15 @@ One-minute simulation sound (91,304 ticks, gold 1577,
 population 16). Build green boot stamp V3.1778; manifest
 427 files digest 95ac9f68, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1779 goal-claim coins counted noun: claim toasts printed a
+fixed coin singular for two-coin rewards («+2 عملة», «+2 عملة
+ملكية») although the goals panel names the dual («عملتان»);
+now coinsCountAr/royalCoinsCountAr («+2 عملتان», «+2 عملتان
+ملكيتان») on weekly, employment and invest-500 faces. Guard
+v31779 fail-before (7 defect fails + version/list) then green
+incl. 60 ticks; v31778, v31746 (pin updated), honest-text,
+advisor-daily green (13/13 files). One-minute simulation sound
+(92,700 ticks, gold 1574, population 16). Build green boot
+stamp V3.1779; manifest 427 files digest 3b244570, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

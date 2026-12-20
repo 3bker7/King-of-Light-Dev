@@ -55,7 +55,7 @@ const paid = claimOpenGoalReward(
   { ...state(103), ready: ['employ:2026-12'] }, 'employ:2026-12', NOW);
 ok('claim label counted noun',
   paid.reward.labelsAr.some((l) =>
-    l.includes('شهري: توظيف 103 مواطنين — +2 عملة و+1 ذهب/مواطن')),
+    l.includes('شهري: توظيف 103 مواطنين — +2 عملتان و+1 ذهب/مواطن')),
   paid.reward.labelsAr.join(' | '));
 ok('claim label under 12 words',
   paid.reward.labelsAr.every((l) => words(l) < 12),
