@@ -90,7 +90,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'embassy-ally', chapter: 3, titleAr: 'السفارة والحليف',
     textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-opened', practiceHintAr: 'افتح السفارات الأول وشوفها.' },
   { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',
-    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'قائمة البناء', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-opened', practiceHintAr: 'افتح الولايات الأول وشوف الأرض.' },
+    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'الولايات', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-opened', practiceHintAr: 'افتح الولايات الأول وشوف الأرض.' },
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
     textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-opened', practiceHintAr: 'افتح صندوق الماس الأول وشوفه.' },
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
@@ -155,6 +155,9 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1438: land-expansion glow rings the provinces chip itself —
+// it opened from the provinces panel but rang the build menu,
+// a different place than the one explained.
 // V3.1436: palace-offices glow rings the offices grid itself —
 // its target was the bank panel's label, closed when the palace
 // card opens the step, so the ring never appeared.

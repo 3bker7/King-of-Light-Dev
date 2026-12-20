@@ -4985,3 +4985,16 @@ v31436/v31435/v31434/v31433/honest-text/advisor-daily green
 (14/14 files); build green boot stamp V3.1437; manifest 426
 files digest 70159feb, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1438 tutorial land glow: the «الأرض والتوسع» just-in-time
+step opens from the provinces panel but its glow ring lit the
+build menu («قائمة البناء»), a different place than the one
+explained, and the provinces chip carried no label for the
+ring to find. The step now rings «الولايات» and the chip
+carries that aria-label; build steps keep their own target.
+Guard v31438 3 defect FAIL before (plus version/list), 14/14
+after incl. 60 ticks; v31437/v31436/v31435/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1438; manifest 426 files, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
