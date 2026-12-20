@@ -1,7 +1,8 @@
 import {
   adsCountAr, citizensCountAr, contractsCountAr, countedNounAr,
   deceasedCountAr, GRAVE_COUNT_FORMS_AR, monthsCountAr, plotsCountAr,
-  recordsCountAr, requestsCountAr, seekersCountAr, singlesCountAr,
+  othersCountAr, recordsCountAr, requestsCountAr, seekersCountAr,
+  singlesCountAr,
   sonsCountAr, timesCountAr, vacantSeatsCountAr, visitsCountAr,
   waitersCountAr, yearsCountAr,
 } from '../game/countNounAr';
@@ -837,7 +838,7 @@ export function PalaceOfficesOverlay({
                     })}
                     {activeCvs.length > 30 && (
                       <p className="text-xs font-bold text-[#6F5C43] text-center">
-                        و {activeCvs.length - 30} آخرون
+                        و{othersCountAr(activeCvs.length - 30)}
                       </p>
                     )}
                   </div>
@@ -1095,7 +1096,7 @@ export function PalaceOfficesOverlay({
                     ))}
                     {housingQueue.length > 30 && (
                       <p className="text-xs font-bold text-[#6F5C43] text-center tabular-nums-latin">
-                        و {housingQueue.length - 30} آخرون
+                        و{othersCountAr(housingQueue.length - 30)}
                       </p>
                     )}
                   </div>
@@ -1725,7 +1726,7 @@ export function PalaceOfficesOverlay({
 
                 {remainingEternalCount > 0 && (
                   <p className="pt-1 text-center text-xs font-extrabold text-[#6F5C43] tabular-nums-latin">
-                    و {remainingEternalCount} آخرون في السجل
+                    و{othersCountAr(remainingEternalCount)} في السجل
                   </p>
                 )}
 
@@ -1790,7 +1791,7 @@ export function PalaceOfficesOverlay({
 
                   {remainingDepartureCount > 0 && (
                     <p className="pt-1 text-center text-xs font-extrabold text-[#6F5C43] tabular-nums-latin">
-                      و {remainingDepartureCount} آخرون في سجل المغادرين
+                      و{othersCountAr(remainingDepartureCount)} في سجل المغادرين
                     </p>
                   )}
                 </div>

@@ -9726,3 +9726,14 @@ One-minute simulation sound (89,780 ticks, gold 1577,
 population 16). Build green boot stamp V3.1784; manifest
 427 files digest de2b07af, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1785 palace offices others counted noun: remainder lines
+printed fixed «آخرون» for every count («و 1 آخرون»,
+«و 2 آخرون», «و 11 آخرون في السجل»). Now via existing
+othersCountAr («1 آخر», «2 آخران», «11 آخر») on CV, housing,
+eternal-record and departure-record faces. Guard v31785
+fail-before (6 defect fails + version/list) then green incl.
+60 ticks; v31784, honest-text, advisor-daily green (12/12).
+One-minute simulation sound (96,623 ticks, gold 1569,
+population 16). Build green boot stamp V3.1785; manifest
+427 files digest 5a72c541, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
