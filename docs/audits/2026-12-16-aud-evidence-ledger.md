@@ -9747,3 +9747,14 @@ mortality green (14/14). One-minute simulation sound (93,799
 ticks, gold 1574, population 16). Build green boot stamp
 V3.1786; manifest 427 files digest 6a86fd83, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1787 embassy without-plot counted noun: hosted-without-plot
+line printed fixed «سفارة» for every count («عندك 2 سفارة بلا
+قطعة», «عندك 3 سفارة بلا قطعة»). Now via existing
+embassiesCountAr («2 سفارتان», «3 سفارات»). Guard v31787
+fail-before (5 defect fails + version/list) then green 33/33
+incl. 60 ticks; v31786, honest-text, advisor-daily green;
+v3340/v3361/v3781/v3926 failures identical on V3.1786 base,
+not this slice. One-minute simulation sound (97,450 ticks,
+gold 1569, population 16). Build green boot stamp V3.1787;
+manifest 427 files digest 6c21106f, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

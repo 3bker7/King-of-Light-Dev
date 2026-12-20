@@ -1,6 +1,6 @@
 {
- "version": "V3.1786",
- "digest": "6a86fd83c27540bdb426e775c557d2a1ffb89419a22b223520d25db36bb8b0bc",
+ "version": "V3.1787",
+ "digest": "6c21106f71c73997583a47c2d79da274ce2dac8eed174998c6674077592faf4e",
  "files": [
   {
    "path": "index.html",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e7eef54764d1e3f40baf5199c87185641b205ef53939c27e94a66338f5ad0ed1"
+   "sha256": "182d935829371d95f9424e81dc30a2093c4918633e556efd14d67c89c12b5fc4"
   },
   {
    "path": "src/game/visas.ts",
@@ -1572,7 +1572,7 @@
   },
   {
    "path": "src/net/worldEmbassies.ts",
-   "sha256": "cef07e9a77742839a1c61700603d551341bf7947b25c38f4082911fdfa1f7f5b"
+   "sha256": "3fcc8617a4fcc7f99744794b7b34f6a35d2d8a9ee496c2a337ca9c8139e29cb7"
   },
   {
    "path": "src/net/worldMap.ts",

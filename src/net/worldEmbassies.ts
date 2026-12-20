@@ -1,5 +1,5 @@
 import { borderDistance, isValidCampCube } from '../game/arrivalCamp';
-import { monthsCountAr } from '../game/countNounAr';
+import { embassiesCountAr, monthsCountAr } from '../game/countNounAr';
 import { findPalaceCube } from '../game/production';
 import { PROVINCE_COLORS } from '../game/provinces';
 import type { Cube, EmbassyPlotMarker } from '../game/types';
@@ -444,7 +444,7 @@ export function embassyRequestFeePrivilegeView(input: {
       : 'الرسم: لسه مش معروف لإن رقم غلاء العالم ما\nوصلش؛ مش هيتخصم رسم ولا يتحسب تأخير لحد ما\nيوصل، واللعبة مش هتخمنه. لما يتعرف،\nالضيف بس يدفعه لقصر الشعب آخر شهره،\nومفيش زر دفع فوري.',
     `المقابل والمتأخرات:\nعليك كضيف ${unsettledConsiderationAsGuestGold} ذهب لسه ما اتسددش،\nبيتسدد آخر الشهر لو الخزينة غطاه،\nوبعدها المضيف يحصّله.\nليك مستحقات استضافة جاهزة ${pendingCollectGold} ذهب.${catchupDueAsGuestGold !== null && catchupDueAsGuestGold > 0 ? `\nمتأخرات سفاراتك النشطة المتأخرة والموقوفة ${catchupDueAsGuestGold} ذهب\n(المتأخرات والشهر الحالي مع بعض)،\nبتتسدد آخر شهرك الجاي لو الخزينة غطتها كلها،\nومش بتتمسح بدفع شهر واحد.` : ''}`,
     `الامتياز: نشطة عندك كمضيف ${activeAsHost} وكضيف ${activeAsGuest} ،\nوموقوفة ${suspended.length} ومنحلّة ${dissolvedCount} .\nالنشطة بس تفتح عروض «للحلفاء فقط» في سوق اللاعبين:\nالمشتري الحليف يدفع 80% والبائع ياخد نفس الـ80% وقصر\nالشعب صفر بدل عمولته العادية 5%؛\nالمستنية والموقوفة مفيش منها امتياز،\nومفيش خصم بورصة ولا دفاع مشترك ولا تحالف جماعي\nسياسي.`,
-    `الحلّ والأرض:\nطلبات حلّ مجدولة ${dissolveScheduledCount}، بتسرى في شهر الضيف\nبعد رسم الشهر الجاري\nالغياب أو تأخر الغلاء يؤخرها.${hostedWithoutPlotCount > 0 ? ` عندك ${hostedWithoutPlotCount} سفارة بلا قطعة\nسبب غيابها مش مسجل\nالامتياز من حالة الاتفاقية` : ''}`,
+    `الحلّ والأرض:\nطلبات حلّ مجدولة ${dissolveScheduledCount}، بتسرى في شهر الضيف\nبعد رسم الشهر الجاري\nالغياب أو تأخر الغلاء يؤخرها.${hostedWithoutPlotCount > 0 ? ` عندك ${embassiesCountAr(hostedWithoutPlotCount)} بلا قطعة\nسبب غيابها مش مسجل\nالامتياز من حالة الاتفاقية` : ''}`,
   ];
   return {
     titleAr: 'السفارة الثنائية — طلب ورسم وامتياز',
