@@ -7716,3 +7716,20 @@ identical in base V3.1644. One-minute simulation sound
 (92,853 ticks, gold 1573, population 16). Build green
 boot stamp V3.1645; manifest 426 files, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1646 insolvency currency named (2026-12-20)
+Insolvency story causes rendered in the bourse panel showed
+raw fractional gold: cash, obligations, stock value and
+equity are silver/100 fractions printed as decimals like
+«12.345 ذهب», wage bill / input cost and the liquidation
+warehouse/export split were bare with no currency, and the
+liquidated line and fax printed decimal gold. All now name
+gold and silver through formatGoldAmountAr on short lines
+under 12 words; display only, no frozen-economy number
+changed. Guard v31646 8 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31645,
+honest-text, advisor-daily green (11/11 files);
+market-bites, v3116, v3826 green. One-minute simulation
+sound (95,829 ticks, gold 1573, population 16). Build green
+boot stamp V3.1646; manifest 426 files, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

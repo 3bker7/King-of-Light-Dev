@@ -590,7 +590,7 @@ export const STRINGS = {
     insolvent: (ownerName: string) =>
       `عمل ${ownerName} بيخسر من ثلاثة أيام — هيتباع لسداد ديونه`,
     liquidated: (ownerName: string, saleTotal: number, debtsPaid: number) =>
-      `اتّباع عمل ${ownerName} : المخزون بـ${saleTotal} ذهب،\nوالأجور المتأخرة اتدفعت الأول (${debtsPaid} ذهب)`,
+      `اتّباع عمل ${ownerName} : المخزون بـ${formatGoldAmountAr(saleTotal)}،\nوالأجور المتأخرة اتدفعت الأول (${formatGoldAmountAr(debtsPaid)})`,
   },
 
   // Mega-audit Tier 6 (conversation SEED): lines composed from real

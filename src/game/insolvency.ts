@@ -41,6 +41,7 @@ import { addCitizenMemory } from './personality';
 import { wholesalePrice } from './pricing';
 import { addToPrivateBooks } from './privateBooks';
 import { makeSlotKey } from './production';
+import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import type {
   ChainState,
@@ -327,12 +328,14 @@ export function runDailySolvencyPass(
         ? cube
         : { ...cube, privateSolvency: record };
 
+    // V3.1646: these amounts are silver/100 fractions; name gold
+    // and silver, never raw decimal gold or bare amounts.
     const baseCauses = [
-      `النقد: ${metrics.cash} ذهب`,
-      `اللي عليك (أجور ${metrics.wageBill} + مدخلات دورة ${metrics.inputCost}): ${metrics.obligations} ذهب`,
-      `قيمة المخزون بسعر السوق: ${metrics.stockValue} ذهب`,
-      `أجور متأخرة مسجلة: ${metrics.unpaidWages} ذهب`,
-      `صافي المركز: ${metrics.equity} ذهب`,
+      `النقد: ${formatGoldAmountAr(metrics.cash)}`,
+      `اللي عليك: أجور ${formatGoldAmountAr(metrics.wageBill)}\nمدخلات دورة ${formatGoldAmountAr(metrics.inputCost)}\nالإجمالي ${formatGoldAmountAr(metrics.obligations)}`,
+      `قيمة المخزون بسعر السوق: ${formatGoldAmountAr(metrics.stockValue)}`,
+      `أجور متأخرة مسجلة: ${formatGoldAmountAr(metrics.unpaidWages)}`,
+      `صافي المركز: ${formatGoldAmountAr(metrics.equity)}`,
       `تغطية النقد: ${fmt1(metrics.cashCoverDays)} يوم`,
     ];
     if (transition === 'illiquid') {
@@ -466,9 +469,9 @@ export function runDailySolvencyPass(
       cubeId: cube.id,
       ownerId,
       causes: [
-        `حصيلة بيع المخزون بسعر السوق: ${sale.saleTotal} ذهب (للمخزن\n${sale.crownBoughtValue} · تصدير ${sale.exportedValue})`,
-        `أجور متأخرة سُددت أولاً: ${sale.debtsPaid} ذهب`,
-        `ما بقي للمالك: ${sale.ownerReceived} ذهب`,
+        `حصيلة بيع المخزون بسعر السوق:\n${formatGoldAmountAr(sale.saleTotal)} (للمخزن ${formatGoldAmountAr(sale.crownBoughtValue)}\nتصدير ${formatGoldAmountAr(sale.exportedValue)})`,
+        `أجور متأخرة سُددت أولاً: ${formatGoldAmountAr(sale.debtsPaid)}`,
+        `ما بقي للمالك: ${formatGoldAmountAr(sale.ownerReceived)}`,
         ...(() => {
           const unsoldCause = liquidationUnsoldCauseAr(sale.unsold);
           return unsoldCause ? [unsoldCause] : [];
@@ -484,7 +487,7 @@ export function runDailySolvencyPass(
       id: `insolvency-${day}-${cube.id}`,
       month: input.totalMonths,
       office: 'labor',
-      textAr: `صُفّي عمل ${owner.name} قسرًا بعد إعسار دفتري (صافي\nمركز سالب ${INSOLVENT_CONSECUTIVE_DAYS} أيام متتالية) — بيع مخزونه\nبسعر السوق (${sale.saleTotal} ذهب) وسُددت أجوره المتأخرة\nأولاً (${sale.debtsPaid} ذهب)، وعاد صاحبُه عاملًا بأجر`,
+      textAr: `صُفّي عمل ${owner.name} قسرًا بعد إعسار دفتري (صافي\nمركز سالب ${INSOLVENT_CONSECUTIVE_DAYS} أيام متتالية) — بيع مخزونه\nبسعر السوق (${formatGoldAmountAr(sale.saleTotal)}) وسُددت أجوره المتأخرة\nأولاً (${formatGoldAmountAr(sale.debtsPaid)})، وعاد صاحبُه عاملًا بأجر`,
       status: 'unread',
     });
     return nextCube;
