@@ -963,7 +963,16 @@ export function claimAllBreakdownAr(
   const obj = Math.max(0, Math.floor(readyObjectives) || 0);
   if (obj > 0) parts.push(`مستوى ${obj}`);
   if (personalReady) parts.push('شخصي 1');
-  return parts.join(' · ');
+  // V3.1684: counts name their unit («أهداف جاهزة») instead of
+  // bare numbers; at most three sources per rendered line so
+  // every line stays under 12 words.
+  if (parts.length === 0) return '';
+  const lines: string[] = [];
+  for (let i = 0; i < parts.length; i += 3) {
+    lines.push(parts.slice(i, i + 3).join(' · '));
+  }
+  lines[0] = `أهداف جاهزة: ${lines[0]}`;
+  return lines.join('\n');
 }
 
 const pct = (progress: number, target: number) =>

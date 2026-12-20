@@ -824,6 +824,7 @@ export const CURATED = [
   'tests/v31681-land-count-units-test.ts',
   'tests/v31682-absence-count-units-test.ts',
   'tests/v31683-fax-advice-count-units-test.ts',
+  'tests/v31684-goals-count-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

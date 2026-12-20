@@ -8325,3 +8325,18 @@ sound (94,255 ticks, gold 1286, population 13). Build green
 boot stamp V3.1683; manifest 426 files digest 12b92fb2,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1684 goals count units named (2026-12-20)
+Goals counts printed bare («يومي 6 · أسبوعي 1 · مستوى 3 ·
+شخصي 1», «مستلم 2/15») with no unit, and the full breakdown
+line ran 17 words, while neighbouring goal lines name «هدف».
+Breakdown now names its unit («أهداف جاهزة: يومي 6 · …») split
+at most three sources per rendered line (whitespace-pre-line),
+claimed counters read «مستلم 2 هدفًا من 15 هدفًا», every line
+under 12 words. Display only, no frozen-economy number
+changed. Guard v31684 6 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31683, honest-text, advisor-daily,
+v31284, v3931 green (13/13 files). One-minute simulation sound
+(92,505 ticks, gold 1286, population 13). Build green boot
+stamp V3.1684; manifest 426 files digest 02012332, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

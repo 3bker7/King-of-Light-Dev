@@ -117,11 +117,11 @@ const appSrc = readFileSync('src/App.tsx', 'utf8');
 ok(appSrc.includes("menuId === 'goals-claim-details'"),
   'claim details search result opens goals');
 const objSrc = readFileSync('src/components/Objectives.tsx', 'utf8');
-ok(objSrc.includes('مستلم {dailyDone}/{dailyCards.length}'),
+ok(objSrc.includes('مستلم {dailyDone} هدفًا من {dailyCards.length} هدفًا'),
   'goals chip counter labeled claimed');
 ok(objSrc.includes('مكتمل {completedCount} / {currentObjectives.length}'),
   'main objectives counter labeled completed');
-ok(objSrc.includes('مستلم {tabDone}/{tabCards.length}'),
+ok(objSrc.includes('مستلم {tabDone} هدفًا من {tabCards.length} هدفًا'),
   'tab counter labeled claimed');
 
 ok(Number(GAME_VERSION.replace('V3.','')) >= 931, 'version at least V3.931', GAME_VERSION);

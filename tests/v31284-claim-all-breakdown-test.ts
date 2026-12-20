@@ -22,7 +22,8 @@ ok('breakdown sums to button number',
 ok('breakdown names every source',
   line.includes('يومي 6') && line.includes('أسبوعي 1')
   && line.includes('مستوى 3') && line.includes('شخصي 1'), line);
-ok('breakdown under 12 words', line.split(/\s+/).length < 12, line);
+ok('breakdown under 12 words per rendered line',
+  line.split('\n').every((l) => l.split(/\s+/).filter(Boolean).length < 12), line);
 ok('zero sources omitted',
   !claimAllBreakdownAr([card('daily', 2)], 0, false).includes('أسبوعي'));
 const face = readFileSync('src/components/Objectives.tsx', 'utf8');
