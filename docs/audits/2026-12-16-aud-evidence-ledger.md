@@ -7595,3 +7595,18 @@ identical to V3.1636 base. One-minute simulation sound
 (107,145 ticks, gold 1962, population 16). Build green boot
 stamp V3.1637; manifest 426 files digest 2fd6cf23, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1638 investment plan currency named (2026-12-20)
+Investment plan lines left gold bare: funding split «منه
+{founder} من المؤسس و{financing} تمويل», nearest-candidate
+«الأرض {land} + المشروع {project}» and «مال تشغيل {wc} +
+احتياطي {reserve}», inspector request twin, and applicant
+alert land/project/own amounts — while sibling lines name
+«ذهب». All now name ذهب on short lines under 12 words;
+display only, no frozen-economy number changed. Guard v31638
+10 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31637, honest-text, advisor-daily green.
+One-minute simulation sound (92,647 ticks, gold 1573,
+population 16). Build green boot stamp V3.1638; manifest 426
+files digest 4d6239ab, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

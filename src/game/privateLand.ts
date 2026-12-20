@@ -864,8 +864,8 @@ export function investmentOutlookNearestLinesAr(
     nearest.remainingExactGold > 0
       ? `ينقصه ${formatGoldAmountAr(nearest.remainingExactGold)}.`
       : 'بلغ المطلوب بنفسه.',
-    `الأرض ${nearest.landPrice} + المشروع ${nearest.projectCost}.`,
-    `مال تشغيل ${nearest.workingCapitalGold} + احتياطي ${nearest.reserveGold}.`,
+    `الأرض ${nearest.landPrice} ذهب + المشروع ${nearest.projectCost} ذهب.`,
+    `مال تشغيل ${nearest.workingCapitalGold} ذهب + احتياطي ${nearest.reserveGold} ذهب.`,
     `إجمالي الخطة ${nearest.planTotal} ذهب.`,
     `يحتاج تمويل ${nearest.grantAsk} ذهب.`,
     // V3.987: the plan total above includes reserve + working

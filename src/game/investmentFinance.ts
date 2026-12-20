@@ -149,7 +149,7 @@ export function investmentFundingView(plan: FinancingPlanLike): InvestmentFundin
   const linesAr = [
     `المموّل الآن للأرض والمشروع ${assetGold} ذهب`,
     financingGold > 0
-      ? `منه ${founderAssetGold} من المؤسس و${financingGold} تمويل`
+      ? `منه ${founderAssetGold} ذهب من المؤسس و${financingGold} ذهب تمويل`
       : 'كله من المؤسس',
     `احتياطيه ${reserveGold} ذهب من ماله، مش للبناء`,
     `مال التشغيل ${workingCapitalGold} ذهب مش مموّل مقدمًا`,

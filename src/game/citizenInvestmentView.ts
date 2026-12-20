@@ -118,7 +118,7 @@ export function investmentRequestInspectorLinesAr(input: {
   return [
     `معاه دلوقتي ${treasuryTextAr(input.purseGold, input.purseSilver)}`,
     `الأرض والمشروع ${land + project} ذهب`,
-    `الأرض ${land} + المشروع ${project}`,
+    `الأرض ${land} ذهب + المشروع ${project} ذهب`,
     `الطاقم ${clean(input.crewNeeded)}`,
   ];
 }
