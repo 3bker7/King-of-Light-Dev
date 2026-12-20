@@ -77,7 +77,7 @@ const waitingAlerts = deriveBuildingAlerts({
 });
 const waiting = waitingAlerts.find((a) => a.kind === 'project_waiting')!;
 ok('waiting retries name times',
-  waiting.detailAr.includes('محاولات البناء الفاشلة المسجلة 2 مرة'),
+  waiting.detailAr.includes('محاولات البناء الفاشلة المسجلة 2 مرتان'),
   waiting.detailAr);
 
 // Summary view: totals, here-count, kind counts, allied count.

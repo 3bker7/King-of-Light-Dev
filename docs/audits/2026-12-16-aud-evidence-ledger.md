@@ -8913,3 +8913,16 @@ simulation sound (94,323 ticks, gold 1688, population 16).
 Build green boot stamp V3.1723; manifest 427 files digest
 2f0db017, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1724 building-alert counted nouns: alert detail printed
+fixed forms («يحتاج 2 عامل», «بالمخزن 3 وحدة — ينقص 2
+وحدة», «المسجلة 3 مرة»); now countedNounAr («2 عاملان»,
+«3 وحدات», «2 وحدتان», «3 مرات»). Guard v31724
+fail-before (6 defect fails) then green incl. 60 ticks;
+v31723, v31674 (pin updated), honest-text, advisor-daily
+green (13/13); v3866 sole fail is its stale exact-version
+pin V3.866, identical on base. One-minute simulation
+sound (91,854 ticks, gold 1692, population 16). Build
+green boot stamp V3.1724; manifest 427 files digest
+57e331d9, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

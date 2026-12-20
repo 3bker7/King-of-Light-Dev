@@ -23,7 +23,10 @@ import { derivedBuildCost } from './pricing';
 import { formatGoldAmountAr, treasuryExactGold } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts } from './workerCounts';
-import { alertsCountAr, alliesCountAr, plotsCountAr } from './countNounAr';
+import {
+  alertsCountAr, alliesCountAr, plotsCountAr,
+  timesCountAr, unitsCountAr, workersCountAr,
+} from './countNounAr';
 import type {
   Citizen,
   Cube,
@@ -471,9 +474,10 @@ export function deriveBuildingAlerts(input: {
         alerts.push({
           cubeId: cube.id, slot, themeId, kind: 'unstaffed',
           titleAr: `${name} بلا طاقم كامل`,
+          // V3.1724: counted forms («2 عاملان», «3 عمال»).
           detailAr: missing > 0
-            ? `${name} يحتاج ${workers} عامل ليعمل،\nويعمل فيه ${staffed} الآن — من جوه ينقص ${missing}\nعامل بالضبط.`
-            : `${name} يحتاج ${workers} عامل ومعيّن فيه ${staffed} ،\nلكن توزيع العمالة لم يعتمد طاقمه كاملاً بعد —\nمن جوه عايز اعتماد الطاقم.`,
+            ? `${name} يحتاج ${workersCountAr(workers)} ليعمل،\nويعمل فيه ${staffed} الآن — من جوه ينقص\n${workersCountAr(missing)} بالضبط.`
+            : `${name} يحتاج ${workersCountAr(workers)} ومعيّن فيه ${staffed} ،\nلكن توزيع العمالة لم يعتمد طاقمه كاملاً بعد —\nمن جوه عايز اعتماد الطاقم.`,
           remedyAr: 'الحل سكان بالغين بلا عمل يتعينوا تلقائيًا أو سكن\nوخدمات تجذبهم؛ السكان مش للشراء ومفيش تاريخ تعيين مضمون.',
         });
         alerted = true;
@@ -487,7 +491,7 @@ export function deriveBuildingAlerts(input: {
                 const stock = Math.max(0, Math.floor(input.warehouse![inp.resource] ?? 0));
                 // V3.1674: stock and shortage name «وحدة» like the
                 // stewardship stock line; they ended bare.
-                return `يحتاج ${inp.amount} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة\nوبالمخزن ${stock} وحدة — ينقص ${Math.max(0, inp.amount - stock)} وحدة`;
+                return `يحتاج ${inp.amount} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة\nوبالمخزن ${unitsCountAr(stock)} — ينقص ${unitsCountAr(Math.max(0, inp.amount - stock))}`;
               })
               .join('\n')
           : null;
@@ -565,7 +569,7 @@ export function deriveBuildingAlerts(input: {
         // V3.866: bill parts, owner funds, shortfall and retries
         // each own visual line — joined they reached 13 words
         // (احمد law 2026-12-17).
-        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)}\nبناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)}${ownerFunds !== null ?`\nومعاه ${fmtGold(ownerFunds)}${ownerFunds < totalGold ? `\nينقصه ${fmtGold(totalGold - ownerFunds)}` : ''}` : ''}\nمحاولات البناء الفاشلة المسجلة ${retries} مرة.`,
+        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)}\nبناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)}${ownerFunds !== null ?`\nومعاه ${fmtGold(ownerFunds)}${ownerFunds < totalGold ? `\nينقصه ${fmtGold(totalGold - ownerFunds)}` : ''}` : ''}\nمحاولات البناء الفاشلة المسجلة ${timesCountAr(retries)}.`,
         remedyAr: 'بيتبني تلقائيًا في المحاولة الشهرية لو الأرض صالحة وصاحبه\nيقدر على الفاتورة كلها؛ أزرار الطريق بتفتح أماكن بس\nومش بتدفع عنه، وتكرار الفشل بيرجع الأرض للتاج.',
       });
     }
