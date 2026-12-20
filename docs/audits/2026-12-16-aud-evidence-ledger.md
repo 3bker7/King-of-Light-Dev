@@ -7701,3 +7701,18 @@ honest-text, advisor-daily green (11/11 files). One-minute
 simulation sound (91,670 ticks, gold 1577, population 16).
 Build green boot stamp V3.1644; manifest 426 files, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1645 loan refusal currency named (2026-12-20)
+Qard-hasan refusal left its gold bare: the minimum-loan
+refusal said «زوّد 25» with no currency while its
+maximum-loan twin names ذهب after the shortage, and the
+palace-transfer failure ended with an orphan amount line
+naming no «ناقص». Both now name ذهب / label the shortage
+on short lines under 12 words; display only, no
+frozen-economy number changed. Guard v31645 4 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31644, honest-text, advisor-daily green; v3297 8 fails
+identical in base V3.1644. One-minute simulation sound
+(92,853 ticks, gold 1573, population 16). Build green
+boot stamp V3.1645; manifest 426 files, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

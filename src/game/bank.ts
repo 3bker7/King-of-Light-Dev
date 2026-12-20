@@ -965,7 +965,7 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `أقل قرض حسن بقصر الشعب ${MIN_LOAN} ذهب؛ زوّد ${MIN_LOAN - principal}`,
+      errorAr: `أقل قرض حسن بقصر الشعب ${MIN_LOAN} ذهب؛ زوّد ${MIN_LOAN - principal} ذهب`,
     };
   }
   if (principal > maxLoanVal) {
@@ -1097,7 +1097,7 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `ذهب قصر الشعب ${formatGoldAmountAr(palaceTotal)} ما كفاش قرض ${principal}\nذهب — قلّل القرض أو استنى ذهب القصر يزيد\n${formatGoldAmountAr(Math.max(0, principal - palaceTotal))}`,
+      errorAr: `ذهب قصر الشعب ${formatGoldAmountAr(palaceTotal)} ما كفاش\nقرض ${principal} ذهب — قلّل القرض\nأو استنى ذهب القصر يزيد\nناقص ${formatGoldAmountAr(Math.max(0, principal - palaceTotal))}`,
     };
   }
 

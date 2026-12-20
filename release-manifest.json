@@ -1,6 +1,6 @@
 {
- "version": "V3.1644",
- "digest": "6cf5c2c374826cbaa1655a2c270440914471e00f3642360566037db57bcc977f",
+ "version": "V3.1645",
+ "digest": "d5e8ef393c79b1564faae04bdcffd0cf90d1ca2faf949723f1d9146756bfde59",
  "files": [
   {
    "path": "index.html",
@@ -744,7 +744,7 @@
   },
   {
    "path": "src/game/bank.ts",
-   "sha256": "8cb10b758bea82855ad298763699b730a54b83d256961ca273ee280f39c52556"
+   "sha256": "94b184efa76b357cb802857c1d24d4fbee5e6dbba0c02d146424b4cead39c74f"
   },
   {
    "path": "src/game/bankView.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c4b12df2d9911005b01265fea7be68d0be6ee7c597983e12c625d15c55144685"
+   "sha256": "93fef16558adc388e481c011605102f180061f8fae272a77f9c27f0b1e14efb2"
   },
   {
    "path": "src/game/visas.ts",

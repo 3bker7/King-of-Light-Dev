@@ -13,7 +13,7 @@ const result = executeTakeLoan({ bankTrust: 50 } as any, {
   collateralCubeIds: [],
 });
 check('loan refused', result.success === false);
-check('exact short message', result.errorAr === `أقل قرض حسن بقصر الشعب ${MIN_LOAN} ذهب؛ زوّد 25`, result.errorAr);
+check('exact short message', result.errorAr === `أقل قرض حسن بقصر الشعب ${MIN_LOAN} ذهب؛ زوّد 25 ذهب`, result.errorAr);
 check('message under 12 words', !!result.errorAr && words(result.errorAr) < 12, `${result.errorAr && words(result.errorAr)}`);
 check('minimum preserved', !!result.errorAr?.includes(String(MIN_LOAN)));
 check('shortfall preserved', !!result.errorAr?.includes('25'));

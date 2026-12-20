@@ -785,6 +785,7 @@ export const CURATED = [
   'tests/v31642-away-summary-currency-test.ts',
   'tests/v31643-invest-goal-currency-test.ts',
   'tests/v31644-referral-grant-currency-test.ts',
+  'tests/v31645-loan-refusal-currency-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
