@@ -9096,3 +9096,15 @@ V3.1736 base. One-minute simulation sound (91,639 ticks, gold
 1333, population 17). Build green boot stamp V3.1737; manifest
 427 files digest 7854cf05, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1738 family counted nouns: family faces printed fixed forms
+(business signal «3 أسرة احتاجت», pantry «عند 3 أسرة», defection
+«رحيل مسجل 3 أسرة»); now familiesNeedingCountAr/familiesAtCountAr/
+familiesCountAr («3 أسر احتاجت», «2 أسرتان احتاجتا», «عند 2
+أسرتين», «11 أسرة»). Guard v31738 fail-before (7 defect fails +
+version/list) then green 12/12 incl. 60 ticks; v31737,
+honest-text 36/36, advisor-daily 83/83 green. One-minute
+simulation sound (92,072 ticks, gold 1333, population 17).
+Build green boot stamp V3.1738; manifest 427 files digest
+c5e52894, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

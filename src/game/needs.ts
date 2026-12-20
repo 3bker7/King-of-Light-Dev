@@ -1,5 +1,5 @@
 import { ageYears } from './citizens';
-import { yearsCountAr } from './countNounAr';
+import { familiesAtCountAr, yearsCountAr } from './countNounAr';
 import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPLE_PER_WATER_PER_DAY, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
 import { STRINGS } from './strings';
@@ -1143,7 +1143,7 @@ export function citizenFoodNeedVarietyEffectView(
             : []),
           `من ${warehouseTypes} أنواع واصل للناس`,
           `مخزون بيوت الناس ${pantryTotal} وحدة`,
-          `عند ${pantryHouseholds} أسرة`,
+          `عند ${familiesAtCountAr(pantryHouseholds)}`,
           // V3.973: the remainder above comes from the kingdom
           // warehouse when a source operates, so own-stock-only
           // contradicted it; what stays true is another family's
@@ -1158,7 +1158,7 @@ export function citizenFoodNeedVarietyEffectView(
             : []),
           `من ${warehouseTypes} أنواع مقفل ومش واصل لحد`,
           `اللي بيأكل الناس مخزون بيوتهم ${pantryTotal} وحدة`,
-          `عند ${pantryHouseholds} أسرة`,
+          `عند ${familiesAtCountAr(pantryHouseholds)}`,
           'كل أسرة من مخزونها هي بس',
         ]),
     'التنوع الواصل للمواطنين:',

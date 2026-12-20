@@ -31,7 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
-import { adultsCountAr, citizensCountAr, countedNounAr, sinceMonthsCountAr } from './countNounAr';
+import { adultsCountAr, citizensCountAr, countedNounAr, familiesNeedingCountAr, sinceMonthsCountAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -840,7 +840,7 @@ export function computeBusinessSignals(input: {
       && hasThemeBuilding(input.cubes, 'shop')) continue;
     put({ kind: 'service', source: 'unmet_demand', themeId: need.producerTheme,
       demandHouseholds: Math.max(unmet, producerDemand),
-      reasonAr: `${unmet} أسرة احتاجت ${need.needAr} ولم تجده — المملكة تحتاج ${themeAr(need.producerTheme)}` });
+      reasonAr: `${familiesNeedingCountAr(unmet)} ${need.needAr} ولم تجده — المملكة تحتاج ${themeAr(need.producerTheme)}` });
   }
 
   // V3.102 foundation signal: crown farm/sea/shop exist, but the

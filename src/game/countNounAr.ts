@@ -413,6 +413,23 @@ export const FAMILY_HOUSED_COUNT_FORMS_AR: CountNounFormsAr = {
 export const familiesHousedCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, FAMILY_HOUSED_COUNT_FORMS_AR)}`;
 
+export const FAMILY_NEEDING_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أسرة احتاجت', two: 'أسرتان احتاجتا',
+  few: 'أسر احتاجت', many: 'أسرة احتاجت',
+};
+
+/** «3 أسر احتاجت» / «11 أسرة احتاجت» — needing-family count. */
+export const familiesNeedingCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, FAMILY_NEEDING_COUNT_FORMS_AR)}`;
+
+export const FAMILY_AT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أسرة', two: 'أسرتين', few: 'أسر', many: 'أسرة',
+};
+
+/** «عند 3 أسر» / «عند 2 أسرتين» — family count after عند. */
+export const familiesAtCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, FAMILY_AT_COUNT_FORMS_AR)}`;
+
 export const GROUPED_EVENT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'حدث مجمع', two: 'حدثان مجمعان',
   few: 'أحداث مجمعة', many: 'حدثًا مجمعًا',
