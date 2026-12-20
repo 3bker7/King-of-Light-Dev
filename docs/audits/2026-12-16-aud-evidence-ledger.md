@@ -8103,3 +8103,18 @@ simulation sound (94,654 ticks, gold 1688, population 16).
 Build green boot stamp V3.1669; manifest 426 files digest
 6dce0621, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1670 people header count units named (2026-12-20)
+People header counts printed bare/mislabeled: housing ratio
+"16 / 20 سكن" labeled citizens and capacity as housing, and
+assigned/needed workers ended in naked numbers, while the
+housing office names the same capacity «مواطن». All now name
+«مواطنًا» / «عاملًا», every line under 12 words. Display only,
+no frozen-economy number changed. Guard v31670 4 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31669, honest-text, advisor-daily green (11/11 files); v3681
+pin updated to named wording, its version-parse failure
+identical to the V3.1669 base. One-minute simulation sound
+(93,539 ticks, gold 648, population 16). Build green boot
+stamp V3.1670; manifest 426 files digest 73e52c37, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

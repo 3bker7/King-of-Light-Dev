@@ -486,7 +486,8 @@ export const STRINGS = {
 
   people: {
     summaryTitle: 'أحوال الشعب',
-    housingRatio: (pop: number, cap: number) => `${pop} / ${cap} سكن`,
+    housingRatio: (pop: number, cap: number) =>
+      `السكان ${pop} مواطنًا / السعة ${cap} مواطنًا`,
     workersRatio: (employed: number, needed: number) =>
       `العمال: ${employed} / ${needed}`,
     hungerWarning: 'تنبيه جوع اليوم: الرضا محدد بحد أقصى 30 حتى يتوفر الطعام.',

@@ -2743,7 +2743,7 @@ export function Inspector({
                   state.population,
                   state.totalMonths
                 );
-                return `العمال المعيّنون: ${counts.working} / المطلوب ${counts.needed}`;
+                return `العمال المعيّنون ${counts.working} عاملًا / المطلوب ${counts.needed} عاملًا`;
               })()}
             </span>
           </div>
