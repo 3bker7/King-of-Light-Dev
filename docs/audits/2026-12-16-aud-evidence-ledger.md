@@ -5229,3 +5229,17 @@ build green boot stamp V3.1454; manifest 426 files digest
 d1285d6b, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1455 advisor salary face honest: the advisor card always
+read «مرتب المستشار 5 ذهب» even in the first month, where
+enabling is free (V3.1452), and in a month already paid, where
+re-enabling is free (V3.1451) — a new king under 5 gold read a
+charge that would never happen. The line now names the real
+price of pressing now: «أول شهر بلا مرتب» / «مرتب الشهر
+مدفوع» / the declared 5-gold salary, each under 12 words.
+Guard v31455 defect FAIL before (plus version/list), 20/20
+after incl. 60 ticks; v31454/v31453/v31452/v31451/
+honest-text/advisor-daily green; build green boot stamp
+V3.1455; manifest 426 files digest c7863c15, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

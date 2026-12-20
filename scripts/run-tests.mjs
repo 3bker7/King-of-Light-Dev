@@ -595,6 +595,7 @@ export const CURATED = [
   'tests/v31452-advisor-first-month-test.ts',
   'tests/v31453-advisor-pill-dismissal-test.ts',
   'tests/v31454-advisor-pill-dismissal-persistence-test.ts',
+  'tests/v31455-advisor-salary-face-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

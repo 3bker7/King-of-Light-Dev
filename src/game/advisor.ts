@@ -1053,6 +1053,24 @@ export function isFirstMonthKingdom(state: Pick<GameState, 'totalMonths'>): bool
   return Math.trunc(state.totalMonths ?? 0) < 1;
 }
 
+/** V3.1455: the advisor card names the real price of pressing
+ *  «شغّل المساعدة» now — free in the first month (V3.1452),
+ *  free again in a month already paid (V3.1451), otherwise the
+ *  declared 5-gold salary. The face never promises a charge
+ *  that will not happen. */
+export function advisorHelpFaceLineAr(
+  state: Pick<GameState, 'totalMonths' | 'advisorHelp'>
+): string {
+  if (!state.advisorHelp?.enabled && isFirstMonthKingdom(state)) {
+    return 'أول شهر بلا مرتب — ينبّه ويجهّز، لا يصرف.';
+  }
+  if (!state.advisorHelp?.enabled &&
+      state.advisorHelp?.paidMonth === Math.trunc(state.totalMonths ?? 0)) {
+    return 'مرتب الشهر مدفوع — ينبّه ويجهّز، لا يصرف.';
+  }
+  return 'مرتب المستشار 5 ذهب — ينبّه ويجهّز، لا يصرف.';
+}
+
 /** V3.1453: dismissing the advice pill silences that step for
  *  the month it was dismissed in only. The paid advisor's salary
  *  is deducted every month for «ينبّه ويجهّز», so the same step
