@@ -898,6 +898,7 @@ export const CURATED = [
   'tests/v31755-inheritance-counted-noun-test.ts',
   'tests/v31756-decision-points-counted-noun-test.ts',
   'tests/v31757-mortality-notice-counted-noun-test.ts',
+  'tests/v31758-tax-mood-points-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

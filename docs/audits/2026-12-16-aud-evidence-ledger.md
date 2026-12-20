@@ -9377,3 +9377,15 @@ gold 1337, population 17). Build green boot stamp
 V3.1757; manifest 427 files digest 25378e9a,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1758 tax mood points counted noun: decree projection,
+satisfaction reasons and observatory chain printed a fixed
+counted noun («والمزاج -5 نقطة», «أثر مزاج -10 نقطة»); now
+pointsObjectCountAr/pointsCountAr («-5 نقاط», «+2 نقطتين»).
+Guard v31758 fail-before (9 defect fails + version/list)
+then green incl. 60 ticks; v31757, v31652 (pins updated),
+honest-text, advisor-daily green (13/13). One-minute
+simulation sound (96,021 ticks, gold 1570, population 16).
+Build green boot stamp V3.1758; manifest 427 files
+digest cb0fd452, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

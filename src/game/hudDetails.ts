@@ -18,7 +18,8 @@ import {
   bachelorsCountAr, childrenCountAr, deceasedCountAr, familiesCountAr,
   livingCitizensCountAr, marriedCountAr, patientsCountAr, recordsCountAr,
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
-  unemployedCountAr, visaArrivalsCountAr, workersCountAr,
+  pointsCountAr, pointsObjectCountAr, unemployedCountAr, visaArrivalsCountAr,
+  workersCountAr,
 } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
@@ -859,7 +860,7 @@ export function satisfactionMigrationView(
     hungerActive
       ? `الجوع شغال وبيقفل الرضا عند ${HUNGER_SATISFACTION_CAP} من 100 كحد أقصى لحد\nما الأكل يوصل للناس.`
       : 'الجوع مش شغال دلوقتي، فمفيش قفل جوع على الرضا.',
-    `أثر سياسة الأجور على المزاج ${taxMoodDelta > 0 ? '+' : ''} ${taxMoodDelta} نقطة،\nوراحة مشتريات الاحتياجات +${comfortBonus} نقطة، وخصم المتأخرات ${arrearsPenalty} نقطة من\nأقصى ${ARREARS_PENALTY_MAX} نقطة. دي حدود وخصومات،\nفجمع المكونات لوحده مش لازم يساوي الرقم النهائي.`,
+    `أثر سياسة الأجور على المزاج ${taxMoodDelta > 0 ? '+' : ''}${pointsObjectCountAr(taxMoodDelta)}،\nوراحة مشتريات الاحتياجات +${pointsObjectCountAr(comfortBonus)}، وخصم المتأخرات ${pointsObjectCountAr(arrearsPenalty)} من\nأقصى ${pointsCountAr(ARREARS_PENALTY_MAX)}. دي حدود وخصومات،\nفجمع المكونات لوحده مش لازم يساوي الرقم النهائي.`,
     `الهجرة تُحسم نهاية اليوم بعد الأكل والشرب.\nلو رضا نهاية اليوم أقل من ${SHRINK_SATISFACTION_BELOW} من 100 بينقص السكان\n${dailyLoss} في اليوم${clinicStanding ? ' لأن فيه عيادة شغالة\nبتقلل النقص للنص' : ''}${state.level === 1 ?`،\nومش بينزلوا بالحكم ده تحت ${LEVEL_1_POPULATION_FLOOR} في المستوى 1` : ''}${shieldActive ? `،\nودرع الغياب مانع النزول تحت ${Math.floor(state.absenceShieldFloor ?? 0)} لحد يوم ${state.absenceShieldUntilDay}،\nبس ما بيمنعش الوفيات والمرض والجوع` : ''}.`,
     `الناس الجداد بييجوا بالحكم اليومي بس لو رضا نهاية\nاليوم ${GROWTH_SATISFACTION_MIN} من 100 أو أكتر، وفيه سعة سكن فاضية،\nومكان شغل شاغر؛ وقتها بيزيدوا ${POPULATION_CHANGE_STEP} .\nدلوقتي سعة البيوت ${houseCapacity} والسكان ${state.population} ،\nوأماكن الشغل ${jobSeats} والشغالين فعلًا ${workingWorkers} .`,
     defectionAssessed

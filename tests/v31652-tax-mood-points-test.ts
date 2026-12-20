@@ -32,12 +32,12 @@ const s = createFreshGameState(Date.UTC(2026, 11, 20, 12), 4242);
 const taxed = gameReducer(s, { type: 'SET_TAX_POLICY', mode: 'take', percent: 10 } as never);
 const takeDecree = taxed.decrees[taxed.decrees.length - 1];
 ok('take decree mood names points',
-  /والمزاج -\d+ نقطة$/.test(takeDecree?.projectedAr ?? ''),
+  /والمزاج -\d+ نقاط$/.test(takeDecree?.projectedAr ?? ''),
   takeDecree?.projectedAr);
 const granted = gameReducer(s, { type: 'SET_TAX_POLICY', mode: 'grant', percent: 10 } as never);
 const grantDecree = granted.decrees[granted.decrees.length - 1];
 ok('grant decree mood names points',
-  /والمزاج \+\d+ نقطة$/.test(grantDecree?.projectedAr ?? ''),
+  /والمزاج \+\d+ نقاط$/.test(grantDecree?.projectedAr ?? ''),
   grantDecree?.projectedAr);
 const cancelled = gameReducer(taxed, { type: 'SET_TAX_POLICY', mode: 'none', percent: 0 } as never);
 const cancelDecree = cancelled.decrees[cancelled.decrees.length - 1];
@@ -65,7 +65,7 @@ ok('decree actual mood names scale',
 // Observatory decision chain: mood points + reputation scale.
 const chain = policyChain({ ...s, taxPolicy: { mode: 'take', percent: 20 }, arrears: 100 } as never);
 ok('chain mood names points',
-  /أثر مزاج -\d+ نقطة/.test(chain.lineAr), chain.lineAr);
+  /أثر مزاج -\d+ نقاط/.test(chain.lineAr), chain.lineAr);
 ok('chain reputation names scale',
   /سمعة \d+ من 100/.test(chain.lineAr), chain.lineAr);
 for (const line of chain.lineAr.split('\n')) {
@@ -76,8 +76,8 @@ ok('chain lines under 12 words', true);
 // Advisor «أثر المزاج» tile value names points.
 const overlay = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 ok('advisor mood tile names points',
-  overlay.includes("taxMoodDelta > 0 ? `+${taxMoodDelta} نقطة`") &&
-  overlay.includes('`${taxMoodDelta} نقطة`'));
+  overlay.includes('`+${pointsCountAr(Math.abs(taxMoodDelta))}`') &&
+  overlay.includes('`-${pointsCountAr(Math.abs(taxMoodDelta))}`'));
 
 let t = s;
 for (let i = 0; i < 60; i++) t = gameReducer(t, { type: 'TICK' } as never);

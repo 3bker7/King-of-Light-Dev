@@ -1,5 +1,5 @@
 import { tutorialStepById } from './tutorial';
-import { citizensHiredCountAr, familiesHousedCountAr, pointsCountAr, travelersCountAr, unitsCountAr, workersPaidCountAr } from './countNounAr';
+import { citizensHiredCountAr, familiesHousedCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, workersPaidCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -6947,9 +6947,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // same as the Inspector preview (V3.959).
       const projectedAr =
         nextPolicy.mode === 'take'
-          ? `وارد متوقع +${projectedImpact} ذهب/شهر قبل التهرب، المحصّل بس يوصل\nوالمزاج ${moodDelta} نقطة`
+          ? `وارد متوقع +${projectedImpact} ذهب/شهر قبل التهرب، المحصّل بس يوصل\nوالمزاج ${pointsObjectCountAr(moodDelta)}`
           : nextPolicy.mode === 'grant'
-            ? `كلفة متوقعة ${projectedImpact} ذهب/شهر قبل التناقص وسقف الخزنة\nوالمزاج +${moodDelta} نقطة`
+            ? `كلفة متوقعة ${projectedImpact} ذهب/شهر قبل التناقص وسقف الخزنة\nوالمزاج +${pointsObjectCountAr(moodDelta)}`
             : 'أثر الخزنة 0 ذهب/شهر، وأثر المزاج 0 نقطة';
 
       const nextDecrees = logDecree(state.decrees, {
