@@ -5779,3 +5779,16 @@ v3865 sole failure is its stale version pin, identical on the
 V3.1495 base; build green boot stamp V3.1496; manifest 426 files,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1497 treasury-face silver denomination: loan, buyback and
+istisna' refusals named the true shortfall including the treasury
+silver purse (V3.1487/V3.1488) but printed «وذهبك» as whole gold
+only, so 99 silver vanished from the player's own balance line
+(«وذهبك 353 ذهب — ناقصك 1 فضة»). All six refusal sites now name
+gold and silver via formatGoldAmountAr; istisna' line stays under
+12 words; no logic/price/eligibility change. Guard v31497 5
+defect FAIL before (plus version/list), green after incl. 60
+ticks; v31488/v31487/honest-text/advisor-daily green (12/12
+files); build green boot stamp V3.1497; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
