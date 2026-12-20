@@ -5355,3 +5355,16 @@ advisor-daily green (13/13 files); build green boot stamp
 V3.1463; manifest 426 files digest a2baba31, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1464 tutorial locked bourse hint named: replaying the
+bourse explanation from the kingdom guide at level 1 ordered
+«افتح البورصة الأول» although the bourse opens at level 2 and
+its button is hidden at level 1 (AUD-11, same law as
+V3.1457-63). Level 1 now gets «البورصة تفتح في المستوى 2 —
+كمّل أهدافك.»; level 2 keeps the real practice hint; an open
+place step keeps its own hint. Guard v31464 2 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31463/v31460/honest-text/advisor-daily green (12/12 files);
+build green boot stamp V3.1464; manifest 426 files digest
+ed3aba7f, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

@@ -158,6 +158,11 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  real practice hint. */
 export function tutorialPracticeHintAr(step: TutorialStep,
   playerLevel: number): string {
+  // V3.1464: the bourse opens at level 2 — replaying its guide
+  // explanation at level 1 must name the opening level, never
+  // order opening a locked place whose button is hidden.
+  if (step.trigger === 'bourse' && playerLevel < 2)
+    return 'البورصة تفتح في المستوى 2 — كمّل أهدافك.';
   const themes = [
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
