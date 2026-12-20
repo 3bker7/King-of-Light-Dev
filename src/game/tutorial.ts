@@ -47,7 +47,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',
     textAr: 'مزرعة تنتج، ومحل شغال يبيع للناس.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'shop', practiceHintAr: 'المحل محتاج عامل شغال يبيع للناس.' },
   { id: 'house-work', chapter: 1, titleAr: 'سكن وشغل',
-    textAr: 'بيوت تسكّن الناس، وشغل يخليهم يقعدوا.', targetAr: 'السكان', rewardGold: 2, practiceTheme: 'house', practiceHintAr: 'البيت مش شغال: ابنِه أو ادفع صيانته.' },
+    textAr: 'بيوت تسكّن الناس، وشغل يخليهم يقعدوا.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'house', practiceHintAr: 'البيت مش شغال: ابنِه أو ادفع صيانته.' },
   { id: 'advisor-goals', chapter: 1, titleAr: 'أنا معاك دايمًا',
     textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-opened', practiceHintAr: 'افتح المستشار الأول، أنا مستنيك هنا.' },
   // Chapter 2 — growing: chains, services, satisfaction.
@@ -66,7 +66,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'services-faith', chapter: 2, titleAr: 'صحة وتعليم وصلاة',
     textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'mosque'], practiceHintAr: 'ابنِ مسجدًا أو شغّل عيادة/مدرسة بطاقمها.' },
   { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
-    textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'السكان', rewardGold: 3, practiceThemes: ['clothing_shop'], practiceHintAr: 'محل الملابس محتاج عامل شغال.' },
+    textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clothing_shop'], practiceHintAr: 'محل الملابس محتاج عامل شغال.' },
   { id: 'level-growth', chapter: 2, titleAr: 'مستوى المملكة',
     textAr: 'مستواك يكبر بالأهداف والتوسع ويفتح مباني.', targetAr: 'للمستوى التالي', rewardGold: 3, practiceFlag: 'level-opened', practiceHintAr: 'اضغط شارة مستوى مملكتك فوق وشوفها.' },
   { id: 'night-bridge', chapter: 2, titleAr: 'ليل وكوبري',
@@ -155,6 +155,9 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1445: house/clothing glow rings the build menu where
+// the practice building is built — both rang the population
+// chip, a different place than the one explained.
 // V3.1439: market/visit glow rings the market panel and the
 // visit banner — both rang the shared-world chip instead.
 // V3.1438: land-expansion glow rings the provinces chip itself —

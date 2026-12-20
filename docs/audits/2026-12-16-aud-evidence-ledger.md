@@ -5083,3 +5083,16 @@ advisor-daily green (13/13 files); build green boot stamp
 V3.1444; manifest 426 files digest bdb70b4e, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1445 tutorial house/clothing glow: house-work and
+clothing-family steps rang the population chip («السكان»)
+while their practice is building a house / clothing shop —
+the ring lit a different place than the one explained.
+Both now ring the build menu where the practice building
+is built. Guard v31445 4 defect FAIL before (plus
+version/list), 10/10 after incl. 60 ticks; v31444/v31443/
+v31440/v31439/v31438/honest-text/advisor-daily green
+(15/15 files); build green boot stamp V3.1445; manifest
+426 files digest ade14b85, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
