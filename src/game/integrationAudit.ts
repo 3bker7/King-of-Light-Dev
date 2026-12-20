@@ -108,9 +108,11 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
       adults.length
     ),
     arrearsGold: Math.max(0, Math.floor(state.arrears || 0)),
+    // V3.1540: arrears silver settles in half steps to 99.5 — the
+    // measurement keeps the exact half, forged clamped at 99.5.
     arrearsSilver:
       Math.max(0, Math.floor(state.arrears || 0)) * 100 +
-      Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))),
+      Math.min(99.5, Math.max(0, Math.round((state.salarySystem?.unpaidSilver ?? 0) * 2) / 2)),
     treasuryGold: Math.max(0, Math.floor(state.gold || 0)),
     privateProjects,
     pendingInvestmentRequests: state.landRequests.length,
@@ -150,9 +152,10 @@ export function extractionGate(
 ): ExtractionGate {
   const extracting = taxPolicy.mode === 'take' && taxPolicy.percent > 0;
   // V3.1506: silver-only arrears block too — the exact pool decides.
+  // V3.1540: half-silver arrears block too, forged clamped at 99.5.
   const arrearsSilver =
     Math.max(0, Math.floor(arrearsGold)) * 100 +
-    Math.min(99, Math.max(0, Math.floor(arrearsSilverRemainder)));
+    Math.min(99.5, Math.max(0, Math.round(arrearsSilverRemainder * 2) / 2));
   if (privateProjects <= 0 && (extracting || arrearsSilver > 0)) {
     return {
       blocked: true,

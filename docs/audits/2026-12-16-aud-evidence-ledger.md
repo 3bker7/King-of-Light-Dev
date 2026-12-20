@@ -6286,3 +6286,16 @@ advisor-daily green (11/11 files); build green boot stamp
 V3.1539; manifest 426 files digest 91874168, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1540 observatory arrears half silver: wage arrears silver
+settles in half steps to 99.5 and the advisor observatory
+defection read keeps the exact half, but its measurement and
+extraction gate floored the pool at 99 — arrears of 0.5 silver
+alone showed «0 فضة» with the gate open claiming no arrears, and
+mixed arrears hid their half. Measurement, gate and policy chain
+keep the half, forged clamped at 99.5. Guard v31540 6 defect
+FAIL before (plus version/list), 12/12 after incl. 60 ticks;
+v31506/v31539/honest-text/advisor-daily green; build green boot
+stamp V3.1540; manifest 426 files digest 2e79722c, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
