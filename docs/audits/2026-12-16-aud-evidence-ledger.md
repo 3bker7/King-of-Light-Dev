@@ -8756,7 +8756,7 @@ population 16). Build green boot stamp V3.1710;
 manifest 427 files digest 5e2c51c3, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
 
-## V3.1711 away-report counted-noun form (2026-12-20)
+## V3.1712 away-report counted-noun form (2026-12-20)
 Away-report panel printed one fixed counted form for every
 estate/grave/injury/patient/newborn/marriage/family/deal/
 event count («3 تركة», «5 إصابة جديدة», «4 مريض»,
@@ -8765,10 +8765,10 @@ estatesCountAr/newGravesCountAr/newInjuriesCountAr/
 patientsCountAr/plainNewbornsCountAr/marriagesCountAr/
 familiesHousedCountAr/dealsCountAr/groupedEventsCountAr
 («3 تركات», «5 إصابات جديدة», «4 مرضى», «3 أسر سكنت»,
-«3 أحداث مجمعة»). Guard v31711: defect fail before
+«3 أحداث مجمعة»). Guard v31712: defect fail before
 (helper missing, raw forms in panel), green after incl.
 60 ticks; v3876 pins updated to the correct form,
 v31710, honest-text and advisor-daily green.
 One-minute simulation sound. Build green boot stamp
-V3.1711; manifest 427 files digest feac8fc5, candidate
+V3.1711; manifest 427 files digest 5cd48c03, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
