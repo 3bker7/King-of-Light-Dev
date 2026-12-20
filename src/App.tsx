@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5823,7 +5823,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           localSaveFailed={localSaveFailed}
           cloudSyncStatus={cloudSyncStatus}
           onRestartTutorial={() => {
-            saveTutorialProgress({ index: 0, skipped: false });
+            saveTutorialProgress(restartTutorialProgress(loadTutorialProgress()));
             setSettingsModalOpen(false);
             setTutorialNonce((n) => n + 1);
             setTutorialOpen(true);

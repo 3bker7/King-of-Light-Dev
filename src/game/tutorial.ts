@@ -224,3 +224,10 @@ export function loadTutorialProgress(): TutorialProgress | null {
 export function saveTutorialProgress(p: TutorialProgress) {
   try { localStorage.setItem(TUTORIAL_STORAGE_KEY, JSON.stringify(p)); } catch { /* private mode */ }
 }
+
+/** V3.1429: full restart replays the main sequence only — places
+ *  already taught just-in-time stay seen and never repeat. */
+export function restartTutorialProgress(
+  progress: TutorialProgress | null): TutorialProgress {
+  return { index: 0, skipped: false, seen: [...(progress?.seen ?? [])] };
+}

@@ -4876,3 +4876,15 @@ none visible means no ring. Guard v31428 defect FAIL before
 build green boot stamp V3.1428; manifest 426 files, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed.
 No Firebase/public. AUD 0/24.
+
+V3.1429 tutorial restart seen: Settings full restart saved
+{index:0} with no seen list, wiping the just-in-time seen
+record, so every place taught itself again (reward already
+claimed) despite the never-repeats law. restartTutorialProgress
+replays the main sequence and keeps seen places silent; unseen
+places still teach. Guard v31429 8 defect FAIL before (plus
+version/list), 11/11 after incl. 60 ticks; v31428/v31420/
+v31416/honest-text/advisor-daily green (13/13 files); build
+green boot stamp V3.1429; manifest 426 files, candidate rules
+8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.

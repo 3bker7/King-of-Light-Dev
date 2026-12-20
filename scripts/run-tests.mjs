@@ -569,6 +569,7 @@ export const CURATED = [
   'tests/v31426-tutorial-cemetery-entertainment-practice-test.ts',
   'tests/v31427-tutorial-glow-target-test.ts',
   'tests/v31428-tutorial-glow-visible-test.ts',
+  'tests/v31429-tutorial-restart-seen-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
