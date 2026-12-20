@@ -1107,3 +1107,14 @@ export const WAREHOUSE_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 مخزنان» / «3 مخازن» / «11 مخزنًا» — linked warehouse count. */
 export const warehousesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, WAREHOUSE_COUNT_FORMS_AR)}`;
+
+export const STAR_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نجمة', two: 'نجمتان', few: 'نجوم', many: 'نجمةً',
+};
+
+/** «2 نجمتان» / «3 نجوم» / «2.5 نجمة» — kingdom-star count
+ *  (0..5 in half steps), fraction singular. */
+export const starsOrFractionCountAr = (n: number): string =>
+  Number.isInteger(n)
+    ? `${n} ${countedNounAr(n, STAR_COUNT_FORMS_AR)}`
+    : `${n} نجمة`;

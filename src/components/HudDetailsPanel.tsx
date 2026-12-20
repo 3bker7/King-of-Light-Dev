@@ -17,6 +17,7 @@ import {
 import { computeEmploymentCounts, workingCitizenIds } from '../game/workerCounts';
 import { citizenHousingLabelAr } from '../game/houses';
 import { citizenFoodNeedVarietyEffectView, foodWaterStockView } from '../game/needs';
+import { starsOrFractionCountAr } from '../game/countNounAr';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import type { GameState } from '../game/types';
 
@@ -423,7 +424,7 @@ function StarsBody({ state }: { state: GameState }) {
   const view = starsTrustInfluenceView(state);
   return (
     <div>
-      <div className="flex items-center justify-center gap-1 mb-1" aria-label={`${stars} نجوم`}>
+      <div className="flex items-center justify-center gap-1 mb-1" aria-label={starsOrFractionCountAr(stars)}>
         {[0, 1, 2, 3, 4].map((i) => (
           <Star
             key={i}
@@ -442,7 +443,7 @@ function StarsBody({ state }: { state: GameState }) {
           17-word paragraph. */}
       <p className="text-center text-sm font-bold mb-3">
         <span className="block">
-          <span className="tabular-nums-latin">{stars}</span> نجمة — كل مملكة تبدأ من صفر.
+          <span className="tabular-nums-latin">{starsOrFractionCountAr(stars)}</span> — كل مملكة تبدأ من صفر.
         </span>
         <span className="block">النجوم تقييم من جوانب الحياة، بلا امتياز.</span>
         <span className="block">

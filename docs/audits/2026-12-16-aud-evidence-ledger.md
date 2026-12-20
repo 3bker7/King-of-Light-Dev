@@ -9792,3 +9792,14 @@ advisor-daily green (12/12). One-minute simulation sound
 (92,637 ticks, gold 1573, population 16). Build green boot
 stamp V3.1790; manifest 427 files digest b273a615, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1791 kingdom-stars counted noun: stars panel printed fixed
+singular on the visible line («2 نجمة», «3 نجمة», «5 نجمة»)
+and fixed plural in its aria label («1 نجوم», «2 نجوم»),
+while stars run 0..5 in half steps. Now via new
+starsOrFractionCountAr («2 نجمتان», «3 نجوم», «2.5 نجمة») on
+both faces. Guard v31791 fail-before (13 defect fails +
+version/list) then green incl. 60 ticks; v31790, honest-text,
+advisor-daily green (12/12). One-minute simulation sound
+(92,534 ticks, gold 1573, population 16). Build green boot
+stamp V3.1791; manifest 427 files digest 665c6091, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
