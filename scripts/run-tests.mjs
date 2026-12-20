@@ -945,6 +945,7 @@ export const CURATED = [
   'tests/v31802-building-card-flow-units-test.ts',
   'tests/v31803-civil-registry-counted-noun-test.ts',
   'tests/v31804-wardrobe-closet-counted-noun-test.ts',
+  'tests/v31805-housing-queue-household-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

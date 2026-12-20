@@ -9,7 +9,8 @@ import {
 import { addCitizenMemory } from './personality';
 import { workingCitizenIds } from './workerCounts';
 import {
-  citizensCountAr, familiesCountAr, monthsCountAr, placesCountAr,
+  citizensCountAr, familiesCountAr, individualsCountAr, monthsCountAr,
+  placesCountAr,
   recordsCountAr, requestsCountAr, stoppedHousesCountAr,
   workingHousesCountAr,
 } from './countNounAr';
@@ -223,13 +224,15 @@ export function getHousingQueue(
     const free = units * HOUSE_CAPACITY - (personsByCube.get(cubeId) ?? 0);
     if (free > largestFree) largestFree = free;
   }
+  // V3.1805: household size and house capacity named with
+  // individualsCountAr, never bare counts.
   queue.forEach((item, idx) => {
     if (!cubes) {
       item.waitingReasonAr =
-        `مستنيين بيت يكفي الأسرة (${item.householdSize}؛ البيت يسع ${HOUSE_CAPACITY})`;
+        `مستنيين بيت يكفي الأسرة (${individualsCountAr(item.householdSize)}؛ البيت يسع ${individualsCountAr(HOUSE_CAPACITY)})`;
     } else if (unitsByCube.size === 0) {
       item.waitingReasonAr =
-        `مفيش بيت مبني يكفي الأسرة (${item.householdSize}؛ البيت يسع ${HOUSE_CAPACITY})`;
+        `مفيش بيت مبني يكفي الأسرة (${individualsCountAr(item.householdSize)}؛ البيت يسع ${individualsCountAr(HOUSE_CAPACITY)})`;
     } else if (largestFree < item.householdSize) {
       item.waitingReasonAr =
         `مفيش مكان فاضي يكفي الأسرة كلها؛ دورهم وأولويتهم محفوظين`;
@@ -241,7 +244,7 @@ export function getHousingQueue(
         `مكان مناسب؛ هيتخطاهم مؤقتًا، محفوظين لمكان يناسبهم`;
     } else {
       item.waitingReasonAr =
-        `مكان مناسب؛ التخصيص بدور المكتب (${item.householdSize})`;
+        `مكان مناسب؛ التخصيص بدور المكتب (${individualsCountAr(item.householdSize)})`;
     }
   });
 

@@ -9956,3 +9956,15 @@ v31803, v3303, v31692, honest-text, advisor-daily green
 gold 1329, pop 17). Build green boot stamp V3.1804;
 manifest 427 files digest c8b67509, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1805 housing queue household counted noun: housing
+queue waiting reasons printed household size and house
+capacity bare («الأسرة (2؛ البيت يسع 5)»). Now via
+individualsCountAr («2 فردان؛ البيت يسع 5 أفراد»,
+«3 أفراد»). Guard v31805 fail-before (6 defect fails +
+version/list) then green 22/22 incl. 60 ticks; v31804,
+v3267, honest-text, advisor-daily green (13/14 files;
+v3314 camp-wording failure identical on V3.1804 base).
+One-minute simulation sound (91,865 ticks, gold 1333,
+pop 17). Build green boot stamp V3.1805; manifest 427
+files digest b51ad4c4, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
