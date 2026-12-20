@@ -697,7 +697,7 @@ export function satisfactionReasons(
       parts.push('مش دين مسجل لكل عامل لوحده.');
     }
     if (istisnaArrears > 0) {
-      parts.push(`ومتأخرات استصناع مجمعة: ${istisnaArrears} ذهب.`);
+      parts.push(`ومتأخرات استصناع مجمعة: ${formatGoldAmountAr(istisnaArrears)}.`);
     }
     parts.push(
       penalty > 0

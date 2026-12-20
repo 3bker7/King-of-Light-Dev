@@ -7073,3 +7073,16 @@ v31600/honest-text/advisor-daily green (11/11). Build green boot
 stamp V3.1601; manifest 426 files digest e2a6e904, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1602 istisna overdue silver: overdue istisna installments settle
+in fractional gold («18.75»), but istisnaOverdue floored the pool
+to whole gold, so the satisfaction face named only «18 ذهب» and
+every satisfaction path deducted for 18 instead of the real
+18.75. The pool now keeps exact silver (forged/negative read 0)
+and the face names gold/silver through formatGoldAmountAr. Guard
+v31602 6 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31601/honest-text/advisor-daily green, construction
+2 failures identical to V3.1601 base. Build green boot stamp
+V3.1602; manifest 426 files digest 267ff76e, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

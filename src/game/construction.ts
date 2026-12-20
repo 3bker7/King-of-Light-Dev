@@ -138,11 +138,13 @@ export function istisnaOutstanding(m: ConstructionIstisna): number {
   return Math.max(0, m.repayable - m.paidSoFar);
 }
 
-/** Overdue (deferred) amount feeding the satisfaction arrears channel. */
+/** Overdue (deferred) amount feeding the satisfaction arrears channel.
+ *  V3.1602: installments settle in fractional gold, so keep the exact
+ *  silver part instead of flooring the pool to whole gold. */
 export function istisnaOverdue(m: ConstructionIstisna | undefined): number {
   if (!m) return 0;
   if (m.status !== 'active' && m.status !== 'frozen') return 0;
-  return Math.max(0, Math.floor(m.deferredDue));
+  return Number.isFinite(m.deferredDue) ? Math.max(0, m.deferredDue) : 0;
 }
 
 /**
