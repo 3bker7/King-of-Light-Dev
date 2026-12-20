@@ -127,9 +127,10 @@ export function MarketOverlay({
     formQtyText ?? String(formQty), Math.max(0, maxQtyForForm));
   const priceBounds = getListingPriceBoundsSilver(formResource);
   // Treasury value in silver: the shared market settles in silver (v2).
-  const treasurySilverValue = Math.floor(
-    purseValueSilver({ gold: state.gold, silver: state.treasurySilver ?? 0 })
-  );
+  // V3.1547: keep the half silver — «خزينتك» names the exact purse.
+  const treasurySilverValue = purseValueSilver({
+    gold: state.gold, silver: state.treasurySilver ?? 0,
+  });
 
   const filteredListings = useMemo(() => {
     return listings

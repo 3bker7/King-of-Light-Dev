@@ -108,11 +108,17 @@ export function marketListingBuyLimitLineAr(
   lockedByEmbassy: boolean
 ): string | null {
   if (lockedByEmbassy) return null;
-  const treasury = Math.max(0, Math.floor(treasurySilver) || 0);
+  // V3.1547: treasury silver settles in half-silver steps — keep
+  // the half so the shortfall names 0.5, not a whole silver.
+  const treasury = Math.max(0, Math.round((treasurySilver || 0) * 2) / 2);
   const one = Math.max(0, Math.floor(onePaysSilver) || 0);
   if (one <= 0) return null;
+  const shortfall = (need: number) => {
+    const missing = Math.round((need - treasury) * 2) / 2;
+    return Number.isInteger(missing) ? String(missing) : missing.toFixed(1);
+  };
   if (treasury < one) {
-    return `ناقصك ${one - treasury} فضة عشان تشتري وحدة واحدة`;
+    return `ناقصك ${shortfall(one)} فضة عشان تشتري وحدة واحدة`;
   }
   if (tenPaysSilver === null) return null;
   const ten = Math.max(0, Math.floor(tenPaysSilver) || 0);
@@ -121,7 +127,7 @@ export function marketListingBuyLimitLineAr(
   if (affordable < 10) {
     return `خزينتك تكفي ${affordable} وحدة بس دلوقتي`;
   }
-  return `ناقصك ${ten - treasury} فضة عشان تشتري العشرة`;
+  return `ناقصك ${shortfall(ten)} فضة عشان تشتري العشرة`;
 }
 
 export interface CitizenListingCandidate {

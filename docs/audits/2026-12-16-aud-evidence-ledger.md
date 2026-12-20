@@ -6381,3 +6381,17 @@ All three faces now name gold and silver, forged clamped at
 V3.1546; manifest 426 files digest 7ea6b225, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1547 market treasury half silver: treasury silver settles in
+half-silver steps to 99.5, but the world-market face floored the
+treasury purse to whole silver — 99.5 silver read 99, half silver
+alone read 0, and the buy-limit line named a 1-silver shortfall
+for a 100-silver unit when only 0.5 was missing (ten shortfall
+likewise overstated by half). Overlay now keeps the exact purse
+value and the limit line names the half shortfall; affordable
+count and whole naming unchanged. Guard v31547 4 defect FAIL
+before (plus version/list), 14/14 after incl. 60 ticks;
+v31477/v31546/honest-text/advisor-daily green (5/5 files); build
+green boot stamp V3.1547; manifest 426 files digest fdadfcab,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
