@@ -62,7 +62,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   // V3.1417 full curriculum: remaining core systems, still one
   // short idea each; place-bound systems wait just-in-time below.
   { id: 'build-conditions', chapter: 2, titleAr: 'شروط البناء',
-    textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'build-opened', practiceHintAr: 'افتح قائمة البناء الأول وشوف الشروط.' },
+    textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'building-info-opened', practiceHintAr: 'افتح بطاقة مبنى الأول وشوف شروطه.' },
   { id: 'services-faith', chapter: 2, titleAr: 'صحة وتعليم وصلاة',
     textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'mosque'], practiceHintAr: 'ابنِ مسجدًا أو شغّل عيادة/مدرسة بطاقمها.' },
   { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
@@ -155,6 +155,9 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1434: build-conditions practice is opening a building's
+// own card (cost/workers/level), not chapter 1's latched
+// build-menu flag — a gift verifies only its own lesson.
 // V3.1427: glow ring lights the explained place — bourse step
 // rings the bourse button, alerts step rings notifications.
 // V3.1426: cemetery/entertainment obstacles teach staff-service,
