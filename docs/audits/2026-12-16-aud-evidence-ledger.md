@@ -8520,3 +8520,21 @@ One-minute simulation sound (92,898 ticks, gold 1688,
 population 16). Build green boot stamp V3.1695; manifest
 427 files digest 2f7ca276, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1696 supply-contract counted-noun form (2026-12-20)
+Supply-contract faces printed the 11-99 counted form for
+every count («5 وحدة», «3 عقدًا», «الشهر الماضي 5 مواطنًا»)
+in offer reasons/quantity, rescue, old-save rebuild,
+specialization totals, reputation and delivered lines, while
+Arabic 3-10 takes the plural and 2 the dual. All now use the
+V3.1689 countedNounAr helper («5 وحدات», «3 عقود»,
+«5 مواطنين», «2 عقدان»); 1 and 11+ keep their forms. Every
+line under 12 words. Display only, no frozen-economy number
+changed. Guard v31696 9 defect FAIL before (plus version/list),
+17/17 green after incl. 60 ticks; v31677 (pins updated),
+v31695, v31556, v3829, honest-text, advisor-daily green;
+v31577 one failure identical to V3.1695 base.
+One-minute simulation sound (93,070 ticks, gold 1688,
+population 16). Build green boot stamp V3.1696; manifest
+427 files digest bd77064a, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

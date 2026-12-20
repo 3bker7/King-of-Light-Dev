@@ -94,3 +94,15 @@ export const ALLY_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 حلفاء» / «11 حليفًا» — count with its ally noun. */
 export const alliesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, ALLY_COUNT_FORMS_AR)}`;
+
+export const CONTRACT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عقد', two: 'عقدان', few: 'عقود', many: 'عقدًا',
+};
+
+/** «5 وحدات» / «11 وحدة» — count with its unit noun. */
+export const unitsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, UNIT_COUNT_FORMS_AR)}`;
+
+/** «3 عقود» / «11 عقدًا» — count with its contract noun. */
+export const contractsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, CONTRACT_COUNT_FORMS_AR)}`;

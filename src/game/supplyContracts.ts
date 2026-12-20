@@ -14,6 +14,9 @@ import type {
 } from './types';
 import { STRINGS, nameOrFallbackAr } from './strings';
 import { formatSilverAr, purseValueSilver, roundToCopperStep } from './silver';
+import {
+  citizensCountAr, contractsCountAr, unitsCountAr,
+} from './countNounAr';
 
 export interface SupplyOffer {
   id: string; kind: SupplyContractKind; counterpartyCitizenId: number;
@@ -71,11 +74,11 @@ export function supplyResourceNameAr(resource: ChainResourceKey): string {
 function rebuildSupplyReasonAr(reasonAr: string, resource: ChainResourceKey): string {
   const name = supplyResourceNameAr(resource);
   let m = /^عقد توريد: (.+) يحتاج \S+ \(عنده (\d+)\) والمخزن فيه (\d+)$/.exec(reasonAr);
-  if (m) return `عقد توريد: ${m[1]}\nيحتاج ${name}، عنده ${m[2]} وحدة\nالمخزن فيه ${m[3]} وحدة`;
+  if (m) return `عقد توريد: ${m[1]}\nيحتاج ${name}، عنده ${unitsCountAr(Number(m[2]))}\nالمخزن فيه ${unitsCountAr(Number(m[3]))}`;
   m = /^إنقاذ تحالف: غذاء غير ملبّى الشهر الماضي (\d+)\nوفائض \S+ عند (.+)$/.exec(reasonAr);
-  if (m) return `إنقاذ جوع: غذاء غير ملبّى\nالشهر الماضي ${m[1]} مواطنًا\nفائض ${name} عند ${m[2]}`;
+  if (m) return `إنقاذ جوع: غذاء غير ملبّى\nالشهر الماضي ${citizensCountAr(Number(m[1]))}\nفائض ${name} عند ${m[2]}`;
   m = /^توريد دولة: مخزون \S+ (\d+) أقل من حاجة\nالمملكة وفائض عند (.+)$/.exec(reasonAr);
-  if (m) return `توريد دولة: مخزون ${name} ${m[1]} وحدة\nأقل من حاجة المملكة\nفائض عند ${m[2]}`;
+  if (m) return `توريد دولة: مخزون ${name} ${unitsCountAr(Number(m[1]))}\nأقل من حاجة المملكة\nفائض عند ${m[2]}`;
   m = /^اتفاق عمل: علاوة بقاء مقعد (.+) عند (.+) \(أجر (\d+) ذهب\)$/.exec(reasonAr);
   if (m) return `اتفاق عمل: علاوة بقاء مقعد\n${m[1]} عند ${m[2]}\nأجر ${m[3]} ذهب`;
   return reasonAr.replace(new RegExp(`\\b${resource}\\b`, 'g'), name);
@@ -103,7 +106,7 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
       // never a naked number on the player's face.
       // V3.1577: the unit price itself can pass a gold (labor
       // premium at wage 25 = 250 silver) — name it the same way.
-      lineAr: `${o.reasonAr}\n${o.quantity} وحدة × ${formatSilverAr(o.unitPriceSilver)}\nضمان ${formatSilverAr(escrowSilver)}\nتعويض مثبت بسقف ${formatSilverAr(Math.floor(escrowSilver * 0.2))}`,
+      lineAr: `${o.reasonAr}\n${unitsCountAr(o.quantity)} × ${formatSilverAr(o.unitPriceSilver)}\nضمان ${formatSilverAr(escrowSilver)}\nتعويض مثبت بسقف ${formatSilverAr(Math.floor(escrowSilver * 0.2))}`,
     });
   };
 
@@ -129,7 +132,7 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
             push({
               kind: 'supply', counterpartyCitizenId: owner.id, cubeId: cube.id, slot,
               resource, quantity, unitPriceSilver,
-              reasonAr: `عقد توريد: ${owner.name}\nيحتاج ${supplyResourceNameAr(resource)}، عنده ${have} وحدة\nالمخزن فيه ${warehouseHave} وحدة`,
+              reasonAr: `عقد توريد: ${owner.name}\nيحتاج ${supplyResourceNameAr(resource)}، عنده ${unitsCountAr(have)}\nالمخزن فيه ${unitsCountAr(warehouseHave)}`,
             });
           }
         }
@@ -152,8 +155,8 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
           counterpartyCitizenId: owner.id, cubeId: cube.id, slot,
           resource, quantity, unitPriceSilver,
           reasonAr: rescue
-            ? `إنقاذ جوع: غذاء غير ملبّى\nالشهر الماضي ${state.lastMonthStats.unmetFood ?? 0} مواطنًا\nفائض ${supplyResourceNameAr(resource)} عند ${owner.name}`
-            : `توريد دولة: مخزون ${supplyResourceNameAr(resource)} ${warehouseHave} وحدة\nأقل من حاجة المملكة\nفائض عند ${owner.name}`,
+            ? `إنقاذ جوع: غذاء غير ملبّى\nالشهر الماضي ${citizensCountAr(state.lastMonthStats.unmetFood ?? 0)}\nفائض ${supplyResourceNameAr(resource)} عند ${owner.name}`
+            : `توريد دولة: مخزون ${supplyResourceNameAr(resource)} ${unitsCountAr(warehouseHave)}\nأقل من حاجة المملكة\nفائض عند ${owner.name}`,
         });
       }
     }
@@ -390,16 +393,16 @@ export function deriveInterdependenceLines(state: GameState): string[] {
   // never the raw English key joined into one long line.
   const specLines = [...byResource.entries()].sort((a, b) => b[1] - a[1])
     .map(([r, q]) =>
-      `${supplyResourceNameAr(r as ChainResourceKey)}: ${q} وحدة`);
+      `${supplyResourceNameAr(r as ChainResourceKey)}: ${unitsCountAr(q)}`);
   const due = contracts.filter((c) => c.status === 'promised' || c.status === 'delivered');
   return [
     ...(specLines.length
       ? ['تخصصه باين من التسليم:', ...specLines]
       : ['تخصصه لسه مش باين — لا عقد خلص بعد']),
     contracts.length
-      ? `سمعة عقود: خلصت ${settled.length} عقدًا من ${settled.length + breached.length} عقدًا\nما كملتش ${breached.length} عقدًا، قائمة ${due.length} عقدًا`
+      ? `سمعة عقود: خلصت ${contractsCountAr(settled.length)} من ${contractsCountAr(settled.length + breached.length)}\nما كملتش ${contractsCountAr(breached.length)}، قائمة ${contractsCountAr(due.length)}`
       : 'سمعة عقود: غير منشور — لا سجل بعد',
     // V3.829: due month / reason / delivered each own short line.
-    ...due.map((c) => `ميعاده شهر ${c.dueMonth}:\n${c.reasonAr}\nسُلّم ${c.deliveredQuantity} وحدة من ${c.quantity} وحدة`),
+    ...due.map((c) => `ميعاده شهر ${c.dueMonth}:\n${c.reasonAr}\nسُلّم ${unitsCountAr(c.deliveredQuantity)} من ${unitsCountAr(c.quantity)}`),
   ];
 }

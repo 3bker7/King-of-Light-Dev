@@ -45,17 +45,17 @@ const offers = deriveSupplyOffers(s);
 const supply = offers.find((o) => o.kind === 'supply');
 ok('supply offer derived', !!supply, offers.map((o) => o.kind).join(','));
 ok('supply reason names units',
-  !!supply && /عنده \d+ وحدة/.test(supply.reasonAr)
-    && /المخزن فيه \d+ وحدة/.test(supply.reasonAr),
+  !!supply && /عنده \d+ وحد(?:ة|تان|ات)/.test(supply.reasonAr)
+    && /المخزن فيه \d+ وحد(?:ة|تان|ات)/.test(supply.reasonAr),
   supply?.reasonAr.replace(/\n/g, ' | '));
 ok('offer quantity line names unit',
-  !!supply && /^\d+ وحدة × /.test(supply.lineAr.split('\n')[3] ?? ''),
+  !!supply && /^\d+ وحد(?:ة|تان|ات) × /.test(supply.lineAr.split('\n')[3] ?? ''),
   supply?.lineAr.replace(/\n/g, ' | '));
 const stateSupply = offers.find((o) => o.kind === 'state_supply');
 ok('state-supply offer derived', !!stateSupply,
   offers.map((o) => o.kind).join(','));
 ok('state-supply stock names unit',
-  !!stateSupply && /مخزون \S+ \d+ وحدة/.test(stateSupply.reasonAr),
+  !!stateSupply && /مخزون \S+ \d+ وحد(?:ة|تان|ات)/.test(stateSupply.reasonAr),
   stateSupply?.reasonAr.replace(/\n/g, ' | '));
 for (const o of offers) {
   ok(`${o.kind} lines under 12 words`,
@@ -82,7 +82,7 @@ ok('old supply reason rebuilt with units',
     && allShort(old[0].reasonAr),
   old[0].reasonAr.replace(/\n/g, ' | '));
 ok('old state reason rebuilt with unit',
-  /مخزون \S+ 5 وحدة/.test(old[1].reasonAr) && allShort(old[1].reasonAr),
+  /مخزون \S+ 5 وحدات/.test(old[1].reasonAr) && allShort(old[1].reasonAr),
   old[1].reasonAr.replace(/\n/g, ' | '));
 
 // Interdependence lines: specialization totals, reputation, delivered.
@@ -101,14 +101,14 @@ s.supplyContracts = [
 const lines = deriveInterdependenceLines(s);
 const joined = lines.join('\n');
 ok('specialization total names unit',
-  lines.some((l) => /: 10 وحدة$/.test(l)), joined.replace(/\n/g, ' | '));
+  lines.some((l) => /: 10 وحدات$/.test(l)), joined.replace(/\n/g, ' | '));
 ok('reputation counts name contracts',
-  /خلصت 1 عقدًا من 2 عقدًا/.test(joined)
-    && /ما كملتش 1 عقدًا/.test(joined)
-    && /قائمة 1 عقدًا/.test(joined),
+  /خلصت 1 عقد من 2 عقدان/.test(joined)
+    && /ما كملتش 1 عقد/.test(joined)
+    && /قائمة 1 عقد/.test(joined),
   joined.replace(/\n/g, ' | '));
 ok('delivered line names units',
-  joined.includes('سُلّم 4 وحدة من 10 وحدة'),
+  joined.includes('سُلّم 4 وحدات من 10 وحدات'),
   joined.replace(/\n/g, ' | '));
 ok('interdependence lines under 12 words', allShort(joined),
   joined.replace(/\n/g, ' | '));
