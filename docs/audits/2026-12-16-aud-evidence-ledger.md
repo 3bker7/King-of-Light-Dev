@@ -4530,3 +4530,18 @@ advisor-daily, v31300, v31306, v31373, v31400 and v31401
 green (17/17 files); build green boot stamp V3.1402;
 manifest regenerated, candidate rules 8d6a81fc excluded.
 No economy/Firebase/public. AUD 0/24.
+
+V3.1403 population singles marriage advice: the singles
+stat carried no advice and the summary stayed calm even
+with a possible partner waiting, or blocked only by the
+work/CV gate — the marriage office itself names exactly
+that truth (marriageFormationView). The stat and summary
+now name it and route to the marriage office, or to the
+labor office when the gate is the blocker; no possible
+partner for reasons the player cannot cure stays honest
+in the stat and calm in the summary. Guard v31403 8
+defect FAIL before (plus version/list), green after incl.
+60 ticks; honest-text, advisor-daily, v31400, v31401 and
+v31402 green (13/13 files); build green boot stamp
+V3.1403; manifest regenerated, candidate rules 8d6a81fc
+excluded. No economy/Firebase/public. AUD 0/24.

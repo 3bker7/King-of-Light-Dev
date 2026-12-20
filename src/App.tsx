@@ -4698,6 +4698,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               handleOpenAdvisor('investment');
             } else if (target.kind === 'bank') {
               setBankOverlayOpen(true);
+            } else if (target.kind === 'office') {
+              setOpenOfficeTab(target.tab as PalaceOfficeTab);
             } else {
               handleOpenAdvisor();
             }

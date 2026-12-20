@@ -37,6 +37,7 @@ import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import { MAX_ETERNAL_RECORD_ENTRIES } from './mortality';
 import { citizenHousingLabelAr } from './houses';
 import { CLINIC_PATIENTS_PER_MONTH } from './health';
+import { marriageFormationView } from './marriageOffice';
 import type { Citizen, Cube, GameState, LedgerEntry, ThemeId } from './types';
 
 /**
@@ -130,7 +131,8 @@ export type SatisfactionFixTarget =
   | { kind: 'advisor' }
   | { kind: 'investment' }
   | { kind: 'gold' }
-  | { kind: 'bank' };
+  | { kind: 'bank' }
+  | { kind: 'office'; tab: string };
 
 export interface SatisfactionReason {
   id: 'food' | 'hunger' | 'water' | 'housing' | 'employment' | 'entertainment' | 'arrears';
@@ -1434,6 +1436,17 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       )
     : undefined;
   const unburiedNeedsCemetery = unburied > 0 && cemeteryLacksSpace;
+  // V3.1403: adult singles carried no advice and the summary
+  // stayed calm even with a possible partner waiting, or
+  // blocked only by the work/CV gate — the marriage office
+  // itself names exactly that truth (marriageFormationView),
+  // so the stat and summary name it and route to the office.
+  // No possible partner for reasons the player cannot cure
+  // (no opposite single, only relatives) stays honest in the
+  // stat and calm in the summary.
+  const marriage = singles > 0
+    ? marriageFormationView(citizens, state.totalMonths, state.cubes)
+    : null;
 
   const stats: PopulationStat[] = [
     { id: 'total', labelAr: 'كل السكان', value: citizens.length },
@@ -1476,7 +1489,24 @@ export function populationDashboard(state: GameState): PopulationDashboard {
     },
     { id: 'households', labelAr: 'الأسر', value: households },
     { id: 'married', labelAr: 'المتزوجون', value: married },
-    { id: 'singles', labelAr: 'عزّاب بالغون', value: singles },
+    {
+      id: 'singles',
+      labelAr: 'عزّاب بالغون',
+      value: singles,
+      adviceAr: marriage
+        ? marriage.withPossiblePartner > 0
+          ? 'فيه عزّاب لهم شريك ممكن — شوف مكتب الزواج.'
+          : marriage.responsibilityBlocked > 0
+            ? 'الزواج واقف على شغل أو سيرة ذاتية.'
+            : 'مفيش شريك ممكن للعزّاب دلوقتي — شوف مكتب الزواج.'
+        : undefined,
+      fix: marriage
+        ? marriage.withPossiblePartner === 0 &&
+          marriage.responsibilityBlocked > 0
+          ? { kind: 'office', tab: 'labor' }
+          : { kind: 'office', tab: 'marriage' }
+        : undefined,
+    },
     {
       id: 'sick',
       labelAr: 'المرضى',
@@ -1522,7 +1552,11 @@ export function populationDashboard(state: GameState): PopulationDashboard {
               : teacherlessSchool
                 ? `فيه ${schoolAge} طفل — المدرسة بلا معلم، شغّل معلمًا.`
                 : `فيه ${schoolAge} طفل بلا مدرسة — ابنِ مدرسة.`
-            : 'الناس ساكنة وبتشتغل — حافظ على الأكل والماء والسكن.';
+            : marriage && marriage.withPossiblePartner > 0
+              ? `فيه ${marriage.withPossiblePartner} أعزب لهم شريك ممكن — مكتب الزواج.`
+              : marriage && marriage.responsibilityBlocked > 0
+                ? `فيه ${marriage.responsibilityBlocked} أعزب — الزواج واقف على شغل أو سيرة.`
+                : 'الناس ساكنة وبتشتغل — حافظ على الأكل والماء والسكن.';
 
   return { stats, adviceAr };
 }
