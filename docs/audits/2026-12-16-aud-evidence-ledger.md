@@ -6885,3 +6885,17 @@ v31585/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1586; manifest 426 files digest 04a2031b,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1587 market price label silver name: the player-market
+listing form label named the unit-price bounds as raw silver
+counts («سعر الوحدة بالفضة (1–2200)» for jewelry, base 220
+silver ×10) although the max passes one gold many times over,
+hiding the gold part, while the form's own bound reason already
+names gold and silver since V3.1581. The label now names both
+bounds through formatSilverAr and keeps «بالفضة» because the
+input itself stays a silver count; under-gold stays silver.
+Guard v31587 2 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31586/v31581/honest-text/advisor-daily
+green (12/12 files); build green boot stamp V3.1587; manifest
+426 files digest 3259e8e2, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.

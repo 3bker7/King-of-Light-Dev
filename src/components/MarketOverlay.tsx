@@ -557,7 +557,7 @@ export function MarketOverlay({
 
                   <div>
                     <label className="block text-xs font-bold text-[#6F5C43] mb-1">
-                      سعر الوحدة بالفضة ({priceBounds.min}–{priceBounds.max})
+                      سعر الوحدة بالفضة (من {formatSilverAr(priceBounds.min)} حتى {formatSilverAr(priceBounds.max)})
                     </label>
                     <input
                       type="number"
