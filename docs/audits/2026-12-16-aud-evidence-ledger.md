@@ -4201,3 +4201,16 @@ honest-text 36/36, advisor-daily 83/83, v31372 and v31375
 green; build green boot stamp V3.1376; manifest 424 files
 digest ec06caaa, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1377 advisor monthly health action: monthly health lines
+named the remedy but carried no action — disease deaths hid
+the clinic step behind a buttonless line, and an empty
+medicine shelf named treasury gold without opening the bank.
+Deaths now arm the missing clinic, focus the idle clinic in
+either slot, or open the bank when a staffed clinic has no
+medicine; the empty-shelf line opens the bank. Guard v31377
+5 defect FAIL before (plus version/list), 16/16 after incl.
+60 ticks; honest-text 36/36, advisor-daily 83/83, v31375,
+v31376 and v31328 green; build green boot stamp V3.1377;
+manifest 424 files digest 9159bc7b, candidate rules 8d6a81fc
+excluded. No economy/Firebase/public. AUD 0/24.

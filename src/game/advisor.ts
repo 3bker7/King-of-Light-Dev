@@ -2581,11 +2581,26 @@ export function computeAdvisorBriefing(
     const stats = input.lastMonthStats;
     const sick = advisorSickCount(input.citizens);
     const clinic = advisorClinicState(input.cubes, input.citizens, input.population);
+    const medicineStock = input.clinicStock
+      ? advisorMedicineStockTotal(input.clinicStock)
+      : (stats.medicineStockTotal ?? 0);
     if ((stats.diseaseDeaths ?? 0) > 0) {
       lines.push({
         severity: 'critical',
         textAr: `وفيات مرض الشهر الماضي ${stats.diseaseDeaths} — العيادة والدواء والطبيب.`,
-        action: { type: 'none' },
+        // V3.1377: deaths must not hide the remedy behind a
+        // buttonless line — route to the same place the sick
+        // lines below (and the first step) already use: build
+        // the missing clinic, open the idle one, or fund the
+        // medicine import at the bank. A staffed, stocked
+        // clinic has no current remedy to open.
+        action: !clinic.built
+          ? { type: 'arm_theme', themeId: 'clinic' }
+          : clinic.idleCubeId !== null
+            ? { type: 'focus_cube', cubeId: clinic.idleCubeId }
+            : medicineStock <= 0
+              ? { type: 'open_bank' }
+              : { type: 'none' },
       });
     } else if (sick >= 1 && !clinic.built) {
       lines.push({
@@ -2613,16 +2628,13 @@ export function computeAdvisorBriefing(
           ? { type: 'focus_cube', cubeId: clinic.idleCubeId }
           : { type: 'none' },
       });
-    } else if (
-      sick >= 3 &&
-      (input.clinicStock
-        ? advisorMedicineStockTotal(input.clinicStock)
-        : (stats.medicineStockTotal ?? 0)) <= 0
-    ) {
+    } else if (sick >= 3 && medicineStock <= 0) {
       lines.push({
         severity: 'medium',
         textAr: `${sick} مرضى ودواء العيادات نفد — الاستيراد يحتاج ذهبًا في الخزينة`,
-        action: { type: 'none' },
+        // V3.1377: the line names treasury gold — open the bank,
+        // the same remedy the medicine first step offers.
+        action: { type: 'open_bank' },
       });
     } else if ((stats.newIllnessCases ?? 0) >= 5) {
       lines.push({
