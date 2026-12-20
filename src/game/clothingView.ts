@@ -283,8 +283,8 @@ export function citizenClothingPurchaseWearView(
           'ومش وصول مضمون بتاريخ',
         ]
       : []),
-    `الطقم ${outfitPriceSilver} فضة`,
-    `الحذاء ${shoesPriceSilver} فضة`,
+    `الطقم ${formatSilverAr(outfitPriceSilver)}`,
+    `الحذاء ${formatSilverAr(shoesPriceSilver)}`,
     ...(thisShopSelling !== null
       ? [
           thisShopSelling ? 'المحل ده مشغّل ببائع' : 'المحل ده مش بيبيع دلوقتي',

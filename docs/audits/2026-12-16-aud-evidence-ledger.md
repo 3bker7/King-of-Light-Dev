@@ -4710,7 +4710,7 @@ forever (tutorialClaimed in save, forged step grants nothing,
 restart replays teaching not rewards). Restart reachable from
 Settings «البرنامج التعليمي». Guard v31415 27 FAIL before,
 green after incl. 60 ticks; honest-text and advisor-daily
-green; build green boot stamp V3.1415; manifest 426 files,
+green; build green boot stamp V3.1415; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed except the declared tutorial grant. No Firebase/public.
 AUD 0/24.
@@ -4933,7 +4933,7 @@ and the skip-all confirm before closing; reward stays by
 press only. Guard v31433 5 defect FAIL before (plus
 version/list), 14/14 after incl. 60 ticks; v31432/v31431/
 v31430/v31429/honest-text/advisor-daily green (14/14 files);
-build green boot stamp V3.1433; manifest 426 files,
+build green boot stamp V3.1433; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
 
@@ -5414,7 +5414,7 @@ long block on the player's face. Reason items now render
 whitespace-pre-line. Guard v31468 1 defect FAIL before
 (plus version/list), green after incl. 60 ticks;
 v31467/honest-text/advisor-daily green (11/11 files);
-build green boot stamp V3.1468; manifest 426 files,
+build green boot stamp V3.1468; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
 
@@ -5732,7 +5732,7 @@ while the advisor (V3.1492) names the same wealth «11 ذهب و25
 keeps the fraction; v3332 pin updated; no logic/number change.
 Guard v31493 6 defect FAIL before (plus version/list), green
 after incl. 60 ticks; v31492/v3332/honest-text/advisor-daily
-green; build green boot stamp V3.1493; manifest 426 files,
+green; build green boot stamp V3.1493; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
 
@@ -5776,7 +5776,7 @@ updated; no logic/number change. Guard v31496 defect FAIL before
 (plus version/list), 16/16 green after incl. 60 ticks;
 v31495/honest-text/advisor-daily green, v31290/v3286 green;
 v3865 sole failure is its stale version pin, identical on the
-V3.1495 base; build green boot stamp V3.1496; manifest 426 files,
+V3.1495 base; build green boot stamp V3.1496; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
 
@@ -5789,7 +5789,7 @@ gold and silver via formatGoldAmountAr; istisna' line stays under
 12 words; no logic/price/eligibility change. Guard v31497 5
 defect FAIL before (plus version/list), green after incl. 60
 ticks; v31488/v31487/honest-text/advisor-daily green (12/12
-files); build green boot stamp V3.1497; manifest 426 files,
+files); build green boot stamp V3.1497; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
 
@@ -5829,7 +5829,7 @@ formatGoldAmountAr; v3297 pin updated; no logic/number change.
 Guard v31500 5 defect FAIL before (plus version/list), green
 after incl. 60 ticks; v31499/honest-text/advisor-daily green
 (11/11 files); v3297/v3231/bank-test failures identical on the
-V3.1499 base; build green boot stamp V3.1500; manifest 426 files,
+V3.1499 base; build green boot stamp V3.1500; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
 
@@ -6179,7 +6179,7 @@ half. Loyalty and its monthly/audit ctx threading now keep the
 half, forged clamped at 99.5. Guard v31530 6 defect FAIL before
 (plus version/list), green after incl. 60 ticks;
 v31529/v31504/honest-text/advisor-daily green (12/12 files);
-build green boot stamp V3.1530; manifest 426 files,
+build green boot stamp V3.1530; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
 
@@ -6434,7 +6434,7 @@ Row now carries wealthAr naming gold and silver through the exact
 formatter, forged purse clamped at 99.5; whole wealth unchanged.
 Guard v31550 7 defect FAIL before (plus version/list), green after
 incl. 60 ticks; v31549/honest-text/advisor-daily green (11/11
-files); build green boot stamp V3.1550; manifest 426 files,
+files); build green boot stamp V3.1550; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
 
@@ -6722,3 +6722,14 @@ incl. 60 ticks; v31572/honest-text/advisor-daily green (11/11
 files); build green boot stamp V3.1573; manifest 426 files
 digest 43bd3765, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1574 clothing price silver name: outfit/shoes price lines on
+the clothing face named raw silver counts («الطقم 250 فضة»,
+«الحذاء 320 فضة»), hiding the gold part although the derived
+price clamp allows 400 silver. Lines now name gold and silver
+through formatSilverAr; under-gold naming unchanged. Guard
+v31574 3 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31573/honest-text/advisor-daily green (11/11
+files); build green boot stamp V3.1574; manifest 426 files digest f401477d,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
