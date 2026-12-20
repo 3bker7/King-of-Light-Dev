@@ -4124,3 +4124,17 @@ honest-text 36/36, advisor-daily 83/83, v31352, v31354 and
 v31369 green; build green boot stamp V3.1370; manifest 424
 files digest c3dfacbe, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1371 advisor summaries stopped house: the advisor first step
+(V3.1301), population panel (V3.1363) and satisfaction reason
+(V3.1365) open a maintenance-stopped house first, but the daily
+housing-queue line still said «ابنِ بيوتًا» and both summaries'
+waiting-arrivals lines armed a new house beside one. All three
+now name it — «بيت واقف صيانة، ادفعها» — and focus it, in
+either slot; no house keeps the build advice and action, a
+standing house stays quiet. Guard v31371 12 defect FAIL before
+(plus version/list), 28/28 after incl. 60 ticks; honest-text
+36/36, advisor-daily 83/83, v31363, v31365 and v31370 green;
+build green boot stamp V3.1371; manifest 424 files digest
+f86a5288, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.

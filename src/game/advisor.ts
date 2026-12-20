@@ -2646,10 +2646,17 @@ export function computeAdvisorBriefing(
   }
 
   if (pendingArrivals > 0) {
+    // V3.1371: a maintenance-stopped house is reopened first
+    // (V3.1301), never replaced while arrivals wait.
+    const stoppedHouse = advisorHouseState(input.cubes).idleCubeId;
     lines.push({
       severity: 'medium',
-      textAr: `مخيم الوصول ممتلئ — ${pendingArrivals} قادم ينتظر، ومفيش معاد مضمون`,
-      action: { type: 'arm_theme', themeId: 'house' },
+      textAr: stoppedHouse !== null
+        ? `مخيم الوصول: ${pendingArrivals} ينتظر — بيت واقف صيانة، ادفعها.`
+        : `مخيم الوصول ممتلئ — ${pendingArrivals} قادم ينتظر، ومفيش معاد مضمون`,
+      action: stoppedHouse !== null
+        ? { type: 'focus_cube', cubeId: stoppedHouse }
+        : { type: 'arm_theme', themeId: 'house' },
     });
   }
 
@@ -3394,13 +3401,19 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       (m, q) => Math.max(m, q.waitingMonths),
       0
     );
+    // V3.1371: a maintenance-stopped house is reopened first
+    // (V3.1301), never replaced while families queue.
+    const stoppedHouse = advisorHouseState(input.cubes).idleCubeId;
     missing.push({
       severity: housingQueue.length >= 5 ? 'high' : 'medium',
-      textAr:
-        oldestWaiting > 0
+      textAr: stoppedHouse !== null
+        ? `طابور إسكان: ${housingQueue.length} أسرة — بيت واقف صيانة، ادفعها.`
+        : oldestWaiting > 0
           ? `إسكان: ${housingQueue.length} أسرة؛ أقدم انتظار ${oldestWaiting} شهر، ومفيش معاد مضمون للسكن.`
           : `طابور إسكان: ${housingQueue.length} أسرة — ابنِ بيوتًا، بلا معاد مضمون`,
-      action: { type: 'arm_theme', themeId: 'house' },
+      action: stoppedHouse !== null
+        ? { type: 'focus_cube', cubeId: stoppedHouse }
+        : { type: 'arm_theme', themeId: 'house' },
     });
   }
 
@@ -3539,10 +3552,16 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   }
 
   if (input.pendingArrivals > 0) {
+    // V3.1371: same stopped-house law as the queue line above.
+    const stoppedHouse = advisorHouseState(input.cubes).idleCubeId;
     missing.push({
       severity: 'medium',
-      textAr: `قادمون ${input.pendingArrivals} ينتظرون بيوتًا، ومفيش معاد مضمون.`,
-      action: { type: 'arm_theme', themeId: 'house' },
+      textAr: stoppedHouse !== null
+        ? `قادمون ${input.pendingArrivals} ينتظرون — بيت واقف صيانة، ادفعها.`
+        : `قادمون ${input.pendingArrivals} ينتظرون بيوتًا، ومفيش معاد مضمون.`,
+      action: stoppedHouse !== null
+        ? { type: 'focus_cube', cubeId: stoppedHouse }
+        : { type: 'arm_theme', themeId: 'house' },
     });
   }
 
