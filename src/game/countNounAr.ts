@@ -54,3 +54,19 @@ export const POINT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const SOUL_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'نسمة', two: 'نسمتان', few: 'نسمات', many: 'نسمة',
 };
+
+export const ALERT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'تنبيه', two: 'تنبيهان', few: 'تنبيهات', many: 'تنبيهًا',
+};
+
+export const NOTICE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'إشعار', two: 'إشعاران', few: 'إشعارات', many: 'إشعارًا',
+};
+
+/** «3 تنبيهات» / «11 تنبيهًا» — count with its alert noun. */
+export const alertsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ALERT_COUNT_FORMS_AR)}`;
+
+/** «3 إشعارات» / «11 إشعارًا» — count with its notice noun. */
+export const noticesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, NOTICE_COUNT_FORMS_AR)}`;

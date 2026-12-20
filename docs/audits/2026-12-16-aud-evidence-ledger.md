@@ -8473,3 +8473,19 @@ One-minute simulation sound (93,854 ticks, gold 1688,
 population 16). Build green boot stamp V3.1692; manifest
 427 files digest 3156122b, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1693 badge counted-noun form (2026-12-20)
+Top-bar badge names printed the 11-99 counted form for
+every count («بانتظارك 3 تنبيهًا», «بانتظارك 3 إشعارًا»),
+while Arabic 3-10 takes the plural. Menu, advisor and
+notifications badge names now use the V3.1689
+countedNounAr helper («3 تنبيهات», «3 إشعارات»); 1, 2
+and 11+ keep their forms. Every line under 12 words.
+Display only, no frozen-economy number changed. Guard
+v31693 defect FAIL before (missing helper/fixed form),
+green after incl. 60 ticks; v31692, v31675 (pins
+updated), honest-text, advisor-daily green (12/12
+files). One-minute simulation sound (90,532 ticks,
+gold 1290, population 13). Build green boot stamp
+V3.1693; manifest 427 files digest 62c450d8, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

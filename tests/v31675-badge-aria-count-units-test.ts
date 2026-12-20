@@ -21,11 +21,11 @@ ok('guard in curated list',
 
 const topBar = readFileSync('src/components/TopBar.tsx', 'utf8');
 ok('menu badge names alerts',
-  topBar.includes('بانتظارك ${sideMenuBadge} تنبيهًا'));
+  topBar.includes('بانتظارك ${alertsCountAr(sideMenuBadge)}'));
 ok('advisor badge names alerts',
-  topBar.includes('بانتظارك ${advisorBadge} تنبيهًا'));
+  topBar.includes('بانتظارك ${alertsCountAr(advisorBadge)}'));
 ok('notifications badge announced with unit',
-  topBar.includes('بانتظارك ${notificationsUnread} إشعارًا'));
+  topBar.includes('بانتظارك ${noticesCountAr(notificationsUnread)}'));
 ok('no bare waiting count remains',
   !/بانتظارك \$\{\w+\}`/.test(topBar));
 
