@@ -5548,3 +5548,17 @@ v31477/v31476/v31475/v31474/honest-text/advisor-daily green
 (14/14 files); build green boot stamp V3.1478; manifest 426
 files digest a5a34a96, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1479 land-request qard block lines: a financed land
+request's inspector approve button is the qard-hasan form and
+disabled when that form was ineligible, but treasury-short and
+treasury-cap reasons lived only in advisor alternatives; this
+card could show disabled approval with no reason. The card now
+names those real qard blockers without repeating founder
+blockers already in its lines, each under 12 words; silent when
+eligible or self-financed. Guard v31479 2 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31478/v31477/v31476/honest-text/advisor-daily/v3486 green
+(7/7 files); build green boot stamp V3.1479; manifest 426
+files digest e94c7db6, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

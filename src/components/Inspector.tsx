@@ -84,6 +84,7 @@ import { privateBooksNet } from '../game/privateBooks';
 import {
   citizenInvestmentFinancingProjectContractView,
   investmentRequestInspectorLinesAr,
+  landRequestQardBlockedLinesAr,
 } from '../game/citizenInvestmentView';
 import { CLOTHING_PURCHASE_RULES_AR } from '../game/wardrobe';
 import { citizenClothingPurchaseWearView } from '../game/clothingView';
@@ -2230,6 +2231,11 @@ export function Inspector({
                 const approveBlocked = row.financingGold > 0
                   ? !(qard?.eligible ?? false)
                   : row.approvalBlockersAr.length > 0;
+                const qardBlockedLines = landRequestQardBlockedLinesAr({
+                  financingGold: row.financingGold,
+                  approvalBlockersAr: row.approvalBlockersAr,
+                  qard: qard ?? null,
+                });
                 return (
                   <div
                     key={req.id}
@@ -2309,6 +2315,11 @@ export function Inspector({
                         <span className="block">بعد 3 فشل تعود الأرض للتاج.</span>
                       </div>
                     </div>
+                    {qardBlockedLines.map((line) => (
+                      <p key={line} className="text-xs font-extrabold text-[#A83629]">
+                        {line}
+                      </p>
+                    ))}
                     {onResolveLandRequest &&
                       (rejectReasonFor === req.id ? (
                         <div className="pt-1 space-y-1.5">

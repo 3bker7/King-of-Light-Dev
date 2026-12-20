@@ -100,6 +100,27 @@ export function investmentRequestInspectorLinesAr(input: {
   ];
 }
 
+/** V3.1479: qard-only blockers for the inspector approve button.
+ * Founder blockers already render in the request lines, so only
+ * the treasury / treasury-cap reasons are returned here. */
+export function landRequestQardBlockedLinesAr(input: {
+  financingGold: number;
+  approvalBlockersAr: readonly string[];
+  qard: { eligible: boolean; blockedAr: string } | null;
+}): string[] {
+  if (clean(input.financingGold) <= 0 || !input.qard || input.qard.eligible) {
+    return [];
+  }
+  let rest = input.qard.blockedAr;
+  for (const blocker of input.approvalBlockersAr) {
+    rest = rest.replace(blocker, '');
+  }
+  return rest
+    .split('؛')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
 export interface CitizenInvestmentRequestView {
   requestId: string;
   founderNameAr: string;
