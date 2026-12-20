@@ -8832,3 +8832,19 @@ sound (86,007 ticks, gold 1696, population 16). Build green
 boot stamp V3.1717; manifest 427 files (digest in release-manifest.json),
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1718 material counted nouns: material card/details and
+the build-refusal toast printed fixed forms («2 نوع»,
+«4 وحدة», «3 حليف», «3 طلب»); now countedNounAr
+(«2 نوعان», «4 وحدات», «3 حلفاء», «3 طلبات») across
+required/missing types and units, capacity, ally and
+open-request counts, picked have/needed/missing, storage
+headroom, open-request quantity and chip aria. Guard
+v31718 fail-before (typesCountAr missing) then 15/15 green
+incl. 60 ticks; v31663 (pins updated), v31717,
+honest-text (36/36), advisor-daily (83/83), v3293, v3366,
+v3936, v31230 green; v3323 22/23 identical to V3.1717
+base. One-minute simulation sound (94,098 ticks, gold
+1688, population 16). Build green boot stamp V3.1718;
+manifest 427 files digest 40a07440, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

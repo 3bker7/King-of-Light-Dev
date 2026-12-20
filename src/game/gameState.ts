@@ -1,5 +1,5 @@
 import { tutorialStepById } from './tutorial';
-import { pointsCountAr } from './countNounAr';
+import { pointsCountAr, unitsCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -459,7 +459,7 @@ function materialRefusalMessage(
   missing: Array<{ resource: TradedResourceKey; needed: number; have: number }>
 ): string {
   const lines = missing.map(
-    (m) => `${STRINGS.resources[m.resource] ?? 'خامة'}: عندك ${m.have} وحدة من ${m.needed} وحدة`
+    (m) => `${STRINGS.resources[m.resource] ?? 'خامة'}: عندك ${unitsCountAr(m.have)} والمطلوب ${unitsCountAr(m.needed)}`
   );
   return ['ما اتبناش — خامات ناقصة بالمخزن المركزي', ...lines].join('\n');
 }

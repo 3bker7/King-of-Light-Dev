@@ -95,6 +95,14 @@ export const ALLY_COUNT_FORMS_AR: CountNounFormsAr = {
 export const alliesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, ALLY_COUNT_FORMS_AR)}`;
 
+export const TYPE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نوع', two: 'نوعان', few: 'أنواع', many: 'نوعًا',
+};
+
+/** «3 أنواع» / «11 نوعًا» — count with its type noun. */
+export const typesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, TYPE_COUNT_FORMS_AR)}`;
+
 export const CONTRACT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'عقد', two: 'عقدان', few: 'عقود', many: 'عقدًا',
 };

@@ -18,6 +18,9 @@ import {
 import { getEffectiveBuyPrice } from './economy';
 import { STRINGS } from './strings';
 import { formatSilverAr } from './silver';
+import {
+  alliesCountAr, requestsCountAr, typesCountAr, unitsCountAr,
+} from './countNounAr';
 import type {
   Citizen,
   Cube,
@@ -168,8 +171,8 @@ export function materialRequirementsView(input: {
 
   const linesAr: string[] = bindsNow
     ? [
-        `مطلوب لبناء ${buildingName}: ${entries.length} نوع خامة.`,
-        `المغطى ${entries.length - missingEntries.length} · الناقص ${missingEntries.length} نوع · ${missingUnits} وحدة.`,
+        `مطلوب لبناء ${buildingName}: ${typesCountAr(entries.length)} خامة.`,
+        `المغطى ${entries.length - missingEntries.length} · الناقص ${typesCountAr(missingEntries.length)} · ${unitsCountAr(missingUnits)}.`,
         'مخزن المملكة المركزي بس، والخصم بالوضع الناجح.',
         'خامات المحلات والبيوت ما تتحسبش.',
         'الاختيار وفتح الطرق بلا خصم.',
@@ -192,7 +195,7 @@ export function materialRequirementsView(input: {
         'مفيش بائع أو مخزون مقابل معروف.',
         'السعر لحظي وبيتحرك باستمرار.',
         'الشراء يقف عند سعة التخزين.',
-        `سعة المركزي ${STORAGE_BASE_PER_GOOD} وحدة لكل خامة.`,
+        `سعة المركزي ${unitsCountAr(STORAGE_BASE_PER_GOOD)} لكل خامة.`,
         'المخزن المبني ما بيرفعهاش.',
         'مساحة ناقصة: الزر يقفل، لا جزئي.',
         'طلب السوق يحجز ضمانه عند النشر.',
@@ -207,7 +210,7 @@ export function materialRequirementsView(input: {
         'الإلغاء بيرجع الضمان كله.',
         ...(alliedCount > 0
           ? [
-              `طلب الحليف مسجل، مستني الحليف (${alliedCount} حليف).`,
+              `طلب الحليف مسجل، مستني الحليف (${alliesCountAr(alliedCount)}).`,
               'مفيش إرسال أو تسليم مضمون.',
               'الإلغاء بيرجع الضمان كله.',
             ]
@@ -218,7 +221,7 @@ export function materialRequirementsView(input: {
             ]),
         ...(openCount > 0
           ? [
-              `طلبات مفتوحة ${openCount} طلب · ضمان ${formatSilverAr(openEscrow)}.`,
+              `طلبات مفتوحة ${requestsCountAr(openCount)} · ضمان ${formatSilverAr(openEscrow)}.`,
               'تكرار نفس الخامة والجهة يترفض.',
             ]
           : []),
@@ -228,10 +231,10 @@ export function materialRequirementsView(input: {
         'مطلوبة من المستوى 2 بس، مفيش خصم.',
         'البناء دلوقتي من غيرها تمامًا.',
         'المحسوب مخزن المملكة المركزي.',
-        `سعة المركزي ${STORAGE_BASE_PER_GOOD} وحدة لكل خامة.`,
+        `سعة المركزي ${unitsCountAr(STORAGE_BASE_PER_GOOD)} لكل خامة.`,
         'المخزن المبني ما بيرفعهاش.',
-        `المغطى ${entries.length - missingEntries.length} من ${entries.length} نوع.`,
-        `الناقص ${missingEntries.length} نوع · ${missingUnits} وحدة.`,
+        `المغطى ${entries.length - missingEntries.length} من ${typesCountAr(entries.length)}.`,
+        `الناقص ${typesCountAr(missingEntries.length)} · ${unitsCountAr(missingUnits)}.`,
         'الناقص بأربع طرق من المستوى 2.',
         'بناء المنتج، شراء فوري من البورصة.',
         'طلب سوق بضمان، طلب حليف مسجل.',

@@ -1,6 +1,6 @@
 {
- "version": "V3.1717",
- "digest": "4b62719e30a45f2862871c4b7127744e81e6dd16642b19d679c34c8b8581291c",
+ "version": "V3.1718",
+ "digest": "40a07440746c46ec237a229f758638b8c6c1b4e913eda2579ed309f0a2c20f3c",
  "files": [
   {
    "path": "index.html",
@@ -584,7 +584,7 @@
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
-   "sha256": "cfeaa8066a277c44e8af96d36f0ff0ba98dc1baa182d8bed062220367de45f7a"
+   "sha256": "7e33cb5c56add89dc1e7b4e64382571b2afcfc174e8df28c83adb996e5f55b3e"
   },
   {
    "path": "src/components/Modals.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "a23cff6b6aa510c5f3c969906c45e0fbaf1beef31429c018f4f1f6b3615f348d"
+   "sha256": "0db91e855210c84690b8f974cf0ea3e8572e4cf649e1a8efc9a43b73a9844cf7"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -924,7 +924,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "06be53047a2de559b04c72f5fa998b37fb3836de43b752b65a39cc39ecd80c9d"
+   "sha256": "d1fa9437edc246491ee647b5e810213d736ac222a91a2a68896d4d175a7031ae"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1124,7 +1124,7 @@
   },
   {
    "path": "src/game/materialRequirements.ts",
-   "sha256": "81448b6f6bb0298615fd3e00dc4df186c02258c50a22efb22bb7c477ed96759d"
+   "sha256": "1a95bc34cafcb2e4c9b70fd9174236177cb3f83621ace5b81c514a6f66f83080"
   },
   {
    "path": "src/game/meetings.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "42d07f3fdfda34cf8b41d2a3446d5cb179e3dc6afa4e53f304de2de2de255de7"
+   "sha256": "f34a2a763551cd4f0aecee2ca954652493251c9447d0f93dad5023886a25e1dc"
   },
   {
    "path": "src/game/visas.ts",
