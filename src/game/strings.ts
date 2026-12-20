@@ -1,4 +1,4 @@
-import { formatSilverAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr } from './silver';
 import type {
   ResourceKey,
   ShortageReason,
@@ -42,7 +42,7 @@ export const STRINGS = {
       days === 1 ? 'غيبتك اتحسبت عن يوم مملكة لما رجعت' : `غيبتك اتحسبت عن ${days} يوم مملكة لما رجعت`,
     awayBirths: (n: number) => `وُلد ${n} من المواليد الجدد`,
     awayMarriages: (n: number) => `تمّت ${n} من الزيجات`,
-    awayGold: (n: number) => `متاجر شعبك ربحت ${n} ذهب`,
+    awayGold: (n: number) => `متاجر شعبك ربحت ${formatGoldAmountAr(n)}`,
     awayPopGrew: (n: number) => `ازداد شعبك ${n} نسمة`,
     awayPopShrank: (n: number) => `نقص شعبك ${n} نسمة`,
     populationLine: (n: number) => `شعبك: ${n} نسمة`,

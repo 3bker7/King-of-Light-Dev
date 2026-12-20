@@ -70,7 +70,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 <span>{STRINGS.modals.awayShopGold}</span>
               </div>
               <span className="text-sm font-extrabold text-[#8A5F12] tabular-nums-latin">
-                +{report.goldEarnedByShops}
+                +{formatGoldAmountAr(report.goldEarnedByShops)}
               </span>
             </div>
           )}

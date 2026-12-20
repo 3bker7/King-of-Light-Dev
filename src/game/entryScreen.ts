@@ -93,7 +93,11 @@ export function deriveEntryScene(
           births: awayReport.births,
           marriages: awayReport.marriages,
           populationDelta: awayReport.populationDelta,
-          goldEarnedByShops: Math.floor(awayReport.goldEarnedByShops),
+          // V3.1622: shop profit settles in silver — keep it exact
+          // (forged/NaN/negative read zero), never floored to gold.
+          goldEarnedByShops: Number.isFinite(awayReport.goldEarnedByShops)
+            ? Math.max(0, awayReport.goldEarnedByShops)
+            : 0,
         }
       : null;
   return {

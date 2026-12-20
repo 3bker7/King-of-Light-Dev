@@ -7377,3 +7377,16 @@ version/list), 16/16 green after incl. 60 ticks; honest-text,
 v31620, advisor-daily green. Build green boot stamp V3.1621;
 manifest 426 files, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1622 away shop silver (2026-12-20)
+Shop earnings while away settle in silver, but the entry scene
+floored them to whole gold (0.995 gold of shop profit vanished,
+12.995 read «12 ذهب») and the away-report row printed the raw
+decimal with no currency. Entry scene now keeps the exact amount
+(forged/NaN/negative zero), entry line and away row name gold
+and silver via formatGoldAmountAr under 12 words. Display only,
+no frozen-economy number changed. Guard v31622 7 defect FAIL
+before, 12/12 green after incl. 60 ticks; v31621, honest-text,
+advisor-daily green. Build green boot stamp V3.1622; manifest
+426 files digest 93bbf90c, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
