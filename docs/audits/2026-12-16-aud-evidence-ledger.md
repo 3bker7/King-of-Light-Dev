@@ -8848,3 +8848,16 @@ base. One-minute simulation sound (94,098 ticks, gold
 1688, population 16). Build green boot stamp V3.1718;
 manifest 427 files digest 40a07440, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1719 business-signal counted nouns (over parallel
+V3.1718 material, changed files synced): missing-shop,
+shop-monopoly, wheat-chain and chain-continuation reasons
+printed fixed «مواطنًا» for every population («5 مواطنًا»,
+«100 مواطنًا»); now citizensCountAr («5 مواطنين»,
+«2 مواطنان», «100 مواطن») and genitive «لـ5 مواطنين»
+after لـ. Guard v31719 fail-before 19 then 25/25 green
+incl. 60 ticks; honest-text 36/36, v31718 green;
+business-signals and v3866 failures identical to
+V3.1718 base. Build green boot stamp V3.1719; manifest
+427 files digest ff8c5d24, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

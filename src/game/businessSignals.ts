@@ -31,6 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
+import { citizensCountAr, countedNounAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -45,6 +46,12 @@ import type {
   ThemeId,
   Warehouse,
 } from './types';
+
+/** Citizen count after لـ: dual/plural read «مواطنين». */
+const citizensForCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, {
+    one: 'مواطن', two: 'مواطنين', few: 'مواطنين', many: 'مواطنًا',
+  })}`;
 
 /** Priority class of a business signal (plan: food > work > service > leisure). */
 export const SIGNAL_PRIORITY: Record<BusinessSignalKind, number> = {
@@ -764,7 +771,7 @@ export function computeBusinessSignals(input: {
   if (!hasThemeBuilding(input.cubes, 'shop') && input.citizens.length > 0) {
     put({
       kind: 'service', source: 'missing_service', themeId: 'shop',
-      reasonAr: `${input.citizens.length} مواطنًا يعيشون ويشترون بلا محل وسيط في المملكة\n— المملكة تحتاج محلًا`,
+      reasonAr: `${citizensCountAr(input.citizens.length)} يعيشون ويشترون بلا محل وسيط في المملكة\n— المملكة تحتاج محلًا`,
     });
   }
 
@@ -777,7 +784,7 @@ export function computeBusinessSignals(input: {
     && Math.max(0, Math.floor(input.lastMonthStats.foodRevenue ?? 0)) > 0
     && waiting.length >= 1) {
     put({ kind: 'service', source: 'unemployment', themeId: 'shop',
-      reasonAr: `محل واحد فقط يخدم ${input.citizens.length} مواطنًا — محل منافس\nثانٍ يكسر الاحتكار`,
+      reasonAr: `محل واحد فقط يخدم ${citizensCountAr(input.citizens.length)} — محل منافس\nثانٍ يكسر الاحتكار`,
       waitingAdults: waiting.length });
   }
 
@@ -846,7 +853,7 @@ export function computeBusinessSignals(input: {
       && !hasThemeBuilding(input.cubes,'bakery') && input.citizens.length>0
       && (w('crops')>0 || Math.max(0,Math.floor(input.lastMonthStats.foodRevenue??0))>0)) {
     put({kind:'food',source:'missing_link',themeId:'wheat_farm',
-      reasonAr:`${input.citizens.length} مواطنًا يأكلون ولا توجد سلسلة قمح ودقيق وخبز\nفي المملكة — أول حلقة مطلوبة مزرعة قمح`});
+      reasonAr:`${citizensCountAr(input.citizens.length)} يأكلون ولا توجد سلسلة قمح ودقيق وخبز\nفي المملكة — أول حلقة مطلوبة مزرعة قمح`});
   }
 
   // V3.103 chain continuation (measured seed11): wheat_farm was
@@ -862,7 +869,7 @@ export function computeBusinessSignals(input: {
       if (ups.length === 0) continue;
       put({ kind: theme === 'mill' || theme === 'bakery' ? 'food' : 'work',
         source: 'missing_link', themeId: theme,
-        reasonAr: `توجد ${themeAr(ups[0])} ولا توجد ${themeAr(theme)} تكمل السلسلة لـ${input.citizens.length} مواطنًا\n— الحلقة التالية مطلوبة` });
+        reasonAr: `توجد ${themeAr(ups[0])} ولا توجد ${themeAr(theme)} تكمل السلسلة لـ${citizensForCountAr(input.citizens.length)}\n— الحلقة التالية مطلوبة` });
     }
   }
 

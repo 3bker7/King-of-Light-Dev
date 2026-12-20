@@ -859,6 +859,7 @@ export const CURATED = [
   'tests/v31716-treasury-inflation-points-test.ts',
   'tests/v31717-cemetery-counted-noun-test.ts',
   'tests/v31718-material-counted-noun-test.ts',
+  'tests/v31719-business-signals-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
