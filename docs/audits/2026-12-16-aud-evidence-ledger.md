@@ -8789,3 +8789,16 @@ One-minute simulation sound (96,134 ticks, gold 1684,
 population 16). Build green boot stamp V3.1713; manifest
 427 files, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1714 citizen-card counted-noun form (2026-12-20)
+Citizen card printed one fixed counted form for every
+age/mood count («3 سنة», «3 نقطة»); now via countedNounAr
+yearsCountAr/pointsCountAr («3 سنوات», «2 سنتان»,
+«11 سنة», «3 نقاط», «-5 نقاط») across family-member age,
+life-stage age and mood-from-memories lines. Guard v31714:
+4 defect fails before (plus version/list), green after incl.
+60 ticks; v31713, honest-text and advisor-daily green
+(12/12 files). One-minute simulation sound (60.9s).
+Build green boot stamp V3.1714; manifest 427 files digest
+73ecc10f, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

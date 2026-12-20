@@ -27,6 +27,7 @@ import { citizenFoodNeedVarietyEffectView, citizenSatisfactionView, formatCitize
 import { citizenWageAmbitionView } from '../game/payroll';
 import { purseExactGold } from '../game/investmentFinance';
 import { formatGoldAmountAr } from '../game/silver';
+import { pointsCountAr, yearsCountAr } from '../game/countNounAr';
 import { citizenOriginView } from '../game/citizenOrigin';
 import { computeCitizenInfluence } from '../game/people';
 import { DEFECTION_STAGE_AR } from '../game/defection';
@@ -344,7 +345,7 @@ export function CitizenCard({
           className="min-h-11 inline-flex items-center font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4 hover:text-[#1B685E] transition-colors"
         >
           {m.name}
-          {m.ageYears !== null ? ` · ${m.ageYears} سنة` : ''}
+          {m.ageYears !== null ? ` · ${yearsCountAr(m.ageYears)}` : ''}
         </button>
       ) : (
         <span className="font-extrabold text-[#2B2118]">
@@ -352,7 +353,7 @@ export function CitizenCard({
           {!m.alive
             ? ' · متوفى'
             : m.ageYears !== null
-              ? ` · ${m.ageYears} سنة`
+              ? ` · ${yearsCountAr(m.ageYears)}`
               : ''}
         </span>
       )}
@@ -560,7 +561,7 @@ export function CitizenCard({
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#EFE3C5]">
                 <span className="text-[#6F5C43]">مزاجه من ذكرياته</span>
                 <span className="tabular-nums-latin">
-                  {moodBandAr(moodValue)} ({moodValue > 0 ? `+${moodValue} نقطة` : `${moodValue} نقطة`})
+                  {moodBandAr(moodValue)} ({moodValue > 0 ? `+${pointsCountAr(moodValue)}` : pointsCountAr(moodValue)})
                 </span>
               </div>
             )}
@@ -1082,7 +1083,7 @@ export function CitizenCard({
                 <span className="flex items-center gap-1.5">
                   <span className="font-extrabold text-[#2B2118]">
                     {stageView
-                      ? `${stageView.labelAr} · ${stageView.age} سنة`
+                      ? `${stageView.labelAr} · ${yearsCountAr(stageView.age)}`
                       : ''}
                   </span>
                   {familyCard && (
