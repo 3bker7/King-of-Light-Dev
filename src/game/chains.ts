@@ -2214,6 +2214,33 @@ export const BLOCKER_SENTENCES: Record<string, string> = {
     'المطعم واقف: مخزن وجباته ممتلئ حتى يأكلها المواطنون.',
   restaurant_no_workers:
     'المطعم واقف: لا يوجد طبّاخ يعمل فيه — زِد\nعدد السكان أو حرّر عاملاً من عمل آخر.',
+  // V3.1412: the eleven newer chain buildings had no sentence
+  // of their own and fell back to the wheat farm's — an
+  // unstaffed coal mine was named «مزرعة القمح واقفة». Each
+  // names itself; «طاقمه مش كامل» stays true for a partial
+  // crew seated and paid (V3.422), not only for nobody.
+  orchard_no_workers:
+    'بستان فواكه واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  palm_grove_no_workers:
+    'بستان نخيل واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  apiary_no_workers:
+    'منحل واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  tea_farm_no_workers:
+    'مزرعة شاي واقفة: طاقمها مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  sheep_pasture_no_workers:
+    'مرعى أغنام الصوف واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  brick_kiln_no_workers:
+    'فرن الطوب واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  glass_furnace_no_workers:
+    'فرن الزجاج واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  coal_mine_no_workers:
+    'منجم فحم واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  steel_furnace_no_workers:
+    'فرن الصلب واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  rubber_grove_no_workers:
+    'بستان المطاط واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  gear_workshop_no_workers:
+    'ورشة التروس واقفة: طاقمها مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
   no_route:
     'النقل واقف: لا يوجد طريق سالك بين المباني —\nوصّل أراضي المملكة ببعضها.',
 };
@@ -2298,6 +2325,17 @@ const BLOCKER_REMEDY_CANDIDATES: Record<string, BlockerRemedyFn> = {
   cafe_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
   restaurant_no_water: () => [buildThemeRemedy('well')],
   restaurant_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  orchard_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  palm_grove_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  apiary_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  tea_farm_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  sheep_pasture_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  brick_kiln_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  glass_furnace_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  coal_mine_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  steel_furnace_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  rubber_grove_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  gear_workshop_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
 };
 
 /** The remedies a blocker sentence names, each with its jump action.
@@ -2339,6 +2377,17 @@ const NO_WORKERS_SENTENCE: Partial<Record<ThemeId, string>> = {
   carpenter: 'carpenter_no_workers',
   cafe: 'cafe_no_workers',
   restaurant: 'restaurant_no_workers',
+  orchard: 'orchard_no_workers',
+  palm_grove: 'palm_grove_no_workers',
+  apiary: 'apiary_no_workers',
+  tea_farm: 'tea_farm_no_workers',
+  sheep_pasture: 'sheep_pasture_no_workers',
+  brick_kiln: 'brick_kiln_no_workers',
+  glass_furnace: 'glass_furnace_no_workers',
+  coal_mine: 'coal_mine_no_workers',
+  steel_furnace: 'steel_furnace_no_workers',
+  rubber_grove: 'rubber_grove_no_workers',
+  gear_workshop: 'gear_workshop_no_workers',
 };
 
 export interface ChainOperatingCondition {

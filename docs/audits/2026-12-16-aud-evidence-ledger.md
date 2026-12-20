@@ -4650,3 +4650,21 @@ well, either half; no well keeps build advice. Guard v31411
 advisor-daily and v31410 green (6/6 files); build green boot
 stamp V3.1411; manifest regenerated, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1412 incomplete crew named: eleven newer chain buildings
+(orchard, palm grove, apiary, tea farm, sheep pasture, brick
+kiln, glass furnace, coal mine, steel furnace, rubber grove,
+gear workshop) had no no-workers sentence and fell back to
+the wheat farm's — an unstaffed coal mine was named «مزرعة
+القمح واقفة» in its panel and the daily summary. Each now
+names itself with «طاقمه مش كامل» (true for a partial crew
+seated and paid, V3.422) and the population/labor remedies
+its sentence names, either half. The daily summary's
+non-chain line likewise called a partial crew «بلا عمال —
+لا أحد يعمل»; it now counts the short crew (theater 1 of 2).
+Guard v31412 92 defect FAIL before (plus version/list),
+green after incl. 60 ticks; honest-text, advisor-daily,
+v3422 and v31411 green; production-cycle/v3744/v3858 keep
+their pre-existing anchor/version-pin failures. Build green
+boot stamp V3.1412; manifest regenerated, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.

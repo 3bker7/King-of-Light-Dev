@@ -3741,6 +3741,12 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           if (workers <= 0) continue;
           if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) continue;
           const name = themeName(tid);
+          // V3.1412: a partial crew is seated and paid (V3.422)
+          // while production waits for the full crew — «بلا
+          // عمال — لا أحد يعمل» denied the workers already
+          // there. Count the real short crew instead.
+          const partial = staffing.partialSlots?.get(
+            makeSlotKey(cube.id, slot)) ?? 0;
           idle.push({
             severity:
               THEMES[tid]?.category === 'food' ? 'high' : 'medium',
@@ -3750,7 +3756,9 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
             // like the chain branch's degraded precedence.
             textAr: cube.degraded
               ? `${name} واقفة صيانة — ادفع صيانتها ترجع تشتغل`
-              : `${name} بلا عمال — لا أحد يعمل فيها اليوم`,
+              : partial > 0
+                ? `${name} طاقمه ناقص: ${partial} من ${workers} — زوّد عاملًا.`
+                : `${name} بلا عمال — لا أحد يعمل فيها اليوم`,
             action: { type: 'focus_cube', cubeId: cube.id },
           });
         }
