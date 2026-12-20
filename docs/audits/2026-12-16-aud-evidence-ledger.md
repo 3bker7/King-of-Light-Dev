@@ -7247,3 +7247,20 @@ honest-text 36/36, v31328/v31332/v31334 9/9 each and v31611
 satisfaction 91, finite gold 1573). Build green boot stamp
 V3.1612; candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1613 bank whole-gold shortfall silver: qard-hasan full-repay
+and land-buyback faces named a negative shortfall («ناقصك
+-49.5 فضة») when treasury silver covered a fractional remaining
+(10 gold + 99.5 silver vs 10.5) but whole gold did not; forged
+silver read as whole extra gold and NaN as «0 فضة». Both
+refusals and their bank-overlay/inspector card lines now use
+treasuryExactGold (forged clamped 99.5, NaN zero), name the
+whole-gold blocker under 12 words, and keep a real shortfall
+exact; both whole-gold gates and every frozen-economy number
+untouched, display only. Guard v31613 10 defect FAIL before
+(plus version/list), 21/21 green after incl. 60 ticks;
+honest-text, v31487, v31488, v31610 and v31612 green.
+One-minute simulation sound (94,324 ticks, satisfaction 91,
+finite gold 1573). Build green boot stamp V3.1613; manifest
+426 files digest fbea74d9, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

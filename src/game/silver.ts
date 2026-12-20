@@ -126,6 +126,23 @@ export function formatGoldAmountAr(gold: number): string {
   return (gold < 0 ? '-' : '') + formatSilverAr(silver);
 }
 
+/** V3.1613: exact treasury for display — whole gold plus the
+ *  treasurySilver fraction in half-silver steps (forged clamped
+ *  at the 99.5 fraction cap, NaN counts as zero). Whole-gold
+ *  payment gates keep reading gold alone; shortfall faces must
+ *  not name a negative amount when silver already covers it. */
+export function treasuryExactGold(
+  gold: number,
+  treasurySilver: number | undefined
+): number {
+  const whole = Number.isFinite(gold) ? Math.max(0, gold) : 0;
+  const silver = typeof treasurySilver === 'number' &&
+    Number.isFinite(treasurySilver)
+    ? Math.min(99.5, Math.max(0, Math.round(treasurySilver * 2) / 2))
+    : 0;
+  return whole + silver / SILVER_PER_GOLD;
+}
+
 /**
  * The monthly system's advance for a wage, in exact silver:
  * 125% of the monthly wage (100% + the 25% monthly-system premium,

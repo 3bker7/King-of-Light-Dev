@@ -49,7 +49,7 @@ import {
 } from '../game/bankView';
 import { findPalaceCube, getManhattanDistanceToPalace } from '../game/production';
 import { STRINGS } from '../game/strings';
-import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
+import { formatGoldAmountAr, formatSilverAr, treasuryExactGold } from '../game/silver';
 import type { Cube, GameState, TradedResourceKey } from '../game/types';
 
 interface BankOverlayProps {
@@ -377,7 +377,9 @@ export function BankOverlay({
                       </button>
                       {state.gold < rem && (
                         <p className="text-xs font-bold text-[#A83629] text-center mt-1">
-                          ناقصك {formatGoldAmountAr(rem - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)} عشان تدفع الكل
+                          {rem - treasuryExactGold(state.gold, state.treasurySilver) > 0
+                          ? `ناقصك ${formatGoldAmountAr(rem - treasuryExactGold(state.gold, state.treasurySilver))} عشان تدفع الكل`
+                          : 'السداد بذهب كامل، زوّد ذهبك'}
                         </p>
                       )}
                     </div>

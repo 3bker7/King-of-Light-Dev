@@ -47,10 +47,11 @@ ok('refusal names 2 gold shortfall',
 
 // The inspector card line must count the silver purse too.
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
-const site = inspector.match(/ناقصك \{([^}]+)\}[^<]*عشان تسترد الأرض/);
-ok('card shortfall site found', !!site);
+// V3.1613: the card line uses the clamped exact treasury and the
+// whole-gold branch, so it can never render a negative shortfall.
 ok('card shortfall counts silver purse',
-  !!site && /treasurySilver/.test(site[1]), site?.[1] ?? 'none');
+  inspector.includes('askPrice - treasuryExactGold(state.gold, state.treasurySilver) > 0') &&
+  inspector.includes('الاسترداد بذهب كامل، زوّد ذهبك'));
 ok('card line under 12 words',
   words('ناقصك 1 فضة عشان تسترد الأرض من بنك الشعب') < 12);
 

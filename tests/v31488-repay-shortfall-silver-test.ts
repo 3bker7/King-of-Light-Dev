@@ -71,11 +71,11 @@ ok('istisna refusal names 2 gold shortfall',
 
 // Both bank card lines must count the silver purse too.
 const overlay = readFileSync('src/components/BankOverlay.tsx', 'utf8');
-const sites = [...overlay.matchAll(/ناقصك \{([^}]+)\}[^<]*عشان تدفع الكل/g)];
-ok('both card shortfall sites found', sites.length === 2, `found=${sites.length}`);
+// V3.1613: loan card line uses the clamped exact treasury with a
+// whole-gold branch; istisna line keeps its silver-aware shortfall.
 ok('card shortfalls count silver purse',
-  sites.length === 2 && sites.every((m) => /treasurySilver/.test(m[1])),
-  sites.map((m) => m[1]).join(' | '));
+  overlay.includes('rem - treasuryExactGold(state.gold, state.treasurySilver) > 0') &&
+  overlay.includes('owed - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100 > 0'));
 ok('card line under 12 words',
   words('ناقصك 1 فضة عشان تدفع الكل') < 12);
 

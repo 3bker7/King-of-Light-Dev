@@ -14,7 +14,7 @@ import { cubeHasResidenceRight } from './assetShares';
 import { findPalaceCube, getCubePurchasePrice } from './production';
 import { derivedBuildCost } from './pricing';
 import { STRINGS, nameOrFallbackAr } from './strings';
-import { formatGoldAmountAr } from './silver';
+import { formatGoldAmountAr, treasuryExactGold } from './silver';
 import type {
   BankLoan,
   Cube,
@@ -1122,11 +1122,21 @@ export function executeRepayLoanFull(state: GameState): {
   }
 
   const remaining = activeLoan.repayable - activeLoan.paidSoFar;
+  // V3.1613: silver may already cover a fractional remaining while
+  // whole gold does not — name the blocker, never a negative amount.
+  const treasuryExact = treasuryExactGold(state.gold, state.treasurySilver);
+  const loanShortfall = remaining - treasuryExact;
+  const loanShortfallAr =
+    `باقي القرض الحسن لقصر الشعب ${formatGoldAmountAr(remaining)}،\n` +
+    `وذهبك ${formatGoldAmountAr(treasuryExact)} — ` +
+    (loanShortfall > 0
+      ? `ناقصك ${formatGoldAmountAr(loanShortfall)} عشان تدفع\nالكل`
+      : 'السداد بذهب كامل، زوّد ذهبك');
   if (state.gold < remaining) {
     return {
       state,
       success: false,
-      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب،\nوذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)} — ناقصك ${formatGoldAmountAr(remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)} عشان تدفع\nالكل`,
+      errorAr: loanShortfallAr,
     };
   }
 
@@ -1162,7 +1172,7 @@ export function executeRepayLoanFull(state: GameState): {
       return {
       state,
       success: false,
-      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب،\nوذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)} — ناقصك ${formatGoldAmountAr(remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)} عشان تدفع\nالكل`,
+      errorAr: loanShortfallAr,
     };
     }
     nextState = tx.state;
@@ -1193,11 +1203,20 @@ export function executeBuybackCube(
   }
 
   const askPrice = getBankCubeAskPrice(state.cubes, cube, state.totalMonths, state.prices);
+  // V3.1613: same whole-gold shortfall face as the qard repay above.
+  const treasuryExact = treasuryExactGold(state.gold, state.treasurySilver);
+  const buybackShortfall = askPrice - treasuryExact;
+  const buybackShortfallAr =
+    `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\n` +
+    `وذهبك ${formatGoldAmountAr(treasuryExact)} — ` +
+    (buybackShortfall > 0
+      ? `ناقصك ${formatGoldAmountAr(buybackShortfall)}`
+      : 'الاسترداد بذهب كامل، زوّد ذهبك');
   if (state.gold < askPrice) {
     return {
       state,
       success: false,
-      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\nوذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)} — ناقصك ${formatGoldAmountAr(askPrice - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)}`,
+      errorAr: buybackShortfallAr,
     };
   }
 
@@ -1225,7 +1244,7 @@ export function executeBuybackCube(
     return {
       state,
       success: false,
-      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\nوذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)} — ناقصك ${formatGoldAmountAr(askPrice - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)}`,
+      errorAr: buybackShortfallAr,
     };
   }
 
