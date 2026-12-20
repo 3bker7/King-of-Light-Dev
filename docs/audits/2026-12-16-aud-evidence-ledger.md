@@ -6899,3 +6899,18 @@ after incl. 60 ticks; v31586/v31581/honest-text/advisor-daily
 green (12/12 files); build green boot stamp V3.1587; manifest
 426 files digest 3259e8e2, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1588 storage-sale total silver name: the cross-owner
+storage-sale refusal named the price+transport total as a raw
+silver count («المشتري لا يملك 265 فضة» for one jewelry unit
+at its 220-silver base plus transport) although the total
+passes one gold, hiding the gold part, while market/bourse
+prices already name gold and silver. The refusal now names the
+total in gold/silver through formatSilverAr, half-silver
+preserved; under-gold stays silver. Guard v31588 2 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31587/honest-text/advisor-daily green (11/12 files,
+storage-distribution 1 fail identical to V3.1587 base); build
+green boot stamp V3.1588; manifest 426 files digest 0d9e82a1,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

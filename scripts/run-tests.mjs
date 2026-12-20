@@ -728,6 +728,7 @@ export const CURATED = [
   'tests/v31585-conversation-price-silver-name-test.ts',
   'tests/v31586-claim-coin-price-silver-name-test.ts',
   'tests/v31587-market-price-label-silver-name-test.ts',
+  'tests/v31588-storage-sale-total-silver-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

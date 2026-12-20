@@ -41,6 +41,7 @@
  * reason (the same law the central store already lived by).
  */
 import { brokerQuote, applyInstantTrades, createReceipt, type LivePressure, type TradeReceipt } from './liveBourse';
+import { formatSilverAr } from './silver';
 import type {
   BuildingStore, ChainResourceKey, Cube, PriceMap, PurchaseOwner,
   ResourceKey, SlotIndex, StorageAgreement, ThemeId,
@@ -843,7 +844,7 @@ export function executeCrossOwnerStorageSale(args: {
   const unitSilver = quote.askSilver;
   const totalSilver = Math.round((qty * unitSilver + transportCostSilver(distance, qty, args.good)) * 2) / 2;
   if (args.buyerCashSilver < totalSilver) {
-    return fail(`المشتري لا يملك ${totalSilver} فضة (ثمن + نقل)\n— الصفقة مرفوضة والمخزون لم يتحرك`);
+    return fail(`المشتري لا يملك ${formatSilverAr(totalSilver)} (ثمن + نقل)\n— الصفقة مرفوضة والمخزون لم يتحرك`);
   }
   sellerStock[args.good] = (sellerStock[args.good] ?? 0) - qty;
   buyerStock[args.good] = (buyerStock[args.good] ?? 0) + qty;
