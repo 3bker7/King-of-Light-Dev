@@ -4214,3 +4214,16 @@ medicine; the empty-shelf line opens the bank. Guard v31377
 v31376 and v31328 green; build green boot stamp V3.1377;
 manifest 424 files digest 9159bc7b, candidate rules 8d6a81fc
 excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1378 advisor outbreak action: the monthly outbreak line
+said «راقب العيادات» but carried no action — with no clinic
+it told the player to watch clinics that do not exist, and
+beside an idle or working clinic it never took him there.
+No clinic now arms its build, an idle clinic (doctorless or
+maintenance-stopped, either slot) is focused, and a working
+clinic is focused. Guard v31378 4 defect FAIL before (plus
+version), 14/14 after incl. 60 ticks; honest-text,
+advisor-daily, v31375, v31376 and v31377 green; build green
+boot stamp V3.1378; manifest 424 files digest 0cc9bbd6,
+candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.

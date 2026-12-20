@@ -265,7 +265,7 @@ export function advisorClinicState(
   cubes: Cube[],
   citizens: Citizen[],
   population: number
-): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null; stoppedCubeId: number | null; workingSlots: number } {
+): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null; stoppedCubeId: number | null; workingSlots: number; workingCubeId: number | null } {
   const staffing = computeStaffing(cubes, population, citizens);
   let built = false;
   let working = false;
@@ -273,6 +273,7 @@ export function advisorClinicState(
   let idleCubeId: number | null = null;
   let stoppedCubeId: number | null = null;
   let workingSlots = 0;
+  let workingCubeId: number | null = null;
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
@@ -286,12 +287,13 @@ export function advisorClinicState(
       } else if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) {
         working = true;
         workingSlots++;
+        if (workingCubeId === null) workingCubeId = cube.id;
       } else if (idleCubeId === null) {
         idleCubeId = cube.id;
       }
     }
   }
-  return { built, working, degraded: degraded && !working, idleCubeId, stoppedCubeId, workingSlots };
+  return { built, working, degraded: degraded && !working, idleCubeId, stoppedCubeId, workingSlots, workingCubeId };
 }
 
 /** V3.1294: a shop counts only while standing and not degraded —
@@ -2640,7 +2642,16 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: 'medium',
         textAr: `انتشار مرضي: ${stats.newIllnessCases} إصابة جديدة الشهر الماضي — راقب العيادات والمخالطين`,
-        action: { type: 'none' },
+        // V3.1378: «راقب العيادات» must take the player there —
+        // arm the missing clinic, open the idle one, or open
+        // the working clinic the line tells him to watch.
+        action: !clinic.built
+          ? { type: 'arm_theme', themeId: 'clinic' }
+          : clinic.idleCubeId !== null
+            ? { type: 'focus_cube', cubeId: clinic.idleCubeId }
+            : clinic.workingCubeId !== null
+              ? { type: 'focus_cube', cubeId: clinic.workingCubeId }
+              : { type: 'none' },
       });
     }
   }
