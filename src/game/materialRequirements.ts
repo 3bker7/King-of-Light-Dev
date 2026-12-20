@@ -115,7 +115,13 @@ export function materialRequirementsView(input: {
   const bindsNow = level >= 2 || isDeveloper;
   const requests = input.materialRequests ?? [];
   const alliedCount = input.alliedCount ?? 0;
-  const treasurySilver = Math.max(0, Math.round(gold * 100));
+  // V3.1625: callers pass exact gold + treasurySilver/100 and the
+  // silver remainder settles in half steps; rounding to whole
+  // silver invented half a silver and claimed «تكفي» while short.
+  // Floor to the half step (never invent), NaN/negative read zero.
+  const treasurySilver = Number.isFinite(gold)
+    ? Math.max(0, Math.floor(gold * 200 + 1e-9) / 2)
+    : 0;
 
   const entries: MaterialRequirementEntry[] = (
     Object.entries(THEMES[themeId].materialCosts ?? {}) as Array<

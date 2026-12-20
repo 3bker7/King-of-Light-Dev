@@ -7418,3 +7418,16 @@ FAIL before (plus list), 18/18 green after incl. 60 ticks;
 v31623, v31490, honest-text, advisor-daily green. Manifest 426
 files, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1625 material treasury half silver (2026-12-20)
+Material card treasury rounded exact gold+silver/100 to whole
+silver: 241.5 silver against a 242 cost read 242 and the card
+said «تكفي» with buy-all enabled while half a silver short;
+NaN read NaN. Treasury now floors to the half-silver step
+(never invents, forged quarter stays short, NaN/negative zero)
+under 12 words; display/gate only, no frozen-economy number
+changed. Guard v31625 6 defect FAIL before (plus version/list),
+15/15 green after incl. 60 ticks; v31624, v31554, honest-text,
+advisor-daily green. Build green boot stamp V3.1625; manifest
+426 files digest 38d74b0a, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
