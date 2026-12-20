@@ -95,7 +95,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.freePlaces === 10 && view.largestFree === 10
     && view.queue.length === 0,
     'founding residents, free places and empty queue are real');
-  ok(text.includes('كل بيت يسع 5') && text.includes('السعة كلها 20')
+  ok(text.includes('كل بيت يسع 5 مواطن') && text.includes('السعة 20 مواطن')
     && text.includes('الفندق سكن مؤقت لخمسة، يؤويهم فعلًا')
     && text.includes('مفيش طلب سكن في الدور دلوقتي'),
     'capacity and hotel limit declared');
@@ -161,7 +161,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.waitingPeople === 4 && view.longestWaitMonths === 8,
     'long-wait tier first, waiting people and longest wait derived');
   ok(view.homeless === 4 && view.queue.length === 2
-    && text.includes('بلا بيت دائم 4، منهم 0 في فندق') && text.includes('4 بلا أي سقف، مش عدد الطلبات')
+    && text.includes('بلا بيت دائم 4 مواطن، منهم 0 مواطن في فندق') && text.includes('4 مواطن بلا أي سقف، مش عدد الطلبات')
     && text.includes('الزوجين لهم طلب واحد'),
     'homeless count distinguished from queue requests');
   ok(view.queue[0].waitingReasonAr.includes('مفيش مكان فاضي يكفي الأسرة كلها')

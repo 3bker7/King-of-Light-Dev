@@ -20,9 +20,9 @@ check(!src.includes('طلب — بلا بيت دائم:'), 'long joined housing 
 
 for (const line of [
   'قائمة انتظار الإسكان: {housingQueue.length} طلب',
-  'بلا بيت دائم: {housingView.homeless}',
-  'في فندق: {housingView.hotelResidents}',
-  'بلا أي سقف: {housingView.withoutAnyRoof}',
+  'بلا بيت دائم: {housingView.homeless} مواطن',
+  'في فندق: {housingView.hotelResidents} مواطن',
+  'بلا أي سقف: {housingView.withoutAnyRoof} مواطن',
   'لا طلبات سكن معلّقة حاليًا.',
 ]) {
   check(words(line.replace(/\{[^}]+\}/g, '0')) < 12, `short: ${line}`);

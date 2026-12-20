@@ -360,17 +360,17 @@ export function housingCapacityView(
       ? 'البيت والسعة: مفيش بيت مبني، فالسعة صفر.'
       : standingUnits.length === 0
         ? `عندك ${units.length} بيت متوقف، السعة الشغالة صفر`
-        : `عندك ${standingUnits.length} بيت شغال، كل بيت يسع ${HOUSE_CAPACITY}، السعة كلها ${capacity}`,
+        : `${standingUnits.length} بيت شغال، كل بيت يسع ${HOUSE_CAPACITY} مواطن، السعة ${capacity} مواطن`,
     ...(units.length === 0
       ? [`البيت الواحد يسع ${HOUSE_CAPACITY} إقامة دائمة.`]
-      : [`ساكن فعليًا ${housed} · فاضي ${freePlaces} · أكبر فراغ بقطعة ${largestFree}`]),
+      : [`ساكن ${housed} مواطن · فاضي ${freePlaces} مكان · أكبر فراغ بقطعة ${largestFree} مكان`]),
     'الفندق سكن مؤقت لخمسة، يؤويهم فعلًا.',
     'السعة على قطعة الأرض كلها، مش بيت بعينه.',
     'لو فيها بيتين تسع ١٠ معًا.',
     'كذا أسرة ممكن تسكن معًا، مش أسرة لكل بيت.',
     queue.length === 0
       ? 'الانتظار: مفيش طلب سكن في الدور دلوقتي.'
-      : `طلبات الدور ${queue.length} · المنتقلون ${waitingPeople} · أطول انتظار ${longestWaitMonths} شهر`,
+      : `طلبات الدور ${queue.length} طلب · المنتقلون ${waitingPeople} مواطن · أطول انتظار ${longestWaitMonths} شهر`,
     ...(queue.length === 0 ? [] : [`أول طلب: ${queue[0].waitingReasonAr}`]),
     'اللي مستني ٦ شهور أو أكتر ييجي قبل الأقل.',
     'الأولوية: انتظار وشغل وزواج وعدد أبناء.',
@@ -378,20 +378,20 @@ export function housingCapacityView(
     'دورها وأولويتها يفضلوا محفوظين لمكان يناسبها.',
     'الأصغر تسكنه بدل ما يفضل فاضي.',
     'مفيش معاد مضمون للسكن.',
-    `بلا بيت دائم ${homeless}، منهم ${hotelResidents} في فندق`,
-    `و${homeless - hotelResidents} بلا أي سقف، مش عدد الطلبات.`,
+    `بلا بيت دائم ${homeless} مواطن، منهم ${hotelResidents} مواطن في فندق`,
+    `و${homeless - hotelResidents} مواطن بلا أي سقف، مش عدد الطلبات.`,
     'الطفل ينتظر مع أسرته بلا طلب لوحده.',
     'ساكن مع أهله يطلب استقلالًا من سن ١٥.',
     'الزوجين لهم طلب واحد.',
   ];
   if (overCapacity > 0) {
     linesAr.push(
-      `فوق السعة ${overCapacity}؛ مش بتتطرد عشان طفل.`
+      `فوق السعة ${overCapacity} مواطن؛ مش بتتطرد عشان طفل.`
     );
   }
   if (staleHomeRecords > 0) {
     linesAr.push(
-      `قيد سكن قديم: ${staleHomeRecords}، مش محسوبين ساكنين.`
+      `قيد سكن قديم: ${staleHomeRecords} قيد، مش محسوبين ساكنين.`
     );
   }
   if (degradedHouseUnits > 0) {

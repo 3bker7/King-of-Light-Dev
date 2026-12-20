@@ -8035,3 +8035,20 @@ V3.1664 base. One-minute simulation sound (95,683 ticks, gold
 1688, population 16). Build green boot stamp V3.1665; manifest
 426 files digest f3e9a796, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1666 housing count units named (2026-12-20)
+Housing-office counts printed bare with no unit: per-house and
+total capacity, housed/free/largest-free, queue requests and
+waiting people, homeless/hotel/no-roof, over capacity and stale
+records, plus the office header homeless/hotel/no-roof counts,
+all ended in a naked number, while the house count beside them
+names «بيت» and the queue header names «طلب». All now name
+«مواطن» / «مكان» / «طلب» / «قيد», every line under 12 words.
+Display only, no housing or frozen-economy number changed.
+Guard v31666 10 FAIL before (incl. version), 14/14 after incl.
+60 ticks; v31665, v3856, honest-text green; v3314/v3856 pins
+updated to the named wording (v3314 camp-wording and v3731
+failures pre-existing on V3.1665 base). One-minute simulation
+sound (68,355 ticks, gold 676, population 18). Build green boot
+stamp V3.1666; manifest 426 files digest 803f9df2, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

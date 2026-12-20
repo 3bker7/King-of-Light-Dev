@@ -1,6 +1,6 @@
 {
- "version": "V3.1665",
- "digest": "f3e9a796efcfbbde997e0527262436c64dca30dad6dc06193e4829ac2c4177f2",
+ "version": "V3.1666",
+ "digest": "803f9df299b7b6e48918634b44c48358b1b673cd955b044a87efc14e7640796b",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "fc4f9c91f6fca564b9036cc78969f6f17c6adcecfbfa98ae7319cca47fe7d664"
+   "sha256": "dff09cff8aa154b18b15da4935e71139ebff6b821fb03c82a58f1b0ceee4a644"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -956,7 +956,7 @@
   },
   {
    "path": "src/game/housingOffice.ts",
-   "sha256": "921c775d9afa2526fb0e6c8d5001705a433224a2aeb42b91eb4dfa5d170d150c"
+   "sha256": "2bacd11295ba57463ae8b667768a4221b72fff7a676d8241716b7313bd06397f"
   },
   {
    "path": "src/game/hudDetails.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0a381c606687f1d565977f8b5517bcf86669d078fe39163dd666485db6eb90f2"
+   "sha256": "11423b09488bf621e9fb659eb9825e11f4085f7c3fb64fb74202807b6478f885"
   },
   {
    "path": "src/game/visas.ts",
