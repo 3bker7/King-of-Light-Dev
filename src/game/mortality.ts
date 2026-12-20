@@ -12,7 +12,12 @@ import {
 import { sanitizeWardrobeOnHydrate } from './wardrobe';
 import { sanitizeCitizenOrigin } from './citizenOrigin';
 import { formatSilverAr } from './silver';
-import { deathsCountAr, monthsCountAr, othersCountAr } from './countNounAr';
+import {
+  deathsCountAr,
+  monthsCountAr,
+  othersCountAr,
+  yearsObjectCountAr,
+} from './countNounAr';
 import type {
   Citizen,
   CitizenClassId,
@@ -940,8 +945,8 @@ export function processDeaths<S extends MortalityStateSlice>(
         totalMonths,
         'death',
         cause === 'disease' && detailAr !== undefined
-          ? `وفاة ${citizen.name} عن عمر ${ageAtDeath} عاماً (مرض: ${detailAr})`
-          : `وفاة ${citizen.name} عن عمر ${ageAtDeath} عاماً (${DEATH_CAUSE_LABELS_AR[cause]})`,
+          ? `وفاة ${citizen.name} عن عمر ${yearsObjectCountAr(ageAtDeath)} (مرض: ${detailAr})`
+          : `وفاة ${citizen.name} عن عمر ${yearsObjectCountAr(ageAtDeath)} (${DEATH_CAUSE_LABELS_AR[cause]})`,
         [citizen.id]
       )
     );

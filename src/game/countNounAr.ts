@@ -236,6 +236,14 @@ export const YEAR_COUNT_FORMS_AR: CountNounFormsAr = {
 export const yearsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, YEAR_COUNT_FORMS_AR)}`;
 
+export const YEAR_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عامًا', two: 'عامين', few: 'أعوام', many: 'عامًا',
+};
+
+/** «عن عمر 2 عامين» / «عن عمر 3 أعوام» — age amount. */
+export const yearsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, YEAR_OBJECT_COUNT_FORMS_AR)}`;
+
 export const CHILD_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'طفل', two: 'طفلان', few: 'أطفال', many: 'طفلًا',
 };

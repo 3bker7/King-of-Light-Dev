@@ -9737,3 +9737,13 @@ One-minute simulation sound (96,623 ticks, gold 1569,
 population 16). Build green boot stamp V3.1785; manifest
 427 files digest 5a72c541, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1786 death age counted noun: death police record printed
+fixed «عاماً» for every age («عن عمر 2 عاماً», «عن عمر 3
+عاماً»). Now via new yearsObjectCountAr («2 عامين», «3
+أعوام», «11 عامًا», «103 أعوام») on both disease and cause
+faces. Guard v31786 fail-before (helper missing + fixed face)
+then green incl. 60 ticks; v31785, honest-text, advisor-daily,
+mortality green (14/14). One-minute simulation sound (93,799
+ticks, gold 1574, population 16). Build green boot stamp
+V3.1786; manifest 427 files digest 6a86fd83, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

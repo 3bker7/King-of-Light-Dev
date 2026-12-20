@@ -926,6 +926,7 @@ export const CURATED = [
   'tests/v31783-goal-reward-gold-amount-test.ts',
   'tests/v31784-clinic-shop-patient-counts-test.ts',
   'tests/v31785-palace-offices-others-counted-noun-test.ts',
+  'tests/v31786-death-age-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
