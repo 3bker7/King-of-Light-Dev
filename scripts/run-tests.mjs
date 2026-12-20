@@ -746,6 +746,7 @@ export const CURATED = [
   'tests/v31603-average-citizen-wealth-silver-test.ts',
   'tests/v31604-investment-liquidity-silver-test.ts',
   'tests/v31605-leisure-revenue-silver-test.ts',
+  'tests/v31606-class-purse-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

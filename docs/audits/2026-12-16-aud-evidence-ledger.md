@@ -7131,3 +7131,18 @@ fails identical to V3.1604 base. Build green boot stamp
 V3.1605; manifest 426 files digest 9938b047, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1606 class purse silver: class inputs floored the citizen
+purse to whole gold, so 19 gold + 99.5 silver read liquidity,
+realizable assets, net worth and class score as 19 gold and
+the citizen-card class explanation named only «19 ذهب». Exact
+purse silver (half-silver steps, forged clamped at 99.5,
+negative/NaN zero) now feeds all four, and the explanation
+names net/realizable/liquidity in gold/silver on separate
+short lines; stale v377 pin updated to the fraction cap.
+Guard v31606 11 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31605/honest-text/advisor-daily/v371/
+v377 green, v3613/v3657 failures identical to V3.1605 base.
+Build green boot stamp V3.1606; manifest 426 files digest
+53dfea2e, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

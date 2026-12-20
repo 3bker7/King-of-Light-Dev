@@ -9,6 +9,7 @@ import {
 import { ageYears } from './citizens';
 import { HUNGER_AVG_SCORE_THRESHOLD, meanNeedHistory7 } from './needs';
 import { addCitizenMemory } from './personality';
+import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import { currentOutfit } from './wardrobe';
@@ -289,8 +290,16 @@ export function classInputsFor(
   // receivable) minus debts. Future income and the outfit he wears
   // are not assets; they stay readable fields, never score. Liquidity
   // (cash in hand) is separate and still gates rich/investor.
-  const liquidityGold =
-    wealth + Math.floor(Math.max(0, citizen.wageSilver ?? 0) / 100);
+  // V3.1606: the wageSilver purse is real money in half-silver
+  // steps (forged clamped at the 99.5 fraction cap); flooring it
+  // to whole gold hid up to 99.5 silver from liquidity, net
+  // worth, score and the citizen-card explanation.
+  const purseSilver =
+    typeof citizen.wageSilver === 'number' &&
+    Number.isFinite(citizen.wageSilver)
+      ? Math.min(99.5, Math.max(0, Math.round(citizen.wageSilver * 2) / 2))
+      : 0;
+  const liquidityGold = wealth + purseSilver / 100;
   const realizableAssetsGold = liquidityGold + capitalGold + partnerCapitalGold;
   const netWorthGold = realizableAssetsGold - debtGold;
   return {
@@ -510,7 +519,9 @@ export function explainClassAr(
     reasons.push('بلا عمل وبلا مشروع في الوقت الحالي');
   }
   reasons.push(
-    `صافي ثروته ${inputs.netWorthGold} ذهب (حاجات تتباع ${inputs.realizableAssetsGold}، فلوس في الإيد ${inputs.liquidityGold})`
+    `صافي ثروته ${formatGoldAmountAr(inputs.netWorthGold)}`,
+    `حاجات تتباع ${formatGoldAmountAr(inputs.realizableAssetsGold)}`,
+    `فلوس في الإيد ${formatGoldAmountAr(inputs.liquidityGold)}`
   );
   if (inputs.debtGold > 0) {
     reasons.push(`عليه تمويل قائم ${inputs.debtGold} ذهب يُخصم من صافي ثروته`);

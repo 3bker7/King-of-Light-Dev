@@ -32,8 +32,11 @@ const s: any = createFreshGameState(3);
   ];
   const ctx = buildClassContext([cit, ...s.citizens.slice(1)], s.cubes, undefined, contracts);
   const inputs: any = classInputsFor(cit, ctx);
-  check('net worth = liquidity(102) + receivable(60) - debt(80) = 82',
-    inputs.liquidityGold === 102 && inputs.netWorthGold === 82 &&
+  // V3.1606: wageSilver is the fraction purse (cap 99.5), so a
+  // forged 250 reads 100 gold + 99.5 silver, never +2 gold.
+  check('net worth = liquidity(100.995) + receivable(60) - debt(80) = 80.995',
+    Math.abs(inputs.liquidityGold - 100.995) < 1e-9 &&
+    Math.abs(inputs.netWorthGold - 80.995) < 1e-9 &&
     inputs.debtGold === 80 && inputs.partnerCapitalGold === 60,
     JSON.stringify(inputs));
   const ex: any = explainClassAr(cit, [cit, ...s.citizens.slice(1)], s.cubes, 36, undefined, contracts);
