@@ -291,7 +291,7 @@ function requestView(
     }
     if (countPrivatePlots(state.cubes) >= getPrivatePlotCap(state.cubes)) {
       approvalBlockersAr.push(
-        `سقف الأراضي الخاصة ممتلئ (${countPrivatePlots(state.cubes)}/${getPrivatePlotCap(state.cubes)})`
+        `سقف الأراضي الخاصة ممتلئ: ${countPrivatePlots(state.cubes)} قطعة من ${getPrivatePlotCap(state.cubes)} قطعة`
       );
     }
     const plotInvalid =
@@ -356,7 +356,7 @@ function requestView(
     ...(financingChanged
       ? [`كان ${storedFinancingGold} ذهب وقت الطلب؛ القبول بالرقم الحي`]
       : []),
-    `عمر الطلب ${requestAgeMonths} شهر، باقي ${requestMonthsLeft}`,
+    `عمر الطلب ${requestAgeMonths} شهر، باقي ${requestMonthsLeft} شهر`,
     `يتلغي بعد ${LAND_REQUEST_EXPIRY_MONTHS} أشهر من غير قرار`,
     ...(approvalBlockersAr.length > 0
       ? ['القبول واقف دلوقتي:', ...approvalBlockersAr]

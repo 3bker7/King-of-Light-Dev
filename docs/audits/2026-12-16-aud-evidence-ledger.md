@@ -8371,3 +8371,17 @@ advisor-daily green (11/11 files). One-minute simulation sound
 stamp V3.1686; manifest 426 files digest 4ec784ae, candidate
 rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1687 investment count units named (2026-12-20)
+Investment/private-land counts printed bare («سقف الأراضي
+الخاصة ممتلئ (2/2)», «باقي 3», «عنده 2 ») with no unit,
+while neighbouring lines name «شهر» and «قطعة». Cap lines
+(request and outlook) now name «قطعة», request months left
+and practice months name «شهر», every line under 12 words.
+Display only, no frozen-economy number changed. Guard
+v31687 6 defect FAIL before (plus version/list), 9/9 green
+after incl. 60 ticks; v31686, honest-text, advisor-daily
+green. One-minute simulation sound (94,658 ticks, gold
+1286, population 13). Build green boot stamp V3.1687;
+manifest 426 files digest f5d52aa2, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
