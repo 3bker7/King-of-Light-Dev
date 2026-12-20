@@ -33,7 +33,7 @@ import {
   type EntryCloudGate,
 } from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
-import { deriveFirstStep, isFirstMonthKingdom, mainScreenAdvisorStepAr } from './game/advisor';
+import { advisorPillDismissalKey, advisorPillDismissed, deriveFirstStep, isFirstMonthKingdom, mainScreenAdvisorStepAr } from './game/advisor';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
 import {
@@ -499,10 +499,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setTutorialOpen(true);
     }
   }, [entered]);
-  // V3.288 first-minute guidance: the dismissed step id (session
-  // only). Acting on or closing the banner dismisses that step;
-  // a different real shortage derives a different id and shows.
-  const [dismissedFirstStepId, setDismissedFirstStepId] = useState<string | null>(null);
+  // V3.288 first-minute guidance, V3.1453: the dismissed step
+  // (session only), scoped to the month it was closed in — the
+  // paid advisor alerts again in a new paid month. Only the ✕
+  // dismisses; pressing the remedy keeps the pill until the
+  // step is actually done or a different shortage derives.
+  const [dismissedPillKey, setDismissedPillKey] = useState<string | null>(null);
   const [worldReady, setWorldReady] = useState(false);
   useEffect(() => {
     // "World ready" = the world beneath the entry screen has actually
@@ -4684,7 +4686,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     ? mainScreenAdvisorStepAr(state, playerLevel, {
         pillVisible:
           (isFirstMonthKingdom(state) || Boolean(state.advisorHelp?.enabled)) &&
-          deriveFirstStep(state, playerLevel).id !== dismissedFirstStepId,
+          !advisorPillDismissed(dismissedPillKey, state.totalMonths, deriveFirstStep(state, playerLevel).id),
         longPanelOpen:
           objectivesOpen || provincesOpen || advisorOverlayOpen ||
           bankOverlayOpen || bourseModalOpen || settingsModalOpen ||
@@ -4826,7 +4828,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           (derived, never stored), and never shows to older kingdoms. */}
       {entered && (isFirstMonthKingdom(state) || state.advisorHelp?.enabled) && (() => {
         const step = deriveFirstStep(state, playerLevel);
-        if (step.id === dismissedFirstStepId) return null;
+        if (advisorPillDismissed(dismissedPillKey, state.totalMonths, step.id)) return null;
         return (
           <div dir="rtl" className="advice-pill mx-2 mt-1.5 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-lg px-3 py-1.5 flex items-center justify-center gap-2 flex-wrap shrink-0">
             <span className="text-[#F2CA6B] text-xs font-extrabold">{step.titleAr}</span>
@@ -4834,7 +4836,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             {step.costAr && <span className="text-[#F2CA6B] text-xs font-bold">{step.costAr}</span>}
             <button
               type="button"
-              onClick={() => { setDismissedFirstStepId(step.id); handleExecuteRemedy(step.action); }}
+              onClick={() => handleExecuteRemedy(step.action)}
               className="min-h-11 px-3.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] text-[#2B2118] text-xs font-extrabold shadow-sm transition-colors"
             >
               {step.buttonAr}
@@ -4842,7 +4844,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             <button
               type="button"
               aria-label="إغلاق التوجيه"
-              onClick={() => setDismissedFirstStepId(step.id)}
+              onClick={() => setDismissedPillKey(advisorPillDismissalKey(state.totalMonths, step.id))}
               className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-white/80 hover:text-white text-xs font-extrabold"
             >
               ✕

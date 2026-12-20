@@ -5200,3 +5200,18 @@ build green boot stamp V3.1452; manifest 426 files digest
 7d2b6db0, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1453 advisor pill dismissal month-scoped: the paid advisor
+face promises «ينبّه ويجهّز» and the 5-gold salary deducts
+every month, but dismissing the advice pill hid that step id
+for the whole session, so the same step never alerted in a new
+paid month; pressing the remedy also dismissed the pill before
+the step was done, leaving nothing to return to after cancelling
+the prepared build. Dismissal now silences the step for its
+month only, and only the ✕ dismisses. Guard v31453 3 defect
+FAIL before (plus version/list), 12/12 after incl. 60 ticks;
+v31452/v31451/v31450/honest-text/advisor-daily green (13/13
+files); build green boot stamp V3.1453; manifest 426 files
+digest 12b68ab1, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public.
+AUD 0/24.

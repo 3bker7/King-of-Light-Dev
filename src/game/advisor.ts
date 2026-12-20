@@ -1053,6 +1053,25 @@ export function isFirstMonthKingdom(state: Pick<GameState, 'totalMonths'>): bool
   return Math.trunc(state.totalMonths ?? 0) < 1;
 }
 
+/** V3.1453: dismissing the advice pill silences that step for
+ *  the month it was dismissed in only. The paid advisor's salary
+ *  is deducted every month for «ينبّه ويجهّز», so the same step
+ *  must alert again when a new month is paid for. */
+export function advisorPillDismissalKey(
+  totalMonths: number,
+  stepId: string
+): string {
+  return `${Math.trunc(totalMonths ?? 0)}:${stepId}`;
+}
+
+export function advisorPillDismissed(
+  dismissedKey: string | null,
+  totalMonths: number,
+  stepId: string
+): boolean {
+  return dismissedKey === advisorPillDismissalKey(totalMonths, stepId);
+}
+
 export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   const citizens = state.citizens ?? [];
   const population = Math.max(0, Math.trunc(state.population ?? citizens.length));
