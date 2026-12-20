@@ -1172,8 +1172,26 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       : `التكلفة ${def.cost} ذهب — جاهز، اضغط وحطّه.`;
     return s;
   };
-  const step = (s: FirstStep): FirstStep =>
-    adviceAvailability(s.action, playerLevel).available ? withCost(s) : goalsStep;
+  const step = (s: FirstStep): FirstStep => {
+    const availability = adviceAvailability(s.action, playerLevel);
+    if (availability.available) return withCost(s);
+    // V3.1457: sick citizens are not «الأساسيات مغطاة» — the
+    // clinic unlocks at level 2 and nobody heals without one
+    // (V3.1251), so name the locked clinic and its opening
+    // level (AUD-11) and route to goals, the way up. Locked
+    // mosque/school/clothing/theater keep the no-nag goals
+    // fallthrough: basics really are covered before them.
+    if (s.id === 'clinic' && availability.unlockLevel !== null) {
+      return {
+        id: 'clinic',
+        titleAr: 'ابدأ من هنا: مرضى بلا علاج',
+        reasonAr: `العيادة تفتح في المستوى ${availability.unlockLevel} — كمّل أهدافك.`,
+        buttonAr: 'افتح أهداف اليوم',
+        action: { type: 'open_objectives' },
+      };
+    }
+    return goalsStep;
+  };
 
   const homeless = citizens.filter(
     (c) => citizenHousingLabelAr(c, state.cubes ?? []) === 'بلا سكن',

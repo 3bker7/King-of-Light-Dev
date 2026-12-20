@@ -5258,3 +5258,17 @@ green (14/14 files, two stale pins updated to the set shape);
 build green boot stamp V3.1456; manifest 426 files, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1457 advisor locked clinic named: sick citizens with no
+clinic at level 1 fell through to the goals step claiming
+«الأساسيات مغطاة» while patients waited untreated (clinic
+unlocks level 2, no clinic no healing V3.1251). The first step
+now names «مرضى بلا علاج», the clinic's opening level, and
+routes to goals; locked mosque/school/clothing/theater keep
+the no-nag goals fallthrough. Guard v31457 3 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31456/v31455/v31308/v31319/v31322/v31323/honest-text/
+advisor-daily green (16/16 files); build green boot stamp
+V3.1457; manifest 426 files, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No Firebase/public.
+AUD 0/24.
