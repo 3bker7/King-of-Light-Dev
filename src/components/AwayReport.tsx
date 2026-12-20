@@ -8,7 +8,7 @@ import {
 import { awaySummaryView } from '../game/absenceView';
 import { STRINGS } from '../game/strings';
 import type { AwayReportData } from '../game/types';
-import { formatGoldAmountAr } from '../game/silver';
+import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { ResourceIcon } from './ResourceIcon';
 
 interface AwayReportProps {
@@ -186,9 +186,9 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               <ScrollText className="w-4 h-4 text-[#6B5B47] shrink-0 mt-0.5" />
               <span className="tabular-nums-latin">
                 سُوّيت {report.inheritance.settled} تركة أثناء غيابك:{' '}
-                {report.inheritance.toHeirs} ذهب للورثة والأمانات
-                {report.inheritance.toPalace > 0
-                  ? ` · ${report.inheritance.toPalace} ذهب لقصر الشعب (بلا وارث)`
+                {formatSilverAr(report.inheritance.toHeirsSilver ?? report.inheritance.toHeirs * 100)} للورثة والأمانات
+                {(report.inheritance.toPalaceSilver ?? report.inheritance.toPalace * 100) > 0
+                  ? ` · ${formatSilverAr(report.inheritance.toPalaceSilver ?? report.inheritance.toPalace * 100)} لقصر الشعب (بلا وارث)`
                   : ''}
                 {report.inheritance.newGraves > 0
                   ? ` · ${report.inheritance.newGraves} قبر جديد`

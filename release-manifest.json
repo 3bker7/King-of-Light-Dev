@@ -1,6 +1,6 @@
 {
- "version": "V3.1519",
- "digest": "28854ef8d6b40925eefd23855e80392b09c2bc1f65a401b5013d7276fa72aca8",
+ "version": "V3.1520",
+ "digest": "bd9b96ac9ec39744c49d7f650546d53d1de4a41d256a93ac4f6d1adce7260543",
  "files": [
   {
    "path": "index.html",
@@ -508,7 +508,7 @@
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "e6fa084765ba8409b635733976a974f00a3db6d0be68873c7b75ea05761e206b"
+   "sha256": "70ed34c4df94d5f7a1ed3d708279120cbc3022b07bb3bc59f6a595123a8ce73e"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -972,7 +972,7 @@
   },
   {
    "path": "src/game/inheritance.ts",
-   "sha256": "2d247c8498c2ad8d8e7e37164079f7a89cc58bd2c39a3dfca86dc83cd8e3d68f"
+   "sha256": "aa2986661afd3e6216040f88b1edcf06a6296d39b207ecb256de267197437b54"
   },
   {
    "path": "src/game/initializeGame.ts",
@@ -1144,7 +1144,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "6decb1a488f75262a0989a6f3a0002aa93c453969e57a30b22c970431f2b8b71"
+   "sha256": "db75c92f5b8a4ca4026454cd0dfcf9cc55f152dd89035ccfd0607d43604cca13"
   },
   {
    "path": "src/game/mood.ts",
@@ -1316,7 +1316,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "93e5bc1037d38bc5adc0bbd74f6d3127fbbefdd4c326f5bb68b52b7938691e44"
+   "sha256": "7c10ec6c609a25ec1ef617e95a9fac863c30364b90bfeecf16a183091202aefd"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/types.ts",
-   "sha256": "93745f33bc4ad59fb4a7da8a5e90f937248df4be57485d6bbd6c0184210359d9"
+   "sha256": "a77bc59b67c9425cb0be4dff85a3d50a54baa3c08bc537541089a5e672e2f833"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0fda2f84f21c6695c371754e5f73df81edd1ee5ea0bf3daaf6d10a240cf4d6e5"
+   "sha256": "21e1c32affe317b3ec5560e76f574dfdf576763cc68ad9800c16256f4fe06110"
   },
   {
    "path": "src/game/visas.ts",

@@ -213,6 +213,11 @@ export interface InheritancePassResult<S extends InheritanceStateSlice> {
   releasedTrusts: { citizenId: number; amount: number }[];
   totalToHeirs: number;
   totalToPalace: number;
+  /** V3.1520: silver-exact totals beside whole gold — adult
+   *  remainder and trust silver under one gold are real money
+   *  the fax/ledger/away faces must name, never floor away. */
+  totalToHeirsSilver: number;
+  totalToPalaceSilver: number;
   newGraves: number;
   visitsMade: number;
   unburied: number;
@@ -1189,6 +1194,8 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
   const ledgerItems: InheritancePassResult<S>['ledgerItems'] = [];
   let totalToHeirs = 0;
   let totalToPalace = 0;
+  let totalToHeirsSilver = 0;
+  let totalToPalaceSilver = 0;
   let newGraves = 0;
 
   const settledIds = new Set(m.estates.map((e) => e.citizenId));
@@ -1583,6 +1590,8 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
     };
     totalToHeirs += paidOut + Math.floor(trustHeldSilver / SILVER_PER_GOLD);
     totalToPalace += toPalace;
+    totalToHeirsSilver += paidSilver + trustHeldSilver;
+    totalToPalaceSilver += toPalaceSilver;
 
     // Wardrobe outfits: physical goods, no gold. Custodian/primary
     // first, then heirs by gold share (descending), each up to his
@@ -1931,7 +1940,9 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
         settled.slice(0, 5).map((e) => e.name),
         settled.length,
         totalToHeirs,
-        totalToPalace
+        totalToPalace,
+        totalToHeirsSilver,
+        totalToPalaceSilver
       ).join('\n'),
       status: 'unread',
     });
@@ -1981,6 +1992,8 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
     releasedTrusts,
     totalToHeirs,
     totalToPalace,
+    totalToHeirsSilver,
+    totalToPalaceSilver,
     newGraves,
     visitsMade,
     unburied,
@@ -2006,7 +2019,9 @@ export function settledEstatesFaxLinesAr(
   names: readonly string[],
   totalCount: number,
   totalToHeirs: number,
-  totalToPalace: number
+  totalToPalace: number,
+  totalToHeirsSilver?: number,
+  totalToPalaceSilver?: number
 ): string[] {
   const shown = names.map((name) => name.trim()).filter(Boolean).slice(0, 5);
   const total = Math.max(0, Math.trunc(totalCount));
@@ -2016,8 +2031,8 @@ export function settledEstatesFaxLinesAr(
     'المتوفون:',
     ...(shown.length > 0 ? shown : ['الأسماء غير مسجلة']),
     ...(shown.length > 0 && extra > 0 ? [`و${extra} آخرون`] : []),
-    `للورثة والأمانات: ${totalToHeirs} ذهب`,
-    `لقصر الشعب: ${totalToPalace} ذهب`,
+    `للورثة والأمانات: ${formatSilverAmountAr(totalToHeirsSilver ?? totalToHeirs * SILVER_PER_GOLD)}`,
+    `لقصر الشعب: ${formatSilverAmountAr(totalToPalaceSilver ?? totalToPalace * SILVER_PER_GOLD)}`,
   ];
 }
 

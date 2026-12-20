@@ -2520,6 +2520,9 @@ export interface AwayReportData {
     settled: number;
     toHeirs: number;
     toPalace: number;
+    /** V3.1520: silver-exact beside whole gold; absent in old reports. */
+    toHeirsSilver?: number;
+    toPalaceSilver?: number;
     newGraves: number;
     unburied: number;
   };

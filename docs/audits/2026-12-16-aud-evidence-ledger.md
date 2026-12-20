@@ -6065,3 +6065,16 @@ honest-text/advisor-daily green (10/10 files); build green boot
 stamp V3.1519; manifest 426 files digest 28854ef8, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1520 inheritance totals silver: settled-estate totals read
+whole gold only, so adult remainder and trust silver under one
+gold vanished from fax, monthly ledger line and away report
+(«0 ذهب» for a 99-silver estate). Silver-exact totals now ride
+inheritance pass, monthly summary and offline report; faces name
+gold and silver, old reports fall back to whole gold. Guard
+v31520 6 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31519/v3823/advisor-daily green (11/11 files);
+inheritance-test 194/195 failure identical to V3.1519 base;
+build green boot stamp V3.1520; manifest 426 files digest
+bd9b96ac, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

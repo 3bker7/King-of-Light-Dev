@@ -1719,6 +1719,8 @@ export function simulateOfflineProgress(
     settled: 0,
     toHeirs: 0,
     toPalace: 0,
+    toHeirsSilver: 0,
+    toPalaceSilver: 0,
     newGraves: 0,
   };
   // V5 Prompt 12: health state rides the same offline months — the
@@ -1879,6 +1881,8 @@ export function simulateOfflineProgress(
     offlineInheritance.settled += mp.summary.inheritance.settled;
     offlineInheritance.toHeirs += mp.summary.inheritance.toHeirs;
     offlineInheritance.toPalace += mp.summary.inheritance.toPalace;
+    offlineInheritance.toHeirsSilver += mp.summary.inheritance.toHeirsSilver;
+    offlineInheritance.toPalaceSilver += mp.summary.inheritance.toPalaceSilver;
     offlineInheritance.newGraves += mp.summary.inheritance.newGraves;
     offlineCauses.births += mp.summary.populationCauses.births;
     offlineCauses.arrivals += mp.summary.populationCauses.arrivals;

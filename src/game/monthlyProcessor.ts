@@ -50,6 +50,7 @@ import {
 } from './health';
 import { runHousingOffice } from './housingOffice';
 import {
+  formatSilverAmountAr,
   runInheritancePass,
   sanitizeCemeteryOnHydrate,
   sanitizeEstatesOnHydrate,
@@ -506,6 +507,9 @@ export interface MonthlyProcessorResult {
       settled: number;
       toHeirs: number;
       toPalace: number;
+      /** V3.1520: silver-exact beside whole gold. */
+      toHeirsSilver: number;
+      toPalaceSilver: number;
       newGraves: number;
       unburied: number;
       trustsReleased: number;
@@ -993,11 +997,11 @@ export function runMonthlyProcessor(
   for (const item of inheritanceRes.ledgerItems) {
     pushLedger(item.kind, item.amount, item.labelAr);
   }
-  if (inheritanceRes.totalToHeirs > 0) {
+  if (inheritanceRes.totalToHeirsSilver > 0) {
     pushLedger(
       'gift',
       0,
-      `توزيع تركات: ${inheritanceRes.totalToHeirs} ذهب للورثة والأمانات`
+      `توزيع تركات: ${formatSilverAmountAr(inheritanceRes.totalToHeirsSilver)} للورثة والأمانات`
     );
   }
   if (inheritanceRes.releasedTrusts.length > 0) {
@@ -3304,6 +3308,8 @@ export function runMonthlyProcessor(
         settled: inheritanceRes.settled.length,
         toHeirs: inheritanceRes.totalToHeirs,
         toPalace: inheritanceRes.totalToPalace,
+        toHeirsSilver: inheritanceRes.totalToHeirsSilver,
+        toPalaceSilver: inheritanceRes.totalToPalaceSilver,
         newGraves: inheritanceRes.newGraves,
         unburied: inheritanceRes.unburied,
         trustsReleased: inheritanceRes.releasedTrusts.length,
