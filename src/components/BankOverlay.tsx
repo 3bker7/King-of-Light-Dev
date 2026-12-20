@@ -748,7 +748,7 @@ export function BankOverlay({
               </div>
               <div className="flex items-center gap-1.5 font-black text-xs text-[#14524A]">
                 <span>ثروته:</span>
-                <span className="tabular-nums-latin">{Math.floor(bankNetWorth)} ذهب</span>
+                <span className="tabular-nums-latin">{formatGoldAmountAr(bankNetWorth)}</span>
               </div>
             </div>
 

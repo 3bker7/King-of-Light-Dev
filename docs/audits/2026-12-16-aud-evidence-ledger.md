@@ -5722,3 +5722,16 @@ v31491/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1492; manifest 426 files, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1493 bank-face net-worth silver denomination: the bank's own
+face floored People's Bank net worth («ثروته: 11 ذهب» and view
+«ثروة بنك الشعب 11 ذهب») although net worth includes the bank
+silver purse and portfolio silver/100, so 25 silver vanished
+while the advisor (V3.1492) names the same wealth «11 ذهب و25
+فضة». Both bank faces now name gold and silver; numeric view
+keeps the fraction; v3332 pin updated; no logic/number change.
+Guard v31493 6 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31492/v3332/honest-text/advisor-daily
+green; build green boot stamp V3.1493; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

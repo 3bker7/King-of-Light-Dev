@@ -148,15 +148,15 @@ ok(sim.population === sim.citizens.length && simView.linesAr.length >= 6 &&
   '60 ticks keep population === citizens and the view truthful',
   { population: sim.population, citizens: sim.citizens.length });
 
-// Wiring: overlay reads the one view; net worth is floored like the
-// view declares; the missed count is numeric past the 3 pips.
+// Wiring: overlay reads the one view; net worth names gold and
+// silver like the view (V3.1493); missed count numeric past 3 pips.
 const overlay = readFileSync(new URL('../src/components/BankOverlay.tsx', import.meta.url), 'utf8');
 ok(overlay.includes('bankRequestSourceRepaymentView(state)') &&
   overlay.includes('bankView.titleAr') && overlay.includes('bankView.linesAr.map'),
   'bank overlay reads the one view');
-ok(overlay.includes('{Math.floor(bankNetWorth)} ذهب') &&
+ok(overlay.includes('{formatGoldAmountAr(bankNetWorth)}') &&
   overlay.includes('أقساط فاتت ({activeLoan.missedCount})'),
-  'net worth floored and missed count numeric');
+  'net worth names gold and silver and missed count numeric');
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }
 console.log('v3332 bank request/source/repayment: all ok');

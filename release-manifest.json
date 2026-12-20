@@ -1,6 +1,6 @@
 {
- "version": "V3.1492",
- "digest": "f96831990dbf854e1b829798ad18a5a73a5380d2fe3a320d88f26ea663be65b8",
+ "version": "V3.1493",
+ "digest": "2ee203562724e84e33296349eee7c56fc8a5c123bd5d033556cecb8c14baa230",
  "files": [
   {
    "path": "index.html",
@@ -512,7 +512,7 @@
   },
   {
    "path": "src/components/BankOverlay.tsx",
-   "sha256": "f59742f92205e3a2db1bc601011b952faf131dadb46fd1ccbe6444621864f284"
+   "sha256": "a8d18e91f524f3f0fde59c64579ddf178fa3216b8aae85d1727d1ff1633c05c0"
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
@@ -748,7 +748,7 @@
   },
   {
    "path": "src/game/bankView.ts",
-   "sha256": "e502e9ca7193ed514dfd7f624c83f6ec7033332c012db97ce985dec8e752a165"
+   "sha256": "30eeafc3afc2cd6a1569b24f794e1289dd9bb4fab6660f3b50c54c35e74c7fa2"
   },
   {
    "path": "src/game/bourseView.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5ddd6d5b3fa79f1bfd9a7d93a4ce38e8ba44145c5c56545045db30a94d97a462"
+   "sha256": "6d8b56adf406d2c3c2f863f657c213ef797d9faf5bb1b8a83e1857e794a919d0"
   },
   {
    "path": "src/game/visas.ts",

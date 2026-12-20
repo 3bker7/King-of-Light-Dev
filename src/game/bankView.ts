@@ -23,6 +23,7 @@ import {
   ISTISNA_SELF_CONTRIBUTION_PERCENT,
   ISTISNA_TERM_MONTHS,
 } from './constants';
+import { formatGoldAmountAr } from './silver';
 import type { GameState } from './types';
 
 // ── V3.332 bank request/source/repayment honesty ───────────────────
@@ -113,13 +114,11 @@ export function bankRequestSourceRepaymentView(
     (sum, c) => sum + getBankCubeAskPrice(state.cubes, c, state.totalMonths, state.prices),
     0
   );
-  const bankNetWorth = Math.floor(
-    computePeoplesBankNetWorth(
-      state.peoplesBank,
-      state.cubes,
-      state.prices,
-      state.totalMonths
-    )
+  const bankNetWorth = computePeoplesBankNetWorth(
+    state.peoplesBank,
+    state.cubes,
+    state.prices,
+    state.totalMonths
   );
   const istStatusAr =
     ist.status === 'none'
@@ -171,7 +170,7 @@ export function bankRequestSourceRepaymentView(
     'تمويل بناء بس، مش نقد',
     `تدفع ${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪ من مالك الأول`,
     `فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يرهن أصل`,
-    `ثروة بنك الشعب ${bankNetWorth} ذهب`,
+    `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)}`,
     'بيتداول شهريًا من نفسه',
     'انت ما بتأمرش صفقاته',
     'يشتري الرخيص ويبيع الغالي',
