@@ -20,6 +20,7 @@
 import { BASE_BUY_PRICES, THEMES } from './constants';
 import { computeUpkeepDue } from './classes';
 import { derivedBuildCost } from './pricing';
+import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts } from './workerCounts';
 import type {
@@ -326,10 +327,13 @@ const RESOURCE_AR: Record<string, string> = {
   stone: 'حجر', copper: 'نحاس', clothes: 'ملابس', shoes: 'أحذية',
 };
 
-/** Exact gold figure, no rounding theatre: 0.5 stays 0.5, 12 stays 12. */
+/**
+ * Exact amount in its real denomination: a fractional gold figure
+ * is gold+silver («11 ذهب و25 فضة»), never bare decimal gold
+ * («11.25 ذهب») — the same face every other card uses.
+ */
 function fmtGold(n: number): string {
-  const v = Math.round(n * 100) / 100;
-  return Number.isInteger(v) ? String(v) : String(v);
+  return formatGoldAmountAr(n);
 }
 
 export function deriveBuildingAlerts(input: {
@@ -424,22 +428,22 @@ export function deriveBuildingAlerts(input: {
           cubeId: cube.id, slot: 0, themeId: cube.themeId ?? cube.secondThemeId,
           kind: 'degraded', upkeepPayer: 'private_owner',
           titleAr: `${names} متوقف عن العمل`,
-          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب مع دفع الشهر الجاي ${fmtGold(due)} ذهب،\nودي صيانة صاحب المشروع الخاص ${owner?.name ?? 'المواطن'} من ماله\nهو (معاه ${fmtGold(ownerFunds)} ذهب دلوقتي)،\nمش من خزينة المملكة ولا قصر الشعب،\nفهي خارج الخدمة حتى تُدفع.`,
+          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب مع دفع الشهر الجاي ${fmtGold(due)}،\nودي صيانة صاحب المشروع الخاص ${owner?.name ?? 'المواطن'} من ماله\nهو (معاه ${fmtGold(ownerFunds)} دلوقتي)،\nمش من خزينة المملكة ولا قصر الشعب،\nفهي خارج الخدمة حتى تُدفع.`,
           remedyAr: shortfall > 0
-            ? `صاحب المشروع ناقصه ${fmtGold(shortfall)} ذهب على الأقل على صيانة\nالشهر الجاية؛ الدفع من ماله مع دفع الشهر،\nوأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.`
+            ? `صاحب المشروع ناقصه ${fmtGold(shortfall)} على الأقل على صيانة\nالشهر الجاية؛ الدفع من ماله مع دفع الشهر،\nوأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.`
             : 'مال صاحب المشروع يكفي صيانة القطعة دلوقتي،\nوبتتدفع من ماله في الشهر الجاية لو فضل يكفي؛\nأزرار الطريق بتفتح أماكن بس ومش بتدفع عنه.',
         });
       } else {
         // V3.845: treasury/palace/total each own visual line —
         // joined they reached 19 words (احمد law 2026-12-17).
         const fundsAr = treasuryValue !== null
-          ? `\nخزينتك ${fmtGold(treasuryValue)} ذهب.${palaceValue !== null ? `\nقصر الشعب ${fmtGold(palaceValue)} ذهب.` : ''}\nصيانة المملكة كلها في الدفعة دي\n${fmtGold(crownUpkeepTotal)} ذهب بعدد النهاردة.`
+          ? `\nخزينتك ${fmtGold(treasuryValue)}.${palaceValue !== null ? `\nقصر الشعب ${fmtGold(palaceValue)}.` : ''}\nصيانة المملكة كلها في الدفعة دي\n${fmtGold(crownUpkeepTotal)} بعدد النهاردة.`
           : '';
         alerts.push({
           cubeId: cube.id, slot: 0, themeId: cube.themeId ?? cube.secondThemeId,
           kind: 'degraded', upkeepPayer: 'crown',
           titleAr: `${names} متوقف عن العمل`,
-          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب مع دفع الشهر الجاي ${fmtGold(due)} ذهب.${fundsAr}\nفهي خارج الخدمة حتى تُدفع.`,
+          detailAr: `${namesAr}\nصيانة القطعة غير مدفوعة.\nالمطلوب مع دفع الشهر الجاي ${fmtGold(due)}.${fundsAr}\nفهي خارج الخدمة حتى تُدفع.`,
           remedyAr: 'الصيانة بتتدفع شهريًا من الخزينة وقصر الشعب بترتيب\nالدفع، مش فورًا من الزر؛\nرصيد النهاردة مش ضمان لأن الأجور واللي عليك والأعداد ممكن\nتتحرك قبل الدفع.',
         });
       }
@@ -550,7 +554,7 @@ export function deriveBuildingAlerts(input: {
         // V3.866: bill parts, owner funds, shortfall and retries
         // each own visual line — joined they reached 13 words
         // (احمد law 2026-12-17).
-        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)} ذهب\nبناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)}${ownerFunds !== null ?`\nومعاه ${fmtGold(ownerFunds)} ذهب${ownerFunds < totalGold ? `\nينقصه ${fmtGold(totalGold - ownerFunds)} ذهب` : ''}` : ''}\nمحاولات البناء الفاشلة المسجلة ${retries}.`,
+        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ\nبعد — فاتورته دلوقتي ${fmtGold(totalGold)}\nبناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)}${ownerFunds !== null ?`\nومعاه ${fmtGold(ownerFunds)}${ownerFunds < totalGold ? `\nينقصه ${fmtGold(totalGold - ownerFunds)}` : ''}` : ''}\nمحاولات البناء الفاشلة المسجلة ${retries}.`,
         remedyAr: 'بيتبني تلقائيًا في المحاولة الشهرية لو الأرض صالحة وصاحبه\nيقدر على الفاتورة كلها؛ أزرار الطريق بتفتح أماكن بس\nومش بتدفع عنه، وتكرار الفشل بيرجع الأرض للتاج.',
       });
     }

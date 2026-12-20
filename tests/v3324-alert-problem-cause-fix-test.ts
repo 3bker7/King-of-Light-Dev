@@ -92,8 +92,8 @@ const crown = deriveBuildingAlerts({
   prices: state.prices, population: state.population,
   totalMonths: 24, warehouse,
 }).find((a) => a.kind === 'degraded')!;
-ok(crown.upkeepPayer === 'crown' && crown.detailAr.includes('خزينتك 1.5 ذهب') &&
-  crown.detailAr.includes('قصر الشعب 2.25 ذهب') &&
+ok(crown.upkeepPayer === 'crown' && crown.detailAr.includes('خزينتك 1 ذهب و50 فضة') &&
+  crown.detailAr.includes('قصر الشعب 2 ذهب و25 فضة') &&
   crown.detailAr.includes('صيانة المملكة كلها') &&
   crown.remedyAr.includes('مش ضمان'),
   'crown degraded shows treasury+palace value, total upkeep and no guarantee', crown);
@@ -119,9 +119,9 @@ const waiting = deriveBuildingAlerts({
   gold: 0, prices: state.prices, population: state.population,
   totalMonths: 24, warehouse: state.warehouse,
 }).find((a) => a.kind === 'project_waiting')!;
-ok(waiting.detailAr.includes('فاتورته دلوقتي 70.5 ذهب') &&
-  waiting.detailAr.includes('معاه 70.25 ذهب') &&
-  waiting.detailAr.includes('ينقصه 0.25 ذهب') &&
+ok(waiting.detailAr.includes('فاتورته دلوقتي 70 ذهب و50 فضة') &&
+  waiting.detailAr.includes('معاه 70 ذهب و25 فضة') &&
+  waiting.detailAr.includes('ينقصه 25 فضة') &&
   waiting.detailAr.includes('المسجلة 2'),
   'waiting project prices build+materials against wealth+wage silver with retries',
   waiting);

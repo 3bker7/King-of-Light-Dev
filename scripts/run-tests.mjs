@@ -630,6 +630,7 @@ export const CURATED = [
   'tests/v31487-buyback-shortfall-silver-test.ts',
   'tests/v31488-repay-shortfall-silver-test.ts',
   'tests/v31489-land-shortfall-silver-test.ts',
+  'tests/v31490-alert-gold-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

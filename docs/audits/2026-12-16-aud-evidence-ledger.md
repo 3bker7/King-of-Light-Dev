@@ -5683,3 +5683,16 @@ pin updated to the silver wording); build green boot stamp
 V3.1489; manifest 426 files digest da401ca4, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1490 alert gold silver denomination: building-alert faces
+printed bare decimal gold («خزينتك 11.25 ذهب», «معاه 10.25
+ذهب», project bill «60.35 ذهب») because treasury/palace/owner
+values include their silver purse and the waiting-project bill
+adds material silver/100. Alert amounts now use the silver
+denomination («11 ذهب و25 فضة»); no logic/number change. Guard
+v31490 9 FAIL before (incl. version/list), 13/13 after incl.
+60 ticks; v31489/v3292/honest-text/advisor-daily green, v3324
+pins updated to the silver wording; build green boot stamp
+V3.1490; manifest 426 files, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
