@@ -5429,3 +5429,15 @@ advisor-daily green (12/12 files); build green boot stamp
 V3.1469; manifest 426 files digest d6325fe4, candidate
 rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1470 promo message lines: promo-code failure reasons carry
+real line breaks (each line under 12 words) but the shared-world
+overlay rendered the promo message in a plain p, collapsing
+breaks into one long block on the player's face. Promo message
+now renders whitespace-pre-line, like market/embassy errors.
+Guard v31470 1 defect FAIL before (plus version/list), 14/14
+after incl. 60 ticks; v31469/v31468/v31467/honest-text/
+advisor-daily green (6/6 files); build green boot stamp
+V3.1470; manifest 426 files digest 866fd2f4, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

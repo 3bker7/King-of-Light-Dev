@@ -1,6 +1,6 @@
 {
- "version": "V3.1469",
- "digest": "d6325fe42f9d3fd9cb864f0c1e8dcc0806d4ec4541c7e16ef03b36d9e8fb0354",
+ "version": "V3.1470",
+ "digest": "866fd2f4d9b2f78419866138e237a570ba1cbf3719afdfb6ffc573e58e504fef",
  "files": [
   {
    "path": "index.html",
@@ -620,7 +620,7 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "5e3bc8c21664f40cf7bcbce15bcd8bcda4bfcf631285c9a4ec2a243e0db388fa"
+   "sha256": "cb93b7eda02d0215cc271422b0fab05ec38c84fc9e791fcde51509520bb487dd"
   },
   {
    "path": "src/components/SharesPanel.tsx",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d805130180dd90e91ddc9f53dcb9551bb2aee13f294fbdf86a0fe9be6e02272a"
+   "sha256": "e105fa2cfbb93ba3def6e7a138d3a652709318206d43d32fdb000db73e012364"
   },
   {
    "path": "src/game/visas.ts",
