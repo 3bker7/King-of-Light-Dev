@@ -31,7 +31,7 @@ import {
   VALVE_CONSTRUCTION_MONTHLY_CAP,
 } from './constants';
 import { transferGold, transferSilverExact } from './goldLedger';
-import { formatGoldAmountAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr } from './silver';
 import type {
   ConstructionIstisna,
   Cube,
@@ -737,10 +737,16 @@ export function executeActivateIstisna(state: GameState): {
   }
   if (state.peoplesBank.gold <= BANK_RESERVE_FLOOR) {
     const bankGold = Math.max(0, Math.floor(state.peoplesBank.gold));
+    const bankSilver = Math.min(
+      99,
+      Math.max(0, Math.floor(state.peoplesBank.silver ?? 0))
+    );
+    const neededSilver =
+      (BANK_RESERVE_FLOOR + 1) * 100 - (bankGold * 100 + bankSilver);
     return {
       state,
       success: false,
-      errorAr: `ذهب البنك ${bankGold}، الاحتياطي ${BANK_RESERVE_FLOOR} — ينقص ${BANK_RESERVE_FLOOR + 1 - bankGold}.`,
+      errorAr: `ذهب البنك ${formatSilverAr(bankGold * 100 + bankSilver)}،\nالاحتياطي ${BANK_RESERVE_FLOOR} ذهب — ينقص ${formatSilverAr(neededSilver)}.`,
     };
   }
   return {

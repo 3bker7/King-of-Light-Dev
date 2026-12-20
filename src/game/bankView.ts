@@ -23,7 +23,7 @@ import {
   ISTISNA_SELF_CONTRIBUTION_PERCENT,
   ISTISNA_TERM_MONTHS,
 } from './constants';
-import { formatGoldAmountAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr } from './silver';
 import type { GameState } from './types';
 
 // ── V3.332 bank request/source/repayment honesty ───────────────────
@@ -222,15 +222,17 @@ export function bankLoanClampLinesAr(
 
 export function bankIstisnaBlockedLinesAr(
   bankGold: number,
-  reserveFloor: number
+  reserveFloor: number,
+  bankSilver = 0
 ): string[] {
   const gold = Math.max(0, Math.floor(bankGold));
-  const needed = reserveFloor + 1 - gold;
-  if (needed <= 0) return [];
+  const silver = Math.min(99, Math.max(0, Math.floor(bankSilver || 0)));
+  const neededSilver = (reserveFloor + 1) * 100 - (gold * 100 + silver);
+  if (neededSilver <= 0) return [];
   return [
-    `ذهب بنك الشعب ${gold} ذهب`,
+    `ذهب بنك الشعب ${formatSilverAr(gold * 100 + silver)}`,
     `احتياطي البنك ${reserveFloor} ذهب`,
-    `محتاج يزيد ${needed} ذهب على الأقل`,
+    `محتاج يزيد ${formatSilverAr(neededSilver)} على الأقل`,
     'عشان الاستصناع يتفعّل',
   ];
 }

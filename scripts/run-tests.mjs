@@ -659,6 +659,7 @@ export const CURATED = [
   'tests/v31516-investment-treasury-silver-test.ts',
   'tests/v31517-advisor-header-treasury-silver-test.ts',
   'tests/v31518-palace-badge-silver-test.ts',
+  'tests/v31519-istisna-blocked-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

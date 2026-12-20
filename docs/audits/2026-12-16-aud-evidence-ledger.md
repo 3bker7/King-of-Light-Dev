@@ -6053,3 +6053,15 @@ honest-text/advisor-daily green (11/11 files); build green boot
 stamp V3.1518; manifest 426 files digest bf2a38e1, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1519 istisna blocked silver: bank face blocked lines and
+activation refusal read whole bank gold only, so bank 1000 gold
++ 99 silver showed «ذهب بنك الشعب 1000 ذهب» and «محتاج يزيد
+1 ذهب» though exact shortfall is 1 silver. Both now name gold
+and silver via formatSilverAr, forged purse clamped under one
+gold, lines under 12 words. Guard v31519 4 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31518/
+honest-text/advisor-daily green (10/10 files); build green boot
+stamp V3.1519; manifest 426 files digest 28854ef8, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

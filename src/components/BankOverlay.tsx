@@ -668,7 +668,8 @@ export function BankOverlay({
                       <p className="text-xs font-bold text-[#8E2A1F] text-center">
                         {bankIstisnaBlockedLinesAr(
                           state.peoplesBank.gold,
-                          BANK_RESERVE_FLOOR
+                          BANK_RESERVE_FLOOR,
+                          state.peoplesBank.silver ?? 0
                         ).map((line, i) => (
                           <span key={i} className="block">{line}</span>
                         ))}
