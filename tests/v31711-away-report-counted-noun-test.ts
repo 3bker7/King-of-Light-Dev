@@ -1,4 +1,4 @@
-// V3.1711 — away-report panel printed one fixed counted form
+// V3.1712 — away-report panel printed one fixed counted form
 // for every estate/grave/injury/patient/newborn/marriage/
 // family/deal/event count («3 تركة», «3 قبر جديد»,
 // «5 إصابة جديدة», «4 مريض», «3 مولود», «3 زواج»,
@@ -34,10 +34,10 @@ const ok = (n: string, c: boolean, d = '') => {
 const words = (s: string) =>
   s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1711, GAME_VERSION);
+ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1712, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
-  runTests.includes("'tests/v31711-away-report-counted-noun-test.ts'"));
+  runTests.includes("'tests/v31712-away-report-counted-noun-test.ts'"));
 
 ok('estates 3 plural', estatesCountAr(3) === '3 تركات', estatesCountAr(3));
 ok('estates 2 dual', estatesCountAr(2) === '2 تركتان', estatesCountAr(2));
