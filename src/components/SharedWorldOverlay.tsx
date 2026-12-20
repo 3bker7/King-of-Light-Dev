@@ -476,7 +476,7 @@ export function SharedWorldOverlay({
               )}
             </button>
             {profileError && (
-              <p className="text-xs font-bold leading-relaxed text-[#A83629]">
+              <p className="text-xs font-bold leading-relaxed text-[#A83629] whitespace-pre-line">
                 {profileError}
               </p>
             )}

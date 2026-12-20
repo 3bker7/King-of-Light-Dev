@@ -5577,3 +5577,15 @@ v31095/v3778/v3819 failures identical on base V3.1479); build
 green boot stamp V3.1480; manifest 426 files digest 56381513,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1481 profile-error lines: profile-save failure messages
+carry real line breaks, each line under 12 words, but both
+identity forms (settings and shared world) rendered the error
+in a plain element, collapsing the breaks into one 12-word
+block on the player's face. Both faces now render the line
+breaks; no new text. Guard v31481 2 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31480/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1481; manifest 426 files digest f3f4d35e,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
