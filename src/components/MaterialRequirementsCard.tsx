@@ -238,7 +238,7 @@ export function MaterialRequirementsCard({
               ) : (
                 <>
                   <span className="block">{STRINGS.resources[picked]} — الناقص {missingQty}</span>
-                  <span className="block">سعر البورصة {entry?.unitBuySilver} فضة · مساحة {entry?.storageHeadroom}</span>
+                  <span className="block">سعر البورصة {formatSilverAr(entry?.unitBuySilver ?? 0)} · مساحة {entry?.storageHeadroom}</span>
                 </>
               )}
             </div>

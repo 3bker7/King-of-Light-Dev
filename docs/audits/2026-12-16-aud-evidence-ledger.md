@@ -6769,3 +6769,15 @@ incl. 60 ticks; v31576/v31556/honest-text/advisor-daily green
 (12/12 files); build green boot stamp V3.1577; manifest 426 files
 digest b0299e19, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1578 material unit price silver name: material-card picked-resource
+line named the bourse unit price as a raw silver count («سعر البورصة
+250.5 فضة») although open-bourse prices may pass one gold (sanity
+clamp base x20), hiding the gold part beside buy-cost lines that
+already name gold and silver (V3.1554). Unit price now names gold
+and silver through formatSilverAr; under-gold unchanged. Guard
+v31578 2 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31577/v31554/honest-text/advisor-daily green (12/12
+files); build green boot stamp V3.1578; manifest 426 files digest
+c4e15422, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
