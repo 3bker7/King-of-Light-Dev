@@ -4464,3 +4464,8 @@ after incl. 60 ticks; honest-text 36/36, advisor-daily
 83/83, v31368, v31335 and v31396 green; build green boot
 stamp V3.1397; manifest regenerated, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+v31398 4 defect FAIL before (plus version/list), 18/18
+after incl. 60 ticks; honest-text, advisor-daily, v31396
+and v31397 green (12/12 files); build green boot stamp
+V3.1398; manifest regenerated, candidate rules 8d6a81fc
+excluded. No economy/Firebase/public. AUD 0/24.

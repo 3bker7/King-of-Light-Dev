@@ -389,6 +389,19 @@ export function satisfactionReasons(
       !c.degraded &&
       (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
   );
+  // V3.1398: a maintenance-stopped mosque grants none of its
+  // +30 (degraded is not standing) — the advisor opens it first
+  // instead of replacing it (V3.1308), so this reason names it
+  // the same way while daily life is short. A standing mosque
+  // beside it already grants the bonus and silences it.
+  const stoppedMosque = !standingMosque && needs.entertainment < 100
+    ? cubes.find(
+        (c) =>
+          c.owner === 'player' &&
+          c.degraded &&
+          (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
+      )
+    : undefined;
   // V3.277: route daily life to a standing venue; a stopped one is
   // named stopped with repair advice, and with none standing the
   // fix builds — a visit to a degraded building solves nothing.
@@ -472,7 +485,9 @@ export function satisfactionReasons(
       (standingMosque
         ? `\nمنها +${ENTERTAINMENT_MOSQUE_BONUS} لوجود مسجد قائم، مش لعدد حضور الصلاة.`
         : ''),
-    adviceAr: showIdleVenue && idleVenue
+    adviceAr: stoppedMosque
+      ? 'فيه مسجد واقف صيانة — ادفعها عشان يرجع يخدم الناس.'
+      : showIdleVenue && idleVenue
       ? idleVenue.degraded
         ? `فيه ${idleVenue.nameAr} واقف صيانة — ادفعها عشان يشتغل.`
         : `فيه ${idleVenue.nameAr} بلا طاقم — افتحه وشوف مين يشتغل.`
@@ -483,8 +498,10 @@ export function satisfactionReasons(
         : !venue.operating && venue.stopped
           ? 'مكان الحياة اليومية موجود بس واقف ومش شغال —\nصلّحه وشغّل عماله، أو ابنِ مقهى جديد.'
           : 'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
-    fix: showIdleVenue && idleVenue
-      ? { kind: 'cube', cubeId: idleVenue.cubeId }
+    fix: stoppedMosque
+      ? { kind: 'cube', cubeId: stoppedMosque.id }
+      : showIdleVenue && idleVenue
+        ? { kind: 'cube', cubeId: idleVenue.cubeId }
       : emptyVenue
         ? { kind: 'cube', cubeId: emptyVenue.cubeId }
         : venue.operating
