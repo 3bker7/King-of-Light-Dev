@@ -2610,9 +2610,11 @@ export function computeAdvisorBriefing(
         lines.push({
           severity: 'medium',
           textAr:
+            // V3.1514: treasury named with its silver wallet, like
+            // sibling lines — whole gold alone hid 99 silver.
             istisna.status === 'ready'
-              ? `خزينتك ${input.gold}؛ استصناع حتى ${capacity} ذهب بربح ${marginPct}٪.`
-              : `خزينتك ${input.gold}؛ فعّل استصناعًا حتى ${capacity} ذهب بربح ${marginPct}٪.`,
+              ? `خزينتك ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)}؛\nاستصناع حتى ${capacity} ذهب بربح ${marginPct}٪.`
+              : `خزينتك ${formatGoldAmountAr(input.gold + (input.treasurySilver ?? 0) / 100)}؛\nفعّل استصناعًا حتى ${capacity} ذهب بربح ${marginPct}٪.`,
           action: { type: 'open_bank' },
         });
       }

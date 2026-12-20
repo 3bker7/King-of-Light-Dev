@@ -5996,3 +5996,14 @@ green (12/12 files); v31059 failure identical to V3.1512
 base; build green boot stamp V3.1513; manifest 426 files
 digest 002727ec, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1514 advisor istisna treasury silver: istisna briefing line
+printed whole treasury gold only, hiding treasury silver wallet
+(99 silver), while input already carried treasurySilver and
+sibling lines name gold and silver. Line now names both, split
+under 12 words. Guard v31514 2 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31513/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1514; manifest 426 files digest 886608f9,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
