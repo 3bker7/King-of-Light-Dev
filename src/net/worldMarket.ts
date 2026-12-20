@@ -114,12 +114,12 @@ export function marketListingBuyLimitLineAr(
   const treasury = Math.max(0, Math.round((treasurySilver || 0) * 2) / 2);
   const one = Math.max(0, Math.floor(onePaysSilver) || 0);
   if (one <= 0) return null;
-  const shortfall = (need: number) => {
-    const missing = Math.round((need - treasury) * 2) / 2;
-    return Number.isInteger(missing) ? String(missing) : missing.toFixed(1);
-  };
+  // V3.1582: name the shortfall in gold and silver — a jewelry
+  // unit can miss by 2200 silver, and the raw count hid the gold.
+  const shortfall = (need: number) =>
+    formatSilverAr(Math.round((need - treasury) * 2) / 2);
   if (treasury < one) {
-    return `ناقصك ${shortfall(one)} فضة عشان تشتري وحدة واحدة`;
+    return `ناقصك ${shortfall(one)} عشان تشتري وحدة واحدة`;
   }
   if (tenPaysSilver === null) return null;
   const ten = Math.max(0, Math.floor(tenPaysSilver) || 0);
@@ -128,7 +128,7 @@ export function marketListingBuyLimitLineAr(
   if (affordable < 10) {
     return `خزينتك تكفي ${affordable} وحدة بس دلوقتي`;
   }
-  return `ناقصك ${shortfall(ten)} فضة عشان تشتري العشرة`;
+  return `ناقصك ${shortfall(ten)} عشان تشتري العشرة`;
 }
 
 export interface CitizenListingCandidate {

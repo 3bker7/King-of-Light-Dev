@@ -6817,3 +6817,17 @@ advisor-daily green (11/11 files); build green boot stamp
 V3.1581; manifest 426 files digest 66853924, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1582 market buy shortfall silver name: player-market buy-limit
+shortfall lines named the missing amount as a raw silver count
+(«ناقصك 2200 فضة» for a jewelry unit at base 220 x10) although
+it passes one gold many times over, hiding the gold part, while
+listing prices and price bounds already name gold and silver.
+One-unit and ten shortfalls now name gold and silver through
+formatSilverAr, half-silver purse preserved; under-gold
+unchanged. Guard v31582 5 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31581/v31477/v31547/v31573/
+honest-text/advisor-daily green (7/7 files); build green boot
+stamp V3.1582; manifest 426 files digest e4b6b8a4, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
