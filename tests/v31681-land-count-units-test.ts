@@ -39,7 +39,7 @@ const villageText = villageView.linesAr.join('\n');
 ok('village reputation threshold names scale',
   villageText.includes('سمعتك 55 من 100 أو أكتر'), villageText);
 ok('village progress names days',
-  villageText.includes('تقدمها دلوقتي 0 يوم من 2 يومين'), villageText);
+  villageText.includes('تقدمها دلوقتي 0 يوم من يومين'), villageText);
 ok('village current reputation names scale',
   villageText.includes(`وسمعتك ${Math.floor(fresh.reputation)} من 100`), villageText);
 

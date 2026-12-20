@@ -24,7 +24,7 @@ ok('guard in curated list',
 
 const e = STRINGS.entry;
 ok('away days plural', e.awayDays(3).includes('عن 3 أيام'), e.awayDays(3));
-ok('away days dual oblique', e.awayDays(2).includes('عن 2 يومين'), e.awayDays(2));
+ok('away days dual oblique', e.awayDays(2).includes('عن يومين'), e.awayDays(2));
 ok('away days many', e.awayDays(11).includes('عن 11 يوم'), e.awayDays(11));
 ok('away births plural', e.awayBirths(3).includes('3 مواليد جدد'), e.awayBirths(3));
 ok('away births dual', e.awayBirths(2).includes('2 مولودان جديدان'), e.awayBirths(2));
@@ -41,7 +41,7 @@ ok('distance steps dual',
   STRINGS.inspector.distancePriceNote(2).includes('2 خطوتان'),
   STRINGS.inspector.distancePriceNote(2));
 const prog = STRINGS.inspector.villageProgress(1, 2);
-ok('village progress dual oblique', prog.includes('1 / 2 يومين'), prog);
+ok('village progress dual oblique', prog.includes('1 / يومين'), prog);
 
 const vol = STRINGS.bourse.volumeLine(3, 2);
 ok('volume units', vol.includes('شراء 3 وحدات') && vol.includes('بيع 2 وحدتين'), vol);

@@ -85,9 +85,9 @@ const villageCube = village.cubes.find((c) => c.isVillage)!;
 const villageText = landOwnershipPricePurchaseView(village, villageCube.id)
   .linesAr.join('\n');
 ok('village duration genitive dual',
-  villageText.includes('لمدة 2 يومين'), villageText);
+  villageText.includes('لمدة يومين'), villageText);
 ok('village progress genitive dual',
-  villageText.includes('تقدمها دلوقتي 0 يوم من 2 يومين'), villageText);
+  villageText.includes('تقدمها دلوقتي 0 يوم من يومين'), villageText);
 
 const land = readFileSync('src/game/landView.ts', 'utf8');
 ok('no fixed counted forms left in land face',

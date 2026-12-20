@@ -30,7 +30,7 @@ ok('guard in curated list',
 
 // Duration (accusative): shield line.
 for (const [n, want] of [
-  [1, '1 شهرًا'], [2, '2 شهرين'], [3, '3 أشهر'], [11, '11 شهرًا'],
+  [1, '1 شهرًا'], [2, 'شهرين'], [3, '3 أشهر'], [11, '11 شهرًا'],
 ] as Array<[number, string]>) {
   ok(`duration wording ${want}`, monthsObjectCountAr(n) === want,
     monthsObjectCountAr(n));
@@ -45,7 +45,7 @@ for (const [n, want] of [
 }
 // After من: dual genitive.
 for (const [n, want] of [
-  [2, '2 شهرين'], [3, '3 أشهر'], [2.5, '2.5 شهر'],
+  [2, 'شهرين'], [3, '3 أشهر'], [2.5, '2.5 شهر'],
 ] as Array<[number, string]>) {
   ok(`since wording ${want}`, sinceMonthsOrFractionCountAr(n) === want,
     sinceMonthsOrFractionCountAr(n));

@@ -578,7 +578,7 @@ export const SINCE_HOUR_COUNT_FORMS_AR: CountNounFormsAr = {
 
 /** «منذ 5 ساعات» / «منذ ساعتين» — hour count after منذ. */
 export const sinceHoursCountAr = (n: number): string =>
-  `${n} ${countedNounAr(n, SINCE_HOUR_COUNT_FORMS_AR)}`;
+  n === 2 ? 'ساعتين' : `${n} ${countedNounAr(n, SINCE_HOUR_COUNT_FORMS_AR)}`;
 
 export const SINCE_DAY_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم',
@@ -586,7 +586,7 @@ export const SINCE_DAY_COUNT_FORMS_AR: CountNounFormsAr = {
 
 /** «منذ 4 أيام» / «منذ يومين» — day count after منذ. */
 export const sinceDaysCountAr = (n: number): string =>
-  `${n} ${countedNounAr(n, SINCE_DAY_COUNT_FORMS_AR)}`;
+  n === 2 ? 'يومين' : `${n} ${countedNounAr(n, SINCE_DAY_COUNT_FORMS_AR)}`;
 
 export const SINCE_MONTH_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'شهر', two: 'شهرين', few: 'أشهر', many: 'شهر',
@@ -594,7 +594,7 @@ export const SINCE_MONTH_COUNT_FORMS_AR: CountNounFormsAr = {
 
 /** «منذ 3 أشهر» / «منذ شهرين» — month count after منذ. */
 export const sinceMonthsCountAr = (n: number): string =>
-  `${n} ${countedNounAr(n, SINCE_MONTH_COUNT_FORMS_AR)}`;
+  n === 2 ? 'شهرين' : `${n} ${countedNounAr(n, SINCE_MONTH_COUNT_FORMS_AR)}`;
 
 export const ADULT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'بالغ', two: 'بالغان', few: 'بالغين', many: 'بالغًا',
@@ -874,7 +874,7 @@ export const SINCE_MINUTE_COUNT_FORMS_AR: CountNounFormsAr = {
 
 /** «منذ 5 دقائق» / «منذ دقيقتين» — minute count after منذ/قبل/بعد. */
 export const sinceMinutesCountAr = (n: number): string =>
-  `${n} ${countedNounAr(n, SINCE_MINUTE_COUNT_FORMS_AR)}`;
+  n === 2 ? 'دقيقتين' : `${n} ${countedNounAr(n, SINCE_MINUTE_COUNT_FORMS_AR)}`;
 
 export const SECOND_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'ثانية', two: 'ثانيتان', few: 'ثوانٍ', many: 'ثانية',
@@ -1014,14 +1014,14 @@ export const MONTH_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'شهرًا', two: 'شهرين', few: 'أشهر', many: 'شهرًا',
 };
 
-/** «3 أشهر» / «2 شهرين» — month duration amount. */
+/** «3 أشهر» / «شهرين» — month duration amount. */
 export const monthsObjectCountAr = (n: number): string =>
-  `${n} ${countedNounAr(n, MONTH_OBJECT_COUNT_FORMS_AR)}`;
+  n === 2 ? 'شهرين' : `${n} ${countedNounAr(n, MONTH_OBJECT_COUNT_FORMS_AR)}`;
 
 /** «3 أشهر» / «0.5 شهر» — month count, fraction singular. */
 export const monthsOrFractionCountAr = (n: number): string =>
   Number.isInteger(n) ? monthsCountAr(n) : `${n} شهر`;
 
-/** «من 3 أشهر» / «من 2 شهرين» — month count after من. */
+/** «من 3 أشهر» / «من شهرين» — month count after من. */
 export const sinceMonthsOrFractionCountAr = (n: number): string =>
   Number.isInteger(n) ? sinceMonthsCountAr(n) : `${n} شهر`;

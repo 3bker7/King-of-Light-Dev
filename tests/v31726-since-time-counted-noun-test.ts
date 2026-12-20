@@ -30,13 +30,13 @@ ok('guard in curated list',
   runTests.includes("'tests/v31726-since-time-counted-noun-test.ts'"));
 
 ok('since hours 1/2/5/11',
-  sinceHoursCountAr(1) === '1 ساعة' && sinceHoursCountAr(2) === '2 ساعتين'
+  sinceHoursCountAr(1) === '1 ساعة' && sinceHoursCountAr(2) === 'ساعتين'
   && sinceHoursCountAr(5) === '5 ساعات' && sinceHoursCountAr(11) === '11 ساعة');
 ok('since days 1/2/4/11',
-  sinceDaysCountAr(1) === '1 يوم' && sinceDaysCountAr(2) === '2 يومين'
+  sinceDaysCountAr(1) === '1 يوم' && sinceDaysCountAr(2) === 'يومين'
   && sinceDaysCountAr(4) === '4 أيام' && sinceDaysCountAr(11) === '11 يوم');
 ok('since months 1/2/3/11',
-  sinceMonthsCountAr(1) === '1 شهر' && sinceMonthsCountAr(2) === '2 شهرين'
+  sinceMonthsCountAr(1) === '1 شهر' && sinceMonthsCountAr(2) === 'شهرين'
   && sinceMonthsCountAr(3) === '3 أشهر' && sinceMonthsCountAr(11) === '11 شهر');
 ok('adults 1/2/3/11',
   adultsCountAr(1) === '1 بالغ' && adultsCountAr(2) === '2 بالغان'
@@ -45,10 +45,10 @@ ok('adults 1/2/3/11',
 const now = Date.UTC(2026, 11, 20, 12);
 const H = 3_600_000, D = 24 * H;
 const label = (ageMs: number) => presenceStatusAr(now - ageMs, now).labelAr;
-ok('presence 2h dual', label(2 * H).includes('منذ 2 ساعتين'), label(2 * H));
+ok('presence 2h dual', label(2 * H).includes('منذ ساعتين'), label(2 * H));
 ok('presence 5h plural', label(5 * H).includes('منذ 5 ساعات'), label(5 * H));
 ok('presence 11h singular', label(11 * H).includes('منذ 11 ساعة'), label(11 * H));
-ok('presence 2d dual', label(2 * D).includes('منذ 2 يومين'), label(2 * D));
+ok('presence 2d dual', label(2 * D).includes('منذ يومين'), label(2 * D));
 ok('presence 4d plural', label(4 * D).includes('منذ 4 أيام'), label(4 * D));
 ok('presence 11d singular', label(11 * D).includes('منذ 11 يوم'), label(11 * D));
 ok('presence lines under 12 words',

@@ -35,13 +35,13 @@ const view = (wear: number) => citizenClothingView(citizen({
 ok('one month singular', view(75).outfitAr.includes('يهتري بعد 1 شهر'),
   view(75).outfitAr);
 ok('two months genitive dual outfit',
-  view(50).outfitAr.includes('يهتري بعد 2 شهرين'), view(50).outfitAr);
+  view(50).outfitAr.includes('يهتري بعد شهرين'), view(50).outfitAr);
 ok('three months plural outfit',
   view(25).outfitAr.includes('يهتري بعد 3 أشهر'), view(25).outfitAr);
 ok('four months plural outfit',
   view(0).outfitAr.includes('يهتري بعد 4 أشهر'), view(0).outfitAr);
 ok('two months genitive dual shoes',
-  view(50).shoesAr.includes('يهتري بعد 2 شهرين لبس'), view(50).shoesAr);
+  view(50).shoesAr.includes('يهتري بعد شهرين لبس'), view(50).shoesAr);
 ok('three months plural shoes',
   view(25).shoesAr.includes('يهتري بعد 3 أشهر لبس'), view(25).shoesAr);
 ok('lines under 12 words',

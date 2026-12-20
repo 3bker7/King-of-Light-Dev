@@ -9467,3 +9467,17 @@ One-minute simulation sound (109,348 ticks, gold 1962,
 population 16). Build green boot stamp V3.1764; manifest
 427 files digest 1a62eefd, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1765 since dual counted noun: «منذ» time faces printed
+the numeral before the genitive dual («منذ 2 دقيقتين»,
+«منذ 2 ساعتين», «منذ 2 يومين», «منذ 2 شهرين»); now the
+dual alone («دقيقتين», «ساعتين», «يومين», «شهرين») in
+sinceMinutes/Hours/Days/MonthsCountAr and month duration.
+Guard v31765 fail-before (8 defect fails + version/list)
+then green 14/14 incl. 60 ticks; v31764, v31726, v31743,
+v31762, v31681, v31733, v31748, v31751 (pins updated),
+honest-text, advisor-daily green (19/19 files). One-minute
+simulation sound (91,362 ticks, gold 1578, population 16).
+Build green boot stamp V3.1765; manifest 427 files digest
+17b1d9bf, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

@@ -50,7 +50,7 @@ if (hoursCountAr && minutesCountAr && secondsCountAr && sinceMinutesCountAr) {
     && secondsCountAr(11) === '11 ثانية',
     [1, 2, 3, 210, 11].map(secondsCountAr).join(' / '));
   ok('since-minute genitive dual',
-    sinceMinutesCountAr(2) === '2 دقيقتين'
+    sinceMinutesCountAr(2) === 'دقيقتين'
     && sinceMinutesCountAr(5) === '5 دقائق'
     && sinceMinutesCountAr(11) === '11 دقيقة',
     [2, 5, 11].map(sinceMinutesCountAr).join(' / '));
