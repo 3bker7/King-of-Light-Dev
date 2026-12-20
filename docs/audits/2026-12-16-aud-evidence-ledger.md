@@ -5942,3 +5942,17 @@ incl. 60 ticks; v31508/v31503/advisor-daily/honest-text green;
 build green boot stamp V3.1509; manifest 426 files, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1510 justice arrears silver: advisor justice stop read
+whole-gold arrears only, so silver-only arrears (99 silver)
+never stopped, mixed arrears hid their silver, and the line
+routed silver-only arrears away from the bank. Justice signals
+now carry the silver remainder, reason names the exact pool
+under 12 words, advisor passes salarySystem silver and routes
+the exact pool to bank. Guard v31510 6 defect FAIL before
+(plus version/list), 11/11 after incl. 60 ticks;
+v31509/honest-text/advisor-daily green; v3122 14/16 and v3818
+version pin identical to V3.1509 base; build green boot stamp
+V3.1510; manifest 426 files digest 1eba8682, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

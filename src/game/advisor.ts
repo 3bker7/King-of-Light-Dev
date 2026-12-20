@@ -2527,13 +2527,13 @@ export function computeAdvisorBriefing(
         : { type: 'arm_theme', themeId: 'shop' };
     }
     lines.push({ severity: audit.singlePointOfFailure ? 'high' : 'info', textAr: describeDependenceAr(audit), action: dependenceAction });
-    const justice = judgeJusticeStop({ arrearsGold: input.arrears, seatCaptureShare: seatCaptureShare(input.cubes), informationCaptureShare: 0, classImpoverished: false });
+    const justice = judgeJusticeStop({ arrearsGold: input.arrears, arrearsSilver: input.arrearsSilver, seatCaptureShare: seatCaptureShare(input.cubes), informationCaptureShare: 0, classImpoverished: false });
     if (justice.stop) {
       // V3.1383: high line, never buttonless — arrears open the
       // bank (same place as the arrears line, V3.1379); seat
       // capture alone focuses the capturing owner's own cube.
       let action: AdvisorAction = { type: 'open_bank' };
-      if (input.arrears <= 0) {
+      if (arrearsPoolSilver(input.arrears, input.arrearsSilver) <= 0) {
         const slots = new Map<number, number>();
         for (const c of input.cubes) {
           if (c.privateOwnerId == null || c.degraded) continue;

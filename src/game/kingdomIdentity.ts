@@ -13,6 +13,7 @@
  * averaging never hides a crossing (R-048/049/074).
  */
 import type { EconomicPathKind } from './pathMemory';
+import { formatSilverAr } from './silver';
 
 export interface CentralProblem {
   path: EconomicPathKind;
@@ -145,6 +146,8 @@ export function judgeSimilarityFamilies(
 
 export interface JusticeSignals {
   arrearsGold: number;
+  /** V3.1510: silver remainder (0-99) of the exact arrears pool. */
+  arrearsSilver?: number;
   /** 0..1 share of productive seats captured by one owner. */
   seatCaptureShare: number;
   /** 0..1 share of market information controlled by one owner. */
@@ -161,7 +164,14 @@ export interface JusticeVerdict {
 /** R-088/089: justice stop is independent of similarity. */
 export function judgeJusticeStop(s: JusticeSignals): JusticeVerdict {
   const reasonsAr: string[] = [];
-  if (s.arrearsGold > 0) reasonsAr.push('متأخرات أجور مجمعة قائمة');
+  // V3.1510: exact arrears pool — silver-only arrears stop too,
+  // and the reason names gold and silver.
+  const arrearsSilverTotal =
+    Math.max(0, Math.floor(s.arrearsGold)) * 100 +
+    Math.min(99, Math.max(0, Math.floor(s.arrearsSilver ?? 0)));
+  if (arrearsSilverTotal > 0) {
+    reasonsAr.push(`متأخرات أجور مجمعة ${formatSilverAr(arrearsSilverTotal)} قائمة`);
+  }
   if (s.seatCaptureShare > 0.5) reasonsAr.push('أسر مقاعد إنتاجية بيد مالك واحد');
   if (s.informationCaptureShare > 0.5) reasonsAr.push('احتكار معلومات السوق');
   if (s.classImpoverished) reasonsAr.push('طبقة محفوظة فقيرة لحفظ الاختلاف');
