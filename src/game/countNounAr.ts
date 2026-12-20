@@ -985,3 +985,11 @@ export const pointsAfterBaCountAr = (n: number): string =>
 /** «+3 نقاط» / «-2 نقطتين» — signed point change amount. */
 export const pointsObjectCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, POINT_AFTER_BA_COUNT_FORMS_AR)}`;
+
+export const MOSQUE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مسجد', two: 'مسجدان', few: 'مساجد', many: 'مسجدًا',
+};
+
+/** «3 مساجد» / «11 مسجدًا» — mosque count. */
+export const mosquesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MOSQUE_COUNT_FORMS_AR)}`;

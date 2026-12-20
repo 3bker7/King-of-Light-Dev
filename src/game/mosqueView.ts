@@ -16,7 +16,13 @@ import {
   totalGameMinutes,
 } from './prayer';
 import type { GameState, PrayerKey, SlotIndex } from './types';
-import { citizensCountAr, minutesCountAr, sinceMinutesCountAr } from './countNounAr';
+import {
+  citizensCountAr,
+  minutesCountAr,
+  mosquesCountAr,
+  pointsObjectCountAr,
+  sinceMinutesCountAr,
+} from './countNounAr';
 
 // ── V3.335 mosque prayer/satisfaction/existence honesty ───────────
 // One view over the same state the mosque panel reads: today's
@@ -144,8 +150,8 @@ export function mosquePrayerSatisfactionExistenceView(
       : null;
 
   const linesAr: string[] = [
-    `مساجد المملكة: ${mosqueCubes} مسجدًا.`,
-    `قائم ${standingMosques} مسجدًا · واقف صيانة ${degradedMosques} مسجدًا.`,
+    `مساجد المملكة: ${mosquesCountAr(mosqueCubes)}.`,
+    `قائم ${mosquesCountAr(standingMosques)} · واقف صيانة ${mosquesCountAr(degradedMosques)}.`,
     degraded ? 'المسجد ده واقف صيانة.' : 'المسجد ده قائم.',
     ...(degraded
       ? ['لا نقاط وجود ولا مصلين.', 'لحد ما تتدفع الصيانة.']
@@ -155,15 +161,15 @@ export function mosquePrayerSatisfactionExistenceView(
     'بناء جديد يفتح من المستوى التاني.',
     ...(breakdown.mosque
       ? [
-          `مسجد قائم: +${ENTERTAINMENT_MOSQUE_BONUS} نقطة حياة يومية.`,
+          `مسجد قائم: +${pointsObjectCountAr(ENTERTAINMENT_MOSQUE_BONUS)} حياة يومية.`,
           'قبل وزنها في الرضا.',
-          `قيمتها الفعلية دلوقتي +${existenceMarginal} نقطة.`,
+          `قيمتها الفعلية دلوقتي +${pointsObjectCountAr(existenceMarginal)}.`,
           `مجموع الحياة اليومية ${breakdown.score} من 100.`,
         ]
       : [
           'مفيش مسجد قائم يمنح نقاطًا.',
           'مساهمة المسجد دلوقتي صفر.',
-          `مسجد قائم: +${ENTERTAINMENT_MOSQUE_BONUS} نقطة حياة يومية.`,
+          `مسجد قائم: +${pointsObjectCountAr(ENTERTAINMENT_MOSQUE_BONUS)} حياة يومية.`,
         ]),
     'النقاط للوجود، مش لعدد الحضور.',
     'ومش بتتكرر مع كل مسجد.',

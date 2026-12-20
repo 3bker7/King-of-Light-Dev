@@ -9389,3 +9389,16 @@ simulation sound (96,021 ticks, gold 1570, population 16).
 Build green boot stamp V3.1758; manifest 427 files
 digest cb0fd452, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1759 mosque counted nouns: mosque face printed a fixed
+counted noun («مساجد المملكة: 1 مسجدًا», «قائم 3 مسجدًا»,
+«قيمتها الفعلية دلوقتي +5 نقطة»); now mosquesCountAr/
+pointsObjectCountAr («1 مسجد», «2 مسجدان», «3 مساجد»,
+«+5 نقاط»). Guard v31759 fail-before (8 defect fails +
+version/list) then green incl. 60 ticks; v31758, v31671
+(pins updated), honest-text, advisor-daily green; v3335
+3 fails identical on V3.1758 base. One-minute simulation
+sound (95,751 ticks, gold 1574, population 16). Build
+green boot stamp V3.1759; manifest 427 files digest
+d0395bbd, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
