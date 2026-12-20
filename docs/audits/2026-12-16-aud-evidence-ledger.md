@@ -4273,3 +4273,15 @@ after incl. 60 ticks; honest-text, advisor-daily and v31381
 green; build green boot stamp V3.1382; manifest 424 files
 digest e9e74829, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1383 advisor justice action: the monthly justice-stop line
+was high severity with no action — arrears-driven it named
+unpaid wages buttonless while the arrears line opens the bank,
+and seat-capture-driven it never took the player to the
+capturing owner's place. Arrears now open the bank; capture
+alone focuses the top owner's own cube; a just kingdom stays
+quiet. Guard v31383 3 defect FAIL before (plus version/list),
+13/13 after incl. 60 ticks; honest-text, advisor-daily,
+v31379 and v31382 green; build green boot stamp V3.1383;
+manifest 424 files digest 9dedd145, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
