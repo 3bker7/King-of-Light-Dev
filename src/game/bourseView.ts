@@ -169,3 +169,22 @@ export function bourseBuyBatchLimitLineAr(
   if (affordableBuy > storageRoom) return null;
   return `ذهبك وفضتك يكفيان ${maxBuy} وحدة بس دلوقتي`;
 }
+
+// ── V3.1476 sell batch limit honesty ──────────────────────────────
+// Mirror of the buy side: when stock is only 1-9 units, -10 sits
+// disabled with no explanation: the no-sell line covers
+// maxSell<=0 and the palace line covers palaceMaxSell<maxSell,
+// but the stock-limited partial case said nothing. Name the real
+// stock count then; stay silent when -10 is reachable, when
+// nothing can sell (already explained), and when the palace fund
+// is the limiter (its line already speaks). A stock/palace tie
+// still speaks, because the palace line needs palaceMaxSell<maxSell.
+export function bourseSellBatchLimitLineAr(
+  maxSell: number,
+  palaceMaxSell: number
+): string | null {
+  const batch = Math.max(...TRADE_BATCH_QUANTITIES);
+  if (maxSell <= 0 || maxSell >= batch) return null;
+  if (palaceMaxSell < maxSell) return null;
+  return `مخزونك من السلعة دي ${maxSell} وحدة بس دلوقتي`;
+}

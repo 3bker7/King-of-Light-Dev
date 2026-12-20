@@ -616,6 +616,7 @@ export const CURATED = [
   'tests/v31473-advice-pill-reason-lines-test.ts',
   'tests/v31474-bourse-buy-batch-limit-line-test.ts',
   'tests/v31475-material-buy-all-block-line-test.ts',
+  'tests/v31476-bourse-sell-batch-limit-line-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

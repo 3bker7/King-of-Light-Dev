@@ -35,6 +35,7 @@ import { SHARED_BOURSE_CLOSED_AR } from '../net/auditSecurity';
 import { playerLevelFromState } from '../game/personalGoals';
 import {
   bourseBuyBatchLimitLineAr,
+  bourseSellBatchLimitLineAr,
   boursePriceDealSourceView,
 } from '../game/bourseView';
 import { formatGoldAmountAr } from '../game/silver';
@@ -623,6 +624,13 @@ export function BoursePanel({
                 bourseBuyBatchLimitLineAr(maxBuy, affordableBuy, storageRoom) && (
                   <p className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
                     {bourseBuyBatchLimitLineAr(maxBuy, affordableBuy, storageRoom)}
+                  </p>
+                )}
+              {!developerMarketBlocked &&
+                canSellAny &&
+                bourseSellBatchLimitLineAr(maxSell, palaceMaxSell) && (
+                  <p className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
+                    {bourseSellBatchLimitLineAr(maxSell, palaceMaxSell)}
                   </p>
                 )}
               {!developerMarketBlocked && !canSellAny && (

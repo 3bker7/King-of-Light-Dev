@@ -5507,3 +5507,16 @@ advisor-daily green (12/12 files); build green boot stamp
 V3.1475; manifest 426 files digest 7c3a7121, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1476 bourse sell batch limit line: mirror of V3.1474 on the
+sell side — stock of only 1-9 units left the -10 button disabled
+with no explanation (the no-sell line covers maxSell<=0, the
+palace line covers palaceMaxSell<maxSell). The card now names the
+real stock count when stock is the limiter, under 12 words;
+silent when -10 is reachable, nothing can sell, or the palace
+fund limits (its line speaks). Guard v31476 2 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31475/v31474/
+honest-text/advisor-daily green (12/12 files); build green boot
+stamp V3.1476; manifest 426 files digest adf630a4, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
