@@ -2585,12 +2585,17 @@ export function Inspector({
             </div>
           </div>
 
-          {/* Red arrears warning when arrears > 0 */}
-          {state.arrears > 0 && (
+          {/* Red arrears warning: exact pool, gold + silver remainder */}
+          {(state.arrears > 0 || (state.salarySystem?.unpaidSilver ?? 0) > 0) && (
             <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-xs font-extrabold text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                متأخرات رواتب مجمعة: {state.arrears} ذهب (سقف الرضا 50% حتى السداد)
+                متأخرات رواتب مجمعة: {formatGoldAmountAr(
+                  Math.max(0, Math.floor(state.arrears)) +
+                  Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))) / 100
+                )}
+                <br />
+                بتخصم من الرضا بالتدريج، وبتتسوى مع الرواتب
                 <br />
                 مش دين لكل عامل لوحده
               </span>

@@ -28,6 +28,7 @@ import { computeTaxMoodDelta } from './taxPolicy';
 import { istisnaOverdue } from './construction';
 import { computeStaffing, makeSlotKey } from './production';
 import { isTreasuryLedgerEntry, ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
+import { formatGoldAmountAr } from './silver';
 import {
   formatPopulationCausesAr,
   POPULATION_LEDGER_CAP,
@@ -673,7 +674,12 @@ export function satisfactionReasons(
   // owed per citizen, capped at ARREARS_PENALTY_MAX — and overdue
   // istisna feeds the same engine channel (arrearsWithIstisna). The
   // row shows 100 minus that real penalty, never a permanent 0/100.
-  const wageArrears = Math.max(0, Math.floor(state.arrears) || 0);
+  // V3.1502: exact pool — whole gold plus the 0..99 silver
+  // remainder, so silver-only arrears are never silent here.
+  const wageArrearsSilver =
+    Math.max(0, Math.floor(state.arrears) || 0) * 100 +
+    Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0)));
+  const wageArrears = wageArrearsSilver / 100;
   const istisnaArrears = istisnaOverdue(state.constructionIstisna);
   if (wageArrears > 0 || istisnaArrears > 0) {
     const penalty = arrearsSatisfactionPenalty(
@@ -681,7 +687,7 @@ export function satisfactionReasons(
     );
     const parts: string[] = [];
     if (wageArrears > 0) {
-      parts.push(`أجور متأخرة: ${wageArrears} ذهب لسه ما اتدفعتش.`);
+      parts.push(`أجور متأخرة: ${formatGoldAmountAr(wageArrears)} لسه ما اتدفعتش.`);
       // V3.928: crown arrears are one aggregate pool, never a
       // recorded debt owed to one named worker.
       parts.push('دي متأخرات المملكة كلها مجمعة.');
