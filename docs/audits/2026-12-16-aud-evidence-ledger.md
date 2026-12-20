@@ -8489,3 +8489,18 @@ files). One-minute simulation sound (90,532 ticks,
 gold 1290, population 13). Build green boot stamp
 V3.1693; manifest 427 files digest 62c450d8, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1694 goals counted-noun form (2026-12-20)
+Goals counters printed the 11-99 counted form for every
+count («مستلم 3 هدفًا من 5 هدفًا»), while Arabic 3-10
+takes the plural. Daily and tab counters now use the
+V3.1689 countedNounAr helper («3 أهداف»); 1, 2 and 11+
+keep their forms. Every line under 12 words. Display
+only, no frozen-economy number changed. Guard v31694
+defect FAIL before (missing helper/fixed form), green
+after incl. 60 ticks; v31693, v31684 (pins updated),
+honest-text, advisor-daily green (12/12 files).
+One-minute simulation sound (93,938 ticks, gold 1688,
+population 16). Build green boot stamp V3.1694; manifest
+427 files digest 8ece91cd, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

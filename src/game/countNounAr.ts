@@ -70,3 +70,11 @@ export const alertsCountAr = (n: number): string =>
 /** «3 إشعارات» / «11 إشعارًا» — count with its notice noun. */
 export const noticesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, NOTICE_COUNT_FORMS_AR)}`;
+
+export const GOAL_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'هدف', two: 'هدفان', few: 'أهداف', many: 'هدفًا',
+};
+
+/** «3 أهداف» / «11 هدفًا» — count with its goal noun. */
+export const goalsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, GOAL_COUNT_FORMS_AR)}`;

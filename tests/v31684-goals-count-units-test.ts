@@ -48,9 +48,9 @@ ok('zero sources omitted', !single.includes('أسبوعي'), single);
 // Face: claimed counters name goals, breakdown breaks render.
 const face = readFileSync('src/components/Objectives.tsx', 'utf8');
 ok('chip counter names goals',
-  face.includes('مستلم {dailyDone} هدفًا من {dailyCards.length} هدفًا'));
+  face.includes('مستلم {goalsCountAr(dailyDone)} من {goalsCountAr(dailyCards.length)}'));
 ok('tab counter names goals',
-  face.includes('مستلم {tabDone} هدفًا من {tabCards.length} هدفًا'));
+  face.includes('مستلم {goalsCountAr(tabDone)} من {goalsCountAr(tabCards.length)}'));
 ok('breakdown breaks render', /whitespace-pre-line[^>]*>\s*\{claimAllBreakdownAr\(/.test(face));
 
 // 60 ticks stay sound.

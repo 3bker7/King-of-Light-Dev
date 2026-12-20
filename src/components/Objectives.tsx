@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
 import { claimAllBreakdownAr, claimAllReadyCount, goalCardMatchesFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
+import { goalsCountAr } from '../game/countNounAr';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
@@ -41,7 +42,7 @@ export function ObjectivesChip({
   const dailyDone = dailyCards.filter((c) => c.claimed).length;
   return (
     <button type="button" onClick={onToggle} aria-label="أهداف اليوم" data-ui="goals-chip" className="game-chip relative flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-[#FBF3DF] hover:bg-[#F3E4BE] text-[#2B2118] text-sm font-black whitespace-nowrap">
-      <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" /><span>أهداف اليوم</span><span className="tabular-nums-latin text-[#14524A]">مستلم {dailyDone} هدفًا من {dailyCards.length} هدفًا</span>
+      <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" /><span>أهداف اليوم</span><span className="tabular-nums-latin text-[#14524A]">مستلم {goalsCountAr(dailyDone)} من {goalsCountAr(dailyCards.length)}</span>
       <ChevronDown
         className={`w-3.5 h-3.5 text-[#6F5C43] transition-transform duration-150 ${
           isOpen ? 'rotate-180' : ''
@@ -221,7 +222,7 @@ export function Objectives({
         </div>
       )}
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
-      <div className="text-xs font-bold text-[#6F5C43] pb-1.5">الجوائز منحة، تستلمها بضغطك بس.<span className="tabular-nums-latin"> · مستلم {tabDone} هدفًا من {tabCards.length} هدفًا</span></div>
+      <div className="text-xs font-bold text-[#6F5C43] pb-1.5">الجوائز منحة، تستلمها بضغطك بس.<span className="tabular-nums-latin"> · مستلم {goalsCountAr(tabDone)} من {goalsCountAr(tabCards.length)}</span></div>
       <ul className="space-y-1.5 pb-2">
         {visibleTabCards.length === 0 && (<li className="rounded-2xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 py-3 text-center text-xs font-extrabold text-[#6F5C43]">مفيش أهداف هنا دلوقتي</li>)}
         {visibleTabCards.map((c) => (
