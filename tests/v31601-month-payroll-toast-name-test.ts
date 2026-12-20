@@ -41,7 +41,7 @@ ok('success branch not gold-only',
   !state.includes('if (nextArrears === 0) {'));
 
 for (const line of [
-  `تم صرف رواتب الشهر: ${formatGoldAmountAr(12.505)} لـ3 عامل`,
+  `تم صرف رواتب الشهر: ${formatGoldAmountAr(12.505)} لـ3 عمال`,
   `تحذير: الخزنة لم تكفِ الرواتب — متأخرات مجمعة ${formatGoldAmountAr(0.505)}`,
 ]) {
   ok('toast names gold/silver', line.includes('12 ذهب و50.5') || line.includes('50.5 فضة'), line);

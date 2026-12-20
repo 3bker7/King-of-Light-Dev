@@ -8996,3 +8996,15 @@ on V3.1728 base. One-minute simulation sound (92,729
 ticks, gold 1688, population 16). Build green boot stamp
 V3.1729; manifest 427 files digest e8167bb7, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1730 build-reaction/payroll counted nouns: build notes and
+payroll toast printed fixed forms («3 أسرة سكنت بيت دائم»,
+«3 أسرة سكنت الفندق», «3 مواطن اشتغل», «لـ3 عامل»); now
+countedNounAr («3 أسر سكنت», «3 مواطنين اشتغلوا»,
+«لـ3 عمال», «لـ2 عاملين»). Guard v31730 fail-before
+(8 defect fails) then green incl. 60 ticks; v31729, v31601
+(pin updated), honest-text, advisor-daily green (13/13).
+One-minute simulation sound (93,812 ticks, gold 1688,
+population 16). Build green boot stamp V3.1730; manifest
+427 files digest beb5cff7, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

@@ -1,5 +1,5 @@
 import { tutorialStepById } from './tutorial';
-import { pointsCountAr, unitsCountAr } from './countNounAr';
+import { citizensHiredCountAr, familiesHousedCountAr, pointsCountAr, unitsCountAr, workersPaidCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -2234,9 +2234,9 @@ function settleHousingAndJobsNow(state: GameState): GameState {
   const moved = housing.housingGranted + housing.hotelGranted;
   const hired = labor.crownAssigned + labor.privateFilled;
   const notes: string[] = [];
-  if (housing.housingGranted > 0) notes.push(`${housing.housingGranted} أسرة سكنت بيت دائم`);
-  if (housing.hotelGranted > 0) notes.push(`${housing.hotelGranted} أسرة سكنت الفندق مؤقتًا`);
-  if (hired > 0) notes.push(`${hired} مواطن اشتغل`);
+  if (housing.housingGranted > 0) notes.push(`${familiesHousedCountAr(housing.housingGranted)} بيت دائم`);
+  if (housing.hotelGranted > 0) notes.push(`${familiesHousedCountAr(housing.hotelGranted)} الفندق مؤقتًا`);
+  if (hired > 0) notes.push(citizensHiredCountAr(hired));
   return {
     ...state,
     citizens: campSync.citizens,
@@ -4219,7 +4219,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           if (nextArrears === 0 && (nextSalarySystem?.unpaidSilver ?? 0) === 0) {
             newToasts.push(
               createToast(
-                `تم صرف رواتب الشهر: ${formatGoldAmountAr(mp.paid)} لـ${mp.lastPayroll.workers} عامل`,
+                `تم صرف رواتب الشهر: ${formatGoldAmountAr(mp.paid)} لـ${workersPaidCountAr(mp.lastPayroll.workers)}`,
                 'info'
               )
             );

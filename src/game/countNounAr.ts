@@ -577,3 +577,20 @@ export const VACANT_SEAT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 مقاعد شاغرة» / «11 مقعدًا شاغرًا» — vacant-seat count. */
 export const vacantSeatsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, VACANT_SEAT_COUNT_FORMS_AR)}`;
+
+export const CITIZEN_HIRED_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مواطن اشتغل', two: 'مواطنان اشتغلا',
+  few: 'مواطنين اشتغلوا', many: 'مواطنًا اشتغلوا',
+};
+
+/** «3 مواطنين اشتغلوا» / «11 مواطنًا اشتغلوا» — hired count. */
+export const citizensHiredCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, CITIZEN_HIRED_COUNT_FORMS_AR)}`;
+
+export const WORKER_PAID_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عامل', two: 'عاملين', few: 'عمال', many: 'عاملًا',
+};
+
+/** «لـ3 عمال» / «لـ2 عاملين» — paid-worker count after لـ. */
+export const workersPaidCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WORKER_PAID_COUNT_FORMS_AR)}`;
