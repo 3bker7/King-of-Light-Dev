@@ -6686,3 +6686,15 @@ v31569/v3276/honest-text/advisor-daily/v3238 green; build green
 boot stamp V3.1570; manifest 426 files digest efa28b6c,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1571 newsletter largest sale silver name: the world newsletter
+named yesterday's largest player-market sale as a raw silver
+count («أكبر صفقة 250 فضة»; legacy gold field converts x100,
+«300 فضة» for 3 gold), hiding the gold part in the bourse
+panel. Line now names gold and silver through formatSilverAr;
+under-gold naming unchanged. Guard v31571 4 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31570/honest-text/advisor-daily/v3859/v31001 green (13/13
+files); build green boot stamp V3.1571; manifest 426 files
+digest 64959181, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

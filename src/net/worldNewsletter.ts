@@ -1,4 +1,5 @@
 import { computePeoplesBankNetWorth } from '../game/bank';
+import { formatSilverAr } from '../game/silver';
 import { TRADED_RESOURCES } from '../game/constants';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
@@ -120,7 +121,8 @@ export function buildNewsletterLines(
         MAX_KINGDOM_NAME_LENGTH
       );
       lines.push(
-        `تداولات سوق اللاعبين بالأمس: ${vol} وحدة — أكبر\nصفقة ${largestSaleSilver} فضة لمملكة «${seller}».`
+        // V3.1571: name gold and silver, not the raw silver count.
+        `تداولات سوق اللاعبين بالأمس: ${vol} وحدة — أكبر\nصفقة ${formatSilverAr(largestSaleSilver)} لمملكة «${seller}».`
       );
     } else {
       lines.push(`تداولات سوق اللاعبين بالأمس: ${vol} وحدة.`);
