@@ -554,6 +554,7 @@ export const CURATED = [
   'tests/v31411-water-reason-stopped-well-only-test.ts',
   'tests/v31412-incomplete-crew-name-test.ts',
   'tests/v31413-food-source-short-crew-test.ts',
+  'tests/v31414-grand-market-short-crew-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

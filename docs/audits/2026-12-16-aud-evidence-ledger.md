@@ -4681,3 +4681,19 @@ version/list), 61/61 after incl. 60 ticks; v31412, v31388,
 v31408, v31305, advisor-daily and honest-text green; build
 green boot stamp V3.1413; manifest regenerated, candidate
 rules 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1414 grand market short crew counted: a grand market
+needs three workers, but with one or two already seated and
+paid (partial crew, V3.422) the advisor first step called it
+«المحل بلا عامل» and the satisfaction food/daily-life
+reasons called it «السوق الكبير بلا عامل», denying the
+workers who are there. advisorShopState now returns the idle
+place by its own name with its real short crew, and all three
+faces name «طاقمه ناقص: N من 3» either half; nobody seated
+keeps the workerless line, a full crew works, maintenance
+wording still wins. Guard v31414 36 defect FAIL before (plus
+version/list), 101/101 after incl. 60 ticks; v31413, v31410,
+v31399, v31309, v31327, honest-text and advisor-daily green
+(15/15 files); build green boot stamp V3.1414; manifest
+regenerated, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.

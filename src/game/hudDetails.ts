@@ -230,44 +230,94 @@ export function satisfactionReasons(
   // the stopped one when maintenance is named (V3.1408) — this
   // reason now reads the same truth, degraded first either
   // order, either half, each place by its own name.
-  const idleFoodPoint = ((): {
-    cubeId: number; nameAr: string; degraded: boolean;
-  } | null => {
-    if (foodPoint.operating) return null;
+  // V3.1414: a grand market with part of its crew seated and
+  // paid (V3.422) is not «بلا عامل» — count the short crew from
+  // the same staffing truth the advisor reads, and a fully
+  // staffed point is working even before seat records catch up.
+  const foodStaffing = computeStaffing(
+    cubes as Cube[], state.population, state.citizens ?? []);
+  // A partial citizen list leaves the rest of the population as
+  // an unnamed pool computeStaffing seats anywhere — only a
+  // complete list proves who is actually seated at this point.
+  const completeCitizens =
+    (state.citizens?.length ?? 0) >= state.population;
+  const staffedFoodPoint = ((): { cubeId: number; nameAr: string } | null => {
     const names: Record<string, string> = {
       shop: 'المحل', grand_market: 'السوق الكبير', bakery: 'المخبز',
     };
-    let crewless: { cubeId: number; nameAr: string } | null = null;
+    for (const c of cubes) {
+      if (c.owner !== 'player' || c.degraded) continue;
+      for (const slot of [0, 1] as const) {
+        const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+        if (!themeId || !(themeId in names)) continue;
+        if (completeCitizens &&
+            foodStaffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
+          return { cubeId: c.id, nameAr: names[themeId] };
+        }
+      }
+    }
+    return null;
+  })();
+  const idleFoodPoint = ((): {
+    cubeId: number; nameAr: string; degraded: boolean;
+    partialCrew: number; neededCrew: number;
+  } | null => {
+    if (foodPoint.operating || staffedFoodPoint) return null;
+    const names: Record<string, string> = {
+      shop: 'المحل', grand_market: 'السوق الكبير', bakery: 'المخبز',
+    };
+    let crewless: {
+      cubeId: number; nameAr: string;
+      partialCrew: number; neededCrew: number;
+    } | null = null;
     for (const c of cubes) {
       if (c.owner !== 'player') continue;
-      for (const themeId of [c.themeId, c.secondThemeId]) {
+      for (const slot of [0, 1] as const) {
+        const themeId = slot === 0 ? c.themeId : c.secondThemeId;
         if (!themeId || !(themeId in names)) continue;
         if (c.degraded) {
-          return { cubeId: c.id, nameAr: names[themeId], degraded: true };
+          return {
+            cubeId: c.id, nameAr: names[themeId], degraded: true,
+            partialCrew: 0, neededCrew: 0,
+          };
         }
-        crewless ??= { cubeId: c.id, nameAr: names[themeId] };
+        crewless ??= {
+          cubeId: c.id, nameAr: names[themeId],
+          partialCrew: completeCitizens
+            ? foodStaffing.partialSlots?.get(
+                makeSlotKey(c.id, slot)) ?? 0
+            : 0,
+          neededCrew: THEMES[themeId]?.workers ?? 0,
+        };
       }
     }
     return crewless ? { ...crewless, degraded: false } : null;
   })();
   const foodFix: SatisfactionFixTarget = foodPoint.operating
     ? { kind: 'cube', cubeId: foodPoint.operating.id }
-    : idleFoodPoint
-      ? { kind: 'cube', cubeId: idleFoodPoint.cubeId }
-      : { kind: 'build', themeId: 'shop' };
+    : staffedFoodPoint
+      ? { kind: 'cube', cubeId: staffedFoodPoint.cubeId }
+      : idleFoodPoint
+        ? { kind: 'cube', cubeId: idleFoodPoint.cubeId }
+        : { kind: 'build', themeId: 'shop' };
   // V3.1367: a staffed food point with an empty shelf sells
   // nobody (advisor law V3.1327) — name the empty shelf and
   // fill it instead of advising another shop. Absent shelf
   // data keeps the old reading.
-  const emptyShelf = !!foodPoint.operating && needs.food < 100 &&
+  const emptyShelf = (!!foodPoint.operating || !!staffedFoodPoint) &&
+    needs.food < 100 &&
     !!state.chains?.stores && staffedShelfFood(state) <= 0;
   const foodAdvice = idleFoodPoint
     ? idleFoodPoint.degraded
       ? `${idleFoodPoint.nameAr} واقف صيانة — ادفعها عشان يبيع.`
-      : `${idleFoodPoint.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
+      : idleFoodPoint.partialCrew > 0
+        ? `${idleFoodPoint.nameAr} طاقمه ناقص: ${idleFoodPoint.partialCrew} من ${idleFoodPoint.neededCrew} — زوّد عاملًا.`
+        : `${idleFoodPoint.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
     : emptyShelf
       ? 'محل الأكل شغال بس رفه فاضي — املأه بالأكل.'
-      : 'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.';
+      : staffedFoodPoint
+        ? `${staffedFoodPoint.nameAr} شغال — افتحه وشوف مخزونه.`
+        : 'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.';
   reasons.push({
     id: 'food',
     labelAr: 'الأكل',
@@ -522,10 +572,15 @@ export function satisfactionReasons(
   // the bonus and silences it.
   const idleShopMarket = ((): {
     cubeId: number; nameAr: string; degraded: boolean;
+    partialCrew: number; neededCrew: number;
   } | null => {
     if (needs.entertainment >= 100) return null;
-    let idle: { cubeId: number; nameAr: string; degraded: boolean } | null =
-      null;
+    type Idle = {
+      cubeId: number; nameAr: string; degraded: boolean;
+      partialCrew: number; neededCrew: number;
+    };
+    let idle: Idle | null = null;
+    let stopped: Idle | null = null;
     for (const c of cubes) {
       if (c.owner !== 'player') continue;
       for (const slot of [0, 1] as const) {
@@ -535,14 +590,22 @@ export function satisfactionReasons(
             venueStaffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
           return null;
         }
-        idle ??= {
+        const entry: Idle = {
           cubeId: c.id,
           nameAr: themeId === 'shop' ? 'المحل' : 'السوق الكبير',
           degraded: !!c.degraded,
+          // V3.1414: part of the crew seated is not «بلا عامل».
+          partialCrew: c.degraded || !completeCitizens ? 0
+            : venueStaffing.partialSlots?.get(
+                makeSlotKey(c.id, slot)) ?? 0,
+          neededCrew: c.degraded ? 0 : THEMES[themeId]?.workers ?? 0,
         };
+        if (c.degraded) stopped ??= entry;
+        else idle ??= entry;
       }
     }
-    return idle;
+    // Maintenance words open the stopped one (advisor law).
+    return stopped ?? idle;
   })();
   reasons.push({
     id: 'entertainment',
@@ -562,7 +625,9 @@ export function satisfactionReasons(
       : idleShopMarket
         ? idleShopMarket.degraded
           ? `${idleShopMarket.nameAr} واقف صيانة — ادفعها عشان يشتغل.`
-          : `${idleShopMarket.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
+          : idleShopMarket.partialCrew > 0
+            ? `${idleShopMarket.nameAr} طاقمه ناقص: ${idleShopMarket.partialCrew} من ${idleShopMarket.neededCrew} — زوّد عاملًا.`
+            : `${idleShopMarket.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
       : emptyVenue
         ? emptyVenue.themeId === 'cafe'
           ? 'المقهى فاضي — افتحه وشوف مخزونه.'

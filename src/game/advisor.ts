@@ -353,6 +353,11 @@ export function advisorShopState(
   built: boolean; working: boolean; degraded: boolean;
   idleCubeId: number | null; workingCubeId: number | null;
   stocked: boolean;
+  /** V3.1414: the idle place by its own name (a grand market is
+   *  not «المحل»), plus crew already seated there and the full
+   *  crew it needs — a partial crew is seated and paid
+   *  (V3.422), so «بلا عامل» would deny those workers. */
+  idleNameAr: string; partialCrew: number; neededCrew: number;
 } {
   const staffing = citizens
     ? computeStaffing(cubes as Cube[], population ?? citizens.length, citizens)
@@ -364,6 +369,10 @@ export function advisorShopState(
   let stoppedCubeId: number | null = null;
   let workingCubeId: number | null = null;
   let stocked = false;
+  let idleNameAr = 'المحل';
+  let stoppedNameAr = 'المحل';
+  let partialCrew = 0;
+  let neededCrew = 0;
   // V3.1327: spending.ts buys only where the shelf holds food
   // (shelfStockOf > 0) — a staffed shop with an empty shelf
   // sells nobody, same law as the clothing shop (V3.1325).
@@ -385,7 +394,11 @@ export function advisorShopState(
       built = true;
       if (c.degraded) {
         degraded = true;
-        if (stoppedCubeId === null) stoppedCubeId = c.id;
+        if (stoppedCubeId === null) {
+          stoppedCubeId = c.id;
+          stoppedNameAr = themeId === 'grand_market'
+            ? 'السوق الكبير' : 'المحل';
+        }
         if (idleCubeId === null) idleCubeId = c.id;
       } else if (staffed) {
         working = true;
@@ -396,6 +409,11 @@ export function advisorShopState(
         }
       } else if (idleCubeId === null) {
         idleCubeId = c.id;
+        idleNameAr = themeId === 'grand_market'
+          ? 'السوق الكبير' : 'المحل';
+        partialCrew = staffing?.partialSlots?.get(
+          makeSlotKey(c.id, slot)) ?? 0;
+        neededCrew = THEMES[themeId]?.workers ?? 0;
       }
     }
   }
@@ -408,6 +426,9 @@ export function advisorShopState(
       : (degraded ? stoppedCubeId : idleCubeId),
     workingCubeId,
     stocked,
+    idleNameAr: degraded && !working ? stoppedNameAr : idleNameAr,
+    partialCrew: degraded && !working ? 0 : partialCrew,
+    neededCrew: degraded && !working ? 0 : neededCrew,
   };
 }
 
@@ -1346,11 +1367,13 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     if (shop.built && shop.idleCubeId !== null) {
       return step({
         id: 'shop',
-        titleAr: 'ابدأ من هنا: شغّل المحل',
+        titleAr: `ابدأ من هنا: شغّل ${shop.idleNameAr}`,
         reasonAr: shop.degraded
-          ? 'المحل واقف صيانة — افتحه وشوف المطلوب.'
-          : 'المحل بلا عامل — افتحه وشوف مين يشتغل.',
-        buttonAr: 'افتح المحل',
+          ? `${shop.idleNameAr} واقف صيانة — افتحه وشوف المطلوب.`
+          : shop.partialCrew > 0
+            ? `${shop.idleNameAr} طاقمه ناقص: ${shop.partialCrew} من ${shop.neededCrew} — زوّد عاملًا.`
+            : `${shop.idleNameAr} بلا عامل — افتحه وشوف مين يشتغل.`,
+        buttonAr: `افتح ${shop.idleNameAr}`,
         action: { type: 'focus_cube', cubeId: shop.idleCubeId },
       });
     }
