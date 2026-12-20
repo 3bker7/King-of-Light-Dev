@@ -1,7 +1,9 @@
 import {
-  citizensCountAr, countedNounAr, deceasedCountAr,
-  GRAVE_COUNT_FORMS_AR, plotsCountAr, requestsCountAr,
-  timesCountAr, visitsCountAr,
+  adsCountAr, citizensCountAr, contractsCountAr, countedNounAr,
+  deceasedCountAr, GRAVE_COUNT_FORMS_AR, monthsCountAr, plotsCountAr,
+  recordsCountAr, requestsCountAr, seekersCountAr, singlesCountAr,
+  sonsCountAr, timesCountAr, vacantSeatsCountAr, visitsCountAr,
+  waitersCountAr, yearsCountAr,
 } from '../game/countNounAr';
 import {
   Backpack,
@@ -653,7 +655,7 @@ export function PalaceOfficesOverlay({
             <div>
               <h2 className="text-base font-black">دواوين المملكة</h2>
               <p className="text-xs font-bold text-[#F2CA6B] tabular-nums-latin">
-                الشهر {totalMonths} · {citizens.length} مواطن
+                الشهر {totalMonths} · {citizensCountAr(citizens.length)}
               </p>
             </div>
           </div>
@@ -789,7 +791,7 @@ export function PalaceOfficesOverlay({
                     السير الذاتية النشطة
                   </span>
                   <span className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-                    {activeCvs.length} باحث
+                    {seekersCountAr(activeCvs.length)}
                   </span>
                 </div>
                 <p className="text-xs font-bold text-[#6F5C43]">
@@ -814,7 +816,7 @@ export function PalaceOfficesOverlay({
                             <div className="font-extrabold text-[#2B2118] truncate">
                               {c.name}{' '}
                               <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
-                                ({age} سنة)
+                                ({yearsCountAr(age)})
                               </span>
                             </div>
                             <div className="text-xs font-bold text-[#6F5C43]">
@@ -824,7 +826,7 @@ export function PalaceOfficesOverlay({
                           </div>
                           <div className="text-left shrink-0">
                             <div className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
-                              انتظار {cv.waitingMonths} شهر
+                              انتظار {monthsCountAr(cv.waitingMonths)}
                             </div>
                             <div className="text-xs font-bold text-[#14524A]">
                               يبحث عن عمل
@@ -926,7 +928,7 @@ export function PalaceOfficesOverlay({
                                 : ''}
                             </span>
                             {' · '}
-                            {line.vacant} مقعد شاغر · {line.waiters} منتظر
+                            {vacantSeatsCountAr(line.vacant)} · {waitersCountAr(line.waiters)}
                           </span>
                         </div>
                       );
@@ -942,7 +944,7 @@ export function PalaceOfficesOverlay({
                     إعلانات القطاع الخاص
                   </span>
                   <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
-                    {state.privateAds.length} إعلان
+                    {adsCountAr(state.privateAds.length)}
                   </span>
                 </div>
                 {state.privateAds.length === 0 ? (
@@ -1075,11 +1077,11 @@ export function PalaceOfficesOverlay({
                               : item.applicantName}
                           </div>
                           <div className="text-xs font-bold text-[#6F5C43]">
-                            انتظار {item.waitingMonths} شهر
+                            انتظار {monthsCountAr(item.waitingMonths)}
                             {item.employed ? ' · يعمل' : ''}
                             {item.married ? ' · متزوج' : ''}
                             {item.children > 0
-                              ? ` · ${item.children} أبناء`
+                              ? ` · ${sonsCountAr(item.children)}`
                               : ''}
                           </div>
                           <div className="text-xs font-bold text-[#8A3B12] leading-relaxed">
@@ -1109,7 +1111,7 @@ export function PalaceOfficesOverlay({
                   اللي ليهم شريك ممكن حالياً
                 </span>
                 <span className="text-sm font-extrabold text-[#14524A] tabular-nums-latin">
-                  {marriageView.withPossiblePartner} أعزب/عزباء
+                  {singlesCountAr(marriageView.withPossiblePartner)}
                 </span>
               </div>
 
@@ -1133,7 +1135,7 @@ export function PalaceOfficesOverlay({
                     عقود الزواج هذا الشهر
                   </span>
                   <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
-                    {thisMonthMarriages.length} عقد
+                    {contractsCountAr(thisMonthMarriages.length)}
                   </span>
                 </div>
                 {thisMonthMarriages.length === 0 ? (
@@ -1291,7 +1293,7 @@ export function PalaceOfficesOverlay({
                     سجل التأشيرات (المغادرون والقادمون)
                   </span>
                   <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
-                    {visaHistory.length} قيد
+                    {recordsCountAr(visaHistory.length)}
                   </span>
                 </div>
                 {visaHistory.length === 0 ? (
@@ -1340,7 +1342,7 @@ export function PalaceOfficesOverlay({
                   سجل المواطنين
                 </span>
                 <span className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-                  {citizens.length} مواطن
+                  {citizensCountAr(citizens.length)}
                 </span>
               </div>
               {/* بيت الشعب: بحث عربي + فلترة + ترقيم — لا قصّ صامت */}
@@ -1385,7 +1387,7 @@ export function PalaceOfficesOverlay({
                         <div className="font-extrabold text-[#2B2118] truncate">
                           {c.name}{' '}
                           <span className="font-bold text-[#6F5C43] tabular-nums-latin">
-                            ({age} سنة)
+                            ({yearsCountAr(age)})
                           </span>
                         </div>
                         <div className="text-xs font-bold text-[#6F5C43]">
@@ -1559,7 +1561,7 @@ export function PalaceOfficesOverlay({
                     السجل الأبدي
                   </span>
                   <span className="text-xs font-extrabold text-[#5E5142] tabular-nums-latin">
-                    {eternalRecord.length} قيد
+                    {recordsCountAr(eternalRecord.length)}
                   </span>
                 </div>
                 <p className="text-xs font-bold text-[#6F5C43]">
@@ -1593,7 +1595,7 @@ export function PalaceOfficesOverlay({
                             <div className="font-extrabold text-[#2B2118] truncate">
                               {rec.name}{' '}
                               <span className="font-bold text-[#6F5C43] tabular-nums-latin">
-                                ({rec.ageAtDeath} سنة)
+                                ({yearsCountAr(rec.ageAtDeath)})
                               </span>
                             </div>
                             <span className="px-2 py-0.5 rounded border bg-[#ECE7DD] border-[#B9AE9A] text-[#4F4336] text-xs font-extrabold shrink-0">
@@ -1740,7 +1742,7 @@ export function PalaceOfficesOverlay({
                       سجل المغادرين
                     </span>
                     <span className="text-xs font-extrabold text-[#5E5142] tabular-nums-latin">
-                      {departureRecord.length} قيد
+                      {recordsCountAr(departureRecord.length)}
                     </span>
                   </div>
                   <p className="text-xs font-bold text-[#6F5C43]">
@@ -1768,7 +1770,7 @@ export function PalaceOfficesOverlay({
                               <div className="font-extrabold text-[#2B2118] truncate">
                                 {rec.name}{' '}
                                 <span className="font-bold text-[#6F5C43] tabular-nums-latin">
-                                  ({rec.ageAtDeparture} سنة)
+                                  ({yearsCountAr(rec.ageAtDeparture)})
                                 </span>
                               </div>
                               <span className="px-2 py-0.5 rounded border bg-[#ECE7DD] border-[#B9AE9A] text-[#4F4336] text-xs font-extrabold shrink-0">

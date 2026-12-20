@@ -9179,3 +9179,20 @@ sound (88,936 ticks, gold 1333, population 17).
 Build green boot stamp V3.1743; manifest 427 files
 digest c0067c90, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1744 palace offices counted nouns: palace offices
+face printed a fixed counted noun («16 مواطن», «3 باحث»,
+«(3 سنة)», «انتظار 3 شهر», «3 مقعد شاغر · 3 منتظر»,
+«3 أبناء», «3 أعزب/عزباء», «3 عقد», «3 قيد», «3 إعلان»);
+now citizens/seekers/years/months/vacantSeats/waiters/
+sons/singles/contracts/records/ads CountAr («3 مواطنين»,
+«3 باحثين», «3 سنوات», «3 أشهر», «3 مقاعد شاغرة»,
+«3 منتظرين», «3 عزّاب/عازبات», «3 عقود», «3 قيود»,
+«3 إعلانات»). Guard v31744 fail-before (3 defect fails +
+version/list) then green incl. 60 ticks; v31743,
+honest-text, advisor-daily green (12/12); v31018 and
+sticky-panel failures identical to V3.1743 base.
+One-minute simulation sound (92,541 ticks, gold 1329,
+population 17). Build green boot stamp V3.1744; manifest
+427 files digest 33c44cf7, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

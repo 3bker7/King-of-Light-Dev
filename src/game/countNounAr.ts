@@ -854,3 +854,36 @@ export const SECOND_REMAINING_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 ثوانٍ متبقية» / «ثانيتان متبقيتان» — remaining seconds. */
 export const secondsRemainingCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, SECOND_REMAINING_COUNT_FORMS_AR)}`;
+
+export const WAITER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'منتظر', two: 'منتظران', few: 'منتظرين', many: 'منتظرًا',
+};
+
+/** «3 منتظرين» / «11 منتظرًا» — waiting-candidate count. */
+export const waitersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WAITER_COUNT_FORMS_AR)}`;
+
+export const SON_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ابن', two: 'ابنان', few: 'أبناء', many: 'ابنًا',
+};
+
+/** «3 أبناء» / «11 ابنًا» — sons count. */
+export const sonsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SON_COUNT_FORMS_AR)}`;
+
+export const SINGLE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أعزب/عزباء', two: 'أعزبان/عزباوان',
+  few: 'عزّاب/عازبات', many: 'أعزبًا/عزباءً',
+};
+
+/** «3 عزّاب/عازبات» / «11 أعزبًا/عزباءً» — singles count. */
+export const singlesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SINGLE_COUNT_FORMS_AR)}`;
+
+export const AD_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'إعلان', two: 'إعلانان', few: 'إعلانات', many: 'إعلانًا',
+};
+
+/** «3 إعلانات» / «11 إعلانًا» — private-ad count. */
+export const adsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, AD_COUNT_FORMS_AR)}`;

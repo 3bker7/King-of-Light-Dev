@@ -884,6 +884,7 @@ export const CURATED = [
   'tests/v31741-advisor-sick-counted-noun-test.ts',
   'tests/v31742-away-traveler-unit-counted-noun-test.ts',
   'tests/v31743-time-counted-noun-test.ts',
+  'tests/v31744-palace-offices-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
