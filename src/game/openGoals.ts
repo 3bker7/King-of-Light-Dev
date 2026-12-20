@@ -10,6 +10,7 @@
  * from the world layer). Nothing is claimed twice per period.
  */
 import { formatCoinsAr } from './kingsCoin';
+import { formatSilverAr } from './silver';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -812,7 +813,9 @@ export function claimPressFundingSpendView(
     'من غير خصم من الخزينة.',
     `ذهب المواطن على سكان الاستلام (${pop}).`,
     'وبيوصله فعلًا بعد الضغط.',
-    `عملات الملك باحتياطيها (${price} فضة).`,
+    // V3.1586: coin price lives at 8–12 gold; name gold and silver,
+    // never a raw silver count hiding the gold part.
+    `عملات الملك باحتياطيها (${formatSilverAr(price)}).`,
     'من غير خصم من خزانتك.',
     'الذهب الثابت منحة تدخل الخزينة.',
     'قيمة المنحة مكتوبة على البطاقة.',

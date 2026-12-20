@@ -6872,3 +6872,16 @@ after incl. 60 ticks; v31584/honest-text/advisor-daily green
 (11/11 files); build green boot stamp V3.1585; manifest
 426 files digest b9ac7099, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1586 claim coin price silver name: the claim-funding
+explanation named the King's Coin price as a raw silver count
+(«عملات الملك باحتياطيها (1000 فضة)») although the coin price
+lives between 8 and 12 gold (800-1200 silver), hiding the gold
+part, while the coin card already names gold and silver. The
+line now names gold and silver through formatSilverAr;
+under-gold stays silver. Guard v31586 4 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31585/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1586; manifest 426 files digest 04a2031b,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
