@@ -103,7 +103,7 @@ check(
   'market: reservation explains hold, no auto-sale, return',
   MARKET_RESERVATION_EXPLANATION_AR.includes('تُحجز') &&
     MARKET_RESERVATION_EXPLANATION_AR.includes('لا بيع تلقائي') &&
-    MARKET_RESERVATION_EXPLANATION_AR.includes('عادت')
+    MARKET_RESERVATION_EXPLANATION_AR.includes('يعيد')
 );
 {
   const overlay = read('src/components/MarketOverlay.tsx');

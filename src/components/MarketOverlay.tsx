@@ -590,10 +590,10 @@ export function MarketOverlay({
                   </button>
                 </div>
 
-                <p className="text-xs text-[#6F5C43] leading-relaxed">
+                <p className="text-xs text-[#6F5C43] leading-relaxed whitespace-pre-line">
                   {MARKET_RESERVATION_EXPLANATION_AR}
                   {canSubmitListing &&
-                    ` ستحجز الآن ${formQty} وحدة ويتبقى في مخزنك ${stockForForm - formQty}.`}
+                    `\nستحجز الآن ${formQty} وحدة ويتبقى في مخزنك ${stockForForm - formQty}.`}
                 </p>
                 {listingReasons.length > 0 && (
                   <ul className="text-xs font-bold text-[#8E2A1F] space-y-0.5">

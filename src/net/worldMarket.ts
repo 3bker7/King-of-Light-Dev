@@ -331,11 +331,13 @@ export function validateListingForm(input: ListingFormInput): string[] {
  * read «يُخصم من المخزن» as the goods being gone). One text, used by
  * the overlay verbatim so the promise can never drift from the TTL.
  */
+// V3.1467: separate short lines, each under 12 words
+// (Ahmed's law) — was one 28-word paragraph on the face.
 export const MARKET_RESERVATION_EXPLANATION_AR =
-  `عند النشر تُحجز الكمية من مخزنك فورًا (تخرج من المتاح للاستعمال) ` +
-  `وتنتظر مشترياً حقيقياً حتى ${MARKET_LISTING_TTL_DAYS} يوماً حقيقياً — ` +
-  `لا بيع تلقائي. إن بيع جزء وصل ثمنه لمستحقاتك،\nوإن ألغيت العرض أو` +
-  `انتهت المدة عادت الكمية غير المباعة كاملة إلى مخزنك.`;
+  `تُحجز الكمية وتخرج من المتاح فورًا.\n` +
+  `تنتظر مشتريًا حقيقيًا حتى ${MARKET_LISTING_TTL_DAYS} يومًا.\n` +
+  `لا بيع تلقائي؛ ثمن البيع لمستحقاتك.\n` +
+  `الإلغاء أو انتهاء المدة يعيد الباقي لمخزنك.`;
 
 function isTradedResource(r: unknown): r is TradedResourceKey {
   return typeof r === 'string' && (TRADED_RESOURCES as readonly string[]).includes(r);

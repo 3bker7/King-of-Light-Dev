@@ -5393,3 +5393,16 @@ after incl. 60 ticks; v31465/v31459/honest-text/advisor-daily
 green (12/12 files); build green boot stamp V3.1466;
 manifest 426 files, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1467 market reservation lines: publish-face reservation
+explanation was one 28-word paragraph plus a 12-word line,
+newline collapsed in the overlay, breaking the under-12-words
+law. Now four short lines (hold, real 30-day TTL, no
+auto-sale/proceeds, cancel/expire return), overlay renders
+line breaks, appended hold line starts its own line. Guard
+v31467 5 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31466/honest-text/advisor-daily green;
+playtest-logic 5 failures identical on V3.1466 base; build
+green boot stamp V3.1467; manifest 426 files digest
+8be807ff, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
