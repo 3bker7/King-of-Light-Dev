@@ -3696,10 +3696,19 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           : { type: 'arm_theme', themeId: 'farm' },
     });
   } else if (daysLeft <= 3) {
+    // V3.1389: low food days never arm a new farm beside a
+    // stopped food source — same law as the first step
+    // (V3.1305): the stopped source is named and opened first,
+    // a new farm is armed only when none stands stopped.
+    const stoppedFood = foodSourceStateNow.stoppedCubeId;
     missing.push({
       severity: 'high',
-      textAr: `الطعام يكفي ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
-      action: { type: 'arm_theme', themeId: 'farm' },
+      textAr: stoppedFood !== null
+        ? `الطعام يكفي ${daysLeft} أيام — مصدر طعام واقف صيانة، ادفعها.\nمخزون أسرة ما بيغذي غيرها.`
+        : `الطعام يكفي ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
+      action: stoppedFood !== null
+        ? { type: 'focus_cube', cubeId: stoppedFood }
+        : { type: 'arm_theme', themeId: 'farm' },
     });
   }
   const hasWell = advisorHasWorkingWell(input.cubes);

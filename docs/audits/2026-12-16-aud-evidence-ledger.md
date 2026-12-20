@@ -4348,3 +4348,16 @@ when no food source stands. Guard v31388 4 defect FAIL before
 green boot stamp V3.1388; manifest 424 files digest 96fb4f9d,
 candidate rules 8d6a81fc excluded. No economy/Firebase/public.
 AUD 0/24.
+
+V3.1389 advisor daily food-days stopped source: the daily
+summary's low-food-days line always armed a new farm beside a
+working food source, even with a maintenance-stopped food
+source beside it ready to feed people again. It now names and
+opens the stopped source (either half), arms the farm only
+when none stands stopped, and stays silent with plenty of
+food. Guard v31389 4 defect FAIL before (plus version/list),
+19/19 after incl. 60 ticks; honest-text, advisor-daily,
+v31305, v31344 and v31388 green (9/9 files); build green boot
+stamp V3.1389; manifest 424 files digest fe31dfb7, candidate
+rules 8d6a81fc excluded. No economy/Firebase/public.
+AUD 0/24.
