@@ -29,6 +29,7 @@ import { citizenHousingLabelAr } from './houses';
 import { meanNeedHistory7 } from './needs';
 import { workingCitizenIds } from './workerCounts';
 import { formatSilverAr } from './silver';
+import { monthsObjectCountAr } from './countNounAr';
 import type { BriefLine, Citizen, Cube, TaxPolicy } from './types';
 
 export type DefectionStage = 0 | 1 | 2 | 3 | 4;
@@ -527,7 +528,7 @@ export function defectionAdvisorLines(
   if (book.pendingShieldReport && book.shieldedMonths > 0 && lines.length > 0) {
     lines.push({
       severity: 'info',
-      textAr: `درع الغياب: جُمّد انشقاق الأسر ${book.shieldedMonths} شهرًا أثناء\nغيابك فلم ترحل أسرة بالانشقاق،\nبس ما بيمنعش الوفيات والمرض والجوع؛\nوالتحذيرات أعلاه تنتظر قرارك الآن`,
+      textAr: `درع الغياب: جُمّد انشقاق الأسر ${monthsObjectCountAr(book.shieldedMonths)} أثناء\nغيابك فلم ترحل أسرة بالانشقاق،\nبس ما بيمنعش الوفيات والمرض والجوع؛\nوالتحذيرات أعلاه تنتظر قرارك الآن`,
       action: { type: 'open_kingdom' },
     });
   }

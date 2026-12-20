@@ -12,7 +12,7 @@ import {
 import { sanitizeWardrobeOnHydrate } from './wardrobe';
 import { sanitizeCitizenOrigin } from './citizenOrigin';
 import { formatSilverAr } from './silver';
-import { deathsCountAr, othersCountAr } from './countNounAr';
+import { deathsCountAr, monthsCountAr, othersCountAr } from './countNounAr';
 import type {
   Citizen,
   CitizenClassId,
@@ -1102,7 +1102,7 @@ export const ETERNAL_RECORD_EMPTY_AR = 'لا وفيات مسجلة بعد — ر
 export function formatGameMonthAr(month: number): string {
   const safe = Number.isFinite(month) ? Math.trunc(month) : 0;
   if (safe < 0) {
-    return `قبل التأسيس (${Math.abs(safe)} شهر)`;
+    return `قبل التأسيس (${monthsCountAr(Math.abs(safe))})`;
   }
   return `شهر ${safe}`;
 }

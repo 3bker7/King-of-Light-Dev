@@ -1,6 +1,6 @@
 {
- "version": "V3.1761",
- "digest": "c0dc555880fca67b40c3006e7696fea6069df49bb1e886325cdf1657f9cd56fa",
+ "version": "V3.1762",
+ "digest": "46ca7bf30fb6678ba61302a9bf7f7dd5612c634e42f5c0eb0bfe3a77d3931855",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "f9a817e51c26acb6558f0bd360454bebdb39c4e58816d0a43e6ce0e6a15abcef"
+   "sha256": "870ee599ae8e2caf8d92bf11c137490cd81a60c63c9d68d04b3a3b6fa1821f6e"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "ad8473d9d69a172f97e1394a5f9148df9638f8106e3a099c4f385bf781846179"
+   "sha256": "4732cbcca61b180fd368448512b036be22d9beba7c26aaaaff5c1b0635bad3c3"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -860,7 +860,7 @@
   },
   {
    "path": "src/game/decisions.ts",
-   "sha256": "7228413bfd26a11bc7f38c65da1985650765a9398864b6580ce8ab2e061b2cef"
+   "sha256": "4597c95c8c6478fb323a02909ccea84547249d9d98fe88798e108fb9108d7827"
   },
   {
    "path": "src/game/decrees.ts",
@@ -868,7 +868,7 @@
   },
   {
    "path": "src/game/defection.ts",
-   "sha256": "f7f278f66aeac832519cb225cd8a0a31216eb6a8ad2bce5f5914870d0546c8e3"
+   "sha256": "d942e6f63e4860b92d079a100295c9225a0a8ae93bb0aedc66c9a8e34c21c83e"
   },
   {
    "path": "src/game/devNews.ts",
@@ -936,7 +936,7 @@
   },
   {
    "path": "src/game/goldLedgerView.ts",
-   "sha256": "06a98658536ba58679b3aa6726861531caf1a5b4c82d6ca225c7cfaf2f718268"
+   "sha256": "94a2a3c56a2cc8227f9da705a0d11723e152b4ef10e75ae08d3d1afb435dc5bf"
   },
   {
    "path": "src/game/goldenSave.ts",
@@ -1136,7 +1136,7 @@
   },
   {
    "path": "src/game/mizanDetectors.ts",
-   "sha256": "86d39ca9a1074f3f21ba73b6632c05d3c20261be8fcfc65efb21a5b059e6fb34"
+   "sha256": "12a54b1b0b748f9ad4126642829a08ecc083e3252dff3024fcede46643e449cb"
   },
   {
    "path": "src/game/mizanGauges.ts",
@@ -1156,7 +1156,7 @@
   },
   {
    "path": "src/game/mortality.ts",
-   "sha256": "00c1dfce9a2cc17596f721f4382858a2821c8cdd3426615c77a93c4b70b97793"
+   "sha256": "50b7dd6790ca754a96852c7ceb83de36e7b3c3b6c8606baa193a0707503d05ee"
   },
   {
    "path": "src/game/mosqueView.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d6ed9a07b996bc6571053f62963ee105d2b1f377ebb994711e80d8fdf79fb143"
+   "sha256": "4faeec96e185174148ad094c7192c6812171ed3e3a90ea8fc39f972353bfa0e2"
   },
   {
    "path": "src/game/visas.ts",

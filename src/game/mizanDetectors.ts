@@ -34,6 +34,10 @@ import type {
   ThemeId,
 } from './types';
 import { formatSilverAr } from './silver';
+import {
+  monthsOrFractionCountAr,
+  sinceMonthsOrFractionCountAr,
+} from './countNounAr';
 
 export type MizanDetectorId =
   | 'inflation'
@@ -241,15 +245,15 @@ export function runMizanDetectors(
   let stressDetail = '';
   if (stressActive && coverNow !== null) {
     const lines = [
-      `تغطية الخزينة ${coverNow} شهر — تحت ${TREASURY_COVER_FLOOR_MONTHS}.`,
+      `تغطية الخزينة ${monthsOrFractionCountAr(coverNow)} — تحت ${monthsOrFractionCountAr(TREASURY_COVER_FLOOR_MONTHS)}.`,
     ];
     if (coverPrev !== null) {
       if (coverNow < coverPrev) {
-        lines.push(`وهي تهبط — كانت ${coverPrev} شهر في الشهر الماضي.`);
+        lines.push(`وهي تهبط — كانت ${monthsOrFractionCountAr(coverPrev)} في الشهر الماضي.`);
       } else if (coverNow > coverPrev) {
-        lines.push(`تصعد من ${coverPrev} شهر، لسه تحت الأرضية.`);
+        lines.push(`تصعد من ${sinceMonthsOrFractionCountAr(coverPrev)}، لسه تحت الأرضية.`);
       } else {
-        lines.push(`وهي ثابتة عند مستواها منذ الشهر الماضي (${coverPrev} شهر).`);
+        lines.push(`وهي ثابتة عند مستواها منذ الشهر الماضي (${monthsOrFractionCountAr(coverPrev)}).`);
       }
     }
     if (topOutflow) {

@@ -1009,3 +1009,19 @@ export const DIAMOND_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 ماسات» / «11 ماسةً» — diamond count. */
 export const diamondsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DIAMOND_COUNT_FORMS_AR)}`;
+
+export const MONTH_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شهرًا', two: 'شهرين', few: 'أشهر', many: 'شهرًا',
+};
+
+/** «3 أشهر» / «2 شهرين» — month duration amount. */
+export const monthsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MONTH_OBJECT_COUNT_FORMS_AR)}`;
+
+/** «3 أشهر» / «0.5 شهر» — month count, fraction singular. */
+export const monthsOrFractionCountAr = (n: number): string =>
+  Number.isInteger(n) ? monthsCountAr(n) : `${n} شهر`;
+
+/** «من 3 أشهر» / «من 2 شهرين» — month count after من. */
+export const sinceMonthsOrFractionCountAr = (n: number): string =>
+  Number.isInteger(n) ? sinceMonthsCountAr(n) : `${n} شهر`;

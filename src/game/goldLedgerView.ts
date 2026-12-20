@@ -14,6 +14,7 @@ import {
   ledgerMonthStart,
 } from './goldLedger';
 import { goldLedgerSummary } from './hudDetails';
+import { monthsCountAr } from './countNounAr';
 import { citizenWealthSilver, roundToCopperStep } from './silver';
 import type { GameState, LedgerEntry } from './types';
 
@@ -165,7 +166,7 @@ export function goldLedgerMovementBalanceReasonView(
     `الظاهر دلوقتي: ${ledger.length}.`,
     ...(checkpointMonths > 0
       ? [
-          `الأقدم ملخص بمجاميع ${checkpointMonths} شهر.`,
+          `الأقدم ملخص بمجاميع ${monthsCountAr(checkpointMonths)}.`,
           'المجاميع محفوظة، ما ضاعتش.',
         ]
       : [

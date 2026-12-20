@@ -27,7 +27,7 @@ import { citizenFoodNeedVarietyEffectView, citizenSatisfactionView, formatCitize
 import { citizenWageAmbitionView } from '../game/payroll';
 import { purseExactGold } from '../game/investmentFinance';
 import { formatGoldAmountAr } from '../game/silver';
-import { pointsCountAr, yearsCountAr } from '../game/countNounAr';
+import { monthsCountAr, pointsCountAr, yearsCountAr } from '../game/countNounAr';
 import { citizenOriginView } from '../game/citizenOrigin';
 import { computeCitizenInfluence } from '../game/people';
 import { DEFECTION_STAGE_AR } from '../game/defection';
@@ -1184,7 +1184,7 @@ export function CitizenCard({
                   >
                     <span>{row.themeAr}</span>
                     <span className="font-extrabold text-[#2B2118]">
-                      مستوى {row.level} · {row.practiceMonths} شهر ممارسة
+                      مستوى {row.level} · ممارسة {monthsCountAr(row.practiceMonths)}
                     </span>
                   </div>
                 ))}

@@ -9426,3 +9426,17 @@ simulation sound (93,252 ticks, gold 1574, population 16).
 Build green boot stamp V3.1761; manifest 427 files digest
 c0dc5558, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1762 month counted noun: month faces printed a fixed
+counted noun («بعد 6 شهراً», «3 شهرًا أثناء», «مجاميع 3 شهر»,
+«قبل التأسيس (3 شهر)», «3 شهر ممارسة», «تغطية 1 شهر»);
+now monthsObjectCountAr/monthsOrFractionCountAr/
+sinceMonthsOrFractionCountAr/sinceMonthsCountAr/monthsCountAr
+(«2 شهرين», «3 أشهر», «0.5 شهر»). Guard v31762 fail-before
+(helper missing + fixed forms) then green 30/30 incl. 60
+ticks; v31761, honest-text, advisor-daily, mortality green;
+mizan-panel failure identical on V3.1761 base. One-minute
+simulation sound (93,372 ticks, gold 1574, population 16).
+Build green boot stamp V3.1762; manifest 427 files digest
+46ca7bf3, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

@@ -31,6 +31,7 @@ import { aggregateDailyFood, resolvePreferredLeisureTheme } from './needs';
 import { TRAIT_LABELS_AR } from './personality';
 import { STRINGS } from './strings';
 import { workingCitizenIds } from './workerCounts';
+import { sinceMonthsCountAr } from './countNounAr';
 import type {
   Citizen,
   CitizenMemoryKind,
@@ -256,7 +257,7 @@ export function explainCitizenDrive(
           : 0;
       lineAr = employed
         ? monthsInJob >= 6
-          ? `أكثر ما يشغله الآن: عمله في ${citizen.jobThemeId ? STRINGS.themes[citizen.jobThemeId].name : 'عمله'} —\nصار من أهل المكان بعد ${monthsInJob} شهراً فيه`
+          ? `أكثر ما يشغله الآن: عمله في ${citizen.jobThemeId ? STRINGS.themes[citizen.jobThemeId].name : 'عمله'} —\nصار من أهل المكان بعد ${sinceMonthsCountAr(monthsInJob)} فيه`
           : `أكثر ما يشغله الآن: عمله في ${citizen.jobThemeId ? STRINGS.themes[citizen.jobThemeId].name : 'عمله'} —\nهو ${TRAIT_LABELS_AR.ambition[citizen.traits.ambition]} ويركّز على كسبه وتقدّمه`
         : citizen.wealth < 20
           ? 'أكثر ما يشغله الآن: البحث عن عمل — لا\nوظيفة له حاليًا وماله شحيح،\nوالعمل أول ما يفكر فيه'
