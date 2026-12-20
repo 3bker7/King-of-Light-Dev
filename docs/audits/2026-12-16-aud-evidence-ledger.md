@@ -6710,3 +6710,15 @@ after incl. 60 ticks; v31571/honest-text/advisor-daily green;
 build green boot stamp V3.1572; manifest 426 files digest
 6ca0963a, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1573 market listing silver name: player-market listing faces
+named raw silver counts («220 فضة / وحدة» for a jewelry unit at
+base price, ally/buy-1/buy-10 totals and my-listings unit the
+same), hiding the gold part although a unit price itself passes
+one gold (band up to 10x base). Faces now name gold and silver
+through formatSilverAr; under-gold naming unchanged. Guard
+v31573 6 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31572/honest-text/advisor-daily green (11/11
+files); build green boot stamp V3.1573; manifest 426 files
+digest 43bd3765, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

@@ -416,11 +416,11 @@ export function MarketOverlay({
 
                           <div className="text-left shrink-0">
                             <div className="font-extrabold text-[#8A5F12] tabular-nums-latin">
-                              {listing.unitPriceSilver} فضة / وحدة
+                              {formatSilverAr(listing.unitPriceSilver)} / وحدة
                             </div>
                             {isAllied && (
                               <div className="text-xs font-bold text-[#2D6E3B] tabular-nums-latin">
-                                بعد خصم الحليف: {oneSplit.buyerPaysSilver} فضة
+                                بعد خصم الحليف: {formatSilverAr(oneSplit.buyerPaysSilver)}
                               </div>
                             )}
                           </div>
@@ -439,7 +439,7 @@ export function MarketOverlay({
                               onClick={() => onBuyListing(listing.id, 1)}
                               className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold tabular-nums-latin transition-colors"
                             >
-                              شراء 1 ({oneSplit.buyerPaysSilver} فضة)
+                              شراء 1 ({formatSilverAr(oneSplit.buyerPaysSilver)})
                             </button>
                             {listing.qty >= 10 && (
                               <button
@@ -453,7 +453,7 @@ export function MarketOverlay({
                                 onClick={() => onBuyListing(listing.id, 10)}
                                 className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold tabular-nums-latin transition-colors"
                               >
-                                شراء 10 ({tenSplit.buyerPaysSilver} فضة)
+                                شراء 10 ({formatSilverAr(tenSplit.buyerPaysSilver)})
                               </button>
                             )}
                             <button
@@ -643,7 +643,7 @@ export function MarketOverlay({
                           <div className="min-w-0">
                             <div className="font-extrabold text-[#2B2118] tabular-nums-latin">
                               {STRINGS.resources[l.resource]} ×{l.qty} ·{' '}
-                              {l.unitPriceSilver} فضة
+                              {formatSilverAr(l.unitPriceSilver)}
                             </div>
                             <div className="text-xs text-[#6F5C43] tabular-nums-latin">
                               متبقي {daysLeft} يوم حقيقي
