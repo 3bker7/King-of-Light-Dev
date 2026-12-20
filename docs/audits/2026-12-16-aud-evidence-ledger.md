@@ -9758,3 +9758,15 @@ not this slice. One-minute simulation sound (97,450 ticks,
 gold 1569, population 16). Build green boot stamp V3.1787;
 manifest 427 files digest 6c21106f, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1788 cash-cover days counted noun: market-story solvency
+causes printed fixed «يوم» for every cash-cover value
+(«تغطية النقد: 2 يوم», «تغطية النقد: 3 يوم»). Now via
+existing daysOrFractionCountAr («2 يومان», «2.5 يوم»,
+«3 أيام», «11 يوم»), same one-decimal rounding. Guard
+v31788 fail-before (4 defect fails + version/list) then
+green 13/13 incl. 60 ticks; v31787, honest-text,
+advisor-daily, v31646, market-bites, v31700 green
+(16/16). One-minute simulation sound (107,744 ticks,
+gold 1960, population 16). Build green boot stamp
+V3.1788; manifest 427 files digest c424df70, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

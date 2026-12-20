@@ -41,6 +41,7 @@ import { addCitizenMemory } from './personality';
 import { wholesalePrice } from './pricing';
 import { addToPrivateBooks } from './privateBooks';
 import { makeSlotKey } from './production';
+import { daysOrFractionCountAr } from './countNounAr';
 import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import type {
@@ -263,11 +264,6 @@ export interface SolvencyPassResult {
   liquidatedCubeIds: number[];
 }
 
-function fmt1(n: number): string {
-  const r = Math.round(n * 10) / 10;
-  return Number.isInteger(r) ? String(r) : r.toFixed(1);
-}
-
 /**
  * The daily solvency pass: evaluate every private business once per
  * game day, record transitions into the market-story log, and settle
@@ -336,7 +332,9 @@ export function runDailySolvencyPass(
       `قيمة المخزون بسعر السوق: ${formatGoldAmountAr(metrics.stockValue)}`,
       `أجور متأخرة مسجلة: ${formatGoldAmountAr(metrics.unpaidWages)}`,
       `صافي المركز: ${formatGoldAmountAr(metrics.equity)}`,
-      `تغطية النقد: ${fmt1(metrics.cashCoverDays)} يوم`,
+      // V3.1788: cover is a day count — dual/plural/fraction forms
+      // via daysOrFractionCountAr, same one-decimal rounding.
+      `تغطية النقد: ${daysOrFractionCountAr(Math.round(metrics.cashCoverDays * 10) / 10)}`,
     ];
     if (transition === 'illiquid') {
       story.push({
