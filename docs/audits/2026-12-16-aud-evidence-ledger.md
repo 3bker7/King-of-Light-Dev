@@ -9035,3 +9035,15 @@ One-minute simulation sound (89,016 ticks, gold 1692,
 population 16). Build green boot stamp V3.1732; manifest
 427 files digest 0484cae5, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1733 land counted nouns: land face printed fixed forms
+(«3 قطعة ملكك», «2 قطعة خاصة», «3 قرية مستقلة»,
+«3 أرض قابلة للشراء», «لمدة 2 يوم»); now countedNounAr
+(«3 قطع ملكك», «2 قطعتان خاصتان», «3 قرى مستقلة»,
+«3 أراضٍ قابلة للشراء», «لمدة 2 يومين», steps/bank months).
+Guard v31733 fail-before (helpers missing, fixed forms in face)
+then green incl. 60 ticks; v31732, v31681 (pins updated),
+honest-text, advisor-daily green (13/13). One-minute simulation
+sound (92,459 ticks, gold 1688, population 16). Build green boot
+stamp V3.1733; manifest 427 files digest 852b71b1, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import { landOwnershipPricePurchaseView } from '../src/game/landView';
+import { independentVillagesCountAr } from '../src/game/countNounAr';
 import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
@@ -29,7 +30,7 @@ const text = view.linesAr.join('\n');
 ok('player plots name unit', text.includes(`${view.playerPlots} قطعة ملكك`), text);
 ok('private plots name unit', text.includes(`${view.privatePlots} قطعة خاصة`), text);
 ok('neutral plots name unit', text.includes(`${view.neutralPlots} قطعة محايدة`), text);
-ok('village plots name unit', text.includes(`${view.villagePlots} قرية مستقلة`), text);
+ok('village plots name unit', text.includes(independentVillagesCountAr(view.villagePlots)), text);
 ok('bank plots name unit', text.includes(`${view.bankPlots} قطعة عند بنك الشعب`), text);
 
 const village = fresh.cubes.find((c) => c.isVillage)!;
@@ -38,7 +39,7 @@ const villageText = villageView.linesAr.join('\n');
 ok('village reputation threshold names scale',
   villageText.includes('سمعتك 55 من 100 أو أكتر'), villageText);
 ok('village progress names days',
-  villageText.includes('تقدمها دلوقتي 0 يوم من 2 يوم'), villageText);
+  villageText.includes('تقدمها دلوقتي 0 يوم من 2 يومين'), villageText);
 ok('village current reputation names scale',
   villageText.includes(`وسمعتك ${Math.floor(fresh.reputation)} من 100`), villageText);
 

@@ -873,6 +873,7 @@ export const CURATED = [
   'tests/v31730-build-reaction-payroll-counted-noun-test.ts',
   'tests/v31731-houses-unit-counted-noun-test.ts',
   'tests/v31732-civil-registry-counted-noun-test.ts',
+  'tests/v31733-land-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -644,3 +644,47 @@ export const VISA_ARRIVAL_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 وافدين» / «11 وافدًا» — visa-arrival count. */
 export const visaArrivalsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, VISA_ARRIVAL_COUNT_FORMS_AR)}`;
+
+export const INDEPENDENT_VILLAGE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قرية مستقلة', two: 'قريتان مستقلتان',
+  few: 'قرى مستقلة', many: 'قرية مستقلة',
+};
+
+/** «3 قرى مستقلة» / «11 قرية مستقلة» — independent-village count. */
+export const independentVillagesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, INDEPENDENT_VILLAGE_COUNT_FORMS_AR)}`;
+
+export const PRIVATE_PLOT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قطعة خاصة', two: 'قطعتان خاصتان',
+  few: 'قطع خاصة', many: 'قطعة خاصة',
+};
+
+/** «3 قطع خاصة» / «11 قطعة خاصة» — private-plot count. */
+export const privatePlotsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PRIVATE_PLOT_COUNT_FORMS_AR)}`;
+
+export const NEUTRAL_PLOT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قطعة محايدة', two: 'قطعتان محايدتان',
+  few: 'قطع محايدة', many: 'قطعة محايدة',
+};
+
+/** «3 قطع محايدة» / «11 قطعة محايدة» — neutral-plot count. */
+export const neutralPlotsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, NEUTRAL_PLOT_COUNT_FORMS_AR)}`;
+
+export const PURCHASABLE_LAND_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أرض قابلة للشراء', two: 'أرضان قابلتان للشراء',
+  few: 'أراضٍ قابلة للشراء', many: 'أرضًا قابلة للشراء',
+};
+
+/** «3 أراضٍ قابلة للشراء» — purchasable-land count. */
+export const purchasableLandsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PURCHASABLE_LAND_COUNT_FORMS_AR)}`;
+
+export const STEP_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'خطوة', two: 'خطوتان', few: 'خطوات', many: 'خطوة',
+};
+
+/** «3 خطوات» / «11 خطوة» — palace-distance step count. */
+export const stepsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, STEP_COUNT_FORMS_AR)}`;
