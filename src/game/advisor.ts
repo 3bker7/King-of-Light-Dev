@@ -3809,10 +3809,19 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       });
     }
     if (hasWell && needs.water < 50) {
+      // V3.1391: low water score never arms a new well beside
+      // a stopped well — same law as the first step and the
+      // water summary line (V3.1304/V3.1370): the stopped
+      // well is named and opened first.
+      const stoppedWell = advisorWellState(input.cubes).idleCubeId;
       missing.push({
         severity: 'high',
-        textAr: `الماء شحيح حالياً (درجة الماء ${needs.water}/100) — ابنِ بئراً`,
-        action: { type: 'arm_theme', themeId: 'well' },
+        textAr: stoppedWell !== null
+          ? `الماء قليل (درجة ${needs.water}/100) — البئر واقف صيانة، ادفعها`
+          : `الماء شحيح حالياً (درجة الماء ${needs.water}/100) — ابنِ بئراً`,
+        action: stoppedWell !== null
+          ? { type: 'focus_cube', cubeId: stoppedWell }
+          : { type: 'arm_theme', themeId: 'well' },
       });
     }
   }

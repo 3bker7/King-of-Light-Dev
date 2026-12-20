@@ -4374,3 +4374,16 @@ honest-text, advisor-daily, v31388 and v31389 green (8/8
 files); build green boot stamp V3.1390; manifest 424 files
 digest 89999203, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1391 advisor daily water-need stopped well: the daily
+summary's water-scarcity line always armed a new well beside a
+working well when the water score was low, even with a
+maintenance-stopped well beside it ready to draw again. It now
+names and opens the stopped well (either half), arms the well
+only when none stands stopped, and stays silent with plenty of
+water stored. Guard v31391 4 defect FAIL before (plus
+version/list), 16/16 after incl. 60 ticks; honest-text,
+advisor-daily, v31370 and v31390 green (10/10 files); build
+green boot stamp V3.1391; manifest 424 files digest 0fdae2e0,
+candidate rules 8d6a81fc excluded. No economy/Firebase/public.
+AUD 0/24.
