@@ -8069,3 +8069,19 @@ slice without overwriting it. One-minute simulation sound
 (95,086 ticks, gold 1688, population 16). Build green boot
 stamp V3.1667; manifest 426 files digest c5b0f66e, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1668 clinic count units named (2026-12-20)
+Clinic patient counts printed bare with no unit: treated/waiting
+last month and needing-medicine/mild counts all ended in naked
+numbers, while advisor lines name «مرضى» and the restock line
+beside them names «وحدة» for medicine; the affordable-restock
+count was bare too. All now name «مريضًا» / «وحدة», every line
+under 12 words. Display only, no frozen-economy number changed.
+Guard v31668 5 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31667, honest-text, advisor-daily green
+(11/11 files); v3298 pin updated to named wording, its two
+remaining failures and v3233/v3812 failures identical to the
+V3.1667 base. One-minute simulation sound (92,283 ticks, gold
+1692, population 16). Build green boot stamp V3.1668; manifest
+426 files digest 8b49c9a2, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

@@ -826,7 +826,7 @@ export function getClinicPanelView(input: {
   if (hasClinic && staffed && !degraded && medicineMissing > 0 && treasuryGold !== null) {
     restockLineAr =
       restockShortfallGold !== null && restockShortfallGold > 0
-        ? `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب)\nهيتشري ${affordableUnits} بس — ناقص ${formatSilverAr(restockShortfallSilver ?? 0)}`
+        ? `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب)\nهيتشري ${affordableUnits} وحدة بس — ناقص ${formatSilverAr(restockShortfallSilver ?? 0)}`
         : `دواء ناقص ${medicineMissing} وحدة (${restockCostGold} ذهب) — تتملي أول الشهر`;
   }
 
@@ -875,15 +875,15 @@ export function getClinicPanelView(input: {
 export function clinicLastMonthLinesAr(view: ClinicPanelView): string[] {
   const lines: string[] = [];
   if (view.hasLastMonthRecord) {
-    lines.push(`اتعالج الشهر اللي فات: ${view.treatedLastMonth}`);
+    lines.push(`اتعالج الشهر اللي فات: ${view.treatedLastMonth} مريضًا`);
     if (view.waitingLastMonth > 0) {
-      lines.push(`استنى من غير علاج: ${view.waitingLastMonth}`);
+      lines.push(`استنى من غير علاج: ${view.waitingLastMonth} مريضًا`);
     }
   } else {
     lines.push('لسه مفيش شهر علاج مسجل للعيادة دي');
   }
-  lines.push(`محتاج دواء: ${view.kingdomNeedingMedicine}`);
-  lines.push(`خفيف مش محتاج دواء: ${view.kingdomNoMedicineNeeded}`);
+  lines.push(`محتاج دواء: ${view.kingdomNeedingMedicine} مريضًا`);
+  lines.push(`خفيف مش محتاج دواء: ${view.kingdomNoMedicineNeeded} مريضًا`);
   return lines;
 }
 
