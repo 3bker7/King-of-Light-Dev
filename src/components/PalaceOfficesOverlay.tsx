@@ -915,9 +915,9 @@ export function PalaceOfficesOverlay({
                           </span>
                           <span className="text-xs font-bold text-[#6F5C43] text-left shrink-0">
                             <span className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-                              الأجر {wage}
+                              الأجر {wage} ذهب
                               {line.factor !== 1
-                                ? ` بدل ${Math.max(line.tableWage, state.minimumWageGold)}`
+                                ? ` بدل ${Math.max(line.tableWage, state.minimumWageGold)} ذهب`
                                 : ''}
                             </span>
                             {' · '}

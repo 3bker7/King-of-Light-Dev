@@ -223,7 +223,7 @@ export function citizenClothingPurchaseWearView(
       `احتياطيه المطلوب ${citizenRequiredReserveGold} ذهب`,
       'منه 10 ذهب أساسي',
       ...(citizenWageReserveGold > 0
-        ? [`ومنه ${citizenWageReserveGold} أجور عليه`]
+        ? [`ومنه ${citizenWageReserveGold} ذهب أجور عليه`]
         : []),
       ...(citizenAge < 15
         ? ['لسه تحت 15 سنة فمش هيشتري', 'ملابس ولا أحذية بنفسه دلوقتي']

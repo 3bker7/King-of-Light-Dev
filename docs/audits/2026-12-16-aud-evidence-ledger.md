@@ -7627,3 +7627,17 @@ One-minute simulation sound (92,528 ticks, gold 1574,
 population 16). Build green boot stamp V3.1639; manifest 426
 files digest 27d9ce30, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1640 wage currency named (2026-12-20)
+Wage gold left bare on two player faces: offices wage table
+«الأجر {wage} بدل {table}» named no currency while both numbers
+are gold (flooredWage / minimumWageGold); clothing reserve line
+«ومنه {reserve} أجور عليه» left gold bare while sibling reserve
+lines name «ذهب». Both now name ذهب on short lines under 12
+words; display only, no frozen-economy number changed. Guard
+v31640 5 FAIL before (3 defect + version/list), green after
+incl. 60 ticks; v31639, honest-text, advisor-daily green.
+One-minute simulation sound (96,710 ticks, gold 1570,
+population 16). Build green boot stamp V3.1640; manifest 426
+files, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
