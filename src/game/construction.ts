@@ -731,8 +731,8 @@ export function executeActivateIstisna(state: GameState): {
       state,
       success: false,
       errorAr: m.status === 'frozen'
-        ? `الاستصناع موقوف للتعثر، باقي ${remaining} ذهب — سدّد أولًا.`
-        : `عقد استصناع قائم، باقي ${remaining} ذهب — أكمل سداده.`,
+        ? `الاستصناع موقوف للتعثر، باقي ${formatGoldAmountAr(remaining)} — سدّد أولًا.`
+        : `عقد استصناع قائم، باقي ${formatGoldAmountAr(remaining)} — أكمل سداده.`,
     };
   }
   if (state.peoplesBank.gold <= BANK_RESERVE_FLOOR) {
@@ -787,7 +787,7 @@ export function executeRepayIstisnaFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي الاستصناع ${remaining}، ذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)}، ينقصك ${formatGoldAmountAr(remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)}.`,
+      errorAr: `باقي الاستصناع ${formatGoldAmountAr(remaining)}\nذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)}، ينقصك ${formatGoldAmountAr(remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)}.`,
     };
   }
   const tx = transferGold(state, {
@@ -802,7 +802,7 @@ export function executeRepayIstisnaFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي الاستصناع ${remaining}، ذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)}، ينقصك ${formatGoldAmountAr(Math.max(0, remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100))}.`,
+      errorAr: `باقي الاستصناع ${formatGoldAmountAr(remaining)}\nذهبك ${formatGoldAmountAr(Math.max(0, state.gold) + (state.treasurySilver ?? 0) / 100)}، ينقصك ${formatGoldAmountAr(Math.max(0, remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100))}.`,
     };
   }
   // Settlement releases any pledge and grows the king's credit record.

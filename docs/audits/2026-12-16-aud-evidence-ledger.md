@@ -6964,3 +6964,15 @@ v31491 green (13/13 files); build green boot stamp V3.1592;
 manifest 426 files digest 1c65ab74, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1593 istisna remaining name: istisna balance faces named
+the remaining balance as bare decimal gold («باقي 37.5 ذهب»)
+or with no currency («باقي الاستصناع 37.5،») hiding the
+silver part. All four faces now name gold/silver through
+formatGoldAmountAr; repay line split under 12 words. Guard
+v31593 7 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31592/honest-text/advisor-daily green
+(11/11 files); construction-test 2 failures identical to
+base. Build green boot stamp V3.1593; manifest 426 files
+digest 30d5dee8, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
