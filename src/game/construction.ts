@@ -544,10 +544,9 @@ export function landBuildOfferShortfallLineAr(
 ): string | null {
   const shortfall = Math.round((Number(shortfallGold) || 0) * 100) / 100;
   if (!(shortfall > 0)) return null;
-  const shown = Number.isInteger(shortfall)
-    ? String(shortfall)
-    : String(shortfall).replace(/0+$/, '').replace(/\.$/, '');
-  return `ناقصك ${shown} ذهب عشان تشتري وتبني هنا`;
+  // V3.1489: name the fraction in silver («11 ذهب و25 فضة»),
+  // never bare decimal gold, like every other shortfall face.
+  return `ناقصك ${formatGoldAmountAr(shortfall)} عشان تشتري وتبني هنا`;
 }
 
 export interface AppliedConstructionFunding {

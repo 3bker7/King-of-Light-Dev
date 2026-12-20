@@ -41,7 +41,7 @@ if (line) {
   const frac = line(11.25);
   console.log('LINE', JSON.stringify(frac));
   ok('fractional shortfall named exactly',
-    typeof frac === 'string' && frac.includes('11.25'), String(frac));
+    typeof frac === 'string' && frac.includes('11 ذهب و25 فضة'), String(frac));
   ok('fractional line under 12 words', words(frac) < 12, String(frac));
   // Affordable / nonsense: silent.
   ok('zero shortfall stays silent', line(0) === null);

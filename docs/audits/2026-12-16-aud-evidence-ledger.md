@@ -5670,3 +5670,16 @@ v31487/honest-text/advisor-daily green; construction-test 2
 failures identical on V3.1487 base; build green boot stamp
 V3.1488; manifest 426 files, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1489 land shortfall silver: the land card and the
+«شراء وبناء» offer line printed a fractional shortfall as bare
+decimal gold («ناقصهم 11.25 ذهب») although quarter-price
+forest/sea land leaves exactly that fraction and the land view
+names it «11 ذهب و25 فضة». Both faces now use the silver
+denomination; no price/logic change. Guard v31489 3 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31488/v31478/honest-text/advisor-daily green (12/12 files, v31478
+pin updated to the silver wording); build green boot stamp
+V3.1489; manifest 426 files digest da401ca4, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
