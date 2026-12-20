@@ -6151,3 +6151,13 @@ at 99.5. Guard v31527 3 defect FAIL before (plus version/list),
 build green boot stamp V3.1527; manifest 426 files digest
 b11f17de, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1528 satisfaction arrears half silver: satisfaction reasons
+arrears row floored arrears silver, so 0.5 silver arrears alone
+vanished from the face and mixed arrears hid the half. Row now
+keeps the half, forged clamped at 99.5. Guard v31528 3 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31527/v31513/honest-text/advisor-daily green (12/12 files);
+build green boot stamp V3.1528; manifest 426 files digest
+6c24ad76, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

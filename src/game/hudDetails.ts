@@ -674,11 +674,14 @@ export function satisfactionReasons(
   // owed per citizen, capped at ARREARS_PENALTY_MAX — and overdue
   // istisna feeds the same engine channel (arrearsWithIstisna). The
   // row shows 100 minus that real penalty, never a permanent 0/100.
-  // V3.1502: exact pool — whole gold plus the 0..99 silver
-  // remainder, so silver-only arrears are never silent here.
+  // V3.1502: exact pool — whole gold plus the silver remainder,
+  // so silver-only arrears are never silent here. V3.1528: the
+  // remainder settles in half-silver steps, so keep the half
+  // (forged clamped at 99.5) instead of flooring it away.
   const wageArrearsSilver =
     Math.max(0, Math.floor(state.arrears) || 0) * 100 +
-    Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0)));
+    Math.min(99.5, Math.max(0,
+      Math.round((state.salarySystem?.unpaidSilver ?? 0) * 2) / 2));
   const wageArrears = wageArrearsSilver / 100;
   const istisnaArrears = istisnaOverdue(state.constructionIstisna);
   if (wageArrears > 0 || istisnaArrears > 0) {
