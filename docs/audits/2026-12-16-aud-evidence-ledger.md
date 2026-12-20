@@ -8982,3 +8982,17 @@ sound (92,279 ticks, gold 1692, population 16). Build
 green boot stamp V3.1728; manifest 427 files digest
 cb87b97e, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1729 arrivals counted nouns: arrival-camp faces printed
+fixed forms (advisor «3 قادم ينتظر», daily «قادمون 1
+ينتظرون», province/monthly/save «3 قادم في الطريق»); now
+countedNounAr with agreeing verb («3 قادمين ينتظرون»,
+«2 قادمان ينتظران», «11 قادمًا ينتظرون»), remedy link on
+«بيوتًا» kept at every count. Guard v31729 fail-before
+(9 defect fails) then green incl. 60 ticks; v31728,
+v31048 (pins updated), v31371, v31267, honest-text,
+advisor-daily green; v3890 version-pin failure identical
+on V3.1728 base. One-minute simulation sound (92,729
+ticks, gold 1688, population 16). Build green boot stamp
+V3.1729; manifest 427 files digest e8167bb7, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

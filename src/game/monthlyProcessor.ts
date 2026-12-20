@@ -1,4 +1,5 @@
 import { runAgingAndMilestones } from './aging';
+import { newcomersCountAr } from './countNounAr';
 import { computeUpkeepDue, runClassMonthlyPass, runUpkeep, CLOSURE_NO_SALE_MONTHS } from './classes';
 import { sellClosedBusinessStock } from './closureSale';
 import { addToPrivateBooks, snapshotPrivateBooks } from './privateBooks';
@@ -2692,7 +2693,7 @@ export function runMonthlyProcessor(
         'camp_full',
         nextTotalMonths,
         campRefCubeId,
-        `مخيم الوصول ممتلئ — ${nextPendingArrivals} قادم في الطريق، ومفيش معاد مضمون`
+        `مخيم الوصول ممتلئ — ${newcomersCountAr(nextPendingArrivals)} في الطريق، ومفيش معاد مضمون`
       )
     );
   }

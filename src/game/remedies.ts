@@ -244,9 +244,11 @@ export function briefingLineRemedies(
       push({ labelAr: 'العيادة', action: a });
     }
     // The waiting-arrivals line names «بيوتًا» without «ابنِ» (the
+    // verb agrees with the count — ينتظر/ينتظران/ينتظرون — so the
+    // named homes word itself carries the link at every count; the
     // shortened face text) — link the named homes to arming a house,
     // same pattern as the clinic line above (V3.1267).
-    if (a.themeId === 'house' && text.includes('ينتظرون بيوتًا')) {
+    if (a.themeId === 'house' && text.includes('بيوتًا')) {
       push({ labelAr: 'بيوتًا', action: a });
     }
   } else if (a.type === 'open_bourse') {

@@ -64,20 +64,20 @@ for (const file of [
 // Face defect 2: pending arrivals carry no-date limit.
 const province = src('src/components/ProvincePanel.tsx');
 const campBlock = province.slice(
-  province.indexOf('قادم في الطريق'),
-  province.indexOf('قادم في الطريق') + 300);
+  province.indexOf('newcomersCountAr(state.pendingArrivals)'),
+  province.indexOf('newcomersCountAr(state.pendingArrivals)') + 300);
 check('province pending arrivals declare no guaranteed date',
   campBlock.includes('ومفيش معاد وصول مضمون'));
 const advisor = src('src/game/advisor.ts');
 check('advisor camp-full line declares no guaranteed date',
-  advisor.includes('قادم ينتظر، ومفيش معاد مضمون'));
+  advisor.includes('newcomersWaitingCountAr(pendingArrivals)}، ومفيش معاد مضمون'));
 check('advisor waiting-homes line declares no guaranteed date',
-  advisor.includes('ينتظرون بيوتًا، ومفيش معاد مضمون'));
+  advisor.includes('بيوتًا، ومفيش معاد مضمون'));
 check('camp-full events declare no guaranteed date (both paths)',
   src('src/game/monthlyProcessor.ts')
-    .includes('قادم في الطريق، ومفيش معاد مضمون')
+    .includes('newcomersCountAr(nextPendingArrivals)} في الطريق، ومفيش معاد مضمون')
   && src('src/game/save.ts')
-    .includes('قادم في الطريق، ومفيش معاد مضمون'));
+    .includes('newcomersCountAr(nextPendingArrivals)} في الطريق، ومفيش معاد مضمون'));
 
 // Investment by execution: financing capped at deficit.
 const funding = investmentFundingView({

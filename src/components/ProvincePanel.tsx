@@ -22,7 +22,7 @@ import {
 import type { GameState, Province, ProvinceEventKind } from '../game/types';
 import {
   CITIZEN_COUNT_FORMS_AR, HOUSE_COUNT_FORMS_AR, LAND_COUNT_FORMS_AR,
-  countedNounAr, landPlotsCountAr, vacantSeatsCountAr,
+  countedNounAr, landPlotsCountAr, newcomersCountAr, vacantSeatsCountAr,
 } from '../game/countNounAr';
 
 interface ProvincePanelProps {
@@ -171,7 +171,7 @@ export function ProvincePanel({
           </div>
           {state.pendingArrivals > 0 && (
             <div className="text-xs font-bold text-[#9E2E22]">
-              {state.pendingArrivals} قادم في الطريق
+              {newcomersCountAr(state.pendingArrivals)} في الطريق
               <div>ومفيش معاد وصول مضمون</div>
             </div>
           )}

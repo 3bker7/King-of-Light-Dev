@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, plotsCountAr, pointsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
+import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, plotsCountAr, pointsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -3080,8 +3080,8 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr: stoppedHouse !== null
-        ? `مخيم الوصول: ${pendingArrivals} ينتظر — بيت واقف صيانة، ادفعها.`
-        : `مخيم الوصول ممتلئ — ${pendingArrivals} قادم ينتظر، ومفيش معاد مضمون`,
+        ? `مخيم الوصول: ${newcomersWaitingCountAr(pendingArrivals)} — بيت واقف صيانة، ادفعها.`
+        : `مخيم الوصول ممتلئ — ${newcomersWaitingCountAr(pendingArrivals)}، ومفيش معاد مضمون`,
       action: stoppedHouse !== null
         ? { type: 'focus_cube', cubeId: stoppedHouse }
         : { type: 'arm_theme', themeId: 'house' },
@@ -4098,8 +4098,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     missing.push({
       severity: 'medium',
       textAr: stoppedHouse !== null
-        ? `قادمون ${input.pendingArrivals} ينتظرون — بيت واقف صيانة، ادفعها.`
-        : `قادمون ${input.pendingArrivals} ينتظرون بيوتًا، ومفيش معاد مضمون.`,
+        ? `${newcomersWaitingCountAr(input.pendingArrivals)} — بيت واقف صيانة، ادفعها.`
+        : `${newcomersWaitingCountAr(input.pendingArrivals)} بيوتًا، ومفيش معاد مضمون.`,
       action: stoppedHouse !== null
         ? { type: 'focus_cube', cubeId: stoppedHouse }
         : { type: 'arm_theme', themeId: 'house' },

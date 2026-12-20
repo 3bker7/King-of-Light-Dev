@@ -243,6 +243,14 @@ export const NEWCOMER_COUNT_FORMS_AR: CountNounFormsAr = {
 export const newcomersCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, NEWCOMER_COUNT_FORMS_AR)}`;
 
+/** Waiting verb agreeing with its count: ينتظر/ينتظران/ينتظرون. */
+export const waitingVerbAr = (n: number): string =>
+  n === 1 ? 'ينتظر' : n === 2 ? 'ينتظران' : 'ينتظرون';
+
+/** «3 قادمين ينتظرون» — waiting newcomers, noun and verb agreeing. */
+export const newcomersWaitingCountAr = (n: number): string =>
+  `${newcomersCountAr(n)} ${waitingVerbAr(n)}`;
+
 export const DECISION_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'قرار', two: 'قراران', few: 'قرارات', many: 'قرارًا',
 };

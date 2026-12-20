@@ -27,6 +27,7 @@ import {
   VILLAGE_JOIN_REQUIRED_DAYS,
   VILLAGE_NAMES,
 } from './constants';
+import { newcomersCountAr } from './countNounAr';
 import {
   appendOrMergeFaxes,
   sanitizeOfficeFaxesOnHydrate,
@@ -2708,7 +2709,7 @@ export function simulateOfflineProgress(
         'camp_full',
         finalEventMonth,
         campRefCubeId,
-        `مخيم الوصول ممتلئ — ${nextPendingArrivals} قادم في الطريق، ومفيش معاد مضمون`
+        `مخيم الوصول ممتلئ — ${newcomersCountAr(nextPendingArrivals)} في الطريق، ومفيش معاد مضمون`
       )
     );
   }
