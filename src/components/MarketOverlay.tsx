@@ -262,7 +262,7 @@ export function MarketOverlay({
             <span>مستحقاتي</span>
             {pendingClaimSilver > 0 && (
               <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin">
-                {pendingClaimSilver}
+                {formatSilverAr(pendingClaimSilver)}
               </span>
             )}
           </button>

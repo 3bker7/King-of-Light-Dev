@@ -773,7 +773,7 @@ export function BankOverlay({
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
                 <div className="text-xs text-[#6F5C43] font-bold">ذهب البنك</div>
                 <div className="font-black text-[#2B2118] tabular-nums-latin">
-                  {state.peoplesBank.gold} ذهب{(state.peoplesBank.silver ?? 0) > 0 ? ` و${state.peoplesBank.silver} فضة` : ''}
+                  {formatGoldAmountAr(treasuryExactGold(state.peoplesBank.gold, state.peoplesBank.silver))}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">

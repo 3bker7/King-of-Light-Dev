@@ -7303,3 +7303,18 @@ version/list), green after incl. 60 ticks; honest-text, v31615,
 advisor-daily green. One-minute simulation sound. Build green
 boot stamp V3.1616; manifest 426 files, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1617 market badge / bank tile silver (2026-12-20)
+World-market «مستحقاتي» tab badge showed a bare silver count
+with no currency (7500 while the tab body names «75 ذهب»), and
+the People's Bank gold tile read raw peoplesBank.silver (forged
+10000 named «10000 فضة» hiding 100 gold, NaN named «NaN»). Badge
+now formatSilverAr like its tab body; tile now treasuryExactGold
+(forged clamped 99.5, NaN zero) under 12 words. No gate or
+frozen-economy number changed, display only. Guard v31617 4
+defect FAIL before (plus version/list), green after incl. 60
+ticks; honest-text, v31616, advisor-daily green (11/11 files).
+One-minute simulation sound (91,667 ticks, satisfaction 91,
+gold 1577 bounded). Build green boot stamp V3.1617; manifest
+426 files digest 4fe3b058, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
