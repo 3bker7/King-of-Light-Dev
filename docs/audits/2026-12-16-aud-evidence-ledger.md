@@ -4080,3 +4080,17 @@ incl. 60 ticks; honest-text 36/36, advisor-daily 83/83,
 v31365, v31366, v3277 green; build green boot stamp
 V3.1367; manifest 424 files digest ad107fa2, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1368 entertainment reason empty venue: the satisfaction
+daily-life reason gave generic advice even when a staffed
+cafe/restaurant stood with an empty kitchen serving nobody
+(advisor law V3.1337: an empty venue is filled, not passed
+over). It now names it — «المطعم فاضي — افتحه وشوف مخزونه»
+(cafe likewise) routed to that venue, same staffing/store
+reading as the advisor; stocked twin, absent store data keep
+the old advice. Guard v31368 2 defect FAIL before (empty
+restaurant/cafe read stopped/generic), 14/14 after incl. 60
+ticks; honest-text 36/36, advisor-daily 83/83, v31367,
+v31337 green; build green boot stamp V3.1368; manifest 424
+files, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.

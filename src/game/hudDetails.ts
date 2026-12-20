@@ -382,6 +382,32 @@ export function satisfactionReasons(
   // named stopped with repair advice, and with none standing the
   // fix builds — a visit to a degraded building solves nothing.
   const venue = operatingCube(state, ['cafe', 'theater', 'restaurant']);
+  // V3.1368: a staffed cafe/restaurant with an empty kitchen
+  // serves nobody (advisor law V3.1337) — name filling it
+  // instead of generic advice. Same staffing/store reading as
+  // the advisor; a stocked twin silences its empty one, and
+  // absent store data stays unknown.
+  const emptyVenue = ((): { cubeId: number; themeId: 'cafe' | 'restaurant' } | null => {
+    const stores = state.chains?.stores;
+    if (!stores) return null;
+    const staffing = computeStaffing(
+      cubes as Cube[], state.population, state.citizens ?? []);
+    const stockedTypes = new Set<string>();
+    const empties: { cubeId: number; themeId: 'cafe' | 'restaurant' }[] = [];
+    for (const c of cubes) {
+      if (c.owner !== 'player' || c.degraded) continue;
+      for (const slot of [0, 1] as const) {
+        const themeId = slot === 0 ? c.themeId : c.secondThemeId;
+        if (themeId !== 'cafe' && themeId !== 'restaurant') continue;
+        if (!staffing.staffedSlots.has(makeSlotKey(c.id, slot))) continue;
+        const store = stores[makeSlotKey(c.id, slot)];
+        const units = themeId === 'cafe' ? store?.drink : store?.meal;
+        if ((units ?? 0) > 0) stockedTypes.add(themeId);
+        else empties.push({ cubeId: c.id, themeId });
+      }
+    }
+    return empties.find((v) => !stockedTypes.has(v.themeId)) ?? null;
+  })();
   reasons.push({
     id: 'entertainment',
     labelAr: 'الحياة اليومية',
@@ -391,14 +417,20 @@ export function satisfactionReasons(
       (standingMosque
         ? `\nمنها +${ENTERTAINMENT_MOSQUE_BONUS} لوجود مسجد قائم، مش لعدد حضور الصلاة.`
         : ''),
-    adviceAr: !venue.operating && venue.stopped
-      ? 'مكان الحياة اليومية موجود بس واقف ومش شغال —\nصلّحه وشغّل عماله، أو ابنِ مقهى جديد.'
-      : 'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
-    fix: venue.operating
-      ? { kind: 'cube', cubeId: venue.operating.id }
-      : venue.stopped
-        ? { kind: 'cube', cubeId: venue.stopped.id }
-        : { kind: 'build', themeId: 'cafe' },
+    adviceAr: emptyVenue
+      ? emptyVenue.themeId === 'cafe'
+        ? 'المقهى فاضي — افتحه وشوف مخزونه.'
+        : 'المطعم فاضي — افتحه وشوف مخزونه.'
+      : !venue.operating && venue.stopped
+        ? 'مكان الحياة اليومية موجود بس واقف ومش شغال —\nصلّحه وشغّل عماله، أو ابنِ مقهى جديد.'
+        : 'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
+    fix: emptyVenue
+      ? { kind: 'cube', cubeId: emptyVenue.cubeId }
+      : venue.operating
+        ? { kind: 'cube', cubeId: venue.operating.id }
+        : venue.stopped
+          ? { kind: 'cube', cubeId: venue.stopped.id }
+          : { kind: 'build', themeId: 'cafe' },
   });
 
   // V3.277: the arrears deduction is gradual — 8 points per gold
