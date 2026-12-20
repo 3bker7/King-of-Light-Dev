@@ -1774,7 +1774,7 @@ export function Inspector({
                         : 'text-[#2B2118]'
                     }`}
                   >
-                    {upkeep} ذهب
+                    {formatGoldAmountAr(upkeep)}
                     {upkeep > upkeepAvailable ? ' — تتجاوز الخزينة والقصر!' : ''}
                   </span>
                 </div>

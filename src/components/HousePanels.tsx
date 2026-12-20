@@ -128,9 +128,9 @@ export function ShopHousePanel({
         {label}: مبيعات {l.sales} · مشتريات {l.purchases} · أجور {l.wages}
       </div>
       <div>
-        صيانة {l.upkeep} · ضريبة مشروع محصّلة {formatGoldAmountAr(l.tax)} ·{' '}
+        صيانة {formatGoldAmountAr(l.upkeep)} · ضريبة مشروع محصّلة {formatGoldAmountAr(l.tax)} ·{' '}
         <span className={l.net >= 0 ? 'text-[#2E7D43] font-extrabold' : 'text-[#A83629] font-extrabold'}>
-          صافي الربح {l.net} ذهب
+          صافي الربح {formatGoldAmountAr(l.net)}
         </span>
       </div>
     </div>

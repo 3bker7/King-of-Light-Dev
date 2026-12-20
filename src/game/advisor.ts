@@ -2885,7 +2885,7 @@ export function computeAdvisorBriefing(
     ) {
       lines.push({
         severity: 'medium',
-        textAr: `صيانة الشهر الماضي ناقصة: دُفع ${stats.upkeepPaid} من ${stats.upkeepDue}.`,
+        textAr: `صيانة الشهر الماضي ناقصة:\nدُفع ${formatGoldAmountAr(stats.upkeepPaid)} من ${formatGoldAmountAr(stats.upkeepDue)}.`,
         action: advisorPalaceAction(input.cubes),
       });
     }

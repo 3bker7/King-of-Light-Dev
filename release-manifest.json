@@ -1,6 +1,6 @@
 {
- "version": "V3.1595",
- "digest": "8b44512b1c33451fd8e5a09d7c08e8e71657a9ab47ab0add44ed77fd520dc492",
+ "version": "V3.1596",
+ "digest": "6cd4799ef98e6d071df0558054fcad2a023cbb6646e1070e2ba8fe82ee23b461",
  "files": [
   {
    "path": "index.html",
@@ -560,7 +560,7 @@
   },
   {
    "path": "src/components/HousePanels.tsx",
-   "sha256": "7d82d76c573c748d07a9572c241ce0237ff9d6464149cc41bf90521b41bd46ba"
+   "sha256": "d0f71ca54cd8dbc566c332845d161d25ac2956451d84ac3760f32d33ead59267"
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "e28e73779550b10c5da15ada0f8c5c5283f70053f360f3c46bb7df7159e11efa"
+   "sha256": "5777cff022308ebc396674bc8433445a90cf2c6af04b04aaee74fb96f07c95bf"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "f1f4060857f3b4ee345cdd0eeb8e6513b4f333f2c237065105814be290e87d84"
+   "sha256": "499616dc768b9d166bf8df1d6880ab3224de7483de59a6e94de41f7abd468c79"
   },
   {
    "path": "src/game/aging.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d49075902d22442024a53102e3146a44e3890b1bf598fd449e7101970a37fa05"
+   "sha256": "d24cc1e1226663269ef4e899a117aa47553644de9e1b9f35fd02ad89dd25c7f5"
   },
   {
    "path": "src/game/visas.ts",

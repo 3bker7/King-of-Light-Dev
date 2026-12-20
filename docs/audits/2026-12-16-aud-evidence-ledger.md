@@ -7001,3 +7001,14 @@ v31594/honest-text/advisor-daily green (4/4 files). Build green
 boot stamp V3.1595; manifest 426 files digest 8b44512b,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1596 upkeep name: palace next-month upkeep face named
+fractional gold bare («1.5 ذهب»); advisor last-month shortfall
+named paid/due bare with no currency; shop ledger upkeep bare
+and net fractional gold bare. All now name gold/silver through
+formatGoldAmountAr; advisor line split under 12 words. Guard
+v31596 10 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31595/honest-text/advisor-daily green (11/11
+files). Build green boot stamp V3.1596; manifest 426 files
+digest 6cd4799e, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

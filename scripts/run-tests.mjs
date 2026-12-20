@@ -736,6 +736,7 @@ export const CURATED = [
   'tests/v31593-istisna-remaining-name-test.ts',
   'tests/v31594-istisna-installment-name-test.ts',
   'tests/v31595-istisna-contract-name-test.ts',
+  'tests/v31596-upkeep-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
