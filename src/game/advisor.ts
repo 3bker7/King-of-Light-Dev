@@ -2873,7 +2873,7 @@ export function computeAdvisorBriefing(
     if (crownUpkeep > available) {
       lines.push({
         severity: 'high',
-        textAr: `صيانة قادمة ${crownUpkeep} ذهب؛ المتاح ${advisorAvailableAr(available)}.`,
+        textAr: `صيانة قادمة ${formatGoldAmountAr(crownUpkeep)}؛ المتاح ${advisorAvailableAr(available)}.`,
         // V3.1380: high warning, same palace place that shows
         // the upkeep forecast — never buttonless.
         action: advisorPalaceAction(input.cubes),
@@ -4310,7 +4310,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (crownUpkeep > available) {
       guidance.push({
         severity: 'high',
-        textAr: `صيانة قادمة ${crownUpkeep} ذهب؛ المتاح ${advisorAvailableAr(available)}.`,
+        textAr: `صيانة قادمة ${formatGoldAmountAr(crownUpkeep)}؛ المتاح ${advisorAvailableAr(available)}.`,
         // V3.1380: same palace remedy as the monthly line.
         action: advisorPalaceAction(input.cubes),
       });

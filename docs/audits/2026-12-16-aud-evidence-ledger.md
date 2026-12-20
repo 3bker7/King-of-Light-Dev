@@ -6952,3 +6952,15 @@ v31590/honest-text/advisor-daily green; build green boot stamp
 V3.1591; manifest 426 files, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1592 upkeep silver name: the advisor «صيانة قادمة» lines
+(monthly + daily) named crown upkeep as bare decimal gold
+(«1.5 ذهب» at month 2; upkeep is 0.5 gold per built slot
+times the age factor) hiding the silver part. Both now name
+gold/silver through formatGoldAmountAr; under 12 words. Guard
+v31592 4 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31591/honest-text/advisor-daily/v31380/
+v31491 green (13/13 files); build green boot stamp V3.1592;
+manifest 426 files digest 1c65ab74, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
