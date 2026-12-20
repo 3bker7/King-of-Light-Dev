@@ -5970,3 +5970,16 @@ v3277 failures identical to V3.1510 base; build green boot
 stamp V3.1511; manifest 426 files digest f7a1eec3,
 candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1512 poverty arrears silver: monthly advisor poverty line
+read wage arrears as whole gold only, so silver-only arrears
+(99 silver) beside a stopped workplace named and opened the
+workplace, and with no workplace armed a new shop, while
+whole-gold arrears route to the bank as the direct cause of
+empty pockets. Poverty remedy now reads the exact pool.
+Guard v31512 4 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31511/v31394/honest-text/advisor-daily
+green (12/12 files); build green boot stamp V3.1512; manifest
+426 files digest 1c70a34f, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public.
+AUD 0/24.

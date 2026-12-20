@@ -2752,17 +2752,22 @@ export function computeAdvisorBriefing(
     // stand (bank, same remedy as the arrears lines); a stopped
     // workplace is opened, not replaced; otherwise the shop
     // build that opens jobs is armed (V3.1376 remedy).
+    // V3.1512: arrears are one exact pool — silver-only arrears
+    // (gold 0, silver standing) are unpaid wages too, never a
+    // stopped workplace or a new shop instead of the bank.
     const stoppedWorkplace = advisorStoppedWorkplaceCubeId(input.cubes);
+    const arrearsStanding =
+      arrearsPoolSilver(input.arrears, input.arrearsSilver) > 0;
     lines.push({
       severity: 'medium',
       textAr:
-        input.arrears <= 0 && stoppedWorkplace !== null
+        !arrearsStanding && stoppedWorkplace !== null
           ? `متوسط ثروة المواطن ${avgCitizenWealth} — مكان عمل واقف صيانة، ادفعها.`
           : avgCitizenWealth < 10
             ? `جيوب المواطنين شبه فارغة: متوسط الثروة ${avgCitizenWealth} ذهب فقط`
             : `متوسط ثروة المواطن ${avgCitizenWealth} — الشعب فقير`,
       action:
-        input.arrears > 0
+        arrearsStanding
           ? { type: 'open_bank' }
           : stoppedWorkplace !== null
             ? { type: 'focus_cube', cubeId: stoppedWorkplace }
