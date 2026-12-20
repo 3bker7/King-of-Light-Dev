@@ -5589,3 +5589,15 @@ v31480/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1481; manifest 426 files digest f3f4d35e,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1482 invite-code status lines: the pending old invite-code
+goal status was one 12-word line on the player's face, against
+the law that full details never reach 12 words. The status now
+carries a real line break and the goals card renders the breaks;
+no new text. Guard v31482 3 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31481/honest-text/advisor-daily green (4/4 files); build green
+boot stamp V3.1482; manifest 426 files digest 8fe2670c,
+candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

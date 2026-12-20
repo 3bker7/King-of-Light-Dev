@@ -235,7 +235,7 @@ export function Objectives({
                   <div className={`text-[13px] font-extrabold leading-snug text-[#2B2118] ${c.claimed ? 'line-through opacity-80' : ''}`}>
                     {c.labelAr}{c.optional && <span className="text-[#8A5F12]"> — اختياري</span>}
                   </div>
-                  <div className={`text-xs font-bold ${c.claimed ? 'text-[#285E33]' : 'text-[#6F5C43]'}`}>{c.statusAr}</div>
+                  <div className={`text-xs font-bold whitespace-pre-line ${c.claimed ? 'text-[#285E33]' : 'text-[#6F5C43]'}`}>{c.statusAr}</div>
                   <div className="text-xs font-bold text-[#8A5F12]">{c.natureAr}</div>
                 </div>
               </div>

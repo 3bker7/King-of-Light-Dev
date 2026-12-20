@@ -1124,7 +1124,7 @@ export function openGoalCards(
           natureAr: 'نظام قديم انتهى — الجاهز قابل للاستلام، المعلق لا',
           statusAr: s.claimed.includes('invite-code') ? 'مسجلة مستلمة في حفظك ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
-            : `الكود «${s.inviteCodePending}» على جهازك وغير متأكد — البديل رابط الإحالة عند فتحه.` }]
+            : `الكود «${s.inviteCodePending}» على جهازك وغير متأكد —\nالبديل رابط الإحالة عند فتحه.` }]
       : []),
   ];
 }
