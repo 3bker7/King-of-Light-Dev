@@ -7461,3 +7461,16 @@ base. One-minute simulation sound (95,820 ticks, gold 1573,
 population 16). Build green boot stamp V3.1627; manifest
 426 files digest 48758bcc, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1628 bourse modal treasury exact (2026-12-20)
+Bourse modal header printed whole treasury gold only while the
+panel below read the exact purse: 1 gold + 99.5 silver read
+«الذهب: 1» over a panel counting the silver. Header now shares
+treasuryExactGold + formatGoldAmountAr (half-silver steps, forged
+clamped 99.5, NaN/negative silver zero) under 12 words; display
+only, no gate or frozen-economy number changed. Guard v31628
+3 defect FAIL before (plus version/list), 12/12 green after incl.
+60 ticks; v31627, honest-text, advisor-daily green. One-minute
+simulation sound (92,700 ticks, gold 1573, population 16).
+Build green boot stamp V3.1628; manifest 426 files, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

@@ -25,6 +25,7 @@ import { referralView, type ReadyReferralGrantView } from '../game/referral';
 import type { OpenGoalsState } from '../game/openGoals';
 import { MONTH_DAYS } from '../game/constants';
 import { isDeveloperActive as isDeveloperAccount } from '../game/developerMode';
+import { formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { STRINGS } from '../game/strings';
 import type { AdvisorAction, GameState, TradedResourceKey } from '../game/types';
 import {
@@ -97,8 +98,12 @@ export function BourseModal({
                 {STRINGS.bourse.title}
               </h2>
               <div className="text-xs font-bold text-[#8A5F12]">
-                {STRINGS.goldLabel}:{' '}
-                <span className="tabular-nums-latin">{state.gold}</span>
+                {/* V3.1628: exact treasury — whole gold alone hid
+                    the silver the panel below already counts. */}
+                الخزنة:{' '}
+                <span className="tabular-nums-latin">
+                  {formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}
+                </span>
               </div>
             </div>
           </div>
