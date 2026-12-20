@@ -58,8 +58,8 @@ ok('old short wage reason gains unit',
 // Every other player face names points; no bare twin remains.
 const faces: Array<[string, string, string[]]> = [
   ['bourse badge + living cost', 'src/components/BoursePanel.tsx',
-    ['الغلاء: {state.inflationIndex} نقطة',
-     'تكلفة المعيشة: {gauges.basketIndex} نقطة',
+    ['الغلاء: {pointsCountAr(state.inflationIndex)}',
+     'تكلفة المعيشة: {pointsCountAr(gauges.basketIndex)}',
      'تكلفة المعيشة الطبيعية من 85 إلى 125 نقطة']],
   ['inspector badge', 'src/components/Inspector.tsx',
     ['<span>{state.inflationIndex} نقطة</span>']],

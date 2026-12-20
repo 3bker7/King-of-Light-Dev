@@ -42,6 +42,7 @@ import {
 } from '../game/bourseView';
 import { formatGoldAmountAr, formatSilverAr, treasuryExactGold } from '../game/silver';
 import { neighbourKingdomLineAr } from '../game/worldDemand';
+import { pointsCountAr } from '../game/countNounAr';
 
 interface BoursePanelProps {
   state: GameState;
@@ -187,7 +188,7 @@ export function BoursePanel({
             )}`}
           >
             <Gauge className="w-3.5 h-3.5 shrink-0" />
-            <span>الغلاء: {state.inflationIndex} نقطة</span>
+            <span>الغلاء: {pointsCountAr(state.inflationIndex)}</span>
           </div>
         </div>
       </div>
@@ -250,12 +251,12 @@ export function BoursePanel({
           </div>
           <div className="grid grid-cols-2 gap-1.5 tabular-nums-latin">
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
-              تكلفة المعيشة: {gauges.basketIndex} نقطة
+              تكلفة المعيشة: {pointsCountAr(gauges.basketIndex)}
               {gauges.basketTrendPoints !== null && (
                 <span className="opacity-80">
                   {' '}
                   ({gauges.basketTrendPoints > 0 ? '+' : ''}
-                  {gauges.basketTrendPoints} نقطة عن أول سعر متسجل)
+                  {pointsCountAr(gauges.basketTrendPoints)} عن أول سعر متسجل)
                 </span>
               )}
               <div className="opacity-70">تكلفة المعيشة الطبيعية من 85 إلى 125 نقطة</div>

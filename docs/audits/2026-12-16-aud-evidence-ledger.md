@@ -8658,3 +8658,18 @@ One-minute simulation sound (92,681 ticks, gold 1573,
 population 16). Build green boot stamp V3.1704;
 manifest 427 files digest a3681963, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1705 bourse-panel points counted-noun form (2026-12-20)
+Bourse panel printed one fixed counted form for every
+inflation/basket point count («الغلاء: 103 نقطة»,
+«تكلفة المعيشة: 103 نقطة», trend «+3 نقطة»); now via
+countedNounAr pointsCountAr («103 نقاط», «+3 نقاط»,
+«2 نقطتان»). Guard v31705: 4 defect fails before (plus
+version/list), 8/8 green after incl. 60 ticks; v31704,
+v31703, honest-text (36/36) and advisor-daily (83/83)
+green; v31678 pin updated, its one inspector-badge
+failure identical to V3.1704 base. One-minute simulation
+sound (90,747 ticks, gold 1577, population 16). Build
+green boot stamp V3.1705; manifest 427 files digest
+da0915c7, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
