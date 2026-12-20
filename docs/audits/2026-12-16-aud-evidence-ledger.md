@@ -9454,3 +9454,16 @@ sound (92,696 ticks, gold 1573, population 16).
 Build green boot stamp V3.1763; manifest 427 files digest
 c3d4f467, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1764 unburied graves counted noun: advisor unburied-grave
+faces printed a fixed counted noun («100 قبرًا», «103 قبرًا»);
+now gravesCountAr («100 قبر», «103 قبور», «111 قبرًا») in
+monthly and daily advisor lines, and the cemetery building
+card shares it. Guard v31764 fail-before (4 defect fails +
+version/list) then green 14/14 incl. 60 ticks; v31763,
+v31717, honest-text, advisor-daily green (13/14 files);
+v3535 version-pin failure identical on V3.1763 base.
+One-minute simulation sound (109,348 ticks, gold 1962,
+population 16). Build green boot stamp V3.1764; manifest
+427 files digest 1a62eefd, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

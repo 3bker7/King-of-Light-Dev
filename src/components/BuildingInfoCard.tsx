@@ -12,7 +12,7 @@ import {
 } from '../game/buildingInfo';
 import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
 import { STRINGS } from '../game/strings';
-import { secondsCountAr } from '../game/countNounAr';
+import { gravesCountAr, secondsCountAr } from '../game/countNounAr';
 import type { ChainResourceKey, PriceMap, ResourceKey, ThemeId } from '../game/types';
 import { ThemeIcon } from './ResourceIcon';
 
@@ -203,7 +203,7 @@ export function BuildingInfoCard({
           )}
           {info.graves !== null && (
             <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
-              قبور: {info.graves} قبراً في القطعة الواحدة
+              قبور: {gravesCountAr(info.graves)} في القطعة الواحدة
             </p>
           )}
           {info.entertainment !== null && (

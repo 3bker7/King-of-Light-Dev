@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -3163,10 +3163,10 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: 'high',
         textAr: stoppedCemetery !== null
-          ? `${unburied} قبرًا بلا دفن — المقبرة واقفة صيانة، ادفعها.`
+          ? `${gravesCountAr(unburied)} بلا دفن — المقبرة واقفة صيانة، ادفعها.`
           : unburied > 30
-            ? `${unburied} قبرًا بلا دفن — ابنِ مقبرة.`
-            : `${unburied} قبراً بلا دفن — ابنِ مقبرة تليق بموتى المملكة`,
+            ? `${gravesCountAr(unburied)} بلا دفن — ابنِ مقبرة.`
+            : `${gravesCountAr(unburied)} بلا دفن — ابنِ مقبرة تليق بموتى المملكة`,
         action: stoppedCemetery !== null
           ? { type: 'focus_cube', cubeId: stoppedCemetery }
           : { type: 'arm_theme', themeId: 'cemetery' },
@@ -4202,10 +4202,10 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
         missing.push({
           severity: 'high',
           textAr: stoppedCemetery !== null
-            ? `${unburied} قبرًا بلا دفن — المقبرة واقفة صيانة، ادفعها.`
+            ? `${gravesCountAr(unburied)} بلا دفن — المقبرة واقفة صيانة، ادفعها.`
             : unburied > 30
-              ? `${unburied} قبرًا بلا دفن — ابنِ مقبرة.`
-              : `${unburied} قبراً بلا دفن حالياً — ابنِ مقبرة تليق بموتى المملكة`,
+              ? `${gravesCountAr(unburied)} بلا دفن — ابنِ مقبرة.`
+              : `${gravesCountAr(unburied)} بلا دفن حالياً — ابنِ مقبرة تليق بموتى المملكة`,
           action: stoppedCemetery !== null
             ? { type: 'focus_cube', cubeId: stoppedCemetery }
             : { type: 'arm_theme', themeId: 'cemetery' },

@@ -1,6 +1,6 @@
 {
- "version": "V3.1762",
- "digest": "46ca7bf30fb6678ba61302a9bf7f7dd5612c634e42f5c0eb0bfe3a77d3931855",
+ "version": "V3.1764",
+ "digest": "1a62eefd3d9d2036f3086d73bede67cb75772d224077cc9028893210dca60711",
  "files": [
   {
    "path": "index.html",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "f013b03b502d12ef9571f931756e687f35896a843ad98af381533903222375aa"
+   "sha256": "0d7a16352a0197f438530fb374f4aa874deee8e652aeb4654e0b78eb2c422c79"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "96590df193acfb83fbb262897af8463fdd7c8513bc0a2b41006aa753ee9cbfc0"
+   "sha256": "626fe2913c49f1ab889d42ad38da7443fc101fff8d85b96a41e5314d7190d1d4"
   },
   {
    "path": "src/game/aging.ts",
@@ -1136,7 +1136,7 @@
   },
   {
    "path": "src/game/mizanDetectors.ts",
-   "sha256": "12a54b1b0b748f9ad4126642829a08ecc083e3252dff3024fcede46643e449cb"
+   "sha256": "32de4bbbfc481e8b389e5017a3fa154b6ec42f4b01f0d0399cef1b68725d2c87"
   },
   {
    "path": "src/game/mizanGauges.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4faeec96e185174148ad094c7192c6812171ed3e3a90ea8fc39f972353bfa0e2"
+   "sha256": "f023620311eca9835a02da5c23a48f28a308f9e21637f3cd759a8853c7ad82c5"
   },
   {
    "path": "src/game/visas.ts",
@@ -1472,7 +1472,7 @@
   },
   {
    "path": "src/game/wageIndex.ts",
-   "sha256": "fd1b327c523e324abd87eb2b2ac499a52bab47504a8bb4663f8465d31b474fac"
+   "sha256": "d237628fdca90b791c8b592901587fd90a9d1698145a98c7b2a0974f5e6af433"
   },
   {
    "path": "src/game/wagePressure.ts",
