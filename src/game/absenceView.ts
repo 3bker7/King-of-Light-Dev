@@ -12,7 +12,7 @@
 // alone (never the daily wages a second time), and the net
 // arrears change in exact silver.
 import { ABSENCE_MAX_SECONDS } from './absenceClock';
-import { formatSilverAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { formatDurationArabic } from './strings';
 import type { AwayReportData } from './types';
 
@@ -144,7 +144,7 @@ export function absenceTimeShieldSettlementView(
         absence.dailyWagePaidSilver > 0
           ? `أجور يومية مدفوعة ${formatSilverAr(absence.dailyWagePaidSilver)}.`
           : 'مفيش أجور يومية مدفوعة في التقرير ده.'
-      }${report.payrollPaid > 0 ? `\nدفعات حدود الشهور ${report.payrollPaid} ذهب، بلا إعادة أجور يومية.` : ''}${
+      }${report.payrollPaid > 0 ? `\nدفعات حدود الشهور ${formatGoldAmountAr(report.payrollPaid)}، بلا إعادة أجور يومية.` : ''}${
         typeof absence.arrearsDeltaSilver === 'number'
           ? absence.arrearsDeltaSilver > 0
             ? `\nصافي متأخرات الرواتب المجمعة زاد ${formatSilverAr(absence.arrearsDeltaSilver)}.`

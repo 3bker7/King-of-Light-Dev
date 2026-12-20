@@ -82,10 +82,10 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
               <div className="flex items-center gap-2 font-bold text-[#2B2118]">
                 <Wallet className="w-4 h-4 text-[#14524A]" />
-                <span>رواتب اتدفعت وانت غايب: {report.payrollPaid}</span>
+                <span>رواتب اتدفعت وانت غايب: {formatGoldAmountAr(report.payrollPaid)}</span>
               </div>
               <span className="text-sm font-extrabold text-[#A83629] tabular-nums-latin">
-                -{report.payrollPaid}
+                -{formatGoldAmountAr(report.payrollPaid)}
               </span>
             </div>
           )}

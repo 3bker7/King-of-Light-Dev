@@ -7034,3 +7034,16 @@ after incl. 60 ticks; v31597/honest-text/advisor-daily green.
 Build green boot stamp V3.1598; manifest 426 files digest
 e2693aa4, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1599 away payroll name: away-report boundary payroll line named
+bare fractional gold with no currency («رواتب اتدفعت وانت غايب:
+12.5») and the settlement detail named fractional gold bare
+(«دفعات حدود الشهور 12.5 ذهب»), although boundary payroll settles
+in silver and reaches the report divided by 100. Both now name
+gold/silver through formatGoldAmountAr; stale v3791 amount pin
+updated to «107 ذهب و60 فضة». Guard v31599 5 defect FAIL before
+(plus version/list), 15/15 after incl. 60 ticks;
+v31598/honest-text/advisor-daily/v3358/v31274 green, v3791 only
+stale version pin as base. Build green boot stamp V3.1599;
+manifest 426 files, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

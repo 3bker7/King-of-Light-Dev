@@ -53,7 +53,7 @@ check('boundary payroll clause present', clause.length > 0, text);
 check('old 12-word clause gone',
   !text.includes('من غير إعادة حساب الأجور اليومية'), clause);
 check('clause under 12 words', words(clause) < 12, `${words(clause)}: ${clause}`);
-check('amount kept', clause.includes('107.6') && clause.includes('ذهب'), clause);
+check('amount kept', clause.includes('107 ذهب و60 فضة'), clause);
 check('no-recount meaning kept', clause.includes('بلا إعادة أجور يومية'), clause);
 const moneyLines = absenceTimeShieldSettlementView(report).linesAr[3].split('\n');
 check('every money line under 12 words',
