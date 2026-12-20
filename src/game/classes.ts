@@ -9,6 +9,7 @@ import {
 import { ageYears } from './citizens';
 import { HUNGER_AVG_SCORE_THRESHOLD, meanNeedHistory7 } from './needs';
 import { addCitizenMemory } from './personality';
+import { privateProjectsIncomeAr } from './countNounAr';
 import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
@@ -493,7 +494,7 @@ export function explainClassAr(
   const classId = derived.get(citizen.id) ?? 'unemployed';
   const reasons: string[] = [];
   if (inputs.ownedBusinesses > 0) {
-    reasons.push(`يملك ${inputs.ownedBusinesses} ${inputs.ownedBusinesses === 1 ? 'مشروع خاص' : 'مشاريع خاصة'} تدرّ عليه دخلًا`);
+    reasons.push(`يملك ${privateProjectsIncomeAr(inputs.ownedBusinesses)}`);
   }
   if (inputs.employed && citizen.jobThemeId) {
     const jobName = STRINGS.themes[citizen.jobThemeId]?.name ?? 'عمل';

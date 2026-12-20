@@ -9770,3 +9770,15 @@ advisor-daily, v31646, market-bites, v31700 green
 gold 1960, population 16). Build green boot stamp
 V3.1788; manifest 427 files digest c424df70, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1789 class private-projects counted noun: citizen-card
+class explanation printed fixed plural for every count
+(«يملك 2 مشاريع خاصة», «يملك 11 مشاريع خاصة»). Now via new
+privateProjectsIncomeAr («2 مشروعين خاصين يدران», «3 مشاريع
+خاصة تدرّ», «11 مشروعًا خاصًا يدرّ»). Guard v31789 fail-before
+(5 defect fails + version/list) then green 13/13 incl. 60
+ticks; v31788, v31606, honest-text, advisor-daily green;
+v3613 two failures identical on V3.1788 base, not this slice.
+One-minute simulation sound (96,155 ticks, gold 1570,
+population 16). Build green boot stamp V3.1789; manifest
+427 files digest dcb9853d, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

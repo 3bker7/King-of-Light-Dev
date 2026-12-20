@@ -324,6 +324,20 @@ export const PROJECT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const projectsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PROJECT_COUNT_FORMS_AR)}`;
 
+export const PRIVATE_PROJECT_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مشروع خاص', two: 'مشروعين خاصين',
+  few: 'مشاريع خاصة', many: 'مشروعًا خاصًا',
+};
+
+/** «يملك 2 مشروعين خاصين يدران عليه دخلًا» — private-project
+ *  count as verb object, adjective and income verb agreeing. */
+export const privateProjectsIncomeAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PRIVATE_PROJECT_OBJECT_COUNT_FORMS_AR)} ${
+    Math.abs(Math.floor(n)) === 2 ? 'يدران'
+      : countedNounAr(n, PRIVATE_PROJECT_OBJECT_COUNT_FORMS_AR) ===
+          PRIVATE_PROJECT_OBJECT_COUNT_FORMS_AR.few ? 'تدرّ' : 'يدرّ'
+  } عليه دخلًا`;
+
 export const LAND_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'أرض', two: 'أرضان', few: 'أراضٍ', many: 'أرضًا',
 };

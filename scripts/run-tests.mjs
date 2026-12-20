@@ -929,6 +929,7 @@ export const CURATED = [
   'tests/v31786-death-age-counted-noun-test.ts',
   'tests/v31787-embassy-without-plot-counted-noun-test.ts',
   'tests/v31788-cash-cover-days-counted-noun-test.ts',
+  'tests/v31789-class-private-projects-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
