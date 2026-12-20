@@ -40,7 +40,7 @@ export function RemedyText({
             <span key={i}>
               {seg.text}{' '}
               <span className="font-extrabold text-[#8A5F12]">
-                (يفتح في المستوى {availability.unlockLevel ?? ''})
+                (الفتح في المستوى {availability.unlockLevel ?? ''})
               </span>
             </span>
           );

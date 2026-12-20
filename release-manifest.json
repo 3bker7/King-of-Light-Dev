@@ -1,6 +1,6 @@
 {
- "version": "V3.1461",
- "digest": "7a9535f1748887846e55ffc9cb44d3c67a538dcaf83e9e4744624e03d7690931",
+ "version": "V3.1462",
+ "digest": "b9bc4be0ffd3c39004aaf484c588b4f41dd484eefd4a58553940f7ba0ac4d199",
  "files": [
   {
    "path": "index.html",
@@ -612,7 +612,7 @@
   },
   {
    "path": "src/components/RemedyText.tsx",
-   "sha256": "51c9b1608b004c66e2df820a4cedd16448cc1459164d08e2c25c97134ba00971"
+   "sha256": "529f5ace3bf26900fb444570721f44f1816dae35ab579e6983e88afe206f0f51"
   },
   {
    "path": "src/components/ResourceIcon.tsx",
@@ -716,7 +716,7 @@
   },
   {
    "path": "src/game/adviceAvailability.ts",
-   "sha256": "f6cf1e09dce9344a80d6cee49486044f845dea5728604f97e49b7d4371153ae4"
+   "sha256": "1cdeb8e0207b5b63c26d719e86795841aaf79f24cf9b7c9cf35c6fa5dc52772f"
   },
   {
    "path": "src/game/advisor.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7110db9a8b8419bbea3d2e404a22c026dad65c12491e378f6f03d7f24b75a594"
+   "sha256": "3ee3332e2d36c5585fb271bf053ad7f08c42005a195788e507d30de87308ec59"
   },
   {
    "path": "src/game/visas.ts",

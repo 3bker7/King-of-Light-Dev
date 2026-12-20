@@ -39,11 +39,16 @@ export function adviceAvailability(
       };
     }
     if (def.unlockLevel > level) {
+      const name = STRINGS.themes[action.themeId]?.name ?? 'هذا المبنى';
+      // V3.1462: the verb agrees with the building name — a
+      // feminine head noun («عيادة», «غابة أخشاب») takes «تفتح»,
+      // as every other surface already says (V3.1457-61).
+      const verb = name.split(' ')[0].endsWith('ة') ? 'تفتح' : 'يفتح';
       return {
         available: false,
         // No generic "build something else" tail: an alternative is
         // only honest when it treats the recorded problem itself.
-        lockedReasonAr: `${STRINGS.themes[action.themeId]?.name ?? 'هذا المبنى'} يفتح في المستوى ${def.unlockLevel}. مستواك الآن ${level}.`,
+        lockedReasonAr: `${name} ${verb} في المستوى ${def.unlockLevel}. مستواك الآن ${level}.`,
         unlockLevel: def.unlockLevel,
       };
     }

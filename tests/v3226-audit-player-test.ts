@@ -30,7 +30,7 @@ ok(!adviceAvailability({ type: 'open_bourse' }, 1).available, 'bourse advice loc
 ok(adviceAvailability({ type: 'open_bourse' }, 1, true).available, 'developer bypass preserved');
 const app = read('src/App.tsx');
 ok(app.includes('adviceAvailability(') && app.includes('setAdviceNoticeAr(availability.lockedReasonAr)'), 'one remedy router guards every advice route');
-ok(read('src/components/RemedyText.tsx').includes('يفتح في المستوى'), 'locked remedy is plain words, not a link');
+ok(read('src/components/RemedyText.tsx').includes('الفتح في المستوى'), 'locked remedy is plain words, not a link');
 
 // AUD-09/21: Escape covers panels that lacked it; backdrops close;
 // dialog labels + visible focus + no tap delay.

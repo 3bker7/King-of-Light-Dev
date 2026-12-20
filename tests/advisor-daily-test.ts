@@ -413,7 +413,7 @@ function isolateWorkplaces(
       (l) =>
         l.textAr.includes('ورشة النسيج') &&
         l.action.type === 'none' &&
-        l.textAr.includes('يفتح في المستوى 2')
+        l.textAr.includes('تفتح في المستوى 2')
     ),
     missingText
   );

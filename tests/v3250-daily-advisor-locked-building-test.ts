@@ -75,7 +75,7 @@ ok(!!locked && locked.textAr.includes('لا يوجد قطن ولا كتان'),
   'level 1 daily report keeps the recorded shortage cause');
 ok(locked?.action.type === 'none',
   'level 1 daily report gives no build action for the locked fiber farm');
-ok(!!locked && locked.textAr.includes('يفتح في المستوى 2'),
+ok(!!locked && locked.textAr.includes('تفتح في المستوى 2'),
   'level 1 daily report explains the lock level');
 ok(!!locked && locked.textAr.includes('الحل ينتظر فتح المستوى 2'),
   'level 1 daily report says the solution waits, no invented alternative');

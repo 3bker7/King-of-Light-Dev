@@ -5326,3 +5326,18 @@ reads 1); level 1 gets «العيادة تفتح في المستوى 2 — كم�
 build green boot stamp V3.1461; manifest 426 files digest
 7a9535f1, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1462 locked reason verb agrees: adviceAvailability always
+said «يفتح», so a level-1 king pressing a clinic/school remedy
+read «عيادة يفتح في المستوى 2» while every other surface says
+«العيادة تفتح» (AUD-11, V3.1457-61). Verb now agrees with the
+building name (feminine head noun takes «تفتح»); locked remedy
+suffix in RemedyText is gender-neutral «(الفتح في المستوى 2)».
+Guard v31462 defect FAIL before (clinic/school/tannery/forest
+masculine verb + suffix), green after incl. 60 ticks;
+v31461/advisor-daily/v31386/v31387/v3250/honest-text/v3246
+green (3 stale pins updated to the honest feminine text;
+v3226 DesignsStoreOverlay lazy failure identical in V3.1461
+base); build green boot stamp V3.1462; manifest 426 files
+digest b9bc4be0, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

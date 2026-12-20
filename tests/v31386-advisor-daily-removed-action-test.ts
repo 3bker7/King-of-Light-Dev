@@ -73,7 +73,7 @@ ok('removed clinic prepares rebuild',
 // Clinic removed at level 1: locked honestly, never armed.
 const lockedLines = daily({ playerLevel: 1 });
 const lockedClinic: any = lockedLines.find((l: any) =>
-  l.textAr.includes('أُزيل') && l.textAr.includes('يفتح في المستوى'));
+  l.textAr.includes('أُزيل') && l.textAr.includes('تفتح في المستوى'));
 ok('locked removed clinic names opening level', !!lockedClinic,
   JSON.stringify(lockedLines.map((l: any) => l.textAr)));
 ok('locked removed clinic not armed',
