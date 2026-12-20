@@ -7099,3 +7099,18 @@ incl. 60 ticks; v31602/v31512/v31394/honest-text/advisor-daily
 green. Build green boot stamp V3.1603; manifest 426 files
 digest 419b969e, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1604 investment liquidity silver: investment-request
+finance lines floored the founder purse to whole gold, so
+the purse line named «19 ذهب و99.5 فضة» while liquidity
+and net-worth lines below named only «19 ذهب». Exact purse
+(half-silver steps, forged clamped at 99.5) now feeds
+citizenFinanceView and both lines name gold/silver;
+eligibility whole-gold purseGold unchanged. Guard v31604
+10 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31603/honest-text/advisor-daily/v3838
+green, v375 3 failures identical to V3.1603 base. Build
+green boot stamp V3.1604; manifest 426 files digest
+cb66f4e0, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public.
+AUD 0/24.

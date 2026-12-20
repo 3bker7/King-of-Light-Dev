@@ -59,6 +59,27 @@ export const purseGold = (c: Pick<Citizen, 'wealth' | 'wageSilver'>): number =>
   // pick, approval gate and deduction.
   Math.max(0, Math.floor(clean(c.wealth) + Math.min(99, clean(c.wageSilver)) / 100));
 
+/** V3.1604: exact purse for display — whole-gold wealth plus
+ *  the wageSilver fraction in half-silver steps (forged clamped
+ *  at the 99.5 fraction cap). Eligibility keeps whole-gold
+ *  purseGold above; faces naming liquidity/net worth must not
+ *  floor the silver away. */
+export const purseExactGold = (
+  c: Pick<Citizen, 'wealth' | 'wageSilver'>
+): number =>
+  clean(c.wealth) +
+  Math.min(
+    99.5,
+    Math.max(
+      0,
+      Math.round(
+        (typeof c.wageSilver === 'number' && Number.isFinite(c.wageSilver)
+          ? c.wageSilver
+          : 0) * 2
+      ) / 2
+    )
+  ) / 100;
+
 /**
  * V3.111 owner-liquidity protection. Measured seed11 no-tax: a
  * standing owner could finance another project down to the half-plot
@@ -661,7 +682,13 @@ export function citizenFinanceView(input: {
   partnerCapitalGold: number;
   netWorthGold: number;
 } {
-  const liquidityGold = clean(input.liquidityGold);
+  // V3.1604: liquidity may carry the purse silver fraction;
+  // flooring it hid up to 99.5 silver from net worth.
+  const liquidityGold =
+    typeof input.liquidityGold === 'number' &&
+    Number.isFinite(input.liquidityGold)
+      ? Math.max(0, input.liquidityGold)
+      : 0;
   const capitalGold = clean(input.capitalGold);
   let outstandingGold = 0;
   let partnerCapitalGold = 0;

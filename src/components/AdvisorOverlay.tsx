@@ -47,7 +47,7 @@ import {
 import {
   citizenFinanceView,
   investmentFundingView,
-  purseGold,
+  purseExactGold,
 } from '../game/investmentFinance';
 import {
   citizenInvestmentFinancingProjectContractView,
@@ -888,7 +888,9 @@ export function AdvisorOverlay({
                 const alternatives = row.alternatives;
                 const financeView = citizenFinanceView({
                   citizenId: req.citizenId,
-                  liquidityGold: applicant ? purseGold(applicant) : row.purseGold,
+                  liquidityGold: applicant
+                    ? purseExactGold(applicant)
+                    : row.purseGold + row.purseSilver / 100,
                   capitalGold: 0,
                   contracts: state.investmentContracts ?? [],
                 });

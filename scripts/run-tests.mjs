@@ -744,6 +744,7 @@ export const CURATED = [
   'tests/v31601-month-payroll-toast-name-test.ts',
   'tests/v31602-istisna-overdue-silver-test.ts',
   'tests/v31603-average-citizen-wealth-silver-test.ts',
+  'tests/v31604-investment-liquidity-silver-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

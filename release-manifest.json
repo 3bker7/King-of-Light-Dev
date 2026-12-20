@@ -1,6 +1,6 @@
 {
- "version": "V3.1603",
- "digest": "419b969eb8a793d9b79883755f295bc6c4a78337be73535eec0c0a3e2a3b6f42",
+ "version": "V3.1604",
+ "digest": "cb66f4e019c2bbdd0bf38d61445d3b2908483e6b6ee3a1cbc25e4acae02c1178",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "4530dd935261950723f6cf83ba9720c501e0036d1ffdacfbd4d09090f8d17347"
+   "sha256": "83ec986a44621d9fc76140671160929bf3dfe550d27d2a139f9a0248eefef06e"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "0092fccbef836a0ecf7dd95425fc750940adcda33fb066de03c4dc71d5010ff9"
+   "sha256": "fadaa6dc8e6a498ce3334390f941e5cb32e62c79a56fcc42acad1ef053ad561c"
   },
   {
    "path": "src/game/citizenLook.ts",
@@ -996,7 +996,7 @@
   },
   {
    "path": "src/game/investmentFinance.ts",
-   "sha256": "a44975530abd0695516b5a0ea456707b52c2aa27e905aad8753dd0fe21970d16"
+   "sha256": "d8fa33b8cc0db5561fdf0880f1bfaf44b61b6f5a0c999298d433dfee773b18f0"
   },
   {
    "path": "src/game/inviteView.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f3ba158a47ab1e1909b5a7ba786428f088f54dacb482412f99eb0de2c25fb95b"
+   "sha256": "bf6f39c859bb378ec94ec50b815803643d9589f90a18a1b2bbc66e6a1ab93a6b"
   },
   {
    "path": "src/game/visas.ts",

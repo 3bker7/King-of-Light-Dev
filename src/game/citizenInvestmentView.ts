@@ -34,7 +34,7 @@ import {
   themeFitsTerrain,
 } from './privateLand';
 import { getCubePurchasePrice } from './production';
-import { formatSilverAr, roundToCopperStep } from './silver';
+import { formatGoldAmountAr, formatSilverAr, roundToCopperStep } from './silver';
 import { STRINGS } from './strings';
 import type { GameState, InvestmentContract, LandRequest } from './types';
 
@@ -94,11 +94,13 @@ export function investmentRequestFinanceLinesAr(input: {
   netWorthGold: number;
   outstandingGold: number;
 }): string[] {
+  // V3.1604: liquidity/net worth carry purse silver — name
+  // gold and silver, never floored whole gold alone.
   return [
-    `معاه الآن ${clean(input.liquidityGold)} ذهب`,
-    `كل ما يملكه ${clean(input.netWorthGold)} ذهب`,
+    `معاه الآن ${formatGoldAmountAr(input.liquidityGold)}`,
+    `كل ما يملكه ${formatGoldAmountAr(input.netWorthGold)}`,
     clean(input.outstandingGold) > 0
-      ? `عليه تمويل ${clean(input.outstandingGold)} ذهب`
+      ? `عليه تمويل ${formatGoldAmountAr(input.outstandingGold)}`
       : 'لا دين تمويل عليه',
   ];
 }
