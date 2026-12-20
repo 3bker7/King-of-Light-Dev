@@ -9223,3 +9223,17 @@ One-minute simulation sound (95,706 ticks, gold 1329,
 population 17). Build green boot stamp V3.1746;
 manifest 427 files digest f459e210, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1747 food/water counted nouns: food/water faces
+printed a fixed counted noun («مخزون أكل المملكة 3 وحدة
+من 3 أنواع», «يكفي حوالي 3 يوم», «المية المخزونة
+2 وحدة»); now unitsOrFraction/typesAfterMin/types/
+points/days CountAr («3 وحدات», «3 أيام»,
+«2 وحدتان», fraction «0.6 وحدة» stays singular).
+Guard v31747 fail-before (6 defect fails + version/list)
+then green 45/45 incl. 60 ticks; v31746, honest-text
+(36/36), advisor-daily (83/83), v31347 green.
+One-minute simulation sound (92,665 ticks, gold 1329,
+population 17). Build green boot stamp V3.1747;
+manifest 427 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

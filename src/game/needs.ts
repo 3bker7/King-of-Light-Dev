@@ -1,5 +1,8 @@
 import { ageYears } from './citizens';
-import { familiesAtCountAr, yearsCountAr } from './countNounAr';
+import {
+  daysCountAr, familiesAtCountAr, pointsCountAr, typesAfterMinCountAr,
+  typesCountAr, unitsOrFractionCountAr, yearsCountAr,
+} from './countNounAr';
 import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPLE_PER_WATER_PER_DAY, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
 import { STRINGS } from './strings';
@@ -730,10 +733,10 @@ export function citizenFoodEffectView(
   const workFactor = livingEfficiencyFactor(citizen);
   const pct = Math.round(workFactor * 100);
   const linesAr: string[] = [
-    `احتياجه ${needPerDay} وحدة أكل في اليوم${isWorkingHeavyJob(citizen, workingIds) ? ' (شغل تقيل بيزوّد احتياجه)' : ''}.`,
+    `احتياجه ${unitsOrFractionCountAr(needPerDay)} أكل في اليوم${isWorkingHeavyJob(citizen, workingIds) ? ' (شغل تقيل بيزوّد احتياجه)' : ''}.`,
     varietyCount === 0
       ? 'مفيش أكل واصل له دلوقتي، فلا تنوع ولا شبع.'
-      : `التنوع الواصل له ${varietyCount} من 4 أنواع${varietyBonus > 0 ? ` وبيزوّد غذاؤه +${varietyBonus} نقطة`: '\nنوع واحد مش بيزوّد حاجة؛'}؛\nالتنوع بيتحسب من الأنواع الموجودة والواصلة،\nمش من وجبة اختارها بنفسه.`,
+      : `التنوع الواصل له ${typesCountAr(varietyCount)} من 4 أنواع${varietyBonus > 0 ? ` وبيزوّد غذاؤه +${pointsCountAr(varietyBonus)}`: '\nنوع واحد مش بيزوّد حاجة؛'}؛\nالتنوع بيتحسب من الأنواع الموجودة والواصلة،\nمش من وجبة اختارها بنفسه.`,
     avg7 === null
       ? 'لسه مفيش سجل أكل 7 أيام،\nفأكله مش مأثر على سرعة شغله دلوقتي.'
       : workFactor < 1
@@ -1019,7 +1022,7 @@ export function citizenFoodNeedVarietyEffectView(
     // panels render one entry per line and swallowed embedded breaks.
     citizenLinesAr = [
       `المواطن ده عمره ${yearsCountAr(citizenAge)}`,
-      `حاجته التفصيلية ${citizenNeedPerDay} وحدة يوميًا`,
+      `حاجته التفصيلية ${unitsOrFractionCountAr(citizenNeedPerDay)} يوميًا`,
       ...(heavy
         ? ['شغل تقيل ×1.3']
         : citizenAge < 14
@@ -1030,9 +1033,9 @@ export function citizenFoodNeedVarietyEffectView(
       'الحاجة بتحسب درجة غذاؤه ورضاه بس',
       'الخصم الفعلي ثابت وحدة واحدة',
       'عن كل شخص يوميًا مهما حاجته',
-      `الواصل له حوالي ${citizenReachablePerCitizen} وحدة للفرد`,
-      `نصيب مخزن المملكة ${Number(agg.access.foodPerCapita.toFixed(2))} وحدة`,
-      `مخزون أسرته ${citizenHouseholdPantry} وحدة`,
+      `الواصل له حوالي ${unitsOrFractionCountAr(citizenReachablePerCitizen)} للفرد`,
+      `نصيب مخزن المملكة ${unitsOrFractionCountAr(Number(agg.access.foodPerCapita.toFixed(2)))}`,
+      `مخزون أسرته ${unitsOrFractionCountAr(citizenHouseholdPantry)}`,
       `عدد أفراد أسرته: ${citizenHouseholdMembers}`,
       ...(operatingSource
         ? []
@@ -1054,11 +1057,11 @@ export function citizenFoodNeedVarietyEffectView(
             'رف محل ما اشتراش منه مش بيتحسب',
           ]
         : [
-            `تنوعه الواصل ${citizenVarietyRaw} أنواع`,
+            `تنوعه الواصل ${typesCountAr(citizenVarietyRaw)}`,
             `بيتحسب ${citizenVarietyCount} من 4 بسقف التنوع`,
             ...(citizenVarietyBonus > 0
               ? [
-                  `علاوته الاسمية +${citizenVarietyBonus} نقطة في الدرجة`,
+                  `علاوته الاسمية +${pointsCountAr(citizenVarietyBonus)} في الدرجة`,
                   'الدرجة آخرها 100',
                   'ممكن تضيف أقل أو ما تضيفش',
                   'لو الدرجة مليانة أصلًا',
@@ -1113,13 +1116,13 @@ export function citizenFoodNeedVarietyEffectView(
           'الدرجة من مخزون واصل وحاجة',
           'مش سجل وجبة أكلها بنفسه',
         ]),
-    `حاجتهم التفصيلية مجمعة ${detailedNeedTotal} وحدة يوميًا`,
+    `حاجتهم التفصيلية مجمعة ${unitsOrFractionCountAr(detailedNeedTotal)} يوميًا`,
     'طفل 0.6 وبالغ 1',
     'من 60 سنة 0.8',
     'الشغل التقيل ×1.3',
     `عدد أصحاب الشغل التقيل: ${heavyCount}`,
     'الحاجة بتحسب الدرجة والرضا بس',
-    `الخصم الفعلي ${actualDailyUnits} وحدة يوميًا`,
+    `الخصم الفعلي ${unitsOrFractionCountAr(actualDailyUnits)} يوميًا`,
     'وحدة ثابتة عن كل شخص',
     `عدد سكان المملكة: ${population}`,
     ...(population !== citizens.length
@@ -1137,12 +1140,12 @@ export function citizenFoodNeedVarietyEffectView(
     ...(operatingSource
       ? [
           'مصدر الأكل شغال بطاقمه',
-          `مخزن المملكة ${warehouseFood} وحدة`,
+          `مخزن المملكة ${unitsOrFractionCountAr(warehouseFood)}`,
           ...(shelfFood > 0
-            ? [`ورف المحل ${shelfFood} وحدة أكل للبيع`]
+            ? [`ورف المحل ${unitsOrFractionCountAr(shelfFood)} أكل للبيع`]
             : []),
-          `من ${warehouseTypes} أنواع واصل للناس`,
-          `مخزون بيوت الناس ${pantryTotal} وحدة`,
+          `من ${typesAfterMinCountAr(warehouseTypes)} واصل للناس`,
+          `مخزون بيوت الناس ${unitsOrFractionCountAr(pantryTotal)}`,
           `عند ${familiesAtCountAr(pantryHouseholds)}`,
           // V3.973: the remainder above comes from the kingdom
           // warehouse when a source operates, so own-stock-only
@@ -1152,12 +1155,12 @@ export function citizenFoodNeedVarietyEffectView(
         ]
       : [
           'مفيش مصدر أكل شغال بطاقمه',
-          `مخزن المملكة ${warehouseFood} وحدة`,
+          `مخزن المملكة ${unitsOrFractionCountAr(warehouseFood)}`,
           ...(shelfFood > 0
-            ? [`ورف المحل ${shelfFood} وحدة أكل للبيع`]
+            ? [`ورف المحل ${unitsOrFractionCountAr(shelfFood)} أكل للبيع`]
             : []),
-          `من ${warehouseTypes} أنواع مقفل ومش واصل لحد`,
-          `اللي بيأكل الناس مخزون بيوتهم ${pantryTotal} وحدة`,
+          `من ${typesAfterMinCountAr(warehouseTypes)} مقفل ومش واصل لحد`,
+          `اللي بيأكل الناس مخزون بيوتهم ${unitsOrFractionCountAr(pantryTotal)}`,
           `عند ${familiesAtCountAr(pantryHouseholds)}`,
           'كل أسرة من مخزونها هي بس',
         ]),
@@ -1195,7 +1198,7 @@ export function citizenFoodNeedVarietyEffectView(
         ]
       : [
           'الجوع مش شغال دلوقتي',
-          `لو المتوسط نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} نقطة`,
+          `لو المتوسط نزل تحت ${pointsCountAr(HUNGER_AVG_SCORE_THRESHOLD)}`,
           'أو انقطع المصدر',
           'ومخزون البيوت ما غطاش',
           `الجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100`,
@@ -1329,24 +1332,24 @@ export function foodWaterStockView(
   const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
   const linesAr: string[] = [
     shelfFood > 0
-      ? `مخزون أكل المملكة ${warehouseFood} وحدة من ${foodTypes} أنواع،\nورف المحل ${shelfFood} وحدة،\nومخزون بيوت الناس ${pantryTotal} وحدة؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`
-      : `مخزون أكل المملكة ${warehouseFood} وحدة من ${foodTypes} أنواع،\nومخزون بيوت الناس ${pantryTotal} وحدة؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`,
+      ? `مخزون أكل المملكة ${unitsOrFractionCountAr(warehouseFood)} من ${typesAfterMinCountAr(foodTypes)}،\nورف المحل ${unitsOrFractionCountAr(shelfFood)}،\nومخزون بيوت الناس ${unitsOrFractionCountAr(pantryTotal)}؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`
+      : `مخزون أكل المملكة ${unitsOrFractionCountAr(warehouseFood)} من ${typesAfterMinCountAr(foodTypes)}،\nومخزون بيوت الناس ${unitsOrFractionCountAr(pantryTotal)}؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`,
     operatingSource
       ? 'مصدر الأكل شغال، فأكل المخزن واصل للناس.'
       : 'مفيش مصدر أكل شغال بطاقمه،\nفأكل المخزن مقفل ومش واصل لحد؛\nاللي في بيوت الناس بس هو اللي بيأكل أصحابه.',
-    `أكل الناس: كل يوم بيتخصم ${dailyFoodUnits} وحدة أكل —\nوحدة واحدة عن كل شخص،\nرقم ثابت للكل؛ الطفل والكبير وصاحب الشغل التقيل زي\nبعض في الخصم. الخصم من مخزون البيت الأول بحد\nاحتياج أسرته، والباقي من مخزن المملكة لو المصدر شغال،\nولو المخزون ما كفاش بياكلوا الموجود والباقي مش دين\nعليهم.`,
+    `أكل الناس: كل يوم بيتخصم ${unitsOrFractionCountAr(dailyFoodUnits)} أكل —\nوحدة واحدة عن كل شخص،\nرقم ثابت للكل؛ الطفل والكبير وصاحب الشغل التقيل زي\nبعض في الخصم. الخصم من مخزون البيت الأول بحد\nاحتياج أسرته، والباقي من مخزن المملكة لو المصدر شغال،\nولو المخزون ما كفاش بياكلوا الموجود والباقي مش دين\nعليهم.`,
     'الاحتياج التفصيلي — طفل أقل من 14 سنة 0.6،\nوبالغ 1، ومن 60 سنة 0.8،\nوالشغل التقيل ×1.3 — ده بيحسب درجة الغذاء والرضا\nبس، مش الوحدات اللي بتتخصم؛\nفالدرجة ممكن تنزل رغم إن الخصم اليومي ثابت.',
     shelfFood > 0
-      ? `المخزن ورف المحل يكفي حوالي ${stockFoodDays} يوم\nبأكل اليوم ومن غير إنتاج جديد؛\nمخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
+      ? `المخزن ورف المحل يكفي حوالي ${daysCountAr(stockFoodDays)}\nبأكل اليوم ومن غير إنتاج جديد؛\nمخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
       : operatingSource
-      ? `مخزن المملكة يكفي حوالي ${warehouseFoodDays} يوم بأكل اليوم ومن\nغير إنتاج جديد؛ مخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
-      : `مخزن المملكة فيه ما يكفي حوالي ${warehouseFoodDays} يوم،\nبس الرقم ده مش واصل للناس طول ما مفيش\nمصدر شغال؛ مخزون البيوت مش محسوب هنا\nلأنه لكل أسرة لوحدها.`,
+      ? `مخزن المملكة يكفي حوالي ${daysCountAr(warehouseFoodDays)} بأكل اليوم ومن\nغير إنتاج جديد؛ مخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
+      : `مخزن المملكة فيه ما يكفي حوالي ${daysCountAr(warehouseFoodDays)}،\nبس الرقم ده مش واصل للناس طول ما مفيش\nمصدر شغال؛ مخزون البيوت مش محسوب هنا\nلأنه لكل أسرة لوحدها.`,
     hungerActive
       ? `الجوع شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} من 100،\nوالجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100 لحد ما الأكل يوصل.`
-      : `الجوع مش شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} من 100؛\nلو نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} نقطة أو انقطع المصدر ومخزون البيوت\nما غطاش، الجوع بيشتغل وبيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100.`,
+      : `الجوع مش شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} من 100؛\nلو نزل تحت ${pointsCountAr(HUNGER_AVG_SCORE_THRESHOLD)} أو انقطع المصدر ومخزون البيوت\nما غطاش، الجوع بيشتغل وبيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100.`,
     waterSource
-      ? `المية المخزونة ${waterStock} وحدة والبئر شغال؛\nالشرب الفعلي ${dailyWaterUnits} وحدة في اليوم — وحدة عن\nكل شخصين — ودرجة المية ${waterScore} من 100.`
-      : `المية المخزونة ${waterStock} وحدة، بس مفيش بئر صالح،\nفالمية مش واصلة للناس ودرجة المية صفر ومفيش شرب\nبيتخصم.`,
+      ? `المية المخزونة ${unitsOrFractionCountAr(waterStock)} والبئر شغال؛\nالشرب الفعلي ${unitsOrFractionCountAr(dailyWaterUnits)} في اليوم — وحدة عن\nكل شخصين — ودرجة المية ${waterScore} من 100.`
+      : `المية المخزونة ${unitsOrFractionCountAr(waterStock)}، بس مفيش بئر صالح،\nفالمية مش واصلة للناس ودرجة المية صفر ومفيش شرب\nبيتخصم.`,
     'العطش على مستوى المملكة كلها،\nمفيش سجل عطش لكل مواطن لوحده؛\nدرجة المية من المخزون على عدد الناس.',
     // V3.1355: no standing well = locked water — never print
     // a days estimate beside the locked line above.
@@ -1354,7 +1357,7 @@ export function foodWaterStockView(
       ? 'أيام المية مش محسوبة طول ما مفيش بئر شغال؛\nالمخزون مقفل ومش واصل لحد.\nابنِ بئر أو صلّح الواقف عشان المية توصل.'
       : waterDays === Infinity
       ? 'تقدير أيام المية: إنتاج الآبار بيغطي الشرب وسحب الإنتاج،\nفالمخزون مش بينقص بالوتيرة دي.\nالشرب مش السحب الوحيد؛ المزارع والإنتاج بيسحبوا مية من\nالمخزن كمان.'
-      : `تقدير أيام المية حوالي ${Math.floor(waterDays)} يوم،\nوده حساب تخطيطي بيجمع شرب الناس وسحب المزارع والإنتاج\nوإنتاج الآبار بوتيرة كاملة؛ الشرب مش السحب الوحيد من\nالمخزن.`,
+      : `تقدير أيام المية حوالي ${daysCountAr(Math.floor(waterDays))}،\nوده حساب تخطيطي بيجمع شرب الناس وسحب المزارع والإنتاج\nوإنتاج الآبار بوتيرة كاملة؛ الشرب مش السحب الوحيد من\nالمخزن.`,
   ];
   return {
     warehouseFood, shelfFood, foodTypes, pantryTotal, operatingSource,

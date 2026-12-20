@@ -901,3 +901,15 @@ export const resumesWaitingCountAr = (n: number): string =>
   n === 2
     ? '2 سيرتان ذاتيتان تنتظران'
     : `${resumesCountAr(n)} ذاتية تنتظر`;
+
+/** «3 وحدات» / «0.6 وحدة» — unit count, fraction singular. */
+export const unitsOrFractionCountAr = (n: number): string =>
+  Number.isInteger(n) ? unitsCountAr(n) : `${n} وحدة`;
+
+export const TYPE_AFTER_MIN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نوع', two: 'نوعين', few: 'أنواع', many: 'نوعًا',
+};
+
+/** «من 3 أنواع» / «من 2 نوعين» — type count after من. */
+export const typesAfterMinCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, TYPE_AFTER_MIN_COUNT_FORMS_AR)}`;
