@@ -5096,3 +5096,17 @@ v31440/v31439/v31438/honest-text/advisor-daily green
 426 files digest ade14b85, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1446 tutorial glow viewport: the glow ring skipped folded
+0x0 elements (V3.1428) but an element scrolled or translated
+outside the viewport keeps real size, so the ring could light
+empty space off screen, or an off-screen twin, instead of the
+explained place on screen. pickGlowTarget now requires
+viewport intersection; the overlay passes real position and
+viewport size; partially visible still rings, none on screen
+means no false ring. Guard v31446 5 defect FAIL before (plus
+version/list), 11/11 after incl. 60 ticks; v31445/v31444/
+v31443/v31440/v31439/v31438/honest-text/advisor-daily green
+(16/16 files); build green boot stamp V3.1446; manifest 426
+files digest 5bf670c3, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

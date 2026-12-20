@@ -212,12 +212,20 @@ export function tutorialNextStep(args: {
 
 /** V3.1428: glow ring lights a visible place only — a folded
  *  0x0 button or the tutorial's own advisor figure is not the
- *  explained place, so both are skipped; none visible, no ring. */
+ *  explained place, so both are skipped; none visible, no ring.
+ *  V3.1446: on screen too — an element scrolled or translated
+ *  outside the viewport keeps real size but lights empty space,
+ *  so it is skipped for a visible twin; none on screen, no ring. */
 export function pickGlowTarget<T extends {
   label: string; w: number; h: number; insideTutorial: boolean;
+  x?: number; y?: number; vw?: number; vh?: number;
 }>(candidates: T[], targetAr: string): T | null {
   return candidates.find((c) => c.label.includes(targetAr) &&
-    c.w > 0 && c.h > 0 && !c.insideTutorial) ?? null;
+    c.w > 0 && c.h > 0 && !c.insideTutorial &&
+    (c.x === undefined || c.vw === undefined ||
+      (c.x + c.w > 0 && c.x < c.vw)) &&
+    (c.y === undefined || c.vh === undefined ||
+      (c.y + c.h > 0 && c.y < c.vh))) ?? null;
 }
 
 export interface TutorialProgress {

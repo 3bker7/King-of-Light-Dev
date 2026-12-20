@@ -102,7 +102,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
           const r = (n as HTMLElement).getBoundingClientRect();
           return { el: n as HTMLElement, rect: r,
             label: n.getAttribute('aria-label') ?? '',
-            w: r.width, h: r.height,
+            // V3.1446: real position + viewport, so the ring
+            // never lights a place scrolled off screen.
+            x: r.left, y: r.top, w: r.width, h: r.height,
+            vw: window.innerWidth, vh: window.innerHeight,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
       const hit = pickGlowTarget(candidates, step.targetAr);
