@@ -4742,3 +4742,19 @@ v31415/v31416/honest-text/advisor-daily green; build green boot
 stamp V3.1417; manifest 426 files, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1418 tutorial phase 4 (guide + obstacle-first + practice):
+permanent «دليل المملكة» in Settings lists every explanation by
+chapter, one press replays it with the advisor (reward still once
+forever, progress untouched). A current obstacle (advisor first
+step) is taught before any new just-in-time system, silent once
+learned or shown. Reward after verified practical learning on
+26/27 rewarded steps: building standing (clinic/school/clothing/
+bridge/lamp) or a real action flag (opened place, bread stocked);
+a premature press names the missing condition under 12 words.
+Full restart from Settings needs confirm «متأكد؟ إعادة من الأول».
+Guard v31418 34 FAIL before, 42/42 after incl. 60 ticks;
+v31415/v31416/v31417/honest-text/advisor-daily green; build green
+boot stamp V3.1418; manifest 426 files digest 01307a4b, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.

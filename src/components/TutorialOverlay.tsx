@@ -7,7 +7,7 @@
 // Arab keffiyeh, as everywhere in the game.
 import { useEffect, useRef, useState } from 'react';
 import {
-  TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone,
+  TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress,
 } from '../game/tutorial';
 
@@ -49,7 +49,8 @@ function AdvisorFigure() {
 }
 
 export function TutorialOverlay({ active, onClaim, onClose,
-  jitStepId = null, buildingThemes = [], muted = false }: {
+  jitStepId = null, buildingThemes = [], muted = false,
+  practiceFlags = [], replay = false }: {
   active: boolean;
   onClaim: (stepId: string) => void;
   onClose: () => void;
@@ -59,6 +60,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
   buildingThemes?: string[];
   /** Respect the player's sound mute. */
   muted?: boolean;
+  /** V3.1418: verified action flags, for practical learning. */
+  practiceFlags?: string[];
+  /** V3.1418: guide replay of one explanation; never advances
+   *  progress, reward still once forever. */
+  replay?: boolean;
 }) {
   const [index, setIndex] = useState(() =>
     loadTutorialProgress()?.index ?? 0);
@@ -86,11 +92,14 @@ export function TutorialOverlay({ active, onClaim, onClose,
 
   // V3.1416 real practice: building it while the step is open
   // finishes the step at once (immediate feedback + grant).
-  const builtNow = !!step?.practiceTheme &&
-    buildingThemes.includes(step.practiceTheme);
+  const hasPractice = !!(step?.practiceTheme ||
+    step?.practiceThemes?.length || step?.practiceFlag);
+  const builtNow = hasPractice && !!step &&
+    practiceDone(step, buildingThemes, practiceFlags);
   useEffect(() => {
-    if (!active || !step?.practiceTheme || !builtNow || !waiting) return;
+    if (!active || !hasPractice || !builtNow || !waiting) return;
     softChime(muted); onClaim(step.id);
+    if (replay) { onClose(); return; }
     if (jitStepId) { markSeen(step.id); onClose(); return; }
     const next = index + 1;
     saveTutorialProgress({ index: next, skipped: false,
@@ -98,7 +107,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     setWaiting(false);
     if (next >= TUTORIAL_MAIN_STEPS.length) onClose(); else setIndex(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, builtNow, waiting]);
+  }, [active, builtNow, waiting, practiceFlags]);
 
   if (!active || !step) return null;
 
@@ -117,12 +126,16 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const understood = () => {
     // Practice steps finish by really building, not press alone:
     // already standing counts; otherwise wait here for the build.
-    if (!practiceDone(step, buildingThemes)) { setWaiting(true); return; }
+    if (!practiceDone(step, buildingThemes, practiceFlags)) {
+      setWaiting(true); return;
+    }
     softChime(muted); onClaim(step.id);
+    if (replay) { onClose(); return; }
     if (jitStepId) { markSeen(step.id); onClose(); return; }
     go(index + 1);
   };
   const skipChapter = () => {
+    if (replay) { onClose(); return; }
     if (jitStepId) { markSeen(step.id); onClose(); return; }
     const next = TUTORIAL_MAIN_STEPS.findIndex(
       (s, i) => i > index && s.chapter !== step.chapter);
@@ -180,7 +193,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
           </p>
           {waiting && (
             <p className="mt-1 text-sm font-black text-[#14524A]">
-              ابنِه فعلًا الأول، أنا مستنيك هنا.
+              {step.practiceHintAr ?? 'ابنِه فعلًا الأول، أنا مستنيك هنا.'}
             </p>
           )}
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -190,13 +203,15 @@ export function TutorialOverlay({ active, onClaim, onClose,
             </button>
             <button type="button" onClick={skipChapter}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
-              تخطي
+              {replay ? 'إغلاق' : 'تخطي'}
             </button>
+            {!replay && (
             <button type="button" onClick={restart}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
               إعادة المرحلة
             </button>
-            {!jitStepId && (
+            )}
+            {!jitStepId && !replay && (
               <button type="button" onClick={skipAll}
                 className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
                 {confirmSkipAll ? 'متأكد؟ تخطي الكل' : 'تخطي الكل'}
@@ -204,6 +219,49 @@ export function TutorialOverlay({ active, onClaim, onClose,
             )}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+
+/** V3.1418 permanent kingdom guide: every explanation stays
+ *  retrievable; pressing one replays it with the advisor. */
+export function TutorialGuide({ active, claimedIds = [], onClose, onPick }: {
+  active: boolean;
+  claimedIds?: string[];
+  onClose: () => void;
+  onPick: (stepId: string) => void;
+}) {
+  if (!active) return null;
+  const chapters: [number, string][] = [
+    [1, 'البداية'], [2, 'النمو'], [3, 'العالم']];
+  return (
+    <div dir="rtl" className="fixed inset-0 z-[96] flex items-end justify-center bg-black/40 p-2 sm:items-center">
+      <div className="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF] p-3 shadow-2xl">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-base font-black text-[#14524A]">دليل المملكة</p>
+          <button type="button" onClick={onClose}
+            className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
+            إغلاق
+          </button>
+        </div>
+        <p className="mt-1 text-sm font-bold text-[#2B2118]">
+          اضغط أي شرح يرجع يظهر لك.
+        </p>
+        {chapters.map(([chapter, name]) => (
+          <div key={chapter} className="mt-3">
+            <p className="text-sm font-black text-[#8A6D2F]">{name}</p>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {guideSteps().filter((s) => s.chapter === chapter).map((s) => (
+                <button key={s.id} type="button" onClick={() => onPick(s.id)}
+                  className="min-h-11 rounded-xl border border-[#C9962E] bg-white/80 px-3 text-sm font-extrabold text-[#2B2118]">
+                  {claimedIds.includes(s.id) ? '✓ ' : ''}{s.titleAr}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

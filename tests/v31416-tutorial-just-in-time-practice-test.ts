@@ -61,7 +61,7 @@ ok('overlay jit mode', overlay.includes('jitStepId'));
 
 // App: first open of bourse/market/visit triggers its step.
 const app = readFileSync('src/App.tsx', 'utf8');
-ok('app jit wiring', app.includes('justInTimeStep'));
+ok('app jit wiring', app.includes('tutorialNextStep'));
 ok('app watches bourse open', /bourseModalOpen/.test(app) && app.includes("'bourse'"));
 ok('app watches market open', app.includes("'market'"));
 ok('app watches visit open', app.includes("'visit'"));

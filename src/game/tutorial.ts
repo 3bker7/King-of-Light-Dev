@@ -24,6 +24,12 @@ export interface TutorialStep {
   /** V3.1416 real practice: step finishes when this building
    *  theme actually stands, not by press alone. */
   practiceTheme?: string;
+  /** V3.1418: any of these building themes standing verifies it. */
+  practiceThemes?: string[];
+  /** V3.1418: verified action flag (opened place, bread stocked). */
+  practiceFlag?: string;
+  /** V3.1418: missing condition named on a premature press. */
+  practiceHintAr?: string;
 }
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
@@ -31,64 +37,64 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'welcome-treasury', chapter: 1, titleAr: 'أهلًا بك يا ملك',
     textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 0 },
   { id: 'build-menu', chapter: 1, titleAr: 'ابنِ من هنا',
-    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2 },
+    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2, practiceFlag: 'build-opened', practiceHintAr: 'افتح قائمة البناء الأول، أنا مستنيك هنا.' },
   { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
-    textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'well' },
+    textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'well', practiceHintAr: 'لسه مفيش بئر واقف، ابنِه الأول.' },
   { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',
-    textAr: 'مزرعة تنتج، ومحل شغال يبيع للناس.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'shop' },
+    textAr: 'مزرعة تنتج، ومحل شغال يبيع للناس.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'shop', practiceHintAr: 'لسه مفيش محل واقف، ابنِه الأول.' },
   { id: 'house-work', chapter: 1, titleAr: 'سكن وشغل',
-    textAr: 'بيوت تسكّن الناس، وشغل يخليهم يقعدوا.', targetAr: 'السكان', rewardGold: 2, practiceTheme: 'house' },
+    textAr: 'بيوت تسكّن الناس، وشغل يخليهم يقعدوا.', targetAr: 'السكان', rewardGold: 2, practiceTheme: 'house', practiceHintAr: 'لسه مفيش بيت واقف، ابنِه الأول.' },
   { id: 'advisor-goals', chapter: 1, titleAr: 'أنا معاك دايمًا',
-    textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3 },
+    textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-opened', practiceHintAr: 'افتح المستشار الأول، أنا مستنيك هنا.' },
   // Chapter 2 — growing: chains, services, satisfaction.
   { id: 'chain-build', chapter: 2, titleAr: 'سلاسل البناء',
-    textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3 },
+    textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز وصل المخزون.' },
   { id: 'staff-service', chapter: 2, titleAr: 'الخدمة بطاقمها',
-    textAr: 'عيادة بلا طبيب ومدرسة بلا معلم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3 },
+    textAr: 'عيادة بلا طبيب ومدرسة بلا معلم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school'], practiceHintAr: 'ابنِ عيادة أو مدرسة الأول.' },
   { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
-    textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3 },
+    textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3, practiceFlag: 'satisfaction-opened', practiceHintAr: 'اضغط رضا الناس الأول وشوف السبب.' },
   { id: 'goals-claim', chapter: 2, titleAr: 'جوائز الأهداف',
-    textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3 },
+    textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3, practiceFlag: 'objectives-opened', practiceHintAr: 'افتح أهداف اليوم الأول وشوفها.' },
   // V3.1417 full curriculum: remaining core systems, still one
   // short idea each; place-bound systems wait just-in-time below.
   { id: 'build-conditions', chapter: 2, titleAr: 'شروط البناء',
-    textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3 },
+    textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'build-opened', practiceHintAr: 'افتح قائمة البناء الأول وشوف الشروط.' },
   { id: 'services-faith', chapter: 2, titleAr: 'صحة وتعليم وصلاة',
-    textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3 },
+    textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school'], practiceHintAr: 'ابنِ عيادة أو مدرسة الأول.' },
   { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
-    textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'السكان', rewardGold: 3 },
+    textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'السكان', rewardGold: 3, practiceThemes: ['clothing_shop'], practiceHintAr: 'ابنِ محل ملابس الأول.' },
   { id: 'level-growth', chapter: 2, titleAr: 'مستوى المملكة',
     textAr: 'مستواك يكبر بالأهداف والتوسع ويفتح مباني.', targetAr: 'أهداف اليوم', rewardGold: 3 },
   { id: 'night-bridge', chapter: 2, titleAr: 'ليل وكوبري',
-    textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3 },
+    textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['bridge', 'lamp_post'], practiceHintAr: 'ابنِ عمود نور أو كوبري الأول.' },
   // Chapter 3 — the wider world: trade, visit, settings.
   { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
-    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'ذهب الخزينة', rewardGold: 4, trigger: 'bourse' },
+    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'ذهب الخزينة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-opened', practiceHintAr: 'افتح البورصة الأول وشوف الأسعار.' },
   { id: 'market-players', chapter: 3, titleAr: 'سوق اللاعبين',
-    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'العالم المشترك', rewardGold: 4, trigger: 'market' },
+    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'العالم المشترك', rewardGold: 4, trigger: 'market', practiceFlag: 'market-opened', practiceHintAr: 'افتح سوق اللاعبين الأول وشوفه.' },
   { id: 'visit-kingdoms', chapter: 3, titleAr: 'زيارة الممالك',
-    textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'العالم المشترك', rewardGold: 4, trigger: 'visit' },
+    textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'العالم المشترك', rewardGold: 4, trigger: 'visit', practiceFlag: 'visit-opened', practiceHintAr: 'زور مملكة الأول وشوفها بنفسك.' },
   { id: 'settings-restart', chapter: 3, titleAr: 'الإعدادات والتعليم',
-    textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4 },
+    textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4, practiceFlag: 'settings-opened', practiceHintAr: 'افتح الإعدادات الأول وشوف مكانها.' },
   // V3.1417 just-in-time: each place teaches itself on first open.
   { id: 'bank-wages', chapter: 3, titleAr: 'بنك الشعب',
-    textAr: 'رواتب الناس وضرائبهم ومتأخراتهم تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank' },
+    textAr: 'رواتب الناس وضرائبهم ومتأخراتهم تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank', practiceFlag: 'bank-opened', practiceHintAr: 'افتح بنك الشعب الأول وشوفه.' },
   { id: 'stock-warehouse', chapter: 3, titleAr: 'المخزون',
-    textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock' },
+    textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock', practiceFlag: 'stock-opened', practiceHintAr: 'افتح المخزون الأول وشوفه.' },
   { id: 'search-place', chapter: 3, titleAr: 'ابحث وروح',
-    textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search' },
+    textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search', practiceFlag: 'search-opened', practiceHintAr: 'افتح البحث الأول وجرّبه.' },
   { id: 'embassy-ally', chapter: 3, titleAr: 'السفارة والحليف',
-    textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy' },
+    textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-opened', practiceHintAr: 'افتح السفارات الأول وشوفها.' },
   { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',
-    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'قائمة البناء', rewardGold: 4, trigger: 'provinces' },
+    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'قائمة البناء', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-opened', practiceHintAr: 'افتح الولايات الأول وشوف الأرض.' },
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
-    textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond' },
+    textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-opened', practiceHintAr: 'افتح صندوق الماس الأول وشوفه.' },
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
-    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'palace' },
+    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-opened', practiceHintAr: 'افتح مكاتب المملكة الأول وشوفها.' },
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
-    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'المستشار', rewardGold: 3, trigger: 'notifications' },
+    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'المستشار', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-opened', practiceHintAr: 'افتح التنبيهات الأول وشوفها.' },
   { id: 'world-map', chapter: 3, titleAr: 'خريطة العالم',
-    textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap' },
+    textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap', practiceFlag: 'worldmap-opened', practiceHintAr: 'افتح خريطة العالم الأول وشوفها.' },
 ];
 
 export const tutorialStepById = (id: string) =>
@@ -106,8 +112,48 @@ export function justInTimeStep(trigger: string, seen: string[]) {
 
 /** Real practice: a build step is done only when its building
  *  theme actually stands (either half). Other steps: done. */
-export function practiceDone(step: TutorialStep, buildingThemes: string[]) {
-  return !step.practiceTheme || buildingThemes.includes(step.practiceTheme);
+export function practiceDone(step: TutorialStep, buildingThemes: string[],
+  practiceFlags: string[] = []) {
+  if (step.practiceTheme) return buildingThemes.includes(step.practiceTheme);
+  if (step.practiceThemes?.length)
+    return step.practiceThemes.some((t) => buildingThemes.includes(t));
+  if (step.practiceFlag) return practiceFlags.includes(step.practiceFlag);
+  return true;
+}
+
+/** V3.1418 permanent kingdom guide: every explanation retrievable
+ *  any time, grouped by chapter in the guide panel. */
+export function guideSteps() {
+  return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
+}
+
+// V3.1418: a current obstacle is taught before any new system —
+// the advisor's real first step maps to its tutorial explanation,
+// silent once learned (claimed) or already shown (seen).
+const OBSTACLE_STEP: Record<string, string> = {
+  water: 'water-well', food_source: 'food-shop', food_stock: 'food-shop',
+  shop: 'food-shop', housing: 'house-work', jobs: 'house-work',
+  clinic: 'services-faith', medicine: 'services-faith',
+  school: 'services-faith', mosque: 'services-faith',
+  clothing: 'clothing-family', treasury: 'bank-wages',
+  arrears: 'bank-wages', cemetery: 'staff-service',
+  entertainment: 'staff-service',
+};
+export function obstacleTutorialStep(obstacleId: string,
+  seen: string[] = [], claimed: string[] = []) {
+  const step = tutorialStepById(OBSTACLE_STEP[obstacleId] ?? '');
+  return step && !seen.includes(step.id) && !claimed.includes(step.id)
+    ? step : null;
+}
+
+/** Next explanation: current obstacle first, then the new system
+ *  whose place was just opened. */
+export function tutorialNextStep(args: {
+  obstacleId: string; trigger: string; seen?: string[]; claimed?: string[];
+}) {
+  return obstacleTutorialStep(args.obstacleId, args.seen ?? [],
+    args.claimed ?? []) ??
+    justInTimeStep(args.trigger, args.seen ?? []);
 }
 
 export const TUTORIAL_STORAGE_KEY = 'noor:tutorial:v1';

@@ -1,8 +1,8 @@
 import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
-import { TutorialOverlay } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, TUTORIAL_MAIN_STEPS, justInTimeStep } from './game/tutorial';
+import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
+import { loadTutorialProgress, saveTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -487,6 +487,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // V3.1416 just-in-time tutorial: first open of bourse / player
   // market / visit shows that place's step in its moment.
   const [jitStepId, setJitStepId] = useState<string | null>(null);
+  // V3.1418: permanent guide + single-explanation replay, and
+  // latched verified-action flags for practical learning.
+  const [tutorialGuideOpen, setTutorialGuideOpen] = useState(false);
+  const [replayStepId, setReplayStepId] = useState<string | null>(null);
+  const [openedFlags, setOpenedFlags] = useState<string[]>([]);
   useEffect(() => {
     if (!entered) return;
     const progress = loadTutorialProgress();
@@ -1110,8 +1115,39 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   >({});
   const [worldKingdoms, setWorldKingdoms] = useState<WorldKingdom[]>([]);
   const [visitingKingdom, setVisitingKingdom] = useState<{ uid: string; nameAr: string; buildingsAr: string } | null>(null);
+  // V3.1418: latch every place the player really opened; tutorial
+  // practice rewards verify against these, never press alone.
   useEffect(() => {
-    if (!entered || tutorialOpen || jitStepId) return;
+    const now: [boolean, string][] = [
+      [!!openBuildCategory, 'build-opened'],
+      [advisorOverlayOpen, 'advisor-opened'],
+      [objectivesOpen, 'objectives-opened'],
+      [settingsModalOpen, 'settings-opened'],
+      [bourseModalOpen, 'bourse-opened'],
+      [marketOverlayOpen, 'market-opened'],
+      [!!visitingKingdom, 'visit-opened'],
+      [bankOverlayOpen, 'bank-opened'],
+      [stockOpen, 'stock-opened'],
+      [searchPanelOpen, 'search-opened'],
+      [embassyOverlayOpen, 'embassy-opened'],
+      [provincesOpen, 'provinces-opened'],
+      [designsStoreOpen, 'diamond-opened'],
+      [palacePanelOpen, 'palace-opened'],
+      [notificationsOpen, 'notifications-opened'],
+      [worldMapOpen, 'worldmap-opened'],
+      [hudDetail === 'satisfaction', 'satisfaction-opened'],
+    ];
+    const fresh = now.filter(([on, f]) => on && !openedFlags.includes(f))
+      .map(([, f]) => f);
+    if (fresh.length) setOpenedFlags((prev) => [...prev, ...fresh]);
+  }, [openBuildCategory, advisorOverlayOpen, objectivesOpen,
+    settingsModalOpen, bourseModalOpen, marketOverlayOpen,
+    visitingKingdom, bankOverlayOpen, stockOpen, searchPanelOpen,
+    embassyOverlayOpen, provincesOpen, designsStoreOpen,
+    palacePanelOpen, notificationsOpen, worldMapOpen, hudDetail,
+    openedFlags]);
+  useEffect(() => {
+    if (!entered || tutorialOpen || jitStepId || replayStepId) return;
     const trigger = bourseModalOpen ? 'bourse'
       : marketOverlayOpen ? 'market'
       : visitingKingdom ? 'visit'
@@ -1125,10 +1161,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       : notificationsOpen ? 'notifications'
       : worldMapOpen ? 'worldmap' : null;
     if (!trigger) return;
-    const step = justInTimeStep(trigger,
-      loadTutorialProgress()?.seen ?? []);
+    // V3.1418: current obstacle taught before the new system.
+    const step = tutorialNextStep({
+      obstacleId: deriveFirstStep(state, playerLevel).id,
+      trigger,
+      seen: loadTutorialProgress()?.seen ?? [],
+      claimed: state.tutorialClaimed ?? [],
+    });
     if (step) setJitStepId(step.id);
-  }, [entered, tutorialOpen, jitStepId, bourseModalOpen,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entered, tutorialOpen, jitStepId, replayStepId, bourseModalOpen,
     marketOverlayOpen, visitingKingdom, bankOverlayOpen, stockOpen,
     searchPanelOpen, embassyOverlayOpen, provincesOpen,
     designsStoreOpen, palacePanelOpen, notificationsOpen,
@@ -5786,6 +5828,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             setTutorialNonce((n) => n + 1);
             setTutorialOpen(true);
           }}
+          onOpenTutorialGuide={() => {
+            setSettingsModalOpen(false);
+            setTutorialGuideOpen(true);
+          }}
         />
       )}
 
@@ -5915,15 +5961,30 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Entry experience (2026-12-05): animated loading + login gate.
           Pure overlay — never touches GameState or saves; unmounts itself
           once the player enters. */}
+      <TutorialGuide
+        active={entered && tutorialGuideOpen}
+        claimedIds={state.tutorialClaimed ?? []}
+        onClose={() => setTutorialGuideOpen(false)}
+        onPick={(stepId) => {
+          setTutorialGuideOpen(false);
+          setReplayStepId(stepId);
+        }}
+      />
       <TutorialOverlay
         key={tutorialNonce}
-        active={entered && (tutorialOpen || !!jitStepId)}
-        jitStepId={tutorialOpen ? null : jitStepId}
+        active={entered && (tutorialOpen || !!jitStepId || !!replayStepId)}
+        jitStepId={tutorialOpen ? null : (replayStepId ?? jitStepId)}
+        replay={!tutorialOpen && !!replayStepId}
         buildingThemes={state.cubes.flatMap((c) =>
           [c.themeId, c.secondThemeId].filter(Boolean) as string[])}
+        practiceFlags={[...openedFlags,
+          ...((state.warehouse?.bread ?? 0) > 0 ? ['bread-stocked'] : [])]}
         muted={state.muted}
         onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
-        onClose={() => { setTutorialOpen(false); setJitStepId(null); }}
+        onClose={() => {
+          setTutorialOpen(false); setJitStepId(null);
+          setReplayStepId(null);
+        }}
       />
       <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => { enteredRef.current = true; setEntered(true); }} playerLevel={playerLevel} />
     </div>

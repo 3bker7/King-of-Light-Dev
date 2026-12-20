@@ -419,6 +419,8 @@ interface SettingsModalProps {
   onExportSave?: () => string;
   /** V3.1415: restart the tutorial program from Settings. */
   onRestartTutorial?: () => void;
+  /** V3.1418: permanent kingdom guide of every explanation. */
+  onOpenTutorialGuide?: () => void;
   onImportSave?: (text: string) => string;
 }
 
@@ -458,8 +460,12 @@ export function SettingsModal({
   onExportSave,
   onImportSave,
   onRestartTutorial,
+  onOpenTutorialGuide,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
+  // V3.1418: full tutorial restart only after confirm.
+  const [confirmRestartTutorial, setConfirmRestartTutorial] =
+    useState(false);
   const [confirmingGoldenRestore, setConfirmingGoldenRestore] =
     useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -684,13 +690,29 @@ export function SettingsModal({
           >
             {muted ? STRINGS.modals.soundUnmuteAction : STRINGS.modals.soundMuteAction}
           </button>
+          {onOpenTutorialGuide && (
+            <button
+              type="button"
+              onClick={onOpenTutorialGuide}
+              className="min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#14524A] text-white transition-colors"
+            >
+              دليل المملكة
+            </button>
+          )}
           {onRestartTutorial && (
             <button
               type="button"
-              onClick={onRestartTutorial}
+              onClick={() => {
+                if (!confirmRestartTutorial) {
+                  setConfirmRestartTutorial(true); return;
+                }
+                setConfirmRestartTutorial(false);
+                onRestartTutorial();
+              }}
               className="min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#C9962E] text-[#2B2118] hover:bg-[#D8A73F] transition-colors"
             >
-              البرنامج التعليمي
+              {confirmRestartTutorial
+                ? 'متأكد؟ إعادة من الأول' : 'البرنامج التعليمي'}
             </button>
           )}
         </div>
