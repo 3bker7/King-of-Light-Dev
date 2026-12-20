@@ -6520,3 +6520,14 @@ version/list), 20/20 after incl. 60 ticks; v31555/v3829/v31541/
 honest-text/advisor-daily green; build green boot stamp V3.1556;
 manifest 426 files, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1557 neighbour-trade silver name: neighbour export/import totals
+are silver amounts routinely past one gold, but the bourse trade
+lines and old-save rebuild named the raw silver count — export
+250.5 silver read «قبضنا 250.5 فضة», hiding the gold part. Live
+export/import and rebuilt export/import now name gold and silver
+through formatSilverAr. Guard v31557 6 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31556/honest-text/
+advisor-daily green (11/11 files); build green boot stamp V3.1557;
+manifest 426 files, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

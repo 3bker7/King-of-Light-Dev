@@ -43,7 +43,7 @@
  */
 import { BASE_BUY_PRICES, TRADED_RESOURCES } from './constants';
 import { getSellPrice } from './economy';
-import { roundToCopperStep } from './silver';
+import { formatSilverAr, roundToCopperStep } from './silver';
 import type {
   PriceMap,
   TradedResourceKey,
@@ -166,13 +166,13 @@ function neighbourTradeLinesAr(
   const lines: string[] = [];
   if (exportLines.length > 0) {
     lines.push('تصدير فائضنا الحقيقي للمجاورة:', ...exportLines,
-      `قبضنا ${exportSilver} فضة.`);
+      `قبضنا ${formatSilverAr(exportSilver)}.`);
   } else {
     lines.push('ما صدّرناش حاجة الشهر ده.');
   }
   if (importLines.length > 0) {
     lines.push('واستيراد ما ينقص مملكتنا:', ...importLines,
-      `دفعنا ${importSilver} فضة.`);
+      `دفعنا ${formatSilverAr(importSilver)}.`);
   }
   lines.push('بأسعار العالم الفضية، من مخزون مملوك.');
   return lines.join('\n');
@@ -242,10 +242,10 @@ export function sanitizeWorldDemandState(raw: unknown): WorldDemandState {
   if (longLine) {
     const lines = ['آخر تجارة مع المجاورة:'];
     if (lastExportUnits > 0) {
-      lines.push(`صدّرنا ${lastExportUnits} وحدة بـ${lastExportSilver} فضة.`);
+      lines.push(`صدّرنا ${lastExportUnits} وحدة بـ${formatSilverAr(lastExportSilver)}.`);
     }
     if (lastImportUnits > 0) {
-      lines.push(`واستوردنا ${lastImportUnits} وحدة بـ${lastImportSilver} فضة.`);
+      lines.push(`واستوردنا ${lastImportUnits} وحدة بـ${formatSilverAr(lastImportSilver)}.`);
     }
     lastTradeAr = lines.length > 1 ? lines.join('\n') : genesis.lastTradeAr;
   }
