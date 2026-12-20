@@ -34,7 +34,7 @@ ok(wearing.wearingOwnedOutfit && wearing.wearingShoes
   'counts separate owned, worn-out and wearable outfits');
 ok(wearing.outfitAr.includes('لابس طقم مشترى')
   && wearing.outfitAr.includes('اهتراء 25%')
-  && wearing.outfitAr.includes('يهتري بعد 3 شهر')
+  && wearing.outfitAr.includes('يهتري بعد 3 أشهر')
   && wearing.outfitAr.includes('منها 1 مهتري'),
   'worn outfit names purchase, wear, remaining months and worn-out count');
 ok(wearing.shoesAr.includes('لابس حذاء مشترى')
