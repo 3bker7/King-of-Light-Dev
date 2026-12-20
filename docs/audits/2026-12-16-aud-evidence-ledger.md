@@ -9991,3 +9991,18 @@ incl. 60 ticks; v31806, honest-text, advisor-daily green
 gold 1337, pop 17). Build green boot stamp V3.1807;
 manifest 427 files digest ae70d126, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1808 citizen-card family counted noun: family block
+printed household size with fixed plural («2 أفراد»,
+«11 أفراد») and kin counts bare with fixed verb/adjective
+(«2 من الأقارب يسكنون», «2 من الأقارب متوفون»). Now via
+individualsCountAr and new relativesCountAr/
+relativesLivingAr/relativesDeceasedAr («2 فردان»,
+«11 فردًا», «2 قريبان يسكنان بيتًا آخر», «3 أقارب متوفون
+في السجل»); v31100 pin updated to the named helper.
+Guard v31808 fail-before (19 defect fails + version/list)
+then green incl. 60 ticks; v31807, v31100, honest-text,
+advisor-daily green (13/13 files). One-minute simulation
+sound (93,766 ticks, gold 1329, pop 17). Build green boot
+stamp V3.1808; manifest 427 files digest dba91c74,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

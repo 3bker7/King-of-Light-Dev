@@ -27,7 +27,10 @@ import { citizenFoodNeedVarietyEffectView, citizenSatisfactionView, formatCitize
 import { citizenWageAmbitionView } from '../game/payroll';
 import { purseExactGold } from '../game/investmentFinance';
 import { formatGoldAmountAr } from '../game/silver';
-import { monthsCountAr, pointsCountAr, yearsCountAr } from '../game/countNounAr';
+import {
+  individualsCountAr, monthsCountAr, pointsCountAr,
+  relativesDeceasedAr, relativesLivingAr, yearsCountAr,
+} from '../game/countNounAr';
 import { citizenOriginView } from '../game/citizenOrigin';
 import { computeCitizenInfluence } from '../game/people';
 import { DEFECTION_STAGE_AR } from '../game/defection';
@@ -1102,20 +1105,19 @@ export function CitizenCard({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#6F5C43]">أهل البيت</span>
                   <span className="font-extrabold text-[#2B2118]">
-                    {familyView.householdSize}{' '}
-                    {familyView.householdSize === 1 ? 'فرد' : 'أفراد'}
+                    {individualsCountAr(familyView.householdSize)}
                     {housingLabel ? ` · ${housingLabel}` : ''}
                   </span>
                 </div>
                 <div className="text-[#6F5C43]">العدد يشمل صاحب البطاقة</div>
                 {familyView.kinOutsideHousehold > 0 && (
                   <div className="text-[#6F5C43]">
-                    {familyView.kinOutsideHousehold} من الأقارب يسكنون بيتًا آخر
+                    {relativesLivingAr(familyView.kinOutsideHousehold)}
                   </div>
                 )}
                 {familyView.deceasedKin > 0 && (
                   <div className="text-[#6F5C43]">
-                    {familyView.deceasedKin} من الأقارب متوفون في السجل
+                    {relativesDeceasedAr(familyView.deceasedKin)}
                   </div>
                 )}
                 {familyView.spouse && renderFamilyMember(familyView.spouse)}

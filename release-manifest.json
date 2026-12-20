@@ -1,6 +1,6 @@
 {
- "version": "V3.1807",
- "digest": "ae70d1262191da17e0f01b99b22f8f47219279c2b4a59547eeedef7c021b86bd",
+ "version": "V3.1808",
+ "digest": "dba91c74543c508a172ea3c20a49916f1c132b30017b5edd5e7a859119d19e71",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "870ee599ae8e2caf8d92bf11c137490cd81a60c63c9d68d04b3a3b6fa1821f6e"
+   "sha256": "b24c4dfcd86d230fa6765cbd7e1a94099d8aab8a23a937844b6a40e75147b964"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "3db78e835573f4900813a35c91601133b7b2c44386d07473f560033db243e225"
+   "sha256": "c364caf9d905c07c682e0ec358405a1daba0c59b7461be6128b8bb8437aefe94"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9e4210d144a974cc99f5b3460bf33c717cb3eb2656577b2bfc054adecde71a11"
+   "sha256": "33f17f3728fe95ef38a38dff733c38aae1dbb3538133f017234210a3b34845cf"
   },
   {
    "path": "src/game/visas.ts",

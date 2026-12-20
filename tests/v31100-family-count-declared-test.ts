@@ -17,7 +17,7 @@ ok('kin outside counted', view.kinOutsideHousehold === 2, String(view.kinOutside
 ok('deceased kin counted', view.deceasedKin === 0, String(view.deceasedKin));
 const card = readFileSync(new URL('../src/components/CitizenCard.tsx', import.meta.url), 'utf8');
 ok('card declares self in count', /العدد يشمل صاحب البطاقة/.test(card));
-ok('card declares kin outside', /kinOutsideHousehold/.test(card) && /يسكنون بيتًا آخر/.test(card));
+ok('card declares kin outside', /relativesLivingAr\(familyView\.kinOutsideHousehold\)/.test(card));
 ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1100, GAME_VERSION);
 let sim: any = createFreshGameState(7);
 const t = Date.now();

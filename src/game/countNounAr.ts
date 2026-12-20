@@ -1208,3 +1208,25 @@ export const FIGURE_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 شكلان» / «36 شكلًا» — visible-figure count. */
 export const figuresCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, FIGURE_COUNT_FORMS_AR)}`;
+
+export const RELATIVE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قريب', two: 'قريبان', few: 'أقارب', many: 'قريبًا',
+};
+
+/** «2 قريبان» / «3 أقارب» / «11 قريبًا» — relative count. */
+export const relativesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, RELATIVE_COUNT_FORMS_AR)}`;
+
+/** «1 قريب يسكن بيتًا آخر» / «2 قريبان يسكنان» — kin living
+ *  outside the household, noun and verb agreeing. */
+export const relativesLivingAr = (n: number): string =>
+  `${relativesCountAr(n)} ${n === 1 ? 'يسكن' : n === 2 ? 'يسكنان' : 'يسكنون'} بيتًا آخر`;
+
+export const DECEASED_RELATIVE_FORMS_AR: CountNounFormsAr = {
+  one: 'متوفى', two: 'متوفيان', few: 'متوفون', many: 'متوفى',
+};
+
+/** «2 قريبان متوفيان في السجل» / «3 أقارب متوفون» — deceased
+ *  kin count with agreeing adjective. */
+export const relativesDeceasedAr = (n: number): string =>
+  `${relativesCountAr(n)} ${countedNounAr(n, DECEASED_RELATIVE_FORMS_AR)} في السجل`;
