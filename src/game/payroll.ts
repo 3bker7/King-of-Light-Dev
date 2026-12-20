@@ -7,6 +7,7 @@ import {
   WAGE_BY_THEME,
 } from './constants';
 import { ambitionSavingProfile } from './ambitionSaving';
+import { projectsCountAr } from './countNounAr';
 import { purseExactGold } from './investmentFinance';
 import { computeCitizenMood } from './decisions';
 import { TRAIT_LABELS_AR } from './personality';
@@ -523,7 +524,7 @@ export function citizenWageAmbitionView(
     linesAr.push(`طموحه «${traitAr}».`);
     linesAr.push('مش بيحمي احتياطي ادخار دلوقتي.');
     if (ownedProjects > 0)
-      linesAr.push(`بعد ما وصل لهدفه (${ownedProjects} مشروع).`);
+      linesAr.push(`بعد ما وصل لهدفه (${projectsCountAr(ownedProjects)}).`);
     linesAr.push('فبيصرف من ماله عادي.');
     linesAr.push('الطموح هنا بيحكم الادخار والصرف.');
     linesAr.push('مش ترقية ولا وظيفة أعلى.');

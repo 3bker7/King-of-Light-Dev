@@ -9782,3 +9782,13 @@ One-minute simulation sound (96,155 ticks, gold 1570,
 population 16). Build green boot stamp V3.1789; manifest
 427 files digest dcb9853d, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1790 ambition owned-projects counted noun: citizen-card
+ambition line printed fixed singular for every count
+(«بعد ما وصل لهدفه (2 مشروع)», «(3 مشروع)», «(11 مشروع)»).
+Now via existing projectsCountAr («2 مشروعان», «3 مشاريع»,
+«11 مشروعًا»). Guard v31790 fail-before (5 defect fails +
+version/list) then green incl. 60 ticks; v31789, honest-text,
+advisor-daily green (12/12). One-minute simulation sound
+(92,637 ticks, gold 1573, population 16). Build green boot
+stamp V3.1790; manifest 427 files digest b273a615, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
