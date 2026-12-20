@@ -34,11 +34,17 @@ import {
   themeFitsTerrain,
 } from './privateLand';
 import { getCubePurchasePrice } from './production';
+import { formatSilverAr } from './silver';
 import { STRINGS } from './strings';
 import type { GameState, InvestmentContract, LandRequest } from './types';
 
 const clean = (v: unknown): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+
+/** V3.1516: treasury silver purse beside whole gold, forged
+ *  clamped under one gold like every silver remainder. */
+const treasuryTextAr = (gold: unknown, silver: unknown): string =>
+  formatSilverAr(clean(gold) * 100 + Math.min(99, clean(silver)));
 
 /** V3.838: request-card plan facts as separate short visual lines —
  *  joining land/project/working/reserve/purse/financing/treasury
@@ -51,6 +57,7 @@ export function investmentRequestFactsLinesAr(input: {
   purseGold: number;
   financingGold: number;
   treasuryGold: number;
+  treasurySilver?: number;
 }): string[] {
   return [
     `الأرض ${clean(input.landPriceGold)} ذهب`,
@@ -64,7 +71,7 @@ export function investmentRequestFactsLinesAr(input: {
     // that financing covers only the land+project deficit.
     'التمويل لعجز الأرض والمشروع بس',
     'الاحتياطي ومال التشغيل مش مموّلين',
-    `الخزينة ${clean(input.treasuryGold)} ذهب`,
+    `الخزينة ${treasuryTextAr(input.treasuryGold, input.treasurySilver)}`,
   ];
 }
 
@@ -189,7 +196,8 @@ export interface CitizenInvestmentFinancingProjectContractView {
 type InvestmentState = Pick<
   GameState,
   | 'citizens' | 'cubes' | 'landRequests' | 'investmentContracts'
-  | 'gold' | 'totalMonths' | 'prices' | 'lastPayroll' | 'privateAds'
+  | 'gold' | 'treasurySilver' | 'totalMonths' | 'prices'
+  | 'lastPayroll' | 'privateAds'
 >;
 
 function requestView(
@@ -445,7 +453,8 @@ export function citizenInvestmentFinancingProjectContractView(
     'الاحتياطي ما بيتموّلش، من مال المؤسس',
     'مال التشغيل مش مموّل مقدمًا؛ من المبيعات',
     `سقف صيغ الخزينة ${treasuryCapGold} ذهب`,
-    `ربع فائض ${treasuryGold} فوق رواتب ${payrollDueGold} لثلاثة أشهر`,
+    `ربع فائض الخزينة ${treasuryTextAr(treasuryGold, state.treasurySilver)}`,
+    `فوق رواتب ${payrollDueGold} ذهب لثلاثة أشهر`,
     'شراكة المواطنين من فائضهم؛ الخزينة صفر',
     'القبول يبيع الأرض ويحاول البناء فورًا',
     'لو ما اتبنتش، المحاولة شهريًا',

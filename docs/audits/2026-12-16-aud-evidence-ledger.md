@@ -6020,3 +6020,14 @@ health-test 55/56 and v3623 failures identical to V3.1514 base;
 build green boot stamp V3.1515; manifest 426 files digest
 6d5dabed, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1516 investment treasury silver: citizen-investment request
+facts and treasury-cap explanation read whole treasury gold only,
+so 50 gold + 99 silver showed «الخزينة 50 ذهب» and hid the
+99 silver. Facts now carry treasurySilver (forged clamped under
+one gold), cap lines name gold and silver split under 12 words.
+Guard v31516 4 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31515/honest-text/advisor-daily green
+(11/11 files); build green boot stamp V3.1516; manifest 426
+files digest 3277ade9, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

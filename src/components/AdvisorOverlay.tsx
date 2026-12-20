@@ -918,6 +918,7 @@ export function AdvisorOverlay({
                         purseGold: row.purseGold,
                         financingGold: grantAsk,
                         treasuryGold: state.gold,
+                        treasurySilver: state.treasurySilver,
                       }).map((line) => (
                         <div key={line} className="whitespace-pre-line">{line}</div>
                       ))}
