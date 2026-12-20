@@ -133,6 +133,7 @@ export type SatisfactionFixTarget =
   | { kind: 'investment' }
   | { kind: 'gold' }
   | { kind: 'bank' }
+  | { kind: 'goals' }
   | { kind: 'office'; tab: string };
 
 export interface SatisfactionReason {
@@ -1581,7 +1582,9 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       labelAr: 'الأطفال',
       value: children,
       adviceAr: unschooled ? (stoppedSchool ? 'المدرسة واقفة صيانة — ادفع صيانتها عشان تعلّم.' : teacherlessSchool ? 'المدرسة بلا معلم — شغّل معلمًا عشان تعلّم.' : schoolLocked ? `المدرسة تفتح في المستوى ${THEMES.school.unlockLevel} — كمّل أهدافك.` : 'فيه أطفال بلا مدرسة — ابنِ مدرسة عشان يتعلموا.') : undefined,
-      fix: unschooled ? (stoppedSchool ? { kind: 'cube', cubeId: stoppedSchool.id } : teacherlessSchool ? { kind: 'cube', cubeId: teacherlessSchool.id } : { kind: 'build', themeId: 'school' }) : undefined,
+      // V3.1465: locked-school advice says «كمّل أهدافك», so
+      // the button routes to goals — not a locked build.
+      fix: unschooled ? (stoppedSchool ? { kind: 'cube', cubeId: stoppedSchool.id } : teacherlessSchool ? { kind: 'cube', cubeId: teacherlessSchool.id } : schoolLocked ? { kind: 'goals' } : { kind: 'build', themeId: 'school' }) : undefined,
     },
     { id: 'pensioners', labelAr: 'كبار السن', value: pensioners },
     // V3.330: retained records only (last MAX_ETERNAL_RECORD_ENTRIES),
@@ -1630,7 +1633,9 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       labelAr: 'المرضى',
       value: sick,
       adviceAr: sick > 0 ? (overflowStoppedClinic ? 'المرضى فوق طاقة العيادة — العيادة الواقفة صيانة، ادفعها.' : overflowDoctorlessClinic ? 'المرضى فوق طاقة العيادة — عيادة بلا طبيب، شغّل طبيبًا.' : clinicOverflow ? 'المرضى فوق طاقة العيادة — ابنِ عيادة تانية.' : treatingClinic ? 'افتح العيادة الموجودة وتابع العلاج.' : doctorlessClinic ? 'العيادة بلا طبيب — شغّل طبيبًا عشان تعالج.' : stoppedClinic ? 'العيادة واقفة صيانة — ادفع صيانتها عشان تعالج.' : clinicLocked ? `العيادة تفتح في المستوى ${THEMES.clinic.unlockLevel} — كمّل أهدافك.` : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
-      fix: sick > 0 ? (overflowStoppedClinic ? { kind: 'cube', cubeId: overflowStoppedClinic.id } : overflowDoctorlessClinic ? { kind: 'cube', cubeId: overflowDoctorlessClinic.id } : clinicOverflow ? { kind: 'build', themeId: 'clinic' } : treatingClinic ? { kind: 'cube', cubeId: treatingClinic.id } : doctorlessClinic ? { kind: 'cube', cubeId: doctorlessClinic.id } : stoppedClinic ? { kind: 'cube', cubeId: stoppedClinic.id } : { kind: 'build', themeId: 'clinic' }) : undefined,
+      // V3.1465: locked-clinic advice says «كمّل أهدافك», so
+      // the button routes to goals — not a locked build.
+      fix: sick > 0 ? (overflowStoppedClinic ? { kind: 'cube', cubeId: overflowStoppedClinic.id } : overflowDoctorlessClinic ? { kind: 'cube', cubeId: overflowDoctorlessClinic.id } : clinicOverflow ? { kind: 'build', themeId: 'clinic' } : treatingClinic ? { kind: 'cube', cubeId: treatingClinic.id } : doctorlessClinic ? { kind: 'cube', cubeId: doctorlessClinic.id } : stoppedClinic ? { kind: 'cube', cubeId: stoppedClinic.id } : clinicLocked ? { kind: 'goals' } : { kind: 'build', themeId: 'clinic' }) : undefined,
     },
   ];
 

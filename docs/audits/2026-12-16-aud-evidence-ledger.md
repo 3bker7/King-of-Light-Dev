@@ -5368,3 +5368,16 @@ v31463/v31460/honest-text/advisor-daily green (12/12 files);
 build green boot stamp V3.1464; manifest 426 files digest
 ed3aba7f, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1465 population locked fix routes to goals: sick/children
+advice names the locked clinic/school and says «كمّل أهدافك»
+at level 1 (V3.1458), but the fix button still prepared
+building the locked clinic/school — message and destination
+disagreed (AUD-11, same law as V3.1457-64). Locked fix now
+routes to goals, the way up; level 2 build routing returns
+unchanged. Guard v31465 3 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31464/v31458/v31457/honest-text/advisor-daily green (13/13
+files); build green boot stamp V3.1465; manifest 426 files
+digest ceb9b632, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

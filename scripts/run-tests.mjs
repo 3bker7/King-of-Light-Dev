@@ -605,6 +605,7 @@ export const CURATED = [
   'tests/v31462-locked-reason-gender-test.ts',
   'tests/v31463-loading-tip-locked-bourse-test.ts',
   'tests/v31464-tutorial-locked-bourse-hint-test.ts',
+  'tests/v31465-population-locked-fix-goals-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
