@@ -50,8 +50,9 @@ const view = (opts: {
 };
 
 const absent = view({ clinic: false, cvFiled: true });
-ok('no clinic summary advises building one',
-  absent.includes('ابنِ عيادة'), absent);
+// V3.1458: level-1 summary names the locked clinic.
+ok('no clinic summary names locked clinic',
+  absent.includes('العيادة تفتح في المستوى 2'), absent);
 ok('no clinic summary does not say follow the clinic',
   !absent.includes('تابع العيادة'), absent);
 

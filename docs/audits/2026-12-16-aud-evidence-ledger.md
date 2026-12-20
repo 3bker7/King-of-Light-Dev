@@ -5272,3 +5272,16 @@ advisor-daily green (16/16 files); build green boot stamp
 V3.1457; manifest 426 files, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1458 population locked clinic/school named: the population
+dashboard's sick and children advice (and summary) promised
+building a clinic/school at level 1, but both unlock at
+level 2 (AUD-11, same law as advisor V3.1457). Advice now
+names «العيادة/المدرسة تفتح في المستوى 2 — كمّل أهدافك» at
+level 1; level 2 keeps the build advice. Guard v31458 3
+defect FAIL before (plus version/list), 9/9 after incl. 60
+ticks; v31457/v31401/v31400/v31361/v31362/honest-text/
+advisor-daily green (two stale level-1 pins updated); build
+green boot stamp V3.1458; manifest 426 files, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed.
+No Firebase/public. AUD 0/24.

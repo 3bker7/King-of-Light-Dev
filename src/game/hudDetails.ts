@@ -38,6 +38,7 @@ import { MAX_ETERNAL_RECORD_ENTRIES } from './mortality';
 import { citizenHousingLabelAr } from './houses';
 import { CLINIC_PATIENTS_PER_MONTH } from './health';
 import { marriageFormationView } from './marriageOffice';
+import { playerLevelFromState } from './personalGoals';
 import type { Citizen, Cube, GameState, LedgerEntry, ThemeId } from './types';
 
 /**
@@ -1366,6 +1367,13 @@ export interface PopulationDashboard {
  */
 export function populationDashboard(state: GameState): PopulationDashboard {
   const citizens = state.citizens ?? [];
+  // V3.1458: clinic and school unlock at level 2 — at level 1
+  // the sick/children advice named building them now, which
+  // the player cannot do (AUD-11, same law as V3.1457). Name
+  // the opening level instead; level 2 keeps build advice.
+  const playerLevel = playerLevelFromState(state);
+  const clinicLocked = THEMES.clinic.unlockLevel > playerLevel;
+  const schoolLocked = THEMES.school.unlockLevel > playerLevel;
   // Age semantics (citizens.ts): totalMonths - birthMonth IS age in
   // years despite the field name; dividing by 12 made adults children.
   const age = (c: (typeof citizens)[number]) =>
@@ -1560,7 +1568,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       id: 'children',
       labelAr: 'الأطفال',
       value: children,
-      adviceAr: unschooled ? (stoppedSchool ? 'المدرسة واقفة صيانة — ادفع صيانتها عشان تعلّم.' : teacherlessSchool ? 'المدرسة بلا معلم — شغّل معلمًا عشان تعلّم.' : 'فيه أطفال بلا مدرسة — ابنِ مدرسة عشان يتعلموا.') : undefined,
+      adviceAr: unschooled ? (stoppedSchool ? 'المدرسة واقفة صيانة — ادفع صيانتها عشان تعلّم.' : teacherlessSchool ? 'المدرسة بلا معلم — شغّل معلمًا عشان تعلّم.' : schoolLocked ? `المدرسة تفتح في المستوى ${THEMES.school.unlockLevel} — كمّل أهدافك.` : 'فيه أطفال بلا مدرسة — ابنِ مدرسة عشان يتعلموا.') : undefined,
       fix: unschooled ? (stoppedSchool ? { kind: 'cube', cubeId: stoppedSchool.id } : teacherlessSchool ? { kind: 'cube', cubeId: teacherlessSchool.id } : { kind: 'build', themeId: 'school' }) : undefined,
     },
     { id: 'pensioners', labelAr: 'كبار السن', value: pensioners },
@@ -1609,7 +1617,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       id: 'sick',
       labelAr: 'المرضى',
       value: sick,
-      adviceAr: sick > 0 ? (overflowStoppedClinic ? 'المرضى فوق طاقة العيادة — العيادة الواقفة صيانة، ادفعها.' : overflowDoctorlessClinic ? 'المرضى فوق طاقة العيادة — عيادة بلا طبيب، شغّل طبيبًا.' : clinicOverflow ? 'المرضى فوق طاقة العيادة — ابنِ عيادة تانية.' : treatingClinic ? 'افتح العيادة الموجودة وتابع العلاج.' : doctorlessClinic ? 'العيادة بلا طبيب — شغّل طبيبًا عشان تعالج.' : stoppedClinic ? 'العيادة واقفة صيانة — ادفع صيانتها عشان تعالج.' : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
+      adviceAr: sick > 0 ? (overflowStoppedClinic ? 'المرضى فوق طاقة العيادة — العيادة الواقفة صيانة، ادفعها.' : overflowDoctorlessClinic ? 'المرضى فوق طاقة العيادة — عيادة بلا طبيب، شغّل طبيبًا.' : clinicOverflow ? 'المرضى فوق طاقة العيادة — ابنِ عيادة تانية.' : treatingClinic ? 'افتح العيادة الموجودة وتابع العلاج.' : doctorlessClinic ? 'العيادة بلا طبيب — شغّل طبيبًا عشان تعالج.' : stoppedClinic ? 'العيادة واقفة صيانة — ادفع صيانتها عشان تعالج.' : clinicLocked ? `العيادة تفتح في المستوى ${THEMES.clinic.unlockLevel} — كمّل أهدافك.` : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
       fix: sick > 0 ? (overflowStoppedClinic ? { kind: 'cube', cubeId: overflowStoppedClinic.id } : overflowDoctorlessClinic ? { kind: 'cube', cubeId: overflowDoctorlessClinic.id } : clinicOverflow ? { kind: 'build', themeId: 'clinic' } : treatingClinic ? { kind: 'cube', cubeId: treatingClinic.id } : doctorlessClinic ? { kind: 'cube', cubeId: doctorlessClinic.id } : stoppedClinic ? { kind: 'cube', cubeId: stoppedClinic.id } : { kind: 'build', themeId: 'clinic' }) : undefined,
     },
   ];
@@ -1639,7 +1647,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
               ? `فيه ${sick} مريض — العيادة بلا طبيب، شغّل طبيبًا.`
               : stoppedClinic
                 ? `فيه ${sick} مريض — العيادة واقفة صيانة، ادفعها.`
-                : `فيه ${sick} مريض — ابنِ عيادة عشان يتعالجوا.`
+                : clinicLocked ? `فيه ${sick} مريض — العيادة تفتح في المستوى ${THEMES.clinic.unlockLevel}.` : `فيه ${sick} مريض — ابنِ عيادة عشان يتعالجوا.`
           : unburiedNeedsCemetery
             ? stoppedCemetery
               ? `فيه ${unburied} متوفى بلا قبر — المقبرة واقفة صيانة، ادفعها.`
@@ -1649,7 +1657,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
               ? `فيه ${schoolAge} طفل — المدرسة واقفة صيانة، ادفعها.`
               : teacherlessSchool
                 ? `فيه ${schoolAge} طفل — المدرسة بلا معلم، شغّل معلمًا.`
-                : `فيه ${schoolAge} طفل بلا مدرسة — ابنِ مدرسة.`
+                : schoolLocked ? `فيه ${schoolAge} طفل — المدرسة تفتح في المستوى ${THEMES.school.unlockLevel}.` : `فيه ${schoolAge} طفل بلا مدرسة — ابنِ مدرسة.`
             : marriage && marriage.withPossiblePartner > 0
               ? `فيه ${marriage.withPossiblePartner} أعزب لهم شريك ممكن — مكتب الزواج.`
               : marriage && marriage.responsibilityBlocked > 0

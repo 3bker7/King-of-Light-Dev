@@ -72,8 +72,10 @@ ok('degraded clinic named maintenance-stopped',
   degraded.advice.includes('صيانة'), degraded.advice);
 
 const absent = view({ clinic: false, cvFiled: true });
-ok('no clinic advises building one',
-  absent.advice.includes('ابنِ عيادة'), absent.advice);
+// V3.1458: fresh kingdom is level 1 and the clinic unlocks
+// at level 2, so absent-clinic advice names the lock.
+ok('no clinic at level 1 names locked clinic',
+  absent.advice.includes('العيادة تفتح في المستوى 2'), absent.advice);
 ok('no clinic fix builds clinic',
   absent.fix?.kind === 'build' && absent.fix?.themeId === 'clinic',
   JSON.stringify(absent.fix));
