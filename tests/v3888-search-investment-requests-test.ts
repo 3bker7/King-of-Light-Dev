@@ -53,7 +53,7 @@ const strings = readFileSync(
 check(!strings.includes('7500فضة') && !strings.includes('240بضاعة')
   && !strings.includes('عمولة5%'),
   'world-market explainer numbers are not glued to words');
-check(strings.includes('7500 فضة') && strings.includes('240 بضاعة')
+check(strings.includes('75 ذهب') && strings.includes('240 بضاعة')
   && strings.includes('عمولة 5%'),
   'world-market explainer keeps cap and fee, spaced');
 

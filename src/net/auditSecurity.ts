@@ -29,7 +29,7 @@ export const SHARED_MARKET_INGRESS_CLOSED = false;
 
 /** Player-facing truth for the open market: cap + fee, plainly. */
 export const MARKET_OPEN_AR =
-  'السوق مفتوح بين ممالك اللاعبين: تقدر تودع لحد\n7500 فضة و240 وحدة بضاعة في اليوم، ' +
+  'السوق مفتوح بين ممالك اللاعبين: تقدر تودع لحد\n75 ذهب و240 وحدة بضاعة في اليوم، ' +
   'وعمولة الإيداع 5% لقصر الشعب، والباقي يدخل محفظتك أو عرضك.';
 
 export const MARKET_INGRESS_CLOSED_AR =

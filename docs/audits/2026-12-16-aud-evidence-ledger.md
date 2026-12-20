@@ -6733,3 +6733,16 @@ incl. 60 ticks; v31573/honest-text/advisor-daily green (11/11
 files); build green boot stamp V3.1574; manifest 426 files digest f401477d,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1575 market deposit cap silver name: the player-market daily
+silver deposit cap named a raw silver count («7500 فضة») on the
+bourse face, market explainer, open-market truth, deposit refusal
+and insufficient-wallet line, hiding that the cap is 75 gold.
+Faces now name gold («75 ذهب»); deposit refusal names gold and
+silver through formatSilverAr. Guard v31575 6 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31574/honest-text/advisor-daily/v3984 green (12/13 files,
+v3232 4 fails identical to base); build green boot stamp
+V3.1575; manifest 426 files digest dfa640a4, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

@@ -105,7 +105,7 @@ check('world subtitle declares last saved price',
 // live shared world trading beside the saved world price.
 const boursePanel = readFileSync('src/components/BoursePanel.tsx', 'utf8');
 check('open line names the player market beside world price',
-  boursePanel.includes('سوق اللاعبين مفتوح: 7500 فضة، 240 وحدة، عمولة 5%.'));
+  boursePanel.includes('سوق اللاعبين مفتوح: 75 ذهب، 240 وحدة، عمولة 5%.'));
 check('no shared-market-open promise beside world price remains',
   !boursePanel.includes('السوق المشترك مفتوح'));
 

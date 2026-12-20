@@ -47,6 +47,7 @@ import {
   type DepositLedgerDoc,
 } from './marketDepositCap';
 import { getWorldEpochDay } from './worldBourse';
+import { formatSilverAr } from '../game/silver';
 import type { QueryConstraint, QueryDocumentSnapshot } from 'firebase/firestore';
 import {
   makeEmbassyAgreementId,
@@ -825,7 +826,7 @@ export async function depositMarketSilver(params: {
   if (amountSilver > MARKET_DEPOSIT_SILVER_PER_DAY) {
     return {
       ok: false,
-      errorAr: `حد إيداع الفضة اليومي ${MARKET_DEPOSIT_SILVER_PER_DAY} فضة — أودع على أيام`,
+      errorAr: `حد إيداع السوق اليومي ${formatSilverAr(MARKET_DEPOSIT_SILVER_PER_DAY)} — أودع على أيام`,
     };
   }
   const key = keyOrNew(params.idempotencyKey);
@@ -1660,7 +1661,7 @@ export async function buyListing(
       return {
         ok: false,
         errorAr:
-          'رصيد محفظة السوق الحالي لا يكفي — أودع فضة\nمن خزنتك ضمن حد اليوم 7500 فضة (عمولة إيداع\n5%) ثم اشترِ',
+          'رصيد محفظة السوق الحالي لا يكفي — أودع فضة\nمن خزنتك ضمن حد اليوم 75 ذهب (عمولة إيداع\n5%) ثم اشترِ',
       };
     }
     if (code === 'LISTING_UNBACKED') {

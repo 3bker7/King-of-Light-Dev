@@ -1,6 +1,6 @@
 {
- "version": "V3.1574",
- "digest": "f401477d0599150349d9108a0d6e25b8628468843c5de739a30b567c63359385",
+ "version": "V3.1575",
+ "digest": "dfa640a47153652b71e781f999465edd3d0bff89ac96c05725b2e0d220f522f5",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "23b1e0aed67f9062a189bf43c969e1239773e3552bad3bc11295291e5b871384"
+   "sha256": "d6d667f4cbb4325d1c8e2d6f0340821ed82b0dcfa2c837d73441f649899c4132"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "b68542647a5f763915445ddbd19def3cd3f41ab1e28e9bc46be63d29e021e4c9"
+   "sha256": "1d250878c1cfbe83d99257875ef199a3f0d8758a0224285867b03b1fd58a90c0"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "49e3b56eb1e91671e69fb5573f62d382863c85cf0cffbd27ce6f78e098747318"
+   "sha256": "9e277a3870adcc6e92ba3be7ffa6d7b127c536a426018c5439eb21d131bb67ee"
   },
   {
    "path": "src/game/visas.ts",
@@ -1516,7 +1516,7 @@
   },
   {
    "path": "src/net/auditSecurity.ts",
-   "sha256": "e840a0cbf9f34d1c405ef4a805c20a7269d043dd6f557e950fb703607807d664"
+   "sha256": "0ec5f079f81c254c9a3b4c6c63961b3df44daf8f3496fca893153124a78d5bd1"
   },
   {
    "path": "src/net/cloudSync.ts",
@@ -1576,7 +1576,7 @@
   },
   {
    "path": "src/net/worldMarket.ts",
-   "sha256": "afa9d02f96004a62df539a4902dc9d2f2995c4c7735bb8ab61ec10290480fe35"
+   "sha256": "78c2afbe54f413c5a95c605bb2f573586e8c6a1997aa3e92c098565ae22c97b4"
   },
   {
    "path": "src/net/worldNewsletter.ts",
