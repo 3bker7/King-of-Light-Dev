@@ -7012,3 +7012,14 @@ incl. 60 ticks; v31595/honest-text/advisor-daily green (11/11
 files). Build green boot stamp V3.1596; manifest 426 files
 digest 6cd4799e, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1597 salary card name: salary-system choice/current totals,
+minimum wage and applied decree named fractional gold bare
+(«12.5 ذهب») hiding silver, although the indexed wage floor
+rises in half-gold steps. All now name gold/silver through
+formatGoldAmountAr. Guard v31597 9 defect FAIL before (plus
+version), green after incl. 60 ticks; v31596/honest-text/
+advisor-daily green (11/11 files). Build green boot stamp
+V3.1597; manifest 426 files digest 66cbb52f, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

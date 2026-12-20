@@ -62,7 +62,7 @@ import { deriveInterdependenceLines, deriveSupplyOffers } from '../game/supplyCo
 import { deriveDailyBond } from '../game/dailyBond';
 import { openGoalLines } from '../game/openGoals';
 import { formatCoinsAr } from '../game/kingsCoin';
-import { formatSilverAr } from '../game/silver';
+import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
@@ -1304,7 +1304,7 @@ export function AdvisorOverlay({
                       >
                         <div className="text-xs font-extrabold">النظام اليومي</div>
                         <div className="text-xs font-bold leading-relaxed">
-                          {salaryFigures.dailyMonthTotal} ذهب في الشهر — تُدفع
+                          {formatGoldAmountAr(salaryFigures.dailyMonthTotal)} في الشهر — تُدفع
                           الأجور يوماً بيوم
                         </div>
                       </button>
@@ -1316,7 +1316,7 @@ export function AdvisorOverlay({
                       >
                         <div className="text-xs font-extrabold">النظام الشهري</div>
                         <div className="text-xs font-bold leading-relaxed">
-                          {salaryFigures.monthlyAdvanceTotal} ذهب مقدماً في أول
+                          {formatGoldAmountAr(salaryFigures.monthlyAdvanceTotal)} مقدماً في أول
                           الشهر — تشمل علاوة النظام الشهري ٢٥٪ لعمالك
                         </div>
                       </button>
@@ -1336,11 +1336,11 @@ export function AdvisorOverlay({
                           : 'يومي — تُدفع الأجور يوماً بيوم'}
                       </span>
                       {salaryFigures.workers > 0
-                        ? ` · طاقمك ${salaryFigures.workers} عاملاً بـ${
-                            salarySystem.mode === 'monthly'
-                              ? salaryFigures.monthlyAdvanceTotal
-                              : salaryFigures.dailyMonthTotal
-                          } ذهب شهرياً`
+                        ? ` · طاقمك ${salaryFigures.workers} عاملاً بـ${formatGoldAmountAr(
+                              salarySystem.mode === 'monthly'
+                                ? salaryFigures.monthlyAdvanceTotal
+                                : salaryFigures.dailyMonthTotal
+                            )} شهرياً`
                         : ''}
                     </p>
                     {salarySystem.pendingMode ? (
@@ -1382,7 +1382,7 @@ export function AdvisorOverlay({
                     <span className="block">
                       الحد الأدنى للأجور:{' '}
                       <span className="font-extrabold text-[#2B2118]">
-                        {state.minimumWageGold} ذهب شهرياً
+                        {formatGoldAmountAr(state.minimumWageGold)} شهرياً
                       </span>
                     </span>
                     <span className="block">يُطبق على كل عامل قبل العلاوة</span>
@@ -1447,7 +1447,7 @@ export function AdvisorOverlay({
                       )}
                       {customWageApplied !== null && (
                         <p className="text-xs font-bold text-[#2D6E3B] leading-relaxed">
-                          تم تثبيت الحد على {customWageApplied} ذهباً شهرياً.
+                          تم تثبيت الحد على {formatGoldAmountAr(customWageApplied)} شهرياً.
                         </p>
                       )}
                     </div>
