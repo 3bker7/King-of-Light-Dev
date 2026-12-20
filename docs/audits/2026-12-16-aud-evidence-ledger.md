@@ -8212,3 +8212,20 @@ simulation sound (92,622 ticks, gold 648, population 16).
 Build green boot stamp V3.1676; manifest 426 files digest
 fec507bc, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1677 supply-contract count units named (2026-12-20)
+Supply-contract counts printed bare: the offer reason
+(«عنده 0» / «المخزن فيه 50» / «مخزون الخبز 5», live and rebuilt
+old saves), the offer quantity line, the specialization delivery
+totals, the contract reputation counts, the delivered/quantity
+line and its advisor-card twin all ended in naked numbers while
+neighbouring faces name «وحدة» / «عقدًا». All now name their
+unit, every line under 12 words. Display only, no
+frozen-economy number changed. Guard v31677 8 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31676, honest-text, advisor-daily, v3829, v31562, v31556
+green; v3100 and v31004 failures identical to the V3.1676
+base. One-minute simulation sound (86,760 ticks, gold 656,
+population 16). Build green boot stamp V3.1677; manifest 426
+files digest b6fc3f9b, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
