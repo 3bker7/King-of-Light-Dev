@@ -9968,3 +9968,14 @@ One-minute simulation sound (91,865 ticks, gold 1333,
 pop 17). Build green boot stamp V3.1805; manifest 427
 files digest b51ad4c4, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1806 advisor homeless/outfit counted noun: advisor
+first-step reasons printed homeless and outfit-less counts
+bare («فيه 2 من الناس بلا سكن», «فيه 3 بلا طقم»). Now via
+citizensCountAr («2 مواطنان بلا سكن», «3 مواطنين بلا طقم»,
+«11 مواطنًا»). Guard v31806 fail-before (8 defect fails +
+version/list) then green 27/27 incl. 60 ticks; v31805,
+honest-text, advisor-daily green (12/12 files). One-minute
+simulation sound (88,183 ticks, gold 1337, pop 17). Build
+green boot stamp V3.1806; manifest 427 files digest
+44b79f77, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

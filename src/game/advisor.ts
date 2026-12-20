@@ -1246,7 +1246,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'housing',
       titleAr: 'ابدأ من هنا: ابنِ بيتًا',
-      reasonAr: `فيه ${homeless} من الناس بلا سكن — البيت هو أول خطوة.`,
+      // V3.1806: name the counted noun («2 مواطنان بلا سكن»),
+      // like the school step's childrenCountAr.
+      reasonAr: `فيه ${citizensCountAr(homeless)} بلا سكن — البيت هو أول خطوة.`,
       buttonAr: 'جهّز بيتًا',
       action: { type: 'arm_theme', themeId: 'house' },
     });
@@ -1686,7 +1688,8 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       return step({
         id: 'clothing',
         titleAr: 'ابدأ من هنا: ابنِ محل ملابس',
-        reasonAr: `فيه ${needingOutfit} بلا طقم — محل الملابس يكسوهم.`,
+        // V3.1806: name the counted noun («3 مواطنين بلا طقم»).
+        reasonAr: `فيه ${citizensCountAr(needingOutfit)} بلا طقم — محل الملابس يكسوهم.`,
         buttonAr: 'جهّز محل ملابس',
         action: { type: 'arm_theme', themeId: 'clothing_shop' },
       });
