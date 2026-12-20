@@ -40,7 +40,7 @@ const view = visitKingdomPublishedSimulationView(shape, {
   registryPopulation: 40,
   registryUpdatedAt: 1_000,
   patternPublished: shape.land?.pattern != null,
-  presenceLabelAr: 'صاحبها غائب — آخر صورة منشورة منذ 2 ساعة، ليست بثاً حياً',
+  presenceLabelAr: 'صاحبها غائب — آخر صورة منشورة منذ 2 ساعتين، ليست بثاً حياً',
   movementMoved: 3.5,
 });
 const text = view.linesAr.join(' · ');

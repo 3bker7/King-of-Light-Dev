@@ -9,7 +9,7 @@ import {
   livingFactorForWorkers,
   meanNeedHistory7,
 } from './needs';
-import { monthsCountAr, patientsCountAr, pointsCountAr, timesCountAr, unitsCountAr } from './countNounAr';
+import { patientsCountAr, pointsCountAr, sinceMonthsCountAr, timesCountAr, unitsCountAr } from './countNounAr';
 import { addCitizenMemory } from './personality';
 import { derivedClinicFee } from './pricing';
 import { makeSlotKey } from './production';
@@ -926,7 +926,7 @@ export function formatCitizenCardHealth(
       // V3.1073: one visual line each (احمد law, details under
       // 12 words) — joined, this ran to 21 words for work injury.
       illnessLineAr =
-        `مريض بـ${d.nameAr} منذ ${monthsCountAr(view.illness.monthsSick)}\n${d.symptomsAr}\n` +
+        `مريض بـ${d.nameAr} منذ ${sinceMonthsCountAr(view.illness.monthsSick)}\n${d.symptomsAr}\n` +
         `(${ILLNESS_ORIGIN_LABELS_AR[view.illness.origin]})`;
       treatmentLineAr =
         d.medicineUnits > 0

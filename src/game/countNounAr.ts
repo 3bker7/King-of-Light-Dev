@@ -504,3 +504,35 @@ export const STALE_RECORD_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 قيود عمل قديمة» / «11 قيد عمل قديمًا» — stale-record count. */
 export const staleRecordsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, STALE_RECORD_COUNT_FORMS_AR)}`;
+
+export const SINCE_HOUR_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ساعة', two: 'ساعتين', few: 'ساعات', many: 'ساعة',
+};
+
+/** «منذ 5 ساعات» / «منذ ساعتين» — hour count after منذ. */
+export const sinceHoursCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SINCE_HOUR_COUNT_FORMS_AR)}`;
+
+export const SINCE_DAY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم',
+};
+
+/** «منذ 4 أيام» / «منذ يومين» — day count after منذ. */
+export const sinceDaysCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SINCE_DAY_COUNT_FORMS_AR)}`;
+
+export const SINCE_MONTH_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شهر', two: 'شهرين', few: 'أشهر', many: 'شهر',
+};
+
+/** «منذ 3 أشهر» / «منذ شهرين» — month count after منذ. */
+export const sinceMonthsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SINCE_MONTH_COUNT_FORMS_AR)}`;
+
+export const ADULT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'بالغ', two: 'بالغان', few: 'بالغين', many: 'بالغًا',
+};
+
+/** «3 بالغين» / «11 بالغًا» — adult count. */
+export const adultsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ADULT_COUNT_FORMS_AR)}`;

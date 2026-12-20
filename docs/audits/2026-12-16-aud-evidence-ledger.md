@@ -8940,3 +8940,18 @@ honest-text, advisor-daily green; v3315 back to base
 boot stamp V3.1725; manifest 427 files digest 613b3241,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1726 since-time counted nouns: «منذ» faces printed fixed
+forms (presence «منذ 2 ساعة», «منذ 5 ساعة», «منذ 4 يوم»;
+visa «منذ 3 شهر»; work signal «منذ 11 أشهر», «3 بالغًا»;
+illness «منذ 2 شهران»); now countedNounAr («منذ ساعتين»,
+«منذ 5 ساعات», «منذ 4 أيام», «منذ 3 أشهر», «منذ 11 شهر»,
+«3 بالغين»). Guard v31726 fail-before (helpers missing,
+fixed forms proven behaviorally) then green 18/18 incl.
+60 ticks; v31725, honest-text, advisor-daily green;
+v3802/v31044/absence-v393/v3965/v3325 failures identical
+on V3.1725 base (v3325 pin updated to «منذ 2 ساعتين», same
+2 failures). One-minute simulation sound (89,483 ticks,
+gold 1692, population 16). Build green boot stamp
+V3.1726; manifest 427 files digest e7c4ccd9, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

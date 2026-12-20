@@ -1,4 +1,5 @@
 import { MAX_VISA_CARRIED_WEALTH } from './constants';
+import { sinceMonthsCountAr } from './countNounAr';
 import { syncArrivalCamp } from './arrivalCamp';
 import {
   ADULT_AGE_YEARS,
@@ -256,7 +257,7 @@ export function pickVisaApplicants(
     const reasonAr = householdReady
       ? `انشقاق تدريجي بعد تحذيرات: ${defectionReasons?.length ? defectionReasons.join('؛ ') : 'تراكم أسباب المعيشة'}`
       : longUnemployed
-        ? `يبحث عن عمل منذ ${state.totalMonths - (c.cvFiledMonth ?? state.totalMonths)} شهر`
+        ? `يبحث عن عمل منذ ${sinceMonthsCountAr(state.totalMonths - (c.cvFiledMonth ?? state.totalMonths))}`
         : `تراجع الرضا (${Math.round(state.satisfaction)}%)`;
 
     eligibleCitizens.push({ citizen: c, cvSortKey, reasonAr });

@@ -1,6 +1,6 @@
 {
- "version": "V3.1725",
- "digest": "613b3241ee8d4384bf5b1203861d90321b48634914f1520d31f755cbaee3826e",
+ "version": "V3.1726",
+ "digest": "e7c4ccd91d9a6e2b63531033e1adaf8b90f346f1f5a0d79c8f5f937ec99a7bb3",
  "files": [
   {
    "path": "index.html",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/businessSignals.ts",
-   "sha256": "16bac959b41721acaa8b625b50f23af776fb4be99fb6389822bb7a96347bbb5c"
+   "sha256": "68b901df75b6ebf4ea4a71427d965f01d8e6be1155addc6ecdde0a32e4e5d29b"
   },
   {
    "path": "src/game/capacityLedger.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "d1bc26a2171ad93f7fe58a77e97d05f67065e0fbb31a1d6deeca500dd3d9abf2"
+   "sha256": "e879b2f07038666525d5b3a30998dcaf45a3fe49cbab5ba4d46ab40eea5f099f"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/health.ts",
-   "sha256": "9bb75660c73d6d3d5ed6488db93da2cda00ec1975d63f2d66485ba5a138a6d36"
+   "sha256": "7b19f7e6538a77e839603f78ecdffe6629b790fcc43f91b348586ecbe7955afb"
   },
   {
    "path": "src/game/hotelView.ts",
@@ -1464,11 +1464,11 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "254814e8351b6378fe7e4aa59d6a462978a01adadc0ebb37923810ede0d452da"
+   "sha256": "4706deb7fa86cbb37d1f953bf34d59c1878299d4f87d94dd9fdef353fc949d9c"
   },
   {
    "path": "src/game/visas.ts",
-   "sha256": "79802c88dd9916796f4320587e15e001a80e1a12edebb7c1bd403979eae7d8c2"
+   "sha256": "05547dbfea0aee74b6b8dcd8300d5063e2613a12e9c122bfd30fbb4046283384"
   },
   {
    "path": "src/game/wageIndex.ts",
@@ -1592,7 +1592,7 @@
   },
   {
    "path": "src/net/worldTypes.ts",
-   "sha256": "1368a69ddda0bb6d9f07b4870e278f2f664578064be7bfa18446e6c15eb1a529"
+   "sha256": "60823e4dae6ab2111a47a877a5659a4a106bc1d1d7b986e9385b5482205c6f70"
   },
   {
    "path": "src/net/worldVisas.ts",

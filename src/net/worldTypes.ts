@@ -6,6 +6,7 @@ import type {
   TradeVolumeMap,
 } from '../game/types';
 import type { KingdomShape } from '../game/kingdomShape';
+import { sinceDaysCountAr, sinceHoursCountAr } from '../game/countNounAr';
 
 // Prompt 8 Shared World Hard Caps
 export const MAX_LISTINGS_PER_KINGDOM = 20;
@@ -317,8 +318,8 @@ export function presenceStatusAr(
     minutes < 60
       ? `منذ ${minutes} دقيقة`
       : minutes < 60 * 24
-        ? `منذ ${Math.floor(minutes / 60)} ساعة`
-        : `منذ ${Math.floor(minutes / (60 * 24))} يوم`;
+        ? `منذ ${sinceHoursCountAr(Math.floor(minutes / 60))}`
+        : `منذ ${sinceDaysCountAr(Math.floor(minutes / (60 * 24)))}`;
   return {
     live: false,
     labelAr: `صاحبها غائب — آخر صورة منشورة ${ageAr}، ليست بثاً حياً`,

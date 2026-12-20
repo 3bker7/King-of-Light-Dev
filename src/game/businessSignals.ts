@@ -31,7 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
-import { citizensCountAr, countedNounAr } from './countNounAr';
+import { adultsCountAr, citizensCountAr, countedNounAr, sinceMonthsCountAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -692,7 +692,7 @@ export function computeBusinessSignals(input: {
       kind: 'work',
       source: 'unemployment',
       themeId: bestTheme,
-      reasonAr: `${waiting.length} بالغًا بلا عمل منذ شهرين فأكثر — أقدمهم\nينتظر منذ ${longest.cv.waitingMonths} أشهر — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
+      reasonAr: `${adultsCountAr(waiting.length)} بلا عمل منذ شهرين فأكثر — أقدمهم\nينتظر منذ ${sinceMonthsCountAr(longest.cv.waitingMonths)} — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
       waitingAdults: waiting.length,
     });
   }
@@ -952,7 +952,7 @@ export function computeBusinessSignals(input: {
           kind: 'work',
           source: 'unemployment',
           themeId: e.t,
-          reasonAr: `${waiting.length} بالغًا ينتظرون عملًا وطريق المملكة الغالب يحتاج تعميق\n${themeAr(e.t)} القائمة بدل تشتيت التأسيس`,
+          reasonAr: `${adultsCountAr(waiting.length)} ينتظرون عملًا وطريق المملكة الغالب يحتاج تعميق\n${themeAr(e.t)} القائمة بدل تشتيت التأسيس`,
           waitingAdults: waiting.length,
         });
         if (crewLeft <= 0) break;
