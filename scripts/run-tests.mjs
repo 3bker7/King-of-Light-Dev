@@ -771,6 +771,7 @@ export const CURATED = [
   'tests/v31628-bourse-modal-treasury-exact-test.ts',
   'tests/v31629-build-material-treasury-exact-test.ts',
   'tests/v31630-market-claim-half-silver-test.ts',
+  'tests/v31631-last-payroll-header-exact-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

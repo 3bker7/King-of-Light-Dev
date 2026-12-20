@@ -2447,8 +2447,9 @@ export function Inspector({
               <span className="text-[#6F5C43] font-bold">آخر رواتب</span>
               {state.lastPayroll ? (
                 <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                  {state.lastPayroll.workers} عامل · {state.lastPayroll.paid}/
-                  {state.lastPayroll.due} ذهب
+                  {state.lastPayroll.workers} عامل ·{' '}
+                  {fmtGoldSilver(state.lastPayroll.paid)}/
+                  {fmtGoldSilver(state.lastPayroll.due)}
                 </span>
               ) : (
                 <span className="font-bold text-[#8A7759]">

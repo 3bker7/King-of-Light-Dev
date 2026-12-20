@@ -7497,3 +7497,17 @@ advisor-daily green. One-minute simulation sound (90,378
 ticks, gold 1577, population 16). Build green boot stamp
 V3.1630; manifest 426 files digest e8f31027, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1631 last payroll header exact (2026-12-20)
+Inspector «آخر رواتب» header printed raw fractional gold:
+paid/due settle in silver, so 107.605 read bare decimal
+«107.605/107.605 ذهب» above a statement already naming
+gold/silver. Header now shares fmtGoldSilver (half silver
+named, e.g. «107 ذهب و60.5 فضة») under 12 words; display
+only, no frozen-economy number changed. Guard v31631
+4 defect FAIL before (plus version/list), 12/12 green after
+incl. 60 ticks; v31630, honest-text, advisor-daily green.
+One-minute simulation sound (92,292 ticks, gold 1577,
+population 16). Build green boot stamp V3.1631; manifest
+426 files digest 29b250c4, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
