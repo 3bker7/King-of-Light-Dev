@@ -481,6 +481,7 @@ export function advisorSchoolState(
   let working = false;
   let degraded = false;
   let idleCubeId: number | null = null;
+  let degradedCubeId: number | null = null;
   for (const c of cubes) {
     if (c.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
@@ -489,6 +490,7 @@ export function advisorSchoolState(
       built = true;
       if (c.degraded) {
         degraded = true;
+        if (degradedCubeId === null) degradedCubeId = c.id;
         if (idleCubeId === null) idleCubeId = c.id;
       } else if (staffing.staffedSlots.has(makeSlotKey(c.id, slot))) {
         working = true;
@@ -501,7 +503,11 @@ export function advisorSchoolState(
     built,
     working,
     degraded: degraded && !working,
-    idleCubeId: working ? null : idleCubeId,
+    // V3.1407: the step's words read `degraded`, its button reads
+    // idleCubeId — a teacherless school listed first kept the
+    // destination while a stopped one set the maintenance words.
+    // One school, one truth: degraded words open the stopped one.
+    idleCubeId: working ? null : (degradedCubeId ?? idleCubeId),
   };
 }
 

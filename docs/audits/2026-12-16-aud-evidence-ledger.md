@@ -4583,3 +4583,17 @@ ticks; v31405, honest-text and advisor-daily green
 (11/11 files); build green boot stamp V3.1406; manifest
 regenerated, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1407 advisor school message/destination: the school step's
+words read school.degraded while its button opened
+school.idleCubeId, so a teacherless school listed before a
+maintenance-stopped one kept the destination while the words
+said «واقفة صيانة» — message and destination named different
+schools (ChatGPT audit). advisorSchoolState now returns the
+stopped school as the destination whenever degraded is named,
+either order, either half. Guard v31407 defect FAIL before
+(idleCubeId=teacherless, degraded=true), 9/9 after incl. 60
+ticks; v31319, v31401, advisor-daily and honest-text green;
+build green boot stamp V3.1407; manifest regenerated,
+candidate rules 8d6a81fc excluded. No economy/Firebase/
+public. AUD 0/24.
