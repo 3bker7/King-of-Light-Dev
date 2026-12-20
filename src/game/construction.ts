@@ -31,7 +31,7 @@ import {
   VALVE_CONSTRUCTION_MONTHLY_CAP,
 } from './constants';
 import { transferGold, transferSilverExact } from './goldLedger';
-import { formatGoldAmountAr, formatSilverAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr, roundToCopperStep } from './silver';
 import type {
   ConstructionIstisna,
   Cube,
@@ -737,9 +737,10 @@ export function executeActivateIstisna(state: GameState): {
   }
   if (state.peoplesBank.gold <= BANK_RESERVE_FLOOR) {
     const bankGold = Math.max(0, Math.floor(state.peoplesBank.gold));
+    // V3.1522: bank purse settles in half-silver steps; keep the half.
     const bankSilver = Math.min(
-      99,
-      Math.max(0, Math.floor(state.peoplesBank.silver ?? 0))
+      99.5,
+      roundToCopperStep(Math.max(0, state.peoplesBank.silver ?? 0))
     );
     const neededSilver =
       (BANK_RESERVE_FLOOR + 1) * 100 - (bankGold * 100 + bankSilver);

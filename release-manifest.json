@@ -1,6 +1,6 @@
 {
- "version": "V3.1521",
- "digest": "bd01db1b156b9ee90c16689e1153d04ec46dd72bfb4cf1898d7f10275b94b51e",
+ "version": "V3.1522",
+ "digest": "af51f36d5e293e22ece74c7cca65a19fb23017239cb354f30b24be24dc56de94",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "09af0bd4f88221bbb5ac22a4e10f77bf206e42cb8c31ea9df010665c0c6134a0"
+   "sha256": "d045f49a3d892213748cad8da8af71ef9a729f441af0152ee8f92b1928ce43a8"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -512,7 +512,7 @@
   },
   {
    "path": "src/components/BankOverlay.tsx",
-   "sha256": "4578045292000720c320c27fac1da7494d662467651c8636edec7e0a192b4c62"
+   "sha256": "d20be37ab12bab7a34f450737c5215893c65fd618be98ce04cfd99e79005cdac"
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
@@ -748,7 +748,7 @@
   },
   {
    "path": "src/game/bankView.ts",
-   "sha256": "5e13b663af5961889f3762bb76d33d67d7a4b221ec4dde1bc7d51e830321b6a1"
+   "sha256": "4a90a191e9021e38904c1d1946d419e5ebb0c3ce7bc1488c2352940c8a81571a"
   },
   {
    "path": "src/game/bourseView.ts",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "1540c0c5013dd5384ed8b0dfa087bd29fffdbc5469a54bb716828945ceffee6c"
+   "sha256": "0f862477b48f8a548e4efcea33de6987da2618bf77ffded399677742e8f48632"
   },
   {
    "path": "src/game/citizenLook.ts",
@@ -836,7 +836,7 @@
   },
   {
    "path": "src/game/construction.ts",
-   "sha256": "9f6ab28e2b49039e9319c477c58f635cd97047717cbda52f892cea9318b406f8"
+   "sha256": "f759e261eab475fed40b474527e36de9fa2003e0083bb4e23bf033a792a01dbe"
   },
   {
    "path": "src/game/conversations.ts",
@@ -1396,7 +1396,7 @@
   },
   {
    "path": "src/game/silver.ts",
-   "sha256": "755565f9b5e2cfcbadc6bcf23cc62a27bcb897f2b01a0635d84807e8c2d05065"
+   "sha256": "2cb29dfa8f374ef05fc540a6e2d819225a41dee9c4ff984e1c046a37b51858cc"
   },
   {
    "path": "src/game/skills.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a7329df202ed0f8fe823e1d2c90955a93a83aec97337eda63cc5f7d19b668b99"
+   "sha256": "ea2e19243dc1cd79dcbb33598ec622525ecda4c6f61db8dd18dd6ce67bd7465a"
   },
   {
    "path": "src/game/visas.ts",

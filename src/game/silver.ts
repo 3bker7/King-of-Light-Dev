@@ -54,12 +54,19 @@ export function splitSilver(totalSilver: number): {
   return { gold: Math.floor(t / SILVER_PER_GOLD), silver: t % SILVER_PER_GOLD };
 }
 
-/** Player-facing split: "33 ذهب و33 فضة" / "1250 ذهب" / "40 فضة". */
+/** Player-facing split: "33 ذهب و33 فضة" / "1250 ذهب" / "40 فضة".
+ *  Copper-exact (V3.1522): purses settle in half-silver steps, so
+ *  199.5 names "1 ذهب و99.5 فضة", never floored to 99. */
 export function formatSilverAr(totalSilver: number): string {
-  const { gold, silver } = splitSilver(totalSilver);
-  if (gold > 0 && silver > 0) return `${gold} ذهب و${silver} فضة`;
+  const t = roundToCopperStep(Math.max(0, totalSilver || 0));
+  const gold = Math.floor(t / SILVER_PER_GOLD);
+  const silver = t - gold * SILVER_PER_GOLD;
+  const silverText = Number.isInteger(silver)
+    ? String(silver)
+    : silver.toFixed(1);
+  if (gold > 0 && silver > 0) return `${gold} ذهب و${silverText} فضة`;
   if (gold > 0) return `${gold} ذهب`;
-  return `${silver} فضة`;
+  return `${silverText} فضة`;
 }
 
 /** Player-facing gold amount that may carry silver fractions (tax

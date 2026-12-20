@@ -246,7 +246,7 @@ export function BankOverlay({
                 <span>قصر الشعب (الخزانة العامة)</span>
               </div>
               <span className="px-2.5 py-1 rounded-lg bg-[#F3E6C6] border border-[#DFC996] text-[#8A5F12] font-black text-sm tabular-nums-latin">
-                {formatSilverAr(Math.max(0, state.palaceOfPeople.gold) * 100 + Math.min(99, Math.max(0, Math.floor(state.palaceOfPeople.silver ?? 0))))}
+                {formatSilverAr(Math.max(0, state.palaceOfPeople.gold) * 100 + Math.min(99.5, Math.max(0, state.palaceOfPeople.silver ?? 0)))}
               </span>
             </div>
             <p className="text-[#6F5C43] font-bold text-xs leading-relaxed">

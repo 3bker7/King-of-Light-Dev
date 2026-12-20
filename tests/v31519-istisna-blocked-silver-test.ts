@@ -27,9 +27,10 @@ const whole = (bankIstisnaBlockedLinesAr as any)(400, 1000, 0) as string[];
 ok('whole shortfall stays gold',
   whole.some((l) => l.includes('يزيد 601 ذهب')), whole.join(' | '));
 const forged = (bankIstisnaBlockedLinesAr as any)(1000, 1000, 9999) as string[];
+// V3.1522: purse settles in half-silver steps, clamp is 99.5.
 ok('forged purse clamped under one gold',
-  forged.some((l) => l.includes('99 فضة')) &&
-  forged.some((l) => l.includes('يزيد 1 فضة')), forged.join(' | '));
+  forged.some((l) => l.includes('99.5 فضة')) &&
+  forged.some((l) => l.includes('يزيد 0.5 فضة')), forged.join(' | '));
 ok('every line under 12 words',
   [...lines, ...whole].every((l) => l.split(/\s+/).length < 12));
 

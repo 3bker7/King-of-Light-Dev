@@ -6090,3 +6090,18 @@ honest-text/advisor-daily green (11/11 files); build green boot
 stamp V3.1521; manifest 426 files digest bd01db1b, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1522 half-silver face: treasury/bank/palace silver purses
+settle in copper steps (99.5 max) but formatSilverAr floored the
+total and advisor header, palace badge, istisna blocked lines,
+construction refusal and investment facts floored the purse, so a
+half silver vanished and the istisna shortfall read 1 silver
+instead of 0.5. formatSilverAr is now copper-exact and the faces
+keep the half, forged purse clamped at 99.5 (v31519 pin updated).
+Guard v31522 8 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31521/v31520/v31519/v31517/v31518/
+honest-text/advisor-daily green (15/16 files; difficulty-test
+failure identical to V3.1521 base); build green boot stamp
+V3.1522; manifest 426 files digest af51f36d, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

@@ -23,7 +23,7 @@ import {
   ISTISNA_SELF_CONTRIBUTION_PERCENT,
   ISTISNA_TERM_MONTHS,
 } from './constants';
-import { formatGoldAmountAr, formatSilverAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr, roundToCopperStep } from './silver';
 import type { GameState } from './types';
 
 // ── V3.332 bank request/source/repayment honesty ───────────────────
@@ -226,7 +226,8 @@ export function bankIstisnaBlockedLinesAr(
   bankSilver = 0
 ): string[] {
   const gold = Math.max(0, Math.floor(bankGold));
-  const silver = Math.min(99, Math.max(0, Math.floor(bankSilver || 0)));
+  // V3.1522: bank purse settles in half-silver steps; keep the half.
+  const silver = Math.min(99.5, roundToCopperStep(Math.max(0, bankSilver || 0)));
   const neededSilver = (reserveFloor + 1) * 100 - (gold * 100 + silver);
   if (neededSilver <= 0) return [];
   return [

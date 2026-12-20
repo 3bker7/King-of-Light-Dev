@@ -34,7 +34,7 @@ import {
   themeFitsTerrain,
 } from './privateLand';
 import { getCubePurchasePrice } from './production';
-import { formatSilverAr } from './silver';
+import { formatSilverAr, roundToCopperStep } from './silver';
 import { STRINGS } from './strings';
 import type { GameState, InvestmentContract, LandRequest } from './types';
 
@@ -44,7 +44,18 @@ const clean = (v: unknown): number =>
 /** V3.1516: treasury silver purse beside whole gold, forged
  *  clamped under one gold like every silver remainder. */
 const treasuryTextAr = (gold: unknown, silver: unknown): string =>
-  formatSilverAr(clean(gold) * 100 + Math.min(99, clean(silver)));
+  formatSilverAr(
+    clean(gold) * 100 +
+      // V3.1522: treasury purse settles in half-silver steps.
+      Math.min(
+        99.5,
+        roundToCopperStep(
+          typeof silver === 'number' && Number.isFinite(silver)
+            ? Math.max(0, silver)
+            : 0
+        )
+      )
+  );
 
 /** V3.838: request-card plan facts as separate short visual lines —
  *  joining land/project/working/reserve/purse/financing/treasury
