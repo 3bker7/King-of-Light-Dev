@@ -31,6 +31,7 @@ import {
   VALVE_CONSTRUCTION_MONTHLY_CAP,
 } from './constants';
 import { transferGold, transferSilverExact } from './goldLedger';
+import { formatGoldAmountAr } from './silver';
 import type {
   ConstructionIstisna,
   Cube,
@@ -775,7 +776,7 @@ export function executeRepayIstisnaFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي الاستصناع ${remaining}، ذهبك ${treasuryGold} — ينقصك ${remaining - treasuryGold}.`,
+      errorAr: `باقي الاستصناع ${remaining}، ذهبك ${treasuryGold} — ينقصك ${formatGoldAmountAr(remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)}.`,
     };
   }
   const tx = transferGold(state, {
@@ -791,7 +792,7 @@ export function executeRepayIstisnaFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي الاستصناع ${remaining}، ذهبك ${treasuryGold} — ينقصك ${Math.max(0, remaining - treasuryGold)}.`,
+      errorAr: `باقي الاستصناع ${remaining}، ذهبك ${treasuryGold} — ينقصك ${formatGoldAmountAr(Math.max(0, remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100))}.`,
     };
   }
   // Settlement releases any pledge and grows the king's credit record.

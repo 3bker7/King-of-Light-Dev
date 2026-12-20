@@ -1123,7 +1123,7 @@ export function executeRepayLoanFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${remaining - Math.max(0, Math.floor(state.gold))} ذهب عشان تدفع\nالكل`,
+      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${formatGoldAmountAr(remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)} عشان تدفع\nالكل`,
     };
   }
 
@@ -1159,7 +1159,7 @@ export function executeRepayLoanFull(state: GameState): {
       return {
       state,
       success: false,
-      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${remaining - Math.max(0, Math.floor(state.gold))} ذهب عشان تدفع\nالكل`,
+      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${formatGoldAmountAr(remaining - Math.max(0, state.gold) - (state.treasurySilver ?? 0) / 100)} عشان تدفع\nالكل`,
     };
     }
     nextState = tx.state;

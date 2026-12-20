@@ -5658,3 +5658,15 @@ v3231 failures identical on V3.1486 base; build green boot
 stamp V3.1487; manifest 426 files digest 47973019, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed.
 No Firebase/public. AUD 0/24.
+
+V3.1488 repay shortfall silver: the full-repay card lines and
+refusals for the palace qard loan and the construction istisna'
+ignored the treasury silver purse — gold one under the remaining
+with 99 silver was told «ناقصك 1 ذهب» although the real shortfall
+is 1 silver. Both faces and both refusals now name the true
+shortfall including silver; no price/logic change. Guard v31488
+4 defect FAIL before (plus version), green after incl. 60 ticks;
+v31487/honest-text/advisor-daily green; construction-test 2
+failures identical on V3.1487 base; build green boot stamp
+V3.1488; manifest 426 files, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.
