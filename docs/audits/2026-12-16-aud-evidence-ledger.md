@@ -6804,3 +6804,16 @@ advisor-daily green (11/11 files); build green boot stamp V3.1580;
 manifest 426 files digest bbabe10a, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1581 market price bounds silver name: player-market listing
+price bounds named the max as a raw silver count («بين 1 و2200
+فضة» for jewelry, base 220 silver x10) although it passes one
+gold many times over, hiding the gold part, while offer prices
+already name gold and silver since V3.1573. Form reason and
+publish refusal now name gold and silver through formatSilverAr;
+under-gold unchanged. Guard v31581 4 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31580/honest-text/
+advisor-daily green (11/11 files); build green boot stamp
+V3.1581; manifest 426 files digest 66853924, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

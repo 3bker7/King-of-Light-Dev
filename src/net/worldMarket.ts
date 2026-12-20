@@ -362,7 +362,7 @@ export function validateListingForm(input: ListingFormInput): string[] {
     input.unitPriceSilver > bounds.max
   ) {
     reasons.push(
-      `سعر الوحدة يجب أن يكون بين ${bounds.min} و${bounds.max} فضة.`
+      `سعر الوحدة يجب أن يكون بين ${formatSilverAr(bounds.min)} و${formatSilverAr(bounds.max)}.`
     );
   }
   return reasons;
@@ -1092,7 +1092,7 @@ export async function listResource(
     const bounds = getListingPriceBoundsSilver(params.resource);
     return {
       ok: false,
-      errorAr: `السعر يجب أن يكون بين ${bounds.min} و${bounds.max} فضة`,
+      errorAr: `السعر يجب أن يكون بين ${formatSilverAr(bounds.min)} و${formatSilverAr(bounds.max)}`,
     };
   }
   const key = keyOrNew(params.idempotencyKey);
