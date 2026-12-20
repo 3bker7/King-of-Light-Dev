@@ -99,7 +99,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
                 {typeof report.absence?.arrearsDeltaSilver === 'number'
-                  ? `رواتب متجمعة لسه ما اتدفعتش زادت وانت غايب: ${report.absence.arrearsDeltaSilver} فضة`
+                  ? `متأخرات رواتب مجمعة زادت وانت غايب: ${formatSilverAr(report.absence.arrearsDeltaSilver)}`
                   : `رواتب متجمعة لسه ما اتدفعتش وانت غايب: ${report.arrearsAdded} ذهب`}
               </span>
             </div>

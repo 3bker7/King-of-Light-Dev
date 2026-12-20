@@ -6452,3 +6452,16 @@ advisor-daily green (13/13 files); build green boot stamp
 V3.1551; manifest 426 files digest 65efb30a, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1552 away arrears silver name: absence arrears settle in exact
+silver (half-silver steps) and the away summary names them
+gold-and-silver through formatSilverAr, but the AwayReport warning
+named the raw silver count — arrears up 250.5 silver read
+«250.5 فضة» instead of «2 ذهب و50.5 فضة», hiding the gold part.
+Warning now names gold and silver through the exact formatter,
+line shortened under 12 words; whole silver unchanged.
+Guard v31552 2 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31551/honest-text/advisor-daily green (11/11
+files); build green boot stamp V3.1552; manifest 426 files digest
+3164cc47, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
