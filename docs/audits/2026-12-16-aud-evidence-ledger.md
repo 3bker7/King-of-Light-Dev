@@ -6409,3 +6409,19 @@ after incl. 60 ticks; v31547/honest-text/advisor-daily green
 build green boot stamp V3.1548; manifest 426 files digest
 3a20c754, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1549 deceased purse silver estate: a citizen's silver purse
+(half-silver steps to 99.5) vanished at death — mortality deposited
+only whole-gold wealth into palace custody, so the purse never
+reached the estate pool or the heirs. Purse now deposits into
+custody exactly (rolling a whole gold on overflow), is recorded as
+estateSilver, survives hydrate clipped at 99.5, joins the faraid
+pool, and the distribution, estate/trust sanitizers and amount
+formatter keep the half; whole-silver distribution unchanged.
+Held line names gold and silver, silver-only estate shown. Guard
+v31549 16 defect FAIL before (plus version/list), 22/22 after incl.
+60 ticks; mortality/v31548/v31520/v31494/honest-text/advisor-daily
+green (inheritance-test 194/195, its 1 failure identical on
+V3.1548 base); build green boot stamp V3.1549; manifest 426 files
+digest a0c3a3a1, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

@@ -757,7 +757,13 @@ export function silverByLargestRemainder(
   shares: { id: number; num: number; den: number }[],
   baytFrac: Frac
 ): { perId: Map<number, number>; baytSilver: number } {
-  const pool = Math.max(0, Math.trunc(poolSilver));
+  // V3.1549: an estate pool can carry the deceased's half-silver
+  // purse; truncating it here evaporated that half before any heir
+  // saw it. Whole-silver distribution stays exactly as before; the
+  // extra half goes to the largest fractional remainder below.
+  const pool = Math.max(0, Math.floor(poolSilver));
+  const extraHalf =
+    Math.round(Math.max(0, poolSilver) * 2) % 2 === 1 ? 0.5 : 0;
   interface Row {
     id: number; // -1 = bayt al-mal
     floor: number;
@@ -797,6 +803,11 @@ export function silverByLargestRemainder(
     else perId.set(r.id, (perId.get(r.id) ?? 0) + 1);
     leftover -= 1;
     i += 1;
+  }
+  if (extraHalf > 0) {
+    const r = order[0];
+    if (!r || r.id === -1) baytSilver += extraHalf;
+    else perId.set(r.id, (perId.get(r.id) ?? 0) + extraHalf);
   }
   return { perId, baytSilver };
 }

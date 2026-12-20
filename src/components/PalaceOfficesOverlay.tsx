@@ -1572,7 +1572,7 @@ export function PalaceOfficesOverlay({
                         STRINGS.themes[rec.lastJobThemeId as ThemeId]
                           ? STRINGS.themes[rec.lastJobThemeId as ThemeId].name
                           : null;
-                      const estateLine = formatEstateHeldLineAr(rec.estateAmount);
+                      const estateLine = formatEstateHeldLineAr(rec.estateAmount, rec.estateSilver);
                       // V5 Prompt 11: a settled estate shows its real
                       // distribution; the legacy "held" line remains only
                       // for pre-Prompt-11 deaths that were never settled.

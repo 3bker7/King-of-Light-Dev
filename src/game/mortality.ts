@@ -11,6 +11,7 @@ import {
 } from './personality';
 import { sanitizeWardrobeOnHydrate } from './wardrobe';
 import { sanitizeCitizenOrigin } from './citizenOrigin';
+import { formatSilverAr } from './silver';
 import type {
   Citizen,
   CitizenClassId,
@@ -332,6 +333,14 @@ export function sanitizeEternalRecordOnHydrate(
       rec.estateAmount >= 0
         ? Math.floor(rec.estateAmount)
         : 0;
+    // V3.1549: the deceased's silver purse, half-silver exact and
+    // capped at the purse fraction; absent on older records.
+    const estateSilver =
+      typeof rec.estateSilver === 'number' &&
+      Number.isFinite(rec.estateSilver) &&
+      rec.estateSilver > 0
+        ? Math.min(99.5, Math.round(rec.estateSilver * 2) / 2)
+        : undefined;
 
     const wasMarried = Boolean(rec.wasMarried);
 
@@ -382,6 +391,7 @@ export function sanitizeEternalRecordOnHydrate(
         childrenCount,
         monthsWorked,
         estateAmount,
+        ...(estateSilver !== undefined ? { estateSilver } : {}),
         wasMarried,
         ...(deathDetailAr !== undefined ? { deathDetailAr } : {}),
         ...(estateOutfits !== undefined ? { estateOutfits } : {}),
@@ -814,6 +824,13 @@ export function processDeaths<S extends MortalityStateSlice>(
   for (let i = 0; i < rolledDead.length; i++) {
     const { citizen, cause, detailAr } = rolledDead[i];
     const wealth = Math.max(0, Math.floor(citizen.wealth));
+    // V3.1549: his silver purse is estate too — half-silver exact,
+    // capped at the purse fraction. It used to vanish with the
+    // living object while only whole gold reached custody.
+    const purseSilver = Math.min(
+      99.5,
+      Math.max(0, Math.round((citizen.wageSilver ?? 0) * 2) / 2)
+    );
     let movedEstate = 0;
 
     if (wealth > 0) {
@@ -839,6 +856,28 @@ export function processDeaths<S extends MortalityStateSlice>(
           },
         };
       }
+    }
+
+    if (purseSilver > 0) {
+      // Deposit the purse into palace custody: the palace silver
+      // fraction grows by exactly the purse, rolling a whole gold
+      // into palace gold + heldEstates when it overflows, so custody
+      // (heldEstates x 100 + silver) gains precisely purseSilver.
+      const palace = goldSlice.palaceOfPeople;
+      const silverAfter =
+        Math.min(99.5, Math.max(0, Math.round((palace.silver ?? 0) * 2) / 2)) +
+        purseSilver;
+      const rolledGold = Math.floor(silverAfter / 100);
+      goldSlice = {
+        ...goldSlice,
+        palaceOfPeople: {
+          ...palace,
+          gold: Math.max(0, Math.floor(palace.gold)) + rolledGold,
+          heldEstates:
+            Math.max(0, Math.floor(palace.heldEstates ?? 0)) + rolledGold,
+          silver: silverAfter - rolledGold * 100,
+        },
+      };
     }
 
     const ageAtDeath = Math.max(0, ageYears(citizen, totalMonths));
@@ -871,6 +910,7 @@ export function processDeaths<S extends MortalityStateSlice>(
       childrenCount,
       monthsWorked: 0,
       estateAmount: movedEstate,
+      ...(purseSilver > 0 ? { estateSilver: purseSilver } : {}),
       wasMarried,
       // V5 Prompt 12: disease deaths name the disease in the record.
       ...(cause === 'disease' && detailAr !== undefined
@@ -1082,9 +1122,19 @@ export function getVisibleEternalRecord(
 /**
  * Plain Arabic estate custody line for records with estateAmount > 0.
  */
-export function formatEstateHeldLineAr(estateAmount: number): string | null {
-  if (!Number.isFinite(estateAmount) || estateAmount <= 0) return null;
-  return `تركة محفوظة لدى قصر الشعب: ${Math.floor(estateAmount)}`;
+export function formatEstateHeldLineAr(
+  estateAmount: number,
+  estateSilver?: number
+): string | null {
+  const gold = Number.isFinite(estateAmount)
+    ? Math.max(0, Math.floor(estateAmount))
+    : 0;
+  const silver =
+    typeof estateSilver === 'number' && Number.isFinite(estateSilver)
+      ? Math.min(99.5, Math.max(0, Math.round(estateSilver * 2) / 2))
+      : 0;
+  if (gold <= 0 && silver <= 0) return null;
+  return `تركة محفوظة لدى قصر الشعب: ${formatSilverAr(gold * 100 + silver)}`;
 }
 
 /**

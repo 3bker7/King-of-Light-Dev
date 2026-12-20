@@ -1742,6 +1742,10 @@ export interface DeceasedRecord {
   readonly childrenCount: number;
   readonly monthsWorked: number;
   readonly estateAmount: number;
+  /** V3.1549: silver purse held at death (half-silver steps, 0-99.5),
+   * deposited into palace custody beside the whole-gold estate.
+   * Absent on records written before this fix. */
+  readonly estateSilver?: number;
   readonly wasMarried: boolean;
   // V5 Prompt 12: for cause === 'disease', the disease's Arabic name —
   // the eternal record names the actual illness, never a vague "مرض".

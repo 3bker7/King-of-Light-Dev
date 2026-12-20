@@ -91,7 +91,14 @@ import {
   refreshResidenceRights,
   shareOf,
 } from './assetShares';
-import { creditCitizenSilver, SILVER_PER_GOLD } from './silver';
+import { creditCitizenSilver, formatSilverAr, SILVER_PER_GOLD } from './silver';
+
+/** V3.1549: silver amounts settle in half-silver steps; clip a
+ * stored amount to that step, never to whole silver. */
+const cleanHalfSilver = (v: unknown): number =>
+  typeof v === 'number' && Number.isFinite(v)
+    ? Math.max(0, Math.round(v * 2) / 2)
+    : 0;
 import {
   transferGold,
   type GoldStateSlice,
@@ -770,7 +777,7 @@ export function getInheritanceReceivedBy(
         relationAr: s.relationAr,
         gold: s.gold,
         silver: typeof s.silver === 'number' && Number.isFinite(s.silver)
-          ? Math.max(0, Math.trunc(s.silver))
+          ? cleanHalfSilver(s.silver)
           : Math.max(0, Math.trunc(s.gold)) * SILVER_PER_GOLD,
         inTrust: s.inTrust,
         cubeIds: [...s.cubeIds],
@@ -832,7 +839,7 @@ export function sanitizeEstatesOnHydrate(
           // is exactly its gold x 100 — no fraction is invented.
           silver:
             typeof s.silver === 'number' && Number.isFinite(s.silver)
-              ? Math.max(0, Math.trunc(s.silver))
+              ? cleanHalfSilver(s.silver)
               : shareGold * SILVER_PER_GOLD,
           fractionNum: cleanInt(s.fractionNum, 0, 0),
           fractionDen: Math.max(1, cleanInt(s.fractionDen, 0, 1)),
@@ -872,14 +879,14 @@ export function sanitizeEstatesOnHydrate(
       wasiyyaSilver: cleanInt(e.wasiyyaSilver, 0, 0),
       poolSilver:
         typeof e.poolSilver === 'number' && Number.isFinite(e.poolSilver)
-          ? Math.max(0, Math.trunc(e.poolSilver))
+          ? cleanHalfSilver(e.poolSilver)
           : (cleanAmount(e.goldFromWealth) +
               cleanAmount(e.trustFoldedGold) +
               cleanAmount(e.liquidationGold)) *
             SILVER_PER_GOLD,
       toPalaceSilver:
         typeof e.toPalaceSilver === 'number' && Number.isFinite(e.toPalaceSilver)
-          ? Math.max(0, Math.trunc(e.toPalaceSilver))
+          ? cleanHalfSilver(e.toPalaceSilver)
           : cleanAmount(e.toPalace) * SILVER_PER_GOLD,
       awlApplied: Boolean(e.awlApplied),
       raddApplied: Boolean(e.raddApplied),
@@ -1018,12 +1025,12 @@ export function sanitizeTrustsSilverOnHydrate(
 ): Record<number, number> {
   if (!raw || typeof raw !== 'object') return {};
   const livingIds = new Set(citizens.map((c) => c.id));
-  let cap = Math.max(0, Math.floor(custodySilver));
+  let cap = cleanHalfSilver(custodySilver);
   if (estates) {
     let backed = 0;
     for (const estate of estates) {
       for (const share of estate.shares) {
-        if (share.inTrust) backed += Math.max(0, Math.trunc(share.silver ?? 0));
+        if (share.inTrust) backed += cleanHalfSilver(share.silver ?? 0);
       }
     }
     cap = Math.min(cap, backed);
@@ -1032,10 +1039,7 @@ export function sanitizeTrustsSilverOnHydrate(
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     const id = Number(key);
     if (!Number.isInteger(id) || id < 1 || !livingIds.has(id)) continue;
-    const amount =
-      typeof value === 'number' && Number.isFinite(value)
-        ? Math.max(0, Math.trunc(value))
-        : 0;
+    const amount = cleanHalfSilver(value);
     if (amount > 0) entries.push([id, amount]);
   }
   entries.sort((a, b) => a[0] - b[0]);
@@ -1152,7 +1156,7 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
   const trustsSilverInit: Record<number, number> = {};
   if (state.inheritanceTrustsSilver) {
     for (const [k, v] of Object.entries(state.inheritanceTrustsSilver)) {
-      const amt = Math.max(0, Math.trunc(v));
+      const amt = cleanHalfSilver(v);
       if (amt > 0) trustsSilverInit[Number(k)] = amt;
     }
   } else {
@@ -1224,9 +1228,8 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
 
     // The deceased's own unclaimed trust folds into his estate — in
     // silver now (his shares were silver-exact).
-    const trustFoldedSilver = Math.max(
-      0,
-      Math.trunc(m.trustsSilver[record.citizenId] ?? 0)
+    const trustFoldedSilver = cleanHalfSilver(
+      m.trustsSilver[record.citizenId] ?? 0
     );
     if (trustFoldedSilver > 0) delete m.trustsSilver[record.citizenId];
     const trustFoldedGold = Math.floor(trustFoldedSilver / SILVER_PER_GOLD);
@@ -1245,7 +1248,13 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
     // minors-only liquidation: indivisible assets vest as shares, so
     // no palace buyout money enters the pool (liquidationGold = 0).
     const liquidationGold = 0;
-    let poolSilver = goldFromWealth * SILVER_PER_GOLD + trustFoldedSilver;
+    // V3.1549: the deceased's silver purse joins the pool exactly.
+    const estatePurseSilver = Math.min(
+      99.5,
+      cleanHalfSilver(record.estateSilver ?? 0)
+    );
+    let poolSilver =
+      goldFromWealth * SILVER_PER_GOLD + estatePurseSilver + trustFoldedSilver;
     // Defensive cap: an estate can never pay out more than the palace
     // actually holds in custody (unreachable in honest play — deaths
     // deposit exactly estateAmount before this pass runs).
@@ -1734,7 +1743,7 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
     .map((k) => Number(k))
     .sort((a, b) => a - b);
   for (const heirId of trustIds) {
-    const amountSilver = Math.max(0, Math.trunc(m.trustsSilver[heirId] ?? 0));
+    const amountSilver = cleanHalfSilver(m.trustsSilver[heirId] ?? 0);
     if (amountSilver <= 0) {
       delete m.trustsSilver[heirId];
       continue;
@@ -2006,12 +2015,7 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
 
 /** Exact silver as Arabic money text: whole gold, or gold + silver. */
 export function formatSilverAmountAr(silver: number): string {
-  const s = Math.max(0, Math.trunc(silver));
-  const gold = Math.floor(s / SILVER_PER_GOLD);
-  const rem = s % SILVER_PER_GOLD;
-  if (rem === 0) return `${gold} ذهب`;
-  if (gold === 0) return `${rem} فضة`;
-  return `${gold} ذهب و${rem} فضة`;
+  return formatSilverAr(cleanHalfSilver(silver));
 }
 
 /** Short Arabic lines for the monthly settled-estates registry fax. */

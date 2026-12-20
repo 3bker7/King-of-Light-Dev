@@ -1,6 +1,6 @@
 {
- "version": "V3.1548",
- "digest": "3a20c754e7020914a5dc4499bfb0530d01ff99d551b630b2fd084a636d45d2d1",
+ "version": "V3.1549",
+ "digest": "a0c3a3a1ccf4d7122b8cc7090de5244b5cc2c699b4ed50ff87e241fa6bbe0600",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "5942cc7e8cabe3a373811456244346136859b2dfc9a5610c905556825ac0db7a"
+   "sha256": "78ca4d91f3ab1397cf0f95cce72b4402509ce9aaeb227ea463b7eff6576ed2d7"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -900,7 +900,7 @@
   },
   {
    "path": "src/game/faraid.ts",
-   "sha256": "bd1de1808fc39bc243aa852b275093d5f4d4180ca009ac711b368b20f18faa11"
+   "sha256": "66ec41775cd8d06c563b49ba22d5cb2bb645029cfd0ca0e6f2343ecf2a0ada09"
   },
   {
    "path": "src/game/foodChannel.ts",
@@ -972,7 +972,7 @@
   },
   {
    "path": "src/game/inheritance.ts",
-   "sha256": "aa2986661afd3e6216040f88b1edcf06a6296d39b207ecb256de267197437b54"
+   "sha256": "55d1ef73643c919db96ad14456ee7004b30e25a7d4b307b57c159e630f8e6bc1"
   },
   {
    "path": "src/game/initializeGame.ts",
@@ -1152,7 +1152,7 @@
   },
   {
    "path": "src/game/mortality.ts",
-   "sha256": "01f87daa5ccf7bd0f43c1869c080bce494d9fbf71f4d877032884aed3b386b9d"
+   "sha256": "a527be1b12221bef7671daab1160c8228e0fb334f669f537eb1697c135f007ca"
   },
   {
    "path": "src/game/mosqueView.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/types.ts",
-   "sha256": "a77bc59b67c9425cb0be4dff85a3d50a54baa3c08bc537541089a5e672e2f833"
+   "sha256": "fd04b1aaef6641b23b7a5013dc67fdc4cb8ace34a432331bf7e4dbf2756c6638"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "748b14c8f7089865ce1518dcec405ef5847e8fd61226859c7f04f3eb6b533b4d"
+   "sha256": "ed5c13ea5447a6210cf62f5c49d68d0b280695e0052552e4daee3c3cc585dec7"
   },
   {
    "path": "src/game/visas.ts",
