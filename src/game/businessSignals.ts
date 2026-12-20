@@ -30,6 +30,7 @@ import { makeSlotKey } from './production';
 import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
+import { formatGoldAmountAr } from './silver';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -953,10 +954,15 @@ export function computeBusinessSignals(input: {
   }
 
   // ── 6. Leisure: proven leisure spending with no leisure venue at all.
-  const leisureRevenue = Math.max(
-    0,
-    Math.floor(input.lastMonthStats.leisureRevenue ?? 0)
-  );
+  // V3.1605: leisure prices settle in silver (hotel 15,
+  // restaurant 6, cafe 4, theater 3) and the stat reports
+  // gold-equivalent — flooring hid sub-gold proven spending
+  // entirely and named 12.5 gold as «12 ذهبًا». Keep exact.
+  const rawLeisure = input.lastMonthStats.leisureRevenue;
+  const leisureRevenue =
+    typeof rawLeisure === 'number' && Number.isFinite(rawLeisure)
+      ? Math.max(0, rawLeisure)
+      : 0;
   if (
     leisureRevenue > 0 &&
     !hasThemeBuilding(input.cubes, 'cafe') &&
@@ -966,7 +972,7 @@ export function computeBusinessSignals(input: {
       kind: 'leisure',
       source: 'missing_service',
       themeId: 'cafe',
-      reasonAr: `المواطنون أنفقوا ${leisureRevenue} ذهبًا على الترفيه الشهر الماضي ولا\nيوجد مقهى أو فندق في المملكة`,
+      reasonAr: `المواطنون أنفقوا ${formatGoldAmountAr(leisureRevenue)} على الترفيه الشهر الماضي ولا\nيوجد مقهى أو فندق في المملكة`,
     });
   }
 
@@ -1016,7 +1022,7 @@ export function computeBusinessSignals(input: {
       ...s,
       themeId: missing,
       kind: missing === 'mill' || missing === 'bakery' ? 'food' : s.kind,
-      reasonAr: `${s.reasonAr} — لكن ${themeAr(s.themeId)} القائمة تكفي الطلب الحالي،\nوالحلقة الناقصة هي ${themeAr(missing)} أولًا`,
+      reasonAr: `${s.reasonAr}\nلكن ${themeAr(s.themeId)} القائمة تكفي الطلب الحالي،\nوالحلقة الناقصة هي ${themeAr(missing)} أولًا`,
     };
   };
 
@@ -1036,7 +1042,7 @@ export function computeBusinessSignals(input: {
         signal = {
           ...s,
           themeId: up,
-          reasonAr: `${s.reasonAr} — لكن ${themeAr(s.themeId)} يخسر عند الأسعار الحالية، فالمطلوب ${themeAr(up)} أولًا`,
+          reasonAr: `${s.reasonAr}\nلكن ${themeAr(s.themeId)} يخسر عند الأسعار الحالية، فالمطلوب ${themeAr(up)} أولًا`,
         };
       }
     }
@@ -1048,7 +1054,7 @@ export function computeBusinessSignals(input: {
     return {
       ...s2,
       themeId: gate.bottleneckTheme,
-      reasonAr: `${s2.reasonAr} — لكن سلسلة الإنتاج مختنقة عند ${themeAr(gate.bottleneckTheme)} أولًا،\nفهو المشروع المطلوب قبل ${themeAr(s2.themeId)}`,
+      reasonAr: `${s2.reasonAr}\nلكن سلسلة الإنتاج مختنقة عند ${themeAr(gate.bottleneckTheme)} أولًا،\nفهو المشروع المطلوب قبل ${themeAr(s2.themeId)}`,
     };
   });
   // V3.107 broker-first (measured seed11 no-tax): food signals

@@ -7114,3 +7114,20 @@ green boot stamp V3.1604; manifest 426 files digest
 cb66f4e0, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1605 leisure revenue silver: leisure prices settle in
+silver (hotel 15, restaurant 6, cafe 4, theater 3) and the
+monthly stat reports gold-equivalent, but the business-signal
+leisure reason floored it to whole gold — one real hotel
+visit (0.15 gold) raised no cafe signal at all, and 12.5
+gold was named «12 ذهبًا». Exact spending now raises the
+signal and names gold/silver; forged negative/NaN read zero.
+Redirect suffixes (profitability/duplicate/balance) ride
+their own line instead of pushing the last reason line past
+12 words. Guard v31605 7 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31604/
+honest-text/advisor-daily green, business-signals crash and
+fails identical to V3.1604 base. Build green boot stamp
+V3.1605; manifest 426 files digest 9938b047, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
