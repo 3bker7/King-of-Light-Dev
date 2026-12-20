@@ -72,7 +72,9 @@ export function formatSilverAr(totalSilver: number): string {
 /** Player-facing gold amount that may carry silver fractions (tax
  *  statements): "12 ذهب و34 فضة", never a bare decimal gold. */
 export function formatGoldAmountAr(gold: number): string {
-  const silver = Math.round(Math.abs(gold) * SILVER_PER_GOLD);
+  // Copper-exact (V3.1523): 50.995 gold is 50 gold + 99.5 silver,
+  // never rounded up to "51 ذهب".
+  const silver = roundToCopperStep(Math.abs(gold) * SILVER_PER_GOLD);
   return (gold < 0 ? '-' : '') + formatSilverAr(silver);
 }
 

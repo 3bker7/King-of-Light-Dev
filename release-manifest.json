@@ -1,6 +1,6 @@
 {
- "version": "V3.1522",
- "digest": "af51f36d5e293e22ece74c7cca65a19fb23017239cb354f30b24be24dc56de94",
+ "version": "V3.1523",
+ "digest": "254fbdd675c5e6181fa365842f04c7679b32225363188274241eae56908107b1",
  "files": [
   {
    "path": "index.html",
@@ -1396,7 +1396,7 @@
   },
   {
    "path": "src/game/silver.ts",
-   "sha256": "2cb29dfa8f374ef05fc540a6e2d819225a41dee9c4ff984e1c046a37b51858cc"
+   "sha256": "cca78db647110ee1eae1d624f66cef0a300805b3df66e276a21a93252dbce3aa"
   },
   {
    "path": "src/game/skills.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ea2e19243dc1cd79dcbb33598ec622525ecda4c6f61db8dd18dd6ce67bd7465a"
+   "sha256": "360f44d48df7a4fb51c5d465e80c8895c4cade246307656910c937c5afbdfa30"
   },
   {
    "path": "src/game/visas.ts",

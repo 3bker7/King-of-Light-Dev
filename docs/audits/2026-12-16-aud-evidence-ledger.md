@@ -6105,3 +6105,13 @@ failure identical to V3.1521 base); build green boot stamp
 V3.1522; manifest 426 files digest af51f36d, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1523 gold-amount half silver: formatGoldAmountAr rounded
+half silver up to whole gold (50 gold + 99.5 silver showed
+"51 ذهب") on every face passing gold + purse/100; now
+copper-exact. Guard v31523 defect fails before, green after
+incl. 60 ticks; v31522/v31521/v31520/v31519/honest-text/
+advisor-daily green; build green boot stamp V3.1523;
+manifest 426 files digest 254fbdd6, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
