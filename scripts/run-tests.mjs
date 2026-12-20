@@ -521,6 +521,7 @@ export const CURATED = [
   'tests/v31378-advisor-outbreak-action-test.ts',
   'tests/v31379-advisor-arrears-action-test.ts',
   'tests/v31380-advisor-upkeep-action-test.ts',
+  'tests/v31381-advisor-payroll-action-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

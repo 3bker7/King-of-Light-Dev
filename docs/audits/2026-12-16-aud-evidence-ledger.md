@@ -4250,3 +4250,15 @@ advisor-daily, v31375, v31376, v31377, v31378 and v31379
 green; build green boot stamp V3.1380; manifest 424 files
 digest d1ec8107, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1381 advisor payroll action: the projected-payroll lines
+in the monthly and daily summaries warned high with no
+action, while the arrears lines open the bank for the same
+wages (V3.1379). Both summaries now open the bank when the
+coming payroll exceeds a quarter of payable resources;
+affordable payroll and no salary system stay quiet. Guard
+v31381 3 defect FAIL before (plus version/list), 16/16
+after incl. 60 ticks; honest-text, advisor-daily, v31379
+and v31380 green; build green boot stamp V3.1381; manifest
+424 files digest bf058b11, candidate rules 8d6a81fc
+excluded. No economy/Firebase/public. AUD 0/24.

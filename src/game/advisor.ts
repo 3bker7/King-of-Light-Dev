@@ -2227,7 +2227,9 @@ export function computeAdvisorBriefing(
           input.salaryMode === 'monthly'
             ? `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`
             : `رواتب يومية قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`,
-        action: { type: 'none' },
+        // V3.1381: high warning, same bank place the arrears
+        // lines open for these wages (V3.1379) — never buttonless.
+        action: { type: 'open_bank' },
       });
     }
   }
@@ -3765,7 +3767,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       guidance.push({
         severity: 'high',
         textAr: `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`,
-        action: { type: 'none' },
+        // V3.1381: same bank remedy as the monthly line.
+        action: { type: 'open_bank' },
       });
     }
   }
