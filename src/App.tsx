@@ -58,6 +58,7 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
+import { travelersCountAr, unitsCountAr } from './game/countNounAr';
 import { referralGrantGold } from './game/referral';
 import {
   captureReferralRefFromUrl,
@@ -2029,7 +2030,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             toastMessage: `استرداد ${item.qty} ${STRINGS.resources[item.resource]} بعد انتهاء العرض`,
           });
           awayWorldLines.push(
-            `عادت ${item.qty} وحدة ${STRINGS.resources[item.resource]} من عرض منتهي في السوق العالمي`
+            `عادت ${unitsCountAr(item.qty)} ${STRINGS.resources[item.resource]} من عرض منتهي في السوق العالمي`
           );
         }
 
@@ -2039,7 +2040,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         if (arrivedVisas.length > 0) {
           dispatch({ type: 'APPLY_VISA_ARRIVALS', arrivals: arrivedVisas });
           awayWorldLines.push(
-            `وصل ${arrivedVisas.length} مسافر بتأشيرة من الممالك المجاورة`
+            `وصل ${travelersCountAr(arrivedVisas.length)} بتأشيرة من الممالك المجاورة`
           );
         }
 

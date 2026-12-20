@@ -9148,3 +9148,16 @@ ticks, gold 1329, population 17). Build green boot
 stamp V3.1741; manifest 427 files digest fca3db48,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1742 away traveler/unit counted nouns: away-report
+lines printed a fixed counted noun («عادت 3 وحدة خبز»,
+«وصل 3 مسافر بتأشيرة») and the gameState visa toast
+twin likewise; now unitsCountAr/travelersCountAr
+(«3 وحدات», «2 مسافران», «3 مسافرين», «11 مسافرًا»).
+Guard v31742 fail-before (4 defect fails + version/list)
+then green incl. 60 ticks; v31741, honest-text,
+advisor-daily green (12/12). One-minute simulation
+sound (92,532 ticks, gold 1329, population 17).
+Build green boot stamp V3.1742; manifest 427 files
+digest 4b085494, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

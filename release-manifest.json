@@ -1,6 +1,6 @@
 {
- "version": "V3.1741",
- "digest": "fca3db4896f9b53255f67ed2f8de1fdb82b90f4c3f8f783e9373d3bceea833e8",
+ "version": "V3.1742",
+ "digest": "4b085494ccf5acfbccfa82905e1b1c8962d74675621ce8e277572327ac8447cb",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "61c171ea4557e0985008ee8d8c2bfe15c20425cac5f457323348d02f7b9c0129"
+   "sha256": "27eeefa4d90e7e150dda385e20df5064b10ca5a1a2bbcd447c4fd81b951bec6d"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "11ff671cdd0c8b022374004d1cc70803266b203b7ae2bd443f30dc39b319b0ea"
+   "sha256": "22319f6d515774e9b6132560a14475c53495ac5328b149b336382a66d962863b"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -924,7 +924,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "11fe4d05e710ccd3c05268732f958a36d8c6f400d0db772cc2f5ec1bd3e02c62"
+   "sha256": "917deb95fb6baf564dd9bfce87410d0a3fb1b483e1255ea45716ce32fbc7ca20"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f4d24d1498cacea7f4c04487356e1daf57b407007fe7d9decf82c4f8dcacf59f"
+   "sha256": "d316fd9130f09f8c5fce87c2711aece37ba7600a6e73b8ccd1fffae631bd8349"
   },
   {
    "path": "src/game/visas.ts",

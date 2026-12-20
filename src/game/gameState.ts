@@ -1,5 +1,5 @@
 import { tutorialStepById } from './tutorial';
-import { citizensHiredCountAr, familiesHousedCountAr, pointsCountAr, unitsCountAr, workersPaidCountAr } from './countNounAr';
+import { citizensHiredCountAr, familiesHousedCountAr, pointsCountAr, travelersCountAr, unitsCountAr, workersPaidCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -7846,7 +7846,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         visaHistory: [...prevHist, ...newRecs].slice(-40),
         toasts: appendToasts(arr.nextState.toasts, [
           createToast(
-            `وصل ${arr.addedCount} مسافر بتأشيرة إلى مملكتك`,
+            `وصل ${travelersCountAr(arr.addedCount)} بتأشيرة إلى مملكتك`,
             'success'
           ),
         ]),
