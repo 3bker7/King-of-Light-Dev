@@ -6626,3 +6626,15 @@ v31564/honest-text/advisor-daily green (11/11 files); build green
 boot stamp V3.1565; manifest 426 files digest 97f11bdb, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1566 warehouse transport silver name: the warehouse transport
+total is the sum of every moving leg in silver and can pass one
+gold, but its face named the raw silver count («250.5 فضة»),
+hiding the gold part. Total now names gold and silver through
+formatSilverAr and the line was shortened under 12 words;
+under-gold half unchanged. Guard v31566 3 defect FAIL before
+(plus version/list), 10/10 after incl. 60 ticks;
+v31565/v3299/honest-text/advisor-daily green; build green boot
+stamp V3.1566; manifest 426 files digest 08f52f1c, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

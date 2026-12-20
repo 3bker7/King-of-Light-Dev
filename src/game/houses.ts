@@ -36,7 +36,7 @@ import {
   maxAdditionalUnits, remainingCapacity, signedCapacityAr, storageUsage,
   type OwnerSeat, type StockMap, type StorageFacility, type StorageGood,
 } from './storageDistribution';
-import { formatGoldAmountAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import type {
@@ -541,7 +541,7 @@ export function warehouseHouseView(args: {
     // price only; an internal leg is free. Say exactly that.
     transportCostAr: shipments.length === 0
       ? 'لا شحنات ماشية. النقل لصاحبه بلا تمن.'
-      : `تكلفة الرحلات ${totalCost} فضة — حصة أجر الحمّال، بلا خصم منفصل.`,
+      : `رحلاتك ${formatSilverAr(totalCost)} — حصة أجر الحمّال، بلا خصم منفصل.`,
     surplusExitOnly,
     surplusAr: surplusExitOnly
       ? 'فوق السعة: خروج بس، بلا مصادرة.'
