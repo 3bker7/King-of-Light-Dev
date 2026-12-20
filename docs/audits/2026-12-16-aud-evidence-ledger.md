@@ -8181,3 +8181,16 @@ the pre-existing kind. One-minute simulation sound (95,263
 ticks, gold 648, population 16). Build green boot stamp
 V3.1674; manifest 426 files digest c0fe5a19, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1675 badge aria count units named (2026-12-20)
+Badge counts in button names printed bare with no unit: the
+folded menu and advisor aria labels ended «بانتظارك 3», and the
+notifications button name never announced its visible badge
+count, while neighbouring faces name «تنبيهًا». All now name
+«تنبيهًا» / «إشعارًا», every line under 12 words. Display only,
+no frozen-economy number changed. Guard v31675 4 defect FAIL
+before (plus version/list), green after incl. 60 ticks; v31674,
+honest-text, advisor-daily green. One-minute simulation sound
+(90,498 ticks, gold 652, population 18). Build green boot stamp
+V3.1675; manifest 426 files digest 1abcdacf, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

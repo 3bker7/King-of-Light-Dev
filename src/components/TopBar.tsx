@@ -676,7 +676,7 @@ export function TopBar({
           aria-label={
             sideMenuOpen
               ? 'إخفاء القائمة'
-              : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${sideMenuBadge}` : ''}`
+              : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${sideMenuBadge} تنبيهًا` : ''}`
           }
           className="2xl:hidden relative flex items-center gap-1.5 min-h-11 px-3 max-sm:portrait:min-h-9 max-sm:portrait:px-2 max-sm:portrait:gap-1 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[4px] rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
@@ -710,7 +710,7 @@ export function TopBar({
             onOpenAdvisor();
           }}
           title="المستشار الملكي"
-          aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${advisorBadge}` : ''}`}
+          aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${advisorBadge} تنبيهًا` : ''}`}
           className="relative flex items-center gap-1 min-h-11 min-w-11 justify-center px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Sparkles className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
@@ -1097,7 +1097,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenNotifications}
-            aria-label="إشعارات"
+            aria-label={notificationsUnread > 0 ? `إشعارات — بانتظارك ${notificationsUnread} إشعارًا` : 'إشعارات'}
             title="إشعارات — أخبار المطوّر وما بانتظار ردّك"
             className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
