@@ -783,6 +783,7 @@ export function satisfactionMigrationView(
     (state.hungerFlag || state.needs.food < HUNGER_AVG_SCORE_THRESHOLD);
   const arrearsTotal =
     Math.max(0, Math.floor(state.arrears) || 0) +
+    Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))) / 100 +
     istisnaOverdue(state.constructionIstisna);
   const arrearsPenalty = arrearsSatisfactionPenalty(
     arrearsTotal, state.population

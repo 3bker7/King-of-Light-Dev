@@ -538,9 +538,14 @@ function applyArrearsCap(
 // Istisna is owed to the bank and settles there).
 function arrearsWithIstisna(
   arrears: number,
-  istisna: ConstructionIstisna | undefined
+  istisna: ConstructionIstisna | undefined,
+  arrearsSilverRemainder = 0
 ): number {
-  return arrears + istisnaOverdue(istisna);
+  // V3.1511: exact wage-arrears pool — whole gold plus 0..99 silver.
+  const silver = Math.min(
+    99, Math.max(0, Math.floor(arrearsSilverRemainder) || 0));
+  return Math.max(0, Math.floor(arrears) || 0) + silver / 100 +
+    istisnaOverdue(istisna);
 }
 
 function numArraysEqual(a: number[], b: number[]): boolean {
@@ -1786,7 +1791,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     warehouse: cappedWarehouse,
     gold: cleanAmount(saved.gold) + bankMigrationRefund,
     population: safePop,
-    satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(arrears, hydratedIstisna), safePop),
+    satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(arrears, hydratedIstisna, saved.salarySystem?.unpaidSilver), safePop),
     reputation:
       typeof saved.reputation === 'number' && Number.isFinite(saved.reputation)
         ? Math.max(0, Math.min(100, saved.reputation))
@@ -4604,7 +4609,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         warehouse: nextWarehouse,
         gold: Math.max(0, nextGold),
         population: Math.max(0, nextPopulation),
-        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(nextArrears, nextConstructionIstisna), nextPopulation),
+        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(nextArrears, nextConstructionIstisna, nextSalarySystem?.unpaidSilver), nextPopulation),
         reputation: nextReputation,
         hungerFlag: nextHungerFlag,
         needs: evalNeeds.needs,
@@ -4998,7 +5003,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...baseState,
         cubes: nextCubes,
         warehouse: nextWarehouse,
-        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, baseState.constructionIstisna), state.population),
+        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, baseState.constructionIstisna, state.salarySystem?.unpaidSilver), state.population),
         needs: evalNeeds.needs,
         // V3.370: acceptance is always announced by name and cost —
         // a build that only moved gold read as silence (Instinct).
@@ -5308,7 +5313,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...baseState,
         cubes: nextCubes,
         warehouse: nextWarehouse,
-        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, baseState.constructionIstisna), state.population),
+        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, baseState.constructionIstisna, state.salarySystem?.unpaidSilver), state.population),
         needs: evalNeeds.needs,
         toasts:
           successToasts.length > 0
@@ -5554,7 +5559,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ),
         chains: demolishChains.chains,
         warehouse: demolishChains.warehouse,
-        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
+        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna, state.salarySystem?.unpaidSilver), state.population),
         needs: evalNeeds.needs,
         toasts: appendToasts(state.toasts, [
           createToast(
@@ -6019,7 +6024,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         }]),
         dailyBought: result.dailyBought,
         dailySold: result.dailySold,
-        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
+        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna, state.salarySystem?.unpaidSilver), state.population),
         needs: evalNeeds.needs,
         toasts: afterTransfer.toasts,
         pendingAudioCue: makeCue('trade'),
@@ -6207,7 +6212,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...tx.state,
         warehouse: nextWarehouse,
         dailyBought: nextBought,
-        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
+        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna, state.salarySystem?.unpaidSilver), state.population),
         needs: evalNeeds.needs,
         pendingAudioCue: makeCue('trade'),
       };
@@ -6982,7 +6987,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         citizens: nextCitizens,
         taxPolicy: nextPolicy,
         decrees: nextDecrees,
-        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
+        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna, state.salarySystem?.unpaidSilver), state.population),
         needs: evalNeeds.needs,
         toasts: appendToasts(state.toasts, [
           createToast(`تم اعتماد السياسة المالية: ${labelAr}`, 'success', undefined, 'action-success'),

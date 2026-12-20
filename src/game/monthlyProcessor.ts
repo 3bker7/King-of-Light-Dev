@@ -2642,7 +2642,7 @@ export function runMonthlyProcessor(
   // only; state.arrears itself stays wages-only (see gameState).
   const observedSatisfaction = Math.max(0, Math.min(100, applyArrearsPenalty(
     boundaryNeeds.satisfaction,
-    nextArrears + istisnaOverdue(constructionIstisna),
+    nextArrears + wageRes.arrears.silver / 100 + istisnaOverdue(constructionIstisna),
     population
   ) + Math.round(pathFx.satisfactionPull)));
 

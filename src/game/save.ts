@@ -2757,7 +2757,8 @@ export function simulateOfflineProgress(
   // identical to the live and monthly paths.
   const finalSatisfaction = applyArrearsPenalty(
     finalEval.satisfaction,
-    nextArrears,
+    nextArrears +
+      Math.min(99, Math.max(0, Math.floor(nextSalarySystem.unpaidSilver ?? 0))) / 100,
     nextPopulation
   );
 

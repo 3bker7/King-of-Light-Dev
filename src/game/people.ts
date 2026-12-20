@@ -372,9 +372,10 @@ export function arrearsSatisfactionPenalty(
   arrears: number,
   population: number
 ): number {
+  // V3.1511: exact pool — silver remainder counts, never floored away.
   const a =
     typeof arrears === 'number' && Number.isFinite(arrears)
-      ? Math.max(0, Math.floor(arrears))
+      ? Math.max(0, arrears)
       : 0;
   if (a <= 0) return 0;
   const pop =

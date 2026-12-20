@@ -5956,3 +5956,17 @@ version pin identical to V3.1509 base; build green boot stamp
 V3.1510; manifest 426 files digest 1eba8682, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1511 satisfaction arrears silver: satisfaction penalty
+floored arrears to whole gold and live/monthly/save paths
+passed whole gold only, so silver-only arrears (99 silver)
+deducted nothing and mixed arrears hid their silver while
+faces named the exact pool. Penalty now reads the exact
+fraction; gameState/monthly/save/HUD pass the silver
+remainder. Guard v31511 7 defect FAIL before (plus
+version/list), 13/13 after incl. 60 ticks;
+v31510/honest-text/advisor-daily green; dissimilarity and
+v3277 failures identical to V3.1510 base; build green boot
+stamp V3.1511; manifest 426 files digest f7a1eec3,
+candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

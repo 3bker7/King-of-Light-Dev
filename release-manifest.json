@@ -1,6 +1,6 @@
 {
- "version": "V3.1510",
- "digest": "1eba8682331f651fd5d307690f492468e38be7f8d28951548a47308faf212c85",
+ "version": "V3.1511",
+ "digest": "f7a1eec3cf0c6ed569aae0b8236ad0d98be7014b6e828543cdc77d705505c618",
  "files": [
   {
    "path": "index.html",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "5e3bb0b930c3a92fc1b9104a369350f5509da69288def6616cd9cbecd5d279b0"
+   "sha256": "e1906e1de18715059f3266af376d1fa57fdf164475e24db50b9282eb36073c6c"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "30c1aa81a4ede080238b72169c39b6eb67a7f2f8ad24e5789f1c9eaa6efdf659"
+   "sha256": "cc7d9f0009a78d2ca249d0bb32739b2177cf736e49b5e57d2ccd38c0dd9c2329"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1144,7 +1144,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "d3ad6ac59a88086ff14d05f752e02b1d5b170ea3e453a05006595611e0c8341d"
+   "sha256": "6decb1a488f75262a0989a6f3a0002aa93c453969e57a30b22c970431f2b8b71"
   },
   {
    "path": "src/game/mood.ts",
@@ -1228,7 +1228,7 @@
   },
   {
    "path": "src/game/people.ts",
-   "sha256": "b54ef94eea285cb843d94be76eea8f197d21d5b33c4a7fab5ed0a1cab6f27bed"
+   "sha256": "726fc200c8037b3901fbd427813488065218667837d70fcf8cccba2c36b6ee40"
   },
   {
    "path": "src/game/perfRecorder.ts",
@@ -1316,7 +1316,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "38cabcc629ab4f171bce06e87bbfbccf07989c75a08ebc3c777b04111839fc28"
+   "sha256": "93e5bc1037d38bc5adc0bbd74f6d3127fbbefdd4c326f5bb68b52b7938691e44"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b286dbb9f525d40ac2f87f39809cffb3b2a472997a9d8100ae96a837434d295f"
+   "sha256": "51b513ec1d09f9d79d651d140cf6bdfe38491d1eecddc1abd45decba57b72a02"
   },
   {
    "path": "src/game/visas.ts",
