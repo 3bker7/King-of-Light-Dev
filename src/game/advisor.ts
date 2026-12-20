@@ -3415,7 +3415,9 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
         unpaid > 0
           ? `رواتب اليوم ${input.wagePaidGold} ذهب؛ متأخر ${unpaid}.`
           : `رواتب اليوم: دُفع ${input.wagePaidGold} ذهب لـ${input.wageWorkers} عاملاً`,
-      action: { type: 'none' },
+      // V3.1384: unpaid wages are the arrears the bank line
+      // opens for (V3.1379) — never a high line buttonless.
+      action: unpaid > 0 ? { type: 'open_bank' } : { type: 'none' },
     });
   } else if (input.monthPayrollWorkers > 0) {
     events.push({

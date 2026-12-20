@@ -4285,3 +4285,15 @@ quiet. Guard v31383 3 defect FAIL before (plus version/list),
 v31379 and v31382 green; build green boot stamp V3.1383;
 manifest 424 files digest 9dedd145, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1384 advisor daily wages action: the daily summary's
+settled-wages line was high severity with no action when part
+of today's wages went unpaid, while the arrears lines for the
+same unpaid wages open the bank (V3.1379). Unpaid daily wages
+now open the bank; fully paid stays an info line buttonless;
+no daily wages stays quiet. Guard v31384 2 defect FAIL before
+(plus version/list), 13/13 after incl. 60 ticks; honest-text,
+advisor-daily, v31379, v31381 and v31383 green; build green
+boot stamp V3.1384; manifest 424 files digest 21162cd3,
+candidate rules 8d6a81fc excluded. No economy/Firebase/public.
+AUD 0/24.
