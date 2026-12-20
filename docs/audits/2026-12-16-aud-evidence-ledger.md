@@ -7860,3 +7860,18 @@ to V3.1653 base. One-minute simulation sound (93,543 ticks,
 gold 1573, population 16). Build green boot stamp V3.1654;
 manifest 426 files, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1655 entertainment points named (2026-12-20)
+Entertainment/daily-life bonuses are points on the 0..100 score
+(people.ts caps the sum at 100; satisfaction details name the
+score «من 100»), but building summaries, people labels, the
+info card and difference lines, the satisfaction reason, the
+mosque card and food-variety lines printed bare +15/+30 with
+no unit. All now name «نقطة» (mosque total names «من 100»),
+every line under 12 words. Display only, no frozen-economy
+number changed. Guard v31655 19 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31654, honest-text,
+advisor-daily green (11/11 files). One-minute simulation sound
+(92,825 ticks, gold 1574, population 16). Build green boot
+stamp V3.1655; manifest 426 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

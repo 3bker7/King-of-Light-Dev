@@ -346,7 +346,7 @@ export const STRINGS = {
     },
     grand_market: {
       name: 'سوق المدينة',
-      summary: 'وهو شغال بطاقمه يرفع بيعك +10% ويمنح ترفيهًا +15.',
+      summary: 'وهو شغال بطاقمه يرفع بيعك +10% ويمنح +15 نقطة ترفيه.',
     },
     trade_office: {
       name: 'مكتب تجارة',
@@ -358,11 +358,11 @@ export const STRINGS = {
     },
     mosque: {
       name: 'مسجد',
-      summary: 'مسجد واحد يمنح +30 حياة يومية ضمن سقفها، بلا تكرار.',
+      summary: 'مسجد واحد يمنح +30 نقطة حياة يومية ضمن سقفها، بلا تكرار.',
     },
     theater: {
       name: 'مسرح',
-      summary: 'يمنح +30 ترفيهًا وهو شغال بعاملين.',
+      summary: 'يمنح +30 نقطة ترفيه وهو شغال بعاملين.',
     },
     garden: {
       name: 'حديقة عامة',
@@ -457,7 +457,7 @@ export const STRINGS = {
       neighbors > 0
         ? `مكافأة تجاور البحار: +${pct}% (${neighbors} مجاور)`
         : 'ضع بحراً مجاوراً لزيادة إنتاج السمك +25% لكل بحر.',
-    seaEntertainmentNote: 'يمنح +25 ترفيهاً عند مجاورته لبيت.',
+    seaEntertainmentNote: 'يمنح +25 نقطة ترفيه عند مجاورته لبيت.',
     unstaffedBadge: 'لا يوجد عمال',
     // Chain Step 3, element 0 (meat split): the pasture's herd is the
     // player's visible choice — the kind cooked, the price the bourse
@@ -494,13 +494,13 @@ export const STRINGS = {
     needsWater: 'المياه (20%)',
     needsHousing: 'السكن (20%)',
     needsEntertainment: 'الترفيه والرفاهية (15%)',
-    entertainmentSea: 'بحر مجاور لبيت (+25)',
-    entertainmentShop: 'محل أو سوق مدينة (+15)',
-    entertainmentTheater: 'مسرح (+30)',
-    entertainmentMosque: 'وجود مسجد قائم (+30)',
-    entertainmentVariety: 'تنوع الطعام (+15)',
-    entertainmentCafe: 'مقهى (+10)',
-    entertainmentRestaurant: 'مطعم (+15)',
+    entertainmentSea: 'بحر مجاور لبيت (+25 نقطة)',
+    entertainmentShop: 'محل أو سوق مدينة (+15 نقطة)',
+    entertainmentTheater: 'مسرح (+30 نقطة)',
+    entertainmentMosque: 'وجود مسجد قائم (+30 نقطة)',
+    entertainmentVariety: 'تنوع الطعام (+15 نقطة)',
+    entertainmentCafe: 'مقهى (+10 نقطة)',
+    entertainmentRestaurant: 'مطعم (+15 نقطة)',
     growthHintHigh: 'الرضا مرتفع: ستصل عائلات جديدة عند توفر سكن فارغ.',
     growthHintLow: 'الرضا منخفض: قد تغادر عائلات مع بداية اليوم الجديد.',
     growthHintLevel1Floor: 'حماية المستوى 1: لا ينخفض السكان عن 5.',

@@ -171,12 +171,12 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
       ? [`${themeName('grand_market')} أكبر: ${gm.cost} ذهب، ${gm.workers} عمال، قطعة كاملة.`,
          `هنا: ${shop.cost} ذهب، عامل، نصف قطعة.`,
          `السوق وهو شغال بطاقمه يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
-         `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) متطابقان، لا يتضاعفان.`]
+         `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS} نقطة) متطابقان، لا يتضاعفان.`]
       : id === 'grand_market'
         ? [`${themeName('shop')} أصغر: ${shop.cost} ذهب، عامل، نصف قطعة.`,
            `هنا: ${gm.cost} ذهب، ${gm.workers} عمال، قطعة كاملة.`,
            'المحل لا يرفع أسعار بيعك بالبورصة.',
-           `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) متطابقان، لا يتضاعفان.`]
+           `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS} نقطة) متطابقان، لا يتضاعفان.`]
         : [`${themeName('grand_market')} شغال بطاقمه يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
            `مكتب التجارة شغال بطاقمه يخفّض شراءك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`,
            'تبيع أغلى هناك، تشتري أرخص هنا.'];
@@ -269,7 +269,7 @@ function differenceFor(id: ThemeId): string | null {
     case 'mosque':
     case 'theater':
       return L(
-        `كلاهما +${ENTERTAINMENT_MOSQUE_BONUS}: المسجد لوجوده، المسرح شغال بطاقمه.`,
+        `كلاهما +${ENTERTAINMENT_MOSQUE_BONUS} نقطة: المسجد لوجوده، المسرح شغال بطاقمه.`,
         'نقاط المسجد لا لعدد حضور الصلاة.',
         `المسجد بلا عمال، المسرح ${THEMES.theater.workers} عمال.`,
         'الصلاة للمؤهلين المختارين وبسعة المسجد.',

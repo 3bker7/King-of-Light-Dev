@@ -154,15 +154,15 @@ export function mosquePrayerSatisfactionExistenceView(
     'بناء جديد يفتح من المستوى التاني.',
     ...(breakdown.mosque
       ? [
-          `مسجد قائم: +${ENTERTAINMENT_MOSQUE_BONUS} حياة يومية.`,
+          `مسجد قائم: +${ENTERTAINMENT_MOSQUE_BONUS} نقطة حياة يومية.`,
           'قبل وزنها في الرضا.',
-          `قيمتها الفعلية دلوقتي +${existenceMarginal}.`,
-          `مجموع الحياة اليومية ${breakdown.score} وله سقف.`,
+          `قيمتها الفعلية دلوقتي +${existenceMarginal} نقطة.`,
+          `مجموع الحياة اليومية ${breakdown.score} من 100.`,
         ]
       : [
           'مفيش مسجد قائم يمنح نقاطًا.',
           'مساهمة المسجد دلوقتي صفر.',
-          `مسجد قائم: +${ENTERTAINMENT_MOSQUE_BONUS} حياة يومية.`,
+          `مسجد قائم: +${ENTERTAINMENT_MOSQUE_BONUS} نقطة حياة يومية.`,
         ]),
     'النقاط للوجود، مش لعدد الحضور.',
     'ومش بتتكرر مع كل مسجد.',

@@ -1057,7 +1057,7 @@ export function citizenFoodNeedVarietyEffectView(
             `بيتحسب ${citizenVarietyCount} من 4 بسقف التنوع`,
             ...(citizenVarietyBonus > 0
               ? [
-                  `علاوته الاسمية +${citizenVarietyBonus} في الدرجة`,
+                  `علاوته الاسمية +${citizenVarietyBonus} نقطة في الدرجة`,
                   'الدرجة آخرها 100',
                   'ممكن تضيف أقل أو ما تضيفش',
                   'لو الدرجة مليانة أصلًا',
@@ -1167,8 +1167,8 @@ export function citizenFoodNeedVarietyEffectView(
     `تلاتة ${varietyThree}`,
     `أربعة أو أكتر ${varietyFourPlus}`,
     'التنوع بيتحسب لحد 4 أنواع',
-    'علاوته +5 عن كل نوع',
-    'بعد الأول لحد +15',
+    'علاوته +5 نقطة عن كل نوع',
+    'بعد الأول لحد +15 نقطة',
     'جوه درجة آخرها 100',
     'ممكن ما تضيفش كلها لو مليانة',
     'أي نوع فوق أربعة مش بيزوّد',

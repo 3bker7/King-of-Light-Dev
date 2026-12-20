@@ -630,7 +630,7 @@ export function satisfactionReasons(
     reasonAr:
       `الحياة اليومية ${Math.round(needs.entertainment)} من 100.` +
       (standingMosque
-        ? `\nمنها +${ENTERTAINMENT_MOSQUE_BONUS} لوجود مسجد قائم، مش لعدد حضور الصلاة.`
+        ? `\nمنها +${ENTERTAINMENT_MOSQUE_BONUS} نقطة لوجود مسجد قائم، مش لعدد حضور الصلاة.`
         : ''),
     adviceAr: stoppedMosque
       ? 'فيه مسجد واقف صيانة — ادفعها عشان يرجع يخدم الناس.'

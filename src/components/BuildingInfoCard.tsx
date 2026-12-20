@@ -207,7 +207,7 @@ export function BuildingInfoCard({
           )}
           {info.entertainment !== null && (
             <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
-              ترفيه: +{info.entertainment} لرضا المملكة
+              ترفيه: +{info.entertainment} نقطة لرضا المملكة
               {info.entertainmentNote ? ` — ${info.entertainmentNote}` : ''}
             </p>
           )}

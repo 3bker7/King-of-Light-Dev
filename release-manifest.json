@@ -1,6 +1,6 @@
 {
- "version": "V3.1654",
- "digest": "c664ddc0520348fd783a3b5229356534f16bc9034dab4d198bbcfad966eaf507",
+ "version": "V3.1655",
+ "digest": "a7f632cd6264e2ba27e9c9171c5255ca25a4bb10cc2a1598211ee4aed57b39d4",
  "files": [
   {
    "path": "index.html",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "e5d62e6370b2ef126ab29a19c92c53e78db578ddac1d2b045dbbeec22930c87c"
+   "sha256": "bb865e7c8b08eb89383b58bbd5d49afbc476faa9c8f834196e66a2098c1ffa8a"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -768,7 +768,7 @@
   },
   {
    "path": "src/game/buildingInfo.ts",
-   "sha256": "6a5e1045142e127a5052684ccb45058048c7fb37890002e3f3790ce6322d4185"
+   "sha256": "beaad605b62867dd458d504b0e5ff0bc181c98dbf258bdc16310e70c90cfd4a6"
   },
   {
    "path": "src/game/businessSignals.ts",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "cbbf09fe6eb4dcea68589afe954b3b0c4c28a93156019f0de959dd03d5727672"
+   "sha256": "3ad6804b94f4056805b2dc8f652e0dfce098317b16b71cbe2ae219e0a6a3aa87"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1156,7 +1156,7 @@
   },
   {
    "path": "src/game/mosqueView.ts",
-   "sha256": "91be8bc085ddaf2e6f49458638124f2e6ef4ddfc071864e703898af1d0a253fc"
+   "sha256": "8c1fb6a70f01c013c7255859dcfb3c36106b5c9e1ce1a27d6bf73ee7516bedbc"
   },
   {
    "path": "src/game/moveLog/classifier.ts",
@@ -1204,7 +1204,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "4d6a6a22d3225c794366b5115dfd51f78c2b37412c733a84ee901e667a9ba8c8"
+   "sha256": "94fd633863bc0d22029a4af4f4f5cdb7461a34a1081208a7972da63092ba3529"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "92d7b01c94dbd94456d195db904ee8dac391a2f2268eb2fb32ae3166bea9d0a6"
+   "sha256": "71f7b03a4b2b2b8c97d4d0771682f8d20b46f84327eb8a88883d7f3c25ee8261"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fdb64646aa75600017ac42731c11198a895f0b66e62f2b8a8e929134618deb97"
+   "sha256": "0cac9e8cef5673b18eadd521248c4f9f9ddda6ee8ab9fa36fd611e2713d4faeb"
   },
   {
    "path": "src/game/visas.ts",

@@ -795,6 +795,7 @@ export const CURATED = [
   'tests/v31652-tax-mood-points-test.ts',
   'tests/v31653-kingdom-path-scale-test.ts',
   'tests/v31654-personal-goal-units-test.ts',
+  'tests/v31655-entertainment-points-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
