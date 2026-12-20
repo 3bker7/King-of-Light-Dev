@@ -5453,3 +5453,16 @@ advisor-daily green (13/13 files); build green boot stamp
 V3.1471; manifest 426 files digest 32e9c379, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1472 palace intro card lines: the possessions and
+diamond-box intro cards carry real line breaks (each line
+under 12 words) but the palace IntroCardBlock rendered
+benefit/help in plain p elements, collapsing breaks into one
+long block on the player's face. Both now render
+whitespace-pre-line, like the advisor's intro block.
+Guard v31472 2 defect FAIL before (plus version/list), 27/27
+after incl. 60 ticks; v31471/v31470/v31469/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1472; manifest 426 files digest a52e3e27, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

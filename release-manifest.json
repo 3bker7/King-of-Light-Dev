@@ -1,6 +1,6 @@
 {
- "version": "V3.1471",
- "digest": "32e9c37971743d883a99ae7d3a897d8408e920b997424b8332963cbeeefb00dd",
+ "version": "V3.1472",
+ "digest": "a52e3e27a175e7157497eb31c1d6f06aac324d702dcb20edf47d7f14bf7adb36",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "4474f74768e06fc03972c0bda85251e98b6e9c351d6dd85b3d2ce045c38eae54"
+   "sha256": "6a2c2ca1a76038ed089c2b3b3e25d0ba9204c0bfa06c9ffcc1c740226b39ec8e"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "190e6bce09487a3775c7d2b3fe1901250a322f17c81514c9c45f2d702a403f64"
+   "sha256": "51569be40d1173bcdb67eae82de1d2227a72b9de378652f5f8ca3d8c46942c52"
   },
   {
    "path": "src/game/visas.ts",
