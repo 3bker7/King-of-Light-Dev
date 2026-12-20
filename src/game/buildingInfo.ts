@@ -33,6 +33,16 @@ import {
 import { GRAVES_PER_CEMETERY_PLOT } from './inheritance';
 import { posGoods } from './foodChannel';
 import { STRINGS } from './strings';
+import {
+  drinksCountAr,
+  mealsCountAr,
+  patientsCountAr,
+  pointsCountAr,
+  staysCountAr,
+  toolsCountAr,
+  unitsCountAr,
+  workersCountAr,
+} from './countNounAr';
 import { capacityForTheme } from './storageDistribution';
 import type { ChainResourceKey, ResourceKey, ThemeId, TradedResourceKey } from './types';
 
@@ -159,24 +169,24 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
   const self =
     id === 'shop'
       ? [`${themeName('shop')}: يبيع طعام الرف والخبز لمواطنيك ببائع شغال بس.`,
-         `${STRINGS.footprint[shop.footprint]} — ${shop.cost} ذهب، ${shop.workers} عامل.`]
+         `${STRINGS.footprint[shop.footprint]} — ${shop.cost} ذهب، ${workersCountAr(shop.workers)}.`]
       : id === 'grand_market'
         ? [`${themeName('grand_market')}: يبيع طعام الرف والخبز ببائع شغال بس، أكبر.`,
-           `${STRINGS.footprint[gm.footprint]} — ${gm.cost} ذهب، ${gm.workers} عمال.`,
+           `${STRINGS.footprint[gm.footprint]} — ${gm.cost} ذهب، ${workersCountAr(gm.workers)}.`,
            `وحده وهو شغال بطاقمه يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`]
         : [`${themeName('trade_office')}: لا يبيع طعامًا أصلًا.`,
            `وهو شغال بطاقمه يخفّض شراءك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`];
   const vsBuilding =
     id === 'shop'
-      ? [`${themeName('grand_market')} أكبر: ${gm.cost} ذهب، ${gm.workers} عمال، قطعة كاملة.`,
+      ? [`${themeName('grand_market')} أكبر: ${gm.cost} ذهب، ${workersCountAr(gm.workers)}، قطعة كاملة.`,
          `هنا: ${shop.cost} ذهب، عامل، نصف قطعة.`,
          `السوق وهو شغال بطاقمه يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
-         `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS} نقطة) متطابقان، لا يتضاعفان.`]
+         `بيع الطعام والترفيه (+${pointsCountAr(ENTERTAINMENT_SHOP_OR_MARKET_BONUS)}) متطابقان، لا يتضاعفان.`]
       : id === 'grand_market'
         ? [`${themeName('shop')} أصغر: ${shop.cost} ذهب، عامل، نصف قطعة.`,
-           `هنا: ${gm.cost} ذهب، ${gm.workers} عمال، قطعة كاملة.`,
+           `هنا: ${gm.cost} ذهب، ${workersCountAr(gm.workers)}، قطعة كاملة.`,
            'المحل لا يرفع أسعار بيعك بالبورصة.',
-           `بيع الطعام والترفيه (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS} نقطة) متطابقان، لا يتضاعفان.`]
+           `بيع الطعام والترفيه (+${pointsCountAr(ENTERTAINMENT_SHOP_OR_MARKET_BONUS)}) متطابقان، لا يتضاعفان.`]
         : [`${themeName('grand_market')} شغال بطاقمه يرفع بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%.`,
            `مكتب التجارة شغال بطاقمه يخفّض شراءك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%.`,
            'تبيع أغلى هناك، تشتري أرخص هنا.'];
@@ -248,30 +258,30 @@ function differenceFor(id: ThemeId): string | null {
       const w = THEMES.workshop;
       return L(
         'ثلاث قنوات لصنع الأدوات.',
-        `${themeName('blacksmith')} حديد فقط: ${smithIron} ← ${b.outputAmount} أداة كل ${b.cycleSeconds} ثانية.`,
-        `${themeName('carpenter')} خشب فقط: ${carpWood} ← ${c.outputAmount} أداة كل ${c.cycleSeconds} ثانية.`,
-        `${themeName('workshop')} حديد وخشب: ${w.outputAmount} أداة كل ${w.cycleSeconds} ثانية.`,
+        `${themeName('blacksmith')} حديد فقط: ${smithIron} ← ${toolsCountAr(b.outputAmount)} كل ${b.cycleSeconds} ثانية.`,
+        `${themeName('carpenter')} خشب فقط: ${carpWood} ← ${toolsCountAr(c.outputAmount)} كل ${c.cycleSeconds} ثانية.`,
+        `${themeName('workshop')} حديد وخشب: ${toolsCountAr(w.outputAmount)} كل ${w.cycleSeconds} ثانية.`,
       );
     }
     case 'restaurant':
     case 'cafe':
       return L(
-        `المطعم: ${THEMES.restaurant.outputAmount} وجبة كل ${THEMES.restaurant.cycleSeconds} ثانية، خبز ولحم ومياه.`,
-        `المقهى: ${THEMES.cafe.outputAmount} مشروب كل ${THEMES.cafe.cycleSeconds} ثانية، خضروات ومياه.`,
+        `المطعم: ${mealsCountAr(THEMES.restaurant.outputAmount)} كل ${THEMES.restaurant.cycleSeconds} ثانية، خبز ولحم ومياه.`,
+        `المقهى: ${drinksCountAr(THEMES.cafe.outputAmount)} كل ${THEMES.cafe.cycleSeconds} ثانية، خضروات ومياه.`,
         'طعام مشبِع مقابل مشروب.',
       );
     case 'house':
     case 'hotel':
       return L(
-        `البيت يؤوي ${HOUSE_CAPACITY} إقامة دائمة.`,
-        `الفندق يؤوي ${THEMES.hotel.shelters ?? 0} إقامة مؤقتة وهو شغال بطاقمه.`,
+        `البيت يؤوي ${staysCountAr(HOUSE_CAPACITY, 'دائمة')}.`,
+        `الفندق يؤوي ${staysCountAr(THEMES.hotel.shelters ?? 0, 'مؤقتة')} وهو شغال بطاقمه.`,
       );
     case 'mosque':
     case 'theater':
       return L(
-        `كلاهما +${ENTERTAINMENT_MOSQUE_BONUS} نقطة: المسجد لوجوده، المسرح شغال بطاقمه.`,
+        `كلاهما +${pointsCountAr(ENTERTAINMENT_MOSQUE_BONUS)}: المسجد لوجوده، المسرح شغال بطاقمه.`,
         'نقاط المسجد لا لعدد حضور الصلاة.',
-        `المسجد بلا عمال، المسرح ${THEMES.theater.workers} عمال.`,
+        `المسجد بلا عمال، المسرح ${workersCountAr(THEMES.theater.workers)}.`,
         'الصلاة للمؤهلين المختارين وبسعة المسجد.',
         'مواقيت المملكة تقريبية، مش شرعية دقيقة.',
       );
@@ -315,7 +325,7 @@ function kingdomEffectsFor(id: ThemeId): string[] {
       ];
     case 'clinic':
       return [
-        `تعالج ${CLINIC_PATIENTS_PER_MONTH} مريضًا شهريًا بطبيب، دواء ${CLINIC_MEDICINE_CAPACITY} وحدة.`,
+        `تعالج ${patientsCountAr(CLINIC_PATIENTS_PER_MONTH)} شهريًا بطبيب، دواء ${unitsCountAr(CLINIC_MEDICINE_CAPACITY)}.`,
         `خسارة السكان عند التراجع: ${POPULATION_CHANGE_STEP} ← ${Math.floor(POPULATION_CHANGE_STEP / 2)} شهريًا وهي شغالة.`,
         'الدواء مخزون عيادة، مش رف محل.',
         'ترفع صحة المواطنين شهريًا بطبيب شغال.',

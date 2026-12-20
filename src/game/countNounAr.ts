@@ -764,3 +764,36 @@ export const TYPE_AFTER_ILA_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «إلى 3 أنواع» / «إلى 2 نوعين» — type count after إلى. */
 export const typesAfterIlaCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, TYPE_AFTER_ILA_COUNT_FORMS_AR)}`;
+
+export const TOOL_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أداة', two: 'أداتان', few: 'أدوات', many: 'أداة',
+};
+
+/** «3 أدوات» / «11 أداة» — tool-output count. */
+export const toolsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, TOOL_COUNT_FORMS_AR)}`;
+
+export const MEAL_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'وجبة', two: 'وجبتان', few: 'وجبات', many: 'وجبة',
+};
+
+/** «3 وجبات» / «11 وجبة» — meal-output count. */
+export const mealsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MEAL_COUNT_FORMS_AR)}`;
+
+export const DRINK_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مشروب', two: 'مشروبان', few: 'مشروبات', many: 'مشروبًا',
+};
+
+/** «3 مشروبات» / «11 مشروبًا» — drink-output count. */
+export const drinksCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, DRINK_COUNT_FORMS_AR)}`;
+
+/** «5 إقامات دائمة» / «2 إقامتان مؤقتتان» — stay count with kind. */
+export const staysCountAr = (n: number, kind: 'دائمة' | 'مؤقتة'): string =>
+  `${n} ${countedNounAr(n, {
+    one: `إقامة ${kind}`,
+    two: kind === 'دائمة' ? 'إقامتان دائمتان' : 'إقامتان مؤقتتان',
+    few: `إقامات ${kind}`,
+    many: `إقامة ${kind}`,
+  })}`;

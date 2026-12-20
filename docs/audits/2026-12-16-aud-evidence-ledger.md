@@ -9108,3 +9108,17 @@ simulation sound (92,072 ticks, gold 1333, population 17).
 Build green boot stamp V3.1738; manifest 427 files digest
 c5e52894, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1739 building-info counted nouns: info cards printed fixed
+forms (theater «2 عمال», house/hotel «5 إقامة», smith/workshop
+«2 أداة», restaurant «2 وجبة», cafe «2 مشروب»); now
+workersCountAr/staysCountAr/toolsCountAr/mealsCountAr/
+drinksCountAr/pointsCountAr/patientsCountAr/unitsCountAr
+(«2 عاملان», «5 إقامات دائمة», «2 أداتان», «2 وجبتان»).
+Guard v31739 fail-before (9 defect fails + version/list) then
+green incl. 60 ticks; v31738, honest-text, advisor-daily
+green; building-info-cards/v3514 fails identical on V3.1738
+base. One-minute simulation sound (92,797 ticks, gold 1329,
+population 17). Build green boot stamp V3.1739; manifest
+427 files digest ae89ab34, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
