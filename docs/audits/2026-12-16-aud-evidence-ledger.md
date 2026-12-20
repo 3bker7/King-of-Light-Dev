@@ -9934,3 +9934,14 @@ honest-text, advisor-daily green. One-minute simulation sound
 (94,143 ticks, gold 1329, pop 17). Build green boot stamp
 V3.1802; manifest 427 files digest 2084d5ea, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1803 civil registry counted noun: civil registry view
+printed bare counts («العمل: 6 بيشتغلوا», «و2 شغلهم واقف»,
+«كبار السن (0)», «2 بلا سكن», origin counts and the
+stored/living warning bare). Now via workers/citizens
+helpers («6 عمال», «2 مواطنان», «11 مواطنًا»). Guard v31803
+fail-before (11 defect fails + version/list) then green
+48/48 incl. 60 ticks; v31802, honest-text, advisor-daily
+green (12/12 files). One-minute simulation sound
+(92,940 ticks, gold 1329, pop 17). Build green boot stamp
+V3.1803; manifest 427 files digest c2574f8a, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

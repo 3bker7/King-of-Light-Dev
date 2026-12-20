@@ -1352,11 +1352,11 @@ export function civilRegistryView(
   const linesAr = [
     `السجل فيه ${livingCitizensCountAr(living)}،\nوكل واحد له اسم وعمر وعيلة وسكن وحالة عمل\nفي بطاقته. عدد السكان اللي فوق هو نفس عدد\nالأحياء دول، مش رقم لوحده.`,
     `العيلة: ${familiesCountAr(households)}، ${marriedCountAr(married)} من شريك حي،\nو${childrenCountAr(children)} تحت ١٨ سنة.\nبطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد\nبروابط حقيقية، والوالد أو الابن المتوفى بيظهر من سجل\nالمتوفين.`,
-    `العمل: ${workingCount} بيشتغلوا فعلًا في أماكن عمل حقيقية،\nو${unemployedCountAr(employment.unemployed)} من سن الشغل (١٨ لـ٦٤ سنة) مش\nبيشتغلوا.${stoppedCount > 0 ? `\nو${stoppedCount} شغلهم واقف صيانة، مش بيشتغلوا ولا بيقبضوا.` : ''} الأطفال وكبار السن (${pensioners}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
+    `العمل: ${workersCountAr(workingCount)} بيشتغلوا فعلًا في أماكن عمل حقيقية،\nو${unemployedCountAr(employment.unemployed)} من سن الشغل (١٨ لـ٦٤ سنة) مش\nبيشتغلوا.${stoppedCount > 0 ? `\nو${citizensCountAr(stoppedCount)} شغلهم واقف صيانة، مش بيشتغلوا ولا بيقبضوا.` : ''} الأطفال وكبار السن (${citizensCountAr(pensioners)}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
     homeless > 0
-      ? `السكن: ${homeless} بلا سكن مسجل،\nودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.`
+      ? `السكن: ${citizensCountAr(homeless)} بلا سكن مسجل،\nودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.`
       : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',
-    `الأصل والجنسية: ${originCounts.bornHere} من مواليد مملكتنا،\nو${visaArrivalsCountAr(originCounts.documented)} بتأشيرة من دولة أم مسجلة باسمها وملكها\nومكانها في بطاقته، و${originCounts.empire} من الإمبراطورية (أصلهم الأول مش\nمسجل عندنا، فمش بننسب لهم دولة من عندنا).\nالتلاتة مجموعهم ${originCounts.total} وهو عدد الأحياء نفسه.`,
+    `الأصل والجنسية: ${citizensCountAr(originCounts.bornHere)} من مواليد مملكتنا،\nو${visaArrivalsCountAr(originCounts.documented)} بتأشيرة من دولة أم مسجلة باسمها وملكها\nومكانها في بطاقته، و${citizensCountAr(originCounts.empire)} من الإمبراطورية (أصلهم الأول مش\nمسجل عندنا، فمش بننسب لهم دولة من عندنا).\nالتلاتة مجموعهم ${citizensCountAr(originCounts.total)} وهو عدد الأحياء نفسه.`,
     `المتوفون مش في قائمة الأحياء:\nلهم سجل منفصل فيه ${retainedRecordsCountAr(deceasedRetained)} دلوقتي،\nوبيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس،\nفالأقدم من كده بيتمسح ومش بيتحسب في الرقم.`,
     // V3.978: deceased monthsWorked is always written 0 and
     // never displayed — lifetime work duration is unrecorded,
@@ -1371,7 +1371,7 @@ export function civilRegistryView(
   }
   if (state.population !== living) {
     linesAr.push(
-      `تنبيه: عدد السكان المخزن (${state.population}) مش زي عدد الأحياء\nفي السجل (${living})، والسجل بيعد الأحياء نفسهم.`
+      `تنبيه: عدد السكان المخزن (${citizensCountAr(state.population)}) مش زي عدد الأحياء\nفي السجل (${citizensCountAr(living)})، والسجل بيعد الأحياء نفسهم.`
     );
   }
   return {
@@ -1681,8 +1681,8 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const adviceAr =
     homeless > 0
       ? stoppedHouse
-        ? `فيه ${homeless} بلا سكن — بيت واقف صيانة، ادفعها.`
-        : `فيه ${homeless} بلا سكن — ابنِ بيوت الأول.`
+        ? `فيه ${citizensCountAr(homeless)} بلا سكن — بيت واقف صيانة، ادفعها.`
+        : `فيه ${citizensCountAr(homeless)} بلا سكن — ابنِ بيوت الأول.`
       : unemployed > 0
         ? stoppedWorkplace
           ? `فيه ${unemployedCountAr(unemployed)} — مكان عمل واقف صيانة، ادفعها.`
