@@ -6781,3 +6781,14 @@ v31578 2 defect FAIL before (plus version/list), green after incl.
 files); build green boot stamp V3.1578; manifest 426 files digest
 c4e15422, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1579 wholesale order silver name: wholesale order ledger label
+named the order total as a raw silver count («بسعر الجملة (250.5
+فضة)») although the total is amount x unit price and routinely
+passes one gold, hiding the gold part in the player's ledger.
+Label now names gold and silver through formatSilverAr; under-gold
+unchanged. Guard v31579 2 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31578/honest-text/advisor-daily green
+(11/11 files); build green boot stamp V3.1579; manifest 426 files
+digest bdece2fa, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

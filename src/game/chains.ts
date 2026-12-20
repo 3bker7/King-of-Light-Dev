@@ -8,6 +8,7 @@ import {
   remedyLabelInText,
 } from './remedies';
 import { wholesalePrice } from './pricing';
+import { formatSilverAr } from './silver';
 import { brokerQuote, type InstantTrade } from './liveBourse';
 import {
   GOOD_PHYSICAL, SHOP_CAPACITY, WAREHOUSE_CAPACITY, capacityForTheme, deriveStorageFacilities, handlingTicks,
@@ -3368,7 +3369,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     return live ? ownerOfCube(live) : frozen;
   };
   const orderLabel = (job: TransportJob, verb: 'شراء' | 'بيع'): string =>
-    `${verb} ${job.amount} ${ORDER_RESOURCE_AR[job.resource] ?? job.resource} بسعر الجملة (${job.order?.priceSilver ?? 0} فضة)`;
+    `${verb} ${job.amount} ${ORDER_RESOURCE_AR[job.resource] ?? job.resource} بسعر الجملة (${formatSilverAr(job.order?.priceSilver ?? 0)})`;
   const settleOrder = (job: TransportJob): boolean => {
     const order = job.order;
     if (!order) return true;
