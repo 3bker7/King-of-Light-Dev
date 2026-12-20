@@ -9,6 +9,7 @@ import type { GameState } from './types';
 import { deriveSupplyOffers } from './supplyContracts';
 import { STRINGS } from './strings';
 import { deriveIngobiaElection, deriveLoreChapters } from './ingobiaLore';
+import { citizensCountAr } from './countNounAr';
 
 export interface DailyBond {
   sharedProjectAr: string[];
@@ -112,7 +113,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   // never a random crisis manufactured to force a login.
   const emergentAr: string[] = [];
   if (state.hungerFlag || (state.lastMonthStats?.unmetFood ?? 0) > 0) {
-    emergentAr.push(`حدث ناشئ: غذاء غير ملبّى الشهر الماضي ${state.lastMonthStats?.unmetFood ?? 0} مواطنًا — فائض عند\nمالك حقيقي قد ينقذ بعقد`);
+    emergentAr.push(`حدث ناشئ: غذاء غير ملبّى الشهر الماضي ${citizensCountAr(state.lastMonthStats?.unmetFood ?? 0)} — فائض عند\nمالك حقيقي قد ينقذ بعقد`);
   }
   for (const offer of offers.slice(0, 3)) emergentAr.push(`حدث ناشئ: ${offer.reasonAr}`);
   if (!emergentAr.length) {

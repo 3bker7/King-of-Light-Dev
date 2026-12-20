@@ -60,13 +60,13 @@ ok('per-mosque capacity names worshippers',
 ok('total capacity names worshippers',
   text.includes('السعة كلها دلوقتي 24 مصليًا.'), text);
 ok('session counts name citizens',
-  text.includes('اتختار 2 مواطنًا · كمل 1 مواطنًا.'), text);
+  text.includes('اتختار 2 مواطنان · كمل 1 مواطن.'), text);
 ok('here counts name citizens',
-  text.includes('للمسجد ده: 1 مواطنًا · كمل 1 مواطنًا.'), text);
+  text.includes('للمسجد ده: 1 مواطن · كمل 1 مواطن.'), text);
 ok('buffed citizens named',
-  text.includes('عندهم النشاط دلوقتي 1 مواطنًا.'), text);
+  text.includes('عندهم النشاط دلوقتي 1 مواطن.'), text);
 ok('last attendance names citizens',
-  text.includes('كملها 4 مواطنًا.'), text);
+  text.includes('كملها 4 مواطنين.'), text);
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 ok('inspector last attendance names citizens',
   inspector.includes('كملها {lastPrayer.attendance} مواطنًا'),

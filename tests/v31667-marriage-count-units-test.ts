@@ -56,11 +56,11 @@ const pair = marriageFormationView(
 );
 ok('single total names citizens',
   pair.linesAr.some((l) =>
-    /^عزاب بالغون 2 مواطنًا \(1 رجال و1 نساء\)$/.test(l)),
+    /^عزاب بالغون 2 مواطنان \(1 رجال و1 نساء\)$/.test(l)),
   pair.linesAr.join(' | '));
 ok('with possible partner names citizens',
   pair.linesAr.some((l) =>
-    /^لهم شريك ممكن 2 مواطنًا من 1 زوج ممكن\.$/.test(l)),
+    /^لهم شريك ممكن 2 مواطنان من 1 زوج ممكن\.$/.test(l)),
   pair.linesAr.join(' | '));
 
 // Siblings only: without-partner, eligible and relatives counts.
@@ -73,11 +73,11 @@ const siblings = marriageFormationView(
 );
 ok('without partner and eligible name citizens',
   siblings.linesAr.some((l) =>
-    /^بلا شريك ممكن 2 مواطنًا، مؤهلون فرديًا 2 مواطنًا\.$/.test(l)),
+    /^بلا شريك ممكن 2 مواطنان، مؤهلون فرديًا 2 مواطنان\.$/.test(l)),
   siblings.linesAr.join(' | '));
 ok('only-relatives reason names citizens',
   siblings.linesAr.some((l) =>
-    /^2 مواطنًا اللي موجودين من الجنس التاني قرايبهم القريبين$/.test(l)),
+    /^2 مواطنان اللي موجودين من الجنس التاني قرايبهم القريبين$/.test(l)),
   siblings.linesAr.join(' | '));
 
 // Same gender only: missing-opposite reason count.
@@ -87,7 +87,7 @@ const sameGender = marriageFormationView(
 );
 ok('no-opposite reason names citizens',
   sameGender.linesAr.some((l) =>
-    /^2 مواطنًا مفيش أعزب بالغ من الجنس التاني ليهم$/.test(l)),
+    /^2 مواطنان مفيش أعزب بالغ من الجنس التاني ليهم$/.test(l)),
   sameGender.linesAr.join(' | '));
 
 // Neither employed nor CV: responsibility reason count.
@@ -100,13 +100,13 @@ const noWork = marriageFormationView(
 );
 ok('responsibility reason names citizens',
   noWork.linesAr.some((l) =>
-    /^2 مواطنًا شرط الشغل أو السيرة الذاتية غير متوفر$/.test(l)),
+    /^2 مواطنان شرط الشغل أو السيرة الذاتية غير متوفر$/.test(l)),
   noWork.linesAr.join(' | '));
 
 // The fourth reason (other recorded blocker) names citizens too.
 const src = readFileSync('src/game/marriageOffice.ts', 'utf8');
 ok('blocked-other reason names citizens',
-  src.includes('${blockedOther} مواطنًا مانعهم سبب مسجل تاني في قيودهم'));
+  src.includes('${citizensCountAr(blockedOther)} مانعهم سبب مسجل تاني في قيودهم'));
 
 const allLines = [
   ...pair.linesAr, ...siblings.linesAr,

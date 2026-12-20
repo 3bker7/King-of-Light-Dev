@@ -1,0 +1,40 @@
+// V3.1689 — Arabic counted-noun (المعدود) form for a printed
+// count: 1 singular, 2 dual, 3-10 plural, 11-99 accusative
+// singular, 100+ singular again. Compound counts follow their
+// last two digits (103 مواطنين, 111 مواطنًا, 100 مواطن), and
+// zero reads singular («0 مواطن»). Display only.
+export interface CountNounFormsAr {
+  /** 0, 1 and 100+ (e.g. «مواطن», «مرة»). */
+  one: string;
+  /** 2 (e.g. «مواطنان», «مرتان»). */
+  two: string;
+  /** 3-10 (e.g. «مواطنين», «مرات»). */
+  few: string;
+  /** 11-99 (e.g. «مواطنًا», «مرة»). */
+  many: string;
+}
+
+export function countedNounAr(n: number, forms: CountNounFormsAr): string {
+  const count = Math.abs(Math.floor(n));
+  const tail = count % 100;
+  if (count === 2) return forms.two;
+  if (tail >= 3 && tail <= 10) return forms.few;
+  if (tail >= 11 && tail <= 99) return forms.many;
+  return forms.one;
+}
+
+export const CITIZEN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مواطن', two: 'مواطنان', few: 'مواطنين', many: 'مواطنًا',
+};
+
+export const TIMES_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مرة', two: 'مرتان', few: 'مرات', many: 'مرة',
+};
+
+/** «5 مواطنين» / «11 مواطنًا» — count with its citizen noun. */
+export const citizensCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, CITIZEN_COUNT_FORMS_AR)}`;
+
+/** «5 مرات» / «11 مرة» — count with its times noun. */
+export const timesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, TIMES_COUNT_FORMS_AR)}`;

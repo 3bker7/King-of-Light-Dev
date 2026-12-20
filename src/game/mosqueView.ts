@@ -16,6 +16,7 @@ import {
   totalGameMinutes,
 } from './prayer';
 import type { GameState, PrayerKey, SlotIndex } from './types';
+import { citizensCountAr } from './countNounAr';
 
 // ── V3.335 mosque prayer/satisfaction/existence honesty ───────────
 // One view over the same state the mosque panel reads: today's
@@ -182,8 +183,8 @@ export function mosquePrayerSatisfactionExistenceView(
     ...(session
       ? [
           `الصلاة الجارية: ${session.nameAr}.`,
-          `اتختار ${activeSelected} مواطنًا · كمل ${activeCompleted} مواطنًا.`,
-          `للمسجد ده: ${activeSelectedHere} مواطنًا · كمل ${activeCompletedHere} مواطنًا.`,
+          `اتختار ${citizensCountAr(activeSelected)} · كمل ${citizensCountAr(activeCompleted)}.`,
+          `للمسجد ده: ${citizensCountAr(activeSelectedHere)} · كمل ${citizensCountAr(activeCompletedHere)}.`,
         ]
       : ['مفيش صلاة جارية دلوقتي.']),
     'المختار مش معناه حضر.',
@@ -197,12 +198,12 @@ export function mosquePrayerSatisfactionExistenceView(
     `إنتاج الشغل لحد +${Math.round(PRAYER_EFFICIENCY_BONUS * 100)}٪.`,
     'بنسبة العمال أصحاب النشاط.',
     'مش زيادة ثابتة لكل المملكة.',
-    `عندهم النشاط دلوقتي ${buffedCitizens} مواطنًا.`,
+    `عندهم النشاط دلوقتي ${citizensCountAr(buffedCitizens)}.`,
     'الحضور ما بيزودش رضا مباشرة.',
     ...(last
       ? [
           `آخر صلاة: ${PRAYER_NAMES_AR[last.key]}.`,
-          `اليوم ${last.day} · كملها ${last.attendance} مواطنًا.`,
+          `اليوم ${last.day} · كملها ${citizensCountAr(last.attendance)}.`,
           'ده رقم المملكة كلها.',
           'مش حضور المسجد ده لوحده.',
         ]

@@ -28,6 +28,7 @@ import {
 } from './liveBourse';
 import { SHOP_CAPACITY, WAREHOUSE_CAPACITY } from './storageDistribution';
 import type { PriceMap, TradedResourceKey } from './types';
+import { citizensCountAr, timesCountAr } from './countNounAr';
 
 export interface MaterialChain {
   id: string;
@@ -399,17 +400,18 @@ export function deriveMaterialChainPulse(state: GameState): {
   const salesAr: Record<string, string> = {
     clothes: `بيع للمواطنين ${totals.clothesSoldToCitizens} قطعة`,
     leather: `بيع أحذية للمواطنين ${totals.shoesSoldToCitizens} زوجًا`,
-    tools: `صيانة أدوات الشهر الماضي: خُدم ${state.lastMonthStats.toolRepairsServed ?? 0} مرة`,
+    tools: `صيانة أدوات الشهر الماضي: خُدم ${timesCountAr(state.lastMonthStats.toolRepairsServed ?? 0)}`,
     fish: `أسماك الرفوف الشهر الماضي: ${state.lastMonthStats.shelfFoodUnitsSold ?? 0} وحدة`,
     wood: `استهلك النجار ${totals.woodConsumedByCarpenter} خشبًا`,
     stone: 'يُستهلك في البناء من المخزن المركزي',
   };
   const unmetAr: Record<string, string> = {
-    clothes: `بلا لباس صالح ${noOutfit} مواطنًا`,
-    leather: `بلا حذاء صالح ${noShoes} مواطنًا`,
-    tools: `صيانة غير ملباة الشهر الماضي ${(state.lastMonthStats.toolRepairsUnmet ?? 0)
-      + (state.lastMonthStats.toolConsumablesUnmet ?? 0)} مرة`,
-    fish: `غذاء غير ملبّى الشهر الماضي ${state.lastMonthStats.unmetFood} مواطنًا`,
+    clothes: `بلا لباس صالح ${citizensCountAr(noOutfit)}`,
+    leather: `بلا حذاء صالح ${citizensCountAr(noShoes)}`,
+    tools: `صيانة غير ملباة الشهر الماضي ${timesCountAr(
+      (state.lastMonthStats.toolRepairsUnmet ?? 0)
+      + (state.lastMonthStats.toolConsumablesUnmet ?? 0))}`,
+    fish: `غذاء غير ملبّى الشهر الماضي ${citizensCountAr(state.lastMonthStats.unmetFood)}`,
     wood: `مخزون الخشب ${state.warehouse.wood} وحدة`,
     stone: `مخزون الحجر ${state.warehouse.stone} وحدة`,
   };

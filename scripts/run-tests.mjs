@@ -829,6 +829,7 @@ export const CURATED = [
   'tests/v31686-bourse-count-money-units-test.ts',
   'tests/v31687-investment-count-units-test.ts',
   'tests/v31688-partial-crew-count-units-test.ts',
+  'tests/v31689-counted-noun-plural-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

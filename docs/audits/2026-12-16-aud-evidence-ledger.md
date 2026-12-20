@@ -8402,3 +8402,18 @@ simulation sound (77,841 ticks, gold 1306, population 13).
 Build green boot stamp V3.1688; manifest 426 files,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1689 counted-noun plural form (2026-12-20)
+Arabic counted noun printed in the 11-99 accusative singular
+for every count («5 مواطنًا», «7 مرة») in materialChains,
+dailyBond, marriageOffice and mosqueView. New countNounAr
+helper prints 1 singular, 2 dual, 3-10 plural («5 مواطنين»,
+«7 مرات»), 11-99 accusative, 100+ singular; every line under
+12 words. Display only, no frozen-economy number changed.
+Guard v31689 20 FAIL before (4 pass), green after incl. 60
+ticks; v31661, v31667, v31671 pins updated to the correct
+forms, v31686, v31687, honest-text green. One-minute
+simulation sound (54,599 ticks, gold 1732, population 16).
+Build green boot stamp V3.1689; manifest 427 files digest
+907bcd29, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

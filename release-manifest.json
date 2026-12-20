@@ -1,6 +1,6 @@
 {
- "version": "V3.1688",
- "digest": "e1ee3ec2b06ee77fe87414e9011d4ef8bbc821d025dcc7d027b01cd4adee91cd",
+ "version": "V3.1689",
+ "digest": "907bcd29892f0deb79d69bccebb2027d17117d0e79f8a7ae0799d040db7cb4f6",
  "files": [
   {
    "path": "index.html",
@@ -843,8 +843,12 @@
    "sha256": "3d97ce59b4880ff43241be7d4427c73f227ed53fd433700f94e22ae45a75b05e"
   },
   {
+   "path": "src/game/countNounAr.ts",
+   "sha256": "f7d1c5747b531b3fff69e624f7fc1cb7b1671a00b84c3d5d04ae37a24f905f87"
+  },
+  {
    "path": "src/game/dailyBond.ts",
-   "sha256": "bb6bbf0fade8464419dc09999a05b4b4782d14bf4b020ef0508bba2e851e3f4f"
+   "sha256": "3311425d853160c3ecdedaf1a1d9a279e33625c59f03be7c91ddf68f71576213"
   },
   {
    "path": "src/game/dailyMatching.ts",
@@ -1108,11 +1112,11 @@
   },
   {
    "path": "src/game/marriageOffice.ts",
-   "sha256": "cd426b9a2203d67196d2a89b0278a706a33e1570900042723bee6d89e6c4e4d1"
+   "sha256": "0799964b57de903f09555313f193564b696ca29cf1b6e5b14bb6172e0c87794a"
   },
   {
    "path": "src/game/materialChains.ts",
-   "sha256": "f2df3dfb12ca2d6883449cb7091f774bb06d50caeff83c6104c59c6df61965e2"
+   "sha256": "63692e9b5e01958b0b6cdfd513575339d95b1fa3fa72df3b9e9b094c1f0c7bc6"
   },
   {
    "path": "src/game/materialRequests.ts",
@@ -1156,7 +1160,7 @@
   },
   {
    "path": "src/game/mosqueView.ts",
-   "sha256": "4ce7613fbd3965d11a79ce9576cda958e8e0308a88ab8b8af48f314452be153a"
+   "sha256": "5c21a250e7de7126e3145c59b898da7d5982d6abd19c4372d8c57312e3cbd5a7"
   },
   {
    "path": "src/game/moveLog/classifier.ts",
@@ -1460,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8544060a797949e025252f585304dc1c298dcf0cf5f97123b35118c1dbee02a4"
+   "sha256": "997382744699c38638fabe796543abe08fabd17f04a1acd38ecfb8b6061f8cf6"
   },
   {
    "path": "src/game/visas.ts",

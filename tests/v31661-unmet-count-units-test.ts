@@ -40,11 +40,11 @@ const state = {
 const pulse = deriveMaterialChainPulse(state);
 const byId = Object.fromEntries(pulse.chains.map((c) => [c.id, c]));
 ok('fish unmet names citizens',
-  byId.fish.unmetAr.includes('الشهر الماضي 5 مواطنًا'), byId.fish.unmetAr);
+  byId.fish.unmetAr.includes('الشهر الماضي 5 مواطنين'), byId.fish.unmetAr);
 ok('tools served names times',
-  byId.tools.salesAr.includes('خُدم 7 مرة'), byId.tools.salesAr);
+  byId.tools.salesAr.includes('خُدم 7 مرات'), byId.tools.salesAr);
 ok('tools unmet names times',
-  byId.tools.unmetAr.includes('الشهر الماضي 7 مرة'), byId.tools.unmetAr);
+  byId.tools.unmetAr.includes('الشهر الماضي 7 مرات'), byId.tools.unmetAr);
 ok('wood stock names units',
   byId.wood.unmetAr.includes('مخزون الخشب 33 وحدة'), byId.wood.unmetAr);
 ok('stone stock names units',
@@ -61,7 +61,7 @@ ok('pulse lines under 12 words',
 // Daily-bond emergent hunger line names citizens.
 const emergent = deriveDailyBond(state).emergentAr.join('\n');
 ok('daily bond unmet names citizens',
-  emergent.includes('الشهر الماضي 5 مواطنًا'), emergent);
+  emergent.includes('الشهر الماضي 5 مواطنين'), emergent);
 ok('daily bond lines under 12 words',
   emergent.split('\n').every((s) => words(s) < 12), emergent);
 
