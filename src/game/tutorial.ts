@@ -258,6 +258,16 @@ export function tutorialSkipChapter(index: number) {
     : { next, pause: true };
 }
 
+/** V3.1437: «تخطي الكل» silences automatic steps — progress at
+ *  the end by skipping means no just-in-time step pops on first
+ *  opening a place (guide replay stays manual). Finishing
+ *  normally, or skipping one chapter, keeps place lessons. */
+export function tutorialAutoStepsOff(
+  progress: TutorialProgress | null): boolean {
+  return !!progress?.skipped &&
+    progress.index >= TUTORIAL_MAIN_STEPS.length;
+}
+
 /** V3.1429: full restart replays the main sequence only — places
  *  already taught just-in-time stay seen and never repeat. */
 export function restartTutorialProgress(

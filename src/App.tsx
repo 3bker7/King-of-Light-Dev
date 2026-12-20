@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -1149,6 +1149,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     openedFlags]);
   useEffect(() => {
     if (!entered || tutorialOpen || jitStepId || replayStepId) return;
+    // V3.1437: «تخطي الكل» means no automatic step pops here.
+    if (tutorialAutoStepsOff(loadTutorialProgress())) return;
     const trigger = bourseModalOpen ? 'bourse'
       : marketOverlayOpen ? 'market'
       : visitingKingdom ? 'visit'

@@ -4973,3 +4973,15 @@ incl. 60 ticks; v31435/v31434/v31433/v31418/v31417/honest-text/
 advisor-daily green; build green boot stamp V3.1436; manifest
 426 files digest 0d73ec26, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1437 tutorial skip-all silence: «تخطي الكل» confirmed by the
+expert still popped a just-in-time step on first opening the
+bourse/market/etc — the JIT effect never checked skipped
+progress. tutorialAutoStepsOff (end by skipping) now gates it;
+finishing normally or skipping one chapter keeps place lessons,
+guide replay stays manual. Guard v31437 12 FAIL before (10
+defect + version/list), 15/15 after incl. 60 ticks;
+v31436/v31435/v31434/v31433/honest-text/advisor-daily green
+(14/14 files); build green boot stamp V3.1437; manifest 426
+files digest 70159feb, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
