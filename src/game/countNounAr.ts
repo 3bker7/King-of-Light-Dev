@@ -219,6 +219,22 @@ export const YEAR_COUNT_FORMS_AR: CountNounFormsAr = {
 export const yearsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, YEAR_COUNT_FORMS_AR)}`;
 
+export const CHILD_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'طفل', two: 'طفلان', few: 'أطفال', many: 'طفلًا',
+};
+
+/** «3 أطفال» / «11 طفلًا» — count with its child noun. */
+export const childrenCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, CHILD_COUNT_FORMS_AR)}`;
+
+export const NEWCOMER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قادم', two: 'قادمان', few: 'قادمين', many: 'قادمًا',
+};
+
+/** «3 قادمين» / «11 قادمًا» — count with its newcomer noun. */
+export const newcomersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, NEWCOMER_COUNT_FORMS_AR)}`;
+
 export const DECISION_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'قرار', two: 'قراران', few: 'قرارات', many: 'قرارًا',
 };

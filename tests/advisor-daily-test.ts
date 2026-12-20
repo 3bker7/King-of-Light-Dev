@@ -337,7 +337,7 @@ function isolateWorkplaces(
   check('bakery completion appears by name', b.events.some((l) => l.textAr.includes('مخبز')), eventsText);
   check('farm completion appears by name', b.events.some((l) => l.textAr.includes('مزرعة')), eventsText);
   check('birth appears with its real count', b.events.some((l) => l.textAr.includes('وُلد طفل جديد')), eventsText);
-  check('arrivals appear with their real count (2)', b.events.some((l) => l.textAr.includes('وصل 2 قادمين')), eventsText);
+  check('arrivals appear with their real count (2)', b.events.some((l) => l.textAr.includes('وصل 2 قادمان')), eventsText);
   check('emigration appears with its real count (1)', b.events.some((l) => l.textAr.includes('غادر مواطن واحد')), eventsText);
   check('joined village appears by its real name', b.events.some((l) => l.textAr.includes('واحة النخيل')), eventsText);
   check('daily wages appear with real gold + workers', b.events.some((l) => l.textAr.includes('48') && l.textAr.includes('4')), eventsText);

@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { buildingsCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, plotsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, workersCountAr } from './countNounAr';
+import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, plotsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -3796,7 +3796,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     events.push({
       severity: 'positive',
       textAr:
-        input.births === 1 ? 'وُلد طفل جديد في المملكة' : `وُلد ${input.births} أطفال جدد في المملكة`,
+        input.births === 1 ? 'وُلد طفل جديد في المملكة' : `وُلد ${childrenCountAr(input.births)} في المملكة`,
       action: { type: 'none' },
     });
   }
@@ -3806,7 +3806,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr:
         input.arrivals === 1
           ? 'وصل قادم جديد وانضم إلى المملكة'
-          : `وصل ${input.arrivals} قادمين جدد وانضموا إلى المملكة`,
+          : `وصل ${newcomersCountAr(input.arrivals)} إلى المملكة`,
       action: { type: 'none' },
     });
   }
@@ -3816,7 +3816,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr:
         input.emigrated === 1
           ? 'غادر مواطن واحد المملكة'
-          : `غادر ${input.emigrated} مواطنين المملكة`,
+          : `غادر ${citizensCountAr(input.emigrated)} المملكة`,
       action: { type: 'open_kingdom' },
     });
   }
@@ -3839,7 +3839,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr:
         unpaid > 0
           ? `رواتب اليوم ${formatGoldAmountAr(input.wagePaidGold)}؛ متأخر ${formatGoldAmountAr(unpaid)}.`
-          : `رواتب اليوم: دُفع ${formatGoldAmountAr(input.wagePaidGold)} لـ${input.wageWorkers} عاملاً`,
+          : `رواتب اليوم: دُفع ${formatGoldAmountAr(input.wagePaidGold)} لـ${workersCountAr(input.wageWorkers)}`,
       // V3.1384: unpaid wages are the arrears the bank line
       // opens for (V3.1379) — never a high line buttonless.
       action: unpaid > 0 ? { type: 'open_bank' } : { type: 'none' },
@@ -3847,7 +3847,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   } else if (input.monthPayrollWorkers > 0) {
     events.push({
       severity: 'info',
-      textAr: `رواتب الشهر: دُفع ${formatGoldAmountAr(input.monthPayrollPaid)} لـ${input.monthPayrollWorkers} عاملاً`,
+      textAr: `رواتب الشهر: دُفع ${formatGoldAmountAr(input.monthPayrollPaid)} لـ${workersCountAr(input.monthPayrollWorkers)}`,
       action: { type: 'none' },
     });
   }

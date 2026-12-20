@@ -8597,3 +8597,17 @@ simulation sound (90,445 ticks, gold 1290, population 13).
 Build green boot stamp V3.1700; manifest 427 files digest
 1fc67d74, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1701 advisor daily counted-noun form (2026-12-20)
+Advisor daily events printed one fixed counted form for
+every count («وُلد 11 أطفال», «وصل 11 قادمين»,
+«غادر 11 مواطنين», «لـ3 عاملاً»); now via countedNounAr
+with new child/newcomer forms («11 طفلًا», «11 قادمًا»,
+«11 مواطنًا», «2 مواطنان», «3 عمال»). Guard v31701:
+8 defect fails before (excl. version/list), 17/17 green
+after incl. 60 ticks, behavioural via computeDailyBriefing;
+advisor-daily pin updated (83/83), v31700 and honest-text
+green. One-minute simulation sound (102,732 ticks, gold
+1278, population 13). Build green boot stamp V3.1701;
+manifest 427 files digest f269f796, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
