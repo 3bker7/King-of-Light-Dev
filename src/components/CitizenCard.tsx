@@ -22,7 +22,7 @@ import { formatConversationBook } from '../game/conversations';
 import { latestDecisionEvidence } from '../game/decisionEvidence';
 import { formatRelationshipCircle } from '../game/personality';
 import { formatCitizenCardSkills } from '../game/skills';
-import { getInheritanceReceivedBy } from '../game/inheritance';
+import { formatSilverAmountAr, getInheritanceReceivedBy } from '../game/inheritance';
 import { citizenFoodNeedVarietyEffectView, citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
 import { citizenWageAmbitionView } from '../game/payroll';
 import { citizenOriginView } from '../game/citizenOrigin';
@@ -266,15 +266,21 @@ export function CitizenCard({
     registryCitizen && state
       ? {
           received: getInheritanceReceivedBy(state.estates, registryCitizen.id),
-          trust: Math.max(
+          // V3.1494: the trust is exact silver; the legacy gold
+          // mirror alone hid its silver remainder (and a trust
+          // under one gold entirely).
+          trustSilver: Math.max(
             0,
-            Math.floor(state.inheritanceTrusts[registryCitizen.id] ?? 0)
+            Math.trunc(
+              state.inheritanceTrustsSilver?.[registryCitizen.id]
+              ?? Math.floor(state.inheritanceTrusts[registryCitizen.id] ?? 0) * 100
+            )
           ),
         }
       : null;
   const showInheritance =
     inheritanceView !== null &&
-    (inheritanceView.received.length > 0 || inheritanceView.trust > 0);
+    (inheritanceView.received.length > 0 || inheritanceView.trustSilver > 0);
 
   // V5 Prompt 12 (E7): the health section — the derived health view
   // (health.ts) with its deciding factors, his illness and its
@@ -993,9 +999,11 @@ export function CitizenCard({
                   className="text-xs leading-snug text-[#6F5C43]"
                 >
                   <span className="block">ورث عن {r.fromName} ({r.relationAr}):</span>
-                  {r.gold > 0 && (
+                  {r.silver > 0 && (
                     <span className="block">
-                      {r.inTrust ? `${r.gold} ذهب أمانة لدى القصر` : `${r.gold} ذهب`}
+                      {r.inTrust
+                        ? `${formatSilverAmountAr(r.silver)} أمانة لدى القصر`
+                        : formatSilverAmountAr(r.silver)}
                     </span>
                   )}
                   {r.cubeIds.length > 0 && (
@@ -1006,10 +1014,10 @@ export function CitizenCard({
                   )}
                 </div>
               ))}
-              {inheritanceView.trust > 0 && (
+              {inheritanceView.trustSilver > 0 && (
                 <div className="text-xs leading-snug text-[#8A6414]">
                   <span className="block">أمانة ميراث محفوظة لدى قصر الشعب.</span>
-                  <span className="block">حتى الرشد: {inheritanceView.trust} ذهب.</span>
+                  <span className="block">حتى الرشد: {formatSilverAmountAr(inheritanceView.trustSilver)}.</span>
                   <span className="block">لا تُنفق قبل بلوغه 18.</span>
                 </div>
               )}

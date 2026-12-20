@@ -36,7 +36,7 @@ for (const l of lines) {
     `own block line: ${l}`);
 }
 // Amount and each received asset are their own block lines.
-check(src.includes('<span className="block">حتى الرشد: {inheritanceView.trust} ذهب.</span>'),
+check(src.includes('<span className="block">حتى الرشد: {formatSilverAmountAr(inheritanceView.trustSilver)}.</span>'),
   'trust amount own block line');
 check(src.includes('<span className="block">ورث عن {r.fromName} ({r.relationAr}):</span>'),
   'received heading own block line');

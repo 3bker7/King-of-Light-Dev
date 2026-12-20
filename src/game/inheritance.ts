@@ -742,6 +742,8 @@ export interface InheritanceReceived {
   fromName: string;
   relationAr: string;
   gold: number;
+  /** Exact silver of the share (gold is its whole-gold part). */
+  silver: number;
   inTrust: boolean;
   cubeIds: number[];
   outfitCount: number;
@@ -762,6 +764,9 @@ export function getInheritanceReceivedBy(
         fromName: e.name,
         relationAr: s.relationAr,
         gold: s.gold,
+        silver: typeof s.silver === 'number' && Number.isFinite(s.silver)
+          ? Math.max(0, Math.trunc(s.silver))
+          : Math.max(0, Math.trunc(s.gold)) * SILVER_PER_GOLD,
         inTrust: s.inTrust,
         cubeIds: [...s.cubeIds],
         outfitCount: s.outfitCount,

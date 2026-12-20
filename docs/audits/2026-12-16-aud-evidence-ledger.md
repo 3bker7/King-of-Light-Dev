@@ -5735,3 +5735,19 @@ after incl. 60 ticks; v31492/v3332/honest-text/advisor-daily
 green; build green boot stamp V3.1493; manifest 426 files,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1494 inheritance-card silver denomination: an inheritance
+share is exact silver (1125 silver = 11 gold and 25 silver) and
+the estate register names it so, but the citizen card read only
+the whole-gold part — the 25 silver vanished and a share under
+one gold showed no money at all; the held trust read the legacy
+gold mirror only, same hole. Received shares now carry exact
+silver and the card names gold and silver for share and trust;
+v3848 pin updated; no logic/number change. Guard v31494 4
+defect FAIL before (plus version/list), green after incl. 60
+ticks; v31493/honest-text/advisor-daily green (11/11 files),
+v3848/v3823 green; inheritance-test and v3819 failures
+identical on V3.1493 base; build green boot stamp V3.1494;
+manifest 426 files digest e6e4c601, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
