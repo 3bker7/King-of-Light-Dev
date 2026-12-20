@@ -7748,3 +7748,18 @@ honest-text, advisor-daily green (11/11 files); v3322
 sound (90,198 ticks, gold 1578, population 16). Build green
 boot stamp V3.1647; manifest 426 files, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1648 bare amounts named (2026-12-20)
+Bare amounts beside named twins: building-card wage per
+worker («3 عمال × 5 = 15 ذهب» — the 5 is gold too), King's
+Coin price bounds/anchor («بين 8 و12 ذهب حوالين 10»), bank
+loan minimum («من 100 لـ1430 ذهب») and trust deltas under a
+«ثقة …٪» line («يرفع الثقة 10», «الثقة تنقص 40 مرة»). All now
+name their unit (ذهب / ٪), under 12 words; display only, no
+frozen-economy number changed. Guard v31648 4 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31647, honest-text, advisor-daily green (11/11 files).
+One-minute simulation sound (93,992 ticks, gold 1574,
+population 16). Build green boot stamp V3.1648; manifest
+426 files digest 8f0c4195, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

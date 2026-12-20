@@ -135,7 +135,7 @@ export function BuildingInfoCard({
               العمال:{' '}
               {info.workers === 0
                 ? 'بدون عمال — لا أجور شهرية'
-                : `${info.workers} ${info.workers === 1 ? 'عامل' : info.workers === 2 ? 'عاملان' : 'عمال'} × ${info.wagePerWorker} = ${info.monthlyWage} ذهب شهريًا`}
+                : `${info.workers} ${info.workers === 1 ? 'عامل' : info.workers === 2 ? 'عاملان' : 'عمال'} × ${info.wagePerWorker} ذهب = ${info.monthlyWage} ذهب شهريًا`}
             </p>
           </section>
 

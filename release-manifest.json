@@ -1,6 +1,6 @@
 {
- "version": "V3.1647",
- "digest": "6a0f450665eb7b177cecd18b8ccc682f9bb28f79798b9a91453d34df77db6296",
+ "version": "V3.1648",
+ "digest": "8f0c4195253a443f3e5893fcc8ea82db176d75fa99fe462b0237be94864b82a6",
  "files": [
   {
    "path": "index.html",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "e56ebaf9f09137c11f06024758c23d5c2f29cb0ea50b8bea098673fe6983cf2e"
+   "sha256": "e5d62e6370b2ef126ab29a19c92c53e78db578ddac1d2b045dbbeec22930c87c"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -748,7 +748,7 @@
   },
   {
    "path": "src/game/bankView.ts",
-   "sha256": "9848401c059ecab29b7a69fa807fd9fe7223f9906e17f21f86cae236b64f7441"
+   "sha256": "7b6f0f8d98d538c5b37e115ab656bbf22922ecdf899a854a4e7fda8e8a2bcdb9"
   },
   {
    "path": "src/game/bourseView.ts",
@@ -1020,7 +1020,7 @@
   },
   {
    "path": "src/game/kingsCoin.ts",
-   "sha256": "746d42feb3444e28de7af9862079a78db2661978b0f8eed6542d023afb61b9ae"
+   "sha256": "ee54c390316a9614ce7b3991abb16e4da8cea0c9de7db9f4afca3e1fe8d1e484"
   },
   {
    "path": "src/game/laborOffice.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b18a419400f1a1ad6e0b7b27679b8b7ff1fc372f65d6ef996e38acdc085eb703"
+   "sha256": "9806f4cc5e7ef82a8c4048200a103d700a75ee79be25e99ea02c7f9d7f3dbed2"
   },
   {
    "path": "src/game/visas.ts",
