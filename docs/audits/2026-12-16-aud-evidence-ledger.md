@@ -5624,3 +5624,15 @@ error faces now render the breaks; no new text. Guard v31484
 boot stamp V3.1484; manifest 426 files digest b3ade7bc,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1485 origin lines: the unknown-origin explanation on the
+citizen card carries a real line break (each side under 12
+words, collapsed 13), but the card rendered origin lines in a
+plain div and collapsed the break into one 13-word block.
+Origin lines now render their breaks; no new text, unknown
+origin still «من الإمبراطورية», never invented. Guard v31485
+1 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31484/honest-text/advisor-daily green (11/11
+files); build green boot stamp V3.1485; manifest 426 files
+digest 0151f65e, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

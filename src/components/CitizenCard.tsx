@@ -698,7 +698,7 @@ export function CitizenCard({
             <span>{originView.titleAr}</span>
           </div>
           {originView.linesAr.map((line) => (
-            <div key={line} className="leading-snug">
+            <div key={line} className="leading-snug whitespace-pre-line">
               {line}
             </div>
           ))}
