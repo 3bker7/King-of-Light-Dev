@@ -541,9 +541,12 @@ function arrearsWithIstisna(
   istisna: ConstructionIstisna | undefined,
   arrearsSilverRemainder = 0
 ): number {
-  // V3.1511: exact wage-arrears pool — whole gold plus 0..99 silver.
+  // V3.1511: exact wage-arrears pool — whole gold plus silver.
+  // V3.1536: arrears silver settles in half steps to 99.5 — keep
+  // the half here too, or live satisfaction deducts less than
+  // the satisfaction face for the same pool.
   const silver = Math.min(
-    99, Math.max(0, Math.floor(arrearsSilverRemainder) || 0));
+    99.5, Math.max(0, Math.round(arrearsSilverRemainder * 2) / 2 || 0));
   return Math.max(0, Math.floor(arrears) || 0) + silver / 100 +
     istisnaOverdue(istisna);
 }

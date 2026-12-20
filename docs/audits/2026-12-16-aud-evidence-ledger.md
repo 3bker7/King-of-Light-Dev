@@ -6235,3 +6235,16 @@ honest-text/advisor-daily green (12/12 files); build green boot
 stamp V3.1535; manifest 426 files digest 6b5b27dd, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1536 live arrears half silver: arrears silver settles in
+half steps to 99.5 and the satisfaction face reads the exact
+pool, but the live satisfaction helper floored it at 99,
+deducting less than the face for the same pool (56.5 silver,
+one citizen: 4 instead of 5). Live path keeps the half,
+forged clamped at 99.5. Guard v31536 1 defect FAIL before
+(plus version/list), green after incl. 60 ticks; v31535/
+v31531/honest-text/advisor-daily green (12/13 files; v31511
+hud pin failure identical to V3.1535 base); build green boot
+stamp V3.1536; manifest 426 files digest c1c5e32f, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
