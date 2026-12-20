@@ -232,7 +232,7 @@ import {
   restoreGoldenSave,
   type GoldenSaveMeta,
 } from './game/goldenSave';
-import { formatSilverAr, purseValueSilver } from './game/silver';
+import { formatSilverAr, purseValueSilver, treasuryExactGold } from './game/silver';
 import { buildSaveTransfer, parseSaveTransfer } from './game/saveTransfer';
 import { STRINGS } from './game/strings';
 import {
@@ -4987,7 +4987,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             intercept crown/search presses at any width. */}
         <div className="order-2 lg:order-1 flex shrink-0 relative z-[60]">
           <BuildDock
-            gold={state.gold + (state.treasurySilver ?? 0) / 100}
+            gold={treasuryExactGold(state.gold, state.treasurySilver)}
             level={mainObjectiveLevel}
             warehouse={state.warehouse}
             prices={state.prices}

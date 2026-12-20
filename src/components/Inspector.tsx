@@ -3254,7 +3254,7 @@ export function Inspector({
                     level={mainObjectiveLevelFromState(state)}
                     isDeveloper={isDeveloper}
                     warehouse={state.warehouse}
-                    gold={state.gold + (state.treasurySilver ?? 0) / 100}
+                    gold={treasuryExactGold(state.gold, state.treasurySilver)}
                     prices={state.prices}
                     cubes={state.cubes}
                     citizens={state.citizens}
@@ -3385,7 +3385,7 @@ export function Inspector({
                         level={mainObjectiveLevelFromState(state)}
                         isDeveloper={isDeveloper}
                         warehouse={state.warehouse}
-                        gold={state.gold + (state.treasurySilver ?? 0) / 100}
+                        gold={treasuryExactGold(state.gold, state.treasurySilver)}
                         prices={state.prices}
                         cubes={state.cubes}
                         citizens={state.citizens}

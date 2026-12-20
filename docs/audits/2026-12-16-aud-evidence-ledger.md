@@ -7474,3 +7474,14 @@ only, no gate or frozen-economy number changed. Guard v31628
 simulation sound (92,700 ticks, gold 1573, population 16).
 Build green boot stamp V3.1628; manifest 426 files, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1629 build/material treasury exact (2026-12-20)
+Build dock and material cards read raw treasury silver via
+gold + treasurySilver/100: forged 9000 silver invented 90 gold
+of buying power, NaN poisoned both faces, negative subtracted
+gold. Callers now share treasuryExactGold (half-silver steps,
+forged clamped 99.5, NaN/negative zero) under 12 words;
+display/gate only, no frozen-economy number changed. Guard
+v31629 3 defect FAIL before (plus version/list), green after
+incl. 60 ticks. Manifest 426 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
