@@ -36,7 +36,7 @@ import {
   maxAdditionalUnits, remainingCapacity, signedCapacityAr, storageUsage,
   type OwnerSeat, type StockMap, type StorageFacility, type StorageGood,
 } from './storageDistribution';
-import { unitsCountAr } from './countNounAr';
+import { shopsCountAr, unitsCountAr } from './countNounAr';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
@@ -549,7 +549,7 @@ export function warehouseHouseView(args: {
       : 'جوه السعة: الدخول والخروج بحد الوزن والحجم معًا.',
     ownerShopKeys: ownerShops.map((s) => s.key),
     ownerShopsAr: ownerShops.length > 0
-      ? `يخدم محلات صاحبه بس (${ownerShops.length} محل).`
+      ? `يخدم محلات صاحبه بس (${shopsCountAr(ownerShops.length)}).`
       : 'مفيش محلات لنفس الصاحب لسه، ومش بيخدم محل غيره.',
     // V3.868: prefix own line — glued to the denial reason the
     // first visual line reached 17 words (احمد law 2026-12-17).

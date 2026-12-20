@@ -1069,3 +1069,19 @@ export const monthsOrFractionCountAr = (n: number): string =>
 /** «من 3 أشهر» / «من شهرين» — month count after من. */
 export const sinceMonthsOrFractionCountAr = (n: number): string =>
   Number.isInteger(n) ? sinceMonthsCountAr(n) : `${n} شهر`;
+
+export const SHOP_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'محل', two: 'محلان', few: 'محلات', many: 'محلًا',
+};
+
+/** «2 محلان» / «3 محلات» / «11 محلًا» — linked shop count. */
+export const shopsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SHOP_COUNT_FORMS_AR)}`;
+
+export const WAREHOUSE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مخزن', two: 'مخزنان', few: 'مخازن', many: 'مخزنًا',
+};
+
+/** «2 مخزنان» / «3 مخازن» / «11 مخزنًا» — linked warehouse count. */
+export const warehousesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WAREHOUSE_COUNT_FORMS_AR)}`;

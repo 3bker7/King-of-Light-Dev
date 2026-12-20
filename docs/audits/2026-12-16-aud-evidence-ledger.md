@@ -9667,3 +9667,16 @@ advisor-daily green (13/13 files). One-minute simulation sound
 (92,700 ticks, gold 1574, population 16). Build green boot
 stamp V3.1779; manifest 427 files digest 3b244570, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1780 shop/warehouse counted noun: warehouse faces printed
+a fixed singular for every linked count («(2 محل)», «(3 محل)»,
+«(2 مخزن)»); now shopsCountAr/warehousesCountAr («2 محلان»,
+«3 محلات», «11 محلًا», «2 مخزنان») in the warehouse house
+face and the warehouse/shop network line. Guard v31780
+fail-before (6 defect fails + version/list) then green incl.
+60 ticks; v31779, v31731, honest-text, advisor-daily green;
+v3783/v3868 exact-version pins stale on the V3.1779 base too.
+One-minute simulation sound (96,423 ticks, gold 1569,
+population 16). Build green boot stamp V3.1780; manifest
+427 files digest 890f457e, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
