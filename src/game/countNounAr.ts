@@ -358,6 +358,31 @@ export const ESTATE_COUNT_FORMS_AR: CountNounFormsAr = {
 export const estatesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, ESTATE_COUNT_FORMS_AR)}`;
 
+export const OTHER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'آخر', two: 'آخران', few: 'آخرون', many: 'آخر',
+};
+
+/** «3 آخرون» / «2 آخران» — remaining-others count. */
+export const othersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OTHER_COUNT_FORMS_AR)}`;
+
+export const LAND_PROJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أرض/مشروع', two: 'أرضان/مشروعان',
+  few: 'أراضٍ/مشاريع', many: 'أرضًا/مشروعًا',
+};
+
+/** «3 أراضٍ/مشاريع» — managed land/project count. */
+export const landsProjectsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LAND_PROJECT_COUNT_FORMS_AR)}`;
+
+export const OUTFIT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'زي', two: 'زيان', few: 'أزياء', many: 'زيًا',
+};
+
+/** «3 أزياء» / «11 زيًا» — outfit count. */
+export const outfitsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OUTFIT_COUNT_FORMS_AR)}`;
+
 export const NEW_GRAVE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'قبر جديد', two: 'قبران جديدان',
   few: 'قبور جديدة', many: 'قبرًا جديدًا',

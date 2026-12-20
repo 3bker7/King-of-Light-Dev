@@ -73,8 +73,8 @@ check('trust amount is its own line',
 check('faraid fraction is its own line',
   lines.includes('النصيب الشرعي 1/4 من التركة'), joined);
 check('managed plots are their own line',
-  lines.includes('يدير 2 أرض/مشروع كوكيل للورثة'), joined);
-check('outfits are their own line', lines.includes('3 زي'), joined);
+  lines.includes('يدير 2 أرضان/مشروعان كوكيل للورثة'), joined);
+check('outfits are their own line', lines.includes('3 أزياء'), joined);
 check('second heir facts stay separate',
   lines.includes('الزوجة نور الخباز:') &&
   lines.includes('2 ذهب و50 فضة') &&

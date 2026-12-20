@@ -76,7 +76,10 @@
 // ============================================================================
 
 import { MAX_GRAVE_VISITS } from './constants';
-import { deceasedCountAr, timesCountAr } from './countNounAr';
+import {
+  deceasedCountAr, estatesCountAr, landsProjectsCountAr,
+  othersCountAr, outfitsCountAr, timesCountAr,
+} from './countNounAr';
 import { cleanAmount } from './cleanAmounts';
 import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, sumCitizenWealth } from './citizens';
 import { computeCitizenMood } from './decisions';
@@ -2032,10 +2035,10 @@ export function settledEstatesFaxLinesAr(
   const total = Math.max(0, Math.trunc(totalCount));
   const extra = Math.max(0, total - shown.length);
   return [
-    `سُوّيت ${total} تركة هذا الشهر:`,
+    `سُوّيت ${estatesCountAr(total)} هذا الشهر:`,
     'المتوفون:',
     ...(shown.length > 0 ? shown : ['الأسماء غير مسجلة']),
-    ...(shown.length > 0 && extra > 0 ? [`و${extra} آخرون`] : []),
+    ...(shown.length > 0 && extra > 0 ? [`و${othersCountAr(extra)}`] : []),
     `للورثة والأمانات: ${formatSilverAmountAr(totalToHeirsSilver ?? totalToHeirs * SILVER_PER_GOLD)}`,
     `لقصر الشعب: ${formatSilverAmountAr(totalToPalaceSilver ?? totalToPalace * SILVER_PER_GOLD)}`,
   ];
@@ -2061,10 +2064,10 @@ export function formatEstateDistributionAr(
       parts.push(`النصيب الشرعي ${s.fractionNum}/${s.fractionDen} من التركة`);
     }
     if (s.cubeIds.length > 0) {
-      parts.push(`يدير ${s.cubeIds.length} أرض/مشروع كوكيل للورثة`);
+      parts.push(`يدير ${landsProjectsCountAr(s.cubeIds.length)} كوكيل للورثة`);
     }
     if (s.outfitCount > 0) {
-      parts.push(`${s.outfitCount} زي`);
+      parts.push(outfitsCountAr(s.outfitCount));
     }
     if (parts.length === 0) continue;
     // V3.819: header plus each share fact on its own visual line —

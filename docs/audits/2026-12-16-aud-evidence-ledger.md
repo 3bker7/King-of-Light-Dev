@@ -9336,3 +9336,18 @@ One-minute simulation sound (88,464 ticks, gold 1337,
 population 17). Build green boot stamp V3.1754; manifest
 427 files digest 2c7f18a0, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1755 inheritance counted nouns: inheritance faces
+printed a fixed counted noun («سُوّيت 3 تركة», «و2
+آخرون», «يدير 3 أرض/مشروع», «3 زي»); now estates/
+others/lands-projects/outfits CountAr («3 تركات»,
+«و2 آخران», «3 أراضٍ/مشاريع», «3 أزياء»). Guard
+v31755 fail-before (16 defect fails + version/list)
+then green incl. 60 ticks; v31754, honest-text,
+advisor-daily, v31520, v3823 green (14/15); v3819
+wording pins updated, its stale version pin identical
+to V3.1754 base. One-minute simulation sound (96,245
+ticks, gold 1325, population 17). Build green boot
+stamp V3.1755; manifest 427 files digest 2a8690f8,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
