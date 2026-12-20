@@ -94,7 +94,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
     textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-opened', practiceHintAr: 'افتح صندوق الماس الأول وشوفه.' },
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
-    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-opened', practiceHintAr: 'افتح مكاتب المملكة الأول وشوفها.' },
+    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'مكاتب المملكة', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-opened', practiceHintAr: 'افتح مكاتب المملكة الأول وشوفها.' },
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
     textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'إشعارات', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-opened', practiceHintAr: 'افتح التنبيهات الأول وشوفها.' },
   { id: 'world-map', chapter: 3, titleAr: 'خريطة العالم',
@@ -155,6 +155,9 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1436: palace-offices glow rings the offices grid itself —
+// its target was the bank panel's label, closed when the palace
+// card opens the step, so the ring never appeared.
 // V3.1435: level-growth was the only rewarded step with no
 // practice — gift by press alone, glow on the goals chip.
 // Practice is pressing the level badge, opening its details.

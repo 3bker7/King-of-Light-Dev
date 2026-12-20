@@ -4961,3 +4961,15 @@ honest-text/advisor-daily green; build green boot stamp
 V3.1435; manifest 426 files digest 8a420d92, candidate
 rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1436 tutorial palace glow: the «مكاتب المملكة» just-in-time
+step rang by the bank panel's label («قصر الشعب وبنك الشعب»),
+closed when the palace card opens the step, so the glow ring
+never appeared on the offices it explains. The offices grid in
+the palace card now carries its own «مكاتب المملكة» label and
+the step rings it; bank step keeps its own target. Guard
+v31436 5 defect FAIL before (plus version/list), 13/13 after
+incl. 60 ticks; v31435/v31434/v31433/v31418/v31417/honest-text/
+advisor-daily green; build green boot stamp V3.1436; manifest
+426 files digest 0d73ec26, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.

@@ -1906,7 +1906,7 @@ export function Inspector({
 
           {/* Element 7.1: دواوين المملكة — compact 4-chip office row */}
           {onOpenOffice && (
-            <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
+            <div aria-label="مكاتب المملكة" className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
               <div className="text-xs font-extrabold text-[#4F3F2B]">
                 دواوين المملكة
               </div>
