@@ -4911,3 +4911,16 @@ after incl. 60 ticks; v31430/v31429/v31418/honest-text/
 advisor-daily green (13/13 files); build green boot stamp
 V3.1431; manifest 426 files, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1432 tutorial skip chapter pause: finishing a chapter
+paused the program (V3.1431) but pressing «تخطي» jumped
+straight into the next chapter in the same sitting — the
+player who wanted less teaching got more at once, against
+Ahmed's «مش كله ورا بعض». tutorialSkipChapter now pauses
+like finishing; progress saves at the next chapter and the
+next entry resumes it; skipping the last chapter finishes.
+Guard v31432 6 defect FAIL before (plus version/list),
+11/11 after incl. 60 ticks; v31431/v31430/v31429/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1432; manifest 426 files, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.

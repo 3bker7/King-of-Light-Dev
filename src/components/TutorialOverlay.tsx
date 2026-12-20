@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
+  tutorialSkipChapter,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -147,9 +148,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const skipChapter = () => {
     if (replay) { onClose(); return; }
     if (jitStepId) { markSeen(step.id); onClose(); return; }
-    const next = TUTORIAL_MAIN_STEPS.findIndex(
-      (s, i) => i > index && s.chapter !== step.chapter);
-    go(next === -1 ? TUTORIAL_MAIN_STEPS.length : next, true);
+    const skip = tutorialSkipChapter(index);
+    go(skip.next, true, skip.pause);
   };
   const restart = () => {
     // Restart replays the current chapter only; full restart

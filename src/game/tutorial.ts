@@ -237,6 +237,18 @@ export function tutorialAdvance(index: number) {
   return { next, pause };
 }
 
+/** V3.1432: skipping a chapter pauses like finishing it —
+ *  progress saves at the next chapter, next entry resumes it;
+ *  skipping the last chapter finishes the program. */
+export function tutorialSkipChapter(index: number) {
+  const chapter = TUTORIAL_MAIN_STEPS[index]?.chapter;
+  const next = TUTORIAL_MAIN_STEPS.findIndex(
+    (s, i) => i > index && s.chapter !== chapter);
+  return next === -1
+    ? { next: TUTORIAL_MAIN_STEPS.length, pause: false }
+    : { next, pause: true };
+}
+
 /** V3.1429: full restart replays the main sequence only — places
  *  already taught just-in-time stay seen and never repeat. */
 export function restartTutorialProgress(
