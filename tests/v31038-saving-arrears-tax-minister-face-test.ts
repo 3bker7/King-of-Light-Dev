@@ -56,7 +56,7 @@ check('bank istisna arrears number declares aggregate',
   !bank.includes('عليك أجور متأخرة ${state.arrears} ذهب'));
 const audit = src('src/game/integrationAudit.ts');
 check('decision chain arrears declares aggregate',
-  audit.includes('ومتأخرات مجمعة ${m.arrearsGold} ذهب') &&
+  audit.includes('ومتأخرات مجمعة ${formatSilverAr(m.arrearsSilver)}') &&
   !audit.includes('ومتأخرات ${m.arrearsGold} ذهب'));
 const identity = src('src/game/kingdomIdentity.ts');
 check('justice stop arrears reason declares aggregate',

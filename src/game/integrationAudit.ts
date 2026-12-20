@@ -19,6 +19,7 @@ import { assessHouseholds, DEFECTION_RISK_SCORE } from './defection';
 import { runMizanDetectors } from './mizanDetectors';
 import { workingCitizenIds } from './workerCounts';
 import { computeTaxMoodDelta } from './taxPolicy';
+import { formatSilverAr } from './silver';
 import type { Citizen, Cube, GameState, TaxPolicy } from './types';
 
 export interface Share {
@@ -45,6 +46,8 @@ export interface KingdomMeasurement {
   /** Unemployed adults / adults (children never inflate it). */
   unemployment: Share;
   arrearsGold: number;
+  /** V3.1506: exact arrears pool in silver (gold*100 + remainder). */
+  arrearsSilver: number;
   treasuryGold: number;
   privateProjects: number;
   pendingInvestmentRequests: number;
@@ -56,7 +59,7 @@ export interface KingdomMeasurement {
 
 export type MeasurementState = Pick<
   GameState,
-  | 'citizens' | 'cubes' | 'totalMonths' | 'gold' | 'arrears'
+  | 'citizens' | 'cubes' | 'totalMonths' | 'gold' | 'arrears' | 'salarySystem'
   | 'landRequests' | 'taxPolicy' | 'satisfaction' | 'reputation'
 > & { investmentContracts?: GameState['investmentContracts'] };
 
@@ -105,6 +108,9 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
       adults.length
     ),
     arrearsGold: Math.max(0, Math.floor(state.arrears || 0)),
+    arrearsSilver:
+      Math.max(0, Math.floor(state.arrears || 0)) * 100 +
+      Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))),
     treasuryGold: Math.max(0, Math.floor(state.gold || 0)),
     privateProjects,
     pendingInvestmentRequests: state.landRequests.length,
@@ -121,7 +127,7 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     `الأغنياء: ${pct(m.rich)} مواطن (سقف المالك ٣٠٪)`,
     `البطالة: ${pct(m.unemployment)} بالغ`,
     `مشاريع خاصة قائمة: ${m.privateProjects} · طلبات استثمار معلقة:\n${m.pendingInvestmentRequests} (تمويل مطلوب ${m.pendingGrantAskGold} ذهب)`,
-    `متأخرات رواتب مجمعة: ${m.arrearsGold} ذهب · أسر في خطر\nانشقاق: ${m.defectionRiskHouseholds} من ${m.households}`,
+    `متأخرات رواتب مجمعة: ${formatSilverAr(m.arrearsSilver)} · أسر في خطر\nانشقاق: ${m.defectionRiskHouseholds} من ${m.households}`,
   ];
   return m;
 }
@@ -139,15 +145,20 @@ export interface ExtractionGate {
 export function extractionGate(
   taxPolicy: TaxPolicy,
   arrearsGold: number,
-  privateProjects: number
+  privateProjects: number,
+  arrearsSilverRemainder = 0
 ): ExtractionGate {
   const extracting = taxPolicy.mode === 'take' && taxPolicy.percent > 0;
-  if (privateProjects <= 0 && (extracting || arrearsGold > 0)) {
+  // V3.1506: silver-only arrears block too — the exact pool decides.
+  const arrearsSilver =
+    Math.max(0, Math.floor(arrearsGold)) * 100 +
+    Math.min(99, Math.max(0, Math.floor(arrearsSilverRemainder)));
+  if (privateProjects <= 0 && (extracting || arrearsSilver > 0)) {
     return {
       blocked: true,
       reasonAr: extracting
         ? `بوابة الاستخلاص مغلقة: اقتطاع ${taxPolicy.percent}٪ من الأجور\nولا مشروع خاص واحد قائم — ابنِ/موّل مشاريع\nأولًا ثم اقتطع من دخل حقيقي.`
-        : `بوابة الاستخلاص مغلقة: متأخرات رواتب مجمعة ${Math.floor(arrearsGold)} ذهب ولا\nمشروع خاص واحد قائم — سدّد وموّل مشاريع\nقبل أي اقتطاع.`,
+        : `بوابة الاستخلاص مغلقة: متأخرات رواتب مجمعة ${formatSilverAr(arrearsSilver)} ولا\nمشروع خاص واحد قائم — سدّد وموّل مشاريع\nقبل أي اقتطاع.`,
     };
   }
   return { blocked: false, reasonAr: 'بوابة الاستخلاص مفتوحة: يوجد قاعدة مشاريع أو لا اقتطاع ولا متأخرات.' };
@@ -181,7 +192,7 @@ export function policyChain(state: MeasurementState): PolicyChain {
     taxMoodDelta,
     defectionRiskHouseholds: m.defectionRiskHouseholds,
     households: m.households,
-    lineAr: `سلسلة القرار: ${decisionAr} ومتأخرات مجمعة ${m.arrearsGold} ذهب ← أثر\nمزاج ${taxMoodDelta} ← سمعة ${Math.round(state.reputation)} تتحرك بالرضا ورأي\nالناس لا بالمستويات ← أسر في خطر انشقاق\n${m.defectionRiskHouseholds} من ${m.households}.`,
+    lineAr: `سلسلة القرار: ${decisionAr}\nومتأخرات مجمعة ${formatSilverAr(m.arrearsSilver)} ← أثر مزاج ${taxMoodDelta}\n← سمعة ${Math.round(state.reputation)} تتحرك بالرضا ورأي الناس\nلا بالمستويات ← أسر في خطر انشقاق\n${m.defectionRiskHouseholds} من ${m.households}.`,
   };
 }
 
@@ -263,7 +274,7 @@ export function observatorySnapshot(state: GameState): {
     activeDetectorsAr: runMizanDetectors(state.mizanSnapshots ?? [])
       .filter((d) => d.active)
       .map((d) => d.detailAr),
-    extraction: extractionGate(state.taxPolicy, state.arrears, measurement.privateProjects),
+    extraction: extractionGate(state.taxPolicy, state.arrears, measurement.privateProjects, state.salarySystem?.unpaidSilver ?? 0),
     policy: policyChain(state),
   };
 }

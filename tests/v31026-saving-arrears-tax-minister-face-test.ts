@@ -68,8 +68,8 @@ check('istisna arrears line declares aggregate',
   !hud.includes('`ومتأخرات استصناع: ${istisnaArrears} ذهب.`'));
 const audit = src('src/game/integrationAudit.ts');
 check('observatory and gate arrears declare aggregate',
-  audit.includes('متأخرات رواتب مجمعة: ${m.arrearsGold} ذهب') &&
-  audit.includes('متأخرات رواتب مجمعة ${Math.floor(arrearsGold)} ذهب') &&
+  audit.includes('متأخرات رواتب مجمعة: ${formatSilverAr(m.arrearsSilver)}') &&
+  audit.includes('متأخرات رواتب مجمعة ${formatSilverAr(arrearsSilver)}') &&
   !audit.includes('`متأخرات رواتب: ${m.arrearsGold}') &&
   !audit.includes('مغلقة: متأخرات رواتب ${Math.floor'));
 const mizan = src('src/game/mizanDetectors.ts');

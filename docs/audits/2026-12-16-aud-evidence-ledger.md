@@ -5894,3 +5894,17 @@ v31504/honest-text/advisor-daily green; v3198 failure identical to
 V3.1504 base; build green boot stamp V3.1505; manifest 426 files
 digest cb67f71e, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1506 observatory arrears silver: advisor observatory read wage
+arrears as whole gold only, so silver-only arrears (99 silver)
+showed «0 ذهب», the extraction gate stayed open claiming no
+arrears, and the policy chain hid the silver (its first line also
+ran 13 words). Measurement, gate and chain now read the exact pool
+(gold + unpaidSilver) and name gold and silver, chain lines
+re-broken under 12 words. Guard v31506 6 defect FAIL before (plus
+version/list), 10/10 after incl. 60 ticks; v31505/honest-text/
+advisor-daily green (11/13 files); v31026/v31038 remaining fails
+identical to V3.1505 base, observatory pins updated to exact-silver
+phrasing; build green boot stamp V3.1506; manifest 426 files
+digest 7758bf61, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
