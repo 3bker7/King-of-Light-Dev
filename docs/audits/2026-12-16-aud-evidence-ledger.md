@@ -5613,3 +5613,14 @@ v31482/honest-text/advisor-daily green (11/11 files); build
 green boot stamp V3.1483; manifest 426 files digest a37ec650,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1484 auth-error lines: playerAuthErrorAr returns real
+multi-line messages (each line under 12 words), but every
+auth-error render site collapsed the breaks into one 12+ word
+block on the player's face. Entry CSS and both shared-world
+error faces now render the breaks; no new text. Guard v31484
+2 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31483/honest-text/advisor-daily green; build green
+boot stamp V3.1484; manifest 426 files digest b3ade7bc,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

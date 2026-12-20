@@ -629,6 +629,7 @@ textarea:focus-visible,
     margin-top: 8px;
     font-size: 13px;
     line-height: 18px;
+    white-space: pre-line;
   }
 
   .entry-state-welcome:has(.entry-redirect-warning) .entry-feature-list,

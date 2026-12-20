@@ -286,7 +286,7 @@ export function SharedWorldOverlay({
               </button>
 
               {authError && (
-                <p className="text-xs font-bold text-[#A83629] bg-[#FBE2DF] border border-[#E5ABA3] rounded-lg px-2.5 py-1.5">
+                <p className="text-xs font-bold text-[#A83629] bg-[#FBE2DF] border border-[#E5ABA3] rounded-lg px-2.5 py-1.5 whitespace-pre-line">
                   {authError}
                 </p>
               )}
@@ -353,7 +353,7 @@ export function SharedWorldOverlay({
               </div>
 
               {authError && (
-                <p className="text-xs font-bold text-[#A83629] bg-[#FBE2DF] border border-[#E5ABA3] rounded-lg px-2.5 py-1.5">
+                <p className="text-xs font-bold text-[#A83629] bg-[#FBE2DF] border border-[#E5ABA3] rounded-lg px-2.5 py-1.5 whitespace-pre-line">
                   {authError}
                 </p>
               )}
