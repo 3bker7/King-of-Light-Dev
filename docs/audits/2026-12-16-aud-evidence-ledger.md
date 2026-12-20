@@ -6507,3 +6507,16 @@ incl. 60 ticks; v31554/v31542/honest-text/advisor-daily green
 (12/12 files); build green boot stamp V3.1555; manifest 426
 files digest d232782b, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1556 supply-contract silver name: contract escrow is quantity x
+unit price in silver and routinely passes one gold, but the offer
+line, accept toast and settle toast named the raw silver count —
+escrow 300 silver read «ضمان 300 فضة», hiding the gold part beside
+the V3.1554/V3.1555 faces naming gold and silver. Offer escrow/cap,
+accept escrow, settle value and partial paid/refund/cap now name
+gold and silver through formatSilverAr; partial toast lines split
+under 12 words. Guard v31556 10 defect FAIL before (plus
+version/list), 20/20 after incl. 60 ticks; v31555/v3829/v31541/
+honest-text/advisor-daily green; build green boot stamp V3.1556;
+manifest 426 files, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.

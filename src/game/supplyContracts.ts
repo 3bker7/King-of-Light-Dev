@@ -13,7 +13,7 @@ import type {
   ChainResourceKey, Citizen, GameState, SupplyContract, SupplyContractKind,
 } from './types';
 import { STRINGS, nameOrFallbackAr } from './strings';
-import { purseValueSilver, roundToCopperStep } from './silver';
+import { formatSilverAr, purseValueSilver, roundToCopperStep } from './silver';
 
 export interface SupplyOffer {
   id: string; kind: SupplyContractKind; counterpartyCitizenId: number;
@@ -97,7 +97,9 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
       id: `${key}:${state.totalMonths}`,
       // V3.829: each fact its own short visual line (احمد law
       // 2026-12-17); joined with the reason it passed 12 words.
-      lineAr: `${o.reasonAr}\n${o.quantity} × ${o.unitPriceSilver} فضة\nضمان ${escrowSilver} فضة\nتعويض مثبت بسقف ${Math.floor(escrowSilver * 0.2)}`,
+      // V3.1556: escrow/cap are silver counts past a gold —
+      // name gold and silver, never the raw count.
+      lineAr: `${o.reasonAr}\n${o.quantity} × ${o.unitPriceSilver} فضة\nضمان ${formatSilverAr(escrowSilver)}\nتعويض مثبت بسقف ${formatSilverAr(Math.floor(escrowSilver * 0.2))}`,
     });
   };
 
@@ -207,7 +209,7 @@ export function acceptSupplyOffer(state: GameState, offerId: string): ContractRe
   };
   return {
     ok: true,
-    toastAr: `وُعد بالعقد وحُجز الضمان ${offer.escrowSilver} فضة — التنفيذ\nثم الدفع، لا دفع قبل التسليم`,
+    toastAr: `وُعد بالعقد وحُجز الضمان ${formatSilverAr(offer.escrowSilver)} — التنفيذ\nثم الدفع، لا دفع قبل التسليم`,
     state: {
       ...state, citizens, ...treasury,
       citizenWealth: citizens.reduce((a, c) => a + Math.floor(c.wealth), 0),
@@ -322,8 +324,8 @@ export function settleSupplyContract(state: GameState, contractId: string): Cont
   return {
     ok: true,
     toastAr: full
-      ? `سُوّي العقد: ${deliveredValue} فضة مقابل تسليم كامل —\nسجل سمعة حقيقي لا نقاط`
-      : `إخلال جزئي: دُفع ${deliveredValue}، رُد ${refund}،\nتعويض خسارة مثبتة بسقف ${contract.compensationCapSilver}`,
+      ? `سُوّي العقد: ${formatSilverAr(deliveredValue)} مقابل تسليم كامل —\nسجل سمعة حقيقي لا نقاط`
+      : `إخلال جزئي: دُفع ${formatSilverAr(deliveredValue)}\nرُد ${formatSilverAr(refund)}\nتعويض خسارة مثبتة بسقف ${formatSilverAr(contract.compensationCapSilver)}`,
     state: {
       ...state, citizens, ...treasury,
       citizenWealth: citizens.reduce((a, c) => a + Math.floor(c.wealth), 0),
