@@ -6132,3 +6132,13 @@ half, forged clamped at 99.5. Guard v31525 5 defect FAIL before
 (plus version/list), green after incl. 60 ticks; v31524/v31501/
 honest-text/advisor-daily green. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1526 advisor arrears half silver: advisor arrears helpers
+floored arrears silver, so 0.5 silver arrears vanished from the
+first step and monthly line and mixed arrears hid the half. Both
+helpers now keep the half, forged clamped at 99.5. Guard v31526
+5 defect FAIL before (plus version/list), 9/9 after incl. 60
+ticks; v31525/v31503/honest-text/advisor-daily green; build green
+boot stamp V3.1526; manifest 426 files digest 7ae1e340, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

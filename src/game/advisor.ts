@@ -948,12 +948,13 @@ export // V3.1503: wage arrears are one exact pool — whole gold in
 // state.arrears plus the silver remainder in
 // salarySystem.unpaidSilver. Advisor faces name both.
 function arrearsAmountAr(gold: number, silverRemainder?: number): string {
-  const silver = Math.min(99, Math.max(0, Math.floor(silverRemainder ?? 0)));
+  // V3.1526: arrears silver settles in copper steps — keep the half.
+  const silver = Math.min(99.5, Math.max(0, Math.round((silverRemainder ?? 0) * 2) / 2));
   return formatGoldAmountAr(Math.max(0, Math.floor(gold)) + silver / 100);
 }
 function arrearsPoolSilver(gold: number, silverRemainder?: number): number {
   return Math.max(0, Math.floor(gold)) * 100 +
-    Math.min(99, Math.max(0, Math.floor(silverRemainder ?? 0)));
+    Math.min(99.5, Math.max(0, Math.round((silverRemainder ?? 0) * 2) / 2));
 }
 
 function advisorAvailableAr(available: number): string {
