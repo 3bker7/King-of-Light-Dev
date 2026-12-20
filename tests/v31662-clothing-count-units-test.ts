@@ -72,32 +72,32 @@ const view = citizenClothingPurchaseWearView(state, {
 const lines = view.linesAr.flatMap((l) => l.split('\n'));
 const has = (s: string) => lines.includes(s);
 
-ok('citizen total names citizens', has('المواطنين 3 مواطنًا'), lines.join(' | '));
+ok('citizen total names citizens', has('المواطنين 3 مواطنين'), lines.join(' | '));
 ok('wearing outfit names citizens',
-  has('لابسين طقم مشترى 1 مواطنًا'), lines.join(' | '));
+  has('لابسين طقم مشترى 1 مواطن'), lines.join(' | '));
 ok('wearing shoes names citizens',
-  has('لابسين حذاء 1 مواطنًا'), lines.join(' | '));
-ok('barefoot names citizens', has('حفاة 2 مواطنًا'), lines.join(' | '));
-ok('adults name citizens', has('من 15 سنة 2 مواطنًا'), lines.join(' | '));
+  has('لابسين حذاء 1 مواطن'), lines.join(' | '));
+ok('barefoot names citizens', has('حفاة 2 مواطنان'), lines.join(' | '));
+ok('adults name citizens', has('من 15 سنة 2 مواطنان'), lines.join(' | '));
 ok('needing outfit names citizens',
-  lines.some((l) => /^محتاجين طقم \d+ مواطنًا$/.test(l)), lines.join(' | '));
+  has('محتاجين طقم 0 مواطن'), lines.join(' | '));
 ok('needing shoes names citizens',
-  lines.some((l) => /^محتاجين حذاء \d+ مواطنًا$/.test(l)), lines.join(' | '));
+  has('محتاجين حذاء 1 مواطن'), lines.join(' | '));
 ok('shop total names shops', has('محلات ملابس 1 محل'), lines.join(' | '));
 ok('selling shops name shops',
   has('مشغّل ببائع للشهر 1 محل'), lines.join(' | '));
 ok('shelf clothes name units',
-  has('على رفوفها ملابس 5 وحدة'), lines.join(' | '));
+  has('على رفوفها ملابس 5 وحدات'), lines.join(' | '));
 ok('shelf shoes name units',
-  has('على رفوفها أحذية 4 وحدة'), lines.join(' | '));
+  has('على رفوفها أحذية 4 وحدات'), lines.join(' | '));
 ok('inbound clothes name units',
-  has('في الطريق ملابس 2 وحدة'), lines.join(' | '));
+  has('في الطريق ملابس 2 وحدتان'), lines.join(' | '));
 ok('inbound shoes name units',
   has('في الطريق أحذية 1 وحدة'), lines.join(' | '));
 ok('this shelf clothes name units',
-  has('على رفه ملابس 5 وحدة'), lines.join(' | '));
+  has('على رفه ملابس 5 وحدات'), lines.join(' | '));
 ok('this shelf shoes name units',
-  has('على رفه أحذية 4 وحدة'), lines.join(' | '));
+  has('على رفه أحذية 4 وحدات'), lines.join(' | '));
 ok('lines under 12 words',
   lines.every((l) => words(l) < 12),
   lines.filter((l) => words(l) >= 12).join(' | '));

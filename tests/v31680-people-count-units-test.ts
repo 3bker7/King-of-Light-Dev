@@ -55,8 +55,8 @@ ok('workers ratio under 12 words', words(ratio) < 12, ratio);
 // Clothing sold counts and advisor building delta name their unit.
 const clothing = readFileSync('src/game/clothingView.ts', 'utf8');
 ok('clothing sold counts name unit',
-  clothing.includes('اتباع بالمملكة: ${soldOutfitsKingdom} طقمًا')
-    && clothing.includes('${soldShoesKingdom} حذاءً'),
+  clothing.includes('countedNounAr(soldOutfitsKingdom, OUTFIT_COUNT_FORMS_AR)')
+    && clothing.includes('countedNounAr(soldShoesKingdom, SHOES_COUNT_FORMS_AR)'),
   'bare clothing counts');
 const advisor = readFileSync('src/game/advisor.ts', 'utf8');
 ok('advisor added buildings name unit',

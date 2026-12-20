@@ -74,25 +74,25 @@ check('every clothing visual line under 12 words',
   lines.every((l) => words(l) < 12),
   lines.filter((l) => words(l) >= 12).join(' | '));
 check('aggregate facts own lines',
-  lines.includes('المواطنين 3 مواطنًا') &&
-  lines.includes('لابسين طقم مشترى 1 مواطنًا') &&
-  lines.includes('حفاة 2 مواطنًا') &&
+  lines.includes('المواطنين 3 مواطنين') &&
+  lines.includes('لابسين طقم مشترى 1 مواطن') &&
+  lines.includes('حفاة 2 مواطنان') &&
   lines.some((l) => l.startsWith('محتاجين طقم')) &&
   lines.some((l) => l.startsWith('محتاجين حذاء')),
   lines.join(' | '));
 check('shop facts own lines',
   lines.includes('محلات ملابس 1 محل') &&
-  lines.includes('على رفوفها ملابس 5 وحدة') &&
-  lines.includes('في الطريق ملابس 2 وحدة') &&
+  lines.includes('على رفوفها ملابس 5 وحدات') &&
+  lines.includes('في الطريق ملابس 2 وحدتان') &&
   lines.includes('المحل ده مشغّل ببائع') &&
-  lines.includes('على رفه أحذية 4 وحدة') &&
+  lines.includes('على رفه أحذية 4 وحدات') &&
   lines.includes('ثمن بيعه لصاحبه المواطن'),
   lines.join(' | '));
 check('citizen facts own lines',
   lines.includes('المواطن ده عمره 25 سنة') &&
   lines.some((l) => l.startsWith('محفظته ')) &&
   lines.includes('احتياطيه المطلوب 15 ذهب') &&
-  lines.includes('ومنه 5 أجور عليه') &&
+  lines.includes('ومنه 5 ذهب أجور عليه') &&
   lines.includes('حساب النهارده، مش وعد شراء'),
   lines.join(' | '));
 

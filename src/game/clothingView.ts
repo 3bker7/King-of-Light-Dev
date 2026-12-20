@@ -1,4 +1,8 @@
 import { getClothingShopStatus } from './chains';
+import {
+  citizensCountAr, countedNounAr, UNIT_COUNT_FORMS_AR,
+  type CountNounFormsAr,
+} from './countNounAr';
 import { ageYears } from './citizens';
 import { derivedClothingPrice, derivedShoesPrice } from './pricing';
 import { computeStaffing, makeSlotKey } from './production';
@@ -14,6 +18,24 @@ import {
   wearableWardrobeOutfitIndex,
   WEAR_MAX,
 } from './wardrobe';
+
+const SHOP_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'محل', two: 'محلان', few: 'محلات', many: 'محلًا',
+};
+const OUTFIT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'طقم', two: 'طقمان', few: 'أطقم', many: 'طقمًا',
+};
+const SHOES_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حذاء', two: 'حذاءان', few: 'أحذية', many: 'حذاءً',
+};
+const WEARABLE_OUTFIT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'طقم صالح', two: 'طقمان صالحان',
+  few: 'أطقم صالحة', many: 'طقمًا صالحًا',
+};
+const unitsCountAr = (n: number | null): string =>
+  `${n} ${countedNounAr(n ?? 0, UNIT_COUNT_FORMS_AR)}`;
+const shopsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SHOP_COUNT_FORMS_AR)}`;
 
 // ── V3.341 citizen clothing purchase/wear/wear-out honesty ─────────
 // One view over the same state the citizen card and the clothing
@@ -250,7 +272,7 @@ export function citizenClothingPurchaseWearView(
               : ['لابس حذاء صالح', 'فمش هيشتري حذاء']),
           ]),
       ...(wearableNotWorn > 0
-        ? [`في خزانته ${wearableNotWorn} طقم صالح`, 'مش لابسه دلوقتي']
+        ? [`في خزانته ${wearableNotWorn} ${countedNounAr(wearableNotWorn, WEARABLE_OUTFIT_COUNT_FORMS_AR)}`, 'مش لابسه دلوقتي']
         : []),
       'حساب النهارده، مش وعد شراء',
       'الأكل والسعر والمخزون يحسموا',
@@ -259,24 +281,24 @@ export function citizenClothingPurchaseWearView(
 
   // V3.840: aggregate and shop facts each on their own short line.
   const linesAr = [
-    `المواطنين ${citizens.length} مواطنًا`,
-    `لابسين طقم مشترى ${wearingOutfitCount} مواطنًا`,
-    `لابسين حذاء ${wearingShoesCount} مواطنًا`,
-    `حفاة ${citizens.length - wearingShoesCount} مواطنًا`,
-    `من 15 سنة ${adultCount} مواطنًا`,
-    `محتاجين طقم ${needingOutfitCount} مواطنًا`,
-    `محتاجين حذاء ${needingShoesCount} مواطنًا`,
+    `المواطنين ${citizensCountAr(citizens.length)}`,
+    `لابسين طقم مشترى ${citizensCountAr(wearingOutfitCount)}`,
+    `لابسين حذاء ${citizensCountAr(wearingShoesCount)}`,
+    `حفاة ${citizensCountAr(citizens.length - wearingShoesCount)}`,
+    `من 15 سنة ${citizensCountAr(adultCount)}`,
+    `محتاجين طقم ${citizensCountAr(needingOutfitCount)}`,
+    `محتاجين حذاء ${citizensCountAr(needingShoesCount)}`,
     'المحتاج: بلا صالح لابسه أو بخزانته',
-    `محلات ملابس ${clothingShopCount} محل`,
-    `مشغّل ببائع للشهر ${sellingShopCount} محل`,
+    `محلات ملابس ${shopsCountAr(clothingShopCount)}`,
+    `مشغّل ببائع للشهر ${shopsCountAr(sellingShopCount)}`,
     'مش متدهور، بأرض المملكة',
     'الرف الفاضي مش بيبيع',
-    `على رفوفها ملابس ${sellingClothesStock} وحدة`,
-    `على رفوفها أحذية ${sellingShoesStock} وحدة`,
+    `على رفوفها ملابس ${unitsCountAr(sellingClothesStock)}`,
+    `على رفوفها أحذية ${unitsCountAr(sellingShoesStock)}`,
     ...(sellingInboundClothes + sellingInboundShoes > 0
       ? [
-          `في الطريق ملابس ${sellingInboundClothes} وحدة`,
-          `في الطريق أحذية ${sellingInboundShoes} وحدة`,
+          `في الطريق ملابس ${unitsCountAr(sellingInboundClothes)}`,
+          `في الطريق أحذية ${unitsCountAr(sellingInboundShoes)}`,
           'الطريق مش على الرف',
           'ومش بيتباع لحد ما يوصل',
           // V3.1024: in-transit counters carry the dated limit.
@@ -289,8 +311,8 @@ export function citizenClothingPurchaseWearView(
       ? [
           thisShopSelling ? 'المحل ده مشغّل ببائع' : 'المحل ده مش بيبيع دلوقتي',
           ...(thisShopSelling ? [] : [`سبب الوقف: ${thisShopBlockAr}`]),
-          `على رفه ملابس ${thisShopClothes} وحدة`,
-          `على رفه أحذية ${thisShopShoes} وحدة`,
+          `على رفه ملابس ${unitsCountAr(thisShopClothes)}`,
+          `على رفه أحذية ${unitsCountAr(thisShopShoes)}`,
           thisShopOwnerIsCitizen
             ? 'ثمن بيعه لصاحبه المواطن'
             : 'ثمن بيعه لخزينة المملكة',
@@ -309,7 +331,7 @@ export function citizenClothingPurchaseWearView(
     'الثمن لصاحب المحل أو الخزينة',
     'قصر الشعب صفر من البيع',
     'من محله: لا فلوس تتحرك',
-    `اتباع بالمملكة: ${soldOutfitsKingdom} طقمًا و${soldShoesKingdom} حذاءً`,
+    `اتباع بالمملكة: ${soldOutfitsKingdom} ${countedNounAr(soldOutfitsKingdom, OUTFIT_COUNT_FORMS_AR)} و${soldShoesKingdom} ${countedNounAr(soldShoesKingdom, SHOES_COUNT_FORMS_AR)}`,
     `الاهتراء ${OUTFIT_WEAR_PER_MONTH}% شهريًا للابسه بس`,
     'اللي بالخزانة مش بيهتري',
     `عند ${WEAR_MAX}% يبطل صالحًا`,

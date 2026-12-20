@@ -832,6 +832,7 @@ export const CURATED = [
   'tests/v31689-counted-noun-plural-test.ts',
   'tests/v31690-advisor-count-units-test.ts',
   'tests/v31691-absence-counted-noun-test.ts',
+  'tests/v31692-clothing-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

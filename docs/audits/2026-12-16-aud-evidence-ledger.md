@@ -8455,3 +8455,21 @@ One-minute simulation sound (93,176 ticks, gold 1286,
 population 13). Build green boot stamp V3.1691; manifest
 427 files digest 4349e85f, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1692 clothing counted-noun form (2026-12-20)
+Clothing face printed the 11-99 counted form for every
+count («6 مواطنًا», «3 محل», «5 وحدة», «5 طقمًا و3 حذاءً»,
+«3 طقم صالح»), while Arabic 3-10 takes the plural.
+Citizens, shops, shelf/in-transit units, sold outfits/
+shoes and wardrobe spares now use the V3.1689
+countedNounAr helper («6 مواطنين», «3 محلات», «5 وحدات»,
+«5 أطقم و3 أحذية», «3 أطقم صالحة»); 1, 2 and 11+ keep
+their forms. Every line under 12 words. Display only,
+no frozen-economy number changed. Guard v31692 18
+defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31691, v31662, v31680, v3840 (pins
+updated), honest-text, advisor-daily green (7/7 files).
+One-minute simulation sound (93,854 ticks, gold 1688,
+population 16). Build green boot stamp V3.1692; manifest
+427 files digest 3156122b, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
