@@ -3384,7 +3384,15 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
             delta === -1
               ? `أُزيل ${themeName(themeId)} من المملكة`
               : `أُزيل ${themeName(themeId)} من المملكة ×${-delta}`,
-          action: { type: 'none' },
+          // V3.1386: a removed buildable building prepares its
+          // rebuild — never a medium loss line buttonless. Crown
+          // landmarks (no build-dock category: palace, diamond
+          // box, signal tower) cannot be rebuilt from the dock,
+          // so they stay honestly buttonless; a locked building
+          // is gated below with its opening level.
+          action: THEMES[themeId]?.category
+            ? { type: 'arm_theme', themeId }
+            : { type: 'none' },
         });
       }
     }

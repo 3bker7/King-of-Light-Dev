@@ -4310,3 +4310,16 @@ version/list), 30/30 after incl. 60 ticks; honest-text,
 advisor-daily, v31383, v31384 and v3123 green; build green boot
 stamp V3.1385; manifest 424 files digest 75ab01ad, candidate
 rules 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1386 advisor daily removed-building action: the daily
+summary's removed-building line was medium severity with no
+action. A removed buildable building now prepares rebuilding
+it; crown landmarks with no build-dock category (palace) stay
+honestly buttonless, and a locked building is gated with its
+opening level instead of arming an unplaceable build. Added
+buildings stay positive buttonless. Guard v31386 6 defect FAIL
+before (plus version/list), 18/18 after incl. 60 ticks;
+honest-text 36/36, advisor-daily 83/83, v31384 and v31385
+green; build green boot stamp V3.1386; manifest 424 files
+digest ca7e1b42, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
