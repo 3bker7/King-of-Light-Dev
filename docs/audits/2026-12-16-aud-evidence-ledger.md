@@ -9518,3 +9518,17 @@ One-minute simulation sound (93,469 ticks, gold 1286,
 population 13). Build green boot stamp V3.1768; manifest
 427 files digest cf1ddc15, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1769 alert resource name Arabic: building-alert name map
+missed six traded resources (goldOre, gem, tools, jewelry,
+oil, seeds), so alert routes printed the raw English key
+(«جهّز بناء مصدر seeds», «شراء 3 seeds»); now Arabic names
+(«بذور القمح», «خام الذهب», «أحجار كريمة», «أدوات»,
+«مجوهرات», «بترول») for every traded resource. Guard v31769
+fail-before (12 defect fails + version/list) then green
+incl. 60 ticks; v31768, honest-text, advisor-daily green
+(12/12 files); alert subset 14 fails identical on V3.1768
+base. One-minute simulation sound (95,366 ticks, gold 1286,
+population 13). Build green boot stamp V3.1769; manifest
+427 files digest 0cdfa0ce, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

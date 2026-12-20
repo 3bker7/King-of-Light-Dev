@@ -335,6 +335,10 @@ const RESOURCE_AR: Record<string, string> = {
   leather: 'جلد مدبوغ', iron: 'حديد', wood: 'خشب', bread: 'خبز',
   fish: 'سمك', fruit: 'فاكهة', dates: 'تمر', honey: 'عسل', tea: 'شاي', wool: 'صوف', brick: 'طوب', glass: 'زجاج', coal: 'فحم', steel: 'صلب', rubber: 'مطاط', gears: 'تروس', lamb: 'لحم ضأن', beef: 'لحم بقر',
   stone: 'حجر', copper: 'نحاس', clothes: 'ملابس', shoes: 'أحذية',
+  // V3.1769: the six traded resources this map missed fell
+  // back to their raw English key on the alert face.
+  goldOre: 'خام الذهب', gem: 'أحجار كريمة', tools: 'أدوات',
+  jewelry: 'مجوهرات', oil: 'بترول', seeds: 'بذور القمح',
 };
 
 /**
