@@ -114,3 +114,39 @@ export const WORKER_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 عمال» / «11 عاملًا» — count with its worker noun. */
 export const workersCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, WORKER_COUNT_FORMS_AR)}`;
+
+export const LINE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سطر', two: 'سطران', few: 'أسطر', many: 'سطرًا',
+};
+
+/** «3 أسطر» / «11 سطرًا» — count with its line noun. */
+export const linesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LINE_COUNT_FORMS_AR)}`;
+
+export const REPORT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'تقرير', two: 'تقاريران', few: 'تقارير', many: 'تقريرًا',
+};
+
+/** «3 تقارير» / «11 تقريرًا» — count with its report noun. */
+export const reportsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, REPORT_COUNT_FORMS_AR)}`;
+
+export const ROUTE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'طريق', two: 'طريقان', few: 'طرق', many: 'طريقًا',
+};
+
+/** «3 طرق» / «11 طريقًا» — count with its route noun. */
+export const routesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ROUTE_COUNT_FORMS_AR)}`;
+
+export const FAX_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'برقية', two: 'برقيتان', few: 'برقيات', many: 'برقية',
+};
+
+/** «4 برقيات» / «11 برقية» — count with its fax noun. */
+export const faxesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, FAX_COUNT_FORMS_AR)}`;
+
+/** «5 أيام» / «11 يوم» — count with its day noun. */
+export const daysCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, DAY_COUNT_FORMS_AR)}`;

@@ -8552,3 +8552,16 @@ parse failure pre-existing. One-minute simulation sound
 (94,001 ticks, gold 1286, population 13). Build green boot
 stamp V3.1697; manifest 427 files digest 9d7e23a6, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1698 advisor card counted-noun form (2026-12-20)
+Advisor definition-card counts printed the 11-99 counted form
+for every count («المحفوظ 3 سطر», «البرقيات 4 برقية»,
+«1 تقريرًا», «1 سطرًا»); now via countedNounAr line/report/
+route/fax/day forms («3 أسطر», «2 سطران», «4 برقيات»,
+«5 أيام», «3 تقارير»). Guard v31698: 12 fails before
+(incl. version/list), green after incl. 60 ticks; v31685
+(pins updated), v31697, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound (89,555 ticks,
+gold 1290, population 13). Build green boot stamp V3.1698;
+manifest 427 files digest 3b17fd51, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

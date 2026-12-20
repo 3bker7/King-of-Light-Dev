@@ -46,12 +46,12 @@ const state = {
 
 const view = advisorDiagnosisRouteFixView(state);
 const text = view.linesAr.join('\n');
-ok('shown lines name unit', text.includes('المحفوظ 3 سطر · الظاهر 2 سطر.'), text);
+ok('shown lines name unit', text.includes('المحفوظ 3 أسطر · الظاهر 2 سطران.'), text);
 ok('dropped lines name unit', text.includes('المحذوف لانتهاء سببه: 1 سطر.'), text);
-ok('unread daily names unit', text.includes('لسه ما اتفتحش: 1 تقريرًا.'), text);
-ok('route buttons name unit', text.includes('أسطر بزر طريق: 1 سطرًا.'), text);
-ok('locked routes name unit', text.includes('طريقها مقفول بمستواك: 1 طريقًا.'), text);
-ok('faxes name unit', text.includes('البرقيات 4 برقية · جديدة 1 برقية.'), text);
+ok('unread daily names unit', text.includes('لسه ما اتفتحش: 1 تقرير.'), text);
+ok('route buttons name unit', text.includes('أسطر بزر طريق: 1 سطر.'), text);
+ok('locked routes name unit', text.includes('طريقها مقفول بمستواك: 1 طريق.'), text);
+ok('faxes name unit', text.includes('البرقيات 4 برقيات · جديدة 1 برقية.'), text);
 ok('fax fates name unit', text.includes('فتحت طريقها 1 برقية · مغلقة 1 برقية.'), text);
 ok('every line under 12 words',
   view.linesAr.every((l) => l.split('\n').every((s) => words(s) < 12)), text);

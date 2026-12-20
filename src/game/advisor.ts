@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { citizensCountAr, countedNounAr, workersCountAr } from './countNounAr';
+import { citizensCountAr, countedNounAr, daysCountAr, faxesCountAr, linesCountAr, reportsCountAr, routesCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -2372,8 +2372,8 @@ export function advisorDiagnosisRouteFixView(
     ...(state.advisorBriefing
       ? [
           `التقرير الشهري لشهر ${state.advisorBriefing.month}.`,
-          `المحفوظ ${stored.length} سطر · الظاهر ${shown.length} سطر.`,
-          `المحذوف لانتهاء سببه: ${stored.length - shown.length} سطر.`,
+          `المحفوظ ${linesCountAr(stored.length)} · الظاهر ${linesCountAr(shown.length)}.`,
+          `المحذوف لانتهاء سببه: ${linesCountAr(stored.length - shown.length)}.`,
           'مش كشف لحظي لكل مشكلة.',
           'أحداث تقرير اليوم التاريخية ثابتة.',
         ]
@@ -2382,13 +2382,13 @@ export function advisorDiagnosisRouteFixView(
           'بيجهز أول كل شهر.',
           'غيابه مش معناه مفيش مشكلة.',
         ]),
-    `تقرير اليوم المحفوظ: ${daily.length} يوم.`,
+    `تقرير اليوم المحفوظ: ${daysCountAr(daily.length)}.`,
     'المحفوظ آخر 7 أيام بس.',
-    `لسه ما اتفتحش: ${countUnreadDailyBriefings(daily)} تقريرًا.`,
+    `لسه ما اتفتحش: ${reportsCountAr(countUnreadDailyBriefings(daily))}.`,
     'اليوم غير المحفوظ يُركّب من سجلاته.',
     'ومش بيتحفظ بعدها.',
-    `أسطر بزر طريق: ${routeButtons} سطرًا.`,
-    `طريقها مقفول بمستواك: ${lockedRoutes} طريقًا.`,
+    `أسطر بزر طريق: ${linesCountAr(routeButtons)}.`,
+    `طريقها مقفول بمستواك: ${routesCountAr(lockedRoutes)}.`,
     'القفل يُسمّى سببه ومستوى فتحه.',
     'الزر يوديك لمكان الطريق.',
     'أو يجهّز المبنى في إيدك.',
@@ -2397,8 +2397,8 @@ export function advisorDiagnosisRouteFixView(
     'ولا يشغّل حد ولا يصلح السبب.',
     'البناء والدفع بخطواتك بعد الوصول.',
     'مفيش ضمان خطوة تحل الكل.',
-    `البرقيات ${faxes.length} برقية · جديدة ${countUnreadFaxes(faxes)} برقية.`,
-    `فتحت طريقها ${faxRouteOpened} برقية · مغلقة ${faxDismissed} برقية.`,
+    `البرقيات ${faxesCountAr(faxes.length)} · جديدة ${faxesCountAr(countUnreadFaxes(faxes))}.`,
+    `فتحت طريقها ${faxesCountAr(faxRouteOpened)} · مغلقة ${faxesCountAr(faxDismissed)}.`,
     '«فتحت طريقها» مش معناها اتحلّت.',
     '«اتحلّت» من حال المملكة دلوقتي.',
   ];
