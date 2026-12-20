@@ -693,7 +693,7 @@ function SlotCard({
                   ) : <span className="font-extrabold">{t.name}</span>}
                   <span className="text-xs font-bold text-[#6F5C43]">
                     {t.paidSilver !== undefined
-                      ? `دفع ${t.paidSilver} فضة — شهر ${(t.month ?? 0) + 1}`
+                      ? `دفع ${t.paidLabelAr} — شهر ${(t.month ?? 0) + 1}`
                       : 'ساكن مؤقتًا منتظر بيت'}
                   </span>
                 </div>

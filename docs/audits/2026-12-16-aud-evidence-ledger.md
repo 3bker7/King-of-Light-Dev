@@ -9605,3 +9605,15 @@ simulation sound (96,113 ticks, gold 1282, population 13).
 Build green boot stamp V3.1774; manifest 427 files digest
 10458e63, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1775 hotel tenant paid-silver face: the tenant line printed
+raw silver for every amount («دفع 250 فضة»); now hotelView
+names exact gold and silver via formatSilverAr («40 فضة»,
+«1 ذهب», «2 ذهب و50 فضة») and Inspector prints paidLabelAr.
+Guard v31775 fail-before (8 defect fails + version/list) then
+green incl. 60 ticks; v31774, v31360, honest-text,
+advisor-daily green (13/13 files). One-minute simulation
+sound (85,380 ticks, gold 1581, population 16). Build green
+boot stamp V3.1775; manifest 427 files digest 639e23aa,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

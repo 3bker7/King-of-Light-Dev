@@ -8,12 +8,16 @@
 // never invented. A tenant's latest paid record rides as a
 // secondary line only.
 import { computeStaffing, makeSlotKey } from './production';
+import { formatSilverAr } from './silver';
 import type { GameState } from './types';
 
 export interface HotelTenantView {
   citizenId: number;
   name: string;
   paidSilver?: number;
+  // V3.1775: exact gold-and-silver face for the paid record —
+  // raw silver above one gold («دفع 250 فضة») hid the gold part.
+  paidLabelAr?: string;
   month?: number;
 }
 
@@ -65,7 +69,11 @@ export function hotelTenantsView(
     tenants.push({
       citizenId: citizen.id,
       name: citizen.name,
-      ...(paid ? { paidSilver: paid.paidSilver, month: paid.month } : {}),
+      ...(paid ? {
+        paidSilver: paid.paidSilver,
+        paidLabelAr: formatSilverAr(paid.paidSilver),
+        month: paid.month,
+      } : {}),
     });
   }
   tenants.sort((x, y) => x.citizenId - y.citizenId);
