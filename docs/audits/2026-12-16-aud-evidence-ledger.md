@@ -7843,3 +7843,20 @@ Display only, no frozen-economy number changed. Guard v31653
 gold 1573, population 16). Build green boot stamp V3.1653;
 manifest 426 files digest b7af173b, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1654 personal goal units named (2026-12-20)
+Personal-goal specialization and path strength are 0..100 scales
+(adaptiveTarget caps both at 100) but their labels printed bare
+numbers while satisfaction/reputation named «من 100»; food and
+population labels named no unit while housing/trade named
+مواطنًا/وحدة; every choice reason printed «الآن {current}،
+والهدف {target}» bare. Labels and reasons now name the unit,
+reason split onto its own rendered line so every line stays
+under 12 words. Display only, no frozen-economy number changed.
+Guard v31654 16 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31653, honest-text, advisor-daily,
+v31356 green; personal-goals 16/18 and v3381 21/22 identical
+to V3.1653 base. One-minute simulation sound (93,543 ticks,
+gold 1573, population 16). Build green boot stamp V3.1654;
+manifest 426 files, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

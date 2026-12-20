@@ -456,7 +456,7 @@ export function Objectives({
                     className="w-full min-h-11 text-right text-xs py-2 px-2.5 rounded-xl border bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E] hover:bg-[#F7EBD0]"
                   >
                     <div className="font-bold leading-snug">{c.labelAr} <span className="text-[#C9962E]">+{c.xp ?? 0} خبرة</span></div>
-                    <div className="text-xs text-[#6F5C43] leading-snug">{c.reasonAr}</div>
+                    <div className="text-xs text-[#6F5C43] leading-snug whitespace-pre-line">{c.reasonAr}</div>
                   </button>
                 </li>
               ))}

@@ -115,18 +115,35 @@ export function personalGoalMetric(
 }
 
 const LABELS: Record<PersonalGoalCategory, (target: number) => string> = {
-  food: (t) => `اجمع مخزون غذاء ${t}`,
+  food: (t) => `اجمع مخزون غذاء ${t} وحدة`,
   housing: (t) => `أسكن ${t} مواطنًا`,
   work: (t) => `شغّل ${t} مواطنًا`,
   economy: (t) => `اجمع خزينة ${t} ذهب`,
   trade: (t) => `تاجر بـ${t} وحدة اليوم`,
   welfare: (t) => `ابنِ ${t} مبنى خدمة`,
-  specialization: (t) => `ارفع تخصص مورد إلى ${t}`,
+  specialization: (t) => `ارفع تخصص مورد إلى ${t} من 100`,
   satisfaction: (t) => `ارفع رضا الشعب إلى ${t} من 100`,
-  population: (t) => `اجعل السكان ${t}`,
+  population: (t) => `اجعل سكانك ${t} مواطنًا`,
   buildings: (t) => `نوّع مبانيك إلى ${t} نوعًا`,
   reputation: (t) => `ارفع سمعة المملكة إلى ${t} من 100`,
-  path: (t) => `ارفع قوة مسار حكمك إلى ${t}`,
+  path: (t) => `ارفع قوة مسار حكمك إلى ${t} من 100`,
+};
+
+// V3.1654: the choice reason names the same unit the label names,
+// never a bare «الآن {current}، والهدف {target}».
+const UNITS: Record<PersonalGoalCategory, string> = {
+  food: 'وحدة',
+  housing: 'مواطن',
+  work: 'مواطن',
+  economy: 'ذهب',
+  trade: 'وحدة',
+  welfare: 'مبنى خدمة',
+  specialization: 'من 100',
+  satisfaction: 'من 100',
+  population: 'مواطن',
+  buildings: 'نوع',
+  reputation: 'من 100',
+  path: 'من 100',
 };
 
 const REASONS: Record<PersonalGoalCategory, string> = {
@@ -186,7 +203,7 @@ export function personalGoalChoices(state: GameState): PersonalGoalChoice[] {
     const choice = {
       category,
       labelAr: LABELS[category](target),
-      reasonAr: `${REASONS[category]} الآن ${current}، والهدف ${target}.`,
+      reasonAr: `${REASONS[category]}\nالآن ${current} ${UNITS[category]}، والهدف ${target} ${UNITS[category]}.`,
       current,
       target,
     };

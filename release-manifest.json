@@ -1,6 +1,6 @@
 {
- "version": "V3.1653",
- "digest": "b7af173beeacaec7e57afb2107df3a2bd8e3eb70e67390685868b0de89627b88",
+ "version": "V3.1654",
+ "digest": "c664ddc0520348fd783a3b5229356534f16bc9034dab4d198bbcfad966eaf507",
  "files": [
   {
    "path": "index.html",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "945e6465a897651484031f62bb161ca063577a65c88cc11fc6f3bb89ee66b129"
+   "sha256": "1a8cccce9a2de1db1212c41a967ed5514fd9b482aef15a16839d40f94dc022ec"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -1236,7 +1236,7 @@
   },
   {
    "path": "src/game/personalGoals.ts",
-   "sha256": "f02b55751b3680388042abadf6e54d5dde98dadb0c73710459371f01f8ecabec"
+   "sha256": "3898546d546323218922b9d44f4e72301b9bde17cba55ca1e9166abadb9f945c"
   },
   {
    "path": "src/game/personality.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c90bd7f3f614f3ae29ef6c2c8fc71e3b1c689041730d658de81e874bafcbe331"
+   "sha256": "fdb64646aa75600017ac42731c11198a895f0b66e62f2b8a8e929134618deb97"
   },
   {
    "path": "src/game/visas.ts",
