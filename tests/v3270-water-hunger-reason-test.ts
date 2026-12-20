@@ -81,7 +81,7 @@ const hunger = hungry.find((r) => r.id === 'hunger');
 ok(!!hunger, 'hungerFlag shows independent hunger reason');
 ok(hunger?.labelAr === 'الجوع', 'hunger reason labelled hunger', hunger?.labelAr);
 ok(hunger?.score === 30, 'hunger reason shows the 30 cap', String(hunger?.score));
-ok(hunger?.reasonAr === 'الجوع قافل الرضا عند 30 كحد أقصى لحد ما\nالأكل يوصل للناس.',
+ok(hunger?.reasonAr === 'الجوع قافل الرضا عند 30 من 100 كحد أقصى لحد ما\nالأكل يوصل للناس.',
   'hunger reason names the cap', hunger?.reasonAr);
 ok(hungry.some((r) => r.id === 'food'), 'food row remains beside hunger row');
 ok(!!hunger && hunger.fix.kind !== undefined && hunger.adviceAr.length > 0,

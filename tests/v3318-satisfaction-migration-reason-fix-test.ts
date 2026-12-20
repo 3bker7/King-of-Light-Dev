@@ -63,7 +63,7 @@ const fresh = createFreshGameState(Date.UTC(2026, 11, 15, 12));
     && text.includes('غياب التحذير مش إثبات إن كل أسرة راضية'),
     'unassessed defection declared, not sold as contentment');
   const flat = text.replace(/\s+/g, ' ');
-  ok(flat.includes('أكل 100 بوزن 45٪')
+  ok(flat.includes('أكل 100 من 100 بوزن 45٪')
     && flat.includes('الحياة اليومية ما تعوّضش')
     && flat.includes('خصم المتأخرات')
     && flat.includes('مش بتبني ولا تدفع ولا تشغّل عمال ولا ترجّع اللي مشي'),

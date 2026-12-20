@@ -7795,3 +7795,22 @@ simulation sound (84,200 ticks, gold 1586, population 16).
 Build green boot stamp V3.1650; manifest 426 files digest
 e41ee569, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1651 satisfaction detail scale named (2026-12-20)
+Bare scale amounts inside the satisfaction/migration detail
+beside named twins: component scores («أكل 42 بوزن 35٪» under
+«الرضا دلوقتي 42 من 100»), hunger cap in reason + detail
+(«قافل الرضا عند 30» vs needs.ts «عند 30 من 100»), mood/
+comfort/arrears-max points («المزاج +2» / «أقصى 30» vs the
+arrears part naming «نقطة»), shrink/growth satisfaction
+thresholds («أقل من 35» / «اليوم 60 أو أكتر»), household
+loyalty thresholds («ولاؤها أقل من 45», loyalty is 0..100).
+All now name «من 100» / «نقطة», under 12 words; display only,
+no frozen-economy number changed. Guard v31651 8 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31650, honest-text, advisor-daily, v3270 (pin updated) green;
+v3318 13/16 identical to V3.1650 base (pin updated). One-minute
+simulation sound (95,761 ticks, gold 1573, population 16).
+Build green boot stamp V3.1651; manifest 426 files digest
+d141eb27, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

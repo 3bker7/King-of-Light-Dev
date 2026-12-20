@@ -344,7 +344,7 @@ export function satisfactionReasons(
       id: 'hunger',
       labelAr: 'الجوع',
       score: HUNGER_SATISFACTION_CAP,
-      reasonAr: `الجوع قافل الرضا عند ${HUNGER_SATISFACTION_CAP} كحد أقصى لحد ما\nالأكل يوصل للناس.`,
+      reasonAr: `الجوع قافل الرضا عند ${HUNGER_SATISFACTION_CAP} من 100 كحد أقصى لحد ما\nالأكل يوصل للناس.`,
       adviceAr: foodAdvice,
       fix: foodFix,
     });
@@ -848,18 +848,18 @@ export function satisfactionMigrationView(
     typeof state.absenceShieldFloor === 'number';
 
   const linesAr = [
-    `الرضا دلوقتي ${satisfaction} من 100.\nمكوناته قبل الحدود: أكل ${Math.round(state.needs.food)} بوزن ${Math.round(WEIGHT_FOOD * 100)}٪،\nوماء ${Math.round(state.needs.water)} بوزن ${Math.round(WEIGHT_WATER * 100)}٪،\nوسكن ${Math.round(state.needs.housing)} بوزن ${Math.round(WEIGHT_HOUSING * 100)}٪،\nوحياة يومية ${Math.round(state.needs.entertainment)} بوزن ${Math.round(WEIGHT_ENTERTAINMENT * 100)}٪.`,
+    `الرضا دلوقتي ${satisfaction} من 100.\nمكوناته قبل الحدود: أكل ${Math.round(state.needs.food)} من 100 بوزن ${Math.round(WEIGHT_FOOD * 100)}٪،\nوماء ${Math.round(state.needs.water)} من 100 بوزن ${Math.round(WEIGHT_WATER * 100)}٪،\nوسكن ${Math.round(state.needs.housing)} من 100 بوزن ${Math.round(WEIGHT_HOUSING * 100)}٪،\nوحياة يومية ${Math.round(state.needs.entertainment)} من 100 بوزن ${Math.round(WEIGHT_ENTERTAINMENT * 100)}٪.`,
     `أضعف أساسي دلوقتي ${weakest.labelAr} (${weakest.score} من 100)،\nوهو بيحد الرضا؛ الحياة اليومية ما تعوّضش أكل أو\nماء أو سكن أو شغل واقع.`,
     hungerActive
-      ? `الجوع شغال وبيقفل الرضا عند ${HUNGER_SATISFACTION_CAP} كحد أقصى لحد\nما الأكل يوصل للناس.`
+      ? `الجوع شغال وبيقفل الرضا عند ${HUNGER_SATISFACTION_CAP} من 100 كحد أقصى لحد\nما الأكل يوصل للناس.`
       : 'الجوع مش شغال دلوقتي، فمفيش قفل جوع على الرضا.',
-    `أثر سياسة الأجور على المزاج ${taxMoodDelta > 0 ? '+' : ''} ${taxMoodDelta} ،\nوراحة مشتريات الاحتياجات +${comfortBonus}، وخصم المتأخرات ${arrearsPenalty} نقطة من\nأقصى ${ARREARS_PENALTY_MAX} . دي حدود وخصومات،\nفجمع المكونات لوحده مش لازم يساوي الرقم النهائي.`,
-    `الهجرة تُحسم نهاية اليوم بعد الأكل والشرب.\nلو رضا نهاية اليوم أقل من ${SHRINK_SATISFACTION_BELOW} بينقص السكان\n${dailyLoss} في اليوم${clinicStanding ? ' لأن فيه عيادة شغالة\nبتقلل النقص للنص' : ''}${state.level === 1 ?`،\nومش بينزلوا بالحكم ده تحت ${LEVEL_1_POPULATION_FLOOR} في المستوى 1` : ''}${shieldActive ? `،\nودرع الغياب مانع النزول تحت ${Math.floor(state.absenceShieldFloor ?? 0)} لحد يوم ${state.absenceShieldUntilDay}،\nبس ما بيمنعش الوفيات والمرض والجوع` : ''}.`,
-    `الناس الجداد بييجوا بالحكم اليومي بس لو رضا نهاية\nاليوم ${GROWTH_SATISFACTION_MIN} أو أكتر، وفيه سعة سكن فاضية،\nومكان شغل شاغر؛ وقتها بيزيدوا ${POPULATION_CHANGE_STEP} .\nدلوقتي سعة البيوت ${houseCapacity} والسكان ${state.population} ،\nوأماكن الشغل ${jobSeats} والشغالين فعلًا ${workingWorkers} .`,
+    `أثر سياسة الأجور على المزاج ${taxMoodDelta > 0 ? '+' : ''} ${taxMoodDelta} نقطة،\nوراحة مشتريات الاحتياجات +${comfortBonus} نقطة، وخصم المتأخرات ${arrearsPenalty} نقطة من\nأقصى ${ARREARS_PENALTY_MAX} نقطة. دي حدود وخصومات،\nفجمع المكونات لوحده مش لازم يساوي الرقم النهائي.`,
+    `الهجرة تُحسم نهاية اليوم بعد الأكل والشرب.\nلو رضا نهاية اليوم أقل من ${SHRINK_SATISFACTION_BELOW} من 100 بينقص السكان\n${dailyLoss} في اليوم${clinicStanding ? ' لأن فيه عيادة شغالة\nبتقلل النقص للنص' : ''}${state.level === 1 ?`،\nومش بينزلوا بالحكم ده تحت ${LEVEL_1_POPULATION_FLOOR} في المستوى 1` : ''}${shieldActive ? `،\nودرع الغياب مانع النزول تحت ${Math.floor(state.absenceShieldFloor ?? 0)} لحد يوم ${state.absenceShieldUntilDay}،\nبس ما بيمنعش الوفيات والمرض والجوع` : ''}.`,
+    `الناس الجداد بييجوا بالحكم اليومي بس لو رضا نهاية\nاليوم ${GROWTH_SATISFACTION_MIN} من 100 أو أكتر، وفيه سعة سكن فاضية،\nومكان شغل شاغر؛ وقتها بيزيدوا ${POPULATION_CHANGE_STEP} .\nدلوقتي سعة البيوت ${houseCapacity} والسكان ${state.population} ،\nوأماكن الشغل ${jobSeats} والشغالين فعلًا ${workingWorkers} .`,
     defectionAssessed
       ? `انشقاق الأسر الشهري مسجل دلوقتي:\n${DEFECTION_STAGE_AR[1]} ${stageCounts[1]} ، و${DEFECTION_STAGE_AR[2]} ${stageCounts[2]} ،\nو${DEFECTION_STAGE_AR[3]} ${stageCounts[3]} ، و${DEFECTION_STAGE_AR[4]} ${stageCounts[4]} ،\nورحيل مسجل ${recordedDepartures} أسرة في آخر سجل.`
       : 'انشقاق الأسر الشهري لسه ما اتقيّمش في المملكة دي،\nفغياب التحذير مش معناه إن كل أسرة راضية.',
-    `كل أسرة بتتقيّم على حياتها هي — أكلها وسكنها\nوشغلها وفلوسها ورأيها ومرضها — ورضا المملكة جزء صغير\nبس. لو ولاؤها أقل من ${DEFECTION_RISK_SCORE} بتطلع درجة واحدة\nفي الشهر، ولو ${DEFECTION_RECOVER_SCORE} أو أكتر بتنزل درجة،\nولو ${DEFECTION_STRONG_RECOVER_SCORE} أو أكتر بتنزل درجتين.\nالجاهزة من شهر فات ولسه بتعاني ممكن تخرج كلها،\nبحد أقصى ${DEFECTION_MAX_HOUSEHOLDS_EXIT_PER_MONTH} أسر في الشهر،\nودرع الغياب بيجمّد الدرجات والخروج،\nبس ما بيمنعش الوفيات والمرض والجوع.`,
+    `كل أسرة بتتقيّم على حياتها هي — أكلها وسكنها\nوشغلها وفلوسها ورأيها ومرضها — ورضا المملكة جزء صغير\nبس. لو ولاؤها أقل من ${DEFECTION_RISK_SCORE} من 100 بتطلع درجة واحدة\nفي الشهر، ولو ${DEFECTION_RECOVER_SCORE} من 100 أو أكتر بتنزل درجة،\nولو ${DEFECTION_STRONG_RECOVER_SCORE} من 100 أو أكتر بتنزل درجتين.\nالجاهزة من شهر فات ولسه بتعاني ممكن تخرج كلها،\nبحد أقصى ${DEFECTION_MAX_HOUSEHOLDS_EXIT_PER_MONTH} أسر في الشهر،\nودرع الغياب بيجمّد الدرجات والخروج،\nبس ما بيمنعش الوفيات والمرض والجوع.`,
     'الطريق من أزرار الأسباب تحت:\nالضغطة بتوديك للمبنى أو البناء أو المستشار أو\nسجل ذهب الخزينة، لكنها مش بتبني ولا تدفع ولا تشغّل عمال\nولا ترجّع اللي مشي. الرضا والهجرة بيتحسنوا لما السبب\nنفسه يتصلح ويعدي حكم اليوم أو الشهر.',
   ];
 
