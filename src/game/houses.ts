@@ -697,16 +697,16 @@ export function bourseHouseView(args: {
       : `طلب ${args.dailyBought}، عرض ${args.dailySold}، حجم ${volumeToday} وحدة`;
   return {
     lastDealAr: last
-      ? `آخر صفقة: ${last.qty}×${last.unitPriceSilver} فضة، يوم ${last.day}`
+      ? `آخر صفقة: ${last.qty}×${formatSilverAr(last.unitPriceSilver)}، يوم ${last.day}`
       : 'لا صفقة مسجلة بعد لهذه السلعة',
     volumeAr: `حجم صفقات حقيقية اليوم: ${volumeToday} وحدة (طلب ${args.dailyBought} / عرض ${args.dailySold})`,
     offersQty,
     offersAr: offersQty > 0
-      ? `عروض بيع على رفوف المحلات: ${offersQty} وحدة${bestAsk !== null ? ` من ${bestAsk} فضة` : ''}`
+      ? `عروض رفوف المحلات: ${offersQty} وحدة${bestAsk !== null ? ` من ${formatSilverAr(bestAsk)}` : ''}`
       : 'لا عروض بيع: رفوف المحلات فارغة من هذه السلعة',
     requestsQty,
     requestsAr: requestsQty > 0
-      ? `طلبات شراء المحلات (عجز الرف): ${requestsQty} وحدة${bestBid !== null ? ` حتى ${bestBid} فضة` : ''}`
+      ? `طلبات المحلات (عجز الرف): ${requestsQty} وحدة${bestBid !== null ? ` حتى ${formatSilverAr(bestBid)}` : ''}`
       : 'لا طلبات شراء: رفوف المحلات عند المستهدف أو بلا فلوس/مكان',
     movementReasonAr,
   };

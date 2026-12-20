@@ -6746,3 +6746,15 @@ v3232 4 fails identical to base); build green boot stamp
 V3.1575; manifest 426 files digest dfa640a4, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1576 bourse house price silver name: last-deal, shelf-offer
+and shelf-request lines named unit prices as a raw silver count
+(«250.5 فضة», «300.5 فضة», «275 فضة») although a unit like
+jewelry (base 220 silver) passes one gold. Lines now name gold
+and silver through formatSilverAr and were shortened to stay
+under 12 words. Guard v31576 3 defect FAIL before (plus
+version/list), green after incl. 60 ticks;
+v31575/honest-text/advisor-daily green (houses-unify fail
+identical to base); build green boot stamp V3.1576; manifest
+426 files digest dbd444f4, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.
