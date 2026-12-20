@@ -7875,3 +7875,18 @@ advisor-daily green (11/11 files). One-minute simulation sound
 (92,825 ticks, gold 1574, population 16). Build green boot
 stamp V3.1655; manifest 426 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1656 health/food points named (2026-12-20)
+Health score is 0..100 (constitution named «من 100», card shows
+score/100) and citizen food score is 0..100, but health factor
+drags (weak food mean, age, roofless, illness) and the citizen
+food line printed bare numbers with no unit. All now name
+«نقطة» / «من 100», every line under 12 words. Display only,
+no frozen-economy number changed. Guard v31656 7 defect FAIL
+before (plus version/list), 21/21 green after incl. 60 ticks;
+v31655, honest-text, advisor-daily green; health-test, v3623,
+v3714, v3796 failures identical to V3.1655 base. One-minute
+simulation sound (88,800 ticks, gold 652, population 18).
+Build green boot stamp V3.1656; manifest 426 files digest
+15e74a6c, candidate rules 8d6a81fc excluded. No Firebase/
+public. AUD 0/24.

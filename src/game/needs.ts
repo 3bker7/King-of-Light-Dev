@@ -555,8 +555,8 @@ export function formatCitizenCardNeeds(
   const avg7 = meanNeedHistory7(citizen.needHistory7);
   const needsLineAr =
     avg7 !== null
-      ? `الغذاء اليوم: ${todayFoodScore} — متوسط آخر ٧ أيام: ${avg7}`
-      : `الغذاء اليوم: ${todayFoodScore}`;
+      ? `غذاؤه اليوم ${todayFoodScore} من 100، متوسط ٧ أيام ${avg7} من 100`
+      : `الغذاء اليوم: ${todayFoodScore} من 100`;
   const preferredThemeId = resolvePreferredLeisureTheme(citizen, state.cubes,
     { population: state.population, citizens: state.citizens });
   const preferredVenueNameAr = preferredThemeId

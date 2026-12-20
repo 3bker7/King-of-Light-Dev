@@ -510,17 +510,17 @@ export function computeHealthView(
     score -= drag;
     factors.push({
       mag: drag,
-      text: `غذاؤه الأخير ضعيف (متوسط ${meanNeed}) يخصم ${drag}`,
+      text: `غذاؤه الأخير ضعيف (متوسط ${meanNeed} من 100) يخصم ${drag} نقطة`,
     });
   }
 
   if (age >= 60) {
     const drag = Math.min(20, age - 60 + 5);
     score -= drag;
-    factors.push({ mag: drag, text: `تقدّم سنّه (${age} عامًا) يخصم ${drag}` });
+    factors.push({ mag: drag, text: `تقدّم سنّه (${age} عامًا) يخصم ${drag} نقطة` });
   } else if (age < 6) {
     score -= 5;
-    factors.push({ mag: 5, text: `صغر سنّه (${age} أعوام) يخصم 5` });
+    factors.push({ mag: 5, text: `صغر سنّه (${age} أعوام) يخصم 5 نقطة` });
   }
 
   const sheltered = cubes
@@ -528,7 +528,7 @@ export function computeHealthView(
     : citizen.homeCubeId !== null;
   if (!sheltered) {
     score -= 8;
-    factors.push({ mag: 8, text: 'بلا سكن يأويه — يخصم 8' });
+    factors.push({ mag: 8, text: 'بلا سكن يأويه — يخصم 8 نقطة' });
   }
 
   const illness = citizen.illness ?? null;
@@ -552,7 +552,7 @@ export function computeHealthView(
             : illness.stage === 2
               ? ' — حالته تتفاقم'
               : ''
-        } يخصم ${drag}`,
+        } يخصم ${drag} نقطة`,
       });
     }
   }
