@@ -32,7 +32,7 @@ check('every cause count preserved',
   lines.some((l) => l.includes('3 مولود جديد')) &&
   lines.some((l) => l.includes('2 وافد جديد')) &&
   lines.some((l) => l.includes('1 وفاة')) &&
-  lines.some((l) => l.includes('2 غادر المملكة')),
+  lines.some((l) => l.includes('2 مواطنًا غادر المملكة')),
   lines.join('|'));
 check('net preserved on its own line',
   lines[lines.length - 1].includes('صافي الزيادة 2'), lines.join('|'));

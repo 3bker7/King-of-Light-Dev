@@ -151,7 +151,7 @@ function genesisKingdoms(): WorldDemandKingdom[] {
  *  2026-12-17, details in full under 12 words). The bourse panel
  *  joined all three kingdoms into one 19-word line. */
 export function neighbourKingdomLineAr(k: WorldDemandKingdom): string {
-  return `${k.nameAr}: ${k.specialtyAr}، سكانها ${k.population}`;
+  return `${k.nameAr}: ${k.specialtyAr}، سكانها ${k.population} مواطنًا`;
 }
 
 /** V3.810: the month's neighbour trade as short visual lines —

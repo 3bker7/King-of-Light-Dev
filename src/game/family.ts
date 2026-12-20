@@ -573,14 +573,14 @@ export function populationCausesLinesAr(causes: {
   if (causes.births > 0) parts.push(`${causes.births} مولود جديد`);
   if (causes.arrivals > 0) parts.push(`${causes.arrivals} وافد جديد`);
   if (causes.deaths > 0) parts.push(`${causes.deaths} وفاة`);
-  if (causes.emigrated > 0) parts.push(`${causes.emigrated} غادر المملكة`);
+  if (causes.emigrated > 0) parts.push(`${causes.emigrated} مواطنًا غادر المملكة`);
   if (parts.length === 0) return ['لم يتغير عدد السكان'];
   const delta = populationDeltaOf(causes);
   const deltaAr =
     delta > 0
-      ? `صافي الزيادة ${delta}`
+      ? `صافي الزيادة ${delta} مواطنًا`
       : delta < 0
-        ? `صافي النقصان ${Math.abs(delta)}`
+        ? `صافي النقصان ${Math.abs(delta)} مواطنًا`
         : 'الصافي صفر';
   return ['حركة السكان:', ...parts, deltaAr];
 }

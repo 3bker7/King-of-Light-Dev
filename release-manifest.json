@@ -1,6 +1,6 @@
 {
- "version": "V3.1679",
- "digest": "a5059cd8359fba75c2f058deab9220ec955db7a9cd38e6f6a09d592b4720cea4",
+ "version": "V3.1680",
+ "digest": "0822d3775e1c9e3cd727d4736031d93e6c4d7c09275c0c6007cb1f74900e2b56",
  "files": [
   {
    "path": "index.html",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "54e6560d7fbe9310dbafcc7beddd2d084d19691b8d6e5912675a082be86cc870"
+   "sha256": "0648a29d4f79840995ee41d432be281e8cb2fbac40527d591e3e6ea8637faf9e"
   },
   {
    "path": "src/game/aging.ts",
@@ -828,7 +828,7 @@
   },
   {
    "path": "src/game/clothingView.ts",
-   "sha256": "5cc04edd50dc55121de52b9981417f2b33d0cd60023e56fd77bb3c26c18bc80b"
+   "sha256": "e8e9bc24d9020cd6eb4c142f4b0b33e7ea039ca6b835b3f7dab420e77793f845"
   },
   {
    "path": "src/game/constants.ts",
@@ -896,7 +896,7 @@
   },
   {
    "path": "src/game/family.ts",
-   "sha256": "94627b68a6ba8da78bfc56df39b5cf87bd2182a51885518390e6ded2aa6a9191"
+   "sha256": "228322b5d3f06002f28cba7a6fad6648d35a3af3fda713d4b58ca15614334e67"
   },
   {
    "path": "src/game/faraid.ts",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "6118e2c24b72b258f81fee36c3e83186123094a6d294098750097544bb47bd54"
+   "sha256": "c1c50e70cbd3199ecd5e14054082cc7a5ffe2f2830dd8b6d5596cb196abd2d9e"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4e3f0ee3c1d47ebb4330490fd67ab126b4f0386ac844b2c4c1b0a65bec235f01"
+   "sha256": "35704213c587a7a2bc86d8dff117c8f96fbae9fc12dddd1236ade569ce7f42d1"
   },
   {
    "path": "src/game/visas.ts",
@@ -1496,7 +1496,7 @@
   },
   {
    "path": "src/game/worldDemand.ts",
-   "sha256": "70ac6a6977526d478e072f5c9b00b37e29358f551fd36debefed0eed718535e0"
+   "sha256": "808d5812419b1c500c22a9418a06e5a716292eed8cb2b5333afcd8f5830e81ea"
   },
   {
    "path": "src/index.css",

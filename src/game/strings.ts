@@ -489,7 +489,7 @@ export const STRINGS = {
     housingRatio: (pop: number, cap: number) =>
       `السكان ${pop} مواطنًا / السعة ${cap} مواطنًا`,
     workersRatio: (employed: number, needed: number) =>
-      `العمال: ${employed} / ${needed}`,
+      `العمال: ${employed} عاملًا من ${needed} عاملًا`,
     hungerWarning: 'تنبيه جوع اليوم: الرضا محدد بحد أقصى 30 حتى يتوفر الطعام.',
     needsFood: 'الغذاء (45%) — من احتياجات المواطنين اليومية',
     needsWater: 'المياه (20%)',

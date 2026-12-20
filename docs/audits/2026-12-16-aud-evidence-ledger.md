@@ -8259,3 +8259,20 @@ failures identical to the V3.1678 base. One-minute simulation
 sound (96,278 ticks, gold 1282, population 13). Build green boot
 stamp V3.1679; manifest 426 files digest a5059cd8, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1680 people/building/clothing count units named (2026-12-20)
+Population-movement net and emigrated counts («صافي الزيادة 2»,
+«1 غادر المملكة»), neighbour-kingdom population («سكانها 175»),
+workers ratio («العمال: 3 / 5»), clothing sold counts («أطقم 5
+وأحذية 3») and advisor building delta («أضفت بئر إلى المملكة
+×3») printed bare while neighbouring lines name «مواطنًا»/
+«عاملًا». All now name their unit, every line under 12 words.
+Display only, no frozen-economy number changed. Guard v31680
+8 defect FAIL before (plus version/list), green after incl. 60
+ticks; v31679, honest-text, advisor-daily green; v3809 pin
+updated to the named wording, its old exact-version pin and
+family-test/v3810 failures identical to the V3.1679 base.
+One-minute simulation sound (96,144 ticks, gold 1282,
+population 13). Build green boot stamp V3.1680; manifest 426
+files digest 0822d377, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

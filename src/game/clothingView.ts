@@ -309,7 +309,7 @@ export function citizenClothingPurchaseWearView(
     'الثمن لصاحب المحل أو الخزينة',
     'قصر الشعب صفر من البيع',
     'من محله: لا فلوس تتحرك',
-    `اتباع بالمملكة أطقم ${soldOutfitsKingdom} وأحذية ${soldShoesKingdom}`,
+    `اتباع بالمملكة: ${soldOutfitsKingdom} طقمًا و${soldShoesKingdom} حذاءً`,
     `الاهتراء ${OUTFIT_WEAR_PER_MONTH}% شهريًا للابسه بس`,
     'اللي بالخزانة مش بيهتري',
     `عند ${WEAR_MAX}% يبطل صالحًا`,

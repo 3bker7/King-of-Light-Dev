@@ -3733,7 +3733,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           textAr:
             delta === 1
               ? `أضفت ${themeName(themeId)} إلى المملكة`
-              : `أضفت ${themeName(themeId)} إلى المملكة ×${delta}`,
+              : `أضفت ${themeName(themeId)} إلى المملكة ×${delta} مبنى`,
           action: { type: 'none' },
         });
       } else if (delta < 0) {
@@ -3742,7 +3742,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           textAr:
             delta === -1
               ? `أُزيل ${themeName(themeId)} من المملكة`
-              : `أُزيل ${themeName(themeId)} من المملكة ×${-delta}`,
+              : `أُزيل ${themeName(themeId)} من المملكة ×${-delta} مبنى`,
           // V3.1386: a removed buildable building prepares its
           // rebuild — never a medium loss line buttonless. Crown
           // landmarks (no build-dock category: palace, diamond
