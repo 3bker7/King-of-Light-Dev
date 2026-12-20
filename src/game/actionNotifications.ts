@@ -143,18 +143,22 @@ export function buildActionNotifications(
   }
 
   // 3. Collectable gold.
-  if (
+  // V3.1630: market claims settle in half-silver steps; flooring
+  // named a real 0.5 claim «0 فضة» and hid every half. Keep the
+  // exact half step; display only, no economy number changed.
+  const claimSilver =
     typeof input.pendingMarketClaimSilver === 'number' &&
-    Number.isFinite(input.pendingMarketClaimSilver) &&
-    input.pendingMarketClaimSilver > 0
-  ) {
+    Number.isFinite(input.pendingMarketClaimSilver)
+      ? Math.max(0, Math.round(input.pendingMarketClaimSilver * 2) / 2)
+      : 0;
+  if (claimSilver > 0) {
     items.push({
       id: 'claim:market',
       kind: 'claim',
       target: 'market',
       titleAr: 'مستحقات فضة في السوق',
-      bodyAr: `لديك ${formatSilverAr(Math.floor(input.pendingMarketClaimSilver))} بانتظار التحصيل — افتح السوق لتحصيلها.`,
-      amountSilver: Math.floor(input.pendingMarketClaimSilver),
+      bodyAr: `لديك ${formatSilverAr(claimSilver)} بانتظار التحصيل — افتح السوق لتحصيلها.`,
+      amountSilver: claimSilver,
     });
   }
   if (

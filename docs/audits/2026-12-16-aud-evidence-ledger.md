@@ -7485,3 +7485,15 @@ display/gate only, no frozen-economy number changed. Guard
 v31629 3 defect FAIL before (plus version/list), green after
 incl. 60 ticks. Manifest 426 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1630 market claim half silver (2026-12-20)
+Market claim notification floored claim silver: a real 0.5
+silver claim read «0 فضة» and 199.5 hid its half. Claim now
+keeps half-silver steps and names gold/silver under 12 words;
+display only, no frozen-economy number changed. Guard v31630
+4 defect FAIL before (plus version/list), 13/13 green after
+incl. 60 ticks; v31629, action-notifications, honest-text,
+advisor-daily green. One-minute simulation sound (90,378
+ticks, gold 1577, population 16). Build green boot stamp
+V3.1630; manifest 426 files digest e8f31027, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
