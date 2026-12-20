@@ -4400,3 +4400,17 @@ advisor-daily and v31391 green (actionable-deep-links 13
 pre-existing fails, identical before); build green boot stamp
 V3.1392; manifest 424 files digest 7166847e, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1393 advisor monthly food-cause lines stopped root: the
+monthly summary's food-shortage cause lines always armed a new
+building of the cause's root theme, even beside a
+maintenance-stopped building of that theme ready to serve again,
+and the legacy headcount armed a new farm beside a stopped farm.
+They now open the stopped root building (either half), arm the
+build only when none stands stopped, rootless causes stay
+buttonless, and no hunger stays silent. Guard v31393 2 defect
+FAIL before (plus version/list), 16/16 after incl. 60 ticks;
+honest-text 36/36, advisor-daily 83/83 and v31392 green
+(causes-ui 4 and v3230 2 pre-existing fails, identical before);
+build green boot stamp V3.1393; manifest 424 files, candidate
+rules 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.

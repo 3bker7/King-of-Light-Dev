@@ -2465,22 +2465,34 @@ export function computeAdvisorBriefing(
     // reads stats; it never writes treasury, stock or simulation.
     const shortageCauses = (input.lastMonthStats.foodShortageCauses ?? []).slice(0, 6);
     const shortageRoots = input.lastMonthStats.foodShortageCauseRoots ?? [];
+    // V3.1393: a maintenance-stopped root building is opened, not
+    // replaced — the cause lines armed a new building of the root
+    // theme beside a stopped one ready to serve again, and the
+    // legacy headcount armed a new farm beside a stopped farm.
+    const stoppedFarm = advisorStoppedThemeCubeId(input.cubes, 'farm');
     lines.push({
       severity: 'high',
       textAr: `${input.lastMonthStats.unmetFood} مواطن لم يجد غذاءً كافياً الشهر الماضي`,
       action:
         shortageCauses.length > 0
           ? { type: 'none' }
-          : { type: 'arm_theme', themeId: 'farm' },
+          : stoppedFarm !== null
+            ? { type: 'focus_cube', cubeId: stoppedFarm }
+            : { type: 'arm_theme', themeId: 'farm' },
     });
     for (let i = 0; i < shortageCauses.length; i++) {
       const root = shortageRoots[i] ?? null;
+      const stoppedRoot = root
+        ? advisorStoppedThemeCubeId(input.cubes, root)
+        : null;
       lines.push({
         severity: 'high',
         textAr: shortageCauses[i],
-        action: root
-          ? { type: 'arm_theme', themeId: root }
-          : { type: 'none' },
+        action: !root
+          ? { type: 'none' }
+          : stoppedRoot !== null
+            ? { type: 'focus_cube', cubeId: stoppedRoot }
+            : { type: 'arm_theme', themeId: root },
       });
     }
   }
