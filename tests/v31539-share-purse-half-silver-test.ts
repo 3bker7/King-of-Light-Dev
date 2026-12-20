@@ -21,17 +21,17 @@ ok('guard in curated list',
 // Richest purse keeps its half against the price.
 ok('open richest half named',
   shareOfferNoBuyerLineAr({ inShufa: false, priceSilver: 100, adultCount: 2, richestPurseSilver: 99.5 })
-    === 'أغنى بالغ معاه 99.5 والثمن 100 فضة',
+    === 'أغنى بالغ 99.5 فضة، الثمن 1 ذهب',
   String(shareOfferNoBuyerLineAr({ inShufa: false, priceSilver: 100, adultCount: 2, richestPurseSilver: 99.5 })));
 ok('shufa richest half named',
   shareOfferNoBuyerLineAr({ inShufa: true, priceSilver: 300, adultCount: 1, richestPurseSilver: 298.5 })
-    === 'أغنى شريك معاه 298.5 والثمن 300 فضة',
+    === 'أغنى شريك 2 ذهب و98.5 فضة، الثمن 3 ذهب',
   String(shareOfferNoBuyerLineAr({ inShufa: true, priceSilver: 300, adultCount: 1, richestPurseSilver: 298.5 })));
 ok('half purse covering price stays silent',
   shareOfferNoBuyerLineAr({ inShufa: false, priceSilver: 99, adultCount: 1, richestPurseSilver: 99.5 }) === null);
 ok('whole silver unchanged',
   shareOfferNoBuyerLineAr({ inShufa: false, priceSilver: 500, adultCount: 3, richestPurseSilver: 499 })
-    === 'أغنى بالغ معاه 499 والثمن 500 فضة');
+    === 'أغنى بالغ 4 ذهب و99 فضة، الثمن 5 ذهب');
 
 // Panel purse keeps the half, forged clamped at 99.5.
 const panel = readFileSync('src/components/SharesPanel.tsx', 'utf8');

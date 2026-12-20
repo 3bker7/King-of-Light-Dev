@@ -30,7 +30,7 @@ import type {
   ShareOffer,
 } from './types';
 import { frac, fAdd, fSub, fCmp, FRAC_ZERO, FRAC_ONE, type Frac } from './faraid';
-import { purseValueSilver } from './silver';
+import { formatSilverAr, purseValueSilver } from './silver';
 import { ageYears } from './citizens';
 
 export const INHERITANCE_ADULT_AGE = 18;
@@ -559,7 +559,7 @@ export function acceptShareOffer(
     ledgerItem: {
       kind: 'trade',
       amount: Math.floor(offer.priceSilver / 100),
-      labelAr: `بيع نصيب ${offered.n}/${offered.d} من أصل #\n${offer.cubeId} مقابل ${offer.priceSilver} فضة (عقد فوري)`,
+      labelAr: `بيع نصيب ${offered.n}/${offered.d} من أصل #\n${offer.cubeId} مقابل ${formatSilverAr(offer.priceSilver)} (عقد فوري)`,
     },
   };
 }
@@ -583,7 +583,9 @@ export function shareOfferNoBuyerLineAr(input: {
       ? 'مفيش شريك بالغ غير البائع دلوقتي'
       : 'مفيش بالغ غير البائع يشتري دلوقتي';
   }
+  // V3.1560: purse and price are silver totals past one gold —
+  // name gold and silver like the offer card, not raw counts.
   return input.inShufa
-    ? `أغنى شريك معاه ${richest} والثمن ${price} فضة`
-    : `أغنى بالغ معاه ${richest} والثمن ${price} فضة`;
+    ? `أغنى شريك ${formatSilverAr(richest)}، الثمن ${formatSilverAr(price)}`
+    : `أغنى بالغ ${formatSilverAr(richest)}، الثمن ${formatSilverAr(price)}`;
 }

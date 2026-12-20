@@ -46,7 +46,7 @@ if (line) {
     inShufa: true, priceSilver: 500, adultCount: 2, richestPurseSilver: 320,
   });
   ok('shufa purses below price named with numbers',
-    shufaPoor === 'أغنى شريك معاه 320 والثمن 500 فضة', String(shufaPoor));
+    shufaPoor === 'أغنى شريك 3 ذهب و20 فضة، الثمن 5 ذهب', String(shufaPoor));
 
   const openNoAdult = line({
     inShufa: false, priceSilver: 500, adultCount: 0, richestPurseSilver: 0,
@@ -58,7 +58,7 @@ if (line) {
     inShufa: false, priceSilver: 500, adultCount: 3, richestPurseSilver: 499,
   });
   ok('open purses below price named with numbers',
-    openPoor === 'أغنى بالغ معاه 499 والثمن 500 فضة', String(openPoor));
+    openPoor === 'أغنى بالغ 4 ذهب و99 فضة، الثمن 5 ذهب', String(openPoor));
 
   ok('eligible buyer stays silent',
     line({ inShufa: true, priceSilver: 500, adultCount: 1, richestPurseSilver: 500 }) === null &&

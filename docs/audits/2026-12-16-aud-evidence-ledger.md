@@ -6552,3 +6552,15 @@ after incl. 60 ticks; v31558/honest-text/advisor-daily green
 (11/11 files); build green boot stamp V3.1559; manifest 426
 files digest 8820c408, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1560 share-money silver name: share price and richest purse are
+silver totals routinely past one gold, and the offer card already
+named them gold and silver, but the no-buyer line named raw counts
+(«معاه 298.5 والثمن 300 فضة») and the sale ledger label named the
+raw price. Both now name gold and silver through formatSilverAr;
+line shortened to stay under 12 words. Guard v31560 6 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31559/v31539/v31480/honest-text/advisor-daily green (13/13 files);
+build green boot stamp V3.1560; manifest 426 files digest 4912e57d,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
