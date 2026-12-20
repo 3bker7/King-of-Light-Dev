@@ -9,6 +9,11 @@ import {
   skillLevelForPractice,
 } from './skills';
 import { computeWorkerCounts, workingCitizenIds, type WorkerCounts } from './workerCounts';
+import {
+  citizensCountAr, monthsCountAr, pointsCountAr, seatsCountAr,
+  seekersCountAr, staleRecordsCountAr, unemployedCountAr,
+  workersCountAr,
+} from './countNounAr';
 import type {
   Citizen,
   CitizenAttrKey,
@@ -804,41 +809,41 @@ export function jobsSkillUnemploymentView(
   const linesAr = [
     counts.needed === 0
       ? 'مكان العمل: مفيش مقاعد مطلوبة في مباني قائمة دلوقتي.'
-      : `المطلوب ${counts.needed} مقعد · معيّن ${workingIds.size} عاملًا · الشاغر ${counts.vacant} مقعدًا`,
+      : `المطلوب ${seatsCountAr(counts.needed)} · معيّن ${workersCountAr(workingIds.size)} · الشاغر ${seatsCountAr(counts.vacant)}`,
     ...(counts.needed === 0
       ? []
       : [
-          `منهم ${crownWorkers} عاملًا بمنشآت المملكة و${privateWorkers} عاملًا عند مواطنين.`,
-          `مقاعد التشغيل ${counts.staffedCapacity} مقعدًا: سعة تشغيل مش عدد ناس.`,
+          `منهم ${workersCountAr(crownWorkers)} بمنشآت المملكة و${workersCountAr(privateWorkers)} عند مواطنين.`,
+          `مقاعد التشغيل ${seatsCountAr(counts.staffedCapacity)}: سعة تشغيل مش عدد ناس.`,
         ]),
     'التعيين: مكان واحد لكل مواطن، والطاقم بحد عمال المنشأة.',
     'التوزيع بالدور على المنشآت قبل أي زيادة.',
     'التعيين بيتراجع كل يوم وآخر الشهر.',
-    `الاختيار بالكفاءة و${LABOR_WAITING_BONUS_PER_MONTH} نقطة لكل شهر انتظار.`,
+    `الاختيار بالكفاءة و${pointsCountAr(LABOR_WAITING_BONUS_PER_MONTH)} لكل شهر انتظار.`,
     'المهارة المكتسبة بالممارسة مش داخلة في أولوية التعيين.',
-    `سن الشغل ١٨–٦٤: ${counts.workingAge} مواطنًا · بلا مكان: ${unemployed} مواطنًا`,
-    `نسبة التشغيل ${ratePct}٪ · باحثون بسيرة نشطة: ${seekerIds.size} باحثًا`,
-    ...(seniorSeekers > 0 ? [`من الباحثين ${seniorSeekers} مواطنًا فوق ٦٤ سنة.`] : []),
-    ...(longestWaitMonths > 0 ? [`أطول انتظار ${longestWaitMonths} شهر.`] : []),
+    `سن الشغل ١٨–٦٤: ${citizensCountAr(counts.workingAge)} · بلا مكان: ${citizensCountAr(unemployed)}`,
+    `نسبة التشغيل ${ratePct}٪ · باحثون بسيرة نشطة: ${seekersCountAr(seekerIds.size)}`,
+    ...(seniorSeekers > 0 ? [`من الباحثين ${citizensCountAr(seniorSeekers)} فوق ٦٤ سنة.`] : []),
+    ...(longestWaitMonths > 0 ? [`أطول انتظار ${monthsCountAr(longestWaitMonths)}.`] : []),
     'العاطل والباحث مش نفس العدد.',
     'كبير السن ممكن يتعيّن ويتحسب بيشتغل.',
     ...(unemployedWithoutCv > 0
-      ? [`فيه ${unemployedWithoutCv} عاطل لسه سيرته مش نشطة.`]
+      ? [`فيه ${unemployedCountAr(unemployedWithoutCv)} لسه سيرته مش نشطة.`]
       : []),
-    `شهر شغل فعلي في المهنة بيزوّد ${SKILL_LEVEL_PER_MONTH} نقاط.`,
-    `الحد ${SKILL_LEVEL_MAX} نقطة بعد ${SKILL_LEVEL_MAX / SKILL_LEVEL_PER_MONTH} شهر؛ السرعة لحد +٥٠٪.`,
+    `شهر شغل فعلي في المهنة بيزوّد ${pointsCountAr(SKILL_LEVEL_PER_MONTH)}.`,
+    `الحد ${pointsCountAr(SKILL_LEVEL_MAX)} بعد ${monthsCountAr(SKILL_LEVEL_MAX / SKILL_LEVEL_PER_MONTH)}؛ السرعة لحد +٥٠٪.`,
     'شهر الممارسة بعد شغله فعلًا، مش عند التعيين.',
     'مهنة جديدة تبدأ من صفر والمهارة القديمة محفوظة.',
-    `ممارسون حاليًا ${skilledWorkers} عاملًا · بالحد الكامل ${masterWorkers} عاملًا`,
+    `ممارسون حاليًا ${workersCountAr(skilledWorkers)} · بالحد الكامل ${workersCountAr(masterWorkers)}`,
     'المهارة تسرّع الإنتاج؛ مش ترقية ولا أولوية تعيين.',
     'العامل القاعد ما بيطلعش عشان منتظر أقدم منه.',
-    `الإحلال بفرق ${LABOR_REPLACEMENT_THRESHOLD} نقطة فوق الأضعف والأقدمية (لحد ${LABOR_TENURE_BONUS_MAX} نقطة).`,
+    `الإحلال بفرق ${pointsCountAr(LABOR_REPLACEMENT_THRESHOLD)} فوق الأضعف والأقدمية (لحد ${pointsCountAr(LABOR_TENURE_BONUS_MAX)}).`,
     'مفيش معاد مضمون لشغل.',
     'مفيش سبب رفض فردي مسجل.',
   ];
   if (counts.staleRecords > 0) {
     linesAr.push(
-      `${counts.staleRecords} قيد عمل قديم، مش محسوبين شغل.`
+      `${staleRecordsCountAr(counts.staleRecords)}، مش محسوبين شغل.`
     );
   }
 

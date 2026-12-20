@@ -8926,3 +8926,17 @@ sound (91,854 ticks, gold 1692, population 16). Build
 green boot stamp V3.1724; manifest 427 files digest
 57e331d9, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1725 labor-office counted nouns: jobs face printed fixed
+forms («المطلوب 3 مقعد · معيّن 3 عاملًا», «و2 نقطة لكل
+شهر», «أطول انتظار 3 شهر», «3 باحثًا», «3 قيد عمل
+قديم»); now countedNounAr («3 مقاعد», «3 عمال», «2
+نقطتان», «3 أشهر», «3 باحثين», «3 قيود عمل قديمة»).
+Guard v31725 fail-before (helpers missing, fixed forms)
+then green incl. 60 ticks; v31724, v31665 (pins updated),
+honest-text, advisor-daily green; v3315 back to base
+13/16 (pins updated). One-minute simulation sound
+(94,742 ticks, gold 1688, population 16). Build green
+boot stamp V3.1725; manifest 427 files digest 613b3241,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

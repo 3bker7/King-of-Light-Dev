@@ -29,25 +29,25 @@ const view = jobsSkillUnemploymentView(
   fresh.citizens, fresh.cubes, fresh.population, fresh.totalMonths);
 const lines = view.linesAr;
 ok('appointed and vacant name unit',
-  lines.some((l) => /^المطلوب \d+ مقعد · معيّن \d+ عاملًا · الشاغر \d+ مقعدًا$/.test(l)),
+  lines.some((l) => /^المطلوب \d+ (مقعد|مقعدان|مقاعد|مقعدًا) · معيّن \d+ (عامل|عاملان|عمال|عاملًا) · الشاغر \d+ (مقعد|مقعدان|مقاعد|مقعدًا)$/.test(l)),
   lines.join(' | '));
 ok('crown and private workers name unit',
-  lines.some((l) => /^منهم \d+ عاملًا بمنشآت المملكة و\d+ عاملًا عند مواطنين\.$/.test(l)),
+  lines.some((l) => /^منهم \d+ (عامل|عاملان|عمال|عاملًا) بمنشآت المملكة و\d+ (عامل|عاملان|عمال|عاملًا) عند مواطنين\.$/.test(l)),
   lines.join(' | '));
 ok('staffed capacity names seats',
-  lines.some((l) => /^مقاعد التشغيل \d+ مقعدًا: سعة تشغيل مش عدد ناس\.$/.test(l)),
+  lines.some((l) => /^مقاعد التشغيل \d+ (مقعد|مقعدان|مقاعد|مقعدًا): سعة تشغيل مش عدد ناس\.$/.test(l)),
   lines.join(' | '));
 ok('working age and unemployed name citizens',
-  lines.some((l) => /^سن الشغل ١٨–٦٤: \d+ مواطنًا · بلا مكان: \d+ مواطنًا$/.test(l)),
+  lines.some((l) => /^سن الشغل ١٨–٦٤: \d+ (مواطن|مواطنان|مواطنين|مواطنًا) · بلا مكان: \d+ (مواطن|مواطنان|مواطنين|مواطنًا)$/.test(l)),
   lines.join(' | '));
 ok('seekers name unit',
-  lines.some((l) => /^نسبة التشغيل \d+٪ · باحثون بسيرة نشطة: \d+ باحثًا$/.test(l)),
+  lines.some((l) => /^نسبة التشغيل \d+٪ · باحثون بسيرة نشطة: \d+ (باحث|باحثان|باحثين|باحثًا)$/.test(l)),
   lines.join(' | '));
 ok('skill cap names points',
   lines.some((l) => /^الحد \d+ نقطة بعد \d+ شهر؛ السرعة لحد \+٥٠٪\.$/.test(l)),
   lines.join(' | '));
 ok('skilled and master workers name unit',
-  lines.some((l) => /^ممارسون حاليًا \d+ عاملًا · بالحد الكامل \d+ عاملًا$/.test(l)),
+  lines.some((l) => /^ممارسون حاليًا \d+ (عامل|عاملان|عمال|عاملًا) · بالحد الكامل \d+ (عامل|عاملان|عمال|عاملًا)$/.test(l)),
   lines.join(' | '));
 ok('replacement tenure cap names points',
   lines.some((l) => /\(لحد \d+ نقطة\)\.$/.test(l)),

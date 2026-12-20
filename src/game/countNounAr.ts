@@ -487,3 +487,20 @@ export const BACHELOR_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 عزّاب» / «11 أعزبًا» — bachelor count. */
 export const bachelorsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, BACHELOR_COUNT_FORMS_AR)}`;
+
+export const SEEKER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'باحث', two: 'باحثان', few: 'باحثين', many: 'باحثًا',
+};
+
+/** «3 باحثين» / «11 باحثًا» — active-CV seeker count. */
+export const seekersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SEEKER_COUNT_FORMS_AR)}`;
+
+export const STALE_RECORD_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قيد عمل قديم', two: 'قيدا عمل قديمان',
+  few: 'قيود عمل قديمة', many: 'قيد عمل قديمًا',
+};
+
+/** «3 قيود عمل قديمة» / «11 قيد عمل قديمًا» — stale-record count. */
+export const staleRecordsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, STALE_RECORD_COUNT_FORMS_AR)}`;

@@ -78,7 +78,7 @@ function citizen(over: Partial<Citizen>): Citizen {
     && view.seekers === 0 && view.crownWorkers === 6
     && view.privateWorkers === 0 && view.skilledWorkers === 0,
     'founding unemployment, seekers and skill are real');
-  ok(text.includes('المطلوب 10 مقعد') && text.includes('الشاغر 4')
+  ok(text.includes('المطلوب 10 مقاعد') && text.includes('الشاغر 4')
     && text.includes('سعة تشغيل مش عدد ناس')
     && text.includes('نسبة التشغيل 100٪'),
     'seat versus staffed-capacity distinction declared');
@@ -133,7 +133,7 @@ function citizen(over: Partial<Citizen>): Citizen {
     'unemployment differs from seekers; senior and no-CV named');
   ok(text.includes('العاطل والباحث مش نفس العدد')
     && text.includes('كبير السن ممكن يتعيّن')
-    && text.includes('عاطل لسه سيرته مش نشطة'),
+    && text.includes('3 عاطلين لسه سيرته مش نشطة'),
     'unemployment versus seeker limits declared');
   ok(text.includes('شهر شغل فعلي في المهنة بيزوّد 4 نقاط')
     && text.includes('الحد 100 نقطة بعد 25 شهر')
