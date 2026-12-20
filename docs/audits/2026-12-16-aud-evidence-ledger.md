@@ -6115,3 +6115,12 @@ advisor-daily green; build green boot stamp V3.1523;
 manifest 426 files digest 254fbdd6, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1524 bourse purse half silver: bourse face floored treasury
+and palace purses to whole silver (99.5 showed "99 فضة", half
+alone showed 0). Purses now keep the half, forged clamped at
+99.5. Guard v31524 4 defect FAIL before (plus version/list),
+green after incl. 60 ticks; v31523/honest-text/advisor-daily
+green (11/11 files); build green boot stamp V3.1524; manifest
+426 files digest 76098363, candidate rules 8d6a81fc excluded.
+No frozen-economy number changed. No Firebase/public. AUD 0/24.

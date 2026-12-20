@@ -55,12 +55,16 @@ export function boursePriceDealSourceView(
     (sum, r) => sum + Math.max(0, Math.floor(state.dailySold[r] ?? 0)),
     0
   );
+  // V3.1524: purses settle in half-silver steps — keep the half,
+  // forged purse clamped under one gold like every silver remainder.
+  const purseSilver = (v: number | undefined) =>
+    Math.min(99.5, Math.max(0, Math.round((v ?? 0) * 2) / 2));
   const treasurySilver =
     Math.max(0, Math.floor(state.gold)) * 100 +
-    Math.max(0, Math.floor(state.treasurySilver ?? 0));
+    purseSilver(state.treasurySilver);
   const palaceSilver =
     Math.max(0, Math.floor(state.palaceOfPeople.gold)) * 100 +
-    Math.max(0, Math.floor(state.palaceOfPeople.silver ?? 0));
+    purseSilver(state.palaceOfPeople.silver);
   const book = state.bourseReceipts;
   // V3.1317: same working definition as the price engine — a
   // stopped or unstaffed office/market grants no discount/bonus,
