@@ -1019,6 +1019,15 @@ export const DIAMOND_COUNT_FORMS_AR: CountNounFormsAr = {
 export const diamondsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DIAMOND_COUNT_FORMS_AR)}`;
 
+export const REGISTERED_DIAMOND_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ماسة مسجلة', two: 'ماستان مسجلتان',
+  few: 'ماسات مسجلة', many: 'ماسةً مسجلة',
+};
+
+/** «3 ماسات مسجلة» / «20 ماسةً مسجلة» — registered diamond count. */
+export const registeredDiamondsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, REGISTERED_DIAMOND_COUNT_FORMS_AR)}`;
+
 export const MONTH_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'شهرًا', two: 'شهرين', few: 'أشهر', many: 'شهرًا',
 };

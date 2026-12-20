@@ -58,7 +58,7 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
-import { travelersCountAr, unitsCountAr, unitsObjectCountAr } from './game/countNounAr';
+import { citizensCountAr, registeredDiamondsCountAr, travelersCountAr, unitsCountAr, unitsObjectCountAr } from './game/countNounAr';
 import { referralGrantGold } from './game/referral';
 import {
   captureReferralRefFromUrl,
@@ -5859,7 +5859,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           referralReadyGrants={referralReadyGrants.map((g) => ({
             id: g.id,
             labelAr: g.labelAr,
-            summaryAr: `هتستلم\n ${g.reward.diamonds ?? 0} ماس مسجّل + ${referralGrantGold(g.reward, state.citizens.length)} ذهب\n(${g.reward.goldFlat ? `${g.reward.goldFlat} ذهب + ` : ''}${g.reward.goldPerCitizen ?? 0} ذهب لكل مواطن × ${state.citizens.length} مواطن دلوقتي)${g.reward.packageId === 'pharaonic' ? '\n+ سكن الفراعنة: خمسة مباني وأرضية\nملكية دائمة' : ''}.\nمنحة بالدفتر\nمش خصم من خزانتك.`,
+            summaryAr: `هتستلم\n ${registeredDiamondsCountAr(g.reward.diamonds ?? 0)} + ${referralGrantGold(g.reward, state.citizens.length)} ذهب\n(${g.reward.goldFlat ? `${g.reward.goldFlat} ذهب + ` : ''}${g.reward.goldPerCitizen ?? 0} ذهب لكل مواطن × ${citizensCountAr(state.citizens.length)} دلوقتي)${g.reward.packageId === 'pharaonic' ? '\n+ سكن الفراعنة: خمسة مباني وأرضية\nملكية دائمة' : ''}.\nمنحة بالدفتر\nمش خصم من خزانتك.`,
           }))}
           onClaimReferralGrant={handleClaimReferralGrant}
           referralMessageAr={referralMessageAr}

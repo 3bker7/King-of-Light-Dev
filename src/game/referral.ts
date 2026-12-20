@@ -24,6 +24,7 @@ import {
   sanitizeOpenGoalsOnHydrate,
   type OpenGoalsState,
 } from './openGoals';
+import { diamondsCountAr } from './countNounAr';
 
 /** Flip ONLY after Ahmed publishes the candidate rules. */
 export const REFERRAL_RULES_PUBLISHED = false;
@@ -119,10 +120,10 @@ export function referralView(input: {
       ? 'الدعوة تتسجل تلقائيًا، وتكسبان معًا.'
       : 'عند الفتح تتسجل الدعوة وتكسبان معًا.',
     'بلا تسجيل دخول: لا تسجيل ولا جائزة.',
-    'الداعي: 10 ماس + 3 ذهب/مواطن.',
+    `الداعي: ${diamondsCountAr(REFERRAL_INVITER_REWARD.diamonds)} + 3 ذهب/مواطن.`,
     `مواطنوك ${citizens} — مثالك الآن ${inviterGold} ذهب.`,
     'العدد يُحسب لحظة الضغط.',
-    'المدعو: 20 ماس + سكن الفراعنة دائمًا.',
+    `المدعو: ${diamondsCountAr(REFERRAL_INVITEE_REWARD.diamonds)} + سكن الفراعنة دائمًا.`,
     'السكن خمسة مباني وأرضية بس.',
     '+500 ذهب + 3 ذهب/مواطن.',
     `مثال على مواطنيك: ${inviteeGold} ذهب.`,

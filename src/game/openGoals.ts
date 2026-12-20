@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
-import { citizensCountAr, minutesCountAr } from './countNounAr';
+import { citizensCountAr, diamondsCountAr, minutesCountAr, registeredDiamondsCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -186,7 +186,7 @@ const REWARD_LABEL: Record<OpenGoalRewardKind, (n: number) => string> = {
   coins: (n) => `+${formatCoinsAr(Math.round(n * 100))}`,
   goldPerCitizen: (n) => `+${n} ذهب لكل مواطن`,
   silverPerCitizen: (n) => `+${n} فضة لكل مواطن`,
-  diamonds: (n) => `+${n} ماس مسجّل`,
+  diamonds: (n) => `+${registeredDiamondsCountAr(n)}`,
   goldFlat: (n) => `+${n} ذهب`,
 };
 /** V3.195 (احمد): daily goals are NOT fixed — a larger pool rotates
@@ -441,14 +441,14 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   const login22 = g.loginDaysMonth.length >= 22;
   const login18 = g.loginDaysMonth.length >= 18;
   claim(`collect-month35:${M}`, g.collectedMonth >= 35000 && login22, () => { reward.coins += 5; reward.goldPerCitizen += 45; }, 'شهري: 35000 مورد ودخول 22 يوم — +5 عملات و+45 ذهب/مواطن');
-  claim(`collect-month50:${M}`, g.collectedMonth >= 50000 && login18, () => { reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2; }, '50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +2 ماس');
+  claim(`collect-month50:${M}`, g.collectedMonth >= 50000 && login18, () => { reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2; }, `50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +${diamondsCountAr(2)}`);
   claim(`employ:${M}`, (ev.employed ?? 0) >= g.employmentTarget, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `شهري: توظيف ${citizensCountAr(g.employmentTarget)} — +2 عملة و+1 ذهب/مواطن`);
-  claim(`trade-250-month:${M}`, g.tradePlayersMonth.length >= 250, () => { reward.diamonds += 3; }, 'هدف شهري: تجارة مع 250 لاعباً — +3 ماس');
+  claim(`trade-250-month:${M}`, g.tradePlayersMonth.length >= 250, () => { reward.diamonds += 3; }, `هدف شهري: تجارة مع 250 لاعباً — +${diamondsCountAr(3)}`);
   if ((ev.allianceMembers ?? 0) > 3 && !g.allianceClaimed && !g.ready.includes('alliance')) {
     g = { ...g, ready: [...g.ready, 'alliance'].slice(-10000) };
   }
   claim('invest-500', g.investedGoldTotal >= 500, () => { reward.coins += 2; }, 'هدف: استثمار 500 ذهب في شعبك — +2 عملة ملكية');
-  claim('invest-2000', g.investedGoldTotal >= 2000, () => { reward.diamonds += 1; }, 'هدف: استثمار 2000 ذهب في شعبك — +1 ماس');
+  claim('invest-2000', g.investedGoldTotal >= 2000, () => { reward.diamonds += 1; }, `هدف: استثمار 2000 ذهب في شعبك — +${diamondsCountAr(1)}`);
   // Ahmed endless invite-friend goal (2026-12-13), exact: EVERY
   // invited friend who logs in 15 days AND completes the daily hour
   // mission on those days earns the inviter 7 diamonds + 10 gold per
@@ -498,28 +498,28 @@ export function claimOpenGoalReward(
     reward.labelsAr.push('شهري: 35000 مورد ودخول 22 يوم — +5 عملات و+45 ذهب/مواطن');
   } else if (baseId === 'collect-month50') {
     reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2;
-    reward.labelsAr.push('50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +2 ماس');
+    reward.labelsAr.push(`50000 مورد، 18 يوم — +5 عملات، +45 ذهب/مواطن، +${diamondsCountAr(2)}`);
   } else if (baseId === 'employ') {
     reward.coins += 2; reward.goldPerCitizen += 1;
     reward.labelsAr.push(`شهري: توظيف ${citizensCountAr(g.employmentTarget)} — +2 عملة و+1 ذهب/مواطن`);
   } else if (baseId === 'trade-250-month') {
     reward.diamonds += 3;
-    reward.labelsAr.push('هدف شهري: تجارة مع 250 لاعباً — +3 ماس');
+    reward.labelsAr.push(`هدف شهري: تجارة مع 250 لاعباً — +${diamondsCountAr(3)}`);
   } else if (claimId === 'invest-500') {
     reward.coins += 2;
     reward.labelsAr.push('هدف: استثمار 500 ذهب في شعبك — +2 عملة ملكية');
   } else if (claimId === 'invest-2000') {
     reward.diamonds += 1;
-    reward.labelsAr.push('هدف: استثمار 2000 ذهب في شعبك — +1 ماس');
+    reward.labelsAr.push(`هدف: استثمار 2000 ذهب في شعبك — +${diamondsCountAr(1)}`);
   } else if (claimId === 'alliance') {
     reward.diamonds += 3;
-    reward.labelsAr.push('مرة واحدة: تحالف أكثر من 3 عند تأكيده — +3 ماس');
+    reward.labelsAr.push(`مرة واحدة: تحالف أكثر من 3 عند تأكيده — +${diamondsCountAr(3)}`);
   } else if (baseId === 'invite-friend') {
     reward.diamonds += 7; reward.goldPerCitizen += 10;
-    reward.labelsAr.push('صديق: 15 يوم دخول وساعة يومية — +7 ماس و+10 ذهب/مواطن');
+    reward.labelsAr.push(`صديق: 15 يوم دخول وساعة يومية — +${diamondsCountAr(7)} و+10 ذهب/مواطن`);
   } else if (claimId === 'invite-code') {
     reward.diamonds += 3; reward.goldFlat += 300; reward.coins += 3; reward.goldPerCitizen += 3;
-    reward.labelsAr.push('كود صديق: +3 ماس و+300 ذهب و+3 عملات و+3 ذهب/مواطن');
+    reward.labelsAr.push(`كود صديق: +${diamondsCountAr(3)} و+300 ذهب و+3 عملات و+3 ذهب/مواطن`);
   } else {
     return { goals: g, reward: emptyReward(), status: 'not-ready' };
   }
@@ -554,11 +554,11 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `وادخل 22 يوم (${s.loginDaysMonth.length}/22).`,
     'الجائزة: 5 عملات و45 ذهبًا/مواطن.',
     `أو 50000 ودخول 18 (${s.loginDaysMonth.length}/18).`,
-    'الجائزة: 5 و45 و2 ماس.',
+    `الجائزة: 5 و45 و${diamondsCountAr(2)}.`,
     `شغّل ${s.employmentTarget} (${employed}/${s.employmentTarget}).`,
     'الجائزة: عملتان وذهب لكل مواطن.',
     `تاجر مع 250 لاعب (${s.tradePlayersMonth.length}/250).`,
-    'جائزة التجارة: 3 ماس.',
+    `جائزة التجارة: ${diamondsCountAr(3)}.`,
     'تفاصيل الدعوة موجودة في الإعدادات.',
     'الإكمال لوحده مش بيصرف.',
     'اضغط «استلم الجائزة» بنفسك.',
@@ -575,7 +575,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     // goal cards («استثمر 500 ذهب في شعبك»), never bare numbers.
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب.`,
     'استثمار 500 ذهب يجهّز عملتين، و2000 ذهب يجهّز ماسة.',
-    'تحالف أكثر من 3: 3 ماس عند تأكيده.',
+    `تحالف أكثر من 3: ${diamondsCountAr(3)} عند تأكيده.`,
     s.allianceClaimed ? 'التحالف: تم.' : 'لا يُحسب من السفارات الثنائية بعد.',
     ...(s.allianceClaimed ? [] : ['مفيش سجل تحالف جماعي مؤكد.']),
   ];
@@ -621,7 +621,7 @@ export function monthlyRewardsView(
     `دخلت ${loginDays}/22 يوم.`,
     'الجائزة: 5 عملات و45 ذهبًا/مواطن.',
     'أو 50000 ودخول 18 يوم.',
-    'الجائزة: 5 و45 و2 ماس.',
+    `الجائزة: 5 و45 و${diamondsCountAr(2)}.`,
     'الهدفان منفصلان، كلٌّ لوحده.',
     'هدف 50000 بالتحدي، لكنه شهري.',
     'وبيتصفّر مع الشهر الجديد.',
@@ -643,7 +643,7 @@ export function monthlyRewardsView(
     'حسابات بائعين مختلفة بسوق اللاعبين.',
     'لازم إيصال شراء فعلي.',
     'مش أسماء معروضة ولا بيع منك.',
-    'جائزتها 3 ماس مسجّل.',
+    `جائزتها ${registeredDiamondsCountAr(3)}.`,
     'تقدم الشهر الحالي بالأسماء يكمل.',
     'من الشهر الجديد العدّ بالحسابات.',
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب.`,

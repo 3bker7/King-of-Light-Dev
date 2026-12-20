@@ -23,7 +23,7 @@ import {
   xpForClaimedGoal,
   type OpenGoalsState,
 } from './openGoals';
-import { hoursCountAr, minutesCountAr } from './countNounAr';
+import { diamondsCountAr, hoursCountAr, minutesCountAr } from './countNounAr';
 
 export interface InviteCodeVerificationRewardView {
   titleAr: string;
@@ -137,13 +137,13 @@ export function inviteCodeVerificationRewardView(input: {
     linesAr.push('صاحب الكود لسه مش مؤكد.');
     linesAr.push('الكتابة مش تأكيد — لا موعد مضمون.');
   }
-  linesAr.push('جائزة الكود: 3 ماس + 300 ذهب.');
+  linesAr.push(`جائزة الكود: ${diamondsCountAr(3)} + 300 ذهب.`);
   linesAr.push('+3 عملات ملك + 3 ذهب/مواطن.');
   linesAr.push(`خبرتها ${xpForClaimedGoal('invite-code')} عند ضغط «استلم الجائزة».`);
   linesAr.push('منحة من اللعبة — لا خصم من الخزينة.');
   linesAr.push('الماس رصيد منحة، غير قابل للصرف الآن.');
   linesAr.push('عملات الملك مغطاة باحتياطي فضة.');
-  linesAr.push('صديق 15 يومًا وساعة يومية: 7 ماس.');
+  linesAr.push(`صديق 15 يومًا وساعة يومية: ${diamondsCountAr(7)}.`);
   linesAr.push('+10 ذهب/مواطن، مرة لكل صديق، بلا حد.');
   linesAr.push(`خبرتها ${xpForClaimedGoal('invite-friend')} عند الاستلام.`);
   linesAr.push(`المسجل ${recorded.recordedFriends} — أفضل تقدم ${recorded.bestFriendDays}/15 يوم.`);

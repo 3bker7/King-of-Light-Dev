@@ -112,8 +112,8 @@ ok(account.codeTreasuryCostSilver === 0
   && account.codeNetTreasuryDeltaSilver === 300 * 100
   && account.friendCostSilver === 0
   && account.codeCovered && account.friendCovered
-  && account.linesAr.some((l) => l.includes('3 ماس + 300 ذهب'))
-  && account.linesAr.some((l) => l.includes('7 ماس')),
+  && account.linesAr.some((l) => l.includes('3 ماسات + 300 ذهب'))
+  && account.linesAr.some((l) => l.includes('7 ماسات')),
   'grant law: zero treasury cost, net is flat grant alone');
 const poor = viewOf(fresh(10));
 ok(poor.linesAr.some((l) => l.includes('منحة من اللعبة'))

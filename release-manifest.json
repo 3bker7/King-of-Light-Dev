@@ -1,6 +1,6 @@
 {
- "version": "V3.1772",
- "digest": "31a3586c812d9ab04e993380d00cbfac8ef628f798db00d32496afde592acafa",
+ "version": "V3.1773",
+ "digest": "01b8674be3263f81d3bcba6943a8a0fd2c3ce94643722cb0fd00c80de8c5fc81",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "b21d42df9acf890cb7bd5f3965e0f3ebc30f986197967bdfb0929fb5db525c6d"
+   "sha256": "6fb364fa456c87e2052ad54cd14e93980219033f6578137e9df2cddb55886d89"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "7e97bf801ab7252cfc5c7d7a1dbc58f33b8620152cd0ff2ca0543646fbdcfa9e"
+   "sha256": "65a822bd5d74f3f8788606828129e9b177846e2bf49c7912ce99726e9b3a1bc0"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "fa02c5126884428e7edd4b2cf04a731655a2c695bc809ed7c76a5c6482036fba"
+   "sha256": "175e81fcc3f58434ce1633dab24590eb91298f47641ec19e12544809617fd381"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/game/inviteView.ts",
-   "sha256": "dd17952566fd78451110a932d6da90444fa56e28ae26c5e6f650917656b9d83e"
+   "sha256": "ff5c661756723ea6a1ea252a1a4a6b787d2e9662bdafd220e293670d5e3459f4"
   },
   {
    "path": "src/game/kingdomAdvisory.ts",
@@ -1216,7 +1216,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "6c15168db55371d255fd57ac28b0de789b5ccba3deac9fd06e11f8317ddf3982"
+   "sha256": "9e3c41e4b87f2db178da1b1acc0ca8a212c20695028ccc7a5d2b1f3c3fed7a0c"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1300,7 +1300,7 @@
   },
   {
    "path": "src/game/referral.ts",
-   "sha256": "e28e0f605bc224d0949434875908bb1407468711b845570bc511c2c51cebc996"
+   "sha256": "852f4218db6d52fec85594fe30f75dd6588b31a18c3b1e1292c13b1e53ef1d47"
   },
   {
    "path": "src/game/remedies.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3b82b89fae524ca04060374f527ef65a3c763c3663fb6caf82e23617ac3ab062"
+   "sha256": "519790f566f50b72a657c37c6ac2a4cfd74be9753beb916fe4f72b153a4b7277"
   },
   {
    "path": "src/game/visas.ts",

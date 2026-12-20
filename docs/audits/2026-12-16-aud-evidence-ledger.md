@@ -9575,3 +9575,20 @@ on V3.1771 base. One-minute simulation sound (85,070 ticks,
 gold 1298, population 13). Build green boot stamp V3.1772;
 manifest 427 files digest 31a3586c, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+V3.1773 registered diamond counted noun: reward/registered
+diamond faces printed the bare collective for every count
+(«10 ماس», «20 ماس», «3 ماس مسجّل», «+2 ماس») and the
+referral claim summary a fixed citizen form («× 3 مواطن»);
+now registeredDiamondsCountAr/diamondsCountAr/citizensCountAr
+(«2 ماستان مسجلتان», «3 ماسات مسجلة», «20 ماسةً مسجلة»)
+on referral, invite, goal/monthly/claim and advisor faces.
+Guard v31773 fail-before (28 defect fails + version/list)
+then green 32/32 incl. 60 ticks; v31772, v31761,
+honest-text, advisor-daily, v31644, v3339 (pins updated),
+v31290 (pin updated), v31214, v3310 green; v3364/v3264/
+v31030/v3301/v3167 fails identical on V3.1772 base.
+One-minute simulation sound (94,891 ticks, gold 1286,
+population 13). Build green boot stamp V3.1773; manifest
+427 files digest 01b8674b, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

@@ -37,8 +37,8 @@ const modals = src('src/components/Modals.tsx');
 check('settings keeps referralView', modals.includes('referralView({'));
 const settings = referralView({ signedIn: false, citizens: 10 });
 check('settings still declares rewards',
-  settings.linesAr.some((l) => l.includes('الداعي: 10 ماس'))
-  && settings.linesAr.some((l) => l.includes('المدعو: 20 ماس')));
+  settings.linesAr.some((l) => l.includes('الداعي: 10 ماسات'))
+  && settings.linesAr.some((l) => l.includes('المدعو: 20 ماسةً')));
 
 // Challenges: pointer only, no duplicated details.
 const objectives = src('src/components/Objectives.tsx');
@@ -49,7 +49,7 @@ check('objectives points to settings',
 // Monthly/challenge view: no referral reward numbers.
 const monthly = { linesAr: openGoalLines(createOpenGoalsState(), 0) };
 check('monthly view has no referral numbers',
-  !monthly.linesAr.some((l) => /الداعي:|المدعو|10 ماس و3|20 ماس/.test(l)),
+  !monthly.linesAr.some((l) => /الداعي:|المدعو|10 ماسات|20 ماسةً/.test(l)),
   monthly.linesAr.join(' | '));
 check('monthly view points to settings',
   monthly.linesAr.includes('تفاصيل الدعوة في الإعدادات.'));

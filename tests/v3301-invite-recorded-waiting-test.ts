@@ -50,8 +50,8 @@ const signed = referralView({
 });
 ok(signed.link === null
   && signed.linesAr.some((l) => l.includes('غير مفتوح'))
-  && signed.linesAr.some((l) => l.includes('10 ماس'))
-  && signed.linesAr.some((l) => l.includes('20 ماس') && l.includes('سكن الفراعنة'))
+  && signed.linesAr.some((l) => l.includes('10 ماسات'))
+  && signed.linesAr.some((l) => l.includes('20 ماسةً') && l.includes('سكن الفراعنة'))
   && signed.linesAr.some((l) => l.includes('friend-123')),
   'closed gate: link hidden, table + old-code end declared');
 

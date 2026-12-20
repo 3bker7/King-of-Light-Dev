@@ -64,7 +64,7 @@ import { openGoalLines } from '../game/openGoals';
 import { formatCoinsAr } from '../game/kingsCoin';
 import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { countWorkingCitizens } from '../game/workerCounts';
-import { pointsCountAr, unitsCountAr, workersCountAr } from '../game/countNounAr';
+import { pointsCountAr, registeredDiamondsCountAr, unitsCountAr, workersCountAr } from '../game/countNounAr';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
 import type {
@@ -1463,7 +1463,7 @@ export function AdvisorOverlay({
                   <div key={i} className={i === 0 ? 'font-extrabold text-[#2B2118]' : 'text-xs font-bold text-[#4F3F2B] leading-relaxed'}>{line}</div>
                 ))}
                 <div className="text-xs font-bold text-[#4F3F2B]">رصيدك من عملة الملك: {formatCoinsAr(state.kingsCoin.coinCents)}</div>
-                <div className="text-xs font-bold text-[#4F3F2B]">{state.adminDiamondCredit ?? 0} ماس مسجّل — مش للصرف دلوقتي</div>
+                <div className="text-xs font-bold text-[#4F3F2B]">{registeredDiamondsCountAr(state.adminDiamondCredit ?? 0)} — مش للصرف دلوقتي</div>
               </div>
 
               {/* Monthly Advisor Briefing */}
