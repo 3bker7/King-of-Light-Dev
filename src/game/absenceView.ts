@@ -74,7 +74,9 @@ export function awaySummaryView(report: AwayReportData): {
         `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.reputationDelta)} نقطة`
       );
     if (absence.shieldedDefections > 0)
-      linesAr.push(`ناس كانت هتمشي وفضلت: ${absence.shieldedDefections}`);
+      linesAr.push(
+        `ناس كانت هتمشي وفضلت: ${absence.shieldedDefections} مواطنًا`
+      );
     // V3.1274 owner decision: kingdom stays alive while locked,
     // so the summary must name both sides — wages paid and
     // production — or a gold drop reads as silent punishment.
@@ -135,12 +137,12 @@ export function absenceTimeShieldSettlementView(
         ? `المدة: الغيبة المؤكدة ${formatDurationArabic(rawSeconds)} ،\nواتسوّى منها ${capDays} يوم مملكة كحد أقصى معلن.\nالزيادة ${formatDurationArabic(excessSeconds)} ما اتسوّتش خالص:\nلا إنتاج ولا أجور ولا أحداث عنها،\nومش محفوظة لتسوية جاية.`
         : `المدة المحسوبة: ${formatDurationArabic(settledSeconds)} كلها اتسوّت،\nوحد الغياب المعلن ${capDays} يوم مملكة ما اتجاوزش في\nالغيبة دي.`;
   const settlementLine = absence
-    ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)} ،\nوتسويات يومية ${absence.dailySettlements} وشهرية ${absence.monthlySettlements} بترتيبها الزمني،\nمش رقم ثابت مضروب في الأيام.\nالإنتاج ما وقفش بعد 12 ساعة،\nوأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
+    ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)} ،\nوتسويات يومية ${absence.dailySettlements} مرة وشهرية ${absence.monthlySettlements} مرة بترتيبها الزمني،\nمش رقم ثابت مضروب في الأيام.\nالإنتاج ما وقفش بعد 12 ساعة،\nوأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
     : 'التسوية: أعداد التسويات اليومية والشهرية غير معروفة في التقرير ده.';
   const moneyLine = absence
     ? `الفلوس: ذهب الخزينة ${absence.goldDelta >= 0 ? '+' : ''}${absence.goldDelta} ذهب${
         typeof absence.silverDelta === 'number'
-          ? `\nوفضة الخزينة ${absence.silverDelta >= 0 ? '+' : ''}${absence.silverDelta} فضة`
+          ? `\nوفضة الخزينة ${absence.silverDelta >= 0 ? '+' : '-'}${formatSilverAr(Math.abs(absence.silverDelta))}`
           : '\nحركة فضة الخزينة مش في التقرير القديم ده'
       }.\n${
         absence.dailyWagePaidSilver > 0
@@ -170,10 +172,10 @@ export function absenceTimeShieldSettlementView(
               ? `\nمتأخرات أصحاب المشاريع الخاصة المجمعة نقصت ${formatSilverAr(-absence.privateArrearsDeltaSilver)} (اتسدد من القديم).`
               : ''
           : ''
-      }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty}.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta} نقطة.`
+      }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty} وحدة.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta} نقطة.`
     : 'الفلوس: حركة ذهب الخزينة والأجور غير معروفة في التقرير ده.';
   const shieldLine = absence
-    ? `درع انشقاق الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان\nأكتر من 10% من عددهم أول الغيبة (وبحد أدنى\nشخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة.\nالدرع منع مغادرة ${absence.shieldedDefections} ،\nلكنه ما بيمنعش الوفيات ولا المرض ولا الجوع، ولا بيوقف النمو.`
+    ? `درع انشقاق الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان\nأكتر من 10% من عددهم أول الغيبة (وبحد أدنى\nشخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة.\nالدرع منع مغادرة ${absence.shieldedDefections} مواطنًا،\nلكنه ما بيمنعش الوفيات ولا المرض ولا الجوع، ولا بيوقف النمو.`
     : 'درع انشقاق الغياب: أثره غير معروف في التقرير ده.';
   const returnShieldLine =
     absence && absence.shieldUntilDay > 0

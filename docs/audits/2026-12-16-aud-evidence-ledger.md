@@ -8292,3 +8292,19 @@ base. One-minute simulation sound (92,678 ticks, gold 1286,
 population 13). Build green boot stamp V3.1681; manifest 426
 files digest c07a5300, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1682 absence count units named (2026-12-20)
+Absence counts printed bare («ناس كانت هتمشي وفضلت: 3»,
+«تسويات يومية 3 وشهرية 1», «صفقات سلاسل 5», «الدرع منع
+مغادرة 3») and the detail silver line printed raw silver
+(«+250.5 فضة» hiding its gold), while neighbouring absence
+lines name «وحدة» / «نقطة» / gold+silver. All now name their
+unit («3 مواطنًا», «3 مرة», «5 وحدة», «+2 ذهب و50.5 فضة»),
+every line under 12 words. Display only, no frozen-economy
+number changed. Guard v31682 7 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31681, honest-text,
+advisor-daily, v31642, v3934 green; v3328 two failures
+identical to the V3.1681 base. One-minute simulation sound
+(93,601 ticks, gold 1286, population 13). Build green boot
+stamp V3.1682; manifest 426 files digest 1c4de173, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
