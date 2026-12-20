@@ -38,6 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
+import { citizensCountAr, countedNounAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -2088,7 +2089,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       const resLabel = STRINGS.resources[surplus.resource] ?? surplus.resource;
       return {
         dataAr,
-        recommendationAr: `بِع ${surplus.surplusQty} ${resLabel} بالبورصة؛ يبقى احتياطي ${surplus.reserve}.`,
+        recommendationAr: `بِع ${surplus.surplusQty} ${resLabel} بالبورصة؛ يبقى احتياطي ${surplus.reserve} ${countedNounAr(surplus.reserve, { one: 'وحدة', two: 'وحدتان', few: 'وحدات', many: 'وحدة' })}.`,
         action: { type: 'open_bourse' },
         remedies: [{ labelAr: 'في البورصة', action: { type: 'open_bourse' } }],
         resolved: false,
@@ -2946,7 +2947,7 @@ export function computeAdvisorBriefing(
       } else if (wealthyShare >= 0.25) {
         lines.push({
           severity: 'positive',
-          textAr: `الأغنياء والمستثمرون ${dist.rich + dist.investor} من ${totalCitizens}.`,
+          textAr: `الأغنياء والمستثمرون ${citizensCountAr(dist.rich + dist.investor)} من ${citizensCountAr(totalCitizens)}.`,
           action: { type: 'none' },
         });
       }
@@ -3237,7 +3238,7 @@ export function computeAdvisorBriefing(
   }
   if ((input.lastMonthStats.humanNeedObserved ?? 0) > 0) {
     lines.push({ severity: 'info',
-      textAr: `طلبات الشهر الماضي ${input.lastMonthStats.humanNeedObserved}؛ وصل ${input.lastMonthStats.humanNeedDelivered ?? 0}؛ بديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0}.`,
+      textAr: `طلبات الشهر الماضي ${input.lastMonthStats.humanNeedObserved} ${countedNounAr(input.lastMonthStats.humanNeedObserved, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}؛ وصل ${input.lastMonthStats.humanNeedDelivered ?? 0} ${countedNounAr(input.lastMonthStats.humanNeedDelivered ?? 0, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}؛ بديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0} ${countedNounAr(input.lastMonthStats.humanNeedSubstituteBought ?? 0, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}.`,
       action: { type: 'none' } });
   }
   if ((input.lastMonthStats.humanNeedWheelShare ?? 0) > 0) {
@@ -4425,7 +4426,7 @@ export function deriveDailyBriefingFromRecords(input: {
     const rest = groups.slice(3);
     events.push({
       severity: 'info',
-      textAr: `حركات أخرى ${rest.reduce((s, [, g]) => s + g.count, 0)}: ${formatAdvisorBriefGoldAr(rest.reduce((s, [, g]) => s + g.total, 0))}.`,
+      textAr: `حركات أخرى: ${formatAdvisorBriefGoldAr(rest.reduce((s, [, g]) => s + g.total, 0))} (${rest.reduce((s, [, g]) => s + g.count, 0)} ${countedNounAr(rest.reduce((s, [, g]) => s + g.count, 0), { one: 'حركة', two: 'حركتان', few: 'حركات', many: 'حركة' })}).`,
       action: { type: 'none' },
     });
   }

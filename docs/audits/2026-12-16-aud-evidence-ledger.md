@@ -8417,3 +8417,23 @@ simulation sound (54,599 ticks, gold 1732, population 16).
 Build green boot stamp V3.1689; manifest 427 files digest
 907bcd29, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1690 advisor count units named (2026-12-20)
+Advisor counts printed bare with no unit named: surplus
+reserve («يبقى احتياطي 20»), rich/investors
+(«الأغنياء والمستثمرون 3 من 16»), last-month human-need
+requests («طلبات الشهر الماضي 14؛ وصل 9؛ بديل 2») and
+monthly other ledger movements («حركات أخرى 5: ...»),
+while the daily twin already names «حركات» and neighbouring
+lines name «مرة»/«مواطنًا». Reserve now names its unit,
+rich/investors citizens, requests their noun, monthly other
+movements match the daily form, all through the V3.1689
+counted-noun helper, every line under 12 words. Display
+only, no frozen-economy number changed. Guard v31690 8
+defect FAIL before (plus version), green after incl. 60
+ticks; v31689, v31688, honest-text, advisor-daily green;
+v3545 one version-parse failure pre-existing on base.
+One-minute simulation sound (92,995 ticks, gold 648,
+population 18). Build green boot stamp V3.1690; manifest
+427 files, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
