@@ -4531,6 +4531,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           monthPayrollPaid: dayMonthPayrollPaid,
           monthPayrollWorkers: dayMonthPayrollWorkers,
           arrears: nextArrears,
+          arrearsSilver: nextSalarySystem?.unpaidSilver,
           bankLoans: nextBankLoans,
           inflationIndex: nextInflationIndex,
           pendingArrivals: nextPendingArrivals,

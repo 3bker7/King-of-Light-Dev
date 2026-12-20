@@ -5929,3 +5929,16 @@ version/list), 17/17 after incl. 60 ticks; v31507/advisor-daily/
 honest-text green (11/11 files); build green boot stamp V3.1508;
 manifest 426 files, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1509 daily arrears silver: daily briefing arrears guidance
+read whole gold only, so silver-only arrears (99 silver) got no
+line, mixed arrears hid their silver, and the line claimed
+satisfaction stays lowered until settlement while the real
+deduction is gradual. Daily input now carries the silver
+remainder (caller passes salarySystem.unpaidSilver), line names
+the exact pool and gradual deduction under 12 words. Guard
+v31509 7 defect FAIL before (plus version/list), 12/12 after
+incl. 60 ticks; v31508/v31503/advisor-daily/honest-text green;
+build green boot stamp V3.1509; manifest 426 files, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

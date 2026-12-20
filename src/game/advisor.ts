@@ -3604,6 +3604,8 @@ export interface DailyBriefingInput {
   monthPayrollPaid: number;
   monthPayrollWorkers: number;
   arrears: number;
+  /** Silver remainder of the arrears pool (0–99). Absent ⇒ 0. */
+  arrearsSilver?: number;
   bankLoans: BankLoan[];
   inflationIndex: number;
   pendingArrivals: number;
@@ -4205,10 +4207,12 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   }
 
   const activeLoan = input.bankLoans.find((l) => l.status === 'active') ?? null;
-  if (input.arrears > 0) {
+  // V3.1509: exact arrears pool — silver-only arrears speak here
+  // too, and the satisfaction deduction is gradual.
+  if (arrearsPoolSilver(input.arrears, input.arrearsSilver) > 0) {
     guidance.push({
       severity: 'critical',
-      textAr: `متأخرات رواتب ${input.arrears} ذهب — تخفض رضا الشعب حتى تُسدَّد\nدي مجمعة، مش دين لكل عامل.`,
+      textAr: `متأخرات رواتب مجمعة ${arrearsAmountAr(input.arrears, input.arrearsSilver)} لسه ما اتدفعتش\nبتخصم من الرضا بالتدريج، وبتتسوى مع الرواتب.`,
       // V3.1379: same bank remedy as the monthly line and the
       // first step (V3.1297).
       action: { type: 'open_bank' },
