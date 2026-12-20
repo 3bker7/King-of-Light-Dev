@@ -703,7 +703,7 @@ export function describeFundingSourcesAr(
   if (plan.fromIstisna > 0) {
     const margin = Math.round(plan.fromIstisna * marginRate);
     parts.push(
-      `استصناع ${plan.fromIstisna} ذهب، ربح ${margin}، على ${ISTISNA_TERM_MONTHS} أشهر.`
+      `استصناع ${plan.fromIstisna} ذهب، ربح ${margin} ذهب، على ${ISTISNA_TERM_MONTHS} أشهر.`
     );
   }
   // V3.814: each source its own visual line (احمد law 2026-12-17);

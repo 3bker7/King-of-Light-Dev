@@ -7641,3 +7641,19 @@ One-minute simulation sound (96,710 ticks, gold 1570,
 population 16). Build green boot stamp V3.1640; manifest 426
 files, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1641 istisna margin currency named (2026-12-20)
+Istisna gold left bare on two player faces: funding-source toast
+«ربح {margin}» named no currency while the istisna amount beside
+it names «ذهب»; return-from-absence bank fax printed deferred
+installments as a bare raw number although deferredDue keeps
+exact silver (V3.1602) and its sibling overdue line names it
+with formatGoldAmountAr. Both now name gold / gold-silver on
+short lines under 12 words; display only, no frozen-economy
+number changed. Guard v31641 3 defect FAIL before (plus
+version/list), 8/8 green after incl. 60 ticks; v31640,
+honest-text, advisor-daily green; v3814 version-pin fail
+identical in kind to base. One-minute simulation sound
+(92,688 ticks, gold 1573, population 16). Build green boot
+stamp V3.1641; manifest 426 files digest f57f4587, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

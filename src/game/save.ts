@@ -138,7 +138,7 @@ import {
 import { addCitizenMemory } from './personality';
 import { computeCitizenMood } from './decisions';
 import { recordLevyLine } from './scenarioFund';
-import { purseAdd, SILVER_PER_GOLD } from './silver';
+import { formatGoldAmountAr, purseAdd, SILVER_PER_GOLD } from './silver';
 import {
   appendDepartureRecords,
   buildDepartureRecord,
@@ -2730,7 +2730,7 @@ export function simulateOfflineProgress(
           id: `fax-bank-offline-${nextTotalMonths}`,
           month: nextTotalMonths,
           office: 'bank',
-          textAr: `تراكمت أقساط بقيمة ${activeLoanOnReturn.deferredDue} أثناء غيابك — تُدفع\nمع قسط الشهر القادم`,
+          textAr: `تراكمت أقساط بقيمة ${formatGoldAmountAr(activeLoanOnReturn.deferredDue)} أثناء غيابك — تُدفع\nمع قسط الشهر القادم`,
           status: 'unread',
         },
       ],
