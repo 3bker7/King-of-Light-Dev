@@ -541,6 +541,7 @@ export const CURATED = [
   'tests/v31398-entertainment-reason-stopped-mosque-test.ts',
   'tests/v31399-entertainment-reason-idle-shop-test.ts',
   'tests/v31400-sick-advice-clinic-capacity-test.ts',
+  'tests/v31401-children-school-advice-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

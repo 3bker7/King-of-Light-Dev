@@ -1376,6 +1376,33 @@ export function populationDashboard(state: GameState): PopulationDashboard {
         (t) => t && (THEMES[t]?.workers ?? 0) > 0
       )
   );
+  // V3.1401: children aged 6-13 learn only from a staffed
+  // standing school (institutions.ts) — the advisor names the
+  // school step itself (V3.1319), but this dashboard's
+  // children stat carried no advice and its summary stayed
+  // calm. Name the real cure the same way: a stopped or
+  // teacherless school is opened, not replaced.
+  const schoolAge = citizens.filter(
+    (c) => !c.inCamp && age(c) >= 6 && age(c) <= 13
+  ).length;
+  const schoolCubes = state.cubes.filter(
+    (c) =>
+      c.owner === 'player' &&
+      (c.themeId === 'school' || c.secondThemeId === 'school')
+  );
+  const workingSchool = schoolCubes.some((c) =>
+    !c.degraded &&
+    ((c.themeId === 'school' &&
+      clinicStaffing.staffedSlots.has(makeSlotKey(c.id, 0))) ||
+      (c.secondThemeId === 'school' &&
+        clinicStaffing.staffedSlots.has(makeSlotKey(c.id, 1)))));
+  const stoppedSchool = workingSchool
+    ? undefined
+    : schoolCubes.find((c) => c.degraded);
+  const teacherlessSchool = workingSchool || stoppedSchool
+    ? undefined
+    : schoolCubes[0];
+  const unschooled = schoolAge > 0 && !workingSchool;
 
   const stats: PopulationStat[] = [
     { id: 'total', labelAr: 'كل السكان', value: citizens.length },
@@ -1387,7 +1414,13 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       adviceAr: unemployed > 0 ? (stoppedWorkplace ? 'فيه مكان عمل واقف صيانة — ادفعها عشان يشتغلوا.' : 'افتح شغل جديد ووافق على استثمار المواطنين.') : undefined,
       fix: unemployed > 0 ? (stoppedWorkplace ? { kind: 'cube', cubeId: stoppedWorkplace.id } : { kind: 'investment' }) : undefined,
     },
-    { id: 'children', labelAr: 'الأطفال', value: children },
+    {
+      id: 'children',
+      labelAr: 'الأطفال',
+      value: children,
+      adviceAr: unschooled ? (stoppedSchool ? 'المدرسة واقفة صيانة — ادفع صيانتها عشان تعلّم.' : teacherlessSchool ? 'المدرسة بلا معلم — شغّل معلمًا عشان تعلّم.' : 'فيه أطفال بلا مدرسة — ابنِ مدرسة عشان يتعلموا.') : undefined,
+      fix: unschooled ? (stoppedSchool ? { kind: 'cube', cubeId: stoppedSchool.id } : teacherlessSchool ? { kind: 'cube', cubeId: teacherlessSchool.id } : { kind: 'build', themeId: 'school' }) : undefined,
+    },
     { id: 'pensioners', labelAr: 'كبار السن', value: pensioners },
     // V3.330: retained records only (last MAX_ETERNAL_RECORD_ENTRIES),
     // never every death since founding.
@@ -1442,7 +1475,13 @@ export function populationDashboard(state: GameState): PopulationDashboard {
               : stoppedClinic
                 ? `فيه ${sick} مريض — العيادة واقفة صيانة، ادفعها.`
                 : `فيه ${sick} مريض — ابنِ عيادة عشان يتعالجوا.`
-          : 'الناس ساكنة وبتشتغل — حافظ على الأكل والماء والسكن.';
+          : unschooled
+            ? stoppedSchool
+              ? `فيه ${schoolAge} طفل — المدرسة واقفة صيانة، ادفعها.`
+              : teacherlessSchool
+                ? `فيه ${schoolAge} طفل — المدرسة بلا معلم، شغّل معلمًا.`
+                : `فيه ${schoolAge} طفل بلا مدرسة — ابنِ مدرسة.`
+            : 'الناس ساكنة وبتشتغل — حافظ على الأكل والماء والسكن.';
 
   return { stats, adviceAr };
 }

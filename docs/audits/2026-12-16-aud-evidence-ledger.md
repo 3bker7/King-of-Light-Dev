@@ -4500,3 +4500,18 @@ advisor-daily 83/83, v31307, v31361 and v31362 green;
 build green boot stamp V3.1400; manifest regenerated,
 candidate rules 8d6a81fc excluded. No economy/Firebase/
 public. AUD 0/24.
+
+V3.1401 population children school advice: the children stat
+carried no advice and the summary stayed calm («الناس ساكنة
+وبتشتغل») even with a school-age child (6-13) and no staffed
+school, though such a child learns nothing (institutions.ts)
+and the advisor names the school step itself (V3.1319). The
+stat and summary now name the real cure and route to it: pay
+the stopped school (either half), staff the teacherless one,
+or build one; a staffed school and a toddler stay silent.
+Guard v31401 12 defect FAIL before (plus version/list),
+25/25 after incl. 60 ticks; honest-text, advisor-daily,
+v31319, v31400, v31361 and v31362 green (13/13 files);
+build green boot stamp V3.1401; manifest regenerated,
+candidate rules 8d6a81fc excluded. No economy/Firebase/
+public. AUD 0/24.
