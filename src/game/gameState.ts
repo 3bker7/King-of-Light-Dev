@@ -7572,7 +7572,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         appliedMarketReceiptIds: withMarketReceiptApplied(state, action.receiptId),
         toasts: appendToasts(state.toasts, [
           createToast(
-            `تم شراء ${qty} ${STRINGS.resources[action.resource]} مقابل ${costSilver} فضة`,
+            `تم شراء ${qty} ${STRINGS.resources[action.resource]} مقابل ${formatSilverAr(costSilver)}`,
             'success'
           ),
         ]),
@@ -7665,7 +7665,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           action.claimUpdatedAt
         ),
         toasts: appendToasts(state.toasts, [
-          createToast(`تم تحصيل ${amountSilver} فضة من مبيعات السوق العالمي`, 'success', undefined, 'action-success'),
+          createToast(`تم تحصيل ${formatSilverAr(amountSilver)} من مبيعات السوق العالمي`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('reward'),
       });

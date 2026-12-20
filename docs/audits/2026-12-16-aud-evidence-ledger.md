@@ -6531,3 +6531,14 @@ version/list), green after incl. 60 ticks; v31556/honest-text/
 advisor-daily green (11/11 files); build green boot stamp V3.1557;
 manifest 426 files, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1558 market-money silver name: world-market purchase cost,
+collect amount and pending-claim away line are silver totals
+routinely past one gold, but named the raw silver count — collect
+250 silver read «تم تحصيل 250 فضة», hiding the gold part. All
+three now name gold and silver through formatSilverAr. Guard
+v31558 6 defect FAIL before (plus version/list), green after incl.
+60 ticks; v31557/honest-text/advisor-daily green (11/11 files);
+build green boot stamp V3.1558; manifest 426 files digest
+5ad7a1fe, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

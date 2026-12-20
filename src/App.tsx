@@ -232,7 +232,7 @@ import {
   restoreGoldenSave,
   type GoldenSaveMeta,
 } from './game/goldenSave';
-import { purseValueSilver } from './game/silver';
+import { formatSilverAr, purseValueSilver } from './game/silver';
 import { buildSaveTransfer, parseSaveTransfer } from './game/saveTransfer';
 import { STRINGS } from './game/strings';
 import {
@@ -2044,7 +2044,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
 
         if (claimSilver > 0) {
-          awayWorldLines.push(`لديك ${claimSilver} فضة مستحقات مبيعات السوق العالمي بانتظار التحصيل`);
+          awayWorldLines.push(`لديك ${formatSilverAr(claimSilver)} مستحقات مبيعات السوق العالمي بانتظار التحصيل`);
         }
         if (embassyPayGold > 0) {
           awayWorldLines.push(`لديك ${embassyPayGold} ذهب عائد استضافة سفارات بانتظار التحصيل`);
