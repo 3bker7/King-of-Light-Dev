@@ -771,7 +771,7 @@ export function BankOverlay({
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
                 <div className="text-xs text-[#6F5C43] font-bold">قيمة سلعه في البورصة</div>
                 <div className="font-black text-[#8A5F12] tabular-nums-latin">
-                  {portfolioTotalVal} فضة
+                  {formatSilverAr(portfolioTotalVal)}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">

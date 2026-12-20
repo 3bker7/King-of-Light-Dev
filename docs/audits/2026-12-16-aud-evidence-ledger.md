@@ -6589,3 +6589,15 @@ advisor-daily green (12/12 files); build green boot stamp
 V3.1562; manifest 426 files digest 7ef5d8c0, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1563 bank-portfolio silver name: People's Bank portfolio value
+is holdings × bourse price in silver and routinely passes one
+gold, but the bank face named the raw silver count («250.5 فضة»),
+hiding the gold part beside the net-worth line naming gold and
+silver. Portfolio value now names gold and silver through
+formatSilverAr; under-gold half unchanged. Guard v31563 2 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31562/honest-text/advisor-daily green (11/11 files); build green
+boot stamp V3.1563; manifest 426 files digest 54af730d, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
