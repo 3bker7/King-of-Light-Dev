@@ -1107,8 +1107,9 @@ function SlotCard({
           {shopHelpOpen && wardrobeCard && (
             <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[#3E2344] space-y-1">
               <div className="font-extrabold text-[#5B2A63]">{wardrobeCard.titleAr}</div>
-              <div>{wardrobeCard.benefitAr}</div>
-              <div className="text-[#4F3F2B]">{wardrobeCard.helpAr}</div>
+              {/* V3.1471: wardrobe benefit carries a real break. */}
+              <div className="whitespace-pre-line">{wardrobeCard.benefitAr}</div>
+              <div className="text-[#4F3F2B] whitespace-pre-line">{wardrobeCard.helpAr}</div>
             </div>
           )}
         </div>

@@ -5441,3 +5441,15 @@ advisor-daily green (6/6 files); build green boot stamp
 V3.1470; manifest 426 files digest 866fd2f4, candidate rules
 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1471 wardrobe card lines: the wardrobe intro card's benefit
+carries a real line break (each line under 12 words) but
+CitizenCard and Inspector rendered it in a plain div, collapsing
+the break into one long block on the player's face. Both faces
+now render whitespace-pre-line, like advisor/family cards.
+Guard v31471 4 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31470/v31469/v31468/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1471; manifest 426 files digest 32e9c379, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

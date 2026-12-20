@@ -868,8 +868,9 @@ export function CitizenCard({
               {wardrobeHelpOpen && wardrobeCard && (
                 <div className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-[#3E2344] space-y-1">
                   <div className="font-extrabold text-[#5B2A63]">{wardrobeCard.titleAr}</div>
-                  <div>{wardrobeCard.benefitAr}</div>
-                  <div className="text-[#4F3F2B]">{wardrobeCard.helpAr}</div>
+                  {/* V3.1471: wardrobe benefit carries a real break. */}
+                  <div className="whitespace-pre-line">{wardrobeCard.benefitAr}</div>
+                  <div className="text-[#4F3F2B] whitespace-pre-line">{wardrobeCard.helpAr}</div>
                   {CLOTHING_PURCHASE_RULES_AR.split('\n').map((line) => (
                     <div key={line} className="text-[#4F3F2B]">{line}</div>
                   ))}
