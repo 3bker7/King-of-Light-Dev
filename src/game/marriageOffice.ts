@@ -13,7 +13,13 @@ import type { Citizen, Cube, PoliceRecord } from './types';
 import { needEffectPoints } from './humanNeeds';
 import { workingCitizenIds } from './workerCounts';
 import { isStandingHotelTenant } from './houses';
-import { citizensCountAr } from './countNounAr';
+import {
+  citizensCountAr,
+  contractsCountAr,
+  menCountAr,
+  possiblePairsCountAr,
+  womenCountAr,
+} from './countNounAr';
 
 export const MAX_MARRIAGES_PER_MONTH = 3;
 
@@ -608,9 +614,9 @@ export function marriageFormationView(
   );
 
   const linesAr = [
-    `عزاب بالغون ${citizensCountAr(singles.length)} (${males.length} رجال و${females.length} نساء)`,
-    `لهم شريك ممكن ${citizensCountAr(withPossiblePartner)} من ${possiblePairs} زوج ممكن.`,
-    `الزواج آخر الشهر، بحد أقصى ${MAX_MARRIAGES_PER_MONTH} عقود.`,
+    `عزاب بالغون ${citizensCountAr(singles.length)} (${menCountAr(males.length)} و${womenCountAr(females.length)})`,
+    `لهم شريك ممكن ${citizensCountAr(withPossiblePartner)} من ${possiblePairsCountAr(possiblePairs)}.`,
+    `الزواج آخر الشهر، بحد أقصى ${contractsCountAr(MAX_MARRIAGES_PER_MONTH)}.`,
     'مش كل الشركاء يتزوجون بشهر واحد، بلا معاد مضمون.',
     `الشرط: سن ${MIN_MARRIAGE_AGE_YEARS}+ وشغل أو سيرتان نشطتان.`,
     'القرايب القريبون ما يتجوزوش.',

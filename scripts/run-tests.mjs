@@ -876,6 +876,7 @@ export const CURATED = [
   'tests/v31733-land-counted-noun-test.ts',
   'tests/v31734-citizen-age-counted-noun-test.ts',
   'tests/v31735-pledged-land-counted-noun-test.ts',
+  'tests/v31736-marriage-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

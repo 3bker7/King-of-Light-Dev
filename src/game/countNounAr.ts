@@ -697,3 +697,28 @@ export const STEP_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 خطوات» / «11 خطوة» — palace-distance step count. */
 export const stepsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, STEP_COUNT_FORMS_AR)}`;
+
+export const MEN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'رجل', two: 'رجلان', few: 'رجال', many: 'رجلًا',
+};
+
+/** «3 رجال» / «11 رجلًا» — single-men count. */
+export const menCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MEN_COUNT_FORMS_AR)}`;
+
+export const WOMEN_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'امرأة', two: 'امرأتان', few: 'نساء', many: 'امرأة',
+};
+
+/** «3 نساء» / «11 امرأة» — single-women count. */
+export const womenCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WOMEN_COUNT_FORMS_AR)}`;
+
+export const POSSIBLE_PAIR_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'زوج ممكن', two: 'زوجان ممكنان',
+  few: 'أزواج ممكنة', many: 'زوجًا ممكنًا',
+};
+
+/** «3 أزواج ممكنة» / «11 زوجًا ممكنًا» — possible-pair count. */
+export const possiblePairsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, POSSIBLE_PAIR_COUNT_FORMS_AR)}`;

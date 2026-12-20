@@ -9069,3 +9069,16 @@ base. One-minute simulation sound (92,775 ticks, gold 1329,
 population 17). Build green boot stamp V3.1735; manifest
 427 files digest af79d580, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1736 marriage counted nouns: marriage office face printed
+fixed forms («1 رجال و2 نساء», «3 زوج ممكن»); now
+menCountAr/womenCountAr/possiblePairsCountAr/contractsCountAr
+(«1 رجل و1 امرأة», «2 رجلان», «3 أزواج ممكنة»,
+«11 زوجًا ممكنًا»). Guard v31736 fail-before (6 defect fails)
+then green incl. 60 ticks; v31735, v31667 (pin updated),
+v31403, v31689, honest-text, advisor-daily green (6/6);
+v3349/v3485/v3615/v3746/v3754 fails identical on V3.1735
+base. One-minute simulation sound (92,421 ticks, gold 1329,
+population 17). Build green boot stamp V3.1736; manifest
+427 files digest 1b02c951, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
