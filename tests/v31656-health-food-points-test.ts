@@ -46,7 +46,7 @@ for (const [name, citizen] of cases) {
   const dragLines = view.factorsAr.filter((l) => l.includes('يخصم'));
   ok(`${name} drag line exists`, dragLines.length >= 1, view.factorsAr.join(' | '));
   ok(`${name} drag names points`,
-    dragLines.every((l) => /يخصم \d+ نقطة/.test(l)), dragLines.join(' | '));
+    dragLines.every((l) => /يخصم \d+ (نقطة|نقاط)/.test(l)), dragLines.join(' | '));
   ok(`${name} lines under 12 words`,
     view.factorsAr.every((l) => words(l) < 12), view.factorsAr.join(' | '));
 }

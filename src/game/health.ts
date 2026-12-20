@@ -9,7 +9,7 @@ import {
   livingFactorForWorkers,
   meanNeedHistory7,
 } from './needs';
-import { patientsCountAr, pointsCountAr, sinceMonthsCountAr, timesCountAr, unitsCountAr } from './countNounAr';
+import { patientsCountAr, pointsCountAr, sinceMonthsCountAr, timesCountAr, unitsCountAr, yearsCountAr } from './countNounAr';
 import { addCitizenMemory } from './personality';
 import { derivedClinicFee } from './pricing';
 import { makeSlotKey } from './production';
@@ -518,10 +518,10 @@ export function computeHealthView(
   if (age >= 60) {
     const drag = Math.min(20, age - 60 + 5);
     score -= drag;
-    factors.push({ mag: drag, text: `تقدّم سنّه (${age} عامًا) يخصم ${pointsCountAr(drag)}` });
+    factors.push({ mag: drag, text: `تقدّم سنّه (${yearsCountAr(age)}) يخصم ${pointsCountAr(drag)}` });
   } else if (age < 6) {
     score -= 5;
-    factors.push({ mag: 5, text: `صغر سنّه (${age} أعوام) يخصم 5 نقطة` });
+    factors.push({ mag: 5, text: `صغر سنّه (${yearsCountAr(age)}) يخصم ${pointsCountAr(5)}` });
   }
 
   const sheltered = cubes

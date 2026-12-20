@@ -906,6 +906,7 @@ export const CURATED = [
   'tests/v31763-basket-points-counted-noun-test.ts',
   'tests/v31764-unburied-graves-counted-noun-test.ts',
   'tests/v31765-since-dual-counted-noun-test.ts',
+  'tests/v31766-health-age-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -9481,3 +9481,16 @@ simulation sound (91,362 ticks, gold 1578, population 16).
 Build green boot stamp V3.1765; manifest 427 files digest
 17b1d9bf, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1766 health age counted noun: health age factor faces
+printed a fixed counted noun («صغر سنّه (1 أعوام) يخصم
+5 نقطة», «تقدّم سنّه (103 عامًا)»); now yearsCountAr and
+pointsCountAr («1 سنة», «2 سنتان», «3 سنوات», «103 سنوات»,
+«يخصم 5 نقاط»). Guard v31766 fail-before (10 defect fails +
+version/list) then green incl. 60 ticks; v31765, v31656
+(pin updated), honest-text, advisor-daily green (13/13
+files); health-test/v3623/v3714/v3796 fails identical on
+V3.1765 base. One-minute simulation sound (92,648 ticks,
+gold 1574, population 16). Build green boot stamp V3.1766;
+manifest 427 files digest 7baa93df, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
