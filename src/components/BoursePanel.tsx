@@ -38,7 +38,7 @@ import {
   bourseSellBatchLimitLineAr,
   boursePriceDealSourceView,
 } from '../game/bourseView';
-import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
+import { formatGoldAmountAr, formatSilverAr, treasuryExactGold } from '../game/silver';
 import { neighbourKingdomLineAr } from '../game/worldDemand';
 
 interface BoursePanelProps {
@@ -154,7 +154,7 @@ export function BoursePanel({
           <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#2B2118] bg-[#F2CA6B] border border-[#C9962E] rounded-full px-2.5 py-1 tabular-nums-latin">
             <Landmark className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
             <span>
-              صندوق قصر الشعب: {formatGoldAmountAr(state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100)}
+              صندوق قصر الشعب: {formatGoldAmountAr(treasuryExactGold(state.palaceOfPeople.gold, state.palaceOfPeople.silver))}
             </span>
           </p>
           {isWorldBourse && (

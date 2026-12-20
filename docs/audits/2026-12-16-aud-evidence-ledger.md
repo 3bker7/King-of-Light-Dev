@@ -7362,3 +7362,18 @@ files). One-minute simulation sound (93,350 ticks, satisfaction
 91, gold 1573 bounded). Build green boot stamp V3.1620;
 manifest 426 files digest 5f787fa0, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1621 palace silver faces (2026-12-20)
+Three player faces still added palace silver raw: the bourse
+palace-fund chip, the bank loan block-reason total, and the
+palace upkeep warning comparison (treasury silver raw there too).
+Forged 9000 silver invented +90 gold on the chip, NaN hid real
+gold, negative subtracted gold, forged silver could hide the
+upkeep warning. All now use treasuryExactGold like sibling
+wallet faces (forged clamped 99.5, NaN/negative zero) under
+12 words. No gate or frozen-economy number changed,
+display/warning only. Guard v31621 5 defect FAIL before (plus
+version/list), 16/16 green after incl. 60 ticks; honest-text,
+v31620, advisor-daily green. Build green boot stamp V3.1621;
+manifest 426 files, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

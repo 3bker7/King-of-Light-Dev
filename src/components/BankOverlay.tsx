@@ -127,8 +127,8 @@ export function BankOverlay({
     collateralTotalValue >= effectivePrincipal &&
     state.palaceOfPeople.gold >= effectivePrincipal;
   const palaceGold = Math.max(0, Math.floor(state.palaceOfPeople.gold));
-  const palaceTotal = Math.max(0, state.palaceOfPeople.gold)
-    + (state.palaceOfPeople.silver ?? 0) / 100;
+  const palaceTotal = treasuryExactGold(
+    state.palaceOfPeople.gold, state.palaceOfPeople.silver);
   const loanBlockReason = staleCollateralReason
     ? staleCollateralReason
     : selectedCollateral.length === 0

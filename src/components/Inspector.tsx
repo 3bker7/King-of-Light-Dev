@@ -1723,8 +1723,10 @@ export function Inspector({
               state.population,
               state.totalMonths + 1
             );
-            const upkeepAvailable = state.gold + (state.treasurySilver ?? 0) / 100 +
-              state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100;
+            const upkeepAvailable =
+              treasuryExactGold(state.gold, state.treasurySilver) +
+              treasuryExactGold(state.palaceOfPeople.gold,
+                state.palaceOfPeople.silver);
             const degradedCount = state.cubes.filter(
               (c) => c.owner === 'player' && c.degraded
             ).length;
