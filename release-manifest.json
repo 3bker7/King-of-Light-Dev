@@ -1,6 +1,6 @@
 {
- "version": "V3.1537",
- "digest": "7704160036349817dd48584d479d50866895e26fe7261865de2ee9c3b03667c7",
+ "version": "V3.1538",
+ "digest": "187cec15867aa17b5be6c2c1403843db055d515d938239358054c1a7627178a0",
  "files": [
   {
    "path": "index.html",
@@ -1144,7 +1144,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "3b5f0c88c13f282f59a7da595da0d37b1580ac815a3fd6d705724b1592080ae7"
+   "sha256": "df40dec08d8b9c705bfc8970506fac35a02f804b6fc93703ad260022323b813c"
   },
   {
    "path": "src/game/mood.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1b9180798ba51308866d5d7cd2e5bdbd1b08890c28c53a404d4f9bdd2e193d6e"
+   "sha256": "9c7b73233cfab4f80ccf6f6d919054eff68a4650d4ba1d4b7dc4a8862ff29788"
   },
   {
    "path": "src/game/visas.ts",
@@ -1476,7 +1476,7 @@
   },
   {
    "path": "src/game/wageSettlement.ts",
-   "sha256": "b5dd620e2c558f8bf6ba4c3b0d30ff607d4650b7c7b9a3ec49c5e5bea144e0b7"
+   "sha256": "8611098cb97376137fababea31bbe93c04ed9ab56bfda49d79256896c504e406"
   },
   {
    "path": "src/game/wardrobe.ts",

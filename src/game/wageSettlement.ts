@@ -218,9 +218,11 @@ function settleEntitlements(
   for (const c of input.citizens) citizensById.set(c.id, c);
   const changed = new Map<number, Citizen>();
 
+  // V3.1538: arrears silver settles in half steps to 99.5 — the
+  // pool keeps its half, forged clamped at 99.5.
   const arrearsPoolSilver =
     Math.max(0, Math.floor(input.arrears.gold)) * SILVER_PER_GOLD +
-    Math.min(99, Math.max(0, Math.floor(input.arrears.silver)));
+    Math.min(99.5, Math.max(0, Math.round(input.arrears.silver * 2) / 2));
 
   const citizenEnts = entitlements.filter((e) => e.citizen !== null);
   const unheldEnts = entitlements.filter((e) => e.citizen === null);
@@ -325,8 +327,11 @@ function settleEntitlements(
     }
     // Gross coverage: a fully-paid credit covers its whole combined
     // gross; a part-paid credit covers the same fraction of it.
+    // V3.1538: coverage is copper-exact (half silver), so a paid
+    // half-silver arrears share actually clears the pool.
     if (p.credit > 0) {
-      const covered = Math.floor((p.grossCoveredBase * paidCredit) / p.credit);
+      const covered =
+        Math.floor(((p.grossCoveredBase * paidCredit) / p.credit) * 2) / 2;
       paidSilver += covered;
       citizenPaidSilver += covered;
       coveredWithheldSilver += Math.floor(

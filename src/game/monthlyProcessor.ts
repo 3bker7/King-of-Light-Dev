@@ -1364,7 +1364,8 @@ export function runMonthlyProcessor(
     palaceGold: palaceOfPeople.gold,
     arrears: {
       gold: Math.max(0, Math.floor(input.arrears)),
-      silver: Math.min(99, Math.max(0, Math.floor(salarySystem.unpaidSilver ?? 0))),
+      // V3.1538: arrears silver keeps its half into settlement.
+      silver: Math.min(99.5, Math.max(0, Math.round((salarySystem.unpaidSilver ?? 0) * 2) / 2)),
       palaceSilver: Math.max(0, Math.floor(salarySystem.palaceWageSilver ?? 0)),
     },
   };

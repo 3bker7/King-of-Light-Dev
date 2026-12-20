@@ -6260,3 +6260,17 @@ honest-text/advisor-daily green (12/12 files); build green boot
 stamp V3.1537; manifest 426 files digest 77041600, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1538 arrears settlement half silver: arrears silver settles in
+half steps to 99.5 and every face reads the exact half, but the
+settlement itself floored the pool at 99 — arrears of 0.5 silver
+alone were never paid and vanished, mixed arrears lost their half
+before paying, and coverage floored to whole silver so a paid
+half share never cleared. Pool, monthly input and coverage keep
+the half, forged clamped at 99.5. Guard v31538 8 defect FAIL
+before (plus version/list), 13/13 after incl. 60 ticks;
+v31537/honest-text/advisor-daily/v3244 green (v3265 29/30 and
+payroll-v1 failures identical to V3.1537 base); build green boot
+stamp V3.1538; manifest 426 files digest 187cec15, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
