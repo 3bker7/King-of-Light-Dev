@@ -2587,7 +2587,7 @@ export function Inspector({
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-extrabold tabular-nums-latin ${inflationTone}`}
               >
                 <Gauge className="w-3 h-3" />
-                <span>{state.inflationIndex}</span>
+                <span>{state.inflationIndex} نقطة</span>
               </span>
             </div>
           </div>

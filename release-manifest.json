@@ -1,6 +1,6 @@
 {
- "version": "V3.1677",
- "digest": "b6fc3f9b3e28a7a35ab23e55066034e8c37455342f06ff0ee58540f16be68a15",
+ "version": "V3.1678",
+ "digest": "749c9c7b98c609fa60b258c64f0f349febc2407fde226629a4520fd1d2c019ed",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "d3def180515e6af022a397a8c3aab93827d4e011c9fb952f4d472a3041c2fa6b"
+   "sha256": "6ae50e8c2123ec4c7941aa9adcc33863c947b72b7351af156d5ed8b84b3246ef"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "6f17575dfed5565301c840358385d9517b01b850b42a64078dd13298b447361c"
+   "sha256": "2ad32ac88bb0f3a1a6ea3cac2cf2824986a06c3d8a0a4a3e48de7861ddb4007b"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "96ed9a315d632f082641e68a99463746f61373c541d9a4a430b295e2b6755519"
+   "sha256": "54e6560d7fbe9310dbafcc7beddd2d084d19691b8d6e5912675a082be86cc870"
   },
   {
    "path": "src/game/aging.ts",
@@ -752,7 +752,7 @@
   },
   {
    "path": "src/game/bourseView.ts",
-   "sha256": "c7d5eb5a1a2cd2582c3edeeeffd564bf0f620d065e29af36bc0809982656e13c"
+   "sha256": "bc049b63c1695b8aa39d77a4e259b55f832b2f583401a228016d9be336f74dd5"
   },
   {
    "path": "src/game/bridges.ts",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "76d55a0dabdfeaa6af12dbdef2354c9dbcf0fb8c0d6cea3e579f64e552d95aca"
+   "sha256": "5463d682ae9843299e205b7bad87b6505ad6c8daa625cd7f9550f0d82222cd9f"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/mizanDetectors.ts",
-   "sha256": "13632251de84b37b698b6891089174f58761d65ebfea2fd7695207a5a243fedf"
+   "sha256": "86d39ca9a1074f3f21ba73b6632c05d3c20261be8fcfc65efb21a5b059e6fb34"
   },
   {
    "path": "src/game/mizanGauges.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ea446dd52975d98782089a1a603dc17fa4b4a38e3b4b1232c3b8b0bf8a13fd5a"
+   "sha256": "68daa48ecfc4a7c2103b9a112de9c0721dae8a1432d610be99070cd026bbd207"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/wageIndex.ts",
-   "sha256": "2ad9de7c7614564504a97ccced5bbf10705ca321d18970be1c2c292efd47486c"
+   "sha256": "fd1b327c523e324abd87eb2b2ac499a52bab47504a8bb4663f8465d31b474fac"
   },
   {
    "path": "src/game/wagePressure.ts",
@@ -1580,7 +1580,7 @@
   },
   {
    "path": "src/net/worldNewsletter.ts",
-   "sha256": "8c9040d7e6ccaa1ef9ceb2b64b764b9c03229a1363e593d6957be7e04a339648"
+   "sha256": "6ab674951994365ee3584afe7efd3f98d6b4c5f18cfa088fb79569cd33bdae7b"
   },
   {
    "path": "src/net/worldSpawn.ts",

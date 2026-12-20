@@ -2683,7 +2683,7 @@ export function computeAdvisorBriefing(
   if (input.inflationIndex > 130) {
     lines.push({
       severity: 'high',
-      textAr: `الغلاء ${input.inflationIndex} — الأسعار تلتهم المرتبات`,
+      textAr: `الغلاء ${input.inflationIndex} نقطة — الأسعار تلتهم المرتبات`,
       action: { type: 'open_bourse' },
     });
   }
@@ -4293,7 +4293,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.inflationIndex > 130) {
     guidance.push({
       severity: 'high',
-      textAr: `الغلاء ${input.inflationIndex} — الأسعار تلتهم المرتبات — راجع البورصة`,
+      textAr: `الغلاء ${input.inflationIndex} نقطة — الأسعار تلتهم المرتبات — راجع البورصة`,
       action: { type: 'open_bourse' },
     });
   }

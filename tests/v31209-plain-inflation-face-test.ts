@@ -18,8 +18,8 @@ const face = all.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')
   .filter(l => /[؀-ۿ]/.test(l) && !/^\s*\/\//.test(l)).join('\n');
 
 ok('no index jargon', !/مؤشر/.test(face));
-ok('plain bourse inflation kept', /الغلاء: \{state\.inflationIndex\}/.test(all));
-ok('plain advisor inflation kept', /الغلاء \$\{input\.inflationIndex\} — الأسعار تلتهم المرتبات/.test(all));
+ok('plain bourse inflation kept', /الغلاء: \{state\.inflationIndex\} نقطة/.test(all));
+ok('plain advisor inflation kept', /الغلاء \$\{input\.inflationIndex\} نقطة — الأسعار تلتهم المرتبات/.test(all));
 ok('plain world inflation kept', /الغلاء العالمي اليوم/.test(all));
 ok('plain kingdom inflation kept', /غلاء مملكتك/.test(all));
 

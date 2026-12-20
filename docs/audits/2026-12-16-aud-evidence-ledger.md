@@ -8229,3 +8229,18 @@ base. One-minute simulation sound (86,760 ticks, gold 656,
 population 16). Build green boot stamp V3.1677; manifest 426
 files digest b6fc3f9b, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1678 inflation index points named (2026-12-20)
+The inflation / living-basket index printed bare on every player
+face («الغلاء: 110», «سلة المعيشة 130», «تكلفة المعيشة: 110»,
+world newsletter, advisor, treasury warning, mizan detectors,
+wage-index reason incl. old saves) while neighbouring gauges name
+«نقطة» / «٪». The index is points (base 100, can pass it); all
+now name «نقطة», every line under 12 words. Display only, no
+frozen-economy number changed. Guard v31678 10 defect FAIL before
+(plus version), 17/17 green after incl. 60 ticks; v31677,
+honest-text, advisor-daily, v31209 (pin updated) green; v3232
+four failures identical to the V3.1677 base. One-minute simulation
+sound (93,897 ticks, gold 1286, population 13). Build green boot
+stamp V3.1678; manifest 426 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

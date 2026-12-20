@@ -76,7 +76,7 @@ export function createWageIndexState(): WageIndexState {
     targetFloorGold: GENESIS_MINIMUM_WAGE_GOLD,
     lastAdjustmentMonth: 0,
     // V3.836: short lines only (احمد law 2026-12-17, under 12 words).
-    reasonAr: 'سلة المعيشة عند 100\nالحد الأدنى ثابت بسعر التأسيس',
+    reasonAr: 'سلة المعيشة عند 100 نقطة\nالحد الأدنى ثابت بسعر التأسيس',
   };
 }
 
@@ -100,13 +100,15 @@ export function sanitizeWageIndexState(raw: unknown): WageIndexState {
   );
   // V3.836: an old save's long joined reason is rebuilt short from
   // its own stored facts (basket + target), never shown as one line.
-  const savedReason =
-    typeof r.reasonAr === 'string' ? r.reasonAr.slice(0, 300) : base.reasonAr;
+  // V3.1678: an old save's bare basket number gains its unit on load.
+  const savedReason = (
+    typeof r.reasonAr === 'string' ? r.reasonAr.slice(0, 300) : base.reasonAr
+  ).replace(/سلة المعيشة (عند )?(\d+)(?! نقطة)/g, 'سلة المعيشة $1$2 نقطة');
   const reasonAr = savedReason
     .split('\n')
     .every((l) => l.split(/\s+/).filter(Boolean).length < 12)
     ? savedReason
-    : `سلة المعيشة ${Math.round(lastBasket)}\nالهدف الكامل ${fmtGold(targetFloorGold)} ذهب`;
+    : `سلة المعيشة ${Math.round(lastBasket)} نقطة\nالهدف الكامل ${fmtGold(targetFloorGold)} ذهب`;
   return {
     basketHistory: history,
     lastBasket,
@@ -156,8 +158,8 @@ export function evolveWageIndex(
     raised = nextFloor > floor;
     // V3.836: each fact its own short line (احمد law 2026-12-17).
     reasonAr = [
-      `سلة المعيشة ${basket}`,
-      `متوسط 3 شهور ${Math.round(smoothed)}`,
+      `سلة المعيشة ${basket} نقطة`,
+      `متوسط 3 شهور ${Math.round(smoothed)} نقطة`,
       `الحد الأدنى يرتفع بهدوء`,
       `من ${fmtGold(floor)} إلى ${fmtGold(nextFloor)} ذهب`,
       'حتى لا تفقد الأجور قوتها',
@@ -165,8 +167,8 @@ export function evolveWageIndex(
     ].join('\n');
   } else if (target > floor) {
     reasonAr = [
-      `سلة المعيشة ${basket}`,
-      `متوسط 3 شهور ${Math.round(smoothed)}`,
+      `سلة المعيشة ${basket} نقطة`,
+      `متوسط 3 شهور ${Math.round(smoothed)} نقطة`,
       `الحد الأدنى ${fmtGold(floor)} ذهب`,
       `الهدف الكامل ${fmtGold(target)} ذهب`,
       'الرفع التالي في موعده الربعي',
@@ -174,7 +176,7 @@ export function evolveWageIndex(
     ].join('\n');
   } else {
     reasonAr = [
-      `سلة المعيشة ${basket}`,
+      `سلة المعيشة ${basket} نقطة`,
       `الحد الأدنى ${fmtGold(floor)} ذهب`,
       'يواكب الأسعار، لا رفع الآن',
     ].join('\n');

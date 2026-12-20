@@ -4037,7 +4037,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextLastInflationWarnMonth = currentMonth;
           newToasts.push(
             createToast(
-              `تحذير الخزنة: الغلاء مرتفع (${nextInflationIndex}) — راجع نشرة البورصة`,
+              `تحذير الخزنة: الغلاء مرتفع (${nextInflationIndex} نقطة) — راجع نشرة البورصة`,
               'warning'
             )
           );

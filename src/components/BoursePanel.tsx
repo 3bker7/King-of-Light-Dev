@@ -187,7 +187,7 @@ export function BoursePanel({
             )}`}
           >
             <Gauge className="w-3.5 h-3.5 shrink-0" />
-            <span>الغلاء: {state.inflationIndex}</span>
+            <span>الغلاء: {state.inflationIndex} نقطة</span>
           </div>
         </div>
       </div>
@@ -250,15 +250,15 @@ export function BoursePanel({
           </div>
           <div className="grid grid-cols-2 gap-1.5 tabular-nums-latin">
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
-              تكلفة المعيشة: {gauges.basketIndex}
+              تكلفة المعيشة: {gauges.basketIndex} نقطة
               {gauges.basketTrendPoints !== null && (
                 <span className="opacity-80">
                   {' '}
                   ({gauges.basketTrendPoints > 0 ? '+' : ''}
-                  {gauges.basketTrendPoints} عن أول سعر متسجل)
+                  {gauges.basketTrendPoints} نقطة عن أول سعر متسجل)
                 </span>
               )}
-              <div className="opacity-70">تكلفة المعيشة الطبيعية من 85 إلى 125</div>
+              <div className="opacity-70">تكلفة المعيشة الطبيعية من 85 إلى 125 نقطة</div>
             </div>
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               الأجر الحقيقي:{' '}

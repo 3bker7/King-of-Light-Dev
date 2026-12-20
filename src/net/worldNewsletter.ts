@@ -202,7 +202,7 @@ export function buildNewsletterLines(
     lines.push(
       `الغلاء العالمي اليوم: ${Math.round(
         aggregates.worldBourse.inflationIndex
-      )}.`
+      )} نقطة.`
     );
   }
 
@@ -234,9 +234,9 @@ export function buildLocalFromWorldLines(
       diff === 0
         ? 'زي غلاء مملكتك'
         : diff > 0
-          ? `أعلى من غلاء مملكتك بـ ${diff}`
-          : `أقل من غلاء مملكتك بـ ${Math.abs(diff)}`;
-    lines.push(`الغلاء العالمي ${worldInf} (${relation}).`);
+          ? `أعلى من غلاء مملكتك بـ ${diff} نقطة`
+          : `أقل من غلاء مملكتك بـ ${Math.abs(diff)} نقطة`;
+    lines.push(`الغلاء العالمي ${worldInf} نقطة (${relation}).`);
   }
 
   const movers = computeTopBourseMovers(worldBourse);

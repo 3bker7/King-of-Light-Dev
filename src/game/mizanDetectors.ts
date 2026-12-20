@@ -108,7 +108,7 @@ export function runMizanDetectors(
     active: last.basketIndex > BASKET_INDEX_MAX,
     detailAr:
       last.basketIndex > BASKET_INDEX_MAX
-        ? `سلة المعيشة ${Math.round(last.basketIndex)} فوق [85، 125] — زوّد العرض.`
+        ? `سلة المعيشة ${Math.round(last.basketIndex)} نقطة فوق [85، 125] — زوّد العرض.`
         : '',
     numbers: { basketIndex: last.basketIndex },
   };
@@ -119,7 +119,7 @@ export function runMizanDetectors(
     active: last.basketIndex < BASKET_INDEX_MIN,
     detailAr:
       last.basketIndex < BASKET_INDEX_MIN
-        ? `سلة المعيشة ${Math.round(last.basketIndex)} تحت [85، 125] — راجع المنح والضرائب.`
+        ? `سلة المعيشة ${Math.round(last.basketIndex)} نقطة تحت [85، 125] — راجع المنح والضرائب.`
         : '',
     numbers: { basketIndex: last.basketIndex },
   };
