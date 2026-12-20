@@ -1,6 +1,6 @@
 {
- "version": "V3.1648",
- "digest": "8f0c4195253a443f3e5893fcc8ea82db176d75fa99fe462b0237be94864b82a6",
+ "version": "V3.1649",
+ "digest": "2a92c74f0e23b0ba42f1418a25a20339b9a9dd6fddb8b38917453a43eba2a5d7",
  "files": [
   {
    "path": "index.html",
@@ -704,7 +704,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "02246a3e1bbc414e9825ef0edbd6e9890057a61dd54f052c87d42c47d3513422"
+   "sha256": "a3e2ce430cb56fd0a6b11ff85869eba5f8ba3828517aeb2cab707ed7560b0c0d"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -864,7 +864,7 @@
   },
   {
    "path": "src/game/defection.ts",
-   "sha256": "ac7c3247cd8eb47512aa542b155a7e4fb07536bee72d0db23651bdef94e86f99"
+   "sha256": "b949d33ed556a63433bf4401282815f6c2f5ccba74f12ca981d2059e61c552d3"
   },
   {
    "path": "src/game/devNews.ts",
@@ -1020,7 +1020,7 @@
   },
   {
    "path": "src/game/kingsCoin.ts",
-   "sha256": "ee54c390316a9614ce7b3991abb16e4da8cea0c9de7db9f4afca3e1fe8d1e484"
+   "sha256": "1b8e29258f4d307a7744052d4de026bc6e52ecf6574ddbeb5b39965b322394cc"
   },
   {
    "path": "src/game/laborOffice.ts",
@@ -1236,7 +1236,7 @@
   },
   {
    "path": "src/game/personalGoals.ts",
-   "sha256": "3bef6f213bb313319a9a6d21d964322a3d75548c13788045681a68330d3a1522"
+   "sha256": "f02b55751b3680388042abadf6e54d5dde98dadb0c73710459371f01f8ecabec"
   },
   {
    "path": "src/game/personality.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9806f4cc5e7ef82a8c4048200a103d700a75ee79be25e99ea02c7f9d7f3dbed2"
+   "sha256": "246d9bf411dc86e60c70bddaafde221574ebb27898c1397fb0790b1fea6ed63f"
   },
   {
    "path": "src/game/visas.ts",

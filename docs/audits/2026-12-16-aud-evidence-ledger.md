@@ -7763,3 +7763,19 @@ One-minute simulation sound (93,992 ticks, gold 1574,
 population 16). Build green boot stamp V3.1648; manifest
 426 files digest 8f0c4195, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+## V3.1649 scale units named (2026-12-20)
+Bare scale amounts beside named twins: absence reputation
+delta («سمعة المملكة زادت 3» / «السمعة +3.»), defection reason
+(«سمعة الملك منخفضة (30)» vs hudDetails «من 100»), personal-goal
+satisfaction/reputation targets («ارفع رضا الشعب إلى 80» vs
+sibling goals naming مواطنًا/ذهب/وحدة), King's Coin price-row
+bounds («بين 8 و12 ذهب»). All now name their unit (نقطة /
+من 100 / ذهب), under 12 words; display only, no frozen-economy
+number changed. Guard v31649 6 defect FAIL before (plus
+version/list), 10/10 after incl. 60 ticks; v31648, honest-text,
+advisor-daily, v31201 (pin updated) green. One-minute
+simulation sound (93,941 ticks, gold 1573, population 16).
+Build green boot stamp V3.1649; manifest 426 files digest
+2a92c74f, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

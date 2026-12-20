@@ -350,7 +350,7 @@ export function assessHousehold(
   score += clamp(((clamp(finite(ctx.satisfaction, 55), 0, 100) - 55) / 45) * 8, -8, 8);
   score += clamp(((clamp(finite(ctx.reputation, 55), 0, 100) - 55) / 45) * 6, -6, 6);
   if (ctx.reputation < 35) {
-    reasons.push({ weight: 5, textAr: `سمعة الملك منخفضة (${Math.round(ctx.reputation)})` });
+    reasons.push({ weight: 5, textAr: `سمعة الملك منخفضة (${Math.round(ctx.reputation)} من 100)` });
   }
 
   reasons.sort((a, b) => b.weight - a.weight);

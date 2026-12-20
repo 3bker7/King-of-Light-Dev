@@ -122,10 +122,10 @@ const LABELS: Record<PersonalGoalCategory, (target: number) => string> = {
   trade: (t) => `تاجر بـ${t} وحدة اليوم`,
   welfare: (t) => `ابنِ ${t} مبنى خدمة`,
   specialization: (t) => `ارفع تخصص مورد إلى ${t}`,
-  satisfaction: (t) => `ارفع رضا الشعب إلى ${t}`,
+  satisfaction: (t) => `ارفع رضا الشعب إلى ${t} من 100`,
   population: (t) => `اجعل السكان ${t}`,
   buildings: (t) => `نوّع مبانيك إلى ${t} نوعًا`,
-  reputation: (t) => `ارفع سمعة المملكة إلى ${t}`,
+  reputation: (t) => `ارفع سمعة المملكة إلى ${t} من 100`,
   path: (t) => `ارفع قوة مسار حكمك إلى ${t}`,
 };
 

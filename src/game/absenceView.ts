@@ -71,7 +71,7 @@ export function awaySummaryView(report: AwayReportData): {
       );
     if (absence.reputationDelta !== 0)
       linesAr.push(
-        `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.reputationDelta)}`
+        `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.reputationDelta)} نقطة`
       );
     if (absence.shieldedDefections > 0)
       linesAr.push(`ناس كانت هتمشي وفضلت: ${absence.shieldedDefections}`);
@@ -170,7 +170,7 @@ export function absenceTimeShieldSettlementView(
               ? `\nمتأخرات أصحاب المشاريع الخاصة المجمعة نقصت ${formatSilverAr(-absence.privateArrearsDeltaSilver)} (اتسدد من القديم).`
               : ''
           : ''
-      }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty}.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta}.`
+      }${absence.chainTradeQty > 0 ? `\nصفقات سلاسل ${absence.chainTradeQty}.` : ''}\nالسمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta} نقطة.`
     : 'الفلوس: حركة ذهب الخزينة والأجور غير معروفة في التقرير ده.';
   const shieldLine = absence
     ? `درع انشقاق الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان\nأكتر من 10% من عددهم أول الغيبة (وبحد أدنى\nشخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة.\nالدرع منع مغادرة ${absence.shieldedDefections} ،\nلكنه ما بيمنعش الوفيات ولا المرض ولا الجوع، ولا بيوقف النمو.`

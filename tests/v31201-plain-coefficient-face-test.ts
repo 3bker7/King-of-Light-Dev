@@ -15,7 +15,7 @@ ok('no range jargon', !/نطاق/.test(face(chains) + face(coin)));
 ok('no randomness jargon', !/عشوائية/.test(face(chains)));
 ok('no system-computes jargon', !/يحسبه النظام/.test(face(coin)));
 ok('plain wage bounds kept', /بين 65٪ و135٪/.test(chains));
-ok('plain coin bounds kept', /بين 8 و12/.test(coin));
+ok('plain coin bounds kept', /بين 8 ذهب و12 ذهب/.test(coin)); // V3.1649 named bounds
 
 ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1201, GAME_VERSION);
 let sim: any = createFreshGameState(7);

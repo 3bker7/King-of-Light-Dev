@@ -975,7 +975,7 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
     { labelAr: 'رصيدك من عملة الملك', valueAr: fmtCoins(coin.coinCents) },
     {
       labelAr: 'سعر اليوم',
-      valueAr: `${formatSilverAr(coin.priceSilver)} للعملة (بين 8 و12 ذهب)`,
+      valueAr: `${formatSilverAr(coin.priceSilver)} للعملة (بين 8 ذهب و12 ذهب)`,
     },
     {
       labelAr: 'تغطية العملة',
