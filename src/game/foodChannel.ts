@@ -331,6 +331,23 @@ export function explainFoodShortage(input: {
   }
   const shortage = found.slot === 0 ? found.cube.shortage : found.cube.secondShortage;
   if (shortage === 'no_water') {
+    // V3.1369: a maintenance-stopped well with no operating well
+    // beside it is the root — stored water reaches nobody without
+    // a standing well (V3.1324) and the advisor opens the stopped
+    // well first (V3.1304), so name it instead of advising
+    // another well. An operating well keeps the build advice:
+    // then the shortage is amount, not a locked supply.
+    const wells = cubes.filter(
+      (c) => c.owner === 'player' &&
+        (c.themeId === 'well' || c.secondThemeId === 'well')
+    );
+    if (wells.length > 0 && wells.every((c) => c.degraded)) {
+      return {
+        good,
+        sentenceAr: `لا ${goodAr}: المخزن فارغ و${PRODUCER_AR[good]} واقف لنقص الماء —\nالبئر واقف صيانة، ادفعها يوصل الماء.`,
+        rootThemeId: producerTheme,
+      };
+    }
     return {
       good,
       sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف لنقص\nالماء — ابنِ بئرًا.`,

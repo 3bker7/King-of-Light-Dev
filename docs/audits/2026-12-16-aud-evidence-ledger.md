@@ -4094,3 +4094,18 @@ ticks; honest-text 36/36, advisor-daily 83/83, v31367,
 v31337 green; build green boot stamp V3.1368; manifest 424
 files, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1369 food cause stopped well: explainFoodShortage advised
+«ابنِ بئرًا» when a producer stood idle for lack of water even
+when a well already stood maintenance-stopped with no operating
+well beside it (advisor law V3.1304 opens the stopped well
+first; stored water without a standing well reaches nobody,
+V3.1324). It now names it — «البئر واقف صيانة، ادفعها يوصل
+الماء»; no well and operating-well cases keep the build advice.
+Guard v31369 4 defect FAIL before (stopped well in both slots
+read build-a-well), 12/12 after incl. 60 ticks; honest-text
+36/36, advisor-daily 83/83 green; v3577 version-float,
+food-channel crash and causes-ui 4 FAIL pre-existing identical
+on untouched V3.1368 head; build green boot stamp V3.1369;
+manifest 424 files digest 79ffe350, candidate rules 8d6a81fc
+excluded. No economy/Firebase/public. AUD 0/24.
