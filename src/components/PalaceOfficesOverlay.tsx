@@ -25,6 +25,7 @@ import { kingsCoinFundingView, kingsCoinLines } from '../game/kingsCoin';
 import { ministerStatusView } from '../game/minister';
 import {
   formatEstateDistributionAr,
+  formatSilverAmountAr,
   getCemeteryStats,
 } from '../game/inheritance';
 import { housingCapacityView } from '../game/housingOffice';
@@ -1608,7 +1609,7 @@ export function PalaceOfficesOverlay({
                           {estate ? (
                             <div className="space-y-0.5">
                               <div className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-                                سُوّيت التركة ({estate.goldTotal} ذهب) في {formatGameMonthAr(estate.settledMonth)}:
+                                سُوّيت التركة ({formatSilverAmountAr(estate.poolSilver)}) في {formatGameMonthAr(estate.settledMonth)}:
                               </div>
                               {formatEstateDistributionAr(estate, heirNameOf).map(
                                 (line, lineIndex) => (

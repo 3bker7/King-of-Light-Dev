@@ -7332,3 +7332,18 @@ advisor-daily green (11/11 files). One-minute simulation sound
 (92,463 ticks, satisfaction 98, gold 1574 bounded). Build green
 boot stamp V3.1618; manifest 426 files, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1619 estate header pool silver (2026-12-20)
+The settled-estate header in the palace offices read
+estate.goldTotal (whole gold only): a silver-only estate with a
+99.5-silver pool named «سُوّيت التركة (0 ذهب)» while the lines
+below distribute that silver, and 19 gold + 99.5 silver hid the
+silver. The header now names the exact poolSilver via
+formatSilverAmountAr (NaN/negative zero) under 12 words. No gate
+or frozen-economy number changed, display only. Guard v31619 2
+defect FAIL before (plus version/list), 12/12 green after incl.
+60 ticks; honest-text, v31618, advisor-daily green;
+inheritance-test 194/195 identical to V3.1618 base. One-minute
+simulation sound (93,088 ticks, satisfaction 91, gold 1573
+bounded). Build green boot stamp V3.1619; manifest 426 files,
+candidate rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
