@@ -262,8 +262,10 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] font-bold text-[#2B2118]">
               <Coins className="w-4 h-4 text-[#C9962E] shrink-0" />
               <span className="tabular-nums-latin">
-                أثناء غيابك: المواطنون أنفقوا {report.citizenSpentTotal ?? 0} ذهب،
-                وضريبة المشاريع المحصّلة {formatGoldAmountAr(report.businessTaxTotal ?? 0)}
+                {/* V3.1486: each fact its own short line — glued with
+                    a fractional tax they reached 13 words. */}
+                <span className="block">أثناء غيابك: المواطنون أنفقوا {report.citizenSpentTotal ?? 0} ذهب</span>
+                <span className="block">وضريبة المشاريع المحصّلة {formatGoldAmountAr(report.businessTaxTotal ?? 0)}</span>
               </span>
             </div>
           )}

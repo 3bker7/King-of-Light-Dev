@@ -5636,3 +5636,13 @@ origin still «من الإمبراطورية», never invented. Guard v31485
 files); build green boot stamp V3.1485; manifest 426 files
 digest 0151f65e, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1486 away spend/tax lines: the away report glued citizen
+spending and collected business tax into one line; with a
+fractional tax it reached 13 words. Each fact now stands on
+its own short line; no new numbers. Guard v31486 1 defect
+FAIL before (plus version), green after incl. 60 ticks;
+v31485/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1486; manifest 426 files digest 05d125e9,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
