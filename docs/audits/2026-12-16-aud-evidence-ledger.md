@@ -4855,3 +4855,14 @@ advisor-daily green (15/15 files, one stale pin updated);
 build green boot stamp V3.1426; manifest 426 files, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed.
 No Firebase/public. AUD 0/24.
+
+V3.1427 tutorial glow target: bourse step rang the treasury
+chip and alerts step rang the advisor, neither the place being
+taught (Ahmed order: bubble glow lights the explained place).
+Targets now name the bourse and notifications, and both header
+buttons carry those exact aria-labels for the ring to find.
+Guard v31427 4 defect FAIL before (plus version/list), 9/9
+after incl. 60 ticks; v31426/v31425/v31418/honest-text/
+advisor-daily green; build green boot stamp V3.1427; manifest
+426 files, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.

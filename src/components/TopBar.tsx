@@ -1093,6 +1093,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenNotifications}
+            aria-label="إشعارات"
             title="إشعارات — أخبار المطوّر وما بانتظار ردّك"
             className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1112,6 +1113,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenBourse}
+            aria-label="البورصة"
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C9962E] max-2xl:min-h-11 max-2xl:justify-start hover:bg-[#D6A43E] text-[#2B2118] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
           >
             <Store className="w-3.5 h-3.5" />

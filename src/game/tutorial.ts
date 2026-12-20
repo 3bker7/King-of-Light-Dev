@@ -70,7 +70,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['bridge', 'lamp_post'], practiceHintAr: 'عمود النور مش شغال: ابنِه أو صلّحه.' },
   // Chapter 3 — the wider world: trade, visit, settings.
   { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
-    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'ذهب الخزينة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-opened', practiceHintAr: 'افتح البورصة الأول وشوف الأسعار.' },
+    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'البورصة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-opened', practiceHintAr: 'افتح البورصة الأول وشوف الأسعار.' },
   { id: 'market-players', chapter: 3, titleAr: 'سوق اللاعبين',
     textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'العالم المشترك', rewardGold: 4, trigger: 'market', practiceFlag: 'market-opened', practiceHintAr: 'افتح سوق اللاعبين الأول وشوفه.' },
   { id: 'visit-kingdoms', chapter: 3, titleAr: 'زيارة الممالك',
@@ -93,7 +93,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
     textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-opened', practiceHintAr: 'افتح مكاتب المملكة الأول وشوفها.' },
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
-    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'المستشار', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-opened', practiceHintAr: 'افتح التنبيهات الأول وشوفها.' },
+    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'إشعارات', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-opened', practiceHintAr: 'افتح التنبيهات الأول وشوفها.' },
   { id: 'world-map', chapter: 3, titleAr: 'خريطة العالم',
     textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap', practiceFlag: 'worldmap-opened', practiceHintAr: 'افتح خريطة العالم الأول وشوفها.' },
 ];
@@ -152,6 +152,8 @@ export function guideSteps() {
   return [...TUTORIAL_STEPS].sort((a, b) => a.chapter - b.chapter);
 }
 
+// V3.1427: glow ring lights the explained place — bourse step
+// rings the bourse button, alerts step rings notifications.
 // V3.1426: cemetery/entertainment obstacles teach staff-service,
 // so its practice also accepts a standing cemetery and a staffed
 // theater/cafe/restaurant — building what the advisor asked for
