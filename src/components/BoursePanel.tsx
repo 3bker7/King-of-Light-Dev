@@ -287,7 +287,7 @@ export function BoursePanel({
             <div className="tabular-nums-latin">
               {gauges.entities.map((e) => (
                 <span key={e.id} className="inline-block ml-2">
-                  {entityAr[e.id] ?? 'حساب غير معروف'}: مسجل {e.recorded} · متاح {e.available}
+                  {entityAr[e.id] ?? 'حساب غير معروف'}: مسجل {formatGoldAmountAr(e.recorded)} · متاح {formatGoldAmountAr(e.available)}
                 </span>
               ))}
             </div>
@@ -437,7 +437,7 @@ export function BoursePanel({
                     <div className="text-xs text-[#6F5C43]">
                       {STRINGS.bourse.inStock}:{' '}
                       <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                        {stock}
+                        {stock} وحدة
                       </span>
                     </div>
                     {!isWorldBourse && (

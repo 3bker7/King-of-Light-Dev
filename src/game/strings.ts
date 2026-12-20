@@ -558,7 +558,7 @@ export const STRINGS = {
     // speaks only from the engine's own anchor (base price) with its
     // honesty note attached.
     volumeLine: (bought: number, sold: number) =>
-      `تداول اليوم: شراء ${bought} · بيع ${sold}`,
+      `تداول اليوم: شراء ${bought} وحدة · بيع ${sold} وحدة`,
     sevenDayLabel: 'خلال ٧ أيام',
     adviceBuy: (resource: TradedResourceKey, pctBelowBase: number) =>
       `نصيحة البورصة: ${STRINGS.resources[resource]} أرخص من قيمته الأساسية بنحو ${pctBelowBase}\n٪ — اشتري أو خزّن،\nومتِبِعش دلوقتي`,

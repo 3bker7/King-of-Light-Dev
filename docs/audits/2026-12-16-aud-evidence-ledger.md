@@ -8356,3 +8356,18 @@ One-minute simulation sound (93,081 ticks, gold 1286,
 population 13). Build green boot stamp V3.1685; manifest 426
 files digest fcbaf814, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1686 bourse count and money units named (2026-12-20)
+Bourse card counts and entity gold printed bare («المخزون: 40»,
+«تداول اليوم: شراء 4 · بيع 2», «مسجل 1234.5 · متاح 100») with
+no unit or currency, while neighbouring lines name «وحدة» and
+gold/silver. Stock and daily volume now name «وحدة», recorded
+and available entity gold name gold/silver via formatGoldAmountAr,
+every line under 12 words. Display only, no frozen-economy
+number changed. Guard v31686 5 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31685, honest-text,
+advisor-daily green (11/11 files). One-minute simulation sound
+(96,300 ticks, gold 1282, population 13). Build green boot
+stamp V3.1686; manifest 426 files digest 4ec784ae, candidate
+rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
