@@ -20,7 +20,7 @@
 import { BASE_BUY_PRICES, THEMES } from './constants';
 import { computeUpkeepDue } from './classes';
 import { derivedBuildCost } from './pricing';
-import { formatGoldAmountAr } from './silver';
+import { formatGoldAmountAr, treasuryExactGold } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts } from './workerCounts';
 import type {
@@ -387,11 +387,13 @@ export function deriveBuildingAlerts(input: {
       : sum + (upkeep.perCube.get(c.id) ?? 0),
     0
   );
+  // V3.1624: exact purses (forged silver clamped 99.5, NaN and
+  // negative zero) — raw silver invented/hid/subtracted gold.
   const treasuryValue = typeof input.gold === 'number'
-    ? input.gold + (input.treasurySilver ?? 0) / 100
+    ? treasuryExactGold(input.gold, input.treasurySilver)
     : null;
   const palaceValue = typeof input.palaceGold === 'number'
-    ? input.palaceGold + (input.palaceSilver ?? 0) / 100
+    ? treasuryExactGold(input.palaceGold, input.palaceSilver)
     : null;
 
   for (const cube of input.cubes) {
@@ -421,7 +423,7 @@ export function deriveBuildingAlerts(input: {
       if (privateOwnerId !== null) {
         const owner = citizenById.get(privateOwnerId);
         const ownerFunds = owner
-          ? Math.max(0, owner.wealth) + (owner.wageSilver ?? 0) / 100
+          ? treasuryExactGold(owner.wealth, owner.wageSilver)
           : 0;
         const shortfall = Math.max(0, due - ownerFunds);
         alerts.push({
@@ -545,7 +547,7 @@ export function deriveBuildingAlerts(input: {
       }
       const totalGold = buildCost + materialSilver / 100;
       const ownerFunds = owner
-        ? Math.max(0, owner.wealth) + (owner.wageSilver ?? 0) / 100
+        ? treasuryExactGold(owner.wealth, owner.wageSilver)
         : null;
       const retries = cube.privateBuildRetries ?? 0;
       alerts.push({

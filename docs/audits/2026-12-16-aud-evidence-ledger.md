@@ -7405,3 +7405,16 @@ v31622, honest-text, advisor-daily green. One-minute simulation
 sound (108,000 ticks, satisfaction 91, gold 1960 bounded).
 Build green; manifest 426 files digest c2fea779, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1624 alert treasury exact (2026-12-20)
+Degraded/project alert faces still added raw input treasury,
+palace and owner silver: forged 9000 silver invented +90 gold,
+NaN hid real gold as «0 فضة», negative subtracted gold, and
+forged owner silver claimed upkeep coverage it does not have.
+All four faces now use treasuryExactGold (forged clamped 99.5,
+NaN/negative zero) under 12 words; display/warning only, no
+gate or frozen-economy number changed. Guard v31624 11 defect
+FAIL before (plus list), 18/18 green after incl. 60 ticks;
+v31623, v31490, honest-text, advisor-daily green. Manifest 426
+files, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
