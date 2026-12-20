@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, plotsCountAr, pointsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, workersCountAr } from './countNounAr';
+import { buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, plotsCountAr, pointsCountAr, reportsCountAr, routesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -1560,7 +1560,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'jobs',
       titleAr: 'ابدأ من هنا: افتح شغلًا جديدًا',
-      reasonAr: `فيه ${unemployed} عاطل عن الشغل — محل جديد يفتح مكان عمل.`,
+      reasonAr: `فيه ${unemployedCountAr(unemployed)} عن الشغل — محل جديد يفتح مكان عمل.`,
       buttonAr: 'جهّز محلًا',
       action: { type: 'arm_theme', themeId: 'shop' },
     });
@@ -1635,7 +1635,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       return step({
         id: 'school',
         titleAr: 'ابدأ من هنا: ابنِ مدرسة',
-        reasonAr: `فيه ${children} طفل بلا مدرسة — المدرسة تعلّمهم.`,
+        reasonAr: `فيه ${childrenCountAr(children)} بلا مدرسة — المدرسة تعلّمهم.`,
         buttonAr: 'جهّز مدرسة',
         action: { type: 'arm_theme', themeId: 'school' },
       });

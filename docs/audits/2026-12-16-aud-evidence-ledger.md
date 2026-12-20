@@ -8875,3 +8875,15 @@ One-minute simulation sound (85,294 ticks, gold 1696,
 population 16). Build green boot stamp V3.1720; manifest
 427 files digest ce918a61, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1721 people-advice counted nouns: hud people advice and
+advisor twins printed fixed forms («فيه 3 عاطل», «فيه 3
+مريض», «فيه 3 طفل»); now countedNounAr («3 عاطلين»,
+«3 مرضى», «3 متوفون», «3 أطفال», «3 عزّاب») for
+unemployed/sick/deceased/children/bachelors. Guard v31721
+fail-before (missing helpers/fixed forms) then green incl.
+60 ticks; v31720, honest-text, advisor-daily, v3846 green.
+One-minute simulation sound (95,395 ticks, gold 1688,
+population 16). Build green boot stamp V3.1721; manifest
+427 files digest 9e3d66ce, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

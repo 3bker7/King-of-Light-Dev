@@ -14,7 +14,7 @@ import {
   WEIGHT_WATER,
 } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
-import { workersCountAr } from './countNounAr';
+import { bachelorsCountAr, childrenCountAr, deceasedCountAr, patientsCountAr, unemployedCountAr, workersCountAr } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
 import {
@@ -1677,36 +1677,36 @@ export function populationDashboard(state: GameState): PopulationDashboard {
         : `فيه ${homeless} بلا سكن — ابنِ بيوت الأول.`
       : unemployed > 0
         ? stoppedWorkplace
-          ? `فيه ${unemployed} عاطل — مكان عمل واقف صيانة، ادفعها.`
-          : `فيه ${unemployed} عاطل — افتح شغل جديد.`
+          ? `فيه ${unemployedCountAr(unemployed)} — مكان عمل واقف صيانة، ادفعها.`
+          : `فيه ${unemployedCountAr(unemployed)} — افتح شغل جديد.`
         : sick > 0
           ? overflowStoppedClinic
-            ? `فيه ${sick} مريض — فوق طاقة العيادة، ادفع صيانة الواقفة.`
+            ? `فيه ${patientsCountAr(sick)} — فوق طاقة العيادة، ادفع صيانة الواقفة.`
             : overflowDoctorlessClinic
-              ? `فيه ${sick} مريض — فوق الطاقة، عيادة بلا طبيب.`
+              ? `فيه ${patientsCountAr(sick)} — فوق الطاقة، عيادة بلا طبيب.`
               : clinicOverflow
-                ? `فيه ${sick} مريض — فوق طاقة العيادة، ابنِ عيادة تانية.`
+                ? `فيه ${patientsCountAr(sick)} — فوق طاقة العيادة، ابنِ عيادة تانية.`
           : treatingClinic
-            ? `فيه ${sick} مريض — تابع العيادة.`
+            ? `فيه ${patientsCountAr(sick)} — تابع العيادة.`
             : doctorlessClinic
-              ? `فيه ${sick} مريض — العيادة بلا طبيب، شغّل طبيبًا.`
+              ? `فيه ${patientsCountAr(sick)} — العيادة بلا طبيب، شغّل طبيبًا.`
               : stoppedClinic
-                ? `فيه ${sick} مريض — العيادة واقفة صيانة، ادفعها.`
-                : clinicLocked ? `فيه ${sick} مريض — العيادة تفتح في المستوى ${THEMES.clinic.unlockLevel}.` : `فيه ${sick} مريض — ابنِ عيادة عشان يتعالجوا.`
+                ? `فيه ${patientsCountAr(sick)} — العيادة واقفة صيانة، ادفعها.`
+                : clinicLocked ? `فيه ${patientsCountAr(sick)} — العيادة تفتح في المستوى ${THEMES.clinic.unlockLevel}.` : `فيه ${patientsCountAr(sick)} — ابنِ عيادة عشان يتعالجوا.`
           : unburiedNeedsCemetery
             ? stoppedCemetery
-              ? `فيه ${unburied} متوفى بلا قبر — المقبرة واقفة صيانة، ادفعها.`
-              : `فيه ${unburied} متوفى بلا قبر — ابنِ مقبرة.`
+              ? `فيه ${deceasedCountAr(unburied)} بلا قبر — المقبرة واقفة صيانة، ادفعها.`
+              : `فيه ${deceasedCountAr(unburied)} بلا قبر — ابنِ مقبرة.`
             : unschooled
             ? stoppedSchool
-              ? `فيه ${schoolAge} طفل — المدرسة واقفة صيانة، ادفعها.`
+              ? `فيه ${childrenCountAr(schoolAge)} — المدرسة واقفة صيانة، ادفعها.`
               : teacherlessSchool
-                ? `فيه ${schoolAge} طفل — المدرسة بلا معلم، شغّل معلمًا.`
-                : schoolLocked ? `فيه ${schoolAge} طفل — المدرسة تفتح في المستوى ${THEMES.school.unlockLevel}.` : `فيه ${schoolAge} طفل بلا مدرسة — ابنِ مدرسة.`
+                ? `فيه ${childrenCountAr(schoolAge)} — المدرسة بلا معلم، شغّل معلمًا.`
+                : schoolLocked ? `فيه ${childrenCountAr(schoolAge)} — المدرسة تفتح في المستوى ${THEMES.school.unlockLevel}.` : `فيه ${childrenCountAr(schoolAge)} بلا مدرسة — ابنِ مدرسة.`
             : marriage && marriage.withPossiblePartner > 0
-              ? `فيه ${marriage.withPossiblePartner} أعزب لهم شريك ممكن — مكتب الزواج.`
+              ? `فيه ${bachelorsCountAr(marriage.withPossiblePartner)} لهم شريك ممكن — مكتب الزواج.`
               : marriage && marriage.responsibilityBlocked > 0
-                ? `فيه ${marriage.responsibilityBlocked} أعزب — الزواج واقف على شغل أو سيرة.`
+                ? `فيه ${bachelorsCountAr(marriage.responsibilityBlocked)} — الزواج واقف على شغل أو سيرة.`
                 : 'الناس ساكنة وبتشتغل — حافظ على الأكل والماء والسكن.';
 
   return { stats, adviceAr };

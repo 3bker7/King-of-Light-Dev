@@ -471,3 +471,19 @@ export const VISIT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 زيارات» / «11 زيارة» — family-visit count. */
 export const visitsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, VISIT_COUNT_FORMS_AR)}`;
+
+export const UNEMPLOYED_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عاطل', two: 'عاطلان', few: 'عاطلين', many: 'عاطلًا',
+};
+
+/** «3 عاطلين» / «11 عاطلًا» — unemployed count. */
+export const unemployedCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, UNEMPLOYED_COUNT_FORMS_AR)}`;
+
+export const BACHELOR_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أعزب', two: 'أعزبان', few: 'عزّاب', many: 'أعزبًا',
+};
+
+/** «3 عزّاب» / «11 أعزبًا» — bachelor count. */
+export const bachelorsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, BACHELOR_COUNT_FORMS_AR)}`;
