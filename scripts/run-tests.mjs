@@ -603,6 +603,7 @@ export const CURATED = [
   'tests/v31460-tutorial-locked-practice-hint-test.ts',
   'tests/v31461-loading-tip-locked-clinic-test.ts',
   'tests/v31462-locked-reason-gender-test.ts',
+  'tests/v31463-loading-tip-locked-bourse-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

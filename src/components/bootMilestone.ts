@@ -483,8 +483,10 @@ export const LOADING_TIP_CATALOG: LoadingTip[] = [
   { id: 'life-shop', family: 'life', text: 'سوقك يعمل وشعبك يشتري منه — كلما تنوعت البضاعة ازداد الرضا.', when: (k) => k.hasShop },
   { id: 'life-clinic', family: 'life', text: 'عيادتك تعالج مصابيك فعلًا؛ صحة الشعب جزء من قوة المملكة.', when: (k) => k.hasClinic },
   { id: 'economy-rich', family: 'economy', text: 'خزنتك عامرة يا مولاي؛ مالٌ يُستثمر في الشعب يعود أضعافًا.', when: (k) => k.gold >= 1000 },
-  { id: 'economy-poor', family: 'economy', text: 'الخزنة خفيفة هذه الأيام؛ راقب البورصة واشترِ وقت الرخص.', when: (k) => k.hasSave && k.gold < 200 },
-  { id: 'economy-bourse', family: 'economy', text: 'أسعار البورصة تتحرك كل يوم، والملك اليقظ يسبق السوق بخطوة.', when: () => true },
+  { id: 'economy-poor', family: 'economy', text: 'الخزنة خفيفة هذه الأيام؛ راقب البورصة واشترِ وقت الرخص.', when: (k) => k.hasSave && k.gold < 200 && k.level >= 2 },
+  // V3.1463: bourse opens at level 2 — name it, never promise it.
+  { id: 'bourse-locked', family: 'economy', text: 'الخزنة خفيفة — البورصة تفتح في المستوى 2.', when: (k) => k.hasSave && k.gold < 200 && k.level < 2 },
+  { id: 'economy-bourse', family: 'economy', text: 'أسعار البورصة تتحرك كل يوم، والملك اليقظ يسبق السوق بخطوة.', when: (k) => k.level >= 2 },
   { id: 'rule-low-satisfaction', family: 'rule', text: 'رضا شعبك منخفض؛ اسمع شكواهم قبل أن يختاروا حاكمًا غيرك.', when: (k) => k.hasSave && k.satisfaction > 0 && k.satisfaction < 50 },
   { id: 'rule-high-satisfaction', family: 'rule', text: 'شعبك راضٍ عنك، وسمعتك تجذب عائلات جديدة إلى أبوابك.', when: (k) => k.satisfaction >= 70 },
   { id: 'rule-decisions', family: 'rule', text: 'كل قرار تتخذه يترك أثرًا، ومملكتك لا تشبه أي مملكة أخرى.', when: () => true },

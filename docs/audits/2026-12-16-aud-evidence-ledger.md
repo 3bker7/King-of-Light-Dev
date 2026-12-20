@@ -5341,3 +5341,17 @@ v3226 DesignsStoreOverlay lazy failure identical in V3.1461
 base); build green boot stamp V3.1462; manifest 426 files
 digest b9bc4be0, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1463 loading tip locked bourse named: the smart loading
+tip catalog promises never inapplicable, but economy-poor
+(«راقب البورصة واشترِ وقت الرخص») and economy-bourse fired
+for a level-1 kingdom although the bourse opens at level 2
+(AUD-11, same law as V3.1457-62). Level 1 poor gets
+«الخزنة خفيفة — البورصة تفتح في المستوى 2.»; level 2 keeps
+both bourse tips; a new kingdom gets no bourse-prices tip.
+Guard v31463 5 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31462/v31461/v31302/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1463; manifest 426 files digest a2baba31, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.
