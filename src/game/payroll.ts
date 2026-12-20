@@ -10,7 +10,7 @@ import { ambitionSavingProfile } from './ambitionSaving';
 import { computeCitizenMood } from './decisions';
 import { TRAIT_LABELS_AR } from './personality';
 import { computeStaffing, makeSlotKey } from './production';
-import { dailyWageSilver, formatGoldAmountAr, monthlyAdvanceSilver } from './silver';
+import { dailyWageSilver, formatGoldAmountAr, formatSilverAr, monthlyAdvanceSilver } from './silver';
 import { wageFactorFor } from './wagePressure';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import type {
@@ -399,7 +399,7 @@ export function citizenWageAmbitionView(
     linesAr.push(`راتبه ${wageGold} ذهب شهريًا.`);
     linesAr.push(owner ? `من صاحب المشروع (${owner.name}).` : 'من صاحب المشروع.');
     linesAr.push(monthly ? 'مقدم أول الشهر، بلا علاوة.' : 'بيوصله يوم بيوم فضة.');
-    if (!monthly) linesAr.push(`يوميًا نحو ${dailyWageSilver(wageGold, 15)} فضة.`);
+    if (!monthly) linesAr.push(`يوميًا نحو ${formatSilverAr(dailyWageSilver(wageGold, 15))}.`);
   } else if (
     citizen.jobThemeId !== null &&
     workingIds.has(citizen.id) &&
@@ -421,7 +421,7 @@ export function citizenWageAmbitionView(
       linesAr.push(`يبقى ${formatGoldAmountAr(monthlyAdvanceSilver(wageGold) / 100)}.`);
     } else {
       linesAr.push('بيوصله يوم بيوم فضة.');
-      linesAr.push(`يوميًا نحو ${dailyWageSilver(wageGold, 15)} فضة.`);
+      linesAr.push(`يوميًا نحو ${formatSilverAr(dailyWageSilver(wageGold, 15))}.`);
     }
   } else if (
     privateDegraded ||

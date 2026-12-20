@@ -6928,3 +6928,15 @@ after incl. 60 ticks; v31588/honest-text/advisor-daily green
 green boot stamp V3.1589; manifest 426 files digest ce897738,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1590 daily wage silver name: the citizen-card daily-wage
+line named the daily due as a raw silver count («يوميًا نحو
+3334 فضة» at the owner's 1,000-gold/month anchor) although it
+passes one gold many times over, hiding the gold part. Both
+private and crown daily lines now name gold/silver through
+formatSilverAr; under-gold stays silver. Guard v31590 3 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31589/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1590; manifest 426 files digest a007dd41,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.
