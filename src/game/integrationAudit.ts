@@ -90,7 +90,7 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     reputation: state.reputation,
     taxPolicy: state.taxPolicy,
     arrears: state.arrears,
-    arrearsSilver: Math.min(99, Math.max(0, Math.floor(state.salarySystem?.unpaidSilver ?? 0))),
+    arrearsSilver: Math.min(99.5, Math.max(0, Math.round((state.salarySystem?.unpaidSilver ?? 0) * 2) / 2)),
     cubes: state.cubes, // V3.612 standing workplaces only
   }).filter((a) => a.score <= DEFECTION_RISK_SCORE).length;
 

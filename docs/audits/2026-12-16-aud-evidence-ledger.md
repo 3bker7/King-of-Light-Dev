@@ -6171,3 +6171,14 @@ v31528/v31505/honest-text/advisor-daily green; build green
 boot stamp V3.1529; manifest 426 files digest fb3c1529,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1530 defection arrears half silver: household loyalty floored
+arrears silver, so 0.5 silver arrears alone never touched a
+working family's loyalty or reasons, and mixed arrears hid the
+half. Loyalty and its monthly/audit ctx threading now keep the
+half, forged clamped at 99.5. Guard v31530 6 defect FAIL before
+(plus version/list), green after incl. 60 ticks;
+v31529/v31504/honest-text/advisor-daily green (12/12 files);
+build green boot stamp V3.1530; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy number
+changed. No Firebase/public. AUD 0/24.

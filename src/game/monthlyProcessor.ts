@@ -811,7 +811,7 @@ export function runMonthlyProcessor(
     reputation: input.reputation ?? 55,
     taxPolicy,
     arrears: Math.max(0, Math.floor(input.arrears)),
-    arrearsSilver: Math.min(99, Math.max(0, Math.floor(input.salarySystem?.unpaidSilver ?? 0))),
+    arrearsSilver: Math.min(99.5, Math.max(0, Math.round((input.salarySystem?.unpaidSilver ?? 0) * 2) / 2)),
     cubes, // V3.612 standing workplaces only
   };
   const defectionShield = input.absenceShield === true;

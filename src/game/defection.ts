@@ -172,7 +172,7 @@ export interface DefectionContext {
   reputation: number;
   taxPolicy: TaxPolicy;
   arrears: number;
-  /** V3.1504: silver remainder (0-99) of the exact arrears pool. */
+  /** V3.1504/V3.1530: silver remainder (0-99.5, half steps). */
   arrearsSilver?: number;
   /**
    * V3.612: live cubes so loyalty reads standing workplaces only.
@@ -313,7 +313,7 @@ export function assessHousehold(
     : 0;
   const arrearsSilverTotal =
     Math.max(0, Math.floor(ctx.arrears)) * 100 +
-    Math.min(99, Math.max(0, Math.floor(ctx.arrearsSilver ?? 0)));
+    Math.min(99.5, Math.max(0, Math.round((ctx.arrearsSilver ?? 0) * 2) / 2));
   if (arrearsSilverTotal > 0 && employedShare > 0) {
     score -= 8 * employedShare;
     reasons.push({ weight: 9, textAr: `متأخرات رواتب الملك المجمعة (${formatSilverAr(arrearsSilverTotal)}) تمسّ عمال الأسرة` });
