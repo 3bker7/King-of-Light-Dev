@@ -8673,3 +8673,18 @@ sound (90,747 ticks, gold 1577, population 16). Build
 green boot stamp V3.1705; manifest 427 files digest
 da0915c7, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1706 bourse-panel counted-noun form (2026-12-20)
+Bourse panel printed one fixed counted form for every
+month/day/unit count («3 شهر», «3 يوم», «3 وحدة»:
+treasury/basics cover, value dwell, cash cover, stock,
+storage room, palace max sell); now via countedNounAr
+monthsCountAr/daysCountAr/unitsCountAr («3 أشهر»,
+«3 أيام», «3 وحدات», «2 وحدتان»). Guard v31706: 10
+defect fails before (plus version/list), green after
+incl. 60 ticks; v31705, honest-text and advisor-daily
+green (12/12 files). One-minute simulation sound
+(94,313 ticks, gold 1574, population 16). Build green
+boot stamp V3.1706; manifest 427 files digest bddfa5af,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

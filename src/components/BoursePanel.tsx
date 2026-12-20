@@ -42,7 +42,7 @@ import {
 } from '../game/bourseView';
 import { formatGoldAmountAr, formatSilverAr, treasuryExactGold } from '../game/silver';
 import { neighbourKingdomLineAr } from '../game/worldDemand';
-import { pointsCountAr } from '../game/countNounAr';
+import { daysCountAr, monthsCountAr, pointsCountAr, unitsCountAr } from '../game/countNounAr';
 
 interface BoursePanelProps {
   state: GameState;
@@ -271,14 +271,14 @@ export function BoursePanel({
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               تغطية الخزينة:{' '}
               {gauges.treasuryCoverMonths !== null
-                ? `${gauges.treasuryCoverMonths} شهر`
+                ? monthsCountAr(gauges.treasuryCoverMonths)
                 : 'لا مصروف مسجل بعد'}
               <div className="opacity-70">حسب مصروف الشهر اللي فات</div>
             </div>
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               أكل المحلات والمخزن يكفي:{' '}
               {gauges.basicsCoverageDays !== null
-                ? `${gauges.basicsCoverageDays} يوم`
+                ? daysCountAr(gauges.basicsCoverageDays)
                 : 'لا أكل مسجل بعد'}
               <div className="opacity-70">حسب أكل الشهر اللي فات</div>
               <div className="opacity-70">مخزون البيوت مش محسوب هنا، ومش وصول مضمون للناس</div>
@@ -304,7 +304,7 @@ export function BoursePanel({
             )}
             {gauges.valueDwellMonths !== null && (
               <span className="inline-block ml-2">
-                المال يفضل مع المواطن: {gauges.valueDwellMonths} شهر
+                المال يفضل مع المواطن: {monthsCountAr(gauges.valueDwellMonths)}
               </span>
             )}
             {gauges.livingAllowanceSharePct !== null && (
@@ -364,7 +364,7 @@ export function BoursePanel({
                   return (
                     <div key={c.id} className="tabular-nums-latin">
                       {owner?.name ?? 'مواطن'} — فلوسه تكفي{' '}
-                      {c.privateSolvency?.cashCoverDays} يوم
+                      {daysCountAr(c.privateSolvency?.cashCoverDays ?? 0)}
                       {c.privateSolvency?.state === 'illiquid' &&
                         ' · فلوسه ضيقة'}
                     </div>
@@ -438,7 +438,7 @@ export function BoursePanel({
                     <div className="text-xs text-[#6F5C43]">
                       {STRINGS.bourse.inStock}:{' '}
                       <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                        {stock} وحدة
+                        {unitsCountAr(stock)}
                       </span>
                     </div>
                     {!isWorldBourse && (
@@ -614,7 +614,7 @@ export function BoursePanel({
               )}
               {!developerMarketBlocked && maxBuy > 0 && storageRoom < affordableBuy && (
                 <p className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
-                  مكان التخزين الفاضي يكفي {storageRoom} وحدة بس دلوقتي
+                  مكان التخزين الفاضي يكفي {unitsCountAr(storageRoom)} بس دلوقتي
                 </p>
               )}
               {!developerMarketBlocked &&
@@ -641,7 +641,7 @@ export function BoursePanel({
                 <p className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
                   {palaceMaxSell === 0
                     ? 'صندوق قصر الشعب مش مكفي يشتري وحدة دلوقتي'
-                    : `صندوق قصر الشعب يكفي يشتري ${palaceMaxSell} وحدة دلوقتي`}
+                    : `صندوق قصر الشعب يكفي يشتري ${unitsCountAr(palaceMaxSell)} دلوقتي`}
                 </p>
               )}
             </div>
