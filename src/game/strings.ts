@@ -1,4 +1,5 @@
 import { formatGoldAmountAr, formatSilverAr } from './silver';
+import { citizensCountAr, workersCountAr } from './countNounAr';
 import type {
   ResourceKey,
   ShortageReason,
@@ -487,9 +488,9 @@ export const STRINGS = {
   people: {
     summaryTitle: 'أحوال الشعب',
     housingRatio: (pop: number, cap: number) =>
-      `السكان ${pop} مواطنًا / السعة ${cap} مواطنًا`,
+      `السكان ${citizensCountAr(pop)} / السعة ${citizensCountAr(cap)}`,
     workersRatio: (employed: number, needed: number) =>
-      `العمال: ${employed} عاملًا من ${needed} عاملًا`,
+      `العمال: ${workersCountAr(employed)} من ${workersCountAr(needed)}`,
     hungerWarning: 'تنبيه جوع اليوم: الرضا محدد بحد أقصى 30 حتى يتوفر الطعام.',
     needsFood: 'الغذاء (45%) — من احتياجات المواطنين اليومية',
     needsWater: 'المياه (20%)',

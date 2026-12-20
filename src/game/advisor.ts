@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { citizensCountAr, countedNounAr } from './countNounAr';
+import { citizensCountAr, countedNounAr, workersCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -1295,7 +1295,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       reasonAr: food.degraded
         ? 'مصدر الطعام متوقف صيانة.\nافتحه وشوف الصيانة المطلوبة.'
         : food.partialCrew > 0
-          ? `مصدر الطعام طاقمه ناقص: ${food.partialCrew} عاملًا من ${food.neededCrew} عاملًا.\nزوّد عاملًا يكمل الطاقم.`
+          ? `مصدر الطعام طاقمه ناقص: ${workersCountAr(food.partialCrew)} من ${workersCountAr(food.neededCrew)}.\nزوّد عاملًا يكمل الطاقم.`
           : 'مصدر الطعام بلا عمال.\nافتحه وشوف مين يشتغل فيه.',
       buttonAr: 'افتح مصدر الطعام',
       action: { type: 'focus_cube', cubeId: food.idleCubeId },
@@ -1531,7 +1531,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         reasonAr: shop.degraded
           ? `${shop.idleNameAr} واقف صيانة — افتحه وشوف المطلوب.`
           : shop.partialCrew > 0
-            ? `${shop.idleNameAr} طاقمه ناقص: ${shop.partialCrew} عاملًا من ${shop.neededCrew} عاملًا.\nزوّد عاملًا.`
+            ? `${shop.idleNameAr} طاقمه ناقص: ${workersCountAr(shop.partialCrew)} من ${workersCountAr(shop.neededCrew)}.\nزوّد عاملًا.`
             : `${shop.idleNameAr} بلا عامل — افتحه وشوف مين يشتغل.`,
         buttonAr: `افتح ${shop.idleNameAr}`,
         action: { type: 'focus_cube', cubeId: shop.idleCubeId },
@@ -2481,8 +2481,8 @@ export function computeAdvisorBriefing(
         severity: 'high',
         textAr:
           input.salaryMode === 'monthly'
-            ? `رواتب قادمة ${formatGoldAmountAr(projected.due)} لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`
-            : `رواتب يومية قادمة ${formatGoldAmountAr(projected.due)} لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`,
+            ? `رواتب قادمة ${formatGoldAmountAr(projected.due)} لـ${workersCountAr(projected.workers)}؛ مواردك ${advisorAvailableAr(available)}.`
+            : `رواتب يومية قادمة ${formatGoldAmountAr(projected.due)} لـ${workersCountAr(projected.workers)}؛ مواردك ${advisorAvailableAr(available)}.`,
         // V3.1381: high warning, same bank place the arrears
         // lines open for these wages (V3.1379) — never buttonless.
         action: { type: 'open_bank' },
@@ -3109,7 +3109,7 @@ export function computeAdvisorBriefing(
         textAr: foodSource.degraded
           ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
           : foodSource.partialCrew > 0
-            ? `مصدر طعام طاقمه ناقص: ${foodSource.partialCrew} عاملًا من ${foodSource.neededCrew} عاملًا.\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.`
+            ? `مصدر طعام طاقمه ناقص: ${workersCountAr(foodSource.partialCrew)} من ${workersCountAr(foodSource.neededCrew)}.\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.`
             : foodSource.exists
               ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
               : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
@@ -4008,7 +4008,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
             textAr: cube.degraded
               ? `${name} واقفة صيانة — ادفع صيانتها ترجع تشتغل`
               : partial > 0
-                ? `${name} طاقمه ناقص: ${partial} عاملًا من ${workers} عاملًا.\nزوّد عاملًا.`
+                ? `${name} طاقمه ناقص: ${workersCountAr(partial)} من ${workersCountAr(workers)}.\nزوّد عاملًا.`
                 : `${name} بلا عمال — لا أحد يعمل فيها اليوم`,
             action: { type: 'focus_cube', cubeId: cube.id },
           });
@@ -4047,7 +4047,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr: foodSourceStateNow.degraded
         ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
         : foodSourceStateNow.partialCrew > 0
-          ? `مصدر طعام طاقمه ناقص: ${foodSourceStateNow.partialCrew} عاملًا من ${foodSourceStateNow.neededCrew} عاملًا.\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.`
+          ? `مصدر طعام طاقمه ناقص: ${workersCountAr(foodSourceStateNow.partialCrew)} من ${workersCountAr(foodSourceStateNow.neededCrew)}.\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.`
           : foodSourceStateNow.exists
             ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
             : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
@@ -4127,7 +4127,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       textAr: stoppedFood !== null
         ? 'الشعب جائع اليوم — مصدر طعام واقف صيانة، ادفعها'
         : !foodSource && foodSourceStateNow.partialCrew > 0
-          ? `الشعب جائع اليوم — مصدر طعام طاقمه ناقص:\n${foodSourceStateNow.partialCrew} عاملًا من ${foodSourceStateNow.neededCrew} عاملًا`
+          ? `الشعب جائع اليوم — مصدر طعام طاقمه ناقص:\n${workersCountAr(foodSourceStateNow.partialCrew)} من ${workersCountAr(foodSourceStateNow.neededCrew)}`
           : !foodSource && foodSourceStateNow.exists
             ? 'الشعب جائع اليوم — مصدر طعام بلا عمال'
             : 'الشعب جائع اليوم — المخزون لم يكفِ الجميع — ابنِ مزرعة',
@@ -4269,7 +4269,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (projected.workers > 0 && projected.due > available / 4) {
       guidance.push({
         severity: 'high',
-        textAr: `رواتب قادمة ${formatGoldAmountAr(projected.due)} لـ${projected.workers} عاملًا؛ مواردك ${advisorAvailableAr(available)}.`,
+        textAr: `رواتب قادمة ${formatGoldAmountAr(projected.due)} لـ${workersCountAr(projected.workers)}؛ مواردك ${advisorAvailableAr(available)}.`,
         // V3.1381: same bank remedy as the monthly line.
         action: { type: 'open_bank' },
       });

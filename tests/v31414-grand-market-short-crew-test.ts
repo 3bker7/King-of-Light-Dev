@@ -88,7 +88,7 @@ for (const second of [false, true]) {
     ok(`first step is shop ${seated} (${half} half)`,
       step.id === 'shop', JSON.stringify(step));
     ok(`first step counts short crew ${seated} (${half} half)`,
-      step.reasonAr.includes(`طاقمه ناقص: ${seated} عاملًا من 3 عاملًا`),
+      step.reasonAr.includes(`طاقمه ناقص: ${seated === 1 ? '1 عامل' : '2 عاملان'} من 3 عمال`),
       step.reasonAr);
     ok(`first step names grand market ${seated} (${half} half)`,
       step.reasonAr.includes('السوق الكبير') &&
@@ -106,7 +106,7 @@ for (const second of [false, true]) {
       const reason: any = reasons.find((r: any) => r.id === id);
       ok(`${id} counts short crew ${seated} (${half} half)`,
         (reason?.adviceAr ?? '').includes(
-          `طاقمه ناقص: ${seated} عاملًا من 3 عاملًا`),
+          `طاقمه ناقص: ${seated === 1 ? '1 عامل' : '2 عاملان'} من 3 عمال`),
         reason?.adviceAr ?? '');
       ok(`${id} never workerless ${seated} (${half} half)`,
         !(reason?.adviceAr ?? '').includes('بلا عامل'),

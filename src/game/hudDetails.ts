@@ -14,6 +14,7 @@ import {
   WEIGHT_WATER,
 } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
+import { workersCountAr } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
 import {
@@ -314,7 +315,7 @@ export function satisfactionReasons(
     ? idleFoodPoint.degraded
       ? `${idleFoodPoint.nameAr} واقف صيانة — ادفعها عشان يبيع.`
       : idleFoodPoint.partialCrew > 0
-        ? `${idleFoodPoint.nameAr} طاقمه ناقص: ${idleFoodPoint.partialCrew} عاملًا من ${idleFoodPoint.neededCrew} عاملًا.\nزوّد عاملًا.`
+        ? `${idleFoodPoint.nameAr} طاقمه ناقص: ${workersCountAr(idleFoodPoint.partialCrew)} من ${workersCountAr(idleFoodPoint.neededCrew)}.\nزوّد عاملًا.`
         : `${idleFoodPoint.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
     : emptyShelf
       ? 'محل الأكل شغال بس رفه فاضي — املأه بالأكل.'
@@ -642,7 +643,7 @@ export function satisfactionReasons(
         ? idleShopMarket.degraded
           ? `${idleShopMarket.nameAr} واقف صيانة — ادفعها عشان يشتغل.`
           : idleShopMarket.partialCrew > 0
-            ? `${idleShopMarket.nameAr} طاقمه ناقص: ${idleShopMarket.partialCrew} عاملًا من ${idleShopMarket.neededCrew} عاملًا.\nزوّد عاملًا.`
+            ? `${idleShopMarket.nameAr} طاقمه ناقص: ${workersCountAr(idleShopMarket.partialCrew)} من ${workersCountAr(idleShopMarket.neededCrew)}.\nزوّد عاملًا.`
             : `${idleShopMarket.nameAr} بلا عامل — افتحه وشوف مين يشتغل.`
       : emptyVenue
         ? emptyVenue.themeId === 'cafe'

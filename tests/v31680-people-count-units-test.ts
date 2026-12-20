@@ -49,7 +49,7 @@ ok('neighbour line under 12 words', words(neighbour) < 12, neighbour);
 // Workers ratio names workers on both sides.
 const ratio = STRINGS.people.workersRatio(3, 5);
 ok('workers ratio names workers',
-  ratio.includes('3 عاملًا') && ratio.includes('5 عاملًا'), ratio);
+  ratio.includes('3 عمال') && ratio.includes('5 عمال'), ratio);
 ok('workers ratio under 12 words', words(ratio) < 12, ratio);
 
 // Clothing sold counts and advisor building delta name their unit.

@@ -42,6 +42,7 @@ import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { purseExactGold } from '../game/investmentFinance';
+import { workersCountAr } from '../game/countNounAr';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -2743,7 +2744,7 @@ export function Inspector({
                   state.population,
                   state.totalMonths
                 );
-                return `العمال المعيّنون ${counts.working} عاملًا / المطلوب ${counts.needed} عاملًا`;
+                return `العمال المعيّنون ${workersCountAr(counts.working)} / المطلوب ${workersCountAr(counts.needed)}`;
               })()}
             </span>
           </div>

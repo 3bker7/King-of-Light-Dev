@@ -121,7 +121,7 @@ for (const second of [false, true]) {
       makeSlotKey(cubes[first].id, second ? 1 : 0)) === 1);
   const line: any = theaterLine(daily(cubes, people));
   ok(`theater short crew counted (${second ? 'second' : 'first'} half)`,
-    !!line?.textAr.includes('طاقمه ناقص: 1 عاملًا من 2 عاملًا'), line?.textAr);
+    !!line?.textAr.includes('طاقمه ناقص: 1 عامل من 2 عاملان'), line?.textAr);
   ok(`theater never called workerless (${second ? 'second' : 'first'} half)`,
     !!line && !line.textAr.includes('بلا عمال') &&
       !line.textAr.includes('لا أحد يعمل'), line?.textAr);

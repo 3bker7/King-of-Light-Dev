@@ -106,3 +106,11 @@ export const unitsCountAr = (n: number): string =>
 /** «3 عقود» / «11 عقدًا» — count with its contract noun. */
 export const contractsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, CONTRACT_COUNT_FORMS_AR)}`;
+
+export const WORKER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عامل', two: 'عاملان', few: 'عمال', many: 'عاملًا',
+};
+
+/** «3 عمال» / «11 عاملًا» — count with its worker noun. */
+export const workersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WORKER_COUNT_FORMS_AR)}`;

@@ -55,7 +55,7 @@ ok('daily paid not floored',
   !state.includes('Math.floor(dailyRes.paidSilver / SILVER_PER_GOLD)'));
 
 for (const line of [
-  `رواتب قادمة ${formatGoldAmountAr(12.5)} لـ3 عاملًا؛ مواردك 0 ذهب.`,
+  `رواتب قادمة ${formatGoldAmountAr(12.5)} لـ3 عمال؛ مواردك 0 ذهب.`,
   `رواتب اليوم ${formatGoldAmountAr(12.5)}؛ متأخر ${formatGoldAmountAr(1.5)}.`,
   `رواتب الشهر: دُفع ${formatGoldAmountAr(12.505)} لـ3 عاملاً`,
 ]) {

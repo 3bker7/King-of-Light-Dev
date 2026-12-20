@@ -8538,3 +8538,17 @@ One-minute simulation sound (93,070 ticks, gold 1688,
 population 16). Build green boot stamp V3.1696; manifest
 427 files digest bd77064a, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+## V3.1697 worker counted-noun form (2026-12-20)
+Advisor partial-crew and projected-wage lines, HUD twins,
+inspector assigned/needed and people-header workers/housing
+ratios printed the 11-99 counted form for every count
+(«3 عاملًا», «3 مواطنًا»); now via countedNounAr worker forms
+(«3 عمال», «2 عاملان», «11 عاملًا», «3 مواطنين»). Guard
+v31697: 11 defect fails before, 16/16 after incl. 60 ticks.
+v31696/v31688/v31670/v31680/v31412/v31413/v31414/v31600,
+honest-text 36/36, advisor-daily 83/83 green; v3681 version
+parse failure pre-existing. One-minute simulation sound
+(94,001 ticks, gold 1286, population 13). Build green boot
+stamp V3.1697; manifest 427 files digest 9d7e23a6, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

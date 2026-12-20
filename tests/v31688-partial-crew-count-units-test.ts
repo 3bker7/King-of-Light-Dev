@@ -22,39 +22,39 @@ ok('guard in curated list',
 
 const advisor = readFileSync('src/game/advisor.ts', 'utf8');
 ok('food step crew names workers',
-  advisor.includes('مصدر الطعام طاقمه ناقص: ${food.partialCrew} عاملًا من ${food.neededCrew} عاملًا.'));
+  advisor.includes('مصدر الطعام طاقمه ناقص: ${workersCountAr(food.partialCrew)} من ${workersCountAr(food.neededCrew)}.'));
 ok('shop step crew names workers, remedy own line',
-  advisor.includes('${shop.idleNameAr} طاقمه ناقص: ${shop.partialCrew} عاملًا من ${shop.neededCrew} عاملًا.\\nزوّد عاملًا.'));
+  advisor.includes('${shop.idleNameAr} طاقمه ناقص: ${workersCountAr(shop.partialCrew)} من ${workersCountAr(shop.neededCrew)}.\\nزوّد عاملًا.'));
 ok('monthly crew names workers, stock own line',
-  advisor.includes('مصدر طعام طاقمه ناقص: ${foodSource.partialCrew} عاملًا من ${foodSource.neededCrew} عاملًا.\\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.'));
+  advisor.includes('مصدر طعام طاقمه ناقص: ${workersCountAr(foodSource.partialCrew)} من ${workersCountAr(foodSource.neededCrew)}.\\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.'));
 ok('idle workplace crew names workers, remedy own line',
-  advisor.includes('${name} طاقمه ناقص: ${partial} عاملًا من ${workers} عاملًا.\\nزوّد عاملًا.'));
+  advisor.includes('${name} طاقمه ناقص: ${workersCountAr(partial)} من ${workersCountAr(workers)}.\\nزوّد عاملًا.'));
 ok('daily crew names workers, stock own line',
-  advisor.includes('مصدر طعام طاقمه ناقص: ${foodSourceStateNow.partialCrew} عاملًا من ${foodSourceStateNow.neededCrew} عاملًا.\\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.'));
+  advisor.includes('مصدر طعام طاقمه ناقص: ${workersCountAr(foodSourceStateNow.partialCrew)} من ${workersCountAr(foodSourceStateNow.neededCrew)}.\\nالمخزون ${daysLeft} أيام، مخزون أسرة ما بيغذي غيرها.'));
 ok('hunger crew names workers, counts own line',
-  advisor.includes('الشعب جائع اليوم — مصدر طعام طاقمه ناقص:\\n${foodSourceStateNow.partialCrew} عاملًا من ${foodSourceStateNow.neededCrew} عاملًا'));
+  advisor.includes('الشعب جائع اليوم — مصدر طعام طاقمه ناقص:\\n${workersCountAr(foodSourceStateNow.partialCrew)} من ${workersCountAr(foodSourceStateNow.neededCrew)}'));
 ok('no bare crew counts in advisor',
-  !/طاقمه ناقص: \$\{[^}]+\} من \$\{/.test(advisor));
+  !/طاقمه ناقص: \$\{[a-zA-Z.]+\} من \$\{/.test(advisor));
 
 const hud = readFileSync('src/game/hudDetails.ts', 'utf8');
 ok('food advice crew names workers, remedy own line',
-  hud.includes('${idleFoodPoint.nameAr} طاقمه ناقص: ${idleFoodPoint.partialCrew} عاملًا من ${idleFoodPoint.neededCrew} عاملًا.\\nزوّد عاملًا.'));
+  hud.includes('${idleFoodPoint.nameAr} طاقمه ناقص: ${workersCountAr(idleFoodPoint.partialCrew)} من ${workersCountAr(idleFoodPoint.neededCrew)}.\\nزوّد عاملًا.'));
 ok('daily-life advice crew names workers, remedy own line',
-  hud.includes('${idleShopMarket.nameAr} طاقمه ناقص: ${idleShopMarket.partialCrew} عاملًا من ${idleShopMarket.neededCrew} عاملًا.\\nزوّد عاملًا.'));
+  hud.includes('${idleShopMarket.nameAr} طاقمه ناقص: ${workersCountAr(idleShopMarket.partialCrew)} من ${workersCountAr(idleShopMarket.neededCrew)}.\\nزوّد عاملًا.'));
 ok('no bare crew counts in hud details',
-  !/طاقمه ناقص: \$\{[^}]+\} من \$\{/.test(hud));
+  !/طاقمه ناقص: \$\{[a-zA-Z.]+\} من \$\{/.test(hud));
 
 // Every rendered line of the named forms stays under 12 words
 // (longest building name here is two words, e.g. السوق الكبير).
 const samples = [
-  'مصدر الطعام طاقمه ناقص: 1 عاملًا من 3 عاملًا.',
+  'مصدر الطعام طاقمه ناقص: 1 عامل من 3 عمال.',
   'زوّد عاملًا يكمل الطاقم.',
-  'السوق الكبير طاقمه ناقص: 1 عاملًا من 3 عاملًا.',
+  'السوق الكبير طاقمه ناقص: 1 عامل من 3 عمال.',
   'زوّد عاملًا.',
-  'مصدر طعام طاقمه ناقص: 1 عاملًا من 3 عاملًا.',
+  'مصدر طعام طاقمه ناقص: 1 عامل من 3 عمال.',
   'المخزون 5 أيام، مخزون أسرة ما بيغذي غيرها.',
   'الشعب جائع اليوم — مصدر طعام طاقمه ناقص:',
-  '1 عاملًا من 3 عاملًا',
+  '1 عامل من 3 عمال',
 ];
 ok('named lines under 12 words',
   samples.every((s) => s.split(/\s+/).length < 12),
