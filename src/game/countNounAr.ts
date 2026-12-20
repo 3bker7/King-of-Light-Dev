@@ -932,3 +932,27 @@ export const marriagesDoneCountAr = (n: number): string =>
 /** «3 أيام» / «0.6 يوم» — day count, fraction singular. */
 export const daysOrFractionCountAr = (n: number): string =>
   Number.isInteger(n) ? daysCountAr(n) : `${n} يوم`;
+
+export const KINGDOM_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مملكة', two: 'مملكتان', few: 'ممالك', many: 'مملكة',
+};
+
+/** «3 ممالك» / «11 مملكة» — registered-kingdom count. */
+export const kingdomsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, KINGDOM_COUNT_FORMS_AR)}`;
+
+export const EMBASSY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سفارة', two: 'سفارتان', few: 'سفارات', many: 'سفارة',
+};
+
+/** «3 سفارات» / «11 سفارة» — active-embassy count. */
+export const embassiesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, EMBASSY_COUNT_FORMS_AR)}`;
+
+export const POINT_AFTER_BA_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نقطة', two: 'نقطتين', few: 'نقاط', many: 'نقطة',
+};
+
+/** «بـ3 نقاط» / «بـ2 نقطتين» — point count after بـ. */
+export const pointsAfterBaCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, POINT_AFTER_BA_COUNT_FORMS_AR)}`;

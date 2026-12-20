@@ -9322,3 +9322,17 @@ gold 1688, population 16). Build green boot stamp
 V3.1753; manifest 427 files digest f3da84a4, candidate
 rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1754 world-newsletter counted nouns: newsletter faces
+printed a fixed counted noun («3 وحدة», «3 مملكة»,
+«3 سفارة», «103 نقطة», «بـ2 نقطة»); now units/kingdoms/
+embassies/points/points-after-ba CountAr («3 وحدات»,
+«3 ممالك», «3 سفارات», «103 نقاط», «بـ2 نقطتين»).
+Guard v31754 fail-before (20 defect fails + version/list)
+then green incl. 60 ticks; v31753, v31001, v31571,
+v31607, honest-text, advisor-daily green (15/16);
+v31678 three stale-pin fails identical to V3.1753 base.
+One-minute simulation sound (88,464 ticks, gold 1337,
+population 17). Build green boot stamp V3.1754; manifest
+427 files digest 2c7f18a0, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

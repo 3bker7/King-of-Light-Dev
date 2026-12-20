@@ -28,7 +28,7 @@ const lines = buildLocalFromWorldLines(
   { prices: {}, previousPrices: {}, inflationIndex: 130 } as never, 110);
 ok('world inflation names points',
   lines.some((l) => l.includes('الغلاء العالمي 130 نقطة')
-    && l.includes('أعلى من غلاء مملكتك بـ 20 نقطة')),
+    && l.includes('أعلى من غلاء مملكتك بـ20 نقطة')),
   lines.join(' | '));
 ok('world lines under 12 words', lines.every((l) => words(l) < 12),
   lines.join(' | '));
@@ -73,7 +73,7 @@ const faces: Array<[string, string, string[]]> = [
     ['سلة المعيشة ${Math.round(last.basketIndex)} نقطة فوق',
      'سلة المعيشة ${Math.round(last.basketIndex)} نقطة تحت']],
   ['world newsletter', 'src/net/worldNewsletter.ts',
-    ['الغلاء العالمي اليوم: ${Math.round(']],
+    ['الغلاء العالمي اليوم: ${pointsCountAr(Math.round(']],
   ['wage index lines', 'src/game/wageIndex.ts',
     ['سلة المعيشة ${basket} نقطة',
      'متوسط 3 شهور ${Math.round(smoothed)} نقطة']],
@@ -84,7 +84,7 @@ for (const [name, path, needles] of faces) {
 }
 const newsletter = readFileSync('src/net/worldNewsletter.ts', 'utf8');
 ok('newsletter today line names points',
-  /الغلاء العالمي اليوم: \$\{Math\.round\([\s\S]{0,80}\)\} نقطة\./.test(newsletter),
+  /الغلاء العالمي اليوم: \$\{pointsCountAr\(Math\.round\([\s\S]{0,80}\)\)\}\./.test(newsletter),
   'bare today line');
 
 // 60 ticks stay sound.

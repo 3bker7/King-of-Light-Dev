@@ -2,6 +2,10 @@ import { computePeoplesBankNetWorth } from '../game/bank';
 import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { TRADED_RESOURCES } from '../game/constants';
 import { STRINGS } from '../game/strings';
+import {
+  embassiesCountAr, kingdomsCountAr, pointsAfterBaCountAr,
+  pointsCountAr, unitsCountAr,
+} from '../game/countNounAr';
 import type { GameState, TradedResourceKey } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import { palaceSilver } from './marketCurrency';
@@ -123,10 +127,10 @@ export function buildNewsletterLines(
       );
       lines.push(
         // V3.1571: name gold and silver, not the raw silver count.
-        `تداولات سوق اللاعبين بالأمس: ${vol} وحدة — أكبر\nصفقة ${formatSilverAr(largestSaleSilver)} لمملكة «${seller}».`
+        `تداولات سوق اللاعبين بالأمس: ${unitsCountAr(vol)} — أكبر\nصفقة ${formatSilverAr(largestSaleSilver)} لمملكة «${seller}».`
       );
     } else {
-      lines.push(`تداولات سوق اللاعبين بالأمس: ${vol} وحدة.`);
+      lines.push(`تداولات سوق اللاعبين بالأمس: ${unitsCountAr(vol)}.`);
     }
   }
 
@@ -143,7 +147,7 @@ export function buildNewsletterLines(
       MAX_KINGDOM_NAME_LENGTH
     );
     lines.push(
-      `الممالك المسجّلة في العالم: ${kingdoms.length} مملكة — أحدثها «${newestName}».`
+      `الممالك المسجّلة في العالم: ${kingdomsCountAr(kingdoms.length)} — أحدثها «${newestName}».`
     );
   }
 
@@ -154,7 +158,7 @@ export function buildNewsletterLines(
     aggregates.activeEmbassiesCount >= 0
   ) {
     lines.push(
-      `السفارات الدبلوماسية النشطة: ${Math.floor(aggregates.activeEmbassiesCount)} سفارة.`
+      `السفارات الدبلوماسية النشطة: ${embassiesCountAr(Math.floor(aggregates.activeEmbassiesCount))}.`
     );
   }
 
@@ -200,9 +204,9 @@ export function buildNewsletterLines(
     Number.isFinite(aggregates.worldBourse.inflationIndex)
   ) {
     lines.push(
-      `الغلاء العالمي اليوم: ${Math.round(
+      `الغلاء العالمي اليوم: ${pointsCountAr(Math.round(
         aggregates.worldBourse.inflationIndex
-      )} نقطة.`
+      ))}.`
     );
   }
 
@@ -234,9 +238,9 @@ export function buildLocalFromWorldLines(
       diff === 0
         ? 'زي غلاء مملكتك'
         : diff > 0
-          ? `أعلى من غلاء مملكتك بـ ${diff} نقطة`
-          : `أقل من غلاء مملكتك بـ ${Math.abs(diff)} نقطة`;
-    lines.push(`الغلاء العالمي ${worldInf} نقطة (${relation}).`);
+          ? `أعلى من غلاء مملكتك بـ${pointsAfterBaCountAr(diff)}`
+          : `أقل من غلاء مملكتك بـ${pointsAfterBaCountAr(Math.abs(diff))}`;
+    lines.push(`الغلاء العالمي ${pointsCountAr(worldInf)} (${relation}).`);
   }
 
   const movers = computeTopBourseMovers(worldBourse);
