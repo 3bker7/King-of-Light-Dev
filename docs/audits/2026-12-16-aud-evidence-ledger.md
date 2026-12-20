@@ -9617,3 +9617,15 @@ sound (85,380 ticks, gold 1581, population 16). Build green
 boot stamp V3.1775; manifest 427 files digest 639e23aa,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1776 monthly reward unit face: the 50000 monthly-goal
+reward lines printed bare numbers with no units («الجائزة: 5
+و45 و2 ماستان.»); now both faces name the units the engine
+pays («5 عملات و45 ذهبًا/مواطن و2 ماستان»). Guard v31776
+fail-before (6 defect fails + version/list) then green incl.
+60 ticks; v31775, v31773, honest-text, advisor-daily green
+(13/13 files); v31029/v31042/v3167 fails identical on
+V3.1775 base. One-minute simulation sound (68,069 ticks,
+gold 1602, population 16). Build green boot stamp V3.1776;
+manifest 427 files digest fa0414fb, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
