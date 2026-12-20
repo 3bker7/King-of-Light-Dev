@@ -1114,13 +1114,25 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (!entered || tutorialOpen || jitStepId) return;
     const trigger = bourseModalOpen ? 'bourse'
       : marketOverlayOpen ? 'market'
-      : visitingKingdom ? 'visit' : null;
+      : visitingKingdom ? 'visit'
+      : bankOverlayOpen ? 'bank'
+      : stockOpen ? 'stock'
+      : searchPanelOpen ? 'search'
+      : embassyOverlayOpen ? 'embassy'
+      : provincesOpen ? 'provinces'
+      : designsStoreOpen ? 'diamond'
+      : palacePanelOpen ? 'palace'
+      : notificationsOpen ? 'notifications'
+      : worldMapOpen ? 'worldmap' : null;
     if (!trigger) return;
     const step = justInTimeStep(trigger,
       loadTutorialProgress()?.seen ?? []);
     if (step) setJitStepId(step.id);
   }, [entered, tutorialOpen, jitStepId, bourseModalOpen,
-    marketOverlayOpen, visitingKingdom]);
+    marketOverlayOpen, visitingKingdom, bankOverlayOpen, stockOpen,
+    searchPanelOpen, embassyOverlayOpen, provincesOpen,
+    designsStoreOpen, palacePanelOpen, notificationsOpen,
+    worldMapOpen]);
   const myPlayerId = worldUser?.uid ?? localPlayerId();
   // V3.24/V3.1053: visitors must see my CURRENT buildings. ONE
   // unified publish path (registry + verified shape) owns the
@@ -5909,6 +5921,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         jitStepId={tutorialOpen ? null : jitStepId}
         buildingThemes={state.cubes.flatMap((c) =>
           [c.themeId, c.secondThemeId].filter(Boolean) as string[])}
+        muted={state.muted}
         onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
         onClose={() => { setTutorialOpen(false); setJitStepId(null); }}
       />

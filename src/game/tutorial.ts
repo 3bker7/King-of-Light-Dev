@@ -18,7 +18,9 @@ export interface TutorialStep {
   rewardGold: number;
   /** V3.1416 just-in-time: shown on first open of this place,
    *  never in the main back-to-back sequence. */
-  trigger?: 'bourse' | 'market' | 'visit';
+  trigger?: 'bourse' | 'market' | 'visit' | 'bank' | 'stock'
+    | 'search' | 'embassy' | 'provinces' | 'diamond' | 'palace'
+    | 'notifications' | 'worldmap';
   /** V3.1416 real practice: step finishes when this building
    *  theme actually stands, not by press alone. */
   practiceTheme?: string;
@@ -27,7 +29,7 @@ export interface TutorialStep {
 export const TUTORIAL_STEPS: TutorialStep[] = [
   // Chapter 1 — the first minutes: see, build, drink, eat, live.
   { id: 'welcome-treasury', chapter: 1, titleAr: 'أهلًا بك يا ملك',
-    textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 2 },
+    textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 0 },
   { id: 'build-menu', chapter: 1, titleAr: 'ابنِ من هنا',
     textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2 },
   { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
@@ -47,6 +49,18 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3 },
   { id: 'goals-claim', chapter: 2, titleAr: 'جوائز الأهداف',
     textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3 },
+  // V3.1417 full curriculum: remaining core systems, still one
+  // short idea each; place-bound systems wait just-in-time below.
+  { id: 'build-conditions', chapter: 2, titleAr: 'شروط البناء',
+    textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3 },
+  { id: 'services-faith', chapter: 2, titleAr: 'صحة وتعليم وصلاة',
+    textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3 },
+  { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
+    textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'السكان', rewardGold: 3 },
+  { id: 'level-growth', chapter: 2, titleAr: 'مستوى المملكة',
+    textAr: 'مستواك يكبر بالأهداف والتوسع ويفتح مباني.', targetAr: 'أهداف اليوم', rewardGold: 3 },
+  { id: 'night-bridge', chapter: 2, titleAr: 'ليل وكوبري',
+    textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3 },
   // Chapter 3 — the wider world: trade, visit, settings.
   { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
     textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'ذهب الخزينة', rewardGold: 4, trigger: 'bourse' },
@@ -56,6 +70,25 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'العالم المشترك', rewardGold: 4, trigger: 'visit' },
   { id: 'settings-restart', chapter: 3, titleAr: 'الإعدادات والتعليم',
     textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4 },
+  // V3.1417 just-in-time: each place teaches itself on first open.
+  { id: 'bank-wages', chapter: 3, titleAr: 'بنك الشعب',
+    textAr: 'رواتب الناس وضرائبهم ومتأخراتهم تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank' },
+  { id: 'stock-warehouse', chapter: 3, titleAr: 'المخزون',
+    textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock' },
+  { id: 'search-place', chapter: 3, titleAr: 'ابحث وروح',
+    textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search' },
+  { id: 'embassy-ally', chapter: 3, titleAr: 'السفارة والحليف',
+    textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy' },
+  { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',
+    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'قائمة البناء', rewardGold: 4, trigger: 'provinces' },
+  { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
+    textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond' },
+  { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
+    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'palace' },
+  { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
+    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'المستشار', rewardGold: 3, trigger: 'notifications' },
+  { id: 'world-map', chapter: 3, titleAr: 'خريطة العالم',
+    textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap' },
 ];
 
 export const tutorialStepById = (id: string) =>

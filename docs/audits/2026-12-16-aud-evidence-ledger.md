@@ -4726,3 +4726,19 @@ Guard v31416 20 FAIL before, green after incl. 60 ticks;
 v31415 green; build green boot stamp V3.1416; manifest 426
 files, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1417 tutorial phase 3 (full curriculum + ChatGPT decisions):
+28 steps cover every system briefly — core growth lessons in the
+main chapters (build conditions, clinic/school/mosque, clothing/
+family, level, night/bridge) and place-bound systems just-in-time
+on first open (bank, stock, search, embassy, provinces, diamond,
+palace, alerts, world map), never all back to back. Welcome
+carries no reward; learned steps keep Ahmed's light grant once
+forever. Skip ends the chapter, skip-all needs confirm, restart
+replays the current chapter (full restart stays in Settings),
+calm glow ring with arrow, mute and reduced-motion respected.
+Guard v31417 28 FAIL before, 58/58 after incl. 60 ticks;
+v31415/v31416/honest-text/advisor-daily green; build green boot
+stamp V3.1417; manifest 426 files, candidate rules 8d6a81fc
+excluded. No frozen-economy number changed. No Firebase/public.
+AUD 0/24.

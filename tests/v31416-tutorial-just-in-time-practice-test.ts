@@ -31,7 +31,8 @@ for (const [id, trigger] of [['bourse-trade', 'bourse'],
 ok('main sequence excludes triggered steps',
   Array.isArray(tut.TUTORIAL_MAIN_STEPS) &&
   tut.TUTORIAL_MAIN_STEPS.every((s: any) => !s.trigger) &&
-  tut.TUTORIAL_MAIN_STEPS.length === steps.length - 3);
+  tut.TUTORIAL_MAIN_STEPS.length ===
+    steps.filter((s: any) => !s.trigger).length);
 ok('jit lookup first open', tut.justInTimeStep?.('bourse', [])?.id === 'bourse-trade');
 ok('jit seen never repeats',
   tut.justInTimeStep?.('bourse', ['bourse-trade']) === null);

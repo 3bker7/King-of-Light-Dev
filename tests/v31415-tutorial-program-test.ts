@@ -34,8 +34,10 @@ for (const t of ['build', 'water', 'food', 'house', 'work', 'advisor',
 ok('every line under 12 words', steps.every((s: any) =>
   s.textAr.trim().split(/\s+/).length < 12 &&
   s.titleAr.trim().split(/\s+/).length < 12));
-ok('light reward each step', steps.every((s: any) =>
-  s.rewardGold > 0 && s.rewardGold <= 5));
+// V3.1417: welcome carries no reward; learned steps stay light.
+ok('light reward each learned step', steps.every((s: any) =>
+  s.id === 'welcome-treasury' ? s.rewardGold === 0
+    : s.rewardGold > 0 && s.rewardGold <= 5));
 ok('every step has highlight target', steps.every((s: any) => !!s.targetAr));
 
 // Reward by press only, once per step, grant from the game.
