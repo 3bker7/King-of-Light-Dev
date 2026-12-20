@@ -332,7 +332,11 @@ export function satisfactionReasons(
       wells.length === 0
         ? 'ابنِ بئر قريب من البيوت، وزوّد الآبار مع زيادة السكان.'
         : !operatingWell
-          ? 'صلّح البئر الواقف، أو ابنِ بئر جديد قريب من البيوت.'
+          // V3.1411: the only well stopped for maintenance is
+          // opened and paid, not replaced — same cure this
+          // reason names beside a working well (V3.1396) and
+          // the advisor's own step (V3.1298/V3.1304).
+          ? 'البئر واقف صيانة — ادفعها عشان الماء يوصل.'
           : stoppedWell
             ? 'فيه بئر واقف صيانة — ادفعها عشان الماء يوصل.'
             : 'زوّد الآبار مع زيادة السكان عشان الماء المخزن يكفي الناس.',

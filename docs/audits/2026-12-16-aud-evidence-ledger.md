@@ -4636,3 +4636,17 @@ grand market by their own names) or «واقف صيانة» and routes to
 that same place, degraded first either order, either half.
 Guard v31410 8 defect FAIL before (plus version/list), green
 after incl. 60 ticks. No economy/Firebase/public. AUD 0/24.
+
+V3.1411 water reason stopped well only: the satisfaction
+water reason, when the only well was maintenance-stopped,
+advised «صلّح البئر الواقف، أو ابنِ بئر جديد» — build-another
+beside a stopped well ready to draw again once maintenance
+is paid, against advisor law (V3.1298/V3.1304) and this same
+reason beside a working well (V3.1396). It now names «البئر
+واقف صيانة — ادفعها عشان الماء يوصل» and routes to that
+well, either half; no well keeps build advice. Guard v31411
+6 defect FAIL before (plus version/list), 21/21 after incl.
+60 ticks; v31396, v3270 (pin updated), honest-text,
+advisor-daily and v31410 green (6/6 files); build green boot
+stamp V3.1411; manifest regenerated, candidate rules
+8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.

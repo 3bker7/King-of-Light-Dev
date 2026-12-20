@@ -49,8 +49,10 @@ ok(!!stopped && !stopped.reasonAr.includes('مفيش بئر'),
   'stopped well never reported as missing');
 ok(stopped?.fix.kind === 'cube' && stopped.fix.cubeId === wellCube!.id,
   'stopped well fix goes to that well', JSON.stringify(stopped?.fix));
-ok(!!stopped && stopped.adviceAr.includes('صلّح البئر'),
-  'stopped well advice says repair it', stopped?.adviceAr);
+ok(!!stopped && stopped.adviceAr.includes('البئر واقف صيانة') &&
+  !stopped.adviceAr.includes('ابنِ'),
+  'stopped well advice names maintenance, not build another (V3.1411)',
+  stopped?.adviceAr);
 
 // 3. Operating well, stored water short: shortage, not missing/stopped.
 const short = waterReason(withWater(0));
