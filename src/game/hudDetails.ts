@@ -293,18 +293,35 @@ export function satisfactionReasons(
         ? { kind: 'cube', cubeId: wells[0].id }
         : { kind: 'build', themeId: 'well' },
   });
+  // V3.1365: a maintenance-stopped house houses nobody until its
+  // maintenance is paid, then it houses again — the advisor
+  // (V3.1301) and population panel (V3.1363) open it first instead
+  // of building another, so this reason names it the same way.
+  const stoppedHouse = needs.housing < 100
+    ? cubes.find(
+        (c) =>
+          c.owner === 'player' &&
+          c.degraded &&
+          (c.themeId === 'house' || c.secondThemeId === 'house')
+      )
+    : undefined;
   reasons.push({
     id: 'housing',
     labelAr: 'السكن',
     score: Math.round(needs.housing),
     reasonAr: `البيوت تكفي ${Math.round(needs.housing)}% من السكان.`,
-    adviceAr: 'ابنِ بيوت جديدة قريبة من الشغل والماء.',
+    adviceAr: stoppedHouse
+      ? 'فيه بيت واقف صيانة — ادفعها عشان الناس تسكن.'
+      : 'ابنِ بيوت جديدة قريبة من الشغل والماء.',
     // V3.277: housing score IS capacity/population, so a shortage is
     // solved by building another house — visiting an existing full
-    // house fixes nothing.
-    fix: needs.housing < 100
-      ? { kind: 'build', themeId: 'house' }
-      : placeOrBuild(cubes, ['house'], 'house'),
+    // house fixes nothing. A stopped house is the exception: paying
+    // its maintenance restores its capacity (V3.1365).
+    fix: stoppedHouse
+      ? { kind: 'cube', cubeId: stoppedHouse.id }
+      : needs.housing < 100
+        ? { kind: 'build', themeId: 'house' }
+        : placeOrBuild(cubes, ['house'], 'house'),
   });
 
   const employment = computeEmploymentCounts(

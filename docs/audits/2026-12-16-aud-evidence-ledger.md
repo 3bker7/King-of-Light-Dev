@@ -4034,3 +4034,18 @@ after incl. 60 ticks; honest-text, advisor-daily, v31362,
 v31363 green; build green boot stamp V3.1364; manifest 424
 files digest 4b7c06d1, candidate rules 8d6a81fc excluded.
 No economy/Firebase/public. AUD 0/24.
+
+V3.1365 housing reason stopped house: the satisfaction
+housing reason advised «ابنِ بيوت جديدة» and routed to build
+even when a maintenance-stopped house stood ready to house
+people again once its maintenance is paid (advisor law
+V3.1301, population law V3.1363: a stopped house is opened
+first, not replaced). It now names it — «فيه بيت واقف صيانة —
+ادفعها عشان الناس تسكن» routed to that house; absent/standing
+houses and housing-enough keep the build advice. Guard v31365
+5 defect FAIL before (stopped house, both slots, read
+build-new-houses and routed to build), 17/17 after incl. 60
+ticks; honest-text, advisor-daily, v31363, v31364 green;
+build green boot stamp V3.1365; manifest 424 files digest
+868544b5, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.
