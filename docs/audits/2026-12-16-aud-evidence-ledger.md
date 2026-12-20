@@ -8153,3 +8153,15 @@ simulation sound (94,700 ticks, gold 648, population 16).
 Build green boot stamp V3.1672; manifest 426 files digest
 0e25f5af, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1673 chain-store count units named (2026-12-20)
+Chain-store counts printed bare with no unit: stored goods and
+inbound goods in the building inspector ended in naked numbers,
+while stewardship stock names «وحدة». Both now name «وحدة»,
+every line under 12 words. Display only, no frozen-economy
+number changed. Guard v31673 5 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31672, honest-text,
+advisor-daily, v3831 green (12/12 files). One-minute simulation
+sound (95,414 ticks, gold 1688, population 16). Build green boot
+stamp V3.1673; manifest 426 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

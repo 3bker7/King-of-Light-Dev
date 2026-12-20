@@ -713,6 +713,7 @@ export interface ProfessionToolSlot {
  * law 2026-12-17: details in full must not reach 12 words). The
  * Inspector used to render every stored good plus every inbound good
  * as inline spans in one line. An empty store declares itself.
+ * V3.1673: stored/inbound counts name «وحدة», never bare.
  */
 export function chainStoreLinesAr(
   labels: ReadonlyArray<{ key: ChainResourceKey; label: string }>,
@@ -721,13 +722,13 @@ export function chainStoreLinesAr(
 ): string[] {
   const lines = labels
     .filter((g) => (store[g.key] ?? 0) > 0)
-    .map((g) => `${g.label}: ${store[g.key]}`);
+    .map((g) => `${g.label}: ${store[g.key]} وحدة`);
   if (lines.length === 0) lines.push('المخزن فارغ');
   let anyInbound = false;
   for (const g of labels) {
     if ((inbound[g.key] ?? 0) > 0) {
       anyInbound = true;
-      lines.push(`${g.label} في الطريق: ${inbound[g.key]}`);
+      lines.push(`${g.label} في الطريق: ${inbound[g.key]} وحدة`);
     }
   }
   // V3.986: inbound under the store lines must declare beside
