@@ -4668,3 +4668,16 @@ v3422 and v31411 green; production-cycle/v3744/v3858 keep
 their pre-existing anchor/version-pin failures. Build green
 boot stamp V3.1412; manifest regenerated, candidate rules
 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1413 food source short crew counted: a farm with a partial
+crew seated and paid (1 of 2, V3.422) was called «بلا عمال»
+by the advisor first step, the monthly summary, the daily
+founding line and the daily hunger line. foodSourceState now
+counts the idle source's real short crew and all four faces
+name «طاقمه ناقص: 1 من 2», either half; nobody seated keeps
+the workerless line, full crew stays silent, maintenance
+wording still wins. Guard v31413 18 defect FAIL before (plus
+version/list), 61/61 after incl. 60 ticks; v31412, v31388,
+v31408, v31305, advisor-daily and honest-text green; build
+green boot stamp V3.1413; manifest regenerated, candidate
+rules 8d6a81fc excluded. No economy/Firebase/public. AUD 0/24.

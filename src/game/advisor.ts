@@ -136,6 +136,12 @@ export interface FoodSourceState {
   /** V3.1305: first stopped food building, even beside a working
    *  one — low food reopens it before building new. */
   stoppedCubeId: number | null;
+  /** V3.1413: crew already seated at the idle source the words
+   *  name (0 when truly workerless or maintenance-stopped) and
+   *  the full crew it needs — a partial crew is seated and
+   *  paid (V3.422), so «بلا عمال» would deny those workers. */
+  partialCrew: number;
+  neededCrew: number;
 }
 
 export function foodSourceState(
@@ -149,6 +155,8 @@ export function foodSourceState(
   let idleCubeId: number | null = null;
   let degraded = false;
   let stoppedCubeId: number | null = null;
+  let partialCrew = 0;
+  let neededCrew = 0;
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
@@ -166,6 +174,9 @@ export function foodSourceState(
         working = true;
       } else if (idleCubeId === null) {
         idleCubeId = cube.id;
+        partialCrew = staffing.partialSlots?.get(
+          makeSlotKey(cube.id, slot)) ?? 0;
+        neededCrew = THEMES[themeId]?.workers ?? 0;
       }
     }
   }
@@ -175,6 +186,8 @@ export function foodSourceState(
     // degraded words must open the stopped source (school law).
     idleCubeId: degraded && !working ? stoppedCubeId : idleCubeId,
     degraded: degraded && !working, stoppedCubeId,
+    partialCrew: degraded && !working ? 0 : partialCrew,
+    neededCrew: degraded && !working ? 0 : neededCrew,
   };
 }
 
@@ -1110,7 +1123,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       titleAr: 'ابدأ من هنا: شغّل مصدر الطعام',
       reasonAr: food.degraded
         ? 'مصدر الطعام متوقف صيانة.\nافتحه وشوف الصيانة المطلوبة.'
-        : 'مصدر الطعام بلا عمال.\nافتحه وشوف مين يشتغل فيه.',
+        : food.partialCrew > 0
+          ? `مصدر الطعام طاقمه ناقص: ${food.partialCrew} من ${food.neededCrew}.\nزوّد عاملًا يكمل الطاقم.`
+          : 'مصدر الطعام بلا عمال.\nافتحه وشوف مين يشتغل فيه.',
       buttonAr: 'افتح مصدر الطعام',
       action: { type: 'focus_cube', cubeId: food.idleCubeId },
     });
@@ -2892,9 +2907,11 @@ export function computeAdvisorBriefing(
         severity: daysLeft <= 3 ? 'critical' : 'high',
         textAr: foodSource.degraded
           ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
-          : foodSource.exists
-            ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
-            : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
+          : foodSource.partialCrew > 0
+            ? `مصدر طعام طاقمه ناقص: ${foodSource.partialCrew} من ${foodSource.neededCrew}؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+            : foodSource.exists
+              ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+              : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
         action: foodSource.degraded && foodSource.idleCubeId !== null
           ? { type: 'focus_cube', cubeId: foodSource.idleCubeId }
           : foodSource.exists
@@ -3795,9 +3812,11 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       severity: daysLeft <= 3 ? 'critical' : 'high',
       textAr: foodSourceStateNow.degraded
         ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
-        : foodSourceStateNow.exists
-          ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
-          : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
+        : foodSourceStateNow.partialCrew > 0
+          ? `مصدر طعام طاقمه ناقص: ${foodSourceStateNow.partialCrew} من ${foodSourceStateNow.neededCrew}؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+          : foodSourceStateNow.exists
+            ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.\nمخزون أسرة ما بيغذي غيرها.`
+            : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       action: foodSourceStateNow.degraded && foodSourceStateNow.idleCubeId !== null
         ? { type: 'focus_cube', cubeId: foodSourceStateNow.idleCubeId }
         : foodSourceStateNow.exists
@@ -3873,9 +3892,11 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       severity: 'critical',
       textAr: stoppedFood !== null
         ? 'الشعب جائع اليوم — مصدر طعام واقف صيانة، ادفعها'
-        : !foodSource && foodSourceStateNow.exists
-          ? 'الشعب جائع اليوم — مصدر طعام بلا عمال'
-          : 'الشعب جائع اليوم — المخزون لم يكفِ الجميع — ابنِ مزرعة',
+        : !foodSource && foodSourceStateNow.partialCrew > 0
+          ? `الشعب جائع اليوم — مصدر طعام طاقمه ناقص: ${foodSourceStateNow.partialCrew} من ${foodSourceStateNow.neededCrew}`
+          : !foodSource && foodSourceStateNow.exists
+            ? 'الشعب جائع اليوم — مصدر طعام بلا عمال'
+            : 'الشعب جائع اليوم — المخزون لم يكفِ الجميع — ابنِ مزرعة',
       action: stoppedFood !== null
         ? { type: 'focus_cube', cubeId: stoppedFood }
         : !foodSource && foodSourceStateNow.exists
