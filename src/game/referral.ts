@@ -24,7 +24,10 @@ import {
   sanitizeOpenGoalsOnHydrate,
   type OpenGoalsState,
 } from './openGoals';
-import { diamondsCountAr } from './countNounAr';
+import {
+  diamondsCountAr, oldFriendPrizesCountAr,
+  readyReferralPrizesCountAr,
+} from './countNounAr';
 
 /** Flip ONLY after Ahmed publishes the candidate rules. */
 export const REFERRAL_RULES_PUBLISHED = false;
@@ -152,7 +155,7 @@ export function referralView(input: {
       : `عدد اللي دعوتهم وسجلوا دخولهم: ${Math.max(0, Math.floor(input.invitedCount))}.`);
     const ready = input.readyGrants ?? [];
     linesAr.push(ready.length
-      ? `عندك ${ready.length} جائزة إحالة جاهزة — اضغط «استلم الجائزة».`
+      ? `عندك ${readyReferralPrizesCountAr(ready.length)} — اضغط «استلم الجائزة».`
       : 'مفيش جائزة إحالة جاهزة للاستلام دلوقتي.');
   }
 
@@ -175,7 +178,7 @@ export function referralView(input: {
   }
   const readyFriends = s.ready.filter((id) => id.startsWith('invite-friend:')).length;
   if (readyFriends > 0) {
-    linesAr.push(`عندك ${readyFriends} جائزة صديق قديمة جاهزة بالأهداف.`);
+    linesAr.push(`عندك ${oldFriendPrizesCountAr(readyFriends)} بالأهداف.`);
     linesAr.push('لا تُصادر — ولا تقدم جديد بالدعوة القديمة.');
   }
 

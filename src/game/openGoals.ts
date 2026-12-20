@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
-import { citizensCountAr, coinsCountAr, diamondsCountAr, minutesCountAr, registeredDiamondsCountAr, royalCoinsCountAr } from './countNounAr';
+import { citizensCountAr, coinsCountAr, diamondsCountAr, minutesCountAr, monthlyPrizesCountAr, prizesCountAr, registeredDiamondsCountAr, royalCoinsCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -665,7 +665,7 @@ export function monthlyRewardsView(
     'الاستثمار التراكمي ما بيضيعش.',
   ];
   if (readyMonthly > 0) {
-    linesAr.push(`جاهز دلوقتي: ${readyMonthly} جائزة شهرية.`);
+    linesAr.push(`جاهز دلوقتي: ${monthlyPrizesCountAr(readyMonthly)}.`);
     linesAr.push('اضغط «استلم الجائزة» قبل نهاية الشهر.');
   }
   if (claimedMonthly > 0) {
@@ -808,7 +808,7 @@ export function claimPressFundingSpendView(
     'المسجل مستلم في حفظك ما يتصرفش تاني.',
     'سجل الاستلام في حفظك على جهازك.',
     'مش تأكيد رسمي ضد التلاعب.',
-    `جاهز دلوقتي: ${ready.length} جائزة.`,
+    `جاهز دلوقتي: ${prizesCountAr(ready.length)}.`,
     `من فترة جارية: ${readyPeriod}.`,
     `من غير فترة: ${readyNonPeriod}.`,
     `استلمت قبل كده: ${s.claimed.length}.`,

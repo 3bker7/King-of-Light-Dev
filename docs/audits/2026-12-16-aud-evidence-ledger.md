@@ -9902,3 +9902,15 @@ base, not this slice. One-minute simulation sound (93,482 ticks,
 gold 1329, pop 17). Build green boot stamp V3.1799; manifest
 427 files digest 96adcfcc, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1800 ready prizes counted noun: prize-ready faces printed
+fixed singular («جاهز دلوقتي: 2 جائزة شهرية», «عندك 3 جائزة
+إحالة جاهزة»). Now via new prizes/monthlyPrizes/
+readyReferralPrizes/oldFriendPrizes helpers («2 جائزتان
+شهريتان», «3 جوائز إحالة جاهزة», «103 جوائز»). Guard v31800
+fail-before (11 defect fails + version/list) then green incl.
+60 ticks; v31799, honest-text, advisor-daily green; v3311/
+v3364 failures identical on V3.1799 base, not this slice.
+One-minute simulation sound (91,508 ticks, gold 1333, pop 17).
+Build green boot stamp V3.1800; manifest 427 files digest
+7f368462, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

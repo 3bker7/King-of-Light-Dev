@@ -1155,3 +1155,40 @@ export const CLOTHES_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 لبسان» / «3 ملابس» / «11 لبسًا» — clothing count. */
 export const clothesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, CLOTHES_COUNT_FORMS_AR)}`;
+
+export const PRIZE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'جائزة', two: 'جائزتان', few: 'جوائز', many: 'جائزة',
+};
+
+/** «2 جائزتان» / «3 جوائز» / «11 جائزة» — ready prize count. */
+export const prizesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PRIZE_COUNT_FORMS_AR)}`;
+
+export const MONTHLY_PRIZE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'جائزة شهرية', two: 'جائزتان شهريتان',
+  few: 'جوائز شهرية', many: 'جائزة شهرية',
+};
+
+/** «2 جائزتان شهريتان» / «3 جوائز شهرية» — monthly prize count. */
+export const monthlyPrizesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MONTHLY_PRIZE_COUNT_FORMS_AR)}`;
+
+export const READY_REFERRAL_PRIZE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'جائزة إحالة جاهزة', two: 'جائزتا إحالة جاهزتان',
+  few: 'جوائز إحالة جاهزة', many: 'جائزة إحالة جاهزة',
+};
+
+/** «2 جائزتا إحالة جاهزتان» / «3 جوائز إحالة جاهزة» — ready
+ *  referral prize count. */
+export const readyReferralPrizesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, READY_REFERRAL_PRIZE_COUNT_FORMS_AR)}`;
+
+export const OLD_FRIEND_PRIZE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'جائزة صديق قديمة جاهزة', two: 'جائزتا صديق قديمتان جاهزتان',
+  few: 'جوائز صديق قديمة جاهزة', many: 'جائزة صديق قديمة جاهزة',
+};
+
+/** «2 جائزتا صديق قديمتان جاهزتان» / «3 جوائز صديق قديمة جاهزة» — ready old
+ *  friend prize count. */
+export const oldFriendPrizesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OLD_FRIEND_PRIZE_COUNT_FORMS_AR)}`;
