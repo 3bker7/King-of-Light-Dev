@@ -1032,7 +1032,7 @@ export function citizenFoodNeedVarietyEffectView(
       `الواصل له حوالي ${citizenReachablePerCitizen} وحدة للفرد`,
       `نصيب مخزن المملكة ${Number(agg.access.foodPerCapita.toFixed(2))} وحدة`,
       `مخزون أسرته ${citizenHouseholdPantry} وحدة`,
-      `أفراد أسرته ${citizenHouseholdMembers}`,
+      `عدد أفراد أسرته: ${citizenHouseholdMembers}`,
       ...(operatingSource
         ? []
         : ['مخزن المملكة مقفل بلا مصدر شغال', 'مش محسوب واصل له']),
@@ -1075,17 +1075,17 @@ export function citizenFoodNeedVarietyEffectView(
           ]
         : [
             `سجل أكله ${citizenHistoryDays} من آخر 7 أيام`,
-            `متوسطه ${citizenAvgHistory}`,
+            `متوسطه ${citizenAvgHistory} من 100`,
             ...(citizenWorkFactor < 1
               ? [
-                  'أقل من 60',
+                  'أقل من 60 نقطة',
                   `عامل سرعته الشخصي ${pct}%`,
                   'أقصى بطء 70% عند الجوع',
                 ]
               : citizenWorkFactor > 1
-                ? ['من 90', `عامل سرعته الشخصي ${pct}%`, 'ده أقصاه +5%']
+                ? ['من 90 نقطة', `عامل سرعته الشخصي ${pct}%`, 'ده أقصاه +5%']
                 : [
-                    'من 60 لأقل من 90',
+                    'من 60 لأقل من 90 نقطة',
                     'عامل سرعته كامل بلا زيادة',
                     'الشبع العادي مش مكافأة',
                   ]),
@@ -1103,12 +1103,12 @@ export function citizenFoodNeedVarietyEffectView(
     ...(citizens.length === 0
       ? ['مفيش مواطنين مسجلين', 'مفيش حاجة ولا تنوع يتحسب']
       : [
-          `المواطنين المسجلين ${citizens.length}`,
+          `عدد المواطنين المسجلين: ${citizens.length}`,
           `متوسط درجة غذاؤهم ${avgFoodScore} من 100`,
-          `تحت 25: ${scoreBelow25}`,
-          `من 25 لأقل من 60: ${score25To59}`,
-          `من 60 لأقل من 90: ${score60To89}`,
-          `من 90: ${score90Plus}`,
+          `مواطنون تحت 25 نقطة: ${scoreBelow25}`,
+          `مواطنون من 25 لأقل من 60 نقطة: ${score25To59}`,
+          `مواطنون من 60 لأقل من 90 نقطة: ${score60To89}`,
+          `مواطنون من 90 نقطة: ${score90Plus}`,
           'الدرجة من مخزون واصل وحاجة',
           'مش سجل وجبة أكلها بنفسه',
         ]),
@@ -1116,11 +1116,11 @@ export function citizenFoodNeedVarietyEffectView(
     'طفل 0.6 وبالغ 1',
     'من 60 سنة 0.8',
     'الشغل التقيل ×1.3',
-    `أصحاب الشغل التقيل ${heavyCount}`,
+    `عدد أصحاب الشغل التقيل: ${heavyCount}`,
     'الحاجة بتحسب الدرجة والرضا بس',
     `الخصم الفعلي ${actualDailyUnits} وحدة يوميًا`,
     'وحدة ثابتة عن كل شخص',
-    `سكان المملكة ${population}`,
+    `عدد سكان المملكة: ${population}`,
     ...(population !== citizens.length
       ? [
           'عدد السكان مختلف عن المسجلين',
@@ -1156,16 +1156,16 @@ export function citizenFoodNeedVarietyEffectView(
             ? [`ورف المحل ${shelfFood} وحدة أكل للبيع`]
             : []),
           `من ${warehouseTypes} أنواع مقفل ومش واصل لحد`,
-          `اللي بيأكل الناس مخزون بيوتهم ${pantryTotal}`,
+          `اللي بيأكل الناس مخزون بيوتهم ${pantryTotal} وحدة`,
           `عند ${pantryHouseholds} أسرة`,
           'كل أسرة من مخزونها هي بس',
         ]),
     'التنوع الواصل للمواطنين:',
-    `صفر ${varietyZero}`,
-    `نوع ${varietyOne}`,
-    `نوعين ${varietyTwo}`,
-    `تلاتة ${varietyThree}`,
-    `أربعة أو أكتر ${varietyFourPlus}`,
+    `مواطنون بلا تنوع: ${varietyZero}`,
+    `مواطنون عندهم نوع واحد: ${varietyOne}`,
+    `مواطنون عندهم نوعين: ${varietyTwo}`,
+    `مواطنون عندهم تلاتة أنواع: ${varietyThree}`,
+    `مواطنون عندهم أربعة أنواع أو أكتر: ${varietyFourPlus}`,
     'التنوع بيتحسب لحد 4 أنواع',
     'علاوته +5 نقطة عن كل نوع',
     'بعد الأول لحد +15 نقطة',
@@ -1173,13 +1173,13 @@ export function citizenFoodNeedVarietyEffectView(
     'ممكن ما تضيفش كلها لو مليانة',
     'أي نوع فوق أربعة مش بيزوّد',
     'أثر سجل الأكل على العمل:',
-    `بلا سجل ${historyNone}`,
+    `مواطنون بلا سجل: ${historyNone}`,
     'مفيش أثر متخمن لهم',
-    `متوسط أقل من 60: ${historyDrag}`,
+    `مواطنون متوسطهم أقل من 60 نقطة: ${historyDrag}`,
     'عاملهم بين 70% وأقل من 100%',
-    `من 60 لأقل من 90: ${historyNeutral}`,
+    `مواطنون متوسطهم من 60 لأقل من 90 نقطة: ${historyNeutral}`,
     'عاملهم كامل بلا زيادة',
-    `من 90: ${historyBonus}`,
+    `مواطنون متوسطهم من 90 نقطة: ${historyBonus}`,
     'عاملهم لحد +5%',
     'العامل بيتلخبط في متوسط الطاقم',
     'اللي مالوش شغل مفيش سرعة يأثر فيها',
@@ -1194,7 +1194,7 @@ export function citizenFoodNeedVarietyEffectView(
         ]
       : [
           'الجوع مش شغال دلوقتي',
-          `لو المتوسط نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD}`,
+          `لو المتوسط نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} نقطة`,
           'أو انقطع المصدر',
           'ومخزون البيوت ما غطاش',
           `الجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100`,
@@ -1341,10 +1341,10 @@ export function foodWaterStockView(
       ? `مخزن المملكة يكفي حوالي ${warehouseFoodDays} يوم بأكل اليوم ومن\nغير إنتاج جديد؛ مخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
       : `مخزن المملكة فيه ما يكفي حوالي ${warehouseFoodDays} يوم،\nبس الرقم ده مش واصل للناس طول ما مفيش\nمصدر شغال؛ مخزون البيوت مش محسوب هنا\nلأنه لكل أسرة لوحدها.`,
     hungerActive
-      ? `الجوع شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} ،\nوالجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100 لحد ما الأكل يوصل.`
-      : `الجوع مش شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} ؛\nلو نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} أو انقطع المصدر ومخزون البيوت\nما غطاش، الجوع بيشتغل وبيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100.`,
+      ? `الجوع شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} من 100،\nوالجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100 لحد ما الأكل يوصل.`
+      : `الجوع مش شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore} من 100؛\nلو نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} نقطة أو انقطع المصدر ومخزون البيوت\nما غطاش، الجوع بيشتغل وبيحد الرضا عند ${HUNGER_SATISFACTION_CAP} من 100.`,
     waterSource
-      ? `المية المخزونة ${waterStock} وحدة والبئر شغال؛\nالشرب الفعلي ${dailyWaterUnits} وحدة في اليوم — وحدة عن\nكل شخصين — ودرجة المية ${waterScore} .`
+      ? `المية المخزونة ${waterStock} وحدة والبئر شغال؛\nالشرب الفعلي ${dailyWaterUnits} وحدة في اليوم — وحدة عن\nكل شخصين — ودرجة المية ${waterScore} من 100.`
       : `المية المخزونة ${waterStock} وحدة، بس مفيش بئر صالح،\nفالمية مش واصلة للناس ودرجة المية صفر ومفيش شرب\nبيتخصم.`,
     'العطش على مستوى المملكة كلها،\nمفيش سجل عطش لكل مواطن لوحده؛\nدرجة المية من المخزون على عدد الناس.',
     // V3.1355: no standing well = locked water — never print

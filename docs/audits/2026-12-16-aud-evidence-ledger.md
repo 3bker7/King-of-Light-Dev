@@ -8194,3 +8194,21 @@ honest-text, advisor-daily green. One-minute simulation sound
 (90,498 ticks, gold 652, population 18). Build green boot stamp
 V3.1675; manifest 426 files digest 1abcdacf, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1676 citizen-food count units named (2026-12-20)
+Citizen-food counts and score scales printed bare: registered
+citizens, score/variety/history buckets, heavy workers and
+population ended in naked numbers, the citizen household size
+and history average named no unit/scale, the locked-pantry
+total dropped its «وحدة», and the neighbouring food/water view
+left its average, hunger threshold and water score bare while
+other faces name «من 100» / «نقطة». All now name their
+unit/scale, every line under 12 words. Display only, no
+frozen-economy number changed. Guard v31676 24 defect FAIL
+before (plus version/list), 237/237 green after incl. 60 ticks;
+v31675, honest-text, advisor-daily, v31348, v3841 green;
+v3342 four failures identical to the V3.1675 base. One-minute
+simulation sound (92,622 ticks, gold 648, population 16).
+Build green boot stamp V3.1676; manifest 426 files digest
+fec507bc, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
