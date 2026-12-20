@@ -4109,3 +4109,18 @@ food-channel crash and causes-ui 4 FAIL pre-existing identical
 on untouched V3.1368 head; build green boot stamp V3.1369;
 manifest 424 files digest 79ffe350, candidate rules 8d6a81fc
 excluded. No economy/Firebase/public. AUD 0/24.
+
+V3.1370 advisor summaries stopped well: the monthly and daily
+advisor summaries named locked water (V3.1352) but, when the
+only well stood maintenance-stopped, still said «مفيش بئر» with
+plenty stored and «ابنِ بئرًا» when dry, arming a new build
+instead of opening the stopped well (advisor law V3.1298/
+V3.1304). Both now share advisorWaterSummaryLine: the stopped
+well is named — «البئر واقف صيانة» — and focused, in either
+slot, dry or plenty; no well keeps the build line and a working
+well keeps only the low-supply capacity line. Guard v31370 18
+defect FAIL before (plus version), 37/37 after incl. 60 ticks;
+honest-text 36/36, advisor-daily 83/83, v31352, v31354 and
+v31369 green; build green boot stamp V3.1370; manifest 424
+files digest c3dfacbe, candidate rules 8d6a81fc excluded. No
+economy/Firebase/public. AUD 0/24.

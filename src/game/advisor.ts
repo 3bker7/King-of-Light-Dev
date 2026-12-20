@@ -221,6 +221,43 @@ export function advisorWellState(
   return { built, working, idleCubeId };
 }
 
+/** V3.1370: one water-summary truth for the monthly and daily
+ *  briefings. With no working well, a maintenance-stopped well is
+ *  named and opened — never «مفيش بئر» and never build advice —
+ *  whatever the stored days say. No well keeps the build line;
+ *  a working well keeps only the low-supply capacity line. */
+export function advisorWaterSummaryLine(
+  cubes: readonly Cube[],
+  waterDays: number
+): { textAr: string; action: AdvisorAction } | null {
+  const well = advisorWellState(cubes);
+  if (!well.working && well.idleCubeId !== null) {
+    return {
+      textAr: waterDays < 1
+        ? 'الماء أقل من يوم — البئر واقف صيانة، ادفعها.'
+        : waterDays < 5
+          ? `الماء يكفي ${Math.floor(waterDays)} أيام — البئر واقف صيانة، ادفعها.`
+          : 'البئر واقف صيانة — الماء المخزن ما يوصلش للناس.',
+      action: { type: 'focus_cube', cubeId: well.idleCubeId },
+    };
+  }
+  if (waterDays < 5) {
+    return {
+      textAr: waterDays < 1
+        ? 'الماء أقل من يوم — ابنِ بئرًا الآن.'
+        : `الماء يكفي ${Math.floor(waterDays)} أيام، شرب وإنتاج معًا — ابنِ بئرًا.`,
+      action: { type: 'arm_theme', themeId: 'well' },
+    };
+  }
+  if (!well.working) {
+    return {
+      textAr: 'مفيش بئر — الماء المخزن ما يوصلش للناس، ابنِ بئراً.',
+      action: { type: 'arm_theme', themeId: 'well' },
+    };
+  }
+  return null;
+}
+
 /** A clinic treats only while staffed and non-degraded (health.ts
  *  gates treatment and medicine import on both): a degraded clinic
  *  is a stopped clinic, so it never silences the sick warning. */
@@ -2654,30 +2691,20 @@ export function computeAdvisorBriefing(
     // farm draw − well production). Urgent line when supply < 5 days
     // (critical < 2); the gentle "next lesson" line remains for the
     // plentiful case. Never both at once.
-    const hasWell = advisorHasWorkingWell(input.cubes);
     {
       const waterDays = computeWaterDaysOfSupply(
         input.warehouse,
         input.cubes,
         input.population
       );
-      if (waterDays < 5) {
+      // V3.1352/V3.1370: stored water with no working well reaches
+      // nobody whatever the stored days say; a stopped well is
+      // named and opened, not replaced.
+      const waterLine = advisorWaterSummaryLine(input.cubes, waterDays);
+      if (waterLine) {
         lines.push({
           severity: waterDays < 2 ? 'critical' : 'high',
-          textAr:
-            waterDays < 1
-              ? 'الماء أقل من يوم — ابنِ بئرًا الآن.'
-              : `الماء يكفي ${Math.floor(waterDays)} أيام، شرب وإنتاج معًا — ابنِ بئرًا.`,
-          action: { type: 'arm_theme', themeId: 'well' },
-        });
-      } else if (!hasWell) {
-        // V3.1352: stored water with no standing well reaches
-        // nobody (waterScore 0) whatever the stored days say —
-        // name the locked water, not a gentle next lesson.
-        lines.push({
-          severity: 'high',
-          textAr: 'مفيش بئر — الماء المخزن ما يوصلش للناس، ابنِ بئراً.',
-          action: { type: 'arm_theme', themeId: 'well' },
+          ...waterLine,
         });
       }
     }
@@ -3499,22 +3526,14 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       input.cubes,
       input.population
     );
-    if (waterDays < 5) {
+    // V3.1352/V3.1370: plenty stored but no working well — the
+    // water is locked and thirst is real; a stopped well is
+    // named and opened, not replaced.
+    const waterLine = advisorWaterSummaryLine(input.cubes, waterDays);
+    if (waterLine) {
       missing.push({
         severity: waterDays < 2 ? 'critical' : 'high',
-        textAr:
-          waterDays < 1
-            ? 'الماء أقل من يوم — ابنِ بئرًا الآن.'
-            : `الماء يكفي ${Math.floor(waterDays)} أيام، شرب وإنتاج معًا — ابنِ بئرًا.`,
-        action: { type: 'arm_theme', themeId: 'well' },
-      });
-    } else {
-      // V3.1352: plenty stored but no standing well — the water
-      // is locked and thirst is real; never stay silent.
-      missing.push({
-        severity: 'high',
-        textAr: 'مفيش بئر — الماء المخزن ما يوصلش للناس، ابنِ بئراً.',
-        action: { type: 'arm_theme', themeId: 'well' },
+        ...waterLine,
       });
     }
   }

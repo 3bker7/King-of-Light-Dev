@@ -510,6 +510,7 @@ export const CURATED = [
   'tests/v31367-food-reason-empty-shop-test.ts',
   'tests/v31368-entertainment-reason-empty-venue-test.ts',
   'tests/v31369-food-cause-stopped-well-test.ts',
+  'tests/v31370-advisor-summaries-stopped-well-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
