@@ -8802,3 +8802,20 @@ life-stage age and mood-from-memories lines. Guard v31714:
 Build green boot stamp V3.1714; manifest 427 files digest
 73ecc10f, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1715 housing counted-noun form (2026-12-20)
+Housing-office counts printed one fixed counted form for
+every house/citizen/place/request/month count («4 بيت
+شغال», «5 مواطن», «10 مكان»); now via countedNounAr
+(«4 بيوت شغالة», «5 مواطنين», «20 مواطنًا», «10 أماكن»)
+across capacity, housed/free, queue, homeless/hotel/
+no-roof, over-capacity, stale records, stopped houses,
+the housing fax and the palace-offices housing header.
+Guard v31715: 10 defect fails before (plus version/list),
+19/19 green after incl. 60 ticks; v31714, v31666,
+v3856, honest-text (36/36) and advisor-daily (83/83)
+green; v3314 back to its V3.1714 base 15/16 (camp pin).
+One-minute simulation sound (80,623 ticks, gold 1704,
+population 16). Build green boot stamp V3.1715; manifest
+427 files digest 40d3a2b4, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

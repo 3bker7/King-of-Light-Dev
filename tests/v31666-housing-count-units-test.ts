@@ -32,9 +32,9 @@ ok('founding counts unchanged',
   && view.freePlaces === 10 && view.largestFree === 10,
   JSON.stringify(view));
 ok('capacity names citizens',
-  text.includes('4 بيت شغال، كل بيت يسع 5 مواطن، السعة 20 مواطن'), text);
+  text.includes('4 بيوت شغالة، كل بيت يسع 5 مواطنين، السعة 20 مواطنًا'), text);
 ok('housed and free name units',
-  text.includes('ساكن 10 مواطن · فاضي 10 مكان · أكبر فراغ بقطعة 10 مكان'),
+  text.includes('ساكن 10 مواطنين · فاضي 10 أماكن · أكبر فراغ بقطعة 10 أماكن'),
   text);
 ok('homeless and hotel name citizens',
   text.includes('بلا بيت دائم 0 مواطن، منهم 0 مواطن في فندق')
@@ -47,20 +47,20 @@ ok('housing lines under 12 words',
 const housingSrc = readFileSync('src/game/housingOffice.ts', 'utf8');
 ok('queue names requests and citizens',
   housingSrc.includes(
-    'طلبات الدور ${queue.length} طلب · المنتقلون ${waitingPeople} مواطن'));
+    'طلبات الدور ${requestsCountAr(queue.length)} · المنتقلون ${citizensCountAr(waitingPeople)}'));
 ok('over capacity names citizens',
-  housingSrc.includes('فوق السعة ${overCapacity} مواطن؛'));
+  housingSrc.includes('فوق السعة ${citizensCountAr(overCapacity)}؛'));
 ok('stale records name records',
-  housingSrc.includes('قيد سكن قديم: ${staleHomeRecords} قيد،'));
+  housingSrc.includes('قيد سكن قديم: ${recordsCountAr(staleHomeRecords)}،'));
 
 // Office header counts name citizens beside «طلب».
 const overlay = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 ok('header homeless names citizens',
-  overlay.includes('بلا بيت دائم: {housingView.homeless} مواطن'));
+  overlay.includes('بلا بيت دائم: {citizensCountAr(housingView.homeless)}'));
 ok('header hotel names citizens',
-  overlay.includes('في فندق: {housingView.hotelResidents} مواطن'));
+  overlay.includes('في فندق: {citizensCountAr(housingView.hotelResidents)}'));
 ok('header no-roof names citizens',
-  overlay.includes('بلا أي سقف: {housingView.withoutAnyRoof} مواطن'));
+  overlay.includes('بلا أي سقف: {citizensCountAr(housingView.withoutAnyRoof)}'));
 
 let t = createFreshGameState(21);
 for (let i = 0; i < 60; i++) t = gameReducer(t, { type: 'TICK' } as never);

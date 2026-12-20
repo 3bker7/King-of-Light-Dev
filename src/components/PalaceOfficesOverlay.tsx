@@ -1,3 +1,4 @@
+import { citizensCountAr, requestsCountAr } from '../game/countNounAr';
 import {
   Backpack,
   BookOpen,
@@ -990,10 +991,10 @@ export function PalaceOfficesOverlay({
             <>
               {/* V3.437 Instinct: queue count first, even when zero. */}
               <div className="p-2.5 rounded-xl bg-[#14524A] text-[#FBF3DF] text-xs font-extrabold">
-                <span className="block">قائمة انتظار الإسكان: {housingQueue.length} طلب</span>
-                <span className="block">بلا بيت دائم: {housingView.homeless} مواطن</span>
-                <span className="block">في فندق: {housingView.hotelResidents} مواطن</span>
-                <span className="block">بلا أي سقف: {housingView.withoutAnyRoof} مواطن</span>
+                <span className="block">قائمة انتظار الإسكان: {requestsCountAr(housingQueue.length)}</span>
+                <span className="block">بلا بيت دائم: {citizensCountAr(housingView.homeless)}</span>
+                <span className="block">في فندق: {citizensCountAr(housingView.hotelResidents)}</span>
+                <span className="block">بلا أي سقف: {citizensCountAr(housingView.withoutAnyRoof)}</span>
                 {housingQueue.length === 0 && (
                   <span className="block">لا طلبات سكن معلّقة حاليًا.</span>
                 )}
@@ -1043,7 +1044,7 @@ export function PalaceOfficesOverlay({
                     قائمة انتظار الإسكان
                   </span>
                   <span className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-                    {housingQueue.length} طلب
+                    {requestsCountAr(housingQueue.length)}
                   </span>
                 </div>
                 <p className="text-xs font-bold text-[#6F5C43]">

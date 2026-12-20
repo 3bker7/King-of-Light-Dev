@@ -1,6 +1,6 @@
 {
- "version": "V3.1714",
- "digest": "73ecc10fbc434654ac574438c2f14cad5396ce5bef5b3ef4bf06e21cbba36568",
+ "version": "V3.1715",
+ "digest": "40d3a2b4c0fa925e6d45f35efc92dbe54db08d4ff16e0cc3e89b71db6e159fd2",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "dff09cff8aa154b18b15da4935e71139ebff6b821fb03c82a58f1b0ceee4a644"
+   "sha256": "f5965aae35e63cb92238accbeb58c45cdff4e02c8058fc3cc85b4f8923a300b9"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "58367401b76e7e297c331a0d4b3a0708fba7fcbde4e77a0301201f7629472958"
+   "sha256": "0063c75490713749be271d582dd2a4c660c050aa5edab9e2ece8588e5d767406"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/housingOffice.ts",
-   "sha256": "2bacd11295ba57463ae8b667768a4221b72fff7a676d8241716b7313bd06397f"
+   "sha256": "130d35375a62bf6782999e679c151263f459760b3e5cdbe719ff40e1b1dcb654"
   },
   {
    "path": "src/game/hudDetails.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d6d2f402052fb001ba6ae7efc8d8237a6da8ba6214fcd1b40eeb09b1124bb276"
+   "sha256": "b023c595d7231f6dd7d3b05db9031838eb9366610b74ee03bacf3b4e7575e377"
   },
   {
    "path": "src/game/visas.ts",

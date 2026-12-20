@@ -19,10 +19,10 @@ check(words(joined) >= 12, 'joined housing queue line reached 12 words', `${word
 check(!src.includes('طلب — بلا بيت دائم:'), 'long joined housing queue line gone');
 
 for (const line of [
-  'قائمة انتظار الإسكان: {housingQueue.length} طلب',
-  'بلا بيت دائم: {housingView.homeless} مواطن',
-  'في فندق: {housingView.hotelResidents} مواطن',
-  'بلا أي سقف: {housingView.withoutAnyRoof} مواطن',
+  'قائمة انتظار الإسكان: {requestsCountAr(housingQueue.length)}',
+  'بلا بيت دائم: {citizensCountAr(housingView.homeless)}',
+  'في فندق: {citizensCountAr(housingView.hotelResidents)}',
+  'بلا أي سقف: {citizensCountAr(housingView.withoutAnyRoof)}',
   'لا طلبات سكن معلّقة حاليًا.',
 ]) {
   check(words(line.replace(/\{[^}]+\}/g, '0')) < 12, `short: ${line}`);

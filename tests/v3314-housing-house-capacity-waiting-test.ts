@@ -128,7 +128,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && text.includes('مش محسوبين ساكنين'),
     'stale home record named and not counted housed');
   ok(view.degradedHouseUnits === 2
-    && text.includes('بيت متوقف صيانة، مش بيستقبل سكان جداد')
+    && text.includes('2 بيتان متوقفان صيانة، مش بيستقبل سكان جداد')
     && text.includes('مش بتتطرد عشان طفل'),
     'degraded houses and birth over-capacity limits declared');
 }
@@ -161,7 +161,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.waitingPeople === 4 && view.longestWaitMonths === 8,
     'long-wait tier first, waiting people and longest wait derived');
   ok(view.homeless === 4 && view.queue.length === 2
-    && text.includes('بلا بيت دائم 4 مواطن، منهم 0 مواطن في فندق') && text.includes('4 مواطن بلا أي سقف، مش عدد الطلبات')
+    && text.includes('بلا بيت دائم 4 مواطنين، منهم 0 مواطن في فندق') && text.includes('4 مواطنين بلا أي سقف، مش عدد الطلبات')
     && text.includes('الزوجين لهم طلب واحد'),
     'homeless count distinguished from queue requests');
   ok(view.queue[0].waitingReasonAr.includes('مفيش مكان فاضي يكفي الأسرة كلها')

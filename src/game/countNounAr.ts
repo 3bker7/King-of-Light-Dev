@@ -413,3 +413,37 @@ export const OTHER_EVENT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 أحداث أخرى» / «11 حدثًا آخر» — remaining-event count. */
 export const otherEventsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, OTHER_EVENT_COUNT_FORMS_AR)}`;
+
+export const HOUSE_WORKING_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'بيت شغال', two: 'بيتان شغالان',
+  few: 'بيوت شغالة', many: 'بيتًا شغالًا',
+};
+
+/** «4 بيوت شغالة» / «11 بيتًا شغالًا» — working-house count. */
+export const workingHousesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, HOUSE_WORKING_COUNT_FORMS_AR)}`;
+
+export const HOUSE_STOPPED_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'بيت متوقف', two: 'بيتان متوقفان',
+  few: 'بيوت متوقفة', many: 'بيتًا متوقفًا',
+};
+
+/** «3 بيوت متوقفة» / «11 بيتًا متوقفًا» — stopped-house count. */
+export const stoppedHousesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, HOUSE_STOPPED_COUNT_FORMS_AR)}`;
+
+export const PLACE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مكان', two: 'مكانان', few: 'أماكن', many: 'مكانًا',
+};
+
+/** «10 أماكن» / «11 مكانًا» — free-place count. */
+export const placesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PLACE_COUNT_FORMS_AR)}`;
+
+export const RECORD_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قيد', two: 'قيدان', few: 'قيود', many: 'قيدًا',
+};
+
+/** «3 قيود» / «11 قيدًا» — stale-record count. */
+export const recordsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, RECORD_COUNT_FORMS_AR)}`;
