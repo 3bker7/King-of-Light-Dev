@@ -1987,7 +1987,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       }
 
       // People's Bank netWorth warning fax
-      const dataAr = `ثروة بنك الشعب: ${bankNetWorth} ذهب · خزينة المملكة: ${state.gold} ذهب`;
+      const dataAr = `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} · وخزينتك ${state.gold} ذهب`;
       // V3.737: the warning fax fires above 3x (bank.ts); it
       // resolves at the same 3x — resolving only at 2x kept it
       // presented as a current «تجاوزت 3 أضعاف» warning at 2.30x
@@ -2719,8 +2719,8 @@ export function computeAdvisorBriefing(
       severity: 'medium',
       textAr:
         bankNetWorth > 4 * input.gold
-          ? `بنك الشعب صار أغنى من خزينتك بأضعاف: ${bankNetWorth} ذهب`
-          : `ثروة بنك الشعب ${bankNetWorth} تتضخم مقابل خزينتك`,
+          ? `بنك الشعب صار أغنى من خزينتك بأضعاف: ${formatGoldAmountAr(bankNetWorth)}`
+          : `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} تتضخم مقابل خزينتك`,
       action: { type: 'open_bank' },
     });
   }
@@ -4220,7 +4220,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (bankNetWorth > 2 * input.gold) {
     guidance.push({
       severity: 'medium',
-      textAr: `ثروة بنك الشعب ${bankNetWorth} تتضخم مقابل خزنتك — راجع بنك الشعب`,
+      textAr: `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} تتضخم مقابل خزنتك`,
       action: { type: 'open_bank' },
     });
   }

@@ -5709,3 +5709,16 @@ identical on V3.1490 base); build green boot stamp V3.1491;
 manifest 426 files digest 5e552b3a, candidate rules 8d6a81fc
 excluded. No frozen-economy number changed. No Firebase/public.
 AUD 0/24.
+
+V3.1492 bank net-worth silver denomination: People's Bank net
+worth printed as bare decimal gold («ثروة بنك الشعب 11.25») on
+the advisor monthly/daily lines, the bank-warning fax and its
+advice data, because net worth includes the bank silver purse
+and portfolio silver/100. All faces now name gold and silver
+(«11 ذهب و25 فضة»); daily line and fax shortened to stay under
+12 words; no logic/number change. Guard v31492 10 defect FAIL
+before (plus version/list), green after incl. 60 ticks;
+v31491/honest-text/advisor-daily green (11/11 files); build
+green boot stamp V3.1492; manifest 426 files, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

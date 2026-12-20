@@ -885,7 +885,7 @@ export function processBankMonth(
         id: `fax-bankwarn-${input.totalMonths}`,
         month: input.totalMonths,
         office: 'bank',
-        textAr: `تحذير: ثروة بنك الشعب (${netWorth}) تجاوزت 3 أضعاف خزنتك\n— بنك الشعب يتفوّق عليك`,
+        textAr: `ثروة بنك الشعب (${formatGoldAmountAr(netWorth)}) تجاوزت 3 أضعاف خزنتك\n— بنك الشعب يتفوّق عليك`,
         status: 'unread',
       });
       lastBankNetWorthWarnMonth = input.totalMonths;
