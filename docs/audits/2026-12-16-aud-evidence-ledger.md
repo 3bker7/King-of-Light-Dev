@@ -6542,3 +6542,13 @@ v31558 6 defect FAIL before (plus version/list), green after incl.
 build green boot stamp V3.1558; manifest 426 files digest
 5ad7a1fe, candidate rules 8d6a81fc excluded. No frozen-economy
 number changed. No Firebase/public. AUD 0/24.
+
+V3.1559 warehouse-money silver name: warehouse/shop frozen sale
+price and trip-cost totals are silver amounts routinely past one
+gold, but named the raw silver count — 250 silver hid its gold
+part. Both now name gold and silver through formatSilverAr.
+Guard v31559 4 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31558/honest-text/advisor-daily green
+(11/11 files); build green boot stamp V3.1559; manifest 426
+files digest 8820c408, candidate rules 8d6a81fc excluded. No
+frozen-economy number changed. No Firebase/public. AUD 0/24.
