@@ -115,7 +115,7 @@ export function measureDecreeActuals(
       return {
         ...d,
         actualValue,
-        actualAr: `الفعلي: ${signPrefix}${formatGoldAmountAr(Math.abs(actualValue))}، ومزاج الشعب ${observedSatisfaction}`,
+        actualAr: `الفعلي: ${signPrefix}${formatGoldAmountAr(Math.abs(actualValue))}، ومزاج الشعب ${observedSatisfaction} من 100`,
       };
     }
 

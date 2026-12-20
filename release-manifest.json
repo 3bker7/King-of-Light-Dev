@@ -1,6 +1,6 @@
 {
- "version": "V3.1651",
- "digest": "d141eb2769f8998496b111feee63688d78c87a18f1a36b38515300b5cd0164da",
+ "version": "V3.1652",
+ "digest": "68d2687c54d91ea0500fb7fe463b7a5bf4ddd0813144930e1bc7b89e261c6aea",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "83ec986a44621d9fc76140671160929bf3dfe550d27d2a139f9a0248eefef06e"
+   "sha256": "6ffde5f46c49784a113574775cfdde376445401f39c106037b5959fafc22e53b"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -860,7 +860,7 @@
   },
   {
    "path": "src/game/decrees.ts",
-   "sha256": "e3e35da3ec2ecb24f85bbc46680f3811fc517d9dafa0cf41724b02639fb52d94"
+   "sha256": "7a397362b874edc975c21dcc9966d3479f3513a338efb1bdcd656fbbc5d0d6ce"
   },
   {
    "path": "src/game/defection.ts",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "2204d31601eb5d3dce06a0cf1f40be19e8b91350caef73f1941e0ea41b13cbe7"
+   "sha256": "a3ffcad1436229d39661501371332c584df5bb21394da74b02a40f9db6ebc76d"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -988,7 +988,7 @@
   },
   {
    "path": "src/game/integrationAudit.ts",
-   "sha256": "952cebcd903c939af445a44234e8f2b38ff59c27b43331585ac298185f48ef4d"
+   "sha256": "afd431ba018bf748b49de16c40aa7fef59a2bac332eb5f6ad38494078e725fd2"
   },
   {
    "path": "src/game/inventoryAuthority.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e45ec4ba247969d6998a024125f80d437455a7203d3ef47c18389faeb9d7522c"
+   "sha256": "8c48b093062d60538d39eed432a095f4bff497050d83d0895955ae166be7df54"
   },
   {
    "path": "src/game/visas.ts",

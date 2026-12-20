@@ -1274,7 +1274,7 @@ export function AdvisorOverlay({
                             : 'text-[#4F3F2B]'
                       }`}
                     >
-                      {taxMoodDelta > 0 ? `+${taxMoodDelta}` : taxMoodDelta}
+                      {taxMoodDelta > 0 ? `+${taxMoodDelta} نقطة` : `${taxMoodDelta} نقطة`}
                     </span>
                   </div>
                 </div>

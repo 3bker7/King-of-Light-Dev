@@ -7814,3 +7814,19 @@ simulation sound (95,761 ticks, gold 1573, population 16).
 Build green boot stamp V3.1651; manifest 426 files digest
 d141eb27, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+## V3.1652 tax mood points named (2026-12-20)
+Tax-policy mood amounts bare beside named twins: hudDetails
+names the same tax mood delta in «نقطة», while the decree
+projection («والمزاج -5»), advisor «أثر المزاج» tile, and
+observatory decision chain («أثر مزاج -5») left it bare; decree
+actual («مزاج الشعب 63») and chain reputation («سمعة 63») left
+the 0..100 scale unnamed. All now name «نقطة»/«من 100», decree
+mood on its own rendered line so every line stays under 12
+words. Display only, no frozen-economy number changed. Guard
+v31652 7 defect FAIL before (plus version/list), green after
+incl. 60 ticks; v31651, honest-text, advisor-daily,
+v395-integration, v3975 green (13/13 files). One-minute
+simulation sound (92,673 ticks, gold 1573, population 16).
+Build green boot stamp V3.1652; manifest 426 files, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

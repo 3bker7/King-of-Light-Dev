@@ -6946,10 +6946,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // same as the Inspector preview (V3.959).
       const projectedAr =
         nextPolicy.mode === 'take'
-          ? `وارد متوقع +${projectedImpact} ذهب/شهر قبل التهرب، المحصّل بس يوصل، والمزاج ${moodDelta}`
+          ? `وارد متوقع +${projectedImpact} ذهب/شهر قبل التهرب، المحصّل بس يوصل\nوالمزاج ${moodDelta} نقطة`
           : nextPolicy.mode === 'grant'
-            ? `كلفة متوقعة ${projectedImpact} ذهب/شهر قبل التناقص وسقف الخزنة، والمزاج +${moodDelta}`
-            : 'أثر الخزنة 0 ذهب/شهر، وأثر المزاج 0';
+            ? `كلفة متوقعة ${projectedImpact} ذهب/شهر قبل التناقص وسقف الخزنة\nوالمزاج +${moodDelta} نقطة`
+            : 'أثر الخزنة 0 ذهب/شهر، وأثر المزاج 0 نقطة';
 
       const nextDecrees = logDecree(state.decrees, {
         month: state.totalMonths,

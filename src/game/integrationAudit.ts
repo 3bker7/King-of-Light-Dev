@@ -195,7 +195,7 @@ export function policyChain(state: MeasurementState): PolicyChain {
     taxMoodDelta,
     defectionRiskHouseholds: m.defectionRiskHouseholds,
     households: m.households,
-    lineAr: `سلسلة القرار: ${decisionAr}\nومتأخرات مجمعة ${formatSilverAr(m.arrearsSilver)} ← أثر مزاج ${taxMoodDelta}\n← سمعة ${Math.round(state.reputation)} تتحرك بالرضا ورأي الناس\nلا بالمستويات ← أسر في خطر انشقاق\n${m.defectionRiskHouseholds} من ${m.households}.`,
+    lineAr: `سلسلة القرار: ${decisionAr}\nومتأخرات مجمعة ${formatSilverAr(m.arrearsSilver)} ← أثر مزاج ${taxMoodDelta} نقطة\n← سمعة ${Math.round(state.reputation)} من 100 تتحرك بالرضا ورأي الناس\nلا بالمستويات ← أسر في خطر انشقاق\n${m.defectionRiskHouseholds} من ${m.households}.`,
   };
 }
 
