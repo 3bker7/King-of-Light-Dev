@@ -712,6 +712,7 @@ export const CURATED = [
   'tests/v31569-private-payroll-silver-name-test.ts',
   'tests/v31570-goal-grant-silver-name-test.ts',
   'tests/v31571-newsletter-largest-sale-silver-name-test.ts',
+  'tests/v31572-tool-service-silver-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

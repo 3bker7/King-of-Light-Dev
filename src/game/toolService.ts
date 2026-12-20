@@ -42,6 +42,7 @@
 import { PROFESSION_TOOL_SLOTS, slotTheme } from './chains';
 import { transferSilverExact } from './goldLedger';
 import { addToPrivateBooks } from './privateBooks';
+import { formatSilverAr } from './silver';
 import { derivedRepairFee, wholesalePrice } from './pricing';
 import { makeSlotKey } from './production';
 import { computeEmploymentCounts } from './workerCounts';
@@ -322,7 +323,8 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
       ledgerItems.push({
         kind: 'materials',
         amount: (privateCollected - privateProviderPaid) / 100,
-        labelAr: `صيانة عدد أماكن العمل: جُمع ${collected} فضة (خاص\n${privateCollected} + تاج ${crownCollected}) ووصل الحرفيين الخواص\n${privateProviderPaid}`,
+        // V3.1572: name gold and silver, not raw/bare silver counts.
+        labelAr: `صيانة عدد أماكن العمل: جُمع ${formatSilverAr(collected)}\nخاص ${formatSilverAr(privateCollected)} + تاج ${formatSilverAr(crownCollected)}\nووصل الحرفيين الخواص ${formatSilverAr(privateProviderPaid)}`,
       });
     }
   }
@@ -384,7 +386,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
       ledgerItems.push({
         kind: 'materials',
         amount: consumablePaid / 100,
-        labelAr: `مواد مستهلكة لعدّة العمل اشتراها الملاك (${consumablePaid} فضة)`,
+        labelAr: `مواد مستهلكة لعدّة العمل اشتراها الملاك (${formatSilverAr(consumablePaid)})`,
       });
     } else {
       // The transfer failed after the stock was drawn (unreachable by

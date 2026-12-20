@@ -6698,3 +6698,15 @@ v31570/honest-text/advisor-daily/v3859/v31001 green (13/13
 files); build green boot stamp V3.1571; manifest 426 files
 digest 64959181, candidate rules 8d6a81fc excluded. No
 frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1572 tool-service silver name: monthly tool-service ledger
+labels named raw silver counts and bare numbers («جُمع 300 فضة»,
+private/crown/provider shares as bare 150/150/300, consumables
+«480 فضة»), hiding the gold part although real repair fees and
+consumable purchases pass one gold. Labels now name gold and
+silver through formatSilverAr; under-gold naming unchanged.
+Guard v31572 7 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31571/honest-text/advisor-daily green;
+build green boot stamp V3.1572; manifest 426 files digest
+6ca0963a, candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
