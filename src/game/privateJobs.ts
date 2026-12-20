@@ -171,7 +171,7 @@ export function syncPrivateAds(input: {
       const stopped = stoppedPrivateWorkplaces.get(ad.cubeId);
       const debtSilver =
         Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 +
-        Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0)));
+        Math.min(99.5, Math.max(0, Math.round((ad.unpaidWageSilver ?? 0) * 2) / 2));
       if (
         stopped &&
         stopped.ownerId === ad.ownerId &&
@@ -465,7 +465,7 @@ export function runPrivatePayroll(input: {
   // purse deduction, no mint. If the creditor is gone, the claim
   // ends with him (same rule as closure).
   for (const ad of nextAds) {
-    const debtSilver = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0)));
+    const debtSilver = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99.5, Math.max(0, Math.round((ad.unpaidWageSilver ?? 0) * 2) / 2));
     const debt = debtSilver / 100;
     if (debt <= 0) continue;
     const owner = citizenById.get(ad.ownerId);
@@ -493,7 +493,10 @@ export function runPrivatePayroll(input: {
     // the filled seat's current-wage reserve, oldest claim first;
     // the remainder stays recorded on the ad. Exact purse
     // deduction, no mint, current wage still protected.
-    const payableSilver = Math.min(debtSilver, Math.floor(ownerPurseSilver) - currentWageSilver);
+    // V3.1551: the owner's purse settles in half-silver steps —
+    // flooring it withheld a half silver he truly held from the
+    // creditor while the debt stood.
+    const payableSilver = Math.min(debtSilver, ownerPurseSilver - currentWageSilver);
     const payable = payableSilver / 100;
     if (payableSilver <= 0) continue;
     const afterDebt = purseAdd(
@@ -546,7 +549,7 @@ export function runPrivatePayroll(input: {
     const wage = Math.max(0, Math.floor(ad.wage));
     const dueSilver = input.cadence === 'daily' ? dailyWageSilver(wage, input.dayOfMonth ?? 1) : wage * 100;
     const ownerPurseSilver = purseValueSilver({ gold: owner.wealth, silver: owner.wageSilver ?? 0 });
-    const paidDueSilver = input.cadence === 'daily' ? Math.min(Math.floor(ownerPurseSilver), dueSilver) : dueSilver;
+    const paidDueSilver = input.cadence === 'daily' ? Math.min(ownerPurseSilver, dueSilver) : dueSilver;
     if (ownerPurseSilver >= dueSilver || (input.cadence === 'daily' && paidDueSilver > 0)) {
       const afterWage = purseAdd({ gold: owner.wealth, silver: owner.wageSilver ?? 0 }, -paidDueSilver);
       owner.wealth = afterWage.gold; owner.wageSilver = afterWage.silver;
@@ -579,9 +582,9 @@ export function runPrivatePayroll(input: {
       grantsPaidSilver += bonusSilver;
       privateWagesPaid += paidDueSilver / 100;
       wagesByCube[ad.cubeId] = (wagesByCube[ad.cubeId] ?? 0) + paidDueSilver / 100;
-      if (paidDueSilver < dueSilver) { const d = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0))) + (dueSilver - paidDueSilver); ad.unpaidWage = Math.floor(d / 100); ad.unpaidWageSilver = d % 100; ad.unpaidWorkerId = worker.id; }
+      if (paidDueSilver < dueSilver) { const d = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99.5, Math.max(0, Math.round((ad.unpaidWageSilver ?? 0) * 2) / 2)) + (dueSilver - paidDueSilver); ad.unpaidWage = Math.floor(d / 100); ad.unpaidWageSilver = d % 100; ad.unpaidWorkerId = worker.id; }
     } else {
-      const debtSilver = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0))) + dueSilver;
+      const debtSilver = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99.5, Math.max(0, Math.round((ad.unpaidWageSilver ?? 0) * 2) / 2)) + dueSilver;
       ad.unpaidWage = Math.floor(debtSilver / 100); ad.unpaidWageSilver = debtSilver % 100;
       ad.unpaidWorkerId = worker.id;
       if (input.cadence !== 'daily' || debtSilver >= wage * 100) { ad.filledBy = null; releasedWorkers += 1; worker.jobCubeId = null; worker.jobSlot = null; worker.jobThemeId = null; worker.employerId = null; worker.jobSinceMonth = null; if (ageYears(worker, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS) { worker.cvFiled = true; worker.cvFiledMonth = currentMonth; } }

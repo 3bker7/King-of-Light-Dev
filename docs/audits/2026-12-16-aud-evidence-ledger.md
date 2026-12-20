@@ -6437,3 +6437,18 @@ incl. 60 ticks; v31549/honest-text/advisor-daily green (11/11
 files); build green boot stamp V3.1550; manifest 426 files,
 candidate rules 8d6a81fc excluded. No frozen-economy number
 changed. No Firebase/public. AUD 0/24.
+
+V3.1551 private wage half silver: an owner's purse settles in
+half-silver steps to 99.5, but private wage payment floored his
+purse to whole silver — a half silver he truly held never paid
+the worker or the recorded wage debt, and the creditor stayed
+short while the money sat there. Payment now uses the exact
+purse, the half-silver remainder records and settles, and debt
+readers (private jobs, payroll card, absence report) keep the
+half, forged clipped at 99.5; whole-silver payment unchanged.
+Guard v31551 9 defect FAIL before (plus version/list), green
+after incl. 60 ticks; v31550/v3190/v3205/honest-text/
+advisor-daily green (13/13 files); build green boot stamp
+V3.1551; manifest 426 files digest 65efb30a, candidate rules
+8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

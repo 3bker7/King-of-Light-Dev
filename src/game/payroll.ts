@@ -445,7 +445,7 @@ export function citizenWageAmbitionView(
     if (a.unpaidWorkerId === citizen.id) {
       arrearsSilver +=
         Math.max(0, Math.floor(a.unpaidWage ?? 0)) * 100 +
-        Math.min(99, Math.max(0, Math.floor(a.unpaidWageSilver ?? 0)));
+        Math.min(99.5, Math.max(0, Math.round((a.unpaidWageSilver ?? 0) * 2) / 2));
     }
   }
   const arrearsGold = arrearsSilver / 100;

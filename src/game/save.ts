@@ -1574,7 +1574,7 @@ export function simulateOfflineProgress(
   const privateArrearsSilverOf = (ads: typeof nextPrivateAds) =>
     ads.reduce((a, ad) =>
       a + Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 +
-      Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0))), 0);
+      Math.min(99.5, Math.max(0, Math.round((ad.unpaidWageSilver ?? 0) * 2) / 2)), 0);
   const startPrivateArrearsSilver = privateArrearsSilverOf(nextPrivateAds);
   const startReputation = nextReputation;
   let nextLivePressure: Partial<Record<TradedResourceKey, number>> = {};
