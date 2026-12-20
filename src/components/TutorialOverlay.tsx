@@ -76,6 +76,12 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
   const timer = useRef<number | null>(null);
+  // V3.1433: every exit resets waiting/confirm first — a step
+  // left while waiting must not let the next step auto-claim
+  // its gift with no press (reward by press only).
+  const close = () => {
+    setWaiting(false); setConfirmSkipAll(false); onClose();
+  };
 
   // Glow ring follows the explained place (aria-label substring).
   useEffect(() => {
@@ -108,13 +114,13 @@ export function TutorialOverlay({ active, onClaim, onClose,
   useEffect(() => {
     if (!active || !hasPractice || !builtNow || !waiting) return;
     softChime(muted); onClaim(step.id);
-    if (replay) { onClose(); return; }
-    if (jitStepId) { markSeen(step.id); onClose(); return; }
+    if (replay) { close(); return; }
+    if (jitStepId) { markSeen(step.id); close(); return; }
     const adv = tutorialAdvance(index);
     saveTutorialProgress({ index: adv.next, skipped: false,
       seen: loadTutorialProgress()?.seen ?? [] });
     setWaiting(false);
-    if (adv.pause || adv.next >= TUTORIAL_MAIN_STEPS.length) onClose();
+    if (adv.pause || adv.next >= TUTORIAL_MAIN_STEPS.length) close();
     else setIndex(adv.next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, builtNow, waiting, practiceFlags]);
@@ -130,7 +136,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     setWaiting(false);
     saveTutorialProgress({ index: next, skipped,
       seen: loadTutorialProgress()?.seen ?? [] });
-    if (pause || next >= TUTORIAL_MAIN_STEPS.length) { onClose(); return; }
+    if (pause || next >= TUTORIAL_MAIN_STEPS.length) { close(); return; }
     setIndex(next);
   };
   const understood = () => {
@@ -140,14 +146,14 @@ export function TutorialOverlay({ active, onClaim, onClose,
       setWaiting(true); return;
     }
     softChime(muted); onClaim(step.id);
-    if (replay) { onClose(); return; }
-    if (jitStepId) { markSeen(step.id); onClose(); return; }
+    if (replay) { close(); return; }
+    if (jitStepId) { markSeen(step.id); close(); return; }
     const adv = tutorialAdvance(index);
     go(adv.next, false, adv.pause);
   };
   const skipChapter = () => {
-    if (replay) { onClose(); return; }
-    if (jitStepId) { markSeen(step.id); onClose(); return; }
+    if (replay) { close(); return; }
+    if (jitStepId) { markSeen(step.id); close(); return; }
     const skip = tutorialSkipChapter(index);
     go(skip.next, true, skip.pause);
   };

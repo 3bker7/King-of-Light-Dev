@@ -4924,3 +4924,15 @@ Guard v31432 6 defect FAIL before (plus version/list),
 advisor-daily green (13/13 files); build green boot stamp
 V3.1432; manifest 426 files, candidate rules 8d6a81fc excluded.
 No frozen-economy number changed. No Firebase/public. AUD 0/24.
+
+V3.1433 tutorial waiting reset: a just-in-time step left
+while waiting for real practice kept waiting=true alive, so
+the next step opened shrunk and could auto-claim its gold
+gift with no press. Every overlay exit now resets waiting
+and the skip-all confirm before closing; reward stays by
+press only. Guard v31433 5 defect FAIL before (plus
+version/list), 14/14 after incl. 60 ticks; v31432/v31431/
+v31430/v31429/honest-text/advisor-daily green (14/14 files);
+build green boot stamp V3.1433; manifest 426 files,
+candidate rules 8d6a81fc excluded. No frozen-economy
+number changed. No Firebase/public. AUD 0/24.
