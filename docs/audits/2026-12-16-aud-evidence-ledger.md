@@ -4138,3 +4138,17 @@ standing house stays quiet. Guard v31371 12 defect FAIL before
 build green boot stamp V3.1371; manifest 424 files digest
 f86a5288, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1372 advisor monthly stopped workplace: the advisor first
+step (V3.1303), population panel (V3.1364) and satisfaction
+reason (V3.1366) open a maintenance-stopped workplace first,
+but the monthly summary's unemployment line still said «ابنِ
+مشاريع» with no action beside one. It now names it — «مكان
+عمل واقف صيانة، ادفعها» — and focuses it, in either slot; no
+workplace keeps the build-projects line, a standing workplace
+stays quiet. Guard v31372 6 defect FAIL before (plus
+version/list), 14/14 after incl. 60 ticks; honest-text,
+advisor-daily, v31364, v31366 and v31371 green; build green
+boot stamp V3.1372; manifest 424 files digest 0a3a3b27,
+candidate rules 8d6a81fc excluded. No economy/Firebase/public.
+AUD 0/24.

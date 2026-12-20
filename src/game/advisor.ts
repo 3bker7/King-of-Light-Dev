@@ -2534,13 +2534,20 @@ export function computeAdvisorBriefing(
       const unemployedShare = dist.unemployed / totalCitizens;
       const wealthyShare = (dist.rich + dist.investor) / totalCitizens;
       if (unemployedShare >= 0.34) {
+        // V3.1372: a maintenance-stopped workplace is opened, not
+        // replaced (first-step law V3.1303) — name it and focus it
+        // instead of advising new projects beside one.
+        const stoppedWorkplace = advisorStoppedWorkplaceCubeId(input.cubes);
         lines.push({
           severity: 'high',
-          textAr:
-            unemployedShare >= 0.5
+          textAr: stoppedWorkplace !== null
+            ? `بلا عمل ${dist.unemployed} من ${totalCitizens} — مكان عمل واقف صيانة، ادفعها.`
+            : unemployedShare >= 0.5
               ? `بلا عمل ${dist.unemployed} من ${totalCitizens} — ابنِ مشاريع.`
               : `البطالة تضرب المملكة: ${dist.unemployed} من ${totalCitizens} بلا عمل ولا مشروع`,
-          action: { type: 'none' },
+          action: stoppedWorkplace !== null
+            ? { type: 'focus_cube', cubeId: stoppedWorkplace }
+            : { type: 'none' },
         });
       } else if ((stats.theftsCaught ?? 0) > 0) {
         lines.push({
