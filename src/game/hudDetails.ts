@@ -1114,13 +1114,30 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   // sick advice names it stopped (repair) instead of presenting
   // it as a treating clinic; a standing clinic keeps the
   // treatment advice and route.
+  // V3.1361: a doctorless clinic treats nobody either (V3.1251
+  // staff-truth) — only a clinic with its doctor seated keeps
+  // the treatment advice; a standing doctorless one is named
+  // doctorless, ahead of a maintenance-stopped one.
   const clinicCubes = state.cubes.filter(
     (c) =>
       c.owner === 'player' &&
       (c.themeId === 'clinic' || c.secondThemeId === 'clinic')
   );
-  const standingClinic = clinicCubes.find((c) => !c.degraded);
-  const stoppedClinic = standingClinic ? undefined : clinicCubes[0];
+  const clinicStaffing = computeStaffing(
+    state.cubes, state.population, citizens
+  );
+  const treatingClinic = clinicCubes.find((c) =>
+    !c.degraded &&
+    ((c.themeId === 'clinic' &&
+      clinicStaffing.staffedSlots.has(makeSlotKey(c.id, 0))) ||
+      (c.secondThemeId === 'clinic' &&
+        clinicStaffing.staffedSlots.has(makeSlotKey(c.id, 1)))));
+  const doctorlessClinic = treatingClinic
+    ? undefined
+    : clinicCubes.find((c) => !c.degraded);
+  const stoppedClinic = treatingClinic || doctorlessClinic
+    ? undefined
+    : clinicCubes[0];
 
   const stats: PopulationStat[] = [
     { id: 'total', labelAr: 'كل السكان', value: citizens.length },
@@ -1154,8 +1171,8 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       id: 'sick',
       labelAr: 'المرضى',
       value: sick,
-      adviceAr: sick > 0 ? (standingClinic ? 'افتح العيادة الموجودة وتابع العلاج.' : stoppedClinic ? 'العيادة واقفة صيانة — ادفع صيانتها عشان تعالج.' : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
-      fix: sick > 0 ? (standingClinic ? { kind: 'cube', cubeId: standingClinic.id } : stoppedClinic ? { kind: 'cube', cubeId: stoppedClinic.id } : { kind: 'build', themeId: 'clinic' }) : undefined,
+      adviceAr: sick > 0 ? (treatingClinic ? 'افتح العيادة الموجودة وتابع العلاج.' : doctorlessClinic ? 'العيادة بلا طبيب — شغّل طبيبًا عشان تعالج.' : stoppedClinic ? 'العيادة واقفة صيانة — ادفع صيانتها عشان تعالج.' : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
+      fix: sick > 0 ? (treatingClinic ? { kind: 'cube', cubeId: treatingClinic.id } : doctorlessClinic ? { kind: 'cube', cubeId: doctorlessClinic.id } : stoppedClinic ? { kind: 'cube', cubeId: stoppedClinic.id } : { kind: 'build', themeId: 'clinic' }) : undefined,
     },
   ];
 

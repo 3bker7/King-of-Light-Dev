@@ -3970,3 +3970,22 @@ version-pin failures pre-existing verbatim on the untouched
 head; build green boot stamp V3.1360; manifest 424 files
 digest 2cc2f50a, candidate rules 8d6a81fc excluded. No
 economy/Firebase/public. AUD 0/24.
+
+V3.1361 sick advice clinic staffed: the population
+dashboard's sick advice read a merely standing clinic as a
+treating clinic — a doctorless clinic still said «افتح
+العيادة الموجودة وتابع العلاج» although no treatment or
+healing happens without a real staffed clinic (V3.1251
+staff-truth). Only a clinic with its doctor seated (either
+slot, computeStaffing) keeps the treatment advice; a
+standing doctorless clinic is named «العيادة بلا طبيب —
+شغّل طبيبًا عشان تعالج» and routed to, ahead of a
+maintenance-stopped one. Guard v31361 3 defect FAIL before
+(doctorless clinic presented as treating, both slots),
+15/15 after incl. 60 ticks; honest-text 36/36,
+advisor-daily 83/83, v31360 green; v3591 fixture given a
+real doctor, its version-pin failure pre-existing verbatim
+on the untouched head (v3198/v3517 likewise); build green
+boot stamp V3.1361; manifest 424 files digest bd9c9e06,
+candidate rules 8d6a81fc excluded. No economy/Firebase/
+public. AUD 0/24.

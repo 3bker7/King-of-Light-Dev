@@ -15,8 +15,12 @@ const citizen = (over: Record<string, unknown>) => ({
   jobThemeId: null, employerId: null, homeCubeId: 7, householdId: 1,
   spouseId: null, illness: { kind: 'fever' }, ...over,
 });
+// V3.1361: the standing clinic needs its doctor seated
+// (cvFiled) to keep the treatment advice — a doctorless
+// clinic is named doctorless instead.
 const sickStat = (cubes: unknown[]) => populationDashboard({
-  totalMonths: 100, cubes, eternalRecord: [], citizens: [citizen({})],
+  totalMonths: 100, cubes, eternalRecord: [], population: 2,
+  citizens: [citizen({}), citizen({ id: 2, illness: null, cvFiled: true })],
 } as never).stats.find((s) => s.id === 'sick')!;
 
 const stopped = sickStat([
