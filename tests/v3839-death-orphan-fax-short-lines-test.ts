@@ -25,7 +25,7 @@ const noticeLines = notice.split('\n');
 check('death notice title own line', noticeLines[0].includes('7 وفيات هذا الشهر'), notice);
 check('each shown deceased own line',
   names.every((n) => noticeLines.includes(n)), notice);
-check('death remainder own line', noticeLines.includes('+2 آخرون'), notice);
+check('death remainder own line', noticeLines.includes('+2 آخران'), notice);
 check('every death notice line under 12 words',
   noticeLines.every((l) => words(l) < 12), notice);
 
@@ -42,7 +42,7 @@ check('orphan title own line', orphanLines[0].includes('أسرة يتيمة (#4)
 check('each shown orphan own line',
   names.every((n) => orphanLines.includes(n)), orphan);
 check('orphan remainder and facts own lines',
-  orphanLines.includes('+1 آخرون') &&
+  orphanLines.includes('+1 آخر') &&
   orphanLines.some((l) => l.includes('بحاجة لاهتمام الملك')) &&
   orphanLines.some((l) => l.includes('الأطفال باقون في مسكنهم')), orphan);
 check('every orphan fax line under 12 words',
@@ -56,7 +56,7 @@ const oldDeaths = sanitizeOfficeFaxesOnHydrate([{
 check('old joined death fax rebuilt short',
   oldDeaths.split('\n').every((l) => words(l) < 12) &&
   names.every((n) => oldDeaths.split('\n').includes(n)) &&
-  oldDeaths.split('\n').includes('+2 آخرون'), oldDeaths);
+  oldDeaths.split('\n').includes('+2 آخران'), oldDeaths);
 
 const oldOrphan = sanitizeOfficeFaxesOnHydrate([{
   id: 'fax-orphan-9-4', month: 9, office: 'registry', status: 'unread',
@@ -65,7 +65,7 @@ const oldOrphan = sanitizeOfficeFaxesOnHydrate([{
 check('old joined orphan fax rebuilt short',
   oldOrphan.split('\n').every((l) => words(l) < 12) &&
   names.every((n) => oldOrphan.split('\n').includes(n)) &&
-  oldOrphan.split('\n').includes('+1 آخرون'), oldOrphan);
+  oldOrphan.split('\n').includes('+1 آخر'), oldOrphan);
 
 const mortality = read('src/game/mortality.ts');
 check('joined name sentences gone from mortality',

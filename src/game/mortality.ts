@@ -12,6 +12,7 @@ import {
 import { sanitizeWardrobeOnHydrate } from './wardrobe';
 import { sanitizeCitizenOrigin } from './citizenOrigin';
 import { formatSilverAr } from './silver';
+import { deathsCountAr, othersCountAr } from './countNounAr';
 import type {
   Citizen,
   CitizenClassId,
@@ -594,9 +595,9 @@ export function deathsNoticeLinesAr(
   return [
     count === 1
       ? 'وفاة مواطن هذا الشهر:'
-      : `سُجّلت ${count} وفيات هذا الشهر:`,
+      : `سُجّلت ${deathsCountAr(count)} هذا الشهر:`,
     ...shownNames,
-    ...(extra > 0 ? [`+${extra} آخرون`] : []),
+    ...(extra > 0 ? [`+${othersCountAr(extra)}`] : []),
   ];
 }
 
@@ -616,7 +617,7 @@ export function orphanFaxLinesAr(
   return [
     `أسرة يتيمة (#${householdId}):`,
     ...shownNames,
-    ...(extra > 0 ? [`+${extra} آخرون`] : []),
+    ...(extra > 0 ? [`+${othersCountAr(extra)}`] : []),
     'بحاجة لاهتمام الملك.',
     'الأطفال باقون في مسكنهم.',
   ];
@@ -1198,7 +1199,7 @@ export function formatAwayDeathsLinesAr(
   return [
     count === 1 ? 'تُوفي أثناء غيابك:' : `تُوفي أثناء غيابك (${count}):`,
     ...shown,
-    ...(extra > 0 ? [`و${extra} آخرون في السجل`] : []),
+    ...(extra > 0 ? [`و${othersCountAr(extra)} في السجل`] : []),
   ];
 }
 
@@ -1439,7 +1440,7 @@ export function formatAwayEmigrationsLinesAr(
       ? 'غادر المملكة أثناء غيابك:'
       : `غادر المملكة أثناء غيابك (${count}):`,
     ...shown,
-    ...(extra > 0 ? [`و${extra} آخرون في السجل`] : []),
+    ...(extra > 0 ? [`و${othersCountAr(extra)} في السجل`] : []),
   ];
 }
 

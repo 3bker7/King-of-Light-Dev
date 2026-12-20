@@ -28,7 +28,7 @@ check('away deaths: title, each name and extras are separate short lines', () =>
   assert.deepEqual(lines, [
     'تُوفي أثناء غيابك (7):',
     ...names.slice(0, 5),
-    'و2 آخرون في السجل',
+    'و2 آخران في السجل',
   ]);
   assert.ok(lines.every((line) => words(line) < 12));
 });
@@ -46,7 +46,7 @@ check('away emigrations: each name with its reason is its own short line', () =>
   assert.deepEqual(lines, [
     'غادر المملكة أثناء غيابك (7):',
     ...names.slice(0, 5).map((name) => `${name} (غادر لسوء الأحوال)`),
-    'و2 آخرون في السجل',
+    'و2 آخران في السجل',
   ]);
   assert.ok(lines.every((line) => words(line) < 12));
 });

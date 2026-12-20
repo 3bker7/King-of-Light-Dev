@@ -9363,3 +9363,17 @@ sound (93,637 ticks, gold 1329, population 17).
 Build green boot stamp V3.1756; manifest 427 files
 digest 05bbaf77, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1757 mortality notice counted nouns: death/orphan/
+away faces printed a fixed counted noun («سُجّلت 2
+وفيات», «+1 آخرون», «و2 آخرون في السجل»); now
+deaths/others CountAr («2 وفاتان», «+1 آخر»,
+«و2 آخران في السجل»). Guard v31757 fail-before
+(15 defect fails + version/list) then green incl.
+60 ticks; v31756, v3839/v3824 (pins updated, old-save
+inputs kept), honest-text, advisor-daily green
+(14/14). One-minute simulation sound (88,647 ticks,
+gold 1337, population 17). Build green boot stamp
+V3.1757; manifest 427 files digest 25378e9a,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
