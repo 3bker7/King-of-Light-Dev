@@ -8688,3 +8688,18 @@ green (12/12 files). One-minute simulation sound
 boot stamp V3.1706; manifest 427 files digest bddfa5af,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+## V3.1707 chain-store counted-noun form (2026-12-20)
+Chain-store lines printed one fixed counted form for
+every unit count («خبز: 7 وحدة», «خبز في الطريق:
+6 وحدة», «قمح في الطريق: 10 وحدة»); now via
+countedNounAr unitsCountAr («7 وحدات», «6 وحدات»,
+«2 وحدتان», «11 وحدة»). Guard v31707: 6 defect fails
+before (plus version/list), green after incl. 60 ticks;
+v31706, v31673, v3831, honest-text and advisor-daily
+green; v31673/v3831 pins updated, v3986 stale pin
+updated (its 2 failures identical on V3.1706 base).
+One-minute simulation sound (94,244 ticks, gold 1688,
+population 16). Build green boot stamp V3.1707;
+manifest 427 files digest 4080d1fc, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

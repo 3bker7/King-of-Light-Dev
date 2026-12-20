@@ -7,6 +7,7 @@ import {
   POPULATION_REMEDY,
   remedyLabelInText,
 } from './remedies';
+import { unitsCountAr } from './countNounAr';
 import { wholesalePrice } from './pricing';
 import { formatSilverAr } from './silver';
 import { brokerQuote, type InstantTrade } from './liveBourse';
@@ -714,6 +715,7 @@ export interface ProfessionToolSlot {
  * Inspector used to render every stored good plus every inbound good
  * as inline spans in one line. An empty store declares itself.
  * V3.1673: stored/inbound counts name «وحدة», never bare.
+ * V3.1707: counted form follows the number («7 وحدات»).
  */
 export function chainStoreLinesAr(
   labels: ReadonlyArray<{ key: ChainResourceKey; label: string }>,
@@ -722,13 +724,13 @@ export function chainStoreLinesAr(
 ): string[] {
   const lines = labels
     .filter((g) => (store[g.key] ?? 0) > 0)
-    .map((g) => `${g.label}: ${store[g.key]} وحدة`);
+    .map((g) => `${g.label}: ${unitsCountAr(store[g.key] ?? 0)}`);
   if (lines.length === 0) lines.push('المخزن فارغ');
   let anyInbound = false;
   for (const g of labels) {
     if ((inbound[g.key] ?? 0) > 0) {
       anyInbound = true;
-      lines.push(`${g.label} في الطريق: ${inbound[g.key]} وحدة`);
+      lines.push(`${g.label} في الطريق: ${unitsCountAr(inbound[g.key] ?? 0)}`);
     }
   }
   // V3.986: inbound under the store lines must declare beside

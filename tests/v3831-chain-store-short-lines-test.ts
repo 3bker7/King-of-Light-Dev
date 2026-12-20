@@ -33,21 +33,21 @@ const lines = chainStoreLinesAr(
 check('each stored good own line', lines.length === 11, lines.join(' | '));
 check('store lines under 12 words', allShort(lines), lines.join(' | '));
 check('store lines name goods and counts',
-  lines.includes('قمح: 40 وحدة') && lines.includes('وجبات جاهزة: 9 وحدة'),
+  lines.includes('قمح: 40 وحدة') && lines.includes('وجبات جاهزة: 9 وحدات'),
   lines.join(' | '));
 check('inbound goods own lines',
-  lines.includes('قمح في الطريق: 10 وحدة') && lines.includes('دقيق في الطريق: 4 وحدة'),
+  lines.includes('قمح في الطريق: 10 وحدات') && lines.includes('دقيق في الطريق: 4 وحدات'),
   lines.join(' | '));
 
 // 2) Empty store declares itself; inbound still listed.
 const empty = chainStoreLinesAr(labels, {}, { bread: 6 });
 check('empty store declared', empty[0] === 'المخزن فارغ', empty.join(' | '));
 check('empty store keeps inbound line',
-  empty.includes('خبز في الطريق: 6 وحدة') && allShort(empty), empty.join(' | '));
+  empty.includes('خبز في الطريق: 6 وحدات') && allShort(empty), empty.join(' | '));
 
 // 3) Zero counts are not listed.
 const sparse = chainStoreLinesAr(labels, { wheat: 0, bread: 2 }, {});
-check('zero goods omitted', sparse.length === 1 && sparse[0] === 'خبز: 2 وحدة',
+check('zero goods omitted', sparse.length === 1 && sparse[0] === 'خبز: 2 وحدتان',
   sparse.join(' | '));
 
 // 4) Tool kit: title then each tool its own short line.

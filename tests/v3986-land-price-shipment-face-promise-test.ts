@@ -94,10 +94,10 @@ const chainLines = chainStoreLinesAr(
   { wheat: 5 } as any,
 );
 check('chain store count excludes inbound',
-  chainLines.includes('قمح: 2') && !chainLines.includes('قمح: 7'),
+  chainLines.includes('قمح: 2 وحدتان') && !chainLines.includes('قمح: 7 وحدات'),
   chainLines.join(' | '));
 check('chain inbound shown as its own line',
-  chainLines.includes('قمح في الطريق: 5'), chainLines.join(' | '));
+  chainLines.includes('قمح في الطريق: 5 وحدات'), chainLines.join(' | '));
 check('chain declares inbound not stock here, no date',
   chainLines.includes('اللي في الطريق مش مخزون هنا') &&
   chainLines.includes('ومش وصول مضمون بتاريخ'),

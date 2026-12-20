@@ -33,13 +33,13 @@ const lines = chainStoreLinesAr(
   { wheat: 10, bread: 6 },
 );
 ok('stored wheat names units', lines.includes('قمح: 40 وحدة'), lines.join(' | '));
-ok('stored bread names units', lines.includes('خبز: 7 وحدة'), lines.join(' | '));
+ok('stored bread names units', lines.includes('خبز: 7 وحدات'), lines.join(' | '));
 ok('stored meals name units',
-  lines.includes('وجبات جاهزة: 9 وحدة'), lines.join(' | '));
+  lines.includes('وجبات جاهزة: 9 وحدات'), lines.join(' | '));
 ok('inbound wheat names units',
-  lines.includes('قمح في الطريق: 10 وحدة'), lines.join(' | '));
+  lines.includes('قمح في الطريق: 10 وحدات'), lines.join(' | '));
 ok('inbound bread names units',
-  lines.includes('خبز في الطريق: 6 وحدة'), lines.join(' | '));
+  lines.includes('خبز في الطريق: 6 وحدات'), lines.join(' | '));
 ok('empty store still declared',
   chainStoreLinesAr(labels, {}, {})[0] === 'المخزن فارغ');
 ok('every line under 12 words',
