@@ -6614,3 +6614,15 @@ honest-text/advisor-daily green (12/12 files); build green boot
 stamp V3.1564; manifest 426 files digest 17d33fa5, candidate
 rules 8d6a81fc excluded. No frozen-economy number changed. No
 Firebase/public. AUD 0/24.
+
+V3.1565 estate-palace silver name: the estate remainder to the
+People's Palace is the unclaimed pool in silver and routinely
+passes one gold, but its ledger label named the raw silver count
+(«250.5 فضة»), hiding the gold part beside the estate faces
+naming gold and silver. Label now names gold and silver through
+formatSilverAr; under-gold half unchanged. Guard v31565 2 defect
+FAIL before (plus version/list), green after incl. 60 ticks;
+v31564/honest-text/advisor-daily green (11/11 files); build green
+boot stamp V3.1565; manifest 426 files digest 97f11bdb, candidate
+rules 8d6a81fc excluded. No frozen-economy number changed. No
+Firebase/public. AUD 0/24.

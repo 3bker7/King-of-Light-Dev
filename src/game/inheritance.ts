@@ -1686,7 +1686,7 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       ledgerItems.push({
         kind: 'gift',
         amount: 0,
-        labelAr: `بقية تركة إلى قصر الشعب — ${record.name} (${toPalaceSilver} فضة)`,
+        labelAr: `بقية تركة إلى قصر الشعب — ${record.name} (${formatSilverAr(toPalaceSilver)})`,
       });
     }
 
