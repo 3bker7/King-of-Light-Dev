@@ -5858,7 +5858,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           referralReadyGrants={referralReadyGrants.map((g) => ({
             id: g.id,
             labelAr: g.labelAr,
-            summaryAr: `هتستلم\n ${g.reward.diamonds ?? 0} ماس مسجّل + ${referralGrantGold(g.reward, state.citizens.length)} ذهب\n(${g.reward.goldFlat ? `${g.reward.goldFlat} + ` : ''}${g.reward.goldPerCitizen ?? 0} لكل مواطن × ${state.citizens.length} مواطن دلوقتي)${g.reward.packageId === 'pharaonic' ? '\n+ سكن الفراعنة: خمسة مباني وأرضية\nملكية دائمة' : ''}.\nمنحة بالدفتر\nمش خصم من خزانتك.`,
+            summaryAr: `هتستلم\n ${g.reward.diamonds ?? 0} ماس مسجّل + ${referralGrantGold(g.reward, state.citizens.length)} ذهب\n(${g.reward.goldFlat ? `${g.reward.goldFlat} ذهب + ` : ''}${g.reward.goldPerCitizen ?? 0} ذهب لكل مواطن × ${state.citizens.length} مواطن دلوقتي)${g.reward.packageId === 'pharaonic' ? '\n+ سكن الفراعنة: خمسة مباني وأرضية\nملكية دائمة' : ''}.\nمنحة بالدفتر\nمش خصم من خزانتك.`,
           }))}
           onClaimReferralGrant={handleClaimReferralGrant}
           referralMessageAr={referralMessageAr}

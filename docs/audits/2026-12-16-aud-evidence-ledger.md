@@ -7688,3 +7688,16 @@ identical in base V3.1642. One-minute simulation sound
 (92,772 ticks, gold 1574, population 16). Build green boot
 stamp V3.1643; manifest 426 files digest 5dfb1ca3, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+
+## V3.1644 referral grant currency named (2026-12-20)
+Referral grant summary in Settings left its gold amounts
+bare: «(500 + 3 لكل مواطن × 16 مواطن دلوقتي)» named no
+currency, while the line above names the total ذهب and the
+admin twin names both amounts. Both now name ذهب on a short
+line under 12 words; display only, no frozen-economy number
+changed. Guard v31644 4 defect FAIL before (plus
+version/list), green after incl. 60 ticks; v31643,
+honest-text, advisor-daily green (11/11 files). One-minute
+simulation sound (91,670 ticks, gold 1577, population 16).
+Build green boot stamp V3.1644; manifest 426 files, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
