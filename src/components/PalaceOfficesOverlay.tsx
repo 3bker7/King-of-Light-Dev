@@ -1368,10 +1368,11 @@ export function PalaceOfficesOverlay({
                   <button
                     key={f.id}
                     type="button"
+                    aria-pressed={peopleFilter === f.id}
                     onClick={() => { setPeopleFilter(f.id); setPeoplePage(0); }}
                     className={`min-h-11 px-2 py-1 rounded-lg border text-xs font-extrabold ${peopleFilter === f.id ? 'bg-[#14524A] text-white border-[#14524A]' : 'bg-[#F7EED8] text-[#4F3F2B] border-[#E7D8B4]'}`}
                   >
-                    {f.labelAr}
+                    {peopleFilter === f.id ? '✓ ' : ''}{f.labelAr}
                   </button>
                 ))}
               </div>

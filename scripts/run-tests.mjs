@@ -1263,6 +1263,7 @@ export const CURATED = [
   'tests/v32120-advisor-tabs-toggle-accessible-test.ts',
   'tests/v32121-inspector-tabs-toggle-accessible-test.ts',
   'tests/v32122-market-tabs-toggle-accessible-test.ts',
+  'tests/v32123-palace-people-filter-toggle-accessible-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
