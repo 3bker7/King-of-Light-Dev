@@ -36,9 +36,12 @@ ok('vacant-seat forms', vacantSeatsCountAr(0) === '0 مقعد شاغر'
   [0, 1, 2, 3, 11].map(vacantSeatsCountAr).join(' | '));
 
 const src = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
-ok('header counts seekers', src.includes('الباحثون: {seekersCountAr(activeCvs.length)}'));
+ok('header counts seekers',
+  src.includes("countedVerbAr(activeCvs.length, 'الباحث', 'الباحثان', 'الباحثون')")
+  && src.includes(': {seekersCountAr(activeCvs.length)}'));
 ok('header counts vacant seats',
-  src.includes('المقاعد الشاغرة: {vacantSeatsCountAr(workerCounts.vacant)}'));
+  src.includes("countedVerbAr(workerCounts.vacant, 'المقعد الشاغر', 'المقعدان الشاغران', 'المقاعد الشاغرة')")
+  && src.includes(': {vacantSeatsCountAr(workerCounts.vacant)}'));
 ok('no bare header counters',
   !src.includes('باحثون {activeCvs.length}')
   && !src.includes('مقاعد شاغرة {workerCounts.vacant}'));

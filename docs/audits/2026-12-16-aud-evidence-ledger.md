@@ -14484,3 +14484,72 @@ files digest 0c71087e,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+V3.2013
+labor-office
+header
+seekers/vacant
+nouns: header
+printed fixed
+plurals
+«الباحثون» and
+«المقاعد
+الشاغرة» at
+count
+one/two/eleven;
+both now agree
+via
+countedVerbAr
+«الباحث: 1
+باحث» /
+«الباحثان: 2
+باحثان» /
+«المقعد الشاغر:
+1 مقعد شاغر» /
+«المقعدان
+الشاغران: 2
+مقعدان شاغران»,
+plural kept at
+zero and three.
+Display only;
+no seeker rule
+or
+frozen-economy
+number changed.
+Guard v32013
+failed before
+(2 defect fails
+plus
+version/list;
+vacant twin
+absent in base)
+then green
+incl. 60 ticks;
+v31964 and
+v3872 pins
+updated (v3872
+only fail is
+its stale
+V3.872 version
+pin,
+pre-existing,
+not curated),
+v32012,
+honest-text,
+advisor-daily
+green 13/13.
+One-minute
+simulation
+sound (92,995
+ticks, gold
+1688, pop 16).
+Build green
+boot stamp
+V3.2013;
+manifest 427
+files digest
+8d490784,
+candidate rules
+8d6a81fc
+excluded. No
+Firebase/public.
+AUD 0/24.

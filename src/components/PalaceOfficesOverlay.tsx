@@ -1,5 +1,5 @@
 import {
-  adsCountAr, citizensCountAr, contractsCountAr,
+  adsCountAr, citizensCountAr, contractsCountAr, countedVerbAr,
   deceasedCountAr, gravesCountAr, gravesObjectCountAr, guardsCountAr,
   monthsCountAr,
   plotsCountAr,
@@ -702,9 +702,10 @@ export function PalaceOfficesOverlay({
               {/* V3.437 Instinct: seekers/vacant must be first seen,
                   with the repair route when no seat is vacant. */}
               <div className="p-2.5 rounded-xl bg-[#14524A] text-[#FBF3DF] text-xs font-extrabold">
-                {/* V3.1964: both counters name their counted noun. */}
-                <span className="block">الباحثون: {seekersCountAr(activeCvs.length)}</span>
-                <span className="block">المقاعد الشاغرة: {vacantSeatsCountAr(workerCounts.vacant)}</span>
+                {/* V3.1964: both counters name their counted noun.
+                    V3.2013: the seekers header noun agrees too. */}
+                <span className="block">{countedVerbAr(activeCvs.length, 'الباحث', 'الباحثان', 'الباحثون')}: {seekersCountAr(activeCvs.length)}</span>
+                <span className="block">{countedVerbAr(workerCounts.vacant, 'المقعد الشاغر', 'المقعدان الشاغران', 'المقاعد الشاغرة')}: {vacantSeatsCountAr(workerCounts.vacant)}</span>
                 {activeCvs.length > 0 && workerCounts.vacant === 0 && (
                   <>
                     <span className="block">مفيش مقعد فاضي:</span>
