@@ -12826,3 +12826,23 @@ V3.1967; manifest 427 files
 digest 3996851c, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1968 Shops dual without
+numeral: shopsCountAr printed
+«2 محلان» («محلات مملكتك:
+2 محلان», ingobiaLore ch.3;
+also houses/warehouse faces);
+the Arabic dual stands alone.
+Now «محلان», other counts
+unchanged. Display only; no
+shop/story/frozen-economy
+number changed. Guard v31968
+failed before (3 defect fails
++ version + list) then green
+8/8 incl. 60 ticks; v31967,
+v31960, v31780, honest-text
+green. Build green boot stamp
+V3.1968; manifest 427 files
+digest ae4e043a, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

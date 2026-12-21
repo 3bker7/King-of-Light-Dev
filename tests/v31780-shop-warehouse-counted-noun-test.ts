@@ -2,7 +2,7 @@
 // singular for every linked count: «(2 محل)», «(3 محل)»,
 // «(2 مخزن)», while the counted noun 2 takes the dual, 3-10
 // the plural and 11-99 the accusative singular. Now via
-// shopsCountAr / warehousesCountAr («2 محلان», «3 محلات»,
+// shopsCountAr / warehousesCountAr («محلان», «3 محلات»,
 // «11 محلًا», «2 مخزنان»). Display only, no link rule changed.
 import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
@@ -36,7 +36,7 @@ const shopsAr = (n: number): string => warehouseHouseView({
 }).ownerShopsAr;
 
 ok('one shop singular', shopsAr(1).includes('(1 محل)'), shopsAr(1));
-ok('two shops dual', shopsAr(2).includes('(2 محلان)'), shopsAr(2));
+ok('two shops dual', shopsAr(2).includes('(محلان)') && !shopsAr(2).includes('2 محلان'), shopsAr(2));
 ok('three shops plural', shopsAr(3).includes('(3 محلات)'), shopsAr(3));
 ok('eleven shops accusative', shopsAr(11).includes('(11 محلًا)'), shopsAr(11));
 ok('no fixed shop singular',
