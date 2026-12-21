@@ -1103,7 +1103,9 @@ export function CitizenCard({
                   {familyCard && (
                     <button
                       type="button"
-                      aria-label="ما هذا؟"
+                      aria-label="ما أسرة المواطن؟"
+                      aria-expanded={familyHelpOpen}
+                      aria-controls="citizen-family-help"
                       onClick={() => setFamilyHelpOpen((v) => !v)}
                       className="min-h-11 min-w-11 rounded-full border border-[#A83A5C] text-[#A83A5C] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#A83A5C] hover:text-white transition-colors"
                     >
@@ -1148,7 +1150,7 @@ export function CitizenCard({
                 )}
               </div>
               {familyHelpOpen && familyCard && (
-                <div className="p-2 rounded-lg bg-[#FBEDF2] border border-[#E3B3C3] text-[#4F3F2B] space-y-1">
+                <div id="citizen-family-help" className="p-2 rounded-lg bg-[#FBEDF2] border border-[#E3B3C3] text-[#4F3F2B] space-y-1">
                   <div className="font-extrabold text-[#A83A5C]">{familyCard.titleAr}</div>
                   <div className="whitespace-pre-line">{familyCard.benefitAr}</div>
                   <div className="whitespace-pre-line">{familyCard.helpAr}</div>
