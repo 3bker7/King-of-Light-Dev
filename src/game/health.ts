@@ -9,7 +9,7 @@ import {
   livingFactorForWorkers,
   meanNeedHistory7,
 } from './needs';
-import { patientsCountAr, pointsCountAr, sinceMonthsCountAr, timesCountAr, unitsCountAr, yearsCountAr } from './countNounAr';
+import { patientsCountAr, pointsCountAr, sinceMonthsCountAr, timesObjectCountAr, unitsCountAr, yearsCountAr } from './countNounAr';
 import { addCitizenMemory } from './personality';
 import { derivedClinicFee } from './pricing';
 import { makeSlotKey } from './production';
@@ -931,7 +931,7 @@ export function formatCitizenCardHealth(
       treatmentLineAr =
         d.medicineUnits > 0
           ? view.illness.treatedMonths > 0
-            ? `اتعالج في العيادة ${timesCountAr(view.illness.treatedMonths)} — دواؤه ${unitsCountAr(d.medicineUnits)}\nوكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
+            ? `اتعالج في العيادة ${timesObjectCountAr(view.illness.treatedMonths)} — دواؤه ${unitsCountAr(d.medicineUnits)}\nوكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
             : `محتاج علاج في العيادة: ${unitsCountAr(d.medicineUnits)} دواء و\n${derivedClinicFee(d, prices)} ذهب في الشهر — لسه ما اتعالجش`
           : cubes && !cubes.some(
                 (c) => c.owner === 'player' && !c.degraded &&

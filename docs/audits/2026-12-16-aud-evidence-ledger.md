@@ -11083,3 +11083,20 @@ green. One-minute simulation sound (94,784 ticks,
 gold 1286, pop 13). Build green boot stamp V3.1895;
 manifest 427 files digest ab8a52ea, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1896 times object dual: adverbial times counts
+printed the nominative dual after a verb («تكرر 2
+مرتان» / «تعثر 2 مرتان» / «زاره أهله 2 مرتان»)
+while sibling object faces use the oblique dual
+(«من 2 مواطنين»); now timesObjectCountAr names it
+(«2 مرتين») across advisor, absence, health,
+inheritance, material chains and palace offices,
+predicate attempts keep «2 مرتان». Display only;
+no reward or frozen-economy number changed. Guard
+v31896 fail-before (20 defect fails + version/list)
+then 27/27 green incl. 60 ticks, behavioural via
+grouped advisor repeats 2/3/11; v31893, v31895,
+v31699, v31691, v31842, honest-text, advisor-daily
+green. One-minute simulation sound (92,542 ticks,
+gold 1573, pop 16). Build green boot stamp V3.1896;
+manifest 427 files digest 6113d3e3, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

@@ -3,7 +3,7 @@
 // «11 أشهر», «2 مرات»), while the counted noun 3-10 takes the
 // plural, 2 the dual and 11-99 the accusative singular. Now via
 // countedNounAr patientsCountAr/unitsCountAr/monthsCountAr/
-// timesCountAr («3 مرضى», «2 وحدتان», «11 شهر», «2 مرتان»).
+// timesCountAr («3 مرضى», «2 وحدتان», «11 شهر», «2 مرتين»).
 // Display only, no economy number changed.
 import { readFileSync } from 'node:fs';
 import {
@@ -89,7 +89,7 @@ const card = formatCitizenCardHealth(citizen, s.totalMonths);
 ok('sick 11 months accusative',
   (card.illnessLineAr ?? '').includes('منذ 11 شهر'), card.illnessLineAr ?? 'null');
 ok('treated twice dual',
-  (card.treatmentLineAr ?? '').includes('اتعالج في العيادة 2 مرتان'),
+  (card.treatmentLineAr ?? '').includes('اتعالج في العيادة 2 مرتين'),
   card.treatmentLineAr ?? 'null');
 ok('medicine 2 units dual',
   (card.treatmentLineAr ?? '').includes('دواؤه 2 وحدتان'),

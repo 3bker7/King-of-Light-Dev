@@ -78,7 +78,7 @@
 import { MAX_GRAVE_VISITS } from './constants';
 import {
   deceasedCountAr, estatesCountAr, landsProjectsCountAr,
-  othersCountAr, outfitsCountAr, timesCountAr,
+  othersCountAr, outfitsCountAr, timesObjectCountAr,
 } from './countNounAr';
 import { cleanAmount } from './cleanAmounts';
 import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, sumCitizenWealth } from './citizens';
@@ -2098,6 +2098,6 @@ export function formatGraveLineAr(
       ? `قبر رقم ${grave.slot !== null ? grave.slot + 1 : '؟'}`
       : 'بانتظار قطعة مقبرة';
   const visits =
-    grave.visits > 0 ? ` · زاره أهله ${timesCountAr(grave.visits)}` : '';
+    grave.visits > 0 ? ` · زاره أهله ${timesObjectCountAr(grave.visits)}` : '';
   return `${record.name} — ${burial}${visits}`;
 }

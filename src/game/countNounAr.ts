@@ -59,6 +59,15 @@ export const citizensObjectCountAr = (n: number): string =>
 export const timesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, TIMES_COUNT_FORMS_AR)}`;
 
+export const TIMES_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مرة', two: 'مرتين', few: 'مرات', many: 'مرة',
+};
+
+/** «تكرر 2 مرتين» — adverbial times count after a verb
+ *  (oblique dual, V3.1896). */
+export const timesObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, TIMES_OBJECT_COUNT_FORMS_AR)}`;
+
 export const UNIT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'وحدة', two: 'وحدتان', few: 'وحدات', many: 'وحدة',
 };

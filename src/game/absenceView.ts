@@ -15,7 +15,7 @@ import { ABSENCE_MAX_SECONDS } from './absenceClock';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { formatDurationArabic, formatDurationObjectArabic } from './strings';
 import {
-  citizensCountAr, countedNounAr, timesCountAr,
+  citizensCountAr, countedNounAr, timesObjectCountAr,
   DAY_COUNT_FORMS_AR, POINT_COUNT_FORMS_AR,
   SOUL_COUNT_FORMS_AR, UNIT_COUNT_FORMS_AR,
 } from './countNounAr';
@@ -142,7 +142,7 @@ export function absenceTimeShieldSettlementView(
         ? `المدة: الغيبة المؤكدة ${formatDurationArabic(rawSeconds)} ،\nواتسوّى منها ${capDays} ${countedNounAr(capDays, DAY_COUNT_FORMS_AR)} مملكة كحد أقصى معلن.\nالزيادة ${formatDurationArabic(excessSeconds)} ما اتسوّتش خالص:\nلا إنتاج ولا أجور ولا أحداث عنها،\nومش محفوظة لتسوية جاية.`
         : `المدة المحسوبة: ${formatDurationArabic(settledSeconds)} كلها اتسوّت،\nوحد الغياب المعلن ${capDays} ${countedNounAr(capDays, DAY_COUNT_FORMS_AR)} مملكة ما اتجاوزش في\nالغيبة دي.`;
   const settlementLine = absence
-    ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)} ،\nوتسويات يومية ${timesCountAr(absence.dailySettlements)} وشهرية ${timesCountAr(absence.monthlySettlements)} بترتيبها الزمني،\nمش رقم ثابت مضروب في الأيام.\nالإنتاج ما وقفش بعد 12 ساعة،\nوأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
+    ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)} ،\nوتسويات يومية ${timesObjectCountAr(absence.dailySettlements)} وشهرية ${timesObjectCountAr(absence.monthlySettlements)} بترتيبها الزمني،\nمش رقم ثابت مضروب في الأيام.\nالإنتاج ما وقفش بعد 12 ساعة،\nوأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
     : 'التسوية: أعداد التسويات اليومية والشهرية غير معروفة في التقرير ده.';
   const moneyLine = absence
     ? `الفلوس: ذهب الخزينة ${absence.goldDelta >= 0 ? '+' : ''}${absence.goldDelta} ذهب${

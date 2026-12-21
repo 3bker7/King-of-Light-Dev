@@ -1,6 +1,6 @@
 // V3.1842 — Advisor bank-loan fax printed repaid gold as a
 // bare ratio («سُدّد 2/11 ذهب») while the sibling missed
-// line names its counted noun («تعثر 2 مرتان»). Name both
+// line names its counted noun («تعثر 2 مرتين»). Name both
 // amounts via the existing formatGoldAmountAr. Display only.
 import { readFileSync } from 'node:fs';
 import { adviseFax } from '../src/game/advisor';
@@ -44,7 +44,7 @@ for (const [name, paid, repayable, want] of cases) {
     !data.includes(`${paid}/${repayable}`), data);
 }
 ok('missed line still named',
-  dataFor(2, 11).split('\n')[1] === 'تعثر 2 مرتان من 3 مرات',
+  dataFor(2, 11).split('\n')[1] === 'تعثر 2 مرتين من 3 مرات',
   dataFor(2, 11));
 
 const src = readFileSync('src/game/advisor.ts', 'utf8');

@@ -44,7 +44,7 @@ const texts = b.missing.map((l) => l.textAr);
 ok('no verbatim duplicate missing lines',
   new Set(texts).size === texts.length, JSON.stringify(texts));
 ok('grouped line carries named repeat count',
-  texts.some((t) => /\nتكرر \d+ (?:مرتان|مرات|مرة)\.$/.test(t)),
+  texts.some((t) => /\nتكرر \d+ (?:مرتين|مرات|مرة)\.$/.test(t)),
   JSON.stringify(texts));
 ok('no bare repeat multiplier',
   texts.every((t) => !/×\d+/.test(t)), JSON.stringify(texts));

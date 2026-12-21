@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -2073,7 +2073,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
 
-    const dataAr = `قرض حسن: سُدّد ${formatGoldAmountAr(activeLoan.paidSoFar)} من ${formatGoldAmountAr(activeLoan.repayable)}\nتعثر ${timesCountAr(activeLoan.missedCount)} من ${timesCountAr(3)}`;
+    const dataAr = `قرض حسن: سُدّد ${formatGoldAmountAr(activeLoan.paidSoFar)} من ${formatGoldAmountAr(activeLoan.repayable)}\nتعثر ${timesObjectCountAr(activeLoan.missedCount)} من ${timesObjectCountAr(3)}`;
 
     // Warehouse surplus: only stock ABOVE its reserve (a week of
     // food/water, else 20) priced at/above base, and only once the
@@ -3235,7 +3235,7 @@ export function computeAdvisorBriefing(
   if ((input.lastMonthStats.humanNeedGroupBuys ?? 0) > 0) {
     lines.push({
       severity: 'info',
-      textAr: `شراء تعاوني الشهر الماضي ${timesCountAr(input.lastMonthStats.humanNeedGroupBuys)} بسعر جملة.`,
+      textAr: `شراء تعاوني الشهر الماضي ${timesObjectCountAr(input.lastMonthStats.humanNeedGroupBuys)} بسعر جملة.`,
       action: { type: 'none' },
     });
   }
@@ -3255,8 +3255,8 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr: stoppedBlacksmith !== null
-        ? `صيانة عدّة ناقصة الشهر الماضي ${timesCountAr(input.lastMonthStats.toolRepairsUnmet)} — الحداد واقف صيانة، ادفعها.`
-        : `صيانة عدّة ناقصة الشهر الماضي ${timesCountAr(input.lastMonthStats.toolRepairsUnmet)} — زوّد الحدادين والنجارين.`,
+        ? `صيانة عدّة ناقصة الشهر الماضي ${timesObjectCountAr(input.lastMonthStats.toolRepairsUnmet)} — الحداد واقف صيانة، ادفعها.`
+        : `صيانة عدّة ناقصة الشهر الماضي ${timesObjectCountAr(input.lastMonthStats.toolRepairsUnmet)} — زوّد الحدادين والنجارين.`,
       action: stoppedBlacksmith !== null
         ? { type: 'focus_cube', cubeId: stoppedBlacksmith }
         : { type: 'arm_theme', themeId: 'blacksmith' },
@@ -3269,8 +3269,8 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr: stoppedWorkshop !== null
-        ? `عدّة ناقصة الشهر الماضي ${timesCountAr(input.lastMonthStats.toolConsumablesUnmet)} — الورشة واقفة صيانة، ادفعها.`
-        : `عدّة ناقصة الشهر الماضي ${timesCountAr(input.lastMonthStats.toolConsumablesUnmet)} — مخزن الأدوات فارغ.`,
+        ? `عدّة ناقصة الشهر الماضي ${timesObjectCountAr(input.lastMonthStats.toolConsumablesUnmet)} — الورشة واقفة صيانة، ادفعها.`
+        : `عدّة ناقصة الشهر الماضي ${timesObjectCountAr(input.lastMonthStats.toolConsumablesUnmet)} — مخزن الأدوات فارغ.`,
       action: stoppedWorkshop !== null
         ? { type: 'focus_cube', cubeId: stoppedWorkshop }
         : { type: 'arm_theme', themeId: 'workshop' },
@@ -4490,7 +4490,7 @@ function groupBriefLines(
     if (g.count > 1) {
       g.line = {
         ...g.line,
-        textAr: `${g.line.textAr}\nتكرر ${timesCountAr(g.count)}.`,
+        textAr: `${g.line.textAr}\nتكرر ${timesObjectCountAr(g.count)}.`,
       };
     }
   }

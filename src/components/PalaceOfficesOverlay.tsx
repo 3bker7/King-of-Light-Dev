@@ -4,7 +4,7 @@ import {
   plotsCountAr,
   othersCountAr, recordsCountAr, requestsCountAr, seekersCountAr,
   singlesCountAr,
-  sonsCountAr, timesCountAr, vacantSeatsCountAr, visitsCountAr,
+  sonsCountAr, timesObjectCountAr, vacantSeatsCountAr, visitsCountAr,
   waitersCountAr, yearsCountAr,
 } from '../game/countNounAr';
 import {
@@ -1638,7 +1638,7 @@ export function PalaceOfficesOverlay({
                           {grave && (
                             <div className="text-xs font-bold text-[#5E5142] tabular-nums-latin whitespace-pre-line">
                               {grave.cubeId !== null
-                                ? `مدفون في المقبرة — قبر رقم ${(grave.slot ?? 0) + 1}${grave.visits > 0 ? ` ·\nزاره أهله ${timesCountAr(grave.visits)}` : ''}`
+                                ? `مدفون في المقبرة — قبر رقم ${(grave.slot ?? 0) + 1}${grave.visits > 0 ? ` ·\nزاره أهله ${timesObjectCountAr(grave.visits)}` : ''}`
                                 : 'بانتظار قطعة مقبرة للدفن'}
                             </div>
                           )}
