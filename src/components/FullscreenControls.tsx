@@ -57,6 +57,9 @@ export function FullscreenSettingsRow() {
         {canToggle && (
           <button
             type="button"
+            aria-label="تبديل ملء الشاشة"
+            aria-pressed={snap.status === 'active'}
+            aria-describedby="fullscreen-status"
             data-no-fullscreen="true"
             onClick={(e) => {
               e.stopPropagation();
@@ -64,6 +67,7 @@ export function FullscreenSettingsRow() {
             }}
             className="min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#14524A] text-white hover:bg-[#1B685E] transition-colors"
           >
+            {snap.status === 'active' ? '✓ ' : ''}
             {snap.status === 'active'
               ? 'الخروج من ملء الشاشة'
               : snap.status === 'rejected'
@@ -72,7 +76,10 @@ export function FullscreenSettingsRow() {
           </button>
         )}
       </div>
-      <p className="text-xs font-bold leading-relaxed text-[#6F5C43]">
+      <p
+        id="fullscreen-status"
+        className="text-xs font-bold leading-relaxed text-[#6F5C43]"
+      >
         {STATUS_AR[snap.status]}
       </p>
       {(snap.status === 'unsupported' || snap.status === 'rejected') && (
