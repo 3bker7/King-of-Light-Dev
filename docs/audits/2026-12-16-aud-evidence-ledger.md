@@ -11913,3 +11913,32 @@ manifest 427 files digest
 9f77bca3, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1935 citizen food ratio units:
+the citizen food card printed
+two bare ratios («بيتحسب 2 من 4
+بسقف التنوع», «سجل أكله 2 من
+آخر 7 أيام»), while sibling
+lines name their counted noun.
+Both sides now name types/days
+via typesCountAr/typesObjectCountAr
+and new daysObjectCountAr, with
+the oblique dual («2 نوعان من
+4 أنواع», «2 يومين»). Display
+only; no variety cap, history
+cap, food score, or frozen-
+economy number changed.
+Guard v31935 fail-before (7 defect
+fails + version/list, behavioral)
+then green 12/12 incl. 60 ticks;
+v31934, v3841 (pin updated),
+honest-text, advisor-daily green;
+v3342 four fails identical to
+the V3.1934 base (21/25 both).
+One-minute simulation sound
+(94,914 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1935;
+manifest 427 files digest
+21b9c3fb, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

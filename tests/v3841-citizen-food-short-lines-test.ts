@@ -81,7 +81,7 @@ check(allLines.every((l) => words(l) < 12),
 const text = views[1].linesAr.join(' ');
 check(text.includes('الخصم الفعلي ثابت وحدة واحدة')
   && text.includes('ممكن تضيف أقل أو ما تضيفش')
-  && text.includes('سجل أكله 2 من آخر 7 أيام')
+  && text.includes('سجل أكله 2 يومين من آخر 7 أيام')
   && text.includes('بيتلخبط في متوسط طاقم شغله'),
   'flat deduction, capped bonus, record days, crew averaging kept');
 check(views[3].linesAr.join(' ').includes('مالوش شغل حاليًا'),

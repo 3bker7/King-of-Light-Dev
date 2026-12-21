@@ -1,7 +1,8 @@
 import { ageYears } from './citizens';
 import {
-  daysCountAr, familiesAtCountAr, pointsCountAr, typesAfterMinCountAr,
-  typesCountAr, unitsOrFractionCountAr, yearsCountAr,
+  daysCountAr, daysObjectCountAr, familiesAtCountAr, pointsCountAr,
+  typesAfterMinCountAr, typesCountAr, typesObjectCountAr,
+  unitsOrFractionCountAr, yearsCountAr,
 } from './countNounAr';
 import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPLE_PER_WATER_PER_DAY, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
@@ -1074,7 +1075,7 @@ export function citizenFoodNeedVarietyEffectView(
           ]
         : [
             `تنوعه الواصل ${typesCountAr(citizenVarietyRaw)}`,
-            `بيتحسب ${citizenVarietyCount} من 4 بسقف التنوع`,
+            `بيتحسب ${typesCountAr(citizenVarietyCount)} من ${typesObjectCountAr(4)} بسقف التنوع`,
             ...(citizenVarietyBonus > 0
               ? [
                   `علاوته الاسمية +${pointsCountAr(citizenVarietyBonus)} في الدرجة`,
@@ -1094,7 +1095,7 @@ export function citizenFoodNeedVarietyEffectView(
             'مفيش أثر متخمن',
           ]
         : [
-            `سجل أكله ${citizenHistoryDays} من آخر 7 أيام`,
+            `سجل أكله ${daysObjectCountAr(citizenHistoryDays)} من آخر ${daysObjectCountAr(NEED_HISTORY_CAP)}`,
             `متوسطه ${citizenAvgHistory} من 100`,
             ...(citizenWorkFactor < 1
               ? [

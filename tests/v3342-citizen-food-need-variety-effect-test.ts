@@ -111,7 +111,7 @@ ok(view.citizenFoodScore === 100 && view.citizenHealthDrag === -10,
 const text = view.linesAr.join(' ');
 ok(text.includes('الخصم الفعلي ثابت وحدة واحدة')
   && text.includes('ممكن تضيف أقل أو ما تضيفش')
-  && text.includes('سجل أكله 2 من آخر 7 أيام')
+  && text.includes('سجل أكله 2 يومين من آخر 7 أيام')
   && text.includes('بيتلخبط في متوسط طاقم شغله'),
   'flat deduction, capped bonus, real record days and crew averaging declared');
 ok(!text.includes('آخر 7 أيام (متوسط'), 'old always-7-days claim gone');

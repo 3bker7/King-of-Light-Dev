@@ -229,6 +229,15 @@ export const faxesCountAr = (n: number): string =>
 export const daysCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DAY_COUNT_FORMS_AR)}`;
 
+export const DAY_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم',
+};
+
+/** «سجل أكله 2 يومين» / «3 أيام» — day count after a verb
+ *  (oblique dual, V3.1935). */
+export const daysObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, DAY_OBJECT_COUNT_FORMS_AR)}`;
+
 export const REAL_DAY_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'يوم حقيقي', two: 'يومان حقيقيان',
   few: 'أيام حقيقية', many: 'يوم حقيقي',
