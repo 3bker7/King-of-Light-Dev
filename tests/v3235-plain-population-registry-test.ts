@@ -23,7 +23,7 @@ for (const s of [
 ]) ok(logic.includes(s), `plain population text: ${s}`);
 
 for (const s of [
-  'السجل المدني — أسماء الناس', 'اضغط أي اسم لفتح بطاقته.',
+  "countedVerbAr(shown.length, 'اسم الناس', 'اسما الناس', 'أسماء الناس')", 'اضغط أي اسم لفتح بطاقته.',
   'عنده سكن', 'بلا سكن', 'اضغط يوديك لمكانها ←', 'رجوع للوحة السكان',
   'لا مواطنين مسجلين بعد.',
 ]) ok(panel.includes(s), `plain registry text: ${s}`);

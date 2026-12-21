@@ -303,7 +303,7 @@ function PopulationBody({
       <div className="font-black mb-1.5">
         {filter === 'families'
           ? `السجل المدني — ${countedVerbAr(families.length, 'الأسرة', 'الأسرتان', 'الأسر')} (${familiesCountAr(families.length)})`
-          : `السجل المدني — أسماء الناس (${citizensCountAr(shown.length)})`}
+          : `السجل المدني — ${countedVerbAr(shown.length, 'اسم الناس', 'اسما الناس', 'أسماء الناس')} (${citizensCountAr(shown.length)})`}
       </div>
       <div className="flex flex-wrap gap-1.5 mb-2">
         {FILTERS.map((f) => (

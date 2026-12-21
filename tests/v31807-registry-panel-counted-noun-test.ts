@@ -52,7 +52,7 @@ ok('no fixed members plural',
 
 for (const line of [
   `السجل المدني — الأسرة (${familiesCountAr(11)})`,
-  `السجل المدني — أسماء الناس (${citizensCountAr(11)})`,
+  `السجل المدني — اسم الناس (${citizensCountAr(11)})`,
   `أسرة محمد — ${individualsCountAr(11)}`,
 ]) {
   ok('line under 12 words', words(line) < 12, line);
