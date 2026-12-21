@@ -36,6 +36,16 @@ export const FOOD_BASE_CURVE_MAX = 110;
 export const FOOD_COVERAGE_CAP = 1.2;
 export const HUNGER_AVG_SCORE_THRESHOLD = 25;
 export const NEED_HISTORY_CAP = 7;
+// V3.1902: detailed food-need factors named on the player's
+// face as plain percents of the adult need, never raw
+// decimal multipliers («×1.3»). Same numbers as before.
+export const CHILD_FOOD_NEED_FACTOR = 0.6;
+export const ELDER_FOOD_NEED_FACTOR = 0.8;
+export const HEAVY_FOOD_NEED_MULTIPLIER = 1.3;
+export const CHILD_FOOD_NEED_PCT = Math.round(CHILD_FOOD_NEED_FACTOR * 100);
+export const ELDER_FOOD_NEED_PCT = Math.round(ELDER_FOOD_NEED_FACTOR * 100);
+export const HEAVY_FOOD_NEED_EXTRA_PCT =
+  Math.round((HEAVY_FOOD_NEED_MULTIPLIER - 1) * 100);
 
 export interface FoodAccess {
   foodPerCapita: number;
@@ -66,13 +76,19 @@ export function citizenDailyFoodNeed(
   workingIds?: ReadonlySet<number>
 ): number {
   const age = ageYears(citizen, totalMonths);
-  const base = age < 14 ? 0.6 : age >= 60 ? 0.8 : 1.0;
+  const base = age < 14
+    ? CHILD_FOOD_NEED_FACTOR
+    : age >= 60
+      ? ELDER_FOOD_NEED_FACTOR
+      : 1.0;
   const isHeavy =
     citizen.jobThemeId !== null &&
     HEAVY_JOB_THEMES.has(citizen.jobThemeId) &&
     (workingIds === undefined ||
       (citizen.id !== undefined && workingIds.has(citizen.id)));
-  return isHeavy ? Number((base * 1.3).toFixed(4)) : base;
+  return isHeavy
+    ? Number((base * HEAVY_FOOD_NEED_MULTIPLIER).toFixed(4))
+    : base;
 }
 
 /** V3.622: heavy labor actually being done right now. */
@@ -1024,7 +1040,7 @@ export function citizenFoodNeedVarietyEffectView(
       `المواطن ده عمره ${yearsCountAr(citizenAge)}`,
       `حاجته التفصيلية ${unitsOrFractionCountAr(citizenNeedPerDay)} يوميًا`,
       ...(heavy
-        ? ['شغل تقيل ×1.3']
+        ? [`شغل تقيل يزوّد حاجته ${HEAVY_FOOD_NEED_EXTRA_PCT}٪`]
         : citizenAge < 14
           ? ['طفل أقل من 14']
           : citizenAge >= 60
@@ -1117,9 +1133,10 @@ export function citizenFoodNeedVarietyEffectView(
           'مش سجل وجبة أكلها بنفسه',
         ]),
     `حاجتهم التفصيلية مجمعة ${unitsOrFractionCountAr(detailedNeedTotal)} يوميًا`,
-    'طفل 0.6 وبالغ 1',
-    'من 60 سنة 0.8',
-    'الشغل التقيل ×1.3',
+    `حاجة الطفل ${CHILD_FOOD_NEED_PCT}٪ من البالغ`,
+    'حاجة البالغ وحدة كاملة',
+    `من 60 سنة ${ELDER_FOOD_NEED_PCT}٪ من البالغ`,
+    `الشغل التقيل يزوّدها ${HEAVY_FOOD_NEED_EXTRA_PCT}٪`,
     `عدد أصحاب الشغل التقيل: ${heavyCount}`,
     'الحاجة بتحسب الدرجة والرضا بس',
     `الخصم الفعلي ${unitsOrFractionCountAr(actualDailyUnits)} يوميًا`,
@@ -1338,7 +1355,7 @@ export function foodWaterStockView(
       ? 'مصدر الأكل شغال، فأكل المخزن واصل للناس.'
       : 'مفيش مصدر أكل شغال بطاقمه،\nفأكل المخزن مقفل ومش واصل لحد؛\nاللي في بيوت الناس بس هو اللي بيأكل أصحابه.',
     `أكل الناس: كل يوم بيتخصم ${unitsOrFractionCountAr(dailyFoodUnits)} أكل —\nوحدة واحدة عن كل شخص،\nرقم ثابت للكل؛ الطفل والكبير وصاحب الشغل التقيل زي\nبعض في الخصم. الخصم من مخزون البيت الأول بحد\nاحتياج أسرته، والباقي من مخزن المملكة لو المصدر شغال،\nولو المخزون ما كفاش بياكلوا الموجود والباقي مش دين\nعليهم.`,
-    'الاحتياج التفصيلي — طفل أقل من 14 سنة 0.6،\nوبالغ 1، ومن 60 سنة 0.8،\nوالشغل التقيل ×1.3 — ده بيحسب درجة الغذاء والرضا\nبس، مش الوحدات اللي بتتخصم؛\nفالدرجة ممكن تنزل رغم إن الخصم اليومي ثابت.',
+    `الاحتياج التفصيلي — طفل أقل من 14 سنة\nحاجته ${CHILD_FOOD_NEED_PCT}٪ من البالغ، والبالغ وحدة كاملة،\nومن 60 سنة ${ELDER_FOOD_NEED_PCT}٪، والشغل التقيل يزوّدها ${HEAVY_FOOD_NEED_EXTRA_PCT}٪ —\nده بيحسب درجة الغذاء والرضا\nبس، مش الوحدات اللي بتتخصم؛\nفالدرجة ممكن تنزل رغم إن الخصم اليومي ثابت.`,
     shelfFood > 0
       ? `المخزن ورف المحل يكفي حوالي ${daysCountAr(stockFoodDays)}\nبأكل اليوم ومن غير إنتاج جديد؛\nمخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
       : operatingSource

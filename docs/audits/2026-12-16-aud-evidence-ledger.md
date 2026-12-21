@@ -11175,3 +11175,19 @@ advisor-daily green. One-minute simulation sound
 stamp V3.1901; manifest 427 files digest 792f1136,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1902 food-need plain percent: detailed food-need faces
+printed raw decimal factors («شغل تقيل ×1.3», «طفل 0.6
+وبالغ 1», «من 60 سنة 0.8») while sibling percent faces
+name the ratio plainly; now derived from the same
+constants («حاجة الطفل 60٪ من البالغ», «الشغل التقيل
+يزوّدها 30٪»). Display only; no need or frozen-economy
+number changed (child 0.6, adult 1, elder 0.8, heavy 1.3
+pinned). Guard v31902 fail-before (10 defect fails +
+version/list) then 110/110 green incl. 60 ticks,
+behavioural via citizenFoodNeedVarietyEffectView and
+foodWaterStockView; v31901, honest-text, advisor-daily
+green (12/12); needs/family/v3304/v3622/v31676 fails
+identical to V3.1901 base. One-minute simulation sound
+(95,015 ticks, gold 1573, pop 16). Build green boot
+stamp V3.1902; manifest 427 files digest 198f133e, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
