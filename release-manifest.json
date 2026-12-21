@@ -1,6 +1,6 @@
 {
- "version": "V3.2121",
- "digest": "07ec8186d57745a3be5022de9a17a4ea69c6ce6d17fc066bcce76fe9c8cbec68",
+ "version": "V3.2122",
+ "digest": "d42e092a3ab067d349f0594813d7db6c59aabb2d5d29657b8963c86e3d3f86ee",
  "files": [
   {
    "path": "index.html",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "6e92a38c9ae9e99c15c2666c7e2a722dc92d9872291522556caaafa8f52e28cd"
+   "sha256": "1fb1b8fa44c4e6b99ab9280a6da5753b0737f056026d2aa68b16ad0e732c7e25"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a94c5e0fd6157444d8a8887d57cc18abd1460afe3a9dfb8cabf7501ec109c262"
+   "sha256": "d34b06ffe88d787e0aa2aafd4463b2134869c56cbc54b06cec88de8d26f6d061"
   },
   {
    "path": "src/game/visas.ts",

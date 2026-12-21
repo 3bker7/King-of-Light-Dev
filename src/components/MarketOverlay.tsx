@@ -231,13 +231,15 @@ export function MarketOverlay({
           <button
             type="button"
             onClick={() => setTab('market')}
+            aria-pressed={tab === 'market'}
             className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'market'
-                ? 'bg-[#14524A] text-white'
-                : 'text-[#4F3F2B] hover:bg-[#EFE0BC]'
+                ? 'bg-[#14524A] text-white border border-[#14524A]'
+                : 'text-[#4F3F2B] hover:bg-[#EFE0BC] border border-[#DFC996]'
             }`}
           >
             <ShoppingBag className="w-3.5 h-3.5" />
+            {tab === 'market' ? '✓ ' : ''}
             <span>السوق</span>
             <span className="text-xs opacity-80 tabular-nums-latin">
               ({offersCountAr(filteredListings.length)})
@@ -246,13 +248,15 @@ export function MarketOverlay({
           <button
             type="button"
             onClick={() => setTab('my_listings')}
+            aria-pressed={tab === 'my_listings'}
             className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'my_listings'
-                ? 'bg-[#14524A] text-white'
-                : 'text-[#4F3F2B] hover:bg-[#EFE0BC]'
+                ? 'bg-[#14524A] text-white border border-[#14524A]'
+                : 'text-[#4F3F2B] hover:bg-[#EFE0BC] border border-[#DFC996]'
             }`}
           >
             <Package className="w-3.5 h-3.5" />
+            {tab === 'my_listings' ? '✓ ' : ''}
             <span>عروضي</span>
             <span className="text-xs opacity-80 tabular-nums-latin">
               ({offersCountAr(myListings.length)}/{offersCountAr(MAX_LISTINGS_PER_KINGDOM)})
@@ -261,13 +265,15 @@ export function MarketOverlay({
           <button
             type="button"
             onClick={() => setTab('claims')}
+            aria-pressed={tab === 'claims'}
             className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'claims'
-                ? 'bg-[#14524A] text-white'
-                : 'text-[#4F3F2B] hover:bg-[#EFE0BC]'
+                ? 'bg-[#14524A] text-white border border-[#14524A]'
+                : 'text-[#4F3F2B] hover:bg-[#EFE0BC] border border-[#DFC996]'
             }`}
           >
             <Coins className="w-3.5 h-3.5" />
+            {tab === 'claims' ? '✓ ' : ''}
             <span>مستحقاتي</span>
             {pendingClaimSilver > 0 && (
               <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin">
