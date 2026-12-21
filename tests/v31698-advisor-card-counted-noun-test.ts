@@ -55,7 +55,7 @@ ok('stored/shown 3-10 plural + dual',
 ok('dropped singular', textA.includes('المحذوف لانتهاء سببه: 1 سطر.'), textA);
 ok('daily days dual', textA.includes('تقرير اليوم المحفوظ: 2 يومان.'), textA);
 ok('unread report singular', textA.includes('لسه ما اتفتحش: 1 تقرير.'), textA);
-ok('route buttons singular', textA.includes('أسطر بزر طريق: 1 سطر.'), textA);
+ok('route buttons singular', textA.includes('سطر بزر طريق: 1 سطر.'), textA);
 ok('locked routes singular', textA.includes('طريقها مقفول بمستواك: 1 طريق.'), textA);
 ok('faxes 3-10 plural', textA.includes('البرقيات 4 برقيات · جديدة 1 برقية.'), textA);
 ok('fax fates singular', textA.includes('فتحت طريقها 1 برقية · مغلقة 1 برقية.'), textA);

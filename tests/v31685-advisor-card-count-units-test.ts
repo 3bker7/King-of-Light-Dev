@@ -49,7 +49,7 @@ const text = view.linesAr.join('\n');
 ok('shown lines name unit', text.includes('المحفوظ 3 أسطر · الظاهر 2 سطران.'), text);
 ok('dropped lines name unit', text.includes('المحذوف لانتهاء سببه: 1 سطر.'), text);
 ok('unread daily names unit', text.includes('لسه ما اتفتحش: 1 تقرير.'), text);
-ok('route buttons name unit', text.includes('أسطر بزر طريق: 1 سطر.'), text);
+ok('route buttons name unit', text.includes('سطر بزر طريق: 1 سطر.'), text);
 ok('locked routes name unit', text.includes('طريقها مقفول بمستواك: 1 طريق.'), text);
 ok('faxes name unit', text.includes('البرقيات 4 برقيات · جديدة 1 برقية.'), text);
 ok('fax fates name unit', text.includes('فتحت طريقها 1 برقية · مغلقة 1 برقية.'), text);
