@@ -4,6 +4,7 @@ import { MATERIAL_PRODUCER_THEME, THEMES } from './constants';
 import { STRINGS } from './strings';
 import type { PalaceOfficeTab, ThemeCategory, ThemeId, TradedResourceKey } from './types';
 import { BRIDGE_DEFS, type Bridge, type BridgeKind } from './bridges';
+import { citizensCountAr, citizensObjectCountAr } from './countNounAr';
 
 export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock' | 'settings' | 'kingdom'
   | 'market' | 'embassies' | 'shared' | 'notifications' | 'provinces'
@@ -231,7 +232,7 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
     const place = (nameSeen.get(key) ?? 0) + 1;
     nameSeen.set(key, place);
     const base = c.jobAr ? `مواطن — ${c.jobAr}` : 'مواطن — يفتح ملفه';
-    const hintAr = total > 1 ? `${base} (${place} من ${total} بنفس الاسم)` : base;
+    const hintAr = total > 1 ? `${base} (${citizensCountAr(place)} من ${citizensObjectCountAr(total)} بنفس الاسم)` : base;
     add({ kind: 'citizen', citizenId: c.id, labelAr: c.name, hintAr },
       `${c.name} مواطن ${c.jobAr ?? ''}`);
   }

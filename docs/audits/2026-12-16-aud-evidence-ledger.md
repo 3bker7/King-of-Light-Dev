@@ -10675,3 +10675,15 @@ advisor-daily green (12/12 files). One-minute simulation sound
 (91,313 ticks, gold 1577, pop 16). Build green boot stamp
 V3.1865; manifest 427 files digest bb8d2006, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1866 search same-name citizens count: same-name citizen
+search hint printed bare counts («1 من 2 بنفس الاسم») while
+sibling citizen faces name citizens; now citizensCountAr /
+citizensObjectCountAr name citizens both sides with oblique
+dual after «من» («1 مواطن من 2 مواطنين بنفس الاسم»,
+«3 مواطنين من 11 مواطنًا»). Guard v31866 fail-before
+(7 defect fails + version/list) then 12/12 green incl.
+60 ticks; v31865, honest-text, advisor-daily green
+(4/4 files). One-minute simulation sound (91,816 ticks,
+gold 1578, pop 16). Build green boot stamp V3.1866;
+manifest 427 files digest 628c49bb, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
