@@ -1178,6 +1178,7 @@ export const CURATED = [
   'tests/v32035-registry-families-header-agreement-test.ts',
   'tests/v32036-chain-staffed-seats-header-agreement-test.ts',
   'tests/v32037-mosque-header-agreement-test.ts',
+  'tests/v32038-heavy-workers-header-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

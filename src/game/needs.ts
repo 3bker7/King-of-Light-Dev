@@ -1139,7 +1139,7 @@ export function citizenFoodNeedVarietyEffectView(
     'حاجة البالغ وحدة كاملة',
     `من 60 سنة ${ELDER_FOOD_NEED_PCT}٪ من البالغ`,
     `الشغل التقيل يزوّدها ${HEAVY_FOOD_NEED_EXTRA_PCT}٪`,
-    `أصحاب الشغل التقيل: ${workersCountAr(heavyCount)}`,
+    `${countedVerbAr(heavyCount, 'صاحب الشغل التقيل', 'صاحبا الشغل التقيل', 'أصحاب الشغل التقيل')}: ${workersCountAr(heavyCount)}`,
     'الحاجة بتحسب الدرجة والرضا بس',
     `الخصم الفعلي ${unitsOrFractionCountAr(actualDailyUnits)} يوميًا`,
     'وحدة ثابتة عن كل شخص',
