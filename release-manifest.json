@@ -1,6 +1,6 @@
 {
- "version": "V3.2091",
- "digest": "ea1ad969555958ff495115a260b018b64e085c079a6838613bd6ff1629c522dc",
+ "version": "V3.2092",
+ "digest": "32b84a5782a167f67e07b00d8e261c00c858387f19b44d804f86d76534031fd5",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "3c223cd27e4330593ce356c615c750cc750b4b5dbaa1ac60f9f53700efe6f3d1"
+   "sha256": "927aecddc01824abf73ecb7c5d198724a8c1e51334168f37abc4ec3d3edb1e89"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "ce7080aed5e3b6f903b9a2cbef3a747baacabf2da224a3494546e936968c1417"
+   "sha256": "335c9c788dfe8d7eb519b0e7a4d78ab66ee0eb1023b7b64da30eb4516beeb113"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "0bda1eeb4cf7c70349c99ae78f66396e332356acaba82425204a330abb6efd78"
+   "sha256": "5bd5672f0eca13482dce10075fb2f46e02b9b599398a2d025679559371de5ec6"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "b3ccb208ac76785655e66653648b3dc34c4d40be954e09003f531f669b1b419f"
+   "sha256": "1b4aa098fd28e4dd12bd38adc9f355b4758f6dbd860ecf4e3ce43c4b4923fe04"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ee897a4e92c5cabe388f04bf49e3b6168ee9419f1668b254dd81c5f63c629d99"
+   "sha256": "858f7c87d58b1d84ecc67b85d4326c14c1d9dab8c8b922756c0c1b454fcf996e"
   },
   {
    "path": "src/game/visas.ts",

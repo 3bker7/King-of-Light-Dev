@@ -95,7 +95,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'search-place', chapter: 3, titleAr: 'ابحث وروح',
     textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search', practiceFlag: 'search-used', useLabelAr: 'اكتب كلمة في البحث', practiceHintAr: 'افتح البحث واكتب كلمة.' },
   { id: 'embassy-ally', chapter: 3, titleAr: 'السفارة والحليف',
-    textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-used', useLabelAr: 'اضغط سفارة أو طلبًا', practiceHintAr: 'افتح السفارات واضغط واحدة.' },
+    textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-used', useLabelAr: 'اضغط سفارة أو طلبًا', useTargetAr: 'اضغط سفارة', practiceHintAr: 'افتح السفارات واضغط سفارة أو طلبًا.' },
   { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',
     textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'الولايات', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-used', useLabelAr: 'اضغط ولاية وشوفها', practiceHintAr: 'افتح الولايات واضغط ولاية.' },
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
@@ -204,8 +204,16 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  press or any HUD button no longer finishes it; only
  *  selecting a real section chip, which scrolls to and
  *  highlights that section spending nothing, does
- *  (tutorialBankSectionCounts, latched in App). Other
- *  -used steps keep generic micro-use (V3.2066). */
+ *  (tutorialBankSectionCounts, latched in App). V3.2092:
+ *  «السفارة والحليف» orders «اضغط سفارة أو طلبًا», so no
+ *  press finishes embassy-used either — refresh/collect/
+ *  approve/reject/dissolve/propose or any HUD button no
+ *  longer finish it, and the cards themselves were plain
+ *  divs with no press at all; only selecting a real
+ *  embassy/request card chip (highlight only, spending
+ *  nothing) or the empty-state «اضغط سفارة جديدة» safe
+ *  act does (tutorialEmbassyCardCounts, latched in App).
+ *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
   if (disabled) return false;
@@ -213,7 +221,8 @@ export function tutorialUsePressCounts(flag: string,
   if (flag === 'build-used' || flag === 'visit-used' ||
       flag === 'search-used' || flag === 'settings-used' ||
       flag === 'bourse-used' || flag === 'market-used' ||
-      flag === 'stock-used' || flag === 'bank-used')
+      flag === 'stock-used' || flag === 'bank-used' ||
+      flag === 'embassy-used')
     return false;
   return true;
 }
@@ -280,6 +289,21 @@ export function tutorialBankSectionCounts(
   section: string | null | undefined): boolean {
   return !!section &&
     (TUTORIAL_BANK_SECTIONS as readonly string[]).includes(section);
+}
+
+/** V3.2092: embassy-used finishes only on selecting a
+ *  real embassy/request card that exists in the panel —
+ *  unknown, empty or stale ids never do, and selecting
+ *  spends nothing (highlight only). The empty state (no
+ *  embassy, no request) has one safe act instead:
+ *  «اضغط سفارة جديدة» scrolls to the propose form (or
+ *  the sign-in notice offline), proposing nothing. */
+export const TUTORIAL_EMBASSY_NEW = 'new-embassy';
+export function tutorialEmbassyCardCounts(
+  cardId: string | null | undefined,
+  cardIds: readonly string[] | null | undefined): boolean {
+  if (cardId === TUTORIAL_EMBASSY_NEW) return true;
+  return !!cardId && !!cardIds && cardIds.includes(cardId);
 }
 
 /** V3.1460: a practice step whose every practice building is

@@ -55,6 +55,11 @@ interface EmbassyOverlayProps {
   onDissolve: (agreementId: string) => void;
   onCollectPayments: () => void;
   onClose: () => void;
+  /** V3.2092: pressing a card chip selects and highlights
+   *  that embassy/request card, spending nothing; App
+   *  latches the tutorial embassy-used from it. The
+   *  empty-state chip reports TUTORIAL_EMBASSY_NEW. */
+  onSelectCard?: (cardId: string) => void;
 }
 
 export function EmbassyOverlay({
@@ -75,7 +80,41 @@ export function EmbassyOverlay({
   onDissolve,
   onCollectPayments,
   onClose,
+  onSelectCard,
 }: EmbassyOverlayProps) {
+  const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const selectCard = (cardId: string) => {
+    setSelectedCard(cardId);
+    onSelectCard?.(cardId);
+  };
+  const cardRing = (cardId: string) =>
+    selectedCard === cardId
+      ? ' ring-2 ring-[#C9962E] ring-offset-1' : '';
+  // V3.2092 empty-state safe act: scroll to the propose
+  // form (sign-in notice offline), proposing nothing.
+  const selectNewEmbassy = () => {
+    selectCard('new-embassy');
+    document.getElementById('embassy-propose')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!document.getElementById('embassy-propose'))
+      document.getElementById('embassy-offline')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const cardChip = (cardId: string, labelAr: string) => (
+    <button
+      type="button"
+      aria-label={labelAr}
+      aria-pressed={selectedCard === cardId}
+      onClick={() => selectCard(cardId)}
+      className={`min-h-11 px-3 rounded-xl border font-black text-xs transition-colors ${
+        selectedCard === cardId
+          ? 'bg-[#14524A] border-[#14524A] text-white'
+          : 'bg-[#FAF4E4] border-[#DFC996] text-[#2B2118] hover:bg-[#F3E6C6]'
+      }`}
+    >
+      شوفها
+    </button>
+  );
   const otherKingdoms = kingdoms.filter((k) => k.uid !== myUid);
   const [targetHostUid, setTargetHostUid] = useState<string>(
     initialTargetHostUid && initialTargetHostUid !== myUid
@@ -207,7 +246,7 @@ export function EmbassyOverlay({
           </div>
 
           {!isOnline && (
-            <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-center font-bold text-[#6F5C43]">
+            <div id="embassy-offline" className={`p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-center font-bold text-[#6F5C43]${cardRing('new-embassy')}`}>
               سجّل الدخول عبر «العالم المشترك» لإدارة السفارات الثنائية.
             </div>
           )}
@@ -255,7 +294,7 @@ export function EmbassyOverlay({
                 return (
                 <div
                   key={ag.id}
-                  className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-2"
+                  className={`p-2.5 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-2${cardRing(ag.id)}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="font-extrabold text-[#2B2118]">
@@ -274,6 +313,8 @@ export function EmbassyOverlay({
                     <p>الرسم يروح لقصر الشعب.</p>
                   </div>
                   <div className="flex items-center gap-2">
+                    {cardChip(ag.id,
+                      `اضغط طلب ${ag.guestNameAr ?? 'مملكة مجاورة'}`)}
                     <button
                       type="button"
                       disabled={busy || !acceptGate.ok}
@@ -310,9 +351,27 @@ export function EmbassyOverlay({
               {countedVerbAr(liveAgreements.length, 'السفارة القائمة', 'السفارتان القائمتان', 'السفارات القائمة')} ({embassiesCountAr(liveAgreements.length)})
             </h3>
             {liveAgreements.length === 0 ? (
-              <p className="text-[#6F5C43] py-2">
-                لا توجد سفارات نشطة أو معلّقة حالياً.
-              </p>
+              <div className="py-2 space-y-2">
+                <p className="text-[#6F5C43]">
+                  لا توجد سفارات نشطة أو معلّقة حالياً.
+                </p>
+                {incomingPending.length === 0 &&
+                  outgoingPending.length === 0 && (
+                  <button
+                    type="button"
+                    aria-label="اضغط سفارة جديدة"
+                    aria-pressed={selectedCard === 'new-embassy'}
+                    onClick={selectNewEmbassy}
+                    className={`min-h-11 px-3 rounded-xl border font-black text-xs transition-colors ${
+                      selectedCard === 'new-embassy'
+                        ? 'bg-[#14524A] border-[#14524A] text-white'
+                        : 'bg-[#FAF4E4] border-[#DFC996] text-[#2B2118] hover:bg-[#F3E6C6]'
+                    }`}
+                  >
+                    سفارة جديدة
+                  </button>
+                )}
+              </div>
             ) : (
               liveAgreements.map((ag) => {
                 const isHost = ag.hostUid === myUid;
@@ -326,7 +385,7 @@ export function EmbassyOverlay({
                 return (
                   <div
                     key={ag.id}
-                    className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5"
+                    className={`p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5${cardRing(ag.id)}`}
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5">
@@ -394,6 +453,9 @@ export function EmbassyOverlay({
                       )}
                     </div>
 
+                    <div className="pt-1 flex justify-end">
+                      {cardChip(ag.id, `اضغط سفارة ${partnerName}`)}
+                    </div>
                     {isOnline && !hasDissolveScheduled && (
                       <div className="pt-1 flex justify-end">
                         <button
@@ -421,12 +483,14 @@ export function EmbassyOverlay({
               {outgoingPending.map((ag) => (
                 <div
                   key={ag.id}
-                  className="p-2 rounded-xl bg-[#F8EED8] border border-[#E3D3AC] text-xs space-y-1"
+                  className={`p-2 rounded-xl bg-[#F8EED8] border border-[#E3D3AC] text-xs space-y-1${cardRing(ag.id)}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-[#2B2118]">
                       إلى {ag.hostNameAr ?? 'مملكة مضيفة'}
                     </span>
+                    {cardChip(ag.id,
+                      `اضغط طلب مرسل إلى ${ag.hostNameAr ?? 'مملكة مضيفة'}`)}
                     <span className="font-bold text-[#6F5C43] tabular-nums-latin">
                       عرض {ag.priceAgreed} ذهب · مستني الموافقة
                     </span>
@@ -439,7 +503,7 @@ export function EmbassyOverlay({
 
           {/* Propose new embassy form */}
           {isOnline && (
-            <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2.5">
+            <div id="embassy-propose" className={`p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2.5${cardRing('new-embassy')}`}>
               <div className="font-extrabold text-[#2B2118]">
                 اقتراح سفارة جديدة
               </div>

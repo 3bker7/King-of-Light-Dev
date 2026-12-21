@@ -158,7 +158,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // press finishes market-used either — only selecting a
   // really listed offer in App does. V3.2090: no press
   // finishes stock-used either — only selecting a real
-  // traded resource row in App does.
+  // traded resource row in App does. V3.2092: no press
+  // finishes embassy-used either — only selecting a real
+  // embassy/request card (or the empty-state new-embassy
+  // act) in App does.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

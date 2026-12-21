@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5759,6 +5759,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onReject={(id) => void handleRejectEmbassy(id)}
           onDissolve={(id) => void handleDissolveEmbassy(id)}
           onCollectPayments={() => void handleCollectEmbassyPayments()}
+          onSelectCard={(id) => {
+            // V3.2092: «اضغط سفارة أو طلبًا» finishes only
+            // on selecting a real embassy/request card (or
+            // the empty-state new-embassy act) while the
+            // panel is open — any other press never does,
+            // and selecting spends nothing.
+            if (embassyOverlayOpen &&
+                tutorialEmbassyCardCounts(id,
+                  embassyAgreements.map((a) => a.id)))
+              setOpenedFlags((prev) =>
+                prev.includes('embassy-used')
+                  ? prev : [...prev, 'embassy-used']);
+          }}
           onClose={() => setEmbassyOverlayOpen(false)}
         />
       )}

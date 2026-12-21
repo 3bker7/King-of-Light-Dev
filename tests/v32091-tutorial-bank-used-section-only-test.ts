@@ -1,4 +1,4 @@
-// V3.2091 — owner tutorial defect follow-up: «بنك الشعب»
+// V3.2092 — owner tutorial defect follow-up: «بنك الشعب»
 // use beat ordered «افتح تبويبًا داخل البنك», but
 // BankOverlay has no tabs at all (stacked scroll sections)
 // and the generic micro-use latch completed bank-used on
@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2091', GAME_VERSION === 'V3.2091', GAME_VERSION);
+ok('version is V3.2092', GAME_VERSION === 'V3.2092', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32091-tutorial-bank-used-section-only-test.ts'"));
@@ -64,7 +64,7 @@ ok('earlier steps still press-proof',
   counts('stock-used', 'اضغط مورد قمح 5') === false &&
   counts('market-used', 'اضغط عرض قمح') === false);
 ok('other used steps keep generic press',
-  counts('embassy-used', 'سفارة الحليف') === true);
+  counts('provinces-used', 'ولاية الشمال') === true);
 // Panel chips are real section buttons that scroll and
 // highlight; App latches bank-used only from selection.
 const panel = readFileSync('src/components/BankOverlay.tsx', 'utf8');
