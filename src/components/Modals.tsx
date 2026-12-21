@@ -65,6 +65,8 @@ interface BourseModalProps {
   onExecuteRemedy?: (action: AdvisorAction) => void;
   isDeveloper?: boolean;
   developerMarketBlocked?: boolean;
+  /** V3.2088: real resource selection (tutorial practice). */
+  onSelectResource?: (resource: TradedResourceKey) => void;
 }
 
 export function BourseModal({
@@ -79,6 +81,7 @@ export function BourseModal({
   onExecuteRemedy,
   isDeveloper = false,
   developerMarketBlocked = false,
+  onSelectResource,
 }: BourseModalProps) {
   return (
     <div
@@ -131,6 +134,7 @@ export function BourseModal({
             onExecuteRemedy={onExecuteRemedy}
             isDeveloper={isDeveloper}
             developerMarketBlocked={developerMarketBlocked}
+            onSelectResource={onSelectResource}
           />
         </div>
       </div>

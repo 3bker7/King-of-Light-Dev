@@ -152,7 +152,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // does; focusing the empty field or any button never do,
   // and programmatic query fills fire no input event.
   // V3.2087: no press finishes settings-used either — only
-  // a real changed setting value in App does.
+  // a real changed setting value in App does. V3.2088: no
+  // press finishes bourse-used either — only selecting a
+  // real traded resource card in App does.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

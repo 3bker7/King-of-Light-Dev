@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5866,6 +5866,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           isDeveloper={isDeveloperModeActive}
           developerMarketBlocked={devMarketBlocked}
           onTrade={handleTradeResource}
+          onSelectResource={(resource) => {
+            // V3.2088: «اختر موردًا وشوف سعره» finishes only
+            // on selecting a real traded resource while the
+            // bourse is open — buy/sell/max presses never do.
+            if (bourseModalOpen &&
+                tutorialBourseResourceCounts(resource))
+              setOpenedFlags((prev) =>
+                prev.includes('bourse-used')
+                  ? prev : [...prev, 'bourse-used']);
+          }}
           onClose={() => setBourseModalOpen(false)}
           onExecuteRemedy={handleExecuteRemedy}
         />

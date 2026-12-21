@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2087', GAME_VERSION === 'V3.2087', GAME_VERSION);
+ok('version is V3.2088', GAME_VERSION === 'V3.2088', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32086-tutorial-search-used-word-only-test.ts'"));
@@ -63,7 +63,7 @@ ok('other field word never counts',
   word('', 'قمح') === false);
 // Other -used steps keep generic in-place micro-use.
 ok('other used steps keep generic press',
-  counts('bourse-used', 'قمح قمح') === true &&
+  counts('bourse-used', 'قمح قمح') === false &&
   counts('market-used', 'عرض قمح') === true);
 ok('build/visit still press-proof',
   counts('build-used', 'بطاقة بناء بئر ماء') === false &&

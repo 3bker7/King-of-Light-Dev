@@ -66,6 +66,9 @@ interface BoursePanelProps {
   /** Developer ACCOUNT (both modes): administration only — trades
    *  are refused up front with the reason, never after the tap. */
   developerMarketBlocked?: boolean;
+  /** V3.2088: real resource selection (tutorial practice);
+   *  selecting spends no trade. */
+  onSelectResource?: (resource: TradedResourceKey) => void;
 }
 
 /** The «وجهتك» (your destination) line per detector. Only two name a
@@ -109,7 +112,11 @@ export function BoursePanel({
   onExecuteRemedy,
   isDeveloper = false,
   developerMarketBlocked = false,
+  onSelectResource,
 }: BoursePanelProps) {
+  // V3.2088: chosen resource card stays highlighted.
+  const [selectedResource, setSelectedResource] =
+    useState<TradedResourceKey | null>(null);
   // Chain Step 3, element 8 (Mizan م6): the Scale of the kingdom is
   // read where prices are made — this bourse. Every number below
   // comes from computeMizanGauges' named derivations; the six
@@ -423,12 +430,21 @@ export function BoursePanel({
           return (
             <div
               key={resource}
-              className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2"
+              className={`p-2.5 rounded-xl bg-[#FDF8EC] border space-y-2 ${selectedResource === resource ? 'border-[#14524A] ring-2 ring-[#14524A]/40' : 'border-[#E3D3AC]'}`}
             >
               {/* Header row */}
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-[#14524A]/10 text-[#14524A] flex items-center justify-center">
+                <button
+                  type="button"
+                  aria-label={`اختر مورد ${STRINGS.resources[resource]}`}
+                  aria-pressed={selectedResource === resource}
+                  onClick={() => {
+                    setSelectedResource(resource);
+                    onSelectResource?.(resource);
+                  }}
+                  className="flex items-center gap-2 min-h-11 text-right rounded-lg px-1 -mx-1 hover:bg-[#14524A]/5 transition-colors"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-[#14524A]/10 text-[#14524A] flex items-center justify-center shrink-0">
                     <ResourceIcon resource={resource} className="w-4 h-4" />
                   </div>
                   <div>
@@ -494,7 +510,10 @@ export function BoursePanel({
                         );
                       })()}
                   </div>
-                </div>
+                  {selectedResource === resource && (
+                    <span className="text-xs font-extrabold text-[#14524A] shrink-0">مختار</span>
+                  )}
+                </button>
 
                 {/* Price & Daily change */}
                 <div className="text-left">

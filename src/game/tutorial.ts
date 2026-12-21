@@ -6,7 +6,7 @@
 // program is phased: a short start chapter for a new king, then
 // later chapters offered when their place first matters — never
 // all steps back to back. Every line stays under 12 words.
-import { THEMES, TUTORIAL_STORAGE_KEY } from './constants';
+import { THEMES, TRADED_RESOURCES, TUTORIAL_STORAGE_KEY } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
 import { stepsObjectCountAr } from './countNounAr';
 import { STRINGS } from './strings';
@@ -80,7 +80,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['bridge', 'lamp_post'], practiceHintAr: 'عمود النور مش شغال: ابنِه أو صلّحه.' },
   // Chapter 3 — the wider world: trade, visit, settings.
   { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
-    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'البورصة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-used', useLabelAr: 'اختر موردًا وشوف سعره', practiceHintAr: 'افتح البورصة واختر موردًا.' },
+    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'البورصة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-used', useLabelAr: 'اختر موردًا وشوف سعره', useTargetAr: 'اختر مورد', practiceHintAr: 'افتح البورصة واختر موردًا.' },
   { id: 'market-players', chapter: 3, titleAr: 'سوق اللاعبين',
     textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'السوق العالمي', rewardGold: 4, trigger: 'market', practiceFlag: 'market-used', useLabelAr: 'اضغط عرضًا وشوف تفاصيله', practiceHintAr: 'افتح السوق واضغط عرضًا.' },
   { id: 'visit-kingdoms', chapter: 3, titleAr: 'زيارة الممالك',
@@ -181,14 +181,20 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  no press finishes settings-used either — نسخ الرابط or
  *  دليل المملكة no longer finish it; only a real changed
  *  setting value while Settings is open does
- *  (tutorialSettingsChanged, latched in App). Other -used
- *  steps keep their generic in-place micro-use (V3.2066). */
+ *  (tutorialSettingsChanged, latched in App). V3.2088:
+ *  «البورصة» orders «اختر موردًا وشوف سعره», so no press
+ *  finishes bourse-used either — buy/sell batches or max
+ *  no longer finish it with no resource chosen; only
+ *  selecting a real traded resource card does
+ *  (tutorialBourseResourceCounts, latched in App). Other
+ *  -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
   if (disabled) return false;
   if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return false;
   if (flag === 'build-used' || flag === 'visit-used' ||
-      flag === 'search-used' || flag === 'settings-used')
+      flag === 'search-used' || flag === 'settings-used' ||
+      flag === 'bourse-used')
     return false;
   return true;
 }
@@ -215,6 +221,15 @@ export function tutorialSettingsChanged(
   return before.muted !== after.muted ||
     before.qualityMode !== after.qualityMode ||
     before.perfOverlay !== after.perfOverlay;
+}
+
+/** V3.2088: bourse-used finishes only on selecting a
+ *  real traded resource — unknown/empty never do, and
+ *  selecting spends no trade. */
+export function tutorialBourseResourceCounts(
+  resource: string | null | undefined): boolean {
+  return !!resource &&
+    (TRADED_RESOURCES as string[]).includes(resource);
 }
 
 /** V3.1460: a practice step whose every practice building is
