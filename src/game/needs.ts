@@ -1056,7 +1056,7 @@ export function citizenFoodNeedVarietyEffectView(
       ...(operatingSource
         ? []
         : ['مخزن المملكة مقفل بلا مصدر شغال', 'مش محسوب واصل له']),
-      `تغطيته ${citizenCoverage} من حاجته`,
+      `تغطيته ${Math.round(citizenCoverage * 100)}٪ من حاجته`,
       `درجة غذاؤه دلوقتي ${citizenFoodScore} من 100`,
       ...(citizenHealthDrag < 0
         ? ['صحته تحت 30 من 100', 'الدرجة ناقصة 10 نقطة بسببها']

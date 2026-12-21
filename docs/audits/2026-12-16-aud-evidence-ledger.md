@@ -11860,3 +11860,30 @@ manifest 427 files digest
 f801a62b, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1933 citizen coverage percent:
+the citizen food card printed
+coverage as a raw decimal ratio
+(«تغطيته 0.5 من حاجته») with no
+percent sign, while sibling
+percent faces name ٪. Coverage
+now reads as a whole percent
+derived from the same ratio
+(«تغطيته 50٪ من حاجته», zero
+«تغطيته 0٪ من حاجته»). Display
+only; the coverage ratio and no
+frozen-economy number changed.
+Guard v31933 fail-before (5 defect
+fails + version/list, behavioral)
+then green 10/10 incl. 60 ticks;
+v31932, v31902, honest-text,
+advisor-daily (83/83) green;
+v3342 four fails identical to
+the V3.1932 base (21/25 both).
+One-minute simulation sound
+(94,806 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1933;
+manifest 427 files digest
+213b40fd, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

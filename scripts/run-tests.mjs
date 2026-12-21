@@ -1073,6 +1073,7 @@ export const CURATED = [
   'tests/v31930-referral-citizens-invited-count-test.ts',
   'tests/v31931-times-dual-no-numeral-test.ts',
   'tests/v31932-housing-capacity-count-test.ts',
+  'tests/v31933-citizen-coverage-percent-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
