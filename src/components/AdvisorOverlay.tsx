@@ -396,6 +396,7 @@ function IntroCardBlock({
   replayLabel: string;
 }) {
   const [introOpen, setIntroOpen] = useState(false);
+  const helpId = `intro-help-${seenKey}`;
 
   useEffect(() => {
     try {
@@ -422,12 +423,14 @@ function IntroCardBlock({
         type="button"
         onClick={() => setIntroOpen(true)}
         aria-label={replayLabel}
+        aria-expanded={introOpen}
+        aria-controls={helpId}
         className="w-11 h-11 rounded-full bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#8A5F12] flex items-center justify-center transition-colors shrink-0"
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
       {introOpen && (
-        <div className="p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 w-full">
+        <div id={helpId} className="p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 w-full">
           <div className="text-[12px] font-extrabold">
             المستشار: {card.titleAr}
           </div>
