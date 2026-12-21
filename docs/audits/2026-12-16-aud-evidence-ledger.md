@@ -10437,3 +10437,14 @@ files). One-minute simulation sound (94,957 ticks, gold
 1573, pop 16). Build green boot stamp V3.1844; manifest
 427 files digest 7f8f4a37, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1845 material chip units: build material chips printed
+have/needed as a bare ratio («الطوب 2/3») and aria named
+only the needed side; now both visible and aria name both
+sides via existing unitsCountAr («2 وحدتان من 3 وحدات»).
+Guard v31845 fail-before (7 defect fails + version/list)
+then green incl. 60 ticks; v31844, honest-text,
+advisor-daily and material neighbours green (15/15
+files). One-minute simulation sound (92,716 ticks, gold
+1573, pop 16). Build green boot stamp V3.1845; manifest
+427 files digest 79726caa, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
