@@ -13310,3 +13310,33 @@ files digest 588ae25d,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1983 mizan basket band
+plain: inflation and
+deflation detector lines
+printed raw interval
+notation («فوق [85، 125]»)
+with band bounds hand-
+duplicated despite the
+BASKET_INDEX_MIN/MAX
+constants. Now each line
+names the crossed bound
+in plain Arabic from the
+same constant («فوق حدّها
+125 نقطة»). Display only;
+no detector threshold or
+frozen-economy number
+changed. Guard v31983
+failed before (6 defect +
+version) then green 13/13
+incl. 60 ticks; v31982,
+honest-text, advisor-daily
+green. One-minute
+simulation sound (96,075
+ticks, gold 1569, pop 16).
+Build green boot stamp
+V3.1983; manifest 427
+files digest ab78d121,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.
