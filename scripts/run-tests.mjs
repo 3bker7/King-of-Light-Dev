@@ -1119,6 +1119,7 @@ export const CURATED = [
   'tests/v31976-labor-roster-counts-test.ts',
   'tests/v31977-shop-ledger-gold-test.ts',
   'tests/v31978-chain-staffed-seats-count-test.ts',
+  'tests/v31979-labor-cv-pronoun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

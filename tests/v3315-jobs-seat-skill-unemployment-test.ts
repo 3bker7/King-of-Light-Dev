@@ -133,7 +133,7 @@ function citizen(over: Partial<Citizen>): Citizen {
     'unemployment differs from seekers; senior and no-CV named');
   ok(text.includes('العاطل والباحث مش نفس العدد')
     && text.includes('كبير السن ممكن يتعيّن')
-    && text.includes('3 عاطلين لسه سيرته مش نشطة'),
+    && text.includes('3 عاطلين لسه سيرهم مش نشطة'),
     'unemployment versus seeker limits declared');
   ok(text.includes('شهر شغل فعلي في المهنة بيزوّد 4 نقاط')
     && text.includes('الحد 100 نقطة بعد 25 شهر')

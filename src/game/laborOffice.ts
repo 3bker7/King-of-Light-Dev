@@ -12,7 +12,7 @@ import { computeWorkerCounts, workingCitizenIds, type WorkerCounts } from './wor
 import {
   citizensCountAr, countedVerbAr, monthsCountAr, pointsCountAr,
   seatsCountAr,
-  seekersCountAr, staleRecordsCountAr, unemployedCountAr,
+  seekersCountAr, staleRecordsCountAr, theirCvAr, unemployedCountAr,
   workersCountAr,
 } from './countNounAr';
 import type {
@@ -829,7 +829,7 @@ export function jobsSkillUnemploymentView(
     'العاطل والباحث مش نفس العدد.',
     'كبير السن ممكن يتعيّن ويتحسب بيشتغل.',
     ...(unemployedWithoutCv > 0
-      ? [`فيه ${unemployedCountAr(unemployedWithoutCv)} لسه سيرته مش نشطة.`]
+      ? [`فيه ${unemployedCountAr(unemployedWithoutCv)} لسه ${theirCvAr(unemployedWithoutCv)} مش نشطة.`]
       : []),
     `شهر شغل فعلي في المهنة بيزوّد ${pointsCountAr(SKILL_LEVEL_PER_MONTH)}.`,
     `الحد ${pointsCountAr(SKILL_LEVEL_MAX)} بعد ${monthsCountAr(SKILL_LEVEL_MAX / SKILL_LEVEL_PER_MONTH)}؛ السرعة لحد +٥٠٪.`,

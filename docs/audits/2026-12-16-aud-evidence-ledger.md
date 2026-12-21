@@ -13153,3 +13153,36 @@ files digest 3bba6b0e,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1979 labor CV pronoun:
+labor-office no-CV line
+printed a fixed singular
+pronoun after every count
+«3 عاطلين لسه سيرته مش
+نشطة» (dual likewise),
+while the counted noun
+itself varies. Now via
+theirCvAr («سيرته/
+سيرتهما/سيرهم», eleven
+keeps plural). Display
+only; no unemployment or
+frozen-economy number
+changed. Guard v31979
+failed before (helper
+absent + version + list)
+then green 11/11 incl.
+60 ticks; v31978,
+honest-text (36/36),
+advisor-daily (83/83)
+green; v3315 3 fails
+identical on V3.1978
+base (pin updated).
+One-minute simulation
+sound (90,567 ticks,
+gold 1577, pop 16).
+Build green boot stamp
+V3.1979; manifest 427
+files digest e815dca3,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.
