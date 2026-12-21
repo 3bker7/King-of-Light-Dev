@@ -34,10 +34,10 @@ const pageText = (shops: number, priv: number): string => {
 };
 
 const two = pageText(2, 1);
-ok('two shops named', two.includes('محلات مملكتك: محلان') && !two.includes('2 محلان'), two);
-ok('one private shop named', two.includes('الخاصة منها: 1 محل'), two);
+ok('two shops named', two.includes('محلا مملكتك: محلان') && !two.includes('2 محلان'), two);
+ok('one private shop named', two.includes('الخاص منهما: 1 محل'), two);
 const eleven = pageText(11, 3);
-ok('eleven shops named', eleven.includes('محلات مملكتك: 11 محلًا'), eleven);
+ok('eleven shops named', eleven.includes('محل مملكتك: 11 محلًا'), eleven);
 ok('three private shops named', eleven.includes('الخاصة منها: 3 محلات'), eleven);
 const zero = pageText(0, 0);
 ok('zero shops declared', zero.includes('محلات مملكتك: 0 محل'), zero);

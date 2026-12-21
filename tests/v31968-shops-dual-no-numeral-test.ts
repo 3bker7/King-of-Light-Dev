@@ -36,7 +36,7 @@ const cubes = base.cubes.map((c, i) => i < 2
 const ch = deriveLoreChapters({ ...base, cubes, personalGoal: pg } as never);
 const text = ch[2].pages[2].textAr;
 ok('lore line dual without numeral',
-  text.includes('محلات مملكتك: محلان') && text.includes('الخاصة منها: محلان')
+  text.includes('محلا مملكتك: محلان') && text.includes('الخاصان منهما: محلان')
   && !text.includes('2 محلان'), text);
 ok('lore lines under 12 words',
   text.split('\n').every((l) => l.split(/\s+/).filter(Boolean).length < 12), text);

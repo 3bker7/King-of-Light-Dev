@@ -11,7 +11,7 @@
 // no candidate or no voter reads «غير منشور», never a fake winner.
 import { ageYears } from './citizens';
 import {
-  adultsCountAr, adultsObjectCountAr, noblesCountAr, shopsCountAr, votersCountAr, votesCountAr, votesObjectCountAr,
+  adultsCountAr, adultsObjectCountAr, countedVerbAr, noblesCountAr, shopsCountAr, votersCountAr, votesCountAr, votesObjectCountAr,
 } from './countNounAr';
 import { playerLevelFromState } from './personalGoals';
 import { workingCitizenIds } from './workerCounts';
@@ -153,6 +153,10 @@ const IMG='/textures/terrain-patterns.jpg';
 export function deriveLoreChapters(state: GameState): LoreChapter[] {
   const shops=state.cubes.filter(c=>c.themeId==='shop'||c.secondThemeId==='shop');
   const privateShops=shops.filter(c=>typeof c.privateOwnerId==='number').length;
+  // V3.2042: private label agrees on two axes — adjective by
+  // private count (11 keeps «الخاصة», non-human plural), pronoun
+  // by total count («منه/منهما/منها»).
+  const privateLabelAr=`${privateShops===1?'الخاص':privateShops===2?'الخاصان':'الخاصة'} ${shops.length===1?'منه':shops.length===2?'منهما':'منها'}`;
   const rumor=state.marketStory.at(-1)?.textAr ?? 'غير منشور — لا إشاعة سوق مسجلة بعد';
   // V3.885: one unified level — reading the XP level alone left
   // chapter part 2 «locked (your level 1)» in the advisor for a
@@ -179,7 +183,7 @@ export function deriveLoreChapters(state: GameState): LoreChapter[] {
    {level:3,titleAr:'الفصل 3: إشاعات واحتكار (المستوى 3)',pages:[
     page(`النبلاء نشروا إشاعات أن أسعار الموارد سترتفع. المسجل في سوقك: ${rumor}`,'إشاعة السوق'),
     page('خاف الناس فاشتروا كل المنتجات بكل ثروتهم، فوقعوا في الفخ.','شراء الخوف'),
-    page(`انتهز النبلاء الفرصة واحتكروا السلع بحجة نفادها.\nمحلات مملكتك: ${shopsCountAr(shops.length)}،\nالخاصة منها: ${shopsCountAr(privateShops)}.`,'احتكار السلع'),
+    page(`انتهز النبلاء الفرصة واحتكروا السلع بحجة نفادها.\n${countedVerbAr(shops.length, 'محل مملكتك', 'محلا مملكتك', 'محلات مملكتك')}: ${shopsCountAr(shops.length)}،\n${privateLabelAr}: ${shopsCountAr(privateShops)}.`,'احتكار السلع'),
     page('اشتكى النبلاء للملك أنهم لا يقدرون على السيطرة على المنتجات.','شكوى النبلاء'),
     page('واشتكى الشعب إلى الملك من الغلاء والندرة.','شكوى الشعب'),
     page('قدرات الملك لم تعد سليمة، فاضطر لطلب مساعدة النبلاء.','الملك يستعين بالنبلاء'),
