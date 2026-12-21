@@ -278,6 +278,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
             cover: match && r.width > 0 && r.height > 0 &&
               !n.closest('[data-tutorial-overlay]')
               ? coverOf(n as HTMLElement, r, clip) : undefined,
+            // V3.2081: a disabled (level-locked) card cannot
+            // receive the ordered press — never ring it.
+            disabled: (n as HTMLButtonElement).disabled === true,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
       const hit = beatTargetAr

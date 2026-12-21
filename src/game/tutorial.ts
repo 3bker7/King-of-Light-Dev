@@ -38,6 +38,9 @@ export interface TutorialStep {
   practiceHintAr?: string;
   /** V3.2066 micro-use inside the place, not just its door. */
   useLabelAr?: string;
+  /** V3.2081: real aria-label the use beat rings, when the
+   *  inside control carries one; absent glows nothing fake. */
+  useTargetAr?: string;
 }
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
@@ -45,7 +48,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'welcome-treasury', chapter: 1, titleAr: 'أهلًا بك يا ملك',
     textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 0 },
   { id: 'build-menu', chapter: 1, titleAr: 'ابنِ من هنا',
-    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2, practiceFlag: 'build-used', useLabelAr: 'اختر أي بطاقة مبنى', practiceHintAr: 'افتح البناء واختر بطاقة مبنى.' },
+    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2, practiceFlag: 'build-used', useLabelAr: 'اختر أي بطاقة مبنى', useTargetAr: 'بطاقة بناء', practiceHintAr: 'افتح البناء واختر بطاقة مبنى.' },
   { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
     textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'well', practiceHintAr: 'البئر مش شغال: ابنِه أو ادفع صيانته.' },
   { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',
@@ -276,6 +279,9 @@ export interface GlowCandidate {
   /** Fraction of the visible part covered by a layer above
    *  (0 pressable, 1 fully covered); absent = unmeasured. */
   cover?: number;
+  /** V3.2081: a disabled place (level-locked card) cannot
+   *  receive the press the ring orders — never lit. */
+  disabled?: boolean;
 }
 /** Effective visible bounds: viewport ∩ scroll clip. */
 export function glowBounds(c: GlowCandidate) {
@@ -300,7 +306,7 @@ export function pickGlowTarget<T extends GlowCandidate>(
   let bestWeakest = -1;
   for (const c of candidates) {
     if (!c.label.includes(targetAr) || c.w <= 0 || c.h <= 0 ||
-      c.insideTutorial) continue;
+      c.insideTutorial || c.disabled) continue;
     const b = glowBounds(c);
     const sx = shown(c.x, c.w, b.loX, b.hiX);
     const sy = shown(c.y, c.h, b.loY, b.hiY);
@@ -339,7 +345,7 @@ export function tutorialOffscreenHint<T extends GlowCandidate>(
   if (!targetAr) return null;
   if (pickGlowTarget(candidates, targetAr)) return null;
   const real = candidates.filter((c) => c.label.includes(targetAr) &&
-    c.w > 0 && c.h > 0 && !c.insideTutorial &&
+    c.w > 0 && c.h > 0 && !c.insideTutorial && !c.disabled &&
     c.x !== undefined && c.y !== undefined &&
     c.vw !== undefined && c.vh !== undefined);
   if (!real.length)
@@ -623,8 +629,11 @@ export function tutorialBeats(step: TutorialStep,
       { id: 'open', labelAr: 'افتح المكان المضيء',
         targetAr: step.targetAr,
         done: used || practiceFlags.includes(door) },
+      // V3.2081: «ابنِ من هنا» choose beat rings a real
+      // building card («بطاقة بناء …» in BuildDock) instead
+      // of glowing nothing after the menu opened.
       { id: 'use', labelAr: step.useLabelAr ?? 'استعمل المكان فعلًا',
-        targetAr: '', done: used },
+        targetAr: step.useTargetAr ?? '', done: used },
     ];
   }
   // V3.2079 owner defect: «شروط البناء» glowed the build list
