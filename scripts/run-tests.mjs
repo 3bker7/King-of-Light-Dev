@@ -1294,6 +1294,7 @@ export const CURATED = [
   'tests/v32151-citizen-wardrobe-help-expanded-test.ts',
   'tests/v32152-citizen-class-help-expanded-test.ts',
   'tests/v32153-citizen-health-help-expanded-test.ts',
+  'tests/v32154-citizen-inheritance-help-expanded-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

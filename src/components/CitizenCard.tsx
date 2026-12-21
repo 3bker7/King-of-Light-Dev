@@ -998,7 +998,9 @@ export function CitizenCard({
                 {inheritanceCard && (
                   <button
                     type="button"
-                    aria-label="ما هذا؟"
+                    aria-label="ما ميراث المواطن؟"
+                    aria-expanded={inheritanceHelpOpen}
+                    aria-controls="citizen-inheritance-help"
                     onClick={() => setInheritanceHelpOpen((v) => !v)}
                     className="min-h-11 min-w-11 rounded-full border border-[#8A6414] text-[#8A6414] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                   >
@@ -1035,7 +1037,7 @@ export function CitizenCard({
                 </div>
               )}
               {inheritanceHelpOpen && inheritanceCard && (
-                <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">
+                <div id="citizen-inheritance-help" className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">
                   <div className="font-extrabold text-[#8A6414]">{inheritanceCard.titleAr}</div>
                   <div>{inheritanceCard.benefitAr}</div>
                   <div>{inheritanceCard.helpAr}</div>
