@@ -15,6 +15,7 @@ import {
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
   tutorialBeatReactionAr, tutorialUsePressCounts,
+  tutorialSearchWordCounts,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -145,7 +146,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // V3.2084: no press finishes build-used (real selection
   // state in App does). V3.2085: no press finishes visit-used
   // either (real user camera motion in App does) — the old
-  // any-click/input visit case is gone.
+  // any-click/input visit case is gone. V3.2086: no press
+  // finishes search-used either — only a real non-empty
+  // input event in «حقل البحث» inside the search panel
+  // does; focusing the empty field or any button never do,
+  // and programmatic query fills fire no input event.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;
@@ -162,6 +167,15 @@ export function TutorialOverlay({ active, onClaim, onClose,
       const name = `${ctl.getAttribute('aria-label') ?? ''} ${ctl.textContent ?? ''}`;
       const disabled = (ctl as HTMLButtonElement).disabled ||
         ctl.getAttribute('aria-disabled') === 'true';
+      if (flag === 'search-used') {
+        if (e.type !== 'input' || disabled) return;
+        if (!ctl.closest('[data-search-panel]')) return;
+        const value = (ctl as HTMLInputElement).value ?? '';
+        if (!tutorialSearchWordCounts(
+          ctl.getAttribute('aria-label') ?? '', value)) return;
+        onUse(flag);
+        return;
+      }
       if (!tutorialUsePressCounts(flag, name, disabled)) return;
       onUse(flag);
     };

@@ -169,14 +169,30 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  no press finishes visit-used either — App latches it
  *  from the engine's real user-camera signal (drag/pinch/
  *  wheel/zoom/keys) while visiting; leaving, a banner tap
- *  or typing elsewhere no longer finish it. Other -used
+ *  or typing elsewhere no longer finish it. V3.2086:
+ *  «ابحث وروح» orders «اكتب كلمة في البحث», so no press
+ *  finishes search-used either — focusing the empty field
+ *  or any button no longer finishes it; only a real
+ *  non-empty input in «حقل البحث» does
+ *  (tutorialSearchWordCounts, wired input-event-only in
+ *  the overlay, never from searchQuery state, which
+ *  return-to-place fills programmatically). Other -used
  *  steps keep their generic in-place micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
   if (disabled) return false;
   if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return false;
-  if (flag === 'build-used' || flag === 'visit-used') return false;
+  if (flag === 'build-used' || flag === 'visit-used' ||
+      flag === 'search-used') return false;
   return true;
+}
+
+/** V3.2086: search-used finishes only on a real written
+ *  word in the search field itself — empty/whitespace and
+ *  any other field (world-map kingdom search) never do. */
+export function tutorialSearchWordCounts(label: string,
+  value: string): boolean {
+  return label === 'حقل البحث' && value.trim().length > 0;
 }
 
 /** V3.1460: a practice step whose every practice building is
