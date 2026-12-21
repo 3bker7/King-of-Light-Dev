@@ -1218,6 +1218,7 @@ export const CURATED = [
   'tests/v32075-tutorial-glow-best-twin-test.ts',
   'tests/v32076-tutorial-glow-scroll-clip-test.ts',
   'tests/v32077-tutorial-glow-occlusion-test.ts',
+  'tests/v32078-tutorial-idle-no-glow-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -680,11 +680,18 @@ export function tutorialIdleHint(step: TutorialStep,
   if (beat?.id === 'locked')
     return { level: 1, textAr: `${beat.labelAr} — كمّل أهدافك.` };
   const what = beat?.labelAr ?? step.textAr;
+  // V3.2078: place/use beats glow nothing (targetAr ''), so
+  // «بص على المكان المضيء» pointed at a glow that does not
+  // exist; name the real action instead. Placement is not a
+  // press, so its 40s order never says «اضغط».
+  const noGlow = !!beat && !beat.targetAr;
   if (idleMs >= 40000)
-    return { level: 3, textAr: `اضغط دلوقتي: ${what}` };
+    return { level: 3, textAr: beat?.id === 'place'
+      ? `يلا دلوقتي: ${what}` : `اضغط دلوقتي: ${what}` };
   if (idleMs >= 20000)
     return { level: 2, textAr: `لسه معاك: ${what}` };
-  return { level: 1, textAr: 'بص على المكان المضيء، أنا معاك.' };
+  return { level: 1, textAr: noGlow
+    ? `أنا معاك: ${what}` : 'بص على المكان المضيء، أنا معاك.' };
 }
 
 /** V3.1447: card header names the step's real context — a
