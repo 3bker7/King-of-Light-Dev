@@ -12296,3 +12296,29 @@ manifest 427 files digest
 1ac2947a, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1949 shop stock counted noun:
+shop stock lines printed each
+quantity bare («عيش: 10»,
+«عسل: 2») with no counted noun,
+while the warehouse stock line
+beside it names units via
+unitsCountAr. Lines now name
+وحدة («1 وحدة», «2 وحدتان»,
+«3 وحدات», «11 وحدة»).
+Display only; no stock or
+frozen-economy number changed.
+Guard v31949 failed before
+(2 defect fails + version/list)
+then green incl. 60 ticks;
+v31948, honest-text, advisor-daily
+green (12/12 files); v3800 pins
+updated, its 1 stale version
+fail identical to V3.1948 base.
+One-minute simulation sound
+(94,716 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1949;
+manifest 427 files digest
+140a6c3b, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

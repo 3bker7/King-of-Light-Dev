@@ -29,8 +29,8 @@ const view = shopHouseView({
 });
 check('six real stocked goods come from the shop view',
   view.stockLinesAr.length === 6 &&
-  view.stockLinesAr.includes('عيش: 10') &&
-  view.stockLinesAr.includes('عسل: 2'),
+  view.stockLinesAr.includes('عيش: 10 وحدات') &&
+  view.stockLinesAr.includes('عسل: 2 وحدتان'),
   JSON.stringify(view.stockLinesAr));
 check('every stock line alone is under 12 words',
   view.stockLinesAr.every((line) => words(line) < 12),
@@ -39,7 +39,7 @@ check('joined stock line would break the law (defect shape)',
   words(`الموجود: ${view.stockLinesAr.join(' · ')}`) >= 12,
   `${words(`الموجود: ${view.stockLinesAr.join(' · ')}`)}`);
 check('stock meaning kept (all goods and quantities)',
-  ['عيش: 10', 'سمك: 8', 'قمح: 6', 'دقيق: 4', 'تمر: 3', 'عسل: 2']
+  ['عيش: 10 وحدات', 'سمك: 8 وحدات', 'قمح: 6 وحدات', 'دقيق: 4 وحدات', 'تمر: 3 وحدات', 'عسل: 2 وحدتان']
     .every((line) => view.stockLinesAr.includes(line)));
 
 const panel = readFileSync(

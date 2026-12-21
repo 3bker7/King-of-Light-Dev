@@ -367,7 +367,8 @@ export function shopHouseView(args: {
     remainingAr: signedCapacityAr(remainingCapacity(effective, SHOP_CAPACITY)),
     stockLinesAr: Object.entries(args.stock)
       .filter(([, qty]) => (qty ?? 0) > 0)
-      .map(([good, qty]) => `${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good}: ${qty}`),
+      // V3.1949: stock quantity names its counted noun (وحدة).
+      .map(([good, qty]) => `${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good}: ${unitsCountAr(qty ?? 0)}`),
     ledger: {
       running: ledgerLine(args.cube.privateBooks),
       lastMonth: args.cube.privateBooksLastMonth ? ledgerLine(args.cube.privateBooksLastMonth) : null,
