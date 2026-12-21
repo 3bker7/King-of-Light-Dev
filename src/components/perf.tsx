@@ -294,6 +294,7 @@ export function PerfSection({
               <button
                 key={mode}
                 type="button"
+                aria-pressed={qualityMode === mode}
                 onClick={() => onQualityModeChange(mode)}
                 className={`flex-1 min-h-11 py-1.5 text-xs font-extrabold transition-colors ${
                   qualityMode === mode
@@ -301,7 +302,7 @@ export function PerfSection({
                     : 'bg-[#EFE2C2] text-[#5D4C34] hover:bg-[#E4D1A5]'
                 }`}
               >
-                {QUALITY_MODE_NAMES_AR[mode]}
+                {qualityMode === mode ? '✓ ' : ''}{QUALITY_MODE_NAMES_AR[mode]}
               </button>
             ))}
           </div>
