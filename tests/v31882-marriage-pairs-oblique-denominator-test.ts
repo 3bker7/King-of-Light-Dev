@@ -34,7 +34,7 @@ for (const [n, want] of [
     possiblePairsObjectCountAr?.(n) === want,
     String(possiblePairsObjectCountAr?.(n)));
   ok(`line under 12 words ${want}`,
-    words(`لهم شريك ممكن 2 مواطنان من ${want}.`) < 12, want);
+    words(`لهما شريك ممكن 2 مواطنان من ${want}.`) < 12, want);
 }
 
 let state = createFreshGameState(Date.UTC(2026, 11, 20, 12), 4242);

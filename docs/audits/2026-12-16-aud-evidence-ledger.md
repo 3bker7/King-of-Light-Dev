@@ -13495,3 +13495,40 @@ files digest ba3092a6,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1988 marriage
+possible-partner
+pronoun: the line
+printed a fixed
+plural pronoun before
+every count («لهم
+شريك ممكن 2
+مواطنان»). Now
+forThemAr agrees
+(«لهما» at two;
+plural kept at zero
+and plural counts).
+Display only; no
+marriage rule or
+frozen-economy number
+changed. Guard v31988
+failed before (4
+defect fails
+behaviorally via
+marriageFormationView,
+plus version/list)
+then green incl. 60
+ticks; v31667 and
+v31882 pins updated,
+v31987, honest-text,
+advisor-daily green
+(16/16 files).
+One-minute simulation
+sound (91,338 ticks,
+gold 1577, pop 16).
+Build green boot stamp
+V3.1988; manifest 427
+files digest 01dc1b1f,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

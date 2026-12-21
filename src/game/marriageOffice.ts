@@ -617,7 +617,9 @@ export function marriageFormationView(
 
   const linesAr = [
     `عزاب بالغون ${citizensCountAr(singles.length)} (${menCountAr(males.length)} و${womenCountAr(females.length)})`,
-    `لهم شريك ممكن ${citizensCountAr(withPossiblePartner)} من ${possiblePairsObjectCountAr(possiblePairs)}.`,
+    // V3.1988: pronoun agrees with the count («لهما شريك ممكن 2
+    // مواطنان»); zero keeps the plural («لهم … 0 مواطن»).
+    `${withPossiblePartner === 0 ? 'لهم' : forThemAr(withPossiblePartner)} شريك ممكن ${citizensCountAr(withPossiblePartner)} من ${possiblePairsObjectCountAr(possiblePairs)}.`,
     `الزواج آخر الشهر، بحد أقصى ${contractsCountAr(MAX_MARRIAGES_PER_MONTH)}.`,
     'مش كل الشركاء يتزوجون بشهر واحد، بلا معاد مضمون.',
     `الشرط: سن ${MIN_MARRIAGE_AGE_YEARS}+ وشغل أو سيرتان نشطتان.`,

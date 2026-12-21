@@ -60,7 +60,7 @@ ok('single total names citizens',
   pair.linesAr.join(' | '));
 ok('with possible partner names citizens',
   pair.linesAr.some((l) =>
-    /^لهم شريك ممكن 2 مواطنان من 1 زوج ممكن\.$/.test(l)),
+    /^لهما شريك ممكن 2 مواطنان من 1 زوج ممكن\.$/.test(l)),
   pair.linesAr.join(' | '));
 
 // Siblings only: without-partner, eligible and relatives counts.
