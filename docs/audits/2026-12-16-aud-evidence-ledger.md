@@ -12269,3 +12269,30 @@ manifest 427 files digest
 0ae68dd0, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1948 hotel tenant counter:
+Inspector hotel panel printed its
+tenant counter bare («المستأجرون
+هنا: 2») with no counted noun,
+while counted faces beside it
+follow countedNounAr. Counter now
+names مستأجر via new
+tenantsCountAr («2 مستأجران»,
+«3 مستأجرين», «11 مستأجرًا»);
+zero still said plainly.
+Display only; no tenancy, rent or
+frozen-economy number changed.
+Guard v31948 failed before
+(helper absent, bare counter in
+source) then green 7/7 incl.
+60 ticks; v31947, v31360, v3472,
+honest-text, advisor-daily green;
+v3405 1 fail identical to
+V3.1947 base.
+One-minute simulation sound
+(95,256 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1948;
+manifest 427 files digest
+1ac2947a, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

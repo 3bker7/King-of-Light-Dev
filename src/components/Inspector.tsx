@@ -42,7 +42,7 @@ import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { purseExactGold } from '../game/investmentFinance';
-import { citizensCountAr, clothesCountAr, shoesCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, gravesCountAr, gravesObjectCountAr, monthsCountAr, patientsCountAr, pointsCountAr, unitsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
+import { citizensCountAr, clothesCountAr, shoesCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, gravesCountAr, gravesObjectCountAr, monthsCountAr, patientsCountAr, pointsCountAr, tenantsCountAr, unitsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -677,7 +677,8 @@ function SlotCard({
           return (
             <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1 mt-1">
               <div className="text-xs font-bold text-[#14524A]">
-                المستأجرون هنا: {count}
+                {/* V3.1948: tenant counter names its counted noun. */}
+                المستأجرون هنا: {tenantsCountAr(count)}
               </div>
               {count === 0 ? (
                 <div className="text-xs font-bold text-[#6F5C43]">

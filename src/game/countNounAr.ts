@@ -185,6 +185,14 @@ export const PARTNER_COUNT_FORMS_AR: CountNounFormsAr = {
 export const partnersCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PARTNER_COUNT_FORMS_AR)}`;
 
+export const TENANT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مستأجر', two: 'مستأجران', few: 'مستأجرين', many: 'مستأجرًا',
+};
+
+/** «2 مستأجران» / «3 مستأجرين» — hotel tenant count (V3.1948). */
+export const tenantsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, TENANT_COUNT_FORMS_AR)}`;
+
 export const WORKER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'عامل', two: 'عاملان', few: 'عمال', many: 'عاملًا',
 };
