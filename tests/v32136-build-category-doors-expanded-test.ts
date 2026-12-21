@@ -1,4 +1,4 @@
-// V3.2136 — Build category doors:
+// V3.2137 — Build category doors:
 // The five category doors in both
 // layouts (desktop rail, phone bar)
 // toggle the open category by colour
@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2136', GAME_VERSION === 'V3.2136', GAME_VERSION);
+ok('version is V3.2137', GAME_VERSION === 'V3.2137', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(

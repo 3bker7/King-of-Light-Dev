@@ -451,7 +451,7 @@ export function BuildDock({
         </button>
       )}
       {searchOpen && (
-        <div data-search-panel="true" className="fixed inset-x-2 top-[calc(56px+env(safe-area-inset-top))] lg:inset-x-auto lg:right-[64px] lg:top-2 z-[70] w-auto lg:w-[320px] rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] shadow-2xl p-2.5">
+        <div id="search-panel" data-search-panel="true" className="fixed inset-x-2 top-[calc(56px+env(safe-area-inset-top))] lg:inset-x-auto lg:right-[64px] lg:top-2 z-[70] w-auto lg:w-[320px] rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] shadow-2xl p-2.5">
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4 text-[#14524A] shrink-0" />
             <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
@@ -523,7 +523,7 @@ export function BuildDock({
 
           <div className="w-7 h-px bg-[#1E5E55]" />
 
-          <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
+          <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء"
             className="min-h-11 w-11 h-11 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
             <Search className="w-5 h-5" />
           </button>
@@ -720,7 +720,7 @@ export function BuildDock({
           )}
         </button>
 
-        <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
+        <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء"
           className="min-h-11 w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
           <Search className="w-5 h-5" /><span className="text-xs font-black leading-none">بحث</span>
         </button>

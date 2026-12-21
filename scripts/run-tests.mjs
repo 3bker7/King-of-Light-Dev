@@ -1277,6 +1277,7 @@ export const CURATED = [
   'tests/v32134-lore-reduced-motion-test.ts',
   'tests/v32135-fullscreen-toggle-accessible-test.ts',
   'tests/v32136-build-category-doors-expanded-test.ts',
+  'tests/v32137-search-doors-expanded-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
