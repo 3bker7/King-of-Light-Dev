@@ -245,17 +245,25 @@ export function tutorialNextStep(args: {
  *  explained place, so both are skipped; none visible, no ring.
  *  V3.1446: on screen too — an element scrolled or translated
  *  outside the viewport keeps real size but lights empty space,
- *  so it is skipped for a visible twin; none on screen, no ring. */
+ *  so it is skipped for a visible twin; none on screen, no ring.
+ *  V3.2073: a real part must show — a 2px sliver counted as
+ *  on-screen, the clamped ring lit an edge the player cannot
+ *  see or press, and no direction hint fired. On screen now
+ *  means at least a quarter of each dimension shows (and at
+ *  least 12px, capped by the element's own size); a sliver
+ *  falls through to tutorialOffscreenHint's direction. */
 export function pickGlowTarget<T extends {
   label: string; w: number; h: number; insideTutorial: boolean;
   x?: number; y?: number; vw?: number; vh?: number;
 }>(candidates: T[], targetAr: string): T | null {
+  const shows = (pos: number | undefined, size: number,
+    view: number | undefined) => pos === undefined ||
+    view === undefined ||
+    Math.min(pos + size, view) - Math.max(pos, 0) >=
+      Math.min(size, Math.max(12, size / 4));
   return candidates.find((c) => c.label.includes(targetAr) &&
     c.w > 0 && c.h > 0 && !c.insideTutorial &&
-    (c.x === undefined || c.vw === undefined ||
-      (c.x + c.w > 0 && c.x < c.vw)) &&
-    (c.y === undefined || c.vh === undefined ||
-      (c.y + c.h > 0 && c.y < c.vh))) ?? null;
+    shows(c.x, c.w, c.vw) && shows(c.y, c.h, c.vh)) ?? null;
 }
 
 /** V3.2067 owner defect: no ring must not mean no guidance.
@@ -280,15 +288,20 @@ export function tutorialOffscreenHint<T extends {
   const dist = (c: T) => Math.max(0, -(c.x! + c.w), c.x! - c.vw!) +
     Math.max(0, -(c.y! + c.h), c.y! - c.vh!);
   const c = real.reduce((a, b) => dist(b) < dist(a) ? b : a);
-  const dx = c.x! + c.w / 2 - c.vw! / 2;
-  const dy = c.y! + c.h / 2 - c.vh! / 2;
-  if (Math.abs(dy) >= Math.abs(dx))
-    return dy > 0
-      ? { dir: 'below', textAr: 'المكان تحت: اسحب الشاشة لفوق.' }
-      : { dir: 'above', textAr: 'المكان فوق: اسحب الشاشة لتحت.' };
-  return dx > 0
-    ? { dir: 'right', textAr: 'المكان يمين: اسحب الشاشة لشمال.' }
-    : { dir: 'left', textAr: 'المكان شمال: اسحب الشاشة ليمين.' };
+  // V3.2073: direction from the clipped edge, not the centre —
+  // a right-edge sliver near the top was named «فوق», and that
+  // swipe never reveals it. Largest overflow names the side.
+  const over = [
+    { dir: 'below' as const, by: c.y! + c.h - c.vh!,
+      textAr: 'المكان تحت: اسحب الشاشة لفوق.' },
+    { dir: 'above' as const, by: -c.y!,
+      textAr: 'المكان فوق: اسحب الشاشة لتحت.' },
+    { dir: 'right' as const, by: c.x! + c.w - c.vw!,
+      textAr: 'المكان يمين: اسحب الشاشة لشمال.' },
+    { dir: 'left' as const, by: -c.x!,
+      textAr: 'المكان شمال: اسحب الشاشة ليمين.' },
+  ].reduce((a, b) => b.by > a.by ? b : a);
+  return { dir: over.dir, textAr: over.textAr };
 }
 
 export interface TutorialProgress {
