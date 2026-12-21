@@ -106,6 +106,8 @@ export function SharesPanel({
           <button
             type="button"
             aria-label="ما هذا؟"
+            aria-expanded={helpOpen}
+            aria-controls="shares-help"
             onClick={() => setHelpOpen((v) => !v)}
             className="w-11 h-11 rounded-full shrink-0 border border-[#8A5F12] text-[#8A5F12] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
           >
@@ -114,7 +116,7 @@ export function SharesPanel({
         )}
       </div>
       {helpOpen && card && (
-        <div className="p-2 rounded-lg bg-white/70 border border-[#D8BE86] space-y-1">
+        <div id="shares-help" className="p-2 rounded-lg bg-white/70 border border-[#D8BE86] space-y-1">
           <div className="font-extrabold text-[#8A5F12]">{card.titleAr}</div>
           <div>{card.benefitAr}</div>
           <div className="text-[#4F3F2B]">{card.helpAr}</div>
