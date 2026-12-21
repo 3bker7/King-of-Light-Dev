@@ -251,8 +251,8 @@ check(
   );
   const school = getBuildingInfo('school')!.kingdomEffects.join(' ');
   check(
-    'school: reputation x1.5 == SCHOOL_REPUTATION_MULTIPLIER',
-    school.includes(`×${SCHOOL_REPUTATION_MULTIPLIER}`),
+    'school: reputation +50% == SCHOOL_REPUTATION_MULTIPLIER - 1',
+    school.includes(`+${Math.round((SCHOOL_REPUTATION_MULTIPLIER - 1) * 100)}%`),
     school,
   );
   const clinic = getBuildingInfo('clinic')!.kingdomEffects.join(' ');

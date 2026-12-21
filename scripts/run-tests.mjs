@@ -1040,6 +1040,7 @@ export const CURATED = [
   'tests/v31897-component-hundred-score-test.ts',
   'tests/v31898-crew-skill-plain-percent-test.ts',
   'tests/v31899-reserved-kg-plain-decimal-test.ts',
+  'tests/v31900-school-reputation-plain-percent-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

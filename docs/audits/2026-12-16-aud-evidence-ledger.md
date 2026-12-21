@@ -11143,3 +11143,20 @@ identical to V3.1898 base. One-minute simulation sound
 (110,360 ticks, gold 1662, pop 13). Build green boot
 stamp V3.1899; manifest 427 files, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1900 school reputation plain percent: school effect
+line printed a raw decimal multiplier («يسرّع نمو
+السمعة ×1.5 وهي شغالة بمعلم.») while sibling effect
+lines in the same function name the gain as a percent
+(grand market, trade office); now derived plainly
+(«+50%») via pct(SCHOOL_REPUTATION_MULTIPLIER - 1).
+Display only; no reputation or frozen-economy number
+changed. Guard v31900 fail-before (3 defect fails +
+version/list) then 10/10 green incl. 60 ticks,
+behavioural via getBuildingInfo('school'); v31899,
+honest-text, advisor-daily green; building-info-cards
+school pin updated, its 1 remaining fail (40 vs 51
+themes) and v3514 version fail identical to V3.1899
+base. One-minute simulation sound (94,451 ticks, gold
+1574, pop 16). Build green boot stamp V3.1900;
+manifest 427 files digest 7aa02d32, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
