@@ -1036,7 +1036,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
     // V3.989: household food is this family's own stock only —
     // another family's pantry is never counted or raided for it.
     benefitAr: 'أسرة حقيقية مترابطة؛ طعام البيت شراء واحد للكل.\nمخزون أسرة تانية مش بيتحسب لها.',
-    helpAr: 'طفل حتى 13، شاب 14-17، بالغ 18-59، مسن 60+.',
+    helpAr: 'الأعمار بالسنة: طفل حتى 13، شاب 14-17، بالغ 18-59، مسن 60+.',
   },
   {
     id: 'inheritance',

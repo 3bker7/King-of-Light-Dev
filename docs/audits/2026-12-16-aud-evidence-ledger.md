@@ -11221,3 +11221,18 @@ One-minute simulation sound (94,942 ticks, gold 1573,
 pop 16). Build green boot stamp V3.1904; manifest 427
 files digest 10634c68, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1905 age years unit named: age ranges printed bare
+numbers with no year unit (school card/summary «أطفال
+6–13», life-stage intro «طفل حتى 13، شاب 14-17…»)
+while the engine settles these in years (institutions
+age 6..13, family lifeStageOfAge 14/18/60); now «6–13
+سنة» and «الأعمار بالسنة: …». Display only; no age or
+frozen-economy number changed. Guard v31905 fail-before
+(3 defect fails + version/list) then 13/13 green incl.
+60 ticks, behavioural via getBuildingInfo('school'),
+STRINGS summary, CHAIN_INTRO_CARDS; v31904, honest-text,
+advisor-daily green (4/4). One-minute simulation sound
+(96,838 ticks, gold 1570, pop 16). Build green boot
+stamp V3.1905; manifest 427 files digest 83228869,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

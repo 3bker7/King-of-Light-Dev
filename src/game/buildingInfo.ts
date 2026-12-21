@@ -323,7 +323,7 @@ function kingdomEffectsFor(id: ThemeId): string[] {
     case 'school':
       return [
         `يسرّع نمو السمعة +${pct(SCHOOL_REPUTATION_MULTIPLIER - 1)}% وهي شغالة بمعلم.`,
-        'تعلّم أطفال 6–13 بمعلم: ذكاء ومهارة شهريًا.',
+        'تعلّم أطفال 6–13 سنة بمعلم: ذكاء ومهارة شهريًا.',
       ];
     case 'clinic':
       return [
