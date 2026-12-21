@@ -1067,6 +1067,7 @@ export const CURATED = [
   'tests/v31924-bank-trade-quantity-units-test.ts',
   'tests/v31925-province-header-count-test.ts',
   'tests/v31926-visible-figure-ceiling-count-test.ts',
+  'tests/v31927-share-ledger-asset-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

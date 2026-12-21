@@ -32,6 +32,7 @@ import type {
 import { frac, fAdd, fSub, fCmp, FRAC_ZERO, FRAC_ONE, type Frac } from './faraid';
 import { formatSilverAr, purseValueSilver } from './silver';
 import { ageYears } from './citizens';
+import { STRINGS } from './strings';
 
 export const INHERITANCE_ADULT_AGE = 18;
 
@@ -559,7 +560,14 @@ export function acceptShareOffer(
     ledgerItem: {
       kind: 'trade',
       amount: Math.floor(offer.priceSilver / 100),
-      labelAr: `بيع نصيب ${offered.n}/${offered.d} من أصل #\n${offer.cubeId} مقابل ${formatSilverAr(offer.priceSilver)} (عقد فوري)`,
+      // V3.1927: name the asset as the Shares panel does (building +
+      // place), never the raw cube id; a missing cube is declared
+      // unknown, not invented.
+      labelAr: `بيع نصيب ${offered.n}/${offered.d} من ${cube
+        ? `${(cube.themeId ?? cube.secondThemeId)
+            ? (STRINGS.themes[cube.themeId ?? cube.secondThemeId!]?.name ?? 'مبنى')
+            : 'أرض'} — ${STRINGS.inspector.cubeTitle(cube.row, cube.col)}`
+        : 'أرض غير معروفة'}\nمقابل ${formatSilverAr(offer.priceSilver)} (عقد فوري)`,
     },
   };
 }

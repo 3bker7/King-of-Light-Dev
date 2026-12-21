@@ -11682,3 +11682,30 @@ boot stamp V3.1926; manifest 427 files
 digest d753a5eb, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1927 share-ledger asset name:
+The share-sale gold-ledger line
+printed the raw cube id («بيع نصيب
+1/2 من أصل #70 …»), while the
+Shares panel names the same asset
+by building and place («بيت — أرض
+(صف 3، عمود 4)»). Now the ledger
+names it the same way in
+assetShares; a missing cube is
+declared «أرض غير معروفة», never
+invented. Display only; no price
+or frozen-economy number changed.
+Guard v31927 fail-before (4 defect
+fails + version/list, behavioral
+«أصل #70») then green incl. 60
+ticks; v31926, honest-text,
+advisor-daily green (12/12 files);
+inheritance 1 fail (satisfaction
+anchor 85) identical on V3.1926
+base, not this slice.
+One-minute simulation sound (96,279
+ticks, gold 1569, pop 16). Build green
+boot stamp V3.1927; manifest 427 files
+digest 0de29d16, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
