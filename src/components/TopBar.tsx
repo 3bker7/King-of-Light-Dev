@@ -1141,13 +1141,19 @@ export function TopBar({
             no settings entry, so a phone session had no route to
             Settings. The entry lives inside the menu below 2xl,
             closes it and opens Settings through the same handler;
-            at 2xl+ the header button carries it. */}
+            at 2xl+ the header button carries it.
+            V3.2109: title only meant the tutorial glow (scans
+            [aria-label]) never rang this visible row, and folded
+            it never entered the scan, so the menu-pill fallback
+            could not fire for «افتح الإعدادات» either. Same
+            aria-label as the header gear now. */}
         <button
           type="button"
           onClick={() => {
             setSideMenuOpen(false);
             onOpenSettings();
           }}
+          aria-label={STRINGS.settingsButton}
           title={STRINGS.settingsButton}
           className="2xl:hidden relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
         >
