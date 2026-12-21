@@ -1266,6 +1266,7 @@ export const CURATED = [
   'tests/v32123-palace-people-filter-toggle-accessible-test.ts',
   'tests/v32124-designs-package-card-toggle-accessible-test.ts',
   'tests/v32125-settings-quality-toggle-accessible-test.ts',
+  'tests/v32126-tutorial-live-celebration-timer-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

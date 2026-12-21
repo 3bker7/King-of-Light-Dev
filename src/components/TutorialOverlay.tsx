@@ -461,7 +461,12 @@ export function TutorialOverlay({ active, onClaim, onClose,
     setReaction('done'); setCelebrating(true);
     softChime(muted); onClaim(step.id);
     // V3.2063: one visible celebration beat before moving on.
-    const t = window.setTimeout(() => {
+    // V3.2126: the timer lives in celebrateTimer like the فهمت
+    // press path — a local timer with effect cleanup died when
+    // the claim re-rendered App with a fresh practiceFlags
+    // array inside the beat, hanging the card celebrating
+    // forever. Step-switch/unmount cleanups clear the ref.
+    celebrateTimer.current = window.setTimeout(() => {
       setCelebrating(false);
       if (replay) { close(); return; }
       if (jitStepId) { markSeen(step.id); close(); return; }
@@ -476,7 +481,6 @@ export function TutorialOverlay({ active, onClaim, onClose,
       if (pauseNow || landed >= TUTORIAL_MAIN_STEPS.length) close();
       else setIndex(landed);
     }, TUTORIAL_CELEBRATION_MS);
-    return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, builtNow, waiting, practiceFlags]);
 
