@@ -12243,3 +12243,29 @@ manifest 427 files digest
 1613c22c, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1947 inspector clothing counters:
+clothing-shop panel printed six
+bare counters («ملابس في المحل:
+2», «أحذية في المحل: 3»,
+«اتباع في المملكة كلها: 11»)
+with no counted noun, while
+counted faces beside it follow
+countedNounAr. Counters now name
+لبس/ملابس and حذاء/أحذية via
+clothesCountAr/shoesCountAr.
+Display only; no stock, sale or
+frozen-economy number changed.
+Guard v31947 failed before
+(7 defect fails) then green
+12/12 incl. 60 ticks; v31946,
+honest-text, advisor-daily green
+(12/13 files); v3233 10 fails
+identical to V3.1946 base.
+One-minute simulation sound
+(92,684 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1947;
+manifest 427 files digest
+0ae68dd0, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

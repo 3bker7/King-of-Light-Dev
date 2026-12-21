@@ -42,7 +42,7 @@ import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { purseExactGold } from '../game/investmentFinance';
-import { citizensCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, gravesCountAr, gravesObjectCountAr, monthsCountAr, patientsCountAr, pointsCountAr, unitsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
+import { citizensCountAr, clothesCountAr, shoesCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, gravesCountAr, gravesObjectCountAr, monthsCountAr, patientsCountAr, pointsCountAr, unitsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -1029,7 +1029,9 @@ function SlotCard({
         </div>
       )}
 
-      {/* V5 Prompt 8: clothing shop panel — shelf stock, inbound garments,
+      {/* V3.1947: shelf/inbound/sold counters name their counted
+          noun (لبس/حذاء forms), never a bare number.
+          V5 Prompt 8: clothing shop panel — shelf stock, inbound garments,
           kingdom sales, and the wardrobe advisor card ('?'). */}
       {clothingShopStatus && (
         <div className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-xs font-bold text-[#3E2344] space-y-1.5">
@@ -1054,21 +1056,21 @@ function SlotCard({
             )}
           </div>
           <div className="tabular-nums-latin">
-            <span>ملابس في المحل: {clothingShopStatus.store.clothes}</span>
+            <span>ملابس في المحل: {clothesCountAr(clothingShopStatus.store.clothes)}</span>
             {clothingShopStatus.inbound.clothes > 0 && (
-              <span> · ملابس في الطريق: {clothingShopStatus.inbound.clothes}</span>
+              <span> · ملابس في الطريق: {clothesCountAr(clothingShopStatus.inbound.clothes)}</span>
             )}
-            <span> · اتباع في المملكة كلها: {clothingShopStatus.soldToCitizens}</span>
+            <span> · اتباع في المملكة كلها: {clothesCountAr(clothingShopStatus.soldToCitizens)}</span>
           </div>
           {/* Chain Step 3, chain-plan element 5 (leather → shoes): the
               second shelf — shoes from the shoe workshop, sold to
               citizens at the live bourse price. */}
           <div className="tabular-nums-latin">
-            <span>أحذية في المحل: {clothingShopStatus.store.shoes}</span>
+            <span>أحذية في المحل: {shoesCountAr(clothingShopStatus.store.shoes)}</span>
             {clothingShopStatus.inbound.shoes > 0 && (
-              <span> · أحذية في الطريق: {clothingShopStatus.inbound.shoes}</span>
+              <span> · أحذية في الطريق: {shoesCountAr(clothingShopStatus.inbound.shoes)}</span>
             )}
-            <span> · اتباع في المملكة كلها: {clothingShopStatus.shoesSoldToCitizens}</span>
+            <span> · اتباع في المملكة كلها: {shoesCountAr(clothingShopStatus.shoesSoldToCitizens)}</span>
           </div>
           {/* V3.1002: inbound counts declare beside them they
               are not on the shelf, arrival not guaranteed. */}
