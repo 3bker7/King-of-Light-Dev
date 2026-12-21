@@ -56,7 +56,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-used', useLabelAr: 'اضغط خطوة يقترحها المستشار', practiceHintAr: 'افتح المستشار واضغط خطوته.' },
   // Chapter 2 — growing: chains, services, satisfaction.
   { id: 'chain-build', chapter: 2, titleAr: 'سلاسل البناء',
-    textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز وصل المخزون.' },
+    textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز: شغّل حلقات السلسلة بطاقمها.' },
   { id: 'staff-service', chapter: 2, titleAr: 'الخدمة بطاقمها',
     textAr: 'عيادة ومدرسة ومسرح بلا طاقم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'theater', 'cafe', 'restaurant', 'cemetery'], practiceHintAr: 'شغّل خدمة بطاقمها أو ابنِ مقبرة.' },
   { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
@@ -639,6 +639,43 @@ export function tutorialBeats(step: TutorialStep,
         done: info || practiceFlags.includes('build-opened') },
       { id: 'use', labelAr: 'اضغط ؟ جنب أي مبنى',
         targetAr: 'معلومات عن', done: info },
+    ];
+  }
+  // V3.2080 owner defect: «سلاسل البناء» glowed the build list
+  // for the whole step with no beats, while its real practice
+  // is a working bread chain stocking bread. It walks the
+  // first missing link (staffed standing only, in chain
+  // order): open the menu, choose that link's own card (glow
+  // rings the card), place it; once every link stands, one
+  // beat waits for bread in the stock. Bread stocked done.
+  if (!themes.length && step.practiceFlag === 'bread-stocked') {
+    const stocked = practiceFlags.includes('bread-stocked');
+    const chain = ['wheat_farm', 'mill', 'bakery'];
+    const missing = chain.find((t) =>
+      !buildingThemes.includes(t));
+    // The stock button carries no aria-label (only its open
+    // dialog does), so the wait beat glows nothing fake.
+    if (stocked || !missing)
+      return [
+        { id: 'open', labelAr: 'افتح قائمة البناء',
+          targetAr: 'قائمة البناء', done: true },
+        { id: 'choose', labelAr: 'حلقات السلسلة واقفة',
+          targetAr: '', done: true },
+        { id: 'place', labelAr: 'استنى الخبز يوصل المخزون',
+          targetAr: '', done: stocked },
+      ];
+    const name = STRINGS.themes[missing as
+      keyof typeof STRINGS.themes]?.name ?? missing;
+    const chosen = practiceFlags.includes(
+      `theme-chosen:${missing}`);
+    return [
+      { id: 'open', labelAr: 'افتح قائمة البناء',
+        targetAr: 'قائمة البناء',
+        done: chosen || practiceFlags.includes('build-opened') },
+      { id: 'choose', labelAr: `اختر بطاقة ${name}`,
+        targetAr: `بطاقة بناء ${name}`, done: chosen },
+      { id: 'place', labelAr: 'حطه على علامة زرقاء',
+        targetAr: '', done: false },
     ];
   }
   if (!themes.length) return [];
