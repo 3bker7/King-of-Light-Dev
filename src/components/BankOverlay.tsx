@@ -617,7 +617,7 @@ export function BankOverlay({
                       <span className={ok === null ? 'text-[#8A6D3B]' : ok ? 'text-[#2D6E3B]' : 'text-[#9C2B2B]'}>
                         {ok === null ? '•' : ok ? '✓' : '✗'}
                       </span>
-                      <span>{text}</span>
+                      <span className="whitespace-pre-line">{text}</span>
                     </div>
                   );
                   return (
@@ -637,7 +637,7 @@ export function BankOverlay({
                       {row(
                         income > 0,
                         income > 0
-                          ? `٣) دخلك ${income} ذهب، قسط لحد ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} ذهب (أمان ×${ISTISNA_COVERAGE_MULTIPLE})`
+                          ? `٣) دخلك ${income} ذهب، قسط لحد ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} ذهب\n(الدخل ${Math.round(ISTISNA_COVERAGE_MULTIPLE * 100)}٪ من القسط)`
                           : '٣) لسه مفيش دخل مسجل — اثبت دخل شهر كامل الأول'
                       )}
                       {row(null, '٤) بناء لشغل يدر دخل، مش أرض')}

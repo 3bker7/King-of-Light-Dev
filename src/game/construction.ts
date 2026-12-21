@@ -416,7 +416,7 @@ export function evaluateIstisnaEligibility(
     const installment = Math.ceil(Math.max(0, outstanding) / ISTISNA_TERM_MONTHS);
     return blocked(
       'coverage',
-      `دخل ${income} ذهب لا يغطي قسط ${installment} ذهب ×${ISTISNA_COVERAGE_MULTIPLE} أمانًا.`
+      `دخل ${income} ذهب لا يغطي قسط ${installment} ذهب؛\nالدخل لازم ${Math.round(ISTISNA_COVERAGE_MULTIPLE * 100)}٪ من القسط.`
     );
   }
   let maxLeg = Math.min(remaining, legByCoverage);

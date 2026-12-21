@@ -90,9 +90,10 @@ ok('bank row names income gold',
 ok('bank row names installment gold',
   bankSrc.includes('قسط لحد ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} ذهب'));
 
-for (const line of [cov.block?.detailAr ?? '', ref.block?.detailAr ?? ''])
-  ok(`line under 12 words: ${line}`,
-    line.trim().split(/\s+/).length < 12, line);
+for (const detail of [cov.block?.detailAr ?? '', ref.block?.detailAr ?? ''])
+  for (const line of detail.split('\n'))
+    ok(`line under 12 words: ${line}`,
+      line.trim().split(/\s+/).length < 12, line);
 
 let s = createFreshGameState(Date.UTC(2026, 11, 20, 12), 4242);
 for (let i = 0; i < 60; i++) s = gameReducer(s, { type: 'TICK' } as never);

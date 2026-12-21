@@ -11160,3 +11160,18 @@ base. One-minute simulation sound (94,451 ticks, gold
 1574, pop 16). Build green boot stamp V3.1900;
 manifest 427 files digest 7aa02d32, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1901 istisna coverage plain percent: coverage faces
+printed a raw decimal multiplier («قسط 1667 ذهب ×1.5
+أمانًا.», bank row «أمان ×1.5») while sibling percent
+faces name the ratio plainly; now derived from the same
+constant («الدخل لازم 150٪ من القسط.», bank row split
+with real line breaks). Display only; no coverage or
+frozen-economy number changed. Guard v31901 fail-before
+(5 defect fails + version/list) then green incl. 60
+ticks, behavioural via evaluateIstisnaEligibility;
+v31900, v31639 (line-split pin updated), honest-text,
+advisor-daily green. One-minute simulation sound
+(89,694 ticks, gold 1577, pop 16). Build green boot
+stamp V3.1901; manifest 427 files digest 792f1136,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
