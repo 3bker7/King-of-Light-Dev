@@ -878,7 +878,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   // wheat at a glance from the camera. Same output (3), same water (1),
   // same workers (2), same build anchor (35) as cotton, but a FASTER
   // cycle (75s vs 90s): flax is the quick, thin crop — cheaper per unit
-  // (anchor 7) and earlier to market, competing with wheat for the same
+  // (anchor 12 vs cotton 14) and earlier to market, competing with wheat for the same
   // land and water. Recipe lives in CHAIN_RECIPES (chains.ts):
   // 1 water -> 3 flax / 75s. Its 3D model (blue-flowered field) exists
   // from Chain Step 2 (world3d/buildings.ts case 'flax_farm').

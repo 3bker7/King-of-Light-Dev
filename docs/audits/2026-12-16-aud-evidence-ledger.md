@@ -10955,3 +10955,17 @@ simulation sound (97,560 ticks, gold 1569, pop 16).
 Build green boot stamp V3.1887; manifest 427 files
 digest 4f5ffba5, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1888 flax anchor price: flax intro card printed a
+stale bare anchor («كتان أرخص (7)») while
+BASE_BUY_PRICES.flax is 12 silver per unit (cotton 14);
+now the card derives the price from BASE_BUY_PRICES
+and names silver per unit, and the stale constants
+comment was corrected. Display only; no price or
+frozen-economy number changed. Guard v31888
+fail-before (4 defect fails + version/list) then
+green incl. 60 ticks; v31887, honest-text,
+advisor-daily green (12/12 files). One-minute
+simulation sound (92,719 ticks, gold 1573, pop 16).
+Build green boot stamp V3.1888; manifest 427 files
+digest e4c3cd67, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

@@ -931,7 +931,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
   {
     id: 'flax',
     titleAr: 'مزرعة الكتان',
-    benefitAr: 'كتان أرخص (7) وأسرع: 75 ثانية بدل 90.',
+    benefitAr: `كتان أرخص: ${formatSilverAr(BASE_BUY_PRICES.flax)} للوحدة، وأسرع: 75 ثانية بدل 90.`,
     helpAr: 'عاملان، أجر كل عامل 10 ذهب شهريًا:\n1 وحدة مياه ← 3 وحدات كتان كل 75 ثانية.',
   },
   {
