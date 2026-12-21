@@ -440,13 +440,28 @@ export function tutorialCardPlacement(args: {
   return best;
 }
 
-/** Glow ring never leaves the screen corners. */
+/** Glow ring never leaves the screen corners. V3.2074: a
+ *  partial target's ring is clipped to the viewport (2px
+ *  inset), never translated full-size into empty space beside
+ *  the visible part the player must press. */
 export function clampGlowRing(r: TutorialRect, vw: number,
   vh: number): TutorialRect {
-  const w = Math.min(r.w, vw - 4), h = Math.min(r.h, vh - 4);
-  return { w, h,
-    x: Math.min(Math.max(2, r.x), vw - w - 2),
-    y: Math.min(Math.max(2, r.y), vh - h - 2) };
+  // Per axis: overflow of at most 8px (the overlay's 6px pad
+  // plus the 2px inset) means the target itself is fully
+  // shown, so the full ring just shifts to the inset as
+  // before; deeper overflow means the target is cut, so the
+  // ring clips to its visible part instead of shifting.
+  const axis = (pos: number, size: number, view: number) => {
+    const lo = 2, hi = view - 2;
+    const over = Math.max(lo - pos, pos + size - hi, 0);
+    if (size <= view - 4 && over <= 8)
+      return { pos: Math.min(Math.max(lo, pos), hi - size), size };
+    const start = Math.min(Math.max(lo, pos), hi);
+    return { pos: start,
+      size: Math.max(0, Math.min(hi, pos + size) - start) };
+  };
+  const ax = axis(r.x, r.w, vw), ay = axis(r.y, r.h, vh);
+  return { x: ax.pos, y: ay.pos, w: ax.size, h: ay.size };
 }
 
 /** Arrow sits on the side with room, never off screen. */
