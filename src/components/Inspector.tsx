@@ -2191,6 +2191,8 @@ export function Inspector({
               <button
                 type="button"
                 aria-label="ما هذه الطلبات؟"
+                aria-expanded={businessReqHelpOpen}
+                aria-controls="business-requests-help"
                 onClick={() => setBusinessReqHelpOpen((v) => !v)}
                 className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#E2BA64] text-xs font-extrabold text-[#8A5F12] leading-none"
                 title="ما هذه الطلبات؟"
@@ -2210,7 +2212,7 @@ export function Inspector({
               );
               if (!card) return null;
               return (
-                <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
+                <div id="business-requests-help" className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
                   <div className="font-extrabold text-[#8A6414]">
                     {card.titleAr}
                   </div>
