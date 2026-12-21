@@ -3163,7 +3163,9 @@ export function Inspector({
                           </span>
                           <button
                             type="button"
-                            aria-label="ما هذا؟"
+                            aria-label="ما دفتر أرباح المشروع؟"
+                            aria-expanded={privateBooksHelpOpen}
+                            aria-controls="private-books-help"
                             onClick={() =>
                               setPrivateBooksHelpOpen((v) => !v)
                             }
@@ -3173,7 +3175,7 @@ export function Inspector({
                           </button>
                         </div>
                         {privateBooksHelpOpen && ownershipCard && (
-                          <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
+                          <div id="private-books-help" className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
                             <div className="font-extrabold text-[#8A6414]">
                               {ownershipCard.titleAr}
                             </div>

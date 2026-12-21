@@ -1,4 +1,4 @@
-// V3.2144 — Mizan help id:
+// V3.2145 — Mizan help id:
 // BoursePanel mounts twice
 // (bourse modal + Inspector
 // compact tab), both can
@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2144', GAME_VERSION === 'V3.2144', GAME_VERSION);
+ok('version is V3.2145', GAME_VERSION === 'V3.2145', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(

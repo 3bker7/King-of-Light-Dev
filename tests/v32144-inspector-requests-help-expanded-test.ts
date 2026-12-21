@@ -1,4 +1,4 @@
-// V3.2144 — Requests help «؟»:
+// V3.2145 — Requests help «؟»:
 // the Inspector land-request
 // help button toggled
 // businessReqHelpOpen and
@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2144', GAME_VERSION === 'V3.2144', GAME_VERSION);
+ok('version is V3.2145', GAME_VERSION === 'V3.2145', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
