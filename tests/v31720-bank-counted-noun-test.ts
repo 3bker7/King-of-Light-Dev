@@ -46,19 +46,19 @@ const withBank = (bankLands: number, collateral: number) => ({
 
 const view3 = bankRequestSourceRepaymentView(withBank(3, 3) as never);
 ok('pledged lands plural',
-  view3.linesAr.includes('مرهون له 3 أراضٍ'), view3.linesAr.join(' | '));
+  view3.linesAr.includes('مرهونة له 3 أراضٍ'), view3.linesAr.join(' | '));
 ok('bank lands plural',
   view3.linesAr.includes('عنده 3 أراضٍ للاسترداد'), view3.linesAr.join(' | '));
 
 const view2 = bankRequestSourceRepaymentView(withBank(2, 2) as never);
 ok('pledged lands dual',
-  view2.linesAr.includes('مرهون له 2 أرضان'), view2.linesAr.join(' | '));
+  view2.linesAr.includes('مرهونتان له 2 أرضان'), view2.linesAr.join(' | '));
 ok('bank lands dual',
   view2.linesAr.includes('عنده 2 أرضان للاسترداد'), view2.linesAr.join(' | '));
 
 const view11 = bankRequestSourceRepaymentView(withBank(11, 11) as never);
 ok('pledged lands accusative',
-  view11.linesAr.includes('مرهون له 11 أرضًا'), view11.linesAr.join(' | '));
+  view11.linesAr.includes('مرهونة له 11 أرضًا'), view11.linesAr.join(' | '));
 ok('bank lands accusative',
   view11.linesAr.includes('عنده 11 أرضًا للاسترداد'), view11.linesAr.join(' | '));
 ok('every bank line under 12 words',

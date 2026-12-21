@@ -30,7 +30,7 @@ import {
   roundToCopperStep,
   treasuryExactGold,
 } from './silver';
-import { landsCountAr, monthsCountAr } from './countNounAr';
+import { countedVerbAr, landsCountAr, monthsCountAr } from './countNounAr';
 import type { GameState } from './types';
 
 // ── V3.332 bank request/source/repayment honesty ───────────────────
@@ -141,7 +141,7 @@ export function bankRequestSourceRepaymentView(
     ...(loan
       ? [
           `قرض قائم: باقي ${loanRemaining} ذهب`,
-          `مرهون له ${landsCountAr(loan.collateralCubeIds.length)}`,
+          `${countedVerbAr(loan.collateralCubeIds.length, 'مرهونة', 'مرهونتان', 'مرهونة')} له ${landsCountAr(loan.collateralCubeIds.length)}`,
           'مفيش قرض تاني قبل ما يخلص',
         ]
       : ['قرض حسن واحد بس في المرة']),
