@@ -340,8 +340,8 @@ export function acceptDecision(args: {
     ? 'الوزن والحجم معًا'
     : binding === 'weight' ? 'الوزن' : 'الحجم';
   const reasonAr = qtyAllowed === 0
-    ? `${args.facilityAr} ممتلئ: سعته ${capKg} كجم/${capL} لتر،\n${signedCapacityAr(remaining)}\nيسع ${Math.max(0, byWeight)} بالوزن و${Math.max(0, byVolume)} بالحجم.\n— لا مكان لـ${phys.nameAr} (القيد ${bindingAr})`
-    : `${args.facilityAr} يقبل ${unitsObjectCountAr(qtyAllowed)} فقط من ${phys.nameAr}\n(قبول جزئي، يُدفع ثمن المقبول فقط): سعته ${capKg} كجم/${capL}\nلتر، ${signedCapacityAr(remaining)}\n(يسع ${Math.max(0, byWeight)} بالوزن و${Math.max(0, byVolume)} بالحجم) والقيد ${bindingAr} — الباقي ينتظر أو\nيذهب لمحل/مخزن آخر لنفس المالك`;
+    ? `${args.facilityAr} ممتلئ: سعته ${capKg} كجم/${capL} لتر،\n${signedCapacityAr(remaining)}\nيسع ${unitsObjectCountAr(Math.max(0, byWeight))} بالوزن و${unitsObjectCountAr(Math.max(0, byVolume))} بالحجم.\n— لا مكان لـ${phys.nameAr} (القيد ${bindingAr})`
+    : `${args.facilityAr} يقبل ${unitsObjectCountAr(qtyAllowed)} فقط من ${phys.nameAr}\n(قبول جزئي، يُدفع ثمن المقبول فقط): سعته ${capKg} كجم/${capL}\nلتر، ${signedCapacityAr(remaining)}\n(يسع ${unitsObjectCountAr(Math.max(0, byWeight))} بالوزن و${unitsObjectCountAr(Math.max(0, byVolume))} بالحجم)\nوالقيد ${bindingAr} — الباقي ينتظر أو\nيذهب لمحل/مخزن آخر لنفس المالك`;
   return { ok: false, qtyAllowed, binding, remaining, reasonAr };
 }
 

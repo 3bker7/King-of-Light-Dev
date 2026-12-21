@@ -11289,3 +11289,24 @@ sound (94,767 ticks, gold 1574, pop 16). Build green
 boot stamp V3.1908; manifest 427 files digest
 152f4272, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1909 accept room units: the accept-decision
+refusal named how many more units fit by weight
+and volume as bare counts («يسع 36 بالوزن و0
+بالحجم»), while the partial branch's accepted
+count names its unit. Now both room counts via
+unitsObjectCountAr («يسع 36 وحدة بالوزن و0 وحدة
+بالحجم», partial «38 وحدة … و2 وحدتين»), and
+the partial line split under 12 words. Display
+only; no capacity or frozen-economy number
+changed. Guard v31909 fail-before (6 defect fails
++ version/list) then green incl. 60 ticks,
+behavioural via acceptDecision full+partial;
+v31908, v31899, honest-text, advisor-daily,
+capacity-ledger green (14/14); destination-
+reservation (35/2) and storage-distribution
+(70/1) failures identical to the V3.1908 base.
+One-minute simulation sound (95,911 ticks, gold
+1573, pop 16). Build green boot stamp V3.1909;
+manifest 427 files digest 76633099, candidate
+rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

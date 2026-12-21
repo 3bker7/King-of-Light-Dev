@@ -1049,6 +1049,7 @@ export const CURATED = [
   'tests/v31906-buyback-percent-test.ts',
   'tests/v31907-cancel-return-occupied-test.ts',
   'tests/v31908-cancel-return-load-litres-test.ts',
+  'tests/v31909-accept-room-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
