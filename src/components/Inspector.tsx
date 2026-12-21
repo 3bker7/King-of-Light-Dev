@@ -2750,7 +2750,7 @@ export function Inspector({
                   state.population,
                   state.totalMonths
                 );
-                return `العمال المعيّنون ${workersCountAr(counts.working)} / المطلوب ${workersCountAr(counts.needed)}`;
+                return `${countedVerbAr(counts.working, 'العامل المعيّن', 'العاملان المعيّنان', 'العمال المعيّنون')} ${workersCountAr(counts.working)} / المطلوب ${workersCountAr(counts.needed)}`;
               })()}
             </span>
           </div>

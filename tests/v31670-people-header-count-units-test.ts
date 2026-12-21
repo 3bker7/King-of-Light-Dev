@@ -29,7 +29,7 @@ ok('housing ratio under 12 words', words(housing) < 12, housing);
 
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 ok('assigned workers name workers',
-  inspector.includes('العمال المعيّنون ${workersCountAr(counts.working)}'),
+  inspector.includes("countedVerbAr(counts.working, 'العامل المعيّن', 'العاملان المعيّنان', 'العمال المعيّنون')"),
   'bare assigned count');
 ok('needed workers name workers',
   inspector.includes('المطلوب ${workersCountAr(counts.needed)}'),

@@ -55,7 +55,7 @@ ok('working by-theme sums to working',
 const inspector = readFileSync(
   new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
 ok('inspector header reads working appointed',
-  inspector.includes('العمال المعيّنون ${workersCountAr(counts.working)}'));
+  inspector.includes("countedVerbAr(counts.working, 'العامل المعيّن', 'العاملان المعيّنان', 'العمال المعيّنون')"));
 const palace = readFileSync(
   new URL('../src/components/PalaceOfficesOverlay.tsx', import.meta.url),
   'utf8');
