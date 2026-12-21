@@ -3,9 +3,10 @@
 // roofless citizen read «1 مواطن بلا سكن مسجل، ودول محتاجين
 // بيوت» and two read the same plural, while sibling pronoun
 // lines agree with their count (forThemAr V3.1968, theyHaveAr
-// V3.1993). The pronoun/verb now agree: «وده محتاج بيت» at
-// one, gender-neutral «والسكن غير متوفر لهما» at two
-// (V3.2017), plural kept at three/eleven.
+// V3.1993). The phrase now agrees by count and is
+// gender-neutral: «والبيت غير متوفر بعد» at one (V3.2022),
+// «والسكن غير متوفر لهما» at two (V3.2017), «والبيوت غير
+// متوفرة بعد» at three/eleven (V3.2022).
 // Display only; no housing rule or frozen-economy number moves.
 import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
@@ -67,10 +68,10 @@ const viewFor = (n: number) => {
 };
 
 const cases: Array<[number, string]> = [
-  [1, 'وده محتاج بيت؛ الباقي مسجل لهم سكن في بطاقتهم.'],
+  [1, 'والبيت غير متوفر بعد؛ الباقي مسجل لهم سكن في بطاقتهم.'],
   [2, 'والسكن غير متوفر لهما؛ الباقي مسجل لهم سكن في بطاقتهم.'],
-  [3, 'ودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.'],
-  [11, 'ودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.'],
+  [3, 'والبيوت غير متوفرة بعد؛ الباقي مسجل لهم سكن في بطاقتهم.'],
+  [11, 'والبيوت غير متوفرة بعد؛ الباقي مسجل لهم سكن في بطاقتهم.'],
 ];
 for (const [n, expected] of cases) {
   const view = viewFor(n);

@@ -2,8 +2,8 @@
 // only: two roofless women read «وهما محتاجان بيوت»
 // (masculine dual), because theyNeedHomesAr never sees
 // gender. The dual branch is now gender-neutral wording
-// «والسكن غير متوفر لهما»; singular/plural branches are
-// untouched. Display only; no housing rule, citizen logic
+// «والسكن غير متوفر لهما»; singular/plural branches were
+// neutralised the same way in V3.2022. Display only; no housing rule, citizen logic
 // or frozen-economy number moves.
 import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
@@ -25,10 +25,10 @@ ok('guard in curated list',
   runTests.includes("'tests/v32017-homeless-dual-neutral-test.ts'"));
 
 const cases: Array<[number, string]> = [
-  [1, 'وده محتاج بيت'],
+  [1, 'والبيت غير متوفر بعد'],
   [2, 'والسكن غير متوفر لهما'],
-  [3, 'ودول محتاجين بيوت'],
-  [11, 'ودول محتاجين بيوت'],
+  [3, 'والبيوت غير متوفرة بعد'],
+  [11, 'والبيوت غير متوفرة بعد'],
 ];
 for (const [n, expected] of cases) {
   ok(`housing phrase at ${n}`, theyNeedHomesAr(n) === expected,

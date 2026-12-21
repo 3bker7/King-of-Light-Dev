@@ -810,14 +810,16 @@ export const clothesThemAr = (n: number): string =>
 export const preventingThemAr = (n: number): string =>
   n === 1 ? 'مانعه' : n === 2 ? 'مانعهما' : 'مانعهم';
 
-/** «ودول محتاجين بيوت» agreeing with its count (V3.2002):
- *  «1 مواطن وده محتاج بيت», «3 مواطنين ودول محتاجين بيوت»,
- *  eleven plural too. The dual is gender-neutral (V3.2017):
- *  count alone cannot tell two women from two men, so two
- *  read «والسكن غير متوفر لهما», never «وهما محتاجان». */
+/** Housing-need phrase agreeing with its count (V3.2002),
+ *  gender-neutral at every count: count alone cannot tell
+ *  women from men, so one reads «والبيت غير متوفر بعد»
+ *  (V3.2022, never «وده محتاج بيت»), two «والسكن غير متوفر
+ *  لهما» (V3.2017), and three/eleven «والبيوت غير متوفرة
+ *  بعد» (V3.2022, never «ودول محتاجين بيوت»). */
 export const theyNeedHomesAr = (n: number): string =>
-  n === 1 ? 'وده محتاج بيت'
-    : n === 2 ? 'والسكن غير متوفر لهما' : 'ودول محتاجين بيوت';
+  n === 1 ? 'والبيت غير متوفر بعد'
+    : n === 2 ? 'والسكن غير متوفر لهما'
+      : 'والبيوت غير متوفرة بعد';
 
 /** «ودول مش بيتحسبوا شغل» agreeing with its count (V3.2003):
  *  «1 قيد وده مش بيتحسب», «2 قيدان وهما مش بيتحسبا»,

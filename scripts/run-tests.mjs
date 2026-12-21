@@ -1162,6 +1162,7 @@ export const CURATED = [
   'tests/v32019-clinic-patients-header-agreement-test.ts',
   'tests/v32020-marriage-present-agreement-test.ts',
   'tests/v32021-inspector-appointed-workers-agreement-test.ts',
+  'tests/v32022-homeless-neutral-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
