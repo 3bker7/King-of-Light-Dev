@@ -303,24 +303,26 @@ export function DesignsStoreOverlay({
             <button
               type="button"
               onClick={() => setAxis('package')}
+              aria-pressed={axis === 'package'}
               className={`px-2.5 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                 axis === 'package'
-                  ? 'bg-[#14524A] text-white shadow-sm'
-                  : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
+                  ? 'bg-[#14524A] text-white shadow-sm border border-[#14524A]'
+                  : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8] border border-[#DFC996]'
               }`}
             >
-              حسب الحضارة
+              {axis === 'package' ? '✓ ' : ''}حسب الحضارة
             </button>
             <button
               type="button"
               onClick={() => setAxis('building')}
+              aria-pressed={axis === 'building'}
               className={`px-2.5 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                 axis === 'building'
-                  ? 'bg-[#14524A] text-white shadow-sm'
-                  : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
+                  ? 'bg-[#14524A] text-white shadow-sm border border-[#14524A]'
+                  : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8] border border-[#DFC996]'
               }`}
             >
-              حسب المبنى
+              {axis === 'building' ? '✓ ' : ''}حسب المبنى
             </button>
           </div>
 
