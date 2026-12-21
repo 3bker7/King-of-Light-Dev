@@ -9,6 +9,7 @@
 import { THEMES, TUTORIAL_STORAGE_KEY } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
 import { stepsObjectCountAr } from './countNounAr';
+import { STRINGS } from './strings';
 
 export { TUTORIAL_STORAGE_KEY };
 
@@ -400,6 +401,44 @@ export function tutorialReactionAr(
     case 'done': return 'أحسنت يا ملك! دي خطوة حقيقية.';
     default: return 'يلا بينا، خطوة واحدة بس.';
   }
+}
+
+// V3.2065 owner defect: a build step was one lecture. It now
+// walks three verified beats — open the build menu, choose the
+// building's own card (the glow rings the card itself, not the
+// menu door), then place it on a blue mark. Each beat completes
+// only by its real flag/theme; the place beat glows nothing
+// fake (blue marks live on the canvas, not the DOM).
+export interface TutorialBeat {
+  id: 'open' | 'choose' | 'place';
+  labelAr: string;
+  targetAr: string;
+  done: boolean;
+}
+export function tutorialBeats(step: TutorialStep,
+  buildingThemes: string[], practiceFlags: string[] = []): TutorialBeat[] {
+  const themes = [
+    ...(step.practiceTheme ? [step.practiceTheme] : []),
+    ...(step.practiceThemes ?? []),
+  ];
+  if (!themes.length) return [];
+  const placed = practiceDone(step, buildingThemes, practiceFlags);
+  const chosen = placed || themes.some(
+    (t) => practiceFlags.includes(`theme-chosen:${t}`));
+  const opened = chosen || practiceFlags.includes('build-opened');
+  const name = STRINGS.themes[themes[0] as keyof typeof STRINGS.themes]
+    ?.name ?? themes[0];
+  return [
+    { id: 'open', labelAr: 'افتح قائمة البناء',
+      targetAr: 'قائمة البناء', done: opened },
+    { id: 'choose', labelAr: `اختر بطاقة ${name}`,
+      targetAr: `بطاقة بناء ${name}`, done: chosen },
+    { id: 'place', labelAr: 'حطه على علامة زرقاء',
+      targetAr: '', done: placed },
+  ];
+}
+export function currentTutorialBeat(beats: TutorialBeat[]) {
+  return beats.find((b) => !b.done) ?? null;
 }
 
 /** V3.1447: card header names the step's real context — a

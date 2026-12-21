@@ -11,7 +11,8 @@ import {
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
-  tutorialReactionAr, clampGlowRing,
+  tutorialReactionAr, clampGlowRing, tutorialBeats,
+  currentTutorialBeat,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -91,6 +92,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const cardRef = useRef<HTMLDivElement | null>(null);
   const baselineDone = useRef<boolean | null>(null);
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
+  // V3.2065: build steps walk open -> choose card -> place;
+  // the glow rings the current beat's real place.
+  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags) : [];
+  const beat = currentTutorialBeat(beats);
+  const beatTargetAr = beat ? beat.targetAr : step?.targetAr ?? '';
   const timer = useRef<number | null>(null);
   // V3.1433: every exit resets waiting/confirm first — a step
   // left while waiting must not let the next step auto-claim
@@ -122,7 +128,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
             vw: window.innerWidth, vh: window.innerHeight,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
-      const hit = pickGlowTarget(candidates, step.targetAr);
+      const hit = beatTargetAr
+        ? pickGlowTarget(candidates, beatTargetAr) : null;
       const ringRect = hit ? clampGlowRing({ x: hit.rect.left - 6,
         y: hit.rect.top - 6, w: hit.rect.width + 12,
         h: hit.rect.height + 12 }, window.innerWidth, window.innerHeight) : null;
@@ -151,7 +158,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     locate();
     timer.current = window.setInterval(locate, 400);
     return () => { if (timer.current) window.clearInterval(timer.current); };
-  }, [active, step]);
+  }, [active, step, beatTargetAr]);
 
   // V3.1443: every remaining main lesson already taught early
   // means the program is done — save the end and close instead
@@ -319,6 +326,16 @@ export function TutorialOverlay({ active, onClaim, onClose,
             <p className="mt-1 text-sm font-black text-[#14524A]">
               {tutorialPracticeHintAr(step, playerLevel)}
             </p>
+          )}
+          {beats.length > 0 && (
+            <div className="tutorial-beats mt-1.5 flex flex-wrap gap-1">
+              {beats.map((b) => (
+                <span key={b.id}
+                  className={`rounded-full px-2 py-1 text-xs font-black ${b.done ? 'bg-[#14524A] text-white' : beat?.id === b.id ? 'bg-[#F2CA6B] text-[#2B2118] shadow-[0_0_10px_2px_rgba(242,202,107,.8)]' : 'bg-[#EFE3C5] text-[#8A6D2F]'}`}>
+                  {b.done ? '✓ ' : ''}{b.labelAr}
+                </span>
+              ))}
+            </div>
           )}
           <p aria-live="polite" className="mt-1 text-xs font-black text-[#8A6D2F]">
             {celebrating ? tutorialReactionAr('done') : tutorialReactionAr(reaction)}

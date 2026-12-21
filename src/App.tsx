@@ -1133,6 +1133,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   useEffect(() => {
     const now: [boolean, string][] = [
       [!!openBuildCategory, 'build-opened'],
+      // V3.2065: choosing a building card is its own beat.
+      [!!activeBuildTheme, `theme-chosen:${activeBuildTheme}`],
       [infoTheme !== null, 'building-info-opened'],
       [advisorOverlayOpen, 'advisor-opened'],
       [objectivesOpen, 'objectives-opened'],
@@ -1154,7 +1156,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const fresh = now.filter(([on, f]) => on && !openedFlags.includes(f))
       .map(([, f]) => f);
     if (fresh.length) setOpenedFlags((prev) => [...prev, ...fresh]);
-  }, [openBuildCategory, infoTheme, advisorOverlayOpen, objectivesOpen,
+  }, [openBuildCategory, activeBuildTheme, infoTheme, advisorOverlayOpen, objectivesOpen,
     settingsModalOpen, bourseModalOpen, marketOverlayOpen,
     visitingKingdom, bankOverlayOpen, stockOpen, searchPanelOpen,
     embassyOverlayOpen, provincesOpen, designsStoreOpen,
