@@ -14,7 +14,7 @@ import {
   ledgerMonthStart,
 } from './goldLedger';
 import { goldLedgerSummary } from './hudDetails';
-import { monthsCountAr } from './countNounAr';
+import { linesCountAr, monthsCountAr } from './countNounAr';
 import { citizenWealthSilver, roundToCopperStep } from './silver';
 import type { GameState, LedgerEntry } from './types';
 
@@ -162,8 +162,8 @@ export function goldLedgerMovementBalanceReasonView(
           'هي مش حركة نقدية.',
           'ومش داخلة في الوارد والصادر.',
         ]),
-    `حد السجل: آخر ${MAX_LEDGER_ENTRIES} سطر.`,
-    `الظاهر دلوقتي: ${ledger.length}.`,
+    `حد السجل: آخر ${linesCountAr(MAX_LEDGER_ENTRIES)}.`,
+    `الظاهر دلوقتي: ${linesCountAr(ledger.length)}.`,
     ...(checkpointMonths > 0
       ? [
           `الأقدم ملخص بمجاميع ${monthsCountAr(checkpointMonths)}.`,

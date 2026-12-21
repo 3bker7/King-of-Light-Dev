@@ -11054,3 +11054,18 @@ simulation sound (94,308 ticks, gold 1286, pop 13).
 Build green boot stamp V3.1893; manifest 427 files
 digest 79ca41c2, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1894 gold-ledger line count: visible-row count
+printed bare («الظاهر دلوقتي: 2») and the cap used a
+fixed singular («آخر 80 سطر») while sibling counted
+faces name the noun; now both use linesCountAr
+(«2 سطران» / «3 أسطر» / «11 سطرًا» / «آخر 80 سطرًا»).
+Display only; no ledger cap, reward or frozen-economy
+number changed. Guard v31894 fail-before (6 defect
+fails + version/list) then green incl. 60 ticks,
+behavioural via goldLedgerMovementBalanceReasonView
+for 2/3/11 rows and the cap; v31893, honest-text,
+advisor-daily and ledger neighbours green. One-minute
+simulation sound (95,444 ticks, gold 1573, pop 16).
+Build green boot stamp V3.1894; manifest 427 files
+digest 6d2bc91a, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
