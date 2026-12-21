@@ -1702,7 +1702,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
               ? `فيه ${patientsCountAr(sick)} — العيادة بلا طبيب، شغّل طبيبًا.`
               : stoppedClinic
                 ? `فيه ${patientsCountAr(sick)} — العيادة واقفة صيانة، ادفعها.`
-                : clinicLocked ? `فيه ${patientsCountAr(sick)} — العيادة تفتح في المستوى ${THEMES.clinic.unlockLevel}.` : `فيه ${patientsCountAr(sick)} — ابنِ عيادة عشان يتعالجوا.`
+                : clinicLocked ? `فيه ${patientsCountAr(sick)} — العيادة تفتح في المستوى ${THEMES.clinic.unlockLevel}.` : `فيه ${patientsCountAr(sick)} — ابنِ عيادة عشان ${countedVerbAr(sick, 'يتعالج', 'يتعالجا', 'يتعالجوا')}.`
           : unburiedNeedsCemetery
             ? stoppedCemetery
               ? `فيه ${deceasedCountAr(unburied)} بلا قبر — المقبرة واقفة صيانة، ادفعها.`

@@ -12887,3 +12887,32 @@ restores it beside forThemAr,
 both guards curated, both
 AUD entries kept. Display
 only; AUD 0/24.
+
+V3.1970 Sick-summary treated
+verb: population summary
+printed fixed plural
+«فيه 1 مريض — ابنِ عيادة
+عشان يتعالجوا» (and dual
+«2 مريضان … يتعالجوا»).
+Now countedVerbAr: «يتعالج»
+/ «يتعالجا» / «يتعالجوا»,
+11 back to singular.
+Display only; no sick count
+or frozen-economy number
+changed. Guard v31970
+failed before (5 defect
+fails + version + list,
+behaviourally 1/2/11) then
+green 10/10 incl. 60 ticks;
+v31968 both, v31967,
+v31362, honest-text,
+advisor-daily green;
+v31361 one fail identical
+on V3.1969 base. One-minute
+simulation sound (95,902
+ticks, gold 1286, pop 13).
+Build green boot stamp
+V3.1970; manifest 427 files
+digest 907670d9, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
