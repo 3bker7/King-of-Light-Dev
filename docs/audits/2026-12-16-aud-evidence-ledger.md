@@ -13119,3 +13119,37 @@ V3.1977; manifest 427 files
 digest f2be8f3f, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1978 chain staffed
+seats count: material-
+chain pulse printed
+staffed seats as a bare
+number «مقاعد عاملة 0 ·
+مخزون 0 وحدة» with no
+counted noun, while the
+stock beside it names
+its units. Now via
+seatsCountAr («المقاعد
+العاملة: 0 مقعد», dual/
+plural/accusative forms).
+Display only; no seat or
+frozen-economy number
+changed. Guard v31978
+failed before (4 defect
+fails + version + list)
+then green 10/10 incl.
+60 ticks; v31977,
+v31727, honest-text
+(36/36), advisor-daily
+(83/83) green; v31661
+2 fails identical on
+V3.1977 base. One-minute
+simulation sound
+(94,993 ticks, gold
+1574, pop 16). Build
+green boot stamp
+V3.1978; manifest 427
+files digest 3bba6b0e,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.
