@@ -7,7 +7,7 @@
 // and unauditable in play. This module is the read side only: it
 // picks a citizen's LATEST recorded decision and renders it with its
 // recorded evidence (factors + outcome + month). It invents nothing:
-// unknown actions/factors fall back to their raw recorded key, and a
+// unknown actions/factors fall back to plain Arabic (never the raw key), and a
 // citizen with no record yields null (the card hides the section).
 
 import { pointsObjectCountAr } from './countNounAr';
@@ -58,7 +58,8 @@ function outcomeAr(record: DecisionRecord): string {
   }
   if (record.outcome === 1) return 'تمّ القرار';
   if (record.outcome === 0) return 'لم يتمّ القرار';
-  return `النتيجة المسجلة: ${record.outcome}`;
+  // Unknown outcome value: declare it, never a bare number.
+  return 'النتيجة غير معروفة';
 }
 
 /** Latest recorded decision for one citizen, or null when none. */
@@ -73,7 +74,8 @@ export function latestDecisionEvidence(
     return {
       month: record.month,
       action: record.action,
-      actionAr: ACTION_AR[record.action] ?? record.action,
+      // Unknown action (old/future save): plain Arabic, never the raw key.
+      actionAr: ACTION_AR[record.action] ?? 'قرار مسجل',
       factorsAr: record.factors.map(factorAr),
       outcomeAr: outcomeAr(record),
     };

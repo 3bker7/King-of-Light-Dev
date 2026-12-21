@@ -12189,3 +12189,32 @@ manifest 427 files digest
 75bea764, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1945 decision unknown action:
+an unknown recorded decision
+action (old/future save)
+printed its raw English key
+on the citizen card, and an
+unknown outcome a bare
+number, while unknown
+factor keys already read
+plain Arabic. Unknowns now
+read «قرار مسجل» /
+«النتيجة غير معروفة».
+Display only; no decision
+or frozen-economy number
+changed.
+Guard v31945 failed before
+(5 defect fails) then green
+incl. 60 ticks; v31944,
+honest-text, advisor-daily,
+v31756 green (13/14 files;
+v3804 stale version pin
+pre-existing).
+One-minute simulation sound
+(94,544 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1945;
+manifest 427 files digest
+efd4a65e, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
