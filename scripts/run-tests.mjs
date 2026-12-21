@@ -1001,6 +1001,7 @@ export const CURATED = [
   'tests/v31858-completed-objectives-count-test.ts',
   'tests/v31859-village-join-progress-count-test.ts',
   'tests/v31860-partial-trade-units-count-test.ts',
+  'tests/v31861-stars-detail-counts-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

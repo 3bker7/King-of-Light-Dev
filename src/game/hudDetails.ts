@@ -16,11 +16,13 @@ import {
 import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
 import {
   adultsCountAr, bachelorsCountAr, childrenCountAr, citizensCountAr,
+  contractsCountAr, countedVerbAr, dealsCountAr,
   deceasedCountAr, familiesAtCountAr, familiesCountAr, figuresCountAr,
   livingCitizensCountAr, marriedCountAr, monthsCountAr, patientsCountAr,
   recordsCountAr,
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
-  pointsCountAr, pointsObjectCountAr, unemployedCountAr, visaArrivalsCountAr,
+  pointsCountAr, pointsObjectCountAr, servicesCountAr, unemployedCountAr,
+  villagesCountAr, visaArrivalsCountAr,
   paidVerbAr, theirWorkAr, workersCountAr, workingVerbAr,
 } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
@@ -990,7 +992,7 @@ export function kingdomStars(state: GameState): KingdomStars {
         clamp01((pop - 10) / 90) *
           (0.5 + 0.5 * clamp01(state.satisfaction / 100))
       ),
-      detailAr: `السكان ${pop}، والرضا ${Math.round(state.satisfaction)} من 100.`,
+      detailAr: `السكان ${citizensCountAr(pop)}، والرضا ${Math.round(state.satisfaction)} من 100.`,
     },
     {
       id: 'world',
@@ -1000,13 +1002,13 @@ export function kingdomStars(state: GameState): KingdomStars {
           0.3 * clamp01(contracts / 10) +
           0.2 * clamp01(villages / 5)
       ),
-      detailAr: `صفقات بورصة ${tradeDeals}، عقود توريد مسوّاة ${contracts}، قرى انضمت ${villages}.`,
+      detailAr: `بورصة ${dealsCountAr(tradeDeals)}، توريد مسوّى ${contractsCountAr(contracts)}،\nقرى انضمت ${villagesCountAr(villages)}.`,
     },
     {
       id: 'culture',
       labelAr: 'الثقافة والخدمات',
       value: clamp01(services / earnedServiceThemes.length),
-      detailAr: `${services} من ${earnedServiceThemes.length} خدمات تعمل فعلًا (عيادة/مقهى/مسرح/مطعم/سوق كبير) —\nالمبنى الواقف أو المتدهور لا يُحسب،\nومسجد التأسيس لا يمنح نقاطًا وحده.`,
+      detailAr: `${servicesCountAr(services)} من ${servicesCountAr(earnedServiceThemes.length)} ${countedVerbAr(services, 'تعمل', 'تعملان', 'تعمل')} فعلًا (عيادة/مقهى/مسرح/مطعم/سوق كبير) —\nالمبنى الواقف أو المتدهور لا يُحسب،\nومسجد التأسيس لا يمنح نقاطًا وحده.`,
     },
     {
       id: 'stability',
@@ -1070,7 +1072,7 @@ export function starsTrustInfluenceView(
   const linesAr = [
     `الحساب: خمسة جوانب بوزن متساوٍ — اقتصاد وناس وتأثير\nفي العالم وثقافة وخدمات وثقة — وكل جانب من\nصفر لمية. النجوم هي متوسطهم مضروب في خمسة ومقرب\nلأقرب نص نجمة. دلوقتي المتوسط ${Math.round(average * 100)}٪ والنجوم ${stars}\n، فممكن جانب يتحرك والنجوم تفضل زي ما هي\nلحد ما المتوسط يعبر خطوة نص نجمة.`,
     'حد كل جانب: الاقتصاد ثروة المواطنين للفرد لحد 60\nذهب مضروبة في جودة التشغيل،\nوالناس نمو السكان فوق عشرة التأسيس لحد مية ساكن\nمضروب في الرضا، والثقافة خمس خدمات شغالة بطاقمها ومش\nمتدهورة ومسجد التأسيس وحده صفر.',
-    `التأثير في العالم: صفقات البورصة نص الجانب لحد 100\nصفقة، وعقود التوريد المسوّاة 30٪ لحد 10 عقود،\nوالقرى المنضمة 20٪ لحد 5 قرى.\nدلوقتي صفقات ${tradeDeals} وعقود مسوّاة ${settledContracts} وقرى ${villagesJoined} .\nالعقد الموعود أو المسلّم أو المخلف صفر،\nالمسوّى بس اللي بيتحسب.`,
+    `التأثير في العالم: صفقات البورصة نص الجانب لحد 100\nصفقة، وعقود التوريد المسوّاة 30٪ لحد 10 عقود،\nوالقرى المنضمة 20٪ لحد 5 قرى.\nدلوقتي بورصة ${dealsCountAr(tradeDeals)} وتوريد مسوّى ${contractsCountAr(settledContracts)}\nوقرى انضمت ${villagesCountAr(villagesJoined)}.\nالعقد الموعود أو المسلّم أو المخلف صفر،\nالمسوّى بس اللي بيتحسب.`,
     'حد عدّاد الصفقات: هو عدّاد إيصالات البورصة،\nوصفقات سلاسل الإنتاج والمحلات بتتسجل فيه كمان،\nمش صفقات شرائك وبيعك اليدوية بس،\nفممكن يزيد من غير ما تضغط شراء أو بيع.',
     `الثقة: السمعة دلوقتي ${Math.round(state.reputation)} من 100 وبدايتها 50،\nوجزء الثقة في حساب النجوم هو اللي فوق الخمسين بس\n(${earnedTrustPercent}٪). المتأخرات المجمعة ${formatGoldAmountAr(Math.max(0, Math.floor(state.arrears) || 0) + Math.min(99.5, Math.max(0, Math.round((state.salarySystem?.unpaidSilver ?? 0) * 2) / 2)) / 100)} بتخصم من الثقة على قد\nحجمها، وعدم وجود متأخرات وحده ما بيمنحش نقاط.`,
     'السمعة بتتحرك كل يوم ناحية رضا الناس،\nوببطء أكتر ناحية رأي المواطنين في الملك مرجح بنفوذ\nكل واحد — طبقته ومنصبه وثروته وعيلته وأحداث حياته\nالمسجلة. نفوذ المواطن ده مكانته هو ووزن رأيه،\nمش نجوم المملكة.',

@@ -10613,3 +10613,18 @@ v3376 one fail identical on V3.1859 base. One-minute simulation
 sound (94,848 ticks, gold 1329, pop 17). Build green boot stamp
 V3.1860; manifest 427 files digest 04597f78, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1861 stars-detail counts: kingdom-stars aspect details printed
+population, bourse deals, settled contracts, joined villages and
+operating services as bare counts («السكان 2», «صفقات بورصة 2،
+عقود توريد مسوّاة 3، قرى انضمت 11», «2 من 5 خدمات تعمل»)
+while sibling counted faces name the noun; now citizensCountAr/
+dealsCountAr/contractsCountAr and new villagesCountAr/
+servicesCountAr name both sides with verb agreement («2 مواطنان»,
+«2 صفقتان», «11 عقدًا», «2 قريتان», «2 خدمتان من 5 خدمات
+تعملان»), trust-view twin line included. Guard v31861 fail-before
+(19 defect fails + version/list) then green incl. 60 ticks;
+v31860, honest-text, advisor-daily, v31505, v31650 green (14/15
+files); v3198 gold assertion identical on V3.1860 base. One-minute
+simulation sound (95,028 ticks, gold 1301, pop 17). Build green
+boot stamp V3.1861; manifest 427 files digest 8c381c1c, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

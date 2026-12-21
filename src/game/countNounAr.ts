@@ -1440,3 +1440,19 @@ export const NOBLE_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 نبيلان/مالكان» / «3 نبلاء/ملاك» — noble/owner count. */
 export const noblesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, NOBLE_COUNT_FORMS_AR)}`;
+
+export const VILLAGE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قرية', two: 'قريتان', few: 'قرى', many: 'قرية',
+};
+
+/** «2 قريتان» / «3 قرى» / «11 قرية» — joined-village count (V3.1861). */
+export const villagesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, VILLAGE_COUNT_FORMS_AR)}`;
+
+export const SERVICE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'خدمة', two: 'خدمتان', few: 'خدمات', many: 'خدمة',
+};
+
+/** «2 خدمتان» / «5 خدمات» / «11 خدمة» — service count (V3.1861). */
+export const servicesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SERVICE_COUNT_FORMS_AR)}`;
