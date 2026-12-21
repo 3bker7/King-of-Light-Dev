@@ -38,10 +38,10 @@ const view = warehouseHouseView({
   ownerNameAr: null,
 });
 const labels = view.batches.map((b) => b.labelAr).join(' | ');
-ok('warehouse stock 3 plural', labels.includes('× 3 وحدات'), labels);
-ok('warehouse inbound 2 dual', labels.includes('× 2 وحدتان'), labels);
+ok('warehouse stock 3 plural', labels.includes('عيش 3 وحدات'), labels);
+ok('warehouse inbound 2 dual', labels.includes('عيش 2 وحدتان'), labels);
 const shipLabels = view.shipments.map((s) => s.labelAr).join(' | ');
-ok('shipment 3 plural', shipLabels.includes('× 3 وحدات'), shipLabels);
+ok('shipment 3 plural', shipLabels.includes('عيش 3 وحدات'), shipLabels);
 
 const bourse = bourseHouseView({
   resource: 'bread' as never,

@@ -474,7 +474,7 @@ export function warehouseShipmentLine(job: WarehouseShipmentInput): WarehouseShi
     transportCostSilver: cost,
     cancellable,
     cancelAr,
-    labelAr: `${job.direction === 'in' ? 'جاية للمخزن' : 'طالعة من المخزن'}: ${nameAr} × ${unitsCountAr(job.amount)}\n${stateAr}`,
+    labelAr: `${job.direction === 'in' ? 'جاية للمخزن' : 'طالعة من المخزن'}: ${nameAr} ${unitsCountAr(job.amount)}\n${stateAr}`,
   };
 }
 
@@ -511,13 +511,13 @@ export function warehouseHouseView(args: {
         good: good as StorageGood,
         qty: qty ?? 0,
         inbound: false,
-        labelAr: `في المخزن: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} × ${unitsCountAr(qty ?? 0)}`,
+        labelAr: `في المخزن: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} ${unitsCountAr(qty ?? 0)}`,
       })),
     ...args.inbound.map((job) => ({
       good: job.resource,
       qty: job.amount,
       inbound: true,
-      labelAr: `في الطريق للمخزن: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} × ${unitsCountAr(job.amount)}${job.phase === 'return_blocked' ? ' (راجعة لحد ما يفضى مكان)' : ''}`,
+      labelAr: `في الطريق للمخزن: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} ${unitsCountAr(job.amount)}${job.phase === 'return_blocked' ? ' (راجعة لحد ما يفضى مكان)' : ''}`,
     })),
   ];
   const kingAuth = authorizeStorageUse({ actorOwner: 'treasury', facility: wh, tick: 0 });

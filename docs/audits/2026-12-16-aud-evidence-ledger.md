@@ -11019,3 +11019,22 @@ base (pins updated). One-minute simulation sound
 stamp V3.1891; manifest 427 files digest dc4f000e,
 candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1892 warehouse label multiplier: stock/inbound/
+shipment labels glued a bare multiplier to the
+counted noun («في المخزن: عيش × 2 وحدتان» /
+«طالعة من المخزن: عيش × 3 وحدات») while sibling
+faces name it plainly (market offers V3.1872, visit
+summary V3.1871, advisor delta V3.1891); now
+«في المخزن: عيش 2 وحدتان» in houses.ts and its
+warehouseShopView twin. Display only; no price or
+frozen-economy number changed. Guard v31892
+fail-before (9 defect fails + version/list) then
+13/13 green incl. 60 ticks, behavioural via
+warehouseHouseView stock/inbound/shipment 2/3/11;
+v31891, v31679, v31780, honest-text, advisor-daily
+green; v31731 twin-counted failure identical on
+the V3.1891 base (pins updated). One-minute
+simulation sound (110,706 ticks, gold 1658, pop 15).
+Build green boot stamp V3.1892; manifest 427 files
+digest 829ea61d, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

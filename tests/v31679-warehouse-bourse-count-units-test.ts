@@ -37,7 +37,7 @@ const ship = warehouseShipmentLine({
   id: 1, resource: 'bread', amount: 4, direction: 'out',
   phase: 'to_source', transportCostSilver: 2.5,
 });
-ok('shipment qty names unit', ship.labelAr.includes('× 4 وحدات'), ship.labelAr);
+ok('shipment qty names unit', ship.labelAr.includes('عيش 4 وحدات'), ship.labelAr);
 ok('shipment line under 12 words',
   ship.labelAr.split('\n').every((l) => words(l) < 12), ship.labelAr);
 
@@ -50,10 +50,10 @@ const view = warehouseHouseView({
   shipments: [], ownerNameAr: null,
 });
 ok('shelf batch qty names unit',
-  view.batches.some((b) => b.labelAr.includes('× 5 وحدات')),
+  view.batches.some((b) => b.labelAr.includes('عيش 5 وحدات')),
   view.batches.map((b) => b.labelAr).join(' | '));
 ok('inbound batch qty names unit',
-  view.batches.some((b) => b.labelAr.includes('× 3 وحدات')),
+  view.batches.some((b) => b.labelAr.includes('قمح 3 وحدات')),
   view.batches.map((b) => b.labelAr).join(' | '));
 ok('batch lines under 12 words',
   view.batches.every((b) => words(b.labelAr) < 12),
@@ -88,7 +88,7 @@ ok('bourse lines under 12 words',
 // Shop/warehouse twin shipment label names the unit too.
 const twin = readFileSync('src/game/warehouseShopView.ts', 'utf8');
 ok('shop shipment qty names unit',
-  twin.includes('× ${unitsCountAr(job.amount)}\\n${stateAr}'), 'bare twin');
+  twin.includes('${nameAr} ${unitsCountAr(job.amount)}\\n${stateAr}'), 'bare twin');
 
 // 60 ticks stay sound.
 let t = createFreshGameState(1767225600000, 11, createSeededRng(11));
