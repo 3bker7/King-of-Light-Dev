@@ -376,6 +376,15 @@ export function tutorialCardPlacement(args: {
   return best;
 }
 
+/** Glow ring never leaves the screen corners. */
+export function clampGlowRing(r: TutorialRect, vw: number,
+  vh: number): TutorialRect {
+  const w = Math.min(r.w, vw - 4), h = Math.min(r.h, vh - 4);
+  return { w, h,
+    x: Math.min(Math.max(2, r.x), vw - w - 2),
+    y: Math.min(Math.max(2, r.y), vh - h - 2) };
+}
+
 /** Arrow sits on the side with room, never off screen. */
 export function tutorialArrowSide(
   ring: TutorialRect, vh: number): 'above' | 'below' {

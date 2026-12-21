@@ -11,7 +11,7 @@ import {
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
-  tutorialReactionAr,
+  tutorialReactionAr, clampGlowRing,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -81,6 +81,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
   });
   const [waiting, setWaiting] = useState(false);
   const [confirmSkipAll, setConfirmSkipAll] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   // V3.2063: card placement measured against open menus.
   const [place, setPlace] = useState<{ x: number; y: number } | null>(null);
@@ -122,13 +123,17 @@ export function TutorialOverlay({ active, onClaim, onClose,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
       const hit = pickGlowTarget(candidates, step.targetAr);
-      const ringRect = hit ? { x: hit.rect.left - 6, y: hit.rect.top - 6,
-        w: hit.rect.width + 12, h: hit.rect.height + 12 } : null;
+      const ringRect = hit ? clampGlowRing({ x: hit.rect.left - 6,
+        y: hit.rect.top - 6, w: hit.rect.width + 12,
+        h: hit.rect.height + 12 }, window.innerWidth, window.innerHeight) : null;
       setRing(ringRect);
       // V3.2063: dodge every open menu/bar/panel and the target.
       const obstacleEls = document.querySelectorAll(
         '[data-ui="bottom-homes"],[data-ui="build-sheet"],' +
-        '[data-ui="build-panel"],[data-ui$="-panel"],[role="dialog"]');
+        '[data-ui="build-panel"],[data-ui$="-panel"],[role="dialog"],' +
+        '[data-ui="side-menu"],[data-ui="camera-controls"],' +
+        '[data-ui="goals-panel"],#palace-panel,[data-search-panel],' +
+        '[aria-label^="ارجع إلى"]');
       const obstacles = [...obstacleEls]
         .filter((n) => !n.closest('[data-tutorial-overlay]'))
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
@@ -335,12 +340,16 @@ export function TutorialOverlay({ active, onClaim, onClose,
               {replay ? 'إغلاق' : 'تخطي'}
             </button>
             {!waiting && !jitStepId && !replay && (
+            <button type="button" aria-label="خيارات التعليم" onClick={() => setShowMore(!showMore)}
+              className="min-h-11 w-11 rounded-xl border border-[#C9962E] bg-white/70 text-sm font-black text-[#2B2118]">⋯</button>
+            )}
+            {showMore && !waiting && !jitStepId && !replay && (
             <button type="button" onClick={restart}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
               إعادة المرحلة
             </button>
             )}
-            {!waiting && !jitStepId && !replay && (
+            {showMore && !waiting && !jitStepId && !replay && (
               <button type="button" onClick={skipAll}
                 className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
                 {confirmSkipAll ? 'متأكد؟ تخطي الكل' : 'تخطي الكل'}
