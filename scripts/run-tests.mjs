@@ -1122,6 +1122,7 @@ export const CURATED = [
   'tests/v31979-labor-cv-pronoun-test.ts',
   'tests/v31980-marriage-relatives-pronoun-test.ts',
   'tests/v31981-advisor-step-cost-units-test.ts',
+  'tests/v31982-advisor-detector-theme-names-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

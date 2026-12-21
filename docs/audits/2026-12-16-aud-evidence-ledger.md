@@ -13267,3 +13267,46 @@ files digest d9f9f3e0,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1982 advisor detector
+theme names: advisor
+observatory printed the
+Mizan unemployment line
+raw («طابور «bakery» 6
+باحثين، مقاعد «farm»
+شاغرة.») while the
+Bourse face translates
+the same detector text
+at render. Now
+observatorySnapshot
+translates active
+detector lines at read
+via translateQuoted
+ThemeIds; stored ring
+stays raw. Display
+only; no detector
+threshold or frozen-
+economy number changed.
+Guard v31982 failed
+before (5 defect +
+version + list) then
+green 12/12 incl. 60
+ticks; v31981, v3833,
+honest-text,
+advisor-daily green;
+causes-ui 4 fails
+(36/4) identical on
+V3.1981 base. Team
+research confirmed the
+raw face and queued
+the [85، 125] bracket
+notation next.
+One-minute simulation
+sound (85,514 ticks,
+gold 1582, pop 16).
+Build green boot stamp
+V3.1982; manifest 427
+files digest 588ae25d,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

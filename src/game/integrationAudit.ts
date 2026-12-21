@@ -21,6 +21,7 @@ import { workingCitizenIds } from './workerCounts';
 import { computeTaxMoodDelta } from './taxPolicy';
 import { adultsCountAr, adultsObjectCountAr, citizensCountAr, citizensObjectCountAr, familiesCountAr, familiesObjectCountAr, pointsObjectCountAr, projectsCountAr, requestsCountAr } from './countNounAr';
 import { formatSilverAr } from './silver';
+import { translateQuotedThemeIds } from './strings';
 import type { Citizen, Cube, GameState, TaxPolicy } from './types';
 
 export interface Share {
@@ -278,9 +279,11 @@ export function observatorySnapshot(state: GameState): {
   const measurement = measureKingdom(state);
   return {
     measurement,
+    // V3.1982: detector detailAr embeds raw theme ids («bakery»);
+    // translate at read like the Bourse face, ring stays raw.
     activeDetectorsAr: runMizanDetectors(state.mizanSnapshots ?? [])
       .filter((d) => d.active)
-      .map((d) => d.detailAr),
+      .map((d) => translateQuotedThemeIds(d.detailAr)),
     extraction: extractionGate(state.taxPolicy, state.arrears, measurement.privateProjects, state.salarySystem?.unpaidSilver ?? 0),
     policy: policyChain(state),
   };
