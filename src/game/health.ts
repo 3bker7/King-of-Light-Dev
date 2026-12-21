@@ -9,7 +9,7 @@ import {
   livingFactorForWorkers,
   meanNeedHistory7,
 } from './needs';
-import { patientsCountAr, pointsCountAr, sinceMonthsCountAr, timesObjectCountAr, unitsCountAr, yearsCountAr } from './countNounAr';
+import { countedVerbAr, patientsCountAr, pointsCountAr, sinceMonthsCountAr, timesObjectCountAr, unitsCountAr, yearsCountAr } from './countNounAr';
 import { addCitizenMemory } from './personality';
 import { derivedClinicFee } from './pricing';
 import { makeSlotKey } from './production';
@@ -883,8 +883,8 @@ export function clinicLastMonthLinesAr(view: ClinicPanelView): string[] {
   } else {
     lines.push('لسه مفيش شهر علاج مسجل للعيادة دي');
   }
-  lines.push(`محتاج دواء: ${patientsCountAr(view.kingdomNeedingMedicine)}`);
-  lines.push(`خفيف مش محتاج دواء: ${patientsCountAr(view.kingdomNoMedicineNeeded)}`);
+  lines.push(`${countedVerbAr(view.kingdomNeedingMedicine, 'محتاج', 'محتاجان', 'محتاجين')} دواء: ${patientsCountAr(view.kingdomNeedingMedicine)}`);
+  lines.push(`${countedVerbAr(view.kingdomNoMedicineNeeded, 'خفيف', 'خفيفان', 'خفيفين')} مش ${countedVerbAr(view.kingdomNoMedicineNeeded, 'محتاج', 'محتاجان', 'محتاجين')} دواء: ${patientsCountAr(view.kingdomNoMedicineNeeded)}`);
   return lines;
 }
 

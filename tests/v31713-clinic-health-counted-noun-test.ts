@@ -42,7 +42,7 @@ const fake = (treated: number, waiting: number, need: number, mild: number) =>
 const lines = fake(3, 2, 5, 11);
 ok('treated 3 plural', lines.includes('اتعالج الشهر اللي فات: 3 مرضى'), lines.join(' | '));
 ok('waiting 2 dual', lines.includes('استنى من غير علاج: 2 مريضان'), lines.join(' | '));
-ok('needing 5 plural', lines.includes('محتاج دواء: 5 مرضى'), lines.join(' | '));
+ok('needing 5 plural', lines.includes('محتاجين دواء: 5 مرضى'), lines.join(' | '));
 ok('mild 11 accusative', lines.includes('خفيف مش محتاج دواء: 11 مريضًا'), lines.join(' | '));
 const lines1 = fake(1, 0, 1, 0);
 ok('treated 1 singular', lines1.includes('اتعالج الشهر اللي فات: 1 مريض'), lines1.join(' | '));

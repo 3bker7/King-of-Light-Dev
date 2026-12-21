@@ -125,7 +125,7 @@ export function clinicShopMedicineDoctorShelfView(
     ? [
         `الدواء: مخزون العيادة دي ${unitsCountAr(clinic.stock)} من ${unitsCountAr(CLINIC_MEDICINE_CAPACITY)}،\nوبيستورد أول الشهر من خزينة المملكة بـ${MEDICINE_IMPORT_PRICE} ذهب للوحدة\nوفلوسه بتروح لقصر الشعب — مفيش صيدلية مسماة ولا\nبائع دواء معروف، والدواء مش سلعة على رف المحل.\nالاستيراد للعيادة الشغالة بس،\nبطبيب وصيانة مدفوعة.`,
         `الطبيب: ${staffed ? 'فيه طبيب شغال في العيادة دي' : 'مفيش طبيب في العيادة دي'}.\n${sellerAr}.\nأدوات الطبيب عدّته بس، مش شرط علاج، \nوفتح اللوحة لوحده ما بيعالجش حد.`,
-        `${countedVerbAr(clinic.kingdomSick, 'المريض', 'المريضان', 'المرضى')}: في المملكة ${patientsCountAr(clinic.kingdomSick)} ظهرت ${sickSymptomsAr}،\nمحتاج دواء العيادة: ${patientsCountAr(needingMedicine)}\nمرض خفيف مش محتاج دواء: ${patientsCountAr(noMedicineNeeded)}\nاللي لسه في فترة الحضانة مش محسوبين هنا.`,
+        `${countedVerbAr(clinic.kingdomSick, 'المريض', 'المريضان', 'المرضى')}: في المملكة ${patientsCountAr(clinic.kingdomSick)} ظهرت ${sickSymptomsAr}،\n${countedVerbAr(needingMedicine, 'محتاج', 'محتاجان', 'محتاجين')} دواء العيادة: ${patientsCountAr(needingMedicine)}\nمرض خفيف مش ${countedVerbAr(noMedicineNeeded, 'محتاج', 'محتاجان', 'محتاجين')} دواء: ${patientsCountAr(noMedicineNeeded)}\nاللي لسه في فترة الحضانة مش محسوبين هنا.`,
         `العلاج: مرة واحدة في الشهر، الأشد مرضًا الأول،\n وبحد أقصى ${patientsCountAr(CLINIC_PATIENTS_PER_MONTH)} للعيادة الشغالة\nكل مريض يستهلك دواء مرضه\nمن مخزون العيادة.\n${clinic.hasLastMonthRecord ? `الشهر اللي فات اتعالج هنا: ${patientsCountAr(clinic.treatedLastMonth)}\nاستنى من غير علاج: ${patientsCountAr(clinic.waitingLastMonth)}.` : 'لسه مفيش شهر علاج مسجل\nفمفيش رقم شهر فات يتقال.'}`,
         `الرسوم: المريض يدفع الأول وبعده أهله الكبار في بيته،\nوالفلوس بتروح لخزينة المملكة، واللي محدش يقدر يدفعه بيتلغي\nوبيتحسب ملغي — مفيش ذهب بيتصنع من العدم.`,
         `الرف: رف المحل حاجة تانية — أكل وملابس وأحذية\nللبيع للمواطنين، والدواء مش بيتباع من عليه.\nمخزن المملكة بالجملة بس ومش بيبيع للأسرة مباشرة.`,
@@ -135,7 +135,7 @@ export function clinicShopMedicineDoctorShelfView(
         `البائع: ${sellerAr}.\nرف مليان من غير بائع أو\nبصيانة مش مدفوعة مش معناه إن المواطنين بيشتروا دلوقتي.`,
         `البيع: المواطن يشتري من الرف بفلوسه،\nواللي مش على الرف مش بيتباع حتى لو موجود\nفي المخزن أو في الطريق.\nمبيعات الملابس والأحذية المعروضة في اللوحة للمملكة كلها،\nمش للمحل ده لوحده.`,
         `الدواء: مش سلعة على رف المحل — دواء العيادة\nمخزون لوحده بيستورد من خزينة المملكة أول الشهر،\nومفيش صيدلية مسماة ولا بائع دواء معروف.`,
-        `الطبيب: مكانه العيادة بس، وبيعالج مرة في الشهر الأشد\nمرضًا الأول وبحد أقصى ${patientsCountAr(CLINIC_PATIENTS_PER_MONTH)} للعيادة الشغالة.\nفي المملكة دلوقتي ${patientsCountAr(clinic.kingdomSick)} ظهرت ${sickSymptomsAr}،\nمحتاج دواء: ${patientsCountAr(needingMedicine)}\nمرض خفيف مش محتاج دواء: ${patientsCountAr(noMedicineNeeded)}.`,
+        `الطبيب: مكانه العيادة بس، وبيعالج مرة في الشهر الأشد\nمرضًا الأول وبحد أقصى ${patientsCountAr(CLINIC_PATIENTS_PER_MONTH)} للعيادة الشغالة.\nفي المملكة دلوقتي ${patientsCountAr(clinic.kingdomSick)} ظهرت ${sickSymptomsAr}،\n${countedVerbAr(needingMedicine, 'محتاج', 'محتاجان', 'محتاجين')} دواء: ${patientsCountAr(needingMedicine)}\nمرض خفيف مش ${countedVerbAr(noMedicineNeeded, 'محتاج', 'محتاجان', 'محتاجين')} دواء: ${patientsCountAr(noMedicineNeeded)}.`,
         `الحدود: فتح اللوحة ما بيبيعش ولا بيعالج،\nواللي في الطريق مش وصول مضمون بتاريخ،\nوالرف الفاضي سببه النقل أو المخزن أو المنتج —\nمش رقم بيتخترع.`,
       ];
 

@@ -63,7 +63,7 @@ ok('needing/mild counts read live',
   clinic.needingMedicine === 2 && clinic.noMedicineNeeded === 11,
   `${clinic.needingMedicine}/${clinic.noMedicineNeeded}`);
 ok('clinic needing 2 dual',
-  clinicSegs.includes('محتاج دواء العيادة: 2 مريضان'), clinicSegs.join(' | '));
+  clinicSegs.includes('محتاجان دواء العيادة: 2 مريضان'), clinicSegs.join(' | '));
 ok('clinic mild 11 accusative',
   clinicSegs.includes('مرض خفيف مش محتاج دواء: 11 مريضًا'), clinicSegs.join(' | '));
 ok('treated 3 plural',
@@ -77,7 +77,7 @@ ok('no bare clinic patient faces',
 const shop = clinicShopMedicineDoctorShelfView(state, shopCube.id, 0, true);
 const shopSegs = shop.linesAr.flatMap((l) => l.split('\n'));
 ok('shop needing 2 dual',
-  shopSegs.includes('محتاج دواء: 2 مريضان'), shopSegs.join(' | '));
+  shopSegs.includes('محتاجان دواء: 2 مريضان'), shopSegs.join(' | '));
 ok('shop mild 11 accusative',
   shopSegs.includes('مرض خفيف مش محتاج دواء: 11 مريضًا.'), shopSegs.join(' | '));
 
