@@ -13731,3 +13731,44 @@ files digest 7a8014cb,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1994 food variety
+pronoun: the four
+citizen-food variety
+lines printed a fixed
+plural pronoun for
+every citizen count
+(«عندهم نوع واحد:
+1 مواطن» and «عندهم
+نوعين: 2 مواطنان»).
+Now theyHaveAr agrees
+with each line count
+(«عنده» at one,
+«عندهما» at two,
+«عندهم» at zero and
+plural counts).
+Display only; no food
+score, need, or
+frozen-economy number
+changed. Guard v31994
+failed before (9
+defect fails via
+citizenFoodNeedVariety-
+EffectView, plus
+source scan) then
+green incl. 60 ticks;
+v31993, v31937,
+honest-text,
+advisor-daily green
+(13/14 files; v31676
+239/240 identical on
+V3.1993 base).
+One-minute simulation
+sound (90,018 ticks,
+gold 1578, pop 16).
+Build green boot stamp
+V3.1994; manifest 427
+files digest 0705becb,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

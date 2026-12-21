@@ -3,7 +3,7 @@ import {
   citizensCountAr, daysCountAr, daysObjectCountAr, familiesAtCountAr,
   individualsCountAr, pointsCountAr, soulsCountAr,
   typesAfterMinCountAr, typesCountAr, typesObjectCountAr,
-  unitsOrFractionCountAr, workersCountAr, yearsCountAr,
+  theyHaveAr, unitsOrFractionCountAr, workersCountAr, yearsCountAr,
 } from './countNounAr';
 import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPLE_PER_WATER_PER_DAY, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
@@ -1185,10 +1185,10 @@ export function citizenFoodNeedVarietyEffectView(
         ]),
     'التنوع الواصل للمواطنين:',
     `بلا تنوع: ${citizensCountAr(varietyZero)}`,
-    `عندهم نوع واحد: ${citizensCountAr(varietyOne)}`,
-    `عندهم نوعين: ${citizensCountAr(varietyTwo)}`,
-    `عندهم تلاتة أنواع: ${citizensCountAr(varietyThree)}`,
-    `عندهم أربعة أنواع أو أكتر: ${citizensCountAr(varietyFourPlus)}`,
+    `${theyHaveAr(varietyOne)} نوع واحد: ${citizensCountAr(varietyOne)}`,
+    `${theyHaveAr(varietyTwo)} نوعين: ${citizensCountAr(varietyTwo)}`,
+    `${theyHaveAr(varietyThree)} تلاتة أنواع: ${citizensCountAr(varietyThree)}`,
+    `${theyHaveAr(varietyFourPlus)} أربعة أنواع أو أكتر: ${citizensCountAr(varietyFourPlus)}`,
     'التنوع بيتحسب لحد 4 أنواع',
     'علاوته +5 نقطة عن كل نوع',
     'بعد الأول لحد +15 نقطة',
