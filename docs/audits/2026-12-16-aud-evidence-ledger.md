@@ -14136,3 +14136,38 @@ files digest 195811fe,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2004 civil-registry
+empire-origin pronouns:
+the origin line printed
+fixed plural «أصلهم…
+بننسب لهم» at empire
+count one/two; now
+«أصله… له» /
+«أصلهما… لهما» via
+theirOriginAr and
+forThemAr (body made
+ternary so zero/100+
+keep plural). Display
+only; no origin rule or
+frozen-economy number
+changed. Guard v32004
+failed before (5 defect
+fails plus version/list;
+proven behaviorally via
+civilRegistryView) then
+green incl. 60 ticks;
+v32003, v31988, v31968,
+v31803, v3350,
+honest-text,
+advisor-daily green
+17/17. One-minute
+simulation sound
+(93,140 ticks, gold
+1688, pop 16). Build
+green boot stamp
+V3.2004; manifest 427
+files digest e94b76df,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

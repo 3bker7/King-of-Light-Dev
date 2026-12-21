@@ -23,7 +23,7 @@ import {
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
   pointsCountAr, pointsObjectCountAr, seatsCountAr, servicesCountAr, servicesObjectCountAr, unemployedCountAr,
   villagesCountAr, visaArrivalsCountAr,
-  paidVerbAr, staleNotCountedAr, theirWorkAr, theyNeedHomesAr, workersCountAr, workersObjectCountAr, workingVerbAr,
+  paidVerbAr, staleNotCountedAr, theirOriginAr, theirWorkAr, theyNeedHomesAr, workersCountAr, workersObjectCountAr, workingVerbAr,
 } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
@@ -1358,7 +1358,7 @@ export function civilRegistryView(
     homeless > 0
       ? `السكن: ${citizensCountAr(homeless)} بلا سكن مسجل،\n${theyNeedHomesAr(homeless)}؛ الباقي مسجل لهم سكن في بطاقتهم.`
       : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',
-    `الأصل والجنسية: ${citizensCountAr(originCounts.bornHere)} من مواليد مملكتنا،\nو${visaArrivalsCountAr(originCounts.documented)} بتأشيرة من دولة أم مسجلة باسمها وملكها\nومكانها في بطاقته، و${citizensCountAr(originCounts.empire)} من الإمبراطورية (أصلهم الأول مش\nمسجل عندنا، فمش بننسب لهم دولة من عندنا).\nالتلاتة مجموعهم ${citizensCountAr(originCounts.total)} وهو عدد الأحياء نفسه.`,
+    `الأصل والجنسية: ${citizensCountAr(originCounts.bornHere)} من مواليد مملكتنا،\nو${visaArrivalsCountAr(originCounts.documented)} بتأشيرة من دولة أم مسجلة باسمها وملكها\nومكانها في بطاقته، و${citizensCountAr(originCounts.empire)} من الإمبراطورية (${theirOriginAr(originCounts.empire)} الأول مش\nمسجل عندنا، فمش بننسب ${forThemAr(originCounts.empire)} دولة من عندنا).\nالتلاتة مجموعهم ${citizensCountAr(originCounts.total)} وهو عدد الأحياء نفسه.`,
     `المتوفون مش في قائمة الأحياء:\nلهم سجل منفصل فيه ${retainedRecordsCountAr(deceasedRetained)} دلوقتي،\nوبيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس،\nفالأقدم من كده بيتمسح ومش بيتحسب في الرقم.`,
     // V3.978: deceased monthsWorked is always written 0 and
     // never displayed — lifetime work duration is unrecorded,

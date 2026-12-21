@@ -781,7 +781,7 @@ export const bachelorsCountAr = (n: number): string =>
  *  «2 أعزبان لهما», «3 عزّاب لهم», and eleven keeps the plural
  *  pronoun («11 أعزبًا لهم») even though its verb is singular. */
 export const forThemAr = (n: number): string =>
-  countedNounAr(n, { one: 'له', two: 'لهما', few: 'لهم', many: 'لهم' });
+  n === 1 ? 'له' : n === 2 ? 'لهما' : 'لهم';
 
 /** «تعلّمهم» pronoun agreeing with its count (V3.1995):
  *  «1 طفل تعلّمه», «2 طفلان تعلّمهما», «3 أطفال تعلّمهم»,
@@ -824,6 +824,12 @@ export const staleNotCountedAr = (n: number): string =>
  *  eleven/a hundred plural too. */
 export const theirRecordsAr = (n: number): string =>
   n === 1 ? 'قيوده' : n === 2 ? 'قيودهما' : 'قيودهم';
+
+/** «أصلهم» pronoun agreeing with its count (V3.2004):
+ *  «1 مواطن أصله», «2 مواطنان أصلهما», «3 مواطنين أصلهم»,
+ *  zero/eleven/a hundred plural too. */
+export const theirOriginAr = (n: number): string =>
+  n === 1 ? 'أصله' : n === 2 ? 'أصلهما' : 'أصلهم';
 
 /** « — أقدمهم» suffix agreeing with its count (V3.1997):
  *  dropped at one (no group to be oldest of), «أقدمهما» at
