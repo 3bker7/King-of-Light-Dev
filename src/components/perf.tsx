@@ -517,6 +517,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMod
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-controls="perf-details"
         aria-label={`سلاسة اللعب: ${fpsBandLabel(fps)} — اضغط للتفاصيل`}
         className="min-w-11 min-h-11 flex flex-col items-center justify-center gap-0.5 rounded-lg bg-black/45 px-1 py-1"
       >
@@ -534,7 +535,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMod
         </span>
       </button>
       {open && (
-        <div className="max-w-[220px] rounded-lg bg-black/70 px-2 py-1.5 text-xs font-bold text-white space-y-0.5">
+        <div id="perf-details" className="max-w-[220px] rounded-lg bg-black/70 px-2 py-1.5 text-xs font-bold text-white space-y-0.5">
           <div>{typeof fps === 'number' ? `سرعة ${fps} · ${fpsBandLabel(fps)}` : fpsBandLabel(fps)}</div>
           {developerMode && pacing ? (
             <div className="opacity-90 break-words" dir="ltr">
