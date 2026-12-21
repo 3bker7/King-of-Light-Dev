@@ -686,7 +686,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
               {replay ? 'إغلاق' : 'تخطي'}
             </button>
             {!waiting && !jitStepId && !replay && (
-            <button type="button" aria-label="خيارات التعليم" onClick={() => setShowMore(!showMore)}
+            <button type="button" aria-label="خيارات التعليم" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}
               className="min-h-11 w-11 rounded-xl border border-[#C9962E] bg-white/70 text-sm font-black text-[#2B2118]">⋯</button>
             )}
             {showMore && !waiting && !jitStepId && !replay && (
