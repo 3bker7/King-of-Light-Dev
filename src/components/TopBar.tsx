@@ -1069,11 +1069,15 @@ export function TopBar({
           </button>
         )}
 
-        {/* Royal Advisor Trigger */}
+        {/* Royal Advisor Trigger. V3.2107: same dynamic
+            aria-label as the below-2xl pill — title only
+            meant the tutorial glow (scans [aria-label])
+            never rang this visible wide door. */}
         <button
           type="button"
           onClick={onOpenAdvisor}
           title="المستشار الملكي"
+          aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${alertsCountAr(advisorBadge)}` : ''}`}
           className="relative hidden 2xl:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
