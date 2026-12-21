@@ -106,6 +106,9 @@ interface WorldCanvasProps {
   onPrayerCitizenCompleted?: (sessionId: number, citizenId: number) => void;
   onCancelBuild: () => void;
   onRecenter?: () => void;
+  /** V3.2085: real user camera motion (drag/pinch/wheel/
+   *  zoom/keys); programmatic focus never reports. */
+  onUserCameraMove?: () => void;
   children?: ReactNode;
 }
 
@@ -160,6 +163,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       onPrayerCitizenCompleted,
       onCancelBuild,
       onRecenter,
+      onUserCameraMove,
       children,
     },
     ref
@@ -173,6 +177,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
     onCitizenClickRef.current = onCitizenClick;
     const onAlertBadgeClickRef = useRef(onAlertBadgeClick);
     onAlertBadgeClickRef.current = onAlertBadgeClick;
+    const onUserCameraMoveRef = useRef(onUserCameraMove);
+    onUserCameraMoveRef.current = onUserCameraMove;
     const onPrayerCitizenCompletedRef = useRef(onPrayerCitizenCompleted);
     onPrayerCitizenCompletedRef.current = onPrayerCitizenCompleted;
     const latestCubesRef = useRef(cubes);
@@ -259,7 +265,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
           (sessionId, citizenId) =>
             onPrayerCitizenCompletedRef.current?.(sessionId, citizenId),
           (info) => setPlacementHint(info),
-          (cubeId) => onAlertBadgeClickRef.current?.(cubeId)
+          (cubeId) => onAlertBadgeClickRef.current?.(cubeId),
+          () => onUserCameraMoveRef.current?.()
         );
         engineRef.current = engine;
         // Entry experience: the engine's startLoop renders its first frame

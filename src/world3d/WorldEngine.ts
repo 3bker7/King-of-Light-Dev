@@ -568,6 +568,11 @@ export class WorldEngine {
   private readonly onCubeClick: (cubeId: number) => void;
   private readonly onCitizenClick?: (agentId: number) => void;
   private readonly onAlertBadgeClick?: (cubeId: number) => void;
+  // V3.2085: real user camera motion only (drag pan past the
+  // tap threshold, pinch, wheel/zoom buttons, WASD/arrows).
+  // Programmatic focus/frame/recenter never report, so the
+  // visit tutorial cannot finish by entering or leaving.
+  private readonly onUserCameraMove?: () => void;
   private readonly isSoftwareGl: boolean;
 
   private readonly renderer: THREE.WebGLRenderer;
@@ -905,7 +910,8 @@ export class WorldEngine {
     onPlacementHover?: (
       info: { cubeId: number; valid: boolean; messageAr: string } | null
     ) => void,
-    onAlertBadgeClick?: (cubeId: number) => void
+    onAlertBadgeClick?: (cubeId: number) => void,
+    onUserCameraMove?: () => void
   ) {
     this.container = container;
     this.onPlacementHover = onPlacementHover;
@@ -913,6 +919,7 @@ export class WorldEngine {
     this.onCubeClick = onCubeClick;
     this.onCitizenClick = onCitizenClick;
     this.onAlertBadgeClick = onAlertBadgeClick;
+    this.onUserCameraMove = onUserCameraMove;
     this.isSoftwareGl = detectSoftwareWebGL();
     this.framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl);
 
@@ -2523,11 +2530,16 @@ export class WorldEngine {
   }
 
   public zoomBy(factor: number): void {
+    // Only user paths call zoomBy (wheel + zoom buttons);
+    // report only when the frustum really changes.
+    const before = this.desiredFrustumHeight;
     this.desiredFrustumHeight = THREE.MathUtils.clamp(
       this.desiredFrustumHeight * factor,
       minFrustumForAspect(this.viewportWidth / this.viewportHeight),
       MAX_FRUSTUM_HEIGHT
     );
+    if (this.desiredFrustumHeight !== before)
+      this.onUserCameraMove?.();
   }
 
   public syncState(payload: WorldSyncPayload): void {
@@ -4957,11 +4969,14 @@ export class WorldEngine {
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (this.pinchStartDist > 10 && dist > 10) {
         const ratio = this.pinchStartDist / dist;
+        const before = this.desiredFrustumHeight;
         this.desiredFrustumHeight = THREE.MathUtils.clamp(
           this.pinchStartFrustum * ratio,
           minFrustumForAspect(this.viewportWidth / this.viewportHeight),
           MAX_FRUSTUM_HEIGHT
         );
+        if (this.desiredFrustumHeight !== before)
+          this.onUserCameraMove?.();
       }
       return;
     }
@@ -4999,6 +5014,7 @@ export class WorldEngine {
         }
         this.lastPanMoveTimeMs = nowMs;
         this.panByScreenDelta(dx, dy);
+        if (dx !== 0 || dy !== 0) this.onUserCameraMove?.();
       }
       this.lastPointerX = e.clientX;
       this.lastPointerY = e.clientY;
@@ -5295,6 +5311,10 @@ export class WorldEngine {
         -PAN_LIMIT,
         PAN_LIMIT
       );
+      if (['KeyW', 'KeyS', 'KeyD', 'KeyA', 'ArrowUp',
+        'ArrowDown', 'ArrowRight', 'ArrowLeft']
+        .some((k) => this.pressedKeys.has(k)))
+        this.onUserCameraMove?.();
     }
 
     // Placement-camera freedom (owner live defect 21:01): flick inertia

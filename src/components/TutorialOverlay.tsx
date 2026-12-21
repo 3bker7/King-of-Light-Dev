@@ -142,7 +142,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // V3.2066 micro-use: after the door really opened, a real
   // control press / typing inside the place finishes the use
   // beat — close/back/cancel and the tutorial itself never do.
-  // V3.2084: build-used counts only a building-card press.
+  // V3.2084: no press finishes build-used (real selection
+  // state in App does). V3.2085: no press finishes visit-used
+  // either (real user camera motion in App does) — the old
+  // any-click/input visit case is gone.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;
@@ -153,7 +156,6 @@ export function TutorialOverlay({ active, onClaim, onClose,
     const hit = (e: Event) => {
       const el = e.target as HTMLElement;
       if (el.closest('[data-tutorial-overlay]')) return;
-      if (flag === 'visit-used') { onUse(flag); return; }
       const ctl = el.closest(
         'button,input,select,textarea,[role="button"]');
       if (!ctl) return;

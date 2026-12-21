@@ -164,13 +164,18 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  (activeBuildTheme, beside theme-chosen) — the «؟» info
  *  button, another category door, a bridge card, a
  *  short-materials inspection or any HUD button no longer
- *  finish the step with no building chosen. Other -used
+ *  finish the step with no building chosen. V3.2085:
+ *  «زيارة مملكة» orders «حرّك الكاميرا داخل الزيارة», so
+ *  no press finishes visit-used either — App latches it
+ *  from the engine's real user-camera signal (drag/pinch/
+ *  wheel/zoom/keys) while visiting; leaving, a banner tap
+ *  or typing elsewhere no longer finish it. Other -used
  *  steps keep their generic in-place micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
   if (disabled) return false;
   if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return false;
-  if (flag === 'build-used') return false;
+  if (flag === 'build-used' || flag === 'visit-used') return false;
   return true;
 }
 

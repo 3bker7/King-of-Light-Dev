@@ -5193,6 +5193,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               setPulsingTheme(null);
             }}
             onRecenter={() => setFollowCitizenId(null)}
+            onUserCameraMove={() => {
+              // V3.2085: «حرّك الكاميرا داخل الزيارة» finishes
+              // only on real user camera motion while visiting.
+              if (!visitingKingdom) return;
+              setOpenedFlags((prev) => prev.includes('visit-used')
+                ? prev : [...prev, 'visit-used']);
+            }}
           >
             {/* Top-left Map Chips: Objectives + Provinces (both closed by default, open ONLY on user click).
                 While multi-buy mode is active the chips stack BELOW the top confirmation bar
