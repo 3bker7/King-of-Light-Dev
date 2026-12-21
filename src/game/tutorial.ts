@@ -348,9 +348,20 @@ export function tutorialOffscreenHint<T extends GlowCandidate>(
     c.w > 0 && c.h > 0 && !c.insideTutorial && !c.disabled &&
     c.x !== undefined && c.y !== undefined &&
     c.vw !== undefined && c.vh !== undefined);
-  if (!real.length)
-    return { dir: 'hidden',
-      textAr: 'المكان لسه مش ظاهر، افتح قائمته الأول.' };
+  if (!real.length) {
+    // V3.2083 owner defect: «ابنِ من هنا» level 1 opening the
+    // mines category — every card shown but level-locked, the
+    // glow rightly skips them, and «لسه مش ظاهر» was false.
+    // Shown-but-all-locked names the lock and sends the player
+    // to another category; an enabled card anywhere keeps its
+    // direction hint above, folded 0x0 twins stay generic.
+    const shownLocked = candidates.some((c) =>
+      c.label.includes(targetAr) && c.w > 0 && c.h > 0 &&
+      !c.insideTutorial && c.disabled);
+    return { dir: 'hidden', textAr: shownLocked
+      ? 'الظاهر هنا مقفول بمستواك، افتح فئة أخرى.'
+      : 'المكان لسه مش ظاهر، افتح قائمته الأول.' };
+  }
   // V3.2076: distance/overflow against viewport ∩ clip, so a
   // card scrolled out of its sheet names the sheet swipe that
   // reveals it instead of staying silent over empty space.
