@@ -10513,3 +10513,14 @@ files). One-minute simulation sound (92,670 ticks, gold
 1573, pop 16). Build green boot stamp V3.1851; manifest
 427 files digest 5b170035, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1852 election counted forms: Ingobia election face printed
+voters/nobles/unhappy/votes as bare ratios and fixed forms
+(«2/11», «أصوات 2»); now votersCountAr/noblesCountAr/
+adultsCountAr/votesCountAr name every side («2 ناخبان
+بالغان», «أصواته 1 صوت من 2 صوتان»). Guard v31852
+fail-before (12 defect fails + version/list) then 45/45
+green incl. 60 ticks; v31851, honest-text, advisor-daily
+green. One-minute simulation sound (108,518 ticks, gold
+1960, pop 16). Build green boot stamp V3.1852; manifest
+427 files digest 34783755, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

@@ -1,6 +1,6 @@
 {
- "version": "V3.1851",
- "digest": "5b1700355cf6bd2bf91841ae2549aeb367d4bb9e2131d19577140f845a92f0ee",
+ "version": "V3.1852",
+ "digest": "34783755be0c81f561a3a4c6882410592f24278eee9cec0671e75a768eaae06d",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "f8863fdb291fa757739f50c4c81a905525d869e182aeb73651468c31168595fd"
+   "sha256": "19f11c01b33d3a51d3613e42b373bad50731bcd88f34f083ee0943ce25b8cfe7"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -972,7 +972,7 @@
   },
   {
    "path": "src/game/ingobiaLore.ts",
-   "sha256": "9032c766cb3465e1ebaa52d274966ce8166106357ba00a6556c92ab826ca294a"
+   "sha256": "73e699f162d56f0c8ca31da4eb7dead5c458395b77315732bdcaaf9c3081e202"
   },
   {
    "path": "src/game/inheritance.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "22ebd8d2fc8656c3d7f4c7ae540ac60d3e649d0884d993f9ddfe7bfcc30e28d0"
+   "sha256": "3614a9b25f9e55fc779ad54e0923f04de43d01efcbd490f91c01eef796562b25"
   },
   {
    "path": "src/game/visas.ts",

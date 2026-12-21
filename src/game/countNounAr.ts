@@ -1414,3 +1414,29 @@ export const PAGE_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 صفحتان» / «3 صفحات» — page count. */
 export const pagesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PAGE_COUNT_FORMS_AR)}`;
+
+export const VOTE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'صوت', two: 'صوتان', few: 'أصوات', many: 'صوتًا',
+};
+
+/** «2 صوتان» / «11 صوتًا» — election-vote count (V3.1852). */
+export const votesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, VOTE_COUNT_FORMS_AR)}`;
+
+export const VOTER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ناخب بالغ', two: 'ناخبان بالغان',
+  few: 'ناخبين بالغين', many: 'ناخبًا بالغًا',
+};
+
+/** «2 ناخبان بالغان» / «11 ناخبًا بالغًا» — adult-voter count. */
+export const votersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, VOTER_COUNT_FORMS_AR)}`;
+
+export const NOBLE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نبيل/مالك', two: 'نبيلان/مالكان',
+  few: 'نبلاء/ملاك', many: 'نبيلًا/مالكًا',
+};
+
+/** «2 نبيلان/مالكان» / «3 نبلاء/ملاك» — noble/owner count. */
+export const noblesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, NOBLE_COUNT_FORMS_AR)}`;

@@ -10,6 +10,9 @@
 // adult votes for the candidate he trusts most (never himself);
 // no candidate or no voter reads «غير منشور», never a fake winner.
 import { ageYears } from './citizens';
+import {
+  adultsCountAr, noblesCountAr, votersCountAr, votesCountAr,
+} from './countNounAr';
 import { playerLevelFromState } from './personalGoals';
 import { workingCitizenIds } from './workerCounts';
 import type { GameState } from './types';
@@ -87,20 +90,20 @@ export function deriveIngobiaElection(state: GameState): IngobiaElection {
   const unhappy = adults.filter((c) => c.opinionOfKing < -20).length;
   const revoltRiskAr = nobles === 0
     ? 'ثورة النبلاء: غير منشور بعد.\nلا نبلاء مسجلين بالمملكة.'
-    : `ثورة النبلاء: ${nobles} نبيلًا/مالكًا.\nرأيهم بالملك أقل من -20: ${unhappy}/${adults.length}.\nالخطر يُقرأ من الناس، لا يُخترع.`;
+    : `ثورة النبلاء: ${noblesCountAr(nobles)}.\nرأيهم بالملك أقل من -20: ${adultsCountAr(unhappy)} من ${adultsCountAr(adults.length)}.\nالخطر يُقرأ من الناس، لا يُخترع.`;
   const loreAr = [
     'لور إنجوبيا: كان يحكمها إمبراطور واحد 18 سنة فقط، ثم يختبر أبناءه 3 سنين لكل ابن من الأكبر إلى الأصغر، والشعب يختار الأكثر نشاطًا وثقة.',
     'ثم أصاب الإمبراطور العقم فلم يرزق بولي عهد، وفي الوقت نفسه قامت ثورات داخلية من النبلاء… والقصة مستمرة بقراراتك وناس مملكتك.',
   ];
   const electionAr = candidates.length
     ? [
-        `انتخابات إنجوبيا: ${adults.length} ناخبًا بالغًا.`,
+        `انتخابات إنجوبيا: ${votersCountAr(adults.length)}.`,
         'مرشحون بالنشاط والثقة الحقيقيين.',
         ...candidates.map((c) =>
-          `${c.name}: نشاط ${c.activity} · ثقة ${Math.round(c.trust * 10) / 10} · أصوات ${c.votes}`),
+          `${c.name}: نشاط ${c.activity} · ثقة ${Math.round(c.trust * 10) / 10} · ${votesCountAr(c.votes)}`),
         ...(winner
           ? [`الأقرب لاختيار الشعب: ${winner.name}.`,
-             `أصواته ${winner.votes}/${adults.length}.`,
+             `أصواته ${votesCountAr(winner.votes)} من ${votesCountAr(adults.length)}.`,
              'نتيجة حية تتغير بفعل الناس.']
           : ['انتخابات: غير منشور بعد.',
              'لا أصوات مسجلة بعد.']),

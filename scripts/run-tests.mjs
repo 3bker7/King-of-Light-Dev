@@ -992,6 +992,7 @@ export const CURATED = [
   'tests/v31849-istisna-self-contribution-gold-count-test.ts',
   'tests/v31850-supply-delivery-units-count-test.ts',
   'tests/v31851-invest-goal-gold-count-test.ts',
+  'tests/v31852-election-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
