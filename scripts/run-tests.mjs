@@ -1154,6 +1154,7 @@ export const CURATED = [
   'tests/v32011-dual-units-idafa-test.ts',
   'tests/v32012-labor-seekers-agreement-test.ts',
   'tests/v32013-labor-header-seekers-agreement-test.ts',
+  'tests/v32014-hotel-tenants-header-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

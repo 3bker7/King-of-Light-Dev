@@ -21,7 +21,7 @@ ok('guard in curated list',
 
 const src = readFileSync('src/components/Inspector.tsx', 'utf8');
 ok('tenant counter counted',
-  src.includes('المستأجرون هنا: {tenantsCountAr(count)}'));
+  src.includes("countedVerbAr(count, 'المستأجر', 'المستأجران', 'المستأجرون')} هنا: {tenantsCountAr(count)}"));
 ok('no bare tenant counter left',
   !src.includes('المستأجرون هنا: {count}'));
 ok('zero still said plainly',

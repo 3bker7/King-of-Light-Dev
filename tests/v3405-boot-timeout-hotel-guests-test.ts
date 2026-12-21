@@ -32,7 +32,7 @@ ok(spending.includes('paidSilver: spend'), 'real paid amount recorded');
 const monthly = readFileSync(new URL('../src/game/monthlyProcessor.ts', import.meta.url), 'utf8');
 ok(monthly.includes('spendRes.hotelGuests'), 'guests threaded through month');
 const inspector = readFileSync(new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
-ok(inspector.includes('المستأجرون هنا:'), 'panel shows guest count');
+ok(inspector.includes("countedVerbAr(count, 'المستأجر', 'المستأجران', 'المستأجرون')} هنا:"), 'panel shows guest count');
 ok(inspector.includes('مفيش مستأجرين ساكنين هنا دلوقتي — صفر'), 'zero guests declared plainly');
 ok(inspector.includes('onSelectCitizen(t.citizenId)'), 'guest name opens full profile');
 
