@@ -219,17 +219,26 @@ export function TutorialOverlay({ active, onClaim, onClose,
       // every full-width menu (build-sheet/bottom-homes are
       // inset-x-0) — the card sat ON them. Full-width counts;
       // only a true full-screen layer is unavoidable.
-      const obstacleEls = document.querySelectorAll(
+      // V3.2071 owner defect: hand-tagged panels were counted
+      // but the bourse/settings/level modals carry no *-panel
+      // tag, so the card sat ON the very menu the step sent
+      // the player to use. Every open .game-panel now counts;
+      // a panel nested inside another counted panel is dropped
+      // so one menu is never scored twice.
+      const obstacleEls = [...document.querySelectorAll(
         '[data-ui="bottom-homes"],[data-ui="build-sheet"],' +
         '[data-ui="build-panel"],[data-ui$="-panel"],[role="dialog"],' +
+        '.game-panel,' +
         '[data-ui="side-menu"],[data-ui="camera-controls"],' +
         '[data-ui="goals-panel"],#palace-panel,[data-search-panel],' +
         '[data-ui="hud-vitals"],[data-ui="advisor-touch"],' +
         '[data-ui="goals-chip"],[data-ui="mood-chip"],' +
         '[data-ui="need-tiles"],[data-ui="header-settings"],' +
-        '[aria-label^="ارجع إلى"]');
-      const obstacles = [...obstacleEls]
-        .filter((n) => !n.closest('[data-tutorial-overlay]'))
+        '[aria-label^="ارجع إلى"]')]
+        .filter((n) => !n.closest('[data-tutorial-overlay]'));
+      const obstacles = obstacleEls
+        .filter((n) => !obstacleEls.some(
+          (o) => o !== n && o.contains(n)))
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
           return { x: r.left, y: r.top, w: r.width, h: r.height }; })
         .filter((r) => r.w > 0 && r.h > 0 &&
