@@ -109,7 +109,7 @@ check('counts+land: land published, building positions unpublished',
   && countsWithLand.cells.length === 0);
 check('counts+land: declared 28 of 40 performance sample',
   countsLandTruth.displayedPeople === MAX_PUBLISHED_APPEARANCES
-  && hasNotice(countsLandTruth.noticesAr, 'يظهر 28 من 40')
+  && hasNotice(countsLandTruth.noticesAr, 'يظهر 28 مواطنًا من 40 مواطنًا')
   && hasNotice(countsLandTruth.noticesAr, 'لحد أداء الزيارة'));
 
 // --- Old exact cells without slot/package/land/people/bridges.
@@ -292,7 +292,7 @@ check('new publish clothes partial only by declared cap',
   && hasNotice(newTruth.noticesAr, 'لحد أداء النشر والزيارة'));
 check('new publish displayed people declared 28 of 40',
   newTruth.displayedPeople === 28
-  && hasNotice(newTruth.noticesAr, 'يظهر 28 من 40'));
+  && hasNotice(newTruth.noticesAr, 'يظهر 28 مواطنًا من 40 مواطنًا'));
 
 // All citizens when population fits the declared cap.
 const smallShape = sanitizeKingdomShape(kingdomShapeWire(

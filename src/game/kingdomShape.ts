@@ -885,7 +885,7 @@ export function visitTruth(
     );
   } else if (population > displayedPeople) {
     noticesAr.push(
-      `يظهر ${displayedPeople} من ${citizensObliqueAr(population)}`,
+      `يظهر ${citizensCountAr(displayedPeople)} من ${citizensObliqueAr(population)}`,
       `لحد أداء الزيارة (${citizensCountAr(MAX_PUBLISHED_APPEARANCES)})`,
       'الباقي لا يُمثَّل بصمت',
     );

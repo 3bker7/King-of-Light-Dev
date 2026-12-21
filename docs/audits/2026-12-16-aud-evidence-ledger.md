@@ -10899,3 +10899,16 @@ One-minute simulation sound (94,873 ticks, gold 1574,
 pop 16). Build green boot stamp V3.1883; manifest 427
 files digest 091d22fd, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1884 visit displayed-people counted numerator: visit
+notice printed the shown count bare («يظهر 28 من 40
+مواطنًا»; reachable past the 28-appearance cap) while the
+sibling clothes notice names citizens on both sides; now
+via existing citizensCountAr («يظهر 28 مواطنًا من 40
+مواطنًا»). Guard v31884 fail-before (4 defect fails +
+version/list) then 19/19 green incl. 60 ticks; v31883,
+honest-text, advisor-daily green, v386 pin updated (its
+1 movement FAIL identical on V3.1883 base). One-minute
+simulation sound (95,337 ticks, gold 1573, pop 16).
+Build green boot stamp V3.1884; manifest 427 files,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
