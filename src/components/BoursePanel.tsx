@@ -249,6 +249,8 @@ export function BoursePanel({
               <button
                 type="button"
                 aria-label="ما هذا؟"
+                aria-expanded={mizanHelpOpen}
+                aria-controls="mizan-help"
                 onClick={() => setMizanHelpOpen((v) => !v)}
                 className="w-11 h-11 rounded-full border border-[#8A5F12] text-[#8A5F12] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
               >
@@ -381,7 +383,7 @@ export function BoursePanel({
             );
           })()}
           {mizanHelpOpen && mizanCard && (
-            <div className="p-2 rounded-lg bg-white/70 border border-[#D8BE86] text-[#3A2E1A] space-y-1">
+            <div id="mizan-help" className="p-2 rounded-lg bg-white/70 border border-[#D8BE86] text-[#3A2E1A] space-y-1">
               <div className="font-extrabold text-[#8A5F12]">{mizanCard.titleAr}</div>
               <div>{mizanCard.benefitAr}</div>
               <div className="text-[#4F3F2B]">{mizanCard.helpAr}</div>
