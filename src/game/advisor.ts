@@ -2964,7 +2964,7 @@ export function computeAdvisorBriefing(
       } else if (wealthyShare >= 0.25) {
         lines.push({
           severity: 'positive',
-          textAr: `الأغنياء والمستثمرون ${citizensCountAr(dist.rich + dist.investor)} من ${citizensObjectCountAr(totalCitizens)}.`,
+          textAr: `${countedVerbAr(dist.rich + dist.investor, 'الغني والمستثمر', 'الغنيان والمستثمران', 'الأغنياء والمستثمرون')} ${citizensCountAr(dist.rich + dist.investor)} من ${citizensObjectCountAr(totalCitizens)}.`,
           action: { type: 'none' },
         });
       }
