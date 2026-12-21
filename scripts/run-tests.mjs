@@ -1136,6 +1136,7 @@ export const CURATED = [
   'tests/v31993-mosque-buffed-they-have-test.ts',
   'tests/v31994-food-variety-they-have-test.ts',
   'tests/v31995-advisor-school-teaches-pronoun-test.ts',
+  'tests/v31996-advisor-clothing-clothes-pronoun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

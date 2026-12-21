@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, contractsObjectCountAr, countedNounAr, countedVerbAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, teachesThemAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, clothesThemAr, contractsCountAr, contractsObjectCountAr, countedNounAr, countedVerbAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, teachesThemAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -1696,7 +1696,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         id: 'clothing',
         titleAr: 'ابدأ من هنا: ابنِ محل ملابس',
         // V3.1806: name the counted noun («3 مواطنين بلا طقم»).
-        reasonAr: `فيه ${citizensCountAr(needingOutfit)} بلا طقم — محل الملابس يكسوهم.`,
+        // V3.1996: pronoun agrees with the outfit-less count
+        // («1 مواطن … يكسوه», «2 مواطنان … يكسوهما»).
+        reasonAr: `فيه ${citizensCountAr(needingOutfit)} بلا طقم — محل الملابس ${clothesThemAr(needingOutfit)}.`,
         buttonAr: 'جهّز محل ملابس',
         action: { type: 'arm_theme', themeId: 'clothing_shop' },
       });

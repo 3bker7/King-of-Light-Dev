@@ -13811,3 +13811,39 @@ files digest 4b2df622,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1996 advisor clothing
+pronoun: the clothing
+first-step reason
+printed a fixed plural
+pronoun («1 مواطن …
+يكسوهم», «2 مواطنان …
+يكسوهم»). Now
+clothesThemAr agrees
+(«يكسوه» at one,
+«يكسوهما» at two,
+«يكسوهم» at plural
+counts, eleven and a
+hundred too). Display
+only; no clothing rule
+or frozen-economy
+number changed. Guard
+v31996 failed before
+(helper absent; defect
+proven behaviorally via
+deriveFirstStep at 1
+and 2 outfit-less) then
+green incl. 60 ticks;
+v31995, v31806,
+honest-text,
+advisor-daily green
+(13/13 files).
+One-minute simulation
+sound (93,928 ticks,
+gold 1329, pop 17).
+Build green boot stamp
+V3.1996; manifest 427
+files digest bcd76e78,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

@@ -790,6 +790,13 @@ export const forThemAr = (n: number): string =>
 export const teachesThemAr = (n: number): string =>
   n === 1 ? 'تعلّمه' : n === 2 ? 'تعلّمهما' : 'تعلّمهم';
 
+/** «يكسوهم» pronoun agreeing with its count (V3.1996):
+ *  «1 مواطن يكسوه», «2 مواطنان يكسوهما», «3 مواطنين يكسوهم»,
+ *  and eleven/a hundred keep the plural pronoun even though
+ *  their counted noun is singular. */
+export const clothesThemAr = (n: number): string =>
+  n === 1 ? 'يكسوه' : n === 2 ? 'يكسوهما' : 'يكسوهم';
+
 /** «منهم» pronoun agreeing with its count (V3.1989): «1 مواطن
  *  منه», «2 مواطنان منهما», «3 مواطنين منهم», eleven plural. */
 export const fromThemAr = (n: number): string =>
