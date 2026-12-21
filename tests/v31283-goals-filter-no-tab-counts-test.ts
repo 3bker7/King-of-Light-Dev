@@ -18,7 +18,7 @@ const face = readFileSync('src/components/Objectives.tsx', 'utf8');
 ok('filter chips show no tab-only counts',
   !face.includes('tabCards.filter((c) => goalCardMatchesFilter(c, f.id)).length'));
 ok('claim-all button keeps the one ready number',
-  face.includes('استلم كل الجاهز في كل الأهداف ({readyCount})'));
+  face.includes('استلم كل الجاهز في كل الأهداف ({goalsCountAr(readyCount)})'));
 ok('filter labels stay', ['الكل', 'مكتمل', 'اللي لسه', 'محتاج استلام']
   .every((l) => face.includes(`labelAr: '${l}'`)));
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');

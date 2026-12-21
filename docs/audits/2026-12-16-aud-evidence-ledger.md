@@ -10195,3 +10195,13 @@ honest-text, advisor-daily green (13/13 files). One-minute
 simulation sound (88,754 ticks, gold 1581, pop 16). Build
 green boot stamp V3.1823; manifest 427 files, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1824 claim-all ready count: claim-all button printed the
+ready count bare («استلم كل الجاهز في كل الأهداف (2)»);
+now via existing goalsCountAr («2 هدفان», «3 أهداف»).
+Guard v31824 fail-before (2 defect fails + version/list)
+then green incl. 60 ticks; v31824, v31823, v31283 (pin
+updated), honest-text, advisor-daily green (13/13 files).
+One-minute simulation sound (96,956 ticks, gold 1570,
+pop 16). Build green boot stamp V3.1824; manifest 427
+files, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

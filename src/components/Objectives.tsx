@@ -214,7 +214,7 @@ export function Objectives({
         <div className="px-3 pt-2">
           <button type="button" onClick={collectAllReady}
             className="w-full min-h-11 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
-            استلم كل الجاهز في كل الأهداف ({readyCount})
+            استلم كل الجاهز في كل الأهداف ({goalsCountAr(readyCount)})
           </button>
           <div className="pt-1 text-center text-xs font-bold text-[#6F5C43] tabular-nums-latin whitespace-pre-line">
             {claimAllBreakdownAr(goalCards, readyObjectiveIds.length, !!state.personalGoal?.readyClaim)}
