@@ -523,13 +523,14 @@ export function BankOverlay({
                             key={c.id}
                             type="button"
                             onClick={() => handleToggleCube(c.id)}
-                            className={`p-1.5 rounded-md text-right flex items-center justify-between text-xs transition-colors ${
+                            aria-pressed={isSelected}
+                            className={`min-h-11 p-1.5 rounded-md text-right flex items-center justify-between text-xs transition-colors ${
                               isSelected
-                                ? 'bg-[#14524A] text-white font-extrabold'
+                                ? 'bg-[#14524A] text-white font-extrabold border border-[#14524A]'
                                 : 'bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[#2B2118]'
                             }`}
                           >
-                            <span>{STRINGS.inspector.cubeTitle(c.row, c.col)}</span>
+                            <span>{isSelected ? '✓ ' : ''}{STRINGS.inspector.cubeTitle(c.row, c.col)}</span>
                             <span className="tabular-nums-latin font-black">
                               {price} ذهب
                             </span>
