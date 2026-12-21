@@ -2412,8 +2412,8 @@ export function advisorDiagnosisRouteFixView(
     'ولا يشغّل حد ولا يصلح السبب.',
     'البناء والدفع بخطواتك بعد الوصول.',
     'مفيش ضمان خطوة تحل الكل.',
-    `البرقيات ${faxesCountAr(faxes.length)} · جديدة ${faxesCountAr(countUnreadFaxes(faxes))}.`,
-    `فتحت طريقها ${faxesCountAr(faxRouteOpened)} · مغلقة ${faxesCountAr(faxDismissed)}.`,
+    `${countedVerbAr(faxes.length, 'البرقية', 'البرقيتان', 'البرقيات')} ${faxesCountAr(faxes.length)} · ${countedVerbAr(countUnreadFaxes(faxes), 'جديدة', 'جديدتان', 'جديدة')} ${faxesCountAr(countUnreadFaxes(faxes))}.`,
+    `${countedVerbAr(faxRouteOpened, 'فتحت طريقها', 'فتحتا طريقهما', 'فتحت طريقها')} ${faxesCountAr(faxRouteOpened)} · ${countedVerbAr(faxDismissed, 'مغلقة', 'مغلقتان', 'مغلقة')} ${faxesCountAr(faxDismissed)}.`,
     '«فتحت طريقها» مش معناها اتحلّت.',
     '«اتحلّت» من حال المملكة دلوقتي.',
   ];

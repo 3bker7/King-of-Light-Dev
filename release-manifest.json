@@ -1,6 +1,6 @@
 {
  "version": "V3.2027",
- "digest": "a55ae17ba4ba380a3e4fd5d9564dffb40c4c7055350269727f26582e111f35fc",
+ "digest": "821c23a2e510793375360aa34e335c0b888782a8c5c5ec1cad62505c8c707662",
  "files": [
   {
    "path": "index.html",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "5a875c7499bfc317ed3e77b463ff2c30c590994a84a25186704c97d4f9c484ee"
+   "sha256": "9d7ae82a6deb7ea48edb2647cc1d981ce4b5c2b15b9e4bf5f7fafde17c2b0937"
   },
   {
    "path": "src/game/aging.ts",
@@ -1208,7 +1208,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "c7bf30ae8b64c63b25098f9fbc5436802126e88c0db720c4b5a802a34c751039"
+   "sha256": "349b3b808b59d14bb5775bc22ef2fe719f1b32508ad5b778de395ebe74c326fe"
   },
   {
    "path": "src/game/objectiveDisplay.ts",

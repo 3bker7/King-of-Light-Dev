@@ -79,7 +79,7 @@ ok('daily days 3-10 plural', textB.includes('تقرير اليوم المحفو�
 ok('unread reports 3-10 plural', textB.includes('لسه ما اتفتحش: 3 تقارير.'), textB);
 ok('faxes total 3-10 plural', textB.includes('البرقيات 6 برقيات · جديدة 1 برقية.'), textB);
 ok('fax fates plural + dual',
-  textB.includes('فتحت طريقها 3 برقيات · مغلقة 2 برقيتان.'), textB);
+  textB.includes('فتحت طريقها 3 برقيات · مغلقتان 2 برقيتان.'), textB);
 ok('every line under 12 words',
   [...viewA.linesAr, ...viewB.linesAr]
     .every((l) => l.split('\n').every((s) => words(s) < 12)), textA + '\n' + textB);
