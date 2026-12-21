@@ -1322,6 +1322,7 @@ export const CURATED = [
   'tests/v32179-level2-dialog-aria-test.ts',
   'tests/v32180-level3-dialog-aria-test.ts',
   'tests/v32181-absence-gate-dialog-aria-test.ts',
+  'tests/v32182-guide-dialog-aria-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
