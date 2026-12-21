@@ -11253,3 +11253,22 @@ faces; v31905, honest-text, advisor-daily green
 gold 1574, pop 16). Build green boot stamp V3.1906;
 manifest 427 files digest 39ca7882, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1907 cancel-return occupied truth: the blocked
+shipment-cancel toast said «الموجود فيه والجاي في
+الطريق» but printed only other inbound claims'
+weight «(1.0 كيلو)», ignoring shelf stock and naming
+no litres, while the return-room check uses used +
+others + load. Now occupied is used+others in kg and
+litres via oneDecimalAr («22 كيلو/79.2 لتر» in the
+guard scenario), capacity likewise. Display only; no
+capacity or frozen-economy number changed. Guard
+v31907 fail-before (3 defect fails + version/list)
+then green incl. 60 ticks, behavioural via
+cancelReplenishmentJob; v31906, honest-text,
+advisor-daily green (12/15 with v3299,
+storage-distribution, destination-reservation
+failures identical to the V3.1906 base). One-minute
+simulation sound (97,552 ticks, gold 1570, pop 16).
+Build green boot stamp V3.1907; manifest 427 files
+digest 2fed74ae, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

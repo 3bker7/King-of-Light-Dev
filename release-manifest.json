@@ -1,6 +1,6 @@
 {
- "version": "V3.1905",
- "digest": "83228869472daab762bc8058508da6faab7a174a95a65d41334c381122aaf001",
+ "version": "V3.1907",
+ "digest": "2fed74ae223e746e8c3ebd457baba184b95a86cedded167db7ac27a3d9d4ee0c",
  "files": [
   {
    "path": "index.html",
@@ -748,7 +748,7 @@
   },
   {
    "path": "src/game/bankView.ts",
-   "sha256": "429eb1aa887585c41c0aac96cf4bd89c44aee861c386a64dce1d962931f7f7c7"
+   "sha256": "fc4ca69c9530d21ff7d98b9b2c0f4488499998df1ba859353fe3ccf175000131"
   },
   {
    "path": "src/game/bourseView.ts",
@@ -780,7 +780,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "6a63c89ef9a510e19d15a376fdb3ae141b47501e984318e18a77a6d2441173c3"
+   "sha256": "92c921d6055377da7402bd455d19c3b433a0607c5b9bdf37dd3dc3e6cce00454"
   },
   {
    "path": "src/game/citizenFile.ts",
@@ -1032,7 +1032,7 @@
   },
   {
    "path": "src/game/landView.ts",
-   "sha256": "22de94e9f978b2e46a5bb66ada14b4582c7da9e1ba659cc0b912f57443fd2382"
+   "sha256": "17ee8b5c2009a5609c347f827fa8d8f21034e0a64d5aad6c9251f1c3363c14aa"
   },
   {
    "path": "src/game/lastPanel.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fa3106500cb2a9bf0664ee2a1b15b2a0c0d975b288a371961987ab98011aa53b"
+   "sha256": "a96d05c7cc9b7bdcad5d7707ab57878f5c582a6f0bb13fe847c98a2c636adb64"
   },
   {
    "path": "src/game/visas.ts",
