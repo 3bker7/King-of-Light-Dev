@@ -10749,3 +10749,14 @@ updated to counted form. One-minute simulation sound
 (92,945 ticks, gold 1688, pop 16). Build green boot stamp
 V3.1871; manifest 427 files digest ad2afbe8, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1872 market listing qty format: market offers and
+my-listings printed a bare multiplier («القمح ×3») while
+the sibling buy buttons in the same overlay name units;
+now both faces name units via unitsCountAr («2 وحدتان»,
+«3 وحدات», «11 وحدة»). Guard v31872 fail-before
+(4 defect fails + version/list) then green incl. 60 ticks;
+v31871, honest-text, advisor-daily green (12/12 files).
+One-minute simulation sound (98,716 ticks, gold 1684,
+pop 16). Build green boot stamp V3.1872; manifest 427 files
+digest 54f7dc17, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

@@ -388,7 +388,7 @@ export function MarketOverlay({
                                   {STRINGS.resources[listing.resource]}
                                 </span>
                                 <span className="text-xs font-bold text-[#14524A] tabular-nums-latin">
-                                  ×{listing.qty}
+                                  {unitsCountAr(listing.qty)}
                                 </span>
                                 {isAllied && (
                                   <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-xs font-extrabold">
@@ -643,7 +643,7 @@ export function MarketOverlay({
                           />
                           <div className="min-w-0">
                             <div className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                              {STRINGS.resources[l.resource]} ×{l.qty} ·{' '}
+                              {STRINGS.resources[l.resource]} {unitsCountAr(l.qty)} ·{' '}
                               {formatSilverAr(l.unitPriceSilver)}
                             </div>
                             <div className="text-xs text-[#6F5C43] tabular-nums-latin">
