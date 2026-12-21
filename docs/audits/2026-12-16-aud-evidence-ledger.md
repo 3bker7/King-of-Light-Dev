@@ -10294,3 +10294,16 @@ One-minute simulation sound (97,446 ticks, gold 1569,
 pop 16). Build green boot stamp V3.1832; manifest 427
 files digest 12694b0a, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1833 open-goal daily count nouns: daily progress lines
+printed action/kind/collected/trade-player counts bare
+(«أفعال إدارة (2) · أنواع (2/5)», «اجمع موارد (2/50)»);
+now via new actionsCountAr/resourcesCountAr/playersCountAr
+and existing typesCountAr («2 فعلان», «2 موردان»,
+«2 لاعبان», «11 لاعبًا»). Guard v31833 fail-before
+(13 defect fails + version/list) then 54/54 green incl.
+60 ticks; v31833, v31832, honest-text, advisor-daily,
+v3488 green (13/14 files); v3167 failure identical to
+V3.1832 base. One-minute simulation sound (92,676 ticks,
+gold 1574, pop 16). Build green boot stamp V3.1833;
+manifest 427 files digest d7679d2b, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

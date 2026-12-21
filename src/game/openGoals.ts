@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
-import { citizensCountAr, coinsCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, monthlyPrizesCountAr, prizesCountAr, registeredDiamondsCountAr, royalCoinsCountAr } from './countNounAr';
+import { actionsCountAr, citizensCountAr, coinsCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -541,9 +541,9 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     'يومي: دخول المملكة.',
     'لعب 10/30 دقيقة اختياري.',
     'دخول وساعة: عملة عند الاستلام.',
-    `أفعال إدارة (${s.dailyActions}) · أنواع (${s.dailyKinds.length}/5).`,
-    `اجمع موارد (${Math.floor(s.collectedDay)}/50).`,
-    `تجارة بمملكتك ولاعبين (${s.tradePlayersDay.length}/5).`,
+    `أفعال إدارة: ${actionsCountAr(s.dailyActions)} · أنواع: ${typesCountAr(s.dailyKinds.length)} من ${typesCountAr(5)}.`,
+    `اجمع موارد: ${resourcesCountAr(Math.floor(s.collectedDay))} من ${resourcesCountAr(50)}.`,
+    `تجارة بمملكتك ولاعبين: ${playersCountAr(s.tradePlayersDay.length)} من ${playersCountAr(5)}.`,
     'بيع/شراء عالمي · ابنِ مبنى.',
     'استثمر 100 ذهب · شغّل مواطن.',
     'عقد أو مساعدة.',

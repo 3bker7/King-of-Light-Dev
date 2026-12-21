@@ -1,6 +1,6 @@
 {
- "version": "V3.1832",
- "digest": "12694b0a11f5930e6fe9178fd46f67aa4788f07d7fffe9b7fb2b03832822404b",
+ "version": "V3.1833",
+ "digest": "d7679d2b5d9721eeb17791b0a73ee4366eb70764fbcee29e56989dc79474a915",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "2e89744a1d7a59a9c7c3a7b109ba1c5360b116fb356d13e7f17b29a6613eafdd"
+   "sha256": "ad50e99998de3c812107cf9a842bd40ae3675e72207f1bddb5189dff6757b349"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1216,7 +1216,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "7f13727e2c0f9c2b0cec5d0bd45161bb7fc92d6d47a4f954e810e0a23e899d02"
+   "sha256": "14707093c79bad8e05478c0f4fda223143941e531ed4caa2d178549c3c0f17f9"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9ef50b2e7f449eb7d362f5846088a4f0fbc4f242d796f52d749a2980b84aa503"
+   "sha256": "fffd77dada6ee7cfdd0d7b63a779d4e698cb0f554a0c65600edc842b68952b5b"
   },
   {
    "path": "src/game/visas.ts",

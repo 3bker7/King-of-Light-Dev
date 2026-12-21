@@ -1329,3 +1329,27 @@ export const MISSED_INSTALLMENT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 قسطان فاتا» / «3 أقساط فاتت» — missed-installment count. */
 export const missedInstallmentsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, MISSED_INSTALLMENT_COUNT_FORMS_AR)}`;
+
+export const ACTION_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'فعل', two: 'فعلان', few: 'أفعال', many: 'فعلًا',
+};
+
+/** «2 فعلان» / «3 أفعال» — management-action count. */
+export const actionsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ACTION_COUNT_FORMS_AR)}`;
+
+export const RESOURCE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مورد', two: 'موردان', few: 'موارد', many: 'موردًا',
+};
+
+/** «2 موردان» / «3 موارد» — collected-resource count. */
+export const resourcesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, RESOURCE_COUNT_FORMS_AR)}`;
+
+export const PLAYER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'لاعب', two: 'لاعبان', few: 'لاعبين', many: 'لاعبًا',
+};
+
+/** «2 لاعبان» / «3 لاعبين» — trade-player count. */
+export const playersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PLAYER_COUNT_FORMS_AR)}`;
