@@ -99,6 +99,14 @@ export const GOAL_COUNT_FORMS_AR: CountNounFormsAr = {
 export const goalsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, GOAL_COUNT_FORMS_AR)}`;
 
+export const GOAL_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'هدف', two: 'هدفين', few: 'أهداف', many: 'هدفًا',
+};
+
+/** «من 2 هدفين» — goal count after a preposition (V3.1864). */
+export const goalsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, GOAL_OBJECT_COUNT_FORMS_AR)}`;
+
 export const PLOT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'قطعة', two: 'قطعتان', few: 'قطع', many: 'قطعة',
 };

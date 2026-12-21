@@ -36,7 +36,7 @@ const src = readFileSync('src/components/Objectives.tsx', 'utf8');
 ok('no bare completed ratio',
   !src.includes('مكتمل {completedCount} / {currentObjectives.length}'));
 ok('header names goals both sides',
-  src.includes('مكتمل {goalsCountAr(completedCount)} من {goalsCountAr(currentObjectives.length)}'));
+  src.includes('مكتمل {goalsCountAr(completedCount)} من {goalsObjectCountAr(currentObjectives.length)}'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK' });

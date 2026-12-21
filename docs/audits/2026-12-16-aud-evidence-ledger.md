@@ -10651,3 +10651,16 @@ advisor-daily (83/83) green. One-minute simulation sound
 (95,398 ticks, gold 1688, pop 16). Build green boot stamp
 V3.1863; manifest 427 files digest 3ff62d44, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1864 goals tab-counter count: goals period-tab counters
+printed a bare ratio («2/3») while sibling goal faces in the
+same panel name goals, and denominators after «من» used the
+nominative dual («من 2 هدفان»); now new goalsObjectCountAr
+names goals with oblique dual («مستلم 2 هدفان من 2 هدفين»,
+«3 أهداف», «11 هدفًا») in tab counters and daily/header/tab
+summary denominators. Guard v31864 fail-before (7 defect fails
++ version/list) then green incl. 60 ticks; v31863, v31858
+(pin updated), honest-text, advisor-daily green (13/13
+files). One-minute simulation sound (95,251 ticks, gold 1688,
+pop 16). Build green boot stamp V3.1864; manifest 427 files
+digest d6d3c326, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
