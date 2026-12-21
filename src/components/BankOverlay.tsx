@@ -52,7 +52,7 @@ import {
   contractsCountAr,
   missedInstallmentsCountAr,
   pledgedLandsCountAr,
-  stepsCountAr,
+  stepsObjectCountAr,
 } from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import { formatGoldAmountAr, formatSilverAr, treasuryExactGold } from '../game/silver';
@@ -360,7 +360,7 @@ export function BankOverlay({
                           key={cid}
                           className="px-2 py-0.5 rounded-md bg-[#EAE0C5] text-xs font-bold text-[#2B2118] tabular-nums-latin"
                         >
-                          {cube ? STRINGS.inspector.cubeTitle(cube.row, cube.col) : 'أرض'} (بعد {stepsCountAr(dist)} عن القصر)
+                          {cube ? STRINGS.inspector.cubeTitle(cube.row, cube.col) : 'أرض'} (بعد {stepsObjectCountAr(dist)} عن القصر)
                         </span>
                       );
                     })}

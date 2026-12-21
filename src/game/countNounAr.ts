@@ -861,6 +861,15 @@ export const STEP_COUNT_FORMS_AR: CountNounFormsAr = {
 export const stepsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, STEP_COUNT_FORMS_AR)}`;
 
+export const STEP_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'خطوة', two: 'خطوتين', few: 'خطوات', many: 'خطوة',
+};
+
+/** «بعد 2 خطوتين عن القصر» — step count after a preposition
+ *  (oblique dual, V3.1823). */
+export const stepsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, STEP_OBJECT_COUNT_FORMS_AR)}`;
+
 export const MEN_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'رجل', two: 'رجلان', few: 'رجال', many: 'رجلًا',
 };

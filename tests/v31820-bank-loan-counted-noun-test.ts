@@ -8,7 +8,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   missedInstallmentsCountAr,
   pledgedLandsCountAr,
-  stepsCountAr,
+  stepsObjectCountAr,
 } from '../src/game/countNounAr';
 import { GAME_VERSION } from '../src/game/updateGuard';
 
@@ -42,24 +42,24 @@ for (const [n, want] of [
     pledgedLandsCountAr(n));
 }
 for (const [n, want] of [
-  [1, '1 خطوة'], [2, '2 خطوتان'], [3, '3 خطوات'], [11, '11 خطوة'],
+  [1, '1 خطوة'], [2, '2 خطوتين'], [3, '3 خطوات'], [11, '11 خطوة'],
 ] as const) {
-  ok(`distance steps ${n}`, stepsCountAr(n) === want, stepsCountAr(n));
+  ok(`distance steps ${n}`, stepsObjectCountAr(n) === want, stepsObjectCountAr(n));
   ok(`distance line under 12 words ${n}`,
-    words(`أرض (بعد ${stepsCountAr(n)} عن القصر)`) < 12);
+    words(`أرض (بعد ${stepsObjectCountAr(n)} عن القصر)`) < 12);
 }
 
 const src = readFileSync('src/components/BankOverlay.tsx', 'utf8');
 ok('bank imports counted helpers',
   src.includes('missedInstallmentsCountAr') &&
   src.includes('pledgedLandsCountAr') &&
-  src.includes('stepsCountAr'));
+  src.includes('stepsObjectCountAr'));
 ok('missed face names installments',
   src.includes('{missedInstallmentsCountAr(activeLoan.missedCount)}:'));
 ok('pledged face names lands',
   src.includes('{pledgedLandsCountAr(activeLoan.collateralCubeIds.length)}:'));
 ok('distance face names steps',
-  src.includes('(بعد {stepsCountAr(dist)} عن القصر)'));
+  src.includes('(بعد {stepsObjectCountAr(dist)} عن القصر)'));
 ok('no bare loan counts',
   !src.includes('أقساط فاتت ({activeLoan.missedCount})') &&
   !src.includes('الأرض المرهونة ({activeLoan.collateralCubeIds.length})') &&

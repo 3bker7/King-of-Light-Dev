@@ -10186,3 +10186,12 @@ fail-before (3 defect fails + version/list) then green incl.
 gold 1573, pop 16). Build green boot stamp V3.1822;
 manifest 427 files, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1823 steps oblique dual: bank pledged-land distance
+printed the nominative dual after «بعد» («بعد 2 خطوتان عن
+القصر»); now via new stepsObjectCountAr («بعد 2 خطوتين»).
+Guard v31823 fail-before (helper absent) then green incl.
+60 ticks; v31823, v31822, v31820 (pins updated),
+honest-text, advisor-daily green (13/13 files). One-minute
+simulation sound (88,754 ticks, gold 1581, pop 16). Build
+green boot stamp V3.1823; manifest 427 files, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
