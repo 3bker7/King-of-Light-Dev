@@ -11593,3 +11593,25 @@ boot stamp V3.1922; manifest 427 files
 digest 39ae050a, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1923 satisfaction scale bare faces:
+HUD details header printed «الرضا
+الآن 72.» with no scale while its
+reason rows and hudDetails name
+«من 100», and the TopBar chip
+aria/title named no scale. Now
+«من 100» on both. Display only;
+no satisfaction or frozen-economy
+number changed.
+Guard v31923 fail-before (5 defect
+fails + version/list) then green
+incl. 60 ticks, source scan of
+HudDetailsPanel/TopBar; v31922,
+honest-text, advisor-daily green
+(12/12 files).
+One-minute simulation sound (93,482
+ticks, gold 1574, pop 16). Build green
+boot stamp V3.1923; manifest 427 files
+digest ff1e1462, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

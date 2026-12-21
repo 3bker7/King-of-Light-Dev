@@ -386,7 +386,7 @@ function SatisfactionBody({
       </div>
       <p className="text-sm font-bold mb-2">
         <span className="block">
-          الرضا الآن <span className="tabular-nums-latin">{state.satisfaction}</span>.
+          الرضا الآن <span className="tabular-nums-latin">{state.satisfaction} من 100</span>.
         </span>
         <span className="block">الأسباب مرتبة من الأضعف.</span>
         <span className="block">اضغط السبب عشان تروح لمكانها.</span>
