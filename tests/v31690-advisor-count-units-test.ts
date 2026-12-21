@@ -28,9 +28,9 @@ ok('surplus reserve names units',
 ok('rich and investors name citizens',
   advisor.includes("${citizensCountAr(dist.rich + dist.investor)} من ${citizensObjectCountAr(totalCitizens)}."));
 ok('human-need requests name requests',
-  advisor.includes('طلبات الشهر الماضي ${input.lastMonthStats.humanNeedObserved} ${countedNounAr(input.lastMonthStats.humanNeedObserved,'));
+  advisor.includes("${countedVerbAr(input.lastMonthStats.humanNeedObserved, 'طلب الشهر الماضي', 'طلبا الشهر الماضي', 'طلبات الشهر الماضي')} ${input.lastMonthStats.humanNeedObserved} ${countedNounAr(input.lastMonthStats.humanNeedObserved,"));
 ok('monthly other movements name movements like daily twin',
-  advisor.includes('حركات أخرى: ${formatAdvisorBriefGoldAr(rest.reduce((s, [, g]) => s + g.total, 0))} (${rest.reduce((s, [, g]) => s + g.count, 0)} ${countedNounAr('));
+  advisor.includes("${countedVerbAr(restCount, 'حركة أخرى', 'حركتان أخريان', 'حركات أخرى')}: ${formatAdvisorBriefGoldAr(restTotal)} (${movementsCountAr(restCount)})."));
 ok('no bare surplus reserve',
   !advisor.includes('يبقى احتياطي ${surplus.reserve}.'));
 ok('no bare rich/investor counts',

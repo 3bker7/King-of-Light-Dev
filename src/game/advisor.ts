@@ -3257,7 +3257,7 @@ export function computeAdvisorBriefing(
   }
   if ((input.lastMonthStats.humanNeedObserved ?? 0) > 0) {
     lines.push({ severity: 'info',
-      textAr: `طلبات الشهر الماضي ${input.lastMonthStats.humanNeedObserved} ${countedNounAr(input.lastMonthStats.humanNeedObserved, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}؛ وصل ${input.lastMonthStats.humanNeedDelivered ?? 0} ${countedNounAr(input.lastMonthStats.humanNeedDelivered ?? 0, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}؛ بديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0} ${countedNounAr(input.lastMonthStats.humanNeedSubstituteBought ?? 0, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}.`,
+      textAr: `${countedVerbAr(input.lastMonthStats.humanNeedObserved, 'طلب الشهر الماضي', 'طلبا الشهر الماضي', 'طلبات الشهر الماضي')} ${input.lastMonthStats.humanNeedObserved} ${countedNounAr(input.lastMonthStats.humanNeedObserved, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}؛ وصل ${input.lastMonthStats.humanNeedDelivered ?? 0} ${countedNounAr(input.lastMonthStats.humanNeedDelivered ?? 0, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}؛ بديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0} ${countedNounAr(input.lastMonthStats.humanNeedSubstituteBought ?? 0, { one: 'طلب', two: 'طلبان', few: 'طلبات', many: 'طلبًا' })}.`,
       action: { type: 'none' } });
   }
   if ((input.lastMonthStats.humanNeedWheelShare ?? 0) > 0) {
@@ -3908,7 +3908,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       const restCount = rest.reduce((s, [, g]) => s + g.count, 0);
       events.push({
         severity: 'info',
-        textAr: `حركات أخرى: ${formatAdvisorBriefGoldAr(restTotal)} (${movementsCountAr(restCount)})`,
+        textAr: `${countedVerbAr(restCount, 'حركة أخرى', 'حركتان أخريان', 'حركات أخرى')}: ${formatAdvisorBriefGoldAr(restTotal)} (${movementsCountAr(restCount)})`,
         action: { type: 'none' },
       });
     }
@@ -4440,9 +4440,11 @@ export function deriveDailyBriefingFromRecords(input: {
   }
   if (groups.length > 3) {
     const rest = groups.slice(3);
+    const restTotal = rest.reduce((s, [, g]) => s + g.total, 0);
+    const restCount = rest.reduce((s, [, g]) => s + g.count, 0);
     events.push({
       severity: 'info',
-      textAr: `حركات أخرى: ${formatAdvisorBriefGoldAr(rest.reduce((s, [, g]) => s + g.total, 0))} (${rest.reduce((s, [, g]) => s + g.count, 0)} ${countedNounAr(rest.reduce((s, [, g]) => s + g.count, 0), { one: 'حركة', two: 'حركتان', few: 'حركات', many: 'حركة' })}).`,
+      textAr: `${countedVerbAr(restCount, 'حركة أخرى', 'حركتان أخريان', 'حركات أخرى')}: ${formatAdvisorBriefGoldAr(restTotal)} (${movementsCountAr(restCount)}).`,
       action: { type: 'none' },
     });
   }
