@@ -106,7 +106,7 @@ ok('responsibility reason names citizens',
 // The fourth reason (other recorded blocker) names citizens too.
 const src = readFileSync('src/game/marriageOffice.ts', 'utf8');
 ok('blocked-other reason names citizens',
-  src.includes('${citizensCountAr(blockedOther)} مانعهم سبب مسجل تاني في قيودهم'));
+  src.includes('${citizensCountAr(blockedOther)} ${preventingThemAr(blockedOther)} سبب مسجل تاني في ${theirRecordsAr(blockedOther)}'));
 
 const allLines = [
   ...pair.linesAr, ...siblings.linesAr,

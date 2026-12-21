@@ -14021,3 +14021,42 @@ files digest f81a2838,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2001 marriage-office
+blocked-other pronouns:
+the reason line printed
+fixed plural pronouns
+for every count
+(«1 مواطن مانعهم …
+في قيودهم»,
+«2 مواطنان مانعهم …
+قيودهم»). Now both
+pronouns agree via
+preventingThemAr and
+theirRecordsAr
+(«مانعه … قيوده»,
+«مانعهما … قيودهما»,
+plural kept at 3/11).
+Display only; no
+marriage rule or
+frozen-economy number
+changed. Guard v32001
+failed before (3 defect
+fails plus version;
+proven behaviorally via
+marriageFormationView)
+then green incl.
+60 ticks; v31667
+source pin updated,
+v31973, v31980, v31988,
+honest-text,
+advisor-daily green.
+One-minute simulation
+sound (92,758 ticks,
+gold 1688, pop 16).
+Build green boot stamp
+V3.2001; manifest 427
+files digest be092d2d,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

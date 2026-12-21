@@ -797,6 +797,19 @@ export const teachesThemAr = (n: number): string =>
 export const clothesThemAr = (n: number): string =>
   n === 1 ? 'يكسوه' : n === 2 ? 'يكسوهما' : 'يكسوهم';
 
+/** «مانعهم» pronoun agreeing with its count (V3.2001):
+ *  «1 مواطن مانعه», «2 مواطنان مانعهما», «3 مواطنين مانعهم»,
+ *  and eleven/a hundred keep the plural pronoun even though
+ *  their counted noun is singular. */
+export const preventingThemAr = (n: number): string =>
+  n === 1 ? 'مانعه' : n === 2 ? 'مانعهما' : 'مانعهم';
+
+/** «قيودهم» pronoun agreeing with its count (V3.2001):
+ *  «1 مواطن قيوده», «2 مواطنان قيودهما», «3 مواطنين قيودهم»,
+ *  eleven/a hundred plural too. */
+export const theirRecordsAr = (n: number): string =>
+  n === 1 ? 'قيوده' : n === 2 ? 'قيودهما' : 'قيودهم';
+
 /** « — أقدمهم» suffix agreeing with its count (V3.1997):
  *  dropped at one (no group to be oldest of), «أقدمهما» at
  *  two, «أقدمهم» at plural counts, eleven/a hundred too.

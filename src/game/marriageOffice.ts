@@ -19,6 +19,8 @@ import {
   forThemAr,
   menCountAr,
   possiblePairsObjectCountAr,
+  preventingThemAr,
+  theirRecordsAr,
   theirCloseRelativesAr,
   womenCountAr,
 } from './countNounAr';
@@ -639,7 +641,7 @@ export function marriageFormationView(
       );
     }
     if (blockedOther > 0) {
-      parts.push(`${citizensCountAr(blockedOther)} مانعهم سبب مسجل تاني في قيودهم`);
+      parts.push(`${citizensCountAr(blockedOther)} ${preventingThemAr(blockedOther)} سبب مسجل تاني في ${theirRecordsAr(blockedOther)}`);
     }
     linesAr.push(
       `بلا شريك ممكن ${citizensCountAr(withoutPossiblePartner)}، مؤهلون فرديًا ${citizensCountAr(individuallyEligible)}.`
