@@ -1,6 +1,6 @@
 import { MAX_LEDGER_ENTRIES, MONTH_DAYS } from './constants';
 import { kingsCoinWorldSilver } from './kingsCoin';
-import { formatSilverAr, purseAdd, purseValueSilver, roundToCopperStep, SILVER_PER_GOLD } from './silver';
+import { formatGoldAmountAr, formatSilverAr, purseAdd, purseValueSilver, roundToCopperStep, SILVER_PER_GOLD } from './silver';
 import type {
   Citizen,
   KingsCoinState,
@@ -676,7 +676,7 @@ export function transferGold<S extends GoldStateSlice>(
       params.day ?? state.day,
       kind,
       0,
-      formatTransferLabelAr(from, to, `${labelAr} (${moved})`)
+      formatTransferLabelAr(from, to, `${labelAr} (${formatGoldAmountAr(moved)})`)
     );
   }
 

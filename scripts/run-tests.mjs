@@ -1035,6 +1035,7 @@ export const CURATED = [
   'tests/v31892-warehouse-label-multiplier-test.ts',
   'tests/v31893-advisor-repeat-count-test.ts',
   'tests/v31894-ledger-line-count-test.ts',
+  'tests/v31895-non-treasury-ledger-gold-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -11069,3 +11069,17 @@ simulation sound (95,444 ticks, gold 1573, pop 16).
 Build green boot stamp V3.1894; manifest 427 files
 digest 6d2bc91a, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1895 non-treasury ledger gold name: gold transfer
+label printed the moved amount bare («توزيع تركة —
+فلان (25)») while its silver-exact twin names the
+currency («(25 فضة)»); now formatGoldAmountAr names
+it («(25 ذهب)» / «(2 ذهب)» / «(11 ذهب)»). Display
+only; no transfer, reward or frozen-economy number
+changed. Guard v31895 fail-before (6 defect fails +
+version/list) then green incl. 60 ticks, behavioural
+via transferGold palace-to-citizens 25/2/11;
+v31894, v31836, v31567, honest-text, advisor-daily
+green. One-minute simulation sound (94,784 ticks,
+gold 1286, pop 13). Build green boot stamp V3.1895;
+manifest 427 files digest ab8a52ea, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
