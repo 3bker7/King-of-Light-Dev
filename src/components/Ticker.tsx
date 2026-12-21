@@ -17,7 +17,7 @@ export function Ticker({ message, level, onOpenBourse, isDeveloper = false }: Ti
     <div
       className={`w-full bg-[#C9962E] text-[#2B2118] border-b border-[#A6781E] flex items-center overflow-hidden shrink-0 ${
         interactive
-          ? 'min-h-11 max-sm:portrait:min-h-8 max-sm:portrait:h-8 cursor-pointer hover:bg-[#D4A138] transition-colors'
+          ? 'min-h-11 cursor-pointer hover:bg-[#D4A138] transition-colors'
           : 'h-7 cursor-default opacity-80'
       }`}
       onClick={interactive ? onOpenBourse : undefined}

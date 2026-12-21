@@ -1305,6 +1305,7 @@ export const CURATED = [
   'tests/v32162-bourse-mizan-help-name-test.ts',
   'tests/v32163-shares-help-name-test.ts',
   'tests/v32164-build-info-touch-target-test.ts',
+  'tests/v32165-ticker-portrait-touch-target-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
