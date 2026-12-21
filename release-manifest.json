@@ -1,6 +1,6 @@
 {
- "version": "V3.1873",
- "digest": "e30b2596e2db78621ab85b45af18dfe9301f0913eeda999ce6e96da94cae6313",
+ "version": "V3.1874",
+ "digest": "85a4c4df28d0ba75fb4e69b5f9a539399a83821964add5ed67944fdcf7f22c50",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "8233ec0d0ecde21183acdf51a0018a47848cf2caffd2d604ab7a77629be39b8e"
+   "sha256": "0ae34153393912866cdda301a9d863ecb1f5a1700d76d0ce2c315efd62d01dc1"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "0f8923501f4d2e97af598140e20ea2d3fa98e20c8b52830ffeecb94bed1d04de"
+   "sha256": "b55ee87d0f3d2453efc7b1c69ca2e9f4cad4eadd02e897159871a37ad53d1782"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -620,7 +620,7 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "a02066962f580e21efd37d27c85d34b1d42f0b837f6e30b11d50bdfc93c894ab"
+   "sha256": "9c2a800d66a6207f2fa8c84d825df65367ed5da013527f7e142ecb64fb513f7d"
   },
   {
    "path": "src/components/SharesPanel.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "fb9c0fb83a0f82d301524cd8fce2368e7595907fca71a0da5f637d879b44896a"
+   "sha256": "595e5b1877a66266bc9163d52671691403565d53b033c43d844c38c33607ce7b"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "2a167d87a1f99c8d0e5f6efef6c25b073f3c16d448846decdcd25d85483df140"
+   "sha256": "038f972882b4959bf8fb5c1c33415cf223376911c13a545e82e849a627e5fa71"
   },
   {
    "path": "src/game/visas.ts",

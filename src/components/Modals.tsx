@@ -27,6 +27,7 @@ import { MONTH_DAYS } from '../game/constants';
 import { isDeveloperActive as isDeveloperAccount } from '../game/developerMode';
 import { formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { STRINGS } from '../game/strings';
+import { lettersCountAr } from '../game/countNounAr';
 import type { AdvisorAction, GameState, TradedResourceKey } from '../game/types';
 import {
   MAX_KINGDOM_NAME_LENGTH,
@@ -738,7 +739,7 @@ export function SettingsModal({
             </div>
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-[#6F5C43]">
-                اسم المملكة (حد {MAX_KINGDOM_NAME_LENGTH} حرفاً)
+                اسم المملكة (حد {lettersCountAr(MAX_KINGDOM_NAME_LENGTH)})
               </label>
               <input
                 type="text"
@@ -750,7 +751,7 @@ export function SettingsModal({
             </div>
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-[#6F5C43]">
-                اسم الحاكم (حد {MAX_RULER_NAME_LENGTH} حرفاً)
+                اسم الحاكم (حد {lettersCountAr(MAX_RULER_NAME_LENGTH)})
               </label>
               <input
                 type="text"

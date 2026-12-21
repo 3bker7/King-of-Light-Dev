@@ -1480,3 +1480,19 @@ export const SERVICE_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 خدمتان» / «5 خدمات» / «11 خدمة» — service count (V3.1861). */
 export const servicesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, SERVICE_COUNT_FORMS_AR)}`;
+
+export const LETTER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حرف', two: 'حرفان', few: 'حروف', many: 'حرفًا',
+};
+
+/** «2 حرفان» / «3 حروف» / «40 حرفًا» — name-length count (V3.1874). */
+export const lettersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LETTER_COUNT_FORMS_AR)}`;
+
+export const LETTER_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حرف', two: 'حرفين', few: 'حروف', many: 'حرفًا',
+};
+
+/** «من 2 حرفين» / «من 40 حرفًا» — letter count after «من». */
+export const lettersObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LETTER_OBJECT_COUNT_FORMS_AR)}`;

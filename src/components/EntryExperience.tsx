@@ -26,6 +26,9 @@ import {
   type BootStepId,
 } from './bootMilestone';
 import { entryLoadingStoryStartView } from '../game/entryScreen';
+import {
+  lettersCountAr, lettersObjectCountAr,
+} from '../game/countNounAr';
 import { GAME_VERSION } from '../game/updateGuard';
 import {
   ENTRY_CLOUD_WAIT_CAP_MS,
@@ -1149,7 +1152,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 <span className="mb-1.5 flex items-baseline justify-between text-sm font-bold text-[#FBF3DF]">
                   اسم المملكة
                   <span className="tabular-nums-latin text-xs text-[#FBF3DF]/50">
-                    {kingdomName.length}/{MAX_KINGDOM_NAME_LENGTH}
+                    {lettersCountAr(kingdomName.length)} من {lettersObjectCountAr(MAX_KINGDOM_NAME_LENGTH)}
                   </span>
                 </span>
                 <input
@@ -1165,7 +1168,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 <span className="mb-1.5 flex items-baseline justify-between text-sm font-bold text-[#FBF3DF]">
                   اسم الحاكم
                   <span className="tabular-nums-latin text-xs text-[#FBF3DF]/50">
-                    {rulerName.length}/{MAX_RULER_NAME_LENGTH}
+                    {lettersCountAr(rulerName.length)} من {lettersObjectCountAr(MAX_RULER_NAME_LENGTH)}
                   </span>
                 </span>
                 <input

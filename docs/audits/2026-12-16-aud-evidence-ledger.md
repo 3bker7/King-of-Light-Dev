@@ -10772,3 +10772,16 @@ advisor-daily (83/83) green. One-minute simulation sound
 (92,645 ticks, gold 1573, pop 16). Build green boot stamp
 V3.1873; manifest 427 files digest e30b2596, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1874 name-length letters count: naming counters printed a
+bare ratio («3/40» kingdom, «3/32» ruler) while sibling settings
+labels name the counted noun; now entry counters and both
+settings/shared-world limit labels name letters via new
+lettersCountAr/lettersObjectCountAr («2 حرفان من 40 حرفًا»,
+«3 حروف», «11 حرفًا», oblique dual after «من»). Guard v31874
+fail-before (10 defect fails + version/list; shared-world twin
+assertions added during the slice) then green 26/26 incl.
+60 ticks; v31873, honest-text, advisor-daily green (12/12
+files). One-minute simulation sound (95,200 ticks, gold 1688,
+pop 16). Build green boot stamp V3.1874; manifest 427 files
+digest 85a4c4df, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

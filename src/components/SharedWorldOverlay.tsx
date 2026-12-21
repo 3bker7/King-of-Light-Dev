@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { GameState } from '../game/types';
+import { lettersCountAr } from '../game/countNounAr';
 import {
   computeGoldBand,
   MAX_KINGDOM_NAME_LENGTH,
@@ -438,7 +439,7 @@ export function SharedWorldOverlay({
             </div>
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-[#6F5C43]">
-                اسم المملكة (حد {MAX_KINGDOM_NAME_LENGTH} حرفاً)
+                اسم المملكة (حد {lettersCountAr(MAX_KINGDOM_NAME_LENGTH)})
               </label>
               <input
                 type="text"
@@ -450,7 +451,7 @@ export function SharedWorldOverlay({
             </div>
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-[#6F5C43]">
-                اسم الحاكم (حد {MAX_RULER_NAME_LENGTH} حرفاً)
+                اسم الحاكم (حد {lettersCountAr(MAX_RULER_NAME_LENGTH)})
               </label>
               <input
                 type="text"

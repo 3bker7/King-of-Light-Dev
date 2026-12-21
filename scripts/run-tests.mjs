@@ -1014,6 +1014,7 @@ export const CURATED = [
   'tests/v31871-visit-building-count-format-test.ts',
   'tests/v31872-market-listing-qty-format-test.ts',
   'tests/v31873-market-listing-form-units-count-test.ts',
+  'tests/v31874-name-length-letters-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
