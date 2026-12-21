@@ -900,6 +900,8 @@ export function PalaceOfficesOverlay({
                   {wageMarketCard && (
                     <button
                       type="button"
+                      aria-expanded={wageHelpOpen}
+                      aria-controls="wage-help"
                       onClick={() => setWageHelpOpen((v) => !v)}
                       className="min-h-11 px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-xs font-extrabold text-[#6F5528]"
                     >
@@ -908,7 +910,7 @@ export function PalaceOfficesOverlay({
                   )}
                 </div>
                 {wageHelpOpen && wageMarketCard && (
-                  <div className="p-2.5 rounded-xl bg-[#F7EED8] border border-[#E7D8B4] text-xs font-bold text-[#4F3F2B] space-y-1">
+                  <div id="wage-help" className="p-2.5 rounded-xl bg-[#F7EED8] border border-[#E7D8B4] text-xs font-bold text-[#4F3F2B] space-y-1">
                     <div className="font-extrabold text-[#14524A]">{wageMarketCard.titleAr}</div>
                     <div>{wageMarketCard.benefitAr}</div>
                     <div>{wageMarketCard.helpAr}</div>
