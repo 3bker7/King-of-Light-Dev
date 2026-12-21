@@ -1397,3 +1397,11 @@ export const PLAYER_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 لاعبان» / «3 لاعبين» — trade-player count. */
 export const playersCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PLAYER_COUNT_FORMS_AR)}`;
+
+export const PAGE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'صفحة', two: 'صفحتان', few: 'صفحات', many: 'صفحة',
+};
+
+/** «2 صفحتان» / «3 صفحات» — page count. */
+export const pagesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PAGE_COUNT_FORMS_AR)}`;

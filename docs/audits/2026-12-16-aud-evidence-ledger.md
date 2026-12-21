@@ -10459,3 +10459,14 @@ identical to V3.1845 base. One-minute simulation sound
 (93,100 ticks, gold 1573, pop 16). Build green boot stamp
 V3.1846; manifest 427 files digest 08924844, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1847 people-house range counts: range line printed filtered
+total and page count as bare ratios («عرض 1–2/3 — صفحة
+1/2»); now via citizensCountAr and new pagesCountAr («عرض
+1–2 من 3 مواطنين — صفحة 1 من 2 صفحتان»). Guard v31847
+fail-before (7 defect fails + version/list) then green incl.
+60 ticks; v31846, honest-text, advisor-daily green;
+houses-unify and v3247 fails identical to V3.1846 base.
+One-minute simulation sound (106,193 ticks, gold 1561, pop
+16). Build green boot stamp V3.1847; manifest 427 files
+digest 62dd2d0b, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

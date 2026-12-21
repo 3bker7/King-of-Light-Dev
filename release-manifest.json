@@ -1,6 +1,6 @@
 {
- "version": "V3.1846",
- "digest": "089248441f362a28bad9978942bce639350a23a5f454e9906cafc41d74dca1ec",
+ "version": "V3.1847",
+ "digest": "62dd2d0b226cfe7853e177917fd4e57e749ee3578f597ea00188d6d29fc86f5a",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "2ddb32ef6da8943a2ca7bcc2faff1b4cd41d629176368dd22617a838d09cf403"
+   "sha256": "81aca25b7a51ee5e926773bab15ef2071179ae154eabe7cfa4fb252fc9360de8"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -956,7 +956,7 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "dd07131b3a3a45bb8fbb6cafbc8d55986523432910efd3d86dd296f0c648adb0"
+   "sha256": "02452060486d2a5c16104d8140ef38383a0c60a439e09914e0d09dbc89b35302"
   },
   {
    "path": "src/game/housingOffice.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "69e51f1ea6296c64965ed40ae05f4fd43411e0fb565c0e0bbc322579aff9f49b"
+   "sha256": "ff1c2acc5377281e58eaf200ac53602f66e10f9b580ef03909150bf3452c1550"
   },
   {
    "path": "src/game/visas.ts",

@@ -36,7 +36,9 @@ import {
   maxAdditionalUnits, remainingCapacity, signedCapacityAr, storageUsage,
   type OwnerSeat, type StockMap, type StorageFacility, type StorageGood,
 } from './storageDistribution';
-import { shopsCountAr, unitsCountAr } from './countNounAr';
+import {
+  citizensCountAr, pagesCountAr, shopsCountAr, unitsCountAr,
+} from './countNounAr';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { STRINGS } from './strings';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
@@ -160,7 +162,7 @@ export interface PeopleHouseView {
   page: number;
   pageCount: number;
   pageSize: number;
-  /** «عرض 61–73 من 73» — the range is always declared, never silent. */
+  /** «عرض 61–73 من 73 مواطنًا» — range declared, never silent. */
   rangeAr: string;
 }
 
@@ -245,7 +247,7 @@ export function peopleHouseView(
     page,
     pageCount,
     pageSize,
-    rangeAr: `عرض ${from}–${to}/${filtered.length} — صفحة ${page + 1}/${pageCount}`,
+    rangeAr: `عرض ${from}–${to} من ${citizensCountAr(filtered.length)} — صفحة ${page + 1} من ${pagesCountAr(pageCount)}`,
   };
 }
 
