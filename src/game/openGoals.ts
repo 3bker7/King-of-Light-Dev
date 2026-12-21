@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
-import { actionsCountAr, citizensCountAr, coinsCountAr, daysCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
+import { actionsCountAr, citizensCountAr, coinsCountAr, daysCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, minutesObjectCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -722,7 +722,7 @@ export function loginDayHourView(
     'مش تأكيد رسمي لحضورك.',
     'مش بمجرد تسجيل حسابك.',
     '«العب ساعة اليوم» اختياري تمامًا.',
-    `لعبت ${minutesCountAr(playedMin)} من ${minutesCountAr(hourDef.target)}.`,
+    `لعبت ${minutesObjectCountAr(playedMin)} من ${minutesCountAr(hourDef.target)}.`,
     remainingMin > 0 ? `باقي ${minutesCountAr(remainingMin)}.` : 'الساعة اكتملت.',
     `جائزة الساعة = ${rewardAr(hourDef)}.`,
     'الدخول وحده ما يجيبش العملة.',

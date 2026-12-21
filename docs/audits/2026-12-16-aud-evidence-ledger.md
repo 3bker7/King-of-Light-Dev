@@ -10427,3 +10427,13 @@ incl. 60 ticks; v31842, honest-text, advisor-daily green
 ticks, gold 1577, pop 16). Build green boot stamp
 V3.1843; manifest 427 files digest 845e172f, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1844 login-hour played minutes object dual: view printed
+nominative dual after verb («لعبت 2 دقيقتان من 60 دقيقة»);
+now via new minutesObjectCountAr («لعبت 2 دقيقتين من
+60 دقيقة»). Guard v31844 fail-before (5 defect fails +
+version/list) then green incl. 60 ticks; v31843, v31841
+(pin updated), honest-text, advisor-daily green (13/13
+files). One-minute simulation sound (94,957 ticks, gold
+1573, pop 16). Build green boot stamp V3.1844; manifest
+427 files digest 7f8f4a37, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

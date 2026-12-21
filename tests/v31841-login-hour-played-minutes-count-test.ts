@@ -28,7 +28,7 @@ const linesFor = (playedMin: number) =>
 const cases: Array<[string, number, string]> = [
   ['played zero', 0, 'لعبت 0 دقيقة من 60 دقيقة.'],
   ['played one', 1, 'لعبت 1 دقيقة من 60 دقيقة.'],
-  ['played dual', 2, 'لعبت 2 دقيقتان من 60 دقيقة.'],
+  ['played dual', 2, 'لعبت 2 دقيقتين من 60 دقيقة.'],
   ['played few', 3, 'لعبت 3 دقائق من 60 دقيقة.'],
   ['played many', 11, 'لعبت 11 دقيقة من 60 دقيقة.'],
   ['played full hour', 60, 'لعبت 60 دقيقة من 60 دقيقة.'],
@@ -43,7 +43,7 @@ for (const [name, played, want] of cases) {
 
 const src = readFileSync('src/game/openGoals.ts', 'utf8');
 ok('source clean bare played ratio', !src.includes('لعبت ${playedMin}/'));
-ok('helper used playedMin', src.includes('minutesCountAr(playedMin)'));
+ok('helper used playedMin', src.includes('minutesObjectCountAr(playedMin)'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK' });

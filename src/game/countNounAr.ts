@@ -1017,6 +1017,15 @@ export const MINUTE_COUNT_FORMS_AR: CountNounFormsAr = {
 export const minutesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, MINUTE_COUNT_FORMS_AR)}`;
 
+export const MINUTE_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'دقيقة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة',
+};
+
+/** «لعبت 2 دقيقتين» — minute count as verb object
+ *  (oblique dual, V3.1844). */
+export const minutesObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MINUTE_OBJECT_COUNT_FORMS_AR)}`;
+
 export const SINCE_MINUTE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'دقيقة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة',
 };
