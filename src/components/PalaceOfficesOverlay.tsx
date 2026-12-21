@@ -1517,6 +1517,8 @@ export function PalaceOfficesOverlay({
                 {cemeteryCard && (
                   <button
                     type="button"
+                    aria-expanded={cemeteryHelpOpen}
+                    aria-controls="cemetery-help"
                     onClick={() => setCemeteryHelpOpen((v) => !v)}
                     className="min-h-11 px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-xs font-extrabold text-[#6F5528]"
                   >
@@ -1532,7 +1534,7 @@ export function PalaceOfficesOverlay({
                 </div>
               )}
               {cemeteryHelpOpen && cemeteryCard && (
-                <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-xs font-bold text-[#4F3F2B] space-y-1">
+                <div id="cemetery-help" className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-xs font-bold text-[#4F3F2B] space-y-1">
                   <div className="font-extrabold text-[#14524A]">{cemeteryCard.titleAr}</div>
                   <div>{cemeteryCard.benefitAr}</div>
                   <div>{cemeteryCard.helpAr}</div>

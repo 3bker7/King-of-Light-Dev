@@ -1287,6 +1287,7 @@ export const CURATED = [
   'tests/v32144-inspector-requests-help-expanded-test.ts',
   'tests/v32145-inspector-private-books-help-expanded-test.ts',
   'tests/v32146-palace-inheritance-help-expanded-test.ts',
+  'tests/v32147-palace-cemetery-help-expanded-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

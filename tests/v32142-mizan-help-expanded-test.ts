@@ -1,4 +1,4 @@
-// V3.2146 — Mizan help «؟»:
+// V3.2147 — Mizan help «؟»:
 // The «ما هذا؟» button in
 // BoursePanel toggles
 // mizanHelpOpen, revealing a
@@ -28,7 +28,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2146', GAME_VERSION === 'V3.2146', GAME_VERSION);
+ok('version is V3.2147', GAME_VERSION === 'V3.2147', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
