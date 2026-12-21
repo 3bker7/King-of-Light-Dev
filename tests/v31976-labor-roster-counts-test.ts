@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { jobsSkillUnemploymentView } from '../src/game/laborOffice';
 import {
-  seatsCountAr, vacantSeatsCountAr, workersCountAr,
+  countedVerbAr, seatsCountAr, vacantSeatsCountAr, workersCountAr,
 } from '../src/game/countNounAr';
 import { GAME_VERSION } from '../src/game/updateGuard';
 
@@ -38,7 +38,7 @@ ok('helper forms workers/seats/vacant',
   && vacantSeatsCountAr(2) === '2 مقعدان شاغران'
   && vacantSeatsCountAr(3) === '3 مقاعد شاغرة',
   [workersCountAr(2), seatsCountAr(2), vacantSeatsCountAr(2)].join(' | '));
-const line1 = `معيّنون فعليًا: ${workersCountAr(c.working)} · المطلوب: ${seatsCountAr(c.needed)}`;
+const line1 = `${countedVerbAr(c.working, 'معيّن فعليًا', 'معيّنان فعليًا', 'معيّنون فعليًا')}: ${workersCountAr(c.working)} · المطلوب: ${seatsCountAr(c.needed)}`;
 const line2 = `الشاغر: ${vacantSeatsCountAr(c.vacant)} · مقاعد منشآت مشغّلة: ${seatsCountAr(c.staffedCapacity)}`;
 ok('lines under 12 words',
   line1.split(/\s+/).filter(Boolean).length < 12
@@ -47,7 +47,7 @@ ok('lines under 12 words',
 
 const src = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 ok('source names working/needed',
-  src.includes('معيّنون فعليًا: {workersCountAr(workerCounts.working)}')
+  src.includes("countedVerbAr(workerCounts.working, 'معيّن فعليًا', 'معيّنان فعليًا', 'معيّنون فعليًا')}: {workersCountAr(workerCounts.working)}")
   && src.includes('المطلوب: {seatsCountAr(workerCounts.needed)}'));
 ok('source names vacant/staffed',
   src.includes('الشاغر: {vacantSeatsCountAr(workerCounts.vacant)}')

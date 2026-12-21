@@ -856,7 +856,7 @@ export function PalaceOfficesOverlay({
                 </div>
                 <p className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
                   <span className="block">
-                    معيّنون فعليًا: {workersCountAr(workerCounts.working)} ·
+                    {countedVerbAr(workerCounts.working, 'معيّن فعليًا', 'معيّنان فعليًا', 'معيّنون فعليًا')}: {workersCountAr(workerCounts.working)} ·
                     المطلوب: {seatsCountAr(workerCounts.needed)}
                   </span>
                   <span className="block">
