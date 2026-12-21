@@ -115,6 +115,10 @@ interface AdvisorOverlayProps {
   ) => void;
   // V3.99 daily interdependence: real offers/contracts, no fake rewards.
   onSupplyContract?: (action: 'accept' | 'deliver' | 'settle', id: string) => void;
+  // V3.2098: tutorial real act — only the briefing
+  // first-step button reports it; every other
+  // onExecuteAction remedy never does.
+  onTutorialAdvisorUse?: (source: string) => void;
 }
 
 const SEVERITY_META: Record<
@@ -456,6 +460,7 @@ export function AdvisorOverlay({
   onMarkDailyBriefingsRead,
   onResolveLandRequest,
   onSupplyContract,
+  onTutorialAdvisorUse,
 }: AdvisorOverlayProps) {
   const unreadCount = useMemo(
     () => countUnreadFaxes(state.officeFaxes),
@@ -760,7 +765,8 @@ export function AdvisorOverlay({
                 {step.costAr && <div className="text-[#F2CA6B] font-bold whitespace-pre-line">{step.costAr}</div>}
                 <button
                   type="button"
-                  onClick={() => onExecuteAction(step.action, { labelAr: step.titleAr, projectedAr: step.reasonAr })}
+                  aria-label={`اضغط خطوة المستشار: ${step.buttonAr}`}
+                  onClick={() => { onTutorialAdvisorUse?.('first-step'); onExecuteAction(step.action, { labelAr: step.titleAr, projectedAr: step.reasonAr }); }}
                   className="w-full min-h-11 px-3 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-[#2B2118] text-sm font-black transition-colors"
                 >
                   {step.buttonAr}

@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5684,6 +5684,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           isDeveloper={isDeveloperModeActive}
           initialTab={advisorInitialTab}
           onExecuteAction={handleExecuteAdvisorAction}
+          onTutorialAdvisorUse={(source) => {
+            // V3.2098: «اضغط خطوة يقترحها المستشار»
+            // finishes only on the briefing first-step
+            // button itself while the advisor is open —
+            // tabs, help toggle and every other
+            // onExecuteAction remedy never do.
+            if (advisorOverlayOpen &&
+                tutorialAdvisorFirstStepCounts(source))
+              setOpenedFlags((prev) =>
+                prev.includes('advisor-used')
+                  ? prev : [...prev, 'advisor-used']);
+          }}
           onSetFaxStatus={(faxId, status) =>
             dispatch({ type: 'SET_FAX_STATUS', faxId, status })
           }

@@ -56,7 +56,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'house-work', chapter: 1, titleAr: 'سكن وشغل',
     textAr: 'بيوت تسكّن الناس، وشغل يخليهم يقعدوا.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'house', practiceHintAr: 'البيت مش شغال: ابنِه أو ادفع صيانته.' },
   { id: 'advisor-goals', chapter: 1, titleAr: 'أنا معاك دايمًا',
-    textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-used', useLabelAr: 'اضغط خطوة يقترحها المستشار', practiceHintAr: 'افتح المستشار واضغط خطوته.' },
+    textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-used', useLabelAr: 'اضغط خطوة يقترحها المستشار', useTargetAr: 'اضغط خطوة المستشار', practiceHintAr: 'افتح موجز المملكة واضغط خطوته.' },
   // Chapter 2 — growing: chains, services, satisfaction.
   { id: 'chain-build', chapter: 2, titleAr: 'سلاسل البناء',
     textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز: شغّل حلقات السلسلة بطاقمها.' },
@@ -250,7 +250,15 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  real filter change (never re-pressing the active
  *  filter) or a real claim press inside the panel
  *  latches it in App while objectivesOpen
- *  (tutorialObjectivesUseCounts).
+ *  (tutorialObjectivesUseCounts). V3.2098: «أنا
+ *  معاك دايمًا» orders «اضغط خطوة يقترحها
+ *  المستشار», so no press finishes advisor-used
+ *  either — tab switches, help toggle, other
+ *  onExecuteAction remedies or any HUD button after
+ *  advisor-opened no longer finish it with no first
+ *  step pressed; only the briefing first-step
+ *  button's own report latches it in App while
+ *  advisorOverlayOpen (tutorialAdvisorFirstStepCounts).
  *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -263,7 +271,8 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'embassy-used' || flag === 'provinces-used' ||
       flag === 'diamond-used' || flag === 'palace-used' ||
       flag === 'satisfaction-used' ||
-      flag === 'objectives-used')
+      flag === 'objectives-used' ||
+      flag === 'advisor-used')
     return false;
   return true;
 }
@@ -432,6 +441,18 @@ export function tutorialObjectivesUseCounts(
       .includes(act) &&
     (TUTORIAL_OBJECTIVES_FILTERS as readonly string[])
       .includes(fromFilter);
+}
+
+/** V3.2098: advisor-used finishes only on the real
+ *  first-step button in the briefing tab — its own
+ *  report, never any other onExecuteAction remedy
+ *  (briefing lines, fax advice), tab switch or help
+ *  toggle. App latches it from the panel callback
+ *  while advisorOverlayOpen. The press itself keeps
+ *  its existing remedy behavior unchanged. */
+export function tutorialAdvisorFirstStepCounts(
+  source: string | null | undefined): boolean {
+  return source === 'first-step';
 }
 
 /** V3.1460: a practice step whose every practice building is

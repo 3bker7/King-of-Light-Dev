@@ -176,6 +176,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // either — only a real filter switch or claim
   // press in App does; objectives-opened is the
   // door alone.
+  // V3.2098: no press finishes advisor-used
+  // either — only the briefing first-step button's
+  // own report in App does; advisor-opened is the
+  // door alone.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;
