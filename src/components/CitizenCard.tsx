@@ -1307,6 +1307,8 @@ export function CitizenCard({
       {citizen.liveAgent !== false && (
       <button
         type="button"
+        aria-label="تتبع المواطن"
+        aria-pressed={isFollowing}
         onClick={onToggleFollow}
         className={`w-full min-h-11 py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors border ${
           isFollowing
@@ -1315,7 +1317,7 @@ export function CitizenCard({
         }`}
       >
         <Compass className="w-3.5 h-3.5" />
-        <span>{isFollowing ? 'إيقاف التتبع' : 'تتبع'}</span>
+        <span>{isFollowing ? '✓ ' : ''}{isFollowing ? 'إيقاف التتبع' : 'تتبع'}</span>
       </button>
       )}
     </div>
