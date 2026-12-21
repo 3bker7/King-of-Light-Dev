@@ -12575,3 +12575,28 @@ V3.1958; manifest 427 files
 digest 5619f792, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1959 Bank loan-term button
+months counted noun: the term
+button printed a fixed plural
+for every term («12 أشهر»),
+while sibling duration faces
+name the counted noun through
+monthsCountAr («المدة 3 أشهر أو
+6 أشهر أو 12 شهر»). The button
+now uses the same helper.
+Display only; loan terms, rates
+and no frozen-economy number
+changed. Guard v31959 failed
+before (3 defect fails +
+version + list) then green
+11/11 incl. 60 ticks; v31958,
+v31767, v31869, honest-text
+(36/36), advisor-daily (83/83)
+green. One-minute simulation
+sound (91,570 ticks, gold 1290,
+pop 13). Build green boot stamp
+V3.1959; manifest 427 files
+digest 30d920fd, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

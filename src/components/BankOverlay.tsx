@@ -52,6 +52,7 @@ import {
   contractsCountAr,
   landsCountAr,
   missedInstallmentsCountAr,
+  monthsCountAr,
   pledgedLandsCountAr,
   stepsObjectCountAr,
 } from '../game/countNounAr';
@@ -445,7 +446,7 @@ export function BankOverlay({
                               : 'bg-[#FAF4E4] border border-[#DFC996] text-[#2B2118] hover:bg-[#ECDDB8]'
                           }`}
                         >
-                          {t} أشهر
+                          {monthsCountAr(t)}
                         </button>
                       ))}
                     </div>

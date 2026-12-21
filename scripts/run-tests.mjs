@@ -1099,6 +1099,7 @@ export const CURATED = [
   'tests/v31956-worldmap-kingdoms-counted-noun-test.ts',
   'tests/v31957-prayer-banner-citizens-counted-noun-test.ts',
   'tests/v31958-province-waiting-families-counted-noun-test.ts',
+  'tests/v31959-bank-loan-term-button-months-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
