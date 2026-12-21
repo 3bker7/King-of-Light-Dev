@@ -1291,6 +1291,7 @@ export const CURATED = [
   'tests/v32148-palace-kings-coin-help-expanded-test.ts',
   'tests/v32149-palace-wage-help-expanded-test.ts',
   'tests/v32150-inspector-upkeep-help-expanded-test.ts',
+  'tests/v32151-citizen-wardrobe-help-expanded-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

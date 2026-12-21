@@ -853,7 +853,9 @@ export function CitizenCard({
                   {wardrobeCard && (
                     <button
                       type="button"
-                      aria-label="ما هذا؟"
+                      aria-label="ما خزانة ملابس المواطن؟"
+                      aria-expanded={wardrobeHelpOpen}
+                      aria-controls="citizen-wardrobe-help"
                       onClick={() => setWardrobeHelpOpen((v) => !v)}
                       className="min-h-11 min-w-11 rounded-full border border-[#5B2A63] text-[#5B2A63] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
                     >
@@ -879,7 +881,7 @@ export function CitizenCard({
                 </div>
               )}
               {wardrobeHelpOpen && wardrobeCard && (
-                <div className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-[#3E2344] space-y-1">
+                <div id="citizen-wardrobe-help" className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-[#3E2344] space-y-1">
                   <div className="font-extrabold text-[#5B2A63]">{wardrobeCard.titleAr}</div>
                   {/* V3.1471: wardrobe benefit carries a real break. */}
                   <div className="whitespace-pre-line">{wardrobeCard.benefitAr}</div>
