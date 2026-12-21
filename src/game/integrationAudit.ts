@@ -19,7 +19,7 @@ import { assessHouseholds, DEFECTION_RISK_SCORE } from './defection';
 import { runMizanDetectors } from './mizanDetectors';
 import { workingCitizenIds } from './workerCounts';
 import { computeTaxMoodDelta } from './taxPolicy';
-import { adultsCountAr, adultsObjectCountAr, citizensCountAr, citizensObjectCountAr, familiesCountAr, familiesObjectCountAr, pointsObjectCountAr, projectsCountAr, requestsCountAr } from './countNounAr';
+import { adultsCountAr, adultsObjectCountAr, citizensCountAr, citizensObjectCountAr, familiesCountAr, familiesObjectCountAr, pointsObjectCountAr, projectsCountAr, requestsCountAr, countedVerbAr } from './countNounAr';
 import { formatSilverAr } from './silver';
 import { translateQuotedThemeIds } from './strings';
 import type { Citizen, Cube, GameState, TaxPolicy } from './types';
@@ -133,8 +133,8 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     `الفقر: ${pct(m.poverty, familiesCountAr, familiesObjectCountAr)}`,
     `الأغنياء: ${pct(m.rich, citizensCountAr, citizensObjectCountAr)} (سقف المالك ٣٠٪)`,
     `البطالة: ${pct(m.unemployment, adultsCountAr, adultsObjectCountAr)}`,
-    `مشاريع خاصة قائمة: ${projectsCountAr(m.privateProjects)}\nطلبات استثمار معلقة: ${requestsCountAr(m.pendingInvestmentRequests)}\nتمويل مطلوب ${m.pendingGrantAskGold} ذهب`,
-    `متأخرات رواتب مجمعة: ${formatSilverAr(m.arrearsSilver)} · أسر في خطر\nانشقاق: ${familiesCountAr(m.defectionRiskHouseholds)} من ${familiesObjectCountAr(m.households)}`,
+    `${countedVerbAr(m.privateProjects, 'مشروع خاص قائم', 'مشروعان خاصان قائمان', 'مشاريع خاصة قائمة')}: ${projectsCountAr(m.privateProjects)}\n${countedVerbAr(m.pendingInvestmentRequests, 'طلب استثمار معلق', 'طلبا استثمار معلقان', 'طلبات استثمار معلقة')}: ${requestsCountAr(m.pendingInvestmentRequests)}\nتمويل مطلوب ${m.pendingGrantAskGold} ذهب`,
+    `متأخرات رواتب مجمعة: ${formatSilverAr(m.arrearsSilver)} · ${countedVerbAr(m.defectionRiskHouseholds, 'أسرة في خطر', 'أسرتان في خطر', 'أسر في خطر')}\nانشقاق: ${familiesCountAr(m.defectionRiskHouseholds)} من ${familiesObjectCountAr(m.households)}`,
   ];
   return m;
 }
@@ -200,7 +200,7 @@ export function policyChain(state: MeasurementState): PolicyChain {
     taxMoodDelta,
     defectionRiskHouseholds: m.defectionRiskHouseholds,
     households: m.households,
-    lineAr: `سلسلة القرار: ${decisionAr}\nومتأخرات مجمعة ${formatSilverAr(m.arrearsSilver)} ← أثر مزاج ${pointsObjectCountAr(taxMoodDelta)}\n← سمعة ${Math.round(state.reputation)} من 100 تتحرك بالرضا ورأي الناس\nلا بالمستويات ← أسر في خطر انشقاق\n${familiesCountAr(m.defectionRiskHouseholds)} من ${familiesObjectCountAr(m.households)}.`,
+    lineAr: `سلسلة القرار: ${decisionAr}\nومتأخرات مجمعة ${formatSilverAr(m.arrearsSilver)} ← أثر مزاج ${pointsObjectCountAr(taxMoodDelta)}\n← سمعة ${Math.round(state.reputation)} من 100 تتحرك بالرضا ورأي الناس\nلا بالمستويات ← ${countedVerbAr(m.defectionRiskHouseholds, 'أسرة في خطر', 'أسرتان في خطر', 'أسر في خطر')} انشقاق\n${familiesCountAr(m.defectionRiskHouseholds)} من ${familiesObjectCountAr(m.households)}.`,
   };
 }
 

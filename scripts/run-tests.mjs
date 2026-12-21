@@ -1191,6 +1191,7 @@ export const CURATED = [
   'tests/v32048-advisor-faxes-heading-agreement-test.ts',
   'tests/v32049-embassy-headings-agreement-test.ts',
   'tests/v32050-registry-names-heading-agreement-test.ts',
+  'tests/v32051-observatory-headers-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
