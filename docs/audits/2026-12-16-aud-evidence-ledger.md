@@ -10925,3 +10925,17 @@ One-minute simulation sound (95,241 ticks, gold 1573,
 pop 16). Build green boot stamp V3.1885; manifest 427
 files digest fd881d0a, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1886 bare hundred score: score faces printed a bare
+«/100» ratio («رضاه 72/100», «درجة الغذاء 40/100») while
+sibling scale faces name the scale («من 100» in the same
+advisor line); now «X من 100» in advisor satisfaction/
+food/water lines, CitizenCard satisfaction/influence/
+health, HudDetailsPanel reason rows, WorldMapOverlay
+reputation; advisor stopped-source lines shortened to
+stay under 12 words. Guard v31886 fail-before (14 defect
+fails + version/list) then green incl. 60 ticks; v31885,
+v31390, v31391, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound (92,854
+ticks, gold 1574, pop 16). Build green boot stamp
+V3.1886; manifest 427 files digest 67a55157, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

@@ -1026,6 +1026,7 @@ export const CURATED = [
   'tests/v31883-private-plot-cap-oblique-denominator-test.ts',
   'tests/v31884-visit-displayed-people-counted-numerator-test.ts',
   'tests/v31885-installments-oblique-denominator-test.ts',
+  'tests/v31886-bare-hundred-score-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

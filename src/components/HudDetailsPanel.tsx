@@ -401,7 +401,7 @@ function SatisfactionBody({
             >
               <span className="flex items-center justify-between gap-2">
                 <span className="font-black">{r.labelAr}</span>
-                <span className="font-black tabular-nums-latin">{r.score}/100</span>
+                <span className="font-black tabular-nums-latin">{r.score} من 100</span>
               </span>
               <span className="block h-2 rounded-full bg-[#E8DEC8] overflow-hidden my-1.5">
                 <span

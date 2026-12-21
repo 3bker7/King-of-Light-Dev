@@ -478,7 +478,7 @@ export function CitizenCard({
           </span>
           {satisfactionView && (
             <span className="game-chip inline-flex items-center gap-1 bg-[#C9962E] px-2.5 py-1 text-xs font-black text-[#2B2118]">
-              <Heart className="w-4 h-4" /> رضاه <span className="tabular-nums-latin">{satisfactionView.personalScore}/100</span>
+              <Heart className="w-4 h-4" /> رضاه <span className="tabular-nums-latin">{satisfactionView.personalScore} من 100</span>
             </span>
           )}
         </div>
@@ -803,7 +803,7 @@ export function CitizenCard({
             <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EFE3C5] font-bold">
               <span className="text-[#6F5C43]">نفوذه ووزن رأيه</span>
               <span className="font-extrabold tabular-nums-latin text-[#4F3F2B]">
-                {Math.round(computeCitizenInfluence(registryCitizen, state.citizens, state.cubes, state.totalMonths))}/100
+                {Math.round(computeCitizenInfluence(registryCitizen, state.citizens, state.cubes, state.totalMonths))} من 100
               </span>
             </div>
           )}
@@ -941,7 +941,7 @@ export function CitizenCard({
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="font-extrabold text-[#2B2118]">
-                    {healthView.bandAr} — {healthView.score}/100
+                    {healthView.bandAr} — {healthView.score} من 100
                   </span>
                   {healthCard && (
                     <button

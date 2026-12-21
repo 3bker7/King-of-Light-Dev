@@ -604,7 +604,7 @@ export function WorldMapOverlay({
                 <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]">
                   <div className="text-xs font-bold text-[#6F5C43]">السمعة</div>
                   <div className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-                    {selectedKingdom.reputation}/100
+                    {selectedKingdom.reputation} من 100
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]">

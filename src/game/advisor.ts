@@ -836,7 +836,7 @@ export function satisfactionCauseLine(input: {
   return {
     severity: input.satisfaction < 50 ? 'high' : 'medium',
     // V3.1059: advice on its own line — joined it reached 17 words.
-    textAr: `رضا الشعب ${input.satisfaction} من 100: ${worst.labelAr} ${worst.score}/100\n${worst.adviceAr}`,
+    textAr: `رضا الشعب ${input.satisfaction} من 100: ${worst.labelAr} ${worst.score} من 100\n${worst.adviceAr}`,
     action,
   };
 }
@@ -4065,7 +4065,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     missing.push({
       severity: 'high',
       textAr: stoppedFood !== null
-        ? `الطعام يكفي ${daysCountAr(daysLeft)} — مصدر طعام واقف صيانة، ادفعها.\nمخزون أسرة ما بيغذي غيرها.`
+        ? `الطعام يكفي ${daysCountAr(daysLeft)} — مصدر واقف صيانة، ادفعها.\nمخزون أسرة ما بيغذي غيرها.`
         : `الطعام يكفي ${daysCountAr(daysLeft)} — ابنِ مزرعة.\nمخزون أسرة ما بيغذي غيرها.`,
       action: stoppedFood !== null
         ? { type: 'focus_cube', cubeId: stoppedFood }
@@ -4124,7 +4124,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     missing.push({
       severity: 'critical',
       textAr: stoppedFood !== null
-        ? 'الشعب جائع اليوم — مصدر طعام واقف صيانة، ادفعها'
+        ? 'الشعب جائع اليوم — مصدر واقف صيانة، ادفعها'
         : !foodSource && foodSourceStateNow.partialCrew > 0
           ? `الشعب جائع اليوم — مصدر طعام طاقمه ناقص:\n${workersCountAr(foodSourceStateNow.partialCrew)} من ${workersObjectCountAr(foodSourceStateNow.neededCrew)}`
           : !foodSource && foodSourceStateNow.exists
@@ -4164,8 +4164,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       missing.push({
         severity: 'high',
         textAr: stoppedFood !== null
-          ? `الغذاء قليل (درجة ${needs.food}/100) — مصدر طعام واقف صيانة، ادفعها`
-          : `الغذاء لا يكفي الشعب حالياً (درجة الغذاء ${needs.food}/100) — ابنِ مزرعة`,
+          ? `الغذاء قليل (درجته ${needs.food} من 100) — مصدر واقف صيانة، ادفعها`
+          : `الغذاء لا يكفي حالياً (درجته ${needs.food} من 100) — ابنِ مزرعة`,
         action: stoppedFood !== null
           ? { type: 'focus_cube', cubeId: stoppedFood }
           : { type: 'arm_theme', themeId: 'farm' },
@@ -4180,8 +4180,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       missing.push({
         severity: 'high',
         textAr: stoppedWell !== null
-          ? `الماء قليل (درجة ${needs.water}/100) — البئر واقف صيانة، ادفعها`
-          : `الماء شحيح حالياً (درجة الماء ${needs.water}/100) — ابنِ بئراً`,
+          ? `الماء قليل (درجته ${needs.water} من 100) — البئر واقف صيانة، ادفعها`
+          : `الماء شحيح حالياً (درجته ${needs.water} من 100) — ابنِ بئراً`,
         action: stoppedWell !== null
           ? { type: 'focus_cube', cubeId: stoppedWell }
           : { type: 'arm_theme', themeId: 'well' },
