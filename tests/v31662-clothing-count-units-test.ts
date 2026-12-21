@@ -74,10 +74,10 @@ const has = (s: string) => lines.includes(s);
 
 ok('citizen total names citizens', has('المواطنين 3 مواطنين'), lines.join(' | '));
 ok('wearing outfit names citizens',
-  has('لابسين طقم مشترى 1 مواطن'), lines.join(' | '));
+  has('لابس طقم مشترى 1 مواطن'), lines.join(' | '));
 ok('wearing shoes names citizens',
-  has('لابسين حذاء 1 مواطن'), lines.join(' | '));
-ok('barefoot names citizens', has('حفاة 2 مواطنان'), lines.join(' | '));
+  has('لابس حذاء 1 مواطن'), lines.join(' | '));
+ok('barefoot names citizens', has('حافيان 2 مواطنان'), lines.join(' | '));
 ok('adults name citizens', has('من 15 سنة 2 مواطنان'), lines.join(' | '));
 ok('needing outfit names citizens',
   has('محتاجين طقم 0 مواطن'), lines.join(' | '));

@@ -83,7 +83,7 @@ ok('citizen total 6 plural', has('المواطنين 6 مواطنين'), lines.j
 ok('wearing outfit 3 plural',
   has('لابسين طقم مشترى 3 مواطنين'), lines.join(' | '));
 ok('wearing shoes 5 plural', has('لابسين حذاء 5 مواطنين'), lines.join(' | '));
-ok('barefoot 1 singular', has('حفاة 1 مواطن'), lines.join(' | '));
+ok('barefoot 1 singular', has('حافي 1 مواطن'), lines.join(' | '));
 ok('adults 6 plural', has('من 15 سنة 6 مواطنين'), lines.join(' | '));
 ok('needing outfit 2 dual', has('محتاجان طقم 2 مواطنان'), lines.join(' | '));
 ok('needing shoes 1 singular', has('محتاج حذاء 1 مواطن'), lines.join(' | '));

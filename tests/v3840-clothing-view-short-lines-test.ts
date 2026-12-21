@@ -75,8 +75,8 @@ check('every clothing visual line under 12 words',
   lines.filter((l) => words(l) >= 12).join(' | '));
 check('aggregate facts own lines',
   lines.includes('المواطنين 3 مواطنين') &&
-  lines.includes('لابسين طقم مشترى 1 مواطن') &&
-  lines.includes('حفاة 2 مواطنان') &&
+  lines.includes('لابس طقم مشترى 1 مواطن') &&
+  lines.includes('حافيان 2 مواطنان') &&
   lines.some((l) => l.includes('طقم 0 مواطن')) &&
   lines.some((l) => l.includes('حذاء 1 مواطن')),
   lines.join(' | '));

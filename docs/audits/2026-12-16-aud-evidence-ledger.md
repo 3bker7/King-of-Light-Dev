@@ -14330,3 +14330,43 @@ files digest 44ebd4bc,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+V3.2009 clothing
+wearing/barefoot
+predicates: aggregate
+lines printed fixed
+plural «لابسين»/«حفاة»
+at count one/two/
+eleven; now agree via
+countedVerbAr
+«لابس طقم مشترى
+1 مواطن» /
+«لابسان حذاء
+2 مواطنان» /
+«حافي 11 مواطنًا»,
+plural kept at zero
+and three. Display
+only; no clothing rule
+or frozen-economy
+number changed. Guard
+v32009 failed before
+(7 defect fails plus
+version/list; proven
+behaviorally via
+citizenClothing
+PurchaseWearView)
+then green 36/36 incl.
+60 ticks; v31662,
+v31692, v3840 pins
+updated, v32006,
+v32008, honest-text,
+advisor-daily green
+8/8. One-minute
+simulation sound
+(87,134 ticks, gold
+1582, pop 16). Build
+green boot stamp
+V3.2009; manifest 427
+files digest d294e5af,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.
