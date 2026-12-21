@@ -1,6 +1,6 @@
 {
- "version": "V3.2135",
- "digest": "f9887ef80f20552d7ff03ed176b76a19e4bd497b3e6e4903a3612cccab2536ca",
+ "version": "V3.2136",
+ "digest": "1f5c8eda137e0fa99cde6c454a677324b4ebd0a5e72b2198d6a61e7ccf3fc669",
  "files": [
   {
    "path": "index.html",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "a43a6143cb4ee22d75602eccf117b1021b2d65997271cb8906daa38b9e55f59a"
+   "sha256": "21861ed799640af0c12f93b8ad613dce36eebd790a15f81e6892a731f2f542a9"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e452fbb0ec436f98ccc4d87153393f9be7841094d3869c05e708c47cec155175"
+   "sha256": "6ea333c48fad5876d6a08cfdc775789023d36017fccd69f2cb5568fd69acea18"
   },
   {
    "path": "src/game/visas.ts",
