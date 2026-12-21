@@ -401,7 +401,7 @@ export function BuildDock({
                 onClick={() => onOpenInfo(id)}
                 aria-label={`معلومات عن ${STRINGS.themes[id].name}`}
                 title={`معلومات عن ${STRINGS.themes[id].name}`}
-                className="min-h-11 w-10 shrink-0 my-1.5 ml-1.5 rounded-xl border border-[#C9962E] bg-[#FBF3DF] text-[#8A5F12] text-lg font-extrabold flex items-center justify-center hover:bg-[#F4E7C8] active:bg-[#EEDFAF] transition-colors"
+                className="min-h-11 w-11 shrink-0 my-1.5 ml-1.5 rounded-xl border border-[#C9962E] bg-[#FBF3DF] text-[#8A5F12] text-lg font-extrabold flex items-center justify-center hover:bg-[#F4E7C8] active:bg-[#EEDFAF] transition-colors"
               >
                 ؟
               </button>
