@@ -123,7 +123,7 @@ export function BuildingInfoCard({
                 <>
                   {' + '}
                   {materials
-                    .map(([res, amount]) => `${resourceName(res as ResourceKey)} ×${amount}`)
+                    .map(([res, amount]) => `${unitsCountAr(amount)} ${resourceName(res as ResourceKey)}`)
                     .join('، ')}
                 </>
               )}

@@ -10687,3 +10687,17 @@ dual after «من» («1 مواطن من 2 مواطنين بنفس الاسم»,
 gold 1578, pop 16). Build green boot stamp V3.1866;
 manifest 427 files digest 628c49bb, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1867 building-info material units count: BuildingInfoCard
+full-cost materials printed a bare multiplier («الخشب ×2»)
+while the same card's production inputs (V3.1802) and
+MaterialRequirementsCard (V3.1845) name units; now
+unitsCountAr names material units («2 وحدتان خشب»,
+«3 وحدات», «11 وحدة»). Guard v31867 fail-before
+(2 defect fails + version/list) then green incl.
+60 ticks; v31866, honest-text, advisor-daily green
+(5/5 files; one advisor-daily fixture failure was
+transient, green alone on base and slice). One-minute
+simulation sound (96,529 ticks, gold 1684, pop 16).
+Build green boot stamp V3.1867; manifest 427 files
+digest 62a40b1b, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
