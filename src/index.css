@@ -775,7 +775,7 @@ textarea:focus-visible,
 .lore-dots span{width:7px;height:7px;border-radius:99px;background:rgba(251,243,223,.35);transition:all .3s}
 .lore-dots span.on{background:#F5C04E;width:20px}
 .lore-dots b{margin-inline-start:6px;color:#FFE9A8;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.lore-photo,.lore-scene-svg,.lore-shimmer,.lore-fog,.lore-banner{animation:none}}
+@media (prefers-reduced-motion:reduce){.lore-photo,.lore-scene-svg,.lore-shimmer,.lore-fog,.lore-banner,.lore-text{animation:none}.lore-dots span,.lore-progress i,.lore-photo-slot .lore-photo,.lore-chapter-box,.lore-nav>button{transition:none}.lore-chapter-box:active,.lore-nav>button:active{transform:none}}
 .lore-image-wrap{position:relative}
 .lore-side{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:99px;background:rgba(6,20,18,.62);border:1px solid rgba(245,192,78,.65);color:#FFE9A8;backdrop-filter:blur(3px)}
 .lore-side:disabled{opacity:.25}
