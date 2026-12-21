@@ -1430,9 +1430,10 @@ export const SHOP_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'محل', two: 'محلان', few: 'محلات', many: 'محلًا',
 };
 
-/** «2 محلان» / «3 محلات» / «11 محلًا» — linked shop count. */
+/** «محلان» / «3 محلات» / «11 محلًا» — linked shop count; the
+ *  dual stands alone, no numeral before it (V3.1968). */
 export const shopsCountAr = (n: number): string =>
-  `${n} ${countedNounAr(n, SHOP_COUNT_FORMS_AR)}`;
+  n === 2 ? 'محلان' : `${n} ${countedNounAr(n, SHOP_COUNT_FORMS_AR)}`;
 
 export const WAREHOUSE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'مخزن', two: 'مخزنان', few: 'مخازن', many: 'مخزنًا',

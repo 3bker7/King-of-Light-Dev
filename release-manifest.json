@@ -1,6 +1,6 @@
 {
- "version": "V3.1968",
- "digest": "d8dc46293b92fda45b7ac43f59925b4aec13da6e6baeed990920d6ce87dcd705",
+ "version": "V3.1969",
+ "digest": "9575a089618a258d65c8cc3c83a07c1be19dcd1840ab7af10c01b9bbf1ed0c03",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "9b6b63cda654f6b0cb53fdf9eb7f9e98f72599ba30b713ef60e5836201ed8085"
+   "sha256": "1e297427db7cd86e5bf8135927462faee91df52bcf7e9df84f2285cdc2051a1d"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "063cc7e67e8421785351eceb90e369c83450b221cdae5b33c8a36306580e3d1b"
+   "sha256": "1bcd83609d5ecc6ebbb5155655fd49995bba10162f06e73ac6b02a0d106e54d2"
   },
   {
    "path": "src/game/visas.ts",

@@ -1109,6 +1109,7 @@ export const CURATED = [
   'tests/v31966-bulk-buy-rest-other-lands-dual-test.ts',
   'tests/v31967-advisor-unmet-food-verb-test.ts',
   'tests/v31968-bachelors-pronoun-test.ts',
+  'tests/v31968-shops-dual-no-numeral-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
