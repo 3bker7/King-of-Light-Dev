@@ -1022,7 +1022,7 @@ function SlotCard({
             <div className="p-2 rounded-lg bg-white/70 border border-[#B9D6C3] text-[#234434] space-y-1">
               <div className="font-extrabold text-[#14524A]">{introCard.titleAr}</div>
               <div>{introCard.benefitAr}</div>
-              <div className="text-[#4F3F2B]">{introCard.helpAr}</div>
+              <div className="text-[#4F3F2B] whitespace-pre-line">{introCard.helpAr}</div>
             </div>
           )}
         </div>

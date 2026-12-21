@@ -1,6 +1,6 @@
 {
- "version": "V3.1886",
- "digest": "67a5515794269a21d361b135ab274168aafe0afac4ba5bd764c59836ec2479c7",
+ "version": "V3.1887",
+ "digest": "4f5ffba5276b11e6d0d6d9cc23d47723687398a30a17bd7836ca374da99a8644",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "0c9fe5e5c6035d3094e1b89cb83657bfef9833863c9031fa7401de3a1e63c4ee"
+   "sha256": "da9bc3aa4ffee787c7c1ae605da8b4569020860b13c8bd9ce5caaa0e9cf7bbdc"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -780,7 +780,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "5ebed92ef5503e4240c494074834fb07941619d333fd41f2ed9a1f83ce4c28cb"
+   "sha256": "9d53a58821ab1bcf97efb1efcd6044603d1535f45fa6c5b7b35a4f4aae7acd43"
   },
   {
    "path": "src/game/citizenFile.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d3e502eaa2430a15de62f10f1824d0ad32bf2758ab73fbeea0ab28f389cf362e"
+   "sha256": "918d294bc8d24960753d9d26fcdca2edeed218898646924ac74d2132784ea14f"
   },
   {
    "path": "src/game/visas.ts",

@@ -10939,3 +10939,19 @@ v31390, v31391, honest-text, advisor-daily green
 ticks, gold 1574, pop 16). Build green boot stamp
 V3.1886; manifest 427 files digest 67a55157, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1887 chain recipe units: chain intro recipe lines
+printed bare counts and bare cycle denominators
+(«2 لحم/120 ثانية؛ بقر: 2 ← 3/240», «2 أداة/120؛
+نجار: 2 خشب ← 1/100», «أجر 10») while sibling counted
+faces name the unit; now mill/clothing/flax/cafe/
+restaurant/pasture/tool help lines name units, seconds
+and the flax wage (10 gold monthly per worker), and
+Inspector intro help renders line breaks. Recipe
+numbers unchanged (constants specs verified). Guard
+v31887 fail-before (37 defect fails + version/list)
+then 70/70 green incl. 60 ticks; v31886, honest-text,
+advisor-daily green (12/12 files). One-minute
+simulation sound (97,560 ticks, gold 1569, pop 16).
+Build green boot stamp V3.1887; manifest 427 files
+digest 4f5ffba5, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
