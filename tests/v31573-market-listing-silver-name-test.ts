@@ -41,9 +41,9 @@ ok('unit price names gold and silver',
 ok('ally price names gold and silver',
   src.includes('بعد خصم الحليف: {formatSilverAr(oneSplit.buyerPaysSilver)}'));
 ok('buy-1 button names gold and silver',
-  src.includes('شراء 1 ({formatSilverAr(oneSplit.buyerPaysSilver)})'));
+  src.includes('شراء {unitsObjectCountAr(1)} ({formatSilverAr(oneSplit.buyerPaysSilver)})'));
 ok('buy-10 button names gold and silver',
-  src.includes('شراء 10 ({formatSilverAr(tenSplit.buyerPaysSilver)})'));
+  src.includes('شراء {unitsObjectCountAr(10)} ({formatSilverAr(tenSplit.buyerPaysSilver)})'));
 ok('my listing unit names gold and silver',
   src.includes('{formatSilverAr(l.unitPriceSilver)}'));
 ok('no raw listing silver left',

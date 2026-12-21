@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { TRADED_RESOURCES } from '../game/constants';
-import { offersCountAr, realDaysCountAr, unitsCountAr } from '../game/countNounAr';
+import { offersCountAr, realDaysCountAr, unitsCountAr, unitsObjectCountAr } from '../game/countNounAr';
 import { formatSilverAr, purseValueSilver } from '../game/silver';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
@@ -440,7 +440,7 @@ export function MarketOverlay({
                               onClick={() => onBuyListing(listing.id, 1)}
                               className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold tabular-nums-latin transition-colors"
                             >
-                              شراء 1 ({formatSilverAr(oneSplit.buyerPaysSilver)})
+                              شراء {unitsObjectCountAr(1)} ({formatSilverAr(oneSplit.buyerPaysSilver)})
                             </button>
                             {listing.qty >= 10 && (
                               <button
@@ -454,7 +454,7 @@ export function MarketOverlay({
                                 onClick={() => onBuyListing(listing.id, 10)}
                                 className="flex-1 min-h-11 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-xs font-extrabold tabular-nums-latin transition-colors"
                               >
-                                شراء 10 ({formatSilverAr(tenSplit.buyerPaysSilver)})
+                                شراء {unitsObjectCountAr(10)} ({formatSilverAr(tenSplit.buyerPaysSilver)})
                               </button>
                             )}
                             <button
@@ -467,7 +467,7 @@ export function MarketOverlay({
                               }
                               className="flex-1 min-h-11 rounded-xl bg-[#C9962E] hover:bg-[#D6A43E] disabled:opacity-40 text-[#2B2118] text-xs font-extrabold tabular-nums-latin transition-colors"
                             >
-                              الكل ({maxAffordableQty})
+                              الكل ({unitsCountAr(maxAffordableQty)})
                             </button>
                           </div>
                         )}

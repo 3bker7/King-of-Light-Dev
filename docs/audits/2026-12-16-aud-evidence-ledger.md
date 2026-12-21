@@ -10235,3 +10235,14 @@ fail-before (4 defect fails + version/list) then green incl.
 gold 1573, pop 16). Build green boot stamp V3.1827;
 manifest 427 files digest f9928d4b, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1828 market buy buttons units count: listing buy buttons
+printed bare quantities («شراء 1», «شراء 10», «الكل (2)»);
+now via existing unitsObjectCountAr/unitsCountAr («شراء
+1 وحدة», «10 وحدات», «الكل (2 وحدتان)»). Guard v31828
+fail-before (6 defect fails + version/list) then green incl.
+60 ticks; v31828, v31827, v31573 (pins updated),
+honest-text, advisor-daily green (13/13 files). One-minute
+simulation sound (95,316 ticks, gold 1574, pop 16). Build
+green boot stamp V3.1828; manifest 427 files digest
+c627538a, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
