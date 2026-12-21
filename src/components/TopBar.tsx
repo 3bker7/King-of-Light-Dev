@@ -573,6 +573,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenStock}
+          aria-label="المخزون"
           title="المخزون — كل الموارد وكمياتها"
           className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 min-h-11 min-w-11 justify-center rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]"
         >
@@ -1004,6 +1005,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenMarket}
+            aria-label="السوق العالمي"
             title="السوق العالمي"
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1019,6 +1021,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenEmbassies}
+            aria-label="السفارات الثنائية"
             title="السفارات"
             className="relative flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1036,6 +1039,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenWorldMap}
+            aria-label="خريطة العالم"
             title="خريطة العالم"
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1055,6 +1059,7 @@ export function TopBar({
               setSideMenuOpen(false);
               onOpenDesignsStore();
             }}
+            aria-label="صندوق الماس"
             title="صندوق الماس"
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >

@@ -1984,6 +1984,7 @@ export function Inspector({
                   <button
                     type="button"
                     onClick={onOpenBank}
+                    aria-label="قصر الشعب وبنك الشعب"
                     className="col-span-2 min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#FAF2DC] hover:bg-[#F2E5C4] border border-[#C9962E] text-xs font-extrabold text-[#2B2118] transition-colors"
                   >
                     <span className="flex items-center gap-1.5 min-w-0 truncate">
