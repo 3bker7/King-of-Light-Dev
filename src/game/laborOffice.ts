@@ -10,8 +10,8 @@ import {
 } from './skills';
 import { computeWorkerCounts, workingCitizenIds, type WorkerCounts } from './workerCounts';
 import {
-  citizensCountAr, countedVerbAr, monthsCountAr, pointsCountAr,
-  seatsCountAr,
+  citizensCountAr, countedVerbAr, fromThemAr, monthsCountAr,
+  pointsCountAr, seatsCountAr,
   seekersCountAr, staleRecordsCountAr, theirCvAr, unemployedCountAr,
   workersCountAr,
 } from './countNounAr';
@@ -814,7 +814,7 @@ export function jobsSkillUnemploymentView(
     ...(counts.needed === 0
       ? []
       : [
-          `منهم ${workersCountAr(crownWorkers)} بمنشآت المملكة و${workersCountAr(privateWorkers)} عند مواطنين.`,
+          `${workingIds.size === 0 ? 'منهم' : fromThemAr(workingIds.size)} ${workersCountAr(crownWorkers)} بمنشآت المملكة و${workersCountAr(privateWorkers)} عند مواطنين.`,
           `مقاعد التشغيل ${seatsCountAr(counts.staffedCapacity)}: سعة تشغيل مش عدد ناس.`,
         ]),
     'التعيين: مكان واحد لكل مواطن، والطاقم بحد عمال المنشأة.',

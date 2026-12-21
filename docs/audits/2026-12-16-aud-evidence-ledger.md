@@ -13571,3 +13571,41 @@ files digest 5bd193e7,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1990 labor-office
+crown/private pronoun:
+the line printed a
+fixed plural pronoun
+for every appointed
+count («منهم 1 عامل
+بمنشآت المملكة…» and
+«منهم 2 عاملان …»).
+Now fromThemAr agrees
+with the appointed
+total («منه» at one,
+«منهما» at two;
+plural kept at zero
+and plural counts).
+Display only; no
+labor rule or
+frozen-economy number
+changed. Guard v31990
+failed before (4
+defect fails
+behaviorally via
+jobsSkillUnemploymentView,
+plus version/list)
+then green incl. 60
+ticks; v31989, v31725,
+v31665, honest-text,
+advisor-daily green
+(14/14 files).
+One-minute simulation
+sound (95,003 ticks,
+gold 1574, pop 16).
+Build green boot stamp
+V3.1990; manifest 427
+files digest a0f6c7c8,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.
