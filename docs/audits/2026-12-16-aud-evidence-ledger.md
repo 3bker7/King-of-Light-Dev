@@ -13340,3 +13340,40 @@ files digest ab78d121,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1984 sea adjacency
+count: the sea
+inspector bonus line
+printed a fixed
+singular after every
+adjacent-sea count
+(«(2 مجاور)», «(3 مجاور)»,
+reachable 2-4 via
+orthogonal neighbors).
+Now adjacentSeasCountAr
+names the counted form
+(«2 بحران مجاوران»,
+«3 بحار مجاورة»).
+Display only; no bonus
+step, cap or frozen-
+economy number changed.
+Guard v31984 failed
+before (helper absent,
+version, list;
+behaviorally «(2 مجاور)»
+via STRINGS) then green
+incl. 60 ticks; v31983,
+honest-text, advisor-
+daily green (12/12
+files). Team research
+queued liquidation
+unsold quantity next.
+One-minute simulation
+sound (92,806 ticks,
+gold 1573, pop 16).
+Build green boot stamp
+V3.1984; manifest 427
+files digest a1d747a8,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

@@ -1,5 +1,6 @@
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import {
+  adjacentSeasCountAr,
   citizensCountAr, daysCountAr, daysOrFractionCountAr, hoursCountAr,
   hoursObjectCountAr, marriagesDoneCountAr, minutesCountAr,
   minutesObjectCountAr, newbornsCountAr, provincesCountAr,
@@ -468,9 +469,11 @@ export const STRINGS = {
     outputPerCycle: (amount: number, resourceName: string) =>
       `ينتج ${unitsObjectCountAr(amount)} ${resourceName} في كل دورة`,
     houseCapacityLabel: (cap: number) => `يؤوي ${cap} من السكان`,
+    // V3.1984: name the adjacent seas with their counted form
+    // («2 بحران مجاوران»), not a fixed singular («2 مجاور»).
     seaAdjacencyBonus: (pct: number, neighbors: number) =>
       neighbors > 0
-        ? `مكافأة تجاور البحار: +${pct}% (${neighbors} مجاور)`
+        ? `مكافأة تجاور البحار: +${pct}% (${adjacentSeasCountAr(neighbors)})`
         : 'ضع بحراً مجاوراً لزيادة إنتاج السمك +25% لكل بحر.',
     seaEntertainmentNote: 'يمنح +25 نقطة ترفيه عند مجاورته لبيت.',
     unstaffedBadge: 'لا يوجد عمال',

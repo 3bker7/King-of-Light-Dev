@@ -1744,3 +1744,13 @@ export const GUARD_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 حارسان» / «3 حراس» — palace-guard count (V3.1952). */
 export const guardsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, GUARD_COUNT_FORMS_AR)}`;
+
+export const ADJACENT_SEA_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'بحر مجاور', two: 'بحران مجاوران',
+  few: 'بحار مجاورة', many: 'بحرًا مجاورًا',
+};
+
+/** «2 بحران مجاوران» / «3 بحار مجاورة» — adjacent-sea count
+ *  for the sea inspector bonus line (V3.1984). */
+export const adjacentSeasCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ADJACENT_SEA_COUNT_FORMS_AR)}`;
