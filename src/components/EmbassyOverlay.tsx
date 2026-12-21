@@ -199,6 +199,7 @@ export function EmbassyOverlay({
                 disabled={busy}
                 onClick={onRefresh}
                 title="تحديث السفارات"
+                aria-label="تحديث السفارات"
                 className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-40"
               >
                 <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />

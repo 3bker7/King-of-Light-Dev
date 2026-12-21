@@ -461,6 +461,7 @@ export function WorldMapOverlay({
               onClick={onRefresh}
               disabled={loading}
               title="تحديث الخريطة"
+              aria-label="تحديث الخريطة"
               className="w-11 h-11 rounded-full min-h-11 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />

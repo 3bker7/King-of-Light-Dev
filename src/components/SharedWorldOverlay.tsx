@@ -332,6 +332,7 @@ export function SharedWorldOverlay({
                     onClick={onSyncNow}
                     disabled={syncStatus === 'pending'}
                     title="احفظ مملكتك الآن"
+                    aria-label="احفظ مملكتك الآن"
                     className="h-11 w-11 flex items-center justify-center rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] disabled:opacity-50 text-[#14524A] transition-colors"
                   >
                     <RefreshCw

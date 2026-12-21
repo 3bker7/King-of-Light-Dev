@@ -1,6 +1,6 @@
 {
- "version": "V3.2109",
- "digest": "dc433ec439a4ea8e2d4e01cc1cb42ff3cce428622ec7d520d6efc84051693b3d",
+ "version": "V3.2110",
+ "digest": "5c9c01c7b5d5b0e6934b997389743635e1656b437d39468245bb3c17a61d16e9",
  "files": [
   {
    "path": "index.html",
@@ -544,7 +544,7 @@
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "335c9c788dfe8d7eb519b0e7a4d78ab66ee0eb1023b7b64da30eb4516beeb113"
+   "sha256": "f26543139922bb84324447951a3afc222ffb187421ada2fe950bfe365bcb9e8b"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "c8137cd9d6c55e5533cca9a5f75bf0fff460849af9745d329bae5981ea8d5889"
+   "sha256": "6e92a38c9ae9e99c15c2666c7e2a722dc92d9872291522556caaafa8f52e28cd"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -620,7 +620,7 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "9c2a800d66a6207f2fa8c84d825df65367ed5da013527f7e142ecb64fb513f7d"
+   "sha256": "7cf99a8d9db7db2df6d7254a9adf99c5435b697e7e5a9dffe45a504b1eb29b66"
   },
   {
    "path": "src/components/SharesPanel.tsx",
@@ -652,7 +652,7 @@
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "e88b4060f70dd04f894c6f3063e922eb277ce35b3709182067d5a5d64ece123e"
+   "sha256": "2dfa9176b6c0d9c02001ec820fc70c2245ac74db30766b321e8d9895318e0e3e"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "57cdc7025acea877c63ff52ca36669d2270579d1f3e1c9d626d3d88fd9d0e3e8"
+   "sha256": "447788b8ee004f390864b6016f16267c590e44ff291495d95eda1e424563b825"
   },
   {
    "path": "src/game/visas.ts",
