@@ -439,7 +439,7 @@ export const STRINGS = {
     villageDesc:
       'تنضم هذه القرية لمملكتك مجاناً وطوعاً عند مجاورتها لأرضك\nوبقاء السمعة 55 من 100 أو أكثر\nليومين كاملين.',
     villageProgress: (days: number, required: number) =>
-      `تقدم الانضمام الطوعي: ${days} / ${sinceDaysCountAr(required)}`,
+      `تقدم الانضمام الطوعي: ${daysCountAr(days)} من ${sinceDaysCountAr(required)}`,
     villageNeedAdjacent: 'وسّع أرضك حتى تلامس هذه القرية لبدء كسب ولائها.',
     villageNeedRep: 'ارفع سمعتك إلى 55 من 100 على الأقل\nلكسب ولاء القرية.',
     palaceTitle: 'قصر الحاكم',

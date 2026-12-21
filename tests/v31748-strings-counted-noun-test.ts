@@ -41,7 +41,7 @@ ok('distance steps dual',
   STRINGS.inspector.distancePriceNote(2).includes('2 خطوتان'),
   STRINGS.inspector.distancePriceNote(2));
 const prog = STRINGS.inspector.villageProgress(1, 2);
-ok('village progress dual oblique', prog.includes('1 / يومين'), prog);
+ok('village progress dual oblique', prog.includes('1 يوم من يومين'), prog);
 
 const vol = STRINGS.bourse.volumeLine(3, 2);
 ok('volume units', vol.includes('شراء 3 وحدات') && vol.includes('بيع 2 وحدتين'), vol);

@@ -10591,3 +10591,14 @@ advisor-daily (83/83) green. One-minute simulation sound
 (93,919 ticks, gold 1573, pop 16). Build green boot stamp
 V3.1858; manifest 427 files digest 558850d0, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1859 village-join progress count: Inspector village progress
+printed loyalty days as a bare ratio («تقدم الانضمام الطوعي:
+1 / يومين») while sibling landView names both sides («تقدمها
+دلوقتي 1 يوم من يومين»); now daysCountAr/sinceDaysCountAr name
+both («2 يومان من 3 أيام»). Guard v31859 fail-before (6 defect
+fails + version/list) then green incl. 60 ticks; v31858, v31748
+(pin updated), honest-text, advisor-daily green (13/13 files).
+One-minute simulation sound (90,462 ticks, gold 1333, pop 17).
+Build green boot stamp V3.1859; manifest 427 files digest
+85544387, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

@@ -999,6 +999,7 @@ export const CURATED = [
   'tests/v31856-personal-goal-progress-count-test.ts',
   'tests/v31857-main-objective-progress-count-test.ts',
   'tests/v31858-completed-objectives-count-test.ts',
+  'tests/v31859-village-join-progress-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
