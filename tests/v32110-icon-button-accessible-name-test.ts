@@ -1,4 +1,4 @@
-// V3.2110 — owner tutorial defect follow-up (team
+// V3.2111 — owner tutorial defect follow-up (team
 // research): four icon-only buttons carried title
 // only, no aria-label — embassy refresh, market
 // refresh, world-map refresh, shared-world save-now.
@@ -15,7 +15,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2110', GAME_VERSION === 'V3.2110', GAME_VERSION);
+ok('version is V3.2111', GAME_VERSION === 'V3.2111', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(

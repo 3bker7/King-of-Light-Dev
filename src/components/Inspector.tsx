@@ -2182,8 +2182,12 @@ export function Inspector({
               <h4 className="text-xs font-extrabold">طلبات شراء أراضٍ</h4>
             </div>
             <span className="flex items-center gap-1">
+              {/* V3.2111: title alone left the accessible
+                  name a bare «؟»; aria-label carries the
+                  same words like every sibling «؟». */}
               <button
                 type="button"
+                aria-label="ما هذه الطلبات؟"
                 onClick={() => setBusinessReqHelpOpen((v) => !v)}
                 className="w-11 h-11 rounded-full bg-[#F8E7C1] border border-[#E2BA64] text-xs font-extrabold text-[#8A5F12] leading-none"
                 title="ما هذه الطلبات؟"
