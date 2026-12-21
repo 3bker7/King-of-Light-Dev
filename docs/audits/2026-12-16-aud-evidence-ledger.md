@@ -11127,3 +11127,19 @@ honest-text, advisor-daily green. One-minute simulation
 sound (95,636 ticks, gold 1286, pop 13). Build green
 boot stamp V3.1898; manifest 427 files, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1899 reserved-load plain decimal: refusal/claim faces
+printed raw long decimals («المحجوز الوارد أصلًا 0.075
+كجم/0.105 لتر») while sibling capacity faces round to
+one decimal; now oneDecimalAr across capacityLedger,
+storageDistribution (held + claim) and chains load, and
+the full-warehouse line split under 12 words per line.
+Display only; no capacity or frozen-economy number
+changed. Guard v31899 fail-before (9 defect fails +
+version/list) then 17/17 green incl. 60 ticks,
+behavioural via destinationReservationDecision;
+v31898, honest-text, advisor-daily, capacity-ledger,
+v31196, v31200 green; storage-distribution 1 fail
+identical to V3.1898 base. One-minute simulation sound
+(110,360 ticks, gold 1662, pop 13). Build green boot
+stamp V3.1899; manifest 427 files, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

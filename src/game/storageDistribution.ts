@@ -258,6 +258,9 @@ export function remainingCapacity(stock: StockMap, capacity: StorageCapacity): S
   };
 }
 /** Honest signed label for UI: surplus is named, never hidden. */
+export function oneDecimalAr(v: number): string {
+  return String(Math.round(v * 10) / 10);
+}
 export function signedCapacityAr(remaining: StorageCapacity): string {
   const kg = (remaining.weightGrams / 1000).toFixed(1);
   const litres = (remaining.volumeMl / 1000).toFixed(1);
@@ -336,9 +339,8 @@ export function acceptDecision(args: {
   const bindingAr = binding === 'both'
     ? 'الوزن والحجم معًا'
     : binding === 'weight' ? 'الوزن' : 'الحجم';
-  const roomAr = `${signedCapacityAr(remaining)} (يسع ${Math.max(0, byWeight)} بالوزن و${Math.max(0, byVolume)} بالحجم)`;
   const reasonAr = qtyAllowed === 0
-    ? `${args.facilityAr} ممتلئ: سعته ${capKg} كجم/${capL} لتر، ${roomAr}\n— لا مكان لـ${phys.nameAr} (القيد ${bindingAr})`
+    ? `${args.facilityAr} ممتلئ: سعته ${capKg} كجم/${capL} لتر،\n${signedCapacityAr(remaining)}\nيسع ${Math.max(0, byWeight)} بالوزن و${Math.max(0, byVolume)} بالحجم.\n— لا مكان لـ${phys.nameAr} (القيد ${bindingAr})`
     : `${args.facilityAr} يقبل ${unitsObjectCountAr(qtyAllowed)} فقط من ${phys.nameAr}\n(قبول جزئي، يُدفع ثمن المقبول فقط): سعته ${capKg} كجم/${capL}\nلتر، ${signedCapacityAr(remaining)}\n(يسع ${Math.max(0, byWeight)} بالوزن و${Math.max(0, byVolume)} بالحجم) والقيد ${bindingAr} — الباقي ينتظر أو\nيذهب لمحل/مخزن آخر لنفس المالك`;
   return { ok: false, qtyAllowed, binding, remaining, reasonAr };
 }
@@ -1097,7 +1099,7 @@ export class ShipmentLedger {
     });
     if (accept.qtyAllowed < s.qty) {
       const heldKg = storageUsage(incoming).weightGrams / 1000;
-      return fail(`${accept.reasonAr} — المحجوز في الطريق أصلًا ${heldKg} كجم،\nفلا تُرسل شحنة تتجاوز سعة مكان وصولها`);
+      return fail(`${accept.reasonAr} — المحجوز في الطريق أصلًا ${oneDecimalAr(heldKg)} كجم،\nفلا تُرسل شحنة تتجاوز سعة مكان وصولها`);
     }
     this.records.set(s.id, {
       ...s, state: 'reserved', currentOwner: s.ownerBefore,
@@ -1169,7 +1171,7 @@ export class ShipmentLedger {
     });
     if (accept.qtyAllowed < r.qty) {
       r.state = 'return_blocked';
-      r.claimAr = `إلغاء بعد التحميل ولا مكان عودة —\n${accept.reasonAr}؛ الحمل ${r.incomingReservedKg} كجم يبقى مع الحامل\nوحجزه محفوظ لمكان العودة، لا اختفاء ولا تسليم وهمي`;
+      r.claimAr = `إلغاء بعد التحميل ولا مكان عودة —\n${accept.reasonAr}؛ الحمل ${oneDecimalAr(r.incomingReservedKg)} كجم يبقى مع الحامل\nوحجزه محفوظ لمكان العودة، لا اختفاء ولا تسليم وهمي`;
       return { ok: true, state: r.state, reasonAr: r.claimAr };
     }
     r.state = 'returning';

@@ -14,7 +14,7 @@ import { brokerQuote, type InstantTrade } from './liveBourse';
 import {
   GOOD_PHYSICAL, SHOP_CAPACITY, WAREHOUSE_CAPACITY, capacityForTheme, deriveStorageFacilities, handlingTicks,
   ownerSeatOfCube, planReplenishment, resolveLinkedShops,
-  storageUsage, transportCostSilver, fatigueForLeg, walkTicks,
+  oneDecimalAr, storageUsage, transportCostSilver, fatigueForLeg, walkTicks,
   congestionDelayTicks, type StorageCapacity, type StorageFacility, type StockMap,
 } from './storageDistribution';
 import { bridgeCells, bridgeStepLawful, isSeaCube, type Bridge } from './bridges';
@@ -5237,7 +5237,7 @@ export function cancelReplenishmentJob(
       : j);
     return {
       chains: { ...chains, jobs }, ok: true, blocked: true,
-      reasonAr: `اتلغت بعد التحميل ومفيش مكان عودة دلوقتي:\nمخزن صاحبها سعته ${capacity.weightGrams / 1000} كيلو/${capacity.volumeMl / 1000} لتر،\nوالموجود فيه والجاي في الطريق (${(others.weightGrams / 1000).toFixed(1)} كيلو)\nمش سايبين مكان للحمل ${stamp.incomingReservedKg} كيلو.\nالحمل يفضل مع العامل ومكانه محجوز بأولوية لحد ما\nيفضى مكان — البضاعة مش بتضيع ومش بتتسلم بالوهم.`,
+      reasonAr: `اتلغت بعد التحميل ومفيش مكان عودة دلوقتي:\nمخزن صاحبها سعته ${capacity.weightGrams / 1000} كيلو/${capacity.volumeMl / 1000} لتر،\nوالموجود فيه والجاي في الطريق (${(others.weightGrams / 1000).toFixed(1)} كيلو)\nمش سايبين مكان للحمل ${oneDecimalAr(stamp.incomingReservedKg)} كيلو.\nالحمل يفضل مع العامل ومكانه محجوز بأولوية لحد ما\nيفضى مكان — البضاعة مش بتضيع ومش بتتسلم بالوهم.`,
     };
   }
   if (job.phase === 'to_source' || job.phase === 'loading') {

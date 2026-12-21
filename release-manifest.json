@@ -1,6 +1,6 @@
 {
- "version": "V3.1898",
- "digest": "a65e0e1fe69e71f5450d677800f875c87e15b2526bf4ea87d1aaac5d00deba3e",
+ "version": "V3.1899",
+ "digest": "57d396219b7a38385970f5b4eac08589f3080c55d42cafc0dcd57da69d0d40a4",
  "files": [
   {
    "path": "index.html",
@@ -776,11 +776,11 @@
   },
   {
    "path": "src/game/capacityLedger.ts",
-   "sha256": "3ba4394c9af4a1cacb69aa6890929bf938261b82608d5f7871cba6b497ce720e"
+   "sha256": "3a46feee61cf92f3964a9a275f15f167ada9c927a6c6ca3c21b0d3353f6ada69"
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "e618b48c6d10dda67bfe8a67593bbf2ad841be66e4dc2ae6004479f309719aca"
+   "sha256": "ab64aa8803c1c59517a89295784b235f32290e87cbc34d56107acdcd864fb68d"
   },
   {
    "path": "src/game/citizenFile.ts",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/storageDistribution.ts",
-   "sha256": "93fbdd16dd186b3c1af5dffb7c48a2573a722ecf9fa37702360b00e3cad2ee3d"
+   "sha256": "a7cf4ad2e9224aee09e60ee81dd7e7364b96779e13b3bd3945dad90a98fb7e49"
   },
   {
    "path": "src/game/strings.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3bb578cbb1b8e4d03f82379ba059f598d28947855f010874e27b9a80bd8b1ab8"
+   "sha256": "29e219734cb0a5dba3db190240f9610c3b047f3d2bcd87455d3b513bef1c8552"
   },
   {
    "path": "src/game/visas.ts",

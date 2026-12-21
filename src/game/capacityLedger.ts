@@ -23,7 +23,7 @@
  * deal confirms exactly once per deal id.
  */
 import {
-  GOOD_PHYSICAL, SHOP_CAPACITY, WAREHOUSE_CAPACITY,
+  GOOD_PHYSICAL, SHOP_CAPACITY, WAREHOUSE_CAPACITY, oneDecimalAr,
   acceptDecision, executeCrossOwnerStorageSale, isOwnerSeat,
   isValidStorageFacility, networkDeclares, storageUsage, validateStockMap,
   type OwnerSeat, type StockMap, type StorageCapacity, type StorageFacility, type StorageGood,
@@ -199,7 +199,7 @@ export function destinationReservationDecision(args: {
     incomingReservedKgAfter: ok
       ? (reservedUsage.weightGrams + args.qty * phys.weightGrams) / 1000
       : incomingReservedKg,
-    reasonAr: ok ? '' : `${calc.reasonAr} — المحجوز الوارد أصلًا ${incomingReservedKg} كجم/${reservedUsage.volumeMl / 1000}\nلتر، فلا تُرسل شحنة تتجاوز سعة وجهتها`,
+    reasonAr: ok ? '' : `${calc.reasonAr} — المحجوز الوارد أصلًا ${oneDecimalAr(incomingReservedKg)} كجم/${oneDecimalAr(reservedUsage.volumeMl / 1000)}\nلتر، فلا تُرسل شحنة تتجاوز سعة وجهتها`,
   };
 }
 
