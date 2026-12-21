@@ -40,7 +40,7 @@ const line = (n: number) => {
 };
 
 ok('one adult singular', line(1).includes('0 مواطن من 1 بالغ بيشتغلوا.'), line(1));
-ok('two adults dual', line(2).includes('0 مواطن من 2 بالغان بيشتغلوا.'), line(2));
+ok('two adults dual', line(2).includes('0 مواطن من 2 بالغين بيشتغلوا.'), line(2));
 ok('three adults plural', line(3).includes('0 مواطن من 3 بالغين بيشتغلوا.'), line(3));
 ok('ten adults plural', line(10).includes('0 مواطن من 10 بالغين بيشتغلوا.'), line(10));
 ok('eleven adults accusative',
@@ -52,7 +52,7 @@ for (const n of [1, 2, 3, 11]) {
 const src = readFileSync('src/game/hudDetails.ts', 'utf8');
 ok('source counted',
   !src.includes('${employment.workingAge} بالغ بيشتغلوا')
-  && src.includes('adultsCountAr(employment.workingAge)'));
+  && src.includes('adultsObjectCountAr(employment.workingAge)'));
 
 const NOW = 1_700_000_000_000;
 let state = createFreshGameState(NOW, NOW, undefined, true, undefined, true);

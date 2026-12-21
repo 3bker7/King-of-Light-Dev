@@ -11,7 +11,7 @@
 // no candidate or no voter reads «غير منشور», never a fake winner.
 import { ageYears } from './citizens';
 import {
-  adultsCountAr, noblesCountAr, votersCountAr, votesCountAr,
+  adultsCountAr, adultsObjectCountAr, noblesCountAr, votersCountAr, votesCountAr,
 } from './countNounAr';
 import { playerLevelFromState } from './personalGoals';
 import { workingCitizenIds } from './workerCounts';
@@ -90,7 +90,7 @@ export function deriveIngobiaElection(state: GameState): IngobiaElection {
   const unhappy = adults.filter((c) => c.opinionOfKing < -20).length;
   const revoltRiskAr = nobles === 0
     ? 'ثورة النبلاء: غير منشور بعد.\nلا نبلاء مسجلين بالمملكة.'
-    : `ثورة النبلاء: ${noblesCountAr(nobles)}.\nرأيهم بالملك أقل من -20: ${adultsCountAr(unhappy)} من ${adultsCountAr(adults.length)}.\nالخطر يُقرأ من الناس، لا يُخترع.`;
+    : `ثورة النبلاء: ${noblesCountAr(nobles)}.\nرأيهم بالملك أقل من -20: ${adultsCountAr(unhappy)} من ${adultsObjectCountAr(adults.length)}.\nالخطر يُقرأ من الناس، لا يُخترع.`;
   const loreAr = [
     'لور إنجوبيا: كان يحكمها إمبراطور واحد 18 سنة فقط، ثم يختبر أبناءه 3 سنين لكل ابن من الأكبر إلى الأصغر، والشعب يختار الأكثر نشاطًا وثقة.',
     'ثم أصاب الإمبراطور العقم فلم يرزق بولي عهد، وفي الوقت نفسه قامت ثورات داخلية من النبلاء… والقصة مستمرة بقراراتك وناس مملكتك.',

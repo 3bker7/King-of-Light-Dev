@@ -10836,3 +10836,15 @@ simulation sound (108,428 ticks, gold 1961, pop 16). Build
 green boot stamp V3.1878; manifest 427 files digest 5aa59fba,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1879 adults oblique denominator: HUD employment and
+nobles-revolt adults denominator after «من» printed the
+nominative dual («1 مواطن من 2 بالغان») while sibling counted
+faces use the oblique dual after a preposition; now via new
+adultsObjectCountAr («من 2 بالغين», «3 بالغين», «11 بالغًا»).
+Guard v31879 fail-before (8 defect fails + version/list) then
+green 15/15 incl. 60 ticks; v31878, v31799 and v31852 (pins
+updated), honest-text, advisor-daily green. One-minute
+simulation sound (83,344 ticks, gold 1586, pop 16). Build
+green boot stamp V3.1879; manifest 427 files digest 549d0ebc,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

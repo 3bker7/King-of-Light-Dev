@@ -740,6 +740,15 @@ export const ADULT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const adultsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, ADULT_COUNT_FORMS_AR)}`;
 
+export const ADULT_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'بالغ', two: 'بالغين', few: 'بالغين', many: 'بالغًا',
+};
+
+/** «من 2 بالغين» / «11 بالغًا» — adult count after a preposition
+ *  (oblique dual). */
+export const adultsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ADULT_OBJECT_COUNT_FORMS_AR)}`;
+
 export const PAIR_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'زوج', two: 'زوجان', few: 'أزواج', many: 'زوجًا',
 };

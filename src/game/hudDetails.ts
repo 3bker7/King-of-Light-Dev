@@ -15,7 +15,7 @@ import {
 } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
 import {
-  adultsCountAr, bachelorsCountAr, childrenCountAr, citizensCountAr,
+  adultsCountAr, adultsObjectCountAr, bachelorsCountAr, childrenCountAr, citizensCountAr,
   contractsCountAr, countedVerbAr, dealsCountAr,
   deceasedCountAr, familiesAtCountAr, familiesCountAr, figuresCountAr,
   livingCitizensCountAr, marriedCountAr, monthsCountAr, patientsCountAr,
@@ -470,7 +470,7 @@ export function satisfactionReasons(
       id: 'employment',
       labelAr: 'الشغل',
       score,
-      reasonAr: `${citizensCountAr(employed)} من ${adultsCountAr(employment.workingAge)} ${workingVerbAr(employed)}.`,
+      reasonAr: `${citizensCountAr(employed)} من ${adultsObjectCountAr(employment.workingAge)} ${workingVerbAr(employed)}.`,
       adviceAr: stoppedWorkplace
         ? 'فيه مكان عمل واقف صيانة — ادفعها عشان يشتغلوا.'
         : 'افتح مشاريع ومحلات، ووافق على استثمار المواطنين من المستشار.',

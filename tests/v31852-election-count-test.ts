@@ -42,7 +42,7 @@ const twoText = two.electionAr.join('\n');
 ok('voters dual', twoText.includes('انتخابات إنجوبيا: 2 ناخبان بالغان.'), twoText);
 ok('nobles dual', twoText.includes('ثورة النبلاء: 2 نبيلان/مالكان.'), twoText);
 ok('unhappy dual ratio named',
-  twoText.includes('رأيهم بالملك أقل من -20: 2 بالغان من 2 بالغان.'), twoText);
+  twoText.includes('رأيهم بالملك أقل من -20: 2 بالغان من 2 بالغين.'), twoText);
 ok('candidate votes counted', /· 1 صوت\n/.test(twoText+'\n'), twoText);
 ok('winner votes named both sides',
   twoText.includes('أصواته 1 صوت من 2 صوتان.'), twoText);

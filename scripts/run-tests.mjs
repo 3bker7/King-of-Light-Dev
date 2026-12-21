@@ -1019,6 +1019,7 @@ export const CURATED = [
   'tests/v31876-units-oblique-denominator-test.ts',
   'tests/v31877-citizens-oblique-denominator-test.ts',
   'tests/v31878-types-oblique-denominator-test.ts',
+  'tests/v31879-adults-oblique-denominator-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
