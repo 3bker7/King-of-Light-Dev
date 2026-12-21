@@ -33,6 +33,7 @@ import {
 import { transferGold, transferSilverExact } from './goldLedger';
 import { formatGoldAmountAr, formatSilverAr, roundToCopperStep, treasuryExactGold } from './silver';
 import {
+  contractsObjectCountAr,
   installmentsObjectCountAr,
   missedInstallmentsCountAr,
   monthsCountAr,
@@ -437,7 +438,7 @@ export function evaluateIstisnaEligibility(
     maxLeg = tierHeadroom;
     block = {
       reason: 'tier_ceiling',
-      detailAr: `سقف سدادك ${tierCap} ذهب (${Math.max(0, Math.floor(m.settledContracts))} مسددًا).`,
+      detailAr: `سقف سدادك ${tierCap} ذهب (سددت ${contractsObjectCountAr(Math.max(0, Math.floor(m.settledContracts)))}).`,
     };
   }
   // Condition 6 — collateral for large facilities.

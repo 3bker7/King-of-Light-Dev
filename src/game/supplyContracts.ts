@@ -401,7 +401,7 @@ export function deriveInterdependenceLines(state: GameState): string[] {
       ? ['تخصصه باين من التسليم:', ...specLines]
       : ['تخصصه لسه مش باين — لا عقد خلص بعد']),
     contracts.length
-      ? `سمعة عقود: خلصت ${contractsCountAr(settled.length)} من ${contractsObjectCountAr(settled.length + breached.length)}\nما كملتش ${contractsCountAr(breached.length)}، قائمة ${contractsCountAr(due.length)}`
+      ? `سمعة عقود: خلصت ${contractsObjectCountAr(settled.length)} من ${contractsObjectCountAr(settled.length + breached.length)}\nما كملتش ${contractsObjectCountAr(breached.length)}، قائمة ${contractsCountAr(due.length)}`
       : 'سمعة عقود: غير منشور — لا سجل بعد',
     // V3.829: due month / reason / delivered each own short line.
     ...due.map((c) => `ميعاده شهر ${c.dueMonth}:\n${c.reasonAr}\nسُلّم ${unitsCountAr(c.deliveredQuantity)} من ${unitsObjectCountAr(c.quantity)}`),

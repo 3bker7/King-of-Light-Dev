@@ -1,6 +1,6 @@
 {
- "version": "V3.1920",
- "digest": "f27a056b3b1cee2e00d58881fba9348455ad9ed596a7924fd4f5a899ccb92b71",
+ "version": "V3.1921",
+ "digest": "410f2ee3714ca553eeb24637bb0da806d114193537c31c8eacf661e465c3f9e9",
  "files": [
   {
    "path": "index.html",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "c6225f64229da48996f5ce0711468ef18fadb53acccf9c9085556866140408f4"
+   "sha256": "de0a14523899ff1febc7800a02dedf0c637591156cbd1af874e33a291839aae7"
   },
   {
    "path": "src/game/aging.ts",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "dfb00f5073ad57c56c16b8cda4f1c6e65837c2f7c28be7aadaab661c09e943f4"
+   "sha256": "24151fd07e03215f155fef021a486b4beab0cc0769c6803925f1392e624a2d90"
   },
   {
    "path": "src/game/citizenLook.ts",
@@ -836,7 +836,7 @@
   },
   {
    "path": "src/game/construction.ts",
-   "sha256": "cfd79777562526affd6de4557e7eb75d6cddc5a940ab64f05d9c255f537faa7f"
+   "sha256": "2306582b766e0677db4455b7eda37e63765c98b992c21f84a80c3fca8c649315"
   },
   {
    "path": "src/game/conversations.ts",
@@ -1420,7 +1420,7 @@
   },
   {
    "path": "src/game/supplyContracts.ts",
-   "sha256": "136381a7e8153c38877b1928625dadb6d6b2d5e73c565f8079f05ac3384371ef"
+   "sha256": "a93e18647cc13225fa909c840df84659025a1ca0a772b4a59449615095585c4e"
   },
   {
    "path": "src/game/systemNotices.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bf115019783c502f57f3d7cbcdf46aeec4de78fe56c1d58d1e13ea85dd499b3d"
+   "sha256": "e74c8e45f05443676ee78430f651796ff1bcbd2e1b61528d65106df9e435930a"
   },
   {
    "path": "src/game/visas.ts",

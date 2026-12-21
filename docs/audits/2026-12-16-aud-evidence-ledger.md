@@ -11544,3 +11544,28 @@ Build green boot stamp V3.1920;
 manifest 427 files digest f27a056b,
 candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1921 settled-contract bare counts:
+istisna tier-ceiling detail printed a
+bare settled count («سقف سدادك 500
+ذهب (1 مسددًا).») and settled-after-verb
+faces used the nominative dual («سددت
+2 عقدان», «خلصت 2 عقدان», «ما كملتش
+2 عقدان»). Now via
+contractsObjectCountAr in construction,
+advisor, supply contracts and citizen
+investment. Display only; no tier cap
+or frozen-economy number changed.
+Guard v31921 fail-before (7 defect
+fails + version/list) then green
+17/17 incl. 60 ticks, behavioural via
+evaluateIstisnaEligibility tier ceiling;
+v31920, v31901, honest-text,
+advisor-daily green; construction
+2 fails identical on V3.1920 base.
+One-minute simulation sound (95,594
+ticks, gold 1573, pop 16). Build green
+boot stamp V3.1921; manifest 427 files
+digest 410f2ee3, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

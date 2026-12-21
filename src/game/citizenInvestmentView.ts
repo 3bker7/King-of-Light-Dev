@@ -38,6 +38,7 @@ import { formatGoldAmountAr, formatSilverAr, roundToCopperStep } from './silver'
 import { STRINGS } from './strings';
 import {
   contractsCountAr,
+  contractsObjectCountAr,
   landsCountAr,
   landsObjectCountAr,
   monthsCountAr,
@@ -518,7 +519,7 @@ export function citizenInvestmentFinancingProjectContractView(
     'الاستصناع يلغي هامشه؛ الأصل بس',
     'القرض الحسن أصله يفضل مستحقًا',
     `اتدفع ${activePaidGold} ذهب، الباقي ${activeOutstandingGold} ذهب`,
-    `تأجيلات ${monthsCountAr(activeDeferredMonths)}، خلصت ${contractsCountAr(settledContracts)}، مشطوبة ${contractsCountAr(writtenOffContracts)}`,
+    `تأجيلات ${monthsCountAr(activeDeferredMonths)}، خلصت ${contractsObjectCountAr(settledContracts)}، مشطوبة ${contractsCountAr(writtenOffContracts)}`,
     'مش ضمان إن المشروع يتبني أو يربح',
     'الأرقام لحظة القبول، ممكن تتغير',
   ];
