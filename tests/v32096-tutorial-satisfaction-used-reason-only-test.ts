@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2098', GAME_VERSION === 'V3.2098', GAME_VERSION);
+ok('version is V3.2099', GAME_VERSION === 'V3.2099', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32096-tutorial-satisfaction-used-reason-only-test.ts'"));
@@ -66,7 +66,7 @@ ok('earlier steps still press-proof',
   counts('palace-used', 'افتح مكتب العمل') === false &&
   counts('diamond-used', 'اضغط حزمة حزمة الفراعنة') === false);
 ok('other used steps keep generic press',
-  counts('notifications-used', 'تنبيه') === true);
+  counts('notifications-used', 'تنبيه') === false);
 // Reason buttons are named and carry their id; App
 // latches only from onFix in the satisfaction panel,
 // before the gold early branch.

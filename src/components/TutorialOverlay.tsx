@@ -179,7 +179,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // V3.2098: no press finishes advisor-used
   // either — only the briefing first-step button's
   // own report in App does; advisor-opened is the
-  // door alone.
+  // door alone. V3.2099: no press finishes
+  // notifications-used either — only a real
+  // waiting-item navigate press (or the empty-state
+  // safe advisor act) in App does;
+  // notifications-opened is the door alone.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

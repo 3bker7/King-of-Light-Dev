@@ -47,7 +47,7 @@ interface DevNewsPanelProps {
   actionItems: ActionNotificationItem[];
   actionLoading: boolean;
   /** Opens the exact surface where the item is acted on. */
-  onNavigateAction: (target: ActionTarget) => void;
+  onNavigateAction: (target: ActionTarget, itemId: string) => void;
   /** System / update notices (decision 136): records from
       state.systemNotices — e.g. the level-2 materials grant notice with
       «فحص». The section renders only when the list is non-empty; the
@@ -193,9 +193,25 @@ export function DevNewsPanel({
             </p>
           )}
           {!actionLoading && actionItems.length === 0 && (
-            <p className="mt-1.5 text-xs font-bold text-[#6F5C43]">
-              لا شيء بانتظار ردّك — كل الطلبات منجزة.
-            </p>
+            <>
+              <p className="mt-1.5 text-xs font-bold text-[#6F5C43]">
+                لا شيء بانتظار ردّك — كل الطلبات منجزة.
+              </p>
+              {/* V3.2099 empty-state safe act: nothing
+                  awaits, so the ordered waiting-item
+                  press cannot exist — «روح للمستشار»
+                  opens the fax/remedy place instead,
+                  spending nothing. Named «اضغط تنبيه»
+                  so the tutorial glow rings it. */}
+              <button
+                type="button"
+                aria-label="اضغط تنبيه: روح للمستشار"
+                onClick={() => onNavigateAction('advisor', 'empty-advisor')}
+                className="mt-2 min-h-11 rounded-lg bg-[#14524A] px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1B685E]"
+              >
+                روح للمستشار
+              </button>
+            </>
           )}
           {!actionLoading && actionItems.length > 0 && (
             <div className="mt-2 space-y-1.5">
@@ -203,7 +219,8 @@ export function DevNewsPanel({
                 <button
                   key={action.id}
                   type="button"
-                  onClick={() => onNavigateAction(action.target)}
+                  aria-label={`اضغط تنبيه: ${action.titleAr}`}
+                  onClick={() => onNavigateAction(action.target, action.id)}
                   className="w-full text-start rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] px-3 py-2 hover:border-[#C9962E] transition-colors"
                 >
                   <span className="flex items-center justify-between gap-2">

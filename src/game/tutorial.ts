@@ -103,7 +103,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
     textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'مكاتب المملكة', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-used', useLabelAr: 'افتح مكتبًا من المكاتب', useTargetAr: 'افتح مكتب', practiceHintAr: 'افتح المكاتب وادخل مكتبًا.' },
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
-    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'إشعارات', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-used', useLabelAr: 'اضغط تنبيهًا وروح لعلاجه', practiceHintAr: 'افتح التنبيهات واضغط تنبيهًا.' },
+    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'إشعارات', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-used', useLabelAr: 'اضغط تنبيهًا وروح لعلاجه', useTargetAr: 'اضغط تنبيه', practiceHintAr: 'افتح التنبيهات واضغط تنبيهًا.' },
   { id: 'world-map', chapter: 3, titleAr: 'خريطة العالم',
     textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap', practiceFlag: 'worldmap-used', useLabelAr: 'اضغط مملكة على الخريطة', practiceHintAr: 'افتح الخريطة واضغط مملكة.' },
 ];
@@ -259,6 +259,15 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  step pressed; only the briefing first-step
  *  button's own report latches it in App while
  *  advisorOverlayOpen (tutorialAdvisorFirstStepCounts).
+ *  V3.2099: «التنبيهات» orders «اضغط تنبيهًا وروح
+ *  لعلاجه», so no press finishes notifications-used
+ *  either — system-notice «فحص», dev-news publish,
+ *  or any HUD button after notifications-opened no
+ *  longer finish it with no waiting item pressed;
+ *  only the waiting row's navigate press carrying a
+ *  really-listed item id (or the empty-state safe
+ *  «روح للمستشار» act) latches it in App while the
+ *  panel is open (tutorialNotificationCounts).
  *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -272,7 +281,8 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'diamond-used' || flag === 'palace-used' ||
       flag === 'satisfaction-used' ||
       flag === 'objectives-used' ||
-      flag === 'advisor-used')
+      flag === 'advisor-used' ||
+      flag === 'notifications-used')
     return false;
   return true;
 }
@@ -453,6 +463,23 @@ export function tutorialObjectivesUseCounts(
 export function tutorialAdvisorFirstStepCounts(
   source: string | null | undefined): boolean {
   return source === 'first-step';
+}
+
+/** V3.2099: notifications-used finishes only on the
+ *  navigate press of a waiting item that really
+ *  exists in the panel list — unknown, empty or
+ *  stale ids never do, and navigating spends
+ *  nothing (it only opens the cure surface). The
+ *  empty state (nothing awaiting) has one safe act
+ *  instead: «روح للمستشار» opens the advisor, the
+ *  fax/remedy place, proposing and spending
+ *  nothing. App latches it while the panel is open. */
+export const TUTORIAL_NOTIFICATIONS_EMPTY = 'empty-advisor';
+export function tutorialNotificationCounts(
+  itemId: string | null | undefined,
+  itemIds: readonly string[] | null | undefined): boolean {
+  if (itemId === TUTORIAL_NOTIFICATIONS_EMPTY) return true;
+  return !!itemId && !!itemIds && itemIds.includes(itemId);
 }
 
 /** V3.1460: a practice step whose every practice building is

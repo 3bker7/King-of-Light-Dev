@@ -23,7 +23,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2098', GAME_VERSION === 'V3.2098', GAME_VERSION);
+ok('version is V3.2099', GAME_VERSION === 'V3.2099', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -70,7 +70,7 @@ ok('earlier steps still press-proof',
   counts('objectives-used', 'بدّل فلتر مكتمل') === false &&
   counts('satisfaction-used', 'اضغط سبب الأكل') === false);
 ok('other used steps keep generic press',
-  counts('notifications-used', 'تنبيه') === true &&
+  counts('notifications-used', 'تنبيه') === false &&
   counts('worldmap-used', 'مملكة') === true);
 // First-step button named and reporting; no other
 // onExecuteAction site reports the tutorial act.

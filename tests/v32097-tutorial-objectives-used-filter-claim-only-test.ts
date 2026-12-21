@@ -21,7 +21,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2098', GAME_VERSION === 'V3.2098', GAME_VERSION);
+ok('version is V3.2099', GAME_VERSION === 'V3.2099', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -71,7 +71,7 @@ ok('earlier steps still press-proof',
   counts('satisfaction-used', 'اضغط سبب الأكل') === false &&
   counts('palace-used', 'افتح مكتب العمل') === false);
 ok('other used steps keep generic press',
-  counts('notifications-used', 'تنبيه') === true);
+  counts('notifications-used', 'تنبيه') === false);
 // Filter buttons named; real acts carry to App, which
 // latches only while the objectives panel is open.
 const panel = readFileSync('src/components/Objectives.tsx', 'utf8');

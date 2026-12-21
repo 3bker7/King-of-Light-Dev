@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -3541,7 +3541,20 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
    * to collect. The notifications panel closes first so the target
    * surface is what he sees.
    */
-  const handleNavigateAction = (target: ActionTarget) => {
+  const handleNavigateAction = (target: ActionTarget,
+    itemId: string) => {
+    // V3.2099: «اضغط تنبيهًا وروح لعلاجه» finishes
+    // only on this navigate press carrying a
+    // really-listed waiting item id (or the
+    // empty-state safe «روح للمستشار» act) while
+    // the panel is open — any other press never
+    // does, and navigating spends nothing.
+    if (notificationsOpen &&
+        tutorialNotificationCounts(itemId,
+          actionItems.map((a) => a.id)))
+      setOpenedFlags((prev) =>
+        prev.includes('notifications-used')
+          ? prev : [...prev, 'notifications-used']);
     setNotificationsOpen(false);
     if (target === 'advisor') {
       handleOpenAdvisor();
@@ -6063,7 +6076,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           }}
           actionItems={actionItems}
           actionLoading={actionLoading}
-          onNavigateAction={(target) => handleNavigateAction(target)}
+          onNavigateAction={(target, itemId) => handleNavigateAction(target, itemId)}
           systemNotices={state.systemNotices ?? []}
           level2GrantCheckResult={state.level2GrantCheckResult}
           onSystemNoticeAction={(id) => handleSystemNoticeAction(id)}

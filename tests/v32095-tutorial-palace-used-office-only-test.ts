@@ -21,7 +21,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2098', GAME_VERSION === 'V3.2098', GAME_VERSION);
+ok('version is V3.2099', GAME_VERSION === 'V3.2099', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32095-tutorial-palace-used-office-only-test.ts'"));
@@ -67,7 +67,7 @@ ok('earlier steps still press-proof',
   counts('diamond-used', 'اضغط حزمة حزمة الفراعنة') === false &&
   counts('provinces-used', 'اضغط ولاية ولاية القصر') === false);
 ok('other used steps keep generic press',
-  counts('notifications-used', 'تنبيه') === true);
+  counts('notifications-used', 'تنبيه') === false);
 // Office chips are named; App latches palace-used only
 // from real office entry, palace-opened stays separate.
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
