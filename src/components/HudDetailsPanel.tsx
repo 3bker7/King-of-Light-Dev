@@ -311,13 +311,14 @@ function PopulationBody({
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
+            aria-pressed={filter === f.id}
             className={`min-h-11 px-3 rounded-xl font-black text-sm ${
               filter === f.id
-                ? 'bg-[#14524A] text-white'
-                : 'bg-[#EFE2C2] text-[#4F3F2B]'
+                ? 'bg-[#14524A] text-white border border-[#14524A]'
+                : 'bg-[#EFE2C2] text-[#4F3F2B] border border-[#DFC996]'
             }`}
           >
-            {f.labelAr}
+            {filter === f.id ? '✓ ' : ''}{f.labelAr}
           </button>
         ))}
       </div>
