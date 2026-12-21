@@ -10,7 +10,7 @@
  * from the world layer). Nothing is claimed twice per period.
  */
 import { formatCoinsAr } from './kingsCoin';
-import { formatSilverAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { actionsCountAr, citizensCountAr, coinsCountAr, daysCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, minutesObjectCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
@@ -571,9 +571,9 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
       : []),
     'الماس رصيد منحة مسجّل.',
     'مش عملة قابلة للصرف دلوقتي.',
-    // V3.1643: invest progress/thresholds name gold like the
-    // goal cards («استثمر 500 ذهب في شعبك»), never bare numbers.
-    `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب.`,
+    // V3.1851: invest progress names gold on both sides
+    // («2 ذهب من 500 ذهب»), never a bare ratio.
+    `استثمر في شعبك: ${formatGoldAmountAr(Math.floor(s.investedGoldTotal))} من ${formatGoldAmountAr(500)}.`,
     'استثمار 500 ذهب يجهّز عملتين، و2000 ذهب يجهّز ماسة.',
     `تحالف أكثر من 3: ${diamondsCountAr(3)} عند تأكيده.`,
     s.allianceClaimed ? 'التحالف: تم.' : 'لا يُحسب من السفارات الثنائية بعد.',
@@ -646,7 +646,7 @@ export function monthlyRewardsView(
     `جائزتها ${registeredDiamondsCountAr(3)}.`,
     'تقدم الشهر الحالي بالأسماء يكمل.',
     'من الشهر الجديد العدّ بالحسابات.',
-    `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب.`,
+    `استثمر في شعبك: ${formatGoldAmountAr(Math.floor(s.investedGoldTotal))} من ${formatGoldAmountAr(500)}.`,
     'استثمار 500 ذهب عملتان، و2000 ذهب ماسة عند الاستلام.',
     'مجموع تراكمي من مشروعات وافقت عليها.',
     'مش بيتصفّر كل شهر.',

@@ -10502,3 +10502,14 @@ One-minute simulation sound (99,709 ticks, gold 1566, pop
 16). Build green boot stamp V3.1850; manifest 427 files
 digest 675dae5a, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1851 invest-goal gold count: invest progress printed
+invested/target gold as a bare ratio («استثمر في شعبك:
+2/500 ذهب.») in openGoalLines and monthlyRewardsView; now
+both sides name gold via formatGoldAmountAr («2 ذهب من
+500 ذهب», zero «0 فضة»). Guard v31851 fail-before (10 defect
+fails + version/list) then 17/17 green incl. 60 ticks;
+v31850, v31840, honest-text, advisor-daily green (13/13
+files). One-minute simulation sound (92,670 ticks, gold
+1573, pop 16). Build green boot stamp V3.1851; manifest
+427 files digest 5b170035, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
