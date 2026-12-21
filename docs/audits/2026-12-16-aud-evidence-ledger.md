@@ -10141,3 +10141,14 @@ on V3.1817 base). One-minute simulation sound (92,529
 ticks, gold 1573, pop 16). Build green boot stamp
 V3.1818; manifest 427 files digest 3c13f124, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1819 topbar-stars counted noun: TopBar kingdom-stars
+button printed a bare star count in aria-label/title
+(«نجوم المملكة 2.5») while the stars panel names the
+counted noun. Now via starsOrFractionCountAr («2 نجمتان»,
+«2.5 نجمة», «5 نجوم»). Guard v31819 fail-before (4 defect
+fails + version/list) then green incl. 60 ticks; v31819,
+v31818, v31791, honest-text, advisor-daily green (13/13
+files). One-minute simulation sound (98,105 ticks, gold
+1570, pop 16). Build green boot stamp V3.1819; manifest
+427 files digest 5df0a592, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

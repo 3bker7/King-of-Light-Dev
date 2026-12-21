@@ -23,7 +23,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { countUnreadDailyBriefings, countUnreadFaxes } from '../game/advisor';
-import { alertsCountAr, noticesCountAr } from '../game/countNounAr';
+import { alertsCountAr, noticesCountAr, starsOrFractionCountAr } from '../game/countNounAr';
 import { fpsBandLabel, useFpsSampler, type FpsDisplay } from './perf';
 import {
   CLOCK_CONSTANTS,
@@ -519,9 +519,9 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('stars')}
-          aria-label={`نجوم المملكة ${stars} — اضغط لحسابها، والسمعة لوحدها`}
+          aria-label={`نجوم المملكة ${starsOrFractionCountAr(stars)} — اضغط لحسابها، والسمعة لوحدها`}
           className={`${chipCls} bg-[#0E3A34]/65`}
-          title={`نجوم المملكة: ${stars} — تقييم معروض بس (السمعة ${roundedRep} من 100)`}
+          title={`نجوم المملكة: ${starsOrFractionCountAr(stars)} — تقييم معروض بس (السمعة ${roundedRep} من 100)`}
         >
           <Star className="2xl:hidden w-4 h-4 text-[#E6B64B] fill-[#E6B64B]" />
           <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">نجوم</span>
