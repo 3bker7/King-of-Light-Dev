@@ -12218,3 +12218,28 @@ manifest 427 files digest
 efd4a65e, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1946 mosque capacity worshippers:
+mosque total capacity printed
+a fixed «مصليًا» for every
+total; a degraded-only kingdom
+read «السعة كلها دلوقتي
+0 مصليًا», while counted lines
+beside it follow countedNounAr.
+Capacity now names worshippers
+via worshippersCountAr («0 مصلي»,
+«24 مصليًا» kept, «120 مصليًا»).
+Display only; no capacity or
+frozen-economy number changed.
+Guard v31946 failed before
+(5 defect fails) then green
+11/11 incl. 60 ticks; v31945,
+v31671, honest-text, advisor-daily
+green (13/13 files).
+One-minute simulation sound
+(94,487 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1946;
+manifest 427 files digest
+1613c22c, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

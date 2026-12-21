@@ -21,6 +21,7 @@ import {
   minutesCountAr,
   mosquesCountAr,
   pointsObjectCountAr,
+  worshippersCountAr,
   sinceMinutesCountAr,
 } from './countNounAr';
 
@@ -184,8 +185,10 @@ export function mosquePrayerSatisfactionExistenceView(
     'مش في مخيم الوصول.',
     'مرحلته شغل أو مساء.',
     'الأحرص أولًا، وبعده الأقرب لبيته.',
-    `السعة ${MOSQUE_CAPACITY_PER_BUILDING} مصليًا لكل مسجد قائم.`,
-    `السعة كلها دلوقتي ${capacity} مصليًا.`,
+    // V3.1946: capacity names worshippers in the counted form;
+    // a fixed «مصليًا» misread zero and 100+ totals.
+    `السعة ${worshippersCountAr(MOSQUE_CAPACITY_PER_BUILDING)} لكل مسجد قائم.`,
+    `السعة كلها دلوقتي ${worshippersCountAr(capacity)}.`,
     ...(session
       ? [
           `الصلاة الجارية: ${session.nameAr}.`,

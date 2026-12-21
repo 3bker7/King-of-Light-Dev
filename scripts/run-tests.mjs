@@ -1086,6 +1086,7 @@ export const CURATED = [
   'tests/v31943-away-health-counted-noun-test.ts',
   'tests/v31944-entry-provinces-counted-noun-test.ts',
   'tests/v31945-decision-unknown-action-test.ts',
+  'tests/v31946-mosque-capacity-worshippers-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

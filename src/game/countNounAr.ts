@@ -1325,6 +1325,15 @@ export const MOSQUE_COUNT_FORMS_AR: CountNounFormsAr = {
 export const mosquesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, MOSQUE_COUNT_FORMS_AR)}`;
 
+export const WORSHIPPER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مصلي', two: 'مصليان', few: 'مصلين', many: 'مصليًا',
+};
+
+/** «24 مصليًا» / «0 مصلي» — worshipper capacity count
+ *  (V3.1946; a fixed «مصليًا» misread zero and 100+ totals). */
+export const worshippersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WORSHIPPER_COUNT_FORMS_AR)}`;
+
 export const DIAMOND_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'ماسة', two: 'ماستان', few: 'ماسات', many: 'ماسةً',
 };
