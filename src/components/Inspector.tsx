@@ -2710,26 +2710,28 @@ export function Inspector({
         <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EFE2C2] border border-[#E3D3AC]">
           <button
             type="button"
+            aria-pressed={activeTab === 'info'}
             onClick={() => onChangeTab('info')}
-            className={`min-h-11 py-1 text-xs font-extrabold rounded-lg transition-colors ${
+            className={`min-h-11 py-1 text-xs font-extrabold rounded-lg transition-colors border ${
               activeTab === 'info'
-                ? 'bg-[#14524A] text-white'
-                : 'text-[#4F3F2B] hover:text-[#2B2118]'
+                ? 'bg-[#14524A] text-white border border-[#14524A]'
+                : 'text-[#4F3F2B] hover:text-[#2B2118] border border-[#DFC996]'
             }`}
           >
-            {STRINGS.inspector.tabInfo}
+            {activeTab === 'info' ? '✓ ' : ''}{STRINGS.inspector.tabInfo}
           </button>
           <button
             type="button"
+            aria-pressed={activeTab === 'bourse'}
             onClick={() => onChangeTab('bourse')}
-            className={`min-h-11 py-1 text-xs font-extrabold rounded-lg transition-colors flex items-center justify-center gap-1 ${
+            className={`min-h-11 py-1 text-xs font-extrabold rounded-lg transition-colors flex items-center justify-center gap-1 border ${
               activeTab === 'bourse'
-                ? 'bg-[#14524A] text-white'
-                : 'text-[#4F3F2B] hover:text-[#2B2118]'
+                ? 'bg-[#14524A] text-white border border-[#14524A]'
+                : 'text-[#4F3F2B] hover:text-[#2B2118] border border-[#DFC996]'
             }`}
           >
             <Store className="min-h-11 w-3.5 h-3.5" />
-            <span>{STRINGS.inspector.tabBourse}</span>
+            <span>{activeTab === 'bourse' ? '✓ ' : ''}{STRINGS.inspector.tabBourse}</span>
           </button>
         </div>
       )}

@@ -1,4 +1,4 @@
-// V3.2120 — advisor tabs:
+// V3.2121 — advisor tabs:
 // min-h-11 present, but selected state was
 // colour only with no aria-pressed anywhere
 // in the file, no check mark, and no border
@@ -21,7 +21,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2120', GAME_VERSION === 'V3.2120', GAME_VERSION);
+ok('version is V3.2121', GAME_VERSION === 'V3.2121', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
