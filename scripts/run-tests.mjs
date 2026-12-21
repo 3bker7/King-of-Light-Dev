@@ -1083,6 +1083,7 @@ export const CURATED = [
   'tests/v31940-transport-damage-units-test.ts',
   'tests/v31941-insolvency-cause-days-counted-noun-test.ts',
   'tests/v31942-investment-partners-counted-noun-test.ts',
+  'tests/v31943-away-health-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

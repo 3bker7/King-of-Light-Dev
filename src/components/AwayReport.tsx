@@ -7,6 +7,7 @@ import {
 } from '../game/mortality';
 import { awaySummaryView } from '../game/absenceView';
 import {
+  citizensCountAr,
   dealsCountAr,
   deceasedCountAr,
   estatesCountAr,
@@ -19,7 +20,6 @@ import {
   otherEventsCountAr,
   patientsCountAr,
   plainNewbornsCountAr,
-  recoveredVerbAr,
 } from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import type { AwayReportData } from '../game/types';
@@ -227,12 +227,14 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 <span className="tabular-nums-latin">
                   <span className="block">الصحة أثناء غيابك:</span>
                   <span className="block">{newInjuriesCountAr(report.health.newCases)}</span>
-                  <span className="block">{report.health.recovered} {recoveredVerbAr(report.health.recovered)}</span>
+                  {/* V3.1943: recovered/death counts name who they
+                      count, like the treated/sick sibling lines. */}
+                  <span className="block">تعافى {patientsCountAr(report.health.recovered)}</span>
                   {report.health.treated > 0 && (
                     <span className="block">عالجت العيادات {patientsCountAr(report.health.treated)}</span>
                   )}
                   {report.health.deaths > 0 && (
-                    <span className="block">توفي {report.health.deaths} بمرض</span>
+                    <span className="block">توفي {citizensCountAr(report.health.deaths)} بمرض</span>
                   )}
                   {report.health.sickNow > 0 && (
                     <span className="block">ما زال {patientsCountAr(report.health.sickNow)} الآن</span>

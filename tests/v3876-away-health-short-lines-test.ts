@@ -29,9 +29,9 @@ check(!panel.includes('إصابة جديدة ·'), 'new cases no longer glued on
 for (const frag of [
   '<span className="block">الصحة أثناء غيابك:</span>',
   '<span className="block">{newInjuriesCountAr(report.health.newCases)}</span>',
-  '<span className="block">{report.health.recovered} {recoveredVerbAr(report.health.recovered)}</span>',
+  '<span className="block">تعافى {patientsCountAr(report.health.recovered)}</span>',
   '<span className="block">عالجت العيادات {patientsCountAr(report.health.treated)}</span>',
-  '<span className="block">توفي {report.health.deaths} بمرض</span>',
+  '<span className="block">توفي {citizensCountAr(report.health.deaths)} بمرض</span>',
   '<span className="block">ما زال {patientsCountAr(report.health.sickNow)} الآن</span>',
 ]) check(panel.includes(frag), `own block line: ${frag.slice(0, 48)}`);
 

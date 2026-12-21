@@ -12135,3 +12135,30 @@ manifest 427 files digest
 0be1fd0c, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1943 away-health counts:
+the away-report health block
+printed recovered and
+disease-death counts bare
+(«2 تعافيا», «توفي 2 بمرض»),
+while sibling treated/sick
+lines name their patients.
+Both now name who they count
+(«تعافى 2 مريضان»,
+«توفي 2 مواطنان بمرض»).
+Display only; no health,
+death, or frozen-economy
+number changed.
+Guard v31943 failed before
+(5 defect fails) then green
+incl. 60 ticks; v31942,
+v3876, honest-text,
+advisor-daily green
+(13/13 files).
+One-minute simulation sound
+(95,163 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1943;
+manifest 427 files digest
+8e92cf0c, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
