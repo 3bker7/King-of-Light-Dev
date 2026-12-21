@@ -10356,3 +10356,15 @@ simulation sound (95,939 ticks, gold 1574, pop 16).
 Build green boot stamp V3.1837; manifest 427 files
 digest 7372a291, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1838 warehouse shipment count nouns: warehouse/shop
+shipment line printed the waiting count bare with fixed
+adjectives («منهم 2 مستنية حمّال», «2 شحنتان جاية»); now
+via new incoming/outgoing/waitingShipmentsCountAr
+(«2 شحنتان جايتان», «طالعتان», «مستنيتان», «11 شحنة
+مستنية»). Guard v31838 fail-before (10 defect fails +
+version/list) then 47/47 green incl. 60 ticks; v31837,
+honest-text, advisor-daily, v31780 green (5/5 files).
+One-minute simulation sound (97,795 ticks, gold 1569,
+pop 16). Build green boot stamp V3.1838; manifest 427
+files digest c692eb47, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

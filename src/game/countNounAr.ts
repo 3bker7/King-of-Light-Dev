@@ -765,6 +765,33 @@ export const SHIPMENT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const shipmentsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, SHIPMENT_COUNT_FORMS_AR)}`;
 
+export const INCOMING_SHIPMENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شحنة جاية', two: 'شحنتان جايتان',
+  few: 'شحنات جاية', many: 'شحنة جاية',
+};
+
+/** «2 شحنتان جايتان» / «11 شحنة جاية» — incoming shipments. */
+export const incomingShipmentsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, INCOMING_SHIPMENT_COUNT_FORMS_AR)}`;
+
+export const OUTGOING_SHIPMENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شحنة طالعة', two: 'شحنتان طالعتان',
+  few: 'شحنات طالعة', many: 'شحنة طالعة',
+};
+
+/** «2 شحنتان طالعتان» / «11 شحنة طالعة» — outgoing shipments. */
+export const outgoingShipmentsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OUTGOING_SHIPMENT_COUNT_FORMS_AR)}`;
+
+export const WAITING_SHIPMENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شحنة مستنية', two: 'شحنتان مستنيتان',
+  few: 'شحنات مستنية', many: 'شحنة مستنية',
+};
+
+/** «2 شحنتان مستنيتان» / «11 شحنة مستنية» — waiting shipments. */
+export const waitingShipmentsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WAITING_SHIPMENT_COUNT_FORMS_AR)}`;
+
 export const LIVING_CITIZEN_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'مواطن حي', two: 'مواطنان حيان',
   few: 'مواطنين أحياء', many: 'مواطنًا حيًا',

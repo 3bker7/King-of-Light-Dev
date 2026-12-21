@@ -978,6 +978,7 @@ export const CURATED = [
   'tests/v31835-wholesale-order-amount-count-nouns-test.ts',
   'tests/v31836-closure-sale-amount-count-nouns-test.ts',
   'tests/v31837-monthly-login-days-count-nouns-test.ts',
+  'tests/v31838-warehouse-shipment-count-nouns-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
