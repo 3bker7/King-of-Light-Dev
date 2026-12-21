@@ -258,6 +258,39 @@ export function pickGlowTarget<T extends {
       (c.y + c.h > 0 && c.y < c.vh))) ?? null;
 }
 
+/** V3.2067 owner defect: no ring must not mean no guidance.
+ *  When the explained place is off screen, name its direction
+ *  and the exact swipe; when it is not shown at all (closed
+ *  menu), declare that honestly instead of pointing at air. */
+export function tutorialOffscreenHint<T extends {
+  label: string; w: number; h: number; insideTutorial: boolean;
+  x?: number; y?: number; vw?: number; vh?: number;
+}>(candidates: T[], targetAr: string):
+  { dir: 'above' | 'below' | 'left' | 'right' | 'hidden';
+    textAr: string } | null {
+  if (!targetAr) return null;
+  if (pickGlowTarget(candidates, targetAr)) return null;
+  const real = candidates.filter((c) => c.label.includes(targetAr) &&
+    c.w > 0 && c.h > 0 && !c.insideTutorial &&
+    c.x !== undefined && c.y !== undefined &&
+    c.vw !== undefined && c.vh !== undefined);
+  if (!real.length)
+    return { dir: 'hidden',
+      textAr: 'المكان لسه مش ظاهر، افتح قائمته الأول.' };
+  const dist = (c: T) => Math.max(0, -(c.x! + c.w), c.x! - c.vw!) +
+    Math.max(0, -(c.y! + c.h), c.y! - c.vh!);
+  const c = real.reduce((a, b) => dist(b) < dist(a) ? b : a);
+  const dx = c.x! + c.w / 2 - c.vw! / 2;
+  const dy = c.y! + c.h / 2 - c.vh! / 2;
+  if (Math.abs(dy) >= Math.abs(dx))
+    return dy > 0
+      ? { dir: 'below', textAr: 'المكان تحت: اسحب الشاشة لفوق.' }
+      : { dir: 'above', textAr: 'المكان فوق: اسحب الشاشة لتحت.' };
+  return dx > 0
+    ? { dir: 'right', textAr: 'المكان يمين: اسحب الشاشة لشمال.' }
+    : { dir: 'left', textAr: 'المكان شمال: اسحب الشاشة ليمين.' };
+}
+
 export interface TutorialProgress {
   /** Next main-sequence index; >= main length means finished. */
   index: number;

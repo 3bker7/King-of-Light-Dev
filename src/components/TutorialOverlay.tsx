@@ -12,7 +12,7 @@ import {
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
-  currentTutorialBeat, tutorialIdleHint,
+  currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -86,6 +86,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const [confirmSkipAll, setConfirmSkipAll] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  // V3.2067: offscreen/hidden target still gets direction.
+  const [offHint, setOffHint] = useState<{ dir: string; textAr: string } | null>(null);
   // V3.2063: card placement measured against open menus.
   const [place, setPlace] = useState<{ x: number; y: number } | null>(null);
   const [reaction, setReaction] = useState<'idle'|'waiting'|'premature'|'done'>('idle');
@@ -180,6 +182,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
         y: hit.rect.top - 6, w: hit.rect.width + 12,
         h: hit.rect.height + 12 }, window.innerWidth, window.innerHeight) : null;
       setRing(ringRect);
+      setOffHint(ringRect ? null
+        : tutorialOffscreenHint(candidates, beatTargetAr));
       // V3.2063: dodge every open menu/bar/panel and the target.
       const obstacleEls = document.querySelectorAll(
         '[data-ui="bottom-homes"],[data-ui="build-sheet"],' +
@@ -350,6 +354,17 @@ export function TutorialOverlay({ active, onClaim, onClose,
             : <span className="tutorial-arrow absolute -top-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>}
         </div>
       )}
+      {!ring && offHint && offHint.dir !== 'hidden' && (
+        <div aria-hidden data-dir={offHint.dir}
+          className="tutorial-offscreen tutorial-arrow fixed z-[96] text-3xl font-black text-[#C9962E] drop-shadow"
+          style={offHint.dir === 'below' ? { bottom: 6, left: '50%' }
+            : offHint.dir === 'above' ? { top: 6, left: '50%' }
+            : offHint.dir === 'right' ? { right: 6, top: '50%' }
+            : { left: 6, top: '50%' }}>
+          {offHint.dir === 'below' ? '▼' : offHint.dir === 'above' ? '▲'
+            : offHint.dir === 'right' ? '▶' : '◀'}
+        </div>
+      )}
       {/* V3.1419 phone: while waiting for real practice the card
           shrinks to a slim hint bar (tutorial-compact) so it stops
           covering the phone build sheet / place modal the player
@@ -388,10 +403,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
           <p aria-live="polite" className="mt-1 text-xs font-black text-[#8A6D2F]">
             {celebrating ? tutorialReactionAr('done') : tutorialReactionAr(reaction)}
           </p>
-          {idleHint && !celebrating && (
-            <p aria-live="polite" data-idle-level={idleHint.level}
-              className="tutorial-idle-hint mt-1 rounded-xl bg-[#14524A] px-2 py-1 text-xs font-black text-white">
-              {idleHint.textAr}
+          {(offHint || idleHint) && !celebrating && (
+            <p aria-live="polite" data-idle-level={idleHint?.level}
+              className="tutorial-idle-hint tutorial-offscreen mt-1 rounded-xl bg-[#14524A] px-2 py-1 text-xs font-black text-white">
+              {offHint ? offHint.textAr : idleHint!.textAr}
             </p>
           )}
           {!jitStepId && !replay && (
