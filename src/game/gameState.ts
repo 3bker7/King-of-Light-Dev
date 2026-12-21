@@ -5919,9 +5919,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // trade. Name the resource; kind below never dedupes.
       const partialResName = nameOrFallbackAr(STRINGS.resources[action.resource], 'resource');
       const partialNotice = result.palaceLimited
-        ? `باع ${result.tradedQty} من ${result.requestedQty} ${partialResName} — صندوق قصر الشعب\nلا يملك أكثر من ذلك`
+        ? `باع ${unitsObjectCountAr(result.tradedQty)} من ${unitsObjectCountAr(result.requestedQty)} ${partialResName} — صندوق قصر الشعب\nلا يملك أكثر من ذلك`
         : result.storageLimited
-          ? `اشترى ${result.tradedQty} من ${result.requestedQty} ${partialResName} — مكان تخزين السلعة\nفي المخزن المركزي لا يكفي أكثر من ذلك`
+          ? `اشترى ${unitsObjectCountAr(result.tradedQty)} من ${unitsObjectCountAr(result.requestedQty)} ${partialResName} — مكان تخزين السلعة\nفي المخزن المركزي لا يكفي أكثر من ذلك`
           : null;
 
       if (result.tradedQty <= 0) {

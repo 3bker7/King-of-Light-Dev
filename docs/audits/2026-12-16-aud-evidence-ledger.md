@@ -10602,3 +10602,14 @@ One-minute simulation sound (90,462 ticks, gold 1333, pop 17).
 Build green boot stamp V3.1859; manifest 427 files digest
 85544387, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1860 partial-trade units count: partial-fill trade notice
+printed traded/requested quantities bare («باع 1 من 11 القمح»,
+«اشترى 2 من 11 القمح») while sibling trade faces name the unit;
+now unitsObjectCountAr names both sides («باع 1 وحدة من 11 وحدة
+القمح», «2 وحدتين»). Guard v31860 fail-before (5 defect fails +
+version/list, behavioural palace-limited sell) then green incl.
+60 ticks; v31859, honest-text, advisor-daily green (12/13 files);
+v3376 one fail identical on V3.1859 base. One-minute simulation
+sound (94,848 ticks, gold 1329, pop 17). Build green boot stamp
+V3.1860; manifest 427 files digest 04597f78, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
