@@ -1070,6 +1070,7 @@ export const CURATED = [
   'tests/v31927-share-ledger-asset-name-test.ts',
   'tests/v31928-verb-amount-dual-test.ts',
   'tests/v31929-ambition-owned-projects-count-test.ts',
+  'tests/v31930-referral-citizens-invited-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

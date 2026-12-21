@@ -11771,3 +11771,34 @@ boot stamp V3.1929; manifest 427 files
 digest 3476b91e, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1930 referral citizens/invited
+count:
+The referral settings view
+printed the citizen count bare
+(«مواطنوك 2 — مثالك الآن 6
+ذهب») and the invited count
+bare («عدد اللي دعوتهم وسجلوا
+دخولهم: 2»), while sibling
+reward lines name their counted
+nouns via diamondsCountAr. Now
+both counts go through
+citizensCountAr / playersCountAr
+from the countedNounAr family
+(V3.1689). Display only; no
+referral reward, cap or economy
+number changed.
+Guard v31930 fail-before (9 defect
+fails + version/list, behavioral)
+then green 37/37 incl. 60 ticks;
+v31929, v31773, v31800,
+honest-text, advisor-daily green
+(14/14 files); v3364 pin updated,
+its 2 fails identical on V3.1929
+base, not this slice.
+One-minute simulation sound (94,506
+ticks, gold 1574, pop 16). Build green
+boot stamp V3.1930; manifest 427 files
+digest f0ace5f7, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

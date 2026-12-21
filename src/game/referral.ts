@@ -25,8 +25,8 @@ import {
   type OpenGoalsState,
 } from './openGoals';
 import {
-  diamondsCountAr, oldFriendPrizesCountAr,
-  readyReferralPrizesCountAr,
+  citizensCountAr, diamondsCountAr, oldFriendPrizesCountAr,
+  playersCountAr, readyReferralPrizesCountAr,
 } from './countNounAr';
 
 /** Flip ONLY after Ahmed publishes the candidate rules. */
@@ -124,7 +124,8 @@ export function referralView(input: {
       : 'عند الفتح تتسجل الدعوة وتكسبان معًا.',
     'بلا تسجيل دخول: لا تسجيل ولا جائزة.',
     `الداعي: ${diamondsCountAr(REFERRAL_INVITER_REWARD.diamonds)} + 3 ذهب/مواطن.`,
-    `مواطنوك ${citizens} — مثالك الآن ${inviterGold} ذهب.`,
+    // V3.1930: name the counted noun («مواطنوك: 2 مواطنان»).
+    `مواطنوك: ${citizensCountAr(citizens)} — مثالك الآن ${inviterGold} ذهب.`,
     'العدد يُحسب لحظة الضغط.',
     `المدعو: ${diamondsCountAr(REFERRAL_INVITEE_REWARD.diamonds)} + سكن الفراعنة دائمًا.`,
     'السكن خمسة مباني وأرضية بس.',
@@ -152,7 +153,7 @@ export function referralView(input: {
   } else {
     linesAr.push(input.invitedCount === null || input.invitedCount === undefined
       ? 'عدد اللي دعوتهم: مش معروف دلوقتي لإن القراءة ما اتأكدتش.'
-      : `عدد اللي دعوتهم وسجلوا دخولهم: ${Math.max(0, Math.floor(input.invitedCount))}.`);
+      : `اللي دعوتهم وسجلوا: ${playersCountAr(Math.max(0, Math.floor(input.invitedCount)))}.`);
     const ready = input.readyGrants ?? [];
     linesAr.push(ready.length
       ? `عندك ${readyReferralPrizesCountAr(ready.length)} — اضغط «استلم الجائزة».`

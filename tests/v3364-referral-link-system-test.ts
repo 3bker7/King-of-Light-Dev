@@ -79,7 +79,7 @@ const open = referralView({
   goals: { ...createOpenGoalsState(), ready: ['invite-code', 'invite-friend:f1'] },
 });
 ok(open.link === 'https://x.dev/?ref=uid-1'
-  && open.linesAr.some((l) => l.includes('عدد اللي دعوتهم وسجلوا دخولهم: 4'))
+  && open.linesAr.some((l) => l.includes('اللي دعوتهم وسجلوا: 4 لاعبين'))
   && open.linesAr.some((l) => l.includes('1 جائزة إحالة جاهزة'))
   && open.linesAr.some((l) => l.includes('لا تُصادر')),
   'open gate: link, invited count, ready, old ready not confiscated');
