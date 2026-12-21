@@ -11383,3 +11383,26 @@ pop 16). Build green boot stamp V3.1913;
 manifest 427 files digest f3b80264,
 candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1914 satisfaction migration counts: the
+migration lines printed bare counts
+(«بينقص السكان 2 في اليوم», «سعة البيوت 20
+والسكان 8», «أماكن الشغل 10 والشغالين
+فعلًا 5») with no counted noun; sibling
+faces name citizens/seats/workers. Now
+«بينقص السكان 2 مواطنين في اليوم», floor
+«تحت 5 مواطنين», growth «بيزيدوا
+2 مواطنين», capacity/population citizens,
+seats seatsCountAr, workers workersCountAr.
+Display only; no migration or frozen-economy
+number changed. Guard v31914 fail-before
+(14 defect fails + version/list) then green
+23/23 incl. 60 ticks, behavioural via
+satisfactionMigrationView; v31913, v31651
+(pin updated), v31774, v31008, v31313,
+v3237, honest-text (36/36), advisor-daily
+(83/83) green. One-minute simulation sound
+(98,305 ticks, gold 1569, pop 16). Build
+green boot stamp V3.1914; manifest 427
+files digest b4c174f2, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

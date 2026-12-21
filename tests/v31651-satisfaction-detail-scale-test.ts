@@ -47,7 +47,7 @@ ok('mood and comfort name points',
 ok('arrears max names points',
   text.includes('أقصى 30 نقطة'), text);
 ok('shrink threshold names scale',
-  text.includes('أقل من 35 من 100 بينقص السكان'), text);
+  text.includes('أقل من 35 من 100') && text.includes('بينقص السكان 2 مواطنين'), text);
 ok('growth threshold names scale',
   text.includes('اليوم 60 من 100 أو أكتر'), text);
 ok('loyalty thresholds name scale',
