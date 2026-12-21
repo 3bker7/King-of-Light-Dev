@@ -57,8 +57,12 @@ check('no ungated raw fps in folded pill',
   !topBar.includes("{typeof fps === 'number' ? fps : fps === 'suspended' ? 'معلّق' : '—'}"));
 check('no ungated raw fps in quality card',
   !topBar.includes("typeof fps === 'number' ? `سرعة ${fps}` : fps === 'suspended'"));
+// V3.2171: the pill moved to FpsChip in src/components/perf.tsx
+// (TopBar passes developerMode={isDeveloper}); same law there.
+const perf = src('src/components/perf.tsx');
 check('pill: raw only for developer, band for player',
-  topBar.includes("isDeveloper && typeof fps === 'number' ? fps : fpsBandLabel(fps)"));
+  perf.includes("developerMode && typeof fps === 'number' ? fps : fpsBandLabel(fps)") &&
+  topBar.includes('developerMode={isDeveloper}'));
 check('quality card: raw only for developer, band for player',
   topBar.includes("isDeveloper && typeof fps === 'number'") &&
   topBar.includes('`سلاسة اللعب: ${fpsBandLabel(fps)}`'));

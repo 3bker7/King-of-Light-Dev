@@ -2850,7 +2850,7 @@ export function computeAdvisorBriefing(
       severity: 'positive',
       textAr:
         input.satisfaction >= 90
-          ? `رضا الشعب في قمته (${input.satisfaction} من 100) — مملكتك تجذب القادمين الجدد`
+          ? `رضا الشعب في قمته (${input.satisfaction} من 100)، يجذب قادمين جدد`
           : `الشعب راضٍ (${input.satisfaction} من 100) — ظروف مثالية للنمو والتوسع`,
       action: { type: 'none' },
     });
