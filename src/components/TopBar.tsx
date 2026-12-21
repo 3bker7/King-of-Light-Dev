@@ -676,6 +676,7 @@ export function TopBar({
           data-ui="menu-pill"
           onClick={() => setSideMenuOpen((prev) => !prev)}
           aria-expanded={sideMenuOpen}
+          aria-controls="side-menu"
           aria-label={
             sideMenuOpen
               ? 'إخفاء القائمة'
@@ -731,7 +732,7 @@ export function TopBar({
           )}
         </button>
         </div>
-      <div data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[62dvh] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
+      <div id="side-menu" data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[62dvh] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button
