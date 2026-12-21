@@ -12,7 +12,11 @@ const advisor = read('../src/components/AdvisorOverlay.tsx');
 ok('advisor help button 44px', !advisor.includes('w-6 h-6 rounded-full') && advisor.includes('w-11 h-11 rounded-full'));
 
 const dock = read('../src/components/BuildDock.tsx');
-ok('build dock close 40px', !dock.includes('w-7 h-7 rounded-lg') && (dock.match(/w-10 h-10 rounded-lg/g) ?? []).length >= 2);
+// V3.2167: expectation corrected 40px -> 44px. Both category
+// close buttons (desktop aside + mobile sheet) later grew to
+// min-h-11 w-11 h-11 in touch-target slices, so the old
+// 40px-class expectation was stale, not a player defect.
+ok('build dock close 44px', !dock.includes('w-7 h-7 rounded-lg') && (dock.match(/min-h-11 w-11 h-11 rounded-lg/g) ?? []).length >= 2);
 
 const designs = read('../src/components/DesignsStoreOverlay.tsx');
 ok('designs preview/activate 44px', !designs.includes('px-2 py-1 rounded-lg') && (designs.match(/min-h-11 px-3 py-1 rounded-lg/g) ?? []).length >= 3);
