@@ -12600,3 +12600,32 @@ V3.1959; manifest 427 files
 digest 30d920fd, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1960 Lore shops counted
+noun: the chapter-3 lore page
+printed both shop counters
+bare («محلات مملكتك 2، منها
+خاصة 1») on a line already
+over the 12-word face law,
+while sibling shop faces name
+the counted noun through
+shopsCountAr. Both counters
+now name it and the page
+splits under 12 words a line.
+Display only; no shop, story
+or frozen-economy number
+changed. Guard v31960 failed
+before (10 defect fails +
+version + list) then green
+14/14 incl. 60 ticks; v31959,
+honest-text, advisor-daily
+green (12/12 files); v3885
+one stale-pin fail identical
+on the V3.1959 base.
+One-minute simulation sound
+(96,300 ticks, gold 1282,
+pop 13). Build green boot stamp
+V3.1960; manifest 427 files
+digest 33cf682f, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

@@ -11,7 +11,7 @@
 // no candidate or no voter reads «غير منشور», never a fake winner.
 import { ageYears } from './citizens';
 import {
-  adultsCountAr, adultsObjectCountAr, noblesCountAr, votersCountAr, votesCountAr, votesObjectCountAr,
+  adultsCountAr, adultsObjectCountAr, noblesCountAr, shopsCountAr, votersCountAr, votesCountAr, votesObjectCountAr,
 } from './countNounAr';
 import { playerLevelFromState } from './personalGoals';
 import { workingCitizenIds } from './workerCounts';
@@ -179,7 +179,7 @@ export function deriveLoreChapters(state: GameState): LoreChapter[] {
    {level:3,titleAr:'الفصل 3: إشاعات واحتكار (المستوى 3)',pages:[
     page(`النبلاء نشروا إشاعات أن أسعار الموارد سترتفع. المسجل في سوقك: ${rumor}`,'إشاعة السوق'),
     page('خاف الناس فاشتروا كل المنتجات بكل ثروتهم، فوقعوا في الفخ.','شراء الخوف'),
-    page(`انتهز النبلاء الفرصة واحتكروا السلع بحجة نفادها. محلات مملكتك ${shops.length}، منها خاصة ${privateShops}.`,'احتكار السلع'),
+    page(`انتهز النبلاء الفرصة واحتكروا السلع بحجة نفادها.\nمحلات مملكتك: ${shopsCountAr(shops.length)}،\nالخاصة منها: ${shopsCountAr(privateShops)}.`,'احتكار السلع'),
     page('اشتكى النبلاء للملك أنهم لا يقدرون على السيطرة على المنتجات.','شكوى النبلاء'),
     page('واشتكى الشعب إلى الملك من الغلاء والندرة.','شكوى الشعب'),
     page('قدرات الملك لم تعد سليمة، فاضطر لطلب مساعدة النبلاء.','الملك يستعين بالنبلاء'),
