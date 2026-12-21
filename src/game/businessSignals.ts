@@ -146,6 +146,12 @@ const RESOURCE_AR: Record<string, string> = {
   jewelry: 'مجوهرات',
   goldOre: 'خام ذهب',
   gem: 'أحجار كريمة',
+  // V3.1962: the three LINK_INPUTS resources this map missed
+  // fell back to their raw English key in the missing-link
+  // reason; buildingAlerts.ts already names them so.
+  stone: 'حجر',
+  hide: 'جلد خام',
+  leather: 'جلد مدبوغ',
 };
 
 /**

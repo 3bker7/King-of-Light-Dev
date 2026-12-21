@@ -12660,3 +12660,33 @@ V3.1961; manifest 427 files
 digest 80cca459, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1962 Missing-link resource
+Arabic name: RESOURCE_AR in
+businessSignals.ts missed
+stone/hide/leather, so the
+signal printed the raw
+English key («في المخزن 2
+وحدتان stone»). All three now
+named as buildingAlerts.ts
+already names them («حجر»,
+«جلد خام», «جلد مدبوغ»).
+Display only; no signal,
+building or frozen-economy
+number changed. Guard v31962
+failed before (5 defect fails
++ version + list) then green
+11/11 incl. 60 ticks; v31961,
+honest-text (36/36),
+advisor-daily (83/83) green;
+business-signals fails are
+the flaky V3.1961 base class
+(20-21 both sides).
+One-minute simulation sound
+(104,361 ticks, gold 1562,
+pop 16). Build green boot
+stamp V3.1962; manifest 427
+files digest 5a80e609,
+candidate rules 8d6a81fc
+excluded. No Firebase/public.
+AUD 0/24.
