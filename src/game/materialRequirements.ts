@@ -172,7 +172,7 @@ export function materialRequirementsView(input: {
   const linesAr: string[] = bindsNow
     ? [
         `مطلوب لبناء ${buildingName}: ${typesCountAr(entries.length)} خامة.`,
-        `المغطى ${entries.length - missingEntries.length} · الناقص ${typesCountAr(missingEntries.length)} · ${unitsCountAr(missingUnits)}.`,
+        `المغطى ${typesCountAr(entries.length - missingEntries.length)} · الناقص ${typesCountAr(missingEntries.length)} · ${unitsCountAr(missingUnits)}.`,
         'مخزن المملكة المركزي بس، والخصم بالوضع الناجح.',
         'خامات المحلات والبيوت ما تتحسبش.',
         'الاختيار وفتح الطرق بلا خصم.',
@@ -233,7 +233,7 @@ export function materialRequirementsView(input: {
         'المحسوب مخزن المملكة المركزي.',
         `سعة المركزي ${unitsCountAr(STORAGE_BASE_PER_GOOD)} لكل خامة.`,
         'المخزن المبني ما بيرفعهاش.',
-        `المغطى ${entries.length - missingEntries.length} من ${typesCountAr(entries.length)}.`,
+        `المغطى ${typesCountAr(entries.length - missingEntries.length)} من ${typesCountAr(entries.length)}.`,
         `الناقص ${typesCountAr(missingEntries.length)} · ${unitsCountAr(missingUnits)}.`,
         'الناقص بأربع طرق من المستوى 2.',
         'بناء المنتج، شراء فوري من البورصة.',

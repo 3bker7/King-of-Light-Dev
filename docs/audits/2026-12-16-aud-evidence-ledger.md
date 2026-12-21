@@ -10628,3 +10628,15 @@ files); v3198 gold assertion identical on V3.1860 base. One-minute
 simulation sound (95,028 ticks, gold 1301, pop 17). Build green
 boot stamp V3.1861; manifest 427 files digest 8c381c1c, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1862 material covered-types count: material-card details
+printed covered material types bare in both level branches
+(«المغطى 2 · الناقص 0 نوع...», «المغطى 2 من 2 نوعان») while
+missing/total siblings name the type noun; now typesCountAr
+names covered types too («المغطى 2 نوعان»). Guard v31862
+fail-before (8 defect fails + version/list) then green incl.
+60 ticks; v31861, honest-text, advisor-daily, v31718, v31663
+green (14/15 files); v3323 one fail identical on V3.1861 base.
+One-minute simulation sound (89,695 ticks, gold 1578, pop 16).
+Build green boot stamp V3.1862; manifest 427 files digest
+80b6a148, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
