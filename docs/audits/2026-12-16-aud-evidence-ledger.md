@@ -14171,3 +14171,45 @@ files digest e94b76df,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2005 arrival-camp
+resident pronouns:
+the population-panel
+camp line printed fixed
+plural «تسجيلهم… ولهم
+أشكالهم» at camp count
+one/two; now «تسجيله…
+وله شكله» /
+«تسجيلهما… ولهما
+شكلاهما» via
+theirRegistrationAr,
+theirFiguresAr and
+forThemAr, plural kept
+at three and camp cap
+six. Display only; no
+camp rule or
+frozen-economy number
+changed. Guard v32005
+failed before (3 defect
+fails plus version/list;
+proven behaviorally via
+populationRegistered
+VisibleTransitionView)
+then green incl. 60
+ticks; v32004,
+honest-text,
+advisor-daily green
+12/12, camp neighbours
+v31732, v31801, v31926,
+v3330 green; v3955 one
+fail identical on base
+V3.2004. One-minute
+simulation sound
+(94,856 ticks, gold
+1688, pop 16). Build
+green boot stamp
+V3.2005; manifest 427
+files digest 18c0176f,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

@@ -23,7 +23,7 @@ import {
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
   pointsCountAr, pointsObjectCountAr, seatsCountAr, servicesCountAr, servicesObjectCountAr, unemployedCountAr,
   villagesCountAr, visaArrivalsCountAr,
-  paidVerbAr, staleNotCountedAr, theirOriginAr, theirWorkAr, theyNeedHomesAr, workersCountAr, workersObjectCountAr, workingVerbAr,
+  paidVerbAr, staleNotCountedAr, theirFiguresAr, theirOriginAr, theirRegistrationAr, theirWorkAr, theyNeedHomesAr, workersCountAr, workersObjectCountAr, workingVerbAr,
 } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
@@ -1180,7 +1180,7 @@ export function populationRegisteredVisibleTransitionView(
       ? `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${figuresCountAr(MAX_VISIBLE_CITIZEN_FIGURES)}،\nوسقفها دلوقتي ${figuresCountAr(visibleFigureCeiling)} من ${registeredFromCountAr(registered)}.\nاللي مش مرسوم مش محذوف:\nلسه في السجل وبيتحسب في الأكل والشغل والرضا،\nوممكن الشكل المرسوم نفسه يكون جوه مبنى فمش باين\nفي اللحظة دي.`
       : `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${figuresCountAr(MAX_VISIBLE_CITIZEN_FIGURES)}،\nوسقفها دلوقتي ${figuresCountAr(visibleFigureCeiling)} وهو كل المسجلين.\nالشكل المرسوم ممكن يكون جوه مبنى فمش باين في\nاللحظة دي، وغيابه عن عينك مش حذف من السجل.`,
     campResidents > 0
-      ? `سكان مخيم الوصول: ${citizensCountAr(campResidents)}.\nتسجيلهم أصلًا قائم ولهم أشكالهم في المخيم\nبره سقف الشارع والشغل، وشكل المستشار\nمش مواطن ومش داخل في عدد السكان.`
+      ? `سكان مخيم الوصول: ${citizensCountAr(campResidents)}.\n${theirRegistrationAr(campResidents)} أصلًا قائم و${forThemAr(campResidents)} ${theirFiguresAr(campResidents)} في المخيم\nبره سقف الشارع والشغل، وشكل المستشار\nمش مواطن ومش داخل في عدد السكان.`
       : 'مفيش سكان مخيم وصول دلوقتي،\nوشكل المستشار اللي بتشوفه مش مواطن ومش داخل في\nعدد السكان.',
     latest
       ? `الانتقال: آخر حركة مسجلة في ${latestMonthLabelAr}.\n${formatPopulationCausesAr(latest)}\nالمواليد والوافدون بيزيدوا، والوفيات والمغادرون بينقصوا،\nوالصافي هو الفرق بينهم.`

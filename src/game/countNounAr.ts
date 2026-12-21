@@ -831,6 +831,18 @@ export const theirRecordsAr = (n: number): string =>
 export const theirOriginAr = (n: number): string =>
   n === 1 ? 'أصله' : n === 2 ? 'أصلهما' : 'أصلهم';
 
+/** «تسجيلهم» pronoun agreeing with its count (V3.2005):
+ *  «1 ساكن مخيم تسجيله», «2 ساكنان تسجيلهما»,
+ *  «3 سكان تسجيلهم», camp cap six plural too. */
+export const theirRegistrationAr = (n: number): string =>
+  n === 1 ? 'تسجيله' : n === 2 ? 'تسجيلهما' : 'تسجيلهم';
+
+/** «أشكالهم» pronoun agreeing with its count (V3.2005):
+ *  «1 ساكن مخيم شكله», «2 ساكنان شكلاهما»,
+ *  «3 سكان أشكالهم», camp cap six plural too. */
+export const theirFiguresAr = (n: number): string =>
+  n === 1 ? 'شكله' : n === 2 ? 'شكلاهما' : 'أشكالهم';
+
 /** « — أقدمهم» suffix agreeing with its count (V3.1997):
  *  dropped at one (no group to be oldest of), «أقدمهما» at
  *  two, «أقدمهم» at plural counts, eleven/a hundred too.
