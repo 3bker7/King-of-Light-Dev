@@ -60,7 +60,7 @@ const monthly = (clinic: Clinic, stats: any, clinicStock: any = {}) =>
   } as never).lines;
 
 const healthLine = (lines: any[]) =>
-  lines.find((l: any) => l.textAr.includes('وفيات مرض') ||
+  lines.find((l: any) => l.textAr.includes('مات بالمرض') ||
     l.textAr.includes('دواء العيادات نفد'));
 
 const workingState: any = advisorClinicState(
@@ -71,7 +71,7 @@ ok('working fixture clinic staffed', workingState.working === true,
 // Disease deaths with no clinic: arm the clinic build instead
 // of a buttonless warning that hides the sick line.
 const noneLine: any = healthLine(monthly('none', { diseaseDeaths: 2 }));
-ok('deaths no clinic names deaths', !!noneLine?.textAr.includes('وفيات مرض'),
+ok('deaths no clinic names deaths', !!noneLine?.textAr.includes('مات بالمرض'),
   JSON.stringify(monthly('none', { diseaseDeaths: 2 }).map((l: any) => l.textAr)));
 ok('deaths no clinic arms clinic build',
   noneLine?.action?.type === 'arm_theme' && noneLine.action.themeId === 'clinic',

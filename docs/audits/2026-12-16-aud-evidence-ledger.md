@@ -11363,3 +11363,23 @@ pop 16). Build green boot stamp V3.1912;
 manifest 427 files digest 1958f6f2,
 candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1913 advisor disease-deaths count: the
+advisor disease-death line printed a bare
+count («وفيات مرض الشهر الماضي 3 — …»)
+with no counted noun; sibling advisor lines
+name it. Now «مات بالمرض الشهر الماضي
+3 مواطنين — العيادة والدواء والطبيب.»
+via citizensCountAr. Display only; no death,
+remedy or frozen-economy number changed.
+Guard v31913 fail-before (10 defect fails +
+version/list) then green 30/30 incl. 60
+ticks, behavioural via advisorBriefing for
+1/2/3/11; v31912, v31377, honest-text
+(36/36), advisor-daily (83/83) green;
+v3551 pins updated, its version-parse fail
+identical to V3.1912 base. One-minute
+simulation sound (94,246 ticks, gold 1573,
+pop 16). Build green boot stamp V3.1913;
+manifest 427 files digest f3b80264,
+candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

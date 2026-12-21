@@ -2970,7 +2970,7 @@ export function computeAdvisorBriefing(
     if ((stats.diseaseDeaths ?? 0) > 0) {
       lines.push({
         severity: 'critical',
-        textAr: `وفيات مرض الشهر الماضي ${stats.diseaseDeaths} — العيادة والدواء والطبيب.`,
+        textAr: `مات بالمرض الشهر الماضي ${citizensCountAr(stats.diseaseDeaths ?? 0)} — العيادة والدواء والطبيب.`,
         // V3.1377: deaths must not hide the remedy behind a
         // buttonless line — route to the same place the sick
         // lines below (and the first step) already use: build

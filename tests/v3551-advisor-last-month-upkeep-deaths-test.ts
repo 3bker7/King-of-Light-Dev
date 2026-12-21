@@ -13,7 +13,7 @@ ok('version >=V3.551', parseFloat(GAME_VERSION.slice(1)) >= 3.551, GAME_VERSION)
 const src = readFileSync(new URL('../src/game/advisor.ts', import.meta.url), 'utf8');
 ok('upkeep line names last month', /صيانة الشهر الماضي ناقصة/.test(src));
 ok('upkeep line drops present claim', !/textAr: `صيانة ناقصة:/.test(src));
-ok('disease-death line names last month', /وفيات مرض الشهر الماضي/.test(src));
+ok('disease-death line names last month', /مات بالمرض الشهر الماضي/.test(src));
 ok('disease-death line drops present claim', !/textAr: `وفيات مرض \$\{/.test(src));
 
 const s = createFreshGameState();
@@ -22,7 +22,7 @@ const lines = advisorBriefing(s).lines.map((l) => l.textAr);
 const upkeep = lines.find((t) => t.includes('صيانة') && t.includes('دُفع'));
 ok('upkeep line present', !!upkeep, JSON.stringify(lines));
 ok('upkeep line names last month', !!upkeep && upkeep.includes('الشهر الماضي'), upkeep);
-const deaths = lines.find((t) => t.includes('وفيات مرض'));
+const deaths = lines.find((t) => t.includes('مات بالمرض'));
 ok('deaths line present', !!deaths, JSON.stringify(lines));
 ok('deaths line names last month', !!deaths && deaths.includes('الشهر الماضي'), deaths);
 console.log(fails ? `${fails} FAIL` : 'v3551 ok');
