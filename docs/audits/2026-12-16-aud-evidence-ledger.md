@@ -12690,3 +12690,27 @@ files digest 5a80e609,
 candidate rules 8d6a81fc
 excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1963 Neighbour-trade per-good
+units: export/import lines in
+worldDemand.ts printed the moved
+quantity bare («400 سمك»),
+while the rebuilt totals name
+their units («صدّرنا 3 وحدات»,
+V3.1749). Both lines now use
+unitsCountAr («400 وحدة سمك»).
+Display only; no trade quantity,
+price or frozen-economy number
+changed. Guard v31963 failed
+before (3 defect fails +
+version + list) then green 8/8
+incl. 60 ticks; v31962, v31749,
+v31557, honest-text,
+advisor-daily green (14/14
+files). One-minute simulation
+sound (92,718 ticks, gold 1286,
+pop 13). Build green boot stamp
+V3.1963; manifest 427 files
+digest 673e8679, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

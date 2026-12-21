@@ -43,7 +43,7 @@
  */
 import { BASE_BUY_PRICES, TRADED_RESOURCES } from './constants';
 import { getSellPrice } from './economy';
-import { citizensCountAr, unitsObjectCountAr } from './countNounAr';
+import { citizensCountAr, unitsCountAr, unitsObjectCountAr } from './countNounAr';
 import { formatSilverAr, roundToCopperStep } from './silver';
 import type {
   PriceMap,
@@ -158,6 +158,7 @@ export function neighbourKingdomLineAr(k: WorldDemandKingdom): string {
 /** V3.810: the month's neighbour trade as short visual lines —
  *  header, each traded good, each silver total on its own line.
  *  Was one joined 20+ word sentence. Amounts unchanged. */
+// V3.1963: per-good lines name their units like the totals.
 function neighbourTradeLinesAr(
   exportLines: string[],
   importLines: string[],
@@ -429,7 +430,7 @@ export function runWorldDemandMonth(input: {
     if (movedHere > 0) {
       warehouse[res] = Math.max(0, Math.floor(warehouse[res] ?? 0) - movedHere);
       soldVolumes[res] = movedHere;
-      exportLines.push(`${movedHere} ${RESOURCE_AR[res] ?? 'مورد'}`);
+      exportLines.push(`${unitsCountAr(movedHere)} ${RESOURCE_AR[res] ?? 'مورد'}`);
     }
   }
 
@@ -496,7 +497,7 @@ export function runWorldDemandMonth(input: {
     if (movedHere > 0) {
       warehouse[res] = stock + movedHere;
       boughtVolumes[res] = movedHere;
-      importLines.push(`${movedHere} ${RESOURCE_AR[res] ?? 'مورد'}`);
+      importLines.push(`${unitsCountAr(movedHere)} ${RESOURCE_AR[res] ?? 'مورد'}`);
     }
   }
 
