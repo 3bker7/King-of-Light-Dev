@@ -343,6 +343,56 @@ export function tutorialResumeIndex(index: number,
   return i;
 }
 
+// V3.2063 owner defect: the card was fixed bottom-center and
+// sat ON the phone build sheet / open menus, ignoring corners.
+// Placement is now chosen from safe candidates scored by real
+// overlap with open menus, bars and the glow target itself.
+export interface TutorialRect { x: number; y: number; w: number; h: number }
+const rectOverlap = (a: TutorialRect, b: TutorialRect) =>
+  Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+export function tutorialCardPlacement(args: {
+  vw: number; vh: number; card: { w: number; h: number };
+  obstacles: TutorialRect[]; target: TutorialRect | null;
+}): TutorialRect {
+  const m = 8;
+  const w = Math.min(args.card.w, args.vw - m * 2);
+  const h = Math.min(args.card.h, args.vh - m * 2);
+  const xs = [m, Math.max(m, (args.vw - w) / 2), args.vw - w - m];
+  const ys = [m, m + 64, Math.max(m, (args.vh - h) / 2),
+    args.vh - h - m - 72, args.vh - h - m];
+  let best: TutorialRect = { x: xs[1], y: ys[3], w, h };
+  let bestScore = Infinity;
+  for (const y of ys) for (const x of xs) {
+    const r = { x, y, w, h };
+    let score = 0;
+    for (const o of args.obstacles) score += rectOverlap(r, o) * 4;
+    if (args.target) score += rectOverlap(r, args.target) * 8;
+    // Prefer resting low (thumb reach) when equally safe.
+    score += (args.vh - y) * 0.01;
+    if (score < bestScore) { bestScore = score; best = r; }
+  }
+  return best;
+}
+
+/** Arrow sits on the side with room, never off screen. */
+export function tutorialArrowSide(
+  ring: TutorialRect, vh: number): 'above' | 'below' {
+  return ring.y + ring.h + 36 > vh ? 'above' : 'below';
+}
+
+/** Live advisor reaction to what the player just did. */
+export function tutorialReactionAr(
+  state: 'idle' | 'waiting' | 'premature' | 'done'): string {
+  switch (state) {
+    case 'waiting': return 'أنا شايفك، كمّل وأنا معاك.';
+    case 'premature': return 'لسه، جرّب الخطوة المضيئة الأول.';
+    case 'done': return 'أحسنت يا ملك! دي خطوة حقيقية.';
+    default: return 'يلا بينا، خطوة واحدة بس.';
+  }
+}
+
 /** V3.1447: card header names the step's real context — a
  *  guide replay rides jitStepId (V3.1440) but is no
  *  just-in-time step, so replay wins the label. */

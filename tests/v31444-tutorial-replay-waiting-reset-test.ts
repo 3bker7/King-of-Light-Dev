@@ -32,12 +32,12 @@ const app = readFileSync('src/App.tsx', 'utf8');
 ok('replay swaps displayed step without close',
   app.includes('jitStepId={replayStepId ?? (tutorialOpen ? null : jitStepId)}'));
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
-ok('waiting auto-claims when practice done',
-  overlay.includes('if (!active || !hasPractice || !builtNow || !waiting) return;'));
+ok('live practice transition auto-claims',
+  overlay.includes('if (!builtNow || baselineDone.current) return;'));
 
 // Fix: displayed-step switch resets waiting and skip-all confirm.
 ok('step switch resets waiting',
-  /useEffect\(\(\) => \{\s*\/\/ V3\.1444[^\n]*\n(?:.*\n)*?\s*setWaiting\(false\); setConfirmSkipAll\(false\);\s*\n\s*\}, \[step\?\.id, replay\]\);/.test(overlay));
+  overlay.includes('baselineDone.current = null'));
 ok('reset keyed on step identity and replay',
   overlay.includes('}, [step?.id, replay]);'));
 

@@ -10,7 +10,8 @@ import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
-  tutorialPracticeHintAr,
+  tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
+  tutorialReactionAr,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -81,6 +82,13 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const [waiting, setWaiting] = useState(false);
   const [confirmSkipAll, setConfirmSkipAll] = useState(false);
   const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  // V3.2063: card placement measured against open menus.
+  const [place, setPlace] = useState<{ x: number; y: number } | null>(null);
+  const [reaction, setReaction] = useState<'idle'|'waiting'|'premature'|'done'>('idle');
+  const [celebrating, setCelebrating] = useState(false);
+  const [shaking, setShaking] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const baselineDone = useRef<boolean | null>(null);
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
   const timer = useRef<number | null>(null);
   // V3.1433: every exit resets waiting/confirm first — a step
@@ -95,6 +103,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     // new step must not inherit waiting and auto-claim its
     // gift with no press, nor hide its text in the hint bar.
     setWaiting(false); setConfirmSkipAll(false);
+    setReaction('idle'); setCelebrating(false); baselineDone.current = null;
   }, [step?.id, replay]);
 
   // Glow ring follows the explained place (aria-label substring).
@@ -113,9 +122,26 @@ export function TutorialOverlay({ active, onClaim, onClose,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
       const hit = pickGlowTarget(candidates, step.targetAr);
-      if (!hit) { setRing(null); return; }
-      const r = hit.rect;
-      setRing({ x: r.left - 6, y: r.top - 6, w: r.width + 12, h: r.height + 12 });
+      const ringRect = hit ? { x: hit.rect.left - 6, y: hit.rect.top - 6,
+        w: hit.rect.width + 12, h: hit.rect.height + 12 } : null;
+      setRing(ringRect);
+      // V3.2063: dodge every open menu/bar/panel and the target.
+      const obstacleEls = document.querySelectorAll(
+        '[data-ui="bottom-homes"],[data-ui="build-sheet"],' +
+        '[data-ui="build-panel"],[data-ui$="-panel"],[role="dialog"]');
+      const obstacles = [...obstacleEls]
+        .filter((n) => !n.closest('[data-tutorial-overlay]'))
+        .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width, h: r.height }; })
+        .filter((r) => r.w > 0 && r.h > 0 &&
+          r.w < window.innerWidth && r.h < window.innerHeight);
+      const cardEl = cardRef.current;
+      const card = { w: cardEl?.offsetWidth || Math.min(448, window.innerWidth - 16),
+        h: cardEl?.offsetHeight || 170 };
+      const spot = tutorialCardPlacement({ vw: window.innerWidth,
+        vh: window.innerHeight, card, obstacles, target: ringRect });
+      setPlace((prev) => prev && Math.abs(prev.x - spot.x) < 4 &&
+        Math.abs(prev.y - spot.y) < 4 ? prev : { x: spot.x, y: spot.y });
     };
     locate();
     timer.current = window.setInterval(locate, 400);
@@ -142,20 +168,31 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const builtNow = hasPractice && !!step &&
     practiceDone(step, buildingThemes, practiceFlags);
   useEffect(() => {
-    if (!active || !hasPractice || !builtNow || !waiting) return;
+    if (!active || !hasPractice) return;
+    if (baselineDone.current === null) baselineDone.current = builtNow;
+    // V3.2063 dynamics: doing it live finishes the step with a
+    // celebration, even before pressing فهمت — no lecture wait.
+    if (!builtNow || baselineDone.current) return;
+    baselineDone.current = true;
+    setReaction('done'); setCelebrating(true);
     softChime(muted); onClaim(step.id);
-    if (replay) { close(); return; }
-    if (jitStepId) { markSeen(step.id); close(); return; }
-    const adv = tutorialAdvance(index);
-    const seenNow = loadTutorialProgress()?.seen ?? [];
-    const landed = tutorialResumeIndex(adv.next, seenNow, claimedIds);
-    const pauseNow = adv.pause || (landed < TUTORIAL_MAIN_STEPS.length &&
-      TUTORIAL_MAIN_STEPS[landed].chapter !== step.chapter);
-    saveTutorialProgress({ index: landed, skipped: false, autoOff: false,
-      seen: seenNow });
-    setWaiting(false);
-    if (pauseNow || landed >= TUTORIAL_MAIN_STEPS.length) close();
-    else setIndex(landed);
+    // V3.2063: one visible celebration beat before moving on.
+    const t = window.setTimeout(() => {
+      setCelebrating(false);
+      if (replay) { close(); return; }
+      if (jitStepId) { markSeen(step.id); close(); return; }
+      const adv = tutorialAdvance(index);
+      const seenNow = loadTutorialProgress()?.seen ?? [];
+      const landed = tutorialResumeIndex(adv.next, seenNow, claimedIds);
+      const pauseNow = adv.pause || (landed < TUTORIAL_MAIN_STEPS.length &&
+        TUTORIAL_MAIN_STEPS[landed].chapter !== step.chapter);
+      saveTutorialProgress({ index: landed, skipped: false, autoOff: false,
+        seen: seenNow });
+      setWaiting(false);
+      if (pauseNow || landed >= TUTORIAL_MAIN_STEPS.length) close();
+      else setIndex(landed);
+    }, 1000);
+    return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, builtNow, waiting, practiceFlags]);
 
@@ -184,7 +221,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
     // Practice steps finish by really building, not press alone:
     // already standing counts; otherwise wait here for the build.
     if (!practiceDone(step, buildingThemes, practiceFlags)) {
-      setWaiting(true); return;
+      setWaiting(true); setReaction('premature'); setShaking(true);
+      window.setTimeout(() => setShaking(false), 450); return;
     }
     softChime(muted); onClaim(step.id);
     if (replay) { close(); return; }
@@ -230,21 +268,35 @@ export function TutorialOverlay({ active, onClaim, onClose,
           50% { transform: translateY(-3px); }
         }
         .tutorial-bob { animation: tutorial-bob 2.2s ease-in-out infinite; }
+        @keyframes tutorial-shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+        .tutorial-shake { animation: tutorial-shake .4s ease-in-out; }
+        @keyframes tutorial-celebrate { 0%{transform:scale(1)} 40%{transform:scale(1.05)} 100%{transform:scale(1)} }
+        .tutorial-celebrate { animation: tutorial-celebrate .7s ease-in-out;
+          box-shadow: 0 0 34px 8px rgba(242,202,107,.85); }
+        @keyframes tutorial-in { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+        .tutorial-in { animation: tutorial-in .35s ease-out; }
+        @keyframes tutorial-arrow-bounce { 0%,100%{transform:translate(-50%,0)} 50%{transform:translate(-50%,-6px)} }
+        .tutorial-arrow { animation: tutorial-arrow-bounce .8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .tutorial-pulse, .tutorial-bob, .tutorial-arrow { animation: none; }
+          .tutorial-pulse, .tutorial-bob, .tutorial-arrow,
+          .tutorial-shake, .tutorial-celebrate, .tutorial-in { animation: none; }
         }
       `}</style>
       {ring && (
         <div aria-hidden className="tutorial-pulse fixed rounded-2xl border-4 border-[#F2CA6B] shadow-[0_0_24px_6px_rgba(242,202,107,.75)]"
           style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }}>
-          <span className="tutorial-arrow absolute -bottom-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>
+          {tutorialArrowSide(ring, window.innerHeight) === 'below'
+            ? <span className="tutorial-arrow absolute -bottom-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▲</span>
+            : <span className="tutorial-arrow absolute -top-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>}
         </div>
       )}
       {/* V3.1419 phone: while waiting for real practice the card
           shrinks to a slim hint bar (tutorial-compact) so it stops
           covering the phone build sheet / place modal the player
           was sent to use. */}
-      <div className={`pointer-events-auto absolute inset-x-2 bottom-[calc(76px+env(safe-area-inset-bottom))] mx-auto flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 shadow-2xl ${waiting ? 'tutorial-compact p-2' : 'p-2.5 sm:p-3'}`}>
+      <div ref={cardRef} style={place ? { left: place.x, top: place.y,
+          width: 'min(448px, calc(100vw - 16px))' } : undefined}
+        className={`tutorial-in pointer-events-auto absolute flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 shadow-2xl transition-[left,top] duration-300 ${place ? '' : 'inset-x-2 bottom-20 mx-auto'} ${waiting ? 'tutorial-compact p-2' : 'p-2.5 sm:p-3'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
         <AdvisorFigure />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
@@ -262,6 +314,16 @@ export function TutorialOverlay({ active, onClaim, onClose,
             <p className="mt-1 text-sm font-black text-[#14524A]">
               {tutorialPracticeHintAr(step, playerLevel)}
             </p>
+          )}
+          <p aria-live="polite" className="mt-1 text-xs font-black text-[#8A6D2F]">
+            {celebrating ? tutorialReactionAr('done') : tutorialReactionAr(reaction)}
+          </p>
+          {!jitStepId && !replay && (
+            <div className="tutorial-dots mt-1 flex gap-1" aria-hidden>
+              {TUTORIAL_MAIN_STEPS.map((s2, i) => (
+                <span key={s2.id} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-[#C9962E]' : i < index ? 'w-1.5 bg-[#14524A]' : 'w-1.5 bg-[#E3D3AC]'}`} />
+              ))}
+            </div>
           )}
           <div className="mt-2 flex flex-wrap gap-1.5">
             <button type="button" onClick={understood}

@@ -37,10 +37,11 @@ const outside = overlay.replace(helper, '');
 ok('no bare onClose outside helper', !outside.includes('onClose()'),
   `${(outside.match(/onClose\(\)/g) ?? []).length} bare calls`);
 
-// The waiting auto-finish still needs the player's own wait:
-// it fires only while waiting on this step, never on open.
-ok('auto-finish gated on waiting',
-  overlay.includes('!active || !hasPractice || !builtNow || !waiting'));
+// V3.2063 owner defect: auto-finish fires on the live
+// transition to done (baseline gate), never on open when the
+// practice was already standing, and never needs a prior press.
+ok('auto-finish gated on live transition',
+  overlay.includes('if (!builtNow || baselineDone.current) return;'));
 
 // Face unchanged: same buttons, every line under 12 words.
 for (const label of ['فهمت', 'تخطي', 'إعادة المرحلة', 'تخطي الكل'])
