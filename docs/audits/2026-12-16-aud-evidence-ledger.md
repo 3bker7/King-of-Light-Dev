@@ -12050,3 +12050,29 @@ manifest 427 files digest
 7152ba7b, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1940 transport damage units:
+the declared transport-damage
+line printed the lost quantity
+bare («خُصم 2 من الحمل»),
+while sibling quantity faces
+name «وحدة». The lost amount
+now names its units with the
+oblique dual after the verb.
+Display only; no damage, load,
+or frozen-economy number changed.
+Guard v31940 5 defect fails
+before (behavioral lost
+1/2/3/11 plus version/list)
+then green 12/12 incl. 60 ticks;
+v31939, honest-text (36/36),
+advisor-daily (83/83) green;
+storage-distribution one fail
+identical to V3.1939 base.
+One-minute simulation sound
+(98,290 ticks, gold 1282, pop 13).
+Build green boot stamp V3.1940;
+manifest 427 files digest
+69d31202, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

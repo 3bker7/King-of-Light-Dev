@@ -5280,6 +5280,8 @@ export function applyTransportDamage(
       : j);
   return {
     chains: { ...chains, jobs }, ok: true, lostQty,
-    reasonAr: `تلف معلن: خُصم ${lostQty} من الحمل وسُجل خسارة —\nلا يصل للمحل`,
+    // V3.1940: the lost amount names its units («خُصم 2 وحدتين»),
+    // oblique dual after the verb, like sibling quantity faces.
+    reasonAr: `تلف معلن: خُصم ${unitsObjectCountAr(lostQty)} من الحمل وسُجل خسارة —\nلا يصل للمحل`,
   };
 }

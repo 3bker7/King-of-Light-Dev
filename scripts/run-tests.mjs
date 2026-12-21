@@ -1080,6 +1080,7 @@ export const CURATED = [
   'tests/v31937-citizen-food-people-counts-test.ts',
   'tests/v31938-estate-heir-unknown-name-test.ts',
   'tests/v31939-inventory-authority-count-forms-test.ts',
+  'tests/v31940-transport-damage-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
