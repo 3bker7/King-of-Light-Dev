@@ -11942,3 +11942,31 @@ manifest 427 files digest
 21b9c3fb, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1936 missing-link stock units:
+the missing-link business signal
+printed the stocked quantity bare
+before the resource name
+(«يوجد 2 صوف في المخزن»),
+while the sibling missing-service
+line names its counted noun.
+The stocked quantity now names
+its unit via unitsCountAr
+(«في المخزن 2 وحدتان صوف»,
+split under 12 words). Display
+only; no signal threshold, theme,
+or frozen-economy number changed.
+Guard v31936 fail-before (5 defect
+fails + version/list, behavioral)
+then green 10/10 incl. 60 ticks;
+v31935, honest-text, advisor-daily,
+v31719, v31815 green;
+business-signals fails identical
+to the V3.1935 base.
+One-minute simulation sound
+(109,240 ticks, gold 1662, pop 13).
+Build green boot stamp V3.1936;
+manifest 427 files digest
+abf8da5a, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

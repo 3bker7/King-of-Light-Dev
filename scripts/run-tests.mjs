@@ -1076,6 +1076,7 @@ export const CURATED = [
   'tests/v31933-citizen-coverage-percent-test.ts',
   'tests/v31934-orphan-fax-no-raw-id-test.ts',
   'tests/v31935-citizen-food-ratio-units-test.ts',
+  'tests/v31936-missing-link-stock-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

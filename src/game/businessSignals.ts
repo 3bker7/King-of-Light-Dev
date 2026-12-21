@@ -31,7 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
-import { adultsCountAr, citizensCountAr, clothesCountAr, countedNounAr, countedVerbAr, familiesNeedingCountAr, individualsCountAr, shoesCountAr, sinceMonthsCountAr, waitingVerbAr } from './countNounAr';
+import { adultsCountAr, citizensCountAr, clothesCountAr, countedNounAr, countedVerbAr, familiesNeedingCountAr, individualsCountAr, shoesCountAr, sinceMonthsCountAr, unitsCountAr, waitingVerbAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -732,7 +732,7 @@ export function computeBusinessSignals(input: {
       kind: 'service',
       source: 'missing_link',
       themeId: theme,
-      reasonAr: `يوجد ${stocked} ${RESOURCE_AR[res] ?? res} في المخزن ولا توجد ${themeAr(theme)} تستهلكه`,
+      reasonAr: `في المخزن ${unitsCountAr(stocked)} ${RESOURCE_AR[res] ?? res}\nولا توجد ${themeAr(theme)} تستهلكه`,
     });
   }
 
