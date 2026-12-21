@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { TRADED_RESOURCES } from '../game/constants';
-import { realDaysCountAr, unitsCountAr } from '../game/countNounAr';
+import { offersCountAr, realDaysCountAr, unitsCountAr } from '../game/countNounAr';
 import { formatSilverAr, purseValueSilver } from '../game/silver';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
@@ -232,7 +232,7 @@ export function MarketOverlay({
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>السوق</span>
             <span className="text-xs opacity-80 tabular-nums-latin">
-              ({filteredListings.length})
+              ({offersCountAr(filteredListings.length)})
             </span>
           </button>
           <button
@@ -247,7 +247,7 @@ export function MarketOverlay({
             <Package className="w-3.5 h-3.5" />
             <span>عروضي</span>
             <span className="text-xs opacity-80 tabular-nums-latin">
-              ({myListings.length}/{MAX_LISTINGS_PER_KINGDOM})
+              ({offersCountAr(myListings.length)}/{offersCountAr(MAX_LISTINGS_PER_KINGDOM)})
             </span>
           </button>
           <button

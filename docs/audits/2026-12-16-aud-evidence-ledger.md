@@ -10205,3 +10205,13 @@ One-minute simulation sound (96,956 ticks, gold 1570,
 pop 16). Build green boot stamp V3.1824; manifest 427
 files, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1825 market tab offers count: market/my-listings tab
+counts printed bare («السوق (2)», «عروضي (2/20)»); now
+via existing offersCountAr («2 عرضان», «20 عرضًا»).
+Guard v31825 fail-before (4 defect fails + version/list)
+then green incl. 60 ticks; v31825, v31824, honest-text,
+advisor-daily green (12/12 files). One-minute simulation
+sound (96,578 ticks, gold 1569, pop 16). Build green
+boot stamp V3.1825; manifest 427 files digest a386782e,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

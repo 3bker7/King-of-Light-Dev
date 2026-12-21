@@ -965,6 +965,7 @@ export const CURATED = [
   'tests/v31822-decrees-counted-noun-test.ts',
   'tests/v31823-steps-oblique-dual-test.ts',
   'tests/v31824-claim-all-ready-count-test.ts',
+  'tests/v31825-market-tab-offers-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
