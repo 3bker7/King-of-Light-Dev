@@ -103,7 +103,7 @@ const joined = lines.join('\n');
 ok('specialization total names unit',
   lines.some((l) => /: 10 وحدات$/.test(l)), joined.replace(/\n/g, ' | '));
 ok('reputation counts name contracts',
-  /خلصت 1 عقد من 2 عقدان/.test(joined)
+  /خلصت 1 عقد من 2 عقدين/.test(joined)
     && /ما كملتش 1 عقد/.test(joined)
     && /قائمة 1 عقد/.test(joined),
   joined.replace(/\n/g, ' | '));

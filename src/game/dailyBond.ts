@@ -11,7 +11,7 @@ import { STRINGS } from './strings';
 import { deriveIngobiaElection, deriveLoreChapters } from './ingobiaLore';
 import {
   citizensCountAr, contractsCountAr, countedNounAr, offersCountAr,
-  seatsCountAr, unitsCountAr,
+  seatsCountAr, seatsObjectCountAr, unitsCountAr,
 } from './countNounAr';
 
 // V3.1708 — due-contract phrase agrees with its count:
@@ -111,7 +111,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
       : 0;
     const ads = state.privateAds.filter((a) => a.cubeId === cube.id);
     const seat = ads.length
-      ? `مقاعد ${seatsCountAr(ads.filter((a) => a.filledBy !== null).length)} من ${seatsCountAr(ads.length)}`
+      ? `مقاعد ${seatsCountAr(ads.filter((a) => a.filledBy !== null).length)} من ${seatsObjectCountAr(ads.length)}`
       : 'لا مقعد معلن';
     stewardshipAr.push(
       `رعاية ${themeNameAr(cube.themeId)} عند ${nameOf(state, cube.privateOwnerId)}:\nمخزون ${unitsCountAr(stock)}، ${seat}${stock < 10 ? '\n— خطر توقف لنقص المخزون' : ''}`);

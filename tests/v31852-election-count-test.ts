@@ -45,7 +45,7 @@ ok('unhappy dual ratio named',
   twoText.includes('رأيهم بالملك أقل من -20: 2 بالغان من 2 بالغين.'), twoText);
 ok('candidate votes counted', /· 1 صوت\n/.test(twoText+'\n'), twoText);
 ok('winner votes named both sides',
-  twoText.includes('أصواته 1 صوت من 2 صوتان.'), twoText);
+  twoText.includes('أصواته 1 صوت من 2 صوتين.'), twoText);
 
 // 11 adults, 3 nobles, 3 unhappy: few/many forms.
 const eleven = electionWith(11, 3, 3);

@@ -67,7 +67,7 @@ ok('relations name contracts',
 ok('stewardship stock names units',
   steward.includes('مخزون 30 وحدة'), steward);
 ok('stewardship seats name seats',
-  steward.includes('مقاعد 1 مقعد من 2 مقعدان'), steward);
+  steward.includes('مقاعد 1 مقعد من 2 مقعدين'), steward);
 const bondSrc = readFileSync('src/game/dailyBond.ts', 'utf8');
 ok('return offers name offers',
   bondSrc.includes('offersCountAr(offers.length)'),

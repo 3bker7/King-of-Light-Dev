@@ -1,6 +1,6 @@
 {
- "version": "V3.1879",
- "digest": "549d0ebcad221cb0465f30cbf23d9812a95c48e860aa1bcc97d7863938086385",
+ "version": "V3.1880",
+ "digest": "31658cd8b2c747bce4e6b672508c3760715e65f634f7c4e700153a3cdc62f461",
  "files": [
   {
    "path": "index.html",
@@ -844,11 +844,11 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "fd10612b6097154e72e79b27d773e8a7089dbc3fcdb4be2b8c760ca8452a907b"
+   "sha256": "e7bdf3dca7893dd9b54a479d508be49545cf4be06a60208941f4a1188c623b02"
   },
   {
    "path": "src/game/dailyBond.ts",
-   "sha256": "9a8e623f874006924b7fa0a784ada112dbcb1383e43949befb8560937894948b"
+   "sha256": "ad5c69b44801655b891be7149dba7143150bd5a464b2c3787f1fc178eeb59342"
   },
   {
    "path": "src/game/dailyMatching.ts",
@@ -964,7 +964,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "39b0302dbb8a064ff5fb35d582b2a3d5debd21f3f41bee9d53e527eb042e66c1"
+   "sha256": "f32dab82d46000849879cc8d729b2f664ccc78107849db5974e257d9b61a509b"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -972,7 +972,7 @@
   },
   {
    "path": "src/game/ingobiaLore.ts",
-   "sha256": "5d9f6cd3fac0d291eeb55b7bcd1d881c47229119192538e4656514569f11328b"
+   "sha256": "95ef2bae52739d9e83db2808303aa729254d6636b83c8d42dab909c87fd6648a"
   },
   {
    "path": "src/game/inheritance.ts",
@@ -1420,7 +1420,7 @@
   },
   {
    "path": "src/game/supplyContracts.ts",
-   "sha256": "645c3abefa37673cae7457ba5e8091befe81e22e5d326647aeb8039b8bbb6052"
+   "sha256": "136381a7e8153c38877b1928625dadb6d6b2d5e73c565f8079f05ac3384371ef"
   },
   {
    "path": "src/game/systemNotices.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ed0f939df53aa6f51c2771d35e2135b9c3bf7fe7c894390f36e844114b306d96"
+   "sha256": "7df0cdff6924dfe73fa3ead03986ccef4a9d6fab30768246336dd8f17db751d2"
   },
   {
    "path": "src/game/visas.ts",

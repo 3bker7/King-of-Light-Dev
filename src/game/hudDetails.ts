@@ -21,7 +21,7 @@ import {
   livingCitizensCountAr, marriedCountAr, monthsCountAr, patientsCountAr,
   recordsCountAr,
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
-  pointsCountAr, pointsObjectCountAr, servicesCountAr, unemployedCountAr,
+  pointsCountAr, pointsObjectCountAr, servicesCountAr, servicesObjectCountAr, unemployedCountAr,
   villagesCountAr, visaArrivalsCountAr,
   paidVerbAr, theirWorkAr, workersCountAr, workersObjectCountAr, workingVerbAr,
 } from './countNounAr';
@@ -1008,7 +1008,7 @@ export function kingdomStars(state: GameState): KingdomStars {
       id: 'culture',
       labelAr: 'الثقافة والخدمات',
       value: clamp01(services / earnedServiceThemes.length),
-      detailAr: `${servicesCountAr(services)} من ${servicesCountAr(earnedServiceThemes.length)} ${countedVerbAr(services, 'تعمل', 'تعملان', 'تعمل')} فعلًا (عيادة/مقهى/مسرح/مطعم/سوق كبير) —\nالمبنى الواقف أو المتدهور لا يُحسب،\nومسجد التأسيس لا يمنح نقاطًا وحده.`,
+      detailAr: `${servicesCountAr(services)} من ${servicesObjectCountAr(earnedServiceThemes.length)} ${countedVerbAr(services, 'تعمل', 'تعملان', 'تعمل')} فعلًا (عيادة/مقهى/مسرح/مطعم/سوق كبير) —\nالمبنى الواقف أو المتدهور لا يُحسب،\nومسجد التأسيس لا يمنح نقاطًا وحده.`,
     },
     {
       id: 'stability',

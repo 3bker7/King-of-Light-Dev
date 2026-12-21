@@ -151,6 +151,14 @@ export const unitsCountAr = (n: number): string =>
 /** «3 عقود» / «11 عقدًا» — count with its contract noun. */
 export const contractsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, CONTRACT_COUNT_FORMS_AR)}`;
+export const CONTRACT_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عقد', two: 'عقدين', few: 'عقود', many: 'عقدًا',
+};
+
+/** «من 2 عقدين» / «11 عقدًا» — contract count after a
+ *  preposition (oblique dual, V3.1880). */
+export const contractsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, CONTRACT_OBJECT_COUNT_FORMS_AR)}`;
 
 export const WORKER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'عامل', two: 'عاملان', few: 'عمال', many: 'عاملًا',
@@ -359,6 +367,14 @@ export const SEAT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 مقاعد» / «11 مقعدًا» — count with its seat noun. */
 export const seatsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, SEAT_COUNT_FORMS_AR)}`;
+export const SEAT_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مقعد', two: 'مقعدين', few: 'مقاعد', many: 'مقعدًا',
+};
+
+/** «من 2 مقعدين» / «11 مقعدًا» — seat count after a
+ *  preposition (oblique dual, V3.1880). */
+export const seatsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SEAT_OBJECT_COUNT_FORMS_AR)}`;
 
 export const OFFER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'عرض', two: 'عرضان', few: 'عروض', many: 'عرضًا',
@@ -1472,6 +1488,14 @@ export const VOTE_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 صوتان» / «11 صوتًا» — election-vote count (V3.1852). */
 export const votesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, VOTE_COUNT_FORMS_AR)}`;
+export const VOTE_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'صوت', two: 'صوتين', few: 'أصوات', many: 'صوتًا',
+};
+
+/** «من 2 صوتين» / «11 صوتًا» — vote count after a
+ *  preposition (oblique dual, V3.1880). */
+export const votesObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, VOTE_OBJECT_COUNT_FORMS_AR)}`;
 
 export const VOTER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'ناخب بالغ', two: 'ناخبان بالغان',
@@ -1506,6 +1530,14 @@ export const SERVICE_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 خدمتان» / «5 خدمات» / «11 خدمة» — service count (V3.1861). */
 export const servicesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, SERVICE_COUNT_FORMS_AR)}`;
+export const SERVICE_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'خدمة', two: 'خدمتين', few: 'خدمات', many: 'خدمة',
+};
+
+/** «من 2 خدمتين» / «11 خدمة» — service count after a
+ *  preposition (oblique dual, V3.1880). */
+export const servicesObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SERVICE_OBJECT_COUNT_FORMS_AR)}`;
 
 export const LETTER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'حرف', two: 'حرفان', few: 'حروف', many: 'حرفًا',

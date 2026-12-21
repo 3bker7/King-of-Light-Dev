@@ -11,7 +11,7 @@
 // no candidate or no voter reads «غير منشور», never a fake winner.
 import { ageYears } from './citizens';
 import {
-  adultsCountAr, adultsObjectCountAr, noblesCountAr, votersCountAr, votesCountAr,
+  adultsCountAr, adultsObjectCountAr, noblesCountAr, votersCountAr, votesCountAr, votesObjectCountAr,
 } from './countNounAr';
 import { playerLevelFromState } from './personalGoals';
 import { workingCitizenIds } from './workerCounts';
@@ -103,7 +103,7 @@ export function deriveIngobiaElection(state: GameState): IngobiaElection {
           `${c.name}: نشاط ${c.activity} · ثقة ${Math.round(c.trust * 10) / 10} · ${votesCountAr(c.votes)}`),
         ...(winner
           ? [`الأقرب لاختيار الشعب: ${winner.name}.`,
-             `أصواته ${votesCountAr(winner.votes)} من ${votesCountAr(adults.length)}.`,
+             `أصواته ${votesCountAr(winner.votes)} من ${votesObjectCountAr(adults.length)}.`,
              'نتيجة حية تتغير بفعل الناس.']
           : ['انتخابات: غير منشور بعد.',
              'لا أصوات مسجلة بعد.']),

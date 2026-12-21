@@ -10848,3 +10848,18 @@ simulation sound (83,344 ticks, gold 1586, pop 16). Build
 green boot stamp V3.1879; manifest 427 files digest 549d0ebc,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1880 oblique denominators: remaining «من» denominators
+(votes/seats/services/contracts) printed the nominative dual
+(«أصواته 1 صوت من 2 صوتان», «مقاعد 1 مقعد من 2 مقعدان»,
+«خلصت 1 عقد من 2 عقدان») while sibling counted faces use
+the oblique dual after a preposition; now via new
+votesObjectCountAr/seatsObjectCountAr/servicesObjectCountAr/
+contractsObjectCountAr («من 2 صوتين», «من 2 مقعدين»,
+«من 2 خدمتين», «من 2 عقدين»). Guard v31880 fail-before
+(24 defect fails + version/list) then green 43/43 incl.
+60 ticks; v31879, v31852, v31672 (pins updated), honest-text
+(36/36), advisor-daily (83/83) green; v31677 one fail
+identical on V3.1879 base. One-minute simulation sound
+(96,136 ticks, gold 1684, pop 16). Build green boot stamp
+V3.1880; manifest 427 files digest 31658cd8, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
