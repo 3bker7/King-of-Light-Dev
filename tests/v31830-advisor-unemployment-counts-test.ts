@@ -74,7 +74,7 @@ ok('no bare stopped/build counts',
 ok('no bare unemployment counts',
   !src.includes('البطالة تضرب المملكة: ${dist.unemployed} من ${totalCitizens}'));
 ok('unemployment names noun',
-  src.includes('${citizensCountAr(dist.unemployed)} من ${citizensCountAr(totalCitizens)} بلا عمل ولا مشروع'));
+  src.includes('${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)} بلا عمل ولا مشروع'));
 
 let sim = createFreshGameState(1_700_000_000_000, 4242, undefined, true, undefined, true);
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK' } as never);

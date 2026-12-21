@@ -46,7 +46,7 @@ for (const [total, pageSize, page, want] of cases) {
 
 const src = readFileSync('src/game/houses.ts', 'utf8');
 ok('range names citizens and pages',
-  src.includes('من ${citizensCountAr(filtered.length)}')
+  src.includes('من ${citizensObjectCountAr(filtered.length)}')
   && src.includes('من ${pagesObjectCountAr(pageCount)}'));
 ok('no bare range ratio', !src.includes('${to}/${filtered.length}'));
 ok('no bare page ratio', !src.includes('${page + 1}/${pageCount}'));

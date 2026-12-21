@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -2924,10 +2924,10 @@ export function computeAdvisorBriefing(
         lines.push({
           severity: 'high',
           textAr: stoppedWorkplace !== null
-            ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensCountAr(totalCitizens)}\nمكان عمل واقف صيانة، ادفعها.`
+            ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nمكان عمل واقف صيانة، ادفعها.`
             : unemployedShare >= 0.5
-              ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensCountAr(totalCitizens)}\nابنِ مشاريع.`
-              : `البطالة تضرب المملكة:\n${citizensCountAr(dist.unemployed)} من ${citizensCountAr(totalCitizens)} بلا عمل ولا مشروع`,
+              ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nابنِ مشاريع.`
+              : `البطالة تضرب المملكة:\n${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)} بلا عمل ولا مشروع`,
           action: stoppedWorkplace !== null
             ? { type: 'focus_cube', cubeId: stoppedWorkplace }
             : { type: 'arm_theme', themeId: 'shop' },
@@ -2950,7 +2950,7 @@ export function computeAdvisorBriefing(
       } else if (wealthyShare >= 0.25) {
         lines.push({
           severity: 'positive',
-          textAr: `الأغنياء والمستثمرون ${citizensCountAr(dist.rich + dist.investor)} من ${citizensCountAr(totalCitizens)}.`,
+          textAr: `الأغنياء والمستثمرون ${citizensCountAr(dist.rich + dist.investor)} من ${citizensObjectCountAr(totalCitizens)}.`,
           action: { type: 'none' },
         });
       }

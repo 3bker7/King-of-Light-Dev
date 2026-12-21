@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
-import { actionsCountAr, citizensCountAr, coinsCountAr, daysCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, minutesObjectCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
+import { actionsCountAr, citizensCountAr, citizensObjectCountAr, coinsCountAr, daysCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, minutesObjectCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -633,7 +633,7 @@ export function monthlyRewardsView(
     'مش ساعات لعب متراكمة.',
     'تسجيل أيام الدخول على جهازك بس.',
     'مش تأكيد رسمي لحضورك.',
-    `التوظيف: شغال ${citizensCountAr(emp)} من ${citizensCountAr(employmentTarget)}.`,
+    `التوظيف: شغال ${citizensCountAr(emp)} من ${citizensObjectCountAr(employmentTarget)}.`,
     'في أماكن عمل حقيقية.',
     'الجائزة: عملتان و1 ذهب/مواطن.',
     'الهدف يتحدد أول الشهر.',

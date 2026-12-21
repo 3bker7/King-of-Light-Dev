@@ -10,7 +10,7 @@ import {
   LEVEL_2_POPULATION_TARGET,
 } from './constants';
 import { reachableFoodTotal } from './needs';
-import { citizensCountAr, landsCountAr, unitsCountAr } from './countNounAr';
+import { citizensCountAr, citizensObjectCountAr, landsCountAr, unitsCountAr } from './countNounAr';
 import { formatGoldAmountAr } from './silver';
 import { STRINGS, nameOrFallbackAr } from './strings';
 import { playerLevelFromState } from './personalGoals';
@@ -84,7 +84,7 @@ export function objectiveProgressAr(
     case 'reach_60_satisfaction':
       return `رضاك ${fmt(value)} من 100، والهدف ${fmt(target)} من 100`;
     case 'reach_25_pop':
-      return `${citizensCountAr(value)} من ${citizensCountAr(target)}`;
+      return `${citizensCountAr(value)} من ${citizensObjectCountAr(target)}`;
     case 'own_15_cubes':
       return `${landsCountAr(value)} من ${landsCountAr(target)}`;
     case 'hold_200_gold':

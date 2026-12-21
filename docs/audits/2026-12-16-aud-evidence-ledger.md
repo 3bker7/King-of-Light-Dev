@@ -10811,3 +10811,16 @@ green. One-minute simulation sound (96,796 ticks, gold 1569,
 pop 16). Build green boot stamp V3.1876; manifest 427 files
 digest f00651f8, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1877 citizens oblique denominator: citizen denominators after
+«من» (advisor unemployment/rich lines, people-house range,
+objective progress, monthly employment) printed the nominative
+dual («من 2 مواطنان») while sibling counted faces use the
+oblique dual after a preposition; now via existing
+citizensObjectCountAr («من 2 مواطنين», «3 مواطنين»,
+«11 مواطنًا»). Guard v31877 fail-before (10 defect fails +
+version/list) then green 26/26 incl. 60 ticks; v31876, v31847
+and v31830 (pins updated), v31857, v31840, honest-text,
+advisor-daily green. One-minute simulation sound (95,182 ticks,
+gold 1574, pop 16). Build green boot stamp V3.1877; manifest
+427 files digest 8f19d252, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

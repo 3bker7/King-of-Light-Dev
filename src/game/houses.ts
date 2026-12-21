@@ -37,7 +37,7 @@ import {
   type OwnerSeat, type StockMap, type StorageFacility, type StorageGood,
 } from './storageDistribution';
 import {
-  citizensCountAr, pagesObjectCountAr, shopsCountAr, unitsCountAr,
+  citizensCountAr, citizensObjectCountAr, pagesObjectCountAr, shopsCountAr, unitsCountAr,
 } from './countNounAr';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { STRINGS } from './strings';
@@ -247,7 +247,7 @@ export function peopleHouseView(
     page,
     pageCount,
     pageSize,
-    rangeAr: `عرض ${from}–${to} من ${citizensCountAr(filtered.length)} — صفحة ${page + 1} من ${pagesObjectCountAr(pageCount)}`,
+    rangeAr: `عرض ${from}–${to} من ${citizensObjectCountAr(filtered.length)} — صفحة ${page + 1} من ${pagesObjectCountAr(pageCount)}`,
   };
 }
 

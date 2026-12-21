@@ -1,6 +1,6 @@
 {
- "version": "V3.1876",
- "digest": "f00651f8d000681ca2064fd297e054d1ba57c755613c6644662f8a8db2e2f8e9",
+ "version": "V3.1877",
+ "digest": "8f19d252017b299d1e53e8aaaa3bd8020b278edfe83eb4510a984fd51fe01354",
  "files": [
   {
    "path": "index.html",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "06358e74bf2b8c00347d71e073f7a3b887e35bfc1f501c594e52c0b0ce072dd3"
+   "sha256": "d3ab9ada0cec142912dd96fcb7bcdc5f48406d02fa349b7406df28e0c1444244"
   },
   {
    "path": "src/game/aging.ts",
@@ -956,7 +956,7 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "667e0bb3abc9df81b2b99c631bc284efc9d9343103582609096f89a59eaca2fd"
+   "sha256": "0b9aef96c78119e34397a1acf8490d16407f2e1bcc716cf13d66d2e2eb22d330"
   },
   {
    "path": "src/game/housingOffice.ts",
@@ -1212,11 +1212,11 @@
   },
   {
    "path": "src/game/objectiveDisplay.ts",
-   "sha256": "bac63a2a37867ee2fbbc0d3600a39b2f9941e85cbfd3bc09498f9307d641f971"
+   "sha256": "fcbafc5002691c6c9c60f1f27112cabc3b5bc4a32ab26fd8922a9c5f18ce25d5"
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "168dbfedf012229fcfb8c2e7f82a38fff029832e62ffc2f3e6ed44ce9bce2802"
+   "sha256": "c7d544b61ad05340728d2f7eec0d9f5b14eeabf14101a269a425fe266ce56083"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "29065675d7ffe356655d9df4d61f5c5da39c23ec985ea212eb269e9cde59cbbe"
+   "sha256": "dcab4dd77b1278149167f693bd8e1aedc22825cd97670a35f0cc8e5d424c5d11"
   },
   {
    "path": "src/game/visas.ts",
