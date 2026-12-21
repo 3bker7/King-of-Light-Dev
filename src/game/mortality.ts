@@ -615,13 +615,17 @@ export function formatDeathsNoticeAr(deaths: readonly DeceasedRecord[]): string 
 }
 
 // V3.839: same law for the orphan-household fax.
+// V3.1934: the title printed the raw household id («أسرة يتيمة
+// (#4):») on the player's face; the sibling deaths fax names
+// people with no raw id, so the title is plain now. The id
+// parameter stays for callers and old-save rebuilds.
 export function orphanFaxLinesAr(
   shownNames: readonly string[],
-  householdId: number,
+  _householdId: number,
   extra: number
 ): string[] {
   return [
-    `أسرة يتيمة (#${householdId}):`,
+    'أسرة يتيمة:',
     ...shownNames,
     ...(extra > 0 ? [`+${othersCountAr(extra)}`] : []),
     'بحاجة لاهتمام الملك.',

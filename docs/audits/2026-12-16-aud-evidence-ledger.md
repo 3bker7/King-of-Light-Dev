@@ -11887,3 +11887,29 @@ manifest 427 files digest
 213b40fd, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1934 orphan fax no raw id:
+the orphan-household fax title
+printed the raw household id
+(«أسرة يتيمة (#4):») on the
+player's face, while the sibling
+deaths fax names people with no
+raw id. The title now reads
+«أسرة يتيمة:» and old joined
+saves rebuild clean through the
+unchanged hydrate parser. Display
+only; no orphan, death, or
+frozen-economy number changed.
+Guard v31934 fail-before (5 defect
+fails + version/list, behavioral)
+then green 10/10 incl. 60 ticks;
+v31933, v3839 (pin updated),
+v31757, honest-text (36/36),
+advisor-daily (83/83) green.
+One-minute simulation sound
+(93,175 ticks, gold 1573, pop 16).
+Build green boot stamp V3.1934;
+manifest 427 files digest
+9f77bca3, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

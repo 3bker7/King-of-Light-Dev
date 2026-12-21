@@ -38,7 +38,7 @@ check('lines helper matches notice',
 
 const orphan = orphanFaxTextAr([...names, 'عمر النوبي'], 4);
 const orphanLines = orphan.split('\n');
-check('orphan title own line', orphanLines[0].includes('أسرة يتيمة (#4)'), orphan);
+check('orphan title own line', orphanLines[0] === 'أسرة يتيمة:', orphan);
 check('each shown orphan own line',
   names.every((n) => orphanLines.includes(n)), orphan);
 check('orphan remainder and facts own lines',
