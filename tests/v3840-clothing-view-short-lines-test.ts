@@ -77,8 +77,8 @@ check('aggregate facts own lines',
   lines.includes('المواطنين 3 مواطنين') &&
   lines.includes('لابسين طقم مشترى 1 مواطن') &&
   lines.includes('حفاة 2 مواطنان') &&
-  lines.some((l) => l.startsWith('محتاجين طقم')) &&
-  lines.some((l) => l.startsWith('محتاجين حذاء')),
+  lines.some((l) => l.includes('طقم 0 مواطن')) &&
+  lines.some((l) => l.includes('حذاء 1 مواطن')),
   lines.join(' | '));
 check('shop facts own lines',
   lines.includes('محلات ملابس 1 محل') &&

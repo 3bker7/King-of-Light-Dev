@@ -1,6 +1,7 @@
 import { getClothingShopStatus } from './chains';
 import {
-  citizensCountAr, countedNounAr, OUTFIT_SET_COUNT_FORMS_AR,
+  citizensCountAr, countedNounAr, countedVerbAr,
+  OUTFIT_SET_COUNT_FORMS_AR,
   UNIT_COUNT_FORMS_AR, yearsCountAr,
   type CountNounFormsAr,
 } from './countNounAr';
@@ -284,8 +285,8 @@ export function citizenClothingPurchaseWearView(
     `لابسين حذاء ${citizensCountAr(wearingShoesCount)}`,
     `حفاة ${citizensCountAr(citizens.length - wearingShoesCount)}`,
     `من 15 سنة ${citizensCountAr(adultCount)}`,
-    `محتاجين طقم ${citizensCountAr(needingOutfitCount)}`,
-    `محتاجين حذاء ${citizensCountAr(needingShoesCount)}`,
+    `${countedVerbAr(needingOutfitCount, 'محتاج', 'محتاجان', 'محتاجين')} طقم ${citizensCountAr(needingOutfitCount)}`,
+    `${countedVerbAr(needingShoesCount, 'محتاج', 'محتاجان', 'محتاجين')} حذاء ${citizensCountAr(needingShoesCount)}`,
     'المحتاج: بلا صالح لابسه أو بخزانته',
     `محلات ملابس ${shopsCountAr(clothingShopCount)}`,
     `مشغّل ببائع للشهر ${shopsCountAr(sellingShopCount)}`,

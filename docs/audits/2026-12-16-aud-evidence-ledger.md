@@ -14213,3 +14213,38 @@ files digest 18c0176f,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2006 clothing
+needing verb: the
+clothing aggregate
+lines printed fixed
+plural «محتاجين» at
+needing count one/two/
+eleven; now «محتاج» /
+«محتاجان» via
+countedVerbAr, plural
+kept at zero/three.
+Display only; no
+clothing rule or
+frozen-economy number
+changed. Guard v32006
+failed before (4 defect
+fails plus version/list;
+proven behaviorally via
+citizenClothing
+PurchaseWearView)
+then green incl. 60
+ticks; v32005, v31662,
+v31692, v3840,
+honest-text,
+advisor-daily green
+15/15. One-minute
+simulation sound
+(95,825 ticks, gold
+1688, pop 16). Build
+green boot stamp
+V3.2006; manifest 427
+files digest 2c1a1ed1,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

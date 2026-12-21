@@ -85,8 +85,8 @@ ok('wearing outfit 3 plural',
 ok('wearing shoes 5 plural', has('لابسين حذاء 5 مواطنين'), lines.join(' | '));
 ok('barefoot 1 singular', has('حفاة 1 مواطن'), lines.join(' | '));
 ok('adults 6 plural', has('من 15 سنة 6 مواطنين'), lines.join(' | '));
-ok('needing outfit 2 dual', has('محتاجين طقم 2 مواطنان'), lines.join(' | '));
-ok('needing shoes 1 singular', has('محتاجين حذاء 1 مواطن'), lines.join(' | '));
+ok('needing outfit 2 dual', has('محتاجان طقم 2 مواطنان'), lines.join(' | '));
+ok('needing shoes 1 singular', has('محتاج حذاء 1 مواطن'), lines.join(' | '));
 ok('shop total 3 plural', has('محلات ملابس 3 محلات'), lines.join(' | '));
 ok('selling shops 3 plural',
   has('مشغّل ببائع للشهر 3 محلات'), lines.join(' | '));
