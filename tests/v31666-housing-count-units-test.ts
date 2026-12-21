@@ -47,7 +47,7 @@ ok('housing lines under 12 words',
 const housingSrc = readFileSync('src/game/housingOffice.ts', 'utf8');
 ok('queue names requests and citizens',
   housingSrc.includes(
-    'طلبات الدور ${requestsCountAr(queue.length)} · المنتقلون ${citizensCountAr(waitingPeople)}'));
+    "طلبات الدور ${requestsCountAr(queue.length)} · ${countedVerbAr(waitingPeople, 'المنتقل', 'المنتقلان', 'المنتقلون')} ${citizensCountAr(waitingPeople)}"));
 ok('over capacity names citizens',
   housingSrc.includes('فوق السعة ${citizensCountAr(overCapacity)}؛'));
 ok('stale records name records',
