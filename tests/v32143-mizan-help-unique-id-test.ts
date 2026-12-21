@@ -22,19 +22,19 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2161', GAME_VERSION === 'V3.2161', GAME_VERSION);
+ok('version is V3.2162', GAME_VERSION === 'V3.2162', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
     "'tests/v32143-mizan-help-unique-id-test.ts'"));
 const bp = readFileSync(
   'src/components/BoursePanel.tsx', 'utf8');
-const at = bp.indexOf('aria-label="ما هذا؟"');
+const at = bp.indexOf('aria-label="ما ميزان المملكة؟"');
 const door = at >= 0
   ? bp.slice(Math.max(0, at - 80), at + 460) : '';
 ok('help button found once in panel',
   at >= 0 &&
-  bp.indexOf('aria-label="ما هذا؟"', at + 1) === -1 &&
+  bp.indexOf('aria-label="ما ميزان المملكة؟"', at + 1) === -1 &&
   door.includes('aria-expanded={mizanHelpOpen}'),
   door);
 ok('controls distinguished by compact',
@@ -69,7 +69,7 @@ const tutSrc = readFileSync('src/game/tutorial.ts', 'utf8');
 ok('help name is no glow target',
   !tutSrc.includes('ما هذا'));
 ok('no generic press finishes a used flag',
-  tut.tutorialUsePressCounts('bourse-used', 'ما هذا؟') === false);
+  tut.tutorialUsePressCounts('bourse-used', 'ما ميزان المملكة؟') === false);
 const overlap = (a: any, b: any) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));

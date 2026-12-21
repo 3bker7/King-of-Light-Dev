@@ -248,7 +248,7 @@ export function BoursePanel({
             {mizanCard && (
               <button
                 type="button"
-                aria-label="ما هذا؟"
+                aria-label="ما ميزان المملكة؟"
                 aria-expanded={mizanHelpOpen}
                 aria-controls={compact ? 'mizan-help-compact' : 'mizan-help'}
                 onClick={() => setMizanHelpOpen((v) => !v)}
