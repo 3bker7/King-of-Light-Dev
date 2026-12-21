@@ -105,7 +105,7 @@ export function SharesPanel({
         {card && (
           <button
             type="button"
-            aria-label="ما هذا؟"
+            aria-label="ما سجل الأنصبة وتداولها؟"
             aria-expanded={helpOpen}
             aria-controls="shares-help"
             onClick={() => setHelpOpen((v) => !v)}

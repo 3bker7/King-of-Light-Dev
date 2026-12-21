@@ -27,19 +27,19 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2162', GAME_VERSION === 'V3.2162', GAME_VERSION);
+ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
     "'tests/v32141-shares-help-expanded-test.ts'"));
 const sp = readFileSync(
   'src/components/SharesPanel.tsx', 'utf8');
-const at = sp.indexOf('aria-label="ما هذا؟"');
+const at = sp.indexOf('aria-label="ما سجل الأنصبة وتداولها؟"');
 const door = at >= 0
   ? sp.slice(Math.max(0, at - 80), at + 420) : '';
 ok('help button found once in panel',
   at >= 0 &&
-  sp.indexOf('aria-label="ما هذا؟"', at + 1) === -1 &&
+  sp.indexOf('aria-label="ما سجل الأنصبة وتداولها؟"', at + 1) === -1 &&
   door.includes('setHelpOpen((v) => !v)'),
   door);
 ok('aria-expanded bound to real open state',

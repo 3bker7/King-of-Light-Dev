@@ -1,4 +1,4 @@
-// V3.2162 — Bourse mizan
+// V3.2163 — Bourse mizan
 // help distinct name: the
 // «؟» beside «ميزان
 // المملكة» in BoursePanel
@@ -27,7 +27,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2162', GAME_VERSION === 'V3.2162', GAME_VERSION);
+ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
