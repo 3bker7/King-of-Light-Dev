@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, contractsObjectCountAr, countedNounAr, countedVerbAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, contractsObjectCountAr, countedNounAr, countedVerbAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, teachesThemAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -1642,7 +1642,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       return step({
         id: 'school',
         titleAr: 'ابدأ من هنا: ابنِ مدرسة',
-        reasonAr: `فيه ${childrenCountAr(children)} بلا مدرسة — المدرسة تعلّمهم.`,
+        // V3.1995: pronoun agrees with the child count
+        // («1 طفل … تعلّمه», «2 طفلان … تعلّمهما»).
+        reasonAr: `فيه ${childrenCountAr(children)} بلا مدرسة — المدرسة ${teachesThemAr(children)}.`,
         buttonAr: 'جهّز مدرسة',
         action: { type: 'arm_theme', themeId: 'school' },
       });

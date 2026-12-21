@@ -13772,3 +13772,42 @@ files digest 0705becb,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1995 advisor school
+pronoun: the school
+first-step reason
+printed a fixed plural
+pronoun for every
+child count («فيه 1
+طفل بلا مدرسة —
+المدرسة تعلّمهم» and
+«2 طفلان … تعلّمهم»).
+Now teachesThemAr
+agrees («تعلّمه» at
+one, «تعلّمهما» at
+two, «تعلّمهم» at
+plural counts, eleven
+and a hundred too).
+Display only; no
+school rule or
+frozen-economy number
+changed. Guard v31995
+failed before (helper
+absent; defect proven
+behaviorally via
+deriveFirstStep at 1
+and 2 children) then
+green incl. 60 ticks;
+v31994, v31721,
+v31806, honest-text,
+advisor-daily green
+(13/13 files).
+One-minute simulation
+sound (93,504 ticks,
+gold 1574, pop 16).
+Build green boot stamp
+V3.1995; manifest 427
+files digest 4b2df622,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

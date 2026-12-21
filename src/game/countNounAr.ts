@@ -783,6 +783,13 @@ export const bachelorsCountAr = (n: number): string =>
 export const forThemAr = (n: number): string =>
   countedNounAr(n, { one: 'له', two: 'لهما', few: 'لهم', many: 'لهم' });
 
+/** «تعلّمهم» pronoun agreeing with its count (V3.1995):
+ *  «1 طفل تعلّمه», «2 طفلان تعلّمهما», «3 أطفال تعلّمهم»,
+ *  and eleven/a hundred keep the plural pronoun even though
+ *  their counted noun is singular. */
+export const teachesThemAr = (n: number): string =>
+  n === 1 ? 'تعلّمه' : n === 2 ? 'تعلّمهما' : 'تعلّمهم';
+
 /** «منهم» pronoun agreeing with its count (V3.1989): «1 مواطن
  *  منه», «2 مواطنان منهما», «3 مواطنين منهم», eleven plural. */
 export const fromThemAr = (n: number): string =>
