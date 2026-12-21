@@ -27,7 +27,7 @@ import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
 import { formatGoldAmountAr, purseAdd, purseValueSilver } from './silver';
-import { citizensObjectCountAr, monthsCountAr, plotsCountAr } from './countNounAr';
+import { citizensObjectCountAr, monthsCountAr, plotsCountAr, plotsObjectCountAr } from './countNounAr';
 import { economicPathShares } from './pathMemory';
 import { needEffectPoints } from './humanNeeds';
 import { findPalaceCube, getCubePurchasePrice } from './production';
@@ -966,7 +966,7 @@ export function deriveInvestmentOutlook(input: {
         blockers.push(`يحتاج ${monthsCountAr(SAVER_PRACTICE_MONTHS)} عمل حقيقي (عنده ${monthsCountAr(practiceMonths)}) أو\nمهارة في المشروع أو طموحاً عالياً`);
       }
       if (cooldownLeft > 0) blockers.push(`في فترة تهدئة بعد رفض سابق — باقٍ ${monthsCountAr(cooldownLeft)}`);
-      if (capFull) blockers.push(`سقف الأراضي الخاصة ممتلئ: ${plotsCountAr(privatePlots)} من ${plotsCountAr(privatePlotCap)}`);
+      if (capFull) blockers.push(`سقف الأراضي الخاصة ممتلئ: ${plotsCountAr(privatePlots)} من ${plotsObjectCountAr(privatePlotCap)}`);
       const candidate: InvestmentOutlookNearest = {
         citizenId: c.id, name: c.name, themeId: theme, wealth,
         wealthExactGold, gateGold, remainingGold, remainingExactGold,

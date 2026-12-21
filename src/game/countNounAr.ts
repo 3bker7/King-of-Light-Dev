@@ -115,6 +115,14 @@ export const PLOT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const plotsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PLOT_COUNT_FORMS_AR)}`;
 
+export const PLOT_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قطعة', two: 'قطعتين', few: 'قطع', many: 'قطعة',
+};
+
+/** «من 2 قطعتين» — plot count after a preposition (V3.1883). */
+export const plotsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PLOT_OBJECT_COUNT_FORMS_AR)}`;
+
 export const ALLY_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'حليف', two: 'حليفان', few: 'حلفاء', many: 'حليفًا',
 };

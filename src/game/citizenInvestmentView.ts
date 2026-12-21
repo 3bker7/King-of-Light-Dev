@@ -39,8 +39,10 @@ import { STRINGS } from './strings';
 import {
   contractsCountAr,
   landsCountAr,
+  landsObjectCountAr,
   monthsCountAr,
   plotsCountAr,
+  plotsObjectCountAr,
   projectsCountAr,
   requestsCountAr,
   workersCountAr,
@@ -300,7 +302,7 @@ function requestView(
     }
     if (countPrivatePlots(state.cubes) >= getPrivatePlotCap(state.cubes)) {
       approvalBlockersAr.push(
-        `سقف الأراضي الخاصة ممتلئ: ${plotsCountAr(countPrivatePlots(state.cubes))} من ${plotsCountAr(getPrivatePlotCap(state.cubes))}`
+        `سقف الأراضي الخاصة ممتلئ: ${plotsCountAr(countPrivatePlots(state.cubes))} من ${plotsObjectCountAr(getPrivatePlotCap(state.cubes))}`
       );
     }
     const plotInvalid =
@@ -486,7 +488,7 @@ export function citizenInvestmentFinancingProjectContractView(
     // lines below name «ذهب».
     `طلبات معلقة ${requestsCountAr(requests.length)}، مستنية بناء ${projectsCountAr(waitingBuildProjects)}`,
     `مشاريع مبنية ${projectsCountAr(builtPrivateProjects)}، عقود قائمة ${contractsCountAr(active.length)}`,
-    `أراضٍ خاصة ${landsCountAr(privatePlots)} من سقف ${landsCountAr(privatePlotCap)}`,
+    `أراضٍ خاصة ${landsCountAr(privatePlots)} من سقف ${landsObjectCountAr(privatePlotCap)}`,
     'المؤسس يدفع 65٪ على الأقل بعد احتياطيه',
     'التمويل يغطي عجز الأرض والمشروع بس',
     'الاحتياطي ما بيتموّلش، من مال المؤسس',

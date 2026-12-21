@@ -1023,6 +1023,7 @@ export const CURATED = [
   'tests/v31880-oblique-denominators-test.ts',
   'tests/v31881-build-menu-oblique-buildings-test.ts',
   'tests/v31882-marriage-pairs-oblique-denominator-test.ts',
+  'tests/v31883-private-plot-cap-oblique-denominator-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

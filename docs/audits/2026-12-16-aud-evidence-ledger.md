@@ -10887,3 +10887,15 @@ One-minute simulation sound (97,541 ticks, gold 1570,
 pop 16). Build green boot stamp V3.1882; manifest 427
 files digest fa35673a, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1883 private-plot cap oblique denominator: cap after
+«من»/«سقف» printed the nominative dual («من 2 قطعتان»,
+«سقف 2 أرضان»; cap floor(owned/2) reaches 2) while sibling
+counted faces use the oblique dual; now via new
+plotsObjectCountAr and existing landsObjectCountAr.
+Guard v31883 fail-before (8 defect fails + version/list)
+then 17/17 green incl. 60 ticks; v31882, honest-text
+(36/36), advisor-daily (83/83) green.
+One-minute simulation sound (94,873 ticks, gold 1574,
+pop 16). Build green boot stamp V3.1883; manifest 427
+files digest 091d22fd, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
