@@ -1,7 +1,8 @@
 // V3.692: Instinct V3.687 — daily report repeated the same idle
 // workplace warning verbatim per building (bakery no-flour x3,
 // weaving x2), crowding distinct causes out of the 3-line cap.
-// Identical warnings now group into one line with a xN count, the
+// Identical warnings now group into one line with a named repeat
+// count (V3.1893; originally a bare xN multiplier), the
 // overflow counts hidden PLACES, and stored briefings dedupe on
 // hydrate so old saves stop showing repeats too.
 import { createFreshGameState } from '../src/game/gameState';
@@ -14,7 +15,7 @@ import {
 
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.692', parseFloat(GAME_VERSION.slice(1)) >= 3.692, GAME_VERSION);
+ok('version >=V3.692', Number(GAME_VERSION.split('.')[1]) >= 692, GAME_VERSION);
 
 const s: any = createFreshGameState(Date.UTC(2026, 11, 17, 12), 11, createSeededRng(11));
 const owned = s.cubes.filter((c: any) => c.owner === 'player' && !c.isRocky).slice(0, 6);
@@ -42,11 +43,11 @@ const b = computeDailyBriefing(input(cubes));
 const texts = b.missing.map((l) => l.textAr);
 ok('no verbatim duplicate missing lines',
   new Set(texts).size === texts.length, JSON.stringify(texts));
-ok('grouped line carries xN count',
-  texts.some((t) => /×\d+/.test(t)), JSON.stringify(texts));
-ok('count adds no extra word token',
-  texts.filter((t) => /×\d+/.test(t))
-    .every((t) => !/\s×\d+/.test(t)), JSON.stringify(texts));
+ok('grouped line carries named repeat count',
+  texts.some((t) => /\nتكرر \d+ (?:مرتان|مرات|مرة)\.$/.test(t)),
+  JSON.stringify(texts));
+ok('no bare repeat multiplier',
+  texts.every((t) => !/×\d+/.test(t)), JSON.stringify(texts));
 
 // Stored briefing with repeats dedupes on hydrate, count preserved.
 const line = { severity: 'high', textAr: 'المخبز واقف: لا دقيق.', action: { type: 'none' } };
@@ -55,10 +56,11 @@ const stored = sanitizeDailyBriefingsOnHydrate([
 ] as any);
 ok('stored repeats collapse to one line', stored[0].missing.length === 1,
   JSON.stringify(stored[0].missing));
-ok('stored collapse keeps x3 count',
-  stored[0].missing[0].textAr.includes('×3'), stored[0].missing[0].textAr);
+ok('stored collapse keeps named 3-repeat count',
+  stored[0].missing[0].textAr.endsWith('\nتكرر 3 مرات.'),
+  stored[0].missing[0].textAr);
 
-// Control: a lone stored line passes through untouched, no x1.
+// Control: a lone stored line passes through untouched.
 const lone = sanitizeDailyBriefingsOnHydrate([
   { day: 4, read: false, events: [], missing: [line], guidance: [] },
 ] as any);

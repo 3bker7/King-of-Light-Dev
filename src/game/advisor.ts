@@ -4016,8 +4016,9 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     }
     // V3.692 (Instinct V3.687): identical warnings repeated per
     // building (bakery no-flour x3) and crowded distinct causes
-    // out of the cap. Group verbatim lines with a xN count; the
-    // overflow counts hidden places, not hidden groups.
+    // out of the cap. Group verbatim lines with a named repeat
+    // count (V3.1893); the overflow counts hidden places, not
+    // hidden groups.
     const groupedIdle = groupBriefLines(idle);
     for (const g of groupedIdle.slice(0, 3)) missing.push(g.line);
     const hiddenPlaces = groupedIdle
@@ -4464,9 +4465,10 @@ function isBriefLine(raw: unknown): raw is BriefLine {
 }
 
 /**
- * V3.692: collapse verbatim-identical briefing lines into one,
- * carrying the repeat count attached to the first word (no extra
- * word token). First occurrence keeps its action/severity/order.
+ * V3.692: collapse verbatim-identical briefing lines into one.
+ * V3.1893: name the repeat count on its own short line instead
+ * of gluing a bare multiplier to the first word. First
+ * occurrence keeps its action/severity/order.
  */
 function groupBriefLines(
   lines: BriefLine[]
@@ -4488,7 +4490,7 @@ function groupBriefLines(
     if (g.count > 1) {
       g.line = {
         ...g.line,
-        textAr: g.line.textAr.replace(/^(\S+)/, `$1×${g.count}`),
+        textAr: `${g.line.textAr}\nتكرر ${timesCountAr(g.count)}.`,
       };
     }
   }

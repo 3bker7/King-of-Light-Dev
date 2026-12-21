@@ -1033,6 +1033,7 @@ export const CURATED = [
   'tests/v31890-bourse-ledger-units-test.ts',
   'tests/v31891-advisor-building-delta-multiplier-test.ts',
   'tests/v31892-warehouse-label-multiplier-test.ts',
+  'tests/v31893-advisor-repeat-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

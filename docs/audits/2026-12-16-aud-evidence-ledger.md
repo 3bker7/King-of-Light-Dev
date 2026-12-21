@@ -11038,3 +11038,19 @@ simulation sound (110,706 ticks, gold 1658, pop 15).
 Build green boot stamp V3.1892; manifest 427 files
 digest 829ea61d, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1893 advisor repeat count: grouped advisor
+warnings glued a bare multiplier to the first word
+(«المخبز×3 واقف») while sibling counted faces name
+the count; now repeats are named on their own short
+line via timesCountAr («تكرر 2 مرتان» / «تكرر 3
+مرات» / «تكرر 11 مرة»). Display only; no reward
+or frozen-economy number changed. Guard v31893
+fail-before (6 defect fails + version/list) then
+green incl. 60 ticks, behavioural via stored-briefing
+hydrate grouping 2/3/11 and lone-line control;
+v3692 pins updated, v31892, honest-text,
+advisor-daily green (5/5 files). One-minute
+simulation sound (94,308 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1893; manifest 427 files
+digest 79ca41c2, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
