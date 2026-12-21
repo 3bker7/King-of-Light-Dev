@@ -14289,3 +14289,44 @@ files digest 66de725b,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2008 marriage
+eligible predicate:
+the without-partner
+line printed fixed
+plural «مؤهلون فرديًا»
+at eligible count
+one/two/eleven; now
+agrees via countedVerbAr
+«مؤهل فرديًا 1 مواطن» /
+«مؤهلان فرديًا
+2 مواطنان» /
+«مؤهلون فرديًا
+3 مواطنين» /
+«مؤهل فرديًا
+11 مواطنًا». Display
+only; no marriage rule
+or frozen-economy
+number changed. Guard
+v32008 failed before
+(4 defect fails plus
+version/list; proven
+behaviorally via
+marriageFormationView)
+then green incl. 60
+ticks; v31667 pin
+updated, v32007,
+v31973, v31980,
+v31988, v32001,
+honest-text,
+advisor-daily green
+17/17. One-minute
+simulation sound
+(95,032 ticks, gold
+1688, pop 16). Build
+green boot stamp
+V3.2008; manifest 427
+files digest 44ebd4bc,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

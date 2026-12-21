@@ -16,6 +16,7 @@ import { isStandingHotelTenant } from './houses';
 import {
   citizensCountAr,
   contractsCountAr,
+  countedVerbAr,
   forThemAr,
   menCountAr,
   possiblePairsObjectCountAr,
@@ -646,8 +647,10 @@ export function marriageFormationView(
     if (blockedOther > 0) {
       parts.push(`${citizensCountAr(blockedOther)} ${preventingThemAr(blockedOther)} سبب مسجل تاني في ${theirRecordsAr(blockedOther)}`);
     }
+    // V3.2008: eligible predicate agrees with its count
+    // («مؤهلان فرديًا 2 مواطنان»), not a fixed plural.
     linesAr.push(
-      `بلا شريك ممكن ${citizensCountAr(withoutPossiblePartner)}، مؤهلون فرديًا ${citizensCountAr(individuallyEligible)}.`
+      `بلا شريك ممكن ${citizensCountAr(withoutPossiblePartner)}، ${countedVerbAr(individuallyEligible, 'مؤهل', 'مؤهلان', 'مؤهلون')} فرديًا ${citizensCountAr(individuallyEligible)}.`
     );
     for (const part of parts) linesAr.push(part);
   }

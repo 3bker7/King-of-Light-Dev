@@ -73,7 +73,7 @@ const siblings = marriageFormationView(
 );
 ok('without partner and eligible name citizens',
   siblings.linesAr.some((l) =>
-    /^بلا شريك ممكن 2 مواطنان، مؤهلون فرديًا 2 مواطنان\.$/.test(l)),
+    /^بلا شريك ممكن 2 مواطنان، مؤهلان فرديًا 2 مواطنان\.$/.test(l)),
   siblings.linesAr.join(' | '));
 ok('only-relatives reason names citizens',
   siblings.linesAr.some((l) =>
