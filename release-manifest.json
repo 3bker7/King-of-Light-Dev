@@ -1,6 +1,6 @@
 {
- "version": "V3.1927",
- "digest": "0de29d16ce2ccbf8a42e3f9eec46d288fcb5fea35e07f5a6e3506532869f3ebd",
+ "version": "V3.1928",
+ "digest": "a3ee94827e91a042f3c39acee24eb60fe7922c1548b1fb8aa4aa5d431a925cb9",
  "files": [
   {
    "path": "index.html",
@@ -704,7 +704,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "ca305e1a589249cc6d4b751e1ecc24fbf8cafe93df7f6313b28d8bd87b177ce1"
+   "sha256": "c0d4d1b2e1aaa603b0e926f3a9bbe9bd8e5f4a6adcce139c5d4b934b7da84182"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -764,7 +764,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "a08c2dfef28d3b2cb8cbd61b6a01f5f61ddfb713fdedda727a1c37147de28e21"
+   "sha256": "060e4f030dbe056bc7f7e1c23a159e2551c1a79ffbc5d6170c5bd2d9acba71ed"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "11eafc780b49a3659d46e93a5be4ce30dee5064916e4a7413ac34aa30c8c3856"
+   "sha256": "eb4f0b5cd55c91a6ef34587901e7b2e7f4dbe84584213eec74f2e9f50583f5e2"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1416,7 +1416,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "24ea5fcc489f5cc32bd66fd8b9f1e026b827ab1c16c5406140e66a1217344a4c"
+   "sha256": "5115b28e2d0f2b17093978049b13b2484105f02bfa48159e74bfb31a067e5653"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "02ea7ff6024fc4e8dc358dc3bdcc9b60f6efebd9587f6c98f95464c1b840f022"
+   "sha256": "aeddf97c8a4a4e4378dd69febe8457945f99bd279b82ad168ea678ad37128765"
   },
   {
    "path": "src/game/visas.ts",

@@ -4,6 +4,7 @@ import {
   hoursObjectCountAr, marriagesDoneCountAr, minutesCountAr,
   minutesObjectCountAr, newbornsCountAr,
   secondsRemainingCountAr, sinceDaysCountAr, soulsCountAr,
+  soulsObjectCountAr,
   stepsCountAr, unitsObjectCountAr, workersCountAr,
   workersObjectCountAr,
 } from './countNounAr';
@@ -51,8 +52,10 @@ export const STRINGS = {
     awayBirths: (n: number) => `وُلد ${newbornsCountAr(n)}`,
     awayMarriages: (n: number) => marriagesDoneCountAr(n),
     awayGold: (n: number) => `متاجر شعبك ربحت ${formatGoldAmountAr(n)}`,
-    awayPopGrew: (n: number) => `ازداد شعبك ${soulsCountAr(n)}`,
-    awayPopShrank: (n: number) => `نقص شعبك ${soulsCountAr(n)}`,
+    // V3.1928: amount after a verb takes the oblique dual
+    // («ازداد شعبك 2 نسمتين», not «نسمتان»).
+    awayPopGrew: (n: number) => `ازداد شعبك ${soulsObjectCountAr(n)}`,
+    awayPopShrank: (n: number) => `نقص شعبك ${soulsObjectCountAr(n)}`,
     populationLine: (n: number) => `شعبك: ${soulsCountAr(n)}`,
     provincesLine: (n: number) =>
       n > 0 ? `مقاطعاتك: ${n}` : 'لا مقاطعات بعد — الأرض بانتظار أول مقاطعة',

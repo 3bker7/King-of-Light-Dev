@@ -59,9 +59,9 @@ const unstaffed = deriveBuildingAlerts({
   ...base, cubes: [farm], warehouse: state.warehouse,
 }).find((a) => a.kind === 'unstaffed')!;
 ok('unstaffed needs dual workers',
-  unstaffed.detailAr.includes('يحتاج 2 عاملان ليعمل'), unstaffed.detailAr);
+  unstaffed.detailAr.includes('يحتاج 2 عاملين ليعمل'), unstaffed.detailAr);
 ok('unstaffed missing dual workers',
-  unstaffed.detailAr.includes('ينقص\n2 عاملان بالضبط'), unstaffed.detailAr);
+  unstaffed.detailAr.includes('ينقص\n2 عاملين بالضبط'), unstaffed.detailAr);
 
 // Shortage mill: wheat need 2, stock 0 -> dual missing;
 // bakery flour stock 3 -> plural stock.
@@ -78,7 +78,7 @@ const shortage = deriveBuildingAlerts({
   warehouse: { ...state.warehouse, wheat: 0 },
 }).find((a) => a.kind === 'shortage')!;
 ok('shortage missing dual units',
-  shortage.detailAr.includes('ينقص 2 وحدتان'), shortage.detailAr);
+  shortage.detailAr.includes('ينقص 2 وحدتين'), shortage.detailAr);
 
 const bakery = state.cubes.find(
   (c) => c.owner === 'player' && c.id !== farm.id && c.id !== mill.id)!;

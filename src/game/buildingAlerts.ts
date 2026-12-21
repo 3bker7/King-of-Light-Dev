@@ -26,6 +26,7 @@ import { computeEmploymentCounts } from './workerCounts';
 import {
   alertsCountAr, alliesCountAr, plotsCountAr,
   timesCountAr, unitsCountAr, unitsObjectCountAr, workersCountAr,
+  workersObjectCountAr,
 } from './countNounAr';
 import type {
   Citizen,
@@ -482,9 +483,12 @@ export function deriveBuildingAlerts(input: {
           // V3.1917: the seated count names its workers too; it
           // printed bare («ويعمل فيه 1 الآن») beside named
           // needed/missing counts.
+          // V3.1928: needed/missing are amounts after a verb
+          // («يحتاج 2 عاملين», «ينقص 2 عاملين»); the seated
+          // subject stays nominative («يعمل فيه 2 عاملان»).
           detailAr: missing > 0
-            ? `${name} يحتاج ${workersCountAr(workers)} ليعمل،\nويعمل فيه ${workersCountAr(staffed)} الآن — من جوه ينقص\n${workersCountAr(missing)} بالضبط.`
-            : `${name} يحتاج ${workersCountAr(workers)} ومعيّن فيه ${workersCountAr(staffed)}،\nلكن توزيع العمالة لم يعتمد طاقمه كاملاً بعد —\nمن جوه عايز اعتماد الطاقم.`,
+            ? `${name} يحتاج ${workersObjectCountAr(workers)} ليعمل،\nويعمل فيه ${workersCountAr(staffed)} الآن — من جوه ينقص\n${workersObjectCountAr(missing)} بالضبط.`
+            : `${name} يحتاج ${workersObjectCountAr(workers)} ومعيّن فيه ${workersCountAr(staffed)}،\nلكن توزيع العمالة لم يعتمد طاقمه كاملاً بعد —\nمن جوه عايز اعتماد الطاقم.`,
           remedyAr: 'الحل سكان بالغين بلا عمل يتعينوا تلقائيًا أو سكن\nوخدمات تجذبهم؛ السكان مش للشراء ومفيش تاريخ تعيين مضمون.',
         });
         alerted = true;
@@ -498,7 +502,10 @@ export function deriveBuildingAlerts(input: {
                 const stock = Math.max(0, Math.floor(input.warehouse![inp.resource] ?? 0));
                 // V3.1674: stock and shortage name «وحدة» like the
                 // stewardship stock line; they ended bare.
-                return `يحتاج ${inp.amount} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة\nوبالمخزن ${unitsCountAr(stock)} — ينقص ${unitsCountAr(Math.max(0, inp.amount - stock))}`;
+                // V3.1928: the cycle amount names its units too
+                // («يحتاج 2 وحدتين قمح»), and the shortage amount
+                // after «ينقص» takes the oblique dual.
+                return `يحتاج ${unitsObjectCountAr(inp.amount)} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة\nوبالمخزن ${unitsCountAr(stock)} — ينقص ${unitsObjectCountAr(Math.max(0, inp.amount - stock))}`;
               })
               .join('\n')
           : null;

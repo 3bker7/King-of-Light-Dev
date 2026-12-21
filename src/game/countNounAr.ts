@@ -1217,6 +1217,15 @@ export const typesAfterMinCountAr = (n: number): string =>
 export const soulsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, SOUL_COUNT_FORMS_AR)}`;
 
+export const SOUL_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نسمة', two: 'نسمتين', few: 'نسمات', many: 'نسمة',
+};
+
+/** «ازداد شعبك 2 نسمتين» — soul amount after a verb
+ *  (oblique dual, V3.1928). */
+export const soulsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SOUL_OBJECT_COUNT_FORMS_AR)}`;
+
 /** «تمّت 3 زيجات» / «تمّ 2 زواجان» — marriages done, verb agrees. */
 export const marriagesDoneCountAr = (n: number): string =>
   n === 2 || (n % 100 >= 11 && n % 100 <= 99)

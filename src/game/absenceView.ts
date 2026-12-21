@@ -15,7 +15,8 @@ import { ABSENCE_MAX_SECONDS } from './absenceClock';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { formatDurationArabic, formatDurationObjectArabic } from './strings';
 import {
-  citizensCountAr, countedNounAr, timesObjectCountAr,
+  citizensCountAr, countedNounAr, pointsObjectCountAr,
+  timesObjectCountAr,
   DAY_COUNT_FORMS_AR, POINT_COUNT_FORMS_AR,
   SOUL_COUNT_FORMS_AR, UNIT_COUNT_FORMS_AR,
 } from './countNounAr';
@@ -76,7 +77,9 @@ export function awaySummaryView(report: AwayReportData): {
       );
     if (absence.reputationDelta !== 0)
       linesAr.push(
-        `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${Math.abs(absence.reputationDelta)} ${countedNounAr(absence.reputationDelta, POINT_COUNT_FORMS_AR)}`
+        // V3.1928: amount after «زادت/نقصت» takes the oblique
+        // dual («زادت 2 نقطتين», not «نقطتان»).
+        `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${pointsObjectCountAr(Math.abs(absence.reputationDelta))}`
       );
     if (absence.shieldedDefections > 0)
       linesAr.push(

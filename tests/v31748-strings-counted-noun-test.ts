@@ -31,7 +31,7 @@ ok('away births dual', e.awayBirths(2).includes('2 مولودان جديدان')
 ok('away marriages plural', e.awayMarriages(3).includes('3 زيجات'), e.awayMarriages(3));
 ok('away marriages dual', e.awayMarriages(2).includes('2 زواجان'), e.awayMarriages(2));
 ok('pop grew plural', e.awayPopGrew(3).includes('3 نسمات'), e.awayPopGrew(3));
-ok('pop shrank dual', e.awayPopShrank(2).includes('2 نسمتان'), e.awayPopShrank(2));
+ok('pop shrank dual', e.awayPopShrank(2).includes('2 نسمتين'), e.awayPopShrank(2));
 ok('population plural', e.populationLine(5).includes('5 نسمات'), e.populationLine(5));
 ok('population many', e.populationLine(11).includes('11 نسمة'), e.populationLine(11));
 

@@ -11709,3 +11709,35 @@ boot stamp V3.1927; manifest 427 files
 digest 0de29d16, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1928 verb-amount dual:
+Amount-after-verb faces printed
+the nominative dual («يحتاج 2
+عاملان», «ينقص 2 عاملان/وحدتان»,
+«زادت 2 نقطتان», «ازداد شعبك 2
+نسمتان»), the class fixed for
+«تكرر 2 مرتين» (V3.1896) and
+«سددت 2 عقدين» (V3.1921); the
+shortage cycle amount was bare
+(«يحتاج 2 قمح»). Now oblique dual
+via object helpers (+ new
+soulsObjectCountAr) and the cycle
+amount named in units; seated
+subject and population line stay
+nominative. Display only; no
+staffing, shortage, reputation or
+population number changed.
+Guard v31928 fail-before (9 defect
+fails + version/list, behavioral)
+then green incl. 60 ticks; v31927,
+v31724, v31748, v31917, honest-text,
+advisor-daily green (15/15 files,
+pins updated); v31212 and v3794
+fails identical on V3.1927 base,
+not this slice.
+One-minute simulation sound (97,400
+ticks, gold 1569, pop 16). Build green
+boot stamp V3.1928; manifest 427 files
+digest a3ee9482, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
