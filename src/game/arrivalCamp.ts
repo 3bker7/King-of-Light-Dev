@@ -2,6 +2,7 @@ import { GRID_SIZE, THEMES } from './constants';
 import { getHousingQueue } from './housingOffice';
 import { findPalaceCube } from './production';
 import { isSeaCube } from './provinces';
+import { citizensCountAr, waitingVerbAr } from './countNounAr';
 import type { Bridge } from './bridges';
 import type { ArrivalCamp, Citizen, Cube, SlotIndex } from './types';
 import { type AnchorPoint, getBuildingAnchors } from '../world3d/anchors';
@@ -29,7 +30,7 @@ export function arrivalCampCardLinesAr(
     ...(residentNames.length > 0 ? ['السكان:', ...residentNames] : []),
     residentCount === 1
       ? 'أسرة واحدة بلا بيت تنتظر في المخيم.'
-      : `${residentCount} من شعبك بلا بيت ينتظرون في المخيم.`,
+      : `${citizensCountAr(residentCount)} من شعبك بلا بيت ${waitingVerbAr(residentCount)} في المخيم.`,
     // V3.932: residentIds holds queue applicants only — the count
     // is not every homeless family member, and tents are a fixed
     // 2-3 visual, not one tent per family. Declare both limits.

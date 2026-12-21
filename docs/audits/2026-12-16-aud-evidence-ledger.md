@@ -10129,3 +10129,15 @@ files). One-minute simulation sound (94,536 ticks, gold
 1573, pop 16). Build green boot stamp V3.1817; manifest
 427 files digest 89a22fb8, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1818 arrival-camp counted noun: camp card printed a bare
+count with fixed plural verb («2 من شعبك بلا بيت ينتظرون»)
+while sibling faces name the counted noun. Now via
+citizensCountAr + waitingVerbAr («2 مواطنان … ينتظران»,
+«11 مواطنًا … ينتظر»). Guard v31818 fail-before (4 defect
+fails + version/list) then 11/11 green incl. 60 ticks;
+v31818, v31817, v3815, v3932, honest-text, advisor-daily
+green (14/16 files; v3950/v3978 sole failures identical
+on V3.1817 base). One-minute simulation sound (92,529
+ticks, gold 1573, pop 16). Build green boot stamp
+V3.1818; manifest 427 files digest 3c13f124, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
