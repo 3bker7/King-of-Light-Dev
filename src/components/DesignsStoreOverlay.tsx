@@ -340,6 +340,7 @@ export function DesignsStoreOverlay({
                       key={pkgId}
                       type="button"
                       aria-label={`اضغط حزمة ${pkg.nameAr}`}
+                      aria-pressed={isSelected}
                       onClick={() => {
                         setSelectedPackageId(pkgId);
                         onSelectPackage?.(pkgId);
@@ -352,7 +353,7 @@ export function DesignsStoreOverlay({
                     >
                       <span className="flex items-center justify-between gap-2">
                         <span className="font-extrabold text-[#2B2118]">
-                          {pkg.nameAr}
+                          {isSelected ? '✓ ' : ''}{pkg.nameAr}
                         </span>
                         <span
                           className={`px-1.5 py-0.5 rounded-md border text-xs font-extrabold ${
