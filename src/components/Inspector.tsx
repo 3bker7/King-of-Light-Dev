@@ -91,7 +91,7 @@ import {
 } from '../game/citizenInvestmentView';
 import { CLOTHING_PURCHASE_RULES_AR } from '../game/wardrobe';
 import { citizenClothingPurchaseWearView } from '../game/clothingView';
-import { skillFactorForWorkers } from '../game/skills';
+import { crewSkillLineAr, skillFactorForWorkers } from '../game/skills';
 import {
   CHAIN_INTRO_CARDS,
   PROFESSION_TOOL_SLOTS,
@@ -992,8 +992,9 @@ function SlotCard({
           {crewSkillFactor !== null && (
             <div className="text-[#4F3F2B]">
               {/* V3.801: plain line under 12 words (احمد law
-                  2026-12-17); was a 15-word technical line. */}
-              مهارة الطاقم ×{crewSkillFactor.toFixed(2)}: الإنتاج أسرع بنفس النسبة. و×1.00 بلا ممارسة.
+                  2026-12-17). V3.1898: gain named as a percent,
+                  never a raw decimal multiplier. */}
+              {crewSkillLineAr(crewSkillFactor)}
             </div>
           )}
           {chainStatus.blockerAr && (

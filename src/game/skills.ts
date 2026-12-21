@@ -93,6 +93,21 @@ export function skillFactorForWorkers(
 }
 
 /**
+ * V3.1898 — plain player line for the crew pace factor: the gain
+ * named as a percent, never a raw decimal multiplier («×1.23»).
+ * No practice says so in words; a gain too small to round to 1٪
+ * is «قليلًا», never a false «0٪». Display only.
+ */
+export function crewSkillLineAr(factor: number): string {
+  if (!Number.isFinite(factor) || factor <= 1) {
+    return 'الطاقم بلا ممارسة: لا تسريع للإنتاج بعد.';
+  }
+  const pct = Math.round((factor - 1) * 100);
+  if (pct <= 0) return 'مهارة الطاقم تسرّع الإنتاج قليلًا بالممارسة.';
+  return `مهارة الطاقم تسرّع الإنتاج ${pct}٪ بالممارسة.`;
+}
+
+/**
  * One month of practice for every citizen who actually WORKED the
  * month that just ended. V3.283: ending the monthly processor with
  * a job is not proof of work — crown/private matching inside that

@@ -11114,3 +11114,16 @@ One-minute simulation sound (93,971 ticks, gold 1573,
 pop 16). Build green boot stamp V3.1897; manifest 427
 files digest 1c545c8e, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1898 crew skill plain percent: Inspector crew line
+printed a raw decimal multiplier («مهارة الطاقم ×1.23 …
+و×1.00 بلا ممارسة») while sibling percent faces name the
+gain plainly; now crewSkillLineAr names it («تسرّع
+الإنتاج 50٪ بالممارسة», no practice in words, tiny gain
+«قليلًا» never 0٪). Display only; no skill or
+frozen-economy number changed. Guard v31898 fail-before
+(4 defect fails + version/list) then green incl. 60
+ticks, behavioural via real practice factors; v31897,
+honest-text, advisor-daily green. One-minute simulation
+sound (95,636 ticks, gold 1286, pop 13). Build green
+boot stamp V3.1898; manifest 427 files, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

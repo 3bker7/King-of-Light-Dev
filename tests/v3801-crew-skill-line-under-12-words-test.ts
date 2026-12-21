@@ -6,7 +6,7 @@
 // now says the same plainly: factor, production faster by the same
 // ratio, and x1.00 with no practice. No skill numbers change.
 import { readFileSync } from 'node:fs';
-import { skillFactorForWorkers } from '../src/game/skills';
+import { crewSkillLineAr, skillFactorForWorkers } from '../src/game/skills';
 import { GAME_VERSION } from '../src/game/updateGuard';
 import type { Citizen } from '../src/game/types';
 
@@ -33,7 +33,7 @@ check('practiced crew factor is real and above baseline',
 check('no-practice crew factor is exactly the named baseline',
   skillFactorForWorkers([novice], 'bakery') === 1);
 
-const line = `مهارة الطاقم ×${factor.toFixed(2)}: الإنتاج أسرع بنفس النسبة. و×1.00 بلا ممارسة.`;
+const line = crewSkillLineAr(factor); // V3.1898 plain percent
 check('crew-skill line is under 12 words', words(line) < 12,
   `${words(line)} ${line}`);
 check('old line would break the law (defect shape)',
@@ -42,7 +42,7 @@ check('old line would break the law (defect shape)',
 const inspector = readFileSync(
   new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
 check('inspector shows the short plain crew-skill line',
-  inspector.includes('مهارة الطاقم ×{crewSkillFactor.toFixed(2)}: الإنتاج أسرع بنفس النسبة. و×1.00 بلا ممارسة.'));
+  inspector.includes('crewSkillLineAr(crewSkillFactor)'));
 check('old technical crew-skill line is gone',
   !inspector.includes('العامل الذي يقرأه محرك الإنتاج'));
 

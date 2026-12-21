@@ -1038,6 +1038,7 @@ export const CURATED = [
   'tests/v31895-non-treasury-ledger-gold-name-test.ts',
   'tests/v31896-times-object-dual-test.ts',
   'tests/v31897-component-hundred-score-test.ts',
+  'tests/v31898-crew-skill-plain-percent-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
