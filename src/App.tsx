@@ -4953,7 +4953,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {(devMarketBlocked || ownSuspended) && worldPanelError && (
         <div dir="rtl" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
           {worldPanelError}
-          <button onClick={() => setWorldPanelError(null)} style={{ marginInlineStart: 10 }}>✕</button>
+          <button
+            type="button"
+            aria-label="إغلاق رسالة الخطأ"
+            onClick={() => setWorldPanelError(null)}
+            className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-white/80 hover:text-white text-xs font-extrabold align-middle"
+            style={{ marginInlineStart: 10 }}
+          >
+            ✕
+          </button>
         </div>
       )}
       {ownSuspended && (
