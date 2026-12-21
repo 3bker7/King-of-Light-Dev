@@ -12322,3 +12322,29 @@ manifest 427 files digest
 140a6c3b, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1950 bank lands counted noun:
+the People's Bank land tile
+printed a fixed plural for
+every count («1 أراضٍ»,
+«2 أراضٍ», «11 أراضٍ»), while
+landsCountAr already exists in
+the countedNounAr family. Tile
+now names أرض («1 أرض»,
+«2 أرضان», «3 أراضٍ»,
+«11 أرضًا»). Display only; no
+land, price or frozen-economy
+number changed. Guard v31950
+failed before (2 defect fails
++ version/list) then green 7/7
+incl. 60 ticks; v31949,
+honest-text, advisor-daily
+green; v31165/v31168 fails
+identical to V3.1949 base.
+One-minute simulation sound
+(93,400 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1950;
+manifest 427 files digest
+d14f80bd, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

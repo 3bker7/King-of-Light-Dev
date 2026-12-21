@@ -50,6 +50,7 @@ import {
 import { findPalaceCube, getManhattanDistanceToPalace } from '../game/production';
 import {
   contractsCountAr,
+  landsCountAr,
   missedInstallmentsCountAr,
   pledgedLandsCountAr,
   stepsObjectCountAr,
@@ -791,7 +792,8 @@ export function BankOverlay({
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
                 <div className="text-xs text-[#6F5C43] font-bold">أرض عنده</div>
                 <div className="font-black text-[#14524A] tabular-nums-latin">
-                  {bankCubes.length} أراضٍ ({bankLandsTotalAsk} ذهب)
+                  {/* V3.1950: land count names its counted noun. */}
+                  {landsCountAr(bankCubes.length)} ({bankLandsTotalAsk} ذهب)
                 </div>
               </div>
             </div>
