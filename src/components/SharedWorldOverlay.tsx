@@ -165,6 +165,9 @@ export function SharedWorldOverlay({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="العالم المشترك"
         data-ui="shared-panel" className="game-panel w-full max-w-md max-h-[88dvh] p-3 flex flex-col gap-3.5"
         onClick={(e) => e.stopPropagation()}
       >
