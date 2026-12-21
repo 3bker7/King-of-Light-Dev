@@ -87,7 +87,7 @@ const sameGender = marriageFormationView(
 );
 ok('no-opposite reason names citizens',
   sameGender.linesAr.some((l) =>
-    /^2 مواطنان مفيش أعزب بالغ من الجنس التاني ليهم$/.test(l)),
+    /^2 مواطنان مفيش أعزب بالغ من الجنس التاني لهما$/.test(l)),
   sameGender.linesAr.join(' | '));
 
 // Neither employed nor CV: responsibility reason count.

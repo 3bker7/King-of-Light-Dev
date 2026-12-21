@@ -12974,3 +12974,32 @@ V3.1972; manifest 427 files
 digest 9600e468, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1973 Marriage
+no-opposite pronoun:
+marriage office printed
+fixed plural pronoun
+«1 مواطن مفيش أعزب بالغ
+من الجنس التاني ليهم»
+(and the dual). Now
+forThemAr: «له» / «لهما» /
+«لهم», 11 keeps plural.
+Display only; no marriage
+rule or frozen-economy
+number changed. Guard
+v31973 failed before
+(6 defect fails + version
++ list, behaviourally
+1/2/3/11) then green
+10/10 incl. 60 ticks;
+v31972, v31667 (pin
+updated), honest-text,
+advisor-daily green
+(13/13 files). One-minute
+simulation sound (92,322
+ticks, gold 1578, pop 16).
+Build green boot stamp
+V3.1973; manifest 427 files
+digest b09fe60a, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

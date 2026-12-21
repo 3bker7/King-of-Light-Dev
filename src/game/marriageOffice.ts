@@ -16,6 +16,7 @@ import { isStandingHotelTenant } from './houses';
 import {
   citizensCountAr,
   contractsCountAr,
+  forThemAr,
   menCountAr,
   possiblePairsObjectCountAr,
   womenCountAr,
@@ -624,7 +625,7 @@ export function marriageFormationView(
   if (withoutPossiblePartner > 0) {
     const parts: string[] = [];
     if (noOppositeSingle > 0) {
-      parts.push(`${citizensCountAr(noOppositeSingle)} مفيش أعزب بالغ من الجنس التاني ليهم`);
+      parts.push(`${citizensCountAr(noOppositeSingle)} مفيش أعزب بالغ من الجنس التاني ${forThemAr(noOppositeSingle)}`);
     }
     if (onlyRelatives > 0) {
       parts.push(`${citizensCountAr(onlyRelatives)} اللي موجودين من الجنس التاني قرايبهم القريبين`);
