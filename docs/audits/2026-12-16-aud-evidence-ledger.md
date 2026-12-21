@@ -12402,3 +12402,31 @@ manifest 427 files digest
 c066e9be, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1953 Inspector output units
+counted noun: the production
+line printed the output amount
+bare before the resource name
+(«ينتج 2 سمك في كل دورة»),
+while the building-info sibling
+names its units through the
+countedNounAr family and
+unitsObjectCountAr was already
+imported in strings.ts. The line
+now names units in the object
+form («ينتج 2 وحدتين سمك في
+كل دورة», «3 وحدات», «11
+وحدة»). Display only; no output
+amount or frozen-economy number
+changed. Guard v31953 failed
+before (6 defect fails, bare
+«ينتج 2 سمك») then green incl.
+60 ticks; v31952, honest-text,
+advisor-daily green (12/12
+files). One-minute simulation
+sound (96,217 ticks, gold 1282,
+pop 13). Build green boot stamp
+V3.1953; manifest 427 files
+digest b1b7d704, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

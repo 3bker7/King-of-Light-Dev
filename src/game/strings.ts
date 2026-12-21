@@ -463,8 +463,10 @@ export const STRINGS = {
     // conditions are unmet.
     cycleStopped: 'متوقف',
     operatingConditions: 'يجب تحقيق شروط التشغيل',
+    // V3.1953: name the output units like the building-info sibling
+    // («ينتج 2 وحدتين سمك», not a bare «ينتج 2 سمك»).
     outputPerCycle: (amount: number, resourceName: string) =>
-      `ينتج ${amount} ${resourceName} في كل دورة`,
+      `ينتج ${unitsObjectCountAr(amount)} ${resourceName} في كل دورة`,
     houseCapacityLabel: (cap: number) => `يؤوي ${cap} من السكان`,
     seaAdjacencyBonus: (pct: number, neighbors: number) =>
       neighbors > 0
