@@ -5,7 +5,7 @@ import {
   materialRequirementsView,
 } from '../game/materialRequirements';
 import { formatSilverAr } from '../game/silver';
-import { alliesCountAr, unitsCountAr } from '../game/countNounAr';
+import { alliesCountAr, unitsCountAr, unitsObjectCountAr } from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import type {
   Citizen,
@@ -114,7 +114,7 @@ export function MaterialRequirementsCard({
                 key={res}
                 type="button"
                 aria-pressed={isPicked}
-                aria-label={`${STRINGS.resources[res]} ${unitsCountAr(warehouse[res] ?? 0)} من ${unitsCountAr(needed)} — اختر طريقة الحصول`}
+                aria-label={`${STRINGS.resources[res]} ${unitsCountAr(warehouse[res] ?? 0)} من ${unitsObjectCountAr(needed)} — اختر طريقة الحصول`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setPicked(isPicked ? null : res);
@@ -128,7 +128,7 @@ export function MaterialRequirementsCard({
                 <ResourceIcon resource={res} className="w-3.5 h-3.5 shrink-0" />
                 <span>{STRINGS.resources[res]}</span>
                 <span>
-                  {unitsCountAr(warehouse[res] ?? 0)} من {unitsCountAr(needed)}
+                  {unitsCountAr(warehouse[res] ?? 0)} من {unitsObjectCountAr(needed)}
                 </span>
               </button>
             );
@@ -194,7 +194,7 @@ export function MaterialRequirementsCard({
               key={res}
               type="button"
               aria-pressed={isPicked}
-              aria-label={`${STRINGS.resources[res]} ${unitsCountAr(have)} من ${unitsCountAr(needed)} — اختر طريقة الحصول`}
+              aria-label={`${STRINGS.resources[res]} ${unitsCountAr(have)} من ${unitsObjectCountAr(needed)} — اختر طريقة الحصول`}
               onClick={(e) => {
                 e.stopPropagation();
                 setPicked(isPicked ? null : res);
@@ -210,7 +210,7 @@ export function MaterialRequirementsCard({
               <ResourceIcon resource={res} className="w-3.5 h-3.5 shrink-0" />
               <span>{STRINGS.resources[res]}</span>
               <span>
-                {unitsCountAr(have)} من {unitsCountAr(needed)}
+                {unitsCountAr(have)} من {unitsObjectCountAr(needed)}
               </span>
             </button>
           );

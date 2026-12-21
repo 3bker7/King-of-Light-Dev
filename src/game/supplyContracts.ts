@@ -15,7 +15,7 @@ import type {
 import { STRINGS, nameOrFallbackAr } from './strings';
 import { formatSilverAr, purseValueSilver, roundToCopperStep } from './silver';
 import {
-  citizensCountAr, contractsCountAr, unitsCountAr,
+  citizensCountAr, contractsCountAr, unitsCountAr, unitsObjectCountAr,
 } from './countNounAr';
 
 export interface SupplyOffer {
@@ -261,7 +261,7 @@ export function deliverSupplyContract(state: GameState, contractId: string): Con
   const deliveredQuantity = contract.deliveredQuantity + moved;
   return {
     ok: true,
-    toastAr: `نُفّذ التسليم ${unitsCountAr(moved)} من ${unitsCountAr(contract.quantity)}\n${supplyResourceNameAr(contract.resource)} — الدفع يحرر الضمان\nمرة واحدة`,
+    toastAr: `نُفّذ التسليم ${unitsCountAr(moved)} من ${unitsObjectCountAr(contract.quantity)}\n${supplyResourceNameAr(contract.resource)} — الدفع يحرر الضمان\nمرة واحدة`,
     state: {
       ...state, warehouse, chains: { ...state.chains, stores },
       supplyContracts: replace(state, {
@@ -403,6 +403,6 @@ export function deriveInterdependenceLines(state: GameState): string[] {
       ? `سمعة عقود: خلصت ${contractsCountAr(settled.length)} من ${contractsCountAr(settled.length + breached.length)}\nما كملتش ${contractsCountAr(breached.length)}، قائمة ${contractsCountAr(due.length)}`
       : 'سمعة عقود: غير منشور — لا سجل بعد',
     // V3.829: due month / reason / delivered each own short line.
-    ...due.map((c) => `ميعاده شهر ${c.dueMonth}:\n${c.reasonAr}\nسُلّم ${unitsCountAr(c.deliveredQuantity)} من ${unitsCountAr(c.quantity)}`),
+    ...due.map((c) => `ميعاده شهر ${c.dueMonth}:\n${c.reasonAr}\nسُلّم ${unitsCountAr(c.deliveredQuantity)} من ${unitsObjectCountAr(c.quantity)}`),
   ];
 }

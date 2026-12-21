@@ -862,7 +862,7 @@ export function executeCrossOwnerStorageSale(args: {
   return {
     ok: true,
     reasonAr: partial
-      ? `قبول جزئي: بيع ${unitsObjectCountAr(qty)} من ${unitsCountAr(qtyRequested)} ${GOOD_PHYSICAL[args.good].nameAr} ودُفع\nثمن المقبول فقط.\n${accept.reasonAr}`
+      ? `قبول جزئي: بيع ${unitsObjectCountAr(qty)} من ${unitsObjectCountAr(qtyRequested)} ${GOOD_PHYSICAL[args.good].nameAr} ودُفع\nثمن المقبول فقط.\n${accept.reasonAr}`
       : 'صفقة بورصة حقيقية بين مالكين بإيصال متسلسل —\nالسعر تحرك في نفس الثانية',
     totalSilver, unitSilver, qtyRequested, qtyAccepted: qty, partial,
     sellerStock, buyerStock, receipt, instant,

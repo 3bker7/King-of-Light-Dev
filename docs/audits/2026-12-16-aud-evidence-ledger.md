@@ -10798,3 +10798,16 @@ simulation sound (95,905 ticks, gold 1688, pop 16). Build
 green boot stamp V3.1875; manifest 427 files digest 870ceecd,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1876 units oblique denominator: unit denominators after
+«من» (material chips visible+aria both levels, supply-contract
+delivery toast/due line/advisor overlay, partial-acceptance)
+printed the nominative dual («من 2 وحدتان») while sibling
+counted faces use the oblique dual after a preposition; now
+via existing unitsObjectCountAr («من 2 وحدتين», «3 وحدات»,
+«11 وحدة»). Guard v31876 fail-before (10 defect fails +
+version/list) then green 23/23 incl. 60 ticks; v31875, v31845,
+v31850, v31702, honest-text (36/36), advisor-daily (83/83)
+green. One-minute simulation sound (96,796 ticks, gold 1569,
+pop 16). Build green boot stamp V3.1876; manifest 427 files
+digest f00651f8, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

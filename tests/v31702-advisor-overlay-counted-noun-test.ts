@@ -35,7 +35,7 @@ const overlay = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 ok('no raw delivered units', !overlay.includes('{c.deliveredQuantity} وحدة') &&
   !overlay.includes('{c.quantity} وحدة'));
 ok('delivered line uses helper',
-  overlay.includes('سُلّم {unitsCountAr(c.deliveredQuantity)} من {unitsCountAr(c.quantity)}'));
+  overlay.includes('سُلّم {unitsCountAr(c.deliveredQuantity)} من {unitsObjectCountAr(c.quantity)}'));
 ok('no raw tax mood points', !overlay.includes('} نقطة`'));
 ok('tax mood uses helper', overlay.includes('pointsCountAr(Math.abs(taxMoodDelta))'));
 ok('no raw salary workers', !overlay.includes('عاملاً'));

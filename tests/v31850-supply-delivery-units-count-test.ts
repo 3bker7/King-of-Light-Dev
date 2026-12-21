@@ -55,7 +55,7 @@ for (const [quantity, stock, want] of cases) {
 const src = readFileSync('src/game/supplyContracts.ts', 'utf8');
 ok('no bare moved/quantity ratio', !src.includes('${moved}/${contract.quantity}'));
 ok('both sides named units',
-  src.includes('نُفّذ التسليم ${unitsCountAr(moved)} من ${unitsCountAr(contract.quantity)}'));
+  src.includes('نُفّذ التسليم ${unitsCountAr(moved)} من ${unitsObjectCountAr(contract.quantity)}'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK' });

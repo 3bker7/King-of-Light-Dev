@@ -64,7 +64,7 @@ import { openGoalLines } from '../game/openGoals';
 import { formatCoinsAr } from '../game/kingsCoin';
 import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { countWorkingCitizens } from '../game/workerCounts';
-import { contractsCountAr, decisionsCountAr, faxesCountAr, pointsCountAr, registeredDiamondsCountAr, requestsCountAr, unitsCountAr, workersCountAr } from '../game/countNounAr';
+import { contractsCountAr, decisionsCountAr, faxesCountAr, pointsCountAr, registeredDiamondsCountAr, requestsCountAr, unitsCountAr, unitsObjectCountAr, workersCountAr } from '../game/countNounAr';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
 import type {
@@ -842,7 +842,7 @@ export function AdvisorOverlay({
                 {/* V3.829: reason + delivery facts own short lines. */}
                 <div className="text-[#4F3F2B] font-bold">
                   <span className="whitespace-pre-line block">{c.reasonAr}</span>
-                  <span className="block">سُلّم {unitsCountAr(c.deliveredQuantity)} من {unitsCountAr(c.quantity)}، ضمان {formatSilverAr(c.escrowSilver)}</span>
+                  <span className="block">سُلّم {unitsCountAr(c.deliveredQuantity)} من {unitsObjectCountAr(c.quantity)}، ضمان {formatSilverAr(c.escrowSilver)}</span>
                   <span className="block">ميعاد التسليم شهر {c.dueMonth}</span>
                 </div>
                 {onSupplyContract && (

@@ -2,7 +2,7 @@
 // («الطوب 2/3») and aria named only the needed side; name both
 // sides in units via existing unitsCountAr. Display only.
 import { readFileSync } from 'node:fs';
-import { unitsCountAr } from '../src/game/countNounAr';
+import { unitsCountAr, unitsObjectCountAr } from '../src/game/countNounAr';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { GAME_VERSION } from '../src/game/updateGuard';
 
@@ -25,20 +25,20 @@ const cases: Array<[number, number, string]> = [
   [3, 11, '3 وحدات من 11 وحدة'],
 ];
 for (const [have, needed, want] of cases) {
-  const got = `${unitsCountAr(have)} من ${unitsCountAr(needed)}`;
+  const got = `${unitsCountAr(have)} من ${unitsObjectCountAr(needed)}`;
   ok(`chip ${have}/${needed}`, got === want, got);
   ok(`chip ${have}/${needed} under 12 words`, words(got) < 12, got);
 }
 
 const src = readFileSync('src/components/MaterialRequirementsCard.tsx', 'utf8');
 ok('level1 aria names both sides',
-  src.includes('aria-label={`${STRINGS.resources[res]} ${unitsCountAr(warehouse[res] ?? 0)} من ${unitsCountAr(needed)} — اختر طريقة الحصول`}'));
+  src.includes('aria-label={`${STRINGS.resources[res]} ${unitsCountAr(warehouse[res] ?? 0)} من ${unitsObjectCountAr(needed)} — اختر طريقة الحصول`}'));
 ok('level2 aria names both sides',
-  src.includes('aria-label={`${STRINGS.resources[res]} ${unitsCountAr(have)} من ${unitsCountAr(needed)} — اختر طريقة الحصول`}'));
+  src.includes('aria-label={`${STRINGS.resources[res]} ${unitsCountAr(have)} من ${unitsObjectCountAr(needed)} — اختر طريقة الحصول`}'));
 ok('level1 visible chip names units',
-  src.includes('{unitsCountAr(warehouse[res] ?? 0)} من {unitsCountAr(needed)}'));
+  src.includes('{unitsCountAr(warehouse[res] ?? 0)} من {unitsObjectCountAr(needed)}'));
 ok('level2 visible chip names units',
-  src.includes('{unitsCountAr(have)} من {unitsCountAr(needed)}'));
+  src.includes('{unitsCountAr(have)} من {unitsObjectCountAr(needed)}'));
 ok('no bare visible ratio level1', !src.includes('{warehouse[res] ?? 0}/{needed}'));
 ok('no bare visible ratio level2', !src.includes('{have}/{needed}'));
 ok('no bare aria ratio', !src.includes('}/${unitsCountAr(needed)}'));
