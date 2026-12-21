@@ -51,7 +51,7 @@ ok('ally count named',
   view2.linesAr.some((l) => l.includes('مستني الحليف (2 حليفان)')),
   view2.linesAr.join(' | '));
 ok('open request count named',
-  view2.linesAr.some((l) => l.startsWith('طلبات مفتوحة 1 طلب ·')),
+  view2.linesAr.some((l) => l.startsWith('طلب مفتوح 1 طلب ·')),
   view2.linesAr.join(' | '));
 ok('every details line under 12 words',
   [...view1.linesAr, ...view2.linesAr].every((l) => words(l) < 12),

@@ -19,8 +19,8 @@ import { getEffectiveBuyPrice } from './economy';
 import { STRINGS } from './strings';
 import { formatSilverAr } from './silver';
 import {
-  alliesCountAr, requestsCountAr, typesCountAr, typesObjectCountAr,
-  unitsCountAr,
+  alliesCountAr, countedVerbAr, requestsCountAr, typesCountAr,
+  typesObjectCountAr, unitsCountAr,
 } from './countNounAr';
 import type {
   Citizen,
@@ -222,7 +222,7 @@ export function materialRequirementsView(input: {
             ]),
         ...(openCount > 0
           ? [
-              `طلبات مفتوحة ${requestsCountAr(openCount)} · ضمان ${formatSilverAr(openEscrow)}.`,
+              `${countedVerbAr(openCount, 'طلب مفتوح', 'طلبان مفتوحان', 'طلبات مفتوحة')} ${requestsCountAr(openCount)} · ضمان ${formatSilverAr(openEscrow)}.`,
               'تكرار نفس الخامة والجهة يترفض.',
             ]
           : []),
