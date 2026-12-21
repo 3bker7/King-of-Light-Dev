@@ -1185,6 +1185,7 @@ export const CURATED = [
   'tests/v32042-lore-shops-header-agreement-test.ts',
   'tests/v32043-clothing-shops-header-agreement-test.ts',
   'tests/v32044-material-open-requests-header-agreement-test.ts',
+  'tests/v32045-investment-private-plots-header-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
