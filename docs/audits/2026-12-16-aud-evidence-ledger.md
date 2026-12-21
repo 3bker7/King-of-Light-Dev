@@ -10307,3 +10307,16 @@ V3.1832 base. One-minute simulation sound (92,676 ticks,
 gold 1574, pop 16). Build green boot stamp V3.1833;
 manifest 427 files digest d7679d2b, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1834 missed-installment fax count nouns: benevolent-loan
+and istisna miss faxes printed the ratio bare («(1/3)»,
+«(2/2)»); now via new installmentsCountAr and existing
+missedInstallmentsCountAr («1 قسط فات من 3 أقساط»,
+«2 قسطان فاتا من 2 قسطان»). Guard v31834 fail-before
+(helper missing, bare ratios in source) then green incl.
+60 ticks; v31834, v31833, honest-text, advisor-daily
+green (12/12 files); bank/construction stale version-pin
+failures identical to V3.1833 base. One-minute simulation
+sound (89,109 ticks, gold 1577, pop 16). Build green boot
+stamp V3.1834; manifest 427 files digest d45f7a36,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

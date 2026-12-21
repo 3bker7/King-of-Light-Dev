@@ -1330,6 +1330,14 @@ export const MISSED_INSTALLMENT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const missedInstallmentsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, MISSED_INSTALLMENT_COUNT_FORMS_AR)}`;
 
+export const INSTALLMENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قسط', two: 'قسطان', few: 'أقساط', many: 'قسطًا',
+};
+
+/** «2 قسطان» / «3 أقساط» — installment count. */
+export const installmentsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, INSTALLMENT_COUNT_FORMS_AR)}`;
+
 export const ACTION_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'فعل', two: 'فعلان', few: 'أفعال', many: 'فعلًا',
 };
