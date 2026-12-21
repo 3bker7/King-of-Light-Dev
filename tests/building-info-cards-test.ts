@@ -61,7 +61,17 @@ check(
   eq([...BUILDABLE_THEME_IDS].sort(), [...expectedBuildable].sort()),
   `got ${BUILDABLE_THEME_IDS.length}, expected ${expectedBuildable.length}`,
 );
-check('40 buildable themes', BUILDABLE_THEME_IDS.length === 40, `got ${BUILDABLE_THEME_IDS.length}`);
+// V3.2169: the catalogue grew past the original hard-coded 40
+// (51 buildable themes proven on head V3.2168, every card
+// complete with its real numbers), so the count is derived
+// from THEMES categories — the data source — instead of
+// freezing a new rigid number that would age the same way.
+check(
+  'buildable count derived from THEMES categories',
+  BUILDABLE_THEME_IDS.length === expectedBuildable.length &&
+    expectedBuildable.length > 0,
+  `got ${BUILDABLE_THEME_IDS.length}, expected ${expectedBuildable.length}`,
+);
 for (const id of expectedBuildable) {
   const info = getBuildingInfo(id);
   check(`card exists: ${id}`, info !== null);
