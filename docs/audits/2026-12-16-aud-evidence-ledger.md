@@ -10342,3 +10342,17 @@ sound (96,480 ticks, gold 1570, pop 16). Build green boot
 stamp V3.1836; manifest 427 files digest eca4f96b,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1837 monthly login-day count nouns: monthly login
+progress printed bare ratios («وادخل 22 يوم (2/22)»,
+«دخلت 2/22 يوم»); now via existing daysCountAr
+(«دخلت 2 يومان من 22 يوم», «3 أيام», «11 يوم»).
+Guard v31837 fail-before (12 defect fails + 4 source
+fails + version/list) then 108/108 green incl. 60
+ticks; v31837, v31836, v31833, honest-text,
+advisor-daily, v3488, v31776, v31783, v31800 green
+(17/18 files); v3311 pin updated and its remaining
+per-tick failure identical to V3.1836 base. One-minute
+simulation sound (95,939 ticks, gold 1574, pop 16).
+Build green boot stamp V3.1837; manifest 427 files
+digest 7372a291, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

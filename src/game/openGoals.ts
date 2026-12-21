@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
-import { actionsCountAr, citizensCountAr, coinsCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
+import { actionsCountAr, citizensCountAr, coinsCountAr, daysCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -551,9 +551,9 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `أسبوعي: اجمع 2000 (${Math.floor(s.collectedWeek)}/2000).`,
     'الجائزة: عملتان و1 ذهب/مواطن.',
     `شهري: اجمع 35000 (${Math.floor(s.collectedMonth)}/35000).`,
-    `وادخل 22 يوم (${s.loginDaysMonth.length}/22).`,
+    `وادخل ${daysCountAr(22)}: دخلت ${daysCountAr(s.loginDaysMonth.length)}.`,
     'الجائزة: 5 عملات و45 ذهبًا/مواطن.',
-    `أو 50000 ودخول 18 (${s.loginDaysMonth.length}/18).`,
+    `أو 50000 ودخول ${daysCountAr(18)}: دخلت ${daysCountAr(s.loginDaysMonth.length)}.`,
     `الجائزة: 5 عملات و45 ذهبًا/مواطن و${diamondsCountAr(2)}.`,
     `شغّل ${s.employmentTarget} (${employed}/${s.employmentTarget}).`,
     'الجائزة: عملتان و1 ذهب/مواطن.',
@@ -618,9 +618,9 @@ export function monthlyRewardsView(
     (id) => s.claimed.includes(id)).length;
   const linesAr = [
     `شهر ${M}: جمعت ${collectedMonth}/35000.`,
-    `دخلت ${loginDays}/22 يوم.`,
+    `دخلت ${daysCountAr(loginDays)} من ${daysCountAr(22)}.`,
     'الجائزة: 5 عملات و45 ذهبًا/مواطن.',
-    'أو 50000 ودخول 18 يوم.',
+    `أو 50000 ودخول ${daysCountAr(18)}.`,
     `الجائزة: 5 عملات و45 ذهبًا/مواطن و${diamondsCountAr(2)}.`,
     'الهدفان منفصلان، كلٌّ لوحده.',
     'هدف 50000 بالتحدي، لكنه شهري.',

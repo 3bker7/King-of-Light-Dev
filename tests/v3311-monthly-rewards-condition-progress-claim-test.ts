@@ -38,7 +38,7 @@ ok(view.monthKey === '2026-12' && view.collectedMonth === 12345
   && view.employed === 14 && view.employmentTarget === 20
   && view.investedGoldTotal === 750, 'view derives recorded progress');
 const text = view.linesAr.join(' ');
-ok(text.includes('جمعت 12345/35000') && text.includes('دخلت 21/22 يوم'), '35k/22 condition and reward declared');
+ok(text.includes('جمعت 12345/35000') && text.includes('دخلت 21 يوم من 22 يوم'), '35k/22 condition and reward declared');
 ok(text.includes('أو 50000 ودخول 18 يوم'), '50k/18 condition and reward declared');
 ok(text.includes('الهدفان منفصلان، كلٌّ لوحده'), 'both collect goals separate and stackable');
 ok(text.includes('هدف 50000 بالتحدي، لكنه شهري'), '50k challenge-tab but monthly declared');
