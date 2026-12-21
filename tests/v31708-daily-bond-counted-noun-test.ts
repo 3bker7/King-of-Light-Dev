@@ -73,7 +73,7 @@ const steward = bond.stewardshipAr.join('\n');
 ok('shared seats 3 plural, 2 dual',
   shared.includes('مقاعد خاصة ممتلئة 3 مقاعد وشاغران 2 مقعدان'), shared);
 ok('relations contracts plural and dual',
-  relations.includes('مسوّاة 3 عقود، مخلّة 2 عقدان، قائمة 3 عقود'),
+  relations.includes('مسوّاة 3 عقود، مخلّان 2 عقدان، قائمة 3 عقود'),
   relations);
 ok('return due contracts plural with adjective',
   ret.includes('قرار يهم الآن: 3 عقود مستحقة أوله مع'), ret);
@@ -97,7 +97,7 @@ ok('shared seats 1 singular, 11 accusative',
   many.sharedProjectAr.join('\n'));
 ok('relations contracts 1 singular, 11 accusative',
   many.relationsAr.join('\n')
-    .includes('مسوّاة 1 عقد، مخلّة 11 عقدًا، قائمة 1 عقد'),
+    .includes('مسوّى 1 عقد، مخلّ 11 عقدًا، قائم 1 عقد'),
   many.relationsAr.join('\n'));
 ok('return due 1 singular with adjective',
   many.returnSummaryAr.join('\n')

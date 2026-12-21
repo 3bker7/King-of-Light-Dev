@@ -85,7 +85,9 @@ export function deriveDailyBond(state: GameState): DailyBond {
   }
   const relationsAr = byPerson.size
     ? [...byPerson.entries()].slice(0, 6).map(([id, r]) =>
-        `علاقة موثقة مع ${nameOf(state, id)}:\nمسوّاة ${contractsCountAr(r.settled)}، مخلّة ${contractsCountAr(r.breached)}، قائمة ${contractsCountAr(r.due)}`)
+        // V3.2059 — relation adjectives agree with their own count:
+        // مسوّى/مخلّ/قائم 1 and 11, dual 2, feminine 0/3+.
+        `علاقة موثقة مع ${nameOf(state, id)}:\n${countedVerbAr(r.settled, 'مسوّى', 'مسوّيان', 'مسوّاة')} ${contractsCountAr(r.settled)}، ${countedVerbAr(r.breached, 'مخلّ', 'مخلّان', 'مخلّة')} ${contractsCountAr(r.breached)}، ${countedVerbAr(r.due, 'قائم', 'قائمان', 'قائمة')} ${contractsCountAr(r.due)}`)
     : ['سجل علاقات: لسه مفيش — أول عقد يبني أول علاقة موثقة'];
 
   // 3) Return summary: what changed, who is affected, what

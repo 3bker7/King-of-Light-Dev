@@ -62,7 +62,7 @@ const steward = bond.stewardshipAr.join('\n');
 ok('shared seats name seats',
   shared.includes('مقاعد خاصة ممتلئ 1 مقعد وشاغر 1 مقعد'), shared);
 ok('relations name contracts',
-  relations.includes('مسوّاة 1 عقد، مخلّة 1 عقد، قائمة 1 عقد'),
+  relations.includes('مسوّى 1 عقد، مخلّ 1 عقد، قائم 1 عقد'),
   relations);
 ok('stewardship stock names units',
   steward.includes('مخزون 30 وحدة'), steward);
