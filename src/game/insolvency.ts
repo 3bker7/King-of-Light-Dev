@@ -41,7 +41,7 @@ import { addCitizenMemory } from './personality';
 import { wholesalePrice } from './pricing';
 import { addToPrivateBooks } from './privateBooks';
 import { makeSlotKey } from './production';
-import { daysCountAr, daysOrFractionCountAr } from './countNounAr';
+import { daysCountAr, daysOrFractionCountAr, unitsCountAr } from './countNounAr';
 import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import type {
@@ -68,6 +68,8 @@ export const CASH_COVER_DISPLAY_CAP = 999;
  * STRINGS.resources (meal/drink named here, unknown declared, never
  * raw), the title stands alone, and each good is its own short line
  * (احمد law 2026-12-17: details in full must not reach 12 words).
+ * V3.1985: each quantity names its units («5 وحدات القمح»),
+ * never a bare number before the good.
  */
 export function liquidationUnsoldCauseAr(
   unsold: ReadonlyArray<{ resource: string; amount: number }>
@@ -78,7 +80,7 @@ export function liquidationUnsoldCauseAr(
   return [
     'بضاعة لم تُبع وبقيت للإنقاذ:',
     ...unsold.map(
-      (u) => `${u.amount} ${names[u.resource] ?? extra[u.resource] ?? 'سلعة غير معروفة'}`
+      (u) => `${unitsCountAr(u.amount)} ${names[u.resource] ?? extra[u.resource] ?? 'سلعة غير معروفة'}`
     ),
   ].join('\n');
 }

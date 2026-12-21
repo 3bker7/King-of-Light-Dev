@@ -34,8 +34,8 @@ check('unsold goods named in Arabic, no raw keys',
   && !/wheat|flour|meal|drink|clothes/.test(cause),
   cause);
 check('each unsold good is its own line',
-  lines.some((l) => l.trim() === '5 القمح')
-  && lines.some((l) => l.trim() === '6 الملابس'),
+  lines.some((l) => l.trim() === '5 وحدات القمح')
+  && lines.some((l) => l.trim() === '6 وحدات الملابس'),
   lines.join(' | '));
 check('unsold cause lines each under 12 words', allShort(cause), cause);
 
@@ -60,7 +60,7 @@ const hydrated = sanitizeMarketStoryOnHydrate([{
 }]);
 const rebuilt = hydrated[0]?.causes[1] ?? '';
 check('old saved unsold cause rebuilds Arabic short lines',
-  rebuilt.includes('5 القمح') && rebuilt.includes('6 الملابس')
+  rebuilt.includes('5 وحدات القمح') && rebuilt.includes('6 وحدات الملابس')
   && !/wheat|flour|meal|clothes/.test(rebuilt) && allShort(rebuilt),
   rebuilt);
 check('other saved causes untouched',

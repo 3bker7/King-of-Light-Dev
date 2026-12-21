@@ -1,6 +1,6 @@
 {
- "version": "V3.1984",
- "digest": "a1d747a807385ecf816ccd02394874baf79426bf60b763752a8fc0d76e5d6ab2",
+ "version": "V3.1985",
+ "digest": "0094aa00def46e463abc102a8ade5415e1b7e3cdefa37ed7aa3286b3fc15eef6",
  "files": [
   {
    "path": "index.html",
@@ -984,7 +984,7 @@
   },
   {
    "path": "src/game/insolvency.ts",
-   "sha256": "c40ad415c293c5d1a4c5211d939e50ac78474bb8a15a3c1c19d64f882a44314d"
+   "sha256": "30b0988302ebe0de7a1b2ac5d1f8175080d9f0ff7fa28034f1031ccc47cde151"
   },
   {
    "path": "src/game/institutions.ts",
@@ -1108,7 +1108,7 @@
   },
   {
    "path": "src/game/marketStory.ts",
-   "sha256": "37edf0a35ad271eae68e0fc56e349de78c0b1efe9d3bc9cc362132c202623786"
+   "sha256": "50034d93ad5baf0ee4fdf1815b69024759b94f4e0c8233005b9fc927fc588672"
   },
   {
    "path": "src/game/marriageOffice.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8dc81f35f8b46706a45b5b135dc835f5209609b2f947233b348d312514d5a7c6"
+   "sha256": "c6d3feec111e797f52d1da932b10f2f0b123e0c5ff319e4679c64864df2275d3"
   },
   {
    "path": "src/game/visas.ts",

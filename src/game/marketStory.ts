@@ -174,20 +174,40 @@ const STORY_KINDS: readonly MarketStoryKind[] = [
  * never shown raw, and unparsable text is left exactly as saved.
  */
 function rebuildUnsoldCauseAr(cause: string): string {
-  const prefix = 'بضاعة لم تُبع وبقيت للإنقاذ: ';
-  if (!cause.startsWith(prefix) || cause.includes('\n')) return cause;
+  const title = 'بضاعة لم تُبع وبقيت للإنقاذ:';
   const names = STRINGS.resources as Record<string, string>;
   const extra: Record<string, string> = { meal: 'وجبة', drink: 'مشروب' };
-  const parts = cause.slice(prefix.length).split('، ');
-  const lines: string[] = [];
-  for (const part of parts) {
-    const m = /^(\d+(?:\.\d+)?) (\S+)$/.exec(part.trim());
-    if (!m) return cause;
-    lines.push(
-      `${m[1]} ${names[m[2]] ?? extra[m[2]] ?? 'سلعة غير معروفة'}`
-    );
+  // V3.1985: quantities name their units in every rebuilt form.
+  if (cause.startsWith(`${title} `) && !cause.includes('\n')) {
+    const parts = cause.slice(title.length + 1).split('، ');
+    const lines: string[] = [];
+    for (const part of parts) {
+      const m = /^(\d+(?:\.\d+)?) (\S+)$/.exec(part.trim());
+      if (!m) return cause;
+      lines.push(
+        `${unitsCountAr(Number(m[1]))} ${names[m[2]] ?? extra[m[2]] ?? 'سلعة غير معروفة'}`
+      );
+    }
+    return [title, ...lines].join('\n');
   }
-  return ['بضاعة لم تُبع وبقيت للإنقاذ:', ...lines].join('\n');
+  // Multi-line bare form saved since V3.826 («5 القمح» per line):
+  // rebuild each bare line with its units; anything else is left
+  // exactly as saved.
+  if (cause.startsWith(`${title}\n`)) {
+    const known = new Set([
+      ...Object.values(names),
+      ...Object.values(extra),
+      'سلعة غير معروفة',
+    ]);
+    const lines: string[] = [];
+    for (const line of cause.slice(title.length + 1).split('\n')) {
+      const m = /^(\d+(?:\.\d+)?) (.+)$/.exec(line.trim());
+      if (!m || !known.has(m[2].trim())) return cause;
+      lines.push(`${unitsCountAr(Number(m[1]))} ${m[2].trim()}`);
+    }
+    return [title, ...lines].join('\n');
+  }
+  return cause;
 }
 
 export function sanitizeMarketStoryOnHydrate(raw: unknown): MarketStoryEntry[] {

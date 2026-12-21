@@ -13377,3 +13377,43 @@ files digest a1d747a8,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1985 liquidation
+unsold units: the
+liquidation cause
+printed each unsold
+quantity bare before
+the good («5 القمح»,
+«2 وجبة»). Now
+unitsCountAr names
+the units («5 وحدات
+القمح», «2 وحدتان
+وجبة»); old saves
+rebuild with units in
+both joined raw-key
+and bare-lines forms.
+Display only; no sale,
+rescue or frozen-
+economy number changed.
+Guard v31985 failed
+before (10 defect
+fails behaviorally
+«5 القمح» via
+liquidationUnsold-
+CauseAr + hydrate,
+plus version/list)
+then green incl. 60
+ticks; v3826 pins
+updated, v31984,
+honest-text, advisor-
+daily green (13/13
+files). One-minute
+simulation sound
+(89,871 ticks, gold
+1577, pop 16). Build
+green boot stamp
+V3.1985; manifest 427
+files digest 0094aa00,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.
