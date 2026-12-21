@@ -777,9 +777,9 @@ export function AdvisorOverlay({
           })()}
           <div className="flex items-center gap-2 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2 text-xs">
             <div className="flex-1 text-[#4F3F2B] font-bold">{advisorHelpFaceLineAr(state)}</div>
-            <button type="button" onClick={() => onSetAdvisorHelp?.(!state.advisorHelp?.enabled)}
+            <button type="button" aria-label="المساعدة التلقائية" aria-pressed={Boolean(state.advisorHelp?.enabled)} onClick={() => onSetAdvisorHelp?.(!state.advisorHelp?.enabled)}
               className="min-h-11 shrink-0 px-3 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black transition-colors">
-              {state.advisorHelp?.enabled ? 'وقف المساعدة' : 'شغّل المساعدة'}
+              {state.advisorHelp?.enabled ? '✓ ' : ''}{state.advisorHelp?.enabled ? 'وقف المساعدة' : 'شغّل المساعدة'}
             </button>
           </div>
           <details className="rounded-lg bg-[#F7EED8] border border-[#DFC996] px-2.5 py-1">
