@@ -517,13 +517,14 @@ export function DesignsStoreOverlay({
                     key={themeId}
                     type="button"
                     onClick={() => setSelectedThemeId(themeId)}
+                    aria-pressed={selectedThemeId === themeId}
                     className={`px-2 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                       selectedThemeId === themeId
-                        ? 'bg-[#14524A] text-white shadow-sm'
-                        : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
+                        ? 'bg-[#14524A] text-white shadow-sm border border-[#14524A]'
+                        : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8] border border-[#DFC996]'
                     }`}
                   >
-                    {STRINGS.themes[themeId].name}
+                    {selectedThemeId === themeId ? '✓ ' : ''}{STRINGS.themes[themeId].name}
                   </button>
                 ))}
               </div>

@@ -1258,6 +1258,7 @@ export const CURATED = [
   'tests/v32115-salary-tax-mode-toggle-accessible-test.ts',
   'tests/v32116-civil-registry-filter-toggle-accessible-test.ts',
   'tests/v32117-designs-axis-toggle-accessible-test.ts',
+  'tests/v32118-designs-building-rail-toggle-accessible-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
