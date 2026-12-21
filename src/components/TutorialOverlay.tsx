@@ -14,6 +14,7 @@ import {
   tutorialReactionAr, clampGlowRing, tutorialBeats,
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
+  tutorialBeatReactionAr,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -103,6 +104,22 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags) : [];
   const beat = currentTutorialBeat(beats);
   const beatTargetAr = beat ? beat.targetAr : step?.targetAr ?? '';
+  // V3.2070 «مفيش ديناميكية»: completing a beat reacts live —
+  // advisor line changes to name the next beat + light chime.
+  const beatDoneCount = beats.filter((b) => b.done).length;
+  const beatReaction = tutorialBeatReactionAr(beats);
+  const prevBeatDone = useRef<{ stepId: string; count: number } | null>(null);
+  useEffect(() => {
+    if (!active || !step) return;
+    const prev = prevBeatDone.current;
+    prevBeatDone.current = { stepId: step.id, count: beatDoneCount };
+    if (!prev || prev.stepId !== step.id ||
+        beatDoneCount <= prev.count || celebrating) return;
+    // Final beat: the celebration effect owns the finish.
+    if (!beatReaction) return;
+    setReaction('waiting');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, step?.id, beatDoneCount]);
   const timer = useRef<number | null>(null);
   // V3.2066: idle clock + escalating hint; any real press
   // resets it, a stuck player is never left in silence.
@@ -379,12 +396,15 @@ export function TutorialOverlay({ active, onClaim, onClose,
           animation: tutorial-sparkle-pop .95s ease-out forwards; }
         @keyframes tutorial-in { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
         .tutorial-in { animation: tutorial-in .35s ease-out; }
+        @keyframes tutorial-beat-pop { 0%{transform:scale(1)} 40%{transform:scale(1.06)} 100%{transform:scale(1)} }
+        .tutorial-beat-pop { animation: tutorial-beat-pop .45s ease-out;
+          transform-origin: right center; }
         @keyframes tutorial-arrow-bounce { 0%,100%{transform:translate(-50%,0)} 50%{transform:translate(-50%,-6px)} }
         .tutorial-arrow { animation: tutorial-arrow-bounce .8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
           .tutorial-pulse, .tutorial-bob, .tutorial-arrow,
           .tutorial-shake, .tutorial-celebrate, .tutorial-in,
-          .tutorial-sparkles { animation: none; }
+          .tutorial-sparkles, .tutorial-beat-pop { animation: none; }
         }
       `}</style>
       {ring && (
@@ -447,8 +467,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
               ))}
             </div>
           )}
-          <p aria-live="polite" className="mt-1 text-xs font-black text-[#8A6D2F]">
-            {celebrating ? tutorialReactionAr('done') : tutorialReactionAr(reaction)}
+          <p key={beatDoneCount} aria-live="polite"
+            className={`mt-1 text-xs font-black text-[#8A6D2F] ${reaction === 'waiting' && beatReaction ? 'tutorial-beat-pop' : ''}`}>
+            {celebrating ? tutorialReactionAr('done')
+              : reaction === 'waiting' && beatReaction ? beatReaction
+              : tutorialReactionAr(reaction)}
           </p>
           {(offHint || idleHint) && !celebrating && (
             <p aria-live="polite" data-idle-level={idleHint?.level}

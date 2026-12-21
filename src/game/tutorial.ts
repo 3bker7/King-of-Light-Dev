@@ -468,6 +468,20 @@ export function tutorialReactionAr(
   }
 }
 
+/** V3.2070 owner defect «مفيش ديناميكية في التعليم وممل»:
+ *  beats advanced silently and the spoken line never changed
+ *  while the player acted. Once a beat really completes, the
+ *  advisor reacts at once and names the next beat; no praise
+ *  before real progress, and the final beat is the
+ *  celebration's, not this line's. */
+export function tutorialBeatReactionAr(
+  beats: TutorialBeat[]): string | null {
+  const done = beats.filter((b) => b.done).length;
+  const next = currentTutorialBeat(beats);
+  if (!done || !next) return null;
+  return `تمام، شفتك! اللي بعده: ${next.labelAr}`;
+}
+
 // V3.2065 owner defect: a build step was one lecture. It now
 // walks three verified beats — open the build menu, choose the
 // building's own card (the glow rings the card itself, not the
