@@ -187,7 +187,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // V3.2100: no press finishes worldmap-used either —
   // only a real kingdom press (or the no-others
   // «اضغط مملكتي» act) in App does; worldmap-opened
-  // is the door alone.
+  // is the door alone. V3.2101: market-used likewise —
+  // only a real offer press (or the no-offers
+  // «اعرض بضاعتك للبيع» act) in App does.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

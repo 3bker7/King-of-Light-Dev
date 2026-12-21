@@ -349,6 +349,22 @@ export function MarketOverlay({
               {filteredListings.length === 0 ? (
                 <div className="py-8 text-center text-[#6F5C43] font-bold">
                   لا عروض شغالة مناسبة دلوقتي في السوق العالمي.
+                  {listings.every((l) => l.qty <= 0) && (
+                    <div className="mt-3">
+                      {/* V3.2101 no-offers state: opening the
+                          real listing form is the one honest
+                          safe act; publishes/spends nothing. */}
+                      <button type="button"
+                        aria-label="اضغط عرض: اعرض بضاعتك"
+                        onClick={() => {
+                          setTab('my_listings');
+                          onSelectListing?.('empty-mine');
+                        }}
+                        className="min-h-11 px-4 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold">
+                        اعرض بضاعتك للبيع
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-2">

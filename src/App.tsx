@@ -5800,9 +5800,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             // V3.2089: «اضغط عرضًا وشوف تفاصيله» finishes
             // only on selecting a really listed offer while
             // the market is open — tabs/buy presses never do.
+            // V3.2101: no offers at all, the empty-state
+            // «اعرض بضاعتك للبيع» act counts instead.
             if (marketOverlayOpen &&
                 tutorialMarketListingCounts(id,
-                  marketListings.map((l) => l.id)))
+                  marketListings.filter((l) => l.qty > 0)
+                    .map((l) => l.id)))
               setOpenedFlags((prev) =>
                 prev.includes('market-used')
                   ? prev : [...prev, 'market-used']);

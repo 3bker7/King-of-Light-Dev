@@ -324,11 +324,16 @@ export function tutorialBourseResourceCounts(
 /** V3.2089: market-used finishes only on selecting an
  *  offer that really exists in the market list — unknown,
  *  empty or stale ids never do, and selecting spends no
- *  trade. */
+ *  trade. V3.2101: with no offers at all the ordered
+ *  press could not exist, so the empty-state
+ *  «اعرض بضاعتك للبيع» act reports 'empty-mine', counted
+ *  only while listings are truly empty. */
 export function tutorialMarketListingCounts(
   listingId: string | null | undefined,
   listingIds: readonly string[] | null | undefined): boolean {
-  return !!listingId && !!listingIds && listingIds.includes(listingId);
+  if (!listingId || !listingIds) return false;
+  if (listingId === 'empty-mine') return listingIds.length === 0;
+  return listingIds.includes(listingId);
 }
 
 /** V3.2090: stock-used finishes only on selecting a

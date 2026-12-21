@@ -1241,6 +1241,7 @@ export const CURATED = [
   'tests/v32098-tutorial-advisor-used-first-step-only-test.ts',
   'tests/v32099-tutorial-notifications-used-item-only-test.ts',
   'tests/v32100-tutorial-worldmap-used-kingdom-only-test.ts',
+  'tests/v32101-tutorial-market-empty-act-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
