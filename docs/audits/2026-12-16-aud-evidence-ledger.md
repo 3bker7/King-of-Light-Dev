@@ -10785,3 +10785,16 @@ files). One-minute simulation sound (95,200 ticks, gold 1688,
 pop 16). Build green boot stamp V3.1874; manifest 427 files
 digest 85a4c4df, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1875 workers oblique dual: worker denominators after «من»
+(partial-crew faces in advisor/hudDetails, people workers
+ratio in strings) and wage faces after «لـ» printed the
+nominative dual («من 2 عاملان», «لـ2 عاملان») while sibling
+counted faces use the oblique dual after a preposition; now
+via new workersObjectCountAr («من 2 عاملين», «3 عمال»,
+«11 عاملًا»). Guard v31875 fail-before (10 defect fails +
+version/list) then green 20/20 incl. 60 ticks; v31874,
+honest-text (36/36), advisor-daily (83/83) green. One-minute
+simulation sound (95,905 ticks, gold 1688, pop 16). Build
+green boot stamp V3.1875; manifest 427 files digest 870ceecd,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

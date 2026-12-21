@@ -151,6 +151,14 @@ export const WORKER_COUNT_FORMS_AR: CountNounFormsAr = {
 export const workersCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, WORKER_COUNT_FORMS_AR)}`;
 
+export const WORKER_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'عامل', two: 'عاملين', few: 'عمال', many: 'عاملًا',
+};
+
+/** «من 2 عاملين» — worker count after a preposition (V3.1875). */
+export const workersObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WORKER_OBJECT_COUNT_FORMS_AR)}`;
+
 export const LINE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'سطر', two: 'سطران', few: 'أسطر', many: 'سطرًا',
 };

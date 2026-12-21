@@ -5,6 +5,7 @@ import {
   minutesObjectCountAr, newbornsCountAr,
   secondsRemainingCountAr, sinceDaysCountAr, soulsCountAr,
   stepsCountAr, unitsObjectCountAr, workersCountAr,
+  workersObjectCountAr,
 } from './countNounAr';
 import type {
   ResourceKey,
@@ -496,7 +497,7 @@ export const STRINGS = {
     housingRatio: (pop: number, cap: number) =>
       `السكان ${citizensCountAr(pop)} / السعة ${citizensCountAr(cap)}`,
     workersRatio: (employed: number, needed: number) =>
-      `العمال: ${workersCountAr(employed)} من ${workersCountAr(needed)}`,
+      `العمال: ${workersCountAr(employed)} من ${workersObjectCountAr(needed)}`,
     hungerWarning: 'تنبيه جوع اليوم: الرضا محدد بحد أقصى 30 حتى يتوفر الطعام.',
     needsFood: 'الغذاء (45%) — من احتياجات المواطنين اليومية',
     needsWater: 'المياه (20%)',
