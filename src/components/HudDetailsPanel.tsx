@@ -54,7 +54,7 @@ export function HudDetailsPanel({
   kind: HudDetailKind;
   state: GameState;
   onClose: () => void;
-  onFix: (target: SatisfactionFixTarget) => void;
+  onFix: (target: SatisfactionFixTarget, reasonId?: string) => void;
   onOpenCitizen: (citizenId: number) => void;
   /** V3.889: search press asks for a registry filter by its face
    *  name; nonce makes a repeat press land again. */
@@ -347,7 +347,7 @@ function SatisfactionBody({
   onFix,
 }: {
   state: GameState;
-  onFix: (target: SatisfactionFixTarget) => void;
+  onFix: (target: SatisfactionFixTarget, reasonId?: string) => void;
 }) {
   const reasons = satisfactionReasons(state);
   const migration = satisfactionMigrationView(state);
@@ -397,7 +397,8 @@ function SatisfactionBody({
           <li key={r.id}>
             <button
               type="button"
-              onClick={() => onFix(r.fix)}
+              aria-label={`اضغط سبب ${r.labelAr}`}
+              onClick={() => onFix(r.fix, r.id)}
               className="w-full text-right rounded-xl bg-white/70 border border-[#E2D3AC] p-3 min-h-11"
             >
               <span className="flex items-center justify-between gap-2">

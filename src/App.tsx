@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -4843,7 +4843,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             setHudDetail(null);
             handleSelectCitizenByRegistryId(citizenId);
           }}
-          onFix={(target: SatisfactionFixTarget) => {
+          onFix={(target: SatisfactionFixTarget, reasonId?: string) => {
+            // V3.2096: satisfaction-used latches only from
+            // a real reason press inside the satisfaction
+            // panel, before the gold early branch the
+            // arrears reason routes through; population
+            // stat presses carry no reason id.
+            if (hudDetail === 'satisfaction' &&
+                tutorialSatisfactionReasonCounts(reasonId))
+              setOpenedFlags((prev) =>
+                prev.includes('satisfaction-used')
+                  ? prev : [...prev, 'satisfaction-used']);
             if (target.kind === 'gold') {
               setHudDetail('gold');
               return;

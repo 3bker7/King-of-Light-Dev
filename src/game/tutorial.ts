@@ -63,7 +63,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'staff-service', chapter: 2, titleAr: 'الخدمة بطاقمها',
     textAr: 'عيادة ومدرسة ومسرح بلا طاقم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'theater', 'cafe', 'restaurant', 'cemetery'], practiceHintAr: 'شغّل خدمة بطاقمها أو ابنِ مقبرة.' },
   { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
-    textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3, practiceFlag: 'satisfaction-used', useLabelAr: 'اضغط سببًا لترى علاجه', practiceHintAr: 'افتح الرضا واضغط سببًا فيه.' },
+    textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3, practiceFlag: 'satisfaction-used', useLabelAr: 'اضغط سببًا لترى علاجه', useTargetAr: 'اضغط سبب', practiceHintAr: 'افتح الرضا واضغط سببًا فيه.' },
   { id: 'goals-claim', chapter: 2, titleAr: 'جوائز الأهداف',
     textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3, practiceFlag: 'objectives-used', useLabelAr: 'بدّل فلترًا أو استلم جائزة', practiceHintAr: 'افتح الأهداف واستعملها فعلًا.' },
   // V3.1417 full curriculum: remaining core systems, still one
@@ -233,7 +233,14 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  office entry (openOfficeTab a real office tab,
  *  however reached) are separate flags, and only the
  *  entry latches palace-used in App
- *  (tutorialPalaceOfficeCounts).
+ *  (tutorialPalaceOfficeCounts). V3.2096: «رضا الناس»
+ *  orders «اضغط سببًا لترى علاجه», so no press finishes
+ *  satisfaction-used either — any HUD button after
+ *  satisfaction-opened no longer finishes it with no
+ *  reason pressed; only the reason-button press carrying
+ *  a real reason id while the satisfaction panel is
+ *  open latches it in App, before the gold early branch
+ *  (tutorialSatisfactionReasonCounts).
  *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -244,7 +251,8 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'bourse-used' || flag === 'market-used' ||
       flag === 'stock-used' || flag === 'bank-used' ||
       flag === 'embassy-used' || flag === 'provinces-used' ||
-      flag === 'diamond-used' || flag === 'palace-used')
+      flag === 'diamond-used' || flag === 'palace-used' ||
+      flag === 'satisfaction-used')
     return false;
   return true;
 }
@@ -367,6 +375,26 @@ export function tutorialPalaceOfficeCounts(
   tab: string | null | undefined): boolean {
   return !!tab &&
     (TUTORIAL_PALACE_OFFICES as readonly string[]).includes(tab);
+}
+
+/** V3.2096: satisfaction-used finishes only on pressing
+ *  a real satisfaction reason (SatisfactionReason id in
+ *  game/hudDetails) — unknown/empty never do, and the
+ *  press only routes to the cure place, spending
+ *  nothing. App latches it from onFix carrying the
+ *  reason id while hudDetail==='satisfaction' (onFix is
+ *  shared with the population panel, whose stat presses
+ *  carry no reason id), before the gold early branch
+ *  the arrears reason routes through. */
+export const TUTORIAL_SATISFACTION_REASONS = [
+  'food', 'hunger', 'water', 'housing', 'employment',
+  'entertainment', 'arrears',
+] as const;
+export function tutorialSatisfactionReasonCounts(
+  reasonId: string | null | undefined): boolean {
+  return !!reasonId &&
+    (TUTORIAL_SATISFACTION_REASONS as readonly string[])
+      .includes(reasonId);
 }
 
 /** V3.1460: a practice step whose every practice building is

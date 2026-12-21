@@ -169,6 +169,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // App does. V3.2095: no press finishes palace-used
   // either — only real office entry (openOfficeTab)
   // in App does; palace-opened is the door alone.
+  // V3.2096: no press finishes satisfaction-used
+  // either — only a real reason press in App does;
+  // satisfaction-opened is the door alone.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;
