@@ -31,7 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
-import { adultsCountAr, citizensCountAr, clothesCountAr, countedNounAr, countedVerbAr, familiesNeedingCountAr, individualsCountAr, shoesCountAr, sinceMonthsCountAr, unitsCountAr, waitingVerbAr } from './countNounAr';
+import { adultsCountAr, citizensCountAr, clothesCountAr, countedNounAr, countedVerbAr, familiesNeedingCountAr, individualsCountAr, oldestOfThemSuffixAr, shoesCountAr, sinceMonthsCountAr, unitsCountAr, waitingVerbAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -698,7 +698,8 @@ export function computeBusinessSignals(input: {
       kind: 'work',
       source: 'unemployment',
       themeId: bestTheme,
-      reasonAr: `${adultsCountAr(waiting.length)} بلا عمل منذ شهرين فأكثر — أقدمهم\nينتظر منذ ${sinceMonthsCountAr(longest.cv.waitingMonths)} — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
+      // V3.1997: oldest-of-them pronoun agrees with the count
+      reasonAr: `${adultsCountAr(waiting.length)} بلا عمل منذ شهرين فأكثر${oldestOfThemSuffixAr(waiting.length)}\nينتظر منذ ${sinceMonthsCountAr(longest.cv.waitingMonths)} — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
       waitingAdults: waiting.length,
     });
   }

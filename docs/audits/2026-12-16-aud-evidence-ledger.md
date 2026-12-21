@@ -13847,3 +13847,42 @@ files digest bcd76e78,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1997 unemployment
+signal oldest pronoun:
+the business signal
+printed a fixed plural
+(«1 بالغ … أقدمهم»,
+«2 بالغان … أقدمهم»).
+Now oldestOfThemSuffixAr
+drops it at one, reads
+«أقدمهما» at two and
+«أقدمهم» at plural
+counts, eleven and a
+hundred too. Display
+only; no signal rule
+or frozen-economy
+number changed. Guard
+v31997 failed before
+(11 fails; defect proven
+behaviorally via
+computeBusinessSignals
+at 1 and 2 waiters)
+then green incl. 60
+ticks; v31996,
+v31719, v31815,
+honest-text,
+advisor-daily green
+(14/16 files;
+business-signals and
+v3569 failures identical
+on the V3.1996 base).
+One-minute simulation
+sound (90,864 ticks,
+gold 1333, pop 17).
+Build green boot stamp
+V3.1997; manifest 427
+files digest 9c9518fa,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

@@ -797,6 +797,12 @@ export const teachesThemAr = (n: number): string =>
 export const clothesThemAr = (n: number): string =>
   n === 1 ? 'يكسوه' : n === 2 ? 'يكسوهما' : 'يكسوهم';
 
+/** « — أقدمهم» suffix agreeing with its count (V3.1997):
+ *  dropped at one (no group to be oldest of), «أقدمهما» at
+ *  two, «أقدمهم» at plural counts, eleven/a hundred too. */
+export const oldestOfThemSuffixAr = (n: number): string =>
+  n === 1 ? '' : n === 2 ? ' — أقدمهما' : ' — أقدمهم';
+
 /** «منهم» pronoun agreeing with its count (V3.1989): «1 مواطن
  *  منه», «2 مواطنان منهما», «3 مواطنين منهم», eleven plural. */
 export const fromThemAr = (n: number): string =>
