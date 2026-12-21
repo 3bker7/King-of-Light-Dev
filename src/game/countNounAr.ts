@@ -1265,3 +1265,12 @@ export const DECEASED_RELATIVE_FORMS_AR: CountNounFormsAr = {
  *  kin count with agreeing adjective. */
 export const relativesDeceasedAr = (n: number): string =>
   `${relativesCountAr(n)} ${countedNounAr(n, DECEASED_RELATIVE_FORMS_AR)} في السجل`;
+
+export const MISSED_INSTALLMENT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قسط فات', two: 'قسطان فاتا',
+  few: 'أقساط فاتت', many: 'قسطًا فات',
+};
+
+/** «2 قسطان فاتا» / «3 أقساط فاتت» — missed-installment count. */
+export const missedInstallmentsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, MISSED_INSTALLMENT_COUNT_FORMS_AR)}`;

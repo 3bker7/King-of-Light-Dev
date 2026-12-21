@@ -48,7 +48,12 @@ import {
   bankRequestSourceRepaymentView,
 } from '../game/bankView';
 import { findPalaceCube, getManhattanDistanceToPalace } from '../game/production';
-import { contractsCountAr } from '../game/countNounAr';
+import {
+  contractsCountAr,
+  missedInstallmentsCountAr,
+  pledgedLandsCountAr,
+  stepsCountAr,
+} from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import { formatGoldAmountAr, formatSilverAr, treasuryExactGold } from '../game/silver';
 import type { Cube, GameState, TradedResourceKey } from '../game/types';
@@ -287,7 +292,7 @@ export function BankOverlay({
                   {/* Warning Pips for Missed Count */}
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-bold text-[#8E2A1F]">
-                      أقساط فاتت ({activeLoan.missedCount}):
+                      {missedInstallmentsCountAr(activeLoan.missedCount)}:
                     </span>
                     <div className="flex items-center gap-1">
                       {[0, 1, 2].map((idx) => (
@@ -344,7 +349,7 @@ export function BankOverlay({
                 {/* Collateral cubes */}
                 <div className="space-y-1">
                   <div className="text-xs font-bold text-[#6F5C43]">
-                    الأرض المرهونة ({activeLoan.collateralCubeIds.length}):
+                    {pledgedLandsCountAr(activeLoan.collateralCubeIds.length)}:
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {activeLoan.collateralCubeIds.map((cid) => {
@@ -355,7 +360,7 @@ export function BankOverlay({
                           key={cid}
                           className="px-2 py-0.5 rounded-md bg-[#EAE0C5] text-xs font-bold text-[#2B2118] tabular-nums-latin"
                         >
-                          {cube ? STRINGS.inspector.cubeTitle(cube.row, cube.col) : 'أرض'} (بعد {dist} عن القصر)
+                          {cube ? STRINGS.inspector.cubeTitle(cube.row, cube.col) : 'أرض'} (بعد {stepsCountAr(dist)} عن القصر)
                         </span>
                       );
                     })}

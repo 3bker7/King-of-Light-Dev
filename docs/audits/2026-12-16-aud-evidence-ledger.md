@@ -10152,3 +10152,16 @@ files). One-minute simulation sound (98,105 ticks, gold
 1570, pop 16). Build green boot stamp V3.1819; manifest
 427 files digest 5df0a592, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1820 bank-loan counted noun: loan card printed missed
+installments with fixed plural («أقساط فاتت (1)»), pledged
+lands bare («الأرض المرهونة (2)») and palace distance bare
+(«بعد 3 عن القصر»). Now via missedInstallmentsCountAr +
+pledgedLandsCountAr + stepsCountAr («2 قسطان فاتا»,
+«2 أرضان مرهونتان», «3 خطوات»). Guard v31820 fail-before
+(helper absent + bare faces) then green incl. 60 ticks;
+v31820, v31819, honest-text, advisor-daily green (12/12
+files); v3332 pin updated green, v3231 back to base-
+identical 91/92. One-minute simulation sound (93,316
+ticks, gold 1573, pop 16). Build green boot stamp
+V3.1820; manifest 427 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

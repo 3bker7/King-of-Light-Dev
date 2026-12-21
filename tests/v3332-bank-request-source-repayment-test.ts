@@ -155,7 +155,7 @@ ok(overlay.includes('bankRequestSourceRepaymentView(state)') &&
   overlay.includes('bankView.titleAr') && overlay.includes('bankView.linesAr.map'),
   'bank overlay reads the one view');
 ok(overlay.includes('{formatGoldAmountAr(bankNetWorth)}') &&
-  overlay.includes('أقساط فاتت ({activeLoan.missedCount})'),
+  overlay.includes('{missedInstallmentsCountAr(activeLoan.missedCount)}'),
   'net worth names gold and silver and missed count numeric');
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }
