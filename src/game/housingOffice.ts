@@ -400,7 +400,7 @@ export function housingCapacityView(
   }
   if (staleHomeRecords > 0) {
     linesAr.push(
-      `قيد سكن قديم: ${recordsCountAr(staleHomeRecords)}، مش محسوبين ساكنين.`
+      `قيد سكن قديم: ${recordsCountAr(staleHomeRecords)}، مش ${countedVerbAr(staleHomeRecords, 'محسوب ساكن', 'محسوبان ساكنان', 'محسوبين ساكنين')}.`
     );
   }
   if (degradedHouseUnits > 0) {

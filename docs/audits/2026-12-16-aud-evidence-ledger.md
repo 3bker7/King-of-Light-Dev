@@ -12916,3 +12916,32 @@ V3.1970; manifest 427 files
 digest 907670d9, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1971 Stale-record
+adjective: housing panel
+printed fixed plural
+«قيد سكن قديم: 1 قيد، مش
+محسوبين ساكنين» (and 11).
+Now countedVerbAr: «محسوب
+ساكن» / «محسوبان ساكنان» /
+«محسوبين ساكنين», 11 back
+to singular. Display only;
+no stale count or
+frozen-economy number
+changed. Guard v31971
+failed before (4 defect
+fails + version + list,
+behaviourally 1/11) then
+green 10/10 incl. 60 ticks;
+v31970, honest-text,
+advisor-daily green; v3314
+one fail identical on
+V3.1970 base, its pin
+updated. One-minute
+simulation sound (92,104
+ticks, gold 1578, pop 16).
+Build green boot stamp
+V3.1971; manifest 427 files
+digest b356e34f, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

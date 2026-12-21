@@ -125,7 +125,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
   // (V3.704 law) — still named, still not counted housed.
   ok(view.staleHomeRecords === 1 && view.homeless === 2
     && text.includes('قيد سكن قديم')
-    && text.includes('مش محسوبين ساكنين'),
+    && text.includes('مش محسوب ساكن'),
     'stale home record named and not counted housed');
   ok(view.degradedHouseUnits === 2
     && text.includes('2 بيتان متوقفان صيانة، مش بيستقبل سكان جداد')
