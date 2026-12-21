@@ -2,7 +2,7 @@ import { formatGoldAmountAr, formatSilverAr } from './silver';
 import {
   citizensCountAr, daysCountAr, daysOrFractionCountAr, hoursCountAr,
   hoursObjectCountAr, marriagesDoneCountAr, minutesCountAr,
-  minutesObjectCountAr, newbornsCountAr,
+  minutesObjectCountAr, newbornsCountAr, provincesCountAr,
   secondsRemainingCountAr, sinceDaysCountAr, soulsCountAr,
   soulsObjectCountAr,
   stepsCountAr, unitsObjectCountAr, workersCountAr,
@@ -57,8 +57,10 @@ export const STRINGS = {
     awayPopGrew: (n: number) => `ازداد شعبك ${soulsObjectCountAr(n)}`,
     awayPopShrank: (n: number) => `نقص شعبك ${soulsObjectCountAr(n)}`,
     populationLine: (n: number) => `شعبك: ${soulsCountAr(n)}`,
+    // V3.1944: name the provinces like the panel does
+    // («ولاياتك: 2 ولايتان», not a bare «مقاطعاتك: 2»).
     provincesLine: (n: number) =>
-      n > 0 ? `مقاطعاتك: ${n}` : 'لا مقاطعات بعد — الأرض بانتظار أول مقاطعة',
+      n > 0 ? `ولاياتك: ${provincesCountAr(n)}` : 'لا ولايات بعد — الأرض بانتظار أول ولاية',
     goldLine: (n: number) => `خزانتك: ${n} ذهب`,
     satisfactionLine: (n: number) => `رضا شعبك: ${n}%`,
     dayLine: (gameDay: number, month: number) =>

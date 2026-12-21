@@ -12162,3 +12162,30 @@ manifest 427 files digest
 8e92cf0c, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1944 entry-provinces count:
+the entry-screen provinces
+line printed its count bare
+under a name used nowhere
+else («مقاطعاتك: 2»), while
+the sibling population line
+and the provinces panel name
+their counts. It now names
+its provinces the same way
+(«ولاياتك: 2 ولايتان»).
+Display only; no province
+or frozen-economy number
+changed.
+Guard v31944 failed before
+(8 defect fails) then green
+incl. 60 ticks; v31943,
+v31925, honest-text,
+advisor-daily green
+(13/13 files).
+One-minute simulation sound
+(93,375 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1944;
+manifest 427 files digest
+75bea764, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
