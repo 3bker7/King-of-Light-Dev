@@ -702,8 +702,9 @@ export function PalaceOfficesOverlay({
               {/* V3.437 Instinct: seekers/vacant must be first seen,
                   with the repair route when no seat is vacant. */}
               <div className="p-2.5 rounded-xl bg-[#14524A] text-[#FBF3DF] text-xs font-extrabold">
-                <span className="block">باحثون {activeCvs.length}</span>
-                <span className="block">مقاعد شاغرة {workerCounts.vacant}</span>
+                {/* V3.1964: both counters name their counted noun. */}
+                <span className="block">الباحثون: {seekersCountAr(activeCvs.length)}</span>
+                <span className="block">المقاعد الشاغرة: {vacantSeatsCountAr(workerCounts.vacant)}</span>
                 {activeCvs.length > 0 && workerCounts.vacant === 0 && (
                   <>
                     <span className="block">مفيش مقعد فاضي:</span>

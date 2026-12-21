@@ -12714,3 +12714,30 @@ V3.1963; manifest 427 files
 digest 673e8679, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1964 Labor-header seekers/seats
+units: labor-tab header counters
+printed bare numbers («باحثون 2»,
+«مقاعد شاغرة 3»), while the
+sibling labor-office line names
+its seekers (seekersCountAr) and
+vacantSeatsCountAr exists. Both
+now counted («الباحثون: 2
+باحثان», «المقاعد الشاغرة: 3
+مقاعد شاغرة»). Display only; no
+seeker, seat or frozen-economy
+number changed. Guard v31964
+failed before (3 defect fails +
+version + list) then green 9/9
+incl. 60 ticks; v31963,
+honest-text, advisor-daily,
+v31744, v31665 green (14/16
+files; v3437 10/2 and v3872 9/1
+identical on V3.1963 base).
+One-minute simulation sound
+(90,639 ticks, gold 1290,
+pop 13). Build green boot stamp
+V3.1964; manifest 427 files
+digest c80b1d58, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

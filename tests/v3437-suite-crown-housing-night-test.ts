@@ -42,7 +42,7 @@ ok(nightDayLeaks === 0, '19:00-05:00 always full night');
 
 ok(overlay.includes('قائمة انتظار الإسكان: {housingQueue.length} طلب'),
   'housing queue count first, zero visible');
-ok(overlay.includes('مقاعد شاغرة {workerCounts.vacant}'),
+ok(overlay.includes('المقاعد الشاغرة: {vacantSeatsCountAr(workerCounts.vacant)}'),
   'labor seekers/vacant first with repair route');
 console.log(`v3437: ${pass} pass, ${fail} fail`);
 if (fail > 0) process.exit(1);

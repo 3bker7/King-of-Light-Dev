@@ -1104,6 +1104,7 @@ export const CURATED = [
   'tests/v31961-class-inflation-index-points-counted-noun-test.ts',
   'tests/v31962-missing-link-resource-arabic-name-test.ts',
   'tests/v31963-neighbour-trade-good-units-counted-noun-test.ts',
+  'tests/v31964-labor-header-seekers-seats-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

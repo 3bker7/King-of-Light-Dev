@@ -22,14 +22,14 @@ check(words(live) === 15, 'live glued line was 15 words', String(words(live)));
 const panel = readFileSync(
   new URL('../src/components/PalaceOfficesOverlay.tsx', import.meta.url),
   'utf8');
-const at = panel.indexOf('باحثون {activeCvs.length}');
+const at = panel.indexOf('الباحثون: {seekersCountAr(activeCvs.length)}');
 check(at >= 0, 'labor header present');
 const head = at >= 0 ? panel.slice(at - 200, at + 600) : '';
 check(!head.includes('· مقاعد شاغرة'),
   'seekers and vacant seats no longer glued');
-check(head.includes('className="block">باحثون {activeCvs.length}</span>'),
+check(head.includes('className="block">الباحثون: {seekersCountAr(activeCvs.length)}</span>'),
   'seekers on own block line');
-check(head.includes('className="block">مقاعد شاغرة {workerCounts.vacant}</span>'),
+check(head.includes('className="block">المقاعد الشاغرة: {vacantSeatsCountAr(workerCounts.vacant)}</span>'),
   'vacant seats on own block line');
 check(head.includes('className="block">مفيش مقعد فاضي:</span>'),
   'no-vacant-seat fact on own block line');
