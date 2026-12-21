@@ -10246,3 +10246,17 @@ simulation sound (95,316 ticks, gold 1574, pop 16). Build
 green boot stamp V3.1828; manifest 427 files digest
 c627538a, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1829 embassy header counts: alliance header printed bare
+counts («طلبات مستنية 2», «نشطة 3», «موقوفة 2», «الكل 2/4»)
+and cap line fixed plural; now via new waitingRequestsCountAr/
+activeEmbassiesCountAr/suspendedEmbassiesCountAr/
+nonDissolvedEmbassiesCountAr + embassiesCountAr («2 طلبان
+مستنيان», «2 سفارتان نشطتان», «الكل 2 سفارتان / 4 سفارات»).
+Guard v31829 fail-before (helpers missing + bare faces) then
+green incl. 60 ticks; v31829, v31828, v31810, v3302,
+honest-text, advisor-daily green (14/14 files); v3860/v3867
+pins updated, back to base (stale version pin only).
+One-minute simulation sound (93,183 ticks, gold 1573, pop 16).
+Build green boot stamp V3.1829; manifest 427 files digest
+249f49ec, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

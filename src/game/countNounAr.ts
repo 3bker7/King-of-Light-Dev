@@ -1104,6 +1104,42 @@ export const EMBASSY_COUNT_FORMS_AR: CountNounFormsAr = {
 export const embassiesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, EMBASSY_COUNT_FORMS_AR)}`;
 
+export const WAITING_REQUEST_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'طلب مستني', two: 'طلبان مستنيان',
+  few: 'طلبات مستنية', many: 'طلبًا مستنيًا',
+};
+
+/** «2 طلبان مستنيان» / «3 طلبات مستنية» — waiting-request count. */
+export const waitingRequestsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, WAITING_REQUEST_COUNT_FORMS_AR)}`;
+
+export const ACTIVE_EMBASSY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سفارة نشطة', two: 'سفارتان نشطتان',
+  few: 'سفارات نشطة', many: 'سفارة نشطة',
+};
+
+/** «2 سفارتان نشطتان» / «3 سفارات نشطة» — active-embassy count. */
+export const activeEmbassiesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, ACTIVE_EMBASSY_COUNT_FORMS_AR)}`;
+
+export const SUSPENDED_EMBASSY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سفارة موقوفة', two: 'سفارتان موقوفتان',
+  few: 'سفارات موقوفة', many: 'سفارة موقوفة',
+};
+
+/** «2 سفارتان موقوفتان» / «3 سفارات موقوفة» — suspended count. */
+export const suspendedEmbassiesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SUSPENDED_EMBASSY_COUNT_FORMS_AR)}`;
+
+export const NON_DISSOLVED_EMBASSY_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'سفارة غير منحلّة', two: 'سفارتان غير منحلّتين',
+  few: 'سفارات غير منحلّة', many: 'سفارة غير منحلّة',
+};
+
+/** «4 سفارات غير منحلّة» — non-dissolved embassy cap count. */
+export const nonDissolvedEmbassiesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, NON_DISSOLVED_EMBASSY_COUNT_FORMS_AR)}`;
+
 export const POINT_AFTER_BA_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'نقطة', two: 'نقطتين', few: 'نقاط', many: 'نقطة',
 };

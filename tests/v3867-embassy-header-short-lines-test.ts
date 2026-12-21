@@ -32,10 +32,10 @@ check(!src.includes('· الرسم الشهري لسه مش معروف'),
   'unknown fee no longer glued to counts');
 
 for (const line of [
-  'طلبات مستنية {allianceView.pendingCount}',
-  'نشطة {allianceView.activeCount}',
-  'موقوفة {allianceView.suspendedCount}',
-  'الكل {nonDissolvedCount}/{MAX_EMBASSY_AGREEMENTS_PER_KINGDOM}',
+  '{waitingRequestsCountAr(allianceView.pendingCount)}',
+  '{activeEmbassiesCountAr(allianceView.activeCount)}',
+  '{suspendedEmbassiesCountAr(allianceView.suspendedCount)}',
+  'الكل {embassiesCountAr(nonDissolvedCount)} / {embassiesCountAr(MAX_EMBASSY_AGREEMENTS_PER_KINGDOM)}',
   'الرسم الشهري الحالي: {currentFee} ذهب',
   'الرسم الشهري لسه مش معروف',
 ]) {

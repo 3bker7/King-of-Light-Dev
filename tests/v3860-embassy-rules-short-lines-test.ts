@@ -32,7 +32,7 @@ for (const line of [
   check(src.includes(`className="block">${line}</span>`),
     `own block line: ${line}`);
 }
-check(src.includes('className="block">الحد الأقصى {MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات غير منحلّة.</span>'),
+check(src.includes('className="block">الحد الأقصى {nonDissolvedEmbassiesCountAr(MAX_EMBASSY_AGREEMENTS_PER_KINGDOM)}.</span>'),
   'own block line: embassy cap');
 check(GAME_VERSION === 'V3.860', 'version is V3.860', GAME_VERSION);
 

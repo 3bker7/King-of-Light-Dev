@@ -10,7 +10,15 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { embassiesCountAr, monthsCountAr, requestsCountAr } from '../game/countNounAr';
+import {
+  activeEmbassiesCountAr,
+  embassiesCountAr,
+  monthsCountAr,
+  nonDissolvedEmbassiesCountAr,
+  requestsCountAr,
+  suspendedEmbassiesCountAr,
+  waitingRequestsCountAr,
+} from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
 import type { EmbassyPlotMarker } from '../game/types';
 import {
@@ -134,10 +142,10 @@ export function EmbassyOverlay({
               {/* V3.867: each header fact its own short visual line;
                   joined they reached 14 words (احمد law 2026-12-17). */}
               <p className="text-xs font-bold text-[#F2CA6B] tabular-nums-latin">
-                <span className="block">طلبات مستنية {allianceView.pendingCount}</span>
-                <span className="block">نشطة {allianceView.activeCount}</span>
-                <span className="block">موقوفة {allianceView.suspendedCount}</span>
-                <span className="block">الكل {nonDissolvedCount}/{MAX_EMBASSY_AGREEMENTS_PER_KINGDOM}</span>
+                <span className="block">{waitingRequestsCountAr(allianceView.pendingCount)}</span>
+                <span className="block">{activeEmbassiesCountAr(allianceView.activeCount)}</span>
+                <span className="block">{suspendedEmbassiesCountAr(allianceView.suspendedCount)}</span>
+                <span className="block">الكل {embassiesCountAr(nonDissolvedCount)} / {embassiesCountAr(MAX_EMBASSY_AGREEMENTS_PER_KINGDOM)}</span>
                 {currentFee !== null
                   ? <span className="block">الرسم الشهري الحالي: {currentFee} ذهب</span>
                   : <span className="block">الرسم الشهري لسه مش معروف</span>}
@@ -182,7 +190,7 @@ export function EmbassyOverlay({
               <span className="block">رسم الشهر المدفوع مش بيترجع.</span>
               <span className="block">طلب الحلّ يسري من الشهر الجاي.</span>
               <span className="block">بعد رسم الشهر الجاري.</span>
-              <span className="block">الحد الأقصى {MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات غير منحلّة.</span>
+              <span className="block">الحد الأقصى {nonDissolvedEmbassiesCountAr(MAX_EMBASSY_AGREEMENTS_PER_KINGDOM)}.</span>
               <span className="block">الطلبات المستنية داخلة في الحد.</span>
             </p>
           </div>
