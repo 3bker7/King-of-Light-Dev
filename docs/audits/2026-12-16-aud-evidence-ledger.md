@@ -10546,3 +10546,14 @@ files). One-minute simulation sound (107,718 ticks, gold
 1962, pop 16). Build green boot stamp V3.1854; manifest 427
 files, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1855 XP points count: level-details XP lines and the
+Objectives XP bar printed points bare («خبرتك 2 من 100.»,
+«باقي 98 خبرة.», «مجموع خبرتك: 3.», «خبرتك: 2 / 100») while
+the TopBar level badge names points; now pointsCountAr names
+every side («خبرتك 2 نقطتان من 100 نقطة.», «باقي 98 نقطة.»).
+Guard v31855 fail-before (10 defect fails + version/list)
+then green incl. 60 ticks; v31854, honest-text, advisor-daily
+green (12/12 files); v3320 one fail identical on V3.1854 base.
+One-minute simulation sound (92,683 ticks, gold 1573, pop 16).
+Build green boot stamp V3.1855; manifest 427 files, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

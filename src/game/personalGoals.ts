@@ -5,7 +5,7 @@
 // change, or defer at any time with no punishment.
 import { THEMES } from './constants';
 import {
-  buildingsCountAr, citizensCountAr, landsCountAr,
+  buildingsCountAr, citizensCountAr, landsCountAr, pointsCountAr,
   serviceBuildingsCountAr, typesAfterIlaCountAr, typesCountAr,
   unitsAfterBaCountAr, unitsCountAr,
 } from './countNounAr';
@@ -419,11 +419,12 @@ export function levelXpUnlockView(state: GameState): LevelXpUnlockView {
     `مستوى الخبرة ${xpLevel}.`,
     'الأعلى منهما يفتح القصة،\nوالبناء لحد المستوى 2 بس.',
     'المستوى ما بينزلش أبدًا.',
-    `خبرتك ${xp} من ${xpNeeded}.`,
+    // V3.1855: XP points named like the TopBar badge.
+    `خبرتك ${pointsCountAr(xp)} من ${pointsCountAr(xpNeeded)}.`,
     `للمستوى ${level + 1}.`,
-    xpRemaining > 0 ? `باقي ${xpRemaining} خبرة.` : 'الزيادة محفوظة للمستوى الجاي.',
+    xpRemaining > 0 ? `باقي ${pointsCountAr(xpRemaining)}.` : 'الزيادة محفوظة للمستوى الجاي.',
     ...(xpRemaining > 0 ? [] : ['تفتح مع أول خبرة جديدة.']),
-    `مجموع خبرتك: ${totalXp}.`,
+    `مجموع خبرتك: ${pointsCountAr(totalXp)}.`,
     'المطلوب يضاعف: 100، 200، 400.',
     'خبرة كبيرة تطلع مستوى واحدًا.',
     'والباقي يتحفظ، مش بيضيع.',

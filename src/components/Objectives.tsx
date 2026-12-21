@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
 import { claimAllBreakdownAr, claimAllReadyCount, goalCardMatchesFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
-import { goalsCountAr } from '../game/countNounAr';
+import { goalsCountAr, pointsCountAr } from '../game/countNounAr';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
@@ -418,7 +418,7 @@ export function Objectives({
             </div>
             <div className="mb-1.5">
               <div className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
-                خبرتك: {pg?.xp ?? 0} / {xpForLevel(effLevel)}
+                خبرتك: {pointsCountAr(pg?.xp ?? 0)} من {pointsCountAr(xpForLevel(effLevel))}
               </div>
               <div className="h-3 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar"
                 aria-valuenow={Math.min(100, Math.floor(((pg?.xp ?? 0) / xpForLevel(effLevel)) * 100))}
