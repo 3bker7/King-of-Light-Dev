@@ -89,6 +89,9 @@ export function BourseModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={STRINGS.bourse.title}
         className="w-full max-w-xl max-h-[86vh] game-panel p-5 flex flex-col gap-3"
         onClick={(e) => e.stopPropagation()}
       >
