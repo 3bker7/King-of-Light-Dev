@@ -125,10 +125,10 @@ export function ShopHousePanel({
       {/* V3.798: each ledger line stays under احمد's 12-word law —
           all six real values kept, split across two visual lines. */}
       <div>
-        {label}: مبيعات {l.sales} · مشتريات {l.purchases} · أجور {l.wages}
+        {label}: مبيعات {formatGoldAmountAr(l.sales)} · مشتريات {formatGoldAmountAr(l.purchases)}
       </div>
       <div>
-        صيانة {formatGoldAmountAr(l.upkeep)} · ضريبة مشروع محصّلة {formatGoldAmountAr(l.tax)} ·{' '}
+        أجور {formatGoldAmountAr(l.wages)} · صيانة {formatGoldAmountAr(l.upkeep)} · ضريبة مشروع محصّلة {formatGoldAmountAr(l.tax)} ·{' '}
         <span className={l.net >= 0 ? 'text-[#2E7D43] font-extrabold' : 'text-[#A83629] font-extrabold'}>
           صافي الربح {formatGoldAmountAr(l.net)}
         </span>

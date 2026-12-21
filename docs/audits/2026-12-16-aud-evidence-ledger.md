@@ -13090,3 +13090,32 @@ V3.1976; manifest 427 files
 digest 882f9c82, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1977 shop ledger
+gold: shop panel printed
+sales/purchases/wages
+as bare raw numbers
+«مبيعات 12.5 · مشتريات 8
+· أجور 3» with no
+currency, while upkeep/
+tax/net named gold+silver
+via formatGoldAmountAr.
+Now all six amounts name
+their money, split under
+12 words. Display only;
+no ledger or frozen-
+economy number changed.
+Guard v31977 failed
+before (3 defect fails +
+version + list) then
+green; v31976,
+honest-text, advisor-daily
+green (12/12 files).
+One-minute simulation
+sound (91,375 ticks,
+gold 1577, pop 16).
+Build green boot stamp
+V3.1977; manifest 427 files
+digest f2be8f3f, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
