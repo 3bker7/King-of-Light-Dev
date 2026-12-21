@@ -18,7 +18,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { GOLD_BAND_LABELS_AR, selectNearestKingdoms } from '../net/worldMap';
-import { otherKingdomsCountAr } from '../game/countNounAr';
+import { otherKingdomsCountAr, stepsCountAr } from '../game/countNounAr';
 import { copyTextToClipboard, searchKingdoms } from '../game/openWorld';
 import { chebyshevWorldDistance } from '../net/worldSpawn';
 import type {
@@ -591,9 +591,8 @@ export function WorldMapOverlay({
                   <div className="text-xs font-bold text-[#6F5C43]">
                     الحاكم: {selectedKingdom.rulerName} · المسافة:{' '}
                     <span className="tabular-nums-latin">
-                      {chebyshevWorldDistance(selectedKingdom, myPos)}
-                    </span>{' '}
-                    خطوات
+                      {stepsCountAr(chebyshevWorldDistance(selectedKingdom, myPos))}
+                    </span>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-md bg-[#F4E7C8] border border-[#E3D3AC] text-xs font-extrabold text-[#8A5F12]">

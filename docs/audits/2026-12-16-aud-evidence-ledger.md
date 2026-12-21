@@ -14690,3 +14690,56 @@ candidate rules
 excluded. No
 Firebase/public.
 AUD 0/24.
+V3.2016
+world-map
+distance
+steps:
+kingdom card
+printed fixed
+plural
+«المسافة: N
+خطوات» at
+distance
+one/two/eleven;
+distance now
+counted via
+stepsCountAr
+(«1 خطوة»,
+«2 خطوتان»),
+plural kept
+at three.
+Display only;
+no distance
+rule or
+frozen-economy
+number changed.
+Guard v32016
+failed before
+(2 defect fails
+plus
+version/list)
+then
+green
+incl.
+60 ticks;
+v32015,
+v31956,
+honest-text,
+advisor-daily
+green (13/13).
+One-minute
+simulation
+sound (83,328
+ticks, gold
+1700, pop 16).
+Build green
+boot stamp
+V3.2016;
+manifest 427
+files digest
+a955665b,
+candidate rules
+8d6a81fc
+excluded. No
+Firebase/public.
+AUD 0/24.
