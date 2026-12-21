@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2094', GAME_VERSION === 'V3.2094', GAME_VERSION);
+ok('version is V3.2095', GAME_VERSION === 'V3.2095', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32092-tutorial-embassy-used-card-only-test.ts'"));
@@ -76,7 +76,7 @@ ok('earlier steps still press-proof',
   counts('stock-used', 'اضغط مورد قمح 5') === false &&
   counts('market-used', 'اضغط عرض قمح') === false);
 ok('other used steps keep generic press',
-  counts('palace-used', 'مكتب السكن') === true);
+  counts('notifications-used', 'تنبيه') === true);
 // Panel cards are real select buttons; empty state has a
 // safe act; App latches embassy-used only from selection.
 const panel = readFileSync('src/components/EmbassyOverlay.tsx', 'utf8');

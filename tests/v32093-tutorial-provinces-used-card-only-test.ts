@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2094', GAME_VERSION === 'V3.2094', GAME_VERSION);
+ok('version is V3.2095', GAME_VERSION === 'V3.2095', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32093-tutorial-provinces-used-card-only-test.ts'"));
@@ -66,7 +66,7 @@ ok('earlier steps still press-proof',
   counts('bank-used', 'اضغط قسم القرض') === false &&
   counts('stock-used', 'اضغط مورد قمح 5') === false);
 ok('other used steps keep generic press',
-  counts('palace-used', 'مكتب السكن') === true);
+  counts('notifications-used', 'تنبيه') === true);
 // Panel cards are named fly buttons; App latches
 // provinces-used only from a real province fly.
 const panel = readFileSync('src/components/ProvincePanel.tsx', 'utf8');

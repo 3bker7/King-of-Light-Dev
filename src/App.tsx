@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -1178,6 +1178,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       [provincesOpen, 'provinces-opened'],
       [designsStoreOpen, 'diamond-opened'],
       [palacePanelOpen, 'palace-opened'],
+      // V3.2095: door ≠ use — palace-opened is the palace
+      // card alone; palace-used latches only on real
+      // office entry (openOfficeTab a real office tab).
+      [tutorialPalaceOfficeCounts(openOfficeTab), 'palace-used'],
       [notificationsOpen, 'notifications-opened'],
       [worldMapOpen, 'worldmap-opened'],
       [hudDetail === 'satisfaction', 'satisfaction-opened'],
@@ -1189,7 +1193,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     settingsModalOpen, bourseModalOpen, marketOverlayOpen,
     visitingKingdom, bankOverlayOpen, stockOpen, searchPanelOpen,
     embassyOverlayOpen, provincesOpen, designsStoreOpen,
-    palacePanelOpen, notificationsOpen, worldMapOpen, hudDetail,
+    palacePanelOpen, openOfficeTab, notificationsOpen, worldMapOpen, hudDetail,
     openedFlags]);
   useEffect(() => {
     if (!entered || tutorialOpen || jitStepId || replayStepId) return;

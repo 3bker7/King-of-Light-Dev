@@ -19,7 +19,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2094', GAME_VERSION === 'V3.2094', GAME_VERSION);
+ok('version is V3.2095', GAME_VERSION === 'V3.2095', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32094-tutorial-diamond-used-package-only-test.ts'"));
@@ -67,7 +67,7 @@ ok('earlier steps still press-proof',
   counts('embassy-used', 'اضغط سفارة حليف') === false &&
   counts('bank-used', 'اضغط قسم القرض') === false);
 ok('other used steps keep generic press',
-  counts('palace-used', 'مكتب السكن') === true);
+  counts('notifications-used', 'تنبيه') === true);
 // Store cards are named select buttons reporting the
 // press; App latches diamond-used only from that event.
 const store = readFileSync(

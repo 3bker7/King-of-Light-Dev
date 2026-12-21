@@ -166,7 +166,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // province center from its card in App does. V3.2094:
   // no press finishes diamond-used either — only the
   // package-card press selecting a real package in
-  // App does.
+  // App does. V3.2095: no press finishes palace-used
+  // either — only real office entry (openOfficeTab)
+  // in App does; palace-opened is the door alone.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

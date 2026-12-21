@@ -101,7 +101,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
     textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-used', useLabelAr: 'اضغط حزمة وشوفها', useTargetAr: 'اضغط حزمة', practiceHintAr: 'افتح الصندوق واضغط حزمة.' },
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
-    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'مكاتب المملكة', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-used', useLabelAr: 'افتح مكتبًا من المكاتب', practiceHintAr: 'افتح المكاتب وادخل مكتبًا.' },
+    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'مكاتب المملكة', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-used', useLabelAr: 'افتح مكتبًا من المكاتب', useTargetAr: 'افتح مكتب', practiceHintAr: 'افتح المكاتب وادخل مكتبًا.' },
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
     textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'إشعارات', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-used', useLabelAr: 'اضغط تنبيهًا وروح لعلاجه', practiceHintAr: 'افتح التنبيهات واضغط تنبيهًا.' },
   { id: 'world-map', chapter: 3, titleAr: 'خريطة العالم',
@@ -225,6 +225,15 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  package pressed; only the package-card press event
  *  selecting a real package does
  *  (tutorialDiamondPackageCounts, latched in App).
+ *  V3.2095: «مكاتب المملكة» orders «افتح مكتبًا من
+ *  المكاتب», so no press finishes palace-used either —
+ *  the bank chip or any HUD button after palace-opened
+ *  no longer finishes it with no office entered; the
+ *  door (palace-opened, palace card open) and real
+ *  office entry (openOfficeTab a real office tab,
+ *  however reached) are separate flags, and only the
+ *  entry latches palace-used in App
+ *  (tutorialPalaceOfficeCounts).
  *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -235,7 +244,7 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'bourse-used' || flag === 'market-used' ||
       flag === 'stock-used' || flag === 'bank-used' ||
       flag === 'embassy-used' || flag === 'provinces-used' ||
-      flag === 'diamond-used')
+      flag === 'diamond-used' || flag === 'palace-used')
     return false;
   return true;
 }
@@ -341,6 +350,23 @@ export function tutorialDiamondPackageCounts(
   packageIds: readonly string[] | null | undefined): boolean {
   return !!packageId && !!packageIds &&
     packageIds.includes(packageId);
+}
+
+/** V3.2095: palace-used finishes only on real office
+ *  entry — openOfficeTab holding a real office tab
+ *  (PalaceOfficeTab in game/types), however reached
+ *  (palace grid, search, side menu, advisor). The door
+ *  palace-opened (palace card open, no office entered)
+ *  and unknown/empty tabs never do, and entering an
+ *  office spends nothing. */
+export const TUTORIAL_PALACE_OFFICES = [
+  'labor', 'housing', 'marriage', 'police', 'travel',
+  'citizens', 'eternal', 'shares', 'possessions',
+] as const;
+export function tutorialPalaceOfficeCounts(
+  tab: string | null | undefined): boolean {
+  return !!tab &&
+    (TUTORIAL_PALACE_OFFICES as readonly string[]).includes(tab);
 }
 
 /** V3.1460: a practice step whose every practice building is

@@ -1926,6 +1926,7 @@ export function Inspector({
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
+                  aria-label="افتح مكتب العمل"
                   onClick={() => onOpenOffice('labor')}
                   className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118] transition-colors"
                 >
@@ -1939,6 +1940,7 @@ export function Inspector({
                 </button>
                 <button
                   type="button"
+                  aria-label="افتح مكتب الإسكان"
                   onClick={() => onOpenOffice('housing')}
                   className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118] transition-colors"
                 >
@@ -1952,6 +1954,7 @@ export function Inspector({
                 </button>
                 <button
                   type="button"
+                  aria-label="افتح مكتب الزواج"
                   onClick={() => onOpenOffice('marriage')}
                   className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118] transition-colors"
                 >
@@ -1965,6 +1968,7 @@ export function Inspector({
                 </button>
                 <button
                   type="button"
+                  aria-label="افتح مكتب الشرطة"
                   onClick={() => onOpenOffice('police')}
                   className="min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-xs font-extrabold text-[#2B2118] transition-colors"
                 >
