@@ -89,7 +89,7 @@ const card = formatCitizenCardHealth(citizen, s.totalMonths);
 ok('sick 11 months accusative',
   (card.illnessLineAr ?? '').includes('منذ 11 شهر'), card.illnessLineAr ?? 'null');
 ok('treated twice dual',
-  (card.treatmentLineAr ?? '').includes('اتعالج في العيادة 2 مرتين'),
+  (card.treatmentLineAr ?? '').includes('اتعالج في العيادة مرتين'),
   card.treatmentLineAr ?? 'null');
 ok('medicine 2 units dual',
   (card.treatmentLineAr ?? '').includes('دواؤه 2 وحدتان'),

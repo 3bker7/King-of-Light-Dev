@@ -51,7 +51,7 @@ const lines: string[] = [];
   };
   const a = adviseFax(fax('fax-bank-2', 'bank'), { ...s, bankLoans: [loan] } as GameState);
   lines.push(a.dataAr);
-  ok('missed dual of plural', a.dataAr.includes('تعثر 2 مرتين من 3 مرات'), a.dataAr);
+  ok('missed dual of plural', a.dataAr.includes('تعثر مرتين من 3 مرات'), a.dataAr);
 }
 // Monthly last-month counts: group buys 3, tool repairs 2,
 // tool consumables 5 — plural/dual/plural «مرة».
@@ -71,7 +71,7 @@ const lines: string[] = [];
   const text = monthly.map((l: any) => l.textAr).join('\n');
   lines.push(text);
   ok('group buys plural', text.includes('شراء تعاوني الشهر الماضي 3 مرات'), text);
-  ok('tool repairs dual', text.includes('صيانة عدّة ناقصة الشهر الماضي 2 مرتين'), text);
+  ok('tool repairs dual', text.includes('صيانة عدّة ناقصة الشهر الماضي مرتين'), text);
   ok('tool consumables plural', text.includes('عدّة ناقصة الشهر الماضي 5 مرات'), text);
 }
 // Source scan: no raw counted form left in advisor.ts for the

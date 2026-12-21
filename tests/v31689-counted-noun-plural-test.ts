@@ -64,7 +64,7 @@ const byId11 = Object.fromEntries(
   deriveMaterialChainPulse(state11).chains.map((c) => [c.id, c]));
 ok('fish unmet 11 accusative', byId11.fish.unmetAr.includes('11 مواطنًا'), byId11.fish.unmetAr);
 ok('tools served 11 singular', byId11.tools.salesAr.includes('خُدم 11 مرة'), byId11.tools.salesAr);
-ok('tools unmet 2 dual', byId11.tools.unmetAr.includes('2 مرتين'), byId11.tools.unmetAr);
+ok('tools unmet 2 dual', byId11.tools.unmetAr.includes('مرتين'), byId11.tools.unmetAr);
 const state1 = {
   ...base,
   lastMonthStats: { ...base.lastMonthStats, unmetFood: 1 },

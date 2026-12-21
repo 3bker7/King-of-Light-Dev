@@ -29,7 +29,7 @@ const grouped = (n: number) => sanitizeDailyBriefingsOnHydrate([
 
 const two = grouped(2);
 ok('two repeats oblique dual',
-  two[0]?.textAr === 'المخبز واقف: لا دقيق.\nتكرر 2 مرتين.', two[0]?.textAr);
+  two[0]?.textAr === 'المخبز واقف: لا دقيق.\nتكرر مرتين.', two[0]?.textAr);
 ok('three repeats unchanged',
   grouped(3)[0]?.textAr.endsWith('\nتكرر 3 مرات.'), grouped(3)[0]?.textAr);
 ok('eleven repeats unchanged',

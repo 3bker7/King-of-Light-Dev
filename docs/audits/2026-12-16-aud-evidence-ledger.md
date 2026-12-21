@@ -11802,3 +11802,32 @@ boot stamp V3.1930; manifest 427 files
 digest f0ace5f7, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1931 adverbial times dual
+without redundant numeral:
+«تكرر 2 مرتين» and siblings
+(«تعثر 2 مرتين», «زاره أهله
+2 مرتين») printed the numeral
+before the oblique dual, while
+the dual alone says two, as
+with «منذ دقيقتين» (V3.1765);
+ChatGPT's repeated smallest
+candidate. timesObjectCountAr
+now prints «مرتين» at 2 and
+keeps the numeral for 1/3/11.
+Display only; no frozen-economy
+number changed.
+Guard v31931 fail-before (4 defect
+fails + version/list, behavioral)
+then green incl. 60 ticks;
+v31896, v31893, v31689, v31691,
+v31699, v31713, v31842 pins
+updated to the correct wording,
+honest-text, advisor-daily green.
+One-minute simulation sound
+(95,969 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1931;
+manifest 427 files digest
+0691cc9b, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

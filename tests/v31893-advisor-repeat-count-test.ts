@@ -28,7 +28,7 @@ const grouped = (n: number) => sanitizeDailyBriefingsOnHydrate([
 
 const two = grouped(2);
 ok('two repeats collapse', two.length === 1, JSON.stringify(two));
-ok('two repeats named', two[0]?.textAr === 'المخبز واقف: لا دقيق.\nتكرر 2 مرتين.', two[0]?.textAr);
+ok('two repeats named', two[0]?.textAr === 'المخبز واقف: لا دقيق.\nتكرر مرتين.', two[0]?.textAr);
 const three = grouped(3);
 ok('three repeats named', three[0]?.textAr.endsWith('\nتكرر 3 مرات.'), three[0]?.textAr);
 const eleven = grouped(11);

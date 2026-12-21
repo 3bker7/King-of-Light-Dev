@@ -75,7 +75,7 @@ const big = absenceTimeShieldSettlementView(report({
 })).linesAr.join('\n');
 ok('daily settlements 11 singular',
   big.includes('تسويات يومية 11 مرة'), big);
-ok('monthly settlements 2 dual', big.includes('وشهرية 2 مرتين'), big);
+ok('monthly settlements 2 dual', big.includes('وشهرية مرتين'), big);
 ok('chain trades 11 singular', big.includes('صفقات سلاسل 11 وحدة'), big);
 ok('shield departures 11 accusative',
   big.includes('الدرع منع مغادرة 11 مواطنًا'), big);
