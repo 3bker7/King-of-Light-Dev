@@ -72,7 +72,7 @@ const view = citizenClothingPurchaseWearView(state, {
 const lines = view.linesAr.flatMap((l) => l.split('\n'));
 const has = (s: string) => lines.includes(s);
 
-ok('citizen total names citizens', has('المواطنين 3 مواطنين'), lines.join(' | '));
+ok('citizen total names citizens', has('المواطنون 3 مواطنين'), lines.join(' | '));
 ok('wearing outfit names citizens',
   has('لابس طقم مشترى 1 مواطن'), lines.join(' | '));
 ok('wearing shoes names citizens',

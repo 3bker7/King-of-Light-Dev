@@ -79,7 +79,7 @@ const view = citizenClothingPurchaseWearView(state, {
 const lines = view.linesAr.flatMap((l) => l.split('\n'));
 const has = (s: string) => lines.includes(s);
 
-ok('citizen total 6 plural', has('المواطنين 6 مواطنين'), lines.join(' | '));
+ok('citizen total 6 plural', has('المواطنون 6 مواطنين'), lines.join(' | '));
 ok('wearing outfit 3 plural',
   has('لابسين طقم مشترى 3 مواطنين'), lines.join(' | '));
 ok('wearing shoes 5 plural', has('لابسين حذاء 5 مواطنين'), lines.join(' | '));

@@ -1,6 +1,6 @@
 {
- "version": "V3.2025",
- "digest": "ef9b16536ebf5aee9d282047add52ed1854274e9a119f1a095292056bf30a1ef",
+ "version": "V3.2026",
+ "digest": "50de1e2f9498778d8ef51650baae3f9dbf5fe481bf1c8411aeecfb1f195138ec",
  "files": [
   {
    "path": "index.html",
@@ -828,7 +828,7 @@
   },
   {
    "path": "src/game/clothingView.ts",
-   "sha256": "4034a5ca6a417ef65f2b485f05405df7ae44dc4f1325ad4219ff18b83a3270af"
+   "sha256": "e8677c31c7ba5e8422dbaa6d1ec0582c3f205f29f9c427a22b0554dd16e3d984"
   },
   {
    "path": "src/game/constants.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "79626b2fcc53c828ae49a674ad4f1f4a275cdd0b10493f5d1fc004872e1da0ee"
+   "sha256": "e876a3e34734fd73f044ae6cd6db2353d05e8b54ec544d57ac37ee9f0e34b1be"
   },
   {
    "path": "src/game/visas.ts",

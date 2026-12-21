@@ -280,7 +280,7 @@ export function citizenClothingPurchaseWearView(
 
   // V3.840: aggregate and shop facts each on their own short line.
   const linesAr = [
-    `المواطنين ${citizensCountAr(citizens.length)}`,
+    `${countedVerbAr(citizens.length, 'المواطن', 'المواطنان', 'المواطنون')} ${citizensCountAr(citizens.length)}`,
     `${countedVerbAr(wearingOutfitCount, 'لابس', 'لابسان', 'لابسين')} طقم مشترى ${citizensCountAr(wearingOutfitCount)}`,
     `${countedVerbAr(wearingShoesCount, 'لابس', 'لابسان', 'لابسين')} حذاء ${citizensCountAr(wearingShoesCount)}`,
     `${countedVerbAr(citizens.length - wearingShoesCount, 'حافي', 'حافيان', 'حفاة')} ${citizensCountAr(citizens.length - wearingShoesCount)}`,
