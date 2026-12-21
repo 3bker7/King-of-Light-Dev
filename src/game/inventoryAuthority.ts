@@ -22,6 +22,9 @@ import {
 import type {
   ChainState, Cube, ResourceKey, TradedResourceKey, Warehouse,
 } from './types';
+import {
+  batchesCountAr, positionsCountAr, reservationsCountAr,
+} from './countNounAr';
 
 export interface InventoryPosition {
   resource: string;
@@ -347,7 +350,7 @@ export function inventoryAuthorityLineAr(
 ): string {
   const a = auditInventoryAuthority(state);
   return a.ok
-    ? `سلطة مخزون واحدة: ${a.positions} موضعًا.\n${a.batches} دفعة · ${a.reserved} حجز.\nلا ازدواج بالمخزون.`
+    ? `سلطة مخزون واحدة: ${positionsCountAr(a.positions)}.\n${batchesCountAr(a.batches)} · ${reservationsCountAr(a.reserved)}.\nلا ازدواج بالمخزون.`
     : `خلل سلطة المخزون: ${a.problemsAr[0] ?? 'غير معروف'}`;
 }
 

@@ -1625,3 +1625,27 @@ export const LETTER_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «من 2 حرفين» / «من 40 حرفًا» — letter count after «من». */
 export const lettersObjectCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, LETTER_OBJECT_COUNT_FORMS_AR)}`;
+
+export const POSITION_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'موضع', two: 'موضعان', few: 'مواضع', many: 'موضعًا',
+};
+
+/** «2 موضعان» / «3 مواضع» / «11 موضعًا» — stock-position count (V3.1939). */
+export const positionsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, POSITION_COUNT_FORMS_AR)}`;
+
+export const BATCH_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'دفعة', two: 'دفعتان', few: 'دفعات', many: 'دفعة',
+};
+
+/** «2 دفعتان» / «3 دفعات» / «11 دفعة» — ledger-batch count (V3.1939). */
+export const batchesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, BATCH_COUNT_FORMS_AR)}`;
+
+export const RESERVATION_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حجز', two: 'حجزان', few: 'حجوزات', many: 'حجزًا',
+};
+
+/** «2 حجزان» / «3 حجوزات» / «11 حجزًا» — reservation count (V3.1939). */
+export const reservationsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, RESERVATION_COUNT_FORMS_AR)}`;

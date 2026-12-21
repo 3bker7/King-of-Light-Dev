@@ -12022,3 +12022,31 @@ manifest 427 files digest
 07dd61bc, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1939 inventory authority count forms:
+the advisor inventory-authority
+line printed fixed singular
+counted forms («3 موضعًا»,
+«3 دفعة» on a fresh kingdom),
+while sibling counted faces
+use countedNounAr forms.
+Positions, batches and
+reservations now name their
+counted noun correctly.
+Display only; no stock or
+frozen-economy number changed.
+Guard v31939 fail-before
+(behavioral fresh line plus
+version/list) then green
+incl. 60 ticks; v31938,
+honest-text, advisor-daily,
+v3832, v3488 green; v396
+one fail identical to
+V3.1938 base.
+One-minute simulation sound
+(92,741 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1939;
+manifest 427 files digest
+7152ba7b, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
