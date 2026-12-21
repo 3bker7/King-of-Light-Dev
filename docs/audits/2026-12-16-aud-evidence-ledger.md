@@ -10331,3 +10331,14 @@ sound (90,833 ticks, gold 1577, pop 16). Build green boot
 stamp V3.1835; manifest 427 files digest f4d2800a,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1836 closure-sale amount count nouns: closure-sale
+ledger labels printed the amount bare («بيع تصفية — 2 قمح
+بسعر الجملة», «تصدير تصفية — 11 خبز»); now via existing
+unitsObjectCountAr («2 وحدتين قمح», «11 وحدة خبز»).
+Guard v31836 fail-before (5 defect fails + version/list)
+then green incl. 60 ticks; v31836, v31835, honest-text,
+advisor-daily green (12/12 files). One-minute simulation
+sound (96,480 ticks, gold 1570, pop 16). Build green boot
+stamp V3.1836; manifest 427 files digest eca4f96b,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

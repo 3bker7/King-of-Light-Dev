@@ -1,6 +1,6 @@
 {
- "version": "V3.1835",
- "digest": "f4d2800a8ded10f8e29cb58615873d9597f1ce507f614a1fc206991c02ac25c7",
+ "version": "V3.1836",
+ "digest": "eca4f96b66d365c99ba5f583b72178853d11b566f8ede2b53ad7a5ef947d939b",
  "files": [
   {
    "path": "index.html",
@@ -824,7 +824,7 @@
   },
   {
    "path": "src/game/closureSale.ts",
-   "sha256": "bc6bd274e86d9e0b39b20d5e696a6c68ef85dff0974482655a58034abc86272d"
+   "sha256": "6e66932719fe5c9357f1d99a49309136c80f09bdecfc0f6ea0c4a729699eccee"
   },
   {
    "path": "src/game/clothingView.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "53a696b827a94d21f81fe04e273c7ad0e2a2b32a8773664100230942078af0fd"
+   "sha256": "a64776ee739441d312975a7542cf79fc344385a2776812a6e07706cd612a62b4"
   },
   {
    "path": "src/game/visas.ts",

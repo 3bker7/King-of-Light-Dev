@@ -27,6 +27,7 @@ import { getStorageHeadroom } from './constants';
 import { CHAIN_RESOURCE_KEYS } from './chains';
 import { transferGold, transferSilverExact } from './goldLedger';
 import type { GoldStateSlice } from './goldLedger';
+import { unitsObjectCountAr } from './countNounAr';
 import { wholesalePrice } from './pricing';
 import { makeSlotKey } from './production';
 import type {
@@ -200,7 +201,7 @@ export function sellClosedBusinessStock(
           to: 'citizens',
           amountSilver: price,
           kind: 'private_sale',
-          labelAr: `بيع تصفية — ${crownQty} ${nameAr} بسعر الجملة`,
+          labelAr: `بيع تصفية — ${unitsObjectCountAr(crownQty)} ${nameAr} بسعر الجملة`,
           citizenId: ownerId,
           exact: true,
         });
@@ -228,7 +229,7 @@ export function sellClosedBusinessStock(
           to: 'citizens',
           amountSilver: price,
           kind: 'private_sale',
-          labelAr: `تصدير تصفية — ${palaceQty} ${nameAr} بسعر الجملة`,
+          labelAr: `تصدير تصفية — ${unitsObjectCountAr(palaceQty)} ${nameAr} بسعر الجملة`,
           citizenId: ownerId,
           exact: true,
           // The palace leg never touches the treasury, so the audited

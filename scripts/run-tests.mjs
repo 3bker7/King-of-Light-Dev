@@ -976,6 +976,7 @@ export const CURATED = [
   'tests/v31833-open-goal-daily-count-nouns-test.ts',
   'tests/v31834-missed-installment-fax-count-nouns-test.ts',
   'tests/v31835-wholesale-order-amount-count-nouns-test.ts',
+  'tests/v31836-closure-sale-amount-count-nouns-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
