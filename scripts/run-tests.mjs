@@ -1044,6 +1044,7 @@ export const CURATED = [
   'tests/v31901-istisna-coverage-plain-percent-test.ts',
   'tests/v31902-food-need-plain-percent-test.ts',
   'tests/v31903-project-tax-gold-named-test.ts',
+  'tests/v31904-clinic-decline-daily-citizens-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

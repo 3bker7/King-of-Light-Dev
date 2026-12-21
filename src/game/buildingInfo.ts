@@ -34,6 +34,7 @@ import { GRAVES_PER_CEMETERY_PLOT } from './inheritance';
 import { posGoods } from './foodChannel';
 import { STRINGS } from './strings';
 import {
+  citizensCountAr,
   drinksCountAr,
   mealsCountAr,
   patientsCountAr,
@@ -327,7 +328,7 @@ function kingdomEffectsFor(id: ThemeId): string[] {
     case 'clinic':
       return [
         `تعالج ${patientsCountAr(CLINIC_PATIENTS_PER_MONTH)} شهريًا بطبيب، دواء ${unitsCountAr(CLINIC_MEDICINE_CAPACITY)}.`,
-        `خسارة السكان عند التراجع: ${POPULATION_CHANGE_STEP} ← ${Math.floor(POPULATION_CHANGE_STEP / 2)} شهريًا وهي شغالة.`,
+        `خسارة السكان: ${citizensCountAr(POPULATION_CHANGE_STEP)} ← ${citizensCountAr(Math.floor(POPULATION_CHANGE_STEP / 2))} يوميًا وهي شغالة.`,
         'الدواء مخزون عيادة، مش رف محل.',
         'ترفع صحة المواطنين شهريًا بطبيب شغال.',
       ];

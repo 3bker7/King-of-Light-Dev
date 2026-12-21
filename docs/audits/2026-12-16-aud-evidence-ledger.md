@@ -11205,3 +11205,19 @@ simulation sound (96,640 ticks, gold 1570, pop 16).
 Build green boot stamp V3.1903; manifest 427 files
 digest 9c95bbfe, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1904 clinic decline daily citizens: the clinic info
+card said the population decline it halves happens
+«شهريًا» with bare numbers («2 ← 1») while the decline
+settles in processDayRolloverPeople (daily); now
+«خسارة السكان: 2 مواطنان ← 1 مواطن يوميًا وهي شغالة.»
+via citizensCountAr. Display only; no decline or
+frozen-economy number changed (step 2, halved 1 pinned).
+Guard v31904 fail-before (2 defect fails + version/list)
+then green incl. 60 ticks, behavioural via
+getBuildingInfo('clinic'); v31903, honest-text,
+advisor-daily, v31329 green (5/5); building-info-cards
+1 fail (40 vs 51 themes) identical to V3.1903 base.
+One-minute simulation sound (94,942 ticks, gold 1573,
+pop 16). Build green boot stamp V3.1904; manifest 427
+files digest 10634c68, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
