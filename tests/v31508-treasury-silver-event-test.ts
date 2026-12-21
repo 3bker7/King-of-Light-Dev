@@ -95,7 +95,7 @@ const oldLine = treasuryLine(computeDailyBriefing(input({
   snapshot: oldSnap, gold: 100, treasurySilver: 25,
 })));
 ok('old snapshot reports whole gold only',
-  !!oldLine && oldLine.includes('(+1 عن أمس)'), oldLine);
+  !!oldLine && oldLine.includes('(+1 ذهب عن أمس)'), oldLine);
 
 // Callers pass the real silver purse into the snapshot.
 const gs = readFileSync('src/game/gameState.ts', 'utf8');

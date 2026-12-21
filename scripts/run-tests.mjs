@@ -954,6 +954,7 @@ export const CURATED = [
   'tests/v31811-advisor-headings-counted-noun-test.ts',
   'tests/v31812-verb-agreement-counted-noun-test.ts',
   'tests/v31813-affinity-points-counted-noun-test.ts',
+  'tests/v31814-briefing-delta-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

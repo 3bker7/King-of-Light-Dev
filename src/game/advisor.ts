@@ -3671,10 +3671,6 @@ function themeName(themeId: ThemeId): string {
   return STRINGS.themes[themeId]?.name ?? themeId;
 }
 
-function signed(n: number): string {
-  return n > 0 ? `+${n}` : `${n}`;
-}
-
 /**
  * V3.1265: brief ledger totals are gold amounts that can carry
  * half-silver precision (1 gold = 100 silver, 2 copper = 1 silver),
@@ -3779,7 +3775,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       if (goldDelta !== 0) {
         events.push({
           severity: 'info',
-          textAr: `الخزينة: ${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))} (${signed(goldDelta)} عن أمس)`,
+          textAr: `الخزينة: ${formatGoldAmountAr(treasuryExactGold(input.gold, input.treasurySilver))} (${formatAdvisorBriefGoldAr(goldDelta)} عن أمس)`,
           action: { type: 'none' },
         });
       }
@@ -3788,7 +3784,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (popDelta !== 0) {
       events.push({
         severity: 'info',
-        textAr: `السكان: ${Math.floor(input.population)} (${signed(popDelta)} عن أمس)`,
+        textAr: `السكان: ${citizensCountAr(Math.floor(input.population))} (${popDelta > 0 ? '+' : '-'}${citizensCountAr(Math.abs(popDelta))} عن أمس)`,
         action: { type: 'none' },
       });
     }

@@ -10072,3 +10072,15 @@ simulation sound (92,539 ticks, gold 1329, pop 17). Build
 green boot stamp V3.1813; manifest 427 files digest
 dfec5f3b, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1814 briefing delta units: advisor daily briefing printed
+bare numbers («السكان: 17 (+2 عن أمس)», old-snapshot treasury
+«(+5 عن أمس)») with no unit, while the silver-aware treasury
+line names its gold. Now via citizensCountAr and
+formatAdvisorBriefGoldAr («17 مواطنًا (+2 مواطنان عن أمس)»,
+«+5 ذهب عن أمس»); stale v31508 pin updated, unused signed
+removed. Guard v31814 fail-before (7 defect fails + version)
+then 14/14 green incl. 60 ticks; v31813, advisor-daily,
+honest-text, v31508 green (5/5 files). One-minute simulation
+sound (93,651 ticks, gold 1329, pop 17). Build green boot
+stamp V3.1814; manifest 427 files digest fcec3156, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
