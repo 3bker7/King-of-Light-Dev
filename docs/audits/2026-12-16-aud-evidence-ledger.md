@@ -13925,3 +13925,47 @@ files digest d7fdb767,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1999 unemployment
+signal waiting-verb
+gender: the signal
+printed a fixed
+masculine «ينتظر» for
+the longest-waiting
+adult even when she
+is female. Now the
+verb reads «تنتظر»
+for a female longest
+waiter, «ينتظر» kept
+for a male one, from
+longest.citizen.gender
+already resolved in
+the same block.
+Display only; no
+signal rule or
+frozen-economy number
+changed. Guard v31999
+failed before (3 defect
+fails plus version and
+list; proven
+behaviorally via
+computeBusinessSignals
+with a female longest
+waiter) then green
+incl. 60 ticks; v31997,
+v31998, honest-text,
+advisor-daily green
+(15/17 files;
+business-signals and
+v3569 failures
+identical on the
+V3.1998 base).
+One-minute simulation
+sound (88,923 ticks,
+gold 1333, pop 17).
+Build green boot stamp
+V3.1999; manifest 427
+files digest 93f7d6ff,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

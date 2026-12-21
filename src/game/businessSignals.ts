@@ -698,8 +698,9 @@ export function computeBusinessSignals(input: {
       kind: 'work',
       source: 'unemployment',
       themeId: bestTheme,
-      // V3.1997: oldest-of-them pronoun agrees with the count
-      reasonAr: `${adultsCountAr(waiting.length)} بلا عمل منذ شهرين فأكثر${oldestOfThemSuffixAr(waiting.length)}\nينتظر منذ ${sinceMonthsCountAr(longest.cv.waitingMonths)} — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
+      // V3.1997: oldest-of-them pronoun agrees with the count.
+      // V3.1999: waiting verb agrees with the longest waiter's gender.
+      reasonAr: `${adultsCountAr(waiting.length)} بلا عمل منذ شهرين فأكثر${oldestOfThemSuffixAr(waiting.length)}\n${longest.citizen!.gender === 'f' ? 'تنتظر' : 'ينتظر'} منذ ${sinceMonthsCountAr(longest.cv.waitingMonths)} — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
       waitingAdults: waiting.length,
     });
   }
