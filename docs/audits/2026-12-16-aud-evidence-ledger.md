@@ -12796,3 +12796,33 @@ V3.1966; manifest 427 files
 digest e9abbf25, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1967 Advisor hunger verb
+agreement: the briefing hunger
+headcount printed a fixed
+singular verb after every count
+(«2 مواطنان لم يجد…», «3
+مواطنين لم يجد…»); the verb
+never agreed with the dual or
+plural. Now countedVerbAr
+(«لم يجدا» / «لم يجدوا»),
+singular kept at 1 and 11.
+Display only; no hunger count
+or frozen-economy number
+changed. Guard v31967 failed
+before (4 defect fails +
+version + list) then green
+10/10 incl. 60 ticks; v31966,
+honest-text, advisor-daily
+green (12/13 files);
+causes-ui pins updated to the
+correct wording, its 4 fails
+identical on V3.1966 base
+(36/4 both). One-minute
+simulation sound (90,874
+ticks, gold 1290, pop 13).
+Build green boot stamp
+V3.1967; manifest 427 files
+digest 3996851c, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

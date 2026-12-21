@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, contractsObjectCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, contractsObjectCountAr, countedNounAr, countedVerbAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -2717,7 +2717,9 @@ export function computeAdvisorBriefing(
     const stoppedFarm = advisorStoppedThemeCubeId(input.cubes, 'farm');
     lines.push({
       severity: 'high',
-      textAr: `${citizensCountAr(input.lastMonthStats.unmetFood)} لم يجد غذاءً كافياً الشهر الماضي`,
+      // V3.1967: the verb agrees with its count («2 مواطنان لم
+      // يجدا», «3 مواطنين لم يجدوا»), never fixed singular.
+      textAr: `${citizensCountAr(input.lastMonthStats.unmetFood)} ${countedVerbAr(input.lastMonthStats.unmetFood, 'لم يجد', 'لم يجدا', 'لم يجدوا')} غذاءً كافياً الشهر الماضي`,
       action:
         shortageCauses.length > 0
           ? { type: 'none' }

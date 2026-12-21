@@ -166,7 +166,7 @@ function briefingWith(stats: Record<string, unknown>) {
   const causes = producerStats?.foodShortageCauses ?? [];
   const roots = producerStats?.foodShortageCauseRoots ?? [];
   const b = briefingWith({ unmetFood: producerStats?.unmetFood ?? 1, foodShortageCauses: causes, foodShortageCauseRoots: roots });
-  const head = b.lines.find((l) => l.textAr.includes('لم يجد غذاءً كافياً'));
+  const head = b.lines.find((l) => l.textAr.includes('غذاءً كافياً'));
   check('C: headcount line present', Boolean(head), JSON.stringify(b.lines.map((l) => l.textAr)));
   for (let i = 0; i < causes.length; i++) {
     const line = b.lines.find((l) => l.textAr === causes[i]);
@@ -190,7 +190,7 @@ function briefingWith(stats: Record<string, unknown>) {
 {
   // Legacy record (pre-causes-UI save): no causes at all.
   const b = briefingWith({ unmetFood: 3 });
-  const head = b.lines.find((l) => l.textAr.includes('لم يجد غذاءً كافياً'));
+  const head = b.lines.find((l) => l.textAr.includes('لم يجدوا غذاءً كافياً'));
   check('C: legacy record keeps the headcount + farm deep link, adds nothing', Boolean(head) && head!.action.type === 'arm_theme' && (head!.action as { themeId?: string }).themeId === 'farm', JSON.stringify(head));
   // Causes recorded but roots absent (partial old record): text renders, no actions invented.
   const b2 = briefingWith({ unmetFood: 1, foodShortageCauses: ['سبب مسجل بلا جذر'] });
