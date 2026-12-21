@@ -2010,14 +2010,14 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       if (kind === 'seize') {
         if (bankCubes.length === 0) {
           return {
-            dataAr: `أراضي بنك الشعب: 0 قطعة · خزينة المملكة: ${formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}`,
+            dataAr: `${countedVerbAr(bankCubes.length, 'الأرض', 'الأرضان', 'الأراضي')} لدى بنك الشعب: 0 قطعة · خزينة المملكة: ${formatGoldAmountAr(treasuryExactGold(state.gold, state.treasurySilver))}`,
             recommendationAr: 'انتهت الحاجة — تم استرداد الأراضي المحجوزة',
             action: { type: 'none' },
             resolved: true,
           };
         }
         return {
-          dataAr: `أراضي لدى بنك الشعب: ${plotsCountAr(bankCubes.length)}\nأرخص سعر استرداد: ${cheapestAsk} ذهب`,
+          dataAr: `${countedVerbAr(bankCubes.length, 'الأرض', 'الأرضان', 'الأراضي')} لدى بنك الشعب: ${plotsCountAr(bankCubes.length)}\nأرخص سعر استرداد: ${cheapestAsk} ذهب`,
           recommendationAr: cheapestCube
             ? `راجع الأراضي المحجوزة للاسترداد (الأرخص حالياً ${cheapestAsk} ذهب)`
             : 'راجع لوحة البنك لاسترداد الأراضي المحجوزة',

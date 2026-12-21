@@ -39,7 +39,7 @@ const lines: string[] = [];
   });
   const a = adviseFax(fax('fax-seize-3', 'bank'), { ...s, cubes } as GameState);
   lines.push(a.dataAr);
-  ok('seize three plots plural', a.dataAr.includes('أراضي لدى بنك الشعب: 3 قطع\n'), a.dataAr);
+  ok('seize three plots plural', a.dataAr.includes('الأراضي لدى بنك الشعب: 3 قطع\n'), a.dataAr);
 }
 // Missed qard hasan twice of three: dual + plural.
 {

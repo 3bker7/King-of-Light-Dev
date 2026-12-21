@@ -31,7 +31,7 @@ const lines: string[] = [];
   const s = createFreshGameState();
   const a = adviseFax(fax('fax-seize-0', 'bank'), s);
   lines.push(a.dataAr);
-  ok('seize none names plots', a.dataAr.includes('أراضي بنك الشعب: 0 قطعة'), a.dataAr);
+  ok('seize none names plots', a.dataAr.includes('الأراضي لدى بنك الشعب: 0 قطعة'), a.dataAr);
 }
 // Bank seize, one held.
 {
@@ -40,7 +40,7 @@ const lines: string[] = [];
   const s2: GameState = { ...s, cubes: s.cubes.map((c) => (c.id === bankCube.id ? bankCube : c)) };
   const a = adviseFax(fax('fax-seize-1', 'bank'), s2);
   lines.push(a.dataAr);
-  ok('seize held names plots', a.dataAr.includes('أراضي لدى بنك الشعب: 1 قطعة'), a.dataAr);
+  ok('seize held names plots', a.dataAr.includes('الأرض لدى بنك الشعب: 1 قطعة'), a.dataAr);
 }
 // Missed qard hasan installment.
 {
