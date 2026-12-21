@@ -1177,8 +1177,8 @@ export function populationRegisteredVisibleTransitionView(
       : `المسجل: ${livingCitizensCountAr(registered)} في السجل،\nلكن عدد السكان المخزن (${citizensCountAr(storedPopulation)}) مش زيه؛\nاللوحة بتعد الأحياء نفسهم والفرق ده مش هنخترع له\nسبب.`,
     `المتوفون مش داخلين في عدد الأحياء:\nالمحفوظ منهم دلوقتي ${recordsCountAr(deceasedRetained)} في سجل منفصل بيحتفظ\nبآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس، فهو مش عدد كل من\nمات من أول المملكة.`,
     registered > visibleFigureCeiling
-      ? `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${figuresCountAr(visibleFigureCeiling)} من ${registeredFromCountAr(registered)}.\nاللي مش مرسوم مش محذوف:\nلسه في السجل وبيتحسب في الأكل والشغل والرضا،\nوممكن الشكل المرسوم نفسه يكون جوه مبنى فمش باين\nفي اللحظة دي.`
-      : `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل،\nوسقفها دلوقتي ${figuresCountAr(visibleFigureCeiling)} وهو كل المسجلين.\nالشكل المرسوم ممكن يكون جوه مبنى فمش باين في\nاللحظة دي، وغيابه عن عينك مش حذف من السجل.`,
+      ? `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${figuresCountAr(MAX_VISIBLE_CITIZEN_FIGURES)}،\nوسقفها دلوقتي ${figuresCountAr(visibleFigureCeiling)} من ${registeredFromCountAr(registered)}.\nاللي مش مرسوم مش محذوف:\nلسه في السجل وبيتحسب في الأكل والشغل والرضا،\nوممكن الشكل المرسوم نفسه يكون جوه مبنى فمش باين\nفي اللحظة دي.`
+      : `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${figuresCountAr(MAX_VISIBLE_CITIZEN_FIGURES)}،\nوسقفها دلوقتي ${figuresCountAr(visibleFigureCeiling)} وهو كل المسجلين.\nالشكل المرسوم ممكن يكون جوه مبنى فمش باين في\nاللحظة دي، وغيابه عن عينك مش حذف من السجل.`,
     campResidents > 0
       ? `سكان مخيم الوصول: ${citizensCountAr(campResidents)}.\nتسجيلهم أصلًا قائم ولهم أشكالهم في المخيم\nبره سقف الشارع والشغل، وشكل المستشار\nمش مواطن ومش داخل في عدد السكان.`
       : 'مفيش سكان مخيم وصول دلوقتي،\nوشكل المستشار اللي بتشوفه مش مواطن ومش داخل في\nعدد السكان.',

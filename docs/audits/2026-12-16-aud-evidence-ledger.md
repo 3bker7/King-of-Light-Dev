@@ -11659,3 +11659,26 @@ boot stamp V3.1925; manifest 427 files
 digest c28d9d49, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1926 visible-figure ceiling count:
+Population details printed the
+visible-figure ceiling bare
+(«بسقف 36 شكل») in both branches,
+while the sibling line below names
+it via figuresCountAr («36 شكلًا»).
+Now the ceiling is named the same
+way in hudDetails. Display only; no
+ceiling or frozen-economy number
+changed.
+Guard v31926 fail-before (6 defect
+fails + version/list, behavioral
+«بسقف 36 شكل،» under/over ceiling)
+then green 13/13 incl. 60 ticks;
+v31925, honest-text, advisor-daily
+green (11/11 files).
+One-minute simulation sound (93,366
+ticks, gold 1573, pop 16). Build green
+boot stamp V3.1926; manifest 427 files
+digest d753a5eb, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
