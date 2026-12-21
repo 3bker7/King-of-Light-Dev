@@ -10176,3 +10176,13 @@ advisor-daily green (12/12 files). One-minute simulation
 sound (95,224 ticks, gold 1574, pop 16). Build green boot
 stamp V3.1821; manifest 427 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1822 decrees counted noun: advisor decrees header printed
+a fixed-form count («2 قرار», «3 قرار») while sibling faces
+name the counted noun. Now via existing decisionsCountAr
+(«2 قراران», «3 قرارات», «11 قرارًا»). Guard v31822
+fail-before (3 defect fails + version/list) then green incl.
+60 ticks; v31822, v31821, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound (92,725 ticks,
+gold 1573, pop 16). Build green boot stamp V3.1822;
+manifest 427 files, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

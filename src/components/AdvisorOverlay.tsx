@@ -64,7 +64,7 @@ import { openGoalLines } from '../game/openGoals';
 import { formatCoinsAr } from '../game/kingsCoin';
 import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { countWorkingCitizens } from '../game/workerCounts';
-import { contractsCountAr, faxesCountAr, pointsCountAr, registeredDiamondsCountAr, requestsCountAr, unitsCountAr, workersCountAr } from '../game/countNounAr';
+import { contractsCountAr, decisionsCountAr, faxesCountAr, pointsCountAr, registeredDiamondsCountAr, requestsCountAr, unitsCountAr, workersCountAr } from '../game/countNounAr';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
 import type {
@@ -1662,7 +1662,7 @@ export function AdvisorOverlay({
                   سجل القرارات الملكية (المتوقع مقابل الفعلي)
                 </span>
                 <span className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-                  {state.decrees.length} قرار
+                  {decisionsCountAr(state.decrees.length)}
                 </span>
               </div>
 
