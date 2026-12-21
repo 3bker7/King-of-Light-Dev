@@ -18,6 +18,7 @@ import { formatGoldAmountAr, treasuryExactGold } from './silver';
 import {
   installmentsCountAr,
   missedInstallmentsCountAr,
+  monthsCountAr,
   pledgedLandsCountAr,
 } from './countNounAr';
 import type {
@@ -984,7 +985,8 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `مدة القرض الحسن لازم تكون ${LOAN_TERMS.join(' أو ')} شهر — اختار مدة منها`,
+      // V3.1869: each term names its months; line stays under 12 words.
+      errorAr: `المدة ${LOAN_TERMS.map(monthsCountAr).join(' أو ')} — اختار واحدة`,
     };
   }
   const activeLoan = state.bankLoans.find((l) => l.status === 'active');

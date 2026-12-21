@@ -52,7 +52,7 @@ function eligibleIds(state: GameState): number[] {
     `${max} ذهب`, `ثقة قصر الشعب ${s.bankTrust}٪`, 'قلّل المبلغ 70 ذهب');
   has('bad term names the real terms',
     executeTakeLoan(s, { principal: MIN_LOAN, termMonths: 5 as 3, collateralCubeIds: ids }).errorAr,
-    '3 أو 6 أو 12 شهر');
+    '3 أشهر أو 6 أشهر أو 12 شهر');
   has('no collateral names required value',
     executeTakeLoan(s, { principal: 250, termMonths: 6, collateralCubeIds: [] }).errorAr,
     'قيمتها 250 ذهب على الأقل');

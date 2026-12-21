@@ -29,7 +29,7 @@ import {
   roundToCopperStep,
   treasuryExactGold,
 } from './silver';
-import { landsCountAr } from './countNounAr';
+import { landsCountAr, monthsCountAr } from './countNounAr';
 import type { GameState } from './types';
 
 // ── V3.332 bank request/source/repayment honesty ───────────────────
@@ -146,7 +146,8 @@ export function bankRequestSourceRepaymentView(
       : ['قرض حسن واحد بس في المرة']),
     `من ${MIN_LOAN} ذهب لـ${maxLoan} ذهب`,
     `ثقة قصر الشعب ${trust}٪`,
-    `المدة ${LOAN_TERMS.join(' أو ')} شهر`,
+    // V3.1869: each term names its months.
+    `المدة ${LOAN_TERMS.map(monthsCountAr).join(' أو ')}`,
     'الرهن أرض ومبنى مع بعض',
     `ذهب قصر الشعب ${formatGoldAmountAr(treasuryExactGold(state.palaceOfPeople.gold, state.palaceOfPeople.silver))}`,
     'القرض من القصر، مش البنك',

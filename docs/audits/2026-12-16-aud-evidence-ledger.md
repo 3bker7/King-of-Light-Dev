@@ -10714,3 +10714,15 @@ simulation sound (94,941 ticks, gold 1688, pop 16). Build
 green boot stamp V3.1868; manifest 427 files digest
 d7f30de3, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1869 loan-terms months count: bankView duration line and
+take-loan rejection printed the term list with one fixed
+singular noun («المدة 3 أو 6 أو 12 شهر»); now monthsCountAr
+names each term («المدة 3 أشهر أو 6 أشهر أو 12 شهر») and the
+rejection line shortened under 12 words. Guard v31869
+fail-before (5 defect fails + version/list) then 9/9 green
+incl. 60 ticks; v31868, honest-text (36/36), advisor-daily
+(83/83) green; v3297 28/36 identical to V3.1868 base.
+One-minute simulation sound (96,320 ticks, gold 1684,
+pop 16). Build green boot stamp V3.1869; manifest 427 files
+digest 94969ed7, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
