@@ -452,6 +452,7 @@ export function BankOverlay({
                       max={maxLoanVal}
                       step={50}
                       value={inputPrincipal}
+                      aria-label="مبلغ القرض بالذهب"
                       onChange={(e) => setInputPrincipal(Number(e.target.value))}
                       className="w-full min-h-11 px-3 rounded-xl bg-[#FAF4E4] border border-[#DFC996] font-black text-[#2B2118] text-sm tabular-nums-latin focus:outline-hidden focus:border-[#C9962E]"
                     />
