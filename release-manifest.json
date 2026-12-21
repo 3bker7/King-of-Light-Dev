@@ -1,6 +1,6 @@
 {
- "version": "V3.1881",
- "digest": "2dc46c7658f19eb29cf77b08ca80ead888500e2cf5d0cf0f4481bbf60b4ad5a8",
+ "version": "V3.1882",
+ "digest": "fa35673a8e1ac022f221435f89c6d9fe6ceeb92dd9808ed4b8e3d744a47d7eb9",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "906d5bf8720970679064be16b0ef9086cb2084fb7405874c0c6bb9fed41e51c3"
+   "sha256": "be3017105de31a65883e38fba7b1a10f6024c85390869068be919ce2b2ce5c52"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1112,7 +1112,7 @@
   },
   {
    "path": "src/game/marriageOffice.ts",
-   "sha256": "23dc567e9d30aa4036809cba128291fe216d5dbbf40a7a456fc7ee802010cdbd"
+   "sha256": "a7f431c1d803b268e52283ddc51ef8dc7e1e8a85106576c267e1cc14fa94e687"
   },
   {
    "path": "src/game/materialChains.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "82d1c4fc95668b427faf1886b275a3635ff184ab0b3687ce406f0cc7fa48ae5f"
+   "sha256": "9b0fdea43988f488201c25bc75d5c44e45cdee0a6e42380850424c239e4dae21"
   },
   {
    "path": "src/game/visas.ts",

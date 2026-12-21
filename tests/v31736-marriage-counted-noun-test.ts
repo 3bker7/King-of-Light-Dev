@@ -54,7 +54,7 @@ ok('no fixed pair form left', !src.includes('${possiblePairs} زوج ممكن'))
 ok('face uses counted helpers',
   src.includes('menCountAr(males.length)')
   && src.includes('womenCountAr(females.length)')
-  && src.includes('possiblePairsCountAr(possiblePairs)')
+  && src.includes('possiblePairsObjectCountAr(possiblePairs)')
   && src.includes('contractsCountAr(MAX_MARRIAGES_PER_MONTH)'));
 
 let state = createFreshGameState(1700000000000, 1700000000000, undefined, true, undefined, true);

@@ -17,7 +17,7 @@ import {
   citizensCountAr,
   contractsCountAr,
   menCountAr,
-  possiblePairsCountAr,
+  possiblePairsObjectCountAr,
   womenCountAr,
 } from './countNounAr';
 
@@ -615,7 +615,7 @@ export function marriageFormationView(
 
   const linesAr = [
     `عزاب بالغون ${citizensCountAr(singles.length)} (${menCountAr(males.length)} و${womenCountAr(females.length)})`,
-    `لهم شريك ممكن ${citizensCountAr(withPossiblePartner)} من ${possiblePairsCountAr(possiblePairs)}.`,
+    `لهم شريك ممكن ${citizensCountAr(withPossiblePartner)} من ${possiblePairsObjectCountAr(possiblePairs)}.`,
     `الزواج آخر الشهر، بحد أقصى ${contractsCountAr(MAX_MARRIAGES_PER_MONTH)}.`,
     'مش كل الشركاء يتزوجون بشهر واحد، بلا معاد مضمون.',
     `الشرط: سن ${MIN_MARRIAGE_AGE_YEARS}+ وشغل أو سيرتان نشطتان.`,

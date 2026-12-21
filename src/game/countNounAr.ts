@@ -989,6 +989,16 @@ export const POSSIBLE_PAIR_COUNT_FORMS_AR: CountNounFormsAr = {
 export const possiblePairsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, POSSIBLE_PAIR_COUNT_FORMS_AR)}`;
 
+export const POSSIBLE_PAIR_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'زوج ممكن', two: 'زوجين ممكنين',
+  few: 'أزواج ممكنة', many: 'زوجًا ممكنًا',
+};
+
+/** «من 2 زوجين ممكنين» — possible-pair count after a preposition
+ *  (oblique dual). */
+export const possiblePairsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, POSSIBLE_PAIR_OBJECT_COUNT_FORMS_AR)}`;
+
 export const SERVICE_BUILDING_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'مبنى خدمة', two: 'مبنيا خدمة',
   few: 'مباني خدمة', many: 'مبنى خدمة',

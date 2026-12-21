@@ -10875,3 +10875,15 @@ green (13/13 files). One-minute simulation sound
 (94,499 ticks, gold 1688, pop 16). Build green boot stamp
 V3.1881; manifest 427 files digest 2dc46c76, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1882 marriage pairs oblique denominator: possible-pairs
+denominator after «من» printed the nominative dual
+(«من 2 زوجان ممكنان») while sibling counted faces use the
+oblique dual after a preposition; now via new
+possiblePairsObjectCountAr («من 2 زوجين ممكنين»).
+Guard v31882 fail-before (6 defect fails + version/list)
+then green incl. 60 ticks; v31881, v31736 (pin updated),
+honest-text, advisor-daily green (13/13 files).
+One-minute simulation sound (97,541 ticks, gold 1570,
+pop 16). Build green boot stamp V3.1882; manifest 427
+files digest fa35673a, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
