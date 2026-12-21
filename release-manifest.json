@@ -1,6 +1,6 @@
 {
- "version": "V3.1999",
- "digest": "93f7d6ff0c09dd9fba9dc2db2c686ffdfea6e6df1e82282b528fd4c404a9c234",
+ "version": "V3.2000",
+ "digest": "f81a2838798de43e22d43e5eb475c3561b0155215ab17797be8cc2b75fd2cafe",
  "files": [
   {
    "path": "index.html",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/businessSignals.ts",
-   "sha256": "832d34e6e500b7b69b893b091482c4184ac0367072c545266c33444dea3169bf"
+   "sha256": "264fbfb361e92e10691007b1cceae70489fde8d72cc480e0e6f4baec9b602238"
   },
   {
    "path": "src/game/capacityLedger.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "45cbc9f3d4e652d091ca07b1f7d3c9bf23141c34ca484054d20fbcf21a0b3ffc"
+   "sha256": "fb4da59cd861050f6b434707fc61190abbd98b3f86cbe4d2ed0449cab4f69cb5"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f0ed2c9557c64cc2add03a9378f0bf93b5506f257b0e911751178a4620378373"
+   "sha256": "531d6ef6cbceb734236403ad9fbaa3181f82dd5be8cea222129e1fa3e4ec449d"
   },
   {
    "path": "src/game/visas.ts",

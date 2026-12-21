@@ -79,7 +79,7 @@ for (const [n, firstLine] of [
 
 const src = readFileSync('src/game/businessSignals.ts', 'utf8');
 ok('source agrees suffix with waiting count',
-  src.includes('بلا عمل منذ شهرين فأكثر${oldestOfThemSuffixAr(waiting.length)}'));
+  src.includes('بلا عمل منذ شهرين فأكثر${oldestOfThemSuffixAr(waiting.length, allFemaleWaiters)}'));
 ok('no fixed plural oldest in source',
   !src.includes('بلا عمل منذ شهرين فأكثر — أقدمهم'));
 

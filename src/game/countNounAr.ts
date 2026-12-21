@@ -799,9 +799,13 @@ export const clothesThemAr = (n: number): string =>
 
 /** « — أقدمهم» suffix agreeing with its count (V3.1997):
  *  dropped at one (no group to be oldest of), «أقدمهما» at
- *  two, «أقدمهم» at plural counts, eleven/a hundred too. */
-export const oldestOfThemSuffixAr = (n: number): string =>
-  n === 1 ? '' : n === 2 ? ' — أقدمهما' : ' — أقدمهم';
+ *  two, «أقدمهم» at plural counts, eleven/a hundred too.
+ *  An all-female group reads «أقدمهن» (V3.2000). */
+export const oldestOfThemSuffixAr = (
+  n: number, allFemale = false,
+): string =>
+  n === 1 ? '' : n === 2 ? ' — أقدمهما'
+    : allFemale ? ' — أقدمهن' : ' — أقدمهم';
 
 /** «منهم» pronoun agreeing with its count (V3.1989): «1 مواطن
  *  منه», «2 مواطنان منهما», «3 مواطنين منهم», eleven plural. */
@@ -891,6 +895,19 @@ export const ADULT_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «3 بالغين» / «11 بالغًا» — adult count. */
 export const adultsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, ADULT_COUNT_FORMS_AR)}`;
+
+export const ADULT_FEMALE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'بالغة', two: 'بالغتان', few: 'بالغات', many: 'بالغة',
+};
+
+/** Adult count agreeing with the group's gender (V3.2000): an
+ *  all-female group reads «1 بالغة» / «3 بالغات» / «11 بالغة»;
+ *  a mixed or male group keeps the masculine generic. */
+export const adultsGenderCountAr = (
+  n: number, allFemale: boolean,
+): string =>
+  `${n} ${countedNounAr(n, allFemale
+    ? ADULT_FEMALE_COUNT_FORMS_AR : ADULT_COUNT_FORMS_AR)}`;
 
 export const ADULT_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'بالغ', two: 'بالغين', few: 'بالغين', many: 'بالغًا',

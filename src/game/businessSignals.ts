@@ -31,7 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
-import { adultsCountAr, citizensCountAr, clothesCountAr, countedNounAr, countedVerbAr, familiesNeedingCountAr, individualsCountAr, oldestOfThemSuffixAr, shoesCountAr, sinceMonthsCountAr, unitsCountAr, waitingVerbAr } from './countNounAr';
+import { adultsCountAr, adultsGenderCountAr, citizensCountAr, clothesCountAr, countedNounAr, countedVerbAr, familiesNeedingCountAr, individualsCountAr, oldestOfThemSuffixAr, shoesCountAr, sinceMonthsCountAr, unitsCountAr, waitingVerbAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -672,6 +672,8 @@ export function computeBusinessSignals(input: {
     );
   if (waiting.length > 0) {
     const longest = waiting[0];
+    const allFemaleWaiters =
+      waiting.every((e) => e.citizen!.gender === 'f');
     const pool = getRequestableBusinessThemes();
     let bestTheme: ThemeId = pool[0] ?? 'shop';
     let bestScore = -1;
@@ -700,7 +702,8 @@ export function computeBusinessSignals(input: {
       themeId: bestTheme,
       // V3.1997: oldest-of-them pronoun agrees with the count.
       // V3.1999: waiting verb agrees with the longest waiter's gender.
-      reasonAr: `${adultsCountAr(waiting.length)} بلا عمل منذ شهرين فأكثر${oldestOfThemSuffixAr(waiting.length)}\n${longest.citizen!.gender === 'f' ? 'تنتظر' : 'ينتظر'} منذ ${sinceMonthsCountAr(longest.cv.waitingMonths)} — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
+      // V3.2000: an all-female waiting group reads feminine forms.
+      reasonAr: `${adultsGenderCountAr(waiting.length, allFemaleWaiters)} بلا عمل منذ شهرين فأكثر${oldestOfThemSuffixAr(waiting.length, allFemaleWaiters)}\n${longest.citizen!.gender === 'f' ? 'تنتظر' : 'ينتظر'} منذ ${sinceMonthsCountAr(longest.cv.waitingMonths)} — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
       waitingAdults: waiting.length,
     });
   }

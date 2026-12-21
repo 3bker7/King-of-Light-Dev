@@ -13969,3 +13969,55 @@ files digest 93f7d6ff,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2000 unemployment
+signal all-female
+waiters gender: the
+signal printed fixed
+masculine forms for
+an all-female waiting
+group («1 بالغ بلا
+عمل», «3 بالغين …
+أقدمهم»). Now an
+all-female group
+reads «1 بالغة»,
+«2 بالغتان …
+أقدمهما», «3 بالغات
+… أقدمهن»,
+«11 بالغة … أقدمهن»
+via adultsGenderCountAr
+and the all-female
+oldest suffix; a
+mixed group keeps
+the masculine
+generic. Display
+only; no signal rule
+or frozen-economy
+number changed.
+Guard v32000 failed
+before (8 fails:
+4 gender defect,
+2 source, version
+and list; proven
+behaviorally via
+computeBusinessSignals)
+then green incl.
+60 ticks; v31997
+source pin updated,
+v31998, v31999,
+honest-text,
+advisor-daily green
+(16/18 files;
+business-signals and
+v3569 failures
+identical on the
+V3.1999 base).
+One-minute simulation
+sound (93,015 ticks,
+gold 1329, pop 17).
+Build green boot stamp
+V3.2000; manifest 427
+files digest f81a2838,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.
