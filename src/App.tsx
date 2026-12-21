@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5607,6 +5607,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {bankOverlayOpen && (
         <BankOverlay
           state={state}
+          onSelectSection={(section) => {
+            // V3.2091: «اضغط قسمًا داخل البنك» finishes only
+            // on selecting a real bank section while the
+            // bank is open — any other press never does,
+            // and selecting spends nothing.
+            if (bankOverlayOpen &&
+                tutorialBankSectionCounts(section))
+              setOpenedFlags((prev) =>
+                prev.includes('bank-used')
+                  ? prev : [...prev, 'bank-used']);
+          }}
           onClose={() => setBankOverlayOpen(false)}
           onTakeLoan={(principal, termMonths, collateralCubeIds) =>
             dispatch({ type: 'TAKE_LOAN', principal, termMonths, collateralCubeIds })

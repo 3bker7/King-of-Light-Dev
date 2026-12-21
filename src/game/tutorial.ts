@@ -89,7 +89,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4, practiceFlag: 'settings-used', useLabelAr: 'بدّل أي إعداد يناسبك', useTargetAr: 'تبديل المؤثرات الصوتية', practiceHintAr: 'افتح الإعدادات وبدّل إعدادًا.' },
   // V3.1417 just-in-time: each place teaches itself on first open.
   { id: 'bank-wages', chapter: 3, titleAr: 'بنك الشعب',
-    textAr: 'رواتب الناس وضرائبهم ومتأخراتهم تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank', practiceFlag: 'bank-used', useLabelAr: 'افتح تبويبًا داخل البنك', practiceHintAr: 'افتح البنك وادخل تبويبًا.' },
+    textAr: 'قرض القصر واستصناع البنك وثروته تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank', practiceFlag: 'bank-used', useLabelAr: 'اضغط قسمًا داخل البنك', useTargetAr: 'اضغط قسم', practiceHintAr: 'افتح البنك واضغط قسمًا فيه.' },
   { id: 'stock-warehouse', chapter: 3, titleAr: 'المخزون',
     textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock', practiceFlag: 'stock-used', useLabelAr: 'اضغط موردًا في المخزون', useTargetAr: 'اضغط مورد', practiceHintAr: 'افتح المخزون واضغط موردًا.' },
   { id: 'search-place', chapter: 3, titleAr: 'ابحث وروح',
@@ -198,7 +198,13 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  themselves were plain divs with no press at all; only
  *  selecting a real traded resource row and seeing its
  *  quantity does (tutorialStockResourceCounts, latched in
- *  App). Other
+ *  App). V3.2091: «بنك الشعب» ordered «افتح تبويبًا داخل
+ *  البنك» but BankOverlay has no tabs (stacked sections),
+ *  so no press finishes bank-used either — a loan/repay
+ *  press or any HUD button no longer finishes it; only
+ *  selecting a real section chip, which scrolls to and
+ *  highlights that section spending nothing, does
+ *  (tutorialBankSectionCounts, latched in App). Other
  *  -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -207,7 +213,7 @@ export function tutorialUsePressCounts(flag: string,
   if (flag === 'build-used' || flag === 'visit-used' ||
       flag === 'search-used' || flag === 'settings-used' ||
       flag === 'bourse-used' || flag === 'market-used' ||
-      flag === 'stock-used')
+      flag === 'stock-used' || flag === 'bank-used')
     return false;
   return true;
 }
@@ -262,6 +268,18 @@ export function tutorialStockResourceCounts(
   resource: string | null | undefined): boolean {
   return !!resource &&
     (TRADED_RESOURCES as string[]).includes(resource);
+}
+
+/** V3.2091: bank-used finishes only on selecting a real
+ *  bank section — unknown/empty never do, and selecting
+ *  spends nothing (scroll + highlight only). */
+export const TUTORIAL_BANK_SECTIONS = [
+  'palace', 'loan', 'istisna', 'bank',
+] as const;
+export function tutorialBankSectionCounts(
+  section: string | null | undefined): boolean {
+  return !!section &&
+    (TUTORIAL_BANK_SECTIONS as readonly string[]).includes(section);
 }
 
 /** V3.1460: a practice step whose every practice building is

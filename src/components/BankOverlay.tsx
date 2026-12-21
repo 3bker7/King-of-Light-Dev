@@ -67,6 +67,10 @@ interface BankOverlayProps {
   onRepayLoanFull: () => void;
   onActivateIstisna: () => void;
   onRepayIstisnaFull: () => void;
+  /** V3.2091: pressing a section chip scrolls to and
+   *  highlights that real section, spending nothing;
+   *  App latches the tutorial bank-used from it. */
+  onSelectSection?: (section: string) => void;
 }
 
 export function BankOverlay({
@@ -76,7 +80,18 @@ export function BankOverlay({
   onRepayLoanFull,
   onActivateIstisna,
   onRepayIstisnaFull,
+  onSelectSection,
 }: BankOverlayProps) {
+  const [selectedSection, setSelectedSection] = useState<string | null>(null);
+  const selectSection = (section: string) => {
+    setSelectedSection(section);
+    onSelectSection?.(section);
+    document.getElementById(`bank-section-${section}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const sectionRing = (section: string) =>
+    selectedSection === section
+      ? ' ring-2 ring-[#C9962E] ring-offset-1' : '';
   const maxLoanVal = getMaxLoan(state.bankTrust);
   const activeLoan = state.bankLoans.find((l) => l.status === 'active');
 
@@ -238,6 +253,30 @@ export function BankOverlay({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+          {/* V3.2091: real section navigation — the bank is
+              stacked sections, not tabs; a chip scrolls to
+              and highlights its section, hiding nothing. */}
+          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="أقسام البنك">
+            {([
+              ['palace', 'القصر'], ['loan', 'القرض'],
+              ['istisna', 'الاستصناع'], ['bank', 'البنك'],
+            ] as const).map(([section, label]) => (
+              <button
+                key={section}
+                type="button"
+                aria-label={`اضغط قسم ${label}`}
+                aria-pressed={selectedSection === section}
+                onClick={() => selectSection(section)}
+                className={`min-h-11 px-1 rounded-xl border font-black text-xs transition-colors ${
+                  selectedSection === section
+                    ? 'bg-[#14524A] border-[#14524A] text-white'
+                    : 'bg-[#FAF4E4] border-[#DFC996] text-[#2B2118] hover:bg-[#F3E6C6]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           {/* V3.332: one honest bank request/source/repayment view */}
           {(() => {
             const bankView = bankRequestSourceRepaymentView(state);
@@ -251,7 +290,7 @@ export function BankOverlay({
             );
           })()}
           {/* SECTION 1: قصر الشعب */}
-          <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-1.5 shadow-xs">
+          <div id="bank-section-palace" className={`p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-1.5 shadow-xs scroll-mt-3${sectionRing('palace')}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
                 <Building className="w-4 h-4 text-[#C9962E]" />
@@ -267,7 +306,7 @@ export function BankOverlay({
           </div>
 
           {/* SECTION 2: قرضك الحسن (قصر الشعب) */}
-          <div className="p-3.5 rounded-xl bg-[#FDF8EC] border border-[#DFC996] space-y-3">
+          <div id="bank-section-loan" className={`p-3.5 rounded-xl bg-[#FDF8EC] border border-[#DFC996] space-y-3 scroll-mt-3${sectionRing('loan')}`}>
             <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-2">
               <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
                 <CreditCard className="w-4 h-4 text-[#14524A]" />
@@ -586,7 +625,7 @@ export function BankOverlay({
                       ? 'موقوف لتعثر الدفع'
                       : 'اتدفع كله';
             return (
-              <div className="p-3.5 rounded-xl bg-[#FDF8EC] border border-[#DFC996] space-y-3">
+              <div id="bank-section-istisna" className={`p-3.5 rounded-xl bg-[#FDF8EC] border border-[#DFC996] space-y-3 scroll-mt-3${sectionRing('istisna')}`}>
                 <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-2">
                   <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
                     <Landmark className="w-4 h-4 text-[#14524A]" />
@@ -765,7 +804,7 @@ export function BankOverlay({
           })()}
 
           {/* SECTION 3: بنك الشعب (بوت البورصة والأراضي) */}
-          <div className="p-3.5 rounded-xl bg-[#FDF8EC] border border-[#DFC996] space-y-2.5">
+          <div id="bank-section-bank" className={`p-3.5 rounded-xl bg-[#FDF8EC] border border-[#DFC996] space-y-2.5 scroll-mt-3${sectionRing('bank')}`}>
             <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-2">
               <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
                 <TrendingUp className="w-4 h-4 text-[#C9962E]" />

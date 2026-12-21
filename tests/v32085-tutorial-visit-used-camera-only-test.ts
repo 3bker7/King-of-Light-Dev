@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2090', GAME_VERSION === 'V3.2090', GAME_VERSION);
+ok('version is V3.2091', GAME_VERSION === 'V3.2091', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32085-tutorial-visit-used-camera-only-test.ts'"));
@@ -56,7 +56,7 @@ ok('close/back/cancel/skip never count',
 // Other -used steps keep generic in-place micro-use.
 ok('other used steps keep generic press',
   counts('bourse-used', 'قمح قمح') === false &&
-  counts('bank-used', 'تبويب الرواتب') === true);
+  counts('bank-used', 'اضغط قسم القرض') === false);
 ok('build-used still press-proof',
   counts('build-used', 'بطاقة بناء بئر ماء') === false);
 // Overlay has no any-click visit special case left.

@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2090', GAME_VERSION === 'V3.2090', GAME_VERSION);
+ok('version is V3.2091', GAME_VERSION === 'V3.2091', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32089-tutorial-market-used-offer-only-test.ts'"));
@@ -61,7 +61,7 @@ ok('unknown/empty never count',
   chosen('abc', null) === false);
 // Other -used steps keep generic in-place micro-use.
 ok('other used steps keep generic press',
-  counts('bank-used', 'تبويب الرواتب') === true);
+  counts('bank-used', 'اضغط قسم القرض') === false);
 ok('build/visit/search/settings/bourse still press-proof',
   counts('build-used', 'بطاقة بناء بئر ماء') === false &&
   counts('visit-used', 'عودة لمملكتي') === false &&
