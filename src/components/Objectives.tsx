@@ -27,6 +27,11 @@ interface ObjectivesProps {
   /** V3.883: search press asks for a goals tab by its face name;
    *  nonce makes a repeat press on the same tab land again. */
   openTabRequest?: { tab: OpenGoalPeriod; nonce: number } | null;
+  /** V3.2097: tutorial real act inside this panel —
+   *  a filter switch (new id + previous id) or a real
+   *  claim press; App latches objectives-used. */
+  onTutorialObjectivesUse?: (act: string,
+    fromFilter?: string) => void;
 }
 
 export function ObjectivesChip({
@@ -66,6 +71,7 @@ export function Objectives({
   ownPlayerId,
   signedIn,
   openTabRequest,
+  onTutorialObjectivesUse,
 }: ObjectivesProps) {
   const playerLevel = playerLevelFromState(state);
   const kingdomLevel = Math.max(1, Math.floor(state.level) || 1);
@@ -137,6 +143,7 @@ export function Objectives({
   const readyCount = claimAllReadyCount(goalCards, readyObjectiveIds.length,
     !!state.personalGoal?.readyClaim) - pressedReady;
   const collectAllReady = () => {
+    onTutorialObjectivesUse?.('claim');
     for (const claimId of readyClaimIds) {
       const attempt = pressClaimId(pressedRef.current, claimId);
       if (!attempt.accepted) continue;
@@ -204,7 +211,11 @@ export function Objectives({
           { id: 'ready', labelAr: 'محتاج استلام' },
         ] as const).map((f) => (
           <button key={f.id} type="button" aria-pressed={goalFilter === f.id}
-            onClick={() => setGoalFilter(f.id)}
+            aria-label={`بدّل فلتر ${f.labelAr}`}
+            onClick={() => {
+              onTutorialObjectivesUse?.(f.id, goalFilter);
+              setGoalFilter(f.id);
+            }}
             className={`min-h-11 flex-1 rounded-2xl border px-1 py-1 text-xs font-extrabold flex items-center justify-center transition-colors ${goalFilter === f.id ? 'bg-[#C9962E] border-[#C9962E] text-[#2B2118]' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#6F5C43]'}`}>
             <span className="whitespace-nowrap">{f.labelAr}</span>
           </button>
@@ -290,6 +301,7 @@ export function Objectives({
                       const attempt = pressClaimId(pressedRef.current, claimId);
                       if (!attempt.accepted) return;
                       setPressed(attempt.pressed);
+                      onTutorialObjectivesUse?.('claim');
                       onClaimGoalReward?.(claimId);
                       window.setTimeout(() => {
                         const released = releaseStaleClaim(
@@ -379,7 +391,10 @@ export function Objectives({
               </button>
               {obj.rewardReady && (
                 <>
-                  <button type="button" onClick={() => onClaimObjective?.(obj.id)}
+                  <button type="button" onClick={() => {
+                      onTutorialObjectivesUse?.('claim');
+                      onClaimObjective?.(obj.id);
+                    }}
                     className="mt-1 w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
                     استلم الجائزة
                   </button>
@@ -441,7 +456,10 @@ export function Objectives({
                     style={{ width: `${Math.min(100, (personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100)}%` }} />
                 </div>
                 {pg.readyClaim && (
-                  <button type="button" onClick={() => onClaimPersonalGoal?.()}
+                  <button type="button" onClick={() => {
+                      onTutorialObjectivesUse?.('claim');
+                      onClaimPersonalGoal?.();
+                    }}
                     className="mt-2 w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
                     استلم الجائزة
                   </button>

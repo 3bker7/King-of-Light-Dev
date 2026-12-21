@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2096', GAME_VERSION === 'V3.2096', GAME_VERSION);
+ok('version is V3.2097', GAME_VERSION === 'V3.2097', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32084-tutorial-build-used-card-only-test.ts'"));
@@ -59,7 +59,7 @@ ok('close/back/cancel/skip never count',
 // Other -used steps keep generic in-place micro-use.
 ok('other used steps keep generic press',
   counts('bourse-used', 'قمح قمح') === false &&
-  counts('objectives-used', 'اليوم أهداف اليوم') === true);
+  counts('notifications-used', 'تنبيه') === true);
 ok('other used steps still refuse close',
   counts('bourse-used', 'إغلاق') === false);
 // Overlay really applies the classifier (not a dead helper).

@@ -65,7 +65,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
     textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3, practiceFlag: 'satisfaction-used', useLabelAr: 'اضغط سببًا لترى علاجه', useTargetAr: 'اضغط سبب', practiceHintAr: 'افتح الرضا واضغط سببًا فيه.' },
   { id: 'goals-claim', chapter: 2, titleAr: 'جوائز الأهداف',
-    textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3, practiceFlag: 'objectives-used', useLabelAr: 'بدّل فلترًا أو استلم جائزة', practiceHintAr: 'افتح الأهداف واستعملها فعلًا.' },
+    textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3, practiceFlag: 'objectives-used', useLabelAr: 'بدّل فلترًا أو استلم جائزة', useTargetAr: 'بدّل فلتر', practiceHintAr: 'افتح الأهداف واستعملها فعلًا.' },
   // V3.1417 full curriculum: remaining core systems, still one
   // short idea each; place-bound systems wait just-in-time below.
   { id: 'build-conditions', chapter: 2, titleAr: 'شروط البناء',
@@ -240,7 +240,17 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  reason pressed; only the reason-button press carrying
  *  a real reason id while the satisfaction panel is
  *  open latches it in App, before the gold early branch
- *  (tutorialSatisfactionReasonCounts).
+ *  (tutorialSatisfactionReasonCounts). V3.2097:
+ *  «جوائز الأهداف» orders «بدّل فلترًا أو استلم
+ *  جائزة», so no press finishes objectives-used
+ *  either — period tabs, objective select, personal
+ *  choose/defer or any HUD button after
+ *  objectives-opened no longer finish it with no
+ *  filter switched and no reward claimed; only a
+ *  real filter change (never re-pressing the active
+ *  filter) or a real claim press inside the panel
+ *  latches it in App while objectivesOpen
+ *  (tutorialObjectivesUseCounts).
  *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -252,7 +262,8 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'stock-used' || flag === 'bank-used' ||
       flag === 'embassy-used' || flag === 'provinces-used' ||
       flag === 'diamond-used' || flag === 'palace-used' ||
-      flag === 'satisfaction-used')
+      flag === 'satisfaction-used' ||
+      flag === 'objectives-used')
     return false;
   return true;
 }
@@ -395,6 +406,32 @@ export function tutorialSatisfactionReasonCounts(
   return !!reasonId &&
     (TUTORIAL_SATISFACTION_REASONS as readonly string[])
       .includes(reasonId);
+}
+
+/** V3.2097: objectives-used finishes only on a real
+ *  act inside the objectives panel — switching the
+ *  goal filter to a different real filter
+ *  (GoalCardFilter in game/openGoals; re-pressing the
+ *  active filter is no switch), or pressing a real
+ *  claim («استلم الجائزة» / collect-all, rendered
+ *  only while a reward is ready; the claim stays
+ *  manual by the player's press, grant never from
+ *  the treasury). Period tabs, objective select,
+ *  personal choose/defer and unknown acts never do.
+ *  App latches it from the panel callback while
+ *  objectivesOpen. */
+export const TUTORIAL_OBJECTIVES_FILTERS = [
+  'all', 'done', 'pending', 'ready',
+] as const;
+export function tutorialObjectivesUseCounts(
+  act: string | null | undefined,
+  fromFilter?: string | null | undefined): boolean {
+  if (act === 'claim') return true;
+  return !!act && !!fromFilter && act !== fromFilter &&
+    (TUTORIAL_OBJECTIVES_FILTERS as readonly string[])
+      .includes(act) &&
+    (TUTORIAL_OBJECTIVES_FILTERS as readonly string[])
+      .includes(fromFilter);
 }
 
 /** V3.1460: a practice step whose every practice building is

@@ -172,6 +172,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // V3.2096: no press finishes satisfaction-used
   // either — only a real reason press in App does;
   // satisfaction-opened is the door alone.
+  // V3.2097: no press finishes objectives-used
+  // either — only a real filter switch or claim
+  // press in App does; objectives-opened is the
+  // door alone.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;
