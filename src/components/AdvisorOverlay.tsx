@@ -64,7 +64,7 @@ import { openGoalLines } from '../game/openGoals';
 import { formatCoinsAr } from '../game/kingsCoin';
 import { formatGoldAmountAr, formatSilverAr } from '../game/silver';
 import { countWorkingCitizens } from '../game/workerCounts';
-import { contractsCountAr, decisionsCountAr, faxesCountAr, pointsCountAr, registeredDiamondsCountAr, requestsCountAr, unitsCountAr, unitsObjectCountAr, workersCountAr } from '../game/countNounAr';
+import { contractsCountAr, countedVerbAr, decisionsCountAr, faxesCountAr, pointsCountAr, registeredDiamondsCountAr, requestsCountAr, unitsCountAr, unitsObjectCountAr, workersCountAr } from '../game/countNounAr';
 import { arrivalCampCardLinesAr } from '../game/arrivalCamp';
 import { playerLevelFromState } from '../game/personalGoals';
 import type {
@@ -868,7 +868,7 @@ export function AdvisorOverlay({
           {(
             <div className="space-y-2" id="advisor-investment-section">
               <div className="font-extrabold text-[#2B2118]">
-                طلبات استثمار المواطنين ({requestsCountAr(state.landRequests.length)})
+                {countedVerbAr(state.landRequests.length, 'طلب استثمار المواطنين', 'طلبا استثمار المواطنين', 'طلبات استثمار المواطنين')} ({requestsCountAr(state.landRequests.length)})
               </div>
               <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-xs">
                 <div className="font-extrabold text-[#14524A]">{investmentView.titleAr}</div>
@@ -990,7 +990,7 @@ export function AdvisorOverlay({
               {(state.investmentContracts ?? []).length > 0 && (
                 <div className="space-y-1.5">
                   <div className="font-extrabold text-[#2B2118]">
-                    عقود استثمار المواطنين ({contractsCountAr((state.investmentContracts ?? []).length)})
+                    {countedVerbAr((state.investmentContracts ?? []).length, 'عقد استثمار المواطنين', 'عقدا استثمار المواطنين', 'عقود استثمار المواطنين')} ({contractsCountAr((state.investmentContracts ?? []).length)})
                   </div>
                   {investmentView.contracts.map((contract) => (
                     <div key={contract.contractId} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-xs font-bold text-[#4F3F2B] tabular-nums-latin">

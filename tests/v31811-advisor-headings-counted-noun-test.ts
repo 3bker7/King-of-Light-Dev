@@ -43,9 +43,9 @@ ok('eleven faxes singular',
 
 const src = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 ok('investment requests heading named',
-  src.includes('طلبات استثمار المواطنين ({requestsCountAr(state.landRequests.length)})'));
+  src.includes("countedVerbAr(state.landRequests.length, 'طلب استثمار المواطنين', 'طلبا استثمار المواطنين', 'طلبات استثمار المواطنين')"));
 ok('investment contracts heading named',
-  src.includes('عقود استثمار المواطنين ({contractsCountAr((state.investmentContracts ?? []).length)})'));
+  src.includes("countedVerbAr((state.investmentContracts ?? []).length, 'عقد استثمار المواطنين', 'عقدا استثمار المواطنين', 'عقود استثمار المواطنين')"));
 ok('office faxes heading named',
   src.includes('برقيات الدواوين وتحليل المستشار ({faxesCountAr(state.officeFaxes.length)})'));
 ok('no bare investment requests count',
