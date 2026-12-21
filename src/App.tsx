@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5272,6 +5272,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 onFlyToProvince={(centerCubeId) => {
                   setFollowCitizenId(null);
                   worldRef.current?.highlightProvinceCenter(centerCubeId);
+                  // V3.2093: «اضغط ولاية وشوفها» finishes only
+                  // on flying to a real province center while
+                  // the panel is open — any other press never
+                  // does, and flying spends nothing.
+                  if (provincesOpen &&
+                      tutorialProvinceCounts(centerCubeId,
+                        state.provinces.map((p) => p.centerCubeId)))
+                    setOpenedFlags((prev) =>
+                      prev.includes('provinces-used')
+                        ? prev : [...prev, 'provinces-used']);
                 }}
                 onFlyToCube={(cubeId) => {
                   setFollowCitizenId(null);

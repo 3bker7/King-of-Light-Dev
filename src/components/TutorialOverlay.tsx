@@ -161,7 +161,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // traded resource row in App does. V3.2092: no press
   // finishes embassy-used either — only selecting a real
   // embassy/request card (or the empty-state new-embassy
-  // act) in App does.
+  // act) in App does. V3.2093: no press finishes
+  // provinces-used either — only flying to a real
+  // province center from its card in App does.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

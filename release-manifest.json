@@ -1,6 +1,6 @@
 {
- "version": "V3.2092",
- "digest": "32b84a5782a167f67e07b00d8e261c00c858387f19b44d804f86d76534031fd5",
+ "version": "V3.2093",
+ "digest": "fafcc0aa8e0e47a33c1b8623995483da96bfc838fa3e09a83e1c5be18aa57e63",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "927aecddc01824abf73ecb7c5d198724a8c1e51334168f37abc4ec3d3edb1e89"
+   "sha256": "3ed0a989a664d44af401d3916769a1e92d8c573293e28f62996992307a5b0f86"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -608,7 +608,7 @@
   },
   {
    "path": "src/components/ProvincePanel.tsx",
-   "sha256": "12c2d4a7424d276ea4390da7696f3ed53597bc4c591c760fcdf590e20e2b91ea"
+   "sha256": "0272df473ccce213e07d150a25e642044848813045abea92920a35e067663730"
   },
   {
    "path": "src/components/RemedyText.tsx",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "5bd5672f0eca13482dce10075fb2f46e02b9b599398a2d025679559371de5ec6"
+   "sha256": "957b9c9b526a824515070290292010c380a072f66f7722b741ffce8f5517ce0c"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "1b4aa098fd28e4dd12bd38adc9f355b4758f6dbd860ecf4e3ce43c4b4923fe04"
+   "sha256": "2106ad9504c3b1c92b2ed3dfecde5a0bf502573b2c028ff9d59df84c30631a6b"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "858f7c87d58b1d84ecc67b85d4326c14c1d9dab8c8b922756c0c1b454fcf996e"
+   "sha256": "0304548397a2e25f486fd0992af648bf4ff9bc328325c43c3e62098780810b14"
   },
   {
    "path": "src/game/visas.ts",

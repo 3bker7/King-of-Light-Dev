@@ -97,7 +97,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'embassy-ally', chapter: 3, titleAr: 'السفارة والحليف',
     textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-used', useLabelAr: 'اضغط سفارة أو طلبًا', useTargetAr: 'اضغط سفارة', practiceHintAr: 'افتح السفارات واضغط سفارة أو طلبًا.' },
   { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',
-    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'الولايات', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-used', useLabelAr: 'اضغط ولاية وشوفها', practiceHintAr: 'افتح الولايات واضغط ولاية.' },
+    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'الولايات', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-used', useLabelAr: 'اضغط ولاية وشوفها', useTargetAr: 'اضغط ولاية', practiceHintAr: 'افتح الولايات واضغط ولاية.' },
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
     textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-used', useLabelAr: 'اضغط حزمة وشوفها', practiceHintAr: 'افتح الصندوق واضغط حزمة.' },
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
@@ -213,6 +213,12 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  embassy/request card chip (highlight only, spending
  *  nothing) or the empty-state «اضغط سفارة جديدة» safe
  *  act does (tutorialEmbassyCardCounts, latched in App).
+ *  V3.2093: «الأرض والتوسع» orders «اضغط ولاية وشوفها»,
+ *  so no press finishes provinces-used either — camp fly,
+ *  province-event buttons or any HUD button no longer
+ *  finish it with no province pressed; only flying to a
+ *  real province center from its card does
+ *  (tutorialProvinceCounts, latched in App).
  *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -222,7 +228,7 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'search-used' || flag === 'settings-used' ||
       flag === 'bourse-used' || flag === 'market-used' ||
       flag === 'stock-used' || flag === 'bank-used' ||
-      flag === 'embassy-used')
+      flag === 'embassy-used' || flag === 'provinces-used')
     return false;
   return true;
 }
@@ -304,6 +310,17 @@ export function tutorialEmbassyCardCounts(
   cardIds: readonly string[] | null | undefined): boolean {
   if (cardId === TUTORIAL_EMBASSY_NEW) return true;
   return !!cardId && !!cardIds && cardIds.includes(cardId);
+}
+
+/** V3.2093: provinces-used finishes only on flying to
+ *  a province center that really exists in the panel —
+ *  unknown, empty or stale centers never do, and flying
+ *  spends nothing (camera + highlight only). */
+export function tutorialProvinceCounts(
+  centerCubeId: number | null | undefined,
+  centerCubeIds: readonly number[] | null | undefined): boolean {
+  return typeof centerCubeId === 'number' &&
+    !!centerCubeIds && centerCubeIds.includes(centerCubeId);
 }
 
 /** V3.1460: a practice step whose every practice building is

@@ -215,6 +215,7 @@ export function ProvincePanel({
             <li key={prov.id}>
               <button
                 type="button"
+                aria-label={`اضغط ولاية ${formatProvinceTitle(prov.nameAr)}`}
                 onClick={() => onFlyToProvince(prov.centerCubeId)}
                 className="w-full text-right rounded-xl bg-[#FDF8EC] hover:bg-[#F7EBD0] border border-[#E8D9B5] hover:border-[#C9962E] p-2.5 transition-colors space-y-1.5"
               >
