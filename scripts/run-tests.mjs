@@ -1310,6 +1310,7 @@ export const CURATED = [
   'tests/v32167-build-dock-close-touch-target-test.ts',
   'tests/v32168-build-dock-labels-readable-test.ts',
   'tests/v32169-building-info-cards-count-test.ts',
+  'tests/v32170-goals-counter-labels-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

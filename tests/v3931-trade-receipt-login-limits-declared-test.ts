@@ -117,11 +117,15 @@ const appSrc = readFileSync('src/App.tsx', 'utf8');
 ok(appSrc.includes("menuId === 'goals-claim-details'"),
   'claim details search result opens goals');
 const objSrc = readFileSync('src/components/Objectives.tsx', 'utf8');
-ok(objSrc.includes('مستلم {dailyDone} هدفًا من {dailyCards.length} هدفًا'),
+// V3.2170: counter literals moved to counted-noun helpers
+// («مستلم 3 أهداف من 20 هدفًا»); labels/scopes unchanged —
+// «مستلم» = claimed only, header «مكتمل» = completed level
+// objectives. Pin the current literal phrasings.
+ok(objSrc.includes('مستلم {goalsCountAr(dailyDone)} من {goalsObjectCountAr(dailyCards.length)}'),
   'goals chip counter labeled claimed');
-ok(objSrc.includes('مكتمل {completedCount} / {currentObjectives.length}'),
+ok(objSrc.includes('مكتمل {goalsCountAr(completedCount)} من {goalsObjectCountAr(currentObjectives.length)}'),
   'main objectives counter labeled completed');
-ok(objSrc.includes('مستلم {tabDone} هدفًا من {tabCards.length} هدفًا'),
+ok(objSrc.includes('مستلم {goalsCountAr(tabDone)} من {goalsObjectCountAr(tabCards.length)}'),
   'tab counter labeled claimed');
 
 ok(Number(GAME_VERSION.replace('V3.','')) >= 931, 'version at least V3.931', GAME_VERSION);
