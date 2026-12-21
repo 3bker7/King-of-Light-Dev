@@ -10760,3 +10760,15 @@ One-minute simulation sound (98,716 ticks, gold 1684,
 pop 16). Build green boot stamp V3.1872; manifest 427 files
 digest 54f7dc17, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1873 market listing form units count: new-listing form
+printed bare quantities (available/required header, resource
+option count, qty range, stock label, daily deposit cap) while
+the sibling reservation line in the same form names units; now
+every form quantity names units via unitsCountAr, oblique dual
+after «من» («من 2 وحدتين», «3 وحدات», «240 وحدة»). Guard
+v31873 fail-before (12 defect fails + version/list) then green
+22/22 incl. 60 ticks; v31872, honest-text (36/36),
+advisor-daily (83/83) green. One-minute simulation sound
+(92,645 ticks, gold 1573, pop 16). Build green boot stamp
+V3.1873; manifest 427 files digest e30b2596, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

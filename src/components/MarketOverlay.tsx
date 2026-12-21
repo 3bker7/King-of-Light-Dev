@@ -504,7 +504,7 @@ export function MarketOverlay({
                     عرض بضاعة جديدة
                   </span>
                   <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
-                    المتاح لديك: {stockForForm} / المطلوب للعرض: {formQty}
+                    المتاح لديك: {unitsCountAr(stockForForm)} / المطلوب للعرض: {unitsCountAr(formQty)}
                   </span>
                 </div>
 
@@ -524,7 +524,7 @@ export function MarketOverlay({
                     >
                       {TRADED_RESOURCES.map((r) => (
                         <option key={r} value={r}>
-                          {STRINGS.resources[r]} ({state.warehouse[r] ?? 0})
+                          {STRINGS.resources[r]} ({unitsCountAr(state.warehouse[r] ?? 0)})
                         </option>
                       ))}
                     </select>
@@ -532,9 +532,9 @@ export function MarketOverlay({
 
                   <div>
                     <label className="block text-xs font-bold text-[#6F5C43] mb-1">
-                      <span className="block">الكمية (من {MARKET_DEPOSIT_MIN_GROSS} حتى {maxQtyForForm})</span>
-                      <span className="block">مخزونك {stockForForm}</span>
-                      <span className="block">وحد إيداع البضاعة اليومي {MARKET_DEPOSIT_STOCK_PER_DAY}</span>
+                      <span className="block">الكمية (من {unitsObjectCountAr(MARKET_DEPOSIT_MIN_GROSS)} حتى {unitsObjectCountAr(maxQtyForForm)})</span>
+                      <span className="block">مخزونك {unitsCountAr(stockForForm)}</span>
+                      <span className="block">وحد إيداع البضاعة اليومي {unitsCountAr(MARKET_DEPOSIT_STOCK_PER_DAY)}</span>
                     </label>
                     <input
                       type="text"
