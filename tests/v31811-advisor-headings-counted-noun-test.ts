@@ -47,7 +47,7 @@ ok('investment requests heading named',
 ok('investment contracts heading named',
   src.includes("countedVerbAr((state.investmentContracts ?? []).length, 'عقد استثمار المواطنين', 'عقدا استثمار المواطنين', 'عقود استثمار المواطنين')"));
 ok('office faxes heading named',
-  src.includes('برقيات الدواوين وتحليل المستشار ({faxesCountAr(state.officeFaxes.length)})'));
+  src.includes("countedVerbAr(state.officeFaxes.length, 'برقية الدواوين وتحليل المستشار', 'برقيتا الدواوين وتحليل المستشار', 'برقيات الدواوين وتحليل المستشار')"));
 ok('no bare investment requests count',
   !src.includes('طلبات استثمار المواطنين ({state.landRequests.length})'));
 ok('no bare investment contracts count',

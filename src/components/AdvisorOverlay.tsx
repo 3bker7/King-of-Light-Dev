@@ -1507,7 +1507,7 @@ export function AdvisorOverlay({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-extrabold text-[#2B2118]">
-                  برقيات الدواوين وتحليل المستشار ({faxesCountAr(state.officeFaxes.length)})
+                  {countedVerbAr(state.officeFaxes.length, 'برقية الدواوين وتحليل المستشار', 'برقيتا الدواوين وتحليل المستشار', 'برقيات الدواوين وتحليل المستشار')} ({faxesCountAr(state.officeFaxes.length)})
                 </span>
                 {unreadCount > 0 && (
                   <button
