@@ -6,7 +6,7 @@
 // («3 مقاعد», «3 عمال», «2 نقطتان», «3 أشهر»). Display only.
 import { readFileSync } from 'node:fs';
 import {
-  citizensCountAr, monthsCountAr, pointsCountAr, seatsCountAr,
+  citizensCountAr, countedVerbAr, monthsCountAr, pointsCountAr, seatsCountAr,
   seekersCountAr, staleRecordsCountAr, unemployedCountAr,
   workersCountAr,
 } from '../src/game/countNounAr';
@@ -78,7 +78,7 @@ ok('working age counted citizens',
   has(`سن الشغل ١٨–٦٤: ${citizensCountAr(view.counts.workingAge)}`),
   lines.join(' | '));
 ok('seekers counted',
-  has(`باحثون بسيرة نشطة: ${seekersCountAr(view.seekers)}`),
+  has(`${countedVerbAr(view.seekers, 'باحث', 'باحثان', 'باحثون')} بسيرة نشطة: ${seekersCountAr(view.seekers)}`),
   lines.join(' | '));
 ok('skilled/master workers counted',
   has(`حاليًا ${workersCountAr(view.skilledWorkers)}`)

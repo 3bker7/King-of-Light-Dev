@@ -41,7 +41,7 @@ ok('working age and unemployed name citizens',
   lines.some((l) => /^سن الشغل ١٨–٦٤: \d+ (مواطن|مواطنان|مواطنين|مواطنًا) · بلا مكان: \d+ (مواطن|مواطنان|مواطنين|مواطنًا)$/.test(l)),
   lines.join(' | '));
 ok('seekers name unit',
-  lines.some((l) => /^نسبة التشغيل \d+٪ · باحثون بسيرة نشطة: \d+ (باحث|باحثان|باحثين|باحثًا)$/.test(l)),
+  lines.some((l) => /^نسبة التشغيل \d+٪ · (باحث|باحثان|باحثون) بسيرة نشطة: \d+ (باحث|باحثان|باحثين|باحثًا)$/.test(l)),
   lines.join(' | '));
 ok('skill cap names points',
   lines.some((l) => /^الحد \d+ نقطة بعد \d+ شهر؛ السرعة لحد \+٥٠٪\.$/.test(l)),

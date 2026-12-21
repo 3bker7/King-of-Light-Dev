@@ -14443,3 +14443,44 @@ files digest adf9c446,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2012 labor-office
+seekers predicate:
+employment line
+printed fixed plural
+«باحثون بسيرة نشطة»
+at count one/two/
+eleven; now agrees
+via countedVerbAr
+«باحث بسيرة نشطة:
+1 باحث» /
+«باحثان بسيرة نشطة:
+2 باحثان» /
+«باحث بسيرة نشطة:
+11 باحثًا», plural
+kept at zero and
+three. Display only;
+no seeker rule or
+frozen-economy number
+changed. Guard v32012
+failed before (4 defect
+fails plus version/
+list; proven
+behaviorally via
+jobsSkillUnemployment
+View) then green
+incl. 60 ticks;
+v31665, v31725 pins
+updated, v32011,
+v32010, honest-text,
+advisor-daily green
+15/15. One-minute
+simulation sound
+(94,019 ticks, gold
+1688, pop 16). Build
+green boot stamp
+V3.2012; manifest 427
+files digest 0c71087e,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

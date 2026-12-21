@@ -1,6 +1,6 @@
 {
- "version": "V3.2011",
- "digest": "adf9c446f1a02b667824bef10685ffa555307995a1c78013bace8499b2131d39",
+ "version": "V3.2012",
+ "digest": "0c71087eb354f2a836ebff56492b6bf9a1a4509dad8a25b01edb7f2f03c09e2b",
  "files": [
   {
    "path": "index.html",
@@ -1028,7 +1028,7 @@
   },
   {
    "path": "src/game/laborOffice.ts",
-   "sha256": "4ccd5463ca72b06c0de9eaab0ff07a12cf3f0570b7e600693d0f9ac374e07921"
+   "sha256": "531dc3e1c03658d9ec8be6b36e820ac22c7add859572684046ff4b7e132b17d5"
   },
   {
    "path": "src/game/landView.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "82deed294b052615cb80331d066b7c17036cd28c98bd2886810eea43ec8c18ea"
+   "sha256": "b08de53ac50450ff3fdb242599d3fc10e048c7451a352b802bd8c3fd694243a2"
   },
   {
    "path": "src/game/visas.ts",

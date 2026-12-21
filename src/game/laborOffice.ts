@@ -823,7 +823,7 @@ export function jobsSkillUnemploymentView(
     `الاختيار بالكفاءة و${pointsCountAr(LABOR_WAITING_BONUS_PER_MONTH)} لكل شهر انتظار.`,
     'المهارة المكتسبة بالممارسة مش داخلة في أولوية التعيين.',
     `سن الشغل ١٨–٦٤: ${citizensCountAr(counts.workingAge)} · بلا مكان: ${citizensCountAr(unemployed)}`,
-    `نسبة التشغيل ${ratePct}٪ · باحثون بسيرة نشطة: ${seekersCountAr(seekerIds.size)}`,
+    `نسبة التشغيل ${ratePct}٪ · ${countedVerbAr(seekerIds.size, 'باحث', 'باحثان', 'باحثون')} بسيرة نشطة: ${seekersCountAr(seekerIds.size)}`,
     ...(seniorSeekers > 0 ? [`من الباحثين ${citizensCountAr(seniorSeekers)} فوق ٦٤ سنة.`] : []),
     ...(longestWaitMonths > 0 ? [`أطول انتظار ${monthsCountAr(longestWaitMonths)}.`] : []),
     'العاطل والباحث مش نفس العدد.',
