@@ -11236,3 +11236,20 @@ advisor-daily green (4/4). One-minute simulation sound
 stamp V3.1905; manifest 427 files digest 83228869,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1906 buyback percent named: bank/land buyback faces
+printed a raw Arabic-Indic multiplier «بينزل من ١٫٢
+ضعف لقيمتها» while sibling percent faces name the
+percent plainly; the ask really starts at
+BUYBACK_START_MULT (1.2) of value decaying to value
+over 12 held months. Now «بينزل من 120٪ من قيمتها
+لقيمتها» derived from the constant, months via
+monthsCountAr. Display only; no buyback or
+frozen-economy number changed. Guard v31906
+fail-before (6 defect fails + version/list) then green
+incl. 60 ticks, behavioural via
+bankRequestSourceRepaymentView + source scan of both
+faces; v31905, honest-text, advisor-daily green
+(12/12). One-minute simulation sound (95,254 ticks,
+gold 1574, pop 16). Build green boot stamp V3.1906;
+manifest 427 files digest 39ca7882, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

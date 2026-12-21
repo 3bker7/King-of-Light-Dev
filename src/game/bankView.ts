@@ -1,5 +1,6 @@
 import {
   BANK_RESERVE_FLOOR,
+  BUYBACK_START_MULT,
   computePeoplesBankNetWorth,
   getBankCubeAskPrice,
   getMaxLoan,
@@ -183,8 +184,8 @@ export function bankRequestSourceRepaymentView(
     'يشتري الرخيص ويبيع الغالي',
     `عنده ${landsCountAr(bankCubes.length)} للاسترداد`,
     `سعر الاسترداد ${bankLandsAsk} ذهب`,
-    'بينزل من ١٫٢ ضعف لقيمتها',
-    'خلال 12 شهر، من بطاقة الأرض',
+    `بينزل من ${Math.round(BUYBACK_START_MULT * 100)}٪ من قيمتها لقيمتها`,
+    `خلال ${monthsCountAr(12)}، من بطاقة الأرض`,
   ];
   return {
     titleAr: 'البنك — طلب ومصدر وسداد',

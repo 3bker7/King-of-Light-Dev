@@ -1,4 +1,8 @@
-import { getBankCubeAskPrice, getCollateralCubeValue } from './bank';
+import {
+  BUYBACK_START_MULT,
+  getBankCubeAskPrice,
+  getCollateralCubeValue,
+} from './bank';
 import {
   CUBE_DISTANCE_PRICE_STEP,
   CUBE_PRICE_ROUND_STEP,
@@ -213,7 +217,7 @@ export function landOwnershipPricePurchaseView(
       : ownerKind === 'village'
         ? `الشراء: القرية ما بتتشريش؛ بتنضم مجانًا لو لاصقت أرضك\nوفضلت سمعتك ${VILLAGE_JOIN_MIN_REPUTATION} من 100 أو أكتر\nلمدة ${sinceDaysCountAr(VILLAGE_JOIN_REQUIRED_DAYS)} — تقدمها دلوقتي ${daysCountAr(cube?.villageLoyaltyDays ?? 0)} من ${sinceDaysCountAr(VILLAGE_JOIN_REQUIRED_DAYS)}\nوسمعتك ${Math.floor(state.reputation)} من 100 — ولو شرط وقع\nالعد بيتصفر، وبتنضم ببيتين جاهزين.`
         : ownerKind === 'bank'
-          ? `الشراء: استردادها من بنك الشعب بسعر ${formatGoldAmountAr(bankAskPrice ?? 0)} دلوقتي —\nبينزل من ١٫٢ ضعف\nقيمة الأرض والمبنى (${formatGoldAmountAr(bankCollateralValue ?? 0)})\nلقيمتها خلال ${monthsCountAr(12)}، وهي عند البنك\nمن ${sinceMonthsCountAr(bankHeldMonths ?? 0)} — والاسترداد من ذهب خزنتك بس،\nلا فضة ولا قصر الشعب ولا استصناع.`
+          ? `الشراء: استردادها من بنك الشعب بسعر ${formatGoldAmountAr(bankAskPrice ?? 0)} دلوقتي —\nبينزل من ${Math.round(BUYBACK_START_MULT * 100)}٪ من\nقيمة الأرض والمبنى (${formatGoldAmountAr(bankCollateralValue ?? 0)})\nلقيمتها خلال ${monthsCountAr(12)}، وهي عند البنك\nمن ${sinceMonthsCountAr(bankHeldMonths ?? 0)} — والاسترداد من ذهب خزنتك بس،\nلا فضة ولا قصر الشعب ولا استصناع.`
           : ownerKind === 'neutral'
             ? `الشراء: الأرض دي مش ملاصقة لأرضك،\nفمش قابلة للشراء دلوقتي؛ وسّع أرضك لحد ما تلامسها.\nفي المملكة ${purchasableLandsCountAr(purchasablePlots)} اللحظة دي،\nوالشراء المتعدد بحد أقصى ${landsCountAr(BULK_BUY_MAX_CUBES)} في المرة وبيتسلسل\nمن أرض لأرض.`
             : `الشراء: مفيش شراء للأرض دي لأنها مش محايدة.\nاللي بيتباع هو الأرض المحايدة الملاصقة لأرضك بس،\nوفي المملكة ${purchasableLandsCountAr(purchasablePlots)} اللحظة دي.`,
