@@ -19,6 +19,7 @@ import {
   forThemAr,
   menCountAr,
   possiblePairsObjectCountAr,
+  theirCloseRelativesAr,
   womenCountAr,
 } from './countNounAr';
 
@@ -628,7 +629,7 @@ export function marriageFormationView(
       parts.push(`${citizensCountAr(noOppositeSingle)} مفيش أعزب بالغ من الجنس التاني ${forThemAr(noOppositeSingle)}`);
     }
     if (onlyRelatives > 0) {
-      parts.push(`${citizensCountAr(onlyRelatives)} اللي موجودين من الجنس التاني قرايبهم القريبين`);
+      parts.push(`${citizensCountAr(onlyRelatives)} اللي موجودين من الجنس التاني ${theirCloseRelativesAr(onlyRelatives)}`);
     }
     if (responsibilityBlocked > 0) {
       parts.push(

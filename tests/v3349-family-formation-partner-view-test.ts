@@ -144,7 +144,7 @@ check('siblings: individually eligible 2 but zero possible pairs, named',
     sibView.possiblePairs === 0 &&
     sibView.withPossiblePartner === 0 &&
     sibView.onlyRelatives === 2 &&
-    sibView.linesAr.some((l) => l.includes('قرايبهم القريبين')),
+    sibView.linesAr.some((l) => l.includes('قريباهما القريبان')),
   JSON.stringify(sibView));
 
 const sameGender = [

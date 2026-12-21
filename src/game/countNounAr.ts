@@ -790,6 +790,17 @@ export const theirCvAr = (n: number): string =>
     one: 'سيرته', two: 'سيرتهما', few: 'سيرهم', many: 'سيرهم',
   });
 
+/** Close-relatives pronoun agreeing with its count (V3.1980):
+ *  «1 مواطن قريبه القريب», «2 مواطنان قريباهما القريبان»,
+ *  «3 مواطنين قرايبهم القريبين», eleven keeps the plural. */
+export const theirCloseRelativesAr = (n: number): string =>
+  countedNounAr(n, {
+    one: 'قريبه القريب',
+    two: 'قريباهما القريبان',
+    few: 'قرايبهم القريبين',
+    many: 'قرايبهم القريبين',
+  });
+
 export const SEEKER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'باحث', two: 'باحثان', few: 'باحثين', many: 'باحثًا',
 };

@@ -77,7 +77,7 @@ ok('without partner and eligible name citizens',
   siblings.linesAr.join(' | '));
 ok('only-relatives reason names citizens',
   siblings.linesAr.some((l) =>
-    /^2 مواطنان اللي موجودين من الجنس التاني قرايبهم القريبين$/.test(l)),
+    /^2 مواطنان اللي موجودين من الجنس التاني قريباهما القريبان$/.test(l)),
   siblings.linesAr.join(' | '));
 
 // Same gender only: missing-opposite reason count.

@@ -13186,3 +13186,42 @@ files digest e815dca3,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1980 marriage relatives
+pronoun: only-relatives
+line printed a fixed
+plural pronoun/adjective
+after every count («2
+مواطنان اللي موجودين من
+الجنس التاني قرايبهم
+القريبين»), while the
+counted noun itself
+varies. Now via
+theirCloseRelativesAr
+(«قريبه القريب» /
+«قريباهما القريبان» /
+«قرايبهم القريبين»,
+eleven keeps plural).
+Display only; no
+marriage rule or
+frozen-economy number
+changed. Guard v31980
+failed before (helper
+absent + version + list)
+then green 11/11 incl.
+60 ticks; v31979,
+v31973, v31667,
+honest-text,
+advisor-daily green;
+v3349 1 fail (17/18)
+identical on V3.1979
+base (pin updated).
+One-minute simulation
+sound (94,738 ticks,
+gold 1573, pop 16).
+Build green boot stamp
+V3.1980; manifest 427
+files digest cd9145d3,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.
