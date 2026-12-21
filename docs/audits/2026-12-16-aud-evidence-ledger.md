@@ -10117,3 +10117,15 @@ One-minute simulation sound (96,081 ticks, gold 1569,
 pop 16). Build green boot stamp V3.1816; manifest 427
 files digest 11627c92, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1817 away-report counted noun: away deaths/emigrations
+headers printed a bare parenthesised count («تُوفي أثناء
+غيابك (7):», «غادر المملكة أثناء غيابك (2):») while sibling
+notices name the counted noun. Now via citizensCountAr
+(«7 مواطنين», «2 مواطنان», «11 مواطنًا»); stale v3824 pins
+updated. Guard v31817 fail-before (7 defect fails +
+version/list) then 16/16 green incl. 60 ticks; v31817,
+v3824, v31816, honest-text, advisor-daily green (13/13
+files). One-minute simulation sound (94,536 ticks, gold
+1573, pop 16). Build green boot stamp V3.1817; manifest
+427 files digest 89a22fb8, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

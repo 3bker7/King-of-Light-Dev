@@ -13,6 +13,7 @@ import { sanitizeWardrobeOnHydrate } from './wardrobe';
 import { sanitizeCitizenOrigin } from './citizenOrigin';
 import { formatSilverAr } from './silver';
 import {
+  citizensCountAr,
   deathsCountAr,
   monthsCountAr,
   othersCountAr,
@@ -1202,7 +1203,7 @@ export function formatAwayDeathsLinesAr(
   const shown = deaths.slice(0, 5).map((d) => d.name);
   const extra = count - shown.length;
   return [
-    count === 1 ? 'تُوفي أثناء غيابك:' : `تُوفي أثناء غيابك (${count}):`,
+    count === 1 ? 'تُوفي أثناء غيابك:' : `تُوفي أثناء غيابك ${citizensCountAr(count)}:`,
     ...shown,
     ...(extra > 0 ? [`و${othersCountAr(extra)} في السجل`] : []),
   ];
@@ -1443,7 +1444,7 @@ export function formatAwayEmigrationsLinesAr(
   return [
     count === 1
       ? 'غادر المملكة أثناء غيابك:'
-      : `غادر المملكة أثناء غيابك (${count}):`,
+      : `غادر المملكة أثناء غيابك ${citizensCountAr(count)}:`,
     ...shown,
     ...(extra > 0 ? [`و${othersCountAr(extra)} في السجل`] : []),
   ];

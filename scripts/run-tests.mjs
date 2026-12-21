@@ -957,6 +957,7 @@ export const CURATED = [
   'tests/v31814-briefing-delta-units-test.ts',
   'tests/v31815-business-signals-verb-agreement-test.ts',
   'tests/v31816-employment-verb-agreement-test.ts',
+  'tests/v31817-away-report-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
