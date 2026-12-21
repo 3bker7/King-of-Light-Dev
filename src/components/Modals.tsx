@@ -204,7 +204,12 @@ interface Level3SoonModalProps {
 export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55">
-      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll game-panel p-5 space-y-4 text-center">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={STRINGS.modals.level3Title}
+        className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll game-panel p-5 space-y-4 text-center"
+      >
         <div className="w-12 h-12 mx-auto rounded-2xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow">
           <Award className="w-6 h-6" />
         </div>
