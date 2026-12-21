@@ -13036,3 +13036,29 @@ V3.1974; manifest 427 files
 digest 5f2b03ce, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1975 people-house
+total citizens count:
+registry empty line
+printed whole people
+bare «الشعب كله 73».
+Now citizensCountAr:
+«73 مواطنًا». Display
+only; no registry
+filter or frozen-economy
+number changed. Guard
+v31975 failed before
+(2 defect fails +
+version + list) then
+green 8/8 incl. 60
+ticks; v31974,
+honest-text, advisor-daily
+green (12/12 files).
+One-minute simulation
+sound (91,252 ticks,
+gold 1577, pop 16).
+Build green boot stamp
+V3.1975; manifest 427 files
+digest 8f756634, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

@@ -1438,7 +1438,7 @@ export function PalaceOfficesOverlay({
               </div>
               {peopleHouse.rows.length === 0 && (
                 <p className="py-3 text-center text-xs font-extrabold text-[#6F5C43]">
-                  لا مواطن يطابق البحث/الفلتر — الشعب كله {peopleHouse.total}
+                  لا مواطن يطابق البحث/الفلتر — الشعب كله {citizensCountAr(peopleHouse.total)}
                 </p>
               )}
               <div className="flex items-center justify-between pt-1">
