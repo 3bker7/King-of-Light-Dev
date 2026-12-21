@@ -11001,3 +11001,21 @@ ticks, gold 1573, pop 16). Build green boot stamp
 V3.1890; manifest 427 files digest 576338d1,
 candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1891 advisor building-delta multiplier: daily
+briefing delta lines glued a bare multiplier to the
+counted noun («أضفت بيت إلى المملكة ×2 مبنيان» /
+«أُزيل بيت من المملكة ×3 مبانٍ») while the visit
+building summary names it plainly («بيت 2 مبنيان»,
+V3.1871); now «أضفت إلى المملكة: بيت 2 مبنيان» /
+«أُزيل من المملكة: بيت 3 مبانٍ» via buildingsCountAr.
+Display only; no reward or frozen-economy number
+changed. Guard v31891 fail-before (7 defect fails +
+version/list) then green incl. 60 ticks, behavioural
+via computeDailyBriefing added 2/3/11 and removed
+2/3; v31890, honest-text, advisor-daily green;
+v31680 clothing failure identical on the V3.1890
+base (pins updated). One-minute simulation sound
+(93,002 ticks, gold 1573, pop 16). Build green boot
+stamp V3.1891; manifest 427 files digest dc4f000e,
+candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

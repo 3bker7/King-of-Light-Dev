@@ -60,9 +60,9 @@ ok('clothing sold counts name unit',
   'bare clothing counts');
 const advisor = readFileSync('src/game/advisor.ts', 'utf8');
 ok('advisor added buildings name unit',
-  advisor.includes('إلى المملكة ×${buildingsCountAr(delta)}'), 'bare added delta');
+  advisor.includes('إلى المملكة: ${themeName(themeId)} ${buildingsCountAr(delta)}'), 'bare added delta');
 ok('advisor removed buildings name unit',
-  advisor.includes('من المملكة ×${buildingsCountAr(-delta)}'), 'bare removed delta');
+  advisor.includes('من المملكة: ${themeName(themeId)} ${buildingsCountAr(-delta)}'), 'bare removed delta');
 
 // 60 ticks stay sound.
 let t = createFreshGameState(1767225600000, 11, createSeededRng(11));
