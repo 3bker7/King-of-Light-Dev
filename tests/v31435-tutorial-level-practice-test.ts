@@ -26,8 +26,13 @@ ok('step exists with reward', !!step && step.rewardGold > 0);
 ok('no practice does not finish it', !practiceDone(step, [], []));
 ok('goals-opened flag does not finish it',
   !practiceDone(step, [], ['objectives-opened']));
-ok('pressing the level badge finishes it',
-  practiceDone(step, [], ['level-opened']));
+// V3.2102: the badge alone is the door — details stay
+// folded unseen, so it no longer finishes the step;
+// unfolding «تفاصيل المستوى» (level-used) does.
+ok('pressing the level badge alone does not finish it',
+  !practiceDone(step, [], ['level-opened']));
+ok('unfolding level details finishes it',
+  practiceDone(step, [], ['level-opened', 'level-used']));
 ok('glow lights the level badge, not goals chip',
   step.targetAr.includes('للمستوى التالي'), step.targetAr);
 ok('hint names the real missing act, under 12 words',

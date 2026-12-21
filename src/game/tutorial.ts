@@ -75,7 +75,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
     textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clothing_shop'], practiceHintAr: 'محل الملابس محتاج عامل شغال.' },
   { id: 'level-growth', chapter: 2, titleAr: 'مستوى المملكة',
-    textAr: 'مستواك يكبر بالأهداف والتوسع ويفتح مباني.', targetAr: 'للمستوى التالي', rewardGold: 3, practiceFlag: 'level-opened', practiceHintAr: 'اضغط شارة مستوى مملكتك فوق وشوفها.' },
+    textAr: 'مستواك يكبر بالأهداف والتوسع ويفتح مباني.', targetAr: 'للمستوى التالي', rewardGold: 3, practiceFlag: 'level-used', useLabelAr: 'اضغط تفاصيل المستوى', useTargetAr: 'اضغط تفاصيل المستوى', practiceHintAr: 'اضغط شارة المستوى ثم تفاصيل المستوى.' },
   { id: 'night-bridge', chapter: 2, titleAr: 'ليل وكوبري',
     textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['bridge', 'lamp_post'], practiceHintAr: 'عمود النور مش شغال: ابنِه أو صلّحه.' },
   // Chapter 3 — the wider world: trade, visit, settings.
@@ -268,6 +268,15 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  really-listed item id (or the empty-state safe
  *  «روح للمستشار» act) latches it in App while the
  *  panel is open (tutorialNotificationCounts).
+ *  V3.2102: «مستوى المملكة» was the only rewarded
+ *  practice step with no beats — pressing the badge
+ *  finished it while «تفاصيل المستوى» stayed folded
+ *  unseen, and the idle hint ordered pressing the
+ *  step explanation itself. No press finishes
+ *  level-used either; only unfolding the details
+ *  summary's own report latches it in App while the
+ *  goals panel is open (tutorialLevelDetailsCounts),
+ *  and the badge alone is the door (level-opened).
  *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -283,7 +292,8 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'objectives-used' ||
       flag === 'advisor-used' ||
       flag === 'notifications-used' ||
-      flag === 'worldmap-used')
+      flag === 'worldmap-used' ||
+      flag === 'level-used')
     return false;
   return true;
 }
@@ -509,6 +519,15 @@ export function tutorialWorldMapKingdomCounts(
   if (kingdomUid === TUTORIAL_WORLDMAP_EMPTY) return true;
   return !!kingdomUid && kingdomUid !== myUid &&
     !!kingdomUids && kingdomUids.includes(kingdomUid);
+}
+
+/** V3.2102: level-used finishes only on unfolding
+ *  «تفاصيل المستوى» itself — the summary's own report
+ *  on open (never on close); unknown/empty never do,
+ *  and unfolding spends nothing. */
+export function tutorialLevelDetailsCounts(
+  act: string | null | undefined): boolean {
+  return act === 'level-details';
 }
 
 /** V3.1460: a practice step whose every practice building is
@@ -1019,6 +1038,22 @@ export function tutorialBeats(step: TutorialStep,
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
   ];
+  // V3.2102 owner defect: «مستوى المملكة» had no beats
+  // at all — no chips, and the idle hint ordered
+  // pressing the step text itself. It walks press the
+  // badge (glow on the badge) -> unfold «تفاصيل
+  // المستوى» (glow on its summary); badge alone is
+  // the door and never finishes the step.
+  if (!themes.length && step.practiceFlag === 'level-used') {
+    const used = practiceFlags.includes('level-used');
+    return [
+      { id: 'open', labelAr: 'اضغط شارة المستوى فوق',
+        targetAr: 'للمستوى التالي',
+        done: used || practiceFlags.includes('level-opened') },
+      { id: 'use', labelAr: 'اضغط تفاصيل المستوى',
+        targetAr: 'اضغط تفاصيل المستوى', done: used },
+    ];
+  }
   // V3.2066: a flag step walks open the door -> micro-use
   // inside the place; opening alone never finishes it.
   if (!themes.length && step.practiceFlag?.endsWith('-used')) {

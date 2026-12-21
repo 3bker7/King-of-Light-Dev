@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5297,6 +5297,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                     setOpenedFlags((prev) =>
                       prev.includes('objectives-used')
                         ? prev : [...prev, 'objectives-used']);
+                }}
+                onTutorialLevelUse={(act) => {
+                  // V3.2102: «مستوى المملكة» finishes
+                  // only on unfolding «تفاصيل المستوى»
+                  // while the panel is open — the badge
+                  // alone is the door, never the finish.
+                  if (objectivesOpen &&
+                      tutorialLevelDetailsCounts(act))
+                    setOpenedFlags((prev) =>
+                      prev.includes('level-used')
+                        ? prev : [...prev, 'level-used']);
                 }}
                 embedded
                 ownPlayerId={myPlayerId}

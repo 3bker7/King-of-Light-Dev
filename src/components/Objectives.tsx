@@ -32,6 +32,10 @@ interface ObjectivesProps {
    *  claim press; App latches objectives-used. */
   onTutorialObjectivesUse?: (act: string,
     fromFilter?: string) => void;
+  /** V3.2102: tutorial «مستوى المملكة» real act —
+   *  unfolding «تفاصيل المستوى» reports on open only;
+   *  App latches level-used. */
+  onTutorialLevelUse?: (act: string) => void;
 }
 
 export function ObjectivesChip({
@@ -72,6 +76,7 @@ export function Objectives({
   signedIn,
   openTabRequest,
   onTutorialObjectivesUse,
+  onTutorialLevelUse,
 }: ObjectivesProps) {
   const playerLevel = playerLevelFromState(state);
   const kingdomLevel = Math.max(1, Math.floor(state.level) || 1);
@@ -412,8 +417,14 @@ export function Objectives({
       </>)}
 
       {tab === 'challenge' && (
-        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل المستوى</summary>
+        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2"
+          onToggle={(e) => {
+            // V3.2102: unfolding the level details is
+            // the tutorial act; folding back never is.
+            if (e.currentTarget.open)
+              onTutorialLevelUse?.('level-details');
+          }}>
+          <summary aria-label="اضغط تفاصيل المستوى" className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">تفاصيل المستوى</summary>
           {levelXpUnlockView(state).linesAr.map((line) => (
             <div key={line} className="mt-1 text-xs font-bold leading-snug text-[#6F5C43] whitespace-pre-line">{line}</div>
           ))}

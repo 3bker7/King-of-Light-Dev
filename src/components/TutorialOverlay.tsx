@@ -189,7 +189,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // «اضغط مملكتي» act) in App does; worldmap-opened
   // is the door alone. V3.2101: market-used likewise —
   // only a real offer press (or the no-offers
-  // «اعرض بضاعتك للبيع» act) in App does.
+  // «اعرض بضاعتك للبيع» act) in App does. V3.2102:
+  // no press finishes level-used either — only
+  // unfolding «تفاصيل المستوى» in App does;
+  // level-opened (the badge) is the door alone.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

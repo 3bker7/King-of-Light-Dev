@@ -17,7 +17,7 @@ const tut: any = await import('../src/game/tutorial');
 // No step finishes by merely opening its door any more.
 const doorOnly = tut.TUTORIAL_STEPS.filter((s: any) =>
   /-opened$/.test(s.practiceFlag ?? '') &&
-  !['building-info-opened', 'level-opened'].includes(s.practiceFlag));
+  !['building-info-opened'].includes(s.practiceFlag));
 ok('no door-open practice remains', doorOnly.length === 0,
   JSON.stringify(doorOnly.map((s: any) => s.id)));
 const advisor = tut.tutorialStepById('advisor-goals');
