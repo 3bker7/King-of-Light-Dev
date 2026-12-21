@@ -12524,3 +12524,27 @@ V3.1956; manifest 427 files
 digest 07b16e21, candidate
 rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1957 Prayer-banner citizens
+counted noun: the prayer banner
+attendance line printed the
+attendee count bare («توجّه 2 من
+المواطنين إلى المسجد»). The line
+now names the citizens through
+the countedNounAr family, dual
+included («2 مواطنان»). Display
+only; prayer attendance
+selection and no frozen-economy
+number changed. Guard v31957
+failed before (2 defect fails +
+version) then green 10/10 incl.
+60 ticks; v31956, honest-text,
+advisor-daily green (12/12
+files), v31012 and v3490 green.
+One-minute simulation sound
+(93,855 ticks, gold 1286, pop
+13). Build green boot stamp
+V3.1957; manifest 427 files
+digest 2a2533b8, candidate rules
+8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

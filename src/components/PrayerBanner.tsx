@@ -1,3 +1,4 @@
+import { citizensCountAr } from '../game/countNounAr';
 import type { PrayerBannerEvent } from '../game/types';
 
 interface PrayerBannerProps {
@@ -42,7 +43,7 @@ export function PrayerBanner({ banner }: PrayerBannerProps) {
           </div>
           {showAttendanceLine && (
             <div className="text-xs font-bold text-[#14524A] truncate tabular-nums-latin">
-              توجّه {banner.selectedCount} من المواطنين إلى المسجد
+              توجّه {citizensCountAr(banner.selectedCount)} إلى المسجد
             </div>
           )}
         </div>

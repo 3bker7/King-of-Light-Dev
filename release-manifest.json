@@ -1,6 +1,6 @@
 {
- "version": "V3.1956",
- "digest": "07b16e21a7d0fc593dc7a758665521f5ad433fa293c884abdcf7e90bb4221397",
+ "version": "V3.1957",
+ "digest": "2a2533b80101f4846a8b3c9e9064f2e8efb95778a19b5886ec7b8f5e5ec747aa",
  "files": [
   {
    "path": "index.html",
@@ -604,7 +604,7 @@
   },
   {
    "path": "src/components/PrayerBanner.tsx",
-   "sha256": "853e992a4b87963706664093a0af89b597cc49d4013dcbf5895243f9aebfed5c"
+   "sha256": "be4ac072fa58c99b1328268b9e8db05d19e7fa8a53979c1881eb27a95d50e0eb"
   },
   {
    "path": "src/components/ProvincePanel.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4acb8cddd1cac1e943a4c7d85ead00423fb1df8616637ea4391787d2decb107b"
+   "sha256": "2d1f460ec613cfbf8d2a1f227363e4db2ebb2ab5092dfd9c072d43487719746a"
   },
   {
    "path": "src/game/visas.ts",
