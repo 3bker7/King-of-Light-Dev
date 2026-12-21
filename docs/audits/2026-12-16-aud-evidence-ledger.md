@@ -14248,3 +14248,44 @@ files digest 2c1a1ed1,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2007 marriage
+single-adult total:
+the marriage-office
+total printed fixed
+plural predicate
+«عزاب بالغون» at
+single count
+zero/one/two/five/
+eleven; now counts
+single adults directly
+«1 أعزب بالغ» /
+«2 أعزبان بالغان» /
+«5 عزاب بالغين» /
+«11 أعزبًا بالغًا» via
+singleAdultsCountAr,
+men/women split kept.
+Display only; no
+marriage rule or
+frozen-economy number
+changed. Guard v32007
+failed before (6 defect
+fails plus version/list;
+proven behaviorally via
+marriageFormationView)
+then green incl. 60
+ticks; v31667, v31689
+pins updated, v31973,
+v31980, v31988, v32001,
+honest-text,
+advisor-daily green
+17/17. One-minute
+simulation sound
+(88,908 ticks, gold
+1577, pop 16). Build
+green boot stamp
+V3.2007; manifest 427
+files digest 66de725b,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

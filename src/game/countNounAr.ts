@@ -1859,3 +1859,13 @@ export const ADJACENT_SEA_COUNT_FORMS_AR: CountNounFormsAr = {
  *  for the sea inspector bonus line (V3.1984). */
 export const adjacentSeasCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, ADJACENT_SEA_COUNT_FORMS_AR)}`;
+
+export const SINGLE_ADULT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أعزب بالغ', two: 'أعزبان بالغان',
+  few: 'عزاب بالغين', many: 'أعزبًا بالغًا',
+};
+
+/** «2 أعزبان بالغان» / «5 عزاب بالغين» — single-adult count
+ *  for the marriage-office total line (V3.2007). */
+export const singleAdultsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, SINGLE_ADULT_COUNT_FORMS_AR)}`;

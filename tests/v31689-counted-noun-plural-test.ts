@@ -87,7 +87,7 @@ const citizen = (over: Partial<Citizen>): Citizen => ({
 const five = marriageFormationView(
   [0, 1, 2, 3, 4].map((i) => citizen({ id: 400 + i, gender: 'm' })), TM);
 const fiveText = five.linesAr.join('\n');
-ok('marriage total 5 plural', fiveText.includes('عزاب بالغون 5 مواطنين'), fiveText);
+ok('marriage total 5 plural', fiveText.includes('5 عزاب بالغين'), fiveText);
 ok('marriage without partner 5 plural',
   fiveText.includes('بلا شريك ممكن 5 مواطنين'), fiveText);
 ok('marriage reason 5 plural',
@@ -95,7 +95,7 @@ ok('marriage reason 5 plural',
 const pair = marriageFormationView(
   [citizen({ id: 100, gender: 'm' }), citizen({ id: 101, gender: 'f' })], TM);
 ok('marriage pair 2 dual',
-  pair.linesAr.join('\n').includes('عزاب بالغون 2 مواطنان'),
+  pair.linesAr.join('\n').includes('2 أعزبان بالغان'),
   pair.linesAr.join(' | '));
 
 // Mosque: 5 selected, 3 completed, 6 buffed, 4 last attendance.

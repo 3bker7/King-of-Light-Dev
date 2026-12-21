@@ -1147,6 +1147,7 @@ export const CURATED = [
   'tests/v32004-registry-empire-origin-pronoun-test.ts',
   'tests/v32005-camp-resident-pronoun-test.ts',
   'tests/v32006-clothing-needing-verb-test.ts',
+  'tests/v32007-marriage-single-adults-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

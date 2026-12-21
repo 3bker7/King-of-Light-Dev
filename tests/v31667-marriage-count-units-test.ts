@@ -56,7 +56,7 @@ const pair = marriageFormationView(
 );
 ok('single total names citizens',
   pair.linesAr.some((l) =>
-    /^عزاب بالغون 2 مواطنان \(1 رجل و1 امرأة\)$/.test(l)),
+    /^2 أعزبان بالغان \(1 رجل و1 امرأة\)$/.test(l)),
   pair.linesAr.join(' | '));
 ok('with possible partner names citizens',
   pair.linesAr.some((l) =>

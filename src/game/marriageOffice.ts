@@ -20,6 +20,7 @@ import {
   menCountAr,
   possiblePairsObjectCountAr,
   preventingThemAr,
+  singleAdultsCountAr,
   theirRecordsAr,
   theirCloseRelativesAr,
   womenCountAr,
@@ -618,7 +619,9 @@ export function marriageFormationView(
   );
 
   const linesAr = [
-    `عزاب بالغون ${citizensCountAr(singles.length)} (${menCountAr(males.length)} و${womenCountAr(females.length)})`,
+    // V3.2007: total counts single adults directly («2 أعزبان
+    // بالغان»), not a fixed plural predicate before citizens.
+    `${singleAdultsCountAr(singles.length)} (${menCountAr(males.length)} و${womenCountAr(females.length)})`,
     // V3.1988: pronoun agrees with the count («لهما شريك ممكن 2
     // مواطنان»); zero keeps the plural («لهم … 0 مواطن»).
     `${withPossiblePartner === 0 ? 'لهم' : forThemAr(withPossiblePartner)} شريك ممكن ${citizensCountAr(withPossiblePartner)} من ${possiblePairsObjectCountAr(possiblePairs)}.`,
