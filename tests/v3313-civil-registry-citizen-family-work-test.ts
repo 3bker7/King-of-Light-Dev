@@ -84,7 +84,7 @@ ok(forgedView.married === forged.citizens.filter(
 ).length, 'dangling spouse link is not counted married');
 ok(forgedView.staleJobRecords >= 1
   && forgedText.includes('مش مكان عمل')
-  && forgedText.includes('مش بيتحسبوا شغل في السجل'),
+  && forgedText.includes('مش بيتحسب شغل في السجل'),
   'stale job record named and not counted as work');
 ok(forgedView.living === forged.citizens.length
   && forgedText.includes('مش زي عدد الأحياء في السجل')

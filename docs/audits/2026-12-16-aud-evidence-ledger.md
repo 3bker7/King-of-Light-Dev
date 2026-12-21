@@ -14099,3 +14099,40 @@ files digest 2b8f2d97,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2003 civil-registry
+stale-record pronoun:
+the line printed fixed
+plural «ودول مش
+بيتحسبوا شغل» for
+every stale count («1
+قيد عمل قديم … ودول
+مش بيتحسبوا»). Now
+agrees via
+staleNotCountedAr
+(«وده مش بيتحسب»,
+«وهما مش بيتحسبا»,
+plural kept at 3/11).
+Display only; no
+employment rule or
+frozen-economy number
+changed. Guard v32003
+failed before (3 defect
+fails plus version/list;
+proven behaviorally via
+civilRegistryView) then
+green incl. 60 ticks;
+v32002, v3313 (pin
+updated), v31732,
+v31803, honest-text,
+advisor-daily green
+15/15. One-minute
+simulation sound
+(93,488 ticks, gold
+1688, pop 16). Build
+green boot stamp
+V3.2003; manifest 427
+files digest 195811fe,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

@@ -23,7 +23,7 @@ import {
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
   pointsCountAr, pointsObjectCountAr, seatsCountAr, servicesCountAr, servicesObjectCountAr, unemployedCountAr,
   villagesCountAr, visaArrivalsCountAr,
-  paidVerbAr, theirWorkAr, theyNeedHomesAr, workersCountAr, workersObjectCountAr, workingVerbAr,
+  paidVerbAr, staleNotCountedAr, theirWorkAr, theyNeedHomesAr, workersCountAr, workersObjectCountAr, workingVerbAr,
 } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
@@ -1368,7 +1368,7 @@ export function civilRegistryView(
   ];
   if (employment.staleRecords > 0) {
     linesAr.push(
-      `فيه ${staleRecordsCountAr(employment.staleRecords)} مش مكان عمل\nحقيقي، ودول مش بيتحسبوا شغل في السجل.`
+      `فيه ${staleRecordsCountAr(employment.staleRecords)} مش مكان عمل\nحقيقي، ${staleNotCountedAr(employment.staleRecords)}.`
     );
   }
   if (state.population !== living) {

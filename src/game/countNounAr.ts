@@ -811,6 +811,14 @@ export const theyNeedHomesAr = (n: number): string =>
   n === 1 ? 'وده محتاج بيت'
     : n === 2 ? 'وهما محتاجان بيوت' : 'ودول محتاجين بيوت';
 
+/** «ودول مش بيتحسبوا شغل» agreeing with its count (V3.2003):
+ *  «1 قيد وده مش بيتحسب», «2 قيدان وهما مش بيتحسبا»,
+ *  «3 قيود ودول مش بيتحسبوا», eleven plural too. */
+export const staleNotCountedAr = (n: number): string =>
+  n === 1 ? 'وده مش بيتحسب شغل في السجل'
+    : n === 2 ? 'وهما مش بيتحسبا شغل في السجل'
+      : 'ودول مش بيتحسبوا شغل في السجل';
+
 /** «قيودهم» pronoun agreeing with its count (V3.2001):
  *  «1 مواطن قيوده», «2 مواطنان قيودهما», «3 مواطنين قيودهم»,
  *  eleven/a hundred plural too. */
