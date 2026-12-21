@@ -9,7 +9,8 @@ import {
 import { addCitizenMemory } from './personality';
 import { workingCitizenIds } from './workerCounts';
 import {
-  citizensCountAr, familiesCountAr, individualsCountAr, monthsCountAr,
+  citizensCountAr, countedVerbAr, familiesCountAr, individualsCountAr,
+  monthsCountAr, monthsObjectCountAr,
   placesCountAr,
   recordsCountAr, requestsCountAr, stoppedHousesCountAr,
   workingHousesCountAr,
@@ -695,7 +696,7 @@ export function runHousingOffice(
         id: `fax-housing-${totalMonths}`,
         month: totalMonths,
         office: 'housing',
-        textAr: `إسكان: ${familiesCountAr(n)} تنتظر ${monthsCountAr(m)}`,
+        textAr: `إسكان: ${familiesCountAr(n)} ${countedVerbAr(n, 'تنتظر', 'تنتظران', 'تنتظر')} ${monthsObjectCountAr(m)}`,
         actionThemeId: 'house',
         status: 'unread',
       });

@@ -12741,3 +12741,30 @@ V3.1964; manifest 427 files
 digest c80b1d58, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1965 Housing-fax waiting verb
+and months: the housing fax
+printed a fixed verb and a
+nominative month count after it
+(«2 أسرتان تنتظر 2 شهران»);
+the verb never agreed with the
+dual and the waiting duration is
+an object. Now countedVerbAr and
+monthsObjectCountAr («إسكان: 2
+أسرتان تنتظران شهرين», «3 أسر
+تنتظر شهرين»). Display only; no
+queue, fax threshold or
+frozen-economy number changed.
+Guard v31965 failed before (2
+defect fails + version + list)
+then green 9/9 incl. 60 ticks;
+v31964, honest-text, advisor-
+daily, v31666, v31715, v31805,
+v31932 green (16/16 files).
+One-minute simulation sound
+(93,632 ticks, gold 1286,
+pop 13). Build green boot stamp
+V3.1965; manifest 427 files
+digest 5a48e0a3, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
