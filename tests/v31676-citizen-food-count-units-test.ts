@@ -113,7 +113,7 @@ const locked = citizenFoodNeedVarietyEffectView(
   { ...state, cubes: lockedCubes } as GameState, 4,
 );
 ok('locked pantry total names units',
-  locked.linesAr.join('\n').includes('اللي بيأكل الناس مخزون بيوتهم 9 وحدة'),
+  locked.linesAr.join('\n').includes('اللي بيأكل الناس مخزون بيوتهم 9 وحدات'),
   locked.linesAr.join(' | '));
 
 const foodWater = foodWaterStockView(state);
