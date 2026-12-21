@@ -479,9 +479,12 @@ export function deriveBuildingAlerts(input: {
           cubeId: cube.id, slot, themeId, kind: 'unstaffed',
           titleAr: `${name} بلا طاقم كامل`,
           // V3.1724: counted forms («2 عاملان», «3 عمال»).
+          // V3.1917: the seated count names its workers too; it
+          // printed bare («ويعمل فيه 1 الآن») beside named
+          // needed/missing counts.
           detailAr: missing > 0
-            ? `${name} يحتاج ${workersCountAr(workers)} ليعمل،\nويعمل فيه ${staffed} الآن — من جوه ينقص\n${workersCountAr(missing)} بالضبط.`
-            : `${name} يحتاج ${workersCountAr(workers)} ومعيّن فيه ${staffed} ،\nلكن توزيع العمالة لم يعتمد طاقمه كاملاً بعد —\nمن جوه عايز اعتماد الطاقم.`,
+            ? `${name} يحتاج ${workersCountAr(workers)} ليعمل،\nويعمل فيه ${workersCountAr(staffed)} الآن — من جوه ينقص\n${workersCountAr(missing)} بالضبط.`
+            : `${name} يحتاج ${workersCountAr(workers)} ومعيّن فيه ${workersCountAr(staffed)}،\nلكن توزيع العمالة لم يعتمد طاقمه كاملاً بعد —\nمن جوه عايز اعتماد الطاقم.`,
           remedyAr: 'الحل سكان بالغين بلا عمل يتعينوا تلقائيًا أو سكن\nوخدمات تجذبهم؛ السكان مش للشراء ومفيش تاريخ تعيين مضمون.',
         });
         alerted = true;

@@ -11450,3 +11450,24 @@ green boot stamp V3.1916; manifest 427
 files digest ba8f3ed0, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1917 alert staffed worker count: the
+unstaffed-building alert named needed and
+missing workers but printed seated workers
+bare («ويعمل فيه 1 الآن», «معيّن فيه 2 ،»).
+Now via workersCountAr in both branches
+(«ويعمل فيه 1 عامل الآن», «0 عامل»,
+«معيّن فيه 2 عاملان»). Display only; no
+staffing or frozen-economy number changed.
+Guard v31917 fail-before (7 defect fails +
+version/list) then green 21/21 incl. 60
+ticks, behavioural via deriveBuildingAlerts
+partial/empty/assigned; v31916, v31724,
+honest-text (36/36), advisor-daily (83/83)
+green; v3629 two fails identical on
+V3.1916 base, its wording pins updated.
+One-minute simulation sound (92,931 ticks,
+gold 648, pop 18). Build green boot stamp
+V3.1917; manifest 427 files digest
+1c9a1c38, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

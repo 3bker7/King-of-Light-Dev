@@ -44,7 +44,7 @@ const childCrew = unstaffed([
 ]);
 ok('child record does not complete crew', !!childCrew,
   JSON.stringify(alertsFor([citizen(9201), citizen(9202, { birthMonth: totalMonths - 10 })])));
-ok('child crew count is honest', !!childCrew && childCrew.detailAr.includes('ويعمل فيه 1 الآن'),
+ok('child crew count is honest', !!childCrew && childCrew.detailAr.includes('ويعمل فيه 1 عامل الآن'),
   childCrew?.detailAr);
 ok('child crew missing count is honest', !!childCrew && childCrew.detailAr.includes('ينقص 1'),
   childCrew?.detailAr);
@@ -56,12 +56,12 @@ const wrongSlot = unstaffed([
 ], { secondThemeId: 'garden' });
 ok('other-slot worker does not complete crew', !!wrongSlot && wrongSlot.slot === 0,
   JSON.stringify(alertsFor([citizen(9203), citizen(9204, { jobSlot: 1 })], { secondThemeId: 'garden' })));
-ok('other-slot crew count is honest', !!wrongSlot && wrongSlot.detailAr.includes('ويعمل فيه 1 الآن'),
+ok('other-slot crew count is honest', !!wrongSlot && wrongSlot.detailAr.includes('ويعمل فيه 1 عامل الآن'),
   wrongSlot?.detailAr);
 
 // A degraded stopped farm has nobody working in it now.
 const degraded = unstaffed([citizen(9205), citizen(9206)], { degraded: true });
-ok('degraded crew count is zero', !!degraded && degraded.detailAr.includes('ويعمل فيه 0 الآن'),
+ok('degraded crew count is zero', !!degraded && degraded.detailAr.includes('ويعمل فيه 0 عامل الآن'),
   degraded?.detailAr);
 
 // Controls: two standing adults really crew the farm (no alert),
