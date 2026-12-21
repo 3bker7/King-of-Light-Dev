@@ -25,7 +25,7 @@ import { STRINGS } from './strings';
 import { computeEmploymentCounts } from './workerCounts';
 import {
   alertsCountAr, alliesCountAr, plotsCountAr,
-  timesCountAr, unitsCountAr, unitsObjectCountAr, workersCountAr,
+  timesCountAr, unitsCountAr, unitsObjectCountAr, unitsObjectOfAr, workersCountAr,
   workersObjectCountAr,
 } from './countNounAr';
 import type {
@@ -503,9 +503,9 @@ export function deriveBuildingAlerts(input: {
                 // V3.1674: stock and shortage name «وحدة» like the
                 // stewardship stock line; they ended bare.
                 // V3.1928: the cycle amount names its units too
-                // («يحتاج 2 وحدتين قمح»), and the shortage amount
+                // («يحتاج 2 وحدتي قمح» since V3.2011), and the shortage amount
                 // after «ينقص» takes the oblique dual.
-                return `يحتاج ${unitsObjectCountAr(inp.amount)} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة\nوبالمخزن ${unitsCountAr(stock)} — ينقص ${unitsObjectCountAr(Math.max(0, inp.amount - stock))}`;
+                return `يحتاج ${unitsObjectOfAr(inp.amount, RESOURCE_AR[inp.resource] ?? inp.resource)} في الدورة\nوبالمخزن ${unitsCountAr(stock)} — ينقص ${unitsObjectCountAr(Math.max(0, inp.amount - stock))}`;
               })
               .join('\n')
           : null;

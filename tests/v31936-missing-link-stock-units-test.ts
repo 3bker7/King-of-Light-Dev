@@ -54,7 +54,7 @@ const linkReason = (wool: number): string => {
 };
 
 const two = linkReason(2);
-ok('two stocked units named dual', two.includes('في المخزن 2 وحدتان صوف'),
+ok('two stocked units named dual', two.includes('في المخزن 2 وحدتا صوف'),
   JSON.stringify(two));
 ok('consumer line kept', two.includes('ولا توجد') && two.includes('تستهلكه'),
   JSON.stringify(two));

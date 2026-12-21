@@ -9,7 +9,7 @@
 // scarcity band actually applied. Nothing here invents a narrative:
 // a builder that cannot name its numbers does not get called.
 import { PRICE_BANDS, TRADED_RESOURCES } from './constants';
-import { daysCountAr, unitsCountAr } from './countNounAr';
+import { daysCountAr, unitsCountAr, unitsOfAr } from './countNounAr';
 import { scarcityCeilingMultiplier, type BourseMoveDetail } from './economy';
 import { STRINGS } from './strings';
 import type {
@@ -185,7 +185,7 @@ function rebuildUnsoldCauseAr(cause: string): string {
       const m = /^(\d+(?:\.\d+)?) (\S+)$/.exec(part.trim());
       if (!m) return cause;
       lines.push(
-        `${unitsCountAr(Number(m[1]))} ${names[m[2]] ?? extra[m[2]] ?? 'سلعة غير معروفة'}`
+        unitsOfAr(Number(m[1]), names[m[2]] ?? extra[m[2]] ?? 'سلعة غير معروفة')
       );
     }
     return [title, ...lines].join('\n');
@@ -202,8 +202,13 @@ function rebuildUnsoldCauseAr(cause: string): string {
     const lines: string[] = [];
     for (const line of cause.slice(title.length + 1).split('\n')) {
       const m = /^(\d+(?:\.\d+)?) (.+)$/.exec(line.trim());
-      if (!m || !known.has(m[2].trim())) return cause;
-      lines.push(`${unitsCountAr(Number(m[1]))} ${m[2].trim()}`);
+      if (!m) return cause;
+      // V3.2011: saves since V3.1985 carry «2 وحدتان وجبة» — the
+      // dual kept its ن before the governed name; rebuild those
+      // lines too, anything unknown stays exactly as saved.
+      const governed = m[2].trim().replace(/^(?:وحدة|وحدتان|وحدتين|وحدات) /, '');
+      if (!known.has(governed)) return cause;
+      lines.push(unitsOfAr(Number(m[1]), governed));
     }
     return [title, ...lines].join('\n');
   }

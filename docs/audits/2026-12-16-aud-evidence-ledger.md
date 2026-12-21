@@ -14410,3 +14410,36 @@ files digest e0c95488,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2011 dual units
+idafa: three faces
+kept dual noon before
+governed resource
+«يحتاج 2 وحدتين قمح»,
+«في المخزن 2 وحدتان
+صوف», «2 وحدتان وجبة»;
+now «2 وحدتي قمح»,
+«2 وحدتا صوف»,
+«2 وحدتا وجبة» via
+unitsOfAr/
+unitsObjectOfAr, old
+saved unsold cause
+rebuilds too. Display
+only; no amount,
+signal, sale or
+frozen-economy number
+changed. Guard v32011
+failed before (6 defect
+fails plus version/list;
+proven behaviorally)
+then green 20/20 incl.
+60 ticks; v31928,
+v31936, v31985 pins
+updated, v32010,
+honest-text green.
+Build green boot stamp
+V3.2011; manifest 427
+files digest adf9c446,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

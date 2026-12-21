@@ -32,7 +32,7 @@ const lines = cause.split('\n');
 ok('five wheat named with units',
   lines.some((l) => l.trim() === '5 وحدات القمح'), cause);
 ok('two meals dual units',
-  lines.some((l) => l.trim() === '2 وحدتان وجبة'), cause);
+  lines.some((l) => l.trim() === '2 وحدتا وجبة'), cause);
 ok('one flour singular unit',
   lines.some((l) => l.trim() === '1 وحدة الدقيق'), cause);
 ok('eleven clothes accusative unit',
@@ -60,13 +60,13 @@ const hydrated = sanitizeMarketStoryOnHydrate([{
 const rebuilt = hydrated[0]?.causes ?? [];
 ok('old joined cause rebuilds with units',
   rebuilt[0]?.includes('5 وحدات القمح')
-  && rebuilt[0]?.includes('2 وحدتان وجبة'), rebuilt.join(' | '));
+  && rebuilt[0]?.includes('2 وحدتا وجبة'), rebuilt.join(' | '));
 ok('old bare-lines cause rebuilds with units',
   rebuilt[1]?.includes('5 وحدات القمح')
-  && rebuilt[1]?.includes('2 وحدتان وجبة'), rebuilt.join(' | '));
+  && rebuilt[1]?.includes('2 وحدتا وجبة'), rebuilt.join(' | '));
 
 const src = readFileSync('src/game/insolvency.ts', 'utf8');
-ok('source uses counted helper', src.includes('unitsCountAr(u.amount)'));
+ok('source uses counted helper', src.includes('unitsOfAr(u.amount,'));
 ok('no bare amount in source',
   !src.includes('`${u.amount} ${names[u.resource]'));
 

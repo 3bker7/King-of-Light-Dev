@@ -73,7 +73,7 @@ const shortage = deriveBuildingAlerts({
   .find((a) => a.kind === 'shortage');
 ok('shortage alert stands', !!shortage);
 ok('cycle amount named in units',
-  !!shortage && shortage.detailAr.includes('يحتاج 2 وحدتين قمح في الدورة'),
+  !!shortage && shortage.detailAr.includes('يحتاج 2 وحدتي قمح في الدورة'),
   shortage?.detailAr);
 ok('shortage amount oblique dual',
   !!shortage && shortage.detailAr.includes('ينقص 2 وحدتين'),

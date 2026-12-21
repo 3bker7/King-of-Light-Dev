@@ -41,7 +41,7 @@ import { addCitizenMemory } from './personality';
 import { wholesalePrice } from './pricing';
 import { addToPrivateBooks } from './privateBooks';
 import { makeSlotKey } from './production';
-import { daysCountAr, daysOrFractionCountAr, unitsCountAr } from './countNounAr';
+import { daysCountAr, daysOrFractionCountAr, unitsOfAr } from './countNounAr';
 import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import type {
@@ -80,7 +80,7 @@ export function liquidationUnsoldCauseAr(
   return [
     'بضاعة لم تُبع وبقيت للإنقاذ:',
     ...unsold.map(
-      (u) => `${unitsCountAr(u.amount)} ${names[u.resource] ?? extra[u.resource] ?? 'سلعة غير معروفة'}`
+      (u) => unitsOfAr(u.amount, names[u.resource] ?? extra[u.resource] ?? 'سلعة غير معروفة')
     ),
   ].join('\n');
 }

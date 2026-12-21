@@ -165,6 +165,12 @@ export const CONTRACT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const unitsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, UNIT_COUNT_FORMS_AR)}`;
 
+/** «2 وحدتا صوف» / «5 وحدات صوف» — unit count governing the
+ *  resource name after it (V3.2011): in idafa the dual drops
+ *  its ن («وحدتان صوف» was wrong), other counts unchanged. */
+export const unitsOfAr = (n: number, nameAr: string): string =>
+  n === 2 ? `2 وحدتا ${nameAr}` : `${unitsCountAr(n)} ${nameAr}`;
+
 /** «3 عقود» / «11 عقدًا» — count with its contract noun. */
 export const contractsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, CONTRACT_COUNT_FORMS_AR)}`;
@@ -1210,6 +1216,12 @@ export const unitsAfterBaCountAr = (n: number): string =>
  *  object or after a verbal noun (oblique dual). */
 export const unitsObjectCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, UNIT_AFTER_BA_COUNT_FORMS_AR)}`;
+
+/** «يحتاج 2 وحدتي قمح» — object unit count governing the
+ *  resource name after it (V3.2011): oblique dual drops its ن
+ *  in idafa («وحدتين قمح» was wrong), other counts unchanged. */
+export const unitsObjectOfAr = (n: number, nameAr: string): string =>
+  n === 2 ? `2 وحدتي ${nameAr}` : `${unitsObjectCountAr(n)} ${nameAr}`;
 
 export const TYPE_AFTER_ILA_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'نوع', two: 'نوعين', few: 'أنواع', many: 'نوعًا',

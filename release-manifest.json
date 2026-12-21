@@ -1,6 +1,6 @@
 {
- "version": "V3.2010",
- "digest": "e0c95488199e87e6fdc2c6a1b371101d5b31338fffa161da268aa750d82c3528",
+ "version": "V3.2011",
+ "digest": "adf9c446f1a02b667824bef10685ffa555307995a1c78013bace8499b2131d39",
  "files": [
   {
    "path": "index.html",
@@ -764,7 +764,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "060e4f030dbe056bc7f7e1c23a159e2551c1a79ffbc5d6170c5bd2d9acba71ed"
+   "sha256": "949a252022446aea5e3858343ccfbd8767ed79d8362e6563b8b12e657050ea9b"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/businessSignals.ts",
-   "sha256": "264fbfb361e92e10691007b1cceae70489fde8d72cc480e0e6f4baec9b602238"
+   "sha256": "70f77f8f83a11e7ca635e462909e01c136be37ece5e48ab2ce8f1997b98e8774"
   },
   {
    "path": "src/game/capacityLedger.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "0ca8eaeede6565742d3fb88a445f5769a1d251b2047c5f8365ca13878e4cbcac"
+   "sha256": "9f7b06a4600110752ee75562fbaa628108cfd8dfbb738766433825fdad17b194"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -984,7 +984,7 @@
   },
   {
    "path": "src/game/insolvency.ts",
-   "sha256": "30b0988302ebe0de7a1b2ac5d1f8175080d9f0ff7fa28034f1031ccc47cde151"
+   "sha256": "849430966ad1f3f31c1671ac2d27ab625fdc6c22f3c62eaa00a3d37780e21c5e"
   },
   {
    "path": "src/game/institutions.ts",
@@ -1108,7 +1108,7 @@
   },
   {
    "path": "src/game/marketStory.ts",
-   "sha256": "50034d93ad5baf0ee4fdf1815b69024759b94f4e0c8233005b9fc927fc588672"
+   "sha256": "cbe37130c2a7320bd3f17585222e7b523bb0173310a2ac2ee75fdd021f6cc538"
   },
   {
    "path": "src/game/marriageOffice.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "72aad93b68f281ca3d5f17be2554007458da185b74d5365cd8d2286e5510860d"
+   "sha256": "82deed294b052615cb80331d066b7c17036cd28c98bd2886810eea43ec8c18ea"
   },
   {
    "path": "src/game/visas.ts",
