@@ -2059,13 +2059,14 @@ export function Inspector({
                       setDraftTaxPercent(10);
                     }
                   }}
+                  aria-pressed={draftTaxMode === opt.id}
                   className={`min-h-11 py-1.5 px-1.5 rounded-lg text-xs font-extrabold transition-colors ${
                     draftTaxMode === opt.id
-                      ? 'bg-[#14524A] text-white'
+                      ? 'bg-[#14524A] text-white border border-[#14524A]'
                       : 'bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[#2B2118]'
                   }`}
                 >
-                  {opt.label}
+                  {draftTaxMode === opt.id ? '✓ ' : ''}{opt.label}
                 </button>
               ))}
             </div>
