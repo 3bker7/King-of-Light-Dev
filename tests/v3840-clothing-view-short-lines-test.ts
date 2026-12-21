@@ -81,7 +81,7 @@ check('aggregate facts own lines',
   lines.some((l) => l.includes('حذاء 1 مواطن')),
   lines.join(' | '));
 check('shop facts own lines',
-  lines.includes('محلات ملابس 1 محل') &&
+  lines.includes('محل ملابس 1 محل') &&
   lines.includes('على رفوفها ملابس 5 وحدات') &&
   lines.includes('في الطريق ملابس 2 وحدتان') &&
   lines.includes('المحل ده مشغّل ببائع') &&

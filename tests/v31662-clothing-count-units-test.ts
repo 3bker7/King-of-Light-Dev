@@ -83,7 +83,7 @@ ok('needing outfit names citizens',
   has('محتاجين طقم 0 مواطن'), lines.join(' | '));
 ok('needing shoes names citizens',
   has('محتاج حذاء 1 مواطن'), lines.join(' | '));
-ok('shop total names shops', has('محلات ملابس 1 محل'), lines.join(' | '));
+ok('shop total names shops', has('محل ملابس 1 محل'), lines.join(' | '));
 ok('selling shops name shops',
   has('مشغّل ببائع للشهر 1 محل'), lines.join(' | '));
 ok('shelf clothes name units',

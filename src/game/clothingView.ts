@@ -1,7 +1,7 @@
 import { getClothingShopStatus } from './chains';
 import {
   citizensCountAr, countedNounAr, countedVerbAr,
-  OUTFIT_SET_COUNT_FORMS_AR,
+  OUTFIT_SET_COUNT_FORMS_AR, shopsCountAr,
   UNIT_COUNT_FORMS_AR, yearsCountAr,
   type CountNounFormsAr,
 } from './countNounAr';
@@ -21,9 +21,6 @@ import {
   WEAR_MAX,
 } from './wardrobe';
 
-const SHOP_COUNT_FORMS_AR: CountNounFormsAr = {
-  one: 'محل', two: 'محلان', few: 'محلات', many: 'محلًا',
-};
 const SHOES_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'حذاء', two: 'حذاءان', few: 'أحذية', many: 'حذاءً',
 };
@@ -33,9 +30,6 @@ const WEARABLE_OUTFIT_COUNT_FORMS_AR: CountNounFormsAr = {
 };
 const unitsCountAr = (n: number | null): string =>
   `${n} ${countedNounAr(n ?? 0, UNIT_COUNT_FORMS_AR)}`;
-const shopsCountAr = (n: number): string =>
-  `${n} ${countedNounAr(n, SHOP_COUNT_FORMS_AR)}`;
-
 // ── V3.341 citizen clothing purchase/wear/wear-out honesty ─────────
 // One view over the same state the citizen card and the clothing
 // shop panel read, and the same gates the monthly spending pass
@@ -288,8 +282,9 @@ export function citizenClothingPurchaseWearView(
     `${countedVerbAr(needingOutfitCount, 'محتاج', 'محتاجان', 'محتاجين')} طقم ${citizensCountAr(needingOutfitCount)}`,
     `${countedVerbAr(needingShoesCount, 'محتاج', 'محتاجان', 'محتاجين')} حذاء ${citizensCountAr(needingShoesCount)}`,
     'المحتاج: بلا صالح لابسه أو بخزانته',
-    `محلات ملابس ${shopsCountAr(clothingShopCount)}`,
-    `مشغّل ببائع للشهر ${shopsCountAr(sellingShopCount)}`,
+    // V3.2043: shop header/adjective agree with their count.
+    `${countedVerbAr(clothingShopCount, 'محل ملابس', 'محلا ملابس', 'محلات ملابس')} ${shopsCountAr(clothingShopCount)}`,
+    `${countedVerbAr(sellingShopCount, 'مشغّل', 'مشغّلان', 'مشغّلة')} ببائع للشهر ${shopsCountAr(sellingShopCount)}`,
     'مش متدهور، بأرض المملكة',
     'الرف الفاضي مش بيبيع',
     `على رفوفها ملابس ${unitsCountAr(sellingClothesStock)}`,

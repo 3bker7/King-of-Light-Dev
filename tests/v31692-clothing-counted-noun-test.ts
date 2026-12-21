@@ -89,7 +89,7 @@ ok('needing outfit 2 dual', has('محتاجان طقم 2 مواطنان'), lines
 ok('needing shoes 1 singular', has('محتاج حذاء 1 مواطن'), lines.join(' | '));
 ok('shop total 3 plural', has('محلات ملابس 3 محلات'), lines.join(' | '));
 ok('selling shops 3 plural',
-  has('مشغّل ببائع للشهر 3 محلات'), lines.join(' | '));
+  has('مشغّلة ببائع للشهر 3 محلات'), lines.join(' | '));
 ok('shelf clothes 5 plural',
   has('على رفوفها ملابس 5 وحدات'), lines.join(' | '));
 ok('shelf shoes 4 plural',
