@@ -1415,6 +1415,14 @@ export const PAGE_COUNT_FORMS_AR: CountNounFormsAr = {
 export const pagesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, PAGE_COUNT_FORMS_AR)}`;
 
+export const PAGE_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'صفحة', two: 'صفحتين', few: 'صفحات', many: 'صفحة',
+};
+
+/** «من 2 صفحتين» — page count after a preposition (V3.1863). */
+export const pagesObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PAGE_OBJECT_COUNT_FORMS_AR)}`;
+
 export const VOTE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'صوت', two: 'صوتان', few: 'أصوات', many: 'صوتًا',
 };

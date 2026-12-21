@@ -32,7 +32,7 @@ const citizen = (id: number): Citizen => ({
 
 const cases: Array<[number, number, number, string]> = [
   [0, 20, 0, 'عرض 0–0 من 0 مواطن — صفحة 1 من 1 صفحة'],
-  [3, 2, 0, 'عرض 1–2 من 3 مواطنين — صفحة 1 من 2 صفحتان'],
+  [3, 2, 0, 'عرض 1–2 من 3 مواطنين — صفحة 1 من 2 صفحتين'],
   [11, 20, 0, 'عرض 1–11 من 11 مواطنًا — صفحة 1 من 1 صفحة'],
   [73, 20, 3, 'عرض 61–73 من 73 مواطنًا — صفحة 4 من 4 صفحات'],
 ];
@@ -47,7 +47,7 @@ for (const [total, pageSize, page, want] of cases) {
 const src = readFileSync('src/game/houses.ts', 'utf8');
 ok('range names citizens and pages',
   src.includes('من ${citizensCountAr(filtered.length)}')
-  && src.includes('من ${pagesCountAr(pageCount)}'));
+  && src.includes('من ${pagesObjectCountAr(pageCount)}'));
 ok('no bare range ratio', !src.includes('${to}/${filtered.length}'));
 ok('no bare page ratio', !src.includes('${page + 1}/${pageCount}'));
 

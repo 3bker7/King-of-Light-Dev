@@ -1,6 +1,6 @@
 {
- "version": "V3.1862",
- "digest": "80b6a148fa2f854a26e85403e9282615f4b43311f24d1e0ce21c410c2347f817",
+ "version": "V3.1863",
+ "digest": "3ff62d44f626f5d19369f2d4afb833a4e23b245687d5eb49f7b8fd9be50a16c7",
  "files": [
   {
    "path": "index.html",
@@ -576,7 +576,7 @@
   },
   {
    "path": "src/components/LoreSlides.tsx",
-   "sha256": "df59bbfb54188dce4f82016b74004912e3b228d4bd644b70a064f2702bd5431f"
+   "sha256": "eeac9e4a22685932c171ad0b9f8e52bc823e0e5f9982d6ba5d5fbccc9d25f53c"
   },
   {
    "path": "src/components/MarketOverlay.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "2c6c0591f8cedf86f62814121867394f681f17d540d7310ba1c82b885f6231d3"
+   "sha256": "4c577a067901c190837b2ccfcda547e138e4ce95dafbb6d67c78fd7d58d0b7d2"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -956,7 +956,7 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "02452060486d2a5c16104d8140ef38383a0c60a439e09914e0d09dbc89b35302"
+   "sha256": "667e0bb3abc9df81b2b99c631bc284efc9d9343103582609096f89a59eaca2fd"
   },
   {
    "path": "src/game/housingOffice.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c9385f3a7d0d5b08cc2b21d9a3f03d3f87fab777d87e1409599ca99ebcc7b8fa"
+   "sha256": "dd4f861734729f2f673a8bce442384d5a5045c69e6aa26253bae95f4777330f9"
   },
   {
    "path": "src/game/visas.ts",

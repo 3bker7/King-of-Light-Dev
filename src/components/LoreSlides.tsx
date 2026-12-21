@@ -4,6 +4,7 @@ import {
   LORE_AUTO_FLIP_MS, LORE_CH1P1, NEXT_CHAPTER_TEXT, PREV_CHAPTER_TEXT,
   REPLAY_STORY_TEXT, SKIP_STORY_TEXT, type LoreSlide,
 } from '../game/loreChapter1';
+import { pagesObjectCountAr } from '../game/countNounAr';
 
 /** Chapter 1 Part 1 slides (Ahmed 2026-12-14): majestic static
  * animation, flip like slides, text UNDER the image, big clear font. */
@@ -288,9 +289,9 @@ export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
       <div className="lore-nav">
         <button type="button" aria-label="السابق" disabled={i === 0}
           onClick={prev}><ChevronRight className="h-6 w-6" /></button>
-        <div className="lore-dots" aria-label={`${i + 1} من ${slides.length}`}>
+        <div className="lore-dots" aria-label={`صفحة ${i + 1} من ${pagesObjectCountAr(slides.length)}`}>
           {slides.map((s, d) => <span key={s.id} className={d === i ? 'on' : ''} />)}
-          <b>{i + 1}/{slides.length}</b>
+          <b>صفحة {i + 1} من {pagesObjectCountAr(slides.length)}</b>
         </div>
         <button type="button" className="lore-next" onClick={next}>
           {last ? lastLabel : 'التالي'}<ChevronLeft className="h-6 w-6" />

@@ -10640,3 +10640,14 @@ One-minute simulation sound (89,695 ticks, gold 1578, pop 16).
 Build green boot stamp V3.1862; manifest 427 files digest
 80b6a148, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1863 story page-counter count: story slide counter printed a
+bare ratio («1/10» visible, «1 من 10» aria) while sibling page
+faces name pages; now new pagesObjectCountAr names pages with
+oblique dual after «من» («صفحة 1 من 2 صفحتين», «3 صفحات»,
+«11 صفحة»), people-house range twin corrected too. Guard v31863
+fail-before (4 defect fails + version/list) then green incl.
+60 ticks; v31862, v31847 (pin updated), honest-text (36/36),
+advisor-daily (83/83) green. One-minute simulation sound
+(95,398 ticks, gold 1688, pop 16). Build green boot stamp
+V3.1863; manifest 427 files digest 3ff62d44, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
