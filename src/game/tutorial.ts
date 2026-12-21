@@ -261,11 +261,21 @@ export function tutorialNextStep(args: {
  *  card scrolled outside its sheet keeps a rect on screen, so
  *  viewport-only measuring lit empty space over the map and
  *  no hint fired. Candidates carry their overflow ancestors'
- *  clip rect; shown/rank/hint/ring measure viewport ∩ clip. */
+ *  clip rect; shown/rank/hint/ring measure viewport ∩ clip.
+ *  V3.2077: visible means pressable too — a target under an
+ *  open modal curtain (BuildingInfoCard fixed inset-0) keeps
+ *  its rect on screen, so the ring lit it above the curtain
+ *  and the press landed on the curtain, closing the card.
+ *  Candidates carry the covered fraction sampled over the
+ *  visible part; under a quarter pressable gets no ring and
+ *  the hint names the cover instead of pointing at it. */
 export interface GlowCandidate {
   label: string; w: number; h: number; insideTutorial: boolean;
   x?: number; y?: number; vw?: number; vh?: number;
   clip?: TutorialRect | null;
+  /** Fraction of the visible part covered by a layer above
+   *  (0 pressable, 1 fully covered); absent = unmeasured. */
+  cover?: number;
 }
 /** Effective visible bounds: viewport ∩ scroll clip. */
 export function glowBounds(c: GlowCandidate) {
@@ -297,7 +307,14 @@ export function pickGlowTarget<T extends GlowCandidate>(
     if (!passes(sx, c.w) || !passes(sy, c.h)) continue;
     const fx = sx / c.w;
     const fy = sy / c.h;
-    const fraction = fx * fy;
+    // V3.2077: pressable fraction = shown × uncovered. Under
+    // a quarter of the whole place pressable, the ring would
+    // light a cover the press cannot reach — no ring. NaN
+    // cover is broken geometry, never pressable.
+    const uncovered = c.cover === undefined ? 1 : 1 - c.cover;
+    if (!(uncovered >= 0)) continue;
+    const fraction = fx * fy * uncovered;
+    if (c.cover !== undefined && fraction < 0.25) continue;
     // Equal area: the balanced twin (weaker axis stronger)
     // beats a thin strip; full ties keep DOM order.
     const weakest = Math.min(fx, fy);
@@ -336,6 +353,17 @@ export function tutorialOffscreenHint<T extends GlowCandidate>(
       Math.max(0, b.loY - (c.y! + c.h), c.y! - b.hiY); };
   const c = real.reduce((a, b) => dist(b) < dist(a) ? b : a);
   const b = glowBounds(c);
+  // V3.2077: on screen but under a cover — a swipe cannot
+  // reveal it; name the cover so the player closes what is
+  // above it first. Off-screen keeps its direction below.
+  if (dist(c) === 0 && c.cover !== undefined) {
+    const sx = Math.min(c.x! + c.w, b.hiX) - Math.max(c.x!, b.loX);
+    const sy = Math.min(c.y! + c.h, b.hiY) - Math.max(c.y!, b.loY);
+    const pressable = (sx / c.w) * (sy / c.h) * (1 - c.cover);
+    if (pressable < 0.25)
+      return { dir: 'hidden',
+        textAr: 'المكان مغطى دلوقتي، اقفل اللي فوقه الأول.' };
+  }
   // V3.2073: direction from the clipped edge, not the centre —
   // a right-edge sliver near the top was named «فوق», and that
   // swipe never reveals it. Largest overflow names the side.

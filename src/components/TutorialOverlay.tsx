@@ -236,17 +236,48 @@ export function TutorialOverlay({ active, onClaim, onClose,
         }
         return clip;
       };
+      // V3.2077: a place under an open modal curtain keeps
+      // its rect on screen; sample elementFromPoint over the
+      // visible part (matching candidates only) — a sample
+      // landing on the place or its child is pressable, any
+      // other layer above it is cover. The tutorial ring is
+      // pointer-events-none, so it never counts as cover;
+      // the tutorial card itself does when it sits on top.
+      const coverOf = (el: HTMLElement,
+        r: DOMRect, clip: { x: number; y: number; w: number; h: number } | null) => {
+        const loX = Math.max(0, r.left, clip ? clip.x : 0);
+        const hiX = Math.min(window.innerWidth, r.right,
+          clip ? clip.x + clip.w : Infinity);
+        const loY = Math.max(0, r.top, clip ? clip.y : 0);
+        const hiY = Math.min(window.innerHeight, r.bottom,
+          clip ? clip.y + clip.h : Infinity);
+        if (hiX <= loX || hiY <= loY) return undefined;
+        let covered = 0, total = 0;
+        for (const fx of [0.25, 0.5, 0.75])
+          for (const fy of [0.25, 0.5, 0.75]) {
+            const hit = document.elementFromPoint(
+              loX + (hiX - loX) * fx, loY + (hiY - loY) * fy);
+            total++;
+            if (!hit || (hit !== el && !el.contains(hit)))
+              covered++;
+          }
+        return covered / total;
+      };
       const candidates = [...document.querySelectorAll('[aria-label]')]
         .map((n) => {
           const r = (n as HTMLElement).getBoundingClientRect();
           const label = n.getAttribute('aria-label') ?? '';
+          const match = !!beatTargetAr && label.includes(beatTargetAr);
+          const clip = match ? clipOf(n as HTMLElement) : null;
           return { el: n as HTMLElement, rect: r, label,
             // V3.1446: real position + viewport, so the ring
             // never lights a place scrolled off screen.
             x: r.left, y: r.top, w: r.width, h: r.height,
             vw: window.innerWidth, vh: window.innerHeight,
-            clip: beatTargetAr && label.includes(beatTargetAr)
-              ? clipOf(n as HTMLElement) : null,
+            clip,
+            cover: match && r.width > 0 && r.height > 0 &&
+              !n.closest('[data-tutorial-overlay]')
+              ? coverOf(n as HTMLElement, r, clip) : undefined,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
       const hit = beatTargetAr
