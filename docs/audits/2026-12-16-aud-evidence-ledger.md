@@ -10984,3 +10984,20 @@ advisor-daily green. One-minute simulation sound
 boot stamp V3.1889; manifest 427 files digest
 f4b4bb03, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1890 bourse ledger units: bourse ledger label
+printed the traded quantity bare («بورصة: شراء 2
+القمح» / «بورصة: بيع 3 القمح») while the partial-fill
+twin in the same action names its units (V3.1860);
+now the ledger label uses unitsObjectCountAr (object
+dual «2 وحدتين»). Display only; no price or
+frozen-economy number changed. Guard v31890
+fail-before (6 defect fails + version/list) then
+green incl. 60 ticks, behavioural via TRADE_RESOURCE
+buy 2/11 and sell 3 ledger labels; v31889, v31860,
+honest-text, advisor-daily green (13/13 files);
+bourse/trade neighbour failures identical on the
+V3.1889 base. One-minute simulation sound (95,617
+ticks, gold 1573, pop 16). Build green boot stamp
+V3.1890; manifest 427 files digest 576338d1,
+candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

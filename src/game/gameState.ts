@@ -5976,8 +5976,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           kind: 'trade',
           labelAr:
             action.side === 'buy'
-              ? `بورصة: شراء ${result.tradedQty} ${resName}`
-              : `بورصة: بيع ${result.tradedQty} ${resName}`,
+              ? `بورصة: شراء ${unitsObjectCountAr(result.tradedQty)} ${resName}`
+              : `بورصة: بيع ${unitsObjectCountAr(result.tradedQty)} ${resName}`,
           exact: true,
         });
         if (!tx.ok) {

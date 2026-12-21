@@ -1030,6 +1030,7 @@ export const CURATED = [
   'tests/v31887-chain-recipe-units-test.ts',
   'tests/v31888-flax-anchor-price-test.ts',
   'tests/v31889-advisor-surplus-units-test.ts',
+  'tests/v31890-bourse-ledger-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
