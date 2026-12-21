@@ -325,6 +325,8 @@ export function PerfSection({
         </span>
         <button
           type="button"
+          aria-label="إظهار الأداء أثناء اللعب"
+          aria-pressed={overlayEnabled}
           onClick={onToggleOverlay}
           className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${
             overlayEnabled
@@ -332,7 +334,7 @@ export function PerfSection({
               : 'bg-[#E5D5B2] text-[#5D4C34]'
           }`}
         >
-          {overlayEnabled ? 'مفعّل' : 'مخفي'}
+          {overlayEnabled ? '✓ ' : ''}{overlayEnabled ? 'مفعّل' : 'مخفي'}
         </button>
       </div>
     </div>

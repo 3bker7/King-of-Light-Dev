@@ -692,6 +692,7 @@ export function SettingsModal({
           <button
             type="button"
             aria-label="تبديل المؤثرات الصوتية"
+            aria-pressed={!muted}
             onClick={onToggleMute}
             className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${
               muted
@@ -699,7 +700,7 @@ export function SettingsModal({
                 : 'bg-[#14524A] text-white hover:bg-[#1B685E]'
             }`}
           >
-            {muted ? STRINGS.modals.soundUnmuteAction : STRINGS.modals.soundMuteAction}
+            {!muted ? '✓ ' : ''}{muted ? STRINGS.modals.soundUnmuteAction : STRINGS.modals.soundMuteAction}
           </button>
           {onOpenTutorialGuide && (
             <button
