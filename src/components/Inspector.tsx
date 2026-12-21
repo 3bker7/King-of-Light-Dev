@@ -1142,7 +1142,9 @@ function SlotCard({
             {foodChannelCard && (
               <button
                 type="button"
-                aria-label="ما هذا؟"
+                aria-label="ما أكل المحل؟"
+                aria-expanded={foodHelpOpen}
+                aria-controls={`slot-food-help-${cube.id}-${slot}`}
                 onClick={() => setFoodHelpOpen((v) => !v)}
                 className="w-11 h-11 rounded-full border border-[#46691F] text-[#46691F] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#46691F] hover:text-white transition-colors"
               >
@@ -1180,7 +1182,7 @@ function SlotCard({
             </div>
           )}
           {foodHelpOpen && foodChannelCard && (
-            <div className="p-2 rounded-lg bg-white/70 border border-[#C4D6A4] text-[#2F4420] space-y-1">
+            <div id={`slot-food-help-${cube.id}-${slot}`} className="p-2 rounded-lg bg-white/70 border border-[#C4D6A4] text-[#2F4420] space-y-1">
               <div className="font-extrabold text-[#46691F]">{foodChannelCard.titleAr}</div>
               <div>{foodChannelCard.benefitAr}</div>
               <div className="text-[#4F3F2B]">{foodChannelCard.helpAr}</div>
