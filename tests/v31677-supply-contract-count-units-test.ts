@@ -105,7 +105,7 @@ ok('specialization total names unit',
 ok('reputation counts name contracts',
   /خلصت 1 عقد من 2 عقدين/.test(joined)
     && /ما كملتش 1 عقد/.test(joined)
-    && /قائمة 1 عقد/.test(joined),
+    && /قائم 1 عقد/.test(joined),
   joined.replace(/\n/g, ' | '));
 ok('delivered line names units',
   joined.includes('سُلّم 4 وحدات من 10 وحدات'),

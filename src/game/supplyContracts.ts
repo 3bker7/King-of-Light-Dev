@@ -16,7 +16,7 @@ import { STRINGS, nameOrFallbackAr } from './strings';
 import { formatSilverAr, purseValueSilver, roundToCopperStep } from './silver';
 import {
   citizensCountAr, contractsCountAr, contractsObjectCountAr,
-  unitsCountAr, unitsObjectCountAr,
+  countedVerbAr, unitsCountAr, unitsObjectCountAr,
 } from './countNounAr';
 
 export interface SupplyOffer {
@@ -400,8 +400,10 @@ export function deriveInterdependenceLines(state: GameState): string[] {
     ...(specLines.length
       ? ['تخصصه باين من التسليم:', ...specLines]
       : ['تخصصه لسه مش باين — لا عقد خلص بعد']),
+    // V3.2060 — due adjective agrees: قائم 1/11, قائمان 2,
+    // قائمة kept at 0/3+ (عقود non-human plural).
     contracts.length
-      ? `سمعة عقود: خلصت ${contractsObjectCountAr(settled.length)} من ${contractsObjectCountAr(settled.length + breached.length)}\nما كملتش ${contractsObjectCountAr(breached.length)}، قائمة ${contractsCountAr(due.length)}`
+      ? `سمعة عقود: خلصت ${contractsObjectCountAr(settled.length)} من ${contractsObjectCountAr(settled.length + breached.length)}\nما كملتش ${contractsObjectCountAr(breached.length)}، ${countedVerbAr(due.length, 'قائم', 'قائمان', 'قائمة')} ${contractsCountAr(due.length)}`
       : 'سمعة عقود: غير منشور — لا سجل بعد',
     // V3.829: due month / reason / delivered each own short line.
     ...due.map((c) => `ميعاده شهر ${c.dueMonth}:\n${c.reasonAr}\nسُلّم ${unitsCountAr(c.deliveredQuantity)} من ${unitsObjectCountAr(c.quantity)}`),

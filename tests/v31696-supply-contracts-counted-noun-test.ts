@@ -122,7 +122,7 @@ ok('specialization total 5 plural',
   lines.some((l) => /: 5 وحدات$/.test(l)), joined.replace(/\n/g, ' | '));
 ok('reputation counts counted form',
   joined.includes('خلصت 3 عقود من 7 عقود')
-    && joined.includes('ما كملتش 4 عقود، قائمة 2 عقدان'),
+    && joined.includes('ما كملتش 4 عقود، قائمان 2 عقدان'),
   joined.replace(/\n/g, ' | '));
 ok('delivered line counted form',
   joined.includes('سُلّم 4 وحدات من 10 وحدات'),
