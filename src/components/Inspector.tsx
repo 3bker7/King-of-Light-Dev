@@ -1220,7 +1220,9 @@ function SlotCard({
             {clinicCard && (
               <button
                 type="button"
-                aria-label="ما هذا؟"
+                aria-label="ما العيادة؟"
+                aria-expanded={clinicHelpOpen}
+                aria-controls={`slot-clinic-help-${cube.id}-${slot}`}
                 onClick={() => setClinicHelpOpen((v) => !v)}
                 className="w-11 h-11 rounded-full border border-[#8E2A1F] text-[#8E2A1F] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8E2A1F] hover:text-white transition-colors"
               >
@@ -1267,7 +1269,7 @@ function SlotCard({
             </div>
           )}
           {clinicHelpOpen && clinicCard && (
-            <div className="p-2 rounded-lg bg-white/70 border border-[#E3B7B2] text-[#4A2320] space-y-1">
+            <div id={`slot-clinic-help-${cube.id}-${slot}`} className="p-2 rounded-lg bg-white/70 border border-[#E3B7B2] text-[#4A2320] space-y-1">
               <div className="font-extrabold text-[#8E2A1F]">{clinicCard.titleAr}</div>
               <div>{clinicCard.benefitAr}</div>
               <div className="text-[#4F3F2B]">{clinicCard.helpAr}</div>

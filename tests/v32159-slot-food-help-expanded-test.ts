@@ -1,4 +1,4 @@
-// V3.2159 — Slot food-shop help:
+// V3.2160 — Slot food-shop help:
 // the SlotCard «؟» beside
 // «أكل المحل» toggled
 // foodHelpOpen and
@@ -29,7 +29,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2159', GAME_VERSION === 'V3.2159', GAME_VERSION);
+ok('version is V3.2160', GAME_VERSION === 'V3.2160', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
