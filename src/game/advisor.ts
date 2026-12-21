@@ -2145,7 +2145,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     const unburied = advisorUnburiedCount(state.cemetery.graves);
     if (unburied > 0 && cemeteryLacksSpace(state.cubes, state.cemetery.graves)) {
       return {
-        dataAr: `وفيات السجل الأبدي: ${deceasedCountAr(totalDeceased)} · تركات محفوظة: ${heldEstatesAr}`,
+        dataAr: `${countedVerbAr(totalDeceased, 'وفاة السجل الأبدي', 'وفيتا السجل الأبدي', 'وفيات السجل الأبدي')}: ${deceasedCountAr(totalDeceased)} · تركات محفوظة: ${heldEstatesAr}`,
         recommendationAr: `ابنِ مقبرة: ${deceasedCountAr(unburied)} بلا قبر.`,
         action: { type: 'arm_theme', themeId: 'cemetery' },
         remedies: [buildThemeRemedy('cemetery')],
@@ -2153,7 +2153,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
     return {
-      dataAr: `وفيات السجل الأبدي: ${deceasedCountAr(totalDeceased)} · تركات محفوظة: ${heldEstatesAr}`,
+      dataAr: `${countedVerbAr(totalDeceased, 'وفاة السجل الأبدي', 'وفيتا السجل الأبدي', 'وفيات السجل الأبدي')}: ${deceasedCountAr(totalDeceased)} · تركات محفوظة: ${heldEstatesAr}`,
       recommendationAr: 'اطّلع على تبويب السجل الأبدي في مكاتب القصر لحفظ أسماء المتوفين',
       action: { type: 'none' },
       remedies: [

@@ -69,7 +69,7 @@ const lines: string[] = [];
   const deaths = adviseFax(fax('fax-death-1', 'registry'), s2);
   lines.push(deaths.dataAr);
   ok('deaths name deceased',
-    deaths.dataAr.includes('وفيات السجل الأبدي: 2 متوفيان'), deaths.dataAr);
+    deaths.dataAr.includes('وفيتا السجل الأبدي: 2 متوفيان'), deaths.dataAr);
 }
 // Labor CVs + vacant ads.
 {

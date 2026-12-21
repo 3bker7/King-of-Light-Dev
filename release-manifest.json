@@ -1,6 +1,6 @@
 {
- "version": "V3.2040",
- "digest": "625f4751ec56048f98ffe98173109688106c5c4f43ffa942e721608f2a01e0b8",
+ "version": "V3.2041",
+ "digest": "9acedde29129959bcad690d2751b5f15ba0579fcf481ba4c2dea61e2f9dcab8d",
  "files": [
   {
    "path": "index.html",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "ee83f0a144cc890168ce672b65392f9dceb4fb0d9eca76262249b4c68629cfd4"
+   "sha256": "ee65298444144ae4fea124b547b1f4e2c198bae5598757998b085eecf6eac1c6"
   },
   {
    "path": "src/game/aging.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5b7a749cf750f2130820677b95780730014fbb9ff0ff58a72f40f260de28fc5b"
+   "sha256": "e79d8fded107aef7007336346151a06d146c453cc8d144c104629a380a54a2d1"
   },
   {
    "path": "src/game/visas.ts",
