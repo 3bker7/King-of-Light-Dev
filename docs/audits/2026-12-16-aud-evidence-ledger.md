@@ -13886,3 +13886,42 @@ files digest 9c9518fa,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1998 advisor housing
+queue oldest pronoun:
+the housing-fax advice
+printed a fixed
+masculine plural
+(«1 أسرة · أقدمهم»,
+«2 أسرتان · أقدمهم»).
+Now countedVerbAr
+reads «أقدمها» at one,
+«أقدمهما» at two and
+«أقدمها» at plural
+counts, eleven too
+(feminine non-human
+plural). Display only;
+no housing rule or
+frozen-economy number
+changed. Guard v31998
+failed before (6 defect
+fails; proven
+behaviorally via
+adviseFax at 1/2/3/11
+families) then green
+incl. 60 ticks; v31997,
+v31281, honest-text,
+advisor-daily green
+(13/14 files; v3741
+version-parse failure
+identical on the
+V3.1997 base).
+One-minute simulation
+sound (91,547 ticks,
+gold 1333, pop 17).
+Build green boot stamp
+V3.1998; manifest 427
+files digest d7fdb767,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

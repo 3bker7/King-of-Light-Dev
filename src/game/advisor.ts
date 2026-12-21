@@ -1965,7 +1965,10 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       };
     }
     return {
-      dataAr: `طابور إسكان: ${familiesCountAr(queue.length)} · أقدمهم ${monthsCountAr(oldestWaiting)}، بلا معاد مضمون`,
+      // V3.1998: oldest word agrees with the family count
+      // («1 أسرة · أقدمها», «2 أسرتان · أقدمهما»), never the
+      // fixed masculine plural after a feminine count.
+      dataAr: `طابور إسكان: ${familiesCountAr(queue.length)} · ${countedVerbAr(queue.length, 'أقدمها', 'أقدمهما', 'أقدمها')} ${monthsCountAr(oldestWaiting)}، بلا معاد مضمون`,
       // V3.962: one house holds five and families share it —
       // never demand one house per waiting family.
       recommendationAr: 'يُنصح ببناء بيوت تكفي المنتظرين',
