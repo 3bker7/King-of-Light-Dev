@@ -39,12 +39,12 @@ const line = (n: number) => {
   return reasons.find((r: any) => r.id === 'employment')?.reasonAr ?? '';
 };
 
-ok('one adult singular', line(1).includes('0 من 1 بالغ بيشتغلوا.'), line(1));
-ok('two adults dual', line(2).includes('0 من 2 بالغان بيشتغلوا.'), line(2));
-ok('three adults plural', line(3).includes('0 من 3 بالغين بيشتغلوا.'), line(3));
-ok('ten adults plural', line(10).includes('0 من 10 بالغين بيشتغلوا.'), line(10));
+ok('one adult singular', line(1).includes('0 مواطن من 1 بالغ بيشتغلوا.'), line(1));
+ok('two adults dual', line(2).includes('0 مواطن من 2 بالغان بيشتغلوا.'), line(2));
+ok('three adults plural', line(3).includes('0 مواطن من 3 بالغين بيشتغلوا.'), line(3));
+ok('ten adults plural', line(10).includes('0 مواطن من 10 بالغين بيشتغلوا.'), line(10));
 ok('eleven adults accusative',
-  line(11).includes('0 من 11 بالغًا بيشتغلوا.'), line(11));
+  line(11).includes('0 مواطن من 11 بالغًا بيشتغلوا.'), line(11));
 for (const n of [1, 2, 3, 11]) {
   ok(`line under 12 words n=${n}`, words(line(n)) < 12, line(n));
 }

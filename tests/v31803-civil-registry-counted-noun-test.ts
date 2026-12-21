@@ -3,7 +3,7 @@
 // «2 بلا سكن», origin counts and the stored/living warning all
 // bare, while sibling lines name citizensCountAr. Display only.
 import { readFileSync } from 'node:fs';
-import { citizensCountAr, workersCountAr } from '../src/game/countNounAr';
+import { citizensCountAr, workersCountAr, workingVerbAr } from '../src/game/countNounAr';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { civilRegistryView } from '../src/game/hudDetails';
 import { GAME_VERSION } from '../src/game/updateGuard';
@@ -30,7 +30,7 @@ let state = createFreshGameState(
   1_700_000_000_000, 1_700_000_000_000, undefined, true, undefined, true);
 const view = civilRegistryView(state);
 const text = view.linesAr.join('\n');
-ok('working count named', text.includes(`العمل: ${workersCountAr(view.workers)} بيشتغلوا`), text);
+ok('working count named', text.includes(`العمل: ${workersCountAr(view.workers)} ${workingVerbAr(view.workers)}`), text);
 ok('pensioners count named', text.includes(`(${citizensCountAr(view.pensioners)})`), text);
 ok('origin born-here named',
   text.includes(`${citizensCountAr(view.originBornHere)} من مواليد مملكتنا`), text);

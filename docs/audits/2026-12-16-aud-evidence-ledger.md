@@ -10097,3 +10097,23 @@ advisor-daily green (13/13 files). One-minute simulation
 sound (92,489 ticks, gold 1574, pop 16). Build green boot
 stamp V3.1815; manifest 427 files digest e1c65cfa, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1816 employment verb agreement: satisfaction and civil
+registry employment faces kept a bare employed count and a
+fixed plural verb («1 من 3 بالغين بيشتغلوا», «2 عاملان
+بيشتغلوا», «2 مواطنان شغلهم واقف… مش بيشتغلوا ولا
+بيقبضوا»), and the stopped sentence merged with the
+pensioners sentence past 12 words. Now via citizensCountAr
+and new workingVerbAr/paidVerbAr/theirWorkAr («1 مواطن من
+3 بالغين بيشتغل», «2 عاملان بيشتغلان», «2 مواطنان شغلهما
+واقف صيانة، مش بيشتغلان ولا بيقبضان») with a line break
+after the stopped sentence; stale v31799/v3258/v3678/v3237/
+v31803/v3313 pins updated to the agreeing verbs. Guard
+v31816 fail-before (15 defect fails + version/list) then
+118/118 green incl. 60 ticks; v31816, v31815, v31799,
+v3258, v3237, v31803, v3313, honest-text, advisor-daily
+green (17/18 files; v3678 sole failure is its pre-existing
+parseFloat version pin, identical on V3.1815 base).
+One-minute simulation sound (96,081 ticks, gold 1569,
+pop 16). Build green boot stamp V3.1816; manifest 427
+files digest 11627c92, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

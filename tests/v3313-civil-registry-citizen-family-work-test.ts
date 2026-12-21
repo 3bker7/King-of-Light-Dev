@@ -13,7 +13,7 @@ import {
   populationDashboard,
 } from '../src/game/hudDetails';
 import { computeEmploymentCounts } from '../src/game/workerCounts';
-import { familiesCountAr, livingCitizensCountAr, workersCountAr } from '../src/game/countNounAr';
+import { familiesCountAr, livingCitizensCountAr, workersCountAr, workingVerbAr } from '../src/game/countNounAr';
 import { MAX_ETERNAL_RECORD_ENTRIES } from '../src/game/mortality';
 
 let pass = 0, fail = 0;
@@ -37,7 +37,7 @@ const employment = computeEmploymentCounts(
 );
 ok(view.workers === employment.registered
   && view.unemployed === employment.unemployed
-  && text.includes(`${workersCountAr(view.workers)} بيشتغلوا فعلًا في أماكن عمل حقيقية`)
+  && text.includes(`${workersCountAr(view.workers)} ${workingVerbAr(view.workers)} فعلًا في أماكن عمل حقيقية`)
   && text.includes('عاطل من سن الشغل (١٨ لـ٦٤ سنة)'),
   'work is a real seat, unemployment is working-age only');
 ok(text.includes('الأطفال وكبار السن')

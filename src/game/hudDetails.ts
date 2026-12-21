@@ -21,7 +21,7 @@ import {
   recordsCountAr,
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
   pointsCountAr, pointsObjectCountAr, unemployedCountAr, visaArrivalsCountAr,
-  workersCountAr,
+  paidVerbAr, theirWorkAr, workersCountAr, workingVerbAr,
 } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
@@ -468,7 +468,7 @@ export function satisfactionReasons(
       id: 'employment',
       labelAr: 'الشغل',
       score,
-      reasonAr: `${employed} من ${adultsCountAr(employment.workingAge)} بيشتغلوا.`,
+      reasonAr: `${citizensCountAr(employed)} من ${adultsCountAr(employment.workingAge)} ${workingVerbAr(employed)}.`,
       adviceAr: stoppedWorkplace
         ? 'فيه مكان عمل واقف صيانة — ادفعها عشان يشتغلوا.'
         : 'افتح مشاريع ومحلات، ووافق على استثمار المواطنين من المستشار.',
@@ -1352,7 +1352,7 @@ export function civilRegistryView(
   const linesAr = [
     `السجل فيه ${livingCitizensCountAr(living)}،\nوكل واحد له اسم وعمر وعيلة وسكن وحالة عمل\nفي بطاقته. عدد السكان اللي فوق هو نفس عدد\nالأحياء دول، مش رقم لوحده.`,
     `العيلة: ${familiesCountAr(households)}، ${marriedCountAr(married)} من شريك حي،\nو${childrenCountAr(children)} تحت ١٨ سنة.\nبطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد\nبروابط حقيقية، والوالد أو الابن المتوفى بيظهر من سجل\nالمتوفين.`,
-    `العمل: ${workersCountAr(workingCount)} بيشتغلوا فعلًا في أماكن عمل حقيقية،\nو${unemployedCountAr(employment.unemployed)} من سن الشغل (١٨ لـ٦٤ سنة) مش\nبيشتغلوا.${stoppedCount > 0 ? `\nو${citizensCountAr(stoppedCount)} شغلهم واقف صيانة، مش بيشتغلوا ولا بيقبضوا.` : ''} الأطفال وكبار السن (${citizensCountAr(pensioners)}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
+    `العمل: ${workersCountAr(workingCount)} ${workingVerbAr(workingCount)} فعلًا في أماكن عمل حقيقية،\nو${unemployedCountAr(employment.unemployed)} من سن الشغل (١٨ لـ٦٤ سنة) مش\n${workingVerbAr(employment.unemployed)}.${stoppedCount > 0 ? `\nو${citizensCountAr(stoppedCount)} ${theirWorkAr(stoppedCount)} واقف صيانة، مش ${workingVerbAr(stoppedCount)} ولا ${paidVerbAr(stoppedCount)}.\n` : ' '}الأطفال وكبار السن (${citizensCountAr(pensioners)}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
     homeless > 0
       ? `السكن: ${citizensCountAr(homeless)} بلا سكن مسجل،\nودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.`
       : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',

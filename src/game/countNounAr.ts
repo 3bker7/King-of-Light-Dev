@@ -285,6 +285,20 @@ export const newcomersCountAr = (n: number): string =>
 export const waitingVerbAr = (n: number): string =>
   countedVerbAr(n, 'ينتظر', 'ينتظران', 'ينتظرون');
 
+/** Working verb agreeing with its count (V3.1816):
+ *  بيشتغل/بيشتغلان/بيشتغلوا. */
+export const workingVerbAr = (n: number): string =>
+  countedVerbAr(n, 'بيشتغل', 'بيشتغلان', 'بيشتغلوا');
+
+/** Paid verb agreeing with its count (V3.1816):
+ *  بيقبض/بيقبضان/بيقبضوا. */
+export const paidVerbAr = (n: number): string =>
+  countedVerbAr(n, 'بيقبض', 'بيقبضان', 'بيقبضوا');
+
+/** «شغله/شغلهما/شغلهم» agreeing with its count (V3.1816). */
+export const theirWorkAr = (n: number): string =>
+  countedVerbAr(n, 'شغله', 'شغلهما', 'شغلهم');
+
 /** «3 قادمين ينتظرون» — waiting newcomers, noun and verb agreeing. */
 export const newcomersWaitingCountAr = (n: number): string =>
   `${newcomersCountAr(n)} ${waitingVerbAr(n)}`;
