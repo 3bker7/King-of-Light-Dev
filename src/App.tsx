@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -5711,6 +5711,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onListResource={(r, q, p, e) => void handleListMarketResource(r, q, p, e)}
           onCancelListing={(id) => void handleCancelMarketListing(id)}
           onBuyListing={(id, q) => void handleBuyMarketListing(id, q)}
+          onSelectListing={(id) => {
+            // V3.2089: «اضغط عرضًا وشوف تفاصيله» finishes
+            // only on selecting a really listed offer while
+            // the market is open — tabs/buy presses never do.
+            if (marketOverlayOpen &&
+                tutorialMarketListingCounts(id,
+                  marketListings.map((l) => l.id)))
+              setOpenedFlags((prev) =>
+                prev.includes('market-used')
+                  ? prev : [...prev, 'market-used']);
+          }}
           onCollectClaims={() => void handleCollectMarketClaims()}
           onClose={() => setMarketOverlayOpen(false)}
           openTabRequest={marketTabRequest}

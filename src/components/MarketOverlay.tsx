@@ -64,6 +64,9 @@ interface MarketOverlayProps {
   ) => void;
   onCancelListing: (listingId: string) => void;
   onBuyListing: (listingId: string, qty: number) => void;
+  /** V3.2089: real offer selection (tutorial practice);
+   *  selecting shows details, spends no trade. */
+  onSelectListing?: (listingId: string) => void;
   onCollectClaims: () => void;
   onClose: () => void;
   /** V3.886: search press asks for a market tab by its face
@@ -90,11 +93,15 @@ export function MarketOverlay({
   onListResource,
   onCancelListing,
   onBuyListing,
+  onSelectListing,
   onCollectClaims,
   onClose,
   openTabRequest,
 }: MarketOverlayProps) {
   const [tab, setTab] = useState<MarketOverlayTab>('market');
+  // V3.2089: chosen offer stays highlighted with its details.
+  const [selectedListingId, setSelectedListingId] =
+    useState<string | null>(null);
   // V3.886: a search result for a market tab opens the panel on
   // that tab, not wherever the player last left it.
   useEffect(() => {
@@ -372,9 +379,18 @@ export function MarketOverlay({
                     return (
                       <div
                         key={listing.id}
-                        className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2"
+                        className={`p-2.5 rounded-xl bg-[#FDF8EC] border space-y-2 ${selectedListingId === listing.id ? 'border-[#14524A] ring-2 ring-[#14524A]/40' : 'border-[#E3D3AC]'}`}
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          aria-label={`اضغط عرض ${STRINGS.resources[listing.resource]} من ${listing.sellerNameAr}`}
+                          aria-pressed={selectedListingId === listing.id}
+                          onClick={() => {
+                            setSelectedListingId(listing.id);
+                            onSelectListing?.(listing.id);
+                          }}
+                          className="flex w-full min-h-11 items-center justify-between gap-2 text-start"
+                        >
                           <div className="flex items-center gap-2 min-w-0">
                             <div className="w-8 h-8 rounded-lg bg-[#14524A]/10 text-[#14524A] flex items-center justify-center shrink-0">
                               <ResourceIcon
@@ -425,7 +441,14 @@ export function MarketOverlay({
                               </div>
                             )}
                           </div>
-                        </div>
+                        </button>
+
+                        {selectedListingId === listing.id && (
+                          <div className="rounded-lg bg-[#E6F2EF] border border-[#8CC3B8] px-2.5 py-2 text-xs font-bold text-[#14524A] tabular-nums-latin space-y-0.5">
+                            <p>تفاصيل العرض: الكل {unitsCountAr(listing.qty)} بـ{formatSilverAr(listing.qty * listing.unitPriceSilver)}</p>
+                            <p>ينتهي بعد {realDaysCountAr(Math.max(0, listing.expiresDay - worldDay))}</p>
+                          </div>
+                        )}
 
                         {isOnline && !isMine && (
                           <div className="flex items-center gap-1.5">

@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2088', GAME_VERSION === 'V3.2088', GAME_VERSION);
+ok('version is V3.2089', GAME_VERSION === 'V3.2089', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32087-tutorial-settings-used-toggle-only-test.ts'"));
@@ -66,7 +66,7 @@ ok('no baseline never counts',
 // Other -used steps keep generic in-place micro-use.
 ok('other used steps keep generic press',
   counts('bourse-used', 'قمح قمح') === false &&
-  counts('market-used', 'عرض قمح') === true);
+  counts('bank-used', 'تبويب الرواتب') === true);
 ok('build/visit/search still press-proof',
   counts('build-used', 'بطاقة بناء بئر ماء') === false &&
   counts('visit-used', 'عودة لمملكتي') === false &&

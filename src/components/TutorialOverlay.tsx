@@ -154,7 +154,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // V3.2087: no press finishes settings-used either — only
   // a real changed setting value in App does. V3.2088: no
   // press finishes bourse-used either — only selecting a
-  // real traded resource card in App does.
+  // real traded resource card in App does. V3.2089: no
+  // press finishes market-used either — only selecting a
+  // really listed offer in App does.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

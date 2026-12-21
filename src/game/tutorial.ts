@@ -82,7 +82,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
     textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'البورصة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-used', useLabelAr: 'اختر موردًا وشوف سعره', useTargetAr: 'اختر مورد', practiceHintAr: 'افتح البورصة واختر موردًا.' },
   { id: 'market-players', chapter: 3, titleAr: 'سوق اللاعبين',
-    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'السوق العالمي', rewardGold: 4, trigger: 'market', practiceFlag: 'market-used', useLabelAr: 'اضغط عرضًا وشوف تفاصيله', practiceHintAr: 'افتح السوق واضغط عرضًا.' },
+    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'السوق العالمي', rewardGold: 4, trigger: 'market', practiceFlag: 'market-used', useLabelAr: 'اضغط عرضًا وشوف تفاصيله', useTargetAr: 'اضغط عرض', practiceHintAr: 'افتح السوق واضغط عرضًا.' },
   { id: 'visit-kingdoms', chapter: 3, titleAr: 'زيارة الممالك',
     textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'زيارة مملكة', rewardGold: 4, trigger: 'visit', practiceFlag: 'visit-used', useLabelAr: 'حرّك الكاميرا داخل الزيارة', practiceHintAr: 'زور مملكة وحرّك الكاميرا فيها.' },
   { id: 'settings-restart', chapter: 3, titleAr: 'الإعدادات والتعليم',
@@ -186,7 +186,13 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  finishes bourse-used either — buy/sell batches or max
  *  no longer finish it with no resource chosen; only
  *  selecting a real traded resource card does
- *  (tutorialBourseResourceCounts, latched in App). Other
+ *  (tutorialBourseResourceCounts, latched in App). V3.2089:
+ *  «سوق اللاعبين» orders «اضغط عرضًا وشوف تفاصيله», so no
+ *  press finishes market-used either — tabs, refresh, filter
+ *  or instant-buy buttons no longer finish it with no offer
+ *  pressed; only selecting a really listed offer and seeing
+ *  its details does (tutorialMarketListingCounts, latched
+ *  in App). Other
  *  -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -194,7 +200,7 @@ export function tutorialUsePressCounts(flag: string,
   if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return false;
   if (flag === 'build-used' || flag === 'visit-used' ||
       flag === 'search-used' || flag === 'settings-used' ||
-      flag === 'bourse-used')
+      flag === 'bourse-used' || flag === 'market-used')
     return false;
   return true;
 }
@@ -230,6 +236,16 @@ export function tutorialBourseResourceCounts(
   resource: string | null | undefined): boolean {
   return !!resource &&
     (TRADED_RESOURCES as string[]).includes(resource);
+}
+
+/** V3.2089: market-used finishes only on selecting an
+ *  offer that really exists in the market list — unknown,
+ *  empty or stale ids never do, and selecting spends no
+ *  trade. */
+export function tutorialMarketListingCounts(
+  listingId: string | null | undefined,
+  listingIds: readonly string[] | null | undefined): boolean {
+  return !!listingId && !!listingIds && listingIds.includes(listingId);
 }
 
 /** V3.1460: a practice step whose every practice building is
