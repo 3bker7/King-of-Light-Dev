@@ -908,7 +908,9 @@ export function CitizenCard({
                   {classCard && (
                     <button
                       type="button"
-                      aria-label="ما هذا؟"
+                      aria-label="ما طبقته الاقتصادية؟"
+                      aria-expanded={classHelpOpen}
+                      aria-controls="citizen-class-help"
                       onClick={() => setClassHelpOpen((v) => !v)}
                       className="min-h-11 min-w-11 rounded-full border border-[#8A6414] text-[#8A6414] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                     >
@@ -925,7 +927,7 @@ export function CitizenCard({
                 ))}
               </div>
               {classHelpOpen && classCard && (
-                <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">
+                <div id="citizen-class-help" className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">
                   <div className="font-extrabold text-[#8A6414]">{classCard.titleAr}</div>
                   <div>{classCard.benefitAr}</div>
                   <div>{classCard.helpAr}</div>
