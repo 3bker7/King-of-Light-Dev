@@ -1619,6 +1619,8 @@ export function Inspector({
             {onToggleBulkBuyMode && (
               <button
                 type="button"
+                aria-label="تبديل الشراء المتعدد"
+                aria-pressed={bulkBuyMode}
                 onClick={() => onToggleBulkBuyMode(cube.id)}
                 className={`min-h-11 w-full py-1.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors border ${
                   bulkBuyMode
@@ -1626,7 +1628,7 @@ export function Inspector({
                     : 'bg-[#F4E7C8] hover:bg-[#EAD8AE] border-[#DFC996] text-[#2B2118]'
                 }`}
               >
-                <span>{bulkBuyMode ? 'إلغاء الشراء المتعدد' : 'شراء متعدد'}</span>
+                <span>{bulkBuyMode ? '✓ ' : ''}{bulkBuyMode ? 'إلغاء الشراء المتعدد' : 'شراء متعدد'}</span>
               </button>
             )}
             <p className="text-xs text-[#6F5C43] leading-relaxed">
