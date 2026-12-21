@@ -1101,6 +1101,7 @@ export const CURATED = [
   'tests/v31958-province-waiting-families-counted-noun-test.ts',
   'tests/v31959-bank-loan-term-button-months-counted-noun-test.ts',
   'tests/v31960-lore-shops-counted-noun-test.ts',
+  'tests/v31961-class-inflation-index-points-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

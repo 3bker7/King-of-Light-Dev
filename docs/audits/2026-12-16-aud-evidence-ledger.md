@@ -12629,3 +12629,34 @@ V3.1960; manifest 427 files
 digest 33cf682f, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1961 Class-inflation index
+points counted noun: the
+detector printed both index
+numbers bare («تضخم طبقي: أكل
+125، حاجات تتباع 100»), while
+its sibling inflation and
+deflation lines name the
+counted noun through
+pointsCountAr. Both indexes
+now name it («125 نقطة»,
+«103 نقاط»). Display only;
+detector bands, divergence
+threshold and no
+frozen-economy number
+changed. Guard v31961 failed
+before (6 defect fails +
+version + list) then green
+12/12 incl. 60 ticks; v31960,
+honest-text (36/36),
+advisor-daily (83/83) green;
+food-channel and causes-ui
+fails identical on the
+V3.1960 base. One-minute
+simulation sound (96,547
+ticks, gold 1282, pop 13).
+Build green boot stamp
+V3.1961; manifest 427 files
+digest 80cca459, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
