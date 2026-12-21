@@ -10394,3 +10394,15 @@ sound (89,359 ticks, gold 1578, pop 16). Build green
 boot stamp V3.1840; manifest 427 files digest 862696c2,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1841 login-hour played minutes: login/hour view
+printed played minutes as a bare ratio («لعبت 2/60
+دقيقة») while the sibling remaining line names the
+counted noun; now via existing minutesCountAr
+(«لعبت 2 دقيقتان من 60 دقيقة»). Guard v31841
+fail-before (14 defect fails + version/list) then
+green incl. 60 ticks; v31840, honest-text,
+advisor-daily green (12/12 files). One-minute
+simulation sound (98,234 ticks, gold 1569, pop 16).
+Build green boot stamp V3.1841; manifest 427 files
+digest 6ce5f593, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

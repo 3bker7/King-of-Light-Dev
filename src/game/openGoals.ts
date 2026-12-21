@@ -722,7 +722,7 @@ export function loginDayHourView(
     'مش تأكيد رسمي لحضورك.',
     'مش بمجرد تسجيل حسابك.',
     '«العب ساعة اليوم» اختياري تمامًا.',
-    `لعبت ${playedMin}/${minutesCountAr(hourDef.target)}.`,
+    `لعبت ${minutesCountAr(playedMin)} من ${minutesCountAr(hourDef.target)}.`,
     remainingMin > 0 ? `باقي ${minutesCountAr(remainingMin)}.` : 'الساعة اكتملت.',
     `جائزة الساعة = ${rewardAr(hourDef)}.`,
     'الدخول وحده ما يجيبش العملة.',
