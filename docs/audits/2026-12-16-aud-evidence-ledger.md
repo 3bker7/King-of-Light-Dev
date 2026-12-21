@@ -12373,3 +12373,32 @@ manifest 427 files digest
 04459b54, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1952 police guards/records
+counted noun: the police tab
+header printed both counters
+bare («حرس القصر: 2 · القيود:
+3»), while sibling counters in
+the same overlay name their
+counted noun through the
+countedNounAr family and
+recordsCountAr was already
+imported there. Both counters
+now name guards/records («2
+حارسان», «3 قيود», «11
+حارسًا»). Display only; no
+guard, record, or frozen-
+economy number changed.
+Guard v31952 failed before
+(guardsCountAr absent, bare
+counters in source) then green
+incl. 60 ticks; v31951,
+honest-text, advisor-daily
+green (12/12 files).
+One-minute simulation sound
+(94,732 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1952;
+manifest 427 files digest
+c066e9be, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

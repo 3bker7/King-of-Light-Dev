@@ -1683,3 +1683,11 @@ export const OWNER_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 مالكان حقيقيان» / «3 ملاك حقيقيون» — real-owner count (V3.1951). */
 export const ownersCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, OWNER_COUNT_FORMS_AR)}`;
+
+export const GUARD_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'حارس', two: 'حارسان', few: 'حراس', many: 'حارسًا',
+};
+
+/** «2 حارسان» / «3 حراس» — palace-guard count (V3.1952). */
+export const guardsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, GUARD_COUNT_FORMS_AR)}`;

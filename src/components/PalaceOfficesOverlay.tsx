@@ -1,6 +1,7 @@
 import {
   adsCountAr, citizensCountAr, contractsCountAr,
-  deceasedCountAr, gravesCountAr, gravesObjectCountAr, monthsCountAr,
+  deceasedCountAr, gravesCountAr, gravesObjectCountAr, guardsCountAr,
+  monthsCountAr,
   plotsCountAr,
   othersCountAr, recordsCountAr, requestsCountAr, seekersCountAr,
   singlesCountAr,
@@ -1172,7 +1173,7 @@ export function PalaceOfficesOverlay({
                   السجل المدني المختوم (آخر 20 قيداً)
                 </span>
                 <span className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-                  حرس القصر: {countWorkingPalaceGuards(state.cubes, citizens, totalMonths)} · القيود: {policeRecords.length}
+                  حرس القصر: {guardsCountAr(countWorkingPalaceGuards(state.cubes, citizens, totalMonths))} · القيود: {recordsCountAr(policeRecords.length)}
                 </span>
               </div>
               {latestPoliceRecords.length === 0 ? (
