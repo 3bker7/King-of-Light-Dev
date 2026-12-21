@@ -1064,6 +1064,7 @@ export const CURATED = [
   'tests/v31921-settled-contracts-counted-test.ts',
   'tests/v31922-embassy-privilege-bare-count-test.ts',
   'tests/v31923-satisfaction-scale-face-test.ts',
+  'tests/v31924-bank-trade-quantity-units-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

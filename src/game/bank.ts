@@ -20,6 +20,7 @@ import {
   missedInstallmentsCountAr,
   monthsCountAr,
   pledgedLandsCountAr,
+  unitsObjectCountAr,
 } from './countNounAr';
 import type {
   BankLoan,
@@ -793,7 +794,10 @@ export function processBankMonth(
         to: 'palace',
         amountSilver: cost,
         kind: 'trade',
-        labelAr: `شراء بنك الشعب ${buyUnits} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`,
+        // V3.1924: trade quantity names «وحدة» (oblique dual
+        // after the verbal noun) like sibling quantity faces;
+        // it printed bare («شراء بنك الشعب 2 السمك»).
+        labelAr: `شراء بنك الشعب ${unitsObjectCountAr(buyUnits)} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`,
         exact: true,
       });
       if (tx.ok) {
@@ -808,7 +812,7 @@ export function processBankMonth(
           },
         };
         dailyBought[res] = (dailyBought[res] ?? 0) + buyUnits;
-        trades.push(`اشترى ${buyUnits} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`);
+        trades.push(`اشترى ${unitsObjectCountAr(buyUnits)} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`);
       }
     } else if (price >= sellThreshold && currentPortfolio >= BANK_TRADE_UNITS) {
       const unitSell = Math.max(0.5, Math.floor(price * 0.7 * 2) / 2); // silver
@@ -830,7 +834,7 @@ export function processBankMonth(
             to: 'bank',
             amountSilver: proceeds,
             kind: 'trade',
-            labelAr: `بيع بنك الشعب ${unitsToSell} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`,
+            labelAr: `بيع بنك الشعب ${unitsObjectCountAr(unitsToSell)} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`,
             exact: true,
           });
           settledOk = tx.ok;
@@ -850,7 +854,7 @@ export function processBankMonth(
             },
           };
           dailySold[res] = (dailySold[res] ?? 0) + unitsToSell;
-          trades.push(`باع ${unitsToSell} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`);
+          trades.push(`باع ${unitsObjectCountAr(unitsToSell)} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`);
         }
       }
     }

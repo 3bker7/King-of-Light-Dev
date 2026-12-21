@@ -11615,3 +11615,26 @@ boot stamp V3.1923; manifest 427 files
 digest ff1e1462, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1924 bank trade quantity units:
+People's Bank buy/sell ledger labels
+and last-trade lines printed the
+quantity bare before the resource
+(«اشترى 2 السمك»). Now via
+unitsObjectCountAr («اشترى 2 وحدتين
+السمك», «3 وحدات», «11 وحدة») in
+bank.ts. Display only; no trade
+size, threshold, price or
+frozen-economy number changed.
+Guard v31924 fail-before (9 defect
+fails + version/list) then green
+incl. 60 ticks, behavioural via
+processBankMonth partial buy/sell;
+v31923, v31072, honest-text,
+advisor-daily green (5/5 files).
+One-minute simulation sound (98,327
+ticks, gold 1570, pop 16). Build green
+boot stamp V3.1924; manifest 427 files
+digest f457f09f, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
