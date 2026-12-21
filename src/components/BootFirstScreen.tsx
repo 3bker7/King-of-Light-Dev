@@ -29,6 +29,7 @@ export function BootFirstScreen({
           'linear-gradient(180deg, #08231F 0%, #0E3A34 34%, #7A4E1D 72%, #C9962E 100%)',
       }}
       role="dialog"
+      aria-modal="true"
       aria-label="شاشة دخول نور الشعب"
     >
       <div className="mt-6 text-center">
