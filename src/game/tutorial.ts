@@ -1172,7 +1172,13 @@ export function tutorialIdleHint(step: TutorialStep,
   // hint just restates its opening level, calmly.
   if (beat?.id === 'locked')
     return { level: 1, textAr: `${beat.labelAr} — كمّل أهدافك.` };
-  const what = beat?.labelAr ?? step.textAr;
+  // V3.2104 owner defect: no current beat (beatless
+  // welcome, or every beat done before the step
+  // showed) fell back to step.textAr, so 40s ordered
+  // pressing the explanation text itself («اضغط
+  // دلوقتي: دي خزنتك…»). The real finish then is the
+  // فهمت button — name it, never the text.
+  const what = beat?.labelAr ?? 'زر فهمت تحت';
   // V3.2078: place/use beats glow nothing (targetAr ''), so
   // «بص على المكان المضيء» pointed at a glow that does not
   // exist; name the real action instead. Placement is not a
