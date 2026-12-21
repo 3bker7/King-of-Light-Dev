@@ -12076,3 +12076,32 @@ manifest 427 files digest
 69d31202, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1941 insolvency cause days:
+the market-story solvency
+causes printed consecutive-day
+counters bare («متتالية: 2»,
+«متتالية: 3»), while the
+sibling cash-cover cause names
+its days. Both counters now
+name their days via
+daysCountAr («2 يومان»,
+«3 أيام»). Display only; no
+solvency threshold, counter,
+or frozen-economy number changed.
+Guard v31941 5 defect fails
+before (behavioral illiquid/
+insolvent causes plus source
+scans, version/list) then
+green incl. 60 ticks; v31940,
+v31788, honest-text,
+advisor-daily, market-bites-
+insolvency, v31646 green
+(15/15 files).
+One-minute simulation sound
+(93,923 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1941;
+manifest 427 files digest
+5050268b, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

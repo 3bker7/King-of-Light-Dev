@@ -41,7 +41,7 @@ import { addCitizenMemory } from './personality';
 import { wholesalePrice } from './pricing';
 import { addToPrivateBooks } from './privateBooks';
 import { makeSlotKey } from './production';
-import { daysOrFractionCountAr } from './countNounAr';
+import { daysCountAr, daysOrFractionCountAr } from './countNounAr';
 import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import type {
@@ -345,7 +345,9 @@ export function runDailySolvencyPass(
         ownerId,
         causes: [
           ...baseCauses,
-          `أيام قصور متتالية: ${record.shortDays}`,
+          // V3.1941: the consecutive-day counter names its days,
+          // like the cash-cover cause above («2 يومان»).
+          `أيام قصور متتالية: ${daysCountAr(record.shortDays)}`,
         ],
         textAr: STRINGS.marketStory.illiquid(owner.name),
       });
@@ -363,7 +365,8 @@ export function runDailySolvencyPass(
         ownerId,
         causes: [
           ...baseCauses,
-          `أيام صافٍ سالب متتالية: ${record.negEquityDays}`,
+          // V3.1941: same counted-days face («3 أيام»).
+          `أيام صافٍ سالب متتالية: ${daysCountAr(record.negEquityDays)}`,
         ],
         textAr: STRINGS.marketStory.insolvent(owner.name),
       });
