@@ -19,7 +19,8 @@ import { getEffectiveBuyPrice } from './economy';
 import { STRINGS } from './strings';
 import { formatSilverAr } from './silver';
 import {
-  alliesCountAr, requestsCountAr, typesCountAr, unitsCountAr,
+  alliesCountAr, requestsCountAr, typesCountAr, typesObjectCountAr,
+  unitsCountAr,
 } from './countNounAr';
 import type {
   Citizen,
@@ -233,7 +234,7 @@ export function materialRequirementsView(input: {
         'المحسوب مخزن المملكة المركزي.',
         `سعة المركزي ${unitsCountAr(STORAGE_BASE_PER_GOOD)} لكل خامة.`,
         'المخزن المبني ما بيرفعهاش.',
-        `المغطى ${typesCountAr(entries.length - missingEntries.length)} من ${typesCountAr(entries.length)}.`,
+        `المغطى ${typesCountAr(entries.length - missingEntries.length)} من ${typesObjectCountAr(entries.length)}.`,
         `الناقص ${typesCountAr(missingEntries.length)} · ${unitsCountAr(missingUnits)}.`,
         'الناقص بأربع طرق من المستوى 2.',
         'بناء المنتج، شراء فوري من البورصة.',

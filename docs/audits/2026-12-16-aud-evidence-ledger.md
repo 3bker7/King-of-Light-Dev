@@ -10824,3 +10824,15 @@ advisor-daily green. One-minute simulation sound (95,182 ticks,
 gold 1574, pop 16). Build green boot stamp V3.1877; manifest
 427 files digest 8f19d252, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1878 types oblique denominator: material-card covered-types
+denominator after «من» printed the nominative dual («المغطى
+2 نوعان من 2 نوعان») while sibling counted faces use the
+oblique dual after a preposition; now via new
+typesObjectCountAr («من 2 نوعين», «3 أنواع», «11 نوعًا»).
+Guard v31878 fail-before (5 defect fails + version/list) then
+green 11/11 incl. 60 ticks; v31877, v31862 (pins updated),
+honest-text (36/36), advisor-daily (83/83) green. One-minute
+simulation sound (108,428 ticks, gold 1961, pop 16). Build
+green boot stamp V3.1878; manifest 427 files digest 5aa59fba,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

@@ -131,6 +131,15 @@ export const TYPE_COUNT_FORMS_AR: CountNounFormsAr = {
 export const typesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, TYPE_COUNT_FORMS_AR)}`;
 
+export const TYPE_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'نوع', two: 'نوعين', few: 'أنواع', many: 'نوعًا',
+};
+
+/** «من 2 نوعين» / «11 نوعًا» — type count after a preposition
+ *  (oblique dual). */
+export const typesObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, TYPE_OBJECT_COUNT_FORMS_AR)}`;
+
 export const CONTRACT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'عقد', two: 'عقدان', few: 'عقود', many: 'عقدًا',
 };

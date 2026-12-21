@@ -1,6 +1,6 @@
 // V3.1862 — material-card covered-types count printed bare in
 // both level branches («المغطى 2 · الناقص 0 نوع...» level 2,
-// «المغطى 2 من 2 نوعان» level 1) while the missing/total
+// «المغطى 2 من 2 نوعين» level 1) while the missing/total
 // siblings name the type noun. Display only.
 import { readFileSync } from 'node:fs';
 import { materialRequirementsView } from '../src/game/materialRequirements';
@@ -47,13 +47,13 @@ ok('level2 covered dual named',
   both2.linesAr.some((l) => l.startsWith('المغطى 2 نوعان ·')),
   both2.linesAr.join(' | '));
 ok('level1 covered zero named',
-  none1.linesAr.some((l) => l === 'المغطى 0 نوع من 2 نوعان.'),
+  none1.linesAr.some((l) => l === 'المغطى 0 نوع من 2 نوعين.'),
   none1.linesAr.join(' | '));
 ok('level1 covered one named',
-  one1.linesAr.some((l) => l === 'المغطى 1 نوع من 2 نوعان.'),
+  one1.linesAr.some((l) => l === 'المغطى 1 نوع من 2 نوعين.'),
   one1.linesAr.join(' | '));
 ok('level1 covered dual named',
-  both1.linesAr.some((l) => l === 'المغطى 2 نوعان من 2 نوعان.'),
+  both1.linesAr.some((l) => l === 'المغطى 2 نوعان من 2 نوعين.'),
   both1.linesAr.join(' | '));
 ok('no bare covered count either branch',
   ![none2, one2, both2, none1, one1, both1].some((v) =>
