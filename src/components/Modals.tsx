@@ -152,7 +152,12 @@ interface Level2ModalProps {
 export function Level2CelebrationModal({ onClose }: Level2ModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55">
-      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll game-panel p-5 space-y-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={STRINGS.modals.level2Title}
+        className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll game-panel p-5 space-y-4"
+      >
         <div className="text-center space-y-2">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow">
             <Crown className="w-6 h-6" />
