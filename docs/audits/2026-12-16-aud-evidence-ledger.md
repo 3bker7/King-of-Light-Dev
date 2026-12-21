@@ -11495,3 +11495,28 @@ pop 17). Build green boot stamp V3.1918;
 manifest 427 files digest fdff4b6a,
 candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1919 embassy request bare counts:
+embassy request line printed bare counts
+(«وارد مستني موافقتك 2 ، ومقاعدك
+المستعملة 2 من 4 (فاضي 2 )») and price
+floor without gold («بين 100 و100000
+ذهب»), incl. two price-refusal twins,
+while sibling embassy faces name the
+counted noun. Now via
+requestsCountAr/seatsCountAr/
+seatsObjectCountAr and gold on both
+bounds. Display only; no embassy cap,
+price or frozen-economy number changed.
+Guard v31919 fail-before (15 defect
+fails + version/list) then green incl.
+60 ticks, behavioural via
+embassyRequestFeePrivilegeView;
+v31918, v31787, honest-text,
+advisor-daily green; v3340 fail
+identical on V3.1918 base. One-minute
+simulation sound (98,904 ticks, gold
+1569, pop 16). Build green boot stamp
+V3.1919; manifest 427 files digest
+cca2b298, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

@@ -1,5 +1,5 @@
 import { borderDistance, isValidCampCube } from '../game/arrivalCamp';
-import { embassiesCountAr, monthsCountAr } from '../game/countNounAr';
+import { embassiesCountAr, monthsCountAr, requestsCountAr, seatsCountAr, seatsObjectCountAr } from '../game/countNounAr';
 import { findPalaceCube } from '../game/production';
 import { PROVINCE_COLORS } from '../game/provinces';
 import type { Cube, EmbassyPlotMarker } from '../game/types';
@@ -438,7 +438,7 @@ export function embassyRequestFeePrivilegeView(input: {
       !plotIds.has(a.id)
   ).length;
   const linesAr = [
-    `الطلب: وارد مستني موافقتك ${incomingPending} ،\nومرسل منك مستني المضيف ${outgoingPending} ،\nومقاعدك المستعملة ${slotsUsed} من ${MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} (فاضي ${slotsFree} ).\nإرسال الطلب مش بيخصم حاجة؛\nمقابل التخصيص والاستضافة المعروض بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب،\nوالقبول يشترط أرضًا فارغة مناسبة عند المضيف وملكيتها تفضل\nله، والرفض يمنع إعادة الطلب لنفس المملكة لحد ما\nيعدي شهر عالمي كامل.`,
+    `الطلب: وارد مستني موافقتك ${requestsCountAr(incomingPending)}،\nومرسل منك مستني المضيف ${requestsCountAr(outgoingPending)}،\nومقاعدك المستعملة ${seatsCountAr(slotsUsed)} من ${seatsObjectCountAr(MAX_EMBASSY_AGREEMENTS_PER_KINGDOM)} (فاضي ${seatsCountAr(slotsFree)}).\nإرسال الطلب مش بيخصم حاجة؛\nمقابل التخصيص والاستضافة المعروض بين ${EMBASSY_MIN_PRICE} ذهب و${EMBASSY_MAX_PRICE} ذهب،\nوالقبول يشترط أرضًا فارغة مناسبة عند المضيف وملكيتها تفضل\nله، والرفض يمنع إعادة الطلب لنفس المملكة لحد ما\nيعدي شهر عالمي كامل.`,
     currentFeeGold !== null
       ? `الرسم: الضيف بس يدفع ${currentFeeGold} ذهب شهريًا لقصر الشعب\nمش للمضيف (أساس ${EMBASSY_BASE_MONTHLY_FEE} بيتحرك مع غلاء العالم).\nرسم سفاراتك كضيف ${monthlyFeeAsGuestGold} ذهب في الشهر،\nوبيتخصم آخر شهرك بس — مفيش زر دفع\nفوري. تأخير شهرين يوقف الامتياز و3 شهور يحلّ السفارة،\nوالرسم المدفوع مش بيترجع.`
       : 'الرسم: لسه مش معروف لإن رقم غلاء العالم ما\nوصلش؛ مش هيتخصم رسم ولا يتحسب تأخير لحد ما\nيوصل، واللعبة مش هتخمنه. لما يتعرف،\nالضيف بس يدفعه لقصر الشعب آخر شهره،\nومفيش زر دفع فوري.',
@@ -507,7 +507,7 @@ export function embassyProposeGate(input: {
   ) {
     return {
       ok: false,
-      reasonAr: `المقابل لازم يكون بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب`,
+      reasonAr: `المقابل لازم يكون بين ${EMBASSY_MIN_PRICE} ذهب و${EMBASSY_MAX_PRICE} ذهب`,
     };
   }
   const pair = input.agreements.find(
@@ -944,7 +944,7 @@ export async function proposeEmbassy(params: {
   ) {
     return {
       ok: false,
-      errorAr: `مقابل تخصيص واستضافة السفارة يجب أن يكون بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب`,
+      errorAr: `مقابل السفارة لازم يكون بين ${EMBASSY_MIN_PRICE} ذهب و${EMBASSY_MAX_PRICE} ذهب`,
     };
   }
 
