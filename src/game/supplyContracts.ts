@@ -261,7 +261,7 @@ export function deliverSupplyContract(state: GameState, contractId: string): Con
   const deliveredQuantity = contract.deliveredQuantity + moved;
   return {
     ok: true,
-    toastAr: `نُفّذ التسليم ${moved}/${contract.quantity}\n${supplyResourceNameAr(contract.resource)} — الدفع يحرر الضمان\nمرة واحدة`,
+    toastAr: `نُفّذ التسليم ${unitsCountAr(moved)} من ${unitsCountAr(contract.quantity)}\n${supplyResourceNameAr(contract.resource)} — الدفع يحرر الضمان\nمرة واحدة`,
     state: {
       ...state, warehouse, chains: { ...state.chains, stores },
       supplyContracts: replace(state, {

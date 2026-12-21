@@ -10492,3 +10492,13 @@ fail identical to V3.1848 base. One-minute simulation sound
 (94,911 ticks, gold 1573, pop 16). Build green boot stamp
 V3.1849; manifest 427 files digest 0b2b2a31, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1850 supply delivery units count: delivery toast printed
+moved/quantity as a bare ratio («نُفّذ التسليم 2/11»); now
+both sides name units via unitsCountAr («نُفّذ التسليم
+2 وحدتان من 11 وحدة»). Guard v31850 fail-before (5 defect
+fails + version/list) then green incl. 60 ticks; v31849,
+honest-text, advisor-daily, v31556 green (13/13 files).
+One-minute simulation sound (99,709 ticks, gold 1566, pop
+16). Build green boot stamp V3.1850; manifest 427 files
+digest 675dae5a, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
