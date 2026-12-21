@@ -4,7 +4,8 @@
 // بيوت» and two read the same plural, while sibling pronoun
 // lines agree with their count (forThemAr V3.1968, theyHaveAr
 // V3.1993). The pronoun/verb now agree: «وده محتاج بيت» at
-// one, «وهما محتاجان بيوت» at two, plural kept at three/eleven.
+// one, gender-neutral «والسكن غير متوفر لهما» at two
+// (V3.2017), plural kept at three/eleven.
 // Display only; no housing rule or frozen-economy number moves.
 import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
@@ -67,7 +68,7 @@ const viewFor = (n: number) => {
 
 const cases: Array<[number, string]> = [
   [1, 'وده محتاج بيت؛ الباقي مسجل لهم سكن في بطاقتهم.'],
-  [2, 'وهما محتاجان بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.'],
+  [2, 'والسكن غير متوفر لهما؛ الباقي مسجل لهم سكن في بطاقتهم.'],
   [3, 'ودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.'],
   [11, 'ودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.'],
 ];

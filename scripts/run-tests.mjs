@@ -1157,6 +1157,7 @@ export const CURATED = [
   'tests/v32014-hotel-tenants-header-agreement-test.ts',
   'tests/v32015-clinic-patients-header-agreement-test.ts',
   'tests/v32016-world-map-distance-steps-test.ts',
+  'tests/v32017-homeless-dual-neutral-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
