@@ -10215,3 +10215,13 @@ sound (96,578 ticks, gold 1569, pop 16). Build green
 boot stamp V3.1825; manifest 427 files digest a386782e,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1826 market remaining stock units: listing remainder
+printed bare («ويتبقى في مخزنك 2») beside unitsCountAr
+for the reserved quantity; now via existing unitsCountAr
+(«2 وحدتان», «11 وحدة»). Guard v31826 fail-before
+(2 defect fails + version/list) then green incl. 60
+ticks; v31826, v31825, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound (96,750
+ticks, gold 1570, pop 16). Build green boot stamp
+V3.1826; manifest 427 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
