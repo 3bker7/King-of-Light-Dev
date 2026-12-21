@@ -14622,3 +14622,71 @@ candidate rules
 excluded. No
 Firebase/public.
 AUD 0/24.
+V3.2015
+clinic
+patients
+header
+noun:
+Inspector
+clinic
+header
+printed
+fixed
+plural
+«المرضى
+دلوقتي» at
+sick count
+one/two/eleven;
+header
+noun now
+agrees via
+countedVerbAr
+(«المريض
+دلوقتي»,
+«المريضان
+دلوقتي»),
+plural kept
+at zero
+and
+three.
+Display only;
+no clinic
+rule or
+frozen-economy
+number changed.
+Guard v32015
+failed before
+(2 defect fails
+plus
+version/list)
+then
+green
+incl.
+60 ticks;
+v31846 and
+v3233 pins
+updated (v3233
+10 fails
+identical
+on V3.2014
+base),
+v32014,
+honest-text,
+advisor-daily
+green.
+One-minute
+simulation
+sound (84,906
+ticks, gold
+1700, pop 16).
+Build green
+boot stamp
+V3.2015;
+manifest 427
+files digest
+f991fd21,
+candidate rules
+8d6a81fc
+excluded. No
+Firebase/public.
+AUD 0/24.

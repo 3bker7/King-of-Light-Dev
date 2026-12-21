@@ -3,7 +3,7 @@
 // دلوقتي: 2»); name units/patients via existing helpers, each fact
 // on its own line under 12 words. Display only.
 import { readFileSync } from 'node:fs';
-import { patientsCountAr, unitsCountAr } from '../src/game/countNounAr';
+import { countedVerbAr, patientsCountAr, unitsCountAr } from '../src/game/countNounAr';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { GAME_VERSION } from '../src/game/updateGuard';
 
@@ -31,13 +31,13 @@ for (const [stock, cap, want] of medCases) {
   ok(`medicine ${stock}/${cap} under 12 words`, words(got) < 12, got);
 }
 const sickCases: Array<[number, string]> = [
-  [1, 'المرضى دلوقتي: 1 مريض'],
-  [2, 'المرضى دلوقتي: 2 مريضان'],
+  [1, 'المريض دلوقتي: 1 مريض'],
+  [2, 'المريضان دلوقتي: 2 مريضان'],
   [3, 'المرضى دلوقتي: 3 مرضى'],
-  [11, 'المرضى دلوقتي: 11 مريضًا'],
+  [11, 'المريض دلوقتي: 11 مريضًا'],
 ];
 for (const [n, want] of sickCases) {
-  const got = `المرضى دلوقتي: ${patientsCountAr(n)}`;
+  const got = `${countedVerbAr(n, 'المريض', 'المريضان', 'المرضى')} دلوقتي: ${patientsCountAr(n)}`;
   ok(`sick ${n}`, got === want, got);
   ok(`sick ${n} under 12 words`, words(got) < 12, got);
 }
@@ -46,7 +46,7 @@ const src = readFileSync('src/components/Inspector.tsx', 'utf8');
 ok('medicine names units both sides',
   src.includes('الدواء الموجود: {unitsCountAr(clinicView.stock)} من {unitsCountAr(clinicView.capacity)}'));
 ok('sick names patients',
-  src.includes('المرضى دلوقتي: {patientsCountAr(clinicView.kingdomSick)}'));
+  src.includes("countedVerbAr(clinicView.kingdomSick, 'المريض', 'المريضان', 'المرضى')} دلوقتي: {patientsCountAr(clinicView.kingdomSick)}"));
 ok('no bare medicine ratio', !src.includes('{clinicView.stock}/{clinicView.capacity}'));
 ok('no bare sick count', !src.includes('المرضى دلوقتي: {clinicView.kingdomSick}'));
 

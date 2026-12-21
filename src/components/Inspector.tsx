@@ -1227,7 +1227,8 @@ function SlotCard({
               الدواء الموجود: {unitsCountAr(clinicView.stock)} من {unitsCountAr(clinicView.capacity)}
             </span>
             <span className="block">الطبيب: {clinicView.staffed ? 'يعمل' : 'غائب'}</span>
-            <span className="block">المرضى دلوقتي: {patientsCountAr(clinicView.kingdomSick)}</span>
+            {/* V3.2015: header noun agrees with the sick count. */}
+            <span className="block">{countedVerbAr(clinicView.kingdomSick, 'المريض', 'المريضان', 'المرضى')} دلوقتي: {patientsCountAr(clinicView.kingdomSick)}</span>
           </div>
           {/* V3.1002: medicine stock declares beside it clinic
               stock, not a shelf good, and no named pharmacy. */}
