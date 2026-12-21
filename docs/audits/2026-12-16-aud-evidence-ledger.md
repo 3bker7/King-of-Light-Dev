@@ -10379,3 +10379,18 @@ v31838, honest-text, advisor-daily, v31374 green
 ticks, gold 1569, pop 16). Build green boot stamp
 V3.1839; manifest 427 files digest 1a3c10ee, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1840 open-goals bare counts: open-goal and monthly-
+rewards lines printed weekly/monthly collect, employment,
+trade and play-time progress as bare ratios («اجمع 2000
+(2/2000)», «شغّل 20 (2/20)», «250 لاعب (2/250)»); now
+via existing minutes/resources/citizens/players/
+monthlyPrizesCountAr («جمعت 2 موردان», «شغال 2 مواطنان»,
+«2 لاعبان من 250 لاعبًا»). Guard v31840 fail-before
+(28 defect fails + version/list; monthly twin 13 more)
+then 59/59 green incl. 60 ticks; v31839, v31833,
+honest-text, advisor-daily green; v3167 crash and v3611
+3 fails identical to V3.1839 base. One-minute simulation
+sound (89,359 ticks, gold 1578, pop 16). Build green
+boot stamp V3.1840; manifest 427 files digest 862696c2,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

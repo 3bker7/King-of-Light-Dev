@@ -539,7 +539,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     'أي مورد ومبنى ولاعب ينفع.',
     'ساعة اللعب اختيارية دائمًا.',
     'يومي: دخول المملكة.',
-    'لعب 10/30 دقيقة اختياري.',
+    `لعب ${minutesCountAr(10)} من ${minutesCountAr(30)} اختياري.`,
     'دخول وساعة: عملة عند الاستلام.',
     `أفعال إدارة: ${actionsCountAr(s.dailyActions)} · أنواع: ${typesCountAr(s.dailyKinds.length)} من ${typesCountAr(5)}.`,
     `اجمع موارد: ${resourcesCountAr(Math.floor(s.collectedDay))} من ${resourcesCountAr(50)}.`,
@@ -548,16 +548,16 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     'استثمر 100 ذهب · شغّل مواطن.',
     'عقد أو مساعدة.',
     'الجوائز فضة وأجزاء عملة ملكية.',
-    `أسبوعي: اجمع 2000 (${Math.floor(s.collectedWeek)}/2000).`,
+    `أسبوعي: اجمع ${resourcesCountAr(2000)}: جمعت ${resourcesCountAr(Math.floor(s.collectedWeek))}.`,
     'الجائزة: عملتان و1 ذهب/مواطن.',
-    `شهري: اجمع 35000 (${Math.floor(s.collectedMonth)}/35000).`,
+    `شهري: اجمع ${resourcesCountAr(35000)}: جمعت ${resourcesCountAr(Math.floor(s.collectedMonth))}.`,
     `وادخل ${daysCountAr(22)}: دخلت ${daysCountAr(s.loginDaysMonth.length)}.`,
     'الجائزة: 5 عملات و45 ذهبًا/مواطن.',
-    `أو 50000 ودخول ${daysCountAr(18)}: دخلت ${daysCountAr(s.loginDaysMonth.length)}.`,
+    `أو ${resourcesCountAr(50000)} ودخول ${daysCountAr(18)}: دخلت ${daysCountAr(s.loginDaysMonth.length)}.`,
     `الجائزة: 5 عملات و45 ذهبًا/مواطن و${diamondsCountAr(2)}.`,
-    `شغّل ${s.employmentTarget} (${employed}/${s.employmentTarget}).`,
+    `شغّل ${citizensCountAr(s.employmentTarget)}: شغال ${citizensCountAr(employed)}.`,
     'الجائزة: عملتان و1 ذهب/مواطن.',
-    `تاجر مع 250 لاعب (${s.tradePlayersMonth.length}/250).`,
+    `تجارة شهرية: ${playersCountAr(s.tradePlayersMonth.length)} من ${playersCountAr(250)}.`,
     `جائزة التجارة: ${diamondsCountAr(3)}.`,
     'تفاصيل الدعوة موجودة في الإعدادات.',
     'الإكمال لوحده مش بيصرف.',
@@ -617,13 +617,13 @@ export function monthlyRewardsView(
   const claimedMonthly = monthlyIds.filter(
     (id) => s.claimed.includes(id)).length;
   const linesAr = [
-    `شهر ${M}: جمعت ${collectedMonth}/35000.`,
+    `شهر ${M}: جمعت ${resourcesCountAr(collectedMonth)} من ${resourcesCountAr(35000)}.`,
     `دخلت ${daysCountAr(loginDays)} من ${daysCountAr(22)}.`,
     'الجائزة: 5 عملات و45 ذهبًا/مواطن.',
-    `أو 50000 ودخول ${daysCountAr(18)}.`,
+    `أو ${resourcesCountAr(50000)} ودخول ${daysCountAr(18)}.`,
     `الجائزة: 5 عملات و45 ذهبًا/مواطن و${diamondsCountAr(2)}.`,
     'الهدفان منفصلان، كلٌّ لوحده.',
-    'هدف 50000 بالتحدي، لكنه شهري.',
+    `هدف ${resourcesCountAr(50000)} بالتحدي، لكنه شهري.`,
     'وبيتصفّر مع الشهر الجديد.',
     'الجمع من مخزن المملكة فعلًا.',
     'أي مورد ينفع للجمع.',
@@ -633,12 +633,12 @@ export function monthlyRewardsView(
     'مش ساعات لعب متراكمة.',
     'تسجيل أيام الدخول على جهازك بس.',
     'مش تأكيد رسمي لحضورك.',
-    `التوظيف: شغال ${emp} من ${citizensCountAr(employmentTarget)}.`,
+    `التوظيف: شغال ${citizensCountAr(emp)} من ${citizensCountAr(employmentTarget)}.`,
     'في أماكن عمل حقيقية.',
     'الجائزة: عملتان و1 ذهب/مواطن.',
     'الهدف يتحدد أول الشهر.',
     '20 على الأقل، أو +ربع الشغالين.',
-    `تجارة 250 لاعب (${tradePlayers}/250).`,
+    `تجارة شهرية: ${playersCountAr(tradePlayers)} من ${playersCountAr(250)}.`,
     'بالتحدي، وهي شهرية برضه.',
     'حسابات بائعين مختلفة بسوق اللاعبين.',
     'لازم إيصال شراء فعلي.',
@@ -669,7 +669,7 @@ export function monthlyRewardsView(
     linesAr.push('اضغط «استلم الجائزة» قبل نهاية الشهر.');
   }
   if (claimedMonthly > 0) {
-    linesAr.push(`استلمت ${claimedMonthly} من جوائز الشهر.`);
+    linesAr.push(`استلمت ${monthlyPrizesCountAr(claimedMonthly)} من جوائز الشهر.`);
     linesAr.push('المسجلة في حفظك مش هتتكرر بالشهر.');
   }
   return {
