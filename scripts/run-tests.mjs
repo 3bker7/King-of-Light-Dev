@@ -1142,6 +1142,7 @@ export const CURATED = [
   'tests/v31999-business-unemployment-waiting-verb-gender-test.ts',
   'tests/v32000-business-unemployment-female-waiters-gender-test.ts',
   'tests/v32001-marriage-blocked-other-pronoun-test.ts',
+  'tests/v32002-registry-homeless-pronoun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

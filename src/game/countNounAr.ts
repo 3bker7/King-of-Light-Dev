@@ -804,6 +804,13 @@ export const clothesThemAr = (n: number): string =>
 export const preventingThemAr = (n: number): string =>
   n === 1 ? 'مانعه' : n === 2 ? 'مانعهما' : 'مانعهم';
 
+/** «ودول محتاجين بيوت» agreeing with its count (V3.2002):
+ *  «1 مواطن وده محتاج بيت», «2 مواطنان وهما محتاجان بيوت»,
+ *  «3 مواطنين ودول محتاجين بيوت», eleven plural too. */
+export const theyNeedHomesAr = (n: number): string =>
+  n === 1 ? 'وده محتاج بيت'
+    : n === 2 ? 'وهما محتاجان بيوت' : 'ودول محتاجين بيوت';
+
 /** «قيودهم» pronoun agreeing with its count (V3.2001):
  *  «1 مواطن قيوده», «2 مواطنان قيودهما», «3 مواطنين قيودهم»,
  *  eleven/a hundred plural too. */

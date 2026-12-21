@@ -14060,3 +14060,42 @@ files digest be092d2d,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.2002 civil-registry
+housing pronoun: the
+line printed fixed
+plural «ودول محتاجين
+بيوت» for every
+homeless count («1
+مواطن بلا سكن مسجل،
+ودول محتاجين بيوت»).
+Now agrees via
+theyNeedHomesAr («وده
+محتاج بيت», «وهما
+محتاجان بيوت», plural
+kept at 3/11).
+Display only; no
+housing rule or
+frozen-economy number
+changed. Guard v32002
+failed before (3 defect
+fails plus version/list;
+proven behaviorally via
+civilRegistryView) then
+green 17/17 incl.
+60 ticks; v32001,
+v31732, v31803, v3313,
+v31102, honest-text,
+advisor-daily green;
+v3709 version-pin fail
+identical on V3.2001
+base. One-minute
+simulation sound
+(96,469 ticks, gold
+1684, pop 16). Build
+green boot stamp
+V3.2002; manifest 427
+files digest 2b8f2d97,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

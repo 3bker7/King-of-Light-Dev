@@ -23,7 +23,7 @@ import {
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
   pointsCountAr, pointsObjectCountAr, seatsCountAr, servicesCountAr, servicesObjectCountAr, unemployedCountAr,
   villagesCountAr, visaArrivalsCountAr,
-  paidVerbAr, theirWorkAr, workersCountAr, workersObjectCountAr, workingVerbAr,
+  paidVerbAr, theirWorkAr, theyNeedHomesAr, workersCountAr, workersObjectCountAr, workingVerbAr,
 } from './countNounAr';
 import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
@@ -1356,7 +1356,7 @@ export function civilRegistryView(
     `العيلة: ${familiesCountAr(households)}، ${marriedCountAr(married)} من شريك حي،\nو${childrenCountAr(children)} تحت ١٨ سنة.\nبطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد\nبروابط حقيقية، والوالد أو الابن المتوفى بيظهر من سجل\nالمتوفين.`,
     `العمل: ${workersCountAr(workingCount)} ${workingVerbAr(workingCount)} فعلًا في أماكن عمل حقيقية،\nو${unemployedCountAr(employment.unemployed)} من سن الشغل (١٨ لـ٦٤ سنة) مش\n${workingVerbAr(employment.unemployed)}.${stoppedCount > 0 ? `\nو${citizensCountAr(stoppedCount)} ${theirWorkAr(stoppedCount)} واقف صيانة، مش ${workingVerbAr(stoppedCount)} ولا ${paidVerbAr(stoppedCount)}.\n` : ' '}الأطفال وكبار السن (${citizensCountAr(pensioners)}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
     homeless > 0
-      ? `السكن: ${citizensCountAr(homeless)} بلا سكن مسجل،\nودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.`
+      ? `السكن: ${citizensCountAr(homeless)} بلا سكن مسجل،\n${theyNeedHomesAr(homeless)}؛ الباقي مسجل لهم سكن في بطاقتهم.`
       : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',
     `الأصل والجنسية: ${citizensCountAr(originCounts.bornHere)} من مواليد مملكتنا،\nو${visaArrivalsCountAr(originCounts.documented)} بتأشيرة من دولة أم مسجلة باسمها وملكها\nومكانها في بطاقته، و${citizensCountAr(originCounts.empire)} من الإمبراطورية (أصلهم الأول مش\nمسجل عندنا، فمش بننسب لهم دولة من عندنا).\nالتلاتة مجموعهم ${citizensCountAr(originCounts.total)} وهو عدد الأحياء نفسه.`,
     `المتوفون مش في قائمة الأحياء:\nلهم سجل منفصل فيه ${retainedRecordsCountAr(deceasedRetained)} دلوقتي،\nوبيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس،\nفالأقدم من كده بيتمسح ومش بيتحسب في الرقم.`,
