@@ -101,10 +101,10 @@ const dual = citizenInvestmentFinancingProjectContractView(
   makeState(2, 2, 1, 11, 1, 2, 1));
 const dualLines = dual.linesAr.join('\n');
 ok('pending 2 dual, waiting 2 dual',
-  dualLines.includes('طلبات معلقة 2 طلبان، مستنية بناء 2 مشروعان'),
+  dualLines.includes('طلبان معلقان 2 طلبان، مستنيان بناء 2 مشروعان'),
   dualLines);
 ok('built 1 singular, active 2 dual',
-  dualLines.includes('مشاريع مبنية 1 مشروع، عقود قائمة 2 عقدان'),
+  dualLines.includes('مشروع مبني 1 مشروع، عقدان قائمان 2 عقدان'),
   dualLines);
 ok('deferred 2 dual, settled 1, written-off 11 accusative',
   dualLines.includes('تأجيلات 2 شهران، خلصت 1 عقد، مشطوبة 11 عقدًا'),

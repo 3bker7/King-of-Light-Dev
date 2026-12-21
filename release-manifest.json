@@ -1,6 +1,6 @@
 {
- "version": "V3.2030",
- "digest": "b38123bf2cc2f6263f251555255ea4f9fc3f36d0b70e177c805d435fee15b311",
+ "version": "V3.2031",
+ "digest": "b6c73b22ee2ba3cd84159cc52197ba0bf009a6018cae500c11fe2e3c805b3126",
  "files": [
   {
    "path": "index.html",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "da19e2dfea73671c9ee89a4e5631ad7d7d5f8790df05b54e224fe2a3d52c3a9a"
+   "sha256": "dc04934ff11f510d415b14c9219370874d027071399ddc4bd9a2dade75699062"
   },
   {
    "path": "src/game/citizenLook.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "de703e8243849f3809ee407858b9133203f88b2074df7feaa68f8e920610951e"
+   "sha256": "9244259ce639438edf4c0d7f11dc561f4304db7132cfb21d216ce60a0c434386"
   },
   {
    "path": "src/game/visas.ts",

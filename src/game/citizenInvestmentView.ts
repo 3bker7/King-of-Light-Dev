@@ -38,6 +38,7 @@ import { formatGoldAmountAr, formatSilverAr, roundToCopperStep } from './silver'
 import { STRINGS } from './strings';
 import {
   contractsCountAr,
+  countedVerbAr,
   contractsObjectCountAr,
   landsCountAr,
   landsObjectCountAr,
@@ -488,8 +489,8 @@ export function citizenInvestmentFinancingProjectContractView(
   const linesAr = [
     // V3.1664: summary counts name their unit, like the gold
     // lines below name «ذهب».
-    `طلبات معلقة ${requestsCountAr(requests.length)}، مستنية بناء ${projectsCountAr(waitingBuildProjects)}`,
-    `مشاريع مبنية ${projectsCountAr(builtPrivateProjects)}، عقود قائمة ${contractsCountAr(active.length)}`,
+    `${countedVerbAr(requests.length, 'طلب معلق', 'طلبان معلقان', 'طلبات معلقة')} ${requestsCountAr(requests.length)}، ${countedVerbAr(waitingBuildProjects, 'مستني', 'مستنيان', 'مستنية')} بناء ${projectsCountAr(waitingBuildProjects)}`,
+    `${countedVerbAr(builtPrivateProjects, 'مشروع مبني', 'مشروعان مبنيان', 'مشاريع مبنية')} ${projectsCountAr(builtPrivateProjects)}، ${countedVerbAr(active.length, 'عقد قائم', 'عقدان قائمان', 'عقود قائمة')} ${contractsCountAr(active.length)}`,
     `أراضٍ خاصة ${landsCountAr(privatePlots)} من سقف ${landsObjectCountAr(privatePlotCap)}`,
     'المؤسس يدفع 65٪ على الأقل بعد احتياطيه',
     'التمويل يغطي عجز الأرض والمشروع بس',
