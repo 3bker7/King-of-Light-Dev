@@ -13,7 +13,7 @@
 // arrears change in exact silver.
 import { ABSENCE_MAX_SECONDS } from './absenceClock';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
-import { formatDurationArabic } from './strings';
+import { formatDurationArabic, formatDurationObjectArabic } from './strings';
 import {
   citizensCountAr, countedNounAr, timesCountAr,
   DAY_COUNT_FORMS_AR, POINT_COUNT_FORMS_AR,
@@ -52,7 +52,7 @@ export function awaySummaryView(report: AwayReportData): {
   const settledSeconds = Math.max(0, Math.floor(report.elapsedSeconds));
   const subtitleAr =
     settledSeconds > 0
-      ? `غبت ${formatDurationArabic(settledSeconds)}`
+      ? `غبت ${formatDurationObjectArabic(settledSeconds)}`
       : 'مفيش غياب محسوب المرة دي';
   const linesAr: string[] = [];
   const absence = report.absence;

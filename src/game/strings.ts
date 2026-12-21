@@ -1,7 +1,8 @@
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import {
   citizensCountAr, daysCountAr, daysOrFractionCountAr, hoursCountAr,
-  marriagesDoneCountAr, minutesCountAr, newbornsCountAr,
+  hoursObjectCountAr, marriagesDoneCountAr, minutesCountAr,
+  minutesObjectCountAr, newbornsCountAr,
   secondsRemainingCountAr, sinceDaysCountAr, soulsCountAr,
   stepsCountAr, unitsObjectCountAr, workersCountAr,
 } from './countNounAr';
@@ -884,4 +885,20 @@ export function formatDurationArabic(totalSeconds: number): string {
     return hoursCountAr(hours);
   }
   return minutesCountAr(Math.max(1, minutes));
+}
+
+/** V3.1848: duration as a verb object («غبت 2 دقيقتين» /
+ *  «غبت 2 ساعتين») — oblique dual, unlike the nominative
+ *  formatDurationArabic used after a noun. */
+export function formatDurationObjectArabic(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(clamped / 3600);
+  const minutes = Math.floor((clamped % 3600) / 60);
+  if (hours > 0 && minutes > 0) {
+    return `${hoursObjectCountAr(hours)} و ${minutesObjectCountAr(minutes)}`;
+  }
+  if (hours > 0) {
+    return hoursObjectCountAr(hours);
+  }
+  return minutesObjectCountAr(Math.max(1, minutes));
 }

@@ -10470,3 +10470,14 @@ One-minute simulation sound (106,193 ticks, gold 1561, pop
 16). Build green boot stamp V3.1847; manifest 427 files
 digest 62dd2d0b, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1848 away subtitle duration object: subtitle printed the
+absence duration with a nominative dual after the verb («غبت
+2 دقيقتان», seen live); now via new formatDurationObjectArabic
+and hoursObjectCountAr («غبت 2 دقيقتين», «غبت 2 ساعتين»).
+Guard v31848 fail-before (6 defect fails + version/list) then
+green incl. 60 ticks; v31847, honest-text, advisor-daily,
+v31743, v31691 green; v31212 crash identical to V3.1847 base.
+One-minute simulation sound (92,578 ticks, gold 1573, pop
+16). Build green boot stamp V3.1848; manifest 427 files
+digest 26f03025, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

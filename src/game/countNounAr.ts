@@ -1009,6 +1009,15 @@ export const HOUR_COUNT_FORMS_AR: CountNounFormsAr = {
 export const hoursCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, HOUR_COUNT_FORMS_AR)}`;
 
+export const HOUR_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ساعة', two: 'ساعتين', few: 'ساعات', many: 'ساعة',
+};
+
+/** «غبت 2 ساعتين» — hour count as verb object
+ *  (oblique dual, V3.1848). */
+export const hoursObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, HOUR_OBJECT_COUNT_FORMS_AR)}`;
+
 export const MINUTE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'دقيقة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة',
 };
