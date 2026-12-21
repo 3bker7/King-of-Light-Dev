@@ -532,7 +532,7 @@ export function CitizenCard({
               <span>رضاه الشخصي</span>
             </span>
             <span className="text-sm font-extrabold text-[#2B2118] tabular-nums-latin">
-              {satisfactionView.personalScore} / 100
+              {satisfactionView.personalScore} من 100
             </span>
           </div>
           <div data-ui="need-tiles" className="grid grid-cols-2 gap-1.5">
@@ -545,7 +545,7 @@ export function CitizenCard({
               <div key={label} className="rounded-xl bg-white/60 border border-[#E3D3AC] px-2 py-1.5">
                 <div className="flex items-center justify-between gap-1">
                   <span className="inline-flex items-center gap-1 text-xs font-black text-[#4F3F2B]"><Icon className="w-3.5 h-3.5 text-[#14524A]" />{label}</span>
-                  <span className="text-xs font-black tabular-nums-latin text-[#2B2118]">{value}</span>
+                  <span className="text-xs font-black tabular-nums-latin text-[#2B2118]">{value} من 100</span>
                 </div>
                 <div className="mt-1 h-2 rounded-full bg-[#E5D5B2] overflow-hidden">
                   <div data-need-bar className={`h-full rounded-full ${bar}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
@@ -619,19 +619,19 @@ export function CitizenCard({
           <div className="space-y-0.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">رضا المملكة (مقياس مزاج طاقم القصر)</span>
-              <span className="tabular-nums-latin">{staffView.kingdomSatisfaction} / 100</span>
+              <span className="tabular-nums-latin">{staffView.kingdomSatisfaction} من 100</span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">الماء (على مستوى المملكة)</span>
-              <span className="tabular-nums-latin">{staffView.waterScore}</span>
+              <span className="tabular-nums-latin">{staffView.waterScore} من 100</span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">سكنه هو</span>
-              <span className="tabular-nums-latin">{staffView.housingScore}</span>
+              <span className="tabular-nums-latin">{staffView.housingScore} من 100</span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43]">ترفيهه وراحته</span>
-              <span className="tabular-nums-latin">{staffView.entertainmentScore}</span>
+              <span className="tabular-nums-latin">{staffView.entertainmentScore} من 100</span>
             </div>
             <div className="pt-1 border-t border-[#EFE3C5] text-[#6F5C43]">
               من طاقم القصر — لا سجل احتياجات شخصيًا<br />

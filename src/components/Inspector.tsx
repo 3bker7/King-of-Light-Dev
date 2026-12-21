@@ -1846,7 +1846,7 @@ export function Inspector({
                 {STRINGS.reputationLabel}
               </span>
               <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                {Math.round(state.reputation)} / 100
+                {Math.round(state.reputation)} من 100
               </span>
             </div>
             <div className="flex items-center justify-between">
@@ -2818,7 +2818,7 @@ export function Inspector({
                 <span>{STRINGS.reputationLabel}</span>
               </div>
               <span className="text-xs font-extrabold tabular-nums-latin text-[#2B2118]">
-                {Math.round(state.reputation)} / 100
+                {Math.round(state.reputation)} من 100
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-[#E5D5B2] overflow-hidden">

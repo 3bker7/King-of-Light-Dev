@@ -10203,7 +10203,7 @@ then green incl. 60 ticks; v31824, v31823, v31283 (pin
 updated), honest-text, advisor-daily green (13/13 files).
 One-minute simulation sound (96,956 ticks, gold 1570,
 pop 16). Build green boot stamp V3.1824; manifest 427
-files, candidate rules 8d6a81fc excluded. No
+files digest 1c545c8e, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
 V3.1825 market tab offers count: market/my-listings tab
 counts printed bare («السوق (2)», «عروضي (2/20)»); now
@@ -10544,7 +10544,7 @@ citizens/gold/units or the of-100 scale («وصلت 2 مواطنان،
 v3381 (pin updated), honest-text, advisor-daily green (5/5
 files). One-minute simulation sound (107,718 ticks, gold
 1962, pop 16). Build green boot stamp V3.1854; manifest 427
-files, candidate rules 8d6a81fc excluded. No Firebase/public.
+files digest 1c545c8e, candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
 V3.1855 XP points count: level-details XP lines and the
 Objectives XP bar printed points bare («خبرتك 2 من 100.»,
@@ -11100,3 +11100,17 @@ green. One-minute simulation sound (92,542 ticks,
 gold 1573, pop 16). Build green boot stamp V3.1896;
 manifest 427 files digest 6113d3e3, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1897 component hundred scores: citizen personal/staff
+satisfaction and inspector reputation printed a bare
+«/ 100» ratio while sibling faces in the same card name
+the scale («رضاه 72 من 100»); now «من 100» across
+CitizenCard (personal, staff, need tiles, staff water/
+housing/entertainment) and Inspector reputation x2.
+Display only; no reward or frozen-economy number
+changed. Guard v31897 fail-before (8 defect fails +
+version/list) then 12/12 green incl. 60 ticks;
+v31896, v31886, honest-text, advisor-daily green.
+One-minute simulation sound (93,971 ticks, gold 1573,
+pop 16). Build green boot stamp V3.1897; manifest 427
+files digest 1c545c8e, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
