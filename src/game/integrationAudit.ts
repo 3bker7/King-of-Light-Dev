@@ -19,7 +19,7 @@ import { assessHouseholds, DEFECTION_RISK_SCORE } from './defection';
 import { runMizanDetectors } from './mizanDetectors';
 import { workingCitizenIds } from './workerCounts';
 import { computeTaxMoodDelta } from './taxPolicy';
-import { familiesCountAr, familiesObjectCountAr, pointsObjectCountAr, projectsCountAr, requestsCountAr } from './countNounAr';
+import { adultsCountAr, adultsObjectCountAr, citizensCountAr, citizensObjectCountAr, familiesCountAr, familiesObjectCountAr, pointsObjectCountAr, projectsCountAr, requestsCountAr } from './countNounAr';
 import { formatSilverAr } from './silver';
 import type { Citizen, Cube, GameState, TaxPolicy } from './types';
 
@@ -123,12 +123,15 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     defectionRiskHouseholds: risk,
     linesAr: [],
   };
-  const pct = (s: Share) =>
-    s.share === null ? 'غير مقاس (لا مقام)' : `${Math.round(s.share * 100)}٪ (${s.numerator} من ${s.denominator})`;
+  // V3.1955: both share sides name their counted noun (oblique
+  // dual after «من»); an unmeasured share declares itself alone,
+  // no fixed singular dangling after the parenthesis.
+  const pct = (s: Share, numAr: (n: number) => string, denAr: (n: number) => string) =>
+    s.share === null ? 'غير مقاس (لا مقام)' : `${Math.round(s.share * 100)}٪ (${numAr(s.numerator)} من ${denAr(s.denominator)})`;
   m.linesAr = [
-    `الفقر: ${pct(m.poverty)} أسرة`,
-    `الأغنياء: ${pct(m.rich)} مواطن (سقف المالك ٣٠٪)`,
-    `البطالة: ${pct(m.unemployment)} بالغ`,
+    `الفقر: ${pct(m.poverty, familiesCountAr, familiesObjectCountAr)}`,
+    `الأغنياء: ${pct(m.rich, citizensCountAr, citizensObjectCountAr)} (سقف المالك ٣٠٪)`,
+    `البطالة: ${pct(m.unemployment, adultsCountAr, adultsObjectCountAr)}`,
     `مشاريع خاصة قائمة: ${projectsCountAr(m.privateProjects)}\nطلبات استثمار معلقة: ${requestsCountAr(m.pendingInvestmentRequests)}\nتمويل مطلوب ${m.pendingGrantAskGold} ذهب`,
     `متأخرات رواتب مجمعة: ${formatSilverAr(m.arrearsSilver)} · أسر في خطر\nانشقاق: ${familiesCountAr(m.defectionRiskHouseholds)} من ${familiesObjectCountAr(m.households)}`,
   ];

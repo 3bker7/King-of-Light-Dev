@@ -12460,3 +12460,38 @@ V3.1954; manifest 427 files
 digest 2004e307, candidate
 rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+
+V3.1955 Observatory shares
+counted noun: the advisor
+observatory share lines printed
+bare numerator/denominator with
+a fixed singular dangling after
+the parenthesis («الفقر: 100٪
+(3 من 3) أسرة», rich citizens,
+unemployment adults), and an
+unmeasured share read «غير
+مقاس (لا مقام) أسرة». Both
+sides now name families,
+citizens and adults through
+the countedNounAr family, with
+the oblique dual after «من»;
+unmeasured declares itself
+alone. Display only; no share,
+measurement or frozen-economy
+number changed. Guard v31955
+failed before (9 fails incl.
+version) then green incl. 60
+ticks; v31954, honest-text,
+advisor-daily green (12/12
+files), v395, v3833, v31506,
+v31652, v31758 green; v3628
+3 fails identical on V3.1954
+base, not this slice.
+One-minute simulation sound
+(90,913 ticks, gold 1290,
+pop 13). Build green boot
+stamp V3.1955; manifest 427
+files digest 2ed57ac2,
+candidate rules 8d6a81fc
+excluded. No Firebase/public.
+AUD 0/24.

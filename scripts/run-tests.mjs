@@ -1095,6 +1095,7 @@ export const CURATED = [
   'tests/v31952-police-guards-records-counted-noun-test.ts',
   'tests/v31953-inspector-output-units-counted-noun-test.ts',
   'tests/v31954-observatory-counters-counted-noun-test.ts',
+  'tests/v31955-observatory-shares-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
