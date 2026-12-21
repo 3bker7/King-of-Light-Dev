@@ -13225,3 +13225,45 @@ files digest cd9145d3,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1981 advisor step
+cost units: first-step
+cost line printed bare
+material amounts and raw
+English keys («ناقصك 2
+خشب و1 brick و1
+glass» for a house),
+while sibling shortage
+faces name the unit
+(«ينقص 2 وحدتين»,
+V3.1928) and brick/glass
+are «طوب»/«زجاج»
+elsewhere. Now via
+unitsObjectCountAr and
+RES_AR covering every
+materialCosts key, split
+under 12 words a line
+with pre-line rendering
+in overlay and pill.
+Display only; no cost,
+material bill or
+frozen-economy number
+changed. Guard v31981
+failed before (6 defect
++ version + list) then
+green incl. 60 ticks;
+v31980, honest-text,
+advisor-daily green
+(12/12 files);
+v31059/v31263 fails
+identical on V3.1980
+base. One-minute
+simulation sound
+(92,676 ticks, gold
+1573, pop 16). Build
+green boot stamp
+V3.1981; manifest 427
+files digest d9f9f3e0,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

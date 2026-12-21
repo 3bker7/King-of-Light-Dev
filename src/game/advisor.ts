@@ -1195,16 +1195,21 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     buttonAr: 'افتح أهداف اليوم',
     action: { type: 'open_objectives' },
   };
-  const RES_AR: Record<string, string> = { wood: 'خشب', stone: 'حجر', iron: 'حديد', wheat: 'قمح', bread: 'خبز' };
+  // V3.1981: RES_AR covers every materialCosts key
+  // (wood/stone/iron/brick/glass) — brick/glass printed raw
+  // English («1 brick و1 glass»), and the amounts were bare
+  // («ناقصك 2 خشب») while sibling shortage faces name the
+  // unit («ينقص 2 وحدتين», V3.1928).
+  const RES_AR: Record<string, string> = { wood: 'خشب', stone: 'حجر', iron: 'حديد', wheat: 'قمح', bread: 'خبز', brick: 'طوب', glass: 'زجاج' };
   const withCost = (s: FirstStep): FirstStep => {
     if (s.action.type !== 'arm_theme') return s;
     const def = THEMES[s.action.themeId];
     const missing = Object.entries(def.materialCosts ?? {})
       .filter(([res, amt]) => (state.warehouse?.[res as never] ?? 0) < (amt ?? 0))
-      .map(([res, amt]) => `${amt} ${RES_AR[res] ?? res}`);
+      .map(([res, amt]) => `${unitsObjectCountAr(amt ?? 0)} ${RES_AR[res] ?? res}`);
     const goldShort = (state.gold ?? 0) < def.cost;
     s.costAr = missing.length || goldShort
-      ? `التكلفة ${def.cost} ذهب — ناقصك ${[...(goldShort ? ['ذهب'] : []), ...missing].join(' و')}.`
+      ? `التكلفة ${def.cost} ذهب —\nناقصك ${[...(goldShort ? ['ذهب'] : []), ...missing].join(' و')}.`
       : `التكلفة ${def.cost} ذهب — جاهز، اضغط وحطّه.`;
     return s;
   };

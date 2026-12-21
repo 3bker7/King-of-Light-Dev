@@ -757,7 +757,7 @@ export function AdvisorOverlay({
               <div className="space-y-1.5 rounded-lg bg-[#14524A] border border-[#C9962E] p-2.5 text-xs">
                 <div className="font-extrabold text-[#F2CA6B]">{step.titleAr}</div>
                 <div className="text-white font-bold whitespace-pre-line">{step.reasonAr}</div>
-                {step.costAr && <div className="text-[#F2CA6B] font-bold">{step.costAr}</div>}
+                {step.costAr && <div className="text-[#F2CA6B] font-bold whitespace-pre-line">{step.costAr}</div>}
                 <button
                   type="button"
                   onClick={() => onExecuteAction(step.action, { labelAr: step.titleAr, projectedAr: step.reasonAr })}
