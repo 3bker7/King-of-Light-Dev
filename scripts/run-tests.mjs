@@ -1126,6 +1126,7 @@ export const CURATED = [
   'tests/v31983-mizan-basket-band-plain-test.ts',
   'tests/v31984-sea-adjacency-count-test.ts',
   'tests/v31985-liquidation-unsold-units-test.ts',
+  'tests/v31986-mizan-access-gold-amounts-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

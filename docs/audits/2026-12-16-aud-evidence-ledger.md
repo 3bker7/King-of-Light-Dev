@@ -13417,3 +13417,41 @@ files digest 0094aa00,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1986 mizan access
+gold amounts: the
+unreachable-access
+detector printed
+recorded/available
+gold bare («مسجل
+2000، متاح 600.5»)
+with no currency,
+while its arrears
+line names silver.
+Now formatGoldAmountAr
+names both («مسجل
+2000 ذهب، متاح 600
+ذهب و50 فضة»).
+Display only; no
+detector threshold or
+frozen-economy number
+changed. Guard v31986
+failed before (5
+defect fails
+behaviorally via
+runMizanDetectors,
+plus version/list)
+then green incl. 60
+ticks; v31985, v3830,
+honest-text, advisor-
+daily green (13/13
+files). One-minute
+simulation sound
+(88,280 ticks, gold
+1581, pop 16). Build
+green boot stamp
+V3.1986; manifest 427
+files digest 36bdbfe8,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

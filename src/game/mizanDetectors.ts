@@ -33,7 +33,7 @@ import type {
   MizanMonthSnapshot,
   ThemeId,
 } from './types';
-import { formatSilverAr } from './silver';
+import { formatGoldAmountAr, formatSilverAr } from './silver';
 import {
   monthsOrFractionCountAr,
   pointsCountAr,
@@ -169,7 +169,7 @@ export function runMizanDetectors(
           'تعذّر وصول لشهرين متتاليين:',
           ...stuckBoth.map(
             (e) =>
-              `${ENTITY_AR[e.id] ?? 'حساب غير معروف'}: مسجل ${e.recorded}، متاح ${e.available} (فجوة ${Math.round(gapPct(e))}٪).`
+              `${ENTITY_AR[e.id] ?? 'حساب غير معروف'}: مسجل ${formatGoldAmountAr(e.recorded)}، متاح ${formatGoldAmountAr(e.available)} (فجوة ${Math.round(gapPct(e))}٪).`
           ),
           `متأخرات أجور مجمعة ${formatSilverAr(last.arrearsSilver)} قائمة.`,
           'مال موجود وشغل متجمد.',
