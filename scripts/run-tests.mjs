@@ -1271,6 +1271,7 @@ export const CURATED = [
   'tests/v32128-kingdom-borders-toggle-accessible-test.ts',
   'tests/v32129-citizen-follow-toggle-accessible-test.ts',
   'tests/v32130-advisor-help-toggle-accessible-test.ts',
+  'tests/v32131-tutorial-strong-pulse-reduced-motion-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -589,7 +589,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
         @keyframes tutorial-arrow-bounce { 0%,100%{transform:translate(-50%,0)} 50%{transform:translate(-50%,-6px)} }
         .tutorial-arrow { animation: tutorial-arrow-bounce .8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .tutorial-pulse, .tutorial-bob, .tutorial-arrow,
+          .tutorial-pulse, .tutorial-pulse-strong,
+          .tutorial-bob, .tutorial-arrow,
           .tutorial-shake, .tutorial-celebrate, .tutorial-in,
           .tutorial-sparkles, .tutorial-beat-pop { animation: none; }
         }
