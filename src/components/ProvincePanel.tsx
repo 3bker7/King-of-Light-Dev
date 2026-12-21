@@ -22,7 +22,8 @@ import {
 import type { GameState, Province, ProvinceEventKind } from '../game/types';
 import {
   CITIZEN_COUNT_FORMS_AR, HOUSE_COUNT_FORMS_AR, LAND_COUNT_FORMS_AR,
-  countedNounAr, landPlotsCountAr, newcomersCountAr, vacantSeatsCountAr,
+  countedNounAr, landPlotsCountAr, newcomersCountAr, provincesCountAr,
+  vacantSeatsCountAr,
 } from '../game/countNounAr';
 
 interface ProvincePanelProps {
@@ -142,7 +143,7 @@ export function ProvincePanel({
         </div>
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-bold text-white/85 tabular-nums-latin">
-            {sortedProvinces.length} ولاية
+            {provincesCountAr(sortedProvinces.length)}
           </span>
           <button
             type="button"

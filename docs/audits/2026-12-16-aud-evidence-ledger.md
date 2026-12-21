@@ -11638,3 +11638,24 @@ boot stamp V3.1924; manifest 427 files
 digest f457f09f, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1925 province header count:
+Province panel header printed the
+province count with a fixed singular
+(«2 ولاية», «3 ولاية»). Now via
+provincesCountAr («2 ولايتان»,
+«3 ولايات», «11 ولاية») in
+ProvincePanel/countNounAr. Display
+only; no province or frozen-economy
+number changed.
+Guard v31925 fail-before (7 defect
+fails + version/list) then green
+incl. 60 ticks, helper forms 1/2/3/11
+and source scan; v31924, honest-text,
+advisor-daily green (12/12 files).
+One-minute simulation sound (94,338
+ticks, gold 1574, pop 16). Build green
+boot stamp V3.1925; manifest 427 files
+digest c28d9d49, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

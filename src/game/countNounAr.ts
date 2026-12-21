@@ -1568,6 +1568,14 @@ export const VILLAGE_COUNT_FORMS_AR: CountNounFormsAr = {
 export const villagesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, VILLAGE_COUNT_FORMS_AR)}`;
 
+export const PROVINCE_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'ولاية', two: 'ولايتان', few: 'ولايات', many: 'ولاية',
+};
+
+/** «2 ولايتان» / «3 ولايات» / «11 ولاية» — province count (V3.1925). */
+export const provincesCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PROVINCE_COUNT_FORMS_AR)}`;
+
 export const SERVICE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'خدمة', two: 'خدمتان', few: 'خدمات', many: 'خدمة',
 };
