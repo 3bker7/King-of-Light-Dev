@@ -3,7 +3,8 @@ import {
   deceasedCountAr, gravesCountAr, gravesObjectCountAr, guardsCountAr,
   monthsCountAr,
   plotsCountAr,
-  othersCountAr, recordsCountAr, requestsCountAr, seekersCountAr,
+  othersCountAr, pagesObjectCountAr, recordsCountAr, requestsCountAr,
+  seekersCountAr,
   seatsCountAr, singlesCountAr,
   sonsCountAr, timesObjectCountAr, vacantSeatsCountAr, visitsCountAr,
   waitersCountAr, workersCountAr, yearsCountAr,
@@ -1457,7 +1458,7 @@ export function PalaceOfficesOverlay({
                   السابق
                 </button>
                 <span className="text-xs font-extrabold text-[#6F5C43] tabular-nums-latin">
-                  صفحة {peopleHouse.page + 1} من {peopleHouse.pageCount}
+                  صفحة {peopleHouse.page + 1} من {pagesObjectCountAr(peopleHouse.pageCount)}
                 </span>
                 <button
                   type="button"

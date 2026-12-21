@@ -14832,3 +14832,4 @@ No
 Firebase/public.
 AUD
 0/24.
+V3.2018 palace people-house pager pages: pager printed bare denominator «صفحة 1 من 2»; denominator now counted via pagesObjectCountAr («صفحة 1 من 2 صفحتين»), matching sibling pagers. Display only; no paging rule or frozen-economy number changed. Guard v32018 failed before as v32017 (2 defect fails plus version/list), then merged over parallel V3.2017 homeless slice and renumbered; green incl. 60 ticks; v32017, v32002, v32016, honest-text, advisor-daily, v31847, v31863 green (16/16). One-minute simulation on merged base sound (96,121 ticks, gold 1684, pop 16). Build green boot stamp V3.2018; manifest 427 files digest c0f2cc9f, candidate rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
