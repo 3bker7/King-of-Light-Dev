@@ -42,7 +42,7 @@ import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { purseExactGold } from '../game/investmentFinance';
-import { citizensCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, monthsCountAr, pointsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
+import { citizensCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, monthsCountAr, patientsCountAr, pointsCountAr, unitsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -1218,11 +1218,11 @@ function SlotCard({
             )}
           </div>
           <div className="tabular-nums-latin">
-            <span>
-              الدواء الموجود: {clinicView.stock}/{clinicView.capacity}
+            <span className="block">
+              الدواء الموجود: {unitsCountAr(clinicView.stock)} من {unitsCountAr(clinicView.capacity)}
             </span>
-            <span> · الطبيب: {clinicView.staffed ? 'يعمل' : 'غائب'}</span>
-            <span> · المرضى دلوقتي: {clinicView.kingdomSick}</span>
+            <span className="block">الطبيب: {clinicView.staffed ? 'يعمل' : 'غائب'}</span>
+            <span className="block">المرضى دلوقتي: {patientsCountAr(clinicView.kingdomSick)}</span>
           </div>
           {/* V3.1002: medicine stock declares beside it clinic
               stock, not a shelf good, and no named pharmacy. */}

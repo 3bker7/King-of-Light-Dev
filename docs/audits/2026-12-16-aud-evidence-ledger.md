@@ -10448,3 +10448,14 @@ files). One-minute simulation sound (92,716 ticks, gold
 1573, pop 16). Build green boot stamp V3.1845; manifest
 427 files digest 79726caa, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1846 clinic inspector units: clinic line printed medicine
+stock/capacity as a bare ratio («الدواء الموجود: 2/3») and
+sick count bare; now via existing unitsCountAr/
+patientsCountAr («2 وحدتان من 3 وحدات», «2 مريضان»), each
+fact on its own line. Guard v31846 fail-before (4 defect
+fails + version/list) then green incl. 60 ticks; v31845,
+honest-text, advisor-daily, v31002 green; v3233 fails
+identical to V3.1845 base. One-minute simulation sound
+(93,100 ticks, gold 1573, pop 16). Build green boot stamp
+V3.1846; manifest 427 files digest 08924844, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
