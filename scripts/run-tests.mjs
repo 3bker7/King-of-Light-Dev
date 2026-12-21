@@ -1316,6 +1316,7 @@ export const CURATED = [
   'tests/v32173-stock-dialog-aria-modal-test.ts',
   'tests/v32174-bank-one-section-test.ts',
   'tests/v32175-shared-world-dialog-aria-test.ts',
+  'tests/v32176-panel-error-alertdialog-aria-modal-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

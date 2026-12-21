@@ -38,6 +38,7 @@ export class PanelErrorBoundary extends Component<
       >
         <div
           role="alertdialog"
+          aria-modal="true"
           aria-label="صندوق الماس قافل دلوقتي، ارجع تاني"
           className="w-full max-w-[360px] rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] shadow-2xl px-5 py-4 text-center space-y-3"
         >
