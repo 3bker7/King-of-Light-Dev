@@ -12945,3 +12945,32 @@ V3.1971; manifest 427 files
 digest b356e34f, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1972 Labor stale-record
+adjective: labor office
+printed fixed plural
+«1 قيد عمل قديم، مش
+محسوبين شغل» (and 11).
+Now countedVerbAr: «محسوب
+شغل» / «محسوبان شغل» /
+«محسوبين شغل», 11 back
+to singular. Display only;
+no stale count or
+frozen-economy number
+changed. Guard v31972
+failed before (6 defect
+fails + version + list,
+behaviourally 1/2/11) then
+green 10/10 incl. 60 ticks;
+v31971, honest-text (36/36),
+advisor-daily (83/83) green;
+v3315 three fails identical
+on V3.1971 base (13/16 both),
+its pin updated. One-minute
+simulation sound (94,298
+ticks, gold 1574, pop 16).
+Build green boot stamp
+V3.1972; manifest 427 files
+digest 9600e468, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

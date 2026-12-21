@@ -10,7 +10,8 @@ import {
 } from './skills';
 import { computeWorkerCounts, workingCitizenIds, type WorkerCounts } from './workerCounts';
 import {
-  citizensCountAr, monthsCountAr, pointsCountAr, seatsCountAr,
+  citizensCountAr, countedVerbAr, monthsCountAr, pointsCountAr,
+  seatsCountAr,
   seekersCountAr, staleRecordsCountAr, unemployedCountAr,
   workersCountAr,
 } from './countNounAr';
@@ -843,7 +844,7 @@ export function jobsSkillUnemploymentView(
   ];
   if (counts.staleRecords > 0) {
     linesAr.push(
-      `${staleRecordsCountAr(counts.staleRecords)}، مش محسوبين شغل.`
+      `${staleRecordsCountAr(counts.staleRecords)}، مش ${countedVerbAr(counts.staleRecords, 'محسوب شغل', 'محسوبان شغل', 'محسوبين شغل')}.`
     );
   }
 

@@ -142,7 +142,7 @@ function citizen(over: Partial<Citizen>): Citizen {
     'skill growth, cap, new-trade and no-promotion declared');
   ok(view.counts.staleRecords === 1
     && text.includes('قيد عمل قديم')
-    && text.includes('مش محسوبين شغل'),
+    && text.includes('مش محسوب شغل'),
     'stale job record named and not counted as work');
   ok(text.includes('ما بيطلعش عشان منتظر أقدم منه')
     && text.includes('مفيش معاد مضمون لشغل')
