@@ -11345,3 +11345,21 @@ to V3.1910 base. One-minute simulation sound
 boot stamp V3.1911; manifest 427 files digest
 df7e6a97, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1912 chain capacity units: the material-
+chain capacity refusal printed the load and
+the room as bare numbers («لا يتسع لـ3 من
+حجر — المتاح 2 فقط»); sibling capacity
+faces name the unit. Now both quantities in
+units, oblique dual after لـ («لـ2 وحدتين»،
+«المتاح 2 وحدتان فقط»). Display only; no
+capacity or frozen-economy number changed.
+Guard v31912 fail-before (10 defect fails +
+version/list) then green incl. 60 ticks,
+behavioural via capacityFit for dual/single/
+many; v31911, honest-text, advisor-daily,
+v392-material green (5/5). One-minute
+simulation sound (96,146 ticks, gold 1570,
+pop 16). Build green boot stamp V3.1912;
+manifest 427 files digest 1958f6f2,
+candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

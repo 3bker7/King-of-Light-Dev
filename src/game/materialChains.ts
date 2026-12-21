@@ -30,7 +30,7 @@ import { SHOP_CAPACITY, WAREHOUSE_CAPACITY } from './storageDistribution';
 import type { PriceMap, TradedResourceKey } from './types';
 import {
   buildingsCountAr, citizensCountAr, pairsCountAr, plotsCountAr,
-  timesObjectCountAr, unitsCountAr,
+  timesObjectCountAr, unitsCountAr, unitsObjectCountAr,
 } from './countNounAr';
 
 export interface MaterialChain {
@@ -118,7 +118,7 @@ export function capacityFit(args: {
   const ok = args.qty <= maxQty;
   return {
     ok, maxQty, remainingWeightGrams, remainingVolumeMl,
-    reasonAr: ok ? '' : `${label} لا يتسع لـ${args.qty} من ${def.nameAr} —\nالمتاح ${maxQty} فقط (وزن/حجم)؛ وزّع على محل/مخزن آخر`,
+    reasonAr: ok ? '' : `${label} لا يتسع لـ${unitsObjectCountAr(args.qty)} من ${def.nameAr} —\nالمتاح ${unitsCountAr(maxQty)} فقط (وزن/حجم)؛ وزّع على محل/مخزن آخر`,
   };
 }
 

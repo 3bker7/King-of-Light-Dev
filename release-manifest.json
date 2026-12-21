@@ -1,6 +1,6 @@
 {
- "version": "V3.1911",
- "digest": "df7e6a9748a73c14ec61489bf638981a3bafa616685fbe5a129c528f97ab7219",
+ "version": "V3.1912",
+ "digest": "1958f6f2978559775e1688843fb57c277c71e813fdcccc7eae801c8b02a2c47d",
  "files": [
   {
    "path": "index.html",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/materialChains.ts",
-   "sha256": "3136c8134eeb0a396947d5828bd2963e5de4ede059768c5305390d042030a5c7"
+   "sha256": "021f4740d164996302e48ae39eaf2c4a73e6ab080ea1f84e078e8ecbf3a9c14c"
   },
   {
    "path": "src/game/materialRequests.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "aa0439c8b652cd4de64c749b8056855556c9d51f8172564003badc7f7e8e7b82"
+   "sha256": "c31de8501413073b6e5904587c9574f6401111b192c98e37d25adb8c5ad232c1"
   },
   {
    "path": "src/game/visas.ts",
