@@ -71,7 +71,7 @@ const relations = bond.relationsAr.join('\n');
 const ret = bond.returnSummaryAr.join('\n');
 const steward = bond.stewardshipAr.join('\n');
 ok('shared seats 3 plural, 2 dual',
-  shared.includes('مقاعد خاصة ممتلئة 3 مقاعد وشاغرة 2 مقعدان'), shared);
+  shared.includes('مقاعد خاصة ممتلئة 3 مقاعد وشاغران 2 مقعدان'), shared);
 ok('relations contracts plural and dual',
   relations.includes('مسوّاة 3 عقود، مخلّة 2 عقدان، قائمة 3 عقود'),
   relations);
@@ -93,7 +93,7 @@ ok('stewardship stock 2 dual',
 const many = deriveDailyBond(makeState(1, 11, 1, 11, 1, 11));
 ok('shared seats 1 singular, 11 accusative',
   many.sharedProjectAr.join('\n')
-    .includes('مقاعد خاصة ممتلئة 1 مقعد وشاغرة 11 مقعدًا'),
+    .includes('مقاعد خاصة ممتلئ 1 مقعد وشاغر 11 مقعدًا'),
   many.sharedProjectAr.join('\n'));
 ok('relations contracts 1 singular, 11 accusative',
   many.relationsAr.join('\n')

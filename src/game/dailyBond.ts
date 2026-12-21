@@ -10,8 +10,8 @@ import { deriveSupplyOffers } from './supplyContracts';
 import { STRINGS } from './strings';
 import { deriveIngobiaElection, deriveLoreChapters } from './ingobiaLore';
 import {
-  citizensCountAr, contractsCountAr, countedNounAr, offersCountAr,
-  seatsCountAr, seatsObjectCountAr, unitsCountAr,
+  citizensCountAr, contractsCountAr, countedNounAr, countedVerbAr,
+  offersCountAr, seatsCountAr, seatsObjectCountAr, unitsCountAr,
 } from './countNounAr';
 
 // V3.1708 — due-contract phrase agrees with its count:
@@ -59,7 +59,9 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const sharedProjectAr = req
     ? [
         `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${themeNameAr(req.businessThemeId)}\nإجمالي ${req.planTotal ?? req.totalCost} ذهب، طلب مشاركة خزينة ${req.grantAsk ?? 0} ذهب`,
-        `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ممتلئة ${seatsCountAr(filled)} وشاغرة ${seatsCountAr(vacant)} — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
+        // V3.2058 — seat adjectives agree with their own count:
+        // ممتلئ/شاغر 1 and 11, ممتلئان/شاغران 2, ممتلئة/شاغرة 0/3+.
+        `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ${countedVerbAr(filled, 'ممتلئ', 'ممتلئان', 'ممتلئة')} ${seatsCountAr(filled)} و${countedVerbAr(vacant, 'شاغر', 'شاغران', 'شاغرة')} ${seatsCountAr(vacant)} — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
       ]
     : due.length
       ? [[

@@ -1198,6 +1198,7 @@ export const CURATED = [
   'tests/v32055-clinic-needing-medicine-agreement-test.ts',
   'tests/v32056-absence-stayed-agreement-test.ts',
   'tests/v32057-investment-deferred-writtenoff-agreement-test.ts',
+  'tests/v32058-daily-bond-seats-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

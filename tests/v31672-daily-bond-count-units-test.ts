@@ -60,7 +60,7 @@ const relations = bond.relationsAr.join('\n');
 const steward = bond.stewardshipAr.join('\n');
 
 ok('shared seats name seats',
-  shared.includes('مقاعد خاصة ممتلئة 1 مقعد وشاغرة 1 مقعد'), shared);
+  shared.includes('مقاعد خاصة ممتلئ 1 مقعد وشاغر 1 مقعد'), shared);
 ok('relations name contracts',
   relations.includes('مسوّاة 1 عقد، مخلّة 1 عقد، قائمة 1 عقد'),
   relations);
