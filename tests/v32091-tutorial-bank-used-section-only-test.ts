@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2099', GAME_VERSION === 'V3.2099', GAME_VERSION);
+ok('version is V3.2100', GAME_VERSION === 'V3.2100', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32091-tutorial-bank-used-section-only-test.ts'"));

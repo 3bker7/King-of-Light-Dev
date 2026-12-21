@@ -38,6 +38,10 @@ interface WorldMapOverlayProps {
   onOpenSellerMarket: (sellerUid: string) => void;
   myPlayerId?: string;
   onVisitKingdom?: (kingdom: WorldKingdom) => void;
+  /** V3.2100: real kingdom press (canvas hit, search
+   *  row, adjacent neighbour) or the no-others
+   *  «اضغط مملكتي» act, for the tutorial use beat. */
+  onTutorialKingdomUse?: (kingdomUid: string) => void;
   onClose: () => void;
 }
 
@@ -83,6 +87,7 @@ export function WorldMapOverlay({
   onOpenSellerMarket,
   myPlayerId,
   onVisitKingdom,
+  onTutorialKingdomUse,
   onClose,
 }: WorldMapOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -412,6 +417,12 @@ export function WorldMapOverlay({
         }
       }
       setSelectedUid(hit ? hit.uid : null);
+      // V3.2100: only a real canvas hit on a kingdom
+      // counts — a miss or a drag reports nothing.
+      // Own kingdom counts only with no others shown.
+      if (hit) onTutorialKingdomUse?.(
+        hit.uid === myUid && nearestOtherKingdoms.length === 0
+          ? 'empty-mine' : hit.uid);
     }
   };
 
@@ -478,13 +489,30 @@ export function WorldMapOverlay({
             <div className="flex flex-wrap gap-1.5">
               {adjacentNeighbours.map((k) => (
                 <span key={k.uid} className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#C9962E] px-2.5 py-1 text-xs font-extrabold text-[#2B2118]">
-                  {k.nameAr} · {k.rulerName}
+                  <button type="button" aria-label={`اضغط مملكة: ${k.nameAr}`} className="min-h-11 px-1"
+                    onClick={() => { setSelectedUid(k.uid); onTutorialKingdomUse?.(k.uid); }}>
+                    {k.nameAr} · {k.rulerName}
+                  </button>
                   {onVisitKingdom && (
                     <button type="button" className="min-h-11 px-2 text-[#14524A] underline underline-offset-2" onClick={() => onVisitKingdom(k)}>زيارة</button>
                   )}
                 </span>
               ))}
             </div>
+          </div>
+        )}
+        {nearestOtherKingdoms.length === 0 && myUid &&
+          kingdomByUid.has(myUid) && (
+          <div className="flex items-center justify-between gap-2 px-4 py-2 bg-[#FFF3D6] border-b border-[#E3D3AC] shrink-0">
+            {/* V3.2100 no-others state: pressing own
+                kingdom is the one honest safe act. */}
+            <span className="text-xs font-extrabold text-[#6F4E12]">مفيش ممالك تانية ظاهرة دلوقتي.</span>
+            <button type="button"
+              aria-label="اضغط مملكة: مملكتي"
+              onClick={() => { setSelectedUid(myUid); onTutorialKingdomUse?.('empty-mine'); }}
+              className="min-h-11 shrink-0 px-3 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold">
+              اضغط مملكتي
+            </button>
           </div>
         )}
         <div className="px-4 py-2 bg-[#FDF8EC] border-b border-[#E3D3AC] shrink-0">
@@ -495,8 +523,8 @@ export function WorldMapOverlay({
             <div className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
               {searchResults.length === 0 && <p className="text-xs font-bold text-[#6F5C43]">مفيش مملكة بالاسم ده.</p>}
               {searchResults.map((k) => (
-                <button key={k.uid} type="button" className="min-h-11 text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-xs font-extrabold text-[#2B2118]"
-                  onClick={() => { setSelectedUid(k.uid); setPan({ x: -(k.wx - myPos.wx) * CELL_SPACING * zoom, y: -(k.wy - myPos.wy) * CELL_SPACING * zoom }); }}>
+                <button key={k.uid} type="button" aria-label={`اضغط مملكة: ${k.nameAr}`} className="min-h-11 text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-xs font-extrabold text-[#2B2118]"
+                  onClick={() => { setSelectedUid(k.uid); setPan({ x: -(k.wx - myPos.wx) * CELL_SPACING * zoom, y: -(k.wy - myPos.wy) * CELL_SPACING * zoom }); onTutorialKingdomUse?.(k.uid); }}>
                   {k.nameAr} · {k.rulerName} · <span dir="ltr" className="tabular-nums-latin text-[#6F5C43]">{k.uid}</span>
                 </button>
               ))}
@@ -511,6 +539,7 @@ export function WorldMapOverlay({
         >
           <canvas
             ref={canvasRef}
+            aria-label="خريطة العالم"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -665,6 +694,19 @@ export function WorldMapOverlay({
                   </button>
                 </div>
               )}
+            </div>
+          ) : visibleKingdoms.length === 0 ? (
+            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#6F5C43]">
+              {/* V3.2100 empty state: no kingdom exists
+                  to press — refresh is a retry only,
+                  never a fake completion. */}
+              <span>مفيش ممالك ظاهرة دلوقتي.</span>
+              <button type="button" disabled={loading}
+                aria-label="تحديث الخريطة"
+                onClick={onRefresh}
+                className="min-h-11 shrink-0 px-3 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold">
+                حدّث الخريطة
+              </button>
             </div>
           ) : (
             <div className="flex items-center justify-between text-xs font-bold text-[#6F5C43]">

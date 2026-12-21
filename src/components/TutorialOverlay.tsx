@@ -184,6 +184,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // waiting-item navigate press (or the empty-state
   // safe advisor act) in App does;
   // notifications-opened is the door alone.
+  // V3.2100: no press finishes worldmap-used either —
+  // only a real kingdom press (or the no-others
+  // «اضغط مملكتي» act) in App does; worldmap-opened
+  // is the door alone.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

@@ -105,7 +105,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
     textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'إشعارات', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-used', useLabelAr: 'اضغط تنبيهًا وروح لعلاجه', useTargetAr: 'اضغط تنبيه', practiceHintAr: 'افتح التنبيهات واضغط تنبيهًا.' },
   { id: 'world-map', chapter: 3, titleAr: 'خريطة العالم',
-    textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap', practiceFlag: 'worldmap-used', useLabelAr: 'اضغط مملكة على الخريطة', practiceHintAr: 'افتح الخريطة واضغط مملكة.' },
+    textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap', practiceFlag: 'worldmap-used', useLabelAr: 'اضغط مملكة على الخريطة', useTargetAr: 'اضغط مملكة', practiceHintAr: 'افتح الخريطة واضغط مملكة.' },
 ];
 
 export const tutorialStepById = (id: string) =>
@@ -282,7 +282,8 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'satisfaction-used' ||
       flag === 'objectives-used' ||
       flag === 'advisor-used' ||
-      flag === 'notifications-used')
+      flag === 'notifications-used' ||
+      flag === 'worldmap-used')
     return false;
   return true;
 }
@@ -480,6 +481,29 @@ export function tutorialNotificationCounts(
   itemIds: readonly string[] | null | undefined): boolean {
   if (itemId === TUTORIAL_NOTIFICATIONS_EMPTY) return true;
   return !!itemId && !!itemIds && itemIds.includes(itemId);
+}
+
+/** V3.2100: worldmap-used finishes only on pressing
+ *  another kingdom that really exists in the map
+ *  list — canvas hit, search row or adjacent
+ *  neighbour; unknown, empty, stale or own uid
+ *  never do, and pressing only selects the kingdom
+ *  card, spending nothing. Team research: with no
+ *  other kingdoms shown, the one safe act is
+ *  «اضغط مملكتي» — pressing own kingdom literally,
+ *  selecting its card, spending nothing. With no
+ *  kingdoms at all there is no honest completion:
+ *  refresh stays a retry with no latch, never a
+ *  fake «pressed a kingdom». App latches while the
+ *  map is open. */
+export const TUTORIAL_WORLDMAP_EMPTY = 'empty-mine';
+export function tutorialWorldMapKingdomCounts(
+  kingdomUid: string | null | undefined,
+  kingdomUids: readonly string[] | null | undefined,
+  myUid?: string | null | undefined): boolean {
+  if (kingdomUid === TUTORIAL_WORLDMAP_EMPTY) return true;
+  return !!kingdomUid && kingdomUid !== myUid &&
+    !!kingdomUids && kingdomUids.includes(kingdomUid);
 }
 
 /** V3.1460: a practice step whose every practice building is

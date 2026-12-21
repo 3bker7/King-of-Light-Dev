@@ -28,7 +28,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2099', GAME_VERSION === 'V3.2099', GAME_VERSION);
+ok('version is V3.2100', GAME_VERSION === 'V3.2100', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -78,12 +78,12 @@ ok('stale/unknown/empty/null never count',
   act(undefined, undefined) === false &&
   act('fax:1', null) === false &&
   act('fax:1', []) === false);
-// Earlier steps still press-proof; worldmap generic.
+// Earlier steps still press-proof; worldmap too (V3.2100).
 ok('earlier steps still press-proof',
   counts('advisor-used', 'اضغط خطوة المستشار') === false &&
   counts('objectives-used', 'بدّل فلتر مكتمل') === false);
-ok('worldmap keeps generic press for now',
-  counts('worldmap-used', 'مملكة') === true);
+ok('worldmap press-proof since V3.2100',
+  counts('worldmap-used', 'مملكة') === false);
 // Panel: rows named + reporting id; empty safe act.
 const panel = readFileSync('src/components/DevNewsPanel.tsx', 'utf8');
 ok('waiting row named for the glow',
