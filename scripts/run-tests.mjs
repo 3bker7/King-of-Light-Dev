@@ -1234,6 +1234,7 @@ export const CURATED = [
   'tests/v32091-tutorial-bank-used-section-only-test.ts',
   'tests/v32092-tutorial-embassy-used-card-only-test.ts',
   'tests/v32093-tutorial-provinces-used-card-only-test.ts',
+  'tests/v32094-tutorial-diamond-used-package-only-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

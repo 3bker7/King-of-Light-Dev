@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -10,6 +10,7 @@ import type { CitizenInfo } from './components/CitizenCard';
 import { Inspector } from './components/Inspector';
 import { PanelErrorBoundary } from './components/PanelErrorBoundary';
 import { DesignsStoreOverlay } from './components/DesignsStoreOverlay';
+import { PACKAGE_IDS } from './game/themePackages';
 import {
   BourseModal,
   Level2CelebrationModal,
@@ -5605,6 +5606,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onClaimPackage={(packageId) =>
             dispatch({ type: 'CLAIM_THEME_PACKAGE', packageId })
           }
+          onSelectPackage={(packageId) => {
+            // V3.2094: «اضغط حزمة وشوفها» finishes only on
+            // the package-card press selecting a real
+            // package while the store is open — any other
+            // press never does, and selecting spends
+            // nothing (no claim/apply/preview).
+            if (designsStoreOpen &&
+                tutorialDiamondPackageCounts(packageId, PACKAGE_IDS))
+              setOpenedFlags((prev) =>
+                prev.includes('diamond-used')
+                  ? prev : [...prev, 'diamond-used']);
+          }}
           previewSelection={visualPreview}
           onSetPreview={setVisualPreview}
           pricingConfig={pricingConfig}

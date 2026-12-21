@@ -163,7 +163,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // embassy/request card (or the empty-state new-embassy
   // act) in App does. V3.2093: no press finishes
   // provinces-used either — only flying to a real
-  // province center from its card in App does.
+  // province center from its card in App does. V3.2094:
+  // no press finishes diamond-used either — only the
+  // package-card press selecting a real package in
+  // App does.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;

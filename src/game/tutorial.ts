@@ -99,7 +99,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',
     textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'الولايات', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-used', useLabelAr: 'اضغط ولاية وشوفها', useTargetAr: 'اضغط ولاية', practiceHintAr: 'افتح الولايات واضغط ولاية.' },
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
-    textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-used', useLabelAr: 'اضغط حزمة وشوفها', practiceHintAr: 'افتح الصندوق واضغط حزمة.' },
+    textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-used', useLabelAr: 'اضغط حزمة وشوفها', useTargetAr: 'اضغط حزمة', practiceHintAr: 'افتح الصندوق واضغط حزمة.' },
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
     textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'مكاتب المملكة', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-used', useLabelAr: 'افتح مكتبًا من المكاتب', practiceHintAr: 'افتح المكاتب وادخل مكتبًا.' },
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
@@ -218,7 +218,13 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  province-event buttons or any HUD button no longer
  *  finish it with no province pressed; only flying to a
  *  real province center from its card does
- *  (tutorialProvinceCounts, latched in App).
+ *  (tutorialProvinceCounts, latched in App). V3.2094:
+ *  «صندوق الماس» orders «اضغط حزمة وشوفها», so no press
+ *  finishes diamond-used either — axis tabs, claim/apply/
+ *  preview or any HUD button no longer finish it with no
+ *  package pressed; only the package-card press event
+ *  selecting a real package does
+ *  (tutorialDiamondPackageCounts, latched in App).
  *  Other -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -228,7 +234,8 @@ export function tutorialUsePressCounts(flag: string,
       flag === 'search-used' || flag === 'settings-used' ||
       flag === 'bourse-used' || flag === 'market-used' ||
       flag === 'stock-used' || flag === 'bank-used' ||
-      flag === 'embassy-used' || flag === 'provinces-used')
+      flag === 'embassy-used' || flag === 'provinces-used' ||
+      flag === 'diamond-used')
     return false;
   return true;
 }
@@ -321,6 +328,19 @@ export function tutorialProvinceCounts(
   centerCubeIds: readonly number[] | null | undefined): boolean {
   return typeof centerCubeId === 'number' &&
     !!centerCubeIds && centerCubeIds.includes(centerCubeId);
+}
+
+/** V3.2094: diamond-used finishes only on the package-card
+ *  press event selecting a package that really exists —
+ *  unknown/empty/stale ids and building-theme axis buttons
+ *  never do, and selecting spends nothing (no claim, no
+ *  apply, no preview). Latched on the press event itself,
+ *  never on already-selected state. */
+export function tutorialDiamondPackageCounts(
+  packageId: string | null | undefined,
+  packageIds: readonly string[] | null | undefined): boolean {
+  return !!packageId && !!packageIds &&
+    packageIds.includes(packageId);
 }
 
 /** V3.1460: a practice step whose every practice building is

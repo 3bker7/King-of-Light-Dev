@@ -68,6 +68,8 @@ interface DesignsStoreOverlayProps {
   onApplyPackage?: (packageId: PackageId) => void;
   onSetBuildingVariant?: (themeId: ThemeId, packageId: PackageId) => void;
   onClaimPackage?: (packageId: PackageId) => void;
+  /** V3.2094: package-card press event (select only). */
+  onSelectPackage?: (packageId: PackageId) => void;
   /** Round 3 preview: a throwaway selection shown in the world, never saved. */
   previewSelection?: VisualSelection | null;
   onSetPreview?: (selection: VisualSelection | null) => void;
@@ -184,6 +186,7 @@ export function DesignsStoreOverlay({
   onApplyPackage,
   onSetBuildingVariant,
   onClaimPackage,
+  onSelectPackage,
   previewSelection,
   onSetPreview,
   pricingConfig = null,
@@ -334,7 +337,11 @@ export function DesignsStoreOverlay({
                     <button
                       key={pkgId}
                       type="button"
-                      onClick={() => setSelectedPackageId(pkgId)}
+                      aria-label={`اضغط حزمة ${pkg.nameAr}`}
+                      onClick={() => {
+                        setSelectedPackageId(pkgId);
+                        onSelectPackage?.(pkgId);
+                      }}
                       className={`w-full text-right p-2.5 rounded-xl border space-y-1 transition-colors ${
                         isSelected
                           ? 'bg-[#FDF8EC] border-[#C9962E] shadow-sm'
