@@ -568,6 +568,9 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={STRINGS.modals.settingsTitle}
         className="w-full max-w-sm max-h-[92dvh] game-panel flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
