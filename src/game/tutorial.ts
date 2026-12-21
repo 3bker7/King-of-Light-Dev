@@ -92,8 +92,11 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'قرض القصر واستصناع البنك وثروته تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank', practiceFlag: 'bank-used', useLabelAr: 'اضغط قسمًا داخل البنك', useTargetAr: 'اضغط قسم', practiceHintAr: 'افتح البنك واضغط قسمًا فيه.' },
   { id: 'stock-warehouse', chapter: 3, titleAr: 'المخزون',
     textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock', practiceFlag: 'stock-used', useLabelAr: 'اضغط موردًا في المخزون', useTargetAr: 'اضغط مورد', practiceHintAr: 'افتح المخزون واضغط موردًا.' },
+  // V3.2103: use beat rings the real field («حقل البحث»
+  // aria-label in BuildDock) instead of glowing nothing
+  // at the writing moment; word-only law unchanged.
   { id: 'search-place', chapter: 3, titleAr: 'ابحث وروح',
-    textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search', practiceFlag: 'search-used', useLabelAr: 'اكتب كلمة في البحث', practiceHintAr: 'افتح البحث واكتب كلمة.' },
+    textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search', practiceFlag: 'search-used', useLabelAr: 'اكتب كلمة في البحث', useTargetAr: 'حقل البحث', practiceHintAr: 'افتح البحث واكتب كلمة.' },
   { id: 'embassy-ally', chapter: 3, titleAr: 'السفارة والحليف',
     textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-used', useLabelAr: 'اضغط سفارة أو طلبًا', useTargetAr: 'اضغط سفارة', practiceHintAr: 'افتح السفارات واضغط سفارة أو طلبًا.' },
   { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',

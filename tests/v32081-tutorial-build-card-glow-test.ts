@@ -12,7 +12,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2102', GAME_VERSION === 'V3.2102', GAME_VERSION);
+ok('version is V3.2103', GAME_VERSION === 'V3.2103', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32081-tutorial-build-card-glow-test.ts'"));
@@ -84,11 +84,11 @@ const b2 = tut.tutorialBeats(step, [], ['build-used'], 1);
 ok('build used completes every beat',
   b2.length > 0 && b2.every((b: any) => b.done) &&
   !tut.currentTutorialBeat(b2), JSON.stringify(b2));
-// Other -used steps keep no fake glow (unchanged law).
+// V3.2103: search use beat rings the real field now.
 const search = tut.tutorialStepById('search-place');
 const sb = tut.tutorialBeats(search, [], ['search-opened'], 1);
-ok('search use beat still glows nothing fake',
-  tut.currentTutorialBeat(sb)?.targetAr === '',
+ok('search use beat rings the real field',
+  tut.currentTutorialBeat(sb)?.targetAr === 'حقل البحث',
   JSON.stringify(sb));
 // 390x844: card in the build sheet; tutorial card dodges both.
 const overlap = (a: any, b: any) =>
