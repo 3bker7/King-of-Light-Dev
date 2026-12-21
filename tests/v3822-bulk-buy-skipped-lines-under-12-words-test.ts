@@ -25,11 +25,11 @@ const next = gameReducer(s, { type: 'BUY_CUBES_MULTI', cubeIds: far });
 const toast = next.toasts.find((t) => t.message.includes('تعذّر شراء'));
 check('refusal toast exists', !!toast, next.toasts.map((t) => t.message).join('|'));
 const lines = (toast?.message ?? '').split('\n');
-check('header own line', lines[0] === 'تعذّر شراء 4 من الأراضي المحددة:', lines.join('|'));
+check('header own line', lines[0] === 'تعذّر شراء 4 أراضٍ من الأراضي المحددة:', lines.join('|'));
 check('each named land own line', lines.length === 5, lines.join('|'));
 check('three reasons preserved',
   lines.slice(1, 4).every((l) => l.includes('غير متاحة أو لم تعد مجاورة لأرضك')), lines.join('|'));
-check('rest own line', lines[4] === 'و1 أخرى', lines.join('|'));
+check('rest own line', lines[4] === 'و1 أرض أخرى', lines.join('|'));
 check('every line under 12 words', lines.every((l) => words(l) < 12), lines.join('|'));
 check('no joined refusal line', lines.every((l) => !l.includes('؛')), lines.join('|'));
 check('nothing bought', next.cubes.filter((c) => c.owner === 'player').length === owned.length);

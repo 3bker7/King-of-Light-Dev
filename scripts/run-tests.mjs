@@ -1060,6 +1060,7 @@ export const CURATED = [
   'tests/v31917-alert-staffed-worker-count-test.ts',
   'tests/v31918-market-form-bare-quantity-test.ts',
   'tests/v31919-embassy-request-bare-count-test.ts',
+  'tests/v31920-multi-buy-skipped-land-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -5858,9 +5858,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts.push(
           createToast(
             [
-              `تعذّر شراء ${skipped.length} من الأراضي المحددة:`,
+              `تعذّر شراء ${landsObjectCountAr(skipped.length)} من الأراضي المحددة:`,
               ...named,
-              ...(rest > 0 ? [`و${rest} أخرى`] : []),
+              ...(rest > 0 ? [`و${landsObjectCountAr(rest)} أخرى`] : []),
             ].join('\n'),
             'warning', undefined, 'action-refusal'
           )

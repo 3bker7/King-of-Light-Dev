@@ -11520,3 +11520,27 @@ simulation sound (98,904 ticks, gold
 V3.1919; manifest 427 files digest
 cca2b298, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1920 multi-buy skipped-land bare counts:
+skipped-land toast printed bare counts
+(«تعذّر شراء 5 من الأراضي المحددة:» …
+«و2 أخرى») while the success toast
+directly above names the counted noun
+(«تم شراء 2 أرضين»). Now via
+landsObjectCountAr for header and
+remainder. Display only; no land price
+or frozen-economy number changed.
+Guard v31920 fail-before (11 defect
+fails + version/list) then green incl.
+60 ticks, behavioural via
+BUY_CUBES_MULTI invalid ids 5/2/11;
+v31919, honest-text, advisor-daily,
+v31772 green; multi-buy and v3822
+version-pin fails identical on
+V3.1919 base, v3822 wording pins
+updated. One-minute simulation sound
+(92,867 ticks, gold 1573, pop 16).
+Build green boot stamp V3.1920;
+manifest 427 files digest f27a056b,
+candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
