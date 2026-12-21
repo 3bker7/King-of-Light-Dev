@@ -1091,6 +1091,7 @@ export const CURATED = [
   'tests/v31948-hotel-tenants-counted-noun-test.ts',
   'tests/v31949-shop-stock-counted-noun-test.ts',
   'tests/v31950-bank-lands-counted-noun-test.ts',
+  'tests/v31951-dependence-owners-counted-noun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

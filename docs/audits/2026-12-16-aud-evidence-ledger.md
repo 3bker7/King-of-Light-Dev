@@ -12348,3 +12348,28 @@ manifest 427 files digest
 d14f80bd, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1951 dependence owners counted noun:
+the dependence face printed the
+real-owner count bare («الملاك
+الحقيقيون: 2.») and with a fixed
+singular («3 مالك حقيقي»), while
+sibling counted faces use the
+countedNounAr family. Both lines
+now name owners («2 مالكان
+حقيقيان», «3 ملاك حقيقيون»,
+«11 مالكًا حقيقيًا»). Display
+only; no dependence audit or
+frozen-economy number changed.
+Guard v31951 failed before
+(5 defect fails + version/list)
+then green incl. 60 ticks;
+v31950, honest-text, advisor-daily
+green (12/12 files).
+One-minute simulation sound
+(94,518 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1951;
+manifest 427 files digest
+04459b54, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

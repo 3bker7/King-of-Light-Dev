@@ -1674,3 +1674,12 @@ export const RESERVATION_COUNT_FORMS_AR: CountNounFormsAr = {
 /** «2 حجزان» / «3 حجوزات» / «11 حجزًا» — reservation count (V3.1939). */
 export const reservationsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, RESERVATION_COUNT_FORMS_AR)}`;
+
+export const OWNER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مالك حقيقي', two: 'مالكان حقيقيان',
+  few: 'ملاك حقيقيون', many: 'مالكًا حقيقيًا',
+};
+
+/** «2 مالكان حقيقيان» / «3 ملاك حقيقيون» — real-owner count (V3.1951). */
+export const ownersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OWNER_COUNT_FORMS_AR)}`;
