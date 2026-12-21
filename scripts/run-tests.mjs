@@ -1313,6 +1313,7 @@ export const CURATED = [
   'tests/v32170-goals-counter-labels-test.ts',
   'tests/v32171-advisor-peak-satisfaction-under-12-test.ts',
   'tests/v32172-bourse-dialog-aria-test.ts',
+  'tests/v32173-stock-dialog-aria-modal-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
