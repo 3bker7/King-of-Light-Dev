@@ -1,13 +1,19 @@
+import { useState } from 'react';
 import { Warehouse as WarehouseIcon, X } from 'lucide-react';
 import { TRADED_RESOURCES } from '../game/constants';
 import { STRINGS } from '../game/strings';
-import type { Warehouse } from '../game/types';
+import type { TradedResourceKey, Warehouse } from '../game/types';
+import { unitsCountAr } from '../game/countNounAr';
 import { ResourceIcon } from './ResourceIcon';
 
 interface StockOverlayProps {
   /** The live warehouse state — every quantity below reads it directly. */
   warehouse: Warehouse;
   onClose: () => void;
+  /** V3.2090: pressing a resource row selects it and shows
+   *  its real quantity; App latches the tutorial stock-used
+   *  beat from this selection only. */
+  onSelectResource?: (resource: TradedResourceKey) => void;
 }
 
 /**
@@ -20,7 +26,9 @@ interface StockOverlayProps {
  * scene; on wider screens as a centered panel. One tap opens it (the
  * header button), one tap closes it (backdrop, X, or the button).
  */
-export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
+export function StockOverlay({ warehouse, onClose, onSelectResource }: StockOverlayProps) {
+  const [selectedResource, setSelectedResource] =
+    useState<TradedResourceKey | null>(null);
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
@@ -53,9 +61,16 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
         <div className="overflow-y-auto parchment-scroll p-3">
           <div className="grid grid-cols-2 gap-1.5">
             {TRADED_RESOURCES.map((key) => (
-              <div
+              <button
+                type="button"
                 key={key}
-                className="min-h-11 flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] shadow-sm"
+                aria-label={`اضغط مورد ${STRINGS.resources[key]}`}
+                aria-pressed={selectedResource === key}
+                onClick={() => {
+                  setSelectedResource(key);
+                  onSelectResource?.(key);
+                }}
+                className={`min-h-11 flex items-center gap-2 px-2.5 py-2 rounded-xl border shadow-sm text-start ${selectedResource === key ? 'bg-[#E6F2EF] border-[#14524A]' : 'bg-[#FDF8EC] border-[#E3D3AC]'}`}
               >
                 <ResourceIcon
                   resource={key}
@@ -67,9 +82,14 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
                 <span className="text-sm font-extrabold tabular-nums-latin text-[#14524A] shrink-0">
                   {warehouse[key]}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
+          {selectedResource && (
+            <div className="mt-2 rounded-lg bg-[#E6F2EF] border border-[#8CC3B8] px-2.5 py-2 text-xs font-bold text-[#14524A] tabular-nums-latin">
+              <p>تفاصيل المورد: {STRINGS.resources[selectedResource]} عندك {unitsCountAr(warehouse[selectedResource])}</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

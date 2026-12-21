@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -6078,6 +6078,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {stockOpen && (
         <StockOverlay
           warehouse={state.warehouse}
+          onSelectResource={(resource) => {
+            // V3.2090: «اضغط موردًا في المخزون» finishes only
+            // on selecting a real traded resource row while
+            // the stock panel is open — any other press never
+            // does, and selecting spends nothing.
+            if (stockOpen &&
+                tutorialStockResourceCounts(resource))
+              setOpenedFlags((prev) =>
+                prev.includes('stock-used')
+                  ? prev : [...prev, 'stock-used']);
+          }}
           onClose={() => setStockOpen(false)}
         />
       )}

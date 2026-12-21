@@ -91,7 +91,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'bank-wages', chapter: 3, titleAr: 'بنك الشعب',
     textAr: 'رواتب الناس وضرائبهم ومتأخراتهم تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank', practiceFlag: 'bank-used', useLabelAr: 'افتح تبويبًا داخل البنك', practiceHintAr: 'افتح البنك وادخل تبويبًا.' },
   { id: 'stock-warehouse', chapter: 3, titleAr: 'المخزون',
-    textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock', practiceFlag: 'stock-used', useLabelAr: 'اضغط موردًا في المخزون', practiceHintAr: 'افتح المخزون واضغط موردًا.' },
+    textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock', practiceFlag: 'stock-used', useLabelAr: 'اضغط موردًا في المخزون', useTargetAr: 'اضغط مورد', practiceHintAr: 'افتح المخزون واضغط موردًا.' },
   { id: 'search-place', chapter: 3, titleAr: 'ابحث وروح',
     textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search', practiceFlag: 'search-used', useLabelAr: 'اكتب كلمة في البحث', practiceHintAr: 'افتح البحث واكتب كلمة.' },
   { id: 'embassy-ally', chapter: 3, titleAr: 'السفارة والحليف',
@@ -192,7 +192,13 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  or instant-buy buttons no longer finish it with no offer
  *  pressed; only selecting a really listed offer and seeing
  *  its details does (tutorialMarketListingCounts, latched
- *  in App). Other
+ *  in App). V3.2090: «المخزون» orders «اضغط موردًا في
+ *  المخزون», so no press finishes stock-used either — any
+ *  HUD button no longer finishes it, and the resource rows
+ *  themselves were plain divs with no press at all; only
+ *  selecting a real traded resource row and seeing its
+ *  quantity does (tutorialStockResourceCounts, latched in
+ *  App). Other
  *  -used steps keep generic micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
@@ -200,7 +206,8 @@ export function tutorialUsePressCounts(flag: string,
   if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return false;
   if (flag === 'build-used' || flag === 'visit-used' ||
       flag === 'search-used' || flag === 'settings-used' ||
-      flag === 'bourse-used' || flag === 'market-used')
+      flag === 'bourse-used' || flag === 'market-used' ||
+      flag === 'stock-used')
     return false;
   return true;
 }
@@ -246,6 +253,15 @@ export function tutorialMarketListingCounts(
   listingId: string | null | undefined,
   listingIds: readonly string[] | null | undefined): boolean {
   return !!listingId && !!listingIds && listingIds.includes(listingId);
+}
+
+/** V3.2090: stock-used finishes only on selecting a
+ *  real traded resource row — unknown/empty never do,
+ *  and selecting spends nothing. */
+export function tutorialStockResourceCounts(
+  resource: string | null | undefined): boolean {
+  return !!resource &&
+    (TRADED_RESOURCES as string[]).includes(resource);
 }
 
 /** V3.1460: a practice step whose every practice building is
