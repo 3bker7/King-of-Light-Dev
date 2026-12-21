@@ -10664,3 +10664,14 @@ files). One-minute simulation sound (95,251 ticks, gold 1688,
 pop 16). Build green boot stamp V3.1864; manifest 427 files
 digest d6d3c326, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1865 cemetery graves count: cemetery grave counters printed
+bare ratios («2/30» in Inspector, «2/30 قبرًا» in Palace
+offices) while sibling cemetery faces name graves/deceased;
+now new gravesObjectCountAr names graves with oblique dual
+after «من» («2 قبران من 30 قبرًا», «من 2 قبرين», «3 قبور»)
+in both faces. Guard v31865 fail-before (5 defect fails +
+version/list) then green incl. 60 ticks; v31864, honest-text,
+advisor-daily green (12/12 files). One-minute simulation sound
+(91,313 ticks, gold 1577, pop 16). Build green boot stamp
+V3.1865; manifest 427 files digest bb8d2006, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

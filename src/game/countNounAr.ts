@@ -642,6 +642,14 @@ export const GRAVE_COUNT_FORMS_AR: CountNounFormsAr = {
 export const gravesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, GRAVE_COUNT_FORMS_AR)}`;
 
+export const GRAVE_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قبر', two: 'قبرين', few: 'قبور', many: 'قبرًا',
+};
+
+/** «من 2 قبرين» — grave count after a preposition (V3.1865). */
+export const gravesObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, GRAVE_OBJECT_COUNT_FORMS_AR)}`;
+
 export const VISIT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'زيارة', two: 'زيارتان', few: 'زيارات', many: 'زيارة',
 };

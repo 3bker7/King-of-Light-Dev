@@ -42,7 +42,7 @@ import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { purseExactGold } from '../game/investmentFinance';
-import { citizensCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, monthsCountAr, patientsCountAr, pointsCountAr, unitsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
+import { citizensCountAr, daysCountAr, deceasedCountAr, decisionsCountAr, faxesCountAr, gravesCountAr, gravesObjectCountAr, monthsCountAr, patientsCountAr, pointsCountAr, unitsCountAr, workersCountAr, yearsCountAr } from '../game/countNounAr';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -820,7 +820,7 @@ function SlotCard({
               </div>
               <span className="flex items-center gap-1.5">
                 <span className="text-xs font-extrabold text-[#6F5528] tabular-nums-latin">
-                  {plotGraves.length}/30
+                  {gravesCountAr(plotGraves.length)} من {gravesObjectCountAr(30)}
                   {stats.queued > 0 ? ` · ${deceasedCountAr(stats.queued)} بانتظار قبر` : ''}
                 </span>
                 {card && (

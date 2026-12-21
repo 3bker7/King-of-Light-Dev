@@ -1,6 +1,6 @@
 {
- "version": "V3.1864",
- "digest": "d6d3c32691d2d74d73669734370aa15713bdd0affa60f33e5a45f2dafe001be3",
+ "version": "V3.1865",
+ "digest": "bb8d2006679bffb31e5a0178aac44b1609a19decbbf522a9c36a756324da7635",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "aa67e89a9939414f4ada00665bf45c54519f826a53d11c56d628a76648c04f8f"
+   "sha256": "0c9fe5e5c6035d3094e1b89cb83657bfef9833863c9031fa7401de3a1e63c4ee"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "30a1ff7fd7257cc4209e9ae57397d09a55264b49f62d6735419dd86938075b76"
+   "sha256": "e06b68445d8f33333de2ee2dfad6425cb3ee425ab44341d4179272e9625c1c2b"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "21e6e54fac74c05a4925c9e5ee410ec7d37f1589a7b7fcb8ba7677a4df889aef"
+   "sha256": "fb9c0fb83a0f82d301524cd8fce2368e7595907fca71a0da5f637d879b44896a"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c0d49cbd6063b929d7e15316b7c7e93ccf615155e228087e0a0906fd53cd13f5"
+   "sha256": "9c6377d817a2e834064564bfcd78ccfbe1a820695be654c00698204eadcc35b0"
   },
   {
    "path": "src/game/visas.ts",

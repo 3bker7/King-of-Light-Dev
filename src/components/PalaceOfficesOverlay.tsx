@@ -1,6 +1,7 @@
 import {
-  adsCountAr, citizensCountAr, contractsCountAr, countedNounAr,
-  deceasedCountAr, GRAVE_COUNT_FORMS_AR, monthsCountAr, plotsCountAr,
+  adsCountAr, citizensCountAr, contractsCountAr,
+  deceasedCountAr, gravesCountAr, gravesObjectCountAr, monthsCountAr,
+  plotsCountAr,
   othersCountAr, recordsCountAr, requestsCountAr, seekersCountAr,
   singlesCountAr,
   sonsCountAr, timesCountAr, vacantSeatsCountAr, visitsCountAr,
@@ -1528,7 +1529,7 @@ export function PalaceOfficesOverlay({
               <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F3ECE0] border border-[#C9BEA9] text-[#3F352A]">
                 <span className="font-extrabold text-xs">مقبرة المملكة</span>
                 <span className="font-extrabold text-xs text-[#6F5528] tabular-nums-latin">
-                  {plotsCountAr(cemeteryStats.plots)} · {cemeteryStats.buried}/{cemeteryStats.capacity} {countedNounAr(cemeteryStats.capacity, GRAVE_COUNT_FORMS_AR)}
+                  {plotsCountAr(cemeteryStats.plots)} · {gravesCountAr(cemeteryStats.buried)} من {gravesObjectCountAr(cemeteryStats.capacity)}
                   {cemeteryStats.queued > 0
                     ? ` · ${deceasedCountAr(cemeteryStats.queued)} بانتظار قبر`
                     : ''}
