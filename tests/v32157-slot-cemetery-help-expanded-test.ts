@@ -1,4 +1,4 @@
-// V3.2157 — Slot cemetery help:
+// V3.2158 — Slot cemetery help:
 // the SlotCard «؟» beside
 // «قبور هذه القطعة» toggled
 // cemeteryHelpOpen and
@@ -27,7 +27,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2157', GAME_VERSION === 'V3.2157', GAME_VERSION);
+ok('version is V3.2158', GAME_VERSION === 'V3.2158', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(

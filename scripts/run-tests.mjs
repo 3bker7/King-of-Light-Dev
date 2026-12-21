@@ -1298,6 +1298,7 @@ export const CURATED = [
   'tests/v32155-citizen-drive-help-expanded-test.ts',
   'tests/v32156-citizen-family-help-expanded-test.ts',
   'tests/v32157-slot-cemetery-help-expanded-test.ts',
+  'tests/v32158-slot-shop-help-expanded-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

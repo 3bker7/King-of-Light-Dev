@@ -1051,7 +1051,9 @@ function SlotCard({
             {wardrobeCard && (
               <button
                 type="button"
-                aria-label="ما هذا؟"
+                aria-label="ما محل الملابس؟"
+                aria-expanded={shopHelpOpen}
+                aria-controls={`slot-shop-help-${cube.id}-${slot}`}
                 onClick={() => setShopHelpOpen((v) => !v)}
                 className="w-11 h-11 rounded-full border border-[#5B2A63] text-[#5B2A63] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#5B2A63] hover:text-white transition-colors"
               >
@@ -1117,7 +1119,7 @@ function SlotCard({
             </div>
           )}
           {shopHelpOpen && wardrobeCard && (
-            <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[#3E2344] space-y-1">
+            <div id={`slot-shop-help-${cube.id}-${slot}`} className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[#3E2344] space-y-1">
               <div className="font-extrabold text-[#5B2A63]">{wardrobeCard.titleAr}</div>
               {/* V3.1471: wardrobe benefit carries a real break. */}
               <div className="whitespace-pre-line">{wardrobeCard.benefitAr}</div>
