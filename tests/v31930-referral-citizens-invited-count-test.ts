@@ -26,18 +26,18 @@ ok('guard in curated list',
 
 const citizenLine = (citizens: number) =>
   referralView({ signedIn: false, citizens }).linesAr
-    .find((l) => l.startsWith('مواطنوك')) ?? '';
+    .find((l) => l.includes('مثالك الآن')) ?? '';
 ok('citizens singular named',
-  citizenLine(1) === 'مواطنوك: 1 مواطن — مثالك الآن 3 ذهب.',
+  citizenLine(1) === 'مواطنك: 1 مواطن — مثالك الآن 3 ذهب.',
   citizenLine(1));
 ok('citizens dual named',
-  citizenLine(2) === 'مواطنوك: 2 مواطنان — مثالك الآن 6 ذهب.',
+  citizenLine(2) === 'مواطناك: 2 مواطنان — مثالك الآن 6 ذهب.',
   citizenLine(2));
 ok('citizens few named',
   citizenLine(3) === 'مواطنوك: 3 مواطنين — مثالك الآن 9 ذهب.',
   citizenLine(3));
 ok('citizens many named',
-  citizenLine(11) === 'مواطنوك: 11 مواطنًا — مثالك الآن 33 ذهب.',
+  citizenLine(11) === 'مواطنك: 11 مواطنًا — مثالك الآن 33 ذهب.',
   citizenLine(11));
 
 const invitedLine = (invitedCount: number) =>

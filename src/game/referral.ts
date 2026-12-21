@@ -25,7 +25,7 @@ import {
   type OpenGoalsState,
 } from './openGoals';
 import {
-  citizensCountAr, diamondsCountAr, oldFriendPrizesCountAr,
+  citizensCountAr, countedVerbAr, diamondsCountAr, oldFriendPrizesCountAr,
   playersCountAr, readyReferralPrizesCountAr,
 } from './countNounAr';
 
@@ -124,8 +124,9 @@ export function referralView(input: {
       : 'عند الفتح تتسجل الدعوة وتكسبان معًا.',
     'بلا تسجيل دخول: لا تسجيل ولا جائزة.',
     `الداعي: ${diamondsCountAr(REFERRAL_INVITER_REWARD.diamonds)} + 3 ذهب/مواطن.`,
-    // V3.1930: name the counted noun («مواطنوك: 2 مواطنان»).
-    `مواطنوك: ${citizensCountAr(citizens)} — مثالك الآن ${inviterGold} ذهب.`,
+    // V3.1930: name the counted noun. V3.2053: header agrees
+    // with its count («مواطنك: 11 مواطنًا», plural kept at 3).
+    `${countedVerbAr(citizens, 'مواطنك', 'مواطناك', 'مواطنوك')}: ${citizensCountAr(citizens)} — مثالك الآن ${inviterGold} ذهب.`,
     'العدد يُحسب لحظة الضغط.',
     `المدعو: ${diamondsCountAr(REFERRAL_INVITEE_REWARD.diamonds)} + سكن الفراعنة دائمًا.`,
     'السكن خمسة مباني وأرضية بس.',
