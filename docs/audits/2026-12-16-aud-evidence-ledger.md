@@ -10271,3 +10271,14 @@ One-minute simulation sound (91,522 ticks, gold 1578,
 pop 16). Build green boot stamp V3.1830; manifest 427
 files digest 2d06feea, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1831 food cause unit counts: shortage cause lines printed
+shelf/warehouse stock bare («متوفر على الرفوف (2)», «2 في
+مخزن المملكة»); now via existing unitsCountAr («2 وحدتان»,
+«3 وحدات», «11 وحدة»). Guard v31831 fail-before (10 defect
+fails + version/list) then 26/26 green incl. 60 ticks;
+v31830, honest-text (36/36), advisor-daily (83/83) green;
+food-channel crash identical to V3.1830 base. One-minute
+simulation sound (97,803 ticks, gold 1569, pop 16). Build
+green boot stamp V3.1831; manifest 427 files digest
+0fc6611c, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

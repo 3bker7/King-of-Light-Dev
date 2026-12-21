@@ -971,6 +971,7 @@ export const CURATED = [
   'tests/v31828-market-buy-buttons-units-count-test.ts',
   'tests/v31829-embassy-header-counts-test.ts',
   'tests/v31830-advisor-unemployment-counts-test.ts',
+  'tests/v31831-food-cause-unit-counts-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

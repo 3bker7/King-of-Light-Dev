@@ -17,6 +17,7 @@
  *     month reports.
  */
 import { getChainBuildingStatus } from './chains';
+import { unitsCountAr } from './countNounAr';
 import { makeSlotKey } from './production';
 import type {
   BuildingStore,
@@ -234,7 +235,7 @@ export function explainFoodShortage(input: {
   if (shelf > 0) {
     return {
       good,
-      sentenceAr: `«${goodAr}» متوفر على الرفوف (${shelf}) — النقص عند هذه\nالأسرة مالي لا مخزوني.`,
+      sentenceAr: `«${goodAr}» متوفر على الرفوف (${unitsCountAr(shelf)}) — النقص عند هذه\nالأسرة مالي لا مخزوني.`,
       rootThemeId: null,
     };
   }
@@ -247,8 +248,8 @@ export function explainFoodShortage(input: {
     return {
       good,
       sentenceAr: inbound
-        ? `لا ${goodAr} على الرفوف بعد:\n${inWarehouse} في مخزن المملكة وحمّال في الطريق بها إلى\nالرف — النقص حلقة نقل لم تكتمل.\nومش وصول مضمون بتاريخ.`
-        : `لا ${goodAr} على الرفوف: ${inWarehouse} في مخزن المملكة لكن\nلا طلب نقل وصل بالرف بعد — حلقة النقل\nهي المكسورة.`,
+        ? `لا ${goodAr} على الرفوف بعد:\n${unitsCountAr(inWarehouse)} في مخزن المملكة وحمّال في الطريق بها إلى\nالرف — النقص حلقة نقل لم تكتمل.\nومش وصول مضمون بتاريخ.`
+        : `لا ${goodAr} على الرفوف: ${unitsCountAr(inWarehouse)} في مخزن المملكة لكن\nلا طلب نقل وصل بالرف بعد — حلقة النقل\nهي المكسورة.`,
       rootThemeId: null,
     };
   }
