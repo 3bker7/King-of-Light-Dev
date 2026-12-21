@@ -1,4 +1,4 @@
-// V3.2142 — Mizan help «؟»:
+// V3.2143 — Mizan help «؟»:
 // The «ما هذا؟» button in
 // BoursePanel toggles
 // mizanHelpOpen, revealing a
@@ -28,7 +28,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2142', GAME_VERSION === 'V3.2142', GAME_VERSION);
+ok('version is V3.2143', GAME_VERSION === 'V3.2143', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -46,10 +46,10 @@ ok('help button found once in panel',
 ok('aria-expanded bound to real open state',
   door.includes('aria-expanded={mizanHelpOpen}'), door);
 ok('aria-controls names the help container',
-  door.includes('aria-controls="mizan-help"'), door);
+  door.includes("aria-controls={compact ? 'mizan-help-compact' : 'mizan-help'}"), door);
 ok('container carries the id once',
-  (bp.match(/id="mizan-help"/g) || []).length === 1 &&
-  bp.indexOf('id="mizan-help"') >
+  (bp.match(/mizan-help-compact/g) || []).length === 2 &&
+  bp.indexOf("id={compact ? 'mizan-help-compact'") >
     bp.indexOf('{mizanHelpOpen && mizanCard && ('));
 ok('no aria-pressed on help button',
   !door.includes('aria-pressed'), door);

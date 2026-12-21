@@ -1,6 +1,6 @@
 {
- "version": "V3.2142",
- "digest": "33460aea845a0036ce72244728a9e80c9b20091773b1e282af82e7701129c6a7",
+ "version": "V3.2143",
+ "digest": "c632da8e60055dfb600cf6652da0e1eb664cb91855ea0b4d1fbc5379e52e3e16",
  "files": [
   {
    "path": "index.html",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "f1fd333e805cfdabf12576d59b5ac143644a9759724d0048a05ad75cd278ef78"
+   "sha256": "c9ae9f5db522f118ca28d5fa8e358e480cd4a12efb1552f3cea1fd76438faa2d"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e7a0f99259a7a1b8aecb38334094a2ddd79c2e9320f504ddb19efb33f8dad6e5"
+   "sha256": "851ff39b69dda3f8a62456c2aece5cbaf2e64548330557d4b2e9d64359239908"
   },
   {
    "path": "src/game/visas.ts",

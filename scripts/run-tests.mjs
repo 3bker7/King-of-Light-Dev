@@ -1283,6 +1283,7 @@ export const CURATED = [
   'tests/v32140-tutorial-options-expanded-test.ts',
   'tests/v32141-shares-help-expanded-test.ts',
   'tests/v32142-mizan-help-expanded-test.ts',
+  'tests/v32143-mizan-help-unique-id-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
