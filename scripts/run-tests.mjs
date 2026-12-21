@@ -1254,6 +1254,7 @@ export const CURATED = [
   'tests/v32111-inspector-help-accessible-name-test.ts',
   'tests/v32112-world-error-dismiss-accessible-name-test.ts',
   'tests/v32113-bank-collateral-toggle-accessible-test.ts',
+  'tests/v32114-bank-loan-term-toggle-accessible-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

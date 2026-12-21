@@ -479,13 +479,14 @@ export function BankOverlay({
                           key={t}
                           type="button"
                           onClick={() => setSelectedTerm(t)}
+                          aria-pressed={selectedTerm === t}
                           className={`min-h-11 rounded-full font-black text-xs transition-colors ${
                             selectedTerm === t
-                              ? 'bg-[#14524A] text-white'
+                              ? 'bg-[#14524A] text-white border border-[#14524A]'
                               : 'bg-[#FAF4E4] border border-[#DFC996] text-[#2B2118] hover:bg-[#ECDDB8]'
                           }`}
                         >
-                          {monthsCountAr(t)}
+                          {selectedTerm === t ? '✓ ' : ''}{monthsCountAr(t)}
                         </button>
                       ))}
                     </div>

@@ -1,4 +1,4 @@
-// V3.2113 — bank collateral land toggle buttons
+// V3.2114 — bank collateral land toggle buttons
 // were ~28px (p-1.5 text-xs, no min-h-11) and
 // their selected state was colour only, with no
 // aria-pressed for screen readers. Now each is a
@@ -12,7 +12,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2113', GAME_VERSION === 'V3.2113', GAME_VERSION);
+ok('version is V3.2114', GAME_VERSION === 'V3.2114', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
