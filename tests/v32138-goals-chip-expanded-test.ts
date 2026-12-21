@@ -1,4 +1,4 @@
-// V3.2138 — Goals chip door:
+// V3.2139 — Goals chip door:
 // The «أهداف اليوم» chip toggles
 // the goals panel with no
 // aria-expanded and no
@@ -27,7 +27,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2138', GAME_VERSION === 'V3.2138', GAME_VERSION);
+ok('version is V3.2139', GAME_VERSION === 'V3.2139', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(

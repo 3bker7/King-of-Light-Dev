@@ -83,6 +83,8 @@ export function ProvincePanelChip({
       type="button"
       onClick={onToggle}
       aria-label="الولايات"
+      aria-expanded={isOpen}
+      aria-controls="province-panel"
       className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap"
     >
       <Flag className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
@@ -131,7 +133,7 @@ export function ProvincePanel({
   return (
     <section
       dir="rtl"
-      data-ui="province-panel" className="game-panel panel-rise mt-1.5 w-[332px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] flex flex-col overflow-hidden"
+      id="province-panel" data-ui="province-panel" className="game-panel panel-rise mt-1.5 w-[332px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div data-ui="province-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2.5 panel-pinned-header">
