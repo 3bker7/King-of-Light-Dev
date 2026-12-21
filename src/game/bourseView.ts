@@ -8,7 +8,7 @@ import {
 import { getEffectiveBuyPrice, getSellPrice } from './economy';
 import { playerLevelFromState } from './personalGoals';
 import { formatSilverAr } from './silver';
-import { dealsCountAr, goodsCountAr, pointsCountAr, unitsCountAr, unitsObjectCountAr } from './countNounAr';
+import { countedVerbAr, dealsCountAr, goodsCountAr, pointsCountAr, unitsCountAr, unitsObjectCountAr } from './countNounAr';
 import type { GameState } from './types';
 
 // ── V3.333 bourse price/deal/source honesty ───────────────────────
@@ -147,8 +147,8 @@ export function boursePriceDealSourceView(
     'دي مش سوق اللاعبين.',
     'سوق اللاعبين مكانه لوحده.',
     `اليوم: اشتريت ${unitsObjectCountAr(boughtToday)} · بعت ${unitsObjectCountAr(soldToday)}.`,
-    `الإيصالات: ${dealsCountAr(book?.totalDeals ?? 0)}.`,
-    `مجموعها ${unitsCountAr(book?.totalQty ?? 0)}.`,
+    `${countedVerbAr(book?.totalDeals ?? 0, 'الإيصال', 'الإيصالان', 'الإيصالات')}: ${dealsCountAr(book?.totalDeals ?? 0)}.`,
+    `${countedVerbAr(book?.totalDeals ?? 0, 'مجموعه', 'مجموعهما', 'مجموعها')} ${unitsCountAr(book?.totalQty ?? 0)}.`,
     // V3.1561: receipt totals accumulate exact half-silver deal
     // prices past one gold — name gold and silver, not raw silver.
     `و${formatSilverAr(book?.totalSilver ?? 0)} مسجلة.`,
