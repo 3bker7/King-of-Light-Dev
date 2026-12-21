@@ -19,6 +19,7 @@ import { citizenHousingLabelAr } from '../game/houses';
 import { citizenFoodNeedVarietyEffectView, foodWaterStockView } from '../game/needs';
 import {
   citizensCountAr,
+  countedVerbAr,
   familiesCountAr,
   individualsCountAr,
   starsOrFractionCountAr,
@@ -301,7 +302,7 @@ function PopulationBody({
       </div>
       <div className="font-black mb-1.5">
         {filter === 'families'
-          ? `السجل المدني — الأسر (${familiesCountAr(families.length)})`
+          ? `السجل المدني — ${countedVerbAr(families.length, 'الأسرة', 'الأسرتان', 'الأسر')} (${familiesCountAr(families.length)})`
           : `السجل المدني — أسماء الناس (${citizensCountAr(shown.length)})`}
       </div>
       <div className="flex flex-wrap gap-1.5 mb-2">

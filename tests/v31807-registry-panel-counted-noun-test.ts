@@ -51,7 +51,7 @@ ok('no fixed members plural',
   !src.includes("family.members.length === 1 ? 'فرد' : 'أفراد'"));
 
 for (const line of [
-  `السجل المدني — الأسر (${familiesCountAr(11)})`,
+  `السجل المدني — الأسرة (${familiesCountAr(11)})`,
   `السجل المدني — أسماء الناس (${citizensCountAr(11)})`,
   `أسرة محمد — ${individualsCountAr(11)}`,
 ]) {
