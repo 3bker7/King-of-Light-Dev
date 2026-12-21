@@ -482,9 +482,13 @@ export function citizenWageAmbitionView(
   });
   const traitAr = TRAIT_LABELS_AR.ambition[citizen.traits?.ambition ?? 'balanced'];
   if (profile.saving) {
+    // V3.1929: name the counted noun on both counts («هدفه
+    // 2 مشروعان وعنده 1 مشروع»), like the reached-goal line
+    // below; the owned count stood bare and the target dual
+    // oblique. Display only.
     const targetAr = Number.isFinite(profile.targetProjects)
-      ? `هدفه ${profile.targetProjects} ${profile.targetProjects === 1 ? 'مشروع' : 'مشروعين'} وعنده ${ownedProjects}`
-      : `بيكرر مشروع ورا مشروع وعنده ${ownedProjects} دلوقتي`;
+      ? `هدفه ${projectsCountAr(profile.targetProjects)} وعنده ${projectsCountAr(ownedProjects)}`
+      : `بيكرر مشروع ورا مشروع وعنده ${projectsCountAr(ownedProjects)} دلوقتي`;
     // V3.908: spending also protects the employer wage reserve
     // (filled ad wage + unpaid) — the card surplus must match.
     // V3.1609: the card names money exactly — the wage reserve

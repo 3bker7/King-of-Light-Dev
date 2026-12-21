@@ -11741,3 +11741,33 @@ boot stamp V3.1928; manifest 427 files
 digest a3ee9482, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1929 ambition owned-projects
+count:
+The citizen-card ambition saving
+line printed the owned-project
+count bare («هدفه 2 مشروعين
+وعنده 1», «بيكرر مشروع ورا
+مشروع وعنده 3 دلوقتي») and the
+target dual oblique, while the
+reached-goal sibling line names
+it via projectsCountAr. Now both
+counts go through projectsCountAr
+from the countedNounAr family
+(V3.1689). Display only; no
+ambition target, reserve or
+economy number changed.
+Guard v31929 fail-before (6 defect
+fails + version/list, behavioral)
+then green 42/42 incl. 60 ticks;
+v31928, honest-text, advisor-daily
+green (11/11 files); payroll/
+ambition neighbor fails (7 files)
+identical on V3.1928 base, not
+this slice.
+One-minute simulation sound (94,033
+ticks, gold 648, pop 16). Build green
+boot stamp V3.1929; manifest 427 files
+digest 3476b91e, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
