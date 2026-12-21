@@ -1,4 +1,4 @@
-// V3.2145 — Private-books help «؟»:
+// V3.2146 — Private-books help «؟»:
 // the Inspector profit-books
 // help button toggled
 // privateBooksHelpOpen and
@@ -14,7 +14,7 @@
 // المشروع؟» + expanded +
 // id + controls, mirror of
 // requests/shares/mizan help
-// V3.2141-V3.2145.
+// V3.2141-V3.2146.
 import { readFileSync } from 'node:fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2145', GAME_VERSION === 'V3.2145', GAME_VERSION);
+ok('version is V3.2146', GAME_VERSION === 'V3.2146', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
