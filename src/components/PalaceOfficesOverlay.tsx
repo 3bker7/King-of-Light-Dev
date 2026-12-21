@@ -1233,6 +1233,7 @@ export function PalaceOfficesOverlay({
                   </div>
                   <button
                     type="button"
+                    aria-pressed={state.borderOpen}
                     disabled={!onToggleBorderOpen}
                     onClick={() => onToggleBorderOpen?.(!state.borderOpen)}
                     className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors disabled:opacity-60 ${
@@ -1241,7 +1242,7 @@ export function PalaceOfficesOverlay({
                         : 'bg-[#A83629] hover:bg-[#8E2B20] text-white'
                     }`}
                   >
-                    {state.borderOpen ? 'الحدود مفتوحة' : 'الحدود مغلقة'}
+                    {state.borderOpen ? '✓ ' : ''}{state.borderOpen ? 'الحدود مفتوحة' : 'الحدود مغلقة'}
                   </button>
                 </div>
                 {!state.borderOpen && (
