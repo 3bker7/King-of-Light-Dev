@@ -68,9 +68,13 @@ const signalsFor = (state: GameState, citizens: Citizen[]) =>
   });
 
 // Missing shop + missing wheat chain: both reasons name the count.
-for (const [n, phrase] of [
-  [1, '1 مواطن'], [2, '2 مواطنان'], [5, '5 مواطنين'],
-  [11, '11 مواطنًا'], [100, '100 مواطن'], [103, '103 مواطنين'],
+for (const [n, phrase, liveVerb, eatVerb] of [
+  [1, '1 مواطن', 'يعيش ويشتري', 'يأكل'],
+  [2, '2 مواطنان', 'يعيشان ويشتريان', 'يأكلان'],
+  [5, '5 مواطنين', 'يعيشون ويشترون', 'يأكلون'],
+  [11, '11 مواطنًا', 'يعيش ويشتري', 'يأكل'],
+  [100, '100 مواطن', 'يعيش ويشتري', 'يأكل'],
+  [103, '103 مواطنين', 'يعيشون ويشترون', 'يأكلون'],
 ] as const) {
   const state = createFreshGameState(99);
   state.totalMonths = TM;
@@ -79,10 +83,10 @@ for (const [n, phrase] of [
   const reasons = signalsFor(state, citizensOf(state, n))
     .map((s) => s.reasonAr);
   ok(`missing-shop reason ${n} counted form`,
-    reasons.some((r) => r.includes(`${phrase} يعيشون ويشترون بلا محل وسيط`)),
+    reasons.some((r) => r.includes(`${phrase} ${liveVerb} بلا محل وسيط`)),
     reasons.join(' | '));
   ok(`wheat-chain reason ${n} counted form`,
-    reasons.some((r) => r.includes(`${phrase} يأكلون ولا توجد سلسلة قمح`)),
+    reasons.some((r) => r.includes(`${phrase} ${eatVerb} ولا توجد سلسلة قمح`)),
     reasons.join(' | '));
 }
 

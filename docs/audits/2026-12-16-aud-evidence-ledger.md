@@ -10084,3 +10084,16 @@ honest-text, v31508 green (5/5 files). One-minute simulation
 sound (93,651 ticks, gold 1329, pop 17). Build green boot
 stamp V3.1814; manifest 427 files digest fcec3156, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1815 business-signals verb agreement: three signal reasons
+kept a fixed plural verb after a counted noun («11 مواطنًا
+يعيشون ويشترون», «2 مواطنان يأكلون», «11 بالغًا ينتظرون
+عملًا»), while 2 takes the dual verb and 11-99 the singular
+again. Now via countedVerbAr/waitingVerbAr («11 مواطنًا يعيش
+ويشتري», «2 مواطنان يأكلان», «2 بالغان ينتظران عملًا»);
+stale v31719 pins updated to the agreeing verbs. Guard v31815
+fail-before (13 defect fails + version/list) then 38/38 green
+incl. 60 ticks; v31815, v31719, v31814, honest-text,
+advisor-daily green (13/13 files). One-minute simulation
+sound (92,489 ticks, gold 1574, pop 16). Build green boot
+stamp V3.1815; manifest 427 files digest e1c65cfa, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

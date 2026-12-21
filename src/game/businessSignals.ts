@@ -31,7 +31,7 @@ import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
 import { workingCitizenIds } from './workerCounts';
 import { formatGoldAmountAr } from './silver';
-import { adultsCountAr, citizensCountAr, clothesCountAr, countedNounAr, familiesNeedingCountAr, individualsCountAr, shoesCountAr, sinceMonthsCountAr } from './countNounAr';
+import { adultsCountAr, citizensCountAr, clothesCountAr, countedNounAr, countedVerbAr, familiesNeedingCountAr, individualsCountAr, shoesCountAr, sinceMonthsCountAr, waitingVerbAr } from './countNounAr';
 import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
@@ -772,7 +772,7 @@ export function computeBusinessSignals(input: {
   if (!hasThemeBuilding(input.cubes, 'shop') && input.citizens.length > 0) {
     put({
       kind: 'service', source: 'missing_service', themeId: 'shop',
-      reasonAr: `${citizensCountAr(input.citizens.length)} يعيشون ويشترون بلا محل وسيط في المملكة\n— المملكة تحتاج محلًا`,
+      reasonAr: `${citizensCountAr(input.citizens.length)} ${countedVerbAr(input.citizens.length, 'يعيش', 'يعيشان', 'يعيشون')} ${countedVerbAr(input.citizens.length, 'ويشتري', 'ويشتريان', 'ويشترون')} بلا محل وسيط في المملكة\n— المملكة تحتاج محلًا`,
     });
   }
 
@@ -854,7 +854,7 @@ export function computeBusinessSignals(input: {
       && !hasThemeBuilding(input.cubes,'bakery') && input.citizens.length>0
       && (w('crops')>0 || Math.max(0,Math.floor(input.lastMonthStats.foodRevenue??0))>0)) {
     put({kind:'food',source:'missing_link',themeId:'wheat_farm',
-      reasonAr:`${citizensCountAr(input.citizens.length)} يأكلون ولا توجد سلسلة قمح ودقيق وخبز\nفي المملكة — أول حلقة مطلوبة مزرعة قمح`});
+      reasonAr:`${citizensCountAr(input.citizens.length)} ${countedVerbAr(input.citizens.length, 'يأكل', 'يأكلان', 'يأكلون')} ولا توجد سلسلة قمح ودقيق وخبز\nفي المملكة — أول حلقة مطلوبة مزرعة قمح`});
   }
 
   // V3.103 chain continuation (measured seed11): wheat_farm was
@@ -953,7 +953,7 @@ export function computeBusinessSignals(input: {
           kind: 'work',
           source: 'unemployment',
           themeId: e.t,
-          reasonAr: `${adultsCountAr(waiting.length)} ينتظرون عملًا وطريق المملكة الغالب يحتاج تعميق\n${themeAr(e.t)} القائمة بدل تشتيت التأسيس`,
+          reasonAr: `${adultsCountAr(waiting.length)} ${waitingVerbAr(waiting.length)} عملًا وطريق المملكة الغالب يحتاج تعميق\n${themeAr(e.t)} القائمة بدل تشتيت التأسيس`,
           waitingAdults: waiting.length,
         });
         if (crewLeft <= 0) break;
