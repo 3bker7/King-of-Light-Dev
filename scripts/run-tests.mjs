@@ -1196,6 +1196,7 @@ export const CURATED = [
   'tests/v32053-referral-citizens-header-agreement-test.ts',
   'tests/v32054-camp-residents-header-agreement-test.ts',
   'tests/v32055-clinic-needing-medicine-agreement-test.ts',
+  'tests/v32056-absence-stayed-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

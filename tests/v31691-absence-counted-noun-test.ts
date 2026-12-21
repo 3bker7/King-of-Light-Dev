@@ -48,7 +48,7 @@ const report = (over: Record<string, unknown> = {}) => ({
 } as AwayReportData);
 
 const summary = awaySummaryView(report()).linesAr.join('\n');
-ok('summary shielded 3 plural', summary.includes('فضلت: 3 مواطنين'), summary);
+ok('summary shielded 3 plural', summary.includes('3 مواطنين كانوا هيمشوا وفضلوا'), summary);
 ok('summary produced 5 plural',
   summary.includes('إنتاج مملكتك وانت غايب: 5 وحدات'), summary);
 ok('summary reputation 4 plural',

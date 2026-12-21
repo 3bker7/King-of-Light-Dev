@@ -15,7 +15,7 @@ import { ABSENCE_MAX_SECONDS } from './absenceClock';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
 import { formatDurationArabic, formatDurationObjectArabic } from './strings';
 import {
-  citizensCountAr, countedNounAr, pointsObjectCountAr,
+  citizensCountAr, countedNounAr, countedVerbAr, pointsObjectCountAr,
   timesObjectCountAr,
   DAY_COUNT_FORMS_AR, POINT_COUNT_FORMS_AR,
   SOUL_COUNT_FORMS_AR, UNIT_COUNT_FORMS_AR,
@@ -82,8 +82,10 @@ export function awaySummaryView(report: AwayReportData): {
         `سمعة المملكة ${absence.reputationDelta > 0 ? 'زادت' : 'نقصت'} ${pointsObjectCountAr(Math.abs(absence.reputationDelta))}`
       );
     if (absence.shieldedDefections > 0)
+      // V3.2056: verb phrase agrees with the count («1 مواطن كان
+      // هيمشي وفضل», dual at two, plural 3-10, singular at 11).
       linesAr.push(
-        `ناس كانت هتمشي وفضلت: ${citizensCountAr(absence.shieldedDefections)}`
+        `${citizensCountAr(absence.shieldedDefections)} ${countedVerbAr(absence.shieldedDefections, 'كان هيمشي وفضل', 'كانا هيمشيان وفضلا', 'كانوا هيمشوا وفضلوا')}`
       );
     // V3.1274 owner decision: kingdom stays alive while locked,
     // so the summary must name both sides — wages paid and

@@ -43,7 +43,7 @@ const report = {
 
 const summary = awaySummaryView(report).linesAr.join('\n');
 ok('summary shielded names citizens',
-  summary.includes('ناس كانت هتمشي وفضلت: 3 مواطنين'), summary);
+  summary.includes('3 مواطنين كانوا هيمشوا وفضلوا'), summary);
 
 const detail = absenceTimeShieldSettlementView(report).linesAr.join('\n');
 ok('daily settlements name times',
