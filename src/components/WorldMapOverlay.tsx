@@ -18,6 +18,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { GOLD_BAND_LABELS_AR, selectNearestKingdoms } from '../net/worldMap';
+import { otherKingdomsCountAr } from '../game/countNounAr';
 import { copyTextToClipboard, searchKingdoms } from '../game/openWorld';
 import { chebyshevWorldDistance } from '../net/worldSpawn';
 import type {
@@ -439,7 +440,7 @@ export function WorldMapOverlay({
             <div>
               <h2 className="text-sm font-extrabold">خريطة العالم</h2>
               <p className="text-xs font-bold text-white/85 tabular-nums-latin">
-                أقرب {nearestOtherKingdoms.length} مملكة أخرى (بحد أقصى 200) · موقعك ({myPos.wx}, {myPos.wy})
+                أقرب {otherKingdomsCountAr(nearestOtherKingdoms.length)} (بحد أقصى {otherKingdomsCountAr(200)}) · موقعك ({myPos.wx}, {myPos.wy})
               </p>
             </div>
           </div>

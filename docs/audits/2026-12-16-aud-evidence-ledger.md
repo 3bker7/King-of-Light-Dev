@@ -12495,3 +12495,32 @@ files digest 2ed57ac2,
 candidate rules 8d6a81fc
 excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1956 World-map kingdoms
+counted noun: the world-map
+header printed a fixed singular
+for every nearest-kingdom count
+and a bare cap («أقرب 2 مملكة
+أخرى (بحد أقصى 200)»). Both
+counts now name other kingdoms
+through the countedNounAr
+family, dual included («2
+مملكتان أخريان», «200 مملكة
+أخرى»). Display only; the 200
+selection cap and no frozen-
+economy number changed. Guard
+v31956 failed before (helper
+absent, fixed singular in
+source) then green 13/13 incl.
+60 ticks; v31955, honest-text
+(36/36), advisor-daily (83/83)
+green; v31092 one fail
+identical on V3.1955 base, not
+this slice. One-minute
+simulation sound (92,608
+ticks, gold 1286, pop 13).
+Build green boot stamp
+V3.1956; manifest 427 files
+digest 07b16e21, candidate
+rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

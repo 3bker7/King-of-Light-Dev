@@ -1,6 +1,6 @@
 {
- "version": "V3.1955",
- "digest": "2ed57ac2d93d7aa87f5fa736c4ed0846f4ebb8cda0930c041c68851828958ab2",
+ "version": "V3.1956",
+ "digest": "07b16e21a7d0fc593dc7a758665521f5ad433fa293c884abdcf7e90bb4221397",
  "files": [
   {
    "path": "index.html",
@@ -652,7 +652,7 @@
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "738f7db46d5479cf3699716064b373411a5d20b4138eed9ef830acfd7d385f13"
+   "sha256": "aa5e0a1c573daddffa1aaccab591467df9a61f3082c37b8472775323d75bcc29"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "d8b8237e35f38c614a88324e2840d78c49984a68c34e01e2a4da2f077f3410db"
+   "sha256": "508221620ea11a2946f9a6098dfe5c44a164b48dfab2e26fe59ad628e89ab29e"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c848d2b5bbe2f74d03af0fe820bb68d393f02ecf894724754567b73049a5916a"
+   "sha256": "4acb8cddd1cac1e943a4c7d85ead00423fb1df8616637ea4391787d2decb107b"
   },
   {
    "path": "src/game/visas.ts",

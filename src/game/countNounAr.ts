@@ -1278,6 +1278,15 @@ export const KINGDOM_COUNT_FORMS_AR: CountNounFormsAr = {
 export const kingdomsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, KINGDOM_COUNT_FORMS_AR)}`;
 
+export const OTHER_KINGDOM_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مملكة أخرى', two: 'مملكتان أخريان',
+  few: 'ممالك أخرى', many: 'مملكة أخرى',
+};
+
+/** «2 مملكتان أخريان» / «3 ممالك أخرى» — other-kingdom count. */
+export const otherKingdomsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OTHER_KINGDOM_COUNT_FORMS_AR)}`;
+
 export const EMBASSY_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'سفارة', two: 'سفارتان', few: 'سفارات', many: 'سفارة',
 };
