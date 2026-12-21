@@ -1054,7 +1054,7 @@ export function citizenFoodNeedVarietyEffectView(
       `الواصل له حوالي ${unitsOrFractionCountAr(citizenReachablePerCitizen)} للفرد`,
       `نصيب مخزن المملكة ${unitsOrFractionCountAr(Number(agg.access.foodPerCapita.toFixed(2)))}`,
       `مخزون أسرته ${unitsOrFractionCountAr(citizenHouseholdPantry)}`,
-      `أفراد أسرته: ${individualsCountAr(citizenHouseholdMembers)}`,
+      `${countedVerbAr(citizenHouseholdMembers, 'فرد أسرته', 'فردا أسرته', 'أفراد أسرته')}: ${individualsCountAr(citizenHouseholdMembers)}`,
       ...(operatingSource
         ? []
         : ['مخزن المملكة مقفل بلا مصدر شغال', 'مش محسوب واصل له']),

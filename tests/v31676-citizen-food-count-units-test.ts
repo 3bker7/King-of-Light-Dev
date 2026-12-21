@@ -82,7 +82,7 @@ const state = {
 const view = citizenFoodNeedVarietyEffectView(state, 1);
 const text = view.linesAr.join('\n');
 const expected = [
-  'أفراد أسرته: 2 فردان',
+  'فردا أسرته: 2 فردان',
   'متوسطه 0 من 100',
   'أقل من 60 نقطة',
   'المواطنون المسجلون: 4 مواطنين',

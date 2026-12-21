@@ -78,7 +78,7 @@ const state = {
 
 const view = citizenFoodNeedVarietyEffectView(state, 1);
 const expected = [
-  'أفراد أسرته: 2 فردان',
+  'فردا أسرته: 2 فردان',
   'المواطنون المسجلون: 4 مواطنين',
   'تحت 25 نقطة: 0 مواطن',
   'من 25 لأقل من 60 نقطة: 0 مواطن',
