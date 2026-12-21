@@ -10863,3 +10863,15 @@ identical on V3.1879 base. One-minute simulation sound
 (96,136 ticks, gold 1684, pop 16). Build green boot stamp
 V3.1880; manifest 427 files digest 31658cd8, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1881 build-menu oblique buildings: shortage counts after
+«لـ» printed the nominative dual («ناقص ذهب لـ2 مبنيان»,
+reachable food L1 gold 40) and the section numerator was
+bare («القسم: 17 من 51 مبنى»); now via new
+buildingsObjectCountAr and buildingsCountAr («لـ2 مبنيين»,
+«القسم: 17 مبنى من 51 مبنى»). Guard v31881 fail-before
+(9 defect fails + version/list) then green incl. 60 ticks;
+v31880, v31704 (pins updated), honest-text, advisor-daily
+green (13/13 files). One-minute simulation sound
+(94,499 ticks, gold 1688, pop 16). Build green boot stamp
+V3.1881; manifest 427 files digest 2dc46c76, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

@@ -6,7 +6,9 @@
 // singular via the V3.1689 countedNounAr helper. Display only.
 import { readFileSync } from 'node:fs';
 import { buildMenuLockReasonView } from '../src/game/buildMenu';
-import { buildingsCountAr } from '../src/game/countNounAr';
+import {
+  buildingsCountAr, buildingsObjectCountAr,
+} from '../src/game/countNounAr';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { GAME_VERSION } from '../src/game/updateGuard';
 
@@ -39,7 +41,7 @@ const view = buildMenuLockReasonView({
 });
 const joined = view.linesAr.join('\n');
 ok('section count named form',
-  joined.includes(`القسم: ${view.total} من ${buildingsCountAr(view.totalAll)}.`),
+  joined.includes(`القسم: ${buildingsCountAr(view.total)} من ${buildingsObjectCountAr(view.totalAll)}.`),
   view.linesAr[0]);
 ok('unlocked/locked named form',
   joined.includes(
@@ -50,7 +52,7 @@ ok('ready count named form',
   view.linesAr.join(' | '));
 ok('shortage counts named form',
   joined.includes(
-    `ناقص ذهب لـ${buildingsCountAr(view.goldShort)} · خامات لـ${buildingsCountAr(view.materialShort)}.`),
+    `ناقص ذهب لـ${buildingsObjectCountAr(view.goldShort)} · خامات لـ${buildingsObjectCountAr(view.materialShort)}.`),
   view.linesAr.join(' | '));
 // Level 1 locks part of the category: small counts must
 // print plural/dual forms, not the fixed singular.
@@ -64,7 +66,7 @@ ok('level1 unlocked/locked named form',
   view1.linesAr[1]);
 ok('level1 shortage named form',
   view1.linesAr.join('\n').includes(
-    `ناقص ذهب لـ${buildingsCountAr(view1.goldShort)} · خامات لـ${buildingsCountAr(view1.materialShort)}.`),
+    `ناقص ذهب لـ${buildingsObjectCountAr(view1.goldShort)} · خامات لـ${buildingsObjectCountAr(view1.materialShort)}.`),
   view1.linesAr.join(' | '));
 ok('no fixed-form building count',
   !/لـ(3|4|5|6|7|8|9|10) مبنى[ .·]/.test(joined) &&

@@ -246,6 +246,15 @@ export const BUILDING_COUNT_FORMS_AR: CountNounFormsAr = {
 export const buildingsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, BUILDING_COUNT_FORMS_AR)}`;
 
+export const BUILDING_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'مبنى', two: 'مبنيين', few: 'مبانٍ', many: 'مبنى',
+};
+
+/** «لـ2 مبنيين» / «من 3 مبانٍ» — building count after a
+ *  preposition (oblique dual, V3.1881). */
+export const buildingsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, BUILDING_OBJECT_COUNT_FORMS_AR)}`;
+
 export const MOVEMENT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'حركة', two: 'حركتان', few: 'حركات', many: 'حركة',
 };
