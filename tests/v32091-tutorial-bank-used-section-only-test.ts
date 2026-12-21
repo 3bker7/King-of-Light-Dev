@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version is V3.2174', GAME_VERSION === 'V3.2174', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32091-tutorial-bank-used-section-only-test.ts'"));
@@ -65,18 +65,23 @@ ok('earlier steps still press-proof',
   counts('market-used', 'اضغط عرض قمح') === false);
 ok('other used steps keep generic press',
   counts('notifications-used', 'تنبيه') === false);
-// Panel chips are real section buttons that scroll and
-// highlight; App latches bank-used only from selection.
+// Panel chips are real section buttons; V3.2174: a chip
+// shows its section alone (no scroll, no stacking) and
+// App still latches bank-used only from selection.
 const panel = readFileSync('src/components/BankOverlay.tsx', 'utf8');
 ok('panel section chip is a select button',
   panel.includes('اضغط قسم') && panel.includes('onSelectSection') &&
   panel.includes('aria-pressed') && panel.includes('selectedSection'));
-ok('panel sections carry scroll targets',
+ok('panel shows selected section alone (V3.2174)',
   panel.includes('bank-section-palace') &&
   panel.includes('bank-section-loan') &&
   panel.includes('bank-section-istisna') &&
   panel.includes('bank-section-bank') &&
-  panel.includes('scrollIntoView'));
+  panel.includes("selectedSection === 'palace' && (") &&
+  panel.includes("selectedSection === 'loan' && (") &&
+  panel.includes("selectedSection === 'istisna' && (") &&
+  panel.includes("selectedSection === 'bank' && (") &&
+  !panel.includes('scrollIntoView'));
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('App latches bank-used from selection',
   app.includes('tutorialBankSectionCounts') &&

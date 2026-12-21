@@ -67,9 +67,9 @@ interface BankOverlayProps {
   onRepayLoanFull: () => void;
   onActivateIstisna: () => void;
   onRepayIstisnaFull: () => void;
-  /** V3.2091: pressing a section chip scrolls to and
-   *  highlights that real section, spending nothing;
-   *  App latches the tutorial bank-used from it. */
+  /** V3.2091/V3.2173: pressing a section chip shows that
+   *  real section alone, spending nothing; App latches
+   *  the tutorial bank-used from it. */
   onSelectSection?: (section: string) => void;
 }
 
@@ -82,12 +82,10 @@ export function BankOverlay({
   onRepayIstisnaFull,
   onSelectSection,
 }: BankOverlayProps) {
-  const [selectedSection, setSelectedSection] = useState<string | null>(null);
+  const [selectedSection, setSelectedSection] = useState<string>('palace');
   const selectSection = (section: string) => {
     setSelectedSection(section);
     onSelectSection?.(section);
-    document.getElementById(`bank-section-${section}`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const sectionRing = (section: string) =>
     selectedSection === section
@@ -253,9 +251,9 @@ export function BankOverlay({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
-          {/* V3.2091: real section navigation — the bank is
-              stacked sections, not tabs; a chip scrolls to
-              and highlights its section, hiding nothing. */}
+          {/* V3.2173: real section navigation — a chip shows
+              its section alone under the shared source card,
+              instead of four stacked sections crowding. */}
           <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="أقسام البنك">
             {([
               ['palace', 'القصر'], ['loan', 'القرض'],
@@ -290,6 +288,7 @@ export function BankOverlay({
             );
           })()}
           {/* SECTION 1: قصر الشعب */}
+          {selectedSection === 'palace' && (
           <div id="bank-section-palace" className={`p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-1.5 shadow-xs scroll-mt-3${sectionRing('palace')}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
@@ -304,8 +303,10 @@ export function BankOverlay({
               ذهب القصر: منه القروض الحسنة، وإليه رسوم العالم.
             </p>
           </div>
+          )}
 
           {/* SECTION 2: قرضك الحسن (قصر الشعب) */}
+          {selectedSection === 'loan' && (
           <div id="bank-section-loan" className={`p-3.5 rounded-xl bg-[#FDF8EC] border border-[#DFC996] space-y-3 scroll-mt-3${sectionRing('loan')}`}>
             <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-2">
               <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
@@ -585,6 +586,7 @@ export function BankOverlay({
               </div>
             )}
           </div>
+          )}
 
           {/* SECTION 2ب: استصناع البناء (بنك الشعب) — Board queue #2.
               Every number below is computed from live state: the
@@ -593,7 +595,7 @@ export function BankOverlay({
               deferred price. The text states the istisna' ruling:
               the bank commissions and bears delivery risk, owns at
               delivery, and sells at the declared deferred price. */}
-          {(() => {
+          {selectedSection === 'istisna' && (() => {
             const ist = state.constructionIstisna;
             const marginRate = computeIstisnaMarginRate(state.inflationIndex);
             const marginPct = (marginRate * 100).toFixed(1).replace(/\.0$/, '');
@@ -806,6 +808,7 @@ export function BankOverlay({
           })()}
 
           {/* SECTION 3: بنك الشعب (بوت البورصة والأراضي) */}
+          {selectedSection === 'bank' && (
           <div id="bank-section-bank" className={`p-3.5 rounded-xl bg-[#FDF8EC] border border-[#DFC996] space-y-2.5 scroll-mt-3${sectionRing('bank')}`}>
             <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-2">
               <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
@@ -848,6 +851,7 @@ export function BankOverlay({
               </span>
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>
