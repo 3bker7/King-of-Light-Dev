@@ -13455,3 +13455,43 @@ files digest 36bdbfe8,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1987 advisor unmet-
+needs dual pronoun:
+the unmet-needs
+header printed a
+fixed singular
+pronoun after every
+family total («2
+أسرتان بلا
+احتياجها»). Now
+countedVerbAr agrees
+(«احتياجهما» at
+two; singular kept
+at 1/3/11). Display
+only; no needs count
+or frozen-economy
+number changed.
+Guard v31987 failed
+before (4 defect
+fails behaviorally
+via advisorBriefing,
+plus version/list)
+then green 11/11
+incl. 60 ticks;
+v31387 pin updated,
+v31986, honest-text,
+advisor-daily green
+(12/12 files); v3545
+and v3806 fails
+identical to base.
+One-minute
+simulation sound
+(90,377 ticks, gold
+1578, pop 16). Build
+green boot stamp
+V3.1987; manifest 427
+files digest ba3092a6,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

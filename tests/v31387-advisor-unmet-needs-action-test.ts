@@ -42,7 +42,8 @@ const monthly = (over: any = {}) =>
   } as never).lines;
 
 const unmetLine = (lines: any[]) =>
-  lines.find((l: any) => l.textAr.includes('بلا احتياجها'));
+  // V3.1987: pronoun agrees with total («احتياجهما» at two).
+  lines.find((l: any) => l.textAr.includes('بلا احتياج'));
 const stats = (humanNeedUnmet: any) => ({ unmetFood: 0, humanNeedUnmet });
 
 // Biggest unmet need (coal 4), no producer standing: prepare

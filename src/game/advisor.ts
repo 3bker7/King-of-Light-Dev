@@ -3229,7 +3229,9 @@ export function computeAdvisorBriefing(
         // Arabic name — never the raw English resource key, and no
         // joined line reaching 12 words (احمد law 2026-12-17).
         textAr: [
-          `${familiesCountAr(total)} بلا احتياجها الشهر الماضي:`,
+          // V3.1987: pronoun agrees with the total («2 أسرتان بلا
+          // احتياجهما»), never fixed singular after the dual.
+          `${familiesCountAr(total)} بلا ${countedVerbAr(total, 'احتياجها', 'احتياجهما', 'احتياجها')} الشهر الماضي:`,
           ...entries.map(
             ([g, n]) => `${STRINGS.resources[g] ?? 'احتياج'}: ${familiesCountAr(n)}`
           ),
