@@ -12430,3 +12430,33 @@ V3.1953; manifest 427 files
 digest b1b7d704, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1954 Observatory counters
+counted noun: the advisor
+observatory lines printed three
+counters bare («مشاريع خاصة
+قائمة: 2», «طلبات استثمار
+معلقة: 3», defection ratio
+«انشقاق: 0 من 3»), while
+sibling counted faces name
+their noun through the
+countedNounAr family. The
+counters now name projects,
+requests and families, with
+the oblique dual after «من»
+(new familiesObjectCountAr).
+Display only; no measurement
+or frozen-economy number
+changed. Guard v31954 failed
+before (9 defect fails) then
+green incl. 60 ticks; v31953,
+honest-text, advisor-daily,
+v395, v31652, v31758 green
+(15/15 files). One-minute
+simulation sound (93,959
+ticks, gold 1286, pop 13).
+Build green boot stamp
+V3.1954; manifest 427 files
+digest 2004e307, candidate
+rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

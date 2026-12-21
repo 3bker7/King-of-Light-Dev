@@ -272,6 +272,15 @@ export const FAMILY_COUNT_FORMS_AR: CountNounFormsAr = {
 export const familiesCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, FAMILY_COUNT_FORMS_AR)}`;
 
+export const FAMILY_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أسرة', two: 'أسرتين', few: 'أسر', many: 'أسرة',
+};
+
+/** «من 2 أسرتين» / «من 11 أسرة» — family count after a
+ *  preposition (oblique dual, V3.1954). */
+export const familiesObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, FAMILY_OBJECT_COUNT_FORMS_AR)}`;
+
 export const MONTH_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'شهر', two: 'شهران', few: 'أشهر', many: 'شهر',
 };

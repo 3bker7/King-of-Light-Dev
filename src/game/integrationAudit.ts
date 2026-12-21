@@ -19,7 +19,7 @@ import { assessHouseholds, DEFECTION_RISK_SCORE } from './defection';
 import { runMizanDetectors } from './mizanDetectors';
 import { workingCitizenIds } from './workerCounts';
 import { computeTaxMoodDelta } from './taxPolicy';
-import { pointsObjectCountAr } from './countNounAr';
+import { familiesCountAr, familiesObjectCountAr, pointsObjectCountAr, projectsCountAr, requestsCountAr } from './countNounAr';
 import { formatSilverAr } from './silver';
 import type { Citizen, Cube, GameState, TaxPolicy } from './types';
 
@@ -129,8 +129,8 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     `الفقر: ${pct(m.poverty)} أسرة`,
     `الأغنياء: ${pct(m.rich)} مواطن (سقف المالك ٣٠٪)`,
     `البطالة: ${pct(m.unemployment)} بالغ`,
-    `مشاريع خاصة قائمة: ${m.privateProjects} · طلبات استثمار معلقة:\n${m.pendingInvestmentRequests} (تمويل مطلوب ${m.pendingGrantAskGold} ذهب)`,
-    `متأخرات رواتب مجمعة: ${formatSilverAr(m.arrearsSilver)} · أسر في خطر\nانشقاق: ${m.defectionRiskHouseholds} من ${m.households}`,
+    `مشاريع خاصة قائمة: ${projectsCountAr(m.privateProjects)}\nطلبات استثمار معلقة: ${requestsCountAr(m.pendingInvestmentRequests)}\nتمويل مطلوب ${m.pendingGrantAskGold} ذهب`,
+    `متأخرات رواتب مجمعة: ${formatSilverAr(m.arrearsSilver)} · أسر في خطر\nانشقاق: ${familiesCountAr(m.defectionRiskHouseholds)} من ${familiesObjectCountAr(m.households)}`,
   ];
   return m;
 }
@@ -196,7 +196,7 @@ export function policyChain(state: MeasurementState): PolicyChain {
     taxMoodDelta,
     defectionRiskHouseholds: m.defectionRiskHouseholds,
     households: m.households,
-    lineAr: `سلسلة القرار: ${decisionAr}\nومتأخرات مجمعة ${formatSilverAr(m.arrearsSilver)} ← أثر مزاج ${pointsObjectCountAr(taxMoodDelta)}\n← سمعة ${Math.round(state.reputation)} من 100 تتحرك بالرضا ورأي الناس\nلا بالمستويات ← أسر في خطر انشقاق\n${m.defectionRiskHouseholds} من ${m.households}.`,
+    lineAr: `سلسلة القرار: ${decisionAr}\nومتأخرات مجمعة ${formatSilverAr(m.arrearsSilver)} ← أثر مزاج ${pointsObjectCountAr(taxMoodDelta)}\n← سمعة ${Math.round(state.reputation)} من 100 تتحرك بالرضا ورأي الناس\nلا بالمستويات ← أسر في خطر انشقاق\n${familiesCountAr(m.defectionRiskHouseholds)} من ${familiesObjectCountAr(m.households)}.`,
   };
 }
 
