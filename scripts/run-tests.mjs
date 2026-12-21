@@ -1176,6 +1176,7 @@ export const CURATED = [
   'tests/v32033-bourse-receipts-header-agreement-test.ts',
   'tests/v32034-bank-seized-lands-header-agreement-test.ts',
   'tests/v32035-registry-families-header-agreement-test.ts',
+  'tests/v32036-chain-staffed-seats-header-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

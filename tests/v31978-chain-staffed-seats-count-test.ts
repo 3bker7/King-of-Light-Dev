@@ -43,7 +43,7 @@ ok('chain lines under 12 words',
 
 const src = readFileSync('src/game/materialChains.ts', 'utf8');
 ok('source uses seatsCountAr for staffed seats',
-  src.includes('المقاعد العاملة: ${seatsCountAr(staffedSeats)}'));
+  src.includes(': ${seatsCountAr(staffedSeats)}'));
 ok('no bare staffedSeats interpolation left',
   !src.includes('مقاعد عاملة ${staffedSeats}'));
 

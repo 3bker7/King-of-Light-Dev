@@ -29,8 +29,9 @@ import {
 import { SHOP_CAPACITY, WAREHOUSE_CAPACITY } from './storageDistribution';
 import type { PriceMap, TradedResourceKey } from './types';
 import {
-  buildingsCountAr, citizensCountAr, pairsCountAr, plotsCountAr,
-  seatsCountAr, timesObjectCountAr, unitsCountAr, unitsObjectCountAr,
+  buildingsCountAr, citizensCountAr, countedVerbAr, pairsCountAr,
+  plotsCountAr, seatsCountAr, timesObjectCountAr, unitsCountAr,
+  unitsObjectCountAr,
 } from './countNounAr';
 
 export interface MaterialChain {
@@ -463,7 +464,7 @@ export function deriveMaterialChainPulse(state: GameState): {
          `${pulse.unmetAr}.`,
          LEDGER_ONLY_AR[chain.id] ?? ''].join('\n')
       : [`${chain.nameAr}: ${buildingsCountAr(buildings)}.`,
-         `المقاعد العاملة: ${seatsCountAr(staffedSeats)} · مخزون ${unitsCountAr(stockUnits)}.`,
+         `${countedVerbAr(staffedSeats, 'المقعد العامل', 'المقعدان العاملان', 'المقاعد العاملة')}: ${seatsCountAr(staffedSeats)} · مخزون ${unitsCountAr(stockUnits)}.`,
          // V3.1013: in-transit beside the stock count must
          // declare it is not stock here and no dated arrival
          // is promised.
