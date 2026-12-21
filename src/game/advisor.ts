@@ -2166,7 +2166,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
   // office === 'labor'
   const cvs = getActiveCVs(state.citizens, state.totalMonths, state.cubes);
   const unfilledAds = state.privateAds.filter((a) => a.filledBy === null).length;
-  const dataAr = `السير الذاتية النشطة: ${resumesCountAr(cvs.length)}\nإعلانات القطاع الخاص الشاغرة: ${adsCountAr(unfilledAds)}`;
+  const dataAr = `${countedVerbAr(cvs.length, 'السيرة الذاتية النشطة', 'السيرتان الذاتيتان النشطتان', 'السير الذاتية النشطة')}: ${resumesCountAr(cvs.length)}\n${countedVerbAr(unfilledAds, 'إعلان القطاع الخاص الشاغر', 'إعلانا القطاع الخاص الشاغران', 'إعلانات القطاع الخاص الشاغرة')}: ${adsCountAr(unfilledAds)}`;
 
   if (cvs.length === 0) {
     return {

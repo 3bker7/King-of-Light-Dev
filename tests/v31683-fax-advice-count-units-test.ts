@@ -83,9 +83,9 @@ const lines: string[] = [];
   const s2: GameState = { ...s, citizens: [...s.citizens, worker], privateAds: [ad] };
   const a = adviseFax(fax('fx-l', 'labor'), s2);
   lines.push(a.dataAr);
-  ok('cvs name resumes', a.dataAr.includes('السير الذاتية النشطة: 1 سيرة'), a.dataAr);
+  ok('cvs name resumes', a.dataAr.includes('السيرة الذاتية النشطة: 1 سيرة'), a.dataAr);
   ok('ads name postings',
-    a.dataAr.includes('إعلانات القطاع الخاص الشاغرة: 1 إعلان'), a.dataAr);
+    a.dataAr.includes('إعلان القطاع الخاص الشاغر: 1 إعلان'), a.dataAr);
 }
 
 ok('fax data lines under 12 words',

@@ -794,7 +794,7 @@ export function PalaceOfficesOverlay({
               <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-extrabold text-[#2B2118]">
-                    السير الذاتية النشطة
+                    {countedVerbAr(activeCvs.length, 'السيرة الذاتية النشطة', 'السيرتان الذاتيتان النشطتان', 'السير الذاتية النشطة')}
                   </span>
                   <span className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
                     {seekersCountAr(activeCvs.length)}
