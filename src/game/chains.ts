@@ -7,7 +7,7 @@ import {
   POPULATION_REMEDY,
   remedyLabelInText,
 } from './remedies';
-import { unitsCountAr } from './countNounAr';
+import { unitsCountAr, unitsObjectCountAr } from './countNounAr';
 import { wholesalePrice } from './pricing';
 import { formatSilverAr } from './silver';
 import { brokerQuote, type InstantTrade } from './liveBourse';
@@ -3372,7 +3372,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     return live ? ownerOfCube(live) : frozen;
   };
   const orderLabel = (job: TransportJob, verb: 'شراء' | 'بيع'): string =>
-    `${verb} ${job.amount} ${ORDER_RESOURCE_AR[job.resource] ?? job.resource} بسعر الجملة (${formatSilverAr(job.order?.priceSilver ?? 0)})`;
+    `${verb} ${unitsObjectCountAr(job.amount)} ${ORDER_RESOURCE_AR[job.resource] ?? job.resource} بسعر الجملة (${formatSilverAr(job.order?.priceSilver ?? 0)})`;
   const settleOrder = (job: TransportJob): boolean => {
     const order = job.order;
     if (!order) return true;

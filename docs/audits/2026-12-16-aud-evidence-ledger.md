@@ -10320,3 +10320,14 @@ sound (89,109 ticks, gold 1577, pop 16). Build green boot
 stamp V3.1834; manifest 427 files digest d45f7a36,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1835 wholesale-order amount count nouns: broker order
+ledger label printed the amount bare («شراء 2 القمح بسعر
+الجملة»); now via existing unitsObjectCountAr («شراء 2
+وحدتين القمح», «بيع 11 وحدة الخبز»). Guard v31835
+fail-before (3 defect fails + version/list) then green
+incl. 60 ticks; v31835, v31834, v31579, honest-text,
+advisor-daily green (13/13 files). One-minute simulation
+sound (90,833 ticks, gold 1577, pop 16). Build green boot
+stamp V3.1835; manifest 427 files digest f4d2800a,
+candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
