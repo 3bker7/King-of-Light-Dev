@@ -11272,3 +11272,20 @@ simulation sound (97,552 ticks, gold 1570, pop 16).
 Build green boot stamp V3.1907; manifest 427 files
 digest 2fed74ae, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1908 cancel-return load litres: the blocked
+shipment-cancel toast named capacity and occupied in
+kg and litres (V3.1907) but the load itself in kg
+only «مش سايبين مكان للحمل 1 كيلو.», while the
+return-room check blocks on volume too, so a
+volume-blocked return hid the load's litres. Now
+«للحمل 1 كيلو/3.6 لتر» via oneDecimalAr from the
+stamp's reserved volume. Display only; no capacity
+or frozen-economy number changed. Guard v31908
+fail-before (4 defect fails + version/list) then
+green incl. 60 ticks, behavioural via
+cancelReplenishmentJob; v31907, honest-text,
+advisor-daily green (12/12). One-minute simulation
+sound (94,767 ticks, gold 1574, pop 16). Build green
+boot stamp V3.1908; manifest 427 files digest
+152f4272, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

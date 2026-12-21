@@ -5237,7 +5237,7 @@ export function cancelReplenishmentJob(
       : j);
     return {
       chains: { ...chains, jobs }, ok: true, blocked: true,
-      reasonAr: `اتلغت بعد التحميل ومفيش مكان عودة دلوقتي:\nمخزن صاحبها سعته ${oneDecimalAr(capacity.weightGrams / 1000)} كيلو/${oneDecimalAr(capacity.volumeMl / 1000)} لتر،\nالموجود والجاي في الطريق ${oneDecimalAr((used.weightGrams + others.weightGrams) / 1000)} كيلو/${oneDecimalAr((used.volumeMl + others.volumeMl) / 1000)} لتر،\nمش سايبين مكان للحمل ${oneDecimalAr(stamp.incomingReservedKg)} كيلو.\nالحمل يفضل مع العامل ومكانه محجوز بأولوية لحد ما\nيفضى مكان — البضاعة مش بتضيع ومش بتتسلم بالوهم.`,
+      reasonAr: `اتلغت بعد التحميل ومفيش مكان عودة دلوقتي:\nمخزن صاحبها سعته ${oneDecimalAr(capacity.weightGrams / 1000)} كيلو/${oneDecimalAr(capacity.volumeMl / 1000)} لتر،\nالموجود والجاي في الطريق ${oneDecimalAr((used.weightGrams + others.weightGrams) / 1000)} كيلو/${oneDecimalAr((used.volumeMl + others.volumeMl) / 1000)} لتر،\nمش سايبين مكان للحمل ${oneDecimalAr(stamp.incomingReservedKg)} كيلو/${oneDecimalAr(stamp.incomingReservedVolumeMl / 1000)} لتر.\nالحمل يفضل مع العامل ومكانه محجوز بأولوية لحد ما\nيفضى مكان — البضاعة مش بتضيع ومش بتتسلم بالوهم.`,
     };
   }
   if (job.phase === 'to_source' || job.phase === 'loading') {
