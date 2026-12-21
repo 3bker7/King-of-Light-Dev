@@ -2753,7 +2753,7 @@ export function computeAdvisorBriefing(
       textAr: stoppedHouse !== null
         ? `طابور الإسكان ${familiesCountAr(housingQueue.length)} — بيت واقف صيانة، ادفعها.`
         : housingQueue.length >= 15
-          ? `أسر بلا بيوت: ${housingQueue.length} تنتظر منذ شهور، بلا معاد مضمون`
+          ? `${familiesCountAr(housingQueue.length)} بلا بيوت تنتظر منذ شهور، بلا معاد مضمون`
           : `طابور الإسكان وصل ${familiesCountAr(housingQueue.length)}، ومفيش معاد مضمون للسكن`,
       action: stoppedHouse !== null
         ? { type: 'focus_cube', cubeId: stoppedHouse }

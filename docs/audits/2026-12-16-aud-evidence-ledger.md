@@ -10368,3 +10368,14 @@ One-minute simulation sound (97,795 ticks, gold 1569,
 pop 16). Build green boot stamp V3.1838; manifest 427
 files digest c692eb47, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1839 advisor housing families count noun: monthly
+housing line at 15+ queued families printed the count
+bare («أسر بلا بيوت: 15 تنتظر»); now via existing
+familiesCountAr («15 أسرة بلا بيوت تنتظر منذ شهور»,
+«21 أسرة»). Guard v31839 fail-before (6 defect fails +
+version/list) then 11/11 green incl. 60 ticks; v31839,
+v31838, honest-text, advisor-daily, v31374 green
+(13/13 files). One-minute simulation sound (96,104
+ticks, gold 1569, pop 16). Build green boot stamp
+V3.1839; manifest 427 files digest 1a3c10ee, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
