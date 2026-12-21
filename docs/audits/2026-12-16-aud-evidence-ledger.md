@@ -10260,3 +10260,14 @@ One-minute simulation sound (93,183 ticks, gold 1573, pop 16).
 Build green boot stamp V3.1829; manifest 427 files digest
 249f49ec, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1830 advisor unemployment counts: monthly unemployment
+lines printed both counts bare («بلا عمل 6 من 6»,
+«البطالة تضرب المملكة: 2 من 5»); now via existing
+citizensCountAr («بلا عمل 6 مواطنين من 6 مواطنين»).
+Guard v31830 fail-before (5 defect fails + version/list)
+then green incl. 60 ticks; v31830, v31829, honest-text,
+advisor-daily, v31372, v31376 green (6/6 files).
+One-minute simulation sound (91,522 ticks, gold 1578,
+pop 16). Build green boot stamp V3.1830; manifest 427
+files digest 2d06feea, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

@@ -2924,10 +2924,10 @@ export function computeAdvisorBriefing(
         lines.push({
           severity: 'high',
           textAr: stoppedWorkplace !== null
-            ? `بلا عمل ${dist.unemployed} من ${totalCitizens} — مكان عمل واقف صيانة، ادفعها.`
+            ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensCountAr(totalCitizens)}\nمكان عمل واقف صيانة، ادفعها.`
             : unemployedShare >= 0.5
-              ? `بلا عمل ${dist.unemployed} من ${totalCitizens} — ابنِ مشاريع.`
-              : `البطالة تضرب المملكة: ${dist.unemployed} من ${totalCitizens} بلا عمل ولا مشروع`,
+              ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensCountAr(totalCitizens)}\nابنِ مشاريع.`
+              : `البطالة تضرب المملكة:\n${citizensCountAr(dist.unemployed)} من ${citizensCountAr(totalCitizens)} بلا عمل ولا مشروع`,
           action: stoppedWorkplace !== null
             ? { type: 'focus_cube', cubeId: stoppedWorkplace }
             : { type: 'arm_theme', themeId: 'shop' },
