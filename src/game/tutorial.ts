@@ -66,7 +66,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   // V3.1417 full curriculum: remaining core systems, still one
   // short idea each; place-bound systems wait just-in-time below.
   { id: 'build-conditions', chapter: 2, titleAr: 'شروط البناء',
-    textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'building-info-opened', practiceHintAr: 'افتح بطاقة مبنى الأول وشوف شروطه.' },
+    textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'building-info-opened', practiceHintAr: 'اضغط ؟ جنب مبنى وشوف شروطه.' },
   { id: 'services-faith', chapter: 2, titleAr: 'صحة وتعليم وصلاة',
     textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'mosque'], practiceHintAr: 'ابنِ مسجدًا أو شغّل عيادة/مدرسة بطاقمها.' },
   { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
@@ -625,6 +625,20 @@ export function tutorialBeats(step: TutorialStep,
         done: used || practiceFlags.includes(door) },
       { id: 'use', labelAr: step.useLabelAr ?? 'استعمل المكان فعلًا',
         targetAr: '', done: used },
+    ];
+  }
+  // V3.2079 owner defect: «شروط البناء» glowed the build list
+  // while its real press is the «؟» info button beside a
+  // building («معلومات عن …» in BuildDock) opening the card.
+  // It walks open the menu -> press «؟», glow on the button.
+  if (!themes.length && step.practiceFlag === 'building-info-opened') {
+    const info = practiceFlags.includes('building-info-opened');
+    return [
+      { id: 'open', labelAr: 'افتح قائمة البناء',
+        targetAr: 'قائمة البناء',
+        done: info || practiceFlags.includes('build-opened') },
+      { id: 'use', labelAr: 'اضغط ؟ جنب أي مبنى',
+        targetAr: 'معلومات عن', done: info },
     ];
   }
   if (!themes.length) return [];

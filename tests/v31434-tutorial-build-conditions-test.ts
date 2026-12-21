@@ -28,7 +28,7 @@ ok('no practice does not finish it', !practiceDone(step, [], []));
 ok('opening a building card finishes it',
   practiceDone(step, [], ['building-info-opened']));
 ok('hint names the real missing act, under 12 words',
-  !!step.practiceHintAr && step.practiceHintAr.includes('بطاقة مبنى') &&
+  !!step.practiceHintAr && step.practiceHintAr.includes('؟') &&
   step.practiceHintAr.split(/\s+/).length < 12, step.practiceHintAr);
 ok('step text under 12 words',
   step.textAr.split(/\s+/).length < 12, step.textAr);
