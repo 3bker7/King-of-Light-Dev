@@ -196,6 +196,7 @@ import {
   mainObjectiveLevelFromState,
   personalGoalChoices,
   personalGoalMetric,
+  personalGoalProgressAr,
   personalGoalXp,
   sanitizePersonalGoalState,
 } from './personalGoals';
@@ -8161,7 +8162,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (!pg.readyClaim) {
         const current = personalGoalMetric(state, pg.chosen.category);
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast(`هدفك الشخصي لسه مكملش (${pg.chosen.labelAr}) — وصلت ${current} من\n${pg.chosen.target} ، كمّل وبعدين استلم الجائزة`, 'warning', undefined, 'personal-goal-refusal'),
+          createToast(`هدفك الشخصي لسه مكملش (${pg.chosen.labelAr}) —\n${personalGoalProgressAr(pg.chosen.category, current, pg.chosen.target)} ،\nكمّل وبعدين استلم الجائزة`, 'warning', undefined, 'personal-goal-refusal'),
         ]) };
       }
       const xpGain = pg.chosen.xp ?? personalGoalXp(pg.chosen);

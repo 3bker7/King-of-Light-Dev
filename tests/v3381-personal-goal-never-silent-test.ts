@@ -51,7 +51,7 @@ const current = personalGoalMetric(chosen, choices[0].category);
 const early = act(chosen, { type: 'CLAIM_PERSONAL_GOAL_REWARD' });
 check('claim not ready refuses by name', lastMsg(early).includes('لسه مكملش'), lastMsg(early));
 check('claim not ready shows real progress',
-  lastMsg(early).includes(`${current} من ${choices[0].target}`), lastMsg(early));
+  lastMsg(early).includes('والهدف') && lastMsg(early).includes(`${choices[0].target}`), lastMsg(early));
 check('claim not ready grants nothing',
   early.personalGoal.completed === chosen.personalGoal.completed
   && early.personalGoal.chosen?.category === choices[0].category

@@ -158,6 +158,20 @@ function unitCountAr(category: PersonalGoalCategory, n: number): string {
   }
 }
 
+// V3.1854: the claim-refusal toast names the same unit/scale
+// as the choice reason, never a bare «وصلت {current} من {target}».
+export function personalGoalProgressAr(
+  category: PersonalGoalCategory,
+  current: number,
+  target: number
+): string {
+  if (category === 'specialization' || category === 'satisfaction'
+    || category === 'reputation' || category === 'path') {
+    return `وصلت إلى ${current} من 100، والهدف ${target} من 100`;
+  }
+  return `وصلت ${unitCountAr(category, current)}، والهدف ${unitCountAr(category, target)}`;
+}
+
 const REASONS: Record<PersonalGoalCategory, string> = {
   food: 'الأكل يحمي شعبك من الجوع.',
   housing: 'السكن يثبّت الأسر.',

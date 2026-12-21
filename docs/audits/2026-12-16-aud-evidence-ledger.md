@@ -10535,3 +10535,14 @@ flaky timeout, green alone on base and slice). One-minute
 simulation sound (89,587 ticks, gold 1577, pop 16). Build
 green boot stamp V3.1853; manifest 427 files, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1854 personal-goal refusal progress count: claim refusal
+printed progress as a bare ratio («وصلت 2 من 11») while the
+choice reason names the unit; now personalGoalProgressAr names
+citizens/gold/units or the of-100 scale («وصلت 2 مواطنان،
+والهدف 11 مواطنًا»). Guard v31854 fail-before (9 defect fails
++ version/list) then 24/24 green incl. 60 ticks; v31853,
+v3381 (pin updated), honest-text, advisor-daily green (5/5
+files). One-minute simulation sound (107,718 ticks, gold
+1962, pop 16). Build green boot stamp V3.1854; manifest 427
+files, candidate rules 8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
