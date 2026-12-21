@@ -1301,6 +1301,7 @@ export const CURATED = [
   'tests/v32158-slot-shop-help-expanded-test.ts',
   'tests/v32159-slot-food-help-expanded-test.ts',
   'tests/v32160-slot-clinic-help-expanded-test.ts',
+  'tests/v32161-slot-chain-help-expanded-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

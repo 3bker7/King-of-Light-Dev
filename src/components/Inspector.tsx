@@ -967,7 +967,9 @@ function SlotCard({
             {introCard && (
               <button
                 type="button"
-                aria-label="ما هذا؟"
+                aria-label={`ما ${introCard.titleAr}؟`}
+                aria-expanded={chainHelpOpen}
+                aria-controls={`slot-chain-help-${cube.id}-${slot}`}
                 onClick={() => setChainHelpOpen((v) => !v)}
                 className="w-11 h-11 rounded-full border border-[#14524A] text-[#14524A] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#14524A] hover:text-white transition-colors"
               >
@@ -1024,7 +1026,7 @@ function SlotCard({
             </div>
           )}
           {chainHelpOpen && introCard && (
-            <div className="p-2 rounded-lg bg-white/70 border border-[#B9D6C3] text-[#234434] space-y-1">
+            <div id={`slot-chain-help-${cube.id}-${slot}`} className="p-2 rounded-lg bg-white/70 border border-[#B9D6C3] text-[#234434] space-y-1">
               <div className="font-extrabold text-[#14524A]">{introCard.titleAr}</div>
               <div>{introCard.benefitAr}</div>
               <div className="text-[#4F3F2B] whitespace-pre-line">{introCard.helpAr}</div>
