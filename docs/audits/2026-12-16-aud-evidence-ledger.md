@@ -10701,3 +10701,16 @@ simulation sound (96,529 ticks, gold 1684, pop 16).
 Build green boot stamp V3.1867; manifest 427 files
 digest 62a40b1b, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1868 reward-label counts: rewardLabelAr printed bare counts
+(referral «2 ماس» while the diamonds kind names them V3.1761,
+resources «2 قمح» while sibling faces name units V3.1802,
+skin/PRO «لمدة 2 يوم»); now diamondsCountAr / unitsCountAr /
+sinceDaysCountAr name them («2 ماستان», «2 وحدتان قمح»,
+«لمدة يومين», «3 أيام», «11 يوم»). Guard v31868 fail-before
+(16 defect fails + version/list) then green incl. 60 ticks;
+v31867, v31761, honest-text, advisor-daily green;
+dev-dashboard 85/24 identical to V3.1867 base. One-minute
+simulation sound (94,941 ticks, gold 1688, pop 16). Build
+green boot stamp V3.1868; manifest 427 files digest
+d7f30de3, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

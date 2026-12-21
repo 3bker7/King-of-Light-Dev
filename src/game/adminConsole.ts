@@ -18,7 +18,7 @@
 // it never invents a wallet field in GameState.
 
 import { appendGoldLedgerEntry } from './goldLedger';
-import { diamondsCountAr } from './countNounAr';
+import { diamondsCountAr, sinceDaysCountAr, unitsCountAr } from './countNounAr';
 import { THEME_PACKAGES } from './themePackages';
 import type { PackageId } from './themePackages';
 import type { LedgerEntry, ResourceKey } from './types';
@@ -577,22 +577,22 @@ const RESOURCE_LABEL_AR: Record<string, string> = {
 /** Plain-Arabic one-line description of a reward, for dashboard + audit. */
 export function rewardLabelAr(reward: GrantReward): string {
   switch (reward.kind) {
-    case 'referral': return `${reward.diamonds ?? 0} ماس + ${reward.goldFlat ? `${reward.goldFlat} ذهب + ` : ''}${reward.goldPerCitizen ?? 0} ذهب لكل مواطن${reward.packageId ? ' + سكن الفراعنة' : ''}`;
+    case 'referral': return `${diamondsCountAr(reward.diamonds ?? 0)} + ${reward.goldFlat ? `${reward.goldFlat} ذهب + ` : ''}${reward.goldPerCitizen ?? 0} ذهب لكل مواطن${reward.packageId ? ' + سكن الفراعنة' : ''}`;
     case 'gold': return `${reward.gold ?? 0} ذهب`;
     case 'diamonds': return diamondsCountAr(reward.diamonds ?? 0);
     case 'resources': {
       const parts = Object.entries(reward.resources ?? {})
         .filter(([, v]) => (v ?? 0) > 0)
-        .map(([k, v]) => `${v} ${RESOURCE_LABEL_AR[k] ?? k}`);
+        .map(([k, v]) => `${unitsCountAr(v)} ${RESOURCE_LABEL_AR[k] ?? k}`);
       return parts.length ? parts.join(' + ') : 'موارد';
     }
     case 'skin':
     case 'skin_bundle': {
       const name = reward.packageId ? THEME_PACKAGES[reward.packageId].nameAr : 'مظهر';
-      return reward.skinDays ? `${name} لمدة ${reward.skinDays} يوم` : `${name} (دائم)`;
+      return reward.skinDays ? `${name} لمدة ${sinceDaysCountAr(reward.skinDays)}` : `${name} (دائم)`;
     }
     case 'pro':
-      return reward.proDays ? `PRO لمدة ${reward.proDays} يوم` : 'PRO دائم';
+      return reward.proDays ? `PRO لمدة ${sinceDaysCountAr(reward.proDays)}` : 'PRO دائم';
     default:
       return 'مكافأة';
   }

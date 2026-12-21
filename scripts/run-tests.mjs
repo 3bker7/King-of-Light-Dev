@@ -1008,6 +1008,7 @@ export const CURATED = [
   'tests/v31865-cemetery-graves-count-test.ts',
   'tests/v31866-search-same-name-citizens-count-test.ts',
   'tests/v31867-building-info-material-units-count-test.ts',
+  'tests/v31868-reward-label-counts-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
