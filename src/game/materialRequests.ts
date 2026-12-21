@@ -22,6 +22,7 @@ import type { GameState, MaterialRequest, TradedResourceKey } from './types';
 import { getStorageHeadroom } from './constants';
 import { getEffectiveBuyPrice } from './economy';
 import { formatSilverAr, purseValueSilver, roundToCopperStep } from './silver';
+import { unitsCountAr } from './countNounAr';
 
 export interface MaterialRequestResult {
   state: GameState;
@@ -29,6 +30,8 @@ export interface MaterialRequestResult {
   messageAr: string;
 }
 
+// V3.1916: refusal/success faces name quantities in units via
+// unitsCountAr — bare counts hid what was counted.
 // V3.1555: publish/cancel messages name the escrow gold and
 // silver through formatSilverAr — quantity x price routinely
 // passes one gold and the raw silver count hid the gold part.
@@ -79,7 +82,7 @@ export function publishMaterialRequest(
       return {
         state,
         ok: false,
-        messageAr: `مساحة تخزين الخامة ما تكفيش الطلب: فاضي ${headroom}\nوالمطلوب ${qty} — الطلب ما اتنشرش ولا اتحجز\nضمان`,
+        messageAr: `مساحة تخزين الخامة ما تكفيش الطلب\nفاضي ${unitsCountAr(headroom)} والمطلوب ${unitsCountAr(qty)}\nالطلب ما اتنشرش ولا اتحجز ضمان`,
       };
     }
   }
@@ -138,7 +141,7 @@ export function tryFulfillFromPrivateStore(
     return {
       state,
       ok: false,
-      messageAr: `مساحة تخزين الخامة ما تكفيش تنفيذ الطلب: فاضي\n${headroom} والمطلوب ${request.quantity} — الطلب لسه مفتوح بضمانه\nلحد ما تفضى مساحة أو تلغيه`,
+      messageAr: `مساحة تخزين الخامة ما تكفيش تنفيذ الطلب\nفاضي ${unitsCountAr(headroom)} والمطلوب ${unitsCountAr(request.quantity)}\nالطلب لسه مفتوح بضمانه لحد ما تفضى مساحة أو تلغيه`,
     };
   }
   for (const cube of state.cubes) {
@@ -155,7 +158,7 @@ export function tryFulfillFromPrivateStore(
         request.escrowSilver;
       return {
         ok: true,
-        messageAr: `نُفّذ طلب السوق من مخزون خاص حقيقي: ${request.quantity} وصلت المخزن`,
+        messageAr: `نُفّذ طلب السوق من مخزون خاص حقيقي\nوصل المخزن: ${unitsCountAr(request.quantity)}`,
         state: {
           ...state,
           warehouse: {

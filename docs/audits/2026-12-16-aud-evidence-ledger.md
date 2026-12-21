@@ -11427,3 +11427,26 @@ green boot stamp V3.1915; manifest 427
 files digest 9bcbf592, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1916 material-request quantity units: the
+publish refusal, fulfilment refusal and
+fulfilment success faces printed bare
+quantities («فاضي 2 والمطلوب 3», «2 وصلت
+المخزن») with no unit; sibling capacity
+faces name units. Now via unitsCountAr
+(«فاضي 2 وحدتان والمطلوب 3 وحدات», «وصل
+المخزن: 2 وحدتان»). Display only; no
+request or frozen-economy number changed.
+Guard v31916 fail-before (8 defect fails +
+version/list) then green incl. 60 ticks,
+behavioural via publishMaterialRequest and
+tryFulfillFromPrivateStore; v31915,
+honest-text, advisor-daily, v3343,
+v3193-material, v31555 green (14/17 files;
+v31663, v31718, v3268 fails identical on
+V3.1915 base). One-minute simulation sound
+(96,599 ticks, gold 1570, pop 16). Build
+green boot stamp V3.1916; manifest 427
+files digest ba8f3ed0, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
