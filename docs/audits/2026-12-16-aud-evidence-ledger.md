@@ -10726,3 +10726,14 @@ One-minute simulation sound (96,320 ticks, gold 1684,
 pop 16). Build green boot stamp V3.1869; manifest 427 files
 digest 94969ed7, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1870 bank collateral gold format: BankOverlay collateral
+faces printed raw gold («الرهن 2.5 ذهب», shortfall and value
+line) while sibling palace-gold faces in the same overlay
+use formatGoldAmountAr; now collateral, principal and
+shortfall name exact gold+silver («2 ذهب و50 فضة»). Guard
+v31870 fail-before (6 defect fails + version) then green
+incl. 60 ticks; v31869, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound (93,969 ticks,
+gold 1688, pop 16). Build green boot stamp V3.1870;
+manifest 427 files digest c351499c, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

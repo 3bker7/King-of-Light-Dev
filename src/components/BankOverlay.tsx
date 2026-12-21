@@ -140,9 +140,9 @@ export function BankOverlay({
     : selectedCollateral.length === 0
       ? eligibleCubes.length === 0
         ? 'مفيش أرض تنفع للرهن — اشتري أو حرّر أرض.'
-        : `اختار أرض للرهن قيمتها ${effectivePrincipal} ذهب على الأقل الأول.`
+        : `اختار أرض للرهن قيمتها ${formatGoldAmountAr(effectivePrincipal)} على الأقل الأول.`
       : collateralTotalValue < effectivePrincipal
-        ? `الرهن ${collateralTotalValue} ذهب، القرض ${effectivePrincipal} ذهب\nناقص رهن بقيمة ${effectivePrincipal - collateralTotalValue} ذهب`
+        ? `الرهن ${formatGoldAmountAr(collateralTotalValue)}، القرض ${formatGoldAmountAr(effectivePrincipal)}\nناقص رهن بقيمة ${formatGoldAmountAr(effectivePrincipal - collateralTotalValue)}`
         : palaceGold < effectivePrincipal
           ? palaceGold >= MIN_LOAN
             ? effectivePrincipal - palaceTotal > 0
@@ -464,7 +464,7 @@ export function BankOverlay({
                           : 'text-[#A83629]'
                       }`}
                     >
-                      قيمتها {collateralTotalValue} ذهب / القرض {effectivePrincipal} ذهب
+                      قيمتها {formatGoldAmountAr(collateralTotalValue)} / القرض {formatGoldAmountAr(effectivePrincipal)}
                     </span>
                   </div>
 
