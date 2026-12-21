@@ -370,11 +370,11 @@ export function housingCapacityView(
         ? `عندك ${stoppedHousesCountAr(units.length)}، السعة الشغالة صفر`
         : `${workingHousesCountAr(standingUnits.length)}، كل بيت يسع ${citizensCountAr(HOUSE_CAPACITY)}، السعة ${citizensCountAr(capacity)}`,
     ...(units.length === 0
-      ? [`البيت الواحد يسع ${HOUSE_CAPACITY} إقامة دائمة.`]
+      ? [`البيت الواحد يسع ${citizensCountAr(HOUSE_CAPACITY)} دائمًا.`]
       : [`ساكن ${citizensCountAr(housed)} · فاضي ${placesCountAr(freePlaces)} · أكبر فراغ بقطعة ${placesCountAr(largestFree)}`]),
     'الفندق سكن مؤقت لخمسة، يؤويهم فعلًا.',
     'السعة على قطعة الأرض كلها، مش بيت بعينه.',
-    'لو فيها بيتين تسع ١٠ معًا.',
+    `لو فيها بيتين تسع ${citizensCountAr(2 * HOUSE_CAPACITY)} معًا.`,
     'كذا أسرة ممكن تسكن معًا، مش أسرة لكل بيت.',
     queue.length === 0
       ? 'الانتظار: مفيش طلب سكن في الدور دلوقتي.'

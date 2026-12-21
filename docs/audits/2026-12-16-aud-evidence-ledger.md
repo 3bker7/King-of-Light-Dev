@@ -11831,3 +11831,32 @@ manifest 427 files digest
 0691cc9b, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1932 housing capacity counted
+noun: the zero-house line printed
+a bare capacity («البيت الواحد
+يسع 5 إقامة دائمة.») and the
+per-land line a bare Arabic-Indic
+total («لو فيها بيتين تسع ١٠
+معًا.»), while the standing-house
+sibling names citizens («كل بيت
+يسع 5 مواطنين»). Both now name
+citizens via citizensCountAr,
+derived from HOUSE_CAPACITY.
+Display only; no frozen-economy
+number changed.
+Guard v31932 fail-before (6 defect
+fails + version/list, behavioral)
+then green incl. 60 ticks;
+v31931, v31666, honest-text,
+advisor-daily green; v3314 pin
+updated, its one camp-wording
+fail identical to the V3.1931
+base (15/16 both).
+One-minute simulation sound
+(96,974 ticks, gold 1282, pop 13).
+Build green boot stamp V3.1932;
+manifest 427 files digest
+f801a62b, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

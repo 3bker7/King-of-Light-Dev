@@ -99,7 +99,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && text.includes('الفندق سكن مؤقت لخمسة، يؤويهم فعلًا')
     && text.includes('مفيش طلب سكن في الدور دلوقتي'),
     'capacity and hotel limit declared');
-  ok(text.includes('لو فيها بيتين تسع ١٠ معًا')
+  ok(text.includes('لو فيها بيتين تسع 10 مواطنين معًا')
     && text.includes('كذا أسرة ممكن تسكن معًا')
     && text.includes('مش أسرة لكل بيت'),
     'per-land aggregate capacity and sharing declared');

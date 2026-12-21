@@ -1,6 +1,6 @@
 {
- "version": "V3.1931",
- "digest": "0691cc9b50290112db4d2e189f6e049b59cc45f8062edd745eba210f62c1cc13",
+ "version": "V3.1932",
+ "digest": "f801a62be6ddb837db06f915a492ed4c0f3c348930e35c6e6cfb5d086964fd15",
  "files": [
   {
    "path": "index.html",
@@ -960,7 +960,7 @@
   },
   {
    "path": "src/game/housingOffice.ts",
-   "sha256": "472076eca79a73ca3f67850d16ba6254bc5eba689fa8e32e3ec8708b1caf257b"
+   "sha256": "d713b08b4338d1ff60e436ece8c2d3cf00bb9cbbbef204cea47654307e38f609"
   },
   {
    "path": "src/game/hudDetails.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "64cf1ecef3c7e250e5357d79ce088402ca4c7e2f18f03209fc9ae8a2bc5a38fa"
+   "sha256": "d308ee04b7f79fb5190e5bc133e6b161955d707b51bfde594ed8e8f558971dee"
   },
   {
    "path": "src/game/visas.ts",
