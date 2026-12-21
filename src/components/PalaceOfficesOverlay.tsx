@@ -755,6 +755,8 @@ export function PalaceOfficesOverlay({
                   {kingsCoinCard && state.kingsCoin.unlocked && (
                     <button
                       type="button"
+                      aria-expanded={kingsCoinHelpOpen}
+                      aria-controls="kings-coin-help"
                       onClick={() => setKingsCoinHelpOpen((v) => !v)}
                       className="min-h-11 px-2 py-1 rounded-lg bg-[#EFE6D2] border border-[#C9BEA9] text-xs font-extrabold text-[#6F5528]"
                     >
@@ -763,7 +765,7 @@ export function PalaceOfficesOverlay({
                   )}
                 </div>
                 {kingsCoinHelpOpen && kingsCoinCard && (
-                  <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-xs font-bold text-[#4F3F2B] space-y-1">
+                  <div id="kings-coin-help" className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-xs font-bold text-[#4F3F2B] space-y-1">
                     <div className="font-extrabold text-[#14524A]">{kingsCoinCard.titleAr}</div>
                     <div>{kingsCoinCard.benefitAr}</div>
                     <div>{kingsCoinCard.helpAr}</div>
