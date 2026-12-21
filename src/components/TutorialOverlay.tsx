@@ -185,18 +185,28 @@ export function TutorialOverlay({ active, onClaim, onClose,
       setOffHint(ringRect ? null
         : tutorialOffscreenHint(candidates, beatTargetAr));
       // V3.2063: dodge every open menu/bar/panel and the target.
+      // V3.2068 owner defect: the registry missed the top HUD,
+      // floating advisor and chips, and the size filter dropped
+      // every full-width menu (build-sheet/bottom-homes are
+      // inset-x-0) — the card sat ON them. Full-width counts;
+      // only a true full-screen layer is unavoidable.
       const obstacleEls = document.querySelectorAll(
         '[data-ui="bottom-homes"],[data-ui="build-sheet"],' +
         '[data-ui="build-panel"],[data-ui$="-panel"],[role="dialog"],' +
         '[data-ui="side-menu"],[data-ui="camera-controls"],' +
         '[data-ui="goals-panel"],#palace-panel,[data-search-panel],' +
+        '[data-ui="hud-vitals"],[data-ui="advisor-touch"],' +
+        '[data-ui="goals-chip"],[data-ui="mood-chip"],' +
+        '[data-ui="need-tiles"],[data-ui="header-settings"],' +
         '[aria-label^="ارجع إلى"]');
       const obstacles = [...obstacleEls]
         .filter((n) => !n.closest('[data-tutorial-overlay]'))
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
           return { x: r.left, y: r.top, w: r.width, h: r.height }; })
         .filter((r) => r.w > 0 && r.h > 0 &&
-          r.w < window.innerWidth && r.h < window.innerHeight);
+          !(r.w >= window.innerWidth && r.h >= window.innerHeight) &&
+          r.x + r.w > 0 && r.x < window.innerWidth &&
+          r.y + r.h > 0 && r.y < window.innerHeight);
       const cardEl = cardRef.current;
       const card = { w: cardEl?.offsetWidth || Math.min(448, window.innerWidth - 16),
         h: cardEl?.offsetHeight || 170 };

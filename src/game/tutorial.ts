@@ -395,9 +395,24 @@ export function tutorialCardPlacement(args: {
   const m = 8;
   const w = Math.min(args.card.w, args.vw - m * 2);
   const h = Math.min(args.card.h, args.vh - m * 2);
-  const xs = [m, Math.max(m, (args.vw - w) / 2), args.vw - w - m];
-  const ys = [m, m + 64, Math.max(m, (args.vh - h) / 2),
-    args.vh - h - m - 72, args.vh - h - m];
+  // V3.2068 owner defect: candidates also derive from every
+  // open menu's own edges (just above/below/beside it and the
+  // glow target), so a free band between two menus is found
+  // instead of the fixed grid landing on one of them.
+  const rects = [...args.obstacles,
+    ...(args.target ? [args.target] : [])];
+  const clampX = (x: number) =>
+    Math.min(Math.max(m, x), Math.max(m, args.vw - w - m));
+  const clampY = (y: number) =>
+    Math.min(Math.max(m, y), Math.max(m, args.vh - h - m));
+  const xs = [...new Set([m, Math.max(m, (args.vw - w) / 2),
+    args.vw - w - m,
+    ...rects.flatMap((o) => [clampX(o.x - w - m),
+      clampX(o.x + o.w + m), clampX(o.x), clampX(o.x + o.w - w)])])];
+  const ys = [...new Set([m, m + 64, Math.max(m, (args.vh - h) / 2),
+    args.vh - h - m - 72, args.vh - h - m,
+    ...rects.flatMap((o) => [clampY(o.y - h - m),
+      clampY(o.y + o.h + m)])])];
   let best: TutorialRect = { x: xs[1], y: ys[3], w, h };
   let bestScore = Infinity;
   for (const y of ys) for (const x of xs) {
