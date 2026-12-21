@@ -35,7 +35,7 @@ const lockedSat = disp(fresh, 'reach_60_satisfaction');
 check('satisfaction above target but locked', lockedSat.status === 'locked', JSON.stringify(lockedSat));
 check('locked label is Arabic', lockedSat.statusAr === 'مقفل');
 check('locked progress is real, not clipped to 60/60',
-  lockedSat.progressText === `${fresh.satisfaction} / 60`, lockedSat.progressText ?? 'null');
+  lockedSat.progressText === `رضاك ${fresh.satisfaction} من 100، والهدف 60 من 100`, lockedSat.progressText ?? 'null');
 check('locked prerequisite named in Arabic',
   !!lockedSat.prerequisiteAr?.includes('يتطلب أولًا') && !!lockedSat.prerequisiteAr?.includes('اجمع 150'),
   lockedSat.prerequisiteAr ?? 'null');
@@ -52,7 +52,7 @@ for (const theme of ['farm', 'sea'] as const) {
   const partial = playerWith(theme, 50);
   const food = disp(partial, 'hold_30_food');
   check(`${theme} only: food in progress with real progress`,
-    food.status === 'in_progress' && food.statusAr === 'جارٍ' && food.progressText === '100 / 150',
+    food.status === 'in_progress' && food.statusAr === 'جارٍ' && food.progressText === 'طعامك 100 وحدة من 150 وحدة',
     JSON.stringify(food));
   check(`${theme} only: satisfaction still locked`,
     disp(partial, 'reach_60_satisfaction').status === 'locked');
@@ -68,11 +68,11 @@ const level2: GameState = { ...fresh, level: 2, population: 0 };
 check('zero progress is available',
   disp(level2, 'reach_25_pop').status === 'available' &&
   disp(level2, 'reach_25_pop').statusAr === 'متاح' &&
-  disp(level2, 'reach_25_pop').progressText === '0 / 25');
+  disp(level2, 'reach_25_pop').progressText === '0 مواطن من 25 مواطنًا');
 const growing: GameState = { ...level2, population: 10 };
 check('partial progress is in progress',
   disp(growing, 'reach_25_pop').status === 'in_progress' &&
-  disp(growing, 'reach_25_pop').progressText === '10 / 25');
+  disp(growing, 'reach_25_pop').progressText === '10 مواطنين من 25 مواطنًا');
 
 // Old save: no personalGoal, objectives in the old shape — hydrate
 // must keep display truthful instead of crashing or faking completion.
@@ -84,7 +84,7 @@ oldSave.objectives = oldSave.objectives.map((o: any) => ({
 const hydrated = hydrateGameState(oldSave);
 const oldSat = disp(hydrated, 'reach_60_satisfaction');
 check('old save: locked satisfaction stays locked with real progress',
-  oldSat.status === 'locked' && oldSat.progressText === `${hydrated.satisfaction} / 60`,
+  oldSat.status === 'locked' && oldSat.progressText === `رضاك ${hydrated.satisfaction} من 100، والهدف 60 من 100`,
   JSON.stringify(oldSat));
 
 // The panel actually renders the derived status + prerequisite.

@@ -54,7 +54,7 @@ check('new kingdom main objectives are level 1',
 const xpAhead = withLevels(1, 2);
 const display = objectiveDisplay(xpAhead, obj(xpAhead, 'reach_25_pop'));
 check('level-2 objective not locked when effective level is 2',
-  display.status === 'in_progress' && display.progressText === '10 / 25',
+  display.status === 'in_progress' && display.progressText === '10 مواطنين من 25 مواطنًا',
   JSON.stringify(display));
 const stillLocked = objectiveDisplay(withLevels(1, 1), obj(fresh, 'reach_25_pop'));
 check('level-2 objective still locked at effective level 1',

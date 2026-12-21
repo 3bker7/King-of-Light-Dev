@@ -1,6 +1,6 @@
 // Pure objective-display logic: what the panel shows must match the
 // real progression rules. A locked objective shows its REAL value
-// (85 / 60, never clipped to a complete-looking 60 / 60), names its
+// (85 of 100, never clipped to a complete-looking 60), names its
 // prerequisite, and its visual progress bar stays empty.
 import {
   LEVEL_1_FOOD_TARGET,
@@ -10,6 +10,8 @@ import {
   LEVEL_2_POPULATION_TARGET,
 } from './constants';
 import { reachableFoodTotal } from './needs';
+import { citizensCountAr, landsCountAr, unitsCountAr } from './countNounAr';
+import { formatGoldAmountAr } from './silver';
 import { STRINGS, nameOrFallbackAr } from './strings';
 import { playerLevelFromState } from './personalGoals';
 import type { GameState, ObjectiveState } from './types';
@@ -29,7 +31,8 @@ export type ObjectiveStatus = 'locked' | 'available' | 'in_progress' | 'complete
 export interface ObjectiveDisplay {
   status: ObjectiveStatus;
   statusAr: string;
-  /** Real, unclipped progress text, e.g. "85 / 60". */
+  /** Real, unclipped progress text naming its counted noun,
+   *  e.g. «رضاك 85 من 100، والهدف 60 من 100» (V3.1857). */
   progressText: string | null;
   /** Visual bar fill 0..1. Locked is always 0, never full. */
   progressFraction: number;
@@ -70,9 +73,30 @@ function fmt(n: number): string {
   return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
 }
 
+/** V3.1857: progress face names its counted noun/scale on both
+ *  sides, like sibling goal faces — never a bare ratio. */
+export function objectiveProgressAr(
+  id: string, value: number, target: number
+): string | null {
+  switch (id) {
+    case 'hold_30_food':
+      return `طعامك ${unitsCountAr(value)} من ${unitsCountAr(target)}`;
+    case 'reach_60_satisfaction':
+      return `رضاك ${fmt(value)} من 100، والهدف ${fmt(target)} من 100`;
+    case 'reach_25_pop':
+      return `${citizensCountAr(value)} من ${citizensCountAr(target)}`;
+    case 'own_15_cubes':
+      return `${landsCountAr(value)} من ${landsCountAr(target)}`;
+    case 'hold_200_gold':
+      return `${formatGoldAmountAr(value)} من ${formatGoldAmountAr(target)}`;
+    default:
+      return null;
+  }
+}
+
 export function objectiveDisplay(state: GameState, obj: ObjectiveState): ObjectiveDisplay {
   const m = metric(state, obj.id);
-  const progressText = m ? `${fmt(m.value)} / ${m.target}` : null;
+  const progressText = m ? objectiveProgressAr(obj.id, m.value, m.target) : null;
 
   if (obj.completed) {
     return {

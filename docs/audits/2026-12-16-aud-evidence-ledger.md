@@ -10568,3 +10568,16 @@ fail-before (2 defect fails + version/list) then green incl.
 1569, pop 16). Build green boot stamp V3.1856; manifest 427
 files digest 1cd9a9b7, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1857 main-objective progress count: Objectives printed main
+goal progress as a bare ratio («2 / 25 · 8%») for food,
+satisfaction, population, lands and gold while sibling goal
+faces name the counted noun; now objectiveProgressAr names
+units/scale/citizens/lands/gold on both sides («2 مواطنان من
+25 مواطنًا», «رضاك 2 من 100، والهدف 60 من 100»). Guard
+v31857 fail-before (defect fails + version/list) then green
+incl. 60 ticks; v31856, v31855, honest-text, advisor-daily
+green; v3278 two fails and objective-display farm-placement
+crash identical on V3.1856 base. One-minute simulation sound
+(95,628 ticks, gold 1573, pop 16). Build green boot stamp
+V3.1857; manifest 427 files digest c845da16, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.

@@ -1,6 +1,6 @@
 {
- "version": "V3.1856",
- "digest": "1cd9a9b725c7e181e23e95f28bf34798a99ab24dcd631fed1afa141441e58413",
+ "version": "V3.1857",
+ "digest": "c845da165e8f270049697d5cfe3a7eb726f8ac28986e6d34419e0d223193c1f5",
  "files": [
   {
    "path": "index.html",
@@ -1212,7 +1212,7 @@
   },
   {
    "path": "src/game/objectiveDisplay.ts",
-   "sha256": "3d4d7e663b5e2c7195f84ec9afe11e9d4af059ef26a7c35b4e955fec08bda044"
+   "sha256": "bac63a2a37867ee2fbbc0d3600a39b2f9941e85cbfd3bc09498f9307d641f971"
   },
   {
    "path": "src/game/openGoals.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5321cf428f906c770c0c101a87bd031fdd32fffc838cb1fee6377a03d3b3ea8a"
+   "sha256": "0a2d9ed7cb31bc09c4f28d655035776faf86b0487bd5ae11b49f9cadfe468f79"
   },
   {
    "path": "src/game/visas.ts",
