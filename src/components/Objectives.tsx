@@ -8,7 +8,7 @@ import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
-import { levelXpUnlockView, mainObjectiveLevelFromState, personalGoalChoices, personalGoalMetric, playerLevelFromState, xpForLevel } from '../game/personalGoals';
+import { levelXpUnlockView, mainObjectiveLevelFromState, personalGoalChoices, personalGoalMetric, personalGoalProgressAr, playerLevelFromState, xpForLevel } from '../game/personalGoals';
 
 interface ObjectivesProps {
   state: GameState;
@@ -431,7 +431,7 @@ export function Objectives({
               <div className="text-xs font-bold text-[#14524A] bg-[#E9F3E4] border border-[#C6DFBC] rounded-xl px-2.5 py-2 mb-1.5">
                 {pg.chosen.labelAr}
                 <div className="text-xs text-[#6F5C43] tabular-nums-latin">
-                  {Math.min(personalGoalMetric(state, pg.chosen.category), pg.chosen.target)} / {pg.chosen.target}
+                  {personalGoalProgressAr(pg.chosen.category, Math.min(personalGoalMetric(state, pg.chosen.category), pg.chosen.target), pg.chosen.target)}
                   {' · '}{Math.min(100, Math.floor((personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100))}%
                 </div>
                 <div className="h-3 mt-1.5 rounded-full bg-[#C6DFBC] overflow-hidden" role="progressbar"

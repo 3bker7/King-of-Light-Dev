@@ -10557,3 +10557,14 @@ green (12/12 files); v3320 one fail identical on V3.1854 base.
 One-minute simulation sound (92,683 ticks, gold 1573, pop 16).
 Build green boot stamp V3.1855; manifest 427 files, candidate
 rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1856 chosen personal-goal progress count: Objectives printed
+the chosen goal progress as a bare ratio («2 / 11 · 18%») while
+the claim-refusal face names the unit; now personalGoalProgressAr
+(V3.1854) names citizens/gold/units or the of-100 scale
+(«وصلت 2 مواطنان، والهدف 11 مواطنًا · 18%»). Guard v31856
+fail-before (2 defect fails + version/list) then green incl.
+60 ticks; v31855, v31854, honest-text, advisor-daily green
+(13/13 files). One-minute simulation sound (97,538 ticks, gold
+1569, pop 16). Build green boot stamp V3.1856; manifest 427
+files digest 1cd9a9b7, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
