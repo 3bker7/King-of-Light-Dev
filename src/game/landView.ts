@@ -210,7 +210,7 @@ export function landOwnershipPricePurchaseView(
 
   const linesAr: string[] = [
     buildableAr,
-    `الملك: خريطة المملكة ${GRID_SIZE} ×${GRID_SIZE} = ${landsCountAr(state.cubes.length)}،\nمنهم ${plotsCountAr(playerPlots)} ملكك، جواهم ${privatePlotsCountAr(privatePlots)}\nو${neutralPlotsCountAr(neutralPlots)}، جواهم ${independentVillagesCountAr(villagePlots)}\nو${plotsCountAr(bankPlots)} عند بنك الشعب.\n${ownerAr}`,
+    `الملك: خريطة المملكة ${landsCountAr(GRID_SIZE)} × ${landsCountAr(GRID_SIZE)} = ${landsCountAr(state.cubes.length)}،\nمنهم ${plotsCountAr(playerPlots)} ملكك، جواهم ${privatePlotsCountAr(privatePlots)}\nو${neutralPlotsCountAr(neutralPlots)}، جواهم ${independentVillagesCountAr(villagePlots)}\nو${plotsCountAr(bankPlots)} عند بنك الشعب.\n${ownerAr}`,
     `السعر: أساسه ${CUBE_PURCHASE_BASE_COST} ذهب، يزيد ${Math.round(CUBE_DISTANCE_PRICE_STEP * 100)}٪ كل خطوة\nبعد عن القصر. بعدها ${stepsCountAr(distanceToPalace)}.\n${priceAr} حساب مسافة إداري، مش عرض وطلب،\nومفيش بائع مسمى.`,
     purchasable
       ? `الشراء: الأرض دي ملاصقة لأرضك وقابلة للشراء دلوقتي،\nوفي المملكة ${purchasableLandsCountAr(purchasablePlots)} اللحظة دي.\nالشراء المتعدد بحد أقصى ${landsCountAr(BULK_BUY_MAX_CUBES)} في المرة،\nوبيتسلسل من أرض لأرض، واللي ما ينفعش في دوره\nبيتم تخطيه وبيتسمى بسببه.`

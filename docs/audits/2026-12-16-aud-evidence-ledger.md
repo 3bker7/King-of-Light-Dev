@@ -11310,3 +11310,21 @@ One-minute simulation sound (95,911 ticks, gold
 manifest 427 files digest 76633099, candidate
 rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1910 land map dimensions: the land face
+printed the kingdom map dimensions as bare
+numbers («خريطة المملكة 12 ×12 = 144 أرضًا»);
+the total named its unit but neither side
+did. Now both sides via landsCountAr
+(«12 أرضًا × 12 أرضًا = 144 أرضًا»). Display
+only; no map size or frozen-economy number
+changed. Guard v31910 fail-before (4 defect
+fails + version/list) then green incl. 60
+ticks, behavioural via
+landOwnershipPricePurchaseView; v31909,
+honest-text, advisor-daily green (4/4).
+One-minute simulation sound (97,007 ticks,
+gold 1569, pop 16). Build green boot stamp
+V3.1910; manifest 427 files digest d5a6b2a1,
+candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
