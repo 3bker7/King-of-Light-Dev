@@ -63,9 +63,9 @@ const campLine = (n: number) => populationRegisteredVisibleTransitionView(
   } as GameState,
 ).linesAr.find((l) => l.includes('مخيم الوصول')) ?? '';
 ok('one camp resident counted',
-  campLine(1).includes('سكان مخيم الوصول: 1 مواطن'), campLine(1));
+  campLine(1).includes('ساكن مخيم الوصول: 1 مواطن'), campLine(1));
 ok('two camp residents dual',
-  campLine(2).includes('سكان مخيم الوصول: 2 مواطنان'), campLine(2));
+  campLine(2).includes('ساكنا مخيم الوصول: 2 مواطنان'), campLine(2));
 ok('three camp residents plural',
   campLine(3).includes('سكان مخيم الوصول: 3 مواطنين'), campLine(3));
 
