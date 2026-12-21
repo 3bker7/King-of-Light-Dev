@@ -1060,7 +1060,9 @@ export function CitizenCard({
                   {driveCard && (
                     <button
                       type="button"
-                      aria-label="ما هذا؟"
+                      aria-label="ما دافع المواطن ومزاجه؟"
+                      aria-expanded={driveHelpOpen}
+                      aria-controls="citizen-drive-help"
                       onClick={() => setDriveHelpOpen((v) => !v)}
                       className="min-h-11 min-w-11 rounded-full border border-[#8A5F12] text-[#8A5F12] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A5F12] hover:text-white transition-colors"
                     >
@@ -1076,7 +1078,7 @@ export function CitizenCard({
                 {driveView.lineAr}
               </div>
               {driveHelpOpen && driveCard && (
-                <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">
+                <div id="citizen-drive-help" className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">
                   <div className="font-extrabold text-[#8A5F12]">{driveCard.titleAr}</div>
                   <div>{driveCard.benefitAr}</div>
                   <div>{driveCard.helpAr}</div>
