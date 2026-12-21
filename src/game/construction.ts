@@ -401,7 +401,7 @@ export function evaluateIstisnaEligibility(
   if (ownFunds < requiredSelf) {
     return blocked(
       'self_contribution',
-      `مساهمتك ${ownFunds}/${requiredSelf} ذهب (${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪) — البنك لا يموّل ١٠٠٪.`
+      `مساهمتك ${formatGoldAmountAr(ownFunds)} من ${formatGoldAmountAr(requiredSelf)} (${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪)\nالبنك لا يموّل ١٠٠٪.`
     );
   }
   // Condition 3 — proven coverage.

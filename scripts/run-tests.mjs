@@ -989,6 +989,7 @@ export const CURATED = [
   'tests/v31846-clinic-inspector-units-test.ts',
   'tests/v31847-people-house-range-counts-test.ts',
   'tests/v31848-away-subtitle-duration-object-test.ts',
+  'tests/v31849-istisna-self-contribution-gold-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

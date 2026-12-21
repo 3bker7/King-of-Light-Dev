@@ -10481,3 +10481,14 @@ One-minute simulation sound (92,578 ticks, gold 1573, pop
 16). Build green boot stamp V3.1848; manifest 427 files
 digest 26f03025, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1849 istisna self-contribution gold count: block printed
+own/required gold as a bare ratio («مساهمتك 2/11 ذهب»); now
+both sides name gold via formatGoldAmountAr («مساهمتك 2 ذهب
+من 11 ذهب (25٪)»), second fact on its own line. Guard v31849
+fail-before (6 defect fails + version/list) then green incl.
+60 ticks; v31848, honest-text, advisor-daily, v31501 green
+(13/13 files); construction-test 2 fails and v3515 version
+fail identical to V3.1848 base. One-minute simulation sound
+(94,911 ticks, gold 1573, pop 16). Build green boot stamp
+V3.1849; manifest 427 files digest 0b2b2a31, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
