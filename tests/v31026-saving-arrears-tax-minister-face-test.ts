@@ -93,7 +93,7 @@ check('project tax due is 8 plus 2 per employee by execution source',
   monthly.includes('const dueTax = 8 + employees * 2;'));
 const gameState = src('src/game/gameState.ts');
 check('land decree names real project tax, no 10 percent promise',
-  gameState.includes('ضريبة مشروع شهريًا: 8 + 2 عن كل موظف') &&
+  gameState.includes('ضريبة مشروع شهريًا: 8 ذهب + 2 ذهب عن كل موظف') &&
   !gameState.includes('ضريبة أعمال 10%'));
 const inspector = src('src/components/Inspector.tsx');
 check('palace tax note names salary tax, collected only declared',
@@ -112,7 +112,7 @@ check('minister face declares absence under 12 words',
   minister.linesAr.every((l) => l.split('\n').every((s) => words(s) < 12)));
 
 const fixedLines = [
-  'ضريبة مشروع شهريًا: 8 + 2 عن كل موظف',
+  'ضريبة مشروع شهريًا: 8 ذهب + 2 ذهب عن كل موظف',
   'ضريبة المرتبات تُخصم قبل وصول المرتب.',
   'مفيش طلبات: شغل وادخار من ماله نصف الأرض والمشروع.',
 ];

@@ -11191,3 +11191,17 @@ identical to V3.1901 base. One-minute simulation sound
 (95,015 ticks, gold 1573, pop 16). Build green boot
 stamp V3.1902; manifest 427 files digest 198f133e, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1903 project-tax gold named: the land-sale decree face
+printed the monthly project tax currencyless («ضريبة
+مشروع شهريًا: 8 + 2 عن كل موظف») while the tax settles
+in gold (dueTax = 8 + employees * 2, transferGold); now
+«8 ذهب + 2 ذهب عن كل موظف» in both decree branches.
+Display only; no tax or frozen-economy number changed.
+Guard v31903 fail-before (2 defect fails + version/list)
+then green incl. 60 ticks; v31902, honest-text,
+advisor-daily green (12/13, v31026 pins updated, its 4
+arrears fails identical to V3.1902 base). One-minute
+simulation sound (96,640 ticks, gold 1570, pop 16).
+Build green boot stamp V3.1903; manifest 427 files
+digest 9c95bbfe, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
