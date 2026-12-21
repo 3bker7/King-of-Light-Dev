@@ -30,7 +30,7 @@ const five = gameReducer(fresh(),
   { type: 'BUY_CUBES_MULTI', cubeIds: [-1, -2, -3, -4, -5] } as never);
 const fiveAr = toastAr(five);
 ok('skipped lands counted', fiveAr.includes('تعذّر شراء 5 أراضٍ من الأراضي المحددة:'), fiveAr);
-ok('remainder lands counted', fiveAr.includes('و2 أرضين أخرى'), fiveAr);
+ok('remainder lands counted', fiveAr.includes('و2 أرضين أخريين'), fiveAr);
 ok('no bare skipped header', !/تعذّر شراء \d+ من/.test(fiveAr), fiveAr);
 ok('no bare remainder', !/^و\d+ أخرى$/m.test(fiveAr), fiveAr);
 
@@ -56,7 +56,7 @@ const src = readFileSync('src/game/gameState.ts', 'utf8');
 ok('no bare skipped template', !src.includes('تعذّر شراء ${skipped.length} من'));
 ok('no bare remainder template', !src.includes('`و${rest} أخرى`'));
 ok('skipped counted via helper', src.includes('landsObjectCountAr(skipped.length)'));
-ok('remainder counted via helper', src.includes('landsObjectCountAr(rest)'));
+ok('remainder counted via helper', src.includes('otherLandsObjectCountAr(rest)'));
 
 let s = fresh();
 for (let i = 0; i < 60; i++) s = gameReducer(s, { type: 'TICK' } as never);

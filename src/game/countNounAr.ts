@@ -501,6 +501,16 @@ export const LAND_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const landsObjectCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, LAND_OBJECT_COUNT_FORMS_AR)}`;
 
+export const OTHER_LAND_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أرض أخرى', two: 'أرضين أخريين',
+  few: 'أراضٍ أخرى', many: 'أرضًا أخرى',
+};
+
+/** «و2 أرضين أخريين» / «و3 أراضٍ أخرى» — other-land count as
+ *  verb object (oblique dual, adjective agreeing). */
+export const otherLandsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, OTHER_LAND_OBJECT_COUNT_FORMS_AR)}`;
+
 export const PLEDGED_LAND_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'أرض مرهونة', two: 'أرضان مرهونتان',
   few: 'أراضٍ مرهونة', many: 'أرضًا مرهونة',

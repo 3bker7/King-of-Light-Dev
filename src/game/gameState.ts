@@ -1,5 +1,5 @@
 import { tutorialStepById } from './tutorial';
-import { citizensHiredCountAr, familiesHousedCountAr, landsObjectCountAr, monthsCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, unitsObjectCountAr, workersPaidCountAr } from './countNounAr';
+import { citizensHiredCountAr, familiesHousedCountAr, landsObjectCountAr, monthsCountAr, otherLandsObjectCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, unitsObjectCountAr, workersPaidCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
   createInitialPrices,
@@ -5860,7 +5860,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             [
               `تعذّر شراء ${landsObjectCountAr(skipped.length)} من الأراضي المحددة:`,
               ...named,
-              ...(rest > 0 ? [`و${landsObjectCountAr(rest)} أخرى`] : []),
+              ...(rest > 0 ? [`و${otherLandsObjectCountAr(rest)}`] : []),
             ].join('\n'),
             'warning', undefined, 'action-refusal'
           )

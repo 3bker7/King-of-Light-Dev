@@ -12768,3 +12768,31 @@ V3.1965; manifest 427 files
 digest 5a48e0a3, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1966 Bulk-buy rest other-lands
+dual: the bulk-buy refusal rest
+line printed a fixed adjective
+after every count («و2 أرضين
+أخرى»); the adjective never
+agreed with the oblique dual.
+Now otherLandsObjectCountAr
+(«و2 أرضين أخريين», «و1 أرض
+أخرى», «و3 أراضٍ أخرى»).
+Display only; no buy, skip or
+frozen-economy number changed.
+Guard v31966 failed before (6
+defect fails + version + list)
+then green 9/9 incl. 60 ticks;
+v31965, honest-text, advisor-
+daily green (12/12 files);
+v31920 pin updated to the
+correct wording and green;
+v3822 one stale-version fail
+identical on V3.1965 base.
+One-minute simulation sound
+(91,805 ticks, gold 1290,
+pop 13). Build green boot stamp
+V3.1966; manifest 427 files
+digest e9abbf25, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

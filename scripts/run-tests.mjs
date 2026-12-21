@@ -1106,6 +1106,7 @@ export const CURATED = [
   'tests/v31963-neighbour-trade-good-units-counted-noun-test.ts',
   'tests/v31964-labor-header-seekers-seats-counted-noun-test.ts',
   'tests/v31965-housing-fax-waiting-verb-months-test.ts',
+  'tests/v31966-bulk-buy-rest-other-lands-dual-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
