@@ -950,7 +950,9 @@ export function CitizenCard({
                   {healthCard && (
                     <button
                       type="button"
-                      aria-label="ما هذا؟"
+                      aria-label="ما صحة المواطن؟"
+                      aria-expanded={healthHelpOpen}
+                      aria-controls="citizen-health-help"
                       onClick={() => setHealthHelpOpen((v) => !v)}
                       className="min-h-11 min-w-11 rounded-full border border-[#B03A2E] text-[#B03A2E] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#B03A2E] hover:text-white transition-colors"
                     >
@@ -977,7 +979,7 @@ export function CitizenCard({
                 </div>
               )}
               {healthHelpOpen && healthCard && (
-                <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">
+                <div id="citizen-health-help" className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1">
                   <div className="font-extrabold text-[#8A6414]">{healthCard.titleAr}</div>
                   <div>{healthCard.benefitAr}</div>
                   <div>{healthCard.helpAr}</div>
