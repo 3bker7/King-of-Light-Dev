@@ -1,8 +1,9 @@
 import { ageYears } from './citizens';
 import {
-  daysCountAr, daysObjectCountAr, familiesAtCountAr, pointsCountAr,
+  citizensCountAr, daysCountAr, daysObjectCountAr, familiesAtCountAr,
+  individualsCountAr, pointsCountAr, soulsCountAr,
   typesAfterMinCountAr, typesCountAr, typesObjectCountAr,
-  unitsOrFractionCountAr, yearsCountAr,
+  unitsOrFractionCountAr, workersCountAr, yearsCountAr,
 } from './countNounAr';
 import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPLE_PER_WATER_PER_DAY, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
@@ -1053,7 +1054,7 @@ export function citizenFoodNeedVarietyEffectView(
       `الواصل له حوالي ${unitsOrFractionCountAr(citizenReachablePerCitizen)} للفرد`,
       `نصيب مخزن المملكة ${unitsOrFractionCountAr(Number(agg.access.foodPerCapita.toFixed(2)))}`,
       `مخزون أسرته ${unitsOrFractionCountAr(citizenHouseholdPantry)}`,
-      `عدد أفراد أسرته: ${citizenHouseholdMembers}`,
+      `أفراد أسرته: ${individualsCountAr(citizenHouseholdMembers)}`,
       ...(operatingSource
         ? []
         : ['مخزن المملكة مقفل بلا مصدر شغال', 'مش محسوب واصل له']),
@@ -1124,12 +1125,12 @@ export function citizenFoodNeedVarietyEffectView(
     ...(citizens.length === 0
       ? ['مفيش مواطنين مسجلين', 'مفيش حاجة ولا تنوع يتحسب']
       : [
-          `عدد المواطنين المسجلين: ${citizens.length}`,
+          `المواطنون المسجلون: ${citizensCountAr(citizens.length)}`,
           `متوسط درجة غذاؤهم ${avgFoodScore} من 100`,
-          `مواطنون تحت 25 نقطة: ${scoreBelow25}`,
-          `مواطنون من 25 لأقل من 60 نقطة: ${score25To59}`,
-          `مواطنون من 60 لأقل من 90 نقطة: ${score60To89}`,
-          `مواطنون من 90 نقطة: ${score90Plus}`,
+          `تحت 25 نقطة: ${citizensCountAr(scoreBelow25)}`,
+          `من 25 لأقل من 60 نقطة: ${citizensCountAr(score25To59)}`,
+          `من 60 لأقل من 90 نقطة: ${citizensCountAr(score60To89)}`,
+          `من 90 نقطة: ${citizensCountAr(score90Plus)}`,
           'الدرجة من مخزون واصل وحاجة',
           'مش سجل وجبة أكلها بنفسه',
         ]),
@@ -1138,11 +1139,11 @@ export function citizenFoodNeedVarietyEffectView(
     'حاجة البالغ وحدة كاملة',
     `من 60 سنة ${ELDER_FOOD_NEED_PCT}٪ من البالغ`,
     `الشغل التقيل يزوّدها ${HEAVY_FOOD_NEED_EXTRA_PCT}٪`,
-    `عدد أصحاب الشغل التقيل: ${heavyCount}`,
+    `أصحاب الشغل التقيل: ${workersCountAr(heavyCount)}`,
     'الحاجة بتحسب الدرجة والرضا بس',
     `الخصم الفعلي ${unitsOrFractionCountAr(actualDailyUnits)} يوميًا`,
     'وحدة ثابتة عن كل شخص',
-    `عدد سكان المملكة: ${population}`,
+    `سكان المملكة: ${soulsCountAr(population)}`,
     ...(population !== citizens.length
       ? [
           'عدد السكان مختلف عن المسجلين',
@@ -1183,11 +1184,11 @@ export function citizenFoodNeedVarietyEffectView(
           'كل أسرة من مخزونها هي بس',
         ]),
     'التنوع الواصل للمواطنين:',
-    `مواطنون بلا تنوع: ${varietyZero}`,
-    `مواطنون عندهم نوع واحد: ${varietyOne}`,
-    `مواطنون عندهم نوعين: ${varietyTwo}`,
-    `مواطنون عندهم تلاتة أنواع: ${varietyThree}`,
-    `مواطنون عندهم أربعة أنواع أو أكتر: ${varietyFourPlus}`,
+    `بلا تنوع: ${citizensCountAr(varietyZero)}`,
+    `عندهم نوع واحد: ${citizensCountAr(varietyOne)}`,
+    `عندهم نوعين: ${citizensCountAr(varietyTwo)}`,
+    `عندهم تلاتة أنواع: ${citizensCountAr(varietyThree)}`,
+    `عندهم أربعة أنواع أو أكتر: ${citizensCountAr(varietyFourPlus)}`,
     'التنوع بيتحسب لحد 4 أنواع',
     'علاوته +5 نقطة عن كل نوع',
     'بعد الأول لحد +15 نقطة',
@@ -1195,13 +1196,13 @@ export function citizenFoodNeedVarietyEffectView(
     'ممكن ما تضيفش كلها لو مليانة',
     'أي نوع فوق أربعة مش بيزوّد',
     'أثر سجل الأكل على العمل:',
-    `مواطنون بلا سجل: ${historyNone}`,
+    `بلا سجل: ${citizensCountAr(historyNone)}`,
     'مفيش أثر متخمن لهم',
-    `مواطنون متوسطهم أقل من 60 نقطة: ${historyDrag}`,
+    `متوسطهم أقل من 60 نقطة: ${citizensCountAr(historyDrag)}`,
     'عاملهم بين 70% وأقل من 100%',
-    `مواطنون متوسطهم من 60 لأقل من 90 نقطة: ${historyNeutral}`,
+    `متوسطهم من 60 لأقل من 90 نقطة: ${citizensCountAr(historyNeutral)}`,
     'عاملهم كامل بلا زيادة',
-    `مواطنون متوسطهم من 90 نقطة: ${historyBonus}`,
+    `متوسطهم من 90 نقطة: ${citizensCountAr(historyBonus)}`,
     'عاملهم لحد +5%',
     'العامل بيتلخبط في متوسط الطاقم',
     'اللي مالوش شغل مفيش سرعة يأثر فيها',

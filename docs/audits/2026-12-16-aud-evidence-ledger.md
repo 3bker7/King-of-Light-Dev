@@ -11970,3 +11970,31 @@ manifest 427 files digest
 abf8da5a, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1937 citizen-food people counts:
+the citizen-food people counters
+ended in bare numbers («عدد
+المواطنين المسجلين: 4», «مواطنون
+بلا تنوع: 0», «عدد سكان
+المملكة: 4»), while sibling
+lines name their counted noun.
+Every counter now names citizens,
+individuals, workers, or souls
+via countNounAr. Display only;
+no food score, need, or frozen-
+economy number changed.
+Guard v31937 fail-before (24 defect
+fails + version/list, behavioral)
+then green incl. 60 ticks;
+v31936, v31935, v31933,
+honest-text, advisor-daily green;
+v31676 one fail identical to
+the V3.1936 base (239/240 both),
+pins updated to correct wording.
+One-minute simulation sound
+(95,765 ticks, gold 1573, pop 16).
+Build green boot stamp V3.1937;
+manifest 427 files digest
+64fc0e11, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
