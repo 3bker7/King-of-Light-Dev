@@ -14370,3 +14370,43 @@ files digest d294e5af,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+V3.2010 labor-office
+practising predicate:
+skill line printed
+fixed plural
+«ممارسون حاليًا»
+at count one/two/
+eleven; now agrees
+via countedVerbAr
+«ممارس حاليًا
+1 عامل» /
+«ممارسان حاليًا
+2 عاملان» /
+«ممارس حاليًا
+11 عاملًا», plural
+kept at zero and
+three. Display only;
+no skill rule or
+frozen-economy number
+changed. Guard v32010
+failed before (4 defect
+fails plus version/
+list; proven
+behaviorally via
+jobsSkillUnemployment
+View) then green
+incl. 60 ticks;
+v31665, v31725 pins
+updated, v32009,
+honest-text,
+advisor-daily green
+14/14. One-minute
+simulation sound
+(85,264 ticks, gold
+1696, pop 16). Build
+green boot stamp
+V3.2010; manifest 427
+files digest e0c95488,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

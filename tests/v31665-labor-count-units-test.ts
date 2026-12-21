@@ -47,7 +47,7 @@ ok('skill cap names points',
   lines.some((l) => /^الحد \d+ نقطة بعد \d+ شهر؛ السرعة لحد \+٥٠٪\.$/.test(l)),
   lines.join(' | '));
 ok('skilled and master workers name unit',
-  lines.some((l) => /^ممارسون حاليًا \d+ (عامل|عاملان|عمال|عاملًا) · بالحد الكامل \d+ (عامل|عاملان|عمال|عاملًا)$/.test(l)),
+  lines.some((l) => /^(ممارس|ممارسان|ممارسون) حاليًا \d+ (عامل|عاملان|عمال|عاملًا) · بالحد الكامل \d+ (عامل|عاملان|عمال|عاملًا)$/.test(l)),
   lines.join(' | '));
 ok('replacement tenure cap names points',
   lines.some((l) => /\(لحد \d+ نقطة\)\.$/.test(l)),

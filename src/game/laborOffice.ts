@@ -835,7 +835,7 @@ export function jobsSkillUnemploymentView(
     `الحد ${pointsCountAr(SKILL_LEVEL_MAX)} بعد ${monthsCountAr(SKILL_LEVEL_MAX / SKILL_LEVEL_PER_MONTH)}؛ السرعة لحد +٥٠٪.`,
     'شهر الممارسة بعد شغله فعلًا، مش عند التعيين.',
     'مهنة جديدة تبدأ من صفر والمهارة القديمة محفوظة.',
-    `ممارسون حاليًا ${workersCountAr(skilledWorkers)} · بالحد الكامل ${workersCountAr(masterWorkers)}`,
+    `${countedVerbAr(skilledWorkers, 'ممارس', 'ممارسان', 'ممارسون')} حاليًا ${workersCountAr(skilledWorkers)} · بالحد الكامل ${workersCountAr(masterWorkers)}`,
     'المهارة تسرّع الإنتاج؛ مش ترقية ولا أولوية تعيين.',
     'العامل القاعد ما بيطلعش عشان منتظر أقدم منه.',
     `الإحلال بفرق ${pointsCountAr(LABOR_REPLACEMENT_THRESHOLD)} فوق الأضعف والأقدمية (لحد ${pointsCountAr(LABOR_TENURE_BONUS_MAX)}).`,

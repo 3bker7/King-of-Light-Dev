@@ -81,7 +81,7 @@ ok('seekers counted',
   has(`باحثون بسيرة نشطة: ${seekersCountAr(view.seekers)}`),
   lines.join(' | '));
 ok('skilled/master workers counted',
-  has(`ممارسون حاليًا ${workersCountAr(view.skilledWorkers)}`)
+  has(`حاليًا ${workersCountAr(view.skilledWorkers)}`)
   && has(`بالحد الكامل ${workersCountAr(view.masterWorkers)}`),
   lines.join(' | '));
 ok('skill cap counted points/months',
