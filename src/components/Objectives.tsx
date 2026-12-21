@@ -169,7 +169,7 @@ export function Objectives({
         </span>
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
-            مكتمل {completedCount} / {currentObjectives.length}
+            مكتمل {goalsCountAr(completedCount)} من {goalsCountAr(currentObjectives.length)}
           </span>
           <button
             type="button"

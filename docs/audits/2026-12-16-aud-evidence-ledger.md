@@ -10581,3 +10581,13 @@ crash identical on V3.1856 base. One-minute simulation sound
 (95,628 ticks, gold 1573, pop 16). Build green boot stamp
 V3.1857; manifest 427 files digest c845da16, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1858 completed-objectives header count: Objectives header printed
+completed main objectives as a bare ratio («مكتمل 2 / 3») while
+sibling goal faces in the same panel name the goal noun; now
+goalsCountAr names both sides («مكتمل 2 هدفان من 3 أهداف»,
+«11 هدفًا»). Guard v31858 fail-before (2 defect fails + version/list)
+then green incl. 60 ticks; v31857, honest-text (36/36),
+advisor-daily (83/83) green. One-minute simulation sound
+(93,919 ticks, gold 1573, pop 16). Build green boot stamp
+V3.1858; manifest 427 files digest 558850d0, candidate rules
+8d6a81fc excluded. No Firebase/public. AUD 0/24.
