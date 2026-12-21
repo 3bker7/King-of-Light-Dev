@@ -1002,7 +1002,7 @@ export function kingdomStars(state: GameState): KingdomStars {
           0.3 * clamp01(contracts / 10) +
           0.2 * clamp01(villages / 5)
       ),
-      detailAr: `بورصة ${dealsCountAr(tradeDeals)}، توريد مسوّى ${contractsCountAr(contracts)}،\nقرى انضمت ${villagesCountAr(villages)}.`,
+      detailAr: `بورصة ${dealsCountAr(tradeDeals)}، توريد مسوّى ${contractsCountAr(contracts)}،\n${countedVerbAr(villages, 'قرية انضمت', 'قريتان انضمتا', 'قرى انضمت')} ${villagesCountAr(villages)}.`,
     },
     {
       id: 'culture',
@@ -1072,7 +1072,7 @@ export function starsTrustInfluenceView(
   const linesAr = [
     `الحساب: خمسة جوانب بوزن متساوٍ — اقتصاد وناس وتأثير\nفي العالم وثقافة وخدمات وثقة — وكل جانب من\nصفر لمية. النجوم هي متوسطهم مضروب في خمسة ومقرب\nلأقرب نص نجمة. دلوقتي المتوسط ${Math.round(average * 100)}٪ والنجوم ${stars}\n، فممكن جانب يتحرك والنجوم تفضل زي ما هي\nلحد ما المتوسط يعبر خطوة نص نجمة.`,
     'حد كل جانب: الاقتصاد ثروة المواطنين للفرد لحد 60\nذهب مضروبة في جودة التشغيل،\nوالناس نمو السكان فوق عشرة التأسيس لحد مية ساكن\nمضروب في الرضا، والثقافة خمس خدمات شغالة بطاقمها ومش\nمتدهورة ومسجد التأسيس وحده صفر.',
-    `التأثير في العالم: صفقات البورصة نص الجانب لحد 100\nصفقة، وعقود التوريد المسوّاة 30٪ لحد 10 عقود،\nوالقرى المنضمة 20٪ لحد 5 قرى.\nدلوقتي بورصة ${dealsCountAr(tradeDeals)} وتوريد مسوّى ${contractsCountAr(settledContracts)}\nوقرى انضمت ${villagesCountAr(villagesJoined)}.\nالعقد الموعود أو المسلّم أو المخلف صفر،\nالمسوّى بس اللي بيتحسب.`,
+    `التأثير في العالم: صفقات البورصة نص الجانب لحد 100\nصفقة، وعقود التوريد المسوّاة 30٪ لحد 10 عقود،\nوالقرى المنضمة 20٪ لحد 5 قرى.\nدلوقتي بورصة ${dealsCountAr(tradeDeals)} وتوريد مسوّى ${contractsCountAr(settledContracts)}\nو${countedVerbAr(villagesJoined, 'قرية انضمت', 'قريتان انضمتا', 'قرى انضمت')} ${villagesCountAr(villagesJoined)}.\nالعقد الموعود أو المسلّم أو المخلف صفر،\nالمسوّى بس اللي بيتحسب.`,
     'حد عدّاد الصفقات: هو عدّاد إيصالات البورصة،\nوصفقات سلاسل الإنتاج والمحلات بتتسجل فيه كمان،\nمش صفقات شرائك وبيعك اليدوية بس،\nفممكن يزيد من غير ما تضغط شراء أو بيع.',
     `الثقة: السمعة دلوقتي ${Math.round(state.reputation)} من 100 وبدايتها 50،\nوجزء الثقة في حساب النجوم هو اللي فوق الخمسين بس\n(${earnedTrustPercent}٪). المتأخرات المجمعة ${formatGoldAmountAr(Math.max(0, Math.floor(state.arrears) || 0) + Math.min(99.5, Math.max(0, Math.round((state.salarySystem?.unpaidSilver ?? 0) * 2) / 2)) / 100)} بتخصم من الثقة على قد\nحجمها، وعدم وجود متأخرات وحده ما بيمنحش نقاط.`,
     'السمعة بتتحرك كل يوم ناحية رضا الناس،\nوببطء أكتر ناحية رأي المواطنين في الملك مرجح بنفوذ\nكل واحد — طبقته ومنصبه وثروته وعيلته وأحداث حياته\nالمسجلة. نفوذ المواطن ده مكانته هو ووزن رأيه،\nمش نجوم المملكة.',
