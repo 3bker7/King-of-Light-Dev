@@ -12,7 +12,13 @@ import {
 } from '../game/buildingInfo';
 import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
 import { STRINGS } from '../game/strings';
-import { gravesCountAr, secondsCountAr, unitsCountAr } from '../game/countNounAr';
+import {
+  citizensCountAr,
+  gravesCountAr,
+  pointsCountAr,
+  secondsCountAr,
+  unitsCountAr,
+} from '../game/countNounAr';
 import type { ChainResourceKey, PriceMap, ResourceKey, ThemeId } from '../game/types';
 import { ThemeIcon } from './ResourceIcon';
 
@@ -187,7 +193,7 @@ export function BuildingInfoCard({
           {/* Capacity rows */}
           {info.shelters !== null && (
             <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
-              يؤوي: {info.shelters === 0 ? 'لا يؤوي أحداً' : `${info.shelters} من السكان`}
+              يؤوي: {info.shelters === 0 ? 'لا يؤوي أحداً' : `${citizensCountAr(info.shelters)}`}
             </p>
           )}
           {info.storageCapacityKg !== null && (
@@ -208,7 +214,7 @@ export function BuildingInfoCard({
           )}
           {info.entertainment !== null && (
             <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
-              ترفيه: +{info.entertainment} نقطة لرضا المملكة
+              ترفيه: +{pointsCountAr(info.entertainment)} لرضا المملكة
               {info.entertainmentNote ? ` — ${info.entertainmentNote}` : ''}
             </p>
           )}

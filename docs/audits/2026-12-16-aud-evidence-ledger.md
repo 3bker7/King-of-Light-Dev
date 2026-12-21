@@ -10225,3 +10225,13 @@ ticks; v31826, v31825, honest-text, advisor-daily green
 ticks, gold 1570, pop 16). Build green boot stamp
 V3.1826; manifest 427 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1827 building info points/shelters count: card printed
+entertainment fixed singular («+10 نقطة» cafe) and shelters
+bare («يؤوي: 5 من السكان»); now via existing pointsCountAr/
+citizensCountAr («10 نقاط», «5 مواطنين»). Guard v31827
+fail-before (4 defect fails + version/list) then green incl.
+60 ticks; v31827, v31826, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound (95,450 ticks,
+gold 1573, pop 16). Build green boot stamp V3.1827;
+manifest 427 files digest f9928d4b, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
