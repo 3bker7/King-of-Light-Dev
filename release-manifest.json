@@ -1,6 +1,6 @@
 {
- "version": "V3.2018",
- "digest": "c0f2cc9f5aeeeb72f85108c0e532bfaca23ae4d3016332c47512af58646c01c7",
+ "version": "V3.2019",
+ "digest": "cc37cb31cd345160e028ca2b70f97e67fcde041103c846b92704c50cdcb57f67",
  "files": [
   {
    "path": "index.html",
@@ -816,7 +816,7 @@
   },
   {
    "path": "src/game/clinicShopView.ts",
-   "sha256": "ab227bab87e9274ef27bdf2d2b14943a6c7406f6cd55808f6c0f407b78e13092"
+   "sha256": "5aaa1332175e833646688559f17f2658456a84f5b2c2f3fff5934c6a3c800391"
   },
   {
    "path": "src/game/clock.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e56325e9262902d3aed50107bdb27938a0483be6ddbec9a0acc0b255f8781f35"
+   "sha256": "67630efb1e48994f8d10ca49899c77c99cebe7f08c8ef8700846d8d11d5f8de3"
   },
   {
    "path": "src/game/visas.ts",
