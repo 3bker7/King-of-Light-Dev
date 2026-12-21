@@ -12,6 +12,7 @@ import {
 import { useState } from 'react';
 import {
   activeEmbassiesCountAr,
+  countedVerbAr,
   embassiesCountAr,
   monthsCountAr,
   nonDissolvedEmbassiesCountAr,
@@ -241,7 +242,7 @@ export function EmbassyOverlay({
           {incomingPending.length > 0 && (
             <div className="space-y-2">
               <h3 className="font-extrabold text-[#2B2118]">
-                طلبات سفارة واردة ({requestsCountAr(incomingPending.length)})
+                {countedVerbAr(incomingPending.length, 'طلب سفارة وارد', 'طلبا سفارة واردان', 'طلبات سفارة واردة')} ({requestsCountAr(incomingPending.length)})
               </h3>
               {incomingPending.map((ag) => {
                 const acceptGate = checkEmbassyAcceptance(
@@ -306,7 +307,7 @@ export function EmbassyOverlay({
           {/* Active & Suspended embassies */}
           <div className="space-y-2">
             <h3 className="font-extrabold text-[#2B2118]">
-              السفارات القائمة ({embassiesCountAr(liveAgreements.length)})
+              {countedVerbAr(liveAgreements.length, 'السفارة القائمة', 'السفارتان القائمتان', 'السفارات القائمة')} ({embassiesCountAr(liveAgreements.length)})
             </h3>
             {liveAgreements.length === 0 ? (
               <p className="text-[#6F5C43] py-2">
@@ -415,7 +416,7 @@ export function EmbassyOverlay({
           {outgoingPending.length > 0 && (
             <div className="space-y-1.5">
               <h3 className="font-extrabold text-[#2B2118]">
-                طلبات مرسلة بانتظار موافقة المضيف ({requestsCountAr(outgoingPending.length)})
+                {countedVerbAr(outgoingPending.length, 'طلب مرسل', 'طلبا مرسلان', 'طلبات مرسلة')} بانتظار موافقة المضيف ({requestsCountAr(outgoingPending.length)})
               </h3>
               {outgoingPending.map((ag) => (
                 <div

@@ -40,17 +40,17 @@ ok('eleven requests singular accusative',
 
 const src = readFileSync('src/components/EmbassyOverlay.tsx', 'utf8');
 ok('incoming heading named',
-  src.includes('طلبات سفارة واردة ({requestsCountAr(incomingPending.length)})'));
+  src.includes("countedVerbAr(incomingPending.length, 'طلب سفارة وارد', 'طلبا سفارة واردان', 'طلبات سفارة واردة')"));
 ok('active heading named',
-  src.includes('السفارات القائمة ({embassiesCountAr(liveAgreements.length)})'));
+  src.includes("countedVerbAr(liveAgreements.length, 'السفارة القائمة', 'السفارتان القائمتان', 'السفارات القائمة')"));
 ok('outgoing heading named',
-  src.includes('طلبات مرسلة بانتظار موافقة المضيف ({requestsCountAr(outgoingPending.length)})'));
+  src.includes("countedVerbAr(outgoingPending.length, 'طلب مرسل', 'طلبا مرسلان', 'طلبات مرسلة')"));
 ok('no bare incoming count',
-  !src.includes('طلبات سفارة واردة ({incomingPending.length})'));
+  !src.includes('طلبات سفارة واردة ({requestsCountAr(incomingPending.length)})'));
 ok('no bare active count',
-  !src.includes('السفارات القائمة ({liveAgreements.length})'));
+  !src.includes('السفارات القائمة ({embassiesCountAr(liveAgreements.length)})'));
 ok('no bare outgoing count',
-  !src.includes('طلبات مرسلة بانتظار موافقة المضيف ({outgoingPending.length})'));
+  !src.includes('طلبات مرسلة بانتظار موافقة المضيف ({requestsCountAr(outgoingPending.length)})'));
 
 for (const line of [
   `طلبات سفارة واردة (${requestsCountAr?.(11) ?? ''})`,
