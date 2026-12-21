@@ -673,6 +673,7 @@ export function TopBar({
         <div className="2xl:hidden flex items-center gap-1.5">
         <button
           type="button"
+          data-ui="menu-pill"
           onClick={() => setSideMenuOpen((prev) => !prev)}
           aria-expanded={sideMenuOpen}
           aria-label={

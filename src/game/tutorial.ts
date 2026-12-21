@@ -668,6 +668,10 @@ export interface GlowCandidate {
   /** V3.2081: a disabled place (level-locked card) cannot
    *  receive the press the ring orders — never lit. */
   disabled?: boolean;
+  /** V3.2106: the place lives inside the folded side
+   *  menu, or is the «القائمة» pill that unfolds it. */
+  inSideMenu?: boolean;
+  menuPill?: boolean;
 }
 /** Effective visible bounds: viewport ∩ scroll clip. */
 export function glowBounds(c: GlowCandidate) {
@@ -718,6 +722,31 @@ export function pickGlowTarget<T extends GlowCandidate>(
     }
   }
   return best;
+}
+
+/** V3.2106 owner defect: seven doors (market, embassy,
+ *  world map, diamond, notifications, bourse) live
+ *  inside the side menu, folded below 2xl until
+ *  «القائمة» is pressed — the named door was not on
+ *  screen, no ring lit anything, and the generic
+ *  «افتح قائمته الأول» never named the menu button.
+ *  A folded (0x0) side-menu door rings the «القائمة»
+ *  pill itself; opening the menu moves the ring onto
+ *  the door with no further change. A visible door or
+ *  twin, an absent door, no pill (2xl header), or a
+ *  covered pill never falls back — no fake ring. */
+export function tutorialMenuDoorFallback<
+  T extends GlowCandidate>(
+  candidates: T[], targetAr: string): T | null {
+  if (!targetAr || pickGlowTarget(candidates, targetAr))
+    return null;
+  const folded = candidates.some((c) =>
+    c.label.includes(targetAr) && c.inSideMenu &&
+    (c.w <= 0 || c.h <= 0) &&
+    !c.insideTutorial && !c.disabled);
+  if (!folded) return null;
+  return candidates.find((c) => c.menuPill &&
+    pickGlowTarget([c], c.label) === c) ?? null;
 }
 
 /** V3.2067 owner defect: no ring must not mean no guidance.
@@ -1071,6 +1100,16 @@ export function tutorialBeats(step: TutorialStep,
   if (!themes.length && step.practiceFlag?.endsWith('-used')) {
     const door = step.practiceFlag.replace(/-used$/, '-opened');
     const used = practiceFlags.includes(step.practiceFlag);
+    // V3.2106: the bourse door is not rendered before
+    // level 2, so guide replay at level 1 ordered
+    // opening a missing door and the hidden hint lied
+    // («افتح قائمته» never reveals it). One honest
+    // locked beat, like locked buildings (V3.2072);
+    // idle hint stays calm, no fake ring.
+    if (step.trigger === 'bourse' && playerLevel < 2 && !used)
+      return [{ id: 'locked',
+        labelAr: 'البورصة تفتح في المستوى 2',
+        targetAr: '', done: false }];
     return [
       // V3.2105: door beat names its real place (or
       // route) and rings the first real press; a step

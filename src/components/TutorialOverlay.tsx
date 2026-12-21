@@ -13,6 +13,7 @@ import {
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
+  tutorialMenuDoorFallback,
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
   tutorialBeatReactionAr, tutorialUsePressCounts,
   tutorialSearchWordCounts,
@@ -328,7 +329,12 @@ export function TutorialOverlay({ active, onClaim, onClose,
         .map((n) => {
           const r = (n as HTMLElement).getBoundingClientRect();
           const label = n.getAttribute('aria-label') ?? '';
-          const match = !!beatTargetAr && label.includes(beatTargetAr);
+          // V3.2106: the «القائمة» pill is measured too —
+          // a folded side-menu door rings it instead.
+          const menuPill =
+            n.getAttribute('data-ui') === 'menu-pill';
+          const match = (!!beatTargetAr &&
+            label.includes(beatTargetAr)) || menuPill;
           const clip = match ? clipOf(n as HTMLElement) : null;
           return { el: n as HTMLElement, rect: r, label,
             // V3.1446: real position + viewport, so the ring
@@ -342,16 +348,30 @@ export function TutorialOverlay({ active, onClaim, onClose,
             // V3.2081: a disabled (level-locked) card cannot
             // receive the ordered press — never ring it.
             disabled: (n as HTMLButtonElement).disabled === true,
+            inSideMenu: !!n.closest('[data-ui="side-menu"]'),
+            menuPill,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
       const hit = beatTargetAr
         ? pickGlowTarget(candidates, beatTargetAr) : null;
-      const ringRect = hit ? clampGlowRing({ x: hit.rect.left - 6,
-        y: hit.rect.top - 6, w: hit.rect.width + 12,
-        h: hit.rect.height + 12 }, window.innerWidth,
-        window.innerHeight, hit.clip) : null;
+      // V3.2106: door folded inside the side menu —
+      // ring the «القائمة» pill and name the route;
+      // opening the menu moves the ring to the door.
+      const fallback = !hit && beatTargetAr
+        ? tutorialMenuDoorFallback(candidates, beatTargetAr)
+        : null;
+      const ringTarget = hit ?? fallback;
+      const ringRect = ringTarget ? clampGlowRing({
+        x: ringTarget.rect.left - 6,
+        y: ringTarget.rect.top - 6,
+        w: ringTarget.rect.width + 12,
+        h: ringTarget.rect.height + 12 }, window.innerWidth,
+        window.innerHeight, ringTarget.clip) : null;
       setRing(ringRect);
-      setOffHint(ringRect ? null
+      setOffHint(fallback
+        ? { dir: 'hidden',
+            textAr: 'الباب داخل القائمة، افتحها الأول.' }
+        : ringRect ? null
         : tutorialOffscreenHint(candidates, beatTargetAr));
       // V3.2063: dodge every open menu/bar/panel and the target.
       // V3.2068 owner defect: the registry missed the top HUD,
@@ -372,6 +392,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
         '[data-ui="side-menu"],[data-ui="camera-controls"],' +
         '[data-ui="goals-panel"],#palace-panel,[data-search-panel],' +
         '[data-ui="hud-vitals"],[data-ui="advisor-touch"],' +
+        '[data-ui="menu-pill"],' +
         '[data-ui="goals-chip"],[data-ui="mood-chip"],' +
         '[data-ui="need-tiles"],[data-ui="header-settings"],' +
         '[aria-label^="ارجع إلى"]')]

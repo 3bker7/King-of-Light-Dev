@@ -15,7 +15,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2105', GAME_VERSION === 'V3.2105', GAME_VERSION);
+ok('version is V3.2106', GAME_VERSION === 'V3.2106', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -49,7 +49,10 @@ ok('18 -used steps', used.length === 18, String(used.length));
 ok('17 hand-written doors', Object.keys(DOORS).length === 17);
 for (const [id, label] of Object.entries(DOORS)) {
   const step = tut.tutorialStepById(id);
-  const beats = tut.tutorialBeats(step, [], [], 1);
+  // V3.2106: bourse door absent before level 2 —
+  // its door beat is the level-2 truth.
+  const beats = tut.tutorialBeats(step, [], [],
+    id === 'bourse-trade' ? 2 : 1);
   ok(`${id} door names its place`,
     step?.doorLabelAr === label &&
     beats[0]?.id === 'open' && beats[0]?.labelAr === label &&
@@ -110,7 +113,8 @@ ok('no generic door beat anywhere', generic.length === 0,
 // Use beats and rewards untouched.
 let useBad: string[] = [];
 for (const s of used) {
-  const beats = tut.tutorialBeats(s, [], [], 1);
+  const beats = tut.tutorialBeats(s, [], [],
+    s.id === 'bourse-trade' ? 2 : 1);
   const use = beats.find((b: any) => b.id === 'use');
   if (!use || use.labelAr !== s.useLabelAr ||
       use.targetAr !== (s.useTargetAr ?? ''))
