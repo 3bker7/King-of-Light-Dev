@@ -37,6 +37,7 @@ import { formatSilverAr } from './silver';
 import {
   monthsOrFractionCountAr,
   pointsCountAr,
+  seekersCountAr,
   sinceMonthsOrFractionCountAr,
 } from './countNounAr';
 
@@ -198,7 +199,7 @@ export function runMizanDetectors(
     id: 'profession_unemployment',
     active: unemploymentActive,
     detailAr: unemploymentActive
-      ? `بطالة: طابور «${longBoth[0][0]}» ${longBoth[0][1]}، مقاعد «${vacantOther[0]}» شاغرة.`
+      ? `بطالة: طابور «${longBoth[0][0]}» ${seekersCountAr(longBoth[0][1])}، مقاعد «${vacantOther[0]}» شاغرة.`
       : '',
     numbers: {
       waiting: longBoth[0]?.[1] ?? 0,

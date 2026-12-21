@@ -13003,3 +13003,36 @@ V3.1973; manifest 427 files
 digest b09fe60a, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1974 Mizan queue
+seekers count:
+profession-unemployment
+detector printed queue
+count bare «طابور
+«bakery» 6، مقاعد
+«farm» شاغرة.». Now
+seekersCountAr: «6
+باحثين»، «11 باحثًا».
+Display only; no
+detector threshold or
+frozen-economy number
+changed. Guard v31974
+failed before (5 defect
+fails + version + list,
+behaviourally 5/6/11)
+then green 10/10 incl.
+60 ticks; v31973,
+honest-text, advisor-daily,
+v3830 green (13/16
+files; causes-ui 36/4,
+food-channel and
+mizan-panel fails
+identical on V3.1973
+base). One-minute
+simulation sound (86,002
+ticks, gold 1581, pop 16).
+Build green boot stamp
+V3.1974; manifest 427 files
+digest 5f2b03ce, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
