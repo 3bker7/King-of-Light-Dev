@@ -2387,8 +2387,8 @@ export function advisorDiagnosisRouteFixView(
     ...(state.advisorBriefing
       ? [
           `التقرير الشهري لشهر ${state.advisorBriefing.month}.`,
-          `المحفوظ ${linesCountAr(stored.length)} · الظاهر ${linesCountAr(shown.length)}.`,
-          `المحذوف لانتهاء سببه: ${linesCountAr(stored.length - shown.length)}.`,
+          `${countedVerbAr(stored.length, 'المحفوظ', 'المحفوظان', 'المحفوظة')} ${linesCountAr(stored.length)} · ${countedVerbAr(shown.length, 'الظاهر', 'الظاهران', 'الظاهرة')} ${linesCountAr(shown.length)}.`,
+          `${countedVerbAr(stored.length - shown.length, 'المحذوف لانتهاء سببه', 'المحذوفان لانتهاء سببهما', 'المحذوفة لانتهاء سببها')}: ${linesCountAr(stored.length - shown.length)}.`,
           'مش كشف لحظي لكل مشكلة.',
           'أحداث تقرير اليوم التاريخية ثابتة.',
         ]

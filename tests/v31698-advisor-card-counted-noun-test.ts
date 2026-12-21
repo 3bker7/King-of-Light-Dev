@@ -51,7 +51,7 @@ const stateA = {
 const viewA = advisorDiagnosisRouteFixView(stateA);
 const textA = viewA.linesAr.join('\n');
 ok('stored/shown 3-10 plural + dual',
-  textA.includes('المحفوظ 3 أسطر · الظاهر 2 سطران.'), textA);
+  textA.includes('المحفوظة 3 أسطر · الظاهران 2 سطران.'), textA);
 ok('dropped singular', textA.includes('المحذوف لانتهاء سببه: 1 سطر.'), textA);
 ok('daily days dual', textA.includes('تقرير اليوم المحفوظ: 2 يومان.'), textA);
 ok('unread report singular', textA.includes('لسه ما اتفتحش: 1 تقرير.'), textA);

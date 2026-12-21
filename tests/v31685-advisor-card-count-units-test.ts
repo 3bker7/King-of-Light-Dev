@@ -46,7 +46,7 @@ const state = {
 
 const view = advisorDiagnosisRouteFixView(state);
 const text = view.linesAr.join('\n');
-ok('shown lines name unit', text.includes('المحفوظ 3 أسطر · الظاهر 2 سطران.'), text);
+ok('shown lines name unit', text.includes('المحفوظة 3 أسطر · الظاهران 2 سطران.'), text);
 ok('dropped lines name unit', text.includes('المحذوف لانتهاء سببه: 1 سطر.'), text);
 ok('unread daily names unit', text.includes('لسه ما اتفتحش: 1 تقرير.'), text);
 ok('route buttons name unit', text.includes('سطر بزر طريق: 1 سطر.'), text);
