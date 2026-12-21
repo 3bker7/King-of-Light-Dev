@@ -26,7 +26,7 @@ const advisor = readFileSync('src/game/advisor.ts', 'utf8');
 ok('surplus reserve names units',
   advisor.includes('يبقى احتياطي ${surplus.reserve} ${countedNounAr(surplus.reserve,'));
 ok('rich and investors name citizens',
-  advisor.includes('الأغنياء والمستثمرون ${citizensCountAr(dist.rich + dist.investor)} من ${citizensCountAr(totalCitizens)}.'));
+  advisor.includes('الأغنياء والمستثمرون ${citizensCountAr(dist.rich + dist.investor)} من ${citizensObjectCountAr(totalCitizens)}.'));
 ok('human-need requests name requests',
   advisor.includes('طلبات الشهر الماضي ${input.lastMonthStats.humanNeedObserved} ${countedNounAr(input.lastMonthStats.humanNeedObserved,'));
 ok('monthly other movements name movements like daily twin',
@@ -41,7 +41,7 @@ ok('no bare monthly other movements',
   !advisor.includes('حركات أخرى ${rest.reduce((s, [, g]) => s + g.count, 0)}:'));
 
 const samples = [
-  'بِع 5 خبز بالبورصة؛ يبقى احتياطي 20 وحدة.',
+  'بِع 5 وحدات خبز بالبورصة؛ يبقى احتياطي 20 وحدة.',
   'الأغنياء والمستثمرون 3 مواطنًا من 16 مواطنًا.',
   'طلبات الشهر الماضي 14 طلبًا؛ وصل 9 طلبًا؛ بديل 2 طلبًا.',
   'حركات أخرى: 12 ذهب (5 حركات).',

@@ -10969,3 +10969,18 @@ simulation sound (92,719 ticks, gold 1573, pop 16).
 Build green boot stamp V3.1888; manifest 427 files
 digest e4c3cd67, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1889 advisor surplus units: warehouse-surplus
+recommendation printed the sell quantity bare
+(«بِع 2 الخشب بالبورصة») while the reserve twin in
+the same line names its units; now the sell quantity
+uses unitsObjectCountAr (object dual «2 وحدتين»).
+Display only; no price or frozen-economy number
+changed. Guard v31889 fail-before (5 defect fails +
+version/list) then 16/16 green incl. 60 ticks,
+behavioural via adviseFax for 2/3/11; v31888,
+v31690 (stale pins updated), honest-text,
+advisor-daily green. One-minute simulation sound
+(105,527 ticks, gold 1562, pop 16). Build green
+boot stamp V3.1889; manifest 427 files digest
+f4b4bb03, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

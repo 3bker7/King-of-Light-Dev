@@ -38,7 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, contractsCountAr, countedNounAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, theftsCountAr, timesCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -2092,7 +2092,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       const resLabel = STRINGS.resources[surplus.resource] ?? surplus.resource;
       return {
         dataAr,
-        recommendationAr: `بِع ${surplus.surplusQty} ${resLabel} بالبورصة؛ يبقى احتياطي ${surplus.reserve} ${countedNounAr(surplus.reserve, { one: 'وحدة', two: 'وحدتان', few: 'وحدات', many: 'وحدة' })}.`,
+        recommendationAr: `بِع ${unitsObjectCountAr(surplus.surplusQty)} ${resLabel} بالبورصة؛ يبقى احتياطي ${surplus.reserve} ${countedNounAr(surplus.reserve, { one: 'وحدة', two: 'وحدتان', few: 'وحدات', many: 'وحدة' })}.`,
         action: { type: 'open_bourse' },
         remedies: [{ labelAr: 'في البورصة', action: { type: 'open_bourse' } }],
         resolved: false,
