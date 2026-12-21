@@ -13062,3 +13062,31 @@ V3.1975; manifest 427 files
 digest 8f756634, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1976 labor roster
+counts: palace-offices
+roster header printed
+four bare counts
+«معيّنون فعليًا 6 ·
+المطلوب 9 · شاغر 3».
+Now workersCountAr/
+seatsCountAr/
+vacantSeatsCountAr name
+each, split under 12
+words. Display only; no
+staffing or frozen-
+economy number changed.
+Guard v31976 failed
+before (3 defect fails +
+version + list) then
+green; v31975,
+honest-text, advisor-daily
+green (12/12 files).
+One-minute simulation
+sound (93,039 ticks,
+gold 1573, pop 16).
+Build green boot stamp
+V3.1976; manifest 427 files
+digest 882f9c82, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.

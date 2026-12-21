@@ -4,9 +4,9 @@ import {
   monthsCountAr,
   plotsCountAr,
   othersCountAr, recordsCountAr, requestsCountAr, seekersCountAr,
-  singlesCountAr,
+  seatsCountAr, singlesCountAr,
   sonsCountAr, timesObjectCountAr, vacantSeatsCountAr, visitsCountAr,
-  waitersCountAr, yearsCountAr,
+  waitersCountAr, workersCountAr, yearsCountAr,
 } from '../game/countNounAr';
 import {
   Backpack,
@@ -853,9 +853,14 @@ export function PalaceOfficesOverlay({
                   العاملون حسب المنشأة
                 </div>
                 <p className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
-                  معيّنون فعليًا {workerCounts.working} · المطلوب{' '}
-                  {workerCounts.needed} · شاغر {workerCounts.vacant} · مقاعد
-                  في منشآت مشغّلة {workerCounts.staffedCapacity}
+                  <span className="block">
+                    معيّنون فعليًا: {workersCountAr(workerCounts.working)} ·
+                    المطلوب: {seatsCountAr(workerCounts.needed)}
+                  </span>
+                  <span className="block">
+                    الشاغر: {vacantSeatsCountAr(workerCounts.vacant)} ·
+                    مقاعد منشآت مشغّلة: {seatsCountAr(workerCounts.staffedCapacity)}
+                  </span>
                 </p>
                 {holdersByTheme.length === 0 ? (
                   <p className="text-xs text-[#8A7759]">
