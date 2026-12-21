@@ -823,6 +823,7 @@ export function TopBar({
             }}
             aria-haspopup="listbox"
             aria-expanded={speedMenuOpen}
+            aria-controls="time-speed-listbox"
             aria-label={`سرعة الزمن: ${TIME_SPEED_NAME_AR[timeSpeed]}`}
             title={`${TIME_SPEED_NAME_AR[timeSpeed]} — ${TIME_SPEED_TRUTH_AR}`}
             className="flex items-center justify-center gap-1 min-w-6 h-8 px-2 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-xs font-extrabold tabular-nums-latin text-[#FBF3DF] transition-colors max-2xl:w-full max-2xl:min-h-11"
@@ -852,6 +853,7 @@ export function TopBar({
               already uses. Desktop centering is unchanged. */}
           {speedMenuOpen && (
             <div
+              id="time-speed-listbox"
               role="listbox"
               aria-label="سرعة الزمن"
               className="absolute left-1/2 -translate-x-1/2 max-2xl:static max-2xl:translate-x-0 max-2xl:w-full max-2xl:max-h-[min(352px,52dvh)] max-2xl:overflow-y-auto max-2xl:overscroll-contain parchment-scroll top-full mt-1.5 z-40 min-w-[148px] max-w-[calc(100vw-1rem)] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
