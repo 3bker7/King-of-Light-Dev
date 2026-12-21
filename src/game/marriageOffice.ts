@@ -20,6 +20,7 @@ import {
   forThemAr,
   menCountAr,
   possiblePairsObjectCountAr,
+  presentAr,
   preventingThemAr,
   singleAdultsCountAr,
   theirRecordsAr,
@@ -637,7 +638,9 @@ export function marriageFormationView(
       parts.push(`${citizensCountAr(noOppositeSingle)} مفيش أعزب بالغ من الجنس التاني ${forThemAr(noOppositeSingle)}`);
     }
     if (onlyRelatives > 0) {
-      parts.push(`${citizensCountAr(onlyRelatives)} اللي موجودين من الجنس التاني ${theirCloseRelativesAr(onlyRelatives)}`);
+      // V3.2020: «اللي موجود/موجودان/موجودين» agrees with the
+      // count, like the tail pronoun (V3.1980).
+      parts.push(`${citizensCountAr(onlyRelatives)} اللي ${presentAr(onlyRelatives)} من الجنس التاني ${theirCloseRelativesAr(onlyRelatives)}`);
     }
     if (responsibilityBlocked > 0) {
       parts.push(

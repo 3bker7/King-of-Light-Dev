@@ -901,6 +901,17 @@ export const theirCloseRelativesAr = (n: number): string =>
     many: 'قرايبهم القريبين',
   });
 
+/** «اللي موجود» agreeing with its count (V3.2020): «1 مواطن
+ *  اللي موجود», «2 مواطنان اللي موجودان», «3 مواطنين اللي
+ *  موجودين», eleven keeps the plural mirroring the line tail. */
+export const presentAr = (n: number): string =>
+  countedNounAr(n, {
+    one: 'موجود',
+    two: 'موجودان',
+    few: 'موجودين',
+    many: 'موجودين',
+  });
+
 export const SEEKER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'باحث', two: 'باحثان', few: 'باحثين', many: 'باحثًا',
 };

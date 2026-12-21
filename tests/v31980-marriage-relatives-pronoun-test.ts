@@ -61,12 +61,12 @@ function relativesLine(males: number, females: number): string {
     ...Array.from({ length: females }, (_, i) => sibling(600 + i, 'f')),
   ];
   const view = marriageFormationView(citizens, TM);
-  return view.linesAr.find((l) => l.includes('اللي موجودين')) ?? '';
+  return view.linesAr.find((l) => l.includes('من الجنس التاني') && l.includes('قريب')) ?? '';
 }
 
 ok('two siblings take dual pronoun',
   relativesLine(1, 1)
-    === '2 مواطنان اللي موجودين من الجنس التاني قريباهما القريبان',
+    === '2 مواطنان اللي موجودان من الجنس التاني قريباهما القريبان',
   relativesLine(1, 1));
 ok('three siblings take plural pronoun',
   relativesLine(2, 1)
