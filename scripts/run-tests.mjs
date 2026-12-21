@@ -1167,6 +1167,7 @@ export const CURATED = [
   'tests/v32024-housing-moving-agreement-test.ts',
   'tests/v32025-advisor-wealthy-agreement-test.ts',
   'tests/v32026-clothing-citizens-header-agreement-test.ts',
+  'tests/v32027-registered-citizens-agreement-test.ts',
   'tests/v32027-advisor-faxes-label-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',

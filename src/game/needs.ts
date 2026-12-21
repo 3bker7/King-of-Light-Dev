@@ -1,8 +1,7 @@
 import { ageYears } from './citizens';
 import {
   citizensCountAr, countedVerbAr, daysCountAr, daysObjectCountAr,
-  familiesAtCountAr,
-  individualsCountAr, pointsCountAr, soulsCountAr,
+  familiesAtCountAr, individualsCountAr, pointsCountAr, soulsCountAr,
   typesAfterMinCountAr, typesCountAr, typesObjectCountAr,
   theyHaveAr, unitsOrFractionCountAr, workersCountAr, yearsCountAr,
 } from './countNounAr';
@@ -1126,7 +1125,6 @@ export function citizenFoodNeedVarietyEffectView(
     ...(citizens.length === 0
       ? ['مفيش مواطنين مسجلين', 'مفيش حاجة ولا تنوع يتحسب']
       : [
-          // V3.2027: label agrees with the registered count.
           `${countedVerbAr(citizens.length, 'المواطن المسجل', 'المواطنان المسجلان', 'المواطنون المسجلون')}: ${citizensCountAr(citizens.length)}`,
           `متوسط درجة غذاؤهم ${avgFoodScore} من 100`,
           `تحت 25 نقطة: ${citizensCountAr(scoreBelow25)}`,
