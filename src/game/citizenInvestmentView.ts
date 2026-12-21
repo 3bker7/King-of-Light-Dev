@@ -521,7 +521,7 @@ export function citizenInvestmentFinancingProjectContractView(
     'الاستصناع يلغي هامشه؛ الأصل بس',
     'القرض الحسن أصله يفضل مستحقًا',
     `اتدفع ${activePaidGold} ذهب، الباقي ${activeOutstandingGold} ذهب`,
-    `تأجيلات ${monthsCountAr(activeDeferredMonths)}، خلصت ${contractsObjectCountAr(settledContracts)}، مشطوبة ${contractsCountAr(writtenOffContracts)}`,
+    `${countedVerbAr(activeDeferredMonths, 'تأجيل', 'تأجيلان', 'تأجيلات')} ${monthsCountAr(activeDeferredMonths)}، خلصت ${contractsObjectCountAr(settledContracts)}، ${countedVerbAr(writtenOffContracts, 'مشطوب', 'مشطوبان', 'مشطوبة')} ${contractsCountAr(writtenOffContracts)}`,
     'مش ضمان إن المشروع يتبني أو يربح',
     'الأرقام لحظة القبول، ممكن تتغير',
   ];

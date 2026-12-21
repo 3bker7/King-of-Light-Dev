@@ -46,7 +46,7 @@ ok('private plots and cap name unit',
   lines.some((l) => /^أراضٍ خاصة \d+ (أرض|أرضان|أراضٍ|أرضًا) من سقف \d+ (أرض|أرضان|أراضٍ|أرضًا)$/.test(l)),
   lines.join(' | '));
 ok('settled and written-off contracts name unit',
-  lines.some((l) => /^تأجيلات \d+ (شهر|شهران|أشهر)، خلصت \d+ (عقد|عقدان|عقود|عقدًا)، مشطوبة \d+ (عقد|عقدان|عقود|عقدًا)$/.test(l)),
+  lines.some((l) => /^(تأجيل|تأجيلان|تأجيلات) \d+ (شهر|شهران|أشهر)، خلصت \d+ (عقد|عقدان|عقود|عقدًا)، (مشطوب|مشطوبان|مشطوبة) \d+ (عقد|عقدان|عقود|عقدًا)$/.test(l)),
   lines.join(' | '));
 ok('every summary line under 12 words',
   lines.every((l) => words(l) < 12),

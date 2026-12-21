@@ -85,7 +85,7 @@ ok('pending 3 requests plural, waiting 3 projects plural',
 ok('built 3 projects plural, active 3 contracts plural',
   lines.includes('مشاريع مبنية 3 مشاريع، عقود قائمة 3 عقود'), lines);
 ok('deferred 9 months plural, settled/written-off forms',
-  lines.includes('تأجيلات 9 أشهر، خلصت 3 عقود، مشطوبة 2 عقدان'), lines);
+  lines.includes('تأجيلات 9 أشهر، خلصت 3 عقود، مشطوبان 2 عقدان'), lines);
 const reqLines = view.requests[0].linesAr.join('\n');
 ok('request age/left 3 months plural',
   reqLines.includes('عمر الطلب 3 أشهر، باقي 3 أشهر'), reqLines);
@@ -107,7 +107,7 @@ ok('built 1 singular, active 2 dual',
   dualLines.includes('مشروع مبني 1 مشروع، عقدان قائمان 2 عقدان'),
   dualLines);
 ok('deferred 2 dual, settled 1, written-off 11 accusative',
-  dualLines.includes('تأجيلات 2 شهران، خلصت 1 عقد، مشطوبة 11 عقدًا'),
+  dualLines.includes('تأجيلان 2 شهران، خلصت 1 عقد، مشطوب 11 عقدًا'),
   dualLines);
 
 const allLines = [view, dual].flatMap((v) => [
