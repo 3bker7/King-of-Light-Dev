@@ -42,6 +42,7 @@ import {
   landsCountAr,
   landsObjectCountAr,
   monthsCountAr,
+  partnersCountAr,
   plotsCountAr,
   plotsObjectCountAr,
   projectsCountAr,
@@ -424,7 +425,7 @@ function contractRow(
   );
   const view = investmentContractView(contract);
   const partnerLinesAr = contract.kind === 'rich_musharaka'
-    ? [`الشركاء ${partnerNamesAr.length}:`, ...partnerNamesAr]
+    ? [`عدد الشركاء: ${partnersCountAr(partnerNamesAr.length)}`, ...partnerNamesAr]
     : [];
   return {
     contractId: contract.id,

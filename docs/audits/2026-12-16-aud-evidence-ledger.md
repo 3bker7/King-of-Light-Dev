@@ -12105,3 +12105,33 @@ manifest 427 files digest
 5050268b, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1942 investment partners:
+the rich-musharaka contract
+card printed its partner
+count bare («الشركاء 6:»),
+while the sibling contract-age
+line names its months. The
+count now names its partners
+via partnersCountAr («عدد
+الشركاء: 6 شركاء», «2 شريكان»).
+Display only; no contract,
+share, or frozen-economy
+number changed.
+Guard v31942 failed before
+(bare line pinned behaviorally
+on the V3.1941 base by v3817;
+new helper absent) then green
+incl. 60 ticks; v31941,
+honest-text, advisor-daily
+green (12/12 files); v3817
+one stale version-pin fail
+identical to V3.1941 base,
+partner pin updated.
+One-minute simulation sound
+(92,490 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1942;
+manifest 427 files digest
+0be1fd0c, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.

@@ -48,7 +48,7 @@ check('all six partners preserved',
   JSON.stringify(row.partnerNamesAr) === JSON.stringify(names),
   JSON.stringify(row.partnerNamesAr));
 check('partner count is its own short line',
-  row.linesAr.includes('الشركاء 6:'), row.linesAr.join(' | '));
+  row.linesAr.includes('عدد الشركاء: 6 شركاء'), row.linesAr.join(' | '));
 check('every partner name is its own line',
   names.every((n) => row.linesAr.includes(n)), row.linesAr.join(' | '));
 check('no joined partner-names line remains',

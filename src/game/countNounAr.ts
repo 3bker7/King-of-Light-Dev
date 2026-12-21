@@ -177,6 +177,14 @@ export const CONTRACT_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const contractsObjectCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, CONTRACT_OBJECT_COUNT_FORMS_AR)}`;
 
+export const PARTNER_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'شريك', two: 'شريكان', few: 'شركاء', many: 'شريكًا',
+};
+
+/** «2 شريكان» / «6 شركاء» — partnership partner count (V3.1942). */
+export const partnersCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, PARTNER_COUNT_FORMS_AR)}`;
+
 export const WORKER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'عامل', two: 'عاملان', few: 'عمال', many: 'عاملًا',
 };
