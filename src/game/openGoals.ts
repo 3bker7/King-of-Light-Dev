@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatSilverAr } from './silver';
-import { citizensCountAr, coinsCountAr, diamondsCountAr, minutesCountAr, monthlyPrizesCountAr, prizesCountAr, registeredDiamondsCountAr, royalCoinsCountAr } from './countNounAr';
+import { citizensCountAr, coinsCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, monthlyPrizesCountAr, prizesCountAr, registeredDiamondsCountAr, royalCoinsCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -809,12 +809,12 @@ export function claimPressFundingSpendView(
     'سجل الاستلام في حفظك على جهازك.',
     'مش تأكيد رسمي ضد التلاعب.',
     `جاهز دلوقتي: ${prizesCountAr(ready.length)}.`,
-    `من فترة جارية: ${readyPeriod}.`,
-    `من غير فترة: ${readyNonPeriod}.`,
-    `استلمت قبل كده: ${s.claimed.length}.`,
+    `من فترة جارية: ${prizesCountAr(readyPeriod)}.`,
+    `من غير فترة: ${prizesCountAr(readyNonPeriod)}.`,
+    `استلمت قبل كده: ${prizesCountAr(s.claimed.length)}.`,
     'تمويل الجائزة منحة من اللعبة.',
     'من غير خصم من الخزينة.',
-    `ذهب المواطن على سكان الاستلام (${pop}).`,
+    `ذهب المواطن على سكان الاستلام (${citizensCountAr(pop)}).`,
     'وبيوصله فعلًا بعد الضغط.',
     // V3.1586: coin price lives at 8–12 gold; name gold and silver,
     // never a raw silver count hiding the gold part.
@@ -837,7 +837,7 @@ export function claimPressFundingSpendView(
     `هدفك الشخصي${personalReady ? ' جاهز دلوقتي.' : ':'}`,
     'جائزته خبرة بس، بلا خصم.',
     'ومش بيضيع بالتأجيل.',
-    ...(objReady > 0 ? [`أهداف رئيسية جاهزة: ${objReady}.`] : []),
+    ...(objReady > 0 ? [`أهداف رئيسية جاهزة: ${goalsCountAr(objReady)}.`] : []),
     'جائزتها منحة قصر الشعب للخزينة.',
     'مصدر مختلف عن جوائز الأهداف.',
     'قصر مش مكفي: تبقى قابلة للاستلام.',

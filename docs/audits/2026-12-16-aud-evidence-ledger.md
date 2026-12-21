@@ -10282,3 +10282,15 @@ simulation sound (97,803 ticks, gold 1569, pop 16). Build
 green boot stamp V3.1831; manifest 427 files digest
 0fc6611c, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1832 claim-press count nouns: funding lines printed
+ready/claimed/citizen/objective counts bare («من فترة
+جارية: 2», «سكان الاستلام (11)»); now via existing
+prizesCountAr/citizensCountAr/goalsCountAr («2 جائزتان»,
+«11 مواطنًا», «2 هدفان»). Guard v31832 fail-before
+(14 defect fails + version/list) then green incl. 60
+ticks; v31832, v31831, honest-text, advisor-daily,
+v3321, v31586, v31800, v3488 green (16/16 files).
+One-minute simulation sound (97,446 ticks, gold 1569,
+pop 16). Build green boot stamp V3.1832; manifest 427
+files digest 12694b0a, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
