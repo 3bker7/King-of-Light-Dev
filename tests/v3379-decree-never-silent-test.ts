@@ -79,7 +79,7 @@ check('min wage below decree min refuses', answered(fresh, lower)
   && lastMsg(lower).includes('أقل حد مسموح'), lastMsg(lower));
 check('min wage lower changes nothing', lower.minimumWageGold === floor && lower.gold === fresh.gold);
 const raised = act(fresh, { type: 'SET_MINIMUM_WAGE', amount: floor + 25 });
-check('min wage raise announced', lastMsg(raised).includes(`من ${floor} إلى ${floor + 25}`), lastMsg(raised));
+check('min wage raise announced', lastMsg(raised).includes(`من ${floor} ذهب إلى ${floor + 25} ذهب`), lastMsg(raised));
 check('min wage raise still applies', raised.minimumWageGold === floor + 25);
 const lowering = act(raised, { type: 'SET_MINIMUM_WAGE', amount: floor + 5 });
 check('min wage lowering refuses raise-only', lastMsg(lowering).includes('يرفعه بس'), lastMsg(lowering));

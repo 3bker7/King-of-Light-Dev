@@ -6884,7 +6884,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         minimumWageGold: amount,
         toasts: appendToasts(state.toasts, [
           createToast(
-            `اترفع الحد الأدنى للأجور من ${currentFloor} إلى ${amount} ذهب شهريًا.`,
+            `اترفع الحد الأدنى للأجور من ${currentFloor} ذهب إلى ${amount} ذهب شهريًا.`,
             'success', undefined, 'action-success'
           ),
         ]),

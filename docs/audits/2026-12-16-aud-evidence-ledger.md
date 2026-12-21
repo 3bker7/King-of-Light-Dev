@@ -11328,3 +11328,20 @@ V3.1910; manifest 427 files digest d5a6b2a1,
 candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1911 wage-floor raise gold: the raise toast
+named gold only on the new amount («من 12 إلى
+15 ذهب شهريًا»); every sibling refusal in the
+same decree names gold on both amounts. Now
+«من 12 ذهب إلى 15 ذهب شهريًا». Display only;
+no wage or frozen-economy number changed.
+Guard v31911 fail-before (4 defect fails +
+version/list) then green incl. 60 ticks,
+behavioural via SET_MINIMUM_WAGE; v31910,
+honest-text, advisor-daily green (12/12 with
+neighbours); v3379 pin updated, its remaining
+salary fail and payroll-v1 3 fails identical
+to V3.1910 base. One-minute simulation sound
+(95,896 ticks, gold 1573, pop 16). Build green
+boot stamp V3.1911; manifest 427 files digest
+df7e6a97, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.
