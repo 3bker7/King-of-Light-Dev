@@ -13,7 +13,7 @@
  * averaging never hides a crossing (R-048/049/074).
  */
 import type { EconomicPathKind } from './pathMemory';
-import { ownersCountAr } from './countNounAr';
+import { countedVerbAr, ownersCountAr } from './countNounAr';
 import { formatSilverAr } from './silver';
 
 export interface CentralProblem {
@@ -318,7 +318,8 @@ export function describeDependenceAr(audit: DependenceAudit): string {
     ? [
         `مالك واحد يمسك ${pct}% من الاعتماد.`,
         // V3.1951: owner count names its counted noun.
-        `الملاك الحقيقيون: ${ownersCountAr(audit.distinctOwners)}.`,
+        // V3.2032: the label agrees with the count too.
+        `${countedVerbAr(audit.distinctOwners, 'المالك الحقيقي', 'المالكان الحقيقيان', 'الملاك الحقيقيون')}: ${ownersCountAr(audit.distinctOwners)}.`,
         'نقطة ارتكاز واحدة خطرة.',
         `إزالته تفقد المملكة ${pct}%.`,
         'البديل: مورد بمالك آخر.',

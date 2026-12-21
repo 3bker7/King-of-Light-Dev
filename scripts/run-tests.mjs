@@ -1172,6 +1172,7 @@ export const CURATED = [
   'tests/v32029-advisor-route-lines-label-agreement-test.ts',
   'tests/v32030-advisor-stored-shown-lines-label-agreement-test.ts',
   'tests/v32031-investment-summary-label-agreement-test.ts',
+  'tests/v32032-dependence-owners-label-agreement-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -25,7 +25,7 @@ const audit = (distinctOwners: number, singlePointOfFailure: boolean) => ({
   topOwnerShare: 0.5, removalLoss: 0.5, distinctOwners, singlePointOfFailure,
 });
 ok('single-point branch names owners counted',
-  describeDependenceAr(audit(2, true)).includes('الملاك الحقيقيون: 2 مالكان حقيقيان.'),
+  describeDependenceAr(audit(2, true)).includes('المالكان الحقيقيان: 2 مالكان حقيقيان.'),
   describeDependenceAr(audit(2, true)));
 ok('open branch names owners counted 3',
   describeDependenceAr(audit(3, false)).includes('الاعتماد على غيرك: 3 ملاك حقيقيون.'),
