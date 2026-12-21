@@ -13,6 +13,7 @@ import {
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
+  TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -94,6 +95,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const [celebrating, setCelebrating] = useState(false);
   const [shaking, setShaking] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const celebrateTimer = useRef<number | null>(null);
   const baselineDone = useRef<boolean | null>(null);
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
   // V3.2065: build steps walk open -> choose card -> place;
@@ -159,7 +161,17 @@ export function TutorialOverlay({ active, onClaim, onClose,
     // gift with no press, nor hide its text in the hint bar.
     setWaiting(false); setConfirmSkipAll(false);
     setReaction('idle'); setCelebrating(false); baselineDone.current = null;
+    // V3.2069: a stale celebration timer must never close or
+    // advance the step that replaced the celebrated one.
+    if (celebrateTimer.current) {
+      window.clearTimeout(celebrateTimer.current);
+      celebrateTimer.current = null;
+    }
   }, [step?.id, replay]);
+  useEffect(() => () => {
+    if (celebrateTimer.current)
+      window.clearTimeout(celebrateTimer.current);
+  }, []);
 
   // Glow ring follows the explained place (aria-label substring).
   useEffect(() => {
@@ -263,7 +275,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
       setWaiting(false);
       if (pauseNow || landed >= TUTORIAL_MAIN_STEPS.length) close();
       else setIndex(landed);
-    }, 1000);
+    }, TUTORIAL_CELEBRATION_MS);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, builtNow, waiting, practiceFlags]);
@@ -292,17 +304,30 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const understood = () => {
     // Practice steps finish by really building, not press alone:
     // already standing counts; otherwise wait here for the build.
-    if (!practiceDone(step, buildingThemes, practiceFlags)) {
+    const outcome = tutorialPressOutcome(
+      practiceDone(step, buildingThemes, practiceFlags), celebrating);
+    if (outcome === 'ignore') return;
+    if (outcome === 'premature') {
       setWaiting(true); setReaction('premature'); setShaking(true);
       window.setTimeout(() => setShaking(false), 450); return;
     }
+    // V3.2069 «مفيش تاثير»: a فهمت finish (non-practice welcome,
+    // already-standing practice) celebrates visibly for one beat
+    // — advisor reaction, gold sparkles, chime — before moving
+    // on, exactly like a live practice finish. Gift claimed once
+    // by this press; buttons lock so nothing double-fires.
+    setReaction('done'); setCelebrating(true);
     softChime(muted); onClaim(step.id);
-    if (replay) { close(); return; }
-    if (jitStepId) { markSeen(step.id); close(); return; }
-    const adv = tutorialAdvance(index);
-    go(adv.next, false, adv.pause);
+    celebrateTimer.current = window.setTimeout(() => {
+      setCelebrating(false);
+      if (replay) { close(); return; }
+      if (jitStepId) { markSeen(step.id); close(); return; }
+      const adv = tutorialAdvance(index);
+      go(adv.next, false, adv.pause);
+    }, TUTORIAL_CELEBRATION_MS);
   };
   const skipChapter = () => {
+    if (celebrating) return;
     if (replay) { close(); return; }
     if (jitStepId) { markSeen(step.id); close(); return; }
     const skip = tutorialSkipChapter(index);
@@ -310,6 +335,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     go(skip.next, true, skip.pause, false);
   };
   const restart = () => {
+    if (celebrating) return;
     // Restart replays the current chapter only; full restart
     // lives in Settings. Rewards never re-grant either way.
     const chapterStart = Math.max(0, TUTORIAL_MAIN_STEPS
@@ -323,6 +349,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     setIndex(chapterStart);
   };
   const skipAll = () => {
+    if (celebrating) return;
     if (!confirmSkipAll) { setConfirmSkipAll(true); return; }
     go(TUTORIAL_MAIN_STEPS.length, true, false, true);
   };
@@ -344,16 +371,20 @@ export function TutorialOverlay({ active, onClaim, onClose,
         .tutorial-bob { animation: tutorial-bob 2.2s ease-in-out infinite; }
         @keyframes tutorial-shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
         .tutorial-shake { animation: tutorial-shake .4s ease-in-out; }
-        @keyframes tutorial-celebrate { 0%{transform:scale(1)} 40%{transform:scale(1.05)} 100%{transform:scale(1)} }
+        @keyframes tutorial-celebrate { 0%{transform:scale(1)} 40%{transform:scale(1.02)} 100%{transform:scale(1)} }
         .tutorial-celebrate { animation: tutorial-celebrate .7s ease-in-out;
           box-shadow: 0 0 34px 8px rgba(242,202,107,.85); }
+        @keyframes tutorial-sparkle-pop { 0%{opacity:0; transform:translateY(6px) scale(.6)} 35%{opacity:1} 100%{opacity:0; transform:translateY(-14px) scale(1.25)} }
+        .tutorial-sparkles { pointer-events: none;
+          animation: tutorial-sparkle-pop .95s ease-out forwards; }
         @keyframes tutorial-in { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
         .tutorial-in { animation: tutorial-in .35s ease-out; }
         @keyframes tutorial-arrow-bounce { 0%,100%{transform:translate(-50%,0)} 50%{transform:translate(-50%,-6px)} }
         .tutorial-arrow { animation: tutorial-arrow-bounce .8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
           .tutorial-pulse, .tutorial-bob, .tutorial-arrow,
-          .tutorial-shake, .tutorial-celebrate, .tutorial-in { animation: none; }
+          .tutorial-shake, .tutorial-celebrate, .tutorial-in,
+          .tutorial-sparkles { animation: none; }
         }
       `}</style>
       {ring && (
@@ -382,6 +413,12 @@ export function TutorialOverlay({ active, onClaim, onClose,
       <div ref={cardRef} style={place ? { left: place.x, top: place.y,
           width: 'min(448px, calc(100vw - 16px))' } : undefined}
         className={`tutorial-in pointer-events-auto absolute flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 shadow-2xl transition-[left,top] duration-300 ${place ? '' : 'inset-x-2 bottom-20 mx-auto'} ${waiting ? 'tutorial-compact p-2' : 'p-2.5 sm:p-3'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
+        {celebrating && (
+          <span aria-hidden
+            className="tutorial-sparkles pointer-events-none absolute -top-4 inset-x-0 text-center text-xl font-black tracking-[0.5em] text-[#C9962E] drop-shadow">
+            ✦✦✦
+          </span>
+        )}
         <AdvisorFigure />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
@@ -427,12 +464,12 @@ export function TutorialOverlay({ active, onClaim, onClose,
             </div>
           )}
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <button type="button" onClick={understood}
-              className="min-h-11 rounded-xl bg-[#14524A] px-4 text-sm font-black text-white shadow">
+            <button type="button" onClick={understood} disabled={celebrating}
+              className="min-h-11 rounded-xl bg-[#14524A] px-4 text-sm font-black text-white shadow disabled:opacity-70">
               {jitStepId ? 'فهمت' : index + 1 >= TUTORIAL_MAIN_STEPS.length ? 'فهمت، خلصنا' : tutorialAdvance(index).pause ? 'فهمت، نكمل بعدين' : 'فهمت، التالي'}
             </button>
-            <button type="button" onClick={skipChapter}
-              className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
+            <button type="button" onClick={skipChapter} disabled={celebrating}
+              className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118] disabled:opacity-70">
               {replay ? 'إغلاق' : 'تخطي'}
             </button>
             {!waiting && !jitStepId && !replay && (

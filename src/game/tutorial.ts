@@ -442,6 +442,21 @@ export function tutorialArrowSide(
   return ring.y + ring.h + 36 > vh ? 'above' : 'below';
 }
 
+/** V3.2069 owner defect «مفيش تاثير»: one visible celebration
+ *  beat on every finish — live practice or a فهمت press on a
+ *  non-practice / already-standing step alike. Light: under
+ *  1.5s, no continuous sound, reduced-motion stills it. */
+export const TUTORIAL_CELEBRATION_MS = 1000;
+
+/** فهمت press law: done celebrates before moving on, not-done
+ *  waits for real practice, a second press mid-celebration is
+ *  ignored so the gift/advance can never double-fire. */
+export function tutorialPressOutcome(practiceIsDone: boolean,
+  celebrating: boolean): 'premature' | 'celebrate' | 'ignore' {
+  if (celebrating) return 'ignore';
+  return practiceIsDone ? 'celebrate' : 'premature';
+}
+
 /** Live advisor reaction to what the player just did. */
 export function tutorialReactionAr(
   state: 'idle' | 'waiting' | 'premature' | 'done'): string {
