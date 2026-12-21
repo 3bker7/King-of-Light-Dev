@@ -13532,3 +13532,42 @@ files digest 01dc1b1f,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1989 housing
+homeless pronoun:
+the line printed a
+fixed plural pronoun
+after every count
+(«بلا بيت دائم 1
+مواطن، منهم …» and
+«2 مواطنان، منهم
+…»). Now fromThemAr
+agrees («منه» at one,
+«منهما» at two;
+plural kept at zero
+and plural counts).
+Display only; no
+housing rule or
+frozen-economy number
+changed. Guard v31989
+failed before (5
+defect fails
+behaviorally via
+housingCapacityView,
+plus version/list)
+then green incl. 60
+ticks; v31988, v31666,
+v31715, honest-text,
+advisor-daily green
+(14/15 files; v3314
+failure identical on
+V3.1988 base).
+One-minute simulation
+sound (93,721 ticks,
+gold 1574, pop 16).
+Build green boot stamp
+V3.1989; manifest 427
+files digest 5bd193e7,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

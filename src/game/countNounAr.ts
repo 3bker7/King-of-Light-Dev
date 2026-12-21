@@ -783,6 +783,11 @@ export const bachelorsCountAr = (n: number): string =>
 export const forThemAr = (n: number): string =>
   countedNounAr(n, { one: 'له', two: 'لهما', few: 'لهم', many: 'لهم' });
 
+/** «منهم» pronoun agreeing with its count (V3.1989): «1 مواطن
+ *  منه», «2 مواطنان منهما», «3 مواطنين منهم», eleven plural. */
+export const fromThemAr = (n: number): string =>
+  countedNounAr(n, { one: 'منه', two: 'منهما', few: 'منهم', many: 'منهم' });
+
 /** CV pronoun agreeing with its count (V3.1979): «1 عاطل سيرته»,
  *  «2 عاطلان سيرتهما», «3 عاطلين سيرهم», eleven plural too. */
 export const theirCvAr = (n: number): string =>

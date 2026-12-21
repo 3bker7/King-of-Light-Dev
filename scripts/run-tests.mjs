@@ -1129,6 +1129,7 @@ export const CURATED = [
   'tests/v31986-mizan-access-gold-amounts-test.ts',
   'tests/v31987-advisor-unmet-needs-dual-pronoun-test.ts',
   'tests/v31988-marriage-partner-pronoun-test.ts',
+  'tests/v31989-housing-from-them-pronoun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

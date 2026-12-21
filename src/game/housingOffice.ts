@@ -9,7 +9,8 @@ import {
 import { addCitizenMemory } from './personality';
 import { workingCitizenIds } from './workerCounts';
 import {
-  citizensCountAr, countedVerbAr, familiesCountAr, individualsCountAr,
+  citizensCountAr, countedVerbAr, familiesCountAr, fromThemAr,
+  individualsCountAr,
   monthsCountAr, monthsObjectCountAr,
   placesCountAr,
   recordsCountAr, requestsCountAr, stoppedHousesCountAr,
@@ -387,7 +388,7 @@ export function housingCapacityView(
     'دورها وأولويتها يفضلوا محفوظين لمكان يناسبها.',
     'الأصغر تسكنه بدل ما يفضل فاضي.',
     'مفيش معاد مضمون للسكن.',
-    `بلا بيت دائم ${citizensCountAr(homeless)}، منهم ${citizensCountAr(hotelResidents)} في فندق`,
+    `بلا بيت دائم ${citizensCountAr(homeless)}، ${homeless === 0 ? 'منهم' : fromThemAr(homeless)} ${citizensCountAr(hotelResidents)} في فندق`,
     `و${citizensCountAr(homeless - hotelResidents)} بلا أي سقف، مش عدد الطلبات.`,
     'الطفل ينتظر مع أسرته بلا طلب لوحده.',
     'ساكن مع أهله يطلب استقلالًا من سن ١٥.',
