@@ -1,6 +1,6 @@
 {
- "version": "V3.1991",
- "digest": "eaf7f56effc150b3eed24e653dcd6cfb0bda7d223781eb5f573c2fbb30277926",
+ "version": "V3.1992",
+ "digest": "156de743c7187606467d6b9d03a5975343b207ed5ad1a7c6d4c0c86ca64eedd1",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "c25a800284d099f1923f5b97f43b97c1867bb5f33853a0e83a55f9cab1b36749"
+   "sha256": "00a522cdee6673fa2ae9586bcb69bb7a4f16794c2a819b944426cd2f8b3db6c0"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cc45a96fe1ceb5dd97dadc8048a523efea14c6eaafea73ef1bae07ed59327e25"
+   "sha256": "f6610c0f36c79b5f2eb8b78aa1b2c50d3bfd0c6a41a89d8a50124fd67a7bc865"
   },
   {
    "path": "src/game/visas.ts",
@@ -1488,7 +1488,7 @@
   },
   {
    "path": "src/game/warehouseShopView.ts",
-   "sha256": "276cc94c13bbd0feeaaa770bb4916e089c47f813425853b6de4d07f66e3d2a20"
+   "sha256": "bbbbd8c90de57818e8c4735983f00c4528ee40f705b905d044463b86e80e05c9"
   },
   {
    "path": "src/game/workerCounts.ts",

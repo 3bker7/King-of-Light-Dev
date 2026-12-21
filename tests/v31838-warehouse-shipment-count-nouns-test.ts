@@ -61,14 +61,15 @@ for (const [n, incoming, outgoingCount, outgoingAdj, waiting] of cases) {
   ok(`incoming agrees ${n}`, line.includes(`${incoming} (`), line);
   ok(`outgoing agrees ${n}`,
     line.includes(`و\n${outgoingCount} ${outgoingAdj} (`), line);
-  ok(`waiting named ${n}`, line.includes(`منهم ${waiting} حمّال أو طريق.`), line);
+  ok(`waiting named ${n}`,
+    line.includes(`${n === 1 ? 'منهما' : 'منها'} ${waiting} حمّال أو طريق.`), line);
   for (const seg of line.split('\n')) {
     ok(`segment under 12 words ${n}`, words(seg) < 12, seg);
   }
 }
 
 const src = readFileSync('src/game/warehouseShopView.ts', 'utf8');
-ok('no bare waiting count', !src.includes('منهم ${waitingShipments} مستنية'));
+ok('no bare waiting count', !src.includes('${waitingShipments} مستنية'));
 ok('no fixed incoming adjective',
   !src.includes('${shipmentsCountAr(inboundJobs.length)} جاية'));
 ok('no fixed outgoing adjective',

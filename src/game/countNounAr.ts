@@ -788,6 +788,13 @@ export const forThemAr = (n: number): string =>
 export const fromThemAr = (n: number): string =>
   countedNounAr(n, { one: 'منه', two: 'منهما', few: 'منهم', many: 'منهم' });
 
+/** Feminine «منها» pronoun agreeing with its count (V3.1992):
+ *  «1 شحنة منها», «2 شحنتان منهما», and non-human plural
+ *  counts keep the feminine singular («3 شحنات منها»,
+ *  «11 شحنة منها»); zero reads «منها» too. */
+export const fromThemFeminineAr = (n: number): string =>
+  countedNounAr(n, { one: 'منها', two: 'منهما', few: 'منها', many: 'منها' });
+
 /** CV pronoun agreeing with its count (V3.1979): «1 عاطل سيرته»,
  *  «2 عاطلان سيرتهما», «3 عاطلين سيرهم», eleven plural too. */
 export const theirCvAr = (n: number): string =>

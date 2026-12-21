@@ -13650,3 +13650,45 @@ files digest eaf7f56e,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1992 warehouse/shop
+shipment pronoun: the
+line printed a fixed
+masculine plural
+pronoun for feminine
+shipments («منهم
+1 شحنة مستنية» and
+«منهم 2 شحنتان
+مستنيتان»). Now
+fromThemFeminineAr
+agrees with the total
+shipments («منها» at
+one and non-human
+plural counts,
+«منهما» at two).
+Display only; no
+transport rule or
+frozen-economy number
+changed. Guard v31992
+failed before (15
+fails: 10 behavioral
+via warehouseShop-
+ShipmentCapacity-
+TransportView, 3 source
+scan, plus version/
+list) then green incl.
+60 ticks; v31838 pin
+updated to the correct
+pronoun, v31991,
+honest-text,
+advisor-daily green
+(13/13 files).
+One-minute simulation
+sound (90,700 ticks,
+gold 1577, pop 16).
+Build green boot stamp
+V3.1992; manifest 427
+files digest 156de743,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

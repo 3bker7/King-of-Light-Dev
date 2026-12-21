@@ -1,7 +1,8 @@
 import { CARRY_BATCH, MAX_ACTIVE_JOBS } from './chains';
 import {
-  incomingShipmentsCountAr, outgoingShipmentsCountAr, shipmentsCountAr,
-  shopsCountAr, unitsCountAr, warehousesCountAr, waitingShipmentsCountAr,
+  fromThemFeminineAr, incomingShipmentsCountAr,
+  outgoingShipmentsCountAr, shipmentsCountAr, shopsCountAr,
+  unitsCountAr, warehousesCountAr, waitingShipmentsCountAr,
 } from './countNounAr';
 import { formatSilverAr } from './silver';
 import { incomingReservedFor } from './capacityLedger';
@@ -231,7 +232,7 @@ export function warehouseShopShipmentCapacityTransportView(
       : `صاحب ${facilityAr}: الملك`;
 
   const linesAr: string[] = [
-    `الشحنة: ${facilityAr} ده عنده\n ${incomingShipmentsCountAr(inboundJobs.length)} (${unitsCountAr(inboundJobs.reduce((a, j) => a + j.amount, 0))}) و\n${outgoingShipmentsCountAr(outboundJobs.length)} (${unitsCountAr(outboundJobs.reduce((a, j) => a + j.amount, 0))})، \nمنهم ${waitingShipmentsCountAr(waitingShipments)} حمّال أو طريق. البضاعة بمكان واحد بس\nمخزون الوجهة يزيد بعد التفريغ\nاللي بالطريق مش على الرف\nومش وصول مضمون بتاريخ.`,
+    `الشحنة: ${facilityAr} ده عنده\n ${incomingShipmentsCountAr(inboundJobs.length)} (${unitsCountAr(inboundJobs.reduce((a, j) => a + j.amount, 0))}) و\n${outgoingShipmentsCountAr(outboundJobs.length)} (${unitsCountAr(outboundJobs.reduce((a, j) => a + j.amount, 0))})، \n${fromThemFeminineAr(relevantJobs.length)} ${waitingShipmentsCountAr(waitingShipments)} حمّال أو طريق. البضاعة بمكان واحد بس\nمخزون الوجهة يزيد بعد التفريغ\nاللي بالطريق مش على الرف\nومش وصول مضمون بتاريخ.`,
     `السعة:\nسعة ${facilityAr} ${capacity.weightGrams / 1000} كيلو/${capacity.volumeMl / 1000} لتر بالوزن والحجم معًا\nالموجود فعلًا ${unitsCountAr(stockUnits)} (${round1(stockUsage.weightGrams / 1000)} كيلو/${round1(stockUsage.volumeMl / 1000)} لتر)، \nالجاي حاجز مكانه من خروجه (${round1(inboundUsage.weightGrams / 1000)} كيلو/${round1(inboundUsage.volumeMl / 1000)} لتر)، \nالمكان الفاضي\nالحقيقي ${round1(remainingKg)} كيلو/${round1(remainingLitres)} لتر.${surplusExitOnly ? '\nده فوق السعة: خروج بس\nلحد ما يرجع جوه الحد،\nومفيش حاجة بتتصادر.' : ''}${brokerReserveKg > 0 || brokerReserveLitres > 0 ? `\nومن المكان ده محجوز ${round1(brokerReserveKg)} كيلو/${round1(brokerReserveLitres)} لتر\nلحد بذور وقمح ودقيق السلسلة،\nفبضاعة تانية ما تقدرش تزاحمهم.` : ''}`,
     `النقل: الحمّال مواطن حقيقي محجوز للرحلة،\nوالدفعة الواحدة بحد أقصى ${CARRY_BATCH} وحدات وحمل الحمّال نفسه\nبحد ${CARRIER_CAPACITY.weightGrams / 1000} كيلو/${CARRIER_CAPACITY.volumeMl / 1000} لتر،\nوفي المملكة كلها بحد أقصى ${MAX_ACTIVE_JOBS} رحلة ماشية في\nنفس الوقت. لو مفيش حمّال فاضي أو الطريق مقفول\nالرحلة بتقف بسببها المسمى ومش بتتحرك بالوهم،\nومفيش شركة شحن مستقلة في اللعبة دلوقتي.`,
     `الملك والشبكة:\n${ownerAr}.\n${kind === 'warehouse' ? `المخزن بيخدم محلات صاحبه المرتبطة بيه بس (${shopsCountAr(linkedSameOwner)})\nومش بيخدم محل مالك تاني مجانًا.` : `المحل بيتموّن من مخازن صاحبه المرتبطة بيه (${warehousesCountAr(linkedSameOwner)})\nأو من احتياطي القصر.`}\nالنقل بين مالكين\nبيع أو اتفاق مدفوع\nالملك ما يسحبش من مخزن مواطن\nولا يخزن فيه مجانًا.`,
