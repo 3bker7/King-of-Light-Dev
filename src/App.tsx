@@ -1133,6 +1133,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   useEffect(() => {
     const now: [boolean, string][] = [
       [!!openBuildCategory, 'build-opened'],
+      // V3.2082: category flag so a wrong category never
+      // completes a tutorial open beat for another card.
+      [!!openBuildCategory, `build-opened:${openBuildCategory}`],
       // V3.2065: choosing a building card is its own beat.
       [!!activeBuildTheme, `theme-chosen:${activeBuildTheme}`],
       [infoTheme !== null, 'building-info-opened'],

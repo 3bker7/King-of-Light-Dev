@@ -21,13 +21,13 @@ ok('three beats open/choose/place',
   b0.map((b: any) => b.id).join(',') === 'open,choose,place',
   JSON.stringify(b0));
 ok('first beat open, glow build menu',
-  b0[0]?.done === false && b0[0]?.targetAr === 'قائمة البناء');
-const b1 = tut.tutorialBeats?.(well, [], ['build-opened']) ?? [];
+  b0[0]?.done === false && b0[0]?.targetAr === 'الغذاء والزراعة');
+const b1 = tut.tutorialBeats?.(well, [], ['build-opened:food']) ?? [];
 ok('after open, choose beat glows the well card itself',
   b1[0]?.done === true && b1[1]?.done === false &&
   b1[1]?.targetAr === 'بطاقة بناء بئر ماء', JSON.stringify(b1));
 const b2 = tut.tutorialBeats?.(well, [],
-  ['build-opened', 'theme-chosen:well']) ?? [];
+  ['build-opened:food', 'theme-chosen:well']) ?? [];
 ok('after choose, place beat current with no fake glow',
   b2[1]?.done === true && b2[2]?.done === false &&
   b2[2]?.targetAr === '', JSON.stringify(b2));

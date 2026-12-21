@@ -27,9 +27,9 @@ ok('three beats walk the missing link',
   b0.length === 3 && b0.map((b: any) => b.id).join() ===
     'open,choose,place', JSON.stringify(b0));
 ok('open beat current, rings build menu',
-  tut.currentTutorialBeat(b0)?.targetAr === 'قائمة البناء',
+  tut.currentTutorialBeat(b0)?.targetAr === 'الغذاء والزراعة',
   JSON.stringify(b0));
-const b1 = tut.tutorialBeats(step, [], ['build-opened'], 1);
+const b1 = tut.tutorialBeats(step, [], ['build-opened:food'], 1);
 ok('choose beat rings the wheat farm card, not the list',
   tut.currentTutorialBeat(b1)?.id === 'choose' &&
   tut.currentTutorialBeat(b1)?.targetAr ===
@@ -38,7 +38,7 @@ ok('choose beat names the wheat farm',
   (tut.currentTutorialBeat(b1)?.labelAr ?? '').includes('مزرعة قمح'),
   tut.currentTutorialBeat(b1)?.labelAr);
 const b2 = tut.tutorialBeats(step, [],
-  ['build-opened', 'theme-chosen:wheat_farm'], 1);
+  ['build-opened:food', 'theme-chosen:wheat_farm'], 1);
 ok('place beat current, glows nothing fake',
   tut.currentTutorialBeat(b2)?.id === 'place' &&
   tut.currentTutorialBeat(b2)?.targetAr === '',
@@ -46,18 +46,18 @@ ok('place beat current, glows nothing fake',
 // Wheat farm standing staffed: the walk advances to the mill.
 const b3 = tut.tutorialBeats(step, ['wheat_farm'], [], 1);
 ok('next missing link is the mill card',
-  tut.tutorialBeats(step, ['wheat_farm'], ['build-opened'], 1)
+  tut.tutorialBeats(step, ['wheat_farm'], ['build-opened:food'], 1)
     .find((b: any) => b.id === 'choose')?.targetAr ===
     'بطاقة بناء طاحونة', JSON.stringify(b3));
 // Farm + mill standing: the bakery is the missing link.
 ok('last missing link is the bakery card',
   tut.tutorialBeats(step, ['wheat_farm', 'mill'],
-    ['build-opened'], 1)
+    ['build-opened:food'], 1)
     .find((b: any) => b.id === 'choose')?.targetAr ===
     'بطاقة بناء مخبز');
 // A later link standing never skips an earlier missing one.
 ok('bakery alone still walks the wheat farm first',
-  tut.tutorialBeats(step, ['bakery'], ['build-opened'], 1)
+  tut.tutorialBeats(step, ['bakery'], ['build-opened:food'], 1)
     .find((b: any) => b.id === 'choose')?.targetAr ===
     'بطاقة بناء مزرعة قمح');
 // Every link standing, no bread yet: wait beat rings stock.

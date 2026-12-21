@@ -29,7 +29,7 @@ const staff1 = tut.tutorialBeats(step('staff-service'), [], [], 1);
 ok('L1 staff-service never orders clinic card',
   !labels(staff1).includes('عيادة'), labels(staff1));
 ok('L1 staff-service chooses open cemetery',
-  staff1[1]?.labelAr === 'اختر بطاقة مقبرة' &&
+  staff1[1]?.labelAr === 'اختر بطاقة مقبرة من الرفاهية والمجتمع' &&
   staff1[1]?.targetAr === 'بطاقة بناء مقبرة', labels(staff1));
 ok('L1 choosing cemetery completes choose beat',
   tut.tutorialBeats(step('staff-service'), [],
@@ -54,15 +54,15 @@ ok('locked idle hint orders no press',
 // Level 2: the clinic walk is unchanged.
 const faith2 = tut.tutorialBeats(step('services-faith'), [], [], 2);
 ok('L2 services-faith chooses clinic card',
-  faith2[1]?.labelAr === 'اختر بطاقة عيادة' &&
+  faith2[1]?.labelAr === 'اختر بطاقة عيادة من الرفاهية والمجتمع' &&
   faith2[1]?.targetAr === 'بطاقة بناء عيادة', labels(faith2));
 ok('L2 staff-service still chooses clinic first',
   tut.tutorialBeats(step('staff-service'), [], [], 2)[1]
-    ?.labelAr === 'اختر بطاقة عيادة');
+    ?.labelAr === 'اختر بطاقة عيادة من الرفاهية والمجتمع');
 // Same root: bridge has no card name — walk the named lamp.
 ok('night-bridge never orders raw bridge card',
   tut.tutorialBeats(step('night-bridge'), [], [], 1)[1]
-    ?.labelAr === 'اختر بطاقة عمود نور');
+    ?.labelAr === 'اختر بطاقة عمود نور من الرفاهية والمجتمع');
 // Already standing (founding mosque) finishes, never locked.
 ok('standing mosque beats all done at L1',
   tut.tutorialBeats(step('services-faith'), ['mosque'], [], 1)

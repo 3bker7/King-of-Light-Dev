@@ -613,6 +613,39 @@ export interface TutorialBeat {
   targetAr: string;
   done: boolean;
 }
+// V3.2082 owner defect follow-up: the choose beat named the
+// card but not its category, so opening a wrong category
+// completed «open» and the card was absent. The label now
+// appends the card's real category (THEMES -> STRINGS, the
+// same name the BuildDock category door carries); a theme
+// with no category keeps the plain label, never invented.
+export function tutorialCategoryAr(theme: string): string {
+  const cat = THEMES[theme as keyof typeof THEMES]?.category;
+  return cat ? STRINGS.categories[cat] : '';
+}
+export function tutorialChooseLabelAr(theme: string,
+  name: string): string {
+  const catAr = tutorialCategoryAr(theme);
+  return catAr ? `اختر بطاقة ${name} من ${catAr}`
+    : `اختر بطاقة ${name}`;
+}
+// V3.2082: opening a wrong category no longer completes the
+// open beat — it names and rings the card's own category
+// door (aria-label in BuildDock) and completes only on that
+// category's flag (App latches build-opened:<cat>), choosing,
+// or placing. No category: plain menu beat, never invented.
+export function tutorialOpenBeat(theme: string,
+  practiceFlags: string[], done: boolean): TutorialBeat {
+  const cat = THEMES[theme as keyof typeof THEMES]?.category;
+  const catAr = tutorialCategoryAr(theme);
+  if (!cat || !catAr)
+    return { id: 'open', labelAr: 'افتح قائمة البناء',
+      targetAr: 'قائمة البناء',
+      done: done || practiceFlags.includes('build-opened') };
+  return { id: 'open', labelAr: `افتح ${catAr}`,
+    targetAr: catAr,
+    done: done || practiceFlags.includes(`build-opened:${cat}`) };
+}
 export function tutorialBeats(step: TutorialStep,
   buildingThemes: string[], practiceFlags: string[] = [],
   playerLevel = 1): TutorialBeat[] {
@@ -678,10 +711,8 @@ export function tutorialBeats(step: TutorialStep,
     const chosen = practiceFlags.includes(
       `theme-chosen:${missing}`);
     return [
-      { id: 'open', labelAr: 'افتح قائمة البناء',
-        targetAr: 'قائمة البناء',
-        done: chosen || practiceFlags.includes('build-opened') },
-      { id: 'choose', labelAr: `اختر بطاقة ${name}`,
+      tutorialOpenBeat(missing, practiceFlags, chosen),
+      { id: 'choose', labelAr: tutorialChooseLabelAr(missing, name),
         targetAr: `بطاقة بناء ${name}`, done: chosen },
       { id: 'place', labelAr: 'حطه على علامة زرقاء',
         targetAr: '', done: false },
@@ -706,7 +737,6 @@ export function tutorialBeats(step: TutorialStep,
   }
   const chosen = placed || themes.some(
     (t) => practiceFlags.includes(`theme-chosen:${t}`));
-  const opened = chosen || practiceFlags.includes('build-opened');
   // A theme with no card name (bridge) is never ordered raw.
   const walkTheme = openThemes.find((t) =>
     STRINGS.themes[t as keyof typeof STRINGS.themes]?.name)
@@ -714,9 +744,8 @@ export function tutorialBeats(step: TutorialStep,
   const name = STRINGS.themes[walkTheme as keyof typeof STRINGS.themes]
     ?.name ?? walkTheme;
   return [
-    { id: 'open', labelAr: 'افتح قائمة البناء',
-      targetAr: 'قائمة البناء', done: opened },
-    { id: 'choose', labelAr: `اختر بطاقة ${name}`,
+    tutorialOpenBeat(walkTheme, practiceFlags, chosen),
+    { id: 'choose', labelAr: tutorialChooseLabelAr(walkTheme, name),
       targetAr: `بطاقة بناء ${name}`, done: chosen },
     { id: 'place', labelAr: 'حطه على علامة زرقاء',
       targetAr: '', done: placed },

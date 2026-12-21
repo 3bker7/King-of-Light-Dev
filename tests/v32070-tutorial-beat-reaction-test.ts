@@ -24,12 +24,12 @@ ok('no progress no beat reaction',
   tut.tutorialBeatReactionAr?.(b0) === null,
   String(tut.tutorialBeatReactionAr?.(b0)));
 // Opened the build menu: advisor reacts and names choosing.
-const b1 = tut.tutorialBeats(well, [], ['build-opened']);
+const b1 = tut.tutorialBeats(well, [], ['build-opened:food']);
 const r1 = tut.tutorialBeatReactionAr?.(b1) ?? '';
 ok('open beat reaction names next', r1.includes('اختر بطاقة'), r1);
 ok('open reaction under 12 words', !!r1 && words(r1) < 12, r1);
 // Chose the card: reaction moves on to placing.
-const b2 = tut.tutorialBeats(well, [], ['build-opened', 'theme-chosen:well']);
+const b2 = tut.tutorialBeats(well, [], ['build-opened:food', 'theme-chosen:well']);
 const r2 = tut.tutorialBeatReactionAr?.(b2) ?? '';
 ok('choose beat reaction names placing',
   r2.includes('علامة زرقاء') && r2 !== r1, r2);
