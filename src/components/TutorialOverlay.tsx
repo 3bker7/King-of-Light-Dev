@@ -593,6 +593,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
           .tutorial-bob, .tutorial-arrow,
           .tutorial-shake, .tutorial-celebrate, .tutorial-in,
           .tutorial-sparkles, .tutorial-beat-pop { animation: none; }
+          [data-tutorial-overlay] .tutorial-in,
+          .tutorial-dots > span { transition: none; }
         }
       `}</style>
       {ring && (

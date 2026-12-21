@@ -1,4 +1,4 @@
-// V3.2132 — Bulk-buy toggle:
+// V3.2133 — Bulk-buy toggle:
 // Inspector bulk-buy button showed an
 // action text شراء متعدد/إلغاء الشراء
 // المتعدد with colour only and no
@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2132', GAME_VERSION === 'V3.2132', GAME_VERSION);
+ok('version is V3.2133', GAME_VERSION === 'V3.2133', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
