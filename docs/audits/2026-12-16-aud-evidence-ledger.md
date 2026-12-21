@@ -10406,3 +10406,14 @@ simulation sound (98,234 ticks, gold 1569, pop 16).
 Build green boot stamp V3.1841; manifest 427 files
 digest 6ce5f593, candidate rules 8d6a81fc excluded.
 No Firebase/public. AUD 0/24.
+V3.1842 advisor loan paid gold: bank-loan fax printed
+repaid gold as a bare ratio («سُدّد 2/11 ذهب») while the
+sibling missed line names its counted noun; now via
+existing formatGoldAmountAr («سُدّد 2 ذهب من 11 ذهب»,
+half gold «50 فضة»). Guard v31842 fail-before (11
+defect fails + version/list) then green incl. 60 ticks;
+v31841, honest-text, advisor-daily green (12/12 files).
+One-minute simulation sound (93,089 ticks, gold 1573,
+pop 16). Build green boot stamp V3.1842; manifest 427
+files digest a280bd8b, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.

@@ -982,6 +982,7 @@ export const CURATED = [
   'tests/v31839-advisor-housing-families-count-test.ts',
   'tests/v31840-open-goals-bare-counts-test.ts',
   'tests/v31841-login-hour-played-minutes-count-test.ts',
+  'tests/v31842-advisor-loan-paid-gold-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
