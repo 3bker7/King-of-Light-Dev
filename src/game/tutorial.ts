@@ -8,6 +8,7 @@
 // all steps back to back. Every line stays under 12 words.
 import { THEMES, TUTORIAL_STORAGE_KEY } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
+import { stepsObjectCountAr } from './countNounAr';
 
 export { TUTORIAL_STORAGE_KEY };
 
@@ -350,5 +351,6 @@ export function tutorialStepContextLabel(args: {
 }): string {
   if (args.replay) return 'إعادة شرح';
   if (args.jit) return 'خطوة في وقتها';
-  return `${args.index + 1}/${args.total}`;
+  // V3.1853: name the counted steps, no bare ratio.
+  return `خطوة ${args.index + 1} من ${stepsObjectCountAr(args.total)}`;
 }

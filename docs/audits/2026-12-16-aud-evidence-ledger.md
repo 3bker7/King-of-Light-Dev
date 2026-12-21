@@ -10524,3 +10524,14 @@ green. One-minute simulation sound (108,518 ticks, gold
 1960, pop 16). Build green boot stamp V3.1852; manifest
 427 files digest 34783755, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1853 tutorial step counter count: tutorial card header
+printed main-program progress as a bare ratio («1/28»)
+while sibling labels name what they count; now
+stepsObjectCountAr names the total («خطوة 1 من 28 خطوة»,
+dual oblique «من 2 خطوتين»). Guard v31853 fail-before
+(6 defect fails + version/list) then green incl. 60 ticks;
+v31852, v31447, honest-text, advisor-daily green (v31391
+flaky timeout, green alone on base and slice). One-minute
+simulation sound (89,587 ticks, gold 1577, pop 16). Build
+green boot stamp V3.1853; manifest 427 files, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

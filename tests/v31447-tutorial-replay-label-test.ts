@@ -33,7 +33,7 @@ ok('just-in-time step keeps its label',
   label({ replay: false, jit: true, index: 0, total: 15 }) === 'خطوة في وقتها');
 ok('main step keeps its counter',
   typeof label === 'function' &&
-  label({ replay: false, jit: false, index: 2, total: 15 }) === '3/15');
+  label({ replay: false, jit: false, index: 2, total: 15 }) === 'خطوة 3 من 15 خطوة');
 // The overlay must ask the helper with its real replay flag.
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 ok('overlay labels by replay flag',
