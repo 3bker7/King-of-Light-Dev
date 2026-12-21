@@ -11569,3 +11569,27 @@ boot stamp V3.1921; manifest 427 files
 digest 410f2ee3, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1922 embassy privilege bare counts:
+privilege/dissolve lines printed bare
+counts («نشطة عندك كمضيف 2 وكضيف 3 ،
+وموقوفة 1 ومنحلّة 11 .» and «طلبات
+حلّ مجدولة 3»). Now via
+embassiesCountAr/requestsCountAr in
+worldEmbassies. Display only; no
+embassy cap, fee or frozen-economy
+number changed.
+Guard v31922 fail-before (14 defect
+fails + version/list) then green
+34/34 incl. 60 ticks, behavioural via
+embassyRequestFeePrivilegeView;
+v31921, v31919, honest-text,
+advisor-daily green (13/13 files);
+v3340/v3361/v3781 fails identical
+on V3.1921 base.
+One-minute simulation sound (94,703
+ticks, gold 1574, pop 16). Build green
+boot stamp V3.1922; manifest 427 files
+digest 39ae050a, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
