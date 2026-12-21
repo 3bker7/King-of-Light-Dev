@@ -11406,3 +11406,24 @@ green boot stamp V3.1914; manifest 427
 files digest b4c174f2, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1915 defection stage family counts: the
+stage lines in satisfaction details printed
+bare counts («تذمّر الأسرة 2 ، وتحذير
+انشقاق 3») with no counted noun; recorded
+departures in the same block and the
+defection report name families. Now each
+stage via familiesCountAr («تذمّر الأسرة:
+2 أسرتان», «3 أسر», «11 أسرة», «1 أسرة»).
+Display only; no defection or frozen-economy
+number changed. Guard v31915 fail-before
+(7 defect fails + version/list) then green
+incl. 60 ticks, behavioural via
+satisfactionMigrationView stages 2/3/11/1;
+v31914, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound
+(96,194 ticks, gold 1570, pop 16). Build
+green boot stamp V3.1915; manifest 427
+files digest 9bcbf592, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
