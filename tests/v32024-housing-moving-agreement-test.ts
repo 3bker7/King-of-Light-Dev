@@ -43,19 +43,19 @@ function waitingCitizens(n: number): Citizen[] {
 }
 const queueLine = (n: number): string =>
   housingCapacityView(waitingCitizens(n), [], TM).linesAr
-    .find((l) => l.startsWith('طلبات الدور')) ?? '';
+    .find((l) => l.includes('أطول انتظار')) ?? '';
 
 ok('one waiting singular label',
-  queueLine(1) === 'طلبات الدور 1 طلب · المنتقل 1 مواطن · أطول انتظار 3 أشهر',
+  queueLine(1) === 'طلب الدور 1 طلب · المنتقل 1 مواطن · أطول انتظار 3 أشهر',
   queueLine(1));
 ok('two waiting dual label',
-  queueLine(2) === 'طلبات الدور 2 طلبان · المنتقلان 2 مواطنان · أطول انتظار 3 أشهر',
+  queueLine(2) === 'طلبا الدور 2 طلبان · المنتقلان 2 مواطنان · أطول انتظار 3 أشهر',
   queueLine(2));
 ok('three waiting plural label',
   queueLine(3) === 'طلبات الدور 3 طلبات · المنتقلون 3 مواطنين · أطول انتظار 3 أشهر',
   queueLine(3));
 ok('eleven waiting singular label',
-  queueLine(11) === 'طلبات الدور 11 طلبًا · المنتقل 11 مواطنًا · أطول انتظار 3 أشهر',
+  queueLine(11) === 'طلب الدور 11 طلبًا · المنتقل 11 مواطنًا · أطول انتظار 3 أشهر',
   queueLine(11));
 ok('lines each under 12 words',
   [1, 2, 3, 11].every(

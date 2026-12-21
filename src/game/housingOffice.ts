@@ -380,7 +380,7 @@ export function housingCapacityView(
     'كذا أسرة ممكن تسكن معًا، مش أسرة لكل بيت.',
     queue.length === 0
       ? 'الانتظار: مفيش طلب سكن في الدور دلوقتي.'
-      : `طلبات الدور ${requestsCountAr(queue.length)} · ${countedVerbAr(waitingPeople, 'المنتقل', 'المنتقلان', 'المنتقلون')} ${citizensCountAr(waitingPeople)} · أطول انتظار ${monthsCountAr(longestWaitMonths)}`,
+      : `${countedVerbAr(queue.length, 'طلب الدور', 'طلبا الدور', 'طلبات الدور')} ${requestsCountAr(queue.length)} · ${countedVerbAr(waitingPeople, 'المنتقل', 'المنتقلان', 'المنتقلون')} ${citizensCountAr(waitingPeople)} · أطول انتظار ${monthsCountAr(longestWaitMonths)}`,
     ...(queue.length === 0 ? [] : [`أول طلب: ${queue[0].waitingReasonAr}`]),
     'اللي مستني ٦ شهور أو أكتر ييجي قبل الأقل.',
     'الأولوية: انتظار وشغل وزواج وعدد أبناء.',
