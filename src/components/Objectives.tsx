@@ -50,7 +50,7 @@ export function ObjectivesChip({
   const dailyCards = openGoalCards(state.openGoals, countWorkingCitizens(state.cubes, state.citizens, state.totalMonths), Date.now(), 0).filter((c) => c.period === 'daily');
   const dailyDone = dailyCards.filter((c) => c.claimed).length;
   return (
-    <button type="button" onClick={onToggle} aria-label="أهداف اليوم" data-ui="goals-chip" className="game-chip relative flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-[#FBF3DF] hover:bg-[#F3E4BE] text-[#2B2118] text-sm font-black whitespace-nowrap">
+    <button type="button" onClick={onToggle} aria-label="أهداف اليوم" aria-expanded={isOpen} aria-controls="goals-panel" data-ui="goals-chip" className="game-chip relative flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-[#FBF3DF] hover:bg-[#F3E4BE] text-[#2B2118] text-sm font-black whitespace-nowrap">
       <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" /><span>أهداف اليوم</span><span className="tabular-nums-latin text-[#14524A]">مستلم {goalsCountAr(dailyDone)} من {goalsObjectCountAr(dailyCards.length)}</span>
       <ChevronDown
         className={`w-3.5 h-3.5 text-[#6F5C43] transition-transform duration-150 ${
@@ -172,7 +172,7 @@ export function Objectives({
     // covered this header and clipped «مكتمل 3 / 4». Anchor the
     // panel top below the bar (158+44+8 gap = 210) instead of
     // raising z, which would bury the clock/menu.
-    <section data-ui="goals-panel" className="panel-rise game-panel mt-1.5 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] max-sm:portrait:fixed max-sm:portrait:top-[210px] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-222px)] flex flex-col overflow-hidden">
+    <section id="goals-panel" data-ui="goals-panel" className="panel-rise game-panel mt-1.5 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] max-sm:portrait:fixed max-sm:portrait:top-[210px] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-222px)] flex flex-col overflow-hidden">
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
           {playerLevel > mainObjectiveLevel
