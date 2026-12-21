@@ -1761,7 +1761,9 @@ export function Inspector({
                     {classCard && (
                       <button
                         type="button"
-                        aria-label="ما هذا؟"
+                        aria-label="ما صيانة المملكة وطبقات الشعب؟"
+                        aria-expanded={upkeepHelpOpen}
+                        aria-controls="upkeep-help"
                         onClick={() => setUpkeepHelpOpen((v) => !v)}
                         className="w-11 h-11 rounded-full border border-[#8A6414] text-[#8A6414] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                       >
@@ -1803,7 +1805,7 @@ export function Inspector({
                   </div>
                 )}
                 {upkeepHelpOpen && upkeepCard && (
-                  <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
+                  <div id="upkeep-help" className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-[#4F3F2B] space-y-1 text-xs">
                     <div className="font-extrabold text-[#8A6414]">
                       {upkeepCard.titleAr}
                     </div>
