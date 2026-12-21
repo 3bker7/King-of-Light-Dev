@@ -1,4 +1,4 @@
-// V3.2107 — owner tutorial defect follow-up (team
+// V3.2108 — owner tutorial defect follow-up (team
 // research): on wide screens (2xl+) the advisor door
 // «افتح المستشار» ringed nothing while the door was
 // visible. The touch pill (data-ui advisor-touch,
@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2107', GAME_VERSION === 'V3.2107', GAME_VERSION);
+ok('version is V3.2108', GAME_VERSION === 'V3.2108', GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(

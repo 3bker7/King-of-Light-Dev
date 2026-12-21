@@ -13,7 +13,7 @@ import {
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
-  tutorialMenuDoorFallback,
+  tutorialMenuDoorFallback, tutorialHeaderDoorFallback,
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
   tutorialBeatReactionAr, tutorialUsePressCounts,
   tutorialSearchWordCounts,
@@ -331,10 +331,13 @@ export function TutorialOverlay({ active, onClaim, onClose,
           const label = n.getAttribute('aria-label') ?? '';
           // V3.2106: the «القائمة» pill is measured too —
           // a folded side-menu door rings it instead.
+          // V3.2108: same for «إظهار الشريط» — folding
+          // the header hides the pill itself too.
           const menuPill =
             n.getAttribute('data-ui') === 'menu-pill';
+          const headerShow = label === 'إظهار الشريط';
           const match = (!!beatTargetAr &&
-            label.includes(beatTargetAr)) || menuPill;
+            label.includes(beatTargetAr)) || menuPill || headerShow;
           const clip = match ? clipOf(n as HTMLElement) : null;
           return { el: n as HTMLElement, rect: r, label,
             // V3.1446: real position + viewport, so the ring
@@ -350,6 +353,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
             disabled: (n as HTMLButtonElement).disabled === true,
             inSideMenu: !!n.closest('[data-ui="side-menu"]'),
             menuPill,
+            inHeader: !!n.closest('header'),
+            headerShow,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
       const hit = beatTargetAr
@@ -357,9 +362,15 @@ export function TutorialOverlay({ active, onClaim, onClose,
       // V3.2106: door folded inside the side menu —
       // ring the «القائمة» pill and name the route;
       // opening the menu moves the ring to the door.
-      const fallback = !hit && beatTargetAr
-        ? tutorialMenuDoorFallback(candidates, beatTargetAr)
+      // V3.2108: header folded — ring «إظهار الشريط»
+      // first (it hides the pill too); unfolding then
+      // hands the ring to the pill or the door itself.
+      const headerFallback = !hit && beatTargetAr
+        ? tutorialHeaderDoorFallback(candidates, beatTargetAr)
         : null;
+      const fallback = headerFallback ?? (!hit && beatTargetAr
+        ? tutorialMenuDoorFallback(candidates, beatTargetAr)
+        : null);
       const ringTarget = hit ?? fallback;
       const ringRect = ringTarget ? clampGlowRing({
         x: ringTarget.rect.left - 6,
@@ -370,7 +381,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
       setRing(ringRect);
       setOffHint(fallback
         ? { dir: 'hidden',
-            textAr: 'الباب داخل القائمة، افتحها الأول.' }
+            textAr: headerFallback
+              ? 'الشريط مطوي، اضغط إظهار الشريط الأول.'
+              : 'الباب داخل القائمة، افتحها الأول.' }
         : ringRect ? null
         : tutorialOffscreenHint(candidates, beatTargetAr));
       // V3.2063: dodge every open menu/bar/panel and the target.
@@ -392,7 +405,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
         '[data-ui="side-menu"],[data-ui="camera-controls"],' +
         '[data-ui="goals-panel"],#palace-panel,[data-search-panel],' +
         '[data-ui="hud-vitals"],[data-ui="advisor-touch"],' +
-        '[data-ui="menu-pill"],' +
+        '[data-ui="menu-pill"],[aria-label="إظهار الشريط"],' +
         '[data-ui="goals-chip"],[data-ui="mood-chip"],' +
         '[data-ui="need-tiles"],[data-ui="header-settings"],' +
         '[aria-label^="ارجع إلى"]')]

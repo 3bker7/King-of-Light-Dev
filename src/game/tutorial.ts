@@ -672,6 +672,10 @@ export interface GlowCandidate {
    *  menu, or is the «القائمة» pill that unfolds it. */
   inSideMenu?: boolean;
   menuPill?: boolean;
+  /** V3.2108: the place lives inside the header, or
+   *  is the «إظهار الشريط» button that unfolds it. */
+  inHeader?: boolean;
+  headerShow?: boolean;
 }
 /** Effective visible bounds: viewport ∩ scroll clip. */
 export function glowBounds(c: GlowCandidate) {
@@ -746,6 +750,33 @@ export function tutorialMenuDoorFallback<
     !c.insideTutorial && !c.disabled);
   if (!folded) return null;
   return candidates.find((c) => c.menuPill &&
+    pickGlowTarget([c], c.label) === c) ?? null;
+}
+
+/** V3.2108 owner defect: folding the header hides
+ *  every header door — treasury, satisfaction, level
+ *  badge, stock, settings, and the menu/advisor
+ *  pills themselves (TopBar headerFolded hides all
+ *  non-fold children). The V3.2106 menu fallback
+ *  gives null (its pill is folded too) and the
+ *  generic «افتح قائمته الأول» names the wrong menu.
+ *  A folded (0x0) header door rings the «إظهار
+ *  الشريط» button itself; unfolding moves the ring
+ *  onto the door — or onto the «القائمة» pill for
+ *  side-menu doors. A visible door or twin, an
+ *  absent door, a non-header door, or a covered
+ *  show button never falls back — no fake ring. */
+export function tutorialHeaderDoorFallback<
+  T extends GlowCandidate>(
+  candidates: T[], targetAr: string): T | null {
+  if (!targetAr || pickGlowTarget(candidates, targetAr))
+    return null;
+  const folded = candidates.some((c) =>
+    c.label.includes(targetAr) && c.inHeader &&
+    (c.w <= 0 || c.h <= 0) &&
+    !c.insideTutorial && !c.disabled);
+  if (!folded) return null;
+  return candidates.find((c) => c.headerShow &&
     pickGlowTarget([c], c.label) === c) ?? null;
 }
 

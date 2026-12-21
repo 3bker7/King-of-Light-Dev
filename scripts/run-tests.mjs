@@ -1248,6 +1248,7 @@ export const CURATED = [
   'tests/v32105-tutorial-door-label-test.ts',
   'tests/v32106-tutorial-menu-door-fallback-test.ts',
   'tests/v32107-tutorial-advisor-wide-door-test.ts',
+  'tests/v32108-tutorial-header-fold-fallback-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
