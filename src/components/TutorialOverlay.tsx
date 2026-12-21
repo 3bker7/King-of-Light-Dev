@@ -101,7 +101,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
   // V3.2065: build steps walk open -> choose card -> place;
   // the glow rings the current beat's real place.
-  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags) : [];
+  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel) : [];
   const beat = currentTutorialBeat(beats);
   const beatTargetAr = beat ? beat.targetAr : step?.targetAr ?? '';
   // V3.2070 «مفيش ديناميكية»: completing a beat reacts live —

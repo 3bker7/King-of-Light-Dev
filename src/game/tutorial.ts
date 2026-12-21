@@ -489,13 +489,14 @@ export function tutorialBeatReactionAr(
 // only by its real flag/theme; the place beat glows nothing
 // fake (blue marks live on the canvas, not the DOM).
 export interface TutorialBeat {
-  id: 'open' | 'choose' | 'place' | 'use';
+  id: 'open' | 'choose' | 'place' | 'use' | 'locked';
   labelAr: string;
   targetAr: string;
   done: boolean;
 }
 export function tutorialBeats(step: TutorialStep,
-  buildingThemes: string[], practiceFlags: string[] = []): TutorialBeat[] {
+  buildingThemes: string[], practiceFlags: string[] = [],
+  playerLevel = 1): TutorialBeat[] {
   const themes = [
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
@@ -515,11 +516,30 @@ export function tutorialBeats(step: TutorialStep,
   }
   if (!themes.length) return [];
   const placed = practiceDone(step, buildingThemes, practiceFlags);
+  // V3.2072: beats walk only buildings open at the player's
+  // level — a level-1 player was ordered «اختر بطاقة عيادة»
+  // (clinic unlocks at level 2) and the glow hunted the locked
+  // card. An open alternative (cemetery) is walked instead;
+  // when every practice building is locked, one honest beat
+  // names the opening level and glows nothing fake.
+  const openThemes = themes.filter((t) =>
+    (THEMES[t as keyof typeof THEMES]?.unlockLevel ?? 1) <= playerLevel);
+  if (!openThemes.length && !placed) {
+    const unlock = Math.min(...themes.map((t) =>
+      THEMES[t as keyof typeof THEMES]?.unlockLevel ?? 1));
+    return [{ id: 'locked',
+      labelAr: `تمرينها يفتح في المستوى ${unlock}`,
+      targetAr: '', done: false }];
+  }
   const chosen = placed || themes.some(
     (t) => practiceFlags.includes(`theme-chosen:${t}`));
   const opened = chosen || practiceFlags.includes('build-opened');
-  const name = STRINGS.themes[themes[0] as keyof typeof STRINGS.themes]
-    ?.name ?? themes[0];
+  // A theme with no card name (bridge) is never ordered raw.
+  const walkTheme = openThemes.find((t) =>
+    STRINGS.themes[t as keyof typeof STRINGS.themes]?.name)
+    ?? openThemes[0] ?? themes[0];
+  const name = STRINGS.themes[walkTheme as keyof typeof STRINGS.themes]
+    ?.name ?? walkTheme;
   return [
     { id: 'open', labelAr: 'افتح قائمة البناء',
       targetAr: 'قائمة البناء', done: opened },
@@ -542,6 +562,10 @@ export function tutorialIdleHint(step: TutorialStep,
   { level: 1 | 2 | 3; textAr: string } | null {
   if (idleMs < 8000) return null;
   const beat = currentTutorialBeat(beats);
+  // V3.2072: a locked practice is never press-ordered — the
+  // hint just restates its opening level, calmly.
+  if (beat?.id === 'locked')
+    return { level: 1, textAr: `${beat.labelAr} — كمّل أهدافك.` };
   const what = beat?.labelAr ?? step.textAr;
   if (idleMs >= 40000)
     return { level: 3, textAr: `اضغط دلوقتي: ${what}` };
