@@ -33,7 +33,7 @@ import {
 import { transferGold, transferSilverExact } from './goldLedger';
 import { formatGoldAmountAr, formatSilverAr, roundToCopperStep, treasuryExactGold } from './silver';
 import {
-  installmentsCountAr,
+  installmentsObjectCountAr,
   missedInstallmentsCountAr,
   monthsCountAr,
 } from './countNounAr';
@@ -1014,7 +1014,7 @@ export function processIstisnaMonth(
     id: `fax-istisna-${input.totalMonths}-${missedCount}`,
     month: input.totalMonths,
     office: 'bank',
-    textAr: `قسط تعذّر: ${missedInstallmentsCountAr(missedCount)} من ${installmentsCountAr(ISTISNA_FREEZE_MISSES)}.\nتأجّل ${formatGoldAmountAr(m.deferredDue)} بلا زيادة.`,
+    textAr: `قسط تعذّر: ${missedInstallmentsCountAr(missedCount)} من ${installmentsObjectCountAr(ISTISNA_FREEZE_MISSES)}.\nتأجّل ${formatGoldAmountAr(m.deferredDue)} بلا زيادة.`,
     status: 'unread',
   });
   if (freezes) {

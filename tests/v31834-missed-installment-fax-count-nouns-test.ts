@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   installmentsCountAr,
+  installmentsObjectCountAr,
   missedInstallmentsCountAr,
 } from '../src/game/countNounAr';
 import { GAME_VERSION } from '../src/game/updateGuard';
@@ -32,13 +33,13 @@ ok('missed dual', missedInstallmentsCountAr(2) === '2 قسطان فاتا');
 ok('missed few', missedInstallmentsCountAr(3) === '3 أقساط فاتت');
 
 const bankLine =
-  `${missedInstallmentsCountAr(1)} من ${installmentsCountAr(3)}`;
+  `${missedInstallmentsCountAr(1)} من ${installmentsObjectCountAr(3)}`;
 ok('bank fax line names noun', bankLine === '1 قسط فات من 3 أقساط', bankLine);
 ok('bank fax line under 12 words', words(bankLine) < 12, bankLine);
 const istisnaLine =
-  `قسط تعذّر: ${missedInstallmentsCountAr(2)} من ${installmentsCountAr(2)}.`;
+  `قسط تعذّر: ${missedInstallmentsCountAr(2)} من ${installmentsObjectCountAr(2)}.`;
 ok('istisna fax line names noun',
-  istisnaLine === 'قسط تعذّر: 2 قسطان فاتا من 2 قسطان.', istisnaLine);
+  istisnaLine === 'قسط تعذّر: 2 قسطان فاتا من 2 قسطين.', istisnaLine);
 ok('istisna fax line under 12 words', words(istisnaLine) < 12, istisnaLine);
 
 const bank = readFileSync('src/game/bank.ts', 'utf8');
@@ -46,14 +47,14 @@ ok('no bare bank miss ratio',
   !bank.includes('(${Math.min(loan.missedCount, MISSES_TO_DEFAULT)}/${MISSES_TO_DEFAULT})'));
 ok('bank fax uses helpers',
   bank.includes('missedInstallmentsCountAr(Math.min(loan.missedCount, MISSES_TO_DEFAULT))')
-  && bank.includes('installmentsCountAr(MISSES_TO_DEFAULT)'));
+  && bank.includes('installmentsObjectCountAr(MISSES_TO_DEFAULT)'));
 
 const construction = readFileSync('src/game/construction.ts', 'utf8');
 ok('no bare istisna miss ratio',
   !construction.includes('قسط تعذّر (${missedCount}/${ISTISNA_FREEZE_MISSES})'));
 ok('istisna fax uses helpers',
   construction.includes('missedInstallmentsCountAr(missedCount)')
-  && construction.includes('installmentsCountAr(ISTISNA_FREEZE_MISSES)'));
+  && construction.includes('installmentsObjectCountAr(ISTISNA_FREEZE_MISSES)'));
 
 let sim = createFreshGameState(1_700_000_000_000, 4242, undefined, true, undefined, true);
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK' } as never);

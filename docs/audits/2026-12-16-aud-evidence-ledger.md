@@ -10912,3 +10912,16 @@ simulation sound (95,337 ticks, gold 1573, pop 16).
 Build green boot stamp V3.1884; manifest 427 files,
 candidate rules 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+V3.1885 missed-installment oblique denominator: fax
+denominator after «من» printed the nominative dual
+(«من 2 قسطان»; ISTISNA_FREEZE_MISSES is 2) while sibling
+counted faces use the oblique dual after a preposition;
+now via new installmentsObjectCountAr in both faxes
+(«من 2 قسطين», loan «من 3 أقساط»). Guard v31885
+fail-before (8 defect fails + version/list) then green
+incl. 60 ticks; v31834 (pins updated), v31884,
+honest-text, advisor-daily green (13/13 files).
+One-minute simulation sound (95,241 ticks, gold 1573,
+pop 16). Build green boot stamp V3.1885; manifest 427
+files digest fd881d0a, candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

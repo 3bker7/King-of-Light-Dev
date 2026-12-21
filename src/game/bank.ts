@@ -16,7 +16,7 @@ import { derivedBuildCost } from './pricing';
 import { STRINGS, nameOrFallbackAr } from './strings';
 import { formatGoldAmountAr, treasuryExactGold } from './silver';
 import {
-  installmentsCountAr,
+  installmentsObjectCountAr,
   missedInstallmentsCountAr,
   monthsCountAr,
   pledgedLandsCountAr,
@@ -621,7 +621,7 @@ export function processBankMonth(
           id: `fax-bank-${input.totalMonths}-${loan.missedCount}`,
           month: input.totalMonths,
           office: 'bank',
-          textAr: `قصر الشعب: تعذّر سداد قسط القرض الحسن هذا الشهر\n${missedInstallmentsCountAr(Math.min(loan.missedCount, MISSES_TO_DEFAULT))} من ${installmentsCountAr(MISSES_TO_DEFAULT)}\nعند التعثر الثالث تُباع الأراضي المرهونة\nبقيمة الأرض والمبنى اللي اتحسبت في الرهن ويُسدَّد الدين\nمن ثمنها ويعود الفائض إليك`,
+          textAr: `قصر الشعب: تعذّر سداد قسط القرض الحسن هذا الشهر\n${missedInstallmentsCountAr(Math.min(loan.missedCount, MISSES_TO_DEFAULT))} من ${installmentsObjectCountAr(MISSES_TO_DEFAULT)}\nعند التعثر الثالث تُباع الأراضي المرهونة\nبقيمة الأرض والمبنى اللي اتحسبت في الرهن ويُسدَّد الدين\nمن ثمنها ويعود الفائض إليك`,
           status: 'unread',
         });
 

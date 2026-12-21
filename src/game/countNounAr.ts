@@ -1468,6 +1468,15 @@ export const INSTALLMENT_COUNT_FORMS_AR: CountNounFormsAr = {
 export const installmentsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, INSTALLMENT_COUNT_FORMS_AR)}`;
 
+export const INSTALLMENT_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'قسط', two: 'قسطين', few: 'أقساط', many: 'قسطًا',
+};
+
+/** «من 2 قسطين» / «من 3 أقساط» — installment count after a
+ *  preposition (oblique dual, V3.1885). */
+export const installmentsObjectCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, INSTALLMENT_OBJECT_COUNT_FORMS_AR)}`;
+
 export const ACTION_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'فعل', two: 'فعلان', few: 'أفعال', many: 'فعلًا',
 };
