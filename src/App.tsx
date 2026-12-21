@@ -6053,6 +6053,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         playerLevel={playerLevel}
         claimedIds={state.tutorialClaimed ?? []}
         onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
+        onUse={(flag) => setOpenedFlags((prev) =>
+          prev.includes(flag) ? prev : [...prev, flag])}
         onClose={() => {
           // V3.1440: closing a replay returns to the main card
           // underneath instead of clearing the whole program.

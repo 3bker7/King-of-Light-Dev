@@ -36,6 +36,8 @@ export interface TutorialStep {
   practiceFlag?: string;
   /** V3.1418: missing condition named on a premature press. */
   practiceHintAr?: string;
+  /** V3.2066 micro-use inside the place, not just its door. */
+  useLabelAr?: string;
 }
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
@@ -43,7 +45,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'welcome-treasury', chapter: 1, titleAr: 'أهلًا بك يا ملك',
     textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 0 },
   { id: 'build-menu', chapter: 1, titleAr: 'ابنِ من هنا',
-    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2, practiceFlag: 'build-opened', practiceHintAr: 'افتح قائمة البناء الأول، أنا مستنيك هنا.' },
+    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2, practiceFlag: 'build-used', useLabelAr: 'اختر أي بطاقة مبنى', practiceHintAr: 'افتح البناء واختر بطاقة مبنى.' },
   { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
     textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'well', practiceHintAr: 'البئر مش شغال: ابنِه أو ادفع صيانته.' },
   { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',
@@ -51,16 +53,16 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'house-work', chapter: 1, titleAr: 'سكن وشغل',
     textAr: 'بيوت تسكّن الناس، وشغل يخليهم يقعدوا.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'house', practiceHintAr: 'البيت مش شغال: ابنِه أو ادفع صيانته.' },
   { id: 'advisor-goals', chapter: 1, titleAr: 'أنا معاك دايمًا',
-    textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-opened', practiceHintAr: 'افتح المستشار الأول، أنا مستنيك هنا.' },
+    textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-used', useLabelAr: 'اضغط خطوة يقترحها المستشار', practiceHintAr: 'افتح المستشار واضغط خطوته.' },
   // Chapter 2 — growing: chains, services, satisfaction.
   { id: 'chain-build', chapter: 2, titleAr: 'سلاسل البناء',
     textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز وصل المخزون.' },
   { id: 'staff-service', chapter: 2, titleAr: 'الخدمة بطاقمها',
     textAr: 'عيادة ومدرسة ومسرح بلا طاقم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'theater', 'cafe', 'restaurant', 'cemetery'], practiceHintAr: 'شغّل خدمة بطاقمها أو ابنِ مقبرة.' },
   { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
-    textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3, practiceFlag: 'satisfaction-opened', practiceHintAr: 'اضغط رضا الناس الأول وشوف السبب.' },
+    textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3, practiceFlag: 'satisfaction-used', useLabelAr: 'اضغط سببًا لترى علاجه', practiceHintAr: 'افتح الرضا واضغط سببًا فيه.' },
   { id: 'goals-claim', chapter: 2, titleAr: 'جوائز الأهداف',
-    textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3, practiceFlag: 'objectives-opened', practiceHintAr: 'افتح أهداف اليوم الأول وشوفها.' },
+    textAr: 'الهدف يخلص، وانت تضغط استلم الجائزة.', targetAr: 'أهداف اليوم', rewardGold: 3, practiceFlag: 'objectives-used', useLabelAr: 'بدّل فلترًا أو استلم جائزة', practiceHintAr: 'افتح الأهداف واستعملها فعلًا.' },
   // V3.1417 full curriculum: remaining core systems, still one
   // short idea each; place-bound systems wait just-in-time below.
   { id: 'build-conditions', chapter: 2, titleAr: 'شروط البناء',
@@ -75,32 +77,32 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['bridge', 'lamp_post'], practiceHintAr: 'عمود النور مش شغال: ابنِه أو صلّحه.' },
   // Chapter 3 — the wider world: trade, visit, settings.
   { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
-    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'البورصة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-opened', practiceHintAr: 'افتح البورصة الأول وشوف الأسعار.' },
+    textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'البورصة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-used', useLabelAr: 'اختر موردًا وشوف سعره', practiceHintAr: 'افتح البورصة واختر موردًا.' },
   { id: 'market-players', chapter: 3, titleAr: 'سوق اللاعبين',
-    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'السوق العالمي', rewardGold: 4, trigger: 'market', practiceFlag: 'market-opened', practiceHintAr: 'افتح سوق اللاعبين الأول وشوفه.' },
+    textAr: 'تاجر مع ملوك حقيقيين، تخصص واعتمد عليهم.', targetAr: 'السوق العالمي', rewardGold: 4, trigger: 'market', practiceFlag: 'market-used', useLabelAr: 'اضغط عرضًا وشوف تفاصيله', practiceHintAr: 'افتح السوق واضغط عرضًا.' },
   { id: 'visit-kingdoms', chapter: 3, titleAr: 'زيارة الممالك',
-    textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'زيارة مملكة', rewardGold: 4, trigger: 'visit', practiceFlag: 'visit-opened', practiceHintAr: 'زور مملكة الأول وشوفها بنفسك.' },
+    textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'زيارة مملكة', rewardGold: 4, trigger: 'visit', practiceFlag: 'visit-used', useLabelAr: 'حرّك الكاميرا داخل الزيارة', practiceHintAr: 'زور مملكة وحرّك الكاميرا فيها.' },
   { id: 'settings-restart', chapter: 3, titleAr: 'الإعدادات والتعليم',
-    textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4, practiceFlag: 'settings-opened', practiceHintAr: 'افتح الإعدادات الأول وشوف مكانها.' },
+    textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4, practiceFlag: 'settings-used', useLabelAr: 'بدّل أي إعداد يناسبك', practiceHintAr: 'افتح الإعدادات وبدّل إعدادًا.' },
   // V3.1417 just-in-time: each place teaches itself on first open.
   { id: 'bank-wages', chapter: 3, titleAr: 'بنك الشعب',
-    textAr: 'رواتب الناس وضرائبهم ومتأخراتهم تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank', practiceFlag: 'bank-opened', practiceHintAr: 'افتح بنك الشعب الأول وشوفه.' },
+    textAr: 'رواتب الناس وضرائبهم ومتأخراتهم تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank', practiceFlag: 'bank-used', useLabelAr: 'افتح تبويبًا داخل البنك', practiceHintAr: 'افتح البنك وادخل تبويبًا.' },
   { id: 'stock-warehouse', chapter: 3, titleAr: 'المخزون',
-    textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock', practiceFlag: 'stock-opened', practiceHintAr: 'افتح المخزون الأول وشوفه.' },
+    textAr: 'خاماتك وأكلك هنا، والمحل يبيع للناس.', targetAr: 'المخزون', rewardGold: 3, trigger: 'stock', practiceFlag: 'stock-used', useLabelAr: 'اضغط موردًا في المخزون', practiceHintAr: 'افتح المخزون واضغط موردًا.' },
   { id: 'search-place', chapter: 3, titleAr: 'ابحث وروح',
-    textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search', practiceFlag: 'search-opened', practiceHintAr: 'افتح البحث الأول وجرّبه.' },
+    textAr: 'ابحث عن مبنى أو مواطن وروح له.', targetAr: 'بحث في كل شيء', rewardGold: 3, trigger: 'search', practiceFlag: 'search-used', useLabelAr: 'اكتب كلمة في البحث', practiceHintAr: 'افتح البحث واكتب كلمة.' },
   { id: 'embassy-ally', chapter: 3, titleAr: 'السفارة والحليف',
-    textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-opened', practiceHintAr: 'افتح السفارات الأول وشوفها.' },
+    textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-used', useLabelAr: 'اضغط سفارة أو طلبًا', practiceHintAr: 'افتح السفارات واضغط واحدة.' },
   { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',
-    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'الولايات', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-opened', practiceHintAr: 'افتح الولايات الأول وشوف الأرض.' },
+    textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'الولايات', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-used', useLabelAr: 'اضغط ولاية وشوفها', practiceHintAr: 'افتح الولايات واضغط ولاية.' },
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
-    textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-opened', practiceHintAr: 'افتح صندوق الماس الأول وشوفه.' },
+    textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-used', useLabelAr: 'اضغط حزمة وشوفها', practiceHintAr: 'افتح الصندوق واضغط حزمة.' },
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
-    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'مكاتب المملكة', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-opened', practiceHintAr: 'افتح مكاتب المملكة الأول وشوفها.' },
+    textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'مكاتب المملكة', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-used', useLabelAr: 'افتح مكتبًا من المكاتب', practiceHintAr: 'افتح المكاتب وادخل مكتبًا.' },
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
-    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'إشعارات', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-opened', practiceHintAr: 'افتح التنبيهات الأول وشوفها.' },
+    textAr: 'تنبيهات تقول المشكلة وطريق علاجها.', targetAr: 'إشعارات', rewardGold: 3, trigger: 'notifications', practiceFlag: 'notifications-used', useLabelAr: 'اضغط تنبيهًا وروح لعلاجه', practiceHintAr: 'افتح التنبيهات واضغط تنبيهًا.' },
   { id: 'world-map', chapter: 3, titleAr: 'خريطة العالم',
-    textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap', practiceFlag: 'worldmap-opened', practiceHintAr: 'افتح خريطة العالم الأول وشوفها.' },
+    textAr: 'خريطة العالم توري الممالك وطريق زيارتها.', targetAr: 'خريطة العالم', rewardGold: 4, trigger: 'worldmap', practiceFlag: 'worldmap-used', useLabelAr: 'اضغط مملكة على الخريطة', practiceHintAr: 'افتح الخريطة واضغط مملكة.' },
 ];
 
 export const tutorialStepById = (id: string) =>
@@ -410,7 +412,7 @@ export function tutorialReactionAr(
 // only by its real flag/theme; the place beat glows nothing
 // fake (blue marks live on the canvas, not the DOM).
 export interface TutorialBeat {
-  id: 'open' | 'choose' | 'place';
+  id: 'open' | 'choose' | 'place' | 'use';
   labelAr: string;
   targetAr: string;
   done: boolean;
@@ -421,6 +423,19 @@ export function tutorialBeats(step: TutorialStep,
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
   ];
+  // V3.2066: a flag step walks open the door -> micro-use
+  // inside the place; opening alone never finishes it.
+  if (!themes.length && step.practiceFlag?.endsWith('-used')) {
+    const door = step.practiceFlag.replace(/-used$/, '-opened');
+    const used = practiceFlags.includes(step.practiceFlag);
+    return [
+      { id: 'open', labelAr: 'افتح المكان المضيء',
+        targetAr: step.targetAr,
+        done: used || practiceFlags.includes(door) },
+      { id: 'use', labelAr: step.useLabelAr ?? 'استعمل المكان فعلًا',
+        targetAr: '', done: used },
+    ];
+  }
   if (!themes.length) return [];
   const placed = practiceDone(step, buildingThemes, practiceFlags);
   const chosen = placed || themes.some(
@@ -439,6 +454,23 @@ export function tutorialBeats(step: TutorialStep,
 }
 export function currentTutorialBeat(beats: TutorialBeat[]) {
   return beats.find((b) => !b.done) ?? null;
+}
+
+/** V3.2066 escalating idle hint: the advisor never stands
+ *  mute while the player is stuck — gentle at 8s, the exact
+ *  current beat at 20s, an explicit press order at 40s. Any
+ *  real interaction resets the clock (overlay owns that). */
+export function tutorialIdleHint(step: TutorialStep,
+  beats: TutorialBeat[], idleMs: number):
+  { level: 1 | 2 | 3; textAr: string } | null {
+  if (idleMs < 8000) return null;
+  const beat = currentTutorialBeat(beats);
+  const what = beat?.labelAr ?? step.textAr;
+  if (idleMs >= 40000)
+    return { level: 3, textAr: `اضغط دلوقتي: ${what}` };
+  if (idleMs >= 20000)
+    return { level: 2, textAr: `لسه معاك: ${what}` };
+  return { level: 1, textAr: 'بص على المكان المضيء، أنا معاك.' };
 }
 
 /** V3.1447: card header names the step's real context — a

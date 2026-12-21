@@ -32,12 +32,12 @@ const app = readFileSync('src/App.tsx', 'utf8');
 ok('replay swaps displayed step without close',
   app.includes('jitStepId={replayStepId ?? (tutorialOpen ? null : jitStepId)}'));
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
-ok('live practice transition auto-claims',
-  overlay.includes('if (!builtNow || baselineDone.current) return;'));
+ok('waiting auto-claims when practice done',
+  overlay.includes('if (!active || !hasPractice || !builtNow || !waiting) return;'));
 
 // Fix: displayed-step switch resets waiting and skip-all confirm.
 ok('step switch resets waiting',
-  overlay.includes('baselineDone.current = null'));
+  /useEffect\(\(\) => \{\s*\/\/ V3\.1444[^\n]*\n(?:.*\n)*?\s*setWaiting\(false\); setConfirmSkipAll\(false\);\s*\n\s*\}, \[step\?\.id, replay\]\);/.test(overlay));
 ok('reset keyed on step identity and replay',
   overlay.includes('}, [step?.id, replay]);'));
 
@@ -45,7 +45,7 @@ ok('reset keyed on step identity and replay',
 // grants once by claim action, never repeats.
 const step = tutorial.tutorialStepById('bourse-trade')!;
 ok('replay step practice can pre-exist',
-  tutorial.practiceDone(step, [], ['bourse-opened']));
+  tutorial.practiceDone(step, [], ['bourse-used']));
 const s: any = createFreshGameState(1_700_000_000_000, 4242);
 const gift = gameReducer(s,
   { type: 'CLAIM_TUTORIAL_REWARD', stepId: 'bourse-trade' } as any);

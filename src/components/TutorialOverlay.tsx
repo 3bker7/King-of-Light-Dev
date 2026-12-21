@@ -12,7 +12,7 @@ import {
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
-  currentTutorialBeat,
+  currentTutorialBeat, tutorialIdleHint,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -55,7 +55,7 @@ function AdvisorFigure() {
 export function TutorialOverlay({ active, onClaim, onClose,
   jitStepId = null, buildingThemes = [], muted = false,
   practiceFlags = [], replay = false, claimedIds = [],
-  playerLevel = 1 }: {
+  playerLevel = 1, onUse }: {
   active: boolean;
   onClaim: (stepId: string) => void;
   onClose: () => void;
@@ -74,6 +74,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
   claimedIds?: string[];
   /** V3.1460: locked practice names its opening level. */
   playerLevel?: number;
+  /** V3.2066: latch a real micro-use inside the place. */
+  onUse?: (flag: string) => void;
 }) {
   const [index, setIndex] = useState(() => {
     const p = loadTutorialProgress();
@@ -98,6 +100,50 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const beat = currentTutorialBeat(beats);
   const beatTargetAr = beat ? beat.targetAr : step?.targetAr ?? '';
   const timer = useRef<number | null>(null);
+  // V3.2066: idle clock + escalating hint; any real press
+  // resets it, a stuck player is never left in silence.
+  const [idleMs, setIdleMs] = useState(0);
+  const lastAct = useRef(Date.now());
+  const idleHint = step ? tutorialIdleHint(step, beats, idleMs) : null;
+  useEffect(() => { lastAct.current = Date.now(); setIdleMs(0); },
+    [step?.id, beat?.id]);
+  useEffect(() => {
+    if (!active) return;
+    const act = () => { lastAct.current = Date.now(); };
+    window.addEventListener('pointerdown', act);
+    window.addEventListener('keydown', act);
+    const t = window.setInterval(
+      () => setIdleMs(Date.now() - lastAct.current), 1000);
+    return () => { window.removeEventListener('pointerdown', act);
+      window.removeEventListener('keydown', act);
+      window.clearInterval(t); };
+  }, [active]);
+  // V3.2066 micro-use: after the door really opened, a real
+  // control press / typing inside the place finishes the use
+  // beat — close/back/cancel and the tutorial itself never do.
+  useEffect(() => {
+    if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
+      return;
+    const door = step.practiceFlag.replace(/-used$/, '-opened');
+    if (!practiceFlags.includes(door) ||
+        practiceFlags.includes(step.practiceFlag)) return;
+    const flag = step.practiceFlag;
+    const hit = (e: Event) => {
+      const el = e.target as HTMLElement;
+      if (el.closest('[data-tutorial-overlay]')) return;
+      if (flag === 'visit-used') { onUse(flag); return; }
+      const ctl = el.closest(
+        'button,input,select,textarea,[role="button"]');
+      if (!ctl) return;
+      const name = `${ctl.getAttribute('aria-label') ?? ''} ${ctl.textContent ?? ''}`;
+      if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return;
+      onUse(flag);
+    };
+    document.addEventListener('click', hit, true);
+    document.addEventListener('input', hit, true);
+    return () => { document.removeEventListener('click', hit, true);
+      document.removeEventListener('input', hit, true); };
+  }, [active, step, practiceFlags, onUse]);
   // V3.1433: every exit resets waiting/confirm first — a step
   // left while waiting must not let the next step auto-claim
   // its gift with no press (reward by press only).
@@ -275,6 +321,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
           50% { opacity: .35; transform: scale(1.04); }
         }
         .tutorial-pulse { animation: tutorial-pulse 1.1s ease-in-out infinite; }
+        .tutorial-pulse-strong { animation: tutorial-pulse .55s ease-in-out infinite;
+          box-shadow: 0 0 40px 12px rgba(242,202,107,.95) !important; }
         @keyframes tutorial-bob {
           0%,100% { transform: translateY(0); }
           50% { transform: translateY(-3px); }
@@ -295,7 +343,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
         }
       `}</style>
       {ring && (
-        <div aria-hidden className="tutorial-pulse fixed rounded-2xl border-4 border-[#F2CA6B] shadow-[0_0_24px_6px_rgba(242,202,107,.75)]"
+        <div aria-hidden className={`${idleHint && idleHint.level >= 2 ? 'tutorial-pulse-strong' : 'tutorial-pulse'} fixed rounded-2xl border-4 border-[#F2CA6B] shadow-[0_0_24px_6px_rgba(242,202,107,.75)]`}
           style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }}>
           {tutorialArrowSide(ring, window.innerHeight) === 'below'
             ? <span className="tutorial-arrow absolute -bottom-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▲</span>
@@ -340,6 +388,12 @@ export function TutorialOverlay({ active, onClaim, onClose,
           <p aria-live="polite" className="mt-1 text-xs font-black text-[#8A6D2F]">
             {celebrating ? tutorialReactionAr('done') : tutorialReactionAr(reaction)}
           </p>
+          {idleHint && !celebrating && (
+            <p aria-live="polite" data-idle-level={idleHint.level}
+              className="tutorial-idle-hint mt-1 rounded-xl bg-[#14524A] px-2 py-1 text-xs font-black text-white">
+              {idleHint.textAr}
+            </p>
+          )}
           {!jitStepId && !replay && (
             <div className="tutorial-dots mt-1 flex gap-1" aria-hidden>
               {TUTORIAL_MAIN_STEPS.map((s2, i) => (

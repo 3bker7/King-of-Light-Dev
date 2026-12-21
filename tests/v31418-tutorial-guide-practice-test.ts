@@ -75,10 +75,10 @@ for (const [id, themes] of [
     JSON.stringify(byId(id)));
 }
 for (const [id, flag] of [
-  ['build-menu', 'build-opened'], ['advisor-goals', 'advisor-opened'],
-  ['chain-build', 'bread-stocked'], ['satisfaction', 'satisfaction-opened'],
-  ['goals-claim', 'objectives-opened'], ['settings-restart', 'settings-opened'],
-  ['bourse-trade', 'bourse-opened'], ['visit-kingdoms', 'visit-opened'],
+  ['build-menu', 'build-used'], ['advisor-goals', 'advisor-used'],
+  ['chain-build', 'bread-stocked'], ['satisfaction', 'satisfaction-used'],
+  ['goals-claim', 'objectives-used'], ['settings-restart', 'settings-used'],
+  ['bourse-trade', 'bourse-used'], ['visit-kingdoms', 'visit-used'],
 ] as const) {
   ok(`${id} verified flag ${flag}`, byId(id)?.practiceFlag === flag,
     JSON.stringify(byId(id)));
@@ -88,7 +88,7 @@ ok('practice not done empty', tut.practiceDone?.(staff, [], []) === false);
 ok('practice done any theme', tut.practiceDone?.(staff, ['school'], []) === true);
 const build = byId('build-menu');
 ok('flag practice not done', tut.practiceDone?.(build, [], []) === false);
-ok('flag practice done', tut.practiceDone?.(build, [], ['build-opened']) === true);
+ok('flag practice done', tut.practiceDone?.(build, [], ['build-used']) === true);
 ok('app passes practice flags', app.includes('practiceFlags'));
 
 // Premature press explains the missing condition, short.
