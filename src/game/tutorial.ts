@@ -251,19 +251,44 @@ export function tutorialNextStep(args: {
  *  see or press, and no direction hint fired. On screen now
  *  means at least a quarter of each dimension shows (and at
  *  least 12px, capped by the element's own size); a sliver
- *  falls through to tutorialOffscreenHint's direction. */
+ *  falls through to tutorialOffscreenHint's direction.
+ *  V3.2075: among passers the most visible wins — the first
+ *  quarter-visible chip used to beat a fully shown twin later
+ *  in DOM order, lighting the clipped edge instead of the
+ *  whole button. Visible area fraction ranks, ties keep the
+ *  first, missing geometry counts as fully shown. */
 export function pickGlowTarget<T extends {
   label: string; w: number; h: number; insideTutorial: boolean;
   x?: number; y?: number; vw?: number; vh?: number;
 }>(candidates: T[], targetAr: string): T | null {
-  const shows = (pos: number | undefined, size: number,
+  const shown = (pos: number | undefined, size: number,
     view: number | undefined) => pos === undefined ||
-    view === undefined ||
-    Math.min(pos + size, view) - Math.max(pos, 0) >=
-      Math.min(size, Math.max(12, size / 4));
-  return candidates.find((c) => c.label.includes(targetAr) &&
-    c.w > 0 && c.h > 0 && !c.insideTutorial &&
-    shows(c.x, c.w, c.vw) && shows(c.y, c.h, c.vh)) ?? null;
+    view === undefined ? size
+    : Math.min(pos + size, view) - Math.max(pos, 0);
+  const passes = (pos: number | undefined, size: number,
+    view: number | undefined) =>
+    shown(pos, size, view) >= Math.min(size, Math.max(12, size / 4));
+  let best: T | null = null;
+  let bestFraction = -1;
+  let bestWeakest = -1;
+  for (const c of candidates) {
+    if (!c.label.includes(targetAr) || c.w <= 0 || c.h <= 0 ||
+      c.insideTutorial || !passes(c.x, c.w, c.vw) ||
+      !passes(c.y, c.h, c.vh)) continue;
+    const fx = shown(c.x, c.w, c.vw) / c.w;
+    const fy = shown(c.y, c.h, c.vh) / c.h;
+    const fraction = fx * fy;
+    // Equal area: the balanced twin (weaker axis stronger)
+    // beats a thin strip; full ties keep DOM order.
+    const weakest = Math.min(fx, fy);
+    if (fraction > bestFraction ||
+      (fraction === bestFraction && weakest > bestWeakest)) {
+      best = c;
+      bestFraction = fraction;
+      bestWeakest = weakest;
+    }
+  }
+  return best;
 }
 
 /** V3.2067 owner defect: no ring must not mean no guidance.
