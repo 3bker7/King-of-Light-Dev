@@ -42,7 +42,7 @@ check('building lines: each under 12 words',
 check('counts-only honesty line kept first',
   lines[0] === 'أعداد منشورة بلا مواقع:', lines.join(' / '));
 check('top type and overflow kept, nothing invented',
-  lines.some((l) => l.includes('×9')) &&
+  lines.some((l) => l.includes('9 مبانٍ')) &&
   lines.some((l) => l.includes('نوع آخر')), lines.join(' / '));
 
 // Positioned published cells: no honesty prefix needed.
@@ -58,7 +58,7 @@ const cellLines = shapeBuildingSummaryLinesAr(positioned);
 check('positioned cells: each type own short line',
   cellLines.length === 2 &&
   cellLines.every((l) => words(l) < 12) &&
-  cellLines.some((l) => l.includes('×2')), cellLines.join(' / '));
+  cellLines.some((l) => l.includes('2 مبنيان')), cellLines.join(' / '));
 
 // Genesis stays labelled inferred, on its own line.
 const genesisLines = shapeBuildingSummaryLinesAr(shapeFromGenesisKingdom(9));

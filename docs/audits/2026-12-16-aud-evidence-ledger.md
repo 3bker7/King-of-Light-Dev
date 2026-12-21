@@ -10737,3 +10737,15 @@ incl. 60 ticks; v31869, honest-text, advisor-daily green
 gold 1688, pop 16). Build green boot stamp V3.1870;
 manifest 427 files digest c351499c, candidate rules
 8d6a81fc excluded. No Firebase/public. AUD 0/24.
+V3.1871 visit building count format: visit building summary
+printed a bare multiplier («بيت ×3») while the sibling
+overflow entry names its counted noun; now each type names
+buildings via buildingsCountAr («بيت 2 مبنيان»,
+«بيت 3 مبانٍ», «بيت 11 مبنى»). Guard v31871 fail-before
+(7 defect fails + version/list) then green incl. 60 ticks;
+v31870, honest-text, advisor-daily green; v343 (5 fails)
+and v3803 (version pin) identical to V3.1870 base, pins
+updated to counted form. One-minute simulation sound
+(92,945 ticks, gold 1688, pop 16). Build green boot stamp
+V3.1871; manifest 427 files digest ad2afbe8, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

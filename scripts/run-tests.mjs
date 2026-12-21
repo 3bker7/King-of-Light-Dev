@@ -1011,6 +1011,7 @@ export const CURATED = [
   'tests/v31868-reward-label-counts-test.ts',
   'tests/v31869-loan-terms-months-count-test.ts',
   'tests/v31870-bank-collateral-gold-format-test.ts',
+  'tests/v31871-visit-building-count-format-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

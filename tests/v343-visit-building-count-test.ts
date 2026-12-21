@@ -29,7 +29,7 @@ const genesis = shapeFromGenesisKingdom(25);
 check('genesis cells = 5', genesis.cells.length === 5);
 check('genesis houses = 2', houses(genesis.cells) === 2);
 check('genesis summary announces house x2',
-  shapeBuildingSummaryAr(genesis).includes('×2'));
+  shapeBuildingSummaryAr(genesis).includes('2 مبنيان'));
 
 // 2. A published shape carrying a duplicated house cell (same
 //    r/c/slot) must render/announce it once, not twice.
@@ -48,8 +48,8 @@ const dup = sanitizeKingdomShape({
 check('duplicate house cell deduped: cells = 5', dup.cells.length === 5);
 check('duplicate house cell deduped: houses = 2', houses(dup.cells) === 2);
 check('summary matches rendered cells (house x2, no x3)',
-  shapeBuildingSummaryAr(dup).includes('×2') &&
-  !shapeBuildingSummaryAr(dup).includes('×3'));
+  shapeBuildingSummaryAr(dup).includes('2 مبنيان') &&
+  !shapeBuildingSummaryAr(dup).includes('3 مبانٍ'));
 
 // 3. Same slot, conflicting theme: one building per physical slot.
 const conflict = sanitizeKingdomShape({
@@ -67,7 +67,7 @@ const stale = {
   cells: genesis.cells, counts: { house: 9 }, updatedAt: 0,
 };
 check('summary derives from cells, not stale counts',
-  !shapeBuildingSummaryAr(stale as never).includes('×9'));
+  !shapeBuildingSummaryAr(stale as never).includes('9 مبانٍ'));
 
 // 5. Registry parse of a duplicated published shape: 5 rendered.
 const parsed = parseWorldKingdomSummary('mohamed', {

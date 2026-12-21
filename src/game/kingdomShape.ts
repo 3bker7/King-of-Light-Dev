@@ -1022,7 +1022,7 @@ function buildingCountsEntriesAr(
       || a[0].localeCompare(b[0]));
   const shown = entries.slice(0, 8).map(([theme, n]) => {
     const name = STRINGS.themes[theme as ThemeId]?.name ?? theme;
-    return (n ?? 0) > 1 ? `${name} ×${n}` : name;
+    return (n ?? 0) > 1 ? `${name} ${buildingsCountAr(n ?? 0)}` : name;
   });
   if (entries.length > shown.length) {
     shown.push(`و${otherTypesCountAr(entries.length - shown.length)}`);
