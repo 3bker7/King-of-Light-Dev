@@ -1,6 +1,6 @@
 {
  "version": "V3.1968",
- "digest": "ae4e043a2cd032e5bda2fadaaeb6a3f64c0cd0ca91c249d85a1e732cef01b509",
+ "digest": "d8dc46293b92fda45b7ac43f59925b4aec13da6e6baeed990920d6ce87dcd705",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "e79d476b192e328c09a4b71f09f018f85c8f0435f17da233576d81c3e9f9f186"
+   "sha256": "9b6b63cda654f6b0cb53fdf9eb7f9e98f72599ba30b713ef60e5836201ed8085"
   },
   {
    "path": "src/game/dailyBond.ts",
@@ -964,7 +964,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "136da0031dfe2d51adb5bf1d9b22a82f78f51747f3e06edda0a037766c7ff19e"
+   "sha256": "28143755bb33ba50d38fe9916a67262b49069ff9b4169a3975359a12b7ba3a77"
   },
   {
    "path": "src/game/humanNeeds.ts",

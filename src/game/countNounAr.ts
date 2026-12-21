@@ -777,6 +777,12 @@ export const BACHELOR_COUNT_FORMS_AR: CountNounFormsAr = {
 export const bachelorsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, BACHELOR_COUNT_FORMS_AR)}`;
 
+/** Pronoun agreeing with its count (V3.1968): «1 أعزب له»,
+ *  «2 أعزبان لهما», «3 عزّاب لهم», and eleven keeps the plural
+ *  pronoun («11 أعزبًا لهم») even though its verb is singular. */
+export const forThemAr = (n: number): string =>
+  countedNounAr(n, { one: 'له', two: 'لهما', few: 'لهم', many: 'لهم' });
+
 export const SEEKER_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'باحث', two: 'باحثان', few: 'باحثين', many: 'باحثًا',
 };
@@ -1424,10 +1430,9 @@ export const SHOP_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'محل', two: 'محلان', few: 'محلات', many: 'محلًا',
 };
 
-/** «محلان» / «3 محلات» / «11 محلًا» — linked shop count; the
- *  dual stands alone, no numeral before it (V3.1968). */
+/** «2 محلان» / «3 محلات» / «11 محلًا» — linked shop count. */
 export const shopsCountAr = (n: number): string =>
-  n === 2 ? 'محلان' : `${n} ${countedNounAr(n, SHOP_COUNT_FORMS_AR)}`;
+  `${n} ${countedNounAr(n, SHOP_COUNT_FORMS_AR)}`;
 
 export const WAREHOUSE_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'مخزن', two: 'مخزنان', few: 'مخازن', many: 'مخزنًا',

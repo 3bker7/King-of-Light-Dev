@@ -17,7 +17,7 @@ import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
 import {
   adultsCountAr, adultsObjectCountAr, bachelorsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr,
   contractsCountAr, countedVerbAr, dealsCountAr,
-  deceasedCountAr, familiesAtCountAr, familiesCountAr, figuresCountAr,
+  deceasedCountAr, familiesAtCountAr, familiesCountAr, figuresCountAr, forThemAr,
   livingCitizensCountAr, marriedCountAr, monthsCountAr, patientsCountAr,
   recordsCountAr,
   registeredFromCountAr, retainedRecordsCountAr, staleRecordsCountAr,
@@ -1714,7 +1714,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
                 ? `فيه ${childrenCountAr(schoolAge)} — المدرسة بلا معلم، شغّل معلمًا.`
                 : schoolLocked ? `فيه ${childrenCountAr(schoolAge)} — المدرسة تفتح في المستوى ${THEMES.school.unlockLevel}.` : `فيه ${childrenCountAr(schoolAge)} بلا مدرسة — ابنِ مدرسة.`
             : marriage && marriage.withPossiblePartner > 0
-              ? `فيه ${bachelorsCountAr(marriage.withPossiblePartner)} لهم شريك ممكن — مكتب الزواج.`
+              ? `فيه ${bachelorsCountAr(marriage.withPossiblePartner)} ${forThemAr(marriage.withPossiblePartner)} شريك ممكن — مكتب الزواج.`
               : marriage && marriage.responsibilityBlocked > 0
                 ? `فيه ${bachelorsCountAr(marriage.responsibilityBlocked)} — الزواج واقف على شغل أو سيرة.`
                 : 'الناس ساكنة وبتشتغل — حافظ على الأكل والماء والسكن.';

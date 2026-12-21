@@ -12827,22 +12827,29 @@ digest 3996851c, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
 
-V3.1968 Shops dual without
-numeral: shopsCountAr printed
-«2 محلان» («محلات مملكتك:
-2 محلان», ingobiaLore ch.3;
-also houses/warehouse faces);
-the Arabic dual stands alone.
-Now «محلان», other counts
-unchanged. Display only; no
-shop/story/frozen-economy
-number changed. Guard v31968
-failed before (3 defect fails
-+ version + list) then green
-8/8 incl. 60 ticks; v31967,
-v31960, v31780, honest-text
-green. Build green boot stamp
+V3.1968 Bachelors pronoun
+agreement: the population
+advice line printed a fixed
+plural pronoun after every
+bachelor count («1 أعزب لهم
+شريك ممكن», «2 أعزبان لهم…»);
+the pronoun never agreed with
+the singular or dual. Now
+forThemAr («له» / «لهما» /
+«لهم»), eleven keeps the
+plural pronoun. Display only;
+no marriage count or
+frozen-economy number
+changed. Guard v31968 failed
+before (4 defect fails +
+version + list) then green
+10/10 incl. 60 ticks; v31967,
+honest-text, advisor-daily
+green (12/12 files).
+One-minute simulation sound
+(75,737 ticks, gold 1306,
+pop 13). Build green boot stamp
 V3.1968; manifest 427 files
-digest ae4e043a, candidate
+digest d8dc4629, candidate
 rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
