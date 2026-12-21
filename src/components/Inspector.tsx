@@ -828,7 +828,9 @@ function SlotCard({
                 {card && (
                   <button
                     type="button"
-                    aria-label="ما هذا؟"
+                    aria-label="ما مقبرة هذه القطعة؟"
+                    aria-expanded={cemeteryHelpOpen}
+                    aria-controls={`slot-cemetery-help-${cube.id}-${slot}`}
                     onClick={() => setCemeteryHelpOpen((v) => !v)}
                     className="w-11 h-11 rounded-full border border-[#8A6414] text-[#8A6414] text-xs font-extrabold leading-none flex items-center justify-center hover:bg-[#8A6414] hover:text-white transition-colors"
                   >
@@ -858,7 +860,7 @@ function SlotCard({
               </div>
             )}
             {cemeteryHelpOpen && card && (
-              <div className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-xs font-bold text-[#4F3F2B] space-y-1">
+              <div id={`slot-cemetery-help-${cube.id}-${slot}`} className="p-2 rounded-lg bg-[#FBF3DF] border border-[#E3C878] text-xs font-bold text-[#4F3F2B] space-y-1">
                 <div className="font-extrabold text-[#8A6414]">{card.titleAr}</div>
                 <div>{card.benefitAr}</div>
                 <div>{card.helpAr}</div>
