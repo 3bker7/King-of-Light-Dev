@@ -22,8 +22,8 @@ import {
 import type { GameState, Province, ProvinceEventKind } from '../game/types';
 import {
   CITIZEN_COUNT_FORMS_AR, HOUSE_COUNT_FORMS_AR, LAND_COUNT_FORMS_AR,
-  countedNounAr, landPlotsCountAr, newcomersCountAr, provincesCountAr,
-  vacantSeatsCountAr,
+  citizensCountAr, countedNounAr, familiesCountAr, landPlotsCountAr,
+  newcomersCountAr, provincesCountAr, vacantSeatsCountAr,
 } from '../game/countNounAr';
 
 interface ProvincePanelProps {
@@ -297,8 +297,8 @@ export function ProvincePanel({
                   <div className="flex items-center gap-1 text-xs font-bold text-[#8E2A1F]">
                     <Tent className="w-3 h-3 shrink-0" />
                     <span>
-                      أسر منتظرة للسكن: {prov.waitingHouseholds}، منها{' '}
-                      {state.camp?.residentIds.length ?? 0} في المخيم
+                      أسر منتظرة للسكن: {familiesCountAr(prov.waitingHouseholds)}، منها{' '}
+                      {citizensCountAr(state.camp?.residentIds.length ?? 0)} في المخيم
                     </span>
                   </div>
                 )}

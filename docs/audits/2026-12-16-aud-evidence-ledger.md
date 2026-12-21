@@ -12548,3 +12548,30 @@ V3.1957; manifest 427 files
 digest 2a2533b8, candidate rules
 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1958 Province waiting
+families counted noun: the
+provinces panel waiting line
+printed both counts bare («أسر
+منتظرة للسكن: 2، منها 2 في
+المخيم»). The line now names
+the waiting families and camp
+citizens through the
+countedNounAr family, dual
+included («2 أسرتان» / «2
+مواطنان»). Display only;
+housing queue, camp capacity
+and no frozen-economy number
+changed. Guard v31958 failed
+before (3 defect fails +
+version + list) then green
+13/13 incl. 60 ticks; v31957,
+honest-text, advisor-daily
+green (12/12 files).
+One-minute simulation sound
+(95,100 ticks, gold 1286, pop
+13). Build green boot stamp
+V3.1958; manifest 427 files
+digest 5619f792, candidate
+rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
