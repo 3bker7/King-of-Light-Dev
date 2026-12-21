@@ -2051,7 +2051,9 @@ export function formatEstateDistributionAr(
 ): string[] {
   const lines: string[] = [];
   for (const s of estate.shares) {
-    const name = nameOf(s.heirId) ?? `#${s.heirId}`;
+    // V3.1938: a missing heir name is declared «غير معروف», never
+    // the raw id («الابن #70:») and never invented.
+    const name = nameOf(s.heirId) ?? 'غير معروف';
     const parts: string[] = [];
     if (s.silver > 0) {
       parts.push(

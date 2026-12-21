@@ -11998,3 +11998,27 @@ manifest 427 files digest
 64fc0e11, candidate rules
 8d6a81fc excluded. No Firebase/public.
 AUD 0/24.
+
+V3.1938 estate heir unknown name:
+the eternal-tab estate
+distribution printed the heir's
+raw id when the name was
+missing («الابن #70:»), while
+sibling faces declare the
+unknown. A missing heir name
+now reads «غير معروف», never
+a raw id and never invented.
+Display only; no estate or
+frozen-economy number changed.
+Guard v31938 fail-before (4 defect
+fails + version/list, behavioral)
+then green 9/9 incl. 60 ticks;
+v31937, v31755, honest-text,
+advisor-daily green (12/12 files).
+One-minute simulation sound
+(94,538 ticks, gold 1286, pop 13).
+Build green boot stamp V3.1938;
+manifest 427 files digest
+07dd61bc, candidate rules
+8d6a81fc excluded. No Firebase/public.
+AUD 0/24.
