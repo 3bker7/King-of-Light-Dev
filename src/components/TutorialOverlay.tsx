@@ -14,7 +14,7 @@ import {
   tutorialReactionAr, clampGlowRing, tutorialBeats,
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
-  tutorialBeatReactionAr,
+  tutorialBeatReactionAr, tutorialUsePressCounts,
 } from '../game/tutorial';
 
 function softChime(muted = false) {
@@ -142,6 +142,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // V3.2066 micro-use: after the door really opened, a real
   // control press / typing inside the place finishes the use
   // beat — close/back/cancel and the tutorial itself never do.
+  // V3.2084: build-used counts only a building-card press.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;
@@ -157,7 +158,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
         'button,input,select,textarea,[role="button"]');
       if (!ctl) return;
       const name = `${ctl.getAttribute('aria-label') ?? ''} ${ctl.textContent ?? ''}`;
-      if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return;
+      const disabled = (ctl as HTMLButtonElement).disabled ||
+        ctl.getAttribute('aria-disabled') === 'true';
+      if (!tutorialUsePressCounts(flag, name, disabled)) return;
       onUse(flag);
     };
     document.addEventListener('click', hit, true);

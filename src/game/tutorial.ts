@@ -156,6 +156,24 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
   return true;
 }
 
+/** V3.2084: which real press finishes a *-used micro-use
+ *  beat. Close/back/cancel/skip and disabled controls never
+ *  count. «ابنِ من هنا» orders choosing a building card and
+ *  placing it, so no press at all finishes build-used: App
+ *  latches it from the real selection state
+ *  (activeBuildTheme, beside theme-chosen) — the «؟» info
+ *  button, another category door, a bridge card, a
+ *  short-materials inspection or any HUD button no longer
+ *  finish the step with no building chosen. Other -used
+ *  steps keep their generic in-place micro-use (V3.2066). */
+export function tutorialUsePressCounts(flag: string,
+  name: string, disabled = false): boolean {
+  if (disabled) return false;
+  if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return false;
+  if (flag === 'build-used') return false;
+  return true;
+}
+
 /** V3.1460: a practice step whose every practice building is
  *  still locked at the player's level (services-faith and
  *  clothing-family at level 1 — clinic/school/mosque and the

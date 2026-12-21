@@ -1138,6 +1138,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       [!!openBuildCategory, `build-opened:${openBuildCategory}`],
       // V3.2065: choosing a building card is its own beat.
       [!!activeBuildTheme, `theme-chosen:${activeBuildTheme}`],
+      // V3.2084: «ابنِ من هنا» finishes only on a real
+      // building selection (placement mode), never on any
+      // button press after the menu opened.
+      [!!activeBuildTheme, 'build-used'],
       [infoTheme !== null, 'building-info-opened'],
       [advisorOverlayOpen, 'advisor-opened'],
       [objectivesOpen, 'objectives-opened'],

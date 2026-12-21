@@ -1224,6 +1224,7 @@ export const CURATED = [
   'tests/v32081-tutorial-build-card-glow-test.ts',
   'tests/v32082-tutorial-choose-category-test.ts',
   'tests/v32083-tutorial-mines-locked-hint-test.ts',
+  'tests/v32084-tutorial-build-used-card-only-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
