@@ -18,6 +18,7 @@ import {
 import type { GameState, PrayerKey, SlotIndex } from './types';
 import {
   citizensCountAr,
+  countedVerbAr,
   minutesCountAr,
   mosquesCountAr,
   pointsObjectCountAr,
@@ -152,7 +153,7 @@ export function mosquePrayerSatisfactionExistenceView(
       : null;
 
   const linesAr: string[] = [
-    `مساجد المملكة: ${mosquesCountAr(mosqueCubes)}.`,
+    `${countedVerbAr(mosqueCubes, 'مسجد المملكة', 'مسجدا المملكة', 'مساجد المملكة')}: ${mosquesCountAr(mosqueCubes)}.`,
     `قائم ${mosquesCountAr(standingMosques)} · واقف صيانة ${mosquesCountAr(degradedMosques)}.`,
     degraded ? 'المسجد ده واقف صيانة.' : 'المسجد ده قائم.',
     ...(degraded

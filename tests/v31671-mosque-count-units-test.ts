@@ -52,7 +52,7 @@ const view = mosquePrayerSatisfactionExistenceView(active, mosque.id, 0);
 const text = view.linesAr.join('\n');
 
 ok('kingdom mosques name mosques',
-  text.includes('مساجد المملكة: 1 مسجد.'), text);
+  text.includes('مسجد المملكة: 1 مسجد.'), text);
 ok('standing/maintenance name mosques',
   text.includes('قائم 1 مسجد · واقف صيانة 0 مسجد.'), text);
 ok('per-mosque capacity names worshippers',

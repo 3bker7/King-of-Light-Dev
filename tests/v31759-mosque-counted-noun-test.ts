@@ -33,7 +33,7 @@ const textOf = (s: GameState) =>
 
 // One founding mosque: singular, zero degraded singular.
 const one = textOf(fresh);
-ok('one mosque singular', one.includes('مساجد المملكة: 1 مسجد.'), one);
+ok('one mosque singular', one.includes('مسجد المملكة: 1 مسجد.'), one);
 ok('standing/degraded singular',
   one.includes('قائم 1 مسجد · واقف صيانة 0 مسجد.'), one);
 ok('full marginal points many-form',
@@ -47,7 +47,7 @@ const two: GameState = {
   ),
 };
 const twoText = textOf(two);
-ok('two mosques dual', twoText.includes('مساجد المملكة: 2 مسجدان.'), twoText);
+ok('two mosques dual', twoText.includes('مسجدا المملكة: 2 مسجدان.'), twoText);
 ok('two standing dual',
   twoText.includes('قائم 2 مسجدان · واقف صيانة 0 مسجد.'), twoText);
 

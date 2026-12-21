@@ -1,6 +1,6 @@
 {
- "version": "V3.2035",
- "digest": "3904bb3ac21df6f3de628782c52b72297e004d14494eaeba7d2782515191516d",
+ "version": "V3.2037",
+ "digest": "adac921f3c96095340b0147110dbe5ed66ea10c25eb5bbade3829942ffca73e6",
  "files": [
   {
    "path": "index.html",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/materialChains.ts",
-   "sha256": "b25dc8c094cf42d9a3feb39d8112a9757623e0b774ddd5e10df3f4b2d0e5da8b"
+   "sha256": "b0dc0e910a07e86fcabaa82c242e6e70a663686a790a8d8f631bf27cd73743db"
   },
   {
    "path": "src/game/materialRequests.ts",
@@ -1160,7 +1160,7 @@
   },
   {
    "path": "src/game/mosqueView.ts",
-   "sha256": "f7fdbd1fa643599713280b6d496dd6824feeba3de3b2854a786b893f702826d1"
+   "sha256": "bf346c2df8fd4955100d4e4d0664d15a516df4bc6b7fa826ec6281570a6531e2"
   },
   {
    "path": "src/game/moveLog/classifier.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cb4a886a21097e327e205c2061da04cb737d00a26cbb14d4a45cbb358457c917"
+   "sha256": "2adac627f04f736e3ed226f8d1f967b06034b108a8031189f7cc8b9480c4c3a5"
   },
   {
    "path": "src/game/visas.ts",
