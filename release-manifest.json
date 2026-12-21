@@ -1,6 +1,6 @@
 {
- "version": "V3.1990",
- "digest": "a0f6c7c814125a428a27a553286c4abea5610e8876e3d965236ac194e9aced02",
+ "version": "V3.1991",
+ "digest": "eaf7f56effc150b3eed24e653dcd6cfb0bda7d223781eb5f573c2fbb30277926",
  "files": [
   {
    "path": "index.html",
@@ -1020,7 +1020,7 @@
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "149591058c3c4ccd418780eb37958a2c02815d38a2427f115a11a428c8af0824"
+   "sha256": "5f07d03054090b472eb587a80c6e9012a65726367db8364ca9a750ac0ace0851"
   },
   {
    "path": "src/game/kingsCoin.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1829d3e51dff8c625195c5683c1d7efe3096c403f51b3c969b4fbad2b141931f"
+   "sha256": "cc45a96fe1ceb5dd97dadc8048a523efea14c6eaafea73ef1bae07ed59327e25"
   },
   {
    "path": "src/game/visas.ts",

@@ -1131,6 +1131,7 @@ export const CURATED = [
   'tests/v31988-marriage-partner-pronoun-test.ts',
   'tests/v31989-housing-from-them-pronoun-test.ts',
   'tests/v31990-labor-from-them-pronoun-test.ts',
+  'tests/v31991-visit-from-them-pronoun-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -13609,3 +13609,44 @@ files digest a0f6c7c8,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1991 visit-banner
+pronoun: the line
+printed a fixed plural
+pronoun after every
+published population
+(«والظاهر منهم في
+الزيارة 1 مواطن» and
+«… منهم … 2 مواطنان»).
+Now fromThemAr agrees
+with the published
+population («منه» at
+one, «منهما» at two;
+plural kept at zero
+and plural counts).
+Display only; no visit
+rule or frozen-economy
+number changed. Guard
+v31991 failed before
+(4 defect fails
+behaviorally via
+visitKingdomPublished-
+SimulationView, plus
+version/list) then
+green incl. 60 ticks;
+v31990, v31669, v31723,
+honest-text,
+advisor-daily green
+(14/16 files; v3325 and
+v3802 stale-pin fails
+identical on V3.1990
+base). One-minute
+simulation sound
+(93,099 ticks, gold
+1573, pop 16). Build
+green boot stamp
+V3.1991; manifest 427
+files digest eaf7f56e,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

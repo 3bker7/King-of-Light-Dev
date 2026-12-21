@@ -14,7 +14,7 @@
  */
 import { STRINGS } from './strings';
 import {
-  buildingsCountAr, citizensCountAr, countedNounAr,
+  buildingsCountAr, citizensCountAr, countedNounAr, fromThemAr,
 } from './countNounAr';
 import {
   DEFAULT_VISUAL_SELECTION,
@@ -983,7 +983,7 @@ export function visitKingdomPublishedSimulationView(
   linesAr.push(
     `المملكة: ${name || 'غير معروف الاسم'}`,
     `سكانها المنشور عددهم ${citizensCountAr(truth.population)}`,
-    `والظاهر منهم في الزيارة ${citizensCountAr(truth.displayedPeople)}`,
+    `والظاهر ${truth.population === 0 ? 'منهم' : fromThemAr(truth.population)} في الزيارة ${citizensCountAr(truth.displayedPeople)}`,
   );
   if (truth.publishedBuildingTotal !== null) {
     linesAr.push(
