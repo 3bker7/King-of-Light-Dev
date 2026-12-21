@@ -716,15 +716,16 @@ export function AdvisorOverlay({
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex min-h-11 items-center gap-1 px-2.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-[#14524A] text-white shadow-sm'
-                    : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
+                    ? 'bg-[#14524A] text-white shadow-sm border border-[#14524A]'
+                    : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8] border border-[#DFC996]'
                 }`}
               >
                 <Icon className="min-h-11 w-3.5 h-3.5 shrink-0" />
-                <span>{tab.label}</span>
+                <span>{isActive ? '✓ ' : ''}{tab.label}</span>
                 {tab.badge !== undefined && (
                   <span
                     className={`px-1.5 py-0.2 rounded-md text-xs font-black tabular-nums-latin ${
