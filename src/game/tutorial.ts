@@ -86,7 +86,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'visit-kingdoms', chapter: 3, titleAr: 'زيارة الممالك',
     textAr: 'زور مملكة غيرك وشوف ناسها ومبانيها حقيقي.', targetAr: 'زيارة مملكة', rewardGold: 4, trigger: 'visit', practiceFlag: 'visit-used', useLabelAr: 'حرّك الكاميرا داخل الزيارة', practiceHintAr: 'زور مملكة وحرّك الكاميرا فيها.' },
   { id: 'settings-restart', chapter: 3, titleAr: 'الإعدادات والتعليم',
-    textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4, practiceFlag: 'settings-used', useLabelAr: 'بدّل أي إعداد يناسبك', practiceHintAr: 'افتح الإعدادات وبدّل إعدادًا.' },
+    textAr: 'من الإعدادات تعيد البرنامج التعليمي أي وقت.', targetAr: 'إعدادات', rewardGold: 4, practiceFlag: 'settings-used', useLabelAr: 'بدّل أي إعداد يناسبك', useTargetAr: 'تبديل المؤثرات الصوتية', practiceHintAr: 'افتح الإعدادات وبدّل إعدادًا.' },
   // V3.1417 just-in-time: each place teaches itself on first open.
   { id: 'bank-wages', chapter: 3, titleAr: 'بنك الشعب',
     textAr: 'رواتب الناس وضرائبهم ومتأخراتهم تظهر هنا.', targetAr: 'قصر الشعب وبنك الشعب', rewardGold: 4, trigger: 'bank', practiceFlag: 'bank-used', useLabelAr: 'افتح تبويبًا داخل البنك', practiceHintAr: 'افتح البنك وادخل تبويبًا.' },
@@ -176,14 +176,20 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
  *  non-empty input in «حقل البحث» does
  *  (tutorialSearchWordCounts, wired input-event-only in
  *  the overlay, never from searchQuery state, which
- *  return-to-place fills programmatically). Other -used
+ *  return-to-place fills programmatically). V3.2087:
+ *  «الإعدادات والتعليم» orders «بدّل أي إعداد يناسبك», so
+ *  no press finishes settings-used either — نسخ الرابط or
+ *  دليل المملكة no longer finish it; only a real changed
+ *  setting value while Settings is open does
+ *  (tutorialSettingsChanged, latched in App). Other -used
  *  steps keep their generic in-place micro-use (V3.2066). */
 export function tutorialUsePressCounts(flag: string,
   name: string, disabled = false): boolean {
   if (disabled) return false;
   if (/إغلاق|ارجع|إلغاء|تخطي/.test(name)) return false;
   if (flag === 'build-used' || flag === 'visit-used' ||
-      flag === 'search-used') return false;
+      flag === 'search-used' || flag === 'settings-used')
+    return false;
   return true;
 }
 
@@ -193,6 +199,22 @@ export function tutorialUsePressCounts(flag: string,
 export function tutorialSearchWordCounts(label: string,
   value: string): boolean {
   return label === 'حقل البحث' && value.trim().length > 0;
+}
+
+/** V3.2087: settings-used finishes only when a real
+ *  setting value changed — sound mute, graphics quality
+ *  mode, or perf overlay. Same values (pressing the
+ *  already-current quality) and no baseline never do. */
+export interface TutorialSettingsSnapshot {
+  muted: boolean; qualityMode: string; perfOverlay: boolean;
+}
+export function tutorialSettingsChanged(
+  before: TutorialSettingsSnapshot | null,
+  after: TutorialSettingsSnapshot | null): boolean {
+  if (!before || !after) return false;
+  return before.muted !== after.muted ||
+    before.qualityMode !== after.qualityMode ||
+    before.perfOverlay !== after.perfOverlay;
 }
 
 /** V3.1460: a practice step whose every practice building is

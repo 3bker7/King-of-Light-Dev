@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -849,6 +849,27 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       qualityGovernorRef.current?.getTier() ?? qualityTier, mode, 'mode-change'
     );
   };
+  // V3.2087: «بدّل أي إعداد يناسبك» finishes only when a
+  // real setting value changes while Settings is open —
+  // baseline captured on open, any button/input alone
+  // (نسخ الرابط، دليل المملكة) never latches settings-used.
+  const settingsBaselineRef =
+    useRef<TutorialSettingsSnapshot | null>(null);
+  useEffect(() => {
+    if (!settingsModalOpen) {
+      settingsBaselineRef.current = null;
+      return;
+    }
+    const now: TutorialSettingsSnapshot = {
+      muted: state.muted, qualityMode, perfOverlay };
+    if (!settingsBaselineRef.current) {
+      settingsBaselineRef.current = now;
+      return;
+    }
+    if (tutorialSettingsChanged(settingsBaselineRef.current, now))
+      setOpenedFlags((prev) => prev.includes('settings-used')
+        ? prev : [...prev, 'settings-used']);
+  }, [settingsModalOpen, state.muted, qualityMode, perfOverlay]);
   const [showLevel2Modal, setShowLevel2Modal] = useState(false);
   const [showLevel3Modal, setShowLevel3Modal] = useState(false);
   const [openOfficeTab, setOpenOfficeTab] = useState<PalaceOfficeTab | null>(

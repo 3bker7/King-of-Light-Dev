@@ -687,6 +687,7 @@ export function SettingsModal({
           </div>
           <button
             type="button"
+            aria-label="تبديل المؤثرات الصوتية"
             onClick={onToggleMute}
             className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${
               muted

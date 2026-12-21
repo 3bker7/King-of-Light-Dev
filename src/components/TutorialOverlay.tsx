@@ -151,6 +151,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // input event in «حقل البحث» inside the search panel
   // does; focusing the empty field or any button never do,
   // and programmatic query fills fire no input event.
+  // V3.2087: no press finishes settings-used either — only
+  // a real changed setting value in App does.
   useEffect(() => {
     if (!active || !step?.practiceFlag?.endsWith('-used') || !onUse)
       return;
