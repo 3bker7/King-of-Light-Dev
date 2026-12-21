@@ -256,27 +256,47 @@ export function tutorialNextStep(args: {
  *  quarter-visible chip used to beat a fully shown twin later
  *  in DOM order, lighting the clipped edge instead of the
  *  whole button. Visible area fraction ranks, ties keep the
- *  first, missing geometry counts as fully shown. */
-export function pickGlowTarget<T extends {
+ *  first, missing geometry counts as fully shown.
+ *  V3.2076: visible means inside the scroll clip too — a build
+ *  card scrolled outside its sheet keeps a rect on screen, so
+ *  viewport-only measuring lit empty space over the map and
+ *  no hint fired. Candidates carry their overflow ancestors'
+ *  clip rect; shown/rank/hint/ring measure viewport ∩ clip. */
+export interface GlowCandidate {
   label: string; w: number; h: number; insideTutorial: boolean;
   x?: number; y?: number; vw?: number; vh?: number;
-}>(candidates: T[], targetAr: string): T | null {
+  clip?: TutorialRect | null;
+}
+/** Effective visible bounds: viewport ∩ scroll clip. */
+export function glowBounds(c: GlowCandidate) {
+  return {
+    loX: Math.max(0, c.clip ? c.clip.x : 0),
+    hiX: Math.min(c.vw ?? Infinity,
+      c.clip ? c.clip.x + c.clip.w : Infinity),
+    loY: Math.max(0, c.clip ? c.clip.y : 0),
+    hiY: Math.min(c.vh ?? Infinity,
+      c.clip ? c.clip.y + c.clip.h : Infinity),
+  };
+}
+export function pickGlowTarget<T extends GlowCandidate>(
+  candidates: T[], targetAr: string): T | null {
   const shown = (pos: number | undefined, size: number,
-    view: number | undefined) => pos === undefined ||
-    view === undefined ? size
-    : Math.min(pos + size, view) - Math.max(pos, 0);
-  const passes = (pos: number | undefined, size: number,
-    view: number | undefined) =>
-    shown(pos, size, view) >= Math.min(size, Math.max(12, size / 4));
+    lo: number, hi: number) => pos === undefined ? size
+    : Math.min(pos + size, hi) - Math.max(pos, lo);
+  const passes = (amount: number, size: number) =>
+    amount >= Math.min(size, Math.max(12, size / 4));
   let best: T | null = null;
   let bestFraction = -1;
   let bestWeakest = -1;
   for (const c of candidates) {
     if (!c.label.includes(targetAr) || c.w <= 0 || c.h <= 0 ||
-      c.insideTutorial || !passes(c.x, c.w, c.vw) ||
-      !passes(c.y, c.h, c.vh)) continue;
-    const fx = shown(c.x, c.w, c.vw) / c.w;
-    const fy = shown(c.y, c.h, c.vh) / c.h;
+      c.insideTutorial) continue;
+    const b = glowBounds(c);
+    const sx = shown(c.x, c.w, b.loX, b.hiX);
+    const sy = shown(c.y, c.h, b.loY, b.hiY);
+    if (!passes(sx, c.w) || !passes(sy, c.h)) continue;
+    const fx = sx / c.w;
+    const fy = sy / c.h;
     const fraction = fx * fy;
     // Equal area: the balanced twin (weaker axis stronger)
     // beats a thin strip; full ties keep DOM order.
@@ -295,10 +315,8 @@ export function pickGlowTarget<T extends {
  *  When the explained place is off screen, name its direction
  *  and the exact swipe; when it is not shown at all (closed
  *  menu), declare that honestly instead of pointing at air. */
-export function tutorialOffscreenHint<T extends {
-  label: string; w: number; h: number; insideTutorial: boolean;
-  x?: number; y?: number; vw?: number; vh?: number;
-}>(candidates: T[], targetAr: string):
+export function tutorialOffscreenHint<T extends GlowCandidate>(
+  candidates: T[], targetAr: string):
   { dir: 'above' | 'below' | 'left' | 'right' | 'hidden';
     textAr: string } | null {
   if (!targetAr) return null;
@@ -310,22 +328,31 @@ export function tutorialOffscreenHint<T extends {
   if (!real.length)
     return { dir: 'hidden',
       textAr: 'المكان لسه مش ظاهر، افتح قائمته الأول.' };
-  const dist = (c: T) => Math.max(0, -(c.x! + c.w), c.x! - c.vw!) +
-    Math.max(0, -(c.y! + c.h), c.y! - c.vh!);
+  // V3.2076: distance/overflow against viewport ∩ clip, so a
+  // card scrolled out of its sheet names the sheet swipe that
+  // reveals it instead of staying silent over empty space.
+  const dist = (c: T) => { const b = glowBounds(c);
+    return Math.max(0, b.loX - (c.x! + c.w), c.x! - b.hiX) +
+      Math.max(0, b.loY - (c.y! + c.h), c.y! - b.hiY); };
   const c = real.reduce((a, b) => dist(b) < dist(a) ? b : a);
+  const b = glowBounds(c);
   // V3.2073: direction from the clipped edge, not the centre —
   // a right-edge sliver near the top was named «فوق», and that
   // swipe never reveals it. Largest overflow names the side.
+  // The swipe surface is the list when the clip bound (inside
+  // the screen) is what hides it, the screen otherwise.
+  const surfY = b.loY > 0 || b.hiY < c.vh! ? 'القائمة' : 'الشاشة';
+  const surfX = b.loX > 0 || b.hiX < c.vw! ? 'القائمة' : 'الشاشة';
   const over = [
-    { dir: 'below' as const, by: c.y! + c.h - c.vh!,
-      textAr: 'المكان تحت: اسحب الشاشة لفوق.' },
-    { dir: 'above' as const, by: -c.y!,
-      textAr: 'المكان فوق: اسحب الشاشة لتحت.' },
-    { dir: 'right' as const, by: c.x! + c.w - c.vw!,
-      textAr: 'المكان يمين: اسحب الشاشة لشمال.' },
-    { dir: 'left' as const, by: -c.x!,
-      textAr: 'المكان شمال: اسحب الشاشة ليمين.' },
-  ].reduce((a, b) => b.by > a.by ? b : a);
+    { dir: 'below' as const, by: c.y! + c.h - b.hiY,
+      textAr: `المكان تحت: اسحب ${surfY} لفوق.` },
+    { dir: 'above' as const, by: b.loY - c.y!,
+      textAr: `المكان فوق: اسحب ${surfY} لتحت.` },
+    { dir: 'right' as const, by: c.x! + c.w - b.hiX,
+      textAr: `المكان يمين: اسحب ${surfX} لشمال.` },
+    { dir: 'left' as const, by: b.loX - c.x!,
+      textAr: `المكان شمال: اسحب ${surfX} ليمين.` },
+  ].reduce((a, b2) => b2.by > a.by ? b2 : a);
   return { dir: over.dir, textAr: over.textAr };
 }
 
@@ -468,24 +495,29 @@ export function tutorialCardPlacement(args: {
 /** Glow ring never leaves the screen corners. V3.2074: a
  *  partial target's ring is clipped to the viewport (2px
  *  inset), never translated full-size into empty space beside
- *  the visible part the player must press. */
+ *  the visible part the player must press. V3.2076: clipped
+ *  to the scroll sheet too — a half-in-sheet card's ring must
+ *  not paint over the map below the sheet. */
 export function clampGlowRing(r: TutorialRect, vw: number,
-  vh: number): TutorialRect {
+  vh: number, clip?: TutorialRect | null): TutorialRect {
   // Per axis: overflow of at most 8px (the overlay's 6px pad
   // plus the 2px inset) means the target itself is fully
   // shown, so the full ring just shifts to the inset as
   // before; deeper overflow means the target is cut, so the
   // ring clips to its visible part instead of shifting.
-  const axis = (pos: number, size: number, view: number) => {
-    const lo = 2, hi = view - 2;
+  const axis = (pos: number, size: number, lo: number,
+    hi: number) => {
     const over = Math.max(lo - pos, pos + size - hi, 0);
-    if (size <= view - 4 && over <= 8)
+    if (size <= hi - lo && over <= 8)
       return { pos: Math.min(Math.max(lo, pos), hi - size), size };
     const start = Math.min(Math.max(lo, pos), hi);
     return { pos: start,
       size: Math.max(0, Math.min(hi, pos + size) - start) };
   };
-  const ax = axis(r.x, r.w, vw), ay = axis(r.y, r.h, vh);
+  const ax = axis(r.x, r.w, Math.max(2, clip?.x ?? 2),
+    Math.min(vw - 2, clip ? clip.x + clip.w : vw - 2));
+  const ay = axis(r.y, r.h, Math.max(2, clip?.y ?? 2),
+    Math.min(vh - 2, clip ? clip.y + clip.h : vh - 2));
   return { x: ax.pos, y: ay.pos, w: ax.size, h: ay.size };
 }
 

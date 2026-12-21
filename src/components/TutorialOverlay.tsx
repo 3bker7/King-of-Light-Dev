@@ -194,22 +194,67 @@ export function TutorialOverlay({ active, onClaim, onClose,
   useEffect(() => {
     if (!active || !step) { setRing(null); return; }
     const locate = () => {
+      // V3.2076: a card scrolled outside its sheet keeps an
+      // on-screen rect — measure the overflow ancestors' clip
+      // (matching candidates only, so the 400ms scan stays
+      // light) and let selection/hint/ring respect it.
+      const clipOf = (el: HTMLElement) => {
+        let clip: { x: number; y: number; w: number; h: number } | null = null;
+        // A fixed place escapes overflow ancestors unless one
+        // is its containing block (transform/filter/…); blind
+        // clipping would drop legitimate fixed targets.
+        let node: HTMLElement = el;
+        let escaped = false;
+        for (let a = el.parentElement; a; a = a.parentElement) {
+          if (getComputedStyle(node).position === 'fixed')
+            escaped = true;
+          const cs = getComputedStyle(a);
+          const containing = cs.transform !== 'none' ||
+            cs.filter !== 'none' || cs.backdropFilter !== 'none' ||
+            cs.perspective !== 'none' ||
+            /transform|filter|perspective/.test(cs.willChange) ||
+            /paint|layout|strict|content/.test(cs.contain);
+          node = a;
+          if (escaped && !containing) continue;
+          if (containing) escaped = false;
+          if (cs.overflowX === 'visible' &&
+            cs.overflowY === 'visible') continue;
+          const ar = a.getBoundingClientRect();
+          const box = {
+            x: cs.overflowX === 'visible' ? -1000000
+              : ar.left + a.clientLeft,
+            y: cs.overflowY === 'visible' ? -1000000
+              : ar.top + a.clientTop,
+            w: cs.overflowX === 'visible' ? 2000000 : a.clientWidth,
+            h: cs.overflowY === 'visible' ? 2000000 : a.clientHeight };
+          if (!clip) { clip = box; continue; }
+          const x = Math.max(clip.x, box.x);
+          const y = Math.max(clip.y, box.y);
+          clip = { x, y,
+            w: Math.max(0, Math.min(clip.x + clip.w, box.x + box.w) - x),
+            h: Math.max(0, Math.min(clip.y + clip.h, box.y + box.h) - y) };
+        }
+        return clip;
+      };
       const candidates = [...document.querySelectorAll('[aria-label]')]
         .map((n) => {
           const r = (n as HTMLElement).getBoundingClientRect();
-          return { el: n as HTMLElement, rect: r,
-            label: n.getAttribute('aria-label') ?? '',
+          const label = n.getAttribute('aria-label') ?? '';
+          return { el: n as HTMLElement, rect: r, label,
             // V3.1446: real position + viewport, so the ring
             // never lights a place scrolled off screen.
             x: r.left, y: r.top, w: r.width, h: r.height,
             vw: window.innerWidth, vh: window.innerHeight,
+            clip: beatTargetAr && label.includes(beatTargetAr)
+              ? clipOf(n as HTMLElement) : null,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
       const hit = beatTargetAr
         ? pickGlowTarget(candidates, beatTargetAr) : null;
       const ringRect = hit ? clampGlowRing({ x: hit.rect.left - 6,
         y: hit.rect.top - 6, w: hit.rect.width + 12,
-        h: hit.rect.height + 12 }, window.innerWidth, window.innerHeight) : null;
+        h: hit.rect.height + 12 }, window.innerWidth,
+        window.innerHeight, hit.clip) : null;
       setRing(ringRect);
       setOffHint(ringRect ? null
         : tutorialOffscreenHint(candidates, beatTargetAr));
