@@ -1288,9 +1288,9 @@ export function CitizenCard({
                     ))}
                     <div className="text-[#6F5C43]">
                       {record.affinityDelta > 0
-                        ? `تقاربت العلاقة بعد هذا الحديث (+${record.affinityDelta})`
+                        ? `تقاربت العلاقة بعد هذا الحديث (+${pointsCountAr(record.affinityDelta)})`
                         : record.affinityDelta < 0
-                          ? `تباعدت العلاقة بعد هذا الحديث (${record.affinityDelta})`
+                          ? `تباعدت العلاقة بعد هذا الحديث (-${pointsCountAr(Math.abs(record.affinityDelta))})`
                           : 'لم تتغير العلاقة بعد هذا الحديث'}
                     </div>
                   </div>

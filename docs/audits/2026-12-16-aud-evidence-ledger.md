@@ -10060,3 +10060,15 @@ simulation sound (94,065 ticks, gold 1329, pop 17). Build
 green boot stamp V3.1812; manifest 427 files digest
 a387668f, candidate rules 8d6a81fc excluded. No
 Firebase/public. AUD 0/24.
+V3.1813 affinity points counted noun: conversation affinity
+change on the citizen card printed a bare signed number
+(«تقاربت العلاقة بعد هذا الحديث (+2)», «تباعدت العلاقة بعد هذا
+الحديث (-3)») with no unit, while the mood face on the same
+card names its points. Now via existing pointsCountAr
+(«+2 نقطتان», «-3 نقاط»). Guard v31813 fail-before (4 defect
+fails + version/list) then green incl. 60 ticks; v31812,
+honest-text, advisor-daily green (12/12 files). One-minute
+simulation sound (92,539 ticks, gold 1329, pop 17). Build
+green boot stamp V3.1813; manifest 427 files digest
+dfec5f3b, candidate rules 8d6a81fc excluded. No
+Firebase/public. AUD 0/24.
