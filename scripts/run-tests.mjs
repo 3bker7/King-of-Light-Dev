@@ -1058,6 +1058,7 @@ export const CURATED = [
   'tests/v31915-defection-stage-family-counts-test.ts',
   'tests/v31916-material-request-quantity-units-test.ts',
   'tests/v31917-alert-staffed-worker-count-test.ts',
+  'tests/v31918-market-form-bare-quantity-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

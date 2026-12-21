@@ -11471,3 +11471,27 @@ gold 648, pop 18). Build green boot stamp
 V3.1917; manifest 427 files digest
 1c9a1c38, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+
+V3.1918 market form bare quantities:
+player-market refusals printed bare
+numbers («الكمية يجب أن تكون بين 20 و50»,
+«انشر 240 النهاردة», «كتبت 300»,
+«20 عرضاً نشطاً») while sibling lines
+name the counted noun. Now via
+unitsCountAr/unitsObjectCountAr/offersCountAr
+in validateListingForm, parseListingQtyInput
+and the max-listings error twin. Display
+only; no market cap or frozen-economy
+number changed. Guard v31918 fail-before
+(19 defect fails + version/list) then green
+incl. 60 ticks, behavioural via
+validateListingForm/parseListingQtyInput;
+v31917, v31753, v31468, v31581,
+honest-text, advisor-daily green (14/14
+files); market-silver/playtest-logic fails
+identical on V3.1917 base. One-minute
+simulation sound (95,664 ticks, gold 1329,
+pop 17). Build green boot stamp V3.1918;
+manifest 427 files digest fdff4b6a,
+candidate rules 8d6a81fc excluded.
+No Firebase/public. AUD 0/24.

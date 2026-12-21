@@ -48,7 +48,9 @@ import {
 } from './marketDepositCap';
 import { getWorldEpochDay } from './worldBourse';
 import { formatSilverAr } from '../game/silver';
-import { unitsCountAr, unitsObjectCountAr } from '../game/countNounAr';
+import {
+  offersCountAr, unitsCountAr, unitsObjectCountAr,
+} from '../game/countNounAr';
 import type { QueryConstraint, QueryDocumentSnapshot } from 'firebase/firestore';
 import {
   makeEmbassyAgreementId,
@@ -291,7 +293,7 @@ export function parseListingQtyInput(
     qty,
     overMax,
     messageAr: overMax
-      ? `الحد الأقصى ${unitsCountAr(maxQty)} — كتبت ${qty} .\nانشر ${maxQty} النهاردة والباقي على أيام،\nأو قلّل الكمية.`
+      ? `الحد الأقصى ${unitsCountAr(maxQty)} — كتبت ${unitsObjectCountAr(qty)}.\nانشر ${unitsObjectCountAr(maxQty)} النهاردة والباقي على أيام،\nأو قلّل الكمية.`
       : null,
   };
 }
@@ -335,7 +337,7 @@ export function validateListingForm(input: ListingFormInput): string[] {
   if (input.busy) reasons.push('جارٍ تنفيذ عملية سابقة — انتظر لحظة.');
   if (input.activeListings >= MAX_LISTINGS_PER_KINGDOM) {
     reasons.push(
-      `بلغت الحد الأقصى ${MAX_LISTINGS_PER_KINGDOM} عرضاً نشطاً — ألغِ عرضاً أولًا.`
+      `بلغت الحد الأقصى ${offersCountAr(MAX_LISTINGS_PER_KINGDOM)} نشطًا — ألغِ عرضًا أولًا.`
     );
   }
   const stock = Number.isFinite(input.stock)
@@ -351,10 +353,14 @@ export function validateListingForm(input: ListingFormInput): string[] {
     );
   } else if (input.qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
     reasons.push(
-      `الكمية فوق حد إيداع البضاعة اليومي ${unitsCountAr(MARKET_DEPOSIT_STOCK_PER_DAY)} —\nانشر ${MARKET_DEPOSIT_STOCK_PER_DAY} النهاردة والباقي على أيام.`
+      `الكمية فوق حد إيداع البضاعة اليومي ${unitsCountAr(MARKET_DEPOSIT_STOCK_PER_DAY)} —\nانشر ${unitsObjectCountAr(MARKET_DEPOSIT_STOCK_PER_DAY)} النهاردة والباقي على أيام.`
     );
   } else if (input.qty > stock) {
-    reasons.push(`الكمية يجب أن تكون بين ${MARKET_DEPOSIT_MIN_GROSS} و${Math.min(stock, MARKET_DEPOSIT_STOCK_PER_DAY)} (مخزونك\nالحالي ${stock} وحد الإيداع اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} ).`);
+    reasons.push(
+      `الكمية بين ${unitsCountAr(MARKET_DEPOSIT_MIN_GROSS)} و${unitsObjectCountAr(Math.min(stock, MARKET_DEPOSIT_STOCK_PER_DAY))}.\n` +
+      `مخزونك الحالي ${unitsCountAr(stock)}.\n` +
+      `حد الإيداع اليومي ${unitsCountAr(MARKET_DEPOSIT_STOCK_PER_DAY)}.`
+    );
   }
   const bounds = getListingPriceBoundsSilver(input.resource);
   if (
@@ -1236,7 +1242,7 @@ export async function listResource(
   } catch (err) {
     const code = err instanceof Error ? err.message : '';
     if (code === 'MAX_LISTINGS_REACHED') {
-      return { ok: false, errorAr: `الحد الأقصى ${MAX_LISTINGS_PER_KINGDOM} عرضاً نشطاً لكل مملكة` };
+      return { ok: false, errorAr: `الحد الأقصى ${offersCountAr(MAX_LISTINGS_PER_KINGDOM)} نشطًا لكل مملكة` };
     }
     if (code === 'INSUFFICIENT_STOCK') {
       return { ok: false, errorAr: 'المخزون المضمون في السوق لا يكفي لهذا العرض' };
