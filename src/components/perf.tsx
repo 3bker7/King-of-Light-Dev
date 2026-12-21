@@ -426,6 +426,7 @@ export function FpsChip({
         onClick={onMenuToggle}
         aria-haspopup="listbox"
         aria-expanded={menuOpen}
+        aria-controls="quality-listbox"
         aria-label={developerMode && typeof fps === 'number'
           ? `معدل الإطارات: ${fps} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`
           : `سلاسة اللعب: ${fpsBandLabel(fps)} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`}
@@ -445,6 +446,7 @@ export function FpsChip({
       {menuOpen && (
         <div
           role="listbox"
+          id="quality-listbox"
           aria-label="جودة الرسوم"
           style={{ left: menuLeft ?? 0 }}
           className="absolute top-full mt-1.5 z-40 w-[min(224px,calc(100vw-1rem))] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"

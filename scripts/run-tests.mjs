@@ -1326,6 +1326,7 @@ export const CURATED = [
   'tests/v32183-bank-loan-amount-label-test.ts',
   'tests/v32184-menu-pill-controls-test.ts',
   'tests/v32185-time-speed-controls-test.ts',
+  'tests/v32186-quality-listbox-controls-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
