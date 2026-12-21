@@ -23,6 +23,7 @@ import {
   pointsObjectCountAr,
   worshippersCountAr,
   sinceMinutesCountAr,
+  theyHaveAr,
 } from './countNounAr';
 
 // ── V3.335 mosque prayer/satisfaction/existence honesty ───────────
@@ -207,7 +208,7 @@ export function mosquePrayerSatisfactionExistenceView(
     `إنتاج الشغل لحد +${Math.round(PRAYER_EFFICIENCY_BONUS * 100)}٪.`,
     'بنسبة العمال أصحاب النشاط.',
     'مش زيادة ثابتة لكل المملكة.',
-    `عندهم النشاط دلوقتي ${citizensCountAr(buffedCitizens)}.`,
+    `${theyHaveAr(buffedCitizens)} النشاط دلوقتي ${citizensCountAr(buffedCitizens)}.`,
     'الحضور ما بيزودش رضا مباشرة.',
     ...(last
       ? [

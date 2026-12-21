@@ -795,6 +795,16 @@ export const fromThemAr = (n: number): string =>
 export const fromThemFeminineAr = (n: number): string =>
   countedNounAr(n, { one: 'منها', two: 'منهما', few: 'منها', many: 'منها' });
 
+/** «عندهم» pronoun agreeing with its count (V3.1993):
+ *  «1 مواطن عنده», «2 مواطنان عندهما», «3 مواطنين عندهم»,
+ *  eleven plural, and zero keeps the plural («0 عندهم»). */
+export const theyHaveAr = (n: number): string =>
+  Math.abs(Math.floor(n)) === 0
+    ? 'عندهم'
+    : countedNounAr(n, {
+        one: 'عنده', two: 'عندهما', few: 'عندهم', many: 'عندهم',
+      });
+
 /** CV pronoun agreeing with its count (V3.1979): «1 عاطل سيرته»,
  *  «2 عاطلان سيرتهما», «3 عاطلين سيرهم», eleven plural too. */
 export const theirCvAr = (n: number): string =>

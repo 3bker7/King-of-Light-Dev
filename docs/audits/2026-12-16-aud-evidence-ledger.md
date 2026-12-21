@@ -13692,3 +13692,42 @@ files digest 156de743,
 candidate rules 8d6a81fc
 excluded. No
 Firebase/public. AUD 0/24.
+
+V3.1993 mosque buffed
+pronoun: the line
+printed a fixed plural
+pronoun for every
+count («عندهم النشاط
+دلوقتي 1 مواطن» and
+«عندهم النشاط دلوقتي
+2 مواطنان»). Now
+theyHaveAr agrees
+(«عنده» at one,
+«عندهما» at two,
+«عندهم» at zero and
+plural counts).
+Display only; no
+prayer rule or
+frozen-economy number
+changed. Guard v31993
+failed before (5
+defect fails via
+mosquePrayerSatisfaction-
+ExistenceView, plus
+source scan) then
+green incl. 60 ticks;
+v31671 pin updated to
+the correct pronoun,
+v31992, v31689,
+honest-text,
+advisor-daily green
+(14/14 files).
+One-minute simulation
+sound (92,695 ticks,
+gold 1573, pop 16).
+Build green boot stamp
+V3.1993; manifest 427
+files digest 7a8014cb,
+candidate rules 8d6a81fc
+excluded. No
+Firebase/public. AUD 0/24.

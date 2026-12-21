@@ -64,7 +64,7 @@ ok('session counts name citizens',
 ok('here counts name citizens',
   text.includes('للمسجد ده: 1 مواطن · كمل 1 مواطن.'), text);
 ok('buffed citizens named',
-  text.includes('عندهم النشاط دلوقتي 1 مواطن.'), text);
+  text.includes('عنده النشاط دلوقتي 1 مواطن.'), text);
 ok('last attendance names citizens',
   text.includes('كملها 4 مواطنين.'), text);
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');

@@ -1133,6 +1133,7 @@ export const CURATED = [
   'tests/v31990-labor-from-them-pronoun-test.ts',
   'tests/v31991-visit-from-them-pronoun-test.ts',
   'tests/v31992-warehouse-shipments-from-them-feminine-test.ts',
+  'tests/v31993-mosque-buffed-they-have-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
