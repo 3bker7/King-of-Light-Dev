@@ -10417,3 +10417,13 @@ One-minute simulation sound (93,089 ticks, gold 1573,
 pop 16). Build green boot stamp V3.1842; manifest 427
 files digest a280bd8b, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1843 topbar XP points: level badge aria/title printed
+XP progress as a bare ratio («2/100 للمستوى التالي»)
+with no counted noun; now via existing pointsCountAr
+(«2 نقطتان من 100 نقطة للمستوى التالي»). Guard v31843
+fail-before (4 defect fails + version/list) then green
+incl. 60 ticks; v31842, honest-text, advisor-daily green
+(12/12 files). One-minute simulation sound (91,220
+ticks, gold 1577, pop 16). Build green boot stamp
+V3.1843; manifest 427 files digest 845e172f, candidate
+rules 8d6a81fc excluded. No Firebase/public. AUD 0/24.

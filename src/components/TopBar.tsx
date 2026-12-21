@@ -23,7 +23,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { countUnreadDailyBriefings, countUnreadFaxes } from '../game/advisor';
-import { alertsCountAr, noticesCountAr, starsOrFractionCountAr } from '../game/countNounAr';
+import { alertsCountAr, noticesCountAr, pointsCountAr, starsOrFractionCountAr } from '../game/countNounAr';
 import { fpsBandLabel, useFpsSampler, type FpsDisplay } from './perf';
 import {
   CLOCK_CONSTANTS,
@@ -548,8 +548,8 @@ export function TopBar({
           type="button"
           onClick={onOpenLevel}
           className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-1 bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
-          aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
-          title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${playerXp}/${xpNeeded} للمستوى التالي`}
+          aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
+          title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
         >
           <span className="text-xs max-sm:portrait:text-xs font-black leading-none whitespace-nowrap">
             مملكة <span className="tabular-nums-latin">{kingdomLevel}</span> · خبرة <span className="tabular-nums-latin">{xpLevel}</span>
