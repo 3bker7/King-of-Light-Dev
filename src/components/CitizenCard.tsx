@@ -28,8 +28,9 @@ import { citizenWageAmbitionView } from '../game/payroll';
 import { purseExactGold } from '../game/investmentFinance';
 import { formatGoldAmountAr } from '../game/silver';
 import {
-  individualsCountAr, monthsCountAr, pointsCountAr,
-  relativesDeceasedAr, relativesLivingAr, yearsCountAr,
+  individualsCountAr, landsOrProjectsCountAr, monthsCountAr,
+  outfitsCountAr, pointsCountAr, relativesDeceasedAr,
+  relativesLivingAr, yearsCountAr,
 } from '../game/countNounAr';
 import { citizenOriginView } from '../game/citizenOrigin';
 import { computeCitizenInfluence } from '../game/people';
@@ -1013,10 +1014,10 @@ export function CitizenCard({
                     </span>
                   )}
                   {r.cubeIds.length > 0 && (
-                    <span className="block">{r.cubeIds.length} أرض/مشروع</span>
+                    <span className="block">{landsOrProjectsCountAr(r.cubeIds.length)}</span>
                   )}
                   {r.outfitCount > 0 && (
-                    <span className="block">{r.outfitCount} زي</span>
+                    <span className="block">{outfitsCountAr(r.outfitCount)}</span>
                   )}
                 </div>
               ))}

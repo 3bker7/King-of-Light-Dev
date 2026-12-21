@@ -381,6 +381,16 @@ export const LAND_COUNT_FORMS_AR: CountNounFormsAr = {
 export const landsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, LAND_COUNT_FORMS_AR)}`;
 
+export const LAND_OR_PROJECT_COUNT_FORMS_AR: CountNounFormsAr = {
+  one: 'أرض/مشروع', two: 'أرضان/مشروعان',
+  few: 'أراضٍ/مشاريع', many: 'أرضًا/مشروعًا',
+};
+
+/** «2 أرضان/مشروعان» / «11 أرضًا/مشروعًا» — inherited
+ *  land-or-project count (V3.1821). */
+export const landsOrProjectsCountAr = (n: number): string =>
+  `${n} ${countedNounAr(n, LAND_OR_PROJECT_COUNT_FORMS_AR)}`;
+
 export const LAND_OBJECT_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'أرض', two: 'أرضين', few: 'أراضٍ', many: 'أرضًا',
 };

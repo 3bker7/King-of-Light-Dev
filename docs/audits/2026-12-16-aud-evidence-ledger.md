@@ -10165,3 +10165,14 @@ identical 91/92. One-minute simulation sound (93,316
 ticks, gold 1573, pop 16). Build green boot stamp
 V3.1820; manifest 427 files, candidate rules 8d6a81fc
 excluded. No Firebase/public. AUD 0/24.
+V3.1821 inheritance counted noun: citizen-card inheritance
+lines printed fixed-form counts («2 أرض/مشروع», «3 زي»)
+while sibling faces name the counted noun. Now via new
+landsOrProjectsCountAr + existing outfitsCountAr («2
+أرضان/مشروعان», «3 أراضٍ/مشاريع», «2 زيان», «11 زيًا»).
+Guard v31821 fail-before (helper absent + fixed faces) then
+green incl. 60 ticks; v31821, v31820, honest-text,
+advisor-daily green (12/12 files). One-minute simulation
+sound (95,224 ticks, gold 1574, pop 16). Build green boot
+stamp V3.1821; manifest 427 files, candidate rules 8d6a81fc
+excluded. No Firebase/public. AUD 0/24.
