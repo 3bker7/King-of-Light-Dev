@@ -687,7 +687,10 @@ export function AdvisorOverlay({
         dir="rtl"
         onClick={(e) => e.stopPropagation()}
         data-ui="advisor-panel"
-        className="game-panel w-full max-w-[580px] max-h-[86dvh] flex flex-col overflow-hidden"
+        // V3.2322: portrait max-h reserves header+ticker
+        // (72) and dock (64) — 86dvh bottom 784.9 sat
+        // 4.9px under dock top 780 (z-[60] over z-50).
+        className="game-panel w-full max-w-[580px] max-h-[86dvh] max-sm:portrait:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header — game hero (V3.1080) */}
         <div data-ui="advisor-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2 shrink-0 panel-pinned-header">
