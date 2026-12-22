@@ -51,7 +51,7 @@ ok('heading stands under 12 words',
 ok('both exits stand (retry + forfeit)',
   body.includes('handleAbsenceRetry') &&
   body.includes('handleAbsenceForfeit') &&
-  body.includes('حاول تاني بالنت') &&
+  body.includes('حاول تاني') &&
   body.includes('ادخل من غير حساب الغيبة'));
 // Sibling pattern the fix mirrors, still standing.
 const away = readFileSync('src/components/AwayReport.tsx', 'utf8');

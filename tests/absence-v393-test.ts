@@ -109,7 +109,7 @@ function settle(
   );
   check(
     'disconnected declaration is explicit Arabic',
-    (r.awayReport?.absence?.declarationAr ?? '').includes('لا اتصال')
+    (r.awayReport?.absence?.declarationAr ?? '').includes('الاتصال ما كمّلش')
   );
 }
 {

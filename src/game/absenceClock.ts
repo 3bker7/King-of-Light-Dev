@@ -171,7 +171,7 @@ export function resolveAbsenceWindow(args: {
       deviceElapsedSeconds,
       deviceSkewMs: null,
       declarationAr:
-        'مفيش نت دلوقتي.\nفما قدرناش نحسب غيبتك.\nجرّب تاني، أو ادخل من غير حسابها.',
+        'الاتصال ما كمّلش.\nحاول تاني، أو ادخل من غيرها نهائيًا.',
     };
   }
 
@@ -214,15 +214,25 @@ export function resolveAbsenceWindow(args: {
  * Fetch external time from the serving origin's HTTP Date header.
  * Same-origin HTTPS makes the header part of the trusted response;
  * the midpoint of the round trip corrects ordinary network delay.
- * Any failure is a disconnect for absence purposes — never a reason
- * to fall back to the device clock.
+ * V3.2371: up to TRUSTED_TIME_ATTEMPTS tries before declaring a
+ * disconnect — one transient failure (or a missing Date) used to
+ * show the untrusted gate while the network worked, and the manual
+ * retry then succeeded at once (Instinct live V3.2368/V3.2369).
+ * Any final failure is a disconnect for absence purposes — never a
+ * reason to fall back to the device clock.
  */
+export const TRUSTED_TIME_ATTEMPTS = 3;
+
 export async function fetchTrustedTimeSample(args?: {
   url?: string;
   fetchFn?: typeof fetch;
   deviceNow?: () => number;
   performanceNow?: () => number;
   timeoutMs?: number;
+  /** Bounded retries; caller opts in only when a gate is pending. */
+  attempts?: number;
+  sleep?: (ms: number) => Promise<void>;
+  isOnline?: () => boolean;
 }): Promise<TrustedTimeSample | null> {
   const fetchFn = args?.fetchFn ?? (typeof fetch === 'function' ? fetch : null);
   if (!fetchFn) return null;
@@ -234,41 +244,61 @@ export async function fetchTrustedTimeSample(args?: {
   const url =
     args?.url ??
     (typeof location !== 'undefined' ? location.href : '/');
-  const controller =
-    typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timeoutMs = Math.max(500, Math.min(10_000, args?.timeoutMs ?? 4_000));
-  const timer = controller
-    ? setTimeout(() => controller.abort(), timeoutMs)
-    : null;
-  const startedDevice = deviceNow();
-  const startedPerformance = performanceNow();
-  try {
-    const response = await fetchFn(url, {
-      method: 'HEAD',
-      cache: 'no-store',
-      credentials: 'same-origin',
-      signal: controller?.signal,
-    });
-    const endedDevice = deviceNow();
-    const endedPerformance = performanceNow();
-    const dateHeader = response.headers.get('date');
-    const serverHeaderMs = dateHeader ? Date.parse(dateHeader) : NaN;
-    if (!Number.isFinite(serverHeaderMs)) return null;
-    const roundTripMs = Math.max(0, endedPerformance - startedPerformance);
-    // Date is truncated to whole seconds by HTTP; +500ms is the
-    // unbiased centre of that second, plus half the round trip.
-    const serverNowMs = Math.trunc(serverHeaderMs + 500 + roundTripMs / 2);
-    return {
-      serverNowMs,
-      deviceNowMs: Math.trunc((startedDevice + endedDevice) / 2),
-      performanceNowMs: endedPerformance,
-      source: 'http-date',
-    };
-  } catch {
-    return null;
-  } finally {
-    if (timer !== null) clearTimeout(timer);
+  const maxAttempts = Math.max(
+    1,
+    Math.min(TRUSTED_TIME_ATTEMPTS, Math.trunc(args?.attempts ?? 1))
+  );
+  const sleep =
+    args?.sleep ??
+    ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const isOnline =
+    args?.isOnline ??
+    (() => typeof navigator === 'undefined' || navigator.onLine !== false);
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const controller =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : null;
+    const startedDevice = deviceNow();
+    const startedPerformance = performanceNow();
+    try {
+      const response = await fetchFn(url, {
+        method: 'HEAD',
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: controller?.signal,
+      });
+      const endedDevice = deviceNow();
+      const endedPerformance = performanceNow();
+      const dateHeader = response.headers.get('date');
+      const serverHeaderMs = dateHeader ? Date.parse(dateHeader) : NaN;
+      if (Number.isFinite(serverHeaderMs)) {
+        const roundTripMs = Math.max(0, endedPerformance - startedPerformance);
+        // Date is truncated to whole seconds by HTTP; +500ms is the
+        // unbiased centre of that second, plus half the round trip.
+        const serverNowMs = Math.trunc(serverHeaderMs + 500 + roundTripMs / 2);
+        return {
+          serverNowMs,
+          deviceNowMs: Math.trunc((startedDevice + endedDevice) / 2),
+          performanceNowMs: endedPerformance,
+          source: 'http-date',
+        };
+      }
+    } catch {
+      // Transient failure: fall through to the next bounded attempt.
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
+    // No retry after a slow failure (retrying will not fix a slow
+    // link) or a known disconnect; fast transient failures back
+    // off 600ms then 1200ms. Worst added delay ~1.8s.
+    const attemptMs = performanceNow() - startedPerformance;
+    if (attempt >= maxAttempts || attemptMs >= 3_500 || !isOnline()) break;
+    await sleep(attempt === 1 ? 600 : 1_200);
   }
+  return null;
 }
 
 // ── In-session anchor ────────────────────────────────────────────────

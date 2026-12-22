@@ -1710,11 +1710,35 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     });
     if (result.awayReport) setAwayReport(result.awayReport);
   };
+  const trustedClockInFlightRef = useRef<Promise<TrustedTimeSample | null> | null>(null);
   const refreshTrustedClock = async (settleGate: boolean) => {
-    const sample = await fetchTrustedTimeSample();
-    if (sample) noteTrustedTimeSample(sample);
-    if (settleGate && absenceGateRef.current) settleAbsenceGate(sample);
-    return sample;
+    // V3.2371: one in-flight sample at a time (boot/interval/
+    // visibility/manual must not stack retry loops), and bounded
+    // retries only when the absence gate will actually pend on a
+    // null sample — background refresh stays a single attempt.
+    if (trustedClockInFlightRef.current) return trustedClockInFlightRef.current;
+    const gate = absenceGateRef.current;
+    const gatePending =
+      settleGate &&
+      gate !== null &&
+      !gate.saved.absenceForfeitPendingAnchor &&
+      Math.abs(Date.now() - gate.saved.lastSavedAt) >= 60_000;
+    const run = (async () => {
+      const sample = await fetchTrustedTimeSample({
+        attempts: gatePending ? 3 : 1,
+      });
+      if (sample) noteTrustedTimeSample(sample);
+      if (settleGate && absenceGateRef.current) settleAbsenceGate(sample);
+      return sample;
+    })();
+    trustedClockInFlightRef.current = run;
+    try {
+      return await run;
+    } finally {
+      if (trustedClockInFlightRef.current === run) {
+        trustedClockInFlightRef.current = null;
+      }
+    }
   };
   useEffect(() => {
     void refreshTrustedClock(true);
@@ -6129,17 +6153,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               {absenceGate.report?.absence?.declarationAr ??
                 'ما قدرناش نحسب غيبتك دلوقتي.'}
             </p>
-            <p className="mt-2 text-xs leading-6 text-amber-100/80 whitespace-pre-line">
-              {absenceGate.report?.absence?.limitsAr ??
-                'أقصى غياب يتحسب: 90 يوم مملكة.'}
-            </p>
             <div className="mt-5 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={handleAbsenceRetry}
                 className="rounded-xl bg-amber-400 px-4 py-3 font-bold text-[#10251f] disabled:opacity-50"
               >
-                حاول تاني بالنت
+                حاول تاني
               </button>
               <button
                 type="button"
@@ -6148,10 +6168,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               >
                 ادخل من غير حساب الغيبة
               </button>
-              <p className="text-xs leading-6 text-amber-100/80">
-                إعادة المحاولة ما بتحسبش حاجة لوحدها.<br />
-                والدخول من غير حساب نهائي للمدة دي.
-              </p>
             </div>
           </div>
         </div>

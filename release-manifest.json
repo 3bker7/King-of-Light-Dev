@@ -1,6 +1,6 @@
 {
- "version": "V3.2369",
- "digest": "24f38b560efcebe78af86a5540aa4008ebce7b1b2a45841cc4bf1858b35463c8",
+ "version": "V3.2371",
+ "digest": "b05ccbd11cd2706b86244d7ee57033af53469183a6c46c4a8321aacf0e0eab50",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "07fb79218fc63eac2ae246457b868439efdb1e53f4b6e0e89f7f6bccebf0dde5"
+   "sha256": "d93f25c7ccf5401f495a6f63211f6951bf330b9887dd71076469f67767c866e9"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceClock.ts",
-   "sha256": "f0282093e10b65cd1cd7c81ee73df32b9293dd3a623f03921aa3aa1e358a5ca8"
+   "sha256": "c9544e2b31bafb8bf4e8343a050ca4ec5eed7417b83df5cf9e6d6320be229808"
   },
   {
    "path": "src/game/absenceProduction.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "2b8a81badb1a0af52db1617f48b54c13d74ef9acfe2dcd234b4ba2cdabdca9d0"
+   "sha256": "179624bb7feb82ef87376bf78a423b78d237a5d74ee6928dd3624cee75d12cbb"
   },
   {
    "path": "src/game/visas.ts",
