@@ -58,7 +58,7 @@ ok('distribution line is polite status',
 ok('no plain distribution div remains',
   !shares.includes('<div className="tabular-nums-latin">'));
 ok('status not alert, six status lines in panel',
-  count(shares, 'role="status"') === 6 &&
+  count(shares, 'role="status"') === 7 &&
   count(shares, 'role="alert"') === 0);
 ok('distribution names shares and palace fraction',
   shares.includes('record.shares.map((s) => (') &&

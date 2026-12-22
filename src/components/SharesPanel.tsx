@@ -172,6 +172,10 @@ export function SharesPanel({
         </div>
       ))}
 
+      <div role="status" aria-live="polite" className="sr-only">
+        عروض بيع الأنصبة القائمة: {offers.length}
+      </div>
+
       {offers.length > 0 && (
         <div className="space-y-1.5">
           <div className="font-extrabold text-[#8A5F12]">عروض بيع قائمة</div>

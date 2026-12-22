@@ -56,7 +56,7 @@ ok('no plain conditional badge span remains',
   !shares.includes(
     '<span className="text-[#2D6E3B]">حق سكن محمي</span>'));
 ok('status not alert, six status lines in panel',
-  count(shares, 'role="status"') === 6 &&
+  count(shares, 'role="status"') === 7 &&
   count(shares, 'role="alert"') === 0);
 ok('monthly maintenance refreshes residence rights live',
   inheritance.includes(
