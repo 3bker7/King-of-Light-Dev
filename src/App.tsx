@@ -216,6 +216,7 @@ import {
   simulateOfflineProgress,
 } from './game/save';
 import {
+  createTrustedTimeRefresher,
   currentTrustedTimeSample,
   fetchTrustedTimeSample,
   noteTrustedTimeSample,
@@ -1710,35 +1711,35 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     });
     if (result.awayReport) setAwayReport(result.awayReport);
   };
-  const trustedClockInFlightRef = useRef<Promise<TrustedTimeSample | null> | null>(null);
-  const refreshTrustedClock = async (settleGate: boolean, urgent = false) => {
-    // V3.2371: one in-flight sample at a time (boot/interval/
-    // visibility/manual must not stack retry loops), and bounded
-    // retries only when the absence gate will actually pend on a
-    // null sample — background refresh stays a single attempt.
-    if (trustedClockInFlightRef.current) return trustedClockInFlightRef.current;
+  // V3.2371: one in-flight sample at a time (boot/interval/
+  // visibility/manual must not stack retry loops), and bounded
+  // retries only when the absence gate will actually pend on a
+  // null sample — background refresh stays a single attempt.
+  // V3.2375: the refresher upgrades in flight — an urgent
+  // bootstrap request no longer inherits a background
+  // attempts=1 promise, and a settleGate join is not dropped.
+  const trustedRefresherRef = useRef<ReturnType<
+    typeof createTrustedTimeRefresher> | null>(null);
+  if (!trustedRefresherRef.current) {
+    trustedRefresherRef.current = createTrustedTimeRefresher({
+      fetchSample: (attempts) => fetchTrustedTimeSample({ attempts }),
+      onSample: (sample, settleGate) => {
+        if (sample) noteTrustedTimeSample(sample);
+        if (settleGate && absenceGateRef.current) {
+          settleAbsenceGate(sample);
+        }
+      },
+    });
+  }
+  const refreshTrustedClock = (settleGate: boolean, urgent = false) => {
     const gate = absenceGateRef.current;
     const gatePending =
       settleGate &&
       gate !== null &&
       !gate.saved.absenceForfeitPendingAnchor &&
       Math.abs(Date.now() - gate.saved.lastSavedAt) >= 60_000;
-    const run = (async () => {
-      const sample = await fetchTrustedTimeSample({
-        attempts: gatePending || urgent ? 3 : 1,
-      });
-      if (sample) noteTrustedTimeSample(sample);
-      if (settleGate && absenceGateRef.current) settleAbsenceGate(sample);
-      return sample;
-    })();
-    trustedClockInFlightRef.current = run;
-    try {
-      return await run;
-    } finally {
-      if (trustedClockInFlightRef.current === run) {
-        trustedClockInFlightRef.current = null;
-      }
-    }
+    return trustedRefresherRef.current!(
+      gatePending || urgent ? 3 : 1, settleGate);
   };
   useEffect(() => {
     void refreshTrustedClock(true);

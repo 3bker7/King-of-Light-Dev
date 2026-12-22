@@ -308,6 +308,75 @@ export async function fetchTrustedTimeSample(args?: {
   return null;
 }
 
+/**
+ * V3.2375: one in-flight sample, upgradeable. Boot starts a
+ * background refresh (attempts 1 when no gate pends); cloud
+ * bootstrap then asks urgent (attempts 3). Returning the
+ * in-flight promise untouched meant a transient background
+ * failure left bootstrap sample-less with no retry. Now a
+ * higher-attempt request queues exactly one follow-up after
+ * a null result (never parallel, never after a held
+ * sample), and joining with settleGate upgrades settlement
+ * of the run (or its queued follow-up) instead of being
+ * silently dropped. A throwing fetch resolves null.
+ */
+export function createTrustedTimeRefresher(deps: {
+  fetchSample: (attempts: number) =>
+    Promise<TrustedTimeSample | null>;
+  onSample: (sample: TrustedTimeSample | null,
+    settleGate: boolean) => void;
+}): (attempts: number, settleGate: boolean) =>
+  Promise<TrustedTimeSample | null> {
+  interface Entry {
+    attempts: number;
+    settleGate: boolean;
+    run: Promise<TrustedTimeSample | null>;
+    followUp: Promise<TrustedTimeSample | null> | null;
+    followUpSettleGate: boolean;
+  }
+  let current: Entry | null = null;
+  const start = (attempts: number, settleGate: boolean) => {
+    const entry: Entry = {
+      attempts, settleGate,
+      run: Promise.resolve(null),
+      followUp: null, followUpSettleGate: false,
+    };
+    entry.run = (async () => {
+      let sample: TrustedTimeSample | null = null;
+      try { sample = await deps.fetchSample(attempts); }
+      catch { sample = null; }
+      deps.onSample(sample, entry.settleGate);
+      return sample;
+    })().finally(() => {
+      if (current === entry) current = null;
+    });
+    current = entry;
+    return entry.run;
+  };
+  return (rawAttempts, settleGate) => {
+    const attempts = Math.max(1, Math.min(
+      TRUSTED_TIME_ATTEMPTS, Math.trunc(rawAttempts) || 1));
+    if (!current) return start(attempts, settleGate);
+    if (attempts <= current.attempts) {
+      if (settleGate) current.settleGate = true;
+      return current.run;
+    }
+    if (!current.followUp) {
+      const prior = current;
+      prior.followUp = (async () => {
+        const first = await prior.run;
+        if (first) {
+          if (prior.followUpSettleGate) deps.onSample(first, true);
+          return first;
+        }
+        return start(attempts, prior.followUpSettleGate);
+      })();
+    }
+    if (settleGate) current.followUpSettleGate = true;
+    return current.followUp;
+  };
+}
+
 // ── In-session anchor ────────────────────────────────────────────────
 // One sample is enough for a session: later saves extrapolate it by
 // monotonic elapsed time only. Refreshing replaces it with a newer
