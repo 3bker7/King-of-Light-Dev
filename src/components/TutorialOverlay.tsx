@@ -135,13 +135,25 @@ export function TutorialOverlay({ active, onClaim, onClose,
     [active, step?.id, beat?.id]);
   useEffect(() => {
     if (!active) return;
+    // V3.2291: stamp-only reset left «اضغط دلوقتي» +
+    // strong pulse up to 1s after acting. Clear the
+    // shown hint on release/key — clearing on
+    // pointerdown would shrink the top-anchored card
+    // and shift «فهمت» out from under the press.
     const act = () => { lastAct.current = Date.now(); };
+    const clear = () => {
+      lastAct.current = Date.now(); setIdleMs(0);
+    };
     window.addEventListener('pointerdown', act);
-    window.addEventListener('keydown', act);
+    window.addEventListener('pointerup', clear);
+    window.addEventListener('pointercancel', clear);
+    window.addEventListener('keydown', clear);
     const t = window.setInterval(
       () => setIdleMs(Date.now() - lastAct.current), 1000);
     return () => { window.removeEventListener('pointerdown', act);
-      window.removeEventListener('keydown', act);
+      window.removeEventListener('pointerup', clear);
+      window.removeEventListener('pointercancel', clear);
+      window.removeEventListener('keydown', clear);
       window.clearInterval(t); };
   }, [active]);
   // V3.2066 micro-use: after the door really opened, a real
