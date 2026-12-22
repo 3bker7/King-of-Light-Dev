@@ -981,7 +981,7 @@ export function SettingsModal({
                     );
                     setConfirmingGoldenRestore(false);
                   }}
-                  className="flex-1 py-2 px-3 rounded-xl bg-[#C44536] hover:bg-[#AA382B] text-white text-xs font-extrabold transition-colors"
+                  className="min-h-11 flex-1 py-2 px-3 rounded-xl bg-[#C44536] hover:bg-[#AA382B] text-white text-xs font-extrabold transition-colors"
                 >
                   {STRINGS.modals.goldenRestoreConfirmYes}
                 </button>
@@ -1040,7 +1040,7 @@ export function SettingsModal({
                       );
                     }
                   }}
-                  className="flex-1 py-2 px-3 rounded-xl bg-[#C44536] hover:bg-[#AA382B] text-white text-xs font-extrabold transition-colors"
+                  className="min-h-11 flex-1 py-2 px-3 rounded-xl bg-[#C44536] hover:bg-[#AA382B] text-white text-xs font-extrabold transition-colors"
                 >
                   {STRINGS.modals.newGameConfirmYes}
                 </button>
