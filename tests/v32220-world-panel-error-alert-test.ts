@@ -45,7 +45,7 @@ ok('error banner is a live alert', count(live) === 1,
 ok('no plain error banner remains', count(plain) === 0);
 ok('banner mounts once on blocked/suspended error',
   (app.match(
-    /\{\(devMarketBlocked \|\| ownSuspended\) && worldPanelError && \(/g)
+    /\{\(devMarketBlocked \|\| ownSuspended\) && !marketOverlayOpen && !embassyOverlayOpen && worldPanelError && \(/g)
     || []).length === 1);
 ok('close button named, 44px, clears error',
   app.includes('aria-label="إغلاق رسالة الخطأ"') &&

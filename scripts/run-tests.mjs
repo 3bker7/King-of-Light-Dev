@@ -1361,6 +1361,7 @@ export const CURATED = [
   'tests/v32218-entry-auth-error-alert-test.ts',
   'tests/v32219-visitor-publish-failed-status-test.ts',
   'tests/v32220-world-panel-error-alert-test.ts',
+  'tests/v32221-overlay-error-alert-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

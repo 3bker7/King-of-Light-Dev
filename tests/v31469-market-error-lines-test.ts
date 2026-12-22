@@ -36,10 +36,10 @@ for (const [i, text] of multiLine.entries()) {
 // The overlay error box must render those breaks, like embassy.
 const overlay = readFileSync('src/components/MarketOverlay.tsx', 'utf8');
 ok('market error box renders line breaks',
-  /errorMessage && \(\s*<div className="[^"]*whitespace-pre-line[^"]*">\s*\{errorMessage\}/.test(overlay));
+  /errorMessage && \(\s*<div role="alert" className="[^"]*whitespace-pre-line[^"]*">\s*\{errorMessage\}/.test(overlay));
 const embassy = readFileSync('src/components/EmbassyOverlay.tsx', 'utf8');
 ok('embassy error box still renders line breaks',
-  /errorMessage && \(\s*<div className="[^"]*whitespace-pre-line[^"]*">\s*\{errorMessage\}/.test(embassy));
+  /errorMessage && \(\s*<div role="alert" className="[^"]*whitespace-pre-line[^"]*">\s*\{errorMessage\}/.test(embassy));
 
 function lcg(seed: number): () => number {
   let s = seed >>> 0;

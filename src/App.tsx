@@ -4950,7 +4950,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Administration-only / suspension notices (katib 9b): the honest
           in-UI reason when a market path refuses the developer account
           (both modes) or a suspended kingdom. */}
-      {(devMarketBlocked || ownSuspended) && worldPanelError && (
+      {(devMarketBlocked || ownSuspended) && !marketOverlayOpen && !embassyOverlayOpen && worldPanelError && (
         <div dir="rtl" role="alert" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
           {worldPanelError}
           <button
@@ -5830,7 +5830,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                   ? prev : [...prev, 'market-used']);
           }}
           onCollectClaims={() => void handleCollectMarketClaims()}
-          onClose={() => setMarketOverlayOpen(false)}
+          onClose={() => { setMarketOverlayOpen(false); setWorldPanelError(null); }}
           openTabRequest={marketTabRequest}
         />
       )}
@@ -5868,7 +5868,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 prev.includes('embassy-used')
                   ? prev : [...prev, 'embassy-used']);
           }}
-          onClose={() => setEmbassyOverlayOpen(false)}
+          onClose={() => { setEmbassyOverlayOpen(false); setWorldPanelError(null); }}
         />
       )}
 
