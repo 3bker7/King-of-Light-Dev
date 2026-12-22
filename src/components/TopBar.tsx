@@ -556,7 +556,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenLevel}
-          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-0.5 max-sm:portrait:!py-[2px] bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
+          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-0.5 max-sm:portrait:!py-[2px] max-sm:portrait:!min-h-[36px] max-sm:portrait:min-w-11 max-sm:portrait:after:!-top-[4px] max-sm:portrait:after:!-bottom-[4px] bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
         >
