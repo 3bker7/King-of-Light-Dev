@@ -1,6 +1,6 @@
 {
- "version": "V3.2163",
- "digest": "b0a639a0f0ec7c912b24e27580a7117ef4ce793713cc77c31f02cf12c0dc8a6b",
+ "version": "V3.2289",
+ "digest": "fa11a4e067030ea4043944e1e4b1610cbc01650cf87989939177f99b5fbc8b6e",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "c0a1d636c8b54f1c2b008371c768183fc12669ca4f0774ddf97d09cb690f08a2"
+   "sha256": "2aef4aad90e71ce936b94975a2b83a6375ea2093f36153d5bf9d31e28ff30952"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "a47df2057433a715fde293eac63bcf4e6b22982c99c67d087cdeddb051952ad9"
+   "sha256": "ce5c7566068c8e7787d8cb46d7b184f2ec8565abc475de3ec6a8499e791923f2"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -512,11 +512,11 @@
   },
   {
    "path": "src/components/BankOverlay.tsx",
-   "sha256": "10b7af1aacb1d04bdaf49edc6529941ca2459933f9fd40fc57c4ffef78feb2b7"
+   "sha256": "4fdc9ddb5b73628bf789ccc9f61754b7211b40490185cdc7dc066ce87c1656c7"
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
-   "sha256": "a4bd7795a94cab5112abb22ba3526fbe8dd6b8f3aed6bdebae13f4bec9afc29d"
+   "sha256": "35c3dab049f087fed57b5bc30f835db2cffcde4d7cb22ed654c43831a0606ecd"
   },
   {
    "path": "src/components/BoursePanel.tsx",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "6c3b1389666438fb1a93b2304c97ddd55b20f5396c11b8817f5dd13147bbfe0e"
+   "sha256": "3c97e15ec387803709b5525e9ae696c79bdf406956d15aff08703dd61680beff"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "e4bf262c286e1f416290e207e111e3f2861a65fb404b01ca887595b663e19009"
+   "sha256": "d8e42e41bc7a6075486cbba9d0e3432b676b19e16debf5eb3193a7d7acbdb8f0"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -540,15 +540,15 @@
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
-   "sha256": "c99235cfe3d481acb63e3302029d6a6624d8dae2866bb95a1a2e50d21a43f81c"
+   "sha256": "87f5b8a942050c1cdd37f627aec163f8ea58d31968cd9ab98cb4e4c11ea636f1"
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "f26543139922bb84324447951a3afc222ffb187421ada2fe950bfe365bcb9e8b"
+   "sha256": "8b0fc32be6566f420fadc91e39f131d8ba8aa7aba2d249b2162d0ea8c081e939"
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "0ae34153393912866cdda301a9d863ecb1f5a1700d76d0ce2c315efd62d01dc1"
+   "sha256": "144939cfa82094f9dc12583e1b6502d43a2c7c8114fcc6f295a09a953d4cbfb4"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -564,11 +564,11 @@
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
-   "sha256": "bb6643a5383cd97626e4950334d9c545e8153d6631ab3f04420f89f4ba31b53c"
+   "sha256": "4bed0cd2d3e05a3030150727f82eb1ed937d9a5ee8f0811bf7eb725084c99158"
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "835994a6e300864500f885909b3883725ab3938cc679182b7b5b07f578c27dad"
+   "sha256": "0edd0aec9bb46e1c6e00c0405e19b5118223821248623287faacec6fa3424700"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "1fb1b8fa44c4e6b99ab9280a6da5753b0737f056026d2aa68b16ad0e732c7e25"
+   "sha256": "daf5556c063c43d6a7a57548a0a49fae5f151ecff554b9f1904c60186832a12e"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -588,19 +588,19 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "90732471c68975ce2991dbc6da42096eff2034d746d96b653c5a726165010934"
+   "sha256": "342ed8e04e31bbc26d6cf05783540fdf02ed8af35d721598e58f8bb7238c6da3"
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "725c29ad832abce7f110d2654924de8a8098bff3f4c9939b5bafceef53627f15"
+   "sha256": "a0039894e9c1d1c8e532c3e7c41f28193de602cdbe2563fb9fb6693e1610fb00"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "d0c0ad425ec9e75b0353d5261b642929a0e2a8a3d54784e596a7926272c8ae9c"
+   "sha256": "f3edb3304ae31d56737bad0d955835460cc6a7c3f4bbd606534b7722aa38fa9e"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
-   "sha256": "23c3c4c289e494c860bf28a72470758252677820f9ff22282064e857600ed18c"
+   "sha256": "549f0e4bb775bbd286c7de3b3357e2a0ec9687f0cad00d659ac37e6a02a03a3f"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -620,19 +620,19 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "7cf99a8d9db7db2df6d7254a9adf99c5435b697e7e5a9dffe45a504b1eb29b66"
+   "sha256": "fc4ae1c4aaf9cca52676edf127d13318f50c6c02b689366a3386f43ff52d69ca"
   },
   {
    "path": "src/components/SharesPanel.tsx",
-   "sha256": "eb301bacbfe7016d15aa17d159c15e8e640707b64022cad9031f351f9b9cb6b9"
+   "sha256": "c5741fd2114560e3e73be0bfaf4155bf8b4a9f45030e2815430587aad085cea2"
   },
   {
    "path": "src/components/StockOverlay.tsx",
-   "sha256": "6c5ce5bb7e61f3602e1ce5b45c5f9fd25ca2dbd67d20dc5704a38603f065e6d2"
+   "sha256": "a76583200aa94b4a52931cf6940f77fc50ac946bf237f92ae3b5703d94167973"
   },
   {
    "path": "src/components/Ticker.tsx",
-   "sha256": "9c453a937179399151a7a53069e21661f95636e4db41a1416b5ad41317f225e2"
+   "sha256": "5523a3dbea0ca3dccf4ed53b3fce066f727ebe525ec5b6f5670ce7583dee6163"
   },
   {
    "path": "src/components/Toasts.tsx",
@@ -640,19 +640,19 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "d990ce46254be110de31c79463da0252945ef51a2d5e896502bfdb42dbdf0e82"
+   "sha256": "fa4b0f9e1571d20e7f68970efde4e32bdf574b0cdb3c53f9993634e5278d0ecc"
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "f0e3da435aed8bda184ad1414ae25f92b0219d3bfe3ed2522f594dbcff70d731"
+   "sha256": "bc2e0f2a65fa3e93ed9d1241016f67c0ee0d38cdd06e90e35eb3931a0da0b106"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "b27425f4f1491d8cf8e9f05731832c2bd58a39e45183d6a5dfc344da9481afee"
+   "sha256": "b476cfaf98cc5b41b37b2e40a8fc162250a2502526fba3939f23ac33d13916fc"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "2dfa9176b6c0d9c02001ec820fc70c2245ac74db30766b321e8d9895318e0e3e"
+   "sha256": "3876bc79db417cb8ae0c0c9315a3041b5fe542cc5fc57147c63cdd600e572908"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -688,7 +688,7 @@
   },
   {
    "path": "src/components/perf.tsx",
-   "sha256": "20441238e4597a0f1e1f469d42d14ad35c0316b651286cb8233694db42c42553"
+   "sha256": "7b8ef4d93f22a125cad234aed790e4e1381e68bd9606d39b8ac9ccd664ec4338"
   },
   {
    "path": "src/components/topBarEscape.ts",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "66f98a029b95c90b5415382c498b6d9925c6c465bc956a316b8ac6027787654f"
+   "sha256": "9d3f7cfc7634f0bb6b2a730536f26bd1dac8d519c1665cb4e3995bd8479dad20"
   },
   {
    "path": "src/game/aging.ts",
@@ -736,7 +736,7 @@
   },
   {
    "path": "src/game/assetShares.ts",
-   "sha256": "e8c53f187adbd0e13a005c6b62ccb7ef231bc915908847806494a6e80b272d10"
+   "sha256": "45d329af5a0b0013a89482440ecd349b5a8be9a5cc935694255ffd5244321116"
   },
   {
    "path": "src/game/audio.ts",
@@ -744,7 +744,7 @@
   },
   {
    "path": "src/game/bank.ts",
-   "sha256": "bd41b2140014310dbba9d3522295202663e419639bfb0d1d335e1f4e3ad5b354"
+   "sha256": "0300892720e22a085ab52080236173283295d3258b19f74527bd94d363ed7983"
   },
   {
    "path": "src/game/bankView.ts",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/bridges.ts",
-   "sha256": "0b8e1ff9b12b1836e5e7db8a23835632373c5868d240d49f9ab59eb50d5267b9"
+   "sha256": "2458eaef2ead4199bafd1ab91e0fb9c287f2827b0bd8cf605841aacf3fe9809a"
   },
   {
    "path": "src/game/buildMenu.ts",
@@ -764,7 +764,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "949a252022446aea5e3858343ccfbd8767ed79d8362e6563b8b12e657050ea9b"
+   "sha256": "8cdd5fdff5d75f0201f4e52c47a642b2181d788c1e5ef1fe13c6cf4d77322e47"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "a9d332c7905fa190a34a36d2dbd290db2bff2411e54a8a1616eaac8bfa12e1b6"
+   "sha256": "36e34007a5175fd7afad15f503eef3179d5487bd634c9fc9e41a3fd30972cb3e"
   },
   {
    "path": "src/game/citizenLook.ts",
@@ -824,7 +824,7 @@
   },
   {
    "path": "src/game/closureSale.ts",
-   "sha256": "6e66932719fe5c9357f1d99a49309136c80f09bdecfc0f6ea0c4a729699eccee"
+   "sha256": "0dc9c92ceedc765eb189969573adfecb668ffb6236c1995dca4ffca6dee2dede"
   },
   {
    "path": "src/game/clothingView.ts",
@@ -836,11 +836,11 @@
   },
   {
    "path": "src/game/construction.ts",
-   "sha256": "2306582b766e0677db4455b7eda37e63765c98b992c21f84a80c3fca8c649315"
+   "sha256": "54f97067bb12af56870748c189fc97a395b68c12d7c4f87e4d0667db3b9cc8bb"
   },
   {
    "path": "src/game/conversations.ts",
-   "sha256": "3d97ce59b4880ff43241be7d4427c73f227ed53fd433700f94e22ae45a75b05e"
+   "sha256": "b12fc87cb3ea946985fae8a142a3050970878a3096d0b98823114f84fe88f37a"
   },
   {
    "path": "src/game/countNounAr.ts",
@@ -848,7 +848,7 @@
   },
   {
    "path": "src/game/dailyBond.ts",
-   "sha256": "4a3148279b25e38a40a109d306c89801afda8dcaa10ba1dbc81cfc27673c1d98"
+   "sha256": "837fef539b86f95865d9ae4830f872fc3147e26a59424751bc30246bc5f3777e"
   },
   {
    "path": "src/game/dailyMatching.ts",
@@ -924,7 +924,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "6212bf8211cc5ff57e4c94624828d609307ac3168c5321c4f3ad8bed25e455a6"
+   "sha256": "07c8ba26f80cb711ff8b1bbc31dd1cd03fa15690d4cafb9dde62df34cc0f0b67"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -976,7 +976,7 @@
   },
   {
    "path": "src/game/inheritance.ts",
-   "sha256": "4a9bb29d9f381046ff46f5d9afaf6de3f0e8807e1ccf3d2680ac56450001c704"
+   "sha256": "af996011217dfa20fe43e0bbc0adc0ef1b314e7b4658699c3ff59cae357082fb"
   },
   {
    "path": "src/game/initializeGame.ts",
@@ -984,7 +984,7 @@
   },
   {
    "path": "src/game/insolvency.ts",
-   "sha256": "849430966ad1f3f31c1671ac2d27ab625fdc6c22f3c62eaa00a3d37780e21c5e"
+   "sha256": "23244f278e964a698e64b03a03f8f691f3d5e21dc89676cb10742b99d516800c"
   },
   {
    "path": "src/game/institutions.ts",
@@ -1148,7 +1148,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "f6d24d4f0825d53a1ba4903764ceb952421421c318826ecfbd4f9c969d06fba8"
+   "sha256": "ca5ef0a274c2ed658e754e0bb05f1cac956e6b665d44aef22ad5a4157720fda7"
   },
   {
    "path": "src/game/mood.ts",
@@ -1252,7 +1252,7 @@
   },
   {
    "path": "src/game/placementValidity.ts",
-   "sha256": "ceddf31251894d3306042e419b0d32f4559591d7956e3451ee23d8e53a6fcd83"
+   "sha256": "6edcc89ac3408db43115b2d76d2ee808925c876ea0428fa4e3123d72f39ee30b"
   },
   {
    "path": "src/game/prayer.ts",
@@ -1272,11 +1272,11 @@
   },
   {
    "path": "src/game/privateJobs.ts",
-   "sha256": "152633ff8120139fadd168d83f3bd56d12927b35896e60304218e75544ada69a"
+   "sha256": "ae91772ce4bc172aba62570a62083f1b430dcf3ff79c38a92fa2016451c2e4cd"
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "53c801242853b18b648df6b7ffbcac2458e192fa4ac2efb8611cc0b2eb6a5824"
+   "sha256": "914df196410a5866b18455733fbfb3e54198ccc6ec00fd0de983cc6f466c5da4"
   },
   {
    "path": "src/game/production.ts",
@@ -1320,7 +1320,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "477e596e256d6c63310bc90fa8242f3ad83d246a10002e92e772f52f34f517a2"
+   "sha256": "72deb4f001c835bbb2ad71cb92fc8ce5222cef0a1654df3665897ba07a3b2f59"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1456,7 +1456,7 @@
   },
   {
    "path": "src/game/types.ts",
-   "sha256": "fd04b1aaef6641b23b7a5013dc67fdc4cb8ace34a432331bf7e4dbf2756c6638"
+   "sha256": "b5ee41d62c8d3e46ca7777c9b23970d96e42ecb2b7be9c55f8f619aa71cb2cac"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1464,11 +1464,11 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cc91586347f90e60e8f66379fd5a588141812893dfaf4f0e9794103452f3e0b7"
+   "sha256": "00eaa3ebb45d7f5a16caa7b9a83ff209c4c11efd1a0a071951ecccd25a68575a"
   },
   {
    "path": "src/game/visas.ts",
-   "sha256": "b5dacc94e4666d70e6fd2541d1a2559a7b4d0a7a09de88f73802b293a84425d5"
+   "sha256": "ff77fdec7fd41a5a58f61510306e0cdefcc8cabae9b818d0505b7203c059a426"
   },
   {
    "path": "src/game/wageIndex.ts",
@@ -1600,11 +1600,11 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "e7b21fc2b1c8def6d8bcf97469b4cc5e678a645007782be9f2d3fcb0646d317c"
+   "sha256": "44a65d7e3a4bc27e99b933d0e68a8794ab5919308a347201e95682c8d6f3a8f5"
   },
   {
    "path": "src/world3d/actionPose.ts",
-   "sha256": "825a8c4c1c9e8aff05bb13d37db5dac5f9c6fbcb1030dbab1f64b0b798dd975e"
+   "sha256": "6881436721c52875b43a379605117b2ce12b9d54b068d085c555ef2d29ebc95e"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",

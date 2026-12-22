@@ -1429,6 +1429,7 @@ export const CURATED = [
   'tests/v32286-tutorial-options-leak-test.ts',
   'tests/v32287-tutorial-button-gap-test.ts',
   'tests/v32288-strike-continuity-test.ts',
+  'tests/v32289-fish-pose-continuity-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

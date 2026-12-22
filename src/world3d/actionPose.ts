@@ -69,18 +69,30 @@ export function actionPose(action: CitizenAction, phase: number): ActionPose {
     case 'fish': {
       // One long cycle: wind back, cast forward, wait with small
       // rod-tip tremble, then reel with alternating hands.
+      // V3.2289: continuous cycle — the old wind-back ended
+      // near -0.4 then the cast branch restarted at -1.3,
+      // the reel hand switched on near its peak, and the
+      // wrap snapped 0.2 -> -0.4: both arms teleported.
+      // Now the rod starts forward (0.2), winds overhead
+      // (-1.3), casts back to forward, and every beat
+      // envelope opens and closes at zero.
       const t = (((phase % (TAU * 2)) + TAU * 2) % (TAU * 2)) / (TAU * 2);
+      const smooth = (u: number) => u * u * (3 - 2 * u);
       const cast = t < 0.18
-        ? -0.4 - Math.sin((t / 0.18) * Math.PI) * 0.9
+        ? 0.2 - smooth(t / 0.18) * 1.5
         : t < 0.3
-          ? -1.3 + ((t - 0.18) / 0.12) * 1.5
-          : 0.2 + Math.sin(phase * 3) * 0.05;
-      const reel = t > 0.72 ? Math.sin(phase * 4) * 0.35 : 0;
+          ? -1.3 + smooth((t - 0.18) / 0.12) * 1.5
+          : 0.2 + Math.sin(phase * 3) * 0.05 *
+            (t < 0.72 ? Math.sin(((t - 0.3) / 0.42) * Math.PI) : 0);
+      const reel = t > 0.72
+        ? Math.sin(phase * 4) * 0.35 *
+          Math.sin(((t - 0.72) / 0.28) * Math.PI)
+        : 0;
       return {
         armR: cast,
         armL: -0.35 + reel,
         legL: 0.14, legR: -0.1,
-        bodyX: 0.05 + (t < 0.3 ? Math.sin((t / 0.3) * Math.PI) * 0.22 : 0.04),
+        bodyX: 0.05 + (t < 0.3 ? Math.sin((t / 0.3) * Math.PI) * 0.22 : 0),
         bodyZ: s * 0.03,
         bob: 0,
       };
