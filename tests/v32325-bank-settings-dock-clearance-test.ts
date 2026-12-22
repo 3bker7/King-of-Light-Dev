@@ -29,14 +29,14 @@ ok('guard in curated list',
   runTests.includes("'tests/v32325-bank-settings-dock-clearance-test.ts'"));
 const bank = readFileSync('src/components/BankOverlay.tsx', 'utf8');
 ok('bank portrait formula, desktop 92dvh kept',
-  bank.includes('max-h-[92dvh] max-lg:portrait:max-h-[calc(100dvh-152px)]'));
+  bank.includes('max-h-[92dvh] max-lg:max-h-[calc(100dvh-152px)]'));
 ok('bank modal + scrolling body source',
   bank.includes('fixed inset-0 z-50') &&
   bank.includes('data-ui="bank-panel"') &&
   bank.includes('flex-1 overflow-y-auto'));
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 ok('settings portrait formula, desktop 92dvh kept',
-  modals.includes('max-w-sm max-h-[92dvh] max-lg:portrait:max-h-[calc(100dvh-152px)]'));
+  modals.includes('max-w-sm max-h-[92dvh] max-lg:max-h-[calc(100dvh-152px)]'));
 ok('settings modal + scrolling body source',
   modals.includes('aria-label={STRINGS.modals.settingsTitle}') &&
   modals.includes('flex-1 overflow-y-auto parchment-scroll'));
@@ -45,13 +45,13 @@ ok('world map 88dvh portrait formula',
   map.includes('max-h-[88dvh] max-lg:portrait:max-h-[calc(100dvh-152px)]'));
 const shared = readFileSync('src/components/SharedWorldOverlay.tsx', 'utf8');
 ok('shared world 88dvh portrait formula',
-  shared.includes('max-h-[88dvh] max-lg:portrait:max-h-[calc(100dvh-152px)]'));
+  shared.includes('max-h-[88dvh] max-lg:max-h-[calc(100dvh-152px)]'));
 const designs = readFileSync('src/components/DesignsStoreOverlay.tsx', 'utf8');
 ok('designs store 86dvh portrait formula + scrolling body',
-  designs.includes('max-h-[86dvh] max-lg:portrait:max-h-[calc(100dvh-152px)]') &&
+  designs.includes('max-h-[86dvh] max-lg:max-h-[calc(100dvh-152px)]') &&
   designs.includes('flex-1 min-h-0 overflow-y-auto'));
 ok('bourse 86vh portrait formula',
-  modals.includes('max-h-[86vh] max-lg:portrait:max-h-[calc(100dvh-152px)]'));
+  modals.includes('max-h-[86vh] max-lg:max-h-[calc(100dvh-152px)]'));
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('dock container z-60 source',
   app.includes('order-2 lg:order-1 flex shrink-0 relative z-[60]'));

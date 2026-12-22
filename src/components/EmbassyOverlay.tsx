@@ -171,7 +171,7 @@ export function EmbassyOverlay({
         aria-label="السفارات الثنائية"
         onClick={(e) => e.stopPropagation()}
         data-ui="embassy-panel"
-        className="game-panel w-full max-w-[580px] max-h-[85dvh] flex flex-col overflow-hidden"
+        className="game-panel w-full max-w-[580px] max-h-[85dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div data-ui="embassy-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">

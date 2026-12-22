@@ -168,7 +168,7 @@ export function SharedWorldOverlay({
         role="dialog"
         aria-modal="true"
         aria-label="العالم المشترك"
-        data-ui="shared-panel" className="game-panel w-full max-w-md max-h-[88dvh] max-lg:portrait:max-h-[calc(100dvh-152px)] p-3 flex flex-col gap-3.5"
+        data-ui="shared-panel" className="game-panel w-full max-w-md max-h-[88dvh] max-lg:max-h-[calc(100dvh-152px)] p-3 flex flex-col gap-3.5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

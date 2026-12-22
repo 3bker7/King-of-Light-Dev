@@ -80,7 +80,7 @@ export function BuildingInfoCard({
         aria-modal="true"
         aria-label={`معلومات عن ${info.name}`}
         onClick={(e) => e.stopPropagation()}
-        data-ui="building-panel" className="game-panel w-full max-w-[340px] max-h-[85dvh] flex flex-col overflow-hidden"
+        data-ui="building-panel" className="game-panel w-full max-w-[340px] max-h-[85dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div data-ui="building-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2.5 shrink-0">

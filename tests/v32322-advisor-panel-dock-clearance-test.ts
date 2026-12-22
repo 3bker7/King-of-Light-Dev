@@ -27,7 +27,7 @@ ok('guard in curated list',
   runTests.includes("'tests/v32322-advisor-panel-dock-clearance-test.ts'"));
 const adv = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 ok('portrait max-h formula, desktop 86dvh kept',
-  adv.includes('max-h-[86dvh] max-sm:portrait:max-h-[calc(100dvh-152px)]'));
+  adv.includes('max-h-[86dvh] max-lg:max-h-[calc(100dvh-152px)]'));
 ok('panel modal geometry source',
   adv.includes('fixed inset-0 z-50') &&
   adv.includes('aria-modal="true"') &&

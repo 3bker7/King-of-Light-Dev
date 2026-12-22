@@ -46,7 +46,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
   // V3.1107 owner ruling: centered window, not a bottom sheet.
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 pointer-events-none">
-      <div role="dialog" aria-modal="true" aria-label={STRINGS.modals.awayTitle} dir="rtl" onClick={(e) => e.stopPropagation()} data-ui="away-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[85dvh] flex flex-col overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-label={STRINGS.modals.awayTitle} dir="rtl" onClick={(e) => e.stopPropagation()} data-ui="away-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[85dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden">
         <div data-ui="away-hero" className="game-hero m-2 mb-0 flex items-center gap-2.5 px-4 py-3 panel-pinned-header">
           <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0">
             <Clock className="w-5 h-5" />

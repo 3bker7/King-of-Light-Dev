@@ -1,6 +1,6 @@
 {
- "version": "V3.2324",
- "digest": "8c9ceb24a6be03d330115963390496f4066fc9977fab972682eac1844f5b0f62",
+ "version": "V3.2328",
+ "digest": "8c9754183f2d1714a981fd7ef5f61f8413a455999edc2d6832d96d2c70b29b53",
  "files": [
   {
    "path": "index.html",
@@ -504,15 +504,15 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "c738be6fc6bfc3d29ef46534a35511b0067823d5adaddc80a23bad8edc52fff8"
+   "sha256": "a77f30fef71c813024590b6b1a5064f11d7d90604e3d27d104eba318a88e5ae6"
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "84bd1870b4895c145c882507b94829201cc3e7730856177225e88ee5eab1676a"
+   "sha256": "b7ade5c96f2dd337953d30269b019c1ec7acbe1c709458cd6def5d57b9daace7"
   },
   {
    "path": "src/components/BankOverlay.tsx",
-   "sha256": "4fdc9ddb5b73628bf789ccc9f61754b7211b40490185cdc7dc066ce87c1656c7"
+   "sha256": "e71a48e8475439fcd0c0e17f18923d2067a6161ac35ea292de13efb06d82ce87"
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
@@ -528,7 +528,7 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "9c522eca8f0e81e6baf53430fe44078da157423238572ee109c942f42105c365"
+   "sha256": "fee084a060a0a083fba862624e76ec06b411a7cff9d90009894259fa08a37d75"
   },
   {
    "path": "src/components/CitizenCard.tsx",
@@ -536,15 +536,15 @@
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
-   "sha256": "b872ab494477767205a52c60f49bf1b5a7109757722a546f4c2819fe5450b7f8"
+   "sha256": "14bb959421a5013e487bfa2d8ffaa50f462911e8bace4fce7c4c03030e76cee4"
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
-   "sha256": "18d4449fd62f9a6ac48d4a284b9d626ebe44ee4178278daf62a767ed6041cd2e"
+   "sha256": "7db9a6e0aef750a99bbfb8d0deaaa9fa70e4897a9cfa60771b284ee73abcd493"
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "8b0fc32be6566f420fadc91e39f131d8ba8aa7aba2d249b2162d0ea8c081e939"
+   "sha256": "72ffd1f7d4ce40159b9d9113bbda87ef8a621f7091855af222f19bc31db707bf"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "daf5556c063c43d6a7a57548a0a49fae5f151ecff554b9f1904c60186832a12e"
+   "sha256": "f27c01a60e2ea7c9382aa2e9da84584345d57b2e7614892d62c8b8aecf14399b"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "342ed8e04e31bbc26d6cf05783540fdf02ed8af35d721598e58f8bb7238c6da3"
+   "sha256": "6269354634e82646aa9894dc39a9f248d5799de42a3edc7a9d8675063bf24872"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "f3edb3304ae31d56737bad0d955835460cc6a7c3f4bbd606534b7722aa38fa9e"
+   "sha256": "a305d3e74ccffe504fb9ed1f2072fcdd421a50412d832114a2d8fee0dee002a1"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -620,7 +620,7 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "fc4ae1c4aaf9cca52676edf127d13318f50c6c02b689366a3386f43ff52d69ca"
+   "sha256": "96d419c57c38be26f7140bd828b68536c0534fca467c5d5ee9a462c71cbbbae6"
   },
   {
    "path": "src/components/SharesPanel.tsx",
@@ -628,7 +628,7 @@
   },
   {
    "path": "src/components/StockOverlay.tsx",
-   "sha256": "b1bbd70267e2308c29503decabeb3005ddec85742121638c8828cf2b0e85c59d"
+   "sha256": "4451a032ab4020640f0bde0e3dbb42a04e91c76317e7b4b36c005f0be86b5ab4"
   },
   {
    "path": "src/components/Ticker.tsx",
@@ -652,7 +652,7 @@
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "3876bc79db417cb8ae0c0c9315a3041b5fe542cc5fc57147c63cdd600e572908"
+   "sha256": "c9f929a5757b599ff0e0b6fbf9bd8e13fe31d81e516e867acb85b9c74a88e8ed"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "827778a8619d5941f7ab387f5743cfed8a34058d11cdb03d29217369ce9e7ac2"
+   "sha256": "c48f95aa7524d4bd6bb2e3dc83e77521156cea992a04e3b3d18bd4be95f9c6a3"
   },
   {
    "path": "src/game/visas.ts",

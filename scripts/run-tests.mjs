@@ -1468,6 +1468,7 @@ export const CURATED = [
   'tests/v32325-bank-settings-dock-clearance-test.ts',
   'tests/v32326-intro-card-popover-test.ts',
   'tests/v32327-stock-news-landscape-dock-test.ts',
+  'tests/v32328-centered-panels-landscape-dock-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

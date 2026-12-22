@@ -92,7 +92,7 @@ export function BourseModal({
         role="dialog"
         aria-modal="true"
         aria-label={STRINGS.bourse.title}
-        className="w-full max-w-xl max-h-[86vh] max-lg:portrait:max-h-[calc(100dvh-152px)] game-panel p-5 flex flex-col gap-3"
+        className="w-full max-w-xl max-h-[86vh] max-lg:max-h-[calc(100dvh-152px)] game-panel p-5 flex flex-col gap-3"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3 panel-pinned-header">
@@ -156,7 +156,7 @@ export function Level2CelebrationModal({ onClose }: Level2ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={STRINGS.modals.level2Title}
-        className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll game-panel p-5 space-y-4"
+        className="w-full max-w-md max-h-[92dvh] max-lg:max-h-[calc(100dvh-152px)] overflow-y-auto parchment-scroll game-panel p-5 space-y-4"
       >
         <div className="text-center space-y-2">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow">
@@ -208,7 +208,7 @@ export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={STRINGS.modals.level3Title}
-        className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll game-panel p-5 space-y-4 text-center"
+        className="w-full max-w-md max-h-[92dvh] max-lg:max-h-[calc(100dvh-152px)] overflow-y-auto parchment-scroll game-panel p-5 space-y-4 text-center"
       >
         <div className="w-12 h-12 mx-auto rounded-2xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow">
           <Award className="w-6 h-6" />
@@ -581,7 +581,7 @@ export function SettingsModal({
         role="dialog"
         aria-modal="true"
         aria-label={STRINGS.modals.settingsTitle}
-        className="w-full max-w-sm max-h-[92dvh] max-lg:portrait:max-h-[calc(100dvh-152px)] game-panel flex flex-col overflow-hidden"
+        className="w-full max-w-sm max-h-[92dvh] max-lg:max-h-[calc(100dvh-152px)] game-panel flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div data-ui="settings-hero" className="game-hero flex items-center justify-between px-4 py-3 panel-pinned-header m-2 mb-0">
