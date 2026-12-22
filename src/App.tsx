@@ -6344,9 +6344,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // V3.2336: bourse same geometry — panel 576x238
         // x134..710, sides 134 / below 76, no free band;
         // bourse-used latches in App, celebrates on close.
+        // V3.2337: embassies same geometry — panel 580x238
+        // x132..712, sides 132 / below 76, no free band;
+        // embassy-used latches in App, celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.1440: a guide replay the player picked shows even
         // while the main card is open — it used to be hidden by
