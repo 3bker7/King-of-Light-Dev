@@ -223,6 +223,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   const [loadElapsedMs, setLoadElapsedMs] = useState(0);
   const [redirectLost, setRedirectLost] = useState(false);
   const [authTimedOut, setAuthTimedOut] = useState(false);
+  // V3.2298 welcome once: auth truth resolves only on a
+  // real callback (or final failure / offline), never on
+  // the 2.5s cap — until then no generic welcome card.
+  const [authResolved, setAuthResolved] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [kingdomName, setKingdomName] = useState('');
@@ -402,6 +406,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // STEP settles on the first callback (with an honest wait cap).
   useEffect(() => {
     if (!onlineEnabled) {
+      setAuthResolved(true);
       markDone('auth');
       return;
     }
@@ -430,6 +435,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       authAttempts++;
       void subscribeAuthState((u) => {
         setUser(u);
+        setAuthResolved(true);
         // V3.990: restore arriving after its cap is a genuine
         // settle — clear the timeout flag so the unit counts.
         // V3.993: a real callback also clears any failure marks
@@ -457,6 +463,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         // V3.326: a failed session restore is a failed step with a
         // visible reason, never a silent wait for the cap.
         setAuthError(playerAuthErrorAr(err, 'تعذر استعادة حسابك'));
+        setAuthResolved(true);
         setFailedSteps((prev) => ({ ...prev, auth: true }));
         setFailedUnits((prev) => (prev.includes('auth') ? prev : [...prev, 'auth']));
         if (!authStepSettledRef.current) {
@@ -1249,11 +1256,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           ) : (
             <div className="entry-state-welcome">
               <div className="text-center text-xl font-extrabold text-[#FBF3DF]">
-                أهلاً بك في نور الشعب
+                {authResolved ? 'أهلاً بك في نور الشعب' : 'بنفتح حسابك…'}
               </div>
               <p className="entry-welcome-copy mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/80">
-                شعب يعمل ويأكل ويرضى ويغضب — قرارك يغيّر مصيرها.
+                {authResolved
+                  ? 'شعب يعمل ويأكل ويرضى ويغضب — قرارك يغيّر مصيرها.'
+                  : 'لحظة واحدة — بنتأكد من حسابك الأول.'}
               </p>
+              {authResolved && (
               <ul className="entry-feature-list mt-4 space-y-2.5">
                 <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
                   <Castle className="h-5 w-5 shrink-0 text-[#F5C04E]" />
@@ -1268,6 +1278,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   حفظ تلقائي في حسابك، يفتح على جهاز آخر
                 </li>
               </ul>
+              )}
               {onlineEnabled ? (
                 <>
                   {redirectLost && (
@@ -1278,6 +1289,11 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   {authPending && (
                     <div className="mt-4 text-center text-sm font-bold text-[#F5C04E]">
                       بنفتح حسابك… تقدر تدخل كضيف — حفظ الجهاز فقط.
+                    </div>
+                  )}
+                  {authTimedOut && !authResolved && (
+                    <div className="mt-4 text-center text-sm font-bold text-[#F5C04E]">
+                      الاتصال بطيء — ادخل كضيف أو سجّل دخولك.
                     </div>
                   )}
                   <div className="entry-welcome-actions">
