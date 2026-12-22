@@ -1282,8 +1282,15 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
     } else {
       // Whole plots he operated alone: a record is born carrying the
       // estate fractions — the heirs' shares plus the Bayt al-Mal
-      // fraction, summing to exactly 1.
+      // fraction, summing to exactly 1. V3.2282: a plot that
+      // already carries a record never births a second one —
+      // the deceased وكيل sits in privateOwnerId by design, so
+      // his shared plot lands in `plots`, and an unconditional
+      // push doubled ownership (two records, one cube, total 2)
+      // while redistribution below moved his fraction inside
+      // the standing record. The home-cube guard's own law.
       for (const plot of plots) {
+        if (m.assetShares.some((r) => r.cubeId === plot.id)) continue;
         m.assetShares.push({
           cubeId: plot.id,
           originCitizenId: record.citizenId,

@@ -1422,6 +1422,7 @@ export const CURATED = [
   'tests/v32279-estate-auto-liquidation-split-test.ts',
   'tests/v32280-estate-manager-emigration-succession-test.ts',
   'tests/v32281-estate-seat-manager-reconcile-test.ts',
+  'tests/v32282-estate-duplicate-record-death-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
