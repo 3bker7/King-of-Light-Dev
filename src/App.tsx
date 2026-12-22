@@ -1017,7 +1017,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const next: PanelOpenState = {
       objectivesOpen, provincesOpen, openBuildCategory,
       advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen,
-      bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen,
+      bourseOpen: bourseModalOpen && (playerLevel >= 2 || isDeveloperModeActive), settingsOpen: settingsModalOpen,
       notificationsOpen, stockOpen, hudDetail,
       marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,
       sharedOpen: sharedWorldOpen, worldMapOpen,
@@ -1081,7 +1081,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const next: PanelOpenState = {
       objectivesOpen, provincesOpen, openBuildCategory,
       advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen,
-      bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen,
+      bourseOpen: bourseModalOpen && (playerLevel >= 2 || isDeveloperModeActive), settingsOpen: settingsModalOpen,
       notificationsOpen, stockOpen, hudDetail,
       marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,
       sharedOpen: sharedWorldOpen, worldMapOpen,
@@ -2721,11 +2721,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       // later handler can re-arm or swallow the layer decision.
       e.preventDefault();
       e.stopPropagation();
+      // V3.2354: admin/bourse read their render conditions
+      // (dev/worldUser, level>=2/dev) — invisible layers
+      // must not eat Escape (ChatGPT GO; selection/citizen/
+      // landOffer HOLD with recorded reasons).
       const layer = topmostEscapeLayer({
         panels: {
           objectivesOpen, provincesOpen, openBuildCategory,
           advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen,
-          bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen,
+          bourseOpen: bourseModalOpen && (playerLevel >= 2 || isDeveloperModeActive), settingsOpen: settingsModalOpen,
           notificationsOpen, stockOpen, hudDetail,
           marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,
           sharedOpen: sharedWorldOpen, worldMapOpen,
@@ -2750,7 +2754,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         selectionOpen: selectedCubeId !== null && !palacePanelOpen,
         adviceNoticeOpen: Boolean(adviceNoticeAr),
         awayReportOpen: Boolean(awayReport),
-        adminOpen: adminConsoleOpen,
+        adminOpen: adminConsoleOpen && isDeveloperModeActive && Boolean(worldUser),
         level2Open: showLevel2Modal,
         level3Open: showLevel3Modal,
         tutorialOptionsOpen: tutorialOptionsOpen &&
@@ -2912,6 +2916,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     absenceGate,
     state.warehouse,
     effectiveGateLevel,
+    playerLevel,
+    isDeveloperModeActive,
+    worldUser,
   ]);
 
   // Cancel active build theme if materials (Level 2+) drop below its
@@ -5148,7 +5155,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           (absenceGate?.status === 'untrusted'),
         noticeOpen: Boolean(adviceNoticeAr),
         topBarOpen: topBarLayer !== null,
-        adminOpen: adminConsoleOpen,
+        adminOpen: adminConsoleOpen && isDeveloperModeActive && Boolean(worldUser),
       }) &&
         lastPanel && (
           <button
