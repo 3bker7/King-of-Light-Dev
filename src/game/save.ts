@@ -2290,11 +2290,13 @@ export function simulateOfflineProgress(
         privateAds: nextPrivateAds,
         policeRecords: nextPoliceRecords,
         totalMonths: nextTotalMonths,
+        shareOffers: nextShareOffers,
       });
       nextCubes = emig.cubes;
       nextCitizens = emig.citizens;
       nextPrivateAds = emig.privateAds;
       nextPoliceRecords = emig.policeRecords;
+      nextShareOffers = emig.shareOffers;
       const exitedSilver = sweepExitedCitizenSilver(
         prevBeforeRec,
         nextCitizens

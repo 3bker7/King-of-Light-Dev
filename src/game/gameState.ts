@@ -3753,11 +3753,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             privateAds: nextPrivateAds,
             policeRecords: nextPoliceRecords,
             totalMonths: nextTotalMonths,
+            shareOffers: nextShareOffers,
           });
           nextCubes = emig.cubes;
           nextCitizens = emig.citizens;
           nextPrivateAds = emig.privateAds;
           nextPoliceRecords = emig.policeRecords;
+          nextShareOffers = emig.shareOffers;
         }
 
         // Complaints FIX 5: event-driven daily matching — a workplace

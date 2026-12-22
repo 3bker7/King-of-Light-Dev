@@ -11,6 +11,7 @@ import type {
   Cube,
   PoliceRecord,
   PrivateAd,
+  ShareOffer,
   TaxPolicy,
   ThemeId,
 } from './types';
@@ -615,15 +616,30 @@ export function cleanupEmigratedPrivateOwners(input: {
   privateAds: PrivateAd[];
   policeRecords: PoliceRecord[];
   totalMonths: number;
+  /** V3.2267: standing share-sale offers; a departed
+   *  seller's offer dies here, mirroring the dead
+   *  seller's in the inheritance pass (V3.2257). */
+  shareOffers?: ShareOffer[];
 }): {
   cubes: Cube[];
   citizens: Citizen[];
   privateAds: PrivateAd[];
   policeRecords: PoliceRecord[];
+  shareOffers: ShareOffer[];
   revertedPlots: number;
 } {
   const currentMonth = Math.max(0, Math.trunc(input.totalMonths));
   const livingIds = new Set<number>(input.citizens.map((c) => c.id));
+  // V3.2267: an offer whose seller is no longer
+  // living is a zombie contract — the panel read
+  // «مواطن غير معروف يعرض…» with an accept button
+  // that could only fail. Filtered before the
+  // no-emigrated-owner early return: a departed
+  // seller who owned no private plot still leaves
+  // his offer behind.
+  const nextShareOffers = (input.shareOffers ?? []).filter(
+    (o) => livingIds.has(o.sellerId)
+  );
   const prevById = new Map<number, Citizen>();
   for (const c of input.previousCitizens) {
     prevById.set(c.id, c);
@@ -646,6 +662,7 @@ export function cleanupEmigratedPrivateOwners(input: {
       citizens: input.citizens,
       privateAds: input.privateAds,
       policeRecords: input.policeRecords,
+      shareOffers: nextShareOffers,
       revertedPlots: 0,
     };
   }
@@ -705,6 +722,7 @@ export function cleanupEmigratedPrivateOwners(input: {
     citizens: nextCitizens,
     privateAds: nextAds,
     policeRecords: nextPoliceRecords,
+    shareOffers: nextShareOffers,
     revertedPlots,
   };
 }

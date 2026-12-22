@@ -1245,11 +1245,13 @@ export function runMonthlyProcessor(
     privateAds,
     policeRecords,
     totalMonths: nextTotalMonths,
+    shareOffers,
   });
   cubes = emigCleanup.cubes;
   citizens = emigCleanup.citizens;
   privateAds = emigCleanup.privateAds;
   policeRecords = emigCleanup.policeRecords;
+  shareOffers = emigCleanup.shareOffers;
 
   // Mizan م4 — the wage-pressure evolution for the month that is
   // about to begin. It reads the labour market exactly as this
