@@ -761,7 +761,8 @@ export function runMonthlyProcessor(
     mpCubeIds,
     mpCitizensById,
     nextTotalMonths,
-    eternalRecord
+    eternalRecord,
+    departureRecord
   );
   let shareOffers: ShareOffer[] = sanitizeShareOffersOnHydrate(
     input.shareOffers,

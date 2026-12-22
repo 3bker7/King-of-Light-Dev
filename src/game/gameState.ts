@@ -1322,7 +1322,8 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     hydratedCubeIds,
     hydratedCitizensById,
     totalMonths,
-    hydratedEternalRecord
+    hydratedEternalRecord,
+    hydratedDepartureRecord
   );
   const hydratedShareOffers = sanitizeShareOffersOnHydrate(
     saved.shareOffers,

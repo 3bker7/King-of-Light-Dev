@@ -26,6 +26,7 @@ import type {
   Citizen,
   Cube,
   DeceasedRecord,
+  DepartureRecord,
   LedgerEntry,
   ResidenceRight,
   ShareOffer,
@@ -254,7 +255,8 @@ export function sanitizeAssetSharesOnHydrate(
   validCubeIds: Set<number>,
   citizensById: Map<number, Citizen>,
   totalMonths: number,
-  eternalRecord?: readonly DeceasedRecord[]
+  eternalRecord?: readonly DeceasedRecord[],
+  departureRecord?: readonly DepartureRecord[]
 ): AssetShareRecord[] {
   if (!Array.isArray(raw)) return [];
   // V3.2260: heal pre-stamp records — while the origin
@@ -284,6 +286,33 @@ export function sanitizeAssetSharesOnHydrate(
       if (name) eternalNameById.set(cid, name);
     }
   }
+  // V3.2269: a shareholder who emigrated inside the
+  // session is absent from the living registry at
+  // this boundary, but his departure is recorded.
+  // His fraction folds into Bayt al-Mal (mirroring
+  // his land reverting to the crown and a heirless
+  // death's fraction joining the palace) instead of
+  // dropping the whole record and the living
+  // partners' ledger with it. Only well-formed
+  // departure entries prove it; an unproven absent
+  // id still drops the record (anti-forgery D4).
+  const departedIds = new Set<number>();
+  if (Array.isArray(departureRecord)) {
+    for (const entry of departureRecord) {
+      if (!entry || typeof entry !== 'object') continue;
+      const cid =
+        typeof entry.citizenId === 'number' &&
+        Number.isFinite(entry.citizenId)
+          ? Math.trunc(entry.citizenId)
+          : -1;
+      if (cid < 1) continue;
+      if (
+        typeof entry.name !== 'string' ||
+        entry.name.trim().length === 0
+      ) continue;
+      departedIds.add(cid);
+    }
+  }
   const out: AssetShareRecord[] = [];
   const seenCubes = new Set<number>();
   for (const item of raw) {
@@ -298,6 +327,7 @@ export function sanitizeAssetSharesOnHydrate(
     if (!Array.isArray(rec.shares)) continue;
     // Merge duplicate entries per citizen in exact arithmetic.
     const merged = new Map<number, Frac>();
+    let absentFrac = FRAC_ZERO;
     let valid = true;
     for (const s of rec.shares) {
       if (!s || typeof s !== 'object') { valid = false; break; }
@@ -308,9 +338,15 @@ export function sanitizeAssetSharesOnHydrate(
         typeof e.den !== 'number' || !Number.isFinite(e.den)
       ) { valid = false; break; }
       const cid = Math.trunc(e.citizenId);
-      if (!citizensById.has(cid)) { valid = false; break; }
       const f = frac(Math.trunc(e.num), Math.trunc(e.den));
       if (f.n <= 0 || fCmp(f, FRAC_ONE) > 0) { valid = false; break; }
+      if (!citizensById.has(cid)) {
+        // Proven departed: fold to Bayt al-Mal below.
+        // Unproven absent: corrupt/forged, drop whole.
+        if (!departedIds.has(cid)) { valid = false; break; }
+        absentFrac = fAdd(absentFrac, f);
+        continue;
+      }
       merged.set(cid, fAdd(merged.get(cid) ?? FRAC_ZERO, f));
     }
     const palaceFrac = frac(
@@ -321,11 +357,13 @@ export function sanitizeAssetSharesOnHydrate(
         ? Math.trunc(rec.palaceDen)
         : 1
     );
-    if (!valid || (merged.size === 0 && palaceFrac.n === 0)) continue;
+    // No living shareholder left: full reversion —
+    // the record dies, mirroring redistributeShareOnDeath.
+    if (!valid || merged.size === 0) continue;
     if (palaceFrac.n < 0 || fCmp(palaceFrac, FRAC_ONE) > 0) continue;
     const total = [...merged.values()].reduce(
       (a, f) => fAdd(a, f),
-      palaceFrac
+      fAdd(palaceFrac, absentFrac)
     );
     // A record whose fractions (citizens + Bayt al-Mal) do not sum to
     // exactly 1 is corrupt — it is dropped whole rather than silently
@@ -334,6 +372,7 @@ export function sanitizeAssetSharesOnHydrate(
     // stays with its recorded operator until a future settlement
     // rebuilds the ledger.
     if (total.n !== 1 || total.d !== 1) continue;
+    const finalPalaceFrac = fAdd(palaceFrac, absentFrac);
     const managerCitizen =
       typeof rec.managerId === 'number' && Number.isFinite(rec.managerId)
         ? citizensById.get(Math.trunc(rec.managerId))
@@ -372,8 +411,8 @@ export function sanitizeAssetSharesOnHydrate(
         num: f.n,
         den: f.d,
       })),
-      palaceNum: palaceFrac.n,
-      palaceDen: palaceFrac.d,
+      palaceNum: finalPalaceFrac.n,
+      palaceDen: finalPalaceFrac.d,
       createdMonth:
         typeof rec.createdMonth === 'number' && Number.isFinite(rec.createdMonth)
           ? Math.max(0, Math.trunc(rec.createdMonth))

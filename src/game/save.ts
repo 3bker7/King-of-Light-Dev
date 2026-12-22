@@ -1686,7 +1686,8 @@ export function simulateOfflineProgress(
     offlineCubeIds,
     offlineCitizensById,
     nextTotalMonths,
-    nextEternalRecord
+    nextEternalRecord,
+    nextDepartureRecord
   );
   let nextShareOffers = sanitizeShareOffersOnHydrate(
     saved.shareOffers,
