@@ -143,7 +143,7 @@ export function SharesPanel({
               <span className="text-[#2D6E3B]">حق سكن محمي</span>
             )}
           </div>
-          <div className="opacity-80">
+          <div role="status" aria-live="polite" className="opacity-80">
             تركة {nameOf(record.originCitizenId)} · الوكيل:{' '}
             {record.managerId !== null ? nameOf(record.managerId) : 'القصر يدير (لا وكيل بالغ)'}
           </div>
