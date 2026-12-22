@@ -1370,6 +1370,7 @@ export const CURATED = [
   'tests/v32227-palace-people-page-live-test.ts',
   'tests/v32228-worldmap-search-empty-live-test.ts',
   'tests/v32229-palace-people-empty-live-test.ts',
+  'tests/v32230-hud-people-filter-empty-live-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

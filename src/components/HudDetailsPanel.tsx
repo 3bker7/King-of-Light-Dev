@@ -323,7 +323,7 @@ function PopulationBody({
         ))}
       </div>
       {shown.length === 0 ? (
-        <p className="text-sm font-bold">لا أحد في هذا الفلتر.</p>
+        <p role="status" aria-live="polite" className="text-sm font-bold">لا أحد في هذا الفلتر.</p>
       ) : filter === 'families' ? (
         <div className="space-y-3">
           {families.map((family) => (
