@@ -26,9 +26,9 @@ const bar = readFileSync('src/components/TopBar.tsx', 'utf8');
 // gap 3->2 over 5 chips = 5; level px 4->2 = 4 and
 // 12px->11px text ~7; four vital icons 16->14 = 8.
 const pieces: [string, string, number][] = [
-  ['header portrait px 4', 'max-sm:portrait:px-[max(0.25rem', 8],
-  ['header portrait gap 1', 'max-sm:portrait:gap-px shrink-0 shadow-sm', 15],
-  ['vitals portrait gap 1', 'max-sm:portrait:gap-px shrink-0">', 12],
+  ['header portrait px 2 (V3.2305)', 'max-sm:portrait:px-[max(0.125rem', 12],
+  ['header portrait gap 0 (V3.2305)', 'max-sm:portrait:gap-0 shrink-0 shadow-sm', 20],
+  ['vitals portrait gap 0 (V3.2305)', 'max-sm:portrait:gap-0 shrink-0">', 16],
   ['chip portrait px 4', 'max-sm:portrait:px-1 max-sm:portrait:min-h-[28px]', 20],
   ['chip portrait inner gap 2', 'max-sm:portrait:gap-[2px]', 5],
   ['level portrait px 2', 'max-sm:portrait:!px-0.5', 4],

@@ -34,18 +34,18 @@ ok('satisfaction touch width 44 portrait, centred',
   satCls.includes('max-sm:portrait:min-w-11') &&
   satCls.includes('justify-center'),
   satCls.slice(0, 200));
-ok('population not widened unbudgeted',
-  !chip('population').includes('min-w-11'));
+ok('population widened funded (V3.2305)',
+  chip('population').includes('max-sm:portrait:min-w-11'));
 ok('stars keep 44 (V3.2297)',
   chip('stars').includes('max-sm:portrait:min-w-11'));
 ok('shared chipCls carries no min-w',
   !/const chipCls =\s*\n?\s*'[^']*min-w/.test(bar));
 const vitalsGap1 =
-  bar.includes('max-sm:portrait:gap-px shrink-0">');
+  bar.includes('max-sm:portrait:gap-0 shrink-0">');
 const headerGap1 =
-  bar.includes('max-sm:portrait:gap-px shrink-0 shadow-sm');
-ok('vitals portrait gap 1 funds 4', vitalsGap1);
-ok('header portrait gap 1 funds 4', headerGap1);
+  bar.includes('max-sm:portrait:gap-0 shrink-0 shadow-sm');
+ok('vitals portrait gap 0 funds (V3.2305)', vitalsGap1);
+ok('header portrait gap 0 funds (V3.2305)', headerGap1);
 ok('settings/fold/stock stay 44',
   (bar.match(/min-w-11/g) ?? []).length >= 5 &&
   bar.includes('data-ui="header-settings"'));
@@ -65,8 +65,8 @@ ok('390x844 satisfaction 44, margin beats fluctuation',
   `funded ${funded} cost ${satCost} margin ${margin}`);
 ok('390x844 row fits, settings unclipped',
   margin >= 0, `margin ${margin}`);
-ok('population residual honestly unfunded',
-  44 - 32.7 > margin, `pop cost ${44 - 32.7} margin ${margin}`);
+ok('population funded later V3.2305 (see v32305)',
+  chip('population').includes('max-sm:portrait:min-w-11'));
 let sim: any = createFreshGameState(7);
 const t0 = Date.now();
 for (let i = 0; i < 60; i++)

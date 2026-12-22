@@ -38,8 +38,8 @@ ok('level badge stacks portrait, labels stay',
   bar.includes('max-sm:portrait:flex-col') &&
   bar.includes('مملكة') && bar.includes('خبرة') &&
   bar.includes('max-sm:portrait:hidden"> · </span>'));
-ok('vitals portrait gap 1 (V3.2302 funding)',
-  bar.includes('max-sm:portrait:gap-px shrink-0'));
+ok('vitals portrait gap 0 (V3.2304 funding)',
+  bar.includes('max-sm:portrait:gap-0 shrink-0'));
 ok('settings stays in header (owner law)',
   bar.includes('data-ui="header-settings"'));
 ok('no new aria-label in TopBar',
