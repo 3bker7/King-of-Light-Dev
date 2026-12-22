@@ -500,6 +500,7 @@ export function SharedWorldOverlay({
               <div className="flex gap-1.5">
                 <input
                   type="text"
+                  aria-label="الكود الترويجي"
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}
                   placeholder="أدخل الكود هنا"
