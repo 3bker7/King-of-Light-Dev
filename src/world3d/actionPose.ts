@@ -38,9 +38,17 @@ const TAU = Math.PI * 2;
 /** Asymmetric strike: slow raise, fast chop (dig/hammer feel). */
 function strike(phase: number): number {
   const t = ((phase % TAU) + TAU) % TAU / TAU;
-  return t < 0.62
-    ? -1 + (t / 0.62) * 0.35 // wind up overhead
-    : -0.65 + ((t - 0.62) / 0.38) * 1.65; // chop down through
+  // V3.2288: continuous cycle — the old waveform drifted
+  // overhead then snapped 1 -> -1 at the wrap, teleporting
+  // both arms ~109deg in one frame every cycle. Now k=1
+  // (arms down) at both ends: smooth slow raise over 62%,
+  // accelerating chop through the rest, same [-1,1] range.
+  if (t < 0.62) {
+    const u = t / 0.62;
+    return 1 - 2 * (u * u * (3 - 2 * u)); // wind up overhead
+  }
+  const u = (t - 0.62) / 0.38;
+  return -1 + 2 * u * u; // chop down through
 }
 
 export function actionPose(action: CitizenAction, phase: number): ActionPose {
