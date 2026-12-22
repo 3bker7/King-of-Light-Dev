@@ -128,8 +128,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const [idleMs, setIdleMs] = useState(0);
   const lastAct = useRef(Date.now());
   const idleHint = step ? tutorialIdleHint(step, beats, idleMs) : null;
+  // V3.2290: reopening the same step restarts the
+  // clock — closed time is not player idleness, so
+  // active joins the reset law beside step/beat.
   useEffect(() => { lastAct.current = Date.now(); setIdleMs(0); },
-    [step?.id, beat?.id]);
+    [active, step?.id, beat?.id]);
   useEffect(() => {
     if (!active) return;
     const act = () => { lastAct.current = Date.now(); };
