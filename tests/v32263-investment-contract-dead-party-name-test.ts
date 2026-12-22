@@ -92,10 +92,10 @@ const healed = withDead([
   { citizenId: 901, name: 'حسن الشريك' },
 ]);
 ok('contract names the dead founder',
-  healed?.founderNameAr === 'سالم النجار',
+  healed?.founderNameAr === 'سالم النجار · متوفى',
   healed?.founderNameAr);
 ok('contract names the dead partner',
-  healed?.partnerNamesAr[0] === 'حسن الشريك',
+  healed?.partnerNamesAr[0] === 'حسن الشريك · متوفى',
   healed?.partnerNamesAr.join(' | '));
 ok('unknown partner stays honestly absent',
   healed?.partnerNamesAr[1] === 'شريك مش موجود دلوقتي',
@@ -118,7 +118,7 @@ const dup = withDead([
   { citizenId: 900, name: 'سالم النجار' },
 ]);
 ok('last valid eternal entry wins',
-  dup?.founderNameAr === 'سالم النجار',
+  dup?.founderNameAr === 'سالم النجار · متوفى',
   dup?.founderNameAr);
 const livingState: any =
   createFreshGameState(1_700_000_000_000, 4242);

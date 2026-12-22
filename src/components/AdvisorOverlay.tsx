@@ -909,7 +909,7 @@ export function AdvisorOverlay({
                   <div key={req.id} className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-extrabold text-[#2B2118] truncate">
-                        {applicant?.name ?? 'مواطن'} — {STRINGS.themes[req.businessThemeId].name}
+                        {row.founderNameAr} — {STRINGS.themes[req.businessThemeId].name}
                       </span>
                       <span className="font-extrabold text-[#8A5F12] shrink-0 tabular-nums-latin">
                         الإجمالي {planTotal} ذهب

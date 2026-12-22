@@ -2257,9 +2257,6 @@ export function Inspector({
                 const dist = targetCube
                   ? getManhattanDistanceToPalace(state.cubes, targetCube)
                   : 0;
-                const applicantAge = applicant
-                  ? ageYears(applicant, state.totalMonths)
-                  : 0;
                 const jobLabel = landApplicantJobLabelAr(applicant, state.cubes, state.citizens, state.totalMonths);
                 const row = investmentView.requests.find(
                   (r) => r.requestId === req.id
@@ -2282,10 +2279,12 @@ export function Inspector({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-extrabold text-[#2B2118] truncate">
-                        {applicant?.name ?? 'مواطن'}{' '}
-                        <span className="font-bold text-[#6F5C43] tabular-nums-latin">
-                          ({yearsCountAr(applicantAge)})
-                        </span>
+                        {row.founderNameAr}
+                        {applicant && (
+                          <span className="font-bold text-[#6F5C43] tabular-nums-latin">
+                            {' '}({yearsCountAr(ageYears(applicant, state.totalMonths))})
+                          </span>
+                        )}
                       </span>
                       <span className="font-extrabold text-[#8A5F12] shrink-0 tabular-nums-latin">
                         {req.price} ذهب

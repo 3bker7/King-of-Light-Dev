@@ -232,33 +232,47 @@ type InvestmentState = Pick<
   | 'citizens' | 'cubes' | 'landRequests' | 'investmentContracts'
   | 'gold' | 'treasurySilver' | 'totalMonths' | 'prices'
   | 'lastPayroll' | 'privateAds' | 'eternalRecord'
+  | 'departureRecord'
 >;
 
-// V3.2263: a contract founder/partner may die
-// in-session while his contract stays (monthly
-// settlement returns it as-is when the founder is
-// absent; hydrate alone prunes it); the eternal
-// record retains his real name under the same id,
-// so contract names fall back living -> eternal
-// (last well-formed entry, mirroring V3.2261
-// dailyBond) -> the existing honest fallback.
-// Land requests stay living-only: a request's
-// survival past its requester's death is unproven.
-const contractNameOf = (
-  state: InvestmentState, id: number, fallback: string
-): string => {
-  const living = state.citizens.find((c) => c.id === id)?.name;
-  if (living) return living;
-  const eternal = Array.isArray(state.eternalRecord)
-    ? state.eternalRecord : [];
-  for (let i = eternal.length - 1; i >= 0; i--) {
-    const rec = eternal[i] as
+// V3.2263/V3.2264: a contract founder/partner or
+// land-request applicant may die or leave the
+// kingdom in-session while his contract/request
+// stays (monthly settlement returns a contract
+// as-is when the founder is absent and hydrate
+// alone prunes it; visa/daily exits spread state
+// without touching contracts or requests, and a
+// request is pruned only at the monthly pass); the
+// eternal and departure records retain his real
+// name under the same id, so party names fall back
+// living -> eternal -> departure (last well-formed
+// entry each, mirroring V3.2261 dailyBond and
+// V3.2262 conversation book) -> the existing honest
+// fallback, with a status suffix so a bare name
+// never implies the party is still here.
+const recordedNameOf = (
+  record: unknown, id: number
+): string | null => {
+  const entries = Array.isArray(record) ? record : [];
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const rec = entries[i] as
       { citizenId?: unknown; name?: unknown } | null;
     if (rec && rec.citizenId === id &&
       typeof rec.name === 'string' && rec.name.trim()) {
       return rec.name;
     }
   }
+  return null;
+};
+const partyNameOf = (
+  state: InvestmentState, id: number, fallback: string
+): string => {
+  const living = state.citizens.find((c) => c.id === id)?.name;
+  if (living) return living;
+  const dead = recordedNameOf(state.eternalRecord, id);
+  if (dead) return `${dead} · متوفى`;
+  const departed = recordedNameOf(state.departureRecord, id);
+  if (departed) return `${departed} · غادر المملكة`;
   return fallback;
 };
 
@@ -406,7 +420,7 @@ function requestView(
   ];
   return {
     requestId: req.id,
-    founderNameAr: applicant?.name ?? 'مواطن',
+    founderNameAr: partyNameOf(state, req.citizenId, 'مواطن'),
     themeNameAr: STRINGS.themes[req.businessThemeId].name,
     landPriceGold,
     projectCostGold,
@@ -446,7 +460,7 @@ function contractRow(
       ? [contract.partnerCitizenId]
       : [];
   const partnerNamesAr = partnerIds.map(
-    (id) => contractNameOf(state, id, 'شريك مش موجود دلوقتي')
+    (id) => partyNameOf(state, id, 'شريك مش موجود دلوقتي')
   );
   const ageMonths = Math.max(
     0, Math.trunc(state.totalMonths) - contract.startMonth
@@ -457,7 +471,7 @@ function contractRow(
     : [];
   return {
     contractId: contract.id,
-    founderNameAr: contractNameOf(state, contract.founderId, 'مواطن'),
+    founderNameAr: partyNameOf(state, contract.founderId, 'مواطن'),
     themeNameAr: themeId ? STRINGS.themes[themeId].name : 'مشروع',
     partnerNamesAr,
     ageMonths,
