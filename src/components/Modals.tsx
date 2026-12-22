@@ -769,6 +769,7 @@ export function SettingsModal({
               <input
                 type="text"
                 aria-label="اسم المملكة"
+                autoComplete="off"
                 aria-describedby="settings-kingdom-name-label"
                 maxLength={MAX_KINGDOM_NAME_LENGTH}
                 value={kingdomInput}
@@ -786,6 +787,7 @@ export function SettingsModal({
               <input
                 type="text"
                 aria-label="اسم الحاكم"
+                autoComplete="off"
                 aria-describedby="settings-ruler-name-label"
                 maxLength={MAX_RULER_NAME_LENGTH}
                 value={rulerInput}
