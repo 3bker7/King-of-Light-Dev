@@ -1355,6 +1355,7 @@ export const CURATED = [
   'tests/v32212-promo-result-status-test.ts',
   'tests/v32213-profile-error-alert-test.ts',
   'tests/v32214-signout-error-alert-test.ts',
+  'tests/v32215-golden-pin-error-alert-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

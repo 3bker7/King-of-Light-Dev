@@ -33,7 +33,7 @@ ok('one sign-out error spot', spots.length === 1,
 ok('sign-out error announced as alert',
   !!spots[0] && spots[0].includes('role="alert"'));
 ok('alert counts exact, no scope creep',
-  (modals.match(/role="alert"/g) || []).length === 2 &&
+  (modals.match(/role="alert"/g) || []).length === 3 &&
   (overlay.match(/role="alert"/g) || []).length === 3);
 ok('error text unchanged',
   !!spots[0] && spots[0].includes('{signOutError}'));

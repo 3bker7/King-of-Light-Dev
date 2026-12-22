@@ -934,7 +934,7 @@ export function SettingsModal({
           )}
 
           {goldenPinError && (
-            <p className="text-xs font-bold leading-relaxed text-[#A83629]">
+            <p role="alert" className="text-xs font-bold leading-relaxed text-[#A83629]">
               {goldenPinError}
             </p>
           )}
