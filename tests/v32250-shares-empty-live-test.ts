@@ -41,8 +41,8 @@ ok('shares empty line is a polite status live region',
   /<p role="status" aria-live="polite" className="text-\[#6F5C43\]">\s*لا حاجات مشتركة بعد/.test(shares));
 ok('no plain shares empty p remains',
   !shares.includes('<p className="text-[#6F5C43]">'));
-ok('status not alert, one status line in panel',
-  count(shares, 'role="status"') === 1 &&
+ok('status not alert, two status lines in panel',
+  count(shares, 'role="status"') === 2 &&
   count(shares, 'role="alert"') === 0);
 ok('line is the records empty branch',
   shares.includes('{records.length === 0 && ('));

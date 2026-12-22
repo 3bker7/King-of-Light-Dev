@@ -188,7 +188,7 @@ export function SharesPanel({
                   {nameOf(offer.sellerId)} يعرض {fracText(offer.num, offer.den)} من{' '}
                   {assetLabel(offer.cubeId)} مقابل {silverText(offer.priceSilver)}
                 </div>
-                <div className={inShufa ? 'text-[#8A5F12]' : 'opacity-80'}>
+                <div role="status" aria-live="polite" className={inShufa ? 'text-[#8A5F12]' : 'opacity-80'}>
                   {inShufa
                     ? 'نافذة الشفعة مفتوحة: العرض للشركاء الورثة فقط حتى نهاية هذا الشهر.'
                     : 'العرض مفتوح لأي بالغ قادر — بعقد فوري عند القبول.'}
