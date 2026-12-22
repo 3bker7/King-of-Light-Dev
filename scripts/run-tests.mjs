@@ -1330,6 +1330,7 @@ export const CURATED = [
   'tests/v32187-build-sheet-region-name-test.ts',
   'tests/v32188-perf-details-controls-test.ts',
   'tests/v32189-alert-routes-controls-test.ts',
+  'tests/v32190-market-filter-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

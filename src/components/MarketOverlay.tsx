@@ -324,6 +324,7 @@ export function MarketOverlay({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <select
+                    aria-label="تصفية العروض حسب المورد"
                     value={resourceFilter}
                     onChange={(e) =>
                       setResourceFilter(e.target.value as TradedResourceKey | 'all')
