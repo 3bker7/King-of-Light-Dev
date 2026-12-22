@@ -83,8 +83,14 @@ ok('search field premise (label + panel)',
   dock.includes('aria-label="حقل البحث"') &&
   dock.includes('data-search-panel="true"'));
 const app = readFileSync('src/App.tsx', 'utf8');
-ok('App never latches search-used from query state',
-  !app.includes("'search-used'"));
+// V3.2368: card gated behind panel, so real typing latches
+// in App via onSearchTyped (field onChange only); query
+// state fills programmatically and must never latch.
+ok('App latches search-used on real typing only',
+  app.includes('onSearchTyped=') &&
+  app.includes('value.trim()') &&
+  app.includes('onSearchQueryChange={setSearchQuery}') &&
+  (dock.match(/onSearchTyped\?\.\(/g) ?? []).length === 1);
 // Beats unchanged: open then write, done only on search-used.
 const opened = tut.tutorialBeats(step, [], ['search-opened'], 1);
 ok('opened alone leaves use beat current',

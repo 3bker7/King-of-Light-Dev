@@ -5245,6 +5245,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             onSearchOpenChange={handleSetSearchOpen}
             searchQuery={searchQuery}
             onSearchQueryChange={setSearchQuery}
+            onSearchTyped={(value) => {
+              // V3.2368: real typing finishes search-used
+              // (card gated behind the panel now); programmatic
+              // query fills never reach this handler.
+              if (value.trim()) setOpenedFlags((prev) =>
+                prev.includes('search-used') ? prev : [...prev, 'search-used']);
+            }}
             searchOpen={searchPanelOpen}
             onSearchCitizen={(id) => {
               // V3.664 Instinct V3.650: search carries the registry
@@ -6446,7 +6453,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // palace-used latch in App, celebrate on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed

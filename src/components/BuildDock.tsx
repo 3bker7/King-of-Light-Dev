@@ -92,6 +92,10 @@ interface BuildDockProps {
    *  the dock remounts or swaps rail variant. */
   searchQuery?: string;
   onSearchQueryChange?: (query: string) => void;
+  /** V3.2368: real typing in the field only — App latches
+   *  tutorial search-used from this, never from query state
+   *  (return-to-place fills that programmatically). */
+  onSearchTyped?: (value: string) => void;
   /** V3.443 Instinct: crown dead across V3.437-V3.442 while the
    *  palace building press worked. Desktop rail and mobile bar both
    *  rendered (one CSS-hidden) with identical aria-labels, so a
@@ -163,6 +167,7 @@ export function BuildDock({
   searchOpen: searchOpenProp,
   searchQuery: searchQueryProp,
   onSearchQueryChange,
+  onSearchTyped,
   isNarrow = false,
 }: BuildDockProps) {
   // V3.450 Instinct V3.449: internal search state was a second
@@ -454,7 +459,7 @@ export function BuildDock({
         <div id="search-panel" data-search-panel="true" className="fixed inset-x-2 top-[calc(56px+env(safe-area-inset-top))] lg:inset-x-auto lg:right-[64px] lg:top-2 z-[70] w-auto lg:w-[320px] rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] shadow-2xl p-2.5">
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4 text-[#14524A] shrink-0" />
-            <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+            <input autoFocus value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); onSearchTyped?.(e.target.value); }}
               placeholder="ابحث: بيت، قمح، مواطن، أرض…" aria-label="حقل البحث"
               className="flex-1 min-h-11 min-w-0 rounded-lg border border-[#C9962E] bg-white px-2 py-2 text-sm font-bold text-[#2B2118]" />
             <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
