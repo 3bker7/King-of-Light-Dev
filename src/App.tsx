@@ -6420,9 +6420,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // 76, portrait full-width sheet; card sat on the
         // rows stealing taps. notifications-used latches
         // in App on navigate, celebrates on close.
+        // V3.2364: settings same geometry — panel 384x238
+        // landscape x230..614, sides 230 / below 76,
+        // portrait 358x692 sides 16; card sat on the
+        // settings rows stealing taps. settings-used
+        // latches in App on a real change, celebrates
+        // on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && openOfficeTab === null &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && openOfficeTab === null &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
