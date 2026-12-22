@@ -703,7 +703,7 @@ export function TopBar({
             unreachable). Now a real 44px touch segment joined to
             the menu pill; advice opens from main screen with no
             extra block. At 2xl the header advisor row carries it. */}
-        <div className="2xl:hidden flex items-center gap-1.5">
+        <div className="2xl:hidden flex items-center gap-1.5 max-sm:portrait:max-w-[calc(100vw-16px)]">
         <button
           type="button"
           data-ui="menu-pill"
@@ -751,12 +751,12 @@ export function TopBar({
           }}
           title="المستشار الملكي"
           aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${alertsCountAr(advisorBadge)}` : ''}`}
-          className="relative flex items-center gap-1 min-h-11 min-w-11 max-sm:portrait:min-h-9 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[4px] justify-center px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="relative flex items-center gap-1 min-h-11 min-w-11 max-sm:portrait:min-w-0 max-sm:portrait:min-h-9 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[4px] justify-center px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Sparkles className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           <span>المستشار</span>
           {advisorStepAr && (
-            <span className="text-[#F2CA6B]">· {advisorStepAr}</span>
+            <span className="text-[#F2CA6B] min-w-0 truncate">· {advisorStepAr}</span>
           )}
           {advisorBadge > 0 && (
             <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin leading-tight">
