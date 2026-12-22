@@ -653,7 +653,7 @@ export function PalaceOfficesOverlay({
         aria-label="دواوين المملكة"
         onClick={(e) => e.stopPropagation()}
         data-ui="palace-panel"
-        className="game-panel w-full max-w-[520px] max-h-[82dvh] flex flex-col overflow-hidden"
+        className="game-panel w-full max-w-[520px] max-h-[82dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div data-ui="palace-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">

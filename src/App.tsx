@@ -6387,9 +6387,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // V3.2345: stock same geometry — panel 448x238
         // landscape, sides 198 / below 76, no free band;
         // inventory-used latches in App, celebrates on close.
+        // V3.2355: palace offices same geometry — panel
+        // 520x238 landscape, sides 162 / below 76, card 448
+        // fits no free band; palace-used latches on real
+        // office entry, celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && openOfficeTab === null &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed

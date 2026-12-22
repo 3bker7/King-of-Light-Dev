@@ -1,6 +1,6 @@
 {
- "version": "V3.2338",
- "digest": "2067e62c5740110c2476471791eaeb111c7181e289ded344207f2b95863b8f87",
+ "version": "V3.2355",
+ "digest": "33ae08df8a6e57c8295c97bd4ed6ee6cb975911b5114beeb58fbf2a0ad08849e",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "4dbb56492d8ca7ed268a87e3e241bbdb5abb1a728742508ce0f049443e702fe9"
+   "sha256": "0497904b9a8f89489c48a7b9392748dc09f0cdeb0111cb6f8c066aa32015631f"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "a37860736bff43823d0a245eb764757fdf2754bc58a390fb18970e24ce1e6552"
+   "sha256": "99395fc4b9664b90367ba246067305910c46a87359c6be97e46b4df894808886"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "a305d3e74ccffe504fb9ed1f2072fcdd421a50412d832114a2d8fee0dee002a1"
+   "sha256": "aaf7f41b88e530c8b4e7df392b15bf5e5ed164dcee175b8d99c21170a3bd3a1e"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -640,11 +640,11 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "c203399569423a9190599a76ec2fc53273d1aaed2ce097ff3a6a021be2007a38"
+   "sha256": "d17f0061983b61358eb346c7bf0e6eec621e87f86db6dbde4bfc79944ae85365"
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "29921f392060e4a97b05ddf82e48c47df2cad9218ac27d1117c243f6748a2107"
+   "sha256": "7f48600474da02cb28d6278aafc68e28a65ab2ed2de434b0728abe40e96d069f"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -692,7 +692,7 @@
   },
   {
    "path": "src/components/topBarEscape.ts",
-   "sha256": "a880e5ad50297520aae12434ccf8d7450f88d2eb4f439e0bff41f9d59912c306"
+   "sha256": "98a8cf36abf302358612ea03dd75a00d6a8774bf11f1ce9cd0935e0e60b6aa8d"
   },
   {
    "path": "src/game/absenceClock.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "104d4d6680424088e26bade22af900ddc86613a2cf14c7195f68a755a2812aef"
+   "sha256": "2a19591d3d4fb5a7cc6cf8c8728373a031cd631a3292663f727b18c876072676"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ff42a543e2dbf7d030d82c835141d35cd1cddc51b91194d5f53ae0003959c3a5"
+   "sha256": "8b6e3ad3fa5ce9201db22629f3d02c8b92a079dc4aac1ec55f91c20c74922fad"
   },
   {
    "path": "src/game/visas.ts",
