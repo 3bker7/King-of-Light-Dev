@@ -6476,7 +6476,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextOfferId,
         });
         ok = res.ok;
-        if (res.ok && res.offer) toastAr = `سُجّل عرض ${citizenName(res.offer.sellerId)}\nلبيع ${offerLines(res.offer)}\nللورثة الشركاء\nحق الشفعة حتى نهاية الشهر`;
+        if (res.ok && res.offer) {
+          // V3.2273: mirror the accept law — a home
+          // under a residence right trades between
+          // co-heirs only while the right stands, so
+          // the toast must not imply the sale opens
+          // to outsiders when the shuf'a month ends.
+          const offerCube = state.cubes.find(
+            (c) => c.id === res.offer!.cubeId);
+          const protectedHome = offerCube !== undefined &&
+            cubeHasResidenceRight(offerCube);
+          toastAr = protectedHome
+            ? `سُجّل عرض ${citizenName(res.offer.sellerId)}\nلبيع ${offerLines(res.offer)}\nبيت محمي بحق سكنى\nالبيع للشركاء فقط ما دام الحق قائمًا`
+            : `سُجّل عرض ${citizenName(res.offer.sellerId)}\nلبيع ${offerLines(res.offer)}\nللورثة الشركاء\nحق الشفعة حتى نهاية الشهر`;
+        }
         else if (!res.ok) reasonAr = res.reasonAr;
       } else if (action.type === 'ACCEPT_SHARE_OFFER') {
         const res = acceptShareOffer(
