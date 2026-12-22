@@ -40,10 +40,10 @@ function softChime(muted = false) {
   } catch { /* sound is decoration, never a blocker */ }
 }
 
-function AdvisorFigure() {
+function AdvisorFigure({ small = false }: { small?: boolean }) {
   // Covered-face advisor: keffiyeh + agal + robe, no facial features.
   return (
-    <svg viewBox="0 0 64 80" className="h-14 w-11 sm:h-20 sm:w-16 shrink-0 tutorial-bob"
+    <svg viewBox="0 0 64 80" className={`${small ? 'h-14 w-11' : 'h-14 w-11 sm:h-20 sm:w-16'} shrink-0 tutorial-bob`}
       role="img" aria-label="المستشار">
       <path d="M14 78 L20 44 Q32 36 44 44 L50 78 Z" fill="#14524A" />
       <path d="M20 44 Q32 52 44 44 L42 78 L22 78 Z" fill="#0E3A34" />
@@ -107,6 +107,23 @@ export function TutorialOverlay({ active, presented = false,
   // open. Sheet-open is a dock press, never the فهمت
   // press, so فهمت never jumps under the thumb.
   const compact = waiting || buildSheetOpen;
+  // V3.2340 Instinct landscape: full card (243) in the
+  // 78..326 band left 4.7px above the dock and covered
+  // the goals chip. Short landscape keeps title, two
+  // explanation lines, beats and buttons; dots, reaction,
+  // idle hint and options yield until portrait returns.
+  const [shortLandscape, setShortLandscape] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 1023.5px) and (max-height: 500px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia(
+      '(max-width: 1023.5px) and (max-height: 500px)');
+    const onChange = (e: MediaQueryListEvent) =>
+      setShortLandscape(e.matches);
+    mq.addEventListener('change', onChange);
+    setShortLandscape(mq.matches);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
   const [confirmSkipAll, setConfirmSkipAll] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -731,7 +748,7 @@ export function TutorialOverlay({ active, presented = false,
             ✦✦✦
           </span>
         )}
-        <AdvisorFigure />
+        <AdvisorFigure small={shortLandscape} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-black text-[#14524A]">{step.titleAr}</p>
@@ -740,7 +757,7 @@ export function TutorialOverlay({ active, presented = false,
             </span>
           </div>
           {!compact && (
-          <p className="mt-1 text-sm font-bold leading-snug text-[#2B2118]">
+          <p className={`mt-1 text-sm font-bold leading-snug text-[#2B2118] ${shortLandscape ? 'line-clamp-2' : ''}`}>
             {step.textAr}
           </p>
           )}
@@ -759,7 +776,7 @@ export function TutorialOverlay({ active, presented = false,
               ))}
             </div>
           )}
-          {!compact && (
+          {!compact && !shortLandscape && (
           <p key={beatDoneCount} aria-live="polite"
             className={`mt-1 text-xs font-black text-[#8A6D2F] ${reaction === 'waiting' && beatReaction ? 'tutorial-beat-pop' : ''}`}>
             {celebrating ? tutorialReactionAr('done')
@@ -767,13 +784,13 @@ export function TutorialOverlay({ active, presented = false,
               : tutorialReactionAr(reaction)}
           </p>
           )}
-          {!compact && (offHint || idleHint) && !celebrating && (
+          {!compact && !shortLandscape && (offHint || idleHint) && !celebrating && (
             <p aria-live="polite" data-idle-level={idleHint?.level}
               className="tutorial-idle-hint tutorial-offscreen mt-1 rounded-xl bg-[#14524A] px-2 py-1 text-xs font-black text-white">
               {offHint ? offHint.textAr : idleHint!.textAr}
             </p>
           )}
-          {!compact && !jitStepId && !replay && (
+          {!compact && !shortLandscape && !jitStepId && !replay && (
             <div className="tutorial-dots mt-1 flex gap-1" aria-hidden>
               {TUTORIAL_MAIN_STEPS.map((s2, i) => (
                 <span key={s2.id} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-[#C9962E]' : i < index ? 'w-1.5 bg-[#14524A]' : 'w-1.5 bg-[#E3D3AC]'}`} />
@@ -791,17 +808,17 @@ export function TutorialOverlay({ active, presented = false,
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118] disabled:opacity-70">
               {replay ? 'إغلاق' : 'تخطي'}
             </button>
-            {!compact && !jitStepId && !replay && (
+            {!compact && !shortLandscape && !jitStepId && !replay && (
             <button type="button" aria-label="خيارات التعليم" aria-expanded={showMore} onClick={() => { setShowMore(!showMore); setConfirmRestart(false); setConfirmSkipAll(false); }}
               className="min-h-11 w-11 rounded-xl border border-[#C9962E] bg-white/70 text-sm font-black text-[#2B2118]">⋯</button>
             )}
-            {showMore && !compact && !jitStepId && !replay && (
+            {showMore && !compact && !shortLandscape && !jitStepId && !replay && (
             <button type="button" onClick={restart}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
               {confirmRestart ? 'متأكد؟ إعادة المرحلة' : 'إعادة المرحلة'}
             </button>
             )}
-            {showMore && !compact && !jitStepId && !replay && (
+            {showMore && !compact && !shortLandscape && !jitStepId && !replay && (
               <button type="button" onClick={skipAll}
                 className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
                 {confirmSkipAll ? 'متأكد؟ تخطي الكل' : 'تخطي الكل'}
