@@ -1743,26 +1743,80 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
     return false;
   });
   for (const rec of m.assetShares) {
-    if (rec.managerId !== null) continue;
     const cube = m.cubes.find((c) => c.id === rec.cubeId);
     if (!cube || cube.owner !== 'player') continue;
-    // The home is never operated; an empty plot has nothing to run.
-    if (cube.themeId === 'house' || cube.secondThemeId === 'house') continue;
-    if (cube.themeId === null && !cube.privateIntendedTheme) continue;
-    if (cube.privateOwnerId !== null && cube.privateOwnerId !== undefined) {
-      continue;
+    // V3.2281: reconcile seat and وكيل. Maintenance
+    // used to appoint only when managerId was null
+    // AND the seat was empty, so a diverged estate
+    // never healed: seat held by a living
+    // non-partner while managerId named another
+    // co-heir (Inspector read the stranger as
+    // «المالك», wages/ads/taxes ran under him), or
+    // seat stripped empty on hydrate while the
+    // manager lived. The record is the ownership
+    // truth; the seat follows it, shares untouched.
+    const isHome =
+      cube.themeId === 'house' || cube.secondThemeId === 'house';
+    const operable =
+      !isHome &&
+      (cube.themeId !== null || !!cube.privateIntendedTheme);
+    const managerCitizen =
+      rec.managerId !== null ? byId.get(rec.managerId) : undefined;
+    const managerValid =
+      !!managerCitizen &&
+      shareOf(rec, managerCitizen.id).n > 0 &&
+      ageYears(managerCitizen, month) >= INHERITANCE_ADULT_AGE;
+    let mgr: number | null = null;
+    if (operable) {
+      mgr = managerValid
+        ? rec.managerId
+        : pickShareManager(rec, byId, (c) =>
+            shareManagerScore(
+              c,
+              month,
+              workingCitizenIds(m.cubes, [...byId.values()], month)
+            ), month);
     }
-    const mgr = pickShareManager(rec, byId, (c) =>
-        shareManagerScore(
-          c,
-          month,
-          workingCitizenIds(m.cubes, [...byId.values()], month)
-        ), month);
-    if (mgr === null) continue;
-    rec.managerId = mgr;
+    if (rec.managerId !== mgr) rec.managerId = mgr;
+    const seat =
+      typeof cube.privateOwnerId === 'number'
+        ? cube.privateOwnerId
+        : null;
+    if (seat === mgr) continue;
     m.cubes = m.cubes.map((c) =>
       c.id === cube.id ? { ...c, privateOwnerId: mgr } : c
     );
+    if (seat === null) continue;
+    // Workers/ads of the diverged seat follow the
+    // وكيل; with no adult shareholder the estate
+    // pauses honestly — released like a dead
+    // owner's paused plot, intention kept.
+    for (const c of [...byId.values()]) {
+      if (c.employerId !== seat || c.jobCubeId !== cube.id) continue;
+      const copy = cloneCitizenForEdit(m, byId, c.id);
+      if (!copy) continue;
+      if (mgr !== null) {
+        copy.employerId = mgr;
+      } else {
+        copy.jobCubeId = null;
+        copy.jobSlot = null;
+        copy.jobThemeId = null;
+        copy.employerId = null;
+        if (ageYears(copy, month) >= MIN_WORK_SEEKING_AGE_YEARS) {
+          copy.cvFiled = true;
+          copy.cvFiledMonth = month;
+        }
+      }
+    }
+    m.privateAds = mgr !== null
+      ? m.privateAds.map((ad) =>
+          ad.cubeId === cube.id && ad.ownerId === seat
+            ? { ...ad, ownerId: mgr }
+            : ad
+        )
+      : m.privateAds.filter(
+          (ad) => !(ad.cubeId === cube.id && ad.ownerId === seat)
+        );
   }
 
   // ---- Trust releases: majority reached (18) -------------------------
