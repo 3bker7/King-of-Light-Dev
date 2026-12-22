@@ -715,6 +715,9 @@ export function TopBar({
             aria-hidden="true"
           />
         </button>
+        {/* V3.2317: advisor pill portrait visual parity
+            with owner-ordered 36px menu pill (V3.1254);
+            after band keeps 44px touch. */}
         <button
           type="button"
           data-ui="advisor-touch"
@@ -724,7 +727,7 @@ export function TopBar({
           }}
           title="المستشار الملكي"
           aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${alertsCountAr(advisorBadge)}` : ''}`}
-          className="relative flex items-center gap-1 min-h-11 min-w-11 justify-center px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="relative flex items-center gap-1 min-h-11 min-w-11 max-sm:portrait:min-h-9 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[4px] justify-center px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Sparkles className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           <span>المستشار</span>
