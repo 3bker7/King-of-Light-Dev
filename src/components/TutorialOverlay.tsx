@@ -88,6 +88,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
   });
   const [waiting, setWaiting] = useState(false);
   const [confirmSkipAll, setConfirmSkipAll] = useState(false);
+  const [confirmRestart, setConfirmRestart] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   // V3.2067: offscreen/hidden target still gets direction.
@@ -250,6 +251,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     // stays mounted, so an expanded ⋯ pair would greet
     // the next opening unasked.
     setWaiting(false); setConfirmSkipAll(false);
+    setConfirmRestart(false);
     setShowMore(false); onClose();
   };
   useEffect(() => {
@@ -258,6 +260,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
     // new step must not inherit waiting and auto-claim its
     // gift with no press, nor hide its text in the hint bar.
     setWaiting(false); setConfirmSkipAll(false);
+    setConfirmRestart(false);
     // V3.2286: the ⋯ options pair folds on every step
     // switch — expanded restart/skip-all must not leak
     // into the next lesson's card.
@@ -563,6 +566,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
   };
   const restart = () => {
     if (celebrating) return;
+    // V3.2293: opening ⋯ grows the card a second row and
+    // «إعادة المرحلة» lands where «فهمت» just was — a fast
+    // thumb must not lose the chapter in one press, so
+    // restart asks «متأكد؟» exactly like skip-all.
+    if (!confirmRestart) { setConfirmRestart(true); return; }
     // Restart replays the current chapter only; full restart
     // lives in Settings. Rewards never re-grant either way.
     const chapterStart = Math.max(0, TUTORIAL_MAIN_STEPS
@@ -573,6 +581,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
         !TUTORIAL_MAIN_STEPS.some(
           (s) => s.chapter === step.chapter && s.id === id)) });
     setWaiting(false); setConfirmSkipAll(false);
+    setConfirmRestart(false);
     // V3.2286: restart can land on the same step id, so
     // the step-switch reset never fires — fold here.
     setShowMore(false);
@@ -714,13 +723,13 @@ export function TutorialOverlay({ active, onClaim, onClose,
               {replay ? 'إغلاق' : 'تخطي'}
             </button>
             {!waiting && !jitStepId && !replay && (
-            <button type="button" aria-label="خيارات التعليم" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}
+            <button type="button" aria-label="خيارات التعليم" aria-expanded={showMore} onClick={() => { setShowMore(!showMore); setConfirmRestart(false); setConfirmSkipAll(false); }}
               className="min-h-11 w-11 rounded-xl border border-[#C9962E] bg-white/70 text-sm font-black text-[#2B2118]">⋯</button>
             )}
             {showMore && !waiting && !jitStepId && !replay && (
             <button type="button" onClick={restart}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
-              إعادة المرحلة
+              {confirmRestart ? 'متأكد؟ إعادة المرحلة' : 'إعادة المرحلة'}
             </button>
             )}
             {showMore && !waiting && !jitStepId && !replay && (
