@@ -2714,7 +2714,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         },
         armedToolOpen:
           activeBuildTheme !== null || activeBridgeKind !== null,
-        inspectedThemeOpen: inspectedShortTheme !== null,
+        // V3.2350: stale inspected card (materials completed
+        // or category switched via search) renders nothing,
+        // so it must not eat the Escape meant for the sheet.
+        inspectedThemeOpen: inspectedShortTheme !== null &&
+          THEMES[inspectedShortTheme].category === openBuildCategory &&
+          !checkMaterialCosts(state.warehouse, inspectedShortTheme, effectiveGateLevel).ok,
         topBarLayer,
         buildingInfoOpen: infoTheme !== null,
         bulkBuyOpen: bulkBuyMode,
@@ -2882,6 +2887,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     tutorialOptionsOpen,
     tutorialGuideOpen,
     absenceGate,
+    state.warehouse,
+    effectiveGateLevel,
   ]);
 
   // Cancel active build theme if materials (Level 2+) drop below its
@@ -5225,13 +5232,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               // V3.880: exact face names search could not find.
               else if (menuId === 'summary') handleOpenAdvisor('briefing');
               else if (menuId === 'offices') setOpenOfficeTab('labor');
-              else if (menuId === 'build') setOpenBuildCategory('food');
+              else if (menuId === 'build') { setInspectedShortTheme(null); setOpenBuildCategory('food'); }
               // V3.881: build sections by exact face name.
-              else if (menuId === 'build-food') setOpenBuildCategory('food');
-              else if (menuId === 'build-mines') setOpenBuildCategory('mines');
-              else if (menuId === 'build-industry') setOpenBuildCategory('industry');
-              else if (menuId === 'build-trade') setOpenBuildCategory('trade');
-              else if (menuId === 'build-welfare') setOpenBuildCategory('welfare');
+              else if (menuId === 'build-food') { setInspectedShortTheme(null); setOpenBuildCategory('food'); }
+              else if (menuId === 'build-mines') { setInspectedShortTheme(null); setOpenBuildCategory('mines'); }
+              else if (menuId === 'build-industry') { setInspectedShortTheme(null); setOpenBuildCategory('industry'); }
+              else if (menuId === 'build-trade') { setInspectedShortTheme(null); setOpenBuildCategory('trade'); }
+              else if (menuId === 'build-welfare') { setInspectedShortTheme(null); setOpenBuildCategory('welfare'); }
               // V3.882: advisor tabs by exact face name.
               else if (menuId === 'advisor-daily') handleOpenAdvisor('daily');
               else if (menuId === 'advisor-mail') handleOpenAdvisor('faxes');
