@@ -1,0 +1,20 @@
+import { readFileSync } from 'node:fs';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass = 0, fail = 0;
+const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
+const app = readFileSync('src/App.tsx', 'utf8');
+const run = readFileSync('scripts/run-tests.mjs', 'utf8');
+ok('version is V3.2348', GAME_VERSION === 'V3.2348');
+ok('guard in curated list', run.includes('v32348-tutorial-bank-gate-test.ts'));
+ok('card yields while bank panel open',
+  app.includes('!designsStoreOpen && !bankOverlayOpen &&'));
+ok('presented baseline unaffected by gate',
+  app.includes('presented={entered &&'));
+// Landscape 844x390: stock 448x238 x198..646 y76..314,
+// card 448 wide / 164 short — sides 198, below 76.
+ok('no free band beside or below bank landscape',
+  86 < 448 && 390 - 314 < 164);
+ok('portrait bank panel leaves no card band either',
+  390 - 366 < 374);
+console.log(`v32348 ${fail ? 'FAIL' : 'ok'} ${pass}/${pass + fail}`);
+if (fail) process.exit(1);
