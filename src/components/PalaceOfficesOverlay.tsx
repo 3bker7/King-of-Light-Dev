@@ -199,7 +199,7 @@ export function IntroCardBlock({
   };
 
   return (
-    <>
+    <span className="relative inline-flex shrink-0">
       <button
         type="button"
         onClick={() => setIntroOpen(true)}
@@ -211,7 +211,7 @@ export function IntroCardBlock({
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
       {introOpen && (
-        <div id={helpId} className="p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 w-full">
+        <div id={helpId} className="absolute top-[calc(100%+6px)] end-0 z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl">
           <div className="text-[12px] font-extrabold">
             المستشار: {card.titleAr}
           </div>
@@ -226,7 +226,7 @@ export function IntroCardBlock({
           </button>
         </div>
       )}
-    </>
+    </span>
   );
 }
 

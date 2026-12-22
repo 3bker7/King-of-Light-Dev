@@ -1466,6 +1466,7 @@ export const CURATED = [
   'tests/v32323-stock-news-dock-clearance-test.ts',
   'tests/v32324-tutorial-build-sheet-compact-test.ts',
   'tests/v32325-bank-settings-dock-clearance-test.ts',
+  'tests/v32326-intro-card-popover-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
