@@ -462,7 +462,7 @@ export function BuildDock({
           </div>
           <div className="mt-2 max-h-[50dvh] overflow-y-auto space-y-1">
             {searchQuery.trim() && searchResults.length === 0 && (
-              <div className="px-2 py-3 text-center text-xs font-bold text-[#6F5C43]">مفيش نتيجة لكده — جرّب كلمة تانية</div>
+              <div role="status" aria-live="polite" className="px-2 py-3 text-center text-xs font-bold text-[#6F5C43]">مفيش نتيجة لكده — جرّب كلمة تانية</div>
             )}
             {searchResults.map((r) => (
               <button key={searchResultKey(r)} type="button"

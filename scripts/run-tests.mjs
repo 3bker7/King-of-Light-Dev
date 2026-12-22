@@ -1364,6 +1364,7 @@ export const CURATED = [
   'tests/v32221-overlay-error-alert-test.ts',
   'tests/v32222-pinned-broadcast-status-test.ts',
   'tests/v32223-own-suspended-status-test.ts',
+  'tests/v32224-search-empty-status-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
