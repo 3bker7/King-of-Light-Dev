@@ -41,7 +41,7 @@ ok('anchor published as --scene-top with 158 floor',
   app.includes("setProperty('--scene-top'") &&
   app.includes('Math.max(158'));
 ok('anchor clears chip bottom by 6',
-  /rect\.bottom\) \+ 6/.test(app));
+  app.includes('chipsBottom + 6'));
 // Menu/advisor row anchors to the measured value.
 ok('menu row portrait top uses --scene-top',
   top.includes('max-sm:portrait:top-[var(--scene-top,158px)]'));

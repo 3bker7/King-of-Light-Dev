@@ -1,6 +1,6 @@
 {
- "version": "V3.2328",
- "digest": "8c9754183f2d1714a981fd7ef5f61f8413a455999edc2d6832d96d2c70b29b53",
+ "version": "V3.2329",
+ "digest": "8831562c7a121ce866f5849bca5e30a3780bb10f783b11f5fdbdaae360a82b81",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "de4607dcf6801d8cb6cd9f5854080006914a17295365c87d7fd813759a96d639"
+   "sha256": "9bc1f27b70b2415ad8039d3bcd64d78a8dc793ad5060ce521232f5c7df551ae4"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "dca02f874ca8b3d2b1612142ab044d0208594974527b00c12fdd3007d0b609aa"
+   "sha256": "fa38686270cfd3a1471dfc8e0ea9f3de25afffda11727d258f5600e245c6bbd4"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -608,7 +608,7 @@
   },
   {
    "path": "src/components/ProvincePanel.tsx",
-   "sha256": "849c9098cc58cd42eb8501228c6e0d9e4309789fa29fd5dc11d5bf460efd4221"
+   "sha256": "2c2926734c60cec24c27ffe2be1309946a7e856fe5b485e7de8789b5e5126d76"
   },
   {
    "path": "src/components/RemedyText.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c48f95aa7524d4bd6bb2e3dc83e77521156cea992a04e3b3d18bd4be95f9c6a3"
+   "sha256": "ddc72334a5fbf1f97b7743f5ffdb7622a44043b37433eed327b3c2e0487e8415"
   },
   {
    "path": "src/game/visas.ts",

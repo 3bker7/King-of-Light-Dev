@@ -657,16 +657,24 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // (the pill appearing/disappearing is itself a render)
   // and publish max(158, bottom + 6); the fixed row, the
   // goals panel and the side menu anchor to it together.
+  // V3.2329: also publish the raw chips bottom so the
+  // in-flow objectives/province panels can cap their
+  // height at the dock instead of burying their last
+  // scroll rows under it (landscape, province portrait).
   const sceneChipsRowRef = useRef<HTMLDivElement | null>(null);
   const measureSceneTop = () => {
     const el = sceneChipsRowRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const anchor = Math.max(158, Math.ceil(rect.bottom) + 6);
+    const chipsBottom = Math.ceil(rect.bottom);
+    const anchor = Math.max(158, chipsBottom + 6);
     const root = document.documentElement;
     const next = `${anchor}px`;
     if (root.style.getPropertyValue('--scene-top') !== next)
       root.style.setProperty('--scene-top', next);
+    const nextChips = `${chipsBottom}px`;
+    if (root.style.getPropertyValue('--scene-chips-bottom') !== nextChips)
+      root.style.setProperty('--scene-chips-bottom', nextChips);
   };
   useLayoutEffect(measureSceneTop);
   useEffect(() => {

@@ -172,7 +172,7 @@ export function Objectives({
     // covered this header and clipped «مكتمل 3 / 4». Anchor the
     // panel top below the bar (158+44+8 gap = 210) instead of
     // raising z, which would bury the clock/menu.
-    <section id="goals-panel" data-ui="goals-panel" className="panel-rise game-panel mt-1.5 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] max-sm:portrait:fixed max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)] flex flex-col overflow-hidden">
+    <section id="goals-panel" data-ui="goals-panel" className="panel-rise game-panel mt-1.5 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] max-lg:landscape:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)] max-sm:portrait:fixed max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)] flex flex-col overflow-hidden">
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
           {playerLevel > mainObjectiveLevel
@@ -194,6 +194,12 @@ export function Objectives({
         </div>
       </div>
 
+      {/* V3.2329: everything under the pinned header
+          scrolls together. Tabs/filter/collect-all used
+          to sit outside the scroll body, so at landscape
+          height their fixed stack clipped the claim
+          detail and list top with no scroll reaching it. */}
+      <div className="flex-1 min-h-0 overflow-y-auto parchment-scroll">
       <div className="grid grid-cols-4 gap-1 px-3 pt-2" role="tablist" aria-label="الأهداف">
         {TABS.map(({ id, labelAr, Icon }) => {
           const cards = goalCards.filter((c) => c.period === id);
@@ -237,7 +243,7 @@ export function Objectives({
           </div>
         </div>
       )}
-      <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
+      <div className="px-3 py-2">
       <div className="text-xs font-bold text-[#6F5C43] pb-1.5">الجوائز منحة، تستلمها بضغطك بس.<span className="tabular-nums-latin"> · مستلم {goalsCountAr(tabDone)} من {goalsObjectCountAr(tabCards.length)}</span></div>
       <ul className="space-y-1.5 pb-2">
         {visibleTabCards.length === 0 && (<li aria-live="polite" className="rounded-2xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 py-3 text-center text-xs font-extrabold text-[#6F5C43]">مفيش أهداف هنا دلوقتي</li>)}
@@ -522,6 +528,7 @@ export function Objectives({
           </ul>
         </div>
       )}
+      </div>
       </div>
     </section>
   ) : null;
