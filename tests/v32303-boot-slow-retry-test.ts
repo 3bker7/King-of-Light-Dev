@@ -25,7 +25,7 @@ const index = readFileSync('index.html', 'utf8');
 const watchdog = index.slice(index.indexOf('bootWatchdog'));
 ok('fast budget unchanged (2 retries, 20s)',
   watchdog.includes('retries < 2') &&
-  watchdog.includes('}, 20000);'));
+  watchdog.includes('setTimeout(attemptRetry, 20000);'));
 ok('budget reset window unchanged (5 minutes)',
   watchdog.includes('>= 300000'));
 ok('slow retry key tracked',

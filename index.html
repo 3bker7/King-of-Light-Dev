@@ -105,7 +105,7 @@
         // (entry stall at 7% twice, recovered on reload) — the
         // watchdog is 20s and the budget is 2 attempts total,
         // shared with src/main.tsx as a count.
-        setTimeout(function () {
+        function attemptRetry() {
           if (!document.getElementById('boot-fallback')) return;
           var retries = 0;
           try { retries = parseInt(sessionStorage.getItem('noor:boot-retry') || '0', 10) || 0; } catch (e) {}
@@ -144,7 +144,21 @@
               try { sessionStorage.removeItem('noor:boot-retry'); } catch (e) {}
             }
           }
-        }, 20000);
+        }
+        setTimeout(attemptRetry, 20000);
+        // V3.2304: live V3.2301 index referenced JS/CSS assets the
+        // deploy did not serve yet — both answered with the SPA
+        // HTML fallback (nosniff), so the module never executed.
+        // That failure is known the moment the asset errors; do
+        // not wait out the 20s watchdog on a dead module. Same
+        // bounded budget/slow-retry path, only while unmounted.
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK')) return;
+          var url = t.src || t.href || '';
+          if (url.indexOf('/assets/') === -1) return;
+          attemptRetry();
+        }, true);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

@@ -34,7 +34,7 @@ ok(
 ok(!main.includes('Promise.race([bootInner()'), 'init still not raced');
 
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-ok(index.includes('}, 20000);'), 'pre-React watchdog 20s, slow main chunk not failed');
+ok(index.includes('setTimeout(attemptRetry, 20000);'), 'pre-React watchdog 20s, slow main chunk not failed');
 ok(
   index.includes("parseInt(sessionStorage.getItem('noor:boot-retry')"),
   'index shares the retry count budget',
