@@ -31,7 +31,7 @@ ok('guard in curated list',
   runTests.includes(
     "'tests/v32222-pinned-broadcast-status-test.ts'"));
 const app = readFileSync('src/App.tsx', 'utf8');
-const cls = 'className="mx-2 mt-1.5 shrink-0 ' +
+const cls = 'className="mx-2 mt-1.5 shrink-0 max-h-24 overflow-y-auto ' +
   'bg-[#14524A] text-white px-[14px] py-2 ' +
   'rounded-[10px] text-center">';
 const plain = `<div dir="rtl" ${cls}`;
@@ -63,7 +63,7 @@ ok('banner latches no -used flag',
 // max-w-[90vw] = 351 inside 390, top 110 (114 portrait
 // phone) inside 844, centred with -translate-x-1/2.
 ok('390x844 banner width inside screen',
-  app.includes('mx-2 mt-1.5 shrink-0 bg-[#14524A]') && 390 - 16 <= 390);
+  app.includes('mx-2 mt-1.5 shrink-0 max-h-24 overflow-y-auto bg-[#14524A]') && 390 - 16 <= 390);
 ok('390x844 banner in flow inside screen',
   !app.includes('top-[114px]') && 844 > 0);
 const { createFreshGameState, gameReducer } =
