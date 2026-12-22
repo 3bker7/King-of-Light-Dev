@@ -2547,13 +2547,22 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // until dismissed (same law as placement refusals V3.370).
   const oldestToastId =
     state.toasts.find((t) => !isVerdictToastKind(t.kind))?.id ?? null;
+  // V3.2318: portrait toast stack anchors at --scene-top+52,
+  // the same line the goals panel head starts on, with the
+  // side-menu rows just below the menu row — mute (hide,
+  // never dismiss) while goals/provinces/TopBar menu is open
+  // so a persistent verdict cannot bury them; it returns
+  // undismissed on close. Ambient auto-dismiss pauses while
+  // muted so nothing expires unseen.
+  const toastMuted =
+    objectivesOpen || provincesOpen || topBarLayer !== null;
   useEffect(() => {
-    if (oldestToastId === null) return;
+    if (oldestToastId === null || toastMuted) return;
     const timeout = window.setTimeout(() => {
       dispatch({ type: 'DISMISS_TOAST', id: oldestToastId });
     }, 2500);
     return () => window.clearTimeout(timeout);
-  }, [oldestToastId]);
+  }, [oldestToastId, toastMuted]);
 
   // V5 Prompt 2 Element 4: Auto-dismiss prayer banner after 6 real seconds (new banner replaces prior, never stacks)
   const prayerBannerId = state.prayerBanner?.id ?? null;
@@ -6009,6 +6018,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Element 1.5 & 5.3: Bottom-left Toasts (with clickable focusCubeId navigation) */}
       <Toasts
         toasts={state.toasts}
+        muted={toastMuted}
         hasOverlayCard={hasOverlayCard}
         onDismiss={(id) => dispatch({ type: 'DISMISS_TOAST', id })}
         onFocusToast={handleFocusToast}

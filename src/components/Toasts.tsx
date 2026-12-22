@@ -4,21 +4,30 @@ import { isVerdictToastKind, type ToastItem } from '../game/types';
 interface ToastsProps {
   toasts: ToastItem[];
   hasOverlayCard?: boolean;
+  muted?: boolean;
   onDismiss: (id: string) => void;
   onFocusToast?: (toast: ToastItem) => void;
 }
 
 export function Toasts({
   toasts,
+  muted,
   onDismiss,
   onFocusToast,
 }: ToastsProps) {
   if (toasts.length === 0) return null;
 
   // Amendment B1(b): Top-center stack, at most 3 visible, newest first.
-  // Portrait phones: header 70px + ticker 20px = 90px before canvas
-  // (header-menu2), so toasts start at 96px there instead of covering
-  // header row 2; landscape/desktop keep top-14.
+  // V3.2318: portrait anchor is the measured --scene-top + 52,
+  // below the menu/advisor row and clear of the in-flow advice
+  // pill and the goals/provinces chips (fixed top 96 buried
+  // both, and a second toast buried the menu row; a verdict
+  // toast never auto-dismisses, so the burial was permanent).
+  // While the goals/provinces panel or a TopBar menu layer is
+  // open App mutes the stack portrait-only — hidden, never
+  // dismissed — because the panel head starts at the same
+  // scene-top+52; it returns undismissed on close.
+  // Landscape/desktop keep top-14.
   // V3.438 Instinct: a bridge-split success was not seen. The newest
   // action verdict always renders, even if older toasts fill the stack.
   const newestAction = [...toasts].reverse().find((t) =>
@@ -29,7 +38,7 @@ export function Toasts({
   }
 
   return (
-    <div className="fixed top-14 max-sm:portrait:top-[96px] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none">
+    <div className={`fixed top-14 max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none ${muted ? 'max-sm:portrait:hidden' : ''}`}>
       {visibleToasts.map((toast) => {
         const Icon =
           toast.tone === 'success'
