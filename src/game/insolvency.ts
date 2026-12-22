@@ -45,6 +45,7 @@ import { daysCountAr, daysOrFractionCountAr, unitsOfAr } from './countNounAr';
 import { formatGoldAmountAr } from './silver';
 import { STRINGS } from './strings';
 import type {
+  AssetShareRecord,
   ChainState,
   Citizen,
   Cube,
@@ -252,6 +253,9 @@ export interface SolvencyPassInput {
   gold: GoldStateSlice;
   day: number;
   totalMonths: number;
+  /** V3.2279: live estate records, so a forced
+   * liquidation splits its remainder by shares. */
+  assetShares?: AssetShareRecord[];
 }
 
 export interface SolvencyPassResult {
@@ -391,6 +395,8 @@ export function runDailySolvencyPass(
       prices: input.prices,
       gold,
       debts,
+      shareRecord: (input.assetShares ?? []).find(
+        (r) => r.cubeId === cube.id) ?? null,
     });
     chains = sale.chains;
     warehouse = sale.warehouse;
@@ -474,7 +480,9 @@ export function runDailySolvencyPass(
       causes: [
         `حصيلة بيع المخزون بسعر السوق:\n${formatGoldAmountAr(sale.saleTotal)} (للمخزن ${formatGoldAmountAr(sale.crownBoughtValue)}\nتصدير ${formatGoldAmountAr(sale.exportedValue)})`,
         `أجور متأخرة سُددت أولاً: ${formatGoldAmountAr(sale.debtsPaid)}`,
-        `ما بقي للمالك: ${formatGoldAmountAr(sale.ownerReceived)}`,
+        sale.shareSplit.length > 0
+          ? `ما بقي للشركاء: ${formatGoldAmountAr(sale.ownerReceived)}`
+          : `ما بقي للمالك: ${formatGoldAmountAr(sale.ownerReceived)}`,
         ...(() => {
           const unsoldCause = liquidationUnsoldCauseAr(sale.unsold);
           return unsoldCause ? [unsoldCause] : [];

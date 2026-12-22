@@ -4006,6 +4006,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             },
             day: nextDay,
             totalMonths: nextTotalMonths,
+            assetShares: nextAssetShares,
           });
           nextCitizens = solvency.citizens;
           nextCitizenWealth = solvency.gold.citizenWealth;

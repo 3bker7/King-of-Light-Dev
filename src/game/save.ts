@@ -2407,6 +2407,7 @@ export function simulateOfflineProgress(
       },
       day: nextDay,
       totalMonths: nextTotalMonths,
+      assetShares: nextAssetShares,
     });
     nextCitizens = solvency.citizens;
     nextCitizenWealth = solvency.gold.citizenWealth;

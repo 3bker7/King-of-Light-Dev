@@ -31,6 +31,7 @@ import { unitsObjectCountAr } from './countNounAr';
 import { wholesalePrice } from './pricing';
 import { makeSlotKey } from './production';
 import type {
+  AssetShareRecord,
   BuildingStore,
   ChainResourceKey,
   ChainState,
@@ -90,6 +91,11 @@ export interface ClosureSaleInput {
   /** The closing business's unpaid wages, snapshotted BEFORE the ads
    * are deleted (the wage rule deletes them in the class pass). */
   debts: ClosureDebt[];
+  /** V3.2279: live estate record on this plot, when
+   * the operator is only the وكيل. The positive
+   * remainder after wage debts splits by its exact
+   * fractions instead of landing whole with him. */
+  shareRecord?: AssetShareRecord | null;
 }
 
 export interface ClosureSaleResult {
@@ -111,6 +117,9 @@ export interface ClosureSaleResult {
   unsold: Array<{ resource: ChainResourceKey; amount: number }>;
   spoiledMeal: number;
   spoiledDrink: number;
+  /** V3.2279: remainder shares paid out of the
+   * manager's purse (citizenId 0 = the palace). */
+  shareSplit: Array<{ citizenId: number; silver: number }>;
 }
 
 function emptySaleResult(input: ClosureSaleInput): ClosureSaleResult {
@@ -136,6 +145,7 @@ function emptySaleResult(input: ClosureSaleInput): ClosureSaleResult {
     unsold,
     spoiledMeal: 0,
     spoiledDrink: 0,
+    shareSplit: [],
   };
 }
 
@@ -305,6 +315,59 @@ export function sellClosedBusinessStock(
     debtsPaid += txOut.movedSilver / 100;
   }
 
+  // V3.2279: an estate business's remainder belongs
+  // to every shareholder, not the وكيل alone. Wage
+  // debts above stayed senior; only the positive
+  // remainder splits, by exact fractions, palace
+  // fraction to the palace, rounding dust and any
+  // dead/absent holder's part staying with the
+  // manager (never invented, never minted).
+  const shareSplit: Array<{ citizenId: number; silver: number }> = [];
+  const remainderSilver = Math.max(
+    0, Math.round((saleTotal - debtsPaid) * 100));
+  const rec = input.shareRecord;
+  if (rec && rec.cubeId === cubeId && remainderSilver > 0) {
+    const payOut = (citizenId: number, silver: number) => {
+      if (silver <= 0) return;
+      const txIn = transferSilverExact(goldSlice, {
+        from: 'citizens', to: 'treasury',
+        amountSilver: silver, kind: 'private_sale',
+        labelAr: 'قسمة تصفية تركة — نصيب شريك',
+        citizenId: ownerId, exact: false,
+      });
+      if (!txIn.ok || txIn.movedSilver <= 0) return;
+      const txOut = citizenId === 0
+        ? transferSilverExact(txIn.state, {
+            from: 'treasury', to: 'palace',
+            amountSilver: txIn.movedSilver,
+            kind: 'private_sale',
+            labelAr: 'قسمة تصفية تركة — نصيب بيت المال',
+            exact: true,
+          })
+        : transferSilverExact(txIn.state, {
+            from: 'treasury', to: 'citizens',
+            amountSilver: txIn.movedSilver,
+            kind: 'private_sale',
+            labelAr: 'قسمة تصفية تركة — نصيب شريك',
+            citizenId, exact: true,
+          });
+      if (!txOut.ok) return;
+      goldSlice = txOut.state;
+      shareSplit.push({ citizenId, silver: txOut.movedSilver });
+    };
+    for (const share of rec.shares) {
+      if (share.citizenId === ownerId) continue;
+      if (!goldSlice.citizens?.some((c) => c.id === share.citizenId)) continue;
+      payOut(share.citizenId,
+        Math.floor((remainderSilver * share.num) / share.den));
+    }
+    const palaceNum = rec.palaceNum ?? 0;
+    const palaceDen = rec.palaceDen ?? 1;
+    if (palaceNum > 0 && palaceDen > 0) {
+      payOut(0, Math.floor((remainderSilver * palaceNum) / palaceDen));
+    }
+  }
+
   return {
     chains: { ...input.chains, stores, totals },
     warehouse,
@@ -318,5 +381,6 @@ export function sellClosedBusinessStock(
     unsold,
     spoiledMeal,
     spoiledDrink,
+    shareSplit,
   };
 }

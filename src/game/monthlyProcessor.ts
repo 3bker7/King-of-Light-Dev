@@ -2507,6 +2507,7 @@ export function runMonthlyProcessor(
           citizens,
         },
         debts: debtsByCube.get(cubeId) ?? [],
+        shareRecord: assetShares.find((r) => r.cubeId === cubeId) ?? null,
       });
       chains = sale.chains;
       warehouse = sale.warehouse;
