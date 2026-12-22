@@ -4971,7 +4971,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         </div>
       )}
       {pinnedBroadcast && (
-        <div dir="rtl" className="fixed top-[110px] max-sm:portrait:top-[114px] left-1/2 -translate-x-1/2 z-[70] bg-[#14524A] text-white px-[14px] py-2 rounded-[10px] max-w-[90vw]">
+        <div dir="rtl" role="status" aria-live="polite" className="fixed top-[110px] max-sm:portrait:top-[114px] left-1/2 -translate-x-1/2 z-[70] bg-[#14524A] text-white px-[14px] py-2 rounded-[10px] max-w-[90vw]">
           📌 {pinnedBroadcast.title} — {pinnedBroadcast.body}
         </div>
       )}
