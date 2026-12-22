@@ -231,7 +231,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // left while waiting must not let the next step auto-claim
   // its gift with no press (reward by press only).
   const close = () => {
-    setWaiting(false); setConfirmSkipAll(false); onClose();
+    // V3.2286: options fold on exit too — the overlay
+    // stays mounted, so an expanded ⋯ pair would greet
+    // the next opening unasked.
+    setWaiting(false); setConfirmSkipAll(false);
+    setShowMore(false); onClose();
   };
   useEffect(() => {
     // V3.1444: switching the displayed step (guide replay over
@@ -239,6 +243,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
     // new step must not inherit waiting and auto-claim its
     // gift with no press, nor hide its text in the hint bar.
     setWaiting(false); setConfirmSkipAll(false);
+    // V3.2286: the ⋯ options pair folds on every step
+    // switch — expanded restart/skip-all must not leak
+    // into the next lesson's card.
+    setShowMore(false);
     setReaction('idle'); setCelebrating(false); baselineDone.current = null;
     // V3.2069: a stale celebration timer must never close or
     // advance the step that replaced the celebrated one.
@@ -550,6 +558,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
         !TUTORIAL_MAIN_STEPS.some(
           (s) => s.chapter === step.chapter && s.id === id)) });
     setWaiting(false); setConfirmSkipAll(false);
+    // V3.2286: restart can land on the same step id, so
+    // the step-switch reset never fires — fold here.
+    setShowMore(false);
     setIndex(chapterStart);
   };
   const skipAll = () => {
