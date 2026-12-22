@@ -579,12 +579,14 @@ export function MarketOverlay({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#6F5C43] mb-1">
+                    <label id="market-offer-qty-label" className="block text-xs font-bold text-[#6F5C43] mb-1">
                       <span className="block">الكمية (من {unitsObjectCountAr(MARKET_DEPOSIT_MIN_GROSS)} حتى {unitsObjectCountAr(maxQtyForForm)})</span>
                       <span className="block">مخزونك {unitsCountAr(stockForForm)}</span>
                       <span className="block">وحد إيداع البضاعة اليومي {unitsCountAr(MARKET_DEPOSIT_STOCK_PER_DAY)}</span>
                     </label>
                     <input
+                      aria-label="الكمية المعروضة للبيع"
+                      aria-describedby="market-offer-qty-label"
                       type="text"
                       inputMode="numeric"
                       value={formQtyText ?? String(formQty)}
