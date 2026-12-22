@@ -2974,6 +2974,8 @@ function placementContext(state: GameState, developerActive?: boolean): Placemen
     // menu shows open can never refuse here as level-locked.
     level: effectiveGateLevel(state, developerActive),
     embassyPlotCubeIds: state.embassyPlots.map((plot) => plot.cubeId),
+    shareCubeIds: new Set(
+      (state.assetShares ?? []).map((r) => r.cubeId)),
     farmObjectiveDone: state.objectives.some(
       (o) => o.id === 'build_farm' && o.completed
     ),

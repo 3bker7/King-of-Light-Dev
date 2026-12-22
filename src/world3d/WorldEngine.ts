@@ -193,6 +193,7 @@ export interface WorldSyncPayload {
   lastDefectedSeq?: number;
   // Prompt 8 Element N1.3: Hosted Embassy plots (presentation only)
   embassyPlots?: EmbassyPlotMarker[];
+  estatePlotCubeIds?: number[];
   // Genesis farm+sea objective completion for the ONE placement
   // verdict (placementValidity.ts) — preview must judge the
   // pair-trap exactly as execution does.
@@ -4433,6 +4434,7 @@ export class WorldEngine {
       cubes: state.cubes,
       level: state.level,
       embassyPlotCubeIds: (state.embassyPlots ?? []).map((plot) => plot.cubeId),
+      shareCubeIds: new Set(state.estatePlotCubeIds ?? []),
       farmObjectiveDone: state.placementPairObjectives?.farmDone ?? false,
       seaObjectiveDone: state.placementPairObjectives?.seaDone ?? false,
     };
@@ -4498,6 +4500,7 @@ export class WorldEngine {
       state.placementPairObjectives?.farmDone ? 1 : 0,
       state.placementPairObjectives?.seaDone ? 1 : 0,
       (state.embassyPlots ?? []).map((plot) => plot.cubeId).join(','),
+      (state.estatePlotCubeIds ?? []).join(','),
       state.cubes
         .map(
           (c) =>

@@ -319,6 +319,11 @@ export function findIstisnaPledgeCandidate(
   state: GameState
 ): { cubeId: number; themeId: ThemeId; value: number } | null {
   const embassy = new Set(state.embassyPlots.map((p) => p.cubeId));
+  // V3.2276: an estate-record plot is the heirs' property
+  // even with its operator seat empty — never a NEW pledge
+  // candidate (a pledge already standing is untouched).
+  const share = new Set(
+    (state.assetShares ?? []).map((r) => r.cubeId));
   let best: { cubeId: number; themeId: ThemeId; value: number } | null = null;
   for (const cube of state.cubes) {
     if (cube.owner !== 'player') continue;
@@ -327,6 +332,7 @@ export function findIstisnaPledgeCandidate(
     if (cube.collateralLoanId != null) continue;
     if (cube.privateOwnerId != null) continue; // a citizen's property is not the king's to pledge
     if (embassy.has(cube.id)) continue;
+    if (share.has(cube.id)) continue;
     const value = istisnaPledgeCubeValue(cube, state.prices);
     if (!best || value > best.value || (value === best.value && cube.id < best.cubeId)) {
       best = { cubeId: cube.id, themeId: themes[0], value };

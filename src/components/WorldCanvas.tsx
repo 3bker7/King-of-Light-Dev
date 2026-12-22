@@ -63,6 +63,7 @@ interface WorldCanvasProps {
   lastDefectedCubeId: number | null;
   lastDefectedSeq: number;
   embassyPlots?: EmbassyPlotMarker[];
+  estatePlotCubeIds?: number[];
   placementPairObjectives?: { farmDone: boolean; seaDone: boolean };
   clockSecondsOfDay?: number;
   totalMonths?: number;
@@ -134,6 +135,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       lastDefectedCubeId,
       lastDefectedSeq,
       embassyPlots,
+      estatePlotCubeIds,
       placementPairObjectives,
       clockSecondsOfDay,
       totalMonths,
@@ -203,6 +205,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       lastDefectedCubeId,
       lastDefectedSeq,
       embassyPlots,
+      estatePlotCubeIds,
       placementPairObjectives,
       clockSecondsOfDay,
       totalMonths,
@@ -330,6 +333,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         lastDefectedCubeId,
         lastDefectedSeq,
         embassyPlots,
+        estatePlotCubeIds,
         placementPairObjectives,
         clockSecondsOfDay,
         totalMonths,
@@ -369,6 +373,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       lastDefectedCubeId,
       lastDefectedSeq,
       embassyPlots,
+      estatePlotCubeIds,
       placementPairObjectives,
       clockSecondsOfDay,
       totalMonths,
@@ -417,6 +422,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
           cubes,
           level,
           embassyPlotCubeIds: (embassyPlots ?? []).map((plot) => plot.cubeId),
+          shareCubeIds: new Set(estatePlotCubeIds ?? []),
           farmObjectiveDone: placementPairObjectives?.farmDone ?? false,
           seaObjectiveDone: placementPairObjectives?.seaDone ?? false,
         })

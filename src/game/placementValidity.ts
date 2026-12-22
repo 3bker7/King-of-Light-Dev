@@ -30,6 +30,10 @@ export interface PlacementContext {
   level: 1 | 2;
   /** Cube ids reserved for embassy plots. */
   embassyPlotCubeIds?: ReadonlySet<number> | readonly number[];
+  /** Cube ids carrying an estate share record — the heirs'
+   *  private property even while the operator seat stands
+   *  empty (V3.2276, same root as V3.2275 demolish/land). */
+  shareCubeIds?: ReadonlySet<number> | readonly number[];
   /** Genesis pair objectives already completed (trap guard off). */
   farmObjectiveDone?: boolean;
   seaObjectiveDone?: boolean;
@@ -41,7 +45,8 @@ export type PlacementVerdictReason =
   | 'clearance'
   | 'pair_trap'
   | 'collateral'
-  | 'embassy_plot';
+  | 'embassy_plot'
+  | 'estate_plot';
 
 export interface PlacementVerdict {
   valid: boolean;
@@ -53,6 +58,11 @@ export interface PlacementVerdict {
 
 function embassySet(ctx: PlacementContext): ReadonlySet<number> {
   const ids = ctx.embassyPlotCubeIds;
+  if (!ids) return EMPTY_SET;
+  return ids instanceof Set ? ids : new Set(ids);
+}
+function shareSet(ctx: PlacementContext): ReadonlySet<number> {
+  const ids = ctx.shareCubeIds;
   if (!ids) return EMPTY_SET;
   return ids instanceof Set ? ids : new Set(ids);
 }
@@ -107,7 +117,7 @@ function lawfulFullThemePlots(
   cubes: Cube[],
   themeId: ThemeId
 ): Cube[] {
-  const cacheKey = `${themeId}:${ctx.level}:${[...embassySet(ctx)].join(',')}`;
+  const cacheKey = `${themeId}:${ctx.level}:${[...embassySet(ctx)].join(',')}:${[...shareSet(ctx)].join(',')}`;
   let perCubes = lawfulCache.get(cubes);
   const hit = perCubes?.get(cacheKey);
   if (hit) return hit;
@@ -122,6 +132,7 @@ function lawfulFullThemePlotsUncached(
   themeId: ThemeId
 ): Cube[] {
   const embassy = embassySet(ctx);
+  const share = shareSet(ctx);
   const seaCoords = cubes
     .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
     .map((c) => cellToWorldCenter(c.row, c.col));
@@ -131,6 +142,7 @@ function lawfulFullThemePlotsUncached(
     if (cand.themeId !== null || cand.secondThemeId !== null) continue;
     if (cand.privateOwnerId != null || cand.collateralLoanId != null) continue;
     if (embassy.has(cand.id)) continue;
+    if (share.has(cand.id)) continue;
     const check = canPlaceThemeOnCubeChecked(cubes, cand, themeId, ctx.level);
     if (!check.valid) continue;
     const clearance = validatePlacementClearance(
@@ -401,6 +413,14 @@ export function evaluatePlacement(
     : cube;
   const subCtx: PlacementContext = { ...ctx, cubes };
 
+  if (shareSet(ctx).has(target.id)) {
+    return {
+      valid: false,
+      targetSlot: null,
+      reason: 'estate_plot',
+      messageAr: 'لا بناء هنا — دي تركة ورثة بأنصبة.',
+    };
+  }
   if (target.collateralLoanId != null) {
     return {
       valid: false,

@@ -413,6 +413,7 @@ function placementContextOf(state: {
   level: 1 | 2;
   personalGoal?: { level: number } | null;
   embassyPlots: Array<{ cubeId: number }>;
+  assetShares?: Array<{ cubeId: number }>;
   objectives: Array<{ id: string; completed: boolean }>;
 }, developerActive?: boolean): PlacementContext {
   return {
@@ -420,6 +421,8 @@ function placementContextOf(state: {
     // V3.504: same effective gate level the engine reads.
     level: developerActive ? 2 : mainObjectiveLevelFromState(state),
     embassyPlotCubeIds: state.embassyPlots.map((plot) => plot.cubeId),
+    shareCubeIds: new Set(
+      (state.assetShares ?? []).map((r) => r.cubeId)),
     farmObjectiveDone: state.objectives.some(
       (o) => o.id === 'build_farm' && o.completed
     ),
@@ -5200,6 +5203,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             camp={state.camp}
             citizens={state.citizens}
             embassyPlots={state.embassyPlots}
+            estatePlotCubeIds={(state.assetShares ?? []).map(
+              (r) => r.cubeId)}
             placementPairObjectives={{
               farmDone: state.objectives.some(
                 (o) => o.id === 'build_farm' && o.completed
