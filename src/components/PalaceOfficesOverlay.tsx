@@ -967,7 +967,7 @@ export function PalaceOfficesOverlay({
                   </span>
                 </div>
                 {state.privateAds.length === 0 ? (
-                  <p className="text-xs text-[#8A7759]">
+                  <p role="status" aria-live="polite" className="text-xs text-[#8A7759]">
                     لا توجد إعلانات توظيف خاصة حالياً.
                   </p>
                 ) : (

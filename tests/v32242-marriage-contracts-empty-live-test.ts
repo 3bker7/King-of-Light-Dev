@@ -44,8 +44,8 @@ ok('no plain contracts empty p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                    لم تُسجَّل عقود زواج في هذا الشهر بعد.'));
-ok('status not alert, five status lines total',
-  count(palace, 'role="status"') === 5 &&
+ok('status not alert, six status lines total',
+  count(palace, 'role="status"') === 6 &&
   count(palace, 'role="alert"') === 0);
 ok('empty line gated on zero contracts in marriage tab',
   palace.includes("{activeTab === 'marriage' && (") &&
