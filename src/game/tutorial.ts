@@ -962,9 +962,27 @@ export function tutorialObstacleRects(
     (o.w * o.h > r.w * r.h || j < i)));
 }
 
+/** V3.2300: the header+ticker stack is a hard floor for
+ *  the card, not just another scored obstacle — a panel
+ *  below it must never trade the card back over the top
+ *  stack. A dragged-down header is not part of the stack
+ *  (it still counts as an ordinary obstacle); the ticker
+ *  always is, at its real locked/interactive height. */
+export function tutorialSafeTop(
+  header: TutorialRect | null,
+  ticker: TutorialRect | null): number {
+  let bottom = 0;
+  if (header && header.y <= 8 && header.w > 0 && header.h > 0)
+    bottom = Math.max(bottom, header.y + header.h);
+  if (ticker && ticker.w > 0 && ticker.h > 0)
+    bottom = Math.max(bottom, ticker.y + ticker.h);
+  return bottom > 0 ? bottom + 8 : 8;
+}
+
 export function tutorialCardPlacement(args: {
   vw: number; vh: number; card: { w: number; h: number };
   obstacles: TutorialRect[]; target: TutorialRect | null;
+  safeTop?: number;
 }): TutorialRect {
   const m = 8;
   const w = Math.min(args.card.w, args.vw - m * 2);
@@ -983,11 +1001,19 @@ export function tutorialCardPlacement(args: {
     args.vw - w - m,
     ...rects.flatMap((o) => [clampX(o.x - w - m),
       clampX(o.x + o.w + m), clampX(o.x), clampX(o.x + o.w - w)])])];
-  const ys = [...new Set([m, m + 64, Math.max(m, (args.vh - h) / 2),
+  const allYs = [...new Set([m, m + 64,
+    Math.max(m, (args.vh - h) / 2),
     args.vh - h - m - 72, args.vh - h - m,
+    ...(args.safeTop ? [clampY(args.safeTop)] : []),
     ...rects.flatMap((o) => [clampY(o.y - h - m),
       clampY(o.y + o.h + m)])])];
-  let best: TutorialRect = { x: xs[1], y: ys[3], w, h };
+  // Hard safeTop whenever the card can fit below it; only
+  // impossible geometry falls back to least-overlap scoring.
+  const safeTop = args.safeTop ?? m;
+  const ys = safeTop <= args.vh - h - m
+    ? allYs.filter((y) => y >= safeTop)
+    : allYs;
+  let best: TutorialRect = { x: xs[1], y: ys[0], w, h };
   let bestScore = Infinity;
   for (const y of ys) for (const x of xs) {
     const r = { x, y, w, h };

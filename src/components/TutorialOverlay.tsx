@@ -11,7 +11,7 @@ import {
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
-  tutorialObstacleRects,
+  tutorialObstacleRects, tutorialSafeTop,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
   tutorialMenuDoorFallback, tutorialHeaderDoorFallback,
@@ -449,8 +449,12 @@ export function TutorialOverlay({ active, onClaim, onClose,
       // card covered 78.4% of the header live. Dedupe is
       // geometric (tutorialObstacleRects), so the fixed pill/
       // advisor/side menu inside <header> still count.
+      // V3.2300: the bourse ticker counts too, and the whole
+      // header+ticker bottom is a hard safeTop — a panel
+      // below must not trade the card back over the stack.
       const obstacleEls = [...document.querySelectorAll(
-        '[data-ui="top-header"],[data-ui="bottom-homes"],' +
+        '[data-ui="top-header"],[data-ui="bourse-ticker"],' +
+        '[data-ui="bottom-homes"],' +
         '[data-ui="build-sheet"],' +
         '[data-ui="build-panel"],[data-ui$="-panel"],[role="dialog"],' +
         '.game-panel,' +
@@ -466,11 +470,21 @@ export function TutorialOverlay({ active, onClaim, onClose,
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
           return { x: r.left, y: r.top, w: r.width, h: r.height }; }),
         window.innerWidth, window.innerHeight);
+      const rectOf = (ui: string) => {
+        const el = obstacleEls.find(
+          (n) => (n as HTMLElement).dataset.ui === ui);
+        if (!el) return null;
+        const r = (el as HTMLElement).getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height };
+      };
+      const safeTop = tutorialSafeTop(
+        rectOf('top-header'), rectOf('bourse-ticker'));
       const cardEl = cardRef.current;
       const card = { w: cardEl?.offsetWidth || Math.min(448, window.innerWidth - 16),
         h: cardEl?.offsetHeight || 170 };
       const spot = tutorialCardPlacement({ vw: window.innerWidth,
-        vh: window.innerHeight, card, obstacles, target: ringRect });
+        vh: window.innerHeight, card, obstacles, target: ringRect,
+        safeTop });
       setPlace((prev) => prev && Math.abs(prev.x - spot.x) < 4 &&
         Math.abs(prev.y - spot.y) < 4 ? prev : { x: spot.x, y: spot.y });
     };

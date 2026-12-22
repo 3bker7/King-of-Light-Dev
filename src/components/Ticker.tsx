@@ -15,6 +15,7 @@ export function Ticker({ message, level, onOpenBourse, isDeveloper = false }: Ti
 
   return (
     <div
+      data-ui="bourse-ticker"
       className={`w-full bg-[#C9962E] text-[#2B2118] border-b border-[#A6781E] flex items-center overflow-hidden shrink-0 ${
         interactive
           ? 'min-h-11 cursor-pointer hover:bg-[#D4A138] transition-colors'
