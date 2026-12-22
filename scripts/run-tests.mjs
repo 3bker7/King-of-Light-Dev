@@ -1425,6 +1425,7 @@ export const CURATED = [
   'tests/v32282-estate-duplicate-record-death-test.ts',
   'tests/v32283-sole-collapse-stranger-seat-test.ts',
   'tests/v32284-estate-second-theme-operable-test.ts',
+  'tests/v32285-buyout-operator-transfer-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

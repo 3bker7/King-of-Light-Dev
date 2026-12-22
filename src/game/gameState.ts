@@ -6459,6 +6459,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           shares: r.shares.map((s) => ({ ...s })),
         })),
         shareOffers: state.shareOffers.map((o) => ({ ...o })),
+        privateAds: state.privateAds.map((a) => ({ ...a })),
       };
       let ok = false;
       let reasonAr = '';
@@ -6566,6 +6567,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         citizenWealth: sumCitizenWealth(slice.citizens),
         assetShares: slice.assetShares,
         shareOffers: slice.shareOffers,
+        privateAds: slice.privateAds ?? state.privateAds,
         ledger: nextLedger,
         toasts: appendToasts(state.toasts, [
           createToast(toastAr, 'success', undefined, 'action-success'),

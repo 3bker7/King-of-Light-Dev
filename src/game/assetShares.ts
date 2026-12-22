@@ -28,12 +28,13 @@ import type {
   DeceasedRecord,
   DepartureRecord,
   LedgerEntry,
+  PrivateAd,
   ResidenceRight,
   ShareOffer,
 } from './types';
 import { frac, fAdd, fSub, fCmp, FRAC_ZERO, FRAC_ONE, type Frac } from './faraid';
 import { formatSilverAr, purseValueSilver } from './silver';
-import { ageYears } from './citizens';
+import { MIN_WORK_SEEKING_AGE_YEARS, ageYears } from './citizens';
 import { cleanCitizenName } from './names';
 import { STRINGS } from './strings';
 
@@ -557,6 +558,54 @@ export interface ShareTradingSlice {
   cubes: Cube[];
   assetShares: AssetShareRecord[];
   shareOffers: ShareOffer[];
+  // V3.2285: operator succession moves the cube's ads
+  // with its workers; optional so older callers that
+  // never trade a diverged seat keep compiling.
+  privateAds?: PrivateAd[];
+}
+
+// V3.2285: workers/ads of the old operator (diverged
+// seat and/or outgoing manager) follow the new one in
+// the same act; with no operator they release/delete
+// honestly instead of serving a stranger. Other cubes
+// are never touched.
+function transferOperator(
+  state: ShareTradingSlice,
+  cubeId: number,
+  fromIds: ReadonlyArray<number | null | undefined>,
+  toId: number | null,
+  month: number
+): void {
+  const from = new Set(
+    fromIds.filter((id): id is number => typeof id === 'number'));
+  from.delete(toId as number);
+  if (from.size === 0) return;
+  for (const c of state.citizens) {
+    if (c.jobCubeId !== cubeId ||
+        c.employerId === null || c.employerId === undefined ||
+        !from.has(c.employerId)) continue;
+    if (toId !== null) {
+      c.employerId = toId;
+    } else {
+      c.jobCubeId = null;
+      c.jobSlot = null;
+      c.jobThemeId = null;
+      c.employerId = null;
+      if (ageYears(c, month) >= MIN_WORK_SEEKING_AGE_YEARS) {
+        c.cvFiled = true;
+        c.cvFiledMonth = month;
+      }
+    }
+  }
+  if (state.privateAds) {
+    state.privateAds = toId !== null
+      ? state.privateAds.map((ad) =>
+          ad.cubeId === cubeId && from.has(ad.ownerId)
+            ? { ...ad, ownerId: toId }
+            : ad)
+      : state.privateAds.filter(
+          (ad) => !(ad.cubeId === cubeId && from.has(ad.ownerId)));
+  }
 }
 
 export type ShareTradeResult =
@@ -679,9 +728,14 @@ export function acceptShareOffer(
   // Was this asset operated as a business before the trade? (The
   // manager-succession step below may vacate the operator seat; the
   // sole-ownership collapse still needs to know the asset was run.)
+  const prevSeat = cube?.privateOwnerId ?? null;
+  const prevManager = record.managerId;
   const wasOperated =
     record.managerId !== null ||
-    (cube !== undefined && cube.privateOwnerId !== null && cube.privateOwnerId !== undefined);
+    (cube !== undefined && cube.privateOwnerId !== null && cube.privateOwnerId !== undefined) ||
+    state.citizens.some((c) => c.jobCubeId === offer.cubeId &&
+      c.employerId !== null && c.employerId !== undefined) ||
+    (state.privateAds ?? []).some((ad) => ad.cubeId === offer.cubeId);
   // Instant spot exchange: the price moves in full, the share moves
   // in full, in the same act — no credit, no deferral, no fee.
   setPurse(buyer, buyerValue - offer.priceSilver);
@@ -692,7 +746,15 @@ export function acceptShareOffer(
   // A manager who sold out entirely is replaced by the remaining
   // adult shareholders' choice; with no scorer supplied, the seat
   // stays vacant until the next settlement names one.
-  if (record.managerId === seller.id && shareOf(record, seller.id).n === 0) {
+  // V3.2285: a purchase collapsing to sole ownership
+  // skips intermediate succession — with no scorer the
+  // vacant step would release workers/delete ads one
+  // breath before the collapse seats the sole buyer.
+  const willCollapse = !protectedHome &&
+    record.shares.length === 1 &&
+    record.shares[0].num === record.shares[0].den;
+  if (!willCollapse &&
+      record.managerId === seller.id && shareOf(record, seller.id).n === 0) {
     record.managerId = scoreManager
       ? pickShareManager(
           record,
@@ -701,8 +763,14 @@ export function acceptShareOffer(
           input.month
         )
       : null;
-    if (cube && cube.privateOwnerId === seller.id) {
+    if (cube) {
+      // V3.2285: the seat follows the successor even
+      // when it had diverged to a stranger, and the
+      // cube's workers/ads follow with it.
       cube.privateOwnerId = record.managerId;
+      transferOperator(state, offer.cubeId,
+        [prevSeat, prevManager, seller.id],
+        record.managerId, input.month);
     }
   }
   // Sole ownership restored: the record collapses — except on a
@@ -725,6 +793,12 @@ export function acceptShareOffer(
       }
       if (cube && wasOperated) {
         cube.privateOwnerId = sole;
+        // V3.2285: no record remains for monthly
+        // reconciliation to heal from — workers/ads
+        // land on the sole buyer in this same act.
+        transferOperator(state, offer.cubeId,
+          [prevSeat, prevManager, seller.id],
+          sole, input.month);
       }
       collapsedToCitizenId = sole;
     } else {
