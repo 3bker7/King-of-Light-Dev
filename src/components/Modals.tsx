@@ -811,7 +811,7 @@ export function SettingsModal({
               )}
             </button>
             {profileError && (
-              <p className="text-xs font-bold leading-relaxed text-[#A83629] whitespace-pre-line">
+              <p role="alert" className="text-xs font-bold leading-relaxed text-[#A83629] whitespace-pre-line">
                 {profileError}
               </p>
             )}

@@ -10,6 +10,7 @@
 // not only error; alert would interrupt for the pending
 // line. Pure-error lines keep alert (V3.2210/V3.2211).
 // Fix: role="status" on the promo result <p> only.
+// Alert count 2->3 in V3.2213 (profile error alert).
 import { readFileSync } from 'node:fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
@@ -34,7 +35,7 @@ ok('exactly one status role in overlay',
   (overlay.match(/role="status"/g) || []).length === 1);
 ok('promo result is not an alert',
   !!spots[0] && !spots[0].includes('role="alert"') &&
-  (overlay.match(/role="alert"/g) || []).length === 2);
+  (overlay.match(/role="alert"/g) || []).length === 3);
 ok('result text unchanged',
   !!spots[0] && spots[0].includes('{promoMessage}'));
 const app = readFileSync('src/App.tsx', 'utf8');
