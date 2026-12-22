@@ -1731,9 +1731,15 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
     // truth; the seat follows it, shares untouched.
     const isHome =
       cube.themeId === 'house' || cube.secondThemeId === 'house';
+    // V3.2284: secondThemeId counts as operating,
+    // matching the collapse law below — a diverged
+    // save with only a secondary business was read
+    // inoperable here, freeing its workers and
+    // deleting its ads before seating the owner.
     const operable =
       !isHome &&
-      (cube.themeId !== null || !!cube.privateIntendedTheme);
+      (cube.themeId !== null || cube.secondThemeId !== null ||
+        !!cube.privateIntendedTheme);
     const managerCitizen =
       rec.managerId !== null ? byId.get(rec.managerId) : undefined;
     const managerValid =
