@@ -6291,7 +6291,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       />
       <TutorialOverlay
         key={tutorialNonce}
-        active={entered && (tutorialOpen || !!jitStepId || !!replayStepId)}
+        // V3.2315: interruptive verdict modals (away report,
+        // level celebrations — «متابعة الحكم») own the screen;
+        // the z-[95] card covered their continue button live
+        // (46,726px2). Lesson state stays mounted underneath.
+        active={entered && !awayReport && !showLevel2Modal &&
+          !showLevel3Modal &&
+          (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.1440: a guide replay the player picked shows even
         // while the main card is open — it used to be hidden by
         // the main sequence and then cleared on close, lost.

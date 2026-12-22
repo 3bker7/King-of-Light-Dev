@@ -1455,6 +1455,7 @@ export const CURATED = [
   'tests/v32312-banner-flow-anchor-test.ts',
   'tests/v32313-pinned-banner-cap-test.ts',
   'tests/v32314-prayer-banner-flow-test.ts',
+  'tests/v32315-tutorial-yields-verdict-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
