@@ -29,16 +29,13 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const housing = readFileSync('src/game/housingOffice.ts', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 ok('queue empty line is a polite status live region',
-  count(palace,
-    '<p role="status" aria-live="polite" ' +
-    'className="text-xs text-[#8A7759]">') === 1 &&
-  palace.includes('لا توجد طلبات سكن معلّقة حالياً.'));
+  /<p role="status" aria-live="polite" className="text-xs text-\[#8A7759\]">\s*لا توجد طلبات سكن معلّقة حالياً\./.test(palace));
 ok('no plain queue empty p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                    لا توجد طلبات سكن معلّقة حالياً.'));
-ok('status not alert, three status lines total',
-  count(palace, 'role="status"') === 3 &&
+ok('status not alert, four status lines total',
+  count(palace, 'role="status"') === 4 &&
   count(palace, 'role="alert"') === 0);
 ok('duplicated summary line stays plain, announces once',
   count(palace,
