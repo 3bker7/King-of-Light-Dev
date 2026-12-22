@@ -1707,48 +1707,15 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
   // its shareholders is an adult (a minor heir who grew up). --------
   const refreshed = refreshResidenceRights(m.cubes, m.citizens, month);
   m.cubes = refreshed.cubes;
-  // V3.2274: sole ownership collapses the record —
-  // the ledger law the buy path already enforces
-  // (acceptShareOffer) now also covers a sole adult
-  // heir born 1/1, a redistribution leaving one
-  // holder, a minor sole holder reaching majority,
-  // and a protected home whose right just lapsed.
-  // A minor sole holder keeps the record (custody:
-  // it pauses the business and seats him at 18),
-  // a standing residence right keeps it (the right
-  // binds the ledger), and a palace fraction keeps
-  // it (real co-ownership). Standing offers on a
-  // collapsed cube die in the same act (V3.2272).
-  m.assetShares = m.assetShares.filter((rec) => {
-    if (rec.shares.length !== 1) return true;
-    const sole = rec.shares[0];
-    if (sole.num !== sole.den) return true;
-    if ((rec.palaceNum ?? 0) !== 0) return true;
-    const holder = byId.get(sole.citizenId);
-    if (!holder || ageYears(holder, month) < INHERITANCE_ADULT_AGE) {
-      return true;
-    }
-    const cube = m.cubes.find((c) => c.id === rec.cubeId);
-    if (cube && cubeHasResidenceRight(cube)) return true;
-    m.shareOffers = m.shareOffers.filter(
-      (o) => o.cubeId !== rec.cubeId
-    );
-    if (
-      cube && cube.owner === 'player' &&
-      cube.themeId !== 'house' && cube.secondThemeId !== 'house' &&
-      (cube.themeId !== null || cube.secondThemeId !== null ||
-        cube.privateIntendedTheme) &&
-      (cube.privateOwnerId === null ||
-        cube.privateOwnerId === undefined)
-    ) {
-      m.cubes = m.cubes.map((c) =>
-        c.id === cube.id
-          ? { ...c, privateOwnerId: sole.citizenId }
-          : c
-      );
-    }
-    return false;
-  });
+  // V3.2283: reconciliation runs BEFORE the sole
+  // collapse below. Collapse used to go first and
+  // seat the sole owner only on an empty seat, so a
+  // diverged save (sole adult 1/1, seat held by a
+  // living non-partner) lost its record in the very
+  // pass meant to heal it and the stranger kept the
+  // seat, workers and ads as plain private owner.
+  // Healing first lands seat/workers/ads on the
+  // وكيل; collapse then ends the ledger on truth.
   for (const rec of m.assetShares) {
     const cube = m.cubes.find((c) => c.id === rec.cubeId);
     if (!cube || cube.owner !== 'player') continue;
@@ -1825,6 +1792,49 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
           (ad) => !(ad.cubeId === cube.id && ad.ownerId === seat)
         );
   }
+
+  // V3.2274: sole ownership collapses the record —
+  // the ledger law the buy path already enforces
+  // (acceptShareOffer) now also covers a sole adult
+  // heir born 1/1, a redistribution leaving one
+  // holder, a minor sole holder reaching majority,
+  // and a protected home whose right just lapsed.
+  // A minor sole holder keeps the record (custody:
+  // it pauses the business and seats him at 18),
+  // a standing residence right keeps it (the right
+  // binds the ledger), and a palace fraction keeps
+  // it (real co-ownership). Standing offers on a
+  // collapsed cube die in the same act (V3.2272).
+  m.assetShares = m.assetShares.filter((rec) => {
+    if (rec.shares.length !== 1) return true;
+    const sole = rec.shares[0];
+    if (sole.num !== sole.den) return true;
+    if ((rec.palaceNum ?? 0) !== 0) return true;
+    const holder = byId.get(sole.citizenId);
+    if (!holder || ageYears(holder, month) < INHERITANCE_ADULT_AGE) {
+      return true;
+    }
+    const cube = m.cubes.find((c) => c.id === rec.cubeId);
+    if (cube && cubeHasResidenceRight(cube)) return true;
+    m.shareOffers = m.shareOffers.filter(
+      (o) => o.cubeId !== rec.cubeId
+    );
+    if (
+      cube && cube.owner === 'player' &&
+      cube.themeId !== 'house' && cube.secondThemeId !== 'house' &&
+      (cube.themeId !== null || cube.secondThemeId !== null ||
+        cube.privateIntendedTheme) &&
+      (cube.privateOwnerId === null ||
+        cube.privateOwnerId === undefined)
+    ) {
+      m.cubes = m.cubes.map((c) =>
+        c.id === cube.id
+          ? { ...c, privateOwnerId: sole.citizenId }
+          : c
+      );
+    }
+    return false;
+  });
 
   // ---- Trust releases: majority reached (18) -------------------------
   const releasedTrusts: { citizenId: number; amount: number }[] = [];
