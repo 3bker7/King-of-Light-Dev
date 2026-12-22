@@ -2586,6 +2586,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const hasOverlayCard = Boolean(
     citizenInfo || selectedCube || kingdomCardOpen
   );
+  // V3.2357: Escape visibility truth for citizen/selection
+  // cards — Inspector renders citizenInfo / the found cube,
+  // never the raw ids (a click can set an id with info
+  // null until the sync effect clears it).
+  const citizenCardVisible = citizenInfo !== null;
+  const selectionCardVisible = selectedCube !== null;
   // V3.2318: portrait toast stack anchors at --scene-top+52,
   // the same line the goals panel head starts on, with the
   // side-menu rows just below the menu row — mute (hide,
@@ -2735,9 +2741,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           sharedOpen: sharedWorldOpen, worldMapOpen,
           designsOpen: designsStoreOpen, searchOpen: searchPanelOpen,
           officeTab: openOfficeTab, palaceOpen: palacePanelOpen,
-          citizenOpen:
-            selectedCitizenId !== null ||
-            selectedRegistryCitizenId !== null,
+          citizenOpen: citizenCardVisible,
         },
         armedToolOpen:
           activeBuildTheme !== null || activeBridgeKind !== null,
@@ -2751,7 +2755,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         buildingInfoOpen: infoTheme !== null,
         bulkBuyOpen: bulkBuyMode,
         landOfferOpen: Boolean(landBuildOffer),
-        selectionOpen: selectedCubeId !== null && !palacePanelOpen,
+        selectionOpen: selectionCardVisible && !palacePanelOpen,
         adviceNoticeOpen: Boolean(adviceNoticeAr),
         awayReportOpen: Boolean(awayReport),
         adminOpen: adminConsoleOpen && isDeveloperModeActive && Boolean(worldUser),
@@ -2884,9 +2888,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     bankOverlayOpen,
     openOfficeTab,
     bulkBuyMode,
-    selectedCitizenId,
-    selectedRegistryCitizenId,
-    selectedCubeId,
+    citizenCardVisible,
+    selectionCardVisible,
     kingdomCardOpen,
     activeBuildTheme,
     activeBridgeKind,
