@@ -72,6 +72,10 @@ const paintBoot = (failed = false, slow = false) =>
 // cleared only once entry is truly reached.
 // Local save is never deleted and no cloud state is touched here.
 const BOOT_TIMEOUT_MS = 30000;
+// V3.2294: hard cap for a truly hung import — past
+// 120s reject into the failed screen + bounded
+// retry instead of awaiting forever at 7%.
+const BOOT_HARD_TIMEOUT_MS = 120000;
 const BOOT_RETRY_BUDGET = 2;
 function autoRetryOnce(): boolean {
   try {
@@ -107,6 +111,7 @@ async function bootInner() {
     Promise.all([import('./App.tsx'), import('./game/initializeGame')]),
     BOOT_TIMEOUT_MS,
     () => paintBoot(false, true),
+    BOOT_HARD_TIMEOUT_MS,
   );
   units.app = true;
   paintBoot();

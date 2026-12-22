@@ -68,17 +68,46 @@ export function awaitMilestone(
  * report it once and keep awaiting the SAME import; only a real
  * rejection (stale chunk) fails entry into the retry path.
  */
-export async function awaitBootImport<T>(
+export function awaitBootImport<T>(
   loading: Promise<T>,
   slowMs: number,
   onSlow?: () => void,
+  hardMs: number = slowMs * 4,
 ): Promise<T> {
-  const timer = setTimeout(() => onSlow?.(), slowMs);
-  try {
-    return await loading;
-  } finally {
-    clearTimeout(timer);
-  }
+  // V3.2294 hard cap: slow is not hung, but a truly
+  // hung import (Instinct live stall at 7%) awaited
+  // forever after the slow warning, stranding entry
+  // until manual refresh. Past the hard cap reject
+  // into the existing failed screen + bounded retry;
+  // a slow-but-alive download still enters.
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const slowTimer = setTimeout(() => {
+      if (!settled) onSlow?.();
+    }, slowMs);
+    const hardTimer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(slowTimer);
+      reject(new Error('boot-import-stalled'));
+    }, Math.max(hardMs, slowMs));
+    loading.then(
+      (value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(slowTimer);
+        clearTimeout(hardTimer);
+        resolve(value);
+      },
+      (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(slowTimer);
+        clearTimeout(hardTimer);
+        reject(err);
+      },
+    );
+  });
 }
 
 /**

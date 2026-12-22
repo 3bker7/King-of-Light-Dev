@@ -14,8 +14,10 @@ const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Slow import resolving AFTER the slow mark still enters.
+// V3.2294: explicit hard cap past the resolve time —
+// slow-but-alive enters, only a hung import rejects.
 let slowCalls = 0;
-const slow = await awaitBootImport(sleep(60).then(() => 'app'), 10, () => { slowCalls++; });
+const slow = await awaitBootImport(sleep(60).then(() => 'app'), 10, () => { slowCalls++; }, 500);
 ok('slow import still resolves', slow === 'app');
 ok('slow note fired once', slowCalls === 1, String(slowCalls));
 
