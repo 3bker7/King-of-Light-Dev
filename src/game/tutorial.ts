@@ -1021,15 +1021,37 @@ export function tutorialCardPlacement(args: {
     ? allYs.filter((y) => y >= safeTop)
     : allYs;
   let best: TutorialRect = { x: xs[1], y: ys[0], w, h };
-  let bestScore = Infinity;
+  let bestKey: [number, number, number] =
+    [Infinity, Infinity, Infinity];
+  // V3.2356: clearance is lexicographic after overlap.
+  // Scoring overlap alone let a grid candidate flush
+  // against an open menu (0px gap) beat the menu-edge
+  // candidate resting 8px clear on the low-resting
+  // tie-break, so the card touched the menu it dodged.
+  // The halo is the card area inside the obstacle's 8px
+  // expansion but outside the obstacle itself.
+  const halo = (r: TutorialRect, o: TutorialRect) =>
+    rectOverlap(r, { x: o.x - m, y: o.y - m,
+      w: o.w + m * 2, h: o.h + m * 2 }) - rectOverlap(r, o);
   for (const y of ys) for (const x of xs) {
     const r = { x, y, w, h };
-    let score = 0;
-    for (const o of args.obstacles) score += rectOverlap(r, o) * 4;
-    if (args.target) score += rectOverlap(r, args.target) * 8;
+    let overlap = 0, clearance = 0;
+    for (const o of args.obstacles) {
+      overlap += rectOverlap(r, o) * 4;
+      clearance += halo(r, o) * 4;
+    }
+    if (args.target) {
+      overlap += rectOverlap(r, args.target) * 8;
+      clearance += halo(r, args.target) * 8;
+    }
     // Prefer resting low (thumb reach) when equally safe.
-    score += (args.vh - y) * 0.01;
-    if (score < bestScore) { bestScore = score; best = r; }
+    const key: [number, number, number] =
+      [overlap, clearance, args.vh - y];
+    if (key[0] < bestKey[0] ||
+        (key[0] === bestKey[0] && (key[1] < bestKey[1] ||
+        (key[1] === bestKey[1] && key[2] < bestKey[2])))) {
+      bestKey = key; best = r;
+    }
   }
   return best;
 }
