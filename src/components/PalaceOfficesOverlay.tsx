@@ -1076,7 +1076,7 @@ export function PalaceOfficesOverlay({
                   الترتيب بالأولوية، ومفيش معاد مضمون للسكن.
                 </p>
                 {housingQueue.length === 0 ? (
-                  <p className="text-xs text-[#8A7759]">
+                  <p role="status" aria-live="polite" className="text-xs text-[#8A7759]">
                     لا توجد طلبات سكن معلّقة حالياً.
                   </p>
                 ) : (

@@ -1380,6 +1380,7 @@ export const CURATED = [
   'tests/v32237-devnews-error-live-test.ts',
   'tests/v32238-action-empty-live-test.ts',
   'tests/v32239-transfer-msg-live-test.ts',
+  'tests/v32240-housing-queue-empty-live-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
