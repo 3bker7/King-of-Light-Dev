@@ -707,26 +707,29 @@ export function acceptShareOffer(
 
 /** V3.1480: why a share offer has no eligible buyer, named on the
  *  offer card instead of a silent disabled accept button. The pool
- *  is adult partners inside the shuf'a window, otherwise every
- *  adult except the seller. Null when someone can actually pay. */
+ *  is adult partners inside the shuf'a window — and, V3.2271, for
+ *  as long as a residence right protects the home — otherwise
+ *  every adult except the seller. Null when someone can pay. */
 export function shareOfferNoBuyerLineAr(input: {
   inShufa: boolean;
+  protectedHome?: boolean;
   priceSilver: number;
   adultCount: number;
   richestPurseSilver: number;
 }): string | null {
+  const partnersOnly = input.inShufa || !!input.protectedHome;
   const price = Math.max(0, Math.floor(input.priceSilver) || 0);
   // V3.1539: richest purse keeps its half silver, as payment does.
   const richest = Math.max(0, Math.round((input.richestPurseSilver || 0) * 2) / 2);
   if (input.adultCount > 0 && richest >= price) return null;
   if (input.adultCount <= 0) {
-    return input.inShufa
+    return partnersOnly
       ? 'مفيش شريك بالغ غير البائع دلوقتي'
       : 'مفيش بالغ غير البائع يشتري دلوقتي';
   }
   // V3.1560: purse and price are silver totals past one gold —
   // name gold and silver like the offer card, not raw counts.
-  return input.inShufa
+  return partnersOnly
     ? `أغنى شريك ${formatSilverAr(richest)}، الثمن ${formatSilverAr(price)}`
     : `أغنى بالغ ${formatSilverAr(richest)}، الثمن ${formatSilverAr(price)}`;
 }

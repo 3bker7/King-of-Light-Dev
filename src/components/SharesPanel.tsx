@@ -229,15 +229,26 @@ export function SharesPanel({
           {offers.map((offer) => {
             const inShufa = state.totalMonths <= offer.createdMonth;
             const record = records.find((r) => r.cubeId === offer.cubeId);
+            // V3.2271: mirror acceptShareOffer — a home
+            // under a residence right trades between
+            // co-heirs only for as long as the right
+            // stands, shuf'a window or not.
+            const offerCube = cubeById.get(offer.cubeId);
+            const protectedHome =
+              offerCube !== undefined && cubeHasResidenceRight(offerCube);
+            const partnersOnly = inShufa || protectedHome;
             const eligibleBuyers = state.citizens.filter((c) => {
               if (c.id === offer.sellerId || !isAdult(c.id)) return false;
               if (purseSilver(c.id) < offer.priceSilver) return false;
-              if (inShufa) {
+              if (partnersOnly) {
                 return record?.shares.some((s) => s.citizenId === c.id) ?? false;
               }
               return true;
             });
-            const buyerId = buyerByOffer[offer.id] ?? eligibleBuyers[0]?.id;
+            const buyerId =
+              eligibleBuyers.some((c) => c.id === buyerByOffer[offer.id])
+                ? buyerByOffer[offer.id]
+                : eligibleBuyers[0]?.id;
             return (
               <div
                 key={offer.id}
@@ -248,9 +259,11 @@ export function SharesPanel({
                   {assetLabel(offer.cubeId)} مقابل {silverText(offer.priceSilver)}
                 </div>
                 <div role="status" aria-live="polite" className={inShufa ? 'text-[#8A5F12]' : 'opacity-80'}>
-                  {inShufa
-                    ? 'نافذة الشفعة مفتوحة: العرض للشركاء الورثة فقط حتى نهاية هذا الشهر.'
-                    : 'العرض مفتوح لأي بالغ قادر — بعقد فوري عند القبول.'}
+                  {protectedHome
+                    ? 'بيت محمي بحق سكنى: البيع للشركاء الورثة فقط.'
+                    : inShufa
+                      ? 'نافذة الشفعة مفتوحة: العرض للشركاء الورثة فقط حتى نهاية هذا الشهر.'
+                      : 'العرض مفتوح لأي بالغ قادر — بعقد فوري عند القبول.'}
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <select
@@ -292,9 +305,10 @@ export function SharesPanel({
                 {eligibleBuyers.length === 0 && (() => {
                   const pool = state.citizens.filter((c) =>
                     c.id !== offer.sellerId && isAdult(c.id) &&
-                    (!inShufa || (record?.shares.some((s) => s.citizenId === c.id) ?? false)));
+                    (!partnersOnly || (record?.shares.some((s) => s.citizenId === c.id) ?? false)));
                   const noBuyerLine = shareOfferNoBuyerLineAr({
                     inShufa,
+                    protectedHome,
                     priceSilver: offer.priceSilver,
                     adultCount: pool.length,
                     richestPurseSilver: pool.reduce(
@@ -380,9 +394,8 @@ export function SharesPanel({
           </div>
           <div className="opacity-80">
             التسجيل يفتح نافذة الشفعة للشركاء حتى نهاية الشهر<br />
-            — لا بيع لخارج
-            الشركاء قبل انقضائها، ولا بيع أصلًا على أصل<br />
-            يحمل حق سكن محميًّا.
+            — لا بيع لخارج الشركاء قبل انقضائها،<br />
+            وعلى بيت محمي: البيع بين الشركاء فقط.
           </div>
         </div>
       )}
