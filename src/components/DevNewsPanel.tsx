@@ -194,7 +194,7 @@ export function DevNewsPanel({
           )}
           {!actionLoading && actionItems.length === 0 && (
             <>
-              <p className="mt-1.5 text-xs font-bold text-[#6F5C43]">
+              <p role="status" aria-live="polite" className="mt-1.5 text-xs font-bold text-[#6F5C43]">
                 لا شيء بانتظار ردّك — كل الطلبات منجزة.
               </p>
               {/* V3.2099 empty-state safe act: nothing

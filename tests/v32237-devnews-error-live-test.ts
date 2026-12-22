@@ -33,9 +33,9 @@ ok('no plain error p remains',
   !panel.includes(
     '<p className="text-xs font-bold text-[#8A3B2E] text-center py-6">\n' +
     '              تعذّر جلب الأخبار'));
-ok('one alert and empty line stays one status',
+ok('one alert and empty lines stay two status',
   count(panel, 'role="alert"') === 1 &&
-  count(panel, 'role="status"') === 1);
+  count(panel, 'role="status"') === 2);
 ok('error text unchanged under 12 words',
   panel.includes(
     'تعذّر جلب الأخبار — تحقّق من الاتصال ثم أعد فتح اللوحة.'));

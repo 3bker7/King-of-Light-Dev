@@ -36,7 +36,7 @@ ok('no plain empty p remains',
     '              لا توجد أخبار'));
 ok('empty line is status not alert',
   count(panel, 'role="alert"') === 1 &&
-  count(panel, 'role="status"') === 1);
+  count(panel, 'role="status"') === 2);
 ok('empty text unchanged under 12 words',
   panel.includes('لا توجد أخبار من المطوّر بعد — تابع') &&
   panel.includes('هنا عند كل تحديث.'));
