@@ -2863,7 +2863,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         landOfferOpen: landOfferVisible,
         selectionOpen: selectionCardVisible && !palacePanelOpen,
         adviceNoticeOpen: Boolean(adviceNoticeAr),
-        awayReportOpen: Boolean(awayReport),
+        // V3.2378: the report is z-50 under the entry
+        // screen (z-[90]/[100]) until entered — Escape
+        // must not close it unseen (Instinct live).
+        awayReportOpen: entered && Boolean(awayReport),
         adminOpen: adminConsoleOpen && isDeveloperModeActive && Boolean(worldUser),
         level2Open: showLevel2Modal,
         level3Open: showLevel3Modal,
@@ -3034,6 +3037,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     tutorialOptionsOpen,
     tutorialGuideOpen,
     absenceGate,
+    entered,
     state.warehouse,
     effectiveGateLevel,
     playerLevel,
@@ -6150,7 +6154,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       <FullscreenRetryChip />
 
       {/* Non-pausing Parchment Modals */}
-      {awayReport && (
+      {/* V3.2378: waits behind the entry screen — the
+          report data stays, it shows once entered. */}
+      {entered && awayReport && (
         <AwayReport report={awayReport} onClose={() => setAwayReport(null)} />
       )}
 
