@@ -133,7 +133,7 @@ async function bootInner() {
   root.render(<App bootInit={bootInit} />);
   // Entry truly reached: clear the retry budget so a future hang
   // gets its own automatic retries (clearing at mount would loop).
-  try { sessionStorage.removeItem('noor:boot-retry'); sessionStorage.removeItem('noor:boot-retry-at'); } catch { /* best effort */ }
+  try { sessionStorage.removeItem('noor:boot-retry'); sessionStorage.removeItem('noor:boot-retry-at'); sessionStorage.removeItem('noor:boot-slow-retry'); } catch { /* best effort */ }
 }
 
 bootInner().catch(() => {

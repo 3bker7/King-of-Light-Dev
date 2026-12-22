@@ -1443,6 +1443,7 @@ export const CURATED = [
   'tests/v32300-tutorial-safe-top-ticker-test.ts',
   'tests/v32301-redirect-welcome-once-test.ts',
   'tests/v32302-header-satisfaction-touch-width-test.ts',
+  'tests/v32303-boot-slow-retry-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
