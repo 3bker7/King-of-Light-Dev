@@ -50,7 +50,7 @@ ok('no plain no-buyer div remains',
   !shares.includes(
     '<div className="text-[#8E2A1F] tabular-nums-latin">{noBuyerLine}</div>'));
 ok('status not alert, three status lines in panel',
-  count(shares, 'role="status"') === 5 &&
+  count(shares, 'role="status"') === 6 &&
   count(shares, 'role="alert"') === 0);
 ok('line gated on zero eligible buyers',
   shares.includes('{eligibleBuyers.length === 0 && (() => {'));

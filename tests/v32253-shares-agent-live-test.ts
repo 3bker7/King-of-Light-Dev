@@ -54,7 +54,7 @@ ok('agent line is a polite status live region',
 ok('no plain agent div remains',
   !shares.includes('<div className="opacity-80">\n            تركة'));
 ok('status not alert, four status lines in panel',
-  count(shares, 'role="status"') === 5 &&
+  count(shares, 'role="status"') === 6 &&
   count(shares, 'role="alert"') === 0);
 ok('monthly maintenance appoints agent live',
   inheritance.includes('if (rec.managerId !== null) continue;') &&

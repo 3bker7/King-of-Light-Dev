@@ -155,7 +155,7 @@ export function SharesPanel({
             تركة {nameOf(record.originCitizenId)} · الوكيل:{' '}
             {record.managerId !== null ? nameOf(record.managerId) : 'القصر يدير (لا وكيل بالغ)'}
           </div>
-          <div className="tabular-nums-latin">
+          <div role="status" aria-live="polite" className="tabular-nums-latin">
             {record.shares.map((s) => (
               <span key={s.citizenId} className="inline-block ml-2">
                 {nameOf(s.citizenId)}: {fracText(s.num, s.den)} (
