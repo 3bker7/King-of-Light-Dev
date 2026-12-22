@@ -11,13 +11,18 @@ export function PrayerBanner({ banner }: PrayerBannerProps) {
   const showAttendanceLine =
     banner.hasStaffedMosque && banner.selectedCount > 0;
 
-  // Portrait phones: start below the 70px header + 20px ticker
-  // (96px, header-menu2) instead of covering header row 2.
+  // V3.2314: below lg the banner is an in-flow strip
+  // after the advice pill, like the V3.2312 pinned/error
+  // strips. Fixed portrait top-68 sat exactly over the
+  // in-flow pill (header44+ticker18=62, pill from y68)
+  // for its 6s; in flow it pushes the canvas and the
+  // measured --scene-top anchor moves chips/menu/goals
+  // together. lg+ keeps the fixed top-82 overlay.
   return (
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed top-[82px] max-sm:portrait:top-[68px] inset-x-0 z-30 flex justify-center px-3"
+      className="pointer-events-none mx-2 mt-1.5 shrink-0 flex justify-center lg:fixed lg:top-[82px] lg:inset-x-0 lg:z-30 lg:mx-0 lg:mt-0 lg:px-3"
     >
       <div className="pointer-events-none max-w-full sm:max-w-md px-3.5 py-2 rounded-xl bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] shadow-md flex items-center gap-2.5">
         {/* Inline SVG soft bell glyph (no emoji) */}
