@@ -1432,6 +1432,7 @@ export const CURATED = [
   'tests/v32289-fish-pose-continuity-test.ts',
   'tests/v32290-tutorial-idle-reopen-test.ts',
   'tests/v32291-tutorial-idle-press-test.ts',
+  'tests/v32292-header-settings-fit-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

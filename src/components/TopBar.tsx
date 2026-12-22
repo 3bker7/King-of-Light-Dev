@@ -433,8 +433,13 @@ export function TopBar({
         ? 'text-[#F5B954]'
         : 'text-[#F27A6E]';
 
+  // V3.2292 Instinct live 390x844: settings gear at
+  // x=-58 (scrollWidth 416 vs client 358, overflow
+  // clip) — level badge + fold button outgrew the old
+  // fit model. Portrait spacing compacts below; every
+  // control stays in the header, nothing hidden.
   const chipCls =
-    'game-chip relative flex items-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[3px] max-sm:portrait:px-1.5 max-sm:portrait:min-h-[28px] after:absolute after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[8px]';
+    'game-chip relative flex items-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] after:absolute after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[8px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
@@ -450,12 +455,12 @@ export function TopBar({
 
   return (
     <>
-    <header style={{ transform: headerOffsetY ? `translateY(${headerOffsetY}px)` : undefined }} className={`relative z-40 ${headerFolded ? 'h-11 [&>*:not(.header-fold-btn)]:hidden' : ''} min-w-0 max-w-full overflow-x-clip h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-1 shrink-0 shadow-sm"`}>
+    <header style={{ transform: headerOffsetY ? `translateY(${headerOffsetY}px)` : undefined }} className={`relative z-40 ${headerFolded ? 'h-11 [&>*:not(.header-fold-btn)]:hidden' : ''} min-w-0 max-w-full overflow-x-clip h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] max-sm:portrait:px-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-0.5 shrink-0 shadow-sm"`}>
       {/* Vitals group (RTL right): brand + the four vitals. Portrait
           phones: header row 1 (with badge + gear); actions below form
           row 2 — defect 2 native portrait composition, see header
           comment. Wide screens: one row, groups in DOM order. */}
-      <div data-ui="hud-vitals" className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1 shrink-0">
+      <div data-ui="hud-vitals" className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-0.5 shrink-0">
         {/* Compact Game Logo (the name lives on the entry screen; on
             phones the mark steps aside so every vital fits the line) */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
@@ -475,7 +480,7 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/80 text-[#F6D377]`}
           title="ذهب الخزينة بس"
         >
-          <ResourceIcon resource="gold" className="w-4 h-4 text-[#E6B64B]" />
+          <ResourceIcon resource="gold" className="w-4 h-4 max-sm:portrait:w-3.5 text-[#E6B64B]" />
           <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">ذهب</span>
           <span className="text-xs font-extrabold tabular-nums-latin">
             <span className="max-sm:hidden">{state.gold}</span>
@@ -491,7 +496,7 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65 text-[#FBF3DF]`}
           title={STRINGS.populationLabel}
         >
-          <Users className="w-4 h-4 text-[#F2CA6B]" />
+          <Users className="w-4 h-4 max-sm:portrait:w-3.5 text-[#F2CA6B]" />
           <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">سكان</span>
           <span className="text-xs font-bold tabular-nums-latin">
             <span className="max-sm:hidden">{(state.citizens ?? []).length}</span>
@@ -507,7 +512,7 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={`رضا الناس ${state.satisfaction} من 100`}
         >
-          <SatisfactionIcon className={`w-4 h-4 ${satisfactionColor}`} />
+          <SatisfactionIcon className={`w-4 h-4 max-sm:portrait:w-3.5 ${satisfactionColor}`} />
           <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">رضا الناس</span>
           <span className="text-xs font-extrabold tabular-nums-latin text-[#FBF3DF]">
             {state.satisfaction}
@@ -523,7 +528,7 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={`نجوم المملكة: ${starsOrFractionCountAr(stars)} — تقييم معروض بس (السمعة ${roundedRep} من 100)`}
         >
-          <Star className="2xl:hidden w-4 h-4 text-[#E6B64B] fill-[#E6B64B]" />
+          <Star className="2xl:hidden w-4 h-4 max-sm:portrait:w-3.5 text-[#E6B64B] fill-[#E6B64B]" />
           <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">نجوم</span>
           <div className="hidden 2xl:flex items-center gap-0.5">
             {[0, 1, 2, 3, 4].map((idx) => (
@@ -547,11 +552,11 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenLevel}
-          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-1 bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
+          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-0.5 bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
         >
-          <span className="text-xs max-sm:portrait:text-xs font-black leading-none whitespace-nowrap">
+          <span className="text-xs max-sm:portrait:text-[11px] font-black leading-none whitespace-nowrap">
             مملكة <span className="tabular-nums-latin">{kingdomLevel}</span> · خبرة <span className="tabular-nums-latin">{xpLevel}</span>
           </span>
           <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:min-w-7 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
