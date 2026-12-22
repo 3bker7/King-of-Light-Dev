@@ -6337,8 +6337,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // for placement. Lesson stays mounted underneath;
         // advisor practice latches while open, celebrates
         // on close (baseline set before opening).
+        // V3.2335: world market same geometry landscape —
+        // panel 600x238, card 448 wide, no free band fits
+        // even compact; card sat on buy/sell stealing taps.
+        // market-used latches in App, celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
+          !marketOverlayOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.1440: a guide replay the player picked shows even
         // while the main card is open — it used to be hidden by
