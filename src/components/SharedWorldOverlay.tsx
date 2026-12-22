@@ -454,6 +454,7 @@ export function SharedWorldOverlay({
               <input
                 type="text"
                 aria-label="اسم المملكة"
+                autoComplete="off"
                 aria-describedby="shared-kingdom-name-label"
                 maxLength={MAX_KINGDOM_NAME_LENGTH}
                 value={kingdomInput}
@@ -468,6 +469,7 @@ export function SharedWorldOverlay({
               <input
                 type="text"
                 aria-label="اسم الحاكم"
+                autoComplete="off"
                 aria-describedby="shared-ruler-name-label"
                 maxLength={MAX_RULER_NAME_LENGTH}
                 value={rulerInput}
