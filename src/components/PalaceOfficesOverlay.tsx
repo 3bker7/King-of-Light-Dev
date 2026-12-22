@@ -1158,7 +1158,7 @@ export function PalaceOfficesOverlay({
                   </span>
                 </div>
                 {thisMonthMarriages.length === 0 ? (
-                  <p className="text-xs text-[#8A7759]">
+                  <p role="status" aria-live="polite" className="text-xs text-[#8A7759]">
                     لم تُسجَّل عقود زواج في هذا الشهر بعد.
                   </p>
                 ) : (
