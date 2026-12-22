@@ -2704,6 +2704,79 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     recordOnce('first_water_seen', themes.includes('well'));
   }, [state.cubes]);
 
+  // Dynamic land+build: the offer's honest numbers, recomputed from
+  // live state — land price, derived build cost, one total — plus
+  // whether the two funding legs REALLY complete (land plan, then
+  // build plan on the land-funded state, exactly as the reducer does
+  // it). Null when the offer no longer holds (plot bought/occupied,
+  // materials missing, placement invalid) so the bar vanishes on its
+  // own. With coins toggled the purse grows first, so funding is left
+  // to the reducer and the button stays enabled.
+  const landBuildOfferDetails = useMemo(() => {
+    if (!landBuildOffer || !activeBuildTheme) return null;
+    const cube = state.cubes[landBuildOffer.cubeId];
+    if (!cube || !isPurchasableNeutralCube(state.cubes, cube)) return null;
+    if (!checkMaterialCosts(state.warehouse, activeBuildTheme, effectiveGateLevel).ok)
+      return null;
+    // ONE placement verdict (placementValidity.ts): the offer must
+    // never promise a build execution would refuse — corridor,
+    // clearance, pair-trap, pledged and embassy plots included.
+    const placeCheck = evaluatePlacement(
+      placementContextOf(state, isDeveloperModeActive),
+      cube,
+      activeBuildTheme,
+      { assumeOwned: true }
+    );
+    if (!placeCheck.valid || placeCheck.targetSlot === null) return null;
+    const landPrice = cube.naturalFeature && activeBuildTheme !== cube.naturalFeature
+      ? getLandEquivalentPrice(state.cubes, cube)
+      : getCubePurchasePrice(state.cubes, cube);
+    const buildCost = cube.naturalFeature && activeBuildTheme === cube.naturalFeature
+      ? 0
+      : derivedBuildCost(activeBuildTheme, state.prices);
+    let affordable = true;
+    // V3.1478: carry the failing leg's real shortfall so the bar
+    // names how much more gold the offer needs instead of only
+    // disabling its confirm button beside a red total.
+    let shortfall = 0;
+    if (!payWithCoins) {
+      const landPlan = planConstructionFunding(state, landPrice, null);
+      affordable = landPlan.ok;
+      if (!affordable) shortfall = landPlan.shortfall;
+      if (affordable) {
+        const landApplied = applyConstructionFunding(state, landPlan, 'land', 'شراء أرض');
+        if (!landApplied) {
+          affordable = false;
+        } else {
+          const ownedCubes = landApplied.state.cubes.map((c) =>
+            c.id === cube.id ? { ...c, owner: 'player' as const } : c
+          );
+          const buildPlan = planConstructionFunding(
+            { ...landApplied.state, cubes: ownedCubes },
+            buildCost,
+            activeBuildTheme
+          );
+          affordable = buildPlan.ok;
+          if (!affordable) shortfall = buildPlan.shortfall;
+        }
+      }
+    }
+    return {
+      cubeId: cube.id,
+      themeId: activeBuildTheme,
+      themeName: STRINGS.themes[activeBuildTheme].name,
+      landPrice,
+      buildCost,
+      total: landPrice + buildCost,
+      affordable,
+      shortfall,
+    };
+  }, [landBuildOffer, activeBuildTheme, state, payWithCoins]);
+  // V3.2358: render truth for the offer bar (details, not
+  // the raw pending offer) — Escape and the return pill
+  // read this; memo moved above the Escape effect (TDZ).
+  const landOfferVisible = landBuildOfferDetails !== null;
+
   // Element 6.1 & 9: Escape closes in strict stack order
   // (advisor -> bank -> palace offices overlay -> citizen card -> cube/kingdom card -> build panel/placement -> objectives -> modals)
   const escapeHandledAtRef = useRef(0);
@@ -2754,7 +2827,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         topBarLayer,
         buildingInfoOpen: infoTheme !== null,
         bulkBuyOpen: bulkBuyMode,
-        landOfferOpen: Boolean(landBuildOffer),
+        landOfferOpen: landOfferVisible,
         selectionOpen: selectionCardVisible && !palacePanelOpen,
         adviceNoticeOpen: Boolean(adviceNoticeAr),
         awayReportOpen: Boolean(awayReport),
@@ -2794,8 +2867,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setPulsingTheme(null);
           break;
         case 'armed-tool':
+          // V3.2358: a visible land+build offer is the
+          // newest decision — Escape cancels it first and
+          // keeps placement, exactly like its «إلغاء»
+          // button (the land-offer layer below armed-tool
+          // was unreachable: an offer implies the tool).
+          if (landOfferVisible) {
+            setPendingLandBuild(null);
+            break;
+          }
           setActiveBuildTheme(null);
           setActiveBridgeKind(null);
+          setPendingLandBuild(null);
           setPulsingTheme(null);
           break;
         case 'inspected-theme':
@@ -2894,6 +2977,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     activeBuildTheme,
     activeBridgeKind,
     landBuildOffer,
+    landOfferVisible,
     inspectedShortTheme,
     openBuildCategory,
     infoTheme,
@@ -2957,74 +3041,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const bulkFundingOk =
     planConstructionFunding(state, bulkSummary.totalPrice, null).ok;
 
-  // Dynamic land+build: the offer's honest numbers, recomputed from
-  // live state — land price, derived build cost, one total — plus
-  // whether the two funding legs REALLY complete (land plan, then
-  // build plan on the land-funded state, exactly as the reducer does
-  // it). Null when the offer no longer holds (plot bought/occupied,
-  // materials missing, placement invalid) so the bar vanishes on its
-  // own. With coins toggled the purse grows first, so funding is left
-  // to the reducer and the button stays enabled.
-  const landBuildOfferDetails = useMemo(() => {
-    if (!landBuildOffer || !activeBuildTheme) return null;
-    const cube = state.cubes[landBuildOffer.cubeId];
-    if (!cube || !isPurchasableNeutralCube(state.cubes, cube)) return null;
-    if (!checkMaterialCosts(state.warehouse, activeBuildTheme, effectiveGateLevel).ok)
-      return null;
-    // ONE placement verdict (placementValidity.ts): the offer must
-    // never promise a build execution would refuse — corridor,
-    // clearance, pair-trap, pledged and embassy plots included.
-    const placeCheck = evaluatePlacement(
-      placementContextOf(state, isDeveloperModeActive),
-      cube,
-      activeBuildTheme,
-      { assumeOwned: true }
-    );
-    if (!placeCheck.valid || placeCheck.targetSlot === null) return null;
-    const landPrice = cube.naturalFeature && activeBuildTheme !== cube.naturalFeature
-      ? getLandEquivalentPrice(state.cubes, cube)
-      : getCubePurchasePrice(state.cubes, cube);
-    const buildCost = cube.naturalFeature && activeBuildTheme === cube.naturalFeature
-      ? 0
-      : derivedBuildCost(activeBuildTheme, state.prices);
-    let affordable = true;
-    // V3.1478: carry the failing leg's real shortfall so the bar
-    // names how much more gold the offer needs instead of only
-    // disabling its confirm button beside a red total.
-    let shortfall = 0;
-    if (!payWithCoins) {
-      const landPlan = planConstructionFunding(state, landPrice, null);
-      affordable = landPlan.ok;
-      if (!affordable) shortfall = landPlan.shortfall;
-      if (affordable) {
-        const landApplied = applyConstructionFunding(state, landPlan, 'land', 'شراء أرض');
-        if (!landApplied) {
-          affordable = false;
-        } else {
-          const ownedCubes = landApplied.state.cubes.map((c) =>
-            c.id === cube.id ? { ...c, owner: 'player' as const } : c
-          );
-          const buildPlan = planConstructionFunding(
-            { ...landApplied.state, cubes: ownedCubes },
-            buildCost,
-            activeBuildTheme
-          );
-          affordable = buildPlan.ok;
-          if (!affordable) shortfall = buildPlan.shortfall;
-        }
-      }
-    }
-    return {
-      cubeId: cube.id,
-      themeId: activeBuildTheme,
-      themeName: STRINGS.themes[activeBuildTheme].name,
-      landPrice,
-      buildCost,
-      total: landPrice + buildCost,
-      affordable,
-      shortfall,
-    };
-  }, [landBuildOffer, activeBuildTheme, state, payWithCoins]);
 
   const handleToggleBulkBuyMode = (seedCubeId?: number) => {
     if (bulkBuyMode) {
@@ -3463,6 +3479,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       resolveLevelGate(def.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
       checkMaterialCosts(state.warehouse, producerTheme, effectiveGateLevel).ok;
     setOpenBuildCategory(canArm ? null : def.category);
+    setPendingLandBuild(null);
     setActiveBuildTheme(canArm ? producerTheme : null);
     setInspectedShortTheme(canArm ? null : producerTheme);
     setPulsingTheme(canArm ? null : producerTheme);
@@ -3551,6 +3568,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       checkMaterialCosts(state.warehouse, 'house', effectiveGateLevel).ok;
     // V3.411 owner: same direct activation as every tip.
     setOpenBuildCategory(canArm ? null : houseDef.category);
+    setPendingLandBuild(null);
     setActiveBuildTheme(canArm ? 'house' : null);
     setInspectedShortTheme(canArm ? null : 'house');
     setPulsingTheme(canArm ? null : 'house');
@@ -5154,7 +5172,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         selectionOpen: selectedCubeId !== null,
         modalOpen: Boolean(awayReport) || infoTheme !== null ||
           showLevel2Modal || showLevel3Modal ||
-          Boolean(landBuildOffer) ||
+          landOfferVisible ||
           (absenceGate?.status === 'untrusted'),
         noticeOpen: Boolean(adviceNoticeAr),
         topBarOpen: topBarLayer !== null,
