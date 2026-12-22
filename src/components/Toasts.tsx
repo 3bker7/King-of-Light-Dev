@@ -3,7 +3,6 @@ import { isVerdictToastKind, type ToastItem } from '../game/types';
 
 interface ToastsProps {
   toasts: ToastItem[];
-  hasOverlayCard?: boolean;
   muted?: boolean;
   onDismiss: (id: string) => void;
   onFocusToast?: (toast: ToastItem) => void;
@@ -27,6 +26,8 @@ export function Toasts({
   // open App mutes the stack portrait-only — hidden, never
   // dismissed — because the panel head starts at the same
   // scene-top+52; it returns undismissed on close.
+  // V3.2320: App also mutes while a citizen/building/
+  // kingdom card or an away/level/advisor modal is open.
   // Landscape/desktop keep top-14.
   // V3.438 Instinct: a bridge-split success was not seen. The newest
   // action verdict always renders, even if older toasts fill the stack.

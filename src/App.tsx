@@ -2547,6 +2547,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // until dismissed (same law as placement refusals V3.370).
   const oldestToastId =
     state.toasts.find((t) => !isVerdictToastKind(t.kind))?.id ?? null;
+  // V3.2320: card truth for the toast mute below — matches
+  // Inspector's empty return exactly (citizen/building/
+  // kingdom card). Defined here, before toastMuted (TDZ).
+  const selectedCube =
+    selectedCubeId !== null ? state.cubes.find((c) => c.id === selectedCubeId) ?? null : null;
+  const hasOverlayCard = Boolean(
+    citizenInfo || selectedCube || kingdomCardOpen
+  );
   // V3.2318: portrait toast stack anchors at --scene-top+52,
   // the same line the goals panel head starts on, with the
   // side-menu rows just below the menu row — mute (hide,
@@ -2554,8 +2562,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // so a persistent verdict cannot bury them; it returns
   // undismissed on close. Ambient auto-dismiss pauses while
   // muted so nothing expires unseen.
+  // V3.2320: same mute while a citizen/building/kingdom
+  // card (Inspector z-30, top >=251 full — toast buried its
+  // head/close; hasOverlayCard was computed, passed to
+  // Toasts, and never read) or an away/level/advisor modal
+  // is open — the z-[95] stack must not sit over the panel
+  // the player is reading. Returns undismissed on close.
   const toastMuted =
-    objectivesOpen || provincesOpen || topBarLayer !== null;
+    objectivesOpen || provincesOpen || topBarLayer !== null ||
+    hasOverlayCard || Boolean(awayReport) ||
+    showLevel2Modal || showLevel3Modal || advisorOverlayOpen;
   useEffect(() => {
     if (oldestToastId === null || toastMuted) return;
     const timeout = window.setTimeout(() => {
@@ -2871,13 +2887,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const staffing = useMemo(
     () => computeStaffing(state.cubes, state.population, state.citizens),
     [state.cubes, state.population, state.citizens]
-  );
-
-  const selectedCube =
-    selectedCubeId !== null ? state.cubes.find((c) => c.id === selectedCubeId) ?? null : null;
-
-  const hasOverlayCard = Boolean(
-    citizenInfo || selectedCube || kingdomCardOpen
   );
 
   // Multi-buy top bar summary: sequential, honest — prices only the
@@ -6019,7 +6028,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       <Toasts
         toasts={state.toasts}
         muted={toastMuted}
-        hasOverlayCard={hasOverlayCard}
         onDismiss={(id) => dispatch({ type: 'DISMISS_TOAST', id })}
         onFocusToast={handleFocusToast}
       />
