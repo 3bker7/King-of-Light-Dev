@@ -777,11 +777,16 @@ export function SettingsModal({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#6F5C43]">
+              <label
+                id="settings-ruler-name-label"
+                className="block text-xs font-bold text-[#6F5C43]"
+              >
                 اسم الحاكم (حد {lettersCountAr(MAX_RULER_NAME_LENGTH)})
               </label>
               <input
                 type="text"
+                aria-label="اسم الحاكم"
+                aria-describedby="settings-ruler-name-label"
                 maxLength={MAX_RULER_NAME_LENGTH}
                 value={rulerInput}
                 onChange={(e) => setRulerInput(e.target.value)}
