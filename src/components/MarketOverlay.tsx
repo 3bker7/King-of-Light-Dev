@@ -561,6 +561,7 @@ export function MarketOverlay({
                       المورد
                     </label>
                     <select
+                      aria-label="المورد المعروض للبيع"
                       value={formResource}
                       onChange={(e) =>
                         handleSelectFormResource(

@@ -1333,6 +1333,7 @@ export const CURATED = [
   'tests/v32190-market-filter-name-test.ts',
   'tests/v32191-tax-slider-name-test.ts',
   'tests/v32192-tax-slider-valuetext-test.ts',
+  'tests/v32193-offer-resource-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
