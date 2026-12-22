@@ -222,10 +222,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   });
   const [loadElapsedMs, setLoadElapsedMs] = useState(0);
   const [redirectLost, setRedirectLost] = useState(false);
+  const [redirectResultSettled, setRedirectResultSettled] =
+    useState(false);
   const [authTimedOut, setAuthTimedOut] = useState(false);
   // V3.2298 welcome once: auth truth resolves only on a
   // real callback (or final failure / offline), never on
   // the 2.5s cap — until then no generic welcome card.
+  // V3.2301: a null callback also waits for the Google
+  // redirect result, whose late user flipped the card.
   const [authResolved, setAuthResolved] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -415,6 +419,17 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     let retryTimer = 0;
     let authAttempts = 0;
     let cancelled = false;
+    // V3.2301 welcome once, redirect edge: a null auth
+    // callback is not the whole truth while a Google
+    // redirect result is still pending — its late user
+    // flipped the generic welcome to «أهلاً بعودتك».
+    // Resolve only when both legs have answered; a real
+    // user from either leg resolves immediately below.
+    let authAnswered = false;
+    let redirectSettled = false;
+    const maybeResolveAuth = () => {
+      if (authAnswered && redirectSettled) setAuthResolved(true);
+    };
     // Mobile-safe sign-in completion: when this load is the return from
     // a Google redirect sign-in, resolve its result here. A user from the
     // redirect is treated exactly like a popup sign-in through this
@@ -422,20 +437,32 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // and a failed redirect surfaces as a plain-Arabic auth error.
     void completeGoogleRedirectSignIn()
       .then((u) => {
-        if (cancelled || !u) return;
+        if (cancelled) return;
+        redirectSettled = true;
+        setRedirectResultSettled(true);
+        if (!u) {
+          maybeResolveAuth();
+          return;
+        }
         justSignedInRef.current = true;
         setSignedInThisEntry(true);
         setUser(u);
+        setAuthResolved(true);
       })
       .catch((err) => {
         if (cancelled) return;
+        redirectSettled = true;
+        setRedirectResultSettled(true);
         setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
+        maybeResolveAuth();
       });
     const subscribe = () => {
       authAttempts++;
       void subscribeAuthState((u) => {
         setUser(u);
-        setAuthResolved(true);
+        authAnswered = true;
+        if (u) setAuthResolved(true);
+        else maybeResolveAuth();
         // V3.990: restore arriving after its cap is a genuine
         // settle — clear the timeout flag so the unit counts.
         // V3.993: a real callback also clears any failure marks
@@ -463,7 +490,8 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         // V3.326: a failed session restore is a failed step with a
         // visible reason, never a silent wait for the cap.
         setAuthError(playerAuthErrorAr(err, 'تعذر استعادة حسابك'));
-        setAuthResolved(true);
+        authAnswered = true;
+        maybeResolveAuth();
         setFailedSteps((prev) => ({ ...prev, auth: true }));
         setFailedUnits((prev) => (prev.includes('auth') ? prev : [...prev, 'auth']));
         if (!authStepSettledRef.current) {
@@ -647,12 +675,15 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // sign-in panel as if nothing happened (the reported infinite loop).
   const redirectCheckedRef = useRef(false);
   useEffect(() => {
-    if (!loaded || !done.auth || user || redirectCheckedRef.current) return;
+    // V3.2301: never consume the marker or cry lost while
+    // the redirect result itself is still pending.
+    if (!loaded || !done.auth || !redirectResultSettled ||
+        user || redirectCheckedRef.current) return;
     redirectCheckedRef.current = true;
     if (consumeRedirectSignInPending(10 * 60 * 1000)) {
       setRedirectLost(true);
     }
-  }, [loaded, done.auth, user]);
+  }, [loaded, done.auth, redirectResultSettled, user]);
 
   // A user arriving by any path retires the notice.
   useEffect(() => {
