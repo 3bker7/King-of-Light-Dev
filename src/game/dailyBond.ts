@@ -35,8 +35,27 @@ export interface DailyBond {
   electionAr: string[];
 }
 
-const nameOf = (s: GameState, id: number) =>
-  s.citizens.find((c) => c.id === id)?.name ?? 'لسه مش معروف';
+// V3.2261: a documented counterparty may die
+// in-session while his contract stays until hydrate
+// prunes it; the eternal record retains his real
+// name under the same id, so fall back living ->
+// eternal (last well-formed entry, mirroring the
+// Palace/Shares eternal maps) -> honest unknown.
+const nameOf = (s: GameState, id: number): string => {
+  const living = s.citizens.find((c) => c.id === id)?.name;
+  if (living) return living;
+  const eternal = Array.isArray(s.eternalRecord)
+    ? s.eternalRecord : [];
+  for (let i = eternal.length - 1; i >= 0; i--) {
+    const rec = eternal[i] as
+      { citizenId?: unknown; name?: unknown } | null;
+    if (rec && rec.citizenId === id &&
+      typeof rec.name === 'string' && rec.name.trim()) {
+      return rec.name;
+    }
+  }
+  return 'لسه مش معروف';
+};
 
 // V3.825 — building names on the player's face read Arabic from
 // STRINGS.themes; an unknown theme is declared, never the raw key.

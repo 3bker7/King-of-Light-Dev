@@ -1401,6 +1401,7 @@ export const CURATED = [
   'tests/v32258-estate-origin-name-test.ts',
   'tests/v32259-estate-origin-name-trim-test.ts',
   'tests/v32260-estate-origin-heal-test.ts',
+  'tests/v32261-daily-bond-dead-counterparty-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
