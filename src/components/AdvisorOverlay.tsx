@@ -1418,9 +1418,10 @@ export function AdvisorOverlay({
                           <button
                             key={step}
                             type="button"
-                            onClick={() =>
-                              onSetMinimumWage(state.minimumWageGold + step)
-                            }
+                            onClick={() => {
+                              setCustomWageError(null);
+                              onSetMinimumWage(state.minimumWageGold + step);
+                            }}
                             className="min-h-11 flex-1 py-1.5 px-2 rounded-lg bg-[#F7EED8] hover:bg-[#EFE3C5] border border-[#E7D8B4] text-[#4F3F2B] text-xs font-extrabold transition-colors"
                           >
                             رفع الحد +{step} ذهب
@@ -1458,7 +1459,8 @@ export function AdvisorOverlay({
                           {customWageError}
                         </p>
                       )}
-                      {customWageApplied !== null && (
+                      {customWageApplied !== null &&
+                        customWageApplied === state.minimumWageGold && (
                         <p className="text-xs font-bold text-[#2D6E3B] leading-relaxed">
                           تم تثبيت الحد على {formatGoldAmountAr(customWageApplied)} شهرياً.
                         </p>
