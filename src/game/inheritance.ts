@@ -1284,6 +1284,11 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       num: s.num,
       den: s.den,
     }));
+    // V3.2257: a dead seller's standing offers die with him in
+    // both branches — with heirs his fraction has just passed
+    // to them, so a surviving offer would sell the heirs'
+    // property and render as a zombie «مواطن غير معروف» card.
+    m.shareOffers = m.shareOffers.filter((o) => o.sellerId !== record.citizenId);
     if (!hasHeirs) {
       // No heir at all: plots revert (workers/ads released), and his
       // entries in co-owned assets pass to BAYT AL-MAL — the record's
@@ -1298,7 +1303,6 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
         const next = redistributeShareOnDeath(rec, record.citizenId, [], FRAC_ONE);
         return next ? [next] : [];
       });
-      m.shareOffers = m.shareOffers.filter((o) => o.sellerId !== record.citizenId);
     } else {
       // Whole plots he operated alone: a record is born carrying the
       // estate fractions — the heirs' shares plus the Bayt al-Mal
