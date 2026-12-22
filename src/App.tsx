@@ -4942,7 +4942,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* V5 Prompt 2 Element 5: Slim non-blocking Prayer Banner (auto-dismisses after 6s) */}
       <PrayerBanner banner={state.prayerBanner} />
       {visitorPublishFailed && (
-        <div dir="rtl" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
+        <div dir="rtl" role="status" aria-live="polite" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
           {SHAPE_PUBLISH_FAILED_AR}
         </div>
       )}
