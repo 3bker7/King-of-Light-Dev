@@ -35,7 +35,7 @@ ok('one golden error spot', spots.length === 1,
 ok('golden error announced as alert',
   !!spots[0] && spots[0].includes('role="alert"'));
 ok('alert counts exact, no scope creep',
-  (modals.match(/role="alert"/g) || []).length === 3 &&
+  (modals.match(/role="alert"/g) || []).length === 4 &&
   (overlay.match(/role="alert"/g) || []).length === 3);
 ok('error text unchanged',
   !!spots[0] && spots[0].includes('{goldenPinError}'));

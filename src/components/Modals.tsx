@@ -1021,7 +1021,7 @@ export function SettingsModal({
                 {STRINGS.modals.newGameConfirmPrompt}
               </p>
               {newGameError && (
-                <p className="text-xs font-bold leading-relaxed text-[#A83629]">
+                <p role="alert" className="text-xs font-bold leading-relaxed text-[#A83629]">
                   {newGameError}
                 </p>
               )}
