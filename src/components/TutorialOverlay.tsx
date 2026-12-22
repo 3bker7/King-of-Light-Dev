@@ -498,6 +498,7 @@ export function TutorialOverlay({ active, presented = false,
         '[data-ui="hud-vitals"],[data-ui="advisor-touch"],' +
         '[data-ui="menu-pill"],[aria-label="إظهار الشريط"],' +
         '[data-ui="goals-chip"],[data-ui="mood-chip"],' +
+        '[data-ui="advice-pill"],' +
         '[data-ui="need-tiles"],[data-ui="header-settings"],' +
         '[aria-label^="ارجع إلى"]')]
         .filter((n) => !n.closest('[data-tutorial-overlay]'));
@@ -513,7 +514,8 @@ export function TutorialOverlay({ active, presented = false,
         return { x: r.left, y: r.top, w: r.width, h: r.height };
       };
       const safeTop = tutorialSafeTop(
-        rectOf('top-header'), rectOf('bourse-ticker'));
+        rectOf('top-header'), rectOf('bourse-ticker'),
+        rectOf('advice-pill'));
       const cardEl = cardRef.current;
       const card = { w: cardEl?.offsetWidth || Math.min(448, window.innerWidth - 16),
         h: cardEl?.offsetHeight || 170 };

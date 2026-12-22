@@ -4992,7 +4992,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         const step = deriveFirstStep(state, playerLevel);
         if (advisorPillDismissed(dismissedPillKeys, state.totalMonths, step.id)) return null;
         return (
-          <div dir="rtl" className="advice-pill mx-2 mt-1.5 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-lg px-3 py-1.5 flex items-center justify-center gap-2 flex-wrap shrink-0">
+          <div dir="rtl" data-ui="advice-pill" className="advice-pill mx-2 mt-1.5 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-lg px-3 py-1.5 flex items-center justify-center gap-2 flex-wrap shrink-0">
             <span className="text-[#F2CA6B] text-xs font-extrabold">{step.titleAr}</span>
             <span className="text-white text-xs font-bold whitespace-pre-line">{step.reasonAr}</span>
             {step.costAr && <span className="text-[#F2CA6B] text-xs font-bold whitespace-pre-line">{step.costAr}</span>}

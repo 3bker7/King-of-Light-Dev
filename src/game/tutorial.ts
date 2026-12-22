@@ -970,12 +970,19 @@ export function tutorialObstacleRects(
  *  always is, at its real locked/interactive height. */
 export function tutorialSafeTop(
   header: TutorialRect | null,
-  ticker: TutorialRect | null): number {
+  ticker: TutorialRect | null,
+  strip?: TutorialRect | null): number {
   let bottom = 0;
   if (header && header.y <= 8 && header.w > 0 && header.h > 0)
     bottom = Math.max(bottom, header.y + header.h);
   if (ticker && ticker.w > 0 && ticker.h > 0)
     bottom = Math.max(bottom, ticker.y + ticker.h);
+  // V3.2342: the in-flow advice pill under the ticker is
+  // part of the top stack — scored as an obstacle alone
+  // it still lost to a panel in crowded geometry and the
+  // card covered its remedy button live.
+  if (strip && strip.w > 0 && strip.h > 0)
+    bottom = Math.max(bottom, strip.y + strip.h);
   return bottom > 0 ? bottom + 8 : 8;
 }
 
