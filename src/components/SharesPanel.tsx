@@ -124,7 +124,7 @@ export function SharesPanel({
       )}
 
       {records.length === 0 && (
-        <p className="text-[#6F5C43]">
+        <p role="status" aria-live="polite" className="text-[#6F5C43]">
           لا حاجات مشتركة بعد؛ تظهر هنا تركة بيت/مشروع بأنصبة الورثة.
         </p>
       )}
