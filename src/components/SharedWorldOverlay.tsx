@@ -244,6 +244,7 @@ export function SharedWorldOverlay({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="البريد الإلكتروني"
                   aria-label="البريد الإلكتروني"
+                  autoComplete="email"
                   dir="ltr"
                   className="w-full px-3 py-2 min-h-11 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
                 />
@@ -255,6 +256,7 @@ export function SharedWorldOverlay({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="كلمة المرور (6 أحرف على الأقل)"
                   aria-label="كلمة المرور (6 أحرف على الأقل)"
+                  autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'}
                   dir="ltr"
                   className="w-full px-3 py-2 min-h-11 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
                 />
