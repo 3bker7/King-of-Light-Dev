@@ -6503,9 +6503,20 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // the JIT trigger arms on open, so the gate alone
         // is safe; presented stays armed, practice
         // celebrates on close.
+        // V3.2376: PRO modal (aria-modal z-[70], inner
+        // max-w-xs) — landscape x262..582 y81.5..308.5,
+        // sides 262 < card 448, band below 17.5 < 122;
+        // the full-screen dialog is dropped from the
+        // obstacle registry and the inner card is
+        // untagged, so placement never saw it and the
+        // card sat on the close button stealing taps.
+        // No step teaches PRO and no pro -used latch
+        // exists; presented stays armed, practice
+        // celebrates on close. Side menu stays ungated:
+        // door beats send the player into it.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen && !provincesOpen &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen && !provincesOpen && topBarLayer !== 'pro' &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
