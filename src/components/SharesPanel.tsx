@@ -242,7 +242,7 @@ export function SharesPanel({
                       (max, c) => Math.max(max, purseSilver(c.id)), 0),
                   });
                   return noBuyerLine ? (
-                    <div className="text-[#8E2A1F] tabular-nums-latin">{noBuyerLine}</div>
+                    <div role="status" aria-live="polite" className="text-[#8E2A1F] tabular-nums-latin">{noBuyerLine}</div>
                   ) : null;
                 })()}
               </div>
