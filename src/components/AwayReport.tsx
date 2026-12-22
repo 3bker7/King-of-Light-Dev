@@ -394,13 +394,18 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-11 w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
-        >
-          {STRINGS.modals.continuePlay}
-        </button>
+        </div>
+
+        {/* V3.2334: CTA pinned footer — inside scroll it sat below
+            the fold always landscape and on long portrait reports. */}
+        <div className="shrink-0 px-5 pt-2 pb-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold transition-colors"
+          >
+            {STRINGS.modals.continuePlay}
+          </button>
         </div>
       </div>
     </div>
