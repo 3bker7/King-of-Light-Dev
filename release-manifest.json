@@ -1,6 +1,6 @@
 {
- "version": "V3.2294",
- "digest": "4bed7dd2af8c4ce4bdcb59c7361a863f23f23eeb66c793c78f8a5654ad456da5",
+ "version": "V3.2295",
+ "digest": "39fe6902fc327ad23ac4f2e304284a67be590816fd9ec63aaf7d44aa4b003996",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "2aef4aad90e71ce936b94975a2b83a6375ea2093f36153d5bf9d31e28ff30952"
+   "sha256": "80371f4321229f7f751e662de09b9c3142e3301bfd52912e3cc14be41688c6d9"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "464ec181d495472ac0c31c47ec4ba6caf66ba5e6a244dd38ac6e41957bf330f5"
+   "sha256": "c675574e7d64601659b710ae306f7392979a7947d9ef281b8c2ecae744c8c6a9"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1036,7 +1036,7 @@
   },
   {
    "path": "src/game/lastPanel.ts",
-   "sha256": "ae9786431bc9cb37ff73dbf9467dd9923bd2882742326fc8f34705165453a564"
+   "sha256": "823e0a98c1286c953e6c637551e8f75e93629ba7dd1e2d7fae7a91b909e957aa"
   },
   {
    "path": "src/game/level2Grant.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5cfaa7ca92e1a7f449976948d3eb6d80cfd375e21ee3ad72b196882dad3aa612"
+   "sha256": "9ce36f9c7aa95914fd3a2280e7f2cf6f89af71bd64da163839b2918ba579753b"
   },
   {
    "path": "src/game/visas.ts",

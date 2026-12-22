@@ -1435,6 +1435,7 @@ export const CURATED = [
   'tests/v32292-header-settings-fit-test.ts',
   'tests/v32293-tutorial-restart-confirm-test.ts',
   'tests/v32294-boot-import-hard-cap-test.ts',
+  'tests/v32295-tutorial-escape-options-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -59,6 +59,7 @@ export interface PanelOpenState {
   topBarOpen?: boolean;
   /** Admin console open (full-screen, developer only). */
   adminOpen?: boolean;
+  tutorialOptionsOpen?: boolean;
 }
 
 /**
@@ -384,7 +385,8 @@ export type EscapeLayer =
   | { kind: 'bulk-buy' | 'land-offer' | 'selection' | 'citizen-card' }
   | { kind: 'topbar-menu' | 'topbar-modal' }
   | { kind: 'building-info' | 'away-report' | 'admin' }
-  | { kind: 'level2' | 'level3' };
+  | { kind: 'level2' | 'level3' }
+  | { kind: 'tutorial-options' };
 
 /** Bottom to top; full panels appear by their render slot. */
 export const ESCAPE_LAYER_ORDER: string[] = [
@@ -400,6 +402,8 @@ export const ESCAPE_LAYER_ORDER: string[] = [
   'topbar-modal', 'full-panel:search',
   'armed-tool',
   'full-panel:hud', 'full-panel:office', 'admin',
+  // V3.2295: tutorial card z-95 sits above admin z-90.
+  'tutorial-options',
 ];
 
 function escapeLayerIsOpen(
@@ -441,6 +445,9 @@ function escapeLayerIsOpen(
     case 'armed-tool':
       return state.armedToolOpen ? { kind: 'armed-tool' } : null;
     case 'admin': return state.adminOpen ? { kind: 'admin' } : null;
+    case 'tutorial-options':
+      return state.tutorialOptionsOpen
+        ? { kind: 'tutorial-options' } : null;
     default: return null;
   }
 }
@@ -486,5 +493,7 @@ export function closeEscapeLayer(
     case 'level3': return { ...state, level3Open: false };
     case 'armed-tool': return { ...state, armedToolOpen: false };
     case 'admin': return { ...state, adminOpen: false };
+    case 'tutorial-options':
+      return { ...state, tutorialOptionsOpen: false };
   }
 }

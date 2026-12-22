@@ -59,7 +59,8 @@ function AdvisorFigure() {
 export function TutorialOverlay({ active, onClaim, onClose,
   jitStepId = null, buildingThemes = [], muted = false,
   practiceFlags = [], replay = false, claimedIds = [],
-  playerLevel = 1, onUse }: {
+  playerLevel = 1, onUse,
+  onOptionsOpenChange, optionsCloseSignal = 0 }: {
   active: boolean;
   onClaim: (stepId: string) => void;
   onClose: () => void;
@@ -80,6 +81,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
   playerLevel?: number;
   /** V3.2066: latch a real micro-use inside the place. */
   onUse?: (flag: string) => void;
+  /** V3.2295: App owns Escape; report visible options. */
+  onOptionsOpenChange?: (open: boolean) => void;
+  optionsCloseSignal?: number;
 }) {
   const [index, setIndex] = useState(() => {
     const p = loadTutorialProgress();
@@ -157,6 +161,21 @@ export function TutorialOverlay({ active, onClaim, onClose,
       window.removeEventListener('keydown', clear);
       window.clearInterval(t); };
   }, [active]);
+  // V3.2295: Escape folds the ⋯ options only —
+  // Instinct measured it leaving restart/skip-all
+  // open. App owns the one capture Escape listener,
+  // so report only VISIBLE options and fold on its
+  // signal; lesson, step and rewards never move.
+  const optionsVisible = active && showMore && !waiting &&
+    !jitStepId && !replay;
+  useEffect(() => { onOptionsOpenChange?.(optionsVisible); },
+    [optionsVisible, onOptionsOpenChange]);
+  useEffect(() => {
+    if (optionsCloseSignal <= 0) return;
+    setShowMore(false);
+    setConfirmRestart(false);
+    setConfirmSkipAll(false);
+  }, [optionsCloseSignal]);
   // V3.2066 micro-use: after the door really opened, a real
   // control press / typing inside the place finishes the use
   // beat — close/back/cancel and the tutorial itself never do.

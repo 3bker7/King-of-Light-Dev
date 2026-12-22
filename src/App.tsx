@@ -956,6 +956,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
   };
   const [topBarMenuCloseSignal, setTopBarMenuCloseSignal] = useState(0);
+  // V3.2295: tutorial ⋯ options join the one Escape order.
+  const [tutorialOptionsOpen, setTutorialOptionsOpen] = useState(false);
+  const [tutorialOptionsCloseSignal,
+    setTutorialOptionsCloseSignal] = useState(0);
   // V3.427: return button tracks every large panel, not only
   // three. V3.1061: ONE unified tracker — the old split pair
   // (objectives/provinces/build here, extra panels there with
@@ -2656,6 +2660,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         adminOpen: adminConsoleOpen,
         level2Open: showLevel2Modal,
         level3Open: showLevel3Modal,
+        tutorialOptionsOpen: tutorialOptionsOpen &&
+          !tutorialGuideOpen && !absenceGate,
         returnPillVisible: lastPanel !== null,
       });
       if (!layer) return;
@@ -2725,6 +2731,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         case 'level2':
           setShowLevel2Modal(false);
           dispatch({ type: 'CLEAR_LEVEL2_NOTICE' });
+          break;
+        case 'tutorial-options':
+          setTutorialOptionsCloseSignal((n) => n + 1);
           break;
         case 'level3':
           setShowLevel3Modal(false);
@@ -2798,6 +2807,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     topBarLayer,
     palacePanelOpen,
     lastPanel,
+    tutorialOptionsOpen,
+    tutorialGuideOpen,
+    absenceGate,
   ]);
 
   // Cancel active build theme if materials (Level 2+) drop below its
@@ -6260,6 +6272,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         playerLevel={playerLevel}
         claimedIds={state.tutorialClaimed ?? []}
         onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
+        onOptionsOpenChange={setTutorialOptionsOpen}
+        optionsCloseSignal={tutorialOptionsCloseSignal}
         onUse={(flag) => setOpenedFlags((prev) =>
           prev.includes(flag) ? prev : [...prev, flag])}
         onClose={() => {
