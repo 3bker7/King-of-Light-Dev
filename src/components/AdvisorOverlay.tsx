@@ -1454,7 +1454,7 @@ export function AdvisorOverlay({
                         </button>
                       </div>
                       {customWageError && (
-                        <p className="text-xs font-bold text-[#A83629] leading-relaxed">
+                        <p role="alert" className="text-xs font-bold text-[#A83629] leading-relaxed">
                           {customWageError}
                         </p>
                       )}
