@@ -227,21 +227,23 @@ export function MarketOverlay({
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-1 px-3 py-2 bg-[#F8EED8] border-b border-[#E3D3AC] shrink-0">
+        <div className="grid grid-cols-3 items-stretch gap-1 px-3 py-2 bg-[#F8EED8] border-b border-[#E3D3AC] shrink-0">
           <button
             type="button"
             onClick={() => setTab('market')}
             aria-pressed={tab === 'market'}
-            className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
+            className={`flex min-w-0 min-h-11 flex-col lg:flex-row items-center justify-center gap-0 lg:gap-1.5 px-1 lg:px-2 py-1 lg:py-0 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'market'
                 ? 'bg-[#14524A] text-white border border-[#14524A]'
                 : 'text-[#4F3F2B] hover:bg-[#EFE0BC] border border-[#DFC996]'
             }`}
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            {tab === 'market' ? '✓ ' : ''}
-            <span>السوق</span>
-            <span className="text-xs opacity-80 tabular-nums-latin">
+            <span className="inline-flex max-w-full items-center justify-center gap-1.5">
+              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+              {tab === 'market' ? '✓ ' : ''}
+              <span>السوق</span>
+            </span>
+            <span className="max-w-full text-center text-[11px] leading-tight opacity-80 tabular-nums-latin lg:text-xs">
               ({offersCountAr(filteredListings.length)})
             </span>
           </button>
@@ -249,16 +251,18 @@ export function MarketOverlay({
             type="button"
             onClick={() => setTab('my_listings')}
             aria-pressed={tab === 'my_listings'}
-            className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
+            className={`flex min-w-0 min-h-11 flex-col lg:flex-row items-center justify-center gap-0 lg:gap-1.5 px-1 lg:px-2 py-1 lg:py-0 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'my_listings'
                 ? 'bg-[#14524A] text-white border border-[#14524A]'
                 : 'text-[#4F3F2B] hover:bg-[#EFE0BC] border border-[#DFC996]'
             }`}
           >
-            <Package className="w-3.5 h-3.5" />
-            {tab === 'my_listings' ? '✓ ' : ''}
-            <span>عروضي</span>
-            <span className="text-xs opacity-80 tabular-nums-latin">
+            <span className="inline-flex max-w-full items-center justify-center gap-1.5">
+              <Package className="w-3.5 h-3.5 shrink-0" />
+              {tab === 'my_listings' ? '✓ ' : ''}
+              <span>عروضي</span>
+            </span>
+            <span className="max-w-full text-center text-[11px] leading-tight opacity-80 tabular-nums-latin lg:text-xs">
               ({offersCountAr(myListings.length)}/{offersCountAr(MAX_LISTINGS_PER_KINGDOM)})
             </span>
           </button>
@@ -266,17 +270,19 @@ export function MarketOverlay({
             type="button"
             onClick={() => setTab('claims')}
             aria-pressed={tab === 'claims'}
-            className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 rounded-full text-xs font-extrabold transition-colors ${
+            className={`flex min-w-0 min-h-11 flex-col lg:flex-row items-center justify-center gap-0 lg:gap-1.5 px-1 lg:px-2 py-1 lg:py-0 rounded-full text-xs font-extrabold transition-colors ${
               tab === 'claims'
                 ? 'bg-[#14524A] text-white border border-[#14524A]'
                 : 'text-[#4F3F2B] hover:bg-[#EFE0BC] border border-[#DFC996]'
             }`}
           >
-            <Coins className="w-3.5 h-3.5" />
-            {tab === 'claims' ? '✓ ' : ''}
-            <span>مستحقاتي</span>
+            <span className="inline-flex max-w-full items-center justify-center gap-1.5">
+              <Coins className="w-3.5 h-3.5 shrink-0" />
+              {tab === 'claims' ? '✓ ' : ''}
+              <span>مستحقاتي</span>
+            </span>
             {pendingClaimSilver > 0 && (
-              <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin">
+              <span className="max-w-full px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-center text-[11px] leading-tight font-black tabular-nums-latin lg:text-xs">
                 {formatSilverAr(pendingClaimSilver)}
               </span>
             )}
