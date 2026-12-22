@@ -339,9 +339,25 @@ export function TopBar({
   // single Escape listener and order (V3.371 law): TopBar reports
   // "a local menu is open" and, on App's close signal, closes
   // exactly its topmost layer — one press, one layer.
+  // V3.2344: at 2xl the side controls are always in the
+  // header row; below it they exist only while the side
+  // menu is open. Escape counts visible layers only.
+  const [wideSide, setWideSide] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(min-width: 1536px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1536px)');
+    const onChange = (e: MediaQueryListEvent) =>
+      setWideSide(e.matches);
+    mq.addEventListener('change', onChange);
+    setWideSide(mq.matches);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
   const topBarLayer = topBarEscapeLayer({
     proStubOpen, devMenuOpen, speedMenuOpen,
     fpsMenuOpen, clockTipOpen, sideMenuOpen,
+    sideVisible: sideMenuOpen || wideSide,
+    headerFolded,
   });
   useEffect(() => { onMenuLayerChange?.(topBarLayer); },
     [topBarLayer, onMenuLayerChange]);
@@ -350,6 +366,8 @@ export function TopBar({
     const layer = topBarEscapeLayer({
       proStubOpen, devMenuOpen, speedMenuOpen,
       fpsMenuOpen, clockTipOpen, sideMenuOpen,
+      sideVisible: sideMenuOpen || wideSide,
+      headerFolded,
     });
     if (layer === 'pro') setProStubOpen(false);
     else if (layer === 'dev') setDevMenuOpen(false);
