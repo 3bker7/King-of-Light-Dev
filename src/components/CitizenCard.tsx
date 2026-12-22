@@ -1244,7 +1244,7 @@ export function CitizenCard({
               <div className="flex items-center gap-1.5 text-[#6F5C43]">
                 <Lightbulb className="w-3.5 h-3.5 text-[#8A6D1F] shrink-0" />
                 <span>قراره الشهري — لماذا؟</span>
-                <span className="mr-auto text-xs">شهر {decisionView.month}</span>
+                <span className="mr-auto text-xs">شهر {decisionView.month + 1}</span>
               </div>
               <div className="text-xs leading-snug text-[#6F5C43] space-y-0.5">
                 <div className="font-extrabold text-[#2B2118]">{decisionView.actionAr}</div>
@@ -1291,7 +1291,7 @@ export function CitizenCard({
                             ✅ تم حلها
                           </span>
                         )}
-                        <span className="text-[#6F5C43]">شهر {record.month}</span>
+                        <span className="text-[#6F5C43]">شهر {record.month + 1}</span>
                       </span>
                     </div>
                     {record.lines.map((line, i) => (

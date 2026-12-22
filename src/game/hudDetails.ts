@@ -1105,7 +1105,7 @@ export function populationLedgerMonthLabelAr(
   const now = Math.trunc(totalMonths);
   if (entry === now) return 'الشهر الحالي';
   if (entry === now - 1) return 'الشهر الماضي';
-  return `شهر المملكة ${entry}`;
+  return `شهر المملكة ${entry + 1}`; // V3.2380 coordinate -> player label
 }
 
 export interface PopulationRegisteredVisibleTransitionView {

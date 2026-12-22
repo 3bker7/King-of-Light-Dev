@@ -2386,7 +2386,7 @@ export function advisorDiagnosisRouteFixView(
     'لو السبب اتصلح، بتتغير لوحدها.',
     ...(state.advisorBriefing
       ? [
-          `التقرير الشهري لشهر ${state.advisorBriefing.month}.`,
+          `التقرير الشهري لشهر ${state.advisorBriefing.month + 1}.`,
           `${countedVerbAr(stored.length, 'المحفوظ', 'المحفوظان', 'المحفوظة')} ${linesCountAr(stored.length)} · ${countedVerbAr(shown.length, 'الظاهر', 'الظاهران', 'الظاهرة')} ${linesCountAr(shown.length)}.`,
           `${countedVerbAr(stored.length - shown.length, 'المحذوف لانتهاء سببه', 'المحذوفان لانتهاء سببهما', 'المحذوفة لانتهاء سببها')}: ${linesCountAr(stored.length - shown.length)}.`,
           'مش كشف لحظي لكل مشكلة.',

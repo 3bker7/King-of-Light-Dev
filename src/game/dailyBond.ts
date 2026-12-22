@@ -172,7 +172,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
     });
   const councilAr = state.decrees.length
     ? state.decrees.slice(-3).flatMap((d) => [
-        `مجلس حي — قرار شهر ${d.month}:`,
+        `مجلس حي — قرار شهر ${d.month + 1}:`,
         ...shortLinesAr(d.labelAr),
         'المتوقع:',
         ...shortLinesAr(d.projectedAr),

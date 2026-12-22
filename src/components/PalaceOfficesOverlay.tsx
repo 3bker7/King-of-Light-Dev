@@ -662,7 +662,7 @@ export function PalaceOfficesOverlay({
             <div>
               <h2 className="text-base font-black">دواوين المملكة</h2>
               <p className="text-xs font-bold text-[#F2CA6B] tabular-nums-latin">
-                الشهر {totalMonths} · {citizensCountAr(citizens.length)}
+                الشهر {totalMonths + 1} · {citizensCountAr(citizens.length)}
               </p>
             </div>
           </div>
@@ -1032,7 +1032,7 @@ export function PalaceOfficesOverlay({
                       <span>برقية مكتب الإسكان</span>
                     </div>
                     <span className="text-xs font-bold text-[#8A5F12] tabular-nums-latin">
-                      شهر {latestHousingFax.month}
+                      شهر {latestHousingFax.month + 1}
                     </span>
                   </div>
                   <p className="text-xs font-bold text-[#2B2118] leading-relaxed">
@@ -1172,7 +1172,7 @@ export function PalaceOfficesOverlay({
                           {rec.textAr}
                         </span>
                         <span className="text-xs font-extrabold text-[#8A5F12] shrink-0 tabular-nums-latin">
-                          شهر {rec.month}
+                          شهر {rec.month + 1}
                         </span>
                       </div>
                     ))}
@@ -1216,7 +1216,7 @@ export function PalaceOfficesOverlay({
                           </div>
                         </div>
                         <span className="text-xs font-extrabold text-[#6F5C43] shrink-0 tabular-nums-latin">
-                          شهر {rec.month}
+                          شهر {rec.month + 1}
                         </span>
                       </div>
                     );
@@ -1342,7 +1342,7 @@ export function PalaceOfficesOverlay({
                           }`}
                         >
                           {rec.direction === 'in' ? 'قادم' : 'مغادر'} · شهر{' '}
-                          {rec.month}
+                          {rec.month + 1}
                         </span>
                       </div>
                     ))}

@@ -49,7 +49,7 @@ ok(view.latestMonth === null &&
 // Month labels: causes are recorded under the month in progress.
 ok(populationLedgerMonthLabelAr(5, 5) === 'الشهر الحالي' &&
   populationLedgerMonthLabelAr(4, 5) === 'الشهر الماضي' &&
-  populationLedgerMonthLabelAr(2, 5) === 'شهر المملكة 2',
+  populationLedgerMonthLabelAr(2, 5) === 'شهر المملكة 3',
   'ledger month label names the real month');
 
 // Engine proof: a real recorded transition reads back with its net.

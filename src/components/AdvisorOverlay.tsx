@@ -701,7 +701,7 @@ export function AdvisorOverlay({
             <div>
               <h2 className="text-base font-black">المستشار الملكي</h2>
               <p className="text-xs font-bold text-[#F2CA6B] tabular-nums-latin">
-                الشهر {state.totalMonths} · يوم {state.day} · الخزنة {formatSilverAr(Math.max(0, state.gold) * 100 + Math.min(99.5, Math.max(0, state.treasurySilver ?? 0)))}
+                الشهر {state.totalMonths + 1} · يوم {state.day} · الخزنة {formatSilverAr(Math.max(0, state.gold) * 100 + Math.min(99.5, Math.max(0, state.treasurySilver ?? 0)))}
               </p>
             </div>
           </div>
@@ -858,7 +858,7 @@ export function AdvisorOverlay({
                 <div className="text-[#4F3F2B] font-bold">
                   <span className="whitespace-pre-line block">{c.reasonAr}</span>
                   <span className="block">سُلّم {unitsCountAr(c.deliveredQuantity)} من {unitsObjectCountAr(c.quantity)}، ضمان {formatSilverAr(c.escrowSilver)}</span>
-                  <span className="block">ميعاد التسليم شهر {c.dueMonth}</span>
+                  <span className="block">ميعاد التسليم شهر {c.dueMonth + 1}</span>
                 </div>
                 {onSupplyContract && (
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1369,7 +1369,7 @@ export function AdvisorOverlay({
                       </p>
                     ) : salaryLocked ? (
                       <p className="text-xs font-bold text-[#4F3F2B] leading-relaxed">
-                        الاختيار مقفل حتى شهر {salarySystem.lockedUntilMonth}.
+                        الاختيار مقفل حتى شهر {salarySystem.lockedUntilMonth + 1}.
                       </p>
                     ) : (
                       onSetSalarySystem && (
@@ -1491,7 +1491,7 @@ export function AdvisorOverlay({
                   </span>
                   {state.advisorBriefing && (
                     <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
-                      تحديث شهر {state.advisorBriefing.month}
+                      تحديث شهر {state.advisorBriefing.month + 1}
                     </span>
                   )}
                 </div>
@@ -1571,7 +1571,7 @@ export function AdvisorOverlay({
                             </span>
                           </div>
                           <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin shrink-0">
-                            شهر {fax.month}
+                            شهر {fax.month + 1}
                           </span>
                         </div>
 
@@ -1703,7 +1703,7 @@ export function AdvisorOverlay({
                             {meta.label}
                           </span>
                           <span className="text-xs font-bold text-[#6F5C43] tabular-nums-latin">
-                            شهر {dec.month}
+                            شهر {dec.month + 1}
                           </span>
                         </div>
 

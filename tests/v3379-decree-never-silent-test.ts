@@ -34,7 +34,7 @@ const answered = (before: any, after: any) =>
 // Salary: first choice announced, lock month named.
 const s1 = act(fresh, { type: 'SET_SALARY_SYSTEM', mode: 'daily' });
 check('salary first choice announced', lastMsg(s1).includes('اتثبت نظام الرواتب اليومي')
-  && lastMsg(s1).includes(`حتى شهر ${s1.salarySystem.lockedUntilMonth}`), lastMsg(s1));
+  && lastMsg(s1).includes(`حتى شهر ${s1.salarySystem.lockedUntilMonth + 1}`), lastMsg(s1));
 check('salary first choice still locks', s1.salarySystem.choiceMade === true
   && s1.salarySystem.lockedUntilMonth === fresh.totalMonths + 3);
 

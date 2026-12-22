@@ -1114,7 +1114,7 @@ export function formatGameMonthAr(month: number): string {
   if (safe < 0) {
     return `قبل التأسيس (${monthsCountAr(Math.abs(safe))})`;
   }
-  return `شهر ${safe}`;
+  return `شهر ${safe + 1}`; // V3.2380 coordinate -> player label
 }
 
 /**

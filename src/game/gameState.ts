@@ -6809,7 +6809,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             },
             toasts: appendToasts(state.toasts, [
               createToast(
-                `اتثبت نظام الرواتب ${modeAr(action.mode)} — الاختيار مقفل حتى شهر ${lockedUntilMonth}.`,
+                `اتثبت نظام الرواتب ${modeAr(action.mode)} — الاختيار مقفل حتى شهر ${lockedUntilMonth + 1}.`,
                 'success', undefined, 'action-success'
               ),
             ]),
@@ -6836,7 +6836,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
       if (state.totalMonths < current.lockedUntilMonth) {
         return decreeRefusal(
-          `ما اتبدلش نظام الرواتب — الاختيار مقفل حتى شهر\n${current.lockedUntilMonth} ، والنظام ${modeAr(current.mode)} شغال زي ما هو.`
+          `ما اتبدلش نظام الرواتب — الاختيار مقفل حتى شهر\n${current.lockedUntilMonth + 1} ، والنظام ${modeAr(current.mode)} شغال زي ما هو.`
         );
       }
       if (action.mode === current.mode) {
