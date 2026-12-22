@@ -1351,6 +1351,7 @@ export const CURATED = [
   'tests/v32208-shared-identity-autocomplete-off-test.ts',
   'tests/v32209-settings-identity-autocomplete-off-test.ts',
   'tests/v32210-wage-floor-error-alert-test.ts',
+  'tests/v32211-auth-error-alert-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
