@@ -243,6 +243,9 @@ export interface EntryLoadingStoryStartInput {
   essentialReady: boolean;
   playerLevel: number;
   signedIn: boolean;
+  /** Auth truth latched on a real callback (V3.2298). Before
+   * it, signedIn=false means unknown, never proven guest. */
+  authResolved: boolean;
   cloudGate: EntryCloudGateViewState;
   /** The player skipped the whole film in this entry. */
   storySkipped?: boolean;
@@ -274,6 +277,11 @@ export function entryLoadingStoryStartView(
   // ready/loading, then the save state the player must know. No
   // entry/save/story/loading logic changed; story data below is the
   // same computed parts/slides/next level as before.
+  // V3.2385: 'not-required' only means no uid yet. Before
+  // authResolved that is unknown — a restored session may
+  // still arrive — so no save line at all under the neutral
+  // card (it already explains the check); the guest promise
+  // appears only once auth resolves with no user.
   const cloudLine =
     input.cloudGate === 'pending'
       ? 'بنشوف حفظ حسابك… استنى لحظة.'
@@ -281,7 +289,9 @@ export function entryLoadingStoryStartView(
         ? 'حفظ حسابك جاهز.'
         : input.cloudGate === 'failed' || input.cloudGate === 'timed-out'
           ? 'ما قدرناش نشوف حفظ حسابك — ادخل بحفظ الجهاز.'
-          : 'كضيف، حفظك على الجهاز ده بس.';
+          : input.authResolved
+            ? 'كضيف، حفظك على الجهاز ده بس.'
+            : null;
   const linesAr = [
     // V3.966: essential-ready (save+world) opens the door below
     // 100 — name the door and the real percent, never claim the
@@ -299,7 +309,7 @@ export function entryLoadingStoryStartView(
         : input.essentialReady
           ? `تقدر تدخل دلوقتي — التحميل ${input.percent}%`
           : `بنجهّز مملكتك… ${input.percent}%`,
-    cloudLine,
+    ...(cloudLine ? [cloudLine] : []),
   ];
   return {
     titleAr: 'الدخول',

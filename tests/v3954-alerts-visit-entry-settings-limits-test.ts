@@ -86,7 +86,7 @@ const entry = entryLoadingStoryStartView({
   doneUnits: 0, totalUnits: BOOT_UNITS.length, failedUnits: 0,
   timedOutUnits: 0, pendingUnits: BOOT_UNITS.length, percent: 0,
   essentialReady: false, playerLevel: 1, signedIn: false,
-  cloudGate: 'not-required',
+  cloudGate: 'not-required', authResolved: true,
 });
 check('entry declares guest save on this device only',
   entry.linesAr.some((l) => l.includes('كضيف، حفظك على الجهاز ده بس')),

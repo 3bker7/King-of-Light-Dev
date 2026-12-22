@@ -66,7 +66,7 @@ check('texture load error still false', (await preload('/bad.jpg', BadImage, 100
 const base = {
   doneUnits: 13, totalUnits: 14, percent: 92,
   essentialReady: true, playerLevel: 1, signedIn: false,
-  cloudGate: 'not-required' as const,
+  cloudGate: 'not-required' as const, authResolved: true,
 };
 const settledFailed = entryLoadingStoryStartView({
   ...base, failedUnits: 1, timedOutUnits: 0, pendingUnits: 0,

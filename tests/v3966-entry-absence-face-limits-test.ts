@@ -36,7 +36,7 @@ const partial = entryLoadingStoryStartView({
   doneUnits: 13, totalUnits: BOOT_UNITS.length, failedUnits: 1,
   timedOutUnits: 0, pendingUnits: 0, percent: 92,
   essentialReady: true, playerLevel: 1, signedIn: false,
-  cloudGate: 'not-required',
+  cloudGate: 'not-required', authResolved: true,
 });
 check('essential-ready below 100 does not claim fully ready',
   !partial.linesAr.some((l) => l.includes('مملكتك جاهزة')),
@@ -51,7 +51,7 @@ const full = entryLoadingStoryStartView({
   doneUnits: BOOT_UNITS.length, totalUnits: BOOT_UNITS.length,
   failedUnits: 0, timedOutUnits: 0, pendingUnits: 0, percent: 100,
   essentialReady: true, playerLevel: 1, signedIn: false,
-  cloudGate: 'not-required',
+  cloudGate: 'not-required', authResolved: true,
 });
 check('fully settled entry may declare kingdom ready',
   full.linesAr.some((l) => l.includes('مملكتك جاهزة — ادخل')),

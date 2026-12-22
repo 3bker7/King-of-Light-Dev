@@ -36,7 +36,7 @@ const partial = entryLoadingStoryStartView({
   doneUnits: 13, totalUnits: BOOT_UNITS.length, failedUnits: 1,
   timedOutUnits: 0, pendingUnits: 0, percent: 92,
   essentialReady: true, playerLevel: 1, signedIn: false,
-  cloudGate: 'not-required',
+  cloudGate: 'not-required', authResolved: true,
 });
 check('settled-with-failure card declares stumble, not ready',
   partial.linesAr.some((l) => l.includes('تعثّر'))

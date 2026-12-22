@@ -5,7 +5,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`); };
-const base = { doneUnits: 13, totalUnits: 14, failedUnits: 1, timedOutUnits: 0, pendingUnits: 0, percent: 92, essentialReady: true, playerLevel: 3, signedIn: true, cloudGate: 'failed' as const, storySkipped: true };
+const base = { doneUnits: 13, totalUnits: 14, failedUnits: 1, timedOutUnits: 0, pendingUnits: 0, percent: 92, essentialReady: true, playerLevel: 3, signedIn: true, cloudGate: 'failed' as const, authResolved: true, storySkipped: true };
 const stumble = entryLoadingStoryStartView(base).linesAr.join(' · ');
 ok('no banned door wording', !stumble.includes('باب الدخول'), stumble);
 ok('stumble keeps honest percent', stumble.includes('92%'), stumble);

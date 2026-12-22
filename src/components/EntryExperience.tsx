@@ -661,6 +661,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     essentialReady: loaded,
     playerLevel,
     signedIn: !!user,
+    authResolved,
     cloudGate,
     storySkipped,
   });

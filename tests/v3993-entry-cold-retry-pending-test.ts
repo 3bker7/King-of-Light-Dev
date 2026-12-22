@@ -47,7 +47,7 @@ const loadingView = entryLoadingStoryStartView({
   failedUnits: 0, timedOutUnits: timedOutDetail.timedOutUnits,
   pendingUnits: timedOutDetail.pending.length,
   essentialReady: true, playerLevel: 1, signedIn: false,
-  cloudGate: 'not-required',
+  cloudGate: 'not-required', authResolved: true,
 });
 check('card shows real loading percent while unit still loads',
   loadingView.linesAr.some((l) => l.includes('التحميل 92%'))
@@ -57,7 +57,7 @@ const failedView = entryLoadingStoryStartView({
   doneUnits: 13, totalUnits: 14, percent: 92,
   failedUnits: 1, timedOutUnits: 0, pendingUnits: 0,
   essentialReady: true, playerLevel: 1, signedIn: false,
-  cloudGate: 'not-required',
+  cloudGate: 'not-required', authResolved: true,
 });
 check('genuine final failure still declares the stumble',
   failedView.linesAr.some((l) => l.includes('تعثّر')),

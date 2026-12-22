@@ -28,12 +28,12 @@ const BANNED = [
   'منجزًا', 'مكافأة', 'مزامنة', 'فحص مستواك', 'مشهدًا مرسومًا',
 ];
 const cases = [
-  { label: 'guest loading', input: { doneUnits: 4, totalUnits: 14, failedUnits: 1, timedOutUnits: 1, pendingUnits: 8, percent: 28, essentialReady: false, playerLevel: 1, signedIn: false, cloudGate: 'not-required' as const } },
-  { label: 'guest ready', input: { doneUnits: 14, totalUnits: 14, failedUnits: 0, timedOutUnits: 0, pendingUnits: 0, percent: 100, essentialReady: true, playerLevel: 1, signedIn: false, cloudGate: 'not-required' as const } },
-  { label: 'cloud pending', input: { doneUnits: 12, totalUnits: 14, failedUnits: 0, timedOutUnits: 0, pendingUnits: 2, percent: 85, essentialReady: true, playerLevel: 2, signedIn: true, cloudGate: 'pending' as const } },
-  { label: 'cloud failed skipped', input: { doneUnits: 13, totalUnits: 14, failedUnits: 1, timedOutUnits: 0, pendingUnits: 0, percent: 92, essentialReady: true, playerLevel: 3, signedIn: true, cloudGate: 'failed' as const, storySkipped: true } },
-  { label: 'cloud timed out', input: { doneUnits: 13, totalUnits: 14, failedUnits: 0, timedOutUnits: 1, pendingUnits: 0, percent: 92, essentialReady: true, playerLevel: 2, signedIn: true, cloudGate: 'timed-out' as const } },
-  { label: 'cloud ready', input: { doneUnits: 14, totalUnits: 14, failedUnits: 0, timedOutUnits: 0, pendingUnits: 0, percent: 100, essentialReady: true, playerLevel: 2, signedIn: true, cloudGate: 'ready' as const } },
+  { label: 'guest loading', input: { doneUnits: 4, totalUnits: 14, failedUnits: 1, timedOutUnits: 1, pendingUnits: 8, percent: 28, essentialReady: false, playerLevel: 1, signedIn: false, cloudGate: 'not-required' as const, authResolved: true } },
+  { label: 'guest ready', input: { doneUnits: 14, totalUnits: 14, failedUnits: 0, timedOutUnits: 0, pendingUnits: 0, percent: 100, essentialReady: true, playerLevel: 1, signedIn: false, cloudGate: 'not-required' as const, authResolved: true } },
+  { label: 'cloud pending', input: { doneUnits: 12, totalUnits: 14, failedUnits: 0, timedOutUnits: 0, pendingUnits: 2, percent: 85, essentialReady: true, playerLevel: 2, signedIn: true, cloudGate: 'pending' as const, authResolved: true } },
+  { label: 'cloud failed skipped', input: { doneUnits: 13, totalUnits: 14, failedUnits: 1, timedOutUnits: 0, pendingUnits: 0, percent: 92, essentialReady: true, playerLevel: 3, signedIn: true, cloudGate: 'failed' as const, authResolved: true, storySkipped: true } },
+  { label: 'cloud timed out', input: { doneUnits: 13, totalUnits: 14, failedUnits: 0, timedOutUnits: 1, pendingUnits: 0, percent: 92, essentialReady: true, playerLevel: 2, signedIn: true, cloudGate: 'timed-out' as const, authResolved: true } },
+  { label: 'cloud ready', input: { doneUnits: 14, totalUnits: 14, failedUnits: 0, timedOutUnits: 0, pendingUnits: 0, percent: 100, essentialReady: true, playerLevel: 2, signedIn: true, cloudGate: 'ready' as const, authResolved: true } },
 ];
 for (const c of cases) {
   const view = entryLoadingStoryStartView(c.input);

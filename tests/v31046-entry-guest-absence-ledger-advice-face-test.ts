@@ -32,7 +32,7 @@ const guest = entryLoadingStoryStartView({
   doneUnits: 13, totalUnits: BOOT_UNITS.length, failedUnits: 1,
   timedOutUnits: 0, pendingUnits: 0, percent: 92,
   essentialReady: true, playerLevel: 1, signedIn: false,
-  cloudGate: 'not-required',
+  cloudGate: 'not-required', authResolved: true,
 });
 check('guest face declares save on this device only',
   guest.linesAr.some((l) => l.includes('حفظك على الجهاز ده بس')));
