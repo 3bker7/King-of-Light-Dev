@@ -1467,7 +1467,7 @@ export function PalaceOfficesOverlay({
                 >
                   السابق
                 </button>
-                <span className="text-xs font-extrabold text-[#6F5C43] tabular-nums-latin">
+                <span role="status" aria-live="polite" className="text-xs font-extrabold text-[#6F5C43] tabular-nums-latin">
                   صفحة {peopleHouse.page + 1} من {pagesObjectCountAr(peopleHouse.pageCount)}
                 </span>
                 <button
