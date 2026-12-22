@@ -52,7 +52,7 @@ ok('null callback cannot resolve alone',
   callback.includes('else maybeResolveAuth();') &&
   !/setUser\(u\);\s*setAuthResolved\(true\);/.test(callback));
 const failure = authEffect.slice(
-  authEffect.indexOf("setAuthError(playerAuthErrorAr(err, 'تعذر استعادة حسابك'))"));
+  authEffect.indexOf("setAuthError(playerAuthErrorAr(err, 'تعذر التأكد من دخولك'))"));
 ok('final subscribe failure waits redirect leg',
   failure.includes('authAnswered = true') &&
   failure.includes('maybeResolveAuth()') &&

@@ -113,7 +113,7 @@ ok(entry.includes("storySkipped ? 'تخطيت القصة هذه المرة'") &&
   entry.includes('setStorySkipped(true)'),
   'start screen names a skipped film skipped, never completed');
 ok(entry.includes("setFailedSteps((prev) => ({ ...prev, auth: true }))") &&
-  entry.includes('تعذر استعادة حسابك'),
+  entry.includes('تعذر التأكد من دخولك'),
   'failed session restore is a visible failed step');
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }

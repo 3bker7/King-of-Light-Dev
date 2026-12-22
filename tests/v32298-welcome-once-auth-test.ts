@@ -34,7 +34,7 @@ ok('real callback resolves auth',
 ok('offline resolves auth',
   /if \(!onlineEnabled\) \{\s*setAuthResolved\(true\);/
     .test(entry));
-const failBlock = entry.indexOf("setAuthError(playerAuthErrorAr(err, 'تعذر استعادة حسابك'))");
+const failBlock = entry.indexOf("setAuthError(playerAuthErrorAr(err, 'تعذر التأكد من دخولك'))");
 ok('final subscribe failure resolves auth',
   failBlock > 0 && entry.slice(failBlock, failBlock + 700)
     .includes('setAuthResolved(true)'));
@@ -47,7 +47,7 @@ ok('generic welcome gated on authResolved',
   entry.includes("authResolved\n") &&
   entry.includes('أهلاً بك في نور الشعب'));
 ok('neutral heading while unresolved',
-  entry.includes('بنفتح حسابك…') &&
+  entry.includes('بنجهّز دخولك…') &&
   /!authResolved/.test(entry));
 ok('feature list hidden while unresolved',
   /\{authResolved && \(\s*<ul className="entry-feature-list/.test(entry));

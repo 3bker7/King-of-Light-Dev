@@ -489,7 +489,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         }
         // V3.326: a failed session restore is a failed step with a
         // visible reason, never a silent wait for the cap.
-        setAuthError(playerAuthErrorAr(err, 'تعذر استعادة حسابك'));
+        setAuthError(playerAuthErrorAr(err, 'تعذر التأكد من دخولك'));
         authAnswered = true;
         maybeResolveAuth();
         setFailedSteps((prev) => ({ ...prev, auth: true }));
@@ -1287,12 +1287,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           ) : (
             <div className="entry-state-welcome">
               <div className="text-center text-xl font-extrabold text-[#FBF3DF]">
-                {authResolved ? 'أهلاً بك في نور الشعب' : 'بنفتح حسابك…'}
+                {authResolved ? 'أهلاً بك في نور الشعب' : 'بنجهّز دخولك…'}
               </div>
               <p className="entry-welcome-copy mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/80">
                 {authResolved
                   ? 'شعب يعمل ويأكل ويرضى ويغضب — قرارك يغيّر مصيرها.'
-                  : 'لحظة واحدة — بنتأكد من حسابك الأول.'}
+                  : 'بنتأكد إن كان عندك حساب.'}
               </p>
               {authResolved && (
               <ul className="entry-feature-list mt-4 space-y-2.5">
@@ -1319,7 +1319,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   )}
                   {authPending && (
                     <div className="mt-4 text-center text-sm font-bold text-[#F5C04E]">
-                      بنفتح حسابك… تقدر تدخل كضيف — حفظ الجهاز فقط.
+                      تقدر تدخل كضيف — حفظ الجهاز فقط.
                     </div>
                   )}
                   {authTimedOut && !authResolved && (

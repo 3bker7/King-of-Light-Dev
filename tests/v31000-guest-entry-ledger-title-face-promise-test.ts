@@ -48,9 +48,9 @@ check('settings declare guest save device-only, no cloud copy',
 // device-only save beside itself.
 const entry = readFileSync('src/components/EntryExperience.tsx', 'utf8');
 check('auth-pending guest line declares device-only save',
-  entry.includes('بنفتح حسابك… تقدر تدخل كضيف — حفظ الجهاز فقط.'));
+  entry.includes('تقدر تدخل كضيف — حفظ الجهاز فقط.'));
 check('no bare auth-pending guest invitation remains',
-  !entry.includes('بنفتح حسابك… تقدر تدخل كضيف دلوقتي.'));
+  !entry.includes('بنفتح حسابك'));
 
 // Absence: trusted 100h settles exactly the 90-day cap.
 const t0 = Date.UTC(2026, 11, 18, 12);
