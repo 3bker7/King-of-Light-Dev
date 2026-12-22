@@ -1451,6 +1451,7 @@ export const CURATED = [
   'tests/v32308-boot-missing-asset-404-test.ts',
   'tests/v32309-level-badge-touch-band-test.ts',
   'tests/v32310-goals-panel-dock-clearance-test.ts',
+  'tests/v32311-scene-top-anchor-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

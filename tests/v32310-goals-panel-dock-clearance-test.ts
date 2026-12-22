@@ -18,16 +18,16 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2310', GAME_VERSION === 'V3.2310', GAME_VERSION);
+ok('version at least V3.2310', Number(GAME_VERSION.split('.')[1]) >= 2310, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
     "'tests/v32310-goals-panel-dock-clearance-test.ts'"));
 const obj = readFileSync('src/components/Objectives.tsx', 'utf8');
-ok('panel portrait top stays 210 below fixed row',
-  obj.includes('max-sm:portrait:top-[210px]'));
+ok('panel portrait top stays below fixed row',
+  obj.includes('max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]'));
 ok('panel portrait max-h reserves dock + margin',
-  obj.includes('max-sm:portrait:max-h-[calc(100dvh-286px)]'));
+  obj.includes('max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)]'));
 ok('old dock-blind max-h gone',
   !obj.includes('max-sm:portrait:max-h-[calc(100dvh-222px)]'));
 ok('desktop max-h untouched',
@@ -44,7 +44,7 @@ ok('no new aria-label on goals face',
   String(obj.split('aria-label').length - 1));
 // Identity model at 390x844 (not live DOM).
 const vh = 844, top = 210, dockH = 64, margin = 12;
-const reserve = obj.includes('100dvh-286px') ? 286 : 222;
+const reserve = obj.includes('var(--scene-top,158px)-128px') ? 286 : 222;
 const maxH = vh - reserve;
 const bottom = top + maxH;
 const dockTop = vh - dockH;

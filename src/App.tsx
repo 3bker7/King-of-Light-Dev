@@ -1,5 +1,5 @@
 import { Award } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
 import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
@@ -648,6 +648,32 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     useState<ThemeId | null>(null);
   const [pulsingTheme, setPulsingTheme] = useState<ThemeId | null>(null);
   const [objectivesOpen, setObjectivesOpen] = useState(false);
+  // V3.2311: measured --scene-top anchor. The advice pill
+  // sits in flow above the canvas, so when it shows (one
+  // row >=62px, two rows more) it pushes the canvas chips
+  // row down under the menu/advisor row fixed at top 158
+  // portrait — «أهداف اليوم» presses landed on the row.
+  // Measure the real chips-row bottom after every render
+  // (the pill appearing/disappearing is itself a render)
+  // and publish max(158, bottom + 6); the fixed row, the
+  // goals panel and the side menu anchor to it together.
+  const sceneChipsRowRef = useRef<HTMLDivElement | null>(null);
+  const measureSceneTop = () => {
+    const el = sceneChipsRowRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const anchor = Math.max(158, Math.ceil(rect.bottom) + 6);
+    const root = document.documentElement;
+    const next = `${anchor}px`;
+    if (root.style.getPropertyValue('--scene-top') !== next)
+      root.style.setProperty('--scene-top', next);
+  };
+  useLayoutEffect(measureSceneTop);
+  useEffect(() => {
+    window.addEventListener('resize', measureSceneTop);
+    return () => window.removeEventListener('resize', measureSceneTop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // V3.883: search press for a goals tab opens the panel on it.
   const [objectivesTabRequest, setObjectivesTabRequest] =
     useState<{ tab: 'daily' | 'weekly' | 'monthly' | 'challenge'; nonce: number } | null>(null);
@@ -5287,7 +5313,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                     : 'top-[96px]'
               }`}
             >
-              <div className="flex items-center gap-1.5 flex-wrap">
+              <div ref={sceneChipsRowRef} className="flex items-center gap-1.5 flex-wrap">
                 <ObjectivesChip
                   state={state}
                   isOpen={objectivesOpen}

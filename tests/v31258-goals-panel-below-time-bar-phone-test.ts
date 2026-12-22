@@ -15,7 +15,7 @@ const obj = readFileSync('src/components/Objectives.tsx', 'utf8');
 const bar = readFileSync('src/components/TopBar.tsx', 'utf8');
 
 // Time bar anchor unchanged: phone portrait top 158, z-40, 44px.
-ok('time bar portrait top 158', bar.includes('max-sm:portrait:top-[158px]'));
+ok('time bar portrait anchored --scene-top floor 158', bar.includes('max-sm:portrait:top-[var(--scene-top,158px)]'));
 ok('time bar z-40 kept', bar.includes('max-2xl:z-40'));
 ok('advisor segment 44px kept', /data-ui="advisor-touch"[\s\S]{0,400}min-h-11 min-w-11/.test(bar));
 
@@ -24,15 +24,12 @@ ok('advisor segment 44px kept', /data-ui="advisor-touch"[\s\S]{0,400}min-h-11 mi
 const cardIdx = obj.indexOf('data-ui="goals-panel"');
 ok('goals panel exists', cardIdx >= 0);
 const card = cardIdx >= 0 ? obj.slice(cardIdx, cardIdx + 500) : '';
-const topMatch = card.match(/max-sm:portrait:top-\[(\d+)px\]/);
-ok('panel portrait top anchored', !!topMatch, card.slice(0, 220));
-ok('panel top below time bar with gap', !!topMatch && Number(topMatch[1]) >= 210,
-  topMatch ? topMatch[1] : 'none');
+ok('panel portrait top anchored', card.includes('max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]'), card.slice(0, 220));
+ok('panel top below time bar with gap', card.includes('+52px)]'));
 ok('panel portrait fixed', card.includes('max-sm:portrait:fixed'));
 ok('panel portrait left inset', card.includes('max-sm:portrait:left-3'));
 ok('panel portrait height fits below anchor',
-  /max-sm:portrait:max-h-\[calc\(100dvh-(\d+)px\)\]/.test(card) &&
-  Number(card.match(/max-sm:portrait:max-h-\[calc\(100dvh-(\d+)px\)\]/)![1]) >= 222);
+  card.includes('max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)]'));
 // No z-index raise on the panel (clock must not be buried).
 ok('panel z not raised', !/z-\d+/.test(card), card.slice(0, 220));
 // Header content intact: completed count + 44px close.

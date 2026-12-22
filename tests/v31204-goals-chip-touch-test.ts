@@ -10,8 +10,8 @@ const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const top = read('../src/components/TopBar.tsx');
 const obj = read('../src/components/Objectives.tsx');
 
-const m = /max-sm:portrait:top-\[(\d+)px\]/.exec(top);
-const pillTop = m ? Number(m[1]) : -1;
+// V3.2311: measured --scene-top anchor, 158 floor.
+const pillTop = top.includes('max-sm:portrait:top-[var(--scene-top,158px)]') ? 158 : -1;
 // Chip row measured live at y108..152 (44px target); the folded
 // menu pill must start below it, never over it.
 ok('menu pill below goals chip row', pillTop >= 158, `top=${pillTop}`);

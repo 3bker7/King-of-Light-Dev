@@ -76,9 +76,9 @@ ok('390x844 panel width inside screen',
   obj.includes('w-[340px] max-w-[calc(100vw-24px)]') &&
   Math.min(340, 390 - 24) <= 390);
 ok('390x844 panel height inside screen',
-  obj.includes('max-sm:portrait:top-[210px]') &&
-  obj.includes('max-sm:portrait:max-h-[calc(100dvh-286px)]') &&
-  210 + (844 - 222) <= 844);
+  obj.includes('max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]') &&
+  obj.includes('max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)]') &&
+  210 + (844 - 286) <= 844 - 64 - 12);
 const { createFreshGameState, gameReducer } =
   await import('../src/game/gameState');
 let s: any = createFreshGameState(1_700_000_000_000, 4242);
