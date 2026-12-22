@@ -60,16 +60,20 @@ export function HudDetailsPanel({
    *  name; nonce makes a repeat press land again. */
   peopleFilterRequest?: { filter: PeoplePanelFilterId; nonce: number } | null;
 }) {
+  // V3.2331: this non-modal panel must not cover the 64px dock.
+  // Portrait bottom padding reserves dock + 12; the max-lg cap
+  // keeps a full panel at top 76 / bottom dock-top-12 in both
+  // orientations. Desktop >=lg keeps the 86dvh cap.
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/45 p-2 pointer-events-none"
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/45 p-2 max-sm:pb-[76px] pointer-events-none"
     >
       <div
         role="dialog"
         aria-modal="false"
         aria-label={TITLES[kind]}
-        data-ui="hud-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[86dvh] overflow-y-auto p-3 text-[#2B2118]"
+        data-ui="hud-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[86dvh] max-lg:max-h-[calc(100dvh-152px)] overflow-y-auto p-3 text-[#2B2118]"
       >
         <div data-ui="hud-hero" className="game-hero flex items-center justify-between gap-2 mb-3 px-3 py-2.5">
           <h2 className="text-base font-black text-white">{TITLES[kind]}</h2>
