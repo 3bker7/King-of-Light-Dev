@@ -600,7 +600,7 @@ export function MarketOverlay({
                       className="w-full min-h-11 px-3 rounded-xl bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
                     />
                     {qtyInput.messageAr && (
-                      <span className="block text-xs font-bold text-[#C44536] mt-1">
+                      <span role="alert" className="block text-xs font-bold text-[#C44536] mt-1">
                         {qtyInput.messageAr}
                       </span>
                     )}
