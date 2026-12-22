@@ -687,7 +687,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
               ))}
             </div>
           )}
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          {/* V3.2287: 8px between 44px touch controls —
+              6px let a thumb aimed at تخطي land on ⋯. */}
+          <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={understood} disabled={celebrating}
               className="min-h-11 rounded-xl bg-[#14524A] px-4 text-sm font-black text-white shadow disabled:opacity-70">
               {jitStepId ? 'فهمت' : index + 1 >= TUTORIAL_MAIN_STEPS.length ? 'فهمت، خلصنا' : tutorialAdvance(index).pause ? 'فهمت، نكمل بعدين' : 'فهمت، التالي'}
