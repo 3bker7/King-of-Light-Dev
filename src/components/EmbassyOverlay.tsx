@@ -353,7 +353,7 @@ export function EmbassyOverlay({
             </h3>
             {liveAgreements.length === 0 ? (
               <div className="py-2 space-y-2">
-                <p className="text-[#6F5C43]">
+                <p role="status" aria-live="polite" className="text-[#6F5C43]">
                   لا توجد سفارات نشطة أو معلّقة حالياً.
                 </p>
                 {incomingPending.length === 0 &&
