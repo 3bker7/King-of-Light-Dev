@@ -880,7 +880,7 @@ export function SettingsModal({
               </span>
             </button>
             {signOutError && (
-              <p className="p-2 rounded-lg bg-[#FBE2DF] text-xs font-bold leading-relaxed text-[#A83629]">
+              <p role="alert" className="p-2 rounded-lg bg-[#FBE2DF] text-xs font-bold leading-relaxed text-[#A83629]">
                 {signOutError}
               </p>
             )}

@@ -41,7 +41,7 @@ ok('settings error announced as alert',
   !!mSpots[0] && mSpots[0].includes('role="alert"'));
 ok('alert counts exact, no scope creep',
   (overlay.match(/role="alert"/g) || []).length === 3 &&
-  (modals.match(/role="alert"/g) || []).length === 1);
+  (modals.match(/role="alert"/g) || []).length === 2);
 ok('error text unchanged in both',
   !!oSpots[0] && oSpots[0].includes('{profileError}') &&
   !!mSpots[0] && mSpots[0].includes('{profileError}'));
