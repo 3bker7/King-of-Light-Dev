@@ -445,7 +445,7 @@ export function WorldMapOverlay({
         data-ui="worldmap-panel" className="game-panel w-full max-w-[700px] max-h-[88dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div data-ui="worldmap-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">
+        <div data-ui="worldmap-hero" className="game-hero m-2 mb-0 max-lg:landscape:mt-0 flex items-center justify-between px-4 py-3 max-lg:landscape:py-0 shrink-0 panel-pinned-header">
           <div className="flex items-center gap-2 text-white">
             <span className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Compass className="w-6 h-6" /></span>
             <div>

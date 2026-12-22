@@ -1473,6 +1473,7 @@ export const CURATED = [
   'tests/v32330-worldmap-landscape-dock-test.ts',
   'tests/v32331-hud-panel-dock-clearance-test.ts',
   'tests/v32332-worldmap-return-landscape-test.ts',
+  'tests/v32333-worldmap-hero-landscape-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
