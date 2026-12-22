@@ -482,10 +482,15 @@ export function TopBar({
           phones: header row 1 (with badge + gear); actions below form
           row 2 — defect 2 native portrait composition, see header
           comment. Wide screens: one row, groups in DOM order. */}
+      {/* V3.2387 Instinct live 844x390: header scrollWidth
+          1015 vs 844 (+171 clipped) — portrait compaction
+          never applied landscape. Word labels + logo now
+          hide max-lg:landscape like portrait; numbers,
+          aria-labels and touch stay. */}
       <div data-ui="hud-vitals" className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-0 shrink-0">
         {/* Compact Game Logo (the name lives on the entry screen; on
             phones the mark steps aside so every vital fits the line) */}
-        <div className="hidden sm:flex items-center gap-2 shrink-0">
+        <div className="hidden sm:flex max-lg:landscape:hidden items-center gap-2 shrink-0">
           <div className="w-7 h-7 rounded-lg bg-[#C9962E]/20 border border-[#C9962E]/50 flex items-center justify-center text-[#F2CA6B]">
             <Sun className="w-4 h-4" />
           </div>
@@ -503,7 +508,7 @@ export function TopBar({
           title="ذهب الخزينة بس"
         >
           <ResourceIcon resource="gold" className="w-4 h-4 max-sm:portrait:w-3.5 text-[#E6B64B]" />
-          <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">ذهب</span>
+          <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden max-lg:landscape:hidden">ذهب</span>
           <span className="text-xs font-extrabold tabular-nums-latin">
             <span className="max-sm:hidden">{state.gold}</span>
             <span className="sm:hidden">{compactNum(state.gold)}</span>
@@ -519,7 +524,7 @@ export function TopBar({
           title={STRINGS.populationLabel}
         >
           <Users className="w-4 h-4 max-sm:portrait:w-3.5 text-[#F2CA6B]" />
-          <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">سكان</span>
+          <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden max-lg:landscape:hidden">سكان</span>
           <span className="text-xs font-bold tabular-nums-latin">
             <span className="max-sm:hidden">{(state.citizens ?? []).length}</span>
             <span className="sm:hidden">{compactNum((state.citizens ?? []).length)}</span>
@@ -535,7 +540,7 @@ export function TopBar({
           title={`رضا الناس ${state.satisfaction} من 100`}
         >
           <SatisfactionIcon className={`w-4 h-4 max-sm:portrait:w-3.5 ${satisfactionColor}`} />
-          <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">رضا الناس</span>
+          <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden max-lg:landscape:hidden">رضا الناس</span>
           <span className="text-xs font-extrabold tabular-nums-latin text-[#FBF3DF]">
             {state.satisfaction}
           </span>
@@ -551,7 +556,7 @@ export function TopBar({
           title={`نجوم المملكة: ${starsOrFractionCountAr(stars)} — تقييم معروض بس (السمعة ${roundedRep} من 100)`}
         >
           <Star className="2xl:hidden w-4 h-4 max-sm:portrait:w-3.5 text-[#E6B64B] fill-[#E6B64B]" />
-          <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">نجوم</span>
+          <span className="text-xs sm:text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden max-lg:landscape:hidden">نجوم</span>
           <div className="hidden 2xl:flex items-center gap-0.5">
             {[0, 1, 2, 3, 4].map((idx) => (
               <Star
@@ -585,7 +590,7 @@ export function TopBar({
                 the 44px portrait badge; icon + number lines
                 like sibling chips, words stay in aria/title
                 and on every wider screen. */}
-            <span className="inline-flex items-center gap-0.5"><Medal className="hidden max-sm:portrait:block w-3.5 h-3.5" aria-hidden="true" /><span className="max-sm:portrait:hidden">مملكة </span><span className="tabular-nums-latin">{kingdomLevel}</span></span><span className="max-sm:portrait:hidden"> · </span><span className="inline-flex items-center gap-0.5"><Sparkles className="hidden max-sm:portrait:block w-3.5 h-3.5" aria-hidden="true" /><span className="max-sm:portrait:hidden">خبرة </span><span className="tabular-nums-latin">{xpLevel}</span></span>
+            <span className="inline-flex items-center gap-0.5"><Medal className="hidden max-sm:portrait:block max-lg:landscape:block w-3.5 h-3.5" aria-hidden="true" /><span className="max-sm:portrait:hidden max-lg:landscape:hidden">مملكة </span><span className="tabular-nums-latin">{kingdomLevel}</span></span><span className="max-sm:portrait:hidden max-lg:landscape:hidden"> · </span><span className="inline-flex items-center gap-0.5"><Sparkles className="hidden max-sm:portrait:block max-lg:landscape:block w-3.5 h-3.5" aria-hidden="true" /><span className="max-sm:portrait:hidden max-lg:landscape:hidden">خبرة </span><span className="tabular-nums-latin">{xpLevel}</span></span>
           </span>
           <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:w-[22px] max-sm:portrait:min-w-[22px] overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
             <span className="block h-full bg-[#F5C04E] transition-[width] duration-300" style={{ width: `${xpPct}%` }} />
@@ -611,7 +616,7 @@ export function TopBar({
           className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 min-h-11 min-w-11 justify-center rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]"
         >
           <Warehouse className="w-4 h-4 text-[#F2CA6B]" />
-          <span className="max-sm:portrait:hidden">المخزون</span>
+          <span className="max-sm:portrait:hidden max-lg:landscape:hidden">المخزون</span>
         </button>
 
         {/* Kingdom rating slot — PREPARED ONLY (owner, 2026-12-05:
