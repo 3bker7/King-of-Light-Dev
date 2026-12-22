@@ -1394,6 +1394,7 @@ export const CURATED = [
   'tests/v32251-shufa-window-live-test.ts',
   'tests/v32252-no-buyer-live-test.ts',
   'tests/v32253-shares-agent-live-test.ts',
+  'tests/v32254-residence-badge-live-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

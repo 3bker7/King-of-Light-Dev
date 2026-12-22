@@ -138,10 +138,18 @@ export function SharesPanel({
             <span className="font-extrabold">{assetLabel(record.cubeId)}</span>
             {(() => {
               const cube = cubeById.get(record.cubeId);
-              return cube !== undefined && cubeHasResidenceRight(cube);
-            })() && (
-              <span className="text-[#2D6E3B]">حق سكن محمي</span>
-            )}
+              const hasRight =
+                cube !== undefined && cubeHasResidenceRight(cube);
+              return (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className={hasRight ? 'text-[#2D6E3B]' : 'sr-only'}
+                >
+                  {hasRight ? 'حق سكن محمي' : 'لا حق سكن محمي'}
+                </span>
+              );
+            })()}
           </div>
           <div role="status" aria-live="polite" className="opacity-80">
             تركة {nameOf(record.originCitizenId)} · الوكيل:{' '}

@@ -42,7 +42,7 @@ ok('shares empty line is a polite status live region',
 ok('no plain shares empty p remains',
   !shares.includes('<p className="text-[#6F5C43]">'));
 ok('status not alert, three status lines in panel',
-  count(shares, 'role="status"') === 4 &&
+  count(shares, 'role="status"') === 5 &&
   count(shares, 'role="alert"') === 0);
 ok('line is the records empty branch',
   shares.includes('{records.length === 0 && ('));

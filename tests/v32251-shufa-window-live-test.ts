@@ -50,7 +50,7 @@ ok('no plain shufa div remains',
   !shares.includes(
     "<div className={inShufa ? 'text-[#8A5F12]' : 'opacity-80'}>"));
 ok('status not alert, three status lines in panel',
-  count(shares, 'role="status"') === 4 &&
+  count(shares, 'role="status"') === 5 &&
   count(shares, 'role="alert"') === 0);
 ok('inShufa flips on totalMonths past creation month',
   shares.includes(
