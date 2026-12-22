@@ -561,7 +561,11 @@ export function TopBar({
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
         >
           <span className="text-xs max-sm:portrait:text-[11px] font-black leading-none whitespace-nowrap max-sm:portrait:flex max-sm:portrait:flex-col max-sm:portrait:items-center max-sm:portrait:gap-px">
-            <span>مملكة <span className="tabular-nums-latin">{kingdomLevel}</span></span><span className="max-sm:portrait:hidden"> · </span><span>خبرة <span className="tabular-nums-latin">{xpLevel}</span></span>
+            {/* V3.2341 Instinct: «مملكة 1» clipped 13px in
+                the 44px portrait badge; icon + number lines
+                like sibling chips, words stay in aria/title
+                and on every wider screen. */}
+            <span className="inline-flex items-center gap-0.5"><Medal className="hidden max-sm:portrait:block w-3.5 h-3.5" aria-hidden="true" /><span className="max-sm:portrait:hidden">مملكة </span><span className="tabular-nums-latin">{kingdomLevel}</span></span><span className="max-sm:portrait:hidden"> · </span><span className="inline-flex items-center gap-0.5"><Sparkles className="hidden max-sm:portrait:block w-3.5 h-3.5" aria-hidden="true" /><span className="max-sm:portrait:hidden">خبرة </span><span className="tabular-nums-latin">{xpLevel}</span></span>
           </span>
           <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:min-w-7 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
             <span className="block h-full bg-[#F5C04E] transition-[width] duration-300" style={{ width: `${xpPct}%` }} />
