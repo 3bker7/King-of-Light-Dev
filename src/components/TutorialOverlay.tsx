@@ -500,6 +500,12 @@ export function TutorialOverlay({ active, presented = false,
         '[data-ui="goals-chip"],[data-ui="mood-chip"],' +
         '[data-ui="advice-pill"],' +
         '[data-ui="need-tiles"],[data-ui="header-settings"],' +
+        // V3.2377: the land+build offer and multi-buy
+        // action strips are untagged z-30 bars — the card
+        // rested on their confirm/cancel buttons. A free
+        // band exists in both orientations, so register
+        // them as obstacles instead of gating guidance.
+        '[data-ui="land-offer"],[data-ui="bulk-buy"],' +
         '[aria-label^="ارجع إلى"]')]
         .filter((n) => !n.closest('[data-tutorial-overlay]'));
       const obstacles = tutorialObstacleRects(obstacleEls

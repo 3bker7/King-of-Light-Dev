@@ -1517,6 +1517,7 @@ export const CURATED = [
   'tests/v32374-trusted-time-root-test.ts',
   'tests/v32375-trusted-time-urgent-upgrade-test.ts',
   'tests/v32376-tutorial-pro-gate-test.ts',
+  'tests/v32377-tutorial-action-strips-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

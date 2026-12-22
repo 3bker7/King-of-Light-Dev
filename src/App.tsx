@@ -5544,7 +5544,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 wilaya chips stack below it while the mode is active (see their wrapper),
                 and it updates live while the player keeps tapping plots. */}
             {bulkBuyMode && (
-              <div className="absolute top-2 left-2 right-2 z-30 rounded-2xl bg-[#FBF3DF]/95 border-2 border-[#C9962E] shadow-xl text-[#2B2118] text-xs font-extrabold px-3 py-2 space-y-1.5">
+              <div data-ui="bulk-buy" className="absolute top-2 left-2 right-2 z-30 rounded-2xl bg-[#FBF3DF]/95 border-2 border-[#C9962E] shadow-xl text-[#2B2118] text-xs font-extrabold px-3 py-2 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 min-w-0">
                     <span className="text-[#14524A]">شراء متعدد</span>
@@ -5605,7 +5605,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 only renders while the offer still holds (details null
                 when the plot was bought, occupied, or priced out). */}
             {landBuildOfferDetails && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#FBF3DF]/95 border-2 border-[#C9962E] shadow-xl text-[#2B2118] text-xs font-extrabold max-w-[calc(100%-24px)] flex-wrap justify-center">
+              <div data-ui="land-offer" className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#FBF3DF]/95 border-2 border-[#C9962E] shadow-xl text-[#2B2118] text-xs font-extrabold max-w-[calc(100%-24px)] flex-wrap justify-center">
                 <span className="text-[#14524A]">شراء وبناء</span>
                 <span>{landBuildOfferDetails.themeName}</span>
                 <span className="tabular-nums-latin text-[#6F5C43]">
