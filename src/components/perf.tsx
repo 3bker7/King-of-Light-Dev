@@ -56,7 +56,11 @@ export function useFpsSampler(active: boolean): FpsDisplay {
   const pacing = entry?.stats ?? null;
   const statsAgeMs = entry ? Math.max(0, performance.now() - entry.publishedAtMs) : Infinity;
   const suspended = !!pacing && pacing.renderSuspended && statsAgeMs <= FPS_STATS_MAX_STALE_MS;
+  // V3.2383: presentedFps 0 = unmeasured current second (older
+  // samples remain); not usable, so the measuring watchdog runs
+  // and the label can reach honest unavailable instead of «بطيء».
   const usable = !!pacing && !pacing.renderSuspended && pacing.frames > 0 &&
+    pacing.presentedFps > 0 &&
     statsAgeMs <= FPS_STATS_MAX_STALE_MS;
   const [deadlinePassed, setDeadlinePassed] = useState(false);
   // Re-evaluate staleness while mounted: if publishes stop, the
@@ -112,7 +116,10 @@ export function useFramePacing(): FramePacingStats | null {
 }
 
 export function fpsBandLabel(fps: FpsDisplay): string {
-  if (fps === null) return 'جارٍ القياس…';
+  // V3.2383 defense: a zero/non-finite number is unmeasured,
+  // never a «بطيء» verdict (fpsDisplayState already refuses it).
+  if (fps === null || (typeof fps === 'number' &&
+      (!Number.isFinite(fps) || fps <= 0))) return 'جارٍ القياس…';
   if (fps === 'suspended') return 'معلّق بسبب نافذة';
   if (fps === 'unavailable') return 'غير متاح مؤقتًا';
   if (fps >= 50) return 'سلس';

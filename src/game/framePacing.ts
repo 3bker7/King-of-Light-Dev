@@ -91,7 +91,14 @@ export function fpsDisplayState(
   // the watchdog deadline too — and never as unavailable or as
   // the 250ms heartbeat cap dressed up as game FPS.
   if (pacing && pacing.renderSuspended && fresh) return 'suspended';
-  if (pacing && !pacing.renderSuspended && pacing.frames > 0 && fresh) {
+  // V3.2383 zero honesty: presentedFps is 0 when no frame was
+  // presented inside the last second while older samples remain
+  // (frames > 0). That zero is an unmeasured second, not a slow
+  // measurement — it must never display as a number/band. Only a
+  // positive finite presented fps is a real measurement; zero
+  // falls through to measuring, then honest unavailable.
+  if (pacing && !pacing.renderSuspended && pacing.frames > 0 && fresh &&
+      Number.isFinite(pacing.presentedFps) && pacing.presentedFps > 0) {
     return pacing.presentedFps;
   }
   // No stats, zero samples, or stale stats past maxStaleMs: an
