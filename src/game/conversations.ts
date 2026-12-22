@@ -20,6 +20,8 @@ import { skillLevelFor } from './skills';
 import { STRINGS } from './strings';
 import type {
   Citizen,
+  DeceasedRecord,
+  DepartureRecord,
   ConversationLine,
   ConversationRecord,
   ConversationTopicKind,
@@ -353,6 +355,44 @@ export function generateMonthlyConversations(
   const { citizens, cubes, prices, totalMonths } = input;
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
+  // V3.2262: a partner may die or depart in-session
+  // while his record stays in the book until hydrate
+  // prunes it; both permanent records retain his real
+  // name under the same id, so fall back living ->
+  // eternal -> departure (last well-formed entry,
+  // mirroring the daily-bond map) -> neutral unknown.
+  // The dead are never called departed, nor the
+  // departed dead. Display only; the stored log and
+  // affinity never move.
+  const recordedName = (
+    records: readonly { citizenId: number; name: string }[] | undefined,
+    id: number
+  ): string | null => {
+    if (!Array.isArray(records)) return null;
+    for (let i = records.length - 1; i >= 0; i--) {
+      const rec = records[i] as
+        { citizenId?: unknown; name?: unknown } | null;
+      if (rec && rec.citizenId === id &&
+        typeof rec.name === 'string' && rec.name.trim()) {
+        return rec.name;
+      }
+    }
+    return null;
+  };
+  const partnerName = (id: number): string => {
+    const living = byId.get(id)?.name;
+    if (living) return living;
+    const dead = recordedName(eternalRecord, id);
+    if (dead) return `${dead} · متوفى`;
+    const departed = recordedName(departureRecord, id);
+    if (departed) return `${departed} · غادر المملكة`;
+    return 'لسه مش معروف';
+  };
+  const speakerName = (id: number): string =>
+    byId.get(id)?.name ??
+    recordedName(eternalRecord, id) ??
+    recordedName(departureRecord, id) ??
+    'مواطن';
 
   // Candidate pairs from real co-location.
   const pairSet = new Map<string, [Citizen, Citizen]>();
@@ -684,7 +724,11 @@ export function formatConversationBook(
   citizen: Citizen,
   citizens: readonly Citizen[],
   cubes?: readonly Cube[],
-  totalMonths?: number
+  totalMonths?: number,
+  eternalRecord?: readonly Pick<
+    DeceasedRecord, 'citizenId' | 'name'>[],
+  departureRecord?: readonly Pick<
+    DepartureRecord, 'citizenId' | 'name'>[]
 ): ConversationBookEntry[] {
   if (!citizen.conversationLog || citizen.conversationLog.length === 0) {
     return [];
@@ -704,13 +748,50 @@ export function formatConversationBook(
     : citizen.homeCubeId !== null;
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
+  // V3.2262: a partner may die or depart in-session
+  // while his record stays in the book until hydrate
+  // prunes it; both permanent records retain his real
+  // name under the same id, so fall back living ->
+  // eternal -> departure (last well-formed entry,
+  // mirroring the daily-bond map) -> neutral unknown.
+  // The dead are never called departed, nor the
+  // departed dead. Display only; the stored log and
+  // affinity never move.
+  const recordedName = (
+    records: readonly { citizenId: number; name: string }[] | undefined,
+    id: number
+  ): string | null => {
+    if (!Array.isArray(records)) return null;
+    for (let i = records.length - 1; i >= 0; i--) {
+      const rec = records[i] as
+        { citizenId?: unknown; name?: unknown } | null;
+      if (rec && rec.citizenId === id &&
+        typeof rec.name === 'string' && rec.name.trim()) {
+        return rec.name;
+      }
+    }
+    return null;
+  };
+  const partnerName = (id: number): string => {
+    const living = byId.get(id)?.name;
+    if (living) return living;
+    const dead = recordedName(eternalRecord, id);
+    if (dead) return `${dead} · متوفى`;
+    const departed = recordedName(departureRecord, id);
+    if (departed) return `${departed} · غادر المملكة`;
+    return 'لسه مش معروف';
+  };
+  const speakerName = (id: number): string =>
+    byId.get(id)?.name ??
+    recordedName(eternalRecord, id) ??
+    recordedName(departureRecord, id) ??
+    'مواطن';
   const entries: ConversationBookEntry[] = [];
   for (const record of citizen.conversationLog) {
     const otherId =
       record.participantIds[0] === citizen.id
         ? record.participantIds[1]
         : record.participantIds[0];
-    const other = byId.get(otherId);
     // Grammar gate BEFORE display (close-readiness 2026-12-09):
     // saved/legacy lines never reach the player as-is when they fail
     // NB-043; the placeholder is honest and the rule ids stay in the
@@ -718,7 +799,7 @@ export function formatConversationBook(
     const recordLines = record.lines.map((line) => {
       const verdict = checkGrammar(line.textAr);
       return {
-        speakerName: byId.get(line.speakerId)?.name ?? 'مواطن',
+        speakerName: speakerName(line.speakerId),
         textAr: verdict.pass ? line.textAr : 'حديث اتحجب لغلط في كلامه',
         ...(verdict.pass ? {} : { grammarRules: verdict.rules }),
       };
@@ -726,7 +807,7 @@ export function formatConversationBook(
     entries.push({
       id: record.id,
       month: record.month,
-      otherName: other ? other.name : 'مواطن غادر المملكة',
+      otherName: partnerName(otherId),
       topicAr: STRINGS.conversations.topicLabels[record.topic] ?? record.topic,
       topic: record.topic,
       resolved: isComplaintResolved(record.topic, citizen, recordLines, employed, housed),
