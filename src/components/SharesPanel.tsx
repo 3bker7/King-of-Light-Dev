@@ -68,9 +68,23 @@ export function SharesPanel({
     () => new Map(state.cubes.map((c) => [c.id, c])),
     [state.cubes]
   );
+  // V3.2258: an estate's origin is deceased by
+  // construction, so nameOf falls back to the
+  // eternal record's real name before the honest
+  // unknown — never an unknown estate owner while
+  // the record knows who he was.
+  const deceasedById = useMemo(
+    () =>
+      new Map(
+        (state.eternalRecord ?? []).map((r) => [r.citizenId, r.name])
+      ),
+    [state.eternalRecord]
+  );
   const nameOf = (id: number | null | undefined): string =>
     id !== null && id !== undefined
-      ? (citizenById.get(id)?.name ?? 'مواطن غير معروف')
+      ? (citizenById.get(id)?.name ??
+        deceasedById.get(id) ??
+        'مواطن غير معروف')
       : '—';
   const assetLabel = (cubeId: number): string => {
     const cube = cubeById.get(cubeId);
