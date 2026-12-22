@@ -6308,12 +6308,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       />
       <TutorialOverlay
         key={tutorialNonce}
-        // V3.2315: interruptive verdict modals (away report,
-        // level celebrations — «متابعة الحكم») own the screen;
-        // the z-[95] card covered their continue button live
-        // (46,726px2). Lesson state stays mounted underneath.
+        // V3.2315/V3.2319: verdict modals and the advisor
+        // panel (86dvh aria-modal) own the screen — the
+        // z-[95] card covered «متابعة الحكم» live and 32.4%
+        // of the advisor, stealing touches, no free band
+        // for placement. Lesson stays mounted underneath;
+        // advisor practice latches while open, celebrates
+        // on close (baseline set before opening).
         active={entered && !awayReport && !showLevel2Modal &&
-          !showLevel3Modal &&
+          !showLevel3Modal && !advisorOverlayOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.1440: a guide replay the player picked shows even
         // while the main card is open — it used to be hidden by
