@@ -846,9 +846,9 @@ export function TutorialGuide({ active, claimedIds = [], onClose, onPick }: {
   const chapters: [number, string][] = [
     [1, 'البداية'], [2, 'النمو'], [3, 'العالم']];
   return (
-    <div dir="rtl" className="fixed inset-0 z-[96] flex items-end justify-center bg-black/40 p-2 sm:items-center">
+    <div dir="rtl" className="fixed inset-0 z-[96] flex items-end justify-center bg-black/40 p-2 max-sm:pb-[64px] sm:items-center">
       <div role="dialog" aria-modal="true" aria-label="دليل المملكة"
-        className="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF] p-3 shadow-2xl">
+        className="max-h-[82vh] max-lg:landscape:max-h-[calc(100dvh-152px)] w-full max-w-md overflow-y-auto rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF] p-3 shadow-2xl">
         <div className="flex items-center justify-between gap-2">
           <p className="text-base font-black text-[#14524A]">دليل المملكة</p>
           <button type="button" onClick={onClose}
