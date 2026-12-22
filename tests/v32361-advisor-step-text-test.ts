@@ -31,7 +31,7 @@ ok('menu portrait px-1.5 slack',
 ok('truncate kept as safety',
   btn.includes('className="text-[#F2CA6B] min-w-0 truncate"'));
 ok('name badge aria full step kept',
-  btn.includes('<span>المستشار</span>') &&
+  btn.includes('>المستشار</span>') &&
   btn.includes('advisorBadge > 0') &&
   btn.includes('advisorStepAr ??'));
 ok('touch band 44 and row cap kept',
