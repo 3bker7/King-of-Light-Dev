@@ -1405,6 +1405,7 @@ export const CURATED = [
   'tests/v32262-conversation-book-dead-partner-name-test.ts',
   'tests/v32263-investment-contract-dead-party-name-test.ts',
   'tests/v32264-investment-departed-party-name-test.ts',
+  'tests/v32265-visa-private-owner-cleanup-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

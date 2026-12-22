@@ -16,6 +16,7 @@ import { recordPopulationCauses } from './family';
 import { citizenWealthSilver, formatSilverAr, purseAdd } from './silver';
 import { pathEffects } from './pathMemory';
 import { readyDefectionHouseholds } from './defection';
+import { cleanupEmigratedPrivateOwners } from './privateJobs';
 import { workingCitizenIds } from './workerCounts';
 import type { Citizen, CitizenAttrs, CitizenOrigin, GameState } from './types';
 import { sanitizeCitizenOrigin } from './citizenOrigin';
@@ -391,6 +392,22 @@ export function applyVisaDepartureLocally(
     embassyCubeIds
   );
 
+  // V3.2265: a visa emigrant who owned a private plot
+  // leaves it behind exactly like a daily/monthly
+  // emigrant — plot reverts to the crown, his ads
+  // close, and his employees are released in this same
+  // settlement. Without this the Inspector read
+  // «المالك: مواطن» over a zombie plot until a later
+  // population-changing cleanup or reload.
+  const emigCleanup = cleanupEmigratedPrivateOwners({
+    cubes: state.cubes,
+    previousCitizens: state.citizens,
+    citizens: campSync.citizens,
+    privateAds: state.privateAds,
+    policeRecords: reconciled.policeRecords,
+    totalMonths,
+  });
+
   // Board repair V1 (mint rule): the departing citizen's held
   // silver fraction settles back into the treasury purse — his gold
   // travels with his snapshot; the sub-gold fraction is a kingdom
@@ -405,10 +422,12 @@ export function applyVisaDepartureLocally(
     gold: sweptPurse.gold,
     treasurySilver: sweptPurse.silver,
     population: nextPopulation,
-    citizens: campSync.citizens,
+    cubes: emigCleanup.cubes,
+    citizens: emigCleanup.citizens,
+    privateAds: emigCleanup.privateAds,
     nextCitizenId: reconciled.nextCitizenId,
     citizenWealth: reconciled.citizenWealth,
-    policeRecords: reconciled.policeRecords,
+    policeRecords: emigCleanup.policeRecords,
     camp: campSync.camp,
     pendingArrivals: campSync.pendingArrivals,
     // V5 Prompt 10 (E3): a visa departure is a named emigration.
