@@ -524,7 +524,7 @@ export function SharedWorldOverlay({
                 </button>
               </div>
               {promoMessage && (
-                <p className="text-xs font-bold text-[#6F5C43] whitespace-pre-line">{promoMessage}</p>
+                <p role="status" className="text-xs font-bold text-[#6F5C43] whitespace-pre-line">{promoMessage}</p>
               )}
               <p className="text-xs text-[#6F5C43]">
                 كل كود يُستخدم مرة واحدة فقط لكل حساب،<br />
