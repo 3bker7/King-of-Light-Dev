@@ -557,8 +557,10 @@ export function WorldMapOverlay({
             className="block w-full h-full cursor-grab active:cursor-grabbing touch-none"
           />
 
-          {/* Zoom & Recenter Controls */}
-          <div className="absolute top-3 left-3 flex flex-col gap-1">
+          {/* Zoom & Recenter Controls. V3.2332: one row in
+              landscape — the vertical stack put return below
+              the panel before scrolling (search row above). */}
+          <div className="absolute top-3 left-3 flex flex-col max-lg:landscape:flex-row gap-1">
             <button
               type="button"
               onClick={() =>
