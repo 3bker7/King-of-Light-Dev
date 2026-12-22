@@ -365,6 +365,11 @@ export interface AssetShareRecord {
   cubeId: number;
   /** Whose death first brought this asset into shared ownership. */
   originCitizenId: number;
+  /** V3.2259: that deceased's name, stamped at the record's
+   *  birth — the eternal record trims to the last 1000 deaths,
+   *  so a long-lived estate would otherwise lose a name that
+   *  was known when it was created. Display only. */
+  originName?: string;
   /** The managing agent (وكيل) for a business asset; null when no
    *  adult shareholder exists (palace administers, business paused)
    *  and for the family home (nobody "operates" a home). */

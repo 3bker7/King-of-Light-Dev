@@ -86,6 +86,18 @@ export function SharesPanel({
         deceasedById.get(id) ??
         'مواطن غير معروف')
       : '—';
+  // V3.2259: the eternal record trims to the last
+  // 1000 deaths; the name stamped at the record's
+  // birth (originName) outlives that trim, so it is
+  // the last fallback before the honest unknown.
+  const originNameOf = (record: {
+    originCitizenId: number;
+    originName?: string;
+  }): string =>
+    citizenById.get(record.originCitizenId)?.name ??
+    deceasedById.get(record.originCitizenId) ??
+    record.originName ??
+    'مواطن غير معروف';
   const assetLabel = (cubeId: number): string => {
     const cube = cubeById.get(cubeId);
     if (!cube) return 'أرض غير معروفة';
@@ -166,7 +178,7 @@ export function SharesPanel({
             })()}
           </div>
           <div role="status" aria-live="polite" className="opacity-80">
-            تركة {nameOf(record.originCitizenId)} · الوكيل:{' '}
+            تركة {originNameOf(record)} · الوكيل:{' '}
             {record.managerId !== null ? nameOf(record.managerId) : 'القصر يدير (لا وكيل بالغ)'}
           </div>
           <div role="status" aria-live="polite" className="tabular-nums-latin">

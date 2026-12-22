@@ -32,6 +32,7 @@ import type {
 import { frac, fAdd, fSub, fCmp, FRAC_ZERO, FRAC_ONE, type Frac } from './faraid';
 import { formatSilverAr, purseValueSilver } from './silver';
 import { ageYears } from './citizens';
+import { cleanCitizenName } from './names';
 import { STRINGS } from './strings';
 
 export const INHERITANCE_ADULT_AGE = 18;
@@ -314,12 +315,22 @@ export function sanitizeAssetSharesOnHydrate(
         ? managerCitizen.id
         : null;
     seenCubes.add(cubeId);
+    // V3.2259: keep the stamped origin name only as a
+    // clean, capped citizen name — blank or non-string
+    // drops to undefined and the panel reads the honest
+    // unknown; display only, it moves no share or right.
+    const originName =
+      typeof rec.originName === 'string' &&
+      rec.originName.trim().length > 0
+        ? cleanCitizenName(rec.originName.trim()).slice(0, 64)
+        : undefined;
     out.push({
       cubeId,
       originCitizenId:
         typeof rec.originCitizenId === 'number' && Number.isFinite(rec.originCitizenId)
           ? Math.trunc(rec.originCitizenId)
           : 0,
+      ...(originName ? { originName } : {}),
       managerId,
       shares: [...merged.entries()].map(([citizenId, f]) => ({
         citizenId,

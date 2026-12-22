@@ -1311,6 +1311,7 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
         m.assetShares.push({
           cubeId: plot.id,
           originCitizenId: record.citizenId,
+          originName: record.name,
           managerId: null,
           shares: heirFractionList.map((h) => ({
             citizenId: h.id,
@@ -1340,6 +1341,7 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
         m.assetShares.push({
           cubeId: homeCube.id,
           originCitizenId: record.citizenId,
+          originName: record.name,
           managerId: null,
           shares: heirFractionList.map((h) => ({
             citizenId: h.id,
