@@ -1677,6 +1677,30 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setAbsenceGate({ ...gate, status: 'untrusted', report: result.awayReport });
       return;
     }
+    // V3.2351: persist the settled save BEFORE closing the gate.
+    // Ignoring a failed write left the old anchor in storage, so
+    // the same absence window settled again on the next entry.
+    if (!saveGameToStorage(hydrateGameState(result.restored))) {
+      setLocalSaveFailed(true);
+      setAbsenceGate({
+        ...gate,
+        status: 'untrusted',
+        report: result.awayReport
+          ? {
+              ...result.awayReport,
+              absence: result.awayReport.absence
+                ? {
+                    ...result.awayReport.absence,
+                    declarationAr:
+                      'ما قدرناش نحفظ غيبتك.\nلسه ما اتسجلتش.\nفضّي مساحة وجرّب تاني.',
+                  }
+                : result.awayReport.absence,
+            }
+          : result.awayReport,
+      });
+      return;
+    }
+    setLocalSaveFailed(false);
     absenceGateRef.current = null;
     setAbsenceGate(null);
     dispatch({
@@ -1685,7 +1709,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       toastMessage: 'اتحسبت غيبتك بالوقت الصح',
     });
     if (result.awayReport) setAwayReport(result.awayReport);
-    saveGameToStorage(hydrateGameState(result.restored));
   };
   const refreshTrustedClock = async (settleGate: boolean) => {
     const sample = await fetchTrustedTimeSample();
