@@ -515,6 +515,18 @@ export function TutorialOverlay({ active, presented = false,
         // own practice. Landscape visit keeps a recorded
         // least-overlap residual (no free band exists).
         '[data-ui="visit-bar"],[data-ui="advice-notice"],' +
+        // V3.2381: toast stack (z-[95] like the card,
+        // rendered before it — verdicts never expire),
+        // both build banners (shown during placement
+        // practice itself) and the fullscreen retry chip
+        // were untagged; the card rested on their
+        // dismiss/cancel buttons. Tag, never gate: a
+        // toast gate hides guidance indefinitely behind
+        // a verdict. 3 toasts landscape keeps a recorded
+        // least-overlap residual (no zero spot exists).
+        '[data-ui="toasts"],[data-ui="build-cancel-banner"],' +
+        '[data-ui="active-build-banner"],' +
+        '[data-ui="fullscreen-chip"],' +
         '[aria-label^="ارجع إلى"]')]
         .filter((n) => !n.closest('[data-tutorial-overlay]'));
       const obstacles = tutorialObstacleRects(obstacleEls

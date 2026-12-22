@@ -41,7 +41,7 @@ export function Toasts({
   }
 
   return (
-    <div className={`fixed top-14 max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none ${muted ? 'max-sm:portrait:hidden' : ''}`}>
+    <div data-ui="toasts" className={`fixed top-14 max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none ${muted ? 'max-sm:portrait:hidden' : ''}`}>
       {visibleToasts.map((toast) => {
         const Icon =
           toast.tone === 'success'

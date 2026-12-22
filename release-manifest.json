@@ -1,6 +1,6 @@
 {
- "version": "V3.2380",
- "digest": "7bb26cd06e4e588fcaa8dab7151043229295aaa13d107f518c86ae456928ea06",
+ "version": "V3.2381",
+ "digest": "ec4ded760d7f0354e505ff2e483d73947ea74b7c17182ec053f0418a8684f6bf",
  "files": [
   {
    "path": "index.html",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "7a0942dbf32ac0e5192b8e586a50190fbac05ca197d3cdf77ceaa8256925d843"
+   "sha256": "38537daaaf0f604fb89eec2f56fb0ad5eaf3a238e4bcf9edf174beb3642eaf53"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -556,7 +556,7 @@
   },
   {
    "path": "src/components/FullscreenControls.tsx",
-   "sha256": "75a40240d3d185f866f4c66bb52d02ef332246328f6ced595835ee6a80c1a49a"
+   "sha256": "a05b4bc31e8fedd29b59b2c1d3d8be8eb9dfed7dc4dcb23e804657157f7ae68a"
   },
   {
    "path": "src/components/HousePanels.tsx",
@@ -636,7 +636,7 @@
   },
   {
    "path": "src/components/Toasts.tsx",
-   "sha256": "08d607890294570b58c2787ce4e1c19abe240c43b6955bd11fc0c4556596d04c"
+   "sha256": "700900495f1de6cbad493b5ec65327475b819d3ec5d7a7637220f486fed7a63d"
   },
   {
    "path": "src/components/TopBar.tsx",
@@ -644,11 +644,11 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "c247e4fd2f713d0698720fe3a3d3f723353004aa18408cf664aa8f866ee7d1a6"
+   "sha256": "af5098c0e7978f55066726838cdab8f8544f95c3e6075b09484d0fef5e3c1ee5"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "b476cfaf98cc5b41b37b2e40a8fc162250a2502526fba3939f23ac33d13916fc"
+   "sha256": "cb09b852c31e06443024cccb4852d9083fb5fe6535c1ce2dde649cec9787755f"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "feeeddca2038cc45d55dbf95b60e00798c0c4be0d9bfdcd3950e20d3e9579176"
+   "sha256": "55db3c63093f89a4a2f3632d48c2803b8e76aa0be24089712bde23ee686a0941"
   },
   {
    "path": "src/game/visas.ts",

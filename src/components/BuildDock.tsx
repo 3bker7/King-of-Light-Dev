@@ -447,6 +447,7 @@ export function BuildDock({
           type="button"
           onClick={() => { onSelectTheme(null, true); onSelectBridge?.(null); }}
           aria-label="إلغاء وضع البناء"
+          data-ui="build-cancel-banner"
           className="min-h-11 fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-[80] flex min-h-16 -translate-x-1/2 items-center gap-2 rounded-full border-4 border-white bg-[#C44536] px-4 py-2 text-white shadow-2xl animate-bounce"
         >
           <X className="h-10 w-10 animate-pulse" strokeWidth={3.5} />
