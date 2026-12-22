@@ -211,7 +211,8 @@ export function isEligiblePrivateTargetCube(
   pendingCubeIds: ReadonlySet<number>,
   palaceCubeId: number | null,
   campCubeId: number | null = null,
-  embassyCubeIds?: ReadonlySet<number>
+  embassyCubeIds?: ReadonlySet<number>,
+  shareCubeIds?: ReadonlySet<number>
 ): boolean {
   // Silver-price correction: a founder may also request a purchasable
   // neutral plot adjacent to the kingdom. Measured root cause of the
@@ -233,6 +234,11 @@ export function isEligiblePrivateTargetCube(
   if (palaceCubeId !== null && cube.id === palaceCubeId) return false;
   if (campCubeId !== null && cube.id === campCubeId) return false;
   if (embassyCubeIds && embassyCubeIds.has(cube.id)) return false;
+  // V3.2275: an estate-record plot is the heirs'
+  // private property even while its operator seat
+  // stands empty (sole minor paused, family home) —
+  // never a land-sale target for another citizen.
+  if (shareCubeIds && shareCubeIds.has(cube.id)) return false;
   if (pendingCubeIds.has(cube.id)) return false;
   return true;
 }
@@ -884,6 +890,7 @@ export function deriveInvestmentOutlook(input: {
   prices?: PriceMap;
   campCubeId?: number | null;
   embassyCubeIds?: ReadonlySet<number>;
+  shareCubeIds?: ReadonlySet<number>;
 }): {
   requestCount: number;
   nearest: InvestmentOutlookNearest | null;
@@ -905,7 +912,8 @@ export function deriveInvestmentOutlook(input: {
   const eligibleCubes = input.cubes.filter((cube) =>
     isEligiblePrivateTargetCube(
       input.cubes, cube, pendingCubeIds,
-      palace ? palace.id : null, input.campCubeId ?? null, input.embassyCubeIds
+      palace ? palace.id : null, input.campCubeId ?? null, input.embassyCubeIds,
+      input.shareCubeIds
     )
   );
   // Cheapest lawful target per theme, once — generation's own choice
@@ -1018,6 +1026,7 @@ export function runMonthlyLandRequests(input: {
   population: number;
   campCubeId?: number | null;
   embassyCubeIds?: ReadonlySet<number>;
+  shareCubeIds?: ReadonlySet<number>;
   /** B22: live bourse prices for the derived build cost. */
   prices?: PriceMap;
   /** Chain Step 3, element 2: the signal engine's inputs (all optional
@@ -1095,6 +1104,7 @@ export function runMonthlyLandRequests(input: {
       (palaceCubeId !== null && cube.id === palaceCubeId) ||
       (campCubeId !== null && cube.id === campCubeId) ||
       (embassyCubeIds && embassyCubeIds.has(cube.id)) ||
+      (input.shareCubeIds && input.shareCubeIds.has(cube.id)) ||
       pendingCubeIds.has(cube.id) ||
       pendingCitizenIds.has(cit.id)
     ) {
@@ -1121,7 +1131,8 @@ export function runMonthlyLandRequests(input: {
       pendingCubeIds,
       palaceCubeId,
       campCubeId,
-      embassyCubeIds
+      embassyCubeIds,
+      input.shareCubeIds
     )
   );
   if (eligibleCubes.length === 0) {
@@ -1465,6 +1476,7 @@ export function resolveLandRequest(input: {
   payrollDueGold?: number;
   /** V3.111 standing owners' wage-bill protection. */
   privateAds?: readonly PrivateAd[];
+  shareCubeIds?: ReadonlySet<number>;
 }): {
   cubes: Cube[];
   citizens: Citizen[];
@@ -1505,6 +1517,28 @@ export function resolveLandRequest(input: {
   }
 
   const req = input.landRequests[reqIndex];
+  // V3.2275: approval can never sell an estate-record
+  // plot to another citizen — the heirs' shares stand
+  // on it while its operator seat is empty. The
+  // request stays pending and is pruned monthly.
+  if (input.approve && input.shareCubeIds?.has(req.cubeId)) {
+    return {
+      cubes: input.cubes,
+      citizens: input.citizens,
+      landRequests: input.landRequests,
+      policeRecords: input.policeRecords,
+      gold: input.gold,
+      citizenWealth: sumCitizenWealth(input.citizens),
+      resolved: false,
+      approved: false,
+      ledgerItem: null,
+      ledgerItems: [],
+      blockedReasonAr:
+        'الأرض دي تركة ورثة بأنصبة قائمة\n— ما تتباعش لمواطن تاني. الطلب باقٍ',
+      grantPaid: 0,
+      contract: null,
+    };
+  }
   const remainingRequests = input.landRequests.filter((r) => r.id !== req.id);
   const currentMonth = Math.max(0, Math.trunc(input.totalMonths));
 

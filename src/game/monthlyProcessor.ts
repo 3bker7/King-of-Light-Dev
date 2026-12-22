@@ -2180,6 +2180,7 @@ export function runMonthlyProcessor(
     treasuryGold: gold,
     payrollDueGold: wageRes.dueSilver / 100,
     privateAds,
+    shareCubeIds: new Set(assetShares.map((r) => r.cubeId)),
   });
   let nextLandRequests = landReqRes.landRequests;
   let absenceInvestmentContracts: InvestmentContract[] = [
@@ -2243,6 +2244,7 @@ export function runMonthlyProcessor(
         prices: input.prices,
         payrollDueGold: wageRes.dueSilver / 100,
         privateAds,
+        shareCubeIds: new Set(assetShares.map((r) => r.cubeId)),
       });
       if (!res.resolved) continue;
       cubes = res.cubes;

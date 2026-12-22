@@ -5392,6 +5392,17 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           'ما اتهدش حاجة — دي ملكية خاصة لمواطن،\nوالتاج ما بيهدش ملك الناس.'
         );
       }
+      // V3.2275: an estate-record plot is the heirs'
+      // private property even while its operator seat
+      // stands empty (family home, sole minor paused)
+      // — demolishing it left a zombie share record on
+      // an empty plot the crown then sold to another.
+      if ((state.assetShares ?? []).some(
+        (r) => r.cubeId === cube.id)) {
+        return refuseDemolish(
+          'ما اتهدش حاجة — دي تركة ورثة بأنصبة،\nوالتاج ما بيهدش ملك الناس.'
+        );
+      }
       if (cube.collateralLoanId != null) {
         return refuseDemolish(
           'ما اتهدش حاجة — الأرض دي مرهونة لقرض، سدّد القرض الأول.'
@@ -6274,6 +6285,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         payrollDueGold: state.lastPayroll?.due ?? 0,
         privateAds: state.privateAds,
         politicsEnabled: state.politicsEnabled === true,
+        shareCubeIds: new Set(
+          (state.assetShares ?? []).map((r) => r.cubeId)),
       });
 
       if (!res.resolved) {
