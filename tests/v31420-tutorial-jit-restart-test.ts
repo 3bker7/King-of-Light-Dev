@@ -26,7 +26,7 @@ const restartGate = overlay.slice(Math.max(0, restartAt - 400), restartAt);
 ok('restart hidden in jit', restartGate.includes('!jitStepId'), restartGate);
 ok('restart label still present', overlay.includes('إعادة المرحلة'));
 // Skip-all law unchanged.
-ok('skip-all still main-only', (overlay.match(/!waiting && !jitStepId/g) ?? []).length >= 2);
+ok('skip-all still main-only', (overlay.match(/!compact && !jitStepId/g) ?? []).length >= 2);
 
 // Reward once forever; simulation sound.
 const tut: any = await import('../src/game/tutorial');

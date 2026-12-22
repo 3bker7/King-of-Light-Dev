@@ -64,7 +64,7 @@ ok('touch target preserved',
 ok('showMore single source gates pair',
   (ov.match(/useState\(false\)/g) || []).length >= 1 &&
   ov.includes('const [showMore, setShowMore]') &&
-  (ov.match(/\{showMore && !waiting && !jitStepId && !replay && \(/g) || []).length === 2);
+  (ov.match(/\{showMore && !compact && !jitStepId && !replay && \(/g) || []).length === 2);
 // Tutorial caution: the name is
 // not a glow target, and no
 // generic press finishes any

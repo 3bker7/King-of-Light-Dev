@@ -1464,6 +1464,7 @@ export const CURATED = [
   'tests/v32321-toast-mute-building-info-test.ts',
   'tests/v32322-advisor-panel-dock-clearance-test.ts',
   'tests/v32323-stock-news-dock-clearance-test.ts',
+  'tests/v32324-tutorial-build-sheet-compact-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

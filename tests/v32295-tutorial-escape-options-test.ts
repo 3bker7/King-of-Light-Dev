@@ -36,7 +36,7 @@ ok('hidden options never swallow Escape',
 const tut = readFileSync(
   'src/components/TutorialOverlay.tsx', 'utf8');
 ok('reports visible options only', tut.includes(
-  'active && showMore && !waiting'));
+  'active && showMore && !compact'));
 ok('signal folds options and confirms',
   tut.includes('optionsCloseSignal <= 0') &&
   tut.includes('setConfirmRestart(false)') &&

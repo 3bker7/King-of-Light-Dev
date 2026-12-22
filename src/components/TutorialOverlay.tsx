@@ -61,7 +61,8 @@ export function TutorialOverlay({ active, onClaim, onClose,
   jitStepId = null, buildingThemes = [], muted = false,
   practiceFlags = [], replay = false, claimedIds = [],
   playerLevel = 1, onUse,
-  onOptionsOpenChange, optionsCloseSignal = 0 }: {
+  onOptionsOpenChange, optionsCloseSignal = 0,
+  buildSheetOpen = false }: {
   active: boolean;
   onClaim: (stepId: string) => void;
   onClose: () => void;
@@ -85,6 +86,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
   /** V3.2295: App owns Escape; report visible options. */
   onOptionsOpenChange?: (open: boolean) => void;
   optionsCloseSignal?: number;
+  /** V3.2324: phone build sheet open — card compacts to
+   *  title + beat chips + buttons so it fits the free
+   *  band instead of covering the goals chip. */
+  buildSheetOpen?: boolean;
 }) {
   const [index, setIndex] = useState(() => {
     const p = loadTutorialProgress();
@@ -92,6 +97,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
     return tutorialResumeIndex(p?.index ?? 0, p?.seen ?? [], claimedIds);
   });
   const [waiting, setWaiting] = useState(false);
+  // V3.2324: compact while waiting for practice OR while
+  // the build sheet the lesson sent the player to is
+  // open. Sheet-open is a dock press, never the فهمت
+  // press, so فهمت never jumps under the thumb.
+  const compact = waiting || buildSheetOpen;
   const [confirmSkipAll, setConfirmSkipAll] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -167,7 +177,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
   // open. App owns the one capture Escape listener,
   // so report only VISIBLE options and fold on its
   // signal; lesson, step and rewards never move.
-  const optionsVisible = active && showMore && !waiting &&
+  const optionsVisible = active && showMore && !compact &&
     !jitStepId && !replay;
   useEffect(() => { onOptionsOpenChange?.(optionsVisible); },
     [optionsVisible, onOptionsOpenChange]);
@@ -689,10 +699,11 @@ export function TutorialOverlay({ active, onClaim, onClose,
       {/* V3.1419 phone: while waiting for real practice the card
           shrinks to a slim hint bar (tutorial-compact) so it stops
           covering the phone build sheet / place modal the player
-          was sent to use. */}
+          was sent to use. V3.2324: same compact while the build
+          sheet is open — full card covered the goals chip. */}
       <div ref={cardRef} style={place ? { left: place.x, top: place.y,
           width: 'min(448px, calc(100vw - 16px))' } : undefined}
-        className={`tutorial-in pointer-events-auto absolute flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 shadow-2xl transition-[left,top] duration-300 ${place ? '' : 'inset-x-2 bottom-20 mx-auto'} ${waiting ? 'tutorial-compact p-2' : 'p-2.5 sm:p-3'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
+        className={`tutorial-in pointer-events-auto absolute flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 shadow-2xl transition-[left,top] duration-300 ${place ? '' : 'inset-x-2 bottom-20 mx-auto'} ${compact ? 'tutorial-compact p-2' : 'p-2.5 sm:p-3'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
         {celebrating && (
           <span aria-hidden
             className="tutorial-sparkles pointer-events-none absolute -top-4 inset-x-0 text-center text-xl font-black tracking-[0.5em] text-[#C9962E] drop-shadow">
@@ -707,7 +718,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
               {tutorialStepContextLabel({ replay, jit: !!jitStepId, index, total: TUTORIAL_MAIN_STEPS.length })}{step.rewardGold > 0 && !claimedIds.includes(step.id) ? ` · هدية ${step.rewardGold} ذهب` : ''}
             </span>
           </div>
-          {!waiting && (
+          {!compact && (
           <p className="mt-1 text-sm font-bold leading-snug text-[#2B2118]">
             {step.textAr}
           </p>
@@ -727,19 +738,21 @@ export function TutorialOverlay({ active, onClaim, onClose,
               ))}
             </div>
           )}
+          {!compact && (
           <p key={beatDoneCount} aria-live="polite"
             className={`mt-1 text-xs font-black text-[#8A6D2F] ${reaction === 'waiting' && beatReaction ? 'tutorial-beat-pop' : ''}`}>
             {celebrating ? tutorialReactionAr('done')
               : reaction === 'waiting' && beatReaction ? beatReaction
               : tutorialReactionAr(reaction)}
           </p>
-          {(offHint || idleHint) && !celebrating && (
+          )}
+          {!compact && (offHint || idleHint) && !celebrating && (
             <p aria-live="polite" data-idle-level={idleHint?.level}
               className="tutorial-idle-hint tutorial-offscreen mt-1 rounded-xl bg-[#14524A] px-2 py-1 text-xs font-black text-white">
               {offHint ? offHint.textAr : idleHint!.textAr}
             </p>
           )}
-          {!jitStepId && !replay && (
+          {!compact && !jitStepId && !replay && (
             <div className="tutorial-dots mt-1 flex gap-1" aria-hidden>
               {TUTORIAL_MAIN_STEPS.map((s2, i) => (
                 <span key={s2.id} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-[#C9962E]' : i < index ? 'w-1.5 bg-[#14524A]' : 'w-1.5 bg-[#E3D3AC]'}`} />
@@ -757,17 +770,17 @@ export function TutorialOverlay({ active, onClaim, onClose,
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118] disabled:opacity-70">
               {replay ? 'إغلاق' : 'تخطي'}
             </button>
-            {!waiting && !jitStepId && !replay && (
+            {!compact && !jitStepId && !replay && (
             <button type="button" aria-label="خيارات التعليم" aria-expanded={showMore} onClick={() => { setShowMore(!showMore); setConfirmRestart(false); setConfirmSkipAll(false); }}
               className="min-h-11 w-11 rounded-xl border border-[#C9962E] bg-white/70 text-sm font-black text-[#2B2118]">⋯</button>
             )}
-            {showMore && !waiting && !jitStepId && !replay && (
+            {showMore && !compact && !jitStepId && !replay && (
             <button type="button" onClick={restart}
               className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
               {confirmRestart ? 'متأكد؟ إعادة المرحلة' : 'إعادة المرحلة'}
             </button>
             )}
-            {showMore && !waiting && !jitStepId && !replay && (
+            {showMore && !compact && !jitStepId && !replay && (
               <button type="button" onClick={skipAll}
                 className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
                 {confirmSkipAll ? 'متأكد؟ تخطي الكل' : 'تخطي الكل'}

@@ -56,7 +56,7 @@ ok('restart resets showMore',
 ok('options toggle untouched',
   ov.includes('aria-expanded={showMore}') &&
   ov.includes('onClick={() => setShowMore(!showMore)}') &&
-  (ov.match(/\{showMore && !waiting && !jitStepId && !replay && \(/g) || []).length === 2);
+  (ov.match(/\{showMore && !compact && !jitStepId && !replay && \(/g) || []).length === 2);
 ok('no new aria-label in overlay',
   ov.split('aria-label').length - 1 === 10,
   String(ov.split('aria-label').length - 1));

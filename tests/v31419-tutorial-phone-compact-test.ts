@@ -24,10 +24,11 @@ ok('advisor phone-sized', overlay.includes('h-14 w-11') &&
   overlay.includes('sm:h-20 sm:w-16'));
 // Waiting for real practice: slim card, hint replaces step text,
 // secondary buttons (restart / skip-all) yield the place.
-ok('waiting compacts card', overlay.includes('waiting ?') &&
+ok('waiting compacts card', overlay.includes('compact ?') &&
+  overlay.includes('const compact = waiting || buildSheetOpen') &&
   overlay.includes('tutorial-compact'));
-ok('waiting hides restart', /!waiting && !jitStepId && !replay/.test(overlay));
-ok('waiting hides skip-all', /!waiting && !jitStepId/.test(overlay));
+ok('waiting hides restart', /!compact && !jitStepId && !replay/.test(overlay));
+ok('waiting hides skip-all', /!compact && !jitStepId/.test(overlay));
 ok('waiting hint still named', overlay.includes('practiceHintAr'));
 // Card never wider than the phone, touch targets stay 44px.
 ok('card fits phone width', overlay.includes('inset-x-2') &&

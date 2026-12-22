@@ -6346,6 +6346,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         onClaim={(stepId) => dispatch({ type: 'CLAIM_TUTORIAL_REWARD', stepId })}
         onOptionsOpenChange={setTutorialOptionsOpen}
         optionsCloseSignal={tutorialOptionsCloseSignal}
+        buildSheetOpen={isNarrow && !!openBuildCategory}
         onUse={(flag) => setOpenedFlags((prev) =>
           prev.includes(flag) ? prev : [...prev, flag])}
         onClose={() => {
