@@ -7371,6 +7371,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (!cube.themeId || cube.themeId === 'house') {
         return refuseClose('ده بيت سكني مش مشروع — البيوت مبتتقفلش كمشاريع');
       }
+      // V3.2278: the seat is the وكيل, not the sole
+      // owner — a live share record means co-heirs own
+      // this business, so a manual close would erase
+      // their project and pay the stock remainder to
+      // the manager alone. Refused by name, like
+      // demolish/pledge/build over an estate plot.
+      if ((state.assetShares ?? []).some(
+        (r) => r.cubeId === cube.id)) {
+        return refuseClose(
+          'ما اتقفلش — ده مشروع تركة ورثة بأنصبة،\nوالوكيل ما بيتصرفش لوحده.'
+        );
+      }
       const ownerId = cube.privateOwnerId;
       const owner = state.citizens.find((c) => c.id === ownerId);
       const debts = state.privateAds

@@ -3248,15 +3248,23 @@ export function Inspector({
                           </div>
                         )}
                         {onClosePrivateProject && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onClosePrivateProject(selectedCube.id)
-                            }
-                            className="min-h-11 w-full py-1.5 rounded-lg bg-[#F3E2C0] border border-[#C9962E] text-xs font-extrabold text-[#6D4707]"
-                          >
-                            إغلاق بطلب المالك — البضاعة بالجملة والأجور أولاً
-                          </button>
+                          (state.assetShares ?? []).some(
+                            (r) => r.cubeId === selectedCube.id
+                          ) ? (
+                            <div className="min-h-11 flex items-center justify-center rounded-lg bg-[#F3E2C0] border border-[#C9962E] text-xs font-extrabold text-[#6D4707]">
+                              مشروع تركة ورثة — الإغلاق ممنوع
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onClosePrivateProject(selectedCube.id)
+                              }
+                              className="min-h-11 w-full py-1.5 rounded-lg bg-[#F3E2C0] border border-[#C9962E] text-xs font-extrabold text-[#6D4707]"
+                            >
+                              إغلاق بطلب المالك — البضاعة بالجملة والأجور أولاً
+                            </button>
+                          )
                         )}
                       </div>
                     </>
