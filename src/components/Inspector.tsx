@@ -2095,6 +2095,7 @@ export function Inspector({
                 </div>
                 <input
                   type="range"
+                  aria-label={`نسبة ${draftTaxMode === 'grant' ? 'منحة' : 'ضريبة'} المرتبات`}
                   min={TAX_POLICY_MIN_PERCENT}
                   max={TAX_POLICY_MAX_PERCENT}
                   step={TAX_POLICY_STEP}
