@@ -2382,7 +2382,7 @@ export function advisorDiagnosisRouteFixView(
   const linesAr: string[] = [
     `خطوتك الجاية: «${step.titleAr}»`,
     step.reasonAr,
-    'محسوبة لحظة الفتح، مش محفوظة.',
+    'تُحسب عند العرض، مش محفوظة.',
     'لو السبب اتصلح، بتتغير لوحدها.',
     ...(state.advisorBriefing
       ? [

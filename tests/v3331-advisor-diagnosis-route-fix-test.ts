@@ -28,7 +28,7 @@ ok(view.titleAr === 'المستشار — يعرف المشكلة وطريقها
   view.monthlyMonth === null && view.monthlyStoredLines === 0,
   'fresh kingdom: no monthly briefing yet', view);
 ok(view.linesAr.join(' ').includes('غيابه مش معناه مفيش مشكلة') &&
-  view.linesAr.join(' ').includes('محسوبة لحظة الفتح، مش محفوظة'),
+  view.linesAr.join(' ').includes('تُحسب عند العرض، مش محفوظة'),
   'missing briefing and live first step declared honestly');
 ok(view.linesAr.join(' ').includes('الضغط ما بيبنيش ولا يدفع') &&
   view.linesAr.join(' ').includes('مفيش ضمان خطوة تحل الكل'),
