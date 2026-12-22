@@ -1343,6 +1343,7 @@ export const CURATED = [
   'tests/v32200-shared-kingdom-name-input-name-test.ts',
   'tests/v32201-shared-ruler-name-input-name-test.ts',
   'tests/v32202-promo-code-input-name-test.ts',
+  'tests/v32203-email-input-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

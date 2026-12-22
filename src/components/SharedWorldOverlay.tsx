@@ -243,6 +243,7 @@ export function SharedWorldOverlay({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="البريد الإلكتروني"
+                  aria-label="البريد الإلكتروني"
                   dir="ltr"
                   className="w-full px-3 py-2 min-h-11 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
                 />
