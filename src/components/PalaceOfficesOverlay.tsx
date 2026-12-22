@@ -1591,7 +1591,7 @@ export function PalaceOfficesOverlay({
                 </p>
 
                 {visibleEternal.length === 0 ? (
-                  <p className="py-4 text-center text-xs font-bold text-[#7A6B58]">
+                  <p role="status" aria-live="polite" className="py-4 text-center text-xs font-bold text-[#7A6B58]">
                     {ETERNAL_RECORD_EMPTY_AR}
                   </p>
                 ) : (

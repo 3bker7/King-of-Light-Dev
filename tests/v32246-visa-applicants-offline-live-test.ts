@@ -42,8 +42,8 @@ ok('no plain offline p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                    تُصدر تأشيرات السفر'));
-ok('status not alert, ten status lines total',
-  count(palace, 'role="status"') === 10 &&
+ok('status not alert, eleven status lines total',
+  count(palace, 'role="status"') === 11 &&
   count(palace, 'role="alert"') === 0);
 ok('offline line gated on !isOnlineWorld in travel tab',
   palace.includes("{activeTab === 'travel' && (") &&

@@ -52,8 +52,8 @@ ok('no plain no-eligible p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                    لا مؤهلين'));
-ok('status not alert, ten status lines total',
-  count(palace, 'role="status"') === 10 &&
+ok('status not alert, eleven status lines total',
+  count(palace, 'role="status"') === 11 &&
   count(palace, 'role="alert"') === 0);
 ok('line is the online empty branch of the ternary',
   palace.includes('{!isOnlineWorld ? (') &&
