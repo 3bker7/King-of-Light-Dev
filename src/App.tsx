@@ -6451,9 +6451,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // sat on the office chips stealing the taps the
         // palace-offices step teaches. palace-opened /
         // palace-used latch in App, celebrate on close.
+        // V3.2369: citizen/selection cards share that same
+        // Inspector sheet — same geometry, no free band;
+        // card sat on the sheet rows stealing taps. No
+        // citizen/selection -used latch exists, so the
+        // gate alone is safe; presented stays armed and
+        // practice behind the sheet celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
