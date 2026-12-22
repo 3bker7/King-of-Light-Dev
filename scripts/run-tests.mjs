@@ -1412,6 +1412,7 @@ export const CURATED = [
   'tests/v32269-absent-shareholder-ledger-survival-test.ts',
   'tests/v32270-zombie-share-offer-record-test.ts',
   'tests/v32271-protected-home-share-offer-test.ts',
+  'tests/v32272-collapse-sibling-share-offer-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

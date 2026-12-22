@@ -679,6 +679,12 @@ export function acceptShareOffer(
     const sole = record.shares[0].citizenId;
     if (!protectedHome) {
       state.assetShares.splice(state.assetShares.indexOf(record), 1);
+      // V3.2272: sibling offers on the collapsed
+      // cube were backed by this record — they die
+      // with it in the same act, not as zombie
+      // cards until the next sanitize boundary.
+      state.shareOffers = state.shareOffers.filter(
+        (o) => o.cubeId !== offer.cubeId);
       if (cube && wasOperated) {
         cube.privateOwnerId = sole;
       }
