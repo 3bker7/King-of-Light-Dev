@@ -407,6 +407,7 @@ export function applyVisaDepartureLocally(
     policeRecords: reconciled.policeRecords,
     totalMonths,
     shareOffers: state.shareOffers,
+    assetShares: state.assetShares,
   });
 
   // Board repair V1 (mint rule): the departing citizen's held
@@ -427,6 +428,7 @@ export function applyVisaDepartureLocally(
     citizens: emigCleanup.citizens,
     privateAds: emigCleanup.privateAds,
     shareOffers: emigCleanup.shareOffers,
+    assetShares: emigCleanup.assetShares,
     nextCitizenId: reconciled.nextCitizenId,
     citizenWealth: reconciled.citizenWealth,
     policeRecords: emigCleanup.policeRecords,

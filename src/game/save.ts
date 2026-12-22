@@ -2293,12 +2293,14 @@ export function simulateOfflineProgress(
         policeRecords: nextPoliceRecords,
         totalMonths: nextTotalMonths,
         shareOffers: nextShareOffers,
+        assetShares: nextAssetShares,
       });
       nextCubes = emig.cubes;
       nextCitizens = emig.citizens;
       nextPrivateAds = emig.privateAds;
       nextPoliceRecords = emig.policeRecords;
       nextShareOffers = emig.shareOffers;
+      nextAssetShares = emig.assetShares;
       const exitedSilver = sweepExitedCitizenSilver(
         prevBeforeRec,
         nextCitizens

@@ -6,7 +6,9 @@ import { wageFactorFor } from './wagePressure';
 import { applyWageTaxTransform, DEFAULT_TAX_POLICY, normalizeTaxPolicy } from './taxPolicy';
 import { recordRoyalAct, taxCompliance } from './royalMemory';
 import { creditCitizenSilver, dailyWageSilver, purseAdd, purseValueSilver } from './silver';
+import { pickShareManager, shareManagerScore } from './assetShares';
 import type {
+  AssetShareRecord,
   Citizen,
   Cube,
   PoliceRecord,
@@ -620,16 +622,23 @@ export function cleanupEmigratedPrivateOwners(input: {
    *  seller's offer dies here, mirroring the dead
    *  seller's in the inheritance pass (V3.2257). */
   shareOffers?: ShareOffer[];
+  /** V3.2280: the live estate ledger. A plot with
+   *  a share record is the co-heirs' property, not
+   *  the departed وكيل's — his emigration triggers
+   *  succession, never crown reversion. */
+  assetShares?: AssetShareRecord[];
 }): {
   cubes: Cube[];
   citizens: Citizen[];
   privateAds: PrivateAd[];
   policeRecords: PoliceRecord[];
   shareOffers: ShareOffer[];
+  assetShares: AssetShareRecord[];
   revertedPlots: number;
 } {
   const currentMonth = Math.max(0, Math.trunc(input.totalMonths));
   const livingIds = new Set<number>(input.citizens.map((c) => c.id));
+  const livingById = new Map(input.citizens.map((c) => [c.id, c]));
   // V3.2267: an offer whose seller is no longer
   // living is a zombie contract — the panel read
   // «مواطن غير معروف يعرض…» with an accept button
@@ -644,6 +653,8 @@ export function cleanupEmigratedPrivateOwners(input: {
   for (const c of input.previousCitizens) {
     prevById.set(c.id, c);
   }
+  const records = input.assetShares ?? [];
+  const recordByCube = new Map(records.map((r) => [r.cubeId, r]));
 
   const emigratedOwnerIds = new Set<number>();
   for (const cube of input.cubes) {
@@ -655,26 +666,120 @@ export function cleanupEmigratedPrivateOwners(input: {
       emigratedOwnerIds.add(cube.privateOwnerId);
     }
   }
+  // V3.2280: an estate plot needs succession when
+  // its وكيل departed, even if the seat already
+  // sits with a living co-heir.
+  const estateActions = new Map<number, {
+    successorId: number | null;
+    departedIds: Set<number>;
+    isHome: boolean;
+  }>();
+  for (const rec of records) {
+    const cube = input.cubes.find((c) => c.id === rec.cubeId);
+    if (!cube || cube.owner !== 'player') continue;
+    const departedIds = new Set<number>();
+    if (rec.managerId !== null && !livingIds.has(rec.managerId)) {
+      departedIds.add(rec.managerId);
+    }
+    if (
+      typeof cube.privateOwnerId === 'number' &&
+      !livingIds.has(cube.privateOwnerId)
+    ) {
+      departedIds.add(cube.privateOwnerId);
+    }
+    if (departedIds.size === 0) continue;
+    const isHome =
+      cube.themeId === 'house' || cube.secondThemeId === 'house';
+    // A living adult-shareholder manager keeps his
+    // post; only the seat is restored to him. The
+    // family home is never operated: no successor.
+    const managerAlive =
+      rec.managerId !== null && livingById.has(rec.managerId) &&
+      rec.shares.some((s) => s.citizenId === rec.managerId);
+    const successorId = isHome
+      ? null
+      : managerAlive
+        ? rec.managerId
+        : pickShareManager(
+            rec,
+            livingById,
+            (c) => shareManagerScore(
+              c,
+              currentMonth,
+              workingCitizenIds(input.cubes, input.citizens, currentMonth)
+            ),
+            currentMonth
+          );
+    estateActions.set(rec.cubeId, { successorId, departedIds, isHome });
+  }
 
-  if (emigratedOwnerIds.size === 0) {
+  if (emigratedOwnerIds.size === 0 && estateActions.size === 0) {
     return {
       cubes: input.cubes,
       citizens: input.citizens,
       privateAds: input.privateAds,
       policeRecords: input.policeRecords,
       shareOffers: nextShareOffers,
+      assetShares: records,
       revertedPlots: 0,
     };
   }
 
   let revertedPlots = 0;
   const nextPoliceRecords = [...input.policeRecords];
+  const nameOf = (id: number) =>
+    livingById.get(id)?.name ?? prevById.get(id)?.name ?? 'مواطن';
+
+  const nextAssetShares = records.map((rec) => {
+    const action = estateActions.get(rec.cubeId);
+    if (!action) return rec;
+    return rec.managerId === action.successorId
+      ? rec
+      : { ...rec, managerId: action.successorId };
+  });
 
   const nextCubes = input.cubes.map((cube) => {
+    const action = estateActions.get(cube.id);
+    if (action) {
+      const departedId = [...action.departedIds][0];
+      if (action.successorId !== null) {
+        if (action.successorId !== departedId) {
+          nextPoliceRecords.push(
+            createPoliceRecord(
+              currentMonth,
+              'housing',
+              `تولى ${nameOf(action.successorId)} وكالة تركة ${nameOf(departedId)}`,
+              [action.successorId, departedId]
+            )
+          );
+        }
+        return { ...cube, privateOwnerId: action.successorId };
+      }
+      // No adult shareholder (or the family home):
+      // the estate pauses under the palace, the
+      // intended theme survives for the day a
+      // shareholder is adult — it never reverts.
+      if (!action.isHome) {
+        nextPoliceRecords.push(
+          createPoliceRecord(
+            currentMonth,
+            'housing',
+            `توقف مشروع تركة ${nameOf(departedId)} لهجرة وكيله`,
+            [departedId]
+          )
+        );
+      }
+      return {
+        ...cube,
+        privateOwnerId: null,
+        privateBuildRetries: 0,
+      };
+    }
     if (
       cube.owner === 'player' &&
       typeof cube.privateOwnerId === 'number' &&
-      emigratedOwnerIds.has(cube.privateOwnerId)
+      emigratedOwnerIds.has(cube.privateOwnerId) &&
+      !recordByCube.has(cube.id)
     ) {
       revertedPlots += 1;
       const ownerName = prevById.get(cube.privateOwnerId)?.name ?? 'مواطن';
@@ -696,26 +801,44 @@ export function cleanupEmigratedPrivateOwners(input: {
     return cube;
   });
 
-  // Release employees of emigrated owners & close their ads
+  // Workers/ads of a succeeded estate follow the
+  // successor; of a paused estate they release
+  // exactly like a dead owner's paused plot; of a
+  // sole emigrated owner they release as before.
+  const releaseCitizen = (c: Citizen): Citizen => ({
+    ...c,
+    jobCubeId: null,
+    jobSlot: null,
+    jobThemeId: null,
+    employerId: null,
+    cvFiled: ageYears(c, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS ? true : c.cvFiled,
+    cvFiledMonth:
+      ageYears(c, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS ? currentMonth : c.cvFiledMonth,
+  });
   const nextCitizens = input.citizens.map((c) => {
-    if (c.employerId != null && emigratedOwnerIds.has(c.employerId)) {
-      return {
-        ...c,
-        jobCubeId: null,
-        jobSlot: null,
-        jobThemeId: null,
-        employerId: null,
-        cvFiled: ageYears(c, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS ? true : c.cvFiled,
-        cvFiledMonth:
-          ageYears(c, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS ? currentMonth : c.cvFiledMonth,
-      };
+    if (c.employerId == null) return c;
+    const action =
+      c.jobCubeId != null ? estateActions.get(c.jobCubeId) : undefined;
+    if (action && action.departedIds.has(c.employerId)) {
+      return action.successorId !== null
+        ? { ...c, employerId: action.successorId }
+        : releaseCitizen(c);
+    }
+    if (emigratedOwnerIds.has(c.employerId)) {
+      return releaseCitizen(c);
     }
     return c;
   });
 
-  const nextAds = input.privateAds.filter(
-    (ad) => !emigratedOwnerIds.has(ad.ownerId)
-  );
+  const nextAds = input.privateAds.flatMap((ad) => {
+    const action = estateActions.get(ad.cubeId);
+    if (action && action.departedIds.has(ad.ownerId)) {
+      return action.successorId !== null
+        ? [{ ...ad, ownerId: action.successorId }]
+        : [];
+    }
+    return emigratedOwnerIds.has(ad.ownerId) ? [] : [ad];
+  });
 
   return {
     cubes: nextCubes,
@@ -723,6 +846,7 @@ export function cleanupEmigratedPrivateOwners(input: {
     privateAds: nextAds,
     policeRecords: nextPoliceRecords,
     shareOffers: nextShareOffers,
+    assetShares: nextAssetShares,
     revertedPlots,
   };
 }

@@ -142,6 +142,39 @@ export function pickShareManager(
   return best ? best.id : null;
 }
 
+/**
+ * The manager-choice score for AssetShare وكيل
+ * selection (B29): the heir-choice rule applied
+ * to ANY shareholder, from real fields only.
+ * Lives here so every succession path — death,
+ * emigration, monthly maintenance — scores by
+ * the one law; inheritance re-exports it.
+ */
+export function shareManagerScore(
+  c: Citizen,
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
+): number {
+  const age = ageYears(c, totalMonths);
+  let score = 0;
+  if (age >= INHERITANCE_ADULT_AGE) score += 1000;
+  score += Math.floor(c.attrs?.intelligence ?? 0);
+  score += Math.floor((c.attrs?.social ?? 0) / 2);
+  score += Math.max(0, Math.floor(c.opinionOfKing ?? 0));
+  // V3.618: the employed bonus reads standing
+  // workplaces only when the caller knows the
+  // cubes (every real caller does) — a seat in
+  // a degraded stopped building produces
+  // nothing and is paid no wage, so it earns
+  // no bonus, like V3.611-V3.617.
+  const employed = workingIds
+    ? workingIds.has(c.id)
+    : c.jobCubeId !== null && c.jobCubeId !== undefined;
+  if (employed) score += 10;
+  score += Math.floor(age / 2);
+  return score;
+}
+
 // ── The protected residence right (Halal Committee, file 3) ────────
 
 // V3.735: the right protects residents of a standing house
