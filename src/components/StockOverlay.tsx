@@ -35,7 +35,7 @@ export function StockOverlay({ warehouse, onClose, onSelectResource }: StockOver
       onClick={onClose}
     >
       <div
-        data-ui="stock-panel" className="game-panel panel-rise w-full sm:max-w-md rounded-b-none sm:rounded-b-2xl max-h-[82dvh] flex flex-col overflow-hidden"
+        data-ui="stock-panel" className="game-panel panel-rise w-full sm:max-w-md rounded-b-none sm:rounded-b-2xl max-h-[82dvh] max-lg:landscape:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

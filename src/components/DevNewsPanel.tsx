@@ -102,7 +102,7 @@ export function DevNewsPanel({
       onClick={onClose}
     >
       <div
-        className="panel-rise w-full sm:max-w-md parchment-panel border-2 border-[#C9962E] rounded-b-none sm:rounded-b-2xl max-h-[82dvh] flex flex-col overflow-hidden"
+        className="panel-rise w-full sm:max-w-md parchment-panel border-2 border-[#C9962E] rounded-b-none sm:rounded-b-2xl max-h-[82dvh] max-lg:landscape:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
