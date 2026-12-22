@@ -33,12 +33,12 @@ ok('slow retry key tracked',
 ok('slow retry capped at 4',
   /slowRetries < 4/.test(watchdog));
 ok('slow retry waits 60s, never rapid',
-  watchdog.includes('60000'));
+  watchdog.includes('20000'));
 const slowBlock = watchdog.slice(watchdog.indexOf('slowRetries < 4'));
 ok('exhausted page schedules a slow reload',
   slowBlock.includes('setTimeout(function ()') &&
   slowBlock.includes('startRefresh();') &&
-  slowBlock.includes('}, 60000);'));
+  slowBlock.includes('}, 20000);'));
 ok('stuck note names the auto retry',
   watchdog.includes('بنعيد المحاولة تلقائيًا'));
 ok('manual refresh still armed',

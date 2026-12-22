@@ -105,8 +105,14 @@
         // (entry stall at 7% twice, recovered on reload) — the
         // watchdog is 20s and the budget is 2 attempts total,
         // shared with src/main.tsx as a count.
+        // V3.2307: one-shot — a dead deploy errors SCRIPT+LINK
+        // together; without this guard one load burned both fast
+        // retries (counter raised before startRefresh's guard).
+        var retryArmed = false;
         function attemptRetry() {
+          if (retryArmed) return;
           if (!document.getElementById('boot-fallback')) return;
+          retryArmed = true;
           var retries = 0;
           try { retries = parseInt(sessionStorage.getItem('noor:boot-retry') || '0', 10) || 0; } catch (e) {}
           // V3.695: budget resets after 5 minutes (shared with
@@ -125,8 +131,9 @@
             // (new index, bundle not yet served), and then this
             // page stopped forever — the 5-minute reset is only
             // re-read on a new load that never comes. Bounded
-            // slow retries: one cache-busted reload per minute,
-            // capped at 4, so a deploy completing minutes later
+            // slow retries: one cache-busted reload per 20s
+            // (V3.2307: 60s stranded Instinct on «التحميل واقف»),
+            // capped at 4, so a deploy completing moments later
             // still lets the player in. Rapid loops stay capped;
             // main.tsx clears the counter once entry is reached.
             var slowRetries = 0;
@@ -138,7 +145,7 @@
                 if (!document.getElementById('boot-fallback')) return;
                 try { sessionStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1)); } catch (e) {}
                 startRefresh();
-              }, 60000);
+              }, 20000);
             } else {
               if (note2) note2.textContent = 'التحميل واقف — اضغط تحديث، ولو فضل واقف اتأكد من النت وجرّب تاني.';
               try { sessionStorage.removeItem('noor:boot-retry'); } catch (e) {}

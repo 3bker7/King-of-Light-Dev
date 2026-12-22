@@ -80,7 +80,7 @@ ok('main passes hard cap to helper',
   /awaitBootImport\([\s\S]*?BOOT_HARD_TIMEOUT_MS,?\s*\)/.test(main));
 ok('failure path keeps bounded auto-retry',
   main.includes('paintBoot(true);') &&
-  main.includes('autoRetryOnce();'));
+  main.includes('if (!autoRetryOnce()) scheduleSlowRetry();'));
 // 390x844: boot screen unchanged — no new face text,
 // no aria-label added anywhere in boot path.
 const boot = readFileSync(

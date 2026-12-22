@@ -102,7 +102,8 @@ function bootWorld(opts: { retries?: number; mounted?: boolean }) {
   const fireError = (target: unknown) =>
     (listeners['error'] ?? []).forEach((fn) => fn({ target }));
   const fireTimer = (ms: number) => {
-    const t = timers.find((x) => x.ms === ms);
+    const i = timers.findIndex((x) => x.ms === ms);
+    const t = i >= 0 ? timers.splice(i, 1)[0] : undefined;
     if (t) t.fn();
     return !!t;
   };
@@ -128,10 +129,10 @@ function bootWorld(opts: { retries?: number; mounted?: boolean }) {
   check('B: no instant reload past budget', w.replaced.length === 0);
   check('B: stuck note stays honest', w.note.textContent.includes('التحميل واقف'));
   check(
-    'B: slow 60s retry scheduled',
-    w.timers.some((t) => t.ms === 60000),
+    'B: slow 20s retry scheduled',
+    w.timers.some((t) => t.ms === 20000),
   );
-  w.fireTimer(60000);
+  w.fireTimer(20000);
   check('B: slow retry reloads cache-busted', w.replaced.length === 1);
 }
 
@@ -158,7 +159,7 @@ function bootWorld(opts: { retries?: number; mounted?: boolean }) {
   let reloads = 0;
   for (let i = 0; i < 60; i++) {
     const before = w.replaced.length;
-    w.fireTimer(60000);
+    w.fireTimer(20000);
     reloads += w.replaced.length - before;
     break; // first slow retry navigates away in a real browser
   }

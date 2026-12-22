@@ -136,11 +136,35 @@ async function bootInner() {
   try { sessionStorage.removeItem('noor:boot-retry'); sessionStorage.removeItem('noor:boot-retry-at'); sessionStorage.removeItem('noor:boot-slow-retry'); } catch { /* best effort */ }
 }
 
+// V3.2307 (Instinct live 16:04 EET): the failed screen stranded
+// 76s at 7% — autoRetryOnce returned false with the fast budget
+// spent and nothing else was scheduled; the bounded slow-retry
+// lived only in the index watchdog, a no-op once React mounted.
+// Same law both sides now: shared counter, cap 4, 20s delay, so a
+// deploy completing moments later still lets the player in.
+const BOOT_SLOW_RETRY_CAP = 4;
+const BOOT_SLOW_RETRY_MS = 20000;
+function scheduleSlowRetry(): void {
+  try {
+    const slowRetries =
+      parseInt(sessionStorage.getItem('noor:boot-slow-retry') ?? '0', 10) || 0;
+    if (slowRetries >= BOOT_SLOW_RETRY_CAP) return;
+    setTimeout(() => {
+      try {
+        sessionStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1));
+        const u = new URL(location.href);
+        u.searchParams.set('refresh', String(Date.now()));
+        location.replace(u.toString());
+      } catch { /* refresh button remains */ }
+    }, BOOT_SLOW_RETRY_MS);
+  } catch { /* refresh button remains */ }
+}
+
 bootInner().catch(() => {
   // Honest failure: progress stays where it truly stopped and the
   // refresh button at the bottom is the way back in. One automatic
   // cache-busted retry first — a stale chunk must not hang entry.
   window.__noorBootUnits = { ...units };
   paintBoot(true);
-  autoRetryOnce();
+  if (!autoRetryOnce()) scheduleSlowRetry();
 });
