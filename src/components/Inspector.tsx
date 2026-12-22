@@ -2983,6 +2983,7 @@ export function Inspector({
                 <button
                   type="button"
                   aria-expanded={routesOpen}
+                  aria-controls={`alert-routes-${alert.cubeId}-${alert.slot}-${alert.kind}`}
                   aria-label={`${alert.titleAr} — اختر الطريق`}
                   onClick={() => { setAlertRoutesFor(routesOpen ? null : alertKey); setAlertRequestOpenFor(null); }}
                   className="w-full min-h-[44px] flex items-center gap-2 text-right active:scale-[0.99] transition-transform"
@@ -2994,7 +2995,7 @@ export function Inspector({
                 <p className="text-xs font-bold text-[#4F3F2B] whitespace-pre-line">{alert.detailAr}</p>
                 <p className="text-xs font-extrabold text-[#14524A] whitespace-pre-line">{alert.remedyAr}</p>
                 {routesOpen && (
-                  <div className="grid grid-cols-2 gap-1.5 pt-1">
+                  <div id={`alert-routes-${alert.cubeId}-${alert.slot}-${alert.kind}`} className="grid grid-cols-2 gap-1.5 pt-1">
                     {alertRoutes(alert, playerLevelFromState(state), isDeveloper).map((route) => (
                       <button
                         key={route.id}
