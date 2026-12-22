@@ -689,7 +689,7 @@ export function SettingsModal({
                 </label>
               )}
             </div>
-            {transferMsg && <p className="text-xs font-extrabold text-[#8A5F12]">{transferMsg}</p>}
+            {transferMsg && <p role="status" aria-live="polite" className="text-xs font-extrabold text-[#8A5F12]">{transferMsg}</p>}
           </div>
         )}
         {/* Fullscreen: true state + deliberate re-entry (defect 4) */}
