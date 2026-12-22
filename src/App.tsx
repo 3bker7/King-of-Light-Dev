@@ -6426,9 +6426,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // settings rows stealing taps. settings-used
         // latches in App on a real change, celebrates
         // on close.
+        // V3.2365: HUD details same geometry — panel
+        // 448x238 landscape x198..646, sides 198 / below
+        // 76, portrait 374x692 sides 8; card sat on the
+        // HUD rows stealing taps. satisfaction-used
+        // latches in App on a real reason press,
+        // celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && openOfficeTab === null &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && openOfficeTab === null &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
