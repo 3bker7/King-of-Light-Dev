@@ -6457,9 +6457,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // citizen/selection -used latch exists, so the
         // gate alone is safe; presented stays armed and
         // practice behind the sheet celebrates on close.
+        // V3.2370: objectives panel portrait fixed left-3
+        // top scene-top+52 w340 x12..352 bottom768 — band
+        // above safeTop 114 < card 184, right strip 38,
+        // below 12; no zero-overlap spot, card sat on goal
+        // rows/claim buttons stealing taps. Landscape
+        // left-anchored bottom314, right strip contested
+        // by side menu/camera/advice obstacles. The
+        // objectives/level -used latches live in App
+        // callbacks, so the gate alone is safe; presented
+        // stays armed, practice celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
