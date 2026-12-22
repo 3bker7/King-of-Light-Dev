@@ -90,6 +90,7 @@ import {
   type FaraidKinship,
 } from './faraid';
 import {
+  cubeHasResidenceRight,
   pickShareManager,
   redistributeShareOnDeath,
   refreshResidenceRights,
@@ -1724,6 +1725,48 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
   // its shareholders is an adult (a minor heir who grew up). --------
   const refreshed = refreshResidenceRights(m.cubes, m.citizens, month);
   m.cubes = refreshed.cubes;
+  // V3.2274: sole ownership collapses the record —
+  // the ledger law the buy path already enforces
+  // (acceptShareOffer) now also covers a sole adult
+  // heir born 1/1, a redistribution leaving one
+  // holder, a minor sole holder reaching majority,
+  // and a protected home whose right just lapsed.
+  // A minor sole holder keeps the record (custody:
+  // it pauses the business and seats him at 18),
+  // a standing residence right keeps it (the right
+  // binds the ledger), and a palace fraction keeps
+  // it (real co-ownership). Standing offers on a
+  // collapsed cube die in the same act (V3.2272).
+  m.assetShares = m.assetShares.filter((rec) => {
+    if (rec.shares.length !== 1) return true;
+    const sole = rec.shares[0];
+    if (sole.num !== sole.den) return true;
+    if ((rec.palaceNum ?? 0) !== 0) return true;
+    const holder = byId.get(sole.citizenId);
+    if (!holder || ageYears(holder, month) < INHERITANCE_ADULT_AGE) {
+      return true;
+    }
+    const cube = m.cubes.find((c) => c.id === rec.cubeId);
+    if (cube && cubeHasResidenceRight(cube)) return true;
+    m.shareOffers = m.shareOffers.filter(
+      (o) => o.cubeId !== rec.cubeId
+    );
+    if (
+      cube && cube.owner === 'player' &&
+      cube.themeId !== 'house' && cube.secondThemeId !== 'house' &&
+      (cube.themeId !== null || cube.secondThemeId !== null ||
+        cube.privateIntendedTheme) &&
+      (cube.privateOwnerId === null ||
+        cube.privateOwnerId === undefined)
+    ) {
+      m.cubes = m.cubes.map((c) =>
+        c.id === cube.id
+          ? { ...c, privateOwnerId: sole.citizenId }
+          : c
+      );
+    }
+    return false;
+  });
   for (const rec of m.assetShares) {
     if (rec.managerId !== null) continue;
     const cube = m.cubes.find((c) => c.id === rec.cubeId);

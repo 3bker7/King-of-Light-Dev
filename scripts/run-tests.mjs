@@ -1414,6 +1414,7 @@ export const CURATED = [
   'tests/v32271-protected-home-share-offer-test.ts',
   'tests/v32272-collapse-sibling-share-offer-test.ts',
   'tests/v32273-protected-home-create-toast-test.ts',
+  'tests/v32274-sole-heir-record-collapse-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

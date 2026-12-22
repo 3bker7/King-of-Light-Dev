@@ -547,8 +547,9 @@ function expectShares(
     st1.cubes[0].privateOwnerId === null &&
     st1.citizens.find((c) => c.id === 21)?.employerId === null &&
     res1.settled[0]?.liquidationGold === 0);
-  // Nine years later: the heir is 19. A quiet month appoints him
-  // manager of his own business and releases his trust.
+  // Nine years later: the heir is 19. A quiet month releases his
+  // trust and — V3.2274 sole-ownership law — collapses his 1/1
+  // record, seating him as plain sole owner of his own business.
   const TM2 = TM + 108;
   const res2 = runInheritancePass(st1, [], TM2, () => 0.999);
   const st2 = res2.state;
@@ -557,9 +558,9 @@ function expectShares(
     (st2.inheritanceTrustsSilver[20] ?? 0) === 0 &&
     res2.releasedTrusts.some((r) => r.citizenId === 20 && r.amount === 300),
     JSON.stringify(res2.releasedTrusts));
-  check('B4: at majority he becomes manager of his own shop',
+  check('B4: at majority sole record collapses, he owns his shop',
     st2.cubes[0].privateOwnerId === 20 &&
-    st2.assetShares.find((r) => r.cubeId === 63)?.managerId === 20);
+    !st2.assetShares.some((r) => r.cubeId === 63));
   check('B4: custody empty after release', custodySilver(st2) === 0);
 }
 
