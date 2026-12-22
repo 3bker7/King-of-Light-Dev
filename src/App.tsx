@@ -4951,7 +4951,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           in-UI reason when a market path refuses the developer account
           (both modes) or a suspended kingdom. */}
       {(devMarketBlocked || ownSuspended) && worldPanelError && (
-        <div dir="rtl" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
+        <div dir="rtl" role="alert" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
           {worldPanelError}
           <button
             type="button"
