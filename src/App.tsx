@@ -6352,7 +6352,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // inventory-used latches in App, celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
