@@ -139,7 +139,8 @@ export function isEligibleCollateralCube(
   cube: Cube,
   palaceCubeId: number | null,
   campCubeId: number | null = null,
-  embassyCubeIds?: ReadonlySet<number>
+  embassyCubeIds?: ReadonlySet<number>,
+  shareCubeIds?: ReadonlySet<number>
 ): boolean {
   if (cube.owner !== 'player') return false;
   // Crew collateral remainder (2026-12-06, Item A completion): built
@@ -173,6 +174,10 @@ export function isEligibleCollateralCube(
   if (palaceCubeId !== null && cube.id === palaceCubeId) return false;
   if (campCubeId !== null && cube.id === campCubeId) return false;
   if (embassyCubeIds && embassyCubeIds.has(cube.id)) return false;
+  // V3.2277: an estate-record plot is the heirs'
+  // property even with the operator seat empty —
+  // never the king's to pledge (default liquidates).
+  if (shareCubeIds && shareCubeIds.has(cube.id)) return false;
   if (cube.privateOwnerId != null) return false;
   if (cube.collateralLoanId != null) return false;
   return true;
@@ -943,7 +948,9 @@ export function collateralIneligibleReasonAr(
     state.embassyPlots && state.embassyPlots.length > 0
       ? new Set(state.embassyPlots.map((plot) => plot.cubeId))
       : undefined;
-  if (isEligibleCollateralCube(state.cubes, cube, palaceCubeId, campCubeId, embassyCubeIds)) {
+  const shareCubeIds = new Set(
+    (state.assetShares ?? []).map((r) => r.cubeId));
+  if (isEligibleCollateralCube(state.cubes, cube, palaceCubeId, campCubeId, embassyCubeIds, shareCubeIds)) {
     return null;
   }
   if (cube.owner !== 'player') return `${title} مش ملكك — اختار أرض ملكك للرهن`;
@@ -954,6 +961,7 @@ export function collateralIneligibleReasonAr(
   if (cubeHasResidenceRight(cube)) return `${title} عليها حق سكن محمي — ما تنفعش للرهن،\nاختار أرض تانية`;
   if (cube.id === campCubeId) return `${title} عليها المعسكر — ما ينفعش للرهن، اختار أرض تانية`;
   if (embassyCubeIds?.has(cube.id)) return `${title} أرض سفارة — ما تنفعش للرهن، اختار أرض تانية`;
+  if (shareCubeIds.has(cube.id)) return `${title} تركة ورثة بأنصبة —\nما تنفعش للرهن، اختار أرض تانية`;
   if (cube.privateOwnerId != null) return `${title} ملك مواطن مش ملكك — اختار أرض ملكك للرهن`;
   if (cube.collateralLoanId != null) return `${title} مرهونة أصلًا — حرّرها الأول أو اختار أرض تانية`;
   if (cube.isRocky && cube.themeId === null && cube.secondThemeId === null) return `${title} أرض صخرية فاضية — ما تنفعش للرهن، اختار أرض تانية`;
@@ -1026,6 +1034,8 @@ export function executeTakeLoan(
     state.embassyPlots && state.embassyPlots.length > 0
       ? new Set(state.embassyPlots.map((p) => p.cubeId))
       : undefined;
+  const shareCubeIds = new Set(
+    (state.assetShares ?? []).map((r) => r.cubeId));
   let collateralTotalValue = 0;
   for (const cid of action.collateralCubeIds) {
     const cube = state.cubes[cid];
@@ -1036,7 +1046,8 @@ export function executeTakeLoan(
         cube,
         palaceCubeId,
         campCubeId,
-        embassyCubeIds
+        embassyCubeIds,
+        shareCubeIds
       )
     ) {
       return {

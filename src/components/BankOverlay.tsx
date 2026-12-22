@@ -110,6 +110,9 @@ export function BankOverlay({
     state.embassyPlots && state.embassyPlots.length > 0
       ? new Set(state.embassyPlots.map((p) => p.cubeId))
       : undefined;
+  const shareCubeIds = useMemo(
+    () => new Set((state.assetShares ?? []).map((r) => r.cubeId)),
+    [state.assetShares]);
   const eligibleCubes = useMemo(() => {
     return state.cubes.filter((c) =>
       isEligibleCollateralCube(
@@ -117,10 +120,11 @@ export function BankOverlay({
         c,
         palaceCubeId,
         campCubeId,
-        embassyCubeIds
+        embassyCubeIds,
+        shareCubeIds
       )
     );
-  }, [state.cubes, palaceCubeId, campCubeId, embassyCubeIds]);
+  }, [state.cubes, palaceCubeId, campCubeId, embassyCubeIds, shareCubeIds]);
 
   const collateralTotalValue = useMemo(() => {
     let sum = 0;

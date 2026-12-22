@@ -1417,6 +1417,7 @@ export const CURATED = [
   'tests/v32274-sole-heir-record-collapse-test.ts',
   'tests/v32275-estate-plot-demolish-land-guard-test.ts',
   'tests/v32276-estate-plot-build-pledge-guard-test.ts',
+  'tests/v32277-estate-bank-bridge-guard-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -4462,6 +4462,7 @@ export class WorldEngine {
     if (state?.activeBridgeKind) {
       const kind = state.activeBridgeKind;
       const sig = `bridge:${kind}:${JSON.stringify(state.bridges ?? [])}:`
+        + `${(state.estatePlotCubeIds ?? []).join(',')}:`
         + state.cubes.map((c) => `${c.owner}:${c.themeId ?? ''}:${c.naturalFeature ?? ''}`).join('|');
       if (sig === this.lastValidPlotsSignature) return;
       this.lastValidPlotsSignature = sig;
@@ -4470,7 +4471,9 @@ export class WorldEngine {
       const scaleVec = new THREE.Vector3(0.96, 0.96, 0.96);
       const green = new THREE.Color(0x2e9bff);
       let count = 0;
-      for (const cell of validBridgeCells(state.cubes, state.bridges ?? [], kind)) {
+      for (const cell of validBridgeCells(
+        state.cubes, state.bridges ?? [], kind,
+        new Set(state.estatePlotCubeIds ?? []))) {
         if (count >= 288) break;
         const pos = cellToWorldCenter(cell.r, cell.c);
         posVec.set(pos.x, WATER_SURFACE_Y + 0.55, pos.z);
@@ -4579,7 +4582,7 @@ export class WorldEngine {
     if (state.activeBridgeKind) {
       const verdict = bridgeAtCell(
         state.cubes, state.bridges ?? [], state.activeBridgeKind,
-        cube.row, cube.col);
+        cube.row, cube.col, new Set(state.estatePlotCubeIds ?? []));
       this.emitPlacementHover({
         cubeId: cube.id, valid: verdict.ok, messageAr: verdict.messageAr,
       });

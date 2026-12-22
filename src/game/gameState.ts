@@ -4747,8 +4747,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           pendingAudioCue: makeCue('error'),
         };
       }
+      const shareCubeIds = new Set(
+        (state.assetShares ?? []).map((r) => r.cubeId));
       const verdict = bridgeAtCell(
-        state.cubes, state.bridges ?? [], action.kind, cube.row, cube.col);
+        state.cubes, state.bridges ?? [], action.kind, cube.row, cube.col,
+        shareCubeIds);
       const def = BRIDGE_DEFS[action.kind];
       if (!verdict.ok || !verdict.bridge) {
         return {
@@ -4761,7 +4764,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
       // Re-validate the exact span (defence in depth, same law).
       const exact = validateBridge(state.cubes, state.bridges ?? [],
-        action.kind, verdict.bridge.row, verdict.bridge.col, verdict.bridge.dir);
+        action.kind, verdict.bridge.row, verdict.bridge.col, verdict.bridge.dir,
+        shareCubeIds);
       if (!exact.ok) {
         return {
           ...state,

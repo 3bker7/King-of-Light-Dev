@@ -447,6 +447,7 @@ export function validateBridge(
   row: number,
   col: number,
   dir: BridgeDir,
+  shareCubeIds?: ReadonlySet<number>,
 ): BridgeVerdict {
   const def = BRIDGE_DEFS[kind];
   const at = (r: number, c: number) =>
@@ -459,6 +460,17 @@ export function validateBridge(
       return {
         ok: false,
         messageAr: 'الكوبري لازم يكون جوه أرض المملكة — الموضع ده بره الخريطة',
+      };
+    }
+    // V3.2277: no NEW deck over an estate-record
+    // plot — the heirs' land even with seat empty.
+    // Existing decks re-validate without the set
+    // (street pathing), so standing bridges keep
+    // their walkers.
+    if (shareCubeIds && shareCubeIds.has(cube.id)) {
+      return {
+        ok: false,
+        messageAr: 'دي تركة ورثة بأنصبة — الكوبري ما يتعملش\nفوق أرضهم، اختار مكان فاضي تاني',
       };
     }
     if (bridgeBlockedByBuilding(cube)) {
@@ -497,6 +509,7 @@ export function bridgeAtCell(
   kind: BridgeKind,
   row: number,
   col: number,
+  shareCubeIds?: ReadonlySet<number>,
 ): BridgeVerdict {
   const span = BRIDGE_DEFS[kind].span;
   const alignedDirs: BridgeDir[] = [];
@@ -513,7 +526,8 @@ export function bridgeAtCell(
     for (let back = 0; back < span; back++) {
       const r = dir === 'S' ? row - back : row;
       const c = dir === 'E' ? col - back : col;
-      const verdict = validateBridge(cubes, bridges, kind, r, c, dir);
+      const verdict = validateBridge(
+        cubes, bridges, kind, r, c, dir, shareCubeIds);
       if (verdict.ok) {
         // A placement that truly connects (deck geometry) wins
         // over a merely side-touching one.
@@ -532,10 +546,12 @@ export function validBridgeCells(
   cubes: readonly Cube[],
   bridges: readonly Bridge[],
   kind: BridgeKind,
+  shareCubeIds?: ReadonlySet<number>,
 ): Array<{ r: number; c: number }> {
   const out: Array<{ r: number; c: number }> = [];
   for (const cube of cubes) {
-    if (bridgeAtCell(cubes, bridges, kind, cube.row, cube.col).ok) {
+    if (bridgeAtCell(
+      cubes, bridges, kind, cube.row, cube.col, shareCubeIds).ok) {
       out.push({ r: cube.row, c: cube.col });
     }
   }
