@@ -1347,6 +1347,7 @@ export const CURATED = [
   'tests/v32204-password-input-name-test.ts',
   'tests/v32205-auth-autocomplete-test.ts',
   'tests/v32206-auth-name-test.ts',
+  'tests/v32207-personal-goal-progress-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

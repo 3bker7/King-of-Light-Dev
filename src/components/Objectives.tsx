@@ -462,7 +462,7 @@ export function Objectives({
                 </div>
                 <div className="h-3 mt-1.5 rounded-full bg-[#C6DFBC] overflow-hidden" role="progressbar"
                   aria-valuenow={Math.min(100, Math.floor((personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100))}
-                  aria-valuemin={0} aria-valuemax={100}>
+                  aria-valuemin={0} aria-valuemax={100} aria-label="تقدم هدفك الشخصي">
                   <div className="h-full rounded-full bg-[#3E9B4F] transition-all duration-500"
                     style={{ width: `${Math.min(100, (personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100)}%` }} />
                 </div>
