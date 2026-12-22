@@ -41,7 +41,7 @@ ok('shared chipCls pseudo stays -8 for vitals',
   bar.includes('max-sm:portrait:after:-bottom-[8px]'));
 ok('badge two-line portrait + XP bar stay',
   badge.includes('max-sm:portrait:flex-col') &&
-  bar.includes('max-sm:portrait:min-w-7'));
+  bar.includes('max-sm:portrait:min-w-[22px]'));
 ok('settings/fold/stock stay, no new aria-label',
   bar.includes('data-ui="header-settings"') &&
   bar.includes('header-fold-btn') &&

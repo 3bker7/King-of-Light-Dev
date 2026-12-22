@@ -571,7 +571,7 @@ export function TopBar({
 
         {/* Level — fixed in the header (Ahmed 2026-12-14), gold badge
             with the XP progress to the next level under it.
-            V3.2352: portrait bar 24px — full content width
+            V3.2352: portrait bar 22px — full content width
             overflowed the pill curve ~4.1px each side. */}
         <button
           type="button"
@@ -587,7 +587,7 @@ export function TopBar({
                 and on every wider screen. */}
             <span className="inline-flex items-center gap-0.5"><Medal className="hidden max-sm:portrait:block w-3.5 h-3.5" aria-hidden="true" /><span className="max-sm:portrait:hidden">مملكة </span><span className="tabular-nums-latin">{kingdomLevel}</span></span><span className="max-sm:portrait:hidden"> · </span><span className="inline-flex items-center gap-0.5"><Sparkles className="hidden max-sm:portrait:block w-3.5 h-3.5" aria-hidden="true" /><span className="max-sm:portrait:hidden">خبرة </span><span className="tabular-nums-latin">{xpLevel}</span></span>
           </span>
-          <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:w-6 max-sm:portrait:min-w-6 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
+          <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:w-[22px] max-sm:portrait:min-w-[22px] overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
             <span className="block h-full bg-[#F5C04E] transition-[width] duration-300" style={{ width: `${xpPct}%` }} />
           </span>
         </button>
