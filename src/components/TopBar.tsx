@@ -460,8 +460,13 @@ export function TopBar({
   // clip) — level badge + fold button outgrew the old
   // fit model. Portrait spacing compacts below; every
   // control stays in the header, nothing hidden.
+  // V3.2389: landscape chips had no touch band — visual
+  // 26px (py-1 + icon 16 + border) inside the 44px
+  // landscape header. Mirror the stock/FPS sibling band:
+  // visual 36 + after ±4 = 44 touch, height-only so the
+  // V3.2387 landscape width fit cannot regress.
   const chipCls =
-    'game-chip relative flex items-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] after:absolute after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[8px]';
+    'game-chip relative flex items-center justify-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] max-lg:landscape:min-h-[36px] after:absolute after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[8px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
