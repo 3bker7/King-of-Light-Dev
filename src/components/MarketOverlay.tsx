@@ -676,7 +676,7 @@ export function MarketOverlay({
 
               {/* My active listings */}
               {myListings.length === 0 ? (
-                <div className="py-5 text-center text-[#6F5C43] font-bold">
+                <div role="status" aria-live="polite" className="py-5 text-center text-[#6F5C43] font-bold">
                   ليس لديك عروض نشطة حالياً.
                 </div>
               ) : (
