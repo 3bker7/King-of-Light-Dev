@@ -34,8 +34,8 @@ ok('no plain queue empty p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                    لا توجد طلبات سكن معلّقة حالياً.'));
-ok('status not alert, nine status lines total',
-  count(palace, 'role="status"') === 9 &&
+ok('status not alert, ten status lines total',
+  count(palace, 'role="status"') === 10 &&
   count(palace, 'role="alert"') === 0);
 ok('duplicated summary line stays plain, announces once',
   count(palace,

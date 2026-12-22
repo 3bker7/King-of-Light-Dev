@@ -43,8 +43,8 @@ ok('no plain police empty p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                  لا توجد قيود مسجلة'));
-ok('status not alert, nine status lines total',
-  count(palace, 'role="status"') === 9 &&
+ok('status not alert, ten status lines total',
+  count(palace, 'role="status"') === 10 &&
   count(palace, 'role="alert"') === 0);
 ok('empty line gated on zero records in police tab',
   palace.includes("{activeTab === 'police' && (") &&

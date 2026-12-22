@@ -1273,7 +1273,7 @@ export function PalaceOfficesOverlay({
                     تُصدر تأشيرات السفر بين الممالك المجاورة عند الاتصال بالعالم المشترك فقط.
                   </p>
                 ) : visaApplicants.length === 0 ? (
-                  <p className="text-xs text-[#8A7759]">
+                  <p role="status" aria-live="polite" className="text-xs text-[#8A7759]">
                     لا مؤهلين، أو لا جارة بسمعة +15 ضمن 6.
                   </p>
                 ) : (
