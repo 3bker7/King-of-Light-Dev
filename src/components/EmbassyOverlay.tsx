@@ -519,6 +519,7 @@ export function EmbassyOverlay({
                       المملكة المضيفة
                     </label>
                     <select
+                      aria-label="المملكة المضيفة"
                       value={effectiveTargetHostUid}
                       onChange={(e) => setTargetHostUid(e.target.value)}
                       className="w-full px-2 min-h-11 rounded-xl bg-white border border-[#D8C496] text-[#2B2118] font-bold"
