@@ -374,6 +374,8 @@ export interface EscapeLayerState {
   adminOpen?: boolean;
   level2Open?: boolean;
   level3Open?: boolean;
+  tutorialOptionsOpen?: boolean;
+  tutorialGuideOpen?: boolean;
   /** Visible but never closable by Escape — see above. */
   returnPillVisible?: boolean;
 }
@@ -386,7 +388,7 @@ export type EscapeLayer =
   | { kind: 'topbar-menu' | 'topbar-modal' }
   | { kind: 'building-info' | 'away-report' | 'admin' }
   | { kind: 'level2' | 'level3' }
-  | { kind: 'tutorial-options' };
+  | { kind: 'tutorial-options' | 'tutorial-guide' };
 
 /** Bottom to top; full panels appear by their render slot. */
 export const ESCAPE_LAYER_ORDER: string[] = [
@@ -404,6 +406,8 @@ export const ESCAPE_LAYER_ORDER: string[] = [
   'full-panel:hud', 'full-panel:office', 'admin',
   // V3.2295: tutorial card z-95 sits above admin z-90.
   'tutorial-options',
+  // V3.2316: kingdom guide z-96 dialog above the card.
+  'tutorial-guide',
 ];
 
 function escapeLayerIsOpen(
@@ -448,6 +452,9 @@ function escapeLayerIsOpen(
     case 'tutorial-options':
       return state.tutorialOptionsOpen
         ? { kind: 'tutorial-options' } : null;
+    case 'tutorial-guide':
+      return state.tutorialGuideOpen
+        ? { kind: 'tutorial-guide' } : null;
     default: return null;
   }
 }
@@ -495,5 +502,7 @@ export function closeEscapeLayer(
     case 'admin': return { ...state, adminOpen: false };
     case 'tutorial-options':
       return { ...state, tutorialOptionsOpen: false };
+    case 'tutorial-guide':
+      return { ...state, tutorialGuideOpen: false };
   }
 }

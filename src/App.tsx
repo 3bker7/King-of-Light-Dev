@@ -2688,6 +2688,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         level3Open: showLevel3Modal,
         tutorialOptionsOpen: tutorialOptionsOpen &&
           !tutorialGuideOpen && !absenceGate,
+        // V3.2316: guide z-96 is the topmost Escape
+        // layer, gated by the absence gate z-120 above
+        // it so Escape never closes it from beneath.
+        tutorialGuideOpen: tutorialGuideOpen && !absenceGate,
         returnPillVisible: lastPanel !== null,
       });
       if (!layer) return;
@@ -2760,6 +2764,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           break;
         case 'tutorial-options':
           setTutorialOptionsCloseSignal((n) => n + 1);
+          break;
+        case 'tutorial-guide':
+          setTutorialGuideOpen(false);
           break;
         case 'level3':
           setShowLevel3Modal(false);
