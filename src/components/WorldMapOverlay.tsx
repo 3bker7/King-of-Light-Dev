@@ -442,7 +442,7 @@ export function WorldMapOverlay({
         aria-modal="true"
         aria-label="خريطة العالم"
         onClick={(e) => e.stopPropagation()}
-        data-ui="worldmap-panel" className="game-panel w-full max-w-[700px] max-h-[88dvh] max-lg:portrait:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
+        data-ui="worldmap-panel" className="game-panel w-full max-w-[700px] max-h-[88dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div data-ui="worldmap-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0 panel-pinned-header">
@@ -477,6 +477,12 @@ export function WorldMapOverlay({
           </div>
         </div>
 
+        {/* V3.2330: everything under the pinned hero
+            scrolls together. The shrink-0 bars plus a
+            fixed canvas used to squeeze the canvas to
+            ~3px landscape and clip the selected-kingdom
+            footer actions unreachable. */}
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         {myPlayerId && (
           <div className="flex items-center gap-2 px-4 py-2 bg-[#14524A] text-white text-xs font-extrabold shrink-0">
             <span className="shrink-0">رقمك:</span>
@@ -536,7 +542,7 @@ export function WorldMapOverlay({
         {/* Canvas Viewport */}
         <div
           ref={containerRef}
-          className="relative w-full h-[340px] sm:h-[380px] bg-[#EFE0BC] border-b border-[#E3D3AC] overflow-hidden select-none"
+          className="relative w-full h-[340px] sm:h-[380px] max-lg:landscape:h-[220px] shrink-0 bg-[#EFE0BC] border-b border-[#E3D3AC] overflow-hidden select-none"
         >
           <canvas
             ref={canvasRef}
@@ -718,6 +724,7 @@ export function WorldMapOverlay({
               </span>
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>
