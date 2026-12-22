@@ -231,8 +231,36 @@ type InvestmentState = Pick<
   GameState,
   | 'citizens' | 'cubes' | 'landRequests' | 'investmentContracts'
   | 'gold' | 'treasurySilver' | 'totalMonths' | 'prices'
-  | 'lastPayroll' | 'privateAds'
+  | 'lastPayroll' | 'privateAds' | 'eternalRecord'
 >;
+
+// V3.2263: a contract founder/partner may die
+// in-session while his contract stays (monthly
+// settlement returns it as-is when the founder is
+// absent; hydrate alone prunes it); the eternal
+// record retains his real name under the same id,
+// so contract names fall back living -> eternal
+// (last well-formed entry, mirroring V3.2261
+// dailyBond) -> the existing honest fallback.
+// Land requests stay living-only: a request's
+// survival past its requester's death is unproven.
+const contractNameOf = (
+  state: InvestmentState, id: number, fallback: string
+): string => {
+  const living = state.citizens.find((c) => c.id === id)?.name;
+  if (living) return living;
+  const eternal = Array.isArray(state.eternalRecord)
+    ? state.eternalRecord : [];
+  for (let i = eternal.length - 1; i >= 0; i--) {
+    const rec = eternal[i] as
+      { citizenId?: unknown; name?: unknown } | null;
+    if (rec && rec.citizenId === id &&
+      typeof rec.name === 'string' && rec.name.trim()) {
+      return rec.name;
+    }
+  }
+  return fallback;
+};
 
 function requestView(
   state: InvestmentState,
@@ -410,7 +438,6 @@ function contractRow(
   state: InvestmentState,
   contract: InvestmentContract
 ): CitizenInvestmentContractRow {
-  const founder = state.citizens.find((c) => c.id === contract.founderId);
   const cube = state.cubes[contract.cubeId];
   const themeId = cube?.themeId ?? cube?.privateIntendedTheme ?? null;
   const partnerIds = contract.partners && contract.partners.length > 1
@@ -419,7 +446,7 @@ function contractRow(
       ? [contract.partnerCitizenId]
       : [];
   const partnerNamesAr = partnerIds.map(
-    (id) => state.citizens.find((c) => c.id === id)?.name ?? 'شريك مش موجود دلوقتي'
+    (id) => contractNameOf(state, id, 'شريك مش موجود دلوقتي')
   );
   const ageMonths = Math.max(
     0, Math.trunc(state.totalMonths) - contract.startMonth
@@ -430,7 +457,7 @@ function contractRow(
     : [];
   return {
     contractId: contract.id,
-    founderNameAr: founder?.name ?? 'مواطن',
+    founderNameAr: contractNameOf(state, contract.founderId, 'مواطن'),
     themeNameAr: themeId ? STRINGS.themes[themeId].name : 'مشروع',
     partnerNamesAr,
     ageMonths,
