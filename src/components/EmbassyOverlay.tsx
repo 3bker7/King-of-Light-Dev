@@ -509,7 +509,7 @@ export function EmbassyOverlay({
                 اقتراح سفارة جديدة
               </div>
               {otherKingdoms.length === 0 ? (
-                <p className="text-xs text-[#6F5C43]">
+                <p role="status" aria-live="polite" className="text-xs text-[#6F5C43]">
                   لا توجد ممالك أخرى مسجلة بعد في العالم المشترك.
                 </p>
               ) : (

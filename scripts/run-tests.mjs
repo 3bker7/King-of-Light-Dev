@@ -1374,6 +1374,7 @@ export const CURATED = [
   'tests/v32231-wage-success-stale-test.ts',
   'tests/v32232-market-qty-overmax-live-test.ts',
   'tests/v32233-market-my-listings-empty-live-test.ts',
+  'tests/v32234-embassy-propose-empty-live-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
