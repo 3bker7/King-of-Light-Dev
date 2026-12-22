@@ -1133,7 +1133,7 @@ export function AdvisorOverlay({
                     {dailyMissingShown.length === 0 ? (
                       dailyReport.derived ? (
                         <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold">
-                          قسم النقص مش متشخّص في التقرير المركّب.
+                          النقص مش ظاهر في سجلات اليوم المحفوظة.
                         </div>
                       ) : (
                         <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
@@ -1158,7 +1158,7 @@ export function AdvisorOverlay({
                     {dailyGuidanceShown.length === 0 ? (
                       dailyReport.derived ? (
                         <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold">
-                          قسم التوجيه مش متشخّص في التقرير المركّب.
+                          التوجيه مش ظاهر في سجلات اليوم المحفوظة.
                         </div>
                       ) : (
                         <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">

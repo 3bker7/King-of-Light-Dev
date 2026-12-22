@@ -2400,7 +2400,7 @@ export function advisorDiagnosisRouteFixView(
     `تقرير اليوم المحفوظ: ${daysCountAr(daily.length)}.`,
     'المحفوظ آخر 7 أيام بس.',
     `لسه ما اتفتحش: ${reportsCountAr(countUnreadDailyBriefings(daily))}.`,
-    'اليوم غير المحفوظ يُركّب من سجلاته.',
+    'اليوم اللي مش محفوظ بيبان من سجلاته.',
     'ومش بيتحفظ بعدها.',
     `${countedVerbAr(routeButtons, 'سطر', 'سطران', 'أسطر')} بزر طريق: ${linesCountAr(routeButtons)}.`,
     `${countedVerbAr(lockedRoutes, 'طريقها مقفول بمستواك', 'طريقهما مقفول بمستواك', 'طريقها مقفول بمستواك')}: ${routesCountAr(lockedRoutes)}.`,

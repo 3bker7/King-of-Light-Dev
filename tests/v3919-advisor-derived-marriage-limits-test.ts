@@ -27,15 +27,15 @@ ok(derived.guidance.length === 0, 'derived: guidance empty by construction');
 // Face: advisor view declares the 7-day stored limit.
 const advisorSrc = readFileSync(new URL('../src/game/advisor.ts', import.meta.url), 'utf8');
 ok(advisorSrc.includes('المحفوظ آخر 7 أيام بس.'), 'face: stored last 7 days declared');
-ok(advisorSrc.includes('اليوم غير المحفوظ يُركّب من سجلاته.'),
+ok(advisorSrc.includes('اليوم اللي مش محفوظ بيبان من سجلاته.'),
   'face: unstored day derived from records declared');
 
 // Face: derived empty sections declare not-diagnosed, never green-clean.
 const overlay = readFileSync(
   new URL('../src/components/AdvisorOverlay.tsx', import.meta.url), 'utf8');
-ok(overlay.includes('قسم النقص مش متشخّص في التقرير المركّب.'),
+ok(overlay.includes('النقص مش ظاهر في سجلات اليوم المحفوظة.'),
   'face: derived missing section declared not diagnosed');
-ok(overlay.includes('قسم التوجيه مش متشخّص في التقرير المركّب.'),
+ok(overlay.includes('التوجيه مش ظاهر في سجلات اليوم المحفوظة.'),
   'face: derived guidance section declared not diagnosed');
 ok(overlay.includes('dailyReport.derived'),
   'overlay branches on derived report for empty sections');
