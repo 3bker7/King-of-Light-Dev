@@ -32,8 +32,8 @@ ok('no plain CV empty p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                    لا توجد سير ذاتية بانتظار التوظيف حالياً.'));
-ok('status not alert, eight status lines total',
-  count(palace, 'role="status"') === 8 &&
+ok('status not alert, nine status lines total',
+  count(palace, 'role="status"') === 9 &&
   count(palace, 'role="alert"') === 0);
 ok('empty line gated on zero CVs in labor tab',
   palace.includes("{activeTab === 'labor' && (") &&
