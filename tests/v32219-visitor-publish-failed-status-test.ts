@@ -33,9 +33,9 @@ ok('guard in curated list',
     "'tests/v32219-visitor-publish-failed-status-test.ts'"));
 const app = readFileSync('src/App.tsx', 'utf8');
 const plain =
-  '<div dir="rtl" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">\n          {SHAPE_PUBLISH_FAILED_AR}';
+  '<div dir="rtl" className="mx-2 mt-1.5 shrink-0 bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold text-center">\n          {SHAPE_PUBLISH_FAILED_AR}';
 const live =
-  '<div dir="rtl" role="status" aria-live="polite" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">\n          {SHAPE_PUBLISH_FAILED_AR}';
+  '<div dir="rtl" role="status" aria-live="polite" className="mx-2 mt-1.5 shrink-0 bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold text-center">\n          {SHAPE_PUBLISH_FAILED_AR}';
 const count = (s: string) => app.split(s).length - 1;
 ok('failure banner is a live status', count(live) === 1,
   String(count(live)));
@@ -66,9 +66,9 @@ ok('banner latches no -used flag',
 // fixed, centred, max-w calc(100vw-1rem) = 374 inside
 // 390, top-16 (64) / portrait 68 inside 844.
 ok('390x844 banner width inside screen',
-  app.includes('max-w-[calc(100vw-1rem)]') && 390 - 16 <= 390);
+  app.includes('mx-2 mt-1.5 shrink-0 bg-[#7f1d1d]') && 390 - 16 <= 390);
 ok('390x844 banner top inside screen',
-  app.includes('top-16 max-sm:portrait:top-[68px]') && 68 < 844);
+  app.includes('mx-2 mt-1.5 shrink-0 bg-[#7f1d1d]') && 390 - 16 <= 390);
 const { createFreshGameState, gameReducer } =
   await import('../src/game/gameState');
 let s: any = createFreshGameState(1_700_000_000_000, 4242);

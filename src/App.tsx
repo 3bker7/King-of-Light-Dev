@@ -4980,10 +4980,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         );
       })()}
 
+      {/* V3.2312: error + pinned banners are in-flow strips
+          after the advice pill, not fixed overlays: fixed
+          top 68/114 sat on the pill buttons with the pill
+          showing and on the chips row without it. In flow
+          they push the canvas and the measured --scene-top
+          anchor moves chips/menu/goals together. */}
       {/* V5 Prompt 2 Element 5: Slim non-blocking Prayer Banner (auto-dismisses after 6s) */}
       <PrayerBanner banner={state.prayerBanner} />
       {visitorPublishFailed && (
-        <div dir="rtl" role="status" aria-live="polite" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
+        <div dir="rtl" role="status" aria-live="polite" className="mx-2 mt-1.5 shrink-0 bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold text-center">
           {SHAPE_PUBLISH_FAILED_AR}
         </div>
       )}
@@ -4992,7 +4998,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           in-UI reason when a market path refuses the developer account
           (both modes) or a suspended kingdom. */}
       {(devMarketBlocked || ownSuspended) && !marketOverlayOpen && !embassyOverlayOpen && worldPanelError && (
-        <div dir="rtl" role="alert" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
+        <div dir="rtl" role="alert" className="mx-2 mt-1.5 shrink-0 bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold text-center">
           {worldPanelError}
           <button
             type="button"
@@ -5012,7 +5018,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         </div>
       )}
       {pinnedBroadcast && (
-        <div dir="rtl" role="status" aria-live="polite" className="fixed top-[110px] max-sm:portrait:top-[114px] left-1/2 -translate-x-1/2 z-[70] bg-[#14524A] text-white px-[14px] py-2 rounded-[10px] max-w-[90vw]">
+        <div dir="rtl" role="status" aria-live="polite" className="mx-2 mt-1.5 shrink-0 bg-[#14524A] text-white px-[14px] py-2 rounded-[10px] text-center">
           📌 {pinnedBroadcast.title} — {pinnedBroadcast.body}
         </div>
       )}
