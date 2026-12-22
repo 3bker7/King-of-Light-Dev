@@ -6483,9 +6483,20 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // objectives/level -used latches live in App
         // callbacks, so the gate alone is safe; presented
         // stays armed, practice celebrates on close.
+        // V3.2372: provinces panel in-flow under chips
+        // top134 w332 x12..344 bottom768 portrait — band
+        // above safeTop 38 < card 184, right strip 46,
+        // below 12; no zero-overlap spot, card sat on
+        // province rows stealing fly-to taps. Landscape
+        // left-anchored bottom314, right strip contested
+        // by side menu/camera/advice obstacles. The
+        // provinces-opened/used latches live in App and
+        // the JIT trigger arms on open, so the gate alone
+        // is safe; presented stays armed, practice
+        // celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen && !provincesOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
