@@ -1711,7 +1711,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (result.awayReport) setAwayReport(result.awayReport);
   };
   const trustedClockInFlightRef = useRef<Promise<TrustedTimeSample | null> | null>(null);
-  const refreshTrustedClock = async (settleGate: boolean) => {
+  const refreshTrustedClock = async (settleGate: boolean, urgent = false) => {
     // V3.2371: one in-flight sample at a time (boot/interval/
     // visibility/manual must not stack retry loops), and bounded
     // retries only when the absence gate will actually pend on a
@@ -1725,7 +1725,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       Math.abs(Date.now() - gate.saved.lastSavedAt) >= 60_000;
     const run = (async () => {
       const sample = await fetchTrustedTimeSample({
-        attempts: gatePending ? 3 : 1,
+        attempts: gatePending || urgent ? 3 : 1,
       });
       if (sample) noteTrustedTimeSample(sample);
       if (settleGate && absenceGateRef.current) settleAbsenceGate(sample);
@@ -1868,6 +1868,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     let unsubBourse: (() => void) | null = null;
 
     const bootstrapOnlineSession = async () => {
+      // V3.2374: cloud settle reads the held sample directly and
+      // this bootstrap never reruns when a late sample lands, so
+      // await an urgent sample first when none is held yet
+      // (ChatGPT GO race; same root as the absence gate).
+      if (!currentTrustedTimeSample()) {
+        await refreshTrustedClock(false, true);
+        if (!active) return;
+      }
       setCloudSyncStatus('pending');
       setEntryCloudGate({ uid: worldUser.uid, status: 'pending' });
       let workingState = latestStateRef.current;

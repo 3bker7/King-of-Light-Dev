@@ -220,6 +220,12 @@ export function resolveAbsenceWindow(args: {
  * retry then succeeded at once (Instinct live V3.2368/V3.2369).
  * Any final failure is a disconnect for absence purposes — never a
  * reason to fall back to the device clock.
+ * V3.2374: Instinct live V3.2371 — gate returned while network
+ * worked, manual retries (14s/16s) never resolved. Each attempt
+ * now cache-busts its URL (no intermediary replay), attempt 2
+ * falls back to GET (HEAD answered without Date in the wild),
+ * and a slow failure still retries inside the same bound —
+ * the slow link is exactly the case that needs the fallback.
  */
 export const TRUSTED_TIME_ATTEMPTS = 3;
 
@@ -264,12 +270,14 @@ export async function fetchTrustedTimeSample(args?: {
     const startedDevice = deviceNow();
     const startedPerformance = performanceNow();
     try {
-      const response = await fetchFn(url, {
-        method: 'HEAD',
+      const bust = `${url.includes('?') ? '&' : '?'}noor-time=${startedDevice}-${attempt}`;
+      const response = await fetchFn(`${url}${bust}`, {
+        method: attempt === 2 ? 'GET' : 'HEAD',
         cache: 'no-store',
         credentials: 'same-origin',
         signal: controller?.signal,
       });
+      if (attempt === 2) { try { void response.body?.cancel(); } catch { /* headers already read */ } }
       const endedDevice = deviceNow();
       const endedPerformance = performanceNow();
       const dateHeader = response.headers.get('date');
@@ -291,11 +299,10 @@ export async function fetchTrustedTimeSample(args?: {
     } finally {
       if (timer !== null) clearTimeout(timer);
     }
-    // No retry after a slow failure (retrying will not fix a slow
-    // link) or a known disconnect; fast transient failures back
-    // off 600ms then 1200ms. Worst added delay ~1.8s.
-    const attemptMs = performanceNow() - startedPerformance;
-    if (attempt >= maxAttempts || attemptMs >= 3_500 || !isOnline()) break;
+    // V3.2374: no retry only on a known disconnect. A slow
+    // failure retries inside the bound (backoff 600/1200ms);
+    // worst case stays 3 attempts x timeout + 1.8s.
+    if (attempt >= maxAttempts || !isOnline()) break;
     await sleep(attempt === 1 ? 600 : 1_200);
   }
   return null;
