@@ -455,12 +455,12 @@ export function TopBar({
 
   return (
     <>
-    <header data-ui="top-header" style={{ transform: headerOffsetY ? `translateY(${headerOffsetY}px)` : undefined }} className={`relative z-40 ${headerFolded ? 'h-11 [&>*:not(.header-fold-btn)]:hidden' : ''} min-w-0 max-w-full overflow-x-clip h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] max-sm:portrait:px-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-0.5 shrink-0 shadow-sm"`}>
+    <header data-ui="top-header" style={{ transform: headerOffsetY ? `translateY(${headerOffsetY}px)` : undefined }} className={`relative z-40 ${headerFolded ? 'h-11 [&>*:not(.header-fold-btn)]:hidden' : ''} min-w-0 max-w-full overflow-x-clip h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] max-sm:portrait:px-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-px shrink-0 shadow-sm"`}>
       {/* Vitals group (RTL right): brand + the four vitals. Portrait
           phones: header row 1 (with badge + gear); actions below form
           row 2 — defect 2 native portrait composition, see header
           comment. Wide screens: one row, groups in DOM order. */}
-      <div data-ui="hud-vitals" className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-0.5 shrink-0">
+      <div data-ui="hud-vitals" className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-px shrink-0">
         {/* Compact Game Logo (the name lives on the entry screen; on
             phones the mark steps aside so every vital fits the line) */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
@@ -509,7 +509,7 @@ export function TopBar({
           type="button"
           onClick={() => onOpenHudDetail?.('satisfaction')}
           aria-label={`رضا الناس ${state.satisfaction} من 100 — اضغط للسبب وطريقه`}
-          className={`${chipCls} bg-[#0E3A34]/65`}
+          className={`${chipCls} max-sm:portrait:min-w-11 justify-center bg-[#0E3A34]/65`}
           title={`رضا الناس ${state.satisfaction} من 100`}
         >
           <SatisfactionIcon className={`w-4 h-4 max-sm:portrait:w-3.5 ${satisfactionColor}`} />

@@ -33,9 +33,8 @@ ok('stars touch width 44 portrait, centred',
   starsCls.includes('max-sm:portrait:min-w-11') &&
   starsCls.includes('justify-center'),
   starsCls.slice(0, 200));
-ok('population/satisfaction not widened unbudgeted',
-  !chip('population').includes('min-w-11') &&
-  !chip('satisfaction').includes('min-w-11'));
+ok('population not widened unbudgeted (sat V3.2302)',
+  !chip('population').includes('min-w-11'));
 ok('shared chipCls carries no min-w',
   !/const chipCls =\s*\n?\s*'[^']*min-w/.test(bar));
 ok('settings/fold stay 44 (V3.2296)',

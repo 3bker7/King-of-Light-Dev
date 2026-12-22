@@ -27,8 +27,8 @@ const bar = readFileSync('src/components/TopBar.tsx', 'utf8');
 // 12px->11px text ~7; four vital icons 16->14 = 8.
 const pieces: [string, string, number][] = [
   ['header portrait px 4', 'max-sm:portrait:px-[max(0.25rem', 8],
-  ['header portrait gap 2', 'max-sm:portrait:gap-0.5 shrink-0 shadow-sm', 10],
-  ['vitals portrait gap 2', 'max-sm:portrait:gap-0.5 shrink-0">', 8],
+  ['header portrait gap 1', 'max-sm:portrait:gap-px shrink-0 shadow-sm', 15],
+  ['vitals portrait gap 1', 'max-sm:portrait:gap-px shrink-0">', 12],
   ['chip portrait px 4', 'max-sm:portrait:px-1 max-sm:portrait:min-h-[28px]', 20],
   ['chip portrait inner gap 2', 'max-sm:portrait:gap-[2px]', 5],
   ['level portrait px 2', 'max-sm:portrait:!px-0.5', 4],
