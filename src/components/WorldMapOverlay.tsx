@@ -522,7 +522,7 @@ export function WorldMapOverlay({
             className="w-full min-h-11 px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs font-bold text-[#2B2118] focus:outline-none focus:border-[#14524A]" />
           {searchQuery.trim() && (
             <div className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
-              {searchResults.length === 0 && <p className="text-xs font-bold text-[#6F5C43]">مفيش مملكة بالاسم ده.</p>}
+              {searchResults.length === 0 && <p role="status" aria-live="polite" className="text-xs font-bold text-[#6F5C43]">مفيش مملكة بالاسم ده.</p>}
               {searchResults.map((k) => (
                 <button key={k.uid} type="button" aria-label={`اضغط مملكة: ${k.nameAr}`} className="min-h-11 text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-xs font-extrabold text-[#2B2118]"
                   onClick={() => { setSelectedUid(k.uid); setPan({ x: -(k.wx - myPos.wx) * CELL_SPACING * zoom, y: -(k.wy - myPos.wy) * CELL_SPACING * zoom }); onTutorialKingdomUse?.(k.uid); }}>
