@@ -1075,7 +1075,7 @@ export function AdvisorOverlay({
                     >
                       السابق
                     </button>
-                    <span className="px-1.5 text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
+                    <span role="status" aria-live="polite" className="px-1.5 text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
                       يوم {effectiveDailyDay}
                     </span>
                     <button
