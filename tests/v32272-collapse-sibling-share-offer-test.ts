@@ -1,26 +1,22 @@
 // V3.2272 — in-session sole-ownership collapse
-// zombied a sibling share offer (V3.2270
-// residual). acceptShareOffer spliced only the
-// accepted offer; when the trade restored sole
-// ownership and the record collapsed, any other
-// open offer on that cube (e.g. the new sole
-// owner's own earlier sell offer) stayed on the
-// panel with an enabled accept that could only
-// fail «سجل الأنصبة لم يعد موجودًا» until the
-// next sanitize boundary. Fix: collapse prunes
-// every open offer on the collapsed cube in the
-// same act — the record they were backed by no
-// longer exists. Protected homes keep the
-// record, so their offers stand. Choice
-// recorded (Ahmed choices rule): prune at
-// collapse (state truth, mirroring V3.2270
-// boundary prune) over panel-only hiding
-// (state/save stay dirty) or delete-on-failed-
-// accept (reducer discards refused splices).
-// No frozen-economy number changed.
+// zombies a sibling share offer (V3.2270 residual):
+// A holds 1/2 with his own 1/4 offer standing, then
+// buys B's 1/2 and reaches 100% — acceptShareOffer
+// collapses the record, but A's standing offer
+// survived on the dead record as a panel card with
+// an enabled accept that could only fail with
+// «سجل الأنصبة لم يعد موجودًا» until the next
+// sanitize boundary. Fix: when the record collapses
+// in-session, every remaining offer on that cube
+// dies with it, mirroring the V3.2270 boundary law.
 import { readFileSync } from 'node:fs';
-import { acceptShareOffer, type ShareTradingSlice } from '../src/game/assetShares';
 import { GAME_VERSION } from '../src/game/updateGuard';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import {
+  acceptShareOffer,
+  createShareOffer,
+} from '../src/game/assetShares';
+
 let pass = 0, fail = 0;
 const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
@@ -31,114 +27,143 @@ const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
     "'tests/v32272-collapse-sibling-share-offer-test.ts'"));
-const assetShares = readFileSync(
-  'src/game/assetShares.ts', 'utf8');
+
+const citizen = (id: number) =>
+  ({ id, birthMonth: 0, wealth: 100, wageSilver: 0 }) as any;
+const record = (cubeId: number, shares: [number, number, number][]) => ({
+  cubeId, originCitizenId: 1, managerId: 11, createdMonth: 0,
+  palaceNum: 0, palaceDen: 1,
+  shares: shares.map(([citizenId, num, den]) =>
+    ({ citizenId, num, den })),
+}) as any;
+const cube = (id: number, extra: any = {}) => ({
+  id, row: 1, col: 2, themeId: null, secondThemeId: null,
+  owner: 'player', privateOwnerId: 11, ...extra,
+}) as any;
+
+// Collapse: A's own standing offer must die with
+// the record his purchase collapses; an offer on
+// another cube is untouched.
+const trade: any = {
+  citizens: [citizen(11), citizen(12), citizen(13)],
+  cubes: [cube(90), cube(93)],
+  assetShares: [
+    record(90, [[11, 1, 2], [12, 1, 2]]),
+    record(93, [[11, 1, 2], [13, 1, 2]]),
+  ],
+  shareOffers: [],
+};
+ok('A standing offer created',
+  createShareOffer(trade, {
+    sellerId: 11, cubeId: 90, num: 1, den: 4,
+    priceSilver: 100, month: 600, nextOfferId: 1,
+  }).ok);
+ok('B whole-half offer created',
+  createShareOffer(trade, {
+    sellerId: 12, cubeId: 90, num: 1, den: 2,
+    priceSilver: 100, month: 600, nextOfferId: 2,
+  }).ok);
+ok('other-cube offer created',
+  createShareOffer(trade, {
+    sellerId: 13, cubeId: 93, num: 1, den: 4,
+    priceSilver: 100, month: 600, nextOfferId: 3,
+  }).ok);
+const collapsed = acceptShareOffer(trade,
+  { offerId: 2, buyerId: 11, month: 601 });
+ok('purchase collapses to sole owner',
+  collapsed.ok && collapsed.collapsedToCitizenId === 11 &&
+  !trade.assetShares.some((r: any) => r.cubeId === 90));
+ok('sibling offer dies with collapsed record',
+  !trade.shareOffers.some((o: any) => o.cubeId === 90),
+  JSON.stringify(trade.shareOffers.map((o: any) => o.id)));
+ok('other-cube offer untouched',
+  trade.shareOffers.some((o: any) => o.id === 3) &&
+  trade.assetShares.some((r: any) => r.cubeId === 93));
+ok('sole owner operates the asset',
+  trade.cubes[0].privateOwnerId === 11);
+ok('price moved exactly once',
+  trade.citizens[0].wealth === 99 &&
+  trade.citizens[1].wealth === 101);
+
+// No collapse: a partial purchase keeps the record
+// and the buyer's backed sibling offer standing.
+const partial: any = {
+  citizens: [citizen(11), citizen(12)],
+  cubes: [cube(90)],
+  assetShares: [record(90, [[11, 1, 2], [12, 1, 2]])],
+  shareOffers: [],
+};
+createShareOffer(partial, {
+  sellerId: 11, cubeId: 90, num: 1, den: 4,
+  priceSilver: 100, month: 600, nextOfferId: 1,
+});
+createShareOffer(partial, {
+  sellerId: 12, cubeId: 90, num: 1, den: 4,
+  priceSilver: 100, month: 600, nextOfferId: 2,
+});
+const bought = acceptShareOffer(partial,
+  { offerId: 2, buyerId: 11, month: 601 });
+ok('partial purchase keeps record and sibling offer',
+  bought.ok && !bought.collapsedToCitizenId &&
+  partial.assetShares.length === 1 &&
+  partial.shareOffers.some((o: any) => o.id === 1));
+
+// Protected home: sole ownership keeps the record
+// (the right binds it), so the sibling offer stays
+// backed and standing.
+const home: any = {
+  citizens: [citizen(11), citizen(12)],
+  cubes: [cube(92, {
+    themeId: 'house',
+    residenceRight: {
+      deceasedId: 1, widowId: 12, minorIds: [],
+      sinceMonth: 0,
+    },
+  })],
+  assetShares: [record(92, [[11, 1, 2], [12, 1, 2]])],
+  shareOffers: [],
+};
+createShareOffer(home, {
+  sellerId: 11, cubeId: 92, num: 1, den: 4,
+  priceSilver: 100, month: 600, nextOfferId: 1,
+});
+createShareOffer(home, {
+  sellerId: 12, cubeId: 92, num: 1, den: 2,
+  priceSilver: 100, month: 600, nextOfferId: 2,
+});
+const homeBought = acceptShareOffer(home,
+  { offerId: 2, buyerId: 11, month: 601 });
+ok('protected home keeps record and sibling offer',
+  homeBought.ok && !homeBought.collapsedToCitizenId &&
+  home.assetShares.length === 1 &&
+  home.shareOffers.some((o: any) => o.id === 1));
+
+// Panel face unchanged: no new aria-label (tutorial
+// glow safe), controls keep 44px, no used-latch.
+const panel = readFileSync('src/components/SharesPanel.tsx', 'utf8');
+ok('panel controls keep 44px',
+  panel.split('min-h-11').length - 1 >= 8);
+ok('no new aria-label in panel',
+  panel.split('aria-label').length - 1 === 6);
+ok('no tutorial glow or used-latch',
+  !panel.includes('-used'));
+// Geometry 390x844 from proven classes (not live
+// DOM): palace panel max-w-[520px] inside 366,
+// max-h-[82dvh] = 692 of 844.
 const palace = readFileSync(
   'src/components/PalaceOfficesOverlay.tsx', 'utf8');
-ok('collapse prunes offers on the collapsed cube',
-  assetShares.includes(
-    'state.shareOffers = state.shareOffers.filter(') &&
-  assetShares.includes('(o) => o.cubeId !== offer.cubeId'));
-ok('prune sits in the unprotected collapse branch',
-  assetShares.indexOf('if (!protectedHome) {') <
-    assetShares.indexOf(
-      'state.shareOffers = state.shareOffers.filter(') &&
-  assetShares.indexOf(
-      'state.shareOffers = state.shareOffers.filter(') <
-    assetShares.indexOf('collapsedToCitizenId = sole;'));
-
-// A and B halves; B listed his half for sale,
-// then buys A's half: sole ownership, record
-// collapses, B's own sell offer must die too.
-// A sibling offer on another cube stands.
-const mkState = (protectedHome: boolean): ShareTradingSlice => ({
-  citizens: [
-    { id: 1, birthMonth: 0, wealth: 10, wageSilver: 0 },
-    { id: 2, birthMonth: 0, wealth: 10, wageSilver: 0 },
-  ] as never,
-  cubes: [{
-    id: 70, row: 2, col: 3, themeId: 'house',
-    secondThemeId: null, privateOwnerId: null,
-    ...(protectedHome
-      ? { residenceRight: {
-          deceasedId: 9, widowId: 1, minorIds: [],
-          sinceMonth: 0,
-        } }
-      : {}),
-  }] as never,
-  assetShares: [{
-    cubeId: 70, managerId: null,
-    shares: [
-      { citizenId: 1, num: 1, den: 2 },
-      { citizenId: 2, num: 1, den: 2 },
-    ],
-  }] as never,
-  shareOffers: [
-    { id: 1, cubeId: 70, sellerId: 2, num: 1, den: 2,
-      priceSilver: 100, createdMonth: 0 },
-    { id: 2, cubeId: 70, sellerId: 1, num: 1, den: 2,
-      priceSilver: 100, createdMonth: 0 },
-    { id: 3, cubeId: 71, sellerId: 1, num: 1, den: 2,
-      priceSilver: 100, createdMonth: 0 },
-  ] as never,
-});
-const collapsed = mkState(false);
-const bought = acceptShareOffer(
-  collapsed, { offerId: 2, buyerId: 2, month: 300 });
-ok('buyout accepted and collapsed to sole owner',
-  bought.ok === true &&
-  bought.collapsedToCitizenId === 2 &&
-  collapsed.assetShares.length === 0,
-  JSON.stringify(bought));
-ok('sibling offer on collapsed cube dies',
-  !collapsed.shareOffers.some((o) => o.cubeId === 70),
-  JSON.stringify(collapsed.shareOffers));
-ok('offer on another cube stands',
-  collapsed.shareOffers.some((o) => o.id === 3),
-  JSON.stringify(collapsed.shareOffers));
-// Protected home: record stands, sibling stands.
-const kept = mkState(true);
-const keptBuy = acceptShareOffer(
-  kept, { offerId: 2, buyerId: 2, month: 300 });
-ok('protected buyout keeps record and sibling offer',
-  keptBuy.ok === true &&
-  kept.assetShares.length === 1 &&
-  kept.shareOffers.some((o) => o.id === 1),
-  JSON.stringify(kept.shareOffers));
-// No collapse, no prune: partial trade leaves
-// the sibling offer backed and standing.
-const partial = mkState(false);
-partial.assetShares[0].shares = [
-  { citizenId: 1, num: 1, den: 4 },
-  { citizenId: 2, num: 3, den: 4 },
-] as never;
-partial.shareOffers[1] = {
-  id: 2, cubeId: 70, sellerId: 1, num: 1, den: 8,
-  priceSilver: 100, createdMonth: 0,
-} as never;
-const partialBuy = acceptShareOffer(
-  partial, { offerId: 2, buyerId: 2, month: 300 });
-ok('partial trade keeps record and sibling offer',
-  partialBuy.ok === true &&
-  partial.assetShares.length === 1 &&
-  partial.shareOffers.some((o) => o.id === 1),
-  JSON.stringify(partial.shareOffers));
-
-// Geometry 390x844 from proven classes (not live
-// DOM): no panel node changes; the zombie card
-// simply never renders after collapse.
-ok('390x844 panel width inside screen',
-  palace.includes('w-full max-w-[520px] max-h-[82dvh]') &&
-  Math.min(390 - 24, 520) <= 390);
-ok('390x844 panel height inside screen',
+ok('390x844 palace panel inside screen',
+  palace.includes('max-w-[520px]') &&
+  palace.includes('max-h-[82dvh]') &&
+  Math.min(520, 390 - 24) <= 390 &&
   Math.round(844 * 0.82) <= 844);
-const { createFreshGameState, gameReducer } =
-  await import('../src/game/gameState');
-let s: any = createFreshGameState(1_700_000_000_000, 4242);
+let st: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++)
-  s = gameReducer(s, { type: 'TICK', now: 1_700_000_000_000 + i * 1000 });
-ok('60 ticks sound', !!s && typeof s.gold === 'number' &&
-  s.satisfaction >= 0 && s.satisfaction <= 100 &&
-  s.population >= 0);
+  st = gameReducer(st, {
+    type: 'TICK', now: 1_700_000_000_000 + i * 1000,
+  });
+ok('60 ticks sound', !!st && typeof st.gold === 'number' &&
+  st.satisfaction >= 0 && st.satisfaction <= 100 &&
+  st.population >= 0);
 console.log(`v32272: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

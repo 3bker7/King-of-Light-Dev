@@ -679,12 +679,17 @@ export function acceptShareOffer(
     const sole = record.shares[0].citizenId;
     if (!protectedHome) {
       state.assetShares.splice(state.assetShares.indexOf(record), 1);
-      // V3.2272: sibling offers on the collapsed
-      // cube were backed by this record — they die
-      // with it in the same act, not as zombie
-      // cards until the next sanitize boundary.
-      state.shareOffers = state.shareOffers.filter(
-        (o) => o.cubeId !== offer.cubeId);
+      // V3.2272: every remaining offer on the collapsed
+      // cube dies with its record in the same act — the
+      // sole owner's own standing offer otherwise
+      // survives as a zombie card whose accept can only
+      // fail until the next sanitize boundary (the
+      // V3.2270 boundary law, applied in-session).
+      for (let i = state.shareOffers.length - 1; i >= 0; i--) {
+        if (state.shareOffers[i].cubeId === offer.cubeId) {
+          state.shareOffers.splice(i, 1);
+        }
+      }
       if (cube && wasOperated) {
         cube.privateOwnerId = sole;
       }
