@@ -525,7 +525,7 @@ export function TopBar({
           type="button"
           onClick={() => onOpenHudDetail?.('stars')}
           aria-label={`نجوم المملكة ${starsOrFractionCountAr(stars)} — اضغط لحسابها، والسمعة لوحدها`}
-          className={`${chipCls} bg-[#0E3A34]/65`}
+          className={`${chipCls} max-sm:portrait:min-w-11 justify-center bg-[#0E3A34]/65`}
           title={`نجوم المملكة: ${starsOrFractionCountAr(stars)} — تقييم معروض بس (السمعة ${roundedRep} من 100)`}
         >
           <Star className="2xl:hidden w-4 h-4 max-sm:portrait:w-3.5 text-[#E6B64B] fill-[#E6B64B]" />
