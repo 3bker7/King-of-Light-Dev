@@ -71,13 +71,13 @@ ok('empty line carries no aria-label for glow scan',
 // Geometry 390x844 from proven classes (not live DOM):
 // panel w-[340px] capped at calc(100vw-24px)=366, so
 // 340 inside 390; phone portrait top 210 + max-h
-// calc(100dvh-222px)=622 gives 832 inside 844.
+// calc(100dvh-286px)=558 gives 768, 12 above the 64px dock (V3.2310).
 ok('390x844 panel width inside screen',
   obj.includes('w-[340px] max-w-[calc(100vw-24px)]') &&
   Math.min(340, 390 - 24) <= 390);
 ok('390x844 panel height inside screen',
   obj.includes('max-sm:portrait:top-[210px]') &&
-  obj.includes('max-sm:portrait:max-h-[calc(100dvh-222px)]') &&
+  obj.includes('max-sm:portrait:max-h-[calc(100dvh-286px)]') &&
   210 + (844 - 222) <= 844);
 const { createFreshGameState, gameReducer } =
   await import('../src/game/gameState');
