@@ -6341,9 +6341,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // panel 600x238, card 448 wide, no free band fits
         // even compact; card sat on buy/sell stealing taps.
         // market-used latches in App, celebrates on close.
+        // V3.2336: bourse same geometry — panel 576x238
+        // x134..710, sides 134 / below 76, no free band;
+        // bourse-used latches in App, celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen &&
+          !marketOverlayOpen && !bourseModalOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.1440: a guide replay the player picked shows even
         // while the main card is open — it used to be hidden by
