@@ -1528,6 +1528,7 @@ export const CURATED = [
   'tests/v32385-entryview-auth-resolved-test.ts',
   'tests/v32386-advisor-step-live-wording-test.ts',
   'tests/v32387-header-landscape-labels-test.ts',
+  'tests/v32388-entry-door-guest-wording-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -300,15 +300,18 @@ export function entryLoadingStoryStartView(
     // pending and a unit failed/timed out, loading is over — the
     // card declares the stumble instead of a percent that will
     // never move again. The percent itself stays honest below 100.
+    // V3.2388: before authResolved the open door is guest
+    // entry (enterKingdom never waits for auth) — name it, or
+    // the line contradicts «بنتأكد إن كان عندك حساب.» above.
     input.essentialReady && input.percent >= 100
-      ? 'مملكتك جاهزة — ادخل.'
+      ? input.authResolved
+        ? 'مملكتك جاهزة — ادخل.'
+        : 'مملكتك جاهزة — ادخل كضيف.'
       : input.essentialReady
-        && input.pendingUnits === 0
-        && input.failedUnits + input.timedOutUnits > 0
-        ? `تقدر تدخل دلوقتي — التحميل ${input.percent}%`
-        : input.essentialReady
+        ? input.authResolved
           ? `تقدر تدخل دلوقتي — التحميل ${input.percent}%`
-          : `بنجهّز مملكتك… ${input.percent}%`,
+          : `تقدر تدخل كضيف دلوقتي — التحميل ${input.percent}%`
+        : `بنجهّز مملكتك… ${input.percent}%`,
     ...(cloudLine ? [cloudLine] : []),
   ];
   return {

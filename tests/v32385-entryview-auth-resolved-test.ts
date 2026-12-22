@@ -47,14 +47,14 @@ const cloudFailed = entryLoadingStoryStartView({
   ...base, authResolved: true, signedIn: true, cloudGate: 'failed' as const,
 });
 
-// The contradiction itself.
-ok('unresolved view never names the player guest',
-  !unresolved.linesAr.some((l) => l.includes('كضيف')));
+// The contradiction itself. V3.2388 supersedes the door
+// line: it names guest ENTRY (the open choice, as the card's
+// «تقدر تدخل كضيف» already does), never guest identity/save.
 ok('unresolved view claims no device-only save',
   !unresolved.linesAr.some((l) => l.includes('الجهاز ده بس')));
 ok('unresolved view keeps only the ready line',
   unresolved.linesAr.length === 1 &&
-  unresolved.linesAr[0] === 'مملكتك جاهزة — ادخل.');
+  unresolved.linesAr[0] === 'مملكتك جاهزة — ادخل كضيف.');
 ok('resolved guest keeps device-only promise',
   resolvedGuest.linesAr.length === 2 &&
   resolvedGuest.linesAr[1] === 'كضيف، حفظك على الجهاز ده بس.');
