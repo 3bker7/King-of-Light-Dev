@@ -532,10 +532,12 @@ export function EmbassyOverlay({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#6F5C43] mb-1">
+                    <label id="embassy-host-fee-label" className="block text-xs font-bold text-[#6F5C43] mb-1">
                       مقابل التخصيص والاستضافة المعروض ({EMBASSY_MIN_PRICE}–{EMBASSY_MAX_PRICE} ذهب)
                     </label>
                     <input
+                      aria-label="مقابل التخصيص والاستضافة المعروض"
+                      aria-describedby="embassy-host-fee-label"
                       type="number"
                       min={EMBASSY_MIN_PRICE}
                       max={EMBASSY_MAX_PRICE}

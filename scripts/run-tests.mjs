@@ -1337,6 +1337,7 @@ export const CURATED = [
   'tests/v32194-offer-qty-name-test.ts',
   'tests/v32195-offer-price-name-test.ts',
   'tests/v32196-embassy-host-name-test.ts',
+  'tests/v32197-embassy-host-fee-name-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
