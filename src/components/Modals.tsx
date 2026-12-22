@@ -760,11 +760,16 @@ export function SettingsModal({
               <span>تغيير الأسماء</span>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#6F5C43]">
+              <label
+                id="settings-kingdom-name-label"
+                className="block text-xs font-bold text-[#6F5C43]"
+              >
                 اسم المملكة (حد {lettersCountAr(MAX_KINGDOM_NAME_LENGTH)})
               </label>
               <input
                 type="text"
+                aria-label="اسم المملكة"
+                aria-describedby="settings-kingdom-name-label"
                 maxLength={MAX_KINGDOM_NAME_LENGTH}
                 value={kingdomInput}
                 onChange={(e) => setKingdomInput(e.target.value)}
