@@ -5661,7 +5661,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             )}
             {visitingKingdom && (
               <div className="absolute bottom-24 sm:bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
-                <div aria-label="زيارة مملكة" className="pointer-events-auto flex max-h-[48vh] w-full max-w-xl flex-col items-center gap-1 overflow-y-auto px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
+                <div aria-label="زيارة مملكة" data-ui="visit-bar" className="pointer-events-auto flex max-h-[48vh] w-full max-w-xl flex-col items-center gap-1 overflow-y-auto px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
                   <span className="min-w-0 max-w-full text-center leading-5">{visitingView?.titleAr}</span>
                   {visitingBuildingLinesAr.length > 0 && (
                     <span className="max-w-full text-center text-xs font-bold leading-5 opacity-95">
@@ -6129,6 +6129,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         <div
           role="status"
           dir="rtl"
+          data-ui="advice-notice"
           className="fixed inset-x-3 bottom-24 z-[95] mx-auto flex max-w-md items-center gap-2 rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] p-3 font-extrabold text-[#2B2118] shadow-2xl"
         >
           <span className="flex-1 text-sm leading-relaxed">{adviceNoticeAr}</span>
@@ -6520,7 +6521,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // exists; presented stays armed, practice
         // celebrates on close. Side menu stays ungated:
         // door beats send the player into it.
-        active={entered && !awayReport && !showLevel2Modal &&
+        // V3.2379: advice notice (z-[95], «فهمت») tagged
+        // as obstacle AND gated — with the advice pill
+        // showing (its main trigger) safeTop rises and
+        // landscape has no zero-overlap spot, the card
+        // covered most of «فهمت». The notice is transient,
+        // no step practices through it; presented stays
+        // armed, card returns after «فهمت»/Escape. The
+        // visit bar is tagged only, never gated: its JIT
+        // lesson arms during the visit itself.
+        active={entered && !awayReport && !adviceNoticeAr && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
           !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen && !provincesOpen && topBarLayer !== 'pro' &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}

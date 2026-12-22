@@ -506,6 +506,15 @@ export function TutorialOverlay({ active, presented = false,
         // band exists in both orientations, so register
         // them as obstacles instead of gating guidance.
         '[data-ui="land-offer"],[data-ui="bulk-buy"],' +
+        // V3.2379: visit bar (z-30, «عودة لمملكتي») and
+        // advice notice (z-[95] like the card, «فهمت»)
+        // were untagged — the card rested on both buttons.
+        // Portrait has a zero-overlap band for both, so
+        // register them instead of gating: gating the
+        // visit would hide the camera beat during its
+        // own practice. Landscape visit keeps a recorded
+        // least-overlap residual (no free band exists).
+        '[data-ui="visit-bar"],[data-ui="advice-notice"],' +
         '[aria-label^="ارجع إلى"]')]
         .filter((n) => !n.closest('[data-tutorial-overlay]'));
       const obstacles = tutorialObstacleRects(obstacleEls
