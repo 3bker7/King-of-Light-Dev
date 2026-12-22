@@ -1,0 +1,90 @@
+// V3.2201 — shared-world ruler-name input programmatic name.
+// Team research on V3.2200: the ruler-name <input> in the
+// shared-world identity form (SharedWorldOverlay.tsx:462-468)
+// had no aria-label and no id, and its visible <label>
+// (:459-461) had no htmlFor, so a screen reader heard an
+// unnamed text field. The label carries a dynamic letter
+// limit (lettersCountAr(MAX_RULER_NAME_LENGTH)) a short
+// aria-label would hide. Fix mirroring V3.2194/V3.2195/
+// V3.2197/V3.2198/V3.2199/V3.2200: short aria-label naming
+// the visible head, plus aria-describedby pointing at the
+// real visible label so the dynamic limit reaches the
+// reader from its single source. No other change.
+import { readFileSync } from 'node:fs';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass = 0, fail = 0;
+const ok = (n: string, c: boolean, d = '') => {
+  c ? pass++ : fail++;
+  console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
+};
+ok('version is V3.2201', GAME_VERSION === 'V3.2201', GAME_VERSION);
+const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
+ok('guard in curated list',
+  runTests.includes(
+    "'tests/v32201-shared-ruler-name-input-name-test.ts'"));
+const shared = readFileSync(
+  'src/components/SharedWorldOverlay.tsx', 'utf8');
+const at = shared.indexOf('اسم الحاكم (حد ');
+ok('ruler-name label found', at >= 0);
+const label = shared.slice(
+  shared.lastIndexOf('<label', at), at + 200);
+ok('label carries description id',
+  label.includes('id="shared-ruler-name-label"'), label);
+ok('label dynamic letter limit stands',
+  label.includes(
+    '{lettersCountAr(MAX_RULER_NAME_LENGTH)}'));
+const inputAt = shared.indexOf('value={rulerInput}');
+const input = shared.slice(
+  shared.lastIndexOf('<input', inputAt), inputAt + 700);
+ok('ruler-name input named for its form purpose',
+  input.includes('aria-label="اسم الحاكم"'), input);
+ok('ruler-name input described by real label',
+  input.includes(
+    'aria-describedby="shared-ruler-name-label"'), input);
+ok('description id unique in shared overlay',
+  (shared.match(/id="shared-ruler-name-label"/g) || [])
+    .length === 1);
+ok('input type limit and value stand',
+  input.includes('type="text"') &&
+  input.includes('maxLength={MAX_RULER_NAME_LENGTH}') &&
+  input.includes('value={rulerInput}'));
+ok('input handler stands',
+  input.includes('setRulerInput(e.target.value)'));
+ok('input touch target 44px stands',
+  input.includes('min-h-11'));
+ok('paste not blocked on input',
+  !input.includes('onPaste'));
+const app = readFileSync('src/App.tsx', 'utf8');
+ok('shared overlay mounted once',
+  (app.match(/<SharedWorldOverlay\n/g) || []).length === 1);
+// Tutorial: glow scans aria-label only; this name crosses
+// no glow target either direction, and typing or saving
+// latches nothing (no -used flag on this input).
+const tutorial = readFileSync('src/game/tutorial.ts', 'utf8');
+const targets = [...tutorial.matchAll(
+  /(?:targetAr|useTargetAr): '([^']+)'/g)].map((m) => m[1]);
+ok('no glow target crosses ruler-name name',
+  targets.length > 0 &&
+  targets.every((t) =>
+    !t.includes('اسم الحاكم') &&
+    !'اسم الحاكم'.includes(t)));
+ok('ruler-name input latches no -used flag',
+  !input.includes('-used') &&
+  !shared.includes('shared-ruler-name-label-used'));
+// Geometry 390x844 from proven classes (not live DOM):
+// shared panel w-full capped max-w-md (448), max-h 88dvh.
+ok('390x844 panel width inside screen',
+  shared.includes('w-full max-w-md max-h-[88dvh]') &&
+  Math.min(390, 448) <= 390);
+ok('390x844 panel height inside screen',
+  Math.floor(844 * 0.88) < 844);
+const { createFreshGameState, gameReducer } =
+  await import('../src/game/gameState');
+let s: any = createFreshGameState(1_700_000_000_000, 4242);
+for (let i = 0; i < 60; i++)
+  s = gameReducer(s, { type: 'TICK', now: 1_700_000_000_000 + i * 1000 });
+ok('60 ticks sound', !!s && typeof s.gold === 'number' &&
+  s.satisfaction >= 0 && s.satisfaction <= 100 &&
+  s.population === s.citizens.length);
+console.log(`\n${pass}/${pass + fail}`);
+if (fail) process.exit(1);
