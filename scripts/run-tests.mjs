@@ -1389,6 +1389,7 @@ export const CURATED = [
   'tests/v32246-visa-applicants-offline-live-test.ts',
   'tests/v32247-visa-no-eligible-live-test.ts',
   'tests/v32248-eternal-record-empty-live-test.ts',
+  'tests/v32249-departure-record-empty-live-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

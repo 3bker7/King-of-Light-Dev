@@ -40,8 +40,8 @@ ok('no plain visa empty p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                    لم تُسجَّل حركات سفر بتأشيرات بعد'));
-ok('status not alert, eleven status lines total',
-  count(palace, 'role="status"') === 11 &&
+ok('status not alert, twelve status lines total',
+  count(palace, 'role="status"') === 12 &&
   count(palace, 'role="alert"') === 0);
 ok('empty line gated on zero history in travel tab',
   palace.includes("{activeTab === 'travel' && (") &&
