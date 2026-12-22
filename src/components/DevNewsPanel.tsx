@@ -300,7 +300,7 @@ export function DevNewsPanel({
             </p>
           )}
           {!loading && error && (
-            <p className="text-xs font-bold text-[#8A3B2E] text-center py-6">
+            <p role="alert" className="text-xs font-bold text-[#8A3B2E] text-center py-6">
               تعذّر جلب الأخبار — تحقّق من الاتصال ثم أعد فتح اللوحة.
             </p>
           )}

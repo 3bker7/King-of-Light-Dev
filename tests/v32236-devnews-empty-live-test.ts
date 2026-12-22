@@ -35,7 +35,7 @@ ok('no plain empty p remains',
     '<p className="text-xs font-bold text-[#6F5C43] text-center py-6">\n' +
     '              لا توجد أخبار'));
 ok('empty line is status not alert',
-  count(panel, 'role="alert"') === 0 &&
+  count(panel, 'role="alert"') === 1 &&
   count(panel, 'role="status"') === 1);
 ok('empty text unchanged under 12 words',
   panel.includes('لا توجد أخبار من المطوّر بعد — تابع') &&
