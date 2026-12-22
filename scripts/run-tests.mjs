@@ -1439,6 +1439,7 @@ export const CURATED = [
   'tests/v32296-header-touch-width-test.ts',
   'tests/v32297-header-stars-touch-width-test.ts',
   'tests/v32298-welcome-once-auth-test.ts',
+  'tests/v32299-tutorial-header-obstacle-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

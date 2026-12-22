@@ -944,6 +944,24 @@ const rectOverlap = (a: TutorialRect, b: TutorialRect) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
+// V3.2299: Instinct live measured the card covering 78.4%
+// of the header — the registry counted only header
+// fragments, never the whole bar. Dedupe is geometric:
+// a rect inside a larger counted rect is dropped, but a
+// fixed menu rendered outside its DOM parent (menu pill /
+// advisor / side menu live inside <header>, far below it)
+// still counts on its own.
+export function tutorialObstacleRects(
+  rects: TutorialRect[], vw: number, vh: number): TutorialRect[] {
+  const valid = rects.filter((r) => r.w > 0 && r.h > 0 &&
+    !(r.w >= vw && r.h >= vh) &&
+    r.x + r.w > 0 && r.x < vw && r.y + r.h > 0 && r.y < vh);
+  return valid.filter((r, i) => !valid.some((o, j) => j !== i &&
+    o.x <= r.x && o.y <= r.y &&
+    o.x + o.w >= r.x + r.w && o.y + o.h >= r.y + r.h &&
+    (o.w * o.h > r.w * r.h || j < i)));
+}
+
 export function tutorialCardPlacement(args: {
   vw: number; vh: number; card: { w: number; h: number };
   obstacles: TutorialRect[]; target: TutorialRect | null;

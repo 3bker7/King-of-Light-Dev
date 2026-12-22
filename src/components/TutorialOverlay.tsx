@@ -11,6 +11,7 @@ import {
   loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
+  tutorialObstacleRects,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
   tutorialMenuDoorFallback, tutorialHeaderDoorFallback,
@@ -443,8 +444,14 @@ export function TutorialOverlay({ active, onClaim, onClose,
       // the player to use. Every open .game-panel now counts;
       // a panel nested inside another counted panel is dropped
       // so one menu is never scored twice.
+      // V3.2299: the whole header bar counts too — fragments
+      // alone left the stock/fold/badge lane free and the
+      // card covered 78.4% of the header live. Dedupe is
+      // geometric (tutorialObstacleRects), so the fixed pill/
+      // advisor/side menu inside <header> still count.
       const obstacleEls = [...document.querySelectorAll(
-        '[data-ui="bottom-homes"],[data-ui="build-sheet"],' +
+        '[data-ui="top-header"],[data-ui="bottom-homes"],' +
+        '[data-ui="build-sheet"],' +
         '[data-ui="build-panel"],[data-ui$="-panel"],[role="dialog"],' +
         '.game-panel,' +
         '[data-ui="side-menu"],[data-ui="camera-controls"],' +
@@ -455,15 +462,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
         '[data-ui="need-tiles"],[data-ui="header-settings"],' +
         '[aria-label^="ارجع إلى"]')]
         .filter((n) => !n.closest('[data-tutorial-overlay]'));
-      const obstacles = obstacleEls
-        .filter((n) => !obstacleEls.some(
-          (o) => o !== n && o.contains(n)))
+      const obstacles = tutorialObstacleRects(obstacleEls
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
-          return { x: r.left, y: r.top, w: r.width, h: r.height }; })
-        .filter((r) => r.w > 0 && r.h > 0 &&
-          !(r.w >= window.innerWidth && r.h >= window.innerHeight) &&
-          r.x + r.w > 0 && r.x < window.innerWidth &&
-          r.y + r.h > 0 && r.y < window.innerHeight);
+          return { x: r.left, y: r.top, w: r.width, h: r.height }; }),
+        window.innerWidth, window.innerHeight);
       const cardEl = cardRef.current;
       const card = { w: cardEl?.offsetWidth || Math.min(448, window.innerWidth - 16),
         h: cardEl?.offsetHeight || 170 };
