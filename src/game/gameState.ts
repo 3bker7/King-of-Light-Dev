@@ -1328,7 +1328,8 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   const hydratedShareOffers = sanitizeShareOffersOnHydrate(
     saved.shareOffers,
     hydratedCubeIds,
-    hydratedCitizensById
+    hydratedCitizensById,
+    hydratedAssetShares
   );
   // Chain Step 3 (Step-5 hooks): the decision log and the culture
   // cache hydrate through their cleaners — the culture vector is

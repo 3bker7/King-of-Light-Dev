@@ -425,9 +425,49 @@ export function sanitizeAssetSharesOnHydrate(
 export function sanitizeShareOffersOnHydrate(
   raw: unknown,
   validCubeIds: Set<number>,
-  citizensById: Map<number, Citizen>
+  citizensById: Map<number, Citizen>,
+  assetShares?: readonly AssetShareRecord[]
 ): ShareOffer[] {
   if (!Array.isArray(raw)) return [];
+  // V3.2270: an offer is only as alive as its
+  // record. When the sanitized ledger is supplied
+  // (all three boundaries pass it), an offer whose
+  // record died at this same boundary — corrupt
+  // sum, unproven absent partner, all-absent
+  // collapse — dies with it instead of surviving
+  // as a zombie card whose accept can only fail.
+  // The seller must still hold the offered fraction
+  // across his open offers, the same commitment
+  // law createShareOffer enforces. Malformed
+  // records back nothing.
+  const heldByCube = new Map<number, Map<number, Frac>>();
+  if (Array.isArray(assetShares)) {
+    for (const rec of assetShares) {
+      if (!rec || typeof rec !== 'object') continue;
+      const cubeId =
+        typeof rec.cubeId === 'number' && Number.isFinite(rec.cubeId)
+          ? Math.trunc(rec.cubeId)
+          : -1;
+      if (cubeId < 0 || heldByCube.has(cubeId)) continue;
+      if (!Array.isArray(rec.shares)) continue;
+      const held = new Map<number, Frac>();
+      let valid = true;
+      for (const s of rec.shares) {
+        if (!s || typeof s !== 'object') { valid = false; break; }
+        if (
+          typeof s.citizenId !== 'number' || !Number.isFinite(s.citizenId) ||
+          typeof s.num !== 'number' || !Number.isFinite(s.num) ||
+          typeof s.den !== 'number' || !Number.isFinite(s.den)
+        ) { valid = false; break; }
+        const f = frac(Math.trunc(s.num), Math.trunc(s.den));
+        if (f.n <= 0 || fCmp(f, FRAC_ONE) > 0) { valid = false; break; }
+        const cid = Math.trunc(s.citizenId);
+        held.set(cid, fAdd(held.get(cid) ?? FRAC_ZERO, f));
+      }
+      if (valid && held.size > 0) heldByCube.set(cubeId, held);
+    }
+  }
+  const committed = new Map<string, Frac>();
   const out: ShareOffer[] = [];
   const seenIds = new Set<number>();
   for (const item of raw) {
@@ -452,6 +492,14 @@ export function sanitizeShareOffersOnHydrate(
       typeof o.den === 'number' && Number.isFinite(o.den) ? Math.trunc(o.den) : 1
     );
     if (f.n <= 0 || fCmp(f, FRAC_ONE) > 0) continue;
+    if (assetShares !== undefined) {
+      const held = heldByCube.get(cubeId)?.get(sellerId);
+      if (!held) continue;
+      const key = `${cubeId}:${sellerId}`;
+      const already = committed.get(key) ?? FRAC_ZERO;
+      if (fCmp(fAdd(already, f), held) > 0) continue;
+      committed.set(key, fAdd(already, f));
+    }
     seenIds.add(id);
     out.push({
       id,

@@ -1692,7 +1692,8 @@ export function simulateOfflineProgress(
   let nextShareOffers = sanitizeShareOffersOnHydrate(
     saved.shareOffers,
     offlineCubeIds,
-    offlineCitizensById
+    offlineCitizensById,
+    nextAssetShares
   );
   // Chain Step 3 (Step-5 hooks): decision log + culture cache ride
   // the offline months the same way (culture echoed untouched).

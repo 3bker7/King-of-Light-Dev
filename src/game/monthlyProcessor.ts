@@ -767,7 +767,8 @@ export function runMonthlyProcessor(
   let shareOffers: ShareOffer[] = sanitizeShareOffersOnHydrate(
     input.shareOffers,
     mpCubeIds,
-    mpCitizensById
+    mpCitizensById,
+    assetShares
   );
   // Chain Step 3 (Step-5 hooks): the decision log enters sanitized;
   // the culture cache enters rebuilt from its ledger. The culture
