@@ -254,6 +254,7 @@ export function SharedWorldOverlay({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="كلمة المرور (6 أحرف على الأقل)"
+                  aria-label="كلمة المرور (6 أحرف على الأقل)"
                   dir="ltr"
                   className="w-full px-3 py-2 min-h-11 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
                 />
