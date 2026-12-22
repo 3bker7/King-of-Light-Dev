@@ -367,6 +367,11 @@ export function deriveBuildingAlerts(input: {
   /** computeStaffing's staffed slots (`cubeId:slot`); when present the
    *  unstaffed verdict is the engine's own, not a second guess. */
   staffedSlots?: ReadonlySet<string>;
+  /** V3.2266: name records for a land-request applicant who
+   *  died or left while his request stands (pruned only at
+   *  the monthly pass / hydrate / approve-lapse). */
+  eternalRecord?: readonly unknown[];
+  departureRecord?: readonly unknown[];
 }): BuildingAlert[] {
   const alerts: BuildingAlert[] = [];
   const citizenById = new Map(input.citizens.map((c) => [c.id, c]));
@@ -538,6 +543,35 @@ export function deriveBuildingAlerts(input: {
     const req = requestByCube.get(cube.id);
     if (req && !cube.themeId) {
       const applicant = citizenById.get(req.citizenId);
+      // V3.2266: an absent applicant is named from the
+      // eternal/departure records (last well-formed entry
+      // each, mirroring V3.2264) with a status suffix and
+      // past-tense «طلب بناء» — never «مواطن يريد بناء»
+      // for a man no longer here.
+      const recordedName = (record: readonly unknown[] | undefined) => {
+        const entries = Array.isArray(record) ? record : [];
+        for (let i = entries.length - 1; i >= 0; i--) {
+          const rec = entries[i] as
+            { citizenId?: unknown; name?: unknown } | null;
+          if (rec && rec.citizenId === req.citizenId &&
+            typeof rec.name === 'string' && rec.name.trim()) {
+            return rec.name;
+          }
+        }
+        return null;
+      };
+      const themeNameAr =
+        STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId;
+      const deadName = applicant ? null : recordedName(input.eternalRecord);
+      const departedName = applicant || deadName
+        ? null : recordedName(input.departureRecord);
+      const applicantLineAr = applicant
+        ? `${applicant.name} يريد بناء ${themeNameAr} هنا`
+        : deadName
+          ? `${deadName} · متوفى\nطلب بناء ${themeNameAr} هنا`
+          : departedName
+            ? `${departedName} · غادر المملكة\nطلب بناء ${themeNameAr} هنا`
+            : `مواطن مش موجود دلوقتي\nطلب بناء ${themeNameAr} هنا`;
       const grantAsk = req.grantAsk ?? 0;
       const projectCost = req.projectCost ?? Math.max(0, req.totalCost - req.price);
       const reserveGold = req.reserveGold ?? 0;
@@ -549,7 +583,7 @@ export function deriveBuildingAlerts(input: {
         // V3.971: the grant beside land+project+reserve must
         // declare it covers the land+project deficit only —
         // reserve and working capital are never financed.
-        detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا\n${req.reasonAr} .\nالأرض ${req.price} ذهب + المشروع ${projectCost} ذهب + احتياطي ${reserveGold} ذهب،\nيمتلك ${req.selfContribution} ذهب${grantAsk > 0 ?` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.\nالمنحة لعجز الأرض والمشروع بس،\nالاحتياطي ومال التشغيل مش مموّلين.`,
+        detailAr: `${applicantLineAr}\n${req.reasonAr} .\nالأرض ${req.price} ذهب + المشروع ${projectCost} ذهب + احتياطي ${reserveGold} ذهب،\nيمتلك ${req.selfContribution} ذهب${grantAsk > 0 ?` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.\nالمنحة لعجز الأرض والمشروع بس،\nالاحتياطي ومال التشغيل مش مموّلين.`,
         remedyAr: 'اقبل أو ارفض من قسم «طلبات استثمار المواطنين» في\nالمستشار؛ بناء المشروع بنفسك بيجهزه لو مؤهل ومش بيقبل\nالطلب ولا بيلغيه.',
       });
       // V3.292: a private project waiting on the same plot is not hidden.

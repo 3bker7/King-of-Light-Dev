@@ -1427,12 +1427,15 @@ export function Inspector({
         totalMonths: state.totalMonths,
         warehouse: state.warehouse,
         staffedSlots: staffing.staffedSlots,
+        eternalRecord: state.eternalRecord,
+        departureRecord: state.departureRecord,
       }),
     [
       state.cubes, state.citizens, state.landRequests, state.gold,
       state.treasurySilver, state.palaceOfPeople, state.prices,
       state.population, state.totalMonths, state.warehouse,
-      staffing.staffedSlots,
+      staffing.staffedSlots, state.eternalRecord,
+      state.departureRecord,
     ]
   );
 
