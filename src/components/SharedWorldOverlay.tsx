@@ -239,6 +239,7 @@ export function SharedWorldOverlay({
               <form data-no-fullscreen="true" onSubmit={handleAuthSubmit} className="space-y-2">
                 <input
                   type="email"
+                  name="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -250,6 +251,7 @@ export function SharedWorldOverlay({
                 />
                 <input
                   type="password"
+                  name="password"
                   required
                   minLength={6}
                   value={password}
