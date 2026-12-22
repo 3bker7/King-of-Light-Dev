@@ -25,6 +25,7 @@ import type {
   AssetShareRecord,
   Citizen,
   Cube,
+  DeceasedRecord,
   LedgerEntry,
   ResidenceRight,
   ShareOffer,
@@ -252,9 +253,37 @@ export function sanitizeAssetSharesOnHydrate(
   raw: unknown,
   validCubeIds: Set<number>,
   citizensById: Map<number, Citizen>,
-  totalMonths: number
+  totalMonths: number,
+  eternalRecord?: readonly DeceasedRecord[]
 ): AssetShareRecord[] {
   if (!Array.isArray(raw)) return [];
+  // V3.2260: heal pre-stamp records — while the origin
+  // still sits in the eternal record its name is known,
+  // so stamp it before the eternal trim (last 1000) can
+  // drop it and the card falls to honest unknown for
+  // good. Only well-formed entries count (the monthly
+  // caller passes its record unsanitized); first valid
+  // entry per citizen wins, mirroring the eternal
+  // sanitizer. Display only, like the stamp itself.
+  const eternalNameById = new Map<number, string>();
+  if (Array.isArray(eternalRecord)) {
+    for (const entry of eternalRecord) {
+      if (!entry || typeof entry !== 'object') continue;
+      const cid =
+        typeof entry.citizenId === 'number' &&
+        Number.isFinite(entry.citizenId)
+          ? Math.trunc(entry.citizenId)
+          : -1;
+      if (cid < 1 || eternalNameById.has(cid)) continue;
+      if (
+        typeof entry.name !== 'string' ||
+        entry.name.trim().length === 0
+      ) continue;
+      const name = cleanCitizenName(
+        entry.name.trim()).slice(0, 64);
+      if (name) eternalNameById.set(cid, name);
+    }
+  }
   const out: AssetShareRecord[] = [];
   const seenCubes = new Set<number>();
   for (const item of raw) {
@@ -315,21 +344,27 @@ export function sanitizeAssetSharesOnHydrate(
         ? managerCitizen.id
         : null;
     seenCubes.add(cubeId);
+    const originCitizenId =
+      typeof rec.originCitizenId === 'number' && Number.isFinite(rec.originCitizenId)
+        ? Math.trunc(rec.originCitizenId)
+        : 0;
     // V3.2259: keep the stamped origin name only as a
     // clean, capped citizen name — blank or non-string
     // drops to undefined and the panel reads the honest
     // unknown; display only, it moves no share or right.
-    const originName =
+    // V3.2260: a retained eternal entry outranks the
+    // stamp — it heals pre-stamp records and corrects
+    // a forged label with the recorded truth.
+    const stampedName =
       typeof rec.originName === 'string' &&
       rec.originName.trim().length > 0
         ? cleanCitizenName(rec.originName.trim()).slice(0, 64)
         : undefined;
+    const originName =
+      eternalNameById.get(originCitizenId) ?? stampedName;
     out.push({
       cubeId,
-      originCitizenId:
-        typeof rec.originCitizenId === 'number' && Number.isFinite(rec.originCitizenId)
-          ? Math.trunc(rec.originCitizenId)
-          : 0,
+      originCitizenId,
       ...(originName ? { originName } : {}),
       managerId,
       shares: [...merged.entries()].map(([citizenId, f]) => ({
