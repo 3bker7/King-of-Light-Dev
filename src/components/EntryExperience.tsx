@@ -1132,7 +1132,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   </button>
                   </div>
                   {authError && (
-                    <div className="entry-auth-error mt-3 text-sm font-bold text-red-300">
+                    <div className="entry-auth-error mt-3 text-sm font-bold text-red-300" role="alert">
                       {authError}
                     </div>
                   )}
@@ -1203,7 +1203,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               </button>
               </div>
               {authError && (
-                <div className="entry-auth-error mt-3 text-center text-sm font-bold text-red-300">{authError}</div>
+                <div className="entry-auth-error mt-3 text-center text-sm font-bold text-red-300" role="alert">{authError}</div>
               )}
             </div>
           ) : user ? (
@@ -1243,7 +1243,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               </button>
               </div>
               {authError && (
-                <div className="entry-auth-error mt-3 text-sm font-bold text-red-300">{authError}</div>
+                <div className="entry-auth-error mt-3 text-sm font-bold text-red-300" role="alert">{authError}</div>
               )}
             </div>
           ) : (
@@ -1313,7 +1313,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   </button>
                   </div>
                   {authError && (
-                    <div className="entry-auth-error mt-3 text-center text-sm font-bold text-red-300">{authError}</div>
+                    <div className="entry-auth-error mt-3 text-center text-sm font-bold text-red-300" role="alert">{authError}</div>
                   )}
                 </>
               ) : (

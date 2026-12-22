@@ -1358,6 +1358,7 @@ export const CURATED = [
   'tests/v32215-golden-pin-error-alert-test.ts',
   'tests/v32216-new-game-error-alert-test.ts',
   'tests/v32217-confirm-yes-touch-target-test.ts',
+  'tests/v32218-entry-auth-error-alert-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
