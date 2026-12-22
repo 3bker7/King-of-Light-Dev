@@ -591,6 +591,17 @@ export function SettingsModal({
               {STRINGS.modals.settingsTitle}
             </h2>
           </div>
+          {/* V3.2363: guide entry in pinned header — was buried
+              1781px deep in settings scroll (Instinct live). */}
+          {onOpenTutorialGuide && (
+            <button
+              type="button"
+              onClick={onOpenTutorialGuide}
+              className="min-h-11 shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#14524A] text-white transition-colors"
+            >
+              دليل المملكة
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -718,15 +729,6 @@ export function SettingsModal({
           >
             {!muted ? '✓ ' : ''}{muted ? STRINGS.modals.soundUnmuteAction : STRINGS.modals.soundMuteAction}
           </button>
-          {onOpenTutorialGuide && (
-            <button
-              type="button"
-              onClick={onOpenTutorialGuide}
-              className="min-h-11 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#14524A] text-white transition-colors"
-            >
-              دليل المملكة
-            </button>
-          )}
           {onRestartTutorial && (
             <button
               type="button"

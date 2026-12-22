@@ -5172,6 +5172,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         selectionOpen: selectedCubeId !== null,
         modalOpen: Boolean(awayReport) || infoTheme !== null ||
           showLevel2Modal || showLevel3Modal ||
+          // V3.2363: guide z-[96] owns screen; pill z-[130]
+          // floated over it (settings registered on open).
+          tutorialGuideOpen ||
           landOfferVisible ||
           (absenceGate?.status === 'untrusted'),
         noticeOpen: Boolean(adviceNoticeAr),
