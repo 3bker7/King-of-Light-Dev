@@ -28,6 +28,8 @@ export function Toasts({
   // scene-top+52; it returns undismissed on close.
   // V3.2320: App also mutes while a citizen/building/
   // kingdom card or an away/level/advisor modal is open.
+  // V3.2321: and while the read-only building info
+  // card (z-50 modal) is open.
   // Landscape/desktop keep top-14.
   // V3.438 Instinct: a bridge-split success was not seen. The newest
   // action verdict always renders, even if older toasts fill the stack.

@@ -2568,10 +2568,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // Toasts, and never read) or an away/level/advisor modal
   // is open — the z-[95] stack must not sit over the panel
   // the player is reading. Returns undismissed on close.
+  // V3.2321: same mute while the read-only building
+  // info card (aria-modal z-50, centered 340x85dvh)
+  // is open — a standing verdict at scene-top+52 sat
+  // over the card body/close stealing its taps, and
+  // nothing inside the card generates a toast.
   const toastMuted =
     objectivesOpen || provincesOpen || topBarLayer !== null ||
     hasOverlayCard || Boolean(awayReport) ||
-    showLevel2Modal || showLevel3Modal || advisorOverlayOpen;
+    showLevel2Modal || showLevel3Modal || advisorOverlayOpen ||
+    infoTheme !== null;
   useEffect(() => {
     if (oldestToastId === null || toastMuted) return;
     const timeout = window.setTimeout(() => {
