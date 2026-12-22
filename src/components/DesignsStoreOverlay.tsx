@@ -235,7 +235,7 @@ export function DesignsStoreOverlay({
         aria-label="صندوق الماس — حزم المظهر"
         onClick={(e) => e.stopPropagation()}
         data-ui="store-panel"
-        className="game-panel w-full max-w-[560px] max-h-[86dvh] flex flex-col overflow-hidden"
+        className="game-panel w-full max-w-[560px] max-h-[86dvh] max-lg:portrait:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div data-ui="store-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0">

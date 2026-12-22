@@ -225,7 +225,7 @@ export function BankOverlay({
         aria-label="قصر الشعب وبنك الشعب"
         onClick={(e) => e.stopPropagation()}
         data-ui="bank-panel"
-        className="game-panel w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden"
+        className="game-panel w-full max-w-2xl max-h-[92dvh] max-lg:portrait:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
         dir="rtl"
       >
         {/* Header */}

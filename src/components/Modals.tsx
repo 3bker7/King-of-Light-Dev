@@ -92,7 +92,7 @@ export function BourseModal({
         role="dialog"
         aria-modal="true"
         aria-label={STRINGS.bourse.title}
-        className="w-full max-w-xl max-h-[86vh] game-panel p-5 flex flex-col gap-3"
+        className="w-full max-w-xl max-h-[86vh] max-lg:portrait:max-h-[calc(100dvh-152px)] game-panel p-5 flex flex-col gap-3"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3 panel-pinned-header">
@@ -581,7 +581,7 @@ export function SettingsModal({
         role="dialog"
         aria-modal="true"
         aria-label={STRINGS.modals.settingsTitle}
-        className="w-full max-w-sm max-h-[92dvh] game-panel flex flex-col overflow-hidden"
+        className="w-full max-w-sm max-h-[92dvh] max-lg:portrait:max-h-[calc(100dvh-152px)] game-panel flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div data-ui="settings-hero" className="game-hero flex items-center justify-between px-4 py-3 panel-pinned-header m-2 mb-0">
