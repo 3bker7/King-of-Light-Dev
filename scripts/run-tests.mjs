@@ -1487,6 +1487,7 @@ export const CURATED = [
   'tests/v32344-escape-visible-layer-test.ts',
   'tests/v32345-tutorial-stock-gate-test.ts',
   'tests/v32346-tutorial-shared-gate-test.ts',
+  'tests/v32347-tutorial-designs-gate-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
