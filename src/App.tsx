@@ -6437,9 +6437,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // 76, portrait 340x692 sides 25; card sat on the
         // info rows stealing taps. building-info-opened
         // latches in App on open, celebrates on close.
+        // V3.2367: palace card (Inspector sheet z-30,
+        // bottom-70 inset-x-2 max-h-62dvh) — portrait
+        // 374x523 top251, band above 155 < card 184;
+        // landscape 828x241 top79, no free band; card
+        // sat on the office chips stealing the taps the
+        // palace-offices step teaches. palace-opened /
+        // palace-used latch in App, celebrate on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
