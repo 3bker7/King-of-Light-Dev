@@ -6347,9 +6347,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // V3.2337: embassies same geometry — panel 580x238
         // x132..712, sides 132 / below 76, no free band;
         // embassy-used latches in App, celebrates on close.
+        // V3.2345: stock same geometry — panel 448x238
+        // landscape, sides 198 / below 76, no free band;
+        // inventory-used latches in App, celebrates on close.
         active={entered && !awayReport && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
