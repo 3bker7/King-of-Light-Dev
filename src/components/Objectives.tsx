@@ -240,7 +240,7 @@ export function Objectives({
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
       <div className="text-xs font-bold text-[#6F5C43] pb-1.5">الجوائز منحة، تستلمها بضغطك بس.<span className="tabular-nums-latin"> · مستلم {goalsCountAr(tabDone)} من {goalsObjectCountAr(tabCards.length)}</span></div>
       <ul className="space-y-1.5 pb-2">
-        {visibleTabCards.length === 0 && (<li className="rounded-2xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 py-3 text-center text-xs font-extrabold text-[#6F5C43]">مفيش أهداف هنا دلوقتي</li>)}
+        {visibleTabCards.length === 0 && (<li aria-live="polite" className="rounded-2xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 py-3 text-center text-xs font-extrabold text-[#6F5C43]">مفيش أهداف هنا دلوقتي</li>)}
         {visibleTabCards.map((c) => (
           <li key={c.id} className={`rounded-2xl border px-3 py-2.5 shadow-sm ${c.claimed ? 'bg-[#E9F3E4] border-[#A9D69A]' : 'bg-[#FDF8EC] border-[#E8D9B5]'}`}>
             <div className="flex items-start justify-between gap-2">
