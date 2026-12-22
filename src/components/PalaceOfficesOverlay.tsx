@@ -1193,7 +1193,7 @@ export function PalaceOfficesOverlay({
                 </span>
               </div>
               {latestPoliceRecords.length === 0 ? (
-                <p className="text-xs text-[#8A7759]">
+                <p role="status" aria-live="polite" className="text-xs text-[#8A7759]">
                   لا توجد قيود مسجلة في دفتر الشرطة بعد.
                 </p>
               ) : (

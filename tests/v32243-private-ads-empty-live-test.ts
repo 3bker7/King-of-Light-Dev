@@ -41,8 +41,8 @@ ok('no plain private-ads empty p remains',
   !palace.includes(
     '<p className="text-xs text-[#8A7759]">\n' +
     '                    لا توجد إعلانات توظيف خاصة حالياً.'));
-ok('status not alert, six status lines total',
-  count(palace, 'role="status"') === 6 &&
+ok('status not alert, seven status lines total',
+  count(palace, 'role="status"') === 7 &&
   count(palace, 'role="alert"') === 0);
 ok('empty line gated on zero ads in labor tab',
   palace.includes("{activeTab === 'labor' && (") &&
