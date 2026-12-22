@@ -41,7 +41,8 @@ ok('no bare onClose outside helper', !outside.includes('onClose()'),
 // transition to done (baseline gate), never on open when the
 // practice was already standing, and never needs a prior press.
 ok('auto-finish gated on live transition',
-  overlay.includes('if (!builtNow || baselineDone.current) return;'));
+  overlay.includes('tutorialLiveCelebrationDue(') &&
+  overlay.includes('baselineDone.current, active, builtNow'));
 
 // Face unchanged: same buttons, every line under 12 words.
 for (const label of ['فهمت', 'تخطي', 'إعادة المرحلة', 'تخطي الكل'])

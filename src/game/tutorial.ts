@@ -1077,6 +1077,32 @@ export function tutorialPressOutcome(practiceIsDone: boolean,
   return practiceIsDone ? 'celebrate' : 'premature';
 }
 
+/** V3.2339 presented baseline: a JIT lesson is armed by
+ *  opening its place, but market/bourse/embassy/advisor
+ *  gates hide the card while the player practices there.
+ *  Capture practice state when the lesson is presented
+ *  (armed), not on first visible render — otherwise work
+ *  completed behind the gate looks pre-existing on return
+ *  and the celebration/JIT close never fires. Practice
+ *  already done before arming stays baseline-true (فهمت
+ *  press claims it); disarming resets, so work done while
+ *  the lesson is closed is pre-existing on reopening. */
+export function tutorialPresentedBaseline(
+  current: boolean | null, presented: boolean,
+  practiceIsDone: boolean): boolean | null {
+  if (!presented) return null;
+  return current ?? practiceIsDone;
+}
+
+/** The one live celebration is due only when the card is
+ *  visible again and practice flipped after presentation. */
+export function tutorialLiveCelebrationDue(
+  baseline: boolean | null, active: boolean,
+  practiceIsDone: boolean, celebrating = false): boolean {
+  return active && practiceIsDone && baseline === false &&
+    !celebrating;
+}
+
 /** Live advisor reaction to what the player just did. */
 export function tutorialReactionAr(
   state: 'idle' | 'waiting' | 'premature' | 'done'): string {

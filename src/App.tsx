@@ -6351,6 +6351,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           !showLevel3Modal && !advisorOverlayOpen &&
           !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
+        // V3.2339: presented = lesson armed, gates aside.
+        // Baseline captures now, so practice completed
+        // behind a panel celebrates when the card returns.
+        presented={entered &&
+          (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.1440: a guide replay the player picked shows even
         // while the main card is open — it used to be hidden by
         // the main sequence and then cleared on close, lost.

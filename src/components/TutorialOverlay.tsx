@@ -16,6 +16,7 @@ import {
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
   tutorialMenuDoorFallback, tutorialHeaderDoorFallback,
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
+  tutorialPresentedBaseline, tutorialLiveCelebrationDue,
   tutorialBeatReactionAr, tutorialUsePressCounts,
   tutorialSearchWordCounts,
 } from '../game/tutorial';
@@ -57,13 +58,17 @@ function AdvisorFigure() {
   );
 }
 
-export function TutorialOverlay({ active, onClaim, onClose,
+export function TutorialOverlay({ active, presented = false,
+  onClaim, onClose,
   jitStepId = null, buildingThemes = [], muted = false,
   practiceFlags = [], replay = false, claimedIds = [],
   playerLevel = 1, onUse,
   onOptionsOpenChange, optionsCloseSignal = 0,
   buildSheetOpen = false }: {
   active: boolean;
+  /** V3.2339: lesson armed/presented even while a panel
+   *  gate hides the card — baseline captures at arming. */
+  presented?: boolean;
   onClaim: (stepId: string) => void;
   onClose: () => void;
   /** V3.1416: single just-in-time step (first open of its place). */
@@ -282,6 +287,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
     // the next opening unasked.
     setWaiting(false); setConfirmSkipAll(false);
     setConfirmRestart(false);
+    // V3.2339: disarm clears the presented baseline, so
+    // practice done while closed needs فهمت on reopen.
+    baselineDone.current = null;
     setShowMore(false); onClose();
   };
   useEffect(() => {
@@ -523,11 +531,17 @@ export function TutorialOverlay({ active, onClaim, onClose,
   const builtNow = hasPractice && !!step &&
     practiceDone(step, buildingThemes, practiceFlags);
   useEffect(() => {
-    if (!active || !hasPractice) return;
-    if (baselineDone.current === null) baselineDone.current = builtNow;
+    if (!hasPractice) return;
+    // V3.2339: capture at presentation/arming, even while
+    // market/bourse/embassy/advisor gates hide the card.
+    // Completion behind the gate then celebrates on return;
+    // practice done before arming remains press-claimed.
+    baselineDone.current = tutorialPresentedBaseline(
+      baselineDone.current, presented, builtNow);
     // V3.2063 dynamics: doing it live finishes the step with a
     // celebration, even before pressing فهمت — no lecture wait.
-    if (!builtNow || baselineDone.current) return;
+    if (!tutorialLiveCelebrationDue(
+      baselineDone.current, active, builtNow, celebrating)) return;
     baselineDone.current = true;
     setReaction('done'); setCelebrating(true);
     softChime(muted); onClaim(step.id);
@@ -553,7 +567,7 @@ export function TutorialOverlay({ active, onClaim, onClose,
       else setIndex(landed);
     }, TUTORIAL_CELEBRATION_MS);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, builtNow, waiting, practiceFlags]);
+  }, [presented, active, builtNow, waiting, practiceFlags, celebrating]);
 
   if (!active || !step) return null;
 
@@ -591,6 +605,10 @@ export function TutorialOverlay({ active, onClaim, onClose,
     // — advisor reaction, gold sparkles, chime — before moving
     // on, exactly like a live practice finish. Gift claimed once
     // by this press; buttons lock so nothing double-fires.
+    // V3.2339: lock baseline before claiming, so a due
+    // live-celebration effect after card return cannot
+    // claim/advance a second time behind this press.
+    baselineDone.current = true;
     setReaction('done'); setCelebrating(true);
     softChime(muted); onClaim(step.id);
     celebrateTimer.current = window.setTimeout(() => {
@@ -629,6 +647,9 @@ export function TutorialOverlay({ active, onClaim, onClose,
     setConfirmRestart(false);
     // V3.2286: restart can land on the same step id, so
     // the step-switch reset never fires — fold here.
+    // V3.2339: same-step restart also recaptures baseline;
+    // completed practice in the replay needs فهمت.
+    baselineDone.current = null;
     setShowMore(false);
     setIndex(chapterStart);
   };

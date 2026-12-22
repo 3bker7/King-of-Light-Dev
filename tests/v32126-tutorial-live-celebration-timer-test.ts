@@ -49,8 +49,8 @@ ok('celebration still one beat before advance',
   chunk.includes('}, TUTORIAL_CELEBRATION_MS);') &&
   chunk.includes('setCelebrating(false)'));
 ok('claim-once baseline guard unchanged',
-  chunk.includes(
-    'if (!builtNow || baselineDone.current) return;'));
+  chunk.includes('tutorialLiveCelebrationDue(') &&
+  chunk.includes('baselineDone.current, active, builtNow'));
 // Step-switch and unmount cleanups clear
 // the same ref: no ghost timer.
 ok('step-switch cleanup clears celebrateTimer',
