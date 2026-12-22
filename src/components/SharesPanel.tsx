@@ -80,12 +80,33 @@ export function SharesPanel({
       ),
     [state.eternalRecord]
   );
-  const nameOf = (id: number | null | undefined): string =>
-    id !== null && id !== undefined
-      ? (citizenById.get(id)?.name ??
-        deceasedById.get(id) ??
-        'مواطن غير معروف')
-      : '—';
+  // V3.2268: a shareholder/manager who emigrates
+  // inside the session stays on this ledger until
+  // the next monthly sanitize, so nameOf also
+  // reads departureRecord — last well-formed entry
+  // wins, malformed entries invent nothing — with
+  // a status suffix so a bare name never implies
+  // he is still here.
+  const departedById = useMemo(() => {
+    const byId = new Map<number, string>();
+    for (const r of state.departureRecord ?? []) {
+      if (
+        r && typeof r.citizenId === 'number' &&
+        typeof r.name === 'string' && r.name.trim()
+      ) byId.set(r.citizenId, r.name);
+    }
+    return byId;
+  }, [state.departureRecord]);
+  const nameOf = (id: number | null | undefined): string => {
+    if (id === null || id === undefined) return '—';
+    const living = citizenById.get(id)?.name;
+    if (living) return living;
+    const deceased = deceasedById.get(id);
+    if (deceased) return `${deceased} · متوفى`;
+    const departed = departedById.get(id);
+    if (departed) return `${departed} · غادر المملكة`;
+    return 'مواطن غير معروف';
+  };
   // V3.2259: the eternal record trims to the last
   // 1000 deaths; the name stamped at the record's
   // birth (originName) outlives that trim, so it is
