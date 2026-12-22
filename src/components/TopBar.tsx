@@ -552,12 +552,12 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenLevel}
-          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-0.5 bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
+          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-0.5 max-sm:portrait:!py-[2px] bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
         >
-          <span className="text-xs max-sm:portrait:text-[11px] font-black leading-none whitespace-nowrap">
-            مملكة <span className="tabular-nums-latin">{kingdomLevel}</span> · خبرة <span className="tabular-nums-latin">{xpLevel}</span>
+          <span className="text-xs max-sm:portrait:text-[11px] font-black leading-none whitespace-nowrap max-sm:portrait:flex max-sm:portrait:flex-col max-sm:portrait:items-center max-sm:portrait:gap-px">
+            <span>مملكة <span className="tabular-nums-latin">{kingdomLevel}</span></span><span className="max-sm:portrait:hidden"> · </span><span>خبرة <span className="tabular-nums-latin">{xpLevel}</span></span>
           </span>
           <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:min-w-7 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
             <span className="block h-full bg-[#F5C04E] transition-[width] duration-300" style={{ width: `${xpPct}%` }} />
@@ -1236,7 +1236,7 @@ export function TopBar({
       <button type="button" onClick={() => setHeaderFolded((v) => !v)}
         aria-expanded={!headerFolded}
         aria-label={headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}
-        className="header-fold-btn relative min-h-9 min-w-9 sm:min-h-11 sm:min-w-11 shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap after:absolute after:-inset-y-[4px] after:inset-x-0 sm:after:hidden">
+        className="header-fold-btn relative min-h-9 min-w-11 sm:min-h-11 sm:min-w-11 shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap after:absolute after:-inset-y-[4px] after:inset-x-0 sm:after:hidden">
         <span aria-hidden="true" className="sm:hidden">{headerFolded ? '▾' : '▴'}</span>
         <span className="max-sm:portrait:hidden">{headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}</span>
       </button>
@@ -1248,7 +1248,7 @@ export function TopBar({
         onClick={onOpenSettings}
         aria-label={STRINGS.settingsButton}
         title={STRINGS.settingsButton}
-        className="flex min-h-9 min-w-9 sm:min-h-11 sm:min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-y-[4px] after:inset-x-0 sm:after:hidden rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
+        className="flex min-h-9 min-w-11 sm:min-h-11 sm:min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-y-[4px] after:inset-x-0 sm:after:hidden rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
       >
         <Settings className="w-4 h-4 text-[#F2CA6B]" />
         <span className="text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">إعدادات</span>
