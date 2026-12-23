@@ -89,7 +89,7 @@ ok('palace door published', published('panel:palace'));
 // Guide law V3.2491: guide reveals/opens route only,
 // never presses the target itself.
 ok('guide never presses target',
-  !overlay.includes('el.click()') &&
+  overlay.includes("action === 'open-door'") &&
   overlay.includes('route.click()'));
 
 let sim = createFreshGameState();

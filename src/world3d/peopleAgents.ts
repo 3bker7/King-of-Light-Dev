@@ -1810,7 +1810,7 @@ export class PeopleAgentsManager {
 
     const shadow = new THREE.Mesh(this.shadowGeo, this.shadowMat);
     shadow.position.y = 0.09;
-    shadow.renderOrder = 2;
+    shadow.renderOrder = 4; // V3.2492 above roads (3)
     if (role === 'child') {
       shadow.scale.setScalar(0.68);
     }

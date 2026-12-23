@@ -600,7 +600,7 @@ export function mergeGroundDecals(
     geo.computeBoundingSphere();
     const merged = new THREE.Mesh(geo, meshes[0].material);
     merged.name = 'mergedGroundDecal';
-    merged.renderOrder = meshes[0].name === 'groundFoundation' ? -2 : -1;
+    merged.renderOrder = meshes[0].name === 'groundFoundation' ? 1 : 4; // V3.2492 shadow above roads
     merged.matrixAutoUpdate = false;
     merged.updateMatrix();
     group.add(merged);

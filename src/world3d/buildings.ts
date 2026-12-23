@@ -4695,6 +4695,7 @@ function createAnimalMesh(lib: BuildingLibrary, isCow: boolean): THREE.Group {
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.04;
+  shadow.renderOrder = 4; // V3.2492 above roads (3)
   animal.add(shadow);
 
   const body = new THREE.Mesh(
@@ -5122,7 +5123,7 @@ export function createBuildingVisual(
   // V3.2486: transparent foundation (opacity .92,
   // depthWrite false) could draw AFTER the shadow
   // and wash it out — shadow always draws last.
-  blobShadow.renderOrder = 2;
+  blobShadow.renderOrder = 4; // V3.2492 above roads (3)
   blobShadow.name = 'groundBlobShadow';
   root.add(blobShadow);
 

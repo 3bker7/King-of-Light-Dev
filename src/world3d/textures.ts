@@ -768,8 +768,11 @@ export function createBlobShadowTexture(): THREE.CanvasTexture {
   const size = 128;
   const [canvas, ctx] = createCanvas(size, size);
   const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
-  grad.addColorStop(0, 'rgba(26, 18, 10, 0.54)');
-  grad.addColorStop(0.55, 'rgba(26, 18, 10, 0.28)');
+  // V3.2492 Instinct: contact ring read as ground
+  // gradient — plateau through the visible ring.
+  grad.addColorStop(0, 'rgba(26, 18, 10, 0.58)');
+  grad.addColorStop(0.5, 'rgba(26, 18, 10, 0.42)');
+  grad.addColorStop(0.8, 'rgba(26, 18, 10, 0.18)');
   grad.addColorStop(1, 'rgba(26, 18, 10, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);

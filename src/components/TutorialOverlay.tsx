@@ -199,8 +199,29 @@ export function TutorialOverlay({ active, presented = false,
     const attempt = (tries: number) => {
       const el = findTarget();
       if (el) {
-        // Reveal only: player presses the target.
-        el.scrollIntoView({ block: 'center' });
+        // V3.2492: open-door guide press opens the
+        // door (real open state advances the beat);
+        // card/use targets only scroll into view —
+        // the player presses those himself.
+        if (action === 'open-door' &&
+          el.getAttribute('aria-expanded') !== 'true')
+          el.click();
+        else el.scrollIntoView({ block: 'center' });
+        return;
+      }
+      // V3.2492: typed target exists but off-screen
+      // (card below sheet fold) and its route is
+      // already open — scroll the card itself,
+      // never fall through to the menu pill.
+      const typedOff = [...document.querySelectorAll<HTMLElement>(
+        `[data-tutorial-target="${beatTargetKey}"]`)]
+        .find((n) => usable(n));
+      const routeKeys = tutorialGuideRouteKeys(step?.id ?? '', beat);
+      if (typedOff && routeKeys.length && routeKeys.every((k) =>
+        [...document.querySelectorAll<HTMLElement>(
+          `[data-tutorial-target="${k}"]`)]
+          .some((n) => n.getAttribute('aria-expanded') === 'true'))) {
+        typedOff.scrollIntoView({ block: 'center' });
         return;
       }
       if (tries <= 0 || !step) return;
@@ -219,6 +240,7 @@ export function TutorialOverlay({ active, presented = false,
             `[data-tutorial-target="${routeKey}"]`)]
             .find((n) => usable(n) &&
               n.getAttribute('aria-expanded') !== 'true')
+        : routeKeys.length ? undefined
         : [...document.querySelectorAll<HTMLElement>(
             '[aria-label="إظهار الشريط"],[data-ui="menu-pill"]')]
             .find((n) => usable(n) &&
@@ -583,12 +605,21 @@ export function TutorialOverlay({ active, presented = false,
           : null);
       const ringTarget = hit ?? fallback;
       const scrollKey = `${step.id}:${beat?.id ?? ''}:${beatTargetAr}`;
+      // V3.2492: off-screen typed card got no ring
+      // and no scroll — bring it into view once.
+      if (!ringTarget && typedEls.length &&
+          scrolledBeatRef.current !== scrollKey) {
+        scrolledBeatRef.current = scrollKey;
+        typedEls.find((n) => n.getBoundingClientRect().width > 0)
+          ?.scrollIntoView({ block: 'center' });
+      }
       if (ringTarget && ringTarget.clip &&
           scrolledBeatRef.current !== scrollKey) {
         scrolledBeatRef.current = scrollKey;
         ringTarget.el.scrollIntoView({ block: 'center' });
       }
-      const markPt = beat?.target.kind === 'place' ? getMarkRect?.() : null;
+      const markPt = beat?.target.kind === 'place'
+        ? getMarkRectRef.current?.() : null; // V3.2492 stale closure froze ring
       const ringRect = markPt ? {
         x: markPt.x - 36, y: markPt.y - 36, w: 72, h: 72 }
         : ringTarget ? clampGlowRing({

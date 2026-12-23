@@ -49,7 +49,7 @@ if (step) {
   ok('closed sheet: open beat current, not done',
     !open.done && tut.currentTutorialBeat(closed)?.id === 'open');
   ok('guide action reveals the door (never dead nav press)',
-    tut.tutorialGuideAction(open) === 'reveal-door');
+    tut.tutorialGuideAction(open) === 'open-door');
   const anyOpen = tut.tutorialBeats(step, [], [], 1, false, 'mines');
   ok('any open category completes open beat (freedom kept)',
     anyOpen[0].done &&
@@ -57,7 +57,7 @@ if (step) {
   const use = anyOpen[1];
   ok('use beat typed building-info, guide only scrolls',
     tut.tutorialTargetKey(use.target) === 'panel:building-info' &&
-    tut.tutorialGuideAction(use) !== 'reveal-door');
+    tut.tutorialGuideAction(use) !== 'open-door');
   const done = tut.tutorialBeats(
     step, [], ['building-info-opened'], 1, false, null);
   ok('real info press completes both beats',

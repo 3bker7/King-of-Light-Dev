@@ -1,6 +1,6 @@
 {
- "version": "V3.2491",
- "digest": "1d0748da80633de2842f06ef8f4ea6afd3a1bba4e6c20fafdc354f55011e8a69",
+ "version": "V3.2492",
+ "digest": "f14ac16165cf82b9b1e6c6b2ff3b67f3638c0c429ff09bcd7861ce32784a6f54",
  "files": [
   {
    "path": "index.html",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "794bc0e78c0839854ee8cae0f408cf3e1b7afb24235102b944e0a3fe9ae01a19"
+   "sha256": "8147afd1742d2820c15a97288204609dacc2fbdc2cf100c8ce4f3aa1daea3e76"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "182068acaeaf4010d9b2b20d1a5079db7e0a64b208a30827f232f9148dbef76c"
+   "sha256": "9608e5ced07689b42cfb153ec4d769d3519e9f1ba25533f3a798a05d5bb272e0"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9704a36ca313dd08d22b79a1338f3dc4df5ce01316506d5b180a219a159719a7"
+   "sha256": "b80d34fda1dc119f1848a6422813d271564ba4f1366d754d201bed8de9bddf71"
   },
   {
    "path": "src/game/visas.ts",
@@ -1616,7 +1616,7 @@
   },
   {
    "path": "src/world3d/buildings.ts",
-   "sha256": "c676f904c9db2fb58f4035ce1098ad7b84b77b092c4d0c9bceba5c512b04af2a"
+   "sha256": "afac195c83b387ff04956532e22d1a62e0fb6b2608454d9ab312e17b0e339168"
   },
   {
    "path": "src/world3d/cemeteryVisuals.ts",
@@ -1644,7 +1644,7 @@
   },
   {
    "path": "src/world3d/mergeStatic.ts",
-   "sha256": "f7ec0f663c72a7dd678d896ce519b1ae92caec4cf0d8688fca3ea0bea87dc5e3"
+   "sha256": "302b456424d4d5dec633f7feba118b96be4921f2dbcd3fee26d0f596361bb58f"
   },
   {
    "path": "src/world3d/neighbourPeopleWalk.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "6295d3178f329cf208838360b610cb4e84a402648a3de264f7808a3f9aee31de"
+   "sha256": "37bb0117e85daf2efe10b8d529bb4684b57bea586a0d9d5f7fbc74e4ec1eceb5"
   },
   {
    "path": "src/world3d/placementCamera.ts",
@@ -1692,7 +1692,7 @@
   },
   {
    "path": "src/world3d/textures.ts",
-   "sha256": "ef5c3e303c41a7e1b036787a4e1b144fb25d802022497383e434b54cdfdc4f42"
+   "sha256": "b125d917d22c937022e5f99d3a3415fbe6526024c9c887f411bb076fc514a711"
   },
   {
    "path": "src/world3d/transportVisuals.ts",
