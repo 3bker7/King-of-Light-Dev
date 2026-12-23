@@ -5430,6 +5430,23 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             }}
             onSearchMenu={(menuId) => {
               setSearchPanelOpen(false);
+              // V3.2468: full-layer search doors put scene
+              // panels away on phones first, like every
+              // TopBar/Inspector door — else objectives/
+              // provinces/selection resurface stale when
+              // the overlay closes. Bourse (locked press
+              // must destroy nothing) and offices (palace
+              // return capture) close in their branches;
+              // advisor/notifications/objectives/provinces/
+              // build/kingdom already guard themselves.
+              if (['bank', 'stock', 'settings', 'market',
+                'embassies', 'shared', 'designs', 'worldmap',
+                'market-listings', 'market-claims',
+                'designs-civilization', 'designs-building',
+                'gold', 'population', 'satisfaction', 'stars',
+                'people-workers', 'people-jobless',
+                'people-sick', 'people-families'].includes(menuId))
+                closeScenePanelsOnPhone();
               if (menuId === 'objectives') { if (!objectivesOpen) handleToggleObjectives(); } // V3.2466: one-big-panel guard, no stacking
               else if (menuId === 'advisor') handleOpenAdvisor();
               else if (menuId === 'bank') setBankOverlayOpen(true);
@@ -5440,7 +5457,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 // raw open the render gate would swallow.
                 const availability = adviceAvailability({ type: 'open_bourse' }, playerLevel, isDeveloperModeActive);
                 if (!availability.available) setAdviceNoticeAr(availability.lockedReasonAr);
-                else setBourseModalOpen(true);
+                else { closeScenePanelsOnPhone(); setBourseModalOpen(true); } // V3.2468: available press closes scene like TopBar; locked destroys nothing
               }
               else if (menuId === 'stock') setStockOpen(true);
               else if (menuId === 'settings') { refreshGoldenMeta(); setSettingsModalOpen(true); } // V3.2443: search door reads golden slot like TopBar, never false-none/stale
@@ -5459,7 +5476,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'stars') setHudDetail('stars');
               // V3.880: exact face names search could not find.
               else if (menuId === 'summary') handleOpenAdvisor('briefing');
-              else if (menuId === 'offices') setOpenOfficeTab('labor');
+              else if (menuId === 'offices') { if (isNarrow) officeReturnToPalaceRef.current = palacePanelOpen; closeScenePanelsOnPhone(); setOpenOfficeTab('labor'); } // V3.2468: capture palace return before closing, like Inspector door
               else if (menuId === 'build') handleToggleCategory('food'); // V3.2466: build guard closes objectives/provinces
               // V3.881: build sections by exact face name.
               else if (menuId === 'build-food') handleToggleCategory('food'); // V3.2466: build guard closes objectives/provinces
@@ -5494,7 +5511,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'provinces-camp') openProvinceSection('camp');
               else if (menuId === 'provinces-events') openProvinceSection('events');
             }}
-            onSearchOffice={(tab) => { setSearchPanelOpen(false); setOpenOfficeTab(tab); }}
+            onSearchOffice={(tab) => { setSearchPanelOpen(false); if (isNarrow) officeReturnToPalaceRef.current = palacePanelOpen; closeScenePanelsOnPhone(); setOpenOfficeTab(tab); }} // V3.2468: as offices search door above
           />
         </div>
 
