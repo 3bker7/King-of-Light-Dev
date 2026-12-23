@@ -2628,7 +2628,8 @@ export class PeopleAgentsManager {
       a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.85, dt) // V3.2480 stride matches pace;
       const groundY = this.getLandHeight(a.x, a.z);
       const bob = Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * a.gaitBlend;
-      a.group.position.set(a.x, groundY + bob, a.z);
+      a.group.position.set(a.x, groundY, a.z);
+      a.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
       a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dx, dz), dt);
       this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
       return true;
@@ -4358,6 +4359,7 @@ export class PeopleAgentsManager {
       agent.z = exitPoint.z;
       const y = this.getLandHeight(agent.x, agent.z);
       agent.group.position.set(agent.x, y, agent.z);
+      agent.bodyPivot.position.y = 0;
       agent.group.scale.setScalar(1);
       agent.group.visible = true;
     }
@@ -4524,6 +4526,7 @@ export class PeopleAgentsManager {
     agent.z = anchor.doorstep.z;
     const y = this.getLandHeight(agent.x, agent.z);
     agent.group.position.set(agent.x, y, agent.z);
+    agent.bodyPivot.position.y = 0;
     agent.group.scale.setScalar(1);
     agent.group.visible = false;
     agent.state = 'AT_HOME';
@@ -6023,6 +6026,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             existing.z = home.doorstep.z;
             const y = this.getLandHeight(existing.x, existing.z);
             existing.group.position.set(existing.x, y, existing.z);
+            existing.bodyPivot.position.y = 0;
             existing.group.visible = true;
             existing.group.scale.setScalar(1);
             existing.insideBuilding = false;
@@ -6324,6 +6328,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           a.x = p.x;
           a.z = p.z;
           a.group.position.set(a.x, this.getLandHeight(a.x, a.z), a.z);
+          a.bodyPivot.position.y = 0;
         }
       }
     } else {
@@ -7000,6 +7005,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               existing.z = wz;
               existing.faceTarget = firePos;
               existing.group.position.set(wx, wy, wz);
+              existing.bodyPivot.position.y = 0;
               existing.group.rotation.y = Math.atan2(
                 firePos.x - wx,
                 firePos.z - wz
@@ -7175,7 +7181,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     c.walkPhase += step * (7.4 / 2.0) * c.gaitStride;
     const gy = this.getLandHeight(c.x, c.z);
     const bob = Math.abs(Math.sin(c.walkPhase)) * 0.12 * c.gaitBob;
-    c.group.position.set(c.x + c.sepX, gy + bob, c.z + c.sepZ);
+    c.group.position.set(c.x + c.sepX, gy, c.z + c.sepZ);
+    c.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
     c.group.rotation.y = turnToward(c.group.rotation.y, Math.atan2(moveX, moveZ), dt);
     this.swingLimbs(c.limbs, c.role, c.walkPhase, 0.55, 0.38, c.gaitAmp);
     return false;
@@ -7908,6 +7915,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
 
     for (let i = 0; i < this.agents.length; i++) {
       const a = this.agents[i];
+      a.bodyPivot.position.y = 0; // V3.2515 walk/pose writes overwrite
 
       // Shared 200ms step-forward shrink into front door (houses, mosques, and indoor service buildings)
       if (a.state === 'ENTERING_HOME') {
@@ -8040,7 +8048,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 Math.abs(Math.sin(a.walkPhase)) *
                 gaitBobAmp(a.role) *
                 a.gaitBob;
-              a.group.position.set(a.x, groundY + bob, a.z);
+              a.group.position.set(a.x, groundY, a.z);
+              a.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
               a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dSpotX, dSpotZ), dt);
               this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
             } else {
@@ -8615,7 +8624,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               a.gaitBob *
               (1 + 0.9 * runF) *
               a.gaitBlend;
-            a.group.position.set(a.x, groundY + bob, a.z);
+            a.group.position.set(a.x, groundY, a.z);
+            a.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
             if (effStep > 0) {
               a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(moveX, moveZ), dt);
             }
@@ -8664,6 +8674,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // walk via street A* to a granted house.
     const finishedCampIds: number[] = [];
     for (const [citId, c] of this.campAgents.entries()) {
+      c.bodyPivot.position.y = 0; // V3.2515 walk writes overwrite
       if (c.mode === 'CAMPING') {
         c.walkPhase += dt * 1.8;
         c.bodyPivot.rotation.z = Math.sin(c.walkPhase) * 0.035;

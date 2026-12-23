@@ -2526,7 +2526,8 @@ export class WorldEngine {
         ? Math.abs(Math.sin(p.walkPhase)) * 0.12 * 0.6 : 0;
       const deckY = this.neighbourPlannerByUid.get(p.uid)
         ?.deckHeightAt?.(w.x, w.z) ?? 0.06;
-      p.root.position.set(w.x, deckY + bob, w.z);
+      p.root.position.set(w.x, deckY, w.z);
+      p.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
       if (w.pause <= 0) p.root.rotation.y = w.heading;
     }
   }
