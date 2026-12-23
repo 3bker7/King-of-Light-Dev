@@ -19,7 +19,7 @@ import {
   tutorialPresentedBaseline, tutorialLiveCelebrationDue,
   tutorialBeatReactionAr, tutorialUsePressCounts,
   tutorialTargetKey, tutorialGuideAction,
-  tutorialUseDoorKey,
+  tutorialGuideRouteKeys, pickTypedGlowTarget,
   tutorialSearchWordCounts,
 } from '../game/tutorial';
 
@@ -87,7 +87,7 @@ export function TutorialOverlay({ active, presented = false,
   getMarkRect?: () => { x: number; y: number } | null;
   /** V3.2486: guide press on a place beat flies the
    *  camera to the real blue mark (App owns camera). */
-  onGuidePlace?: () => void;
+  onGuidePlace?: (theme?: string) => void;
 }) {
   const [index, setIndex] = useState(() => {
     const p = loadTutorialProgress();
@@ -151,28 +151,42 @@ export function TutorialOverlay({ active, presented = false,
     // treasury gold door, never an Arabic substring.
     : step?.id === 'welcome-treasury'
       ? 'panel:welcome-treasury' : '';
-  // V3.2488 Instinct live: the guide clicked the
-  // target itself, so text advanced with no panel
-  // open and choose presses then died. Guide law
-  // (tutorialGuideAction): open a door/place, scroll
-  // a card/use control into view, fly to the mark —
-  // never choose/use/claim/place for the player.
-  // A beat advances only on his own real press.
+  // V3.2488/V3.2491 Instinct live: guide opened the
+  // panel and text advanced; fly measured (0,0).
+  // Guide law: reveal the door, open route doors
+  // before a use/card target, fly to the mark —
+  // NEVER press the target itself. Progress is the
+  // player's own press on the glowing target.
   const pressGuideTarget = () => {
     const action = tutorialGuideAction(beat);
-    if (action === 'none') return;
-    if (action === 'fly-place') { onGuidePlace?.(); return; }
+    if (action === 'none' || !beat) return;
+    if (action === 'fly-place') {
+      onGuidePlace?.(beat.target.kind === 'place'
+        ? beat.target.theme : undefined); return;
+    }
     const usable = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 &&
         !(el as HTMLButtonElement).disabled;
     };
-    // V3.2487: one finder for typed and text doors;
-    // folded route = first USABLE of show-bar, pill.
     const findTarget = (): HTMLElement | undefined => {
       const typedEls = [...document.querySelectorAll(
         `[data-tutorial-target="${beatTargetKey}"]`)] as HTMLElement[];
-      const direct = typedEls.find(usable);
+      // V3.2491: reveal the shown twin, never first
+      // clipped/covered twin in DOM order.
+      const visibleFraction = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        const sx = Math.min(r.right, window.innerWidth) -
+          Math.max(r.left, 0);
+        const sy = Math.min(r.bottom, window.innerHeight) -
+          Math.max(r.top, 0);
+        return sx > 0 && sy > 0
+          ? (sx / r.width) * (sy / r.height) : 0;
+      };
+      const direct = typedEls.filter(usable)
+        .sort((a, b) => visibleFraction(b) -
+          visibleFraction(a))
+        .find((el) => visibleFraction(el) >= 0.25);
       if (direct || typedEls.length) return direct;
       if (!beatTargetAr) return undefined;
       return [...document.querySelectorAll('[aria-label]')]
@@ -181,35 +195,44 @@ export function TutorialOverlay({ active, presented = false,
           !n.closest('[data-tutorial-overlay]')) as
         HTMLElement | undefined;
     };
+    const clickedRoutes = new Set<string>();
     const attempt = (tries: number) => {
       const el = findTarget();
       if (el) {
+        // Reveal only: player presses the target.
         el.scrollIntoView({ block: 'center' });
-        // Only a door press opens; card/use controls
-        // are the player's own press, never the guide's.
-        if (action === 'open-door') el.click();
         return;
       }
-      if (tries <= 0) return;
-      // Use beat, place closed: open its typed door
-      // (never toggle an expanded door shut), then
-      // retry to scroll the use control into view.
-      const doorKey = action === 'open-place' && step
-        ? tutorialUseDoorKey(step.id) : null;
-      const door = doorKey
+      if (tries <= 0 || !step) return;
+      // Route doors before the target, chained in
+      // one guide press (bank: palace -> bank door;
+      // choose: category sheet). Never toggle an
+      // expanded door shut, never re-click a route.
+      const routeKey = tutorialGuideRouteKeys(step.id, beat)
+        .find((k) => !clickedRoutes.has(k) &&
+          [...document.querySelectorAll<HTMLElement>(
+            `[data-tutorial-target="${k}"]`)]
+            .some((n) => usable(n) &&
+              n.getAttribute('aria-expanded') !== 'true'));
+      const route = routeKey
         ? [...document.querySelectorAll<HTMLElement>(
-            `[data-tutorial-target="${doorKey}"]`)]
+            `[data-tutorial-target="${routeKey}"]`)]
             .find((n) => usable(n) &&
               n.getAttribute('aria-expanded') !== 'true')
-        : undefined;
-      const route = door ?? [...document.querySelectorAll<HTMLElement>(
-        '[aria-label="إظهار الشريط"],[data-ui="menu-pill"]')]
-        .find(usable);
+        : [...document.querySelectorAll<HTMLElement>(
+            '[aria-label="إظهار الشريط"],[data-ui="menu-pill"]')]
+            .find((n) => usable(n) &&
+              n.getAttribute('aria-expanded') !== 'true' &&
+              !clickedRoutes.has(n.getAttribute('aria-label') ??
+                n.getAttribute('data-ui') ?? ''));
       if (!route) return;
+      clickedRoutes.add(routeKey ??
+        route.getAttribute('aria-label') ??
+        route.getAttribute('data-ui') ?? '');
       route.click();
       window.setTimeout(() => attempt(tries - 1), 380);
     };
-    attempt(2);
+    attempt(4);
   };
   // V3.2070 «مفيش ديناميكية»: completing a beat reacts live —
   // advisor line changes to name the next beat + light chime.
@@ -526,10 +549,10 @@ export function TutorialOverlay({ active, presented = false,
             headerShow,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
+      // V3.2491: typed twins obey visibility law —
+      // clipped/covered first twin no longer wins.
       const typedHit = beatTargetKey
-        ? candidates.find((c) => c.typed && !c.disabled &&
-            c.w > 0 && c.h > 0 && !c.insideTutorial) ?? null
-        : null;
+        ? pickTypedGlowTarget(candidates) : null;
       const hit = typedHit ?? (typedEls.length ? null
         : beatTargetAr
           ? pickGlowTarget(candidates, beatTargetAr) : null);

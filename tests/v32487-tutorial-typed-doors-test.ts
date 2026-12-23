@@ -21,7 +21,7 @@ const obj = read('src/components/Objectives.tsx');
 const adv = read('src/components/AdvisorOverlay.tsx');
 const overlay = read('src/components/TutorialOverlay.tsx');
 
-ok('version is V3.2490', GAME_VERSION === 'V3.2490', GAME_VERSION);
+ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32487-tutorial-typed-doors-test.ts'));
 
@@ -66,8 +66,8 @@ ok('no text fallback when typed exists',
 ok('route queryAll find usable, show-bar first',
   overlay.indexOf('[aria-label="إظهار الشريط"],[data-ui="menu-pill"]') > 0 &&
   overlay.includes('.find(usable)'));
-ok('guide attempt retries folded route twice',
-  overlay.includes('attempt(2)') &&
+ok('guide attempt retries route chain',
+  overlay.includes('attempt(4)') &&
   overlay.includes('attempt(tries - 1)'));
 ok('one finder typed-or-text',
   overlay.includes('const findTarget') &&

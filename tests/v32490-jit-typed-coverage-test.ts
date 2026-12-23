@@ -1,4 +1,4 @@
-// V3.2490 — typed coverage: every *-used tutorial step
+// V3.2491 — typed coverage: every *-used tutorial step
 // (JIT doors + use beats) and the welcome treasury door
 // publish data-tutorial-target, so ring/guide never fall
 // back to Arabic aria-label substring matching (owner
@@ -29,7 +29,7 @@ const published = (key: string) =>
   src.includes(`data-tutorial-target="${key}"`) ||
   src.includes(`data-tutorial-target={\`${key}\`}`);
 
-ok('version is V3.2490', GAME_VERSION === 'V3.2490', GAME_VERSION);
+ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
 ok('guard in curated list',
   read('scripts/run-tests.mjs')
     .includes('v32490-jit-typed-coverage-test.ts'));
@@ -80,17 +80,17 @@ const doorOf = (id: string) => {
 };
 ok('visit door is world-map door',
   doorOf('visit-kingdoms') === 'panel:world-map');
-ok('bank door is palace door',
-  doorOf('bank-wages') === 'panel:palace');
+ok('bank door is bank door',
+  doorOf('bank-wages') === 'panel:bank-wages');
 ok('offices door is palace door',
   doorOf('palace-offices') === 'panel:palace');
 ok('palace door published', published('panel:palace'));
 
-// Guide law unchanged: open presses door only, use never
-// pressed by guide (overlay source pins).
-ok('guide presses only open-door',
-  overlay.includes("action === 'open-door'") &&
-  overlay.includes('el.click()'));
+// Guide law V3.2491: guide reveals/opens route only,
+// never presses the target itself.
+ok('guide never presses target',
+  !overlay.includes('el.click()') &&
+  overlay.includes('route.click()'));
 
 let sim = createFreshGameState();
 for (let i = 0; i < 60; i++)

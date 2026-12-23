@@ -2029,7 +2029,7 @@ export function Inspector({
                   <button
                     type="button"
                     onClick={onOpenBank}
-                    aria-label="قصر الشعب وبنك الشعب"
+                    aria-label="قصر الشعب وبنك الشعب" data-tutorial-target="panel:bank-wages"
                     className="col-span-2 min-h-11 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#FAF2DC] hover:bg-[#F2E5C4] border border-[#C9962E] text-xs font-extrabold text-[#2B2118] transition-colors"
                   >
                     <span className="flex items-center gap-1.5 min-w-0 truncate">
@@ -3033,6 +3033,8 @@ export function Inspector({
                         key={route.id}
                         type="button"
                         disabled={Boolean(route.lockedReasonAr)}
+                        aria-expanded={route.id === 'request' ? alertRequestOpenFor === alertKey : undefined}
+                        aria-controls={route.id === 'request' ? `alert-request-${alert.cubeId}-${alert.slot}-${alert.kind}` : undefined}
                         onClick={() => runRoute(route)}
                         className="min-h-[52px] rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F7EBD0] px-2 py-1.5 text-right active:scale-95 transition-transform disabled:opacity-50 disabled:active:scale-100"
                       >
@@ -3041,7 +3043,7 @@ export function Inspector({
                       </button>
                     ))}
                     {alertRequestOpenFor === alertKey && requestRoute?.resource && (
-                      <div className="col-span-2 grid grid-cols-2 gap-1.5">
+                      <div id={`alert-request-${alert.cubeId}-${alert.slot}-${alert.kind}`} className="col-span-2 grid grid-cols-2 gap-1.5">
                         <button type="button"
                           disabled={getStorageHeadroom(state.cubes, state.warehouse, requestRoute.resource!) < (requestRoute.quantity ?? 1)}
                           onClick={() => onPublishMaterialRequest?.('market', requestRoute.resource!, requestRoute.quantity ?? 1)}

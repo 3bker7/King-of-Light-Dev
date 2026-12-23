@@ -26,7 +26,7 @@ const people = read('src/world3d/peopleAgents.ts');
 const overlay = read('src/components/TutorialOverlay.tsx');
 const dock = read('src/components/BuildDock.tsx');
 
-ok('version is V3.2490', GAME_VERSION === 'V3.2490', GAME_VERSION);
+ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32488-advisor-card-door-test.ts'));
 
@@ -147,8 +147,8 @@ const useDoorKey = (tut as Record<string, unknown>)
 ok('tutorialGuideAction exported', typeof guideAction === 'function');
 const beatOf = (id: string, flags: string[], live?: string | null) =>
   tut.currentTutorialBeat(beatsAt(id, flags, live));
-ok('guide on open beat opens the door',
-  guideAction?.(beatOf('build-menu', [], null)) === 'open-door');
+ok('guide on open beat reveals the door',
+  guideAction?.(beatOf('build-menu', [], null)) === 'reveal-door');
 ok('guide on choose beat scrolls only, never chooses',
   guideAction?.(beatOf('build-menu', ['build-opened:food'], 'food'))
     === 'scroll-only');
@@ -168,11 +168,11 @@ ok('use-door keys for typed places',
   useDoorKey?.('level-growth') === 'panel:level-badge' &&
   useDoorKey?.('no-such-step') === null);
 // Player path, both sizes share the same beat law:
-// guide opens -> choose waits for the player's card
+// guide reveals -> player opens -> choose waits for the player's card
 // press -> place waits for real placement.
 let path = beatOf('build-menu', [], null);
-ok('path1 guide opens, beat still open until sheet live',
-  path?.id === 'open' && guideAction?.(path) === 'open-door');
+ok('path1 guide reveals, beat still open until player press',
+  path?.id === 'open' && guideAction?.(path) === 'reveal-door');
 path = beatOf('build-menu', ['build-opened:food'], 'food');
 ok('path2 sheet live: choose, guide cannot choose',
   path?.id === 'choose' && guideAction?.(path) === 'scroll-only');
@@ -183,9 +183,9 @@ ok('path3 player chose: place, guide flies only',
 const pressSrc = overlay.slice(
   overlay.indexOf('const pressGuideTarget'),
   overlay.indexOf('const beatDoneCount'));
-ok('press clicks only door/open-place route',
-  pressSrc.includes("action === 'open-door'") &&
-  pressSrc.includes('tutorialUseDoorKey') &&
+ok('press clicks only route doors, never target',
+  !pressSrc.includes('el.click()') &&
+  pressSrc.includes('tutorialGuideRouteKeys') &&
   pressSrc.includes("aria-expanded"));
 ok('ring never blocks the real press under it',
   overlay.includes('data-tutorial-guide-ring') &&
@@ -202,7 +202,7 @@ for (const [w, h] of [[390, 844], [844, 390]] as const) {
     bar === 360 && label >= 100, `label=${label}`);
 }
 ok('place fly recomputes mark, never flies to 0,0',
-  app.includes('handleSelectBuildTheme(activeBuildTheme, false)') &&
+  app.includes('pickTutorialFlyMark') &&
   read('src/world3d/WorldEngine.ts')
     .includes('x === 0 && z === 0'));
 // Readable character / advisor / contact shadow.

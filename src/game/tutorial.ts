@@ -702,6 +702,8 @@ export interface GlowCandidate {
    *  is the «إظهار الشريط» button that unfolds it. */
   inHeader?: boolean;
   headerShow?: boolean;
+  /** V3.2491: exact typed publisher of the beat. */
+  typed?: boolean;
 }
 /** Effective visible bounds: viewport ∩ scroll clip. */
 export function glowBounds(c: GlowCandidate) {
@@ -714,8 +716,8 @@ export function glowBounds(c: GlowCandidate) {
       c.clip ? c.clip.y + c.clip.h : Infinity),
   };
 }
-export function pickGlowTarget<T extends GlowCandidate>(
-  candidates: T[], targetAr: string): T | null {
+function pickGlowBy<T extends GlowCandidate>(
+  candidates: T[], match: (c: T) => boolean): T | null {
   const shown = (pos: number | undefined, size: number,
     lo: number, hi: number) => pos === undefined ? size
     : Math.min(pos + size, hi) - Math.max(pos, lo);
@@ -726,7 +728,7 @@ export function pickGlowTarget<T extends GlowCandidate>(
   let bestWeakest = -1;
   let bestArea = Infinity;
   for (const c of candidates) {
-    if (!c.label.includes(targetAr) || c.w <= 0 || c.h <= 0 ||
+    if (!match(c) || c.w <= 0 || c.h <= 0 ||
       c.insideTutorial || c.disabled) continue;
     // V3.2478 (Instinct live 13:56): the 386px dock
     // nav strip won the ring — glow on everything.
@@ -766,6 +768,17 @@ export function pickGlowTarget<T extends GlowCandidate>(
     }
   }
   return best;
+}
+export function pickGlowTarget<T extends GlowCandidate>(
+  candidates: T[], targetAr: string): T | null {
+  return pickGlowBy(candidates, (c) => c.label.includes(targetAr));
+}
+/** V3.2491: typed twins obey the same visibility law
+ *  as text twins — first-in-DOM clipped/covered twin
+ *  used to win the ring over a fully shown twin. */
+export function pickTypedGlowTarget<T extends GlowCandidate>(
+  candidates: T[]): T | null {
+  return pickGlowBy(candidates, (c) => c.typed === true);
 }
 
 /** V3.2106 owner defect: seven doors (market, embassy,
@@ -1478,22 +1491,21 @@ export function tutorialBeats(step: TutorialStep,
 export function currentTutorialBeat(beats: TutorialBeat[]) {
   return beats.find((b) => !b.done) ?? null;
 }
-// V3.2488 Instinct live: «وديني هناك» clicked the
-// target itself — text advanced and the step counted
-// done with no panel open, then choose presses died
-// on the absent card. Guide law: the guide only
-// OPENS a door/place, SCROLLS a card/use control
-// into view, or FLIES to the mark. It never chooses,
-// uses, claims or places — a beat advances only on
-// the player's own press on the real control (or
-// the live sheet/panel state that press creates).
+// V3.2488/V3.2491 Instinct live: «وديني هناك»
+// opened the panel and the text advanced (step 1),
+// step 2 matched, step 3 fly measured (0,0).
+// Guide law: guide only REVEALS the door / opens
+// the route to a use control / flies to the mark.
+// It never presses the target itself — a beat
+// advances only on the player's own press on the
+// glowing target (door, card, use, placement).
 export type TutorialGuideAction =
-  'open-door' | 'scroll-only' | 'open-place' |
+  'reveal-door' | 'scroll-only' | 'open-place' |
   'fly-place' | 'none';
 export function tutorialGuideAction(
   beat: TutorialBeat | null): TutorialGuideAction {
   if (!beat || beat.target.kind === 'none') return 'none';
-  if (beat.id === 'open') return 'open-door';
+  if (beat.id === 'open') return 'reveal-door';
   if (beat.id === 'choose') return 'scroll-only';
   if (beat.id === 'use') return 'open-place';
   if (beat.id === 'place') return 'fly-place';
@@ -1503,13 +1515,12 @@ export function tutorialGuideAction(
  *  guide can open it without pressing the use
  *  control inside. Unknown step: no door invented. */
 export function tutorialDoorId(stepId: string): string {
-  // V3.2490: shared real doors carry ONE typed key —
-  // visit rides the world-map door, bank/offices ride
-  // the palace door; a second key on the same button
-  // would split ring and guide between duplicates.
+  // V3.2490/V3.2491: shared doors carry ONE typed
+  // key — visit rides world-map, offices ride palace.
+  // Bank has its OWN door inside the palace panel;
+  // riding palace made it two guide jumps.
   switch (stepId) {
     case 'visit-kingdoms': return 'world-map';
-    case 'bank-wages':
     case 'palace-offices': return 'palace';
     case 'level-growth': return 'level-badge';
     default: return stepId;
@@ -1520,6 +1531,44 @@ export function tutorialUseDoorKey(stepId: string):
   const step = TUTORIAL_STEPS.find((s) => s.id === stepId);
   if (!step?.practiceFlag?.endsWith('-used')) return null;
   return `panel:${tutorialDoorId(stepId)}`;
+}
+/** V3.2491: route doors the guide may open BEFORE
+ *  the target (never the target itself), in order.
+ *  One guide press chains them: bank open reveals
+ *  its door via palace; bank use opens palace then
+ *  bank, player presses the section. Choose opens
+ *  its category sheet, player presses the card. */
+export function tutorialGuideRouteKeys(stepId: string,
+  beat: TutorialBeat | null): string[] {
+  if (!beat) return [];
+  if (beat.id === 'choose' && beat.target.kind === 'card') {
+    const cat = THEMES[beat.target.theme as
+      keyof typeof THEMES]?.category;
+    return cat ? [`panel:category:${cat}`] : [];
+  }
+  if (stepId === 'bank-wages' && beat.id === 'open')
+    return ['panel:palace'];
+  if (beat.id === 'use') {
+    const door = tutorialUseDoorKey(stepId);
+    if (!door) return [];
+    return stepId === 'bank-wages'
+      ? ['panel:palace', door] : [door];
+  }
+  return [];
+}
+/** V3.2491: guide fly recomputes valid marks and
+ *  lands on the nearest DISTINCT mark when the
+ *  camera already sits on one (measured (0,0)
+ *  otherwise); sole/nearby-only marks still fly. */
+export function pickTutorialFlyMark<
+  T extends { pos: { x: number; z: number } }>(
+  marks: T[], cam: { x: number; z: number }): T | null {
+  const sorted = [...marks].sort((a, b) =>
+    Math.hypot(a.pos.x - cam.x, a.pos.z - cam.z) -
+    Math.hypot(b.pos.x - cam.x, b.pos.z - cam.z));
+  return sorted.find((m) =>
+    Math.hypot(m.pos.x - cam.x, m.pos.z - cam.z) > 1.5)
+    ?? sorted[0] ?? null;
 }
 
 /** V3.2066 escalating idle hint: the advisor never stands

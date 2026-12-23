@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, pickTutorialFlyMark, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -6825,19 +6825,40 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           ? worldRef.current?.projectWorldPoint(
               tutorialMarkPos.x, tutorialMarkPos.z) ?? null
           : null}
-        onGuidePlace={() => {
-          // V3.2488: a stale/absent mark left the camera
-          // at the framed centre (0,0) — recompute the
-          // nearest real mark for the armed theme and
-          // fly to it; never fly to a fake origin.
-          if (tutorialMarkPos &&
-              Number.isFinite(tutorialMarkPos.x) &&
-              Number.isFinite(tutorialMarkPos.z) &&
-              !(tutorialMarkPos.x === 0 && tutorialMarkPos.z === 0))
-            worldRef.current?.focusOnWorldPoint(
-              tutorialMarkPos.x, tutorialMarkPos.z);
-          else if (activeBuildTheme)
-            handleSelectBuildTheme(activeBuildTheme, false);
+        onGuidePlace={(theme) => {
+          // V3.2491 Instinct: fly measured (0,0) —
+          // stale mark / already-centred mark. Recompute
+          // valid marks now and fly to nearest DISTINCT
+          // blue (else yellow); never fake origin, never
+          // re-choose the card for the player.
+          const themeId = (theme as ThemeId | undefined) ??
+            activeBuildTheme;
+          if (!themeId || themeId !== activeBuildTheme) return;
+          const ctx = placementContextOf(state, isDeveloperModeActive);
+          const cam = worldRef.current?.cameraTargetWorld()
+            ?? { x: 45, z: 45 };
+          const half = THEMES[themeId].footprint === 'half';
+          const withPos = (plots: Array<{
+            cube: Cube; targetSlot: 0 | 1 }>) => plots.map((pl) => ({
+            ...pl, pos: half
+              ? cellSlotToWorld(pl.cube.row, pl.cube.col,
+                  'half', pl.targetSlot)
+              : cellToWorldCenter(pl.cube.row, pl.cube.col) }));
+          const target = pickTutorialFlyMark(
+            withPos(validPlacementPlots(ctx, themeId)), cam)
+            ?? pickTutorialFlyMark(withPos(state.cubes.flatMap((c) => {
+              if (c.owner === 'player' ||
+                !isPurchasableNeutralCube(state.cubes, c)) return [];
+              const v = evaluatePlacement(ctx, c, themeId,
+                { assumeOwned: true });
+              return v.valid && v.targetSlot !== null
+                ? [{ cube: c, targetSlot: v.targetSlot }] : [];
+            })), cam);
+          if (!target) return;
+          setOpenBuildCategory(null);
+          setTutorialMarkPos(target.pos);
+          worldRef.current?.focusOnWorldPoint(
+            target.pos.x, target.pos.z);
         }}
         onUse={(flag) => setOpenedFlags((prev) =>
           prev.includes(flag) ? prev : [...prev, flag])}

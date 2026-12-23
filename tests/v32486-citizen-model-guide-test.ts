@@ -32,7 +32,7 @@ const buildings = read('src/world3d/buildings.ts');
 const textures = read('src/world3d/textures.ts');
 const app = read('src/App.tsx');
 
-ok('version is V3.2490', GAME_VERSION === 'V3.2490', GAME_VERSION);
+ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32486-citizen-model-guide-test.ts'));
 

@@ -25,7 +25,7 @@ const run = read('scripts/run-tests.mjs');
 const tutorial = read('src/game/tutorial.ts');
 const dock = read('src/components/BuildDock.tsx');
 
-ok('version is V3.2490', GAME_VERSION === 'V3.2490', GAME_VERSION);
+ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32489-build-menu-door-test.ts'));
 ok('no panel:build-menu target remains',
@@ -48,8 +48,8 @@ if (step) {
     open.labelAr.split(/\s+/).length < 12, open.labelAr);
   ok('closed sheet: open beat current, not done',
     !open.done && tut.currentTutorialBeat(closed)?.id === 'open');
-  ok('guide action opens the door (never dead nav press)',
-    tut.tutorialGuideAction(open) === 'open-door');
+  ok('guide action reveals the door (never dead nav press)',
+    tut.tutorialGuideAction(open) === 'reveal-door');
   const anyOpen = tut.tutorialBeats(step, [], [], 1, false, 'mines');
   ok('any open category completes open beat (freedom kept)',
     anyOpen[0].done &&
@@ -57,7 +57,7 @@ if (step) {
   const use = anyOpen[1];
   ok('use beat typed building-info, guide only scrolls',
     tut.tutorialTargetKey(use.target) === 'panel:building-info' &&
-    tut.tutorialGuideAction(use) !== 'open-door');
+    tut.tutorialGuideAction(use) !== 'reveal-door');
   const done = tut.tutorialBeats(
     step, [], ['building-info-opened'], 1, false, null);
   ok('real info press completes both beats',
