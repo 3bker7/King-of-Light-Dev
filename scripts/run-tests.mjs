@@ -1547,6 +1547,7 @@ export const CURATED = [
   'tests/v32404-header-360-overflow-test.ts',
   'tests/v32405-diamond-intro-card-clip-test.ts',
   'tests/v32406-diamond-intro-card-landscape-test.ts',
+  'tests/v32407-intro-cards-landscape-sheet-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -429,8 +429,13 @@ function IntroCardBlock({
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
+      {/* V3.2407: landscape bottom sheet — this copy had no
+          cap; card ~180px inside a 105px-tall scroll body at
+          844x390 clipped فهمت 125px below the body even with
+          the ؟ at its top. Sheet cap 100dvh-24 (366) shows
+          the whole card; portrait unchanged. */}
       {introOpen && (
-        <div id={helpId} className="absolute top-[calc(100%+6px)] end-0 z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl">
+        <div id={helpId} className="absolute top-[calc(100%+6px)] end-0 z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl max-lg:landscape:!fixed max-lg:landscape:!top-auto max-lg:landscape:!bottom-3 max-lg:landscape:!end-3 max-lg:landscape:max-h-[calc(100dvh-24px)] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain">
           <div className="text-[12px] font-extrabold">
             المستشار: {card.titleAr}
           </div>

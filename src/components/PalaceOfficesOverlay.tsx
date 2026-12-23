@@ -172,10 +172,18 @@ export function IntroCardBlock({
   seenKey,
   replayLabel,
   cardEndClass = 'end-0',
+  cardLandscapeClass = 'max-lg:landscape:max-h-[calc(100dvh-236px)] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain',
 }: {
   card: AdvisorIntroCard;
   seenKey: string;
   replayLabel: string;
+  /** V3.2407: landscape placement classes. Default is the
+   * V3.2406 cap+scroll, right for the diamond card in the
+   * store hero (card top 76 rel panel). «ممتلكاتي» sits inside
+   * the scroll body (card top 203 rel panel, panel cap 238):
+   * the cap box showed a 35px sliver, so it passes a landscape
+   * bottom sheet instead. Literal strings only. */
+  cardLandscapeClass?: string;
   /** V3.2405: card inline-end anchor class. Default end-0 suits
    * anchors at the panel's inline-end edge (possessions). The
    * diamond box passes end-[-50px]: its ؟ anchor sits 50px
@@ -222,9 +230,11 @@ export function IntroCardBlock({
           100dvh-152, card top sits 76px into it, so the
           box gets 100dvh-236 (154 at 844x390) and فهمت
           is reached by scrolling inside the card instead
-          of being clipped 175px below the panel. */}
+          of being clipped 175px below the panel.
+          V3.2407: in-body anchors override via
+          cardLandscapeClass (bottom sheet). */}
       {introOpen && (
-        <div id={helpId} className={`absolute top-[calc(100%+6px)] ${cardEndClass} z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl max-lg:landscape:max-h-[calc(100dvh-236px)] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain`}>
+        <div id={helpId} className={`absolute top-[calc(100%+6px)] ${cardEndClass} z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl ${cardLandscapeClass}`}>
           <div className="text-[12px] font-extrabold">
             المستشار: {card.titleAr}
           </div>
@@ -296,6 +306,7 @@ function PossessionsPanel({
           card={POSSESSIONS_INTRO_CARD}
           seenKey={POSSESSIONS_INTRO_SEEN_KEY}
           replayLabel="ما هي ممتلكاتي؟"
+          cardLandscapeClass="max-lg:landscape:!fixed max-lg:landscape:!top-auto max-lg:landscape:!bottom-3 max-lg:landscape:!end-3 max-lg:landscape:max-h-[calc(100dvh-24px)] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain"
         />
       </div>
 
