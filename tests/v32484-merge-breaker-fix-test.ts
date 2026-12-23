@@ -21,7 +21,7 @@ const merge = readFileSync('src/world3d/mergeStatic.ts', 'utf8');
 const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2484', GAME_VERSION === 'V3.2484', GAME_VERSION);
+ok('version is V3.2485', GAME_VERSION === 'V3.2485', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32484-merge-breaker-fix-test.ts'));
 const deep = merge.slice(merge.indexOf('mergeVertexColoredDeep'));

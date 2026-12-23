@@ -1203,10 +1203,31 @@ export function tutorialBeatReactionAr(
 // menu door), then place it on a blue mark. Each beat completes
 // only by its real flag/theme; the place beat glows nothing
 // fake (blue marks live on the canvas, not the DOM).
+// V3.2485 owner defect: guidance matched Arabic
+// aria-label substrings, so a renamed or duplicated
+// label silently broke the ring. Every beat now also
+// carries ONE typed target with a stable id; DOM
+// doors/cards publish data-tutorial-target and the
+// overlay rings that exact element first (aria text
+// stays only as fallback for panel beats with no DOM
+// contract yet). Guidance never completes a beat:
+// done still comes only from the real flag/theme/
+// placement, never from ringing or pressing the ring.
+export type TutorialTarget =
+  | { kind: 'panel'; id: string }
+  | { kind: 'card'; theme: string }
+  | { kind: 'place'; theme: string }
+  | { kind: 'none' };
+export function tutorialTargetKey(t: TutorialTarget): string {
+  return t.kind === 'panel' ? `panel:${t.id}`
+    : t.kind === 'card' ? `card:${t.theme}`
+    : t.kind === 'place' ? `place:${t.theme}` : 'none';
+}
 export interface TutorialBeat {
   id: 'open' | 'choose' | 'place' | 'use' | 'locked';
   labelAr: string;
   targetAr: string;
+  target: TutorialTarget;
   done: boolean;
 }
 // V3.2082 owner defect follow-up: the choose beat named the
@@ -1237,9 +1258,11 @@ export function tutorialOpenBeat(theme: string,
   if (!cat || !catAr)
     return { id: 'open', labelAr: 'افتح قائمة البناء',
       targetAr: 'قائمة البناء',
+      target: { kind: 'panel', id: 'build-menu' },
       done: done || practiceFlags.includes('build-opened') };
   return { id: 'open', labelAr: `افتح ${catAr}`,
     targetAr: catAr,
+    target: { kind: 'panel', id: `category:${cat}` },
     done: done || practiceFlags.includes(`build-opened:${cat}`) };
 }
 export function tutorialBeats(step: TutorialStep,
@@ -1265,12 +1288,15 @@ export function tutorialBeats(step: TutorialStep,
     return [
       { id: 'open', labelAr: 'افتح الغذاء والزراعة',
         targetAr: 'الغذاء والزراعة',
+        target: { kind: 'panel', id: 'category:food' },
         done: chosen ||
           practiceFlags.includes('build-opened:food') },
       { id: 'choose', labelAr: 'اختر بطاقة بئر ماء',
-        targetAr: 'بطاقة بناء بئر ماء', done: chosen },
+        targetAr: 'بطاقة بناء بئر ماء',
+        target: { kind: 'card', theme: 'well' }, done: chosen },
       { id: 'place', labelAr: 'حطه على علامة زرقاء',
-        targetAr: '', done: placed },
+        targetAr: '', target: { kind: 'place', theme: 'well' },
+        done: placed },
     ];
   }
   // V3.2102 owner defect: «مستوى المملكة» had no beats
@@ -1284,9 +1310,12 @@ export function tutorialBeats(step: TutorialStep,
     return [
       { id: 'open', labelAr: 'اضغط شارة المستوى فوق',
         targetAr: 'للمستوى التالي',
+        target: { kind: 'panel', id: 'level-badge' },
         done: used || practiceFlags.includes('level-opened') },
       { id: 'use', labelAr: 'اضغط تفاصيل المستوى',
-        targetAr: 'اضغط تفاصيل المستوى', done: used },
+        targetAr: 'اضغط تفاصيل المستوى',
+        target: { kind: 'panel', id: 'level-details' },
+        done: used },
     ];
   }
   // V3.2066: a flag step walks open the door -> micro-use
@@ -1303,7 +1332,7 @@ export function tutorialBeats(step: TutorialStep,
     if (step.trigger === 'bourse' && playerLevel < 2 && !used)
       return [{ id: 'locked',
         labelAr: 'البورصة تفتح في المستوى 2',
-        targetAr: '', done: false }];
+        targetAr: '', target: { kind: 'none' }, done: false }];
     return [
       // V3.2105: door beat names its real place (or
       // route) and rings the first real press; a step
@@ -1312,12 +1341,15 @@ export function tutorialBeats(step: TutorialStep,
       { id: 'open',
         labelAr: step.doorLabelAr ?? `افتح ${step.targetAr}`,
         targetAr: step.doorTargetAr ?? step.targetAr,
+        target: { kind: 'panel', id: step.id },
         done: used || practiceFlags.includes(door) },
       // V3.2081: «ابنِ من هنا» choose beat rings a real
       // building card («بطاقة بناء …» in BuildDock) instead
       // of glowing nothing after the menu opened.
       { id: 'use', labelAr: step.useLabelAr ?? 'استعمل المكان فعلًا',
-        targetAr: step.useTargetAr ?? '', done: used },
+        targetAr: step.useTargetAr ?? '',
+        target: { kind: 'panel', id: `${step.id}:use` },
+        done: used },
     ];
   }
   // V3.2079 owner defect: «شروط البناء» glowed the build list
@@ -1329,9 +1361,12 @@ export function tutorialBeats(step: TutorialStep,
     return [
       { id: 'open', labelAr: 'افتح قائمة البناء',
         targetAr: 'قائمة البناء',
+        target: { kind: 'panel', id: 'build-menu' },
         done: info || practiceFlags.includes('build-opened') },
       { id: 'use', labelAr: 'اضغط ؟ جنب أي مبنى',
-        targetAr: 'معلومات عن', done: info },
+        targetAr: 'معلومات عن',
+        target: { kind: 'panel', id: 'building-info' },
+        done: info },
     ];
   }
   // V3.2080 owner defect: «سلاسل البناء» glowed the build list
@@ -1351,11 +1386,12 @@ export function tutorialBeats(step: TutorialStep,
     if (stocked || !missing)
       return [
         { id: 'open', labelAr: 'افتح قائمة البناء',
-          targetAr: 'قائمة البناء', done: true },
+          targetAr: 'قائمة البناء',
+          target: { kind: 'panel', id: 'build-menu' }, done: true },
         { id: 'choose', labelAr: 'حلقات السلسلة واقفة',
-          targetAr: '', done: true },
+          targetAr: '', target: { kind: 'none' }, done: true },
         { id: 'place', labelAr: 'استنى الخبز يوصل المخزون',
-          targetAr: '', done: stocked },
+          targetAr: '', target: { kind: 'none' }, done: stocked },
       ];
     const name = STRINGS.themes[missing as
       keyof typeof STRINGS.themes]?.name ?? missing;
@@ -1364,9 +1400,11 @@ export function tutorialBeats(step: TutorialStep,
     return [
       tutorialOpenBeat(missing, practiceFlags, chosen),
       { id: 'choose', labelAr: tutorialChooseLabelAr(missing, name),
-        targetAr: `بطاقة بناء ${name}`, done: chosen },
+        targetAr: `بطاقة بناء ${name}`,
+        target: { kind: 'card', theme: missing }, done: chosen },
       { id: 'place', labelAr: 'حطه على علامة زرقاء',
-        targetAr: '', done: false },
+        targetAr: '', target: { kind: 'place', theme: missing },
+        done: false },
     ];
   }
   if (!themes.length) return [];
@@ -1384,7 +1422,7 @@ export function tutorialBeats(step: TutorialStep,
       THEMES[t as keyof typeof THEMES]?.unlockLevel ?? 1));
     return [{ id: 'locked',
       labelAr: `تمرينها يفتح في المستوى ${unlock}`,
-      targetAr: '', done: false }];
+      targetAr: '', target: { kind: 'none' }, done: false }];
   }
   const chosen = placed || themes.some(
     (t) => practiceFlags.includes(`theme-chosen:${t}`));
@@ -1397,9 +1435,11 @@ export function tutorialBeats(step: TutorialStep,
   return [
     tutorialOpenBeat(walkTheme, practiceFlags, chosen),
     { id: 'choose', labelAr: tutorialChooseLabelAr(walkTheme, name),
-      targetAr: `بطاقة بناء ${name}`, done: chosen },
+      targetAr: `بطاقة بناء ${name}`,
+      target: { kind: 'card', theme: walkTheme }, done: chosen },
     { id: 'place', labelAr: 'حطه على علامة زرقاء',
-      targetAr: '', done: placed },
+      targetAr: '', target: { kind: 'place', theme: walkTheme },
+      done: placed },
   ];
 }
 export function currentTutorialBeat(beats: TutorialBeat[]) {

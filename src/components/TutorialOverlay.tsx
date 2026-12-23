@@ -18,6 +18,7 @@ import {
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
   tutorialPresentedBaseline, tutorialLiveCelebrationDue,
   tutorialBeatReactionAr, tutorialUsePressCounts,
+  tutorialTargetKey,
   tutorialSearchWordCounts,
 } from '../game/tutorial';
 
@@ -128,6 +129,10 @@ export function TutorialOverlay({ active, presented = false,
   const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay) : [];
   const beat = currentTutorialBeat(beats);
   const beatTargetAr = beat ? beat.targetAr : step?.targetAr ?? '';
+  // V3.2485: exact typed element first; Arabic label
+  // matching is fallback only for panel beats whose
+  // place publishes no data-tutorial-target yet.
+  const beatTargetKey = beat ? tutorialTargetKey(beat.target) : '';
   // V3.2070 «مفيش ديناميكية»: completing a beat reacts live —
   // advisor line changes to name the next beat + light chime.
   const beatDoneCount = beats.filter((b) => b.done).length;
@@ -401,10 +406,12 @@ export function TutorialOverlay({ active, presented = false,
           const menuPill =
             n.getAttribute('data-ui') === 'menu-pill';
           const headerShow = label === 'إظهار الشريط';
-          const match = (!!beatTargetAr &&
+          const typed = !!beatTargetKey &&
+            n.getAttribute('data-tutorial-target') === beatTargetKey;
+          const match = typed || (!!beatTargetAr &&
             label.includes(beatTargetAr)) || menuPill || headerShow;
           const clip = match ? clipOf(n as HTMLElement) : null;
-          return { el: n as HTMLElement, rect: r, label,
+          return { el: n as HTMLElement, rect: r, label, typed,
             // V3.1446: real position + viewport, so the ring
             // never lights a place scrolled off screen.
             x: r.left, y: r.top, w: r.width, h: r.height,
@@ -422,8 +429,12 @@ export function TutorialOverlay({ active, presented = false,
             headerShow,
             insideTutorial: !!n.closest('[data-tutorial-overlay]') };
         });
-      const hit = beatTargetAr
-        ? pickGlowTarget(candidates, beatTargetAr) : null;
+      const typedHit = beatTargetKey
+        ? candidates.find((c) => c.typed && !c.disabled &&
+            c.w > 0 && c.h > 0 && !c.insideTutorial) ?? null
+        : null;
+      const hit = typedHit ?? (beatTargetAr
+        ? pickGlowTarget(candidates, beatTargetAr) : null);
       // V3.2106: door folded inside the side menu —
       // ring the «القائمة» pill and name the route;
       // opening the menu moves the ring to the door.
@@ -443,7 +454,7 @@ export function TutorialOverlay({ active, presented = false,
         scrolledBeatRef.current = scrollKey;
         ringTarget.el.scrollIntoView({ block: 'center' });
       }
-      const markPt = beat?.id === 'place' ? getMarkRect?.() : null;
+      const markPt = beat?.target.kind === 'place' ? getMarkRect?.() : null;
       const ringRect = markPt ? {
         x: markPt.x - 36, y: markPt.y - 36, w: 72, h: 72 }
         : ringTarget ? clampGlowRing({

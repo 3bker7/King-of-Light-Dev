@@ -371,6 +371,7 @@ export function BuildDock({
                 type="button"
                 disabled={isLocked}
                 aria-label={`بطاقة بناء ${STRINGS.themes[id].name}`}
+                data-tutorial-target={`card:${id}`}
                 onClick={() => handlePickTheme(id, isShortMaterials)}
                 className={`min-h-11 flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${
                   isLocked ? 'opacity-55 grayscale' : ''
@@ -571,6 +572,7 @@ export function BuildDock({
                 onClick={() => onToggleCategory(isOpen ? null : cat)}
                 aria-expanded={isOpen}
                 aria-controls="build-category-panel"
+                data-tutorial-target={`panel:category:${cat}`}
                 title={
                   locked
                     ? `${STRINGS.categories[cat]} (${STRINGS.buildDock.level2LockedCat})`
@@ -771,6 +773,7 @@ export function BuildDock({
               onClick={() => onToggleCategory(isOpen ? null : cat)}
               aria-expanded={isOpen}
               aria-controls="build-category-panel"
+              data-tutorial-target={`panel:category:${cat}`}
               title={
                 locked
                   ? `${STRINGS.categories[cat]} (${STRINGS.buildDock.level2LockedCat})`
