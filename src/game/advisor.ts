@@ -1581,6 +1581,24 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   }
   const shop = advisorShopState(
     state.cubes ?? [], citizens, population, state.chains?.stores);
+  // V3.2534 owner: production before trade at the branch
+  // level too — stuck wheat/flour must not hide behind
+  // «املأ/شغّل المحل» when nothing sellable can fill it.
+  const productionOpp = advisorProductionOpportunity(
+    state.warehouse, advisorStaffedThemes(state));
+  if (productionOpp) {
+    const idleProduction = advisorIdleProductionCube(state);
+    if (idleProduction && idleProduction.themeId === productionOpp.themeId) {
+      return step({ id: 'jobs',
+        titleAr: 'ابدأ من هنا: شغّل مكان الإنتاج القائم',
+        reasonAr: 'مكان الإنتاج موجود واقف — افتحه وشغّله أولًا.',
+        buttonAr: 'افتح مكان الإنتاج',
+        action: { type: 'focus_cube', cubeId: idleProduction.cubeId } });
+    }
+    return step({ id: 'jobs', titleAr: productionOpp.titleAr,
+      reasonAr: productionOpp.reasonAr, buttonAr: productionOpp.buttonAr,
+      action: { type: 'arm_theme', themeId: productionOpp.themeId as never } });
+  }
   if (shop.working && !shop.stocked && shop.workingCubeId !== null) {
     // V3.1327: staffed but empty shelves sell nobody food
     // (spending.ts stocked filter) — open the shop and name
@@ -1651,7 +1669,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       action: { type: 'arm_theme', themeId: opp.themeId as never } });
     return step({
       id: 'jobs',
-      titleAr: 'ابدأ من هنا: افتح شغلًا جديدًا',
+      titleAr: 'ابدأ من هنا: افتح شغلًا',
       reasonAr: `فيه ${unemployedCountAr(unemployed)} عن الشغل — محل جديد يفتح مكان عمل.`,
       buttonAr: 'جهّز محلًا',
       action: { type: 'arm_theme', themeId: 'shop' },
