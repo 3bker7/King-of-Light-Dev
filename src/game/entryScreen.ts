@@ -303,14 +303,23 @@ export function entryLoadingStoryStartView(
     // V3.2388: before authResolved the open door is guest
     // entry (enterKingdom never waits for auth) — name it, or
     // the line contradicts «بنتأكد إن كان عندك حساب.» above.
+    // V3.2395: while the cloud gate is pending every entry
+    // button is disabled — the door line must not promise
+    // entry («تقدر تدخل دلوقتي») over that disabled button,
+    // contradicting the wait line below it. Declare
+    // preparation/readiness only; settled gates unchanged.
     input.essentialReady && input.percent >= 100
-      ? input.authResolved
-        ? 'مملكتك جاهزة — ادخل.'
-        : 'مملكتك جاهزة — ادخل كضيف.'
+      ? input.cloudGate === 'pending'
+        ? 'مملكتك جاهزة.'
+        : input.authResolved
+          ? 'مملكتك جاهزة — ادخل.'
+          : 'مملكتك جاهزة — ادخل كضيف.'
       : input.essentialReady
-        ? input.authResolved
-          ? `تقدر تدخل دلوقتي — التحميل ${input.percent}%`
-          : `تقدر تدخل كضيف دلوقتي — التحميل ${input.percent}%`
+        ? input.cloudGate === 'pending'
+          ? `بنجهّز دخولك… التحميل ${input.percent}%`
+          : input.authResolved
+            ? `تقدر تدخل دلوقتي — التحميل ${input.percent}%`
+            : `تقدر تدخل كضيف دلوقتي — التحميل ${input.percent}%`
         : `بنجهّز مملكتك… ${input.percent}%`,
     ...(cloudLine ? [cloudLine] : []),
   ];
