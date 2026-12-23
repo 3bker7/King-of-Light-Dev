@@ -1595,6 +1595,7 @@ export const CURATED = [
   'tests/v32452-promo-epoch-race-test.ts',
   'tests/v32453-referral-claim-epoch-race-test.ts',
   'tests/v32454-auth-error-epoch-race-test.ts',
+  'tests/v32455-entry-boot-auth-error-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

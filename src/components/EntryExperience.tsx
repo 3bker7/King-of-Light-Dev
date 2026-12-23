@@ -233,6 +233,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   const [authResolved, setAuthResolved] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  // V3.2455: first boot user arrival (either parallel leg) clears
+  // a boot-leg error and guards the other leg's late rejection —
+  // the signed-in card must not keep the red strip under it.
+  const bootUserRef = useRef(false);
   const [kingdomName, setKingdomName] = useState('');
   const [rulerName, setRulerName] = useState('');
   const [leaving, setLeaving] = useState(false);
@@ -430,6 +434,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     const maybeResolveAuth = () => {
       if (authAnswered && redirectSettled) setAuthResolved(true);
     };
+    const noteBootUser = () => {
+      if (!bootUserRef.current) {
+        bootUserRef.current = true;
+        setAuthError(null);
+      }
+    };
     // Mobile-safe sign-in completion: when this load is the return from
     // a Google redirect sign-in, resolve its result here. A user from the
     // redirect is treated exactly like a popup sign-in through this
@@ -447,13 +457,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         justSignedInRef.current = true;
         setSignedInThisEntry(true);
         setUser(u);
+        noteBootUser();
         setAuthResolved(true);
       })
       .catch((err) => {
         if (cancelled) return;
         redirectSettled = true;
         setRedirectResultSettled(true);
-        setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
+        if (!bootUserRef.current) setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
         maybeResolveAuth();
       });
     const subscribe = () => {
@@ -461,7 +472,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       void subscribeAuthState((u) => {
         setUser(u);
         authAnswered = true;
-        if (u) setAuthResolved(true);
+        if (u) { noteBootUser(); setAuthResolved(true); }
         else maybeResolveAuth();
         // V3.990: restore arriving after its cap is a genuine
         // settle — clear the timeout flag so the unit counts.
@@ -489,7 +500,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         }
         // V3.326: a failed session restore is a failed step with a
         // visible reason, never a silent wait for the cap.
-        setAuthError(playerAuthErrorAr(err, 'تعذر التأكد من دخولك'));
+        if (!bootUserRef.current) setAuthError(playerAuthErrorAr(err, 'تعذر التأكد من دخولك'));
         authAnswered = true;
         maybeResolveAuth();
         setFailedSteps((prev) => ({ ...prev, auth: true }));
