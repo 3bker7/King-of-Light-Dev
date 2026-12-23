@@ -103,6 +103,19 @@ export function tutorialCloudGateReady(
     gate.status !== 'pending';
 }
 
+/** V3.2553: wait-cap timer identity is uid+epoch+gate
+ *  only. Both auth legs build a fresh user object for
+ *  the same uid; depending on the object rearmed the
+ *  8s cap (~16s wait). Same identity, same key. */
+export function entryCloudWaitTimerKey(
+  uid: string | null,
+  epoch: number,
+  rawGate: Exclude<EntryCloudGateState, 'timed-out'>,
+): string | null {
+  if (!uid || rawGate !== 'pending') return null;
+  return `${uid}:${epoch}:${rawGate}`;
+}
+
 export function entryCloudGateNoteAr(state: EntryCloudGateState): string {
   switch (state) {
     case 'pending':

@@ -35,6 +35,7 @@ import {
   applyEntryTimeoutProof,
   entryCloudGateFor,
   entryCloudGateNoteAr,
+  entryCloudWaitTimerKey,
   type EntryCloudGate,
   type TutorialEntryProof,
   type EntryCloudGateState,
@@ -663,10 +664,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       : rawCloudGate;
   const cloudGateBlocksEntry = cloudGate === 'pending';
   const cloudGateNote = entryCloudGateNoteAr(cloudGate);
+  const cloudWaitTimerKey = entryCloudWaitTimerKey(
+    user?.uid ?? null, entryEpoch, rawCloudGate);
   useEffect(() => {
-    if (!user || rawCloudGate !== 'pending' ||
-        (cloudWaitTimedOutFor?.uid === user.uid &&
-         cloudWaitTimedOutFor?.epoch === entryEpoch)) return;
+    if (!cloudWaitTimerKey || !user) return;
+    if (cloudWaitTimedOutFor?.uid === user.uid &&
+        cloudWaitTimedOutFor?.epoch === entryEpoch) return;
     const uid = user.uid;
     const epoch = entryEpoch;
     const t = window.setTimeout(() =>
@@ -675,7 +678,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           entryEpochRef.current)),
       ENTRY_CLOUD_WAIT_CAP_MS);
     return () => window.clearTimeout(t);
-  }, [user, rawCloudGate, cloudWaitTimedOutFor, entryEpoch]);
+    // Key identity only: a fresh user object for the
+    // same uid must not rearm the cap (V3.2553).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cloudWaitTimerKey]);
   // V3.2549: entry intent (story queue / start-play /
   // entering) belongs to the identity epoch that formed
   // it; a switch from outside this screen clears it, so
