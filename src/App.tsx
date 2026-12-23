@@ -6827,6 +6827,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         optionsCloseSignal={tutorialOptionsCloseSignal}
         buildSheetOpen={isNarrow && !!openBuildCategory}
         openBuildCategory={openBuildCategory}
+        activeBuildTheme={activeBuildTheme}
         getMarkRect={() => activeBuildTheme && tutorialMarkPos
           ? worldRef.current?.projectWorldPoint(
               tutorialMarkPos.x, tutorialMarkPos.z) ?? null

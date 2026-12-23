@@ -1308,7 +1308,14 @@ export function tutorialOpenBeat(theme: string,
 export function tutorialBeats(step: TutorialStep,
   buildingThemes: string[], practiceFlags: string[] = [],
   playerLevel = 1, replay = false,
-  liveOpenCategory?: string | null): TutorialBeat[] {
+  liveOpenCategory?: string | null,
+  liveActiveBuildTheme?: string | null): TutorialBeat[] {
+  // V3.2504 Instinct live V3.2497: cancelling
+  // placement left «حطه على علامة زرقاء» current
+  // with no marks/ring — theme-chosen latches
+  // forever. Live placement theme governs choose:
+  // cancelled returns to choose/open, placed never
+  // regresses, undefined keeps the flag law.
   const themes = [
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
@@ -1324,8 +1331,10 @@ export function tutorialBeats(step: TutorialStep,
   if (step.id === 'build-menu') {
     const placed = practiceDone(step, buildingThemes, practiceFlags, replay);
     const chosen = placed ||
-      practiceFlags.includes('theme-chosen:well') ||
-      practiceFlags.includes('build-used');
+      (liveActiveBuildTheme === undefined
+        ? practiceFlags.includes('theme-chosen:well') ||
+          practiceFlags.includes('build-used')
+        : liveActiveBuildTheme !== null);
     return [
       { id: 'open', labelAr: 'افتح الغذاء والزراعة',
         targetAr: 'الغذاء والزراعة',
@@ -1337,7 +1346,8 @@ export function tutorialBeats(step: TutorialStep,
         targetAr: 'بطاقة بناء بئر ماء',
         target: { kind: 'card', theme: 'well' }, done: chosen },
       { id: 'place', labelAr: 'حطه على علامة زرقاء',
-        targetAr: '', target: { kind: 'place', theme: 'well' },
+        targetAr: '', target: { kind: 'place',
+          theme: liveActiveBuildTheme ?? 'well' },
         done: placed },
     ];
   }
@@ -1450,8 +1460,9 @@ export function tutorialBeats(step: TutorialStep,
       ];
     const name = STRINGS.themes[missing as
       keyof typeof STRINGS.themes]?.name ?? missing;
-    const chosen = practiceFlags.includes(
-      `theme-chosen:${missing}`);
+    const chosen = liveActiveBuildTheme === undefined
+      ? practiceFlags.includes(`theme-chosen:${missing}`)
+      : liveActiveBuildTheme === missing;
     return [
       tutorialOpenBeat(missing, practiceFlags, chosen,
         liveOpenCategory),
@@ -1480,8 +1491,12 @@ export function tutorialBeats(step: TutorialStep,
       labelAr: `تمرينها يفتح في المستوى ${unlock}`,
       targetAr: '', target: { kind: 'none' }, done: false }];
   }
-  const chosen = placed || themes.some(
-    (t) => practiceFlags.includes(`theme-chosen:${t}`));
+  const chosen = placed ||
+    (liveActiveBuildTheme === undefined
+      ? themes.some((t) =>
+          practiceFlags.includes(`theme-chosen:${t}`))
+      : liveActiveBuildTheme !== null &&
+        themes.includes(liveActiveBuildTheme));
   // A theme with no card name (bridge) is never ordered raw.
   const walkTheme = openThemes.find((t) =>
     STRINGS.themes[t as keyof typeof STRINGS.themes]?.name)
@@ -1495,7 +1510,11 @@ export function tutorialBeats(step: TutorialStep,
       targetAr: `بطاقة بناء ${name}`,
       target: { kind: 'card', theme: walkTheme }, done: chosen },
     { id: 'place', labelAr: 'حطه على علامة زرقاء',
-      targetAr: '', target: { kind: 'place', theme: walkTheme },
+      targetAr: '', target: { kind: 'place',
+        theme: liveActiveBuildTheme !== null &&
+          liveActiveBuildTheme !== undefined &&
+          themes.includes(liveActiveBuildTheme)
+          ? liveActiveBuildTheme : walkTheme },
       done: placed },
   ];
 }
