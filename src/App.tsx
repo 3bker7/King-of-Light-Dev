@@ -31,8 +31,10 @@ import { PrayerBanner } from './components/PrayerBanner';
 import { ProvincePanel, ProvincePanelChip } from './components/ProvincePanel';
 import { EntryExperience } from './components/EntryExperience';
 import {
+  ENTRY_CLOUD_WAIT_CAP_MS,
   lateCloudSaveDecision,
   LATE_CLOUD_SAVE_DEFERRED_AR,
+  tutorialCloudGateReady,
   type EntryCloudGate,
 } from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
@@ -1379,13 +1381,22 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [authResolved, setAuthResolved] = useState(false);
   const tutorialIdentity = !authResolved ? null
     : worldUser ? `uid:${worldUser.uid}` : 'guest';
-  // Ready once identity is known and this uid's cloud check has
-  // settled (or the player already entered past the wait cap,
-  // after which a late cloud save is deferred, never applied
-  // under the lesson). Guest needs no cloud check.
-  const tutorialReady = tutorialIdentity !== null && (!worldUser || entered
-    || (entryCloudGate?.uid === worldUser.uid
-      && entryCloudGate.status !== 'pending'));
+  // V3.2543: entry proof belongs to the uid that entered.
+  // A entering never opens B's tutorial while B's cloud
+  // check is pending; B waits for its own gate or cap.
+  const [enteredUid, setEnteredUid] = useState<string | null>(null);
+  const [tutorialGateTimedOutUid, setTutorialGateTimedOutUid] =
+    useState<string | null>(null);
+  const tutorialReady = tutorialIdentity !== null &&
+    tutorialCloudGateReady(worldUser?.uid ?? null,
+      entryCloudGate, enteredUid, tutorialGateTimedOutUid);
+  useEffect(() => {
+    if (!entered || !worldUser || tutorialReady) return;
+    const uid = worldUser.uid;
+    const t = window.setTimeout(() =>
+      setTutorialGateTimedOutUid(uid), ENTRY_CLOUD_WAIT_CAP_MS);
+    return () => window.clearTimeout(t);
+  }, [entered, worldUser, tutorialReady]);
   useEffect(() => { if (tutorialIdentity) setDismissedPillKeys(loadAdvisorPillDismissals(tutorialIdentity)); }, [tutorialIdentity]);
   const tutorialIdentityRef = useRef<string | null>(null);
   // V3.383: mirrors `entered` for async bootstrap closures, and
@@ -7091,7 +7102,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }}
       />
       )}
-      <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => { enteredRef.current = true; setEntered(true); }} playerLevel={playerLevel} />
+      <EntryExperience entryCloudGate={entryCloudGate} onEntered={(uid) => { enteredRef.current = true; setEnteredUid(uid); setEntered(true); }} playerLevel={playerLevel} />
     </div>
   );
 }

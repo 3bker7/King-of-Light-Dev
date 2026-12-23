@@ -19,7 +19,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2542', GAME_VERSION === 'V3.2542', GAME_VERSION);
+ok('version V3.2543', GAME_VERSION === 'V3.2543', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32542-advisor-missing-material-difference-test.ts'"));
 

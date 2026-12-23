@@ -185,7 +185,7 @@ function GoogleMark() {
   );
 }
 
-export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = null }: { onEntered?: () => void; playerLevel?: number; entryCloudGate?: EntryCloudGate | null }) {
+export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = null }: { onEntered?: (uid: string | null) => void; playerLevel?: number; entryCloudGate?: EntryCloudGate | null }) {
   const onlineEnabled = isOnlineWorldEnabled();
   const [done, setDone] = useState<Record<StepId, boolean>>({
     fonts: false,
@@ -712,7 +712,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // Notify App: its `entered` flag gates heavyOverlayOpen, so
     // without this the world render stayed suspended on the 250ms
     // heartbeat forever (owner FPS/heaviness defect 2026-12-10).
-    onEntered?.();
+    onEntered?.(user?.uid ?? null);
     setLeaving(true);
     window.setTimeout(() => setGone(true), 180);
   };

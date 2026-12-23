@@ -31,6 +31,22 @@ export function entryCloudGateFor(
   return gate.status;
 }
 
+/** V3.2543: tutorial entry proof is uid-bound. The global
+ *  `entered` flag let B's tutorial open while B's cloud
+ *  check was still pending after A had entered. B opens
+ *  only when B's own gate settled, B itself entered past
+ *  the wait cap, or B's own wait cap elapsed. */
+export function tutorialCloudGateReady(
+  uid: string | null,
+  gate: EntryCloudGate | null,
+  enteredUid: string | null,
+  timedOutUid: string | null,
+): boolean {
+  if (!uid) return true;
+  if (enteredUid === uid || timedOutUid === uid) return true;
+  return gate?.uid === uid && gate.status !== 'pending';
+}
+
 export function entryCloudGateNoteAr(state: EntryCloudGateState): string {
   switch (state) {
     case 'pending':

@@ -1,6 +1,6 @@
 {
- "version": "V3.2542",
- "digest": "c75bda6064b6b5c19d5a1c7756b9b8d6e6c9a86d6c4661c3963f120d1f9f7c50",
+ "version": "V3.2543",
+ "digest": "aa5e8c7c64d4e7b803cba86af6984bcfa9a57781520239e4345bb5007c4071c3",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "ae8981ded3626c9b569b7f3b323a3effab163f8d55269901f909f2a7a8987ca5"
+   "sha256": "583d5d8579ac8cb3deec27d8d689f3028736f34d10a810a8d1b50686ac2cf64b"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "15db69491b9965611f81ab12698cdd1fd25b1ecb758a1cb3c92361c903fd806b"
+   "sha256": "2d8f75b15c59271fb18b864f615d936f7d6b741e90e8c622e7a59a14b7399502"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -664,7 +664,7 @@
   },
   {
    "path": "src/components/entryCloudGate.ts",
-   "sha256": "b3860f7d4054c0fa29aac9bd91a9f40520723a0df1127e7883f6853b12c200a8"
+   "sha256": "0866617d4ab979d53e424063197694e7d6cf16140f694e1bade9a9c16e0e3965"
   },
   {
    "path": "src/components/firstTapFullscreen.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "25384fca70cdac930eb39695cee185ad18d58824a2bf8b42791efe00c7b2a51c"
+   "sha256": "df3e7b98c35b67625fd614fae1c8afce1337a75e11b389f70b32874d2e26a8eb"
   },
   {
    "path": "src/game/visas.ts",
