@@ -497,7 +497,12 @@ export function TutorialOverlay({ active, presented = false,
         '[data-ui="goals-panel"],#palace-panel,[data-search-panel],' +
         '[data-ui="hud-vitals"],[data-ui="advisor-touch"],' +
         '[data-ui="menu-pill"],[aria-label="إظهار الشريط"],' +
-        '[data-ui="goals-chip"],[data-ui="mood-chip"],' +
+        // V3.2400: provinces chip sat untagged beside the
+        // tagged goals chip — crowded landscape rested the
+        // card over «الولايات» stealing its taps. Tag only,
+        // never gate: its lesson practices through it.
+        '[data-ui="goals-chip"],[data-ui="provinces-chip"],' +
+        '[data-ui="mood-chip"],' +
         '[data-ui="advice-pill"],' +
         '[data-ui="need-tiles"],[data-ui="header-settings"],' +
         // V3.2377: the land+build offer and multi-buy

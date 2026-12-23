@@ -85,6 +85,7 @@ export function ProvincePanelChip({
       aria-label="الولايات"
       aria-expanded={isOpen}
       aria-controls="province-panel"
+      data-ui="provinces-chip"
       className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap"
     >
       <Flag className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
