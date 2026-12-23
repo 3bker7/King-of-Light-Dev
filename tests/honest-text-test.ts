@@ -7,9 +7,9 @@
 //     whole asset to a chosen heir) appear NOWHERE in src/.
 //  B. The `mizan` card counts SIX detectors — the same six
 //     runMizanDetectors returns — and names treasury stress.
-//  C. The `price_law` card states the real bands: PRICE_BANDS level1
-//     [0.8, 1.25] for clinic/build, level2 [0.6, 1.6] for the bourse
-//     at kingdom level 2 (outfit/shoes follow it) — no ±25% promise.
+//  C. The `price_law` card states the open bourse (V3.2412):
+//     supply/demand, scarcity up / abundance down, no fixed cap —
+//     PRICE_BANDS never bound rollover/instant prices.
 //  D. The `private_ownership` card names the LIVE wage floor (the
 //     king's decree; genesis 12), not a frozen "(12 gold)".
 //  E. The `kingdom_upkeep` card matches computeUpkeepDue: per-slot
@@ -99,15 +99,16 @@ const card = (id: string) => {
   check('B5 treasury_stress is among them', reports.some((r) => r.id === 'treasury_stress'));
 }
 
-// ---------- C. price_law: the real bands, per level ----------
+// ---------- C. price_law: open bourse, no band promise ----------
 {
   const t = card('price_law');
   check('C1 level-1 band constants are [0.8, 1.25]',
     PRICE_BANDS.level1.lo === 0.8 && PRICE_BANDS.level1.hi === 1.25);
   check('C2 level-2 band constants are [0.6, 1.6]',
     PRICE_BANDS.level2.lo === 0.6 && PRICE_BANDS.level2.hi === 1.6);
-  check('C3 card states 80%–125%', t.includes('80٪') && t.includes('125٪'));
-  check('C4 card states 60%–160%', t.includes('60٪') && t.includes('160٪'));
+  check('C3 card promises no percentage band', !/[0-9]+٪/.test(t));
+  check('C4 card states open bourse, no fixed cap',
+    t.includes('بالطلب والعرض') && t.includes('لا سقف ثابت'));
   check('C5 card no longer promises a flat quarter', !t.includes('ربع قيمتها'));
   check('C6 card now covers shoes beside the outfit', t.includes('الحذاء'));
 }

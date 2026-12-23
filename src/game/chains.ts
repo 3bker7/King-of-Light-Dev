@@ -1015,8 +1015,10 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
   {
     id: 'price_law',
     titleAr: 'قانون الأسعار',
-    benefitAr: 'الأسعار تتحرك بالبورصة في حدودها؛ الزي والحذاء بسعرهما الحي.',
-    helpAr: 'مستوى أول 80٪ إلى 125٪، ثانٍ 60٪ إلى 160٪.',
+    // V3.2412: open bourse — no band cap on prices (owner silver
+    // law); PRICE_BANDS never bound rollover/instant prices.
+    benefitAr: 'الأسعار بالطلب والعرض؛ الزي والحذاء بسعرهما الحي.',
+    helpAr: 'الندرة ترفعه، والوفرة تنزّله؛ لا سقف ثابت.',
   },
   {
     id: 'business_requests',
