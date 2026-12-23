@@ -1,5 +1,5 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
 import { claimAllBreakdownAr, claimAllReadyCount, goalCardMatchesFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
@@ -94,6 +94,19 @@ export function Objectives({
   useEffect(() => {
     if (openTabRequest) setTab(openTabRequest.tab);
   }, [openTabRequest]);
+  // V3.2422: one scroll body serves tabs/filter/list and stays
+  // mounted while the panel is open, so an outside landing (level
+  // badge / search goals-*) inherited the deep scrollTop and the
+  // landed tab opened mid-list with its tabs/filter/head scrolled
+  // away. Reset to the top before paint on every tab change — and
+  // on a repeat outside press (nonce) landing on the already-open
+  // tab, where `tab` itself never changes. The goal filter is not
+  // a dep: filtering must not yank the player's position.
+  const goalsScrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (goalsScrollRef.current)
+      goalsScrollRef.current.scrollTop = 0;
+  }, [tab, openTabRequest?.nonce]);
   // V3.286: a pressed claim disables at once, so a fast second tap
   // can never dispatch again (or land on the next card that slid
   // into its place). If the treasury could not cover it the goal
@@ -199,7 +212,7 @@ export function Objectives({
           to sit outside the scroll body, so at landscape
           height their fixed stack clipped the claim
           detail and list top with no scroll reaching it. */}
-      <div className="flex-1 min-h-0 overflow-y-auto parchment-scroll">
+      <div ref={goalsScrollRef} className="flex-1 min-h-0 overflow-y-auto parchment-scroll">
       <div className="grid grid-cols-4 gap-1 px-3 pt-2" role="tablist" aria-label="الأهداف">
         {TABS.map(({ id, labelAr, Icon }) => {
           const cards = goalCards.filter((c) => c.period === id);

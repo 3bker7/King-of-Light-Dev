@@ -1562,6 +1562,7 @@ export const CURATED = [
   'tests/v32419-treasury-ledger-wrap-test.ts',
   'tests/v32420-people-page-top-test.ts',
   'tests/v32421-market-seller-name-wrap-test.ts',
+  'tests/v32422-goals-tab-top-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
