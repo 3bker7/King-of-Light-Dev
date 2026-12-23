@@ -740,7 +740,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     } else if (target.kind === 'advisor') handleOpenAdvisor();
     else if (target.kind === 'bank') setBankOverlayOpen(true);
     else if (target.kind === 'bourse') setBourseModalOpen(true);
-    else if (target.kind === 'settings') setSettingsModalOpen(true);
+    else if (target.kind === 'settings') { refreshGoldenMeta(); setSettingsModalOpen(true); } // V3.2443: return door reads golden slot like TopBar, never false-none/stale
     else if (target.kind === 'notifications') handleOpenNotifications(); // V3.2442: return door fetches like the bell, never stale/false-empty
     else if (target.kind === 'stock') setStockOpen(true);
     else if (target.kind === 'hud') setHudDetail(target.detail);
@@ -5333,7 +5333,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'bank') setBankOverlayOpen(true);
               else if (menuId === 'bourse') setBourseModalOpen(true);
               else if (menuId === 'stock') setStockOpen(true);
-              else if (menuId === 'settings') setSettingsModalOpen(true);
+              else if (menuId === 'settings') { refreshGoldenMeta(); setSettingsModalOpen(true); } // V3.2443: search door reads golden slot like TopBar, never false-none/stale
               else if (menuId === 'kingdom') handleToggleKingdom();
               // V3.879: panels search could not find at all.
               else if (menuId === 'market') setMarketOverlayOpen(true);
