@@ -3182,6 +3182,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setBulkSelectedCubeIds([]);
           break;
         case 'citizen-card':
+          // V3.2522 Instinct V3.2520: Escape cancels the
+          // waiting return destination (V3.1055); no
+          // tracked panel closes here, so no escape
+          // marker — it would linger unconsumed and
+          // poison the next ordinary close.
+          setLastPanel(null);
           clearCitizenSelection();
           break;
         case 'land-offer':
