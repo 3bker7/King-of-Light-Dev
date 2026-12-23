@@ -129,3 +129,24 @@ export function buildMenuLockReasonView(input: {
     linesAr,
   };
 }
+
+// V3.2510 Instinct live V3.2506: cancelling
+// placement dumped the player on the bare scene —
+// arming had closed the sheet, so the tutorial fell
+// back to «افتح الغذاء» (step 1) instead of the card.
+// Cancel returns to the cancelled theme's own
+// category sheet; a bridge returns to the sheet it
+// was armed from (bridge cards live in every sheet);
+// nothing armed / unknown with no armed sheet
+// invents no sheet.
+export function buildCancelReturnCategory(input: {
+  theme?: string | null;
+  bridge?: boolean;
+  armedCategory?: ThemeCategory | null;
+}): ThemeCategory | null {
+  if (input.theme)
+    return THEMES[input.theme as keyof typeof THEMES]
+      ?.category ?? input.armedCategory ?? null;
+  if (input.bridge) return input.armedCategory ?? null;
+  return null;
+}

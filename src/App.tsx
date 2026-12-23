@@ -7,6 +7,7 @@ import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
 import { wageFactorFor } from './game/wagePressure';
+import { buildCancelReturnCategory } from './game/buildMenu';
 import type { CitizenInfo } from './components/CitizenCard';
 import { Inspector } from './components/Inspector';
 import { PanelErrorBoundary } from './components/PanelErrorBoundary';
@@ -623,6 +624,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   }, [activeBuildTheme]);
   // V3.53: bridge placement mode (wooden/stone), any terrain (V3.394).
   const [activeBridgeKind, setActiveBridgeKind] = useState<BridgeKind | null>(null);
+  // V3.2510: sheet the current placement was armed
+  // from, so cancel returns there (bridge cards live
+  // in every sheet; theme cancel uses its category).
+  const armedCategoryRef = useRef<ThemeCategory | null>(null);
   // Chain Step 3, element 9: herd choice for the pasture being placed.
   const [pastureAnimalChoice, setPastureAnimalChoice] = useState<'sheep' | 'cattle'>('sheep');
   // S1 — King's Currency: pay part of the next placement in coins.
@@ -1215,6 +1220,53 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // Full-screen overlays replace the scene panels on phones.
   const closeScenePanelsOnPhone = () => {
     if (isNarrow) closeScenePanels();
+  };
+  // V3.2510 Instinct live V3.2506: cancel (strip or
+  // Escape) reopened nothing — arming had closed the
+  // sheet, so the tutorial fell back to step 1
+  // «افتح الغذاء» instead of the card. One shared
+  // cancel clears the tool and returns the player to
+  // the cancelled theme's sheet (bridge: armed-from
+  // sheet), landing the guide on «اختر بطاقة».
+  const cancelPlacement = () => {
+    const back = buildCancelReturnCategory({
+      theme: activeBuildTheme,
+      bridge: activeBridgeKind !== null,
+      armedCategory: armedCategoryRef.current,
+    });
+    const cancelledTheme = activeBuildTheme;
+    setActiveBuildTheme(null);
+    setActiveBridgeKind(null);
+    setPendingLandBuild(null);
+    setInspectedShortTheme(null);
+    armedCategoryRef.current = null;
+    // Team audit conditions: reopen only when the
+    // sheet is closed and no covering panel owns the
+    // scene — never force-close another layer (one
+    // press, one layer), never steal a sheet the
+    // player is already browsing.
+    const sceneFree = openBuildCategory === null &&
+      !objectivesOpen && !provincesOpen &&
+      !searchPanelOpen && !infoTheme &&
+      !advisorOverlayOpen && !bankOverlayOpen &&
+      !bourseModalOpen && !settingsModalOpen &&
+      !notificationsOpen && !stockOpen &&
+      !marketOverlayOpen && !embassyOverlayOpen &&
+      !sharedWorldOpen && !worldMapOpen &&
+      !designsStoreOpen && openOfficeTab === null &&
+      !palacePanelOpen && hudDetail === null;
+    if (back && sceneFree) {
+      if (isNarrow) {
+        setSelectedCubeId(null);
+        clearCitizenSelection();
+        setKingdomCardOpen(false);
+      }
+      setOpenBuildCategory(back);
+      // Land ON the card: pulse it in the sheet.
+      setPulsingTheme(cancelledTheme);
+    } else {
+      setPulsingTheme(null);
+    }
   };
 
   const handleToggleObjectives = () => {
@@ -3020,10 +3072,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             setPendingLandBuild(null);
             break;
           }
-          setActiveBuildTheme(null);
-          setActiveBridgeKind(null);
-          setPendingLandBuild(null);
-          setPulsingTheme(null);
+          cancelPlacement();
           break;
         case 'inspected-theme':
           setInspectedShortTheme(null);
@@ -3416,6 +3465,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setBulkSelectedCubeIds([]);
     }
     setActiveBuildTheme(themeId);
+    if (themeId !== null)
+      armedCategoryRef.current =
+        THEMES[themeId].category;
     if (themeId === null) setTutorialMarkPos(null);
     if (themeId !== null) setActiveBridgeKind(null);
     // A new building pick drops any pending land+build offer (the
@@ -5474,6 +5526,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             onSelectBridge={(kind) => {
               setActiveBridgeKind(kind);
               if (kind !== null) {
+                armedCategoryRef.current =
+                  openBuildCategory;
                 setActiveBuildTheme(null);
                 setOpenBuildCategory(null);
                 setSelectedCubeId(null);
@@ -5671,13 +5725,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             onPrayerCitizenCompleted={(sessionId, citizenId) =>
               dispatch({ type: 'PRAYER_CITIZEN_COMPLETED', sessionId, citizenId })
             }
-            onCancelBuild={() => {
-              setActiveBuildTheme(null);
-              setActiveBridgeKind(null);
-              setPendingLandBuild(null);
-              setInspectedShortTheme(null);
-              setPulsingTheme(null);
-            }}
+            onCancelBuild={cancelPlacement}
             onRecenter={() => setFollowCitizenId(null)}
             onUserCameraMove={() => {
               // V3.2085: «حرّك الكاميرا داخل الزيارة» finishes

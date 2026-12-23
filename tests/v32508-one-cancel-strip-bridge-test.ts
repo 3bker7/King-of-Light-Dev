@@ -46,8 +46,10 @@ ok('floating duplicate removed from dock',
   !dock.includes('bottom-[76px]'));
 
 // Cancel clears bridge too, not only theme.
-const cancelBody = app.slice(app.indexOf('onCancelBuild={() => {'),
-  app.indexOf('onCancelBuild={() => {') + 220);
+// V3.2510: strip + Escape share cancelPlacement.
+const cancelBody = app.slice(
+  app.indexOf('const cancelPlacement = () => {'),
+  app.indexOf('const cancelPlacement = () => {') + 700);
 ok('cancel clears theme and bridge',
   cancelBody.includes('setActiveBuildTheme(null)') &&
   cancelBody.includes('setActiveBridgeKind(null)'));
