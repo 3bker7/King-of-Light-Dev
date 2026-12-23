@@ -277,7 +277,7 @@ export function BuildDock({
             onClick={() => onSelectBridge?.(selected ? null : def.kind)}
             className={`min-h-11 w-full text-right rounded-xl border p-2.5 transition-all ${
               isPulsing
-                ? 'bg-[#F5E0AC] border-[#C9962E] ring-2 ring-[#C9962E] animate-pulse'
+                ? 'bg-[#FDF8EC] border-dashed border-[#C9962E] ring-2 ring-[#C9962E]/50 animate-pulse'
                 : selected
                 ? 'bg-[#F3E2BD] border-[#C9962E] ring-2 ring-[#C9962E]/60'
                 : affordable
@@ -359,7 +359,7 @@ export function BuildDock({
             key={id}
             className={`w-full rounded-xl border transition-all duration-150 ${
               isPulsing
-                ? 'bg-[#F5E0AC] border-[#C9962E] ring-2 ring-[#C9962E] animate-pulse'
+                ? 'bg-[#FDF8EC] border-dashed border-[#C9962E] ring-2 ring-[#C9962E]/50 animate-pulse'
                 : isSelected || isInspectedShort
                   ? 'bg-[#F3E2BD] border-[#C9962E] ring-2 ring-[#C9962E]/60'
                   : isLocked
@@ -383,6 +383,7 @@ export function BuildDock({
               <button
                 type="button"
                 disabled={isLocked}
+                aria-pressed={isSelected}
                 aria-label={`بطاقة بناء ${STRINGS.themes[id].name}`}
                 onClick={() => handlePickTheme(id, isShortMaterials)}
                 className={`min-h-11 flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${

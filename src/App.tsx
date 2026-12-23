@@ -1264,6 +1264,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setActiveBridgeKind(null);
     setPendingLandBuild(null);
     setInspectedShortTheme(null);
+    // V3.2512 audit: coin payment leaked across
+    // cancel into the next arming.
+    setPayWithCoins(false);
     armedCategoryRef.current = null;
     // Team audit conditions: reopen only when the
     // sheet is closed and no covering panel owns the
