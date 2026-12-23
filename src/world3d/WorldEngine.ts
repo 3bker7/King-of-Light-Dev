@@ -1379,6 +1379,10 @@ export class WorldEngine {
     // now that both are real; immediate, nothing is
     // on screen yet.
     this.frameOwnedTerritory(initialPayload.cubes, true);
+    // V3.2499: reframe may change frustum height
+    // after updateSize already projected — refresh
+    // projection or first frame pops one zoom step.
+    this.updateCameraProjection();
     this.updateCameraTransform();
 
     if (!this.isSoftwareGl) {

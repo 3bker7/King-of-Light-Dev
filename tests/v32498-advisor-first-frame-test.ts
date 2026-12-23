@@ -19,7 +19,8 @@ const ok = (n: string, c: boolean) => {
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2498', GAME_VERSION === 'V3.2498');
+ok('version V3.2498+', ['V3.2498', 'V3.2499']
+  .includes(GAME_VERSION));
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32498-advisor-first-frame-test.ts'));
 
@@ -38,6 +39,15 @@ ok('immediate reframe after updateSize',
   iReframe > iSize);
 ok('reframe comment names fake aspect',
   ctor.includes('V3.2498'));
+// V3.2499 team HOLD: reframe changes frustum height
+// after updateSize already projected; projection
+// must refresh before first frame or one-frame pop.
+const iProj = ctor.indexOf(
+  'this.updateCameraProjection()', iReframe);
+const iTransform = ctor.indexOf(
+  'this.updateCameraTransform()', iReframe);
+ok('projection refreshed after reframe',
+  iProj > iReframe && iProj < iTransform);
 
 // --- Numeric: fake 1:1 shift leaves advisor out ---
 // Advisor offset purely along screen-x (dx=-dz).
