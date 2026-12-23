@@ -171,10 +171,18 @@ export function IntroCardBlock({
   card,
   seenKey,
   replayLabel,
+  cardEndClass = 'end-0',
 }: {
   card: AdvisorIntroCard;
   seenKey: string;
   replayLabel: string;
+  /** V3.2405: card inline-end anchor class. Default end-0 suits
+   * anchors at the panel's inline-end edge (possessions). The
+   * diamond box passes end-[-50px]: its ؟ anchor sits 50px
+   * (close X 44 + gap 6) from that edge, so end-0 clipped the
+   * card 32px at 360 / 26px at 390 portrait. Literal class
+   * strings only, so Tailwind generates them. */
+  cardEndClass?: string;
 }) {
   const [introOpen, setIntroOpen] = useState(false);
   const helpId = `intro-help-${seenKey}`;
@@ -211,7 +219,7 @@ export function IntroCardBlock({
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
       {introOpen && (
-        <div id={helpId} className="absolute top-[calc(100%+6px)] end-0 z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl">
+        <div id={helpId} className={`absolute top-[calc(100%+6px)] ${cardEndClass} z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl`}>
           <div className="text-[12px] font-extrabold">
             المستشار: {card.titleAr}
           </div>

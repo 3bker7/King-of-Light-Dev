@@ -1,6 +1,6 @@
 {
- "version": "V3.2404",
- "digest": "54d98363236e95dbd38ae87ce5bfa4fa8e659f17b3a962017c2fed53067d8a43",
+ "version": "V3.2405",
+ "digest": "27dff49f39f47b97892751553f24c11700f9addaf159866f0e6d70ba6feeb8f4",
  "files": [
   {
    "path": "index.html",
@@ -536,7 +536,7 @@
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
-   "sha256": "14bb959421a5013e487bfa2d8ffaa50f462911e8bace4fce7c4c03030e76cee4"
+   "sha256": "58567e6c3b839e308e4ed0a965983a3b180b617d118293d8ce22306b69679edb"
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "8753cc4637b2bd9b4d38111fb2901ce7ab917559796aedaa0f575f9dfb3c5a1c"
+   "sha256": "21e57771d52d878728fe4cd3c6e908cdb7d79294a90a5de4974376b45e3dd41e"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f1504f13724ec73d845166f6c6b70621b4215ba046c3f11646fb7c57c5149e07"
+   "sha256": "a212de8374b64e3703c684b6d37af7f52cea78243948dea6ba39e38fdbb58e62"
   },
   {
    "path": "src/game/visas.ts",

@@ -256,6 +256,7 @@ export function DesignsStoreOverlay({
               card={SKINS_STORE_INTRO_CARD}
               seenKey={STORE_INTRO_SEEN_KEY}
               replayLabel="ما هو صندوق الماس؟"
+              cardEndClass="end-[-50px]"
             />
             <button
               type="button"
