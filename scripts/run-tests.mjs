@@ -1597,6 +1597,7 @@ export const CURATED = [
   'tests/v32454-auth-error-epoch-race-test.ts',
   'tests/v32455-entry-boot-auth-error-test.ts',
   'tests/v32456-notifications-logout-race-test.ts',
+  'tests/v32457-bourse-search-level1-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -739,7 +739,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       if (!provincesOpen) handleToggleProvinces();
     } else if (target.kind === 'advisor') handleOpenAdvisor();
     else if (target.kind === 'bank') setBankOverlayOpen(true);
-    else if (target.kind === 'bourse') setBourseModalOpen(true);
+    else if (target.kind === 'bourse') {
+      // V3.2457: a bourse return registered at level 2 must not
+      // arm a hidden open after a new reign drops back to level 1
+      // (modal renders level>=2 only, raw state throttles/hides
+      // with no Escape close); explain with the existing reason.
+      const availability = adviceAvailability({ type: 'open_bourse' }, playerLevel, isDeveloperModeActive);
+      if (!availability.available) setAdviceNoticeAr(availability.lockedReasonAr);
+      else setBourseModalOpen(true);
+    }
     else if (target.kind === 'settings') { refreshGoldenMeta(); setSettingsModalOpen(true); } // V3.2443: return door reads golden slot like TopBar, never false-none/stale
     else if (target.kind === 'notifications') handleOpenNotifications(); // V3.2442: return door fetches like the bell, never stale/false-empty
     else if (target.kind === 'stock') setStockOpen(true);
@@ -5370,7 +5378,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               if (menuId === 'objectives') setObjectivesOpen(true);
               else if (menuId === 'advisor') handleOpenAdvisor();
               else if (menuId === 'bank') setBankOverlayOpen(true);
-              else if (menuId === 'bourse') setBourseModalOpen(true);
+              else if (menuId === 'bourse') {
+                // V3.2457: search lists the bourse at level 1 with
+                // no lock hint; pressing must name the lock (the
+                // existing remedy reason), never arm the hidden
+                // raw open the render gate would swallow.
+                const availability = adviceAvailability({ type: 'open_bourse' }, playerLevel, isDeveloperModeActive);
+                if (!availability.available) setAdviceNoticeAr(availability.lockedReasonAr);
+                else setBourseModalOpen(true);
+              }
               else if (menuId === 'stock') setStockOpen(true);
               else if (menuId === 'settings') { refreshGoldenMeta(); setSettingsModalOpen(true); } // V3.2443: search door reads golden slot like TopBar, never false-none/stale
               else if (menuId === 'kingdom') handleToggleKingdom();
