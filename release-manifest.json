@@ -1,6 +1,6 @@
 {
- "version": "V3.2519",
- "digest": "28d1432475a84d57cddc0040aab0457d7364d27f03920077b0b4f667c4aacd39",
+ "version": "V3.2521",
+ "digest": "cc7258f1478aacb443e9717a62d4dd5a5e3376d870130e8b337f3cc0cdb96ea8",
  "files": [
   {
    "path": "index.html",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e7187e78686571dcf8c5a8908690f587a3ad2ac8d8e55b17008e5697621678b5"
+   "sha256": "5418541f7ca2e9476456b5e0a5772022710b059110ebe5e847cb0995eb5af886"
   },
   {
    "path": "src/game/visas.ts",
@@ -1600,7 +1600,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "27a6bcaa85c4dc6e2db2e4790754db58305a0e421f9a0f5ecefffd55b97479b2"
+   "sha256": "1c50603db77743f89a345c7b6cd6d2e0acbd3788613eea3c2eb8cf84009275ad"
   },
   {
    "path": "src/world3d/actionPose.ts",
@@ -1624,7 +1624,7 @@
   },
   {
    "path": "src/world3d/citizenModel.ts",
-   "sha256": "926efc2e991f271bbc4335e0ce41e92667a2afa0d436ce34324a9abd5b9dbc4a"
+   "sha256": "545b3af7e02089b736250992325296356c60e1bf75820d420fa9a3fbe1559670"
   },
   {
    "path": "src/world3d/framingCamera.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "a9ea52cc40f6dc0a126c74da80475c19aa867fee785c6ce59e55bcf3451f3809"
+   "sha256": "8644359f3710ba60c5d9157abe50af9306ef1b1cc7c74f824a36ebd3a41a540e"
   },
   {
    "path": "src/world3d/placementCamera.ts",

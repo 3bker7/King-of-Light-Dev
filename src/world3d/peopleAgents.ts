@@ -829,9 +829,12 @@ function gaitCharacterFor(id: number): {
 export function gaitPhasePerUnit(role: CitizenRoleId): number {
   switch (role) {
     case 'elder':
-      return 5.2 / 1.1;
+      // V3.2521: leg-length law k = 3.415 / stature.
+      // Old freq/speed k dragged elder feet +38%.
+      return 3.415;
     case 'child':
-      return 10.2 / 2.6;
+      // V3.2521: stature 0.6; old k left feet 31% behind.
+      return 3.415 / 0.6;
     case 'manager':
       return 7.4 / 2.3;
     default:
@@ -2346,10 +2349,10 @@ export class PeopleAgentsManager {
         bodyPivot.scale.y / ADULT_MESH_SCALE);
     };
     for (const a of this.agents)
-      step(a.bodyPivot, a.x, a.z, a.state, a.role,
+      step(a.bodyPivot, a.x + a.sepX, a.z + a.sepZ, a.state, a.role,
         a.group.visible && !a.insideBuilding);
     for (const c of this.campAgents.values())
-      step(c.bodyPivot, c.x, c.z,
+      step(c.bodyPivot, c.x + c.sepX, c.z + c.sepZ,
         c.mode === 'CAMPING' ? 'ON_BREAK' : 'TO_WORK',
         c.role, c.group.visible);
     if (this.advisorAgent)
@@ -3251,21 +3254,42 @@ export class PeopleAgentsManager {
         // Motion2 rate cap: the offset itself may not move faster
         // than a walking pace, so separation can never snap a body
         // back and forth across its neighbour between frames.
-        const maxDelta = 1.8 * dt;
+        // V3.2521: cap is TOTAL across both passes (was
+        // 1.8/pass = 3.6 u/s sideways slide, faster
+        // than walking itself).
+        const maxDelta = 0.9 * dt;
         const ddx = (chosenX - mySepX) * k;
         const ddz = (chosenZ - mySepZ) * k;
         const dl = Math.hypot(ddx, ddz);
         const dScale = dl > maxDelta ? maxDelta / dl : 1;
+        // V3.2521: separation travel is real rendered
+        // travel — advance the procedural walk phase by
+        // its actual delta so feet step with the slide
+        // instead of skating sideways on planted feet.
+        const sepDelta = dl * dScale;
         if (a) {
           a.sepX += ddx * dScale;
           a.sepZ += ddz * dScale;
           a.group.position.x = a.x + a.sepX;
           a.group.position.z = a.z + a.sepZ;
+          if (sepDelta > 0) {
+            a.walkPhase += sepDelta *
+              gaitPhasePerUnit(a.role) * a.gaitStride;
+            if (dt > 0 && sepDelta / dt > 0.12 &&
+              a.state !== 'WORKING' &&
+              a.conversationPartnerId === null)
+              a.gaitBlend = Math.max(a.gaitBlend,
+                Math.min(0.85, sepDelta / dt / 1.8));
+          }
         } else if (me.camp) {
           me.camp.sepX += ddx * dScale;
           me.camp.sepZ += ddz * dScale;
           me.camp.group.position.x = me.camp.x + me.camp.sepX;
           me.camp.group.position.z = me.camp.z + me.camp.sepZ;
+          if (sepDelta > 0)
+            me.camp.walkPhase += sepDelta *
+              gaitPhasePerUnit(me.camp.role) *
+              me.camp.gaitStride;
         }
       }
     }
@@ -8680,11 +8704,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       adv.bodyPivot.rotation.z = Math.sin(adv.workPhase) * 0.03;
     }
 
-    this.updateModelRigs(dt);
-
     // Citizen-life round 2 (owner, 2026-12-05): «الشخصيات بيدخلوا في
     // بعض يخبطوا» — local separation, after every body has moved.
     this.applySeparation(dt);
+
+    // V3.2521: rigs after separation, speed from the
+    // RENDERED position — a standing body pushed
+    // sideways walks his clip instead of idling-slide.
+    this.updateModelRigs(dt);
 
     // Element 3.2 + genesis-camp fix: Update Arrival Camp residents —
     // campfire idle, small visible routines (shift spots, stroll to

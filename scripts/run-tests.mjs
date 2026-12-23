@@ -1664,6 +1664,7 @@ export const CURATED = [
   'tests/v32518-movement-mark-kind-test.ts',
   'tests/v32519-tutorial-restart-session-flags-test.ts',
   'tests/v32520-walk-bob-child-cadence-test.ts',
+  'tests/v32521-fallback-foot-separation-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
