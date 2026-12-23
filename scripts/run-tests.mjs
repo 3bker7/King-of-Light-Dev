@@ -1678,6 +1678,7 @@ export const CURATED = [
   'tests/v32532-locked-default-test.ts',
   'tests/v32533-boot-retry-storage-read-test.ts',
   'tests/v32534-advisor-production-before-shop-test.ts',
+  'tests/v32535-face-turn-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

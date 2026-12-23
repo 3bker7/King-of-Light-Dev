@@ -7935,12 +7935,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     return null;
   }
 
-  private facePoint(agent: LivingAgent, target: AnchorPoint | null): void {
+  private facePoint(agent: LivingAgent, target: AnchorPoint | null, dt: number): void {
     if (!target) return;
     const dx = target.x - agent.x;
     const dz = target.z - agent.z;
     if (dx * dx + dz * dz > 0.0001) {
-      agent.group.rotation.y = Math.atan2(dx, dz);
+      agent.group.rotation.y = turnToward(agent.group.rotation.y, Math.atan2(dx, dz), dt);
     }
   }
 
@@ -8161,7 +8161,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // at one spot for the whole shift.
           } else {
             // Doorstep themes face the building; fisher faces the water with casting-arm bob
-            this.facePoint(a, a.activeFaceTarget);
+            this.facePoint(a, a.activeFaceTarget, dt);
             a.workPhase += dt * 5.0;
             // V3.1248: every action has its own real animation —
             // dig/fish/hoe/saw/hammer/knead/serve, both arms,
@@ -8188,8 +8188,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           // Motion2 milling walk (see stepMill) — the dwell stays
           // truthful (same place/purpose), the body stays alive.
         } else {
-          if (a.state === 'ON_BREAK') {
-            this.facePoint(a, a.activeFaceTarget);
+          if (a.state === 'ON_BREAK' || a.state === 'PLAYING' || a.state === 'PATROL' ||
+              a.state === 'GATHERING') {
+            this.facePoint(a, a.state === 'PATROL' && a.patrolAtPalace
+              ? this.palaceSpot.faceTarget : a.activeFaceTarget, dt);
           }
           // Genesis-frozen fix (owner, 2026-12-05): a dweller breathes.
           // The old branch set rotation.z to exactly 0, so a citizen
@@ -8365,7 +8367,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                   a.state = 'WORKING';
                   a.stateTimer = 5.2 + visualRandom() * 3.5;
                   a.workSpotSwitchTimer = 2.4 + visualRandom() * 1.2;
-                  this.facePoint(a, a.activeFaceTarget);
+                  this.facePoint(a, a.activeFaceTarget, dt);
                 }
               } else if (a.state === 'TO_BREAK') {
                 if (
@@ -8386,7 +8388,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 } else {
                   a.state = 'ON_BREAK';
                   a.stateTimer = this.leisureStaySeconds(a);
-                  this.facePoint(a, a.activeFaceTarget);
+                  this.facePoint(a, a.activeFaceTarget, dt);
                 }
               } else if (a.state === 'TO_PRAYER') {
                 // V5 Prompt 2 Element 2: Arrived at mosque doorstep -> step into mosque door
@@ -8415,7 +8417,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                     a.state = 'WORKING';
                     a.stateTimer = 5.2 + visualRandom() * 3.5;
                     a.workSpotSwitchTimer = 2.4 + visualRandom() * 1.2;
-                    this.facePoint(a, a.activeFaceTarget);
+                    this.facePoint(a, a.activeFaceTarget, dt);
                   }
                 } else if (returnTarget === 'break') {
                   if (
@@ -8436,7 +8438,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                   } else {
                     a.state = 'ON_BREAK';
                     a.stateTimer = this.leisureStaySeconds(a);
-                    this.facePoint(a, a.activeFaceTarget);
+                    this.facePoint(a, a.activeFaceTarget, dt);
                   }
                 } else if (returnTarget === 'school') {
                   a.playKind = 'school';
@@ -8456,7 +8458,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                   } else {
                     a.state = 'PLAYING';
                     a.stateTimer = 3.0 + visualRandom() * 2.0;
-                    this.facePoint(a, a.activeFaceTarget);
+                    this.facePoint(a, a.activeFaceTarget, dt);
                   }
                 } else {
                   a.state = 'ENTERING_HOME';
@@ -8505,12 +8507,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                   );
                 } else {
                   a.stateTimer = this.playStaySeconds(a);
-                  this.facePoint(a, a.activeFaceTarget);
+                  this.facePoint(a, a.activeFaceTarget, dt);
                 }
               } else if (a.state === 'PATROL') {
                 a.stateTimer = 1.4 + visualRandom() * 1.5;
                 if (a.patrolAtPalace) {
-                  this.facePoint(a, this.palaceSpot.faceTarget);
+                  this.facePoint(a, this.palaceSpot.faceTarget, dt);
                 }
               } else if (a.state === 'TO_CLINIC') {
                 // Mega-audit Tier 1 (V1): arrived at the clinic door ->
@@ -8531,7 +8533,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 // Mega-audit Tier 1 (V5): stand with the family at the
                 // doorstep while the settlement moment plays out.
                 a.stateTimer = 16 + visualRandom() * 6;
-                this.facePoint(a, a.activeFaceTarget);
+                this.facePoint(a, a.activeFaceTarget, dt);
               } else {
                 this.assignNextRoutine(a);
               }
