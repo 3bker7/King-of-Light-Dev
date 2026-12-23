@@ -269,6 +269,7 @@ export function actionPose(action: CitizenAction, phase: number): ActionPose {
 
 /** Which action a working role performs at his doorstep/spot. */
 export function actionForRole(role: string, themeId?: string): CitizenAction {
+  if (themeId === 'carpenter') return 'saw';
   if (themeId && /workshop|forge|smith|gear|shoe/.test(themeId)) return 'hammer';
   if (themeId && /bakery|mill/.test(themeId)) return 'knead';
   if (themeId && /shop|market/.test(themeId)) return 'serve';

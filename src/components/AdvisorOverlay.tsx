@@ -490,10 +490,11 @@ export function AdvisorOverlay({
             landRequests: state.landRequests,
             totalMonths: state.totalMonths,
             prices: state.prices,
+            kingdomLevel: state.level,
             shareCubeIds: new Set(
               (state.assetShares ?? []).map((r) => r.cubeId)),
           }),
-    [state.cubes, state.citizens, state.landRequests, state.totalMonths, state.prices, state.assetShares]
+    [state.cubes, state.citizens, state.landRequests, state.totalMonths, state.prices, state.assetShares, state.level]
   );
   // V3.95 observatory (read-only): one measurement, explicit
   // denominators, extraction gate and the causal policy chain.

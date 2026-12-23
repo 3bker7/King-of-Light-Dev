@@ -1080,6 +1080,16 @@ export function advisorStaffedThemes(state: GameState): string[] {
   return themes;
 }
 
+export function advisorIdleProductionCube(state: GameState): {cubeId:number;themeId:string}|null {
+  const staffed=new Set(advisorStaffedThemes(state));
+  const qty=(k:string)=>Math.max(0,state.warehouse?.[k]??0);
+  const wanted = qty('flour')>0&&!staffed.has('bakery')?'bakery':qty('wheat')>0&&!staffed.has('mill')?'mill':qty('wheat')>0&&!staffed.has('bakery')?'bakery':null;
+  const themes=wanted?[wanted]:['wheat_farm','farm','orchard','palm_grove','tea_farm','pasture','sheep_pasture','bakery','mill'];
+  for(const themeId of themes){ if(staffed.has(themeId)) continue;
+    const cube=(state.cubes??[]).find(c=>c.owner==='player'&&(c.themeId===themeId||c.secondThemeId===themeId));
+    if(cube) return {cubeId:cube.id,themeId};
+  } return null;
+}
 export function advisorProductionOpportunity(
   warehouse: Partial<Record<string, number>> | undefined,
   builtThemes: readonly string[],
@@ -1597,6 +1607,12 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         action: { type: 'focus_cube', cubeId: shop.idleCubeId },
       });
     }
+    const idleProd = advisorIdleProductionCube(state);
+    if (idleProd) return step({ id: 'jobs',
+      titleAr: 'ابدأ من هنا: شغّل مكان الإنتاج القائم',
+      reasonAr: 'مكان الإنتاج موجود واقف — افتحه وشغّله أولًا.',
+      buttonAr: 'افتح مكان الإنتاج',
+      action: { type: 'focus_cube', cubeId: idleProd.cubeId } });
     const opp = advisorProductionOpportunity(state.warehouse,
       advisorStaffedThemes(state));
     if (opp) return step({ id: 'jobs', titleAr: opp.titleAr,
@@ -1622,6 +1638,12 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         action: { type: 'focus_cube', cubeId: stoppedWorkplace },
       });
     }
+    const idleProd = advisorIdleProductionCube(state);
+    if (idleProd) return step({ id: 'jobs',
+      titleAr: 'ابدأ من هنا: شغّل مكان الإنتاج القائم',
+      reasonAr: 'مكان الإنتاج موجود واقف — افتحه وشغّله أولًا.',
+      buttonAr: 'افتح مكان الإنتاج',
+      action: { type: 'focus_cube', cubeId: idleProd.cubeId } });
     const opp = advisorProductionOpportunity(state.warehouse,
       advisorStaffedThemes(state));
     if (opp) return step({ id: 'jobs', titleAr: opp.titleAr,

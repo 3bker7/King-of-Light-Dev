@@ -891,6 +891,7 @@ export function deriveInvestmentOutlook(input: {
   campCubeId?: number | null;
   embassyCubeIds?: ReadonlySet<number>;
   shareCubeIds?: ReadonlySet<number>;
+  kingdomLevel?: number;
 }): {
   requestCount: number;
   nearest: InvestmentOutlookNearest | null;
@@ -925,7 +926,7 @@ export function deriveInvestmentOutlook(input: {
   const sortedEligible = [...eligibleCubes].sort(
     (a, b) => (priceByCubeId.get(a.id) ?? 0) - (priceByCubeId.get(b.id) ?? 0) || a.id - b.id
   );
-  for (const theme of getRequestableBusinessThemes()) {
+  for (const theme of getRequestableBusinessThemes(input.kingdomLevel ?? 1)) {
     const cube = sortedEligible.find(
       (t) => themeFitsTerrain(t, theme) && validateFreeSpaceForCandidate(input.cubes, t, theme, 0).ok
     );

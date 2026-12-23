@@ -1171,9 +1171,12 @@ export const TUTORIAL_CELEBRATION_MS = 1000;
  *  waits for real practice, a second press mid-celebration is
  *  ignored so the gift/advance can never double-fire. */
 export function tutorialPressOutcome(practiceIsDone: boolean,
-  celebrating: boolean): 'premature' | 'celebrate' | 'ignore' {
+  celebrating: boolean, alreadyWaiting = false): 'premature' | 'celebrate' | 'ignore' | 'advance' {
   if (celebrating) return 'ignore';
-  return practiceIsDone ? 'celebrate' : 'premature';
+  if (practiceIsDone) return 'celebrate';
+  // V3.2530: second فهمت advances without reward — a stuck
+  // practice step (7/16 every entry) must never trap beginner.
+  return alreadyWaiting ? 'advance' : 'premature';
 }
 
 /** V3.2339 presented baseline: a JIT lesson is armed by

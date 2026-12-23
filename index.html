@@ -114,14 +114,14 @@
           if (!document.getElementById('boot-fallback')) return;
           retryArmed = true;
           var retries = 0;
-          try { retries = parseInt(sessionStorage.getItem('noor:boot-retry') || '0', 10) || 0; } catch (e) {}
+          try { retries = parseInt((sessionStorage.getItem('noor:boot-retry') ?? localStorage.getItem('noor:boot-retry')) || '0', 10) || 0; } catch (e) {}
           // V3.695: budget resets after 5 minutes (shared with
           // src/main.tsx) — a spent budget must not strand entry.
           var retryAt = 0;
-          try { retryAt = parseInt(sessionStorage.getItem('noor:boot-retry-at') || '0', 10) || 0; } catch (e) {}
+          try { retryAt = parseInt((sessionStorage.getItem('noor:boot-retry-at') ?? localStorage.getItem('noor:boot-retry-at')) || '0', 10) || 0; } catch (e) {}
           if (!retryAt || Date.now() - retryAt >= 300000) retries = 0;
           if (retries < 2) {
-            try { sessionStorage.setItem('noor:boot-retry', String(retries + 1)); sessionStorage.setItem('noor:boot-retry-at', String(Date.now())); } catch (e) {}
+            try { sessionStorage.setItem('noor:boot-retry', String(retries + 1)); sessionStorage.setItem('noor:boot-retry-at', String(Date.now())); } catch (e) { try{localStorage.setItem('noor:boot-retry', String(retries + 1)); localStorage.setItem('noor:boot-retry-at', String(Date.now()));}catch(e2){} }
             var note = document.getElementById('boot-note');
             if (note) { if (note.style) note.style.visibility = 'visible'; note.textContent = 'التحميل اتأخر — بنعيد المحاولة تلقائيًا بنسخة جديدة…'; }
             startRefresh();
@@ -137,18 +137,18 @@
             // still lets the player in. Rapid loops stay capped;
             // main.tsx clears the counter once entry is reached.
             var slowRetries = 0;
-            try { slowRetries = parseInt(sessionStorage.getItem('noor:boot-slow-retry') || '0', 10) || 0; } catch (e) {}
+            try { slowRetries = parseInt((sessionStorage.getItem('noor:boot-slow-retry') ?? localStorage.getItem('noor:boot-slow-retry')) || '0', 10) || 0; } catch (e) {}
             var note2 = document.getElementById('boot-note');
             if (slowRetries < 4) {
               if (note2) { if (note2.style) note2.style.visibility = 'visible'; note2.textContent = 'التحميل واقف — بنعيد المحاولة تلقائيًا، أو اضغط تحديث.'; }
               setTimeout(function () {
                 if (!document.getElementById('boot-fallback')) return;
-                try { sessionStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1)); } catch (e) {}
+                try { sessionStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1)); } catch (e) { try{localStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1));}catch(e2){} }
                 startRefresh();
               }, 20000);
             } else {
               if (note2) { if (note2.style) note2.style.visibility = 'visible'; note2.textContent = 'التحميل واقف — اضغط تحديث، ولو فضل واقف اتأكد من النت وجرّب تاني.'; }
-              try { sessionStorage.removeItem('noor:boot-retry'); } catch (e) {}
+              try { sessionStorage.removeItem('noor:boot-retry'); localStorage.removeItem('noor:boot-retry'); } catch (e) {}
             }
           }
         }

@@ -964,8 +964,12 @@ export function TutorialOverlay({ active, presented = false,
     // Practice steps finish by really building, not press alone:
     // already standing counts; otherwise wait here for the build.
     const outcome = tutorialPressOutcome(
-      practiceDone(step, buildingThemes, practiceFlags, replay), celebrating);
+      practiceDone(step, buildingThemes, practiceFlags, replay), celebrating, waiting);
     if (outcome === 'ignore') return;
+    if (outcome === 'advance') {
+      if (replay || jitStepId) { if (jitStepId) markSeen(step.id); close(); return; }
+      const adv = tutorialAdvance(index); go(adv.next, false, adv.pause); return;
+    }
     if (outcome === 'premature') {
       setWaiting(true); setReaction('premature'); setShaking(true);
       window.setTimeout(() => setShaking(false), 450); return;
