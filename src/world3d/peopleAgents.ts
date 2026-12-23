@@ -1483,6 +1483,7 @@ export class PeopleAgentsManager {
     this.group.add(this.selectedRingMesh);
 
     this.sharedMats.push(
+      this.touchMergeMat,
       this.skinMat,
       this.farmerMat,
       this.strawMat,

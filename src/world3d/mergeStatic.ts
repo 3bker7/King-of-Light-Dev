@@ -246,6 +246,9 @@ export function mergeVertexColored(
     if (
       !mat.isMeshStandardMaterial ||
       mat.map ||
+      mat.transparent ||
+      mat.opacity < 1 ||
+      mat.vertexColors ||
       mat.metalness > 0.1 ||
       (mat.emissiveIntensity > 0 && mat.emissive.getHex() !== 0)
     ) {
@@ -328,8 +331,9 @@ export function mergeVertexColored(
   if (group[0].userData.agentId !== undefined) {
     merged.userData.agentId = group[0].userData.agentId;
   }
-  merged.matrixAutoUpdate = false;
-  merged.updateMatrix();
+  // Touch merge keeps a live matrix (Redmi safety
+  // precedent: merged building bodies stay live).
+  if (!material) { merged.matrixAutoUpdate = false; merged.updateMatrix(); }
   root.add(merged);
   for (const mesh of group) mesh.parent?.remove(mesh);
   return group.length - 1;
@@ -481,9 +485,6 @@ export function mergeVertexColoredDeep(
     merged.receiveShadow = meshes[0].receiveShadow;
     merged.renderOrder = meshes[0].renderOrder;
     merged.name = 'mergedVertexColored';
-  // Touch basic-material merge: never frustum-cull
-  // (Redmi-class disappearance guard, same as parts).
-  if (material) merged.frustumCulled = false;
     if (meshes[0].userData.agentId !== undefined) {
       merged.userData.agentId = meshes[0].userData.agentId;
     }

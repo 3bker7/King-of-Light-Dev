@@ -23,7 +23,7 @@ const w = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const t = readFileSync('src/world3d/textures.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2483', GAME_VERSION === 'V3.2483', GAME_VERSION);
+ok('version is V3.2484', GAME_VERSION === 'V3.2484', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32482-building-contact-shadow-test.ts'));
 
