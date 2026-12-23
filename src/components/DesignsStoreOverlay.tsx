@@ -109,14 +109,14 @@ function DesignCard({
 
   return (
     <div
-      className={`p-2.5 rounded-xl border space-y-2 ${
+      className={`min-w-0 p-2.5 rounded-xl border space-y-2 ${
         equippedHere
           ? 'bg-[#FDF8EC] border-[#C9962E]'
           : 'bg-[#FDF8EC] border-[#E3D3AC]'
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-extrabold text-[#2B2118] leading-snug">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <span className="min-w-0 text-xs font-extrabold text-[#2B2118] leading-snug break-words">
           {getPackageVariantDisplayName(packageId, themeId)}
         </span>
         <span
@@ -128,7 +128,7 @@ function DesignCard({
 
       <div>
         <span
-          className={`px-1.5 py-0.5 rounded-md border text-xs font-extrabold ${
+          className={`inline-block max-w-full break-words px-1.5 py-0.5 rounded-md border text-xs font-extrabold ${
             equippedHere
               ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
               : owned
@@ -155,7 +155,7 @@ function DesignCard({
                   buildPiecePreviewSelection(selection, themeId, packageId)
                 )
           }
-          className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
+          className="min-h-11 max-w-full whitespace-normal break-words leading-snug px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
         >
           {isPiecePreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
         </button>
@@ -164,7 +164,7 @@ function DesignCard({
             type="button"
             disabled={!onSetBuildingVariant}
             onClick={() => onSetBuildingVariant?.(themeId, packageId)}
-            className="min-h-11 px-3 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
+            className="min-h-11 max-w-full whitespace-normal break-words leading-snug px-3 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
           >
             تفعيل على هذا المبنى
           </button>
@@ -239,9 +239,9 @@ export function DesignsStoreOverlay({
       >
         {/* Header */}
         <div data-ui="store-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-4 py-3 shrink-0">
-          <div className="flex items-center gap-2.5 text-white">
+          <div className="flex items-center gap-2.5 text-white min-w-0">
             <div className="w-11 h-11 rounded-full bg-[#F2CA6B] text-[#14524A] flex items-center justify-center shadow shrink-0"><Gem className="w-6 h-6" /></div>
-            <div>
+            <div className="min-w-0 break-words">
               <h2 className="text-base font-black">صندوق الماس</h2>
               <p className="text-xs font-bold text-white/85">
                 بيت حزم المظهر المستقل — بجانب قصر الحاكم
@@ -273,7 +273,7 @@ export function DesignsStoreOverlay({
         <div className="flex-1 min-h-0 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
             {diamondBalanceView(state.adminDiamondCredit).linesAr.map((line) => (
-              <p key={line} className="text-xs font-bold text-[#4F3F2B] leading-relaxed whitespace-pre-line">
+              <p key={line} className="text-xs font-bold text-[#4F3F2B] leading-relaxed whitespace-pre-line break-words">
                 {line}
               </p>
             ))}
@@ -292,7 +292,7 @@ export function DesignsStoreOverlay({
               <button
                 type="button"
                 onClick={endPreview}
-                className="min-h-11 px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
+                className="min-h-11 max-w-full whitespace-normal break-words leading-snug px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
               >
                 إنهاء المعاينة
               </button>
@@ -300,12 +300,12 @@ export function DesignsStoreOverlay({
           )}
 
           {/* The two showcase axes */}
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5 min-w-0">
             <button
               type="button"
               onClick={() => setAxis('package')}
               aria-pressed={axis === 'package'}
-              className={`px-2.5 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
+              className={`min-w-0 whitespace-normal break-words leading-snug px-2.5 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                 axis === 'package'
                   ? 'bg-[#14524A] text-white shadow-sm border border-[#14524A]'
                   : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8] border border-[#DFC996]'
@@ -317,7 +317,7 @@ export function DesignsStoreOverlay({
               type="button"
               onClick={() => setAxis('building')}
               aria-pressed={axis === 'building'}
-              className={`px-2.5 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
+              className={`min-w-0 whitespace-normal break-words leading-snug px-2.5 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                 axis === 'building'
                   ? 'bg-[#14524A] text-white shadow-sm border border-[#14524A]'
                   : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8] border border-[#DFC996]'
@@ -346,18 +346,18 @@ export function DesignsStoreOverlay({
                         setSelectedPackageId(pkgId);
                         onSelectPackage?.(pkgId);
                       }}
-                      className={`w-full text-right p-2.5 rounded-xl border space-y-1 transition-colors ${
+                      className={`w-full min-w-0 text-right p-2.5 rounded-xl border space-y-1 transition-colors ${
                         isSelected
                           ? 'bg-[#FDF8EC] border-[#C9962E] shadow-sm'
                           : 'bg-[#F8EED6] border-[#E3D3AC] hover:bg-[#F3E7C6]'
                       }`}
                     >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="font-extrabold text-[#2B2118]">
+                      <span className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="min-w-0 break-words font-extrabold text-[#2B2118]">
                           {isSelected ? '✓ ' : ''}{pkg.nameAr}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 rounded-md border text-xs font-extrabold ${
+                          className={`min-w-0 max-w-full break-words px-1.5 py-0.5 rounded-md border text-xs font-extrabold ${
                             owned
                               ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
                               : 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]'
@@ -374,7 +374,7 @@ export function DesignsStoreOverlay({
                                 : getPackagePriceLabelAr(pkg)}
                         </span>
                       </span>
-                      <span className="block text-xs text-[#4F3F2B] leading-relaxed whitespace-pre-line">
+                      <span className="block text-xs text-[#4F3F2B] leading-relaxed whitespace-pre-line break-words">
                         {pkg.taglineAr}
                       </span>
                     </button>
@@ -389,7 +389,7 @@ export function DesignsStoreOverlay({
                     type="button"
                     disabled={!onClaimPackage}
                     onClick={() => onClaimPackage?.(selectedPackageId)}
-                    className="min-h-11 px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
+                    className="min-h-11 max-w-full whitespace-normal break-words leading-snug px-4 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-white text-xs font-extrabold transition-colors"
                   >
                     أخذ الحزمة — {getPackagePriceLabelAr(selectedPkg)}
                   </button>
@@ -398,7 +398,7 @@ export function DesignsStoreOverlay({
                     type="button"
                     disabled={selectedFullyApplied || !onApplyPackage}
                     onClick={() => onApplyPackage?.(selectedPackageId)}
-                    className={`min-h-11 px-4 rounded-xl text-xs font-extrabold transition-colors ${
+                    className={`min-h-11 max-w-full whitespace-normal break-words leading-snug px-4 rounded-xl text-xs font-extrabold transition-colors ${
                       selectedFullyApplied
                         ? 'bg-[#EFE2C2] text-[#8A5F12] cursor-default'
                         : 'bg-[#14524A] hover:bg-[#1B685E] text-white'
@@ -424,7 +424,7 @@ export function DesignsStoreOverlay({
                           )
                         )
                   }
-                  className="min-h-11 px-4 rounded-xl bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#7D530D] text-xs font-extrabold transition-colors"
+                  className="min-h-11 max-w-full whitespace-normal break-words leading-snug px-4 rounded-xl bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#7D530D] text-xs font-extrabold transition-colors"
                 >
                   {selectedPreviewed
                     ? 'إنهاء المعاينة'
@@ -441,7 +441,7 @@ export function DesignsStoreOverlay({
               )}
 
               {/* The package's designs as cards, not rows */}
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5 min-w-0">
                 {PACKAGE_COVERED_THEMES.filter(
                   (themeId) => selectedPkg.variants[themeId]
                 ).map((themeId) => (
@@ -456,13 +456,13 @@ export function DesignsStoreOverlay({
                   />
                 ))}
                 {/* The ground skin belongs to the package as a whole */}
-                <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-extrabold text-[#2B2118] leading-snug">
+                <div className="min-w-0 p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <span className="min-w-0 text-xs font-extrabold text-[#2B2118] leading-snug break-words">
                       أرضية المملكة — {selectedPkg.nameAr}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-md border text-xs font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES.original}`}
+                      className={`min-w-0 max-w-full break-words px-1.5 py-0.5 rounded-md border text-xs font-extrabold ${TIER_CHIP_CLASSES.original}`}
                     >
                       أرضية الحزمة
                     </span>
@@ -487,7 +487,7 @@ export function DesignsStoreOverlay({
                             )
                           )
                     }
-                    className="min-h-11 px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
+                    className="min-h-11 max-w-full whitespace-normal break-words leading-snug px-3 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold transition-colors"
                   >
                     {selectedPreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
                   </button>
@@ -520,7 +520,7 @@ export function DesignsStoreOverlay({
                     type="button"
                     onClick={() => setSelectedThemeId(themeId)}
                     aria-pressed={selectedThemeId === themeId}
-                    className={`px-2 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
+                    className={`max-w-full whitespace-normal break-words leading-snug px-2 min-h-11 rounded-xl text-xs font-extrabold transition-colors ${
                       selectedThemeId === themeId
                         ? 'bg-[#14524A] text-white shadow-sm border border-[#14524A]'
                         : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8] border border-[#DFC996]'
@@ -531,7 +531,7 @@ export function DesignsStoreOverlay({
                 ))}
               </div>
 
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5 min-w-0">
                 {PACKAGE_IDS.filter(
                   (pid) => THEME_PACKAGES[pid].variants[selectedThemeId]
                 ).map((pid) => (
