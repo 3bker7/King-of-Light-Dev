@@ -238,6 +238,14 @@ export function TutorialOverlay({ active, presented = false,
           `[data-tutorial-target="${k}"]`)]
           .some((n) => n.getAttribute('aria-expanded') === 'true'))) {
         typedOff.scrollIntoView({ block: 'center' });
+        // V3.2502 team audit: bank door below the
+        // palace fold scrolled and returned, needing
+        // a second guide press. Door beat clicks in
+        // the same press, aria-expanded read fresh.
+        if (action === 'open-door' &&
+            typedOff.getAttribute('aria-expanded') !== 'true') {
+          typedOff.click();
+        }
         return;
       }
       if (tries <= 0 || !step) return;
@@ -256,7 +264,11 @@ export function TutorialOverlay({ active, presented = false,
             `[data-tutorial-target="${routeKey}"]`)]
             .find((n) => usable(n) &&
               n.getAttribute('aria-expanded') !== 'true')
-        : routeKeys.length ? undefined
+        // V3.2502 team audit: use door inside the
+        // folded strip — routeKeys non-empty blocked
+        // this fallback and the guide was dead. No
+        // usable route: unfold pill/show-bar first,
+        // next attempt chains the route door.
         : [...document.querySelectorAll<HTMLElement>(
             '[aria-label="إظهار الشريط"],[data-ui="menu-pill"]')]
             .find((n) => usable(n) &&
@@ -614,12 +626,20 @@ export function TutorialOverlay({ active, presented = false,
           : null);
       const ringTarget = hit ?? fallback;
       const scrollKey = `${step.id}:${beat?.id ?? ''}:${beatTargetAr}`;
+      // V3.2502: locked typed target never auto-
+      // scrolls and never earns the guide hint —
+      // the guide cannot press it either.
+      const typedUsable = typedEls.some((n) =>
+        !(n as HTMLButtonElement).disabled &&
+        n.getAttribute('aria-disabled') !== 'true');
       // V3.2492: off-screen typed card got no ring
       // and no scroll — bring it into view once.
-      if (!ringTarget && typedEls.length &&
+      if (!ringTarget && typedUsable &&
           scrolledBeatRef.current !== scrollKey) {
         scrolledBeatRef.current = scrollKey;
-        typedEls.find((n) => n.getBoundingClientRect().width > 0)
+        typedEls.find((n) => n.getBoundingClientRect().width > 0 &&
+          !(n as HTMLButtonElement).disabled &&
+          n.getAttribute('aria-disabled') !== 'true')
           ?.scrollIntoView({ block: 'center' });
       }
       if (ringTarget && ringTarget.clip &&
@@ -645,7 +665,7 @@ export function TutorialOverlay({ active, presented = false,
               ? 'الشريط مطوي، اضغط إظهار الشريط الأول.'
               : 'الباب داخل القائمة، افتحها الأول.' }
         : ringRect ? null
-        : typedEls.length
+        : typedUsable
           ? { dir: 'hidden',
               textAr: 'اضغط «وديني هناك» أوصلك.' }
           : tutorialOffscreenHint(candidates, beatTargetAr));
@@ -792,7 +812,12 @@ export function TutorialOverlay({ active, presented = false,
       const el = ringTargetRef.current;
       // V3.2497 ChatGPT: re-check shown every frame —
       // an element hidden after selection kept pulsing.
-      if (!el || !el.isConnected || !isShownEl(el)) {
+      // V3.2502: disabled rechecked too — a target
+      // locked after selection clears its ring now,
+      // not at the next 400ms locate.
+      if (!el || !el.isConnected || !isShownEl(el) ||
+          (el as HTMLButtonElement).disabled ||
+          el.getAttribute('aria-disabled') === 'true') {
         setRing((prev) => prev === null ? prev : null);
         return;
       }
