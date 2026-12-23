@@ -618,17 +618,17 @@ export function TutorialOverlay({ active, presented = false,
         scrolledBeatRef.current = scrollKey;
         ringTarget.el.scrollIntoView({ block: 'center' });
       }
-      const markPt = beat?.target.kind === 'place'
-        ? getMarkRectRef.current?.() : null; // V3.2492 stale closure froze ring
-      const ringRect = markPt ? {
-        x: markPt.x - 36, y: markPt.y - 36, w: 72, h: 72 }
+      // V3.2493: place ring has ONE writer — the
+      // per-frame tracker. Locate writing it too
+      // raced a stale mark over the live projection.
+      const ringRect = beat?.target.kind === 'place' ? null
         : ringTarget ? clampGlowRing({
         x: ringTarget.rect.left - 6,
         y: ringTarget.rect.top - 6,
         w: ringTarget.rect.width + 12,
         h: ringTarget.rect.height + 12 }, window.innerWidth,
         window.innerHeight, ringTarget.clip) : null;
-      setRing(ringRect);
+      if (beat?.target.kind !== 'place') setRing(ringRect);
       ringTargetRef.current = ringTarget?.el ?? null;
       setOffHint(fallback
         ? { dir: 'hidden',
@@ -768,10 +768,16 @@ export function TutorialOverlay({ active, presented = false,
       raf = window.requestAnimationFrame(track);
       if (beat?.target.kind === 'place') {
         const pt = getMarkRectRef.current?.();
-        if (pt) {
-          const next = { x: pt.x - 36, y: pt.y - 36, w: 72, h: 72 };
-          setRing((prev) => near(prev, next) ? prev : next);
+        // V3.2493: absent/off-screen mark clears the
+        // ring — never a fixed pulse far from truth.
+        if (!pt || pt.x < 0 || pt.y < 0 ||
+            pt.x > window.innerWidth ||
+            pt.y > window.innerHeight) {
+          setRing((prev) => prev === null ? prev : null);
+          return;
         }
+        const next = { x: pt.x - 36, y: pt.y - 36, w: 72, h: 72 };
+        setRing((prev) => near(prev, next) ? prev : next);
         return;
       }
       const el = ringTargetRef.current;
