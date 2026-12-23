@@ -5034,7 +5034,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           kind={hudDetail}
           peopleFilterRequest={peopleFilterRequest}
           state={state}
-          onClose={() => setHudDetail(null)}
+          onClose={() => { setHudDetail(null); setPeopleFilterRequest(null); }}
           onOpenCitizen={(citizenId) => {
             // V3.672: registry row carries a living-registry id;
             // resolve to the live agent like search/family (V3.664)

@@ -70,6 +70,28 @@ export function HudDetailsPanel({
   useLayoutEffect(() => {
     if (hudScrollRef.current) hudScrollRef.current.scrollTop = 0;
   }, [kind, peopleFilterRequest?.nonce]);
+  // V3.2432 (team audit condition on V3.2431): the request is
+  // never cleared while the panel lives, and PopulationBody
+  // remounts on kind switch — without a consumed guard, a
+  // manual return to population re-applied the old search
+  // filter and jumped to it, breaking V3.2417 top landing.
+  // Consume the nonce after the 60ms landing scroll; repeat
+  // search presses carry a new nonce and land again. App also
+  // clears the request on close (manual reopen starts clean).
+  const [consumedPeopleFilterNonce, setConsumedPeopleFilterNonce] =
+    useState<number | null>(null);
+  const activePeopleFilterRequest =
+    peopleFilterRequest &&
+    peopleFilterRequest.nonce !== consumedPeopleFilterNonce
+      ? peopleFilterRequest
+      : null;
+  useEffect(() => {
+    if (!activePeopleFilterRequest || kind !== 'population') return;
+    const t = setTimeout(() => {
+      setConsumedPeopleFilterNonce(activePeopleFilterRequest.nonce);
+    }, 120);
+    return () => clearTimeout(t);
+  }, [kind, activePeopleFilterRequest]);
   // V3.2331: this non-modal panel must not cover the 64px dock.
   // Portrait bottom padding reserves dock + 12; the max-lg cap
   // keeps a full panel at top 76 / bottom dock-top-12 in both
@@ -100,7 +122,7 @@ export function HudDetailsPanel({
 
         {kind === 'gold' && <GoldBody state={state} />}
         {kind === 'population' && (
-          <PopulationBody state={state} onOpenCitizen={onOpenCitizen} onFix={onFix} peopleFilterRequest={peopleFilterRequest} />
+          <PopulationBody state={state} onOpenCitizen={onOpenCitizen} onFix={onFix} peopleFilterRequest={activePeopleFilterRequest} />
         )}
         {kind === 'satisfaction' && (
           <SatisfactionBody state={state} onFix={onFix} />
