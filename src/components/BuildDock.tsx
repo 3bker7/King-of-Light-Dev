@@ -695,12 +695,16 @@ export function BuildDock({
         </div>
       )}
 
-      {/* Mobile Bottom Icon Bar (56px tall) */}
+      {/* Mobile Bottom Icon Bar (56px tall). V3.2401 Instinct
+          live 360x740: «الاستثمار» label 49px clipped in the
+          46px button (7x48+gaps+px = 372 > 360 shrank buttons;
+          49 > 46 inner even unshrunk). Labels 11px (44.9 fits)
+          and gap/px tighten below 390 so buttons keep 48. */}
       {isNarrow && (
       <nav
         aria-label={STRINGS.buildDock.title}
         data-ui="bottom-homes"
-        className="lg:hidden h-[64px] w-full bg-[#0E3A34] border-t-2 border-[#C9962E]/60 px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center justify-around min-[560px]:justify-center gap-1 min-[560px]:gap-4 shrink-0 z-30"
+        className="lg:hidden h-[64px] w-full bg-[#0E3A34] border-t-2 border-[#C9962E]/60 px-1 min-[390px]:px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center justify-around min-[560px]:justify-center gap-0.5 min-[390px]:gap-1 min-[560px]:gap-4 shrink-0 z-30"
       >
         <button
           type="button"
@@ -718,7 +722,7 @@ export function BuildDock({
               : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]'
           }`}
         >
-          <Crown className="w-5 h-5" /><span className="text-xs font-black leading-none">القصر</span>
+          <Crown className="w-5 h-5" /><span className="text-[11px] font-black leading-none">القصر</span>
           {pendingLandRequests > 0 && (
             <span className="absolute -top-1 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C9962E] text-[#2B2118] border border-[#FBF3DF] text-xs font-extrabold flex items-center justify-center tabular-nums-latin">
               {pendingLandRequests}
@@ -728,7 +732,7 @@ export function BuildDock({
 
         <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء"
           className="min-h-11 w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
-          <Search className="w-5 h-5" /><span className="text-xs font-black leading-none">بحث</span>
+          <Search className="w-5 h-5" /><span className="text-[11px] font-black leading-none">بحث</span>
         </button>
         {CATEGORY_ORDER.map((cat) => {
           const locked = categoryAllLocked(cat);
@@ -759,7 +763,7 @@ export function BuildDock({
                     : 'bg-[#14524A] border-[#1E6259] text-[#FBF3DF]'
               }`}
             >
-              <CategoryIcon category={cat} className="w-5 h-5" /><span className="text-xs font-black leading-none">{STRINGS.categories[cat].split(' ')[0]}</span>
+              <CategoryIcon category={cat} className="w-5 h-5" /><span className="text-[11px] font-black leading-none">{STRINGS.categories[cat].split(' ')[0]}</span>
               {locked && (
                 <Lock className="w-2.5 h-2.5 absolute bottom-1 left-1 text-[#C9962E]" />
               )}
