@@ -210,6 +210,17 @@ export function BuildDock({
   // V3.443/V3.446: closing (Escape or picking a result) keeps the
   // query so «ارجع: البحث» restores field + results; only X clears.
   const searchResults = searchEverything(searchQuery, 12, { citizens, cubes, bridges });
+  // V3.2428: editing the query swaps the result list inside the
+  // same mounted scroll body, so it inherited the previous
+  // query's scrollTop and the new best results opened above the
+  // window. Reset to top on query change, before paint
+  // (V3.2410 pattern).
+  const searchResultsRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (searchResultsRef.current) {
+      searchResultsRef.current.scrollTop = 0;
+    }
+  }, [searchQuery]);
   // V3.252 build menu without confusion: locked buildings are NOT
   // filtered away. Every building in the category renders — unlocked
   // first, then locked dimmed with a lock, its name and the unlock
@@ -476,7 +487,7 @@ export function BuildDock({
             <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
               className="w-11 h-11 shrink-0 rounded-lg bg-[#E7D5AE]/60 flex items-center justify-center"><X className="w-4 h-4" /></button>
           </div>
-          <div className="mt-2 max-h-[50dvh] overflow-y-auto space-y-1">
+          <div ref={searchResultsRef} className="mt-2 max-h-[50dvh] overflow-y-auto space-y-1">
             {searchQuery.trim() && searchResults.length === 0 && (
               <div role="status" aria-live="polite" className="px-2 py-3 text-center text-xs font-bold text-[#6F5C43]">مفيش نتيجة لكده — جرّب كلمة تانية</div>
             )}

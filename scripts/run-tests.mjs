@@ -1568,6 +1568,7 @@ export const CURATED = [
   'tests/v32425-advisor-tab-strip-test.ts',
   'tests/v32426-claim-details-empty-test.ts',
   'tests/v32427-guest-button-landscape-test.ts',
+  'tests/v32428-search-results-top-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
