@@ -942,6 +942,7 @@ export class PeopleAgentsManager {
   private readonly noseMats: THREE.MeshStandardMaterial[];
   private readonly elderHairMat: THREE.MeshStandardMaterial;
   private readonly faceBasicMat: THREE.MeshBasicMaterial;
+  private readonly touchMergeMat: THREE.MeshBasicMaterial;
   private readonly faceGeoCache = new Map<string, THREE.BufferGeometry>();
   private readonly toolHandleGeo: THREE.CylinderGeometry;
   private readonly hoeBladeGeo: THREE.BoxGeometry;
@@ -1415,9 +1416,19 @@ export class PeopleAgentsManager {
     this.faceBasicMat = new THREE.MeshBasicMaterial({
       color: 0xbcbcbc, vertexColors: true, side: THREE.DoubleSide,
     });
+    // V3.2483 touch draw calls: body/limb pivots merge
+    // into basic vertex-coloured meshes (face already
+    // proves this renders on touch); white multiplier
+    // under baked colours, night-tinted like the rest.
+    this.touchMergeMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, vertexColors: true, side: THREE.DoubleSide,
+    });
     if (this.touchSafe) {
       this.basicPeopleMaterials.push({
         mat: this.faceBasicMat, base: new THREE.Color(0xbcbcbc),
+      });
+      this.basicPeopleMaterials.push({
+        mat: this.touchMergeMat, base: new THREE.Color(0xffffff),
       });
     }
     this.legMats = [
@@ -2139,15 +2150,17 @@ export class PeopleAgentsManager {
     // Limbs/tools live in pivot groups (not direct children) and the
     // pharaonic collar toggles visibility, so both stay unmerged.
     const collarMesh = bodyPivot.getObjectByName('pharaonicCollar');
+    const mergeMat = this.touchSafe ? this.touchMergeMat : undefined;
+    mergeVertexColored(
+      bodyPivot,
+      collarMesh ? new Set([collarMesh]) : undefined,
+      mergeMat
+    );
+    for (const pivot of [limbs.armL, limbs.armR, limbs.legL, limbs.legR,
+      limbs.elbowL!, limbs.elbowR!, limbs.kneeL!, limbs.kneeR!]) {
+      mergeVertexColored(pivot, undefined, mergeMat);
+    }
     if (!this.touchSafe) {
-      mergeVertexColored(
-        bodyPivot,
-        collarMesh ? new Set([collarMesh]) : undefined
-      );
-      for (const pivot of [limbs.armL, limbs.armR, limbs.legL, limbs.legR,
-        limbs.elbowL!, limbs.elbowR!, limbs.kneeL!, limbs.kneeR!]) {
-        mergeVertexColored(pivot);
-      }
       freezeStaticMatrices(root);
     } else {
       // Touch: simplest guaranteed-visible basic material per part,

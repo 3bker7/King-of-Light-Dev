@@ -29,7 +29,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2482', GAME_VERSION === 'V3.2482', GAME_VERSION);
+ok('version is V3.2483', GAME_VERSION === 'V3.2483', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32481-legs-hands-visible-test.ts'));
 

@@ -232,7 +232,8 @@ const vertexColorMat = new THREE.MeshStandardMaterial({
  */
 export function mergeVertexColored(
   root: THREE.Object3D,
-  exclude?: ReadonlySet<THREE.Object3D>
+  exclude?: ReadonlySet<THREE.Object3D>,
+  material?: THREE.Material
 ): number {
   root.updateMatrixWorld(true);
   const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -317,10 +318,13 @@ export function mergeVertexColored(
   geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
   geo.setIndex(new THREE.BufferAttribute(indexArr, 1));
   geo.computeBoundingSphere();
-  const merged = new THREE.Mesh(geo, vertexColorMat);
+  const merged = new THREE.Mesh(geo, material ?? vertexColorMat);
   merged.castShadow = cast;
   merged.receiveShadow = recv;
   merged.name = 'mergedVertexColored';
+  // Touch basic-material merge: never frustum-cull
+  // (Redmi-class disappearance guard, same as parts).
+  if (material) merged.frustumCulled = false;
   if (group[0].userData.agentId !== undefined) {
     merged.userData.agentId = group[0].userData.agentId;
   }
@@ -477,6 +481,9 @@ export function mergeVertexColoredDeep(
     merged.receiveShadow = meshes[0].receiveShadow;
     merged.renderOrder = meshes[0].renderOrder;
     merged.name = 'mergedVertexColored';
+  // Touch basic-material merge: never frustum-cull
+  // (Redmi-class disappearance guard, same as parts).
+  if (material) merged.frustumCulled = false;
     if (meshes[0].userData.agentId !== undefined) {
       merged.userData.agentId = meshes[0].userData.agentId;
     }
