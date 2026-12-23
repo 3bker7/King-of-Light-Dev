@@ -366,12 +366,19 @@ export function BuildDock({
                       : 'bg-[#EFE6D2] border-[#DFD2B6]'
             }`}
           >
-            <div className="flex items-stretch">
+            {/* V3.2501: tutorial target on the card ROW
+                (select + «؟») — on the inner select
+                button alone the pulse centred +25.5px
+                right of the card; on the outer card it
+                would swallow the materials strip below
+                (team audit). Locked: aria-disabled. */}
+            <div className="flex items-stretch"
+              data-tutorial-target={`card:${id}`}
+              aria-disabled={isLocked || undefined}>
               <button
                 type="button"
                 disabled={isLocked}
                 aria-label={`بطاقة بناء ${STRINGS.themes[id].name}`}
-                data-tutorial-target={`card:${id}`}
                 onClick={() => handlePickTheme(id, isShortMaterials)}
                 className={`min-h-11 flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${
                   isLocked ? 'opacity-55 grayscale' : ''

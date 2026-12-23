@@ -1505,19 +1505,20 @@ export function currentTutorialBeat(beats: TutorialBeat[]) {
 // V3.2488/V3.2491 Instinct live: «وديني هناك»
 // opened the panel and the text advanced (step 1),
 // step 2 matched, step 3 fly measured (0,0).
-// Guide law (V3.2497 Instinct V3.2493): guide
-// press advanced step 1 text because it clicked
-// the door itself. Guide reveals/scrolls to the
-// door and opens route doors before it, flies to
-// the mark — progress only on player's own press
-// on the door/card/use/place.
+// Guide law (V3.2501 Instinct V3.2497 regression):
+// reveal-only left «وديني هناك» pressing twice with
+// the door never opening — owner law is press the
+// thing and it takes me there. Guide opens the DOOR
+// beat itself and progress comes from the real
+// opened state; it still never chooses a card, uses
+// a control, places, claims or spends.
 export type TutorialGuideAction =
   'open-door' | 'scroll-only' | 'open-place' |
   'fly-place' | 'none';
 export function tutorialGuideAction(
   beat: TutorialBeat | null): TutorialGuideAction {
   if (!beat || beat.target.kind === 'none') return 'none';
-  if (beat.id === 'open') return 'scroll-only';
+  if (beat.id === 'open') return 'open-door';
   if (beat.id === 'choose') return 'scroll-only';
   if (beat.id === 'use') return 'open-place';
   if (beat.id === 'place') return 'fly-place';

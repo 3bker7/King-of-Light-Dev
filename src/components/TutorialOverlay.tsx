@@ -150,12 +150,12 @@ export function TutorialOverlay({ active, presented = false,
     // treasury gold door, never an Arabic substring.
     : step?.id === 'welcome-treasury'
       ? 'panel:welcome-treasury' : '';
-  // V3.2488/V3.2491 Instinct live: guide opened the
-  // panel and text advanced; fly measured (0,0).
-  // Guide law: reveal the door, open route doors
-  // before a use/card target, fly to the mark —
-  // NEVER press the target itself. Progress is the
-  // player's own press on the glowing target.
+  // V3.2501 Instinct V3.2497 regression: reveal-only
+  // guide pressed twice, door never opened. Guide
+  // law: open the DOOR beat itself (progress from
+  // the real opened state), open route doors before
+  // a card/use target, scroll to the card, fly to
+  // the mark — never choose/use/place/claim/spend.
   // V3.2495: computed-invisible law — display/
   // visibility/opacity/aria-hidden on the element or
   // any ancestor means the player cannot see it, so
@@ -184,6 +184,7 @@ export function TutorialOverlay({ active, presented = false,
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 &&
         !(el as HTMLButtonElement).disabled &&
+        el.getAttribute('aria-disabled') !== 'true' &&
         isShownEl(el);
     };
     const findTarget = (): HTMLElement | undefined => {
@@ -212,10 +213,16 @@ export function TutorialOverlay({ active, presented = false,
     const attempt = (tries: number) => {
       const el = findTarget();
       if (el) {
-        // V3.2497: guide never presses the target
-        // itself — reveal it; player's own press on
-        // the glowing door/card/use advances.
-        el.scrollIntoView({ block: 'center' });
+        // V3.2501: door beat — guide opens the door
+        // itself, never toggles an expanded door shut.
+        // Card/use beats only reveal; the player's own
+        // press on the glowing card/control advances.
+        if (action === 'open-door' &&
+            el.getAttribute('aria-expanded') !== 'true') {
+          el.click();
+        } else {
+          el.scrollIntoView({ block: 'center' });
+        }
         return;
       }
       // V3.2492: typed target exists but off-screen
@@ -571,7 +578,10 @@ export function TutorialOverlay({ active, presented = false,
               ? coverOf(n as HTMLElement, r, clip) : undefined,
             // V3.2081: a disabled (level-locked) card cannot
             // receive the ordered press — never ring it.
-            disabled: (n as HTMLButtonElement).disabled === true,
+            // V3.2501: whole-card target carries
+            // aria-disabled when locked.
+            disabled: (n as HTMLButtonElement).disabled === true ||
+              n.getAttribute('aria-disabled') === 'true',
             hidden: match ? !isShownEl(n as HTMLElement) : false,
             inSideMenu: !!n.closest('[data-ui="side-menu"]'),
             menuPill,
