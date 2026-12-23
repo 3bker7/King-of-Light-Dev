@@ -644,6 +644,16 @@ export function PalaceOfficesOverlay({
     }),
     [citizens, state.cubes, peopleQuery, peopleFilter, peoplePage, totalMonths]
   );
+  // V3.2420: prev/next sit at the bottom of a 20-row page in the
+  // shared scroll body; the V3.2413 tab reset never fired on page
+  // change, so the new page inherited the bottom offset and its
+  // first rows opened scrolled away. Reset before paint on page
+  // change (search/filter reset page to 0, so they top too).
+  useLayoutEffect(() => {
+    if (palaceScrollRef.current) {
+      palaceScrollRef.current.scrollTop = 0;
+    }
+  }, [peoplePage]);
 
   const visaApplicants = useMemo(() => {
     if (!isOnlineWorld) return [];
