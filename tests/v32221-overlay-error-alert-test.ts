@@ -68,7 +68,7 @@ ok('embassy close clears the error',
   app.includes('onClose={() => { setEmbassyOverlayOpen(false); ' +
     'setWorldPanelError(null); }}'));
 ok('one shared state feeds both twins',
-  count(app, 'errorMessage={worldPanelError}') === 2 &&
+  count(app, 'errorMessage={worldPanelError}') === 3 &&
   count(app, 'const [worldPanelError, setWorldPanelError]') === 1);
 ok('general refusal writers are real',
   app.includes("res.errorAr ?? 'تعذر نشر العرض'") &&

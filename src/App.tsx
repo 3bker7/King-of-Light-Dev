@@ -941,6 +941,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     AdvisorTab | undefined
   >(undefined);
   const [sharedWorldOpen, setSharedWorldOpen] = useState(false);
+  // V3.2449: declared beside sharedWorldOpen (before
+  // closeFullPanelByKind) so every close path can clear it.
+  const [promoMessage, setPromoMessage] = useState<string | null>(null);
   const [marketOverlayOpen, setMarketOverlayOpen] = useState(false);
   // V3.886: search press for a market tab opens the panel on it.
   const [marketTabRequest, setMarketTabRequest] =
@@ -1071,7 +1074,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setDesignsStoreOpen(false);
     } else if (kind === 'bank') setBankOverlayOpen(false);
     else if (kind === 'advisor') setAdvisorOverlayOpen(false);
-    else if (kind === 'shared') setSharedWorldOpen(false);
+    else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); } // V3.2449: Escape/replacement close clears stale redeem result, else reopen shows it over empty input
     else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null); setWorldPanelError(null); } // V3.2437/V3.2440/V3.2441: Escape/replacement close clears stale tab request + seller filter + error banner, else manual reopen lands filtered / error crosses panels
     else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); } // V3.2438/V3.2441: Escape/replacement close clears stale target + error banner, else manual reopen arms old host
     else if (kind === 'worldmap') { setWorldMapOpen(false); setWorldPanelError(null); } // V3.2447: Escape/replacement close clears map error, else guest reopen shows it stale (fetcher returns early)
@@ -1529,7 +1532,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [ownSubscription, setOwnSubscription] = useState<AdminSubscription | null>(null);
   const [pricingConfig, setPricingConfig] = useState<PricingConfig | null>(null);
   const [pinnedBroadcast, setPinnedBroadcastState] = useState<{ title: string; body: string } | null>(null);
-  const [promoMessage, setPromoMessage] = useState<string | null>(null);
   const ownProActive =
     isSubscriptionProLive(ownSubscription, Date.now()) ||
     isPromoProLive(state, Date.now());
@@ -4184,6 +4186,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
       }
       await signOutWorld();
+      setPromoMessage(null); // V3.2449: previous account's redeem result never crosses sign-out
       setCloudSyncStatus('local-only');
     } catch (err) {
       setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
@@ -4810,7 +4813,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setOpenOfficeTab(null);
     setBankOverlayOpen(false);
     setAdvisorOverlayOpen(false);
-    setSharedWorldOpen(false);
+    setSharedWorldOpen(false); setPromoMessage(null); // V3.2449: previous kingdom's redeem result never crosses reign/restore
     setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
     setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
     setWorldMapOpen(false);
@@ -4880,7 +4883,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setOpenOfficeTab(null);
       setBankOverlayOpen(false);
       setAdvisorOverlayOpen(false);
-      setSharedWorldOpen(false);
+      setSharedWorldOpen(false); setPromoMessage(null); // V3.2449: previous kingdom's redeem result never crosses reign/restore
       setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
       setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
       setWorldMapOpen(false);
@@ -6002,7 +6005,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onSyncNow={handleSyncCloudNow}
           onRedeemPromo={(code) => void handleRedeemPromo(code)}
           promoMessage={promoMessage}
-          onClose={() => setSharedWorldOpen(false)}
+          onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); }}
         />
       )}
 

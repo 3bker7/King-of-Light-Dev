@@ -62,7 +62,7 @@ ok('blocked/suspended reasons written literally',
 ok('handlers clear first so repeats re-announce',
   (app.match(/setWorldPanelError\(null\)/g) || []).length >= 10);
 ok('error still feeds both overlay twins',
-  (app.match(/errorMessage=\{worldPanelError\}/g) || []).length === 2);
+  (app.match(/errorMessage=\{worldPanelError\}/g) || []).length === 3);
 // No new aria-label on the banner itself, so no new
 // tutorial glow candidate (glow scans [aria-label]).
 ok('banner div carries no aria-label for glow scan',

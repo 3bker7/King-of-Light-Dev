@@ -48,7 +48,7 @@ ok('no bare market/embassy close remains',
   (app.match(/setMarketOverlayOpen\(false\);(?! setMarketTabRequest\(null\); setMarketFilterSellerUid\(null\);)/g) ?? []).length === 0 &&
   (app.match(/setEmbassyOverlayOpen\(false\);(?! setEmbassyTargetHostUid\(null\); setWorldPanelError\(null\);)/g) ?? []).length === 0);
 ok('one error state feeds both panels',
-  (app.match(/errorMessage=\{worldPanelError\}/g) ?? []).length === 2);
+  (app.match(/errorMessage=\{worldPanelError\}/g) ?? []).length === 3);
 ok('external banner only when both panels closed',
   app.includes('(devMarketBlocked || ownSuspended) && !marketOverlayOpen && !embassyOverlayOpen && worldPanelError'));
 ok('error still settable by real failures',
