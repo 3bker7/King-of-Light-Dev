@@ -123,11 +123,40 @@ const MAX_VISIBLE_AGENTS = MAX_VISIBLE_CITIZEN_FIGURES;
  * familyCycle ran, so at 36 bound seats every child age<14
  * vanished from the world. Reserve up to 2 slots for real
  * available children; never reserve the whole target. */
-/** V3.2525: crowded escape may roam 5.2u, but WORKING shift
- * check cancels beyond 5u from work spot — escape ejected the
- * worker from his shift. Working escape stays in mill range. */
+/** V3.2525/V3.2527: crowded escape may roam 5.2u, but a
+ * WORKING mill stays within 1.0u of the work-spot anchor
+ * (shift check cancels beyond 1.8u) — inside the workplace
+ * or right beside it, never an empty cube away. */
 export function millAnchorCap(state: string, crowdedEscape: boolean): number {
   return state === 'WORKING' ? 1.0 : crowdedEscape ? 5.2 : 3.4;
+}
+/** V3.2541: crowding-separation offset cap. A WORKING body
+ * stands inside his workplace or right beside it (owner law,
+ * Stronghold): his logical mill wander is already capped at
+ * 1.0u, but the visual separation fan-out had no WORKING
+ * exception, so a standing worker in a crowd earned 2.3u and
+ * rendered far from his work spot. WORKING caps at 0.55u in
+ * every crowd/motion case; everyone else keeps the proven
+ * fan-out (standing crowd 2.3, moving crowd 1.45, else 1.0). */
+export function separationCap(
+  state: string | null, moving: boolean, neighbours: number,
+): number {
+  if (state === 'WORKING') return 0.55;
+  return moving
+    ? neighbours >= 4 ? 1.45 : 1.0
+    : neighbours >= 2 ? 2.3 : 1.0;
+}
+/** Clamp a separation offset candidate to the cap, preserving
+ * direction. Applied to EVERY candidate (including the held
+ * current offset) so a stale offset above the cap decays at
+ * the rate cap instead of parking the body away from its
+ * lawful point forever. */
+export function clampSeparationOffset(
+  x: number, z: number, cap: number,
+): [number, number] {
+  const len = Math.hypot(x, z);
+  if (len <= cap || len < 1e-9) return [x, z];
+  return [(x / len) * cap, (z / len) * cap];
 }
 export function visibleChildReserve(
   targetCount: number, availableChildren: number,
@@ -3127,25 +3156,22 @@ export class PeopleAgentsManager {
           tx = me.moving ? 0 : mySepX;
           tz = me.moving ? 0 : mySepZ;
         }
-        const tl = Math.hypot(tx, tz);
         // A crowd earns a wider fan: with 4+ neighbours inside the
         // personal radius, a 1.0 ring cannot hold everyone at body
         // width. A walking citizen may reach 1.45; a STANDING one
         // (a family at its own doorstep, a gathering at a venue)
         // may spread to 2.3 — people mill around a doorway, they
-        // do not stack on one point.
-        const capLen = me.moving
-          ? neighbours >= 4
-            ? 1.45
-            : 1.0
-          : neighbours >= 2
-            ? 2.3
-            : 1.0;
-        if (tl > capLen) {
-          tx = (tx / tl) * capLen;
-          tz = (tz / tl) * capLen;
-        }
-        const candidates: [number, number][] = [
+        // do not stack on one point. V3.2540: a WORKING body is
+        // the exception — 0.55u always, inside/beside his work.
+        const capLen = separationCap(a?.state ?? null, me.moving, neighbours);
+        [tx, tz] = clampSeparationOffset(tx, tz, capLen);
+        // Every candidate is clamped to the cap: the escape
+        // steps and the held current offset are built from the
+        // PREVIOUS offset, which may exceed today's cap (a
+        // worker who just started his shift, a crowd that
+        // thinned) — unclamped, the deadband held that stale
+        // offset forever. Clamped, it decays at the rate cap.
+        const candidates: [number, number][] = ([
           [tx, tz],
           [tx * 0.55, tz * 0.55],
           [-tz, tx],
@@ -3157,9 +3183,13 @@ export class PeopleAgentsManager {
           [mySepX - tz * 0.18, mySepZ + tx * 0.18],
           [mySepX + tz * 0.18, mySepZ - tx * 0.18],
           [mySepX, mySepZ],
-        ];
-        let chosenX = mySepX;
-        let chosenZ = mySepZ;
+        ] as [number, number][]).map(([cx, cz]) =>
+          clampSeparationOffset(cx, cz, capLen));
+        // Fallback is the clamped current offset, not the raw
+        // one: if every candidate is rejected, a stale over-cap
+        // offset still decays toward the cap instead of parking.
+        let [chosenX, chosenZ] =
+          clampSeparationOffset(mySepX, mySepZ, capLen);
         // Corridor rule (owner, 2026-12-05): separation may never
         // push a body INTO a corridor pinch — a fan-out that parks
         // citizens inside a sub-two-abreast slit is the door jam

@@ -4,7 +4,7 @@ let pass=0,fail=0;const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.l
 const store=new Map<string,string>();
 (globalThis as any).localStorage={getItem:(k:string)=>store.has(k)?store.get(k)!:null,setItem:(k:string,v:string)=>{store.set(k,String(v))},removeItem:(k:string)=>{store.delete(k)}};
 const a:any=await import('../src/game/advisor');
-ok('version V3.2540',GAME_VERSION==='V3.2540',GAME_VERSION);
+ok('version V3.2541',GAME_VERSION==='V3.2541',GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v32539-advisor-pill-identity-test.ts'"));
 ok('identity key shape',typeof a.advisorPillDismissalStorageKey==='function'&&a.advisorPillDismissalStorageKey('guest')==='noor:advisor-pill-dismissed:v2:guest'&&a.advisorPillDismissalStorageKey('uid:A')==='noor:advisor-pill-dismissed:v2:uid%3AA');
 a.saveAdvisorPillDismissals?.('uid:A',['0:water']);

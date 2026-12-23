@@ -7,7 +7,7 @@ let pass=0,fail=0;const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.l
 // outer else, so the whole early script failed to parse and the
 // 20s retry / asset-error recovery never armed.
 const html=readFileSync('index.html','utf8');
-ok('version V3.2540',GAME_VERSION==='V3.2540',GAME_VERSION);
+ok('version V3.2541',GAME_VERSION==='V3.2541',GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v32540-boot-watchdog-brace-test.ts'"));
 const inline=[...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 ok('inline watchdog script present',inline.some(s=>s.includes('function attemptRetry()')));

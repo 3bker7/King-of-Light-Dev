@@ -13,7 +13,7 @@ const store=new Map<string,string>();
 };
 const tutorial:any=await import('../src/game/tutorial');
 const save:any=await import('../src/game/save');
-ok('version V3.2540',GAME_VERSION==='V3.2540',GAME_VERSION);
+ok('version V3.2541',GAME_VERSION==='V3.2541',GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v32538-tutorial-identity-test.ts'"));
 ok('identity key shape',typeof tutorial.tutorialStorageKey==='function'
   &&tutorial.tutorialStorageKey('guest')==='noor:tutorial:v2:guest'
