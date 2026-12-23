@@ -654,7 +654,14 @@ export function personalSatisfactionScore(input: {
     Math.max(-15, Math.min(15, Math.round(Math.max(-100, Math.min(100, input.mood)) / 2))) +
     Math.max(-5, Math.min(5, Math.round(Math.max(-100, Math.min(100, input.opinionOfKing ?? 0)) / 5)))));
   const personalScore = Math.max(0, Math.min(cap, base + feelingDelta + (input.taxMoodDelta ?? 0)));
-  const capReasonAr = base + feelingDelta > cap
+  // V3.2529 Instinct live: all basics 100 + positive feeling named
+  // «مفيش ماء» at satisfaction/water 100 (tie chose water), while a
+  // dry citizen with neutral feeling got no reason at all. The cap
+  // binds only below 100, by weighted score or by feeling/tax.
+  const capBinds = cap < 100 &&
+    (Math.round(weighted) > cap ||
+      base + feelingDelta + (input.taxMoodDelta ?? 0) > cap);
+  const capReasonAr = capBinds
     ? input.waterScore <= input.foodScore && input.waterScore <= input.housingScore
       ? 'مفيش ماء واصل، فالرضا محبوس'
       : input.foodScore <= input.housingScore

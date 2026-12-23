@@ -1,6 +1,6 @@
 {
- "version": "V3.2527",
- "digest": "0562a7830d21888581952102c40e44ccee0794c62aa06c20cc91414ebef3e89f",
+ "version": "V3.2529",
+ "digest": "c0b95adc15e49f798a41f8801e56378fd34e1a6a865495b5cb76f3d15bcbe07d",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "b08f7134422a888ea51bf306eeeb2bf02a1eb48036e80b34661ae273e931571d"
+   "sha256": "86bbf808aca46d64289c903284f4d457d114e7645eb393f325ba959258e18af4"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "6cefbe180572545e8c1818319b52aee0d4f9a2116ae90b85c510aa9626d277a7"
+   "sha256": "57d4d9da79ee7ef3680f3abd6ff578c43503eee6cf46034f6bfaccfc1570a637"
   },
   {
    "path": "src/game/aging.ts",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/businessSignals.ts",
-   "sha256": "70f77f8f83a11e7ca635e462909e01c136be37ece5e48ab2ce8f1997b98e8774"
+   "sha256": "ecfdb354dbec365a5216315559d6548cb654e86cb38a055923cc146561d6e5a0"
   },
   {
    "path": "src/game/capacityLedger.ts",
@@ -1148,7 +1148,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "ca5ef0a274c2ed658e754e0bb05f1cac956e6b665d44aef22ad5a4157720fda7"
+   "sha256": "1976400481944b0fd143317ff9d4914460ed573b0100babec67b902e6ab5d98b"
   },
   {
    "path": "src/game/mood.ts",
@@ -1208,7 +1208,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "2565e24d806f43a76c6ae2c1a56538985f17015441d74a4055f699494c0c0a10"
+   "sha256": "b04db8656617765ab559df655283b2c27f1e32a1157e4e6c4892899dfc714c15"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1276,7 +1276,7 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "914df196410a5866b18455733fbfb3e54198ccc6ec00fd0de983cc6f466c5da4"
+   "sha256": "8117fcea18b14c78a71923b3718b981c3a48a1a8822a6f9019771d00a2c1dd92"
   },
   {
    "path": "src/game/production.ts",
@@ -1344,7 +1344,7 @@
   },
   {
    "path": "src/game/schedules.ts",
-   "sha256": "83fb5c10fc5fac8734f4b578c399a6364ba218ac0a2db16816c81ea9c7946c16"
+   "sha256": "2135fdd1646d4790e4981fd81631da89aa3f5e1a089179f9b63be5a501c084a4"
   },
   {
    "path": "src/game/secondaryWork.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "c45c69f296bbb31e0d553431b4b677d9036a8ec139af7ace9f5c7e81653e0923"
+   "sha256": "88937ea20858ae36fd7e60a3e4a89bcb317fae79166fe85e859d4c1effa09e98"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "2b16929792f24e73d05d8a1201b1d6569c962c02db7827c6e3c5df6a126b985f"
+   "sha256": "30116b2d8d94aa4a741993bcbff8b1daf59f12a93193cbbe2d3b4e0edb0548ff"
   },
   {
    "path": "src/game/visas.ts",
