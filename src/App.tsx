@@ -1384,8 +1384,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       const pos = myWorldKingdom
         ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy }
         : state.myWorldPos ?? { wx: 0, wy: 0 };
+      // V3.2461: capture (never bump) the uid generation — a slow
+      // reply landing after sign-out/account-switch must not refill
+      // the cleared neighbour list; bumping here would abort the
+      // concurrent market/embassy refreshes sharing this token.
+      const token = worldFetchTokenRef.current;
       void fetchWorldKingdomsNearest(pos, 200)
-        .then((kingdoms) => { if (kingdoms.length) setWorldKingdoms((prev) => mergeWorldKingdoms(prev, kingdoms)); })
+        .then((kingdoms) => {
+          if (token !== worldFetchTokenRef.current) return;
+          if (kingdoms.length) setWorldKingdoms((prev) => mergeWorldKingdoms(prev, kingdoms));
+        })
         .catch(() => { /* next minute retries */ });
     };
     const id = setInterval(tick, 60000);
