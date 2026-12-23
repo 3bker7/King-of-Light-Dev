@@ -1610,6 +1610,7 @@ export const CURATED = [
   'tests/v32467-search-citizen-land-scene-test.ts',
   'tests/v32468-search-full-layer-scene-test.ts',
   'tests/v32469-bare-full-layer-doors-test.ts',
+  'tests/v32470-alert-toast-scene-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

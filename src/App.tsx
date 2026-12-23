@@ -3239,6 +3239,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // cube's alert card — even with a build tool armed. The tool is
   // disarmed, never placed on the plot beneath the mark.
   const handleAlertBadgeClick = (cubeId: number) => {
+    // V3.2470: badge selection replaces scene panels on phones,
+    // like tapping the world (desktop multi-panel law kept).
+    if (isNarrow) {
+      setObjectivesOpen(false);
+      setProvincesOpen(false);
+    }
     setActiveBuildTheme(null);
     setPendingLandBuild(null);
     setPulsingTheme(null);
@@ -3585,6 +3591,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setPulsingTheme(null);
     setOpenBuildCategory(null);
     setObjectivesOpen(false);
+    setProvincesOpen(false); // V3.2470: provinces joins the toast close list
     clearCitizenSelection();
     setKingdomCardOpen(false);
     setSelectedCubeId(toast.focusCubeId);
