@@ -41,6 +41,12 @@ export interface WorldCanvasHandle {
   getAgentIdForCitizen: (citizenId: number) => number | null;
   focusNeighbourKingdom: (uid: string) => boolean;
   focusHomeKingdom: () => void;
+  // V3.2480: App's card-press fly (V3.2475/2477)
+  // called these on the handle, but they were
+  // never exposed — TypeError on every press,
+  // arming applied, camera never flew.
+  cameraTargetWorld: () => { x: number; z: number };
+  focusOnWorldPoint: (x: number, z: number) => void;
 }
 
 interface WorldCanvasProps {
@@ -248,6 +254,11 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         focusNeighbourKingdom: (uid: string) =>
           engineRef.current?.focusNeighbourKingdom(uid) ?? false,
         focusHomeKingdom: () => engineRef.current?.focusHomeKingdom(),
+        cameraTargetWorld: () =>
+          engineRef.current?.cameraTargetWorld() ?? { x: 45, z: 45 },
+        focusOnWorldPoint: (x: number, z: number) => {
+          engineRef.current?.focusOnWorldPoint(x, z);
+        },
       }),
       []
     );

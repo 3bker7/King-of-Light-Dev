@@ -141,7 +141,7 @@ export function TutorialOverlay({ active, presented = false,
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
   // V3.2065: build steps walk open -> choose card -> place;
   // the glow rings the current beat's real place.
-  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel) : [];
+  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay) : [];
   const beat = currentTutorialBeat(beats);
   const beatTargetAr = beat ? beat.targetAr : step?.targetAr ?? '';
   // V3.2070 «مفيش ديناميكية»: completing a beat reacts live —
@@ -596,7 +596,7 @@ export function TutorialOverlay({ active, presented = false,
   const hasPractice = !!(step?.practiceTheme ||
     step?.practiceThemes?.length || step?.practiceFlag);
   const builtNow = hasPractice && !!step &&
-    practiceDone(step, buildingThemes, practiceFlags);
+    practiceDone(step, buildingThemes, practiceFlags, replay);
   useEffect(() => {
     if (!hasPractice) return;
     // V3.2339: capture at presentation/arming, even while
@@ -661,7 +661,7 @@ export function TutorialOverlay({ active, presented = false,
     // Practice steps finish by really building, not press alone:
     // already standing counts; otherwise wait here for the build.
     const outcome = tutorialPressOutcome(
-      practiceDone(step, buildingThemes, practiceFlags), celebrating);
+      practiceDone(step, buildingThemes, practiceFlags, replay), celebrating);
     if (outcome === 'ignore') return;
     if (outcome === 'premature') {
       setWaiting(true); setReaction('premature'); setShaking(true);

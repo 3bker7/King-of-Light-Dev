@@ -1293,6 +1293,10 @@ export class WorldEngine {
     this.validPlotsMesh.count = 0;
     this.validPlotsMesh.visible = false;
     this.validPlotsMesh.renderOrder = 11;
+    // V3.2480: instanced bounding sphere is computed
+    // once and never invalidated — later marks
+    // outside it would be culled wholesale.
+    this.validPlotsMesh.frustumCulled = false;
     this.validPlotsMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
     // Element 3: Shared golden shimmer geometry & material for purchasable adjacent land
@@ -4533,8 +4537,9 @@ export class WorldEngine {
         .join('|'),
     ].join('#');
     if (signature === this.lastValidPlotsSignature) return;
-    this.lastValidPlotsSignature = signature;
-
+    // V3.2480: signature saved only after a
+    // successful compute below — a throw mid-way
+    // must not poison the cache forever.
     const ctx = this.placementContext(state);
     const def = THEMES[themeId];
     const matrix = new THREE.Matrix4();
@@ -4583,6 +4588,7 @@ export class WorldEngine {
     if (this.validPlotsMesh.instanceColor) {
       this.validPlotsMesh.instanceColor.needsUpdate = true;
     }
+    this.lastValidPlotsSignature = signature;
   }
 
   private updateHoverDecal(): void {

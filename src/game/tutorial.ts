@@ -167,7 +167,17 @@ export function practiceBuildingThemes(cubes: {
 /** Real practice: a build step is done only when its building
  *  theme actually stands (either half). Other steps: done. */
 export function practiceDone(step: TutorialStep, buildingThemes: string[],
-  practiceFlags: string[] = []) {
+  practiceFlags: string[] = [], replay = false) {
+  // V3.2480 (Instinct live 14:13 on V3.2478): guide
+  // replay «الماء أولًا» showed 3 checkmarks before
+  // any press and zero glow — clearing session
+  // flags at pick was not enough, because a theme
+  // step derives placed from the standing staffed
+  // building in the save. Replay re-teaches: only
+  // a placement made during the replay itself
+  // (build-placed, cleared at pick) finishes it.
+  if (replay && (step.practiceTheme || step.practiceThemes?.length))
+    return practiceFlags.includes('build-placed');
   // V3.2474 owner defect: «ابنِ من هنا» finishes on a
   // real placement (build-placed), never on choosing
   // a card. V3.2477 (Instinct live 13:46): any
@@ -1234,7 +1244,7 @@ export function tutorialOpenBeat(theme: string,
 }
 export function tutorialBeats(step: TutorialStep,
   buildingThemes: string[], practiceFlags: string[] = [],
-  playerLevel = 1): TutorialBeat[] {
+  playerLevel = 1, replay = false): TutorialBeat[] {
   const themes = [
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
@@ -1248,7 +1258,7 @@ export function tutorialBeats(step: TutorialStep,
   // a different building still counts as chosen
   // (freedom kept), placing finishes.
   if (step.id === 'build-menu') {
-    const placed = practiceDone(step, buildingThemes, practiceFlags);
+    const placed = practiceDone(step, buildingThemes, practiceFlags, replay);
     const chosen = placed ||
       practiceFlags.includes('theme-chosen:well') ||
       practiceFlags.includes('build-used');
@@ -1360,7 +1370,7 @@ export function tutorialBeats(step: TutorialStep,
     ];
   }
   if (!themes.length) return [];
-  const placed = practiceDone(step, buildingThemes, practiceFlags);
+  const placed = practiceDone(step, buildingThemes, practiceFlags, replay);
   // V3.2072: beats walk only buildings open at the player's
   // level — a level-1 player was ordered «اختر بطاقة عيادة»
   // (clinic unlocks at level 2) and the glow hunted the locked

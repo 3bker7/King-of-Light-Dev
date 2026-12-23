@@ -155,7 +155,16 @@ export const MIN_CORRIDOR_FREE_WIDTH = 2.0;
  *   PERSONAL_SPACE_RADIUS — a full 3-cube exclusion would freeze
  *   the kingdom (documented interpretation).
  */
-export const WIDE_BUILDING_SEAM = 2.6;
+// V3.2480: 2.6 exceeded the widest geometry
+// between adjacent plots (seams measure
+// 2.11-2.24), so a fresh kingdom had ZERO
+// valid plots for every building — no blue
+// marks, no fly target, tutorial ordering a
+// placement that cannot exist. 2.1 is the
+// widest spacing the plot grid can honour:
+// above the two-abreast corridor law (2.0),
+// below the 2.11 geometry.
+export const WIDE_BUILDING_SEAM = 2.1;
 export const VISION_RADIUS_CUBES = 3;
 export const VISION_RADIUS = VISION_RADIUS_CUBES * CELL_SIZE;
 export const PERSONAL_SPACE_RADIUS = 1.45;

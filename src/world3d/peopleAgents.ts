@@ -2377,14 +2377,14 @@ export class PeopleAgentsManager {
       const dist = Math.hypot(dx, dz);
       if (dist < 0.12) {
         a.millTarget = null;
-        a.millTimer = 1.5 + visualRandom() * 2.5; // V3.2476 owner: static citizens
+        a.millTimer = 0.8 + visualRandom() * 1.4; // V3.2480 owner: slow net movement
         return false;
       }
-      const step = Math.min(dist, a.speed * 0.65 * a.paceFactor * dt);
+      const step = Math.min(dist, a.speed * 0.8 * a.paceFactor * dt); // V3.2480
       a.x += (dx / dist) * step;
       a.z += (dz / dist) * step;
       a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
-      a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.6, dt);
+      a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.85, dt) // V3.2480 stride matches pace;
       const groundY = this.getLandHeight(a.x, a.z);
       const bob = Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * a.gaitBlend;
       a.group.position.set(a.x, groundY + bob, a.z);
@@ -2415,7 +2415,7 @@ export class PeopleAgentsManager {
     const crowdedEscape = nearest < 1.0 && a.conversationPartnerId === null;
     a.millTimer -= dt;
     if (a.millTimer > 0 && !crowdedEscape) return false;
-    a.millTimer = crowdedEscape ? 0.4 : 1 + visualRandom() * 2;
+    a.millTimer = crowdedEscape ? 0.4 : 0.5 + visualRandom() * 1; // V3.2480
     if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
     const baseAng = deterministicUnit(a.id * 197 + 31) * Math.PI * 2 +
       visualRandom() * Math.PI * 2;
@@ -2575,7 +2575,7 @@ export class PeopleAgentsManager {
         a.x = nx;
         a.z = nz;
         a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
-        a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.6, dt);
+        a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.85, dt) // V3.2480 stride matches pace;
         const groundY = this.getLandHeight(a.x, a.z);
         a.group.position.set(a.x, groundY, a.z);
         this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
@@ -7732,7 +7732,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // the next work spot — it must never cross water or a
             // footprint (a farmer stranded on the wrong bank by a
             // removed bridge walked through the sea this way).
-            const spotStep = Math.min(dSpot, a.speed * 0.65 * a.paceFactor * dt);
+            const spotStep = Math.min(dSpot, a.speed * 0.8 * a.paceFactor * dt); // V3.2480
             const spotNx = dSpot > 0 ? a.x + (dSpotX / dSpot) * spotStep : a.x;
             const spotNz = dSpot > 0 ? a.z + (dSpotZ / dSpot) * spotStep : a.z;
             const spotLawful = !this.overWater(spotNx, spotNz)

@@ -6672,6 +6672,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             f !== 'build-placed' && f !== 'build-used' &&
             !f.startsWith('theme-chosen:') &&
             !f.startsWith('build-opened')));
+          // V3.2480: an open build category would let
+          // the latch effect re-add build-opened:* in
+          // the same breath, pre-checking the open beat.
+          setOpenBuildCategory(null);
           setActiveBuildTheme(null);
           setReplayStepId(stepId);
         }}
