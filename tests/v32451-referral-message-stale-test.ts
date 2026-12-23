@@ -37,9 +37,9 @@ ok('all six close sites clear referral message inline',
   (app.match(/setSettingsModalOpen\(false\); setReferralMessageAr\(null\);/g) ?? []).length === 6,
   String((app.match(/setSettingsModalOpen\(false\); setReferralMessageAr\(null\);/g) ?? []).length));
 ok('escape/replacement close clears referral message',
-  app.includes("else if (kind === 'settings') { setSettingsModalOpen(false); setReferralMessageAr(null); }"));
+  app.includes("else if (kind === 'settings') { setSettingsModalOpen(false); setReferralMessageAr(null); referralEpochRef.current++; }"));
 ok('X/backdrop close clears referral message',
-  app.includes('onClose={() => { setSettingsModalOpen(false); setReferralMessageAr(null); }}'));
+  app.includes('onClose={() => { setSettingsModalOpen(false); setReferralMessageAr(null); referralEpochRef.current++; }}'));
 ok('sign-out success clears referral message beside promo',
   app.includes('setPromoMessage(null); setReferralMessageAr(null);'));
 ok('new reign clears referral message beside promo/auth',
