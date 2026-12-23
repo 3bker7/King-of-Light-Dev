@@ -11,6 +11,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -99,6 +100,17 @@ export function WorldMapOverlay({
   const [searchQuery, setSearchQuery] = useState('');
   const [idCopied, setIdCopied] = useState(false);
   const searchResults = useMemo(() => searchQuery.trim() ? searchKingdoms(kingdoms, searchQuery, myUid).slice(0, 8) : [], [kingdoms, searchQuery, myUid]);
+  // V3.2430: editing the query swaps the result list in
+  // place inside the one results scroll body, which kept
+  // the previous query's scrollTop — the new best kingdoms
+  // opened above the window. Reset before paint on query
+  // change only (V3.2428 pattern); tick re-renders with
+  // the same query never yank the reading position.
+  const worldSearchResultsRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (worldSearchResultsRef.current)
+      worldSearchResultsRef.current.scrollTop = 0;
+  }, [searchQuery]);
   const copyMyId = async () => { if (!myPlayerId) return; if (await copyTextToClipboard(myPlayerId)) { setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } };
   const [canvasSize, setCanvasSize] = useState<{ w: number; h: number }>({
     w: 560,
@@ -527,7 +539,7 @@ export function WorldMapOverlay({
             placeholder="ابحث باسم المملكة أو رقمها" aria-label="ابحث باسم المملكة أو رقمها"
             className="w-full min-h-11 px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs font-bold text-[#2B2118] focus:outline-none focus:border-[#14524A]" />
           {searchQuery.trim() && (
-            <div className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
+            <div ref={worldSearchResultsRef} className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
               {searchResults.length === 0 && <p role="status" aria-live="polite" className="text-xs font-bold text-[#6F5C43]">مفيش مملكة بالاسم ده.</p>}
               {searchResults.map((k) => (
                 <button key={k.uid} type="button" aria-label={`اضغط مملكة: ${k.nameAr}`} className="min-h-11 text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-xs font-extrabold text-[#2B2118]"
