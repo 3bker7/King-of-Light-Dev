@@ -1626,6 +1626,7 @@ export const CURATED = [
   'tests/v32480-fly-marks-test.ts',
   'tests/v32481-legs-hands-visible-test.ts',
   'tests/v32481-tutorial-character-test.ts',
+  'tests/v32482-building-contact-shadow-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

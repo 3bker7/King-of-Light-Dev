@@ -491,7 +491,7 @@ export function createBuildingLibrary(
     blobShadow: new THREE.MeshBasicMaterial({
       map: tex.blobShadow,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.85,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -568,10 +568,10 @@ export function createBuildingLibrary(
   const foundationHalf = new THREE.PlaneGeometry(5.6, 5.6);
   foundationHalf.rotateX(-Math.PI / 2);
 
-  const shadowFull = new THREE.PlaneGeometry(9.2, 9.2);
+  const shadowFull = new THREE.PlaneGeometry(12.6, 12.6);
   shadowFull.rotateX(-Math.PI / 2);
 
-  const shadowHalf = new THREE.PlaneGeometry(4.8, 4.8);
+  const shadowHalf = new THREE.PlaneGeometry(6.7, 6.7);
   shadowHalf.rotateX(-Math.PI / 2);
 
   const barrel = new THREE.CylinderGeometry(0.24, 0.22, 0.52, 8);

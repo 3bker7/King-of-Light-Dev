@@ -1476,7 +1476,7 @@ export class WorldEngine {
     // Tint the decal with darkness so buildings stay the readable layer.
     const decalTint = 0.92 - sky.darkness * 0.38;
     this.buildingLib.materials.packedEarth.color.setRGB(decalTint, decalTint, decalTint);
-    this.buildingLib.materials.blobShadow.opacity = 0.72 - sky.darkness * 0.27;
+    this.buildingLib.materials.blobShadow.opacity = 0.85 - sky.darkness * 0.3;
     // V3.1076: unlit basic surfaces carry the visible night. Owner
     // phone 21:07 read as daylight because these tints stopped at
     // 0.60/0.65; the sky sample now owns deeper tints (terrain
