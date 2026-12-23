@@ -465,6 +465,14 @@ export function TopBar({
   // landscape header. Mirror the stock/FPS sibling band:
   // visual 36 + after ±4 = 44 touch, height-only so the
   // V3.2387 landscape width fit cannot regress.
+  // V3.2396: Instinct live hitbox scan measured 42-43px,
+  // not 44 — the ::after band positions from the padding
+  // box, so the 1px border eats 1px of extension per side
+  // (28+2*(8-1)=42, 36+2*(4-1)=42). Every header band
+  // grows 1px per side; the rectangle then spans exactly
+  // the 44px header (0..44) with zero ticker steal, and
+  // menu/advisor pills keep 2px clearance in their 6px
+  // gaps. Widths untouched, so the V3.2387 fit holds.
   // V3.2392: landscape width was still unguaranteed —
   // portrait chips and both siblings (stock, FPS) carry
   // min-w-11, chipCls did not; a one-digit chip below sm
@@ -472,7 +480,7 @@ export function TopBar({
   // guarantee is a no-op at 844 (chip already ~45px), so
   // the V3.2387 fit holds; it only lifts narrower chips.
   const chipCls =
-    'game-chip relative flex items-center justify-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] max-lg:landscape:min-h-[36px] max-lg:landscape:min-w-11 after:absolute after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[8px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]';
+    'game-chip relative flex items-center justify-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] max-lg:landscape:min-h-[36px] max-lg:landscape:min-w-11 after:absolute after:inset-x-0 max-sm:portrait:after:-top-[9px] max-sm:portrait:after:-bottom-[9px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
@@ -592,7 +600,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenLevel}
-          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-0.5 max-sm:portrait:!py-[2px] max-sm:portrait:!min-h-[36px] max-sm:portrait:min-w-11 max-sm:portrait:after:!-top-[4px] max-sm:portrait:after:!-bottom-[4px] bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
+          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-0.5 max-sm:portrait:!py-[2px] max-sm:portrait:!min-h-[36px] max-sm:portrait:min-w-11 max-sm:portrait:after:!-top-[5px] max-sm:portrait:after:!-bottom-[5px] bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
         >
@@ -624,7 +632,7 @@ export function TopBar({
           onClick={onOpenStock}
           aria-label="المخزون"
           title="المخزون — كل الموارد وكمياتها"
-          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 min-h-11 min-w-11 justify-center rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]"
+          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 min-h-11 min-w-11 justify-center rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[5px] max-sm:portrait:after:-bottom-[5px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px]"
         >
           <Warehouse className="w-4 h-4 text-[#F2CA6B]" />
           <span className="max-sm:portrait:hidden max-lg:landscape:hidden">المخزون</span>
@@ -731,7 +739,7 @@ export function TopBar({
               ? 'إخفاء القائمة'
               : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${alertsCountAr(sideMenuBadge)}` : ''}`
           }
-          className="2xl:hidden relative flex items-center gap-1.5 min-h-11 px-3 max-sm:portrait:min-h-9 max-sm:portrait:px-1.5 max-sm:portrait:gap-0.5 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[4px] rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="2xl:hidden relative flex items-center gap-1.5 min-h-11 px-3 max-sm:portrait:min-h-9 max-sm:portrait:px-1.5 max-sm:portrait:gap-0.5 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[5px] rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Menu className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           {sideMenuOpen ? (
@@ -767,7 +775,7 @@ export function TopBar({
           }}
           title="المستشار الملكي"
           aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${alertsCountAr(advisorBadge)}` : ''}`}
-          className="relative flex items-center gap-1 min-h-11 min-w-11 max-sm:portrait:min-w-0 max-sm:portrait:min-h-9 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[4px] justify-center px-2.5 max-sm:portrait:px-1 max-sm:portrait:gap-0.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="relative flex items-center gap-1 min-h-11 min-w-11 max-sm:portrait:min-w-0 max-sm:portrait:min-h-9 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[5px] justify-center px-2.5 max-sm:portrait:px-1 max-sm:portrait:gap-0.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Sparkles className="w-4 h-4 text-[#F2CA6B] shrink-0" aria-hidden="true" />
           <span className="shrink-0">المستشار</span>
@@ -1283,7 +1291,7 @@ export function TopBar({
       <button type="button" onClick={() => setHeaderFolded((v) => !v)}
         aria-expanded={!headerFolded}
         aria-label={headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}
-        className="header-fold-btn relative min-h-9 min-w-11 sm:min-h-11 sm:min-w-11 shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap after:absolute after:-inset-y-[4px] after:inset-x-0 sm:after:hidden">
+        className="header-fold-btn relative min-h-9 min-w-11 sm:min-h-11 sm:min-w-11 shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap after:absolute after:-inset-y-[5px] after:inset-x-0 sm:after:hidden">
         <span aria-hidden="true" className="sm:hidden">{headerFolded ? '▾' : '▴'}</span>
         <span className="max-sm:portrait:hidden">{headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}</span>
       </button>
@@ -1295,7 +1303,7 @@ export function TopBar({
         onClick={onOpenSettings}
         aria-label={STRINGS.settingsButton}
         title={STRINGS.settingsButton}
-        className="flex min-h-9 min-w-11 sm:min-h-11 sm:min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-y-[4px] after:inset-x-0 sm:after:hidden rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
+        className="flex min-h-9 min-w-11 sm:min-h-11 sm:min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-y-[5px] after:inset-x-0 sm:after:hidden rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
       >
         <Settings className="w-4 h-4 text-[#F2CA6B]" />
         <span className="text-xs font-extrabold leading-none whitespace-nowrap max-sm:portrait:hidden">إعدادات</span>
