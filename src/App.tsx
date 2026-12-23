@@ -1069,7 +1069,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (kind === 'advisor') setAdvisorOverlayOpen(false);
     else if (kind === 'shared') setSharedWorldOpen(false);
     else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); } // V3.2437: Escape/replacement close clears stale tab request, else manual reopen lands on old tab
-    else if (kind === 'embassy') setEmbassyOverlayOpen(false);
+    else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); } // V3.2438: Escape/replacement close clears stale target, else manual reopen arms old host
     else if (kind === 'worldmap') setWorldMapOpen(false);
     else if (kind === 'bourse') setBourseModalOpen(false);
     else if (kind === 'settings') setSettingsModalOpen(false);
@@ -4809,7 +4809,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setAdvisorOverlayOpen(false);
     setSharedWorldOpen(false);
     setMarketOverlayOpen(false); setMarketTabRequest(null);
-    setEmbassyOverlayOpen(false);
+    setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null);
     setWorldMapOpen(false);
     setInfoTheme(null);
     setInfoReturnCategory(null);
@@ -4879,7 +4879,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setAdvisorOverlayOpen(false);
       setSharedWorldOpen(false);
       setMarketOverlayOpen(false); setMarketTabRequest(null);
-      setEmbassyOverlayOpen(false);
+      setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null);
       setWorldMapOpen(false);
       setInfoTheme(null);
       setInfoReturnCategory(null);
@@ -6090,7 +6090,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 prev.includes('embassy-used')
                   ? prev : [...prev, 'embassy-used']);
           }}
-          onClose={() => { setEmbassyOverlayOpen(false); setWorldPanelError(null); }}
+          onClose={() => { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); }}
         />
       )}
 
