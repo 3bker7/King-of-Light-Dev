@@ -148,8 +148,10 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   // V3.887: the diamond-store showcase axes by their exact face
   // names — only the whole panel was indexed, so «حسب الحضارة»
   // and «حسب المبنى» returned nothing.
-  { menuId: 'designs-civilization', labelAr: 'حسب الحضارة', hintAr: 'صندوق الماس — يفتح المحور', keys: 'حضارة حزم مظهر تصاميم فرعوني civilization packages' },
-  { menuId: 'designs-building', labelAr: 'حسب المبنى', hintAr: 'صندوق الماس — يفتح المحور', keys: 'مبنى تصاميم مظهر حزم building designs' },
+  // V3.2439: hint says «يفتح المحور» but keys lacked «محور» and
+  // matching is labelAr+keys only — «محور/محاور» returned zero.
+  { menuId: 'designs-civilization', labelAr: 'حسب الحضارة', hintAr: 'صندوق الماس — يفتح المحور', keys: 'حضارة حزم مظهر تصاميم فرعوني يفتح المحور المحاور civilization packages' },
+  { menuId: 'designs-building', labelAr: 'حسب المبنى', hintAr: 'صندوق الماس — يفتح المحور', keys: 'مبنى تصاميم مظهر حزم يفتح المحور المحاور building designs' },
   // V3.889: the People's House registry filters by their exact
   // face names — «المرضى»/«بلا عمل» returned nothing and
   // «العمال»/«الأسر» only matched the whole panel.
