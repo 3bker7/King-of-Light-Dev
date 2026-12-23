@@ -33,7 +33,7 @@ const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const perf = readFileSync('src/components/perf.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2397', GAME_VERSION === 'V3.2397');
+ok('version is V3.2398', GAME_VERSION === 'V3.2398');
 ok('guard in curated list', run.includes('v32397-header-landscape-dead-gap-test.ts'));
 
 // Root pinned: 8px landscape gaps, bands inset-x-0 pre-fix.
@@ -67,7 +67,7 @@ ok('exactly three landscape horizontal bands (chip/stock/fps)',
 // bands inset-x-0 — unchanged by this slice.
 ok('portrait 390x844 gaps unchanged (0 vitals / 4 actions)',
   top.includes('sm:gap-2 max-sm:portrait:gap-0 shrink-0') &&
-  top.includes('sm:gap-2 max-sm:portrait:gap-1 shrink-0'));
+  top.includes('sm:gap-2 max-sm:portrait:gap-1 max-sm:portrait:flex-1 shrink-0'));
 // Landscape 844x390 model: header h-11, widths untouched.
 ok('landscape 844x390 header h-11 + min-w-11 kept (fit safe)',
   top.includes('[@media(max-width:1023px)_and_(orientation:landscape)]:h-11') &&

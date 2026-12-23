@@ -484,6 +484,10 @@ export function TopBar({
   // landscape band extends -inset-x-[5px] = 4px reach past
   // the visual per side (border truth), neighbours meet
   // exactly at gap centre — dead 0, steal 0, no layout.
+  // V3.2398: portrait spacer flex-1 (cap only sm+) left
+  // a 25px dead strip x90..115 between fold and stock
+  // (Instinct live V3.2396). Portrait spacer hidden,
+  // stock flex-1 absorbs the slack — dead 0 any width.
   const chipCls =
     'game-chip relative flex items-center justify-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] max-lg:landscape:min-h-[36px] max-lg:landscape:min-w-11 after:absolute after:inset-x-0 max-sm:portrait:after:-top-[9px] max-sm:portrait:after:-bottom-[9px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px] max-lg:landscape:after:-inset-x-[5px]';
 
@@ -628,7 +632,7 @@ export function TopBar({
           gear joining the same row at the physical left (fix round:
           one shared 44px hit band for every portrait control, see
           header comment); wide screens: inline after the vitals. */}
-      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1 shrink-0">
+      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1 max-sm:portrait:flex-1 shrink-0">
         {/* Stock button — the ONE home of every warehouse resource.
             Opens the stock panel (StockOverlay) listing all resources
             with their real quantities from state.warehouse. */}
@@ -637,7 +641,7 @@ export function TopBar({
           onClick={onOpenStock}
           aria-label="المخزون"
           title="المخزون — كل الموارد وكمياتها"
-          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 min-h-11 min-w-11 justify-center rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[5px] max-sm:portrait:after:-bottom-[5px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px] max-lg:landscape:after:-inset-x-[5px]"
+          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 min-h-11 min-w-11 justify-center rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-sm:portrait:flex-1 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[5px] max-sm:portrait:after:-bottom-[5px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px] max-lg:landscape:after:-inset-x-[5px]"
         >
           <Warehouse className="w-4 h-4 text-[#F2CA6B]" />
           <span className="max-sm:portrait:hidden max-lg:landscape:hidden">المخزون</span>
@@ -691,7 +695,7 @@ export function TopBar({
           desktop xl keeps the full spread. Portrait phones: a
           zero-height full-width break line between the vitals row
           and the controls row (deterministic two-row composition). */}
-      <div className="flex-1 sm:max-w-24 xl:max-w-none" />
+      <div className="flex-1 sm:max-w-24 xl:max-w-none max-sm:portrait:hidden" />
 
       {/* Secondary controls cluster. In the header flow on sm+; on
           phones the SAME cluster becomes a vertical floating toolbar
