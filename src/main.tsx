@@ -5,8 +5,11 @@ import {
   awaitBootInit,
   bootImportHardCapMs,
   bootRetryDecision,
+  bootSlowRetryDecision,
+  BOOT_RETRY_RESET_MS,
   pickSmartLoadingTip,
   readBootCounter,
+  writeBootCounter,
   readKingdomSnapshot,
   yieldToScreen,
 } from './components/bootMilestone';
@@ -87,18 +90,28 @@ const BOOT_HARD_TIMEOUT_MS = bootImportHardCapMs(
   }).connection,
 );
 const BOOT_RETRY_BUDGET = 2;
+// V3.2537: accessing the storage globals themselves can throw
+// (blocked cookies/private mode) before readBootCounter's own
+// guards run — resolve each store throw-safely, once per use.
+function bootStore(kind: 'session' | 'local'): Storage | null {
+  try { return kind === 'session' ? sessionStorage : localStorage; }
+  catch { return null; }
+}
 function autoRetryOnce(): boolean {
   try {
+    const session = bootStore('session');
+    const local = bootStore('local');
     const retries =
-      readBootCounter('noor:boot-retry', sessionStorage, localStorage);
+      readBootCounter('noor:boot-retry', session, local);
     // V3.695: budget resets after 5 minutes — a tab session that
     // spent both retries earlier must not strand a later stall.
     const lastAt =
-      readBootCounter('noor:boot-retry-at', sessionStorage, localStorage);
+      readBootCounter('noor:boot-retry-at', session, local);
     const decision = bootRetryDecision(retries, lastAt, Date.now());
     if (!decision.allowed) return false;
-    try{sessionStorage.setItem('noor:boot-retry', String(decision.nextCount));}catch{localStorage.setItem('noor:boot-retry', String(decision.nextCount));}
-    try{sessionStorage.setItem('noor:boot-retry-at', String(Date.now()));}catch{localStorage.setItem('noor:boot-retry-at', String(Date.now()));}
+    // V3.2537: counter writes never block the reload itself.
+    writeBootCounter('noor:boot-retry', decision.nextCount, session, local);
+    writeBootCounter('noor:boot-retry-at', Date.now(), session, local);
     const u = new URL(location.href);
     u.searchParams.set('refresh', String(Date.now()));
     location.replace(u.toString());
@@ -143,7 +156,7 @@ async function bootInner() {
   root.render(<App bootInit={bootInit} />);
   // Entry truly reached: clear the retry budget so a future hang
   // gets its own automatic retries (clearing at mount would loop).
-  for (const key of ['noor:boot-retry','noor:boot-retry-at','noor:boot-slow-retry']) { try { sessionStorage.removeItem(key); } catch {} try { localStorage.removeItem(key); } catch {} }
+  for (const key of ['noor:boot-retry','noor:boot-retry-at','noor:boot-slow-retry','noor:boot-slow-retry-at']) { try { sessionStorage.removeItem(key); } catch {} try { localStorage.removeItem(key); } catch {} }
 }
 
 // V3.2307 (Instinct live 16:04 EET): the failed screen stranded
@@ -152,21 +165,37 @@ async function bootInner() {
 // lived only in the index watchdog, a no-op once React mounted.
 // Same law both sides now: shared counter, cap 4, 20s delay, so a
 // deploy completing moments later still lets the player in.
-const BOOT_SLOW_RETRY_CAP = 4;
 const BOOT_SLOW_RETRY_MS = 20000;
 function scheduleSlowRetry(): void {
   try {
+    const session = bootStore('session');
+    const local = bootStore('local');
     const slowRetries =
-      readBootCounter('noor:boot-slow-retry', sessionStorage, localStorage);
-    if (slowRetries >= BOOT_SLOW_RETRY_CAP) return;
+      readBootCounter('noor:boot-slow-retry', session, local);
+    const slowAt =
+      readBootCounter('noor:boot-slow-retry-at', session, local);
+    const decision = bootSlowRetryDecision(slowRetries, slowAt, Date.now());
+    // V3.2537: a spent slow budget no longer strands entry with
+    // no timer — wait out the same 5-minute reset, then retry
+    // with a fresh count. The refresh button stays armed.
+    const delay = decision.allowed
+      ? BOOT_SLOW_RETRY_MS
+      : Math.max(BOOT_SLOW_RETRY_MS,
+          slowAt + BOOT_RETRY_RESET_MS - Date.now());
     setTimeout(() => {
       try {
-        try{sessionStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1));}catch{localStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1));}
+        const at = Date.now();
+        const next = bootSlowRetryDecision(
+          readBootCounter('noor:boot-slow-retry', bootStore('session'), bootStore('local')),
+          readBootCounter('noor:boot-slow-retry-at', bootStore('session'), bootStore('local')),
+          at);
+        writeBootCounter('noor:boot-slow-retry', next.nextCount, bootStore('session'), bootStore('local'));
+        writeBootCounter('noor:boot-slow-retry-at', at, bootStore('session'), bootStore('local'));
         const u = new URL(location.href);
         u.searchParams.set('refresh', String(Date.now()));
         location.replace(u.toString());
       } catch { /* refresh button remains */ }
-    }, BOOT_SLOW_RETRY_MS);
+    }, delay);
   } catch { /* refresh button remains */ }
 }
 

@@ -12,7 +12,7 @@ ok('session throw falls to local retry',readBootCounter('noor:boot-retry',throwi
 ok('session throw falls to local at',readBootCounter('noor:boot-retry-at',throwing as any,local('123') as any)===123);
 ok('session throw falls to local slow',readBootCounter('noor:boot-slow-retry',throwing as any,local('4') as any)===4);
 ok('both throw zero',readBootCounter('x',throwing as any,throwing as any)===0);
-ok('session value wins',readBootCounter('x',local('1') as any,local('2') as any)===1);
+ok('larger value wins (V3.2537 max law)',readBootCounter('x',local('1') as any,local('2') as any)===2);
 const main=read('src/main.tsx'), index=read('index.html');
 ok('main no unsafe session-or-local read',!main.includes("sessionStorage.getItem('noor:boot"));
 ok('index no unsafe session-or-local read',!index.includes("sessionStorage.getItem('noor:boot"));

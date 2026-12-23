@@ -110,8 +110,17 @@
         // retries (counter raised before startRefresh's guard).
         var retryArmed = false;
         function readBootCounter(key) {
-          try { var value = sessionStorage.getItem(key); if (value !== null) return parseInt(value, 10) || 0; } catch (e) {}
-          try { return parseInt(localStorage.getItem(key) || '0', 10) || 0; } catch (e) { return 0; }
+          // V3.2537: larger of both stores — a stale session
+          // value must not shadow fresh local counters.
+          var best = 0;
+          try { var v1 = sessionStorage.getItem(key); if (v1 !== null) best = Math.max(best, parseInt(v1, 10) || 0); } catch (e) {}
+          try { var v2 = localStorage.getItem(key); if (v2 !== null) best = Math.max(best, parseInt(v2, 10) || 0); } catch (e) {}
+          return best;
+        }
+        function writeBootCounter(key, value) {
+          // V3.2537: writes never block the reload itself.
+          try { sessionStorage.setItem(key, String(value)); } catch (e) {}
+          try { localStorage.setItem(key, String(value)); } catch (e) {}
         }
         function attemptRetry() {
           if (retryArmed) return;
@@ -123,9 +132,10 @@
           // src/main.tsx) — a spent budget must not strand entry.
           var retryAt = 0;
           retryAt = readBootCounter('noor:boot-retry-at');
-          if (!retryAt || Date.now() - retryAt >= 300000) retries = 0;
+          if (!retryAt || retryAt > Date.now() || Date.now() - retryAt >= 300000) retries = 0;
           if (retries < 2) {
-            try { sessionStorage.setItem('noor:boot-retry', String(retries + 1)); sessionStorage.setItem('noor:boot-retry-at', String(Date.now())); } catch (e) { try{localStorage.setItem('noor:boot-retry', String(retries + 1)); localStorage.setItem('noor:boot-retry-at', String(Date.now()));}catch(e2){} }
+            writeBootCounter('noor:boot-retry', retries + 1);
+            writeBootCounter('noor:boot-retry-at', Date.now());
             var note = document.getElementById('boot-note');
             if (note) { if (note.style) note.style.visibility = 'visible'; note.textContent = 'التحميل اتأخر — بنعيد المحاولة تلقائيًا بنسخة جديدة…'; }
             startRefresh();
@@ -140,21 +150,31 @@
             // capped at 4, so a deploy completing moments later
             // still lets the player in. Rapid loops stay capped;
             // main.tsx clears the counter once entry is reached.
-            var slowRetries = 0;
-            slowRetries = readBootCounter('noor:boot-slow-retry');
+            var slowRetries = readBootCounter('noor:boot-slow-retry');
+            var slowAt = readBootCounter('noor:boot-slow-retry-at');
+            // V3.2537: slow budget expires like the fast one —
+            // a legacy counter with no stamp is expired, never
+            // a life sentence across sessions.
+            if (!slowAt || slowAt > Date.now() || Date.now() - slowAt >= 300000) slowRetries = 0;
             var note2 = document.getElementById('boot-note');
             if (slowRetries < 4) {
               if (note2) { if (note2.style) note2.style.visibility = 'visible'; note2.textContent = 'التحميل واقف — بنعيد المحاولة تلقائيًا، أو اضغط تحديث.'; }
               setTimeout(function () {
                 if (!document.getElementById('boot-fallback')) return;
-                try { sessionStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1)); } catch (e) { try{localStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1));}catch(e2){} }
+                writeBootCounter('noor:boot-slow-retry', slowRetries + 1);
+                writeBootCounter('noor:boot-slow-retry-at', Date.now());
                 startRefresh();
               }, 20000);
             } else {
-              if (note2) { if (note2.style) note2.style.visibility = 'visible'; note2.textContent = 'التحميل واقف — اضغط تحديث، ولو فضل واقف اتأكد من النت وجرّب تاني.'; }
-              try { sessionStorage.removeItem('noor:boot-retry'); } catch (e) {} try { localStorage.removeItem('noor:boot-retry'); } catch (e) {}
+              if (note2) { if (note2.style) note2.style.visibility = 'visible'; note2.textContent = 'التحميل واقف — بنعيد المحاولة تلقائيًا، أو اضغط تحديث.'; }
+              // V3.2537: spent slow budget waits out the reset
+              // and retries — no strand with no timer.
+              setTimeout(function () {
+                if (!document.getElementById('boot-fallback')) return;
+                retryArmed = false;
+                attemptRetry();
+              }, Math.max(20000, slowAt + 300000 - Date.now()));
             }
-          }
         }
         setTimeout(attemptRetry, 20000);
         // V3.2394: the hint says "more than 30 seconds", so it

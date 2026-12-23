@@ -194,15 +194,37 @@ export function awaitBootInit<T>(
 
 export function readBootCounter(
   key: string,
-  session: Pick<Storage, 'getItem'>,
-  local: Pick<Storage, 'getItem'>,
+  session: Pick<Storage, 'getItem'> | null,
+  local: Pick<Storage, 'getItem'> | null,
 ): number {
-  try {
-    const value = session.getItem(key);
-    if (value !== null) return parseInt(value, 10) || 0;
-  } catch { /* session blocked: local counter below */ }
-  try { return parseInt(local.getItem(key) ?? '0', 10) || 0; }
-  catch { return 0; }
+  // V3.2537: take the larger of both stores — a stale session
+  // value (retry=2 / slow=4) shadowed fresh local counters
+  // forever, stranding entry with no timer at all.
+  let best = 0;
+  for (const store of [session, local]) {
+    try {
+      const value = store?.getItem(key);
+      if (value !== null && value !== undefined) {
+        best = Math.max(best, parseInt(value, 10) || 0);
+      }
+    } catch { /* blocked store: the other one still counts */ }
+  }
+  return best;
+}
+
+/** V3.2537: writing a retry counter must never block the reload
+ *  itself — both stores are written independently and a throw
+ *  from either (or both) is swallowed here, never by the caller
+ *  around location.replace. */
+export function writeBootCounter(
+  key: string,
+  value: number,
+  session: Pick<Storage, 'setItem'> | null,
+  local: Pick<Storage, 'setItem'> | null,
+): void {
+  for (const store of [session, local]) {
+    try { store?.setItem(key, String(value)); } catch { /* reload proceeds */ }
+  }
 }
 
 export const BOOT_RETRY_BUDGET = 2;
@@ -213,10 +235,37 @@ export function bootRetryDecision(
   now: number,
 ): { allowed: boolean; nextCount: number } {
   const spent = Number.isFinite(count) && count > 0 ? Math.trunc(count) : 0;
-  const fresh = !Number.isFinite(lastAt) || lastAt <= 0
+  // V3.2537: a future stamp (clock skew) is fresh, not a lock
+  // until wall-clock catches up plus the reset window.
+  const fresh = !Number.isFinite(lastAt) || lastAt <= 0 || lastAt > now
     || now - lastAt >= BOOT_RETRY_RESET_MS;
   const effective = fresh ? 0 : spent;
   if (effective >= BOOT_RETRY_BUDGET) {
+    return { allowed: false, nextCount: effective };
+  }
+  return { allowed: true, nextCount: effective + 1 };
+}
+
+/**
+ * V3.2537 slow-retry expiry: the slow counter had no timestamp
+ * and never expired, and the localStorage fallback (V3.2530)
+ * made a spent counter cross sessions and days — every later
+ * stall inside the fast window then ended with no timer at all
+ * (Instinct live V3.2535, 7% again). Same 5-minute reset law as
+ * the fast budget; a legacy counter with no stamp is expired,
+ * never a life sentence.
+ */
+export const BOOT_SLOW_RETRY_CAP = 4;
+export function bootSlowRetryDecision(
+  count: number,
+  lastAt: number,
+  now: number,
+): { allowed: boolean; nextCount: number } {
+  const spent = Number.isFinite(count) && count > 0 ? Math.trunc(count) : 0;
+  const fresh = !Number.isFinite(lastAt) || lastAt <= 0 || lastAt > now
+    || now - lastAt >= BOOT_RETRY_RESET_MS;
+  const effective = fresh ? 0 : spent;
+  if (effective >= BOOT_SLOW_RETRY_CAP) {
     return { allowed: false, nextCount: effective };
   }
   return { allowed: true, nextCount: effective + 1 };
