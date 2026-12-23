@@ -1685,6 +1685,7 @@ export const CURATED = [
   'tests/v32539-advisor-pill-identity-test.ts',
   'tests/v32540-boot-watchdog-brace-test.ts',
   'tests/v32541-working-separation-cap-test.ts',
+  'tests/v32542-advisor-missing-material-difference-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

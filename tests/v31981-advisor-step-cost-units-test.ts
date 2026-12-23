@@ -39,7 +39,7 @@ ok('each line under 12 words',
 
 const src = readFileSync('src/game/advisor.ts', 'utf8');
 ok('source uses units helper for missing list',
-  src.includes('${unitsObjectCountAr(amt ?? 0)} ${RES_AR[res] ?? res}'));
+  src.includes('unitsObjectCountAr((amt ?? 0) - Math.max(0,'));
 ok('RES_AR covers brick and glass',
   src.includes("brick: 'طوب'") && src.includes("glass: 'زجاج'"));
 ok('no bare amount left in missing list',

@@ -1292,9 +1292,11 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   const withCost = (s: FirstStep): FirstStep => {
     if (s.action.type !== 'arm_theme') return s;
     const def = THEMES[s.action.themeId];
+    // V3.2542: «ناقصك» names the difference, not the
+    // full bill — holding 1 of 2 wood lacked 1, not 2.
     const missing = Object.entries(def.materialCosts ?? {})
       .filter(([res, amt]) => (state.warehouse?.[res as never] ?? 0) < (amt ?? 0))
-      .map(([res, amt]) => `${unitsObjectCountAr(amt ?? 0)} ${RES_AR[res] ?? res}`);
+      .map(([res, amt]) => `${unitsObjectCountAr((amt ?? 0) - Math.max(0, state.warehouse?.[res as never] ?? 0))} ${RES_AR[res] ?? res}`);
     const goldShort = (state.gold ?? 0) < def.cost;
     s.costAr = missing.length || goldShort
       ? `التكلفة ${def.cost} ذهب —\nناقصك ${[...(goldShort ? ['ذهب'] : []), ...missing].join(' و')}.`

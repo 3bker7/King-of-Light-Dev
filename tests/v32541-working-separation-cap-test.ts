@@ -28,7 +28,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2541', GAME_VERSION === 'V3.2541', GAME_VERSION);
+ok('version V3.2542', GAME_VERSION === 'V3.2542', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32541-working-separation-cap-test.ts'"));
 
@@ -87,9 +87,15 @@ ok('cap wired in applySeparation',
   pa.includes('separationCap(a?.state ?? null, me.moving, neighbours)'));
 ok('candidates clamped to cap',
   pa.includes('clampSeparationOffset(cx, cz, capLen)'));
-ok('no bare standing 2.3 cap ternary remains',
-  !/neighbours >= 2\s*\?\s*2\.3/.test(pa) ||
-  pa.includes('export function separationCap'));
+// V3.2542: the old check was a tautology (export exists
+// OR no ternary) and passed even if applySeparation
+// regained its own bare 2.3 fan-out. The ternary may
+// live exactly once, inside separationCap itself.
+const capFn = pa.slice(pa.indexOf('export function separationCap'),
+  pa.indexOf('export function clampSeparationOffset'));
+ok('standing 2.3 ternary lives only inside separationCap',
+  (pa.match(/neighbours >= 2 \? 2\.3/g) ?? []).length === 1 &&
+  capFn.includes('neighbours >= 2 ? 2.3')); 
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++)
