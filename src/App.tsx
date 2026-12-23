@@ -469,6 +469,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     saved: PersistedSaveData;
     status: 'checking' | 'untrusted';
     report: AwayReportData | null;
+    // V3.2409: once the untrusted choice has been shown, a
+    // retry keeps the modal up (disabled) instead of
+    // unmounting it for the fetch and popping it back over
+    // the player's next press (Instinct live V3.2406 x4).
+    shownUntrusted?: boolean;
   } | null>(
     initRef.current.pendingAbsenceSave
       ? {
@@ -1676,7 +1681,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       legacySimulation: false,
     });
     if (result.absenceWindow.pending) {
-      setAbsenceGate({ ...gate, status: 'untrusted', report: result.awayReport });
+      setAbsenceGate({
+        ...gate, status: 'untrusted', shownUntrusted: true,
+        report: result.awayReport,
+      });
       return;
     }
     // V3.2351: persist the settled save BEFORE closing the gate.
@@ -1687,6 +1695,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setAbsenceGate({
         ...gate,
         status: 'untrusted',
+        shownUntrusted: true,
         report: result.awayReport
           ? {
               ...result.awayReport,
@@ -1791,6 +1800,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setAbsenceGate({
         ...gate,
         status: 'untrusted',
+        shownUntrusted: true,
         report: gate.report
           ? {
               ...gate.report,
@@ -5214,7 +5224,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           // floated over it (settings registered on open).
           tutorialGuideOpen ||
           landOfferVisible ||
-          (absenceGate?.status === 'untrusted'),
+          (entered && absenceGate &&
+            (absenceGate.shownUntrusted ||
+              absenceGate.status !== 'checking')),
         noticeOpen: Boolean(adviceNoticeAr),
         topBarOpen: topBarLayer !== null,
         adminOpen: adminConsoleOpen && isDeveloperModeActive && Boolean(worldUser),
@@ -6167,7 +6179,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         <AwayReport report={awayReport} onClose={() => setAwayReport(null)} />
       )}
 
-      {absenceGate && absenceGate.status === 'untrusted' && (
+      {/* V3.2409: waits behind the entry screen like the away
+          report (z-[120] ate the guest entry press), and stays
+          up through a retry once shown — the gate itself
+          (tick/save/cloud freeze) is unchanged either way. */}
+      {entered && absenceGate && (absenceGate.status === 'untrusted' || absenceGate.shownUntrusted) && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" dir="rtl">
           <div role="dialog" aria-modal="true" aria-label="غيبتك لسه ما اتحسبتش" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-amber-300/40 bg-[#10251f] p-5 text-amber-50 shadow-2xl">
             <h2 className="text-lg font-bold">غيبتك لسه ما اتحسبتش</h2>
@@ -6179,14 +6195,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               <button
                 type="button"
                 onClick={handleAbsenceRetry}
-                className="rounded-xl bg-amber-400 px-4 py-3 font-bold text-[#10251f] disabled:opacity-50"
+                disabled={absenceGate.status === 'checking'}
+                className="min-h-11 rounded-xl bg-amber-400 px-4 py-3 font-bold text-[#10251f] disabled:opacity-50"
               >
-                حاول تاني
+                {absenceGate.status === 'checking' ? 'بنحاول…' : 'حاول تاني'}
               </button>
               <button
                 type="button"
                 onClick={handleAbsenceForfeit}
-                className="rounded-xl border border-amber-200/40 px-4 py-3 font-bold text-amber-50"
+                className="min-h-11 rounded-xl border border-amber-200/40 px-4 py-3 font-bold text-amber-50"
               >
                 ادخل من غير حساب الغيبة
               </button>
