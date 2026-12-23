@@ -96,14 +96,20 @@
   box-shadow: 0 4px 16px rgba(10, 32, 28, 0.18);
 }
 
-/* Thin scrollbar for parchment panels */
+/* Thin scrollbar for parchment panels. V3.2465: the rail
+   itself stays visible (was transparent) so a scrollable
+   drawer/panel never hides its tail silently. */
+.parchment-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #D5C090 rgba(11,46,41,0.35);
+}
 .parchment-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 .parchment-scroll::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(11,46,41,0.35);
 }
 
 .parchment-scroll::-webkit-scrollbar-thumb {
