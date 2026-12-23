@@ -3098,16 +3098,38 @@ export function computeAdvisorBriefing(
         // V3.1376: with none to reopen, «ابنِ مشاريع» arms the
         // shop build, the same jobs remedy the first step offers.
         const stoppedWorkplace = advisorStoppedWorkplaceCubeId(input.cubes);
+        // V3.2566 owner: unemployment remedy ranks production
+        // before trade, same law as first step/poverty line —
+        // stuck wheat/flour or no resources arms mill/bakery/
+        // wheat farm (idle standing one opened), never a shop
+        // with nothing sellable. Sellable/absent warehouse
+        // keeps the shop fallback.
+        const jobsOpp = stoppedWorkplace === null && input.warehouse
+          ? advisorProductionOpportunity(input.warehouse,
+              advisorStaffedThemes(input))
+          : null;
+        const jobsIdle = jobsOpp
+          ? advisorIdleProductionCube(input) : null;
+        const jobsIdleMatch = !!(jobsOpp && jobsIdle &&
+          jobsIdle.themeId === jobsOpp.themeId);
         lines.push({
           severity: 'high',
           textAr: stoppedWorkplace !== null
             ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nمكان عمل واقف صيانة، ادفعها.`
-            : unemployedShare >= 0.5
-              ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nابنِ مشاريع.`
-              : `البطالة تضرب المملكة:\n${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)} بلا عمل ولا مشروع`,
+            : jobsOpp
+              ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\n${jobsIdleMatch
+                  ? 'مكان الإنتاج قائم واقف — افتحه وشغّله.'
+                  : jobsOpp.reasonAr}`
+              : unemployedShare >= 0.5
+                ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nابنِ مشاريع.`
+                : `البطالة تضرب المملكة:\n${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)} بلا عمل ولا مشروع`,
           action: stoppedWorkplace !== null
             ? { type: 'focus_cube', cubeId: stoppedWorkplace }
-            : { type: 'arm_theme', themeId: 'shop' },
+            : jobsIdleMatch
+              ? { type: 'focus_cube', cubeId: jobsIdle!.cubeId }
+              : jobsOpp
+                ? { type: 'arm_theme', themeId: jobsOpp.themeId }
+                : { type: 'arm_theme', themeId: 'shop' },
         });
       } else if ((stats.theftsCaught ?? 0) > 0) {
         // V3.1395: medium line naming hungry thieves, never

@@ -1709,6 +1709,7 @@ export const CURATED = [
   'tests/v32563-carpenter-saw-station-test.ts',
   'tests/v32564-story-permit-aba-test.ts',
   'tests/v32565-stamp-protected-placement-test.ts',
+  'tests/v32566-advisor-unemployment-production-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
