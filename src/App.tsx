@@ -745,7 +745,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (target.kind === 'stock') setStockOpen(true);
     else if (target.kind === 'hud') setHudDetail(target.detail);
     else if (target.kind === 'market') { setMarketOverlayOpen(true); void refreshMarketState(); } // V3.2444: return door fetches like notice/TopBar, never false-empty/stale
-    else if (target.kind === 'embassy') setEmbassyOverlayOpen(true);
+    else if (target.kind === 'embassy') { setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); } // V3.2446: return door fetches like TopBar, never stale agreements/dues
     else if (target.kind === 'shared') setSharedWorldOpen(true);
     else if (target.kind === 'worldmap') { setWorldMapOpen(true); void refreshEmbassyAndMapState(); } // V3.2445: return door fetches like TopBar, never stale agreements/payment
     else if (target.kind === 'designs') setDesignsStoreOpen(true);
@@ -5280,7 +5280,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             alliedCount={alliedUids.size}
             onPublishMaterialRequest={handlePublishMaterialRequest}
             onCancelMaterialRequest={handleCancelMaterialRequest}
-            onOpenAlliance={() => setEmbassyOverlayOpen(true)}
+            onOpenAlliance={() => { setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); }}
             onToggleKingdom={handleToggleKingdom}
             pastureAnimal={pastureAnimalChoice}
             onSetPastureAnimal={setPastureAnimalChoice}
@@ -5338,7 +5338,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'kingdom') handleToggleKingdom();
               // V3.879: panels search could not find at all.
               else if (menuId === 'market') { setMarketOverlayOpen(true); void refreshMarketState(); } // V3.2444: search door fetches like notice/TopBar, never false-empty/stale
-              else if (menuId === 'embassies') setEmbassyOverlayOpen(true);
+              else if (menuId === 'embassies') { setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); } // V3.2446: search door fetches like TopBar, never stale agreements/dues
               else if (menuId === 'shared') setSharedWorldOpen(true);
               else if (menuId === 'notifications') handleOpenNotifications(); // V3.2442: search door fetches like the bell, never stale/false-empty
               else if (menuId === 'provinces') setProvincesOpen(true);
@@ -5786,7 +5786,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }}
         onPublishMaterialRequest={handlePublishMaterialRequest}
         onCancelMaterialRequest={handleCancelMaterialRequest}
-        onOpenAlliance={() => setEmbassyOverlayOpen(true)}
+        onOpenAlliance={() => { setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); }}
         alliedCount={alliedUids.size}
         onSetTaxPolicy={(mode, percent) =>
           dispatch({ type: 'SET_TAX_POLICY', mode, percent })
