@@ -766,6 +766,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [inspectorTab, setInspectorTab] = useState<'info' | 'bourse'>('info');
   const [bourseModalOpen, setBourseModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  // V3.2451: declared beside settingsModalOpen (before
+  // closeFullPanelByKind) so every settings close can clear the
+  // stale referral result; never cleared on open, so the
+  // registration message survives to its first settings open.
+  const [referralMessageAr, setReferralMessageAr] =
+    useState<string | null>(null);
   // Notifications («إشعارات», decision 125 + owner additions 23:28 and
   // 23:45) — presentation state only, never in GameState. The unread badge
   // renders from the persisted snapshot + live local state; the fetches run
@@ -1083,7 +1089,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); } // V3.2438/V3.2441: Escape/replacement close clears stale target + error banner, else manual reopen arms old host
     else if (kind === 'worldmap') { setWorldMapOpen(false); setWorldPanelError(null); } // V3.2447: Escape/replacement close clears map error, else guest reopen shows it stale (fetcher returns early)
     else if (kind === 'bourse') setBourseModalOpen(false);
-    else if (kind === 'settings') setSettingsModalOpen(false);
+    else if (kind === 'settings') { setSettingsModalOpen(false); setReferralMessageAr(null); } // V3.2451: Escape/replacement close clears stale referral result, else reopen shows it again
     else if (kind === 'notifications') setNotificationsOpen(false);
     else if (kind === 'stock') setStockOpen(false);
     else if (kind === 'search') setSearchPanelOpen(false);
@@ -1504,8 +1510,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     useState<number | null>(null);
   const [referralReadyGrants, setReferralReadyGrants] =
     useState<AdminGrant[]>([]);
-  const [referralMessageAr, setReferralMessageAr] =
-    useState<string | null>(null);
   useEffect(() => { captureReferralRefFromUrl(); }, []);
   const refreshReferralState = (uid: string) => {
     void fetchReferralState(uid).then((r) => {
@@ -4189,7 +4193,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
       }
       await signOutWorld();
-      setPromoMessage(null); // V3.2449: previous account's redeem result never crosses sign-out
+      setPromoMessage(null); setReferralMessageAr(null); // V3.2449/V3.2451: previous account's redeem/referral results never cross sign-out
       setCloudSyncStatus('local-only');
     } catch (err) {
       setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
@@ -4817,7 +4821,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setOpenOfficeTab(null);
     setBankOverlayOpen(false);
     setAdvisorOverlayOpen(false);
-    setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); // V3.2449: previous kingdom's redeem result never crosses reign/restore
+    setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); setReferralMessageAr(null); // V3.2449/V3.2451: previous kingdom's redeem/referral results never cross reign/restore
     setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
     setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
     setWorldMapOpen(false);
@@ -4861,7 +4865,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     refreshGoldenMeta();
     dispatch({ type: 'APPLY_GOLDEN_SAVE', save: res.save, toastMessage: 'رجعت نسخة مملكتك من الملف.' });
     setResetSignal((n) => n + 1);
-    setSettingsModalOpen(false);
+    setSettingsModalOpen(false); setReferralMessageAr(null);
     return 'رجعت نسخة مملكتك من الملف.';
   };
 
@@ -4900,7 +4904,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         toastMessage: STRINGS.modals.goldenRestoreDone,
       });
       setResetSignal((n) => n + 1);
-      setSettingsModalOpen(false);
+      setSettingsModalOpen(false); setReferralMessageAr(null);
     }
     // On failure (tampered/missing/write-failed) the modal stays
     // open so its warning is what the player sees; nothing was
@@ -6273,7 +6277,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           muted={state.muted}
           onToggleMute={() => dispatch({ type: 'TOGGLE_MUTE' })}
           onNewGame={handleNewGame}
-          onClose={() => setSettingsModalOpen(false)}
+          onClose={() => { setSettingsModalOpen(false); setReferralMessageAr(null); }}
           goldenMeta={goldenMeta}
           goldenTampered={goldenTampered}
           onPinGolden={handlePinGolden}
@@ -6309,7 +6313,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           cloudSyncStatus={cloudSyncStatus}
           onRestartTutorial={() => {
             saveTutorialProgress(restartTutorialProgress(loadTutorialProgress()));
-            setSettingsModalOpen(false);
+            setSettingsModalOpen(false); setReferralMessageAr(null);
             // V3.1448: an open guide replay rides over the main
             // card (V3.1440) — clear it (and any just-in-time
             // step) or the restarted program stays hidden under
@@ -6321,7 +6325,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             setTutorialOpen(true);
           }}
           onOpenTutorialGuide={() => {
-            setSettingsModalOpen(false);
+            setSettingsModalOpen(false); setReferralMessageAr(null);
             setTutorialGuideOpen(true);
           }}
         />
