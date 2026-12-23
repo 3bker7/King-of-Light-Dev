@@ -34,6 +34,8 @@ interface WorldMapOverlayProps {
   kingdoms: WorldKingdom[];
   agreements: EmbassyAgreement[];
   loading: boolean;
+  /** V3.2447: shared fetch failure, same face as market/embassy. */
+  errorMessage: string | null;
   onRefresh: () => void;
   onProposeEmbassy: (hostUid: string) => void;
   onOpenSellerMarket: (sellerUid: string) => void;
@@ -83,6 +85,7 @@ export function WorldMapOverlay({
   kingdoms,
   agreements,
   loading,
+  errorMessage,
   onRefresh,
   onProposeEmbassy,
   onOpenSellerMarket,
@@ -495,6 +498,11 @@ export function WorldMapOverlay({
             ~3px landscape and clip the selected-kingdom
             footer actions unreachable. */}
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        {errorMessage && (
+          <div role="alert" className="mx-3 mt-2 p-2.5 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] text-[#8E2A1F] font-bold whitespace-pre-line shrink-0">
+            {errorMessage}
+          </div>
+        )}
         {myPlayerId && (
           <div className="flex items-center gap-2 px-4 py-2 bg-[#14524A] text-white text-xs font-extrabold shrink-0">
             <span className="shrink-0">رقمك:</span>

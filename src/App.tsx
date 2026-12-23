@@ -1074,7 +1074,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (kind === 'shared') setSharedWorldOpen(false);
     else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null); setWorldPanelError(null); } // V3.2437/V3.2440/V3.2441: Escape/replacement close clears stale tab request + seller filter + error banner, else manual reopen lands filtered / error crosses panels
     else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); } // V3.2438/V3.2441: Escape/replacement close clears stale target + error banner, else manual reopen arms old host
-    else if (kind === 'worldmap') setWorldMapOpen(false);
+    else if (kind === 'worldmap') { setWorldMapOpen(false); setWorldPanelError(null); } // V3.2447: Escape/replacement close clears map error, else guest reopen shows it stale (fetcher returns early)
     else if (kind === 'bourse') setBourseModalOpen(false);
     else if (kind === 'settings') setSettingsModalOpen(false);
     else if (kind === 'notifications') setNotificationsOpen(false);
@@ -6139,6 +6139,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                   ? prev : [...prev, 'worldmap-used']);
           }}
           loading={worldPanelBusy}
+          errorMessage={worldPanelError}
           onRefresh={() => void refreshEmbassyAndMapState()}
           onProposeEmbassy={(hostUid) => {
             setWorldMapOpen(false);
@@ -6152,7 +6153,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             setMarketOverlayOpen(true);
             void refreshMarketState();
           }}
-          onClose={() => setWorldMapOpen(false)}
+          onClose={() => { setWorldMapOpen(false); setWorldPanelError(null); }}
         />
         </Suspense>
       )}
