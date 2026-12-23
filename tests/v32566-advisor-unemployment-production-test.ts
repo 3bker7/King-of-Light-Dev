@@ -131,7 +131,7 @@ ok('34-49 band wheat arms mill with reason',
 const bandSellable = band((_s, i) => { i.warehouse.bread = 10; });
 ok('34-49 band sellable keeps original shop line',
   act(bandSellable) === '{"type":"arm_theme","themeId":"shop"}' &&
-  !!bandSellable?.textAr.includes('البطالة تضرب المملكة'),
+  !!bandSellable?.textAr.includes('محل جديد يفتح مكان عمل'),
   bandSellable?.textAr);
 for (const [name, line] of [
   ['flour', unemploymentLine((_s, i) => { i.warehouse.flour = 10; })],

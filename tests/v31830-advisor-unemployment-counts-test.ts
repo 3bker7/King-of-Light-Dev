@@ -55,7 +55,7 @@ const jobsLine = (lines: any[]) =>
 const buildLine: any = jobsLine(monthly(false));
 ok('build line names both counts',
   buildLine?.textAr ===
-    'بلا عمل 6 مواطنين من 6 مواطنين\nابنِ مشاريع.',
+    'بلا عمل 6 مواطنين من 6 مواطنين\nمحل جديد يفتح مكان عمل.',
   buildLine?.textAr);
 const stoppedLine: any = jobsLine(monthly(true));
 ok('stopped line names both counts',
@@ -74,7 +74,7 @@ ok('no bare stopped/build counts',
 ok('no bare unemployment counts',
   !src.includes('البطالة تضرب المملكة: ${dist.unemployed} من ${totalCitizens}'));
 ok('unemployment names noun',
-  src.includes('${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)} بلا عمل ولا مشروع'));
+  src.includes('بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}'));
 
 let sim = createFreshGameState(1_700_000_000_000, 4242, undefined, true, undefined, true);
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK' } as never);

@@ -59,7 +59,7 @@ for (const name of ['none', 'standing', 'standing-second'] as const) {
   const lines = monthly(name);
   const line: any = jobsLine(lines);
   ok(`${name} names build projects`,
-    !!line?.textAr.includes('ابنِ مشاريع'),
+    !!line?.textAr.includes('محل جديد يفتح مكان عمل'),
     JSON.stringify(lines.map((l: any) => l.textAr)));
   ok(`${name} arms shop build`,
     line?.action?.type === 'arm_theme' && line.action.themeId === 'shop',

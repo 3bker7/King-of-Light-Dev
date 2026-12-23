@@ -1138,13 +1138,13 @@ export function advisorProductionOpportunity(
       buttonAr: 'جهّز طاحونة' };
   if (qty('wheat') > 0 && !builtThemes.includes('bakery'))
     return { themeId: 'bakery', titleAr: 'ابدأ من هنا: ابنِ مخبزًا',
-      reasonAr: 'القمح يتصنع خبزًا قبل ما نتاجر بيه.',
+      reasonAr: 'القمح يتصنع خبزًا في المخبز قبل التجارة.',
       buttonAr: 'جهّز مخبزًا' };
   if (sellable) return null;
   if (!producer)
     return { themeId: 'wheat_farm',
       titleAr: 'ابدأ من هنا: ازرع قمحًا',
-      reasonAr: 'مفيش موارد نتاجر بيها، ننتج الأول.',
+      reasonAr: 'مفيش موارد للتجارة، نزرع قمحًا الأول.',
       buttonAr: 'جهّز مزرعة قمح' };
   return null;
 }
@@ -3120,9 +3120,10 @@ export function computeAdvisorBriefing(
               ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\n${jobsIdleMatch
                   ? 'مكان الإنتاج قائم واقف — افتحه وشغّله.'
                   : jobsOpp.reasonAr}`
-              : unemployedShare >= 0.5
-                ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nابنِ مشاريع.`
-                : `البطالة تضرب المملكة:\n${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)} بلا عمل ولا مشروع`,
+              // V3.2568: shop fallback explains itself in
+              // one shape both bands — generic «ابنِ مشاريع»
+              // / drama line armed a shop unexplained.
+              : `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nمحل جديد يفتح مكان عمل.`,
           action: stoppedWorkplace !== null
             ? { type: 'focus_cube', cubeId: stoppedWorkplace }
             : jobsIdleMatch
