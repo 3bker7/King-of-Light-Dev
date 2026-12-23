@@ -6109,7 +6109,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           kingdoms={worldKingdoms}
           myPlayerId={myPlayerId}
           onVisitKingdom={(kingdom) => {
-            setWorldMapOpen(false);
+            setWorldMapOpen(false); setWorldPanelError(null); // V3.2448: transition close clears map error like Escape/X
             setVisitingKingdom({ uid: kingdom.uid, nameAr: kingdom.nameAr, buildingsAr: shapeBuildingSummaryAr(kingdom.shape) });
             worldRef.current?.focusNeighbourKingdom(kingdom.uid);
             // V3.24: his REAL buildings, fetched on visit at any
@@ -6142,13 +6142,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           errorMessage={worldPanelError}
           onRefresh={() => void refreshEmbassyAndMapState()}
           onProposeEmbassy={(hostUid) => {
-            setWorldMapOpen(false);
+            setWorldMapOpen(false); setWorldPanelError(null);
             setEmbassyTargetHostUid(hostUid);
             setEmbassyOverlayOpen(true);
             void refreshEmbassyAndMapState();
           }}
           onOpenSellerMarket={(sellerUid) => {
-            setWorldMapOpen(false);
+            setWorldMapOpen(false); setWorldPanelError(null);
             setMarketFilterSellerUid(sellerUid);
             setMarketOverlayOpen(true);
             void refreshMarketState();
