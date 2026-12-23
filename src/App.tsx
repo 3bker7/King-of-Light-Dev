@@ -1290,7 +1290,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       !awayReport && !showLevel2Modal &&
       !showLevel3Modal && topBarLayer === null &&
       !bulkBuyMode && !visitingKingdom &&
-      !adviceNoticeAr;
+      !adviceNoticeAr &&
+      // V3.2516 team audit: Inspector cards sit below
+      // armed-tool in Escape order (bridge arming /
+      // citizen click leave them open over the tool);
+      // cancel reopened the sheet under them, and on
+      // phone force-cleared card+tool+sheet in one
+      // press. Gate on visible truth: citizenInfo,
+      // and a selected id that still has its cube
+      // (stale id renders nothing, must not block).
+      // Kingdom/palace already gated by palacePanelOpen.
+      !citizenInfo &&
+      (selectedCubeId === null ||
+        !state.cubes.some((c) => c.id === selectedCubeId));
     if (back && sceneFree) {
       if (isNarrow) {
         setSelectedCubeId(null);
