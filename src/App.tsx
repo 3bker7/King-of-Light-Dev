@@ -1899,6 +1899,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // (the fetch finally only clears it for the current token).
         actionFetchToken.current++;
         setActionLoading(false);
+        // V3.2458: same invalidation for the developer-news fetch —
+        // a slow reply landing after sign-out (even after reopening
+        // as guest) must not rewrite the list/unread badge over the
+        // guest face; drop its loading flag for the same reason.
+        devNewsFetchToken.current++;
+        setDevNewsLoading(false);
         setWorldNewsletter(null);
         setWorldPanelError(null);
         setCloudSyncStatus('local-only');
