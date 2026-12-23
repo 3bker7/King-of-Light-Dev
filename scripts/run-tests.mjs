@@ -1714,6 +1714,7 @@ export const CURATED = [
   'tests/v32568-advisor-unemployment-wording-test.ts',
   'tests/v32569-tutorial-occlusion-dom-test.ts',
   'tests/v32570-advisor-focus-name-test.ts',
+  'tests/v32571-grove-apiary-worker-body-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

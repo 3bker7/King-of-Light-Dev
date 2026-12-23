@@ -1,6 +1,6 @@
 {
- "version": "V3.2570",
- "digest": "3c7507d58c7131cb6df54296b3372e6f1e923aa0a89b5f71c4192deb03466f45",
+ "version": "V3.2571",
+ "digest": "f6deee3976643ac4a505366f12265dd35772694e8f86344b168b1c16115a4184",
  "files": [
   {
    "path": "index.html",
@@ -792,7 +792,7 @@
   },
   {
    "path": "src/game/citizenLook.ts",
-   "sha256": "ac0b8f653ed8f805b11742712e8cd3aa30e53d7f21f0317b68fe35a90f958110"
+   "sha256": "b0fb4a44995ea909926d127594e5be52017cd26187b95142a622dd3153ee10a6"
   },
   {
    "path": "src/game/citizenOrigin.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bdc0eed3cf21877609f8508485041d4ee4eb8182552e87d2dfbe9f4cf475c093"
+   "sha256": "d2cc19726ecaf9ed6d2ef601e8c1b7d414d389fd63bda5ed55d7bc336128f387"
   },
   {
    "path": "src/game/visas.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/actionPose.ts",
-   "sha256": "a843b201abb584aed0bf254b89d1adbc567f47466e2bcfd50608941e218ce681"
+   "sha256": "6f172a366445d46442fd882e32e1c3150372f1fc7c6f455c73b8f3d074d4bad2"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",

@@ -270,6 +270,11 @@ export function actionPose(action: CitizenAction, phase: number): ActionPose {
 /** Which action a working role performs at his doorstep/spot. */
 export function actionForRole(role: string, themeId?: string): CitizenAction {
   if (themeId === 'carpenter') return 'saw';
+  // V3.2571: grove/apiary hands tend palms, hives and
+  // rubber trees — they wear the farmer profession now
+  // (citizenLook) but never hoe soil that is not there.
+  if (themeId === 'palm_grove' || themeId === 'apiary' ||
+      themeId === 'rubber_grove') return 'tend';
   if (themeId && /workshop|forge|smith|gear|shoe/.test(themeId)) return 'hammer';
   if (themeId && /bakery|mill/.test(themeId)) return 'knead';
   if (themeId && /shop|market/.test(themeId)) return 'serve';

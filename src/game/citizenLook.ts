@@ -66,7 +66,12 @@ export function professionForTheme(
   switch (theme) {
     case 'palace': return 'police';
     case 'farm': case 'wheat_farm': case 'cotton_farm':
-    case 'flax_farm': case 'orchard': case 'pasture': case 'tea_farm': case 'sheep_pasture': return 'farmer';
+    case 'flax_farm': case 'orchard': case 'pasture': case 'tea_farm': case 'sheep_pasture':
+    // V3.2571: palm/apiary/rubber groves were the only worker
+    // themes missing here, so a staffed seat got role null,
+    // never entered staffedWorkSlots, and the workplace
+    // looked empty. Field work like orchard/tea: farmer.
+    case 'palm_grove': case 'apiary': case 'rubber_grove': return 'farmer';
     case 'brick_kiln': case 'glass_furnace': case 'coal_mine': case 'steel_furnace': case 'gear_workshop': return 'miner';
     case 'sea': return 'fisher';
     case 'quarry': case 'iron_mine': case 'copper_mine':

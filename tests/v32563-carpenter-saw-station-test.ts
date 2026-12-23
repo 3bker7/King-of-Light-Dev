@@ -16,7 +16,7 @@ let pass=0,fail=0;
 const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;
   console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
 const read=(p:string)=>readFileSync(p,'utf8');
-ok('version V3.2563',GAME_VERSION==='V3.2563',GAME_VERSION);
+ok('version at least V3.2563',Number(GAME_VERSION.replace('V3.',''))>=2563,GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes(
   "'tests/v32563-carpenter-saw-station-test.ts'"));
 ok('carpenter action is saw',
