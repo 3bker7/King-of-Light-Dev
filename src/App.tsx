@@ -1885,6 +1885,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setPendingMarketClaimSilver(0);
         setEmbassyAgreements([]);
         setPendingEmbassyPaymentGold(0);
+        // V3.2456: invalidate any in-flight notifications fetch so a
+        // slow reply cannot rewrite the previous account's dues over
+        // this clearing for the guest; drop its loading flag too
+        // (the fetch finally only clears it for the current token).
+        actionFetchToken.current++;
+        setActionLoading(false);
         setWorldNewsletter(null);
         setWorldPanelError(null);
         setCloudSyncStatus('local-only');
