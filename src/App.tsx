@@ -206,6 +206,7 @@ import {
 } from './game/production';
 import {
   evaluatePlacement,
+  validPlacementPlots,
   type PlacementContext,
 } from './game/placementValidity';
 import type { BridgeKind } from './game/bridges';
@@ -3421,6 +3422,24 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
     if (closePanel) {
       setOpenBuildCategory(null);
+    }
+    // V3.2475 owner defect: pressing the card must
+    // take him to the place — fly once to the
+    // nearest valid blue plot (same verdict the
+    // marks render), else nearest valid yellow,
+    // else no fake fly. Marks stay world-fixed;
+    // the intended one lands centre-frame.
+    if (themeId !== null) {
+      const ctx = placementContextOf(state, isDeveloperModeActive);
+      const blue = validPlacementPlots(ctx, themeId)
+        .map((p) => p.cube);
+      const target = findNearestCube(state.cubes,
+        (c) => blue.includes(c)) ?? findNearestCube(state.cubes,
+        (c) => c.owner !== 'player' &&
+          isPurchasableNeutralCube(state.cubes, c) &&
+          evaluatePlacement(ctx, c, themeId,
+            { assumeOwned: true }).valid);
+      if (target) worldRef.current?.focusOnCube(target.id);
     }
   };
 

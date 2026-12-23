@@ -1,6 +1,6 @@
 {
- "version": "V3.2474",
- "digest": "74d3791f41d7464ff735fbe9d102332bd5a0d1d19fbbeb48a4b6063e6227ccfe",
+ "version": "V3.2475",
+ "digest": "f352aa7fce04224340373fa73f78fadb70b8ba91ea7d6c66f13d30518f288a66",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "09e57b246be2d067bd8bdb36e0258e95a6e24286a6a7740da11a685a1905f1b0"
+   "sha256": "2bdef9a163ffbb26de8656747fd19ae8339499c8a1936c1afcf2cf05f56b12d2"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "aba0c124a5225f172655c0cc57cbf204c0354df8bc0c445a4b53db68ce9396a8"
+   "sha256": "03db2992c36af9103cb14bb634a7f4e0bafa6c4edf154fdb11dfaf8fd2600fb7"
   },
   {
    "path": "src/game/visas.ts",
@@ -1600,7 +1600,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "44a65d7e3a4bc27e99b933d0e68a8794ab5919308a347201e95682c8d6f3a8f5"
+   "sha256": "8e57246b6e0201bb91f3a7d1ddaf0430dc93ce69697defd0f1a9e9edc019754b"
   },
   {
    "path": "src/world3d/actionPose.ts",

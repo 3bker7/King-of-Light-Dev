@@ -5002,6 +5002,11 @@ export class WorldEngine {
       // threshold is kept, so a genuine tap still places.
       if (dragPans(totalDist)) {
         this.dragMoved = true;
+        // V3.2475 owner defect: hover decal stuck to
+        // the finger while the world slid under it —
+        // hide it while drag-panning; marks stay
+        // fixed on their plots.
+        this.hoverDecalMesh.visible = false;
         const dx = e.clientX - this.lastPointerX;
         const dy = e.clientY - this.lastPointerY;
         const nowMs = performance.now();
@@ -5026,9 +5031,11 @@ export class WorldEngine {
       this.lastPointerY = e.clientY;
     }
 
-    // Throttled hover raycast (max 25Hz)
+    // Throttled hover raycast (max 25Hz); V3.2475:
+    // never during a drag-pan (decal would re-stick
+    // to the finger over sliding ground).
     const now = performance.now();
-    if (now - this.lastHoverRaycastTime >= 40) {
+    if (!this.dragMoved && now - this.lastHoverRaycastTime >= 40) {
       this.lastHoverRaycastTime = now;
       const cellId = this.raycastCellAtClient(e.clientX, e.clientY);
       if (cellId !== this.hoveredCubeId) {
@@ -5076,6 +5083,11 @@ export class WorldEngine {
     // edge auto-pan must stop (a mouse keeps hovering and may keep it).
     if (e.pointerType === 'touch') {
       this.pointerOnCanvas = false;
+      // V3.2475: touch has no hover — no stale decal
+      // left on the last cell after the finger lifts
+      // (a placement tap below re-raycasts its own).
+      this.hoveredCubeId = null;
+      this.hoverDecalMesh.visible = false;
     }
 
     if (wasClick) {
