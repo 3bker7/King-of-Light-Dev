@@ -123,6 +123,12 @@ const MAX_VISIBLE_AGENTS = MAX_VISIBLE_CITIZEN_FIGURES;
  * familyCycle ran, so at 36 bound seats every child age<14
  * vanished from the world. Reserve up to 2 slots for real
  * available children; never reserve the whole target. */
+/** V3.2525: crowded escape may roam 5.2u, but WORKING shift
+ * check cancels beyond 5u from work spot — escape ejected the
+ * worker from his shift. Working escape stays in mill range. */
+export function millAnchorCap(state: string, crowdedEscape: boolean): number {
+  return crowdedEscape && state !== 'WORKING' ? 5.2 : 3.4;
+}
 export function visibleChildReserve(
   targetCount: number, availableChildren: number,
 ): number {
@@ -2702,7 +2708,7 @@ export class PeopleAgentsManager {
         const cz = a.z + Math.sin(ang) * r;
         // Stay at his place: milling is local, never a drift away
         // from the workplace / venue / doorstep he belongs to.
-        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > (crowdedEscape ? 5.2 : 3.4)) continue;
+        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > millAnchorCap(a.state, crowdedEscape)) continue;
         if (this.overWater(cx, cz)) continue;
         if (this.pointInFootprintNear(cx, cz, this.ownFieldCubeId(a))) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
@@ -5849,8 +5855,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // satisfaction fallback — a fake citizen indistinguishable from a
     // real employed one (owner report 2026-12-05: "كده تحسه بج").
     // A workplace with 1 of 2 jobs filled now truthfully shows 1 worker.
+    // V3.2525: reserve counts every minor — youth 14-17 cannot
+    // work until 18, so age<14 reserve still hid all youth.
     const availableChildCount = availableCitizens.filter(
-      (c) => ageYears(c, this.totalMonths) < 14).length;
+      (c) => ageYears(c, this.totalMonths) < 18).length;
     const workerCap = targetCount -
       visibleChildReserve(targetCount, availableChildCount);
     for (let i = 0; i < staffedWorkSlots.length; i++) {
@@ -5883,9 +5891,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     const childReserve = targetCount - workerCap;
     for (let i = 0; i < childReserve; i++) {
       const kid = claimCitizen(
-        (c) => ageYears(c, this.totalMonths) < 14);
+        (c) => ageYears(c, this.totalMonths) < 18);
       if (!kid) break;
-      desiredSpecs.push({ role: 'child', workSpot: null, citizen: kid });
+      desiredSpecs.push({
+        role: displayRoleForIdentity(
+          this.identityOf(kid)!) as CitizenRoleId,
+        workSpot: null, citizen: kid });
     }
     const familyCycle: CitizenRoleId[] = ['woman', 'child', 'man', 'woman', 'elder', 'child'];
     let cycleIdx = 0;

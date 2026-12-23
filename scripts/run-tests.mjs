@@ -1668,6 +1668,7 @@ export const CURATED = [
   'tests/v32522-citizen-escape-return-test.ts',
   'tests/v32523-land-escape-tutorial-flags-test.ts',
   'tests/v32524-child-reserve-flags-guard-test.ts',
+  'tests/v32525-working-escape-youth-reserve-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
