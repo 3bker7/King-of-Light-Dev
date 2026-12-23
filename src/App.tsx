@@ -1061,6 +1061,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     } else if (kind === 'designs') {
       // Leaving the store ends any preview (it lives only there).
       setVisualPreview(null);
+      // V3.2433: clear the search axis request on close so a
+      // manual reopen starts at top, never re-jumps (V3.2432).
+      setDesignsAxisRequest(null);
       setDesignsStoreOpen(false);
     } else if (kind === 'bank') setBankOverlayOpen(false);
     else if (kind === 'advisor') setAdvisorOverlayOpen(false);
@@ -5852,6 +5855,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         <PanelErrorBoundary
           onClose={() => {
             setVisualPreview(null);
+            setDesignsAxisRequest(null);
             setDesignsStoreOpen(false);
           }}
         >
@@ -5859,6 +5863,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           state={state}
           onClose={() => {
             setVisualPreview(null);
+            setDesignsAxisRequest(null);
             setDesignsStoreOpen(false);
           }}
           onApplyPackage={(packageId) =>

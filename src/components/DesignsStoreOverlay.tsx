@@ -197,8 +197,22 @@ export function DesignsStoreOverlay({
   const [axis, setAxis] = useState<'package' | 'building'>('package');
   // V3.887: a search result for a showcase axis opens the store
   // on that axis, not wherever the player last left it.
+  // V3.2433: setting the axis alone never showed it in
+  // landscape — the axis row sits below the 7-line balance
+  // card (depth 206.5 vs body window 150 at 844x390; portrait
+  // window 604 sound), so search «يفتح المحور» landed on the
+  // balance card with the active axis below the fold. Land ON
+  // the axis row, delayed 60ms like people-filter V3.2431 so
+  // the applied axis/list height settles first. Manual axis
+  // presses only setAxis and keep place. App clears the
+  // request on close, so a manual reopen starts at top.
   useEffect(() => {
-    if (openAxisRequest) setAxis(openAxisRequest.axis);
+    if (!openAxisRequest) return;
+    setAxis(openAxisRequest.axis);
+    const t = setTimeout(() => {
+      document.getElementById('designs-axis-section')?.scrollIntoView({ block: 'start' });
+    }, 60);
+    return () => clearTimeout(t);
   }, [openAxisRequest]);
   const [selectedPackageId, setSelectedPackageId] = useState<PackageId>(
     selection.packageId
@@ -300,7 +314,7 @@ export function DesignsStoreOverlay({
           )}
 
           {/* The two showcase axes */}
-          <div className="grid grid-cols-2 gap-1.5 min-w-0">
+          <div id="designs-axis-section" className="grid grid-cols-2 gap-1.5 min-w-0">
             <button
               type="button"
               onClick={() => setAxis('package')}

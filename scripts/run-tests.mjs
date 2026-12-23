@@ -1573,6 +1573,7 @@ export const CURATED = [
   'tests/v32430-worldmap-search-top-test.ts',
   'tests/v32431-people-filter-landing-test.ts',
   'tests/v32432-people-filter-stale-request-test.ts',
+  'tests/v32433-designs-axis-landing-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
