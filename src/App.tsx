@@ -744,7 +744,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (target.kind === 'notifications') handleOpenNotifications(); // V3.2442: return door fetches like the bell, never stale/false-empty
     else if (target.kind === 'stock') setStockOpen(true);
     else if (target.kind === 'hud') setHudDetail(target.detail);
-    else if (target.kind === 'market') setMarketOverlayOpen(true);
+    else if (target.kind === 'market') { setMarketOverlayOpen(true); void refreshMarketState(); } // V3.2444: return door fetches like notice/TopBar, never false-empty/stale
     else if (target.kind === 'embassy') setEmbassyOverlayOpen(true);
     else if (target.kind === 'shared') setSharedWorldOpen(true);
     else if (target.kind === 'worldmap') setWorldMapOpen(true);
@@ -948,6 +948,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const openMarketTab = (tab: 'market' | 'my_listings' | 'claims') => {
     setMarketTabRequest((prev) => ({ tab, nonce: (prev?.nonce ?? 0) + 1 }));
     setMarketOverlayOpen(true);
+    void refreshMarketState(); // V3.2444: my-offers/claims search doors fetch, never stale/false-empty
   };
   const [marketFilterSellerUid, setMarketFilterSellerUid] = useState<string | null>(null);
   // V3.2441: declared beside the market states (before
@@ -5336,7 +5337,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'settings') { refreshGoldenMeta(); setSettingsModalOpen(true); } // V3.2443: search door reads golden slot like TopBar, never false-none/stale
               else if (menuId === 'kingdom') handleToggleKingdom();
               // V3.879: panels search could not find at all.
-              else if (menuId === 'market') setMarketOverlayOpen(true);
+              else if (menuId === 'market') { setMarketOverlayOpen(true); void refreshMarketState(); } // V3.2444: search door fetches like notice/TopBar, never false-empty/stale
               else if (menuId === 'embassies') setEmbassyOverlayOpen(true);
               else if (menuId === 'shared') setSharedWorldOpen(true);
               else if (menuId === 'notifications') handleOpenNotifications(); // V3.2442: search door fetches like the bell, never stale/false-empty

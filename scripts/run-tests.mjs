@@ -1584,6 +1584,7 @@ export const CURATED = [
   'tests/v32441-world-panel-error-stale-test.ts',
   'tests/v32442-notifications-open-doors-test.ts',
   'tests/v32443-golden-meta-settings-doors-test.ts',
+  'tests/v32444-market-open-doors-fetch-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
