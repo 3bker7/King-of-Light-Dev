@@ -89,7 +89,7 @@ import {
 } from './buildings';
 import {
   type AgentLimbs, type CitizenInfo, type CitizenRoleId,
-  PeopleAgentsManager,
+  PeopleAgentsManager, gaitPhasePerUnit,
 } from './peopleAgents';
 import { TransportVisualsManager } from './transportVisuals';
 import { CemeteryVisualsManager } from './cemeteryVisuals';
@@ -2519,10 +2519,13 @@ export class WorldEngine {
       const moved = Math.hypot(w.x - p.prevX, w.z - p.prevZ);
       p.prevX = w.x; p.prevZ = w.z;
       const moving = w.pause <= 0 && moved > 0.0001;
-      if (moving) p.walkPhase += moved * (7.4 / 2.0);
+      if (moving) p.walkPhase += moved * gaitPhasePerUnit(p.role); // V3.2520
       this.peopleAgents.swingNeighbourLimbs(p.limbs, p.role, p.walkPhase, moving);
-      this.peopleAgents.updateNeighbourModel(p.bodyPivot, moving, stepDt);
-      const bob = moving
+      this.peopleAgents.updateNeighbourModel(p.bodyPivot, moving, stepDt,
+        stepDt > 0 ? moved / stepDt : 0);
+      // V3.2520: rigged neighbour keeps the clip's bob only.
+      const bob = moving &&
+        !this.peopleAgents.hasCitizenRig(p.bodyPivot)
         ? Math.abs(Math.sin(p.walkPhase)) * 0.12 * 0.6 : 0;
       const deckY = this.neighbourPlannerByUid.get(p.uid)
         ?.deckHeightAt?.(w.x, w.z) ?? 0.06;

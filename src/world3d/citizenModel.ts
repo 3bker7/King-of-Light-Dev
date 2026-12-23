@@ -52,12 +52,19 @@ export function clipForCitizen(input: {
   return 'idle';
 }
 
-/** Walk clip (1.04s) pace follows ground speed:
- *  ~2 u/s is the authored stride, clamped so feet
- *  never blur or crawl. */
-export function walkTimeScale(speed: number): number {
+/** Walk clip (1.04s) pace follows ground speed AND
+ *  stature (V3.2520): stride length scales with the
+ *  body, so a child (0.6) at adult cadence slid his
+ *  feet ~40% behind the ground. Authored stride is
+ *  1.7 u/s at adult stature; clamps scale with it so
+ *  feet never blur or crawl at any height. */
+export function walkTimeScale(
+  speed: number, heightScale = 1,
+): number {
   if (!Number.isFinite(speed)) return 1;
-  return Math.min(1.9, Math.max(0.5, speed / 1.7));
+  const h = Number.isFinite(heightScale) && heightScale > 0
+    ? Math.min(1.4, Math.max(0.4, heightScale)) : 1;
+  return Math.min(1.9 / h, Math.max(0.5, speed / (1.7 * h)));
 }
 
 export interface CitizenRigOptions {
@@ -78,7 +85,8 @@ export interface CitizenRigOptions {
 export interface CitizenRig {
   root: THREE.Group;
   materials: THREE.Material[];
-  update(dt: number, clip: CitizenClip, speed: number): void;
+  update(dt: number, clip: CitizenClip, speed: number,
+    heightScale?: number): void;
 }
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'failed';
@@ -270,7 +278,8 @@ export class CitizenModelLibrary {
     return {
       root,
       materials,
-      update(dt: number, clip: CitizenClip, speed: number) {
+      update(dt: number, clip: CitizenClip, speed: number,
+        heightScale = 1) {
         if (dt <= 0) return;
         if (clip !== current) {
           const next = actions[clip];
@@ -278,7 +287,8 @@ export class CitizenModelLibrary {
           actions[current].crossFadeTo(next, 0.18, false);
           current = clip;
         }
-        actions.walk.setEffectiveTimeScale(walkTimeScale(speed));
+        actions.walk.setEffectiveTimeScale(
+          walkTimeScale(speed, heightScale));
         mixer.update(dt);
       },
     };

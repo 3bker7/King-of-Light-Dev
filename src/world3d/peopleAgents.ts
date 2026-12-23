@@ -826,7 +826,7 @@ function gaitCharacterFor(id: number): {
  * the ground at any pace (illness/mood paceFactor included) and no
  * citizen's feet slide while his body moves.
  */
-function gaitPhasePerUnit(role: CitizenRoleId): number {
+export function gaitPhasePerUnit(role: CitizenRoleId): number {
   switch (role) {
     case 'elder':
       return 5.2 / 1.1;
@@ -2299,13 +2299,30 @@ export class PeopleAgentsManager {
       this.modelBodies.delete(root as THREE.Group);
   }
 
-  /** V3.2486: neighbour rig follows his real walk. */
+  /** V3.2520: the GLB walk clip bobs its own root; the
+   *  procedural bodyPivot bob on top lifted the planted
+   *  foot ~0.12u (double bob). Rigged bodies keep the
+   *  clip's bob only; fallback bodies keep theirs. */
+  private walkBob(bodyPivot: THREE.Group, amp: number): number {
+    return this.modelBodies.get(bodyPivot)?.rig ? 0 : amp;
+  }
+
+  public hasCitizenRig(bodyPivot: THREE.Group): boolean {
+    return !!this.modelBodies.get(bodyPivot)?.rig;
+  }
+
+  /** V3.2486: neighbour rig follows his real walk.
+   *  V3.2520: cadence from travelled speed + stature,
+   *  never an assumed 2 u/s. */
   public updateNeighbourModel(
     bodyPivot: THREE.Group, moving: boolean, dt: number,
+    speed = 0,
   ): void {
     const entry = this.modelBodies.get(bodyPivot);
     if (entry?.rig && dt > 0)
-      entry.rig.update(dt, moving ? 'walk' : 'idle', moving ? 2 : 0);
+      entry.rig.update(dt, moving ? 'walk' : 'idle',
+        moving ? speed : 0,
+        bodyPivot.scale.y / ADULT_MESH_SCALE);
   }
 
   /** V3.2486: advance mixers for VISIBLE bodies only
@@ -2325,7 +2342,8 @@ export class PeopleAgentsManager {
       if (!visible) return;
       const speed = dist > 3 ? 0 : dist / dt;
       entry.rig.update(dt,
-        clipForCitizen({ speed, state, role }), speed);
+        clipForCitizen({ speed, state, role }), speed,
+        bodyPivot.scale.y / ADULT_MESH_SCALE);
     };
     for (const a of this.agents)
       step(a.bodyPivot, a.x, a.z, a.state, a.role,
@@ -2627,7 +2645,7 @@ export class PeopleAgentsManager {
       a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
       a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.85, dt) // V3.2480 stride matches pace;
       const groundY = this.getLandHeight(a.x, a.z);
-      const bob = Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * a.gaitBlend;
+      const bob = this.walkBob(a.bodyPivot, Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * a.gaitBlend);
       a.group.position.set(a.x, groundY, a.z);
       a.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
       a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dx, dz), dt);
@@ -7176,11 +7194,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     c.x += moveX * step;
     c.z += moveZ * step;
     // Citizen-life round 2: same distance-tied gait as the town
-    // walk (camp speed 2.25 -> phase per unit 7.4/2.0, the adult
-    // calibration) with his own gait character.
-    c.walkPhase += step * (7.4 / 2.0) * c.gaitStride;
+    // walk, calibrated per role (V3.2520: camp elder/child/
+    // manager no longer borrow the adult coefficient).
+    c.walkPhase += step * gaitPhasePerUnit(c.role) * c.gaitStride; // V3.2520 role calibration
     const gy = this.getLandHeight(c.x, c.z);
-    const bob = Math.abs(Math.sin(c.walkPhase)) * 0.12 * c.gaitBob;
+    const bob = this.walkBob(c.bodyPivot, Math.abs(Math.sin(c.walkPhase)) * 0.12 * c.gaitBob);
     c.group.position.set(c.x + c.sepX, gy, c.z + c.sepZ);
     c.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
     c.group.rotation.y = turnToward(c.group.rotation.y, Math.atan2(moveX, moveZ), dt);
@@ -8044,10 +8062,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
               a.gaitBlend = gaitBlendStep(a.gaitBlend, 1, dt);
               const groundY = this.getLandHeight(a.x, a.z);
-              const bob =
+              const bob = this.walkBob(a.bodyPivot,
                 Math.abs(Math.sin(a.walkPhase)) *
                 gaitBobAmp(a.role) *
-                a.gaitBob;
+                a.gaitBob);
               a.group.position.set(a.x, groundY, a.z);
               a.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
               a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dSpotX, dSpotZ), dt);
@@ -8618,12 +8636,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               Math.sin(a.walkPhase) * 0.05 * a.gaitAmp * a.gaitBlend;
 
             const groundY = this.getLandHeight(a.x, a.z);
-            const bob =
+            const bob = this.walkBob(a.bodyPivot,
               Math.abs(Math.sin(a.walkPhase)) *
               gaitBobAmp(a.role) *
               a.gaitBob *
               (1 + 0.9 * runF) *
-              a.gaitBlend;
+              a.gaitBlend);
             a.group.position.set(a.x, groundY, a.z);
             a.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
             if (effStep > 0) {
