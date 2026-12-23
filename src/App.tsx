@@ -747,7 +747,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (target.kind === 'market') { setMarketOverlayOpen(true); void refreshMarketState(); } // V3.2444: return door fetches like notice/TopBar, never false-empty/stale
     else if (target.kind === 'embassy') setEmbassyOverlayOpen(true);
     else if (target.kind === 'shared') setSharedWorldOpen(true);
-    else if (target.kind === 'worldmap') setWorldMapOpen(true);
+    else if (target.kind === 'worldmap') { setWorldMapOpen(true); void refreshEmbassyAndMapState(); } // V3.2445: return door fetches like TopBar, never stale agreements/payment
     else if (target.kind === 'designs') setDesignsStoreOpen(true);
     else if (target.kind === 'search') {
       setSearchQuery(target.query);
@@ -5343,7 +5343,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'notifications') handleOpenNotifications(); // V3.2442: search door fetches like the bell, never stale/false-empty
               else if (menuId === 'provinces') setProvincesOpen(true);
               else if (menuId === 'designs') setDesignsStoreOpen(true);
-              else if (menuId === 'worldmap') setWorldMapOpen(true);
+              else if (menuId === 'worldmap') { setWorldMapOpen(true); void refreshEmbassyAndMapState(); } // V3.2445: search door fetches like TopBar, never stale agreements/payment
               else if (menuId === 'gold') setHudDetail('gold');
               else if (menuId === 'population') setHudDetail('population');
               else if (menuId === 'satisfaction') setHudDetail('satisfaction');
