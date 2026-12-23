@@ -117,8 +117,17 @@ export function ProvincePanel({
 }: ProvincePanelProps) {
   const campRef = useRef<HTMLDivElement | null>(null);
   const eventsRef = useRef<HTMLDivElement | null>(null);
+  // V3.2435: the search-section request is never cleared in App
+  // and this panel never unmounts, so without consumption a
+  // manual close/reopen re-ran the landing scroll to the old
+  // section instead of opening at the top. Scroll only for a
+  // nonce not yet consumed; a repeat search press raises a new
+  // nonce and lands again.
+  const consumedSectionNonceRef = useRef(0);
   useEffect(() => {
     if (!isOpen || !openSectionRequest) return;
+    if (consumedSectionNonceRef.current === openSectionRequest.nonce) return;
+    consumedSectionNonceRef.current = openSectionRequest.nonce;
     const target = openSectionRequest.section === 'camp'
       ? campRef.current : eventsRef.current;
     target?.scrollIntoView({ block: 'start' });
