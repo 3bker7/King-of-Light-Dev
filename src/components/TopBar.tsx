@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   Bell,
   ChevronDown,
@@ -319,6 +319,15 @@ export function TopBar({
   // column, tapping again («إخفاء القائمة») returns the scene. At lg+
   // the cluster is in the header row as always (toggle hidden).
   const [sideMenuOpen, setSideMenuOpen] = useState(false);
+  // V3.2410: the menu stays mounted while folded (v32184), so a
+  // scroll down to a late row survived closing and the next open
+  // showed mid-content (Instinct live y -230 landscape). Every
+  // open starts at the top, reset before paint so no flash.
+  const sideMenuRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (sideMenuOpen && sideMenuRef.current)
+      sideMenuRef.current.scrollTop = 0;
+  }, [sideMenuOpen]);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(() =>
     readLastSavedAtMarker()
   );
@@ -810,7 +819,7 @@ export function TopBar({
           )}
         </button>
         </div>
-      <div id="side-menu" data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[min(62dvh,calc(100dvh-var(--scene-top,158px)-126px))] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
+      <div id="side-menu" ref={sideMenuRef} data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[min(62dvh,calc(100dvh-var(--scene-top,158px)-126px))] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button
