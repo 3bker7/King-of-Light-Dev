@@ -747,8 +747,13 @@ export function AdvisorOverlay({
           </button>
         </div>
 
-        {/* Tabs */}
-        <div ref={advisorTabStripRef} className="px-2 pt-1.5 pb-1.5 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1.5 overflow-x-auto shrink-0">
+        {/* Tabs — V3.2572 Instinct live V3.2569: at
+            390px the one-row strip put «سجل القرارات»
+            wholly off-screen ([-105,281,113x46], centre
+            hit-test null) from the briefing tab. Portrait
+            shows all four homes in two rows; wide and
+            landscape keep the single row. */}
+        <div ref={advisorTabStripRef} className="px-2 pt-1.5 pb-1.5 bg-[#F8EED6] border-b border-[#E3D3AC] grid grid-cols-2 min-[640px]:flex items-center gap-1.5 min-[640px]:overflow-x-auto shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -759,7 +764,7 @@ export function AdvisorOverlay({
                 data-advisor-tab={tab.id}
                 aria-pressed={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex min-h-11 items-center gap-1 px-2.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
+                className={`flex min-h-11 min-w-0 justify-center items-center gap-1 px-2.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-[#14524A] text-white shadow-sm border border-[#14524A]'
                     : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8] border border-[#DFC996]'

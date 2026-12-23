@@ -33,7 +33,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const search = readFileSync('src/game/globalSearch.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2425', GAME_VERSION === 'V3.2425', GAME_VERSION);
+ok('version at least V3.2425', Number(GAME_VERSION.replace('V3.','')) >= 2425, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32425-advisor-tab-strip-test.ts'));
 ok('external search landing exists',
@@ -43,8 +43,9 @@ ok('four tabs incl decrees last',
   ['daily', 'briefing', 'faxes', 'decrees']
     .every((id) => src.includes(`id: '${id}'`)) &&
   src.indexOf("id: 'decrees'") > src.indexOf("id: 'faxes'"));
-ok('strip is horizontal scroll, nowrap tabs',
-  src.includes('overflow-x-auto shrink-0') &&
+ok('wide strip scrolls, portrait two rows, nowrap tabs',
+  src.includes('grid grid-cols-2 min-[640px]:flex') &&
+  src.includes('min-[640px]:overflow-x-auto') &&
   src.includes('whitespace-nowrap'));
 ok('strip ref declared',
   src.includes('const advisorTabStripRef = useRef<HTMLDivElement>(null);'));
