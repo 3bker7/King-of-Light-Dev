@@ -9,7 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TRADED_RESOURCES } from '../game/constants';
 import { offersCountAr, realDaysCountAr, unitsCountAr, unitsObjectCountAr } from '../game/countNounAr';
 import { formatSilverAr, purseValueSilver } from '../game/silver';
@@ -107,6 +107,17 @@ export function MarketOverlay({
   useEffect(() => {
     if (openTabRequest) setTab(openTabRequest.tab);
   }, [openTabRequest]);
+  // V3.2415: one scroll body serves all three tabs and stays mounted
+  // across a direct tab switch, so it inherited the previous tab's
+  // scrollTop and the new tab opened mid-list with its head scrolled
+  // away. Reset to the top before paint on every tab change — and on
+  // a repeat search press (nonce) landing on the already-open tab,
+  // where `tab` itself never changes.
+  const marketScrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (marketScrollRef.current)
+      marketScrollRef.current.scrollTop = 0;
+  }, [tab, openTabRequest?.nonce]);
   const [resourceFilter, setResourceFilter] = useState<TradedResourceKey | 'all'>('all');
   const [formResource, setFormResource] = useState<TradedResourceKey>('wheat');
   // Open on submittable values derived from the real stock (never a
@@ -290,7 +301,7 @@ export function MarketOverlay({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+        <div ref={marketScrollRef} className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           {!isOnline && (
             <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-center space-y-1">
               <p className="font-extrabold text-[#2B2118]">

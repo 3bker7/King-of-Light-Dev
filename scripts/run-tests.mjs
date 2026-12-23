@@ -1555,6 +1555,7 @@ export const CURATED = [
   'tests/v32412-price-law-card-open-bourse-test.ts',
   'tests/v32413-palace-offices-tab-top-test.ts',
   'tests/v32414-build-sheet-dock-clearance-test.ts',
+  'tests/v32415-market-tab-top-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
