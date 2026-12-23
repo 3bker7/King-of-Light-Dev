@@ -460,7 +460,7 @@ export function MarketOverlay({
                                 )}
                               </div>
                               <div className="flex items-center gap-2 text-xs text-[#6F5C43]">
-                                <span className="truncate font-bold">
+                                <span className="min-w-0 break-words font-bold leading-snug">
                                   {listing.sellerNameAr}
                                   {isMine ? ' (أنت)' : ''}
                                 </span>
