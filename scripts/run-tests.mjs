@@ -1580,6 +1580,7 @@ export const CURATED = [
   'tests/v32437-market-tab-stale-request-test.ts',
   'tests/v32438-embassy-target-stale-request-test.ts',
   'tests/v32439-axis-search-index-test.ts',
+  'tests/v32440-market-seller-filter-stale-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
