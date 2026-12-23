@@ -1701,6 +1701,7 @@ export const CURATED = [
   'tests/v32555-tutorial-timeout-rearm-test.ts',
   'tests/v32556-doorstep-mill-drift-test.ts',
   'tests/v32557-entry-wait-100-title-test.ts',
+  'tests/v32558-classify-timer-rearm-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

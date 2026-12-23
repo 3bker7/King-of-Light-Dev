@@ -36,6 +36,7 @@ import {
   entryCloudGateFor,
   entryCloudGateNoteAr,
   entryCloudWaitTimerKey,
+  classifyTimerKey,
   type EntryCloudGate,
   type TutorialEntryProof,
   type EntryCloudGateState,
@@ -576,14 +577,18 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     return () => {
       cancelled = true;
     };
-  }, [user]);
+    // Identity only: a fresh user object for the same
+    // uid must not cancel classification (V3.2558).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid]);
 
   // Escape hatch for the classification panel (fast-fix finding 5 /
   // beta D3): if the account kind stays 'unknown' past the cap, the
   // «جارٍ فتح حسابك…» panel gains an enter-now button and a sign-out
   // back to guest/local play — it can never be a trap.
+  const classifyKey = classifyTimerKey(user?.uid ?? null, accountKind);
   useEffect(() => {
-    if (!user || accountKind !== 'unknown') {
+    if (!classifyKey) {
       setClassifyStuck(false);
       return;
     }
@@ -592,7 +597,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       BOOT_STEP_CAPS_MS.auth,
     );
     return () => window.clearTimeout(t);
-  }, [user, accountKind]);
+    // Key identity only: a fresh user object for the
+    // same uid must not rearm the cap (V3.2558).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classifyKey]);
 
   // Prefill the naming form once per new account (defaults + Google name).
   useEffect(() => {

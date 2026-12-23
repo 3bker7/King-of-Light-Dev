@@ -130,6 +130,18 @@ export function tutorialGateTimerKey(
   return `${uid}:${epoch}`;
 }
 
+/** V3.2558: classify-stuck timer identity is
+ *  uid+unknown-kind only. A same-uid auth callback
+ *  builds a fresh user object; depending on it
+ *  restarted the escape cap. Same identity, same key. */
+export function classifyTimerKey(
+  uid: string | null,
+  accountKind: string,
+): string | null {
+  if (!uid || accountKind !== 'unknown') return null;
+  return uid;
+}
+
 export function entryCloudGateNoteAr(state: EntryCloudGateState): string {
   switch (state) {
     case 'pending':
