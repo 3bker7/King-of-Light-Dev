@@ -1370,6 +1370,15 @@ export class WorldEngine {
     this.initialSyncDone = true;
 
     this.updateSize();
+    // V3.2498: the frame above ran before syncState
+    // (no advisor agent yet) and before updateSize
+    // (viewport still 1x1 fake aspect), so its
+    // advisor-including shift was composed for a
+    // square screen and could leave him outside a
+    // portrait frame until recenter. Reframe once
+    // now that both are real; immediate, nothing is
+    // on screen yet.
+    this.frameOwnedTerritory(initialPayload.cubes, true);
     this.updateCameraTransform();
 
     if (!this.isSoftwareGl) {

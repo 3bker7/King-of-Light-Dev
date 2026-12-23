@@ -1642,6 +1642,7 @@ export const CURATED = [
   'tests/v32495-invisible-target-law-test.ts',
   'tests/v32496-typed-only-law-test.ts',
   'tests/v32497-guide-player-door-card-ring-test.ts',
+  'tests/v32498-advisor-first-frame-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
