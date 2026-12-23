@@ -170,11 +170,13 @@ export function practiceDone(step: TutorialStep, buildingThemes: string[],
   practiceFlags: string[] = []) {
   // V3.2474 owner defect: «ابنِ من هنا» finishes on a
   // real placement (build-placed), never on choosing
-  // a card; a building already standing finishes a
-  // replay without forcing a new build.
+  // a card. V3.2477 (Instinct live 13:46): any
+  // standing building counted as placed, so the
+  // place beat showed ✓ before any placement and
+  // the glow fell back to the finished food door —
+  // only the real placement flag finishes it now.
   if (step.id === 'build-menu')
-    return practiceFlags.includes('build-placed') ||
-      buildingThemes.length > 0;
+    return practiceFlags.includes('build-placed');
   if (step.practiceTheme) return buildingThemes.includes(step.practiceTheme);
   if (step.practiceThemes?.length)
     return step.practiceThemes.some((t) => buildingThemes.includes(t));

@@ -57,8 +57,11 @@ ok('choosing alone does not finish step',
   practiceDone(step, [], ['build-used', 'theme-chosen:well']) === false);
 ok('real placement finishes step',
   practiceDone(step, [], ['build-placed']) === true);
-ok('standing building finishes replay',
-  practiceDone(step, ['well'], []) === true);
+// V3.2477: standing buildings alone showed ✓
+// before any placement (Instinct live) — only a
+// real placement finishes the place beat now.
+ok('standing building does not finish place',
+  practiceDone(step, ['well'], []) === false);
 // App latches build-placed on placement success.
 ok('App latches build-placed',
   app.includes("'build-placed'") &&

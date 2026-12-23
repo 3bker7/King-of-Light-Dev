@@ -209,6 +209,7 @@ import {
   validPlacementPlots,
   type PlacementContext,
 } from './game/placementValidity';
+import { cellSlotToWorld, cellToWorldCenter } from './world3d/worldMath';
 import type { BridgeKind } from './game/bridges';
 import {
   clearSavedGame,
@@ -3429,17 +3430,39 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // marks render), else nearest valid yellow,
     // else no fake fly. Marks stay world-fixed;
     // the intended one lands centre-frame.
+    // V3.2477: nearest measured from the CAMERA
+    // (findNearestCube measures from the palace,
+    // so the fly jumped across the kingdom), and
+    // the target is the mark's own slot position
+    // (a half-footprint mark sits 3.45u from the
+    // cell centre the old fly centred on).
     if (themeId !== null) {
       const ctx = placementContextOf(state, isDeveloperModeActive);
-      const blue = validPlacementPlots(ctx, themeId)
-        .map((p) => p.cube);
-      const target = findNearestCube(state.cubes,
-        (c) => blue.includes(c)) ?? findNearestCube(state.cubes,
-        (c) => c.owner !== 'player' &&
-          isPurchasableNeutralCube(state.cubes, c) &&
-          evaluatePlacement(ctx, c, themeId,
-            { assumeOwned: true }).valid);
-      if (target) worldRef.current?.focusOnCube(target.id);
+      const cam = worldRef.current?.cameraTargetWorld()
+        ?? { x: 45, z: 45 };
+      const half = THEMES[themeId].footprint === 'half';
+      const plotPos = (cube: Cube, targetSlot: 0 | 1) =>
+        half ? cellSlotToWorld(cube.row, cube.col, 'half', targetSlot)
+          : cellToWorldCenter(cube.row, cube.col);
+      const nearest = (
+        plots: Array<{ cube: Cube; targetSlot: 0 | 1 }>
+      ) => plots
+        .map((p) => ({ ...p, pos: plotPos(p.cube, p.targetSlot) }))
+        .sort((a, b) =>
+          Math.hypot(a.pos.x - cam.x, a.pos.z - cam.z) -
+          Math.hypot(b.pos.x - cam.x, b.pos.z - cam.z))[0] ?? null;
+      const blue = nearest(validPlacementPlots(ctx, themeId));
+      const target = blue ?? nearest(state.cubes.flatMap((c) => {
+        if (c.owner === 'player' ||
+          !isPurchasableNeutralCube(state.cubes, c)) return [];
+        const verdict = evaluatePlacement(ctx, c, themeId,
+          { assumeOwned: true });
+        return verdict.valid && verdict.targetSlot !== null
+          ? [{ cube: c, targetSlot: verdict.targetSlot }] : [];
+      }));
+      if (target) {
+        worldRef.current?.focusOnWorldPoint(target.pos.x, target.pos.z);
+      }
     }
   };
 

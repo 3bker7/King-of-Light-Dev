@@ -29,10 +29,12 @@ ok('guard in curated list',
 
 const select = app.slice(app.indexOf('const handleSelectBuildTheme'),
   app.indexOf('const handleToggleCategory'));
+// V3.2477: fly target is the mark's slot position
+// (focusOnWorldPoint), nearest measured from camera.
 ok('arming flies to a plot',
   select.includes('V3.2475') &&
   select.includes('validPlacementPlots') &&
-  select.includes('focusOnCube'));
+  select.includes('focusOnWorldPoint'));
 ok('blue before yellow',
   select.indexOf('validPlacementPlots') >= 0 &&
   select.indexOf('validPlacementPlots') <

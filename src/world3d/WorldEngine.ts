@@ -2501,6 +2501,27 @@ export class WorldEngine {
     );
   }
 
+  // V3.2477 owner defect: the blue-mark fly chose
+  // nearest-to-palace and centred the cell, while a
+  // half-footprint mark sits at its slot 3.45u away
+  // — the mark landed off-centre or off-frame. The
+  // fly now measures from the camera's own target
+  // and lands on the mark's exact slot position.
+  public cameraTargetWorld(): { x: number; z: number } {
+    return { x: this.desiredTarget.x, z: this.desiredTarget.z };
+  }
+
+  public focusOnWorldPoint(x: number, z: number): void {
+    this.followAgentId = null;
+    this.panVelocityX = 0;
+    this.panVelocityY = 0;
+    this.desiredTarget.set(
+      THREE.MathUtils.clamp(x, -PAN_LIMIT, PAN_LIMIT),
+      0,
+      THREE.MathUtils.clamp(z, -PAN_LIMIT, PAN_LIMIT)
+    );
+  }
+
   public highlightProvinceCenter(cubeId: number): void {
     this.focusOnCube(cubeId);
     const cube = this.latestState?.cubes[cubeId];
@@ -4565,6 +4586,13 @@ export class WorldEngine {
   }
 
   private updateHoverDecal(): void {
+    // V3.2477: sync() re-runs this every frame, so a
+    // decal hidden at drag start reappeared mid-pan
+    // and stuck to the finger over sliding ground.
+    if (this.dragMoved) {
+      this.hoverDecalMesh.visible = false;
+      return;
+    }
     const state = this.latestState;
     if (!state || this.hoveredCubeId === null) {
       this.hoverDecalMesh.visible = false;
