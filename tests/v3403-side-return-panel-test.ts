@@ -72,7 +72,7 @@ ok(app.includes('↩ ارجع: {lastPanelLabelAr(lastPanel)}'), 'return pill nam
 ok(app.includes('fixed left-3 bottom-') && !app.includes('fixed left-0 top-1/2'), 'floating pill, not side edge (owner 21:06)');
 ok(app.includes('handleSideReturn'), 'button reopens the remembered panel');
 // V3.1061: one unified tracker resolves every complete transition.
-ok(app.includes('resolveReturnTarget(prev, next, escapeClose, current)'), 'close transitions tracked');
+ok(app.includes('resolveReturnWithCancelMarker('), 'close transitions tracked');
 
 // One-minute simulation stays clean.
 const T = Date.UTC(2026, 11, 16, 12);

@@ -145,7 +145,7 @@ for (const [kind, openPatch] of panels) {
 }
 
 // ── App wiring: exactly ONE close tracker, complete states.
-const trackerCalls = app.match(/panelJustClosed\(|resolveReturnTarget\(/g) ?? [];
+const trackerCalls = app.match(/panelJustClosed\(|resolveReturnWithCancelMarker\(/g) ?? [];
 check('App has exactly one close-tracking call site',
   trackerCalls.length === 1, `found ${trackerCalls.length}`);
 check('no stubbed-false partial state passed to the tracker',

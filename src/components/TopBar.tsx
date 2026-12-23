@@ -830,9 +830,9 @@ export function TopBar({
           className="relative flex items-center gap-1 min-h-11 min-w-11 max-sm:portrait:min-w-0 max-sm:portrait:min-h-9 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[5px] justify-center px-2.5 max-sm:portrait:px-[3px] max-sm:portrait:gap-0.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Sparkles className="w-4 h-4 text-[#F2CA6B] shrink-0" aria-hidden="true" />
-          <span className="shrink-0 leading-[19px]">المستشار</span>
+          <span className="shrink-0 leading-[22px]">المستشار</span>
           {advisorStepAr && (
-            <span className="text-[#F2CA6B] min-w-0 truncate leading-[19px]">· {advisorStepAr}</span>
+            <span className="text-[#F2CA6B] min-w-0 truncate leading-[22px]">· {advisorStepAr}</span>
           )}
           {advisorBadge > 0 && (
             <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-xs font-black tabular-nums-latin leading-tight shrink-0">

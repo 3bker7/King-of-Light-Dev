@@ -61,6 +61,8 @@ export interface PanelOpenState {
   adminOpen?: boolean;
   /** Placement tool armed (banner owns cancel/return). */
   armedOpen?: boolean;
+  /** Building-info card open (detour from build sheet). */
+  infoOpen?: boolean;
   tutorialOptionsOpen?: boolean;
 }
 
@@ -142,6 +144,51 @@ export function resolveReturnTarget(
 ): LastPanel | null {
   if (escapeClose) return null;
   return panelJustClosed(prev, next) ?? current;
+}
+
+/** V3.2517 Instinct V3.2515: cancel already delivered
+ * the return to the sheet, so closing that returned
+ * sheet must not mint a fresh «ارجع» destination
+ * (orphan pill duplicating the dock door). Source
+ * marker law: only the returned category is marked;
+ * dismissing it (close to nothing, or replaced by
+ * another panel) registers nothing and keeps any
+ * older destination; arming/switching category is a
+ * new voluntary journey and clears the marker with
+ * normal registration; a building-info detour keeps
+ * the marker across the round trip; Escape clears
+ * it so it never suppresses a later voluntary close.
+ * Ordinary voluntary closes still register (V3.403). */
+export function resolveReturnWithCancelMarker(
+  prev: PanelOpenState,
+  next: PanelOpenState,
+  escapeClose: boolean,
+  current: LastPanel | null,
+  marker: ThemeCategory | null,
+): { target: LastPanel | null;
+     marker: ThemeCategory | null } {
+  if (escapeClose) return { target: null, marker: null };
+  if (marker !== null &&
+      prev.openBuildCategory === marker &&
+      next.openBuildCategory !== marker) {
+    if (next.infoOpen)
+      return { target: current, marker };
+    if (next.openBuildCategory === null &&
+        !next.armedOpen)
+      return { target: current, marker: null };
+    return {
+      target: resolveReturnTarget(prev, next, false, current),
+      marker: null,
+    };
+  }
+  if (marker !== null &&
+      prev.infoOpen && !next.infoOpen &&
+      next.openBuildCategory === marker)
+    return { target: current, marker };
+  return {
+    target: resolveReturnTarget(prev, next, false, current),
+    marker,
+  };
 }
 
 export function lastPanelLabelAr(panel: LastPanel): string {

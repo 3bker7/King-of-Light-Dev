@@ -246,6 +246,7 @@ import {
   lastPanelLabelAr,
   resolveFullPanelOwner,
   resolveReturnTarget,
+  resolveReturnWithCancelMarker,
   sideReturnVisible,
   topmostEscapeLayer,
   type FullPanelKind,
@@ -765,6 +766,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // it. Ordinary closes (X, press-outside, replacement) still
   // register as before.
   const escapePanelCloseRef = useRef(false);
+  // V3.2517: category whose sheet cancel just returned
+  // to; closing it must not mint an orphan return pill.
+  const cancelReturnedCategoryRef =
+    useRef<ThemeCategory | null>(null);
   const markEscapePanelClose = () => {
     escapePanelCloseRef.current = true;
     setLastPanel(null);
@@ -1117,6 +1122,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     hudDetail: null, marketOpen: false, embassyOpen: false,
     sharedOpen: false, worldMapOpen: false, designsOpen: false,
     searchOpen: false, searchQuery: '', officeTab: null, palaceOpen: false,
+    armedOpen: false, infoOpen: false,
   });
   useEffect(() => {
     const next: PanelOpenState = {
@@ -1128,14 +1134,21 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       sharedOpen: sharedWorldOpen, worldMapOpen,
       designsOpen: designsStoreOpen, searchOpen: searchPanelOpen,
       searchQuery, officeTab: openOfficeTab, palaceOpen: palacePanelOpen,
+      armedOpen: Boolean(activeBuildTheme || activeBridgeKind),
+      infoOpen: infoTheme !== null,
     };
     const escapeClose = escapePanelCloseRef.current;
     escapePanelCloseRef.current = false;
     const prev = prevPanelsRef.current;
     prevPanelsRef.current = next;
-    setLastPanel((current) =>
-      resolveReturnTarget(prev, next, escapeClose, current));
-  }, [objectivesOpen, provincesOpen, openBuildCategory, advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab, palacePanelOpen]);
+    const marker = cancelReturnedCategoryRef.current;
+    setLastPanel((current) => {
+      const resolved = resolveReturnWithCancelMarker(
+        prev, next, escapeClose, current, marker);
+      cancelReturnedCategoryRef.current = resolved.marker;
+      return resolved.target;
+    });
+  }, [objectivesOpen, provincesOpen, openBuildCategory, advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab, palacePanelOpen, activeBuildTheme, activeBridgeKind, infoTheme]);
   // V3.1062 one owner/order for the active full panel: opening a
   // full panel did not always close the previous one, and
   // choosing bank/advisor from search left search open over it.
@@ -1195,6 +1208,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       sharedOpen: sharedWorldOpen, worldMapOpen,
       designsOpen: designsStoreOpen, searchOpen: searchPanelOpen,
       searchQuery, officeTab: openOfficeTab, palaceOpen: palacePanelOpen,
+      armedOpen: Boolean(activeBuildTheme || activeBridgeKind),
+      infoOpen: infoTheme !== null,
     };
     const prev = prevFullPanelsRef.current;
     prevFullPanelsRef.current = next;
@@ -1309,6 +1324,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         clearCitizenSelection();
         setKingdomCardOpen(false);
       }
+      // V3.2517: this return is delivered now — consume
+      // a matching destination and mark the source so
+      // closing the returned sheet mints no orphan pill.
+      cancelReturnedCategoryRef.current = back;
+      setLastPanel((current) =>
+        current?.kind === 'build' &&
+          current.category === back ? null : current);
       setOpenBuildCategory(back);
       // Land ON the card: pulse it in the sheet.
       setPulsingTheme(cancelledTheme);

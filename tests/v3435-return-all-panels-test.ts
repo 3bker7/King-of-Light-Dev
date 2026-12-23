@@ -34,7 +34,7 @@ ok(app.includes('notificationsOpen, stockOpen, hudDetail,') &&
   app.includes('marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen,'),
   'App tracks hud/market closings');
 ok(app.includes('searchOpen: searchPanelOpen,') &&
-  app.includes('resolveReturnTarget(prev, next, escapeClose, current)'),
+  app.includes('resolveReturnWithCancelMarker('),
   'App tracks search closing');
 ok(app.includes("else if (target.kind === 'search')") &&
   app.includes('setSearchQuery(target.query);'), 'return reopens search');
