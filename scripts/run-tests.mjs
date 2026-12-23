@@ -1638,6 +1638,7 @@ export const CURATED = [
   'tests/v32491-guide-player-press-test.ts',
   'tests/v32492-guide-opens-door-test.ts',
   'tests/v32493-place-ring-owner-test.ts',
+  'tests/v32494-shemagh-advisor-frame-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

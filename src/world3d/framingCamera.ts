@@ -72,6 +72,42 @@ function clamp(v: number, lo: number, hi: number): number {
  * The frustum height that frames a territory of the given span in a
  * viewport of the given aspect, composed for that orientation.
  */
+/**
+ * V3.2494: shift a framing target the minimum amount
+ * so a world point (the advisor) projects inside the
+ * safe frame (90% of half extents). Asymmetric
+ * expansion reframed on owned cells alone and left
+ * him outside; span growth alone cannot fix portrait
+ * (frustum height caps at FRAMING_MAX), so the target
+ * itself moves toward him. No shift when already in.
+ */
+export function targetIncludingPoint(
+  center: { x: number; z: number },
+  point: { x: number; z: number },
+  frustumHeight: number,
+  aspect: number
+): { x: number; z: number } {
+  const sinEl = Math.sin((32 * Math.PI) / 180);
+  const dx = point.x - center.x;
+  const dz = point.z - center.z;
+  const px = (dx - dz) / Math.SQRT2;
+  const py = ((dx + dz) / Math.SQRT2) * sinEl;
+  const safeW = (frustumHeight * aspect) / 2 * 0.9;
+  const safeH = frustumHeight / 2 * 0.9;
+  const ex = Math.abs(px) > safeW
+    ? px - Math.sign(px) * safeW : 0;
+  const ey = Math.abs(py) > safeH
+    ? py - Math.sign(py) * safeH : 0;
+  if (ex === 0 && ey === 0) return center;
+  // Inverse iso projection of the excess shift.
+  const u = ex * Math.SQRT2;
+  const v = (ey * Math.SQRT2) / sinEl;
+  return {
+    x: center.x + (u + v) / 2,
+    z: center.z + (v - u) / 2,
+  };
+}
+
 export function framedFrustumHeight(span: number, aspect: number): number {
   if (!isWideAspect(aspect)) {
     return clamp(span * FRAMING_SPAN_FACTOR, FRAMING_MIN_TALL, FRAMING_MAX);

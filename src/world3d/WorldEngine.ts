@@ -169,6 +169,7 @@ import {
   framedFrustumHeight,
   isWideAspect,
   minFrustumForAspect,
+  targetIncludingPoint,
 } from './framingCamera';
 
 export interface WorldSyncPayload {
@@ -1387,7 +1388,22 @@ export class WorldEngine {
     // A programmatic reframe replaces any flick inertia in flight.
     this.panVelocityX = 0;
     this.panVelocityY = 0;
-    const bounds = getOwnedTerritoryBounds(cubes);
+    // V3.2494: frame including the advisor figure —
+    // asymmetric expansion (village join) reframed on
+    // owned cells alone and pushed him out of frame.
+    // Before he exists (first load), include the
+    // palace cell with margin for his doorstep spot.
+    const advisorPos = this.peopleAgents.advisorWorldPosition();
+    const palace = advisorPos ? null : cubes.find(
+      (c) => c.owner === 'player' && c.themeId === 'palace');
+    const palacePos = palace
+      ? cellToWorldCenter(palace.row, palace.col) : null;
+    const bounds = getOwnedTerritoryBounds(cubes,
+      advisorPos
+        ? { ...advisorPos, margin: 2.5 }
+        : palacePos
+          ? { ...palacePos, margin: 8 }
+          : undefined);
     this.framedSpan = bounds.span;
     this.desiredTarget.set(bounds.centerX, 0, bounds.centerZ);
     // Round-1 graphics (E5): frame noticeably closer so the world reads large,
@@ -1402,6 +1418,18 @@ export class WorldEngine {
       this.viewportWidth / this.viewportHeight
     );
     this.desiredFrustumHeight = desiredFrustum;
+    // Span growth caps in portrait; shift the target
+    // itself so the advisor projects inside the frame.
+    const includePos = advisorPos ?? palacePos;
+    if (includePos) {
+      const shifted = targetIncludingPoint(
+        { x: bounds.centerX, z: bounds.centerZ },
+        includePos,
+        desiredFrustum,
+        this.viewportWidth / this.viewportHeight
+      );
+      this.desiredTarget.set(shifted.x, 0, shifted.z);
+    }
     if (immediate) {
       this.currentTarget.copy(this.desiredTarget);
       this.currentFrustumHeight = desiredFrustum;

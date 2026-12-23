@@ -1,6 +1,6 @@
 {
- "version": "V3.2493",
- "digest": "19e1b15311ec0ac8769b72a81a9776703837ef4b51b9732a7a76abeca656ad88",
+ "version": "V3.2494",
+ "digest": "6fc7fdd929ac94e44a2ab344142b9f756c2c5fe732e51542ac711e000cffc90c",
  "files": [
   {
    "path": "index.html",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "99ee7f9ecc55cd645cc667721decca0df2c3e9a14658a82e7b1e2aba8d152917"
+   "sha256": "bc8cec21a4073fe3b42214070351aff6405e71425a70d7e9a526005860316bfc"
   },
   {
    "path": "src/game/visas.ts",
@@ -1600,7 +1600,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "a68684e3943ae4b5aba9cdbed3e828cab4d67955011059e28bb750ac2eedd368"
+   "sha256": "169b99853e005b159d178d6860afa9390b9645a829f89cb1bf29e625428e8b51"
   },
   {
    "path": "src/world3d/actionPose.ts",
@@ -1628,7 +1628,7 @@
   },
   {
    "path": "src/world3d/framingCamera.ts",
-   "sha256": "285b3af31ca7b424162eda507060baf397a5f96060e3c410d10786b43d9d17a8"
+   "sha256": "b0d27f23996f5aeb18d4f5ef12cc49ab1690d02be7a44f2a8eac1f8242d179aa"
   },
   {
    "path": "src/world3d/freeSpace.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "37bb0117e85daf2efe10b8d529bb4684b57bea586a0d9d5f7fbc74e4ec1eceb5"
+   "sha256": "c9e12f49d677467deffcb9f9ed6e549de21fe5dfbcff1aea12cfc31e1cdbaeb5"
   },
   {
    "path": "src/world3d/placementCamera.ts",
@@ -1712,7 +1712,7 @@
   },
   {
    "path": "src/world3d/worldMath.ts",
-   "sha256": "c9a825e60fe6e8be4c278a8b0c3466ad2bed8854aaec82f154db609f91705664"
+   "sha256": "8f98e4dc8c6f99bfc5337ba8dc10bf3b150fb9b9a345505f3db72db82c53afae"
   }
  ],
  "excluded": [

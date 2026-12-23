@@ -7566,6 +7566,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
    * agent id, so the CitizenCard family list can navigate to a relative.
    * Returns null when the citizen has no live agent (not rendered).
    */
+  /** V3.2494: advisor figure position so territory
+   *  framing keeps him in frame on asymmetric
+   *  expansion; null before he exists / no palace. */
+  public advisorWorldPosition(): { x: number; z: number } | null {
+    return this.advisorAgent
+      ? { x: this.advisorAgent.x, z: this.advisorAgent.z }
+      : null;
+  }
+
   public getAgentIdForCitizen(citizenId: number): number | null {
     for (let i = 0; i < this.agents.length; i++) {
       if (this.agents[i].citizenId === citizenId) return this.agents[i].id;

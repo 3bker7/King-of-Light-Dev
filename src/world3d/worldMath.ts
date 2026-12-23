@@ -1272,7 +1272,14 @@ export function sampleRoundedLoopPoints3D(
   });
 }
 
-export function getOwnedTerritoryBounds(cubes: Cube[]): {
+export function getOwnedTerritoryBounds(
+  cubes: Cube[],
+  // V3.2494: a point that must stay in frame (the
+  // advisor beside the palace doorstep) even when
+  // expansion is asymmetric and he stands outside
+  // the owned-cell bounds.
+  include?: { x: number; z: number; margin: number }
+): {
   centerX: number;
   centerZ: number;
   span: number;
@@ -1289,6 +1296,15 @@ export function getOwnedTerritoryBounds(cubes: Cube[]): {
     if (pos.x > maxX) maxX = pos.x;
     if (pos.z < minZ) minZ = pos.z;
     if (pos.z > maxZ) maxZ = pos.z;
+  }
+
+  if (include && Number.isFinite(include.x) &&
+      Number.isFinite(include.z)) {
+    const m = Math.max(0, include.margin);
+    minX = Math.min(minX, include.x - m + CELL_SIZE / 2);
+    maxX = Math.max(maxX, include.x + m - CELL_SIZE / 2);
+    minZ = Math.min(minZ, include.z - m + CELL_SIZE / 2);
+    maxZ = Math.max(maxZ, include.z + m - CELL_SIZE / 2);
   }
 
   if (!Number.isFinite(minX)) {
