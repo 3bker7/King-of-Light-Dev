@@ -5823,7 +5823,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // this the walk cycle kept animating the removed body's limbs
             // (the role-change rebuild above already copies limbs).
             existing.limbs = built.limbs;
-          } else if (
+          }
+          // V3.2473 owner defect: workChanged re-route
+          // must run after a role/wardrobe rebuild too,
+          // not else-if behind it — a citizen moved to
+          // a mine while WORKING (role+work change in
+          // one sync) kept his old place/state and dug
+          // at the palace all shift.
+          if (
             workChanged &&
             (existing.workSpot ||
               existing.insideBuilding ||
@@ -7650,12 +7657,29 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           // Genuine meeting: approach/stand at speaking distance,
           // facing the partner (spacing exception, explicit state).
         } else if (a.state === 'WORKING') {
-          // Element 3.3: Field themes rotate slowly among their workSpots during the shift
-          if (
+          // V3.2473 owner defect: WORKING renewed with
+          // no place check and the work pose (dig etc.)
+          // applied wherever the body stood. Farther
+          // than mill range (3.4) + personal offset
+          // (0.7) from every work spot/doorstep — or
+          // no workSpot at all — he is not at work:
+          // re-route TO_WORK instead of posing.
+          const nearestWorkDist = a.workSpot
+            ? Math.min(
+                Math.hypot(a.workSpot.doorstep.x - a.x, a.workSpot.doorstep.z - a.z),
+                ...a.workSpot.workSpots.map((s) => Math.hypot(s.x - a.x, s.z - a.z))
+              )
+            : Infinity;
+          if (nearestWorkDist > 5) {
+            a.state = 'AT_HOME';
+            a.stateTimer = 0.1;
+            this.assignNextRoutine(a);
+          } else if (
             a.workSpot &&
             WALKABLE_FIELD_THEMES.has(a.workSpot.themeId) &&
             a.workSpot.workSpots.length > 1
           ) {
+            // Element 3.3: Field themes rotate slowly among their workSpots during the shift
             a.workSpotSwitchTimer -= dt;
             const currentSpot = this.workSpotPoint(a, a.workSpotIdx);
             const dSpotX = currentSpot.x - a.x;
