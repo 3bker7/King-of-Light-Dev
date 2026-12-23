@@ -2952,11 +2952,20 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'medium',
       textAr:
-        !arrearsStanding && stoppedWorkplace !== null
+        (!arrearsStanding && stoppedWorkplace !== null
           ? `متوسط ثروة المواطن ${formatGoldAmountAr(avgCitizenWealth)} — مكان عمل واقف صيانة، ادفعها.`
           : avgCitizenWealth < 10
             ? `جيوب المواطنين شبه فارغة: متوسط الثروة ${formatGoldAmountAr(avgCitizenWealth)} فقط`
-            : `متوسط ثروة المواطن ${formatGoldAmountAr(avgCitizenWealth)} — الشعب فقير`,
+            : `متوسط ثروة المواطن ${formatGoldAmountAr(avgCitizenWealth)} — الشعب فقير`) +
+        // V3.2550: the production remedy names its reason
+        // on a second short line; first line unchanged so
+        // stale-line filtering keeps working.
+        (povertyOpp && povertyIdle &&
+            povertyIdle.themeId === povertyOpp.themeId
+          ? '\nمكان الإنتاج قائم واقف — افتحه وشغّله.'
+          : povertyOpp
+            ? `\n${povertyOpp.reasonAr}`
+            : ''),
       action:
         arrearsStanding
           ? { type: 'open_bank' }

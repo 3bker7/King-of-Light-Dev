@@ -1693,6 +1693,7 @@ export const CURATED = [
   'tests/v32547-advisor-poverty-production-test.ts',
   'tests/v32548-tutorial-entry-proof-epoch-test.ts',
   'tests/v32549-entry-epoch-door-gaps-test.ts',
+  'tests/v32550-advisor-poverty-reason-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -1,4 +1,4 @@
-// V3.2549 — serve/tend rig overlay (owner defect:
+// V3.2550 — serve/tend rig overlay (owner defect:
 // movement/animation unrealistic). Team audit proved the
 // GLB shopkeeper/manager/police stood idle while WORKING:
 // clip law returned idle for serve/tend and their pose was
@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2549', GAME_VERSION === 'V3.2549', GAME_VERSION);
+ok('version V3.2550', GAME_VERSION === 'V3.2550', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32546-serve-tend-rig-overlay-test.ts'"));
 

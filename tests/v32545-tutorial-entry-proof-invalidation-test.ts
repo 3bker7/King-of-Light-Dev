@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2549', GAME_VERSION === 'V3.2549', GAME_VERSION);
+ok('version V3.2550', GAME_VERSION === 'V3.2550', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32545-tutorial-entry-proof-invalidation-test.ts'"));
 

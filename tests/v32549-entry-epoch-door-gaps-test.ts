@@ -1,5 +1,5 @@
-// V3.2549 — entry epoch door gaps (team audit HOLD on
-// V3.2549): door wait-cap was uid-only (old timeout
+// V3.2550 — entry epoch door gaps (team audit HOLD on
+// V3.2550): door wait-cap was uid-only (old timeout
 // reopened returning A's door instantly), inherited
 // story/start intent minted at current epoch while gate
 // pending, and a refused mint still set entered=true.
@@ -15,7 +15,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2549', GAME_VERSION === 'V3.2549', GAME_VERSION);
+ok('version V3.2550', GAME_VERSION === 'V3.2550', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32549-entry-epoch-door-gaps-test.ts'"));
 
