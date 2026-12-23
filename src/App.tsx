@@ -1068,7 +1068,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     } else if (kind === 'bank') setBankOverlayOpen(false);
     else if (kind === 'advisor') setAdvisorOverlayOpen(false);
     else if (kind === 'shared') setSharedWorldOpen(false);
-    else if (kind === 'market') setMarketOverlayOpen(false);
+    else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); } // V3.2437: Escape/replacement close clears stale tab request, else manual reopen lands on old tab
     else if (kind === 'embassy') setEmbassyOverlayOpen(false);
     else if (kind === 'worldmap') setWorldMapOpen(false);
     else if (kind === 'bourse') setBourseModalOpen(false);
@@ -4808,7 +4808,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setBankOverlayOpen(false);
     setAdvisorOverlayOpen(false);
     setSharedWorldOpen(false);
-    setMarketOverlayOpen(false);
+    setMarketOverlayOpen(false); setMarketTabRequest(null);
     setEmbassyOverlayOpen(false);
     setWorldMapOpen(false);
     setInfoTheme(null);
@@ -4878,7 +4878,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setBankOverlayOpen(false);
       setAdvisorOverlayOpen(false);
       setSharedWorldOpen(false);
-      setMarketOverlayOpen(false);
+      setMarketOverlayOpen(false); setMarketTabRequest(null);
       setEmbassyOverlayOpen(false);
       setWorldMapOpen(false);
       setInfoTheme(null);
@@ -6052,7 +6052,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                   ? prev : [...prev, 'market-used']);
           }}
           onCollectClaims={() => void handleCollectMarketClaims()}
-          onClose={() => { setMarketOverlayOpen(false); setWorldPanelError(null); }}
+          onClose={() => { setMarketOverlayOpen(false); setMarketTabRequest(null); setWorldPanelError(null); }}
           openTabRequest={marketTabRequest}
         />
       )}

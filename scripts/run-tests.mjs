@@ -1577,6 +1577,7 @@ export const CURATED = [
   'tests/v32434-alert-open-bourse-test.ts',
   'tests/v32435-province-events-stale-request-test.ts',
   'tests/v32436-people-filter-esc-stale-request-test.ts',
+  'tests/v32437-market-tab-stale-request-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
