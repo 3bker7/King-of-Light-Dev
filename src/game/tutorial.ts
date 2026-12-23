@@ -1668,3 +1668,21 @@ export function tutorialStepContextLabel(args: {
   // V3.1853: name the counted steps, no bare ratio.
   return `خطوة ${args.index + 1} من ${stepsObjectCountAr(args.total)}`;
 }
+
+/** V3.2523: tutorial open-flags latch on a real
+ * closed->open edge only. Level-triggered latching
+ * re-registered any panel already open when a restart
+ * cleared the flags, so its step returned done with
+ * no beat/glow/guide. Already-open stays unlatched
+ * until the player closes and reopens it. */
+export function edgeOpenedFlags(
+  prevOn: ReadonlySet<string>,
+  now: readonly (readonly [boolean, string])[],
+  opened: readonly string[],
+): { fresh: string[]; on: Set<string> } {
+  const on = new Set(now.filter(([isOn]) => isOn)
+    .map(([, f]) => f));
+  const fresh = [...on].filter((f) =>
+    !prevOn.has(f) && !opened.includes(f));
+  return { fresh, on };
+}

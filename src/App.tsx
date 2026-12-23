@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, pickTutorialFlyMark, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, edgeOpenedFlags, pickTutorialFlyMark, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -518,6 +518,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [tutorialGuideOpen, setTutorialGuideOpen] = useState(false);
   const [replayStepId, setReplayStepId] = useState<string | null>(null);
   const [openedFlags, setOpenedFlags] = useState<string[]>([]);
+  // V3.2523: previous on-set for edge-triggered flag latch.
+  const openedPrevRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (!entered) return;
     const progress = loadTutorialProgress();
@@ -1430,9 +1432,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       [worldMapOpen, 'worldmap-opened'],
       [hudDetail === 'satisfaction', 'satisfaction-opened'],
     ];
-    const fresh = now.filter(([on, f]) => on && !openedFlags.includes(f))
-      .map(([, f]) => f);
-    if (fresh.length) setOpenedFlags((prev) => [...prev, ...fresh]);
+    // V3.2523: edge-triggered — a panel already open at
+    // tutorial restart must not re-latch its flag.
+    const r = edgeOpenedFlags(openedPrevRef.current, now, openedFlags);
+    openedPrevRef.current = r.on;
+    if (r.fresh.length) setOpenedFlags((prev) => [...prev, ...r.fresh]);
   }, [openBuildCategory, activeBuildTheme, infoTheme, advisorOverlayOpen, objectivesOpen,
     settingsModalOpen, bourseModalOpen, marketOverlayOpen,
     visitingKingdom, bankOverlayOpen, stockOpen, searchPanelOpen,
@@ -3193,10 +3197,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         case 'land-offer':
           // V3.411 Instinct: Escape closes the land panel
           // itself, not only the selection behind it.
+          // V3.2523: and cancels the waiting return
+          // destination (V3.1055), like citizen-card.
+          setLastPanel(null);
           setPendingLandBuild(null);
           setSelectedCubeId(null);
           break;
         case 'selection':
+          // V3.2523: search -> land -> Escape revived
+          // «ارجع: البحث» orphan; cancel destination.
+          setLastPanel(null);
           setSelectedCubeId(null);
           break;
         case 'advice-notice':
