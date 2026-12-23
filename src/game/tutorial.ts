@@ -1266,9 +1266,11 @@ export function tutorialOpenBeat(theme: string,
   const cat = THEMES[theme as keyof typeof THEMES]?.category;
   const catAr = tutorialCategoryAr(theme);
   if (!cat || !catAr)
-    return { id: 'open', labelAr: 'افتح قائمة البناء',
-      targetAr: 'قائمة البناء',
-      target: { kind: 'panel', id: 'build-menu' },
+    // V3.2489: no panel:build-menu publisher exists;
+    // ring/open the real food door, never the nav.
+    return { id: 'open', labelAr: 'افتح الغذاء والزراعة',
+      targetAr: 'الغذاء والزراعة',
+      target: { kind: 'panel', id: 'category:food' },
       done: done || (liveOpenCategory === undefined
         ? practiceFlags.includes('build-opened')
         : liveOpenCategory !== null) };
@@ -1372,12 +1374,18 @@ export function tutorialBeats(step: TutorialStep,
   // while its real press is the «؟» info button beside a
   // building («معلومات عن …» in BuildDock) opening the card.
   // It walks open the menu -> press «؟», glow on the button.
+  // V3.2489: panel:build-menu was published by nothing;
+  // the text fallback matched the whole dock nav, the
+  // ring rejected it (wide-short) and the guide clicked
+  // the nav — dead. The open beat now rings/opens the
+  // real food category door; any open category (info
+  // buttons live in every sheet) still completes it.
   if (!themes.length && step.practiceFlag === 'building-info-opened') {
     const info = practiceFlags.includes('building-info-opened');
     return [
-      { id: 'open', labelAr: 'افتح قائمة البناء',
-        targetAr: 'قائمة البناء',
-        target: { kind: 'panel', id: 'build-menu' },
+      { id: 'open', labelAr: 'افتح الغذاء والزراعة',
+        targetAr: 'الغذاء والزراعة',
+        target: { kind: 'panel', id: 'category:food' },
         done: info || (liveOpenCategory === undefined
           ? practiceFlags.includes('build-opened')
           : liveOpenCategory !== null) },
@@ -1403,9 +1411,10 @@ export function tutorialBeats(step: TutorialStep,
     // dialog does), so the wait beat glows nothing fake.
     if (stocked || !missing)
       return [
-        { id: 'open', labelAr: 'افتح قائمة البناء',
-          targetAr: 'قائمة البناء',
-          target: { kind: 'panel', id: 'build-menu' }, done: true },
+        { id: 'open', labelAr: 'افتح الغذاء والزراعة',
+          targetAr: 'الغذاء والزراعة',
+          target: { kind: 'panel', id: 'category:food' },
+          done: true },
         { id: 'choose', labelAr: 'حلقات السلسلة واقفة',
           targetAr: '', target: { kind: 'none' }, done: true },
         { id: 'place', labelAr: 'استنى الخبز يوصل المخزون',

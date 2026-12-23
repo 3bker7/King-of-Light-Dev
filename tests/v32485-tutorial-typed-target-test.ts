@@ -23,7 +23,7 @@ const overlay = readFileSync(
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2488', GAME_VERSION === 'V3.2488', GAME_VERSION);
+ok('version is V3.2489', GAME_VERSION === 'V3.2489', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32485-tutorial-typed-target-test.ts'));
 ok('typed union declared',
