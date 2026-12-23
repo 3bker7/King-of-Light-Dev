@@ -1571,6 +1571,7 @@ export const CURATED = [
   'tests/v32428-search-results-top-test.ts',
   'tests/v32429-away-province-event-wrap-test.ts',
   'tests/v32430-worldmap-search-top-test.ts',
+  'tests/v32431-people-filter-landing-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

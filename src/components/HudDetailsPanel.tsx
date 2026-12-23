@@ -216,8 +216,22 @@ function PopulationBody({
   const [filter, setFilter] = useState<PeoplePanelFilterId>('all');
   // V3.889: a search result for a registry filter opens the
   // panel on that filter, not wherever it was last left.
+  // V3.2431: setting the filter alone never showed it — the
+  // filter row sits below hero + population/registry cards +
+  // stats grid (depth >1400 vs windows 692 portrait / 238
+  // landscape) and V3.2417 resets the panel to top on the
+  // nonce, so search «يفتح الفلتر» landed on the dashboard
+  // head with the active filter far below the fold. Land ON
+  // the filter section, delayed 60ms like advisor-investment
+  // so the applied filter/list height settles first. Manual
+  // filter presses only setFilter and keep place.
   useEffect(() => {
-    if (peopleFilterRequest) setFilter(peopleFilterRequest.filter);
+    if (!peopleFilterRequest) return;
+    setFilter(peopleFilterRequest.filter);
+    const t = setTimeout(() => {
+      document.getElementById('people-filter-section')?.scrollIntoView({ block: 'start' });
+    }, 60);
+    return () => clearTimeout(t);
   }, [peopleFilterRequest]);
   const { stats, adviceAr } = populationDashboard(state);
   const populationView = populationRegisteredVisibleTransitionView(state);
@@ -315,7 +329,7 @@ function PopulationBody({
           ))}
         </ul>
       </div>
-      <div className="font-black mb-1.5">
+      <div id="people-filter-section" className="font-black mb-1.5">
         {filter === 'families'
           ? `السجل المدني — ${countedVerbAr(families.length, 'الأسرة', 'الأسرتان', 'الأسر')} (${familiesCountAr(families.length)})`
           : `السجل المدني — ${countedVerbAr(shown.length, 'اسم الناس', 'اسما الناس', 'أسماء الناس')} (${citizensCountAr(shown.length)})`}
