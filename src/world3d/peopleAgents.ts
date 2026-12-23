@@ -130,19 +130,26 @@ const MAX_VISIBLE_AGENTS = MAX_VISIBLE_CITIZEN_FIGURES;
 export function millAnchorCap(
   state: string, crowdedEscape: boolean, action?: string,
 ): number {
-  // V3.2554: serve/tend tend the frontage itself —
-  // 0.45u from the personal spot, never wandering
-  // around the shop (Instinct trader drift 20.7px).
+  // V3.2554/V3.2556: doorstep station workers tend
+  // the frontage itself — serve/tend, knead (oven),
+  // hammer (anvil), dig (mine face): 0.45u from the
+  // personal spot, never wandering around the shop
+  // or kneading/hammering/digging in air away from
+  // the station (Instinct trader drift 20.7px).
   if (state === 'WORKING' &&
-      (action === 'serve' || action === 'tend')) return 0.45;
+      (action === 'serve' || action === 'tend' ||
+       action === 'knead' || action === 'hammer' ||
+       action === 'dig')) return 0.45;
   return state === 'WORKING' ? 1.0 : crowdedEscape ? 5.2 : 3.4;
 }
-/** V3.2554: mill step radii match the anchor cap. */
+/** V3.2554/V3.2556: mill step radii match the cap. */
 export function millRadii(
   state: string, crowdedEscape: boolean, action?: string,
 ): number[] {
   if (state === 'WORKING' &&
-      (action === 'serve' || action === 'tend'))
+      (action === 'serve' || action === 'tend' ||
+       action === 'knead' || action === 'hammer' ||
+       action === 'dig'))
     return [0.2, 0.35, 0.45];
   if (state === 'WORKING') return [0.45, 0.7, 0.95];
   return crowdedEscape
