@@ -82,7 +82,7 @@ export function ProvincePanelChip({
     <button
       type="button"
       onClick={onToggle}
-      aria-label="الولايات"
+      aria-label="الولايات" data-tutorial-target="panel:land-expansion"
       aria-expanded={isOpen}
       aria-controls="province-panel"
       data-ui="provinces-chip"
@@ -231,7 +231,7 @@ export function ProvincePanel({
             <li key={prov.id}>
               <button
                 type="button"
-                aria-label={`اضغط ولاية ${formatProvinceTitle(prov.nameAr)}`}
+                aria-label={`اضغط ولاية ${formatProvinceTitle(prov.nameAr)}`} data-tutorial-target="panel:land-expansion:use"
                 onClick={() => onFlyToProvince(prov.centerCubeId)}
                 className="w-full text-right rounded-xl bg-[#FDF8EC] hover:bg-[#F7EBD0] border border-[#E8D9B5] hover:border-[#C9962E] p-2.5 transition-colors space-y-1.5"
               >

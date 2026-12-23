@@ -380,7 +380,7 @@ export function MarketOverlay({
                           real listing form is the one honest
                           safe act; publishes/spends nothing. */}
                       <button type="button"
-                        aria-label="اضغط عرض: اعرض بضاعتك"
+                        aria-label="اضغط عرض: اعرض بضاعتك" data-tutorial-target="panel:market-players:use"
                         onClick={() => {
                           setTab('my_listings');
                           onSelectListing?.('empty-mine');
@@ -424,7 +424,7 @@ export function MarketOverlay({
                       >
                         <button
                           type="button"
-                          aria-label={`اضغط عرض ${STRINGS.resources[listing.resource]} من ${listing.sellerNameAr}`}
+                          aria-label={`اضغط عرض ${STRINGS.resources[listing.resource]} من ${listing.sellerNameAr}`} data-tutorial-target="panel:market-players:use"
                           aria-pressed={selectedListingId === listing.id}
                           onClick={() => {
                             setSelectedListingId(listing.id);

@@ -146,7 +146,11 @@ export function TutorialOverlay({ active, presented = false,
   // V3.2485: exact typed element first; Arabic label
   // matching is fallback only for panel beats whose
   // place publishes no data-tutorial-target yet.
-  const beatTargetKey = beat ? tutorialTargetKey(beat.target) : '';
+  const beatTargetKey = beat ? tutorialTargetKey(beat.target)
+    // V3.2490: welcome has no beats; ring the typed
+    // treasury gold door, never an Arabic substring.
+    : step?.id === 'welcome-treasury'
+      ? 'panel:welcome-treasury' : '';
   // V3.2488 Instinct live: the guide clicked the
   // target itself, so text advanced with no panel
   // open and choose presses then died. Guide law

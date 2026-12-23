@@ -1359,14 +1359,18 @@ export function tutorialBeats(step: TutorialStep,
       { id: 'open',
         labelAr: step.doorLabelAr ?? `افتح ${step.targetAr}`,
         targetAr: step.doorTargetAr ?? step.targetAr,
-        target: { kind: 'panel', id: step.id },
+        target: { kind: 'panel', id: tutorialDoorId(step.id) },
         done: used || practiceFlags.includes(door) },
       // V3.2081: «ابنِ من هنا» choose beat rings a real
       // building card («بطاقة بناء …» in BuildDock) instead
       // of glowing nothing after the menu opened.
       { id: 'use', labelAr: step.useLabelAr ?? 'استعمل المكان فعلًا',
         targetAr: step.useTargetAr ?? '',
-        target: { kind: 'panel', id: `${step.id}:use` },
+        // V3.2490: a use with no DOM control (visit camera
+        // move) rings nothing fake — honest none.
+        target: step.useTargetAr
+          ? { kind: 'panel', id: `${step.id}:use` }
+          : { kind: 'none' },
         done: used },
     ];
   }
@@ -1498,15 +1502,24 @@ export function tutorialGuideAction(
 /** Typed door that opens a use beat's place, so the
  *  guide can open it without pressing the use
  *  control inside. Unknown step: no door invented. */
+export function tutorialDoorId(stepId: string): string {
+  // V3.2490: shared real doors carry ONE typed key —
+  // visit rides the world-map door, bank/offices ride
+  // the palace door; a second key on the same button
+  // would split ring and guide between duplicates.
+  switch (stepId) {
+    case 'visit-kingdoms': return 'world-map';
+    case 'bank-wages':
+    case 'palace-offices': return 'palace';
+    case 'level-growth': return 'level-badge';
+    default: return stepId;
+  }
+}
 export function tutorialUseDoorKey(stepId: string):
   string | null {
-  switch (stepId) {
-    case 'advisor-goals': return 'panel:advisor-goals';
-    case 'satisfaction': return 'panel:satisfaction';
-    case 'goals-claim': return 'panel:goals-claim';
-    case 'level-growth': return 'panel:level-badge';
-    default: return null;
-  }
+  const step = TUTORIAL_STEPS.find((s) => s.id === stepId);
+  if (!step?.practiceFlag?.endsWith('-used')) return null;
+  return `panel:${tutorialDoorId(stepId)}`;
 }
 
 /** V3.2066 escalating idle hint: the advisor never stands

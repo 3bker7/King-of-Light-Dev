@@ -455,7 +455,7 @@ function SatisfactionBody({
           <li key={r.id}>
             <button
               type="button"
-              aria-label={`اضغط سبب ${r.labelAr}`}
+              aria-label={`اضغط سبب ${r.labelAr}`} data-tutorial-target="panel:satisfaction:use"
               onClick={() => onFix(r.fix, r.id)}
               className="w-full text-right rounded-xl bg-white/70 border border-[#E2D3AC] p-3 min-h-11"
             >

@@ -438,7 +438,7 @@ export function BoursePanel({
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  aria-label={`اختر مورد ${STRINGS.resources[resource]}`}
+                  aria-label={`اختر مورد ${STRINGS.resources[resource]}`} data-tutorial-target="panel:bourse-trade:use"
                   aria-pressed={selectedResource === resource}
                   onClick={() => {
                     setSelectedResource(resource);

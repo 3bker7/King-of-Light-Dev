@@ -560,7 +560,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('gold')}
-          aria-label="ذهب الخزينة — اضغط لسجلها"
+          aria-label="ذهب الخزينة — اضغط لسجلها" data-tutorial-target="panel:welcome-treasury"
           className={`${chipCls} max-sm:portrait:min-w-11 justify-center bg-[#0E3A34]/80 text-[#F6D377]`}
           title="ذهب الخزينة بس"
         >
@@ -670,7 +670,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenStock}
-          aria-label="المخزون"
+          aria-label="المخزون" data-tutorial-target="panel:stock-warehouse"
           title="المخزون — كل الموارد وكمياتها"
           className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 min-h-11 min-w-11 justify-center rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-sm:portrait:flex-1 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[5px] max-sm:portrait:after:-bottom-[5px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px] max-lg:landscape:after:-inset-x-[5px]"
         >
@@ -1072,7 +1072,7 @@ export function TopBar({
             setSideMenuOpen(false);
             onOpenSettings();
           }}
-          aria-label={STRINGS.settingsButton}
+          aria-label={STRINGS.settingsButton} data-tutorial-target="panel:settings-restart"
           title={STRINGS.settingsButton}
           className="2xl:hidden relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
         >
@@ -1152,7 +1152,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenMarket}
-            aria-label="السوق العالمي"
+            aria-label="السوق العالمي" data-tutorial-target="panel:market-players"
             title="السوق العالمي"
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1168,7 +1168,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenEmbassies}
-            aria-label="السفارات الثنائية"
+            aria-label="السفارات الثنائية" data-tutorial-target="panel:embassy-ally"
             title="السفارات"
             className="relative flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1186,7 +1186,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenWorldMap}
-            aria-label="خريطة العالم"
+            aria-label="خريطة العالم" data-tutorial-target="panel:world-map"
             title="خريطة العالم"
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1206,7 +1206,7 @@ export function TopBar({
               setSideMenuOpen(false);
               onOpenDesignsStore();
             }}
-            aria-label="صندوق الماس"
+            aria-label="صندوق الماس" data-tutorial-target="panel:diamond-referral"
             title="صندوق الماس"
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1255,7 +1255,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenNotifications}
-            aria-label={notificationsUnread > 0 ? `إشعارات — بانتظارك ${noticesCountAr(notificationsUnread)}` : 'إشعارات'}
+            aria-label={notificationsUnread > 0 ? `إشعارات — بانتظارك ${noticesCountAr(notificationsUnread)}` : 'إشعارات'} data-tutorial-target="panel:alerts-guide"
             title="إشعارات — أخبار المطوّر وما بانتظار ردّك"
             className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
@@ -1275,7 +1275,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenBourse}
-            aria-label="البورصة"
+            aria-label="البورصة" data-tutorial-target="panel:bourse-trade"
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C9962E] max-2xl:min-h-11 max-2xl:justify-start hover:bg-[#D6A43E] text-[#2B2118] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
           >
             <Store className="w-3.5 h-3.5" />
@@ -1361,7 +1361,7 @@ export function TopBar({
         type="button"
         data-ui="header-settings"
         onClick={onOpenSettings}
-        aria-label={STRINGS.settingsButton}
+        aria-label={STRINGS.settingsButton} data-tutorial-target="panel:settings-restart"
         title={STRINGS.settingsButton}
         className="flex min-h-9 min-w-11 sm:min-h-11 sm:min-w-11 px-1.5 gap-1 relative after:absolute after:-inset-y-[5px] after:inset-x-0 sm:after:hidden rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] items-center justify-center transition-colors shrink-0"
       >

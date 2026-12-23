@@ -26,7 +26,7 @@ const people = read('src/world3d/peopleAgents.ts');
 const overlay = read('src/components/TutorialOverlay.tsx');
 const dock = read('src/components/BuildDock.tsx');
 
-ok('version is V3.2489', GAME_VERSION === 'V3.2489', GAME_VERSION);
+ok('version is V3.2490', GAME_VERSION === 'V3.2490', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32488-advisor-card-door-test.ts'));
 

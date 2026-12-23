@@ -266,7 +266,7 @@ export function BankOverlay({
               <button
                 key={section}
                 type="button"
-                aria-label={`اضغط قسم ${label}`}
+                aria-label={`اضغط قسم ${label}`} data-tutorial-target="panel:bank-wages:use"
                 aria-pressed={selectedSection === section}
                 onClick={() => selectSection(section)}
                 className={`min-h-11 px-1 rounded-xl border font-black text-xs transition-colors ${

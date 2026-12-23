@@ -65,7 +65,7 @@ export function StockOverlay({ warehouse, onClose, onSelectResource }: StockOver
               <button
                 type="button"
                 key={key}
-                aria-label={`اضغط مورد ${STRINGS.resources[key]}`}
+                aria-label={`اضغط مورد ${STRINGS.resources[key]}`} data-tutorial-target="panel:stock-warehouse:use"
                 aria-pressed={selectedResource === key}
                 onClick={() => {
                   setSelectedResource(key);

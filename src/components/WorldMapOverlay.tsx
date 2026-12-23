@@ -516,7 +516,7 @@ export function WorldMapOverlay({
             <div className="flex flex-wrap gap-1.5">
               {adjacentNeighbours.map((k) => (
                 <span key={k.uid} className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#C9962E] px-2.5 py-1 text-xs font-extrabold text-[#2B2118]">
-                  <button type="button" aria-label={`اضغط مملكة: ${k.nameAr}`} className="min-h-11 px-1"
+                  <button type="button" aria-label={`اضغط مملكة: ${k.nameAr}`} data-tutorial-target="panel:world-map:use" className="min-h-11 px-1"
                     onClick={() => { setSelectedUid(k.uid); onTutorialKingdomUse?.(k.uid); }}>
                     {k.nameAr} · {k.rulerName}
                   </button>
@@ -535,7 +535,7 @@ export function WorldMapOverlay({
                 kingdom is the one honest safe act. */}
             <span className="text-xs font-extrabold text-[#6F4E12]">مفيش ممالك تانية ظاهرة دلوقتي.</span>
             <button type="button"
-              aria-label="اضغط مملكة: مملكتي"
+              aria-label="اضغط مملكة: مملكتي" data-tutorial-target="panel:world-map:use"
               onClick={() => { setSelectedUid(myUid); onTutorialKingdomUse?.('empty-mine'); }}
               className="min-h-11 shrink-0 px-3 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-xs font-extrabold">
               اضغط مملكتي
@@ -550,7 +550,7 @@ export function WorldMapOverlay({
             <div ref={worldSearchResultsRef} className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
               {searchResults.length === 0 && <p role="status" aria-live="polite" className="text-xs font-bold text-[#6F5C43]">مفيش مملكة بالاسم ده.</p>}
               {searchResults.map((k) => (
-                <button key={k.uid} type="button" aria-label={`اضغط مملكة: ${k.nameAr}`} className="min-h-11 text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-xs font-extrabold text-[#2B2118]"
+                <button key={k.uid} type="button" aria-label={`اضغط مملكة: ${k.nameAr}`} data-tutorial-target="panel:world-map:use" className="min-h-11 text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-xs font-extrabold text-[#2B2118]"
                   onClick={() => { setSelectedUid(k.uid); setPan({ x: -(k.wx - myPos.wx) * CELL_SPACING * zoom, y: -(k.wy - myPos.wy) * CELL_SPACING * zoom }); onTutorialKingdomUse?.(k.uid); }}>
                   {k.nameAr} · {k.rulerName} · <span dir="ltr" className="tabular-nums-latin text-[#6F5C43]">{k.uid}</span>
                 </button>

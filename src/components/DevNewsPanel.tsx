@@ -205,7 +205,7 @@ export function DevNewsPanel({
                   so the tutorial glow rings it. */}
               <button
                 type="button"
-                aria-label="اضغط تنبيه: روح للمستشار"
+                aria-label="اضغط تنبيه: روح للمستشار" data-tutorial-target="panel:alerts-guide:use"
                 onClick={() => onNavigateAction('advisor', 'empty-advisor')}
                 className="mt-2 min-h-11 rounded-lg bg-[#14524A] px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1B685E]"
               >
@@ -219,7 +219,7 @@ export function DevNewsPanel({
                 <button
                   key={action.id}
                   type="button"
-                  aria-label={`اضغط تنبيه: ${action.titleAr}`}
+                  aria-label={`اضغط تنبيه: ${action.titleAr}`} data-tutorial-target="panel:alerts-guide:use"
                   onClick={() => onNavigateAction(action.target, action.id)}
                   className="w-full text-start rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] px-3 py-2 hover:border-[#C9962E] transition-colors"
                 >

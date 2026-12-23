@@ -104,7 +104,7 @@ export function EmbassyOverlay({
     <button
       type="button"
       aria-label={labelAr}
-      aria-pressed={selectedCard === cardId}
+      aria-pressed={selectedCard === cardId} data-tutorial-target="panel:embassy-ally:use"
       onClick={() => selectCard(cardId)}
       className={`min-h-11 px-3 rounded-xl border font-black text-xs transition-colors ${
         selectedCard === cardId
@@ -360,7 +360,7 @@ export function EmbassyOverlay({
                   outgoingPending.length === 0 && (
                   <button
                     type="button"
-                    aria-label="اضغط سفارة جديدة"
+                    aria-label="اضغط سفارة جديدة" data-tutorial-target="panel:embassy-ally:use"
                     aria-pressed={selectedCard === 'new-embassy'}
                     onClick={selectNewEmbassy}
                     className={`min-h-11 px-3 rounded-xl border font-black text-xs transition-colors ${

@@ -354,7 +354,7 @@ export function DesignsStoreOverlay({
                     <button
                       key={pkgId}
                       type="button"
-                      aria-label={`اضغط حزمة ${pkg.nameAr}`}
+                      aria-label={`اضغط حزمة ${pkg.nameAr}`} data-tutorial-target="panel:diamond-referral:use"
                       aria-pressed={isSelected}
                       onClick={() => {
                         setSelectedPackageId(pkgId);

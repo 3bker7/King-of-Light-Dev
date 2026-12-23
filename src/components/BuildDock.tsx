@@ -489,7 +489,7 @@ export function BuildDock({
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4 text-[#14524A] shrink-0" />
             <input autoFocus value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); onSearchTyped?.(e.target.value); }}
-              placeholder="ابحث: بيت، قمح، مواطن، أرض…" aria-label="حقل البحث"
+              placeholder="ابحث: بيت، قمح، مواطن، أرض…" aria-label="حقل البحث" data-tutorial-target="panel:search-place:use"
               className="flex-1 min-h-11 min-w-0 rounded-lg border border-[#C9962E] bg-white px-2 py-2 text-sm font-bold text-[#2B2118]" />
             <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
               className="w-11 h-11 shrink-0 rounded-lg bg-[#E7D5AE]/60 flex items-center justify-center"><X className="w-4 h-4" /></button>
@@ -540,7 +540,7 @@ export function BuildDock({
             aria-controls="palace-panel"
             data-crown-button="true"
             title={STRINGS.inspector.palaceTitle}
-            aria-label={STRINGS.inspector.palaceTitle}
+            aria-label={STRINGS.inspector.palaceTitle} data-tutorial-target="panel:palace"
             className={`min-h-11 relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
               kingdomOpen
                 ? 'bg-[#C9962E] border-[#F2CA6B] text-[#2B2118] shadow-md'
@@ -557,7 +557,7 @@ export function BuildDock({
 
           <div className="w-7 h-px bg-[#1E5E55]" />
 
-          <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء"
+          <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء" data-tutorial-target="panel:search-place"
             className="min-h-11 w-11 h-11 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
             <Search className="w-5 h-5" />
           </button>
@@ -744,7 +744,7 @@ export function BuildDock({
           aria-controls="palace-panel"
           data-crown-button="true"
           title={STRINGS.inspector.palaceTitle}
-          aria-label={STRINGS.inspector.palaceTitle}
+          aria-label={STRINGS.inspector.palaceTitle} data-tutorial-target="panel:palace"
           className={`min-h-11 relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
             kingdomOpen
               ? 'bg-[#C9962E] border-[#F2CA6B] text-[#2B2118]'
@@ -759,7 +759,7 @@ export function BuildDock({
           )}
         </button>
 
-        <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء"
+        <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء" data-tutorial-target="panel:search-place"
           className="min-h-11 w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
           <Search className="w-5 h-5" /><span className="text-[11px] font-black leading-none">بحث</span>
         </button>

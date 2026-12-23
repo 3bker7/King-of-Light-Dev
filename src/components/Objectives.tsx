@@ -235,7 +235,7 @@ export function Objectives({
           { id: 'ready', labelAr: 'محتاج استلام' },
         ] as const).map((f) => (
           <button key={f.id} type="button" aria-pressed={goalFilter === f.id}
-            aria-label={`بدّل فلتر ${f.labelAr}`}
+            aria-label={`بدّل فلتر ${f.labelAr}`} data-tutorial-target="panel:goals-claim:use"
             onClick={() => {
               onTutorialObjectivesUse?.(f.id, goalFilter);
               setGoalFilter(f.id);
