@@ -91,7 +91,7 @@ ok(searchEverything('كوبري', 12, { cubes }).some((x) => x.kind === 'bridge'
 ok(!topBar.includes('max-2xl:right-[max(0.5rem'),
   'no competing max-2xl right utility against lg-band offset');
 ok(topBar.includes('max-lg:right-[max(0.5rem,env(safe-area-inset-right))]') &&
-   topBar.includes('[@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px]'),
+   topBar.includes('[@media(min-width:1024px)_and_(max-width:3299.98px)]:right-[64px]'),
   'disjoint bands: below-lg edge, lg..<2xl left of rail');
 ok(app.includes('order-2 lg:order-1 flex shrink-0 relative z-[60]'),
   'icon rail stacks above side-menu cluster (raised V3.442, crown still dead live)');

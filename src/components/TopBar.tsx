@@ -351,11 +351,15 @@ export function TopBar({
   // V3.2344: at 2xl the side controls are always in the
   // header row; below it they exist only while the side
   // menu is open. Escape counts visible layers only.
+  // V3.2464: 2xl itself moved 1536 -> 3300px (index.css
+  // @theme) — the inline row is ~2630-3300px wide, so at
+  // 1536..2560 it clipped the settings gear off-screen;
+  // the folded pill carries everything below 3300.
   const [wideSide, setWideSide] = useState(() =>
     typeof window !== 'undefined' &&
-    window.matchMedia('(min-width: 1536px)').matches);
+    window.matchMedia('(min-width: 3300px)').matches);
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1536px)');
+    const mq = window.matchMedia('(min-width: 3300px)');
     const onChange = (e: MediaQueryListEvent) =>
       setWideSide(e.matches);
     mq.addEventListener('change', onChange);
@@ -748,7 +752,7 @@ export function TopBar({
           whole cluster left of the rail (64px = 56px rail + 8px gap)
           in that band; below lg the rail is the bottom bar and the
           right-edge anchor is correct. */}
-      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[var(--scene-top,158px)] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-40 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
+      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[var(--scene-top,158px)] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:3299.98px)]:right-[64px] max-2xl:z-40 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
         {/* V3.1257 Instinct live V3.1245 (390x844): advisor button
             measured 0x0 on main screen (inside folded menu, badge
             unreachable). Now a real 44px touch segment joined to

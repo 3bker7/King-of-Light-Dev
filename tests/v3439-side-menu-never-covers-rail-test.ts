@@ -19,7 +19,7 @@ ok(dock.includes('hidden lg:flex') && dock.includes('w-[56px]'),
 ok(dock.includes('lg:hidden h-[56px]'), 'below lg rail is bottom bar');
 
 // Cluster must clear the rail (56px + gap) in the lg..<2xl band.
-ok(topBar.includes('[@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px]'),
+ok(topBar.includes('[@media(min-width:1024px)_and_(max-width:3299.98px)]:right-[64px]'),
   'side cluster anchored left of rail at lg..<2xl');
 // Below lg the right-edge anchor remains (no rail on the right there).
 ok(topBar.includes('max-lg:right-[max(0.5rem,env(safe-area-inset-right))]'),
