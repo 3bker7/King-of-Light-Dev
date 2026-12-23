@@ -532,6 +532,20 @@ export function AdvisorOverlay({
       advisorScrollRef.current.scrollTop = 0;
   }, [activeTab]);
 
+  // V3.2425: search presses land directly on «سجل القرارات»
+  // (decrees); the four-tab strip is overflow-x-auto and started
+  // at its head, so the active tab sat off-strip (390 panel 366,
+  // decrees starts ~378) and the player saw a body whose tab was
+  // invisible. Reveal the active tab before paint on every tab
+  // change (V3.2423 pattern); nearest-inline leaves
+  // already-visible tabs unmoved (844x390 panel 580).
+  const advisorTabStripRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    advisorTabStripRef.current
+      ?.querySelector(`[data-advisor-tab="${activeTab}"]`)
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeTab]);
+
   // Daily secretary: opening the daily report marks its briefings
   // read (the badge clears because the king has seen them).
   useEffect(() => {
@@ -733,7 +747,7 @@ export function AdvisorOverlay({
         </div>
 
         {/* Tabs */}
-        <div className="px-2 pt-1.5 pb-1.5 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div ref={advisorTabStripRef} className="px-2 pt-1.5 pb-1.5 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1.5 overflow-x-auto shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -741,6 +755,7 @@ export function AdvisorOverlay({
               <button
                 key={tab.id}
                 type="button"
+                data-advisor-tab={tab.id}
                 aria-pressed={isActive}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex min-h-11 items-center gap-1 px-2.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
