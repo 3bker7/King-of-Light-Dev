@@ -1237,7 +1237,7 @@ export class PeopleAgentsManager {
     this.logGeo.rotateZ(Math.PI / 2);
 
     // Element 5.1: Blob shadow grows 1.1 -> 1.7 plane
-    this.shadowGeo = new THREE.PlaneGeometry(1.7, 1.7);
+    this.shadowGeo = new THREE.PlaneGeometry(2.4, 2.4); // V3.2476 owner/Instinct: no visible shadow
     this.shadowGeo.rotateX(-Math.PI / 2);
 
     // Element 5.3: Raycast hit cylinder grows to radius 0.95, height 2.9
@@ -1393,7 +1393,7 @@ export class PeopleAgentsManager {
       ...(blobShadowTexture ? { map: blobShadowTexture } : {}),
       color: blobShadowTexture ? 0xffffff : 0x221b12,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.8,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -1722,7 +1722,8 @@ export class PeopleAgentsManager {
     root.userData.agentId = agentId;
 
     const shadow = new THREE.Mesh(this.shadowGeo, this.shadowMat);
-    shadow.position.y = 0.05;
+    shadow.position.y = 0.09;
+    shadow.renderOrder = 2;
     if (role === 'child') {
       shadow.scale.setScalar(0.68);
     }
@@ -2349,10 +2350,10 @@ export class PeopleAgentsManager {
       const dist = Math.hypot(dx, dz);
       if (dist < 0.12) {
         a.millTarget = null;
-        a.millTimer = 4 + visualRandom() * 6;
+        a.millTimer = 1.5 + visualRandom() * 2.5; // V3.2476 owner: static citizens
         return false;
       }
-      const step = Math.min(dist, a.speed * 0.45 * a.paceFactor * dt);
+      const step = Math.min(dist, a.speed * 0.65 * a.paceFactor * dt);
       a.x += (dx / dist) * step;
       a.z += (dz / dist) * step;
       a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
@@ -2387,7 +2388,7 @@ export class PeopleAgentsManager {
     const crowdedEscape = nearest < 1.0 && a.conversationPartnerId === null;
     a.millTimer -= dt;
     if (a.millTimer > 0 && !crowdedEscape) return false;
-    a.millTimer = crowdedEscape ? 0.4 : 3 + visualRandom() * 5;
+    a.millTimer = crowdedEscape ? 0.4 : 1 + visualRandom() * 2;
     if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
     const baseAng = deterministicUnit(a.id * 197 + 31) * Math.PI * 2 +
       visualRandom() * Math.PI * 2;
@@ -2441,7 +2442,7 @@ export class PeopleAgentsManager {
     // Crowded escape accepts any lawful point clearly emptier than
     // where he stands, so he never stays frozen in the knot just
     // because no perfect 1.45u slot exists.
-    if (best && bestClearance >= (crowdedEscape ? Math.max(1.05, nearest + 0.35) : 1.45)) a.millTarget = best;
+    if (best && bestClearance >= (crowdedEscape ? Math.max(1.05, nearest + 0.35) : 1.15)) a.millTarget = best;
     return false;
   }
 
