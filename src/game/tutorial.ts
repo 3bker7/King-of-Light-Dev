@@ -704,6 +704,10 @@ export interface GlowCandidate {
   headerShow?: boolean;
   /** V3.2491: exact typed publisher of the beat. */
   typed?: boolean;
+  /** V3.2495: computed-invisible (display/visibility/
+   *  opacity/aria-hidden on self or ancestor) — a live
+   *  rect the player cannot see never rings. */
+  hidden?: boolean;
 }
 /** Effective visible bounds: viewport ∩ scroll clip. */
 export function glowBounds(c: GlowCandidate) {
@@ -729,7 +733,7 @@ function pickGlowBy<T extends GlowCandidate>(
   let bestArea = Infinity;
   for (const c of candidates) {
     if (!match(c) || c.w <= 0 || c.h <= 0 ||
-      c.insideTutorial || c.disabled) continue;
+      c.insideTutorial || c.disabled || c.hidden) continue;
     // V3.2478 (Instinct live 13:56): the 386px dock
     // nav strip won the ring — glow on everything.
     // A wide-short container is never the press;
@@ -799,7 +803,7 @@ export function tutorialMenuDoorFallback<
     return null;
   const folded = candidates.some((c) =>
     c.label.includes(targetAr) && c.inSideMenu &&
-    (c.w <= 0 || c.h <= 0) &&
+    (c.w <= 0 || c.h <= 0 || c.hidden) &&
     !c.insideTutorial && !c.disabled);
   if (!folded) return null;
   return candidates.find((c) => c.menuPill &&
@@ -826,7 +830,7 @@ export function tutorialHeaderDoorFallback<
     return null;
   const folded = candidates.some((c) =>
     c.label.includes(targetAr) && c.inHeader &&
-    (c.w <= 0 || c.h <= 0) &&
+    (c.w <= 0 || c.h <= 0 || c.hidden) &&
     !c.insideTutorial && !c.disabled);
   if (!folded) return null;
   return candidates.find((c) => c.headerShow &&
@@ -845,6 +849,7 @@ export function tutorialOffscreenHint<T extends GlowCandidate>(
   if (pickGlowTarget(candidates, targetAr)) return null;
   const real = candidates.filter((c) => c.label.includes(targetAr) &&
     c.w > 0 && c.h > 0 && !c.insideTutorial && !c.disabled &&
+    !c.hidden &&
     c.x !== undefined && c.y !== undefined &&
     c.vw !== undefined && c.vh !== undefined);
   if (!real.length) {
@@ -856,7 +861,7 @@ export function tutorialOffscreenHint<T extends GlowCandidate>(
     // direction hint above, folded 0x0 twins stay generic.
     const shownLocked = candidates.some((c) =>
       c.label.includes(targetAr) && c.w > 0 && c.h > 0 &&
-      !c.insideTutorial && c.disabled);
+      !c.insideTutorial && c.disabled && !c.hidden);
     return { dir: 'hidden', textAr: shownLocked
       ? 'الظاهر هنا مقفول بمستواك، افتح فئة أخرى.'
       : 'المكان لسه مش ظاهر، افتح قائمته الأول.' };

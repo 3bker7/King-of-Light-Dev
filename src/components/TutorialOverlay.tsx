@@ -157,6 +157,23 @@ export function TutorialOverlay({ active, presented = false,
   // before a use/card target, fly to the mark —
   // NEVER press the target itself. Progress is the
   // player's own press on the glowing target.
+  // V3.2495: computed-invisible law — display/
+  // visibility/opacity/aria-hidden on the element or
+  // any ancestor means the player cannot see it, so
+  // it never rings and the guide never presses it.
+  const isShownEl = (el: HTMLElement) => {
+    for (let n: HTMLElement | null = el; n;
+      n = n.parentElement) {
+      if (n.getAttribute('aria-hidden') === 'true')
+        return false;
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none' ||
+        cs.visibility === 'hidden' ||
+        cs.visibility === 'collapse' ||
+        parseFloat(cs.opacity) === 0) return false;
+    }
+    return true;
+  };
   const pressGuideTarget = () => {
     const action = tutorialGuideAction(beat);
     if (action === 'none' || !beat) return;
@@ -167,7 +184,8 @@ export function TutorialOverlay({ active, presented = false,
     const usable = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 &&
-        !(el as HTMLButtonElement).disabled;
+        !(el as HTMLButtonElement).disabled &&
+        isShownEl(el);
     };
     const findTarget = (): HTMLElement | undefined => {
       const typedEls = [...document.querySelectorAll(
@@ -565,6 +583,7 @@ export function TutorialOverlay({ active, presented = false,
             // V3.2081: a disabled (level-locked) card cannot
             // receive the ordered press — never ring it.
             disabled: (n as HTMLButtonElement).disabled === true,
+            hidden: match ? !isShownEl(n as HTMLElement) : false,
             inSideMenu: !!n.closest('[data-ui="side-menu"]'),
             menuPill,
             inHeader: !!n.closest('header'),
@@ -586,11 +605,11 @@ export function TutorialOverlay({ active, presented = false,
       // hands the ring to the pill or the door itself.
       const typedFolded = (where: 'inSideMenu' | 'inHeader') =>
         candidates.some((c) => c.typed && c[where] &&
-          (c.w <= 0 || c.h <= 0) && !c.disabled);
+          (c.w <= 0 || c.h <= 0 || c.hidden) && !c.disabled);
       const headerFallback = !hit && typedEls.length
         ? (typedFolded('inHeader')
             ? candidates.find((c) => c.headerShow &&
-                c.w > 0 && c.h > 0) ?? null
+                c.w > 0 && c.h > 0 && !c.hidden) ?? null
             : null)
         : !hit && beatTargetAr
           ? tutorialHeaderDoorFallback(candidates, beatTargetAr)
@@ -598,7 +617,7 @@ export function TutorialOverlay({ active, presented = false,
       const fallback = headerFallback ?? (!hit && typedEls.length
         ? (typedFolded('inSideMenu')
             ? candidates.find((c) => c.menuPill &&
-                c.w > 0 && c.h > 0) ?? null
+                c.w > 0 && c.h > 0 && !c.hidden) ?? null
             : null)
         : !hit && beatTargetAr
           ? tutorialMenuDoorFallback(candidates, beatTargetAr)
