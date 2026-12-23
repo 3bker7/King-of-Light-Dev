@@ -5154,6 +5154,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }}
         onMenuLayerChange={setTopBarLayer}
         menuCloseSignal={topBarMenuCloseSignal}
+        buildPanelOpen={openBuildCategory !== null}
       />
 
       {hudDetail && (

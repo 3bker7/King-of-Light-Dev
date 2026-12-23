@@ -122,6 +122,12 @@ interface TopBarProps {
       the signal. */
   onMenuLayerChange?: (layer: TopBarEscapeLayer | null) => void;
   menuCloseSignal?: number;
+  /** V3.2472: a build category panel is open — the
+      folded menu/advisor cluster shifts left of it
+      in the 1024..3299 band instead of burying
+      behind it (header z-40 context vs the panel
+      wrapper z-[60] in App). */
+  buildPanelOpen?: boolean;
 }
 
 /**
@@ -262,6 +268,7 @@ export function TopBar({
   accountProActive = false,
   onMenuLayerChange,
   menuCloseSignal = 0,
+  buildPanelOpen = false,
 }: TopBarProps) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
@@ -752,7 +759,16 @@ export function TopBar({
           whole cluster left of the rail (64px = 56px rail + 8px gap)
           in that band; below lg the rail is the bottom bar and the
           right-edge anchor is correct. */}
-      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[var(--scene-top,158px)] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:3299.98px)]:right-[64px] max-2xl:z-40 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
+      {/* V3.2472: while a build panel is open (offset
+          64 + width 280 from the right rail, App
+          z-[60] wrapper over this header z-40
+          context) the cluster anchor shifts 288px
+          further from the rail so pill row and
+          drawer stay visible/tappable; mutually
+          exclusive full literals, never competing
+          right utilities (V3.440). Phones unchanged:
+          the band starts at 1024. */}
+      <div className={`shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[var(--scene-top,158px)] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] ${buildPanelOpen ? '[@media(min-width:1024px)_and_(max-width:3299.98px)]:right-[352px]' : '[@media(min-width:1024px)_and_(max-width:3299.98px)]:right-[64px]'} max-2xl:z-40 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents`}>
         {/* V3.1257 Instinct live V3.1245 (390x844): advisor button
             measured 0x0 on main screen (inside folded menu, badge
             unreachable). Now a real 44px touch segment joined to
