@@ -70,12 +70,14 @@ try {
 } catch (e) { rejected = String((e as Error).message); }
 ok('chunk rejection propagates', rejected === 'chunk',
   rejected);
-// Main wires the 120s cap and keeps 30s slow mark.
+// Main wires the hard cap and keeps 30s slow mark.
+// V3.2391: cap adapts to connection (45/75/120s), the
+// flat 120s constant is superseded — see v32391 guard.
 const main = readFileSync('src/main.tsx', 'utf8');
 ok('main slow mark stays 30s',
   main.includes('const BOOT_TIMEOUT_MS = 30000;'));
-ok('main hard cap is 120s',
-  main.includes('const BOOT_HARD_TIMEOUT_MS = 120000;'));
+ok('main hard cap is connection-adaptive',
+  main.includes('bootImportHardCapMs('));
 ok('main passes hard cap to helper',
   /awaitBootImport\([\s\S]*?BOOT_HARD_TIMEOUT_MS,?\s*\)/.test(main));
 ok('failure path keeps bounded auto-retry',

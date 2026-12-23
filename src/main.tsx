@@ -3,6 +3,7 @@ import { BootFirstScreen } from './components/BootFirstScreen';
 import {
   awaitBootImport,
   awaitBootInit,
+  bootImportHardCapMs,
   bootRetryDecision,
   pickSmartLoadingTip,
   readKingdomSnapshot,
@@ -73,9 +74,17 @@ const paintBoot = (failed = false, slow = false) =>
 // Local save is never deleted and no cloud state is touched here.
 const BOOT_TIMEOUT_MS = 30000;
 // V3.2294: hard cap for a truly hung import — past
-// 120s reject into the failed screen + bounded
-// retry instead of awaiting forever at 7%.
-const BOOT_HARD_TIMEOUT_MS = 120000;
+// it, reject into the failed screen + bounded retry
+// instead of awaiting forever at 7%.
+// V3.2391: the cap adapts to the real connection
+// (45s fast / 75s unknown / 120s known-slow) — a flat
+// 120s stranded Instinct at 7% for ~62s and ~87s on a
+// deploy transient while chunks later served in ~1s.
+const BOOT_HARD_TIMEOUT_MS = bootImportHardCapMs(
+  (navigator as Navigator & {
+    connection?: { effectiveType?: string; downlink?: number; saveData?: boolean };
+  }).connection,
+);
 const BOOT_RETRY_BUDGET = 2;
 function autoRetryOnce(): boolean {
   try {

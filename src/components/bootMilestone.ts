@@ -111,6 +111,44 @@ export function awaitBootImport<T>(
 }
 
 /**
+ * V3.2391 boot import recovery cap (Instinct live V3.2388:
+ * two attempts stuck at 7% for ~62s and ~87s, entry card
+ * never reached; live chunks then served in ~0.5-2s, so
+ * the hang was a deploy transient). The proven defect is
+ * the recovery gap: a pre-React stall retries at 20s via
+ * the index watchdog, but once the boot screen paints that
+ * watchdog is a no-op and a hung import waited the flat
+ * 120s hard cap before auto-retry. The cap now reads the
+ * real connection signal: on a fast connection an import
+ * still pending at 45s is hung, not slow, so retry then;
+ * known-slow or save-data keeps 120s (V3.1215 slow-alive
+ * lesson); no signal (no Network Information API) gets
+ * 75s. Slow warning stays at 30s on every path.
+ */
+export interface BootConnectionSignal {
+  effectiveType?: string;
+  downlink?: number;
+  saveData?: boolean;
+}
+export function bootImportHardCapMs(
+  connection: BootConnectionSignal | null | undefined,
+): number {
+  const downlink = connection?.downlink;
+  const knownSlow = connection?.saveData === true
+    || connection?.effectiveType === 'slow-2g'
+    || connection?.effectiveType === '2g'
+    || connection?.effectiveType === '3g'
+    || (typeof downlink === 'number' && Number.isFinite(downlink)
+      && downlink > 0 && downlink < 0.5);
+  if (knownSlow) return 120000;
+  const knownFast = connection?.effectiveType === '4g'
+    || (typeof downlink === 'number' && Number.isFinite(downlink)
+      && downlink >= 2);
+  if (knownFast) return 45000;
+  return 75000;
+}
+
+/**
  * V3.1226 boot init stall: the phased init after the import was
  * awaited with no watchdog, so a hang there stranded the waking
  * screen with no failure state and no recovery. Phases are local
