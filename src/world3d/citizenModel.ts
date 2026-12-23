@@ -20,6 +20,14 @@ export const CITIZEN_MODEL_HEIGHT = 2.13;
  *  Height law (2.13 vs 2.00 door) stays; silhouette
  *  widens 1.18 so body + shemagh read at phone size. */
 export const CITIZEN_MODEL_WIDTH_SCALE = 1.18;
+/** V3.2503: white shemagh vs sand/robe contrast is
+ *  1.28-1.41:1 — unreadable at ~15px. Dark agal band
+ *  baked as vertex colours multiplying the tint
+ *  (advisor gold / elder white keep identity below
+ *  it): crown ring 0.06, next ring 0.22 so the
+ *  gradient band itself stays dark at 4px head. */
+export const AGAL_MULTIPLIER = 0.06;
+export const AGAL_MID_MULTIPLIER = 0.22;
 
 export type CitizenClip = 'idle' | 'walk' | 'punch';
 
@@ -83,6 +91,9 @@ export class CitizenModelLibrary {
     null;
   private waiters: Array<() => void> = [];
   private materialCache = new Map<string, THREE.Material>();
+  /** Women wear hijab, never an agal: shared clone of
+   *  the shemagh geometry with colour=1 everywhere. */
+  private plainShemaghGeo: THREE.BufferGeometry | null = null;
 
   get ready(): boolean { return this.state === 'ready'; }
   get failed(): boolean { return this.state === 'failed'; }
@@ -123,6 +134,32 @@ export class CitizenModelLibrary {
           !names.includes('punch')) {
         throw new Error(`citizen clips missing: ${names}`);
       }
+      // V3.2503: bake agal vertex colours ONCE on the
+      // shared shemagh geometry before ready (clones
+      // share it; a vertexColors material on geometry
+      // without colour renders black). Bind-pose z is
+      // height: crown ring z>=0.0478, next z>=0.0435.
+      gltf.scene.traverse((o) => {
+        const mesh = o as THREE.SkinnedMesh;
+        if (!mesh.isMesh) return;
+        const mat = mesh.material as THREE.Material;
+        if (mat.name !== 'Shemagh') return;
+        const geo = mesh.geometry;
+        const pos = geo.getAttribute('position');
+        const colours = new Float32Array(pos.count * 3);
+        for (let i = 0; i < pos.count; i++) {
+          const z = pos.getZ(i);
+          const m = z >= 0.0478 ? AGAL_MULTIPLIER
+            : z >= 0.0435 ? AGAL_MID_MULTIPLIER : 1;
+          colours.set([m, m, m], i * 3);
+        }
+        geo.setAttribute('color',
+          new THREE.BufferAttribute(colours, 3));
+        const plain = geo.clone();
+        plain.setAttribute('color', new THREE.BufferAttribute(
+          new Float32Array(pos.count * 3).fill(1), 3));
+        this.plainShemaghGeo = plain;
+      });
       this.scene = gltf.scene;
       this.clips = gltf.animations;
       this.cloneFn = SkeletonUtils.clone as
@@ -150,11 +187,13 @@ export class CitizenModelLibrary {
       mat = basic
         ? new THREE.MeshBasicMaterial({
             color: hex,
+            vertexColors: part === 'shemagh',
             side: part === 'shemagh'
               ? THREE.DoubleSide : THREE.FrontSide,
           })
         : new THREE.MeshStandardMaterial({
             color: hex, roughness: 0.87, metalness: 0,
+            vertexColors: part === 'shemagh',
             side: part === 'shemagh'
               ? THREE.DoubleSide : THREE.FrontSide,
           });
@@ -196,6 +235,10 @@ export class CitizenModelLibrary {
       const src = mesh.material as THREE.Material;
       const part = (src.name || 'Shirt').toLowerCase();
       const hex = tint[src.name] ?? opts.shirt;
+      // V3.2503: hijab carries no agal band.
+      if (opts.woman && src.name === 'Shemagh' &&
+          this.plainShemaghGeo)
+        mesh.geometry = this.plainShemaghGeo;
       mesh.material = this.materialFor(part, hex, opts.basic);
       if (!materials.includes(mesh.material))
         materials.push(mesh.material);

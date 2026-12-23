@@ -1646,6 +1646,7 @@ export const CURATED = [
   'tests/v32500-advisor-rotation-frame-test.ts',
   'tests/v32501-guide-opens-door-card-center-test.ts',
   'tests/v32502-guide-door-fold-locked-ring-test.ts',
+  'tests/v32503-shemagh-agal-advisor-card-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

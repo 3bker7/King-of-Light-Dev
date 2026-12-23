@@ -753,9 +753,21 @@ export function TutorialOverlay({ active, presented = false,
       const cardEl = cardRef.current;
       const card = { w: cardEl?.offsetWidth || Math.min(448, window.innerWidth - 16),
         h: cardEl?.offsetHeight || 170 };
+      // V3.2503: place beat card dodges through the
+      // same engine, fed the live mark as target —
+      // pinned top covered advisor pill portrait and
+      // the mark itself landscape (team audit).
+      const markPt = beat?.target.kind === 'place'
+        ? getMarkRectRef.current?.() : null;
+      const markTarget = markPt &&
+          markPt.x >= 0 && markPt.y >= 0 &&
+          markPt.x <= window.innerWidth &&
+          markPt.y <= window.innerHeight
+        ? { x: markPt.x - 36, y: markPt.y - 36, w: 72, h: 72 }
+        : null;
       const spot = tutorialCardPlacement({ vw: window.innerWidth,
-        vh: window.innerHeight, card, obstacles, target: ringRect,
-        safeTop });
+        vh: window.innerHeight, card, obstacles,
+        target: markTarget ?? ringRect, safeTop });
       setPlace((prev) => prev && Math.abs(prev.x - spot.x) < 4 &&
         Math.abs(prev.y - spot.y) < 4 ? prev : { x: spot.x, y: spot.y });
     };
@@ -1056,15 +1068,12 @@ export function TutorialOverlay({ active, presented = false,
       {/* V3.2481 owner verdict: one short instruction,
           one glowing target, press it, auto-advance.
           Slim bar only; advisor stands 3D in world.
-          Place beat bar pinned top, mark stays clear. */}
+          V3.2503: every beat incl. place placed by the
+          dodge engine — never pinned over pill/mark. */}
       <div ref={cardRef}
-        style={beat?.id === 'place'
-          ? { left: '50%', transform: 'translateX(-50%)',
-              top: 'calc(var(--scene-top, 118px) + 8px)',
-              width: 'min(360px, calc(100vw - 16px))' }
-          : place ? { left: place.x, top: place.y,
+        style={place ? { left: place.x, top: place.y,
               width: 'min(360px, calc(100vw - 16px))' } : undefined}
-        className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 rounded-full border-2 border-[#C9962E] bg-[#FBF3DF]/97 py-1.5 pe-1.5 ps-4 shadow-2xl transition-[left,top] duration-300 ${place || beat?.id === 'place' ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
+        className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 rounded-full border-2 border-[#C9962E] bg-[#FBF3DF]/97 py-1.5 pe-1.5 ps-4 shadow-2xl transition-[left,top] duration-300 ${place ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
         <p aria-live="polite"
           className="min-w-0 flex-1 truncate text-base font-black text-[#14524A]">
           {celebrating ? 'أحسنت يا ملك!'
