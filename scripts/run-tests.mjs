@@ -1674,6 +1674,7 @@ export const CURATED = [
   'tests/v32528-instinct-conflicts-test.ts',
   'tests/v32529-cap-reason-truth-test.ts',
   'tests/v32530-advisor-boot-tutorial-test.ts',
+  'tests/v32531-locked-signal-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

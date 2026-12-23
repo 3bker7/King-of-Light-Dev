@@ -1174,13 +1174,13 @@ export function computeBusinessSignals(input: {
   // broker are untouched, and the missing link returns the month
   // depth demand is crewed. Equal strength, different kind.
   if (depthDominantFamily) {
-    return deduped.filter((s) =>
+    return deduped.filter((s) => (THEMES[s.themeId]?.unlockLevel ?? 1) <= (input.kingdomLevel ?? 2)).filter((s) =>
       (s.source !== 'missing_link' && s.source !== 'unemployment' && s.source !== 'missing_service')
       || s.themeId === 'shop'
       || !THEME_PATH[s.themeId]
       || THEME_PATH[s.themeId] === depthDominantFamily);
   }
-  return deduped;
+  return deduped.filter((s) => (THEMES[s.themeId]?.unlockLevel ?? 1) <= (input.kingdomLevel ?? 2));
 }
 
 /** V3.143 احمد: every new resource carries difficulty, conditions
