@@ -170,3 +170,20 @@ export function lateCloudSaveDecision(entered: boolean): 'apply' | 'defer-declar
 
 export const LATE_CLOUD_SAVE_DEFERRED_AR =
   'حفظ أحدث في حسابك — لم نغيّر مملكتك. أعد الفتح لتطبيقه.';
+
+/** V3.2564: explicit-login story permit belongs to the
+ *  identity arrival that earned it. Any later auth
+ *  identity switch (A->B, B->A return, sign-out, external
+ *  sign-in) clears it; only an explicit popup still in
+ *  flight ('pending') survives its own arrival switch.
+ *  First callback (undefined prev) and same-uid fresh
+ *  objects never clear. */
+export function authSwitchClearsStoryPermit(
+  prevUid: string | null | undefined,
+  nextUid: string | null,
+  justSignedIn: string | null,
+): boolean {
+  if (prevUid === undefined || prevUid === nextUid)
+    return false;
+  return justSignedIn !== 'pending';
+}

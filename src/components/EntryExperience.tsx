@@ -37,6 +37,7 @@ import {
   entryCloudGateNoteAr,
   entryCloudWaitTimerKey,
   classifyTimerKey,
+  authSwitchClearsStoryPermit,
   type EntryCloudGate,
   type TutorialEntryProof,
   type EntryCloudGateState,
@@ -292,6 +293,11 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // the popup is in flight), never a bare boolean another
   // account can inherit.
   const justSignedInUidRef = useRef<string | null>(null);
+  // V3.2564: previous auth-callback uid; an identity
+  // switch clears the story permit (A->B->A return
+  // must not inherit it).
+  const prevAuthUidRef = useRef<string | null | undefined>(
+    undefined);
   const identityInitForUidRef = useRef<string | null>(null);
 
   const markDone = (id: StepId) =>
@@ -485,6 +491,13 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     const subscribe = () => {
       authAttempts++;
       void subscribeAuthState((u) => {
+        if (authSwitchClearsStoryPermit(
+          prevAuthUidRef.current, u?.uid ?? null,
+          justSignedInUidRef.current)) {
+          setSignedInUid(null);
+          justSignedInUidRef.current = null;
+        }
+        prevAuthUidRef.current = u?.uid ?? null;
         setUser(u);
         authAnswered = true;
         if (u) { noteBootUser(); setAuthResolved(true); }
@@ -558,7 +571,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       setAccountKind('returning');
       return;
     }
-    if (just === 'pending') justSignedInUidRef.current = user.uid;
+    // V3.2564: consume just — a stale uid here would
+    // survive an external switch and re-earn the permit
+    // on return. Local copy drives classification.
+    justSignedInUidRef.current = null;
     // A->B: never show A's kind while B classifies.
     setAccountKind('unknown');
     let cancelled = false;
