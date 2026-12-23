@@ -18,58 +18,40 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2547', GAME_VERSION === 'V3.2547', GAME_VERSION);
+ok('version V3.2548', GAME_VERSION === 'V3.2548', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32545-tutorial-entry-proof-invalidation-test.ts'"));
 
 const gate: any = await import('../src/components/entryCloudGate');
 const ready = gate.tutorialCloudGateReady;
-const invalidate = gate.invalidateTutorialEntryProof;
-ok('invalidation helper exists', typeof invalidate === 'function');
-if (typeof invalidate === 'function' &&
-    typeof ready === 'function') {
-  // A entered past the cap, then A -> B: A's proof dies.
-  let proof = invalidate('B', 'A', null);
-  ok('A proof cleared on switch to B',
-    proof.enteredUid === null && proof.timedOutUid === null,
-    JSON.stringify(proof));
-  // B -> A while A's gate is pending again: the stale
-  // proof must not reopen A's tutorial.
-  proof = invalidate('A', proof.enteredUid, proof.timedOutUid);
+const mint = gate.mintTutorialEntryProof;
+ok('epoch mint helper exists', typeof mint === 'function');
+if (typeof mint === 'function' && typeof ready === 'function') {
+  // A entered at epoch 1, A -> B (epoch 2) -> A (epoch 3):
+  // A's old proof must not reopen pending A.
   ok('A->B->A stale proof never reopens pending A',
-    ready('A', { uid: 'A', status: 'pending' },
-      proof.enteredUid, proof.timedOutUid) === false);
-  // Same for a stale wait-cap timeout.
-  let timed = invalidate('B', null, 'A');
-  timed = invalidate('A', timed.enteredUid, timed.timedOutUid);
+    ready('A', { uid: 'A', status: 'pending', epoch: 3 },
+      { uid: 'A', epoch: 1 }, null, 3) === false);
   ok('A->B->A stale timeout never reopens pending A',
-    ready('A', { uid: 'A', status: 'pending' },
-      timed.enteredUid, timed.timedOutUid) === false);
-  // Sign-out clears the signed-in proof too.
-  ok('sign-out clears proof',
-    invalidate(null, 'A', 'A').enteredUid === null &&
-    invalidate(null, 'A', 'A').timedOutUid === null);
-  // A repeated auth callback for the SAME uid (token
-  // refresh) must not punish the player who entered.
-  const same = invalidate('A', 'A', 'A');
-  ok('same-uid callback keeps own proof',
-    same.enteredUid === 'A' && same.timedOutUid === 'A');
-  // A proof minted for the arriving uid before the App
-  // callback lands survives (entry screen raced ahead).
-  ok('arriving uid own proof survives',
-    invalidate('B', 'B', null).enteredUid === 'B');
-  // Settled gate still opens without any proof.
-  ok('settled gate opens after invalidation',
-    ready('A', { uid: 'A', status: 'ready' }, null, null) === true);
+    ready('A', { uid: 'A', status: 'pending', epoch: 3 },
+      null, { uid: 'A', epoch: 1 }, 3) === false);
+  ok('stale callback mints nothing',
+    mint('A', 1, 3) === null);
+  ok('same-uid same-epoch proof keeps opening',
+    ready('A', { uid: 'A', status: 'pending', epoch: 3 },
+      mint('A', 3, 3), null, 3) === true);
+  ok('settled current gate opens after invalidation',
+    ready('A', { uid: 'A', status: 'ready', epoch: 3 },
+      null, null, 3) === true);
 }
 
 const app = read('src/App.tsx');
-ok('auth callback invalidates stale entry proof',
-  app.includes('invalidateTutorialEntryProof(u?.uid ?? null'));
-ok('entered proof state follows invalidation',
-  app.includes('setEnteredUid((prev) =>'));
-ok('timeout proof state follows invalidation',
-  app.includes('setTutorialGateTimedOutUid((prev) =>'));
+ok('auth switch advances identity epoch',
+  app.includes('identityEpochRef.current++'));
+ok('entered proof state follows epoch',
+  app.includes('setEnteredProof(null)'));
+ok('timeout proof state follows epoch',
+  app.includes('setTutorialGateTimedOutProof(null)'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++)

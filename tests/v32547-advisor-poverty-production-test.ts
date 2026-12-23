@@ -1,4 +1,4 @@
-// V3.2547 — advisor poverty line production truth (owner
+// V3.2548 — advisor poverty line production truth (owner
 // defect 2026-12-23: «نتاجر بإيه واحنا معندناش موارد»).
 // The briefing poverty line armed a shop even when wheat sat
 // stuck with no mill, contradicting the first step. It now
@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2547', GAME_VERSION === 'V3.2547', GAME_VERSION);
+ok('version V3.2548', GAME_VERSION === 'V3.2548', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32547-advisor-poverty-production-test.ts'"));
 

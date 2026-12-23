@@ -34,8 +34,9 @@ import {
   ENTRY_CLOUD_WAIT_CAP_MS,
   lateCloudSaveDecision,
   LATE_CLOUD_SAVE_DEFERRED_AR,
-  invalidateTutorialEntryProof,
+  mintTutorialEntryProof,
   tutorialCloudGateReady,
+  type TutorialEntryProof,
   type EntryCloudGate,
 } from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
@@ -1385,19 +1386,32 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // V3.2543: entry proof belongs to the uid that entered.
   // A entering never opens B's tutorial while B's cloud
   // check is pending; B waits for its own gate or cap.
-  const [enteredUid, setEnteredUid] = useState<string | null>(null);
-  const [tutorialGateTimedOutUid, setTutorialGateTimedOutUid] =
-    useState<string | null>(null);
+  // V3.2548: identity epoch — every uid switch advances
+  // it, so a stale entry/timeout/bootstrap callback from
+  // before the switch can neither mint proof nor settle
+  // the gate for the returning uid (A->B->A).
+  const [identityEpoch, setIdentityEpoch] = useState(0);
+  const identityEpochRef = useRef(0);
+  const [enteredProof, setEnteredProof] =
+    useState<TutorialEntryProof | null>(null);
+  const [tutorialGateTimedOutProof,
+    setTutorialGateTimedOutProof] =
+    useState<TutorialEntryProof | null>(null);
   const tutorialReady = tutorialIdentity !== null &&
     tutorialCloudGateReady(worldUser?.uid ?? null,
-      entryCloudGate, enteredUid, tutorialGateTimedOutUid);
+      entryCloudGate, enteredProof,
+      tutorialGateTimedOutProof, identityEpoch);
   useEffect(() => {
     if (!entered || !worldUser || tutorialReady) return;
     const uid = worldUser.uid;
+    const epoch = identityEpoch;
     const t = window.setTimeout(() =>
-      setTutorialGateTimedOutUid(uid), ENTRY_CLOUD_WAIT_CAP_MS);
+      setTutorialGateTimedOutProof(
+        mintTutorialEntryProof(uid, epoch,
+          identityEpochRef.current)),
+      ENTRY_CLOUD_WAIT_CAP_MS);
     return () => window.clearTimeout(t);
-  }, [entered, worldUser, tutorialReady]);
+  }, [entered, worldUser, tutorialReady, identityEpoch]);
   useEffect(() => { if (tutorialIdentity) setDismissedPillKeys(loadAdvisorPillDismissals(tutorialIdentity)); }, [tutorialIdentity]);
   const tutorialIdentityRef = useRef<string | null>(null);
   // V3.383: mirrors `entered` for async bootstrap closures, and
@@ -2090,17 +2104,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       // marker still names the previous owner, before any
       // bootstrap marker write for the arriving identity.
       migrateLegacyTutorialProgress(u?.uid ?? null, readCloudSlotOwnerUid()); migrateLegacyAdvisorPillDismissals(u?.uid ?? null, readCloudSlotOwnerUid());
-      // V3.2545: a uid switch kills the previous identity's
-      // tutorial entry proof / wait-cap timeout, so returning
-      // A->B->A cannot reopen A's tutorial on stale proof
-      // while A's cloud gate is pending again. Functional
-      // updates: this callback closure outlives renders.
-      setEnteredUid((prev) =>
-        invalidateTutorialEntryProof(u?.uid ?? null, prev, null)
-          .enteredUid);
-      setTutorialGateTimedOutUid((prev) =>
-        invalidateTutorialEntryProof(u?.uid ?? null, null, prev)
-          .timedOutUid);
+      // V3.2548: a uid switch advances the identity epoch
+      // and kills prior proof, so returning A->B->A cannot
+      // reopen A's tutorial on stale proof — and a stale
+      // callback from the old epoch cannot re-mint it.
+      // Same-uid callback (token refresh) keeps its epoch.
+      if ((u?.uid ?? null) !== worldFetchUidRef.current) {
+        identityEpochRef.current++;
+        setIdentityEpoch(identityEpochRef.current);
+        setEnteredProof(null);
+        setTutorialGateTimedOutProof(null);
+      }
       setWorldUser(u);
       setAuthResolved(true);
       // V3.2459: any uid change invalidates in-flight market/
@@ -2157,6 +2171,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // Elements 1.2, 2.1, 3.1-3.2: On sign-in -> cloud download check, kingdom register/BFS spawn, world bourse subscribe
   useEffect(() => {
     if (!onlineConfigEnabled || !worldUser || absenceGate) return;
+    const gateEpoch = identityEpochRef.current;
     let active = true;
     let unsubBourse: (() => void) | null = null;
 
@@ -2170,7 +2185,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         if (!active) return;
       }
       setCloudSyncStatus('pending');
-      setEntryCloudGate({ uid: worldUser.uid, status: 'pending' });
+      setEntryCloudGate({ uid: worldUser.uid, status: 'pending', epoch: gateEpoch });
       let workingState = latestStateRef.current;
       let cloudReadFailed = false;
       // V3.383: a newer cloud save that lands after entry is
@@ -2181,7 +2196,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         lateCloudDeferredUidRef.current = worldUser.uid;
         cloudReadFailed = true;
         setCloudSyncStatus('failed');
-        setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
+        setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
         setAuthError(LATE_CLOUD_SAVE_DEFERRED_AR);
         return true;
       };
@@ -2203,7 +2218,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           // A failed read is not proof of absence: do not grant a fresh
           // kingdom, claim the slot, or upload the stranger's local save.
           setCloudSyncStatus('failed');
-          setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
+          setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
           setAuthError('تعذر قراءة حفظ حسابك — لم نغيّر مملكتك، حاول تاني');
           return;
         }
@@ -2220,7 +2235,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           );
           if (settledCloud.absenceWindow.pending) {
             setCloudSyncStatus('local-only');
-            setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
+            setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
             return;
           }
           if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
@@ -2262,7 +2277,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         if (cloudDownload.status === 'failed') {
           cloudReadFailed = true;
           setCloudSyncStatus('failed');
-          setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
+          setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
           setAuthError('تعذر قراءة حفظ حسابك — مملكتك على الجهاز كما هي');
         }
         if (cloudDownload.status === 'newer') {
@@ -2278,7 +2293,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           );
           if (settledCloud.absenceWindow.pending) {
             setCloudSyncStatus('local-only');
-            setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
+            setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
             return;
           }
           if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
@@ -2301,7 +2316,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       // V3.254: check/download/apply settled — the entry door may open
       // now (a failed read above stays failed and visible there).
       if (!cloudReadFailed) {
-        setEntryCloudGate({ uid: worldUser.uid, status: 'ready' });
+        setEntryCloudGate({ uid: worldUser.uid, status: 'ready', epoch: gateEpoch });
       }
 
       // Honest sync status: hydration finishing is not proof of a cloud
@@ -7114,7 +7129,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }}
       />
       )}
-      <EntryExperience entryCloudGate={entryCloudGate} onEntered={(uid) => { enteredRef.current = true; setEnteredUid(uid); setEntered(true); }} playerLevel={playerLevel} />
+      <EntryExperience entryCloudGate={entryCloudGate} entryEpoch={identityEpoch} onEntered={(uid, epoch) => { enteredRef.current = true; setEnteredProof(mintTutorialEntryProof(uid, epoch, identityEpochRef.current)); setEntered(true); }} playerLevel={playerLevel} />
     </div>
   );
 }

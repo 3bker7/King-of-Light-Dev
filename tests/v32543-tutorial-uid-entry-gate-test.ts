@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2547', GAME_VERSION === 'V3.2547', GAME_VERSION);
+ok('version V3.2548', GAME_VERSION === 'V3.2548', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32543-tutorial-uid-entry-gate-test.ts'"));
 
@@ -26,23 +26,23 @@ const ready = gate.tutorialCloudGateReady;
 ok('pure gate helper exists', typeof ready === 'function');
 if (typeof ready === 'function') {
   ok('guest needs no cloud gate',
-    ready(null, null, null, null) === true);
+    ready(null, null, null, null, 1) === true);
   ok('A entered, B pending: B tutorial held',
-    ready('B', { uid: 'B', status: 'pending' }, 'A', null) === false);
+    ready('B', { uid: 'B', status: 'pending', epoch: 1 }, { uid: 'A', epoch: 1 }, null, 1) === false);
   ok('A entered, B gate missing: B tutorial held',
-    ready('B', null, 'A', null) === false);
+    ready('B', null, { uid: 'A', epoch: 1 }, null, 1) === false);
   ok('B gate ready opens B',
-    ready('B', { uid: 'B', status: 'ready' }, 'A', null) === true);
+    ready('B', { uid: 'B', status: 'ready', epoch: 1 }, { uid: 'A', epoch: 1 }, null, 1) === true);
   ok('B gate failed opens B (never trapped)',
-    ready('B', { uid: 'B', status: 'failed' }, 'A', null) === true);
+    ready('B', { uid: 'B', status: 'failed', epoch: 1 }, { uid: 'A', epoch: 1 }, null, 1) === true);
   ok('B own wait cap opens B',
-    ready('B', { uid: 'B', status: 'pending' }, 'A', 'B') === true);
+    ready('B', { uid: 'B', status: 'pending', epoch: 1 }, { uid: 'A', epoch: 1 }, { uid: 'B', epoch: 1 }, 1) === true);
   ok('A timeout never opens B',
-    ready('B', { uid: 'B', status: 'pending' }, 'A', 'A') === false);
+    ready('B', { uid: 'B', status: 'pending', epoch: 1 }, { uid: 'A', epoch: 1 }, { uid: 'A', epoch: 1 }, 1) === false);
   ok('same uid entered past cap stays ready',
-    ready('A', { uid: 'A', status: 'pending' }, 'A', null) === true);
+    ready('A', { uid: 'A', status: 'pending', epoch: 1 }, { uid: 'A', epoch: 1 }, null, 1) === true);
   ok('stale gate of A never opens B',
-    ready('B', { uid: 'A', status: 'ready' }, 'A', null) === false);
+    ready('B', { uid: 'A', status: 'ready', epoch: 1 }, { uid: 'A', epoch: 1 }, null, 1) === false);
 }
 
 const app = read('src/App.tsx');
@@ -51,10 +51,10 @@ ok('global entered no longer bypasses tutorial gate',
 ok('tutorialReady uses uid-bound helper',
   app.includes('tutorialCloudGateReady(worldUser?.uid ?? null'));
 ok('entry proof captured by uid',
-  app.includes('setEnteredUid(uid)'));
+  app.includes('mintTutorialEntryProof(uid, epoch,'));
 const entry = read('src/components/EntryExperience.tsx');
 ok('entry screen reports entering uid',
-  entry.includes('onEntered?.(user?.uid ?? null)'));
+  entry.includes('onEntered?.(user?.uid ?? null, entryEpoch)'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++)

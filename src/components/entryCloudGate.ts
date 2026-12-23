@@ -9,6 +9,27 @@ export type EntryCloudGateStatus = 'pending' | 'ready' | 'failed';
 export interface EntryCloudGate {
   uid: string;
   status: EntryCloudGateStatus;
+  /** V3.2548: identity epoch that minted this gate. A
+   *  stale bootstrap callback from before an identity
+   *  switch (A->B->A) must not settle A's new gate. */
+  epoch: number;
+}
+/** V3.2548: tutorial entry proof, bound to uid AND the
+ *  identity epoch that minted it. */
+export interface TutorialEntryProof {
+  uid: string;
+  epoch: number;
+}
+/** Only a callback from the CURRENT identity epoch may
+ *  mint proof; a stale entry/timeout callback from
+ *  before a switch mints nothing. */
+export function mintTutorialEntryProof(
+  uid: string | null,
+  epoch: number,
+  currentEpoch: number,
+): TutorialEntryProof | null {
+  if (!uid || epoch !== currentEpoch) return null;
+  return { uid, epoch };
 }
 export type EntryCloudGateState =
   | 'not-required'
@@ -23,11 +44,16 @@ export const ENTRY_CLOUD_WAIT_CAP_MS = 8000;
 export function entryCloudGateFor(
   uid: string | null,
   gate: EntryCloudGate | null,
+  epoch?: number,
 ): Exclude<EntryCloudGateState, 'timed-out'> {
   if (!uid) return 'not-required';
   // No settled check for this exact user yet (including the frame
   // before bootstrap marks pending) — wait, never guess ready.
-  if (!gate || gate.uid !== uid) return 'pending';
+  // V3.2548: a gate minted in an older identity epoch is
+  // not this arrival's check either.
+  if (!gate || gate.uid !== uid ||
+      (epoch !== undefined && gate.epoch !== epoch))
+    return 'pending';
   return gate.status;
 }
 
@@ -39,33 +65,17 @@ export function entryCloudGateFor(
 export function tutorialCloudGateReady(
   uid: string | null,
   gate: EntryCloudGate | null,
-  enteredUid: string | null,
-  timedOutUid: string | null,
+  enteredProof: TutorialEntryProof | null,
+  timedOutProof: TutorialEntryProof | null,
+  epoch: number,
 ): boolean {
   if (!uid) return true;
-  if (enteredUid === uid || timedOutUid === uid) return true;
-  return gate?.uid === uid && gate.status !== 'pending';
-}
-
-/** V3.2545: identity switch invalidates entry proof.
- *  V3.2543 bound proof to a uid but never cleared it:
- *  A entered, switched to B, then back to A while A's
- *  gate was pending again, and A's stale proof (or
- *  stale wait-cap timeout) reopened A's tutorial
- *  before A's save check settled. Only proof minted
- *  for the arriving uid survives a switch; a repeated
- *  callback for the same uid keeps its own proof. */
-export function invalidateTutorialEntryProof(
-  uid: string | null,
-  enteredUid: string | null,
-  timedOutUid: string | null,
-): { enteredUid: string | null; timedOutUid: string | null } {
-  return {
-    enteredUid: uid !== null && enteredUid === uid
-      ? enteredUid : null,
-    timedOutUid: uid !== null && timedOutUid === uid
-      ? timedOutUid : null,
-  };
+  const proofOk = (proof: TutorialEntryProof | null) =>
+    proof?.uid === uid && proof.epoch === epoch;
+  if (proofOk(enteredProof) || proofOk(timedOutProof))
+    return true;
+  return gate?.uid === uid && gate.epoch === epoch &&
+    gate.status !== 'pending';
 }
 
 export function entryCloudGateNoteAr(state: EntryCloudGateState): string {

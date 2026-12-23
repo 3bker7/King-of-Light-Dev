@@ -185,7 +185,7 @@ function GoogleMark() {
   );
 }
 
-export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = null }: { onEntered?: (uid: string | null) => void; playerLevel?: number; entryCloudGate?: EntryCloudGate | null }) {
+export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = null, entryEpoch = 0 }: { onEntered?: (uid: string | null, epoch: number) => void; playerLevel?: number; entryCloudGate?: EntryCloudGate | null; entryEpoch?: number }) {
   const onlineEnabled = isOnlineWorldEnabled();
   const [done, setDone] = useState<Record<StepId, boolean>>({
     fonts: false,
@@ -642,7 +642,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // check/download; failure/timeout is visible and entry continues
   // with the on-device kingdom — never trapped, never silently early.
   const [cloudWaitTimedOutFor, setCloudWaitTimedOutFor] = useState<string | null>(null);
-  const rawCloudGate = entryCloudGateFor(user?.uid ?? null, entryCloudGate);
+  const rawCloudGate = entryCloudGateFor(user?.uid ?? null, entryCloudGate, entryEpoch);
   const cloudGate: EntryCloudGateState =
     rawCloudGate === 'pending' && user && cloudWaitTimedOutFor === user.uid
       ? 'timed-out'
@@ -712,7 +712,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // Notify App: its `entered` flag gates heavyOverlayOpen, so
     // without this the world render stayed suspended on the 250ms
     // heartbeat forever (owner FPS/heaviness defect 2026-12-10).
-    onEntered?.(user?.uid ?? null);
+    onEntered?.(user?.uid ?? null, entryEpoch);
     setLeaving(true);
     window.setTimeout(() => setGone(true), 180);
   };
