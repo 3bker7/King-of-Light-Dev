@@ -10,6 +10,7 @@ import { THEMES, TRADED_RESOURCES, TUTORIAL_STORAGE_KEY } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
 import { stepsObjectCountAr } from './countNounAr';
 import { STRINGS } from './strings';
+import { REFERRAL_RULES_PUBLISHED } from './referral';
 
 export { TUTORIAL_STORAGE_KEY };
 
@@ -110,8 +111,14 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     textAr: 'سفارة واحدة تربطك بحليف وتفتح تعاون.', targetAr: 'السفارات الثنائية', rewardGold: 4, trigger: 'embassy', practiceFlag: 'embassy-used', doorLabelAr: 'افتح السفارات الثنائية', useLabelAr: 'اضغط سفارة أو طلبًا', useTargetAr: 'اضغط سفارة', practiceHintAr: 'افتح السفارات واضغط سفارة أو طلبًا.' },
   { id: 'land-expansion', chapter: 3, titleAr: 'الأرض والتوسع',
     textAr: 'أزرق أرضك، أصفر اشتري وابني، والتوسع بالرضا.', targetAr: 'الولايات', rewardGold: 4, trigger: 'provinces', practiceFlag: 'provinces-used', doorLabelAr: 'افتح الولايات', useLabelAr: 'اضغط ولاية وشوفها', useTargetAr: 'اضغط ولاية', practiceHintAr: 'افتح الولايات واضغط ولاية.' },
+  // V3.2402: referral wording follows the real gate — while
+  // the candidate rules are unpublished the present-tense
+  // promise contradicted Settings («لسه مش مفتوحة»).
   { id: 'diamond-referral', chapter: 3, titleAr: 'صندوق الماس',
-    textAr: 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.', targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-used', doorLabelAr: 'افتح صندوق الماس', useLabelAr: 'اضغط حزمة وشوفها', useTargetAr: 'اضغط حزمة', practiceHintAr: 'افتح الصندوق واضغط حزمة.' },
+    textAr: REFERRAL_RULES_PUBLISHED
+      ? 'الماس مكافأة، والإحالة من الإعدادات تكافئكما.'
+      : 'الماس مكافأة، والإحالة لسه مش مفتوحة.',
+    targetAr: 'صندوق الماس', rewardGold: 4, trigger: 'diamond', practiceFlag: 'diamond-used', doorLabelAr: 'افتح صندوق الماس', useLabelAr: 'اضغط حزمة وشوفها', useTargetAr: 'اضغط حزمة', practiceHintAr: 'افتح الصندوق واضغط حزمة.' },
   { id: 'palace-offices', chapter: 3, titleAr: 'مكاتب المملكة',
     textAr: 'مكاتب المملكة تدير السكن والشغل والزواج.', targetAr: 'مكاتب المملكة', rewardGold: 4, trigger: 'palace', practiceFlag: 'palace-used', doorLabelAr: 'افتح القصر ثم مكاتب المملكة', doorTargetAr: 'قصر الحاكم', useLabelAr: 'افتح مكتبًا من المكاتب', useTargetAr: 'افتح مكتب', practiceHintAr: 'افتح المكاتب وادخل مكتبًا.' },
   { id: 'alerts-guide', chapter: 3, titleAr: 'التنبيهات',
