@@ -127,8 +127,26 @@ const MAX_VISIBLE_AGENTS = MAX_VISIBLE_CITIZEN_FIGURES;
  * WORKING mill stays within 1.0u of the work-spot anchor
  * (shift check cancels beyond 1.8u) — inside the workplace
  * or right beside it, never an empty cube away. */
-export function millAnchorCap(state: string, crowdedEscape: boolean): number {
+export function millAnchorCap(
+  state: string, crowdedEscape: boolean, action?: string,
+): number {
+  // V3.2554: serve/tend tend the frontage itself —
+  // 0.45u from the personal spot, never wandering
+  // around the shop (Instinct trader drift 20.7px).
+  if (state === 'WORKING' &&
+      (action === 'serve' || action === 'tend')) return 0.45;
   return state === 'WORKING' ? 1.0 : crowdedEscape ? 5.2 : 3.4;
+}
+/** V3.2554: mill step radii match the anchor cap. */
+export function millRadii(
+  state: string, crowdedEscape: boolean, action?: string,
+): number[] {
+  if (state === 'WORKING' &&
+      (action === 'serve' || action === 'tend'))
+    return [0.2, 0.35, 0.45];
+  if (state === 'WORKING') return [0.45, 0.7, 0.95];
+  return crowdedEscape
+    ? [1.6, 2.2, 2.9, 3.6, 4.3] : [1.6, 2.2, 2.9];
 }
 /** V3.2541: crowding-separation offset cap. A WORKING body
  * stands inside his workplace or right beside it (owner law,
@@ -2733,14 +2751,16 @@ export class PeopleAgentsManager {
       visualRandom() * Math.PI * 2;
     let best: AnchorPoint | null = null;
     let bestClearance = 0;
-    for (const r of a.state === 'WORKING' ? [0.45, 0.7, 0.95] : crowdedEscape ? [1.6, 2.2, 2.9, 3.6, 4.3] : [1.6, 2.2, 2.9]) {
+    const millAction = a.state === 'WORKING'
+      ? actionForRole(a.role, a.workSpot?.themeId) : undefined;
+    for (const r of millRadii(a.state, crowdedEscape, millAction)) {
       for (let k = 0; k < 10; k++) {
         const ang = baseAng + (k * Math.PI) / 5;
         const cx = a.x + Math.cos(ang) * r;
         const cz = a.z + Math.sin(ang) * r;
         // Stay at his place: milling is local, never a drift away
         // from the workplace / venue / doorstep he belongs to.
-        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > millAnchorCap(a.state, crowdedEscape)) continue;
+        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > millAnchorCap(a.state, crowdedEscape, millAction)) continue;
         if (this.overWater(cx, cz)) continue;
         if (this.pointInFootprintNear(cx, cz, this.ownFieldCubeId(a))) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
