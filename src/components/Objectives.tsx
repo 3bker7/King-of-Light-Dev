@@ -245,17 +245,27 @@ export function Objectives({
           </button>
         ))}
       </div>
-      {readyCount > 0 && (
-        <div className="px-3 pt-2">
-          <button type="button" onClick={collectAllReady}
-            className="w-full min-h-11 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
-            استلم كل الجاهز في كل الأهداف ({goalsCountAr(readyCount)})
-          </button>
-          <div className="pt-1 text-center text-xs font-bold text-[#6F5C43] tabular-nums-latin whitespace-pre-line">
-            {claimAllBreakdownAr(goalCards, readyObjectiveIds.length, !!state.personalGoal?.readyClaim)}
+      {/* V3.2426: search «تفاصيل الاستلام» promises «يفتح
+          القسم», so the collect-all section is always present:
+          at zero ready it states itself empty in the same slot
+          instead of vanishing (arrival-camp V3.2424 family). */}
+      <div className="px-3 pt-2">
+        {readyCount > 0 ? (
+          <>
+            <button type="button" onClick={collectAllReady}
+              className="w-full min-h-11 rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
+              استلم كل الجاهز في كل الأهداف ({goalsCountAr(readyCount)})
+            </button>
+            <div className="pt-1 text-center text-xs font-bold text-[#6F5C43] tabular-nums-latin whitespace-pre-line">
+              {claimAllBreakdownAr(goalCards, readyObjectiveIds.length, !!state.personalGoal?.readyClaim)}
+            </div>
+          </>
+        ) : (
+          <div aria-live="polite" className="w-full min-h-11 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 text-center text-xs font-extrabold text-[#6F5C43] flex items-center justify-center">
+            مفيش جوائز جاهزة للاستلام دلوقتي
           </div>
-        </div>
-      )}
+        )}
+      </div>
       <div className="px-3 py-2">
       <div className="text-xs font-bold text-[#6F5C43] pb-1.5">الجوائز منحة، تستلمها بضغطك بس.<span className="tabular-nums-latin"> · مستلم {goalsCountAr(tabDone)} من {goalsObjectCountAr(tabCards.length)}</span></div>
       <ul className="space-y-1.5 pb-2">
