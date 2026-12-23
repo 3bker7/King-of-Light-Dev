@@ -708,7 +708,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     <div className="entry-wait-progress mt-3">
       <div className="flex items-end justify-between">
         <div className="text-sm font-bold text-[#FBF3DF]">
-          لسه بنجهّز دخولك…
+          {/* V3.2557: 100% counts boot units only; the
+              cloud/account check may still block entry,
+              so the title names what actually remains. */}
+          {progress >= 100
+            ? 'التحميل خلص — بنشوف حسابك…'
+            : 'لسه بنجهّز دخولك…'}
         </div>
         <div className="tabular-nums-latin text-2xl font-extrabold text-[#F5C04E]">
           {progress}%
