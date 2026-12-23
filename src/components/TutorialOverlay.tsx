@@ -41,7 +41,7 @@ function softChime(muted = false) {
   } catch { /* sound is decoration, never a blocker */ }
 }
 
-export function TutorialOverlay({ active, presented = false,
+export function TutorialOverlay({ identity, active, presented = false,
   onClaim, onClose,
   jitStepId = null, buildingThemes = [], muted = false,
   practiceFlags = [], replay = false, claimedIds = [],
@@ -93,9 +93,13 @@ export function TutorialOverlay({ active, presented = false,
   /** V3.2486: guide press on a place beat flies the
    *  camera to the real blue mark (App owns camera). */
   onGuidePlace?: (theme?: string) => void;
+  /** V3.2538: progress bucket identity ('guest' | 'uid:<uid>');
+   *  explicit at every read/write so a late timer write lands
+   *  in its owner's bucket even after an identity switch. */
+  identity: string;
 }) {
   const [index, setIndex] = useState(() => {
-    const p = loadTutorialProgress();
+    const p = loadTutorialProgress(identity);
     // V3.1443: resume past main lessons already taught early.
     return tutorialResumeIndex(p?.index ?? 0, p?.seen ?? [], claimedIds);
   });
@@ -886,8 +890,8 @@ export function TutorialOverlay({ active, presented = false,
   // of a blank card blocking just-in-time lessons.
   useEffect(() => {
     if (!active || jitStepId || index < TUTORIAL_MAIN_STEPS.length) return;
-    const p = loadTutorialProgress();
-    saveTutorialProgress({ index: TUTORIAL_MAIN_STEPS.length,
+    const p = loadTutorialProgress(identity);
+    saveTutorialProgress(identity, { index: TUTORIAL_MAIN_STEPS.length,
       skipped: p?.skipped ?? false, autoOff: p?.autoOff,
       seen: p?.seen ?? [] });
     close();
@@ -926,11 +930,11 @@ export function TutorialOverlay({ active, presented = false,
       if (replay) { close(); return; }
       if (jitStepId) { markSeen(step.id); close(); return; }
       const adv = tutorialAdvance(index);
-      const seenNow = loadTutorialProgress()?.seen ?? [];
+      const seenNow = loadTutorialProgress(identity)?.seen ?? [];
       const landed = tutorialResumeIndex(adv.next, seenNow, claimedIds);
       const pauseNow = adv.pause || (landed < TUTORIAL_MAIN_STEPS.length &&
         TUTORIAL_MAIN_STEPS[landed].chapter !== step.chapter);
-      saveTutorialProgress({ index: landed, skipped: false, autoOff: false,
+      saveTutorialProgress(identity, { index: landed, skipped: false, autoOff: false,
         seen: seenNow });
       setWaiting(false);
       if (pauseNow || landed >= TUTORIAL_MAIN_STEPS.length) close();
@@ -942,21 +946,21 @@ export function TutorialOverlay({ active, presented = false,
   if (!active || !step) return null;
 
   const markSeen = (id: string) => {
-    const p = loadTutorialProgress();
-    saveTutorialProgress({ index: p?.index ?? index, skipped: p?.skipped ?? false,
+    const p = loadTutorialProgress(identity);
+    saveTutorialProgress(identity, { index: p?.index ?? index, skipped: p?.skipped ?? false,
       autoOff: p?.autoOff,
       seen: [...new Set([...(p?.seen ?? []), id])] });
   };
   const go = (next: number, skipped = false, pause = false,
     autoOff = false) => {
     setWaiting(false);
-    const seenNow = loadTutorialProgress()?.seen ?? [];
+    const seenNow = loadTutorialProgress(identity)?.seen ?? [];
     // V3.1443: never land on a lesson already taught early;
     // skipping past a chapter end still pauses (V3.1431).
     const landed = tutorialResumeIndex(next, seenNow, claimedIds);
     const pauseNow = pause || (landed < TUTORIAL_MAIN_STEPS.length &&
       TUTORIAL_MAIN_STEPS[landed].chapter !== step.chapter);
-    saveTutorialProgress({ index: landed, skipped, autoOff, seen: seenNow });
+    saveTutorialProgress(identity, { index: landed, skipped, autoOff, seen: seenNow });
     if (pauseNow || landed >= TUTORIAL_MAIN_STEPS.length) { close(); return; }
     setIndex(landed);
   };
@@ -1012,9 +1016,9 @@ export function TutorialOverlay({ active, presented = false,
     // lives in Settings. Rewards never re-grant either way.
     const chapterStart = Math.max(0, TUTORIAL_MAIN_STEPS
       .findIndex((s) => s.chapter === step.chapter));
-    saveTutorialProgress({ index: chapterStart, skipped: false, autoOff: false,
+    saveTutorialProgress(identity, { index: chapterStart, skipped: false, autoOff: false,
       // V3.1443: replay must not be skipped as already taught.
-      seen: (loadTutorialProgress()?.seen ?? []).filter((id) =>
+      seen: (loadTutorialProgress(identity)?.seen ?? []).filter((id) =>
         !TUTORIAL_MAIN_STEPS.some(
           (s) => s.chapter === step.chapter && s.id === id)) });
     setWaiting(false); setConfirmSkipAll(false);

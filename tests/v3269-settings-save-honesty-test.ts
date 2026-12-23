@@ -85,7 +85,7 @@ for (const [name, src] of [['settings', modals], ['shared world', shared]] as co
 check('golden: settings pin surfaces failure',
   modals.includes('goldenPinError') && app.includes('pinGoldenSave(latestStateRef.current, Date.now()) !== null'));
 check('new game: clear checked before dispatch, failure shown',
-  app.includes('if (!clearSavedGame()) return false;') &&
+  app.includes('if (!clearSavedGame(tutorialIdentity)) return false;') &&
   modals.includes('newGameError'));
 
 console.log(`\n${pass}/${pass + fail} passed`);

@@ -144,6 +144,13 @@ export const TICKS_PER_DAY = 3600; // 1 real hour = 1 game day (24 game-seconds 
 export const SAVE_KEY = 'noor-alshaab-save-v1';
 export const GOLDEN_SAVE_KEY = 'noor-alshaab-golden-save-v1';
 export const TUTORIAL_STORAGE_KEY = 'noor:tutorial:v1';
+/** V3.2538: tutorial progress is per identity — 'guest' or
+ *  'uid:<uid>' — so one account's progress/skip-all never
+ *  crosses to another identity on the same browser. The v1
+ *  key above is legacy-migration only. */
+export function tutorialStorageKey(identity: string): string {
+  return `noor:tutorial:v2:${encodeURIComponent(identity)}`;
+}
 export const SAVE_VERSION = 3;
 export const SAVE_THROTTLE_MS = 2000;
 export const MAX_OFFLINE_GAME_DAYS = 90;

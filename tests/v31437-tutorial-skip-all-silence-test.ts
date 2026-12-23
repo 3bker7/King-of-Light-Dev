@@ -46,7 +46,7 @@ ok('restart progress keeps place lessons',
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('App imports the predicate', app.includes('tutorialAutoStepsOff'));
 ok('JIT effect gated by skip-all',
-  /tutorialAutoStepsOff\(loadTutorialProgress\(\)\)/.test(app));
+  /tutorialAutoStepsOff\(loadTutorialProgress\(tutorialIdentity\)\)/.test(app));
 
 // Guide replay is manual and untouched: steps still retrievable.
 ok('guide still lists every step',

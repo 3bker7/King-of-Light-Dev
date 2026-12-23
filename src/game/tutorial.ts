@@ -6,13 +6,13 @@
 // program is phased: a short start chapter for a new king, then
 // later chapters offered when their place first matters — never
 // all steps back to back. Every line stays under 12 words.
-import { THEMES, TRADED_RESOURCES, TUTORIAL_STORAGE_KEY } from './constants';
+import { THEMES, TRADED_RESOURCES, TUTORIAL_STORAGE_KEY, tutorialStorageKey } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
 import { stepsObjectCountAr } from './countNounAr';
 import { STRINGS } from './strings';
 import { REFERRAL_RULES_PUBLISHED } from './referral';
 
-export { TUTORIAL_STORAGE_KEY };
+export { TUTORIAL_STORAGE_KEY, tutorialStorageKey };
 
 export interface TutorialStep {
   id: string;
@@ -922,9 +922,9 @@ export interface TutorialProgress {
   seen?: string[];
 }
 
-export function loadTutorialProgress(): TutorialProgress | null {
+export function loadTutorialProgress(identity: string): TutorialProgress | null {
   try {
-    const raw = localStorage.getItem(TUTORIAL_STORAGE_KEY);
+    const raw = localStorage.getItem(tutorialStorageKey(identity));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (typeof parsed?.index !== 'number') return null;
@@ -934,8 +934,51 @@ export function loadTutorialProgress(): TutorialProgress | null {
   } catch { return null; }
 }
 
-export function saveTutorialProgress(p: TutorialProgress) {
-  try { localStorage.setItem(TUTORIAL_STORAGE_KEY, JSON.stringify(p)); } catch { /* private mode */ }
+export function saveTutorialProgress(identity: string, p: TutorialProgress) {
+  try { localStorage.setItem(tutorialStorageKey(identity), JSON.stringify(p)); } catch { /* private mode */ }
+}
+
+export function clearTutorialProgress(identity: string) {
+  try { localStorage.removeItem(tutorialStorageKey(identity)); } catch { /* private mode */ }
+}
+
+/**
+ * V3.2538 legacy migration, run synchronously inside the auth
+ * callback BEFORE setWorldUser and before any cloud-owner
+ * marker write, while the marker still names the previous
+ * owner. Rules: marker = arriving uid -> migrate to that uid;
+ * marker = someone else -> leave v1 sleeping for its owner;
+ * no marker -> guest, or the arriving uid (the designed
+ * guest-kingdom conversion on first sign-in). An existing v2
+ * bucket always wins. v1 is deleted only after a verified
+ * read-back of the copy (or when it is corrupt and the marker
+ * matches the arriving identity).
+ */
+export function migrateLegacyTutorialProgress(
+  uid: string | null,
+  slotOwnerUid: string | null,
+): void {
+  try {
+    const raw = localStorage.getItem(TUTORIAL_STORAGE_KEY);
+    if (!raw) return;
+    if (slotOwnerUid && slotOwnerUid !== uid) return;
+    const identity = uid ? `uid:${uid}` : 'guest';
+    let parsed: unknown = null;
+    try { parsed = JSON.parse(raw); } catch { parsed = null; }
+    const valid = typeof (parsed as { index?: unknown })?.index === 'number';
+    if (!valid) {
+      if (slotOwnerUid === uid) localStorage.removeItem(TUTORIAL_STORAGE_KEY);
+      return;
+    }
+    if (localStorage.getItem(tutorialStorageKey(identity)) !== null) {
+      localStorage.removeItem(TUTORIAL_STORAGE_KEY);
+      return;
+    }
+    localStorage.setItem(tutorialStorageKey(identity), raw);
+    if (localStorage.getItem(tutorialStorageKey(identity)) === raw) {
+      localStorage.removeItem(TUTORIAL_STORAGE_KEY);
+    }
+  } catch { /* private mode: legacy stays for a later entry */ }
 }
 
 /** V3.1431: a chapter end pauses the program (Ahmed: «مش كله

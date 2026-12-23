@@ -22,7 +22,7 @@ import {
   THEMES,
   TOTAL_CUBES,
   TRADED_RESOURCES,
-  TUTORIAL_STORAGE_KEY,
+  tutorialStorageKey,
   VILLAGE_JOIN_MIN_REPUTATION,
   VILLAGE_JOIN_REQUIRED_DAYS,
   VILLAGE_NAMES,
@@ -567,14 +567,18 @@ export function saveGameToStorage(state: GameState): boolean {
  * of starting over a save that will resurrect on reload (V3.269).
  * The golden slot is deliberately left in place.
  */
-export function clearSavedGame(): boolean {
+export function clearSavedGame(tutorialIdentity?: string | null): boolean {
   try {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(LAST_SAVED_AT_KEY);
     // V3.1430: a new kingdom is a new reign — its tutorial
     // rewards are fresh, so the old reign's finished progress
     // must not keep the program from opening or places silent.
-    localStorage.removeItem(TUTORIAL_STORAGE_KEY);
+    // V3.2538: only this identity's bucket — the reducer call
+    // passes no identity and touches no bucket (App cleared).
+    if (tutorialIdentity) {
+      localStorage.removeItem(tutorialStorageKey(tutorialIdentity));
+    }
     return localStorage.getItem(SAVE_KEY) === null;
   } catch {
     return false;

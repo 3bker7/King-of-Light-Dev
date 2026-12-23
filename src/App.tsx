@@ -2,7 +2,7 @@ import { Award } from 'lucide-react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
-import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, edgeOpenedFlags, pickTutorialFlyMark, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
+import { loadTutorialProgress, saveTutorialProgress, migrateLegacyTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, edgeOpenedFlags, pickTutorialFlyMark, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
@@ -520,13 +520,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [openedFlags, setOpenedFlags] = useState<string[]>([]);
   // V3.2523: previous on-set for edge-triggered flag latch.
   const openedPrevRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    if (!entered) return;
-    const progress = loadTutorialProgress();
-    if (!progress || progress.index < TUTORIAL_MAIN_STEPS.length) {
-      setTutorialOpen(true);
-    }
-  }, [entered]);
   // V3.288 first-minute guidance, V3.1453: the dismissed step is
   // scoped to the month it was closed in — the paid advisor
   // alerts again in a new paid month. V3.1454: the dismissal is
@@ -1384,6 +1377,21 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // V3.254: entry door gate — settled only when this user's cloud-save
   // check/download in bootstrapOnlineSession has finished or failed.
   const [entryCloudGate, setEntryCloudGate] = useState<EntryCloudGate | null>(null);
+  // V3.2538: tutorial progress is per identity. worldUser null
+  // is ambiguous (unresolved vs guest) until the first auth
+  // callback, so the tutorial stays closed until auth resolves
+  // — a signed-in king never opens the guest bucket.
+  const [authResolved, setAuthResolved] = useState(false);
+  const tutorialIdentity = !authResolved ? null
+    : worldUser ? `uid:${worldUser.uid}` : 'guest';
+  // Ready once identity is known and this uid's cloud check has
+  // settled (or the player already entered past the wait cap,
+  // after which a late cloud save is deferred, never applied
+  // under the lesson). Guest needs no cloud check.
+  const tutorialReady = tutorialIdentity !== null && (!worldUser || entered
+    || (entryCloudGate?.uid === worldUser.uid
+      && entryCloudGate.status !== 'pending'));
+  const tutorialIdentityRef = useRef<string | null>(null);
   // V3.383: mirrors `entered` for async bootstrap closures, and
   // remembers a uid whose newer cloud save arrived after entry —
   // while set, no upload may overwrite that cloud copy either.
@@ -1443,10 +1451,30 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     embassyOverlayOpen, provincesOpen, designsStoreOpen,
     palacePanelOpen, openOfficeTab, notificationsOpen, worldMapOpen, hudDetail,
     openedFlags]);
+  // V3.2538: open from THIS identity's bucket; on identity
+  // change drop the previous identity's lesson state first so
+  // A's card never rides onto B/guest face.
+  useEffect(() => {
+    if (!entered || !tutorialReady || !tutorialIdentity) return;
+    if (tutorialIdentityRef.current !== tutorialIdentity) {
+      const switched = tutorialIdentityRef.current !== null;
+      tutorialIdentityRef.current = tutorialIdentity;
+      if (switched) {
+        setJitStepId(null);
+        setReplayStepId(null);
+        setTutorialGuideOpen(false);
+        setOpenedFlags([]);
+      }
+      const progress = loadTutorialProgress(tutorialIdentity);
+      setTutorialOpen(!progress
+        || progress.index < TUTORIAL_MAIN_STEPS.length);
+    }
+  }, [entered, tutorialReady, tutorialIdentity]);
   useEffect(() => {
     if (!entered || tutorialOpen || jitStepId || replayStepId) return;
     // V3.1437: «تخطي الكل» means no automatic step pops here.
-    if (tutorialAutoStepsOff(loadTutorialProgress())) return;
+    if (!tutorialReady || !tutorialIdentity) return;
+    if (tutorialAutoStepsOff(loadTutorialProgress(tutorialIdentity))) return;
     const trigger = bourseModalOpen ? 'bourse'
       : marketOverlayOpen ? 'market'
       : visitingKingdom ? 'visit'
@@ -1464,7 +1492,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const step = tutorialNextStep({
       obstacleId: deriveFirstStep(state, playerLevel).id,
       trigger,
-      seen: loadTutorialProgress()?.seen ?? [],
+      seen: loadTutorialProgress(tutorialIdentity)?.seen ?? [],
       claimed: state.tutorialClaimed ?? [],
     });
     if (step) setJitStepId(step.id);
@@ -1473,7 +1501,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     marketOverlayOpen, visitingKingdom, bankOverlayOpen, stockOpen,
     searchPanelOpen, embassyOverlayOpen, provincesOpen,
     designsStoreOpen, palacePanelOpen, notificationsOpen,
-    worldMapOpen]);
+    worldMapOpen, tutorialReady, tutorialIdentity]);
   const myPlayerId = worldUser?.uid ?? localPlayerId();
   // V3.24/V3.1053: visitors must see my CURRENT buildings. ONE
   // unified publish path (registry + verified shape) owns the
@@ -2045,12 +2073,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
   // Element 1.1: Subscribe to Firebase Auth ONLY when firebaseConfig is non-null
   useEffect(() => {
-    if (!onlineConfigEnabled) return;
+    if (!onlineConfigEnabled) { setAuthResolved(true); return; }
     let active = true;
     let unsub: (() => void) | null = null;
     void subscribeAuthState((u) => {
       if (!active) return;
+      // V3.2538: legacy tutorial migration while the cloud-slot
+      // marker still names the previous owner, before any
+      // bootstrap marker write for the arriving identity.
+      migrateLegacyTutorialProgress(u?.uid ?? null, readCloudSlotOwnerUid());
       setWorldUser(u);
+      setAuthResolved(true);
       // V3.2459: any uid change invalidates in-flight market/
       // embassy refreshes of the previous account (see the token
       // declaration); drop their shared busy flag too, since a
@@ -2091,6 +2124,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }).then((fn) => {
       if (active) unsub = fn;
       else fn();
+    }).catch(() => {
+      // V3.2538: auth service failure resolves as guest face —
+      // the tutorial must not stay dead forever.
+      if (active) setAuthResolved(true);
     });
     return () => {
       active = false;
@@ -5129,7 +5166,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // V3.269: never start a new kingdom over an old save that failed
     // to clear — it would resurrect on reload. Keep the current
     // kingdom untouched and let Settings show the reason.
-    if (!clearSavedGame()) return false;
+    if (!clearSavedGame(tutorialIdentity)) return false;
     setActiveBuildTheme(null);
     setInspectedShortTheme(null);
     setPulsingTheme(null);
@@ -6680,7 +6717,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           localSaveFailed={localSaveFailed}
           cloudSyncStatus={cloudSyncStatus}
           onRestartTutorial={() => {
-            saveTutorialProgress(restartTutorialProgress(loadTutorialProgress()));
+            if (tutorialIdentity) saveTutorialProgress(tutorialIdentity, restartTutorialProgress(loadTutorialProgress(tutorialIdentity)));
             setSettingsModalOpen(false); setReferralMessageAr(null); referralEpochRef.current++;
             // V3.1448: an open guide replay rides over the main
             // card (V3.1440) — clear it (and any just-in-time
@@ -6870,8 +6907,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setReplayStepId(stepId);
         }}
       />
+      {tutorialReady && tutorialIdentity && (
       <TutorialOverlay
-        key={tutorialNonce}
+        key={`${tutorialIdentity}:${tutorialNonce}`}
+        identity={tutorialIdentity}
         // V3.2315/V3.2319: verdict modals and the advisor
         // panel (86dvh aria-modal) own the screen — the
         // z-[95] card covered «متابعة الحكم» live and 32.4%
@@ -7055,6 +7094,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setTutorialOpen(false); setJitStepId(null);
         }}
       />
+      )}
       <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => { enteredRef.current = true; setEntered(true); }} playerLevel={playerLevel} />
     </div>
   );

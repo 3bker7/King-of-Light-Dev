@@ -25,7 +25,7 @@ const start = app.indexOf('const handleNewGame');
 const body = app.slice(start, app.indexOf('const handlePinGolden', start));
 ok('new game handler found', start >= 0 && body.length > 0);
 ok('new game clears saved progress first',
-  body.includes('clearSavedGame()'));
+  body.includes('clearSavedGame(tutorialIdentity)'));
 ok('new game reopens tutorial live',
   body.includes('setTutorialOpen(true)'));
 ok('new game remounts overlay at step zero',

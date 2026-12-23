@@ -33,22 +33,22 @@ ok('guard in curated list',
 // Old reign finished the program and saw the bourse place.
 store.set(SAVE_KEY, '{"old":true}');
 store.set(GOLDEN_SAVE_KEY, '{"golden":true}');
-tutorial.saveTutorialProgress({
+tutorial.saveTutorialProgress('guest', {
   index: tutorial.TUTORIAL_MAIN_STEPS.length,
   skipped: false, seen: ['bourse-trade'],
 });
-ok('old progress finished', tutorial.loadTutorialProgress()?.index ===
+ok('old progress finished', tutorial.loadTutorialProgress('guest')?.index ===
   tutorial.TUTORIAL_MAIN_STEPS.length);
 ok('seen place silent in old reign',
   tutorial.justInTimeStep('bourse',
-    tutorial.loadTutorialProgress()?.seen ?? []) === null);
+    tutorial.loadTutorialProgress('guest')?.seen ?? []) === null);
 
-ok('new kingdom clears save', clearSavedGame() === true);
+ok('new kingdom clears save', clearSavedGame('guest') === true);
 ok('old save gone', store.get(SAVE_KEY) === undefined);
 ok('golden slot untouched', store.get(GOLDEN_SAVE_KEY) === '{"golden":true}');
 ok('tutorial progress cleared for new reign',
-  tutorial.loadTutorialProgress() === null,
-  JSON.stringify(tutorial.loadTutorialProgress()));
+  tutorial.loadTutorialProgress('guest') === null,
+  JSON.stringify(tutorial.loadTutorialProgress('guest')));
 ok('place teaches again in new reign',
   tutorial.justInTimeStep('bourse', [])?.id === 'bourse-trade');
 
