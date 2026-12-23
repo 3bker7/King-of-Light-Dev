@@ -488,8 +488,17 @@ export function TopBar({
   // a 25px dead strip x90..115 between fold and stock
   // (Instinct live V3.2396). Portrait spacer hidden,
   // stock flex-1 absorbs the slack — dead 0 any width.
+  // V3.2404: 360 portrait header overflowed 3px live
+  // (Instinct V3.2401/2402: scrollWidth 363, settings
+  // x=-2.6 touch 41 wide). Pinned minimum is 356 of 360
+  // (padding 4 + 5 chips/stock/fold/settings 8x44), chip
+  // content past the 44 floor measured ~8.6. Below 375
+  // portrait chips compact px-1->0.5 and gap 2->0: each
+  // over-floor chip recovers 6, floor chips stay 44 via
+  // min-w-11, recovery >=6 > 4.6 needed; settings left=2,
+  // touch 44, steal 0, 390/landscape untouched.
   const chipCls =
-    'game-chip relative flex items-center justify-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] max-lg:landscape:min-h-[36px] max-lg:landscape:min-w-11 after:absolute after:inset-x-0 max-sm:portrait:after:-top-[9px] max-sm:portrait:after:-bottom-[9px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px] max-lg:landscape:after:-inset-x-[5px]';
+    'game-chip relative flex items-center justify-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 [@media(max-width:374px)_and_(orientation:portrait)]:!px-0.5 [@media(max-width:374px)_and_(orientation:portrait)]:!gap-0 max-sm:portrait:min-h-[28px] max-lg:landscape:min-h-[36px] max-lg:landscape:min-w-11 after:absolute after:inset-x-0 max-sm:portrait:after:-top-[9px] max-sm:portrait:after:-bottom-[9px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px] max-lg:landscape:after:-inset-x-[5px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five

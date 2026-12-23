@@ -1544,6 +1544,7 @@ export const CURATED = [
   'tests/v32401-dock-investment-label-clip-test.ts',
   'tests/v32402-tutorial-referral-gate-honesty-test.ts',
   'tests/v32403-boot-refresh-landscape-fit-test.ts',
+  'tests/v32404-header-360-overflow-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
