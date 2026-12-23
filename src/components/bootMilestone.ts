@@ -192,6 +192,19 @@ export function awaitBootInit<T>(
   });
 }
 
+export function readBootCounter(
+  key: string,
+  session: Pick<Storage, 'getItem'>,
+  local: Pick<Storage, 'getItem'>,
+): number {
+  try {
+    const value = session.getItem(key);
+    if (value !== null) return parseInt(value, 10) || 0;
+  } catch { /* session blocked: local counter below */ }
+  try { return parseInt(local.getItem(key) ?? '0', 10) || 0; }
+  catch { return 0; }
+}
+
 export const BOOT_RETRY_BUDGET = 2;
 export const BOOT_RETRY_RESET_MS = 5 * 60_000;
 export function bootRetryDecision(

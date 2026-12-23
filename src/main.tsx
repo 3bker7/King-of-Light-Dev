@@ -6,6 +6,7 @@ import {
   bootImportHardCapMs,
   bootRetryDecision,
   pickSmartLoadingTip,
+  readBootCounter,
   readKingdomSnapshot,
   yieldToScreen,
 } from './components/bootMilestone';
@@ -89,11 +90,11 @@ const BOOT_RETRY_BUDGET = 2;
 function autoRetryOnce(): boolean {
   try {
     const retries =
-      parseInt((sessionStorage.getItem('noor:boot-retry') ?? localStorage.getItem('noor:boot-retry')) ?? '0', 10) || 0;
+      readBootCounter('noor:boot-retry', sessionStorage, localStorage);
     // V3.695: budget resets after 5 minutes — a tab session that
     // spent both retries earlier must not strand a later stall.
     const lastAt =
-      parseInt((sessionStorage.getItem('noor:boot-retry-at') ?? localStorage.getItem('noor:boot-retry-at')) ?? '0', 10) || 0;
+      readBootCounter('noor:boot-retry-at', sessionStorage, localStorage);
     const decision = bootRetryDecision(retries, lastAt, Date.now());
     if (!decision.allowed) return false;
     try{sessionStorage.setItem('noor:boot-retry', String(decision.nextCount));}catch{localStorage.setItem('noor:boot-retry', String(decision.nextCount));}
@@ -142,7 +143,7 @@ async function bootInner() {
   root.render(<App bootInit={bootInit} />);
   // Entry truly reached: clear the retry budget so a future hang
   // gets its own automatic retries (clearing at mount would loop).
-  try { sessionStorage.removeItem('noor:boot-retry'); sessionStorage.removeItem('noor:boot-retry-at'); sessionStorage.removeItem('noor:boot-slow-retry'); localStorage.removeItem('noor:boot-retry'); localStorage.removeItem('noor:boot-retry-at'); localStorage.removeItem('noor:boot-slow-retry'); } catch { /* best effort */ }
+  for (const key of ['noor:boot-retry','noor:boot-retry-at','noor:boot-slow-retry']) { try { sessionStorage.removeItem(key); } catch {} try { localStorage.removeItem(key); } catch {} }
 }
 
 // V3.2307 (Instinct live 16:04 EET): the failed screen stranded
@@ -156,7 +157,7 @@ const BOOT_SLOW_RETRY_MS = 20000;
 function scheduleSlowRetry(): void {
   try {
     const slowRetries =
-      parseInt((sessionStorage.getItem('noor:boot-slow-retry') ?? localStorage.getItem('noor:boot-slow-retry')) ?? '0', 10) || 0;
+      readBootCounter('noor:boot-slow-retry', sessionStorage, localStorage);
     if (slowRetries >= BOOT_SLOW_RETRY_CAP) return;
     setTimeout(() => {
       try {

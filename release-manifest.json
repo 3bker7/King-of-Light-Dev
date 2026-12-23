@@ -1,10 +1,10 @@
 {
- "version": "V3.2529",
- "digest": "c0b95adc15e49f798a41f8801e56378fd34e1a6a865495b5cb76f3d15bcbe07d",
+ "version": "V3.2533",
+ "digest": "fc6a8b97033614b1637d164e1d8997cb222bcee0731a1e4464fa28251cd18b33",
  "files": [
   {
    "path": "index.html",
-   "sha256": "f481454c39a1075e66f59f0a7c272c60ac4ca2c27b2d6748e4ded329e5379786"
+   "sha256": "212b4a7d1c661177a86c4276f3f086dd1319ba5280eedbd84a3bdc7c81f847c7"
   },
   {
    "path": "src/App.tsx",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "99789b1e8cb98a200b661c60e1ba21106d08cdbfcf7c0a5b01b429f0f997ce5f"
+   "sha256": "03941f8c2e5458ce94af1615399c06a919fbc8d3b1f21b755c25cab5fb603c42"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "0d879143861d6da82e79abbb5395a9070725ce766a2610a1f13e122fa392bda9"
+   "sha256": "59ec35ac84fedaff34ead7c5bdf23a74bf178dcd8d419c3898d1f998dbc3d030"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -660,7 +660,7 @@
   },
   {
    "path": "src/components/bootMilestone.ts",
-   "sha256": "036b1fb2ee15946c5c1780d2b5620a54cf85f13dc47e2bb057250d42f2e56d8b"
+   "sha256": "d014656f0ea3536b705b20f2ce26f5cb208349d14bee485507da46273f473700"
   },
   {
    "path": "src/components/entryCloudGate.ts",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "57d4d9da79ee7ef3680f3abd6ff578c43503eee6cf46034f6bfaccfc1570a637"
+   "sha256": "b291773c7214f394e56ee2753f0f5c7387eb42b8a71cc1168acae821dcdd72c3"
   },
   {
    "path": "src/game/aging.ts",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/businessSignals.ts",
-   "sha256": "ecfdb354dbec365a5216315559d6548cb654e86cb38a055923cc146561d6e5a0"
+   "sha256": "96bf08e9d1b991953adb2beae5c016250ae646f09e629da548bccb0866b3fe68"
   },
   {
    "path": "src/game/capacityLedger.ts",
@@ -1276,7 +1276,7 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "8117fcea18b14c78a71923b3718b981c3a48a1a8822a6f9019771d00a2c1dd92"
+   "sha256": "d45070e5b2863d2aa030fed91944240883d734a94924eb63ba5bff232eed7789"
   },
   {
    "path": "src/game/production.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "88937ea20858ae36fd7e60a3e4a89bcb317fae79166fe85e859d4c1effa09e98"
+   "sha256": "550b11af2c9a3e55c3d388c4d03a95ab42baff077df9dbb160290d36e66f08ce"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "30116b2d8d94aa4a741993bcbff8b1daf59f12a93193cbbe2d3b4e0edb0548ff"
+   "sha256": "0f75271ae087d9fec261610c15259be3e8fd2a6bf78a8a0a90913a0622b19ee8"
   },
   {
    "path": "src/game/visas.ts",
@@ -1508,7 +1508,7 @@
   },
   {
    "path": "src/main.tsx",
-   "sha256": "190be7f4bbd9f05bc110fa4e6cbdbbf5036ea8d0ce1b6cf658d61c58357e2e06"
+   "sha256": "456f07f9ccaeaf5f2e8ee8c4ae622612f519bee8d450943fdf4f9ad6eb9be38f"
   },
   {
    "path": "src/net/actionNotifications.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/actionPose.ts",
-   "sha256": "16f3a0db0081e2c655a5db58d9a98e75fe4440903e25b5d4dfa514eec7edef88"
+   "sha256": "a843b201abb584aed0bf254b89d1adbc567f47466e2bcfd50608941e218ce681"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",
