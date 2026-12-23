@@ -5407,6 +5407,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             }}
             searchOpen={searchPanelOpen}
             onSearchCitizen={(id) => {
+              // V3.2467: phone one-big-panel parity with world
+              // tap — close scene panels before selecting
+              // (closeScenePanels clears selection).
+              closeScenePanelsOnPhone();
               // V3.664 Instinct V3.650: search carries the registry
               // citizenId; selection resolves live AGENT ids. Passing
               // the registry id raw opened a different citizen's card.
@@ -5415,6 +5419,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               handleSelectCitizenByRegistryId(id);
             }}
             onSearchLand={(cubeId) => {
+              // V3.2467: as the citizen door above.
+              closeScenePanelsOnPhone();
               setSearchPanelOpen(false);
               // V3.440 Instinct: saved bridge not visible after
               // zoom/drag — search press flies to the place and
