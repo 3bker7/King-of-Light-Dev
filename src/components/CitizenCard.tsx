@@ -382,13 +382,7 @@ export function CitizenCard({
         staffedSlots
       );
     } else if (citizen.role === 'police') {
-      const minute = minuteOfDayOf(state.clock);
-      const sleeping =
-        minute >= SCHEDULE_CONSTANTS.SLEEP_START_MINUTE ||
-        minute < SCHEDULE_CONSTANTS.SLEEP_END_MINUTE;
-      scheduleLineAr = sleeping
-        ? `نائم في القصر — الحراسة ${formatClock(SCHEDULE_CONSTANTS.SLEEP_END_MINUTE)}–${formatClock(SCHEDULE_CONSTANTS.SLEEP_START_MINUTE)}`
-        : `حراسة يومية ${formatClock(SCHEDULE_CONSTANTS.SLEEP_END_MINUTE)}–${formatClock(SCHEDULE_CONSTANTS.SLEEP_START_MINUTE)}`;
+      scheduleLineAr = `حراسة يومية ${formatClock(SCHEDULE_CONSTANTS.SLEEP_END_MINUTE)}–${formatClock(SCHEDULE_CONSTANTS.SLEEP_START_MINUTE)}`;
     } else {
       const synthAge =
         citizen.role === 'child' ? 9 : citizen.role === 'elder' ? 62 : 28;

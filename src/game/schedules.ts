@@ -356,30 +356,21 @@ export function formatCitizenScheduleLineAr(
   const shift = getCitizenShift(citizen, state, precomputedStaffedSlots, precomputedWorkingIds);
   const phase = getSchedulePhase(citizen, state, precomputedStaffedSlots, precomputedWorkingIds);
 
+  // V3.2528 (Instinct): this line is the day PLAN only. Present
+  // tense («نائم/الآن في عمله») belongs to the live destination
+  // line from the agent body; the clock alone claimed sleeping
+  // while the citizen was visibly working.
   if (shift && shift.template === 'SCHOOL') {
     const range = `${formatClock(shift.startMinute)}–${formatClock(shift.endMinute)}`;
-    switch (phase) {
-      case 'sleep':
-        return 'طفل — نائم في بيته';
-      case 'school':
-        return `طفل — في المدرسة ${range}`;
-      case 'commute':
-        return `طفل — في طريقه إلى المدرسة ${range}`;
-      case 'home_morning':
-        return `طفل — في بيته قبل المدرسة (${formatClock(shift.startMinute)})`;
-      case 'evening':
-        return `طفل — في استراحة بعد المدرسة (${range})`;
-      default:
-        return `طفل — في المدرسة ${range}`;
-    }
+    return `طفل — مدرسته ${range}`;
   }
 
   if (age < SCHEDULE_CONSTANTS.MIN_WORK_AGE) {
-    return phase === 'sleep' ? 'طفل — نائم في بيته' : 'طفل — في بيته مع أسرته';
+    return 'طفل — يومه مع أسرته';
   }
 
   if (!shift || !citizen.jobThemeId) {
-    return phase === 'sleep' ? 'بلا عمل حالياً — نائم في بيته' : 'بلا عمل حالياً';
+    return 'بلا عمل حالياً';
   }
 
   // Workplace naming law (owner ruling 2026-12-06): the schedule line
@@ -395,18 +386,6 @@ export function formatCitizenScheduleLineAr(
     : STRINGS.themes[citizen.jobThemeId].name;
   const range = `${formatClock(shift.startMinute)}–${formatClock(shift.endMinute)}`;
 
-  switch (phase) {
-    case 'working':
-      return `يعمل في ${placeName} ${range} — الآن في عمله`;
-    case 'commute':
-      return `في طريقه إلى ${placeName} — يبدأ عمله ${formatClock(shift.startMinute)}`;
-    case 'home_morning':
-      return `في بيته — يبدأ عمله في ${placeName} ${formatClock(shift.startMinute)}`;
-    case 'evening':
-      return `في استراحة — عمله في ${placeName} ${range}`;
-    case 'sleep':
-      return 'نائم في بيته';
-    default:
-      return `يعمل في ${placeName} ${range}`;
-  }
+  void phase;
+  return `عمله في ${placeName} ${range}`;
 }

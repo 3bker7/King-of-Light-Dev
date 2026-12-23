@@ -1065,6 +1065,21 @@ export function pickAdvisorSurplusResource(
  * sellable (wheat cannot sit on a shop shelf). Rank real
  * opportunity first: raw -> manufacture -> trade. Null
  * only when sellable food exists or its producer stands. */
+export function advisorStaffedThemes(state: GameState): string[] {
+  const themes: string[] = [];
+  for (const cube of state.cubes ?? []) {
+    if (cube.owner !== 'player' || cube.degraded) continue;
+    for (const themeId of [cube.themeId, cube.secondThemeId]) {
+      if (!themeId) continue;
+      const staffed = (state.citizens ?? []).some(
+        (c) => c.jobCubeId === cube.id && c.jobThemeId === themeId
+      );
+      if (staffed) themes.push(themeId);
+    }
+  }
+  return themes;
+}
+
 export function advisorProductionOpportunity(
   warehouse: Partial<Record<string, number>> | undefined,
   builtThemes: readonly string[],
@@ -1076,8 +1091,8 @@ export function advisorProductionOpportunity(
   const producer = ['farm','wheat_farm','orchard','palm_grove',
     'tea_farm','pasture','sheep_pasture','bakery']
     .some((t) => builtThemes.includes(t));
-  if (sellable || producer && qty('wheat') <= 0 && qty('flour') <= 0)
-    return null;
+  // V3.2528: stuck flour/wheat outranks one sellable unit; the
+  // sellable stock only cancels the grow-first fallback below.
   if (qty('flour') > 0 && !builtThemes.includes('bakery'))
     return { themeId: 'bakery', titleAr: 'ابدأ من هنا: ابنِ مخبزًا',
       reasonAr: 'عندك دقيق، المخبز يحوله خبزًا يتباع.',
@@ -1090,6 +1105,7 @@ export function advisorProductionOpportunity(
     return { themeId: 'bakery', titleAr: 'ابدأ من هنا: ابنِ مخبزًا',
       reasonAr: 'القمح يتصنع خبزًا قبل ما نتاجر بيه.',
       buttonAr: 'جهّز مخبزًا' };
+  if (sellable) return null;
   if (!producer)
     return { themeId: 'wheat_farm',
       titleAr: 'ابدأ من هنا: ازرع قمحًا',
@@ -1582,8 +1598,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       });
     }
     const opp = advisorProductionOpportunity(state.warehouse,
-      (state.cubes ?? []).flatMap((c) =>
-        [c.themeId, c.secondThemeId].filter(Boolean) as string[]));
+      advisorStaffedThemes(state));
     if (opp) return step({ id: 'jobs', titleAr: opp.titleAr,
       reasonAr: opp.reasonAr, buttonAr: opp.buttonAr,
       action: { type: 'arm_theme', themeId: opp.themeId as never } });
@@ -1608,8 +1623,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       });
     }
     const opp = advisorProductionOpportunity(state.warehouse,
-      (state.cubes ?? []).flatMap((c) =>
-        [c.themeId, c.secondThemeId].filter(Boolean) as string[]));
+      advisorStaffedThemes(state));
     if (opp) return step({ id: 'jobs', titleAr: opp.titleAr,
       reasonAr: opp.reasonAr, buttonAr: opp.buttonAr,
       action: { type: 'arm_theme', themeId: opp.themeId as never } });

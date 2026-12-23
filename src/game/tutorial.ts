@@ -58,7 +58,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'welcome-treasury', chapter: 1, titleAr: 'أهلًا بك يا ملك',
     textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 0 },
   { id: 'build-menu', chapter: 1, titleAr: 'ابنِ من هنا',
-    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'الغذاء والزراعة', rewardGold: 2, practiceFlag: 'build-placed', doorLabelAr: 'افتح الغذاء والزراعة', useLabelAr: 'اختر بطاقة بئر ماء', useTargetAr: 'بطاقة بناء بئر ماء', practiceHintAr: 'حطه على علامة زرقاء.' },
+    textAr: 'البئر أول مبنى، الماء يوصل للناس.', targetAr: 'الغذاء والزراعة', rewardGold: 2, practiceFlag: 'build-placed', doorLabelAr: 'افتح الغذاء والزراعة', useLabelAr: 'اختر بطاقة بئر ماء', useTargetAr: 'بطاقة بناء بئر ماء', practiceHintAr: 'حطه على علامة مضيئة.' },
   { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
     textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'well', practiceHintAr: 'البئر مش شغال: ابنِه أو ادفع صيانته.' },
   { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',

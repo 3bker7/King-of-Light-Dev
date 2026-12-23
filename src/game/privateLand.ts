@@ -1053,6 +1053,7 @@ export function runMonthlyLandRequests(input: {
   privateAds?: readonly PrivateAd[];
   /** V3.118 path shares order equal-need founding signals. */
   kingdomPath?: KingdomPathState;
+  kingdomLevel?: number;
 }): {
   landRequests: LandRequest[];
   generated: LandRequest[];
@@ -1231,6 +1232,7 @@ export function runMonthlyLandRequests(input: {
           // cheaper fiber's farm by live bourse price.
           prices: input.prices,
           pathShares: input.kingdomPath ? economicPathShares(input.kingdomPath) : undefined,
+          kingdomLevel: input.kingdomLevel ?? 2,
         })
       : [];
   if (signals.length === 0) {

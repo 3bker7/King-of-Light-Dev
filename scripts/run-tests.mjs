@@ -1671,6 +1671,7 @@ export const CURATED = [
   'tests/v32525-working-escape-youth-reserve-test.ts',
   'tests/v32526-craftsman-work-clip-test.ts',
   'tests/v32527-owner-tutorial-advisor-workplace-test.ts',
+  'tests/v32528-instinct-conflicts-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

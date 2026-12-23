@@ -164,11 +164,15 @@ const RESOURCE_AR: Record<string, string> = {
  * Those themes need survival economics first, not pool entry alone.
  * Orchard enters via its chain recipe (V3.141 fruit chain).
  */
-export function getRequestableBusinessThemes(): ThemeId[] {
+export function getRequestableBusinessThemes(kingdomLevel = 2): ThemeId[] {
   const pool = new Set<ThemeId>(Object.keys(CHAIN_RECIPES) as ThemeId[]);
   pool.add('shop');
   pool.add('hotel');
-  return [...pool].filter((t) => t in THEMES);
+  // V3.2528 (Instinct): a locked theme (mine, level 2) is not
+  // privately founded before its level either.
+  return [...pool].filter(
+    (t) => t in THEMES && (THEMES[t]?.unlockLevel ?? 1) <= kingdomLevel
+  );
 }
 
 function themeAr(themeId: ThemeId): string {
@@ -556,6 +560,7 @@ export function computeBusinessSignals(input: {
    *  bakery first. Broker/food/stall ranks are never overridden:
    *  need still names the project, path only orders equal needs. */
   pathShares?: Record<EconomicPathKind, number>;
+  kingdomLevel?: number;
 }): BusinessSignal[] {
   const byTheme = new Map<ThemeId, BusinessSignal>();
   const put = (s: BusinessSignal): void => {
@@ -674,7 +679,7 @@ export function computeBusinessSignals(input: {
     const longest = waiting[0];
     const allFemaleWaiters =
       waiting.every((e) => e.citizen!.gender === 'f');
-    const pool = getRequestableBusinessThemes();
+    const pool = getRequestableBusinessThemes(input.kingdomLevel ?? 2);
     let bestTheme: ThemeId = pool[0] ?? 'shop';
     let bestScore = -1;
     for (const theme of pool) {
