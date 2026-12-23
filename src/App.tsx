@@ -4390,8 +4390,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const worldToken = worldFetchTokenRef.current; // V3.2460: uid change bumps this — a late result must not repaint the guest face
     void uploadCloudSave(worldUser.uid, latestStateRef.current).then((res) => {
       if (worldToken === worldFetchTokenRef.current) setCloudSyncStatus(res.ok ? 'synced' : 'failed');
-      if (res.ok && epoch === authEpochRef.current) setAuthError(null); // V3.2450: success retires the stale failure strip
-      if (!res.ok && epoch === authEpochRef.current) {
+      // V3.2462: both writes also need the uid generation — external
+      // sign-out / A->B bumps worldFetchTokenRef, never the auth epoch.
+      if (res.ok && epoch === authEpochRef.current && worldToken === worldFetchTokenRef.current) setAuthError(null); // V3.2450: success retires the stale failure strip
+      if (!res.ok && epoch === authEpochRef.current && worldToken === worldFetchTokenRef.current) {
         setAuthError(
           res.failure === 'too-large'
             ? 'الحفظ أكبر من حد السحابة — لعبك محفوظ على جهازك'

@@ -1602,6 +1602,7 @@ export const CURATED = [
   'tests/v32459-world-fetch-logout-race-test.ts',
   'tests/v32460-manual-sync-signout-race-test.ts',
   'tests/v32461-nearest-kingdoms-signout-race-test.ts',
+  'tests/v32462-manual-sync-autherror-uid-race-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

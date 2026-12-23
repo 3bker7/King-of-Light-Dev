@@ -63,9 +63,9 @@ ok('no unguarded late status write remains in handler',
     "\n      setCloudSyncStatus(res.ok ? 'synced' : 'failed');"));
 ok('authError neighbour keeps epoch guard',
   hBlock.includes(
-    'if (res.ok && epoch === authEpochRef.current) setAuthError(null);') &&
+    'if (res.ok && epoch === authEpochRef.current && worldToken === worldFetchTokenRef.current) setAuthError(null);') &&
   hBlock.includes(
-    'if (!res.ok && epoch === authEpochRef.current) {'));
+    'if (!res.ok && epoch === authEpochRef.current && worldToken === worldFetchTokenRef.current) {'));
 ok('pending face still set before upload',
   hBlock.indexOf("setCloudSyncStatus('pending');") >= 0 &&
   hBlock.indexOf("setCloudSyncStatus('pending');") <
