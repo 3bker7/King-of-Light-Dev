@@ -2580,6 +2580,20 @@ export class PeopleAgentsManager {
         a.group.position.set(a.x, groundY, a.z);
         this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
       }
+    } else {
+      // V3.2479: talking is an action — gesture, nod,
+      // shift weight. The talk pose used to sit in an
+      // update else-branch this function always
+      // pre-empted (returns true for any partner), so
+      // speakers froze mid-stride for the whole talk.
+      a.workPhase += dt * 3.6;
+      const talkPose = actionPose('talk', a.workPhase + a.id);
+      a.limbs.armL.rotation.x = talkPose.armL;
+      a.limbs.armR.rotation.x = talkPose.armR;
+      a.limbs.legL.rotation.x = talkPose.legL;
+      a.limbs.legR.rotation.x = talkPose.legR;
+      a.bodyPivot.rotation.x = talkPose.bodyX + a.stoop;
+      a.bodyPivot.rotation.z = talkPose.bodyZ;
     }
     a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dx, dz), dt);
     return true;
@@ -7839,20 +7853,6 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.bodyPivot.rotation.x = venuePose.bodyX + a.stoop;
             a.bodyPivot.rotation.z = venuePose.bodyZ;
             a.bodyPivot.position.y = venuePose.bob;
-          } else if (
-            a.conversationPartnerId !== null &&
-            a.group.visible && !a.insideBuilding
-          ) {
-            // V3.1289: talking is an action — gesture, nod, shift
-            // weight; partners no longer stand as statues.
-            a.workPhase += dt * 3.6;
-            const talkPose = actionPose('talk', a.workPhase + a.id);
-            a.limbs.armL.rotation.x = talkPose.armL;
-            a.limbs.armR.rotation.x = talkPose.armR;
-            a.limbs.legL.rotation.x = talkPose.legL;
-            a.limbs.legR.rotation.x = talkPose.legR;
-            a.bodyPivot.rotation.x = talkPose.bodyX + a.stoop;
-            a.bodyPivot.rotation.z = talkPose.bodyZ;
           } else if (
             a.state === 'PLAYING' && a.group.visible && !a.insideBuilding
           ) {

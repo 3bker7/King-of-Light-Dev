@@ -1620,6 +1620,7 @@ export const CURATED = [
   'tests/v32477-blue-mark-truth-test.ts',
   'tests/v32478-walk-cycle-visible-test.ts',
   'tests/v32478-repick-replay-blue-test.ts',
+  'tests/v32479-talk-pose-live-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
