@@ -1282,7 +1282,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       !marketOverlayOpen && !embassyOverlayOpen &&
       !sharedWorldOpen && !worldMapOpen &&
       !designsStoreOpen && openOfficeTab === null &&
-      !palacePanelOpen && hudDetail === null;
+      !palacePanelOpen && hudDetail === null &&
+      // V3.2513 team audit: seven covering layers
+      // reachable while armed sat below armed-tool
+      // in Escape order, so cancel reopened the
+      // sheet under them (pulse unseen, stale after).
+      !awayReport && !showLevel2Modal &&
+      !showLevel3Modal && topBarLayer === null &&
+      !bulkBuyMode && !visitingKingdom &&
+      !adviceNoticeAr;
     if (back && sceneFree) {
       if (isNarrow) {
         setSelectedCubeId(null);
@@ -5561,8 +5569,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             onSelectBridge={(kind) => {
               setActiveBridgeKind(kind);
               if (kind !== null) {
+                // V3.2513: search-armed bridge has no
+                // open sheet (search nulled it); bridge
+                // cards live in every sheet, food is
+                // the canonical build door to return to.
                 armedCategoryRef.current =
-                  openBuildCategory;
+                  openBuildCategory ?? 'food';
                 setActiveBuildTheme(null);
                 setOpenBuildCategory(null);
                 setSelectedCubeId(null);
