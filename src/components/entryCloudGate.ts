@@ -116,6 +116,20 @@ export function entryCloudWaitTimerKey(
   return `${uid}:${epoch}:${rawGate}`;
 }
 
+/** V3.2555: tutorial gate cap timer identity is
+ *  uid+epoch+entered+ready only. A same-uid auth
+ *  callback builds a fresh user object; depending on
+ *  it rearmed the 8s cap. Same identity, same key. */
+export function tutorialGateTimerKey(
+  uid: string | null,
+  epoch: number,
+  entered: boolean,
+  ready: boolean,
+): string | null {
+  if (!uid || !entered || ready) return null;
+  return `${uid}:${epoch}`;
+}
+
 export function entryCloudGateNoteAr(state: EntryCloudGateState): string {
   switch (state) {
     case 'pending':

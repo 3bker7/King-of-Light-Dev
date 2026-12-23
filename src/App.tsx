@@ -38,6 +38,7 @@ import {
   applyEntryTimeoutProof,
   mintTutorialEntryProof,
   tutorialCloudGateReady,
+  tutorialGateTimerKey,
   type TutorialEntryProof,
   type EntryCloudGate,
 } from './components/entryCloudGate';
@@ -1403,8 +1404,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     tutorialCloudGateReady(worldUser?.uid ?? null,
       entryCloudGate, enteredProof,
       tutorialGateTimedOutProof, identityEpoch);
+  const tutorialGateTimerKeyValue = tutorialGateTimerKey(
+    worldUser?.uid ?? null, identityEpoch, entered, tutorialReady);
   useEffect(() => {
-    if (!entered || !worldUser || tutorialReady) return;
+    if (!tutorialGateTimerKeyValue || !worldUser) return;
     const uid = worldUser.uid;
     const epoch = identityEpoch;
     const t = window.setTimeout(() =>
@@ -1413,7 +1416,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           identityEpochRef.current)),
       ENTRY_CLOUD_WAIT_CAP_MS);
     return () => window.clearTimeout(t);
-  }, [entered, worldUser, tutorialReady, identityEpoch]);
+    // Key identity only: a fresh user object for the
+    // same uid must not rearm the cap (V3.2555).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tutorialGateTimerKeyValue]);
   useEffect(() => { if (tutorialIdentity) setDismissedPillKeys(loadAdvisorPillDismissals(tutorialIdentity)); }, [tutorialIdentity]);
   const tutorialIdentityRef = useRef<string | null>(null);
   // V3.383: mirrors `entered` for async bootstrap closures, and
