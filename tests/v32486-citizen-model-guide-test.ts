@@ -76,8 +76,8 @@ ok('working miner punches (dig)',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'miner' }) === 'punch');
 ok('working farmer punches (hoe)',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'farmer' }) === 'punch');
-ok('working fisher idles (no fake punch)',
-  clipForCitizen({ speed: 0, state: 'WORKING', role: 'fisher' }) === 'idle');
+ok('working fisher fishes (no fake punch)',
+  clipForCitizen({ speed: 0, state: 'WORKING', role: 'fisher' }) === 'fish');
 ok('walk timescale follows speed, clamped',
   walkTimeScale(2) > walkTimeScale(1) &&
   walkTimeScale(99) <= 1.9 && walkTimeScale(0.2) >= 0.5);

@@ -10,7 +10,7 @@
 // Clones share geometry (SkeletonUtils) and cached
 // tint materials; only skeletons/mixers are per body.
 import * as THREE from 'three';
-import { actionForRole } from './actionPose';
+import { actionForRole, actionPose } from './actionPose';
 
 export const CITIZEN_MODEL_URL =
   '/models/citizen-quaternius-pruned.glb';
@@ -30,7 +30,7 @@ export const CITIZEN_MODEL_WIDTH_SCALE = 1.18;
 export const AGAL_MULTIPLIER = 0.06;
 export const AGAL_MID_MULTIPLIER = 0.22;
 
-export type CitizenClip = 'idle' | 'walk' | 'punch';
+export type CitizenClip = 'idle' | 'walk' | 'punch' | 'fish';
 
 /** Roles whose real work is a strike (dig/hoe/saw/
  *  hammer/knead): punch is their work clip. Fisher,
@@ -57,6 +57,11 @@ export function clipForCitizen(input: {
   themeId?: string;
 }): CitizenClip {
   if (input.speed > 0.12) return 'walk';
+  // V3.2544: fisher WORKING is fish (cast/wait/reel
+  // overlay + rod), never idle and never fake punch.
+  if (input.state === 'WORKING' &&
+    actionForRole(input.role, input.themeId) === 'fish')
+    return 'fish';
   if (input.state === 'WORKING' && (
     PUNCH_ROLES.has(input.role) ||
     STRIKE_ACTIONS.has(actionForRole(input.role, input.themeId))
@@ -88,6 +93,8 @@ export interface CitizenRigOptions {
   skin: number;
   shemagh: number;
   woman: boolean;
+  /** V3.2544: fisher carries a visible rod in the rig. */
+  fisher?: boolean;
   /** Touch devices: basic materials, the guaranteed-
    *  visible precedent (Redmi citizens vanished on
    *  standard materials, 2026-12-10). */
@@ -272,9 +279,35 @@ export class CitizenModelLibrary {
       mesh.userData.sharedCitizenModel = true;
     });
     root.add(body);
+    // V3.2544: visible fishing rod in rig-local model
+    // units (procedural rod 1.25u world / 0.447 scale),
+    // pivoting at the casting hand height; hidden
+    // unless the fish clip is actually playing.
+    let fisherRod: THREE.Group | null = null;
+    if (opts.fisher) {
+      fisherRod = new THREE.Group();
+      fisherRod.name = 'fisherRod';
+      fisherRod.position.set(0.85, 2.58, 0.3);
+      const rodGeo = new THREE.CylinderGeometry(
+        0.03, 0.055, 2.8, 6);
+      rodGeo.translate(0, 1.4, 0);
+      const rod = new THREE.Mesh(rodGeo,
+        this.materialFor('shirt', 0x8a6b42, opts.basic));
+      rod.castShadow = true;
+      rod.frustumCulled = false;
+      rod.userData.agentId = opts.agentId;
+      fisherRod.add(rod);
+      fisherRod.visible = false;
+      root.add(fisherRod);
+    }
+    const bone = (name: string) =>
+      body.getObjectByName(name) ?? null;
+    const upperArmR = bone('UpperArm.R');
+    const upperArmL = bone('UpperArm.L');
     const mixer = new THREE.AnimationMixer(body);
-    const actions = {} as Record<CitizenClip, THREE.AnimationAction>;
-    for (const name of ['idle', 'walk', 'punch'] as CitizenClip[]) {
+    const actions = {} as Record<
+      Exclude<CitizenClip, 'fish'>, THREE.AnimationAction>;
+    for (const name of ['idle', 'walk', 'punch'] as const) {
       const clip = this.clips.find((c) => c.name === name)!;
       const action = mixer.clipAction(clip);
       action.setLoop(THREE.LoopRepeat, Infinity);
@@ -286,22 +319,49 @@ export class CitizenModelLibrary {
     actions.idle.time = phase * actions.idle.getClip().duration;
     actions.walk.time = phase * actions.walk.getClip().duration;
     actions.idle.play();
-    let current: CitizenClip = 'idle';
+    let current: Exclude<CitizenClip, 'fish'> = 'idle';
+    let fishPhase = phase * Math.PI * 4;
+    const swing = new THREE.Quaternion();
+    const parentWorld = new THREE.Quaternion();
+    const parentInv = new THREE.Quaternion();
+    const xAxis = new THREE.Vector3(1, 0, 0);
+    // Rotate a bone around the WORLD x axis (cast
+    // forward/back) whatever its local bind axes are.
+    const swingBone = (b: THREE.Object3D | null,
+      angle: number) => {
+      if (!b?.parent) return;
+      b.parent.getWorldQuaternion(parentWorld);
+      parentInv.copy(parentWorld).invert();
+      swing.setFromAxisAngle(xAxis, angle);
+      const local = parentInv.clone()
+        .multiply(swing).multiply(parentWorld);
+      b.quaternion.premultiply(local);
+    };
     return {
       root,
       materials,
       update(dt: number, clip: CitizenClip, speed: number,
         heightScale = 1) {
         if (dt <= 0) return;
-        if (clip !== current) {
-          const next = actions[clip];
+        const base = clip === 'fish' ? 'idle' : clip;
+        if (base !== current) {
+          const next = actions[base];
           next.reset().setEffectiveWeight(1).play();
           actions[current].crossFadeTo(next, 0.18, false);
-          current = clip;
+          current = base;
         }
         actions.walk.setEffectiveTimeScale(
           walkTimeScale(speed, heightScale));
         mixer.update(dt);
+        if (fisherRod) fisherRod.visible = clip === 'fish';
+        if (clip === 'fish') {
+          fishPhase += dt * 5.0;
+          const pose = actionPose('fish', fishPhase);
+          swingBone(upperArmR, pose.armR);
+          swingBone(upperArmL, pose.armL);
+          if (fisherRod)
+            fisherRod.rotation.x = pose.armR * 0.55 - 0.9;
+        }
       },
     };
   }

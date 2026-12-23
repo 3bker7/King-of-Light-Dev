@@ -2305,6 +2305,7 @@ export class PeopleAgentsManager {
       shirt: entry.shirt, pants: entry.pants,
       skin: entry.skin, shemagh: entry.shemagh,
       woman: entry.woman, basic: this.touchSafe,
+      fisher: entry.role === 'fisher',
     });
     if (!rig) return;
     entry.rig = rig;
