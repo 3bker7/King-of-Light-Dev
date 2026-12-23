@@ -21,6 +21,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
 import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { settingsSoundGraphicsSaveView } from '../game/settingsView';
+import { GAME_VERSION } from '../game/updateGuard';
 import { referralView, type ReadyReferralGrantView } from '../game/referral';
 import type { OpenGoalsState } from '../game/openGoals';
 import { MONTH_DAYS } from '../game/constants';
@@ -1057,6 +1058,15 @@ export function SettingsModal({
             </div>
           )}
         </div>
+        </div>
+        {/* V3.2551 (Instinct): settings covered the in-game
+            stamp, so the open panel carries its own pinned
+            version footer outside the scroll area. */}
+        <div
+          className="settings-build-stamp shrink-0 px-5 py-2 text-left text-xs font-semibold text-[#6F5C43]"
+          dir="ltr"
+        >
+          إصدار {GAME_VERSION}
         </div>
       </div>
     </div>

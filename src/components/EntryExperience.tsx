@@ -684,6 +684,41 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       {cloudGateNote}
     </p>
   ) : null;
+  // V3.2551 (Instinct V3.2550): essential units can finish
+  // at a real 64% while the cloud gate or account
+  // classification still blocks entry — the percent used
+  // to vanish with the loading branch. Keep the same
+  // honest count visible through every real wait.
+  const entryWaitProgressEl = (
+    <div className="entry-wait-progress mt-3">
+      <div className="flex items-end justify-between">
+        <div className="text-sm font-bold text-[#FBF3DF]">
+          لسه بنجهّز دخولك…
+        </div>
+        <div className="tabular-nums-latin text-2xl font-extrabold text-[#F5C04E]">
+          {progress}%
+        </div>
+      </div>
+      <div
+        className="mt-3 h-3 overflow-hidden rounded-full bg-black/40"
+        role="progressbar"
+        aria-valuenow={progress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="تقدم التحميل"
+      >
+        <div
+          className="entry-progress-fill relative h-full overflow-hidden rounded-full bg-gradient-to-l from-[#C9962E] to-[#F5C04E] transition-[width] duration-200 ease-out"
+          style={{ width: `${progress}%` }}
+        >
+          <span className="absolute inset-0 animate-pulse bg-white/25" aria-hidden="true" />
+        </div>
+      </div>
+      <p className="mt-2 text-center text-xs font-bold text-[#FBF3DF]/70">
+        أنجزنا {detail.doneUnits} من {detail.totalUnits} من شؤون الاستقبال
+      </p>
+    </div>
+  );
   // V3.326: one honest entry view over the same progress detail,
   // level and cloud gate this screen already reads.
   const entryView = entryLoadingStoryStartView({
@@ -1178,6 +1213,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               <div className="text-base font-bold text-[#FBF3DF]">
                 جارٍ فتح حسابك…
               </div>
+              {entryWaitProgressEl}
               <LoadingRefreshButton />
               {classifyStuck && (
                 <>
@@ -1257,6 +1293,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 />
               </label>
               </div>
+              {cloudGateBlocksEntry && entryWaitProgressEl}
               {cloudGateNoteEl}
               <div className="entry-action-row">
               <button
@@ -1295,6 +1332,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               <p className="mt-2 text-sm font-semibold text-[#FBF3DF]/75">
                 مملكتك محفوظة في حسابك، وتُفتح على جهاز آخر.
               </p>
+              {cloudGateBlocksEntry && entryWaitProgressEl}
               {cloudGateNoteEl}
               <div className="entry-action-row">
               <button
