@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Star, X } from 'lucide-react';
 import {
   citizenRegistryStatusAr,
@@ -60,6 +60,16 @@ export function HudDetailsPanel({
    *  name; nonce makes a repeat press land again. */
   peopleFilterRequest?: { filter: PeoplePanelFilterId; nonce: number } | null;
 }) {
+  // V3.2417: the four kinds share this one scroll node (hero inside
+  // it) and kind switches directly while mounted — header vitals,
+  // satisfaction arrears -> gold, search people-filter (nonce) — so
+  // reset scrollTop on kind/request before paint, else the new kind
+  // opens mid-content with hero/head scrolled away. Internal
+  // registry filter keeps place. V3.2410/V3.2415 pattern.
+  const hudScrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (hudScrollRef.current) hudScrollRef.current.scrollTop = 0;
+  }, [kind, peopleFilterRequest?.nonce]);
   // V3.2331: this non-modal panel must not cover the 64px dock.
   // Portrait bottom padding reserves dock + 12; the max-lg cap
   // keeps a full panel at top 76 / bottom dock-top-12 in both
@@ -73,6 +83,7 @@ export function HudDetailsPanel({
         role="dialog"
         aria-modal="false"
         aria-label={TITLES[kind]}
+        ref={hudScrollRef}
         data-ui="hud-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[86dvh] max-lg:max-h-[calc(100dvh-152px)] overflow-y-auto p-3 text-[#2B2118]"
       >
         <div data-ui="hud-hero" className="game-hero flex items-center justify-between gap-2 mb-3 px-3 py-2.5">
