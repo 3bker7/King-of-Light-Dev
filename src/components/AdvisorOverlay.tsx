@@ -806,6 +806,7 @@ export function AdvisorOverlay({
                 {step.costAr && <div className="text-[#F2CA6B] font-bold whitespace-pre-line">{step.costAr}</div>}
                 <button
                   type="button"
+                  data-tutorial-target="panel:advisor-goals:use"
                   aria-label={`اضغط خطوة المستشار: ${step.buttonAr}`}
                   onClick={() => { onTutorialAdvisorUse?.('first-step'); onExecuteAction(step.action, { labelAr: step.titleAr, projectedAr: step.reasonAr }); }}
                   className="w-full min-h-11 px-3 rounded-xl bg-[#C9962E] hover:bg-[#B5851F] text-[#2B2118] text-sm font-black transition-colors"

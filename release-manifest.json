@@ -1,6 +1,6 @@
 {
- "version": "V3.2486",
- "digest": "35ef5543be1520fcc1d4240526b9aff62f0bf2bb1f40204bd1261eff1c2cec5c",
+ "version": "V3.2487",
+ "digest": "de3975e42b252ad007a4249b0537eb11f3ac8632268174904a7071affa32d49d",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "816dc7c4c43238741f7574aa85bc05acb7f66bf7f1a79355f4c977b55637263a"
+   "sha256": "99789b1e8cb98a200b661c60e1ba21106d08cdbfcf7c0a5b01b429f0f997ce5f"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "30c7863fa0d24d14a290b42e28c95c930750b4bbc8e5674737efd798eb74690b"
+   "sha256": "b8ef66afa2a61672f9666920c68d228a0e1668159292f421d303666329f50eff"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -640,11 +640,11 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "0015d13ca4797b192c6ef46723062d016cc3d60d937fcfdf2fa7c5f45927198d"
+   "sha256": "91def21fd31bfb2989a145b9b770fe73cb6b378b95b094f87788c3525fc9e790"
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "18b6814d2946f7d257685a26acbfcd1caa502fb529ed468914f7695324937cd0"
+   "sha256": "3289b74583c5ba9812a6324ecbdac3b734b2f2f02392a634167a217f4c34afa0"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3bf529b1964c2b18be04cdd2ed0a9a60e0ff043527850fae5d313556049eb83a"
+   "sha256": "ff5c928cee597d52f8f5bf19fd30e252dc117f3e3de5f935327086d46c7cdfdd"
   },
   {
    "path": "src/game/visas.ts",

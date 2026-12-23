@@ -592,6 +592,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onOpenHudDetail?.('satisfaction')}
+          data-tutorial-target="panel:satisfaction"
           aria-label={`رضا الناس ${state.satisfaction} من 100 — اضغط للسبب وطريقه`}
           className={`${chipCls} max-sm:portrait:min-w-11 justify-center bg-[#0E3A34]/65`}
           title={`رضا الناس ${state.satisfaction} من 100`}
@@ -638,6 +639,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenLevel}
+          data-tutorial-target="panel:level-badge"
           className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-0.5 max-sm:portrait:!py-[2px] max-sm:portrait:!min-h-[36px] max-sm:portrait:min-w-11 max-sm:portrait:after:!-top-[5px] max-sm:portrait:after:!-bottom-[5px] bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
@@ -816,6 +818,7 @@ export function TopBar({
         <button
           type="button"
           data-ui="advisor-touch"
+          data-tutorial-target="panel:advisor-goals"
           onClick={() => {
             setSideMenuOpen(false);
             onOpenAdvisor();
@@ -1218,6 +1221,7 @@ export function TopBar({
             never rang this visible wide door. */}
         <button
           type="button"
+          data-tutorial-target="panel:advisor-goals"
           onClick={onOpenAdvisor}
           title="المستشار الملكي"
           aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${alertsCountAr(advisorBadge)}` : ''}`}

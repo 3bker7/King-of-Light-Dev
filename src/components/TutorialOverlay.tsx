@@ -150,45 +150,47 @@ export function TutorialOverlay({ active, presented = false,
   const pressGuideTarget = () => {
     if (!beat || beat.target.kind === 'none') return;
     if (beat.target.kind === 'place') { onGuidePlace?.(); return; }
-    const typedEls = [...document.querySelectorAll(
-      `[data-tutorial-target="${beatTargetKey}"]`)] as HTMLElement[];
     const usable = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 &&
         !(el as HTMLButtonElement).disabled;
     };
-    const direct = typedEls.find(usable);
-    if (direct) {
-      direct.scrollIntoView({ block: 'center' });
-      direct.click();
-      return;
-    }
-    if (typedEls.length) {
-      const route = document.querySelector(
-        '[data-ui="menu-pill"],[aria-label="إظهار الشريط"]'
-      ) as HTMLElement | null;
-      if (route && usable(route)) {
-        route.click();
-        window.setTimeout(() => {
-          const el = [...document.querySelectorAll(
-            `[data-tutorial-target="${beatTargetKey}"]`)
-          ].find((n) => usable(n as HTMLElement)) as
-            HTMLElement | undefined;
-          el?.scrollIntoView({ block: 'center' });
-          el?.click();
-        }, 380);
-      }
-      return;
-    }
-    if (beatTargetAr) {
-      const el = [...document.querySelectorAll('[aria-label]')]
+    // V3.2487: one finder for typed and text doors, and
+    // the folded route serves BOTH — a door folded in
+    // the side menu/header (0x0) previously made the
+    // ring/guide press dead for every unpublished door,
+    // and the route query returned the hidden pill
+    // before «إظهار الشريط» so a folded header never
+    // unfolded. Route = first USABLE of show-bar, pill;
+    // retry once (unfold header, then open menu).
+    const findTarget = (): HTMLElement | undefined => {
+      const typedEls = [...document.querySelectorAll(
+        `[data-tutorial-target="${beatTargetKey}"]`)] as HTMLElement[];
+      const direct = typedEls.find(usable);
+      if (direct || typedEls.length) return direct;
+      if (!beatTargetAr) return undefined;
+      return [...document.querySelectorAll('[aria-label]')]
         .find((n) => (n.getAttribute('aria-label') ?? '')
           .includes(beatTargetAr) && usable(n as HTMLElement) &&
           !n.closest('[data-tutorial-overlay]')) as
         HTMLElement | undefined;
-      el?.scrollIntoView({ block: 'center' });
-      el?.click();
-    }
+    };
+    const attempt = (tries: number) => {
+      const el = findTarget();
+      if (el) {
+        el.scrollIntoView({ block: 'center' });
+        el.click();
+        return;
+      }
+      if (tries <= 0) return;
+      const route = [...document.querySelectorAll<HTMLElement>(
+        '[aria-label="إظهار الشريط"],[data-ui="menu-pill"]')]
+        .find(usable);
+      if (!route) return;
+      route.click();
+      window.setTimeout(() => attempt(tries - 1), 380);
+    };
+    attempt(2);
   };
   // V3.2070 «مفيش ديناميكية»: completing a beat reacts live —
   // advisor line changes to name the next beat + light chime.
