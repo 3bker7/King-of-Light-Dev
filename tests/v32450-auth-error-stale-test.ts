@@ -31,9 +31,9 @@ ok('declared once beside promoMessage before closeFullPanelByKind',
   app.indexOf('const [authError, setAuthError]') <
     app.indexOf('const closeFullPanelByKind'));
 ok('escape/replacement close clears auth error',
-  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); }"));
+  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }"));
 ok('X/backdrop close clears auth error',
-  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); }}'));
+  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }}'));
 ok('all four close sites clear auth error inline',
   (app.match(/setSharedWorldOpen\(false\); setPromoMessage\(null\); setAuthError\(null\);/g) ?? []).length === 4,
   String((app.match(/setSharedWorldOpen\(false\); setPromoMessage\(null\); setAuthError\(null\);/g) ?? []).length));

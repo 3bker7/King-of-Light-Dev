@@ -950,6 +950,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // V3.2449: declared beside sharedWorldOpen (before
   // closeFullPanelByKind) so every close path can clear it.
   const [promoMessage, setPromoMessage] = useState<string | null>(null);
+  // V3.2452: redeem epoch — every promo clear bumps it and the late
+  // redeem result only writes if its epoch is still current, else a
+  // close/sign-out/reign during the await revives the cleared result.
+  const promoEpochRef = useRef(0);
   // V3.2450: same for authError — every close path and a successful
   // manual sync clear it, else a stale red strip survives reopen and
   // sits under the green «محفوظة» header after a later success.
@@ -1084,7 +1088,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setDesignsStoreOpen(false);
     } else if (kind === 'bank') setBankOverlayOpen(false);
     else if (kind === 'advisor') setAdvisorOverlayOpen(false);
-    else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); } // V3.2449: Escape/replacement close clears stale redeem result, else reopen shows it over empty input
+    else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; } // V3.2449: Escape/replacement close clears stale redeem result, else reopen shows it over empty input
     else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null); setWorldPanelError(null); } // V3.2437/V3.2440/V3.2441: Escape/replacement close clears stale tab request + seller filter + error banner, else manual reopen lands filtered / error crosses panels
     else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); } // V3.2438/V3.2441: Escape/replacement close clears stale target + error banner, else manual reopen arms old host
     else if (kind === 'worldmap') { setWorldMapOpen(false); setWorldPanelError(null); } // V3.2447: Escape/replacement close clears map error, else guest reopen shows it stale (fetcher returns early)
@@ -3930,6 +3934,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   };
   const handleRedeemPromo = async (code: string) => {
     if (!worldUser) return;
+    const epoch = ++promoEpochRef.current;
     setPromoMessage('جارٍ التحقق من الكود…');
     try {
       const res = await redeemPromoCode(
@@ -3943,13 +3948,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       for (const grant of res.grants) {
         dispatch({ type: 'APPLY_RECORDED_GRANT', grant, now: Date.now() });
       }
+      // V3.2452: grants above always dispatch; only the message is
+      // epoch-guarded, so a late reply never revives a cleared result.
       if (res.ok) {
-        setPromoMessage('تم استخدام الكود — سُجّلت المكافأة في دفتر مملكتك.');
+        if (epoch === promoEpochRef.current) setPromoMessage('تم استخدام الكود — سُجّلت المكافأة في دفتر مملكتك.');
       } else {
-        setPromoMessage(res.reasonAr);
+        if (epoch === promoEpochRef.current) setPromoMessage(res.reasonAr);
       }
     } catch {
-      setPromoMessage('تعذّر استخدام الكود — أعد المحاولة.');
+      if (epoch === promoEpochRef.current) setPromoMessage('تعذّر استخدام الكود — أعد المحاولة.');
     }
   };
 
@@ -4193,7 +4200,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
       }
       await signOutWorld();
-      setPromoMessage(null); setReferralMessageAr(null); // V3.2449/V3.2451: previous account's redeem/referral results never cross sign-out
+      setPromoMessage(null); setReferralMessageAr(null); promoEpochRef.current++; // V3.2449/V3.2451: previous account's redeem/referral results never cross sign-out
       setCloudSyncStatus('local-only');
     } catch (err) {
       setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
@@ -4821,7 +4828,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setOpenOfficeTab(null);
     setBankOverlayOpen(false);
     setAdvisorOverlayOpen(false);
-    setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); setReferralMessageAr(null); // V3.2449/V3.2451: previous kingdom's redeem/referral results never cross reign/restore
+    setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); setReferralMessageAr(null); promoEpochRef.current++; // V3.2449/V3.2451: previous kingdom's redeem/referral results never cross reign/restore
     setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
     setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
     setWorldMapOpen(false);
@@ -4891,7 +4898,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setOpenOfficeTab(null);
       setBankOverlayOpen(false);
       setAdvisorOverlayOpen(false);
-      setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); // V3.2449: previous kingdom's redeem result never crosses reign/restore
+      setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; // V3.2449: previous kingdom's redeem result never crosses reign/restore
       setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
       setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
       setWorldMapOpen(false);
@@ -6013,7 +6020,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onSyncNow={handleSyncCloudNow}
           onRedeemPromo={(code) => void handleRedeemPromo(code)}
           promoMessage={promoMessage}
-          onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); }}
+          onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }}
         />
       )}
 
