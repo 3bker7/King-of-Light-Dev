@@ -25,7 +25,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SharesPanel } from './SharesPanel';
 import {
   PEOPLE_FILTERS_AR, citizenHousingLabelAr, peopleHouseView, type PeopleFilter,
@@ -493,6 +493,16 @@ export function PalaceOfficesOverlay({
   onCancelShareOffer,
   onOpenDesignsStore,
 }: PalaceOfficesOverlayProps) {
+  // V3.2413: all nine tabs share one scroll body; a direct tab switch
+  // kept the previous tab's scrollTop, so the new tab opened mid-list
+  // with its head scrolled away (V3.2410/V3.2411 family). Reset before
+  // paint on tab change; scrolling inside a tab is untouched.
+  const palaceScrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (palaceScrollRef.current) {
+      palaceScrollRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
   const {
     citizens,
     totalMonths,
@@ -725,7 +735,7 @@ export function PalaceOfficesOverlay({
         </div>
 
         {/* Scrollable Tab Body (Read-only state display) */}
-        <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+        <div ref={palaceScrollRef} className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           {activeTab === 'labor' && (
             <>
               {/* V3.437 Instinct: seekers/vacant must be first seen,
