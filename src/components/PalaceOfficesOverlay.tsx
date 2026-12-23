@@ -218,8 +218,13 @@ export function IntroCardBlock({
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
+      {/* V3.2406: landscape cap+scroll — panel cap is
+          100dvh-152, card top sits 76px into it, so the
+          box gets 100dvh-236 (154 at 844x390) and فهمت
+          is reached by scrolling inside the card instead
+          of being clipped 175px below the panel. */}
       {introOpen && (
-        <div id={helpId} className={`absolute top-[calc(100%+6px)] ${cardEndClass} z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl`}>
+        <div id={helpId} className={`absolute top-[calc(100%+6px)] ${cardEndClass} z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl max-lg:landscape:max-h-[calc(100dvh-236px)] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain`}>
           <div className="text-[12px] font-extrabold">
             المستشار: {card.titleAr}
           </div>
