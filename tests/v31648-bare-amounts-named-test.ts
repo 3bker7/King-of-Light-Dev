@@ -24,7 +24,10 @@ ok('guard in curated list',
 
 const card = readFileSync('src/components/BuildingInfoCard.tsx', 'utf8');
 ok('wage per worker names gold',
-  card.includes('× ${info.wagePerWorker} ذهب = ${info.monthlyWage} ذهب شهريًا'));
+  // V3.2399: amounts render via formatGoldAmountAr (names ذهب
+  // itself, half-silver exact) with the monthly premium named.
+  card.includes('× ${formatGoldAmountAr(info.wagePerWorker)}') &&
+  card.includes('= ${formatGoldAmountAr(info.monthlyWage)} شهريًا'));
 
 const funding = kingsCoinFundingView(createKingsCoinState());
 const priceLine = funding.linesAr.find((l) => l.startsWith('السعر بين')) ?? '';

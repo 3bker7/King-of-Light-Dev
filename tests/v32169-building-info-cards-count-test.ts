@@ -50,7 +50,11 @@ const incomplete: string[] = [];
 for (const id of expected) {
   const info = getBuildingInfo(id);
   const def = THEMES[id];
-  const wage = WAGE_BY_THEME[id] ?? 0;
+  // V3.2399: card quotes flooredWage at the genesis floor, not
+  // the raw table (settlement truth).
+  const wage = def.workers > 0
+    ? Math.max(WAGE_BY_THEME[id] ?? 0, 12)
+    : 0;
   const good = !!info &&
     info.themeId === id &&
     info.name === STRINGS.themes[id].name && info.name.length > 0 &&

@@ -21,6 +21,7 @@ import {
   ENTERTAINMENT_SEA_BONUS,
   ENTERTAINMENT_SHOP_OR_MARKET_BONUS,
   ENTERTAINMENT_THEATER_BONUS,
+  GENESIS_MINIMUM_WAGE_GOLD,
   GRAND_MARKET_SELL_BONUS,
   HOUSE_CAPACITY,
   PASTURE_SPECS,
@@ -46,7 +47,18 @@ import {
   workersCountAr,
 } from './countNounAr';
 import { capacityForTheme } from './storageDistribution';
-import type { ChainResourceKey, ResourceKey, ThemeId, TradedResourceKey } from './types';
+import { crewAdvanceGold, flooredWage } from './payroll';
+import type { ChainResourceKey, ResourceKey, SalarySystemMode, ThemeId, TradedResourceKey } from './types';
+
+/** Live wage context for the card quote (V3.2399): the floor,
+ *  salary mode and market factor settlement will actually
+ *  apply. Defaults are the genesis kingdom (floor 12, daily,
+ *  factor 1) so a context-free card still quotes truthfully. */
+export interface BuildingWageContext {
+  minimumWageGold?: number;
+  salaryMode?: SalarySystemMode;
+  wageFactor?: number;
+}
 
 export interface BuildingFlowItem {
   resource: ResourceKey | ChainResourceKey;
@@ -66,10 +78,15 @@ export interface BuildingInfo {
   materialCosts: Partial<Record<TradedResourceKey, number>>;
   /** THEMES.workers. */
   workers: number;
-  /** WAGE_BY_THEME monthly gold per worker (0 when the theme pays none). */
+  /** Floored monthly gold per worker — flooredWage(table, floor,
+   *  factor), the wage settlement actually pays (V3.2399). */
   wagePerWorker: number;
-  /** workers × wagePerWorker — the recurring monthly wage bill. */
+  /** The recurring monthly wage bill: workers × wagePerWorker
+   *  daily, crewAdvanceGold (25% premium) monthly. */
   monthlyWage: number;
+  /** True in the monthly salary system — the bill carries the
+   *  25% premium, so the card names it in the equation. */
+  monthlyPremium: boolean;
   /** THEMES.footprint. */
   footprint: 'full' | 'half';
   /** THEMES.unlockLevel. */
@@ -338,7 +355,10 @@ function kingdomEffectsFor(id: ThemeId): string[] {
 }
 
 /** The info card for a buildable theme, or null for the palace (not sold). */
-export function getBuildingInfo(themeId: ThemeId): BuildingInfo | null {
+export function getBuildingInfo(
+  themeId: ThemeId,
+  wageContext: BuildingWageContext = {}
+): BuildingInfo | null {
   const def = THEMES[themeId];
   if (!def || def.category === null) return null;
   const recipe = CHAIN_RECIPES[themeId];
@@ -413,7 +433,17 @@ flowNote =
         ? 'لا يغيّر رقمًا — متنفّس للسكان والأطفال.'
         : null;
 
-  const wagePerWorker = WAGE_BY_THEME[themeId] ?? 0;
+  // V3.2399: quote the wage settlement pays, not the raw table —
+  // the genesis floor (12) already lifts every 10-gold post, and
+  // the monthly system adds its 25% crew premium.
+  const wagePerWorker = def.workers > 0
+    ? flooredWage(
+        WAGE_BY_THEME[themeId] ?? 0,
+        wageContext.minimumWageGold ?? GENESIS_MINIMUM_WAGE_GOLD,
+        wageContext.wageFactor ?? 1
+      )
+    : 0;
+  const monthlyPremium = wageContext.salaryMode === 'monthly';
   return {
     themeId,
     name: STRINGS.themes[themeId].name,
@@ -422,7 +452,10 @@ flowNote =
     materialCosts: { ...(def.materialCosts ?? {}) },
     workers: def.workers,
     wagePerWorker,
-    monthlyWage: def.workers * wagePerWorker,
+    monthlyWage: monthlyPremium
+      ? crewAdvanceGold(wagePerWorker, def.workers)
+      : def.workers * wagePerWorker,
+    monthlyPremium,
     footprint: def.footprint,
     unlockLevel: def.unlockLevel,
     rockyOnly: !!def.rockyOnly,

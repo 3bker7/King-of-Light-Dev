@@ -9,7 +9,9 @@ import {
   buildingPriceLinesAr,
   buildingSellsLinesAr,
   getBuildingInfo,
+  type BuildingWageContext,
 } from '../game/buildingInfo';
+import { formatGoldAmountAr } from '../game/silver';
 import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
 import { STRINGS } from '../game/strings';
 import {
@@ -46,13 +48,15 @@ function splitDifference(difference: string): string[] {
 export function BuildingInfoCard({
   themeId,
   prices,
+  wageContext,
   onClose,
 }: {
   themeId: ThemeId;
   prices: PriceMap;
+  wageContext?: BuildingWageContext;
   onClose: () => void;
 }) {
-  const info = getBuildingInfo(themeId);
+  const info = getBuildingInfo(themeId, wageContext);
 
   // V3.371: no Escape listener here — App owns Escape once, so one
   // press closes one layer and never restores the menu behind it.
@@ -142,7 +146,7 @@ export function BuildingInfoCard({
               العمال:{' '}
               {info.workers === 0
                 ? 'بدون عمال — لا أجور شهرية'
-                : `${info.workers} ${info.workers === 1 ? 'عامل' : info.workers === 2 ? 'عاملان' : 'عمال'} × ${info.wagePerWorker} ذهب = ${info.monthlyWage} ذهب شهريًا`}
+                : `${info.workers} ${info.workers === 1 ? 'عامل' : info.workers === 2 ? 'عاملان' : 'عمال'} × ${formatGoldAmountAr(info.wagePerWorker)}${info.monthlyPremium ? ' + علاوة شهرية' : ''} = ${formatGoldAmountAr(info.monthlyWage)} شهريًا`}
             </p>
           </section>
 

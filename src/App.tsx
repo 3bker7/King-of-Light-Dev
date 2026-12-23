@@ -6,6 +6,7 @@ import { loadTutorialProgress, saveTutorialProgress, restartTutorialProgress, TU
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
+import { wageFactorFor } from './game/wagePressure';
 import type { CitizenInfo } from './components/CitizenCard';
 import { Inspector } from './components/Inspector';
 import { PanelErrorBoundary } from './components/PanelErrorBoundary';
@@ -5984,6 +5985,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         <BuildingInfoCard
           themeId={infoTheme}
           prices={state.prices}
+          wageContext={{
+            minimumWageGold: state.minimumWageGold,
+            salaryMode: state.salarySystem.mode,
+            wageFactor: wageFactorFor(state.wagePressure?.factors, infoTheme),
+          }}
           onClose={handleCloseBuildingInfo}
         />
       )}
