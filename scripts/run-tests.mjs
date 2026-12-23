@@ -1689,6 +1689,7 @@ export const CURATED = [
   'tests/v32543-tutorial-uid-entry-gate-test.ts',
   'tests/v32544-fisher-rig-fish-test.ts',
   'tests/v32545-tutorial-entry-proof-invalidation-test.ts',
+  'tests/v32546-serve-tend-rig-overlay-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

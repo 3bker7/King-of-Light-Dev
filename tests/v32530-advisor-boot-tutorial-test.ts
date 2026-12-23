@@ -12,7 +12,7 @@ ok('version V3.2530',GAME_VERSION==='V3.2530',GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes("'tests/v32530-advisor-boot-tutorial-test.ts'"));
 ok('carpenter saws',actionForRole('shopkeeper','carpenter')==='saw');
 ok('carpenter punches',clipForCitizen({speed:0,state:'WORKING',role:'shopkeeper',themeId:'carpenter'})==='punch');
-ok('shop serves idle',clipForCitizen({speed:0,state:'WORKING',role:'shopkeeper',themeId:'shop'})==='idle');
+ok('shop serves overlay',clipForCitizen({speed:0,state:'WORKING',role:'shopkeeper',themeId:'shop'})==='serve');
 ok('mine locked L1',!getRequestableBusinessThemes(1).some(t=>String(t).includes('mine')));
 ok('outlook passes level',read('src/game/privateLand.ts').includes('getRequestableBusinessThemes(input.kingdomLevel'));
 ok('overlay passes level',read('src/components/AdvisorOverlay.tsx').includes('kingdomLevel: state.level'));

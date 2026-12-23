@@ -30,12 +30,18 @@ export const CITIZEN_MODEL_WIDTH_SCALE = 1.18;
 export const AGAL_MULTIPLIER = 0.06;
 export const AGAL_MID_MULTIPLIER = 0.22;
 
-export type CitizenClip = 'idle' | 'walk' | 'punch' | 'fish';
+export type CitizenClip =
+  'idle' | 'walk' | 'punch' | 'fish' | 'serve' | 'tend';
+/** Work actions with no GLB clip: idle mixer base plus
+ *  the actionPose arm overlay after the mixer. */
+type OverlayClip = 'fish' | 'serve' | 'tend';
+const isOverlayClip = (clip: CitizenClip): clip is OverlayClip =>
+  clip === 'fish' || clip === 'serve' || clip === 'tend';
 
 /** Roles whose real work is a strike (dig/hoe/saw/
  *  hammer/knead): punch is their work clip. Fisher,
- *  shopkeeper, manager, police keep idle — no fake
- *  punch renamed as fishing or serving. */
+ *  shopkeeper, manager and police use their own
+ *  overlay below — no fake punch renamed as work. */
 const PUNCH_ROLES: ReadonlySet<string> = new Set([
   'miner', 'farmer', 'woodcutter', 'baker', 'miller',
 ]);
@@ -48,7 +54,7 @@ const PUNCH_ROLES: ReadonlySet<string> = new Set([
  *  shoe staff carry role 'shopkeeper' while their
  *  pose law is hammer, so role alone idled the rig
  *  at the bench. Same actionForRole law as the pose:
- *  strike actions punch, serve/tend/fish idle. */
+ *  strike actions punch; fish/serve/tend overlay. */
 const STRIKE_ACTIONS: ReadonlySet<string> = new Set([
   'dig', 'hoe', 'saw', 'hammer', 'knead',
 ]);
@@ -57,15 +63,18 @@ export function clipForCitizen(input: {
   themeId?: string;
 }): CitizenClip {
   if (input.speed > 0.12) return 'walk';
-  // V3.2544: fisher WORKING is fish (cast/wait/reel
-  // overlay + rod), never idle and never fake punch.
-  if (input.state === 'WORKING' &&
-    actionForRole(input.role, input.themeId) === 'fish')
-    return 'fish';
-  if (input.state === 'WORKING' && (
-    PUNCH_ROLES.has(input.role) ||
-    STRIKE_ACTIONS.has(actionForRole(input.role, input.themeId))
-  )) return 'punch';
+  if (input.state !== 'WORKING') return 'idle';
+  const action = actionForRole(input.role, input.themeId);
+  // V3.2544 fish, V3.2546 serve/tend: WORKING overlay
+  // work, never idle and never fake punch. Before
+  // V3.2546 shopkeeper/manager/police idled all shift
+  // while their pose rode hidden procedural limbs.
+  if (action === 'fish' || action === 'serve' ||
+      action === 'tend')
+    return action;
+  if (PUNCH_ROLES.has(input.role) ||
+      STRIKE_ACTIONS.has(action))
+    return 'punch';
   return 'idle';
 }
 
@@ -306,7 +315,7 @@ export class CitizenModelLibrary {
     const upperArmL = bone('UpperArm.L');
     const mixer = new THREE.AnimationMixer(body);
     const actions = {} as Record<
-      Exclude<CitizenClip, 'fish'>, THREE.AnimationAction>;
+      Exclude<CitizenClip, OverlayClip>, THREE.AnimationAction>;
     for (const name of ['idle', 'walk', 'punch'] as const) {
       const clip = this.clips.find((c) => c.name === name)!;
       const action = mixer.clipAction(clip);
@@ -319,11 +328,14 @@ export class CitizenModelLibrary {
     actions.idle.time = phase * actions.idle.getClip().duration;
     actions.walk.time = phase * actions.walk.getClip().duration;
     actions.idle.play();
-    let current: Exclude<CitizenClip, 'fish'> = 'idle';
-    let fishPhase = phase * Math.PI * 4;
+    let current: Exclude<CitizenClip, OverlayClip> = 'idle';
+    let overlayPhase = phase * Math.PI * 4;
+    let overlayBlend = 0;
+    let lastOverlay: OverlayClip | null = null;
     const swing = new THREE.Quaternion();
     const parentWorld = new THREE.Quaternion();
     const parentInv = new THREE.Quaternion();
+    const localSwing = new THREE.Quaternion();
     const xAxis = new THREE.Vector3(1, 0, 0);
     // Rotate a bone around the WORLD x axis (cast
     // forward/back) whatever its local bind axes are.
@@ -333,9 +345,9 @@ export class CitizenModelLibrary {
       b.parent.getWorldQuaternion(parentWorld);
       parentInv.copy(parentWorld).invert();
       swing.setFromAxisAngle(xAxis, angle);
-      const local = parentInv.clone()
+      localSwing.copy(parentInv)
         .multiply(swing).multiply(parentWorld);
-      b.quaternion.premultiply(local);
+      b.quaternion.premultiply(localSwing);
     };
     return {
       root,
@@ -343,7 +355,7 @@ export class CitizenModelLibrary {
       update(dt: number, clip: CitizenClip, speed: number,
         heightScale = 1) {
         if (dt <= 0) return;
-        const base = clip === 'fish' ? 'idle' : clip;
+        const base = isOverlayClip(clip) ? 'idle' : clip;
         if (base !== current) {
           const next = actions[base];
           next.reset().setEffectiveWeight(1).play();
@@ -354,13 +366,25 @@ export class CitizenModelLibrary {
           walkTimeScale(speed, heightScale));
         mixer.update(dt);
         if (fisherRod) fisherRod.visible = clip === 'fish';
-        if (clip === 'fish') {
-          fishPhase += dt * 5.0;
-          const pose = actionPose('fish', fishPhase);
-          swingBone(upperArmR, pose.armR);
-          swingBone(upperArmL, pose.armL);
-          if (fisherRod)
-            fisherRod.rotation.x = pose.armR * 0.55 - 0.9;
+        // Overlay arms fade in/out over the idle base
+        // instead of snapping when work starts/stops;
+        // the last overlay keeps posing while it fades
+        // under walk/idle. Same dt*5 phase cadence as
+        // the procedural fallback workPose; fish keeps
+        // its rod, serve/tend add no floating prop.
+        if (isOverlayClip(clip)) lastOverlay = clip;
+        const blendTarget = isOverlayClip(clip) ? 1 : 0;
+        overlayBlend += Math.sign(blendTarget - overlayBlend) *
+          Math.min(Math.abs(blendTarget - overlayBlend), dt / 0.18);
+        if (lastOverlay && overlayBlend > 0) {
+          const overlayAction = lastOverlay;
+          overlayPhase += dt * 5.0;
+          const pose = actionPose(overlayAction, overlayPhase);
+          swingBone(upperArmR, pose.armR * overlayBlend);
+          swingBone(upperArmL, pose.armL * overlayBlend);
+          if (fisherRod && overlayAction === 'fish')
+            fisherRod.rotation.x =
+              (pose.armR * overlayBlend) * 0.55 - 0.9;
         }
       },
     };

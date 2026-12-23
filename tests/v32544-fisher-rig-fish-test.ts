@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2545', GAME_VERSION === 'V3.2545', GAME_VERSION);
+ok('version V3.2546', GAME_VERSION === 'V3.2546', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32544-fisher-rig-fish-test.ts'"));
 
@@ -36,9 +36,9 @@ ok('resting fisher idles',
 ok('miner still punches',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'miner' })
     === 'punch');
-ok('shopkeeper still idles (serve not faked)',
+ok('shopkeeper serves overlay (V3.2546)',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'shopkeeper',
-    themeId: 'shop' }) === 'idle');
+    themeId: 'shop' }) === 'serve');
 
 let lo = Infinity, hi = -Infinity;
 for (let i = 0; i <= 200; i++) {
@@ -50,7 +50,8 @@ ok('fish cast arm range is real (>1.2 rad)', hi - lo > 1.2,
 
 const model = read('src/world3d/citizenModel.ts');
 ok('fish overlay drives arm bones after mixer',
-  model.includes("actionPose('fish'") &&
+  model.includes('actionPose(overlayAction,') &&
+  model.includes("overlayAction === 'fish' ? 5.0") &&
   model.includes("'UpperArm.R'") &&
   model.includes('mixer.update(dt)'));
 ok('rod visible in rig for fisher only',
