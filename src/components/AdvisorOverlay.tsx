@@ -16,7 +16,7 @@ import {
   Store,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   adviseFax,
   faxDisplayTextAr,
@@ -520,6 +520,18 @@ export function AdvisorOverlay({
           : 'briefing')
   );
 
+  // V3.2416: the four tabs share one scroll body node across a direct
+  // tab switch, so it inherited the previous tab's scrollTop and the
+  // new tab opened mid-list with its head scrolled away. Reset to the
+  // top before paint on every tab change (V3.2410 pattern); the
+  // investment deep-link scroll below runs 60ms after mount, after
+  // this reset, so it still lands on its section.
+  const advisorScrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (advisorScrollRef.current)
+      advisorScrollRef.current.scrollTop = 0;
+  }, [activeTab]);
+
   // Daily secretary: opening the daily report marks its briefings
   // read (the badge clears because the king has seen them).
   useEffect(() => {
@@ -760,7 +772,7 @@ export function AdvisorOverlay({
             المملكة» details closing after the daily tab, which
             broke the build and froze live at V3.1262; the closing
             tags now sit before the daily tab where they belong. */}
-        <div className="flex-1 overflow-y-auto parchment-scroll p-2.5 space-y-2 text-xs">
+        <div ref={advisorScrollRef} className="flex-1 overflow-y-auto parchment-scroll p-2.5 space-y-2 text-xs">
           {/* V3.684: the first-step/diagnosis/today/investment
               preamble is the briefing tab's home only — rendered
               unconditionally it buried daily/faxes/decrees content
