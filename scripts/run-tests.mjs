@@ -1695,6 +1695,7 @@ export const CURATED = [
   'tests/v32549-entry-epoch-door-gaps-test.ts',
   'tests/v32550-advisor-poverty-reason-test.ts',
   'tests/v32551-entry-wait-progress-settings-stamp-test.ts',
+  'tests/v32552-stale-callback-noop-entry-timeout-epoch-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

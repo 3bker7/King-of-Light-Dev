@@ -32,9 +32,9 @@ import {
 import { GAME_VERSION } from '../game/updateGuard';
 import {
   ENTRY_CLOUD_WAIT_CAP_MS,
+  applyEntryTimeoutProof,
   entryCloudGateFor,
   entryCloudGateNoteAr,
-  mintTutorialEntryProof,
   type EntryCloudGate,
   type TutorialEntryProof,
   type EntryCloudGateState,
@@ -187,7 +187,7 @@ function GoogleMark() {
   );
 }
 
-export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = null, entryEpoch = 0 }: { onEntered?: (uid: string | null, epoch: number) => void; playerLevel?: number; entryCloudGate?: EntryCloudGate | null; entryEpoch?: number }) {
+export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = null, entryEpoch = 0 }: { onEntered?: (uid: string | null, epoch: number) => boolean; playerLevel?: number; entryCloudGate?: EntryCloudGate | null; entryEpoch?: number }) {
   const onlineEnabled = isOnlineWorldEnabled();
   const [done, setDone] = useState<Record<StepId, boolean>>({
     fonts: false,
@@ -239,6 +239,11 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // a boot-leg error and guards the other leg's late rejection —
   // the signed-in card must not keep the red strip under it.
   const bootUserRef = useRef(false);
+  // V3.2552: live identity epoch for timeout callbacks —
+  // a stale door timer must mint against the CURRENT
+  // epoch, never against its own captured epoch.
+  const entryEpochRef = useRef(entryEpoch);
+  entryEpochRef.current = entryEpoch;
   const [kingdomName, setKingdomName] = useState('');
   const [rulerName, setRulerName] = useState('');
   const [leaving, setLeaving] = useState(false);
@@ -267,6 +272,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // V3.916: enter-press replay of already-seen parts is declared.
   const [storyReplay, setStoryReplay] = useState(false);
   const enterTimerRef = useRef(0);
+  const goneTimerRef = useRef(0);
   // Ahmed defect 2026-12-14 (level 2, part 2 never showed): the level
   // captured at press time can be stale — the cloud save settles after
   // sign-in and raises it. Always read the LATEST level at check time.
@@ -664,8 +670,9 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     const uid = user.uid;
     const epoch = entryEpoch;
     const t = window.setTimeout(() =>
-      setCloudWaitTimedOutFor(
-        mintTutorialEntryProof(uid, epoch, epoch)),
+      setCloudWaitTimedOutFor((prev) =>
+        applyEntryTimeoutProof(prev, uid, epoch,
+          entryEpochRef.current)),
       ENTRY_CLOUD_WAIT_CAP_MS);
     return () => window.clearTimeout(t);
   }, [user, rawCloudGate, cloudWaitTimedOutFor, entryEpoch]);
@@ -677,7 +684,9 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   useEffect(() => {
     setStoryQueue(null); setAwaitStartPlay(false); setEntering(false);
     setEnterAfterLore(false);
+    setLeaving(false); setGone(false);
     window.clearTimeout(enterTimerRef.current);
+    window.clearTimeout(goneTimerRef.current);
   }, [entryEpoch]);
   const cloudGateNoteEl = cloudGateNote ? (
     <p className="entry-cloud-gate-note mt-3 text-center text-sm font-bold leading-relaxed text-[#F5C04E]" role="status" aria-live="polite">
@@ -772,9 +781,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // Notify App: its `entered` flag gates heavyOverlayOpen, so
     // without this the world render stayed suspended on the 250ms
     // heartbeat forever (owner FPS/heaviness defect 2026-12-10).
-    onEntered?.(user?.uid ?? null, entryEpoch);
+    // V3.2552: a refused (stale-epoch) entry is a
+    // complete no-op — never hide the new identity's door.
+    if (onEntered?.(user?.uid ?? null, entryEpoch) === false)
+      return;
     setLeaving(true);
-    window.setTimeout(() => setGone(true), 180);
+    window.clearTimeout(goneTimerRef.current);
+    goneTimerRef.current =
+      window.setTimeout(() => setGone(true), 180);
   };
 
   const enterKingdom = () => {

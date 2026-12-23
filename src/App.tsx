@@ -34,6 +34,8 @@ import {
   ENTRY_CLOUD_WAIT_CAP_MS,
   lateCloudSaveDecision,
   LATE_CLOUD_SAVE_DEFERRED_AR,
+  applyEntryCloudGate,
+  applyEntryTimeoutProof,
   mintTutorialEntryProof,
   tutorialCloudGateReady,
   type TutorialEntryProof,
@@ -1407,7 +1409,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const epoch = identityEpoch;
     const t = window.setTimeout(() =>
       setTutorialGateTimedOutProof((prev) =>
-        prev ?? mintTutorialEntryProof(uid, epoch,
+        applyEntryTimeoutProof(prev, uid, epoch,
           identityEpochRef.current)),
       ENTRY_CLOUD_WAIT_CAP_MS);
     return () => window.clearTimeout(t);
@@ -2185,7 +2187,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         if (!active) return;
       }
       setCloudSyncStatus('pending');
-      setEntryCloudGate({ uid: worldUser.uid, status: 'pending', epoch: gateEpoch });
+      setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'pending', epoch: gateEpoch }, identityEpochRef.current));
       let workingState = latestStateRef.current;
       let cloudReadFailed = false;
       // V3.383: a newer cloud save that lands after entry is
@@ -2196,7 +2198,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         lateCloudDeferredUidRef.current = worldUser.uid;
         cloudReadFailed = true;
         setCloudSyncStatus('failed');
-        setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
+        setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
         setAuthError(LATE_CLOUD_SAVE_DEFERRED_AR);
         return true;
       };
@@ -2218,7 +2220,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           // A failed read is not proof of absence: do not grant a fresh
           // kingdom, claim the slot, or upload the stranger's local save.
           setCloudSyncStatus('failed');
-          setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
+          setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
           setAuthError('تعذر قراءة حفظ حسابك — لم نغيّر مملكتك، حاول تاني');
           return;
         }
@@ -2235,7 +2237,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           );
           if (settledCloud.absenceWindow.pending) {
             setCloudSyncStatus('local-only');
-            setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
             return;
           }
           if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
@@ -2277,7 +2279,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         if (cloudDownload.status === 'failed') {
           cloudReadFailed = true;
           setCloudSyncStatus('failed');
-          setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
+          setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
           setAuthError('تعذر قراءة حفظ حسابك — مملكتك على الجهاز كما هي');
         }
         if (cloudDownload.status === 'newer') {
@@ -2293,7 +2295,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           );
           if (settledCloud.absenceWindow.pending) {
             setCloudSyncStatus('local-only');
-            setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch });
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
             return;
           }
           if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
@@ -2316,7 +2318,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       // V3.254: check/download/apply settled — the entry door may open
       // now (a failed read above stays failed and visible there).
       if (!cloudReadFailed) {
-        setEntryCloudGate({ uid: worldUser.uid, status: 'ready', epoch: gateEpoch });
+        setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'ready', epoch: gateEpoch }, identityEpochRef.current));
       }
 
       // Honest sync status: hydration finishing is not proof of a cloud
@@ -7129,7 +7131,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }}
       />
       )}
-      <EntryExperience entryCloudGate={entryCloudGate} entryEpoch={identityEpoch} onEntered={(uid, epoch) => { const proof = mintTutorialEntryProof(uid, epoch, identityEpochRef.current); if (uid && !proof) return; enteredRef.current = true; if (proof) setEnteredProof(proof); setEntered(true); }} playerLevel={playerLevel} />
+      <EntryExperience entryCloudGate={entryCloudGate} entryEpoch={identityEpoch} onEntered={(uid, epoch) => { if (epoch !== identityEpochRef.current) return false; const proof = mintTutorialEntryProof(uid, epoch, identityEpochRef.current); if (uid && !proof) return false; enteredRef.current = true; if (proof) setEnteredProof(proof); setEntered(true); return true; }} playerLevel={playerLevel} />
     </div>
   );
 }

@@ -42,13 +42,13 @@ ok(entryCloudGateNoteAr('not-required') === '', 'guest needs no cloud warning');
 
 // App owns the real bootstrap result and hands it to the entry door.
 ok(app.includes('entryCloudGate={entryCloudGate}'), 'App passes the cloud gate to EntryExperience');
-ok(app.includes("setEntryCloudGate({ uid: worldUser.uid, status: 'pending', epoch: gateEpoch })"),
+ok(app.includes("applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'pending', epoch: gateEpoch }"),
   'bootstrap marks this user\'s cloud check pending');
-ok(app.includes("setEntryCloudGate({ uid: worldUser.uid, status: 'failed', epoch: gateEpoch })"),
+ok(app.includes("applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }"),
   'bootstrap marks a failed cloud check failed');
-ok(app.includes("setEntryCloudGate({ uid: worldUser.uid, status: 'ready', epoch: gateEpoch })"),
+ok(app.includes("applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'ready', epoch: gateEpoch }"),
   'bootstrap marks entry ready only after check/download settles');
-const readyAt = app.indexOf("setEntryCloudGate({ uid: worldUser.uid, status: 'ready', epoch: gateEpoch })");
+const readyAt = app.indexOf("applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'ready', epoch: gateEpoch }");
 const proofAt = app.indexOf('const proofUpload = await uploadCloudSave');
 ok(readyAt > 0 && proofAt > readyAt,
   'entry opens after download/apply, before the separate proof upload');
@@ -61,7 +61,7 @@ ok(entry.includes('if (!loaded || leaving || entering || storyQueue || awaitStar
 ok(entry.includes('disabled={cloudGateBlocksEntry}'), 'entry buttons are disabled while pending');
 ok(entry.includes('entryCloudGateNoteAr(cloudGate)'), 'entry shows the cloud gate state');
 ok(entry.includes('ENTRY_CLOUD_WAIT_CAP_MS'), 'entry caps the cloud wait');
-ok(entry.includes('mintTutorialEntryProof(uid, epoch, epoch)'), 'timeout is remembered per user and epoch');
+ok(entry.includes('applyEntryTimeoutProof(prev, uid, epoch,'), 'timeout is remembered per user and epoch');
 ok(entry.includes('cloudGateBlocksEntry) return;') && entry.includes('signedInThisEntry'),
   'explicit-login story also waits for the cloud check');
 ok(entry.includes('دخول المملكة'), 'exact enter text remains');

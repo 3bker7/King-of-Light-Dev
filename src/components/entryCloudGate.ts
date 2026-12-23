@@ -31,6 +31,31 @@ export function mintTutorialEntryProof(
   if (!uid || epoch !== currentEpoch) return null;
   return { uid, epoch };
 }
+/** V3.2552: a stale timeout callback is a complete
+ *  no-op — it returns prev untouched, so it can neither
+ *  erase a newer proof nor mint its own. A current
+ *  timeout replaces any old-epoch prev. */
+export function applyEntryTimeoutProof(
+  prev: TutorialEntryProof | null,
+  uid: string | null,
+  epoch: number,
+  currentEpoch: number,
+): TutorialEntryProof | null {
+  const proof = mintTutorialEntryProof(uid, epoch, currentEpoch);
+  return proof ?? prev;
+}
+
+/** V3.2552: a stale bootstrap gate write is a complete
+ *  no-op — it must not overwrite the current arrival's
+ *  gate and re-block (or settle) the door. */
+export function applyEntryCloudGate(
+  prev: EntryCloudGate | null,
+  next: EntryCloudGate,
+  currentEpoch: number,
+): EntryCloudGate | null {
+  return next.epoch === currentEpoch ? next : prev;
+}
+
 export type EntryCloudGateState =
   | 'not-required'
   | 'pending'

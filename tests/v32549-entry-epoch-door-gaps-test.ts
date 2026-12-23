@@ -26,8 +26,7 @@ ok('door timeout proof carries epoch',
   entry.includes('useState<TutorialEntryProof | null>(null)') &&
   entry.includes('cloudWaitTimedOutFor?.epoch === entryEpoch'));
 ok('door timeout mints through epoch',
-  entry.includes('setCloudWaitTimedOutFor(\n        mintTutorialEntryProof(uid, epoch, epoch))') ||
-  entry.includes('mintTutorialEntryProof(uid, entryEpoch, entryEpoch)'));
+  entry.includes('applyEntryTimeoutProof(prev, uid, epoch,'));
 ok('door timeout effect rearms per epoch',
   entry.includes('[user, rawCloudGate, cloudWaitTimedOutFor, entryEpoch]'));
 ok('epoch change clears inherited entry intent',
@@ -37,7 +36,7 @@ ok('doEnter rechecks cloud gate',
 ok('refused mint has no entered effect',
   app.includes('if (uid && !proof) return;'));
 ok('timeout mint never erases valid proof',
-  app.includes('prev ?? mintTutorialEntryProof(uid, epoch,'));
+  app.includes('applyEntryTimeoutProof(prev, uid, epoch,'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++)
