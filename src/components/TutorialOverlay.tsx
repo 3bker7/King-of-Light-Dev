@@ -744,6 +744,7 @@ export function TutorialOverlay({ identity, active, presented = false,
         '[data-ui="toasts"],[data-ui="build-cancel-banner"],' +
         '[data-ui="active-build-banner"],' +
         '[data-ui="fullscreen-chip"],' +
+        '[data-ui="build-stamp"],' +
         '[aria-label^="ارجع إلى"]')]
         .filter((n) => !n.closest('[data-tutorial-overlay]'));
       const obstacles = tutorialObstacleRects(obstacleEls

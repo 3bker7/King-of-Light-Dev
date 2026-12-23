@@ -1414,8 +1414,11 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   ? 'شعب يعمل ويأكل ويرضى ويغضب — قرارك يغيّر مصيرها.'
                   : 'بنتأكد إن كان عندك حساب.'}
               </p>
-              {authResolved && (
-              <ul className="entry-feature-list mt-4 space-y-2.5">
+              {/* V3.2562: list always rendered (invisible
+                  pre-auth) — appearing on auth resolve grew
+                  the centred card and pushed the entry
+                  button 28.6px down (Instinct V3.2560). */}
+              <ul aria-hidden={!authResolved} className={`entry-feature-list mt-4 space-y-2.5 ${authResolved ? '' : 'invisible'}`}>
                 <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
                   <Castle className="h-5 w-5 shrink-0 text-[#F5C04E]" />
                   مملكة تبنيها بيتاً بيتاً ومزرعةً مزرعة
@@ -1429,7 +1432,6 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   حفظ تلقائي في حسابك، يفتح على جهاز آخر
                 </li>
               </ul>
-              )}
               {onlineEnabled ? (
                 <>
                   {redirectLost && (
@@ -1437,16 +1439,16 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                       الدخول ما كمّلش. اضغط «تسجيل الدخول» مرة كمان.
                     </div>
                   )}
-                  {authPending && (
-                    <div className="mt-4 text-center text-sm font-bold text-[#F5C04E]">
-                      تقدر تدخل كضيف — حفظ الجهاز فقط.
-                    </div>
-                  )}
-                  {authTimedOut && !authResolved && (
-                    <div className="mt-4 text-center text-sm font-bold text-[#F5C04E]">
-                      الاتصال بطيء — ادخل كضيف أو سجّل دخولك.
-                    </div>
-                  )}
+                  {/* V3.2562: note slot reserved — its
+                      removal on auth resolve shifted the
+                      entry button with the list above. */}
+                  <div className="entry-auth-note-slot mt-4 min-h-5 text-center text-sm font-bold text-[#F5C04E]">
+                    {authPending
+                      ? 'تقدر تدخل كضيف — حفظ الجهاز فقط.'
+                      : authTimedOut && !authResolved
+                        ? 'الاتصال بطيء — ادخل كضيف أو سجّل دخولك.'
+                        : ''}
+                  </div>
                   <div className="entry-welcome-actions">
                   <button
                     type="button"
