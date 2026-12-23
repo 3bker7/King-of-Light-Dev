@@ -5766,6 +5766,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           closeScenePanelsOnPhone();
           setBankOverlayOpen(true);
         }}
+        onOpenBourse={() => {
+          closeScenePanelsOnPhone();
+          setBourseModalOpen(true);
+        }}
         onOpenAdvisor={handleOpenAdvisor}
         onOpenGold={() => {
           closeScenePanelsOnPhone();

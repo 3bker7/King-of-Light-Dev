@@ -186,6 +186,11 @@ interface InspectorProps {
   onBuildProducer?: (resource: TradedResourceKey) => void;
   onOpenOffice?: (tab: PalaceOfficeTab) => void;
   onOpenBank?: () => void;
+  /** V3.2434: alert «فتح البورصة» route opens the real bourse
+   * modal — activeTab is read only in the kingdom summary, so
+   * switching it from the selected-cube alert card changed
+   * nothing visible. */
+  onOpenBourse?: () => void;
   /** World-placement fix (2026-12-05): opens «صندوق الماس» — the designs
    * store's own overlay, homed in its own building beside the palace. */
   onOpenDesignsStore?: () => void;
@@ -1325,6 +1330,7 @@ export function Inspector({
   onBuildProducer,
   onOpenOffice,
   onOpenBank,
+  onOpenBourse,
   onOpenDesignsStore,
   onOpenAdvisor,
   onOpenGold,
@@ -2995,7 +3001,7 @@ export function Inspector({
                 case 'bourse':
                   if (route.resource && route.quantity) {
                     onBuyMaterials?.({ [route.resource]: route.quantity });
-                  } else onChangeTab('bourse');
+                  } else onOpenBourse?.();
                   break;
                 case 'request': setAlertRequestOpenFor((v) => v === alertKey ? null : alertKey); break;
                 case 'advisor': onOpenAdvisor?.(); break;
