@@ -118,6 +118,17 @@ import {
 export type { CitizenInfo, CitizenRoleId };
 
 const MAX_VISIBLE_AGENTS = MAX_VISIBLE_CITIZEN_FIGURES;
+
+/** V3.2524: staffed workers filled every visible slot before
+ * familyCycle ran, so at 36 bound seats every child age<14
+ * vanished from the world. Reserve up to 2 slots for real
+ * available children; never reserve the whole target. */
+export function visibleChildReserve(
+  targetCount: number, availableChildren: number,
+): number {
+  if (targetCount <= 1 || availableChildren <= 0) return 0;
+  return Math.min(2, availableChildren, targetCount - 1);
+}
 const ADULT_MESH_SCALE = 1.6;
 const CHILD_RELATIVE_SCALE = 0.6;
 const ENTER_DOOR_DURATION = 0.2; // 200ms step-forward shrink into front door
@@ -5838,10 +5849,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // satisfaction fallback — a fake citizen indistinguishable from a
     // real employed one (owner report 2026-12-05: "كده تحسه بج").
     // A workplace with 1 of 2 jobs filled now truthfully shows 1 worker.
+    const availableChildCount = availableCitizens.filter(
+      (c) => ageYears(c, this.totalMonths) < 14).length;
+    const workerCap = targetCount -
+      visibleChildReserve(targetCount, availableChildCount);
     for (let i = 0; i < staffedWorkSlots.length; i++) {
       const ws = staffedWorkSlots[i];
       for (let k = 0; k < ws.count; k++) {
-        if (desiredSpecs.length >= targetCount) break;
+        if (desiredSpecs.length >= workerCap) break;
         // V3.664: the visible worker body is a registered seat
         // only — a minor, the owner's spouse, a dead-employer or
         // second-slot private record stands at no workplace
@@ -5856,13 +5871,22 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           desiredSpecs.push({ role: ws.role, workSpot: ws.spot, citizen: bound });
         }
       }
-      if (desiredSpecs.length >= targetCount) break;
+      if (desiredSpecs.length >= workerCap) break;
     }
 
     // Fill remaining visible citizens with real registry townsfolk
     // (children, elders, and anyone not actually working — V3.683:
     // a degraded stopped holder bound as no worker body must not
     // also vanish as townsfolk).
+    // V3.2524: claim reserved child slots first — familyCycle
+    // starts with 'woman', which would eat a 1-slot reserve.
+    const childReserve = targetCount - workerCap;
+    for (let i = 0; i < childReserve; i++) {
+      const kid = claimCitizen(
+        (c) => ageYears(c, this.totalMonths) < 14);
+      if (!kid) break;
+      desiredSpecs.push({ role: 'child', workSpot: null, citizen: kid });
+    }
     const familyCycle: CitizenRoleId[] = ['woman', 'child', 'man', 'woman', 'elder', 'child'];
     let cycleIdx = 0;
     while (desiredSpecs.length < targetCount) {
