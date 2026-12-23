@@ -34,6 +34,7 @@ import {
   ENTRY_CLOUD_WAIT_CAP_MS,
   lateCloudSaveDecision,
   LATE_CLOUD_SAVE_DEFERRED_AR,
+  invalidateTutorialEntryProof,
   tutorialCloudGateReady,
   type EntryCloudGate,
 } from './components/entryCloudGate';
@@ -2089,6 +2090,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       // marker still names the previous owner, before any
       // bootstrap marker write for the arriving identity.
       migrateLegacyTutorialProgress(u?.uid ?? null, readCloudSlotOwnerUid()); migrateLegacyAdvisorPillDismissals(u?.uid ?? null, readCloudSlotOwnerUid());
+      // V3.2545: a uid switch kills the previous identity's
+      // tutorial entry proof / wait-cap timeout, so returning
+      // A->B->A cannot reopen A's tutorial on stale proof
+      // while A's cloud gate is pending again. Functional
+      // updates: this callback closure outlives renders.
+      setEnteredUid((prev) =>
+        invalidateTutorialEntryProof(u?.uid ?? null, prev, null)
+          .enteredUid);
+      setTutorialGateTimedOutUid((prev) =>
+        invalidateTutorialEntryProof(u?.uid ?? null, null, prev)
+          .timedOutUid);
       setWorldUser(u);
       setAuthResolved(true);
       // V3.2459: any uid change invalidates in-flight market/

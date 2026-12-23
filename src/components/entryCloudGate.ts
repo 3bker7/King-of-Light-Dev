@@ -47,6 +47,27 @@ export function tutorialCloudGateReady(
   return gate?.uid === uid && gate.status !== 'pending';
 }
 
+/** V3.2545: identity switch invalidates entry proof.
+ *  V3.2543 bound proof to a uid but never cleared it:
+ *  A entered, switched to B, then back to A while A's
+ *  gate was pending again, and A's stale proof (or
+ *  stale wait-cap timeout) reopened A's tutorial
+ *  before A's save check settled. Only proof minted
+ *  for the arriving uid survives a switch; a repeated
+ *  callback for the same uid keeps its own proof. */
+export function invalidateTutorialEntryProof(
+  uid: string | null,
+  enteredUid: string | null,
+  timedOutUid: string | null,
+): { enteredUid: string | null; timedOutUid: string | null } {
+  return {
+    enteredUid: uid !== null && enteredUid === uid
+      ? enteredUid : null,
+    timedOutUid: uid !== null && timedOutUid === uid
+      ? timedOutUid : null,
+  };
+}
+
 export function entryCloudGateNoteAr(state: EntryCloudGateState): string {
   switch (state) {
     case 'pending':
