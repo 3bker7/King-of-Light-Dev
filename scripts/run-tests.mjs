@@ -1551,6 +1551,7 @@ export const CURATED = [
   'tests/v32408-diamond-store-horizontal-overflow-test.ts',
   'tests/v32409-absence-gate-entry-retry-test.ts',
   'tests/v32410-side-menu-reopen-top-test.ts',
+  'tests/v32411-build-sheet-category-top-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

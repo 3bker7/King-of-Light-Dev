@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Coins,
   Crown,
@@ -185,6 +185,16 @@ export function BuildDock({
   // click), dedupe the following click, keep keyboard click, and
   // expose expanded/controls so the press is provable.
   const crownPointerAtRef = useRef(0);
+  // V3.2411: direct category switch keeps the sheet/panel scroll
+  // container mounted, so it inherited the previous category's
+  // scrollTop and the new category opened mid-list. Reset to top
+  // on category change, before paint (V3.2410 pattern).
+  const buildScrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (buildScrollRef.current) {
+      buildScrollRef.current.scrollTop = 0;
+    }
+  }, [openCategory]);
   const handleCrownPointerDown = () => {
     crownPointerAtRef.current = Date.now();
     onToggleKingdom();
@@ -657,7 +667,7 @@ export function BuildDock({
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto parchment-scroll p-2.5">
+          <div ref={buildScrollRef} className="flex-1 overflow-y-auto parchment-scroll p-2.5">
             {renderThemeCards()}
             {renderBridgeCards()}
           </div>
@@ -687,7 +697,7 @@ export function BuildDock({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto parchment-scroll p-2.5">
+            <div ref={buildScrollRef} className="flex-1 overflow-y-auto parchment-scroll p-2.5">
               {renderThemeCards()}
               {renderBridgeCards()}
             </div>
