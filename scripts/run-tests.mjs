@@ -1657,6 +1657,7 @@ export const CURATED = [
   'tests/v32511-absence-gate-banner-chips-test.ts',
   'tests/v32512-cancel-state-truth-test.ts',
   'tests/v32513-cancel-return-layers-normal-format-test.ts',
+  'tests/v32514-cancel-banner-anchor-return-armed-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

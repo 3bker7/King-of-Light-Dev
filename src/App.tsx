@@ -5514,6 +5514,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         noticeOpen: Boolean(adviceNoticeAr),
         topBarOpen: topBarLayer !== null,
         adminOpen: adminConsoleOpen && isDeveloperModeActive && Boolean(worldUser),
+        armedOpen: Boolean(activeBuildTheme || activeBridgeKind),
       }) &&
         lastPanel && (
           <button

@@ -59,6 +59,8 @@ export interface PanelOpenState {
   topBarOpen?: boolean;
   /** Admin console open (full-screen, developer only). */
   adminOpen?: boolean;
+  /** Placement tool armed (banner owns cancel/return). */
+  armedOpen?: boolean;
   tutorialOptionsOpen?: boolean;
 }
 
@@ -315,6 +317,11 @@ export function sideReturnVisible(
   // (z-90). The pill yields to them and returns after.
   if (open.topBarOpen) return false;
   if (open.adminOpen) return false;
+  // V3.2514 Instinct V3.2512: pill returned the sheet
+  // without cancelling, orphaning the armed banner
+  // under it. While armed the banner owns the way
+  // back (cancel returns the sheet, V3.2510).
+  if (open.armedOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;
