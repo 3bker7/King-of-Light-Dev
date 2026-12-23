@@ -175,6 +175,7 @@
                 attemptRetry();
               }, Math.max(20000, slowAt + 300000 - Date.now()));
             }
+          }
         }
         setTimeout(attemptRetry, 20000);
         // V3.2394: the hint says "more than 30 seconds", so it
