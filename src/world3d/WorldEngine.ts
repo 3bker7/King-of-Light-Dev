@@ -698,6 +698,7 @@ export class WorldEngine {
   private neighbourDoorsteps = new Map<string, NeighbourDoorstep[]>();
   private neighbourPeople: Array<{
     uid: string; root: THREE.Group; walker: NeighbourWalker;
+    bodyPivot: THREE.Group;
     limbs: AgentLimbs; role: CitizenRoleId;
     walkPhase: number; prevX: number; prevZ: number;
   }> = [];
@@ -1477,6 +1478,7 @@ export class WorldEngine {
     const decalTint = 0.92 - sky.darkness * 0.38;
     this.buildingLib.materials.packedEarth.color.setRGB(decalTint, decalTint, decalTint);
     this.buildingLib.materials.blobShadow.opacity = 0.85 - sky.darkness * 0.3;
+    this.buildingLib.materials.buildingShadow.opacity = 0.92 - sky.darkness * 0.32;
     // V3.1076: unlit basic surfaces carry the visible night. Owner
     // phone 21:07 read as daylight because these tints stopped at
     // 0.60/0.65; the sky sample now owns deeper tints (terrain
@@ -1934,8 +1936,10 @@ export class WorldEngine {
     this.neighbourSeedByUid.clear();
     for (const child of [...this.neighbourGroup.children]) {
       this.neighbourGroup.remove(child);
+      this.peopleAgents.releaseModelBody(child);
       child.traverse((o) => {
         if (o.userData.sharedBuildingLib) return;
+        if (o.userData.sharedCitizenModel) return;
         const m = o as THREE.Mesh;
         m.geometry?.dispose?.();
         const mat = m.material as THREE.Material | undefined;
@@ -2332,7 +2336,8 @@ export class WorldEngine {
     walker: NeighbourWalker, appearance: CitizenAppearance | null,
     index = 0,
   ): {
-    root: THREE.Group; limbs: AgentLimbs; role: CitizenRoleId;
+    root: THREE.Group; bodyPivot: THREE.Group;
+    limbs: AgentLimbs; role: CitizenRoleId;
     walkPhase: number; prevX: number; prevZ: number;
   } {
     // V3.51 (owner screenshot V3.50: white featureless capsules,
@@ -2347,7 +2352,8 @@ export class WorldEngine {
     built.root.position.set(walker.x, 0.06, walker.z);
     built.root.rotation.y = walker.heading;
     return {
-      root: built.root, limbs: built.limbs, role: built.role,
+      root: built.root, bodyPivot: built.bodyPivot,
+      limbs: built.limbs, role: built.role,
       walkPhase: walker.phase, prevX: walker.x, prevZ: walker.z,
     };
   }
@@ -2388,7 +2394,9 @@ export class WorldEngine {
       this.neighbourPeople = this.neighbourPeople.filter((p) => {
         if (p.uid !== n.uid) return true;
         g.remove(p.root);
+        this.peopleAgents.releaseModelBody(p.root);
         p.root.traverse((o) => {
+          if (o.userData.sharedCitizenModel) return;
           const m = o as THREE.Mesh;
           m.geometry?.dispose?.();
           (m.material as THREE.Material | undefined)?.dispose?.();
@@ -2456,6 +2464,7 @@ export class WorldEngine {
       const moving = w.pause <= 0 && moved > 0.0001;
       if (moving) p.walkPhase += moved * (7.4 / 2.0);
       this.peopleAgents.swingNeighbourLimbs(p.limbs, p.role, p.walkPhase, moving);
+      this.peopleAgents.updateNeighbourModel(p.bodyPivot, moving, stepDt);
       const bob = moving
         ? Math.abs(Math.sin(p.walkPhase)) * 0.12 * 0.6 : 0;
       const deckY = this.neighbourPlannerByUid.get(p.uid)

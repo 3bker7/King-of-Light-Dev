@@ -47,7 +47,7 @@ export function TutorialOverlay({ active, presented = false,
   practiceFlags = [], replay = false, claimedIds = [],
   playerLevel = 1, onUse,
   onOptionsOpenChange, optionsCloseSignal = 0,
-  buildSheetOpen = false, getMarkRect }: {
+  buildSheetOpen = false, getMarkRect, onGuidePlace }: {
   active: boolean;
   /** V3.2339: lesson armed/presented even while a panel
    *  gate hides the card — baseline captures at arming. */
@@ -79,6 +79,9 @@ export function TutorialOverlay({ active, presented = false,
    *  band instead of covering the goals chip. */
   buildSheetOpen?: boolean;
   getMarkRect?: () => { x: number; y: number } | null;
+  /** V3.2486: guide press on a place beat flies the
+   *  camera to the real blue mark (App owns camera). */
+  onGuidePlace?: () => void;
 }) {
   const [index, setIndex] = useState(() => {
     const p = loadTutorialProgress();
@@ -120,6 +123,11 @@ export function TutorialOverlay({ active, presented = false,
   const [celebrating, setCelebrating] = useState(false);
   const [shaking, setShaking] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  // V3.2486: cached ring element for per-frame pulse
+  // tracking (one rect read, no DOM scan per frame).
+  const ringTargetRef = useRef<HTMLElement | null>(null);
+  const getMarkRectRef = useRef(getMarkRect);
+  getMarkRectRef.current = getMarkRect;
   const scrolledBeatRef = useRef('');
   const celebrateTimer = useRef<number | null>(null);
   const baselineDone = useRef<boolean | null>(null);
@@ -133,6 +141,55 @@ export function TutorialOverlay({ active, presented = false,
   // matching is fallback only for panel beats whose
   // place publishes no data-tutorial-target yet.
   const beatTargetKey = beat ? tutorialTargetKey(beat.target) : '';
+  // V3.2486 Instinct: a REAL guide element — pressing
+  // «وديني هناك» (or the ring itself) opens/goes to
+  // the beat's target: typed element click, folded
+  // route (pill/header) then the typed element, place
+  // beat flies the camera to the blue mark. Text
+  // matching only when no typed element is published.
+  const pressGuideTarget = () => {
+    if (!beat || beat.target.kind === 'none') return;
+    if (beat.target.kind === 'place') { onGuidePlace?.(); return; }
+    const typedEls = [...document.querySelectorAll(
+      `[data-tutorial-target="${beatTargetKey}"]`)] as HTMLElement[];
+    const usable = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 &&
+        !(el as HTMLButtonElement).disabled;
+    };
+    const direct = typedEls.find(usable);
+    if (direct) {
+      direct.scrollIntoView({ block: 'center' });
+      direct.click();
+      return;
+    }
+    if (typedEls.length) {
+      const route = document.querySelector(
+        '[data-ui="menu-pill"],[aria-label="إظهار الشريط"]'
+      ) as HTMLElement | null;
+      if (route && usable(route)) {
+        route.click();
+        window.setTimeout(() => {
+          const el = [...document.querySelectorAll(
+            `[data-tutorial-target="${beatTargetKey}"]`)
+          ].find((n) => usable(n as HTMLElement)) as
+            HTMLElement | undefined;
+          el?.scrollIntoView({ block: 'center' });
+          el?.click();
+        }, 380);
+      }
+      return;
+    }
+    if (beatTargetAr) {
+      const el = [...document.querySelectorAll('[aria-label]')]
+        .find((n) => (n.getAttribute('aria-label') ?? '')
+          .includes(beatTargetAr) && usable(n as HTMLElement) &&
+          !n.closest('[data-tutorial-overlay]')) as
+        HTMLElement | undefined;
+      el?.scrollIntoView({ block: 'center' });
+      el?.click();
+    }
+  };
   // V3.2070 «مفيش ديناميكية»: completing a beat reacts live —
   // advisor line changes to name the next beat + light chime.
   const beatDoneCount = beats.filter((b) => b.done).length;
@@ -395,7 +452,25 @@ export function TutorialOverlay({ active, presented = false,
           }
         return covered / total;
       };
-      const candidates = [...document.querySelectorAll('[aria-label]')]
+      // V3.2486: typed element first — when one is
+      // published there is NO aria-label text scan at
+      // all (only the typed element + folded-route
+      // pill/header are measured). The full text scan
+      // remains only for doors with no typed publisher.
+      const typedEls: HTMLElement[] = beatTargetKey &&
+          beat?.target.kind !== 'place'
+        ? [...document.querySelectorAll<HTMLElement>(
+            `[data-tutorial-target="${beatTargetKey}"]`)]
+        : [];
+      const routeEls: HTMLElement[] = typedEls.length
+        ? [...document.querySelectorAll<HTMLElement>(
+            '[data-ui="menu-pill"],[aria-label="إظهار الشريط"]')]
+        : [];
+      const sourceEls: HTMLElement[] = typedEls.length
+        ? [...typedEls,
+            ...routeEls.filter((e) => !typedEls.includes(e))]
+        : [...document.querySelectorAll<HTMLElement>('[aria-label]')];
+      const candidates = sourceEls
         .map((n) => {
           const r = (n as HTMLElement).getBoundingClientRect();
           const label = n.getAttribute('aria-label') ?? '';
@@ -408,8 +483,9 @@ export function TutorialOverlay({ active, presented = false,
           const headerShow = label === 'إظهار الشريط';
           const typed = !!beatTargetKey &&
             n.getAttribute('data-tutorial-target') === beatTargetKey;
-          const match = typed || (!!beatTargetAr &&
-            label.includes(beatTargetAr)) || menuPill || headerShow;
+          const match = typed || menuPill || headerShow ||
+            (!typedEls.length && !!beatTargetAr &&
+              label.includes(beatTargetAr));
           const clip = match ? clipOf(n as HTMLElement) : null;
           return { el: n as HTMLElement, rect: r, label, typed,
             // V3.1446: real position + viewport, so the ring
@@ -433,20 +509,34 @@ export function TutorialOverlay({ active, presented = false,
         ? candidates.find((c) => c.typed && !c.disabled &&
             c.w > 0 && c.h > 0 && !c.insideTutorial) ?? null
         : null;
-      const hit = typedHit ?? (beatTargetAr
-        ? pickGlowTarget(candidates, beatTargetAr) : null);
+      const hit = typedHit ?? (typedEls.length ? null
+        : beatTargetAr
+          ? pickGlowTarget(candidates, beatTargetAr) : null);
       // V3.2106: door folded inside the side menu —
       // ring the «القائمة» pill and name the route;
       // opening the menu moves the ring to the door.
       // V3.2108: header folded — ring «إظهار الشريط»
       // first (it hides the pill too); unfolding then
       // hands the ring to the pill or the door itself.
-      const headerFallback = !hit && beatTargetAr
-        ? tutorialHeaderDoorFallback(candidates, beatTargetAr)
-        : null;
-      const fallback = headerFallback ?? (!hit && beatTargetAr
-        ? tutorialMenuDoorFallback(candidates, beatTargetAr)
-        : null);
+      const typedFolded = (where: 'inSideMenu' | 'inHeader') =>
+        candidates.some((c) => c.typed && c[where] &&
+          (c.w <= 0 || c.h <= 0) && !c.disabled);
+      const headerFallback = !hit && typedEls.length
+        ? (typedFolded('inHeader')
+            ? candidates.find((c) => c.headerShow &&
+                c.w > 0 && c.h > 0) ?? null
+            : null)
+        : !hit && beatTargetAr
+          ? tutorialHeaderDoorFallback(candidates, beatTargetAr)
+          : null;
+      const fallback = headerFallback ?? (!hit && typedEls.length
+        ? (typedFolded('inSideMenu')
+            ? candidates.find((c) => c.menuPill &&
+                c.w > 0 && c.h > 0) ?? null
+            : null)
+        : !hit && beatTargetAr
+          ? tutorialMenuDoorFallback(candidates, beatTargetAr)
+          : null);
       const ringTarget = hit ?? fallback;
       const scrollKey = `${step.id}:${beat?.id ?? ''}:${beatTargetAr}`;
       if (ringTarget && ringTarget.clip &&
@@ -464,13 +554,17 @@ export function TutorialOverlay({ active, presented = false,
         h: ringTarget.rect.height + 12 }, window.innerWidth,
         window.innerHeight, ringTarget.clip) : null;
       setRing(ringRect);
+      ringTargetRef.current = ringTarget?.el ?? null;
       setOffHint(fallback
         ? { dir: 'hidden',
             textAr: headerFallback
               ? 'الشريط مطوي، اضغط إظهار الشريط الأول.'
               : 'الباب داخل القائمة، افتحها الأول.' }
         : ringRect ? null
-        : tutorialOffscreenHint(candidates, beatTargetAr));
+        : typedEls.length
+          ? { dir: 'hidden',
+              textAr: 'اضغط «وديني هناك» أوصلك.' }
+          : tutorialOffscreenHint(candidates, beatTargetAr));
       // V3.2063: dodge every open menu/bar/panel and the target.
       // V3.2068 owner defect: the registry missed the top HUD,
       // floating advisor and chips, and the size filter dropped
@@ -580,7 +674,45 @@ export function TutorialOverlay({ active, presented = false,
       window.removeEventListener('scroll', reloc, true);
       window.removeEventListener('resize', reloc);
     };
-  }, [active, step, beatTargetAr]);
+  }, [active, step, beatTargetAr, beatTargetKey]);
+
+  // V3.2486: pulse fixed to its ONE target — every
+  // frame re-measure only the cached element (or the
+  // world mark projection), so the ring rides the
+  // element/place while the map moves under it,
+  // never lagging 400ms or glowing everything. One
+  // rect read per frame; the scan stays at 400ms.
+  useEffect(() => {
+    if (!active || !step) return;
+    let raf = 0;
+    const near = (a: typeof ring, b: NonNullable<typeof ring>) =>
+      !!a && Math.abs(a.x - b.x) < 0.5 &&
+      Math.abs(a.y - b.y) < 0.5 &&
+      Math.abs(a.w - b.w) < 0.5 && Math.abs(a.h - b.h) < 0.5;
+    const track = () => {
+      raf = window.requestAnimationFrame(track);
+      if (beat?.target.kind === 'place') {
+        const pt = getMarkRectRef.current?.();
+        if (pt) {
+          const next = { x: pt.x - 36, y: pt.y - 36, w: 72, h: 72 };
+          setRing((prev) => near(prev, next) ? prev : next);
+        }
+        return;
+      }
+      const el = ringTargetRef.current;
+      if (!el || !el.isConnected) return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const next = clampGlowRing({
+        x: r.left - 6, y: r.top - 6,
+        w: r.width + 12, h: r.height + 12 },
+        window.innerWidth, window.innerHeight, null);
+      if (next) setRing((prev) => near(prev, next) ? prev : next);
+    };
+    raf = window.requestAnimationFrame(track);
+    return () => window.cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, step?.id, beat?.id, beatTargetKey]);
 
   // V3.1443: every remaining main lesson already taught early
   // means the program is done — save the end and close instead
@@ -768,7 +900,17 @@ export function TutorialOverlay({ active, presented = false,
           [data-tutorial-overlay] .tutorial-in,
         }
       `}</style>
-      {ring && (
+      {ring && beat?.target.kind !== 'place' && (
+        <button type="button" data-tutorial-guide-ring
+          aria-label="وديني هناك" onClick={pressGuideTarget}
+          className={`${idleHint && idleHint.level >= 2 ? 'tutorial-pulse-strong' : 'tutorial-pulse'} pointer-events-auto fixed rounded-2xl border-4 border-[#F2CA6B] bg-transparent shadow-[0_0_24px_6px_rgba(242,202,107,.75)]`}
+          style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }}>
+          {tutorialArrowSide(ring, window.innerHeight) === 'below'
+            ? <span aria-hidden className="tutorial-arrow absolute -bottom-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▲</span>
+            : <span aria-hidden className="tutorial-arrow absolute -top-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>}
+        </button>
+      )}
+      {ring && beat?.target.kind === 'place' && (
         <div aria-hidden className={`${idleHint && idleHint.level >= 2 ? 'tutorial-pulse-strong' : 'tutorial-pulse'} fixed rounded-2xl border-4 border-[#F2CA6B] shadow-[0_0_24px_6px_rgba(242,202,107,.75)]`}
           style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }}>
           {tutorialArrowSide(ring, window.innerHeight) === 'below'
@@ -808,6 +950,13 @@ export function TutorialOverlay({ active, presented = false,
           <span className="shrink-0 text-xs font-extrabold text-[#8A6D2F]">
             {index + 1}/{TUTORIAL_MAIN_STEPS.length}
           </span>
+        )}
+        {beat && beat.target.kind !== 'none' && (
+          <button type="button" onClick={pressGuideTarget}
+            disabled={celebrating}
+            className="min-h-11 shrink-0 rounded-full bg-[#14524A] px-3 text-sm font-black text-white shadow disabled:opacity-70">
+            وديني هناك
+          </button>
         )}
         {!beat && (
           <button type="button" onClick={understood} disabled={celebrating}

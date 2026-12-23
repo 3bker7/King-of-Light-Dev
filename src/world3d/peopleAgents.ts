@@ -6,6 +6,9 @@ import {
 } from './mergeStatic';
 import { visualRandom, CHILD_GARDEN_PLAY_CHANCE } from './visualRng';
 import { turnToward, gaitBlendStep } from './gaitMotion';
+import {
+  citizenModel, clipForCitizen, type CitizenRig,
+} from './citizenModel';
 import { actionPose, actionForRole, runFactorForSpeed } from './actionPose';
 import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
@@ -1091,6 +1094,19 @@ export class PeopleAgentsManager {
   // Mega-audit Tier 1 (V7): the advisor's figure at the palace — a
   // presentation-only courtier (never a citizen, never counted).
   private advisorAgent: LivingAgent | null = null;
+  // V3.2486: every built body registers here with its
+  // truthful tints; when the lazy citizen model lands
+  // each body swaps procedural -> rig in place (same
+  // bodyPivot, routine, heading). Until then, and on
+  // load failure, the procedural body IS the citizen.
+  private modelBodies = new Map<THREE.Group, {
+    rig: CitizenRig | null;
+    role: CitizenRoleId;
+    agentId: number;
+    shirt: number; pants: number; skin: number;
+    shemagh: number; woman: boolean;
+    prevX: number; prevZ: number; hasPrev: boolean;
+  }>();
   private advisorCubeId: number | null = null;
   // V5 Prompt 2 Element 2: Mosque anchors, prayer completion callback & off-screen attendee timers
   private mosqueSpots = new Map<number, BreakAnchorSpot>();
@@ -1520,6 +1536,14 @@ export class PeopleAgentsManager {
       this.hitMat,
       this.selectRingMat
     );
+    // V3.2486: lazy citizen model, once, after scene
+    // start (idle callback inside) — entry never waits
+    // on the 83,560-byte download; bodies built before
+    // it lands upgrade in place, failure keeps fallback.
+    citizenModel.ensureLoaded(() => {
+      for (const bodyPivot of this.modelBodies.keys())
+        this.attachCitizenModel(bodyPivot);
+    });
   }
 
   // V5 Prompt 8: lazily cached materials for truthful wardrobe colours.
@@ -1737,6 +1761,7 @@ export class PeopleAgentsManager {
 
   /** Perf68: merged per-body geometries must be freed on removal. */
   private removeAgentGroup(group: THREE.Group): void {
+    this.releaseModelBody(group);
     disposeMergedGeometries(group);
     this.group.remove(group);
   }
@@ -2190,7 +2215,127 @@ export class PeopleAgentsManager {
         }
       });
     }
+    // V3.2486: register truthful tints for the model
+    // swap (garment = role uniform / owned outfit /
+    // dress / child; advisor teal robe + gold shemagh).
+    const hexOf = (m: THREE.Material) =>
+      (m as THREE.MeshStandardMaterial).color?.getHex() ?? 0x8a6244;
+    this.modelBodies.set(bodyPivot, {
+      rig: null, role, agentId,
+      shirt: hexOf(garmentMat),
+      pants: hexOf(legMat),
+      skin: hexOf(skinMat),
+      shemagh: agentId === ADVISOR_AGENT_ID ? 0xd4af37
+        : isWoman ? hexOf(effectiveAccent
+            ?? this.scarfMats[Math.abs(variantIdx) % this.scarfMats.length])
+        : identity?.ageBand === 'elder' || role === 'elder'
+          ? 0xf5eedd
+          : effectiveAccent ? hexOf(effectiveAccent) : 0xefe6d0,
+      woman: isWoman,
+      prevX: 0, prevZ: 0, hasPrev: false,
+    });
+    this.attachCitizenModel(bodyPivot);
     return { root, bodyPivot, castingPivot, limbs };
+  }
+
+  /** V3.2486: swap one procedural body for the model
+   *  rig in place. No-op until the lazy load lands
+   *  (fallback) and idempotent after. Role kit (hats/
+   *  tools) stays fallback-only until hand-bone attach
+   *  is measured; role reads by truthful garment tint,
+   *  women by dress tint + skirt + scarf shemagh,
+   *  children by their 0.6 bodyPivot scale, advisor by
+   *  teal + gold shemagh + cloak/staff (keepWithModel). */
+  private attachCitizenModel(bodyPivot: THREE.Group): void {
+    const entry = this.modelBodies.get(bodyPivot);
+    if (!entry || entry.rig) return;
+    const rig = citizenModel.createRig({
+      agentId: entry.agentId,
+      shirt: entry.shirt, pants: entry.pants,
+      skin: entry.skin, shemagh: entry.shemagh,
+      woman: entry.woman, basic: this.touchSafe,
+    });
+    if (!rig) return;
+    entry.rig = rig;
+    bodyPivot.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh && !o.userData.keepWithModel)
+        mesh.visible = false;
+    });
+    if (entry.woman) {
+      const skirt = new THREE.Mesh(
+        this.dressConeGeo,
+        citizenModel.materialFor('shirt', entry.shirt, this.touchSafe));
+      skirt.scale.y = 0.55;
+      skirt.castShadow = true;
+      skirt.frustumCulled = false;
+      skirt.userData.agentId = entry.agentId;
+      skirt.userData.keepWithModel = true;
+      bodyPivot.add(skirt);
+      if (!rig.materials.includes(skirt.material as THREE.Material))
+        rig.materials.push(skirt.material as THREE.Material);
+    }
+    bodyPivot.add(rig.root);
+    if (this.touchSafe) {
+      for (const mat of rig.materials) {
+        const basic = mat as THREE.MeshBasicMaterial;
+        if (!this.basicPeopleMaterials.some((e) => e.mat === basic))
+          this.basicPeopleMaterials.push(
+            { mat: basic, base: basic.color.clone() });
+      }
+    }
+  }
+
+  /** V3.2486: forget rigs under a removed body (shared
+   *  geometry/materials are never disposed here). */
+  public releaseModelBody(root: THREE.Object3D): void {
+    root.traverse((o) => {
+      if (this.modelBodies.has(o as THREE.Group))
+        this.modelBodies.delete(o as THREE.Group);
+    });
+    if (this.modelBodies.has(root as THREE.Group))
+      this.modelBodies.delete(root as THREE.Group);
+  }
+
+  /** V3.2486: neighbour rig follows his real walk. */
+  public updateNeighbourModel(
+    bodyPivot: THREE.Group, moving: boolean, dt: number,
+  ): void {
+    const entry = this.modelBodies.get(bodyPivot);
+    if (entry?.rig && dt > 0)
+      entry.rig.update(dt, moving ? 'walk' : 'idle', moving ? 2 : 0);
+  }
+
+  /** V3.2486: advance mixers for VISIBLE bodies only
+   *  (FPS guard), clip by real displacement speed +
+   *  state + role. Teleports (door exits) never walk. */
+  private updateModelRigs(dt: number): void {
+    if (dt <= 0) return;
+    const step = (
+      bodyPivot: THREE.Group, x: number, z: number,
+      state: string, role: CitizenRoleId, visible: boolean,
+    ) => {
+      const entry = this.modelBodies.get(bodyPivot);
+      if (!entry?.rig) return;
+      const dist = entry.hasPrev
+        ? Math.hypot(x - entry.prevX, z - entry.prevZ) : 0;
+      entry.prevX = x; entry.prevZ = z; entry.hasPrev = true;
+      if (!visible) return;
+      const speed = dist > 3 ? 0 : dist / dt;
+      entry.rig.update(dt,
+        clipForCitizen({ speed, state, role }), speed);
+    };
+    for (const a of this.agents)
+      step(a.bodyPivot, a.x, a.z, a.state, a.role,
+        a.group.visible && !a.insideBuilding);
+    for (const c of this.campAgents.values())
+      step(c.bodyPivot, c.x, c.z,
+        c.mode === 'CAMPING' ? 'ON_BREAK' : 'TO_WORK',
+        c.role, c.group.visible);
+    if (this.advisorAgent)
+      step(this.advisorAgent.bodyPivot,
+        this.advisorAgent.x, this.advisorAgent.z,
+        'WAITING', 'manager', this.advisorAgent.group.visible);
   }
 
 
@@ -6519,16 +6664,19 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       this.wardrobeMaterial(0x0e3a34));
     cloak.castShadow = true;
     cloak.userData.agentId = ADVISOR_AGENT_ID;
+    cloak.userData.keepWithModel = true;
     built.bodyPivot.add(cloak);
     if (built.limbs.elbowR) {
       const staff = new THREE.Mesh(this.advisorStaffGeo, this.caneMat);
       staff.castShadow = true;
       staff.userData.agentId = ADVISOR_AGENT_ID;
+      staff.userData.keepWithModel = true;
       built.limbs.elbowR.add(staff);
       const knob = new THREE.Mesh(this.handGeo, this.goldTrimMat);
       knob.scale.setScalar(0.8);
       knob.position.y = 0.2;
       knob.userData.agentId = ADVISOR_AGENT_ID;
+      knob.userData.keepWithModel = true;
       built.limbs.elbowR.add(knob);
     }
     const y = this.getLandHeight(px, pz);
@@ -8477,6 +8625,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       adv.bodyPivot.rotation.z = Math.sin(adv.workPhase) * 0.03;
     }
 
+    this.updateModelRigs(dt);
+
     // Citizen-life round 2 (owner, 2026-12-05): «الشخصيات بيدخلوا في
     // بعض يخبطوا» — local separation, after every body has moved.
     this.applySeparation(dt);
@@ -8600,6 +8750,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       this.removeAgentGroup(c.group);
     }
     this.campAgents.clear();
+    this.modelBodies.clear();
     this.group.remove(this.selectedRingMesh);
     this.sharedGeos.forEach((g) => g.dispose());
     this.sharedMats.forEach((m) => m.dispose());

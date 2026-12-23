@@ -6824,6 +6824,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           ? worldRef.current?.projectWorldPoint(
               tutorialMarkPos.x, tutorialMarkPos.z) ?? null
           : null}
+        onGuidePlace={() => {
+          if (tutorialMarkPos)
+            worldRef.current?.focusOnWorldPoint(
+              tutorialMarkPos.x, tutorialMarkPos.z);
+        }}
         onUse={(flag) => setOpenedFlags((prev) =>
           prev.includes(flag) ? prev : [...prev, flag])}
         onClose={() => {

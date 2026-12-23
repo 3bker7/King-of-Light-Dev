@@ -780,6 +780,32 @@ export function createBlobShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+// V3.2486 Instinct: building contact shadow still not
+// visible — shared blob gradient dies to ~0.06 alpha
+// at the foundation edge (wall/corner measured
+// V3.2482) and people/animals must not darken with
+// it. Buildings get their OWN plateau gradient:
+// strong under the walls, still plainly dark at the
+// foundation edge, soft only past it.
+export function createBuildingContactShadowTexture():
+    THREE.CanvasTexture {
+  const size = 128;
+  const [canvas, ctx] = createCanvas(size, size);
+  const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+  // buildingContact stops (guard-measured)
+  grad.addColorStop(0, 'rgba(26, 18, 10, 0.66)');
+  grad.addColorStop(0.55, 'rgba(26, 18, 10, 0.56)');
+  grad.addColorStop(0.82, 'rgba(26, 18, 10, 0.40)');
+  grad.addColorStop(1, 'rgba(26, 18, 10, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 // V2.8 Flow water (owner: exploit Flow for images, supply material
 // + programmatic format since it has no project memory): inspected
 // before overlay — opaque JPEG, resized 512, made seamless

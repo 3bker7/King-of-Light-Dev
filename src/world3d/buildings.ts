@@ -4,6 +4,7 @@ import type { PackageId } from '../game/themePackages';
 import type { ThemeId } from '../game/types';
 import {
   createBlobShadowTexture,
+  createBuildingContactShadowTexture,
   createFunctionalSignTexture,
   type FunctionalSignKind,
   createLightBeamTexture,
@@ -38,6 +39,7 @@ export interface BuildingTexturesBundle {
   marble: THREE.CanvasTexture;
   packedEarth: THREE.CanvasTexture;
   blobShadow: THREE.CanvasTexture;
+  buildingContact: THREE.CanvasTexture;
   royalBanner: THREE.CanvasTexture;
   royalPlaza: THREE.CanvasTexture;
   pharaonicStripe: THREE.CanvasTexture;
@@ -87,6 +89,7 @@ export interface BuildingLibrary {
     royalPlaza: THREE.MeshStandardMaterial;
     packedEarth: THREE.MeshBasicMaterial;
     blobShadow: THREE.MeshBasicMaterial;
+    buildingShadow: THREE.MeshBasicMaterial;
     goldRing: THREE.MeshBasicMaterial;
     ringTrack: THREE.MeshBasicMaterial;
   };
@@ -238,6 +241,7 @@ export function createBuildingLibrary(
     marble: createMarbleTexture(4),
     packedEarth: createPackedEarthTexture(4),
     blobShadow: createBlobShadowTexture(),
+    buildingContact: createBuildingContactShadowTexture(),
     royalBanner: createRoyalBannerTexture(4),
     royalPlaza: createRoyalPlazaTexture(4),
     pharaonicStripe: createPharaonicStripeTexture(4),
@@ -492,6 +496,17 @@ export function createBuildingLibrary(
       map: tex.blobShadow,
       transparent: true,
       opacity: 0.85,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+    // V3.2486: buildings only — stronger plateau
+    // gradient (see textures.ts), same night fade.
+    buildingShadow: new THREE.MeshBasicMaterial({
+      map: tex.buildingContact,
+      transparent: true,
+      opacity: 0.92,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -5095,14 +5110,19 @@ export function createBuildingVisual(
     lib.materials.packedEarth
   );
   foundation.position.y = 0.03;
+  foundation.renderOrder = 1;
   foundation.name = 'groundFoundation';
   root.add(foundation);
 
   const blobShadow = new THREE.Mesh(
     footprint === 'full' ? lib.geometries.shadowFull : lib.geometries.shadowHalf,
-    lib.materials.blobShadow
+    lib.materials.buildingShadow
   );
   blobShadow.position.y = 0.05;
+  // V3.2486: transparent foundation (opacity .92,
+  // depthWrite false) could draw AFTER the shadow
+  // and wash it out — shadow always draws last.
+  blobShadow.renderOrder = 2;
   blobShadow.name = 'groundBlobShadow';
   root.add(blobShadow);
 

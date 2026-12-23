@@ -1,6 +1,6 @@
 {
- "version": "V3.2485",
- "digest": "65384b70a918d2bee4aab0429b6dcc0b300c1329dcc10b43eb23fdbcbeb8aad0",
+ "version": "V3.2486",
+ "digest": "35ef5543be1520fcc1d4240526b9aff62f0bf2bb1f40204bd1261eff1c2cec5c",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "50680f8c98f1e646ce701b8b11e7863ada303a330d5fddcf4f77dec1f974b09b"
+   "sha256": "43ef6f69e3a4de0da09315a21766bb1204ca8eff30487221de0618bae16dbb9d"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "81cfd23f89bfb0c1e1f2222737fc72ecec1b42f2f3a3ee13bf155d8ba5c34a5c"
+   "sha256": "18b6814d2946f7d257685a26acbfcd1caa502fb529ed468914f7695324937cd0"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "70ef5ed3ef5049cc81ef2d6cb8ef4894708fcd2ce698cf85f0a7a4ae9e60ea5a"
+   "sha256": "3bf529b1964c2b18be04cdd2ed0a9a60e0ff043527850fae5d313556049eb83a"
   },
   {
    "path": "src/game/visas.ts",
@@ -1600,7 +1600,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "e381c5f0c9943d57493ff71b311ac7be5a166dce0a7d10ae211b07ac52a4b5ba"
+   "sha256": "063ab199ea76d3792ba22d14d8ed4d130df30ce86e85343cfe6e86c3d6ff6690"
   },
   {
    "path": "src/world3d/actionPose.ts",
@@ -1616,11 +1616,15 @@
   },
   {
    "path": "src/world3d/buildings.ts",
-   "sha256": "e12c65d0954f498b6e6fd081c02f32f0ad0e18a79ad3f73105dd51ba449fc3a4"
+   "sha256": "15683e474c6db30f3e2689609df58632b381c3520f4f7a6e929a6551e08403b4"
   },
   {
    "path": "src/world3d/cemeteryVisuals.ts",
    "sha256": "3ca2de2297d8b25f0490093ee091fecfae2555e6cc93cb76170d82b4393000c9"
+  },
+  {
+   "path": "src/world3d/citizenModel.ts",
+   "sha256": "4599cde353b79796fc22775bfbb98adb8c75319c29e591fba8d9c2a24b55a626"
   },
   {
    "path": "src/world3d/framingCamera.ts",
@@ -1648,7 +1652,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "231149ec9d294e8c059d5fc3fdb0a8e46c23b8675cc7797456ea2dbd2ab4892b"
+   "sha256": "9ae1ee1c056d97ae83fe374461527ebd0c513e6fba0fa39e1def1bbb7f1c6e4d"
   },
   {
    "path": "src/world3d/placementCamera.ts",
@@ -1688,7 +1692,7 @@
   },
   {
    "path": "src/world3d/textures.ts",
-   "sha256": "e6a3eb2ab73e5462afacba76de753067760728fd766c3544b4d6fe5a86bec09d"
+   "sha256": "86890dcc5194914ede632b80e3429fb2d70bd3e4c310b973f833125258231df6"
   },
   {
    "path": "src/world3d/transportVisuals.ts",
