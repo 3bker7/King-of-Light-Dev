@@ -465,8 +465,14 @@ export function TopBar({
   // landscape header. Mirror the stock/FPS sibling band:
   // visual 36 + after ±4 = 44 touch, height-only so the
   // V3.2387 landscape width fit cannot regress.
+  // V3.2392: landscape width was still unguaranteed —
+  // portrait chips and both siblings (stock, FPS) carry
+  // min-w-11, chipCls did not; a one-digit chip below sm
+  // landscape models ~39px wide. The landscape min-w-11
+  // guarantee is a no-op at 844 (chip already ~45px), so
+  // the V3.2387 fit holds; it only lifts narrower chips.
   const chipCls =
-    'game-chip relative flex items-center justify-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] max-lg:landscape:min-h-[36px] after:absolute after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[8px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]';
+    'game-chip relative flex items-center justify-center gap-0.5 sm:gap-1 px-1 min-[400px]:px-1.5 sm:px-2 py-1 shrink-0 max-sm:portrait:gap-[2px] max-sm:portrait:px-1 max-sm:portrait:min-h-[28px] max-lg:landscape:min-h-[36px] max-lg:landscape:min-w-11 after:absolute after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[8px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
