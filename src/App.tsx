@@ -4083,8 +4083,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     } else if (action.type === 'open_bourse') {
       // Locked level-1 route is stopped by the AUD-11 guard above
       // with a simple reason; here the bourse is really available.
+      // V3.2469: available remedy closes scene like TopBar;
+      // the locked press above destroys nothing.
+      closeScenePanelsOnPhone();
       setBourseModalOpen(true);
     } else if (action.type === 'open_bank') {
+      closeScenePanelsOnPhone(); // V3.2469: as bourse remedy above
       setBankOverlayOpen(true);
     } else if (action.type === 'focus_cube') {
       setActiveBuildTheme(null);
@@ -4108,10 +4112,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setPulsingTheme(null);
       setOpenBuildCategory(action.category ?? CATEGORY_ORDER[0]);
     } else if (action.type === 'open_office') {
+      // V3.2469: capture palace return before closing
+      // (closing clears palace/selection), like Inspector.
       officeReturnToPalaceRef.current = palacePanelOpen;
+      closeScenePanelsOnPhone();
       setOpenOfficeTab(action.tab);
     } else if (action.type === 'open_objectives') {
-      setObjectivesOpen(true);
+      // V3.2469: route via the one-big-panel guard;
+      // already-open stays open (toggle would close it).
+      if (!objectivesOpen) handleToggleObjectives();
     } else if (action.type === 'open_kingdom') {
       setSelectedCubeId(null);
       clearCitizenSelection();
@@ -5107,7 +5116,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }}
         onOpenAdvisor={() => handleOpenAdvisor()}
         advisorStepAr={advisorStepAr}
-        onOpenHudDetail={(kind) => setHudDetail(kind)}
+        onOpenHudDetail={(kind) => {
+          // V3.2469: HUD layer replaces scene on phones,
+          // like Inspector gold and search HUD doors.
+          closeScenePanelsOnPhone();
+          setHudDetail(kind);
+        }}
         onOpenLevel={() => {
           // V3.1435: level badge opens challenge goals, where
           // «تفاصيل المستوى» lives; latch tutorial practice.
@@ -5375,7 +5389,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             alliedCount={alliedUids.size}
             onPublishMaterialRequest={handlePublishMaterialRequest}
             onCancelMaterialRequest={handleCancelMaterialRequest}
-            onOpenAlliance={() => { setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); }}
+            onOpenAlliance={() => { closeScenePanelsOnPhone(); setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); }} // V3.2469: alliance layer replaces scene on phones, like TopBar embassies
             onToggleKingdom={handleToggleKingdom}
             pastureAnimal={pastureAnimalChoice}
             onSetPastureAnimal={setPastureAnimalChoice}
@@ -5912,7 +5926,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }}
         onPublishMaterialRequest={handlePublishMaterialRequest}
         onCancelMaterialRequest={handleCancelMaterialRequest}
-        onOpenAlliance={() => { setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); }}
+        onOpenAlliance={() => { closeScenePanelsOnPhone(); setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); }} // V3.2469: alliance layer replaces scene on phones, like TopBar embassies
         alliedCount={alliedUids.size}
         onSetTaxPolicy={(mode, percent) =>
           dispatch({ type: 'SET_TAX_POLICY', mode, percent })
