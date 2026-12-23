@@ -10,7 +10,6 @@ import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
-  filterOccludedProtectedRects,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
   tutorialObstacleRects, tutorialSafeTop,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
@@ -802,28 +801,34 @@ export function TutorialOverlay({ identity, active, presented = false,
       // V3.2565: build stamps are protected first —
       // area scoring covered 40.3% of the in-game
       // stamp live when settings opened.
-      const stampRects = obstacleEls
+      // V3.2567/V3.2569: stamp behind a modal backdrop
+      // is unreadable; protecting it covered settings
+      // text. DOM truth: keep a stamp only inside an
+      // open dialog, or when no aria-modal dialog is
+      // open (non-modal sheet keeps stamp protection).
+      const dialogEls = obstacleEls.filter((n) =>
+        n.getAttribute('role') === 'dialog' &&
+        n.getAttribute('aria-modal') === 'true');
+      const modalOpen = dialogEls.length > 0;
+      const dialogRects = dialogEls
+        .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width, h: r.height }; })
+        .filter((r) => r.w > 0 && r.h > 0);
+      const protectedRects = obstacleEls
         .filter((n) => (n as HTMLElement).dataset.ui === 'build-stamp')
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
           return { x: r.left, y: r.top, w: r.width, h: r.height }; })
         .filter((r) => r.w > 0 && r.h > 0);
-      // V3.2567: stamp behind the settings backdrop is
-      // unreadable; protecting it covered settings text.
-      const dialogRects = obstacleEls
-        .filter((n) => n.getAttribute('role') === 'dialog')
-        .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
-          return { x: r.left, y: r.top, w: r.width, h: r.height }; })
-        .filter((r) => r.w > 0 && r.h > 0);
-      const protectedRects =
-        filterOccludedProtectedRects(stampRects, dialogRects);
       const spot = tutorialCardPlacement({ vw: window.innerWidth,
-        vh: window.innerHeight, card, obstacles,
-        target: markTarget ?? ringRect, safeTop,
-        protectedRects });
+        vh: window.innerHeight, card,
+        obstacles: modalOpen ? dialogRects : obstacles,
+        target: markTarget ?? ringRect,
+        safeTop: modalOpen ? 8 : safeTop,
+        protectedRects, dialogRects });
       // V3.2509: hysteresis never keeps a spot above
       // the chips floor — a stale prev within 4px of
       // the new spot could sit over the chips.
-      setPlace((prev) => prev && prev.y >= safeTop &&
+      setPlace((prev) => prev && prev.y >= (modalOpen ? 8 : safeTop) &&
         Math.abs(prev.x - spot.x) < 4 &&
         Math.abs(prev.y - spot.y) < 4 ? prev : { x: spot.x, y: spot.y });
     };

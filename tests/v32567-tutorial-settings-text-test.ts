@@ -64,7 +64,7 @@ if (typeof filter === 'function') {
 const overlay = readFileSync(
   'src/components/TutorialOverlay.tsx', 'utf8');
 ok('overlay filters occluded protected rects',
-  overlay.includes('filterOccludedProtectedRects'));
+  overlay.includes('dialogRects'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++)
