@@ -161,36 +161,40 @@ export function ProvincePanel({
 
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2.5 space-y-2.5">
 
-      {/* Arrival Camp status strip when active */}
-      {hasCampActivity && (
-        <div ref={campRef} className="rounded-xl bg-[#FDF3DF] border border-[#DFB968] p-2.5 space-y-1">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#2B2118]">
-              <Tent className="w-3.5 h-3.5 text-[#B85D3B]" />
-              <span>مخيم الوصول</span>
-            </div>
-            <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
-              {state.camp.residentIds.length} / 6
-            </span>
+      {/* Arrival Camp section always present: search lands here by
+          name, so an empty camp states itself instead of vanishing. */}
+      <div ref={campRef} className="rounded-xl bg-[#FDF3DF] border border-[#DFB968] p-2.5 space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#2B2118]">
+            <Tent className="w-3.5 h-3.5 text-[#B85D3B]" />
+            <span>مخيم الوصول</span>
           </div>
-          {state.pendingArrivals > 0 && (
-            <div className="text-xs font-bold text-[#9E2E22]">
-              {newcomersCountAr(state.pendingArrivals)} في الطريق
-              <div>ومفيش معاد وصول مضمون</div>
-            </div>
-          )}
-          {state.camp.cubeId !== null && (
-            <button
-              type="button"
-              onClick={() => { onToggle(); onFlyToCube(state.camp.cubeId!); }}
-              className="mt-0.5 min-h-11 px-3 inline-flex items-center gap-1 rounded-xl bg-[#14524A] text-white text-[12px] font-extrabold"
-            >
-              <Compass className="w-3 h-3" />
-              <span>انتقال إلى المخيم</span>
-            </button>
-          )}
+          <span className="text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
+            {state.camp.residentIds.length} / 6
+          </span>
         </div>
-      )}
+        {!hasCampActivity && (
+          <div className="text-xs font-bold text-[#6F5C43]">
+            المخيم فاضي دلوقتي
+          </div>
+        )}
+        {state.pendingArrivals > 0 && (
+          <div className="text-xs font-bold text-[#9E2E22]">
+            {newcomersCountAr(state.pendingArrivals)} في الطريق
+            <div>ومفيش معاد وصول مضمون</div>
+          </div>
+        )}
+        {state.camp.cubeId !== null && (
+          <button
+            type="button"
+            onClick={() => { onToggle(); onFlyToCube(state.camp.cubeId!); }}
+            className="mt-0.5 min-h-11 px-3 inline-flex items-center gap-1 rounded-xl bg-[#14524A] text-white text-[12px] font-extrabold"
+          >
+            <Compass className="w-3 h-3" />
+            <span>انتقال إلى المخيم</span>
+          </button>
+        )}
+      </div>
 
       {/* Provinces list sorted by population DESC */}
       <ul className="space-y-1.5">
