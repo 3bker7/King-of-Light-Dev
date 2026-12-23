@@ -1661,6 +1661,7 @@ export const CURATED = [
   'tests/v32515-shadow-ground-advisor-leading-test.ts',
   'tests/v32516-citizen-scene-free-normal-align-test.ts',
   'tests/v32517-glb-integer-shared-stride-test.ts',
+  'tests/v32518-movement-mark-kind-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

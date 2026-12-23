@@ -2977,6 +2977,23 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // materials missing, placement invalid) so the bar vanishes on its
   // own. With coins toggled the purse grows first, so funding is left
   // to the reducer and the button stays enabled.
+  // V3.2518: real mark kind for place text — blue
+  // owned plot, else yellow buy+build, else none.
+  // Same verdicts the marks render; never orders a
+  // blue mark while only yellow (gold) exists.
+  const placementMarkKind = useMemo((): 'blue' | 'yellow' | null => {
+    if (!activeBuildTheme) return null;
+    const ctx = placementContextOf(state, isDeveloperModeActive);
+    if (validPlacementPlots(ctx, activeBuildTheme).length)
+      return 'blue';
+    const yellow = state.cubes.some((c) =>
+      c.owner !== 'player' &&
+      isPurchasableNeutralCube(state.cubes, c) &&
+      evaluatePlacement(ctx, c, activeBuildTheme,
+        { assumeOwned: true }).valid);
+    return yellow ? 'yellow' : null;
+  }, [state, activeBuildTheme, isDeveloperModeActive]);
+
   const landBuildOfferDetails = useMemo(() => {
     if (!landBuildOffer || !activeBuildTheme) return null;
     const cube = state.cubes[landBuildOffer.cubeId];
@@ -5753,6 +5770,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             selectedCitizenId={selectedCitizenId}
             followCitizenId={followCitizenId}
             activeBuildTheme={activeBuildTheme}
+            markKind={placementMarkKind}
             bridges={state.bridges ?? []}
             activeBridgeKind={activeBridgeKind}
             landRequests={state.landRequests}
@@ -6962,6 +6980,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         buildSheetOpen={isNarrow && !!openBuildCategory}
         openBuildCategory={openBuildCategory}
         activeBuildTheme={activeBuildTheme}
+        markKind={placementMarkKind}
         getMarkRect={() => activeBuildTheme && tutorialMarkPos
           ? worldRef.current?.projectWorldPoint(
               tutorialMarkPos.x, tutorialMarkPos.z) ?? null

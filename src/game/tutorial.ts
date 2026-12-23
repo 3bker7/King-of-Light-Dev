@@ -1311,11 +1311,25 @@ export function tutorialOpenBeat(theme: string,
       ? practiceFlags.includes(`build-opened:${cat}`)
       : liveOpenCategory === cat) };
 }
+// V3.2518 Instinct live V3.2516: place text ordered
+// a blue mark while the lawful mark on screen could
+// be yellow (buy+build, gold spent) or none at all.
+// The label carries the real kind; yellow names the
+// spending, none invents no mark.
+export type PlacementMarkKind = 'blue' | 'yellow' | null;
+export function placementMarkLabelAr(
+  kind: PlacementMarkKind): string {
+  return kind === 'blue' ? 'حطه على علامة زرقاء'
+    : kind === 'yellow'
+      ? 'حطه على علامة صفراء: شراء وبناء'
+      : 'مفيش علامة متاحة دلوقتي';
+}
 export function tutorialBeats(step: TutorialStep,
   buildingThemes: string[], practiceFlags: string[] = [],
   playerLevel = 1, replay = false,
   liveOpenCategory?: string | null,
-  liveActiveBuildTheme?: string | null): TutorialBeat[] {
+  liveActiveBuildTheme?: string | null,
+  markKind: PlacementMarkKind = 'blue'): TutorialBeat[] {
   // V3.2504 Instinct live V3.2497: cancelling
   // placement left «حطه على علامة زرقاء» current
   // with no marks/ring — theme-chosen latches
@@ -1351,7 +1365,7 @@ export function tutorialBeats(step: TutorialStep,
       { id: 'choose', labelAr: 'اختر بطاقة بئر ماء',
         targetAr: 'بطاقة بناء بئر ماء',
         target: { kind: 'card', theme: 'well' }, done: chosen },
-      { id: 'place', labelAr: 'حطه على علامة زرقاء',
+      { id: 'place', labelAr: placementMarkLabelAr(markKind),
         targetAr: '', target: { kind: 'place',
           theme: liveActiveBuildTheme ?? 'well' },
         done: placed },
@@ -1475,7 +1489,7 @@ export function tutorialBeats(step: TutorialStep,
       { id: 'choose', labelAr: tutorialChooseLabelAr(missing, name),
         targetAr: `بطاقة بناء ${name}`,
         target: { kind: 'card', theme: missing }, done: chosen },
-      { id: 'place', labelAr: 'حطه على علامة زرقاء',
+      { id: 'place', labelAr: placementMarkLabelAr(markKind),
         targetAr: '', target: { kind: 'place', theme: missing },
         done: false },
     ];
@@ -1515,7 +1529,7 @@ export function tutorialBeats(step: TutorialStep,
     { id: 'choose', labelAr: tutorialChooseLabelAr(walkTheme, name),
       targetAr: `بطاقة بناء ${name}`,
       target: { kind: 'card', theme: walkTheme }, done: chosen },
-    { id: 'place', labelAr: 'حطه على علامة زرقاء',
+    { id: 'place', labelAr: placementMarkLabelAr(markKind),
       targetAr: '', target: { kind: 'place',
         theme: liveActiveBuildTheme !== null &&
           liveActiveBuildTheme !== undefined &&

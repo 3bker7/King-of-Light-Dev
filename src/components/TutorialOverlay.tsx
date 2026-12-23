@@ -48,7 +48,7 @@ export function TutorialOverlay({ active, presented = false,
   playerLevel = 1, onUse,
   onOptionsOpenChange, optionsCloseSignal = 0,
   buildSheetOpen = false, openBuildCategory,
-  activeBuildTheme, getMarkRect, onGuidePlace }: {
+  activeBuildTheme, markKind = 'blue', getMarkRect, onGuidePlace }: {
   active: boolean;
   /** V3.2339: lesson armed/presented even while a panel
    *  gate hides the card — baseline captures at arming. */
@@ -87,6 +87,8 @@ export function TutorialOverlay({ active, presented = false,
    *  placement returns beats to choose/open instead
    *  of ordering a blue mark that no longer exists. */
   activeBuildTheme?: string | null;
+  /** V3.2518: real mark kind for place text. */
+  markKind?: 'blue' | 'yellow' | null;
   getMarkRect?: () => { x: number; y: number } | null;
   /** V3.2486: guide press on a place beat flies the
    *  camera to the real blue mark (App owns camera). */
@@ -143,7 +145,7 @@ export function TutorialOverlay({ active, presented = false,
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
   // V3.2065: build steps walk open -> choose card -> place;
   // the glow rings the current beat's real place.
-  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay, openBuildCategory, activeBuildTheme) : [];
+  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay, openBuildCategory, activeBuildTheme, markKind) : [];
   const beat = currentTutorialBeat(beats);
   const beatTargetAr = beat ? beat.targetAr : step?.targetAr ?? '';
   // V3.2485: exact typed element first; Arabic label

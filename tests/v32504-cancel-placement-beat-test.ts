@@ -101,10 +101,11 @@ ok('chain placing missing link is place',
 ok('app passes activeBuildTheme to overlay',
   read('src/App.tsx').includes(
     'activeBuildTheme={activeBuildTheme}\n' +
+    '        markKind={placementMarkKind}\n' +
     '        getMarkRect'));
 ok('overlay forwards live theme to beats',
   read('src/components/TutorialOverlay.tsx')
-    .includes('openBuildCategory, activeBuildTheme)'));
+    .includes('openBuildCategory, activeBuildTheme, markKind)'));
 
 let s = createFreshGameState();
 for (let i = 0; i < 60; i++)

@@ -62,6 +62,8 @@ interface WorldCanvasProps {
   selectedCitizenId: number | null;
   followCitizenId: number | null;
   activeBuildTheme: ThemeId | null;
+  /** V3.2518: real mark kind for banner text. */
+  markKind?: 'blue' | 'yellow' | null;
   staffedSlots: Set<string>;
   provinces: Province[];
   camp: ArrivalCamp;
@@ -134,6 +136,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       selectedCitizenId,
       followCitizenId,
       activeBuildTheme,
+      markKind = 'blue',
       staffedSlots,
       provinces,
       camp,
@@ -481,7 +484,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
               <span className="min-w-0">
                 {activeBuildTheme
                   ? STRINGS.buildDock.activeHint(
-                      STRINGS.themes[activeBuildTheme].name
+                      STRINGS.themes[activeBuildTheme].name, markKind
                     )
                   : activeBridgeKind ? `انقر مكانًا لوضع ${BRIDGE_DEFS[activeBridgeKind].nameAr}` : ''}
                 {activeBuildTheme ? (

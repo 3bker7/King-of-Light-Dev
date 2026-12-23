@@ -408,7 +408,10 @@ export const STRINGS = {
   buildDock: {
     title: 'قائمة البناء',
     cancelBuild: 'إلغاء البناء',
-    activeHint: (themeName: string) => `انقر علامة زرقاء لوضع ${themeName}`,
+    activeHint: (themeName: string, kind: 'blue' | 'yellow' | null = 'blue') =>
+      kind === 'yellow' ? `انقر علامة صفراء لشراء وبناء ${themeName}`
+      : kind === 'blue' ? `انقر علامة زرقاء لوضع ${themeName}`
+      : 'مفيش علامة متاحة دلوقتي',
     goldUnit: 'ذهب',
     workersNeeded: (n: number) => (n === 0 ? 'بدون عمال' : n === 1 ? 'عامل واحد' : n === 2 ? 'عاملان' : `${n} عمال`),
     rockyOnlyTag: 'أرض صخرية فقط',

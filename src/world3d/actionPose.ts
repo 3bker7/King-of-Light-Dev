@@ -285,8 +285,8 @@ export function actionForRole(role: string, themeId?: string): CitizenAction {
 
 /** 0 = walking gait, 1 = full run, by actual ground speed. */
 export function runFactorForSpeed(speed: number): number {
-  if (!Number.isFinite(speed) || speed <= 2.1) return 0;
-  if (speed >= 2.9) return 1;
-  const t = (speed - 2.1) / 0.8;
+  if (!Number.isFinite(speed) || speed <= 2.4) return 0;
+  if (speed >= 3.2) return 1;
+  const t = (speed - 2.4) / 0.8;
   return t * t * (3 - 2 * t);
 }

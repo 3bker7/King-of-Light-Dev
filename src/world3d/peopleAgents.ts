@@ -785,13 +785,13 @@ export function themeToWorkerRole(themeId: ThemeId): CitizenRoleId | null {
 function getBaseSpeedForRole(role: CitizenRoleId): number {
   switch (role) {
     case 'elder':
-      return 1.1;
+      return 1.25; // V3.2518
     case 'manager':
       return 2.3;
     case 'child':
       return 2.6;
     default:
-      return 2.0;
+      return 2.3; // V3.2518
   }
 }
 
@@ -2618,10 +2618,10 @@ export class PeopleAgentsManager {
       const dist = Math.hypot(dx, dz);
       if (dist < 0.12) {
         a.millTarget = null;
-        a.millTimer = 0.8 + visualRandom() * 1.4; // V3.2480 owner: slow net movement
+        a.millTimer = 0.7 + visualRandom() * 1.0; // V3.2518 duty cycle
         return false;
       }
-      const step = Math.min(dist, a.speed * 0.8 * a.paceFactor * dt); // V3.2480
+      const step = Math.min(dist, a.speed * 0.85 * a.paceFactor * dt); // V3.2480
       a.x += (dx / dist) * step;
       a.z += (dz / dist) * step;
       a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
@@ -2657,7 +2657,7 @@ export class PeopleAgentsManager {
     const crowdedEscape = nearest < 1.0 && a.conversationPartnerId === null;
     a.millTimer -= dt;
     if (a.millTimer > 0 && !crowdedEscape) return false;
-    a.millTimer = crowdedEscape ? 0.4 : 0.5 + visualRandom() * 1; // V3.2480
+    a.millTimer = crowdedEscape ? 0.3 : 0.4 + visualRandom() * 0.8; // V3.2480
     if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
     const baseAng = deterministicUnit(a.id * 197 + 31) * Math.PI * 2 +
       visualRandom() * Math.PI * 2;
@@ -3020,8 +3020,8 @@ export class PeopleAgentsManager {
         }
         if (iter === 0 && a) {
           a.yieldFactor = blocked
-            ? Math.max(0.35, a.yieldFactor - dt * 4)
-            : Math.min(1, a.yieldFactor + dt * 1.5);
+            ? Math.max(0.45, a.yieldFactor - dt * 4)
+            : Math.min(1, a.yieldFactor + dt * 2);
         }
 
         // Strong overshoot gain: the push must carry the body PAST
@@ -8029,7 +8029,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // the next work spot — it must never cross water or a
             // footprint (a farmer stranded on the wrong bank by a
             // removed bridge walked through the sea this way).
-            const spotStep = Math.min(dSpot, a.speed * 0.8 * a.paceFactor * dt); // V3.2480
+            const spotStep = Math.min(dSpot, a.speed * 0.85 * a.paceFactor * dt); // V3.2480
             const spotNx = dSpot > 0 ? a.x + (dSpotX / dSpot) * spotStep : a.x;
             const spotNz = dSpot > 0 ? a.z + (dSpotZ / dSpot) * spotStep : a.z;
             const spotLawful = !this.overWater(spotNx, spotNz)
@@ -8504,7 +8504,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 }
               }
             }
-            a.speedBlend = Math.min(1, a.speedBlend + dt / 0.45);
+            a.speedBlend = Math.min(1, a.speedBlend + dt / 0.32);
             let remaining = dist;
             for (let i = a.waypointIdx + 1; i < a.waypoints.length; i++) {
               remaining += Math.hypot(
@@ -8512,7 +8512,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 a.waypoints[i].z - a.waypoints[i - 1].z
               );
             }
-            const easeOut = 0.45 + 0.55 * Math.min(1, Math.max(0, (remaining - 0.35) / 0.9));
+            const easeOut = 0.55 + 0.45 * Math.min(1, Math.max(0, (remaining - 0.35) / 0.9));
             const moveFactor = a.speedBlend * easeOut;
             const step = Math.min(dist, a.speed * a.paceFactor * moveFactor * a.yieldFactor * dt);
             // Vision steering (owner: 3-cube vision field): sense
