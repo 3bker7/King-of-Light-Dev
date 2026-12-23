@@ -1076,7 +1076,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (kind === 'notifications') setNotificationsOpen(false);
     else if (kind === 'stock') setStockOpen(false);
     else if (kind === 'search') setSearchPanelOpen(false);
-    else if (kind === 'hud') setHudDetail(null);
+    else if (kind === 'hud') { setHudDetail(null); setPeopleFilterRequest(null); } // V3.2436: Escape/replacement close clears like X, else manual reopen re-jumps to stale filter
     else if (kind === 'office') {
       // Replaced, not closed back to the palace: no resurrection
       // of the palace card under the panel that replaced it.
@@ -5043,6 +5043,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             // resolve to the live agent like search/family (V3.664)
             // or the card opens a different citizen.
             setHudDetail(null);
+            setPeopleFilterRequest(null);
             handleSelectCitizenByRegistryId(citizenId);
           }}
           onFix={(target: SatisfactionFixTarget, reasonId?: string) => {
@@ -5061,6 +5062,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               return;
             }
             setHudDetail(null);
+            setPeopleFilterRequest(null);
             if (target.kind === 'cube') {
               setSelectedCubeId(target.cubeId);
               worldRef.current?.focusOnCube(target.cubeId);

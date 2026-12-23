@@ -86,6 +86,12 @@ export function HudDetailsPanel({
       ? peopleFilterRequest
       : null;
   useEffect(() => {
+    // V3.2436: leaving population before the 120ms timer fired
+    // cancelled consumption, so returning re-landed; consume now.
+    if (activePeopleFilterRequest && kind !== 'population') {
+      setConsumedPeopleFilterNonce(activePeopleFilterRequest.nonce);
+      return;
+    }
     if (!activePeopleFilterRequest || kind !== 'population') return;
     const t = setTimeout(() => {
       setConsumedPeopleFilterNonce(activePeopleFilterRequest.nonce);
