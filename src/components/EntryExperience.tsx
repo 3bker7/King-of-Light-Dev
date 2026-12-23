@@ -256,7 +256,9 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // is confirmed by explicit login in this entry OR that press; the
   // earliest unseen unlocked part then shows before any game UI.
   const [loreDoneFor, setLoreDoneFor] = useState<string | null>(null);
-  const [signedInThisEntry, setSignedInThisEntry] = useState(false);
+  // V3.2561: uid-bound; a bare boolean was inherited by
+  // account B after an external A->B switch.
+  const [signedInUid, setSignedInUid] = useState<string | null>(null);
   const [loreRequestedFor, setLoreRequestedFor] = useState<string | null>(null);
   const [enterAfterLore, setEnterAfterLore] = useState(false);
   // Ahmed 2026-12-14 entry sequence: press «دخول المملكة» -> in the
@@ -468,7 +470,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           return;
         }
         justSignedInUidRef.current = u.uid;
-        setSignedInThisEntry(true);
+        setSignedInUid(u.uid);
         setUser(u);
         noteBootUser();
         setAuthResolved(true);
@@ -934,7 +936,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // Explicit login this entry (new player): story first, before any
   // game UI/naming — queue the full story up to the level limit.
   useEffect(() => {
-    if (!loaded || !user || !signedInThisEntry || storyQueue || entering || awaitStartPlay || cloudGateBlocksEntry) return;
+    if (!loaded || !user || signedInUid !== user.uid || storyQueue || entering || awaitStartPlay || cloudGateBlocksEntry) return;
     if (loreDoneFor === user.uid) return;
     const due = lorePartsDueUpToLevel(playerLevel, seenLoreParts(user.uid));
     if (due.length > 0) {
@@ -943,7 +945,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       setStoryIdx(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, user, signedInThisEntry, playerLevel, cloudGateBlocksEntry]);
+  }, [loaded, user, signedInUid, playerLevel, cloudGateBlocksEntry]);
 
   // If the real level arrives while «بدء اللعب» waits, the newly due
   // part plays first — the start screen never hides an owed part.
@@ -964,8 +966,8 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     setAuthError(null);
     justSignedInUidRef.current = 'pending';
     try {
-      await signInWithGoogle();
-      setSignedInThisEntry(true);
+      const signed = await signInWithGoogle();
+      if (signed) setSignedInUid(signed.uid);
       // The auth subscription flips `user`; App's own subscription
       // bootstraps the cloud session (download/register) in parallel.
     } catch (err) {
@@ -982,7 +984,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     try {
       await signOutWorld();
       justSignedInUidRef.current = null;
-      setSignedInThisEntry(false);
+      setSignedInUid(null);
       setLoreRequestedFor(null);
       setEnterAfterLore(false);
       setEntering(false);
