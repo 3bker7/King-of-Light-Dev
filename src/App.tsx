@@ -36,7 +36,7 @@ import {
   type EntryCloudGate,
 } from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
-import { ADVISOR_PILL_DISMISSAL_STORAGE_KEY, addAdvisorPillDismissal, advisorPillDismissed, deriveFirstStep, isFirstMonthKingdom, mainScreenAdvisorStepAr, parseAdvisorPillDismissalKeys } from './game/advisor';
+import { addAdvisorPillDismissal, advisorPillDismissed, clearAdvisorPillDismissals, deriveFirstStep, isFirstMonthKingdom, loadAdvisorPillDismissals, mainScreenAdvisorStepAr, migrateLegacyAdvisorPillDismissals, saveAdvisorPillDismissals } from './game/advisor';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
 import {
@@ -529,12 +529,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // derives.
   // V3.1456: a set of this month's dismissals — closing a second
   // step must not resurrect the first one closed this month.
-  const [dismissedPillKeys, setDismissedPillKeys] = useState<string[]>(() => {
-    try {
-      return parseAdvisorPillDismissalKeys(
-        localStorage.getItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY));
-    } catch { return []; }
-  });
+  const [dismissedPillKeys, setDismissedPillKeys] = useState<string[]>([]);
   const [worldReady, setWorldReady] = useState(false);
   useEffect(() => {
     // "World ready" = the world beneath the entry screen has actually
@@ -1391,6 +1386,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const tutorialReady = tutorialIdentity !== null && (!worldUser || entered
     || (entryCloudGate?.uid === worldUser.uid
       && entryCloudGate.status !== 'pending'));
+  useEffect(() => { if (tutorialIdentity) setDismissedPillKeys(loadAdvisorPillDismissals(tutorialIdentity)); }, [tutorialIdentity]);
   const tutorialIdentityRef = useRef<string | null>(null);
   // V3.383: mirrors `entered` for async bootstrap closures, and
   // remembers a uid whose newer cloud save arrived after entry —
@@ -2081,7 +2077,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       // V3.2538: legacy tutorial migration while the cloud-slot
       // marker still names the previous owner, before any
       // bootstrap marker write for the arriving identity.
-      migrateLegacyTutorialProgress(u?.uid ?? null, readCloudSlotOwnerUid());
+      migrateLegacyTutorialProgress(u?.uid ?? null, readCloudSlotOwnerUid()); migrateLegacyAdvisorPillDismissals(u?.uid ?? null, readCloudSlotOwnerUid());
       setWorldUser(u);
       setAuthResolved(true);
       // V3.2459: any uid change invalidates in-flight market/
@@ -5197,7 +5193,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // V3.1454: the new reign still gets first-month guidance —
     // the old reign's saved pill dismissal does not carry over.
     setDismissedPillKeys([]);
-    try { localStorage.removeItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY); } catch { /* private mode */ }
+    if (tutorialIdentity) clearAdvisorPillDismissals(tutorialIdentity);
     setJitStepId(null);
     setReplayStepId(null);
     setTutorialGuideOpen(false);
@@ -5503,7 +5499,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               onClick={() => {
                 const keys = addAdvisorPillDismissal(dismissedPillKeys, state.totalMonths, step.id);
                 setDismissedPillKeys(keys);
-                try { localStorage.setItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY, JSON.stringify(keys)); } catch { /* private mode */ }
+                if (tutorialIdentity) saveAdvisorPillDismissals(tutorialIdentity, keys);
               }}
               className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-white/80 hover:text-white text-xs font-extrabold"
             >

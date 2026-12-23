@@ -1255,6 +1255,11 @@ export function parseAdvisorPillDismissalKeys(
   return keys.slice(-64);
 }
 
+export function advisorPillDismissalStorageKey(identity:string):string{return `noor:advisor-pill-dismissed:v2:${encodeURIComponent(identity)}`;}
+export function loadAdvisorPillDismissals(identity:string):string[]{try{return parseAdvisorPillDismissalKeys(localStorage.getItem(advisorPillDismissalStorageKey(identity)));}catch{return[];}}
+export function saveAdvisorPillDismissals(identity:string,keys:string[]):void{try{localStorage.setItem(advisorPillDismissalStorageKey(identity),JSON.stringify(keys));}catch{}}
+export function clearAdvisorPillDismissals(identity:string):void{try{localStorage.removeItem(advisorPillDismissalStorageKey(identity));}catch{}}
+export function migrateLegacyAdvisorPillDismissals(uid:string|null,slotOwnerUid:string|null):void{try{const raw=localStorage.getItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY);if(!raw)return;if(slotOwnerUid&&slotOwnerUid!==uid)return;const identity=uid?`uid:${uid}`:'guest';if(parseAdvisorPillDismissalKeys(raw).length===0){if(slotOwnerUid===uid)localStorage.removeItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY);return;}if(localStorage.getItem(advisorPillDismissalStorageKey(identity))!==null){localStorage.removeItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY);return;}localStorage.setItem(advisorPillDismissalStorageKey(identity),raw);if(localStorage.getItem(advisorPillDismissalStorageKey(identity))===raw)localStorage.removeItem(ADVISOR_PILL_DISMISSAL_STORAGE_KEY);}catch{}}
 export function addAdvisorPillDismissal(
   keys: string[],
   totalMonths: number,
