@@ -2688,7 +2688,7 @@ export function Inspector({
                       <span className="text-xs font-bold text-[#7C684C] shrink-0 tabular-nums-latin">
                         {entry.day === 0 ? 'تأسيس' : `ي${entry.day}`}
                       </span>
-                      <span className="font-bold text-[#2B2118] truncate">
+                      <span className="font-bold text-[#2B2118] min-w-0 leading-snug break-words whitespace-pre-line">
                         {entry.labelAr}
                       </span>
                     </div>
