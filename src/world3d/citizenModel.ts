@@ -10,6 +10,7 @@
 // Clones share geometry (SkeletonUtils) and cached
 // tint materials; only skeletons/mixers are per body.
 import * as THREE from 'three';
+import { actionForRole } from './actionPose';
 
 export const CITIZEN_MODEL_URL =
   '/models/citizen-quaternius-pruned.glb';
@@ -42,13 +43,24 @@ const PUNCH_ROLES: ReadonlySet<string> = new Set([
 /** Clip by the agent's REAL ground speed and state:
  *  moving walks at his pace, strike-work punches,
  *  everything else idles (bodyPivot poses for pray/
- *  eat/play/talk still ride on top in peopleAgents). */
+ *  eat/play/talk still ride on top in peopleAgents).
+ *  V3.2526: theme rides along — workshop/blacksmith/
+ *  shoe staff carry role 'shopkeeper' while their
+ *  pose law is hammer, so role alone idled the rig
+ *  at the bench. Same actionForRole law as the pose:
+ *  strike actions punch, serve/tend/fish idle. */
+const STRIKE_ACTIONS: ReadonlySet<string> = new Set([
+  'dig', 'hoe', 'saw', 'hammer', 'knead',
+]);
 export function clipForCitizen(input: {
   speed: number; state: string; role: string;
+  themeId?: string;
 }): CitizenClip {
   if (input.speed > 0.12) return 'walk';
-  if (input.state === 'WORKING' && PUNCH_ROLES.has(input.role))
-    return 'punch';
+  if (input.state === 'WORKING' && (
+    PUNCH_ROLES.has(input.role) ||
+    STRIKE_ACTIONS.has(actionForRole(input.role, input.themeId))
+  )) return 'punch';
   return 'idle';
 }
 

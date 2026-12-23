@@ -2353,6 +2353,7 @@ export class PeopleAgentsManager {
     const step = (
       bodyPivot: THREE.Group, x: number, z: number,
       state: string, role: CitizenRoleId, visible: boolean,
+      themeId?: string,
     ) => {
       const entry = this.modelBodies.get(bodyPivot);
       if (!entry?.rig) return;
@@ -2362,12 +2363,12 @@ export class PeopleAgentsManager {
       if (!visible) return;
       const speed = dist > 3 ? 0 : dist / dt;
       entry.rig.update(dt,
-        clipForCitizen({ speed, state, role }), speed,
+        clipForCitizen({ speed, state, role, themeId }), speed,
         bodyPivot.scale.y / ADULT_MESH_SCALE);
     };
     for (const a of this.agents)
       step(a.bodyPivot, a.x + a.sepX, a.z + a.sepZ, a.state, a.role,
-        a.group.visible && !a.insideBuilding);
+        a.group.visible && !a.insideBuilding, a.workSpot?.themeId);
     for (const c of this.campAgents.values())
       step(c.bodyPivot, c.x + c.sepX, c.z + c.sepZ,
         c.mode === 'CAMPING' ? 'ON_BREAK' : 'TO_WORK',
