@@ -776,7 +776,9 @@ export function TopBar({
             unreachable). Now a real 44px touch segment joined to
             the menu pill; advice opens from main screen with no
             extra block. At 2xl the header advisor row carries it. */}
-        <div className="2xl:hidden flex items-center gap-1.5 max-sm:portrait:max-w-[calc(100vw-16px)]">
+        {/* V3.2511 Instinct: advisor step clipped 3px
+            portrait — reclaim chrome, keep touch. */}
+        <div className="2xl:hidden flex items-center gap-1.5 max-sm:portrait:gap-1 max-sm:portrait:max-w-[calc(100vw-16px)]">
         <button
           type="button"
           data-ui="menu-pill"
@@ -788,7 +790,7 @@ export function TopBar({
               ? 'إخفاء القائمة'
               : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${alertsCountAr(sideMenuBadge)}` : ''}`
           }
-          className="2xl:hidden relative flex items-center gap-1.5 min-h-11 px-3 max-sm:portrait:min-h-9 max-sm:portrait:px-1.5 max-sm:portrait:gap-0.5 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[5px] rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="2xl:hidden relative flex items-center gap-1.5 min-h-11 px-3 max-sm:portrait:min-h-9 max-sm:portrait:px-1 max-sm:portrait:gap-0.5 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[5px] rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Menu className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           {sideMenuOpen ? (
@@ -825,7 +827,7 @@ export function TopBar({
           }}
           title="المستشار الملكي"
           aria-label={`المستشار — ${advisorStepAr ?? 'نصائح مملكتك'}${advisorBadge > 0 ? `، بانتظارك ${alertsCountAr(advisorBadge)}` : ''}`}
-          className="relative flex items-center gap-1 min-h-11 min-w-11 max-sm:portrait:min-w-0 max-sm:portrait:min-h-9 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[5px] justify-center px-2.5 max-sm:portrait:px-1 max-sm:portrait:gap-0.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="relative flex items-center gap-1 min-h-11 min-w-11 max-sm:portrait:min-w-0 max-sm:portrait:min-h-9 max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-inset-y-[5px] justify-center px-2.5 max-sm:portrait:px-[3px] max-sm:portrait:gap-0.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Sparkles className="w-4 h-4 text-[#F2CA6B] shrink-0" aria-hidden="true" />
           <span className="shrink-0">المستشار</span>

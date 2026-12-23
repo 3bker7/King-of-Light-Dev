@@ -88,7 +88,7 @@ for (const [vw, vh, top] of [[390, 844, 48],
     strip.x >= 0 && strip.x + strip.w <= vw);
 }
 ok('strip classes carry the modelled geometry',
-  canvas.includes('top-12 sm:top-3') &&
+  canvas.includes('top-[calc(var(--scene-chips-bottom,183px)+8px)]') &&
   canvas.includes('max-w-[calc(100vw-96px)]') &&
   canvas.includes('min-h-11 shrink-0'));
 

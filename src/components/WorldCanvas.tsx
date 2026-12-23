@@ -471,7 +471,12 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
             The BuildDock floating duplicate is gone; bridge
             placement gets the same strip/hint/cancel home. */}
         {(activeBuildTheme || activeBridgeKind) && (
-          <div className="pointer-events-none absolute top-12 sm:top-3 inset-x-0 flex justify-center z-20 px-3">
+          // V3.2511 Instinct live V3.2509: pinned top-12
+          // inside main, the banner covered the wrapped
+          // chips row (provinces 58.4%, goals 15.5%).
+          // Fixed below the measured chips bottom, the
+          // same floor the tutorial card obeys.
+          <div className="pointer-events-none fixed top-[calc(var(--scene-chips-bottom,183px)+8px)] inset-x-0 flex justify-center z-20 px-3">
             <div data-ui="active-build-banner" className="pointer-events-auto max-w-[calc(100vw-96px)] px-2.5 py-1 rounded-xl bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold flex items-center gap-2.5 shadow-md">
               <span className="min-w-0">
                 {activeBuildTheme

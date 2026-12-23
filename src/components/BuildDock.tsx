@@ -45,6 +45,7 @@ interface BuildDockProps {
   inspectedShortTheme: ThemeId | null;
   openCategory: ThemeCategory | null;
   pulsingTheme: ThemeId | null;
+  pulsingBridgeKind?: BridgeKind | null;
   kingdomOpen: boolean;
   pendingLandRequests?: number;
   onToggleCategory: (cat: ThemeCategory | null) => void;
@@ -135,6 +136,7 @@ export function BuildDock({
   inspectedShortTheme,
   openCategory,
   pulsingTheme,
+  pulsingBridgeKind = null,
   kingdomOpen,
   pendingLandRequests = 0,
   onToggleCategory,
@@ -265,6 +267,7 @@ export function BuildDock({
       {(Object.values(BRIDGE_DEFS)).map((def) => {
         const affordable = gold >= def.cost;
         const selected = activeBridgeKind === def.kind;
+        const isPulsing = pulsingBridgeKind === def.kind;
         return (
           <button
             key={def.kind}
@@ -273,7 +276,9 @@ export function BuildDock({
             aria-pressed={selected}
             onClick={() => onSelectBridge?.(selected ? null : def.kind)}
             className={`min-h-11 w-full text-right rounded-xl border p-2.5 transition-all ${
-              selected
+              isPulsing
+                ? 'bg-[#F5E0AC] border-[#C9962E] ring-2 ring-[#C9962E] animate-pulse'
+                : selected
                 ? 'bg-[#F3E2BD] border-[#C9962E] ring-2 ring-[#C9962E]/60'
                 : affordable
                   ? 'bg-[#FDF8EC] border-[#E3D3AC] hover:border-[#C9962E]'

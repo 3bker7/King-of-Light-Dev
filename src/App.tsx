@@ -495,6 +495,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // scene is derived ONCE from the boot state, so its numbers are the
   // kingdom as it was at the door — they never tick under the reader.
   const [entered, setEntered] = useState(false);
+  // V3.2511 Instinct live V3.2509: the shown absence
+  // gate (z-120) covered the tutorial card (z-95)
+  // without gating it — guidance measured absent —
+  // and Escape closed hidden layers beneath the
+  // forced choice. One shown truth for render,
+  // tutorial gating and Escape.
+  const absenceGateShown = entered && absenceGate &&
+    (absenceGate.status === 'untrusted' ||
+      absenceGate.shownUntrusted);
   // V3.1415 tutorial program: a new king (no saved progress) gets
   // the short start chapter on entry; later chapters resume from
   // saved progress, restart lives in Settings («البرنامج التعليمي»).
@@ -675,6 +684,21 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [inspectedShortTheme, setInspectedShortTheme] =
     useState<ThemeId | null>(null);
   const [pulsingTheme, setPulsingTheme] = useState<ThemeId | null>(null);
+  const [pulsingBridgeKind, setPulsingBridgeKind] =
+    useState<BridgeKind | null>(null);
+  // V3.2511 Instinct live V3.2510: cancel returned
+  // the sheet but its card pulsed forever, reading
+  // as still armed. A pulse is a landing cue only.
+  useEffect(() => {
+    if (!pulsingTheme) return;
+    const t = setTimeout(() => setPulsingTheme(null), 2400);
+    return () => clearTimeout(t);
+  }, [pulsingTheme]);
+  useEffect(() => {
+    if (!pulsingBridgeKind) return;
+    const t = setTimeout(() => setPulsingBridgeKind(null), 2400);
+    return () => clearTimeout(t);
+  }, [pulsingBridgeKind]);
   const [objectivesOpen, setObjectivesOpen] = useState(false);
   // V3.2311: measured --scene-top anchor. The advice pill
   // sits in flow above the canvas, so when it shows (one
@@ -1235,6 +1259,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       armedCategory: armedCategoryRef.current,
     });
     const cancelledTheme = activeBuildTheme;
+    const cancelledBridge = activeBridgeKind;
     setActiveBuildTheme(null);
     setActiveBridgeKind(null);
     setPendingLandBuild(null);
@@ -1264,8 +1289,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setOpenBuildCategory(back);
       // Land ON the card: pulse it in the sheet.
       setPulsingTheme(cancelledTheme);
+      setPulsingBridgeKind(cancelledBridge);
     } else {
       setPulsingTheme(null);
+      setPulsingBridgeKind(null);
     }
   };
 
@@ -2993,6 +3020,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       // later handler can re-arm or swallow the layer decision.
       e.preventDefault();
       e.stopPropagation();
+      // V3.2511: shown absence gate is a forced choice —
+      // Escape neither dismisses it nor eats a hidden
+      // layer beneath it.
+      if (absenceGateShown) return;
       // V3.2354: admin/bourse read their render conditions
       // (dev/worldUser, level>=2/dev) — invisible layers
       // must not eat Escape (ChatGPT GO; selection/citizen/
@@ -5502,6 +5533,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             inspectedShortTheme={inspectedShortTheme}
             openCategory={openBuildCategory}
             pulsingTheme={pulsingTheme}
+            pulsingBridgeKind={pulsingBridgeKind}
             kingdomOpen={kingdomCardOpen || selectedCube?.themeId === 'palace'}
             pendingLandRequests={state.landRequests.length}
             onToggleCategory={handleToggleCategory}
@@ -6461,7 +6493,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           report (z-[120] ate the guest entry press), and stays
           up through a retry once shown — the gate itself
           (tick/save/cloud freeze) is unchanged either way. */}
-      {entered && absenceGate && (absenceGate.status === 'untrusted' || absenceGate.shownUntrusted) && (
+      {absenceGateShown && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" dir="rtl">
           <div role="dialog" aria-modal="true" aria-label="غيبتك لسه ما اتحسبتش" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-amber-300/40 bg-[#10251f] p-5 text-amber-50 shadow-2xl">
             <h2 className="text-lg font-bold">غيبتك لسه ما اتحسبتش</h2>
@@ -6855,7 +6887,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // presented stays armed, card returns on close.
         // Portrait chip is hidden, so the gate is a no-op
         // there; side menu stays ungated.
-        active={entered && !awayReport && !showLevel2Modal &&
+        active={entered && !absenceGateShown && !awayReport && !showLevel2Modal &&
           !showLevel3Modal &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
