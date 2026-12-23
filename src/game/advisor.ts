@@ -1066,15 +1066,26 @@ export function pickAdvisorSurplusResource(
  * opportunity first: raw -> manufacture -> trade. Null
  * only when sellable food exists or its producer stands. */
 export function advisorStaffedThemes(state: GameState): string[] {
+  // V3.2536: one registered worker is not a running slot —
+  // production.ts computeStaffing staffs a slot only when the
+  // eligible pool covers the theme's full crew, and a partial
+  // crew produces nothing. Read that same engine truth here;
+  // counting any single registration hid stuck production
+  // behind «افتح شغلًا».
+  const citizens = state.citizens ?? [];
+  const population = Math.max(0,
+    Math.trunc(state.population ?? citizens.length));
+  const staffing = computeStaffing(
+    state.cubes ?? [], population, citizens);
   const themes: string[] = [];
   for (const cube of state.cubes ?? []) {
     if (cube.owner !== 'player' || cube.degraded) continue;
-    for (const themeId of [cube.themeId, cube.secondThemeId]) {
+    for (const slot of [0, 1] as const) {
+      const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
       if (!themeId) continue;
-      const staffed = (state.citizens ?? []).some(
-        (c) => c.jobCubeId === cube.id && c.jobThemeId === themeId
-      );
-      if (staffed) themes.push(themeId);
+      if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) {
+        themes.push(themeId);
+      }
     }
   }
   return themes;
@@ -1082,11 +1093,20 @@ export function advisorStaffedThemes(state: GameState): string[] {
 
 export function advisorIdleProductionCube(state: GameState): {cubeId:number;themeId:string}|null {
   const staffed=new Set(advisorStaffedThemes(state));
+  const citizens=state.citizens??[];
+  const population=Math.max(0,Math.trunc(state.population??citizens.length));
+  const staffing=computeStaffing(state.cubes??[],population,citizens);
   const qty=(k:string)=>Math.max(0,state.warehouse?.[k]??0);
   const wanted = qty('flour')>0&&!staffed.has('bakery')?'bakery':qty('wheat')>0&&!staffed.has('mill')?'mill':qty('wheat')>0&&!staffed.has('bakery')?'bakery':null;
   const themes=wanted?[wanted]:['wheat_farm','farm','orchard','palm_grove','tea_farm','pasture','sheep_pasture','bakery','mill'];
-  for(const themeId of themes){ if(staffed.has(themeId)) continue;
-    const cube=(state.cubes??[]).find(c=>c.owner==='player'&&(c.themeId===themeId||c.secondThemeId===themeId));
+  for(const themeId of themes){
+    // Per-cube truth (V3.2536): a full-crew building must not
+    // hide a second building of the same theme stuck on a
+    // partial crew; degraded slots are never staffed, so they
+    // stay the open-it target.
+    const cube=(state.cubes??[]).find(c=>c.owner==='player'&&
+      ([0,1] as const).some(slot=>(slot===0?c.themeId:c.secondThemeId)===themeId&&
+        !staffing.staffedSlots.has(makeSlotKey(c.id,slot))));
     if(cube) return {cubeId:cube.id,themeId};
   } return null;
 }

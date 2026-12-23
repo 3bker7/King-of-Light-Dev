@@ -5,7 +5,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass=0,fail=0;const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
 const src=readFileSync('src/world3d/peopleAgents.ts','utf8');
 const body=src.slice(src.indexOf('private facePoint'),src.indexOf('private buildVisionBodies'));
-ok('version V3.2535',GAME_VERSION==='V3.2535',GAME_VERSION);
+ok('version V3.2536',GAME_VERSION==='V3.2536',GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v32535-face-turn-test.ts'"));
 ok('facePoint rate limited',body.includes('turnToward(agent.group.rotation.y, Math.atan2(dx, dz), dt)'));
 ok('facePoint no snap assign',!body.includes('agent.group.rotation.y = Math.atan2'));
