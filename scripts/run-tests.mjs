@@ -1590,6 +1590,7 @@ export const CURATED = [
   'tests/v32447-worldmap-error-face-test.ts',
   'tests/v32448-worldmap-transition-error-clear-test.ts',
   'tests/v32449-promo-message-stale-test.ts',
+  'tests/v32450-auth-error-stale-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

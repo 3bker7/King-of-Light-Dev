@@ -944,6 +944,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // V3.2449: declared beside sharedWorldOpen (before
   // closeFullPanelByKind) so every close path can clear it.
   const [promoMessage, setPromoMessage] = useState<string | null>(null);
+  // V3.2450: same for authError — every close path and a successful
+  // manual sync clear it, else a stale red strip survives reopen and
+  // sits under the green «محفوظة» header after a later success.
+  const [authError, setAuthError] = useState<string | null>(null);
   const [marketOverlayOpen, setMarketOverlayOpen] = useState(false);
   // V3.886: search press for a market tab opens the panel on it.
   const [marketTabRequest, setMarketTabRequest] =
@@ -1074,7 +1078,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setDesignsStoreOpen(false);
     } else if (kind === 'bank') setBankOverlayOpen(false);
     else if (kind === 'advisor') setAdvisorOverlayOpen(false);
-    else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); } // V3.2449: Escape/replacement close clears stale redeem result, else reopen shows it over empty input
+    else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); } // V3.2449: Escape/replacement close clears stale redeem result, else reopen shows it over empty input
     else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null); setWorldPanelError(null); } // V3.2437/V3.2440/V3.2441: Escape/replacement close clears stale tab request + seller filter + error banner, else manual reopen lands filtered / error crosses panels
     else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); } // V3.2438/V3.2441: Escape/replacement close clears stale target + error banner, else manual reopen arms old host
     else if (kind === 'worldmap') { setWorldMapOpen(false); setWorldPanelError(null); } // V3.2447: Escape/replacement close clears map error, else guest reopen shows it stale (fetcher returns early)
@@ -1463,7 +1467,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     worldPanelBusy,
   ]);
   const [authBusy, setAuthBusy] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
   // Amendment B1(c): UI-local bulk land-purchase selection (never persisted)
   const [bulkBuyMode, setBulkBuyMode] = useState(false);
   const [bulkSelectedCubeIds, setBulkSelectedCubeIds] = useState<number[]>([]);
@@ -4312,6 +4315,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setCloudSyncStatus('pending');
     void uploadCloudSave(worldUser.uid, latestStateRef.current).then((res) => {
       setCloudSyncStatus(res.ok ? 'synced' : 'failed');
+      if (res.ok) setAuthError(null); // V3.2450: success retires the stale failure strip
       if (!res.ok) {
         setAuthError(
           res.failure === 'too-large'
@@ -4813,7 +4817,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setOpenOfficeTab(null);
     setBankOverlayOpen(false);
     setAdvisorOverlayOpen(false);
-    setSharedWorldOpen(false); setPromoMessage(null); // V3.2449: previous kingdom's redeem result never crosses reign/restore
+    setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); // V3.2449: previous kingdom's redeem result never crosses reign/restore
     setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
     setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
     setWorldMapOpen(false);
@@ -4883,7 +4887,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setOpenOfficeTab(null);
       setBankOverlayOpen(false);
       setAdvisorOverlayOpen(false);
-      setSharedWorldOpen(false); setPromoMessage(null); // V3.2449: previous kingdom's redeem result never crosses reign/restore
+      setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); // V3.2449: previous kingdom's redeem result never crosses reign/restore
       setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
       setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
       setWorldMapOpen(false);
@@ -6005,7 +6009,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onSyncNow={handleSyncCloudNow}
           onRedeemPromo={(code) => void handleRedeemPromo(code)}
           promoMessage={promoMessage}
-          onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); }}
+          onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); }}
         />
       )}
 

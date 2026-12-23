@@ -31,11 +31,11 @@ ok('declared once beside sharedWorldOpen before closeFullPanelByKind',
   app.indexOf('const [promoMessage, setPromoMessage]') <
     app.indexOf('const closeFullPanelByKind'));
 ok('escape/replacement close clears promo',
-  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); }"));
+  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); }"));
 ok('X/backdrop close clears promo',
-  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); }}'));
+  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); }}'));
 ok('all four close sites clear promo inline',
-  (app.match(/setSharedWorldOpen\(false\); setPromoMessage\(null\);/g) ?? []).length === 4);
+  (app.match(/setSharedWorldOpen\(false\); setPromoMessage\(null\); setAuthError\(null\);/g) ?? []).length === 4);
 ok('successful sign-out clears promo',
   /await signOutWorld\(\);\s+setPromoMessage\(null\);/.test(app));
 ok('four shared close sites total',
