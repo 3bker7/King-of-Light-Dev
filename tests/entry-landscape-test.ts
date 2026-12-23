@@ -131,10 +131,13 @@ check(
 check(
   'C brand and card occupy separate columns; footer stays with brand',
   /\.entry-brand\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*1;/s.test(landscapeCss) &&
-    /\.entry-card\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1\s*\/\s*span\s*2;[^}]*margin-top:\s*0;/s.test(
+    /\.entry-card\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1\s*\/\s*span\s*3;[^}]*margin-top:\s*0;/s.test(
       landscapeCss,
     ) &&
-    /\.entry-footer\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2;/s.test(landscapeCss),
+    /\.entry-loading-story-start\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2;[^}]*margin-top:\s*0;/s.test(
+      landscapeCss,
+    ) &&
+    /\.entry-footer\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*3;/s.test(landscapeCss),
 );
 check(
   'C title scales from viewport height in landscape (width no longer enlarges it)',

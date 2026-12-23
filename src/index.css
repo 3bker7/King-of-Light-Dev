@@ -450,7 +450,11 @@ textarea:focus-visible,
     max-height: 100%;
     display: grid;
     grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    /* V3.2427: explicit third row — the story-start button had no
+       grid position here, so auto-placement dropped it into an
+       implicit row stealing ~121px from the card and clipping the
+       guest button 19px at 844x390 (Instinct live). */
+    grid-template-rows: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 8px 16px;
     padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -492,7 +496,7 @@ textarea:focus-visible,
 
   .entry-card {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     align-self: center;
     width: 100%;
     min-width: 0;
@@ -503,9 +507,16 @@ textarea:focus-visible,
     scrollbar-width: thin;
   }
 
-  .entry-footer {
+  .entry-loading-story-start {
     grid-column: 1;
     grid-row: 2;
+    margin-top: 0;
+    min-width: 0;
+  }
+
+  .entry-footer {
+    grid-column: 1;
+    grid-row: 3;
     margin-top: 0;
     font-size: 11px;
     line-height: 16px;
