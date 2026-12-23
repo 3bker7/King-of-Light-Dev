@@ -100,6 +100,37 @@ const VALID_FAX_STATUSES: ReadonlySet<OfficeFaxStatus> = new Set([
   'dismissed',
 ]);
 
+/** V3.2570: the advisor focus button names the place itself.
+ * Cubes are data only and row/column coordinates are technical
+ * wording, so neither reaches the player's face; the flight
+ * itself resolves which same-named building is meant. */
+export function advisorFocusPlaceNameAr(
+  cubes: Pick<Cube, 'id' | 'themeId' | 'secondThemeId'>[],
+  cubeId: number,
+  lineTextAr = ''
+): string {
+  const cube = cubes.find((c) => c.id === cubeId);
+  if (!cube) return 'مكان';
+  const names = [cube.themeId, cube.secondThemeId]
+    .map((themeId) => themeId ? STRINGS.themes[themeId]?.name : undefined)
+    .filter((name): name is string => Boolean(name));
+  if (names.length === 0) return 'أرض';
+  // Two buildings share the land: only the name the line itself
+  // mentions is honest; naming the first slot could lie.
+  const named = names.find((name) => lineTextAr.includes(name));
+  const name = named ?? (names.length === 1 ? names[0] : undefined);
+  if (!name) return 'مكان';
+  // Same-named places stay distinguishable without coordinates:
+  // ordinal among places carrying that name, by stable id order.
+  const same = cubes
+    .filter((c) => [c.themeId, c.secondThemeId].some(
+      (themeId) => themeId && STRINGS.themes[themeId]?.name === name))
+    .sort((a, b) => a.id - b.id);
+  if (same.length < 2) return name;
+  const at = same.findIndex((c) => c.id === cubeId) + 1;
+  return `${name} (${at} من ${same.length} بنفس الاسم)`;
+}
+
 const SEVERITY_ORDER: Record<BriefSeverity, number> = {
   critical: 0,
   high: 1,

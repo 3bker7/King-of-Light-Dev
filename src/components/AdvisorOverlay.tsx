@@ -29,9 +29,9 @@ import {
   deriveFirstStep,
   advisorDiagnosisRouteFixView,
   advisorHelpFaceLineAr,
+  advisorFocusPlaceNameAr,
 } from '../game/advisor';
 import { CHAIN_INTRO_CARDS, type AdvisorIntroCard } from '../game/chains';
-import { GRID_SIZE } from '../game/constants';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import {
   OFFICE_TAB_LABELS,
@@ -210,7 +210,7 @@ const DECREE_KIND_META: Record<DecreeKind, { label: string; cls: string }> = {
   },
 };
 
-function getActionButtonLabel(action: AdvisorAction): string {
+function getActionButtonLabel(action: AdvisorAction, state: GameState, lineTextAr = ''): string {
   switch (action.type) {
     case 'arm_theme': {
       const name = nameOrFallbackAr(STRINGS.themes[action.themeId]?.name, 'theme');
@@ -221,7 +221,7 @@ function getActionButtonLabel(action: AdvisorAction): string {
     case 'open_bank':
       return 'افتح لوحة البنك';
     case 'focus_cube':
-      return `انتقل إلى ${STRINGS.inspector.cubeTitle(Math.floor(action.cubeId / GRID_SIZE), action.cubeId % GRID_SIZE)}`;
+      return `انتقل هناك: ${advisorFocusPlaceNameAr(state.cubes, action.cubeId, lineTextAr)}`;
     case 'open_build_dock':
       return 'افتح قائمة البناء';
     case 'open_office':
@@ -304,7 +304,7 @@ function BriefingLineList({
       {gatedLines.map((line, idx) => {
         const meta = SEVERITY_META[line.severity];
         const Icon = meta.icon;
-        const actionLabel = getActionButtonLabel(line.action);
+        const actionLabel = getActionButtonLabel(line.action, state, line.textAr);
         // Actionable deep-links: remedies are derived at render time
         // from the line's own words (the stored briefing stays
         // byte-identical — the OFF soak hashes it). When the line NAMES
@@ -337,7 +337,7 @@ function BriefingLineList({
                       isDeveloper={isDeveloper}
                       onExecute={(a) =>
                         onExecuteAction(a, {
-                          labelAr: `فتح طريق توصية الموجز: ${getActionButtonLabel(a)}`,
+                          labelAr: `فتح طريق توصية الموجز: ${getActionButtonLabel(a, state, line.textAr)}`,
                           projectedAr: line.textAr,
                         })
                       }
@@ -1581,7 +1581,7 @@ export function AdvisorOverlay({
                   {reversedFaxes.map((fax) => {
                     const advice = adviseFax(fax, state);
                     const statusMeta = FAX_STATUS_META[fax.status];
-                    const actionLabel = getActionButtonLabel(advice.action);
+                    const actionLabel = getActionButtonLabel(advice.action, state, advice.recommendationAr);
 
                     return (
                       <div
@@ -1635,7 +1635,7 @@ export function AdvisorOverlay({
                                 isDeveloper={isDeveloper}
                                 onExecute={(a) =>
                                   onExecuteAction(a, {
-                                    labelAr: `استجابة لبرقية ${OFFICE_LABELS[fax.office]}: ${getActionButtonLabel(a)}`,
+                                    labelAr: `استجابة لبرقية ${OFFICE_LABELS[fax.office]}: ${getActionButtonLabel(a, state, advice.recommendationAr)}`,
                                     projectedAr: advice.recommendationAr,
                                     faxId: fax.id,
                                   })
