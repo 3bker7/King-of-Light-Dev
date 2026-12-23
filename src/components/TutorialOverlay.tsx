@@ -10,6 +10,7 @@ import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
+  filterOccludedProtectedRects,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
   tutorialObstacleRects, tutorialSafeTop,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
@@ -801,11 +802,20 @@ export function TutorialOverlay({ identity, active, presented = false,
       // V3.2565: build stamps are protected first —
       // area scoring covered 40.3% of the in-game
       // stamp live when settings opened.
-      const protectedRects = obstacleEls
+      const stampRects = obstacleEls
         .filter((n) => (n as HTMLElement).dataset.ui === 'build-stamp')
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
           return { x: r.left, y: r.top, w: r.width, h: r.height }; })
         .filter((r) => r.w > 0 && r.h > 0);
+      // V3.2567: stamp behind the settings backdrop is
+      // unreadable; protecting it covered settings text.
+      const dialogRects = obstacleEls
+        .filter((n) => n.getAttribute('role') === 'dialog')
+        .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width, h: r.height }; })
+        .filter((r) => r.w > 0 && r.h > 0);
+      const protectedRects =
+        filterOccludedProtectedRects(stampRects, dialogRects);
       const spot = tutorialCardPlacement({ vw: window.innerWidth,
         vh: window.innerHeight, card, obstacles,
         target: markTarget ?? ringRect, safeTop,

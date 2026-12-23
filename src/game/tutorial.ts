@@ -1093,6 +1093,23 @@ export function tutorialSafeTop(
   return bottom > 0 ? bottom + 8 : 8;
 }
 
+/** V3.2567: a protected rect behind a modal backdrop
+ *  is already unreadable — protecting the in-game stamp
+ *  while settings was open pushed the card onto the
+ *  settings text live (stamp 0% covered, panel text
+ *  covered instead). A rect contained in a dialog is
+ *  the readable one and stays protected; a rect merely
+ *  overlapped by / outside every open dialog while one
+ *  is open sits under its backdrop and is dropped. */
+export function filterOccludedProtectedRects(
+  rects: TutorialRect[], dialogs: TutorialRect[],
+): TutorialRect[] {
+  if (!dialogs.length) return rects;
+  return rects.filter((r) => dialogs.some((d) =>
+    d.x <= r.x && d.y <= r.y &&
+    d.x + d.w >= r.x + r.w && d.y + d.h >= r.y + r.h));
+}
+
 export function tutorialCardPlacement(args: {
   vw: number; vh: number; card: { w: number; h: number };
   obstacles: TutorialRect[]; target: TutorialRect | null;
