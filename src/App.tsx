@@ -987,6 +987,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // V3.2441: declared beside the market states (before
   // closeFullPanelByKind) so every close path can clear it.
   const [worldPanelError, setWorldPanelError] = useState<string | null>(null);
+  // V3.2459: world fetch generation — market/embassy refreshes
+  // capture it (no bump at start: the token is shared, so a market
+  // start must not invalidate a concurrent embassy refresh); any
+  // auth uid change (sign-out or account switch) bumps it so a
+  // late reply cannot rewrite the previous account's listings/
+  // dues/agreements or dispatch its receipts/plots into the
+  // guest/next-account state. The uid ref also blocks a
+  // stale-closure refresh starting after the change. Market
+  // receipts are durable server-side and re-read on the next
+  // refresh, so guarding their dispatch loses nothing.
+  const worldFetchTokenRef = useRef(0);
+  const worldFetchUidRef = useRef<string | null>(null);
   const [embassyOverlayOpen, setEmbassyOverlayOpen] = useState(false);
   const [embassyTargetHostUid, setEmbassyTargetHostUid] = useState<string | null>(null);
   const [worldMapOpen, setWorldMapOpen] = useState(false);
@@ -1883,6 +1895,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     void subscribeAuthState((u) => {
       if (!active) return;
       setWorldUser(u);
+      // V3.2459: any uid change invalidates in-flight market/
+      // embassy refreshes of the previous account (see the token
+      // declaration); drop their shared busy flag too, since a
+      // stale finally no longer clears it.
+      if ((u?.uid ?? null) !== worldFetchUidRef.current) {
+        worldFetchUidRef.current = u?.uid ?? null;
+        worldFetchTokenRef.current++;
+        setWorldPanelBusy(false);
+      }
       if (!u) {
         setMyWorldKingdom(null);
         setWorldBourse(null);
@@ -4428,6 +4449,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
   const refreshMarketState = async () => {
     if (!onlineConfigEnabled || !worldUser) return;
+    if (worldFetchUidRef.current !== worldUser.uid) return;
+    const token = worldFetchTokenRef.current;
     setWorldPanelBusy(true);
     setWorldPanelError(null);
     try {
@@ -4437,12 +4460,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         fetchMyMarketListings(worldUser.uid),
         fetchMyMarketClaimSilver(worldUser.uid),
       ]);
+      if (token !== worldFetchTokenRef.current) return;
       setMarketListings(activeL);
       setMyMarketListings(mineL);
       setPendingMarketClaimSilver(claimSilver);
       // V3.93 recovery: any permanent receipt not yet applied
       // locally (interruption after commit) lands exactly once.
       const receipts = await fetchMyMarketReceipts(worldUser.uid);
+      if (token !== worldFetchTokenRef.current) return;
       const applied = new Set(
         latestStateRef.current.appliedMarketReceiptIds
       );
@@ -4500,14 +4525,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
       }
     } catch {
-      setWorldPanelError('تعذر تحديث أخبار السوق العالمي');
+      if (token === worldFetchTokenRef.current) setWorldPanelError('تعذر تحديث أخبار السوق العالمي');
     } finally {
-      setWorldPanelBusy(false);
+      if (token === worldFetchTokenRef.current) setWorldPanelBusy(false);
     }
   };
 
   const refreshEmbassyAndMapState = async () => {
     if (!onlineConfigEnabled || !worldUser) return;
+    if (worldFetchUidRef.current !== worldUser.uid) return;
+    const token = worldFetchTokenRef.current;
     setWorldPanelBusy(true);
     setWorldPanelError(null);
     try {
@@ -4519,6 +4546,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         fetchMyEmbassyAgreements(worldUser.uid),
         fetchMyEmbassyPayment(worldUser.uid),
       ]);
+      if (token !== worldFetchTokenRef.current) return;
       setWorldKingdoms((prev) => mergeWorldKingdoms(prev, kingdoms));
       if (agreements !== null) setEmbassyAgreements(agreements);
       setPendingEmbassyPaymentGold(payGold);
@@ -4531,9 +4559,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       );
       dispatch({ type: 'SET_EMBASSY_PLOTS', plots: nextPlots });
     } catch {
-      setWorldPanelError('تعذر تحديث أخبار السفارات والخريطة');
+      if (token === worldFetchTokenRef.current) setWorldPanelError('تعذر تحديث أخبار السفارات والخريطة');
     } finally {
-      setWorldPanelBusy(false);
+      if (token === worldFetchTokenRef.current) setWorldPanelBusy(false);
     }
   };
 
