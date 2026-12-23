@@ -212,14 +212,10 @@ export function TutorialOverlay({ active, presented = false,
     const attempt = (tries: number) => {
       const el = findTarget();
       if (el) {
-        // V3.2492: open-door guide press opens the
-        // door (real open state advances the beat);
-        // card/use targets only scroll into view —
-        // the player presses those himself.
-        if (action === 'open-door' &&
-          el.getAttribute('aria-expanded') !== 'true')
-          el.click();
-        else el.scrollIntoView({ block: 'center' });
+        // V3.2497: guide never presses the target
+        // itself — reveal it; player's own press on
+        // the glowing door/card/use advances.
+        el.scrollIntoView({ block: 'center' });
         return;
       }
       // V3.2492: typed target exists but off-screen
@@ -564,6 +560,7 @@ export function TutorialOverlay({ active, presented = false,
           const match = typed || menuPill || headerShow;
           const clip = match ? clipOf(n as HTMLElement) : null;
           return { el: n as HTMLElement, rect: r, label, typed,
+            card: typed && beat?.target.kind === 'card',
             // V3.1446: real position + viewport, so the ring
             // never lights a place scrolled off screen.
             x: r.left, y: r.top, w: r.width, h: r.height,
@@ -783,9 +780,17 @@ export function TutorialOverlay({ active, presented = false,
         return;
       }
       const el = ringTargetRef.current;
-      if (!el || !el.isConnected) return;
+      // V3.2497 ChatGPT: re-check shown every frame —
+      // an element hidden after selection kept pulsing.
+      if (!el || !el.isConnected || !isShownEl(el)) {
+        setRing((prev) => prev === null ? prev : null);
+        return;
+      }
       const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return;
+      if (r.width <= 0 || r.height <= 0) {
+        setRing((prev) => prev === null ? prev : null);
+        return;
+      }
       const next = clampGlowRing({
         x: r.left - 6, y: r.top - 6,
         w: r.width + 12, h: r.height + 12 },

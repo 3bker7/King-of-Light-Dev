@@ -49,7 +49,7 @@ if (step) {
   ok('closed sheet: open beat current, not done',
     !open.done && tut.currentTutorialBeat(closed)?.id === 'open');
   ok('guide action reveals the door (never dead nav press)',
-    tut.tutorialGuideAction(open) === 'open-door');
+    tut.tutorialGuideAction(open) === 'scroll-only');
   const anyOpen = tut.tutorialBeats(step, [], [], 1, false, 'mines');
   ok('any open category completes open beat (freedom kept)',
     anyOpen[0].done &&

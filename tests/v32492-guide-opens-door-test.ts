@@ -27,7 +27,7 @@ ok('guard in curated list', read('scripts/run-tests.mjs')
   .includes('v32492-guide-opens-door-test.ts'));
 ok('open beat guide opens door',
   T.tutorialGuideAction(beat('open', 'panel', { id: 'category:food' }))
-    === 'open-door');
+    === 'scroll-only');
 ok('choose still player press',
   T.tutorialGuideAction(beat('choose', 'card', { theme: 'well' }))
     === 'scroll-only');
@@ -43,9 +43,9 @@ const overlay = read('src/components/TutorialOverlay.tsx');
 const pressSeg = overlay.slice(overlay.indexOf('pressGuideTarget'),
   overlay.indexOf('beatDoneCount'));
 ok('guide clicks closed door only',
-  pressSeg.includes("action === 'open-door'") &&
+  !pressSeg.includes("el.click()") &&
   pressSeg.includes("aria-expanded') !== 'true'") &&
-  pressSeg.includes('el.click()'));
+  pressSeg.includes('route.click()'));
 ok('off-screen card scrolls when route open',
   pressSeg.includes('typedOff.scrollIntoView'));
 ok('no menu fallback with typed route',

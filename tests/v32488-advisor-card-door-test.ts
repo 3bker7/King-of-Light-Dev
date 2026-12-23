@@ -148,7 +148,7 @@ ok('tutorialGuideAction exported', typeof guideAction === 'function');
 const beatOf = (id: string, flags: string[], live?: string | null) =>
   tut.currentTutorialBeat(beatsAt(id, flags, live));
 ok('guide on open beat reveals the door',
-  guideAction?.(beatOf('build-menu', [], null)) === 'open-door');
+  guideAction?.(beatOf('build-menu', [], null)) === 'scroll-only');
 ok('guide on choose beat scrolls only, never chooses',
   guideAction?.(beatOf('build-menu', ['build-opened:food'], 'food'))
     === 'scroll-only');
@@ -172,7 +172,7 @@ ok('use-door keys for typed places',
 // press -> place waits for real placement.
 let path = beatOf('build-menu', [], null);
 ok('path1 guide reveals, beat still open until player press',
-  path?.id === 'open' && guideAction?.(path) === 'open-door');
+  path?.id === 'open' && guideAction?.(path) === 'scroll-only');
 path = beatOf('build-menu', ['build-opened:food'], 'food');
 ok('path2 sheet live: choose, guide cannot choose',
   path?.id === 'choose' && guideAction?.(path) === 'scroll-only');
@@ -184,7 +184,7 @@ const pressSrc = overlay.slice(
   overlay.indexOf('const pressGuideTarget'),
   overlay.indexOf('const beatDoneCount'));
 ok('press clicks only route doors, never target',
-  pressSrc.includes("action === 'open-door'") &&
+  !pressSrc.includes("el.click()") &&
   pressSrc.includes('tutorialGuideRouteKeys') &&
   pressSrc.includes("aria-expanded"));
 ok('ring never blocks the real press under it',

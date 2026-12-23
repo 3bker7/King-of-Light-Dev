@@ -615,6 +615,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // projected live for the tutorial place ring.
   const [tutorialMarkPos, setTutorialMarkPos] =
     useState<{ x: number; z: number } | null>(null);
+  // V3.2497 Instinct: Escape/direct cancel setters
+  // bypassed handleSelectBuildTheme, leaving the
+  // place ring on sand. Any null theme clears it.
+  useEffect(() => {
+    if (!activeBuildTheme) setTutorialMarkPos(null);
+  }, [activeBuildTheme]);
   // V3.53: bridge placement mode (wooden/stone), any terrain (V3.394).
   const [activeBridgeKind, setActiveBridgeKind] = useState<BridgeKind | null>(null);
   // Chain Step 3, element 9: herd choice for the pasture being placed.
@@ -6821,7 +6827,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         optionsCloseSignal={tutorialOptionsCloseSignal}
         buildSheetOpen={isNarrow && !!openBuildCategory}
         openBuildCategory={openBuildCategory}
-        getMarkRect={() => tutorialMarkPos
+        getMarkRect={() => activeBuildTheme && tutorialMarkPos
           ? worldRef.current?.projectWorldPoint(
               tutorialMarkPos.x, tutorialMarkPos.z) ?? null
           : null}

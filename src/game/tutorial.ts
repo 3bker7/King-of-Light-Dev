@@ -704,6 +704,9 @@ export interface GlowCandidate {
   headerShow?: boolean;
   /** V3.2491: exact typed publisher of the beat. */
   typed?: boolean;
+  /** V3.2497: typed building card (298x64) is the
+   *  real press, exempt from wide-short rejection. */
+  card?: boolean;
   /** V3.2495: computed-invisible (display/visibility/
    *  opacity/aria-hidden on self or ancestor) — a live
    *  rect the player cannot see never rings. */
@@ -738,7 +741,10 @@ function pickGlowBy<T extends GlowCandidate>(
     // nav strip won the ring — glow on everything.
     // A wide-short container is never the press;
     // no ring beats a whole-bar ring.
-    if (c.w > 240 && c.h < 100) continue;
+    // V3.2497: typed exact publisher is the real
+    // press (298x64 well card) — wide-short law
+    // kills untyped containers only.
+    if (!c.card && c.w > 240 && c.h < 100) continue;
     const b = glowBounds(c);
     const sx = shown(c.x, c.w, b.loX, b.hiX);
     const sy = shown(c.y, c.h, b.loY, b.hiY);
@@ -1499,18 +1505,19 @@ export function currentTutorialBeat(beats: TutorialBeat[]) {
 // V3.2488/V3.2491 Instinct live: «وديني هناك»
 // opened the panel and the text advanced (step 1),
 // step 2 matched, step 3 fly measured (0,0).
-// Guide law (V3.2492 Instinct): «وديني هناك»
-// OPENS the door / route and flies to the mark —
-// reveal-only left step 1 shut. It never chooses
-// a card, uses a control, or places; those beats
-// advance only on the player's own press.
+// Guide law (V3.2497 Instinct V3.2493): guide
+// press advanced step 1 text because it clicked
+// the door itself. Guide reveals/scrolls to the
+// door and opens route doors before it, flies to
+// the mark — progress only on player's own press
+// on the door/card/use/place.
 export type TutorialGuideAction =
   'open-door' | 'scroll-only' | 'open-place' |
   'fly-place' | 'none';
 export function tutorialGuideAction(
   beat: TutorialBeat | null): TutorialGuideAction {
   if (!beat || beat.target.kind === 'none') return 'none';
-  if (beat.id === 'open') return 'open-door';
+  if (beat.id === 'open') return 'scroll-only';
   if (beat.id === 'choose') return 'scroll-only';
   if (beat.id === 'use') return 'open-place';
   if (beat.id === 'place') return 'fly-place';
