@@ -129,6 +129,7 @@ const MAX_VISIBLE_AGENTS = MAX_VISIBLE_CITIZEN_FIGURES;
  * or right beside it, never an empty cube away. */
 export function millAnchorCap(
   state: string, crowdedEscape: boolean, action?: string,
+  themeId?: string,
 ): number {
   // V3.2554/V3.2556: doorstep station workers tend
   // the frontage itself — serve/tend, knead (oven),
@@ -136,20 +137,26 @@ export function millAnchorCap(
   // personal spot, never wandering around the shop
   // or kneading/hammering/digging in air away from
   // the station (Instinct trader drift 20.7px).
+  // V3.2563: carpenter saw is a bench station; the
+  // woodcutter's saw in the forest stays field work.
   if (state === 'WORKING' &&
       (action === 'serve' || action === 'tend' ||
        action === 'knead' || action === 'hammer' ||
-       action === 'dig')) return 0.45;
+       action === 'dig' ||
+       (action === 'saw' && themeId === 'carpenter')))
+    return 0.45;
   return state === 'WORKING' ? 1.0 : crowdedEscape ? 5.2 : 3.4;
 }
 /** V3.2554/V3.2556: mill step radii match the cap. */
 export function millRadii(
   state: string, crowdedEscape: boolean, action?: string,
+  themeId?: string,
 ): number[] {
   if (state === 'WORKING' &&
       (action === 'serve' || action === 'tend' ||
        action === 'knead' || action === 'hammer' ||
-       action === 'dig'))
+       action === 'dig' ||
+       (action === 'saw' && themeId === 'carpenter')))
     return [0.2, 0.35, 0.45];
   if (state === 'WORKING') return [0.45, 0.7, 0.95];
   return crowdedEscape
@@ -2760,14 +2767,14 @@ export class PeopleAgentsManager {
     let bestClearance = 0;
     const millAction = a.state === 'WORKING'
       ? actionForRole(a.role, a.workSpot?.themeId) : undefined;
-    for (const r of millRadii(a.state, crowdedEscape, millAction)) {
+    for (const r of millRadii(a.state, crowdedEscape, millAction, a.workSpot?.themeId)) {
       for (let k = 0; k < 10; k++) {
         const ang = baseAng + (k * Math.PI) / 5;
         const cx = a.x + Math.cos(ang) * r;
         const cz = a.z + Math.sin(ang) * r;
         // Stay at his place: milling is local, never a drift away
         // from the workplace / venue / doorstep he belongs to.
-        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > millAnchorCap(a.state, crowdedEscape, millAction)) continue;
+        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > millAnchorCap(a.state, crowdedEscape, millAction, a.workSpot?.themeId)) continue;
         if (this.overWater(cx, cz)) continue;
         if (this.pointInFootprintNear(cx, cz, this.ownFieldCubeId(a))) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;

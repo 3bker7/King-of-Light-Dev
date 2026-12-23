@@ -1706,6 +1706,7 @@ export const CURATED = [
   'tests/v32560-manifest-fresh-boot-slow-test.ts',
   'tests/v32561-signed-in-uid-test.ts',
   'tests/v32562-entry-button-stamp-test.ts',
+  'tests/v32563-carpenter-saw-station-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -9,7 +9,7 @@ let pass=0,fail=0;
 const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;
   console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
 const src=readFileSync('src/components/EntryExperience.tsx','utf8');
-ok('version V3.2561',GAME_VERSION==='V3.2561',GAME_VERSION);
+ok('version at least V3.2561',/^V3\.(\d+)$/.test(GAME_VERSION)&&Number(GAME_VERSION.slice(3))>=2561,GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8')
   .includes("'tests/v32561-signed-in-uid-test.ts'"));
 ok('no bare boolean',!src.includes('signedInThisEntry')

@@ -1063,6 +1063,7 @@ export function SettingsModal({
             stamp, so the open panel carries its own pinned
             version footer outside the scroll area. */}
         <div
+          data-ui="build-stamp"
           className="settings-build-stamp shrink-0 px-5 py-2 text-left text-xs font-semibold text-[#6F5C43]"
           dir="ltr"
         >
