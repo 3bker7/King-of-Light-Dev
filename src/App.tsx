@@ -4081,6 +4081,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       return;
     }
     setAdviceNoticeAr(null);
+    // V3.2471: scene-card remedies replace objectives/
+    // provinces on phones, like full-layer branches
+    // below; scoped so open_objectives keeps its
+    // already-open guard, locked press closed nothing.
+    if (action.type === 'arm_theme' || action.type === 'focus_cube' || action.type === 'open_kingdom') closeScenePanelsOnPhone();
     if (action.type === 'arm_theme') {
       if (action.themeId === 'house') {
         handleBuildHouseFromFax();
