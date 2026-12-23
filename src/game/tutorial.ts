@@ -1078,12 +1078,18 @@ export function tutorialCardPlacement(args: {
     ...(args.safeTop ? [clampY(args.safeTop)] : []),
     ...rects.flatMap((o) => [clampY(o.y - h - m),
       clampY(o.y + o.h + m)])])];
-  // Hard safeTop whenever the card can fit below it; only
-  // impossible geometry falls back to least-overlap scoring.
+  // Hard safeTop whenever fitting below it is possible
+  // (V3.2509: Instinct live V3.2506 card still covered
+  // «الولايات» 60.5% — the impossibility fallback
+  // unfiltered every y, top candidates included, so
+  // crowded geometry could rest over the chips row).
+  // Impossible geometry anchors bottom (max y) as
+  // least-bad; residual overlap there is declared,
+  // never claimed zero.
   const safeTop = args.safeTop ?? m;
   const ys = safeTop <= args.vh - h - m
     ? allYs.filter((y) => y >= safeTop)
-    : allYs;
+    : [clampY(args.vh - h - m)];
   let best: TutorialRect = { x: xs[1], y: ys[0], w, h };
   let bestKey: [number, number, number] =
     [Infinity, Infinity, Infinity];

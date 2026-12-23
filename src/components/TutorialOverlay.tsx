@@ -757,11 +757,21 @@ export function TutorialOverlay({ active, presented = false,
       // stopped above it, so a crowded top spot / the
       // glide to the low spot crossed it. The chips
       // row bottom is part of the hard floor now.
-      const chipBottom = Math.max(0,
-        ...['goals-chip', 'provinces-chip'].map((ui) => {
-          const r = rectOf(ui);
-          return r ? r.y + r.h : 0;
-        }));
+      // V3.2509: floor from EVERY visible chip twin —
+      // rectOf's first match could be a hidden/zero
+      // twin and zero the floor live.
+      const chipBottomOf = (ui: string) => Math.max(0,
+        ...obstacleEls
+          .filter((n) => (n as HTMLElement).dataset.ui === ui)
+          .map((n) => {
+            const r = (n as HTMLElement).getBoundingClientRect();
+            return r.width > 0 && r.height > 0 &&
+                r.bottom > 0 && r.top < window.innerHeight
+              ? r.top + r.height : 0;
+          }));
+      const chipBottom = Math.max(
+        chipBottomOf('goals-chip'),
+        chipBottomOf('provinces-chip'));
       const safeTop = Math.max(tutorialSafeTop(
         rectOf('top-header'), rectOf('bourse-ticker'),
         rectOf('advice-pill')),
@@ -784,7 +794,11 @@ export function TutorialOverlay({ active, presented = false,
       const spot = tutorialCardPlacement({ vw: window.innerWidth,
         vh: window.innerHeight, card, obstacles,
         target: markTarget ?? ringRect, safeTop });
-      setPlace((prev) => prev && Math.abs(prev.x - spot.x) < 4 &&
+      // V3.2509: hysteresis never keeps a spot above
+      // the chips floor — a stale prev within 4px of
+      // the new spot could sit over the chips.
+      setPlace((prev) => prev && prev.y >= safeTop &&
+        Math.abs(prev.x - spot.x) < 4 &&
         Math.abs(prev.y - spot.y) < 4 ? prev : { x: spot.x, y: spot.y });
     };
     locate();
@@ -1089,7 +1103,7 @@ export function TutorialOverlay({ active, presented = false,
       <div ref={cardRef}
         style={place ? { left: place.x, top: place.y,
               width: 'min(360px, calc(100vw - 16px))' } : undefined}
-        className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 rounded-full border-2 border-[#C9962E] bg-[#FBF3DF]/97 py-1.5 pe-1.5 ps-4 shadow-2xl transition-[left,top] duration-300 ${place ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
+        className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 rounded-full border-2 border-[#C9962E] bg-[#FBF3DF]/97 py-1.5 pe-1.5 ps-4 shadow-2xl ${place ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
         <p aria-live="polite"
           className="min-w-0 flex-1 truncate text-base font-black text-[#14524A]">
           {celebrating ? 'أحسنت يا ملك!'

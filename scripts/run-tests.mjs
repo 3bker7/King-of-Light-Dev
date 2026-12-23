@@ -1652,6 +1652,7 @@ export const CURATED = [
   'tests/v32506-tutorial-card-chips-floor-test.ts',
   'tests/v32507-glb-accessor-bounds-test.ts',
   'tests/v32508-one-cancel-strip-bridge-test.ts',
+  'tests/v32509-tutorial-card-floor-hard-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
