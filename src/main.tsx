@@ -77,6 +77,9 @@ const paintBoot = (failed = false, slow = false) =>
 // cleared only once entry is truly reached.
 // Local save is never deleted and no cloud state is touched here.
 const BOOT_TIMEOUT_MS = 30000;
+// V3.2560: slow notice at 8s (Instinct 16.88s silent 7%);
+// hard-cap/retry law unchanged.
+const BOOT_SLOW_NOTICE_MS = 8000;
 // V3.2294: hard cap for a truly hung import — past
 // it, reject into the failed screen + bounded retry
 // instead of awaiting forever at 7%.
@@ -132,7 +135,7 @@ async function bootInner() {
   // newest chunks until the retry budget strands entry.
   const [{ default: App }, { initializeGamePhased }] = await awaitBootImport(
     Promise.all([import('./App.tsx'), import('./game/initializeGame')]),
-    BOOT_TIMEOUT_MS,
+    BOOT_SLOW_NOTICE_MS,
     () => paintBoot(false, true),
     BOOT_HARD_TIMEOUT_MS,
   );

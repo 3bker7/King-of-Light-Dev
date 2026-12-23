@@ -1258,10 +1258,6 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               <LoadingRefreshButton />
               {classifyStuck && (
                 <>
-                  <p className="mt-2 text-sm font-semibold leading-relaxed text-[#F5C04E]">
-                    طال الانتظار — اتصال الحساب بطيء. ادخل الآن، أكمل لاحقًا.
-                  </p>
-                  {cloudGateNoteEl}
                   <div className="entry-action-row">
                   <button
                     type="button"
@@ -1283,6 +1279,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                     تسجيل الخروج والمتابعة كضيف — حفظ الجهاز فقط
                   </button>
                   </div>
+                  {/* V3.2560: note below buttons — above them
+                      it pushed entry button 28px (Instinct). */}
+                  <p className="mt-2 text-sm font-semibold leading-relaxed text-[#F5C04E]">
+                    طال الانتظار — اتصال الحساب بطيء. ادخل الآن، أكمل لاحقًا.
+                  </p>
+                  {cloudGateNoteEl}
                   {authError && (
                     <div className="entry-auth-error mt-3 text-sm font-bold text-red-300" role="alert">
                       {authError}

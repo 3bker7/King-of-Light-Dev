@@ -49,6 +49,14 @@ const manifest=files.map(path=>({path,sha256:createHash('sha256').update(readFil
 const digest=createHash('sha256').update(manifest.map(m=>m.path+m.sha256).join('\n')).digest('hex');
 ok(manifest.length>100,'sha256 manifest files',String(manifest.length));
 ok(!manifest.some(m=>m.path==='firestore.rules'),'candidate rules excluded from transfer manifest');
+// V3.2560: stored manifest must match current tree/version;
+// it froze at V3.2555 while digests were claimed per slice.
+if(!process.argv.includes('--write')){
+  let stored=null;
+  try{stored=JSON.parse(readFileSync(join(root,'release-manifest.json'),'utf8'));}catch{}
+  ok(Boolean(stored)&&stored.version===version&&stored.digest===digest,
+    'manifest fresh',stored?`${stored.version} vs ${version}`:'missing');
+}
 if(process.argv.includes('--write')){
   writeFileSync(join(root,'release-manifest.json'),JSON.stringify({version,digest,files:manifest,excluded:['firestore.rules (candidate, owner word only)','tests/','docs/','PLANS/']},null,1));
   console.log('release-manifest.json written, digest',digest.slice(0,16));

@@ -1,6 +1,6 @@
 {
- "version": "V3.2555",
- "digest": "24e6f167047698d6b0307c44218b6b35f31b8bae0c5e04ed231c447b9162d67d",
+ "version": "V3.2560",
+ "digest": "a7180d61435763b01d01ab8f1ab4dd92b4d2273e4819c145b75262088d30f8a1",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "b4fce64729deeee487155fc76c5f45dd9e151dce8e73d52942adbd69e1ede5fc"
+   "sha256": "aece4c204091ceb4de3302d7f738a45300b12a8440e247bd004dd1a2605623d2"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -664,7 +664,7 @@
   },
   {
    "path": "src/components/entryCloudGate.ts",
-   "sha256": "ab4d72379287623a8d7b5e29414337940b73922f9accd8793f8722a4ec89cd12"
+   "sha256": "db9860b615cc66d918712d6f329103dc1353b965dc0c9dfe20cea302b1c7552f"
   },
   {
    "path": "src/components/firstTapFullscreen.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7cc278d59f163d0b69f784b2ad94edac2e6515976b14454d999d3ad8acd132eb"
+   "sha256": "3192d2e8e45ba6eb56f21c4473804e59898a1aaba4536dded5b260419bd020ed"
   },
   {
    "path": "src/game/visas.ts",
@@ -1508,7 +1508,7 @@
   },
   {
    "path": "src/main.tsx",
-   "sha256": "95d62b6557afcdb31f349d556b00323e359a9eb870d9b6fc13cd4fb82dadf29f"
+   "sha256": "4e0d05070624cd521f71b6feb9021b6380a317e0d66a914de788799aa7f89efe"
   },
   {
    "path": "src/net/actionNotifications.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "f8652d3cbf37ad80fb6a6e49027ded5fc60d8aa158a4cdd010f58d13c4d5e0d2"
+   "sha256": "58bd41f1fb0be46e1e83c6c46579210f9224b088c01babf5c523821d08b421ff"
   },
   {
    "path": "src/world3d/placementCamera.ts",
