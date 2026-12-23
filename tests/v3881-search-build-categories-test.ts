@@ -42,7 +42,7 @@ check(searchEverything('قمح').length > 0, 'resource search still answers');
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 for (const [, menuId, category] of sections) {
   check(app.includes(`menuId === '${menuId}'`) &&
-    app.includes(`setOpenBuildCategory('${category}')`),
+    app.includes(`handleToggleCategory('${category}')`) // V3.2466: guard-routed,
     `search press opens ${menuId} section`);
 }
 

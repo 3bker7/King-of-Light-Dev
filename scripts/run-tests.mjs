@@ -1606,6 +1606,7 @@ export const CURATED = [
   'tests/v32463-drawer-settings-reach-test.ts',
   'tests/v32464-header-fold-3300-test.ts',
   'tests/v32465-drawer-notifications-reach-test.ts',
+  'tests/v32466-search-scene-panel-doors-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

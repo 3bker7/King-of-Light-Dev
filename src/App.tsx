@@ -694,7 +694,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     useState<{ tab: 'daily' | 'weekly' | 'monthly' | 'challenge'; nonce: number } | null>(null);
   const openGoalsTab = (tab: 'daily' | 'weekly' | 'monthly' | 'challenge') => {
     setObjectivesTabRequest((prev) => ({ tab, nonce: (prev?.nonce ?? 0) + 1 }));
-    setObjectivesOpen(true);
+    // V3.2466: route through the one-big-panel guard like
+    // the chip/«ارجع» doors; already open stays open so
+    // the tab request lands instead of toggling shut.
+    if (!objectivesOpen) handleToggleObjectives();
   };
   const [provincesOpen, setProvincesOpen] = useState(false);
   // V3.890: search press for a province section opens the panel
@@ -703,7 +706,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     useState<{ section: 'camp' | 'events'; nonce: number } | null>(null);
   const openProvinceSection = (section: 'camp' | 'events') => {
     setProvinceSectionRequest((prev) => ({ section, nonce: (prev?.nonce ?? 0) + 1 }));
-    setProvincesOpen(true);
+    // V3.2466: same guard routing as openGoalsTab above.
+    if (!provincesOpen) handleToggleProvinces();
   };
   // V3.403 owner law: remember the last large panel that closed so
   // the fixed side button can return to it («زر في جانب احتياطي»).
@@ -5420,7 +5424,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             }}
             onSearchMenu={(menuId) => {
               setSearchPanelOpen(false);
-              if (menuId === 'objectives') setObjectivesOpen(true);
+              if (menuId === 'objectives') { if (!objectivesOpen) handleToggleObjectives(); } // V3.2466: one-big-panel guard, no stacking
               else if (menuId === 'advisor') handleOpenAdvisor();
               else if (menuId === 'bank') setBankOverlayOpen(true);
               else if (menuId === 'bourse') {
@@ -5440,7 +5444,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'embassies') { setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); } // V3.2446: search door fetches like TopBar, never stale agreements/dues
               else if (menuId === 'shared') setSharedWorldOpen(true);
               else if (menuId === 'notifications') handleOpenNotifications(); // V3.2442: search door fetches like the bell, never stale/false-empty
-              else if (menuId === 'provinces') setProvincesOpen(true);
+              else if (menuId === 'provinces') { if (!provincesOpen) handleToggleProvinces(); } // V3.2466: one-big-panel guard, no stacking
               else if (menuId === 'designs') setDesignsStoreOpen(true);
               else if (menuId === 'worldmap') { setWorldMapOpen(true); void refreshEmbassyAndMapState(); } // V3.2445: search door fetches like TopBar, never stale agreements/payment
               else if (menuId === 'gold') setHudDetail('gold');
@@ -5450,13 +5454,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               // V3.880: exact face names search could not find.
               else if (menuId === 'summary') handleOpenAdvisor('briefing');
               else if (menuId === 'offices') setOpenOfficeTab('labor');
-              else if (menuId === 'build') { setInspectedShortTheme(null); setOpenBuildCategory('food'); }
+              else if (menuId === 'build') handleToggleCategory('food'); // V3.2466: build guard closes objectives/provinces
               // V3.881: build sections by exact face name.
-              else if (menuId === 'build-food') { setInspectedShortTheme(null); setOpenBuildCategory('food'); }
-              else if (menuId === 'build-mines') { setInspectedShortTheme(null); setOpenBuildCategory('mines'); }
-              else if (menuId === 'build-industry') { setInspectedShortTheme(null); setOpenBuildCategory('industry'); }
-              else if (menuId === 'build-trade') { setInspectedShortTheme(null); setOpenBuildCategory('trade'); }
-              else if (menuId === 'build-welfare') { setInspectedShortTheme(null); setOpenBuildCategory('welfare'); }
+              else if (menuId === 'build-food') handleToggleCategory('food'); // V3.2466: build guard closes objectives/provinces
+              else if (menuId === 'build-mines') handleToggleCategory('mines'); // V3.2466: build guard closes objectives/provinces
+              else if (menuId === 'build-industry') handleToggleCategory('industry'); // V3.2466: build guard closes objectives/provinces
+              else if (menuId === 'build-trade') handleToggleCategory('trade'); // V3.2466: build guard closes objectives/provinces
+              else if (menuId === 'build-welfare') handleToggleCategory('welfare'); // V3.2466: build guard closes objectives/provinces
               // V3.882: advisor tabs by exact face name.
               else if (menuId === 'advisor-daily') handleOpenAdvisor('daily');
               else if (menuId === 'advisor-mail') handleOpenAdvisor('faxes');

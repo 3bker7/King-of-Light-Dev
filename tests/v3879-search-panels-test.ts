@@ -51,7 +51,7 @@ for (const [menuId, setter] of [
   ['embassies', 'setEmbassyOverlayOpen(true)'],
   ['shared', 'setSharedWorldOpen(true)'],
   ['notifications', 'setNotificationsOpen(true)'],
-  ['provinces', 'setProvincesOpen(true)'],
+  ['provinces', 'handleToggleProvinces()'], // V3.2466: guard-routed, no stacking
   ['designs', 'setDesignsStoreOpen(true)'],
   ['worldmap', 'setWorldMapOpen(true)'],
   ['gold', "setHudDetail('gold')"],
