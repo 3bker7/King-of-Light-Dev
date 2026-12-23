@@ -164,7 +164,7 @@ const RESOURCE_AR: Record<string, string> = {
  * Those themes need survival economics first, not pool entry alone.
  * Orchard enters via its chain recipe (V3.141 fruit chain).
  */
-export function getRequestableBusinessThemes(kingdomLevel = 2): ThemeId[] {
+export function getRequestableBusinessThemes(kingdomLevel = 1): ThemeId[] {
   const pool = new Set<ThemeId>(Object.keys(CHAIN_RECIPES) as ThemeId[]);
   pool.add('shop');
   pool.add('hotel');
@@ -679,7 +679,7 @@ export function computeBusinessSignals(input: {
     const longest = waiting[0];
     const allFemaleWaiters =
       waiting.every((e) => e.citizen!.gender === 'f');
-    const pool = getRequestableBusinessThemes(input.kingdomLevel ?? 2);
+    const pool = getRequestableBusinessThemes(input.kingdomLevel ?? 1);
     let bestTheme: ThemeId = pool[0] ?? 'shop';
     let bestScore = -1;
     for (const theme of pool) {
@@ -1174,13 +1174,13 @@ export function computeBusinessSignals(input: {
   // broker are untouched, and the missing link returns the month
   // depth demand is crewed. Equal strength, different kind.
   if (depthDominantFamily) {
-    return deduped.filter((s) => (THEMES[s.themeId]?.unlockLevel ?? 1) <= (input.kingdomLevel ?? 2)).filter((s) =>
+    return deduped.filter((s) => (THEMES[s.themeId]?.unlockLevel ?? 1) <= (input.kingdomLevel ?? 1)).filter((s) =>
       (s.source !== 'missing_link' && s.source !== 'unemployment' && s.source !== 'missing_service')
       || s.themeId === 'shop'
       || !THEME_PATH[s.themeId]
       || THEME_PATH[s.themeId] === depthDominantFamily);
   }
-  return deduped.filter((s) => (THEMES[s.themeId]?.unlockLevel ?? 1) <= (input.kingdomLevel ?? 2));
+  return deduped.filter((s) => (THEMES[s.themeId]?.unlockLevel ?? 1) <= (input.kingdomLevel ?? 1));
 }
 
 /** V3.143 احمد: every new resource carries difficulty, conditions

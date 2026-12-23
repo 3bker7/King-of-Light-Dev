@@ -1233,7 +1233,7 @@ export function runMonthlyLandRequests(input: {
           // cheaper fiber's farm by live bourse price.
           prices: input.prices,
           pathShares: input.kingdomPath ? economicPathShares(input.kingdomPath) : undefined,
-          kingdomLevel: input.kingdomLevel ?? 2,
+          kingdomLevel: input.kingdomLevel ?? 1,
         })
       : [];
   if (signals.length === 0) {
