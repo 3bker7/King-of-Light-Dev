@@ -950,6 +950,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setMarketOverlayOpen(true);
   };
   const [marketFilterSellerUid, setMarketFilterSellerUid] = useState<string | null>(null);
+  // V3.2441: declared beside the market states (before
+  // closeFullPanelByKind) so every close path can clear it.
+  const [worldPanelError, setWorldPanelError] = useState<string | null>(null);
   const [embassyOverlayOpen, setEmbassyOverlayOpen] = useState(false);
   const [embassyTargetHostUid, setEmbassyTargetHostUid] = useState<string | null>(null);
   const [worldMapOpen, setWorldMapOpen] = useState(false);
@@ -1068,8 +1071,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     } else if (kind === 'bank') setBankOverlayOpen(false);
     else if (kind === 'advisor') setAdvisorOverlayOpen(false);
     else if (kind === 'shared') setSharedWorldOpen(false);
-    else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null); } // V3.2437/V3.2440: Escape/replacement close clears stale tab request + seller filter, else manual reopen lands filtered on old seller
-    else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); } // V3.2438: Escape/replacement close clears stale target, else manual reopen arms old host
+    else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null); setWorldPanelError(null); } // V3.2437/V3.2440/V3.2441: Escape/replacement close clears stale tab request + seller filter + error banner, else manual reopen lands filtered / error crosses panels
+    else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); } // V3.2438/V3.2441: Escape/replacement close clears stale target + error banner, else manual reopen arms old host
     else if (kind === 'worldmap') setWorldMapOpen(false);
     else if (kind === 'bourse') setBourseModalOpen(false);
     else if (kind === 'settings') setSettingsModalOpen(false);
@@ -1455,7 +1458,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     embassyOverlayOpen,
     worldPanelBusy,
   ]);
-  const [worldPanelError, setWorldPanelError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   // Amendment B1(c): UI-local bulk land-purchase selection (never persisted)
@@ -4809,7 +4811,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setAdvisorOverlayOpen(false);
     setSharedWorldOpen(false);
     setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
-    setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null);
+    setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
     setWorldMapOpen(false);
     setInfoTheme(null);
     setInfoReturnCategory(null);
@@ -4879,7 +4881,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setAdvisorOverlayOpen(false);
       setSharedWorldOpen(false);
       setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
-      setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null);
+      setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
       setWorldMapOpen(false);
       setInfoTheme(null);
       setInfoReturnCategory(null);
