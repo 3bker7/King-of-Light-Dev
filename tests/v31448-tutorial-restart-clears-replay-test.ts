@@ -24,7 +24,10 @@ ok('guard in curated list',
 
 const app = readFileSync('src/App.tsx', 'utf8');
 const start = app.indexOf('onRestartTutorial={() => {');
-const handler = start === -1 ? '' : app.slice(start, start + 600);
+const end = start === -1 ? -1 :
+  app.indexOf('onOpenTutorialGuide=', start);
+const handler = start === -1 || end === -1 ? '' :
+  app.slice(start, end);
 ok('restart handler found', handler.includes('restartTutorialProgress'));
 // The defect: an open replay rides over the main card, so
 // restart must clear it or the restarted program never shows.

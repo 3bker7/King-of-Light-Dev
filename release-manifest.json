@@ -1,6 +1,6 @@
 {
- "version": "V3.2517",
- "digest": "ae4e9180a6965537fa36449f15edb627f45db51a8e3cef6e2284be9656bbcc87",
+ "version": "V3.2519",
+ "digest": "28d1432475a84d57cddc0040aab0457d7364d27f03920077b0b4f667c4aacd39",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "b4e6aeb1d966ddbd02db32417cf69346fd9f886cabb2f74051202c96c386f920"
+   "sha256": "1c79e251d41ea153ddba1a5023be8df07321312f8125921144387bb0feb2e466"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -644,11 +644,11 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "da1a27344cc2619696b6061a32dfef8f2c7b9133eb2785cc22fadece57dbe2a3"
+   "sha256": "d1c694a03122210ba2f88dbfd9904f52f210eedf3a077f878ed094a870be0e0b"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "c2a038b68c350d13ebc4158adb849f2c553881dfca69d4fd515536f672ec9fea"
+   "sha256": "92b27c8828e04f9b9820b01c19d7d31fb4275ee38542813f4002bcc6d3b32aff"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
@@ -1416,7 +1416,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "e9fe101c8612825cd8ad87f57fde096c8cc2cada7e7494a1ad0769727a8af774"
+   "sha256": "72d294773ddeb62afaa19880129459f198f49486d90b708bebd7f9d7d14d9965"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "8e157735ab96546e8f9fba5baed3ef111e839b52c4a55f312c58a0c5878e60e6"
+   "sha256": "670b68e6211b996dd311a8d691938b89e7458b5207593dfd37979662a072515c"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f44e29fde37fa8c25a1b917cf2947a8aa210dbe1619a3bc21c6db52ae46f669b"
+   "sha256": "e7187e78686571dcf8c5a8908690f587a3ad2ac8d8e55b17008e5697621678b5"
   },
   {
    "path": "src/game/visas.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/actionPose.ts",
-   "sha256": "6881436721c52875b43a379605117b2ce12b9d54b068d085c555ef2d29ebc95e"
+   "sha256": "16f3a0db0081e2c655a5db58d9a98e75fe4440903e25b5d4dfa514eec7edef88"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "091b1004c1dc6cdad8ed441c9b93a685a77383a591da8efd5d154aa2af799a4c"
+   "sha256": "a9ea52cc40f6dc0a126c74da80475c19aa867fee785c6ce59e55bcf3451f3809"
   },
   {
    "path": "src/world3d/placementCamera.ts",

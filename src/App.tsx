@@ -6672,6 +6672,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             // the old replay the player just left.
             setReplayStepId(null);
             setJitStepId(null);
+            // V3.2519: fresh progress alone left session
+            // practice flags latched, so steps used earlier
+            // returned done with no beat/glow/guide button.
+            // Full restart re-teaches: clear every flag and
+            // disarm/close build state before the latch
+            // effect can re-check the open/choose beats.
+            setOpenedFlags([]);
+            setOpenBuildCategory(null);
+            setActiveBuildTheme(null);
+            setTutorialMarkPos(null);
             setTutorialGuideOpen(false);
             setTutorialNonce((n) => n + 1);
             setTutorialOpen(true);
