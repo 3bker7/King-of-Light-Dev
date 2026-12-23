@@ -674,9 +674,9 @@ export function BuildDock({
         </aside>
       )}
 
-      {/* Mobile Bottom Sheet for Open Build Category (max 45% height, above 56px bottom rail) */}
+      {/* Mobile Bottom Sheet for Open Build Category (max 45% height, above 64px bottom rail) */}
       {isNarrow && openCategory && openThemes.length > 0 && (
-        <div id="build-category-panel" data-ui="build-sheet" role="region" aria-label={STRINGS.categories[openCategory]} className="lg:hidden fixed inset-x-0 bottom-[56px] z-30 px-2 pb-1.5 pointer-events-none">
+        <div id="build-category-panel" data-ui="build-sheet" role="region" aria-label={STRINGS.categories[openCategory]} className="lg:hidden fixed inset-x-0 bottom-[64px] z-30 px-2 pb-1.5 pointer-events-none">
           <div className="panel-rise pointer-events-auto w-full max-h-[45dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 bg-[#F4E7C8] border-b border-[#E3D3AC] panel-pinned-header">
               <div className="flex items-center gap-1.5 text-[#2B2118]">
@@ -705,7 +705,7 @@ export function BuildDock({
         </div>
       )}
 
-      {/* Mobile Bottom Icon Bar (56px tall). V3.2401 Instinct
+      {/* Mobile Bottom Icon Bar (64px tall). V3.2401 Instinct
           live 360x740: «الاستثمار» label 49px clipped in the
           46px button (7x48+gaps+px = 372 > 360 shrank buttons;
           49 > 46 inner even unshrunk). Labels 11px (44.9 fits)

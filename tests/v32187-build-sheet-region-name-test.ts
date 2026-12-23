@@ -51,7 +51,7 @@ ok('visible category name same source',
 ok('sheet mounts only narrow with open category',
   dock.includes('{isNarrow && openCategory && openThemes.length > 0 && (') &&
   sheet.includes('lg:hidden') &&
-  sheet.includes('bottom-[56px]') &&
+  sheet.includes('bottom-[64px]') &&
   sheet.includes('pointer-events-none'));
 // Desktop sibling: same id, already named, opposite gate.
 const asideAt = dock.indexOf('data-ui="build-panel"');

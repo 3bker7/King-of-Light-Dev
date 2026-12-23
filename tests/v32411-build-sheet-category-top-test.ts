@@ -58,7 +58,7 @@ ok('ref bound to both scroll containers',
 ok('containers keep scroll classes',
   (dock.match(/className="flex-1 overflow-y-auto parchment-scroll p-2\.5"/g) ?? []).length === 2);
 ok('sheet geometry pins kept',
-  dock.includes('max-h-[45dvh]') && dock.includes('bottom-[56px]'));
+  dock.includes('max-h-[45dvh]') && dock.includes('bottom-[64px]'));
 
 // Geometry model: inherited scrollTop hides the head of the new
 // category in both orientations; reset target is top.

@@ -64,7 +64,7 @@ ok('select card behaviour pin unchanged',
   bd.includes(
     'onClick={() => handlePickTheme(id, isShortMaterials)}'));
 ok('mobile sheet geometry pins unchanged',
-  bd.includes('fixed inset-x-0 bottom-[56px]') &&
+  bd.includes('fixed inset-x-0 bottom-[64px]') &&
   bd.includes('px-2 pb-1.5 pointer-events-none') &&
   bd.includes('max-h-[45dvh]') &&
   bd.includes('overflow-y-auto parchment-scroll p-2.5'));
