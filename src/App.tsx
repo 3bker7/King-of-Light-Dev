@@ -6662,6 +6662,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         onClose={() => setTutorialGuideOpen(false)}
         onPick={(stepId) => {
           setTutorialGuideOpen(false);
+          // V3.2478 (Instinct live 13:56): session
+          // practice flags latch forever, so guide
+          // replay inherited theme-chosen/build-placed
+          // and every beat started ✓ before any press.
+          // Replay re-teaches: clear build practice
+          // flags and disarm, beats start honest.
+          setOpenedFlags((prev) => prev.filter((f) =>
+            f !== 'build-placed' && f !== 'build-used' &&
+            !f.startsWith('theme-chosen:') &&
+            !f.startsWith('build-opened')));
+          setActiveBuildTheme(null);
           setReplayStepId(stepId);
         }}
       />

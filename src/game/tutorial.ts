@@ -718,6 +718,11 @@ export function pickGlowTarget<T extends GlowCandidate>(
   for (const c of candidates) {
     if (!c.label.includes(targetAr) || c.w <= 0 || c.h <= 0 ||
       c.insideTutorial || c.disabled) continue;
+    // V3.2478 (Instinct live 13:56): the 386px dock
+    // nav strip won the ring — glow on everything.
+    // A wide-short container is never the press;
+    // no ring beats a whole-bar ring.
+    if (c.w > 240 && c.h < 100) continue;
     const b = glowBounds(c);
     const sx = shown(c.x, c.w, b.loX, b.hiX);
     const sy = shown(c.y, c.h, b.loY, b.hiY);

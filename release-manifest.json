@@ -1,6 +1,6 @@
 {
- "version": "V3.2477",
- "digest": "92aaa04570585c0de4f985f6b635df5abfd884ea3399414f995436871e704b01",
+ "version": "V3.2478",
+ "digest": "e10882d13c51a435b3bcf191ddd34ffccc78c720d006ded326f575854d469d1e",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "95d6b37a4112f3eecfb7bf6db9a21206216fb566d0251bd656a272087ecbe0b9"
+   "sha256": "a0c9a9419694684c8ddde95879c0791a4e7a64aef806d4088a8a4aec984c2912"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "5b93ccc10318f1f23c39998f3ba55df08d906526844b80549e7a40f7fe47c4d2"
+   "sha256": "df6fbf6fca91647cb80dbd1e68dba1a210b751b5eedbc55cf2d642f45ae36627"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "87b3ee2f172255029ba4d94b5bc8c1eb3e9999125e3e96db90c3525610771fa1"
+   "sha256": "6d874208e9e0740bc650378c75110a9dd833a1356bdb80d140f53d046cf34782"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ef4b03420b33aa582e046cadf75c9362c941372110abd84d3f9c403bda7d74c3"
+   "sha256": "2215f9f42cc0703d213f4e8482bcca92b9902b90fe9eb162e2095f9161c5523f"
   },
   {
    "path": "src/game/visas.ts",
@@ -1648,7 +1648,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "dd9b25cad3f73b90d9d07b5e1aa8f76b91431003f260230c3a5e8b2eb211a939"
+   "sha256": "a16573976cb63bc4cba8a31c7d9714ef03de2fa3c32c3f9f154b263dbcdb20d6"
   },
   {
    "path": "src/world3d/placementCamera.ts",

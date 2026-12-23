@@ -238,9 +238,14 @@ export function BuildDock({
       return;
     }
     onInspectShortTheme(null);
-    const next = activeBuildTheme === id ? null : id;
+    // V3.2478 (Instinct live 13:56): placement stays
+    // armed after choosing/placing, so re-pressing
+    // the same card toggled it OFF — no fly, marks
+    // vanished, tutorial press-and-go broke. A card
+    // press always arms + flies to the mark; cancel
+    // lives on the banner «إلغاء» button.
     // Element 1.2: choosing a theme collapses the panel back to the rail
-    onSelectTheme(next, true);
+    onSelectTheme(id, true);
   };
 
   const openThemes = openCategory

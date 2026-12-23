@@ -1117,8 +1117,11 @@ export class PeopleAgentsManager {
     this.robeGeo = new THREE.CylinderGeometry(0.2, 0.3, 0.68, 14);
     this.robeGeo.translate(0, 0.85, 0);
 
-    this.dressConeGeo = new THREE.CylinderGeometry(0.18, 0.44, 1.04, 14);
-    this.dressConeGeo.translate(0, 0.6, 0);
+    // V3.2478: hem raised to 0.45 world (was 0.128)
+    // so women's legs show below the dress and the
+    // walk cycle reads; top stays at local 1.12.
+    this.dressConeGeo = new THREE.CylinderGeometry(0.18, 0.36, 0.84, 14);
+    this.dressConeGeo.translate(0, 0.7, 0);
 
     this.headGeo = new THREE.SphereGeometry(0.21, 9, 7);
     this.headGeo.translate(0, 1.12, 0);
@@ -1184,11 +1187,11 @@ export class PeopleAgentsManager {
     // Round-1 (E6) articulated humanoid parts. Legs/arms hang from hip/shoulder
     // pivots created per agent; geometries are authored hanging DOWN from the
     // pivot origin so a rotation.x on the pivot swings them naturally.
-    this.legGeo = new THREE.CylinderGeometry(0.07, 0.045, 0.56, 10);
+    this.legGeo = new THREE.CylinderGeometry(0.085, 0.055, 0.56, 10);
     this.legGeo.translate(0, -0.28, 0);
     this.shoeGeo = new THREE.BoxGeometry(0.11, 0.06, 0.19);
     this.shoeGeo.translate(0, -0.55, 0.03);
-    this.armGeo = new THREE.CylinderGeometry(0.062, 0.042, 0.54, 10);
+    this.armGeo = new THREE.CylinderGeometry(0.075, 0.05, 0.54, 10);
     this.armGeo.translate(0, -0.27, 0);
     // V3.1255: shoulder mass so the arm grows out of the torso
     // instead of hanging off a cone (mannequin tell in the shot).
@@ -1987,8 +1990,11 @@ export class PeopleAgentsManager {
       // V3.52: unpublished neighbour arms are bare skin, visibly
       // separate from the neutral robe (sleeves in robe colour
       // inside the robe silhouette read as no arms at all).
-      addPart(this.shoulderGeo, neutralNeighbour ? skinMat : garmentMat, pivot);
-      addPart(this.armGeo, neutralNeighbour ? skinMat : garmentMat, pivot);
+      // V3.2478: sleeve one shade darker than the
+      // garment so the swinging arm reads against
+      // the torso instead of vanishing into it.
+      addPart(this.shoulderGeo, neutralNeighbour ? skinMat : this.sleeveMaterial(garmentMat), pivot);
+      addPart(this.armGeo, neutralNeighbour ? skinMat : this.sleeveMaterial(garmentMat), pivot);
       addPart(this.handGeo, skinMat, pivot);
       return pivot;
     };
@@ -2164,6 +2170,27 @@ export class PeopleAgentsManager {
       appearance?.style,
     );
     return { root: built.root, bodyPivot: built.bodyPivot, limbs: built.limbs, role };
+  }
+
+  private sleeveMatCache = new WeakMap<THREE.Material, THREE.Material>();
+
+  /** V3.2478: same cloth, one shade darker, cached
+   * per source material so rebuilds never leak. */
+  private sleeveMaterial(garment: THREE.Material): THREE.Material {
+    const src = garment as THREE.MeshStandardMaterial;
+    const cached = this.sleeveMatCache.get(garment) as
+      THREE.MeshStandardMaterial | undefined;
+    if (cached) {
+      // Pharaonic recolour mutates shared garment
+      // colours; re-sync so sleeves never go stale.
+      if (cached.color && src.color)
+        cached.color.copy(src.color).multiplyScalar(0.78);
+      return cached;
+    }
+    const clone = garment.clone() as THREE.MeshStandardMaterial;
+    if (clone.color) clone.color.multiplyScalar(0.78);
+    this.sleeveMatCache.set(garment, clone);
+    return clone;
   }
 
   /** V3.51: neighbour walk animation = owner's limb swing. */
