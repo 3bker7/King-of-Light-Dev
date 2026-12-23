@@ -1097,6 +1097,13 @@ export function tutorialCardPlacement(args: {
   vw: number; vh: number; card: { w: number; h: number };
   obstacles: TutorialRect[]; target: TutorialRect | null;
   safeTop?: number;
+  // V3.2565: small protected rects (build stamp) —
+  // area scoring alone let the card cover 40.3% of
+  // the stamp live because the settings panel's area
+  // outweighed it. Protected overlap decides first;
+  // ordinary scoring only breaks ties among spots
+  // covering the protected rects least.
+  protectedRects?: TutorialRect[];
 }): TutorialRect {
   const m = 8;
   const w = Math.min(args.card.w, args.vw - m * 2);
@@ -1106,6 +1113,7 @@ export function tutorialCardPlacement(args: {
   // glow target), so a free band between two menus is found
   // instead of the fixed grid landing on one of them.
   const rects = [...args.obstacles,
+    ...(args.protectedRects ?? []),
     ...(args.target ? [args.target] : [])];
   const clampX = (x: number) =>
     Math.min(Math.max(m, x), Math.max(m, args.vw - w - m));
@@ -1134,8 +1142,8 @@ export function tutorialCardPlacement(args: {
     ? allYs.filter((y) => y >= safeTop)
     : [clampY(args.vh - h - m)];
   let best: TutorialRect = { x: xs[1], y: ys[0], w, h };
-  let bestKey: [number, number, number] =
-    [Infinity, Infinity, Infinity];
+  let bestKey: [number, number, number, number] =
+    [Infinity, Infinity, Infinity, Infinity];
   // V3.2356: clearance is lexicographic after overlap.
   // Scoring overlap alone let a grid candidate flush
   // against an open menu (0px gap) beat the menu-edge
@@ -1157,12 +1165,16 @@ export function tutorialCardPlacement(args: {
       overlap += rectOverlap(r, args.target) * 8;
       clearance += halo(r, args.target) * 8;
     }
+    let protectedOverlap = 0;
+    for (const o of args.protectedRects ?? [])
+      protectedOverlap += rectOverlap(r, o);
     // Prefer resting low (thumb reach) when equally safe.
-    const key: [number, number, number] =
-      [overlap, clearance, args.vh - y];
+    const key: [number, number, number, number] =
+      [protectedOverlap, overlap, clearance, args.vh - y];
     if (key[0] < bestKey[0] ||
         (key[0] === bestKey[0] && (key[1] < bestKey[1] ||
-        (key[1] === bestKey[1] && key[2] < bestKey[2])))) {
+        (key[1] === bestKey[1] && (key[2] < bestKey[2] ||
+        (key[2] === bestKey[2] && key[3] < bestKey[3])))))) {
       bestKey = key; best = r;
     }
   }

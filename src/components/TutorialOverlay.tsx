@@ -798,9 +798,18 @@ export function TutorialOverlay({ identity, active, presented = false,
           markPt.y <= window.innerHeight
         ? { x: markPt.x - 36, y: markPt.y - 36, w: 72, h: 72 }
         : null;
+      // V3.2565: build stamps are protected first —
+      // area scoring covered 40.3% of the in-game
+      // stamp live when settings opened.
+      const protectedRects = obstacleEls
+        .filter((n) => (n as HTMLElement).dataset.ui === 'build-stamp')
+        .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width, h: r.height }; })
+        .filter((r) => r.w > 0 && r.h > 0);
       const spot = tutorialCardPlacement({ vw: window.innerWidth,
         vh: window.innerHeight, card, obstacles,
-        target: markTarget ?? ringRect, safeTop });
+        target: markTarget ?? ringRect, safeTop,
+        protectedRects });
       // V3.2509: hysteresis never keeps a spot above
       // the chips floor — a stale prev within 4px of
       // the new spot could sit over the chips.
