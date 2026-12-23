@@ -2515,6 +2515,17 @@ export class WorldEngine {
     return { x: this.desiredTarget.x, z: this.desiredTarget.z };
   }
 
+  /** V3.2481: world point -> viewport px, so the
+   *  tutorial ring sits on the blue mark itself. */
+  public projectWorldPoint(x: number, z: number):
+      { x: number; y: number } | null {
+    const v = new THREE.Vector3(x, 0.4, z).project(this.camera);
+    if (v.z > 1) return null;
+    const r = this.renderer.domElement.getBoundingClientRect();
+    return { x: r.left + (v.x * 0.5 + 0.5) * r.width,
+      y: r.top + (-v.y * 0.5 + 0.5) * r.height };
+  }
+
   public focusOnWorldPoint(x: number, z: number): void {
     this.followAgentId = null;
     this.panVelocityX = 0;

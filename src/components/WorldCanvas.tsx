@@ -47,6 +47,8 @@ export interface WorldCanvasHandle {
   // arming applied, camera never flew.
   cameraTargetWorld: () => { x: number; z: number };
   focusOnWorldPoint: (x: number, z: number) => void;
+  projectWorldPoint: (x: number, z: number) =>
+    { x: number; y: number } | null;
 }
 
 interface WorldCanvasProps {
@@ -259,6 +261,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         focusOnWorldPoint: (x: number, z: number) => {
           engineRef.current?.focusOnWorldPoint(x, z);
         },
+        projectWorldPoint: (x: number, z: number) =>
+          engineRef.current?.projectWorldPoint(x, z) ?? null,
       }),
       []
     );

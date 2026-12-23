@@ -611,6 +611,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [infoReturnCategory, setInfoReturnCategory] =
     useState<ThemeCategory | null>(null);
   const [activeBuildTheme, setActiveBuildTheme] = useState<ThemeId | null>(null);
+  // V3.2481: blue-mark target of the card press,
+  // projected live for the tutorial place ring.
+  const [tutorialMarkPos, setTutorialMarkPos] =
+    useState<{ x: number; z: number } | null>(null);
   // V3.53: bridge placement mode (wooden/stone), any terrain (V3.394).
   const [activeBridgeKind, setActiveBridgeKind] = useState<BridgeKind | null>(null);
   // Chain Step 3, element 9: herd choice for the pasture being placed.
@@ -3406,6 +3410,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setBulkSelectedCubeIds([]);
     }
     setActiveBuildTheme(themeId);
+    if (themeId === null) setTutorialMarkPos(null);
     if (themeId !== null) setActiveBridgeKind(null);
     // A new building pick drops any pending land+build offer (the
     // render guard would drop it anyway; this keeps no stale offer).
@@ -3460,6 +3465,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         return verdict.valid && verdict.targetSlot !== null
           ? [{ cube: c, targetSlot: verdict.targetSlot }] : [];
       }));
+      setTutorialMarkPos(target ? target.pos : null);
       if (target) {
         worldRef.current?.focusOnWorldPoint(target.pos.x, target.pos.z);
       }
@@ -6791,9 +6797,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // presented stays armed, card returns on close.
         // Portrait chip is hidden, so the gate is a no-op
         // there; side menu stays ungated.
-        active={entered && !awayReport && !adviceNoticeAr && !showLevel2Modal &&
-          !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen && !provincesOpen && topBarLayer !== 'pro' && topBarLayer !== 'fps' &&
+        active={entered && !awayReport && !showLevel2Modal &&
+          !showLevel3Modal &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed
@@ -6815,6 +6820,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         onOptionsOpenChange={setTutorialOptionsOpen}
         optionsCloseSignal={tutorialOptionsCloseSignal}
         buildSheetOpen={isNarrow && !!openBuildCategory}
+        getMarkRect={() => tutorialMarkPos
+          ? worldRef.current?.projectWorldPoint(
+              tutorialMarkPos.x, tutorialMarkPos.z) ?? null
+          : null}
         onUse={(flag) => setOpenedFlags((prev) =>
           prev.includes(flag) ? prev : [...prev, flag])}
         onClose={() => {

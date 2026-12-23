@@ -205,6 +205,12 @@ export interface AgentLimbs {
   armR: THREE.Group;
   legL: THREE.Group;
   legR: THREE.Group;
+  // V3.2481 owner: real 3D character joints —
+  // elbows and knees bend, no rigid box limbs.
+  elbowL?: THREE.Group;
+  elbowR?: THREE.Group;
+  kneeL?: THREE.Group;
+  kneeR?: THREE.Group;
 }
 
 interface LivingAgent {
@@ -907,6 +913,13 @@ export class PeopleAgentsManager {
   private readonly collarGeo: THREE.CylinderGeometry;
   // Round-1 humanoid articulation (E6): legs, arms, hands, belt, hair + tools
   private readonly legGeo: THREE.CylinderGeometry;
+  private readonly thighGeo: THREE.CapsuleGeometry;
+  private readonly shinGeo: THREE.CapsuleGeometry;
+  private readonly upperArmGeo: THREE.CapsuleGeometry;
+  private readonly forearmGeo: THREE.CapsuleGeometry;
+  private readonly shemaghTailGeo: THREE.ConeGeometry;
+  private readonly advisorCloakGeo: THREE.CylinderGeometry;
+  private readonly advisorStaffGeo: THREE.CylinderGeometry;
   private readonly shoeGeo: THREE.BoxGeometry;
   private readonly armGeo: THREE.CylinderGeometry;
   private readonly shoulderGeo: THREE.SphereGeometry;
@@ -1112,16 +1125,26 @@ export class PeopleAgentsManager {
 
   constructor(blobShadowTexture: THREE.CanvasTexture | null, touchSafe = false) {
     this.touchSafe = touchSafe;
-    // Round-1 (E6): the robe is now a torso tunic (0.52..1.18) over separate
+    // Round-1 (E6): the robe is now a torso tunic over separate
     // articulated legs — the old floor-length cone is what read as a "blob".
-    this.robeGeo = new THREE.CylinderGeometry(0.2, 0.3, 0.68, 14);
-    this.robeGeo.translate(0, 0.85, 0);
-
-    // V3.2478: hem raised to 0.45 world (was 0.128)
-    // so women's legs show below the dress and the
-    // walk cycle reads; top stays at local 1.12.
-    this.dressConeGeo = new THREE.CylinderGeometry(0.18, 0.36, 0.84, 14);
-    this.dressConeGeo.translate(0, 0.7, 0);
+    // V3.2481 owner/Instinct: at the 32deg camera the front hem
+    // edge projects far below its world height and swallows the
+    // legs (woman ~1px visible). Narrower + shorter garment so
+    // both legs read below the hem; tops unchanged.
+    // V3.2481: curved lathe torso (waist, chest,
+    // sloped shoulders) instead of a straight
+    // cylinder — one shared geometry for every
+    // citizen, no model download, no texture.
+    const lathe = (pts: [number, number][]) => {
+      const g = new THREE.LatheGeometry(
+        pts.map(([r, y]) => new THREE.Vector2(r, y)), 14);
+      g.scale(1, 1, 0.82);
+      return g;
+    };
+    this.robeGeo = lathe([[0.25,0.54],[0.235,0.66],[0.225,0.78],
+      [0.245,0.95],[0.2,1.08],[0.11,1.14]]) as never;
+    this.dressConeGeo = lathe([[0.27,0.44],[0.24,0.62],[0.225,0.78],
+      [0.24,0.95],[0.19,1.08],[0.11,1.12]]) as never;
 
     this.headGeo = new THREE.SphereGeometry(0.21, 9, 7);
     this.headGeo.translate(0, 1.12, 0);
@@ -1147,8 +1170,8 @@ export class PeopleAgentsManager {
     this.helmetGeo.translate(0, 1.15, 0);
 
     // Accessories offset slightly outward to clear the torso cleanly
-    this.apronGeo = new THREE.BoxGeometry(0.31, 0.52, 0.06);
-    this.apronGeo.translate(0, 0.44, 0.3);
+    this.apronGeo = new THREE.BoxGeometry(0.31, 0.34, 0.06);
+    this.apronGeo.translate(0, 0.61, 0.26);
 
     this.packGeo = new THREE.BoxGeometry(0.28, 0.38, 0.17);
     this.packGeo.translate(0, 0.64, -0.33);
@@ -1178,8 +1201,8 @@ export class PeopleAgentsManager {
     this.capVisorGeo = new THREE.BoxGeometry(0.24, 0.035, 0.15);
     this.capVisorGeo.translate(0, 1.23, 0.19);
 
-    this.basketGeo = new THREE.CylinderGeometry(0.17, 0.13, 0.25, 8);
-    this.basketGeo.translate(-0.33, 0.48, 0.06);
+    this.basketGeo = new THREE.CylinderGeometry(0.15, 0.115, 0.24, 8);
+    this.basketGeo.translate(-0.42, 0.36, 0.04);
 
     this.collarGeo = new THREE.CylinderGeometry(0.245, 0.27, 0.1, 8);
     this.collarGeo.translate(0, 0.9, 0);
@@ -1187,20 +1210,39 @@ export class PeopleAgentsManager {
     // Round-1 (E6) articulated humanoid parts. Legs/arms hang from hip/shoulder
     // pivots created per agent; geometries are authored hanging DOWN from the
     // pivot origin so a rotation.x on the pivot swings them naturally.
-    this.legGeo = new THREE.CylinderGeometry(0.085, 0.055, 0.56, 10);
+    this.legGeo = new THREE.CylinderGeometry(0.09, 0.062, 0.56, 10);
     this.legGeo.translate(0, -0.28, 0);
-    this.shoeGeo = new THREE.BoxGeometry(0.11, 0.06, 0.19);
-    this.shoeGeo.translate(0, -0.55, 0.03);
-    this.armGeo = new THREE.CylinderGeometry(0.075, 0.05, 0.54, 10);
+    this.shoeGeo = new THREE.BoxGeometry(0.13, 0.07, 0.23);
+    this.shoeGeo.translate(0, -0.545, 0.04);
+    this.armGeo = new THREE.CylinderGeometry(0.075, 0.045, 0.54, 10);
     this.armGeo.translate(0, -0.27, 0);
+    // V3.2481 jointed limbs: capsule upper/lower
+    // segments, shared by every citizen (instanced
+    // by geometry reuse + merge, zero download).
+    this.thighGeo = new THREE.CapsuleGeometry(0.09, 0.13, 2, 10);
+    this.thighGeo.translate(0, -0.14, 0);
+    this.shinGeo = new THREE.CapsuleGeometry(0.062, 0.14, 2, 8);
+    this.shinGeo.translate(0, -0.13, 0);
+    this.upperArmGeo = new THREE.CapsuleGeometry(0.075, 0.16, 2, 10);
+    this.upperArmGeo.translate(0, -0.14, 0);
+    this.forearmGeo = new THREE.CapsuleGeometry(0.052, 0.15, 2, 8);
+    this.forearmGeo.translate(0, -0.13, 0);
+    this.shemaghTailGeo = new THREE.ConeGeometry(0.09, 0.34, 6);
+    this.shemaghTailGeo.scale(1, 1, 0.35);
+    this.shemaghTailGeo.rotateX(Math.PI);
+    this.advisorCloakGeo = new THREE.CylinderGeometry(
+      0.26, 0.42, 0.78, 14, 1, true, Math.PI * 0.65, Math.PI * 0.7);
+    this.advisorCloakGeo.translate(0, 0.72, 0);
+    this.advisorStaffGeo = new THREE.CylinderGeometry(0.022, 0.028, 1.0, 8);
+    this.advisorStaffGeo.translate(0, -0.32, 0);
     // V3.1255: shoulder mass so the arm grows out of the torso
     // instead of hanging off a cone (mannequin tell in the shot).
-    this.shoulderGeo = new THREE.SphereGeometry(0.085, 10, 8);
+    this.shoulderGeo = new THREE.SphereGeometry(0.095, 10, 8);
     this.shoulderGeo.scale(1, 0.82, 1);
-    this.handGeo = new THREE.SphereGeometry(0.058, 8, 6);
-    this.handGeo.translate(0, -0.57, 0);
-    this.beltGeo = new THREE.CylinderGeometry(0.3, 0.315, 0.09, 8);
-    this.beltGeo.translate(0, 0.57, 0);
+    this.handGeo = new THREE.SphereGeometry(0.068, 8, 6);
+    this.handGeo.translate(0, -0.6, 0);
+    this.beltGeo = new THREE.CylinderGeometry(0.265, 0.275, 0.09, 8);
+    this.beltGeo.translate(0, 0.6, 0);
     this.hairGeo = new THREE.SphereGeometry(
       0.218,
       9,
@@ -1607,6 +1649,11 @@ export class PeopleAgentsManager {
       { geo: this.scarfCoverGeo, x: 0, y: 0, z: 0, sx: 1, sy: 1.08, sz: 1, color: scarfColor, mat: scarfMat },
       { geo: this.scarfDrapeGeo, x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1, color: scarfColor, mat: scarfMat },
       { geo: this.agalGeo, x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1, color: 0x2b2118, mat: this.eyeMat },
+      // V3.2481 shemagh tails beside/behind the
+      // covered face — cloth, never features.
+      { geo: this.shemaghTailGeo, x: -0.2, y: 0.92, z: -0.04, sx: 1, sy: 1, sz: 1, color: scarfColor, mat: scarfMat },
+      { geo: this.shemaghTailGeo, x: 0.2, y: 0.92, z: -0.04, sx: 1, sy: 1, sz: 1, color: scarfColor, mat: scarfMat },
+      { geo: this.shemaghTailGeo, x: 0, y: 0.9, z: -0.2, sx: 1.2, sy: 1, sz: 1, color: scarfColor, mat: scarfMat },
     ];
     if (!this.touchSafe) {
       for (const part of parts) {
@@ -1973,18 +2020,25 @@ export class PeopleAgentsManager {
           : this.shoeLeatherMaterial(shoeColor);
     const makeLeg = (side: -1 | 1): THREE.Group => {
       const pivot = new THREE.Group();
-      pivot.position.set(side * 0.11, 0.58, 0);
+      pivot.position.set(side * 0.13, 0.58, 0);
       pivot.userData.agentId = agentId;
       bodyPivot.add(pivot);
-      addPart(this.legGeo, legMat, pivot);
-      addPart(this.shoeGeo, shoeMat, pivot);
+      addPart(this.thighGeo, legMat, pivot);
+      const knee = new THREE.Group();
+      knee.position.set(0, -0.29, 0);
+      knee.userData.agentId = agentId;
+      pivot.add(knee);
+      addPart(this.shinGeo, legMat, knee);
+      const shoe = addPart(this.shoeGeo, shoeMat, knee);
+      shoe.position.y = 0.29;
+      pivot.userData.knee = knee;
       return pivot;
     };
     // Articulated arms: shoulder pivots, sleeves in the garment's own cloth,
     // hands in the citizen's skin tone
     const makeArm = (side: -1 | 1): THREE.Group => {
       const pivot = new THREE.Group();
-      pivot.position.set(side * (neutralNeighbour ? 0.34 : 0.29), 1.08, 0);
+      pivot.position.set(side * (neutralNeighbour ? 0.34 : 0.32), 1.08, 0);
       pivot.userData.agentId = agentId;
       bodyPivot.add(pivot);
       // V3.52: unpublished neighbour arms are bare skin, visibly
@@ -1994,15 +2048,26 @@ export class PeopleAgentsManager {
       // garment so the swinging arm reads against
       // the torso instead of vanishing into it.
       addPart(this.shoulderGeo, neutralNeighbour ? skinMat : this.sleeveMaterial(garmentMat), pivot);
-      addPart(this.armGeo, neutralNeighbour ? skinMat : this.sleeveMaterial(garmentMat), pivot);
-      addPart(this.handGeo, skinMat, pivot);
+      addPart(this.upperArmGeo, neutralNeighbour ? skinMat : this.sleeveMaterial(garmentMat), pivot);
+      const elbow = new THREE.Group();
+      elbow.position.set(0, -0.3, 0);
+      elbow.userData.agentId = agentId;
+      pivot.add(elbow);
+      addPart(this.forearmGeo, neutralNeighbour ? skinMat : this.sleeveMaterial(garmentMat), elbow);
+      const hand = addPart(this.handGeo, skinMat, elbow);
+      hand.position.y = 0.3;
+      pivot.userData.elbow = elbow;
       return pivot;
     };
     const legL = makeLeg(-1);
     const legR = makeLeg(1);
     const armL = makeArm(-1);
     const armR = makeArm(1);
-    const limbs: AgentLimbs = { armL, armR, legL, legR };
+    const limbs: AgentLimbs = { armL, armR, legL, legR,
+      elbowL: armL.userData.elbow as THREE.Group,
+      elbowR: armR.userData.elbow as THREE.Group,
+      kneeL: legL.userData.knee as THREE.Group,
+      kneeR: legR.userData.knee as THREE.Group };
 
     // Profession tools in hand (work tools only — strictly zero weapons).
     // Tools parent into the arm pivot, so they swing with the arm for free.
@@ -2026,35 +2091,35 @@ export class PeopleAgentsManager {
     switch (role) {
       case 'farmer':
         // Hoe: handle angled forward from the right hand + iron blade
-        addTool(armR, this.toolHandleGeo, this.caneMat, 0, -0.62, 0.1, 0.5);
-        addTool(armR, this.hoeBladeGeo, this.helmetMat, 0, -0.89, 0.25, 0.5);
+        addTool(limbs.elbowR!, this.toolHandleGeo, this.caneMat, 0, -0.62, 0.1, 0.5);
+        addTool(limbs.elbowR!, this.hoeBladeGeo, this.helmetMat, 0, -0.89, 0.25, 0.5);
         break;
       case 'miner':
         // Pickaxe: handle + cross head (the miner's work tool)
-        addTool(armR, this.toolHandleGeo, this.caneMat, 0, -0.6, 0.06, 0.35);
-        addTool(armR, this.pickHeadGeo, this.helmetMat, 0, -0.85, 0.16, 0.35);
+        addTool(limbs.elbowR!, this.toolHandleGeo, this.caneMat, 0, -0.6, 0.06, 0.35);
+        addTool(limbs.elbowR!, this.pickHeadGeo, this.helmetMat, 0, -0.85, 0.16, 0.35);
         break;
       case 'baker':
         // Serving tray with two loaves in the left hand
-        addTool(armL, this.trayGeo, this.caneMat, 0, -0.6, 0.1);
-        addTool(armL, this.breadGeo, this.breadMat, -0.08, -0.54, 0.1);
-        addTool(armL, this.breadGeo, this.breadMat, 0.09, -0.54, 0.12);
+        addTool(limbs.elbowL!, this.trayGeo, this.caneMat, 0, -0.6, 0.1);
+        addTool(limbs.elbowL!, this.breadGeo, this.breadMat, -0.08, -0.54, 0.1);
+        addTool(limbs.elbowL!, this.breadGeo, this.breadMat, 0.09, -0.54, 0.12);
         break;
       case 'shopkeeper':
         // Ledger book in the left hand
-        addTool(armL, this.bookGeo, this.leatherMat, 0, -0.62, 0.08, -0.25);
+        addTool(limbs.elbowL!, this.bookGeo, this.leatherMat, 0, -0.62, 0.08, -0.25);
         break;
       case 'manager':
         // Paper scroll in the right hand
-        addTool(armR, this.scrollGeo, this.apronWhiteMat, 0, -0.6, 0.05);
+        addTool(limbs.elbowR!, this.scrollGeo, this.apronWhiteMat, 0, -0.6, 0.05);
         break;
       case 'police':
         // Patrol lantern in the left hand (glows warm)
-        addTool(armL, this.lanternGeo, this.lanternGlowMat, 0, -0.66, 0.05);
+        addTool(limbs.elbowL!, this.lanternGeo, this.lanternGlowMat, 0, -0.66, 0.05);
         break;
       case 'woodcutter':
         // Cut log carried in the left hand
-        addTool(armL, this.logGeo, this.woodcutterMat, 0, -0.58, 0.05);
+        addTool(limbs.elbowL!, this.logGeo, this.woodcutterMat, 0, -0.58, 0.05);
         break;
       case 'fisher':
         // Right arm raised toward the casting rod (swing skips this arm)
@@ -2079,7 +2144,8 @@ export class PeopleAgentsManager {
         bodyPivot,
         collarMesh ? new Set([collarMesh]) : undefined
       );
-      for (const pivot of [limbs.armL, limbs.armR, limbs.legL, limbs.legR]) {
+      for (const pivot of [limbs.armL, limbs.armR, limbs.legL, limbs.legR,
+        limbs.elbowL!, limbs.elbowR!, limbs.kneeL!, limbs.kneeR!]) {
         mergeVertexColored(pivot);
       }
       freezeStaticMatrices(root);
@@ -2227,11 +2293,21 @@ export class PeopleAgentsManager {
     limbs.legR.rotation.x = -s * legAmp * ampScale + Math.max(0, -Math.cos(phase)) * 0.16 * ampScale;
     limbs.legL.rotation.z = hipRoll;
     limbs.legR.rotation.z = hipRoll;
+    // V3.2481 knees bend in swing phase only,
+    // elbows counter-swing — a walking person.
+    if (limbs.kneeL) limbs.kneeL.rotation.x =
+      (0.12 + 0.55 * Math.max(0, Math.sin(phase - 0.9))) * ampScale;
+    if (limbs.kneeR) limbs.kneeR.rotation.x =
+      (0.12 + 0.55 * Math.max(0, Math.sin(phase + Math.PI - 0.9))) * ampScale;
+    if (limbs.elbowL) limbs.elbowL.rotation.x =
+      -0.3 - 0.2 * s * ampScale;
+    if (limbs.elbowR && role !== 'fisher' && role !== 'elder')
+      limbs.elbowR.rotation.x = -0.3 + 0.2 * s * ampScale;
     limbs.armL.rotation.x = -s * armAmp * ampScale;
-    limbs.armL.rotation.z = -0.09 - Math.max(0, s) * 0.05 * ampScale + shoulderRoll;
+    limbs.armL.rotation.z = -0.14 - Math.max(0, s) * 0.05 * ampScale + shoulderRoll;
     if (role !== 'fisher' && role !== 'elder') {
       limbs.armR.rotation.x = s * armAmp * ampScale;
-      limbs.armR.rotation.z = 0.09 + Math.max(0, -s) * 0.05 * ampScale + shoulderRoll;
+      limbs.armR.rotation.z = 0.14 + Math.max(0, -s) * 0.05 * ampScale + shoulderRoll;
     }
   }
 
@@ -2241,8 +2317,12 @@ export class PeopleAgentsManager {
     limbs.legL.rotation.z = 0;
     limbs.legR.rotation.z = 0;
     limbs.armL.rotation.x = 0;
-    limbs.armL.rotation.z = -0.09;
-    limbs.armR.rotation.z = 0.09;
+    if (limbs.kneeL) limbs.kneeL.rotation.x = 0.06;
+    if (limbs.kneeR) limbs.kneeR.rotation.x = 0.06;
+    if (limbs.elbowL) limbs.elbowL.rotation.x = -0.22;
+    if (limbs.elbowR) limbs.elbowR.rotation.x = -0.22;
+    limbs.armL.rotation.z = -0.14;
+    limbs.armR.rotation.z = 0.14;
     limbs.armR.rotation.x =
       role === 'fisher' ? -0.55 : role === 'elder' ? -0.3 : 0;
   }
@@ -6417,6 +6497,26 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       undefined, null, false, null, undefined,
       { gender: 'm', ageBand: 'adult', profession: 'manager' }
     );
+    // V3.2481 distinct 3D advisor: taller, open
+    // cloak, staff in his right hand — never a
+    // picture, never a plain manager body.
+    built.bodyPivot.scale.multiplyScalar(1.12);
+    const cloak = new THREE.Mesh(this.advisorCloakGeo,
+      this.wardrobeMaterial(0x0e3a34));
+    cloak.castShadow = true;
+    cloak.userData.agentId = ADVISOR_AGENT_ID;
+    built.bodyPivot.add(cloak);
+    if (built.limbs.elbowR) {
+      const staff = new THREE.Mesh(this.advisorStaffGeo, this.caneMat);
+      staff.castShadow = true;
+      staff.userData.agentId = ADVISOR_AGENT_ID;
+      built.limbs.elbowR.add(staff);
+      const knob = new THREE.Mesh(this.handGeo, this.goldTrimMat);
+      knob.scale.setScalar(0.8);
+      knob.position.y = 0.2;
+      knob.userData.agentId = ADVISOR_AGENT_ID;
+      built.limbs.elbowR.add(knob);
+    }
     const y = this.getLandHeight(px, pz);
     built.root.position.set(px, y, pz);
     built.root.rotation.y = Math.atan2(

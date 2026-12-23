@@ -1,6 +1,6 @@
 {
- "version": "V3.2480",
- "digest": "fecaea0761a9dd90bc289ffd474d499f6b2dd6ce2196523a2915b8c406fddf2f",
+ "version": "V3.2481",
+ "digest": "2053bffb93db8bff87898a251b06ba0e87902f711f59f4df75c769c4f6dcbabc",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "82a4d4d170d7d246a43163093da1ec5fde9881cd34bae0e20ecb541d8d77ca96"
+   "sha256": "50680f8c98f1e646ce701b8b11e7863ada303a330d5fddcf4f77dec1f974b09b"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "df6fbf6fca91647cb80dbd1e68dba1a210b751b5eedbc55cf2d642f45ae36627"
+   "sha256": "adefb8bf98c4eda11cbb3df6430d2b48be66b0597e02516637c3d713f3a5e4e5"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -644,11 +644,11 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "6f647c7ea732c737a7f5f6482f9443fc7013a0a925b0cb5b98008ebd0cdbb50f"
+   "sha256": "bf2082f4f75fa2e28ecaf8b860fb5e07e03b55ec255c193b53157cd957d3b6ea"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "a07d6afea8196d142835a175a4d411a7caabb72b3f381ac8c824452969f32fe8"
+   "sha256": "57e1a191446d5f69051ef1a5b86fe92add562cd8ee58d8bdd92940c1eca011cd"
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cb4200cd27ea4f0f6878176574513f251f73f6d0b9c2e33fcf5be394b8e6e9f8"
+   "sha256": "43e97f98c7b77b37b0dc769461a6591b928acb4d28699e8abee1d028ea61b695"
   },
   {
    "path": "src/game/visas.ts",
@@ -1600,7 +1600,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "ae6d7292db24aa51f98673c46444050ed5deb95e5a23703c15dc5677f20b777e"
+   "sha256": "86853bb7a93aabac1608b8776242fc8acb98e0ce1b59d3f22d62fd33dd5937a0"
   },
   {
    "path": "src/world3d/actionPose.ts",
@@ -1648,7 +1648,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "dc652b56e3598027ba493a004d9a0c5c0a03af17827653acf8ad1b20d16c0f56"
+   "sha256": "6f2276de2c217f56a831b85ea6ce60535d1eef53a7a3f4074c2f2bcd1e8deaf3"
   },
   {
    "path": "src/world3d/placementCamera.ts",

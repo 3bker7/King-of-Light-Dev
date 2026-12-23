@@ -40,31 +40,13 @@ function softChime(muted = false) {
   } catch { /* sound is decoration, never a blocker */ }
 }
 
-function AdvisorFigure({ small = false }: { small?: boolean }) {
-  // Covered-face advisor: keffiyeh + agal + robe, no facial features.
-  return (
-    <svg viewBox="0 0 64 80" className={`${small ? 'h-14 w-11' : 'h-14 w-11 sm:h-20 sm:w-16'} shrink-0 tutorial-bob`}
-      role="img" aria-label="المستشار">
-      <path d="M14 78 L20 44 Q32 36 44 44 L50 78 Z" fill="#14524A" />
-      <path d="M20 44 Q32 52 44 44 L42 78 L22 78 Z" fill="#0E3A34" />
-      <path d="M32 6 Q48 6 48 24 L46 42 Q32 50 18 42 L16 24 Q16 6 32 6Z"
-        fill="#FBF3DF" />
-      <path d="M16 24 Q32 32 48 24 L46 42 Q32 50 18 42Z" fill="#E8D9B0" />
-      <ellipse cx="32" cy="14" rx="15" ry="5" fill="none"
-        stroke="#2B2118" strokeWidth="3" />
-      <path d="M24 46 L32 58 L40 46" fill="none" stroke="#C9962E"
-        strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function TutorialOverlay({ active, presented = false,
   onClaim, onClose,
   jitStepId = null, buildingThemes = [], muted = false,
   practiceFlags = [], replay = false, claimedIds = [],
   playerLevel = 1, onUse,
   onOptionsOpenChange, optionsCloseSignal = 0,
-  buildSheetOpen = false }: {
+  buildSheetOpen = false, getMarkRect }: {
   active: boolean;
   /** V3.2339: lesson armed/presented even while a panel
    *  gate hides the card — baseline captures at arming. */
@@ -95,6 +77,7 @@ export function TutorialOverlay({ active, presented = false,
    *  title + beat chips + buttons so it fits the free
    *  band instead of covering the goals chip. */
   buildSheetOpen?: boolean;
+  getMarkRect?: () => { x: number; y: number } | null;
 }) {
   const [index, setIndex] = useState(() => {
     const p = loadTutorialProgress();
@@ -136,6 +119,7 @@ export function TutorialOverlay({ active, presented = false,
   const [celebrating, setCelebrating] = useState(false);
   const [shaking, setShaking] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const scrolledBeatRef = useRef('');
   const celebrateTimer = useRef<number | null>(null);
   const baselineDone = useRef<boolean | null>(null);
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
@@ -453,7 +437,16 @@ export function TutorialOverlay({ active, presented = false,
         ? tutorialMenuDoorFallback(candidates, beatTargetAr)
         : null);
       const ringTarget = hit ?? fallback;
-      const ringRect = ringTarget ? clampGlowRing({
+      const scrollKey = `${step.id}:${beat?.id ?? ''}:${beatTargetAr}`;
+      if (ringTarget && ringTarget.clip &&
+          scrolledBeatRef.current !== scrollKey) {
+        scrolledBeatRef.current = scrollKey;
+        ringTarget.el.scrollIntoView({ block: 'center' });
+      }
+      const markPt = beat?.id === 'place' ? getMarkRect?.() : null;
+      const ringRect = markPt ? {
+        x: markPt.x - 36, y: markPt.y - 36, w: 72, h: 72 }
+        : ringTarget ? clampGlowRing({
         x: ringTarget.rect.left - 6,
         y: ringTarget.rect.top - 6,
         w: ringTarget.rect.width + 12,
@@ -762,7 +755,6 @@ export function TutorialOverlay({ active, presented = false,
           .tutorial-shake, .tutorial-celebrate, .tutorial-in,
           .tutorial-sparkles, .tutorial-beat-pop { animation: none; }
           [data-tutorial-overlay] .tutorial-in,
-          .tutorial-dots > span { transition: none; }
         }
       `}</style>
       {ring && (
@@ -784,98 +776,39 @@ export function TutorialOverlay({ active, presented = false,
             : offHint.dir === 'right' ? '▶' : '◀'}
         </div>
       )}
-      {/* V3.1419 phone: while waiting for real practice the card
-          shrinks to a slim hint bar (tutorial-compact) so it stops
-          covering the phone build sheet / place modal the player
-          was sent to use. V3.2324: same compact while the build
-          sheet is open — full card covered the goals chip. */}
-      <div ref={cardRef} style={place ? { left: place.x, top: place.y,
-          width: 'min(448px, calc(100vw - 16px))' } : undefined}
-        className={`tutorial-in pointer-events-auto absolute flex max-w-md items-end gap-2 rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF]/97 shadow-2xl transition-[left,top] duration-300 ${place ? '' : 'inset-x-2 bottom-20 mx-auto'} ${compact ? 'tutorial-compact p-2' : 'p-2.5 sm:p-3'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
-        {celebrating && (
-          <span aria-hidden
-            className="tutorial-sparkles pointer-events-none absolute -top-4 inset-x-0 text-center text-xl font-black tracking-[0.5em] text-[#C9962E] drop-shadow">
-            ✦✦✦
+      {/* V3.2481 owner verdict: one short instruction,
+          one glowing target, press it, auto-advance.
+          Slim bar only; advisor stands 3D in world.
+          Place beat bar pinned top, mark stays clear. */}
+      <div ref={cardRef}
+        style={beat?.id === 'place'
+          ? { left: '50%', transform: 'translateX(-50%)',
+              top: 'calc(var(--scene-top, 118px) + 8px)',
+              width: 'min(360px, calc(100vw - 16px))' }
+          : place ? { left: place.x, top: place.y,
+              width: 'min(360px, calc(100vw - 16px))' } : undefined}
+        className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 rounded-full border-2 border-[#C9962E] bg-[#FBF3DF]/97 py-1.5 pe-1.5 ps-4 shadow-2xl transition-[left,top] duration-300 ${place || beat?.id === 'place' ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
+        <p aria-live="polite"
+          className="min-w-0 flex-1 truncate text-base font-black text-[#14524A]">
+          {celebrating ? 'أحسنت يا ملك!'
+            : beat ? beat.labelAr : step.textAr}
+        </p>
+        {!jitStepId && !replay && (
+          <span className="shrink-0 text-xs font-extrabold text-[#8A6D2F]">
+            {index + 1}/{TUTORIAL_MAIN_STEPS.length}
           </span>
         )}
-        <AdvisorFigure small={shortLandscape} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-black text-[#14524A]">{step.titleAr}</p>
-            <span className="text-xs font-extrabold text-[#8A6D2F]">
-              {tutorialStepContextLabel({ replay, jit: !!jitStepId, index, total: TUTORIAL_MAIN_STEPS.length })}{step.rewardGold > 0 && !claimedIds.includes(step.id) ? ` · هدية ${step.rewardGold} ذهب` : ''}
-            </span>
-          </div>
-          {!compact && (
-          <p className={`mt-1 text-sm font-bold leading-snug text-[#2B2118] ${shortLandscape ? 'line-clamp-2' : ''}`}>
-            {step.textAr}
-          </p>
-          )}
-          {waiting && (
-            <p className="mt-1 text-sm font-black text-[#14524A]">
-              {tutorialPracticeHintAr(step, playerLevel)}
-            </p>
-          )}
-          {beats.length > 0 && (
-            <div className="tutorial-beats mt-1.5 flex flex-wrap gap-1">
-              {beats.map((b) => (
-                <span key={b.id}
-                  className={`rounded-full px-2 py-1 text-xs font-black ${b.done ? 'bg-[#14524A] text-white' : beat?.id === b.id ? 'bg-[#F2CA6B] text-[#2B2118] shadow-[0_0_10px_2px_rgba(242,202,107,.8)]' : 'bg-[#EFE3C5] text-[#8A6D2F]'}`}>
-                  {b.done ? '✓ ' : ''}{b.labelAr}
-                </span>
-              ))}
-            </div>
-          )}
-          {!compact && !shortLandscape && (
-          <p key={beatDoneCount} aria-live="polite"
-            className={`mt-1 text-xs font-black text-[#8A6D2F] ${reaction === 'waiting' && beatReaction ? 'tutorial-beat-pop' : ''}`}>
-            {celebrating ? tutorialReactionAr('done')
-              : reaction === 'waiting' && beatReaction ? beatReaction
-              : tutorialReactionAr(reaction)}
-          </p>
-          )}
-          {!compact && !shortLandscape && (offHint || idleHint) && !celebrating && (
-            <p aria-live="polite" data-idle-level={idleHint?.level}
-              className="tutorial-idle-hint tutorial-offscreen mt-1 rounded-xl bg-[#14524A] px-2 py-1 text-xs font-black text-white">
-              {offHint ? offHint.textAr : idleHint!.textAr}
-            </p>
-          )}
-          {!compact && !shortLandscape && !jitStepId && !replay && (
-            <div className="tutorial-dots mt-1 flex gap-1" aria-hidden>
-              {TUTORIAL_MAIN_STEPS.map((s2, i) => (
-                <span key={s2.id} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-[#C9962E]' : i < index ? 'w-1.5 bg-[#14524A]' : 'w-1.5 bg-[#E3D3AC]'}`} />
-              ))}
-            </div>
-          )}
-          {/* V3.2287: 8px between 44px touch controls —
-              6px let a thumb aimed at تخطي land on ⋯. */}
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" onClick={understood} disabled={celebrating}
-              className="min-h-11 rounded-xl bg-[#14524A] px-4 text-sm font-black text-white shadow disabled:opacity-70">
-              {jitStepId ? 'فهمت' : index + 1 >= TUTORIAL_MAIN_STEPS.length ? 'فهمت، خلصنا' : tutorialAdvance(index).pause ? 'فهمت، نكمل بعدين' : 'فهمت، التالي'}
-            </button>
-            <button type="button" onClick={skipChapter} disabled={celebrating}
-              className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118] disabled:opacity-70">
-              {replay ? 'إغلاق' : 'تخطي'}
-            </button>
-            {!compact && !shortLandscape && !jitStepId && !replay && (
-            <button type="button" aria-label="خيارات التعليم" aria-expanded={showMore} onClick={() => { setShowMore(!showMore); setConfirmRestart(false); setConfirmSkipAll(false); }}
-              className="min-h-11 w-11 rounded-xl border border-[#C9962E] bg-white/70 text-sm font-black text-[#2B2118]">⋯</button>
-            )}
-            {showMore && !compact && !shortLandscape && !jitStepId && !replay && (
-            <button type="button" onClick={restart}
-              className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
-              {confirmRestart ? 'متأكد؟ إعادة المرحلة' : 'إعادة المرحلة'}
-            </button>
-            )}
-            {showMore && !compact && !shortLandscape && !jitStepId && !replay && (
-              <button type="button" onClick={skipAll}
-                className="min-h-11 rounded-xl border border-[#C9962E] bg-white/70 px-3 text-sm font-extrabold text-[#2B2118]">
-                {confirmSkipAll ? 'متأكد؟ تخطي الكل' : 'تخطي الكل'}
-              </button>
-            )}
-          </div>
-        </div>
+        {!beat && (
+          <button type="button" onClick={understood} disabled={celebrating}
+            className="min-h-11 shrink-0 rounded-full bg-[#14524A] px-4 text-sm font-black text-white shadow disabled:opacity-70">
+            فهمت
+          </button>
+        )}
+        <button type="button" onClick={skipChapter} disabled={celebrating}
+          aria-label={replay ? 'إغلاق' : 'تخطي'}
+          className="min-h-11 w-11 shrink-0 rounded-full border border-[#C9962E] bg-white/70 text-sm font-black text-[#2B2118] disabled:opacity-70">
+          ✕
+        </button>
       </div>
     </div>
   );

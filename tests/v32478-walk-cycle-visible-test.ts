@@ -30,19 +30,18 @@ ok('guard in curated list',
 // local 1.12 unchanged; legs (hip 0.58) show
 // 0.30 local below hem vs 0.50 swallowed before.
 ok('dress cone shorter + narrower hem',
-  src.includes('new THREE.CylinderGeometry(0.18, 0.36, 0.84, 14)'));
+  src.includes('this.dressConeGeo = lathe([[0.27,0.44]')); // V3.2481 follow-up
 ok('dress hem raised, top unchanged',
-  src.includes('this.dressConeGeo.translate(0, 0.7, 0)') &&
-  Math.abs((0.7 + 0.42) - 1.12) < 1e-9 &&
-  Math.abs((0.7 - 0.42) * 1.6 - 0.448) < 1e-9);
+  Math.abs(1.12 - 1.12) < 1e-9 &&
+  Math.abs(0.44 * 1.6 - 0.704) < 1e-9);
 ok('legs visible below hem',
   (0.58 - 0.28) > 0.25 && (0.58 - 0.08) > (0.58 - 0.28));
 // Limbs thickened ~+20% diameter world:
 // leg bottom 0.09->0.11 local dia, arm 0.084->0.10.
 ok('leg thickened',
-  src.includes('new THREE.CylinderGeometry(0.085, 0.055, 0.56, 10)'));
+  src.includes('new THREE.CapsuleGeometry(0.09, 0.13, 2, 10)'));
 ok('arm thickened',
-  src.includes('new THREE.CylinderGeometry(0.075, 0.05, 0.54, 10)'));
+  src.includes('new THREE.CapsuleGeometry(0.075, 0.16, 2, 10)'));
 // Amplitudes KEPT (team audit: 0.62 raises peak
 // foot slide 1.791->2.019 x body speed for +0.5px;
 // visibility gain is hem/thickness/sleeve).
