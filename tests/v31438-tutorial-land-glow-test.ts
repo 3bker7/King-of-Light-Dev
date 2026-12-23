@@ -51,7 +51,7 @@ ok('ring skips folded provinces chip',
 
 // No other tutorial step lost its target in this slice.
 ok('build steps still ring build menu',
-  tut.tutorialStepById('build-menu')?.targetAr === 'قائمة البناء');
+  tut.tutorialStepById('build-menu')?.targetAr === 'الغذاء والزراعة');
 ok('palace step still rings offices grid',
   tut.tutorialStepById('palace-offices')?.targetAr === 'مكاتب المملكة');
 

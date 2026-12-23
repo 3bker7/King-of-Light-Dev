@@ -1614,6 +1614,7 @@ export const CURATED = [
   'tests/v32471-advisor-remedy-scene-test.ts',
   'tests/v32472-menu-cluster-build-panel-test.ts',
   'tests/v32473-miner-work-place-test.ts',
+  'tests/v32474-tutorial-build-place-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

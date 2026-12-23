@@ -646,6 +646,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
     if (placementSucceeded(snapshot, state.cubes[snapshot.cubeId])) {
       pendingPlacementRef.current = null;
+      // V3.2474: tutorial «ابنِ من هنا» finishes on
+      // this real placement, not on choosing a card.
+      setOpenedFlags((prev) => prev.includes('build-placed')
+        ? prev : [...prev, 'build-placed']);
       // Keep activeBuildTheme armed for the next identical building.
       setPendingLandBuild(null);
       setPayWithCoins(false);

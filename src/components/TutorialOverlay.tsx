@@ -559,7 +559,23 @@ export function TutorialOverlay({ active, presented = false,
     };
     locate();
     timer.current = window.setInterval(locate, 400);
-    return () => { if (timer.current) window.clearInterval(timer.current); };
+    // V3.2474 owner defect: ring lagged scroll/rotate
+    // up to 400ms then jumped — re-locate on scroll
+    // (capture: sheet scroll does not bubble) and
+    // resize, rAF-throttled; 400ms stays safety net.
+    let raf = 0;
+    const reloc = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => { raf = 0; locate(); });
+    };
+    window.addEventListener('scroll', reloc, true);
+    window.addEventListener('resize', reloc);
+    return () => {
+      if (timer.current) window.clearInterval(timer.current);
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', reloc, true);
+      window.removeEventListener('resize', reloc);
+    };
   }, [active, step, beatTargetAr]);
 
   // V3.1443: every remaining main lesson already taught early

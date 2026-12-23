@@ -58,7 +58,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'welcome-treasury', chapter: 1, titleAr: 'أهلًا بك يا ملك',
     textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 0 },
   { id: 'build-menu', chapter: 1, titleAr: 'ابنِ من هنا',
-    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'قائمة البناء', rewardGold: 2, practiceFlag: 'build-used', doorLabelAr: 'افتح قائمة البناء', useLabelAr: 'اختر أي بطاقة مبنى', useTargetAr: 'بطاقة بناء', practiceHintAr: 'افتح البناء واختر بطاقة مبنى.' },
+    textAr: 'افتح البناء، اختر مبنى، وحطه على علامة زرقاء.', targetAr: 'الغذاء والزراعة', rewardGold: 2, practiceFlag: 'build-placed', doorLabelAr: 'افتح الغذاء والزراعة', useLabelAr: 'اختر بطاقة بئر ماء', useTargetAr: 'بطاقة بناء بئر ماء', practiceHintAr: 'حطه على علامة زرقاء.' },
   { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
     textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'well', practiceHintAr: 'البئر مش شغال: ابنِه أو ادفع صيانته.' },
   { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',
@@ -168,6 +168,13 @@ export function practiceBuildingThemes(cubes: {
  *  theme actually stands (either half). Other steps: done. */
 export function practiceDone(step: TutorialStep, buildingThemes: string[],
   practiceFlags: string[] = []) {
+  // V3.2474 owner defect: «ابنِ من هنا» finishes on a
+  // real placement (build-placed), never on choosing
+  // a card; a building already standing finishes a
+  // replay without forcing a new build.
+  if (step.id === 'build-menu')
+    return practiceFlags.includes('build-placed') ||
+      buildingThemes.length > 0;
   if (step.practiceTheme) return buildingThemes.includes(step.practiceTheme);
   if (step.practiceThemes?.length)
     return step.practiceThemes.some((t) => buildingThemes.includes(t));
@@ -705,6 +712,7 @@ export function pickGlowTarget<T extends GlowCandidate>(
   let best: T | null = null;
   let bestFraction = -1;
   let bestWeakest = -1;
+  let bestArea = Infinity;
   for (const c of candidates) {
     if (!c.label.includes(targetAr) || c.w <= 0 || c.h <= 0 ||
       c.insideTutorial || c.disabled) continue;
@@ -724,12 +732,20 @@ export function pickGlowTarget<T extends GlowCandidate>(
     if (c.cover !== undefined && fraction < 0.25) continue;
     // Equal area: the balanced twin (weaker axis stronger)
     // beats a thin strip; full ties keep DOM order.
+    // V3.2474 owner defect: a container and its button
+    // can tie fully (dock nav vs category door) — the
+    // smaller place is the real press, never the
+    // whole container («التأثيرات على كله»).
     const weakest = Math.min(fx, fy);
+    const area = c.w * c.h;
     if (fraction > bestFraction ||
-      (fraction === bestFraction && weakest > bestWeakest)) {
+      (fraction === bestFraction && weakest > bestWeakest) ||
+      (fraction === bestFraction && weakest === bestWeakest &&
+        area < bestArea)) {
       best = c;
       bestFraction = fraction;
       bestWeakest = weakest;
+      bestArea = area;
     }
   }
   return best;
@@ -1216,6 +1232,30 @@ export function tutorialBeats(step: TutorialStep,
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
   ];
+  // V3.2474 owner defect: «ابنِ من هنا» glowed the
+  // whole dock nav («قائمة البناء») and any card
+  // («بطاقة بناء» prefix), then finished at choosing
+  // before the promised blue-mark placement. Named
+  // beats: food door -> well card -> place; wrong
+  // category/any-card never advance a beat, choosing
+  // a different building still counts as chosen
+  // (freedom kept), placing finishes.
+  if (step.id === 'build-menu') {
+    const placed = practiceDone(step, buildingThemes, practiceFlags);
+    const chosen = placed ||
+      practiceFlags.includes('theme-chosen:well') ||
+      practiceFlags.includes('build-used');
+    return [
+      { id: 'open', labelAr: 'افتح الغذاء والزراعة',
+        targetAr: 'الغذاء والزراعة',
+        done: chosen ||
+          practiceFlags.includes('build-opened:food') },
+      { id: 'choose', labelAr: 'اختر بطاقة بئر ماء',
+        targetAr: 'بطاقة بناء بئر ماء', done: chosen },
+      { id: 'place', labelAr: 'حطه على علامة زرقاء',
+        targetAr: '', done: placed },
+    ];
+  }
   // V3.2102 owner defect: «مستوى المملكة» had no beats
   // at all — no chips, and the idle hint ordered
   // pressing the step text itself. It walks press the

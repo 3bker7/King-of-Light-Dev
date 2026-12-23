@@ -75,7 +75,7 @@ for (const [id, themes] of [
     JSON.stringify(byId(id)));
 }
 for (const [id, flag] of [
-  ['build-menu', 'build-used'], ['advisor-goals', 'advisor-used'],
+  ['build-menu', 'build-placed'], ['advisor-goals', 'advisor-used'],
   ['chain-build', 'bread-stocked'], ['satisfaction', 'satisfaction-used'],
   ['goals-claim', 'objectives-used'], ['settings-restart', 'settings-used'],
   ['bourse-trade', 'bourse-used'], ['visit-kingdoms', 'visit-used'],
@@ -88,7 +88,7 @@ ok('practice not done empty', tut.practiceDone?.(staff, [], []) === false);
 ok('practice done any theme', tut.practiceDone?.(staff, ['school'], []) === true);
 const build = byId('build-menu');
 ok('flag practice not done', tut.practiceDone?.(build, [], []) === false);
-ok('flag practice done', tut.practiceDone?.(build, [], ['build-used']) === true);
+ok('flag practice done', tut.practiceDone?.(build, [], ['build-placed']) === true);
 ok('app passes practice flags', app.includes('practiceFlags'));
 
 // Premature press explains the missing condition, short.
