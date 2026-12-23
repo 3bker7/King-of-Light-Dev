@@ -286,7 +286,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   const storyShownThisEntryRef = useRef(false);
   const [gone, setGone] = useState(false);
   const authStepSettledRef = useRef(false);
-  const justSignedInRef = useRef(false);
+  // V3.2559: uid this screen signed in ('pending' while
+  // the popup is in flight), never a bare boolean another
+  // account can inherit.
+  const justSignedInUidRef = useRef<string | null>(null);
   const identityInitForUidRef = useRef<string | null>(null);
 
   const markDone = (id: StepId) =>
@@ -453,7 +456,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // Mobile-safe sign-in completion: when this load is the return from
     // a Google redirect sign-in, resolve its result here. A user from the
     // redirect is treated exactly like a popup sign-in through this
-    // screen — the naming classification below reads justSignedInRef —
+    // screen — the naming classification below reads justSignedInUidRef —
     // and a failed redirect surfaces as a plain-Arabic auth error.
     void completeGoogleRedirectSignIn()
       .then((u) => {
@@ -464,7 +467,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           maybeResolveAuth();
           return;
         }
-        justSignedInRef.current = true;
+        justSignedInUidRef.current = u.uid;
         setSignedInThisEntry(true);
         setUser(u);
         noteBootUser();
@@ -548,10 +551,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       setAccountKind('unknown');
       return;
     }
-    if (!justSignedInRef.current) {
+    const just = justSignedInUidRef.current;
+    if (just !== 'pending' && just !== user.uid) {
       setAccountKind('returning');
       return;
     }
+    if (just === 'pending') justSignedInUidRef.current = user.uid;
+    // A->B: never show A's kind while B classifies.
+    setAccountKind('unknown');
     let cancelled = false;
     void (async () => {
       // The services promise races the same honest cap as every other
@@ -592,6 +599,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       setClassifyStuck(false);
       return;
     }
+    setClassifyStuck(false);
     const t = window.setTimeout(
       () => setClassifyStuck(true),
       BOOT_STEP_CAPS_MS.auth,
@@ -954,14 +962,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   const handleGoogle = async () => {
     setAuthBusy(true);
     setAuthError(null);
-    justSignedInRef.current = true;
+    justSignedInUidRef.current = 'pending';
     try {
       await signInWithGoogle();
       setSignedInThisEntry(true);
       // The auth subscription flips `user`; App's own subscription
       // bootstraps the cloud session (download/register) in parallel.
     } catch (err) {
-      justSignedInRef.current = false;
+      justSignedInUidRef.current = null;
       setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
     } finally {
       setAuthBusy(false);
@@ -973,7 +981,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     setAuthError(null);
     try {
       await signOutWorld();
-      justSignedInRef.current = false;
+      justSignedInUidRef.current = null;
       setSignedInThisEntry(false);
       setLoreRequestedFor(null);
       setEnterAfterLore(false);
