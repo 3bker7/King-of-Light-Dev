@@ -1061,6 +1061,43 @@ export function pickAdvisorSurplusResource(
   return best;
 }
 
+/** V3.2526 owner: advisor ordered a shop with nothing
+ * sellable (wheat cannot sit on a shop shelf). Rank real
+ * opportunity first: raw -> manufacture -> trade. Null
+ * only when sellable food exists or its producer stands. */
+export function advisorProductionOpportunity(
+  warehouse: Partial<Record<string, number>> | undefined,
+  builtThemes: readonly string[],
+): { themeId: string; titleAr: string; reasonAr: string;
+  buttonAr: string } | null {
+  const qty = (k: string) => Math.max(0, warehouse?.[k] ?? 0);
+  const sellable = ['fish','crops','fruit','dates','honey',
+    'lamb','beef','bread'].some((k) => qty(k) > 0);
+  const producer = ['farm','wheat_farm','orchard','palm_grove',
+    'tea_farm','pasture','sheep_pasture','bakery']
+    .some((t) => builtThemes.includes(t));
+  if (sellable || producer && qty('wheat') <= 0 && qty('flour') <= 0)
+    return null;
+  if (qty('flour') > 0 && !builtThemes.includes('bakery'))
+    return { themeId: 'bakery', titleAr: 'ابدأ من هنا: ابنِ مخبزًا',
+      reasonAr: 'عندك دقيق، المخبز يحوله خبزًا يتباع.',
+      buttonAr: 'جهّز مخبزًا' };
+  if (qty('wheat') > 0 && !builtThemes.includes('mill'))
+    return { themeId: 'mill', titleAr: 'ابدأ من هنا: ابنِ طاحونة',
+      reasonAr: 'عندك قمح، الطاحونة تحوله دقيقًا للمخبز.',
+      buttonAr: 'جهّز طاحونة' };
+  if (qty('wheat') > 0 && !builtThemes.includes('bakery'))
+    return { themeId: 'bakery', titleAr: 'ابدأ من هنا: ابنِ مخبزًا',
+      reasonAr: 'القمح يتصنع خبزًا قبل ما نتاجر بيه.',
+      buttonAr: 'جهّز مخبزًا' };
+  if (!producer)
+    return { themeId: 'wheat_farm',
+      titleAr: 'ابدأ من هنا: ازرع قمحًا',
+      reasonAr: 'مفيش موارد نتاجر بيها، ننتج الأول.',
+      buttonAr: 'جهّز مزرعة قمح' };
+  return null;
+}
+
 // ── First-minute guidance (V3.289, Instinct defect on V3.285) ─────
 // After the story the map gave a new player no first step: no
 // «ابدأ من هنا», the advisor showed statistics with no named step,
@@ -1544,10 +1581,16 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         action: { type: 'focus_cube', cubeId: shop.idleCubeId },
       });
     }
+    const opp = advisorProductionOpportunity(state.warehouse,
+      (state.cubes ?? []).flatMap((c) =>
+        [c.themeId, c.secondThemeId].filter(Boolean) as string[]));
+    if (opp) return step({ id: 'jobs', titleAr: opp.titleAr,
+      reasonAr: opp.reasonAr, buttonAr: opp.buttonAr,
+      action: { type: 'arm_theme', themeId: opp.themeId as never } });
     return step({
       id: 'shop',
       titleAr: 'ابدأ من هنا: ابنِ محلًا',
-      reasonAr: 'بلا محل الناس ما تشتريش أكل.',
+      reasonAr: 'عندك أكل جاهز، المحل يبيعه للناس.',
       buttonAr: 'جهّز محلًا',
       action: { type: 'arm_theme', themeId: 'shop' },
     });
@@ -1564,6 +1607,12 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         action: { type: 'focus_cube', cubeId: stoppedWorkplace },
       });
     }
+    const opp = advisorProductionOpportunity(state.warehouse,
+      (state.cubes ?? []).flatMap((c) =>
+        [c.themeId, c.secondThemeId].filter(Boolean) as string[]));
+    if (opp) return step({ id: 'jobs', titleAr: opp.titleAr,
+      reasonAr: opp.reasonAr, buttonAr: opp.buttonAr,
+      action: { type: 'arm_theme', themeId: opp.themeId as never } });
     return step({
       id: 'jobs',
       titleAr: 'ابدأ من هنا: افتح شغلًا جديدًا',

@@ -62,16 +62,16 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
     textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'well', practiceHintAr: 'البئر مش شغال: ابنِه أو ادفع صيانته.' },
   { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',
-    textAr: 'مزرعة تنتج، ومحل شغال يبيع للناس.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'shop', practiceHintAr: 'المحل محتاج عامل شغال يبيع للناس.' },
-  { id: 'house-work', chapter: 1, titleAr: 'سكن وشغل',
-    textAr: 'بيوت تسكّن الناس، وشغل يخليهم يقعدوا.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'house', practiceHintAr: 'البيت مش شغال: ابنِه أو ادفع صيانته.' },
+    textAr: 'ابنِ محلًا، الناس تشتري أكلها منه.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'shop', practiceHintAr: 'المحل محتاج عامل شغال يبيع للناس.' },
+  { id: 'house-work', chapter: 1, titleAr: 'بيت للناس',
+    textAr: 'ابنِ بيتًا، الناس تسكن فيه.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'house', practiceHintAr: 'لسه مفيش بيت واقف.' },
   { id: 'advisor-goals', chapter: 1, titleAr: 'أنا معاك دايمًا',
-    textAr: 'المستشار يقولك الخطوة الجاية، والأهداف تكافئك.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-used', doorLabelAr: 'افتح المستشار', useLabelAr: 'اضغط خطوة يقترحها المستشار', useTargetAr: 'اضغط خطوة المستشار', practiceHintAr: 'افتح موجز المملكة واضغط خطوته.' },
+    textAr: 'افتح المستشار، يقولك تعمل إيه دلوقتي.', targetAr: 'المستشار', rewardGold: 3, practiceFlag: 'advisor-used', doorLabelAr: 'افتح المستشار', useLabelAr: 'اضغط خطوة يقترحها المستشار', useTargetAr: 'اضغط خطوة المستشار', practiceHintAr: 'افتح موجز المملكة واضغط خطوته.' },
   // Chapter 2 — growing: chains, services, satisfaction.
   { id: 'chain-build', chapter: 2, titleAr: 'سلاسل البناء',
-    textAr: 'كل منتج له سلسلة: قمح، طاحونة، مخبز، محل.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز: شغّل حلقات السلسلة بطاقمها.' },
+    textAr: 'القمح يبقى دقيق، والدقيق يبقى خبز.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز: شغّل حلقات السلسلة بطاقمها.' },
   { id: 'staff-service', chapter: 2, titleAr: 'الخدمة بطاقمها',
-    textAr: 'عيادة ومدرسة ومسرح بلا طاقم ما تخدمش.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'theater', 'cafe', 'restaurant', 'cemetery'], practiceHintAr: 'شغّل خدمة بطاقمها أو ابنِ مقبرة.' },
+    textAr: 'الخدمة تشتغل لما يكون فيها عمال.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'theater', 'cafe', 'restaurant', 'cemetery'], practiceHintAr: 'شغّل خدمة بطاقمها أو ابنِ مقبرة.' },
   { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
     textAr: 'اضغط الرضا تعرف السبب وطريق علاجه.', targetAr: 'رضا الناس', rewardGold: 3, practiceFlag: 'satisfaction-used', doorLabelAr: 'افتح رضا الناس', useLabelAr: 'اضغط سببًا لترى علاجه', useTargetAr: 'اضغط سبب', practiceHintAr: 'افتح الرضا واضغط سببًا فيه.' },
   { id: 'goals-claim', chapter: 2, titleAr: 'جوائز الأهداف',
@@ -79,15 +79,15 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   // V3.1417 full curriculum: remaining core systems, still one
   // short idea each; place-bound systems wait just-in-time below.
   { id: 'build-conditions', chapter: 2, titleAr: 'شروط البناء',
-    textAr: 'كل مبنى له تكلفة وخامات وطاقم ومستوى.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'building-info-opened', practiceHintAr: 'اضغط ؟ جنب مبنى وشوف شروطه.' },
+    textAr: 'اضغط ؟ تشوف تكلفة المبنى وشروطه.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'building-info-opened', practiceHintAr: 'اضغط ؟ جنب مبنى وشوف شروطه.' },
   { id: 'services-faith', chapter: 2, titleAr: 'صحة وتعليم وصلاة',
-    textAr: 'عيادة تعالج، مدرسة تعلم، مسجد يجمع الصلاة.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'mosque'], practiceHintAr: 'ابنِ مسجدًا أو شغّل عيادة/مدرسة بطاقمها.' },
+    textAr: 'ابنِ خدمة واحدة، وخلّي فيها عمال.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'mosque'], practiceHintAr: 'ابنِ مسجدًا أو شغّل عيادة/مدرسة بطاقمها.' },
   { id: 'clothing-family', chapter: 2, titleAr: 'لبس وأسرة',
-    textAr: 'ملابس وشغل وسكن يرفعوا الزواج والرضا.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clothing_shop'], practiceHintAr: 'محل الملابس محتاج عامل شغال.' },
+    textAr: 'محل الملابس يلبّس الناس ويرفع رضاهم.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clothing_shop'], practiceHintAr: 'محل الملابس محتاج عامل شغال.' },
   { id: 'level-growth', chapter: 2, titleAr: 'مستوى المملكة',
-    textAr: 'مستواك يكبر بالأهداف والتوسع ويفتح مباني.', targetAr: 'للمستوى التالي', rewardGold: 3, practiceFlag: 'level-used', useLabelAr: 'اضغط تفاصيل المستوى', useTargetAr: 'اضغط تفاصيل المستوى', practiceHintAr: 'اضغط شارة المستوى ثم تفاصيل المستوى.' },
+    textAr: 'الأهداف تكبّر مستواك وتفتح مباني جديدة.', targetAr: 'للمستوى التالي', rewardGold: 3, practiceFlag: 'level-used', useLabelAr: 'اضغط تفاصيل المستوى', useTargetAr: 'اضغط تفاصيل المستوى', practiceHintAr: 'اضغط شارة المستوى ثم تفاصيل المستوى.' },
   { id: 'night-bridge', chapter: 2, titleAr: 'ليل وكوبري',
-    textAr: 'عواميد تنور الليل، وكوبري يوصل أي أرض.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['bridge', 'lamp_post'], practiceHintAr: 'عمود النور مش شغال: ابنِه أو صلّحه.' },
+    textAr: 'عمود النور ينور الطريق بالليل.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['bridge', 'lamp_post'], practiceHintAr: 'عمود النور مش شغال: ابنِه أو صلّحه.' },
   // Chapter 3 — the wider world: trade, visit, settings.
   { id: 'bourse-trade', chapter: 3, titleAr: 'البورصة',
     textAr: 'اشتري وبِع موارد، الأسعار تتحرك بصفقاتك.', targetAr: 'البورصة', rewardGold: 4, trigger: 'bourse', practiceFlag: 'bourse-used', doorLabelAr: 'افتح البورصة', useLabelAr: 'اختر موردًا وشوف سعره', useTargetAr: 'اختر مورد', practiceHintAr: 'افتح البورصة واختر موردًا.' },
@@ -1273,8 +1273,7 @@ export function tutorialCategoryAr(theme: string): string {
 export function tutorialChooseLabelAr(theme: string,
   name: string): string {
   const catAr = tutorialCategoryAr(theme);
-  return catAr ? `اختر بطاقة ${name} من ${catAr}`
-    : `اختر بطاقة ${name}`;
+  return `اختر بطاقة ${name}`;
 }
 // V3.2082: opening a wrong category no longer completes the
 // open beat — it names and rings the card's own category

@@ -1,6 +1,6 @@
 {
- "version": "V3.2526",
- "digest": "d2849a044786e7ecb206cecf5733a608a7e52138979448e9183f481edf1428bb",
+ "version": "V3.2527",
+ "digest": "0562a7830d21888581952102c40e44ccee0794c62aa06c20cc91414ebef3e89f",
  "files": [
   {
    "path": "index.html",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "d1c694a03122210ba2f88dbfd9904f52f210eedf3a077f878ed094a870be0e0b"
+   "sha256": "0d879143861d6da82e79abbb5395a9070725ce766a2610a1f13e122fa392bda9"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -720,7 +720,7 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "aac9d94d283aa86146510ba4c73cb5dc1ddc5cee6cdc2451d112f5754bbbe1f3"
+   "sha256": "6cefbe180572545e8c1818319b52aee0d4f9a2116ae90b85c510aa9626d277a7"
   },
   {
    "path": "src/game/aging.ts",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "496eed191725c3d9aca7fc1a9220a1e45ec4d3b7f54ba5cdc1bd1b3becfefd94"
+   "sha256": "c45c69f296bbb31e0d553431b4b677d9036a8ec139af7ace9f5c7e81653e0923"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "708b80f2dfec52588d3cdbfb3cfa94e11c6785fc13d1744dfc723535cc3d786b"
+   "sha256": "2b16929792f24e73d05d8a1201b1d6569c962c02db7827c6e3c5df6a126b985f"
   },
   {
    "path": "src/game/visas.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "a42724dfcb0651302159bb7c3dc526f47b9027a089ecebb8d0ec971b03c0ea68"
+   "sha256": "0640421fb67213d464818c22f0d6e528784bfa0a34eec07783dd1b8d8de50c75"
   },
   {
    "path": "src/world3d/placementCamera.ts",

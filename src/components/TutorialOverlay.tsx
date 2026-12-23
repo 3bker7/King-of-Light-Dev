@@ -1106,11 +1106,17 @@ export function TutorialOverlay({ active, presented = false,
         style={place ? { left: place.x, top: place.y,
               width: 'min(360px, calc(100vw - 16px))' } : undefined}
         className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 rounded-full border-2 border-[#C9962E] bg-[#FBF3DF]/97 py-1.5 pe-1.5 ps-4 shadow-2xl ${place ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
-        <p aria-live="polite"
-          className="min-w-0 flex-1 truncate text-base font-black text-[#14524A]">
-          {celebrating ? 'أحسنت يا ملك!'
-            : beat ? beat.labelAr : step.textAr}
-        </p>
+        <div aria-live="polite" className="min-w-0 flex-1">
+          <p className="text-base font-black leading-5 text-[#14524A]">
+            {celebrating ? 'أحسنت يا ملك!'
+              : beat ? beat.labelAr : 'خلصت الخطوة دي'}
+          </p>
+          {!celebrating && (
+            <p className="text-xs font-bold leading-4 text-[#6B5636]">
+              {step.textAr}
+            </p>
+          )}
+        </div>
         {!jitStepId && !replay && (
           <span className="shrink-0 text-xs font-extrabold text-[#8A6D2F]">
             {index + 1}/{TUTORIAL_MAIN_STEPS.length}

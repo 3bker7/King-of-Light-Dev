@@ -127,7 +127,7 @@ const MAX_VISIBLE_AGENTS = MAX_VISIBLE_CITIZEN_FIGURES;
  * check cancels beyond 5u from work spot — escape ejected the
  * worker from his shift. Working escape stays in mill range. */
 export function millAnchorCap(state: string, crowdedEscape: boolean): number {
-  return crowdedEscape && state !== 'WORKING' ? 5.2 : 3.4;
+  return state === 'WORKING' ? 1.0 : crowdedEscape ? 5.2 : 3.4;
 }
 export function visibleChildReserve(
   targetCount: number, availableChildren: number,
@@ -2697,12 +2697,13 @@ export class PeopleAgentsManager {
     a.millTimer -= dt;
     if (a.millTimer > 0 && !crowdedEscape) return false;
     a.millTimer = crowdedEscape ? 0.3 : 0.4 + visualRandom() * 0.8; // V3.2480
-    if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
+    if (a.state === 'WORKING' && a.workSpot) a.millAnchor = this.workSpotPoint(a, a.workSpotIdx);
+    else if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
     const baseAng = deterministicUnit(a.id * 197 + 31) * Math.PI * 2 +
       visualRandom() * Math.PI * 2;
     let best: AnchorPoint | null = null;
     let bestClearance = 0;
-    for (const r of crowdedEscape ? [1.6, 2.2, 2.9, 3.6, 4.3] : [1.6, 2.2, 2.9]) {
+    for (const r of a.state === 'WORKING' ? [0.45, 0.7, 0.95] : crowdedEscape ? [1.6, 2.2, 2.9, 3.6, 4.3] : [1.6, 2.2, 2.9]) {
       for (let k = 0; k < 10; k++) {
         const ang = baseAng + (k * Math.PI) / 5;
         const cx = a.x + Math.cos(ang) * r;
@@ -8087,7 +8088,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 ...a.workSpot.workSpots.map((s) => Math.hypot(s.x - a.x, s.z - a.z))
               )
             : Infinity;
-          if (nearestWorkDist > 5) {
+          if (nearestWorkDist > 1.8) {
             a.state = 'AT_HOME';
             a.stateTimer = 0.1;
             this.assignNextRoutine(a);
