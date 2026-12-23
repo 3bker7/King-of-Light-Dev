@@ -2229,8 +2229,10 @@ export class PeopleAgentsManager {
         : isWoman ? hexOf(effectiveAccent
             ?? this.scarfMats[Math.abs(variantIdx) % this.scarfMats.length])
         : identity?.ageBand === 'elder' || role === 'elder'
-          ? 0xf5eedd
-          : effectiveAccent ? hexOf(effectiveAccent) : 0xefe6d0,
+          ? 0xffffff
+          // V3.2488: plain white shemagh reads against
+          // skin/shirt at ~20px; accent tint vanished.
+          : 0xf8f4ea,
       woman: isWoman,
       prevX: 0, prevZ: 0, hasPrev: false,
     });
@@ -5409,6 +5411,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         undefined, null, false, null, undefined,
         { gender: 'm', ageBand: 'adult', profession: 'manager' }
       );
+      // V3.2488: rebuild kept a plain manager body —
+      // cloak/staff/scale were spawn-only and
+      // ensureAdvisorFigure early-returns afterwards,
+      // so switching the package stripped the advisor
+      // for good. Decorate every rebuild like spawn.
+      this.decorateAdvisor(built);
       swapBody(this.advisorAgent, built);
       this.advisorAgent.wardrobeKey = '';
     }
@@ -6574,6 +6582,38 @@ this.workSpotPoint(agent, agent.workSpotIdx);
    * advisor panel; the figure simply makes the office visible where
    * the natural-building rule says it lives.
    */
+  /** V3.2481 distinct 3D advisor: taller, open cloak,
+   *  staff in his right hand — never a picture, never
+   *  a plain manager body. V3.2488: one helper for
+   *  spawn AND package-switch rebuild, so the figure
+   *  cannot lose cloak/staff/scale on a rebuild. */
+  private decorateAdvisor(
+    built: ReturnType<PeopleAgentsManager['createAgentMesh']>
+  ): void {
+    if (built.bodyPivot.userData.advisorDecorated) return;
+    built.bodyPivot.userData.advisorDecorated = true;
+    built.bodyPivot.scale.multiplyScalar(1.12);
+    const cloak = new THREE.Mesh(this.advisorCloakGeo,
+      this.wardrobeMaterial(0x0e3a34));
+    cloak.castShadow = true;
+    cloak.userData.agentId = ADVISOR_AGENT_ID;
+    cloak.userData.keepWithModel = true;
+    built.bodyPivot.add(cloak);
+    if (built.limbs.elbowR) {
+      const staff = new THREE.Mesh(this.advisorStaffGeo, this.caneMat);
+      staff.castShadow = true;
+      staff.userData.agentId = ADVISOR_AGENT_ID;
+      staff.userData.keepWithModel = true;
+      built.limbs.elbowR.add(staff);
+      const knob = new THREE.Mesh(this.handGeo, this.goldTrimMat);
+      knob.scale.setScalar(0.8);
+      knob.position.y = 0.2;
+      knob.userData.agentId = ADVISOR_AGENT_ID;
+      knob.userData.keepWithModel = true;
+      built.limbs.elbowR.add(knob);
+    }
+  }
+
   private ensureAdvisorFigure(): void {
     const palaceCube = findPalaceCube(this.lastCubes);
     // Farm law: the advisor stands in a real palace courtyard only.
@@ -6607,7 +6647,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     let pz = spot.doorstep.z;
     let bestScore = -1;
     for (const sideSign of [1, -1]) {
-      for (const sideDist of [1.1, 1.9, 2.7]) {
+      for (const sideDist of [1.1, 1.9]) {
         for (const outward of [0.3, 1.0]) {
           const cx =
             spot.doorstep.x - (dx / len) * outward +
@@ -6656,29 +6696,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       undefined, null, false, null, undefined,
       { gender: 'm', ageBand: 'adult', profession: 'manager' }
     );
-    // V3.2481 distinct 3D advisor: taller, open
-    // cloak, staff in his right hand — never a
-    // picture, never a plain manager body.
-    built.bodyPivot.scale.multiplyScalar(1.12);
-    const cloak = new THREE.Mesh(this.advisorCloakGeo,
-      this.wardrobeMaterial(0x0e3a34));
-    cloak.castShadow = true;
-    cloak.userData.agentId = ADVISOR_AGENT_ID;
-    cloak.userData.keepWithModel = true;
-    built.bodyPivot.add(cloak);
-    if (built.limbs.elbowR) {
-      const staff = new THREE.Mesh(this.advisorStaffGeo, this.caneMat);
-      staff.castShadow = true;
-      staff.userData.agentId = ADVISOR_AGENT_ID;
-      staff.userData.keepWithModel = true;
-      built.limbs.elbowR.add(staff);
-      const knob = new THREE.Mesh(this.handGeo, this.goldTrimMat);
-      knob.scale.setScalar(0.8);
-      knob.position.y = 0.2;
-      knob.userData.agentId = ADVISOR_AGENT_ID;
-      knob.userData.keepWithModel = true;
-      built.limbs.elbowR.add(knob);
-    }
+    this.decorateAdvisor(built);
     const y = this.getLandHeight(px, pz);
     built.root.position.set(px, y, pz);
     built.root.rotation.y = Math.atan2(

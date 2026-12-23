@@ -1478,7 +1478,7 @@ export class WorldEngine {
     const decalTint = 0.92 - sky.darkness * 0.38;
     this.buildingLib.materials.packedEarth.color.setRGB(decalTint, decalTint, decalTint);
     this.buildingLib.materials.blobShadow.opacity = 0.85 - sky.darkness * 0.3;
-    this.buildingLib.materials.buildingShadow.opacity = 0.92 - sky.darkness * 0.32;
+    this.buildingLib.materials.buildingShadow.opacity = 0.96 - sky.darkness * 0.32;
     // V3.1076: unlit basic surfaces carry the visible night. Owner
     // phone 21:07 read as daylight because these tints stopped at
     // 0.60/0.65; the sky sample now owns deeper tints (terrain
@@ -2536,6 +2536,11 @@ export class WorldEngine {
   }
 
   public focusOnWorldPoint(x: number, z: number): void {
+    // V3.2488: (0,0) is never a real mark (cell centres
+    // sit at ±5,±15,…; half slots offset 3.45) — a
+    // zero fly is a stale/absent mark, stay put.
+    if (!Number.isFinite(x) || !Number.isFinite(z) ||
+        (x === 0 && z === 0)) return;
     this.followAgentId = null;
     this.panVelocityX = 0;
     this.panVelocityY = 0;

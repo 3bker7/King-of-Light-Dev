@@ -1251,23 +1251,38 @@ export function tutorialChooseLabelAr(theme: string,
 // door (aria-label in BuildDock) and completes only on that
 // category's flag (App latches build-opened:<cat>), choosing,
 // or placing. No category: plain menu beat, never invented.
+// V3.2488: the open flag latches forever, but a card
+// exists only inside its open sheet/panel — closing
+// it left «اختر بطاقة» current with no card in the
+// DOM (no ring, guide press dead). With the live
+// open category known, open.done is live truth:
+// closed/wrong category returns the beat to «افتح
+// الفئة» ringing its always-mounted door; chosen/
+// placed (done) never regress. Undefined live keeps
+// the latched-flag law for legacy callers.
 export function tutorialOpenBeat(theme: string,
-  practiceFlags: string[], done: boolean): TutorialBeat {
+  practiceFlags: string[], done: boolean,
+  liveOpenCategory?: string | null): TutorialBeat {
   const cat = THEMES[theme as keyof typeof THEMES]?.category;
   const catAr = tutorialCategoryAr(theme);
   if (!cat || !catAr)
     return { id: 'open', labelAr: 'افتح قائمة البناء',
       targetAr: 'قائمة البناء',
       target: { kind: 'panel', id: 'build-menu' },
-      done: done || practiceFlags.includes('build-opened') };
+      done: done || (liveOpenCategory === undefined
+        ? practiceFlags.includes('build-opened')
+        : liveOpenCategory !== null) };
   return { id: 'open', labelAr: `افتح ${catAr}`,
     targetAr: catAr,
     target: { kind: 'panel', id: `category:${cat}` },
-    done: done || practiceFlags.includes(`build-opened:${cat}`) };
+    done: done || (liveOpenCategory === undefined
+      ? practiceFlags.includes(`build-opened:${cat}`)
+      : liveOpenCategory === cat) };
 }
 export function tutorialBeats(step: TutorialStep,
   buildingThemes: string[], practiceFlags: string[] = [],
-  playerLevel = 1, replay = false): TutorialBeat[] {
+  playerLevel = 1, replay = false,
+  liveOpenCategory?: string | null): TutorialBeat[] {
   const themes = [
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
@@ -1289,8 +1304,9 @@ export function tutorialBeats(step: TutorialStep,
       { id: 'open', labelAr: 'افتح الغذاء والزراعة',
         targetAr: 'الغذاء والزراعة',
         target: { kind: 'panel', id: 'category:food' },
-        done: chosen ||
-          practiceFlags.includes('build-opened:food') },
+        done: chosen || (liveOpenCategory === undefined
+          ? practiceFlags.includes('build-opened:food')
+          : liveOpenCategory === 'food') },
       { id: 'choose', labelAr: 'اختر بطاقة بئر ماء',
         targetAr: 'بطاقة بناء بئر ماء',
         target: { kind: 'card', theme: 'well' }, done: chosen },
@@ -1362,7 +1378,9 @@ export function tutorialBeats(step: TutorialStep,
       { id: 'open', labelAr: 'افتح قائمة البناء',
         targetAr: 'قائمة البناء',
         target: { kind: 'panel', id: 'build-menu' },
-        done: info || practiceFlags.includes('build-opened') },
+        done: info || (liveOpenCategory === undefined
+          ? practiceFlags.includes('build-opened')
+          : liveOpenCategory !== null) },
       { id: 'use', labelAr: 'اضغط ؟ جنب أي مبنى',
         targetAr: 'معلومات عن',
         target: { kind: 'panel', id: 'building-info' },
@@ -1398,7 +1416,8 @@ export function tutorialBeats(step: TutorialStep,
     const chosen = practiceFlags.includes(
       `theme-chosen:${missing}`);
     return [
-      tutorialOpenBeat(missing, practiceFlags, chosen),
+      tutorialOpenBeat(missing, practiceFlags, chosen,
+        liveOpenCategory),
       { id: 'choose', labelAr: tutorialChooseLabelAr(missing, name),
         targetAr: `بطاقة بناء ${name}`,
         target: { kind: 'card', theme: missing }, done: chosen },
@@ -1433,7 +1452,8 @@ export function tutorialBeats(step: TutorialStep,
   const name = STRINGS.themes[walkTheme as keyof typeof STRINGS.themes]
     ?.name ?? walkTheme;
   return [
-    tutorialOpenBeat(walkTheme, practiceFlags, chosen),
+    tutorialOpenBeat(walkTheme, practiceFlags, chosen,
+      liveOpenCategory),
     { id: 'choose', labelAr: tutorialChooseLabelAr(walkTheme, name),
       targetAr: `بطاقة بناء ${name}`,
       target: { kind: 'card', theme: walkTheme }, done: chosen },
@@ -1444,6 +1464,40 @@ export function tutorialBeats(step: TutorialStep,
 }
 export function currentTutorialBeat(beats: TutorialBeat[]) {
   return beats.find((b) => !b.done) ?? null;
+}
+// V3.2488 Instinct live: «وديني هناك» clicked the
+// target itself — text advanced and the step counted
+// done with no panel open, then choose presses died
+// on the absent card. Guide law: the guide only
+// OPENS a door/place, SCROLLS a card/use control
+// into view, or FLIES to the mark. It never chooses,
+// uses, claims or places — a beat advances only on
+// the player's own press on the real control (or
+// the live sheet/panel state that press creates).
+export type TutorialGuideAction =
+  'open-door' | 'scroll-only' | 'open-place' |
+  'fly-place' | 'none';
+export function tutorialGuideAction(
+  beat: TutorialBeat | null): TutorialGuideAction {
+  if (!beat || beat.target.kind === 'none') return 'none';
+  if (beat.id === 'open') return 'open-door';
+  if (beat.id === 'choose') return 'scroll-only';
+  if (beat.id === 'use') return 'open-place';
+  if (beat.id === 'place') return 'fly-place';
+  return 'none';
+}
+/** Typed door that opens a use beat's place, so the
+ *  guide can open it without pressing the use
+ *  control inside. Unknown step: no door invented. */
+export function tutorialUseDoorKey(stepId: string):
+  string | null {
+  switch (stepId) {
+    case 'advisor-goals': return 'panel:advisor-goals';
+    case 'satisfaction': return 'panel:satisfaction';
+    case 'goals-claim': return 'panel:goals-claim';
+    case 'level-growth': return 'panel:level-badge';
+    default: return null;
+  }
 }
 
 /** V3.2066 escalating idle hint: the advisor never stands

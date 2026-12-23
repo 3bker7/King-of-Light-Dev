@@ -21,7 +21,7 @@ const obj = read('src/components/Objectives.tsx');
 const adv = read('src/components/AdvisorOverlay.tsx');
 const overlay = read('src/components/TutorialOverlay.tsx');
 
-ok('version is V3.2487', GAME_VERSION === 'V3.2487', GAME_VERSION);
+ok('version is V3.2488', GAME_VERSION === 'V3.2488', GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32487-tutorial-typed-doors-test.ts'));
 

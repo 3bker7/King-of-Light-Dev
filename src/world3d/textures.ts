@@ -793,9 +793,9 @@ export function createBuildingContactShadowTexture():
   const [canvas, ctx] = createCanvas(size, size);
   const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
   // buildingContact stops (guard-measured)
-  grad.addColorStop(0, 'rgba(26, 18, 10, 0.66)');
-  grad.addColorStop(0.55, 'rgba(26, 18, 10, 0.56)');
-  grad.addColorStop(0.82, 'rgba(26, 18, 10, 0.40)');
+  grad.addColorStop(0, 'rgba(26, 18, 10, 0.80)');
+  grad.addColorStop(0.55, 'rgba(26, 18, 10, 0.72)');
+  grad.addColorStop(0.82, 'rgba(26, 18, 10, 0.66)');
   grad.addColorStop(1, 'rgba(26, 18, 10, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);

@@ -16,6 +16,10 @@ export const CITIZEN_MODEL_URL =
 /** World scale: model height 4.76 -> adult 2.13. */
 export const CITIZEN_MODEL_SCALE = 0.447;
 export const CITIZEN_MODEL_HEIGHT = 2.13;
+/** V3.2488 Instinct live: ~20px, shemagh unreadable.
+ *  Height law (2.13 vs 2.00 door) stays; silhouette
+ *  widens 1.18 so body + shemagh read at phone size. */
+export const CITIZEN_MODEL_WIDTH_SCALE = 1.18;
 
 export type CitizenClip = 'idle' | 'walk' | 'punch';
 
@@ -172,8 +176,9 @@ export class CitizenModelLibrary {
     // scale lands the adult at exactly 2.13 world.
     const local = CITIZEN_MODEL_SCALE / 1.6;
     root.scale.set(
-      local * (opts.woman ? 0.92 : 1), local,
-      local * (opts.woman ? 0.92 : 1));
+      local * CITIZEN_MODEL_WIDTH_SCALE * (opts.woman ? 0.92 : 1),
+      local,
+      local * CITIZEN_MODEL_WIDTH_SCALE * (opts.woman ? 0.92 : 1));
     // Measured animated bounds: feet rest ~0.13 model
     // units above origin in every clip — drop the rig
     // so shoes touch the ground, never float.

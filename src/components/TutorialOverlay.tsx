@@ -18,7 +18,8 @@ import {
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
   tutorialPresentedBaseline, tutorialLiveCelebrationDue,
   tutorialBeatReactionAr, tutorialUsePressCounts,
-  tutorialTargetKey,
+  tutorialTargetKey, tutorialGuideAction,
+  tutorialUseDoorKey,
   tutorialSearchWordCounts,
 } from '../game/tutorial';
 
@@ -47,7 +48,8 @@ export function TutorialOverlay({ active, presented = false,
   practiceFlags = [], replay = false, claimedIds = [],
   playerLevel = 1, onUse,
   onOptionsOpenChange, optionsCloseSignal = 0,
-  buildSheetOpen = false, getMarkRect, onGuidePlace }: {
+  buildSheetOpen = false, openBuildCategory,
+  getMarkRect, onGuidePlace }: {
   active: boolean;
   /** V3.2339: lesson armed/presented even while a panel
    *  gate hides the card — baseline captures at arming. */
@@ -78,6 +80,10 @@ export function TutorialOverlay({ active, presented = false,
    *  title + beat chips + buttons so it fits the free
    *  band instead of covering the goals chip. */
   buildSheetOpen?: boolean;
+  /** V3.2488: live open build category (raw, not
+   *  narrow-gated) — beats stay truthful when the
+   *  sheet closes; undefined keeps flag law. */
+  openBuildCategory?: string | null;
   getMarkRect?: () => { x: number; y: number } | null;
   /** V3.2486: guide press on a place beat flies the
    *  camera to the real blue mark (App owns camera). */
@@ -134,35 +140,31 @@ export function TutorialOverlay({ active, presented = false,
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
   // V3.2065: build steps walk open -> choose card -> place;
   // the glow rings the current beat's real place.
-  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay) : [];
+  const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay, openBuildCategory) : [];
   const beat = currentTutorialBeat(beats);
   const beatTargetAr = beat ? beat.targetAr : step?.targetAr ?? '';
   // V3.2485: exact typed element first; Arabic label
   // matching is fallback only for panel beats whose
   // place publishes no data-tutorial-target yet.
   const beatTargetKey = beat ? tutorialTargetKey(beat.target) : '';
-  // V3.2486 Instinct: a REAL guide element — pressing
-  // «وديني هناك» (or the ring itself) opens/goes to
-  // the beat's target: typed element click, folded
-  // route (pill/header) then the typed element, place
-  // beat flies the camera to the blue mark. Text
-  // matching only when no typed element is published.
+  // V3.2488 Instinct live: the guide clicked the
+  // target itself, so text advanced with no panel
+  // open and choose presses then died. Guide law
+  // (tutorialGuideAction): open a door/place, scroll
+  // a card/use control into view, fly to the mark —
+  // never choose/use/claim/place for the player.
+  // A beat advances only on his own real press.
   const pressGuideTarget = () => {
-    if (!beat || beat.target.kind === 'none') return;
-    if (beat.target.kind === 'place') { onGuidePlace?.(); return; }
+    const action = tutorialGuideAction(beat);
+    if (action === 'none') return;
+    if (action === 'fly-place') { onGuidePlace?.(); return; }
     const usable = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 &&
         !(el as HTMLButtonElement).disabled;
     };
-    // V3.2487: one finder for typed and text doors, and
-    // the folded route serves BOTH — a door folded in
-    // the side menu/header (0x0) previously made the
-    // ring/guide press dead for every unpublished door,
-    // and the route query returned the hidden pill
-    // before «إظهار الشريط» so a folded header never
-    // unfolded. Route = first USABLE of show-bar, pill;
-    // retry once (unfold header, then open menu).
+    // V3.2487: one finder for typed and text doors;
+    // folded route = first USABLE of show-bar, pill.
     const findTarget = (): HTMLElement | undefined => {
       const typedEls = [...document.querySelectorAll(
         `[data-tutorial-target="${beatTargetKey}"]`)] as HTMLElement[];
@@ -179,11 +181,24 @@ export function TutorialOverlay({ active, presented = false,
       const el = findTarget();
       if (el) {
         el.scrollIntoView({ block: 'center' });
-        el.click();
+        // Only a door press opens; card/use controls
+        // are the player's own press, never the guide's.
+        if (action === 'open-door') el.click();
         return;
       }
       if (tries <= 0) return;
-      const route = [...document.querySelectorAll<HTMLElement>(
+      // Use beat, place closed: open its typed door
+      // (never toggle an expanded door shut), then
+      // retry to scroll the use control into view.
+      const doorKey = action === 'open-place' && step
+        ? tutorialUseDoorKey(step.id) : null;
+      const door = doorKey
+        ? [...document.querySelectorAll<HTMLElement>(
+            `[data-tutorial-target="${doorKey}"]`)]
+            .find((n) => usable(n) &&
+              n.getAttribute('aria-expanded') !== 'true')
+        : undefined;
+      const route = door ?? [...document.querySelectorAll<HTMLElement>(
         '[aria-label="إظهار الشريط"],[data-ui="menu-pill"]')]
         .find(usable);
       if (!route) return;
@@ -903,14 +918,15 @@ export function TutorialOverlay({ active, presented = false,
         }
       `}</style>
       {ring && beat?.target.kind !== 'place' && (
-        <button type="button" data-tutorial-guide-ring
-          aria-label="وديني هناك" onClick={pressGuideTarget}
-          className={`${idleHint && idleHint.level >= 2 ? 'tutorial-pulse-strong' : 'tutorial-pulse'} pointer-events-auto fixed rounded-2xl border-4 border-[#F2CA6B] bg-transparent shadow-[0_0_24px_6px_rgba(242,202,107,.75)]`}
+        // V3.2488: ring is light only — it sat over the
+        // real door/card and ate the player's press.
+        <div aria-hidden data-tutorial-guide-ring
+          className={`${idleHint && idleHint.level >= 2 ? 'tutorial-pulse-strong' : 'tutorial-pulse'} pointer-events-none fixed rounded-2xl border-4 border-[#F2CA6B] bg-transparent shadow-[0_0_24px_6px_rgba(242,202,107,.75)]`}
           style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }}>
           {tutorialArrowSide(ring, window.innerHeight) === 'below'
             ? <span aria-hidden className="tutorial-arrow absolute -bottom-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▲</span>
             : <span aria-hidden className="tutorial-arrow absolute -top-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>}
-        </button>
+        </div>
       )}
       {ring && beat?.target.kind === 'place' && (
         <div aria-hidden className={`${idleHint && idleHint.level >= 2 ? 'tutorial-pulse-strong' : 'tutorial-pulse'} fixed rounded-2xl border-4 border-[#F2CA6B] shadow-[0_0_24px_6px_rgba(242,202,107,.75)]`}
@@ -956,7 +972,7 @@ export function TutorialOverlay({ active, presented = false,
         {beat && beat.target.kind !== 'none' && (
           <button type="button" onClick={pressGuideTarget}
             disabled={celebrating}
-            className="min-h-11 shrink-0 rounded-full bg-[#14524A] px-3 text-sm font-black text-white shadow disabled:opacity-70">
+            className="min-h-11 shrink-0 whitespace-nowrap rounded-full bg-[#14524A] px-3 text-sm font-black text-white shadow disabled:opacity-70">
             وديني هناك
           </button>
         )}

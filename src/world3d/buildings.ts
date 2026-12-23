@@ -506,7 +506,7 @@ export function createBuildingLibrary(
     buildingShadow: new THREE.MeshBasicMaterial({
       map: tex.buildingContact,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.96,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -5118,7 +5118,7 @@ export function createBuildingVisual(
     footprint === 'full' ? lib.geometries.shadowFull : lib.geometries.shadowHalf,
     lib.materials.buildingShadow
   );
-  blobShadow.position.y = 0.05;
+  blobShadow.position.y = 0.09;
   // V3.2486: transparent foundation (opacity .92,
   // depthWrite false) could draw AFTER the shadow
   // and wash it out — shadow always draws last.

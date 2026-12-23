@@ -6820,14 +6820,24 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         onOptionsOpenChange={setTutorialOptionsOpen}
         optionsCloseSignal={tutorialOptionsCloseSignal}
         buildSheetOpen={isNarrow && !!openBuildCategory}
+        openBuildCategory={openBuildCategory}
         getMarkRect={() => tutorialMarkPos
           ? worldRef.current?.projectWorldPoint(
               tutorialMarkPos.x, tutorialMarkPos.z) ?? null
           : null}
         onGuidePlace={() => {
-          if (tutorialMarkPos)
+          // V3.2488: a stale/absent mark left the camera
+          // at the framed centre (0,0) — recompute the
+          // nearest real mark for the armed theme and
+          // fly to it; never fly to a fake origin.
+          if (tutorialMarkPos &&
+              Number.isFinite(tutorialMarkPos.x) &&
+              Number.isFinite(tutorialMarkPos.z) &&
+              !(tutorialMarkPos.x === 0 && tutorialMarkPos.z === 0))
             worldRef.current?.focusOnWorldPoint(
               tutorialMarkPos.x, tutorialMarkPos.z);
+          else if (activeBuildTheme)
+            handleSelectBuildTheme(activeBuildTheme, false);
         }}
         onUse={(flag) => setOpenedFlags((prev) =>
           prev.includes(flag) ? prev : [...prev, flag])}
