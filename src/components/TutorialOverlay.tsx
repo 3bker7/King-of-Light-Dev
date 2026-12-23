@@ -8,13 +8,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
-  loadTutorialProgress, saveTutorialProgress, pickGlowTarget, tutorialAdvance,
+  loadTutorialProgress, saveTutorialProgress, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
   tutorialObstacleRects, tutorialSafeTop,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
   currentTutorialBeat, tutorialIdleHint, tutorialOffscreenHint,
-  tutorialMenuDoorFallback, tutorialHeaderDoorFallback,
   TUTORIAL_CELEBRATION_MS, tutorialPressOutcome,
   tutorialPresentedBaseline, tutorialLiveCelebrationDue,
   tutorialBeatReactionAr, tutorialUsePressCounts,
@@ -205,13 +204,9 @@ export function TutorialOverlay({ active, presented = false,
         .sort((a, b) => visibleFraction(b) -
           visibleFraction(a))
         .find((el) => visibleFraction(el) >= 0.25);
-      if (direct || typedEls.length) return direct;
-      if (!beatTargetAr) return undefined;
-      return [...document.querySelectorAll('[aria-label]')]
-        .find((n) => (n.getAttribute('aria-label') ?? '')
-          .includes(beatTargetAr) && usable(n as HTMLElement) &&
-          !n.closest('[data-tutorial-overlay]')) as
-        HTMLElement | undefined;
+      // V3.2496 typed-only: absent typed element =
+      // no text-substring twin; guide opens routes.
+      return direct;
     };
     const clickedRoutes = new Set<string>();
     const attempt = (tries: number) => {
@@ -546,14 +541,13 @@ export function TutorialOverlay({ active, presented = false,
         ? [...document.querySelectorAll<HTMLElement>(
             `[data-tutorial-target="${beatTargetKey}"]`)]
         : [];
-      const routeEls: HTMLElement[] = typedEls.length
-        ? [...document.querySelectorAll<HTMLElement>(
-            '[data-ui="menu-pill"],[aria-label="إظهار الشريط"]')]
-        : [];
-      const sourceEls: HTMLElement[] = typedEls.length
-        ? [...typedEls,
-            ...routeEls.filter((e) => !typedEls.includes(e))]
-        : [...document.querySelectorAll<HTMLElement>('[aria-label]')];
+      // V3.2496 typed-only: measure typed element +
+      // folded route pill/header, never text scan.
+      const routeEls: HTMLElement[] =
+        [...document.querySelectorAll<HTMLElement>(
+          '[data-ui="menu-pill"],[aria-label="إظهار الشريط"]')];
+      const sourceEls: HTMLElement[] = [...typedEls,
+        ...routeEls.filter((e) => !typedEls.includes(e))];
       const candidates = sourceEls
         .map((n) => {
           const r = (n as HTMLElement).getBoundingClientRect();
@@ -567,9 +561,7 @@ export function TutorialOverlay({ active, presented = false,
           const headerShow = label === 'إظهار الشريط';
           const typed = !!beatTargetKey &&
             n.getAttribute('data-tutorial-target') === beatTargetKey;
-          const match = typed || menuPill || headerShow ||
-            (!typedEls.length && !!beatTargetAr &&
-              label.includes(beatTargetAr));
+          const match = typed || menuPill || headerShow;
           const clip = match ? clipOf(n as HTMLElement) : null;
           return { el: n as HTMLElement, rect: r, label, typed,
             // V3.1446: real position + viewport, so the ring
@@ -594,9 +586,7 @@ export function TutorialOverlay({ active, presented = false,
       // clipped/covered first twin no longer wins.
       const typedHit = beatTargetKey
         ? pickTypedGlowTarget(candidates) : null;
-      const hit = typedHit ?? (typedEls.length ? null
-        : beatTargetAr
-          ? pickGlowTarget(candidates, beatTargetAr) : null);
+      const hit = typedHit;
       // V3.2106: door folded inside the side menu —
       // ring the «القائمة» pill and name the route;
       // opening the menu moves the ring to the door.
@@ -606,21 +596,14 @@ export function TutorialOverlay({ active, presented = false,
       const typedFolded = (where: 'inSideMenu' | 'inHeader') =>
         candidates.some((c) => c.typed && c[where] &&
           (c.w <= 0 || c.h <= 0 || c.hidden) && !c.disabled);
-      const headerFallback = !hit && typedEls.length
-        ? (typedFolded('inHeader')
-            ? candidates.find((c) => c.headerShow &&
-                c.w > 0 && c.h > 0 && !c.hidden) ?? null
-            : null)
-        : !hit && beatTargetAr
-          ? tutorialHeaderDoorFallback(candidates, beatTargetAr)
-          : null;
-      const fallback = headerFallback ?? (!hit && typedEls.length
-        ? (typedFolded('inSideMenu')
-            ? candidates.find((c) => c.menuPill &&
-                c.w > 0 && c.h > 0 && !c.hidden) ?? null
-            : null)
-        : !hit && beatTargetAr
-          ? tutorialMenuDoorFallback(candidates, beatTargetAr)
+      const headerFallback = !hit && typedFolded('inHeader')
+        ? candidates.find((c) => c.headerShow &&
+            c.w > 0 && c.h > 0 && !c.hidden) ?? null
+        : null;
+      const fallback = headerFallback ??
+        (!hit && typedFolded('inSideMenu')
+          ? candidates.find((c) => c.menuPill &&
+              c.w > 0 && c.h > 0 && !c.hidden) ?? null
           : null);
       const ringTarget = hit ?? fallback;
       const scrollKey = `${step.id}:${beat?.id ?? ''}:${beatTargetAr}`;

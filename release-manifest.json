@@ -1,6 +1,6 @@
 {
- "version": "V3.2494",
- "digest": "6fc7fdd929ac94e44a2ab344142b9f756c2c5fe732e51542ac711e000cffc90c",
+ "version": "V3.2496",
+ "digest": "2c6fd00ebc68a66325791d1c04c56e970276d75c1492c9041e2db1bcd67497e9",
  "files": [
   {
    "path": "index.html",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "f7b54b3945e47a8f89ab25abb87a06142e64c4be88390598e2d9ff0964edc059"
+   "sha256": "1047f84974ba760ca6ab4716e386b9c6a4e678ed631e31e7a7a08cc9040d6a5e"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -1452,7 +1452,7 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "9608e5ced07689b42cfb153ec4d769d3519e9f1ba25533f3a798a05d5bb272e0"
+   "sha256": "9b7e756ee5ae9048ea2e7417750484e217040940c6b5d8219480b50aa8dfc497"
   },
   {
    "path": "src/game/types.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bc8cec21a4073fe3b42214070351aff6405e71425a70d7e9a526005860316bfc"
+   "sha256": "7288d3dd51f743e85598e7f5485e1e1ee1ab8ea3c20b0d670e614f3ac1919972"
   },
   {
    "path": "src/game/visas.ts",
