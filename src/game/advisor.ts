@@ -1065,7 +1065,9 @@ export function pickAdvisorSurplusResource(
  * sellable (wheat cannot sit on a shop shelf). Rank real
  * opportunity first: raw -> manufacture -> trade. Null
  * only when sellable food exists or its producer stands. */
-export function advisorStaffedThemes(state: GameState): string[] {
+export function advisorStaffedThemes(
+  state: Pick<GameState, 'cubes' | 'population' | 'citizens'>
+): string[] {
   // V3.2536: one registered worker is not a running slot —
   // production.ts computeStaffing staffs a slot only when the
   // eligible pool covers the theme's full crew, and a partial
@@ -1091,7 +1093,10 @@ export function advisorStaffedThemes(state: GameState): string[] {
   return themes;
 }
 
-export function advisorIdleProductionCube(state: GameState): {cubeId:number;themeId:string}|null {
+export function advisorIdleProductionCube(
+  state: Pick<GameState, 'cubes' | 'population' | 'citizens'> &
+    { warehouse?: GameState['warehouse'] }
+): {cubeId:number;themeId:string}|null {
   const staffed=new Set(advisorStaffedThemes(state));
   const citizens=state.citizens??[];
   const population=Math.max(0,Math.trunc(state.population??citizens.length));
@@ -2930,6 +2935,20 @@ export function computeAdvisorBriefing(
     const stoppedWorkplace = advisorStoppedWorkplaceCubeId(input.cubes);
     const arrearsStanding =
       arrearsPoolSilver(input.arrears, input.arrearsSilver) > 0;
+    // V3.2547: poverty remedy ranks production before trade —
+    // stuck wheat/flour (or no resources at all) arms the
+    // mill/bakery/wheat farm the first step names, never a
+    // shop with nothing sellable; an idle building of that
+    // theme is opened, not rebuilt. Sellable goods, or no
+    // warehouse reading at all, keep the shop fallback.
+    const povertyOpp = !arrearsStanding &&
+        stoppedWorkplace === null && input.warehouse
+      ? advisorProductionOpportunity(input.warehouse,
+          advisorStaffedThemes(input))
+      : null;
+    const povertyIdle = povertyOpp
+      ? advisorIdleProductionCube(input)
+      : null;
     lines.push({
       severity: 'medium',
       textAr:
@@ -2943,7 +2962,12 @@ export function computeAdvisorBriefing(
           ? { type: 'open_bank' }
           : stoppedWorkplace !== null
             ? { type: 'focus_cube', cubeId: stoppedWorkplace }
-            : { type: 'arm_theme', themeId: 'shop' },
+            : povertyOpp && povertyIdle &&
+                povertyIdle.themeId === povertyOpp.themeId
+              ? { type: 'focus_cube', cubeId: povertyIdle.cubeId }
+              : povertyOpp
+                ? { type: 'arm_theme', themeId: povertyOpp.themeId }
+                : { type: 'arm_theme', themeId: 'shop' },
     });
   }
 
