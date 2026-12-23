@@ -1558,6 +1558,7 @@ export const CURATED = [
   'tests/v32415-market-tab-top-test.ts',
   'tests/v32416-advisor-tab-top-test.ts',
   'tests/v32417-hud-kind-top-test.ts',
+  'tests/v32418-inspector-identity-top-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

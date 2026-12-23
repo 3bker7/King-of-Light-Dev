@@ -23,7 +23,7 @@ import {
   UserX,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   computeMonthLedgerSummary,
   countUnreadFaxes,
@@ -1438,6 +1438,28 @@ export function Inspector({
       state.departureRecord,
     ]
   );
+
+  // V3.2418: identity switch while mounted (citizen->citizen from
+  // family/relations, worker in a building, map tap, crown) swaps
+  // the whole body inside the one scroll node below, which inherits
+  // the previous body's scrollTop — new card opened mid-body.
+  // Reset on identity change only, before paint (V3.2410 pattern);
+  // info/bourse tab switch keeps place. Primitive identity matching
+  // renderBody priority — object deps would reset while reading
+  // (citizenInfo is replaced on a timer, selectedCube re-derived).
+  const inspectorScrollRef = useRef<HTMLDivElement>(null);
+  const inspectorIdentity = selectedCitizen
+    ? `citizen:${selectedCitizen.citizenId ?? selectedCitizen.id}`
+    : selectedCube
+      ? `cube:${selectedCube.id}`
+      : kingdomOpen
+        ? 'kingdom'
+        : null;
+  useLayoutEffect(() => {
+    if (inspectorScrollRef.current) {
+      inspectorScrollRef.current.scrollTop = 0;
+    }
+  }, [inspectorIdentity]);
 
   // Element 1.3: Unmount completely when nothing is selected — the map breathes
   if (!selectedCitizen && !selectedCube && !kingdomOpen) {
@@ -3468,7 +3490,7 @@ export function Inspector({
       aria-label={STRINGS.mobile.inspectorButton}
       className="panel-rise game-panel fixed bottom-[70px] inset-x-2 lg:inset-x-auto lg:bottom-3 lg:left-3 lg:w-[320px] max-h-[62dvh] lg:max-h-[calc(100dvh-140px)] z-30 flex flex-col overflow-hidden"
     >
-      <div className="flex-1 overflow-y-auto parchment-scroll p-3">
+      <div ref={inspectorScrollRef} className="flex-1 overflow-y-auto parchment-scroll p-3">
         {renderBody()}
       </div>
     </aside>
