@@ -822,6 +822,14 @@ export class WorldEngine {
   // (a device rotation), the desired frustum re-frames to the new
   // orientation's composed value and the damper glides there.
   private framedSpan = 45;
+  // V3.2500: last framing's centre, included point
+  // (advisor/palace) and resulting target, so an
+  // orientation crossing can recompose the advisor
+  // shift for the new aspect instead of keeping the
+  // old orientation's shift.
+  private framedCenter: { x: number; z: number } | null = null;
+  private framedInclude: { x: number; z: number } | null = null;
+  private framedTarget: { x: number; z: number } | null = null;
   private wideAspect: boolean | null = null;
   private followAgentId: number | null = null;
   private readonly scratchFollowPos = new THREE.Vector3();
@@ -1443,6 +1451,14 @@ export class WorldEngine {
       );
       this.desiredTarget.set(shifted.x, 0, shifted.z);
     }
+    // V3.2500: remember this framing so a later
+    // tall/wide rotation can recompose the shift.
+    this.framedCenter = { x: bounds.centerX, z: bounds.centerZ };
+    this.framedInclude = includePos
+      ? { x: includePos.x, z: includePos.z } : null;
+    this.framedTarget = {
+      x: this.desiredTarget.x, z: this.desiredTarget.z,
+    };
     if (immediate) {
       this.currentTarget.copy(this.desiredTarget);
       this.currentFrustumHeight = desiredFrustum;
@@ -4786,6 +4802,29 @@ export class WorldEngine {
       }
     } else if (wide !== this.wideAspect) {
       this.desiredFrustumHeight = framedFrustumHeight(this.framedSpan, aspect);
+      // V3.2500: the advisor shift was composed for
+      // the old orientation; recompose it for the new
+      // aspect or he can land outside the rotated
+      // frame. Only while the desired target is still
+      // the framed target — a player pan/focus/follow
+      // after framing is never yanked back.
+      // Exact equality, no epsilon (team audit): any
+      // player move changes desiredTarget bit-for-bit
+      // and disarms this; an epsilon would re-open a
+      // small yank.
+      if (this.framedCenter && this.framedInclude &&
+          this.framedTarget && this.followAgentId === null &&
+          this.desiredTarget.x === this.framedTarget.x &&
+          this.desiredTarget.z === this.framedTarget.z) {
+        const shifted = targetIncludingPoint(
+          this.framedCenter,
+          this.framedInclude,
+          this.desiredFrustumHeight,
+          aspect
+        );
+        this.desiredTarget.set(shifted.x, 0, shifted.z);
+        this.framedTarget = { x: shifted.x, z: shifted.z };
+      }
     }
     this.wideAspect = wide;
     this.updateCameraProjection();
