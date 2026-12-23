@@ -503,6 +503,19 @@ export function PalaceOfficesOverlay({
       palaceScrollRef.current.scrollTop = 0;
     }
   }, [activeTab]);
+  // V3.2423: search presses land directly on late tabs
+  // (citizens/eternal/shares/possessions); the nine-tab strip is
+  // overflow-x-auto and started at its head, so the active tab
+  // sat off-strip (390 panel 366, late starts >=378) and the
+  // player saw a body whose tab was invisible. Reveal the active
+  // tab before paint on every tab change; nearest-inline leaves
+  // already-visible tabs unmoved.
+  const palaceTabStripRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    palaceTabStripRef.current
+      ?.querySelector(`[data-palace-tab="${activeTab}"]`)
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeTab]);
   const {
     citizens,
     totalMonths,
@@ -721,7 +734,7 @@ export function PalaceOfficesOverlay({
         </div>
 
         {/* Five Office Tabs */}
-        <div className="px-3 pt-2.5 pb-2 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1 overflow-x-auto shrink-0">
+        <div ref={palaceTabStripRef} className="px-3 pt-2.5 pb-2 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1 overflow-x-auto shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -729,6 +742,7 @@ export function PalaceOfficesOverlay({
               <button
                 key={tab.id}
                 type="button"
+                data-palace-tab={tab.id}
                 aria-pressed={isActive}
                 onClick={() => onChangeTab(tab.id)}
                 className={`flex min-h-11 items-center gap-1 px-3 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
