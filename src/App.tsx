@@ -6530,9 +6530,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // armed, card returns after «فهمت»/Escape. The
         // visit bar is tagged only, never gated: its JIT
         // lesson arms during the visit itself.
+        // V3.2393: quality (FPS) menu untagged z-40 below
+        // the header — landscape menu x239..463 y46..314,
+        // card 448 fits no free band and sat on the
+        // quality options stealing taps; even registered,
+        // least overlap 8850px2, so gate like PRO. The
+        // menu is transient, no step teaches the chip,
+        // presented stays armed, card returns on close.
+        // Portrait chip is hidden, so the gate is a no-op
+        // there; side menu stays ungated.
         active={entered && !awayReport && !adviceNoticeAr && !showLevel2Modal &&
           !showLevel3Modal && !advisorOverlayOpen &&
-          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen && !provincesOpen && topBarLayer !== 'pro' &&
+          !marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen && !stockOpen && !sharedWorldOpen && !designsStoreOpen && !bankOverlayOpen && !worldMapOpen && !notificationsOpen && !settingsModalOpen && hudDetail === null && infoTheme === null && openOfficeTab === null && !palacePanelOpen && !searchPanelOpen && !citizenCardVisible && !selectionCardVisible && !objectivesOpen && !provincesOpen && topBarLayer !== 'pro' && topBarLayer !== 'fps' &&
           (tutorialOpen || !!jitStepId || !!replayStepId)}
         // V3.2339: presented = lesson armed, gates aside.
         // Baseline captures now, so practice completed

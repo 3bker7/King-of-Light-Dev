@@ -1533,6 +1533,7 @@ export const CURATED = [
   'tests/v32390-fps-chip-landscape-minh-test.ts',
   'tests/v32391-boot-import-recovery-cap-test.ts',
   'tests/v32392-header-chip-landscape-minw-test.ts',
+  'tests/v32393-tutorial-quality-menu-gate-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
