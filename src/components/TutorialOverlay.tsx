@@ -751,9 +751,21 @@ export function TutorialOverlay({ active, presented = false,
         const r = (el as HTMLElement).getBoundingClientRect();
         return { x: r.left, y: r.top, w: r.width, h: r.height };
       };
-      const safeTop = tutorialSafeTop(
+      // V3.2506 Instinct live V3.2503: step-3 card
+      // covered «الولايات» 63% — the chip was only a
+      // weighted obstacle and the hard safeTop floor
+      // stopped above it, so a crowded top spot / the
+      // glide to the low spot crossed it. The chips
+      // row bottom is part of the hard floor now.
+      const chipBottom = Math.max(0,
+        ...['goals-chip', 'provinces-chip'].map((ui) => {
+          const r = rectOf(ui);
+          return r ? r.y + r.h : 0;
+        }));
+      const safeTop = Math.max(tutorialSafeTop(
         rectOf('top-header'), rectOf('bourse-ticker'),
-        rectOf('advice-pill'));
+        rectOf('advice-pill')),
+        chipBottom ? chipBottom + 8 : 0);
       const cardEl = cardRef.current;
       const card = { w: cardEl?.offsetWidth || Math.min(448, window.innerWidth - 16),
         h: cardEl?.offsetHeight || 170 };

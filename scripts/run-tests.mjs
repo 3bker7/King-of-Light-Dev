@@ -1649,6 +1649,7 @@ export const CURATED = [
   'tests/v32503-shemagh-agal-advisor-card-test.ts',
   'tests/v32504-cancel-placement-beat-test.ts',
   'tests/v32505-glb-normals-guard-test.ts',
+  'tests/v32506-tutorial-card-chips-floor-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
