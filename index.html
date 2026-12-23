@@ -47,9 +47,9 @@
         <div style="font-size:28px;font-weight:800;margin-top:32px">نور الشعب</div>
         <div style="font-size:15px;font-weight:700">مملكتك تستيقظ لاستقبالك يا مولاي…</div>
         <div style="font-size:13px;opacity:.9;max-width:320px;line-height:1.7">نصيحة: من غير محل مفيش أكل — ابنِ المحل بدري.</div>
-        <div id="boot-note" style="font-size:13px;opacity:.85;max-width:320px;line-height:1.7">طال أكثر من 30 ثانية؟ اضغط تحديث للدخول.</div>
+        <div id="boot-note" style="font-size:13px;opacity:.85;max-width:320px;line-height:1.7;visibility:hidden">طال أكثر من 30 ثانية؟ اضغط تحديث للدخول.</div>
         <div style="font-size:12px;opacity:.7">إصدار __GAME_VERSION__</div>
-        <button id="boot-refresh" type="button" style="margin-top:auto;margin-bottom:12px;font-size:14px;font-weight:800;padding:8px 18px;border:0;border-radius:999px;background:#C9962E;color:#2B2118;cursor:pointer">تحديث</button>
+        <button id="boot-refresh" type="button" style="margin-top:auto;margin-bottom:12px;min-height:44px;font-size:14px;font-weight:800;padding:8px 18px;border:0;border-radius:999px;background:#C9962E;color:#2B2118;cursor:pointer">تحديث</button>
       </div>
     </div>
     <script>
@@ -123,7 +123,7 @@
           if (retries < 2) {
             try { sessionStorage.setItem('noor:boot-retry', String(retries + 1)); sessionStorage.setItem('noor:boot-retry-at', String(Date.now())); } catch (e) {}
             var note = document.getElementById('boot-note');
-            if (note) note.textContent = 'التحميل اتأخر — بنعيد المحاولة تلقائيًا بنسخة جديدة…';
+            if (note) { if (note.style) note.style.visibility = 'visible'; note.textContent = 'التحميل اتأخر — بنعيد المحاولة تلقائيًا بنسخة جديدة…'; }
             startRefresh();
           } else {
             // V3.2303 (Instinct live V3.2301 blocker): the fast
@@ -140,19 +140,27 @@
             try { slowRetries = parseInt(sessionStorage.getItem('noor:boot-slow-retry') || '0', 10) || 0; } catch (e) {}
             var note2 = document.getElementById('boot-note');
             if (slowRetries < 4) {
-              if (note2) note2.textContent = 'التحميل واقف — بنعيد المحاولة تلقائيًا، أو اضغط تحديث.';
+              if (note2) { if (note2.style) note2.style.visibility = 'visible'; note2.textContent = 'التحميل واقف — بنعيد المحاولة تلقائيًا، أو اضغط تحديث.'; }
               setTimeout(function () {
                 if (!document.getElementById('boot-fallback')) return;
                 try { sessionStorage.setItem('noor:boot-slow-retry', String(slowRetries + 1)); } catch (e) {}
                 startRefresh();
               }, 20000);
             } else {
-              if (note2) note2.textContent = 'التحميل واقف — اضغط تحديث، ولو فضل واقف اتأكد من النت وجرّب تاني.';
+              if (note2) { if (note2.style) note2.style.visibility = 'visible'; note2.textContent = 'التحميل واقف — اضغط تحديث، ولو فضل واقف اتأكد من النت وجرّب تاني.'; }
               try { sessionStorage.removeItem('noor:boot-retry'); } catch (e) {}
             }
           }
         }
         setTimeout(attemptRetry, 20000);
+        // V3.2394: the hint says "more than 30 seconds", so it
+        // stays hidden (space reserved, zero shift) until 30 real
+        // seconds pass; the refresh button works from second one.
+        // Retry/stuck notes above force it visible sooner.
+        setTimeout(function () {
+          var note = document.getElementById('boot-note');
+          if (note) if (note.style) note.style.visibility = 'visible';
+        }, 30000);
         // V3.2304: live V3.2301 index referenced JS/CSS assets the
         // deploy did not serve yet — both answered with the SPA
         // HTML fallback (nosniff), so the module never executed.

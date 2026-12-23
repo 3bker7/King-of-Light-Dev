@@ -20,6 +20,24 @@ export const REFRESH_HINT_AR =
   'طال أكثر من 30 ثانية؟ اضغط تحديث للدخول.';
 export const REFRESH_LABEL_AR = 'تحديث';
 
+/**
+ * V3.2394: the hint claims 30 seconds passed, so it only appears
+ * after 30 real seconds from navigation (Instinct live: it showed
+ * at 1.377s / 0%). The refresh BUTTON stays immediate from the
+ * first second (owner V3.15) — only the sentence is deferred.
+ * Elapsed is performance.now() based, so a screen mounting after
+ * a slow boot shows the hint at once instead of restarting.
+ * Prevention: tests/v32394-refresh-hint-thirty-seconds-test.ts.
+ */
+export const REFRESH_HINT_DELAY_MS = 30000;
+
+export function refreshHintDelayRemainingMs(elapsedMs: number): number {
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) {
+    return REFRESH_HINT_DELAY_MS;
+  }
+  return Math.max(0, REFRESH_HINT_DELAY_MS - elapsedMs);
+}
+
 /** V3.217: zero wait — reload starts in the press tick itself. */
 export const REFRESH_FALLBACK_MS = 0;
 /** If the page survived this long, the reload did not happen: re-arm. */

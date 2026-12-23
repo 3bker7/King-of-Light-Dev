@@ -1,10 +1,10 @@
 {
- "version": "V3.2393",
- "digest": "91b498b8d093af97e97a297480cbe8514abd3479aa4e1157eff03990c1f1ce0d",
+ "version": "V3.2394",
+ "digest": "a9c54ac928b9ebfe54fe2904d6a8a2a6a6e98108a962774fa11acbdd8e76f5ca",
  "files": [
   {
    "path": "index.html",
-   "sha256": "b5a0c634150366e5870ff697d32a8891ca983323fdc4c86ee4e8cbebc3174642"
+   "sha256": "f481454c39a1075e66f59f0a7c272c60ac4ca2c27b2d6748e4ded329e5379786"
   },
   {
    "path": "src/App.tsx",
@@ -572,7 +572,7 @@
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
-   "sha256": "3001cc8069dcda98206256ebf38621450ea280a87c9f97e49d324f7836a135e7"
+   "sha256": "60329506a4ecc879a79addd3299ea0362f2ea322df526814acbad84101a1bfa2"
   },
   {
    "path": "src/components/LoreSlides.tsx",
@@ -680,7 +680,7 @@
   },
   {
    "path": "src/components/loadingRefresh.ts",
-   "sha256": "a2d5252939107a1001f125058bcd5f6275da1a45f3ed6057dbd883a06122f48b"
+   "sha256": "716430535ec407df97da46ceecf381d4cd40cec29286adf5c39a7dbca36968b5"
   },
   {
    "path": "src/components/localAnalytics.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "de7423fd6461138347a6098e8d2bb9bc802052b407f6335fa2c257c10e10ffab"
+   "sha256": "c2f0c8110099de4e9f346c8aac507d6f9bb9183c42090e4ca7b91f98460c51f3"
   },
   {
    "path": "src/game/visas.ts",

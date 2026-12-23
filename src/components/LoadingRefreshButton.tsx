@@ -1,6 +1,12 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { REFRESH_HINT_AR, REFRESH_LABEL_AR, refreshNow } from './loadingRefresh';
+import {
+  REFRESH_HINT_AR,
+  REFRESH_HINT_DELAY_MS,
+  REFRESH_LABEL_AR,
+  refreshHintDelayRemainingMs,
+  refreshNow,
+} from './loadingRefresh';
 
 /**
  * V3.15 shared loading-screen refresh: moderate size, owner's exact
@@ -23,6 +29,21 @@ import { REFRESH_HINT_AR, REFRESH_LABEL_AR, refreshNow } from './loadingRefresh'
  */
 export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
   const started = useRef(false);
+  // V3.2394: hint waits 30 real seconds from navigation; the
+  // button below is armed from the first second regardless.
+  const [hintVisible, setHintVisible] = useState(
+    () =>
+      typeof performance !== 'undefined' &&
+      performance.now() >= REFRESH_HINT_DELAY_MS,
+  );
+  useEffect(() => {
+    if (hintVisible) return;
+    const timer = window.setTimeout(
+      () => setHintVisible(true),
+      refreshHintDelayRemainingMs(performance.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [hintVisible]);
   const start = (e: { currentTarget: HTMLButtonElement }) => {
     if (started.current) return;
     started.current = true;
@@ -83,6 +104,8 @@ export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
         <span data-refresh-label>{REFRESH_LABEL_AR}</span>
       </button>
       <p
+        aria-hidden={!hintVisible}
+        style={{ visibility: hintVisible ? 'visible' : 'hidden' }}
         className={`max-w-xs text-xs font-semibold leading-relaxed ${
           dark ? 'text-[#FBF3DF]/70' : 'text-stone-600'
         }`}
