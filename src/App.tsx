@@ -4379,8 +4379,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
     setCloudSyncStatus('pending');
     const epoch = authEpochRef.current; // V3.2454: capture without bumping — sync must not silence a concurrent auth attempt
+    const worldToken = worldFetchTokenRef.current; // V3.2460: uid change bumps this — a late result must not repaint the guest face
     void uploadCloudSave(worldUser.uid, latestStateRef.current).then((res) => {
-      setCloudSyncStatus(res.ok ? 'synced' : 'failed');
+      if (worldToken === worldFetchTokenRef.current) setCloudSyncStatus(res.ok ? 'synced' : 'failed');
       if (res.ok && epoch === authEpochRef.current) setAuthError(null); // V3.2450: success retires the stale failure strip
       if (!res.ok && epoch === authEpochRef.current) {
         setAuthError(
