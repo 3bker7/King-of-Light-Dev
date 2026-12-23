@@ -741,7 +741,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (target.kind === 'bank') setBankOverlayOpen(true);
     else if (target.kind === 'bourse') setBourseModalOpen(true);
     else if (target.kind === 'settings') setSettingsModalOpen(true);
-    else if (target.kind === 'notifications') setNotificationsOpen(true);
+    else if (target.kind === 'notifications') handleOpenNotifications(); // V3.2442: return door fetches like the bell, never stale/false-empty
     else if (target.kind === 'stock') setStockOpen(true);
     else if (target.kind === 'hud') setHudDetail(target.detail);
     else if (target.kind === 'market') setMarketOverlayOpen(true);
@@ -5339,7 +5339,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               else if (menuId === 'market') setMarketOverlayOpen(true);
               else if (menuId === 'embassies') setEmbassyOverlayOpen(true);
               else if (menuId === 'shared') setSharedWorldOpen(true);
-              else if (menuId === 'notifications') setNotificationsOpen(true);
+              else if (menuId === 'notifications') handleOpenNotifications(); // V3.2442: search door fetches like the bell, never stale/false-empty
               else if (menuId === 'provinces') setProvincesOpen(true);
               else if (menuId === 'designs') setDesignsStoreOpen(true);
               else if (menuId === 'worldmap') setWorldMapOpen(true);
