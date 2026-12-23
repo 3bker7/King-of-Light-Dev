@@ -819,7 +819,7 @@ export function TopBar({
           )}
         </button>
         </div>
-      <div id="side-menu" ref={sideMenuRef} data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[min(62dvh,calc(100dvh-var(--scene-top,158px)-126px))] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
+      <div id="side-menu" ref={sideMenuRef} data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[min(calc(62dvh+49px),calc(100dvh-var(--scene-top,158px)-114px))] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto parchment-scroll ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button
@@ -1024,6 +1024,35 @@ export function TopBar({
           )}
         </div>
 
+        {/* V3.1028 Instinct phone defect: the header «ضبط» button is
+            clipped off-screen below 2xl and this floating menu had
+            no settings entry, so a phone session had no route to
+            Settings. The entry lives inside the menu below 2xl,
+            closes it and opens Settings through the same handler;
+            at 2xl+ the header button carries it.
+            V3.2109: title only meant the tutorial glow (scans
+            [aria-label]) never rang this visible row, and folded
+            it never entered the scan, so the menu-pill fallback
+            could not fire for «افتح الإعدادات» either. Same
+            aria-label as the header gear now.
+            V3.2463: settings sits above the quality block — as
+            the last row it started below the 390 portrait scroll
+            fold, touch centre under the dock, no scroll cue;
+            quality is secondary and also lives in Settings. */}
+        <button
+          type="button"
+          onClick={() => {
+            setSideMenuOpen(false);
+            onOpenSettings();
+          }}
+          aria-label={STRINGS.settingsButton}
+          title={STRINGS.settingsButton}
+          className="2xl:hidden relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
+        >
+          <Settings className="w-3.5 h-3.5 text-[#F2CA6B]" />
+          <span>إعدادات</span>
+        </button>
+
         {/* Graphics quality below lg (header-menus3): the FPS chip
             left the portrait header row (merged into the pill above);
             its quality choices live here, labelled, wired to the
@@ -1226,30 +1255,6 @@ export function TopBar({
           </button>
         )}
 
-        {/* V3.1028 Instinct phone defect: the header «ضبط» button is
-            clipped off-screen below 2xl and this floating menu had
-            no settings entry, so a phone session had no route to
-            Settings. The entry lives inside the menu below 2xl,
-            closes it and opens Settings through the same handler;
-            at 2xl+ the header button carries it.
-            V3.2109: title only meant the tutorial glow (scans
-            [aria-label]) never rang this visible row, and folded
-            it never entered the scan, so the menu-pill fallback
-            could not fire for «افتح الإعدادات» either. Same
-            aria-label as the header gear now. */}
-        <button
-          type="button"
-          onClick={() => {
-            setSideMenuOpen(false);
-            onOpenSettings();
-          }}
-          aria-label={STRINGS.settingsButton}
-          title={STRINGS.settingsButton}
-          className="2xl:hidden relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
-        >
-          <Settings className="w-3.5 h-3.5 text-[#F2CA6B]" />
-          <span>إعدادات</span>
-        </button>
       </div>
       </div>
 
