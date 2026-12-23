@@ -962,6 +962,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // manual sync clear it, else a stale red strip survives reopen and
   // sits under the green «محفوظة» header after a later success.
   const [authError, setAuthError] = useState<string | null>(null);
+  // V3.2454: auth epoch — every close clear bumps it and a late
+  // auth/sync result only writes if its epoch is still current,
+  // else closing during the await revives the cleared strip.
+  const authEpochRef = useRef(0);
   const [marketOverlayOpen, setMarketOverlayOpen] = useState(false);
   // V3.886: search press for a market tab opens the panel on it.
   const [marketTabRequest, setMarketTabRequest] =
@@ -1092,7 +1096,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setDesignsStoreOpen(false);
     } else if (kind === 'bank') setBankOverlayOpen(false);
     else if (kind === 'advisor') setAdvisorOverlayOpen(false);
-    else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; } // V3.2449: Escape/replacement close clears stale redeem result, else reopen shows it over empty input
+    else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; } // V3.2449: Escape/replacement close clears stale redeem result, else reopen shows it over empty input
     else if (kind === 'market') { setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null); setWorldPanelError(null); } // V3.2437/V3.2440/V3.2441: Escape/replacement close clears stale tab request + seller filter + error banner, else manual reopen lands filtered / error crosses panels
     else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); } // V3.2438/V3.2441: Escape/replacement close clears stale target + error banner, else manual reopen arms old host
     else if (kind === 'worldmap') { setWorldMapOpen(false); setWorldPanelError(null); } // V3.2447: Escape/replacement close clears map error, else guest reopen shows it stale (fetcher returns early)
@@ -4150,42 +4154,46 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
   // Prompt 8 Element 1 & 2 Auth/Sync Handlers
   const handleSignInEmail = async (email: string, password: string) => {
+    const epoch = ++authEpochRef.current; // V3.2454: late result writes only if still current
     setAuthBusy(true);
     setAuthError(null);
     try {
       await signInWithEmail(email, password);
     } catch (err) {
-      setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الدخول'));
+      if (epoch === authEpochRef.current) setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الدخول'));
     } finally {
       setAuthBusy(false);
     }
   };
 
   const handleSignUpEmail = async (email: string, password: string) => {
+    const epoch = ++authEpochRef.current; // V3.2454: late result writes only if still current
     setAuthBusy(true);
     setAuthError(null);
     try {
       await signUpWithEmail(email, password);
     } catch (err) {
-      setAuthError(playerAuthErrorAr(err, 'تعذر إنشاء الحساب'));
+      if (epoch === authEpochRef.current) setAuthError(playerAuthErrorAr(err, 'تعذر إنشاء الحساب'));
     } finally {
       setAuthBusy(false);
     }
   };
 
   const handleSignInGoogle = async () => {
+    const epoch = ++authEpochRef.current; // V3.2454: late result writes only if still current
     setAuthBusy(true);
     setAuthError(null);
     try {
       await signInWithGoogle();
     } catch (err) {
-      setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
+      if (epoch === authEpochRef.current) setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
     } finally {
       setAuthBusy(false);
     }
   };
 
   const handleSignOutWorld = async () => {
+    const epoch = ++authEpochRef.current; // V3.2454: late result writes only if still current
     setAuthBusy(true);
     setAuthError(null);
     try {
@@ -4200,15 +4208,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         const signOutUpload = await uploadCloudSave(worldUser.uid, latestStateRef.current);
         if (!signOutUpload.ok) {
           setCloudSyncStatus('failed');
-          setAuthError('تعذر الحفظ قبل الخروج — لسه داخل حسابك');
+          if (epoch === authEpochRef.current) setAuthError('تعذر الحفظ قبل الخروج — لسه داخل حسابك');
           return;
         }
       }
       await signOutWorld();
-      setPromoMessage(null); setReferralMessageAr(null); promoEpochRef.current++; referralEpochRef.current++; // V3.2449/V3.2451/V3.2453: previous account's redeem/referral results never cross sign-out
+      setPromoMessage(null); setReferralMessageAr(null); setAuthError(null); promoEpochRef.current++; referralEpochRef.current++; authEpochRef.current++; // V3.2449/V3.2451/V3.2453/V3.2454: previous account's redeem/referral/auth results never cross sign-out
       setCloudSyncStatus('local-only');
     } catch (err) {
-      setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
+      if (epoch === authEpochRef.current) setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
     } finally {
       setAuthBusy(false);
     }
@@ -4329,10 +4337,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       return;
     }
     setCloudSyncStatus('pending');
+    const epoch = authEpochRef.current; // V3.2454: capture without bumping — sync must not silence a concurrent auth attempt
     void uploadCloudSave(worldUser.uid, latestStateRef.current).then((res) => {
       setCloudSyncStatus(res.ok ? 'synced' : 'failed');
-      if (res.ok) setAuthError(null); // V3.2450: success retires the stale failure strip
-      if (!res.ok) {
+      if (res.ok && epoch === authEpochRef.current) setAuthError(null); // V3.2450: success retires the stale failure strip
+      if (!res.ok && epoch === authEpochRef.current) {
         setAuthError(
           res.failure === 'too-large'
             ? 'الحفظ أكبر من حد السحابة — لعبك محفوظ على جهازك'
@@ -4833,7 +4842,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setOpenOfficeTab(null);
     setBankOverlayOpen(false);
     setAdvisorOverlayOpen(false);
-    setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); setReferralMessageAr(null); promoEpochRef.current++; referralEpochRef.current++; // V3.2449/V3.2451/V3.2453: previous kingdom's redeem/referral results never cross reign/restore
+    setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); setReferralMessageAr(null); promoEpochRef.current++; referralEpochRef.current++; authEpochRef.current++; // V3.2449/V3.2451/V3.2453/V3.2454: previous kingdom's redeem/referral/auth results never cross reign/restore
     setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
     setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
     setWorldMapOpen(false);
@@ -4903,7 +4912,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setOpenOfficeTab(null);
       setBankOverlayOpen(false);
       setAdvisorOverlayOpen(false);
-      setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; // V3.2449: previous kingdom's redeem result never crosses reign/restore
+      setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; // V3.2449/V3.2454: previous kingdom's redeem/auth results never cross reign/restore
       setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null);
       setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); // V3.2441: previous kingdom's error never crosses reign/restore
       setWorldMapOpen(false);
@@ -6025,7 +6034,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onSyncNow={handleSyncCloudNow}
           onRedeemPromo={(code) => void handleRedeemPromo(code)}
           promoMessage={promoMessage}
-          onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }}
+          onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; }}
         />
       )}
 

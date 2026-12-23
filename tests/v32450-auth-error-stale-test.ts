@@ -31,9 +31,9 @@ ok('declared once beside promoMessage before closeFullPanelByKind',
   app.indexOf('const [authError, setAuthError]') <
     app.indexOf('const closeFullPanelByKind'));
 ok('escape/replacement close clears auth error',
-  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }"));
+  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; }"));
 ok('X/backdrop close clears auth error',
-  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }}'));
+  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; }}'));
 ok('all four close sites clear auth error inline',
   (app.match(/setSharedWorldOpen\(false\); setPromoMessage\(null\); setAuthError\(null\);/g) ?? []).length === 4,
   String((app.match(/setSharedWorldOpen\(false\); setPromoMessage\(null\); setAuthError\(null\);/g) ?? []).length));
@@ -41,8 +41,8 @@ ok('four shared close sites total',
   (app.match(/setSharedWorldOpen\(false\)/g) ?? []).length === 4,
   String((app.match(/setSharedWorldOpen\(false\)/g) ?? []).length));
 ok('manual sync success clears auth error, failure keeps it',
-  /setCloudSyncStatus\(res\.ok \? 'synced' : 'failed'\);\s+if \(res\.ok\) setAuthError\(null\);/.test(app) &&
-  app.includes('if (!res.ok) {'));
+  /setCloudSyncStatus\(res\.ok \? 'synced' : 'failed'\);\s+if \(res\.ok && epoch === authEpochRef\.current\) setAuthError\(null\);/.test(app) &&
+  app.includes('if (!res.ok && epoch === authEpochRef.current) {'));
 ok('attempt-start clears kept (sign-in/up/google/out)',
   (app.match(/setAuthBusy\(true\);\s+setAuthError\(null\);/g) ?? []).length === 4);
 ok('error faces kept in overlay (guest + signed-in)',
