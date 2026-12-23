@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2548', GAME_VERSION === 'V3.2548', GAME_VERSION);
+ok('version V3.2549', GAME_VERSION === 'V3.2549', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32544-fisher-rig-fish-test.ts'"));
 
@@ -36,7 +36,7 @@ ok('resting fisher idles',
 ok('miner still punches',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'miner' })
     === 'punch');
-ok('shopkeeper serves overlay (V3.2548)',
+ok('shopkeeper serves overlay (V3.2549)',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'shopkeeper',
     themeId: 'shop' }) === 'serve');
 

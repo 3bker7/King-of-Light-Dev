@@ -1,4 +1,4 @@
-// V3.2548 — tutorial entry proof epoch. A stale entry
+// V3.2549 — tutorial entry proof epoch. A stale entry
 // callback (minted before an identity switch) could
 // re-mint A's proof after A->B->A, and invalidate kept
 // it because the uid matched again, reopening A's
@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2548', GAME_VERSION === 'V3.2548', GAME_VERSION);
+ok('version V3.2549', GAME_VERSION === 'V3.2549', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32548-tutorial-entry-proof-epoch-test.ts'"));
 

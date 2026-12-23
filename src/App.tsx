@@ -1406,8 +1406,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const uid = worldUser.uid;
     const epoch = identityEpoch;
     const t = window.setTimeout(() =>
-      setTutorialGateTimedOutProof(
-        mintTutorialEntryProof(uid, epoch,
+      setTutorialGateTimedOutProof((prev) =>
+        prev ?? mintTutorialEntryProof(uid, epoch,
           identityEpochRef.current)),
       ENTRY_CLOUD_WAIT_CAP_MS);
     return () => window.clearTimeout(t);
@@ -7129,7 +7129,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }}
       />
       )}
-      <EntryExperience entryCloudGate={entryCloudGate} entryEpoch={identityEpoch} onEntered={(uid, epoch) => { enteredRef.current = true; setEnteredProof(mintTutorialEntryProof(uid, epoch, identityEpochRef.current)); setEntered(true); }} playerLevel={playerLevel} />
+      <EntryExperience entryCloudGate={entryCloudGate} entryEpoch={identityEpoch} onEntered={(uid, epoch) => { const proof = mintTutorialEntryProof(uid, epoch, identityEpochRef.current); if (uid && !proof) return; enteredRef.current = true; if (proof) setEnteredProof(proof); setEntered(true); }} playerLevel={playerLevel} />
     </div>
   );
 }

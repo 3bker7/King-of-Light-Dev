@@ -61,7 +61,7 @@ ok(entry.includes('if (!loaded || leaving || entering || storyQueue || awaitStar
 ok(entry.includes('disabled={cloudGateBlocksEntry}'), 'entry buttons are disabled while pending');
 ok(entry.includes('entryCloudGateNoteAr(cloudGate)'), 'entry shows the cloud gate state');
 ok(entry.includes('ENTRY_CLOUD_WAIT_CAP_MS'), 'entry caps the cloud wait');
-ok(entry.includes("setCloudWaitTimedOutFor(uid)"), 'timeout is remembered per user');
+ok(entry.includes('mintTutorialEntryProof(uid, epoch, epoch)'), 'timeout is remembered per user and epoch');
 ok(entry.includes('cloudGateBlocksEntry) return;') && entry.includes('signedInThisEntry'),
   'explicit-login story also waits for the cloud check');
 ok(entry.includes('دخول المملكة'), 'exact enter text remains');

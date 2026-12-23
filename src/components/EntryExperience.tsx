@@ -34,7 +34,9 @@ import {
   ENTRY_CLOUD_WAIT_CAP_MS,
   entryCloudGateFor,
   entryCloudGateNoteAr,
+  mintTutorialEntryProof,
   type EntryCloudGate,
+  type TutorialEntryProof,
   type EntryCloudGateState,
 } from './entryCloudGate';
 import { LoadingRefreshButton } from './LoadingRefreshButton';
@@ -641,20 +643,42 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // V3.254: signed-in entry waits for this user's cloud-save
   // check/download; failure/timeout is visible and entry continues
   // with the on-device kingdom — never trapped, never silently early.
-  const [cloudWaitTimedOutFor, setCloudWaitTimedOutFor] = useState<string | null>(null);
+  // V3.2549: door wait-cap proof is epoch-bound too —
+  // A's old timeout must not reopen returning A's door
+  // before the new arrival's own cap elapses.
+  const [cloudWaitTimedOutFor, setCloudWaitTimedOutFor] =
+    useState<TutorialEntryProof | null>(null);
   const rawCloudGate = entryCloudGateFor(user?.uid ?? null, entryCloudGate, entryEpoch);
   const cloudGate: EntryCloudGateState =
-    rawCloudGate === 'pending' && user && cloudWaitTimedOutFor === user.uid
+    rawCloudGate === 'pending' && user &&
+      cloudWaitTimedOutFor?.uid === user.uid &&
+      cloudWaitTimedOutFor?.epoch === entryEpoch
       ? 'timed-out'
       : rawCloudGate;
   const cloudGateBlocksEntry = cloudGate === 'pending';
   const cloudGateNote = entryCloudGateNoteAr(cloudGate);
   useEffect(() => {
-    if (!user || rawCloudGate !== 'pending' || cloudWaitTimedOutFor === user.uid) return;
+    if (!user || rawCloudGate !== 'pending' ||
+        (cloudWaitTimedOutFor?.uid === user.uid &&
+         cloudWaitTimedOutFor?.epoch === entryEpoch)) return;
     const uid = user.uid;
-    const t = window.setTimeout(() => setCloudWaitTimedOutFor(uid), ENTRY_CLOUD_WAIT_CAP_MS);
+    const epoch = entryEpoch;
+    const t = window.setTimeout(() =>
+      setCloudWaitTimedOutFor(
+        mintTutorialEntryProof(uid, epoch, epoch)),
+      ENTRY_CLOUD_WAIT_CAP_MS);
     return () => window.clearTimeout(t);
-  }, [user, rawCloudGate, cloudWaitTimedOutFor]);
+  }, [user, rawCloudGate, cloudWaitTimedOutFor, entryEpoch]);
+  // V3.2549: entry intent (story queue / start-play /
+  // entering) belongs to the identity epoch that formed
+  // it; a switch from outside this screen clears it, so
+  // inherited intent cannot mint at the new epoch while
+  // the new gate is still pending.
+  useEffect(() => {
+    setStoryQueue(null); setAwaitStartPlay(false); setEntering(false);
+    setEnterAfterLore(false);
+    window.clearTimeout(enterTimerRef.current);
+  }, [entryEpoch]);
   const cloudGateNoteEl = cloudGateNote ? (
     <p className="entry-cloud-gate-note mt-3 text-center text-sm font-bold leading-relaxed text-[#F5C04E]" role="status" aria-live="polite">
       {cloudGateNote}
@@ -709,6 +733,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     });
 
   const doEnter = () => {
+    if (cloudGateBlocksEntry) return;
     // Notify App: its `entered` flag gates heavyOverlayOpen, so
     // without this the world render stayed suspended on the 250ms
     // heartbeat forever (owner FPS/heaviness defect 2026-12-10).
