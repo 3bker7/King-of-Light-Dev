@@ -1530,6 +1530,7 @@ export const CURATED = [
   'tests/v32387-header-landscape-labels-test.ts',
   'tests/v32388-entry-door-guest-wording-test.ts',
   'tests/v32389-header-chip-landscape-touch-test.ts',
+  'tests/v32390-fps-chip-landscape-minh-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

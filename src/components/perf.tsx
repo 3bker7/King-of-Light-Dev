@@ -428,6 +428,13 @@ export function FpsChip({
         }
       }}
     >
+      {/* V3.2390: base min-h-11 beat landscape h-[36px]
+          (min-height wins), so the chip visual was 44
+          filling the landscape header and its after ±4
+          band spilled onto the ticker below. The landscape
+          min-h-[36px] mirrors the stock/vitals sibling
+          band: visual 36 + after ±4 = 44 touch inside
+          the 44 header. Height-only, widths unchanged. */}
       <button
         type="button"
         onClick={onMenuToggle}
@@ -438,7 +445,7 @@ export function FpsChip({
           ? `معدل الإطارات: ${fps} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`
           : `سلاسة اللعب: ${fpsBandLabel(fps)} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`}
         title="سرعة اللعبة — اضغط لاختيار جودة الرسوم"
-        className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-11 min-h-11 px-0.5 min-[400px]:px-1 sm:px-1.5 max-lg:landscape:h-[36px] max-lg:landscape:min-w-11 relative after:absolute after:inset-x-0 max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
+        className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-11 min-h-11 px-0.5 min-[400px]:px-1 sm:px-1.5 max-lg:landscape:h-[36px] max-lg:landscape:min-h-[36px] max-lg:landscape:min-w-11 relative after:absolute after:inset-x-0 max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
       >
         <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
         <span className="text-xs font-extrabold leading-none whitespace-nowrap">{developerMode ? 'سرعة' : 'سلاسة'}</span>
