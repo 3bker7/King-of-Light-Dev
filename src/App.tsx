@@ -3673,6 +3673,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       resolveLevelGate(def.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
       checkMaterialCosts(state.warehouse, producerTheme, effectiveGateLevel).ok;
     setOpenBuildCategory(canArm ? null : def.category);
+    setActiveBridgeKind(null);
     setPendingLandBuild(null);
     setActiveBuildTheme(canArm ? producerTheme : null);
     setInspectedShortTheme(canArm ? null : producerTheme);
@@ -3762,6 +3763,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       checkMaterialCosts(state.warehouse, 'house', effectiveGateLevel).ok;
     // V3.411 owner: same direct activation as every tip.
     setOpenBuildCategory(canArm ? null : houseDef.category);
+    setActiveBridgeKind(null);
     setPendingLandBuild(null);
     setActiveBuildTheme(canArm ? 'house' : null);
     setInspectedShortTheme(canArm ? null : 'house');
@@ -5671,6 +5673,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             }
             onCancelBuild={() => {
               setActiveBuildTheme(null);
+              setActiveBridgeKind(null);
+              setPendingLandBuild(null);
               setInspectedShortTheme(null);
               setPulsingTheme(null);
             }}

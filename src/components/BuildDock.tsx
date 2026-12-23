@@ -477,20 +477,6 @@ export function BuildDock({
 
   return (
     <>
-      {(activeBuildTheme || activeBridgeKind) && (
-        <button
-          type="button"
-          onClick={() => { onSelectTheme(null, true); onSelectBridge?.(null); }}
-          aria-label="إلغاء وضع البناء"
-          data-ui="build-cancel-banner"
-          className="fixed bottom-[76px] left-1/2 z-[80] flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-full border-2 border-white bg-[#C44536] px-3 py-1 text-white shadow-2xl"
-        >
-          <X className="h-5 w-5" strokeWidth={3} />
-          <span className="text-sm font-extrabold">
-            إلغاء {activeBuildTheme ? STRINGS.themes[activeBuildTheme].name : 'الكوبري'}
-          </span>
-        </button>
-      )}
       {searchOpen && (
         <div id="search-panel" data-search-panel="true" className="fixed inset-x-2 top-[calc(56px+env(safe-area-inset-top))] lg:inset-x-auto lg:right-[64px] lg:top-2 z-[70] w-auto lg:w-[320px] rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] shadow-2xl p-2.5">
           <div className="flex items-center gap-2">
@@ -653,17 +639,6 @@ export function BuildDock({
           </button>
         )}
 
-        {activeBuildTheme && (
-          <button
-            type="button"
-            onClick={() => onSelectTheme(null, true)}
-            title={STRINGS.buildDock.cancelBuild}
-            aria-label={STRINGS.buildDock.cancelBuild}
-            className="min-h-11 w-11 h-11 rounded-xl bg-[#C44536] hover:bg-[#D45242] text-white flex items-center justify-center shadow-md transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
       </nav>
       )}
 

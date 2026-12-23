@@ -31,7 +31,7 @@ import type { CitizenInfo } from './CitizenCard';
 import { WorldEngine } from '../world3d/WorldEngine';
 import { terrainSeedForIdentity, type NeighbourPlacement } from '../game/openWorld';
 import { setKingdomTerrainSeed } from '../world3d/worldMath';
-import type { Bridge, BridgeKind } from '../game/bridges';
+import { BRIDGE_DEFS, type Bridge, type BridgeKind } from '../game/bridges';
 import { placementReserveRuleAr } from '../game/placementValidity';
 
 export interface WorldCanvasHandle {
@@ -467,20 +467,29 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         )}
 
         {/* Active build banner floating cleanly at top center (below Objectives chip on mobile) */}
-        {activeBuildTheme && !webglError && (
+        {/* V3.2508: one strip, one cancel — theme AND bridge.
+            The BuildDock floating duplicate is gone; bridge
+            placement gets the same strip/hint/cancel home. */}
+        {(activeBuildTheme || activeBridgeKind) && (
           <div className="pointer-events-none absolute top-12 sm:top-3 inset-x-0 flex justify-center z-20 px-3">
             <div data-ui="active-build-banner" className="pointer-events-auto max-w-[calc(100vw-96px)] px-2.5 py-1 rounded-xl bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold flex items-center gap-2.5 shadow-md">
               <span className="min-w-0">
-                {STRINGS.buildDock.activeHint(
-                  STRINGS.themes[activeBuildTheme].name
+                {activeBuildTheme
+                  ? STRINGS.buildDock.activeHint(
+                      STRINGS.themes[activeBuildTheme].name
+                    )
+                  : activeBridgeKind ? `انقر مكانًا لوضع ${BRIDGE_DEFS[activeBridgeKind].nameAr}` : ''}
+                {activeBuildTheme ? (
+                  <span className="block text-xs text-[#14524A]">أزرق: ابني هنا · أصفر: اشتري وابني</span>
+                ) : (
+                  <span className="block text-xs text-[#14524A]">{activeBridgeKind ? BRIDGE_DEFS[activeBridgeKind].descAr : ''}</span>
                 )}
-                <span className="block text-xs text-[#14524A]">أزرق: ابني هنا · أصفر: اشتري وابني</span>
                 {reserveRuleAr && (
                   <span className="block text-xs text-[#8A5F12]">
                     {reserveRuleAr}
                   </span>
                 )}
-                {placementHint && (
+                {activeBuildTheme && placementHint && (
                   <span
                     className={
                       placementHint.valid
@@ -495,6 +504,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
               <button
                 type="button"
                 onClick={onCancelBuild}
+                data-ui="build-cancel-banner"
                 aria-label="إلغاء البناء"
                 title={STRINGS.buildDock.cancelBuild}
                 className="flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[#14524A] px-3.5 text-white text-xs font-black shadow hover:bg-[#0F423C] transition-colors"
