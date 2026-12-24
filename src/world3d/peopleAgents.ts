@@ -192,20 +192,54 @@ export function clampSeparationOffset(
   return [(x / len) * cap, (z / len) * cap];
 }
 
+/** V3.2614: frontage-station crews inside the field-entry
+ * set. coal_mine and the V3.2610 industry/grove five are
+ * WALKABLE_FIELD_THEMES (their plot is protected land),
+ * but their work spots are stations OUTSIDE the
+ * footprint on the door line — mine face / kiln front —
+ * exactly like iron_mine and workshop. The field-rotation
+ * branch incremented their workSpotIdx every 3.2-5.6s
+ * with no claim condition, so a full crew walked onto
+ * each other's claimed spots and shared them while the
+ * timers were out of phase, undoing the V3.2613 claim
+ * law. Station crews tend their own claimed spot with
+ * station mill (0.45u cap); only true field themes,
+ * whose spots lie inside the plot they tend, rotate.
+ * The field-entry set itself is unchanged. */
+const FRONTAGE_STATION_THEMES: ReadonlySet<ThemeId> =
+  new Set<ThemeId>([
+    'coal_mine',
+    'brick_kiln',
+    'glass_furnace',
+    'steel_furnace',
+    'rubber_grove',
+    'gear_workshop',
+  ]);
+
+export function rotatesBetweenWorkSpots(
+  themeId: ThemeId, workSpotsCount: number,
+): boolean {
+  return workSpotsCount > 1 &&
+    WALKABLE_FIELD_THEMES.has(themeId) &&
+    !FRONTAGE_STATION_THEMES.has(themeId);
+}
+
 /** V3.2582: a multi-spot field worker rotating between
  * his two work spots crosses his own field centre,
  * 2.163u (farm) / 1.956u (pasture) from the nearest
  * spot — past the 1.8 far-from-work cut, which ran
  * before the rotation branch and re-routed him TO_WORK
  * inside his own workplace. Inside his footprint he
- * IS at work (owner law); outside, the cut stands. */
+ * IS at work (owner law); outside, the cut stands.
+ * V3.2614: a frontage-station worker inside the hall
+ * is NOT at his face, so he earns no exemption. */
 export function fieldRotationInsideWorkplace(
   themeId: ThemeId, workSpotsCount: number,
   x: number, z: number,
   rect: FootprintRect | null | undefined,
 ): boolean {
-  return !!rect && workSpotsCount > 1 &&
-    WALKABLE_FIELD_THEMES.has(themeId) &&
+  return !!rect &&
+    rotatesBetweenWorkSpots(themeId, workSpotsCount) &&
     isPointInRect(x, z, rect);
 }
 export function visibleChildReserve(
@@ -8216,10 +8250,13 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             this.assignNextRoutine(a);
           } else if (
             a.workSpot &&
-            WALKABLE_FIELD_THEMES.has(a.workSpot.themeId) &&
-            a.workSpot.workSpots.length > 1
+            rotatesBetweenWorkSpots(a.workSpot.themeId,
+              a.workSpot.workSpots.length)
           ) {
-            // Element 3.3: Field themes rotate slowly among their workSpots during the shift
+            // Element 3.3: Field themes rotate slowly among their workSpots during the shift.
+            // V3.2614: frontage-station crews (coal/industry)
+            // never rotate onto a coworker's claimed spot —
+            // they fall through to station mill below.
             a.workSpotSwitchTimer -= dt;
             const currentSpot = this.workSpotPoint(a, a.workSpotIdx);
             const dSpotX = currentSpot.x - a.x;
