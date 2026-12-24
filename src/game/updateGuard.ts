@@ -39,7 +39,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.2714';
+export const GAME_VERSION = 'V3.2715';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
@@ -49,6 +49,14 @@ export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
  * watchdog) so a broken world cannot disable update checks forever.
  */
 export const UPDATE_GUARD_START_FALLBACK_MS = 30_000;
+/**
+ * V3.2715: bound one live-entry fetch (headers + body). Without it a
+ * hung GET / kept the guard's inFlight=true forever and every later
+ * check — including the long-hide stale-tab reload — failed without
+ * fetching. 8s is far above measured entry fetches (~0.3–0.5s)
+ * yet frees the guard to retry on the next long-hide return.
+ */
+export const UPDATE_GUARD_FETCH_TIMEOUT_MS = 8_000;
 
 const ENTRY_ASSET_RE = /\/assets\/([A-Za-z0-9._-]+-[A-Za-z0-9_-]{6,}\.js)/;
 
@@ -224,13 +232,22 @@ export function getRunningBuildStamp(): string | null {
   return null;
 }
 
-async function fetchLiveEntryStamp(): Promise<string | null> {
+export async function fetchLiveEntryStamp(
+  timeoutMs: number = UPDATE_GUARD_FETCH_TIMEOUT_MS,
+): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch('/', { cache: 'no-store' });
+    const res = await fetch('/', {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
     if (!res.ok) return null;
     return extractEntryStamp(await res.text());
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
