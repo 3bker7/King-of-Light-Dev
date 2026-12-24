@@ -88,6 +88,7 @@ import {
   updateFarmCropGrowth,
   signalBlinkOn,
   updateProgressRing,
+  pastureAnimalWalkY,
 } from './buildings';
 import {
   type AgentLimbs, type CitizenInfo, type CitizenRoleId,
@@ -5666,7 +5667,11 @@ export class WorldEngine {
             const step = Math.min(dist, a.speed * dt);
             a.x += (dx / dist) * step;
             a.z += (dz / dist) * step;
-            a.mesh.position.set(a.x, 0.28 + Math.abs(Math.sin(this.elapsedTime * 6 + i)) * 0.06, a.z);
+            // V3.2668: rise into the walk bob from rest
+            // height instead of popping up in one frame
+            // (see pastureAnimalWalkY).
+            a.mesh.position.set(a.x, pastureAnimalWalkY(
+              a.mesh.position.y, this.elapsedTime, i, dt), a.z);
             // V3.2646: turn like a living creature — the
             // heading was assigned directly, so a fresh
             // target after a graze pause (or the first leg

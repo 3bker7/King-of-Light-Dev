@@ -165,6 +165,27 @@ export function pastureAnimalSpawnHeading(
   return Math.atan2(-dz, dx);
 }
 
+/**
+ * V3.2668: walking height eased from wherever the body
+ * is. Spawn/rest y is 0.24 and V3.2657 eases him back
+ * down to it while grazing, but the walk branch assigned
+ * y absolutely (0.28 + |sin|*0.06), so the first walking
+ * frame after spawn or a graze pause popped him
+ * 0.04..0.10 straight up in one frame. Ease toward the
+ * same bob target with the same capped frame time and
+ * rate as the graze settle; sustained walking still
+ * tracks the bob band.
+ */
+export function pastureAnimalWalkY(
+  currentY: number, elapsedTime: number, index: number,
+  dt: number,
+): number {
+  const target = 0.28
+    + Math.abs(Math.sin(elapsedTime * 6 + index)) * 0.06;
+  const step = Math.min(1, Math.max(0, Math.min(dt, 0.1)) * 6);
+  return currentY + (target - currentY) * step;
+}
+
 export interface BuildingVisualHandle {
   key: string;
   cubeId: number;

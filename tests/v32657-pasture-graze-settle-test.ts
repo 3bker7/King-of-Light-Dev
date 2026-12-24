@@ -31,9 +31,13 @@ const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const buildings = readFileSync('src/world3d/buildings.ts', 'utf8');
 ok('rest height is spawn y 0.24',
   buildings.includes('mesh.position.set(startX, 0.24, startZ)'));
-ok('walk bob unchanged above rest',
-  engine.includes(
-    'a.mesh.position.set(a.x, 0.28 + Math.abs(Math.sin(this.elapsedTime * 6 + i)) * 0.06, a.z)'));
+// V3.2668 superseded the absolute walk-y assignment
+// (it popped him up from rest); the bob band itself is
+// unchanged inside pastureAnimalWalkY.
+ok('walk bob band unchanged above rest',
+  buildings.includes('0.28')
+  && buildings.includes('Math.abs(Math.sin(elapsedTime * 6 + index)) * 0.06')
+  && engine.includes('pastureAnimalWalkY('));
 ok('graze pause eases y to rest, frame time capped 0.1s',
   engine.includes(
     'a.mesh.position.y += (0.24 - a.mesh.position.y) * Math.min(1, Math.min(dt, 0.1) * 6);'));
