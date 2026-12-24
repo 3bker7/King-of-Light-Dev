@@ -21,13 +21,13 @@ for (const touchSafe of [true, false]) {
   ok(plinth.length === 1 && pole.length === 1, `one instanced mesh each, got ${plinth.length}/${pole.length}`);
   ok(plinth[0]?.isInstancedMesh && pole[0]?.isInstancedMesh, 'instanced type');
   ok(plinth[0]?.count === 6 && pole[0]?.count === 6, 'instance counts = N');
-  // 2 instanced + 6 trim + 6 glass + 6 pool + 6 halo
-  ok(meshes.length === 26, `26 meshes total, got ${meshes.length}`);
+  // V3.2712: 4 instanced + 6 pool + 6 halo
+  ok(meshes.length === 16, `16 meshes total, got ${meshes.length}`);
   ok(plinth[0].castShadow && plinth[0].receiveShadow && pole[0].castShadow, 'shadow flags preserved');
   ok(plinth[0].frustumCulled === false && pole[0].frustumCulled === false, 'never culled');
   ok(tris(plinth[0]) * 6 + tris(pole[0]) * 6 === 6 * 56, 'shadow triangles 56/lamp unchanged');
-  ok(meshes.filter((m) => m.name === 'lamp-pole-trim').length === 6, 'trim unchanged');
-  ok(meshes.filter((m) => m.name === 'lamp-glass').length === 6, 'glass unchanged');
+  ok(meshes.filter((m) => m.name === 'lamp-trim-instances').length === 1, 'trim one InstancedMesh total');
+  ok(meshes.filter((m) => m.name === 'lamp-glass-instances').length === 1, 'glass one InstancedMesh total');
   if (touchSafe) ok(meshes.every((m) => m.material?.isMeshBasicMaterial), 'touch basic materials');
   // instance matrices carry distinct lamp positions
   const pos = new Set<string>();

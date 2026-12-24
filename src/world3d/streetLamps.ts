@@ -171,7 +171,6 @@ export function selectNearestLampIndices(
 interface PlacedLampVisual {
   spec: StreetLampSpec;
   y: number;
-  group: THREE.Group;
   pool: THREE.Mesh;
   halo: THREE.Mesh;
 }
@@ -212,6 +211,8 @@ export class StreetLampsManager {
   private lamps: PlacedLampVisual[] = [];
   private plinthInstances: THREE.InstancedMesh | null = null;
   private poleInstances: THREE.InstancedMesh | null = null;
+  private trimInstances: THREE.InstancedMesh | null = null;
+  private glassInstances: THREE.InstancedMesh | null = null;
   private lastSignature = '';
   private lastFocusCellKey = '';
   private lastGlow = -1;
@@ -327,7 +328,6 @@ export class StreetLampsManager {
     // Remove old lamp meshes (keep pooled PointLights attached)
     this.clearInstances();
     for (let i = 0; i < this.lamps.length; i++) {
-      this.group.remove(this.lamps[i].group);
       this.group.remove(this.lamps[i].pool);
       this.group.remove(this.lamps[i].halo);
     }
@@ -336,8 +336,6 @@ export class StreetLampsManager {
     for (let i = 0; i < specs.length; i++) {
       const spec = specs[i];
       const y = getTerrainHeightAt(spec.x, spec.z, seaCoords as Array<{ x: number; z: number }>);
-      const post = this.createLampPostMesh();
-      post.position.set(spec.x, y, spec.z);
       const pool = new THREE.Mesh(this.poolGeo, this.poolMat);
       pool.name = 'lamp-pool';
       pool.rotation.x = -Math.PI / 2;
@@ -351,15 +349,15 @@ export class StreetLampsManager {
       halo.renderOrder = 3;
       halo.visible = this.lastGlow > 0.01;
       this.group.add(halo);
-      // Slight deterministic yaw so lantern bracket angles naturally toward the street
-      post.rotation.y = ((spec.cubeId % 4) * Math.PI) / 2 + Math.PI / 4;
-      this.group.add(post);
-      this.lamps.push({ spec, y, group: post, pool, halo });
+      this.lamps.push({ spec, y, pool, halo });
     }
 
     // V3.2707: plinth+pole share geometry/material and never move
     // between syncs — two InstancedMesh total instead of 2N meshes,
     // saving (2N-2) main and shadow calls, triangles unchanged.
+    // V3.2712: trim+glass likewise — two more InstancedMesh total,
+    // saving another (2N-2) main calls; neither casts shadow, and
+    // pool/halo/point lights are untouched.
     if (this.lamps.length > 0) {
       const n = this.lamps.length;
       const plinth = new THREE.InstancedMesh(this.plinthGeo, this.plinthMat, n);
@@ -371,6 +369,12 @@ export class StreetLampsManager {
       pole.name = 'lamp-pole-instances';
       pole.castShadow = true;
       pole.frustumCulled = false;
+      const trim = new THREE.InstancedMesh(this.trimGeo, this.poleMat, n);
+      trim.name = 'lamp-trim-instances';
+      trim.frustumCulled = false;
+      const glass = new THREE.InstancedMesh(this.glassGeo, this.glassMat, n);
+      glass.name = 'lamp-glass-instances';
+      glass.frustumCulled = false;
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
       const e = new THREE.Euler();
@@ -386,12 +390,25 @@ export class StreetLampsManager {
         v.set(lamp.spec.x, lamp.y + 0.28 + 2.25 / 2, lamp.spec.z);
         m.compose(v, q, one);
         pole.setMatrixAt(i, m);
+        // Trim geometry already carries its local y offsets.
+        v.set(lamp.spec.x, lamp.y, lamp.spec.z);
+        m.compose(v, q, one);
+        trim.setMatrixAt(i, m);
+        // Glass local offset (0.24, 2.38, 0) rotated by the lamp yaw.
+        v.set(0.24, 2.38, 0).applyQuaternion(q);
+        v.x += lamp.spec.x; v.y += lamp.y; v.z += lamp.spec.z;
+        m.compose(v, q, one);
+        glass.setMatrixAt(i, m);
       }
       plinth.instanceMatrix.needsUpdate = true;
       pole.instanceMatrix.needsUpdate = true;
+      trim.instanceMatrix.needsUpdate = true;
+      glass.instanceMatrix.needsUpdate = true;
       this.plinthInstances = plinth;
       this.poleInstances = pole;
-      this.group.add(plinth, pole);
+      this.trimInstances = trim;
+      this.glassInstances = glass;
+      this.group.add(plinth, pole, trim, glass);
     }
 
     this.lastFocusCellKey = '';
@@ -413,21 +430,16 @@ export class StreetLampsManager {
       this.poleInstances.dispose();
       this.poleInstances = null;
     }
-  }
-
-  private createLampPostMesh(): THREE.Group {
-    const root = new THREE.Group();
-
-    const trim = new THREE.Mesh(this.trimGeo, this.poleMat);
-    trim.name = 'lamp-pole-trim';
-    trim.frustumCulled = false;
-
-    const glass = new THREE.Mesh(this.glassGeo, this.glassMat);
-    glass.name = 'lamp-glass';
-    glass.position.set(0.24, 2.38, 0);
-
-    root.add(trim, glass);
-    return root;
+    if (this.trimInstances) {
+      this.group.remove(this.trimInstances);
+      this.trimInstances.dispose();
+      this.trimInstances = null;
+    }
+    if (this.glassInstances) {
+      this.group.remove(this.glassInstances);
+      this.glassInstances.dispose();
+      this.glassInstances = null;
+    }
   }
 
   /**

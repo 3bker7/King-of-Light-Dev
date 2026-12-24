@@ -74,7 +74,7 @@ ok(pools.length === 1 && pools[0].visible && pools[0].material.opacity >= 0.4,
 const halos = meshes.filter((m) => m.name === 'lamp-halo');
 ok(halos.length === 1 && halos[0].visible && halos[0].material.opacity >= 0.28,
   'lamp head halo visible on touch');
-const glass = meshes.find((m) => m.name === 'lamp-glass');
+const glass = meshes.find((m) => m.name === 'lamp-glass-instances');
 const lit = glass.material.color;
 ok(lit.r > 0.95 && lit.g > 0.85, `touch glass clearly lit (${lit.r.toFixed(2)},${lit.g.toFixed(2)})`);
 lamps.updateGlow(0);

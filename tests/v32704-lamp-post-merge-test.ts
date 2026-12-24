@@ -44,18 +44,18 @@ for (const touchSafe of [true, false]) {
   ok(lamps.getLampCount() === 6, `36 owned lands -> 6 lamps (touch=${touchSafe})`);
 
   const meshes = meshesOf(lamps);
-  // V3.2707: plinth+pole are two InstancedMesh total; per lamp
-  // merged trim, glass, pool, halo = 4 meshes. 2 + 6*4 = 26.
-  ok(meshes.length === 26, `6 lamps -> 26 meshes, got ${meshes.length} (touch=${touchSafe})`);
+  // V3.2712: plinth+pole+trim+glass are four InstancedMesh total;
+  // per lamp only pool+halo remain. 4 + 6*2 = 16.
+  ok(meshes.length === 16, `6 lamps -> 16 meshes, got ${meshes.length} (touch=${touchSafe})`);
   ok(
-    meshes.filter((m) => m.name === 'lamp-pole-trim').length === 6,
-    `one merged pole-trim mesh per lamp (touch=${touchSafe})`
+    meshes.filter((m) => m.name === 'lamp-trim-instances').length === 1,
+    `one merged pole-trim InstancedMesh total (touch=${touchSafe})`
   );
   ok(
     meshes
-      .filter((m) => m.name === 'lamp-pole-trim')
-      .every((m) => triangles(m) === 56 && !m.castShadow && m.frustumCulled === false),
-    `merged trim keeps 56 triangles, no shadow cast, never culled (touch=${touchSafe})`
+      .filter((m) => m.name === 'lamp-trim-instances')
+      .every((m) => m.count === 6 && triangles(m) === 56 && !m.castShadow && m.frustumCulled === false),
+    `merged trim keeps 56 triangles/lamp, no shadow cast, never culled (touch=${touchSafe})`
   );
   ok(
     meshes.filter((m) => m.castShadow).length === 2,
@@ -67,7 +67,7 @@ for (const touchSafe of [true, false]) {
       .reduce((sum, m) => sum + triangles(m) * (m.count ?? 1), 0) === 6 * 56,
     `shadow triangles unchanged at 56/lamp (touch=${touchSafe})`
   );
-  ok(meshes.filter((m) => m.name === 'lamp-glass').length === 6, 'glass stays separate');
+  ok(meshes.filter((m) => m.name === 'lamp-glass-instances').length === 1, 'glass one InstancedMesh total');
   ok(meshes.filter((m) => m.name === 'lamp-pool').length === 6, 'pool stays separate');
   ok(meshes.filter((m) => m.name === 'lamp-halo').length === 6, 'halo stays separate');
   if (touchSafe) {
@@ -79,8 +79,8 @@ for (const touchSafe of [true, false]) {
 
   // Trim geometry is built once and shared by every lamp: resync
   // must not dispose it, manager dispose must dispose it once.
-  const merged = meshes.filter((m) => m.name === 'lamp-pole-trim');
-  ok(merged.every((m) => m.geometry === merged[0].geometry), 'trim geometry shared');
+  const merged = meshes.filter((m) => m.name === 'lamp-trim-instances');
+  ok(merged.length === 1, 'trim geometry in one shared InstancedMesh');
   let disposed = 0;
   merged[0].geometry.addEventListener('dispose', () => { disposed += 1; });
   lamps.sync(fakeCubes(12), [], 45, 45);
