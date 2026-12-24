@@ -1181,8 +1181,11 @@ export function advisorProductionOpportunity(
   const sellable = advisorHasSellableFood(warehouse);
   // V3.2589: the sea was absent — staffed fishermen with
   // no fish landed yet read as «no resources, grow wheat».
+  // V3.2590: the apiary was absent the same way — a staffed
+  // beekeeper with fruit in his store and no honey landed
+  // yet read as «no resources, grow wheat» in the briefing.
   const producer = ['farm','wheat_farm','sea','orchard',
-    'palm_grove','pasture','bakery']
+    'palm_grove','apiary','pasture','bakery']
     .some((t) => builtThemes.includes(t));
   // V3.2528: stuck flour/wheat outranks one sellable unit; the
   // sellable stock only cancels the grow-first fallback below.
@@ -1220,7 +1223,7 @@ export function advisorProductionPending(
       === null &&
     !advisorHasSellableFood(warehouse) &&
     ['farm','wheat_farm','sea','orchard','palm_grove',
-      'pasture','bakery']
+      'apiary','pasture','bakery']
       .some((t) => staffedThemes.includes(t));
 }
 
@@ -1256,7 +1259,8 @@ export function advisorFoodProductionState(input: {
   const chains = input.chains ?? ({ stores: input.stores ?? {},
     jobs: [], progress: {} } as unknown as ChainState);
   const foodThemes = new Set(['farm', 'wheat_farm', 'sea',
-    'mill', 'orchard', 'palm_grove', 'pasture', 'bakery']);
+    'mill', 'orchard', 'palm_grove', 'apiary', 'pasture',
+    'bakery']);
   let blockedCubeId: number | null = null;
   let blockedThemeId: string | null = null;
   for (const cube of input.cubes) {
