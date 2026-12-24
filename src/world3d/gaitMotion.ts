@@ -31,7 +31,16 @@ export function turnToward(
   if (delta === 0) return current;
   // Ease-out: full rate for big turns, proportional inside ~0.6 rad.
   const rate = maxRate * Math.min(1, Math.abs(delta) / 0.6 + 0.25);
-  const step = Math.sign(delta) * Math.min(Math.abs(delta), rate * dt);
+  // V3.2645: visible turn time is capped at one citizen
+  // slice (0.1s). Callers may hand over movement catch-up
+  // time (neighbour stepDt up to 120s, carrier frameDt
+  // uncapped); feeding it whole completed a 90-degree
+  // turn in one presented update after a >=0.36s stall
+  // and a full reversal after >=0.71s. Movement/position
+  // catch-up is untouched — only the heading settles
+  // over the following frames like a person.
+  const step = Math.sign(delta) *
+    Math.min(Math.abs(delta), rate * Math.min(dt, 0.1));
   return current + step;
 }
 

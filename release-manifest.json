@@ -1,6 +1,6 @@
 {
- "version": "V3.2644",
- "digest": "74f2bfc1944f8140aa41765cf451189966697ba9063a549b27d7dc0fed1dc9ff",
+ "version": "V3.2645",
+ "digest": "54883b770ff972d2a0d9b2018e1c1f2f325c16dc878746e5246e2a8ddf992fe5",
  "files": [
   {
    "path": "index.html",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9eb359f89a93f1e7f6acc15078318dec0efbc642b20776c8743aa7696c6a3a71"
+   "sha256": "576a7ac8b6f95cd5a7ab27ba35003de8be34648a192baf716bdaf157535d9db5"
   },
   {
    "path": "src/game/visas.ts",
@@ -1640,7 +1640,7 @@
   },
   {
    "path": "src/world3d/gaitMotion.ts",
-   "sha256": "5f7c0d81c1593ba36f82f10777a33d6ebaed058cacaaac70a9eb8c20055c5531"
+   "sha256": "bc1a1a943ec6ef2c4ad5369fb2b22306d02baf996bc839c013c5fbd0d76ce956"
   },
   {
    "path": "src/world3d/jewelSprite.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/neighbourPeopleWalk.ts",
-   "sha256": "cd06958ffe3246acb978114875dab2941cfe4fc1daa49db697cfd5e30f1296ff"
+   "sha256": "4cd23b2c9d05a409139df5c8c7744a8687ff3fd43851c44950b721697f817a5b"
   },
   {
    "path": "src/world3d/peopleAgents.ts",
