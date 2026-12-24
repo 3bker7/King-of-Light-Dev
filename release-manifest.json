@@ -1,10 +1,10 @@
 {
- "version": "V3.2685",
- "digest": "18b6ae8a5cb8b453565140f20fbc181d459d4df5ea2b8b93888183c2017b887e",
+ "version": "V3.2686",
+ "digest": "a4556210dc8d27ea39b0693246078d0e8aebc94b4cf0e52352ba232a92e80e3a",
  "files": [
   {
    "path": "index.html",
-   "sha256": "0dc0ec5f255fcc2a3459a2091fb68e7106516cff06c92e670fe9fd1a2742f764"
+   "sha256": "c45e3b3773a1739484ca1c49890109bbe00d1c99a5a86381d62ba60aa5079928"
   },
   {
    "path": "src/App.tsx",
@@ -660,7 +660,7 @@
   },
   {
    "path": "src/components/bootMilestone.ts",
-   "sha256": "33aaa09744d45211ac20ef12a43564fe8b6ffdf7f44aef84c9bc4d0ad6220dd6"
+   "sha256": "e57be4facae120bf8efb5a8b703eb5bc173e88812b6b958d9a974b0d80bb51a7"
   },
   {
    "path": "src/components/buildCardOverlap.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "04ff815793cdd26e001f63435d5e3be3efee0d433f8e2f125383f2190f9539f3"
+   "sha256": "a1a882a141fe0dbae1d96a231d04a4206fed2d7ec327ba9978a050def48ba5a9"
   },
   {
    "path": "src/game/visas.ts",

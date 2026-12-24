@@ -23,11 +23,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- V3.3: Cairo loads without blocking first paint (the green page
-         waited on this stylesheet); system font shows until it swaps in. -->
+         waited on this stylesheet); system font shows until it swaps in.
+         V3.2686: low priority — Instinct cold css2 took 1107-1173ms
+         beside the App/world/auth chunks while the fonts boot unit
+         settled in 6-7ms; the stylesheet must never outrank entry. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap"
       rel="preload"
       as="style"
+      fetchpriority="low"
       onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>

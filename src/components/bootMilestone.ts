@@ -36,6 +36,17 @@ export interface BootUnitTiming {
   durationMs: number | null;
   outcome: BootUnitOutcome;
   firstOutcome: BootUnitOutcome;
+  // V3.2686: first settle = when the gate opened
+  // (ready, cap timeout, or failure); late ready =
+  // genuine completion after that. Instinct live
+  // auth 8669ms read as player wait although the
+  // 2.5s cap had opened its gate long before and
+  // guest entry needs only save+world. durationMs
+  // keeps its old meaning (latest genuine settle).
+  firstSettleMs: number | null;
+  firstDurationMs: number | null;
+  lateReadyMs: number | null;
+  lateReadyDurationMs: number | null;
 }
 export interface BootTimingRecorder {
   start: (id: string) => void;
@@ -53,6 +64,8 @@ export function createBootTimingRecorder(
       row = {
         id, startMs: null, endMs: null, durationMs: null,
         outcome: 'pending', firstOutcome: 'pending',
+        firstSettleMs: null, firstDurationMs: null,
+        lateReadyMs: null, lateReadyDurationMs: null,
       };
       rows.set(id, row);
     }
@@ -72,6 +85,11 @@ export function createBootTimingRecorder(
     if (row.startMs === null) row.startMs = end;
     if (row.firstOutcome === 'pending') {
       row.firstOutcome = outcome;
+      row.firstSettleMs = end;
+      row.firstDurationMs = Math.max(0, end - row.startMs);
+    } else if (outcome === 'ready') {
+      row.lateReadyMs = end;
+      row.lateReadyDurationMs = Math.max(0, end - row.startMs);
     }
     row.outcome = outcome;
     row.endMs = end;
@@ -498,7 +516,7 @@ export const TEXTURE_PRELOAD_ATTEMPTS = 2;
  *  capped out does onLateSettle(false) declare final failure. */
 export function preloadTextureUnit(
   src: string,
-  ImageCtor: new () => { onload: ((...args: never[]) => void) | null; onerror: ((...args: never[]) => void) | null; src: string } =
+  ImageCtor: new () => { onload: ((...args: never[]) => void) | null; onerror: ((...args: never[]) => void) | null; src: string; fetchPriority?: string; decoding?: string } =
     typeof Image !== 'undefined' ? Image : (undefined as never),
   capMs: number = TEXTURE_PRELOAD_CAP_MS,
   onLateSettle?: (ok: boolean) => void,
@@ -537,6 +555,14 @@ export function preloadTextureUnit(
       const timer = setTimeout(() => { answer(false); die(); }, capMs);
       try {
         const img = new ImageCtor();
+        // V3.2686: textures are optional boot units;
+        // Instinct cold terrain-patterns took 1654ms
+        // beside App/world/auth. Fetch low priority
+        // and decode async so warming the cache can
+        // never outrank the entry gate. Set before
+        // src so the browser sees them at fetch start.
+        try { img.fetchPriority = 'low'; } catch { /* older engine */ }
+        try { img.decoding = 'async'; } catch { /* older engine */ }
         img.onload = () => { clearTimeout(timer); succeed(); };
         img.onerror = () => { clearTimeout(timer); answer(false); die(); };
         img.src = n === 1
