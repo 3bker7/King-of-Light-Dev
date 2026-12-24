@@ -50,8 +50,10 @@ ok('captured period recorded against ended interval',
 ok('current sim work accumulates for next interval',
   (engine.match(/this\.pendingSimMs \+=/g) || []).length >= 3);
 ok('render timing wraps renderer.render alone',
-  engine.includes('const renderStart = performance.now();\n    let renderMs = 0;\n    try {\n      this.renderer.render(this.scene, this.camera);')
-    && engine.includes('this.pendingRenderMs += renderMs;'));
+  engine.includes('const renderStart = performance.now();\n    let renderMs = 0;')
+    && engine.includes('this.renderer.render(this.scene, this.camera);')
+    // V3.2693: failed render work never accumulates.
+    && engine.includes('if (!renderFailed) this.pendingRenderMs += renderMs;'));
 ok('suspension and transition clear pending attribution',
   (engine.match(/this\.clearPendingFrameWork\(\);/g) || []).length >= 3);
 

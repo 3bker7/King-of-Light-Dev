@@ -345,10 +345,17 @@ export function createQualityGovernor(
       typeof sample.simP95Ms === 'number' && Number.isFinite(sample.simP95Ms)
         ? Math.max(0, sample.simP95Ms) / p95
         : null;
+    // V3.2693: gpuMeasured stays false below 120 GPU
+    // samples, but 30+ real timer samples with an
+    // unknown verdict means GPU was positively
+    // measured and did not dominate — the fallback
+    // (designed for unmeasured GPU) must not shed.
     const unknownFallback =
       severe &&
       sample.bottleneck === 'unknown' &&
       sample.gpuMeasured === false &&
+      !(typeof sample.gpuSamples === 'number' &&
+        sample.gpuSamples >= QUALITY_SEVERE_FALLBACK_MIN_SAMPLES) &&
       simShare !== null &&
       simShare < QUALITY_UNKNOWN_FALLBACK_MAX_SIM_SHARE;
     if (pressure && tier < 2 && mayShed) {

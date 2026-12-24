@@ -6051,10 +6051,22 @@ export class WorldEngine {
     this.lastRawDtSec = rawDt;
 
     const simStart = performance.now();
+    let simFailed = false;
     try {
       for (const dt of planSimulationSteps(rawDt)) this.stepSimulation(dt);
+    } catch (err) {
+      simFailed = true;
+      throw err;
     } finally {
-      this.pendingSimMs += performance.now() - simStart;
+      // V3.2693: a failed sim submits no frame, so its
+      // work must not pair with the next interval as
+      // unattributed/GPU time. Clear and re-baseline.
+      if (simFailed) {
+        this.clearPendingFrameWork();
+        this.lastFrameStampMs = 0;
+      } else {
+        this.pendingSimMs += performance.now() - simStart;
+      }
     }
     if (this.sunLight.castShadow) {
       this.renderer.shadowMap.needsUpdate =
@@ -6067,11 +6079,28 @@ export class WorldEngine {
     // unattributed instead of inflating renderMs.
     const renderStart = performance.now();
     let renderMs = 0;
+    let renderFailed = false;
     try {
       this.renderer.render(this.scene, this.camera);
+    } catch (err) {
+      renderFailed = true;
+      throw err;
     } finally {
       renderMs = performance.now() - renderStart;
-      this.pendingRenderMs += renderMs;
+      // V3.2693: settle the begun GPU query even when
+      // render throws — TIME_ELAPSED left active makes
+      // the next beginQuery a WebGL error. Success
+      // ends+queues; failure ends+discards so partial
+      // failed-render GPU time is never evidence.
+      // Failed work never accumulates; pending clears
+      // and the next stamp is a fresh baseline.
+      if (renderFailed) this.discardGpuTimer(gpuQuery);
+      else this.endGpuTimer(gpuQuery);
+      if (renderFailed) {
+        this.clearPendingFrameWork();
+        this.lastFrameStampMs = 0;
+      }
+      if (!renderFailed) this.pendingRenderMs += renderMs;
     }
     this.presentedFrames++;
     this.lastDrawCalls = this.renderer.info.render.calls;
@@ -6085,7 +6114,6 @@ export class WorldEngine {
       this.diagOnBeforeRenderWindow = 0;
       this.diagWindowStartMs = now;
     }
-    this.endGpuTimer(gpuQuery);
     // Diagnostics traverse is neither render submission
     // nor simulation: outside both spans.
     this.publishDiagnostics(now);
@@ -6184,6 +6212,24 @@ export class WorldEngine {
       this.gpuTimerBroken = true;
       this.deleteGpuQuery(pending.query);
     }
+  }
+
+  /** Failed render: end the active query, then delete
+   *  it without queueing — never valid GPU evidence. */
+  private discardGpuTimer(pending: {
+    query: WebGLQuery; generation: number; startedAtMs: number;
+  } | null): void {
+    if (!pending) return;
+    const ext = this.gpuTimerExt;
+    if (ext) {
+      try {
+        const gl = this.renderer.getContext() as WebGL2RenderingContext;
+        gl.endQuery(ext.TIME_ELAPSED_EXT);
+      } catch {
+        this.gpuTimerBroken = true;
+      }
+    }
+    this.deleteGpuQuery(pending.query);
   }
 
   private deleteGpuQuery(q: WebGLQuery): void {
