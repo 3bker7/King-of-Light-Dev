@@ -214,6 +214,46 @@ export function visibleChildReserve(
   if (targetCount <= 1 || availableChildren <= 0) return 0;
   return Math.min(2, availableChildren, targetCount - 1);
 }
+
+export interface WorkSpotClaimant {
+  workSpotIdx: number;
+  x: number;
+  z: number;
+  visible: boolean;
+}
+
+/** Pick a work spot no coworker at the same workplace
+ * claims. The caller filters coworkers to the same
+ * cube/theme. V3.2613: a claim is durable for the shift,
+ * while a visible body near an unclaimed spot may only
+ * be at its lawful personal/station-mill extreme (flank
+ * workers stand 0.6u from a free centre). Proximity is
+ * therefore only a preference between unclaimed spots,
+ * never a reason to share a claimed one. */
+export function chooseWorkSpotIndex(
+  agentId: number,
+  spots: readonly AnchorPoint[],
+  coworkers: readonly WorkSpotClaimant[],
+): number {
+  if (spots.length === 0) return 0;
+  const start = agentId % spots.length;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let k = 0; k < spots.length; k++) {
+      const idx = (start + k) % spots.length;
+      const pt = spots[idx];
+      let free = true;
+      for (const other of coworkers) {
+        if (other.workSpotIdx === idx) { free = false; break; }
+        if (
+          pass === 0 && other.visible &&
+          Math.hypot(other.x - pt.x, other.z - pt.z) < 1.0
+        ) { free = false; break; }
+      }
+      if (free) return idx;
+    }
+  }
+  return start;
+}
 const ADULT_MESH_SCALE = 1.6;
 const CHILD_RELATIVE_SCALE = 0.6;
 const ENTER_DOOR_DURATION = 0.2; // 200ms step-forward shrink into front door
@@ -4096,31 +4136,24 @@ export class PeopleAgentsManager {
    * Crowding fix: a work spot is a claim — two workers whose ids
    * share parity used to be assigned the identical spot all shift
    * (measured: one pair overlapped 1,022s). Pick a spot no
-   * coworker at the same workplace claims or stands on.
+   * coworker at the same workplace claims; transient nearness
+   * only breaks ties between unclaimed spots (V3.2613).
    */
   private chooseWorkSpotIdx(agent: LivingAgent): number {
     const spots = agent.workSpot?.workSpots ?? [];
-    if (spots.length === 0) return 0;
-    const start = agent.id % spots.length;
-    for (let k = 0; k < spots.length; k++) {
-      const idx = (start + k) % spots.length;
-      const pt = spots[idx];
-      let free = true;
-      for (const other of this.agents) {
-        if (other === agent || !other.workSpot || !agent.workSpot) continue;
-        if (
-          other.workSpot.cubeId !== agent.workSpot.cubeId ||
-          other.workSpot.themeId !== agent.workSpot.themeId
-        ) continue;
-        if (other.workSpotIdx === idx) { free = false; break; }
-        if (
-          other.group.visible &&
-          Math.hypot(other.x - pt.x, other.z - pt.z) < 1.0
-        ) { free = false; break; }
-      }
-      if (free) return idx;
-    }
-    return start;
+    if (!agent.workSpot) return 0;
+    const coworkers = this.agents
+      .filter((other) =>
+        other !== agent && other.workSpot &&
+        other.workSpot.cubeId === agent.workSpot!.cubeId &&
+        other.workSpot.themeId === agent.workSpot!.themeId)
+      .map((other) => ({
+        workSpotIdx: other.workSpotIdx,
+        x: other.x,
+        z: other.z,
+        visible: other.group.visible,
+      }));
+    return chooseWorkSpotIndex(agent.id, spots, coworkers);
   }
 
 
