@@ -452,6 +452,13 @@ export interface HomeAnchorSpot {
 export interface WorkAnchorSpot {
   cubeId: number;
   themeId: ThemeId;
+  // V3.2683: the exact slot this workplace was
+  // booked from. A cube can hold the same theme
+  // in both slots, so cubeId+themeId cannot tell
+  // HIS workplace from the other slot's (same
+  // law as clinic V3.2681 / mosque V3.2682); the
+  // citizen record already names it as jobSlot.
+  slot: SlotIndex;
   doorstep: AnchorPoint;
   workSpots: AnchorPoint[];
   footprintRect: FootprintRect;
@@ -4352,7 +4359,8 @@ export class PeopleAgentsManager {
       .filter((other) =>
         other !== agent && other.workSpot &&
         other.workSpot.cubeId === agent.workSpot!.cubeId &&
-        other.workSpot.themeId === agent.workSpot!.themeId)
+        other.workSpot.themeId === agent.workSpot!.themeId &&
+        other.workSpot.slot === agent.workSpot!.slot)
       .map((other) => ({
         workSpotIdx: other.workSpotIdx,
         x: other.x,
@@ -5394,6 +5402,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             {
               cubeId: agent.workSpot.cubeId,
               themeId: agent.workSpot.themeId,
+              slot: agent.workSpot.slot,
               doorstep: agent.workSpot.doorstep,
               faceTarget: agent.workSpot.faceTarget,
             },
@@ -5987,7 +5996,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       spot: WorkAnchorSpot;
       count: number;
     }> = [];
-    const workSpotByCubeTheme = new Map<string, WorkAnchorSpot>();
+    const workSpotByCubeThemeSlot = new Map<string, WorkAnchorSpot>();
 
     // Rebuild Palace courtyard anchor first
     const palaceCube = findPalaceCube(cubes);
@@ -6125,13 +6134,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           const workSpot: WorkAnchorSpot = {
             cubeId: c.id,
             themeId: entry.themeId,
+            slot: entry.slot,
             doorstep: anchors.doorstep,
             workSpots: anchors.workSpots,
             footprintRect: anchors.footprintRect,
             faceTarget: anchors.faceTarget,
             approachOffset: anchors.approachOffset,
           };
-          workSpotByCubeTheme.set(`${c.id}:${entry.themeId}`, workSpot);
+          workSpotByCubeThemeSlot.set(`${c.id}:${entry.themeId}:${entry.slot}`, workSpot);
           staffedWorkSlots.push({
             role,
             spot: workSpot,
@@ -6222,7 +6232,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // code pushed 1-2 citizen:null 'police' specs by population size;
     // the owner called that card «وهمية» — fake.)
 
-    // Staffed workers — bound to real registry citizens employed at each exact cube + theme.
+    // Staffed workers — bound to real registry citizens employed at each exact cube + theme + slot (V3.2683).
     // A slot whose job is held by NO registry citizen spawns NO figure:
     // the visual layer must never invent a person. An unbound staffed
     // figure used to appear at the workplace wearing a plausible name
@@ -6254,7 +6264,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         (c) =>
           this.workingIds.has(c.id) &&
           c.jobCubeId === ws.spot.cubeId &&
-          c.jobThemeId === ws.spot.themeId
+          c.jobThemeId === ws.spot.themeId &&
+          c.jobSlot === ws.spot.slot
       );
       if (bound) {
         desiredSpecs.push({ role: ws.role, workSpot: ws.spot, citizen: bound });
@@ -6317,7 +6328,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           bound.jobThemeId !== null
         ) {
           resolvedWorkSpot =
-            workSpotByCubeTheme.get(`${bound.jobCubeId}:${bound.jobThemeId}`) ??
+            workSpotByCubeThemeSlot.get(`${bound.jobCubeId}:${bound.jobThemeId}:${bound.jobSlot}`) ??
             null;
         }
       }
@@ -6361,7 +6372,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           // V3.2623: work theme in the signature — a same-cube
           // theme flip (shop -> weaver, same doorstep) must
           // re-run matching so the hand tool is rebuilt.
-          `${s.role}:${s.citizen ? s.citizen.id : '-'}:${s.workSpot ? `${s.workSpot.cubeId}:${s.workSpot.themeId}:${s.workSpot.doorstep.x.toFixed(1)},${s.workSpot.doorstep.z.toFixed(1)}` : '-'}:${s.citizen ? this.renderKeyOf(s.citizen) : ''}`
+          `${s.role}:${s.citizen ? s.citizen.id : '-'}:${s.workSpot ? `${s.workSpot.cubeId}:${s.workSpot.themeId}:${s.workSpot.slot}:${s.workSpot.doorstep.x.toFixed(1)},${s.workSpot.doorstep.z.toFixed(1)}` : '-'}:${s.citizen ? this.renderKeyOf(s.citizen) : ''}`
       )
       .join('|');
     const gridSig = `${seaCoords.length}:${this.houseSpots.length}:${this.freeStreetCenters.length}`;
@@ -6458,7 +6469,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           }
           const workChanged =
             existing.workSpot?.cubeId !== spec.workSpot?.cubeId ||
-            existing.workSpot?.themeId !== spec.workSpot?.themeId;
+            existing.workSpot?.themeId !== spec.workSpot?.themeId ||
+            existing.workSpot?.slot !== spec.workSpot?.slot;
           existing.workSpot = spec.workSpot;
           const desiredTool = fallbackToolFor(
             spec.role, spec.workSpot?.themeId);
@@ -9105,6 +9117,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                     {
                       cubeId: a.workSpot.cubeId,
                       themeId: a.workSpot.themeId,
+                      slot: a.workSpot.slot,
                       doorstep: a.workSpot.doorstep,
                       faceTarget: a.workSpot.faceTarget,
                     },
@@ -9179,6 +9192,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                       {
                         cubeId: a.workSpot.cubeId,
                         themeId: a.workSpot.themeId,
+                        slot: a.workSpot.slot,
                         doorstep: a.workSpot.doorstep,
                         faceTarget: a.workSpot.faceTarget,
                       },
