@@ -6413,6 +6413,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         }
         if (existing) {
           consumedAgentIds.add(existing.id);
+          // V3.2676: mirror workChanged for the home
+          // anchor — demolishing his house swaps
+          // homeSpot to the fallback shelter below,
+          // and a TO_HOME / ENTERING_HOME citizen
+          // must turn back where he stands instead
+          // of entering the empty plot (see the
+          // re-route branch after the rebuilds).
+          const homeChanged =
+            existing.homeSpot.cubeId !== home.cubeId ||
+            existing.homeSpot.doorstep.x !== home.doorstep.x ||
+            existing.homeSpot.doorstep.z !== home.doorstep.z;
           existing.homeSpot = home;
           existing.citizenId = spec.citizen?.id ?? null;
           if (spec.citizen) {
@@ -6564,13 +6575,38 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // (the role-change rebuild above already copies limbs).
             existing.limbs = built.limbs;
           }
-          // V3.2473 owner defect: workChanged re-route
-          // must run after a role/wardrobe rebuild too,
-          // not else-if behind it — a citizen moved to
-          // a mine while WORKING (role+work change in
-          // one sync) kept his old place/state and dug
-          // at the palace all shift.
+          // V3.2676: his house was demolished (or his
+          // shelter moved) while he walked home or
+          // was mid door-entry — homeSpot above now
+          // points at the fallback shelter, but his
+          // route still ends at the demolished
+          // doorstep, so he entered the empty plot,
+          // vanished indoors there, then exited at
+          // a shelter he never walked to. Turn back
+          // where he stands: restore scale/visibility
+          // in place (never the doorstep exit, which
+          // would move him to the new shelter door),
+          // then let the routine walk him to the
+          // real shelter. AT_HOME already indoors is
+          // invisible either way and untouched.
           if (
+            homeChanged &&
+            (existing.state === 'TO_HOME' ||
+              existing.state === 'ENTERING_HOME')
+          ) {
+            existing.group.scale.setScalar(1);
+            existing.group.visible = true;
+            existing.insideBuilding = false;
+            existing.state = 'WAITING';
+            existing.stateTimer = 0;
+            this.assignNextRoutine(existing);
+          } else if (
+            // V3.2473 owner defect: workChanged re-route
+            // must run after a role/wardrobe rebuild too,
+            // not else-if behind it — a citizen moved to
+            // a mine while WORKING (role+work change in
+            // one sync) kept his old place/state and dug
+            // at the palace all shift.
             workChanged &&
             (existing.workSpot ||
               existing.insideBuilding ||
