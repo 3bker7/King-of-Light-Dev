@@ -706,7 +706,7 @@ export const TEXTURE_PRELOAD_ATTEMPTS = 2;
  *  capped out does onLateSettle(false) declare final failure. */
 export function preloadTextureUnit(
   src: string,
-  ImageCtor: new () => { onload: ((...args: never[]) => void) | null; onerror: ((...args: never[]) => void) | null; src: string; fetchPriority?: string; decoding?: string } =
+  ImageCtor: new () => { onload: ((...args: never[]) => void) | null; onerror: ((...args: never[]) => void) | null; src: string; fetchPriority?: string; decoding?: string; crossOrigin?: string | null } =
     typeof Image !== 'undefined' ? Image : (undefined as never),
   capMs: number = TEXTURE_PRELOAD_CAP_MS,
   onLateSettle?: (ok: boolean) => void,
@@ -753,6 +753,13 @@ export function preloadTextureUnit(
         // src so the browser sees them at fetch start.
         try { img.fetchPriority = 'low'; } catch { /* older engine */ }
         try { img.decoding = 'async'; } catch { /* older engine */ }
+        // V3.2708: match THREE.TextureLoader's default CORS mode
+        // ('anonymous'). Without it the browser cannot reuse this
+        // in-flight/cached response for the world's own load of
+        // the same URL, so each texture downloaded twice at the
+        // entry gate (Resource Timing: all three twice). Same
+        // origin, so no preflight/ACAO is needed.
+        try { img.crossOrigin = 'anonymous'; } catch { /* older engine */ }
         img.onload = () => { clearTimeout(timer); succeed(); };
         img.onerror = () => { clearTimeout(timer); answer(false); die(); };
         img.src = n === 1

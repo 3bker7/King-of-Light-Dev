@@ -1850,6 +1850,7 @@ export const CURATED = [
   'tests/v32705-progress-track-merge-test.ts',
   'tests/v32706-boot-resource-timing-test.ts',
   'tests/v32707-lamp-instancing-test.ts',
+  'tests/v32708-texture-preload-cors-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
