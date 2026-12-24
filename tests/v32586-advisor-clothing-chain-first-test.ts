@@ -69,10 +69,12 @@ ok('cloth, no factory -> factory',
 ok('cloth in factory store -> factory running (null)',
   opp({}, ['clothing_factory'],
     { '128:0': { cloth: 2 } }) === null);
-ok('cotton, no weaver -> weaver',
-  opp({ cotton: 5 }, [])?.themeId === 'weaver');
-ok('wool, no weaver -> weaver',
-  opp({ wool: 5 }, [])?.themeId === 'weaver');
+// V3.2598: warehouse cotton has no leg to a crown
+// weaver — gather, not «عندك ألياف».
+ok('warehouse cotton, no weaver -> gather',
+  opp({ cotton: 5 }, [])?.themeId === 'flax_farm');
+ok('warehouse wool, no broker/weaver -> gather',
+  opp({ wool: 5 }, [])?.themeId === 'flax_farm');
 ok('fiber in weaver store + factory -> null',
   opp({}, ['weaver', 'clothing_factory'],
     { '128:0': { cotton: 2 } }) === null);

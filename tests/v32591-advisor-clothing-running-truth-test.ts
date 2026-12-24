@@ -74,11 +74,12 @@ ok('one fiber does not claim weaver running',
   !!o && o.themeId === 'flax_farm' &&
   !o.reasonAr.includes('النسيج شغال'), JSON.stringify(o));
 
-// Warehouse fiber, empty weaver store: stopped weaver opens.
+// V3.2598: warehouse cotton has no leg to a crown
+// weaver, so opening it feeds nothing — gather instead.
 s = fixture(['weaver', 'clothing_factory'], { cotton: 5 });
 o = opp(s);
-ok('warehouse fiber starved weaver opens, no shop',
-  !!o && o.cubeId === 128 && o.themeId === 'weaver' &&
+ok('warehouse fiber starved weaver gathers, no shop',
+  !!o && o.themeId === 'flax_farm' &&
   !o.reasonAr.includes('النسيج شغال'), JSON.stringify(o));
 
 // Weaver really working: factory next, claim is honest.

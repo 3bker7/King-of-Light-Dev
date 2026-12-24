@@ -79,8 +79,10 @@ ok('cotton 1+1 in two weavers never orders shop',
 s = fixture(['weaver', 'clothing_factory'], {}, {},
   [job('cotton', 2, 'warehouse', 140)]);
 o = opp(s);
+// V3.2598: warehouse-bound fiber never reaches a crown
+// weaver, so gather is the honest next step, not opening it.
 ok('warehouse-bound cotton job never orders shop',
-  !!o && o.cubeId === 128 && o.themeId === 'weaver',
+  !!o && o.themeId === 'flax_farm',
   JSON.stringify(o));
 
 s = fixture(['sheep_pasture', 'weaver', 'clothing_factory'],
@@ -88,7 +90,7 @@ s = fixture(['sheep_pasture', 'weaver', 'clothing_factory'],
   [job('wool', 1, 'warehouse', 140)]);
 o = opp(s);
 ok('sheep wool + warehouse job, no broker, never shop',
-  !!o && o.cubeId === 129 && o.themeId === 'weaver',
+  !!o && o.cubeId === 128 && o.themeId === 'sheep_pasture',
   JSON.stringify(o));
 
 // Honest reachable fiber stays pending production (null).

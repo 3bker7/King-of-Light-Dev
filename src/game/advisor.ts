@@ -1407,9 +1407,6 @@ export function advisorClothingOpportunity(input: {
     }
     return total;
   };
-  const jobQty = (resource: string) => jobs
-    .filter((j) => j.resource === resource)
-    .reduce((a, j) => a + qty(j.amount), 0);
   const jobQtyTo = (resource: string, keys: Set<string>) =>
     jobs.filter((j) => j.resource === resource &&
       keys.has(j.toKey))
@@ -1548,13 +1545,27 @@ export function advisorClothingOpportunity(input: {
     flax: ['flax_farm', 'weaver'],
     wool: ['sheep_pasture', 'weaver', 'shop', 'grand_market'],
   };
-  const fiberDispatch: Record<string, number> = {};
+  // V3.2598: fiberTotal is destination-aware like
+  // clothTotal (V3.2595). Central-warehouse cotton/flax
+  // has no leg to a crown weaver (only a private weaver
+  // pulls the warehouse; wool only via broker restock),
+  // and jobs bound for the warehouse or a warehouse
+  // building land stranded — counting them ordered a
+  // weaver with «عندك ألياف» it could never receive.
+  const privateWeaverStanding = links.some((l) =>
+    l.themeId === 'weaver' && !l.cube.degraded &&
+    typeof l.cube.privateOwnerId === 'number');
   const fiberTotal: Record<string, number> = {};
   for (const kind of Object.keys(fiberSources)) {
-    fiberDispatch[kind] =
-      storeQty(fiberSources[kind], kind) + jobQty(kind);
-    fiberTotal[kind] = fiberDispatch[kind] +
-      qty((input.warehouse as Record<string, number>)?.[kind]);
+    fiberTotal[kind] =
+      storeQty(fiberSources[kind], kind) +
+      jobQtyTo(kind, standingKeys(fiberSources[kind])) +
+      (privateWeaverStanding ||
+        (kind === 'wool' && brokerStanding)
+        ? qty((input.warehouse as
+            Record<string, number>)?.[kind]) +
+          jobQtyTo(kind, new Set(['warehouse']))
+        : 0);
   }
   const fiberKindReady = Object.values(fiberTotal)
     .some((n) => n >= 2);
