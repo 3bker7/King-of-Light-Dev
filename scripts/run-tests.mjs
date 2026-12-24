@@ -1747,6 +1747,7 @@ export const CURATED = [
   'tests/v32601-wheat-panel-broker-staffing-test.ts',
   'tests/v32602-clothes-chain-wool-count-test.ts',
   'tests/v32603-advisor-idle-sea-apiary-test.ts',
+  'tests/v32604-tutorial-inspector-reserve-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

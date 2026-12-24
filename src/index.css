@@ -891,6 +891,33 @@ textarea:focus-visible,
     margin-bottom: 90px;
   }
 }
+/* V3.2604: the Inspector sheet (farm/palace/citizen,
+   bottom-70 inset-x-2 max-h-62dvh, z-30) is non-modal,
+   so the reserve above never covered it — Instinct live
+   V3.2601 measured the «خلصت الخطوة دي» card covering
+   69px of the farm panel, and geometry leaves no
+   zero-overlap spot either orientation (portrait band
+   above 52px under the chips floor, 6px below to nav;
+   landscape 6px below). While the card is visible the
+   sheet lifts and shrinks like the modal reserve,
+   reserving the card band between panel and nav;
+   content scrolls inside. Portrait bottom180/cap473
+   (panel 191..664, card 672..749, stamp757, nav780);
+   landscape bottom156/cap182 (panel 52..234, card band
+   to nav326, stamp dodged sideways). */
+@media (max-width: 1023.5px) {
+  html[data-tutorial-active="true"] #palace-panel {
+    bottom: 180px;
+    max-height: calc(100dvh - 371px) !important;
+  }
+}
+@media (max-width: 1023.5px) and (orientation: landscape)
+  and (max-height: 500px) {
+  html[data-tutorial-active="true"] #palace-panel {
+    bottom: 156px;
+    max-height: calc(100dvh - 208px) !important;
+  }
+}
 .game-chip {
   border-radius: 9999px;
   border: 1px solid rgba(201, 150, 46, 0.65);
