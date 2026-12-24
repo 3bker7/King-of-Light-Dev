@@ -568,6 +568,32 @@ export class TransportVisualsManager {
       start.y = this.groundOriginY(visual, start.x, start.z)
         + visual.footLift;
       group.position.copy(start);
+      // V3.2661: spawn facing the travel direction. The
+      // group default rotation.y=0 faces south whatever
+      // the route, so an east/west carrier crab-walked
+      // and a northbound one walked backwards until the
+      // bounded walking turn caught up, and a carrier
+      // spawned loading/unloading/blocked kept the
+      // arbitrary south facing for the whole phase (those
+      // phases never turn). Face along the route in the
+      // phase's travel direction: decreasing fraction for
+      // to_source/returning, increasing else (loading
+      // faces the road ahead, unloading the doorstep).
+      const eps = totalLength > 0
+        ? Math.min(0.05, 0.5 / totalLength) : 0;
+      const ahead = new THREE.Vector3();
+      const behind = new THREE.Vector3();
+      TransportVisualsManager.pointAt(points, totalLength,
+        visual.displayFraction + eps, ahead);
+      TransportVisualsManager.pointAt(points, totalLength,
+        visual.displayFraction - eps, behind);
+      const dirSign = job.phase === 'to_source'
+        || job.phase === 'returning' ? -1 : 1;
+      const hdx = (ahead.x - behind.x) * dirSign;
+      const hdz = (ahead.z - behind.z) * dirSign;
+      const spawnHeading = Math.hypot(hdx, hdz) > 1e-6
+        ? Math.atan2(hdx, hdz) : 0;
+      group.rotation.y = spawnHeading;
       this.visuals.set(job.id, visual);
     }
     for (const [id, visual] of this.visuals) {

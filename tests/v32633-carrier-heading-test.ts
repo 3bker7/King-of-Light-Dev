@@ -132,10 +132,14 @@ ok('legs still swing and route still travels, no teleport',
   `swing=${east.legSwing.toFixed(2)} travelled=` +
   `${east.travelled.toFixed(1)} maxStep=${east.maxStep.toFixed(2)}`);
 
-// Loading at the source: no travel, no fake spin.
+// Loading at the source: no travel, no fake spin. Since
+// V3.2661 he spawns facing the road ahead (east here,
+// heading pi/2) instead of the arbitrary south default,
+// and keeps that heading through the phase.
 const loading = runRoute([5, 2], [5, 10], 'loading');
 ok('loading carrier keeps heading, does not spin or travel',
-  Math.abs(loading.heading) < 0.01 && loading.travelled < 0.01,
+  Math.abs(loading.heading - Math.PI / 2) < 0.01
+  && loading.travelled < 0.01,
   `heading=${loading.heading.toFixed(3)} ` +
   `travelled=${loading.travelled.toFixed(3)}`);
 
