@@ -1169,7 +1169,14 @@ export function advisorIdleProductionCube(
   // quarry, coal/iron/copper/gold/gem mines, oil well)
   // was absent too — a stopped wood/stone/metal gatherer
   // beside sellable bread ordered a shop before repair.
-  const themes=wanted?[wanted]:['wheat_farm','farm','sea','orchard','palm_grove','apiary','tea_farm','pasture','sheep_pasture','cotton_farm','flax_farm','rubber_grove','forest','quarry','coal_mine','iron_mine','copper_mine','gold_mine','gem_mine','oil_well','bakery','mill'];
+  // V3.2607: every industry producer (weaver, clothing
+  // factory, tannery, shoe workshop, blacksmith,
+  // carpenter, brick kiln, glass/steel furnaces, gear
+  // workshop, workshop, jeweler) was absent the same
+  // way — a stopped manufacture link beside sellable
+  // bread ordered a shop before repair. Restaurant/cafe
+  // are service and stay out.
+  const themes=wanted?[wanted]:['wheat_farm','farm','sea','orchard','palm_grove','apiary','tea_farm','pasture','sheep_pasture','cotton_farm','flax_farm','rubber_grove','forest','quarry','coal_mine','iron_mine','copper_mine','gold_mine','gem_mine','oil_well','weaver','clothing_factory','tannery','shoe_workshop','blacksmith','carpenter','brick_kiln','glass_furnace','steel_furnace','gear_workshop','workshop','jeweler','bakery','mill'];
   for(const themeId of themes){
     // Per-cube truth (V3.2536): a full-crew building must not
     // hide a second building of the same theme stuck on a
