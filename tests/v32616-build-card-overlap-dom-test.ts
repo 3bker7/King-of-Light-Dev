@@ -57,17 +57,27 @@ class FakeEl {
   dataset: Record<string, string> = {};
   children: FakeEl[] = [];
   parent: FakeEl | null = null;
+  parentElement: FakeEl | null = null;
+  style = { overflowX: 'visible', overflowY: 'visible' };
+  clientLeft = 0; clientTop = 0;
+  clientWidth = 0; clientHeight = 0;
+  offsetWidth = 0; offsetHeight = 0;
   constructor(public rect: Rect, attrs: Record<string, string> = {}) {
     for (const [k, v] of Object.entries(attrs)) {
       if (k === 'data-build-card') this.dataset.buildCard = v;
       if (k === 'data-build-card-touch') this.dataset.buildCardTouch = v;
     }
     this.attrs = attrs;
+    this.clientWidth = rect.width;
+    this.clientHeight = rect.height;
+    this.offsetWidth = rect.width;
+    this.offsetHeight = rect.height;
   }
   attrs: Record<string, string>;
   tagName = 'DIV';
   getAttribute(k: string) { return this.attrs[k] ?? null; }
-  add(c: FakeEl) { c.parent = this; this.children.push(c); return c; }
+  add(c: FakeEl) { c.parent = this; c.parentElement = this;
+    this.children.push(c); return c; }
   contains(o: FakeEl): boolean {
     let el: FakeEl | null = o;
     while (el) { if (el === this) return true; el = el.parent; }
@@ -103,6 +113,10 @@ class FakeEl {
 }
 class FakeDoc extends FakeEl {
   cover: FakeEl | null = null;
+  defaultView = {
+    innerWidth: 390, innerHeight: 844,
+    getComputedStyle: (el: FakeEl) => el.style,
+  };
   constructor() { super({ x: 0, y: 0, width: 0, height: 0 }); }
   elementsFromPoint(x: number, y: number): FakeEl[] {
     const hits: FakeEl[] = [];

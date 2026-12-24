@@ -1,5 +1,8 @@
 /**
  * V3.2616 — diagnostic DOM guard for build-card overlap.
+ * V3.2619 — scroll clipping: the visible region is the
+ * card rect intersected with the viewport and every
+ * clipping ancestor, axis by axis (see below).
  *
  * The reported build-card overlap root was never proven
  * live, so no CSS changes ship on a guess (HOLD). This
@@ -12,13 +15,19 @@
  *
  * Acceptance the report encodes: pairwise card
  * intersection area 0, every touch target >= 44x44, and
- * elementsFromPoint at each fully-visible card centre
+ * elementsFromPoint at each visible card centre
  * resolves to that same card (nothing painted over it).
- * Cards clipped by the scroll sheet are still measured
- * for intersection/touch, but their centre hit is
- * reported 'clipped', never counted as covered — normal
- * scroll clipping is not an overlap defect.
- * Purely local, zero requests, nothing player-visible.
+ * A card's visible region is its rect intersected with
+ * the viewport and every clipping ancestor (overflow
+ * hidden/clip/auto/scroll), axis by axis. Centre
+ * outside that region is 'clipped' and is never
+ * hit-tested or counted as covered — normal scroll
+ * clipping is not an overlap defect. Centre inside it
+ * is hit-tested even when the card is partly clipped.
+ * Assumes cards in normal flow (no fixed/absolute
+ * escape, contain:paint, clip-path or clip margin in
+ * the card path). Purely local, zero requests, nothing
+ * player-visible.
  */
 export interface BuildCardRect {
   x: number;
@@ -34,8 +43,11 @@ export interface BuildCardTouchTarget extends BuildCardRect {
 export interface BuildCardMeasurement {
   id: string;
   rect: BuildCardRect;
+  /** Card rect ∩ viewport ∩ clipping ancestors, or
+   *  null when nothing of the card can paint. */
+  visibleRect: BuildCardRect | null;
   touchTargets: BuildCardTouchTarget[];
-  /** 'own' | 'covered' | 'clipped' (centre not fully visible) */
+  /** 'own' | 'covered' | 'clipped' (centre not visible) */
   centreHit: 'own' | 'covered' | 'clipped';
   coveredBy: string | null;
 }
@@ -67,6 +79,85 @@ const toRect = (el: Element): BuildCardRect => {
   return { x: r.left, y: r.top, width: r.width, height: r.height };
 };
 
+const CLIPPING_OVERFLOW = new Set(
+  ['hidden', 'clip', 'auto', 'scroll']);
+
+/** Padding box of an ancestor: the region its overflow
+ *  actually clips descendants to. */
+const clipRectOf = (el: Element): BuildCardRect => {
+  const r = toRect(el);
+  const anyEl = el as any;
+  const left = Number(anyEl.clientLeft) || 0;
+  const top = Number(anyEl.clientTop) || 0;
+  const width = Number(anyEl.clientWidth);
+  const height = Number(anyEl.clientHeight);
+  // client* are unscaled layout units; the rect is in
+  // viewport units. Scale by the transform ratio so a
+  // panel-rise scale(0.985) ancestor clips where it
+  // actually paints, border and scrollbar excluded.
+  const offsetWidth = Number(anyEl.offsetWidth);
+  const offsetHeight = Number(anyEl.offsetHeight);
+  const scaleX = offsetWidth > 0 ? r.width / offsetWidth : 1;
+  const scaleY = offsetHeight > 0 ? r.height / offsetHeight : 1;
+  return {
+    x: r.x + left * scaleX,
+    y: r.y + top * scaleY,
+    width: Number.isFinite(width) && width > 0
+      ? width * scaleX : Math.max(0, r.width - left * scaleX),
+    height: Number.isFinite(height) && height > 0
+      ? height * scaleY : Math.max(0, r.height - top * scaleY),
+  };
+};
+
+const overflowOf = (root: Document, el: Element) => {
+  try {
+    const view = root.defaultView as any;
+    const style = view?.getComputedStyle?.(el) ??
+      (el as any).style;
+    return {
+      x: String(style?.overflowX ?? 'visible'),
+      y: String(style?.overflowY ?? 'visible'),
+    };
+  } catch {
+    return { x: 'visible', y: 'visible' };
+  }
+};
+
+/** Where this card can actually paint: its rect cut by
+ *  the viewport and by every clipping ancestor, each
+ *  axis judged by that axis's overflow alone. */
+export function cardVisibleRect(
+  root: Document,
+  el: Element,
+  rect: BuildCardRect,
+  viewport: { width: number; height: number },
+): BuildCardRect | null {
+  let left = Math.max(rect.x, 0);
+  let top = Math.max(rect.y, 0);
+  let right = Math.min(rect.x + rect.width, viewport.width);
+  let bottom = Math.min(rect.y + rect.height, viewport.height);
+  let ancestor = (el as any).parentElement as Element | null;
+  while (ancestor) {
+    const overflow = overflowOf(root, ancestor);
+    if (CLIPPING_OVERFLOW.has(overflow.x) ||
+        CLIPPING_OVERFLOW.has(overflow.y)) {
+      const clip = clipRectOf(ancestor);
+      if (CLIPPING_OVERFLOW.has(overflow.x)) {
+        left = Math.max(left, clip.x);
+        right = Math.min(right, clip.x + clip.width);
+      }
+      if (CLIPPING_OVERFLOW.has(overflow.y)) {
+        top = Math.max(top, clip.y);
+        bottom = Math.min(bottom, clip.y + clip.height);
+      }
+    }
+    ancestor = (ancestor as any).parentElement as Element | null;
+  }
+  if (right <= left || bottom <= top) return null;
+  return { x: left, y: top, width: right - left,
+    height: bottom - top };
+}
+
 export function measureBuildCardOverlap(
   root: Document,
   viewport: { width: number; height: number } = {
@@ -87,17 +178,28 @@ export function measureBuildCardOverlap(
       kind: t.getAttribute('data-build-card-touch') ?? '',
       ...toRect(t),
     }));
-    const fullyVisible =
-      rect.x >= -0.5 && rect.y >= -0.5 &&
-      rect.x + rect.width <= viewport.width + 0.5 &&
-      rect.y + rect.height <= viewport.height + 0.5 &&
-      rect.width > 0 && rect.height > 0;
+    // Fail closed: without computed overflow or hit
+    // testing the centre is unmeasured, never guessed.
+    const canMeasure =
+      typeof (root.defaultView as any)?.getComputedStyle ===
+        'function' &&
+      typeof root.elementsFromPoint === 'function';
+    const visibleRect = canMeasure &&
+        rect.width > 0 && rect.height > 0
+      ? cardVisibleRect(root, el, rect, viewport)
+      : null;
+    const cx = rect.x + rect.width / 2;
+    const cy = rect.y + rect.height / 2;
+    // Half-open [left, right) x [top, bottom): a centre
+    // exactly on the clip edge does not paint there.
+    const centreVisible = visibleRect !== null &&
+      cx >= visibleRect.x &&
+      cx < visibleRect.x + visibleRect.width &&
+      cy >= visibleRect.y &&
+      cy < visibleRect.y + visibleRect.height;
     let centreHit: BuildCardMeasurement['centreHit'] = 'clipped';
     let coveredBy: string | null = null;
-    if (fullyVisible &&
-        typeof root.elementsFromPoint === 'function') {
-      const cx = rect.x + rect.width / 2;
-      const cy = rect.y + rect.height / 2;
+    if (centreVisible) {
       const stack = root.elementsFromPoint(cx, cy);
       // The topmost hit must BE this card or inside it.
       // Searching the stack for the first card would call
@@ -119,7 +221,8 @@ export function measureBuildCardOverlap(
             : null;
       }
     }
-    return { id, rect, touchTargets, centreHit, coveredBy };
+    return { id, rect, visibleRect, touchTargets,
+      centreHit, coveredBy };
   });
 
   const intersections: BuildCardOverlapReport['intersections'] = [];
@@ -149,7 +252,11 @@ export function measureBuildCardOverlap(
       (m, x) => Math.max(m, x.area), 0),
     smallTouchTargets,
     coveredCentres,
-    ok: cards.length > 0 && intersections.length === 0 &&
+    // An all-clipped report verified nothing: ok needs
+    // at least one centre actually hit-tested own.
+    ok: cards.length > 0 &&
+      cards.some((c) => c.centreHit === 'own') &&
+      intersections.length === 0 &&
       smallTouchTargets.length === 0 &&
       coveredCentres.length === 0,
   };
