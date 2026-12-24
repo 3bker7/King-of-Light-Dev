@@ -119,7 +119,12 @@ check('divergent ledger reconciled, no invented 7 units',
   auditInventoryAuthority(hydratedDivergent).problemsAr.join(';'));
 
 // Material pulse: six chains, Arabic, honest ledger-only declaration.
-const pulse = deriveMaterialChainPulse(hydrateGameState(restored));
+// V3.2597: the generic shop no longer counts as a fish
+// building; place a real sea so the sea assertion reads it.
+const pulseState: any = hydrateGameState(restored);
+Object.assign(pulseState.cubes.find((c: any) => c.id === 128),
+  { themeId: 'sea', secondThemeId: null, owner: 'player' });
+const pulse = deriveMaterialChainPulse(pulseState);
 check('pulse covers six chains', pulse.chains.length === 6);
 check('pulse authority line present', pulse.authorityLineAr.includes('سلطة مخزون واحدة'));
 check('pulse declares ledger-only goods honestly',

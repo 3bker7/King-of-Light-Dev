@@ -1740,6 +1740,7 @@ export const CURATED = [
   'tests/v32594-advisor-fiber-dispatch-truth-test.ts',
   'tests/v32595-advisor-cloth-dispatch-truth-test.ts',
   'tests/v32596-advisor-cloth-stranded-factory-test.ts',
+  'tests/v32597-fish-chain-shop-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

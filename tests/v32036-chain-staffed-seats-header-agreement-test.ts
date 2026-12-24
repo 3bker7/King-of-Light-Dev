@@ -31,6 +31,12 @@ ok('header forms 0/1/2/3/11',
   [0, 1, 2, 3, 11].map(header).join(' | '));
 
 const state: any = createFreshGameState(1_700_000_000_000, 4242);
+// V3.2597: fresh state has a shop but no sea; the generic
+// shop no longer counts as a fish building, so place a
+// real (unstaffed) sea for the zero-seats reading.
+Object.assign(state.cubes.find((c: any) => c.id === 128),
+  { themeId: 'sea', secondThemeId: null, owner: 'player' });
+state.citizens = []; state.population = 0;
 const fish = deriveMaterialChainPulse(state).chains
   .find((c) => c.id === 'fish');
 ok('fish chain zero seats plural header kept',

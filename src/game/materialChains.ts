@@ -355,7 +355,10 @@ const CHAIN_THEMES: Record<string, readonly ThemeId[]> = {
   clothes: ['cotton_farm', 'flax_farm', 'weaver', 'clothing_factory', 'clothing_shop'],
   leather: ['pasture', 'tannery', 'shoe_workshop', 'clothing_shop'],
   tools: ['iron_mine', 'forest', 'blacksmith', 'carpenter'],
-  fish: ['sea', 'shop'],
+  // V3.2597: the generic shop is broker for every good,
+  // not a fish building — two shops and no sea printed
+  // «2 مبنيان» with shop seats/blocker as the fish chain's.
+  fish: ['sea'],
   wood: ['forest'],
   stone: ['quarry'],
 };
