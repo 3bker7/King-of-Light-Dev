@@ -1192,28 +1192,30 @@ export function TutorialOverlay({ identity, active, presented = false,
           Slim bar only; advisor stands 3D in world.
           V3.2503: every beat incl. place placed by the
           dodge engine — never pinned over pill/mark. */}
-      {/* V3.2580: Cairo line box is ~25px at 16px font,
-          ~19px at 12px (Instinct live overflow 5/3/3px
-          scroll-vs-client); leading matches it and card
-          py-0.5 pays, so worst card 68->71px, 1-line
-          60->52px, reserve band + zero cover intact. */}
+      {/* V3.2583: Instinct live V3.2581 measured the
+          painted Cairo line box 2px taller per line
+          than V3.2580 leading (title 27/25, sub 40/38,
+          numbers 21/19 scroll-vs-client, both
+          orientations). Leading matches the measured
+          box; worst card 71->77px, landscape reserve
+          widened 6px so zero cover stays intact. */}
       <div ref={cardRef}
         style={place ? { left: place.x, top: place.y,
               width: 'min(360px, calc(100vw - 16px))' } : undefined}
         className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 rounded-full border-2 border-[#C9962E] bg-[#FBF3DF]/97 py-0.5 pe-1.5 ps-4 shadow-2xl ${place ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
         <div aria-live="polite" className="min-w-0 flex-1">
-          <p className="text-base font-black leading-[25px] text-[#14524A]">
+          <p className="text-base font-black leading-[27px] text-[#14524A]">
             {celebrating ? 'أحسنت يا ملك!'
               : beat ? beat.labelAr : 'خلصت الخطوة دي'}
           </p>
           {!celebrating && (
-            <p className="text-xs font-bold leading-[19px] text-[#6B5636]">
+            <p className="text-xs font-bold leading-[21px] text-[#6B5636]">
               {step.textAr}
             </p>
           )}
         </div>
         {!jitStepId && !replay && (
-          <span className="shrink-0 text-xs font-extrabold leading-[19px] text-[#8A6D2F]">
+          <span className="shrink-0 text-xs font-extrabold leading-[21px] text-[#8A6D2F]">
             {index + 1}/{TUTORIAL_MAIN_STEPS.length}
           </span>
         )}

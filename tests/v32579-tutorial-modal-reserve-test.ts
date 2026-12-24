@@ -40,8 +40,8 @@ ok('css reserves portrait modal band',
   css.includes('calc(100dvh - 252px)') &&
   css.includes('margin-bottom: 100px'));
 ok('css reserves landscape modal band',
-  css.includes('calc(100dvh - 208px)') &&
-  css.includes('margin-bottom: 84px'));
+  css.includes('calc(100dvh - 214px)') &&
+  css.includes('margin-bottom: 90px'));
 ok('modal placement counts bottom homes',
   overlay.includes('bottomHomeRects') &&
   overlay.includes('...bottomHomeRects'));
@@ -97,8 +97,8 @@ ok('portrait sheet card clear of sheet/nav/stamp',
 // Landscape settings, reserve 84: panel max-h 390-208=182
 // (V3.2581, was 154 — zero visible settings line),
 // margin-bottom 84 -> top62 bottom244.
-const lPanel = { x: 230, y: 62, w: 384, h: 182 };
-const lStamp = { x: 230, y: 209, w: 384, h: 35 };
+const lPanel = { x: 230, y: 62, w: 384, h: 176 };
+const lStamp = { x: 230, y: 203, w: 384, h: 35 };
 const lInGame = { x: 8, y: 366, w: 72, h: 16 };
 const lHeader = { x: 0, y: 0, w: 844, h: 44 };
 const lNav = { x: 0, y: 326, w: 844, h: 64 };

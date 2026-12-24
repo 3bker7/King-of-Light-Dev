@@ -34,11 +34,11 @@ const overlay = readFileSync(
   'src/components/TutorialOverlay.tsx', 'utf8');
 // Measured natural line boxes: 20+5 title, 16+3 sub/numbers.
 ok('title leading covers Cairo line box',
-  overlay.includes('text-base font-black leading-[25px]'));
+  overlay.includes('text-base font-black leading-[27px]'));
 ok('sub leading covers Cairo line box',
-  overlay.includes('text-xs font-bold leading-[19px]'));
+  overlay.includes('text-xs font-bold leading-[21px]'));
 ok('step numbers leading covers Cairo line box',
-  overlay.includes('text-xs font-extrabold leading-[19px]'));
+  overlay.includes('text-xs font-extrabold leading-[21px]'));
 ok('no tight leading left on card text',
   !overlay.includes('text-base font-black leading-5') &&
   !overlay.includes('text-xs font-bold leading-4'));
@@ -57,10 +57,10 @@ for (const s of ['خلصت الخطوة دي',
 // Geometry: content = max(text, 44 button); card adds
 // py 2+2 and border 2+2.
 const cardH = (subLines: number) =>
-  Math.max(25 + 19 * subLines, 44) + 4 + 4;
-ok('worst 2-line card 71px (was 68)',
-  cardH(2) === 71, String(cardH(2)));
-ok('1-line card 52px (was 60)', cardH(1) === 52, String(cardH(1)));
+  Math.max(27 + 21 * subLines, 44) + 4 + 4;
+ok('worst 2-line card 77px (was 71)',
+  cardH(2) === 77, String(cardH(2)));
+ok('1-line card 56px', cardH(1) === 56, String(cardH(1)));
 
 const overlap = (a: any, b: any) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *

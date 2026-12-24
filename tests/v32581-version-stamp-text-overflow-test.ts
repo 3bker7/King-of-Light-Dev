@@ -57,7 +57,7 @@ ok('settings footer 35px, scroll area pays',
 const overlap = (a: any, b: any) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-const card = { w: 360, h: 71 };
+const card = { w: 360, h: 77 };
 
 // Portrait reserve model, taller stamps: settings footer
 // y633 h35 (panel bottom 668), in-game stamp y757 h19
@@ -90,10 +90,10 @@ ok('portrait taller stamps still zero vs panel/stamps/nav/top',
 // is 82px for the 71px card.
 const css = readFileSync('src/index.css', 'utf8');
 ok('landscape reserve leaves a visible settings line',
-  css.includes('max-height: calc(100dvh - 208px) !important;') &&
-  182 - 76 - 35 - 32 >= 24);
-const lPanel = { x: 230, y: 62, w: 384, h: 182 };
-const lStamp = { x: 230, y: 209, w: 384, h: 35 };
+  css.includes('max-height: calc(100dvh - 214px) !important;') &&
+  176 - 76 - 35 - 32 >= 24);
+const lPanel = { x: 230, y: 62, w: 384, h: 176 };
+const lStamp = { x: 230, y: 203, w: 384, h: 35 };
 const lInGame = { x: 8, y: 303, w: 72, h: 19 };
 const lHeader = { x: 0, y: 0, w: 844, h: 44 };
 const lNav = { x: 0, y: 326, w: 844, h: 64 };
