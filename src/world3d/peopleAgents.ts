@@ -6620,14 +6620,30 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // a mine while WORKING (role+work change in
             // one sync) kept his old place/state and dug
             // at the palace all shift.
+            // V3.2678: the same stale work spot is
+            // booked by a prayer return to work
+            // (RETURNING_FROM_PRAYER, returnTarget
+            // work) — demolishing the job building
+            // to no work left workSpot null and the
+            // visible return walker matched none of
+            // the states below, so he walked to the
+            // empty plot and stood WORKING on it.
+            // Clear the prayer-return fields too so
+            // the fresh routine is not read as a
+            // prayer flow (completion was recorded
+            // before the return walk).
             workChanged &&
             (existing.workSpot ||
               existing.insideBuilding ||
               existing.state === 'WORKING' ||
               existing.state === 'TO_WORK' ||
-              existing.state === 'ENTERING_BUILDING')
+              existing.state === 'ENTERING_BUILDING' ||
+              (existing.state === 'RETURNING_FROM_PRAYER' &&
+                existing.prayerReturnTarget === 'work'))
           ) {
             this.exitIndoorAtDoorstep(existing);
+            existing.prayerReturnTarget = null;
+            existing.prayerMosqueSpot = null;
             existing.state = 'AT_HOME';
             existing.stateTimer = 0.1;
             this.assignNextRoutine(existing);
