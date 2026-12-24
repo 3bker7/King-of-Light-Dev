@@ -28,6 +28,9 @@ const elders = [900, 901, 902, 903, 904, 905].map((id) => ({
 }));
 const withClothes = (clothes: number): any => ({
   ...base,
+  // V3.2586: ready clothes to fill with — zero stock + no
+  // chain ranks the chain first, not the shortfall line.
+  warehouse: { ...base.warehouse, clothes: 10 },
   citizens: [...base.citizens, ...elders],
   population: base.population + 6,
   chains: {

@@ -30,6 +30,8 @@ const withElders = (elderCount: number, clothes: number): any => {
   }));
   return {
     ...base,
+    // V3.2586: ready clothes — zero stock ranks chain first.
+    warehouse: { ...base.warehouse, clothes: 10 },
     citizens: [...base.citizens, ...elders],
     population: base.population + elderCount,
     chains: {

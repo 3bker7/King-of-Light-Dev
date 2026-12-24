@@ -29,6 +29,9 @@ const elders = [900, 901, 902, 903, 904, 905].map((id) => ({
 // The clothing shop stands staffed but its stock is empty.
 const fresh: any = {
   ...base,
+  // V3.2586: ready clothes to fill with — zero stock + no
+  // chain ranks the chain first, not «املأ».
+  warehouse: { ...base.warehouse, clothes: 10 },
   citizens: [...base.citizens, ...elders],
   population: base.population + 6,
   // V3.1327: stocked food shelf, or the advisor names it first.

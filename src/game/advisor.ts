@@ -1222,6 +1222,95 @@ export function advisorProductionPending(
       .some((t) => staffedThemes.includes(t));
 }
 
+/** V3.2586 owner: the advisor ordered a clothing shop
+ * (65 gold) with outfit-less citizens, clothes/cotton/
+ * cloth 0/0/0 and no clothing chain staffed — the shop
+ * would sell nothing. Rank gather -> manufacture ->
+ * trade: fiber farm -> weaver -> factory -> shop. Null
+ * only when ready clothes exist or the chain is really
+ * running toward them, so ordering/filling the shop is
+ * honest. A starved downstream building alone (factory
+ * with no cloth/fiber) does not count as running. */
+export function advisorClothingOpportunity(
+  warehouse: Partial<Record<string, number>> | undefined,
+  staffedThemes: readonly string[],
+  needingOutfit = 0,
+): { themeId: string; titleAr: string; reasonAr: string;
+  buttonAr: string } | null {
+  const qty = (k: string) =>
+    Math.max(0, warehouse?.[k] ?? 0);
+  const staffed = new Set(staffedThemes);
+  const who = needingOutfit > 0
+    ? `فيه ${citizensCountAr(needingOutfit)} بلا طقم — `
+    : '';
+  if (qty('clothes') > 0) return null;
+  if (qty('cloth') > 0) {
+    return staffed.has('clothing_factory') ? null
+      : { themeId: 'clothing_factory',
+          titleAr: 'ابدأ من هنا: ابنِ مصنع ملابس',
+          reasonAr: `${who}عندك قماش، المصنع يخيطه ملابس.`,
+          buttonAr: 'جهّز مصنع ملابس' };
+  }
+  const fiber = qty('cotton') + qty('flax') + qty('wool');
+  if (fiber > 0) {
+    if (!staffed.has('weaver'))
+      return { themeId: 'weaver',
+        titleAr: 'ابدأ من هنا: ابنِ ورشة نسيج',
+        reasonAr: `${who}عندك ألياف، النسيج يعمل قماشًا.`,
+        buttonAr: 'جهّز ورشة نسيج' };
+    return staffed.has('clothing_factory') ? null
+      : { themeId: 'clothing_factory',
+          titleAr: 'ابدأ من هنا: ابنِ مصنع ملابس',
+          reasonAr: `${who}النسيج شغال، المصنع يخيط ملابس.`,
+          buttonAr: 'جهّز مصنع ملابس' };
+  }
+  const gathering = ['flax_farm', 'cotton_farm',
+    'sheep_pasture'].some((t) => staffed.has(t));
+  if (gathering) {
+    if (!staffed.has('weaver'))
+      return { themeId: 'weaver',
+        titleAr: 'ابدأ من هنا: ابنِ ورشة نسيج',
+        reasonAr: `${who}الألياف بتتزرع، النسيج يعمل قماشًا.`,
+        buttonAr: 'جهّز ورشة نسيج' };
+    return staffed.has('clothing_factory') ? null
+      : { themeId: 'clothing_factory',
+          titleAr: 'ابدأ من هنا: ابنِ مصنع ملابس',
+          reasonAr: `${who}النسيج شغال، المصنع يخيط ملابس.`,
+          buttonAr: 'جهّز مصنع ملابس' };
+  }
+  // Flax: same cost/output as cotton, faster cycle
+  // (75s vs 90s, constants.ts) — the smart first fiber.
+  return { themeId: 'flax_farm',
+    titleAr: 'ابدأ من هنا: ازرع كتانًا',
+    reasonAr: `${who}مفيش ملابس للبيع، نزرع كتانًا.`,
+    buttonAr: 'جهّز مزرعة كتان' };
+}
+
+/** V3.2586: a standing but unstaffed/stopped clothing
+ * chain building is opened, not replaced (same law as
+ * advisorIdleProductionCube, per-cube). */
+export function advisorIdleClothingCube(
+  state: Pick<GameState, 'cubes' | 'population' | 'citizens'>,
+  themeId: string,
+): { cubeId: number; themeId: string } | null {
+  const citizens = state.citizens ?? [];
+  const population = Math.max(0,
+    Math.trunc(state.population ?? citizens.length));
+  const staffing = computeStaffing(
+    state.cubes ?? [], population, citizens);
+  const themes = themeId === 'flax_farm'
+    ? ['flax_farm', 'cotton_farm'] : [themeId];
+  for (const t of themes) {
+    const cube = (state.cubes ?? []).find((c) =>
+      c.owner === 'player' &&
+      ([0, 1] as const).some((slot) =>
+        (slot === 0 ? c.themeId : c.secondThemeId) === t &&
+        !staffing.staffedSlots.has(makeSlotKey(c.id, slot))));
+    if (cube) return { cubeId: cube.id, themeId: t };
+  }
+  return null;
+}
+
 // ── First-minute guidance (V3.289, Instinct defect on V3.285) ─────
 // After the story the map gave a new player no first step: no
 // «ابدأ من هنا», the advisor showed statistics with no named step,
@@ -1883,6 +1972,33 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   if (needingOutfit > 0) {
     const clothing = advisorClothingShopState(
       state.cubes ?? [], citizens, population, state.chains?.stores);
+    // V3.2586 owner: no shop order/fill with nothing
+    // sellable and no chain running — rank the chain
+    // first (gather -> manufacture -> trade). A stocked
+    // shop covering everyone stays covered/silent.
+    const clothingCovered = clothing.working &&
+      clothing.stockTotal >= needingOutfit;
+    const clothingOpp = clothingCovered ? null
+      : advisorClothingOpportunity(state.warehouse,
+          advisorStaffedThemes(state), needingOutfit);
+    if (clothingOpp) {
+      const idleChain = advisorIdleClothingCube(
+        state, clothingOpp.themeId);
+      if (idleChain) {
+        return step({ id: 'clothing',
+          titleAr: 'ابدأ من هنا: شغّل مكان الإنتاج القائم',
+          reasonAr: 'مكان الإنتاج موجود واقف — افتحه وشغّله أولًا.',
+          buttonAr: 'افتح مكان الإنتاج',
+          action: { type: 'focus_cube',
+            cubeId: idleChain.cubeId } });
+      }
+      return step({ id: 'clothing',
+        titleAr: clothingOpp.titleAr,
+        reasonAr: clothingOpp.reasonAr,
+        buttonAr: clothingOpp.buttonAr,
+        action: { type: 'arm_theme',
+          themeId: clothingOpp.themeId as never } });
+    }
     if (clothing.working && clothing.stockTotal < needingOutfit &&
         clothing.workingCubeId !== null) {
       // V3.1325: staffed but empty shelves sell nobody an

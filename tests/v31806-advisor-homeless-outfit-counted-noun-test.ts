@@ -81,7 +81,8 @@ for (const [n, expected] of [
     };
   });
   s.population = n;
-  s.warehouse = { ...s.warehouse, water: 500, crops: 500, bread: 500 };
+  // V3.2586: ready clothes — zero stock ranks chain first.
+  s.warehouse = { ...s.warehouse, water: 500, crops: 500, bread: 500, clothes: 500 };
   s.chains = { ...(s.chains ?? {}), stores: {} };
   s.chains.stores[`${shop.id}:0`] = { bread: 50 };
   const step = deriveFirstStep(s, 2);

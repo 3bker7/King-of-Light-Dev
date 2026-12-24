@@ -1,0 +1,134 @@
+// V3.2586 — advisor ordered «ابنِ محل ملابس» (65 gold)
+// with 8 outfit-less citizens, warehouse clothes/cotton/
+// cloth 0/0/0 and no clothing chain staffed: the shop
+// would sell nothing (owner 2026-12-23 gather ->
+// manufacture -> trade, «نتاجر بإيه واحنا معندناش موارد»).
+// Rank the real chain first; ready clothes or a running
+// chain still order/fill the shop.
+import { readFileSync } from 'node:fs';
+import * as advisor from '../src/game/advisor';
+import { createFreshGameState, gameReducer }
+  from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+
+let pass = 0, fail = 0;
+const ok = (n: string, c: boolean, d = '') => {
+  c ? pass++ : fail++;
+  console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
+};
+const num = (v: string) => Number(v.replace('V3.', ''));
+ok('version at least V3.2586', num(GAME_VERSION) >= 2586,
+  GAME_VERSION);
+ok('guard listed', readFileSync('scripts/run-tests.mjs', 'utf8')
+  .includes(
+    "'tests/v32586-advisor-clothing-chain-first-test.ts'"));
+
+const opp = (w: any, staffed: string[]) =>
+  (advisor as any).advisorClothingOpportunity?.(w, staffed, 8);
+
+// Chain ranking, unit level.
+ok('zero stock no chain -> gather flax first',
+  opp({}, [])?.themeId === 'flax_farm', JSON.stringify(opp({}, [])));
+ok('ready clothes -> shop is right (null)',
+  opp({ clothes: 5 }, []) === null);
+ok('cloth, no factory -> factory',
+  opp({ cloth: 5 }, [])?.themeId === 'clothing_factory');
+ok('cloth + staffed factory -> shop right (null)',
+  opp({ cloth: 5 }, ['clothing_factory']) === null);
+ok('cotton, no weaver -> weaver',
+  opp({ cotton: 5 }, [])?.themeId === 'weaver');
+ok('wool, no weaver -> weaver',
+  opp({ wool: 5 }, [])?.themeId === 'weaver');
+ok('fiber + staffed weaver+factory -> null',
+  opp({ cotton: 5 }, ['weaver', 'clothing_factory']) === null);
+ok('staffed flax farm only -> weaver next',
+  opp({}, ['flax_farm'])?.themeId === 'weaver');
+ok('staffed flax+weaver -> factory next',
+  opp({}, ['flax_farm', 'weaver'])?.themeId ===
+    'clothing_factory');
+ok('full chain staffed -> shop right (null)',
+  opp({}, ['flax_farm', 'weaver', 'clothing_factory']) === null);
+ok('starved factory alone -> gather first',
+  opp({}, ['clothing_factory'])?.themeId === 'flax_farm');
+ok('opp lines under 12 words',
+  [opp({}, []), opp({ cloth: 5 }, []), opp({ cotton: 5 }, [])]
+    .every((o: any) => o &&
+      [o.titleAr, o.reasonAr, o.buttonAr]
+        .every((s: string) => s.split(/\s+/).length < 12)),
+  JSON.stringify(opp({}, [])));
+
+// Reproduced state: fresh kingdom, basics covered,
+// 8 outfit-less, warehouse 0/0/0, no clothing chain.
+const base: any = createFreshGameState(1_700_000_000_000, 4242);
+const elders = [900, 901].map((id) => ({
+  ...base.citizens[0], id, spouseId: null, birthMonth: -65,
+  jobCubeId: null, jobSlot: null, jobThemeId: null,
+  cvFiled: true,
+}));
+function state(warehouse: any, cubes?: any, extra = 2) {
+  const folks = [900,901,902,903,904,905].slice(0, extra)
+    .map((id) => ({ ...base.citizens[0], id, spouseId: null,
+      birthMonth: -65, jobCubeId: null, jobSlot: null,
+      jobThemeId: null, cvFiled: true }));
+  return {
+    ...base,
+    chains: { ...base.chains, stores: {
+      ...base.chains.stores,
+      '119:1': { crops: 10 }, '129:0': { crops: 10 } } },
+    citizens: [...base.citizens, ...folks],
+    population: base.population + extra,
+    cubes: cubes ?? base.cubes.map((c: any) =>
+      c.id === 118 ? { ...c, secondThemeId: 'school' } : c),
+    warehouse: { ...base.warehouse, clothes: 0, cotton: 0,
+      cloth: 0, flax: 0, wool: 0, ...warehouse },
+  };
+}
+let step: any = advisor.deriveFirstStep(state({}), 2);
+ok('zero stock: no clothing-shop order',
+  !(step.action.type === 'arm_theme' &&
+    step.action.themeId === 'clothing_shop'),
+  JSON.stringify(step));
+ok('zero stock: arms flax farm, names shortage',
+  step.id === 'clothing' &&
+  step.action.type === 'arm_theme' &&
+  step.action.themeId === 'flax_farm' &&
+  step.reasonAr.includes('بلا طقم'),
+  JSON.stringify(step));
+
+step = advisor.deriveFirstStep(state({ clothes: 10 }), 2);
+ok('ready clothes still order clothing shop',
+  step.action.type === 'arm_theme' &&
+  step.action.themeId === 'clothing_shop',
+  JSON.stringify(step));
+
+step = advisor.deriveFirstStep(state({ cloth: 10 }), 2);
+ok('cloth still orders factory before shop',
+  step.action.type === 'arm_theme' &&
+  step.action.themeId === 'clothing_factory',
+  JSON.stringify(step));
+
+// Staffed empty clothing shop, nothing anywhere to fill
+// it: chain first, not «املأ محل الملابس».
+const shopCubes = base.cubes.map((c: any) =>
+  c.id === 118 ? { ...c, secondThemeId: 'school' }
+  : c.id === 143 ? { ...c, themeId: 'clothing_shop' } : c);
+step = advisor.deriveFirstStep(state({}, shopCubes, 6), 2);
+ok('empty shop + zero stock: no fill order',
+  !step.titleAr.includes('املأ محل الملابس') &&
+  step.action.themeId === 'flax_farm',
+  JSON.stringify(step));
+step = advisor.deriveFirstStep(
+  state({ clothes: 10 }, shopCubes, 6), 2);
+ok('empty shop + ready clothes: fill still right',
+  step.titleAr.includes('املأ محل الملابس'),
+  JSON.stringify(step));
+
+let sim: any = createFreshGameState(1_700_000_000_000, 4242);
+for (let i = 0; i < 60; i++)
+  sim = gameReducer(sim, { type: 'TICK' } as any);
+ok('60 tick simulation sound',
+  Number.isFinite(sim.gold) && sim.population >= 0,
+  `gold=${sim.gold} pop=${sim.population}`);
+
+console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exit(1);
