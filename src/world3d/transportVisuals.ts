@@ -11,7 +11,7 @@ import {
   computeStreetPath, isPointOnBridgeDeck, type StreetGrid,
 } from './streetPathing';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
-import { turnToward } from './gaitMotion';
+import { turnToward, gaitBlendStep } from './gaitMotion';
 
 /**
  * V5 Prompt 7 (E3 visual): goods in transit are VISIBLE in the world.
@@ -85,6 +85,8 @@ interface ActiveVisual {
   held: boolean;
   displayFraction: number;
   lastNowTick: number | null;
+  /** V3.2656: gait intensity 0..1, ramped like a person's. */
+  gaitBlend: number;
   // V3.86 bridge journey law: the route remembers which bridges it
   // was built with, where its deck span sits along the fraction,
   // and a display fraction that walks (never teleports) toward the
@@ -476,6 +478,7 @@ export class TransportVisualsManager {
         displayFraction: TransportVisualsManager.targetFraction(
           job.phase, job.departTick, job.arriveTick, chainTick),
         lastNowTick: null,
+        gaitBlend: 0,
         held: false,
         retiring: [],
       };
@@ -564,7 +567,17 @@ export class TransportVisualsManager {
         && visual.phase !== 'loading' && visual.phase !== 'unloading'
         && visual.phase !== 'return_blocked'
         && moved;
-      tmp.y += walking ? Math.abs(Math.sin(nowTick * Math.PI * 2)) * 0.05 : 0;
+      // V3.2656: legs and bob settle like a person's. Binary
+      // `walking` snapped the swing between its full phase
+      // value (up to 0.55 rad) and zero in one frame at every
+      // loading/unloading edge and catch-up stop, and the
+      // absolute-time phase started mid-stride. Ramp the same
+      // gaitBlendStep citizens use, visible time capped at
+      // 0.1s like turnToward so a stall cannot finish the
+      // ramp in one presented frame.
+      visual.gaitBlend = gaitBlendStep(
+        visual.gaitBlend, walking ? 1 : 0, Math.min(frameDt, 0.1));
+      tmp.y += Math.abs(Math.sin(nowTick * Math.PI * 2)) * 0.05 * visual.gaitBlend;
       // V3.2633: the carrier body has a front (beard +z, legs
       // swinging on z) but rotation.y was never set — east/west
       // he crab-walked sideways, north he walked backwards.
@@ -580,7 +593,7 @@ export class TransportVisualsManager {
         }
       }
       visual.group.position.copy(tmp);
-      const swing = walking ? Math.sin(nowTick * Math.PI * 4) * 0.55 : 0;
+      const swing = Math.sin(nowTick * Math.PI * 4) * 0.55 * visual.gaitBlend;
       visual.legL.rotation.x = swing;
       visual.legR.rotation.x = -swing;
       // Retiring deck drops once the carrier is off it.

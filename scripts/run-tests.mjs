@@ -1798,6 +1798,7 @@ export const CURATED = [
   'tests/v32653-camp-stroll-partial-claim-test.ts',
   'tests/v32654-camp-house-claim-release-test.ts',
   'tests/v32655-dwell-cache-pinch-reproof-test.ts',
+  'tests/v32656-carrier-gait-blend-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
