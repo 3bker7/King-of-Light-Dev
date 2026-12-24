@@ -163,6 +163,37 @@ export function millRadii(
   return crowdedEscape
     ? [1.6, 2.2, 2.9, 3.6, 4.3] : [1.6, 2.2, 2.9];
 }
+/** V3.2623: hand tool on the procedural fallback body.
+ * Tend/hammer/saw crews wear a borrowed profession for
+ * seat and uniform (kiln miner, weaver shopkeeper,
+ * orchard farmer), but the old role-only tool switch put
+ * a pickaxe/ledger/hoe in their hands while they tend,
+ * hammer or saw — the visible work contradicted the
+ * real action (owner law 2026-12-23). With a known work
+ * theme the tool follows actionForRole; unknown theme
+ * (visitor/camp/advisor) keeps the legacy role tool. */
+export type FallbackTool =
+  | 'hoe' | 'pickaxe' | 'tray' | 'ledger'
+  | 'scroll' | 'lantern' | 'log' | 'none';
+export function fallbackToolFor(
+  role: string, themeId?: string,
+): FallbackTool {
+  const action = themeId ? actionForRole(role, themeId) : null;
+  switch (role) {
+    case 'farmer':
+      return !action || action === 'hoe' ? 'hoe' : 'none';
+    case 'miner':
+      return !action || action === 'dig' ? 'pickaxe' : 'none';
+    case 'shopkeeper':
+      return !action || action === 'serve' ? 'ledger' : 'none';
+    case 'baker': return 'tray';
+    case 'manager': return 'scroll';
+    case 'police': return 'lantern';
+    case 'woodcutter': return 'log';
+    default: return 'none';
+  }
+}
+
 /** V3.2541: crowding-separation offset cap. A WORKING body
  * stands inside his workplace or right beside it (owner law,
  * Stronghold): his logical mill wander is already capped at
@@ -395,6 +426,9 @@ interface LivingAgent {
   role: CitizenRoleId;
   /** V5 Prompt 8: last rendered wardrobe key — a change rebuilds the mesh. */
   wardrobeKey: string;
+  /** V3.2623: hand tool on the fallback body — a work-theme
+   * change under the same role rebuilds the mesh. */
+  toolKey: string;
   group: THREE.Group;
   bodyPivot: THREE.Group;
   castingPivot: THREE.Group | null;
@@ -1972,7 +2006,11 @@ export class PeopleAgentsManager {
     // Visitor body: owner's published package/style, independent
     // of this kingdom's own package toggle.
     packageOverride?: boolean,
-    outfitStyle?: number
+    outfitStyle?: number,
+    // V3.2623: real work theme, so the fallback hand tool
+    // matches the real action (tend/hammer/saw crews held
+    // pickaxe/ledger/hoe by borrowed profession).
+    workThemeId?: string
   ): {
     root: THREE.Group;
     bodyPivot: THREE.Group;
@@ -2299,49 +2337,48 @@ export class PeopleAgentsManager {
       parent.add(m);
       return m;
     };
-    switch (role) {
-      case 'farmer':
+    switch (fallbackToolFor(role, workThemeId)) {
+      case 'hoe':
         // Hoe: handle angled forward from the right hand + iron blade
         addTool(limbs.elbowR!, this.toolHandleGeo, this.caneMat, 0, -0.62, 0.1, 0.5);
         addTool(limbs.elbowR!, this.hoeBladeGeo, this.helmetMat, 0, -0.89, 0.25, 0.5);
         break;
-      case 'miner':
+      case 'pickaxe':
         // Pickaxe: handle + cross head (the miner's work tool)
         addTool(limbs.elbowR!, this.toolHandleGeo, this.caneMat, 0, -0.6, 0.06, 0.35);
         addTool(limbs.elbowR!, this.pickHeadGeo, this.helmetMat, 0, -0.85, 0.16, 0.35);
         break;
-      case 'baker':
+      case 'tray':
         // Serving tray with two loaves in the left hand
         addTool(limbs.elbowL!, this.trayGeo, this.caneMat, 0, -0.6, 0.1);
         addTool(limbs.elbowL!, this.breadGeo, this.breadMat, -0.08, -0.54, 0.1);
         addTool(limbs.elbowL!, this.breadGeo, this.breadMat, 0.09, -0.54, 0.12);
         break;
-      case 'shopkeeper':
+      case 'ledger':
         // Ledger book in the left hand
         addTool(limbs.elbowL!, this.bookGeo, this.leatherMat, 0, -0.62, 0.08, -0.25);
         break;
-      case 'manager':
+      case 'scroll':
         // Paper scroll in the right hand
         addTool(limbs.elbowR!, this.scrollGeo, this.apronWhiteMat, 0, -0.6, 0.05);
         break;
-      case 'police':
+      case 'lantern':
         // Patrol lantern in the left hand (glows warm)
         addTool(limbs.elbowL!, this.lanternGeo, this.lanternGlowMat, 0, -0.66, 0.05);
         break;
-      case 'woodcutter':
+      case 'log':
         // Cut log carried in the left hand
         addTool(limbs.elbowL!, this.logGeo, this.woodcutterMat, 0, -0.58, 0.05);
         break;
-      case 'fisher':
-        // Right arm raised toward the casting rod (swing skips this arm)
-        armR.rotation.x = -0.55;
-        break;
-      case 'elder':
-        // Right arm bent onto the cane (swing skips this arm)
-        armR.rotation.x = -0.3;
-        break;
       default:
         break;
+    }
+    if (role === 'fisher') {
+      // Right arm raised toward the casting rod (swing skips this arm)
+      armR.rotation.x = -0.55;
+    } else if (role === 'elder') {
+      // Right arm bent onto the cane (swing skips this arm)
+      armR.rotation.x = -0.3;
     }
 
     // Perf68: merge static torso/limb parts into vertex-coloured meshes
@@ -5590,8 +5627,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         this.wardrobeAccentMaterial(citizen, agent.role),
         this.lookOf(citizen),
         this.identityOf(citizen), undefined, undefined,
-        this.styleOf(citizen)
+        this.styleOf(citizen),
+        agent.workSpot?.themeId
       );
+      agent.toolKey = fallbackToolFor(
+        agent.role, agent.workSpot?.themeId);
       // V3.1255 owner: no mark above any head — drop any legacy
       // marker instead of carrying it to the rebuilt body.
       if (agent.statusMarker?.parent) agent.statusMarker.parent.remove(agent.statusMarker);
@@ -6133,7 +6173,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           // the signature — a class change (which re-dresses the body)
           // or a wardrobe change alone must re-run the stable matching
           // pass so the body is rebuilt, even when nothing else moved.
-          `${s.role}:${s.citizen ? s.citizen.id : '-'}:${s.workSpot ? `${s.workSpot.cubeId}:${s.workSpot.doorstep.x.toFixed(1)},${s.workSpot.doorstep.z.toFixed(1)}` : '-'}:${s.citizen ? this.renderKeyOf(s.citizen) : ''}`
+          // V3.2623: work theme in the signature — a same-cube
+          // theme flip (shop -> weaver, same doorstep) must
+          // re-run matching so the hand tool is rebuilt.
+          `${s.role}:${s.citizen ? s.citizen.id : '-'}:${s.workSpot ? `${s.workSpot.cubeId}:${s.workSpot.themeId}:${s.workSpot.doorstep.x.toFixed(1)},${s.workSpot.doorstep.z.toFixed(1)}` : '-'}:${s.citizen ? this.renderKeyOf(s.citizen) : ''}`
       )
       .join('|');
     const gridSig = `${seaCoords.length}:${this.houseSpots.length}:${this.freeStreetCenters.length}`;
@@ -6221,6 +6264,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             existing.workSpot?.cubeId !== spec.workSpot?.cubeId ||
             existing.workSpot?.themeId !== spec.workSpot?.themeId;
           existing.workSpot = spec.workSpot;
+          const desiredTool = fallbackToolFor(
+            spec.role, spec.workSpot?.themeId);
 
           // If a new building or sea was built under an agent, nudge cleanly to doorstep
           // V3.86: the water SAFE MARGIN around a sea cell is not
@@ -6299,8 +6344,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               this.wardrobeAccentMaterial(spec.citizen ?? undefined, spec.role),
               this.lookOf(spec.citizen),
               this.identityOf(spec.citizen), undefined, undefined,
-              this.styleOf(spec.citizen)
+              this.styleOf(spec.citizen),
+              spec.workSpot?.themeId
             );
+            existing.toolKey = desiredTool;
             const y = this.getLandHeight(existing.x, existing.z);
             built.root.position.set(existing.x, y, existing.z);
             built.root.rotation.y = existing.group.rotation.y;
@@ -6314,24 +6361,30 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             existing.castingPivot = built.castingPivot;
             existing.limbs = built.limbs;
           } else if (
-            spec.citizen &&
-            existing.wardrobeKey !== this.renderKeyOf(spec.citizen)
+            (spec.citizen &&
+              existing.wardrobeKey !== this.renderKeyOf(spec.citizen)) ||
+            existing.toolKey !== desiredTool
           ) {
             // V5 Prompt 8: wardrobe changed (bought clothes, outfit wore
             // out, wealth tier moved) — swap the body only; the citizen
             // keeps walking his current routine uninterrupted.
-            existing.wardrobeKey = this.renderKeyOf(spec.citizen);
+            // V3.2623: same swap when only the hand tool changes
+            // (same role, new work theme: farm hoe -> orchard none).
+            if (spec.citizen)
+              existing.wardrobeKey = this.renderKeyOf(spec.citizen);
+            existing.toolKey = desiredTool;
             const built = this.createAgentMesh(
               existing.id,
               existing.role,
-              spec.citizen.id,
-              this.wardrobeRobeMaterial(spec.citizen, existing.role),
+              spec.citizen?.id ?? existing.id,
+              this.wardrobeRobeMaterial(spec.citizen ?? undefined, existing.role),
               spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined,
               null, false,
-              this.wardrobeAccentMaterial(spec.citizen, existing.role),
+              this.wardrobeAccentMaterial(spec.citizen ?? undefined, existing.role),
               this.lookOf(spec.citizen),
               this.identityOf(spec.citizen), undefined, undefined,
-              this.styleOf(spec.citizen)
+              this.styleOf(spec.citizen),
+              spec.workSpot?.themeId
             );
             const y = this.getLandHeight(existing.x, existing.z);
             built.root.position.set(existing.x, y, existing.z);
@@ -6428,7 +6481,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             this.wardrobeAccentMaterial(spec.citizen ?? undefined, spec.role),
             this.lookOf(spec.citizen),
             this.identityOf(spec.citizen), undefined, undefined,
-            this.styleOf(spec.citizen)
+            this.styleOf(spec.citizen),
+            spec.workSpot?.themeId
           );
           const startY = this.getLandHeight(startAnchor.x, startAnchor.z);
           built.root.position.set(startAnchor.x, startY, startAnchor.z);
@@ -6441,6 +6495,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             isFemale,
             role: spec.role,
             wardrobeKey: spec.citizen ? this.renderKeyOf(spec.citizen) : '',
+            toolKey: fallbackToolFor(spec.role, spec.workSpot?.themeId),
             group: built.root,
             bodyPivot: built.bodyPivot,
             castingPivot: built.castingPivot,
@@ -6948,6 +7003,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       isFemale: false,
       role: 'manager',
       wardrobeKey: '',
+      toolKey: 'scroll',
       group: built.root,
       bodyPivot: built.bodyPivot,
       castingPivot: built.castingPivot,
