@@ -8515,6 +8515,13 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           const groundY = this.getLandHeight(a.x, a.z);
           a.group.position.set(a.x, groundY, a.z);
           a.group.scale.setScalar(1);
+          // V3.2669: step out facing outward, set
+          // while still invisible — prayer completion
+          // bypasses exitIndoorAtDoorstep (V3.2665),
+          // so without this he emerged facing back
+          // into the mosque (the entry-turn heading).
+          a.group.rotation.y = doorExitHeading(
+            exitPt, mosqueAnchor.faceTarget);
           a.group.visible = true;
           if (a.prayerSessionId !== null && a.citizenId !== null) {
             this.onPrayerCompleted?.(a.prayerSessionId, a.citizenId);
