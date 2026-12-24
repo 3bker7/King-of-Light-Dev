@@ -26,6 +26,48 @@ export const TERRAIN_SEGMENTS = 144;
 // horizon chunk sampled from the SAME shore/height/colour field.
 // No fixed sandbox patch edge can enter the camera frustum.
 export const WORLD_HORIZON = 1600;
+// V3.2692 smoothness: does the detailed terrain
+// square (TERRAIN_SIZE, centred on the origin)
+// already cover every screen corner projected on
+// the ground plane? Fixed isometric camera:
+// azimuth 45deg (screen right = (1,0,-1)/sqrt2,
+// ground forward = (-1,0,-1)/sqrt2), elevation
+// 32deg, so the vertical half-frustum spans
+// halfH/sin(32deg) of ground depth. The square is
+// shrunk by a 16-unit safety margin (covers the
+// ~7-unit height displacement of raised terrain),
+// so a true result means the horizon backdrop is
+// fully covered by opaque detailed terrain and
+// drawing it is pure full-screen overdraw.
+// Invalid input never claims coverage.
+export function terrainCoversViewport(
+  targetX: number,
+  targetZ: number,
+  frustumHeight: number,
+  aspect: number
+): boolean {
+  if (
+    !Number.isFinite(targetX) || !Number.isFinite(targetZ) ||
+    !Number.isFinite(frustumHeight) || frustumHeight <= 0 ||
+    !Number.isFinite(aspect) || aspect <= 0
+  ) return false;
+  const halfH = frustumHeight / 2;
+  const halfW = halfH * aspect;
+  const depth = halfH / Math.sin((32 * Math.PI) / 180);
+  const limit = TERRAIN_SIZE / 2 - 16;
+  const inv = 1 / Math.SQRT2;
+  for (const rightSign of [-1, 1]) {
+    for (const fwdSign of [-1, 1]) {
+      const x = targetX +
+        (rightSign * halfW - fwdSign * depth) * inv;
+      const z = targetZ +
+        (-rightSign * halfW - fwdSign * depth) * inv;
+      if (Math.abs(x) > limit || Math.abs(z) > limit)
+        return false;
+    }
+  }
+  return true;
+}
 // V3.11 (V3.10 simulation seam far from kingdom): detailed and
 // horizon chunks must share ONE world-space UV scale/phase. The
 // old detailed UV spanned 340u while horizon UV was multiplied

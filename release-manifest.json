@@ -1,6 +1,6 @@
 {
- "version": "V3.2691",
- "digest": "d7677d93405457ebb87099e632f7950be1421baaf23c94c41849792b8e818933",
+ "version": "V3.2692",
+ "digest": "0170068477b7148f0860f2193f318fbf577fcc09f3e2e6eb5d12f37f0343af16",
  "files": [
   {
    "path": "index.html",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "38dfb6222961c00bbe3d1ec4d8552716b6d6137d3d8cccbbe1845afb6f4401eb"
+   "sha256": "c787db2bc063dd01aa41a4e9310fb5a0d5ac6b05e225d94688fe4dec8ab55bcb"
   },
   {
    "path": "src/game/visas.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "cb0cee0bcae609bfe41481da9a4ef9bb5d3256392a2c5b7bd14cc7f6f058c2f0"
+   "sha256": "772c2ce0aa33974f69940ab69e202974a5dcb1cf2fbc714a0ebd212d31b154c7"
   },
   {
    "path": "src/world3d/actionPose.ts",
@@ -1716,7 +1716,7 @@
   },
   {
    "path": "src/world3d/worldMath.ts",
-   "sha256": "bf1131c0a342610a16828ee104408d033f96bd72636ec063310886a1bb64d6b2"
+   "sha256": "d7fcc300503c91bea687d8bdcdd6063fdf6786380f6fb6379385cb424ed1658b"
   },
   {
    "path": "src/world3d/worldShape.ts",

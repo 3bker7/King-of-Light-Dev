@@ -137,6 +137,7 @@ import {
   getSeaShoreDistAt,
   getTerrainHeightAt,
   horizonWarpCoordinate,
+  terrainCoversViewport,
   terrainWorldUv,
   getKingdomTerrainPatternIndex,
   setKingdomTerrainSeed,
@@ -4888,6 +4889,25 @@ export class WorldEngine {
     this.camera.top = halfH;
     this.camera.bottom = -halfH;
     this.camera.updateProjectionMatrix();
+    this.updateHorizonVisibility();
+  }
+
+  // V3.2692 smoothness: the horizon backdrop is a
+  // full-screen 5-sample terrain layer drawn first
+  // with no depth write; when the opaque detailed
+  // terrain already covers every screen corner it
+  // is pure overdraw (51,200 triangles) no quality
+  // tier shed. Hide it only then — zoomed-out,
+  // panned and visit views keep it exactly as
+  // before, and the shared material/world UV makes
+  // the boundary transition invisible.
+  private updateHorizonVisibility(): void {
+    this.horizonTerrainMesh.visible = !terrainCoversViewport(
+      this.currentTarget.x,
+      this.currentTarget.z,
+      this.currentFrustumHeight,
+      this.viewportWidth / this.viewportHeight
+    );
   }
 
   private updateCameraTransform(): void {
@@ -4895,6 +4915,7 @@ export class WorldEngine {
       .copy(this.currentTarget)
       .addScaledVector(CAM_DIR, CAM_DISTANCE);
     this.camera.lookAt(this.currentTarget);
+    this.updateHorizonVisibility();
   }
 
   private setRayFromClient(clientX: number, clientY: number): boolean {
