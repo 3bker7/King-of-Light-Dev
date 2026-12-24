@@ -1064,7 +1064,7 @@ export function SettingsModal({
             version footer outside the scroll area. */}
         <div
           data-ui="build-stamp"
-          className="settings-build-stamp shrink-0 px-5 py-2 text-left text-xs font-semibold text-[#6F5C43]"
+          className="settings-build-stamp shrink-0 px-5 py-2 text-left text-xs font-semibold leading-[19px] text-[#6F5C43]"
           dir="ltr"
         >
           إصدار {GAME_VERSION}

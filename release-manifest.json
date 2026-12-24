@@ -1,6 +1,6 @@
 {
- "version": "V3.2580",
- "digest": "4ea5bebb6fa0198846748b1793466e05a5eac32957745d4d587ac3e2e7973143",
+ "version": "V3.2581",
+ "digest": "56d6b87f82c2350082c9c89cabe1f9af05e4d52e9405034f283eab810df3b605",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "455cb32b0867fede37a4434d558b2940eb0f23a1c1c05b684f52a8549dc3be77"
+   "sha256": "9669371494953fac2f040e91af32fc41661a650462ee032eea2e07b9f52e0914"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -516,7 +516,7 @@
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
-   "sha256": "f294ed0296c7cb6a43a36d328112fef69db6f8e9e03b057ce399896f11bc1076"
+   "sha256": "da76d95c0834ccba839ed6e844505de18f95573eca22f3567d8aa718ac95deb7"
   },
   {
    "path": "src/components/BoursePanel.tsx",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "191481baf99f29e421a4a00f1755caa087eadcbd464356c58b6144a617a55ae4"
+   "sha256": "015672582c67d7eb4c86b4d096dca449a627c602461bccbc03c7c73356c7b653"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "66be9525064c126fe651e42bb96c366aa25e19b2234a7c59350a9619c538141d"
+   "sha256": "9efbc513d878a910c11a026bc2857c0cc63362128d806067cc21e9dcb5edd8d0"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "091e6c0d8edbe20c75cbd8813e1f02eb128fb581b7099f57f9616dec607d239d"
+   "sha256": "20a7e4b596bcad1c277de45330e10a3798fb87dae96bd7cc44b6cad4a61fe862"
   },
   {
    "path": "src/game/visas.ts",
@@ -1504,7 +1504,7 @@
   },
   {
    "path": "src/index.css",
-   "sha256": "93e6508bec98ea5b5c727c5219cd250f9e556f2483695274837a3aa2c67bd558"
+   "sha256": "a3b7968cf3bf39ee54499e64deff2488a931d91ab29bd055abe6dd798131b29a"
   },
   {
    "path": "src/main.tsx",

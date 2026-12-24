@@ -6174,7 +6174,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           {entered && (
           <div
             data-ui="build-stamp"
-            className="in-game-build-stamp pointer-events-none absolute bottom-1 left-2 z-10 text-xs font-semibold text-[#2B2118]/60"
+            className="in-game-build-stamp pointer-events-none absolute bottom-1 left-2 z-10 text-xs font-semibold leading-[19px] text-[#2B2118]/60"
             dir="ltr"
           >
             إصدار {GAME_VERSION}

@@ -63,7 +63,7 @@ ok('in-game stamp gated on entered',
 ok('in-game stamp classes unchanged',
   app.includes('in-game-build-stamp pointer-events-none ' +
     'absolute bottom-1 left-2 z-10 text-xs font-semibold ' +
-    'text-[#2B2118]/60'));
+    'leading-[19px] text-[#2B2118]/60'));
 ok('entered state exists in App',
   app.includes('const [entered, setEntered] = useState(false)'));
 

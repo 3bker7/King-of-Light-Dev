@@ -1567,7 +1567,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           the story is showing. */}
       {!storyQueue && (
         <div
-          className="entry-build-stamp pointer-events-none absolute bottom-2 left-2 z-10 text-xs font-semibold text-[#FBF3DF]/75"
+          className="entry-build-stamp pointer-events-none absolute bottom-2 left-2 z-10 text-xs font-semibold leading-[19px] text-[#FBF3DF]/75"
           dir="ltr"
         >
           إصدار {GAME_VERSION}

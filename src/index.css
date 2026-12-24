@@ -863,7 +863,11 @@ textarea:focus-visible,
    nav at 780 — 12px for a 68px card, so placement alone
    covered settings text/nav/stamp live. Reserve 100px
    portrait (bottom-sheet dialogs sit on pb-64 nav) and
-   84px short landscape; panel content scrolls inside. */
+   84px short landscape; panel content scrolls inside.
+   V3.2581: landscape cap 236->208 (panel 154->182 at
+   844x390) — 154 left settings scroll 43px, padding
+   ate 32, zero full visible line live. 182 leaves
+   scroll 71px and an 82px card band above the nav. */
 @media (max-width: 1023.5px) {
   html[data-tutorial-active="true"]
     [role="dialog"][aria-modal="true"]:is(
@@ -879,7 +883,7 @@ textarea:focus-visible,
     [role="dialog"][aria-modal="true"]:is(
       .game-panel, .parchment-panel,
       [data-ui="tutorial-guide-panel"]) {
-    max-height: calc(100dvh - 236px) !important;
+    max-height: calc(100dvh - 208px) !important;
     margin-bottom: 84px;
   }
 }
