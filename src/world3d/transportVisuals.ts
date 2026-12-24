@@ -66,6 +66,40 @@ const RESOURCE_COLORS: Record<TransportJob['resource'], number> = {
   jewelry: 0xffd700, // V3.200 gold jewelry case to the shop shelf
 };
 
+/** V3.2666: a route rebuild reprojects the carrier to bestF
+ * on the NEW line; the return/hold anchor must follow him
+ * there. Blocked simply re-anchors the hold. Returning also
+ * re-founds a local return clock at the reprojection tick:
+ * anchor=bestF alone would target bestF*(1-raw) < bestF, an
+ * unjustified extra retreat (team audit correction). Other
+ * phases keep their law untouched. */
+export function returnReprojection(
+  phase: TransportJob['phase'], bestF: number, nowTick: number,
+): { anchor: number; clockDepartTick: number | null } | null {
+  if (phase === 'return_blocked') {
+    return { anchor: bestF, clockDepartTick: null };
+  }
+  if (phase === 'returning') {
+    return { anchor: bestF, clockDepartTick: nowTick };
+  }
+  return null;
+}
+
+/** V3.2666: returning target. With a local clock (set by a
+ * route rebuild) it starts at the anchor on the clock tick
+ * and decays to 0 at the ORIGINAL arriveTick, however often
+ * sync() recopies depart/arrive from the job; without one
+ * the V3.2660 anchor*(1-raw) law stands. */
+export function returningTargetFraction(
+  anchor: number, departTick: number, arriveTick: number,
+  nowTick: number, clockDepartTick: number | null,
+): number {
+  const from = clockDepartTick ?? departTick;
+  const span = Math.max(1, arriveTick - from);
+  const raw = Math.min(1, Math.max(0, (nowTick - from) / span));
+  return anchor * (1 - raw);
+}
+
 interface ActiveVisual {
   jobId: number;
   /** V3.88: the real citizen this body IS (carrierCitizenId). */
@@ -101,6 +135,10 @@ interface ActiveVisual {
    * walks to the shop, and a blocked carrier holds his load
    * where he stands instead of walking home then out again. */
   phaseAnchorFraction: number;
+  /** V3.2666: local return clock founded at a route-rebuild
+   * reprojection; null = the job's own depart/arrive govern.
+   * Cleared on every phase change. */
+  returnClockDepartTick: number | null;
   lastNowTick: number | null;
   /** V3.2656: gait intensity 0..1, ramped like a person's. */
   gaitBlend: number;
@@ -203,6 +241,7 @@ export class TransportVisualsManager {
   private static targetFraction(
     phase: TransportJob['phase'], departTick: number,
     arriveTick: number, nowTick: number, anchor = 1,
+    clockDepartTick: number | null = null,
   ): number {
     const span = Math.max(1, arriveTick - departTick);
     const raw = THREE.MathUtils.clamp((nowTick - departTick) / span, 0, 1);
@@ -210,8 +249,11 @@ export class TransportVisualsManager {
     // the cancel caught him (1 = destination, the fresh-spawn
     // default), 'return_blocked' holds at that anchor with
     // the load — never a fresh trip to the shop first.
+    // V3.2666: after a route rebuild the local return clock
+    // (returningTargetFraction) governs instead of raw.
     return phase === 'to_source' ? 1 - raw
-      : phase === 'returning' ? anchor * (1 - raw)
+      : phase === 'returning' ? returningTargetFraction(
+          anchor, departTick, arriveTick, nowTick, clockDepartTick)
       : phase === 'return_blocked' ? anchor
       : phase === 'loading' ? 0
       : phase === 'unloading' ? 1
@@ -370,10 +412,32 @@ export class TransportVisualsManager {
         // V3.2660: a cancel catching him in 'loading' or
         // mid-'to_dest' anchors the return/hold where he
         // actually stands (see phaseAnchorFraction).
-        if (job.phase !== existing.phase
-          && (job.phase === 'returning'
-            || job.phase === 'return_blocked')) {
-          existing.phaseAnchorFraction = existing.displayFraction;
+        if (job.phase !== existing.phase) {
+          // V3.2666: a phase change ends any local return
+          // clock; the new phase's own depart/arrive govern.
+          existing.returnClockDepartTick = null;
+          if (job.phase === 'returning'
+            || job.phase === 'return_blocked') {
+            existing.phaseAnchorFraction = existing.displayFraction;
+          }
+        }
+        // V3.2666: arriveTick can drift under a local return
+        // clock without a reprojection (economy freeze shifts
+        // depart+arrive together; a rescale moves arrive
+        // alone). An equal shift shifts the clock with it,
+        // preserving raw; any other drift re-founds the clock
+        // where he stands — never a target jump or reversal.
+        if (existing.returnClockDepartTick !== null
+          && existing.phase === 'returning'
+          && job.phase === 'returning'
+          && job.arriveTick !== existing.arriveTick) {
+          const dArrive = job.arriveTick - existing.arriveTick;
+          if (job.departTick - existing.departTick === dArrive) {
+            existing.returnClockDepartTick += dArrive;
+          } else {
+            existing.phaseAnchorFraction = existing.displayFraction;
+            existing.returnClockDepartTick = chainTick;
+          }
         }
         existing.phase = job.phase;
         existing.departTick = job.departTick;
@@ -419,6 +483,18 @@ export class TransportVisualsManager {
               existing.seaCoords = built.seaCoords;
               existing.totalLength = totalLength;
               existing.displayFraction = bestF;
+              // V3.2666: the return/hold anchor follows him
+              // onto the new line (see returnReprojection) —
+              // a stale old-line anchor walked a blocked
+              // carrier off his spot and could reverse a
+              // returning one toward the shop.
+              const reproj = returnReprojection(job.phase, bestF, chainTick);
+              if (reproj) {
+                existing.phaseAnchorFraction = reproj.anchor;
+                existing.returnClockDepartTick = reproj.clockDepartTick;
+              } else {
+                existing.returnClockDepartTick = null;
+              }
               existing.grid = built.grid;
               existing.routeBridges = [...bridges];
               Object.assign(existing,
@@ -557,6 +633,7 @@ export class TransportVisualsManager {
         // returning carrier spawns from the destination side,
         // a blocked one at the source he waits beside.
         phaseAnchorFraction: job.phase === 'return_blocked' ? 0 : 1,
+        returnClockDepartTick: null,
         lastNowTick: null,
         // V3.2662: first seen mid-leg he is already at
         // full travel speed, so his legs already walk —
@@ -627,7 +704,7 @@ export class TransportVisualsManager {
       const span = Math.max(1, visual.arriveTick - visual.departTick);
       const target = TransportVisualsManager.targetFraction(
         visual.phase, visual.departTick, visual.arriveTick, nowTick,
-        visual.phaseAnchorFraction);
+        visual.phaseAnchorFraction, visual.returnClockDepartTick);
       // V3.86: the display fraction WALKS toward the economy
       // fraction at walking pace (catching up at most 2.5x after a
       // hold) — a bridge removal/restore or a tick jump can never

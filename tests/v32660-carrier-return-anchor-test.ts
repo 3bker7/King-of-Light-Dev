@@ -36,7 +36,7 @@ ok('guard listed', readFileSync('scripts/run-tests.mjs', 'utf8')
 const src = readFileSync('src/world3d/transportVisuals.ts', 'utf8');
 ok('return target anchored where the phase caught him',
   src.includes('phaseAnchorFraction') &&
-  src.includes("phase === 'returning' ? anchor * (1 - raw)") &&
+  src.includes("phase === 'returning' ? returningTargetFraction(") &&
   src.includes("phase === 'return_blocked' ? anchor"));
 
 const fresh = createFreshGameState(7);
