@@ -184,6 +184,29 @@ export interface FramePacingStats {
   gpuSamples: number;
   gpuP95Ms: number;
   gpuMeasured: boolean;
+  /** V3.2695 split of the SAME timer evidence by the
+   *  shadow-frame flag captured at query begin: the
+   *  blended p95 cannot prove shadow-pass vs base
+   *  (terrain-shader) cost. Unflagged samples join
+   *  neither split. Classification still reads the
+   *  blended gpuP95Ms exactly as before. */
+  gpuShadowSamples: number;
+  gpuShadowP95Ms: number;
+  gpuNonShadowSamples: number;
+  gpuNonShadowP95Ms: number;
+  /** renderer.info.render.triangles of the last
+   *  presented frame, and split by shadow frame so
+   *  the 490->904 draw jump gets its triangle twin. */
+  triangles: number;
+  drawCallsShadow: number;
+  trianglesShadow: number;
+  drawCallsNonShadow: number;
+  trianglesNonShadow: number;
+  /** Game clock seconds-of-day + sky phase of the
+   *  last presented frame (-1/'unknown' before it):
+   *  lamp-light cost is only readable against these. */
+  timeOfDaySeconds: number;
+  skyPhase: string;
   /** Measured cost of the last quality transition. */
   qualityTransitionCount: number;
   qualityTransitionApplyMs: number;
@@ -299,11 +322,24 @@ export class FramePacingRecorder {
   private syntheticClockMs = 0;
   private lastSeenMs = 0;
   private drawCalls = 0;
+  private triangles = 0;
+  private drawCallsShadow = 0;
+  private trianglesShadow = 0;
+  private drawCallsNonShadow = 0;
+  private trianglesNonShadow = 0;
+  private timeOfDaySeconds = -1;
+  private skyPhase = 'unknown';
   // Real GPU timer-query samples: own ring/histogram, fed async.
   private gpu = new Float64Array(CAP);
   private gpuStamp = new Float64Array(CAP);
   private gpuHist = new Uint32Array(BUCKETS);
   private gpuN = 0; private gpuHead = 0;
+  // V3.2695 shadow split: 1 = shadow frame, 0 = not,
+  // 2 = unflagged (total only, never guessed).
+  private gpuShadowFlag = new Uint8Array(CAP).fill(2);
+  private gpuShadowHist = new Uint32Array(BUCKETS);
+  private gpuNonShadowHist = new Uint32Array(BUCKETS);
+  private gpuShadowN = 0; private gpuNonShadowN = 0;
   // Evidence generation: bumped by every reset(). A GPU query
   // captures it at begin; results from an older generation are
   // pre-transition evidence and are rejected on arrival.
@@ -347,6 +383,9 @@ export class FramePacingRecorder {
     this.renderSum = 0; this.unattributedSum = 0;
     this.n = 0; this.head = 0;
     this.gpuHist.fill(0); this.gpuN = 0; this.gpuHead = 0;
+    this.gpuShadowFlag.fill(2);
+    this.gpuShadowHist.fill(0); this.gpuNonShadowHist.fill(0);
+    this.gpuShadowN = 0; this.gpuNonShadowN = 0;
     this.longTaskCount = 0; this.longTaskWorstMs = 0;
     this.rejectedN = 0; this.rejectedHead = 0;
     this.rejectedOverFrameN = 0;
@@ -364,7 +403,11 @@ export class FramePacingRecorder {
    */
   recordGpu(
     ms: number,
-    opts: { generation: number; startedAtMs: number; atMs?: number }
+    opts: { generation: number; startedAtMs: number; atMs?: number;
+      /** Shadow-map update ran in the queried frame,
+       *  captured at query begin. Absent = unflagged:
+       *  joins the total, neither split. */
+      shadowFrame?: boolean }
   ): boolean {
     if (!Number.isFinite(ms) || ms < 0 || ms > 1000) return false;
     if (!opts || typeof opts.generation !== 'number' ||
@@ -376,13 +419,35 @@ export class FramePacingRecorder {
     const stamp = opts.startedAtMs;
     this.pruneExpiredGpu(stamp);
     const i = this.gpuHead;
-    if (this.gpuN === CAP) this.gpuHist[bucketOf(this.gpu[i])] -= 1;
+    if (this.gpuN === CAP) this.removeGpuAt(i);
     else this.gpuN += 1;
     this.gpu[i] = ms;
     this.gpuStamp[i] = stamp;
     this.gpuHist[bucketOf(ms)] += 1;
+    const flag = opts.shadowFrame === true ? 1
+      : opts.shadowFrame === false ? 0 : 2;
+    this.gpuShadowFlag[i] = flag;
+    if (flag === 1) {
+      this.gpuShadowHist[bucketOf(ms)] += 1; this.gpuShadowN += 1;
+    } else if (flag === 0) {
+      this.gpuNonShadowHist[bucketOf(ms)] += 1;
+      this.gpuNonShadowN += 1;
+    }
     this.gpuHead = (this.gpuHead + 1) % CAP;
     return true;
+  }
+
+  private removeGpuAt(i: number): void {
+    this.gpuHist[bucketOf(this.gpu[i])] -= 1;
+    const flag = this.gpuShadowFlag[i];
+    if (flag === 1) {
+      this.gpuShadowHist[bucketOf(this.gpu[i])] -= 1;
+      this.gpuShadowN -= 1;
+    } else if (flag === 0) {
+      this.gpuNonShadowHist[bucketOf(this.gpu[i])] -= 1;
+      this.gpuNonShadowN -= 1;
+    }
+    this.gpuShadowFlag[i] = 2;
   }
 
   /** Expire GPU samples older than the recency window. */
@@ -390,7 +455,7 @@ export class FramePacingRecorder {
     while (this.gpuN > 0) {
       const oldest = (this.gpuHead - this.gpuN + CAP * 2) % CAP;
       if (nowMs - this.gpuStamp[oldest] <= FRAME_PACING_RECENCY_MS) break;
-      this.gpuHist[bucketOf(this.gpu[oldest])] -= 1;
+      this.removeGpuAt(oldest);
       this.gpuN -= 1;
     }
   }
@@ -471,7 +536,15 @@ export class FramePacingRecorder {
    */
   record(
     frameMs: number, simMs: number, renderMs: number,
-    drawCalls = 0, atMs?: number
+    drawCalls = 0, atMs?: number,
+    presented?: {
+      triangles?: number;
+      /** The presented frame these draws/triangles
+       *  belong to ran a shadow-map update. */
+      shadowFrame?: boolean;
+      timeOfDaySeconds?: number;
+      skyPhase?: string;
+    }
   ): boolean {
     const stamp = typeof atMs === 'number' && Number.isFinite(atMs)
       ? atMs
@@ -492,6 +565,37 @@ export class FramePacingRecorder {
     }
     if (Number.isFinite(drawCalls) && drawCalls > 0)
       this.drawCalls = Math.round(drawCalls);
+    // V3.2695 presented-frame payload: only valid
+    // values overwrite real evidence, never guesses.
+    if (presented) {
+      const tri = presented.triangles;
+      const triValid = typeof tri === 'number' &&
+        Number.isFinite(tri) && tri > 0;
+      if (triValid) this.triangles = Math.round(tri);
+      if (presented.shadowFrame === true ||
+          presented.shadowFrame === false) {
+        if (presented.shadowFrame) {
+          if (Number.isFinite(drawCalls) && drawCalls > 0)
+            this.drawCallsShadow = Math.round(drawCalls);
+          if (triValid)
+            this.trianglesShadow = Math.round(tri as number);
+        } else {
+          if (Number.isFinite(drawCalls) && drawCalls > 0)
+            this.drawCallsNonShadow = Math.round(drawCalls);
+          if (triValid)
+            this.trianglesNonShadow = Math.round(tri as number);
+        }
+      }
+      const tod = presented.timeOfDaySeconds;
+      if (typeof tod === 'number' && Number.isFinite(tod) &&
+          tod >= 0 && tod < 86400)
+        this.timeOfDaySeconds = Math.round(tod);
+      if (presented.skyPhase === 'day' ||
+          presented.skyPhase === 'dusk' ||
+          presented.skyPhase === 'night' ||
+          presented.skyPhase === 'dawn')
+        this.skyPhase = presented.skyPhase;
+    }
     this.pruneExpired(stamp);
     this.pruneExpiredRejected(stamp);
     const i = this.head;
@@ -594,6 +698,19 @@ export class FramePacingRecorder {
       gpuSamples: this.gpuN,
       gpuP95Ms: r2(gpuP95Ms),
       gpuMeasured: this.gpuN >= FRAME_PACING_MIN_SAMPLES,
+      gpuShadowSamples: this.gpuShadowN,
+      gpuShadowP95Ms: r2(this.pct(
+        this.gpuShadowHist, 0.95, this.gpuShadowN)),
+      gpuNonShadowSamples: this.gpuNonShadowN,
+      gpuNonShadowP95Ms: r2(this.pct(
+        this.gpuNonShadowHist, 0.95, this.gpuNonShadowN)),
+      triangles: this.triangles,
+      drawCallsShadow: this.drawCallsShadow,
+      trianglesShadow: this.trianglesShadow,
+      drawCallsNonShadow: this.drawCallsNonShadow,
+      trianglesNonShadow: this.trianglesNonShadow,
+      timeOfDaySeconds: this.timeOfDaySeconds,
+      skyPhase: this.skyPhase,
       qualityTransitionCount: this.transitionCount,
       qualityTransitionApplyMs: r2(this.transitionApplyMs),
       qualityTransitionFirstRenderMs: r2(this.transitionFirstRenderMs),
@@ -645,5 +762,8 @@ export function framePacingDisplayEqual(
     a.bottleneck === b.bottleneck &&
     a.drawCalls === b.drawCalls && a.longTaskCount === b.longTaskCount &&
     a.rejectedSamples === b.rejectedSamples &&
+    a.gpuShadowP95Ms === b.gpuShadowP95Ms &&
+    a.gpuNonShadowP95Ms === b.gpuNonShadowP95Ms &&
+    a.triangles === b.triangles && a.skyPhase === b.skyPhase &&
     a.renderSuspended === b.renderSuspended && a.isSoftwareGl === b.isSoftwareGl;
 }

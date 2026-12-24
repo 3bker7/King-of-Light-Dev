@@ -898,6 +898,14 @@ export class WorldEngine {
   private pendingSimMs = 0;
   private pendingRenderMs = 0;
   private lastDrawCalls = 0;
+  // V3.2695 measurement split: the presented frame's
+  // triangles + shadow flag + clock/phase, captured
+  // with lastDrawCalls so the next tick's record()
+  // pairs them with the frame they belong to.
+  private lastTriangles = 0;
+  private lastShadowFrame = false;
+  private lastTimeOfDaySeconds = -1;
+  private lastSkyPhase = 'unknown';
   // Secondary diagnostic work (pacing publish) runs in a bounded
   // 1.5ms fair slice, coalesced by key: never dropped, never piled.
   // V3.90: every slice task is timed into the independent perf
@@ -921,6 +929,7 @@ export class WorldEngine {
   // reset() is rejected by the recorder, never counted fresh.
   private gpuQueries: {
     query: WebGLQuery; generation: number; startedAtMs: number;
+    shadowFrame: boolean;
   }[] = [];
   private gpuTimerBroken = false;
   // Measured quality-transition cost (apply + first render).
@@ -6007,7 +6016,11 @@ export class WorldEngine {
       if (frameMs > 0) {
         this.framePacing.record(
           frameMs, capturedSimMs, capturedRenderMs,
-          this.lastDrawCalls, frameStampMs
+          this.lastDrawCalls, frameStampMs,
+          { triangles: this.lastTriangles,
+            shadowFrame: this.lastShadowFrame,
+            timeOfDaySeconds: this.lastTimeOfDaySeconds,
+            skyPhase: this.lastSkyPhase }
         );
       }
       this.lastFrameStampMs = frameStampMs;
@@ -6073,11 +6086,18 @@ export class WorldEngine {
         this.pendingSimMs += performance.now() - simStart;
       }
     }
+    // V3.2695: capture the shadow decision itself —
+    // a shadow-map update runs this frame only when
+    // castShadow and the cadence flag both hold.
+    // Measurement only; cadence law untouched.
+    const shadowFrameThisFrame = this.sunLight.castShadow &&
+      this.qualityFrameCount %
+        this.qualityShadowUpdateEveryFrames === 0;
     if (this.sunLight.castShadow) {
       this.renderer.shadowMap.needsUpdate =
         this.qualityFrameCount % this.qualityShadowUpdateEveryFrames === 0;
     }
-    const gpuQuery = this.beginGpuTimer();
+    const gpuQuery = this.beginGpuTimer(shadowFrameThisFrame);
     this.diagOnBeforeRenderThisFrame = 0;
     // Render span is renderer.render() alone (V3.2690):
     // shadow-flag, GPU-timer and diagnostics work stay
@@ -6109,6 +6129,10 @@ export class WorldEngine {
     }
     this.presentedFrames++;
     this.lastDrawCalls = this.renderer.info.render.calls;
+    this.lastTriangles = this.renderer.info.render.triangles;
+    this.lastShadowFrame = shadowFrameThisFrame;
+    this.lastTimeOfDaySeconds = this.renderedClockSeconds;
+    this.lastSkyPhase = this.diagSky.phase;
     if (this.diagWindowStartMs === 0) this.diagWindowStartMs = now;
     this.diagOnBeforeRenderWindow += this.diagOnBeforeRenderThisFrame;
     if (now - this.diagWindowStartMs >= 1000) {
@@ -6174,8 +6198,9 @@ export class WorldEngine {
     return this.gpuTimerExt;
   }
 
-  private beginGpuTimer(): {
+  private beginGpuTimer(shadowFrame: boolean): {
     query: WebGLQuery; generation: number; startedAtMs: number;
+    shadowFrame: boolean;
   } | null {
     const ext = this.gpuTimer();
     if (!ext || this.gpuQueries.length >= 8) return null;
@@ -6188,6 +6213,7 @@ export class WorldEngine {
         query: q,
         generation: this.framePacing.evidenceGeneration,
         startedAtMs: performance.now(),
+        shadowFrame,
       };
       gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
       return pending;
@@ -6205,6 +6231,7 @@ export class WorldEngine {
 
   private endGpuTimer(pending: {
     query: WebGLQuery; generation: number; startedAtMs: number;
+    shadowFrame: boolean;
   } | null): void {
     if (!pending) return;
     const ext = this.gpuTimerExt;
@@ -6223,6 +6250,7 @@ export class WorldEngine {
    *  it without queueing — never valid GPU evidence. */
   private discardGpuTimer(pending: {
     query: WebGLQuery; generation: number; startedAtMs: number;
+    shadowFrame: boolean;
   } | null): void {
     if (!pending) return;
     const ext = this.gpuTimerExt;
@@ -6270,6 +6298,7 @@ export class WorldEngine {
             generation: pending.generation,
             startedAtMs: pending.startedAtMs,
             atMs: performance.now(),
+            shadowFrame: pending.shadowFrame,
           });
         }
         gl.deleteQuery(pending.query);
