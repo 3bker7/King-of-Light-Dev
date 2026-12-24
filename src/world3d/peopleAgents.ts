@@ -7616,11 +7616,38 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       c.dwellTimer = 10;
       return;
     }
+    // V3.2649: the direct leg is lawful only inside the camp
+    // cube itself (one open land cube — no footprints, no
+    // water, king-owned land). A resident settled far away by
+    // an unreachable camp return (awayFromCamp=false where he
+    // stands) used to take this same [target] leg straight
+    // across the map — through buildings and fields, or into
+    // a permanent water-edge stall. From outside the camp the
+    // shift routes through the same street A* as the return;
+    // when even that is unreachable he stays dwelling where
+    // he stands and retries on the next expiry. The spot is
+    // claimed only once a lawful route exists.
+    const here = worldToCell(c.x, c.z);
+    const insideCamp = here !== null && here.id === c.campCubeId;
+    let route: AnchorPoint[] | null = null;
+    if (insideCamp) {
+      route = [target];
+    } else if (this.streetGrid) {
+      const path = computeStreetPath(this.streetGrid, c.x, c.z, target, {
+        respectCorridors: true,
+        respectFields: true,
+      });
+      if (path.reachable && path.waypoints.length > 0) {
+        route = path.waypoints;
+      }
+    }
+    if (!route) {
+      c.dwellTimer = 6 + visualRandom() * 8;
+      return;
+    }
     c.campSpotIdx = nextIdx;
     c.awayFromCamp = false;
-    // Inside one open land cube a direct walk is lawful (no
-    // footprints, no water — the camp cube is king-owned land).
-    c.waypoints = [target];
+    c.waypoints = route;
     c.waypointIdx = 0;
     c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;
     c.mode = 'STROLLING';
