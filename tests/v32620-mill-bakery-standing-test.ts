@@ -16,7 +16,7 @@ const ok = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
 const num = (v: string) => Number(v.replace('V3.', ''));
-ok('version at least V3.2620', num(GAME_VERSION) >= 2620,
+ok('version at least V3.2621', num(GAME_VERSION) >= 2621,
   GAME_VERSION);
 ok('guard listed', readFileSync('scripts/run-tests.mjs', 'utf8')
   .includes("'tests/v32620-mill-bakery-standing-test.ts'"));
@@ -121,6 +121,47 @@ function millStatus(cubes: any[], staffed: string[]) {
     (st?.blockerAr ?? '').split('\n').every((line) =>
       line.split(/\s+/).filter(Boolean).length < 12)),
     JSON.stringify(variants.map((v) => v?.blockerAr)));
+}
+
+// Audit hardening V3.2621: staffed is not working (no
+// water / full bread store / shop intermediary), so the
+// sentence must not claim carriers drain to the bakery.
+{
+  const st = millStatus(
+    [cube(1, 'mill'), cube(2, 'bakery')], ['1:0', '2:0']);
+  ok('staffed bakery sentence claims no carrier drain',
+    !!st && !(st.blockerAr ?? '').includes('الحمّالون') &&
+    (st.blockerAr ?? '').includes('افتح المخبز القائم'),
+    JSON.stringify(st?.blockerAr));
+}
+// Priority: a degraded bakery listed first must not hide
+// a staffed one; unstaffed beats degraded too.
+{
+  const st = millStatus(
+    [cube(1, 'mill'),
+     cube(2, 'bakery', { degraded: true }),
+     cube(3, 'bakery')], ['1:0', '3:0']);
+  ok('staffed bakery beats earlier degraded',
+    !!st && st.remedies.some((r) =>
+      r.action.type === 'focus_cube' &&
+      (r.action as any).cubeId === 3),
+    JSON.stringify(st?.remedies));
+  const st2 = millStatus(
+    [cube(1, 'mill'),
+     cube(2, 'bakery', { degraded: true }),
+     cube(3, 'bakery')], ['1:0']);
+  ok('unstaffed bakery beats degraded',
+    !!st2 && st2.remedies.some((r) =>
+      r.action.type === 'focus_cube' &&
+      (r.action as any).cubeId === 3) &&
+    (st2.blockerAr ?? '').includes('بلا خبّاز'),
+    JSON.stringify(st2?.blockerAr));
+  const st3 = millStatus(
+    [cube(1, 'mill'),
+     cube(2, 'bakery', { degraded: true })], ['1:0']);
+  ok('degraded bakery named degraded',
+    !!st3 && (st3.blockerAr ?? '').includes('متدهور'),
+    JSON.stringify(st3?.blockerAr));
 }
 
 let sim: any = createFreshGameState(1700000000000, 4242);

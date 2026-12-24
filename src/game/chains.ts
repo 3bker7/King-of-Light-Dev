@@ -2793,27 +2793,34 @@ export function getChainBuildingStatus(
     ? (BLOCKER_SENTENCES[first.blockerKey] ?? null)
     : null;
   // V3.2620: a full mill ordered «ابنِ مخبزاً» even when a
-  // player bakery already stands. Staffed: carriers drain
-  // the flour to it. Stopped/degraded: open that bakery,
-  // never rebuild it. No bakery: the build order stands.
+  // player bakery already stands. V3.2621 audit: staffed
+  // is not working (no water, full bread store, shop
+  // intermediary), so no carrier-drain claim; priority
+  // staffed > unstaffed > degraded so a degraded bakery
+  // never hides a usable one. No bakery: build stands.
   let millBakeryRemedy: Remedy[] | null = null;
   if (first?.blockerKey === 'mill_storage_full') {
+    let best: { cubeId: number; rank: number } | null = null;
     for (const c of cubes) {
       if (c.owner !== 'player') continue;
       for (const s of [0, 1] as const) {
         if (slotTheme(c, s) !== 'bakery') continue;
-        const running = !c.degraded &&
-          staffedSlots.has(makeSlotKey(c.id, s));
-        blockerAr = running
-          ? 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nحتى يفرغه الحمّالون إلى المخبز القائم.'
-          : 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nوالمخبز قائم واقف — افتحه وشغّله.';
-        millBakeryRemedy = [{
-          labelAr: running ? 'المخبز القائم' : 'افتحه',
-          action: { type: 'focus_cube', cubeId: c.id },
-        }];
-        break;
+        const rank = c.degraded ? 2
+          : staffedSlots.has(makeSlotKey(c.id, s)) ? 0 : 1;
+        if (!best || rank < best.rank)
+          best = { cubeId: c.id, rank };
       }
-      if (millBakeryRemedy) break;
+    }
+    if (best) {
+      blockerAr = best.rank === 0
+        ? 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nعندك مخبز قائم، افتح المخبز القائم.'
+        : best.rank === 1
+          ? 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nالمخبز بلا خبّاز، افتحه لتشغيله.'
+          : 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nالمخبز متدهور، افتحه لصيانته.';
+      millBakeryRemedy = [{
+        labelAr: best.rank === 0 ? 'افتح المخبز القائم' : 'افتحه',
+        action: { type: 'focus_cube', cubeId: best.cubeId },
+      }];
     }
   }
   const conditionsAr: string[] = conditions.map((c) => c.labelAr);
