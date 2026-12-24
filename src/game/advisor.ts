@@ -1382,13 +1382,17 @@ export function advisorClothingOpportunity(input: {
   const privateStaffed = (t: string) => links.some((l) =>
     l.themeId === t && l.staffed && !l.loss &&
     typeof l.cube.privateOwnerId === 'number');
-  const brokerStanding = cubes.some((c) =>
-    c.owner === 'player' && !c.degraded &&
-    [0, 1].some((slot) => {
-      const t = slotTheme(c, slot as 0 | 1);
-      return (t === 'shop' || t === 'grand_market') &&
-        staffing.staffedSlots.has(makeSlotKey(c.id, slot as 0 | 1));
-    }));
+  const brokerKeys = new Set<string>();
+  for (const c of cubes) {
+    if (c.owner !== 'player' || c.degraded) continue;
+    for (const slot of [0, 1] as const) {
+      const t = slotTheme(c, slot);
+      const key = makeSlotKey(c.id, slot);
+      if ((t === 'shop' || t === 'grand_market') &&
+          staffing.staffedSlots.has(key)) brokerKeys.add(key);
+    }
+  }
+  const brokerStanding = brokerKeys.size > 0;
   const storeQty = (themes: string[], resource: string) => {
     let total = 0;
     for (const cube of cubes) {
@@ -1447,15 +1451,65 @@ export function advisorClothingOpportunity(input: {
   }
   const fiberKindReady = Object.values(fiberTotal)
     .some((n) => n >= 2);
-  const fiberDispatchReady = Object.values(fiberDispatch)
-    .some((n) => n >= 2);
-  const fiberReachable = fiberDispatchReady ||
-    (privateStaffed('weaver') && fiberKindReady) ||
-    // Warehouse wool restocks a broker shelf, then rides
-    // the shop -> weaver leg (chains dispatchFlow).
-    (brokerStanding && fiberTotal.wool >= 2 &&
-      fiberDispatch.wool < 2 &&
-      qty(input.warehouse?.wool) >= 2 - fiberDispatch.wool);
+  // V3.2594: reachable is per staffed weaver, destination
+  // and kind. The aggregate above counted cotton 1+1 in
+  // two weaver stores and jobs bound for the warehouse as
+  // a recipe, returning null (shop order/fill) while no
+  // single weaver could receive 2 of one kind. A weaver
+  // counts its own store, jobs addressed to it, source
+  // stores that dispatch onward (farm/sheep/broker shelf),
+  // wool jobs addressed to a broker (shop -> weaver leg),
+  // its private warehouse pull, and broker-restocked
+  // warehouse wool. Warehouse-bound jobs count for nobody.
+  const fiberSourceThemes: Record<string, string[]> = {
+    cotton: ['cotton_farm'],
+    flax: ['flax_farm'],
+    wool: ['sheep_pasture', 'shop', 'grand_market'],
+  };
+  const jobQtyTo = (resource: string, keys: Set<string>) =>
+    jobs.filter((j) => j.resource === resource &&
+      keys.has(j.toKey))
+      .reduce((a, j) => a + qty(j.amount), 0);
+  const fiberSourceKeys: Record<string, Set<string>> = {};
+  for (const kind of Object.keys(fiberSources)) {
+    const keys = new Set<string>();
+    for (const cube of cubes) {
+      if (cube.owner !== 'player' || cube.degraded) continue;
+      for (const slot of [0, 1] as const) {
+        const t = slotTheme(cube, slot);
+        if (t && fiberSourceThemes[kind].includes(t))
+          keys.add(makeSlotKey(cube.id, slot));
+      }
+    }
+    fiberSourceKeys[kind] = keys;
+  }
+  const fiberReachable = links
+    .filter((l) => l.themeId === 'weaver' && l.staffed &&
+      !l.loss)
+    .some((weaver) => {
+      const weaverKey = makeSlotKey(weaver.cube.id,
+        weaver.slot);
+      const ownStore = stores[weaverKey] as unknown as
+        Record<string, number | undefined> | undefined;
+      return Object.keys(fiberSources).some((kind) => {
+        const warehouseQty = qty(
+          (input.warehouse as Record<string, number>)?.[kind]) +
+          jobQtyTo(kind, new Set(['warehouse']));
+        const reachable =
+          qty(ownStore?.[kind]) +
+          jobQtyTo(kind, new Set([weaverKey])) +
+          storeQty(fiberSourceThemes[kind], kind) +
+          jobQtyTo(kind, fiberSourceKeys[kind]) +
+          // Warehouse stock (and warehouse-bound jobs on
+          // arrival) feed only a private weaver's pull leg,
+          // or wool through broker restock then the
+          // shop -> weaver leg (chains dispatchFlow).
+          (typeof weaver.cube.privateOwnerId === 'number' ||
+            (kind === 'wool' && brokerStanding)
+            ? warehouseQty : 0);
+        return reachable >= 2;
+      });
+    });
   const openLink = (link: Link): AdvisorClothingOpportunity => ({
     themeId: link.themeId, cubeId: link.cube.id,
     titleAr: 'ابدأ من هنا: شغّل مكان الإنتاج القائم',
