@@ -1826,6 +1826,7 @@ export const CURATED = [
   'tests/v32681-clinic-slot-identity-test.ts',
   'tests/v32682-mosque-slot-identity-test.ts',
   'tests/v32683-work-slot-identity-test.ts',
+  'tests/v32684-mosque-slot-session-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

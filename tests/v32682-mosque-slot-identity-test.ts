@@ -64,11 +64,15 @@ ok('mosqueSpots holds every slot of the cube',
 
 // Dispatch books a standing slot spot, for
 // visible and off-screen attendees alike.
-ok('visible dispatch books a standing mosque slot',
-  agents.includes('this.mosqueSpots.get(mosqueCubeId)') &&
-  agents.includes('mosqueSlots?.[mosqueSlots.length - 1]'));
-ok('off-screen dispatch books a standing mosque slot',
-  agents.includes('this.mosqueSpots.get(att.mosqueCubeId)'));
+// V3.2684: dispatch matches the session's booked
+// slot exactly, no any-slot fallback.
+ok('visible dispatch books the booked mosque slot',
+  agents.includes('.get(booked.mosqueCubeId)') &&
+  agents.includes('s.slot === booked.mosqueSlot') &&
+  !agents.includes('mosqueSlots?.[mosqueSlots.length - 1]'));
+ok('off-screen dispatch books the booked mosque slot',
+  agents.includes('.get(att.mosqueCubeId)') &&
+  agents.includes('s.slot === att.mosqueSlot'));
 
 // The sync safety guard region.
 const guardAt = agents.indexOf('// Safety guard:');

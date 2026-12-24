@@ -38,8 +38,8 @@ const active: GameState = {
     id: 99, day: fresh.day, key: 'dhuhr', nameAr: 'الظهر',
     triggerAbsMinute: 720, deadlineAbsMinute: 725,
     attendees: [
-      { citizenId: 7, mosqueCubeId: mosque.id },
-      { citizenId: 6, mosqueCubeId: emptyPlayer[0].id },
+      { citizenId: 7, mosqueCubeId: mosque.id, mosqueSlot: 0 },
+      { citizenId: 6, mosqueCubeId: emptyPlayer[0].id, mosqueSlot: 0 },
     ],
     completedCitizenIds: [7], logged: false,
   },

@@ -175,7 +175,7 @@ function runDay(compact = false, startHour = 5.5, endHour = 22.5): Metrics {
       syncArgs(clock, {
         id: 7, day: 1, key: 'dhuhr', nameAr: 'الظهر',
         triggerAbsMinute: 750, deadlineAbsMinute: 780,
-        attendees: citizens.slice(0, 24).map((c) => ({ citizenId: c.id, mosqueCubeId })),
+        attendees: citizens.slice(0, 24).map((c) => ({ citizenId: c.id, mosqueCubeId, mosqueSlot: 0 as const })),
         completedCitizenIds: [], logged: false,
       } as ActivePrayerSession);
     }

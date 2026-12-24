@@ -38,8 +38,8 @@ const pending: GameState = {
     id: 7, day: 3, key: 'dhuhr', nameAr: 'الظهر',
     triggerAbsMinute: 1000, deadlineAbsMinute: 1005,
     attendees: [
-      { citizenId: a.id, mosqueCubeId: mosque.id },
-      { citizenId: b.id, mosqueCubeId: mosque.id },
+      { citizenId: a.id, mosqueCubeId: mosque.id, mosqueSlot: 0 },
+      { citizenId: b.id, mosqueCubeId: mosque.id, mosqueSlot: 0 },
     ],
     completedCitizenIds: [a.id],
     logged: false,
@@ -65,7 +65,7 @@ check('no session loads null',
 const { integrity: _stamp, ...unstamped } = serializeGameState(pending, T);
 const forgedCitizen = hydrateGameState({ ...unstamped, activePrayer: {
   ...pending.activePrayer,
-  attendees: [{ citizenId: 999999, mosqueCubeId: mosque.id }],
+  attendees: [{ citizenId: 999999, mosqueCubeId: mosque.id, mosqueSlot: 0 }],
   completedCitizenIds: [],
 } } as never);
 check('forged citizen dropped', forgedCitizen.activePrayer === null);
@@ -73,7 +73,7 @@ const forgedMosque = hydrateGameState({ ...unstamped, activePrayer: {
   ...pending.activePrayer,
   attendees: [{ citizenId: a.id, mosqueCubeId: fresh.cubes.find(
     (c) => c.owner === 'player' && c.id !== mosque.id && c.themeId !== 'mosque'
-  )!.id }],
+  )!.id, mosqueSlot: 0 }],
   completedCitizenIds: [],
 } } as never);
 check('forged mosque dropped', forgedMosque.activePrayer === null);

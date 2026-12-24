@@ -108,7 +108,7 @@ const active: GameState = {
   activePrayer: {
     id: 99, day: freshM.day, key: 'dhuhr', nameAr: 'الظهر',
     triggerAbsMinute: 720, deadlineAbsMinute: 725,
-    attendees: ids.slice(0, 5).map((citizenId) => ({ citizenId, mosqueCubeId: mosque.id })),
+    attendees: ids.slice(0, 5).map((citizenId) => ({ citizenId, mosqueCubeId: mosque.id, mosqueSlot: 0 as const })),
     completedCitizenIds: ids.slice(0, 3), logged: false,
   },
   prayerLog: [{ day: 3, key: 'asr', attendance: 4 }],

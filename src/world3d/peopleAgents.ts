@@ -1401,7 +1401,8 @@ export class PeopleAgentsManager {
   private onPrayerCompleted?: (sessionId: number, citizenId: number) => void;
   private offscreenPrayerTimers = new Map<
     number,
-    { sessionId: number; mosqueCubeId: number; remaining: number }
+    { sessionId: number; mosqueCubeId: number;
+      mosqueSlot: SlotIndex; remaining: number }
   >();
   private offscreenPrayerDispatchedKey: string | null = null;
   // Guards-as-citizens fallout (2026-12-06): while sync() builds the
@@ -5092,10 +5093,12 @@ export class PeopleAgentsManager {
       return;
     }
 
-    const attendeeMosque = new Map<number, number>();
+    const attendeeMosque = new Map<number, {
+      mosqueCubeId: number; mosqueSlot: SlotIndex;
+    }>();
     for (let i = 0; i < session.attendees.length; i++) {
       const att = session.attendees[i];
-      attendeeMosque.set(att.citizenId, att.mosqueCubeId);
+      attendeeMosque.set(att.citizenId, att);
     }
     const completedSet = new Set<number>(session.completedCitizenIds);
     const visibleCitizenIds = new Set<number>();
@@ -5105,20 +5108,21 @@ export class PeopleAgentsManager {
       if (a.citizenId === null) continue;
       visibleCitizenIds.add(a.citizenId);
 
-      const mosqueCubeId = attendeeMosque.get(a.citizenId);
-      if (mosqueCubeId === undefined || completedSet.has(a.citizenId)) continue;
+      const booked = attendeeMosque.get(a.citizenId);
+      if (booked === undefined || completedSet.has(a.citizenId)) continue;
       // V3.493: an attendee knocked out of the prayer flow (unreachable
       // doorstep -> WAITING, routine interruption) was skipped forever
       // by session id and never completed. Only skip while actually
       // walking/entering/praying; otherwise route him again.
       if (a.prayerSessionId === session.id && this.isInPrayerFlow(a.state)) continue;
 
-      // V3.2682: book a standing mosque slot of the
-      // cube (the last one, as the old one-spot map
-      // effectively did); the booked slot is his
-      // mosque's identity from here on.
-      const mosqueSlots = this.mosqueSpots.get(mosqueCubeId);
-      const mosqueSpot = mosqueSlots?.[mosqueSlots.length - 1];
+      // V3.2684: dispatch to the exact slot the
+      // session booked — no fallback to any other
+      // mosque slot of the cube; if his slot no
+      // longer stands he is not sent to the other.
+      const mosqueSpot = this.mosqueSpots
+        .get(booked.mosqueCubeId)
+        ?.find((s) => s.slot === booked.mosqueSlot);
       if (!mosqueSpot) continue;
 
       this.exitIndoorAtDoorstep(a);
@@ -5169,8 +5173,9 @@ export class PeopleAgentsManager {
         ) {
           continue;
         }
-        const mosqueSlots = this.mosqueSpots.get(att.mosqueCubeId);
-        const mosqueSpot = mosqueSlots?.[mosqueSlots.length - 1];
+        const mosqueSpot = this.mosqueSpots
+          .get(att.mosqueCubeId)
+          ?.find((s) => s.slot === att.mosqueSlot);
         if (!mosqueSpot || !this.streetGrid) continue;
         const cit = this.citizenById.get(att.citizenId);
         if (!cit) continue;
@@ -5210,6 +5215,7 @@ export class PeopleAgentsManager {
         this.offscreenPrayerTimers.set(att.citizenId, {
           sessionId: session.id,
           mosqueCubeId: att.mosqueCubeId,
+          mosqueSlot: att.mosqueSlot,
           remaining: walkSeconds + CLOCK_CONSTANTS.REAL_SECONDS_PER_GAME_MINUTE,
         });
       }
@@ -9710,7 +9716,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     if (this.offscreenPrayerTimers.size > 0) {
       const doneOffscreen: Array<{ sessionId: number; citizenId: number }> = [];
       for (const [citId, entry] of this.offscreenPrayerTimers.entries()) {
-        if (!this.mosqueSpots.has(entry.mosqueCubeId)) {
+        if (!this.mosqueSpots.get(entry.mosqueCubeId)
+          ?.some((s) => s.slot === entry.mosqueSlot)) {
           this.offscreenPrayerTimers.delete(citId);
           continue;
         }

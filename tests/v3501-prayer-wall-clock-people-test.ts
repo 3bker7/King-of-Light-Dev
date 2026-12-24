@@ -41,7 +41,7 @@ function run(chunked: boolean): number {
   const session: any = {
     id: 777, key: 'maghrib', nameAr: 'المغرب', day: s.day,
     triggerAbsMinute: 1080, deadlineAbsMinute: 1110,
-    attendees: adults.map((c: any) => ({ citizenId: c.id, mosqueCubeId: mosque.id })),
+    attendees: adults.map((c: any) => ({ citizenId: c.id, mosqueCubeId: mosque.id, mosqueSlot: mosque.themeId === 'mosque' ? 0 : 1 })),
     completedCitizenIds: [], logged: false,
   };
   const mgr = new PeopleAgentsManager(null);

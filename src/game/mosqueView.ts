@@ -132,7 +132,7 @@ export function mosquePrayerSatisfactionExistenceView(
   const activeSelected = session?.attendees.length ?? 0;
   const activeCompleted = session?.completedCitizenIds.length ?? 0;
   const hereAttendees = (session?.attendees ?? []).filter(
-    (a) => a.mosqueCubeId === cubeId
+    (a) => a.mosqueCubeId === cubeId && a.mosqueSlot === slot
   );
   const activeSelectedHere = hereAttendees.length;
   const activeCompletedHere = hereAttendees.filter((a) =>

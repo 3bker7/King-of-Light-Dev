@@ -1,6 +1,6 @@
 {
- "version": "V3.2683",
- "digest": "6d277b57cd199cdaf2950dee24ecfe79de1315122fa0baa6f4e587607757c662",
+ "version": "V3.2684",
+ "digest": "4cb1587dfe961c58c5ba1124b9e260e54dc2305b8b0efe5b907f3d4e8beafeca",
  "files": [
   {
    "path": "index.html",
@@ -1164,7 +1164,7 @@
   },
   {
    "path": "src/game/mosqueView.ts",
-   "sha256": "bf346c2df8fd4955100d4e4d0664d15a516df4bc6b7fa826ec6281570a6531e2"
+   "sha256": "9da6c407b52c8d31a91f141ca4eb7cdd6fa4f945f0c0a014497a41216758c933"
   },
   {
    "path": "src/game/moveLog/classifier.ts",
@@ -1260,7 +1260,7 @@
   },
   {
    "path": "src/game/prayer.ts",
-   "sha256": "a3121ddafb327e762456e7ab46827e82a3224c4da52311628b088ec41a956fa4"
+   "sha256": "a6ccd632c55ccbaabd12384d113ec498c1c08651ee700c61faea7e72281bf7b5"
   },
   {
    "path": "src/game/pricing.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/types.ts",
-   "sha256": "b5ee41d62c8d3e46ca7777c9b23970d96e42ecb2b7be9c55f8f619aa71cb2cac"
+   "sha256": "6e878448454d326fd0bf2fba44ab9ac346823a43c3e70511a8f06ee8453b6287"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "2fa2f6d414ee8699e953824126238a72d83743a75c7e126ea28ba7ffe2a1dbce"
+   "sha256": "52bd45a7ac12d6e60afe235eb0d21a57086e86b60bc633c56eb5ef9855af6f77"
   },
   {
    "path": "src/game/visas.ts",
@@ -1656,7 +1656,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "2f2b3cdb93d24fbf8d5dce84bd60e04d71fb058ab966f04b9dde67f708e2cbc9"
+   "sha256": "f6b24d12144a898019fb0af7f02a2eda4a18bda71e27ca8ed35d1a52de2086d6"
   },
   {
    "path": "src/world3d/placementCamera.ts",

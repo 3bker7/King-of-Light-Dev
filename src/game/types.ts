@@ -2470,7 +2470,7 @@ export interface ActivePrayerSession {
   nameAr: string;
   triggerAbsMinute: number;
   deadlineAbsMinute: number;
-  attendees: Array<{ citizenId: number; mosqueCubeId: number }>;
+  attendees: Array<{ citizenId: number; mosqueCubeId: number; mosqueSlot: SlotIndex }>;
   completedCitizenIds: number[];
   logged: boolean;
 }

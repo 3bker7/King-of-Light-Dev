@@ -10,6 +10,7 @@ import type {
   GameClock,
   PrayerKey,
   PrayerLogEntry,
+  SlotIndex,
 } from './types';
 
 export const PRAYER_LOG_CAP = 35;
@@ -81,6 +82,26 @@ export interface NextPrayerInfo {
 export interface PrayerAttendeeAssignment {
   citizenId: number;
   mosqueCubeId: number;
+  // V3.2684: the exact staffed mosque slot he was
+  // assigned to — cubeId alone let dispatch fall
+  // back to any mosque slot of the cube.
+  mosqueSlot: SlotIndex;
+}
+
+/** The staffed mosque slot of a cube, first slot
+ *  first; a cube counts once however many mosque
+ *  slots it holds, so its capacity never doubles. */
+function staffedMosqueSlot(
+  cube: Cube,
+  staffedSlots: Set<string>
+): SlotIndex | null {
+  if (cube.themeId === 'mosque' &&
+      staffedSlots.has(makeSlotKey(cube.id, 0))) return 0;
+  if (cube.secondThemeId === 'mosque' &&
+      staffedSlots.has(makeSlotKey(cube.id, 1))) return 1;
+  if (cube.themeId === 'mosque') return 0;
+  if (cube.secondThemeId === 'mosque') return 1;
+  return null;
 }
 
 export function calendarMonthForDay(day: number): number {
@@ -330,7 +351,9 @@ export function selectPrayerAttendees(
   const workingIds = workingCitizenIds(state.cubes, state.citizens, state.totalMonths);
   const candidates: Array<{
     citizenId: number;
-    mosqueIdsByDistance: number[];
+    mosquesByDistance: Array<{
+      id: number; slot: SlotIndex; dist: number;
+    }>;
     pietyRank: number;
     dist: number;
   }> = [];
@@ -349,19 +372,23 @@ export function selectPrayerAttendees(
 
     const homeCube = prayerAnchorCube(state.cubes, cit);
     const ranked = staffedMosques
-      .map((mq) => ({
-        id: mq.id,
-        dist: homeCube
-          ? manhattanDistance(homeCube, mq)
-          : Number.MAX_SAFE_INTEGER,
-      }))
+      .flatMap((mq) => {
+        const slot = staffedMosqueSlot(mq, staffedSlots);
+        return slot === null ? [] : [{
+          id: mq.id,
+          slot,
+          dist: homeCube
+            ? manhattanDistance(homeCube, mq)
+            : Number.MAX_SAFE_INTEGER,
+        }];
+      })
       .sort((a, b) => a.dist - b.dist || a.id - b.id);
 
     candidates.push({
       citizenId: cit.id,
-      mosqueIdsByDistance: ranked.map((r) => r.id),
+      mosquesByDistance: ranked,
       pietyRank: pietyRankOf(cit.traits?.piety),
-      dist: ranked[0].dist,
+      dist: ranked[0]?.dist ?? Number.MAX_SAFE_INTEGER,
     });
   }
 
@@ -377,12 +404,16 @@ export function selectPrayerAttendees(
   const out: PrayerAttendeeAssignment[] = [];
   for (const c of candidates) {
     if (out.length >= capacity) break;
-    const mosqueCubeId = c.mosqueIdsByDistance.find(
-      (id) => (placesLeft.get(id) ?? 0) > 0
+    const mosque = c.mosquesByDistance.find(
+      (m) => (placesLeft.get(m.id) ?? 0) > 0
     );
-    if (mosqueCubeId === undefined) continue;
-    placesLeft.set(mosqueCubeId, (placesLeft.get(mosqueCubeId) ?? 0) - 1);
-    out.push({ citizenId: c.citizenId, mosqueCubeId });
+    if (mosque === undefined) continue;
+    placesLeft.set(mosque.id, (placesLeft.get(mosque.id) ?? 0) - 1);
+    out.push({
+      citizenId: c.citizenId,
+      mosqueCubeId: mosque.id,
+      mosqueSlot: mosque.slot,
+    });
   }
   return out;
 }
@@ -500,26 +531,38 @@ export function sanitizeActivePrayerOnHydrate(
     return null;
   }
   const citizenIds = new Set(citizens.map((c) => c.id));
-  const mosqueIds = new Set(
+  const mosqueCubeById = new Map(
     cubes
       .filter(
         (c) =>
           c.owner === 'player' &&
           (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
       )
-      .map((c) => c.id)
+      .map((c) => [c.id, c])
   );
   const attendees: ActivePrayerSession['attendees'] = [];
   const seen = new Set<number>();
   const perMosque = new Map<number, number>();
   for (const item of rec.attendees) {
     if (!item || typeof item !== 'object') return null;
-    const { citizenId, mosqueCubeId } = item as {
+    const { citizenId, mosqueCubeId, mosqueSlot } = item as {
       citizenId?: unknown; mosqueCubeId?: unknown;
+      mosqueSlot?: unknown;
     };
+    // V3.2684: the booked slot is part of the
+    // session's identity — a session without it
+    // (old save shape) or naming a slot that holds
+    // no mosque is rejected whole, never repaired
+    // by falling back to the cube's other slot.
+    const mosqueCube = typeof mosqueCubeId === 'number'
+      ? mosqueCubeById.get(mosqueCubeId) : undefined;
     if (
       typeof citizenId !== 'number' || !citizenIds.has(citizenId) ||
-      typeof mosqueCubeId !== 'number' || !mosqueIds.has(mosqueCubeId) ||
+      typeof mosqueCubeId !== 'number' || !mosqueCube ||
+      (mosqueSlot !== 0 && mosqueSlot !== 1) ||
+      (mosqueSlot === 0
+        ? mosqueCube.themeId !== 'mosque'
+        : mosqueCube.secondThemeId !== 'mosque') ||
       seen.has(citizenId)
     ) {
       return null;
@@ -528,7 +571,7 @@ export function sanitizeActivePrayerOnHydrate(
     if (count > MOSQUE_CAPACITY_PER_BUILDING) return null;
     perMosque.set(mosqueCubeId, count);
     seen.add(citizenId);
-    attendees.push({ citizenId, mosqueCubeId });
+    attendees.push({ citizenId, mosqueCubeId, mosqueSlot });
   }
   if (!Array.isArray(rec.completedCitizenIds)) return null;
   const completedCitizenIds: number[] = [];

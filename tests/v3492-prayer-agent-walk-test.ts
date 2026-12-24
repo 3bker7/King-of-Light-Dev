@@ -8,7 +8,7 @@ const s:any=createFreshGameState(99);
 const mosque=s.cubes.find((c:any)=>c.themeId==='mosque'||c.secondThemeId==='mosque');
 ok('mosque exists',!!mosque);
 const adults=s.citizens.filter((c:any)=>(s.totalMonths-c.birthMonth)>=14);
-const session={id:777,key:'maghrib',nameAr:'المغرب',day:s.day,triggerAbsMinute:1080,deadlineAbsMinute:1110,attendees:adults.map((c:any)=>({citizenId:c.id,mosqueCubeId:mosque.id})),completedCitizenIds:[],logged:false};
+const session={id:777,key:'maghrib',nameAr:'المغرب',day:s.day,triggerAbsMinute:1080,deadlineAbsMinute:1110,attendees:adults.map((c:any)=>({citizenId:c.id,mosqueCubeId:mosque.id,mosqueSlot:mosque.themeId==='mosque'?0:1})),completedCitizenIds:[],logged:false};
 const mgr=new PeopleAgentsManager(null);
 const done:number[]=[];
 (mgr as any).setOnPrayerCompleted?.((sid:number,cid:number)=>done.push(cid));
