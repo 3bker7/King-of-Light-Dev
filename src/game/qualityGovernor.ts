@@ -167,6 +167,40 @@ export function pixelRatioForTier(
   return Math.min(base, Math.max(1, base * fraction));
 }
 
+export interface AppliedRendererSize {
+  viewportWidth: number;
+  viewportHeight: number;
+  bufferWidth: number;
+  bufferHeight: number;
+  pixelRatio: number;
+}
+
+/**
+ * V3.2697: Three.js setSize/setPixelRatio resize and
+ * clear the drawing buffer even when every value is
+ * identical. The first ResizeObserver callback and
+ * the first same-tier quality apply therefore forced
+ * a synchronous full-scene repaint on the entry path.
+ * Only an actually changed viewport, scaled buffer or
+ * pixel ratio needs application; invalid input never
+ * claims the current buffer is already correct.
+ */
+export function rendererSizeApplicationNeeded(
+  previous: AppliedRendererSize | null,
+  next: AppliedRendererSize
+): boolean {
+  const valid = (v: number) => Number.isFinite(v) && v > 0;
+  if (!previous) return true;
+  if (!valid(next.viewportWidth) || !valid(next.viewportHeight) ||
+      !valid(next.bufferWidth) || !valid(next.bufferHeight) ||
+      !valid(next.pixelRatio)) return true;
+  return previous.viewportWidth !== next.viewportWidth ||
+    previous.viewportHeight !== next.viewportHeight ||
+    previous.bufferWidth !== next.bufferWidth ||
+    previous.bufferHeight !== next.bufferHeight ||
+    previous.pixelRatio !== next.pixelRatio;
+}
+
 export function tierForMode(mode: QualityMode): QualityTier | null {
   switch (mode) {
     case 'high': return 0;

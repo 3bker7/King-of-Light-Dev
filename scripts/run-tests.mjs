@@ -1839,6 +1839,7 @@ export const CURATED = [
   'tests/v32694-sky-overdraw-test.ts',
   'tests/v32695-gpu-shadow-split-test.ts',
   'tests/v32696-gpu-frame-metadata-test.ts',
+  'tests/v32697-unchanged-size-no-redraw-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

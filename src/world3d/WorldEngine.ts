@@ -58,6 +58,8 @@ import { CLOCK_CONSTANTS } from '../game/clock';
 import {
   pixelRatioForTier,
   qualityTierSettings,
+  rendererSizeApplicationNeeded,
+  type AppliedRendererSize,
   type QualityTier,
 } from '../game/qualityGovernor';
 import {
@@ -824,6 +826,10 @@ export class WorldEngine {
   private desiredFrustumHeight = 48;
   private viewportWidth = 1;
   private viewportHeight = 1;
+  // V3.2697: last size actually applied to the
+  // renderer; an identical ResizeObserver callback
+  // or same-tier apply must not clear + repaint.
+  private lastAppliedRendererSize: AppliedRendererSize | null = null;
   // Orientation framing: the last framed territory span and the
   // current aspect class — when a resize crosses the tall/wide line
   // (a device rotation), the desired frustum re-frames to the new
@@ -1748,11 +1754,15 @@ export class WorldEngine {
     }
     this.qualityShadowUpdateEveryFrames = s.shadowUpdateEveryFrames;
 
-    this.renderer.setPixelRatio(
-      this.isSoftwareGl
-        ? 1
-        : pixelRatioForTier(tier, this.devicePixelRatio, this.coarsePointer)
-    );
+    const nextPixelRatio = this.isSoftwareGl
+      ? 1
+      : pixelRatioForTier(tier, this.devicePixelRatio, this.coarsePointer);
+    // V3.2697: setPixelRatio resizes/clears the buffer
+    // even for the identical value (first same-tier
+    // apply on entry); only a real DPR change applies.
+    if (nextPixelRatio !== this.renderer.getPixelRatio()) {
+      this.renderer.setPixelRatio(nextPixelRatio);
+    }
 
     this.qualityGodRays = s.godRays;
     this.qualityClothWaves = s.clothWaves;
@@ -4829,14 +4839,35 @@ export class WorldEngine {
 
   private updateSize(): void {
     const rect = this.container.getBoundingClientRect();
-    this.viewportWidth = Math.max(1, Math.floor(rect.width));
-    this.viewportHeight = Math.max(1, Math.floor(rect.height));
+    const viewportWidth = Math.max(1, Math.floor(rect.width));
+    const viewportHeight = Math.max(1, Math.floor(rect.height));
     // Dynamic quality: at T3 the drawing buffer shrinks to 0.75x and
     // the browser upscales the canvas (CSS stays 100%); the camera
     // aspect still uses the CSS size, so framing never changes.
+    const nextSize: AppliedRendererSize = {
+      viewportWidth,
+      viewportHeight,
+      bufferWidth: Math.max(
+        1, Math.floor(viewportWidth * this.qualityViewportScale)),
+      bufferHeight: Math.max(
+        1, Math.floor(viewportHeight * this.qualityViewportScale)),
+      pixelRatio: this.renderer.getPixelRatio(),
+    };
+    // V3.2697: identical viewport/buffer/DPR (first
+    // ResizeObserver callback, first same-tier apply)
+    // must not clear the buffer or synchronously
+    // repaint the whole scene. First sizing has no
+    // applied size and always runs; a real change
+    // falls through to setSize + repaint below, and
+    // context restore repaints explicitly itself.
+    if (!rendererSizeApplicationNeeded(
+      this.lastAppliedRendererSize, nextSize)) return;
+    this.viewportWidth = viewportWidth;
+    this.viewportHeight = viewportHeight;
+    this.lastAppliedRendererSize = nextSize;
     this.renderer.setSize(
-      Math.max(1, Math.floor(this.viewportWidth * this.qualityViewportScale)),
-      Math.max(1, Math.floor(this.viewportHeight * this.qualityViewportScale)),
+      nextSize.bufferWidth,
+      nextSize.bufferHeight,
       false
     );
     // Orientation framing (2026-12-06): crossing the tall/wide line —
