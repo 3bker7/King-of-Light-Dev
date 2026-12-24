@@ -10,8 +10,8 @@ import {
 import { computePeoplesBankNetWorth, getBankCubeAskPrice } from './bank';
 import { computeWaterDaysOfSupply, getPantryFoodTotal, getTotalFood } from './people';
 import { computeNeedsAndSatisfaction, getEntertainmentBreakdown } from './people';
-import { computeStaffing, makeSlotKey } from './production';
-import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
+import { computeStaffing, getProductionOperatingConditions, makeSlotKey } from './production';
+import { chainCycleLossMaking, getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
 import { computeTaxMoodDelta } from './taxPolicy';
 import { isTreasuryLedgerEntry, ledgerEntrySilver, ledgerMemoSilver, ledgerMonthStart } from './goldLedger';
 import {
@@ -1180,7 +1180,7 @@ export function advisorProductionOpportunity(
   const qty = (k: string) => Math.max(0, warehouse?.[k] ?? 0);
   const sellable = advisorHasSellableFood(warehouse);
   const producer = ['farm','wheat_farm','orchard','palm_grove',
-    'tea_farm','pasture','sheep_pasture','bakery']
+    'pasture','bakery']
     .some((t) => builtThemes.includes(t));
   // V3.2528: stuck flour/wheat outranks one sellable unit; the
   // sellable stock only cancels the grow-first fallback below.
@@ -1218,8 +1218,71 @@ export function advisorProductionPending(
       === null &&
     !advisorHasSellableFood(warehouse) &&
     ['farm','wheat_farm','orchard','palm_grove',
-      'tea_farm','pasture','sheep_pasture','bakery']
+      'pasture','bakery']
       .some((t) => staffedThemes.includes(t));
+}
+
+/** V3.2588: pending (no shop yet) is not running. A full
+ * crew with no inputs made the briefing claim «الإنتاج
+ * شغال» while the engine froze the cycle. Running reads
+ * the same operating gate the tick/panels read, per
+ * staffed food building (mill included as chain link);
+ * tea/sheep outputs are not sellable food. Blocked
+ * pending still suppresses the shop, but names the stop
+ * and opens the stopped place instead of claiming work. */
+export interface AdvisorFoodProductionState {
+  pending: boolean;
+  running: boolean;
+  blockedCubeId: number | null;
+  blockedThemeId: string | null;
+}
+export function advisorFoodProductionState(input: {
+  cubes: Cube[]; citizens: Citizen[]; population: number;
+  warehouse: Warehouse; chains?: ChainState;
+  stores?: Record<string, Record<string, number> | undefined>;
+  /** Live chain state for production-running truth. */
+  chains?: ChainState;
+  prices?: PriceMap;
+}): AdvisorFoodProductionState {
+  const staffedThemes = advisorStaffedThemes(input);
+  const pending = advisorProductionPending(
+    input.warehouse, staffedThemes);
+  if (!pending) return { pending: false, running: false,
+    blockedCubeId: null, blockedThemeId: null };
+  const staffing = computeStaffing(
+    input.cubes, input.population, input.citizens);
+  const chains = input.chains ?? ({ stores: input.stores ?? {},
+    jobs: [], progress: {} } as unknown as ChainState);
+  const foodThemes = new Set(['farm', 'wheat_farm', 'mill',
+    'orchard', 'palm_grove', 'pasture', 'bakery']);
+  let blockedCubeId: number | null = null;
+  let blockedThemeId: string | null = null;
+  for (const cube of input.cubes) {
+    if (cube.owner !== 'player' || cube.degraded) continue;
+    for (const slot of [0, 1] as const) {
+      const themeId = slotTheme(cube, slot);
+      if (!themeId || !foodThemes.has(themeId)) continue;
+      if (!staffing.staffedSlots.has(
+        makeSlotKey(cube.id, slot))) continue;
+      const running = isChainTheme(themeId)
+        ? getChainBuildingStatus(input.cubes, chains,
+            input.warehouse, cube.id, slot,
+            staffing.staffedSlots, input.prices)
+            ?.state === 'working' &&
+          !(typeof cube.privateOwnerId === 'number' &&
+            chainCycleLossMaking(themeId, input.prices))
+        : getProductionOperatingConditions(themeId, cube,
+            input.cubes, input.warehouse, true).length === 0;
+      if (running) return { pending: true, running: true,
+        blockedCubeId: null, blockedThemeId: null };
+      if (blockedCubeId === null) {
+        blockedCubeId = cube.id;
+        blockedThemeId = themeId;
+      }
+    }
+  }
+  return { pending: true, running: false,
+    blockedCubeId, blockedThemeId };
 }
 
 /** V3.2586 owner: the advisor ordered a clothing shop
@@ -1869,11 +1932,22 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     if (opp) return step({ id: 'jobs', titleAr: opp.titleAr,
       reasonAr: opp.reasonAr, buttonAr: opp.buttonAr,
       action: { type: 'arm_theme', themeId: opp.themeId as never } });
-    // V3.2584: production pending (running, nothing
-    // sellable yet) must not arm a shop for jobs either;
-    // fall through to the next real shortage.
-    if (!advisorProductionPending(state.warehouse,
-        advisorStaffedThemes(state)))
+    // V3.2584/V3.2588: production pending must not arm a
+    // shop for jobs either. Running falls through to the
+    // next real shortage; blocked opens the stopped place.
+    const foodProduction = advisorFoodProductionState({
+      cubes: state.cubes ?? [], citizens, population,
+      warehouse: state.warehouse, chains: state.chains,
+      stores: state.chains?.stores, prices: state.prices });
+    if (foodProduction.pending && !foodProduction.running &&
+        foodProduction.blockedCubeId !== null)
+      return step({ id: 'jobs',
+        titleAr: 'ابدأ من هنا: شغّل مكان الإنتاج الواقف',
+        reasonAr: 'الإنتاج واقف — افتحه وشوف الناقص.',
+        buttonAr: 'افتح مكان الإنتاج',
+        action: { type: 'focus_cube',
+          cubeId: foodProduction.blockedCubeId } });
+    if (!foodProduction.pending)
     return step({
       id: 'jobs',
       titleAr: 'ابدأ من هنا: افتح شغلًا',
@@ -3153,11 +3227,15 @@ export function computeAdvisorBriefing(
       : null;
     // V3.2584: production running, nothing sellable yet —
     // no shop armed; the line names the wait honestly.
-    const povertyPending = !arrearsStanding &&
+    const povertyProduction = !arrearsStanding &&
         stoppedWorkplace === null && input.warehouse
-      ? advisorProductionPending(input.warehouse,
-          advisorStaffedThemes(input))
-      : false;
+      ? advisorFoodProductionState({ cubes: input.cubes,
+          citizens: input.citizens,
+          population: input.population,
+          warehouse: input.warehouse, chains: input.chains,
+          stores: input.stores, prices: input.prices })
+      : null;
+    const povertyPending = !!povertyProduction?.pending;
     lines.push({
       severity: 'medium',
       textAr:
@@ -3175,7 +3253,9 @@ export function computeAdvisorBriefing(
           : povertyOpp
             ? `\n${povertyOpp.reasonAr}`
             : povertyPending
-              ? '\nالإنتاج شغال، الأكل بيجهز.'
+              ? povertyProduction!.running
+                ? '\nالإنتاج شغال، الأكل بيجهز.'
+                : '\nالإنتاج واقف — افتح مكان الإنتاج.'
               : ''),
       action:
         arrearsStanding
@@ -3188,7 +3268,10 @@ export function computeAdvisorBriefing(
               : povertyOpp
                 ? { type: 'arm_theme', themeId: povertyOpp.themeId }
                 : povertyPending
-                  ? { type: 'none' }
+                  ? povertyProduction!.blockedCubeId !== null
+                    ? { type: 'focus_cube',
+                        cubeId: povertyProduction!.blockedCubeId }
+                    : { type: 'none' }
                   : { type: 'arm_theme', themeId: 'shop' },
     });
   }
@@ -3336,11 +3419,16 @@ export function computeAdvisorBriefing(
           jobsIdle.themeId === jobsOpp.themeId);
         // V3.2584: production running, nothing sellable
         // yet — no shop armed for jobs either.
-        const jobsPending = stoppedWorkplace === null &&
+        const jobsProduction = stoppedWorkplace === null &&
             input.warehouse
-          ? advisorProductionPending(input.warehouse,
-              advisorStaffedThemes(input))
-          : false;
+          ? advisorFoodProductionState({ cubes: input.cubes,
+              citizens: input.citizens,
+              population: input.population,
+              warehouse: input.warehouse,
+              chains: input.chains, stores: input.stores,
+              prices: input.prices })
+          : null;
+        const jobsPending = !!jobsProduction?.pending;
         lines.push({
           severity: 'high',
           textAr: stoppedWorkplace !== null
@@ -3350,7 +3438,7 @@ export function computeAdvisorBriefing(
                   ? 'مكان الإنتاج قائم واقف — افتحه وشغّله.'
                   : jobsOpp.reasonAr}`
               : jobsPending
-                ? `بلا عمل ${citizensCountAr(employment.unemployed)} من ${citizensObjectCountAr(employment.workingAge)} من سن الشغل\nالإنتاج شغال، الأكل بيجهز.`
+                ? `بلا عمل ${citizensCountAr(employment.unemployed)} من ${citizensObjectCountAr(employment.workingAge)} من سن الشغل\n${jobsProduction!.running ? 'الإنتاج شغال، الأكل بيجهز.' : 'الإنتاج واقف — افتح مكان الإنتاج.'}`
               // V3.2568: shop fallback explains itself in
               // one shape both bands — generic «ابنِ مشاريع»
               // / drama line armed a shop unexplained.
@@ -3362,7 +3450,10 @@ export function computeAdvisorBriefing(
               : jobsOpp
                 ? { type: 'arm_theme', themeId: jobsOpp.themeId }
                 : jobsPending
-                  ? { type: 'none' }
+                  ? jobsProduction!.blockedCubeId !== null
+                    ? { type: 'focus_cube',
+                        cubeId: jobsProduction!.blockedCubeId }
+                    : { type: 'none' }
                   : { type: 'arm_theme', themeId: 'shop' },
         });
       } else if ((stats.theftsCaught ?? 0) > 0) {
@@ -3784,6 +3875,7 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
     pendingArrivals: state.pendingArrivals,
     warehouse: state.warehouse,
     stores: state.chains?.stores,
+    chains: state.chains,
     priceHistory: state.priceHistory,
     stockHistory: state.stockHistory,
     palaceGold: state.palaceOfPeople.gold,

@@ -2923,6 +2923,8 @@ export function runMonthlyProcessor(
         provinceEvents: nextProvinceEvents,
         pendingArrivals: nextPendingArrivals,
         warehouse,
+        stores: chains.stores,
+        chains,
         priceHistory: input.priceHistory,
         stockHistory: input.stockHistory,
         palaceGold: palaceOfPeople.gold,
