@@ -1158,7 +1158,10 @@ export function advisorIdleProductionCube(
   const staffing=computeStaffing(state.cubes??[],population,citizens);
   const qty=(k:string)=>Math.max(0,state.warehouse?.[k]??0);
   const wanted = qty('flour')>0&&!staffed.has('bakery')?'bakery':qty('wheat')>0&&!staffed.has('mill')?'mill':qty('wheat')>0&&!staffed.has('bakery')?'bakery':null;
-  const themes=wanted?[wanted]:['wheat_farm','farm','orchard','palm_grove','tea_farm','pasture','sheep_pasture','bakery','mill'];
+  // V3.2603: sea/apiary were absent — a stopped sea or
+  // apiary beside a working food source read as no standing
+  // production, so the shop was ordered before its repair.
+  const themes=wanted?[wanted]:['wheat_farm','farm','sea','orchard','palm_grove','apiary','tea_farm','pasture','sheep_pasture','bakery','mill'];
   for(const themeId of themes){
     // Per-cube truth (V3.2536): a full-crew building must not
     // hide a second building of the same theme stuck on a
