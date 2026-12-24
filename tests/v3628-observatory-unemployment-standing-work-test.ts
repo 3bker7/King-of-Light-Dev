@@ -11,7 +11,7 @@ import { createFreshGameState } from '../src/game/gameState';
 import { measureKingdom } from '../src/game/integrationAudit';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.628', parseFloat(GAME_VERSION.slice(1)) >= 3.628, GAME_VERSION);
+ok('version >=V3.628', Number(GAME_VERSION.replace('V3.','')) >= 628, GAME_VERSION);
 
 const base: any = createFreshGameState();
 const totalMonths = base.totalMonths;
@@ -20,7 +20,7 @@ const cubeId = base.cubes.find((c: any) => c.owner === 'player').id;
 const measure = (citizenPatch: any, cubePatch: any) => {
   const citizen = {
     ...base.citizens[0], id: 9101, householdId: 9101, spouseId: null,
-    birthMonth: totalMonths - 30 * 12,
+    birthMonth: totalMonths - 30,
     jobCubeId: cubeId, jobSlot: 0, jobThemeId: 'farm', employerId: null,
     ...citizenPatch,
   };

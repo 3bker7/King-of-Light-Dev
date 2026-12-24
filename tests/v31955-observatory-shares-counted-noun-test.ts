@@ -31,8 +31,8 @@ ok('poverty families counted both sides',
   /الفقر: (غير مقاس \(لا مقام\)|\d+٪ \(\d+ (أسرة|أسرتان|أسر) من \d+ (أسرة|أسرتين|أسر)\))/.test(joined), joined);
 ok('rich citizens counted both sides',
   /الأغنياء: (غير مقاس \(لا مقام\)|\d+٪ \(\d+ (مواطن|مواطنان|مواطنين|مواطنًا) من \d+ (مواطن|مواطنين|مواطنًا)\))/.test(joined), joined);
-ok('unemployment adults counted both sides',
-  /البطالة: (غير مقاس \(لا مقام\)|\d+٪ \(\d+ (بالغ|بالغان|بالغين|بالغًا) من \d+ (بالغ|بالغين|بالغًا)\))/.test(joined), joined);
+ok('unemployment working-age counted both sides',
+  /البطالة: (غير مقاس \(لا مقام\)|\d+٪ \(\d+ (مواطن|مواطنان|مواطنين|مواطنًا) من \d+ (مواطن|مواطنين|مواطنًا) من سن الشغل\))/.test(joined), joined);
 ok('no bare share ratio left',
   !/\(\d+ من \d+\)/.test(joined), joined);
 ok('no dangling singular after parenthesis',
@@ -50,8 +50,8 @@ ok('source names families share',
   src.includes('pct(m.poverty, familiesCountAr, familiesObjectCountAr)'));
 ok('source names citizens share',
   src.includes('pct(m.rich, citizensCountAr, citizensObjectCountAr)'));
-ok('source names adults share',
-  src.includes('pct(m.unemployment, adultsCountAr, adultsObjectCountAr)'));
+ok('source names working-age share',
+  src.includes('citizensObjectCountAr(m.unemployment.denominator)'));
 
 // 60 ticks stay sound.
 let t = createFreshGameState(Date.UTC(2026, 11, 21, 12), 11, createSeededRng(11));

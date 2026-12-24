@@ -805,6 +805,18 @@ export function filterStaleAdvisorLines(
       /طابور الإسكان|أسر بلا بيوت/.test(t)) return false;
     if (unemployedShare !== null && unemployedShare < 0.34 &&
       /بلا عمل/.test(t)) return false;
+    // V3.2575: a stored jobs line prints its month's count; while
+    // the share stayed high the old count stood beside the live
+    // first step/statistics (relayed 1 vs 2 vs 4). Only the exact
+    // live count may stand — an older format whose count cannot
+    // be verified against the one source drops too.
+    if (employment && t.startsWith('بلا عمل')) {
+      const printed = /^بلا عمل (\d+) \S+ من (\d+) \S+ من سن الشغل/
+        .exec(t);
+      if (!printed ||
+        Number(printed[1]) !== employment.unemployed ||
+        Number(printed[2]) !== employment.workingAge) return false;
+    }
     if (current.inflationIndex !== undefined && current.inflationIndex <= 130 &&
       /الغلاء/.test(t)) return false;
     if (current.satisfaction !== undefined && current.satisfaction < 75 &&

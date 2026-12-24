@@ -9,7 +9,8 @@
  * dividing by a different population.
  *
  * Denominators (the historical bug class): poverty is per HOUSEHOLD,
- * unemployment is per ADULT, rich share is per CITIZEN, and every
+ * unemployment is per WORKING-AGE citizen (18..64, V3.2575 —
+ * pensioners are not unemployed), rich share is per CITIZEN, and every
  * share carries its numerator/denominator so a reader can audit it.
  * An empty denominator yields share=null — never 0%, never NaN.
  */
@@ -17,9 +18,9 @@ import { ageYears } from './citizens';
 import { computeClassDistribution } from './classes';
 import { assessHouseholds, DEFECTION_RISK_SCORE } from './defection';
 import { runMizanDetectors } from './mizanDetectors';
-import { workingCitizenIds } from './workerCounts';
+import { computeEmploymentCounts } from './workerCounts';
 import { computeTaxMoodDelta } from './taxPolicy';
-import { adultsCountAr, adultsObjectCountAr, citizensCountAr, citizensObjectCountAr, familiesCountAr, familiesObjectCountAr, pointsObjectCountAr, projectsCountAr, requestsCountAr, countedVerbAr } from './countNounAr';
+import { citizensCountAr, citizensObjectCountAr, familiesCountAr, familiesObjectCountAr, pointsObjectCountAr, projectsCountAr, requestsCountAr, countedVerbAr } from './countNounAr';
 import { formatSilverAr } from './silver';
 import { translateQuotedThemeIds } from './strings';
 import type { Citizen, Cube, GameState, TaxPolicy } from './types';
@@ -45,7 +46,7 @@ export interface KingdomMeasurement {
   poverty: Share;
   /** Rich+investor citizens / all citizens. Owner ceiling: 30%. */
   rich: Share;
-  /** Unemployed adults / adults (children never inflate it). */
+  /** Working-age jobless / working age (one employment source). */
   unemployment: Share;
   arrearsGold: number;
   /** V3.1506: exact arrears pool in silver (gold*100 + remainder). */
@@ -74,7 +75,8 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     else byHousehold.set(c.householdId, [c]);
   }
   const adults = citizens.filter((c) => ageYears(c, state.totalMonths) >= 18);
-  const workingIds = workingCitizenIds(state.cubes, citizens, state.totalMonths);
+  const employment = computeEmploymentCounts(
+    state.cubes, citizens, state.totalMonths);
   const poorHouseholds = [...byHousehold.values()].filter((members) => {
     const wealth = members.reduce((a, c) => a + Math.max(0, c.wealth || 0), 0);
     return wealth / Math.max(1, members.length) < 20;
@@ -105,9 +107,13 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     // V3.628: unemployment reads standing workplaces only — a
     // degraded stopped building, a demolished/repurposed seat or a
     // degraded second slot is not employment (V3.611 law).
+    // V3.2575: the same working-age source as the advisor
+    // briefing/first step — counting every adult put jobless
+    // pensioners in the numerator and contradicted the advisor
+    // text beside it (relayed 1 vs 2 vs 4).
     unemployment: shareOf(
-      adults.filter((c) => !workingIds.has(c.id)).length,
-      adults.length
+      employment.unemployed,
+      employment.workingAge
     ),
     arrearsGold: Math.max(0, Math.floor(state.arrears || 0)),
     // V3.1540: arrears silver settles in half steps to 99.5 — the
@@ -132,7 +138,9 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
   m.linesAr = [
     `الفقر: ${pct(m.poverty, familiesCountAr, familiesObjectCountAr)}`,
     `الأغنياء: ${pct(m.rich, citizensCountAr, citizensObjectCountAr)} (سقف المالك ٣٠٪)`,
-    `البطالة: ${pct(m.unemployment, adultsCountAr, adultsObjectCountAr)}`,
+    m.unemployment.share === null
+      ? 'البطالة: غير مقاس (لا مقام)'
+      : `البطالة: ${Math.round(m.unemployment.share * 100)}٪ (${citizensCountAr(m.unemployment.numerator)} من ${citizensObjectCountAr(m.unemployment.denominator)} من سن الشغل)`, 
     `${countedVerbAr(m.privateProjects, 'مشروع خاص قائم', 'مشروعان خاصان قائمان', 'مشاريع خاصة قائمة')}: ${projectsCountAr(m.privateProjects)}\n${countedVerbAr(m.pendingInvestmentRequests, 'طلب استثمار معلق', 'طلبا استثمار معلقان', 'طلبات استثمار معلقة')}: ${requestsCountAr(m.pendingInvestmentRequests)}\nتمويل مطلوب ${m.pendingGrantAskGold} ذهب`,
     `متأخرات رواتب مجمعة: ${formatSilverAr(m.arrearsSilver)} · ${countedVerbAr(m.defectionRiskHouseholds, 'أسرة في خطر', 'أسرتان في خطر', 'أسر في خطر')}\nانشقاق: ${familiesCountAr(m.defectionRiskHouseholds)} من ${familiesObjectCountAr(m.households)}`,
   ];
