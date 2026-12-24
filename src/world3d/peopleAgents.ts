@@ -5484,25 +5484,36 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const parentIds = childCitizen?.parentIds ?? null;
         if (parentIds) {
           for (const p of this.agents) {
+            const parentSpot = p.activeBreakSpot;
             if (
               p.citizenId !== null &&
               (parentIds[0] === p.citizenId || parentIds[1] === p.citizenId) &&
               (p.state === 'TO_BREAK' || p.state === 'ON_BREAK') &&
-              p.activeBreakSpot
+              parentSpot &&
+              // V3.2675: never copy a family venue
+              // that no longer stands — a parent not
+              // yet released by the safety guard in
+              // this same pass still carries the
+              // demolished spot.
+              this.breakSpots.some(
+                (s) =>
+                  s.cubeId === parentSpot.cubeId &&
+                  s.themeId === parentSpot.themeId
+              )
             ) {
               agent.playKind = 'venue';
               agent.doorstepBouts = 0;
-              agent.activeBreakSpot = p.activeBreakSpot;
+              agent.activeBreakSpot = parentSpot;
               this.beginOuting(agent);
               this.routeAgentTo(
                 agent,
-                INDOOR_SERVICE_THEMES.has(p.activeBreakSpot.themeId)
-                  ? p.activeBreakSpot.doorstep
-                  : this.venueDwellPoint(agent, p.activeBreakSpot),
-                p.activeBreakSpot.themeId,
-                p.activeBreakSpot.faceTarget,
-                p.activeBreakSpot.cubeId,
-                p.activeBreakSpot.approachOffset
+                INDOOR_SERVICE_THEMES.has(parentSpot.themeId)
+                  ? parentSpot.doorstep
+                  : this.venueDwellPoint(agent, parentSpot),
+                parentSpot.themeId,
+                parentSpot.faceTarget,
+                parentSpot.cubeId,
+                parentSpot.approachOffset
               );
               return;
             }
@@ -6857,7 +6868,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       } else if (
         (a.state === 'TO_BREAK' || a.state === 'ON_BREAK' ||
           (a.state === 'RETURNING_FROM_PRAYER' &&
-            a.prayerReturnTarget === 'break')) &&
+            a.prayerReturnTarget === 'break') ||
+          (a.state === 'PLAYING' && a.playKind === 'venue')) &&
         a.activeBreakSpot &&
         !a.insideBuilding &&
         !this.breakSpots.some(
@@ -6887,8 +6899,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         // turned back nowhere and entered / idled on
         // the empty plot. Clear the prayer-return
         // fields too so the fresh routine is not
-        // read as a prayer flow.
+        // read as a prayer flow. V3.2675: the same
+        // stale spot is copied by an evening child
+        // joining his parents (PLAYING, playKind
+        // venue) whose arrival enters it the same
+        // way — clear playKind too so the fresh
+        // routine is not read as venue play.
         a.activeBreakSpot = null;
+        a.playKind = 'house';
         a.prayerReturnTarget = null;
         a.prayerMosqueSpot = null;
         a.state = 'WAITING';
