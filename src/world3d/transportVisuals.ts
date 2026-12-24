@@ -84,6 +84,12 @@ interface ActiveVisual {
   armR: THREE.Group;
   /** V3.2658: 0 empty-handed .. 1 right arm cradling sack. */
   carryBlend: number;
+  /** V3.2659: 0.66*(heightScale-1) — feet on the surface
+   * for every stature, not only scale 1. */
+  footLift: number;
+  /** V3.2659: sea cells the route was built under, so the
+   * ground under his exact position can be re-sampled. */
+  seaCoords: Array<{ x: number; z: number }>;
   /** Layout fingerprint the points were built under. */
   routeSig: string;
   /** Sealed route: body holds position, never walks the old line. */
@@ -209,7 +215,7 @@ export class TransportVisualsManager {
     return mat;
   }
 
-  private buildPoints(cubes: Cube[], job: TransportJob, bridges: readonly Bridge[] = []): { points: THREE.Vector3[]; grid: StreetGrid } | null {
+  private buildPoints(cubes: Cube[], job: TransportJob, bridges: readonly Bridge[] = []): { points: THREE.Vector3[]; grid: StreetGrid; seaCoords: Array<{ x: number; z: number }> } | null {
     const from = cubes.find((c) => c.id === job.fromCubeId);
     const to = cubes.find((c) => c.id === job.toCubeId);
     if (!from || !to) return null;
@@ -246,10 +252,25 @@ export class TransportVisualsManager {
       // (y=0.42; group origin sits 0.66 above his feet).
       const y = isPointOnBridgeDeck(grid, pt.x, pt.z)
         ? 0.42 + 0.66
-        : getTerrainHeightAt(pt.x, pt.z, seaCoords) + 0.55;
+        : getTerrainHeightAt(pt.x, pt.z, seaCoords) + 0.66;
       return new THREE.Vector3(pt.x, y, pt.z);
     });
-    return { points, grid };
+    return { points, grid, seaCoords };
+  }
+
+  /** V3.2659: group-origin height with feet ON the surface
+   * at his exact position — deck top on a deck, terrain
+   * else. His y used to be interpolated between sparse
+   * route waypoints (and the land offset was 0.55, not the
+   * 0.66 his legs measure), so feet sank under or floated
+   * over every slope. Citizens sample groundY at their
+   * exact x,z; now the carrier does too. */
+  private groundOriginY(
+    v: Pick<ActiveVisual, 'grid' | 'seaCoords'>, x: number, z: number,
+  ): number {
+    return isPointOnBridgeDeck(v.grid, x, z)
+      ? 0.42 + 0.66
+      : getTerrainHeightAt(x, z, v.seaCoords) + 0.66;
   }
 
   private static pathLength(points: THREE.Vector3[]): number {
@@ -375,6 +396,7 @@ export class TransportVisualsManager {
                 if (d < bestD) { bestD = d; bestF = i / 100; }
               }
               existing.points = points;
+              existing.seaCoords = built.seaCoords;
               existing.totalLength = totalLength;
               existing.displayFraction = bestF;
               existing.grid = built.grid;
@@ -395,7 +417,7 @@ export class TransportVisualsManager {
       }
       const built = this.buildPoints(cubes, job, bridges);
       if (!built) continue;
-      const { points, grid } = built;
+      const { points, grid, seaCoords } = built;
       const group = new THREE.Group();
       const color = RESOURCE_COLORS[job.resource];
       const isCrate =
@@ -501,6 +523,8 @@ export class TransportVisualsManager {
         // Spawned already loaded: start cradling, matching the
         // sack shown from the first frame.
         carryBlend: job.phase !== 'to_source' ? 1 : 0,
+        footLift: 0.66 * ((appearance.look?.heightScale ?? 1) - 1),
+        seaCoords,
         routeSig,
         bridgesSig,
         routeBridges: [...bridges],
@@ -516,6 +540,8 @@ export class TransportVisualsManager {
       const start = new THREE.Vector3();
       TransportVisualsManager.pointAt(
         points, totalLength, visual.displayFraction, start);
+      start.y = this.groundOriginY(visual, start.x, start.z)
+        + visual.footLift;
       group.position.copy(start);
       this.visuals.set(job.id, visual);
     }
@@ -608,6 +634,10 @@ export class TransportVisualsManager {
       // ramp in one presented frame.
       visual.gaitBlend = gaitBlendStep(
         visual.gaitBlend, walking ? 1 : 0, Math.min(frameDt, 0.1));
+      // V3.2659: feet on the surface at his exact position
+      // (see groundOriginY); the bob only lifts from there.
+      tmp.y = this.groundOriginY(visual, tmp.x, tmp.z)
+        + visual.footLift;
       tmp.y += Math.abs(Math.sin(nowTick * Math.PI * 2)) * 0.05 * visual.gaitBlend;
       // V3.2633: the carrier body has a front (beard +z, legs
       // swinging on z) but rotation.y was never set — east/west
