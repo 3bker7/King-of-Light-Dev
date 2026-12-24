@@ -82,6 +82,7 @@ import type {
 import {
   type AnchorPoint,
   type BuildingAnchors,
+  type FootprintRect,
   getBuildingAnchors,
   getBuildingFootprintRect,
   isPointInRect,
@@ -190,6 +191,23 @@ export function clampSeparationOffset(
   if (len <= cap || len < 1e-9) return [x, z];
   return [(x / len) * cap, (z / len) * cap];
 }
+
+/** V3.2582: a multi-spot field worker rotating between
+ * his two work spots crosses his own field centre,
+ * 2.163u (farm) / 1.956u (pasture) from the nearest
+ * spot — past the 1.8 far-from-work cut, which ran
+ * before the rotation branch and re-routed him TO_WORK
+ * inside his own workplace. Inside his footprint he
+ * IS at work (owner law); outside, the cut stands. */
+export function fieldRotationInsideWorkplace(
+  themeId: ThemeId, workSpotsCount: number,
+  x: number, z: number,
+  rect: FootprintRect | null | undefined,
+): boolean {
+  return !!rect && workSpotsCount > 1 &&
+    WALKABLE_FIELD_THEMES.has(themeId) &&
+    isPointInRect(x, z, rect);
+}
 export function visibleChildReserve(
   targetCount: number, availableChildren: number,
 ): number {
@@ -268,6 +286,7 @@ export interface WorkAnchorSpot {
   themeId: ThemeId;
   doorstep: AnchorPoint;
   workSpots: AnchorPoint[];
+  footprintRect: FootprintRect;
   faceTarget: AnchorPoint;
   approachOffset: { dRow: number; dCol: number };
 }
@@ -5819,6 +5838,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             themeId: entry.themeId,
             doorstep: anchors.doorstep,
             workSpots: anchors.workSpots,
+            footprintRect: anchors.footprintRect,
             faceTarget: anchors.faceTarget,
             approachOffset: anchors.approachOffset,
           };
@@ -8153,7 +8173,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 ...a.workSpot.workSpots.map((s) => Math.hypot(s.x - a.x, s.z - a.z))
               )
             : Infinity;
-          if (nearestWorkDist > 1.8) {
+          if (nearestWorkDist > 1.8 &&
+              !fieldRotationInsideWorkplace(
+                a.workSpot?.themeId as ThemeId,
+                a.workSpot?.workSpots.length ?? 0,
+                a.x, a.z, a.workSpot?.footprintRect)) {
             a.state = 'AT_HOME';
             a.stateTimer = 0.1;
             this.assignNextRoutine(a);

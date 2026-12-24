@@ -1725,6 +1725,7 @@ export const CURATED = [
   'tests/v32579-tutorial-modal-reserve-test.ts',
   'tests/v32580-tutorial-card-text-overflow-test.ts',
   'tests/v32581-version-stamp-text-overflow-test.ts',
+  'tests/v32582-field-rotation-inside-workplace-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
