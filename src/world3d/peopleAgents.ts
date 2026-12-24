@@ -6865,7 +6865,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
     }
 
-    // Safety guard: if a mosque or indoor service building was demolished while an agent was entering / inside it, release cleanly; same for a patient still walking to a clinic that stopped standing/staffed; same for a citizen walking to / dwelling at a demolished leisure venue
+    // Safety guard: if a mosque or indoor service building was demolished while an agent was entering / inside it, release cleanly; same for a patient still walking to a clinic that stopped standing/staffed; same for a citizen walking to / dwelling at a demolished leisure venue; same for a child walking to a demolished school
     for (let i = 0; i < this.agents.length; i++) {
       const a = this.agents[i];
       if (
@@ -6971,6 +6971,35 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         // way — clear playKind too so the fresh
         // routine is not read as venue play.
         a.activeBreakSpot = null;
+        a.playKind = 'house';
+        a.prayerReturnTarget = null;
+        a.prayerMosqueSpot = null;
+        a.state = 'WAITING';
+        a.stateTimer = 0;
+        this.assignNextRoutine(a);
+      } else if (
+        ((a.state === 'PLAYING' && a.playKind === 'school') ||
+          (a.state === 'RETURNING_FROM_PRAYER' &&
+            a.prayerReturnTarget === 'school')) &&
+        !a.insideBuilding &&
+        this.schoolSpots.length === 0
+      ) {
+        // V3.2679: the school he is walking to was
+        // demolished after dispatch — schoolSpots
+        // holds only standing schools, but the
+        // booked school walk (PLAYING, playKind
+        // school) and the prayer return to school
+        // were never revalidated, so he walked to
+        // the empty plot and stood PLAYING on it
+        // for the arrival timer. Turn back where
+        // he stands, like TO_CLINIC above; WAITING
+        // lets the routine pick home or play, and
+        // it never dispatches to a school that is
+        // not there. Already inside the school
+        // exits via the indoor branch above. Clear
+        // playKind and the prayer-return fields so
+        // the fresh routine is not read as school
+        // play or a prayer flow.
         a.playKind = 'house';
         a.prayerReturnTarget = null;
         a.prayerMosqueSpot = null;
