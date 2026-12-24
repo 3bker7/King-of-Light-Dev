@@ -6444,6 +6444,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             const y = this.getLandHeight(existing.x, existing.z);
             existing.group.position.set(existing.x, y, existing.z);
             existing.bodyPivot.position.y = 0;
+            // V3.2667: reset to his doorstep facing
+            // outward, not his stale street heading.
+            existing.group.rotation.y = doorExitHeading(
+              home.doorstep, home.faceTarget);
             existing.group.visible = true;
             existing.group.scale.setScalar(1);
             existing.insideBuilding = false;
@@ -6627,6 +6631,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           );
           const startY = this.getLandHeight(startAnchor.x, startAnchor.z);
           built.root.position.set(startAnchor.x, startY, startAnchor.z);
+          // V3.2667: first seen on his doorstep facing
+          // outward, not mesh-default south (AT_HOME
+          // never facePoints; first leg went backwards).
+          built.root.rotation.y = doorExitHeading(
+            startAnchor,
+            spec.role === 'police' && !spec.citizen
+              ? this.palaceSpot.faceTarget
+              : home.faceTarget);
           this.group.add(built.root);
 
           const agent: LivingAgent = {
