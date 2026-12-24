@@ -373,15 +373,26 @@ export class CitizenModelLibrary {
     const parentWorld = new THREE.Quaternion();
     const parentInv = new THREE.Quaternion();
     const localSwing = new THREE.Quaternion();
-    const xAxis = new THREE.Vector3(1, 0, 0);
-    // Rotate a bone around the WORLD x axis (cast
-    // forward/back) whatever its local bind axes are.
+    const rootWorld = new THREE.Quaternion();
+    const lateralAxis = new THREE.Vector3(1, 0, 0);
+    // Rotate a bone around the body's own lateral
+    // axis (cast forward/back) whatever its local
+    // bind axes are. V3.2641: the axis was the fixed
+    // world X, so overlay limbs swung in the world
+    // YZ plane whatever way the citizen faced — an
+    // east-facing buyer reached south, sideways
+    // across his body. The rig root's world
+    // quaternion carries the facing; its X is the
+    // body's lateral axis in world space.
     const swingBone = (b: THREE.Object3D | null,
       angle: number) => {
       if (!b?.parent) return;
+      root.getWorldQuaternion(rootWorld);
+      lateralAxis.set(1, 0, 0)
+        .applyQuaternion(rootWorld).normalize();
       b.parent.getWorldQuaternion(parentWorld);
       parentInv.copy(parentWorld).invert();
-      swing.setFromAxisAngle(xAxis, angle);
+      swing.setFromAxisAngle(lateralAxis, angle);
       localSwing.copy(parentInv)
         .multiply(swing).multiply(parentWorld);
       b.quaternion.premultiply(localSwing);
