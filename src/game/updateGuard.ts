@@ -38,7 +38,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.2708';
+export const GAME_VERSION = 'V3.2709';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
@@ -266,11 +266,25 @@ export function installUpdateGuard(
       void guard.onVisible();
     }
   });
-  // V3.408: check at boot and every minute to RECORD a pending
-  // update, but never reload mid-play (Instinct: three forced
-  // reloads to the entry screen in one session, one per deploy).
-  // The reload waits for return from a long hide.
-  void guard.check();
+  // V3.408: check every minute to RECORD a pending update, but
+  // never reload mid-play (Instinct: three forced reloads to the
+  // entry screen in one session, one per deploy). The reload waits
+  // for return from a long hide.
+  // V3.2709: the FIRST check no longer fires at App mount — its
+  // no-store GET / competed with the entry gate (Resource Timing
+  // V3.2706: full root fetch during boot, beside the trusted-time
+  // HEAD). It waits for the world's first frame; if the world is
+  // already ready (event missed) it runs now, and the 60s interval
+  // below remains the safety net if world-ready never comes.
+  const firstCheck = () => {
+    void guard.check();
+  };
+  const w = window as Window & { __noorWorldReady?: boolean };
+  if (w.__noorWorldReady) {
+    firstCheck();
+  } else {
+    window.addEventListener('noor:world-ready', firstCheck, { once: true });
+  }
   window.setInterval(() => {
     void guard.check();
   }, UPDATE_GUARD_INTERVAL_MS);
