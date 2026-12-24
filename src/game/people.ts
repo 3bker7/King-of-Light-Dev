@@ -557,7 +557,8 @@ export interface DayRolloverPeopleResult {
  * V3.18 (owner: no fake life) — a real food source is a standing,
  * non-degraded distribution point (shop / grand market / bakery) or
  * a real producer the people can actually get food from (farm, sea,
- * orchard, pasture). Drinking water needs a real well. Warehouse
+ * orchard, pasture, wheat farm, palm grove, apiary).
+ * Drinking water needs a real well. Warehouse
  * stock alone is NOT a source: nobody eats or drinks from a locked
  * storehouse with no shop and no producer.
  */

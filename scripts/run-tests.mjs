@@ -1743,6 +1743,7 @@ export const CURATED = [
   'tests/v32597-fish-chain-shop-count-test.ts',
   'tests/v32598-advisor-fiber-warehouse-truth-test.ts',
   'tests/v32599-advisor-food-source-themes-test.ts',
+  'tests/v32600-real-food-source-producers-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

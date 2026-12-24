@@ -250,6 +250,11 @@ export function pantryByHousehold(
 
 const FOOD_SOURCE_THEMES = new Set<ThemeId>([
   'shop', 'grand_market', 'bakery', 'farm', 'sea', 'orchard', 'pasture',
+  // V3.2600: wheat/dates/honey are FOOD_RESOURCES and their
+  // producers are food sources too (advisor V3.2599 law);
+  // omitting them locked warehouse food and named hunger
+  // beside a crewed producer. Tea/sheep stay out.
+  'wheat_farm', 'palm_grove', 'apiary',
 ]);
 
 /**
