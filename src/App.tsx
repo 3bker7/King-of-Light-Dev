@@ -5907,6 +5907,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             qualityTier={qualityTier}
             renderSuspended={heavyOverlayOpen}
             cameraControlsHidden={
+              // V3.2585: build sheet/panel and Inspector card
+              // (z-30) covered the z-20 camera cluster — they
+              // join the V3.1259 long-panel hide list.
+              openBuildCategory !== null ||
+              selectedCubeId !== null || citizenInfo !== null ||
+              kingdomCardOpen ||
               objectivesOpen || provincesOpen || advisorOverlayOpen ||
               bankOverlayOpen || bourseModalOpen || settingsModalOpen ||
               notificationsOpen || stockOpen || hudDetail !== null ||

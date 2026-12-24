@@ -26,7 +26,8 @@ ok('cluster marked for measurement', wc.includes('data-ui="camera-controls"'));
 // and the other long panels, so nothing floats over their cards.
 const passIdx = app.indexOf('cameraControlsHidden={');
 ok('app passes hide signal', passIdx >= 0);
-const passExpr = passIdx >= 0 ? app.slice(passIdx, passIdx + 600) : '';
+// V3.2585: hide list grew (build sheet + Inspector card).
+const passExpr = passIdx >= 0 ? app.slice(passIdx, passIdx + 900) : '';
 ok('goals panel hides cluster', passExpr.includes('objectivesOpen'));
 ok('provinces panel hides cluster', passExpr.includes('provincesOpen'));
 ok('other long panels hide cluster',

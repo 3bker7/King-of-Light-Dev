@@ -1728,6 +1728,7 @@ export const CURATED = [
   'tests/v32582-field-rotation-inside-workplace-test.ts',
   'tests/v32583-tutorial-card-linebox-test.ts',
   'tests/v32584-advisor-shop-ready-food-truth-test.ts',
+  'tests/v32585-camera-controls-build-inspector-cover-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
