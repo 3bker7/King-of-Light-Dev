@@ -884,6 +884,11 @@ export class WorldEngine {
   private renderSuspended = false;
   private lastRenderAtMs = 0;
   private framePacing = new FramePacingRecorder();
+  // V3.2688 split truth: tick-top + heartbeat people
+  // steps are simulation CPU; accumulate and consume
+  // into the next rendered frame's simMs instead of
+  // letting them fall into unattributed.
+  private pendingPeopleSimMs = 0;
   // Secondary diagnostic work (pacing publish) runs in a bounded
   // 1.5ms fair slice, coalesced by key: never dropped, never piled.
   // V3.90: every slice task is timed into the independent perf
@@ -5939,10 +5944,12 @@ export class WorldEngine {
     const now = performance.now();
     // V3.49: neighbour people first, BEFORE the gate below can
     // return — their clock must survive skipped callbacks.
+    const peopleStart = performance.now();
     try { this.stepNeighbourPeopleAt(now); }
     catch { this.tickErrorCount++; }
     try { this.stepPeopleAt(now); }
     catch { this.tickErrorCount++; }
+    this.pendingPeopleSimMs += performance.now() - peopleStart;
     if (!shouldRenderFrame(this.renderSuspended, now, this.lastRenderAtMs)) {
       // Covered by a heavy window: keep the loop alive cheaply and
       // draw only on the heartbeat (renderThrottle.ts). No baseline:
@@ -6000,9 +6007,11 @@ export class WorldEngine {
       this.diagOnBeforeRenderWindow = 0;
       this.diagWindowStartMs = now;
     }
-    this.publishDiagnostics(now);
     this.endGpuTimer(gpuQuery);
     const renderEnd = performance.now();
+    // Diagnostics traverse is neither render submission
+    // nor simulation: outside the render span.
+    this.publishDiagnostics(now);
     this.pollGpuTimers();
     if (this.pendingTransitionApplyMs !== null) {
       this.framePacing.recordQualityTransition(
@@ -6013,9 +6022,12 @@ export class WorldEngine {
     // Presented-frame truth: rAF-timestamp interval of rendered
     // frames + measured sim/render spans (remainder unattributed),
     // published at 2Hz. Quality/DPR unchanged (owner: quality good).
+    const peopleSimMs = this.pendingPeopleSimMs;
+    this.pendingPeopleSimMs = 0;
     if (frameMs > 0) {
       this.framePacing.record(
-        frameMs, renderStart - simStart, renderEnd - renderStart,
+        frameMs, renderStart - simStart + peopleSimMs,
+        renderEnd - renderStart,
         this.renderer.info.render.calls, frameStampMs
       );
     }
@@ -6171,8 +6183,10 @@ export class WorldEngine {
     if (this.neighbourHeartbeat === null) {
       this.neighbourHeartbeat = setInterval(() => {
         if (this.disposed) return;
+        const peopleStart = performance.now();
         try { this.stepNeighbourPeopleAt(performance.now()); this.stepPeopleAt(performance.now()); }
         catch { this.tickErrorCount++; }
+        this.pendingPeopleSimMs += performance.now() - peopleStart;
       }, 250);
     }
     this.tick();

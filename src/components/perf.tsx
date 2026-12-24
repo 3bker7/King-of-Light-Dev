@@ -553,7 +553,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMod
           <div>{typeof fps === 'number' ? `سرعة ${fps} · ${fpsBandLabel(fps)}` : fpsBandLabel(fps)}</div>
           {developerMode && pacing ? (
             <div className="opacity-90 break-words" dir="ltr">
-              {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms`}
+              {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattr ${pacing.unattributedAvgMs}/${pacing.unattributedP95Ms} 1%low ${pacing.onePercentLowFps}fps draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms`}
             </div>
           ) : null}
         </div>

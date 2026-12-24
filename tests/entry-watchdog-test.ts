@@ -93,7 +93,8 @@ check(
 );
 check(
   'E4: classification races a timeout (D3)',
-  src.includes('Promise.race') && src.includes('getFirebaseServices()'),
+  src.includes('Promise.race') && src.includes('getFirebaseAuthServices()') &&
+    !src.includes('getFirebaseServices()'),
 );
 check(
   'E5: stuck classification shows an escape to guest/local play (D3)',
