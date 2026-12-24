@@ -7,8 +7,11 @@ import {
   bootRetryDecision,
   bootSlowRetryDecision,
   BOOT_RETRY_RESET_MS,
+  failPendingBootUnits,
   pickSmartLoadingTip,
   readBootCounter,
+  recordBootUnitSettle,
+  recordBootUnitStart,
   writeBootCounter,
   readKingdomSnapshot,
   yieldToScreen,
@@ -125,30 +128,52 @@ function autoRetryOnce(): boolean {
 }
 
 async function bootInner() {
+  recordBootUnitStart('screen');
   paintBoot();
   await yieldToScreen();
   units.screen = true;
+  recordBootUnitSettle('screen', 'ready');
   paintBoot();
 
   // V3.1215: past 30s the import is slow, not failed — say so and
   // keep awaiting the same download instead of reloading into the
   // newest chunks until the retry budget strands entry.
+  // V3.2637: both imports still start together and settle in
+  // one Promise.all; each also carries its own timing row so
+  // a slow App chunk is separable from initializeGame.
+  recordBootUnitStart('app');
+  recordBootUnitStart('app-import');
+  recordBootUnitStart('init-import');
+  const appImport = import('./App.tsx');
+  const initImport = import('./game/initializeGame');
+  void appImport.then(
+    () => recordBootUnitSettle('app-import', 'ready'),
+    () => recordBootUnitSettle('app-import', 'failed'),
+  );
+  void initImport.then(
+    () => recordBootUnitSettle('init-import', 'ready'),
+    () => recordBootUnitSettle('init-import', 'failed'),
+  );
   const [{ default: App }, { initializeGamePhased }] = await awaitBootImport(
-    Promise.all([import('./App.tsx'), import('./game/initializeGame')]),
+    Promise.all([appImport, initImport]),
     BOOT_SLOW_NOTICE_MS,
     () => paintBoot(false, true),
     BOOT_HARD_TIMEOUT_MS,
   );
   units.app = true;
+  recordBootUnitSettle('app', 'ready');
   paintBoot();
   await yieldToScreen();
 
   // V3.1226: phased init gets its own stall watchdog — progress
   // resets the clock, a full silent window fails into the honest
   // failed screen + bounded retry instead of hanging forever.
+  recordBootUnitStart('save-read');
   const bootInit = await awaitBootInit(
     (progress) => initializeGamePhased((phase) => {
       units[phase] = true;
+      recordBootUnitSettle(phase, 'ready');
+      if (phase === 'save-read') recordBootUnitStart('save');
       paintBoot();
       progress(phase);
     }),
@@ -203,6 +228,7 @@ function scheduleSlowRetry(): void {
 }
 
 bootInner().catch(() => {
+  failPendingBootUnits(['app', 'save-read', 'save']);
   // Honest failure: progress stays where it truly stopped and the
   // refresh button at the bottom is the way back in. One automatic
   // cache-busted retry first — a stale chunk must not hang entry.

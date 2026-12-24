@@ -14,6 +14,129 @@
  * show the player a note — without claiming the step succeeded. It
  * never rejects and never leaves the caller hanging.
  */
+/**
+ * V3.2637 boot-unit timing (Instinct: entry stood at 92%
+ * for 31s one round and 3.2s the next on the same build;
+ * 92% is 13/14 units, but no unit carried a start, end,
+ * duration, or outcome, so the slow unit could not be
+ * named). Attempt-memory only: performance.now() stamps
+ * for every boot unit plus the two import diagnostics,
+ * exposed as a snapshot for live measurement. Nothing is
+ * persisted or sent, and no order, cap, percent, or
+ * player-facing word changes. A timeout/failure keeps
+ * its first outcome; a later genuine ready upgrades the
+ * outcome and end stamp, mirroring the unit honesty law.
+ */
+export type BootUnitOutcome =
+  'ready' | 'timeout' | 'failed' | 'pending';
+export interface BootUnitTiming {
+  id: string;
+  startMs: number | null;
+  endMs: number | null;
+  durationMs: number | null;
+  outcome: BootUnitOutcome;
+  firstOutcome: BootUnitOutcome;
+}
+export interface BootTimingRecorder {
+  start: (id: string) => void;
+  settle: (id: string, outcome: Exclude<BootUnitOutcome, 'pending'>) => void;
+  failPending: (ids: Iterable<string>) => void;
+  snapshot: () => BootUnitTiming[];
+}
+export function createBootTimingRecorder(
+  now: () => number = () => performance.now(),
+): BootTimingRecorder {
+  const rows = new Map<string, BootUnitTiming>();
+  const rowFor = (id: string): BootUnitTiming => {
+    let row = rows.get(id);
+    if (!row) {
+      row = {
+        id, startMs: null, endMs: null, durationMs: null,
+        outcome: 'pending', firstOutcome: 'pending',
+      };
+      rows.set(id, row);
+    }
+    return row;
+  };
+  const stamp = () => {
+    const t = now();
+    return Number.isFinite(t) ? t : 0;
+  };
+  const settle = (
+    id: string,
+    outcome: Exclude<BootUnitOutcome, 'pending'>,
+  ) => {
+    const row = rowFor(id);
+    if (row.outcome === 'ready') return;
+    const end = stamp();
+    if (row.startMs === null) row.startMs = end;
+    if (row.firstOutcome === 'pending') {
+      row.firstOutcome = outcome;
+    }
+    row.outcome = outcome;
+    row.endMs = end;
+    row.durationMs = Math.max(0, end - row.startMs);
+  };
+  return {
+    start: (id) => {
+      const row = rowFor(id);
+      if (row.startMs === null && row.outcome === 'pending') {
+        row.startMs = stamp();
+      }
+    },
+    settle,
+    failPending: (ids) => {
+      for (const id of ids) {
+        const row = rows.get(id);
+        if (row && row.startMs !== null
+          && row.outcome === 'pending') {
+          settle(id, 'failed');
+        }
+      }
+    },
+    snapshot: () => {
+      const ordered = BOOT_UNITS.map((u) => rowFor(u.id));
+      const diagnostics = [...rows.values()].filter(
+        (row) => !BOOT_UNITS.some((u) => u.id === row.id));
+      return [...ordered, ...diagnostics].map((row) => ({ ...row }));
+    },
+  };
+}
+
+interface BootTimingGlobal {
+  __noorBootTimingRecorder?: BootTimingRecorder;
+  __noorBootTimings?: BootUnitTiming[];
+}
+function bootTimingRecorder(): BootTimingRecorder {
+  const g = globalThis as BootTimingGlobal;
+  if (!g.__noorBootTimingRecorder) {
+    g.__noorBootTimingRecorder = createBootTimingRecorder();
+  }
+  return g.__noorBootTimingRecorder;
+}
+function publishBootTimings(): void {
+  const g = globalThis as BootTimingGlobal;
+  g.__noorBootTimings = bootTimingRecorder().snapshot();
+}
+export function recordBootUnitStart(id: string): void {
+  bootTimingRecorder().start(id);
+  publishBootTimings();
+}
+export function recordBootUnitSettle(
+  id: string,
+  outcome: Exclude<BootUnitOutcome, 'pending'>,
+): void {
+  bootTimingRecorder().settle(id, outcome);
+  publishBootTimings();
+}
+export function failPendingBootUnits(ids: Iterable<string>): void {
+  bootTimingRecorder().failPending(ids);
+  publishBootTimings();
+}
+export function bootUnitTimingsSnapshot(): BootUnitTiming[] {
+  return bootTimingRecorder().snapshot();
+}
+
 export function awaitMilestone(
   ready: Promise<unknown>,
   capMs: number,

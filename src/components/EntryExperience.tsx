@@ -24,6 +24,9 @@ import {
   rotateLoadingTip,
   prepareInternalSettings,
   preloadTextureUnit,
+  recordBootUnitSettle,
+  recordBootUnitStart,
+  TEXTURE_PRELOAD_CAP_MS,
   type BootStepId,
 } from './bootMilestone';
 import { entryLoadingStoryStartView } from '../game/entryScreen';
@@ -318,13 +321,16 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   useEffect(() => {
     let cancelled = false;
     const settle = (id: StepId, ready: Promise<unknown>) => {
+      recordBootUnitStart(id);
       void awaitMilestone(ready, BOOT_STEP_CAPS_MS[id], () => {
+        recordBootUnitSettle(id, 'ready');
         // V3.990: genuine success after the cap upgrades the
         // unit — cold load no longer strands the card at 92%.
         if (!cancelled) {
           setTimedOutSteps((prev) => ({ ...prev, [id]: false }));
         }
       }).then((result) => {
+        recordBootUnitSettle(id, result);
         if (cancelled) return;
         // Timeout/failure opens the gate with its fallback but is
         // NEVER counted as a completed unit (V3.86 honesty).
@@ -349,8 +355,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // V3.86: settings sub-checks count ONLY when storage genuinely
     // succeeded; a failed check is recorded failed, not done.
     // Textures likewise: a failed load is never an achievement.
+    for (const id of ['settings-quality', 'settings-perf', 'settings-identity']) {
+      recordBootUnitStart(id);
+    }
     void Promise.resolve().then(() => {
       const prepared = prepareInternalSettings();
+      for (const [id, ok] of Object.entries(prepared.units)) {
+        recordBootUnitSettle(id, ok ? 'ready' : 'failed');
+      }
       if (cancelled) return;
       setUnits((u) => {
         const next = { ...u };
@@ -365,7 +377,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       markDone('settings');
     });
     const preload = (id: string, src: string) => {
+      recordBootUnitStart(id);
+      const preloadStartedAt = performance.now();
       void preloadTextureUnit(src, undefined, undefined, (ok) => {
+        recordBootUnitSettle(id, ok ? 'ready' : 'failed');
         // V3.993: final texture failure only after every attempt
         // errored/capped; a genuine load (retry or very late)
         // upgrades to done and clears any failed mark. Until
@@ -378,6 +393,15 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           setFailedUnits((prev) => (prev.includes(id) ? prev : [...prev, id]));
         }
       }).then((ok) => {
+        if (ok) recordBootUnitSettle(id, 'ready');
+        else {
+          recordBootUnitSettle(
+            id,
+            performance.now() - preloadStartedAt
+              >= TEXTURE_PRELOAD_CAP_MS
+              ? 'timeout' : 'failed',
+          );
+        }
         if (cancelled) return;
         if (ok) setUnits((u) => (u[id] ? u : { ...u, [id]: true }));
         // First not-done answer = cap/error with a retry still
@@ -435,7 +459,9 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // whole lifetime so the panel reflects sign-in/sign-out live; only the
   // STEP settles on the first callback (with an honest wait cap).
   useEffect(() => {
+    recordBootUnitStart('auth');
     if (!onlineEnabled) {
+      recordBootUnitSettle('auth', 'ready');
       setAuthResolved(true);
       markDone('auth');
       return;
@@ -507,6 +533,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         // settle — clear the timeout flag so the unit counts.
         // V3.993: a real callback also clears any failure marks
         // an earlier rejected attempt left behind.
+        recordBootUnitSettle('auth', 'ready');
         setAuthTimedOut(false);
         setFailedSteps((prev) => (prev.auth ? { ...prev, auth: false } : prev));
         setFailedUnits((prev) => prev.filter((x) => x !== 'auth'));
@@ -530,6 +557,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         // V3.326: a failed session restore is a failed step with a
         // visible reason, never a silent wait for the cap.
         if (!bootUserRef.current) setAuthError(playerAuthErrorAr(err, 'تعذر التأكد من دخولك'));
+        recordBootUnitSettle('auth', 'failed');
         authAnswered = true;
         maybeResolveAuth();
         setFailedSteps((prev) => ({ ...prev, auth: true }));
@@ -545,6 +573,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     capTimer = window.setTimeout(() => {
       if (!authStepSettledRef.current) {
         authStepSettledRef.current = true;
+        recordBootUnitSettle('auth', 'timeout');
         setAuthTimedOut(true);
         markDone('auth');
       }
