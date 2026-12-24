@@ -1771,6 +1771,7 @@ export const CURATED = [
   'tests/v32626-build-card-palace-tabs-test.ts',
   'tests/v32627-rig-nonwork-overlay-test.ts',
   'tests/v32628-palace-tabs-measure-semantics-test.ts',
+  'tests/v32629-rig-overlay-legs-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

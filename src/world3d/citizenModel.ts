@@ -345,6 +345,8 @@ export class CitizenModelLibrary {
       body.getObjectByName(name) ?? null;
     const upperArmR = bone('UpperArm.R');
     const upperArmL = bone('UpperArm.L');
+    const upperLegR = bone('UpperLeg.R');
+    const upperLegL = bone('UpperLeg.L');
     const mixer = new THREE.AnimationMixer(body);
     const actions = {} as Record<
       Exclude<CitizenClip, OverlayClip>, THREE.AnimationAction>;
@@ -414,6 +416,11 @@ export class CitizenModelLibrary {
           const pose = actionPose(overlayAction, overlayPhase);
           swingBone(upperArmR, pose.armR * overlayBlend);
           swingBone(upperArmL, pose.armL * overlayBlend);
+          // V3.2629: legs take the pose too — a playing
+          // child steps with the hop and every overlay
+          // keeps its braced stance, like the fallback.
+          swingBone(upperLegR, pose.legR * overlayBlend);
+          swingBone(upperLegL, pose.legL * overlayBlend);
           if (fisherRod && overlayAction === 'fish')
             fisherRod.rotation.x =
               (pose.armR * overlayBlend) * 0.55 - 0.9;
