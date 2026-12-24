@@ -1,6 +1,6 @@
 {
- "version": "V3.2657",
- "digest": "aa20f75300068b37be7baa978c3c152483fb25f5b44595919395d78ad15f7db7",
+ "version": "V3.2658",
+ "digest": "f781676c4db06fd5149b046aba980a59f4598b29926ed365787a046ab0f3137e",
  "files": [
   {
    "path": "index.html",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3aac6ad4ba28b3b2c0be36752649c79c3ed6c01f89d89d6f53a659a17168168d"
+   "sha256": "6f7cef40be276995e3aa13f397527dde1feddbbb3c02bfa3a24062d39dfe3089"
   },
   {
    "path": "src/game/visas.ts",
@@ -1700,7 +1700,7 @@
   },
   {
    "path": "src/world3d/transportVisuals.ts",
-   "sha256": "eb9964427bbcaafe5134feedb7baebf0f7a8e6b10a35cf196766896965e0c0d3"
+   "sha256": "d40f433ec30e6d45f60b03f08ad0c2810cc8f92a32232f5d8ee508c1b9a35ba7"
   },
   {
    "path": "src/world3d/visualRng.ts",

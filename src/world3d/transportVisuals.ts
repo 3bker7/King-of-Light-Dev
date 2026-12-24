@@ -79,6 +79,11 @@ interface ActiveVisual {
   sack: THREE.Object3D;
   legL: THREE.Mesh;
   legR: THREE.Mesh;
+  /** V3.2658: shoulder pivots — the carrier had no arms. */
+  armL: THREE.Group;
+  armR: THREE.Group;
+  /** V3.2658: 0 empty-handed .. 1 right arm cradling sack. */
+  carryBlend: number;
   /** Layout fingerprint the points were built under. */
   routeSig: string;
   /** Sealed route: body holds position, never walks the old line. */
@@ -108,6 +113,9 @@ export class TransportVisualsManager {
   private readonly visuals = new Map<number, ActiveVisual>();
   private readonly sackGeo = new THREE.SphereGeometry(0.34, 8, 6);
   private readonly crateGeo = new THREE.BoxGeometry(0.55, 0.4, 0.55);
+  // V3.2658: shared carrier arm/hand geometry, like sackGeo.
+  private readonly armGeo = new THREE.CapsuleGeometry(0.055, 0.3, 3, 6);
+  private readonly handGeo = new THREE.SphereGeometry(0.055, 8, 6);
   private readonly materials = new Map<number, THREE.MeshStandardMaterial>();
   private lastTick = 0;
   private lastSyncAtMs = 0;
@@ -437,6 +445,25 @@ export class TransportVisualsManager {
       const legR = new THREE.Mesh(legGeo, cloth);
       legR.position.set(0.1, -0.42, 0);
       group.add(legL, legR);
+      // V3.2658: arms. The carrier had none — the sack floated
+      // beside an armless capsule, held by nothing, and
+      // empty-handed he walked with no arm swing. Shoulder
+      // pivots swing opposite the same-side leg like a person;
+      // the right arm cradles the sack whenever it is shown.
+      const makeArm = (side: number) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(0.2 * side, 0.36, 0);
+        const arm = new THREE.Mesh(this.armGeo, cloth);
+        arm.position.y = -0.2;
+        const hand = new THREE.Mesh(this.handGeo, skin);
+        hand.position.y = -0.42;
+        pivot.add(arm, hand);
+        pivot.rotation.z = 0.12 * side;
+        group.add(pivot);
+        return pivot;
+      };
+      const armL = makeArm(-1);
+      const armR = makeArm(1);
       group.scale.set(
         appearance.look?.buildScale ?? 1,
         appearance.look?.heightScale ?? 1,
@@ -470,6 +497,10 @@ export class TransportVisualsManager {
         phase: job.phase,
         sack: sackGroup,
         legL, legR,
+        armL, armR,
+        // Spawned already loaded: start cradling, matching the
+        // sack shown from the first frame.
+        carryBlend: job.phase !== 'to_source' ? 1 : 0,
         routeSig,
         bridgesSig,
         routeBridges: [...bridges],
@@ -596,6 +627,24 @@ export class TransportVisualsManager {
       const swing = Math.sin(nowTick * Math.PI * 4) * 0.55 * visual.gaitBlend;
       visual.legL.rotation.x = swing;
       visual.legR.rotation.x = -swing;
+      // V3.2658: arms swing opposite the same-side leg (the
+      // swing already carries gaitBlend, so they settle with
+      // the legs); the right arm ramps into the sack cradle
+      // whenever the sack is shown, stepped like the gait
+      // with the 0.1s visible-time cap so a phase edge or a
+      // stall never snaps it.
+      visual.carryBlend = gaitBlendStep(
+        visual.carryBlend, visual.sack.visible ? 1 : 0,
+        Math.min(frameDt, 0.1));
+      // Arm amplitude 0.38 rad like the fallback citizen
+      // (0.69 of the 0.55 leg swing); loaded, the left arm
+      // swings reduced and the right hand settles under the
+      // sack (z 0.30, x -0.10: hand at the sack/crate bottom).
+      visual.armL.rotation.x =
+        -0.69 * swing * (1 - 0.45 * visual.carryBlend);
+      visual.armR.rotation.x = 0.69 * swing * (1 - visual.carryBlend)
+        - 0.1 * visual.carryBlend;
+      visual.armR.rotation.z = 0.12 + 0.18 * visual.carryBlend;
       // Retiring deck drops once the carrier is off it.
       if (visual.retiring.length > 0) {
         visual.retiring = visual.retiring.filter((b) =>
@@ -609,6 +658,8 @@ export class TransportVisualsManager {
     this.visuals.clear();
     this.sackGeo.dispose();
     this.crateGeo.dispose();
+    this.armGeo.dispose();
+    this.handGeo.dispose();
     for (const mat of this.materials.values()) mat.dispose();
     this.materials.clear();
   }
