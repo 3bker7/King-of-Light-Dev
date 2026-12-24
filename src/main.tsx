@@ -16,6 +16,10 @@ import {
   readKingdomSnapshot,
   yieldToScreen,
 } from './components/bootMilestone';
+import {
+  isOnlineWorldEnabled,
+  warmFirebaseAuthServices,
+} from './net/firebase';
 import './index.css';
 
 /**
@@ -164,6 +168,18 @@ async function bootInner() {
   recordBootUnitSettle('app', 'ready');
   paintBoot();
   await yieldToScreen();
+
+  // V3.2685 entry performance: warm App+Auth now,
+  // overlapping phased save preparation. Auth used
+  // to start only when EntryExperience mounted,
+  // beside lazy WorldCanvas construction, and its
+  // restore also waited for Firestore. Never await
+  // this: guest/save/world entry stays independent,
+  // and the entry subscription owns retry/failure.
+  if (isOnlineWorldEnabled()) {
+    recordBootUnitStart('auth');
+    warmFirebaseAuthServices();
+  }
 
   // V3.1226: phased init gets its own stall watchdog — progress
   // resets the clock, a full silent window fails into the honest

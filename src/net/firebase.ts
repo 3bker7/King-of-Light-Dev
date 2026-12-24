@@ -3,9 +3,12 @@ import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { firebaseConfig, type FirebaseWebConfig } from './firebaseConfig';
 
-export interface FirebaseServices {
+export interface FirebaseAuthServices {
   app: FirebaseApp;
   auth: Auth;
+}
+
+export interface FirebaseServices extends FirebaseAuthServices {
   db: Firestore;
 }
 
@@ -55,36 +58,45 @@ export function isAppCheckConfigured(): boolean {
   return appCheckSiteKey() !== null;
 }
 
+let authServicesPromise:
+  Promise<FirebaseAuthServices | null> | null = null;
+let cachedAuthServices: FirebaseAuthServices | null = null;
 let servicesPromise: Promise<FirebaseServices | null> | null = null;
 let cachedServices: FirebaseServices | null = null;
 
 /**
- * Lazy-initializes Firebase App, Auth, and Firestore ONLY when firebaseConfig is non-null.
- * Dynamic imports guarantee that in local mode (firebaseConfig = null), nothing network-bound
+ * V3.2685 entry performance: auth restore/sign-in
+ * never reads a document, so it must not wait for
+ * the Firestore chunk. Lazy-initializes Firebase
+ * App + Auth ONLY when firebaseConfig is non-null;
+ * dynamic imports guarantee that in local mode
+ * (firebaseConfig = null), nothing network-bound
  * is imported or executed at module load.
  */
-export async function getFirebaseServices(): Promise<FirebaseServices | null> {
+export async function getFirebaseAuthServices():
+  Promise<FirebaseAuthServices | null> {
   if (!hasValidFirebaseConfig(firebaseConfig)) {
     return null;
   }
-  if (cachedServices) {
-    return cachedServices;
+  if (cachedAuthServices) {
+    return cachedAuthServices;
   }
-  if (!servicesPromise) {
-    servicesPromise = (async () => {
-      const [{ getApps, initializeApp }, { getAuth, browserLocalPersistence, setPersistence }, { getFirestore }] =
-        await Promise.all([
-          import('firebase/app'),
-          import('firebase/auth'),
-          import('firebase/firestore'),
-        ]);
+  if (!authServicesPromise) {
+    authServicesPromise = (async () => {
+      const [
+        { getApps, initializeApp },
+        { getAuth, browserLocalPersistence, setPersistence },
+      ] = await Promise.all([
+        import('firebase/app'),
+        import('firebase/auth'),
+      ]);
 
       const existing = getApps();
       const app =
         existing.length > 0 ? existing[0] : initializeApp(firebaseConfig);
       const siteKey = appCheckSiteKey();
       if (siteKey) {
-        // Before Auth/Firestore use, so their requests carry tokens.
+        // Before Auth use, so its requests carry tokens.
         // A configured-but-broken key fails closed (online world
         // unavailable) rather than silently running unattested.
         const { initializeAppCheck, ReCaptchaV3Provider } = await import(
@@ -103,8 +115,44 @@ export async function getFirebaseServices(): Promise<FirebaseServices | null> {
       // browser has disabled storage it throws auth/web-storage-unsupported,
       // which playerAuthErrorAr already maps to plain Arabic.
       await setPersistence(auth, browserLocalPersistence);
-      const db = getFirestore(app);
-      cachedServices = { app, auth, db };
+      cachedAuthServices = { app, auth };
+      return cachedAuthServices;
+    })().catch((err) => {
+      authServicesPromise = null;
+      throw err;
+    });
+  }
+  return authServicesPromise;
+}
+
+/** Fire-and-forget auth warm-up for boot: starts
+ *  App+Auth while the save prepares; a failure is
+ *  left for the entry subscription's own retry. */
+export function warmFirebaseAuthServices(): void {
+  if (!isOnlineWorldEnabled()) return;
+  void getFirebaseAuthServices().catch(() => {});
+}
+
+/**
+ * Full services for document callers: reuse the
+ * auth path (same app/auth/App Check/persistence),
+ * then add Firestore only when db is actually
+ * needed.
+ */
+export async function getFirebaseServices(): Promise<FirebaseServices | null> {
+  if (!hasValidFirebaseConfig(firebaseConfig)) {
+    return null;
+  }
+  if (cachedServices) {
+    return cachedServices;
+  }
+  if (!servicesPromise) {
+    servicesPromise = (async () => {
+      const authServices = await getFirebaseAuthServices();
+      if (!authServices) return null;
+      const { getFirestore } = await import('firebase/firestore');
+      const db = getFirestore(authServices.app);
+      cachedServices = { ...authServices, db };
       return cachedServices;
     })().catch((err) => {
       servicesPromise = null;

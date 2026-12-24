@@ -63,7 +63,7 @@ import {
   type LorePartId,
 } from '../game/loreChapter1';
 import { installFirstTapFullscreen } from './fullscreen';
-import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
+import { getFirebaseAuthServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
   completeGoogleRedirectSignIn,
   consumeRedirectSignInPending,
@@ -616,7 +616,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       // first-ever naming can still be done later from the Shared World
       // panel, exactly like a restored session).
       const services = await Promise.race([
-        getFirebaseServices(),
+        getFirebaseAuthServices(),
         new Promise<null>((resolve) => {
           window.setTimeout(() => resolve(null), BOOT_STEP_CAPS_MS.auth);
         }),

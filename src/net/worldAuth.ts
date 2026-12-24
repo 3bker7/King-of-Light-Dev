@@ -6,7 +6,11 @@ import {
 } from '../game/kingdomShape';
 import { terrainSeedForIdentity } from '../game/openWorld';
 import type { GameState } from '../game/types';
-import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
+import {
+  getFirebaseAuthServices,
+  getFirebaseServices,
+  isOnlineWorldEnabled,
+} from './firebase';
 import { firebaseConfig } from './firebaseConfig';
 import { pickSpawnCellInWindow, SPAWN_WINDOW_RADII } from './worldSpawn';
 import {
@@ -278,7 +282,7 @@ export async function subscribeAuthState(
     callback(null);
     return () => {};
   }
-  const services = await getFirebaseServices();
+  const services = await getFirebaseAuthServices();
   if (!services) {
     callback(null);
     return () => {};
@@ -301,7 +305,7 @@ export async function signInWithEmail(
   email: string,
   password: string
 ): Promise<OnlineWorldUser> {
-  const services = await getFirebaseServices();
+  const services = await getFirebaseAuthServices();
   if (!services) {
     throw new Error('العالم المشترك غير مُفعّل في هذه النسخة');
   }
@@ -322,7 +326,7 @@ export async function signUpWithEmail(
   email: string,
   password: string
 ): Promise<OnlineWorldUser> {
-  const services = await getFirebaseServices();
+  const services = await getFirebaseAuthServices();
   if (!services) {
     throw new Error('العالم المشترك غير مُفعّل في هذه النسخة');
   }
@@ -455,7 +459,7 @@ async function assertApiKeyAllowsThisDomain(): Promise<void> {
 }
 
 export async function signInWithGoogle(): Promise<OnlineWorldUser | null> {
-  const services = await getFirebaseServices();
+  const services = await getFirebaseAuthServices();
   if (!services) {
     throw new Error('العالم المشترك غير مُفعّل في هذه النسخة');
   }
@@ -494,7 +498,7 @@ export async function signInWithGoogle(): Promise<OnlineWorldUser | null> {
  */
 export async function completeGoogleRedirectSignIn(): Promise<OnlineWorldUser | null> {
   if (!isOnlineWorldEnabled()) return null;
-  const services = await getFirebaseServices();
+  const services = await getFirebaseAuthServices();
   if (!services) return null;
   const { getRedirectResult } = await import('firebase/auth');
   const cred = await getRedirectResult(services.auth);
@@ -508,7 +512,7 @@ export async function completeGoogleRedirectSignIn(): Promise<OnlineWorldUser | 
 }
 
 export async function signOutWorld(): Promise<void> {
-  const services = await getFirebaseServices();
+  const services = await getFirebaseAuthServices();
   if (!services) return;
   const { signOut } = await import('firebase/auth');
   await signOut(services.auth);
