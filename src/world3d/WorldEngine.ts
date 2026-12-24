@@ -930,6 +930,13 @@ export class WorldEngine {
   private gpuQueries: {
     query: WebGLQuery; generation: number; startedAtMs: number;
     shadowFrame: boolean;
+    // V3.2696: this frame's own draws/triangles/
+    // clock/phase, attached after its render so
+    // the settled sample carries its own frame.
+    frame?: {
+      drawCalls: number; triangles: number;
+      timeOfDaySeconds: number; skyPhase: string;
+    };
   }[] = [];
   private gpuTimerBroken = false;
   // Measured quality-transition cost (apply + first render).
@@ -6086,17 +6093,19 @@ export class WorldEngine {
         this.pendingSimMs += performance.now() - simStart;
       }
     }
-    // V3.2695: capture the shadow decision itself —
-    // a shadow-map update runs this frame only when
-    // castShadow and the cadence flag both hold.
+    // V3.2696: assign needsUpdate every frame so a
+    // stale true never survives castShadow turning
+    // off, then classify from the actual property
+    // after assignment — not a recomputation.
     // Measurement only; cadence law untouched.
-    const shadowFrameThisFrame = this.sunLight.castShadow &&
+    this.renderer.shadowMap.needsUpdate =
+      this.sunLight.castShadow &&
       this.qualityFrameCount %
         this.qualityShadowUpdateEveryFrames === 0;
-    if (this.sunLight.castShadow) {
-      this.renderer.shadowMap.needsUpdate =
-        this.qualityFrameCount % this.qualityShadowUpdateEveryFrames === 0;
-    }
+    const shadowFrameThisFrame =
+      this.renderer.shadowMap.enabled &&
+      this.sunLight.castShadow &&
+      this.renderer.shadowMap.needsUpdate === true;
     const gpuQuery = this.beginGpuTimer(shadowFrameThisFrame);
     this.diagOnBeforeRenderThisFrame = 0;
     // Render span is renderer.render() alone (V3.2690):
@@ -6107,6 +6116,17 @@ export class WorldEngine {
     let renderFailed = false;
     try {
       this.renderer.render(this.scene, this.camera);
+      // V3.2696: the query carries its own frame's
+      // draws/triangles/clock/phase, read from the
+      // render that just ran inside the query span.
+      if (gpuQuery) {
+        gpuQuery.frame = {
+          drawCalls: this.renderer.info.render.calls,
+          triangles: this.renderer.info.render.triangles,
+          timeOfDaySeconds: this.renderedClockSeconds,
+          skyPhase: this.diagSky.phase,
+        };
+      }
     } catch (err) {
       renderFailed = true;
       throw err;
@@ -6201,6 +6221,10 @@ export class WorldEngine {
   private beginGpuTimer(shadowFrame: boolean): {
     query: WebGLQuery; generation: number; startedAtMs: number;
     shadowFrame: boolean;
+    frame?: {
+      drawCalls: number; triangles: number;
+      timeOfDaySeconds: number; skyPhase: string;
+    };
   } | null {
     const ext = this.gpuTimer();
     if (!ext || this.gpuQueries.length >= 8) return null;
@@ -6232,6 +6256,10 @@ export class WorldEngine {
   private endGpuTimer(pending: {
     query: WebGLQuery; generation: number; startedAtMs: number;
     shadowFrame: boolean;
+    frame?: {
+      drawCalls: number; triangles: number;
+      timeOfDaySeconds: number; skyPhase: string;
+    };
   } | null): void {
     if (!pending) return;
     const ext = this.gpuTimerExt;
@@ -6251,6 +6279,10 @@ export class WorldEngine {
   private discardGpuTimer(pending: {
     query: WebGLQuery; generation: number; startedAtMs: number;
     shadowFrame: boolean;
+    frame?: {
+      drawCalls: number; triangles: number;
+      timeOfDaySeconds: number; skyPhase: string;
+    };
   } | null): void {
     if (!pending) return;
     const ext = this.gpuTimerExt;
@@ -6299,6 +6331,7 @@ export class WorldEngine {
             startedAtMs: pending.startedAtMs,
             atMs: performance.now(),
             shadowFrame: pending.shadowFrame,
+            frame: pending.frame,
           });
         }
         gl.deleteQuery(pending.query);

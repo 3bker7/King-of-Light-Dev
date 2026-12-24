@@ -387,6 +387,15 @@ export class FramePacingRecorder {
     this.gpuShadowHist.fill(0); this.gpuNonShadowHist.fill(0);
     this.gpuShadowN = 0; this.gpuNonShadowN = 0;
     this.longTaskCount = 0; this.longTaskWorstMs = 0;
+    // V3.2696: last-value fields are generation
+    // evidence too — clear them so a reset never
+    // mixes the previous generation's frame values
+    // with fresh GPU samples.
+    this.drawCalls = 0; this.triangles = 0;
+    this.drawCallsShadow = 0; this.trianglesShadow = 0;
+    this.drawCallsNonShadow = 0;
+    this.trianglesNonShadow = 0;
+    this.timeOfDaySeconds = -1; this.skyPhase = 'unknown';
     this.rejectedN = 0; this.rejectedHead = 0;
     this.rejectedOverFrameN = 0;
     this.rejectedOverFrameHead = 0;
@@ -407,7 +416,16 @@ export class FramePacingRecorder {
       /** Shadow-map update ran in the queried frame,
        *  captured at query begin. Absent = unflagged:
        *  joins the total, neither split. */
-      shadowFrame?: boolean }
+      shadowFrame?: boolean;
+      /** V3.2696: the queried frame's own draws/
+       *  triangles/clock/phase, attached to the
+       *  query after its render. Lands only when
+       *  this sample settles — never from a later
+       *  presented frame. */
+      frame?: {
+        drawCalls?: number; triangles?: number;
+        timeOfDaySeconds?: number; skyPhase?: string;
+      } }
   ): boolean {
     if (!Number.isFinite(ms) || ms < 0 || ms > 1000) return false;
     if (!opts || typeof opts.generation !== 'number' ||
@@ -434,6 +452,39 @@ export class FramePacingRecorder {
       this.gpuNonShadowN += 1;
     }
     this.gpuHead = (this.gpuHead + 1) % CAP;
+    // V3.2696: split last-values belong to the
+    // settled GPU frame itself. Only valid values
+    // overwrite real evidence, never guesses.
+    const frame = opts.frame;
+    if (frame && (flag === 1 || flag === 0)) {
+      const draws = frame.drawCalls;
+      const drawsValid = typeof draws === 'number' &&
+        Number.isFinite(draws) && draws > 0;
+      const tri = frame.triangles;
+      const triValid = typeof tri === 'number' &&
+        Number.isFinite(tri) && tri > 0;
+      if (flag === 1) {
+        if (drawsValid)
+          this.drawCallsShadow = Math.round(draws as number);
+        if (triValid)
+          this.trianglesShadow = Math.round(tri as number);
+      } else {
+        if (drawsValid)
+          this.drawCallsNonShadow = Math.round(draws as number);
+        if (triValid)
+          this.trianglesNonShadow = Math.round(tri as number);
+      }
+      if (triValid) this.triangles = Math.round(tri as number);
+      const tod = frame.timeOfDaySeconds;
+      if (typeof tod === 'number' && Number.isFinite(tod) &&
+          tod >= 0 && tod < 86400)
+        this.timeOfDaySeconds = Math.round(tod);
+      if (frame.skyPhase === 'day' ||
+          frame.skyPhase === 'dusk' ||
+          frame.skyPhase === 'night' ||
+          frame.skyPhase === 'dawn')
+        this.skyPhase = frame.skyPhase;
+    }
     return true;
   }
 
@@ -565,37 +616,12 @@ export class FramePacingRecorder {
     }
     if (Number.isFinite(drawCalls) && drawCalls > 0)
       this.drawCalls = Math.round(drawCalls);
-    // V3.2695 presented-frame payload: only valid
-    // values overwrite real evidence, never guesses.
-    if (presented) {
-      const tri = presented.triangles;
-      const triValid = typeof tri === 'number' &&
-        Number.isFinite(tri) && tri > 0;
-      if (triValid) this.triangles = Math.round(tri);
-      if (presented.shadowFrame === true ||
-          presented.shadowFrame === false) {
-        if (presented.shadowFrame) {
-          if (Number.isFinite(drawCalls) && drawCalls > 0)
-            this.drawCallsShadow = Math.round(drawCalls);
-          if (triValid)
-            this.trianglesShadow = Math.round(tri as number);
-        } else {
-          if (Number.isFinite(drawCalls) && drawCalls > 0)
-            this.drawCallsNonShadow = Math.round(drawCalls);
-          if (triValid)
-            this.trianglesNonShadow = Math.round(tri as number);
-        }
-      }
-      const tod = presented.timeOfDaySeconds;
-      if (typeof tod === 'number' && Number.isFinite(tod) &&
-          tod >= 0 && tod < 86400)
-        this.timeOfDaySeconds = Math.round(tod);
-      if (presented.skyPhase === 'day' ||
-          presented.skyPhase === 'dusk' ||
-          presented.skyPhase === 'night' ||
-          presented.skyPhase === 'dawn')
-        this.skyPhase = presented.skyPhase;
-    }
+    // V3.2696: presented-frame values no longer
+    // write split/triangles/clock/phase — those
+    // belong to the settled GPU frame (recordGpu),
+    // so generations and frames never mix. The
+    // presented argument stays for caller compat.
+    void presented;
     this.pruneExpired(stamp);
     this.pruneExpiredRejected(stamp);
     const i = this.head;

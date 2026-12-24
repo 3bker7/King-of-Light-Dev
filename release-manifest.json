@@ -1,6 +1,6 @@
 {
- "version": "V3.2695",
- "digest": "5ab0070cd6fc00b4c3e67db55e4e64925dc22f8ca343e360e7027ce3f00cf8f7",
+ "version": "V3.2696",
+ "digest": "7c18374c0f692b25fb457cbe41f087c0947f2f2c52e80b89c8cda7e8097b4691",
  "files": [
   {
    "path": "index.html",
@@ -924,7 +924,7 @@
   },
   {
    "path": "src/game/framePacing.ts",
-   "sha256": "77dc6b449c24b4553806bc0d5f67f50d09ca7630c0097af5e3a74e7a5708dbd5"
+   "sha256": "d67cd3df0e7bfb7d7c5f746024274e7fa0c4bef65a0fc42c5114c34b71c756d5"
   },
   {
    "path": "src/game/gameState.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "565dfbbbcec578aa201f80ba69ec1a17693e10567cd24529ab3c486582086530"
+   "sha256": "b556f399043f02b0dec1d7b3b211e7eeb3eef83156c68bf6a90a7a9bce7970e2"
   },
   {
    "path": "src/game/visas.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "6bbdc9d443581923f4c6b574ecbb962a9b5b36cba0b51f773b268b46e9b159ec"
+   "sha256": "7c039afd2542ce56e7095621314b311527344bbfbee431a8a39dfd09fe74caf0"
   },
   {
    "path": "src/world3d/actionPose.ts",
