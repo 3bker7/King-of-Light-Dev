@@ -43,6 +43,11 @@
 // window as frame samples. The 120-sample GPU gate is earned only
 // on current-generation, in-window evidence.
 
+import {
+  copySceneDrawSnapshot, sceneDrawSnapshotIsExact,
+  type SceneDrawSnapshot,
+} from '../world3d/sceneDrawAttribution';
+
 export type BottleneckKind = 'gpu' | 'cpu' | 'mixed' | 'unknown';
 
 /** Minimum presented-frame samples before any quality decision. */
@@ -214,6 +219,15 @@ export interface FramePacingStats {
   /** Long tasks (>50ms main-thread blocks) seen by the observer. */
   longTaskCount: number;
   longTaskWorstMs: number;
+  /** V3.2700 scene-group draw attribution of the last
+   *  exact shadow / non-shadow presented frame. Null
+   *  until an exact frame lands; rejected counts frames
+   *  whose group sums did not match renderer.info. */
+  sceneDrawGroups: {
+    shadow: SceneDrawSnapshot | null;
+    nonShadow: SceneDrawSnapshot | null;
+    rejected: number;
+  };
   /** Heavy-window heartbeat throttle active (250ms render cap). */
   renderSuspended: boolean;
   /** Positively identified software WebGL renderer. */
@@ -357,6 +371,9 @@ export class FramePacingRecorder {
   private rejectedOverFrameStamp = new Float64Array(CAP);
   private rejectedOverFrameN = 0;
   private rejectedOverFrameHead = 0;
+  private sceneDrawShadow: SceneDrawSnapshot | null = null;
+  private sceneDrawNonShadow: SceneDrawSnapshot | null = null;
+  private sceneDrawRejected = 0;
   private renderSuspended = false;
   private isSoftwareGl = false;
 
@@ -399,6 +416,25 @@ export class FramePacingRecorder {
     this.rejectedN = 0; this.rejectedHead = 0;
     this.rejectedOverFrameN = 0;
     this.rejectedOverFrameHead = 0;
+    this.sceneDrawShadow = null;
+    this.sceneDrawNonShadow = null;
+    this.sceneDrawRejected = 0;
+  }
+
+  /** One presented frame's scene-group attribution.
+   *  Only an exact snapshot (group sums == renderer.info
+   *  totals for that frame) becomes evidence. */
+  recordSceneDrawGroups(
+    snap: SceneDrawSnapshot, shadowFrame: boolean
+  ): boolean {
+    if (!sceneDrawSnapshotIsExact(snap)) {
+      this.sceneDrawRejected += 1;
+      return false;
+    }
+    const copy = copySceneDrawSnapshot(snap);
+    if (shadowFrame) this.sceneDrawShadow = copy;
+    else this.sceneDrawNonShadow = copy;
+    return true;
   }
 
   /**
@@ -740,6 +776,13 @@ export class FramePacingRecorder {
       qualityTransitionCount: this.transitionCount,
       qualityTransitionApplyMs: r2(this.transitionApplyMs),
       qualityTransitionFirstRenderMs: r2(this.transitionFirstRenderMs),
+      sceneDrawGroups: {
+        shadow: this.sceneDrawShadow
+          ? copySceneDrawSnapshot(this.sceneDrawShadow) : null,
+        nonShadow: this.sceneDrawNonShadow
+          ? copySceneDrawSnapshot(this.sceneDrawNonShadow) : null,
+        rejected: this.sceneDrawRejected,
+      },
       longTaskCount: this.longTaskCount,
       longTaskWorstMs: r2(this.longTaskWorstMs),
       renderSuspended: this.renderSuspended,
@@ -791,5 +834,10 @@ export function framePacingDisplayEqual(
     a.gpuShadowP95Ms === b.gpuShadowP95Ms &&
     a.gpuNonShadowP95Ms === b.gpuNonShadowP95Ms &&
     a.triangles === b.triangles && a.skyPhase === b.skyPhase &&
+    a.sceneDrawGroups.rejected === b.sceneDrawGroups.rejected &&
+    a.sceneDrawGroups.shadow?.totalCalls ===
+      b.sceneDrawGroups.shadow?.totalCalls &&
+    a.sceneDrawGroups.nonShadow?.totalCalls ===
+      b.sceneDrawGroups.nonShadow?.totalCalls &&
     a.renderSuspended === b.renderSuspended && a.isSoftwareGl === b.isSoftwareGl;
 }

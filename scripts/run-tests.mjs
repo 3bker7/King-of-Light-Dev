@@ -1842,6 +1842,7 @@ export const CURATED = [
   'tests/v32697-unchanged-size-no-redraw-test.ts',
   'tests/v32698-terrain-zero-weight-samples-test.ts',
   'tests/v32699-terrain-zero-weight-revert-test.ts',
+  'tests/v32700-scene-draw-attribution-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

@@ -16,6 +16,9 @@ import { shouldRenderFrame } from './renderThrottle';
 import { isSoftwareRendererName } from './softwareGl';
 import { mergeGroundDecals } from './mergeStatic';
 import {
+  SceneDrawAttribution, tagSceneDrawGroup,
+} from './sceneDrawAttribution';
+import {
   publishRenderDiagnostics, publishNeighbourDiag,
   type FirstBodyDiagnostics,
 } from './renderDiagnostics';
@@ -791,6 +794,12 @@ export class WorldEngine {
   // Render diagnostic (council merged audit 2026-12-10): count how
   // many building-body meshes actually reach onBeforeRender in the
   // live scene. Headless creation counts cannot prove a draw call.
+  // V3.2700 scene-group draw attribution (diagnostic
+  // only): armed solely around the main presented
+  // render, fed by the central renderBufferDirect hook.
+  private readonly sceneDrawAttribution =
+    new SceneDrawAttribution();
+  private sceneDrawAttributionArmed = false;
   private diagOnBeforeRenderThisFrame = 0;
   private diagOnBeforeRenderWindow = 0;
   private diagWindowStartMs = 0;
@@ -1006,6 +1015,7 @@ export class WorldEngine {
     this.qualityShadowUpdateEveryFrames = initialQuality.shadowUpdateEveryFrames;
     this.qualityViewportScale = initialQuality.viewportScale;
 
+    this.installSceneDrawAttribution();
     // V3.192 (owner defect): a cleared/unpainted canvas must read as
     // desert haze, never black — clear colour + CSS background match
     // the horizon so resize/context-loss gaps are invisible.
@@ -1384,6 +1394,7 @@ export class WorldEngine {
     this.provinceHighlightRingMesh.renderOrder = 13;
 
     this.wilderness = new WildernessProps();
+    this.tagSceneDrawRoots();
     this.scene.add(
       this.wilderness.group,
       this.waterGroup,
@@ -1879,6 +1890,7 @@ export class WorldEngine {
    * sides flip sign in local space. */
   private makeBridgeMesh(bridge: Bridge, bridges: Bridge[]): THREE.Group {
     const g = new THREE.Group();
+    tagSceneDrawGroup(g, 'static');
     const cells = bridgeCells(bridge);
     const first = cellToWorldCenter(cells[0].r, cells[0].c);
     const last = cellToWorldCenter(cells[cells.length - 1].r, cells[cells.length - 1].c);
@@ -2087,6 +2099,9 @@ export class WorldEngine {
       const x = 45 + n.dx * 155, z = 45 + n.dy * 155;
       this.neighbourPositions.set(n.uid, { x, z });
       const g = new THREE.Group();
+      // Mixed kingdom: static default, nearer tags below
+      // override for his terrain/water and people.
+      tagSceneDrawGroup(g, 'static');
       g.position.set(x - 45, 0, z - 45);
       const cells = n.shape?.cells ?? [];
       // V3.39: his owned land is flat/normal exactly like mine —
@@ -2236,6 +2251,7 @@ export class WorldEngine {
       ]);
       terrain.position.set(45, 0, 45);
       terrain.receiveShadow = true;
+      tagSceneDrawGroup(terrain, 'terrain');
       g.add(terrain);
       // His real merged water + organic shore (owner construction),
       // never a blue box. Sea reaching his map edge extends out.
@@ -2259,6 +2275,7 @@ export class WorldEngine {
           waterMesh.position.y = WATER_SURFACE_Y;
           waterMesh.receiveShadow = true;
           waterMesh.renderOrder = 3;
+          tagSceneDrawGroup(waterMesh, 'terrain');
           g.add(waterMesh);
         }
       }
@@ -2304,6 +2321,7 @@ export class WorldEngine {
         }
         const hisWilderness = new WildernessProps({ neighbour: true });
         hisWilderness.sync(syntheticCubes as never, seaCoordsHis);
+        tagSceneDrawGroup(hisWilderness.group, 'static');
         g.add(hisWilderness.group);
       }
       // His owned registry restored to mine before buildings/people
@@ -2346,6 +2364,7 @@ export class WorldEngine {
         handle.root.position.set(pos.x, 0.08, pos.z);
         handle.bodyGroup.scale.set(1, 1, 1);
         handle.root.traverse((o) => { o.userData.sharedBuildingLib = true; });
+        tagSceneDrawGroup(handle.root, 'static');
         g.add(handle.root);
         doorsteps.push(new THREE.Vector3(pos.x, 0, pos.z));
       }
@@ -2417,6 +2436,7 @@ export class WorldEngine {
       for (let i = 0; i < walkers.length; i++) {
         const walker = walkers[i];
         const person = this.makeNeighbourPerson(walker, appearances?.[i] ?? null, i);
+        tagSceneDrawGroup(person.root, 'population');
         g.add(person.root);
         this.neighbourPeople.push({ uid: n.uid, walker, ...person });
       }
@@ -2516,6 +2536,7 @@ export class WorldEngine {
       });
       for (let i = 0; i < walkers.length; i++) {
         const person = this.makeNeighbourPerson(walkers[i], appearances?.[i] ?? null, i);
+        tagSceneDrawGroup(person.root, 'population');
         g.add(person.root);
         this.neighbourPeople.push({ uid: n.uid, walker: walkers[i], ...person });
       }
@@ -3789,6 +3810,7 @@ export class WorldEngine {
     const bz = center.z + 2.6;
     const groundY = getTerrainHeightAt(bx, bz, this.seaCoords);
     const group = new THREE.Group();
+    tagSceneDrawGroup(group, 'static');
     const pole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.05, 0.07, 3.4, 6),
       new THREE.MeshStandardMaterial({ color: 0x6e5636, roughness: 0.85 })
@@ -4317,6 +4339,64 @@ export class WorldEngine {
       worldBoxMax: [box.max.x, box.max.y, box.max.z],
       inFrustum: frustum.intersectsBox(box),
     };
+  }
+
+  /** V3.2700: one central actual-draw hook. Armed only
+   *  around the main presented renderer.render(), so
+   *  resize repaints, context restore and PMREM never
+   *  pollute the frame evidence. Diagnostic failure
+   *  invalidates the sample; it never breaks rendering. */
+  private installSceneDrawAttribution(): void {
+    const original =
+      this.renderer.renderBufferDirect.bind(this.renderer);
+    this.renderer.renderBufferDirect = (
+      camera, scene, geometry, material, object, group
+    ) => {
+      if (this.sceneDrawAttributionArmed) {
+        try {
+          this.sceneDrawAttribution.recordDraw(
+            object, geometry, material, group);
+        } catch {
+          this.sceneDrawAttribution.noteInvalid();
+        }
+      }
+      return original(camera, scene, geometry, material, object, group);
+    };
+  }
+
+  /** Explicit roots; descendants inherit the nearest tag.
+   *  Anything not listed stays honestly unclassified. */
+  private tagSceneDrawRoots(): void {
+    tagSceneDrawGroup(this.skyDome, 'terrain');
+    tagSceneDrawGroup(this.terrainMesh, 'terrain');
+    tagSceneDrawGroup(this.horizonTerrainMesh, 'terrain');
+    tagSceneDrawGroup(this.waterGroup, 'terrain');
+    tagSceneDrawGroup(this.wilderness.group, 'static');
+    tagSceneDrawGroup(this.provinceRoadsGroup, 'static');
+    tagSceneDrawGroup(this.boundaryGroup, 'static');
+    tagSceneDrawGroup(this.buildingsGroup, 'static');
+    tagSceneDrawGroup(this.provinceDressGroup, 'static');
+    tagSceneDrawGroup(this.campGroup, 'static');
+    tagSceneDrawGroup(this.privatePennantGroup, 'static');
+    tagSceneDrawGroup(this.bankPennantGroup, 'static');
+    tagSceneDrawGroup(this.embassyGroup, 'static');
+    tagSceneDrawGroup(this.bridgeGroup, 'static');
+    tagSceneDrawGroup(this.streetLamps.group, 'static');
+    tagSceneDrawGroup(this.cemeteryVisuals.group, 'static');
+    tagSceneDrawGroup(this.peopleAgents.group, 'population');
+    tagSceneDrawGroup(this.transportVisuals.group, 'population');
+    tagSceneDrawGroup(this.weatherFx.group, 'effects');
+    tagSceneDrawGroup(this.fadingFxGroup, 'effects');
+    tagSceneDrawGroup(this.purchasableGroup, 'effects');
+    tagSceneDrawGroup(this.alertBadgeGroup, 'effects');
+    tagSceneDrawGroup(this.fxGroup, 'effects');
+    tagSceneDrawGroup(this.hoverDecalMesh, 'effects');
+    tagSceneDrawGroup(this.selectionRingMesh, 'effects');
+    tagSceneDrawGroup(this.bulkSelectionGroup, 'effects');
+    tagSceneDrawGroup(this.validPlotsMesh, 'effects');
+    tagSceneDrawGroup(this.provinceHighlightRingMesh, 'effects');
+    tagSceneDrawGroup(this.starField, 'effects');
+    tagSceneDrawGroup(this.moonSprite, 'effects');
   }
 
   private publishDiagnostics(nowMs: number): void {
@@ -6145,6 +6225,8 @@ export class WorldEngine {
     const renderStart = performance.now();
     let renderMs = 0;
     let renderFailed = false;
+    this.sceneDrawAttribution.beginFrame();
+    this.sceneDrawAttributionArmed = true;
     try {
       this.renderer.render(this.scene, this.camera);
       // V3.2696: the query carries its own frame's
@@ -6170,6 +6252,7 @@ export class WorldEngine {
       // failed-render GPU time is never evidence.
       // Failed work never accumulates; pending clears
       // and the next stamp is a fresh baseline.
+      this.sceneDrawAttributionArmed = false;
       if (renderFailed) this.discardGpuTimer(gpuQuery);
       else this.endGpuTimer(gpuQuery);
       if (renderFailed) {
@@ -6181,6 +6264,12 @@ export class WorldEngine {
     this.presentedFrames++;
     this.lastDrawCalls = this.renderer.info.render.calls;
     this.lastTriangles = this.renderer.info.render.triangles;
+    // Outside the render span: validate group sums
+    // against this same frame's renderer.info totals.
+    this.framePacing.recordSceneDrawGroups(
+      this.sceneDrawAttribution.finishFrame(
+        this.lastDrawCalls, this.lastTriangles),
+      shadowFrameThisFrame);
     this.lastShadowFrame = shadowFrameThisFrame;
     this.lastTimeOfDaySeconds = this.renderedClockSeconds;
     this.lastSkyPhase = this.diagSky.phase;
