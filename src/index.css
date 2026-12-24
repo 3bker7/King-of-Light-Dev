@@ -940,6 +940,26 @@ textarea:focus-visible,
     max-height: calc(100dvh - 208px) !important;
   }
 }
+/* V3.2609: the portrait goals panel (fixed
+   top scene-top+52, left-3 w340, max-h
+   calc(100dvh-scene-top-128)) is non-modal, so no
+   reserve above covered it — Instinct live V3.2607
+   measured the tutorial card intersecting it
+   9,180px2 at 390x844, covering 572px2 (29.5%) of
+   its close button. The chips floor (safeTop191)
+   leaves 19px above the panel top210 and 12px below
+   its bottom768 to the nav, so placement alone rests
+   on the panel. While the card is visible, portrait
+   phones cap the panel like the Inspector reserve:
+   cap454 (panel 210..664), card band 672..749 above
+   stamp757/nav780; goals scroll inside. Landscape
+   keeps a zero spot right of the narrow panel and
+   stays untouched. */
+@media (max-width: 639.5px) and (orientation: portrait) {
+  html[data-tutorial-active="true"] [data-ui="goals-panel"] {
+    max-height: calc(100dvh - var(--scene-top, 158px) - 232px) !important;
+  }
+}
 .game-chip {
   border-radius: 9999px;
   border: 1px solid rgba(201, 150, 46, 0.65);

@@ -1752,6 +1752,7 @@ export const CURATED = [
   'tests/v32606-advisor-idle-mine-gatherers-test.ts',
   'tests/v32607-advisor-idle-industry-test.ts',
   'tests/v32608-tutorial-build-sheet-reserve-test.ts',
+  'tests/v32609-tutorial-goals-panel-reserve-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
