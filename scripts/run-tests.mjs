@@ -1786,6 +1786,7 @@ export const CURATED = [
   'tests/v32641-rig-overlay-axis-test.ts',
   'tests/v32642-neighbour-heading-turn-test.ts',
   'tests/v32643-neighbour-spawn-heading-test.ts',
+  'tests/v32644-camp-arrival-turn-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

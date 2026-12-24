@@ -9112,6 +9112,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         c.bodyPivot.rotation.x = campPose.bodyX;
         c.bodyPivot.rotation.z = campPose.bodyZ;
         c.bodyPivot.position.y = campPose.bob;
+        // V3.2644: settle toward the fire / town facing at
+        // the bounded human turn rate. Arrival used to snap
+        // rotation.y in one frame (up to 180 degrees), and
+        // CAMPING never turned afterward.
+        const campFaceDx = c.faceTarget.x - c.x;
+        const campFaceDz = c.faceTarget.z - c.z;
+        if (campFaceDx * campFaceDx + campFaceDz * campFaceDz > 0.0001) {
+          c.group.rotation.y = turnToward(
+            c.group.rotation.y,
+            Math.atan2(campFaceDx, campFaceDz), dt);
+        }
         c.dwellTimer -= dt;
         if (c.dwellTimer <= 0) {
           if (c.awayFromCamp) {
@@ -9129,10 +9140,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           // dwell expiry walks him on — home if he is away.
           c.mode = 'CAMPING';
           c.dwellTimer = 7 + visualRandom() * 10;
-          c.group.rotation.y = Math.atan2(
-            c.faceTarget.x - c.x,
-            c.faceTarget.z - c.z
-          );
+          // Facing settles in CAMPING via turnToward above;
+          // no instant rotation snap on arrival.
         }
       } else if (c.mode === 'WALKING_TO_HOUSE') {
         if (this.stepCampWalk(c, dt)) {
