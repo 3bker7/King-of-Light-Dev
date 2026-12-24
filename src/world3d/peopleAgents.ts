@@ -4685,7 +4685,14 @@ export class PeopleAgentsManager {
       !agent.group.visible ||
       agent.insideBuilding ||
       agent.state === 'ENTERING_BUILDING' ||
-      agent.state === 'ENTERING_HOME';
+      agent.state === 'ENTERING_HOME' ||
+      // V3.2671: a mosque door-entry interrupted
+      // mid-shrink (work change, new prayer session)
+      // is visible at scale down to 0.05 — without
+      // this he was routed onward tiny, facing back
+      // inside; the prayer-spot anchor below already
+      // knows his door. PRAYING is invisible, covered.
+      agent.state === 'ENTERING_MOSQUE';
     if (needsExit) {
       const exitDoorstep =
         agent.activeDoorAnchor?.doorstep ??
