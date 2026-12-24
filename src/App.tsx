@@ -76,7 +76,10 @@ import {
   fetchReferralState,
   registerPendingReferral,
 } from './net/referral';
-import { initializeGame, type InitializedGame } from './game/initializeGame';
+// V3.2701: type-only — the value import coupled the App
+// chunk to the initializeGame chunk for a fallback mount
+// that never happens (main.tsx always passes bootInit).
+import type { InitializedGame } from './game/initializeGame';
 import { getLastFramePacingStats } from './game/framePacing';
 import { getPerfRecorder, startPerfRecorder } from './game/perfRecorder';
 import { getRenderDiagnostics } from './world3d/renderDiagnostics';
@@ -445,12 +448,13 @@ function placementContextOf(state: {
   };
 }
 
-export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
+export default function App({ bootInit }: { bootInit: InitializedGame }) {
   const initRef = useRef<InitializedGame | null>(null);
   if (!initRef.current) {
-    // V3.86: boot passes the phased initialization (screen painted
-    // first); a direct mount still initializes synchronously.
-    initRef.current = bootInit ?? initializeGame();
+    // V3.86/V3.2701: boot always passes the phased
+    // initialization (screen painted first); there is no
+    // synchronous fallback mount.
+    initRef.current = bootInit;
   }
 
   const worldRef = useRef<WorldCanvasHandle | null>(null);

@@ -21,9 +21,17 @@
 // chunks (WorldCanvas, three.core, Firestore,
 // Admin, WorldMap)
 // are never preloaded here.
+// V3.2701: App no longer statically imports
+// initializeGame, so the bundler split the shared
+// gameState chunk (978,223 B) out of the old
+// initializeGame chunk (978,899 B -> 710 B wrapper).
+// gameState is now its own entry-closure chunk and
+// must preload high too, or cold entry rediscovers
+// the biggest chunk late.
 const ENTRY_CLOSURE = [
   { pattern: /^assets\/App-[^/]+\.js$/, priority: 'high' },
   { pattern: /^assets\/initializeGame-[^/]+\.js$/, priority: 'high' },
+  { pattern: /^assets\/gameState-[^/]+\.js$/, priority: 'high' },
   { pattern: /^assets\/citizens-[^/]+\.js$/, priority: null },
   { pattern: /^assets\/goldLedger-[^/]+\.js$/, priority: null },
   { pattern: /^assets\/openWorld-[^/]+\.js$/, priority: null },

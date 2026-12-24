@@ -62,7 +62,12 @@ if (tip) {
 }
 window.__noorBootTip = tip ? { id: tip.id, text: tip.text } : null;
 
-const paintBoot = (failed = false, slow = false) =>
+// V3.2701: the slow notice latches — phased-init phase
+// paints now land while the App chunk may still be
+// downloading, and a plain paintBoot() must not clear a
+// slow warning that is still true.
+let bootSlow = false;
+const paintBoot = (failed = false, slow = bootSlow) =>
   root.render(
     <BootFirstScreen units={{ ...units }} tipText={tip?.text ?? null} failed={failed} slow={slow} />,
   );
@@ -158,10 +163,36 @@ async function bootInner() {
     () => recordBootUnitSettle('init-import', 'ready'),
     () => recordBootUnitSettle('init-import', 'failed'),
   );
-  const [{ default: App }, { initializeGamePhased }] = await awaitBootImport(
+  // V3.2701 entry performance: phased init depends only
+  // on the save loader + gameState, never on App, so it
+  // starts the moment its chunk lands and overlaps the
+  // App download/parse instead of serializing after it.
+  // It still starts exactly once, under the same stall
+  // watchdog (V3.1226: progress resets the clock, a full
+  // silent window fails into the honest failed screen +
+  // bounded retry), and entry still waits for both.
+  // The catch branch only keeps a late init rejection
+  // handled if the App import fails first and bootInner
+  // exits through that failure; the await below still
+  // surfaces the rejection on the success path.
+  const bootInitPromise = initImport.then(({ initializeGamePhased }) => {
+    recordBootUnitStart('save-read');
+    return awaitBootInit(
+      (progress) => initializeGamePhased((phase) => {
+        units[phase] = true;
+        recordBootUnitSettle(phase, 'ready');
+        if (phase === 'save-read') recordBootUnitStart('save');
+        paintBoot();
+        progress(phase);
+      }),
+      BOOT_TIMEOUT_MS,
+    );
+  });
+  void bootInitPromise.catch(() => {});
+  const [{ default: App }] = await awaitBootImport(
     Promise.all([appImport, initImport]),
     BOOT_SLOW_NOTICE_MS,
-    () => paintBoot(false, true),
+    () => { bootSlow = true; paintBoot(); },
     BOOT_HARD_TIMEOUT_MS,
   );
   units.app = true;
@@ -181,20 +212,7 @@ async function bootInner() {
     warmFirebaseAuthServices();
   }
 
-  // V3.1226: phased init gets its own stall watchdog — progress
-  // resets the clock, a full silent window fails into the honest
-  // failed screen + bounded retry instead of hanging forever.
-  recordBootUnitStart('save-read');
-  const bootInit = await awaitBootInit(
-    (progress) => initializeGamePhased((phase) => {
-      units[phase] = true;
-      recordBootUnitSettle(phase, 'ready');
-      if (phase === 'save-read') recordBootUnitStart('save');
-      paintBoot();
-      progress(phase);
-    }),
-    BOOT_TIMEOUT_MS,
-  );
+  const bootInit = await bootInitPromise;
   window.__noorBootUnits = { ...units };
   window.__noorStateReady = true;
   root.render(<App bootInit={bootInit} />);

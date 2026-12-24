@@ -46,6 +46,7 @@ if (existsSync(helperPath)) {
     'assets/jsx-runtime-XyZ.js',
     'assets/App-DQ1txCBH.js',
     'assets/initializeGame-DW37ZITI.js',
+    'assets/gameState-Yl4CqoS_.js',
     'assets/citizens-P7dfjcG4.js',
     'assets/three.core-CnQ6YQPD.js',
     'assets/goldLedger-DShU5YGS.js',
@@ -56,14 +57,18 @@ if (existsSync(helperPath)) {
     'assets/WorldMapOverlay-D7J9Cvln.js',
     'assets/index-XeYia5mp.css',
   ]);
-  ok('exactly the five closure chunks preloaded',
-    links.length === 5, JSON.stringify(links));
-  ok('App and initializeGame preloaded first, high priority',
+  // V3.2701: gameState split out of initializeGame and
+  // joined the closure as the sixth chunk, high priority.
+  ok('exactly the six closure chunks preloaded',
+    links.length === 6, JSON.stringify(links));
+  ok('App, initializeGame, gameState preloaded first, high',
     links[0].includes('/assets/App-')
       && links[0].includes('fetchpriority="high"')
       && links[1].includes('/assets/initializeGame-')
-      && links[1].includes('fetchpriority="high"'),
-    JSON.stringify(links.slice(0, 2)));
+      && links[1].includes('fetchpriority="high"')
+      && links[2].includes('/assets/gameState-')
+      && links[2].includes('fetchpriority="high"'),
+    JSON.stringify(links.slice(0, 3)));
   ok('shared closure chunks preloaded',
     ['citizens-', 'goldLedger-', 'openWorld-']
       .every((p) => links.some((l) => l.includes(`/assets/${p}`))),
