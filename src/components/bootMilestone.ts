@@ -135,6 +135,7 @@ function bootTimingRecorder(): BootTimingRecorder {
 function publishBootTimings(): void {
   const g = globalThis as BootTimingGlobal;
   g.__noorBootTimings = bootTimingRecorder().snapshot();
+  exposeBootResourceSnapshot();
 }
 export function recordBootUnitStart(id: string): void {
   bootTimingRecorder().start(id);
@@ -154,6 +155,195 @@ export function failPendingBootUnits(ids: Iterable<string>): void {
 export function bootUnitTimingsSnapshot(): BootUnitTiming[] {
   return bootTimingRecorder().snapshot();
 }
+
+/**
+ * V3.2706 Resource Timing diagnostic (Instinct live V3.2703:
+ * window load jumped to 34094ms once while boot units could
+ * not name the resource holding it; modulepreload does not
+ * block load by spec, so the holder must be measured, not
+ * guessed). Attempt-memory only, computed on demand, nothing
+ * persisted or sent, no gate/order/cap/player word changes.
+ * Names keep origin+pathname only: query, hash and userinfo
+ * are stripped unconditionally because the Firebase auth
+ * iframe and Firestore channel URLs carry credentials there.
+ * Non-http(s) or unparseable names are dropped, never raw.
+ */
+export interface BootResourceTiming {
+  name: string;
+  initiatorType: string;
+  startTime: number;
+  responseEnd: number;
+  duration: number;
+  transferSize: number;
+  encodedBodySize: number;
+  decodedBodySize: number;
+}
+export interface BootPendingResource {
+  name: string;
+  initiatorType: string;
+  startTime: number;
+}
+export interface BootNavigationTiming {
+  name: string;
+  type: string;
+  redirectCount: number;
+  transferSize: number;
+  fetchStart: number | null;
+  responseStart: number | null;
+  responseEnd: number | null;
+  domInteractive: number | null;
+  domContentLoadedEventEnd: number | null;
+  loadEventEnd: number | null;
+}
+export interface BootResourceSnapshot {
+  capturedAtMs: number;
+  timeOrigin: number;
+  navigation: BootNavigationTiming | null;
+  resources: BootResourceTiming[];
+  pending: BootPendingResource[];
+  total: number;
+  saturated: boolean;
+}
+export interface BootResourceTimingEntry {
+  name?: unknown;
+  initiatorType?: unknown;
+  startTime?: unknown;
+  responseEnd?: unknown;
+  duration?: unknown;
+  transferSize?: unknown;
+  encodedBodySize?: unknown;
+  decodedBodySize?: unknown;
+  type?: unknown;
+  redirectCount?: unknown;
+  fetchStart?: unknown;
+  responseStart?: unknown;
+  domInteractive?: unknown;
+  domContentLoadedEventEnd?: unknown;
+  loadEventEnd?: unknown;
+}
+export function sanitizeBootResourceName(name: string): string {
+  const raw = typeof name === 'string' ? name.trim() : '';
+  if (!raw) return '';
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    return `${url.origin}${url.pathname}`;
+  } catch {
+    return '';
+  }
+}
+const bootTimingNumber = (value: unknown): number => (
+  typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? value
+    : 0
+);
+const bootAbsoluteStamp = (
+  value: unknown, timeOrigin: number,
+): number | null => {
+  const relative = bootTimingNumber(value);
+  return relative > 0 && timeOrigin > 0 ? timeOrigin + relative : null;
+};
+export function bootNavigationTimingSnapshot(
+  entry: BootResourceTimingEntry | null | undefined,
+  timeOrigin: number,
+): BootNavigationTiming | null {
+  if (!entry) return null;
+  const origin = bootTimingNumber(timeOrigin);
+  return {
+    name: sanitizeBootResourceName(
+      typeof entry.name === 'string' ? entry.name : ''),
+    type: typeof entry.type === 'string' ? entry.type : '',
+    redirectCount: bootTimingNumber(entry.redirectCount),
+    transferSize: bootTimingNumber(entry.transferSize),
+    fetchStart: bootAbsoluteStamp(entry.fetchStart, origin),
+    responseStart: bootAbsoluteStamp(entry.responseStart, origin),
+    responseEnd: bootAbsoluteStamp(entry.responseEnd, origin),
+    domInteractive: bootAbsoluteStamp(entry.domInteractive, origin),
+    domContentLoadedEventEnd: bootAbsoluteStamp(
+      entry.domContentLoadedEventEnd, origin),
+    loadEventEnd: bootAbsoluteStamp(entry.loadEventEnd, origin),
+  };
+}
+export function bootResourceTimingSnapshot(
+  entries: Iterable<BootResourceTimingEntry>,
+  navigationEntry?: BootResourceTimingEntry | null,
+  timeOrigin: number = 0,
+  capturedAtMs: number = 0,
+): BootResourceSnapshot {
+  const resources: BootResourceTiming[] = [];
+  const pending: BootPendingResource[] = [];
+  let total = 0;
+  for (const entry of entries) {
+    total += 1;
+    const name = sanitizeBootResourceName(
+      typeof entry?.name === 'string' ? entry.name : '');
+    if (!name) continue;
+    const responseEnd = entry.responseEnd;
+    if (typeof responseEnd !== 'number'
+      || !Number.isFinite(responseEnd) || responseEnd < 0) continue;
+    const initiatorType = typeof entry.initiatorType === 'string'
+      ? entry.initiatorType
+      : '';
+    if (responseEnd === 0) {
+      pending.push({
+        name, initiatorType,
+        startTime: bootTimingNumber(entry.startTime),
+      });
+      continue;
+    }
+    resources.push({
+      name, initiatorType,
+      startTime: bootTimingNumber(entry.startTime),
+      responseEnd,
+      duration: bootTimingNumber(entry.duration),
+      transferSize: bootTimingNumber(entry.transferSize),
+      encodedBodySize: bootTimingNumber(entry.encodedBodySize),
+      decodedBodySize: bootTimingNumber(entry.decodedBodySize),
+    });
+  }
+  resources.sort((a, b) => b.responseEnd - a.responseEnd
+    || b.duration - a.duration
+    || a.startTime - b.startTime);
+  pending.sort((a, b) => a.startTime - b.startTime);
+  return {
+    capturedAtMs: bootTimingNumber(capturedAtMs),
+    timeOrigin: bootTimingNumber(timeOrigin),
+    navigation: bootNavigationTimingSnapshot(
+      navigationEntry, timeOrigin),
+    resources: resources.slice(0, 40),
+    pending: pending.slice(0, 40),
+    total,
+    saturated: total >= 300,
+  };
+}
+interface BootResourceGlobal {
+  __noorBootResourceSnapshot?: () => BootResourceSnapshot;
+}
+function bootResourceSnapshotNow(): BootResourceSnapshot {
+  const perf = typeof performance !== 'undefined' ? performance : null;
+  const entries = perf && typeof perf.getEntriesByType === 'function'
+    ? perf.getEntriesByType('resource') as unknown as
+      BootResourceTimingEntry[]
+    : [];
+  const navigation = perf && typeof perf.getEntriesByType === 'function'
+    ? perf.getEntriesByType('navigation')[0] as unknown as
+      BootResourceTimingEntry | undefined
+    : undefined;
+  return bootResourceTimingSnapshot(
+    entries, navigation, perf?.timeOrigin ?? 0, perf?.now() ?? 0);
+}
+function exposeBootResourceSnapshot(): void {
+  const g = globalThis as BootResourceGlobal;
+  if (!g.__noorBootResourceSnapshot) {
+    g.__noorBootResourceSnapshot = bootResourceSnapshotNow;
+  }
+}
+try {
+  if (typeof performance !== 'undefined'
+    && typeof performance.setResourceTimingBufferSize === 'function') {
+    performance.setResourceTimingBufferSize(300);
+  }
+} catch { /* diagnostic only: never disturb entry */ }
 
 export function awaitMilestone(
   ready: Promise<unknown>,
