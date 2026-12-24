@@ -95,6 +95,12 @@ interface ActiveVisual {
   /** Sealed route: body holds position, never walks the old line. */
   held: boolean;
   displayFraction: number;
+  /** V3.2660: display fraction where 'returning'/'return_blocked'
+   * caught him — the return/hold target anchors there, so a
+   * carrier cancelled at the source or mid-road never first
+   * walks to the shop, and a blocked carrier holds his load
+   * where he stands instead of walking home then out again. */
+  phaseAnchorFraction: number;
   lastNowTick: number | null;
   /** V3.2656: gait intensity 0..1, ramped like a person's. */
   gaitBlend: number;
@@ -196,12 +202,18 @@ export class TransportVisualsManager {
 
   private static targetFraction(
     phase: TransportJob['phase'], departTick: number,
-    arriveTick: number, nowTick: number,
+    arriveTick: number, nowTick: number, anchor = 1,
   ): number {
     const span = Math.max(1, arriveTick - departTick);
     const raw = THREE.MathUtils.clamp((nowTick - departTick) / span, 0, 1);
-    return phase === 'to_source' || phase === 'returning' ? 1 - raw
-      : phase === 'loading' || phase === 'return_blocked' ? 0
+    // V3.2660: 'returning' walks home from the anchor where
+    // the cancel caught him (1 = destination, the fresh-spawn
+    // default), 'return_blocked' holds at that anchor with
+    // the load — never a fresh trip to the shop first.
+    return phase === 'to_source' ? 1 - raw
+      : phase === 'returning' ? anchor * (1 - raw)
+      : phase === 'return_blocked' ? anchor
+      : phase === 'loading' ? 0
       : phase === 'unloading' ? 1
       : raw;
   }
@@ -355,6 +367,14 @@ export class TransportVisualsManager {
         existing = undefined;
       }
       if (existing) {
+        // V3.2660: a cancel catching him in 'loading' or
+        // mid-'to_dest' anchors the return/hold where he
+        // actually stands (see phaseAnchorFraction).
+        if (job.phase !== existing.phase
+          && (job.phase === 'returning'
+            || job.phase === 'return_blocked')) {
+          existing.phaseAnchorFraction = existing.displayFraction;
+        }
         existing.phase = job.phase;
         existing.departTick = job.departTick;
         existing.arriveTick = job.arriveTick;
@@ -531,7 +551,12 @@ export class TransportVisualsManager {
         grid,
         ...this.deckSpan(points, totalLength, grid),
         displayFraction: TransportVisualsManager.targetFraction(
-          job.phase, job.departTick, job.arriveTick, chainTick),
+          job.phase, job.departTick, job.arriveTick, chainTick,
+          job.phase === 'return_blocked' ? 0 : 1),
+        // V3.2660 fresh-spawn anchors keep the old law: a
+        // returning carrier spawns from the destination side,
+        // a blocked one at the source he waits beside.
+        phaseAnchorFraction: job.phase === 'return_blocked' ? 0 : 1,
         lastNowTick: null,
         gaitBlend: 0,
         held: false,
@@ -561,7 +586,8 @@ export class TransportVisualsManager {
     for (const visual of this.visuals.values()) {
       const span = Math.max(1, visual.arriveTick - visual.departTick);
       const target = TransportVisualsManager.targetFraction(
-        visual.phase, visual.departTick, visual.arriveTick, nowTick);
+        visual.phase, visual.departTick, visual.arriveTick, nowTick,
+        visual.phaseAnchorFraction);
       // V3.86: the display fraction WALKS toward the economy
       // fraction at walking pace (catching up at most 2.5x after a
       // hold) — a bridge removal/restore or a tick jump can never
