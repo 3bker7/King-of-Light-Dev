@@ -5641,6 +5641,13 @@ export class WorldEngine {
           const a = handle.animals[i];
           if (a.pauseTimer > 0) {
             a.pauseTimer -= dt;
+            // V3.2657: settle to the ground to graze — walking
+            // holds y at 0.28..0.34 (bob) above the 0.24 rest
+            // height, and this branch used to continue without
+            // touching the mesh, freezing the animal hovering
+            // for the whole 1.2..3.6s pause. Ease back to rest,
+            // frame time capped like turnToward (V3.2645).
+            a.mesh.position.y += (0.24 - a.mesh.position.y) * Math.min(1, Math.min(dt, 0.1) * 6);
             continue;
           }
           const dx = a.targetX - a.x;
