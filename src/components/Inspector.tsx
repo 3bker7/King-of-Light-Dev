@@ -275,6 +275,10 @@ interface SlotCardProps {
   progress: number;
   shortage: ShortageReason;
   isStaffed: boolean;
+  // V3.2601: full staffing, not the selected slot alone —
+  // chain status reads other buildings too (a staffed
+  // broker shop decides the wheat farm's seed path).
+  staffedSlots: Set<string>;
   onDemolish: () => void;
   onSetPastureAnimal?: (cubeId: number, animal: PastureAnimalType) => void;
   onFixHint?: (themeId: ThemeId) => void;
@@ -294,6 +298,7 @@ function SlotCard({
   progress,
   shortage,
   isStaffed,
+  staffedSlots,
   onDemolish,
   onSetPastureAnimal,
   onFixHint,
@@ -399,7 +404,7 @@ function SlotCard({
           gameState.warehouse,
           cube.id,
           slot,
-          new Set(isStaffed ? [makeSlotKey(cube.id, slot)] : []),
+          staffedSlots,
           gameState.prices,
           {
             citizens: gameState.citizens,
@@ -3191,6 +3196,7 @@ export function Inspector({
                         isStaffed={staffing.staffedSlots.has(
                           makeSlotKey(selectedCube.id, 0)
                         )}
+                        staffedSlots={staffing.staffedSlots}
                         onDemolish={() => onDemolishTheme(selectedCube.id, 0)}
                         onSetPastureAnimal={onSetPastureAnimal}
                         onFixHint={onFixHint}
@@ -3406,6 +3412,7 @@ export function Inspector({
               isStaffed={staffing.staffedSlots.has(
                 makeSlotKey(selectedCube.id, 0)
               )}
+              staffedSlots={staffing.staffedSlots}
               onDemolish={() => onDemolishTheme(selectedCube.id, 0)}
               onSetPastureAnimal={onSetPastureAnimal}
               onFixHint={onFixHint}
@@ -3428,6 +3435,7 @@ export function Inspector({
                 isStaffed={staffing.staffedSlots.has(
                   makeSlotKey(selectedCube.id, 0)
                 )}
+                staffedSlots={staffing.staffedSlots}
                 onDemolish={() => onDemolishTheme(selectedCube.id, 0)}
                 onSetPastureAnimal={onSetPastureAnimal}
                 onFixHint={onFixHint}
@@ -3448,6 +3456,7 @@ export function Inspector({
                   isStaffed={staffing.staffedSlots.has(
                     makeSlotKey(selectedCube.id, 1)
                   )}
+                  staffedSlots={staffing.staffedSlots}
                   onDemolish={() => onDemolishTheme(selectedCube.id, 1)}
                   onSetPastureAnimal={onSetPastureAnimal}
                   onFixHint={onFixHint}
