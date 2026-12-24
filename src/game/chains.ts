@@ -2798,13 +2798,96 @@ export function getChainBuildingStatus(
   // intermediary), so no carrier-drain claim; priority
   // staffed > unstaffed > degraded so a degraded bakery
   // never hides a usable one. No bakery: build stands.
+  // V3.2622: the same law for every storage-full sibling
+  // whose sentence orders building its destination.
+  const STANDING_DESTINATION: Record<string, {
+    dest: ThemeId; headAr: string;
+    staffedAr: string; staffedLabelAr: string;
+    unstaffedAr: string; degradedAr: string;
+    openLabelAr: string;
+  }> = {
+    mill_storage_full: {
+      dest: 'bakery',
+      headAr: 'الطاحونة واقفة: مخزن دقيقها ممتلئ',
+      staffedAr: 'عندك مخبز قائم، افتح المخبز القائم.',
+      staffedLabelAr: 'افتح المخبز القائم',
+      unstaffedAr: 'المخبز بلا خبّاز، افتحه لتشغيله.',
+      degradedAr: 'المخبز متدهور، افتحه لصيانته.',
+      openLabelAr: 'افتحه',
+    },
+    farm_storage_full: {
+      dest: 'mill',
+      headAr: 'مزرعة القمح واقفة: مخزن قمحها ممتلئ',
+      staffedAr: 'عندك طاحونة قائمة، افتح الطاحونة القائمة.',
+      staffedLabelAr: 'افتح الطاحونة القائمة',
+      unstaffedAr: 'الطاحونة بلا طحّان، افتحها لتشغيلها.',
+      degradedAr: 'الطاحونة متدهورة، افتحها لصيانتها.',
+      openLabelAr: 'افتحها',
+    },
+    cotton_storage_full: {
+      dest: 'weaver',
+      headAr: 'مزرعة القطن واقفة: مخزن قطنها ممتلئ',
+      staffedAr: 'عندك ورشة نسيج قائمة، افتح الورشة القائمة.',
+      staffedLabelAr: 'افتح الورشة القائمة',
+      unstaffedAr: 'ورشة النسيج بلا نسّاج، افتحها لتشغيلها.',
+      degradedAr: 'ورشة النسيج متدهورة، افتحها لصيانتها.',
+      openLabelAr: 'افتحها',
+    },
+    flax_storage_full: {
+      dest: 'weaver',
+      headAr: 'مزرعة الكتان واقفة: مخزن كتانها ممتلئ',
+      staffedAr: 'عندك ورشة نسيج قائمة، افتح الورشة القائمة.',
+      staffedLabelAr: 'افتح الورشة القائمة',
+      unstaffedAr: 'ورشة النسيج بلا نسّاج، افتحها لتشغيلها.',
+      degradedAr: 'ورشة النسيج متدهورة، افتحها لصيانتها.',
+      openLabelAr: 'افتحها',
+    },
+    weaver_storage_full: {
+      dest: 'clothing_factory',
+      headAr: 'ورشة النسيج واقفة: مخزن قماشها ممتلئ',
+      staffedAr: 'عندك مصنع ملابس قائم، افتح المصنع القائم.',
+      staffedLabelAr: 'افتح المصنع القائم',
+      unstaffedAr: 'مصنع الملابس بلا خيّاط، افتحه لتشغيله.',
+      degradedAr: 'مصنع الملابس متدهور، افتحه لصيانته.',
+      openLabelAr: 'افتحه',
+    },
+    factory_storage_full: {
+      dest: 'clothing_shop',
+      headAr: 'مصنع الملابس واقف: مخزن ملابسه ممتلئ',
+      staffedAr: 'عندك محل ملابس قائم، افتح المحل القائم.',
+      staffedLabelAr: 'افتح المحل القائم',
+      unstaffedAr: 'محل الملابس بلا بائع، افتحه لتشغيله.',
+      degradedAr: 'محل الملابس متدهور، افتحه لصيانته.',
+      openLabelAr: 'افتحه',
+    },
+    tannery_storage_full: {
+      dest: 'shoe_workshop',
+      headAr: 'الدباغة واقفة: مخزن جلدها المدبوغ ممتلئ',
+      staffedAr: 'عندك ورشة أحذية قائمة، افتح الورشة القائمة.',
+      staffedLabelAr: 'افتح الورشة القائمة',
+      unstaffedAr: 'ورشة الأحذية بلا صانع، افتحها لتشغيلها.',
+      degradedAr: 'ورشة الأحذية متدهورة، افتحها لصيانتها.',
+      openLabelAr: 'افتحها',
+    },
+    shoemaker_storage_full: {
+      dest: 'clothing_shop',
+      headAr: 'ورشة الأحذية واقفة: مخزن أحذيتها ممتلئ',
+      staffedAr: 'عندك محل ملابس قائم، افتح المحل القائم.',
+      staffedLabelAr: 'افتح المحل القائم',
+      unstaffedAr: 'محل الملابس بلا بائع، افتحه لتشغيله.',
+      degradedAr: 'محل الملابس متدهور، افتحه لصيانته.',
+      openLabelAr: 'افتحه',
+    },
+  };
   let millBakeryRemedy: Remedy[] | null = null;
-  if (first?.blockerKey === 'mill_storage_full') {
+  const standing = first
+    ? STANDING_DESTINATION[first.blockerKey] : undefined;
+  if (standing) {
     let best: { cubeId: number; rank: number } | null = null;
     for (const c of cubes) {
       if (c.owner !== 'player') continue;
       for (const s of [0, 1] as const) {
-        if (slotTheme(c, s) !== 'bakery') continue;
+        if (slotTheme(c, s) !== standing.dest) continue;
         const rank = c.degraded ? 2
           : staffedSlots.has(makeSlotKey(c.id, s)) ? 0 : 1;
         if (!best || rank < best.rank)
@@ -2812,13 +2895,14 @@ export function getChainBuildingStatus(
       }
     }
     if (best) {
-      blockerAr = best.rank === 0
-        ? 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nعندك مخبز قائم، افتح المخبز القائم.'
+      blockerAr = `${standing.headAr}\n` + (best.rank === 0
+        ? standing.staffedAr
         : best.rank === 1
-          ? 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nالمخبز بلا خبّاز، افتحه لتشغيله.'
-          : 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nالمخبز متدهور، افتحه لصيانته.';
+          ? standing.unstaffedAr
+          : standing.degradedAr);
       millBakeryRemedy = [{
-        labelAr: best.rank === 0 ? 'افتح المخبز القائم' : 'افتحه',
+        labelAr: best.rank === 0
+          ? standing.staffedLabelAr : standing.openLabelAr,
         action: { type: 'focus_cube', cubeId: best.cubeId },
       }];
     }
