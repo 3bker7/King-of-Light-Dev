@@ -6167,6 +6167,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             )}
           </WorldCanvas>
           </Suspense>
+          {/* V3.2578 (Instinct live 844x390): this stamp rendered
+              unconditionally under the entry overlay, so the
+              entry screen carried two stamps ([8,306] here and
+              [8,366] entry corner). In-game only, after entry. */}
+          {entered && (
           <div
             data-ui="build-stamp"
             className="in-game-build-stamp pointer-events-none absolute bottom-1 left-2 z-10 text-xs font-semibold text-[#2B2118]/60"
@@ -6174,6 +6179,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           >
             إصدار {GAME_VERSION}
           </div>
+          )}
         </div>
       </div>
 
