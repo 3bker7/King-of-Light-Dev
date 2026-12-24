@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+// @ts-ignore plain .mjs build helper, unit-tested directly
+import {injectEntryModulePreloads} from './scripts/entry-module-preload.mjs';
 
 export default defineConfig(() => {
   return {
@@ -18,6 +20,22 @@ export default defineConfig(() => {
           const m = src.match(/GAME_VERSION = '(V[0-9.]+)'/);
           if (!m) throw new Error('GAME_VERSION not found in updateGuard.ts');
           return html.replaceAll('__GAME_VERSION__', m[1]);
+        },
+      },
+      // V3.2687: modulepreload the App import closure
+      // (App + initializeGame + shared chunks) from the
+      // generated HTML so cold entry does not wait for
+      // the boot chunk to discover 2.7MB of modules.
+      // Fetch timing only; lazy chunks stay lazy.
+      {
+        name: 'entry-module-preload',
+        apply: 'build' as const,
+        transformIndexHtml(html: string, ctx: {bundle?: Record<string, {fileName: string}>}) {
+          if (!ctx.bundle) return html;
+          return injectEntryModulePreloads(
+            html,
+            Object.values(ctx.bundle).map((entry) => entry.fileName),
+          );
         },
       },
       tailwindcss(),

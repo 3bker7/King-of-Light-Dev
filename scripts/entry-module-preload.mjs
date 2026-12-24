@@ -1,0 +1,48 @@
+// V3.2687 — entry modulepreload closure.
+//
+// main.tsx dynamic-imports App + initializeGame only
+// after the boot chunk downloads, parses, executes,
+// paints the welcome screen and yields. Their static
+// closure (App + initializeGame + citizens +
+// three.core + goldLedger + openWorld, 2,722,211 B
+// raw in the V3.2686 build) was invisible to the
+// browser preload scanner until that moment, so cold
+// entry paid a dead discovery sequence while the
+// network sat partly idle (Instinct baseline: cold
+// app-import up to 8080.4ms, long tasks 75-78% of
+// cold entry). Injecting modulepreload links for
+// exactly that closure into generated index.html
+// changes fetch timing only: same files, no extra
+// bytes, no order/cap/identity/save change. Lazy
+// chunks (WorldCanvas, Firestore, Admin, WorldMap)
+// are never preloaded here.
+const ENTRY_CLOSURE = [
+  { pattern: /^assets\/App-[^/]+\.js$/, priority: 'high' },
+  { pattern: /^assets\/initializeGame-[^/]+\.js$/, priority: 'high' },
+  { pattern: /^assets\/citizens-[^/]+\.js$/, priority: null },
+  { pattern: /^assets\/three\.core-[^/]+\.js$/, priority: null },
+  { pattern: /^assets\/goldLedger-[^/]+\.js$/, priority: null },
+  { pattern: /^assets\/openWorld-[^/]+\.js$/, priority: null },
+];
+
+export function entryModulePreloadLinks(fileNames) {
+  const links = [];
+  for (const { pattern, priority } of ENTRY_CLOSURE) {
+    const file = fileNames.find((f) => pattern.test(f));
+    if (!file) continue;
+    const fp = priority ? ` fetchpriority="${priority}"` : '';
+    links.push(
+      `<link rel="modulepreload" crossorigin${fp} href="/${file}">`);
+  }
+  return links;
+}
+
+export function injectEntryModulePreloads(html, fileNames) {
+  if (html.includes('data-entry-preload')) return html;
+  const links = entryModulePreloadLinks(fileNames);
+  if (!links.length || !html.includes('</head>')) return html;
+  const block =
+    `<!-- data-entry-preload V3.2687 -->\n    ` +
+    links.join('\n    ') + '\n  ';
+  return html.replace('</head>', `${block}</head>`);
+}
