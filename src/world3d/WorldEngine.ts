@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { visualRandom } from './visualRng';
+import { turnToward } from './gaitMotion';
 import {
   createNeighbourWalkers, stepNeighbourWalkers, makeNeighbourStreetPlanner,
   neighbourPeopleStepDt, neighbourFrameStepDt, neighbourStructuralSignature,
@@ -2539,7 +2540,12 @@ export class WorldEngine {
         ?.deckHeightAt?.(w.x, w.z) ?? 0.06;
       p.root.position.set(w.x, deckY, w.z);
       p.bodyPivot.position.y = bob; // V3.2515 shadow stays grounded
-      if (w.pause <= 0) p.root.rotation.y = w.heading;
+      // V3.2642: turn like a person — heading was
+      // assigned directly, so a corner or pause-resume
+      // snapped the visitor up to 180deg in one frame
+      // while owner citizens turn at a bounded rate.
+      if (w.pause <= 0) p.root.rotation.y = turnToward(
+        p.root.rotation.y, w.heading, stepDt);
     }
   }
 
