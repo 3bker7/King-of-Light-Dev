@@ -408,9 +408,31 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         // loading: pending, not failed (final settle decides).
       });
     };
-    preload('tex-ground', '/textures/ground-atlas.jpg');
-    preload('tex-terrain', '/textures/terrain-patterns.jpg');
-    preload('tex-water', '/textures/water-flow.jpg');
+    // V3.2711: texture preloads wait for world-ready so
+    // ~301KB of low-priority images stop competing with the lazy
+    // world chunk before the save+world gate. The engine loads the
+    // same textures itself during construction; after world-ready
+    // the preload shares that in-flight/cached response (CORS match
+    // + V3.2710 no-retry-while-flying). tex units stay honest: they
+    // settle only on a real load/cap/final failure, and their start
+    // stamp moves with the real start. world-error also starts them
+    // so the units never hang pending on a WebGL failure.
+    let preloadsStarted = false;
+    const startPreloads = () => {
+      if (preloadsStarted || cancelled) return;
+      preloadsStarted = true;
+      window.removeEventListener('noor:world-ready', startPreloads);
+      window.removeEventListener('noor:world-error', startPreloads);
+      preload('tex-ground', '/textures/ground-atlas.jpg');
+      preload('tex-terrain', '/textures/terrain-patterns.jpg');
+      preload('tex-water', '/textures/water-flow.jpg');
+    };
+    if (window.__noorWorldReady || window.__noorWorldError) {
+      startPreloads();
+    } else {
+      window.addEventListener('noor:world-ready', startPreloads, { once: true });
+      window.addEventListener('noor:world-error', startPreloads, { once: true });
+    }
 
     // 1. Fonts
     settle(
@@ -452,6 +474,8 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
 
     return () => {
       cancelled = true;
+      window.removeEventListener('noor:world-ready', startPreloads);
+      window.removeEventListener('noor:world-error', startPreloads);
     };
   }, []);
 

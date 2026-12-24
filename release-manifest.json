@@ -1,6 +1,6 @@
 {
- "version": "V3.2710",
- "digest": "66d247d8e316aaf953ad4664c7d9077e1fbb4c57b8781a8bff11f77d03c8d71a",
+ "version": "V3.2711",
+ "digest": "4ff7f238627d1d169a4f0de5d2c17df4caf612a60dc84debee30dbff9824ea6c",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "338ed7137aa8a0ad3afed5c4688cb1fa82d5307b552e9f3874a74787e5897720"
+   "sha256": "ab00cfd00cce4604a81a5ca8c2744bc4d21f28655699cba5671ce17cf09f0c13"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c0e89c89f2a0bc1c1f96606bfda6273686ee2c387723f9aaac1ebbcf7cdc8288"
+   "sha256": "88681db6c335738c3b8a8d06d7e32a620db1d995dee20c66b41679fad3ed89d0"
   },
   {
    "path": "src/game/visas.ts",
