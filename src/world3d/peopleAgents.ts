@@ -9001,12 +9001,24 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
     }
 
-    // Mega-audit Tier 1 (V7): the advisor idles in the palace courtyard
-    // — a slow, dignified sway; he never walks a routine.
+    // Mega-audit Tier 1 (V7): the advisor stands in the palace
+    // courtyard; he never walks a routine. V3.2631: the
+    // procedural body takes the same outdoor rest pose the
+    // GLB rig already takes as WAITING (breathing arms,
+    // weight-shifting legs, torso and bob at cadence 1.6) —
+    // before the model loads, or if it fails, a torso-only
+    // sway left every limb frozen at its built rotation.
     if (this.advisorAgent) {
       const adv = this.advisorAgent;
-      adv.workPhase += dt * 1.4;
-      adv.bodyPivot.rotation.z = Math.sin(adv.workPhase) * 0.03;
+      adv.workPhase += dt * 1.6;
+      const advisorPose = actionPose('rest', adv.workPhase);
+      adv.limbs.armL.rotation.x = advisorPose.armL;
+      adv.limbs.armR.rotation.x = advisorPose.armR;
+      adv.limbs.legL.rotation.x = advisorPose.legL;
+      adv.limbs.legR.rotation.x = advisorPose.legR;
+      adv.bodyPivot.rotation.x = advisorPose.bodyX;
+      adv.bodyPivot.rotation.z = advisorPose.bodyZ;
+      adv.bodyPivot.position.y = advisorPose.bob;
     }
 
     // Citizen-life round 2 (owner, 2026-12-05): «الشخصيات بيدخلوا في
