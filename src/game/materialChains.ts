@@ -352,7 +352,11 @@ import {
 import type { GameState, ThemeId } from './types';
 
 const CHAIN_THEMES: Record<string, readonly ThemeId[]> = {
-  clothes: ['cotton_farm', 'flax_farm', 'weaver', 'clothing_factory', 'clothing_shop'],
+  // V3.2602: sheep pasture (wool, the weaver's third
+  // fiber) is a clothes gatherer — omitting it printed
+  // «لا مبنى قائمًا بعد» beside a standing pasture and
+  // counted wool stock zero. Meat pasture stays leather.
+  clothes: ['cotton_farm', 'flax_farm', 'sheep_pasture', 'weaver', 'clothing_factory', 'clothing_shop'],
   leather: ['pasture', 'tannery', 'shoe_workshop', 'clothing_shop'],
   tools: ['iron_mine', 'forest', 'blacksmith', 'carpenter'],
   // V3.2597: the generic shop is broker for every good,
@@ -363,7 +367,7 @@ const CHAIN_THEMES: Record<string, readonly ThemeId[]> = {
   stone: ['quarry'],
 };
 const CHAIN_GOODS: Record<string, readonly string[]> = {
-  clothes: ['cotton', 'flax', 'cloth', 'clothes'],
+  clothes: ['cotton', 'flax', 'wool', 'cloth', 'clothes'],
   leather: ['hide', 'leather', 'shoes'],
   tools: ['iron', 'wood', 'tools'],
   fish: ['fish'],
