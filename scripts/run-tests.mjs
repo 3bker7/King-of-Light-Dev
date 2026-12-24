@@ -1769,6 +1769,7 @@ export const CURATED = [
   'tests/v32624-visible-worker-count-test.ts',
   'tests/v32625-visible-worker-claim-order-test.ts',
   'tests/v32626-build-card-palace-tabs-test.ts',
+  'tests/v32627-rig-nonwork-overlay-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

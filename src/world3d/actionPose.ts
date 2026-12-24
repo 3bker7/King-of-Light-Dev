@@ -147,11 +147,19 @@ export function actionPose(action: CitizenAction, phase: number): ActionPose {
     case 'buy': {
       // Reach to the goods, lift and inspect, lower to take them.
       const t = (((phase % TAU) + TAU) % TAU) / TAU;
+      // V3.2627: continuous cycle — the inspect wiggle
+      // snapped ~0.076rad at the reach join and the
+      // lower ended 0.05rad from the reach start at
+      // the wrap, teleporting the arm twice a cycle
+      // (same class as dig/fish V3.2288/V3.2289). The
+      // wiggle envelope opens/closes at zero and the
+      // lower ends exactly where the reach starts.
       const reach = t < 0.4
         ? -0.2 - Math.sin((t / 0.4) * Math.PI * 0.5) * 0.85
         : t < 0.7
-          ? -1.05 + Math.sin(phase * 2) * 0.08
-          : -1.05 + ((t - 0.7) / 0.3) * 0.8;
+          ? -1.05 + Math.sin(((t - 0.4) / 0.3) * Math.PI) *
+            Math.sin(phase * 2) * 0.08
+          : -1.05 + ((t - 0.7) / 0.3) * 0.85;
       return {
         armR: reach,
         armL: -0.3 + Math.max(0, Math.sin(phase - 0.7)) * 0.45,

@@ -31,12 +31,25 @@ export const AGAL_MULTIPLIER = 0.06;
 export const AGAL_MID_MULTIPLIER = 0.22;
 
 export type CitizenClip =
-  'idle' | 'walk' | 'punch' | 'fish' | 'serve' | 'tend';
-/** Work actions with no GLB clip: idle mixer base plus
- *  the actionPose arm overlay after the mixer. */
-type OverlayClip = 'fish' | 'serve' | 'tend';
+  'idle' | 'walk' | 'punch' | 'fish' | 'serve' | 'tend'
+  | 'buy' | 'play' | 'rest' | 'talk';
+/** Actions with no GLB clip: idle mixer base plus
+ *  the actionPose arm overlay after the mixer.
+ *  V3.2627: buy/play/rest/talk join the work overlays —
+ *  the procedural fallback animated shopping, playing,
+ *  resting and talking, but the rig idled through all
+ *  of them once the model loaded. Cadence matches the
+ *  procedural branch each action rides in peopleAgents. */
+type OverlayClip = 'fish' | 'serve' | 'tend'
+  | 'buy' | 'play' | 'rest' | 'talk';
 const isOverlayClip = (clip: CitizenClip): clip is OverlayClip =>
-  clip === 'fish' || clip === 'serve' || clip === 'tend';
+  clip === 'fish' || clip === 'serve' || clip === 'tend' ||
+  clip === 'buy' || clip === 'play' || clip === 'rest' ||
+  clip === 'talk';
+const OVERLAY_CADENCE: Record<OverlayClip, number> = {
+  fish: 5.0, serve: 5.0, tend: 5.0,
+  buy: 3.2, play: 4.4, rest: 1.6, talk: 3.6,
+};
 
 /** Roles whose real work is a strike (dig/hoe/saw/
  *  hammer/knead): punch is their work clip. Fisher,
@@ -61,8 +74,27 @@ const STRIKE_ACTIONS: ReadonlySet<string> = new Set([
 export function clipForCitizen(input: {
   speed: number; state: string; role: string;
   themeId?: string;
+  /** V3.2627: real leisure venue of an ON_BREAK dwell. */
+  breakThemeId?: string;
+  /** V3.2627: a real conversation partner stands by. */
+  talking?: boolean;
 }): CitizenClip {
   if (input.speed > 0.12) return 'walk';
+  if (input.talking) return 'talk';
+  if (input.state === 'PLAYING') return 'play';
+  if (input.state === 'ON_BREAK') {
+    // Outdoor venues only: indoor dwellers are hidden
+    // inside their building, no rig pose owed there.
+    if (input.breakThemeId === 'shop' ||
+        input.breakThemeId === 'grand_market') return 'buy';
+    if (input.breakThemeId === 'garden' ||
+        input.breakThemeId === 'palace') return 'rest';
+    return 'idle';
+  }
+  if (input.state === 'WAITING' ||
+      input.state === 'PATROL' ||
+      input.state === 'GATHERING' ||
+      input.state === 'AT_HOME') return 'rest';
   if (input.state !== 'WORKING') return 'idle';
   const action = actionForRole(input.role, input.themeId);
   // V3.2544 fish, V3.2546 serve/tend: WORKING overlay
@@ -378,7 +410,7 @@ export class CitizenModelLibrary {
           Math.min(Math.abs(blendTarget - overlayBlend), dt / 0.18);
         if (lastOverlay && overlayBlend > 0) {
           const overlayAction = lastOverlay;
-          overlayPhase += dt * 5.0;
+          overlayPhase += dt * OVERLAY_CADENCE[overlayAction];
           const pose = actionPose(overlayAction, overlayPhase);
           swingBone(upperArmR, pose.armR * overlayBlend);
           swingBone(upperArmL, pose.armL * overlayBlend);

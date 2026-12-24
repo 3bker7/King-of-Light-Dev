@@ -2585,6 +2585,7 @@ export class PeopleAgentsManager {
       bodyPivot: THREE.Group, x: number, z: number,
       state: string, role: CitizenRoleId, visible: boolean,
       themeId?: string,
+      breakThemeId?: string, talking?: boolean,
     ) => {
       const entry = this.modelBodies.get(bodyPivot);
       if (!entry?.rig) return;
@@ -2594,12 +2595,17 @@ export class PeopleAgentsManager {
       if (!visible) return;
       const speed = dist > 3 ? 0 : dist / dt;
       entry.rig.update(dt,
-        clipForCitizen({ speed, state, role, themeId }), speed,
+        clipForCitizen({ speed, state, role, themeId,
+          breakThemeId, talking }), speed,
         bodyPivot.scale.y / ADULT_MESH_SCALE);
     };
     for (const a of this.agents)
+      // V3.2627: the rig reads the same real venue and
+      // conversation the procedural pose branches read.
       step(a.bodyPivot, a.x + a.sepX, a.z + a.sepZ, a.state, a.role,
-        a.group.visible && !a.insideBuilding, a.workSpot?.themeId);
+        a.group.visible && !a.insideBuilding, a.workSpot?.themeId,
+        a.activeBreakSpot?.themeId,
+        a.conversationPartnerId !== null);
     for (const c of this.campAgents.values())
       step(c.bodyPivot, c.x + c.sepX, c.z + c.sepZ,
         c.mode === 'CAMPING' ? 'ON_BREAK' : 'TO_WORK',
