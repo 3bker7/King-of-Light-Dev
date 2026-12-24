@@ -8445,6 +8445,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               a.limbs.legR.rotation.x = fieldPose.legR;
               a.bodyPivot.rotation.x = fieldPose.bodyX + a.stoop;
               a.bodyPivot.rotation.z = fieldPose.bodyZ;
+              // V3.2639: render the designed work lift —
+              // both WORKING branches discarded pose.bob
+              // after the frame reset, unlike every
+              // non-working pose branch.
+              a.bodyPivot.position.y = fieldPose.bob;
               if (a.workSpotSwitchTimer <= 0) {
                 // Motion2: ROTATE ALWAYS. The crowding fix rotated
                 // only onto an unoccupied spot — with the normal
@@ -8478,6 +8483,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             a.limbs.legR.rotation.x = pose.legR;
             a.bodyPivot.rotation.x = pose.bodyX + a.stoop;
             a.bodyPivot.rotation.z = pose.bodyZ;
+            a.bodyPivot.position.y = pose.bob; // V3.2639
             if (a.castingPivot) {
               a.castingPivot.rotation.x = pose.armR * 0.55;
             }
