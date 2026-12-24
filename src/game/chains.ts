@@ -2247,6 +2247,60 @@ export const BLOCKER_SENTENCES: Record<string, string> = {
     'بستان المطاط واقف: طاقمه مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
   gear_workshop_no_workers:
     'ورشة التروس واقفة: طاقمها مش كامل —\nزِد عدد السكان أو حرّر عاملاً.',
+  // V3.2593: the same eleven newer buildings also had no
+  // input/water/warehouse/storage sentence, so every such
+  // stall returned blockerAr: null with no remedy. Each
+  // names itself and the actually missing good.
+  orchard_no_water:
+    'بستان فواكه واقف: لا مياه كافية\nفي مخزن المملكة — ابنِ بئراً.',
+  orchard_storage_full:
+    'بستان فواكه واقف: مخزن فاكهته ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  palm_no_water:
+    'بستان نخيل واقف: لا مياه كافية\nفي مخزن المملكة — ابنِ بئراً.',
+  palm_storage_full:
+    'بستان نخيل واقف: مخزن تمره ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  apiary_no_fruit:
+    'منحل واقف: لا فاكهة في مخزنه —\nابنِ بستان فواكه وانتظر الحمّالين.',
+  apiary_storage_full:
+    'منحل واقف: مخزن عسله ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  tea_no_water:
+    'مزرعة شاي واقفة: لا مياه كافية\nفي مخزن المملكة — ابنِ بئراً.',
+  tea_storage_full:
+    'مزرعة شاي واقفة: مخزن شايها ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  sheep_no_crops:
+    'مرعى أغنام الصوف واقف: لا خضروات\nفي مخزنه — تصل من مخزن المملكة\nبطلب شراء مدفوع عبر المحل.',
+  sheep_storage_full:
+    'مرعى أغنام الصوف واقف: مخزن صوفه ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  brick_no_stone:
+    'فرن الطوب واقف: لا حجر كافٍ\nفي مخزن المملكة — ابنِ محجر حجر.',
+  brick_no_water:
+    'فرن الطوب واقف: لا مياه كافية\nفي مخزن المملكة — ابنِ بئراً.',
+  brick_storage_full:
+    'فرن الطوب واقف: مخزن طوبه ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  glass_no_stone:
+    'فرن الزجاج واقف: لا حجر كافٍ\nفي مخزن المملكة — ابنِ محجر حجر.',
+  glass_no_wood:
+    'فرن الزجاج واقف: لا خشب كافٍ\nفي مخزن المملكة — ابنِ غابة أخشاب.',
+  glass_storage_full:
+    'فرن الزجاج واقف: مخزن زجاجه ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  coal_storage_full:
+    'منجم فحم واقف: مخزن فحمه ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  steel_no_iron:
+    'فرن الصلب واقف: لا حديد كافٍ\nفي مخزن المملكة — ابنِ منجم حديد.',
+  steel_no_coal:
+    'فرن الصلب واقف: لا فحم كافٍ\nفي مخزن المملكة — ابنِ منجم فحم.',
+  steel_storage_full:
+    'فرن الصلب واقف: مخزن صلبه ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  rubber_no_water:
+    'بستان المطاط واقف: لا مياه كافية\nفي مخزن المملكة — ابنِ بئراً.',
+  rubber_storage_full:
+    'بستان المطاط واقف: مخزن مطاطه ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
+  gear_no_steel:
+    'ورشة التروس واقفة: لا صلب كافٍ\nفي مخزن المملكة — ابنِ فرن الصلب.',
+  gear_no_copper:
+    'ورشة التروس واقفة: لا نحاس كافٍ\nفي مخزن المملكة — ابنِ منجم نحاس.',
+  gear_storage_full:
+    'ورشة التروس واقفة: مخزن تروسها ممتلئ\nحتى يفرغه الحمّالون إلى مخزن المملكة.',
   no_route:
     'النقل واقف: لا يوجد طريق سالك بين المباني —\nوصّل أراضي المملكة ببعضها.',
 };
@@ -2342,6 +2396,22 @@ const BLOCKER_REMEDY_CANDIDATES: Record<string, BlockerRemedyFn> = {
   steel_furnace_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
   rubber_grove_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
   gear_workshop_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  orchard_no_water: () => [buildThemeRemedy('well')],
+  palm_no_water: () => [buildThemeRemedy('well')],
+  apiary_no_fruit: () => [buildThemeRemedy('orchard')],
+  tea_no_water: () => [buildThemeRemedy('well')],
+  sheep_no_crops: () => [
+    { labelAr: 'مخزن المملكة', action: { type: 'open_kingdom' } },
+  ],
+  brick_no_stone: () => [buildThemeRemedy('quarry')],
+  brick_no_water: () => [buildThemeRemedy('well')],
+  glass_no_stone: () => [buildThemeRemedy('quarry')],
+  glass_no_wood: () => [buildThemeRemedy('forest')],
+  steel_no_iron: () => [buildThemeRemedy('iron_mine')],
+  steel_no_coal: () => [buildThemeRemedy('coal_mine')],
+  rubber_no_water: () => [buildThemeRemedy('well')],
+  gear_no_steel: () => [buildThemeRemedy('steel_furnace')],
+  gear_no_copper: () => [buildThemeRemedy('copper_mine')],
 };
 
 /** The remedies a blocker sentence names, each with its jump action.
@@ -2530,7 +2600,7 @@ export function getChainOperatingConditions(args: {
     if ((warehouse[inp.resource] ?? 0) < inp.amount) {
       conditions.push({
         labelAr: `${OPERATING_GOOD_AR[inp.resource] ?? inp.resource} في مخزن المملكة`,
-        blockerKey: CHAIN_WAREHOUSE_INPUT_BLOCKER[themeId],
+        blockerKey: CHAIN_WAREHOUSE_INPUT_BLOCKER[themeId]?.[inp.resource],
         state: 'no_input',
       });
     }
@@ -2588,6 +2658,13 @@ const CHAIN_BLOCKER_SHORTAGE: Record<string, ShortageReason> = {
   cafe_no_water: 'no_water',
   restaurant_no_inputs: 'no_bread_protein',
   restaurant_no_water: 'no_water',
+  orchard_no_water: 'no_water',
+  palm_no_water: 'no_water',
+  apiary_no_fruit: 'no_fruit',
+  tea_no_water: 'no_water',
+  sheep_no_crops: 'no_crops',
+  brick_no_water: 'no_water',
+  rubber_no_water: 'no_water',
 };
 
 /** BLOCKER_SENTENCES keys per theme — storage, store input, water,
@@ -2608,6 +2685,17 @@ const CHAIN_STORAGE_BLOCKER: Record<string, string> = {
   carpenter: 'carpenter_storage_full',
   cafe: 'cafe_storage_full',
   restaurant: 'restaurant_storage_full',
+  orchard: 'orchard_storage_full',
+  palm_grove: 'palm_storage_full',
+  apiary: 'apiary_storage_full',
+  tea_farm: 'tea_storage_full',
+  sheep_pasture: 'sheep_storage_full',
+  brick_kiln: 'brick_storage_full',
+  glass_furnace: 'glass_storage_full',
+  coal_mine: 'coal_storage_full',
+  steel_furnace: 'steel_storage_full',
+  rubber_grove: 'rubber_storage_full',
+  gear_workshop: 'gear_storage_full',
 };
 const CHAIN_INPUT_BLOCKER: Record<string, string> = {
   wheat_farm: 'farm_no_seeds',
@@ -2618,6 +2706,8 @@ const CHAIN_INPUT_BLOCKER: Record<string, string> = {
   shoe_workshop: 'shoemaker_no_leather',
   cafe: 'cafe_no_crops',
   restaurant: 'restaurant_no_inputs',
+  apiary: 'apiary_no_fruit',
+  sheep_pasture: 'sheep_no_crops',
 };
 const CHAIN_WATER_BLOCKER: Record<string, string> = {
   wheat_farm: 'farm_no_water',
@@ -2627,11 +2717,23 @@ const CHAIN_WATER_BLOCKER: Record<string, string> = {
   tannery: 'tannery_no_water',
   cafe: 'cafe_no_water',
   restaurant: 'restaurant_no_water',
+  orchard: 'orchard_no_water',
+  palm_grove: 'palm_no_water',
+  tea_farm: 'tea_no_water',
+  brick_kiln: 'brick_no_water',
+  rubber_grove: 'rubber_no_water',
 };
-const CHAIN_WAREHOUSE_INPUT_BLOCKER: Record<string, string> = {
-  tannery: 'tannery_no_hide',
-  blacksmith: 'smith_no_iron',
-  carpenter: 'carpenter_no_wood',
+// Per-resource: a two-input furnace missing only wood must
+// name wood, never its stone sibling.
+const CHAIN_WAREHOUSE_INPUT_BLOCKER:
+  Record<string, Record<string, string>> = {
+  tannery: { hide: 'tannery_no_hide' },
+  blacksmith: { iron: 'smith_no_iron' },
+  carpenter: { wood: 'carpenter_no_wood' },
+  brick_kiln: { stone: 'brick_no_stone' },
+  glass_furnace: { stone: 'glass_no_stone', wood: 'glass_no_wood' },
+  steel_furnace: { iron: 'steel_no_iron', coal: 'steel_no_coal' },
+  gear_workshop: { steel: 'gear_no_steel', copper: 'gear_no_copper' },
 };
 
 export function getChainBuildingStatus(
