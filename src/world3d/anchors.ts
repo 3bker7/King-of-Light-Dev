@@ -661,11 +661,20 @@ export function getBuildingAnchors(
     }
 
     case 'palace': {
-      // Open-air courtyard points right in front of the palace steps, outside the hall & fountain
+      // Open-air courtyard points right in front of the palace steps, outside the hall & fountain.
+      // V3.2615: flanks rotate with the chosen door like
+      // the mines/workshop — hardcoded south-line flanks
+      // fell inside the footprint on an east/west door
+      // and were filtered out, leaving one surviving
+      // candidate for the two palace workers to share.
+      const flank = (sign: number): AnchorPoint =>
+        approachOffset.dRow !== 0
+          ? { x: slotCenter.x + sign * 1.8, z: doorstep.z }
+          : { x: doorstep.x, z: slotCenter.z + sign * 1.8 };
       const courtyardCandidates: AnchorPoint[] = [
         { x: doorstep.x, z: doorstep.z },
-        { x: slotCenter.x - 1.8, z: doorstep.z },
-        { x: slotCenter.x + 1.8, z: doorstep.z },
+        flank(-1),
+        flank(1),
       ].filter(
         (pt) =>
           isWithinPlayableLand(pt.x, pt.z) &&

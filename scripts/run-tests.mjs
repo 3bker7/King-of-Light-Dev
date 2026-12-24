@@ -1758,6 +1758,7 @@ export const CURATED = [
   'tests/v32612-mine-crew-work-spots-test.ts',
   'tests/v32613-work-spot-claim-priority-test.ts',
   'tests/v32614-frontage-station-rotation-test.ts',
+  'tests/v32615-palace-courtyard-door-rotation-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
