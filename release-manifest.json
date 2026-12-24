@@ -1,6 +1,6 @@
 {
- "version": "V3.2627",
- "digest": "692db74563a6f422f22dfc9c530695bac1c34e941b41bd0f8b5858c4db0b426c",
+ "version": "V3.2628",
+ "digest": "e785889b00a07f00e35ed98d520fe6b09e09d5b0e5d69a050c02fe16e977412d",
  "files": [
   {
    "path": "index.html",
@@ -664,7 +664,7 @@
   },
   {
    "path": "src/components/buildCardOverlap.ts",
-   "sha256": "cfe4f3b48617da6d13a0d30dabe8aeeea0c1d637743cd442136b874c2545d9d8"
+   "sha256": "ee0cda007c7ce798f91bc369622269c32c7a5fff3b3be0dbafcb960d05d8b57e"
   },
   {
    "path": "src/components/entryCloudGate.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bd92298eca3c5d83f1a045a330bd72c5dc9ce2b74ddd5495d27ea980f7ba38c8"
+   "sha256": "f1a5d2d372cbef3648be04851ddcbbac5b83e0f65c9cc54daa620748c3be4555"
   },
   {
    "path": "src/game/visas.ts",

@@ -5,6 +5,13 @@
  * clipping ancestor, axis by axis (see below).
  * V3.2626 — palace tab strip x card intersection with
  * actual rects, coveredBy names the strip/tab.
+ * V3.2628 — measurement semantics (ChatGPT audit): the
+ * palace overlay is an intended z-90 modal over the
+ * z-30 build sheet, so a strip x card intersection is
+ * intended modal overlap, never a general ok. The
+ * strip is clipped exactly like a card (viewport +
+ * clipping ancestors) before intersecting, and an
+ * unmeasurable strip fails closed instead of ok.
  *
  * The reported build-card overlap root was never proven
  * live, so no CSS changes ship on a guess (HOLD). This
@@ -56,9 +63,20 @@ export interface BuildCardMeasurement {
 
 export interface PalaceTabsMeasurement {
   rect: BuildCardRect;
-  /** Strip ∩ each card's paintable visibleRect. */
+  /** Strip rect ∩ viewport ∩ clipping ancestors, or
+   *  null when nothing of the strip can paint (or it
+   *  could not be measured — see `measured`). */
+  visibleRect: BuildCardRect | null;
+  /** False when overflow/hit-testing was unreadable:
+   *  the strip is unmeasured, never a general ok. */
+  measured: boolean;
+  /** Strip visibleRect ∩ each card's visibleRect. */
   intersections: Array<{ card: string; area: number }>;
   maxIntersectionArea: number;
+  /** Positive area is the intended z-90 modal curtain
+   *  over the build sheet, classified — not a defect
+   *  and not a general success either. */
+  overlapKind: 'none' | 'modal-intended';
 }
 
 export interface BuildCardOverlapReport {
@@ -137,15 +155,18 @@ const overflowOf = (root: Document, el: Element) => {
   }
 };
 
-/** Where this card can actually paint: its rect cut by
- *  the viewport and by every clipping ancestor, each
- *  axis judged by that axis's overflow alone. */
-export function cardVisibleRect(
+/** Where an element can actually paint: its rect cut
+ *  by the viewport and by every clipping ancestor,
+ *  each axis judged by that axis's overflow alone.
+ *  `measured` separates "paints nothing" (rect null,
+ *  measured) from "overflow unreadable" (unmeasured,
+ *  fail closed) — V3.2628 strip semantics. */
+function visibleRectState(
   root: Document,
   el: Element,
   rect: BuildCardRect,
   viewport: { width: number; height: number },
-): BuildCardRect | null {
+): { rect: BuildCardRect | null; measured: boolean } {
   let left = Math.max(rect.x, 0);
   let top = Math.max(rect.y, 0);
   let right = Math.min(rect.x + rect.width, viewport.width);
@@ -153,7 +174,7 @@ export function cardVisibleRect(
   let ancestor = (el as any).parentElement as Element | null;
   while (ancestor) {
     const overflow = overflowOf(root, ancestor);
-    if (!overflow) return null;
+    if (!overflow) return { rect: null, measured: false };
     if (CLIPPING_OVERFLOW.has(overflow.x) ||
         CLIPPING_OVERFLOW.has(overflow.y)) {
       const clip = clipRectOf(ancestor);
@@ -168,9 +189,22 @@ export function cardVisibleRect(
     }
     ancestor = (ancestor as any).parentElement as Element | null;
   }
-  if (right <= left || bottom <= top) return null;
-  return { x: left, y: top, width: right - left,
-    height: bottom - top };
+  if (right <= left || bottom <= top)
+    return { rect: null, measured: true };
+  return {
+    rect: { x: left, y: top, width: right - left,
+      height: bottom - top },
+    measured: true,
+  };
+}
+
+export function cardVisibleRect(
+  root: Document,
+  el: Element,
+  rect: BuildCardRect,
+  viewport: { width: number; height: number },
+): BuildCardRect | null {
+  return visibleRectState(root, el, rect, viewport).rect;
 }
 
 export function measureBuildCardOverlap(
@@ -269,22 +303,43 @@ export function measureBuildCardOverlap(
   // rects. Intersection is against the paintable
   // visibleRect only — a card part clipped by its
   // sheet paints nothing there to overlap.
+  // V3.2628: the strip itself is clipped the same way
+  // (its raw rect over-counted past viewport/ancestor
+  // edges), a positive area is classified intended
+  // modal overlap, and an unreadable strip is
+  // unmeasured — none of those read as general ok.
   const stripEl = root.querySelectorAll('[data-palace-tabs]')[0];
   let palaceTabs: PalaceTabsMeasurement | null = null;
   if (stripEl) {
     const rect = toRect(stripEl);
-    const tabIntersections = cards
-      .filter((c) => c.visibleRect !== null)
-      .map((c) => ({
-        card: c.id,
-        area: rectIntersectionArea(rect, c.visibleRect!),
-      }))
-      .filter((x) => x.area > 0);
+    const canMeasure =
+      typeof (root.defaultView as any)?.getComputedStyle ===
+        'function' &&
+      typeof root.elementsFromPoint === 'function';
+    const stripState = canMeasure &&
+        rect.width > 0 && rect.height > 0
+      ? visibleRectState(root, stripEl, rect, viewport)
+      : { rect: null, measured: false };
+    const tabIntersections = stripState.rect
+      ? cards
+        .filter((c) => c.visibleRect !== null)
+        .map((c) => ({
+          card: c.id,
+          area: rectIntersectionArea(
+            stripState.rect!, c.visibleRect!),
+        }))
+        .filter((x) => x.area > 0)
+      : [];
+    const maxIntersectionArea = tabIntersections.reduce(
+      (m, x) => Math.max(m, x.area), 0);
     palaceTabs = {
       rect,
+      visibleRect: stripState.rect,
+      measured: stripState.measured,
       intersections: tabIntersections,
-      maxIntersectionArea: tabIntersections.reduce(
-        (m, x) => Math.max(m, x.area), 0),
+      maxIntersectionArea,
+      overlapKind: maxIntersectionArea > 0
+        ? 'modal-intended' : 'none',
     };
   }
 
@@ -299,11 +354,17 @@ export function measureBuildCardOverlap(
     coveredCentres,
     // An all-clipped report verified nothing: ok needs
     // at least one centre actually hit-tested own.
+    // V3.2628: a present palace strip must be measured
+    // with zero intersection — intended modal overlap
+    // and unmeasured strips are not general success.
     ok: cards.length > 0 &&
       cards.some((c) => c.centreHit === 'own') &&
       intersections.length === 0 &&
       smallTouchTargets.length === 0 &&
-      coveredCentres.length === 0,
+      coveredCentres.length === 0 &&
+      (palaceTabs === null ||
+        (palaceTabs.measured &&
+          palaceTabs.maxIntersectionArea === 0)),
   };
 }
 
