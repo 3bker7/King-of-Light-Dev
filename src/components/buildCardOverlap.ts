@@ -3,6 +3,8 @@
  * V3.2619 — scroll clipping: the visible region is the
  * card rect intersected with the viewport and every
  * clipping ancestor, axis by axis (see below).
+ * V3.2626 — palace tab strip x card intersection with
+ * actual rects, coveredBy names the strip/tab.
  *
  * The reported build-card overlap root was never proven
  * live, so no CSS changes ship on a guess (HOLD). This
@@ -52,9 +54,19 @@ export interface BuildCardMeasurement {
   coveredBy: string | null;
 }
 
+export interface PalaceTabsMeasurement {
+  rect: BuildCardRect;
+  /** Strip ∩ each card's paintable visibleRect. */
+  intersections: Array<{ card: string; area: number }>;
+  maxIntersectionArea: number;
+}
+
 export interface BuildCardOverlapReport {
   viewport: { width: number; height: number };
   cards: BuildCardMeasurement[];
+  /** Palace offices tab strip over the build sheet, or
+   *  null when the palace modal is closed (V3.2626). */
+  palaceTabs: PalaceTabsMeasurement | null;
   intersections: Array<{ a: string; b: string; area: number }>;
   maxIntersectionArea: number;
   smallTouchTargets: Array<{
@@ -215,13 +227,19 @@ export function measureBuildCardOverlap(
       } else {
         centreHit = 'covered';
         const top = stack[0];
+        const topTab = top?.closest?.('[data-palace-tab]');
+        const topStrip = top?.closest?.('[data-palace-tabs]');
         coveredBy = topCard
           ? `card:${topCard.getAttribute('data-build-card')}`
-          : top
-            ? `${top.tagName.toLowerCase()}` +
-              (top.getAttribute('data-ui')
-                ? `[data-ui=${top.getAttribute('data-ui')}]` : '')
-            : null;
+          : topTab
+            ? `palace-tab:${topTab.getAttribute('data-palace-tab')}`
+            : topStrip
+              ? 'palace-tabs'
+              : top
+                ? `${top.tagName.toLowerCase()}` +
+                  (top.getAttribute('data-ui')
+                    ? `[data-ui=${top.getAttribute('data-ui')}]` : '')
+                : null;
       }
     }
     return { id, rect, visibleRect, touchTargets,
@@ -247,9 +265,33 @@ export function measureBuildCardOverlap(
     .filter((c) => c.centreHit === 'covered')
     .map((c) => ({ card: c.id, coveredBy: c.coveredBy }));
 
+  // V3.2626: palace tab strip x build cards, actual
+  // rects. Intersection is against the paintable
+  // visibleRect only — a card part clipped by its
+  // sheet paints nothing there to overlap.
+  const stripEl = root.querySelectorAll('[data-palace-tabs]')[0];
+  let palaceTabs: PalaceTabsMeasurement | null = null;
+  if (stripEl) {
+    const rect = toRect(stripEl);
+    const tabIntersections = cards
+      .filter((c) => c.visibleRect !== null)
+      .map((c) => ({
+        card: c.id,
+        area: rectIntersectionArea(rect, c.visibleRect!),
+      }))
+      .filter((x) => x.area > 0);
+    palaceTabs = {
+      rect,
+      intersections: tabIntersections,
+      maxIntersectionArea: tabIntersections.reduce(
+        (m, x) => Math.max(m, x.area), 0),
+    };
+  }
+
   return {
     viewport,
     cards,
+    palaceTabs,
     intersections,
     maxIntersectionArea: intersections.reduce(
       (m, x) => Math.max(m, x.area), 0),

@@ -1,6 +1,6 @@
 {
- "version": "V3.2625",
- "digest": "f4eed75fd71c42ffaf41d69c9bbcedab2319917a69ba8e489d1fc9974ff31751",
+ "version": "V3.2626",
+ "digest": "55777256bc8bb978f08bf003dc15731300797aa76de2abf469ee4afe58f4530a",
  "files": [
   {
    "path": "index.html",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "53ae2f16943c0540f232db4a5d22a2485f40929ae71f3518de7951ffe13c72bf"
+   "sha256": "9a2527681c8707801a23b1efc83791663d9c65f29bbfe000286a87caca77e2bb"
   },
   {
    "path": "src/components/PanelErrorBoundary.tsx",
@@ -664,7 +664,7 @@
   },
   {
    "path": "src/components/buildCardOverlap.ts",
-   "sha256": "ea06408b678ae2adc67974da38df5be97631db372a2537c7c9fdab1641914051"
+   "sha256": "cfe4f3b48617da6d13a0d30dabe8aeeea0c1d637743cd442136b874c2545d9d8"
   },
   {
    "path": "src/components/entryCloudGate.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9c976b2878913ce36208fd469ce61b17e0c770ab9f04c33f1887930849471f4f"
+   "sha256": "3955cfd6e86195df55758f55dd18eb630b40288851b86af183fe6e886b630828"
   },
   {
    "path": "src/game/visas.ts",

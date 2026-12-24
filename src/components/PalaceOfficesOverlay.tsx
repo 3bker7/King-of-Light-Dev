@@ -734,7 +734,7 @@ export function PalaceOfficesOverlay({
         </div>
 
         {/* Five Office Tabs */}
-        <div ref={palaceTabStripRef} className="px-3 pt-2.5 pb-2 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1 overflow-x-auto shrink-0">
+        <div ref={palaceTabStripRef} data-palace-tabs className="px-3 pt-2.5 pb-2 bg-[#F8EED6] border-b border-[#E3D3AC] flex items-center gap-1 overflow-x-auto shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
