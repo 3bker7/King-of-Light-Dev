@@ -1822,6 +1822,7 @@ export const CURATED = [
   'tests/v32677-prayer-return-home-demolish-test.ts',
   'tests/v32678-prayer-return-work-demolish-test.ts',
   'tests/v32679-school-demolish-walk-test.ts',
+  'tests/v32680-intended-school-demolish-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

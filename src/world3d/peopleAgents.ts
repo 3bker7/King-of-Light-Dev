@@ -6982,7 +6982,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           (a.state === 'RETURNING_FROM_PRAYER' &&
             a.prayerReturnTarget === 'school')) &&
         !a.insideBuilding &&
-        this.schoolSpots.length === 0
+        !this.schoolSpots.some(
+          (s) =>
+            a.activeFaceTarget !== null &&
+            s.faceTarget.x === a.activeFaceTarget.x &&
+            s.faceTarget.z === a.activeFaceTarget.z
+        )
       ) {
         // V3.2679: the school he is walking to was
         // demolished after dispatch — schoolSpots
@@ -6999,7 +7004,18 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         // exits via the indoor branch above. Clear
         // playKind and the prayer-return fields so
         // the fresh routine is not read as school
-        // play or a prayer flow.
+        // play or a prayer flow. V3.2680: the
+        // revalidation names HIS school, not any
+        // school — activeFaceTarget is booked at
+        // dispatch to that school's faceTarget
+        // (its deterministic slot centre, unique
+        // per school slot) and only a new trip
+        // changes it. With another school still
+        // standing he used to walk to the empty
+        // plot and arrival entered the other
+        // school from where he stood; now he
+        // turns back and the routine re-dispatches
+        // him to a standing school.
         a.playKind = 'house';
         a.prayerReturnTarget = null;
         a.prayerMosqueSpot = null;
@@ -9116,8 +9132,23 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                   }
                 } else if (returnTarget === 'school') {
                   a.playKind = 'school';
-                  if (this.schoolSpots.length > 0) {
-                    const s = this.schoolSpots[a.id % this.schoolSpots.length];
+                  // V3.2680: enter HIS school, matched
+                  // by the booked faceTarget — picking
+                  // by id modulo entered another school
+                  // from this doorstep when the list
+                  // shifted mid-walk (demolish/build),
+                  // teleporting him hidden to its door.
+                  // No match: his school is gone (the
+                  // sync guard may not have run yet) —
+                  // re-routine at once, never dwell
+                  // PLAYING on the empty plot.
+                  const s = this.schoolSpots.find(
+                    (sp) =>
+                      a.activeFaceTarget !== null &&
+                      sp.faceTarget.x === a.activeFaceTarget.x &&
+                      sp.faceTarget.z === a.activeFaceTarget.z
+                  );
+                  if (s) {
                     this.beginEnteringBuilding(
                       a,
                       {
@@ -9130,9 +9161,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                       3.0 + visualRandom() * 2.0
                     );
                   } else {
-                    a.state = 'PLAYING';
-                    a.stateTimer = 3.0 + visualRandom() * 2.0;
-                    this.facePoint(a, a.activeFaceTarget, dt);
+                    a.playKind = 'house';
+                    a.state = 'WAITING';
+                    a.stateTimer = 0;
+                    this.assignNextRoutine(a);
                   }
                 } else {
                   a.state = 'ENTERING_HOME';
@@ -9147,19 +9179,38 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 a.enterStartX = a.x;
                 a.enterStartZ = a.z;
               } else if (a.state === 'PLAYING') {
-                if (a.playKind === 'school' && this.schoolSpots.length > 0) {
-                  const s = this.schoolSpots[a.id % this.schoolSpots.length];
-                  this.beginEnteringBuilding(
-                    a,
-                    {
-                      cubeId: s.cubeId,
-                      themeId: 'school',
-                      doorstep: s.doorstep,
-                      faceTarget: s.faceTarget,
-                    },
-                    'PLAYING',
-                    4.0 + visualRandom() * 2.5
+                if (a.playKind === 'school') {
+                  // V3.2680: enter HIS school, matched
+                  // by the booked faceTarget (see the
+                  // prayer-return arrival above); no
+                  // match re-routines at once instead
+                  // of entering another school from
+                  // this doorstep or dwelling on the
+                  // empty plot.
+                  const s = this.schoolSpots.find(
+                    (sp) =>
+                      a.activeFaceTarget !== null &&
+                      sp.faceTarget.x === a.activeFaceTarget.x &&
+                      sp.faceTarget.z === a.activeFaceTarget.z
                   );
+                  if (s) {
+                    this.beginEnteringBuilding(
+                      a,
+                      {
+                        cubeId: s.cubeId,
+                        themeId: 'school',
+                        doorstep: s.doorstep,
+                        faceTarget: s.faceTarget,
+                      },
+                      'PLAYING',
+                      4.0 + visualRandom() * 2.5
+                    );
+                  } else {
+                    a.playKind = 'house';
+                    a.state = 'WAITING';
+                    a.stateTimer = 0;
+                    this.assignNextRoutine(a);
+                  }
                 } else if (
                   // Mega-audit Tier 1 (V4): a child who joined his
                   // parents at an indoor venue goes IN with them —

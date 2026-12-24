@@ -56,12 +56,17 @@ ok('prayer return books the school target',
   agents.includes("agent.prayerReturnTarget = 'school';"));
 
 // The stale arrivals that dwelt on the plot.
-ok('prayer-return school arrival dwelt PLAYING 3-5s when empty',
+// V3.2680 repoint: that dwell timer is gone;
+// no-match arrival re-routines at once.
+ok('prayer-return school arrival no longer dwells when gone',
   agents.includes("returnTarget === 'school'") &&
-  agents.includes('a.stateTimer = 3.0 + visualRandom() * 2.0;'));
-ok('PLAYING school arrival enters only with a standing school',
-  agents.includes(
-    "a.playKind === 'school' && this.schoolSpots.length > 0"));
+  !agents.includes(
+    "a.state = 'PLAYING';\n                    a.stateTimer = 3.0 + visualRandom() * 2.0;"));
+// V3.2680 repoint: arrival enters his own
+// matched school, not any standing school.
+ok('PLAYING school arrival enters only his matched school',
+  agents.includes('this.schoolSpots.find(') &&
+  !agents.includes('this.schoolSpots[a.id %'));
 
 // The sync safety guard and its new branch.
 const guardAt = agents.indexOf('Safety guard: if a mosque');
@@ -78,9 +83,12 @@ ok('branch covers PLAYING school and prayer return to school',
   branch.includes("a.state === 'PLAYING' && a.playKind === 'school'") &&
   branch.includes("a.state === 'RETURNING_FROM_PRAYER'") &&
   branch.includes("a.prayerReturnTarget === 'school'"));
-ok('branch requires outdoors and no standing school',
+// V3.2680 repoint: the branch now revalidates
+// the intended school itself, which subsumes
+// the empty-list case pinned here before.
+ok('branch requires outdoors and his school gone',
   branch.includes('!a.insideBuilding') &&
-  branch.includes('this.schoolSpots.length === 0'));
+  branch.includes('!this.schoolSpots.some('));
 ok('branch clears playKind and prayer-return fields',
   branch.includes("a.playKind = 'house';") &&
   branch.includes('a.prayerReturnTarget = null;') &&
