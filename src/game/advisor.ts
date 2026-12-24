@@ -1161,7 +1161,11 @@ export function advisorIdleProductionCube(
   // V3.2603: sea/apiary were absent — a stopped sea or
   // apiary beside a working food source read as no standing
   // production, so the shop was ordered before its repair.
-  const themes=wanted?[wanted]:['wheat_farm','farm','sea','orchard','palm_grove','apiary','tea_farm','pasture','sheep_pasture','bakery','mill'];
+  // V3.2605: cotton/flax/rubber gatherers were absent the
+  // same way, although tea/sheep (also non-sellable) stood
+  // in the list and cotton/flax gather beside sheep for
+  // clothing — a stopped one ordered a shop before repair.
+  const themes=wanted?[wanted]:['wheat_farm','farm','sea','orchard','palm_grove','apiary','tea_farm','pasture','sheep_pasture','cotton_farm','flax_farm','rubber_grove','bakery','mill'];
   for(const themeId of themes){
     // Per-cube truth (V3.2536): a full-crew building must not
     // hide a second building of the same theme stuck on a
