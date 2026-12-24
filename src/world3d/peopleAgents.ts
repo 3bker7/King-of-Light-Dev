@@ -2608,7 +2608,9 @@ export class PeopleAgentsManager {
         a.conversationPartnerId !== null);
     for (const c of this.campAgents.values())
       step(c.bodyPivot, c.x + c.sepX, c.z + c.sepZ,
-        c.mode === 'CAMPING' ? 'ON_BREAK' : 'TO_WORK',
+        // V3.2630: camp dwell rests like a waiting town
+        // dweller; ON_BREAK with no venue idled the rig.
+        c.mode === 'CAMPING' ? 'WAITING' : 'TO_WORK',
         c.role, c.group.visible);
     if (this.advisorAgent)
       step(this.advisorAgent.bodyPivot,
@@ -9024,8 +9026,20 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     for (const [citId, c] of this.campAgents.entries()) {
       c.bodyPivot.position.y = 0; // V3.2515 walk writes overwrite
       if (c.mode === 'CAMPING') {
-        c.walkPhase += dt * 1.8;
-        c.bodyPivot.rotation.z = Math.sin(c.walkPhase) * 0.035;
+        // V3.2630: camp dwell is resting outdoors — the
+        // same rest pose a town dweller takes (limbs,
+        // torso, bob at cadence 1.6), never limbs frozen
+        // mid-stride under a sway-only torso. The rig
+        // reads this dwell as WAITING (rest overlay).
+        c.walkPhase += dt * 1.6;
+        const campPose = actionPose('rest', c.walkPhase + c.agentId);
+        c.limbs.armL.rotation.x = campPose.armL;
+        c.limbs.armR.rotation.x = campPose.armR;
+        c.limbs.legL.rotation.x = campPose.legL;
+        c.limbs.legR.rotation.x = campPose.legR;
+        c.bodyPivot.rotation.x = campPose.bodyX;
+        c.bodyPivot.rotation.z = campPose.bodyZ;
+        c.bodyPivot.position.y = campPose.bob;
         c.dwellTimer -= dt;
         if (c.dwellTimer <= 0) {
           if (c.awayFromCamp) {

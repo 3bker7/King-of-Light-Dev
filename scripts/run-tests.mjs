@@ -1772,6 +1772,7 @@ export const CURATED = [
   'tests/v32627-rig-nonwork-overlay-test.ts',
   'tests/v32628-palace-tabs-measure-semantics-test.ts',
   'tests/v32629-rig-overlay-legs-test.ts',
+  'tests/v32630-camp-dwell-rest-pose-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
