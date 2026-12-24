@@ -558,7 +558,21 @@ export class TransportVisualsManager {
         // a blocked one at the source he waits beside.
         phaseAnchorFraction: job.phase === 'return_blocked' ? 0 : 1,
         lastNowTick: null,
-        gaitBlend: 0,
+        // V3.2662: first seen mid-leg he is already at
+        // full travel speed, so his legs already walk —
+        // like carryBlend above. A leg spawning exactly
+        // at its start ramps up from rest, and the
+        // stationary phases spawn still.
+        // The phase test mirrors update()'s walking
+        // predicate, so legacy phase-less loaded legs
+        // (which update treats as walking) spawn walking
+        // too; chainTick < arriveTick keeps a forged /
+        // stale save standing at the target still.
+        gaitBlend: job.phase !== 'loading'
+          && job.phase !== 'unloading'
+          && job.phase !== 'return_blocked'
+          && chainTick > job.departTick
+          && chainTick < job.arriveTick ? 1 : 0,
         held: false,
         retiring: [],
       };

@@ -75,9 +75,12 @@ const visual = () => (tm as unknown as {
   visuals: Map<number, Visual>;
 }).visuals.get(77)!;
 
-tm.sync([job as never], cubes as never, 10, [],
+// V3.2662: spawn at the leg start (tick 0) — a mid-leg
+// first sight now spawns already walking (v32662), while
+// a leg starting under the player's eyes still ramps up.
+tm.sync([job as never], cubes as never, 0, [],
   [carrier] as never, 0, false, []);
-// First walking frame lands on a swing peak (nowTick 10.125):
+// First walking frame lands on a swing peak (nowTick 0.125):
 // the old code showed the full 0.55 rad at once.
 fakeMs += 125;
 tm.update();
@@ -99,8 +102,8 @@ ok('blend ramps to full stride while walking',
 
 // Phase edge to loading: legs settle over frames, not one snap.
 tm.sync([{ ...job, phase: 'loading' } as never], cubes as never,
-  11, [], [carrier] as never, 0, false, []);
-// nowTick was 11.325; land one 16ms presented frame later.
+  1, [], [carrier] as never, 0, false, []);
+// nowTick was 1.325; land one 16ms presented frame later.
 fakeMs += 341;
 tm.update();
 const blendFirstStop = visual().gaitBlend ?? -1;

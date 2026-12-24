@@ -1804,6 +1804,7 @@ export const CURATED = [
   'tests/v32659-carrier-feet-ground-test.ts',
   'tests/v32660-carrier-return-anchor-test.ts',
   'tests/v32661-carrier-spawn-heading-test.ts',
+  'tests/v32662-carrier-spawn-gait-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
