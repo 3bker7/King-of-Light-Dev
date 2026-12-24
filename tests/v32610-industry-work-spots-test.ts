@@ -79,7 +79,8 @@ ok('farm spots still inside field',
     s.z <= farm.footprintRect.maxZ));
 const mine = getBuildingAnchors('iron_mine', 'full', 0,
   { x: 0, z: 0 });
-ok('mine keeps two front spots', mine.workSpots.length === 2);
+// V3.2612: three-worker mine keeps flanks + doorstep centre.
+ok('mine keeps three front spots', mine.workSpots.length === 3);
 const shop = getBuildingAnchors('shop',
   (THEMES as any).shop.footprint, 0, { x: 0, z: 0 });
 ok('one-worker shop keeps single doorstep',

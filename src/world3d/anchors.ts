@@ -635,17 +635,21 @@ export function getBuildingAnchors(
     case 'steel_furnace':
     case 'rubber_grove':
     case 'gear_workshop': {
-      // Plot front edge beside the structure, strictly OUTSIDE the shaft footprint
-      const frontCandidates: AnchorPoint[] =
+      // Plot front edge beside the structure, strictly OUTSIDE the shaft footprint.
+      // V3.2612: coal/iron/copper/gold mines staff three
+      // workers on these two flank spots, so the third
+      // miner shared a claimed spot all shift. A
+      // three-crew also keeps the doorstep centre (like
+      // workshop/grand_market, V3.2611); two-worker
+      // neighbours keep the two flanks.
+      const flank = (sign: number): AnchorPoint =>
         approachOffset.dRow !== 0
-          ? [
-              { x: slotCenter.x - 1.6, z: doorstep.z },
-              { x: slotCenter.x + 1.6, z: doorstep.z },
-            ]
-          : [
-              { x: doorstep.x, z: slotCenter.z - 1.6 },
-              { x: doorstep.x, z: slotCenter.z + 1.6 },
-            ];
+          ? { x: slotCenter.x + sign * 1.6, z: doorstep.z }
+          : { x: doorstep.x, z: slotCenter.z + sign * 1.6 };
+      const frontCandidates: AnchorPoint[] =
+        THEMES[themeId].workers >= 3
+          ? [flank(-1), doorstep, flank(1)]
+          : [flank(-1), flank(1)];
       const safeFront = frontCandidates.filter(
         (pt) =>
           isWithinPlayableLand(pt.x, pt.z) &&
