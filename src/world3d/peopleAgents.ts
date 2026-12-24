@@ -296,6 +296,29 @@ export function visibleWorkerCount(
     ? Math.max(0, Math.floor(workers)) : 0;
 }
 
+/** V3.2625: claim visible seats round-robin across
+ * workplaces — every first seat before any second, every
+ * second before any third. Sequential claiming let an
+ * early three-seat workplace take all its bodies inside
+ * workerCap while a later staffed workplace showed no
+ * worker at all. Returns workplace indices in claim
+ * order; the caller still binds each claim to a real
+ * registered worker and stops at the cap. */
+export function visibleWorkerClaimOrder(
+  counts: readonly number[],
+): number[] {
+  const seats = counts.map((count) =>
+    Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0);
+  const rounds = seats.reduce((max, count) => Math.max(max, count), 0);
+  const claimOrder: number[] = [];
+  for (let round = 0; round < rounds; round++) {
+    for (let i = 0; i < seats.length; i++) {
+      if (round < seats[i]) claimOrder.push(i);
+    }
+  }
+  return claimOrder;
+}
+
 export interface WorkSpotClaimant {
   workSpotIdx: number;
   x: number;
@@ -6072,25 +6095,28 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       (c) => ageYears(c, this.totalMonths) < 18).length;
     const workerCap = targetCount -
       visibleChildReserve(targetCount, availableChildCount);
-    for (let i = 0; i < staffedWorkSlots.length; i++) {
-      const ws = staffedWorkSlots[i];
-      for (let k = 0; k < ws.count; k++) {
-        if (desiredSpecs.length >= workerCap) break;
-        // V3.664: the visible worker body is a registered seat
-        // only — a minor, the owner's spouse, a dead-employer or
-        // second-slot private record stands at no workplace
-        // (workerCounts law, V3.611).
-        const bound = claimCitizen(
-          (c) =>
-            this.workingIds.has(c.id) &&
-            c.jobCubeId === ws.spot.cubeId &&
-            c.jobThemeId === ws.spot.themeId
-        );
-        if (bound) {
-          desiredSpecs.push({ role: ws.role, workSpot: ws.spot, citizen: bound });
-        }
-      }
+    // V3.2625: round-robin seat claims, so the cap can
+    // never leave a later staffed workplace with no visible
+    // worker while an early one shows its full crew. Each
+    // workplace needs at most workerCap attempts.
+    for (const slotIndex of visibleWorkerClaimOrder(
+      staffedWorkSlots.map((ws) => Math.min(ws.count, workerCap))
+    )) {
       if (desiredSpecs.length >= workerCap) break;
+      const ws = staffedWorkSlots[slotIndex];
+      // V3.664: the visible worker body is a registered seat
+      // only — a minor, the owner's spouse, a dead-employer or
+      // second-slot private record stands at no workplace
+      // (workerCounts law, V3.611).
+      const bound = claimCitizen(
+        (c) =>
+          this.workingIds.has(c.id) &&
+          c.jobCubeId === ws.spot.cubeId &&
+          c.jobThemeId === ws.spot.themeId
+      );
+      if (bound) {
+        desiredSpecs.push({ role: ws.role, workSpot: ws.spot, citizen: bound });
+      }
     }
 
     // Fill remaining visible citizens with real registry townsfolk
