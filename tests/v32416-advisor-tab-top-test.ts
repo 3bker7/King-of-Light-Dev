@@ -61,7 +61,7 @@ ok('investment deep-link still after reset',
   src.includes("document.getElementById('advisor-investment-section')?.scrollIntoView({ block: 'start' });") &&
   src.includes('}, 60);'));
 ok('panel geometry pins kept',
-  src.includes('max-lg:max-h-[calc(100dvh-152px)]') &&
+  src.includes('max-lg:h-[calc(100dvh-152px)]') &&
   src.includes('data-ui="advisor-panel"'));
 
 // Geometry model: inherited scrollTop hides the head of the new tab in

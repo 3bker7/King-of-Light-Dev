@@ -72,7 +72,7 @@ ok('day label carries no aria-label for glow scan',
 // panel w-full capped max-w-[580px], so 390 inside 390;
 // max-h-[86dvh] = 725 inside 844.
 ok('390x844 panel width inside screen',
-  adv.includes('game-panel w-full max-w-[580px] max-h-[86dvh]') &&
+  adv.includes('game-panel w-full max-w-[580px] h-[86dvh]') &&
   Math.min(390, 580) <= 390);
 ok('390x844 panel height inside screen',
   Math.round(844 * 0.86) <= 844);

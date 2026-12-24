@@ -124,7 +124,7 @@ ok('living name outranks eternal',
 // advisor panel w-full max-w-[580px] inside 390;
 // max-h-[86dvh] = 726 of 844.
 ok('390x844 panel width inside screen',
-  advisor.includes('w-full max-w-[580px] max-h-[86dvh]') &&
+  advisor.includes('w-full max-w-[580px] h-[86dvh]') &&
   Math.min(390, 580) <= 390);
 ok('390x844 panel height inside screen',
   Math.round(844 * 0.86) <= 844);

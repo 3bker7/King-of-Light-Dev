@@ -66,7 +66,7 @@ ok('wage press latches no -used flag',
 // overlay p-3, panel w-full capped max-w-[580px],
 // max height 86dvh.
 ok('390x844 panel width inside screen',
-  advisor.includes('max-w-[580px] max-h-[86dvh]') &&
+  advisor.includes('max-w-[580px] h-[86dvh]') &&
   Math.min(580, 390 - 24) <= 390);
 ok('390x844 panel height inside screen',
   Math.floor(844 * 0.86) < 844);

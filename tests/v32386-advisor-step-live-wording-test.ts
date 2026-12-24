@@ -72,7 +72,7 @@ ok('live-change sibling line kept',
 // Geometry models (pinned classes, not live DOM).
 ok('portrait 390x844 panel 366 wide, dvh-152 cap, lines wrap',
   overlay.includes('fixed inset-0 z-50 flex items-center justify-center p-3') &&
-  overlay.includes('w-full max-w-[580px] max-h-[86dvh] max-lg:max-h-[calc(100dvh-152px)]') &&
+  overlay.includes('w-full max-w-[580px] h-[86dvh] max-lg:h-[calc(100dvh-152px)]') &&
   Math.min(580, 390 - 24) === 366 && 844 - 152 === 692 &&
   overlay.includes('leading-relaxed whitespace-pre-line'));
 ok('landscape 844x390 panel 580 wide, height cap 238',

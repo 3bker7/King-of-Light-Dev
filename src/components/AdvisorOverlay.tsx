@@ -719,10 +719,15 @@ export function AdvisorOverlay({
         dir="rtl"
         onClick={(e) => e.stopPropagation()}
         data-ui="advisor-panel"
-        // V3.2322: portrait max-h reserves header+ticker
+        // V3.2322: portrait height reserves header+ticker
         // (72) and dock (64) — 86dvh bottom 784.9 sat
         // 4.9px under dock top 780 (z-[60] over z-50).
-        className="game-panel w-full max-w-[580px] max-h-[86dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
+        // V3.2577: full reserved height, not max-h — a
+        // content-driven height in the centred backdrop
+        // jumped the tab strip 72.2px on tab switch at
+        // 390x844 (short tab centred short, tall tall).
+        // Body scrolls inside; hero/strip never move.
+        className="game-panel w-full max-w-[580px] h-[86dvh] max-lg:h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header — game hero (V3.1080) */}
         <div data-ui="advisor-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2 shrink-0 panel-pinned-header">

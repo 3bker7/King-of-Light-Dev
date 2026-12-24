@@ -58,7 +58,7 @@ ok('guard in curated list',
 ok('palace panel cap + overflow-hidden pinned',
   palace.includes('max-h-[82dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden'));
 ok('advisor panel cap + overflow-hidden pinned',
-  advisor.includes('max-h-[86dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden'));
+  advisor.includes('h-[86dvh] max-lg:h-[calc(100dvh-152px)] flex flex-col overflow-hidden'));
 ok('diamond V3.2405/V3.2406 kept as default',
   designs.includes('cardEndClass="end-[-50px]"') &&
   palace.includes("cardLandscapeClass = 'max-lg:landscape:max-h-[calc(100dvh-236px)] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain'") &&
