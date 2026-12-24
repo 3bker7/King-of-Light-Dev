@@ -11,6 +11,7 @@ import {
   computeStreetPath, isPointOnBridgeDeck, type StreetGrid,
 } from './streetPathing';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
+import { turnToward } from './gaitMotion';
 
 /**
  * V5 Prompt 7 (E3 visual): goods in transit are VISIBLE in the world.
@@ -506,6 +507,8 @@ export class TransportVisualsManager {
       // hold) — a bridge removal/restore or a tick jump can never
       // teleport the carrier.
       const prevFraction = visual.displayFraction;
+      const frameDt = visual.lastNowTick === null
+        ? 0 : Math.max(0, nowTick - visual.lastNowTick);
       let moved = false;
       if (visual.lastNowTick === null) {
         visual.displayFraction = target;
@@ -562,6 +565,20 @@ export class TransportVisualsManager {
         && visual.phase !== 'return_blocked'
         && moved;
       tmp.y += walking ? Math.abs(Math.sin(nowTick * Math.PI * 2)) * 0.05 : 0;
+      // V3.2633: the carrier body has a front (beard +z, legs
+      // swinging on z) but rotation.y was never set — east/west
+      // he crab-walked sideways, north he walked backwards.
+      // Turn at the bounded human rate toward the ACTUAL
+      // displacement while walking; loading/unloading/held
+      // keep the last heading, never a fake spin.
+      if (walking) {
+        const dx = tmp.x - visual.group.position.x;
+        const dz = tmp.z - visual.group.position.z;
+        if (Math.hypot(dx, dz) > 1e-4) {
+          visual.group.rotation.y = turnToward(
+            visual.group.rotation.y, Math.atan2(dx, dz), frameDt);
+        }
+      }
       visual.group.position.copy(tmp);
       const swing = walking ? Math.sin(nowTick * Math.PI * 4) * 0.55 : 0;
       visual.legL.rotation.x = swing;
