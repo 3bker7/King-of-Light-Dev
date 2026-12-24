@@ -780,10 +780,13 @@ export function filterStaleAdvisorLines(
     current.totalMonths !== undefined && citizens.length >= 5
       ? computeEmploymentCounts(cubes, citizens, current.totalMonths)
       : null;
-  const unemployedShare =
-    employment && citizens.length > 0
-      ? employment.unemployed / citizens.length
-      : null;
+  // V3.2573: same working-age denominator as the briefing —
+  // children/pensioners neither raise nor dilute unemployment.
+  const unemployedShare = employment
+    ? employment.workingAge >= 5
+      ? employment.unemployed / employment.workingAge
+      : 0
+    : null;
   const avgCitizenWealth =
     current.citizenWealth !== undefined
       ? averageCitizenWealthGold(citizens, current.citizenWealth, population)
@@ -3120,7 +3123,16 @@ export function computeAdvisorBriefing(
         input.cubes,
         input.totalMonths
       );
-      const unemployedShare = dist.unemployed / totalCitizens;
+      // V3.2573 owner truth: class «unemployed» is inherited by
+      // children and can include pensioners, while a rich jobless
+      // adult is not in it at all. The jobs line reads the one
+      // employment source: working-age citizens without a real
+      // working seat, over working-age citizens.
+      const employment = computeEmploymentCounts(
+        input.cubes, input.citizens, input.totalMonths);
+      const unemployedShare = employment.workingAge >= 5
+        ? employment.unemployed / employment.workingAge
+        : 0;
       const wealthyShare = (dist.rich + dist.investor) / totalCitizens;
       if (unemployedShare >= 0.34) {
         // V3.1372: a maintenance-stopped workplace is opened, not
@@ -3146,15 +3158,15 @@ export function computeAdvisorBriefing(
         lines.push({
           severity: 'high',
           textAr: stoppedWorkplace !== null
-            ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nمكان عمل واقف صيانة، ادفعها.`
+            ? `بلا عمل ${citizensCountAr(employment.unemployed)} من ${citizensObjectCountAr(employment.workingAge)} من سن الشغل\nمكان عمل واقف صيانة، ادفعها.`
             : jobsOpp
-              ? `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\n${jobsIdleMatch
+              ? `بلا عمل ${citizensCountAr(employment.unemployed)} من ${citizensObjectCountAr(employment.workingAge)} من سن الشغل\n${jobsIdleMatch
                   ? 'مكان الإنتاج قائم واقف — افتحه وشغّله.'
                   : jobsOpp.reasonAr}`
               // V3.2568: shop fallback explains itself in
               // one shape both bands — generic «ابنِ مشاريع»
               // / drama line armed a shop unexplained.
-              : `بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}\nمحل جديد يفتح مكان عمل.`,
+              : `بلا عمل ${citizensCountAr(employment.unemployed)} من ${citizensObjectCountAr(employment.workingAge)} من سن الشغل\nمحل جديد يفتح مكان عمل.`,
           action: stoppedWorkplace !== null
             ? { type: 'focus_cube', cubeId: stoppedWorkplace }
             : jobsIdleMatch

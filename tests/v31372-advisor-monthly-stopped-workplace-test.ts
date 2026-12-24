@@ -35,7 +35,7 @@ const cubesFor = (work: 'none' | 'degraded' | 'degraded-second' | 'working') =>
 // Six working-age citizens with no job and no wealth: all unemployed.
 const citizens = base.citizens.slice(0, 6).map((c: any) => ({
   ...c,
-  birthMonth: base.totalMonths - 30 * 12,
+  birthMonth: base.totalMonths - 30,
   illness: null, jobCubeId: null, jobThemeId: null,
   jobSlot: null, employerId: null, wealth: 0, silver: 0,
 }));
@@ -81,8 +81,7 @@ for (const name of ['degraded', 'degraded-second'] as const) {
   ok('no workplace keeps unemployment line', !!line,
     JSON.stringify(lines.map((l: any) => l.textAr)));
   ok('no workplace keeps build advice',
-    !!line && (line.textAr.includes('ابنِ مشاريع') ||
-      line.textAr.includes('ولا مشروع')), line?.textAr);
+    !!line && (line.textAr.includes('محل جديد يفتح مكان عمل')), line?.textAr);
 }
 
 // Standing workplace: no stopped-workplace line.

@@ -36,7 +36,7 @@ const cubesFor = (work: Work) =>
 // Six working-age citizens with no job and no wealth: all unemployed.
 const citizens = base.citizens.slice(0, 6).map((c: any) => ({
   ...c,
-  birthMonth: base.totalMonths - 30 * 12,
+  birthMonth: base.totalMonths - 30,
   illness: null, jobCubeId: null, jobThemeId: null,
   jobSlot: null, employerId: null, wealth: 0, silver: 0,
 }));

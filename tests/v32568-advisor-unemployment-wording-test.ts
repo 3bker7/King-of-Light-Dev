@@ -24,7 +24,7 @@ const unemploymentLine = (mutate: (s: any, input: any) => void) => {
   s.citizens = Array.from({ length: 14 }, (_, i) => ({
     ...s.citizens[i % s.citizens.length], id: i + 1,
     wealth: 25, wealthClass: 'unemployed',
-    birthMonth: -360, jobCubeId: null, jobSlot: null,
+    birthMonth: -29, jobCubeId: null, jobSlot: null,
     jobThemeId: null, employerId: null, cvFiled: true,
   }));
   s.population = 14;

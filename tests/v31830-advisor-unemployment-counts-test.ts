@@ -35,7 +35,7 @@ const cubesFor = (degraded: boolean) =>
     : { ...c, themeId: null, secondThemeId: null });
 const citizens = base.citizens.slice(0, 6).map((c: any) => ({
   ...c,
-  birthMonth: base.totalMonths - 30 * 12,
+  birthMonth: base.totalMonths - 30,
   illness: null, jobCubeId: null, jobThemeId: null,
   jobSlot: null, employerId: null, wealth: 0, silver: 0,
 }));
@@ -55,12 +55,12 @@ const jobsLine = (lines: any[]) =>
 const buildLine: any = jobsLine(monthly(false));
 ok('build line names both counts',
   buildLine?.textAr ===
-    'بلا عمل 6 مواطنين من 6 مواطنين\nمحل جديد يفتح مكان عمل.',
+    'بلا عمل 6 مواطنين من 6 مواطنين من سن الشغل\nمحل جديد يفتح مكان عمل.',
   buildLine?.textAr);
 const stoppedLine: any = jobsLine(monthly(true));
 ok('stopped line names both counts',
   stoppedLine?.textAr ===
-    'بلا عمل 6 مواطنين من 6 مواطنين\nمكان عمل واقف صيانة، ادفعها.',
+    'بلا عمل 6 مواطنين من 6 مواطنين من سن الشغل\nمكان عمل واقف صيانة، ادفعها.',
   stoppedLine?.textAr);
 for (const [name, line] of [['build', buildLine], ['stopped', stoppedLine]] as const) {
   for (const part of String(line?.textAr ?? '').split('\n')) {
@@ -74,7 +74,7 @@ ok('no bare stopped/build counts',
 ok('no bare unemployment counts',
   !src.includes('البطالة تضرب المملكة: ${dist.unemployed} من ${totalCitizens}'));
 ok('unemployment names noun',
-  src.includes('بلا عمل ${citizensCountAr(dist.unemployed)} من ${citizensObjectCountAr(totalCitizens)}'));
+  src.includes('بلا عمل ${citizensCountAr(employment.unemployed)} من ${citizensObjectCountAr(employment.workingAge)} من سن الشغل'));
 
 let sim = createFreshGameState(1_700_000_000_000, 4242, undefined, true, undefined, true);
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK' } as never);
