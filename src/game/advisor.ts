@@ -1161,14 +1161,24 @@ export function advisorIdleProductionCube(
     if(cube) return {cubeId:cube.id,themeId};
   } return null;
 }
+/** Food that can actually sit on a shop shelf today.
+ * Wheat/flour are not sellable: they must be manufactured
+ * first (owner 2026-12-23 gather -> manufacture -> trade). */
+export function advisorHasSellableFood(
+  warehouse: Partial<Record<string, number>> | undefined,
+): boolean {
+  return ['fish','crops','fruit','dates','honey',
+    'lamb','beef','bread']
+    .some((k) => Math.max(0, warehouse?.[k] ?? 0) > 0);
+}
+
 export function advisorProductionOpportunity(
   warehouse: Partial<Record<string, number>> | undefined,
   builtThemes: readonly string[],
 ): { themeId: string; titleAr: string; reasonAr: string;
   buttonAr: string } | null {
   const qty = (k: string) => Math.max(0, warehouse?.[k] ?? 0);
-  const sellable = ['fish','crops','fruit','dates','honey',
-    'lamb','beef','bread'].some((k) => qty(k) > 0);
+  const sellable = advisorHasSellableFood(warehouse);
   const producer = ['farm','wheat_farm','orchard','palm_grove',
     'tea_farm','pasture','sheep_pasture','bakery']
     .some((t) => builtThemes.includes(t));
@@ -1193,6 +1203,23 @@ export function advisorProductionOpportunity(
       reasonAr: 'مفيش موارد للتجارة، نزرع قمحًا الأول.',
       buttonAr: 'جهّز مزرعة قمح' };
   return null;
+}
+
+/** V3.2584: production is running but has not produced
+ * anything sellable yet (wheat/flour only, or a staffed
+ * producer with empty shelves). Opportunity is null here
+ * exactly as when food is ready — callers must not read
+ * that null as «ready food» and order a shop. */
+export function advisorProductionPending(
+  warehouse: Partial<Record<string, number>> | undefined,
+  staffedThemes: readonly string[],
+): boolean {
+  return advisorProductionOpportunity(warehouse, staffedThemes)
+      === null &&
+    !advisorHasSellableFood(warehouse) &&
+    ['farm','wheat_farm','orchard','palm_grove',
+      'tea_farm','pasture','sheep_pasture','bakery']
+      .some((t) => staffedThemes.includes(t));
 }
 
 // ── First-minute guidance (V3.289, Instinct defect on V3.285) ─────
@@ -1677,7 +1704,15 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       reasonAr: productionOpp.reasonAr, buttonAr: productionOpp.buttonAr,
       action: { type: 'arm_theme', themeId: productionOpp.themeId as never } });
   }
-  if (shop.working && !shop.stocked && shop.workingCubeId !== null) {
+  // V3.2584 owner: a running chain that has not produced
+  // yet (wheat only, mill+bakery staffed) made this branch
+  // claim «عندك أكل جاهز» and order a shop with nothing
+  // sellable, or «املأ المحل» with nothing to fill it.
+  // Shop steps need real sellable food; otherwise fall
+  // through to the next real shortage (jobs/mosque/...).
+  const sellableFood = advisorHasSellableFood(state.warehouse);
+  if (sellableFood && shop.working && !shop.stocked &&
+      shop.workingCubeId !== null) {
     // V3.1327: staffed but empty shelves sell nobody food
     // (spending.ts stocked filter) — open the shop and name
     // the shelf instead of moving on in silence.
@@ -1689,7 +1724,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       action: { type: 'focus_cube', cubeId: shop.workingCubeId },
     });
   }
-  if (!shop.working) {
+  if (sellableFood && !shop.working) {
     if (shop.built && shop.idleCubeId !== null) {
       return step({
         id: 'shop',
@@ -1745,6 +1780,11 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     if (opp) return step({ id: 'jobs', titleAr: opp.titleAr,
       reasonAr: opp.reasonAr, buttonAr: opp.buttonAr,
       action: { type: 'arm_theme', themeId: opp.themeId as never } });
+    // V3.2584: production pending (running, nothing
+    // sellable yet) must not arm a shop for jobs either;
+    // fall through to the next real shortage.
+    if (!advisorProductionPending(state.warehouse,
+        advisorStaffedThemes(state)))
     return step({
       id: 'jobs',
       titleAr: 'ابدأ من هنا: افتح شغلًا',
@@ -2995,6 +3035,13 @@ export function computeAdvisorBriefing(
     const povertyIdle = povertyOpp
       ? advisorIdleProductionCube(input)
       : null;
+    // V3.2584: production running, nothing sellable yet —
+    // no shop armed; the line names the wait honestly.
+    const povertyPending = !arrearsStanding &&
+        stoppedWorkplace === null && input.warehouse
+      ? advisorProductionPending(input.warehouse,
+          advisorStaffedThemes(input))
+      : false;
     lines.push({
       severity: 'medium',
       textAr:
@@ -3011,7 +3058,9 @@ export function computeAdvisorBriefing(
           ? '\nمكان الإنتاج قائم واقف — افتحه وشغّله.'
           : povertyOpp
             ? `\n${povertyOpp.reasonAr}`
-            : ''),
+            : povertyPending
+              ? '\nالإنتاج شغال، الأكل بيجهز.'
+              : ''),
       action:
         arrearsStanding
           ? { type: 'open_bank' }
@@ -3022,7 +3071,9 @@ export function computeAdvisorBriefing(
               ? { type: 'focus_cube', cubeId: povertyIdle.cubeId }
               : povertyOpp
                 ? { type: 'arm_theme', themeId: povertyOpp.themeId }
-                : { type: 'arm_theme', themeId: 'shop' },
+                : povertyPending
+                  ? { type: 'none' }
+                  : { type: 'arm_theme', themeId: 'shop' },
     });
   }
 
@@ -3167,6 +3218,13 @@ export function computeAdvisorBriefing(
           ? advisorIdleProductionCube(input) : null;
         const jobsIdleMatch = !!(jobsOpp && jobsIdle &&
           jobsIdle.themeId === jobsOpp.themeId);
+        // V3.2584: production running, nothing sellable
+        // yet — no shop armed for jobs either.
+        const jobsPending = stoppedWorkplace === null &&
+            input.warehouse
+          ? advisorProductionPending(input.warehouse,
+              advisorStaffedThemes(input))
+          : false;
         lines.push({
           severity: 'high',
           textAr: stoppedWorkplace !== null
@@ -3175,6 +3233,8 @@ export function computeAdvisorBriefing(
               ? `بلا عمل ${citizensCountAr(employment.unemployed)} من ${citizensObjectCountAr(employment.workingAge)} من سن الشغل\n${jobsIdleMatch
                   ? 'مكان الإنتاج قائم واقف — افتحه وشغّله.'
                   : jobsOpp.reasonAr}`
+              : jobsPending
+                ? `بلا عمل ${citizensCountAr(employment.unemployed)} من ${citizensObjectCountAr(employment.workingAge)} من سن الشغل\nالإنتاج شغال، الأكل بيجهز.`
               // V3.2568: shop fallback explains itself in
               // one shape both bands — generic «ابنِ مشاريع»
               // / drama line armed a shop unexplained.
@@ -3185,7 +3245,9 @@ export function computeAdvisorBriefing(
               ? { type: 'focus_cube', cubeId: jobsIdle!.cubeId }
               : jobsOpp
                 ? { type: 'arm_theme', themeId: jobsOpp.themeId }
-                : { type: 'arm_theme', themeId: 'shop' },
+                : jobsPending
+                  ? { type: 'none' }
+                  : { type: 'arm_theme', themeId: 'shop' },
         });
       } else if ((stats.theftsCaught ?? 0) > 0) {
         // V3.1395: medium line naming hungry thieves, never
