@@ -226,6 +226,27 @@ export function createNeighbourWalkers(
   return out;
 }
 
+/**
+ * V3.2663: spawn gait from the walker's own state.
+ * makeWalker spawns mid-leg (t up to 0.7, pause 0,
+ * 1.6..2.4 u/s) and resumed walkers keep their leg
+ * across rebuilds, but the body was always built with
+ * gaitBlend 0 — a visitor glided at full pace with
+ * still legs while the blend ramped in. Full only
+ * when already underway: pause <= 0 and a real leg
+ * ahead, mirroring stepNeighbourWalkers' 0.35 arrival
+ * cut (a near waypoint with route remaining is still
+ * mid-journey). Paused / at-target / no-route spawns
+ * stay still and ramp on resume like a person.
+ */
+export function neighbourSpawnGaitBlend(
+  w: NeighbourWalker,
+): number {
+  if (w.pause > 0) return 0;
+  const dist = Math.hypot(w.toX - w.x, w.toZ - w.z);
+  return dist >= 0.35 || (w.route?.length ?? 0) > 0 ? 1 : 0;
+}
+
 function enteringDeck(
   w: NeighbourWalker,
   planner?: NeighbourRoutePlanner,

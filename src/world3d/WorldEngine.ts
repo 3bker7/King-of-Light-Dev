@@ -4,6 +4,7 @@ import { turnToward } from './gaitMotion';
 import {
   createNeighbourWalkers, stepNeighbourWalkers, makeNeighbourStreetPlanner,
   neighbourPeopleStepDt, neighbourFrameStepDt, neighbourStructuralSignature,
+  neighbourSpawnGaitBlend,
   type NeighbourDoorstep, type NeighbourWalker, type NeighbourRoutePlanner,
 } from './neighbourPeopleWalk';
 import {
@@ -2415,7 +2416,11 @@ export class WorldEngine {
       root: built.root, bodyPivot: built.bodyPivot,
       limbs: built.limbs, role: built.role,
       walkPhase: walker.phase, prevX: walker.x, prevZ: walker.z,
-      gaitBlend: 0,
+      // V3.2663: first seen mid-leg he is already at
+      // full pace, so his legs already walk (see
+      // neighbourSpawnGaitBlend); paused/at-target
+      // spawns stay still and ramp on resume.
+      gaitBlend: neighbourSpawnGaitBlend(walker),
     };
   }
 
