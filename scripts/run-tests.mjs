@@ -1778,6 +1778,7 @@ export const CURATED = [
   'tests/v32633-carrier-heading-test.ts',
   'tests/v32634-oil-well-tend-action-test.ts',
   'tests/v32635-neighbour-pause-limb-settle-test.ts',
+  'tests/v32636-restaurant-cafe-serve-action-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

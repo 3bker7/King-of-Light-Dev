@@ -58,9 +58,11 @@ for (const themeId of ['blacksmith', 'shoe_workshop', 'carpenter'])
     clipForCitizen({ speed: 0, state: 'WORKING',
       role: professionForTheme(themeId as never) ?? 'man',
       themeId }) === 'punch');
-ok('restaurant baker still knead-punches',
+// V3.2636: restaurant/cafe serve (tray + serving work
+// lines); the knead-punch pin was the defect itself.
+ok('restaurant baker serves, never knead-punches',
   clipForCitizen({ speed: 0, state: 'WORKING',
-    role: 'baker', themeId: 'restaurant' }) === 'punch');
+    role: 'baker', themeId: 'restaurant' }) === 'serve');
 for (const themeId of ['shop', 'grand_market', 'clothing_shop',
   'jeweler', 'weaver', 'clothing_factory', 'tannery'])
   ok(`${themeId} staff serves`,

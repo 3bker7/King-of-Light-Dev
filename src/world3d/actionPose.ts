@@ -307,6 +307,13 @@ export function actionForRole(role: string, themeId?: string): CitizenAction {
       themeId === 'pasture' ||
       themeId === 'sheep_pasture' ||
       themeId === 'orchard') return 'tend';
+  // V3.2636: restaurant/cafe crews wear baker for seat
+  // and uniform and carry the serving tray, but their
+  // work lines say they prepare and serve meals/drinks
+  // — they serve, never knead dough with a tray in hand
+  // (GLB rig punched, fallback body kneaded).
+  if (themeId === 'restaurant' ||
+      themeId === 'cafe') return 'serve';
   if (themeId && /workshop|forge|smith|gear|shoe/.test(themeId)) return 'hammer';
   if (themeId && /bakery|mill/.test(themeId)) return 'knead';
   if (themeId && /shop|market/.test(themeId)) return 'serve';
