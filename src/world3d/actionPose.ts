@@ -275,6 +275,13 @@ export function actionForRole(role: string, themeId?: string): CitizenAction {
   // (citizenLook) but never hoe soil that is not there.
   if (themeId === 'palm_grove' || themeId === 'apiary' ||
       themeId === 'rubber_grove') return 'tend';
+  // V3.2617: kiln/furnace crews wear the miner
+  // profession for seat and uniform, but their station
+  // is the kiln/furnace mouth — they tend the fire,
+  // never chop a pickaxe where there is no mine face.
+  if (themeId === 'brick_kiln' ||
+      themeId === 'glass_furnace' ||
+      themeId === 'steel_furnace') return 'tend';
   if (themeId && /workshop|forge|smith|gear|shoe/.test(themeId)) return 'hammer';
   if (themeId && /bakery|mill/.test(themeId)) return 'knead';
   if (themeId && /shop|market/.test(themeId)) return 'serve';
