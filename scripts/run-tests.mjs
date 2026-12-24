@@ -1722,6 +1722,7 @@ export const CURATED = [
   'tests/v32576-tutorial-topbar-modal-test.ts',
   'tests/v32577-advisor-panel-stable-height-test.ts',
   'tests/v32578-single-entry-stamp-test.ts',
+  'tests/v32579-tutorial-modal-reserve-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

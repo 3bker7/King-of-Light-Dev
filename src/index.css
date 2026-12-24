@@ -857,6 +857,32 @@ textarea:focus-visible,
   border-radius: 20px;
   box-shadow: 0 14px 36px rgba(43, 33, 24, 0.28), inset 0 1px 0 #fffdf4;
 }
+/* V3.2579: while the tutorial card is visible, modal
+   panels under lg reserve a real band below themselves
+   for it. Portrait settings panel bottom was 768 with
+   nav at 780 — 12px for a 68px card, so placement alone
+   covered settings text/nav/stamp live. Reserve 100px
+   portrait (bottom-sheet dialogs sit on pb-64 nav) and
+   84px short landscape; panel content scrolls inside. */
+@media (max-width: 1023.5px) {
+  html[data-tutorial-active="true"]
+    [role="dialog"][aria-modal="true"]:is(
+      .game-panel, .parchment-panel,
+      [data-ui="tutorial-guide-panel"]) {
+    max-height: calc(100dvh - 252px) !important;
+    margin-bottom: 100px;
+  }
+}
+@media (max-width: 1023.5px) and (orientation: landscape)
+  and (max-height: 500px) {
+  html[data-tutorial-active="true"]
+    [role="dialog"][aria-modal="true"]:is(
+      .game-panel, .parchment-panel,
+      [data-ui="tutorial-guide-panel"]) {
+    max-height: calc(100dvh - 236px) !important;
+    margin-bottom: 84px;
+  }
+}
 .game-chip {
   border-radius: 9999px;
   border: 1px solid rgba(201, 150, 46, 0.65);

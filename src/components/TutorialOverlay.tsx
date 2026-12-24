@@ -148,6 +148,18 @@ export function TutorialOverlay({ identity, active, presented = false,
   const celebrateTimer = useRef<number | null>(null);
   const baselineDone = useRef<boolean | null>(null);
   const step = jitStepId ? tutorialStepById(jitStepId) : TUTORIAL_MAIN_STEPS[index];
+  // V3.2579: while the card is visible, modal panels
+  // under lg reserve a real band below themselves
+  // (index.css) — placement alone had 12px under the
+  // settings panel for a 68px card, so it covered
+  // settings text, bottom nav and the stamp live.
+  useEffect(() => {
+    if (!active || !step) return;
+    document.documentElement.dataset.tutorialActive = 'true';
+    return () => {
+      delete document.documentElement.dataset.tutorialActive;
+    };
+  }, [active, step]);
   // V3.2065: build steps walk open -> choose card -> place;
   // the glow rings the current beat's real place.
   const beats = step ? tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay, openBuildCategory, activeBuildTheme, markKind) : [];
@@ -826,13 +838,26 @@ export function TutorialOverlay({ identity, active, presented = false,
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
           return { x: r.left, y: r.top, w: r.width, h: r.height }; })
         .filter((r) => r.w > 0 && r.h > 0);
+      const stampRects = obstacleEls
+        .filter((n) => (n as HTMLElement).dataset.ui === 'build-stamp')
+        .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width, h: r.height }; })
+        .filter((r) => r.w > 0 && r.h > 0);
       const protectedRects = filterOccludedProtectedRects(
-        obstacleEls
-          .filter((n) => (n as HTMLElement).dataset.ui === 'build-stamp')
-          .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
-            return { x: r.left, y: r.top, w: r.width, h: r.height }; })
-          .filter((r) => r.w > 0 && r.h > 0),
-        dialogRects);
+        stampRects, dialogRects);
+      // V3.2579: the occluded in-game stamp is no longer
+      // protected-first, but it is still a real rect the
+      // card must not sit on — ordinary obstacle tier.
+      // Bottom homes likewise: modal placement dropped
+      // them, so the card intersected nav by 49px live.
+      const occludedStampRects = stampRects.filter(
+        (r) => !protectedRects.includes(r));
+      const bottomHomeRects = obstacleEls
+        .filter((n) =>
+          (n as HTMLElement).dataset.ui === 'bottom-homes')
+        .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width, h: r.height }; })
+        .filter((r) => r.w > 0 && r.h > 0);
       const topBarRects = obstacleEls
         .filter((n) => {
           const ui = (n as HTMLElement).dataset.ui;
@@ -850,7 +875,8 @@ export function TutorialOverlay({ identity, active, presented = false,
         vh: window.innerHeight, card,
         obstacles: modalOpen
           ? tutorialObstacleRects(
-              [...dialogRects, ...topBarRects],
+              [...dialogRects, ...topBarRects,
+                ...bottomHomeRects, ...occludedStampRects],
               window.innerWidth, window.innerHeight)
           : obstacles,
         target: markTarget ?? ringRect,
@@ -1224,6 +1250,7 @@ export function TutorialGuide({ active, claimedIds = [], onClose, onPick }: {
   return (
     <div dir="rtl" className="fixed inset-0 z-[96] flex items-end justify-center bg-black/40 p-2 max-sm:pb-[64px] sm:items-center">
       <div role="dialog" aria-modal="true" aria-label="دليل المملكة"
+        data-ui="tutorial-guide-panel"
         className="max-h-[82vh] max-lg:landscape:max-h-[calc(100dvh-152px)] w-full max-w-md overflow-y-auto rounded-3xl border-2 border-[#C9962E] bg-[#FBF3DF] p-3 shadow-2xl">
         <div className="flex items-center justify-between gap-2">
           <p className="text-base font-black text-[#14524A]">دليل المملكة</p>
