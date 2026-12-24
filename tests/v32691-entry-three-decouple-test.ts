@@ -100,8 +100,10 @@ ok('WorldEngine takes shapes from worldShape',
     engine.slice(engine.indexOf("from './worldMath'") - 2000,
       engine.indexOf("from './worldMath'"))));
 
-// Entry preload: five closure chunks, three.core
-// lazy with WorldCanvas, never preloaded.
+// Entry preload: closure chunks, three.core never
+// preloaded as its own chunk. (V3.2703: WorldCanvas
+// preloads low/last — entry gate waits for it —
+// three.core still absent from the list.)
 const helper: any =
   await import('../scripts/entry-module-preload.mjs');
 const links: string[] = helper.entryModulePreloadLinks([
@@ -113,9 +115,11 @@ const links: string[] = helper.entryModulePreloadLinks([
   'assets/openWorld-myAtbeKr.js',
   'assets/WorldCanvas-Cbzc4pOX.js',
 ]);
-ok('entry preload is five chunks, no three.core',
-  links.length === 5 &&
-  !links.some((l) => l.includes('three.core')),
+ok('entry preload has no three.core, WorldCanvas low last',
+  links.length === 6 &&
+  !links.some((l) => l.includes('three.core')) &&
+  links[5].includes('/assets/WorldCanvas-') &&
+  links[5].includes('fetchpriority="low"'),
   JSON.stringify(links));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);

@@ -17,10 +17,9 @@
 // cold entry). Injecting modulepreload links for
 // exactly that closure into generated index.html
 // changes fetch timing only: same files, no extra
-// bytes, no order/cap/identity/save change. Lazy
-// chunks (WorldCanvas, three.core, Firestore,
-// Admin, WorldMap)
-// are never preloaded here.
+// bytes, no order/cap/identity/save change. Truly
+// optional lazy chunks (Firestore, Admin, WorldMap,
+// GLTFLoader) are never preloaded here.
 // V3.2701: App no longer statically imports
 // initializeGame, so the bundler split the shared
 // gameState chunk (978,223 B) out of the old
@@ -28,6 +27,19 @@
 // gameState is now its own entry-closure chunk and
 // must preload high too, or cold entry rediscovers
 // the biggest chunk late.
+// V3.2703: WorldCanvas is lazy-imported in App but
+// it is NOT optional — the entry button gate is
+// save+world only (ESSENTIAL_BOOT_STEPS) and world
+// is its first frame, so every entry waits for its
+// chunk (1,029,050 B, includes three). Without a
+// preload its download only started after App
+// mounted (after await bootInit), serialising ~1 MB
+// behind the entry closure. It now preloads last
+// with fetchpriority="low": the download overlaps
+// the high-priority closure without competing with
+// it and usually finishes before App mounts. Same
+// bytes, fetch timing only; App keeps the lazy
+// import, so parse/execute is not pulled earlier.
 const ENTRY_CLOSURE = [
   { pattern: /^assets\/App-[^/]+\.js$/, priority: 'high' },
   { pattern: /^assets\/initializeGame-[^/]+\.js$/, priority: 'high' },
@@ -35,6 +47,7 @@ const ENTRY_CLOSURE = [
   { pattern: /^assets\/citizens-[^/]+\.js$/, priority: null },
   { pattern: /^assets\/goldLedger-[^/]+\.js$/, priority: null },
   { pattern: /^assets\/openWorld-[^/]+\.js$/, priority: null },
+  { pattern: /^assets\/WorldCanvas-[^/]+\.js$/, priority: 'low' },
 ];
 
 export function entryModulePreloadLinks(fileNames) {

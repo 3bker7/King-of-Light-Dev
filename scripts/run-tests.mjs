@@ -1845,6 +1845,7 @@ export const CURATED = [
   'tests/v32700-scene-draw-attribution-test.ts',
   'tests/v32701-boot-init-parallel-test.ts',
   'tests/v32702-scene-draw-pass-split-test.ts',
+  'tests/v32703-worldcanvas-preload-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

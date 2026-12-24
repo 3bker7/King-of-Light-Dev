@@ -18,8 +18,11 @@
 // from the bundle) into generated index.html.
 // Fetch timing only: same files, no extra bytes,
 // no cap/identity/save/economy/face change.
-// Firestore, WorldCanvas, Admin, WorldMap stay
-// lazy and must never be preloaded here.
+// Firestore, Admin, WorldMap stay lazy and must
+// never be preloaded here. (V3.2703: WorldCanvas
+// joined as seventh chunk, low priority last —
+// the entry gate save+world waits for its first
+// frame, so it is not optional; see v32703.)
 import { readFileSync, existsSync } from 'node:fs';
 import { createFreshGameState, gameReducer }
   from '../src/game/gameState';
@@ -59,8 +62,9 @@ if (existsSync(helperPath)) {
   ]);
   // V3.2701: gameState split out of initializeGame and
   // joined the closure as the sixth chunk, high priority.
-  ok('exactly the six closure chunks preloaded',
-    links.length === 6, JSON.stringify(links));
+  // V3.2703: WorldCanvas joined as seventh, low, last.
+  ok('exactly the seven chunks preloaded',
+    links.length === 7, JSON.stringify(links));
   ok('App, initializeGame, gameState preloaded first, high',
     links[0].includes('/assets/App-')
       && links[0].includes('fetchpriority="high"')
@@ -73,8 +77,12 @@ if (existsSync(helperPath)) {
     ['citizens-', 'goldLedger-', 'openWorld-']
       .every((p) => links.some((l) => l.includes(`/assets/${p}`))),
     JSON.stringify(links));
-  ok('lazy chunks never preloaded',
-    !links.some((l) => /WorldCanvas|three\.core|index\.esm|AdminConsolePanel|WorldMapOverlay/.test(l)),
+  ok('WorldCanvas preloaded last, low priority',
+    links[6].includes('/assets/WorldCanvas-')
+      && links[6].includes('fetchpriority="low"'),
+    JSON.stringify(links));
+  ok('other lazy chunks never preloaded',
+    !links.some((l) => /three\.core|index\.esm|AdminConsolePanel|WorldMapOverlay/.test(l)),
     JSON.stringify(links));
   ok('links are modulepreload with crossorigin',
     links.every((l) => l.includes('rel="modulepreload"')
