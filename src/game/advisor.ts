@@ -1471,12 +1471,56 @@ export function advisorClothingOpportunity(input: {
   const clothTotal = clothDispatch +
     storeQty(['clothing_factory'], 'cloth');
   // Reachable is per staffed non-loss factory: its own
-  // store, jobs addressed to it, weaver stores and jobs
-  // addressed to weavers (dispatch onward), and central
-  // warehouse cloth/inbound only through its private pull.
-  const clothReachable = links
-    .filter((l) => l.themeId === 'clothing_factory' &&
-      l.staffed && !l.loss)
+  // store, jobs addressed to it, weaver cloth dispatch
+  // actually sends it, and central warehouse cloth/inbound
+  // only through its private pull. V3.2596: dispatchFlow
+  // sends weaver cloth to the NEAREST standing factory
+  // regardless of staffing, up to its 600-per-good store
+  // room (chains freeUnitsFor; factories carry no physical
+  // capacity) — summing every weaver store for a farther
+  // staffed factory returned null while a nearer unstaffed
+  // factory absorbed the cloth and nothing could sew.
+  // Allocate each weaver pool (store + inbound cloth)
+  // nearest-first with that same room law.
+  const factoryLinks = links.filter((l) =>
+    l.themeId === 'clothing_factory' && !l.cube.degraded);
+  const factoryRoom = new Map<string, number>();
+  const clothAllocated = new Map<string, number>();
+  for (const factory of factoryLinks) {
+    const key = makeSlotKey(factory.cube.id, factory.slot);
+    const store = stores[key] as unknown as
+      Record<string, number | undefined> | undefined;
+    factoryRoom.set(key, Math.max(0, 600 -
+      qty(store?.cloth) -
+      jobQtyTo('cloth', new Set([key]))));
+    clothAllocated.set(key, 0);
+  }
+  for (const weaver of links.filter((l) =>
+    l.themeId === 'weaver' && !l.cube.degraded)) {
+    const weaverKey = makeSlotKey(weaver.cube.id,
+      weaver.slot);
+    const store = stores[weaverKey] as unknown as
+      Record<string, number | undefined> | undefined;
+    let pool = qty(store?.cloth) +
+      jobQtyTo('cloth', new Set([weaverKey]));
+    const targets = [...factoryLinks].sort((a, b) =>
+      (Math.abs(a.cube.row - weaver.cube.row) +
+        Math.abs(a.cube.col - weaver.cube.col)) -
+      (Math.abs(b.cube.row - weaver.cube.row) +
+        Math.abs(b.cube.col - weaver.cube.col)));
+    for (const target of targets) {
+      if (pool <= 0) break;
+      const key = makeSlotKey(target.cube.id, target.slot);
+      const sent = Math.min(pool, factoryRoom.get(key) ?? 0);
+      if (sent <= 0) continue;
+      factoryRoom.set(key, (factoryRoom.get(key) ?? 0) - sent);
+      clothAllocated.set(key,
+        (clothAllocated.get(key) ?? 0) + sent);
+      pool -= sent;
+    }
+  }
+  const clothReachable = factoryLinks
+    .filter((l) => l.staffed && !l.loss)
     .some((factory) => {
       const factoryKey = makeSlotKey(factory.cube.id,
         factory.slot);
@@ -1484,14 +1528,19 @@ export function advisorClothingOpportunity(input: {
         Record<string, number | undefined> | undefined;
       const reachable = qty(ownStore?.cloth) +
         jobQtyTo('cloth', new Set([factoryKey])) +
-        storeQty(['weaver'], 'cloth') +
-        jobQtyTo('cloth', standingKeys(['weaver'])) +
+        (clothAllocated.get(factoryKey) ?? 0) +
         (typeof factory.cube.privateOwnerId === 'number'
           ? qty(input.warehouse?.cloth) +
             jobQtyTo('cloth', new Set(['warehouse']))
           : 0);
       return reachable >= 2;
     });
+  // Cloth dispatch strands at an unstaffed factory while
+  // no staffed factory can complete a recipe: opening
+  // that factory is the real next step, not a shop.
+  const strandedFactory = factoryLinks.find((l) =>
+    !l.staffed && (clothAllocated.get(
+      makeSlotKey(l.cube.id, l.slot)) ?? 0) > 0);
   // Fiber per kind at recipe size (2 of ONE kind; the
   // weaver never mixes kinds in a cycle).
   const fiberSources: Record<string, string[]> = {
@@ -1611,6 +1660,8 @@ export function advisorClothingOpportunity(input: {
     !(gatherThemes.includes(l.themeId) && gatheringWorking));
   if (lossLink && (clothTotal < 2 || lossLink.themeId !== 'weaver'))
     return openLink(lossLink);
+  if (factoryStaffed && !clothReachable && strandedFactory &&
+      clothTotal >= 2) return openLink(strandedFactory);
   if (factoryStaffed && clothReachable) return null;
   if (weaverStaffed && factoryStaffed && fiberReachable)
     return null;
