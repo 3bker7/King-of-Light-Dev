@@ -1,15 +1,17 @@
-// V3.2698 — smoothness only: terrain shader skips
-// atlas/pattern samples whose biome weight is exactly
-// zero. Independent audit GO: hiding the horizon
-// layer (same shader, fullscreen) saved ~44ms GPU,
-// proving this fragment path is the base-GPU cost;
-// nonShadow stayed ~100-104ms at FPS ~9.2 while
-// sim/render CPU stayed ~1/5ms. A zero-weight term
-// contributes exactly vec4(0), so skipping it is
-// mathematically identical — no visual guess.
-// textureGrad with the same dFdx/dFdy preserves
-// mip/anisotropy selection inside divergent branches
-// (implicit derivatives are undefined there).
+// V3.2698 — smoothness experiment, REVERTED in
+// V3.2699 after live A/B failed clearly: FPS
+// 7.69/7.62/7.58 vs 8.92/9.12/9.25, gpuP95
+// 132.9/134.4/134.6ms vs 116.1/113.9/114.0ms,
+// nonShadow 124.0/126.8/126.1ms vs
+// 104.3/103.4/100.1ms; drawCalls/triangles fixed,
+// zero GL errors, no visual change. The branch had
+// skipped atlas/pattern samples at exactly-zero biome
+// weight via textureGrad. Although a zero term is
+// mathematically vec4(0), the measured branch cost
+// was worse, so V3.2699 restored the exact V3.2697
+// unconditional shader. This file now pins that the
+// failed branch stays out while retaining the zero-
+// share and identity measurements as evidence.
 import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer }
   from '../src/game/gameState';
@@ -34,22 +36,24 @@ const make = engine.slice(
   engine.indexOf('// V3.7: adjacent kingdoms'));
 ok('terrain material found', make.length > 500);
 for (const axis of ['x', 'y', 'z', 'w']) {
-  ok(`zero-weight vBiome.${axis} sample skipped`,
-    make.includes(`if (vBiome.${axis} > 0.0)`), make.slice(0, 400));
+  ok(`failed zero-weight vBiome.${axis} branch stays reverted`,
+    !make.includes(`if (vBiome.${axis} > 0.0)`),
+    make.slice(0, 400));
 }
-ok('pattern sample skipped at full shore weight',
-  /if \(landW > 0\.0\)/.test(make));
-ok('branch samples use textureGrad with explicit derivatives',
-  make.includes('textureGrad(map,') &&
-  make.includes('dFdx(qUv)') && make.includes('dFdy(qUv)'));
-ok('no unconditional atlas texture2D samples remain',
-  !/texture2D\(map, qUv/.test(make));
-ok('program cache key bumped for new shader',
-  !make.includes("'v36-flow-patterns'") &&
-  /customProgramCacheKey = \(\) => 'v32698/.test(make));
+ok('failed pattern-skip branch stays reverted',
+  !/if \(landW > 0\.0\)/.test(make));
+ok('failed textureGrad path stays reverted',
+  !make.includes('textureGrad(') &&
+  !make.includes('dFdx(qUv)') && !make.includes('dFdy(qUv)'));
+ok('unconditional atlas texture2D samples restored',
+  /texture2D\(map, qUv/.test(make));
+ok('original program cache key restored',
+  make.includes("'v36-flow-patterns'") &&
+  !/customProgramCacheKey = \(\) => 'v32698/.test(make));
 
-// Zero weights really occur around the founding kingdom,
-// so the branches save real samples, not theory.
+// Zero weights really occur around the founding kingdom;
+// the failed branch therefore had real samples to skip,
+// yet live GPU still worsened and it was reverted.
 let plainZero = 0, plateauZero = 0, desertZero = 0, n = 0;
 for (let r = 15; r <= 95; r += 4) {
   for (let k = 0; k < 72; k++) {
