@@ -1179,8 +1179,10 @@ export function advisorProductionOpportunity(
   buttonAr: string } | null {
   const qty = (k: string) => Math.max(0, warehouse?.[k] ?? 0);
   const sellable = advisorHasSellableFood(warehouse);
-  const producer = ['farm','wheat_farm','orchard','palm_grove',
-    'pasture','bakery']
+  // V3.2589: the sea was absent — staffed fishermen with
+  // no fish landed yet read as «no resources, grow wheat».
+  const producer = ['farm','wheat_farm','sea','orchard',
+    'palm_grove','pasture','bakery']
     .some((t) => builtThemes.includes(t));
   // V3.2528: stuck flour/wheat outranks one sellable unit; the
   // sellable stock only cancels the grow-first fallback below.
@@ -1217,7 +1219,7 @@ export function advisorProductionPending(
   return advisorProductionOpportunity(warehouse, staffedThemes)
       === null &&
     !advisorHasSellableFood(warehouse) &&
-    ['farm','wheat_farm','orchard','palm_grove',
+    ['farm','wheat_farm','sea','orchard','palm_grove',
       'pasture','bakery']
       .some((t) => staffedThemes.includes(t));
 }
@@ -1238,7 +1240,7 @@ export interface AdvisorFoodProductionState {
 }
 export function advisorFoodProductionState(input: {
   cubes: Cube[]; citizens: Citizen[]; population: number;
-  warehouse: Warehouse; chains?: ChainState;
+  warehouse: Warehouse;
   stores?: Record<string, Record<string, number> | undefined>;
   /** Live chain state for production-running truth. */
   chains?: ChainState;
@@ -1253,8 +1255,8 @@ export function advisorFoodProductionState(input: {
     input.cubes, input.population, input.citizens);
   const chains = input.chains ?? ({ stores: input.stores ?? {},
     jobs: [], progress: {} } as unknown as ChainState);
-  const foodThemes = new Set(['farm', 'wheat_farm', 'mill',
-    'orchard', 'palm_grove', 'pasture', 'bakery']);
+  const foodThemes = new Set(['farm', 'wheat_farm', 'sea',
+    'mill', 'orchard', 'palm_grove', 'pasture', 'bakery']);
   let blockedCubeId: number | null = null;
   let blockedThemeId: string | null = null;
   for (const cube of input.cubes) {
