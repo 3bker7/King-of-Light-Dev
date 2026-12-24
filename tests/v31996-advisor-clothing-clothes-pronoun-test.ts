@@ -42,10 +42,10 @@ const clothed = {
   current: 0,
 };
 for (const [n, expected] of [
-  [1, 'فيه 1 مواطن بلا طقم — محل الملابس يكسوه.'],
-  [2, 'فيه 2 مواطنان بلا طقم — محل الملابس يكسوهما.'],
-  [3, 'فيه 3 مواطنين بلا طقم — محل الملابس يكسوهم.'],
-  [11, 'فيه 11 مواطنًا بلا طقم — محل الملابس يكسوهم.'],
+  [1, 'فيه 1 مواطن بلا طقم: مفيش ملابس للبيع، نزرع كتانًا.'],
+  [2, 'فيه 2 مواطنان بلا طقم: مفيش ملابس للبيع، نزرع كتانًا.'],
+  [3, 'فيه 3 مواطنين بلا طقم: مفيش ملابس للبيع، نزرع كتانًا.'],
+  [11, 'فيه 11 مواطنًا بلا طقم: مفيش ملابس للبيع، نزرع كتانًا.'],
 ] as const) {
   const elders = Array.from({ length: n }, (_, k) => ({
     ...structuredClone(base.citizens[0]), id: 900 + k, spouseId: null,
@@ -55,8 +55,8 @@ for (const [n, expected] of [
   }));
   const s: any = {
     ...base,
-    // V3.2591: ready clothes cover all 11 — short stock
-    // with no working shop ranks the chain first.
+    // V3.2595: warehouse clothes are stranded for a crown
+    // shop, so the chain-first line names the count.
     warehouse: { ...base.warehouse, clothes: 20 },
     citizens: [
       ...base.citizens.map((c: any) => ({
@@ -75,8 +75,7 @@ for (const [n, expected] of [
       ...base.chains,
       stores: {
         ...base.chains.stores,
-        '119:1': { crops: 10 }, '129:0': { crops: 10 },
-      },
+        '119:1': { crops: 10 }, '129:0': { crops: 10 },      },
     },
     cubes: base.cubes.map((c: any) =>
       c.id === 118 ? { ...c, secondThemeId: 'school' } : c),

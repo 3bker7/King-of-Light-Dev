@@ -28,8 +28,10 @@ const elders = [900, 901].map((id) => ({
 // Adults carry no outfit (wardrobe absent) and no clothing shop.
 const fresh: any = {
   ...base,
-  // V3.2586: ready clothes in warehouse — with none and no
-  // chain the advisor rightly ranks the chain first.
+  // V3.2595: warehouse clothes are stranded for a crown
+  // shop (only a private shop pulls them), so with no
+  // chain the advisor ranks the chain first, not a shop
+  // that would stay empty.
   warehouse: { ...base.warehouse, clothes: 10 },
   // V3.1327: the food shop must hold real shelf stock, or the
   // advisor rightly names its empty shelf before clothing.
@@ -40,9 +42,9 @@ const fresh: any = {
     c.id === 118 ? { ...c, secondThemeId: 'school' } : c),
 };
 const step: any = deriveFirstStep(fresh, 2);
-ok('adults without outfit: clothing step arms clothing shop',
+ok('adults without outfit: chain first, no empty shop',
   step.id === 'clothing' && step.action.type === 'arm_theme' &&
-  step.action.themeId === 'clothing_shop', JSON.stringify(step));
+  step.action.themeId === 'flax_farm', JSON.stringify(step));
 ok('clothing lines under 12 words',
   [step.titleAr, step.reasonAr, step.buttonAr]
     .every((s: string) => s.split(/\s+/).length < 12));
@@ -62,17 +64,20 @@ ok('sellerless clothing shop is built, not working, opened',
   idleState.built && !idleState.working && !idleState.degraded &&
   idleState.idleCubeId === 143, JSON.stringify(idleState));
 
-// A stopped clothing shop is opened as maintenance, same law.
+// A stopped clothing shop with no chain and only stranded
+// warehouse clothes: chain first (V3.2595).
 const stopped: any = {
   ...sellerless,
+  chains: { ...sellerless.chains, stores: { ...sellerless.chains.stores } },
   cubes: sellerless.cubes.map((c: any) =>
     c.id === 143 ? { ...c, degraded: true } : c),
 };
 const stoppedStep: any = deriveFirstStep(stopped, 2);
-ok('stopped clothing shop opened as maintenance',
+ok('stopped clothing shop: chain first, no empty fill',
   stoppedStep.id === 'clothing' &&
-  stoppedStep.action.type === 'focus_cube' &&
-  /صيانة/.test(stoppedStep.reasonAr), JSON.stringify(stoppedStep));
+  stoppedStep.action.type === 'arm_theme' &&
+  stoppedStep.action.themeId === 'flax_farm',
+  JSON.stringify(stoppedStep));
 
 // The food shop no longer promises clothes it does not sell.
 const advisorSrc = readFileSync('src/game/advisor.ts', 'utf8');

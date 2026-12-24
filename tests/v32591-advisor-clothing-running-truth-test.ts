@@ -138,7 +138,10 @@ s = fixture([], { clothes: 1 });
 o = opp(s, 8);
 ok('one ready outfit for eight gathers first',
   !!o && o.themeId === 'flax_farm', JSON.stringify(o));
-s = fixture([], { clothes: 8 });
+// V3.2595: ready means sellable location (factory store),
+// not stranded central-warehouse clothes.
+s = fixture(['clothing_factory'], {},
+  { '128:0': { clothes: 8 } });
 ok('enough ready clothes orders shop',
   opp(s, 8) === null, JSON.stringify(opp(s, 8)));
 

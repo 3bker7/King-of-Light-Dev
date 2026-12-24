@@ -30,7 +30,7 @@ const withClothes = (clothes: number): any => ({
   ...base,
   // V3.2586: ready clothes to fill with — zero stock + no
   // chain ranks the chain first, not the shortfall line.
-  warehouse: { ...base.warehouse, clothes: 10 },
+  warehouse: { ...base.warehouse, clothes: 0 },
   citizens: [...base.citizens, ...elders],
   population: base.population + 6,
   chains: {
@@ -38,12 +38,12 @@ const withClothes = (clothes: number): any => ({
     stores: {
       ...base.chains.stores,
       '119:1': { crops: 10 }, '129:0': { crops: 10 },
-      '143:0': { clothes },
+      '143:0': { clothes }, '143:1': { clothes: 10 },
     },
   },
   cubes: base.cubes.map((c: any) =>
     c.id === 118 ? { ...c, secondThemeId: 'school' }
-    : c.id === 143 ? { ...c, themeId: 'clothing_shop' } : c),
+    : c.id === 143 ? { ...c, themeId: 'clothing_shop', secondThemeId: 'clothing_factory' } : c),
 });
 
 // One outfit on the shelf, several adults with none: shortfall.

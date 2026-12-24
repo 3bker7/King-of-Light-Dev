@@ -1410,9 +1410,43 @@ export function advisorClothingOpportunity(input: {
   const jobQty = (resource: string) => jobs
     .filter((j) => j.resource === resource)
     .reduce((a, j) => a + qty(j.amount), 0);
-  const readyClothes = qty(input.warehouse?.clothes) +
+  const jobQtyTo = (resource: string, keys: Set<string>) =>
+    jobs.filter((j) => j.resource === resource &&
+      keys.has(j.toKey))
+      .reduce((a, j) => a + qty(j.amount), 0);
+  const standingKeys = (themes: string[]) => {
+    const keys = new Set<string>();
+    for (const cube of cubes) {
+      if (cube.owner !== 'player' || cube.degraded) continue;
+      for (const slot of [0, 1] as const) {
+        const t = slotTheme(cube, slot);
+        if (t && themes.includes(t))
+          keys.add(makeSlotKey(cube.id, slot));
+      }
+    }
+    return keys;
+  };
+  // V3.2595: ready clothes count only where they can be
+  // sold — standing factory/clothing-shop stores and jobs
+  // addressed to them. Central-warehouse clothes (and jobs
+  // bound there) reach only a private clothing shop's
+  // pull leg; a crown shop never receives them, and
+  // clothes bound for a private warehouse building or a
+  // degraded shop land stranded. All counted for everyone
+  // and ordered a shop with nothing to sell.
+  const privateClothingShop = cubes.some((cube) =>
+    cube.owner === 'player' && !cube.degraded &&
+    typeof cube.privateOwnerId === 'number' &&
+    ([0, 1] as const).some((slot) =>
+      slotTheme(cube, slot) === 'clothing_shop'));
+  const readyClothes =
     storeQty(['clothing_factory', 'clothing_shop'], 'clothes') +
-    jobQty('clothes');
+    jobQtyTo('clothes', standingKeys(
+      ['clothing_factory', 'clothing_shop'])) +
+    (privateClothingShop
+      ? qty(input.warehouse?.clothes) +
+        jobQtyTo('clothes', new Set(['warehouse']))
+      : 0);
   // Ready stock covering everyone orders/fills the shop;
   // ready stock beside a working shop fills it first and
   // deriveFirstStep names the remaining shortfall there.
@@ -1423,17 +1457,41 @@ export function advisorClothingOpportunity(input: {
   if (readyClothes > 0 &&
       (readyClothes >= Math.max(1, needingOutfit) ||
         clothingShopWorking)) return null;
-  // Cloth that can reach a factory: weaver/factory stores
-  // and the road dispatch onward; warehouse cloth only
-  // feeds a private factory's pull leg.
+  // Cloth that can reach a factory: weaver stores dispatch
+  // onward and cloth jobs addressed to a standing factory
+  // or weaver. V3.2595: warehouse-bound cloth jobs counted
+  // for a crown factory that can never pull them (only a
+  // private factory pulls the central warehouse), and jobs
+  // to a private warehouse/degraded factory land stranded.
   const clothDispatch = storeQty(['weaver'], 'cloth') +
-    jobQty('cloth');
+    jobQtyTo('cloth', standingKeys(
+      ['clothing_factory', 'weaver']));
+  // Warehouse cloth is excluded: a new crown factory
+  // cannot pull it, so it never proves «عندك قماش».
   const clothTotal = clothDispatch +
-    storeQty(['clothing_factory'], 'cloth') +
-    qty(input.warehouse?.cloth);
-  const clothReachable = clothDispatch +
-    (privateStaffed('clothing_factory')
-      ? qty(input.warehouse?.cloth) : 0);
+    storeQty(['clothing_factory'], 'cloth');
+  // Reachable is per staffed non-loss factory: its own
+  // store, jobs addressed to it, weaver stores and jobs
+  // addressed to weavers (dispatch onward), and central
+  // warehouse cloth/inbound only through its private pull.
+  const clothReachable = links
+    .filter((l) => l.themeId === 'clothing_factory' &&
+      l.staffed && !l.loss)
+    .some((factory) => {
+      const factoryKey = makeSlotKey(factory.cube.id,
+        factory.slot);
+      const ownStore = stores[factoryKey] as unknown as
+        Record<string, number | undefined> | undefined;
+      const reachable = qty(ownStore?.cloth) +
+        jobQtyTo('cloth', new Set([factoryKey])) +
+        storeQty(['weaver'], 'cloth') +
+        jobQtyTo('cloth', standingKeys(['weaver'])) +
+        (typeof factory.cube.privateOwnerId === 'number'
+          ? qty(input.warehouse?.cloth) +
+            jobQtyTo('cloth', new Set(['warehouse']))
+          : 0);
+      return reachable >= 2;
+    });
   // Fiber per kind at recipe size (2 of ONE kind; the
   // weaver never mixes kinds in a cycle).
   const fiberSources: Record<string, string[]> = {
@@ -1466,10 +1524,6 @@ export function advisorClothingOpportunity(input: {
     flax: ['flax_farm'],
     wool: ['sheep_pasture', 'shop', 'grand_market'],
   };
-  const jobQtyTo = (resource: string, keys: Set<string>) =>
-    jobs.filter((j) => j.resource === resource &&
-      keys.has(j.toKey))
-      .reduce((a, j) => a + qty(j.amount), 0);
   const fiberSourceKeys: Record<string, Set<string>> = {};
   for (const kind of Object.keys(fiberSources)) {
     const keys = new Set<string>();
@@ -1557,7 +1611,7 @@ export function advisorClothingOpportunity(input: {
     !(gatherThemes.includes(l.themeId) && gatheringWorking));
   if (lossLink && (clothTotal < 2 || lossLink.themeId !== 'weaver'))
     return openLink(lossLink);
-  if (factoryStaffed && clothReachable >= 2) return null;
+  if (factoryStaffed && clothReachable) return null;
   if (weaverStaffed && factoryStaffed && fiberReachable)
     return null;
   if (!factoryStaffed) {

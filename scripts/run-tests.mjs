@@ -1738,6 +1738,7 @@ export const CURATED = [
   'tests/v32592-advisor-clothing-loss-factory-claim-test.ts',
   'tests/v32593-chain-blocker-sentences-test.ts',
   'tests/v32594-advisor-fiber-dispatch-truth-test.ts',
+  'tests/v32595-advisor-cloth-dispatch-truth-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

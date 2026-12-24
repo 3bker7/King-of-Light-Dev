@@ -57,10 +57,15 @@ function opp(w: any, staffed: string[], stores: any = {}) {
 // Chain ranking, unit level.
 ok('zero stock no chain -> gather flax first',
   opp({}, [])?.themeId === 'flax_farm', JSON.stringify(opp({}, [])));
+// V3.2595: ready/cloth count at sellable/reachable
+// locations, not stranded central-warehouse stock.
 ok('ready clothes cover outfit-less -> shop right (null)',
-  opp({ clothes: 8 }, []) === null);
+  opp({}, ['clothing_factory'],
+    { '128:0': { clothes: 8 } }) === null);
 ok('cloth, no factory -> factory',
-  opp({ cloth: 5 }, [])?.themeId === 'clothing_factory');
+  opp({}, ['weaver'],
+    { '128:0': { cloth: 5 } })?.themeId ===
+    'clothing_factory');
 ok('cloth in factory store -> factory running (null)',
   opp({}, ['clothing_factory'],
     { '128:0': { cloth: 2 } }) === null);
@@ -81,7 +86,8 @@ ok('full chain staffed and watered -> shop right (null)',
 ok('starved factory alone -> gather first',
   opp({}, ['clothing_factory'])?.themeId === 'flax_farm');
 ok('opp lines under 12 words',
-  [opp({}, []), opp({ cloth: 5 }, []), opp({ cotton: 5 }, [])]
+  [opp({}, []), opp({}, ['weaver'],
+      { '128:0': { cloth: 5 } }), opp({ cotton: 5 }, [])]
     .every((o: any) => o &&
       [o.titleAr, o.reasonAr, o.buttonAr]
         .every((s: string) => s.split(/\s+/).length < 12)),
@@ -95,7 +101,8 @@ const elders = [900, 901].map((id) => ({
   jobCubeId: null, jobSlot: null, jobThemeId: null,
   cvFiled: true,
 }));
-function state(warehouse: any, cubes?: any, extra = 2) {
+function state(warehouse: any, cubes?: any, extra = 2,
+  extraStores: any = {}) {
   const folks = [900,901,902,903,904,905].slice(0, extra)
     .map((id) => ({ ...base.citizens[0], id, spouseId: null,
       birthMonth: -65, jobCubeId: null, jobSlot: null,
@@ -104,7 +111,8 @@ function state(warehouse: any, cubes?: any, extra = 2) {
     ...base,
     chains: { ...base.chains, stores: {
       ...base.chains.stores,
-      '119:1': { crops: 10 }, '129:0': { crops: 10 } } },
+      '119:1': { crops: 10 }, '129:0': { crops: 10 },
+      ...extraStores } },
     citizens: [...base.citizens, ...folks],
     population: base.population + extra,
     cubes: cubes ?? base.cubes.map((c: any) =>
@@ -125,16 +133,19 @@ ok('zero stock: arms flax farm, names shortage',
   step.reasonAr.includes('بلا طقم'),
   JSON.stringify(step));
 
+// V3.2595: central-warehouse clothes/cloth are stranded
+// for crown buildings (only a private shop/factory pulls
+// them), so they never order a shop/factory by themselves.
 step = advisor.deriveFirstStep(state({ clothes: 10 }), 2);
-ok('ready clothes still order clothing shop',
+ok('warehouse clothes stranded: chain first, no shop',
   step.action.type === 'arm_theme' &&
-  step.action.themeId === 'clothing_shop',
+  step.action.themeId === 'flax_farm',
   JSON.stringify(step));
 
 step = advisor.deriveFirstStep(state({ cloth: 10 }), 2);
-ok('cloth still orders factory before shop',
+ok('warehouse cloth stranded: chain first, no factory',
   step.action.type === 'arm_theme' &&
-  step.action.themeId === 'clothing_factory',
+  step.action.themeId === 'flax_farm',
   JSON.stringify(step));
 
 // Staffed empty clothing shop, nothing anywhere to fill
@@ -149,8 +160,9 @@ ok('empty shop + zero stock: no fill order',
   JSON.stringify(step));
 step = advisor.deriveFirstStep(
   state({ clothes: 20 }, shopCubes, 6), 2);
-ok('empty shop + ready clothes: fill still right',
-  step.titleAr.includes('املأ محل الملابس'),
+ok('empty crown shop + warehouse clothes: no fill order',
+  !step.titleAr.includes('املأ محل الملابس') &&
+  step.action.themeId === 'flax_farm',
   JSON.stringify(step));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
