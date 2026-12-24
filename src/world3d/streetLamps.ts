@@ -3,6 +3,7 @@ import type { Cube } from '../game/types';
 import { isSeaCube } from '../game/bridges';
 import { isPointInsideAnyBuildingFootprint } from './anchors';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
+import { mergeStaticMeshes } from './mergeStatic';
 
 export const MAX_STREET_LAMP_POINT_LIGHTS = 8;
 /** Player-facing name: عمود نور — one automatically every 6 lands,
@@ -194,6 +195,7 @@ export class StreetLampsManager {
   private readonly bracketGeo: THREE.BoxGeometry;
   private readonly glassGeo: THREE.CylinderGeometry;
   private readonly capGeo: THREE.ConeGeometry;
+  private readonly trimGeo: THREE.BufferGeometry;
 
   private readonly plinthMat: THREE.Material;
   private readonly poleMat: THREE.Material;
@@ -270,6 +272,24 @@ export class StreetLampsManager {
         metalness: 0.08,
       });
     }
+
+    // V3.2704: collar+bracket+cap share poleMat and cast no shadow;
+    // merge them once into a shared trim geometry (2 fewer main-pass
+    // draws per lamp, triangles/shadow/glass/pool/halo unchanged).
+    const trimRoot = new THREE.Group();
+    const collar = new THREE.Mesh(this.collarGeo, this.poleMat);
+    collar.position.y = 2.48;
+    const bracket = new THREE.Mesh(this.bracketGeo, this.poleMat);
+    bracket.position.set(0.14, 2.52, 0);
+    const cap = new THREE.Mesh(this.capGeo, this.poleMat);
+    cap.position.set(0.24, 2.60, 0);
+    trimRoot.add(collar, bracket, cap);
+    mergeStaticMeshes(trimRoot, { liveMatrix: true, directChildrenOnly: true });
+    const mergedTrim = trimRoot.children.find(
+      (c) => c.name === 'mergedStatic'
+    ) as THREE.Mesh | undefined;
+    if (!mergedTrim) throw new Error('lamp trim merge failed');
+    this.trimGeo = mergedTrim.geometry;
 
     // Hard-budgeted pool of 8 PointLights (warm 0xffb45e, modest radius, zero shadow cost)
     for (let i = 0; i < MAX_STREET_LAMP_POINT_LIGHTS; i++) {
@@ -353,20 +373,15 @@ export class StreetLampsManager {
     pole.position.y = 0.28 + 2.25 / 2;
     pole.castShadow = true;
 
-    const collar = new THREE.Mesh(this.collarGeo, this.poleMat);
-    collar.position.y = 2.48;
-
-    const bracket = new THREE.Mesh(this.bracketGeo, this.poleMat);
-    bracket.position.set(0.14, 2.52, 0);
+    const trim = new THREE.Mesh(this.trimGeo, this.poleMat);
+    trim.name = 'lamp-pole-trim';
+    trim.frustumCulled = false;
 
     const glass = new THREE.Mesh(this.glassGeo, this.glassMat);
     glass.name = 'lamp-glass';
     glass.position.set(0.24, 2.38, 0);
 
-    const cap = new THREE.Mesh(this.capGeo, this.poleMat);
-    cap.position.set(0.24, 2.60, 0);
-
-    root.add(plinth, pole, collar, bracket, glass, cap);
+    root.add(plinth, pole, trim, glass);
     return root;
   }
 
@@ -460,6 +475,7 @@ export class StreetLampsManager {
     this.bracketGeo.dispose();
     this.glassGeo.dispose();
     this.capGeo.dispose();
+    this.trimGeo.dispose();
     this.plinthMat.dispose();
     this.poleMat.dispose();
     this.glassMat.dispose();

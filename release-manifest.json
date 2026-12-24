@@ -1,6 +1,6 @@
 {
- "version": "V3.2703",
- "digest": "200656ce354d7e7cef42460a1b0d34aa37d8a4746887f89a0acad68b865c00b4",
+ "version": "V3.2704",
+ "digest": "6dfdfa804e0578cff57ea9b7e9144271e0c4a0cc5e136cdf91cedb6bcfb7b61f",
  "files": [
   {
    "path": "index.html",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c07df5dfbb1ced281c057fa6324347c9306d6df7170b862f9873a7c7d0e2eb74"
+   "sha256": "5b1ff939aca8aa3a714414b90df4dff0805ef3604205d5c837e4f4ce60beb1fb"
   },
   {
    "path": "src/game/visas.ts",
@@ -1688,7 +1688,7 @@
   },
   {
    "path": "src/world3d/streetLamps.ts",
-   "sha256": "cfc5d57a69495210905f7e6b8adef0964a4a6b10ec8f8e1fe9c3ea93c38edbe4"
+   "sha256": "5029a022a2a3d3a63d2b3b566aed2858ae013177ddba42984abdbc1ca3a129e3"
   },
   {
    "path": "src/world3d/streetPathing.ts",

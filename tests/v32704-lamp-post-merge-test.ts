@@ -1,0 +1,93 @@
+// V3.2704: static owned 390/489 main-pass calls at V3.2702.
+// Each street lamp issued six post meshes; collar+bracket+cap share
+// poleMat and cast no shadow, so they must merge into one draw per
+// lamp without changing triangles, materials, glass, pool, halo, or
+// the two shadow-casting parts (plinth + pole).
+import assert from 'node:assert/strict';
+
+let checks = 0;
+const ok = (cond: boolean, msg: string) => {
+  assert.ok(cond, msg);
+  checks += 1;
+};
+
+const { StreetLampsManager } = await import('../src/world3d/streetLamps');
+
+function fakeCubes(count: number): any[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: i,
+    row: Math.floor(i / 6),
+    col: i % 6,
+    owner: 'player',
+    isRocky: false,
+    themeId: null,
+    secondThemeId: null,
+  }));
+}
+
+function meshesOf(manager: any): any[] {
+  const meshes: any[] = [];
+  manager.group.traverse((o: any) => {
+    if (o.isMesh) meshes.push(o);
+  });
+  return meshes;
+}
+
+function triangles(mesh: any): number {
+  const geo = mesh.geometry;
+  return (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+}
+
+for (const touchSafe of [true, false]) {
+  const lamps: any = new (StreetLampsManager as any)(touchSafe);
+  lamps.sync(fakeCubes(36), [], 45, 45);
+  ok(lamps.getLampCount() === 6, `36 owned lands -> 6 lamps (touch=${touchSafe})`);
+
+  const meshes = meshesOf(lamps);
+  // Per lamp after merge: plinth, pole, merged collar/bracket/cap,
+  // glass, pool, halo = 6 meshes (was 8).
+  ok(meshes.length === 36, `6 lamps -> 36 meshes, got ${meshes.length} (touch=${touchSafe})`);
+  ok(
+    meshes.filter((m) => m.name === 'lamp-pole-trim').length === 6,
+    `one merged pole-trim mesh per lamp (touch=${touchSafe})`
+  );
+  ok(
+    meshes
+      .filter((m) => m.name === 'lamp-pole-trim')
+      .every((m) => triangles(m) === 56 && !m.castShadow && m.frustumCulled === false),
+    `merged trim keeps 56 triangles, no shadow cast, never culled (touch=${touchSafe})`
+  );
+  ok(
+    meshes.filter((m) => m.castShadow).length === 12,
+    `plinth+pole still cast per lamp (touch=${touchSafe})`
+  );
+  ok(
+    meshes
+      .filter((m) => m.castShadow)
+      .reduce((sum, m) => sum + triangles(m), 0) === 6 * 56,
+    `shadow triangles unchanged at 56/lamp (touch=${touchSafe})`
+  );
+  ok(meshes.filter((m) => m.name === 'lamp-glass').length === 6, 'glass stays separate');
+  ok(meshes.filter((m) => m.name === 'lamp-pool').length === 6, 'pool stays separate');
+  ok(meshes.filter((m) => m.name === 'lamp-halo').length === 6, 'halo stays separate');
+  if (touchSafe) {
+    ok(
+      meshes.every((m) => m.material?.isMeshBasicMaterial),
+      'touch lamp meshes all basic material'
+    );
+  }
+
+  // Trim geometry is built once and shared by every lamp: resync
+  // must not dispose it, manager dispose must dispose it once.
+  const merged = meshes.filter((m) => m.name === 'lamp-pole-trim');
+  ok(merged.every((m) => m.geometry === merged[0].geometry), 'trim geometry shared');
+  let disposed = 0;
+  merged[0].geometry.addEventListener('dispose', () => { disposed += 1; });
+  lamps.sync(fakeCubes(12), [], 45, 45);
+  ok(lamps.getLampCount() === 2, '12 owned lands -> 2 lamps after resync');
+  ok(disposed === 0, 'resync keeps shared trim geometry alive');
+  lamps.dispose();
+  ok(disposed === 1, `manager dispose disposed shared trim once, got ${disposed}`);
+}
+
+console.log(`v32704-lamp-post-merge ${checks}/${checks}`);
