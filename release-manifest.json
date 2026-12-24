@@ -1,6 +1,6 @@
 {
- "version": "V3.2615",
- "digest": "20068b6bbe60e0d3a236a932ab5e15acf5ddde2bfcb23fee51e08ff6fbd083b0",
+ "version": "V3.2616",
+ "digest": "75af0395673dd295e5a683e7a6c55710517496c2f0cdcfd9275b35c5f4b197a3",
  "files": [
   {
    "path": "index.html",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "17a4f4bd9b16fbd654c22e0a96dee9863bdbbca35acecab8665c42798535ca0f"
+   "sha256": "607deccf8adf784901d8af0449b040a5ac2224498e7ed06a2526624ff77e094c"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -661,6 +661,10 @@
   {
    "path": "src/components/bootMilestone.ts",
    "sha256": "e5f3a8e6eda8ba817e04fdf21723873b54b4077eece756818369e804040157da"
+  },
+  {
+   "path": "src/components/buildCardOverlap.ts",
+   "sha256": "8bda81ce97ff954a14b932a26ace712df26be52f3e9be01f858eb30d00765b29"
   },
   {
    "path": "src/components/entryCloudGate.ts",
@@ -1464,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cbf52c42becc0937bd8118ec72b43705f2e29d0111a026c0c86582a25bceedc9"
+   "sha256": "4a53b3a6e6618efe90bfaf020471e6f98fefc38ba4aaaefe63bb43a2da19dc33"
   },
   {
    "path": "src/game/visas.ts",

@@ -34,6 +34,7 @@ import { BRIDGE_DEFS, type Bridge, type BridgeKind } from '../game/bridges';
 import { buildMenuLockReasonView } from '../game/buildMenu';
 import { formatCoinsAr } from '../game/kingsCoin';
 import { searchEverything, searchResultKey, type SearchMenuId } from '../game/globalSearch';
+import { installBuildCardOverlapDiagnostic } from './buildCardOverlap';
 
 interface BuildDockProps {
   gold: number;
@@ -197,6 +198,11 @@ export function BuildDock({
       buildScrollRef.current.scrollTop = 0;
     }
   }, [openCategory]);
+  // V3.2616: diagnostic only — exposes the build-card
+  // overlap measurement for live sessions; no visual or
+  // behaviour change, CSS stays on HOLD until a real
+  // intersection is measured.
+  useEffect(() => { installBuildCardOverlapDiagnostic(); }, []);
   const handleCrownPointerDown = () => {
     crownPointerAtRef.current = Date.now();
     onToggleKingdom();
@@ -272,6 +278,8 @@ export function BuildDock({
           <button
             key={def.kind}
             type="button"
+            data-build-card={`bridge:${def.kind}`}
+            data-build-card-touch="bridge"
             disabled={!affordable}
             aria-pressed={selected}
             onClick={() => onSelectBridge?.(selected ? null : def.kind)}
@@ -357,6 +365,7 @@ export function BuildDock({
         return (
           <div
             key={id}
+            data-build-card={id}
             className={`w-full rounded-xl border transition-all duration-150 ${
               isPulsing
                 ? 'bg-[#FDF8EC] border-dashed border-[#C9962E] ring-2 ring-[#C9962E]/50 animate-pulse'
@@ -384,6 +393,7 @@ export function BuildDock({
                 type="button"
                 disabled={isLocked}
                 aria-pressed={isSelected}
+                data-build-card-touch="select"
                 aria-label={`بطاقة بناء ${STRINGS.themes[id].name}`}
                 onClick={() => handlePickTheme(id, isShortMaterials)}
                 className={`min-h-11 flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${
@@ -444,6 +454,7 @@ export function BuildDock({
               <button
                 type="button"
                 onClick={() => onOpenInfo(id)}
+                data-build-card-touch="info"
                 aria-label={`معلومات عن ${STRINGS.themes[id].name}`}
                 data-tutorial-target="panel:building-info"
                 title={`معلومات عن ${STRINGS.themes[id].name}`}
