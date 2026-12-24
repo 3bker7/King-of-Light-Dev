@@ -702,6 +702,7 @@ export class WorldEngine {
     bodyPivot: THREE.Group;
     limbs: AgentLimbs; role: CitizenRoleId;
     walkPhase: number; prevX: number; prevZ: number;
+    gaitBlend: number; // V3.2635 pause settle / resume ramp
   }> = [];
   // V3.47: per-kingdom scene group + linen flag so a population
   // snapshot adjusts people in place, no terrain rebuild.
@@ -2396,6 +2397,7 @@ export class WorldEngine {
     root: THREE.Group; bodyPivot: THREE.Group;
     limbs: AgentLimbs; role: CitizenRoleId;
     walkPhase: number; prevX: number; prevZ: number;
+    gaitBlend: number;
   } {
     // V3.51 (owner screenshot V3.50: white featureless capsules,
     // not walking like the real thing): the SAME citizen body
@@ -2412,6 +2414,7 @@ export class WorldEngine {
       root: built.root, bodyPivot: built.bodyPivot,
       limbs: built.limbs, role: built.role,
       walkPhase: walker.phase, prevX: walker.x, prevZ: walker.z,
+      gaitBlend: 0,
     };
   }
 
@@ -2520,13 +2523,18 @@ export class WorldEngine {
       p.prevX = w.x; p.prevZ = w.z;
       const moving = w.pause <= 0 && moved > 0.0001;
       if (moving) p.walkPhase += moved * gaitPhasePerUnit(p.role); // V3.2520
-      this.peopleAgents.swingNeighbourLimbs(p.limbs, p.role, p.walkPhase, moving);
+      // V3.2635: limbs settle into rest breathing at a
+      // pause and ramp back on resume (owner gaitBlend),
+      // never snap frozen; idle phase is per person.
+      p.gaitBlend = this.peopleAgents.swingNeighbourLimbs(
+        p.limbs, p.role, p.walkPhase, moving, stepDt, p.gaitBlend,
+        this.neighbourElapsed * 1.6 + w.phase);
       this.peopleAgents.updateNeighbourModel(p.bodyPivot, moving, stepDt,
         stepDt > 0 ? moved / stepDt : 0);
       // V3.2520: rigged neighbour keeps the clip's bob only.
-      const bob = moving &&
-        !this.peopleAgents.hasCitizenRig(p.bodyPivot)
-        ? Math.abs(Math.sin(p.walkPhase)) * 0.12 * 0.6 : 0;
+      const bob = !this.peopleAgents.hasCitizenRig(p.bodyPivot)
+        ? Math.abs(Math.sin(p.walkPhase)) * 0.12 * 0.6 * p.gaitBlend
+        : 0; // V3.2635 bob settles with the limbs
       const deckY = this.neighbourPlannerByUid.get(p.uid)
         ?.deckHeightAt?.(w.x, w.z) ?? 0.06;
       p.root.position.set(w.x, deckY, w.z);

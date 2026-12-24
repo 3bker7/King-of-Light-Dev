@@ -2698,12 +2698,49 @@ export class PeopleAgentsManager {
     return clone;
   }
 
-  /** V3.51: neighbour walk animation = owner's limb swing. */
+  /** V3.51: neighbour walk animation = owner's limb swing.
+   *  V3.2635: with dt, the neighbour carries the owner's
+   *  gaitBlend — swing ramps in on resume, settles over
+   *  ~0.2s at a doorstep pause instead of snapping to
+   *  exact rest in one frame, then breathes in the
+   *  owner's 'rest' pose for the rest of the pause (the
+   *  fallback body has no idle clip; it froze frozen).
+   *  Returns the next blend. No dt = legacy instant
+   *  contract (v351/v352 guards). */
   public swingNeighbourLimbs(
-    limbs: AgentLimbs, role: CitizenRoleId, phase: number, moving: boolean,
-  ): void {
-    if (moving) this.swingLimbs(limbs, role, phase);
-    else this.resetLimbs(limbs, role);
+    limbs: AgentLimbs, role: CitizenRoleId, phase: number,
+    moving: boolean, dt = 0,
+    blend = moving ? 1 : 0, idlePhase = 0,
+  ): number {
+    if (!(dt > 0)) {
+      if (moving) this.swingLimbs(limbs, role, phase);
+      else this.resetLimbs(limbs, role);
+      return moving ? 1 : 0;
+    }
+    const next = gaitBlendStep(
+      Math.max(0, Math.min(1, blend)), moving ? 1 : 0, dt);
+    // Settle uses the owner's settleLimbs scale; the
+    // rest pose fades in as the blend leaves, so pause
+    // and resume are both continuous, never a snap.
+    const scale = moving
+      ? next : (0.3 + 0.7 * next) * next;
+    this.swingLimbs(limbs, role, phase, 0.55, 0.38, scale);
+    const restW = 1 - next;
+    if (restW > 0) {
+      const rest = actionPose('rest', idlePhase);
+      const lerp = (cur: number, to: number) =>
+        cur + (to - cur) * restW;
+      limbs.armL.rotation.x = lerp(limbs.armL.rotation.x, rest.armL);
+      limbs.legL.rotation.x = lerp(limbs.legL.rotation.x, rest.legL);
+      limbs.legR.rotation.x = lerp(limbs.legR.rotation.x, rest.legR);
+      // Fisher rod / elder cane arm keeps its built pose.
+      if (role !== 'fisher' && role !== 'elder')
+        limbs.armR.rotation.x =
+          lerp(limbs.armR.rotation.x, rest.armR);
+      else
+        limbs.armR.rotation.x = role === 'fisher' ? -0.55 : -0.3;
+    }
+    return next;
   }
 
   // Round-1 (E6): walk-cycle limb swing in counterphase. The fisher's rod arm
