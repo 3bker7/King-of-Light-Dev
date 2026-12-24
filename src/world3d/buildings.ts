@@ -143,6 +143,28 @@ export interface PastureAnimal {
   pauseTimer: number;
 }
 
+/**
+ * V3.2664: spawn heading from the animal's own first
+ * leg. The mesh head sits at +x, so rotation 0 faces
+ * east; buildPasture never set rotation.y, so every
+ * sheep/cow spawned facing east whatever his hashed
+ * target (audit seeds 1..2000: mean error 89.3deg,
+ * 49.6% over 90deg) and set off sideways/backwards
+ * when the graze pause expired while the bounded
+ * turn caught up. Same atan2(-dz, dx) convention the
+ * pasture walk itself turns toward; a degenerate
+ * own-point leg keeps east.
+ */
+export function pastureAnimalSpawnHeading(
+  startX: number, startZ: number,
+  targetX: number, targetZ: number,
+): number {
+  const dx = targetX - startX;
+  const dz = targetZ - startZ;
+  if (dx === 0 && dz === 0) return 0;
+  return Math.atan2(-dz, dx);
+}
+
 export interface BuildingVisualHandle {
   key: string;
   cubeId: number;
@@ -4832,15 +4854,21 @@ function buildPasture(
     const mesh = createAnimalMesh(lib, isCow);
     const startX = (hash2D(seed * 13 + i, 4.2) - 0.5) * 4.2;
     const startZ = (hash2D(seed * 29 + i, 8.7) - 0.5) * 4.2;
+    const targetX = (hash2D(seed * 41 + i, 2.1) - 0.5) * 4.4;
+    const targetZ = (hash2D(seed * 53 + i, 6.4) - 0.5) * 4.4;
     mesh.position.set(startX, 0.24, startZ);
+    // V3.2664: face his first leg from spawn (see
+    // pastureAnimalSpawnHeading), never east by default.
+    mesh.rotation.y = pastureAnimalSpawnHeading(
+      startX, startZ, targetX, targetZ);
     g.add(mesh);
 
     animals.push({
       mesh,
       x: startX,
       z: startZ,
-      targetX: (hash2D(seed * 41 + i, 2.1) - 0.5) * 4.4,
-      targetZ: (hash2D(seed * 53 + i, 6.4) - 0.5) * 4.4,
+      targetX,
+      targetZ,
       speed: 0.55 + hash2D(seed + i, 11.3) * 0.35,
       pauseTimer: hash2D(seed + i, 19.1) * 2.5,
     });
