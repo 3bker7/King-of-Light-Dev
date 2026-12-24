@@ -5910,6 +5910,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               // V3.2585: build sheet/panel and Inspector card
               // (z-30) covered the z-20 camera cluster — they
               // join the V3.1259 long-panel hide list.
+              // V3.2587: building-info modal (z-50 backdrop)
+              // likewise; cluster returns when it closes.
+              infoTheme !== null ||
               openBuildCategory !== null ||
               selectedCubeId !== null || citizenInfo !== null ||
               kingdomCardOpen ||
