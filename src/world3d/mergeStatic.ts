@@ -531,7 +531,11 @@ export function mergeGroundDecals(
     for (const child of root.children) {
       if (
         child.name === 'groundFoundation' ||
-        child.name === 'groundBlobShadow'
+        child.name === 'groundBlobShadow' ||
+        // V3.2705: static progress tracks merge the same way
+        // (shared Basic material, no shadow); the animated
+        // gold arc is a different name/material and stays live.
+        child.name === 'groundProgressTrack'
       ) {
         child.visible = true;
         decals.push(child as THREE.Mesh);
@@ -600,7 +604,15 @@ export function mergeGroundDecals(
     geo.computeBoundingSphere();
     const merged = new THREE.Mesh(geo, meshes[0].material);
     merged.name = 'mergedGroundDecal';
-    merged.renderOrder = meshes[0].name === 'groundFoundation' ? 1 : 4; // V3.2492 shadow above roads
+    // V3.2492 shadow above roads (3); V3.2705 merged track
+    // under its gold arc (0), foundation (1), roads and blob,
+    // and never frustum-culled (one mesh spans every plot).
+    merged.renderOrder = meshes[0].name === 'groundFoundation'
+      ? 1
+      : meshes[0].name === 'groundProgressTrack' ? -1 : 4;
+    if (meshes[0].name === 'groundProgressTrack') {
+      merged.frustumCulled = false;
+    }
     merged.matrixAutoUpdate = false;
     merged.updateMatrix();
     group.add(merged);

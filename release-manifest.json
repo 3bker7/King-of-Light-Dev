@@ -1,6 +1,6 @@
 {
- "version": "V3.2704",
- "digest": "6dfdfa804e0578cff57ea9b7e9144271e0c4a0cc5e136cdf91cedb6bcfb7b61f",
+ "version": "V3.2705",
+ "digest": "d83f481efbc36007b3a773981e035e34a744d00051f9cc53306d087110e26c8c",
  "files": [
   {
    "path": "index.html",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5b1ff939aca8aa3a714414b90df4dff0805ef3604205d5c837e4f4ce60beb1fb"
+   "sha256": "401139cd0fcf4772475311152905f2ebfebf35faa9fe8ebc7601414ed904507a"
   },
   {
    "path": "src/game/visas.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "c2c4e9764d9f7e72782b1a1fc4f494aa632cd93f9f7f437d32dce6497db6d218"
+   "sha256": "261f8df55e1ec31ac4cf528f0ae9de4ca992731bc2b00c71f7015692b6c200c0"
   },
   {
    "path": "src/world3d/actionPose.ts",
@@ -1620,7 +1620,7 @@
   },
   {
    "path": "src/world3d/buildings.ts",
-   "sha256": "ae0eec6d743c3c2e903066cb2bdf684bc4ae0739b689e99d3480d49074b2ec04"
+   "sha256": "fc288d128ec3436122a20052bde4235bd01c41abe05dfaa58dac5ae2002039c7"
   },
   {
    "path": "src/world3d/cemeteryVisuals.ts",
@@ -1648,7 +1648,7 @@
   },
   {
    "path": "src/world3d/mergeStatic.ts",
-   "sha256": "302b456424d4d5dec633f7feba118b96be4921f2dbcd3fee26d0f596361bb58f"
+   "sha256": "af9886314d49ddd9d25f67be633242727487fc46fbb836260d230a9aad899249"
   },
   {
    "path": "src/world3d/neighbourPeopleWalk.ts",

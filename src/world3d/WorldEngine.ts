@@ -5145,7 +5145,12 @@ export class WorldEngine {
       if (
         !(hitObject instanceof THREE.Mesh) ||
         hitObject.name === 'groundFoundation' ||
-        hitObject.name === 'groundBlobShadow'
+        hitObject.name === 'groundBlobShadow' ||
+        // V3.2705: merged decals/tracks carry no cubeId; the
+        // tap falls through to the arc/body/cell of the same
+        // plot instead of resolving to a merged mesh.
+        hitObject.name === 'groundProgressTrack' ||
+        hitObject.name === 'mergedGroundDecal'
       ) {
         continue;
       }

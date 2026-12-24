@@ -5436,6 +5436,11 @@ export function createBuildingVisual(
     trackGeo.rotateX(-Math.PI / 2);
     progressTrackMesh = new THREE.Mesh(trackGeo, lib.materials.ringTrack);
     progressTrackMesh.position.y = 0.08;
+    // V3.2705: the track is static (shared Basic material, no
+    // shadow, never animated) — name it so mergeGroundDecals
+    // merges every producer's track into one draw, like the
+    // proven foundation/blob decals. The gold arc stays live.
+    progressTrackMesh.name = 'groundProgressTrack';
     root.add(progressTrackMesh);
 
     const arcGeo = new THREE.RingGeometry(innerR, outerR, 36, 1, 0, 0.01);
