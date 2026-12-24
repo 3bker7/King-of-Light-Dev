@@ -7280,6 +7280,13 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const houseCenter = cellToWorldCenter(houseCube.row, houseCube.col);
         if (walk.reachable && walk.waypoints.length > 0) {
           const wasAway = agent.mode === 'STROLLING' || agent.awayFromCamp;
+          // V3.2654: the stroll claim dies with the stroll.
+          // A resident granted a house while dwelling away
+          // kept claimPoint on his town point for the whole
+          // walk home and door entry — a ghost honoured by
+          // campPersonalPoint and town dwell points against
+          // everybody else, on ground nobody occupies.
+          agent.claimPoint = null;
           agent.mode = 'WALKING_TO_HOUSE';
           agent.houseCubeId = exitCube.id;
           // Hardening (linker 2026-12-07): a resident granted a house
