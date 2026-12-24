@@ -622,7 +622,19 @@ export function getBuildingAnchors(
     case 'copper_mine':
     case 'gold_mine':
     case 'gem_mine':
-    case 'oil_well': {
+    case 'oil_well':
+    // V3.2610: the V3.144-V3.146 industry/grove buildings
+    // (2 workers each) fell through to the single doorstep
+    // spot — both workers claimed the identical point all
+    // shift and field rotation never ran. Two front spots
+    // flanking the door line, like the mines; outside the
+    // footprint so nobody clips the hall, midpoint 1.6u
+    // from a spot so the 1.8 far-from-work cut stays quiet.
+    case 'brick_kiln':
+    case 'glass_furnace':
+    case 'steel_furnace':
+    case 'rubber_grove':
+    case 'gear_workshop': {
       // Plot front edge beside the structure, strictly OUTSIDE the shaft footprint
       const frontCandidates: AnchorPoint[] =
         approachOffset.dRow !== 0

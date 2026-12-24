@@ -1,6 +1,6 @@
 {
- "version": "V3.2609",
- "digest": "bb967f158716f8c85ba60d03fcc2be3de3ca0d310d3f6b45fd0ad91da8e60f2e",
+ "version": "V3.2610",
+ "digest": "20ebbec9e3caf55c2791ef89eb46fa3924dc75b8b26feb92ff190da8e69b6bc5",
  "files": [
   {
    "path": "index.html",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c4a44255799cfc8db1f8db4cff1ee8d059580fe01a9adaf40f3f3e198c219d0a"
+   "sha256": "8722f00bfc634291cfc879120dc1cf9946285114bfa48b6d2b3c2cbd19111cfe"
   },
   {
    "path": "src/game/visas.ts",
@@ -1612,7 +1612,7 @@
   },
   {
    "path": "src/world3d/anchors.ts",
-   "sha256": "03894d393658d64bff57a30f174cf8a5d3b6ba824a879f7f7c482a09b185d13b"
+   "sha256": "a359386a66a9208ea6396d11afd714f1a99aec86d59311c250f40a41114adf22"
   },
   {
    "path": "src/world3d/buildings.ts",
