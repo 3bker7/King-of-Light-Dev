@@ -28,6 +28,29 @@ import {
 
 export type { FpsDisplay };
 
+/** V3.2702 developer-only per-pass draw segment:
+ *  group calls/triangles/objects for one render pass
+ *  of the last exact shadow frame. */
+function sceneDrawPassSegment(
+  label: string,
+  pass: {
+    totalCalls: number;
+    totalTriangles: number;
+    groups: Record<string, {
+      calls: number; triangles: number; objects: number;
+    }>;
+  } | undefined,
+): string {
+  if (!pass) return `${label} -`;
+  const g = (name: string) => {
+    const t = pass.groups[name];
+    return t ? `${name} ${t.calls}/${t.triangles}/${t.objects}` : `${name} -`;
+  };
+  return `${label} ${pass.totalCalls}/${pass.totalTriangles} ` +
+    ['terrain', 'static', 'population', 'effects', 'unclassified']
+      .map(g).join(' ');
+}
+
 /**
  * Performance tools (owner, 2026-12-05) — FPS readout for ALL players.
  *
@@ -553,7 +576,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMod
           <div>{typeof fps === 'number' ? `سرعة ${fps} · ${fpsBandLabel(fps)}` : fpsBandLabel(fps)}</div>
           {developerMode && pacing ? (
             <div className="opacity-90 break-words" dir="ltr">
-              {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattr ${pacing.unattributedAvgMs}/${pacing.unattributedP95Ms} 1%low ${pacing.onePercentLowFps}fps draws ${pacing.drawCalls} rej ${pacing.rejectedSamples} gpu ${pacing.gpuP95Ms}/${pacing.gpuSamples} gpuShadow ${pacing.gpuShadowP95Ms}/${pacing.gpuShadowSamples} gpuBase ${pacing.gpuNonShadowP95Ms}/${pacing.gpuNonShadowSamples} drawsS/B ${pacing.drawCallsShadow}/${pacing.drawCallsNonShadow} tri ${pacing.triangles} triS/B ${pacing.trianglesShadow}/${pacing.trianglesNonShadow} tod ${pacing.timeOfDaySeconds}s ${pacing.skyPhase} groupsS terrain ${pacing.sceneDrawGroups.shadow?.groups.terrain.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.terrain.triangles ?? '-'} static ${pacing.sceneDrawGroups.shadow?.groups.static.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.static.triangles ?? '-'} population ${pacing.sceneDrawGroups.shadow?.groups.population.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.population.triangles ?? '-'} effects ${pacing.sceneDrawGroups.shadow?.groups.effects.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.effects.triangles ?? '-'} unclassified ${pacing.sceneDrawGroups.shadow?.groups.unclassified.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.unclassified.triangles ?? '-'} groupsB terrain ${pacing.sceneDrawGroups.nonShadow?.groups.terrain.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.terrain.triangles ?? '-'} static ${pacing.sceneDrawGroups.nonShadow?.groups.static.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.static.triangles ?? '-'} population ${pacing.sceneDrawGroups.nonShadow?.groups.population.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.population.triangles ?? '-'} effects ${pacing.sceneDrawGroups.nonShadow?.groups.effects.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.effects.triangles ?? '-'} unclassified ${pacing.sceneDrawGroups.nonShadow?.groups.unclassified.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.unclassified.triangles ?? '-'} groupRej ${pacing.sceneDrawGroups.rejected} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms`}
+              {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattr ${pacing.unattributedAvgMs}/${pacing.unattributedP95Ms} 1%low ${pacing.onePercentLowFps}fps draws ${pacing.drawCalls} rej ${pacing.rejectedSamples} gpu ${pacing.gpuP95Ms}/${pacing.gpuSamples} gpuShadow ${pacing.gpuShadowP95Ms}/${pacing.gpuShadowSamples} gpuBase ${pacing.gpuNonShadowP95Ms}/${pacing.gpuNonShadowSamples} drawsS/B ${pacing.drawCallsShadow}/${pacing.drawCallsNonShadow} tri ${pacing.triangles} triS/B ${pacing.trianglesShadow}/${pacing.trianglesNonShadow} tod ${pacing.timeOfDaySeconds}s ${pacing.skyPhase} groupsS terrain ${pacing.sceneDrawGroups.shadow?.groups.terrain.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.terrain.triangles ?? '-'} static ${pacing.sceneDrawGroups.shadow?.groups.static.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.static.triangles ?? '-'} population ${pacing.sceneDrawGroups.shadow?.groups.population.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.population.triangles ?? '-'} effects ${pacing.sceneDrawGroups.shadow?.groups.effects.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.effects.triangles ?? '-'} unclassified ${pacing.sceneDrawGroups.shadow?.groups.unclassified.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.unclassified.triangles ?? '-'} groupsB terrain ${pacing.sceneDrawGroups.nonShadow?.groups.terrain.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.terrain.triangles ?? '-'} static ${pacing.sceneDrawGroups.nonShadow?.groups.static.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.static.triangles ?? '-'} population ${pacing.sceneDrawGroups.nonShadow?.groups.population.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.population.triangles ?? '-'} effects ${pacing.sceneDrawGroups.nonShadow?.groups.effects.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.effects.triangles ?? '-'} unclassified ${pacing.sceneDrawGroups.nonShadow?.groups.unclassified.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.unclassified.triangles ?? '-'} groupRej ${pacing.sceneDrawGroups.rejected} ${sceneDrawPassSegment('passS', pacing.sceneDrawGroups.shadow?.passes.shadowPass)} ${sceneDrawPassSegment('passM', pacing.sceneDrawGroups.shadow?.passes.mainPass)} passBshadow ${pacing.sceneDrawGroups.nonShadow?.passes.shadowPass.totalCalls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.passes.shadowPass.totalTriangles ?? '-'} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms`}
             </div>
           ) : null}
         </div>

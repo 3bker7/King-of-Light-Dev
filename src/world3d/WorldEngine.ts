@@ -4354,8 +4354,15 @@ export class WorldEngine {
     ) => {
       if (this.sceneDrawAttributionArmed) {
         try {
+          // V3.2702: three 0.187 WebGLShadowMap calls
+          // renderBufferDirect(shadowCamera, null, ...)
+          // for every shadow-map draw; the main pass
+          // passes the scene. Null scene is therefore
+          // the exact shadowPass discriminator inside
+          // the one renderer.render().
           this.sceneDrawAttribution.recordDraw(
-            object, geometry, material, group);
+            object, geometry, material, group,
+            scene === null ? 'shadowPass' : 'mainPass');
         } catch {
           this.sceneDrawAttribution.noteInvalid();
         }

@@ -839,5 +839,9 @@ export function framePacingDisplayEqual(
       b.sceneDrawGroups.shadow?.totalCalls &&
     a.sceneDrawGroups.nonShadow?.totalCalls ===
       b.sceneDrawGroups.nonShadow?.totalCalls &&
+    a.sceneDrawGroups.shadow?.passes.shadowPass.totalCalls ===
+      b.sceneDrawGroups.shadow?.passes.shadowPass.totalCalls &&
+    a.sceneDrawGroups.shadow?.passes.mainPass.totalCalls ===
+      b.sceneDrawGroups.shadow?.passes.mainPass.totalCalls &&
     a.renderSuspended === b.renderSuspended && a.isSoftwareGl === b.isSoftwareGl;
 }

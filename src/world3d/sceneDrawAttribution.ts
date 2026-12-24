@@ -36,6 +36,18 @@ export interface SceneDrawGroupTotals {
   objects: number;
 }
 
+export type SceneDrawPass = 'shadowPass' | 'mainPass';
+
+export const SCENE_DRAW_PASSES: readonly SceneDrawPass[] = [
+  'shadowPass', 'mainPass',
+];
+
+export interface SceneDrawPassTotals {
+  totalCalls: number;
+  totalTriangles: number;
+  groups: Record<SceneDrawGroup, SceneDrawGroupTotals>;
+}
+
 export interface SceneDrawSnapshot {
   valid: boolean;
   totalCalls: number;
@@ -44,6 +56,13 @@ export interface SceneDrawSnapshot {
   mismatchCalls: number;
   mismatchTriangles: number;
   groups: Record<SceneDrawGroup, SceneDrawGroupTotals>;
+  /** V3.2702: the same frame split by render pass.
+   *  shadowPass + mainPass equals groups per group and
+   *  the renderer.info totals, or the frame is invalid.
+   *  One renderer.render() runs both passes, so the
+   *  combined shadow-frame snapshot alone cannot name
+   *  which pass owns the work. */
+  passes: Record<SceneDrawPass, SceneDrawPassTotals>;
 }
 
 const TAG_KEY = 'noorSceneDrawGroup';
@@ -140,12 +159,33 @@ function emptyGroups(): Record<SceneDrawGroup, SceneDrawGroupTotals> {
   };
 }
 
+function emptyPasses(): Record<SceneDrawPass, SceneDrawPassTotals> {
+  return {
+    shadowPass: { totalCalls: 0, totalTriangles: 0, groups: emptyGroups() },
+    mainPass: { totalCalls: 0, totalTriangles: 0, groups: emptyGroups() },
+  };
+}
+
 export class SceneDrawAttribution {
   private groups = emptyGroups();
+  private passes = emptyPasses();
   private seen: Record<SceneDrawGroup, Set<unknown>> = {
     terrain: new Set(), static: new Set(),
     population: new Set(), effects: new Set(),
     unclassified: new Set(),
+  };
+  private passSeen: Record<
+    SceneDrawPass, Record<SceneDrawGroup, Set<unknown>>> = {
+    shadowPass: {
+      terrain: new Set(), static: new Set(),
+      population: new Set(), effects: new Set(),
+      unclassified: new Set(),
+    },
+    mainPass: {
+      terrain: new Set(), static: new Set(),
+      population: new Set(), effects: new Set(),
+      unclassified: new Set(),
+    },
   };
   private invalid = false;
 
@@ -155,6 +195,16 @@ export class SceneDrawAttribution {
       t.calls = 0; t.triangles = 0; t.objects = 0;
       this.seen[g].clear();
     }
+    for (const p of SCENE_DRAW_PASSES) {
+      const pass = this.passes[p];
+      pass.totalCalls = 0;
+      pass.totalTriangles = 0;
+      for (const g of SCENE_DRAW_GROUPS) {
+        const t = pass.groups[g];
+        t.calls = 0; t.triangles = 0; t.objects = 0;
+        this.passSeen[p][g].clear();
+      }
+    }
     this.invalid = false;
   }
 
@@ -163,8 +213,13 @@ export class SceneDrawAttribution {
   noteInvalid(): void { this.invalid = true; }
 
   recordDraw(
-    object: any, geometry: any, material: any, group: any
+    object: any, geometry: any, material: any, group: any,
+    pass: SceneDrawPass = 'mainPass'
   ): boolean {
+    if (pass !== 'shadowPass' && pass !== 'mainPass') {
+      this.invalid = true;
+      return false;
+    }
     const triangles = actualDrawTriangles(
       object, geometry, material, group);
     if (triangles === null) return false;
@@ -178,6 +233,14 @@ export class SceneDrawAttribution {
     totals.triangles += triangles;
     this.seen[bucket].add(object);
     totals.objects = this.seen[bucket].size;
+    const passTotals = this.passes[pass];
+    passTotals.totalCalls += 1;
+    passTotals.totalTriangles += triangles;
+    const passGroup = passTotals.groups[bucket];
+    passGroup.calls += 1;
+    passGroup.triangles += triangles;
+    this.passSeen[pass][bucket].add(object);
+    passGroup.objects = this.passSeen[pass][bucket].size;
     return true;
   }
 
@@ -192,16 +255,40 @@ export class SceneDrawAttribution {
       totalCalls += groups[g].calls;
       totalTriangles += groups[g].triangles;
     }
+    const passes = emptyPasses();
+    let passCalls = 0;
+    let passTriangles = 0;
+    let passGroupsExact = true;
+    for (const p of SCENE_DRAW_PASSES) {
+      passes[p].totalCalls = this.passes[p].totalCalls;
+      passes[p].totalTriangles = this.passes[p].totalTriangles;
+      passCalls += passes[p].totalCalls;
+      passTriangles += passes[p].totalTriangles;
+      for (const g of SCENE_DRAW_GROUPS) {
+        passes[p].groups[g] = { ...this.passes[p].groups[g] };
+      }
+    }
+    for (const g of SCENE_DRAW_GROUPS) {
+      if (passes.shadowPass.groups[g].calls +
+            passes.mainPass.groups[g].calls !== groups[g].calls ||
+          Math.abs(passes.shadowPass.groups[g].triangles +
+            passes.mainPass.groups[g].triangles -
+            groups[g].triangles) >= 1e-6) {
+        passGroupsExact = false;
+      }
+    }
     const mismatchCalls = totalCalls - expectedCalls;
     const mismatchTriangles = totalTriangles - expectedTriangles;
-    const valid = !this.invalid &&
+    const valid = !this.invalid && passGroupsExact &&
+      passCalls === totalCalls &&
+      Math.abs(passTriangles - totalTriangles) < 1e-6 &&
       Number.isFinite(expectedCalls) && expectedCalls >= 0 &&
       Number.isFinite(expectedTriangles) && expectedTriangles >= 0 &&
       mismatchCalls === 0 &&
       Math.abs(mismatchTriangles) < 1e-6;
     return {
       valid, totalCalls, totalTriangles,
-      mismatchCalls, mismatchTriangles, groups,
+      mismatchCalls, mismatchTriangles, groups, passes,
     };
   }
 }
@@ -212,7 +299,17 @@ export function copySceneDrawSnapshot(
 ): SceneDrawSnapshot {
   const groups = emptyGroups();
   for (const g of SCENE_DRAW_GROUPS) groups[g] = { ...snap.groups[g] };
-  return { ...snap, groups };
+  const passes = emptyPasses();
+  for (const p of SCENE_DRAW_PASSES) {
+    const src = snap.passes?.[p];
+    if (!src) continue;
+    passes[p].totalCalls = src.totalCalls;
+    passes[p].totalTriangles = src.totalTriangles;
+    for (const g of SCENE_DRAW_GROUPS) {
+      passes[p].groups[g] = { ...src.groups[g] };
+    }
+  }
+  return { ...snap, groups, passes };
 }
 
 /** Structural truth check: sums must match totals exactly. */
@@ -236,6 +333,44 @@ export function sceneDrawSnapshotIsExact(
     calls += t.calls;
     triangles += t.triangles;
   }
-  return calls === snap.totalCalls &&
-    Math.abs(triangles - snap.totalTriangles) < 1e-6;
+  if (calls !== snap.totalCalls ||
+      Math.abs(triangles - snap.totalTriangles) >= 1e-6) return false;
+  // V3.2702: pass split must reconstruct the combined
+  // groups and totals exactly, per group.
+  let passCalls = 0;
+  let passTriangles = 0;
+  for (const p of SCENE_DRAW_PASSES) {
+    const pass = snap.passes?.[p];
+    if (!pass || !Number.isInteger(pass.totalCalls) ||
+        pass.totalCalls < 0 ||
+        !Number.isFinite(pass.totalTriangles) ||
+        pass.totalTriangles < 0) return false;
+    let groupCalls = 0;
+    let groupTriangles = 0;
+    for (const g of SCENE_DRAW_GROUPS) {
+      const t = pass.groups?.[g];
+      if (!t || !Number.isInteger(t.calls) || t.calls < 0 ||
+          !Number.isFinite(t.triangles) || t.triangles < 0 ||
+          !Number.isInteger(t.objects) || t.objects < 0 ||
+          t.objects > t.calls) return false;
+      groupCalls += t.calls;
+      groupTriangles += t.triangles;
+    }
+    if (groupCalls !== pass.totalCalls ||
+        Math.abs(groupTriangles - pass.totalTriangles) >= 1e-6) {
+      return false;
+    }
+    passCalls += pass.totalCalls;
+    passTriangles += pass.totalTriangles;
+  }
+  for (const g of SCENE_DRAW_GROUPS) {
+    if (snap.passes.shadowPass.groups[g].calls +
+          snap.passes.mainPass.groups[g].calls !==
+          snap.groups[g].calls ||
+        Math.abs(snap.passes.shadowPass.groups[g].triangles +
+          snap.passes.mainPass.groups[g].triangles -
+          snap.groups[g].triangles) >= 1e-6) return false;
+  }
+  return passCalls === snap.totalCalls &&
+    Math.abs(passTriangles - snap.totalTriangles) < 1e-6;
 }
