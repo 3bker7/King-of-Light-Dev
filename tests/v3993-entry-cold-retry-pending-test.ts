@@ -63,7 +63,9 @@ check('genuine final failure still declares the stumble',
   failedView.linesAr.some((l) => l.includes('تعثّر')),
   JSON.stringify(failedView.linesAr));
 
-// --- hung first texture attempt retries and genuinely loads ---
+// --- V3.2710: hung/slow first attempt is NOT re-downloaded ---
+// (cap timeout beside a still-flying original duplicated all
+// three textures full on V3.2709 cold; only error retries.)
 let instances = 0;
 const srcs: string[] = [];
 class HangThenOkImage {
@@ -83,11 +85,9 @@ const firstAnswer = await preloadTextureUnit(
 );
 check('hung texture first answers not-done at cap', firstAnswer === false);
 await sleep(120);
-check('texture retry starts a fresh attempt', instances >= 2,
+check('hung texture is not re-downloaded beside itself', instances === 1,
   String(instances));
-check('retry src is cache-busted past the hung request',
-  srcs.length >= 2 && srcs[1] !== srcs[0], JSON.stringify(srcs));
-check('retry genuine load upgrades the unit', lateOk === true,
+check('hung texture final failure declared by 2x cap', lateOk === false,
   String(lateOk));
 
 // --- every attempt hangs: final failure declared, bounded ---
@@ -105,8 +105,8 @@ const hangFirst = await preloadTextureUnit(
 );
 check('always-hung texture first answers not-done', hangFirst === false);
 await sleep(160);
-check('always-hung texture retries once then final failure',
-  hangInstances === 2 && lateHang === false,
+check('always-hung texture one download then final failure',
+  hangInstances === 1 && lateHang === false,
   `${hangInstances} ${String(lateHang)}`);
 
 // --- erroring texture: final failure, never done ---

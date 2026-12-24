@@ -742,7 +742,19 @@ export function preloadTextureUnit(
       const n = attemptsStarted;
       let dead = false;
       const die = () => { if (!dead) { dead = true; attemptDead(); } };
-      const timer = setTimeout(() => { answer(false); die(); }, capMs);
+      let graceTimer: ReturnType<typeof setTimeout> | undefined;
+      const timer = setTimeout(() => {
+        answer(false);
+        // Still in flight: never re-download beside it. Declare
+        // final failure at 2x cap if it never lands; a late load
+        // after that still upgrades via succeed().
+        graceTimer = setTimeout(() => {
+          if (dead || succeeded || finalFailure) return;
+          dead = true;
+          finalFailure = true;
+          onLateSettle?.(false);
+        }, capMs);
+      }, capMs);
       try {
         const img = new ImageCtor();
         // V3.2686: textures are optional boot units;
@@ -760,12 +772,12 @@ export function preloadTextureUnit(
         // entry gate (Resource Timing: all three twice). Same
         // origin, so no preflight/ACAO is needed.
         try { img.crossOrigin = 'anonymous'; } catch { /* older engine */ }
-        img.onload = () => { clearTimeout(timer); succeed(); };
-        img.onerror = () => { clearTimeout(timer); answer(false); die(); };
+        img.onload = () => { clearTimeout(timer); clearTimeout(graceTimer); succeed(); };
+        img.onerror = () => { clearTimeout(timer); clearTimeout(graceTimer); answer(false); die(); };
         img.src = n === 1
           ? src
           : `${src}${src.includes('?') ? '&' : '?'}noor-retry=${n}`;
-      } catch { clearTimeout(timer); answer(false); die(); }
+      } catch { clearTimeout(timer); clearTimeout(graceTimer); answer(false); die(); }
     };
     startAttempt();
   });
