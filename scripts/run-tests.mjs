@@ -1831,6 +1831,7 @@ export const CURATED = [
   'tests/v32686-entry-non-gating-priority-test.ts',
   'tests/v32687-entry-modulepreload-test.ts',
   'tests/v32688-frame-split-truth-test.ts',
+  'tests/v32689-governor-severe-fallback-gate-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

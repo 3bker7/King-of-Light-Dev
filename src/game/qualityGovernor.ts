@@ -213,6 +213,18 @@ export const QUALITY_MIN_BOTTLENECK_CONFIDENCE = 0.6;
  * that still classifies unknown never shed by this path.
  */
 export const QUALITY_UNKNOWN_FALLBACK_DWELL_MS = 10000;
+/**
+ * V3.2689: the 120-sample gate inside the recorder's 10s
+ * recency window needs >=12fps, so at the measured
+ * 6.50-6.58fps (max ~66 samples) no downgrade could ever
+ * fire — the fallback above was unreachable exactly where
+ * it was designed to act. The severe unknown fallback
+ * alone may run on this many samples: 30 severe frames
+ * plus its 10s sustained dwell is longer time evidence
+ * than the confident path earns. Every other decision
+ * (confident shed, step up) still needs the full 120.
+ */
+export const QUALITY_SEVERE_FALLBACK_MIN_SAMPLES = 30;
 /** Simulation share of p95 at/above which CPU dominates: no shed. */
 export const QUALITY_UNKNOWN_FALLBACK_MAX_SIM_SHARE = 0.3;
 
@@ -282,23 +294,30 @@ export function createQualityGovernor(
     if (mode !== 'auto') return;
     const { p95Ms: p95, p99Ms: p99 } = sample;
     if (!Number.isFinite(p95) || !Number.isFinite(p99) || p95 <= 0 || p99 <= 0) return;
+    const severe = p95 > QUALITY_SEVERE_P95_MS && p99 > QUALITY_SEVERE_P99_MS;
+    const pressure = p95 > QUALITY_DOWN_P95_MS && p99 > QUALITY_DOWN_P99_MS;
+    const headroom = p95 <= QUALITY_UP_P95_MS && p99 <= QUALITY_UP_P99_MS;
     // Sample gate: fewer than 120 recent valid samples decides
-    // nothing (and clears any dwell built on stale evidence).
-    if (typeof sample.frames !== 'number' || sample.frames < QUALITY_MIN_SAMPLES) {
+    // nothing (and clears any dwell built on stale evidence) —
+    // except the severe unknown fallback below, which may run
+    // on QUALITY_SEVERE_FALLBACK_MIN_SAMPLES because 120
+    // samples inside the 10s window is unreachable below
+    // 12fps (V3.2689). Below that floor nothing decides.
+    if (typeof sample.frames !== 'number' ||
+        sample.frames < QUALITY_SEVERE_FALLBACK_MIN_SAMPLES) {
       downSince = null;
       fallbackSince = null;
       upSince = null;
       return;
     }
-    const severe = p95 > QUALITY_SEVERE_P95_MS && p99 > QUALITY_SEVERE_P99_MS;
-    const pressure = p95 > QUALITY_DOWN_P95_MS && p99 > QUALITY_DOWN_P99_MS;
-    const headroom = p95 <= QUALITY_UP_P95_MS && p99 <= QUALITY_UP_P99_MS;
+    const fullSampleGate = sample.frames >= QUALITY_MIN_SAMPLES;
     // Never shed graphics quality for a CPU bottleneck or a
     // low-confidence classification — no guessing. The one measured
     // exception is the unknown fallback below: severe sustained
     // presented-frame pressure while GPU timing is unavailable and
     // simulation is not the dominant share.
     const mayShed =
+      fullSampleGate &&
       (sample.bottleneck === 'gpu' || sample.bottleneck === 'mixed') &&
       typeof sample.bottleneckConfidence === 'number' &&
       sample.bottleneckConfidence >= QUALITY_MIN_BOTTLENECK_CONFIDENCE;
@@ -330,7 +349,7 @@ export function createQualityGovernor(
       ) {
         setTier((tier + 1) as QualityTier, 'auto-down', t);
       }
-    } else if (headroom && tier > 0) {
+    } else if (headroom && tier > 0 && fullSampleGate) {
       downSince = null;
       fallbackSince = null;
       if (upSince === null) upSince = t;

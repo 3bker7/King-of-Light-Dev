@@ -1,6 +1,6 @@
 {
- "version": "V3.2688",
- "digest": "0e5d7c5af024aab69a39e16bf87357ff05206d0aac34255015681bc7bdc24048",
+ "version": "V3.2689",
+ "digest": "e73cdc822053f91d4ab4d809b560d4f27f3f3ff57d659a924bd4dd4f19546754",
  "files": [
   {
    "path": "index.html",
@@ -1296,7 +1296,7 @@
   },
   {
    "path": "src/game/qualityGovernor.ts",
-   "sha256": "252449ea7cf153aff61ca3274ccb02864ae4658bbcd61014e000d70078ac7610"
+   "sha256": "73bb7277fd12732e8cacf454ee7893bca248295b71ca73911a2f48dd6327f260"
   },
   {
    "path": "src/game/quarrelResolution.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9dda2c6651a84dde2ad894fb7a88618047e2b58bd4493eb8162f45ade55856a9"
+   "sha256": "4733b731bfb2b5dd6c5bb71fe9a0d764488bebff21b4fd0c0617330c91afa113"
   },
   {
    "path": "src/game/visas.ts",
