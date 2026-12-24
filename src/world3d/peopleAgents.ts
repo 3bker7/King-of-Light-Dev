@@ -6855,7 +6855,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         a.stateTimer = 0;
         this.assignNextRoutine(a);
       } else if (
-        (a.state === 'TO_BREAK' || a.state === 'ON_BREAK') &&
+        (a.state === 'TO_BREAK' || a.state === 'ON_BREAK' ||
+          (a.state === 'RETURNING_FROM_PRAYER' &&
+            a.prayerReturnTarget === 'break')) &&
         a.activeBreakSpot &&
         !a.insideBuilding &&
         !this.breakSpots.some(
@@ -6878,8 +6880,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         // a street stroll, or home. A street stroll
         // (activeBreakSpot null) never reaches here,
         // and indoor ON_BREAK exits via the indoor
-        // branch above.
+        // branch above. V3.2674: the same stale spot
+        // is booked by an evening prayer return
+        // (RETURNING_FROM_PRAYER, returnTarget break)
+        // whose arrival reads it the same way — he
+        // turned back nowhere and entered / idled on
+        // the empty plot. Clear the prayer-return
+        // fields too so the fresh routine is not
+        // read as a prayer flow.
         a.activeBreakSpot = null;
+        a.prayerReturnTarget = null;
+        a.prayerMosqueSpot = null;
         a.state = 'WAITING';
         a.stateTimer = 0;
         this.assignNextRoutine(a);

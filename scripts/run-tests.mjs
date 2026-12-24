@@ -1816,6 +1816,7 @@ export const CURATED = [
   'tests/v32671-mosque-entry-exit-gate-test.ts',
   'tests/v32672-clinic-demolish-walk-test.ts',
   'tests/v32673-leisure-venue-demolish-test.ts',
+  'tests/v32674-prayer-return-venue-demolish-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
