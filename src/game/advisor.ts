@@ -1165,7 +1165,11 @@ export function advisorIdleProductionCube(
   // same way, although tea/sheep (also non-sellable) stood
   // in the list and cotton/flax gather beside sheep for
   // clothing — a stopped one ordered a shop before repair.
-  const themes=wanted?[wanted]:['wheat_farm','farm','sea','orchard','palm_grove','apiary','tea_farm','pasture','sheep_pasture','cotton_farm','flax_farm','rubber_grove','bakery','mill'];
+  // V3.2606: every category-'mines' gatherer (forest,
+  // quarry, coal/iron/copper/gold/gem mines, oil well)
+  // was absent too — a stopped wood/stone/metal gatherer
+  // beside sellable bread ordered a shop before repair.
+  const themes=wanted?[wanted]:['wheat_farm','farm','sea','orchard','palm_grove','apiary','tea_farm','pasture','sheep_pasture','cotton_farm','flax_farm','rubber_grove','forest','quarry','coal_mine','iron_mine','copper_mine','gold_mine','gem_mine','oil_well','bakery','mill'];
   for(const themeId of themes){
     // Per-cube truth (V3.2536): a full-crew building must not
     // hide a second building of the same theme stuck on a
