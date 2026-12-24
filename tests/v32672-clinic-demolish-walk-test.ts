@@ -57,7 +57,7 @@ const guard = agents.slice(guardAt,
 ok('safety guard found', guardAt > 0);
 ok('mosque demolish branch still there',
   guard.includes("a.state === 'TO_PRAYER'") &&
-  guard.includes('!this.mosqueSpots.has(a.prayerMosqueSpot.cubeId)'));
+  guard.includes('s.slot === a.prayerMosqueSpot?.slot'));
 ok('indoor demolish branch still there',
   guard.includes("a.state === 'ENTERING_BUILDING'") &&
   guard.includes('a.activeDoorAnchor'));

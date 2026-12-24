@@ -110,7 +110,7 @@ ok('branch turns back via WAITING then re-routines',
 
 // Neighbour law preserved.
 ok('mosque, indoor, clinic and leisure guards still there',
-  guard.includes('!this.mosqueSpots.has(a.prayerMosqueSpot.cubeId)') &&
+  guard.includes('s.slot === a.prayerMosqueSpot?.slot') &&
   guard.includes('a.activeDoorAnchor') &&
   guard.includes("a.state === 'TO_CLINIC'") &&
   guard.includes("a.playKind === 'venue'"));

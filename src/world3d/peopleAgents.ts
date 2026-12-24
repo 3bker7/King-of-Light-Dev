@@ -465,6 +465,12 @@ export interface BreakAnchorSpot {
   doorstep: AnchorPoint;
   faceTarget: AnchorPoint;
   approachOffset: { dRow: number; dCol: number };
+  // V3.2682: the exact slot this spot was booked
+  // from, when the booking knows it (mosque spots
+  // do). A cube can hold a mosque in both slots,
+  // so cubeId alone cannot tell HIS mosque from
+  // the other slot's (same law as clinic V3.2681).
+  slot?: SlotIndex;
 }
 
 /** Articulated limb pivots of the Round-1 humanoid citizen model. */
@@ -1380,7 +1386,11 @@ export class PeopleAgentsManager {
   }>();
   private advisorCubeId: number | null = null;
   // V5 Prompt 2 Element 2: Mosque anchors, prayer completion callback & off-screen attendee timers
-  private mosqueSpots = new Map<number, BreakAnchorSpot>();
+  // V3.2682: every standing mosque slot of a cube,
+  // not one spot per cube — the second slot used
+  // to overwrite the first, so a booked slot could
+  // not be told from the other slot's mosque.
+  private mosqueSpots = new Map<number, BreakAnchorSpot[]>();
   private onPrayerCompleted?: (sessionId: number, citizenId: number) => void;
   private offscreenPrayerTimers = new Map<
     number,
@@ -5095,7 +5105,12 @@ export class PeopleAgentsManager {
       // walking/entering/praying; otherwise route him again.
       if (a.prayerSessionId === session.id && this.isInPrayerFlow(a.state)) continue;
 
-      const mosqueSpot = this.mosqueSpots.get(mosqueCubeId);
+      // V3.2682: book a standing mosque slot of the
+      // cube (the last one, as the old one-spot map
+      // effectively did); the booked slot is his
+      // mosque's identity from here on.
+      const mosqueSlots = this.mosqueSpots.get(mosqueCubeId);
+      const mosqueSpot = mosqueSlots?.[mosqueSlots.length - 1];
       if (!mosqueSpot) continue;
 
       this.exitIndoorAtDoorstep(a);
@@ -5146,7 +5161,8 @@ export class PeopleAgentsManager {
         ) {
           continue;
         }
-        const mosqueSpot = this.mosqueSpots.get(att.mosqueCubeId);
+        const mosqueSlots = this.mosqueSpots.get(att.mosqueCubeId);
+        const mosqueSpot = mosqueSlots?.[mosqueSlots.length - 1];
         if (!mosqueSpot || !this.streetGrid) continue;
         const cit = this.citizenById.get(att.citizenId);
         if (!cit) continue;
@@ -6090,10 +6106,13 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             doorstep: anchors.doorstep,
             faceTarget: anchors.faceTarget,
             approachOffset: anchors.approachOffset,
+            slot: entry.slot,
           };
           this.breakSpots.push(spot);
           if (entry.themeId === 'mosque') {
-            this.mosqueSpots.set(c.id, spot);
+            const slots = this.mosqueSpots.get(c.id) ?? [];
+            slots.push(spot);
+            this.mosqueSpots.set(c.id, slots);
           }
         }
 
@@ -6880,7 +6899,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           a.state === 'ENTERING_MOSQUE' ||
           a.state === 'PRAYING') &&
         a.prayerMosqueSpot &&
-        !this.mosqueSpots.has(a.prayerMosqueSpot.cubeId)
+        // V3.2682: identity is cubeId+slot — a mosque
+        // standing in the same cube's other slot is a
+        // different mosque, and matching cubeId alone
+        // still received him at the booked slot's dead
+        // door to pray inside the empty half. A spot
+        // booked without a slot keeps the old cube law.
+        !(this.mosqueSpots.get(a.prayerMosqueSpot.cubeId) ?? []).some(
+          (s) =>
+            a.prayerMosqueSpot?.slot === undefined ||
+            s.slot === a.prayerMosqueSpot?.slot
+        )
       ) {
         // V3.2670: step out through the demolished
         // mosque's door like every other indoor exit
@@ -9111,10 +9140,34 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 }
               } else if (a.state === 'TO_PRAYER') {
                 // V5 Prompt 2 Element 2: Arrived at mosque doorstep -> step into mosque door
-                a.state = 'ENTERING_MOSQUE';
-                a.enterDoorTimer = ENTER_DOOR_DURATION;
-                a.enterStartX = a.x;
-                a.enterStartZ = a.z;
+                // V3.2682: enter only while the exact
+                // booked slot still stands — the sync
+                // guard may not have run since his slot
+                // was demolished, and the other slot's
+                // mosque is not entered through his
+                // door. No match: turn back here; the
+                // prayer sync re-dispatches him to a
+                // standing mosque of the session.
+                const booked = a.prayerMosqueSpot;
+                const standing =
+                  booked !== null &&
+                  (this.mosqueSpots.get(booked.cubeId) ?? []).some(
+                    (s) =>
+                      booked.slot === undefined ||
+                      s.slot === booked.slot
+                  );
+                if (!standing) {
+                  a.prayerMosqueSpot = null;
+                  a.prayerReturnTarget = null;
+                  a.state = 'WAITING';
+                  a.stateTimer = 0;
+                  this.assignNextRoutine(a);
+                } else {
+                  a.state = 'ENTERING_MOSQUE';
+                  a.enterDoorTimer = ENTER_DOOR_DURATION;
+                  a.enterStartX = a.x;
+                  a.enterStartZ = a.z;
+                }
               } else if (a.state === 'RETURNING_FROM_PRAYER') {
                 const returnTarget = a.prayerReturnTarget;
                 a.prayerMosqueSpot = null;

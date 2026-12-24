@@ -40,7 +40,7 @@ ok('guard listed', readFileSync('scripts/run-tests.mjs', 'utf8')
 
 const agents = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const branchAt = agents.indexOf(
-  '!this.mosqueSpots.has(a.prayerMosqueSpot.cubeId)');
+  's.slot === a.prayerMosqueSpot?.slot');
 const branch = agents.slice(branchAt,
   agents.indexOf('} else if (', branchAt));
 ok('demolished-mosque branch found', branchAt > 0);

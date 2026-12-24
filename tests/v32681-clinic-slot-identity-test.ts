@@ -103,7 +103,7 @@ ok('arrival no match clears spot, WAITING, re-routines',
 
 // Neighbour law preserved.
 ok('mosque, leisure and school guards still there',
-  guard.includes('!this.mosqueSpots.has(a.prayerMosqueSpot.cubeId)') &&
+  guard.includes('s.slot === a.prayerMosqueSpot?.slot') &&
   guard.includes("a.playKind === 'venue'") &&
   guard.includes("a.playKind === 'school'"));
 
