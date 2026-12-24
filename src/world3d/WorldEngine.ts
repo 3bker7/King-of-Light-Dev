@@ -5655,7 +5655,14 @@ export class WorldEngine {
             a.x += (dx / dist) * step;
             a.z += (dz / dist) * step;
             a.mesh.position.set(a.x, 0.28 + Math.abs(Math.sin(this.elapsedTime * 6 + i)) * 0.06, a.z);
-            a.mesh.rotation.y = Math.atan2(-dz, dx);
+            // V3.2646: turn like a living creature — the
+            // heading was assigned directly, so a fresh
+            // target after a graze pause (or the first leg
+            // from spawn heading 0) snapped the animal up
+            // to ~180deg in one frame while citizens turn
+            // at a bounded rate.
+            a.mesh.rotation.y = turnToward(
+              a.mesh.rotation.y, Math.atan2(-dz, dx), dt);
           }
         }
       }
