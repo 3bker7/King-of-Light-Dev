@@ -3961,9 +3961,14 @@ export class PeopleAgentsManager {
       // Farm law: a cached dwell point is re-proven against the
       // current kingdom — a field built where he used to stand
       // evicts the claim instead of letting him dwell in crops.
+      // V3.2655: the pinch clause venueDwellPoint already had —
+      // a building raised beside the booked point can shrink
+      // its free span under the two-abreast 1.05 without a
+      // footprint/water hit, and he kept parking in the slit.
       if (
         !this.pointInFootprintNear(cached.x, cached.z) &&
-        !isPointOverWater(cached.x, cached.z, this.seaCoords)
+        !isPointOverWater(cached.x, cached.z, this.seaCoords) &&
+        !(this.streetGrid && isCorridorPinchPoint(this.streetGrid, cached.x, cached.z))
       ) {
         return cached;
       }
