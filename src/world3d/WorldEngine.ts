@@ -119,7 +119,6 @@ import {
   type TapTargetHit,
 } from './tapTargetPick';
 import {
-  buildOrganicLoopShape,
   buildOrganicShoreLoop,
   extendSeaLoopToHorizon,
   CELL_SIZE,
@@ -145,13 +144,16 @@ import {
   setOwnedCoordsForTerrain,
   setNeighbourKingdomCenters,
   PLAYABLE_HALF,
-  sampleRoundedLoopPoints3D,
   TERRAIN_SEGMENTS,
   TERRAIN_SIZE,
   WORLD_HORIZON,
   WATER_SURFACE_Y,
   worldToCell,
 } from './worldMath';
+import {
+  buildOrganicLoopShape,
+  sampleRoundedLoopPoints3D,
+} from './worldShape';
 // Placement-camera freedom (owner live defect 21:01, 2026-12-05): the
 // drag / edge-pan / inertia decision math lives in this pure module so
 // the headless test measures the shipped numbers; the engine below

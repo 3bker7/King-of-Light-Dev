@@ -14,13 +14,14 @@ import assert from 'node:assert/strict';
 import { GAME_VERSION } from '../src/game/updateGuard';
 import { SEEDED_SEA_COORDS } from '../src/game/constants';
 import {
-  buildOrganicLoopShape, buildOrganicShoreLoop, cellToWorldCenter,
+  buildOrganicShoreLoop, cellToWorldCenter,
   extractUnionLoops, extendSeaLoopToHorizon, getSeaBasinBlendAt,
   getSeaShoreDistAt, getTerrainHeightAt, isWithinKingdomStrip,
   kingdomTerrainPatternIndex, KINGDOM_LENGTH_BACK_PLOTS,
   KINGDOM_LENGTH_FRONT_PLOTS, KINGDOM_MAX_LENGTH_PLOTS,
   KINGDOM_MAX_WIDTH_PLOTS, setOwnedCoordsForTerrain, WATER_SURFACE_Y,
 } from '../src/world3d/worldMath';
+import { buildOrganicLoopShape } from '../src/world3d/worldShape';
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };

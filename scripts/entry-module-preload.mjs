@@ -5,6 +5,10 @@
 // paints the welcome screen and yields. Their static
 // closure (App + initializeGame + citizens +
 // three.core + goldLedger + openWorld, 2,722,211 B
+// V3.2691: three.core decoupled from that closure
+// (worldMath local clamp/smoothstep, Shape builders
+// in lazy worldShape) — five chunks preload now,
+// three.core stays lazy with WorldCanvas.
 // raw in the V3.2686 build) was invisible to the
 // browser preload scanner until that moment, so cold
 // entry paid a dead discovery sequence while the
@@ -14,13 +18,13 @@
 // exactly that closure into generated index.html
 // changes fetch timing only: same files, no extra
 // bytes, no order/cap/identity/save change. Lazy
-// chunks (WorldCanvas, Firestore, Admin, WorldMap)
+// chunks (WorldCanvas, three.core, Firestore,
+// Admin, WorldMap)
 // are never preloaded here.
 const ENTRY_CLOSURE = [
   { pattern: /^assets\/App-[^/]+\.js$/, priority: 'high' },
   { pattern: /^assets\/initializeGame-[^/]+\.js$/, priority: 'high' },
   { pattern: /^assets\/citizens-[^/]+\.js$/, priority: null },
-  { pattern: /^assets\/three\.core-[^/]+\.js$/, priority: null },
   { pattern: /^assets\/goldLedger-[^/]+\.js$/, priority: null },
   { pattern: /^assets\/openWorld-[^/]+\.js$/, priority: null },
 ];

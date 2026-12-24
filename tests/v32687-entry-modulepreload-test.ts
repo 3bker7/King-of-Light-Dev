@@ -56,8 +56,8 @@ if (existsSync(helperPath)) {
     'assets/WorldMapOverlay-D7J9Cvln.js',
     'assets/index-XeYia5mp.css',
   ]);
-  ok('exactly the six closure chunks preloaded',
-    links.length === 6, JSON.stringify(links));
+  ok('exactly the five closure chunks preloaded',
+    links.length === 5, JSON.stringify(links));
   ok('App and initializeGame preloaded first, high priority',
     links[0].includes('/assets/App-')
       && links[0].includes('fetchpriority="high"')
@@ -65,11 +65,11 @@ if (existsSync(helperPath)) {
       && links[1].includes('fetchpriority="high"'),
     JSON.stringify(links.slice(0, 2)));
   ok('shared closure chunks preloaded',
-    ['citizens-', 'three.core-', 'goldLedger-', 'openWorld-']
+    ['citizens-', 'goldLedger-', 'openWorld-']
       .every((p) => links.some((l) => l.includes(`/assets/${p}`))),
     JSON.stringify(links));
   ok('lazy chunks never preloaded',
-    !links.some((l) => /WorldCanvas|index\.esm|AdminConsolePanel|WorldMapOverlay/.test(l)),
+    !links.some((l) => /WorldCanvas|three\.core|index\.esm|AdminConsolePanel|WorldMapOverlay/.test(l)),
     JSON.stringify(links));
   ok('links are modulepreload with crossorigin',
     links.every((l) => l.includes('rel="modulepreload"')

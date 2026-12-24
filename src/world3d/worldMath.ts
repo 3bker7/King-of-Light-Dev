@@ -1,6 +1,22 @@
-import * as THREE from 'three';
 import { GRID_SIZE } from '../game/constants';
 import type { Cube, SlotIndex } from '../game/types';
+
+// V3.2691 entry performance: identical local copies
+// of THREE.MathUtils.clamp/smoothstep (same formulas,
+// edges included). Importing three here dragged
+// three.core (282,683 B) into the App entry closure
+// for two arithmetic helpers; the Shape builders
+// that truly need three live in worldShape.ts on
+// the lazy world side. Terrain values unchanged.
+export function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+export function smoothstep(x: number, min: number, max: number): number {
+  if (x <= min) return 0;
+  if (x >= max) return 1;
+  const t = (x - min) / (max - min);
+  return t * t * (3 - 2 * t);
+}
 
 export const CELL_SIZE = 10;export const PLAYABLE_SIZE = GRID_SIZE * CELL_SIZE; // 120 units
 export const PLAYABLE_HALF = PLAYABLE_SIZE / 2; // 60 units
@@ -320,8 +336,8 @@ export function getLandformWeightsAt(x: number, z: number): LandformWeights {
   const wz = sp.z + warpZ;
   const plateauNoise = fbmNoise((wx - 45) * 0.019 + (45 * 0.03 - 16), (wz - 45) * 0.019 + (45 * 0.03 + 20));
   const plainNoise = fbmNoise((wx - 45) * 0.021 + (45 * 0.034 - 4.8), (wz - 45) * 0.021 + (45 * 0.034 + 9.1));
-  const plateau = THREE.MathUtils.smoothstep(plateauNoise + terrainSeedOffsets.bias, -0.18, 0.34);
-  const plain = THREE.MathUtils.smoothstep(plainNoise - terrainSeedOffsets.bias, -0.18, 0.34) * (1 - plateau);
+  const plateau = smoothstep(plateauNoise + terrainSeedOffsets.bias, -0.18, 0.34);
+  const plain = smoothstep(plainNoise - terrainSeedOffsets.bias, -0.18, 0.34) * (1 - plateau);
   const desert = Math.max(0.08, 1 - plateau - plain);
   const d2 = desert ** 1.25, p2 = plain ** 1.25, t2 = plateau ** 1.25;
   const sum = d2 + p2 + t2;
@@ -386,8 +402,8 @@ export function getBaseDesertHeight(x: number, z: number): number {
   // relief put full outer dunes on one side of the kingdom only.
   const distKingdom = Math.hypot(x - 45, z - 45);
   const sp = seededPoint(x, z);
-  const edgeFactor = THREE.MathUtils.smoothstep(distKingdom, 46, 125);
-  const relief = 0.35 + 0.65 * THREE.MathUtils.smoothstep(distKingdom, 24, 75);
+  const edgeFactor = smoothstep(distKingdom, 46, 125);
+  const relief = 0.35 + 0.65 * smoothstep(distKingdom, 24, 75);
   const w = getLandformWeightsAt(x, z);
   const gentleCenter = fbmNoise(sp.x * 0.025, sp.z * 0.025) * 0.22;
   const outerDunes =
@@ -401,7 +417,7 @@ export function getBaseDesertHeight(x: number, z: number): number {
   // saturates across the plateau core (smoothstep of the same
   // weight that paints it) with a whisper of terracing, instead of
   // a dirt-coloured lump that keeps rising to a point.
-  const plateauCore = THREE.MathUtils.smoothstep(w.plateau, 0.15, 0.9);
+  const plateauCore = smoothstep(w.plateau, 0.15, 0.9);
   // V2.5: organic mesa — top undulates gently and slopes erode
   // unevenly, instead of a sharp-edged geometric slab.
   const slopeBand = plateauCore * (1 - plateauCore) * 4;
@@ -414,7 +430,7 @@ export function getBaseDesertHeight(x: number, z: number): number {
   const plateauH = plateauRaw +
     Math.sin(plateauRaw * 2.4) * 0.06 * plateauCore;
   // Round-1 graphics: a far dune ridge for horizon silhouette.
-  const ridgeFactor = THREE.MathUtils.smoothstep(distKingdom, 64, 155);
+  const ridgeFactor = smoothstep(distKingdom, 64, 155);
   const duneRidge =
     ridgeFactor === 0
       ? 0
@@ -563,15 +579,15 @@ export function getSeaShoreDistAt(
   if (corner && x > corner.x - 14 && z < corner.z + 14) {
     const arc = Math.hypot(x - corner.x, z - corner.z) - 9.5;
     const k = 5;
-    const h = THREE.MathUtils.clamp(0.5 + 0.5 * (arc - d) / k, 0, 1);
+    const h = clamp(0.5 + 0.5 * (arc - d) / k, 0, 1);
     d = arc * (1 - h) + d * h - k * h * (1 - h);
   }
   // V2.8: noise applies on BOTH sides of the edge (fading deep
   // inside), otherwise the dist=0 contour is not where the water
   // polygon — offset by the same noise — actually sits.
-  const w = THREE.MathUtils.clamp((d + 6) / 3, 0, 1);
+  const w = clamp((d + 6) / 3, 0, 1);
   // Keep water off the kingdom platform south of the corner.
-  const platformGuard = corner ? THREE.MathUtils.smoothstep(z, corner.z, corner.z + 10) * 7 : 0;
+  const platformGuard = corner ? smoothstep(z, corner.z, corner.z + 10) * 7 : 0;
   return d + shoreNoiseAt(x, z) * w + platformGuard;
 }
 
@@ -596,7 +612,7 @@ export function getSeaBasinBlendAt(
   // beach, 4.5→10.5u.
   if (d <= 5.5) return 1; // V3.1 widened: stronger shore noise compressed dry band
   if (d >= 11.5) return 0;
-  return 1 - THREE.MathUtils.smoothstep(d, 5.5, 11.5);
+  return 1 - smoothstep(d, 5.5, 11.5);
 }
 
 // V2.8 beach profile on the ONE shoreline distance: terrain
@@ -608,11 +624,11 @@ export function getSeaBasinBlendAt(
 // and land overlapped.
 function getSeaBasinHeightAt(dist: number): number {
   if (dist <= 0) {
-    const deep = THREE.MathUtils.smoothstep(-dist, 0, 6.5); // V3.1253 gentler seabed slope
+    const deep = smoothstep(-dist, 0, 6.5); // V3.1253 gentler seabed slope
     return WATER_SURFACE_Y - 0.02 - 1.9 * deep;
   }
   return WATER_SURFACE_Y + 0.02 +
-    THREE.MathUtils.smoothstep(dist, 0, 8) * 0.75;
+    smoothstep(dist, 0, 8) * 0.75;
 }
 
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.
@@ -624,7 +640,7 @@ export function getSeaDepressionAt(
   if (seaCoords.length === 0) return 0;
   const minBoxDist = getSeaBoxDistAt(x, z, seaCoords);
   if (minBoxDist > 2.8) return 0;
-  const t = 1 - THREE.MathUtils.smoothstep(minBoxDist, -2.0, 2.8);
+  const t = 1 - smoothstep(minBoxDist, -2.0, 2.8);
   return SEA_DEPTH * t;
 }
 
@@ -649,7 +665,7 @@ export function neighbourClearanceAt(x: number, z: number): number {
     const dx = Math.max(Math.abs(x - c.x) - 62, 0);
     const dz = Math.max(Math.abs(z - c.z) - 62, 0);
     const d = Math.hypot(dx, dz);
-    const v = 1 - THREE.MathUtils.smoothstep(d, 0, 28);
+    const v = 1 - smoothstep(d, 0, 28);
     if (v > best) best = v;
   }
   return best;
@@ -708,7 +724,7 @@ export function getOwnedBlendAt(
   }
 
   if (minDist > 3.2) return 0;
-  return 1 - THREE.MathUtils.smoothstep(minDist, 0, 3.2);
+  return 1 - smoothstep(minDist, 0, 3.2);
 }
 
 // V3.40 (V3.39 sim: houses flat patch, diamond shop red slab, huge
@@ -735,7 +751,7 @@ export function neighbourTerrainHeightAt(
   }
   const flat = ownedCoords.length === 0
     ? 0
-    : 1 - THREE.MathUtils.smoothstep(minDist, 6, 22);
+    : 1 - smoothstep(minDist, 6, 22);
   const relief = Math.min(1.5, Math.max(0, getBaseDesertHeight(x, z)) * 0.35);
   return relief * (1 - flat);
 }
@@ -749,7 +765,7 @@ export function neighbourTerrainHeightAt(
 // on a floating plate. px/pz are patch-local (centre 0,0).
 export function neighbourPatchEdgeBlend(px: number, pz: number): number {
   const borderDist = Math.max(Math.abs(px), Math.abs(pz));
-  return 1 - THREE.MathUtils.smoothstep(borderDist, 68, 90);
+  return 1 - smoothstep(borderDist, 68, 90);
 }
 export function neighbourPatchHeightAt(
   px: number,
@@ -1185,91 +1201,6 @@ export function buildOrganicShoreLoop(
   pts.length = 0;
   pts.push(...dense);
   return pts;
-}
-
-// Smooth closed shape through organic shore points (Shape.y = -z).
-export function buildOrganicLoopShape(
-  loop: Array<{ x: number; z: number }>
-): THREE.Shape {
-  const shape = new THREE.Shape();
-  const v = loop.map((p) => new THREE.Vector2(p.x, -p.z));
-  shape.moveTo(v[0].x, v[0].y);
-  // V3.2: dense SDF contour — splineThru overshoots into spikes;
-  // direct segments through Chaikin-smoothed points stay round.
-  if (v.length > 40) {
-    for (const p of v.slice(1)) shape.lineTo(p.x, p.y);
-  } else {
-    shape.splineThru([...v.slice(1), v[0]]);
-  }
-  shape.closePath();
-  return shape;
-}
-
-// Creates a smooth rounded THREE.Shape (in XY where Shape.y = -World.z for rotateX(-PI/2))
-export function buildRoundedLoopShape(
-  loop: Array<{ x: number; z: number }>,
-  cornerRadius = 3.2
-): THREE.Shape {
-  const shape = new THREE.Shape();
-  const n = loop.length;
-
-  const getCornerTrim = (i: number) => {
-    const prev = loop[(i - 1 + n) % n];
-    const curr = loop[i];
-    const next = loop[(i + 1) % n];
-
-    const v1x = prev.x - curr.x;
-    const v1z = prev.z - curr.z;
-    const len1 = Math.hypot(v1x, v1z) || 1;
-    const v2x = next.x - curr.x;
-    const v2z = next.z - curr.z;
-    const len2 = Math.hypot(v2x, v2z) || 1;
-
-    const r = Math.min(cornerRadius, len1 * 0.45, len2 * 0.45);
-    return {
-      before: { x: curr.x + (v1x / len1) * r, z: curr.z + (v1z / len1) * r },
-      corner: curr,
-      after: { x: curr.x + (v2x / len2) * r, z: curr.z + (v2z / len2) * r },
-    };
-  };
-
-  const first = getCornerTrim(0);
-  shape.moveTo(first.before.x, -first.before.z);
-  shape.quadraticCurveTo(
-    first.corner.x,
-    -first.corner.z,
-    first.after.x,
-    -first.after.z
-  );
-
-  for (let i = 1; i < n; i++) {
-    const t = getCornerTrim(i);
-    shape.lineTo(t.before.x, -t.before.z);
-    shape.quadraticCurveTo(t.corner.x, -t.corner.z, t.after.x, -t.after.z);
-  }
-
-  shape.closePath();
-  return shape;
-}
-
-// Samples points along a rounded perimeter loop in 3D world space for smooth ground ribbons
-export function sampleRoundedLoopPoints3D(
-  loop: Array<{ x: number; z: number }>,
-  seaCoords: Array<{ x: number; z: number }>,
-  yOffset = 0.22,
-  cornerRadius = 2.8
-): THREE.Vector3[] {
-  const shape = buildRoundedLoopShape(loop, cornerRadius);
-  const pts2d = shape.getSpacedPoints(Math.max(48, loop.length * 14));
-  // Drop duplicate last point because CatmullRomCurve3 is closed
-  if (pts2d.length > 2) pts2d.pop();
-
-  return pts2d.map((p) => {
-    const wx = p.x;
-    const wz = -p.y;
-    const wy = getTerrainHeightAt(wx, wz, seaCoords) + yOffset;
-    return new THREE.Vector3(wx, wy, wz);
-  });
 }
 
 export function getOwnedTerritoryBounds(
