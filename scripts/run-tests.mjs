@@ -1807,6 +1807,7 @@ export const CURATED = [
   'tests/v32662-carrier-spawn-gait-test.ts',
   'tests/v32663-neighbour-spawn-gait-test.ts',
   'tests/v32664-pasture-animal-spawn-heading-test.ts',
+  'tests/v32665-door-exit-heading-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

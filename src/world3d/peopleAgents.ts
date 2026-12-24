@@ -273,6 +273,24 @@ export function fieldRotationInsideWorkplace(
     rotatesBetweenWorkSpots(themeId, workSpotsCount) &&
     isPointInRect(x, z, rect);
 }
+/** V3.2665: heading for stepping out of a door —
+ * outward from the building centre (faceTarget)
+ * through his exit point, in the citizen convention
+ * (rotation 0 faces +z). exitIndoorAtDoorstep made
+ * the invisible body visible at his exit point
+ * without touching rotation.y, so he emerged facing
+ * the door inward (the heading the V3.2647 entry
+ * turn leaves) and his first routed leg started
+ * backwards while the bounded turn caught up. Set
+ * while still invisible: no visible snap. A
+ * degenerate own-point exit stays south. */
+export function doorExitHeading(
+  exit: AnchorPoint, faceTarget: AnchorPoint,
+): number {
+  const dx = exit.x - faceTarget.x;
+  const dz = exit.z - faceTarget.z;
+  return dx === 0 && dz === 0 ? 0 : Math.atan2(dx, dz);
+}
 export function visibleChildReserve(
   targetCount: number, availableChildren: number,
 ): number {
@@ -4711,6 +4729,19 @@ export class PeopleAgentsManager {
       agent.group.position.set(agent.x, y, agent.z);
       agent.bodyPivot.position.y = 0;
       agent.group.scale.setScalar(1);
+      // V3.2665: step out facing outward (see
+      // doorExitHeading), set while still invisible —
+      // never emerge facing back into the building.
+      const exitFaceTarget =
+        agent.activeDoorAnchor?.faceTarget ??
+        ((agent.state === 'PRAYING' || agent.state === 'ENTERING_MOSQUE') &&
+        agent.prayerMosqueSpot
+          ? agent.prayerMosqueSpot.faceTarget
+          : this.guardLivesAtPalace(agent)
+            ? this.palaceSpot.faceTarget
+            : agent.homeSpot.faceTarget);
+      agent.group.rotation.y = doorExitHeading(
+        exitPoint, exitFaceTarget);
       agent.group.visible = true;
     }
     agent.insideBuilding = false;
