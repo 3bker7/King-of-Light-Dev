@@ -1,6 +1,6 @@
 {
- "version": "V3.2642",
- "digest": "3cc7762c16f802646dc7733c3d0c717ee1797af30f79ae6adba9ae55e67e711c",
+ "version": "V3.2643",
+ "digest": "89c26faaa9cbe650bb275d318fba1a5b057c05853591ecd3dbdbac644163e50a",
  "files": [
   {
    "path": "index.html",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9c1b9e3a0bf3d0809cec071ae2d3fe3216b9a8bc76e04774cf621a85f098d9da"
+   "sha256": "4a763ae46b2b5681ceee2784d26f8c968bf551bce0a39ea5ce4c9e1173c8d29b"
   },
   {
    "path": "src/game/visas.ts",
@@ -1652,7 +1652,7 @@
   },
   {
    "path": "src/world3d/neighbourPeopleWalk.ts",
-   "sha256": "39b45973c66fc86766bb4999f8c96c004b5b40625de8619e7309a60b0f670133"
+   "sha256": "cd06958ffe3246acb978114875dab2941cfe4fc1daa49db697cfd5e30f1296ff"
   },
   {
    "path": "src/world3d/peopleAgents.ts",

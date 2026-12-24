@@ -162,6 +162,12 @@ function makeWalker(
   w.speed = 1.6 + nextRand(w) * 0.8; // 1.6..2.4 u/s, owner pace
   w.phase = nextRand(w) * Math.PI * 2;
   pickTarget(w, doorsteps, planner);
+  // V3.2643: spawn facing his leg — heading stayed 0
+  // (north) and bounded turning (V3.2642) walked a
+  // southbound spawn backward while he turned. The
+  // mid-leg offset below preserves this direction;
+  // no-route target is his own point, atan2(0,0)=0.
+  w.heading = Math.atan2(w.toX - w.x, w.toZ - w.z);
   // Start mid-leg only on a direct lawful leg (no route = the
   // straight line may cross sea; routed walkers start at bank).
   if (w.route && w.route.length) return w; // routed: start at bank
