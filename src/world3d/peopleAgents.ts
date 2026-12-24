@@ -6792,6 +6792,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         a.prayerMosqueSpot &&
         !this.mosqueSpots.has(a.prayerMosqueSpot.cubeId)
       ) {
+        // V3.2670: step out through the demolished
+        // mosque's door like every other indoor exit
+        // (personal doorstep point, facing outward,
+        // V3.2665) instead of popping visible where
+        // the hidden/shrunk body stood facing back
+        // inside. Hide first so ENTERING_MOSQUE
+        // (visible, mid door-shrink) takes the same
+        // exit path; a TO_PRAYER walker is already
+        // visible outdoors and is not moved.
+        if (a.state !== 'TO_PRAYER') a.group.visible = false;
+        this.exitIndoorAtDoorstep(a);
         a.group.visible = true;
         a.group.scale.setScalar(1);
         a.prayerMosqueSpot = null;

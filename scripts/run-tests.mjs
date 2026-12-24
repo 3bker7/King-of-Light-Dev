@@ -1812,6 +1812,7 @@ export const CURATED = [
   'tests/v32667-citizen-spawn-heading-test.ts',
   'tests/v32668-pasture-walk-rise-test.ts',
   'tests/v32669-prayer-exit-heading-test.ts',
+  'tests/v32670-mosque-demolish-exit-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

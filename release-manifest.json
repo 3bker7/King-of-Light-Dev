@@ -1,6 +1,6 @@
 {
- "version": "V3.2669",
- "digest": "177074ef28d091e77ce51b7da2dfe5980939d78f12b89e453ffdc6f899186cb8",
+ "version": "V3.2670",
+ "digest": "701527ffabdf4648fefec312d7ce882c65527da63c9e48298b17ade46ca1bc67",
  "files": [
   {
    "path": "index.html",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9cd5dadf6f1a4d1d01bf95b0f85afd1be0c5bb90c4aa647afd61bf830a77aaa0"
+   "sha256": "b2848df39504978003e0ceff70cd41769e79418faf87134d849d8202a124a8a8"
   },
   {
    "path": "src/game/visas.ts",
@@ -1656,7 +1656,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "919c06c8d1e799d3456fb4a75c0dd0609ff0935a93e470736feb6c70c7c9d71f"
+   "sha256": "af7aa69f2a5ae70781a7fc7f84c8835c67963b230ea2e0e8d92e828dc8250c57"
   },
   {
    "path": "src/world3d/placementCamera.ts",
