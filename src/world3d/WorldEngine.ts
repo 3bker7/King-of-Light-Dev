@@ -4889,25 +4889,30 @@ export class WorldEngine {
     this.camera.top = halfH;
     this.camera.bottom = -halfH;
     this.camera.updateProjectionMatrix();
-    this.updateHorizonVisibility();
+    this.updateBackdropVisibility();
   }
 
-  // V3.2692 smoothness: the horizon backdrop is a
-  // full-screen 5-sample terrain layer drawn first
-  // with no depth write; when the opaque detailed
-  // terrain already covers every screen corner it
-  // is pure overdraw (51,200 triangles) no quality
-  // tier shed. Hide it only then — zoomed-out,
-  // panned and visit views keep it exactly as
-  // before, and the shared material/world UV makes
-  // the boundary transition invisible.
-  private updateHorizonVisibility(): void {
-    this.horizonTerrainMesh.visible = !terrainCoversViewport(
+  // V3.2692/V3.2694 smoothness: the horizon backdrop
+  // (full-screen 5-sample terrain, renderOrder -1)
+  // and the sky dome (full-screen gradient shader,
+  // renderOrder -10) both draw first with no depth
+  // write; when the opaque detailed terrain already
+  // covers every screen corner both are pure
+  // overdraw no quality tier shed. Hide them only
+  // then — zoomed-out, panned and visit views keep
+  // both exactly as before, the scene background
+  // clear colour stays underneath, and the shared
+  // terrain material/world UV makes the horizon
+  // boundary transition invisible.
+  private updateBackdropVisibility(): void {
+    const covered = terrainCoversViewport(
       this.currentTarget.x,
       this.currentTarget.z,
       this.currentFrustumHeight,
       this.viewportWidth / this.viewportHeight
     );
+    this.horizonTerrainMesh.visible = !covered;
+    this.skyDome.visible = !covered;
   }
 
   private updateCameraTransform(): void {
@@ -4915,7 +4920,7 @@ export class WorldEngine {
       .copy(this.currentTarget)
       .addScaledVector(CAM_DIR, CAM_DISTANCE);
     this.camera.lookAt(this.currentTarget);
-    this.updateHorizonVisibility();
+    this.updateBackdropVisibility();
   }
 
   private setRayFromClient(clientX: number, clientY: number): boolean {

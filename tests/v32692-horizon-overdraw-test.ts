@@ -81,6 +81,7 @@ const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 ok('engine imports coverage test',
   /terrainCoversViewport/.test(engine));
 ok('horizon visibility bound to coverage, not constant',
+  /horizonTerrainMesh\.visible\s*=\s*!covered/.test(engine) ||
   /horizonTerrainMesh\.visible\s*=\s*!terrainCoversViewport\(/
     .test(engine));
 ok('horizon still drawn first without depth write',
