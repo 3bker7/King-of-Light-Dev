@@ -7775,20 +7775,31 @@ this.workSpotPoint(agent, agent.workSpotIdx);
   private startCampReturn(c: CampAgent): void {
     c.claimPoint = null;
     const target = this.campSpotPoint(c.campCubeId, c.campSpotIdx);
+    // V3.2650: away truth is where he stands, not where the
+    // routine wishes he were. An unreachable return used to
+    // settle him far from camp with awayFromCamp=false, so
+    // dwell expiry chose a town stroll or spot-shift instead
+    // of retrying home, and faceTarget stayed the stale town
+    // destination or old fire.
+    const here = worldToCell(c.x, c.z);
+    const insideCamp = here !== null && here.id === c.campCubeId;
     if (!target) {
       c.waypoints = [];
       c.waypointIdx = 0;
       c.mode = 'CAMPING';
       c.dwellTimer = 10;
-      c.awayFromCamp = false;
+      c.awayFromCamp = !insideCamp;
+      const fire = this.campFireTarget(c.campCubeId);
+      if (fire) c.faceTarget = fire;
       return;
     }
-    const wps = this.streetGrid
+    const path = this.streetGrid
       ? computeStreetPath(this.streetGrid, c.x, c.z, target, {
           respectCorridors: true,
           respectFields: true,
-        }).waypoints
-      : [target];
+        })
+      : null;
+    const wps = path ? path.waypoints : [target];
     if (wps.length === 0) {
       // Already there (or unreachable): settle where he stands.
       // V3.2648: a homeward walker re-routed by a camp move
@@ -7796,16 +7807,19 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       c.waypoints = [];
       c.waypointIdx = 0;
       c.mode = 'CAMPING';
-      c.awayFromCamp = false;
+      c.awayFromCamp = !insideCamp;
+      c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;
       c.dwellTimer = 8 + visualRandom() * 10;
       return;
     }
     c.waypoints = wps;
     c.waypointIdx = 0;
     c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;
-    // Homeward-bound: the arrival dwell is at camp, so the next
-    // expiry picks a fresh outing instead of returning again.
-    c.awayFromCamp = false;
+    // Homeward-bound: a reachable arrival dwell is at camp, so
+    // the next expiry picks a fresh outing. A partial route to
+    // the nearest reachable cell is still away: arrival expiry
+    // retries the walk home instead of strolling town life.
+    c.awayFromCamp = path ? !path.reachable : false;
     c.mode = 'STROLLING';
   }
 

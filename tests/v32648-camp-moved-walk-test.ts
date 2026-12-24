@@ -57,7 +57,8 @@ ok('unreachable return clears stale old-camp waypoints',
     '      c.waypoints = [];\n' +
     '      c.waypointIdx = 0;\n' +
     "      c.mode = 'CAMPING';\n" +
-    '      c.awayFromCamp = false;\n' +
+    '      c.awayFromCamp = !insideCamp;\n' +
+    '      c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;\n' +
     '      c.dwellTimer = 8 + visualRandom() * 10;'));
 ok('return walk keeps street A* and fire facing',
   agents.includes('private startCampReturn(c: CampAgent): void {') &&

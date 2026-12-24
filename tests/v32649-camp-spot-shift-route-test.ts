@@ -67,7 +67,8 @@ ok('no unconditional direct spot-shift leg remains',
 ok('unreachable return settle chain preserved (the far dwell)',
   agents.includes(
     "      c.mode = 'CAMPING';\n" +
-    '      c.awayFromCamp = false;\n' +
+    '      c.awayFromCamp = !insideCamp;\n' +
+    '      c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;\n' +
     '      c.dwellTimer = 8 + visualRandom() * 10;'));
 ok('camp walk water step law preserved',
   agents.includes(
