@@ -7386,22 +7386,24 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // EVERY sync — and the world syncs every second — so a
             // resident was snapped back before he had taken a step,
             // which is why the camp read as statues («ثابت، مش
-            // ليهم لازمة، وجماد»). Only a camp that MOVED (new
-            // cube) re-pins its dwellers, to the new ground.
+            // ليهم لازمة، وجماد»).
             existing.campCubeId = campCubeId;
             existing.campSpotIdx = spotIdx;
-            // Hardening (linker 2026-12-07): a resident dwelling AWAY
-            // (stroll destination) must not be teleported back either.
-            if (campMoved && existing.mode === 'CAMPING' && !existing.awayFromCamp) {
-              existing.x = wx;
-              existing.z = wz;
-              existing.faceTarget = firePos;
-              existing.group.position.set(wx, wy, wz);
-              existing.bodyPivot.position.y = 0;
-              existing.group.rotation.y = Math.atan2(
-                firePos.x - wx,
-                firePos.z - wz
-              );
+            // V3.2648: a camp that MOVED (its cube was built on,
+            // sold or lost, so a new border cube was picked — up
+            // to 110 units away) used to re-pin dwellers to the
+            // new ground in one sync: position and fire-facing
+            // heading snapped together. Now a resident at camp
+            // or already walking home re-routes through the same
+            // street-A* return walk as a stroll homecoming, from
+            // where he stands, turning at the bounded rate.
+            // Hardening (linker 2026-12-07): a resident dwelling
+            // or strolling AWAY keeps his town destination and
+            // returns to the new cube when his dwell expires.
+            if (campMoved && !existing.awayFromCamp &&
+              (existing.mode === 'CAMPING' ||
+                existing.mode === 'STROLLING')) {
+              this.startCampReturn(existing);
             }
           } else {
             const agentId = CAMP_AGENT_ID_OFFSET + citId;
@@ -7747,6 +7749,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     c.claimPoint = null;
     const target = this.campSpotPoint(c.campCubeId, c.campSpotIdx);
     if (!target) {
+      c.waypoints = [];
+      c.waypointIdx = 0;
+      c.mode = 'CAMPING';
       c.dwellTimer = 10;
       c.awayFromCamp = false;
       return;
@@ -7758,7 +7763,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         }).waypoints
       : [target];
     if (wps.length === 0) {
-      // Already there (or unreachable): settle back at the fire.
+      // Already there (or unreachable): settle where he stands.
+      // V3.2648: a homeward walker re-routed by a camp move
+      // must not keep his stale waypoints to the old ground.
+      c.waypoints = [];
+      c.waypointIdx = 0;
+      c.mode = 'CAMPING';
       c.awayFromCamp = false;
       c.dwellTimer = 8 + visualRandom() * 10;
       return;

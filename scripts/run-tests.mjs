@@ -1790,6 +1790,7 @@ export const CURATED = [
   'tests/v32645-neighbour-catchup-turn-test.ts',
   'tests/v32646-animal-heading-turn-test.ts',
   'tests/v32647-door-entry-heading-turn-test.ts',
+  'tests/v32648-camp-moved-walk-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
