@@ -3137,7 +3137,15 @@ export class PeopleAgentsManager {
         a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
         a.gaitBlend = gaitBlendStep(a.gaitBlend, 0.85, dt) // V3.2480 stride matches pace;
         const groundY = this.getLandHeight(a.x, a.z);
+        // V3.2640: the approach walk renders its bob
+        // like every other walk (main/field/mill/camp);
+        // it slid flat after the frame reset. walkBob
+        // keeps rig bodies on the clip's own bob only.
+        const bob = this.walkBob(a.bodyPivot,
+          Math.abs(Math.sin(a.walkPhase)) *
+          gaitBobAmp(a.role) * a.gaitBob * a.gaitBlend);
         a.group.position.set(a.x, groundY, a.z);
+        a.bodyPivot.position.y = bob;
         this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
       }
     } else {
@@ -3154,6 +3162,10 @@ export class PeopleAgentsManager {
       a.limbs.legR.rotation.x = talkPose.legR;
       a.bodyPivot.rotation.x = talkPose.bodyX + a.stoop;
       a.bodyPivot.rotation.z = talkPose.bodyZ;
+      // V3.2640: render the designed talk lift —
+      // talkPose.bob was discarded after the frame
+      // reset, like WORKING bob before V3.2639.
+      a.bodyPivot.position.y = talkPose.bob;
     }
     a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dx, dz), dt);
     return true;
