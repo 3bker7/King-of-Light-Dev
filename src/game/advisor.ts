@@ -1485,7 +1485,13 @@ export function advisorClothingOpportunity(input: {
   // Really running / dispatching toward clothes: ordering
   // or filling the shop is honest.
   if (factoryWorking) return null;
-  if (weaverWorking && factoryStaffed) return null;
+  // V3.2592: a seated private loss-making factory is
+  // paused by the engine — beside a working weaver it
+  // still sews nothing, so null here ordered/filled a
+  // clothing shop with zero clothes coming. The loss
+  // link below opens it instead (gathering branch law).
+  if (weaverWorking && factoryStaffed &&
+      !blockedLink(['clothing_factory'])?.loss) return null;
   if (gatheringWorking && weaverStaffed && factoryStaffed &&
       !blockedLink(['weaver'])?.loss &&
       !blockedLink(['clothing_factory'])?.loss) return null;
