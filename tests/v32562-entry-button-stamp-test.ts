@@ -17,7 +17,7 @@ const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;
 const entry=readFileSync('src/components/EntryExperience.tsx','utf8');
 const app=readFileSync('src/App.tsx','utf8');
 const overlay=readFileSync('src/components/TutorialOverlay.tsx','utf8');
-ok('version V3.2562',GAME_VERSION==='V3.2562',GAME_VERSION);
+ok('version V3.2574',GAME_VERSION==='V3.2574',GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8')
   .includes("'tests/v32562-entry-button-stamp-test.ts'"));
 ok('feature list always rendered, hidden pre-auth',

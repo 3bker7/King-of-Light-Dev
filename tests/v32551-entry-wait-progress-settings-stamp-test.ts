@@ -21,7 +21,7 @@ const read = (p: string) => readFileSync(p, 'utf8');
 const entry = read('src/components/EntryExperience.tsx');
 const modals = read('src/components/Modals.tsx');
 
-ok('version V3.2551', GAME_VERSION === 'V3.2551', GAME_VERSION);
+ok('version V3.2574', GAME_VERSION === 'V3.2574', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32551-entry-wait-progress-settings-stamp-test.ts'"));
 
@@ -43,10 +43,10 @@ ok('classifying branch keeps percent',
   /entry-state-classifying[\s\S]{0,500}entryWaitProgressEl/
     .test(entry));
 ok('naming cloud wait keeps percent',
-  /entry-state-naming[\s\S]*?cloudGateBlocksEntry && entryWaitProgressEl/
+  /entry-state-naming[\s\S]*?\(cloudGateBlocksEntry \|\| progress < 100\) && entryWaitProgressEl/
     .test(entry));
 ok('returning cloud wait keeps percent',
-  /entry-state-returning[\s\S]*?cloudGateBlocksEntry && entryWaitProgressEl/
+  /entry-state-returning[\s\S]*?\(cloudGateBlocksEntry \|\| progress < 100\) && entryWaitProgressEl/
     .test(entry));
 
 ok('settings imports game version',

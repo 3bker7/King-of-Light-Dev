@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const read = (p: string) => readFileSync(p, 'utf8');
 const src = read('src/components/EntryExperience.tsx');
 
-ok('version V3.2557', GAME_VERSION === 'V3.2557', GAME_VERSION);
+ok('version V3.2574', GAME_VERSION === 'V3.2574', GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32557-entry-wait-100-title-test.ts'"));
 ok('100 title names account check',

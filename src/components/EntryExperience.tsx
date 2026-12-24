@@ -17,6 +17,7 @@ import {
   entryProgressDetail,
   isEntryReady,
   loadingStallNote,
+  monotonicEntryPercent,
   LOADING_TIP_ROTATE_MS,
   pickSmartLoadingTip,
   readKingdomSnapshot,
@@ -654,7 +655,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       ...(authTimedOut ? ['auth'] : []),
     ],
   );
-  const progress = detail.percent;
+  // V3.2574: one shown percent for the whole opening,
+  // seeded from the units the first screen handed over —
+  // branch changes never drop or reset it.
+  const shownPercentRef = useRef(
+    entryProgressDetail(units).percent);
+  const progress = monotonicEntryPercent(
+    shownPercentRef.current, detail);
+  shownPercentRef.current = progress;
   const stallNote = loadingStallNote(loadElapsedMs, detail.pending);
   const loaded = isEntryReady(done);
   // V3.456 rotating loading tips: first tip stays; a long load
@@ -781,7 +789,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     failedUnits: detail.failedUnits,
     timedOutUnits: detail.timedOutUnits,
     pendingUnits: detail.pending.length,
-    percent: detail.percent,
+    percent: progress,
     essentialReady: loaded,
     playerLevel,
     signedIn: !!user,
@@ -1354,7 +1362,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 />
               </label>
               </div>
-              {cloudGateBlocksEntry && entryWaitProgressEl}
+              {(cloudGateBlocksEntry || progress < 100) && entryWaitProgressEl}
               {cloudGateNoteEl}
               <div className="entry-action-row">
               <button
@@ -1393,7 +1401,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               <p className="mt-2 text-sm font-semibold text-[#FBF3DF]/75">
                 مملكتك محفوظة في حسابك، وتُفتح على جهاز آخر.
               </p>
-              {cloudGateBlocksEntry && entryWaitProgressEl}
+              {(cloudGateBlocksEntry || progress < 100) && entryWaitProgressEl}
               {cloudGateNoteEl}
               <div className="entry-action-row">
               <button
@@ -1448,6 +1456,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   حفظ تلقائي في حسابك، يفتح على جهاز آخر
                 </li>
               </ul>
+              {/* V3.2574: essential units can finish at a
+                  partial percent — keep the count visible
+                  here too until loading truly completes. */}
+              {progress < 100 && entryWaitProgressEl}
               {onlineEnabled ? (
                 <>
                   {redirectLost && (

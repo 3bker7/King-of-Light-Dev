@@ -1,6 +1,6 @@
 {
- "version": "V3.2573",
- "digest": "091e68704d2d9e4bf31e608588c25f0be2fa40d9f7c7f60f57746f113a11561b",
+ "version": "V3.2574",
+ "digest": "c7a4ee8c33c27f22c7af7cebda24d031f59fa4b37f8cb008810fa5fc7746ba6b",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "2dc443e4775279c8d57e82860dcd16c99e418021a30a3cfb8de857f663118b43"
+   "sha256": "191481baf99f29e421a4a00f1755caa087eadcbd464356c58b6144a617a55ae4"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -660,7 +660,7 @@
   },
   {
    "path": "src/components/bootMilestone.ts",
-   "sha256": "9af1aa768888d076a69e344109e09c7c9bcdbbad286b81cdf387a8c3921c116b"
+   "sha256": "e5f3a8e6eda8ba817e04fdf21723873b54b4077eece756818369e804040157da"
   },
   {
    "path": "src/components/entryCloudGate.ts",
@@ -1464,7 +1464,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e286a518c6ab99b6ca14e964ec1101caa985b1e700c7a4a4d09b2714ef1149b6"
+   "sha256": "839363dc388d29962c2dd576b4d9f2176c9feb1848d2a4daa902eca3502964e1"
   },
   {
    "path": "src/game/visas.ts",

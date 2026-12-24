@@ -513,6 +513,19 @@ export function entryProgressDetail(
     percent: Math.floor((doneUnits / totalUnits) * 100),
   };
 }
+/** V3.2574 continuity (Instinct live: percent vanished
+ *  mid-load, counter restarted): the shown percent is the
+ *  highest REAL percent reached this opening — it never
+ *  drops or resets when the screen changes branch or
+ *  component, and it reaches 100 only when every unit is
+ *  genuinely done right now. */
+export function monotonicEntryPercent(
+  previousShown: number,
+  detail: { percent: number; doneUnits: number; totalUnits: number },
+): number {
+  const cap = detail.doneUnits >= detail.totalUnits ? 100 : 99;
+  return Math.min(cap, Math.max(previousShown, detail.percent));
+}
 /** Honest stall note: after 8s, name what is actually still pending. */
 export function loadingStallNote(elapsedMs: number, pendingLabels: string[]): string | null {
   if (elapsedMs < 8000 || pendingLabels.length === 0) return null;

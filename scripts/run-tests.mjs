@@ -1717,6 +1717,7 @@ export const CURATED = [
   'tests/v32571-grove-apiary-worker-body-test.ts',
   'tests/v32572-advisor-tabs-visible-test.ts',
   'tests/v32573-advisor-unemployment-working-age-test.ts',
+  'tests/v32574-entry-progress-continuity-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
