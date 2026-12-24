@@ -352,6 +352,20 @@ const measure = (doc: FakeDoc) =>
     JSON.stringify(r.cards[0]));
 }
 
+{
+  // getComputedStyle throwing is unmeasured, never
+  // visible: clipped with zero hit calls (ChatGPT audit).
+  const doc = scene(300);
+  (doc.defaultView as any).getComputedStyle = () => {
+    throw new Error('no style');
+  };
+  const r = measure(doc);
+  ok('computed-style failure fails closed',
+    r.cards[0].centreHit === 'clipped' && doc.hitCalls === 0 &&
+    r.cards[0].visibleRect === null,
+    JSON.stringify(r.cards[0]));
+}
+
 let sim: any = createFreshGameState(1700000000000, 4242);
 for (let i = 0; i < 60; i++)
   sim = gameReducer(sim, { type: 'TICK' } as any);

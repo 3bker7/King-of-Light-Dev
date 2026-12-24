@@ -1763,6 +1763,7 @@ export const CURATED = [
   'tests/v32617-kiln-furnace-tend-action-test.ts',
   'tests/v32618-craft-field-tend-action-test.ts',
   'tests/v32619-build-card-scroll-clip-test.ts',
+  'tests/v32620-mill-bakery-standing-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

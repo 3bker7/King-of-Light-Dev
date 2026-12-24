@@ -2789,9 +2789,33 @@ export function getChainBuildingStatus(
   });
   const first = conditions[0];
   const state: ChainBuildingStateKind = first ? first.state : 'working';
-  const blockerAr: string | null = first
+  let blockerAr: string | null = first
     ? (BLOCKER_SENTENCES[first.blockerKey] ?? null)
     : null;
+  // V3.2620: a full mill ordered «ابنِ مخبزاً» even when a
+  // player bakery already stands. Staffed: carriers drain
+  // the flour to it. Stopped/degraded: open that bakery,
+  // never rebuild it. No bakery: the build order stands.
+  let millBakeryRemedy: Remedy[] | null = null;
+  if (first?.blockerKey === 'mill_storage_full') {
+    for (const c of cubes) {
+      if (c.owner !== 'player') continue;
+      for (const s of [0, 1] as const) {
+        if (slotTheme(c, s) !== 'bakery') continue;
+        const running = !c.degraded &&
+          staffedSlots.has(makeSlotKey(c.id, s));
+        blockerAr = running
+          ? 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nحتى يفرغه الحمّالون إلى المخبز القائم.'
+          : 'الطاحونة واقفة: مخزن دقيقها ممتلئ\nوالمخبز قائم واقف — افتحه وشغّله.';
+        millBakeryRemedy = [{
+          labelAr: running ? 'المخبز القائم' : 'افتحه',
+          action: { type: 'focus_cube', cubeId: c.id },
+        }];
+        break;
+      }
+      if (millBakeryRemedy) break;
+    }
+  }
   const conditionsAr: string[] = conditions.map((c) => c.labelAr);
 
 
@@ -2833,7 +2857,7 @@ export function getChainBuildingStatus(
   }
   if (!Number.isFinite(pace) || pace <= 0) pace = 1;
   const etaSeconds = Math.max(0, cycle - (chains.progress[key] ?? 0)) / pace;
-  return { themeId, state, blockerAr, conditionsAr, remedies: blockerKey ? remediesForBlocker(blockerKey, prices) : [], store, progressPct, pace, etaSeconds, inbound, outbound, transportWaitAr };
+  return { themeId, state, blockerAr, conditionsAr, remedies: millBakeryRemedy ?? (blockerKey ? remediesForBlocker(blockerKey, prices) : []), store, progressPct, pace, etaSeconds, inbound, outbound, transportWaitAr };
 }
 
 export interface ClothingShopStatus {

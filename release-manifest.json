@@ -1,6 +1,6 @@
 {
- "version": "V3.2619",
- "digest": "ad6e5c0d2074040758c2d3e9f27fc53823399d21dc470de9d90ccbd3b27db3b1",
+ "version": "V3.2620",
+ "digest": "060f1634e7c873b21a74652a4e24c0fd400096a297852350bb5fec72465c695a",
  "files": [
   {
    "path": "index.html",
@@ -664,7 +664,7 @@
   },
   {
    "path": "src/components/buildCardOverlap.ts",
-   "sha256": "f1da6e631dd8aa77d0e8b1d4b71ba96b40ada6499d926c313fa149851ec378b7"
+   "sha256": "ea06408b678ae2adc67974da38df5be97631db372a2537c7c9fdab1641914051"
   },
   {
    "path": "src/components/entryCloudGate.ts",
@@ -784,7 +784,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "528dc217597e91aa249eae85445cfccd03654f700a12d05446db518672a89b05"
+   "sha256": "68a3199c02deef689b14578d168b6ae953f32ee4a2b2b1bffc068e92d9713957"
   },
   {
    "path": "src/game/citizenFile.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "34c1eed4b79e837c7e2c52b7f16508583f79d1708d4a95b4b5a8411c99d0bbf8"
+   "sha256": "b866c461b28483fe8b53af208f1851fbfd9d1ee0c7597923ef2625f33c18810d"
   },
   {
    "path": "src/game/visas.ts",

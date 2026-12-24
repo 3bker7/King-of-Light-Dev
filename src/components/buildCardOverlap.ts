@@ -119,7 +119,9 @@ const overflowOf = (root: Document, el: Element) => {
       y: String(style?.overflowY ?? 'visible'),
     };
   } catch {
-    return { x: 'visible', y: 'visible' };
+    // Unreadable overflow is unknown, never visible:
+    // the caller fails closed (V3.2620 audit gap).
+    return null;
   }
 };
 
@@ -139,6 +141,7 @@ export function cardVisibleRect(
   let ancestor = (el as any).parentElement as Element | null;
   while (ancestor) {
     const overflow = overflowOf(root, ancestor);
+    if (!overflow) return null;
     if (CLIPPING_OVERFLOW.has(overflow.x) ||
         CLIPPING_OVERFLOW.has(overflow.y)) {
       const clip = clipRectOf(ancestor);
