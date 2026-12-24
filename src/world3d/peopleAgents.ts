@@ -280,6 +280,22 @@ export function visibleChildReserve(
   return Math.min(2, availableChildren, targetCount - 1);
 }
 
+/** V3.2624: a workplace shows every real seat before
+ * townsfolk fill the visible-body cap. The staffed pass
+ * capped the sea at one fisher and every other workplace
+ * at two bodies, although the sea seats two and mines,
+ * workshop, grand_market and hotel seat three; the extra
+ * seated worker only appeared after every non-worker had
+ * been claimed. The caller still binds each body to a
+ * registered working citizen at that cube/theme, and the
+ * global cap plus child reserve bound the total. */
+export function visibleWorkerCount(
+  _themeId: ThemeId, workers: number,
+): number {
+  return Number.isFinite(workers)
+    ? Math.max(0, Math.floor(workers)) : 0;
+}
+
 export interface WorkSpotClaimant {
   workSpotIdx: number;
   x: number;
@@ -5935,11 +5951,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           }
         }
 
-        // Staffed workplace assignment (sea spawns a visible shoreline fisher even though workers === 0)
+        // Staffed workplace assignment: every seated worker
+        // is claimed before townsfolk (V3.2624).
         const role = themeToWorkerRole(entry.themeId);
         const slotKey = makeSlotKey(c.id, entry.slot);
         if (role && (entry.themeId === 'sea' || staffedSlots.has(slotKey))) {
-          const desired = entry.themeId === 'sea' ? 1 : Math.min(2, Math.max(1, def.workers));
+          const desired = visibleWorkerCount(entry.themeId, def.workers);
           const workSpot: WorkAnchorSpot = {
             cubeId: c.id,
             themeId: entry.themeId,

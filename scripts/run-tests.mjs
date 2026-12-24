@@ -1766,6 +1766,7 @@ export const CURATED = [
   'tests/v32620-mill-bakery-standing-test.ts',
   'tests/v32622-storage-full-standing-test.ts',
   'tests/v32623-fallback-tool-action-test.ts',
+  'tests/v32624-visible-worker-count-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
