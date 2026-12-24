@@ -82,7 +82,7 @@ const arrivalAt = agents.indexOf("a.state === 'TO_CLINIC') {",
   agents.indexOf('PATROL'));
 ok('clinic arrival enters through the spot',
   arrivalAt > 0 &&
-  agents.slice(arrivalAt, arrivalAt + 700)
+  agents.slice(arrivalAt, arrivalAt + 1700)
     .includes("'AT_CLINIC'"));
 
 // Behaviour enumeration: 4 clinic fates after

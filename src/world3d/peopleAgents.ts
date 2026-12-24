@@ -424,6 +424,12 @@ interface DoorAnchor {
   themeId: ThemeId;
   doorstep: AnchorPoint;
   faceTarget: AnchorPoint;
+  // V3.2681: the exact slot this door was booked
+  // from, when the booking knows it (clinic
+  // spots do). A cube can hold the same theme
+  // in both slots, so cubeId alone cannot tell
+  // HIS building from the other slot's.
+  slot?: SlotIndex;
 }
 
 type BreakThemeId =
@@ -6049,6 +6055,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             themeId: 'clinic',
             doorstep: anchors.doorstep,
             faceTarget: anchors.faceTarget,
+            slot: entry.slot,
           });
         } else if (entry.themeId === 'school') {
           const spot: BreakAnchorSpot = {
@@ -6897,11 +6904,26 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         a.activeDoorAnchor
       ) {
         const hostCube = cubes[a.activeDoorAnchor.cubeId];
+        // V3.2681: when the door was booked from a
+        // known slot (clinic), that slot must still
+        // hold the theme — the same theme standing
+        // in the cube's other slot is a different
+        // building, and entering it through this
+        // doorstep would treat him at a door he
+        // never reached.
+        const bookedSlotTheme =
+          a.activeDoorAnchor.slot === 0
+            ? hostCube?.themeId
+            : a.activeDoorAnchor.slot === 1
+              ? hostCube?.secondThemeId
+              : undefined;
         const stillExists =
           Boolean(hostCube) &&
           hostCube.owner === 'player' &&
-          (hostCube.themeId === a.activeDoorAnchor.themeId ||
-            hostCube.secondThemeId === a.activeDoorAnchor.themeId);
+          (bookedSlotTheme !== undefined
+            ? bookedSlotTheme === a.activeDoorAnchor.themeId
+            : hostCube.themeId === a.activeDoorAnchor.themeId ||
+              hostCube.secondThemeId === a.activeDoorAnchor.themeId);
         if (!stillExists) {
           this.exitIndoorAtDoorstep(a);
           a.state = 'AT_HOME';
@@ -6912,7 +6934,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         a.state === 'TO_CLINIC' &&
         a.clinicSpot &&
         !this.clinicSpots.some(
-          (s) => s.cubeId === a.clinicSpot?.cubeId
+          (s) =>
+            s.cubeId === a.clinicSpot?.cubeId &&
+            s.slot === a.clinicSpot?.slot
         )
       ) {
         // V3.2672: the clinic he is walking to was
@@ -6922,6 +6946,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         // clinicSpot was never revalidated, so he
         // walked to the empty plot and shrank into
         // it for treatment that cannot happen.
+        // V3.2681: identity is cubeId+slot — a
+        // clinic standing in the same cube's other
+        // slot is a different clinic, and matching
+        // cubeId alone still received him at the
+        // booked slot's dead door.
         // Turn back where he stands, like TO_PRAYER
         // above; WAITING lets illness re-evaluate
         // (rest at home) instead of early-returning
@@ -9243,7 +9272,23 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 // Mega-audit Tier 1 (V1): arrived at the clinic door ->
                 // step inside for a treatment session (shared door
                 // entry; he is invisible inside like any patient).
-                const spot = a.clinicSpot ?? this.clinicSpots[0] ?? null;
+                // V3.2681: enter only HIS booked clinic
+                // slot, still standing in clinicSpots.
+                // The old fallback entered the first
+                // clinic on the list from wherever he
+                // stood, and a booked slot demolished
+                // between syncs entered through its
+                // dead door; no match turns back like
+                // the sync guard (WAITING first, or
+                // illness early-returns on the trip).
+                const booked = a.clinicSpot;
+                const spot = booked
+                  ? this.clinicSpots.find(
+                      (s) =>
+                        s.cubeId === booked.cubeId &&
+                        s.slot === booked.slot
+                    ) ?? null
+                  : null;
                 if (spot) {
                   this.beginEnteringBuilding(
                     a,
@@ -9252,6 +9297,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                     6 + visualRandom() * 4
                   );
                 } else {
+                  a.clinicSpot = null;
+                  a.state = 'WAITING';
+                  a.stateTimer = 0;
                   this.assignNextRoutine(a);
                 }
               } else if (a.state === 'GATHERING') {
