@@ -1295,64 +1295,265 @@ export function advisorFoodProductionState(input: {
  * (65 gold) with outfit-less citizens, clothes/cotton/
  * cloth 0/0/0 and no clothing chain staffed — the shop
  * would sell nothing. Rank gather -> manufacture ->
- * trade: fiber farm -> weaver -> factory -> shop. Null
- * only when ready clothes exist or the chain is really
- * running toward them, so ordering/filling the shop is
- * honest. A starved downstream building alone (factory
- * with no cloth/fiber) does not count as running. */
-export function advisorClothingOpportunity(
-  warehouse: Partial<Record<string, number>> | undefined,
-  staffedThemes: readonly string[],
-  needingOutfit = 0,
-): { themeId: string; titleAr: string; reasonAr: string;
-  buttonAr: string } | null {
-  const qty = (k: string) =>
-    Math.max(0, warehouse?.[k] ?? 0);
-  const staffed = new Set(staffedThemes);
+ * trade: fiber farm -> weaver -> factory -> shop.
+ * V3.2591: a full crew is not a running chain either.
+ * Staffed themes alone claimed «النسيج شغال» and ordered
+ * or filled the shop while the gathering/weaver/factory
+ * cycle could not run (split fiber, one cloth, dry farm,
+ * sheep with no crops in its own store, private loss).
+ * Running reads the same operating gate the tick/panels
+ * read, per building (mirror of advisorFoodProductionState
+ * V3.2588); stock counts per fiber kind at recipe size,
+ * in building stores and on the road, not as a summed
+ * warehouse total. Null only when ready clothes cover
+ * the outfit-less or a chain link is really working /
+ * dispatching toward them. A staffed but stopped link
+ * is opened (cubeId), never replaced or hidden behind
+ * a shop order. */
+export interface AdvisorClothingOpportunity {
+  themeId: string; titleAr: string; reasonAr: string;
+  buttonAr: string; cubeId?: number;
+}
+export function advisorClothingOpportunity(input: {
+  cubes: Cube[]; citizens: Citizen[]; population: number;
+  warehouse: Warehouse;
+  chains?: ChainState;
+  stores?: ChainState['stores'];
+  prices?: PriceMap;
+}, needingOutfit = 0): AdvisorClothingOpportunity | null {
+  const cubes = input.cubes ?? [];
+  const citizens = input.citizens ?? [];
+  const population = Math.max(0,
+    Math.trunc(input.population ?? citizens.length));
+  const staffing = computeStaffing(cubes, population, citizens);
+  const chains = input.chains ?? ({ stores: input.stores ?? {},
+    jobs: [], progress: {} } as unknown as ChainState);
+  const stores = chains.stores ?? input.stores ?? {};
+  const jobs = chains.jobs ?? [];
+  const qty = (v: unknown) => Number.isFinite(v as number)
+    ? Math.max(0, Math.floor(v as number)) : 0;
   const who = needingOutfit > 0
-    ? `فيه ${citizensCountAr(needingOutfit)} بلا طقم — `
+    ? `فيه ${citizensCountAr(needingOutfit)} بلا طقم: `
     : '';
-  if (qty('clothes') > 0) return null;
-  if (qty('cloth') > 0) {
-    return staffed.has('clothing_factory') ? null
-      : { themeId: 'clothing_factory',
-          titleAr: 'ابدأ من هنا: ابنِ مصنع ملابس',
-          reasonAr: `${who}عندك قماش، المصنع يخيطه ملابس.`,
-          buttonAr: 'جهّز مصنع ملابس' };
+  const gatherThemes = ['flax_farm', 'cotton_farm',
+    'sheep_pasture'];
+  const chainThemes = new Set([...gatherThemes, 'weaver',
+    'clothing_factory']);
+  interface Link {
+    cube: Cube; slot: 0 | 1; themeId: string;
+    staffed: boolean; working: boolean; loss: boolean;
+    state: string | null;
   }
-  const fiber = qty('cotton') + qty('flax') + qty('wool');
-  if (fiber > 0) {
-    if (!staffed.has('weaver'))
-      return { themeId: 'weaver',
-        titleAr: 'ابدأ من هنا: ابنِ ورشة نسيج',
-        reasonAr: `${who}عندك ألياف، النسيج يعمل قماشًا.`,
-        buttonAr: 'جهّز ورشة نسيج' };
-    return staffed.has('clothing_factory') ? null
-      : { themeId: 'clothing_factory',
-          titleAr: 'ابدأ من هنا: ابنِ مصنع ملابس',
-          reasonAr: `${who}النسيج شغال، المصنع يخيط ملابس.`,
-          buttonAr: 'جهّز مصنع ملابس' };
+  const links: Link[] = [];
+  for (const cube of cubes) {
+    if (cube.owner !== 'player') continue;
+    for (const slot of [0, 1] as const) {
+      const themeId = slotTheme(cube, slot);
+      if (!themeId || !chainThemes.has(themeId)) continue;
+      const staffed = !cube.degraded &&
+        staffing.staffedSlots.has(makeSlotKey(cube.id, slot));
+      const loss = staffed &&
+        typeof cube.privateOwnerId === 'number' &&
+        chainCycleLossMaking(themeId as never, input.prices);
+      const status = staffed
+        ? getChainBuildingStatus(cubes, chains,
+            input.warehouse, cube.id, slot,
+            staffing.staffedSlots, input.prices)
+        : null;
+      links.push({ cube, slot, themeId, staffed, loss,
+        state: status?.state ?? null,
+        working: staffed && !loss &&
+          status?.state === 'working' });
+    }
   }
-  const gathering = ['flax_farm', 'cotton_farm',
-    'sheep_pasture'].some((t) => staffed.has(t));
-  if (gathering) {
-    if (!staffed.has('weaver'))
-      return { themeId: 'weaver',
-        titleAr: 'ابدأ من هنا: ابنِ ورشة نسيج',
-        reasonAr: `${who}الألياف بتتزرع، النسيج يعمل قماشًا.`,
-        buttonAr: 'جهّز ورشة نسيج' };
-    return staffed.has('clothing_factory') ? null
-      : { themeId: 'clothing_factory',
-          titleAr: 'ابدأ من هنا: ابنِ مصنع ملابس',
-          reasonAr: `${who}النسيج شغال، المصنع يخيط ملابس.`,
-          buttonAr: 'جهّز مصنع ملابس' };
+  const staffedHas = (t: string) =>
+    links.some((l) => l.themeId === t && l.staffed);
+  const workingHas = (t: string) =>
+    links.some((l) => l.themeId === t && l.working);
+  const gatheringStaffed = gatherThemes.some(staffedHas);
+  const gatheringWorking = gatherThemes.some(workingHas);
+  const weaverStaffed = staffedHas('weaver');
+  const weaverWorking = workingHas('weaver');
+  const factoryStaffed = staffedHas('clothing_factory');
+  const factoryWorking = workingHas('clothing_factory');
+  // A private consumer pulls its input from the central
+  // warehouse (chains pullSlots); a crown one does not, so
+  // warehouse stock alone never proves its cycle runs.
+  const privateStaffed = (t: string) => links.some((l) =>
+    l.themeId === t && l.staffed && !l.loss &&
+    typeof l.cube.privateOwnerId === 'number');
+  const brokerStanding = cubes.some((c) =>
+    c.owner === 'player' && !c.degraded &&
+    [0, 1].some((slot) => {
+      const t = slotTheme(c, slot as 0 | 1);
+      return (t === 'shop' || t === 'grand_market') &&
+        staffing.staffedSlots.has(makeSlotKey(c.id, slot as 0 | 1));
+    }));
+  const storeQty = (themes: string[], resource: string) => {
+    let total = 0;
+    for (const cube of cubes) {
+      if (cube.owner !== 'player' || cube.degraded) continue;
+      for (const slot of [0, 1] as const) {
+        const t = slotTheme(cube, slot);
+        if (!t || !themes.includes(t)) continue;
+        const store = stores[makeSlotKey(cube.id, slot)] as unknown as
+          Record<string, number | undefined> | undefined;
+        total += qty(store?.[resource]);
+      }
+    }
+    return total;
+  };
+  const jobQty = (resource: string) => jobs
+    .filter((j) => j.resource === resource)
+    .reduce((a, j) => a + qty(j.amount), 0);
+  const readyClothes = qty(input.warehouse?.clothes) +
+    storeQty(['clothing_factory', 'clothing_shop'], 'clothes') +
+    jobQty('clothes');
+  // Ready stock covering everyone orders/fills the shop;
+  // ready stock beside a working shop fills it first and
+  // deriveFirstStep names the remaining shortfall there.
+  // Ready stock short of everyone with no working shop
+  // does not hide a stopped/absent chain behind a shop.
+  const clothingShopWorking = advisorClothingShopState(
+    cubes, citizens, population, stores).working;
+  if (readyClothes > 0 &&
+      (readyClothes >= Math.max(1, needingOutfit) ||
+        clothingShopWorking)) return null;
+  // Cloth that can reach a factory: weaver/factory stores
+  // and the road dispatch onward; warehouse cloth only
+  // feeds a private factory's pull leg.
+  const clothDispatch = storeQty(['weaver'], 'cloth') +
+    jobQty('cloth');
+  const clothTotal = clothDispatch +
+    storeQty(['clothing_factory'], 'cloth') +
+    qty(input.warehouse?.cloth);
+  const clothReachable = clothDispatch +
+    (privateStaffed('clothing_factory')
+      ? qty(input.warehouse?.cloth) : 0);
+  // Fiber per kind at recipe size (2 of ONE kind; the
+  // weaver never mixes kinds in a cycle).
+  const fiberSources: Record<string, string[]> = {
+    cotton: ['cotton_farm', 'weaver'],
+    flax: ['flax_farm', 'weaver'],
+    wool: ['sheep_pasture', 'weaver', 'shop', 'grand_market'],
+  };
+  const fiberDispatch: Record<string, number> = {};
+  const fiberTotal: Record<string, number> = {};
+  for (const kind of Object.keys(fiberSources)) {
+    fiberDispatch[kind] =
+      storeQty(fiberSources[kind], kind) + jobQty(kind);
+    fiberTotal[kind] = fiberDispatch[kind] +
+      qty((input.warehouse as Record<string, number>)?.[kind]);
   }
-  // Flax: same cost/output as cotton, faster cycle
-  // (75s vs 90s, constants.ts) — the smart first fiber.
-  return { themeId: 'flax_farm',
-    titleAr: 'ابدأ من هنا: ازرع كتانًا',
-    reasonAr: `${who}مفيش ملابس للبيع، نزرع كتانًا.`,
-    buttonAr: 'جهّز مزرعة كتان' };
+  const fiberKindReady = Object.values(fiberTotal)
+    .some((n) => n >= 2);
+  const fiberDispatchReady = Object.values(fiberDispatch)
+    .some((n) => n >= 2);
+  const fiberReachable = fiberDispatchReady ||
+    (privateStaffed('weaver') && fiberKindReady) ||
+    // Warehouse wool restocks a broker shelf, then rides
+    // the shop -> weaver leg (chains dispatchFlow).
+    (brokerStanding && fiberTotal.wool >= 2 &&
+      fiberDispatch.wool < 2 &&
+      qty(input.warehouse?.wool) >= 2 - fiberDispatch.wool);
+  const openLink = (link: Link): AdvisorClothingOpportunity => ({
+    themeId: link.themeId, cubeId: link.cube.id,
+    titleAr: 'ابدأ من هنا: شغّل مكان الإنتاج القائم',
+    reasonAr: `${who}مكان الإنتاج واقف — افتحه وشغّله.`,
+    buttonAr: 'افتح مكان الإنتاج',
+  });
+  const blockedLink = (themes: string[]) => links.find((l) =>
+    themes.includes(l.themeId) && l.staffed && !l.working);
+  const orderFactory = (reasonAr: string):
+    AdvisorClothingOpportunity => ({
+      themeId: 'clothing_factory',
+      titleAr: 'ابدأ من هنا: ابنِ مصنع ملابس',
+      reasonAr, buttonAr: 'جهّز مصنع ملابس',
+    });
+  const orderWeaver = (reasonAr: string):
+    AdvisorClothingOpportunity => ({
+      themeId: 'weaver',
+      titleAr: 'ابدأ من هنا: ابنِ ورشة نسيج',
+      reasonAr, buttonAr: 'جهّز ورشة نسيج',
+    });
+  const orderGather = (reasonAr: string):
+    AdvisorClothingOpportunity => ({
+      themeId: 'flax_farm',
+      titleAr: 'ابدأ من هنا: ازرع كتانًا',
+      reasonAr, buttonAr: 'جهّز مزرعة كتان',
+    });
+  // Really running / dispatching toward clothes: ordering
+  // or filling the shop is honest.
+  if (factoryWorking) return null;
+  if (weaverWorking && factoryStaffed) return null;
+  if (gatheringWorking && weaverStaffed && factoryStaffed &&
+      !blockedLink(['weaver'])?.loss &&
+      !blockedLink(['clothing_factory'])?.loss) return null;
+  // A private loss-making link is paused by the engine;
+  // open it instead of claiming its output.
+  const lossLink = links.find((l) => l.loss &&
+    !(l.themeId === 'weaver' && weaverWorking) &&
+    !(l.themeId === 'clothing_factory' && factoryWorking) &&
+    !(gatherThemes.includes(l.themeId) && gatheringWorking));
+  if (lossLink && (clothTotal < 2 || lossLink.themeId !== 'weaver'))
+    return openLink(lossLink);
+  if (factoryStaffed && clothReachable >= 2) return null;
+  if (weaverStaffed && factoryStaffed && fiberReachable)
+    return null;
+  if (!factoryStaffed) {
+    if (clothTotal >= 2)
+      return orderFactory(
+        `${who}عندك قماش، المصنع يخيطه ملابس.`);
+    if (weaverWorking)
+      return orderFactory(
+        `${who}النسيج شغال، المصنع يخيط ملابس.`);
+    if (gatheringWorking && weaverStaffed)
+      return orderFactory(
+        `${who}الألياف بتتجهز، المصنع يخيط ملابس.`);
+    if (weaverStaffed && fiberKindReady) {
+      const blocked = blockedLink(['weaver']);
+      if (blocked) return openLink(blocked);
+    }
+    if (!weaverStaffed && (fiberKindReady || gatheringWorking))
+      return orderWeaver(gatheringWorking
+        ? `${who}الألياف بتتجهز، النسيج يعمل قماشًا.`
+        : `${who}عندك ألياف، النسيج يعمل قماشًا.`);
+    const blockedGather = blockedLink(gatherThemes);
+    if (blockedGather && !gatheringWorking)
+      return openLink(blockedGather);
+    return orderGather(readyClothes > 0
+      ? `${who}الملابس ما تكفيش الكل، نزرع كتانًا.`
+      : `${who}مفيش ملابس للبيع، نزرع كتانًا.`);
+  }
+  // Factory staffed but starved: name the missing link.
+  if (clothTotal >= 2) {
+    const blocked = blockedLink(['clothing_factory']);
+    if (blocked) return openLink(blocked);
+  }
+  if (!weaverStaffed) {
+    if (fiberKindReady || gatheringWorking)
+      return orderWeaver(gatheringWorking
+        ? `${who}الألياف بتتجهز، النسيج يعمل قماشًا.`
+        : `${who}عندك ألياف، النسيج يعمل قماشًا.`);
+    const blockedGather = blockedLink(gatherThemes);
+    if (blockedGather && !gatheringWorking)
+      return openLink(blockedGather);
+    return orderGather(
+      `${who}القماش ما يكفيش المصنع، نزرع كتانًا.`);
+  }
+  if (fiberKindReady) {
+    const blocked = blockedLink(['weaver']);
+    if (blocked) return openLink(blocked);
+  }
+  const blockedGather = blockedLink(gatherThemes);
+  if (blockedGather && !gatheringWorking)
+    return openLink(blockedGather);
+  if (gatheringStaffed && !gatheringWorking) {
+    const blocked = blockedLink(gatherThemes);
+    if (blocked) return openLink(blocked);
+  }
+  return orderGather(
+    `${who}الألياف ما تكفيش النسيج، نزرع كتانًا.`);
 }
 
 /** V3.2586: a standing but unstaffed/stopped clothing
@@ -2059,11 +2260,18 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     const clothingCovered = clothing.working &&
       clothing.stockTotal >= needingOutfit;
     const clothingOpp = clothingCovered ? null
-      : advisorClothingOpportunity(state.warehouse,
-          advisorStaffedThemes(state), needingOutfit);
+      : advisorClothingOpportunity({
+          cubes: state.cubes ?? [], citizens, population,
+          warehouse: state.warehouse, chains: state.chains,
+          stores: state.chains?.stores, prices: state.prices,
+        }, needingOutfit);
     if (clothingOpp) {
-      const idleChain = advisorIdleClothingCube(
-        state, clothingOpp.themeId);
+      // V3.2591: a staffed but stopped chain link is opened
+      // by its own cubeId; an unstaffed standing one is
+      // opened instead of replaced (V3.2586).
+      const idleChain = clothingOpp.cubeId !== undefined
+        ? { cubeId: clothingOpp.cubeId }
+        : advisorIdleClothingCube(state, clothingOpp.themeId);
       if (idleChain) {
         return step({ id: 'clothing',
           titleAr: 'ابدأ من هنا: شغّل مكان الإنتاج القائم',

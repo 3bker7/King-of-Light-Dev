@@ -23,30 +23,60 @@ ok('guard listed', readFileSync('scripts/run-tests.mjs', 'utf8')
   .includes(
     "'tests/v32586-advisor-clothing-chain-first-test.ts'"));
 
-const opp = (w: any, staffed: string[]) =>
-  (advisor as any).advisorClothingOpportunity?.(w, staffed, 8);
+// V3.2591: opportunity reads building stores / operating
+// gate, so unit fixtures carry real cubes and stores.
+function opp(w: any, staffed: string[], stores: any = {}) {
+  const s: any = createFreshGameState(
+    Date.UTC(2026, 11, 24, 12), 4242);
+  s.citizens = Array.from({ length: 14 }, (_, i) => ({
+    ...s.citizens[i % s.citizens.length], id: i + 1,
+    birthMonth: -29, jobCubeId: null, jobSlot: null,
+    jobThemeId: null, employerId: null, cvFiled: true,
+  }));
+  s.population = 14;
+  s.cubes = s.cubes.map((c: any) =>
+    c.themeId === 'palace'
+      ? { ...c, secondThemeId: null }
+      : { ...c, themeId: null, secondThemeId: null,
+          degraded: false, privateOwnerId: null });
+  staffed.forEach((theme, i) => {
+    Object.assign(s.cubes.find((c: any) => c.id === 128 + i),
+      { themeId: theme, secondThemeId: null,
+        degraded: false, owner: 'player' });
+  });
+  s.warehouse = { ...s.warehouse, water: 500, crops: 0,
+    cotton: 0, flax: 0, wool: 0, cloth: 0, clothes: 0, ...w };
+  s.chains = { ...s.chains, stores, jobs: [], progress: {} };
+  return (advisor as any).advisorClothingOpportunity?.({
+    cubes: s.cubes, citizens: s.citizens,
+    population: s.population, warehouse: s.warehouse,
+    chains: s.chains, stores, prices: {},
+  }, 8);
+}
 
 // Chain ranking, unit level.
 ok('zero stock no chain -> gather flax first',
   opp({}, [])?.themeId === 'flax_farm', JSON.stringify(opp({}, [])));
-ok('ready clothes -> shop is right (null)',
-  opp({ clothes: 5 }, []) === null);
+ok('ready clothes cover outfit-less -> shop right (null)',
+  opp({ clothes: 8 }, []) === null);
 ok('cloth, no factory -> factory',
   opp({ cloth: 5 }, [])?.themeId === 'clothing_factory');
-ok('cloth + staffed factory -> shop right (null)',
-  opp({ cloth: 5 }, ['clothing_factory']) === null);
+ok('cloth in factory store -> factory running (null)',
+  opp({}, ['clothing_factory'],
+    { '128:0': { cloth: 2 } }) === null);
 ok('cotton, no weaver -> weaver',
   opp({ cotton: 5 }, [])?.themeId === 'weaver');
 ok('wool, no weaver -> weaver',
   opp({ wool: 5 }, [])?.themeId === 'weaver');
-ok('fiber + staffed weaver+factory -> null',
-  opp({ cotton: 5 }, ['weaver', 'clothing_factory']) === null);
+ok('fiber in weaver store + factory -> null',
+  opp({}, ['weaver', 'clothing_factory'],
+    { '128:0': { cotton: 2 } }) === null);
 ok('staffed flax farm only -> weaver next',
   opp({}, ['flax_farm'])?.themeId === 'weaver');
 ok('staffed flax+weaver -> factory next',
   opp({}, ['flax_farm', 'weaver'])?.themeId ===
     'clothing_factory');
-ok('full chain staffed -> shop right (null)',
+ok('full chain staffed and watered -> shop right (null)',
   opp({}, ['flax_farm', 'weaver', 'clothing_factory']) === null);
 ok('starved factory alone -> gather first',
   opp({}, ['clothing_factory'])?.themeId === 'flax_farm');
@@ -118,7 +148,7 @@ ok('empty shop + zero stock: no fill order',
   step.action.themeId === 'flax_farm',
   JSON.stringify(step));
 step = advisor.deriveFirstStep(
-  state({ clothes: 10 }, shopCubes, 6), 2);
+  state({ clothes: 20 }, shopCubes, 6), 2);
 ok('empty shop + ready clothes: fill still right',
   step.titleAr.includes('املأ محل الملابس'),
   JSON.stringify(step));

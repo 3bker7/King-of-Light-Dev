@@ -55,8 +55,9 @@ for (const [n, expected] of [
   }));
   const s: any = {
     ...base,
-    // V3.2586: ready clothes — zero stock ranks chain first.
-    warehouse: { ...base.warehouse, clothes: 10 },
+    // V3.2591: ready clothes cover all 11 — short stock
+    // with no working shop ranks the chain first.
+    warehouse: { ...base.warehouse, clothes: 20 },
     citizens: [
       ...base.citizens.map((c: any) => ({
         ...c, wardrobe: structuredClone(clothed),
