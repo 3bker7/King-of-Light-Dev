@@ -7321,6 +7321,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const center = cellToWorldCenter(campCube.row, campCube.col);
         const firePos: AnchorPoint = { x: center.x, z: center.z + 1.15 };
         const campMoved = this.prevCampCubeId !== campCubeId;
+        // V3.2651: the previous fire, for the away-facing
+        // refresh below — computed while prevCampCubeId
+        // still names the old cube (it advances at the
+        // end of this sync).
+        const prevFire = campMoved && this.prevCampCubeId !== null
+          ? this.campFireTarget(this.prevCampCubeId) : null;
 
         for (let idx = 0; idx < residentIds.length; idx++) {
           const citId = residentIds[idx];
@@ -7404,6 +7410,22 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               (existing.mode === 'CAMPING' ||
                 existing.mode === 'STROLLING')) {
               this.startCampReturn(existing);
+            } else if (prevFire && existing.awayFromCamp &&
+              (existing.mode === 'CAMPING' || existing.mode === 'STROLLING') &&
+              existing.faceTarget.x === prevFire.x &&
+              existing.faceTarget.z === prevFire.z) {
+              // V3.2651: an away resident whose facing IS
+              // the old fire (settled far by a partial /
+              // unreachable return, V3.2650) kept turning
+              // toward the old camp ground until his dwell
+              // expired. Refresh to the new fire only on
+              // an exact old-fire match — a town dweller
+              // faces a cell centre (palace / street),
+              // never a fire point (centre z + 1.15), and
+              // a house-bound resident faces his door;
+              // neither is touched, and his town
+              // destination / return-at-expiry law stands.
+              existing.faceTarget = firePos;
             }
           } else {
             const agentId = CAMP_AGENT_ID_OFFSET + citId;
