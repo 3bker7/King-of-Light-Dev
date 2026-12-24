@@ -7791,6 +7791,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       c.dwellTimer = 10;
       return;
     }
+    // V3.2653: the claim equals the actual dwell point.
+    // A partial route (reachable=false) ends at the
+    // nearest reachable cell centre, and the final
+    // approach may omit the exact point — either way he
+    // dwells at the last waypoint, while the claim sat
+    // on the unreachable personal point: a ghost honoured
+    // against everybody else, his real ground unclaimed.
+    // Re-book to the last waypoint; movement, dwell and
+    // away law are untouched (no partial rejection).
+    const lastWp = wps[wps.length - 1];
+    c.claimPoint = { x: lastWp.x, z: lastWp.z };
     c.waypoints = wps;
     c.waypointIdx = 0;
     c.faceTarget = face ?? dest;

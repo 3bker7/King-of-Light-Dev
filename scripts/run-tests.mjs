@@ -1795,6 +1795,7 @@ export const CURATED = [
   'tests/v32650-camp-return-away-truth-test.ts',
   'tests/v32651-camp-moved-away-face-test.ts',
   'tests/v32652-camp-stroll-claim-route-test.ts',
+  'tests/v32653-camp-stroll-partial-claim-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
