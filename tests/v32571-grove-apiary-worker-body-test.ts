@@ -70,8 +70,9 @@ for (const theme of ['palm_grove', 'apiary', 'rubber_grove']) {
     clipForCitizen({ speed: 0, state: 'WORKING',
       role: 'farmer', themeId: theme }) === 'tend');
 }
-ok('orchard farmer still hoes',
-  actionForRole('farmer', 'orchard') === 'hoe');
+// V3.2618: orchard hands tend trees, never hoe.
+ok('orchard farmer tends trees',
+  actionForRole('farmer', 'orchard') === 'tend');
 
 // No other workplace is left bodiless, and no non-workplace
 // gained a worker role.

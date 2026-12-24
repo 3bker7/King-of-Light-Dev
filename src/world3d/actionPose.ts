@@ -282,6 +282,18 @@ export function actionForRole(role: string, themeId?: string): CitizenAction {
   if (themeId === 'brick_kiln' ||
       themeId === 'glass_furnace' ||
       themeId === 'steel_furnace') return 'tend';
+  // V3.2618: craft crews wear shopkeeper for seat and
+  // uniform, but a weaver tends his loom, clothing
+  // hands tend sewing and a tanner tends hides — none
+  // serves goods at the workshop door. Pasture and
+  // orchard hands wear farmer, but they tend animals
+  // and trees, never hoe soil beside them.
+  if (themeId === 'weaver' ||
+      themeId === 'clothing_factory' ||
+      themeId === 'tannery' ||
+      themeId === 'pasture' ||
+      themeId === 'sheep_pasture' ||
+      themeId === 'orchard') return 'tend';
   if (themeId && /workshop|forge|smith|gear|shoe/.test(themeId)) return 'hammer';
   if (themeId && /bakery|mill/.test(themeId)) return 'knead';
   if (themeId && /shop|market/.test(themeId)) return 'serve';
