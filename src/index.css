@@ -918,6 +918,28 @@ textarea:focus-visible,
     max-height: calc(100dvh - 208px) !important;
   }
 }
+/* V3.2608: the landscape build sheet (fixed bottom-64,
+   inner max-h-45dvh) is non-modal, so neither reserve
+   above covered it — Instinct live V3.2604 measured the
+   tutorial card intersecting it 360x68 = 24,480px2 at
+   844x390, covering its close button in full. The chips
+   floor (safeTop136) closes the band above the sheet
+   top145 and only 5px sit below it to the nav, so
+   placement alone rests on the sheet. While the card is
+   visible, short landscape lifts and caps the sheet like
+   the Inspector reserve: wrapper bottom156 (bottom234),
+   inner cap182 (panel 46..228, close 56..100), card
+   band 242..319 above nav326; cards scroll inside.
+   Portrait already measured zero and stays untouched. */
+@media (max-width: 1023.5px) and (orientation: landscape)
+  and (max-height: 500px) {
+  html[data-tutorial-active="true"] [data-ui="build-sheet"] {
+    bottom: 156px;
+  }
+  html[data-tutorial-active="true"] [data-ui="build-sheet"] > div {
+    max-height: calc(100dvh - 208px) !important;
+  }
+}
 .game-chip {
   border-radius: 9999px;
   border: 1px solid rgba(201, 150, 46, 0.65);
