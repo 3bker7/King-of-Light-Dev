@@ -825,6 +825,10 @@ export function reachableFoodTotal(
 ): number {
   const REACH_THEMES = [
     'farm', 'wheat_farm', 'sea', 'orchard', 'pasture',
+    // V3.2599: palm grove/apiary reach warehouse food
+    // like every other staffed food source (advisor
+    // FOOD_SOURCE_THEME_IDS law); bakery already here.
+    'palm_grove', 'apiary',
     'shop', 'grand_market', 'bakery',
   ];
   const staffing = computeStaffing(

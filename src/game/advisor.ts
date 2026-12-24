@@ -153,6 +153,15 @@ export const FOOD_SOURCE_THEME_IDS: readonly ThemeId[] = [
   'sea',
   'orchard',
   'pasture',
+  // V3.2599: palm grove (dates), apiary (honey) and
+  // bakery (bread) are food producers too — category
+  // 'food', outputs in FOOD_RESOURCES, already in the
+  // opportunity producer list. Omitting them read a
+  // staffed one as «لا مصدر طعام» and locked warehouse
+  // food beside it. Tea stays out (not FOOD_RESOURCES).
+  'palm_grove',
+  'apiary',
+  'bakery',
 ];
 
 export interface FoodSourceState {
