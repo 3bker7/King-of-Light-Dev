@@ -7783,6 +7783,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         }).waypoints
       : [dest];
     if (wps.length === 0) {
+      // V3.2652: no route, no claim — the booked personal
+      // point used to stay his while he dwelled at the
+      // fire, a ghost campPersonalPoint and town dwell
+      // points honoured against everybody else.
+      c.claimPoint = null;
       c.dwellTimer = 10;
       return;
     }
