@@ -87,7 +87,10 @@ export function clipForCitizen(input: {
     // inside their building, no rig pose owed there.
     if (input.breakThemeId === 'shop' ||
         input.breakThemeId === 'grand_market') return 'buy';
-    if (input.breakThemeId === 'garden' ||
+    // V3.2632: no break theme = street-stroll dwell —
+    // rests like garden/palace, never rig idle.
+    if (!input.breakThemeId ||
+        input.breakThemeId === 'garden' ||
         input.breakThemeId === 'palace') return 'rest';
     return 'idle';
   }

@@ -53,8 +53,10 @@ ok('rig camp dwell waits (rest overlay)',
   agents.includes("c.mode === 'CAMPING' ? 'WAITING' : 'TO_WORK'"));
 ok('waiting dweller rests on rig',
   clipForCitizen({ speed: 0, state: 'WAITING', role: 'man' }) === 'rest');
-ok('old camp mapping idled (defect reproduced in law)',
-  clipForCitizen({ speed: 0, state: 'ON_BREAK', role: 'man' }) === 'idle');
+// V3.2632: venue-less ON_BREAK is the street-stroll
+// dwell and now rests; camp still maps via WAITING.
+ok('venue-less break rests since V3.2632',
+  clipForCitizen({ speed: 0, state: 'ON_BREAK', role: 'man' }) === 'rest');
 ok('moving camp resident still walks',
   clipForCitizen({ speed: 1, state: 'WAITING', role: 'man' }) === 'walk');
 // Rest pose is plainly alive: arms breathe, weight shifts.

@@ -66,9 +66,9 @@ ok('moving shopper walks',
 ok('moving talker walks',
   clip({ speed: 1, state: 'WAITING', role: 'man',
     talking: true }) === 'walk');
-// No venue named: legacy idle, nothing invented.
-ok('break without venue idles',
-  clip({ speed: 0, state: 'ON_BREAK', role: 'man' }) === 'idle');
+// V3.2632: no venue named = street-stroll dwell, rests.
+ok('break without venue rests (street stroll)',
+  clip({ speed: 0, state: 'ON_BREAK', role: 'man' }) === 'rest');
 ok('indoor venue dwell idles (hidden inside)',
   clip({ speed: 0, state: 'ON_BREAK', role: 'man',
     breakThemeId: 'restaurant' }) === 'idle');

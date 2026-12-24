@@ -8532,11 +8532,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             (a.state === 'WAITING' || a.state === 'PATROL' ||
               a.state === 'GATHERING' || a.state === 'AT_HOME' ||
               (a.state === 'ON_BREAK' &&
-                (a.activeBreakSpot?.themeId === 'garden' ||
-                  a.activeBreakSpot?.themeId === 'palace')))
+                (!a.activeBreakSpot ||
+                  a.activeBreakSpot.themeId === 'garden' ||
+                  a.activeBreakSpot.themeId === 'palace')))
           ) {
             // V3.1291: resting/waiting outdoors shifts weight and
             // breathes instead of freezing with limbs at rest.
+            // V3.2632: a street-stroll outing has no break
+            // spot — he rested nowhere, sway-only between
+            // mill walks, while garden/palace dwellers rest.
             a.workPhase += dt * 1.6;
             const restPose = actionPose('rest', a.workPhase + a.id);
             a.limbs.armL.rotation.x = restPose.armL;
@@ -8556,7 +8560,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           }
           if (!(
             (a.state === 'ON_BREAK' &&
-              (a.activeBreakSpot?.themeId === 'shop' ||
+              (!a.activeBreakSpot ||
+                a.activeBreakSpot.themeId === 'shop' ||
                 a.activeBreakSpot?.themeId === 'grand_market' ||
                 a.activeBreakSpot?.themeId === 'restaurant' ||
                 a.activeBreakSpot?.themeId === 'cafe' ||
