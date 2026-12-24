@@ -53,20 +53,27 @@ ok('full registry: card rests below panel',
   spot.y >= 768, JSON.stringify(spot));
 
 const inGameStamp = { x: 8, y: 760, w: 72, h: 16 };
+// V3.2576 law supersedes the V3.2569 top-band model:
+// that spot covered the top bar live (95.8%). Occluded
+// in-game stamp drops, top bar stays an obstacle with
+// its hard floor, card rests below the panel.
+const header = { x: 0, y: 0, w: 390, h: 96 };
 const modalSpot = tutorialCardPlacement({ vw: 390, vh: 844,
-  card: { w: 360, h: 68 }, obstacles: [panel], target: null,
-  safeTop: 8, protectedRects: [settingsStamp, inGameStamp],
+  card: { w: 360, h: 68 }, obstacles: [panel, header],
+  target: null, safeTop: 104,
+  protectedRects: [settingsStamp],
   dialogRects: [panel] } as any);
 ok('modal model: panel text zero',
   overlap(modalSpot, panel) === 0, JSON.stringify(modalSpot));
 ok('modal model: settings stamp zero',
   overlap(modalSpot, settingsStamp) === 0, JSON.stringify(modalSpot));
-ok('modal model: in-game stamp zero',
-  overlap(modalSpot, inGameStamp) === 0, JSON.stringify(modalSpot));
-ok('overlay modal obstacles dialog-only',
-  overlay.includes('modalOpen ? dialogRects : obstacles'));
-ok('overlay modal safeTop released',
-  overlay.includes('modalOpen ? 8 : safeTop'));
+ok('modal model: top bar zero',
+  overlap(modalSpot, header) === 0, JSON.stringify(modalSpot));
+ok('overlay modal obstacles keep top bar',
+  overlay.includes('...topBarRects'));
+ok('overlay modal safeTop is top-bar floor',
+  overlay.includes('effectiveSafeTop') &&
+  !overlay.includes('modalOpen ? 8 : safeTop'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++)
