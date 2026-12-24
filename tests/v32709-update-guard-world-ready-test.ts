@@ -20,7 +20,12 @@ const fakeWindow: Record<string, unknown> = {
     arr.push({ fn, once: opts?.once === true });
     winListeners.set(type, arr);
   },
+  removeEventListener: (type: string, fn: Listener) => {
+    winListeners.set(type, (winListeners.get(type) ?? []).filter((l) => l.fn !== fn));
+  },
   setInterval: (fn: Listener) => { intervalFn = fn; return 1; },
+  setTimeout: () => 2,
+  clearTimeout: () => {},
   sessionStorage: { getItem: () => null, setItem: () => {} },
   location: { reload: () => { throw new Error('must not reload'); } },
 };
@@ -46,7 +51,7 @@ installUpdateGuard(() => true);
 await Promise.resolve();
 ok(fetches === 0, `no entry fetch before world-ready, got ${fetches}`);
 ok((docListeners.get('visibilitychange') ?? []).length === 1, 'visibility path installed immediately');
-ok(intervalFn !== null, '60s interval installed immediately as safety net');
+ok(intervalFn === null, 'V3.2713: no interval before startOnce');
 
 const ready = winListeners.get('noor:world-ready') ?? [];
 ok(ready.length === 1, 'exactly one world-ready listener');
@@ -61,7 +66,8 @@ for (const l of winListeners.get('noor:world-ready') ?? []) l.fn();
 await new Promise((r) => setTimeout(r, 0));
 ok(fetches === 1, `world-ready check is once-only, got ${fetches}`);
 
-// interval safety net still checks even if world-ready never came.
+ok(intervalFn !== null, 'interval installed at startOnce');
+// interval safety net still checks after start.
 intervalFn?.();
 await new Promise((r) => setTimeout(r, 0));
 ok(fetches === 2, `interval check still runs, got ${fetches}`);
@@ -71,6 +77,6 @@ ok(fetches === 2, `interval check still runs, got ${fetches}`);
 const src = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
 ok(src.includes('__noorWorldReady'), 'already-ready world handled');
 ok(src.includes("'noor:world-ready'"), 'world-ready event named');
-ok(!/void guard\.check\(\);\s*\n\s*window\.setInterval/.test(src), 'no unconditional boot check before interval');
+ok(src.includes('startOnce'), 'startOnce gate present');
 
 console.log(`v32709-update-guard-world-ready ${checks}/${checks}`);

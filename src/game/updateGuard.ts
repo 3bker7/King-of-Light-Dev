@@ -38,12 +38,18 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.2712';
+export const GAME_VERSION = 'V3.2713';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
 /** Periodic check cadence while the tab stays open. */
 export const UPDATE_GUARD_INTERVAL_MS = 60_000;
+/**
+ * V3.2713: if neither world-ready nor world-error ever fires, the
+ * guard starts anyway after this long (aligned with the boot
+ * watchdog) so a broken world cannot disable update checks forever.
+ */
+export const UPDATE_GUARD_START_FALLBACK_MS = 30_000;
 
 const ENTRY_ASSET_RE = /\/assets\/([A-Za-z0-9._-]+-[A-Za-z0-9_-]{6,}\.js)/;
 
@@ -259,13 +265,6 @@ export function installUpdateGuard(
       }
     },
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      guard.onHidden();
-    } else if (document.visibilityState === 'visible') {
-      void guard.onVisible();
-    }
-  });
   // V3.408: check every minute to RECORD a pending update, but
   // never reload mid-play (Instinct: three forced reloads to the
   // entry screen in one session, one per deploy). The reload waits
@@ -273,19 +272,62 @@ export function installUpdateGuard(
   // V3.2709: the FIRST check no longer fires at App mount — its
   // no-store GET / competed with the entry gate (Resource Timing
   // V3.2706: full root fetch during boot, beside the trusted-time
-  // HEAD). It waits for the world's first frame; if the world is
-  // already ready (event missed) it runs now, and the 60s interval
-  // below remains the safety net if world-ready never comes.
-  const firstCheck = () => {
-    void guard.check();
+  // HEAD). It waits for the world's first frame.
+  // V3.2713: that deferral is now a single startOnce gate for the
+  // WHOLE guard. Before start there is no interval (its first tick
+  // used to compete with a >60s entry), and a long-hide return
+  // before start only records pendingLongHide instead of fetching,
+  // flushing or reloading pre-entry; the first check at start
+  // consumes it with allowReload so the stale-tab fix is not lost.
+  // Start sources: world-ready, world-error, either flag already
+  // set, or the 30s fallback if the world never signals.
+  let started = false;
+  let pendingLongHide = false;
+  let hiddenAt: number | null = null;
+  let fallbackTimer: number | null = null;
+
+  const startOnce = () => {
+    if (started) return;
+    started = true;
+    window.removeEventListener('noor:world-ready', startOnce);
+    window.removeEventListener('noor:world-error', startOnce);
+    if (fallbackTimer !== null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    window.setInterval(() => {
+      void guard.check();
+    }, UPDATE_GUARD_INTERVAL_MS);
+    const allowReload = pendingLongHide;
+    pendingLongHide = false;
+    void guard.check(allowReload);
   };
-  const w = window as Window & { __noorWorldReady?: boolean };
-  if (w.__noorWorldReady) {
-    firstCheck();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (started) guard.onHidden();
+      else hiddenAt = Date.now();
+    } else if (document.visibilityState === 'visible') {
+      if (started) {
+        void guard.onVisible();
+      } else if (hiddenAt !== null) {
+        if (Date.now() - hiddenAt >= UPDATE_GUARD_HIDDEN_THRESHOLD_MS) {
+          pendingLongHide = true;
+        }
+        hiddenAt = null;
+      }
+    }
+  });
+
+  const w = window as Window & {
+    __noorWorldReady?: boolean;
+    __noorWorldError?: boolean;
+  };
+  if (w.__noorWorldReady || w.__noorWorldError) {
+    startOnce();
   } else {
-    window.addEventListener('noor:world-ready', firstCheck, { once: true });
+    window.addEventListener('noor:world-ready', startOnce, { once: true });
+    window.addEventListener('noor:world-error', startOnce, { once: true });
+    fallbackTimer = window.setTimeout(startOnce, UPDATE_GUARD_START_FALLBACK_MS);
   }
-  window.setInterval(() => {
-    void guard.check();
-  }, UPDATE_GUARD_INTERVAL_MS);
 }
