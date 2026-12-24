@@ -6789,7 +6789,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
     }
 
-    // Safety guard: if a mosque or indoor service building was demolished while an agent was entering / inside it, release cleanly
+    // Safety guard: if a mosque or indoor service building was demolished while an agent was entering / inside it, release cleanly; same for a patient still walking to a clinic that stopped standing/staffed
     for (let i = 0; i < this.agents.length; i++) {
       const a = this.agents[i];
       if (
@@ -6832,6 +6832,28 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           a.stateTimer = 0;
           this.assignNextRoutine(a);
         }
+      } else if (
+        a.state === 'TO_CLINIC' &&
+        a.clinicSpot &&
+        !this.clinicSpots.some(
+          (s) => s.cubeId === a.clinicSpot?.cubeId
+        )
+      ) {
+        // V3.2672: the clinic he is walking to was
+        // demolished (or lost its staff / degraded)
+        // after dispatch — clinicSpots holds only
+        // standing, staffed clinics (V3.1251), but
+        // clinicSpot was never revalidated, so he
+        // walked to the empty plot and shrank into
+        // it for treatment that cannot happen.
+        // Turn back where he stands, like TO_PRAYER
+        // above; WAITING lets illness re-evaluate
+        // (rest at home) instead of early-returning
+        // on the dead clinic trip.
+        a.clinicSpot = null;
+        a.state = 'WAITING';
+        a.stateTimer = 0;
+        this.assignNextRoutine(a);
       }
     }
 
