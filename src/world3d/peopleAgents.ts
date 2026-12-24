@@ -6589,14 +6589,27 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           // then let the routine walk him to the
           // real shelter. AT_HOME already indoors is
           // invisible either way and untouched.
+          // V3.2677: the same stale doorstep is booked
+          // by a prayer return home (RETURNING_FROM_
+          // PRAYER, returnTarget home) whose arrival
+          // else-branch enters it the same way — clear
+          // the prayer-return fields too so the fresh
+          // routine is not read as a prayer flow (his
+          // completion was already recorded before the
+          // return walk, so the session never
+          // re-dispatches him).
           if (
             homeChanged &&
             (existing.state === 'TO_HOME' ||
-              existing.state === 'ENTERING_HOME')
+              existing.state === 'ENTERING_HOME' ||
+              (existing.state === 'RETURNING_FROM_PRAYER' &&
+                existing.prayerReturnTarget === 'home'))
           ) {
             existing.group.scale.setScalar(1);
             existing.group.visible = true;
             existing.insideBuilding = false;
+            existing.prayerReturnTarget = null;
+            existing.prayerMosqueSpot = null;
             existing.state = 'WAITING';
             existing.stateTimer = 0;
             this.assignNextRoutine(existing);
