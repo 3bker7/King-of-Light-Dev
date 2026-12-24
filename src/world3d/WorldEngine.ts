@@ -1843,20 +1843,44 @@ export class WorldEngine {
         .replace('#include <map_fragment>', `
           vec2 tileUv = fract(vMapUv);
           vec2 qUv = 0.02 + tileUv * 0.46;
-          vec4 atlasSample =
-            texture2D(map, qUv + vec2(0.0, 0.5)) * vBiome.x +
-            texture2D(map, qUv + vec2(0.5, 0.5)) * vBiome.y +
-            texture2D(map, qUv + vec2(0.0, 0.0)) * vBiome.z +
-            texture2D(map, qUv + vec2(0.5, 0.0)) * vBiome.w;
+          // V3.2698: skip atlas samples whose biome
+          // weight is exactly zero (plain/plateau are
+          // zero over wide areas, shore zero away from
+          // sea). A zero term adds vec4(0), so the
+          // result is identical; textureGrad with the
+          // same derivatives preserves mip/anisotropy
+          // choice inside divergent branches, where
+          // implicit derivatives are undefined.
+          vec2 qDx = dFdx(qUv);
+          vec2 qDy = dFdy(qUv);
+          vec4 atlasSample = vec4(0.0);
+          if (vBiome.x > 0.0) atlasSample +=
+            textureGrad(map, qUv + vec2(0.0, 0.5), qDx, qDy) * vBiome.x;
+          if (vBiome.y > 0.0) atlasSample +=
+            textureGrad(map, qUv + vec2(0.5, 0.5), qDx, qDy) * vBiome.y;
+          if (vBiome.z > 0.0) atlasSample +=
+            textureGrad(map, qUv + vec2(0.0, 0.0), qDx, qDy) * vBiome.z;
+          if (vBiome.w > 0.0) atlasSample +=
+            textureGrad(map, qUv + vec2(0.5, 0.0), qDx, qDy) * vBiome.w;
+          float landW = 1.0 - vBiome.w;
           float pCol = mod(uPatternIndex, 5.0);
           float pRow = floor(uPatternIndex / 5.0);
           vec2 pUv = vec2((pCol + fract(vMapUv.x * 0.45)) / 5.0,
                           1.0 - (pRow + 1.0 - fract(vMapUv.y * 0.45)) / 4.0);
-          vec4 patternSample = texture2D(uPatternAtlas, pUv);
-          float landW = 1.0 - vBiome.w;
-          diffuseColor *= mix(atlasSample, patternSample, 0.38 * landW);`);
+          // Derivatives in uniform control flow only;
+          // the sample itself may be skipped.
+          vec2 pDx = dFdx(pUv);
+          vec2 pDy = dFdy(pUv);
+          vec4 terrainSample = atlasSample;
+          if (landW > 0.0) {
+            vec4 patternSample =
+              textureGrad(uPatternAtlas, pUv, pDx, pDy);
+            terrainSample =
+              mix(atlasSample, patternSample, 0.38 * landW);
+          }
+          diffuseColor *= terrainSample;`);
     };
-    mat.customProgramCacheKey = () => 'v36-flow-patterns';
+    mat.customProgramCacheKey = () => 'v32698-zero-weight-samples';
     return mat;
   }
 
