@@ -47,6 +47,14 @@ export type BottleneckKind = 'gpu' | 'cpu' | 'mixed' | 'unknown';
 
 /** Minimum presented-frame samples before any quality decision. */
 export const FRAME_PACING_MIN_SAMPLES = 120;
+/** Severe-pressure GPU evidence floor (V3.2690): at
+ *  the live ~6fps, 120 samples inside 10s is
+ *  unreachable, yet gpuP95 147.7-151.7ms matched
+ *  unattributed 141.7-165ms while sim/render were
+ *  ~1-2/4-7ms — the culprit was GPU execution
+ *  hidden behind the full gate. Severe frames may
+ *  classify from this many real timer samples. */
+export const FRAME_PACING_SEVERE_GPU_MIN_SAMPLES = 30;
 /** Longest frame delta accepted as evidence. A genuinely heavy
  *  frame (software rasterization can exceed 1s) MUST be recorded:
  *  rejecting >1000ms left frames=0 and the FPS chip stuck on
@@ -168,6 +176,10 @@ export interface FramePacingStats {
   onePercentLowFps: number;
   /** Real renderer.info.render.calls of the last presented frame. */
   drawCalls: number;
+  /** Recent samples rejected as invalid attribution (V3.2690):
+   *  never clamped into the split. */
+  rejectedSamples: number;
+  rejectedOverFrameSamples: number;
   /** Real GPU timer-query evidence (never render/unattributed). */
   gpuSamples: number;
   gpuP95Ms: number;
@@ -205,6 +217,7 @@ export interface BottleneckClassification {
 export function classifyBottleneckDetailed(input: {
   frames: number;
   p95Ms: number;
+  p99Ms?: number;
   simP95Ms: number;
   renderP95Ms: number;
   unattributedP95Ms: number;
@@ -213,12 +226,19 @@ export function classifyBottleneckDetailed(input: {
   gpuSamples?: number;
 }): BottleneckClassification {
   const { frames, p95Ms, simP95Ms } = input;
-  if (frames < FRAME_PACING_MIN_SAMPLES) return { kind: 'unknown', confidence: 0 };
   if (!Number.isFinite(p95Ms) || p95Ms <= 0) return { kind: 'unknown', confidence: 0 };
+  const severe = p95Ms > 50 &&
+    typeof input.p99Ms === 'number' && input.p99Ms > 66.7;
+  if (frames < FRAME_PACING_MIN_SAMPLES &&
+      !(severe && frames >= FRAME_PACING_SEVERE_GPU_MIN_SAMPLES)) {
+    return { kind: 'unknown', confidence: 0 };
+  }
   const cpuShare = Math.max(0, simP95Ms) / p95Ms;
   const gpuMeasured =
     typeof input.gpuP95Ms === 'number' && Number.isFinite(input.gpuP95Ms) &&
-    (input.gpuSamples ?? 0) >= FRAME_PACING_MIN_SAMPLES;
+    (input.gpuSamples ?? 0) >=
+      (severe ? FRAME_PACING_SEVERE_GPU_MIN_SAMPLES
+              : FRAME_PACING_MIN_SAMPLES);
   // Render submission (CPU) and unattributed (vsync/compositor/GC)
   // are explicitly NOT GPU evidence: gpuShare is 0 unmeasured.
   const gpuShare = gpuMeasured ? Math.max(0, input.gpuP95Ms as number) / p95Ms : 0;
@@ -241,6 +261,7 @@ export function classifyBottleneckDetailed(input: {
 export function classifyBottleneck(input: {
   frames: number;
   p95Ms: number;
+  p99Ms?: number;
   simP95Ms: number;
   renderP95Ms: number;
   unattributedP95Ms: number;
@@ -293,6 +314,13 @@ export class FramePacingRecorder {
   private transitionFirstRenderMs = 0;
   private longTaskCount = 0;
   private longTaskWorstMs = 0;
+  // Rejected-attribution evidence (V3.2690): fixed stamp
+  // rings on the same 10s recency window as valid samples.
+  private rejectedStamp = new Float64Array(CAP);
+  private rejectedN = 0; private rejectedHead = 0;
+  private rejectedOverFrameStamp = new Float64Array(CAP);
+  private rejectedOverFrameN = 0;
+  private rejectedOverFrameHead = 0;
   private renderSuspended = false;
   private isSoftwareGl = false;
 
@@ -320,6 +348,9 @@ export class FramePacingRecorder {
     this.n = 0; this.head = 0;
     this.gpuHist.fill(0); this.gpuN = 0; this.gpuHead = 0;
     this.longTaskCount = 0; this.longTaskWorstMs = 0;
+    this.rejectedN = 0; this.rejectedHead = 0;
+    this.rejectedOverFrameN = 0;
+    this.rejectedOverFrameHead = 0;
   }
 
   /**
@@ -399,22 +430,74 @@ export class FramePacingRecorder {
     }
   }
 
+  private pruneExpiredRejected(nowMs: number): void {
+    while (this.rejectedN > 0) {
+      const oldest =
+        (this.rejectedHead - this.rejectedN + CAP * 2) % CAP;
+      if (nowMs - this.rejectedStamp[oldest]
+          <= FRAME_PACING_RECENCY_MS) break;
+      this.rejectedN -= 1;
+    }
+    while (this.rejectedOverFrameN > 0) {
+      const oldest = (this.rejectedOverFrameHead
+        - this.rejectedOverFrameN + CAP * 2) % CAP;
+      if (nowMs - this.rejectedOverFrameStamp[oldest]
+          <= FRAME_PACING_RECENCY_MS) break;
+      this.rejectedOverFrameN -= 1;
+    }
+  }
+
+  private noteRejected(stamp: number, overFrame: boolean): void {
+    this.pruneExpiredRejected(stamp);
+    this.rejectedStamp[this.rejectedHead] = stamp;
+    this.rejectedHead = (this.rejectedHead + 1) % CAP;
+    if (this.rejectedN < CAP) this.rejectedN += 1;
+    if (overFrame) {
+      this.rejectedOverFrameStamp[this.rejectedOverFrameHead] = stamp;
+      this.rejectedOverFrameHead =
+        (this.rejectedOverFrameHead + 1) % CAP;
+      if (this.rejectedOverFrameN < CAP)
+        this.rejectedOverFrameN += 1;
+    }
+  }
+
+  /**
+   * Record one ended interval. sim/render are CPU work
+   * accumulated during THAT interval (captured at the
+   * RAF stamp that ended it, V3.2690). Invalid spans
+   * and sim+render beyond the frame are rejected and
+   * counted — never clamped into a false split. The
+   * 0.05ms tolerance covers clock-read rounding only.
+   */
   record(
     frameMs: number, simMs: number, renderMs: number,
     drawCalls = 0, atMs?: number
-  ): void {
-    if (Number.isFinite(drawCalls) && drawCalls > 0) this.drawCalls = Math.round(drawCalls);
-    if (!Number.isFinite(frameMs) || frameMs <= 0 ||
-        frameMs > FRAME_PACING_MAX_FRAME_MS) return;
+  ): boolean {
     const stamp = typeof atMs === 'number' && Number.isFinite(atMs)
       ? atMs
-      : (this.syntheticClockMs += frameMs);
+      : (this.syntheticClockMs +=
+          Number.isFinite(frameMs) && frameMs > 0 ? frameMs : 0);
     if (stamp > this.lastSeenMs) this.lastSeenMs = stamp;
+    const spansValid =
+      Number.isFinite(simMs) && simMs >= 0 &&
+      Number.isFinite(renderMs) && renderMs >= 0;
+    if (!Number.isFinite(frameMs) || frameMs <= 0 ||
+        frameMs > FRAME_PACING_MAX_FRAME_MS || !spansValid) {
+      this.noteRejected(stamp, false);
+      return false;
+    }
+    if (simMs + renderMs > frameMs + 0.05) {
+      this.noteRejected(stamp, true);
+      return false;
+    }
+    if (Number.isFinite(drawCalls) && drawCalls > 0)
+      this.drawCalls = Math.round(drawCalls);
     this.pruneExpired(stamp);
+    this.pruneExpiredRejected(stamp);
     const i = this.head;
     if (this.n === CAP) this.removeAt(i); else this.n += 1;
-    const sim = Math.max(0, Math.min(frameMs, simMs || 0));
-    const render = Math.max(0, Math.min(frameMs, renderMs || 0));
+    const sim = simMs;
+    const render = renderMs;
     const unattributed = Math.max(0, frameMs - sim - render);
     this.frame[i] = frameMs; this.sim[i] = sim;
     this.render[i] = render; this.unattributed[i] = unattributed;
@@ -426,6 +509,7 @@ export class FramePacingRecorder {
     this.frameSum += frameMs; this.simSum += sim;
     this.renderSum += render; this.unattributedSum += unattributed;
     this.head = (this.head + 1) % CAP;
+    return true;
   }
 
   private pct(hist: Uint32Array, q: number, count = this.n): number {
@@ -444,6 +528,7 @@ export class FramePacingRecorder {
       if (nowMs > this.lastSeenMs) this.lastSeenMs = nowMs;
       this.pruneExpired(nowMs);
       this.pruneExpiredGpu(nowMs);
+      this.pruneExpiredRejected(nowMs);
     }
     const n = this.n;
     const avgMs = n ? this.frameSum / n : 0;
@@ -462,7 +547,7 @@ export class FramePacingRecorder {
     const r2 = (v: number) => Math.round(v * 10) / 10;
     const gpuP95Ms = this.pct(this.gpuHist, 0.95, this.gpuN);
     const classification = classifyBottleneckDetailed({
-      frames: n, p95Ms, simP95Ms, renderP95Ms, unattributedP95Ms,
+      frames: n, p95Ms, p99Ms, simP95Ms, renderP95Ms, unattributedP95Ms,
       gpuP95Ms, gpuSamples: this.gpuN,
     });
     return {
@@ -504,6 +589,8 @@ export class FramePacingRecorder {
       // 1% low: fps of the slowest 1% frames (p99 frame time).
       onePercentLowFps: p99Ms > 0 ? Math.round(1000 / p99Ms) : 0,
       drawCalls: this.drawCalls,
+      rejectedSamples: this.rejectedN,
+      rejectedOverFrameSamples: this.rejectedOverFrameN,
       gpuSamples: this.gpuN,
       gpuP95Ms: r2(gpuP95Ms),
       gpuMeasured: this.gpuN >= FRAME_PACING_MIN_SAMPLES,
@@ -557,5 +644,6 @@ export function framePacingDisplayEqual(
     a.simAvgMs === b.simAvgMs && a.renderAvgMs === b.renderAvgMs &&
     a.bottleneck === b.bottleneck &&
     a.drawCalls === b.drawCalls && a.longTaskCount === b.longTaskCount &&
+    a.rejectedSamples === b.rejectedSamples &&
     a.renderSuspended === b.renderSuspended && a.isSoftwareGl === b.isSoftwareGl;
 }

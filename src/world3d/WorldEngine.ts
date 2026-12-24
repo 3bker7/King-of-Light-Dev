@@ -884,11 +884,17 @@ export class WorldEngine {
   private renderSuspended = false;
   private lastRenderAtMs = 0;
   private framePacing = new FramePacingRecorder();
-  // V3.2688 split truth: tick-top + heartbeat people
-  // steps are simulation CPU; accumulate and consume
-  // into the next rendered frame's simMs instead of
-  // letting them fall into unattributed.
-  private pendingPeopleSimMs = 0;
+  // V3.2690 attribution period: sim/render CPU work
+  // accumulates during the interval AFTER a RAF stamp
+  // and is captured at the NEXT stamp, paired with
+  // the interval that just ended. People steps (tick
+  // top + 250ms heartbeat) and stepSimulation are sim;
+  // renderer.render() alone is render. Suspension,
+  // resume and quality transitions clear both and
+  // re-baseline, so covered/mixed periods never record.
+  private pendingSimMs = 0;
+  private pendingRenderMs = 0;
+  private lastDrawCalls = 0;
   // Secondary diagnostic work (pacing publish) runs in a bounded
   // 1.5ms fair slice, coalesced by key: never dropped, never piled.
   // V3.90: every slice task is timed into the independent perf
@@ -1705,7 +1711,11 @@ export class WorldEngine {
     this.qualityAppliedOnce = true;
     // Regroup evidence after a transition: post-transition quality
     // decisions must earn the 120-sample gate on fresh samples.
-    if (changed) this.framePacing.reset(transitionStart);
+    if (changed) {
+      this.framePacing.reset(transitionStart);
+      this.clearPendingFrameWork();
+      this.lastFrameStampMs = 0;
+    }
 
     // Shadows exist at every tier (triple-agreement quality floor).
     this.sunLight.castShadow = !this.isSoftwareGl;
@@ -5914,9 +5924,16 @@ export class WorldEngine {
   /** Called by WorldCanvas when a heavy window opens/closes over the
    *  world. Resuming resets the frame clock so the covered interval
    *  never arrives as one giant simulation step. */
+  private clearPendingFrameWork(): void {
+    this.pendingSimMs = 0;
+    this.pendingRenderMs = 0;
+  }
+
   public setRenderSuspended(suspended: boolean): void {
     if (this.renderSuspended === suspended) return;
     this.renderSuspended = suspended;
+    this.clearPendingFrameWork();
+    this.lastFrameStampMs = 0;
     this.framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl);
     if (!suspended) { const r = performance.now(); this.lastTickNowMs = r; this.lastNeighbourStepAtMs = r; this.lastPeopleStepAtMs = r; this.lastFrameStampMs = 0; }
     // Publish the suspension/resume state immediately: the FPS
@@ -5942,15 +5959,47 @@ export class WorldEngine {
     if (this.disposed) return;
 
     const now = performance.now();
+    const frameStampMs =
+      typeof rafTimestampMs === 'number' && rafTimestampMs > 0
+        ? rafTimestampMs
+        : now;
+    const willRender =
+      shouldRenderFrame(this.renderSuspended, now, this.lastRenderAtMs);
+    if (willRender) {
+      // Capture the ended interval's work BEFORE any
+      // current-tick work runs (V3.2690). First frame /
+      // resume / transition has no baseline: capture is
+      // discarded and this stamp becomes the baseline.
+      const capturedSimMs = this.pendingSimMs;
+      const capturedRenderMs = this.pendingRenderMs;
+      this.clearPendingFrameWork();
+      const frameMs =
+        this.lastFrameStampMs > 0
+          ? frameStampMs - this.lastFrameStampMs : 0;
+      if (frameMs > 0) {
+        this.framePacing.record(
+          frameMs, capturedSimMs, capturedRenderMs,
+          this.lastDrawCalls, frameStampMs
+        );
+      }
+      this.lastFrameStampMs = frameStampMs;
+      this.lastRenderAtMs = now;
+    } else {
+      this.clearPendingFrameWork();
+    }
     // V3.49: neighbour people first, BEFORE the gate below can
     // return — their clock must survive skipped callbacks.
+    // Their CPU belongs to the interval starting at this
+    // stamp; under suspension it is discarded, not saved
+    // up to poison the return frame.
     const peopleStart = performance.now();
     try { this.stepNeighbourPeopleAt(now); }
     catch { this.tickErrorCount++; }
     try { this.stepPeopleAt(now); }
     catch { this.tickErrorCount++; }
-    this.pendingPeopleSimMs += performance.now() - peopleStart;
-    if (!shouldRenderFrame(this.renderSuspended, now, this.lastRenderAtMs)) {
+    if (willRender)
+      this.pendingSimMs += performance.now() - peopleStart;
+    if (!willRender) {
       // Covered by a heavy window: keep the loop alive cheaply and
       // draw only on the heartbeat (renderThrottle.ts). No baseline:
       // the covered interval must not pollute frame-time stats.
@@ -5972,14 +6021,6 @@ export class WorldEngine {
     // while App game-time kept advancing. Count it in diag, keep
     // presenting; neighbour people step first in stepSimulation.
     try {
-    const frameStampMs =
-      typeof rafTimestampMs === 'number' && rafTimestampMs > 0
-        ? rafTimestampMs
-        : now;
-    const frameMs =
-      this.lastFrameStampMs > 0 ? frameStampMs - this.lastFrameStampMs : 0;
-    this.lastFrameStampMs = frameStampMs;
-    this.lastRenderAtMs = now;
     const rawDt = (now - this.lastTickNowMs) / 1000;
     this.lastTickNowMs = now;
     // V3.47: neighbour people step by wall clock (see
@@ -5987,16 +6028,30 @@ export class WorldEngine {
     this.lastRawDtSec = rawDt;
 
     const simStart = performance.now();
-    for (const dt of planSimulationSteps(rawDt)) this.stepSimulation(dt);
-    const renderStart = performance.now();
+    try {
+      for (const dt of planSimulationSteps(rawDt)) this.stepSimulation(dt);
+    } finally {
+      this.pendingSimMs += performance.now() - simStart;
+    }
     if (this.sunLight.castShadow) {
       this.renderer.shadowMap.needsUpdate =
         this.qualityFrameCount % this.qualityShadowUpdateEveryFrames === 0;
     }
     const gpuQuery = this.beginGpuTimer();
     this.diagOnBeforeRenderThisFrame = 0;
-    this.renderer.render(this.scene, this.camera);
+    // Render span is renderer.render() alone (V3.2690):
+    // shadow-flag, GPU-timer and diagnostics work stay
+    // unattributed instead of inflating renderMs.
+    const renderStart = performance.now();
+    let renderMs = 0;
+    try {
+      this.renderer.render(this.scene, this.camera);
+    } finally {
+      renderMs = performance.now() - renderStart;
+      this.pendingRenderMs += renderMs;
+    }
     this.presentedFrames++;
+    this.lastDrawCalls = this.renderer.info.render.calls;
     if (this.diagWindowStartMs === 0) this.diagWindowStartMs = now;
     this.diagOnBeforeRenderWindow += this.diagOnBeforeRenderThisFrame;
     if (now - this.diagWindowStartMs >= 1000) {
@@ -6008,29 +6063,20 @@ export class WorldEngine {
       this.diagWindowStartMs = now;
     }
     this.endGpuTimer(gpuQuery);
-    const renderEnd = performance.now();
     // Diagnostics traverse is neither render submission
-    // nor simulation: outside the render span.
+    // nor simulation: outside both spans.
     this.publishDiagnostics(now);
     this.pollGpuTimers();
     if (this.pendingTransitionApplyMs !== null) {
       this.framePacing.recordQualityTransition(
-        this.pendingTransitionApplyMs, renderEnd - renderStart
+        this.pendingTransitionApplyMs, renderMs
       );
       this.pendingTransitionApplyMs = null;
     }
-    // Presented-frame truth: rAF-timestamp interval of rendered
-    // frames + measured sim/render spans (remainder unattributed),
-    // published at 2Hz. Quality/DPR unchanged (owner: quality good).
-    const peopleSimMs = this.pendingPeopleSimMs;
-    this.pendingPeopleSimMs = 0;
-    if (frameMs > 0) {
-      this.framePacing.record(
-        frameMs, renderStart - simStart + peopleSimMs,
-        renderEnd - renderStart,
-        this.renderer.info.render.calls, frameStampMs
-      );
-    }
+    // The sample for the interval ending at this stamp
+    // was recorded at tick top from captured pending
+    // work; current work accumulates for the next one.
+    // Stats publish at 2Hz below.
     if (this.pacingPublishRetryAt !== null) {
       const retryAt = this.pacingPublishRetryAt;
       if (this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
@@ -6186,7 +6232,8 @@ export class WorldEngine {
         const peopleStart = performance.now();
         try { this.stepNeighbourPeopleAt(performance.now()); this.stepPeopleAt(performance.now()); }
         catch { this.tickErrorCount++; }
-        this.pendingPeopleSimMs += performance.now() - peopleStart;
+        if (!this.renderSuspended)
+          this.pendingSimMs += performance.now() - peopleStart;
       }, 250);
     }
     this.tick();

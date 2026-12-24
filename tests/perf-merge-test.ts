@@ -255,7 +255,7 @@ check('transition cost measured in engine',
   engine.includes('pendingTransitionApplyMs') &&
   engine.includes('recordQualityTransition'));
 check('engine records rAF timestamp for recency',
-  engine.includes('this.renderer.info.render.calls, frameStampMs'));
+  engine.includes('this.lastDrawCalls, frameStampMs'));
 
 
 // --- Stale GPU evidence isolation (ChatGPT remaining objection) ---

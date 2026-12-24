@@ -37,23 +37,26 @@ ok('guard listed', readFileSync('scripts/run-tests.mjs', 'utf8')
   .includes("'tests/v32688-frame-split-truth-test.ts'"));
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
-ok('pending people sim accumulator exists',
-  engine.includes('pendingPeopleSimMs'));
+// V3.2690 attribution period superseded the accumulator
+// name/shape: pending sim/render captured at RAF start.
+ok('pending sim accumulator exists',
+  engine.includes('pendingSimMs')
+    && engine.includes('pendingRenderMs'));
 ok('tick-top people steps are timed into sim',
-  /pendingPeopleSimMs \+=/.test(engine)
+  /pendingSimMs \+=/.test(engine)
     && engine.includes('stepNeighbourPeopleAt(now)')
     && engine.includes('stepPeopleAt(now)'));
 ok('heartbeat people steps are timed into sim',
-  (engine.match(/pendingPeopleSimMs \+=/g) || []).length >= 2);
-ok('recorded simMs consumes pending people CPU',
-  engine.includes('renderStart - simStart + peopleSimMs'));
+  (engine.match(/pendingSimMs \+=/g) || []).length >= 3);
+ok('recorded simMs is captured previous-period work',
+  engine.includes('const capturedSimMs = this.pendingSimMs;'));
 ok('pending consumed once per rendered frame',
-  engine.includes('this.pendingPeopleSimMs = 0'));
-const renderEndAt = engine.indexOf('const renderEnd = performance.now();');
+  engine.includes('this.clearPendingFrameWork();'));
+const renderAt = engine.indexOf('this.renderer.render(this.scene, this.camera);');
 const diagAt = engine.indexOf('this.publishDiagnostics(now);');
 ok('diagnostics publish outside render span',
-  renderEndAt > 0 && diagAt > renderEndAt,
-  `renderEnd=${renderEndAt} diag=${diagAt}`);
+  renderAt > 0 && diagAt > renderAt,
+  `render=${renderAt} diag=${diagAt}`);
 
 const perf = readFileSync('src/components/perf.tsx', 'utf8');
 ok('developer line shows sim/render/unattributed split',

@@ -105,9 +105,18 @@ ok('step up still requires the full 120 samples',
     bottleneck: 'unknown' as const, bottleneckConfidence: 0,
     simP95Ms: 5, gpuMeasured: false,
   }, 30, 2) === 2);
-ok('confident GPU path still needs 120 samples',
+// V3.2690: severe measured-GPU sheds on the
+// 30-sample floor (live gpuP95 matched unattributed
+// at ~6fps); ordinary pressure still needs 120.
+ok('severe confident GPU sheds below 120 samples',
   feed({
     ...base, bottleneck: 'gpu' as const,
+    bottleneckConfidence: 0.9, gpuMeasured: true,
+  }) === 2);
+ok('ordinary confident GPU still needs 120 samples',
+  feed({
+    ...base, p95Ms: 40, p99Ms: 60,
+    bottleneck: 'gpu' as const,
     bottleneckConfidence: 0.9, gpuMeasured: true,
   }) === 1);
 

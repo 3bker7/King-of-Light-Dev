@@ -241,6 +241,8 @@ export interface FrameTimeSample {
   simP95Ms?: number;
   /** True only with real GPU timer-query evidence behind it. */
   gpuMeasured?: boolean;
+  /** Recent invalid-attribution samples (V3.2690). */
+  rejectedSamples?: number;
   gpuSamples?: number;
 }
 
@@ -311,13 +313,31 @@ export function createQualityGovernor(
       return;
     }
     const fullSampleGate = sample.frames >= QUALITY_MIN_SAMPLES;
+    // Majority-invalid attribution is not evidence
+    // (V3.2690): isolated rejections are tolerated,
+    // but rejected >= valid means the split cannot
+    // name a culprit, so no auto decision either way.
+    if (typeof sample.rejectedSamples === 'number' &&
+        sample.rejectedSamples > 1 &&
+        sample.rejectedSamples >= sample.frames) {
+      downSince = null;
+      fallbackSince = null;
+      upSince = null;
+      return;
+    }
     // Never shed graphics quality for a CPU bottleneck or a
     // low-confidence classification — no guessing. The one measured
     // exception is the unknown fallback below: severe sustained
     // presented-frame pressure while GPU timing is unavailable and
     // simulation is not the dominant share.
+    // Severe measured-GPU evidence may shed on the
+    // 30-sample floor (V3.2690): live gpuP95 matched
+    // unattributed at ~6fps, where 120 samples in
+    // 10s is unreachable and the unknown fallback
+    // waited its full 10s dwell. Ordinary pressure
+    // still needs the full 120-sample gate.
     const mayShed =
-      fullSampleGate &&
+      (fullSampleGate || severe) &&
       (sample.bottleneck === 'gpu' || sample.bottleneck === 'mixed') &&
       typeof sample.bottleneckConfidence === 'number' &&
       sample.bottleneckConfidence >= QUALITY_MIN_BOTTLENECK_CONFIDENCE;
