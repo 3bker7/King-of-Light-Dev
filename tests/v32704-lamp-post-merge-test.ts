@@ -44,9 +44,9 @@ for (const touchSafe of [true, false]) {
   ok(lamps.getLampCount() === 6, `36 owned lands -> 6 lamps (touch=${touchSafe})`);
 
   const meshes = meshesOf(lamps);
-  // Per lamp after merge: plinth, pole, merged collar/bracket/cap,
-  // glass, pool, halo = 6 meshes (was 8).
-  ok(meshes.length === 36, `6 lamps -> 36 meshes, got ${meshes.length} (touch=${touchSafe})`);
+  // V3.2707: plinth+pole are two InstancedMesh total; per lamp
+  // merged trim, glass, pool, halo = 4 meshes. 2 + 6*4 = 26.
+  ok(meshes.length === 26, `6 lamps -> 26 meshes, got ${meshes.length} (touch=${touchSafe})`);
   ok(
     meshes.filter((m) => m.name === 'lamp-pole-trim').length === 6,
     `one merged pole-trim mesh per lamp (touch=${touchSafe})`
@@ -58,13 +58,13 @@ for (const touchSafe of [true, false]) {
     `merged trim keeps 56 triangles, no shadow cast, never culled (touch=${touchSafe})`
   );
   ok(
-    meshes.filter((m) => m.castShadow).length === 12,
-    `plinth+pole still cast per lamp (touch=${touchSafe})`
+    meshes.filter((m) => m.castShadow).length === 2,
+    `plinth+pole instanced casters (touch=${touchSafe})`
   );
   ok(
     meshes
       .filter((m) => m.castShadow)
-      .reduce((sum, m) => sum + triangles(m), 0) === 6 * 56,
+      .reduce((sum, m) => sum + triangles(m) * (m.count ?? 1), 0) === 6 * 56,
     `shadow triangles unchanged at 56/lamp (touch=${touchSafe})`
   );
   ok(meshes.filter((m) => m.name === 'lamp-glass').length === 6, 'glass stays separate');
