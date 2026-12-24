@@ -66,11 +66,8 @@ for (const l of winListeners.get('noor:world-ready') ?? []) l.fn();
 await new Promise((r) => setTimeout(r, 0));
 ok(fetches === 1, `world-ready check is once-only, got ${fetches}`);
 
-ok(intervalFn !== null, 'interval installed at startOnce');
-// interval safety net still checks after start.
-intervalFn?.();
-await new Promise((r) => setTimeout(r, 0));
-ok(fetches === 2, `interval check still runs, got ${fetches}`);
+ok(intervalFn === null, 'V3.2714: no periodic interval at startOnce');
+ok(fetches === 1, `only the start check fetched, got ${fetches}`);
 
 // source pins: already-ready world checks immediately (no missed event),
 // and the boot-time unconditional check is gone.

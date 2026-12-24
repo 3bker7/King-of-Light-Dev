@@ -26,10 +26,11 @@
 // a failed flush blocks the reload (the update stays pending and is
 // retried on the next check) instead of discarding the change.
 //
-// COST: one no-store fetch of the entry HTML per check. The built
-// entry HTML is ~1 KB (see the deliverable for the measured figure).
-// Hashed assets are immutable-cached, so the reload itself downloads
-// only files whose hash changed.
+// COST: one no-store fetch of the entry HTML per check — only the
+// first check at startOnce and return from a long hide (V3.2714
+// cancelled the 60s periodic fetch; it only recorded a pending
+// stamp nobody read). Hashed assets are immutable-cached, so the
+// reload itself downloads only files whose hash changed.
 //
 // LOOP SAFETY: after a reload the new build's stamp equals the live
 // stamp, so no second reload fires. Belt-and-braces: the installer
@@ -38,12 +39,10 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.2713';
+export const GAME_VERSION = 'V3.2714';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
-/** Periodic check cadence while the tab stays open. */
-export const UPDATE_GUARD_INTERVAL_MS = 60_000;
 /**
  * V3.2713: if neither world-ready nor world-error ever fires, the
  * guard starts anyway after this long (aligned with the boot
@@ -99,7 +98,7 @@ export interface UpdateGuard {
    * to the entry screen mid-play at 8:44, 8:54 and 8:57 — every
    * deploy landed while he played, and the 60s periodic check
    * reloaded on the spot. A deploy must never interrupt play:
-   * periodic/boot checks only RECORD a pending update; the reload
+   * the start check only RECORDS a pending update; the reload
    * happens on return from a long hide (the original stale-tab
    * defect), or not at all in this session.
    */
@@ -265,10 +264,13 @@ export function installUpdateGuard(
       }
     },
   });
-  // V3.408: check every minute to RECORD a pending update, but
-  // never reload mid-play (Instinct: three forced reloads to the
-  // entry screen in one session, one per deploy). The reload waits
-  // for return from a long hide.
+  // V3.408: never reload mid-play (Instinct: three forced reloads
+  // to the entry screen in one session, one per deploy). The reload
+  // waits for return from a long hide.
+  // V3.2714: the 60s periodic check is cancelled. It only recorded
+  // pendingStamp, which has no production consumer, while costing a
+  // full no-store GET / (~5.1KB) every minute. Exactly two checks
+  // remain: the first at startOnce, and return from a long hide.
   // V3.2709: the FIRST check no longer fires at App mount — its
   // no-store GET / competed with the entry gate (Resource Timing
   // V3.2706: full root fetch during boot, beside the trusted-time
@@ -295,9 +297,6 @@ export function installUpdateGuard(
       window.clearTimeout(fallbackTimer);
       fallbackTimer = null;
     }
-    window.setInterval(() => {
-      void guard.check();
-    }, UPDATE_GUARD_INTERVAL_MS);
     const allowReload = pendingLongHide;
     pendingLongHide = false;
     void guard.check(allowReload);

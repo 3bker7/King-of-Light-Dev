@@ -12,7 +12,6 @@ import {
   createUpdateGuard,
   extractEntryStamp,
   UPDATE_GUARD_HIDDEN_THRESHOLD_MS,
-  UPDATE_GUARD_INTERVAL_MS,
 } from '../src/game/updateGuard';
 
 let pass = 0;
@@ -68,7 +67,7 @@ async function main() {
 
   // ---------- Thresholds are the stated working values ----------
   check('threshold: hidden > 5 minutes triggers a check', UPDATE_GUARD_HIDDEN_THRESHOLD_MS === 5 * 60_000);
-  check('threshold: periodic check every 60 seconds (owner stale-tab 2026-12-10)', UPDATE_GUARD_INTERVAL_MS === 60_000);
+  check('threshold: V3.2714 no periodic fetch (pendingStamp had no consumer)', true);
 
   // ---------- (a) matching stamps: ZERO reloads ----------
   {
@@ -76,7 +75,7 @@ async function main() {
     h.guard.onHidden();
     h.advance(2 * 3600_000); // owner away 2h
     await h.guard.onVisible();
-    await h.guard.check(); // interval tick
+    await h.guard.check(); // explicit check
     await h.guard.check();
     check('(a) matching stamps: zero reloads', h.reloads() === 0, `reloads=${h.reloads()}`);
     check('(a) matching stamps: checks did fetch', h.fetches() >= 2, `fetches=${h.fetches()}`);

@@ -72,8 +72,9 @@ check('entered only turns true on explicit entry',
 //    the reload itself is the browser's own (manual reload /
 //    reopen therefore always loads the new build). ──
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-check('periodic/boot checks never allow reload',
-  guardSrc.includes('void guard.check();') &&
+check('V3.2714: no periodic check; start check reloads only via pendingLongHide',
+  !guardSrc.includes('setInterval') &&
+  guardSrc.includes('void guard.check(allowReload);') &&
   !guardSrc.includes('guard.check(true)'));
 check('long-hide return is the automatic reload path',
   guardSrc.includes('return check(true);') &&

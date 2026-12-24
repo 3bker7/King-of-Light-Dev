@@ -1856,6 +1856,7 @@ export const CURATED = [
   'tests/v32711-texture-preload-world-ready-test.ts',
   'tests/v32712-lamp-trim-glass-instancing-test.ts',
   'tests/v32713-update-guard-start-once-test.ts',
+  'tests/v32714-update-guard-no-periodic-fetch-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

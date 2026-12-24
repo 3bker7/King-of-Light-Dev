@@ -7,10 +7,7 @@
 // (2) storm fog pulled near/far to 55/150 while the camera sits at
 // distance 155, so the kingdom centre could be ~100% fog colour.
 import { readFileSync } from 'node:fs';
-import {
-  UPDATE_GUARD_INTERVAL_MS,
-  getRunningBuildStamp,
-} from '../src/game/updateGuard';
+import { getRunningBuildStamp } from '../src/game/updateGuard';
 import { stormFogRange } from '../src/world3d/weather';
 
 let pass = 0;
@@ -20,12 +17,12 @@ function check(name: string, cond: boolean, detail = '') {
   else { fail++; console.log(`FAIL  ${name} ${detail}`); }
 }
 
-check('update guard checks at most every 60s', UPDATE_GUARD_INTERVAL_MS <= 60_000,
-  `interval=${UPDATE_GUARD_INTERVAL_MS}`);
+const guardSrcEarly = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
+check('V3.2714: no periodic page fetch in update guard', !guardSrcEarly.includes('setInterval'));
 
 const guardSrc = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
-check('update guard checks immediately on install (boot)',
-  /installUpdateGuard[\s\S]*void guard\.check\(\)/.test(guardSrc));
+check('update guard checks once at startOnce (V3.2714)',
+  /installUpdateGuard[\s\S]*void guard\.check\(allowReload\)/.test(guardSrc));
 check('running build stamp getter exported for UI proof',
   typeof getRunningBuildStamp === 'function');
 

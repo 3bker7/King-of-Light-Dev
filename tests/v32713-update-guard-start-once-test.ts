@@ -108,7 +108,7 @@ async function install(h: Harness) {
     ok(h.fetches === 1, `first check at start, got ${h.fetches}`);
     ok(h.flushes === 1 && h.reloads === 1,
       `pendingLongHide consumed: flush+reload once, got ${h.flushes}/${h.reloads}`);
-    ok(h.intervalFn !== null, 'interval installed at start');
+    ok(h.intervalFn === null, 'V3.2714: no interval at start');
     ok(h.timeoutFn === null, 'fallback cleared at start');
     // startOnce: error + fallback after start must not refetch/reinstall.
     h.dispatchWin('noor:world-error');
@@ -125,7 +125,7 @@ async function install(h: Harness) {
   h.dispatchWin('noor:world-error');
   await tick(); await tick();
   ok(h.fetches === 1 && h.reloads === 0, 'world-error starts one check');
-  ok(h.intervalFn !== null, 'case2 interval at start');
+  ok(h.intervalFn === null, 'case2 no interval at start');
 }
 
 // Case 3: fallback timeout alone starts.
@@ -136,7 +136,7 @@ async function install(h: Harness) {
   h.timeoutFn?.();
   await tick(); await tick();
   ok(h.fetches === 1, 'fallback starts one check');
-  ok(h.intervalFn !== null, 'case3 interval at start');
+  ok(h.intervalFn === null, 'case3 no interval at start');
 }
 
 // Case 4: short hide before start does not earn reload at start.
@@ -162,7 +162,6 @@ const src = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url),
 ok(src.includes('pendingLongHide'), 'pendingLongHide named');
 ok(src.includes("'noor:world-error'"), 'world-error listened');
 ok(src.includes('__noorWorldError'), 'already-errored world handled');
-ok(!/window\.setInterval\(\(\) => \{\s*void guard\.check\(\);\s*\}, UPDATE_GUARD_INTERVAL_MS\);\s*\}/.test(src)
-  || src.includes('startOnce'), 'interval only inside startOnce');
+ok(!src.includes('setInterval'), 'V3.2714: no periodic interval anywhere');
 
 console.log(`v32713-update-guard-start-once ${checks}/${checks}`);
