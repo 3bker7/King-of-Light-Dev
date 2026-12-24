@@ -4761,7 +4761,12 @@ export class PeopleAgentsManager {
     const curZ = agent.enterStartZ + (fz / flen) * stepIn;
     const groundY = this.getLandHeight(agent.enterStartX, agent.enterStartZ);
     agent.group.position.set(curX, groundY, curZ);
-    agent.group.rotation.y = Math.atan2(fx, fz);
+    // V3.2647: turn into the doorway like a person. The
+    // final street leg can approach from any side, so the
+    // direct atan2 assignment snapped the presented
+    // heading up to ~180deg in one frame while stepping in.
+    agent.group.rotation.y = turnToward(
+      agent.group.rotation.y, Math.atan2(fx, fz), dt);
     agent.group.scale.setScalar(
       Math.max(minScale, 1 - progress * (1 - minScale))
     );
@@ -9165,7 +9170,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const curZ = c.enterStartZ + (fz / flen) * stepIn;
         const gy = this.getLandHeight(c.enterStartX, c.enterStartZ);
         c.group.position.set(curX, gy, curZ);
-        c.group.rotation.y = Math.atan2(fx, fz);
+        // V3.2647: same door-entry turn law as town citizens.
+        c.group.rotation.y = turnToward(
+          c.group.rotation.y, Math.atan2(fx, fz), dt);
         // V8: entering his new HOUSE — tall door, slight duck only.
         c.group.scale.setScalar(Math.max(0.85, 1 - progress * 0.15));
         if (c.enterDoorTimer <= 0) {
