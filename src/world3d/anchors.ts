@@ -672,15 +672,50 @@ export function getBuildingAnchors(
       break;
     }
 
+    // V3.2611: visible frontage crews — blacksmith (2,
+    // half), workshop (3, full), grand_market (3, full)
+    // fell through to the single doorstep spot, so the
+    // whole crew claimed idx 0 all shift on a 0.55u
+    // personal offset with station mill capped at 0.45u
+    // (hammer/serve) around the shared point. Distinct
+    // spots flanking the door line (half spread 1.2u
+    // inside the 1.75u half-frontage, full 1.6u like the
+    // mines; a three-crew also keeps the doorstep
+    // centre), outside the footprint so nobody clips the
+    // hall, 0.9u from its edge; personal offset + station
+    // cap = 1.0u from the own spot, inside the 1.8
+    // far-from-work cut. Indoor-service crews
+    // (restaurant/hotel/theater) stay on the doorstep:
+    // they enter and work hidden inside the building.
+    case 'blacksmith':
+    case 'workshop':
+    case 'grand_market': {
+      const spread = footprint === 'half' ? 1.2 : 1.6;
+      const flank = (sign: number): AnchorPoint =>
+        approachOffset.dRow !== 0
+          ? { x: slotCenter.x + sign * spread, z: doorstep.z }
+          : { x: doorstep.x, z: slotCenter.z + sign * spread };
+      const candidates: AnchorPoint[] =
+        THEMES[themeId].workers >= 3
+          ? [flank(-1), doorstep, flank(1)]
+          : [flank(-1), flank(1)];
+      const safe = candidates.filter(
+        (pt) =>
+          isWithinPlayableLand(pt.x, pt.z) &&
+          !isPointOverWater(pt.x, pt.z, seaCoords) &&
+          !(cubes && isPointInsideAnyBuildingFootprint(pt.x, pt.z, cubes))
+      );
+      workSpots = safe.length > 0 ? safe : [doorstep];
+      break;
+    }
+
     case 'house':
     case 'well':
     case 'shop':
-    case 'grand_market':
     case 'bakery':
     case 'restaurant':
     case 'cafe':
     case 'jeweler':
-    case 'workshop':
     case 'trade_office':
     case 'hotel':
     case 'warehouse_bldg':
