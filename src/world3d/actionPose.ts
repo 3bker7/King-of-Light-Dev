@@ -295,6 +295,11 @@ export function actionForRole(role: string, themeId?: string): CitizenAction {
   // watches the pumping and inspects the pumps, so
   // he tends them, never chops a pickaxe at the well.
   if (themeId === 'oil_well') return 'tend';
+  // V3.2638: the gem-mine hand also wears miner, but
+  // his station is the sorting entrance — his work
+  // lines say he sorts and polishes gems there, so
+  // he tends that work, never chops a pickaxe at it.
+  if (themeId === 'gem_mine') return 'tend';
   // V3.2618: craft crews wear shopkeeper for seat and
   // uniform, but a weaver tends his loom, clothing
   // hands tend sewing and a tanner tends hides — none

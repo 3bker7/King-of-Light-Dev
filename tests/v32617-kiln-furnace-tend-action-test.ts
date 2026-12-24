@@ -65,8 +65,10 @@ ok('tend pose moves arms and torso',
 // actions unchanged.
 // V3.2634: oil_well left this list — its hand tends
 // the pumps (v32634), he never digs at the well.
+// V3.2638: gem_mine left this list — its hand tends
+// sorting/polishing at the entrance (v32638).
 for (const theme of ['coal_mine', 'iron_mine',
-  'copper_mine', 'gold_mine', 'gem_mine', 'quarry'] as const) {
+  'copper_mine', 'gold_mine', 'quarry'] as const) {
   ok(`${theme} still digs`,
     actionForRole(professionForTheme(theme) ?? '', theme)
       === 'dig');

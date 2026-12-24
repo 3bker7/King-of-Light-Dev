@@ -68,8 +68,10 @@ ok('tend pose moves arms and torso',
 
 // Neighbours: real diggers keep digging with pickaxe,
 // kiln/craft tend neighbours unchanged.
+// V3.2638: gem_mine left this list — its hand tends
+// sorting/polishing at the entrance (v32638).
 for (const theme of ['coal_mine', 'iron_mine',
-  'copper_mine', 'gold_mine', 'gem_mine', 'quarry'] as const) {
+  'copper_mine', 'gold_mine', 'quarry'] as const) {
   const r = professionForTheme(theme) ?? '';
   ok(`${theme} still digs with pickaxe`,
     actionForRole(r, theme) === 'dig' &&
