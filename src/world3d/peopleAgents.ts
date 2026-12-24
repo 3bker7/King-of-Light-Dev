@@ -6789,7 +6789,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
     }
 
-    // Safety guard: if a mosque or indoor service building was demolished while an agent was entering / inside it, release cleanly; same for a patient still walking to a clinic that stopped standing/staffed
+    // Safety guard: if a mosque or indoor service building was demolished while an agent was entering / inside it, release cleanly; same for a patient still walking to a clinic that stopped standing/staffed; same for a citizen walking to / dwelling at a demolished leisure venue
     for (let i = 0; i < this.agents.length; i++) {
       const a = this.agents[i];
       if (
@@ -6851,6 +6851,35 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         // (rest at home) instead of early-returning
         // on the dead clinic trip.
         a.clinicSpot = null;
+        a.state = 'WAITING';
+        a.stateTimer = 0;
+        this.assignNextRoutine(a);
+      } else if (
+        (a.state === 'TO_BREAK' || a.state === 'ON_BREAK') &&
+        a.activeBreakSpot &&
+        !a.insideBuilding &&
+        !this.breakSpots.some(
+          (s) =>
+            s.cubeId === a.activeBreakSpot?.cubeId &&
+            s.themeId === a.activeBreakSpot?.themeId
+        )
+      ) {
+        // V3.2673: the leisure venue he is walking to
+        // (or dwelling outdoors at) was demolished —
+        // or its slot now holds another theme — after
+        // dispatch. breakSpots holds only standing
+        // venues plus the palace courtyard, but
+        // activeBreakSpot was never revalidated, so
+        // he walked to the empty plot and shrank into
+        // it (indoor venue) or idled ON_BREAK on it
+        // for the whole stay (outdoor venue). Turn
+        // back where he stands, like TO_CLINIC above;
+        // WAITING lets the routine pick a real venue,
+        // a street stroll, or home. A street stroll
+        // (activeBreakSpot null) never reaches here,
+        // and indoor ON_BREAK exits via the indoor
+        // branch above.
+        a.activeBreakSpot = null;
         a.state = 'WAITING';
         a.stateTimer = 0;
         this.assignNextRoutine(a);
