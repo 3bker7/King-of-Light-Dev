@@ -60,8 +60,10 @@ for (const theme of ['farm', 'wheat_farm', 'cotton_farm',
   'flax_farm', 'tea_farm']) {
   ok(`${theme} keeps hoe`, tool(theme) === 'hoe', tool(theme));
 }
+// V3.2634: oil_well left this list — pump tending
+// takes empty hands, no pickaxe (v32634).
 for (const theme of ['coal_mine', 'iron_mine', 'copper_mine',
-  'gold_mine', 'gem_mine', 'oil_well', 'quarry']) {
+  'gold_mine', 'gem_mine', 'quarry']) {
   ok(`${theme} keeps pickaxe`, tool(theme) === 'pickaxe',
     tool(theme));
 }

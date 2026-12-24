@@ -290,6 +290,11 @@ export function actionForRole(role: string, themeId?: string): CitizenAction {
   if (themeId === 'brick_kiln' ||
       themeId === 'glass_furnace' ||
       themeId === 'steel_furnace') return 'tend';
+  // V3.2634: the oil-well hand also wears miner, but
+  // his station is the pump — his work lines say he
+  // watches the pumping and inspects the pumps, so
+  // he tends them, never chops a pickaxe at the well.
+  if (themeId === 'oil_well') return 'tend';
   // V3.2618: craft crews wear shopkeeper for seat and
   // uniform, but a weaver tends his loom, clothing
   // hands tend sewing and a tanner tends hides — none

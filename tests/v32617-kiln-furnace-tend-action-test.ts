@@ -63,9 +63,10 @@ ok('tend pose moves arms and torso',
 
 // Neighbours: real diggers keep digging, other station
 // actions unchanged.
+// V3.2634: oil_well left this list — its hand tends
+// the pumps (v32634), he never digs at the well.
 for (const theme of ['coal_mine', 'iron_mine',
-  'copper_mine', 'gold_mine', 'gem_mine', 'quarry',
-  'oil_well'] as const) {
+  'copper_mine', 'gold_mine', 'gem_mine', 'quarry'] as const) {
   ok(`${theme} still digs`,
     actionForRole(professionForTheme(theme) ?? '', theme)
       === 'dig');
