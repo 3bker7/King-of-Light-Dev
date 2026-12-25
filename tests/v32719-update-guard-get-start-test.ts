@@ -1,4 +1,4 @@
-// V3.2719: getStartMs must stamp the ACTUAL guard GET start.
+// V3.2720: getStartMs must stamp the ACTUAL guard GET start.
 // V3.2717 stamped it before dispatching 'update-guard-start' and
 // before guard.check(), so a slow synchronous listener inflated
 // the stamp->fetch gap, and a disabled guard (no running stamp,
@@ -188,7 +188,7 @@ const startEvents = (h: Harness) =>
 // Case 5: source pins — version, callback stamp, constants unmoved.
 {
   const src = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
-  ok(src.includes("GAME_VERSION = 'V3.2719'"), 'case5: version V3.2719');
+  ok(src.includes("GAME_VERSION = 'V3.2720'"), 'case5: version V3.2720');
   ok(src.includes('onFetchStart'), 'case5: stamp callback named onFetchStart');
   ok(/UPDATE_GUARD_START_FALLBACK_MS = 30_000/.test(src), 'case5: fallback still 30s');
   ok(/UPDATE_GUARD_FETCH_TIMEOUT_MS = 8_000/.test(src), 'case5: fetch timeout still 8s');

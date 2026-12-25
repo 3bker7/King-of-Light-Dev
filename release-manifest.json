@@ -1,6 +1,6 @@
 {
- "version": "V3.2719",
- "digest": "ec7b12d46230fc0b68b3df8511b4ab25bcf6e4603c4c1d0922f55b8762b9ac81",
+ "version": "V3.2720",
+ "digest": "5e6a07ce268c3b8c839f558ee3638ed3e57cea9c1e9309164edf4765fdb0c88b",
  "files": [
   {
    "path": "index.html",
@@ -692,7 +692,7 @@
   },
   {
    "path": "src/components/perf.tsx",
-   "sha256": "e542749f99d2e30cf5e20e3a49e91bce81d8062d241866edb8cd94ee2db7c635"
+   "sha256": "36f504ddf71d73753030675d54fda7bdb694235c40a935c3256c489cf697fa8f"
   },
   {
    "path": "src/components/topBarEscape.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "72a3f24c502d6757f0ad85941c81d9716a6e3bac1c2f91614f4a958bbf16de99"
+   "sha256": "c0a5a0f85b2123275afdb19a10edc3bd7264cbe3ca5f3ffb4231ce1475a148c3"
   },
   {
    "path": "src/game/visas.ts",
@@ -1604,7 +1604,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "3b1307bf45892170f039aff8737fbb9370c3af9ff16a00dca43ca338bb438c90"
+   "sha256": "1128515eaadb038482f8d51e56fc4f22b84e92499fa9360df1c4c36e6cb6a98c"
   },
   {
    "path": "src/world3d/actionPose.ts",
@@ -1676,7 +1676,7 @@
   },
   {
    "path": "src/world3d/sceneDrawAttribution.ts",
-   "sha256": "42adef2c09a74d9c78b92fd7f304a9a6ba343aade9e48df40d5ee2d40d583585"
+   "sha256": "2c6c584331604cc822608633239904e4ef65b89e922288c0aa375c23d223f930"
   },
   {
    "path": "src/world3d/skyCycle.ts",

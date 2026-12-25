@@ -2102,7 +2102,7 @@ export class WorldEngine {
       const g = new THREE.Group();
       // Mixed kingdom: static default, nearer tags below
       // override for his terrain/water and people.
-      tagSceneDrawGroup(g, 'static');
+      tagSceneDrawGroup(g, 'static', 'neighbour');
       g.position.set(x - 45, 0, z - 45);
       const cells = n.shape?.cells ?? [];
       // V3.39: his owned land is flat/normal exactly like mine —
@@ -3811,7 +3811,7 @@ export class WorldEngine {
     const bz = center.z + 2.6;
     const groundY = getTerrainHeightAt(bx, bz, this.seaCoords);
     const group = new THREE.Group();
-    tagSceneDrawGroup(group, 'static');
+    tagSceneDrawGroup(group, 'static', 'decreeBanner');
     const pole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.05, 0.07, 3.4, 6),
       new THREE.MeshStandardMaterial({ color: 0x6e5636, roughness: 0.85 })
@@ -4379,18 +4379,18 @@ export class WorldEngine {
     tagSceneDrawGroup(this.terrainMesh, 'terrain');
     tagSceneDrawGroup(this.horizonTerrainMesh, 'terrain');
     tagSceneDrawGroup(this.waterGroup, 'terrain');
-    tagSceneDrawGroup(this.wilderness.group, 'static');
-    tagSceneDrawGroup(this.provinceRoadsGroup, 'static');
-    tagSceneDrawGroup(this.boundaryGroup, 'static');
-    tagSceneDrawGroup(this.buildingsGroup, 'static');
-    tagSceneDrawGroup(this.provinceDressGroup, 'static');
-    tagSceneDrawGroup(this.campGroup, 'static');
-    tagSceneDrawGroup(this.privatePennantGroup, 'static');
-    tagSceneDrawGroup(this.bankPennantGroup, 'static');
-    tagSceneDrawGroup(this.embassyGroup, 'static');
-    tagSceneDrawGroup(this.bridgeGroup, 'static');
-    tagSceneDrawGroup(this.streetLamps.group, 'static');
-    tagSceneDrawGroup(this.cemeteryVisuals.group, 'static');
+    tagSceneDrawGroup(this.wilderness.group, 'static', 'wilderness');
+    tagSceneDrawGroup(this.provinceRoadsGroup, 'static', 'provinceRoads');
+    tagSceneDrawGroup(this.boundaryGroup, 'static', 'boundary');
+    tagSceneDrawGroup(this.buildingsGroup, 'static', 'buildings');
+    tagSceneDrawGroup(this.provinceDressGroup, 'static', 'provinceDress');
+    tagSceneDrawGroup(this.campGroup, 'static', 'camp');
+    tagSceneDrawGroup(this.privatePennantGroup, 'static', 'privatePennant');
+    tagSceneDrawGroup(this.bankPennantGroup, 'static', 'bankPennant');
+    tagSceneDrawGroup(this.embassyGroup, 'static', 'embassy');
+    tagSceneDrawGroup(this.bridgeGroup, 'static', 'bridge');
+    tagSceneDrawGroup(this.streetLamps.group, 'static', 'streetLamps');
+    tagSceneDrawGroup(this.cemeteryVisuals.group, 'static', 'cemetery');
     tagSceneDrawGroup(this.peopleAgents.group, 'population');
     tagSceneDrawGroup(this.transportVisuals.group, 'population');
     tagSceneDrawGroup(this.weatherFx.group, 'effects');

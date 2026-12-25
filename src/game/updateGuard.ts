@@ -39,7 +39,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.2719';
+export const GAME_VERSION = 'V3.2720';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
@@ -239,7 +239,7 @@ export async function fetchLiveEntryStamp(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    // V3.2719: stamp the actual GET start, immediately before the
+    // V3.2720: stamp the actual GET start, immediately before the
     // fetch invocation — not before the start event/check, where a
     // slow listener inflated the gap and a disabled guard claimed
     // a GET that never happened.
@@ -264,7 +264,7 @@ export function installUpdateGuard(
 ): void {
   if (installed || typeof window === 'undefined') return;
   installed = true;
-  // V3.2719: the pending start detail awaiting its actual GET
+  // V3.2720: the pending start detail awaiting its actual GET
   // stamp; consumed by the first fetch, cleared after the first
   // check's synchronous portion either way so a later long-hide
   // GET can never move getStartMs.
@@ -358,7 +358,7 @@ export function installUpdateGuard(
     pendingLongHide = false;
     (window as Window & { __noorUpdateGuardStart?: typeof detail })
       .__noorUpdateGuardStart = detail;
-    // V3.2719: run the first check first — its synchronous portion
+    // V3.2720: run the first check first — its synchronous portion
     // reaches fetch('/') and stamps getStartMs via onFetchStart, or
     // returns disabled with no GET and getStartMs stays null. Only
     // then dispatch, so listeners see the final honest stamp and a

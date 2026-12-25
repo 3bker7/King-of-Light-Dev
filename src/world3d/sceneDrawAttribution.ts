@@ -46,7 +46,37 @@ export interface SceneDrawPassTotals {
   totalCalls: number;
   totalTriangles: number;
   groups: Record<SceneDrawGroup, SceneDrawGroupTotals>;
+  /** V3.2720: static split by owner for this pass. */
+  staticOwners: Record<StaticDrawOwner, SceneDrawOwnerTotals>;
 }
+
+/** V3.2720 static owners: the 12 static roots tagged in
+ *  WorldEngine.tagSceneDrawRoots, plus neighbour kingdom
+ *  and decree banner tagged at their build sites, plus
+ *  'other' for a static draw whose nearest static tag
+ *  names no owner (never guessed). */
+export type StaticDrawOwner =
+  | 'wilderness' | 'provinceRoads' | 'boundary'
+  | 'buildings' | 'provinceDress' | 'camp'
+  | 'privatePennant' | 'bankPennant' | 'embassy'
+  | 'bridge' | 'streetLamps' | 'cemetery'
+  | 'neighbour' | 'decreeBanner' | 'other';
+
+/** Owner totals carry calls/triangles only: per-owner
+ *  object Sets (45 cleared per frame) cost GC on the
+ *  owner's phone for weak information; objects stay at
+ *  group level. */
+export interface SceneDrawOwnerTotals {
+  calls: number;
+  triangles: number;
+}
+
+export const STATIC_DRAW_OWNERS: readonly StaticDrawOwner[] = [
+  'wilderness', 'provinceRoads', 'boundary', 'buildings',
+  'provinceDress', 'camp', 'privatePennant', 'bankPennant',
+  'embassy', 'bridge', 'streetLamps', 'cemetery',
+  'neighbour', 'decreeBanner', 'other',
+];
 
 export interface SceneDrawSnapshot {
   valid: boolean;
@@ -56,6 +86,9 @@ export interface SceneDrawSnapshot {
   mismatchCalls: number;
   mismatchTriangles: number;
   groups: Record<SceneDrawGroup, SceneDrawGroupTotals>;
+  /** V3.2720: static split by owner; sums reconstruct
+   *  groups.static exactly or the frame is invalid. */
+  staticOwners: Record<StaticDrawOwner, SceneDrawOwnerTotals>;
   /** V3.2702: the same frame split by render pass.
    *  shadowPass + mainPass equals groups per group and
    *  the renderer.info totals, or the frame is invalid.
@@ -66,6 +99,12 @@ export interface SceneDrawSnapshot {
 }
 
 const TAG_KEY = 'noorSceneDrawGroup';
+const OWNER_KEY = 'noorStaticDrawOwner';
+
+function isStaticDrawOwner(v: unknown): v is StaticDrawOwner {
+  return typeof v === 'string' &&
+    (STATIC_DRAW_OWNERS as readonly string[]).includes(v);
+}
 
 function isSceneDrawGroup(v: unknown): v is SceneDrawGroup {
   return v === 'terrain' || v === 'static' ||
@@ -77,10 +116,20 @@ function isSceneDrawGroup(v: unknown): v is SceneDrawGroup {
  *  root carries its own tag (mixed neighbour kingdoms). */
 export function tagSceneDrawGroup(
   object: { userData: Record<string, unknown> },
-  group: SceneDrawGroup
+  group: SceneDrawGroup,
+  owner?: StaticDrawOwner
 ): void {
   if (!object || !isSceneDrawGroup(group)) return;
   object.userData[TAG_KEY] = group;
+  // V3.2720: owner lives on the same node as the group
+  // tag and only for static; retagging clears a stale
+  // owner instead of leaking it into the new group.
+  if (group === 'static' && isStaticDrawOwner(owner) &&
+      owner !== 'other') {
+    object.userData[OWNER_KEY] = owner;
+  } else {
+    delete object.userData[OWNER_KEY];
+  }
 }
 
 export function sceneDrawGroupOf(object: unknown): SceneDrawGroup {
@@ -91,6 +140,40 @@ export function sceneDrawGroupOf(object: unknown): SceneDrawGroup {
     cur = cur.parent;
   }
   return 'unclassified';
+}
+
+/** V3.2720: owner of a static draw. Owner tags live
+ *  ONLY on the 14 roots; nested static tags (a bridge
+ *  mesh, neighbour wilderness/buildings) carry no owner
+ *  and the walk continues past them to the owner root —
+ *  so a neighbour's bridge counts to neighbour, not
+ *  bridge. A nearer non-static tag (neighbour terrain/
+ *  water/people inside the neighbour root) has no static
+ *  owner, and the walk never continues past a non-static
+ *  tag above a static one. Static with no owner root
+ *  above it is honestly 'other'. No caching on the
+ *  object: reparenting (fading province dress/roads to
+ *  effects) must reclassify immediately. */
+export function sceneDrawOwnerOf(
+  object: unknown
+): StaticDrawOwner | null {
+  let cur: any = object;
+  let sawStatic = false;
+  while (cur) {
+    const tag = cur.userData?.[TAG_KEY];
+    if (isSceneDrawGroup(tag)) {
+      if (!sawStatic) {
+        if (tag !== 'static') return null;
+        sawStatic = true;
+      } else if (tag !== 'static') {
+        return 'other';
+      }
+      const owner = cur.userData?.[OWNER_KEY];
+      if (isStaticDrawOwner(owner)) return owner;
+    }
+    cur = cur.parent;
+  }
+  return sawStatic ? 'other' : null;
 }
 
 /**
@@ -159,10 +242,25 @@ function emptyGroups(): Record<SceneDrawGroup, SceneDrawGroupTotals> {
   };
 }
 
+function emptyOwners():
+  Record<StaticDrawOwner, SceneDrawOwnerTotals> {
+  const out = {} as Record<StaticDrawOwner, SceneDrawOwnerTotals>;
+  for (const o of STATIC_DRAW_OWNERS) {
+    out[o] = { calls: 0, triangles: 0 };
+  }
+  return out;
+}
+
 function emptyPasses(): Record<SceneDrawPass, SceneDrawPassTotals> {
   return {
-    shadowPass: { totalCalls: 0, totalTriangles: 0, groups: emptyGroups() },
-    mainPass: { totalCalls: 0, totalTriangles: 0, groups: emptyGroups() },
+    shadowPass: {
+      totalCalls: 0, totalTriangles: 0,
+      groups: emptyGroups(), staticOwners: emptyOwners(),
+    },
+    mainPass: {
+      totalCalls: 0, totalTriangles: 0,
+      groups: emptyGroups(), staticOwners: emptyOwners(),
+    },
   };
 }
 
@@ -174,6 +272,7 @@ export class SceneDrawAttribution {
     population: new Set(), effects: new Set(),
     unclassified: new Set(),
   };
+  private owners = emptyOwners();
   private passSeen: Record<
     SceneDrawPass, Record<SceneDrawGroup, Set<unknown>>> = {
     shadowPass: {
@@ -195,6 +294,10 @@ export class SceneDrawAttribution {
       t.calls = 0; t.triangles = 0; t.objects = 0;
       this.seen[g].clear();
     }
+    for (const o of STATIC_DRAW_OWNERS) {
+      const t = this.owners[o];
+      t.calls = 0; t.triangles = 0;
+    }
     for (const p of SCENE_DRAW_PASSES) {
       const pass = this.passes[p];
       pass.totalCalls = 0;
@@ -203,6 +306,10 @@ export class SceneDrawAttribution {
         const t = pass.groups[g];
         t.calls = 0; t.triangles = 0; t.objects = 0;
         this.passSeen[p][g].clear();
+      }
+      for (const o of STATIC_DRAW_OWNERS) {
+        const t = pass.staticOwners[o];
+        t.calls = 0; t.triangles = 0;
       }
     }
     this.invalid = false;
@@ -241,6 +348,15 @@ export class SceneDrawAttribution {
     passGroup.triangles += triangles;
     this.passSeen[pass][bucket].add(object);
     passGroup.objects = this.passSeen[pass][bucket].size;
+    if (bucket === 'static') {
+      const owner = sceneDrawOwnerOf(object) ?? 'other';
+      const ot = this.owners[owner];
+      ot.calls += 1;
+      ot.triangles += triangles;
+      const pot = passTotals.staticOwners[owner];
+      pot.calls += 1;
+      pot.triangles += triangles;
+    }
     return true;
   }
 
@@ -267,6 +383,10 @@ export class SceneDrawAttribution {
       for (const g of SCENE_DRAW_GROUPS) {
         passes[p].groups[g] = { ...this.passes[p].groups[g] };
       }
+      for (const o of STATIC_DRAW_OWNERS) {
+        passes[p].staticOwners[o] =
+          { ...this.passes[p].staticOwners[o] };
+      }
     }
     for (const g of SCENE_DRAW_GROUPS) {
       if (passes.shadowPass.groups[g].calls +
@@ -277,9 +397,44 @@ export class SceneDrawAttribution {
         passGroupsExact = false;
       }
     }
+    // V3.2720: owner sums must reconstruct static exactly,
+    // combined and per pass, and pass owners must
+    // reconstruct each combined owner.
+    const staticOwners = emptyOwners();
+    let ownersExact = true;
+    let ownerCalls = 0, ownerTriangles = 0;
+    for (const o of STATIC_DRAW_OWNERS) {
+      staticOwners[o] = { ...this.owners[o] };
+      ownerCalls += staticOwners[o].calls;
+      ownerTriangles += staticOwners[o].triangles;
+      if (passes.shadowPass.staticOwners[o].calls +
+            passes.mainPass.staticOwners[o].calls !==
+            staticOwners[o].calls ||
+          Math.abs(passes.shadowPass.staticOwners[o].triangles +
+            passes.mainPass.staticOwners[o].triangles -
+            staticOwners[o].triangles) >= 1e-6) {
+        ownersExact = false;
+      }
+    }
+    if (ownerCalls !== groups.static.calls ||
+        Math.abs(ownerTriangles - groups.static.triangles) >= 1e-6) {
+      ownersExact = false;
+    }
+    for (const p of SCENE_DRAW_PASSES) {
+      let pc = 0, pt = 0;
+      for (const o of STATIC_DRAW_OWNERS) {
+        pc += passes[p].staticOwners[o].calls;
+        pt += passes[p].staticOwners[o].triangles;
+      }
+      if (pc !== passes[p].groups.static.calls ||
+          Math.abs(pt - passes[p].groups.static.triangles) >= 1e-6) {
+        ownersExact = false;
+      }
+    }
     const mismatchCalls = totalCalls - expectedCalls;
     const mismatchTriangles = totalTriangles - expectedTriangles;
     const valid = !this.invalid && passGroupsExact &&
+      ownersExact &&
       passCalls === totalCalls &&
       Math.abs(passTriangles - totalTriangles) < 1e-6 &&
       Number.isFinite(expectedCalls) && expectedCalls >= 0 &&
@@ -288,7 +443,8 @@ export class SceneDrawAttribution {
       Math.abs(mismatchTriangles) < 1e-6;
     return {
       valid, totalCalls, totalTriangles,
-      mismatchCalls, mismatchTriangles, groups, passes,
+      mismatchCalls, mismatchTriangles, groups,
+      staticOwners, passes,
     };
   }
 }
@@ -299,6 +455,12 @@ export function copySceneDrawSnapshot(
 ): SceneDrawSnapshot {
   const groups = emptyGroups();
   for (const g of SCENE_DRAW_GROUPS) groups[g] = { ...snap.groups[g] };
+  const staticOwners = emptyOwners();
+  for (const o of STATIC_DRAW_OWNERS) {
+    if (snap.staticOwners?.[o]) {
+      staticOwners[o] = { ...snap.staticOwners[o] };
+    }
+  }
   const passes = emptyPasses();
   for (const p of SCENE_DRAW_PASSES) {
     const src = snap.passes?.[p];
@@ -308,8 +470,13 @@ export function copySceneDrawSnapshot(
     for (const g of SCENE_DRAW_GROUPS) {
       passes[p].groups[g] = { ...src.groups[g] };
     }
+    for (const o of STATIC_DRAW_OWNERS) {
+      if (src.staticOwners?.[o]) {
+        passes[p].staticOwners[o] = { ...src.staticOwners[o] };
+      }
+    }
   }
-  return { ...snap, groups, passes };
+  return { ...snap, groups, staticOwners, passes };
 }
 
 /** Structural truth check: sums must match totals exactly. */
@@ -370,6 +537,39 @@ export function sceneDrawSnapshotIsExact(
         Math.abs(snap.passes.shadowPass.groups[g].triangles +
           snap.passes.mainPass.groups[g].triangles -
           snap.groups[g].triangles) >= 1e-6) return false;
+  }
+  // V3.2720: owner split must reconstruct static exactly.
+  const ownerTotalsOk = (
+    rec: Record<StaticDrawOwner, SceneDrawOwnerTotals> | undefined,
+    statik: SceneDrawGroupTotals
+  ): boolean => {
+    if (!rec) return false;
+    let c = 0, t = 0;
+    for (const o of STATIC_DRAW_OWNERS) {
+      const v = rec[o];
+      if (!v || !Number.isInteger(v.calls) || v.calls < 0 ||
+          !Number.isFinite(v.triangles) || v.triangles < 0) {
+        return false;
+      }
+      c += v.calls; t += v.triangles;
+    }
+    return c === statik.calls &&
+      Math.abs(t - statik.triangles) < 1e-6;
+  };
+  if (!ownerTotalsOk(snap.staticOwners, snap.groups.static)) {
+    return false;
+  }
+  for (const p of SCENE_DRAW_PASSES) {
+    if (!ownerTotalsOk(snap.passes[p].staticOwners,
+        snap.passes[p].groups.static)) return false;
+  }
+  for (const o of STATIC_DRAW_OWNERS) {
+    if (snap.passes.shadowPass.staticOwners[o].calls +
+          snap.passes.mainPass.staticOwners[o].calls !==
+          snap.staticOwners[o].calls ||
+        Math.abs(snap.passes.shadowPass.staticOwners[o].triangles +
+          snap.passes.mainPass.staticOwners[o].triangles -
+          snap.staticOwners[o].triangles) >= 1e-6) return false;
   }
   return passCalls === snap.totalCalls &&
     Math.abs(passTriangles - snap.totalTriangles) < 1e-6;
