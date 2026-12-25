@@ -1,6 +1,6 @@
 {
- "version": "V3.2733",
- "digest": "a2b6bd6a074c54f8019a483f3cdd6f299db91c02474a0ffd6ad1b3c3301dd44b",
+ "version": "V3.2734",
+ "digest": "1871c247ec7cb5284fa0ba70f2282dadc9a4a5083b0a28e8be1b165fad124b21",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "8d2843533698bab19bf022faf296656b3f7522d119054f9f9c05244b419ae0f7"
+   "sha256": "2b41b6a515f365615362b20daf011cc2630537830ce56f8227ed5b795a8ab4b0"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "48574542df201a4eb226604077062f487997c2f191efd088952f7cd79fb6646a"
+   "sha256": "25d228d40c957a0758441fa1856633d86296d3eee5706443018e48488ee410ed"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -660,7 +660,7 @@
   },
   {
    "path": "src/components/bootMilestone.ts",
-   "sha256": "dcaca964f8c3be42730d686c3017bb40812c2d51615737d18e61472c0ccfde6c"
+   "sha256": "4fd39cd8d88fec163399b5d37010e18ea5c48bde555f970fdfa7182b95940bda"
   },
   {
    "path": "src/components/buildCardOverlap.ts",
@@ -1235,6 +1235,10 @@
    "sha256": "c50eb85ae04018368d1c06368d44172bfe0905b14d988f260abb12f95aa759da"
   },
   {
+   "path": "src/game/pendingIdentity.ts",
+   "sha256": "1707033d514daa6156237e9b757e343950d2a852bfdcc2d21c6353d9a93d8dd8"
+  },
+  {
    "path": "src/game/people.ts",
    "sha256": "30474ad809b5368fc5664ba1093d1fde354436019f1fee1dd461f276d32522c5"
   },
@@ -1472,7 +1476,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d876aeddf3060a3a4fca3abf963334fd96587167bb17408eb8c8ae393cc8d227"
+   "sha256": "5ca6a7a66184ba94f3b24fdb4e7a81fb5e5cb57d264da2b1c7835e9363c5a4d3"
   },
   {
    "path": "src/game/visas.ts",

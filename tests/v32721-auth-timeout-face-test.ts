@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 let pass = 0, fail = 0;
 const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`); };
 const e = readFileSync('src/components/EntryExperience.tsx', 'utf8');
-// V3.2733: face latch lives on its own timer now.
+// V3.2734: face latch lives on its own timer now.
 const capAt = e.indexOf('faceTimer = window.setTimeout');
 const cap = e.slice(capAt, capAt + 420);
 ok('cap sets face latch', cap.includes('setAuthFaceTimedOut(true)'));
@@ -24,6 +24,6 @@ ok('clear only via helper on resolve/user', (e.match(/clearAuthTimeoutFlags\(\)/
 ok('redirect user settles unit ready', /noteBootUser\(\);\s*clearAuthTimeoutFlags\(\);\s*recordBootUnitSettle\('auth', 'ready'\)/.test(e));
 ok('unit timeout meaning kept', e.includes("auth: done.auth && !authTimedOut"));
 ok('door not delayed', e.includes('disabled={!loaded || cloudGateBlocksEntry}'));
-ok('version V3.2733', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2733'"));
+ok('version V3.2734', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2734'"));
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32721 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

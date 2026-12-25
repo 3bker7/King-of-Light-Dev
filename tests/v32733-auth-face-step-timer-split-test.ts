@@ -1,4 +1,4 @@
-// V3.2733 — auth face/step timer split.
+// V3.2734 — auth face/step timer split.
 // Defect: one 2500ms timer both fired the «الاتصال بطيء»
 // face and closed the auth step as timeout, while live
 // auth genuinely settled ready at ~3.6-4.2s repeatedly
@@ -27,6 +27,6 @@ ok('both timers cleared together', (e.match(/window\.clearTimeout\(faceTimer\);/
   && (e.match(/window\.clearTimeout\(capTimer\);/g) ?? []).length >= 4);
 ok('authPending keyed on face', e.includes('const authPending = onlineEnabled && !user && !authFaceSettled;'));
 ok('authPending not keyed on step', !e.includes('const authPending = onlineEnabled && !done.auth'));
-ok('version V3.2733', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2733'"));
+ok('version V3.2734', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2734'"));
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32733 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

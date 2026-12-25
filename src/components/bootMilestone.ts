@@ -1,3 +1,5 @@
+import { PENDING_IDENTITY_KEY } from '../game/pendingIdentity';
+
 /**
  * Boot-milestone watchdog (fast-fix findings 4–5 = beta smoke D2/D3,
  * 2026-12-05; V3.3 green-page shortening 2026-12-10). Only the save
@@ -672,11 +674,11 @@ export function prepareInternalSettings(
     else { storage.setItem('noor:perf-overlay', '0'); units['settings-perf'] = storage.getItem('noor:perf-overlay') === '0'; }
   } catch { units['settings-perf'] = false; }
   try {
-    const identity = storage.getItem('noor:pending-identity');
+    const identity = storage.getItem(PENDING_IDENTITY_KEY);
     if (!identity) units['settings-identity'] = true;
     else {
       try { JSON.parse(identity); out.identityReady = true; units['settings-identity'] = true; }
-      catch { storage.removeItem('noor:pending-identity'); units['settings-identity'] = !storage.getItem('noor:pending-identity'); }
+      catch { storage.removeItem(PENDING_IDENTITY_KEY); units['settings-identity'] = !storage.getItem(PENDING_IDENTITY_KEY); }
     }
   } catch { units['settings-identity'] = false; }
   out.ok = Object.values(units).every(Boolean);

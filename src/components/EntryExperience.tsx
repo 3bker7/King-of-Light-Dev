@@ -34,6 +34,7 @@ import {
   lettersCountAr, lettersObjectCountAr,
 } from '../game/countNounAr';
 import { GAME_VERSION } from '../game/updateGuard';
+import { writePendingIdentity } from '../game/pendingIdentity';
 import {
   ENTRY_CLOUD_WAIT_CAP_MS,
   applyEntryTimeoutProof,
@@ -99,7 +100,7 @@ import {
  * sign-in happened through this screen) then names their kingdom and
  * ruler — the same identity the Shared World panel carries — before
  * entering. The names are handed to App through localStorage
- * 'noor:pending-identity' + a 'noor:identity-chosen' event, and App applies
+ * pending-identity key + a 'noor:identity-chosen' event, and App applies
  * them through its existing profile path (SET_WORLD_PROFILE + registry).
  *
  * RETURNING PLAYER: one Google tap (or a restored session) → the welcome-
@@ -147,7 +148,6 @@ const STEP_LABELS: Record<StepId, string> = {
   page: 'نفتح أبواب المملكة',
   settings: 'نرتب شؤون المملكة',
 };
-const PENDING_IDENTITY_KEY = 'noor:pending-identity';
 /** V3.2733: the welcome face keeps its 2500ms slow-connection
  *  latch (BOOT_STEP_CAPS_MS.auth, shared with classification),
  *  but the auth STEP closes as timeout only at 5000ms — live
@@ -1133,19 +1133,9 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       MAX_RULER_NAME_LENGTH
     );
     // V3.2732: stamp the choosing account so App can never apply these
-    // names to a different account after a switch.
-    const uid = user?.uid;
-    try {
-      if (uid) {
-        localStorage.setItem(
-          PENDING_IDENTITY_KEY,
-          JSON.stringify({ uid, kingdomNameAr: cleanKingdom, rulerName: cleanRuler })
-        );
-      }
-    } catch {
-      // Storage unavailable: the names can still be set later from the
-      // Shared World panel — never block the player's entry over this.
-    }
+    // names to a different account after a switch. Storage unavailable
+    // never blocks entry — names can be set later from the panel.
+    writePendingIdentity(localStorage, user?.uid, cleanKingdom, cleanRuler);
     window.dispatchEvent(new Event('noor:identity-chosen'));
     enterKingdom();
   };

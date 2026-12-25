@@ -70,6 +70,7 @@ import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import { citizensCountAr, landsCountAr, landsObjectCountAr, registeredDiamondsCountAr, travelersCountAr, unavailableLandsCountAr, unitsCountAr, unitsObjectCountAr } from './game/countNounAr';
 import { referralGrantGold } from './game/referral';
+import { consumePendingIdentity } from './game/pendingIdentity';
 import {
   captureReferralRefFromUrl,
   claimReferralGrant,
@@ -4817,13 +4818,13 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   };
 
   // Entry experience (2026-12-05): apply the kingdom identity a new player
-  // chose on the entry screen. The entry writes 'noor:pending-identity' and
-  // dispatches 'noor:identity-chosen'; this effect consumes the key on
-  // mount, on sign-in, and on the event — whichever comes first — and the
-  // key is removed on consumption so it can never apply twice. It reuses
-  // the exact profile path the Shared World panel uses (SET_WORLD_PROFILE
-  // dispatch + registry refresh), so entry naming and panel naming can
-  // never diverge.
+  // chose on the entry screen. The entry writes the pending-identity key
+  // (src/game/pendingIdentity.ts) and dispatches 'noor:identity-chosen';
+  // this effect consumes the key on mount, on sign-in, and on the event —
+  // whichever comes first — and the key is removed on consumption so it
+  // can never apply twice. It reuses the exact profile path the Shared
+  // World panel uses (SET_WORLD_PROFILE dispatch + registry refresh), so
+  // entry naming and panel naming can never diverge.
   useEffect(() => {
     // V3.2724: defer while the absence gate is open (cloud-bootstrap
     // pattern) — absenceGate in deps re-runs this once the gate
@@ -4831,40 +4832,18 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     if (!onlineConfigEnabled || !worldUser || absenceGate) return;
     const applyPendingIdentity = () => {
       if (absenceGateRef.current) return;
-      let raw: string | null = null;
-      try {
-        raw = localStorage.getItem('noor:pending-identity');
-      } catch {
-        raw = null;
-      }
-      if (!raw) return;
-      try {
-        localStorage.removeItem('noor:pending-identity');
-      } catch {
-        // A stuck key would only re-apply the same chosen names.
-      }
-      let parsed: { uid?: unknown; kingdomNameAr?: unknown; rulerName?: unknown } | null =
-        null;
-      try {
-        parsed = JSON.parse(raw) as {
-          uid?: unknown;
-          kingdomNameAr?: unknown;
-          rulerName?: unknown;
-        };
-      } catch {
-        parsed = null;
-      }
-      // V3.2732: the key was already removed above; a mismatched or
-      // legacy unstamped identity is dropped, never applied here.
-      if (parsed?.uid !== worldUser.uid) return;
-      const kingdomNameAr =
-        typeof parsed?.kingdomNameAr === 'string' && parsed.kingdomNameAr
-          ? parsed.kingdomNameAr
-          : (latestStateRef.current.kingdomNameAr ?? DEFAULT_KINGDOM_NAME_AR);
-      const rulerName =
-        typeof parsed?.rulerName === 'string' && parsed.rulerName
-          ? parsed.rulerName
-          : (latestStateRef.current.rulerName ?? DEFAULT_RULER_NAME_AR);
+      const result = consumePendingIdentity(
+        localStorage,
+        worldUser.uid,
+        absenceGateRef.current !== null,
+        {
+          kingdomNameAr:
+            latestStateRef.current.kingdomNameAr ?? DEFAULT_KINGDOM_NAME_AR,
+          rulerName: latestStateRef.current.rulerName ?? DEFAULT_RULER_NAME_AR,
+        },
+      );
+      if (result.status !== 'applied') return;
+      const { kingdomNameAr, rulerName } = result;
       handleUpdateWorldProfile(kingdomNameAr, rulerName);
     };
     applyPendingIdentity();

@@ -38,10 +38,10 @@ ok(pending.includes('}, [onlineConfigEnabled, worldUser, absenceGate]);'),
   'absenceGate in pending effect deps: re-runs once gate closes');
 const innerGuard = pending.indexOf('if (absenceGateRef.current) return;');
 ok(innerGuard >= 0, 'applyPendingIdentity inner gate guard');
-ok(innerGuard >= 0 && innerGuard < pending.indexOf("localStorage.getItem('noor:pending-identity')"),
-  'inner guard before reading key');
-ok(innerGuard >= 0 && innerGuard < pending.indexOf("localStorage.removeItem('noor:pending-identity')"),
-  'key not deleted while gate open');
+ok(innerGuard >= 0 && innerGuard < pending.indexOf('consumePendingIdentity('),
+  'inner guard before consuming key (V3.2734 shared consumer)');
+ok(pending.includes('absenceGateRef.current !== null,'),
+  'gate state passed into shared consumer: key untouched while open');
 ok(innerGuard >= 0 && innerGuard < pending.indexOf('handleUpdateWorldProfile(kingdomNameAr, rulerName)'),
   'identity not applied while gate open');
 ok(pending.includes('applyPendingIdentity();'),
@@ -50,7 +50,7 @@ ok(pending.includes("window.addEventListener('noor:identity-chosen', applyPendin
   'identity-chosen listener kept');
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2733'"), 'version V3.2733');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2734'"), 'version V3.2734');
 
 console.log(`v32724 profile-absence-gate: ${pass} pass, ${fails.length} FAIL`);
 for (const f of fails) console.log(`FAIL ${f}`);
