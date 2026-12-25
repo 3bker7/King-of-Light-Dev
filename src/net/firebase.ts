@@ -2,6 +2,10 @@ import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { firebaseConfig, type FirebaseWebConfig } from './firebaseConfig';
+import {
+  recordBootUnitSettle,
+  recordBootUnitStart,
+} from '../components/bootMilestone';
 
 export interface FirebaseAuthServices {
   app: FirebaseApp;
@@ -83,13 +87,29 @@ export async function getFirebaseAuthServices():
   }
   if (!authServicesPromise) {
     authServicesPromise = (async () => {
-      const [
-        { getApps, initializeApp },
-        { getAuth, browserLocalPersistence, setPersistence },
-      ] = await Promise.all([
-        import('firebase/app'),
-        import('firebase/auth'),
-      ]);
+      // V3.2737 diagnostic only: Instinct V3.2736 showed
+      // the warm leg itself holding ~3.6s in 10/10 runs
+      // (auth-warm ends 1ms before auth). Split its three
+      // awaited pieces so the holder is named before any
+      // preload/early-subscribe change. Rows are outside
+      // BOOT_UNITS: no percent/gate/cap/face change, and
+      // every failure still rethrows into the same reset.
+      recordBootUnitStart('auth-warm-import');
+      let appModule: typeof import('firebase/app');
+      let authModule: typeof import('firebase/auth');
+      try {
+        [appModule, authModule] = await Promise.all([
+          import('firebase/app'),
+          import('firebase/auth'),
+        ]);
+        recordBootUnitSettle('auth-warm-import', 'ready');
+      } catch (err) {
+        recordBootUnitSettle('auth-warm-import', 'failed');
+        throw err;
+      }
+      const { getApps, initializeApp } = appModule;
+      const { getAuth, browserLocalPersistence, setPersistence } =
+        authModule;
 
       const existing = getApps();
       const app =
@@ -99,13 +119,22 @@ export async function getFirebaseAuthServices():
         // Before Auth use, so its requests carry tokens.
         // A configured-but-broken key fails closed (online world
         // unavailable) rather than silently running unattested.
-        const { initializeAppCheck, ReCaptchaV3Provider } = await import(
-          'firebase/app-check'
-        );
-        initializeAppCheck(app, {
-          provider: new ReCaptchaV3Provider(siteKey),
-          isTokenAutoRefreshEnabled: true,
-        });
+        // The diagnostic row starts only in this branch, so
+        // its absence proves no key was configured.
+        recordBootUnitStart('auth-warm-appcheck');
+        try {
+          const { initializeAppCheck, ReCaptchaV3Provider } = await import(
+            'firebase/app-check'
+          );
+          initializeAppCheck(app, {
+            provider: new ReCaptchaV3Provider(siteKey),
+            isTokenAutoRefreshEnabled: true,
+          });
+          recordBootUnitSettle('auth-warm-appcheck', 'ready');
+        } catch (err) {
+          recordBootUnitSettle('auth-warm-appcheck', 'failed');
+          throw err;
+        }
       }
       const auth = getAuth(app);
       // Pin local persistence explicitly: the SDK default is already
@@ -114,7 +143,14 @@ export async function getFirebaseAuthServices():
       // Runs before any sign-in call (services initialise first). If the
       // browser has disabled storage it throws auth/web-storage-unsupported,
       // which playerAuthErrorAr already maps to plain Arabic.
-      await setPersistence(auth, browserLocalPersistence);
+      recordBootUnitStart('auth-warm-persistence');
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        recordBootUnitSettle('auth-warm-persistence', 'ready');
+      } catch (err) {
+        recordBootUnitSettle('auth-warm-persistence', 'failed');
+        throw err;
+      }
       cachedAuthServices = { app, auth };
       return cachedAuthServices;
     })().catch((err) => {

@@ -184,8 +184,8 @@ ok('local save failure face set on replacement failure',
   (bootstrap.match(/setLocalSaveFailed\(true\)/g) ?? []).length >= 3);
 ok('marker still written in bootstrap before cloud proof',
   (bootstrap.match(/writeCloudSlotOwnerUid\(worldUser\.uid\);/g) ?? []).length === 2);
-ok('version V3.2736',
-  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2736'"));
+ok('version V3.2737',
+  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2737'"));
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32722 ok ${pass}/${pass}`);
 if (fail) process.exit(1);
