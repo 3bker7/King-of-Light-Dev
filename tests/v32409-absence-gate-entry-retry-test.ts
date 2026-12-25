@@ -88,7 +88,7 @@ ok('buttons keep 44px touch floor',
 ok('tick frozen while gate pends',
   app.includes('if (absenceGateRef.current) { carryMs = 0; return; }'));
 ok('save frozen while gate pends',
-  app.includes('const flushSaveNow = (): boolean => {\n    if (absenceGateRef.current) return false;'));
+  app.includes('const flushSaveNow = (origin: FlushOrigin): boolean => {\n    if (absenceGateRef.current) {'));
 ok('cloud frozen while gate pends',
   app.includes('if (!onlineConfigEnabled || !worldUser || absenceGate) return;'));
 ok('escape does not dismiss gate layers beneath',

@@ -1869,6 +1869,7 @@ export const CURATED = [
   'tests/v32723-save-write-source-test.ts',
   'tests/v32724-profile-absence-gate-test.ts',
   'tests/v32725-palace-instancing-test.ts',
+  'tests/v32726-save-write-diagnostics-complete-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

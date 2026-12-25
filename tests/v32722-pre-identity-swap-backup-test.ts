@@ -167,8 +167,8 @@ ok('exactly three backup calls in bootstrap',
   (bootstrap.match(/backupLocalSaveBeforeIdentitySwap\(/g) ?? []).length === 3,
   String((bootstrap.match(/backupLocalSaveBeforeIdentitySwap\(/g) ?? []).length));
 ok('flush precedes every backup',
-  (bootstrap.match(/flushSaveNow\(\)/g) ?? []).length >= 3 &&
-  bootstrap.indexOf('flushSaveNow()') <
+  (bootstrap.match(/flushSaveNow\('identity-swap-preflush'\)/g) ?? []).length >= 3 &&
+  bootstrap.indexOf("flushSaveNow('identity-swap-preflush')") <
     bootstrap.indexOf('backupLocalSaveBeforeIdentitySwap('));
 ok('backup failure fails closed before dispatch',
   bootstrap.includes('if (!backup.ok)') &&
@@ -184,8 +184,8 @@ ok('local save failure face set on replacement failure',
   (bootstrap.match(/setLocalSaveFailed\(true\)/g) ?? []).length >= 3);
 ok('marker still written in bootstrap before cloud proof',
   (bootstrap.match(/writeCloudSlotOwnerUid\(worldUser\.uid\);/g) ?? []).length === 2);
-ok('version V3.2725',
-  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2725'"));
+ok('version V3.2726',
+  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2726'"));
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32722 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

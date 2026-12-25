@@ -28,7 +28,12 @@ import {
   VILLAGE_NAMES,
 } from './constants';
 import { newcomersCountAr } from './countNounAr';
-import { recordSaveWrite, type SaveWriteSource } from './saveWriteDiagnostics';
+import {
+  inspectSaveKey,
+  measureSaveRaw,
+  recordSaveWrite,
+  type SaveWriteSource,
+} from './saveWriteDiagnostics';
 import {
   appendOrMergeFaxes,
   sanitizeOfficeFaxesOnHydrate,
@@ -552,20 +557,55 @@ export function nextSaveDelayMs(
  */
 export function saveGameToStorage(
   state: GameState,
-  source: SaveWriteSource = 'autosave'
+  source: SaveWriteSource
 ): boolean {
-  const beforeBytes = (() => {
-    try { return localStorage.getItem(SAVE_KEY)?.length ?? 0; } catch { return 0; }
+  const writeStart = performance.now();
+  const before = (() => {
+    try { return measureSaveRaw(localStorage.getItem(SAVE_KEY)); }
+    catch { return { bytes: null, chars: null }; }
   })();
+  let raw: string | null = null;
   try {
     const payload = serializeGameState(state, Date.now());
-    const raw = JSON.stringify(payload);
+    raw = JSON.stringify(payload);
     localStorage.setItem(SAVE_KEY, raw);
     writeLastSavedAtMarker(payload.lastSavedAt);
-    recordSaveWrite({ source, beforeBytes, afterBytes: raw.length, ok: true, day: state.day, totalMonths: state.totalMonths, population: state.population });
+    const writeMs = performance.now() - writeStart;
+    // V3.2726: read-back is diagnostic only — a silent drop is named
+    // in the row, never turned into a new return-value behaviour.
+    const inspection = inspectSaveKey(raw);
+    recordSaveWrite({
+      source,
+      beforeBytes: before.bytes,
+      afterBytes: inspection.afterBytes,
+      beforeChars: before.chars,
+      afterChars: inspection.afterChars,
+      ok: true,
+      readBack: inspection.readBack,
+      writeMs,
+      readBackMs: inspection.readBackMs,
+      day: state.day,
+      totalMonths: state.totalMonths,
+      population: state.population,
+    });
     return true;
   } catch {
-    recordSaveWrite({ source, beforeBytes, afterBytes: beforeBytes, ok: false, day: state.day, totalMonths: state.totalMonths, population: state.population });
+    const writeMs = performance.now() - writeStart;
+    const inspection = inspectSaveKey(raw);
+    recordSaveWrite({
+      source,
+      beforeBytes: before.bytes,
+      afterBytes: inspection.afterBytes,
+      beforeChars: before.chars,
+      afterChars: inspection.afterChars,
+      ok: false,
+      readBack: inspection.readBack,
+      writeMs,
+      readBackMs: inspection.readBackMs,
+      day: state.day,
+      totalMonths: state.totalMonths,
+      population: state.population,
+    });
     return false;
   }
 }
@@ -578,11 +618,14 @@ export function saveGameToStorage(
  * The golden slot is deliberately left in place.
  */
 export function clearSavedGame(tutorialIdentity?: string | null): boolean {
-  const clearBefore = (() => { try { return localStorage.getItem(SAVE_KEY)?.length ?? 0; } catch { return 0; } })();
+  const writeStart = performance.now();
+  const before = (() => {
+    try { return measureSaveRaw(localStorage.getItem(SAVE_KEY)); }
+    catch { return { bytes: null, chars: null }; }
+  })();
   try {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(LAST_SAVED_AT_KEY);
-    recordSaveWrite({ source: 'clear', beforeBytes: clearBefore, afterBytes: 0, ok: true });
     // V3.1430: a new kingdom is a new reign — its tutorial
     // rewards are fresh, so the old reign's finished progress
     // must not keep the program from opening or places silent.
@@ -591,8 +634,35 @@ export function clearSavedGame(tutorialIdentity?: string | null): boolean {
     if (tutorialIdentity) {
       localStorage.removeItem(tutorialStorageKey(tutorialIdentity));
     }
-    return localStorage.getItem(SAVE_KEY) === null;
+    const verified = localStorage.getItem(SAVE_KEY) === null;
+    const writeMs = performance.now() - writeStart;
+    const inspection = inspectSaveKey(null);
+    recordSaveWrite({
+      source: 'clear',
+      beforeBytes: before.bytes,
+      afterBytes: inspection.afterBytes,
+      beforeChars: before.chars,
+      afterChars: inspection.afterChars,
+      ok: verified,
+      readBack: inspection.readBack,
+      writeMs,
+      readBackMs: inspection.readBackMs,
+    });
+    return verified;
   } catch {
+    const writeMs = performance.now() - writeStart;
+    const inspection = inspectSaveKey(null);
+    recordSaveWrite({
+      source: 'clear',
+      beforeBytes: before.bytes,
+      afterBytes: inspection.afterBytes,
+      beforeChars: before.chars,
+      afterChars: inspection.afterChars,
+      ok: false,
+      readBack: inspection.readBack,
+      writeMs,
+      readBackMs: inspection.readBackMs,
+    });
     return false;
   }
 }
@@ -948,11 +1018,41 @@ export function loadPersistedSaveWithStatus(): LoadedSaveResult {
       return { save: null, tampered: false };
     }
     if (verifySaveIntegrity(parsed) === 'tampered') {
+      const writeStart = performance.now();
+      const before = measureSaveRaw(raw);
       try {
         localStorage.setItem(`${SAVE_KEY}:quarantined`, raw);
         localStorage.removeItem(SAVE_KEY);
-        recordSaveWrite({ source: 'quarantine', beforeBytes: raw.length, afterBytes: 0, ok: true });
+        const verified =
+          localStorage.getItem(SAVE_KEY) === null &&
+          localStorage.getItem(`${SAVE_KEY}:quarantined`) === raw;
+        const writeMs = performance.now() - writeStart;
+        const inspection = inspectSaveKey(null);
+        recordSaveWrite({
+          source: 'quarantine',
+          beforeBytes: before.bytes,
+          afterBytes: inspection.afterBytes,
+          beforeChars: before.chars,
+          afterChars: inspection.afterChars,
+          ok: verified,
+          readBack: inspection.readBack,
+          writeMs,
+          readBackMs: inspection.readBackMs,
+        });
       } catch {
+        const writeMs = performance.now() - writeStart;
+        const inspection = inspectSaveKey(null);
+        recordSaveWrite({
+          source: 'quarantine',
+          beforeBytes: before.bytes,
+          afterBytes: inspection.afterBytes,
+          beforeChars: before.chars,
+          afterChars: inspection.afterChars,
+          ok: false,
+          readBack: inspection.readBack,
+          writeMs,
+          readBackMs: inspection.readBackMs,
+        });
         // Quarantine is best-effort; rejection is the guarantee.
       }
       console.warn('[save] integrity check failed — save quarantined');

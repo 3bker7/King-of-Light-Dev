@@ -144,9 +144,9 @@ async function main() {
   // ---------- App wiring ----------
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   check('app: update guard installed with the forced-save flush',
-    /installUpdateGuard\(flushSaveNow\)/.test(app));
+    /installUpdateGuard\(\(\) => flushSaveNow\('update-guard'\)\)/.test(app));
   check('app: lastSavedTime advances only on a successful write',
-    /if \(saveGameToStorage\(latestStateRef\.current\)\) \{\s*lastSavedTimeRef\.current = Date\.now\(\);/.test(app));
+    /if \(saveGameToStorage\(latestStateRef\.current, origin\)\) \{\s*lastSavedTimeRef\.current = Date\.now\(\);/.test(app));
   check('app: throttled periodic save reschedules the remaining delay',
     app.includes('nextSaveDelayMs(') && app.includes('SAVE_THROTTLE_MS'));
 

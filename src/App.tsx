@@ -230,6 +230,10 @@ import {
   simulateOfflineProgress,
 } from './game/save';
 import {
+  recordSaveWrite,
+  type SaveWriteSource,
+} from './game/saveWriteDiagnostics';
+import {
   createTrustedTimeRefresher,
   currentTrustedTimeSample,
   fetchTrustedTimeSample,
@@ -1859,9 +1863,34 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   // unsettled), so callers — above all the update guard — never
   // reload over an unsaved change. lastSavedTime advances only on
   // a successful write.
-  const flushSaveNow = (): boolean => {
-    if (absenceGateRef.current) return false;
-    if (saveGameToStorage(latestStateRef.current, 'flush')) {
+  type FlushOrigin = Extract<
+    SaveWriteSource,
+    | 'autosave-idle'
+    | 'visibility-hidden'
+    | 'beforeunload'
+    | 'identity-swap-preflush'
+    | 'update-guard'
+  >;
+  const flushSaveNow = (origin: FlushOrigin): boolean => {
+    if (absenceGateRef.current) {
+      // V3.2726: a gate refusal is named, not silent — no write ran.
+      recordSaveWrite({
+        source: origin,
+        beforeBytes: null,
+        afterBytes: null,
+        beforeChars: null,
+        afterChars: null,
+        ok: false,
+        readBack: 'skipped',
+        writeMs: 0,
+        readBackMs: null,
+        day: latestStateRef.current.day,
+        totalMonths: latestStateRef.current.totalMonths,
+        population: latestStateRef.current.population,
+      });
+      return false;
+    }
+    if (saveGameToStorage(latestStateRef.current, origin)) {
       lastSavedTimeRef.current = Date.now();
       setLocalSaveFailed(false);
       return true;
@@ -2255,7 +2284,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
           const hydrated = hydrateGameState(settledCloud.restored);
           // V3.2722: preserve the replaced owner's exact local
           // bytes before dispatch can autosave over the slot.
-          if (!flushSaveNow()) {
+          if (!flushSaveNow('identity-swap-preflush')) {
             setLocalSaveFailed(true);
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
@@ -2306,7 +2335,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
           // Complaints FIX 4: same as the first-launch path — a cloud
           // account with no kingdom starts with the learning flag ON.
           const fresh = createFreshGameState(freshNow, freshNow, undefined, true, undefined, true);
-          if (!flushSaveNow()) {
+          if (!flushSaveNow('identity-swap-preflush')) {
             setLocalSaveFailed(true);
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
@@ -2385,7 +2414,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
           // same-owner newer adoption keeps its existing fast path.
           let backup: ReturnType<typeof backupLocalSaveBeforeIdentitySwap> | null = null;
           if (!slotOwnerUid) {
-            if (!flushSaveNow()) {
+            if (!flushSaveNow('identity-swap-preflush')) {
               setLocalSaveFailed(true);
               setCloudSyncStatus('failed');
               setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
@@ -2953,7 +2982,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     if (idleSaveHandleRef.current !== null) return;
     const runSave = () => {
       idleSaveHandleRef.current = null;
-      flushSaveNow();
+      flushSaveNow('autosave-idle');
     };
     const scheduleIdleSave = () => {
       if (typeof window.requestIdleCallback === 'function') {
@@ -2994,18 +3023,18 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
 
   // Immediate flush on visibilitychange and beforeunload
   useEffect(() => {
-    const flushSave = () => {
-      flushSaveNow();
-    };
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        flushSave();
+        flushSaveNow('visibility-hidden');
       }
     };
-    window.addEventListener('beforeunload', flushSave);
+    const handleBeforeUnload = () => {
+      flushSaveNow('beforeunload');
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
-      window.removeEventListener('beforeunload', flushSave);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -3016,7 +3045,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   // mid-placement/modal, and the forced save flush succeeded — a
   // failed flush blocks the reload instead of losing the change.
   useEffect(() => {
-    installUpdateGuard(flushSaveNow);
+    installUpdateGuard(() => flushSaveNow('update-guard'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

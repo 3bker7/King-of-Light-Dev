@@ -8,15 +8,15 @@ const store=new Map<string,string>();
 const diag:any=await import('../src/game/saveWriteDiagnostics').catch(()=>null);
 ok(!!diag,'diagnostics module exists');
 if(diag){
-  diag.recordSaveWrite({source:'autosave',beforeBytes:10,afterBytes:12,ok:true,day:2,totalMonths:1,population:14});
-  diag.recordSaveWrite({source:'identity-swap',beforeBytes:12,afterBytes:5,ok:false,day:2,totalMonths:1,population:14});
+  diag.recordSaveWrite({source:'autosave-idle',beforeBytes:10,afterBytes:12,beforeChars:10,afterChars:12,ok:true,readBack:'match',writeMs:1,readBackMs:0,day:2,totalMonths:1,population:14});
+  diag.recordSaveWrite({source:'identity-swap',beforeBytes:12,afterBytes:5,beforeChars:12,afterChars:5,ok:false,readBack:'mismatch',writeMs:1,readBackMs:0,day:2,totalMonths:1,population:14});
   const rows=diag.getSaveWriteDiagnostics();
   ok(rows.length===2,'two rows recorded');
-  ok(rows[0].source==='autosave'&&rows[1].source==='identity-swap','sources named');
+  ok(rows[0].source==='autosave-idle'&&rows[1].source==='identity-swap','sources named');
   ok(rows[1].ok===false&&rows[1].afterBytes===5,'failure recorded honestly');
   ok(!JSON.stringify(rows).includes('cubes'),'no save payload in diagnostics');
   ok(store.size===0,'diagnostics writes no storage');
-  for(let i=0;i<30;i++)diag.recordSaveWrite({source:'autosave',beforeBytes:i,afterBytes:i+1,ok:true});
+  for(let i=0;i<30;i++)diag.recordSaveWrite({source:'autosave-idle',beforeBytes:i,afterBytes:i+1,beforeChars:i,afterChars:i+1,ok:true,readBack:'match',writeMs:0,readBackMs:0});
   ok(diag.getSaveWriteDiagnostics().length<=20,'ring capped at 20');
 }
 const saveSrc=readFileSync('src/game/save.ts','utf8');
@@ -29,5 +29,5 @@ const appSrc=readFileSync('src/App.tsx','utf8');
 ok(appSrc.includes("'identity-swap'"),'App identity-swap source named');
 ok(appSrc.includes("'absence-settle'"),'App absence source named');
 const guardSrc=readFileSync('src/game/updateGuard.ts','utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2725'"),'version V3.2725');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2726'"),'version V3.2726');
 console.log(`v32723 save-write-source: ${checks} checks passed`);

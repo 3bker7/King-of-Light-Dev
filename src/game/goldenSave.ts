@@ -35,7 +35,11 @@
 //   be duplicated, because the whole state is replaced atomically.
 import { GOLDEN_SAVE_KEY, SAVE_KEY } from './constants';
 import { serializeGameState } from './save';
-import { recordSaveWrite } from './saveWriteDiagnostics';
+import {
+  inspectSaveKey,
+  measureSaveRaw,
+  recordSaveWrite,
+} from './saveWriteDiagnostics';
 import {
   canonicalizeSaveValue,
   hmacSha256Hex,
@@ -246,13 +250,47 @@ export function restoreGoldenSave(now: number): RestoreGoldenResult {
     lastSavedAt: now,
   };
   stampSaveIntegrity(restoredSave);
-  const goldenBefore = (() => { try { return localStorage.getItem(SAVE_KEY)?.length ?? 0; } catch { return 0; } })();
+  const writeStart = performance.now();
+  const before = (() => {
+    try { return measureSaveRaw(localStorage.getItem(SAVE_KEY)); }
+    catch { return { bytes: null, chars: null }; }
+  })();
   const goldenRaw = JSON.stringify(restoredSave);
   try {
     localStorage.setItem(SAVE_KEY, goldenRaw);
-    recordSaveWrite({ source: 'golden-restore', beforeBytes: goldenBefore, afterBytes: goldenRaw.length, ok: true, day: restoredSave.day, totalMonths: restoredSave.totalMonths });
+    const writeMs = performance.now() - writeStart;
+    const inspection = inspectSaveKey(goldenRaw);
+    recordSaveWrite({
+      source: 'golden-restore',
+      beforeBytes: before.bytes,
+      afterBytes: inspection.afterBytes,
+      beforeChars: before.chars,
+      afterChars: inspection.afterChars,
+      ok: true,
+      readBack: inspection.readBack,
+      writeMs,
+      readBackMs: inspection.readBackMs,
+      day: restoredSave.day,
+      totalMonths: restoredSave.totalMonths,
+      population: restoredSave.population,
+    });
   } catch {
-    recordSaveWrite({ source: 'golden-restore', beforeBytes: goldenBefore, afterBytes: goldenBefore, ok: false });
+    const writeMs = performance.now() - writeStart;
+    const inspection = inspectSaveKey(goldenRaw);
+    recordSaveWrite({
+      source: 'golden-restore',
+      beforeBytes: before.bytes,
+      afterBytes: inspection.afterBytes,
+      beforeChars: before.chars,
+      afterChars: inspection.afterChars,
+      ok: false,
+      readBack: inspection.readBack,
+      writeMs,
+      readBackMs: inspection.readBackMs,
+      day: restoredSave.day,
+      totalMonths: restoredSave.totalMonths,
+      population: restoredSave.population,
+    });
     return { status: 'write-failed' };
   }
   const { kind, gameDay, totalMonths, savedAt } = res.record;
