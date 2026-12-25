@@ -39,7 +39,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.2718';
+export const GAME_VERSION = 'V3.2719';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
@@ -234,10 +234,16 @@ export function getRunningBuildStamp(): string | null {
 
 export async function fetchLiveEntryStamp(
   timeoutMs: number = UPDATE_GUARD_FETCH_TIMEOUT_MS,
+  onFetchStart?: () => void,
 ): Promise<string | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    // V3.2719: stamp the actual GET start, immediately before the
+    // fetch invocation — not before the start event/check, where a
+    // slow listener inflated the gap and a disabled guard claimed
+    // a GET that never happened.
+    onFetchStart?.();
     const res = await fetch('/', {
       cache: 'no-store',
       signal: controller.signal,
@@ -258,9 +264,20 @@ export function installUpdateGuard(
 ): void {
   if (installed || typeof window === 'undefined') return;
   installed = true;
+  // V3.2719: the pending start detail awaiting its actual GET
+  // stamp; consumed by the first fetch, cleared after the first
+  // check's synchronous portion either way so a later long-hide
+  // GET can never move getStartMs.
+  let pendingStartDetail: { getStartMs: number | null } | null = null;
   const guard = createUpdateGuard({
     runningStamp: getRunningBuildStamp(),
-    fetchLiveStamp: fetchLiveEntryStamp,
+    fetchLiveStamp: () =>
+      fetchLiveEntryStamp(undefined, () => {
+        if (pendingStartDetail && pendingStartDetail.getStartMs === null) {
+          pendingStartDetail.getStartMs = performance.now();
+        }
+        pendingStartDetail = null;
+      }),
     reload: () => window.location.reload(),
     flushBeforeReload,
     isBusy: isUpdateGuardBusy,
@@ -339,9 +356,16 @@ export function installUpdateGuard(
     }
     const allowReload = pendingLongHide;
     pendingLongHide = false;
-    detail.getStartMs = performance.now();
     (window as Window & { __noorUpdateGuardStart?: typeof detail })
       .__noorUpdateGuardStart = detail;
+    // V3.2719: run the first check first — its synchronous portion
+    // reaches fetch('/') and stamps getStartMs via onFetchStart, or
+    // returns disabled with no GET and getStartMs stays null. Only
+    // then dispatch, so listeners see the final honest stamp and a
+    // slow listener cannot inflate the stamp->fetch gap.
+    pendingStartDetail = detail;
+    void guard.check(allowReload);
+    pendingStartDetail = null;
     try {
       window.dispatchEvent(
         new CustomEvent('update-guard-start', { detail }),
@@ -350,7 +374,6 @@ export function installUpdateGuard(
       // Diagnostic only: a throwing listener must never block the
       // guard's first check.
     }
-    void guard.check(allowReload);
   };
   const onWorldReady = () => startOnce('world-ready');
   const onWorldError = () => startOnce('world-error');
