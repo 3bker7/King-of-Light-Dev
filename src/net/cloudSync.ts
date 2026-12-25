@@ -1,4 +1,4 @@
-import { TOTAL_CUBES } from '../game/constants';
+import { SAVE_KEY, TOTAL_CUBES } from '../game/constants';
 import { serializeGameState } from '../game/save';
 import { verifySaveIntegrity } from '../game/saveIntegrity';
 import type { GameState, PersistedSaveData } from '../game/types';
@@ -294,4 +294,118 @@ export function writeCloudSlotOwnerUid(uid: string): void {
     // Storage unavailable (private mode / quota): the guard simply stays
     // inert and the base last-writer-wins flow applies, as before.
   }
+}
+
+/**
+ * V3.2722: owner-keyed local backup before an identity swap
+ * replaces the single save slot. The replaced kingdom may have no
+ * cloud proof (its upload can have failed), so its exact bytes
+ * must survive under its own owner's key before any dispatch that
+ * could autosave over the slot. A single shared backup key would
+ * repeat the loss on the swap back. Recovery/forensic copy only:
+ * never loaded automatically and never uploaded.
+ */
+export const PRE_IDENTITY_SWAP_SAVE_KEY = `${SAVE_KEY}:pre-identity-swap`;
+
+export function preIdentitySwapSaveKey(slotOwnerUid: string | null): string {
+  return `${PRE_IDENTITY_SWAP_SAVE_KEY}:${slotOwnerUid ?? 'guest'}`;
+}
+
+export type IdentitySwapReason =
+  | 'cross-user-cloud-adopt'
+  | 'cross-user-fresh-grant'
+  | 'cloud-newer-adopt';
+
+export interface IdentitySwapSaveSummary {
+  totalMonths: number;
+  day: number;
+  population: number;
+}
+
+export interface IdentitySwapBackupResult {
+  ok: boolean;
+  bytes: number;
+  reason: IdentitySwapReason;
+  slotOwnerUid: string | null;
+  incomingUid: string;
+}
+
+function cleanSummaryNumber(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.trunc(value))
+    : 0;
+}
+
+function logIdentitySwap(
+  phase: 'before' | 'after',
+  result: IdentitySwapBackupResult,
+  summary: IdentitySwapSaveSummary
+): void {
+  const diagnostic = {
+    phase,
+    reason: result.reason,
+    bytes: result.bytes,
+    totalMonths: cleanSummaryNumber(summary.totalMonths),
+    day: cleanSummaryNumber(summary.day),
+    population: cleanSummaryNumber(summary.population),
+    slotOwner: result.slotOwnerUid?.slice(0, 8) ?? 'guest',
+    uid: result.incomingUid.slice(0, 8),
+  };
+  try {
+    console.info('[noor identity-swap]', diagnostic);
+    (globalThis as unknown as Record<string, unknown>).__noorIdentitySwapBackup =
+      diagnostic;
+  } catch {
+    // Diagnostic exposure is best-effort; the backup itself is not.
+  }
+}
+
+export function backupLocalSaveBeforeIdentitySwap(input: {
+  reason: IdentitySwapReason;
+  slotOwnerUid: string | null;
+  incomingUid: string;
+  before: IdentitySwapSaveSummary;
+}): IdentitySwapBackupResult {
+  const result: IdentitySwapBackupResult = {
+    ok: false,
+    bytes: 0,
+    reason: input.reason,
+    slotOwnerUid: input.slotOwnerUid,
+    incomingUid: input.incomingUid,
+  };
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) {
+      result.ok = true;
+      logIdentitySwap('before', result, input.before);
+      return result;
+    }
+    result.bytes = raw.length;
+    const backupKey = preIdentitySwapSaveKey(input.slotOwnerUid);
+    if (localStorage.getItem(backupKey) !== raw) {
+      localStorage.setItem(backupKey, raw);
+      if (localStorage.getItem(backupKey) !== raw) {
+        throw new Error('pre-identity-swap backup readback mismatch');
+      }
+    }
+    result.ok = true;
+  } catch {
+    result.ok = false;
+  }
+  logIdentitySwap('before', result, input.before);
+  return result;
+}
+
+export function recordIdentitySwapAfter(
+  result: IdentitySwapBackupResult,
+  after: IdentitySwapSaveSummary
+): void {
+  if (!result.ok) return;
+  let bytes = 0;
+  try {
+    bytes = localStorage.getItem(SAVE_KEY)?.length ?? 0;
+  } catch {
+    bytes = 0;
+  }
+  logIdentitySwap('after', { ...result, bytes }, after);
 }

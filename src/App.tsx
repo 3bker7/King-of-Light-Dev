@@ -286,10 +286,12 @@ import {
   pickVisaApplicants,
 } from './game/visas';
 import {
+  backupLocalSaveBeforeIdentitySwap,
   CLOUD_SYNC_TOAST_AR,
   downloadCloudSave,
   downloadCloudSaveIfNewer,
   readCloudSlotOwnerUid,
+  recordIdentitySwapAfter,
   uploadCloudSave,
   writeCloudSlotOwnerUid,
 } from './net/cloudSync';
@@ -2250,8 +2252,45 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
             return;
           }
-          if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
           const hydrated = hydrateGameState(settledCloud.restored);
+          // V3.2722: preserve the replaced owner's exact local
+          // bytes before dispatch can autosave over the slot.
+          if (!flushSaveNow()) {
+            setLocalSaveFailed(true);
+            setCloudSyncStatus('failed');
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+            setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            return;
+          }
+          const backup = backupLocalSaveBeforeIdentitySwap({
+            reason: 'cross-user-cloud-adopt',
+            slotOwnerUid,
+            incomingUid: worldUser.uid,
+            before: {
+              totalMonths: latestStateRef.current.totalMonths,
+              day: latestStateRef.current.day,
+              population: latestStateRef.current.population,
+            },
+          });
+          if (!backup.ok) {
+            setCloudSyncStatus('failed');
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+            setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            return;
+          }
+          if (!saveGameToStorage(hydrated)) {
+            setLocalSaveFailed(true);
+            setCloudSyncStatus('failed');
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+            setAuthError('تعذر حفظ مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            return;
+          }
+          recordIdentitySwapAfter(backup, {
+            totalMonths: hydrated.totalMonths,
+            day: hydrated.day,
+            population: hydrated.population,
+          });
+          if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
           workingState = hydrated;
           lastSyncedMonthRef.current = hydrated.totalMonths;
           dispatch({
@@ -2259,7 +2298,6 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             save: settledCloud.restored,
             toastMessage: CLOUD_SYNC_TOAST_AR,
           });
-          saveGameToStorage(hydrated);
         } else {
           // V3.383: granting a fresh kingdom after entry would
           // wipe live progress just like a late cloud apply.
@@ -2268,6 +2306,41 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
           // Complaints FIX 4: same as the first-launch path — a cloud
           // account with no kingdom starts with the learning flag ON.
           const fresh = createFreshGameState(freshNow, freshNow, undefined, true, undefined, true);
+          if (!flushSaveNow()) {
+            setLocalSaveFailed(true);
+            setCloudSyncStatus('failed');
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+            setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            return;
+          }
+          const backup = backupLocalSaveBeforeIdentitySwap({
+            reason: 'cross-user-fresh-grant',
+            slotOwnerUid,
+            incomingUid: worldUser.uid,
+            before: {
+              totalMonths: latestStateRef.current.totalMonths,
+              day: latestStateRef.current.day,
+              population: latestStateRef.current.population,
+            },
+          });
+          if (!backup.ok) {
+            setCloudSyncStatus('failed');
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+            setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            return;
+          }
+          if (!saveGameToStorage(fresh)) {
+            setLocalSaveFailed(true);
+            setCloudSyncStatus('failed');
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+            setAuthError('تعذر حفظ مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            return;
+          }
+          recordIdentitySwapAfter(backup, {
+            totalMonths: fresh.totalMonths,
+            day: fresh.day,
+            population: fresh.population,
+          });
           workingState = fresh;
           lastSyncedMonthRef.current = fresh.totalMonths;
           dispatch({
@@ -2275,7 +2348,6 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             save: serializeGameState(fresh, freshNow),
             toastMessage: 'بدأت مملكة جديدة لحسابك على هذا الجهاز',
           });
-          saveGameToStorage(fresh);
         }
         writeCloudSlotOwnerUid(worldUser.uid);
       } else {
@@ -2308,8 +2380,50 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
             return;
           }
-          if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
           const hydrated = hydrateGameState(settledCloud.restored);
+          // V3.2722: only a guest slot is identity-replaced here;
+          // same-owner newer adoption keeps its existing fast path.
+          let backup: ReturnType<typeof backupLocalSaveBeforeIdentitySwap> | null = null;
+          if (!slotOwnerUid) {
+            if (!flushSaveNow()) {
+              setLocalSaveFailed(true);
+              setCloudSyncStatus('failed');
+              setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+              setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+              return;
+            }
+            backup = backupLocalSaveBeforeIdentitySwap({
+              reason: 'cloud-newer-adopt',
+              slotOwnerUid,
+              incomingUid: worldUser.uid,
+              before: {
+                totalMonths: latestStateRef.current.totalMonths,
+                day: latestStateRef.current.day,
+                population: latestStateRef.current.population,
+              },
+            });
+            if (!backup.ok) {
+              setCloudSyncStatus('failed');
+              setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+              setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+              return;
+            }
+          }
+          if (!saveGameToStorage(hydrated)) {
+            setLocalSaveFailed(true);
+            setCloudSyncStatus('failed');
+            setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
+            setAuthError('تعذر حفظ مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            return;
+          }
+          if (backup) {
+            recordIdentitySwapAfter(backup, {
+              totalMonths: hydrated.totalMonths,
+              day: hydrated.day,
+              population: hydrated.population,
+            });
+          }
+          if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
           workingState = hydrated;
           lastSyncedMonthRef.current = hydrated.totalMonths;
           dispatch({
@@ -2317,7 +2431,6 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             save: settledCloud.restored,
             toastMessage: CLOUD_SYNC_TOAST_AR,
           });
-          saveGameToStorage(hydrated);
         }
         // The slot now holds this user's kingdom — adopted from their
         // cloud, already theirs, or an unmarked guest kingdom converted
