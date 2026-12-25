@@ -128,7 +128,13 @@ export function deriveInventoryPositions(
     positionKey(a).localeCompare(positionKey(b)));
 }
 
-const MOVEMENT_CAP = 1500;
+// V3.2728: 300, not 1500. Live V3.2727 measured 1,313 movements /
+// 470,236 chars growing ~7.4k chars/min idle inside a 669,440-byte
+// save; movements are diff proof only, so the declared compaction
+// restates opening positions far earlier. The effective threshold is
+// max(cap, live positions) so a kingdom whose opening restatement
+// itself exceeds the cap never re-compacts every tick.
+const MOVEMENT_CAP = 300;
 
 function batchIdFor(key: string): string {
   let hash = 0x811c9dc5;
@@ -161,7 +167,9 @@ export function reconcileMaterialLedger(
   const prevByKey = prevValid ? ledgerPositions(prevValid) : new Map<string, Batch>();
   const wanted = new Map(positions.map((p) => [positionKey(p), p]));
 
+  const movementThreshold = Math.max(MOVEMENT_CAP, positions.length);
   const unchanged = prevValid
+    && prevValid.movements.length <= movementThreshold
     && prevByKey.size === wanted.size
     && [...wanted].every(([key, p]) => {
       const b = prevByKey.get(key);
@@ -171,9 +179,27 @@ export function reconcileMaterialLedger(
       === positions.filter((p) => p.reservationRef).length;
   if (unchanged) return prevValid;
 
-  const compact = !prevValid || prevValid.movements.length > MOVEMENT_CAP;
+  const compact = !prevValid
+    || prevValid.movements.length > movementThreshold;
   const ledger: ProductionLedger = compact
-    ? createProductionLedger()
+    ? {
+        ...createProductionLedger(),
+        // Compaction restates positions; it must not rewind identity:
+        // runs are the duplicate-production registry and the counters
+        // keep movement/batch ids unique across the restatement.
+        ...(prevValid ? {
+          runs: Object.fromEntries(Object.entries(prevValid.runs)
+            .map(([id, r]) => [id, {
+              ...r,
+              consumedBatchIds: [...r.consumedBatchIds],
+              outputBatchIds: [...r.outputBatchIds],
+              qualityFactors: r.qualityFactors
+                ? { ...r.qualityFactors } : r.qualityFactors,
+            }])),
+          nextBatchNumber: prevValid.nextBatchNumber,
+          nextMovementNumber: prevValid.nextMovementNumber,
+        } : {}),
+      }
     : {
         batches: Object.fromEntries(Object.entries(prevValid.batches)
           .map(([id, b]) => [id, { ...b, parentBatchIds: [...b.parentBatchIds] }])),

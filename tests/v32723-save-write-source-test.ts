@@ -29,5 +29,5 @@ const appSrc=readFileSync('src/App.tsx','utf8');
 ok(appSrc.includes("'identity-swap'"),'App identity-swap source named');
 ok(appSrc.includes("'absence-settle'"),'App absence source named');
 const guardSrc=readFileSync('src/game/updateGuard.ts','utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2727'"),'version V3.2727');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2728'"),'version V3.2728');
 console.log(`v32723 save-write-source: ${checks} checks passed`);

@@ -1,4 +1,4 @@
-// V3.2727: save top-level field delta diagnostics — names + char
+// V3.2728: save top-level field delta diagnostics — names + char
 // deltas only, no values, unavailable never an empty list, and the
 // diagnostic never changes a save result.
 import assert from 'node:assert/strict';
@@ -55,7 +55,7 @@ ok(Array.isArray(row.changedTopLevelFields) && row.changedTopLevelFields.length 
   'real save names changed fields');
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2727'"), 'version V3.2727');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2728'"), 'version V3.2728');
 const saveSrc = readFileSync('src/game/save.ts', 'utf8');
 ok(saveSrc.includes('diagnoseSaveDelta(raw, true)'), 'delta wired on success path');
 
