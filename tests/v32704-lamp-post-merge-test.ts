@@ -44,9 +44,9 @@ for (const touchSafe of [true, false]) {
   ok(lamps.getLampCount() === 6, `36 owned lands -> 6 lamps (touch=${touchSafe})`);
 
   const meshes = meshesOf(lamps);
-  // V3.2716: plinth+pole+trim+glass+pool are five InstancedMesh
-  // total; per lamp only halo remains. 5 + 6 = 11.
-  ok(meshes.length === 11, `6 lamps -> 11 meshes, got ${meshes.length} (touch=${touchSafe})`);
+  // V3.2717: plinth+pole+trim+glass+pool+halo are six
+  // InstancedMesh total; no per-lamp mesh remains.
+  ok(meshes.length === 6, `6 lamps -> 6 meshes, got ${meshes.length} (touch=${touchSafe})`);
   ok(
     meshes.filter((m) => m.name === 'lamp-trim-instances').length === 1,
     `one merged pole-trim InstancedMesh total (touch=${touchSafe})`
@@ -69,7 +69,7 @@ for (const touchSafe of [true, false]) {
   );
   ok(meshes.filter((m) => m.name === 'lamp-glass-instances').length === 1, 'glass one InstancedMesh total');
   ok(meshes.filter((m) => m.name === 'lamp-pool-instances').length === 1, 'pool one InstancedMesh total');
-  ok(meshes.filter((m) => m.name === 'lamp-halo').length === 6, 'halo stays separate');
+  ok(meshes.filter((m) => m.name === 'lamp-halo-instances').length === 1, 'halo one InstancedMesh total');
   if (touchSafe) {
     ok(
       meshes.every((m) => m.material?.isMeshBasicMaterial),

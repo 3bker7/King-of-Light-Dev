@@ -22,15 +22,15 @@ for (const touchSafe of [true, false]) {
   ok(pool[0]?.isInstancedMesh, 'pool instanced type');
   ok(pool[0]?.count === 6, 'pool instance count = N');
   ok(meshes.filter((m) => m.name === 'lamp-pool').length === 0, 'no per-lamp pool meshes');
-  // 5 instanced (plinth/pole/trim/glass/pool) + 6 halo
-  ok(meshes.length === 11, `11 meshes total, got ${meshes.length}`);
+  // V3.2717: 6 instanced (plinth/pole/trim/glass/pool/halo)
+  ok(meshes.length === 6, `6 meshes total, got ${meshes.length}`);
   ok(pool[0].renderOrder === 2, 'pool renderOrder preserved');
   ok(pool[0].frustumCulled === false, 'pool never culled');
   ok(!pool[0].castShadow && !pool[0].receiveShadow, 'pool shadow flags unchanged');
   ok(tris(pool[0]) === 28 && tris(pool[0]) * pool[0].count === 6 * 28, 'pool triangles unchanged');
   ok(pool[0].material.transparent && pool[0].material.depthWrite === false, 'pool material transparency preserved');
   ok(pool[0].material.blending === 2, 'pool additive blending preserved');
-  ok(meshes.filter((m) => m.name === 'lamp-halo').length === 6, 'halo unchanged');
+  ok(meshes.filter((m) => m.name === 'lamp-halo-instances').length === 1, 'halo one InstancedMesh total');
   if (touchSafe) ok(meshes.every((m) => m.material?.isMeshBasicMaterial), 'touch basic materials');
   const arr = pool[0].instanceMatrix.array;
   const pos = new Set<string>();

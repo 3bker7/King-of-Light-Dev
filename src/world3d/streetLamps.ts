@@ -171,7 +171,6 @@ export function selectNearestLampIndices(
 interface PlacedLampVisual {
   spec: StreetLampSpec;
   y: number;
-  halo: THREE.Mesh;
 }
 
 const UNLIT_GLASS_COLOR = new THREE.Color(0xd8d2c5);
@@ -213,6 +212,7 @@ export class StreetLampsManager {
   private trimInstances: THREE.InstancedMesh | null = null;
   private glassInstances: THREE.InstancedMesh | null = null;
   private poolInstances: THREE.InstancedMesh | null = null;
+  private haloInstances: THREE.InstancedMesh | null = null;
   private lastSignature = '';
   private lastFocusCellKey = '';
   private lastGlow = -1;
@@ -327,21 +327,12 @@ export class StreetLampsManager {
 
     // Remove old lamp meshes (keep pooled PointLights attached)
     this.clearInstances();
-    for (let i = 0; i < this.lamps.length; i++) {
-      this.group.remove(this.lamps[i].halo);
-    }
     this.lamps = [];
 
     for (let i = 0; i < specs.length; i++) {
       const spec = specs[i];
       const y = getTerrainHeightAt(spec.x, spec.z, seaCoords as Array<{ x: number; z: number }>);
-      const halo = new THREE.Mesh(this.haloGeo, this.haloMat);
-      halo.name = 'lamp-halo';
-      halo.position.set(spec.x + 0.24, y + 2.38, spec.z);
-      halo.renderOrder = 3;
-      halo.visible = this.lastGlow > 0.01;
-      this.group.add(halo);
-      this.lamps.push({ spec, y, halo });
+      this.lamps.push({ spec, y });
     }
 
     // V3.2707: plinth+pole share geometry/material and never move
@@ -353,6 +344,12 @@ export class StreetLampsManager {
     // V3.2716: ground pools likewise — one InstancedMesh total,
     // saving (Pv-1) main calls while glowing and zero by day;
     // renderOrder/additive material/triangles/shadow unchanged.
+    // V3.2717: halos likewise — the last per-lamp mesh. One
+    // InstancedMesh total, saving (Hv-1) main calls while glowing
+    // and zero by day; exact legacy position (x+0.24, y+2.38, z),
+    // renderOrder 3, additive material and shadow unchanged.
+    // Additive + depthWrite=false makes draw order among halos
+    // commutative, so one sorted object reads identically.
     if (this.lamps.length > 0) {
       const n = this.lamps.length;
       const plinth = new THREE.InstancedMesh(this.plinthGeo, this.plinthMat, n);
@@ -375,6 +372,11 @@ export class StreetLampsManager {
       pool.renderOrder = 2;
       pool.frustumCulled = false;
       pool.visible = this.lastGlow > 0.01;
+      const halo = new THREE.InstancedMesh(this.haloGeo, this.haloMat, n);
+      halo.name = 'lamp-halo-instances';
+      halo.renderOrder = 3;
+      halo.frustumCulled = false;
+      halo.visible = this.lastGlow > 0.01;
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
       const e = new THREE.Euler();
@@ -404,18 +406,26 @@ export class StreetLampsManager {
         v.set(lamp.spec.x, lamp.y + 0.07, lamp.spec.z);
         m.compose(v, q, one);
         pool.setMatrixAt(i, m);
+        // Halo exact legacy placement: identity rotation.
+        e.set(0, 0, 0);
+        q.setFromEuler(e);
+        v.set(lamp.spec.x + 0.24, lamp.y + 2.38, lamp.spec.z);
+        m.compose(v, q, one);
+        halo.setMatrixAt(i, m);
       }
       plinth.instanceMatrix.needsUpdate = true;
       pole.instanceMatrix.needsUpdate = true;
       trim.instanceMatrix.needsUpdate = true;
       glass.instanceMatrix.needsUpdate = true;
       pool.instanceMatrix.needsUpdate = true;
+      halo.instanceMatrix.needsUpdate = true;
       this.plinthInstances = plinth;
       this.poleInstances = pole;
       this.trimInstances = trim;
       this.glassInstances = glass;
       this.poolInstances = pool;
-      this.group.add(plinth, pole, trim, glass, pool);
+      this.haloInstances = halo;
+      this.group.add(plinth, pole, trim, glass, pool, halo);
     }
 
     this.lastFocusCellKey = '';
@@ -451,6 +461,11 @@ export class StreetLampsManager {
       this.group.remove(this.poolInstances);
       this.poolInstances.dispose();
       this.poolInstances = null;
+    }
+    if (this.haloInstances) {
+      this.group.remove(this.haloInstances);
+      this.haloInstances.dispose();
+      this.haloInstances = null;
     }
   }
 
@@ -515,9 +530,7 @@ export class StreetLampsManager {
     this.poolMat.opacity = visibleGlow * STREET_LAMP_POOL_NIGHT_OPACITY;
     this.haloMat.opacity = visibleGlow * STREET_LAMP_HALO_NIGHT_OPACITY;
     if (this.poolInstances) this.poolInstances.visible = clamped > 0.01;
-    for (const lamp of this.lamps) {
-      lamp.halo.visible = clamped > 0.01;
-    }
+    if (this.haloInstances) this.haloInstances.visible = clamped > 0.01;
 
     this.applyLightIntensities(clamped);
   }

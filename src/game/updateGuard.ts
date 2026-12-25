@@ -39,7 +39,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.2716';
+export const GAME_VERSION = 'V3.2717';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
@@ -300,24 +300,60 @@ export function installUpdateGuard(
   // consumes it with allowReload so the stale-tab fix is not lost.
   // Start sources: world-ready, world-error, either flag already
   // set, or the 30s fallback if the world never signals.
+  // V3.2717 diagnostic only: Instinct measured the first guard GET /
+  // at 2459ms while worldReady was 3765ms, and nothing named WHY
+  // startOnce fired that early. Exactly one 'update-guard-start'
+  // event (mirrored on window.__noorUpdateGuardStart) names the
+  // actual call source with monotonic performance.now stamps (the
+  // Boot Timing clock); both flags set is an explicit flagConflict,
+  // never silently resolved. Zero behaviour change: same GET
+  // timing, 8s timeout, 30s fallback, no polling, same
+  // visibilitychange / pendingLongHide / reload law.
   let started = false;
   let pendingLongHide = false;
   let hiddenAt: number | null = null;
   let fallbackTimer: number | null = null;
 
-  const startOnce = () => {
+  const startOnce = (
+    reason:
+      | 'world-ready'
+      | 'world-error'
+      | 'ready-flag'
+      | 'error-flag'
+      | 'fallback',
+    flagConflict = false,
+  ) => {
     if (started) return;
     started = true;
-    window.removeEventListener('noor:world-ready', startOnce);
-    window.removeEventListener('noor:world-error', startOnce);
+    const detail = {
+      reason,
+      startReasonMs: performance.now(),
+      getStartMs: null as number | null,
+      flagConflict,
+    };
+    window.removeEventListener('noor:world-ready', onWorldReady);
+    window.removeEventListener('noor:world-error', onWorldError);
     if (fallbackTimer !== null) {
       window.clearTimeout(fallbackTimer);
       fallbackTimer = null;
     }
     const allowReload = pendingLongHide;
     pendingLongHide = false;
+    detail.getStartMs = performance.now();
+    (window as Window & { __noorUpdateGuardStart?: typeof detail })
+      .__noorUpdateGuardStart = detail;
+    try {
+      window.dispatchEvent(
+        new CustomEvent('update-guard-start', { detail }),
+      );
+    } catch {
+      // Diagnostic only: a throwing listener must never block the
+      // guard's first check.
+    }
     void guard.check(allowReload);
   };
+  const onWorldReady = () => startOnce('world-ready');
+  const onWorldError = () => startOnce('world-error');
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
@@ -340,10 +376,16 @@ export function installUpdateGuard(
     __noorWorldError?: boolean;
   };
   if (w.__noorWorldReady || w.__noorWorldError) {
-    startOnce();
+    startOnce(
+      w.__noorWorldReady ? 'ready-flag' : 'error-flag',
+      Boolean(w.__noorWorldReady && w.__noorWorldError),
+    );
   } else {
-    window.addEventListener('noor:world-ready', startOnce, { once: true });
-    window.addEventListener('noor:world-error', startOnce, { once: true });
-    fallbackTimer = window.setTimeout(startOnce, UPDATE_GUARD_START_FALLBACK_MS);
+    window.addEventListener('noor:world-ready', onWorldReady, { once: true });
+    window.addEventListener('noor:world-error', onWorldError, { once: true });
+    fallbackTimer = window.setTimeout(
+      () => startOnce('fallback'),
+      UPDATE_GUARD_START_FALLBACK_MS,
+    );
   }
 }
