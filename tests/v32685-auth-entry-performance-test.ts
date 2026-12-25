@@ -102,8 +102,8 @@ ok('account classification uses auth-only services',
 
 const main = readFileSync('src/main.tsx', 'utf8');
 const importsAt = main.indexOf('await awaitBootImport(');
-const warmAt = main.indexOf('warmFirebaseAuthServices();');
-// V3.2735: the warm-up moved before both entry imports
+const warmAt = main.indexOf('warmFirebaseAuthServices()');
+// V3.2736: the warm-up moved before both entry imports
 // start, overlapping their download/parse; it still
 // fires exactly once and never blocks entry.
 const appImportAt = main.indexOf("const appImport = import('./App.tsx');");

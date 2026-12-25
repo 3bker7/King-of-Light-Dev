@@ -156,7 +156,16 @@ async function bootInner() {
   // independent of Auth.
   if (isOnlineWorldEnabled()) {
     recordBootUnitStart('auth');
-    warmFirebaseAuthServices();
+    // V3.2736 diagnostic only: name the warm leg of
+    // the cold auth tail (2/5 cold ~3.4s on V3.2735)
+    // without awaiting it or subscribing early.
+    // auth-warm is outside BOOT_UNITS: no percent,
+    // gate, face, save or identity change.
+    recordBootUnitStart('auth-warm');
+    void warmFirebaseAuthServices().then(
+      () => recordBootUnitSettle('auth-warm', 'ready'),
+      () => recordBootUnitSettle('auth-warm', 'failed'),
+    );
   }
 
   // V3.1215: past 30s the import is slow, not failed — say so and

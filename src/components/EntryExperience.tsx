@@ -496,6 +496,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // STEP settles on the first callback (with an honest wait cap).
   useEffect(() => {
     recordBootUnitStart('auth');
+    // V3.2736 diagnostic only: auth-subscribe starts
+    // when the entry effect mounts (its startMs minus
+    // auth startMs is the App/init wait) and settles
+    // on the first callback, separating it from the
+    // auth-warm leg. Outside BOOT_UNITS.
+    if (onlineEnabled) recordBootUnitStart('auth-subscribe');
     if (!onlineEnabled) {
       recordBootUnitSettle('auth', 'ready');
       setAuthResolved(true);
@@ -586,6 +592,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         // V3.993: a real callback also clears any failure marks
         // an earlier rejected attempt left behind.
         recordBootUnitSettle('auth', 'ready');
+        recordBootUnitSettle('auth-subscribe', 'ready');
         setFailedSteps((prev) => (prev.auth ? { ...prev, auth: false } : prev));
         setFailedUnits((prev) => prev.filter((x) => x !== 'auth'));
         if (!authStepSettledRef.current) {
@@ -610,6 +617,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         // visible reason, never a silent wait for the cap.
         if (!bootUserRef.current) setAuthError(playerAuthErrorAr(err, 'تعذر التأكد من دخولك'));
         recordBootUnitSettle('auth', 'failed');
+        recordBootUnitSettle('auth-subscribe', 'failed');
         authAnswered = true;
         maybeResolveAuth();
         setFailedSteps((prev) => ({ ...prev, auth: true }));

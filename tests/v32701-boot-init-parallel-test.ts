@@ -60,7 +60,7 @@ ok('main is the mount and always passes bootInit',
 
 const attachAt = main.indexOf('const bootInitPromise = initImport.then(');
 const importAwaitAt = main.indexOf('await awaitBootImport(');
-const warmAt = main.indexOf('warmFirebaseAuthServices();');
+const warmAt = main.indexOf('warmFirebaseAuthServices()');
 const bootInitAwaitAt = main.indexOf(
   'const bootInit = await bootInitPromise;');
 ok('phased init attaches to initImport before import await',
@@ -79,7 +79,7 @@ ok('imports still settle in one capped Promise.all',
 ok('slow notice latches across phase paints',
   main.includes('let bootSlow = false;')
   && main.includes('bootSlow = true;'));
-ok('auth warm before imports, never awaited (V3.2735)',
+ok('auth warm before imports, never awaited (V3.2736)',
   warmAt >= 0 && warmAt < importAwaitAt && bootInitAwaitAt > warmAt
   && !main.includes('await warmFirebaseAuthServices'));
 ok('failure and retry law unchanged',

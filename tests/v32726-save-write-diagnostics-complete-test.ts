@@ -150,6 +150,6 @@ ok(!diagSrc.includes("'flush'") && !diagSrc.includes("'autosave'"),
 const goldenSrc = readFileSync('src/game/goldenSave.ts', 'utf8');
 ok(goldenSrc.includes('readBack'), 'golden restore read-back recorded');
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2735'"), 'version V3.2734');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2736'"), 'version V3.2734');
 
 console.log(`v32726 save-write-diagnostics-complete: ${checks}/${checks}`);

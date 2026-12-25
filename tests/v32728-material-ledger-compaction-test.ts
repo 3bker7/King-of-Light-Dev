@@ -230,7 +230,7 @@ const authoritySrc = readFileSync(
 const guardSrc = readFileSync(
   new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
 check('movement cap is 300', /const MOVEMENT_CAP = 300;/.test(authoritySrc));
-check('version V3.2734', guardSrc.includes("GAME_VERSION = 'V3.2735'"));
+check('version V3.2734', guardSrc.includes("GAME_VERSION = 'V3.2736'"));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

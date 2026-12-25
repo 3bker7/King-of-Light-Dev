@@ -127,10 +127,14 @@ export async function getFirebaseAuthServices():
 
 /** Fire-and-forget auth warm-up for boot: starts
  *  App+Auth while the save prepares; a failure is
- *  left for the entry subscription's own retry. */
-export function warmFirebaseAuthServices(): void {
-  if (!isOnlineWorldEnabled()) return;
-  void getFirebaseAuthServices().catch(() => {});
+ *  left for the entry subscription's own retry.
+ *  V3.2736: the promise is returned only so boot can
+ *  time this leg (auth-warm diagnostic); callers must
+ *  not await it, and rejection still resets the
+ *  services promise for the entry retry. */
+export function warmFirebaseAuthServices(): Promise<void> {
+  if (!isOnlineWorldEnabled()) return Promise.resolve();
+  return getFirebaseAuthServices().then(() => undefined);
 }
 
 /**
