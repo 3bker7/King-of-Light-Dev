@@ -1861,6 +1861,7 @@ export const CURATED = [
   'tests/v32716-lamp-pool-instancing-test.ts',
   'tests/v32717-lamp-halo-instancing-test.ts',
   'tests/v32717-update-guard-start-reason-test.ts',
+  'tests/v32718-progress-arc-merge-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

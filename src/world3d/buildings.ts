@@ -5447,6 +5447,9 @@ export function createBuildingVisual(
     arcGeo.rotateX(-Math.PI / 2);
     progressArcMesh = new THREE.Mesh(arcGeo, lib.materials.goldRing);
     progressArcMesh.position.y = 0.1;
+    // V3.2718: named so mergeProgressArcs merges every producer's
+    // gold arc into one preallocated draw (bucket-rewritten).
+    progressArcMesh.name = 'groundProgressArc';
     root.add(progressArcMesh);
   }
 

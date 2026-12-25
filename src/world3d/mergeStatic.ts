@@ -627,3 +627,124 @@ export function mergeGroundDecals(
     mergedMeshes,
   };
 }
+
+/**
+ * V3.2718: gold progress arcs merge into ONE preallocated mesh.
+ * Every cycle producer drew its own arc (9 measured live); the
+ * shared goldRing Basic material, no shadow, renderOrder 0.
+ * Unlike the static tracks (V3.2705) arcs change geometry per
+ * progress bucket (36 buckets, a change somewhere most seconds
+ * with many producers), so the merged buffers are preallocated
+ * per-arc slots (max ring: 38 segments = 78 verts / 228 indices)
+ * and rewritten in place — no per-bucket alloc/dispose, and the
+ * caller's signature (key@position:bucket) decides when.
+ * Originals stay in their roots hidden (truth for rebuild and
+ * for the single-producer restore); merged mesh is not a raycast
+ * target (excluded by name in WorldEngine).
+ */
+const ARC_MAX_VERTS = 78;
+const ARC_MAX_INDICES = 228;
+
+export interface ProgressArcMergeResult {
+  drawsBefore: number;
+  drawsAfter: number;
+}
+
+export function mergeProgressArcs(
+  group: THREE.Group
+): ProgressArcMergeResult {
+  const arcs: THREE.Mesh[] = [];
+  for (const root of group.children) {
+    if (root.name === 'mergedProgressArc') continue;
+    for (const child of root.children) {
+      if (child.name === 'groundProgressArc') arcs.push(child as THREE.Mesh);
+    }
+  }
+  let merged = group.children.find(
+    (c) => c.name === 'mergedProgressArc') as THREE.Mesh | undefined;
+  if (arcs.length < 2) {
+    if (merged) {
+      group.remove(merged);
+      merged.geometry.dispose();
+    }
+    for (const arc of arcs) arc.visible = true;
+    return { drawsBefore: arcs.length, drawsAfter: arcs.length };
+  }
+  const capacity = merged?.userData.arcCapacity as number | undefined;
+  if (!merged || !capacity || capacity < arcs.length) {
+    if (merged) {
+      group.remove(merged);
+      merged.geometry.dispose();
+    }
+    const cap = Math.max(arcs.length, capacity ?? 0);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(
+      new Float32Array(cap * ARC_MAX_VERTS * 3), 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(
+      new Float32Array(cap * ARC_MAX_VERTS * 3), 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(
+      new Float32Array(cap * ARC_MAX_VERTS * 2), 2));
+    geo.setIndex(new THREE.BufferAttribute(
+      new Uint32Array(cap * ARC_MAX_INDICES), 1));
+    merged = new THREE.Mesh(geo, arcs[0].material);
+    merged.name = 'mergedProgressArc';
+    merged.renderOrder = 0;
+    merged.frustumCulled = false;
+    merged.castShadow = false;
+    merged.receiveShadow = false;
+    merged.matrixAutoUpdate = false;
+    merged.updateMatrix();
+    merged.userData.arcCapacity = cap;
+    group.add(merged);
+  }
+  group.updateMatrixWorld(true);
+  const invGroup = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const geo = merged.geometry;
+  const position = geo.attributes.position.array as Float32Array;
+  const normal = geo.attributes.normal.array as Float32Array;
+  const uv = geo.attributes.uv.array as Float32Array;
+  const indexArr = geo.index!.array as Uint32Array;
+  const v = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const normalMatrix = new THREE.Matrix3();
+  let iOff = 0;
+  arcs.forEach((arc, slot) => {
+    const rel = new THREE.Matrix4().multiplyMatrices(invGroup, arc.matrixWorld);
+    normalMatrix.getNormalMatrix(rel);
+    const src = arc.geometry;
+    const srcPos = src.attributes.position;
+    const srcNor = src.attributes.normal;
+    const srcUv = src.attributes.uv;
+    const verts = Math.min(srcPos.count, ARC_MAX_VERTS);
+    const vBase = slot * ARC_MAX_VERTS;
+    for (let i = 0; i < verts; i++) {
+      v.fromBufferAttribute(srcPos, i).applyMatrix4(rel);
+      position[(vBase + i) * 3] = v.x;
+      position[(vBase + i) * 3 + 1] = v.y;
+      position[(vBase + i) * 3 + 2] = v.z;
+      if (srcNor) {
+        n.fromBufferAttribute(srcNor, i).applyMatrix3(normalMatrix).normalize();
+        normal[(vBase + i) * 3] = n.x;
+        normal[(vBase + i) * 3 + 1] = n.y;
+        normal[(vBase + i) * 3 + 2] = n.z;
+      }
+      if (srcUv) {
+        uv[(vBase + i) * 2] = srcUv.getX(i);
+        uv[(vBase + i) * 2 + 1] = srcUv.getY(i);
+      }
+    }
+    const srcIndex = src.index;
+    const indexCount = srcIndex ? srcIndex.count : verts;
+    for (let i = 0; i < indexCount; i++) {
+      indexArr[iOff++] = (srcIndex ? srcIndex.getX(i) : i) + vBase;
+    }
+    arc.visible = false;
+  });
+  geo.setDrawRange(0, iOff);
+  geo.attributes.position.needsUpdate = true;
+  geo.attributes.normal.needsUpdate = true;
+  geo.attributes.uv.needsUpdate = true;
+  geo.index!.needsUpdate = true;
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+  return { drawsBefore: arcs.length, drawsAfter: 1 };
+}

@@ -14,7 +14,7 @@ import {
 } from '../game/bridges';
 import { shouldRenderFrame } from './renderThrottle';
 import { isSoftwareRendererName } from './softwareGl';
-import { mergeGroundDecals } from './mergeStatic';
+import { mergeGroundDecals, mergeProgressArcs } from './mergeStatic';
 import {
   SceneDrawAttribution, tagSceneDrawGroup,
 } from './sceneDrawAttribution';
@@ -896,6 +896,7 @@ export class WorldEngine {
   // interval is never recorded as one giant frame.
   private lastFrameStampMs = 0;
   private groundDecalSignature = '';
+  private progressArcSignature = '';
   // Heavy-window throttle (renderThrottle.ts): while a full-screen
   // window covers the world, visual sim + drawing drop to a slow
   // heartbeat instead of collapsing FPS underneath the window.
@@ -4612,6 +4613,19 @@ export class WorldEngine {
       this.groundDecalSignature = signature;
       mergeGroundDecals(this.buildingsGroup);
     }
+    // V3.2718: gold arcs merge into one preallocated draw; the
+    // signature carries each producer's bucket so a bucket change
+    // rewrites the merged buffers in place (never a frozen arc).
+    const arcSignature = [...this.buildingsMap.entries()]
+      .filter(([, h]) => h.progressArcMesh)
+      .map(([key, h]) =>
+        `${key}@${h.root.position.x.toFixed(2)},${h.root.position.z.toFixed(2)}:${h.lastProgressBucket}`)
+      .sort()
+      .join(';');
+    if (arcSignature !== this.progressArcSignature) {
+      this.progressArcSignature = arcSignature;
+      mergeProgressArcs(this.buildingsGroup);
+    }
   }
 
   private spawnDustPuff(x: number, y: number, z: number, scaleMult: number): void {
@@ -5150,7 +5164,8 @@ export class WorldEngine {
         // tap falls through to the arc/body/cell of the same
         // plot instead of resolving to a merged mesh.
         hitObject.name === 'groundProgressTrack' ||
-        hitObject.name === 'mergedGroundDecal'
+        hitObject.name === 'mergedGroundDecal' ||
+        hitObject.name === 'mergedProgressArc'
       ) {
         continue;
       }
