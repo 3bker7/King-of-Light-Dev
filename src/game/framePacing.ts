@@ -232,6 +232,20 @@ export interface FramePacingStats {
   renderSuspended: boolean;
   /** Positively identified software WebGL renderer. */
   isSoftwareGl: boolean;
+  /** V3.2731 renderer context captured beside the pacing
+   *  snapshot: fragment cost is unreadable without the
+   *  actual drawing-buffer pixels, pixel ratio, quality
+   *  tier, visible PointLights and compiled programs.
+   *  Unknown values stay explicit (0 / -1), never guessed. */
+  frameContext: {
+    bufferWidth: number;
+    bufferHeight: number;
+    pixelRatio: number;
+    qualityTier: number;
+    visiblePointLights: number;
+    programCount: number;
+    capturedAtMs: number;
+  };
 }
 
 /**
@@ -376,12 +390,46 @@ export class FramePacingRecorder {
   private sceneDrawRejected = 0;
   private renderSuspended = false;
   private isSoftwareGl = false;
+  private frameContext: FramePacingStats['frameContext'] = {
+    bufferWidth: 0,
+    bufferHeight: 0,
+    pixelRatio: 0,
+    qualityTier: -1,
+    visiblePointLights: -1,
+    programCount: -1,
+    capturedAtMs: -1,
+  };
 
   /** Engine runtime flags, published with every stats snapshot so
    *  a throttled/software frame rate is never mistaken for CPU. */
   setRuntimeState(renderSuspended: boolean, isSoftwareGl: boolean): void {
     this.renderSuspended = renderSuspended === true;
     this.isSoftwareGl = isSoftwareGl === true;
+  }
+
+  /** V3.2731: stamp the renderer's live context onto the next
+   *  pacing snapshot. Sanitized here so a bad read can never
+   *  publish NaN/negative evidence; unknown stays explicit. */
+  setFrameContext(input: FramePacingStats['frameContext']): void {
+    const count = (v: number) =>
+      Number.isFinite(v) && v >= 0 ? Math.floor(v) : -1;
+    const pixels = (v: number) =>
+      Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+    this.frameContext = {
+      bufferWidth: pixels(input.bufferWidth),
+      bufferHeight: pixels(input.bufferHeight),
+      pixelRatio: Number.isFinite(input.pixelRatio) &&
+        input.pixelRatio > 0
+        ? Math.round(input.pixelRatio * 1000) / 1000 : 0,
+      qualityTier: Number.isInteger(input.qualityTier) &&
+        input.qualityTier >= 0 && input.qualityTier <= 2
+        ? input.qualityTier : -1,
+      visiblePointLights: count(input.visiblePointLights),
+      programCount: count(input.programCount),
+      capturedAtMs: Number.isFinite(input.capturedAtMs) &&
+        input.capturedAtMs >= 0
+        ? Math.round(input.capturedAtMs) : -1,
+    };
   }
 
   /** Regroup from zero (after a quality transition): the 120-sample
@@ -787,6 +835,7 @@ export class FramePacingRecorder {
       longTaskWorstMs: r2(this.longTaskWorstMs),
       renderSuspended: this.renderSuspended,
       isSoftwareGl: this.isSoftwareGl,
+      frameContext: { ...this.frameContext },
     };
   }
 }
@@ -843,5 +892,12 @@ export function framePacingDisplayEqual(
       b.sceneDrawGroups.shadow?.passes.shadowPass.totalCalls &&
     a.sceneDrawGroups.shadow?.passes.mainPass.totalCalls ===
       b.sceneDrawGroups.shadow?.passes.mainPass.totalCalls &&
-    a.renderSuspended === b.renderSuspended && a.isSoftwareGl === b.isSoftwareGl;
+    a.renderSuspended === b.renderSuspended && a.isSoftwareGl === b.isSoftwareGl &&
+    a.frameContext.bufferWidth === b.frameContext.bufferWidth &&
+    a.frameContext.bufferHeight === b.frameContext.bufferHeight &&
+    a.frameContext.pixelRatio === b.frameContext.pixelRatio &&
+    a.frameContext.qualityTier === b.frameContext.qualityTier &&
+    a.frameContext.visiblePointLights ===
+      b.frameContext.visiblePointLights &&
+    a.frameContext.programCount === b.frameContext.programCount;
 }

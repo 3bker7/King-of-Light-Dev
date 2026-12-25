@@ -128,7 +128,8 @@ check('cache replaced on resume publish',
   getLastFramePacingStats(20100)?.stats.renderSuspended === false);
 clearFramePacingStatsCache();
 check('engine publishes through cache helper',
-  engine.includes('publishFramePacingStats(this.framePacing.stats(publishAt), publishAt)'));
+  engine.includes('this.publishPacingStats(publishAt)') &&
+  engine.includes('publishFramePacingStats(this.framePacing.stats(atMs), publishedAtMs)'));
 check('perf hook seeds from cache',
   perf.includes('getLastFramePacingStats(performance.now())'));
 check('suspended label is explicit Arabic',

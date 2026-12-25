@@ -6111,6 +6111,29 @@ export class WorldEngine {
     this.pendingRenderMs = 0;
   }
 
+  /** V3.2731: renderer context beside every pacing snapshot.
+   *  Read at publish time (2Hz / suspension edge), never per
+   *  frame; diagnostic only, no quality or light behaviour. */
+  private captureFrameContext(atMs: number): void {
+    this.framePacing.setFrameContext({
+      bufferWidth: this.renderer.domElement.width,
+      bufferHeight: this.renderer.domElement.height,
+      pixelRatio: this.renderer.getPixelRatio(),
+      qualityTier: this.qualityTier,
+      visiblePointLights:
+        this.streetLamps.getVisiblePointLightCount() +
+        (this.campGlowLight?.visible &&
+          this.campGlowLight.intensity > 0 ? 1 : 0),
+      programCount: this.renderer.info.programs?.length ?? -1,
+      capturedAtMs: atMs,
+    });
+  }
+
+  private publishPacingStats(atMs: number, publishedAtMs = atMs): void {
+    this.captureFrameContext(atMs);
+    publishFramePacingStats(this.framePacing.stats(atMs), publishedAtMs);
+  }
+
   public setRenderSuspended(suspended: boolean): void {
     if (this.renderSuspended === suspended) return;
     this.renderSuspended = suspended;
@@ -6122,7 +6145,7 @@ export class WorldEngine {
     // readout must switch to «معلّق بسبب نافذة» (and back) at
     // once, not at the next heartbeat publish.
     const publishAt = performance.now();
-    publishFramePacingStats(this.framePacing.stats(publishAt), publishAt);
+    this.publishPacingStats(publishAt);
   }
 
   // V3.501: own citizens walk in wall-clock real time, chunked
@@ -6327,14 +6350,14 @@ export class WorldEngine {
     if (this.pacingPublishRetryAt !== null) {
       const retryAt = this.pacingPublishRetryAt;
       if (this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
-        publishFramePacingStats(this.framePacing.stats(retryAt), performance.now());
+        this.publishPacingStats(retryAt, performance.now());
       })) this.pacingPublishRetryAt = null;
     }
     if (now - this.lastPacingPublishAt >= 500) {
       this.lastPacingPublishAt = now;
       const publishAt = frameStampMs;
       const accepted = this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
-        publishFramePacingStats(this.framePacing.stats(publishAt), publishAt);
+        this.publishPacingStats(publishAt);
       });
       if (!accepted) {
         // Queue full: caller keeps ownership and retries next

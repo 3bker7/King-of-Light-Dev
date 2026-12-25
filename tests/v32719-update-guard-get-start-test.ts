@@ -188,7 +188,7 @@ const startEvents = (h: Harness) =>
 // Case 5: source pins — version, callback stamp, constants unmoved.
 {
   const src = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
-  ok(src.includes("GAME_VERSION = 'V3.2730'"), 'case5: version V3.2730');
+  ok(src.includes("GAME_VERSION = 'V3.2731'"), 'case5: version V3.2731');
   ok(src.includes('onFetchStart'), 'case5: stamp callback named onFetchStart');
   ok(/UPDATE_GUARD_START_FALLBACK_MS = 30_000/.test(src), 'case5: fallback still 30s');
   ok(/UPDATE_GUARD_FETCH_TIMEOUT_MS = 8_000/.test(src), 'case5: fetch timeout still 8s');

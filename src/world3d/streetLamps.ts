@@ -312,6 +312,16 @@ export class StreetLampsManager {
     return this.pointLightPool.length;
   }
 
+  /** V3.2731 frame-context diagnostic: lights actually visible
+   *  to the renderer right now (pool budget is not evidence). */
+  public getVisiblePointLightCount(): number {
+    let visible = 0;
+    for (const light of this.pointLightPool) {
+      if (light.visible && light.intensity > 0) visible++;
+    }
+    return visible;
+  }
+
   public sync(
     cubes: readonly Cube[],
     seaCoords: ReadonlyArray<{ x: number; z: number }>,

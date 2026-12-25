@@ -55,7 +55,7 @@ ok(Array.isArray(row.changedTopLevelFields) && row.changedTopLevelFields.length 
   'real save names changed fields');
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2730'"), 'version V3.2730');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2731'"), 'version V3.2731');
 const saveSrc = readFileSync('src/game/save.ts', 'utf8');
 ok(saveSrc.includes('diagnoseSaveDelta(raw, true)'), 'delta wired on success path');
 
