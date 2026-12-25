@@ -1115,11 +1115,16 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       DEFAULT_RULER_NAME_AR,
       MAX_RULER_NAME_LENGTH
     );
+    // V3.2732: stamp the choosing account so App can never apply these
+    // names to a different account after a switch.
+    const uid = user?.uid;
     try {
-      localStorage.setItem(
-        PENDING_IDENTITY_KEY,
-        JSON.stringify({ kingdomNameAr: cleanKingdom, rulerName: cleanRuler })
-      );
+      if (uid) {
+        localStorage.setItem(
+          PENDING_IDENTITY_KEY,
+          JSON.stringify({ uid, kingdomNameAr: cleanKingdom, rulerName: cleanRuler })
+        );
+      }
     } catch {
       // Storage unavailable: the names can still be set later from the
       // Shared World panel — never block the player's entry over this.

@@ -1,4 +1,4 @@
-// V3.2731: frame-context diagnostic. FPS/gpuP95 alone cannot prove
+// V3.2732: frame-context diagnostic. FPS/gpuP95 alone cannot prove
 // fragment cost: the same snapshot must name the drawing-buffer
 // pixels, renderer pixel ratio, quality tier, visible PointLights
 // and compiled program count at capture time. Diagnostic only.
@@ -102,7 +102,7 @@ ok(perf.includes('frameContext') && perf.includes('ctx buf'),
   'developer perf line shows frame context');
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2731'"), 'version V3.2731');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2732'"), 'version V3.2732');
 
 console.log(`v32731 frame-context-diagnostic: ${pass} pass, ${fails.length} FAIL`);
 for (const f of fails) console.log(`FAIL ${f}`);

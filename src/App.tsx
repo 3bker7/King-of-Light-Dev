@@ -4843,16 +4843,20 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
       } catch {
         // A stuck key would only re-apply the same chosen names.
       }
-      let parsed: { kingdomNameAr?: unknown; rulerName?: unknown } | null =
+      let parsed: { uid?: unknown; kingdomNameAr?: unknown; rulerName?: unknown } | null =
         null;
       try {
         parsed = JSON.parse(raw) as {
+          uid?: unknown;
           kingdomNameAr?: unknown;
           rulerName?: unknown;
         };
       } catch {
         parsed = null;
       }
+      // V3.2732: the key was already removed above; a mismatched or
+      // legacy unstamped identity is dropped, never applied here.
+      if (parsed?.uid !== worldUser.uid) return;
       const kingdomNameAr =
         typeof parsed?.kingdomNameAr === 'string' && parsed.kingdomNameAr
           ? parsed.kingdomNameAr
