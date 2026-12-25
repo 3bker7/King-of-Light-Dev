@@ -1,6 +1,6 @@
 {
- "version": "V3.2722",
- "digest": "38345154dcb9fcb24f766d43a6e988b880cbb1d40bcb9e0c8a2303bff08f3c97",
+ "version": "V3.2723",
+ "digest": "a012a7df3ad589c565f52ae80fe7e4bc3c53354b2516e044408dba976ee6f7ce",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "0b493c75cbcfca13da406bfa33ccd6e7b1ffc16674c1565bafcc7b22da262f40"
+   "sha256": "0a84028d86905d306c463bbbe637d6b52ff9452d5d0f4c3b835d8cb593399647"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -944,7 +944,7 @@
   },
   {
    "path": "src/game/goldenSave.ts",
-   "sha256": "76ce1e94ec969bff1e3a7f17ab0bdd1e3f2c7cf46dc53a24198130e821314153"
+   "sha256": "6cfdadcca6d48b4d21bdc38aed0aafe23ed5f39e9391a3b5f5c6e8b6026f5c08"
   },
   {
    "path": "src/game/grammarGate.ts",
@@ -1324,7 +1324,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "dd449955ea9a6b8b705e1fca31500d19b79d9c38cf9c000f61c98d3210e4deb8"
+   "sha256": "41f0bec4fad3bf4a0a013ad772c9cae135bbe4f29338deb53d4304044d2972d7"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1337,6 +1337,10 @@
   {
    "path": "src/game/saveTransfer.ts",
    "sha256": "08c3687636b7ae8a71c5f53153b56ba15ab8fd4f441e37a2818fc8e65b86cd44"
+  },
+  {
+   "path": "src/game/saveWriteDiagnostics.ts",
+   "sha256": "8306bfa2a380e42538e98e8d8e8db08285af24b99c0d713ad2485d02121518ec"
   },
   {
    "path": "src/game/scenarioFund.ts",
@@ -1468,7 +1472,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6cf27d0b6aa2f638ee4604eba3429695f910684f8427c46be805311753569718"
+   "sha256": "84fb0affb6dd967bcdeec4cf9343d87c0aeb022e5af033540601fad471373419"
   },
   {
    "path": "src/game/visas.ts",

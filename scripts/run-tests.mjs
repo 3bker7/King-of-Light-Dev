@@ -1866,6 +1866,7 @@ export const CURATED = [
   'tests/v32720-static-owner-split-test.ts',
   'tests/v32721-auth-timeout-face-test.ts',
   'tests/v32722-pre-identity-swap-backup-test.ts',
+  'tests/v32723-save-write-source-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

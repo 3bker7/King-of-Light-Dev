@@ -1861,7 +1861,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   // a successful write.
   const flushSaveNow = (): boolean => {
     if (absenceGateRef.current) return false;
-    if (saveGameToStorage(latestStateRef.current)) {
+    if (saveGameToStorage(latestStateRef.current, 'flush')) {
       lastSavedTimeRef.current = Date.now();
       setLocalSaveFailed(false);
       return true;
@@ -1958,7 +1958,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     // V3.2351: persist the settled save BEFORE closing the gate.
     // Ignoring a failed write left the old anchor in storage, so
     // the same absence window settled again on the next entry.
-    if (!saveGameToStorage(hydrateGameState(result.restored))) {
+    if (!saveGameToStorage(hydrateGameState(result.restored), 'absence-settle')) {
       setLocalSaveFailed(true);
       setAbsenceGate({
         ...gate,
@@ -2061,7 +2061,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             ...latestStateRef.current,
             absenceForfeitPendingAnchor: true,
           };
-    if (!saveGameToStorage(forfeitedState)) {
+    if (!saveGameToStorage(forfeitedState, 'absence-forfeit')) {
       // The waiver did not stick; keep the gate and say so plainly
       // instead of claiming a decision the save never recorded.
       setLocalSaveFailed(true);
@@ -2278,7 +2278,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
             return;
           }
-          if (!saveGameToStorage(hydrated)) {
+          if (!saveGameToStorage(hydrated, 'identity-swap')) {
             setLocalSaveFailed(true);
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
@@ -2329,7 +2329,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
             return;
           }
-          if (!saveGameToStorage(fresh)) {
+          if (!saveGameToStorage(fresh, 'identity-swap')) {
             setLocalSaveFailed(true);
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
@@ -2409,7 +2409,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
               return;
             }
           }
-          if (!saveGameToStorage(hydrated)) {
+          if (!saveGameToStorage(hydrated, 'identity-swap')) {
             setLocalSaveFailed(true);
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
@@ -4727,7 +4727,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
       rulerName,
     });
     const updatedState = { ...latestStateRef.current, kingdomNameAr, rulerName };
-    if (!saveGameToStorage(updatedState)) {
+    if (!saveGameToStorage(updatedState, 'profile')) {
       return {
         ok: false,
         messageAr:

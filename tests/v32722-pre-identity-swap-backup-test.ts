@@ -1,4 +1,4 @@
-// V3.2722 — owner-keyed pre-identity-swap local save backup.
+// V3.2723 — owner-keyed pre-identity-swap local save backup.
 // Defect: adopting another account's cloud save (or granting a
 // fresh kingdom) overwrote the single local slot with no copy of
 // the kingdom being replaced. If that kingdom's cloud proof had
@@ -184,8 +184,8 @@ ok('local save failure face set on replacement failure',
   (bootstrap.match(/setLocalSaveFailed\(true\)/g) ?? []).length >= 3);
 ok('marker still written in bootstrap before cloud proof',
   (bootstrap.match(/writeCloudSlotOwnerUid\(worldUser\.uid\);/g) ?? []).length === 2);
-ok('version V3.2722',
-  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2722'"));
+ok('version V3.2723',
+  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2723'"));
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32722 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

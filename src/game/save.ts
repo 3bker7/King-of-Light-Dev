@@ -28,6 +28,7 @@ import {
   VILLAGE_NAMES,
 } from './constants';
 import { newcomersCountAr } from './countNounAr';
+import { recordSaveWrite, type SaveWriteSource } from './saveWriteDiagnostics';
 import {
   appendOrMergeFaxes,
   sanitizeOfficeFaxesOnHydrate,
@@ -549,13 +550,22 @@ export function nextSaveDelayMs(
  * returns false so callers never advance their last-saved clock —
  * or reload for a new build — on a write that never happened.
  */
-export function saveGameToStorage(state: GameState): boolean {
+export function saveGameToStorage(
+  state: GameState,
+  source: SaveWriteSource = 'autosave'
+): boolean {
+  const beforeBytes = (() => {
+    try { return localStorage.getItem(SAVE_KEY)?.length ?? 0; } catch { return 0; }
+  })();
   try {
     const payload = serializeGameState(state, Date.now());
-    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    const raw = JSON.stringify(payload);
+    localStorage.setItem(SAVE_KEY, raw);
     writeLastSavedAtMarker(payload.lastSavedAt);
+    recordSaveWrite({ source, beforeBytes, afterBytes: raw.length, ok: true, day: state.day, totalMonths: state.totalMonths, population: state.population });
     return true;
   } catch {
+    recordSaveWrite({ source, beforeBytes, afterBytes: beforeBytes, ok: false, day: state.day, totalMonths: state.totalMonths, population: state.population });
     return false;
   }
 }
@@ -568,9 +578,11 @@ export function saveGameToStorage(state: GameState): boolean {
  * The golden slot is deliberately left in place.
  */
 export function clearSavedGame(tutorialIdentity?: string | null): boolean {
+  const clearBefore = (() => { try { return localStorage.getItem(SAVE_KEY)?.length ?? 0; } catch { return 0; } })();
   try {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(LAST_SAVED_AT_KEY);
+    recordSaveWrite({ source: 'clear', beforeBytes: clearBefore, afterBytes: 0, ok: true });
     // V3.1430: a new kingdom is a new reign — its tutorial
     // rewards are fresh, so the old reign's finished progress
     // must not keep the program from opening or places silent.
@@ -939,6 +951,7 @@ export function loadPersistedSaveWithStatus(): LoadedSaveResult {
       try {
         localStorage.setItem(`${SAVE_KEY}:quarantined`, raw);
         localStorage.removeItem(SAVE_KEY);
+        recordSaveWrite({ source: 'quarantine', beforeBytes: raw.length, afterBytes: 0, ok: true });
       } catch {
         // Quarantine is best-effort; rejection is the guarantee.
       }

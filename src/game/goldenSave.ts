@@ -35,6 +35,7 @@
 //   be duplicated, because the whole state is replaced atomically.
 import { GOLDEN_SAVE_KEY, SAVE_KEY } from './constants';
 import { serializeGameState } from './save';
+import { recordSaveWrite } from './saveWriteDiagnostics';
 import {
   canonicalizeSaveValue,
   hmacSha256Hex,
@@ -245,9 +246,13 @@ export function restoreGoldenSave(now: number): RestoreGoldenResult {
     lastSavedAt: now,
   };
   stampSaveIntegrity(restoredSave);
+  const goldenBefore = (() => { try { return localStorage.getItem(SAVE_KEY)?.length ?? 0; } catch { return 0; } })();
+  const goldenRaw = JSON.stringify(restoredSave);
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(restoredSave));
+    localStorage.setItem(SAVE_KEY, goldenRaw);
+    recordSaveWrite({ source: 'golden-restore', beforeBytes: goldenBefore, afterBytes: goldenRaw.length, ok: true, day: restoredSave.day, totalMonths: restoredSave.totalMonths });
   } catch {
+    recordSaveWrite({ source: 'golden-restore', beforeBytes: goldenBefore, afterBytes: goldenBefore, ok: false });
     return { status: 'write-failed' };
   }
   const { kind, gameDay, totalMonths, savedAt } = res.record;

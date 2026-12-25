@@ -23,6 +23,6 @@ ok('clear only via helper on resolve/user', (e.match(/clearAuthTimeoutFlags\(\)/
 ok('redirect user settles unit ready', /noteBootUser\(\);\s*clearAuthTimeoutFlags\(\);\s*recordBootUnitSettle\('auth', 'ready'\)/.test(e));
 ok('unit timeout meaning kept', e.includes("auth: done.auth && !authTimedOut"));
 ok('door not delayed', e.includes('disabled={!loaded || cloudGateBlocksEntry}'));
-ok('version V3.2722', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2722'"));
+ok('version V3.2723', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2723'"));
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32721 ok ${pass}/${pass}`);
 if (fail) process.exit(1);
