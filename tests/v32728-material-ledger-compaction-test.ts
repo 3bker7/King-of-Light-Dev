@@ -1,4 +1,4 @@
-// V3.2728: materialLedger movement compaction bound.
+// V3.2729: materialLedger movement compaction bound.
 // Instinct live V3.2727: materialLedger +7,423 chars/64.7s idle,
 // movements 1,313 items / 470,236 chars, save 669,440 bytes.
 // Movements are diff proof only; declared compaction restates opening
@@ -206,13 +206,31 @@ check('reservation survives compaction exact',
   && auditLedger(heldCompacted).ok,
   auditLedger(heldCompacted).problems.join(';'));
 
-// 7) Source pins: bound + version.
+// 7) Floor headroom: positions above the cap get +128 movements of
+//    headroom, so one changed tick after a restatement does not
+//    re-compact every tick in a large kingdom.
+const manyChangedWarehouse = { ...manyWarehouse, res0: 2 };
+const manyChanged = reconcileMaterialLedger(
+  { cubes: [], warehouse: manyChangedWarehouse, chains: { stores: {}, jobs: [] } } as never,
+  manyLedger, 5007);
+const manyChanged2 = reconcileMaterialLedger(
+  { cubes: [], warehouse: { ...manyChangedWarehouse, res1: 2 }, chains: { stores: {}, jobs: [] } } as never,
+  manyChanged, 5008);
+check('positions above cap keep +128 headroom before re-compacting',
+  manyChanged.movements.length === 351
+  && manyChanged2.movements.length === 352
+  && manyChanged2.batches['auth-0']?.remaining === 2
+  && manyChanged2.batches['auth-1']?.remaining === 2
+  && auditLedger(manyChanged2).ok,
+  `movements=${manyChanged.movements.length}->${manyChanged2.movements.length}`);
+
+// 8) Source pins: bound + version.
 const authoritySrc = readFileSync(
   new URL('../src/game/inventoryAuthority.ts', import.meta.url), 'utf8');
 const guardSrc = readFileSync(
   new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
 check('movement cap is 300', /const MOVEMENT_CAP = 300;/.test(authoritySrc));
-check('version V3.2728', guardSrc.includes("GAME_VERSION = 'V3.2728'"));
+check('version V3.2729', guardSrc.includes("GAME_VERSION = 'V3.2729'"));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

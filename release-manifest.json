@@ -1,6 +1,6 @@
 {
- "version": "V3.2728",
- "digest": "c416f3f420a71942e9f97535dafeef55885afb0239411df5fd2bfa37fe02465d",
+ "version": "V3.2729",
+ "digest": "abcf50f4387a6a2cd51369bb3fde83e1986685a969d264b7e1bfbff7316f604f",
  "files": [
   {
    "path": "index.html",
@@ -1000,7 +1000,7 @@
   },
   {
    "path": "src/game/inventoryAuthority.ts",
-   "sha256": "b86ed477836b1305ebbebdceada3c172e9210921ee20bd4ab568b300f9d01a62"
+   "sha256": "bd456bf8abf7c4293de0b7414c8165f01f25371a693829661ca3557e0fe557f8"
   },
   {
    "path": "src/game/investmentFinance.ts",
@@ -1472,7 +1472,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e14974c706b732aa0d32e42239e2cae46d53a3d6572706fa71f0de860b74c14a"
+   "sha256": "5826545b63cc698ed7182d77a4a0fb8c71b236278d9b7887f21d978d36a531d9"
   },
   {
    "path": "src/game/visas.ts",

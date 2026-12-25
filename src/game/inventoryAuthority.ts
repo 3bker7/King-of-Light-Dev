@@ -132,8 +132,9 @@ export function deriveInventoryPositions(
 // 470,236 chars growing ~7.4k chars/min idle inside a 669,440-byte
 // save; movements are diff proof only, so the declared compaction
 // restates opening positions far earlier. The effective threshold is
-// max(cap, live positions) so a kingdom whose opening restatement
-// itself exceeds the cap never re-compacts every tick.
+// max(cap, live positions + 128): a kingdom whose opening restatement
+// itself exceeds the cap still gets 128 movements of headroom, so it
+// never re-compacts every changed tick.
 const MOVEMENT_CAP = 300;
 
 function batchIdFor(key: string): string {
@@ -167,7 +168,7 @@ export function reconcileMaterialLedger(
   const prevByKey = prevValid ? ledgerPositions(prevValid) : new Map<string, Batch>();
   const wanted = new Map(positions.map((p) => [positionKey(p), p]));
 
-  const movementThreshold = Math.max(MOVEMENT_CAP, positions.length);
+  const movementThreshold = Math.max(MOVEMENT_CAP, positions.length + 128);
   const unchanged = prevValid
     && prevValid.movements.length <= movementThreshold
     && prevByKey.size === wanted.size
