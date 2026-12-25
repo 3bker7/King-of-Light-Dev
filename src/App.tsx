@@ -4721,6 +4721,15 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     kingdomNameAr: string,
     rulerName: string
   ): Promise<{ ok: boolean; messageAr?: string }> => {
+    // V3.2724: while the absence gate freezes tick/save/cloud, a
+    // profile write must not slip past it — refuse before dispatch,
+    // storage and registry so the gate anchor stays untouched.
+    if (absenceGateRef.current) {
+      return {
+        ok: false,
+        messageAr: 'استنى تأكيد وقت الغياب، وحاول تاني.',
+      };
+    }
     dispatch({
       type: 'SET_WORLD_PROFILE',
       kingdomNameAr,
@@ -4780,8 +4789,12 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   // dispatch + registry refresh), so entry naming and panel naming can
   // never diverge.
   useEffect(() => {
-    if (!onlineConfigEnabled || !worldUser) return;
+    // V3.2724: defer while the absence gate is open (cloud-bootstrap
+    // pattern) — absenceGate in deps re-runs this once the gate
+    // closes, consuming the key exactly once then, never during.
+    if (!onlineConfigEnabled || !worldUser || absenceGate) return;
     const applyPendingIdentity = () => {
+      if (absenceGateRef.current) return;
       let raw: string | null = null;
       try {
         raw = localStorage.getItem('noor:pending-identity');
@@ -4818,7 +4831,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     window.addEventListener('noor:identity-chosen', applyPendingIdentity);
     return () =>
       window.removeEventListener('noor:identity-chosen', applyPendingIdentity);
-  }, [onlineConfigEnabled, worldUser]);
+  }, [onlineConfigEnabled, worldUser, absenceGate]);
 
   const handleSyncCloudNow = () => {
     if (!onlineConfigEnabled || !worldUser) return;

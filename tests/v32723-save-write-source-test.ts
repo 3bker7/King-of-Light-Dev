@@ -1,4 +1,4 @@
-// V3.2723: SAVE_KEY write-source diagnostics, in-memory only.
+// V3.2724: SAVE_KEY write-source diagnostics, in-memory only.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 let checks=0; const ok=(c:boolean,m:string)=>{assert.ok(c,m);checks++;};
@@ -29,5 +29,5 @@ const appSrc=readFileSync('src/App.tsx','utf8');
 ok(appSrc.includes("'identity-swap'"),'App identity-swap source named');
 ok(appSrc.includes("'absence-settle'"),'App absence source named');
 const guardSrc=readFileSync('src/game/updateGuard.ts','utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2723'"),'version V3.2723');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2724'"),'version V3.2724');
 console.log(`v32723 save-write-source: ${checks} checks passed`);
