@@ -409,6 +409,17 @@ export function clearRedirectSignInPending(): void {
   }
 }
 
+/** V3.2739 diagnostic peek: presence only, never
+ *  consumes the marker or changes redirect logic.
+ *  Null means storage itself was unavailable. */
+export function hasRedirectSignInPending(): boolean | null {
+  try {
+    return localStorage.getItem(REDIRECT_PENDING_KEY) !== null;
+  } catch {
+    return null;
+  }
+}
+
 /** Reads AND clears the marker; true only when a marker exists and is
  *  no older than maxAgeMs. */
 export function consumeRedirectSignInPending(maxAgeMs: number): boolean {

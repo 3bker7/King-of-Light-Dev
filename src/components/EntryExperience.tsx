@@ -24,6 +24,8 @@ import {
   rotateLoadingTip,
   prepareInternalSettings,
   preloadTextureUnit,
+  classifyAuthDiagnosticUa,
+  recordAuthDiagnostic,
   recordBootUnitSettle,
   recordBootUnitStart,
   TEXTURE_PRELOAD_CAP_MS,
@@ -68,6 +70,7 @@ import { getFirebaseAuthServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
   completeGoogleRedirectSignIn,
   consumeRedirectSignInPending,
+  hasRedirectSignInPending,
   DEFAULT_KINGDOM_NAME_AR,
   DEFAULT_RULER_NAME_AR,
   playerAuthErrorAr,
@@ -501,7 +504,18 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // auth startMs is the App/init wait) and settles
     // on the first callback, separating it from the
     // auth-warm leg. Outside BOOT_UNITS.
-    if (onlineEnabled) recordBootUnitStart('auth-subscribe');
+    if (onlineEnabled) {
+      recordBootUnitStart('auth-subscribe');
+      // V3.2739 diagnostic only: redirect leg timing
+      // plus class facts separating proactive resolver
+      // iframe from stored-user reload. Outside
+      // BOOT_UNITS; completion stays unconditional.
+      recordBootUnitStart('auth-redirect');
+      recordAuthDiagnostic({
+        uaClass: classifyAuthDiagnosticUa(navigator.userAgent),
+        redirectMarkerPresent: hasRedirectSignInPending(),
+      });
+    }
     if (!onlineEnabled) {
       recordBootUnitSettle('auth', 'ready');
       setAuthResolved(true);
@@ -545,6 +559,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // and a failed redirect surfaces as a plain-Arabic auth error.
     void completeGoogleRedirectSignIn()
       .then((u) => {
+        recordBootUnitSettle('auth-redirect', 'ready');
+        recordAuthDiagnostic({
+          redirectResult: u ? 'user' : 'null',
+        });
         if (cancelled) return;
         redirectSettled = true;
         setRedirectResultSettled(true);
@@ -567,6 +585,8 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         setAuthResolved(true);
       })
       .catch((err) => {
+        recordBootUnitSettle('auth-redirect', 'failed');
+        recordAuthDiagnostic({ redirectResult: 'error' });
         if (cancelled) return;
         redirectSettled = true;
         setRedirectResultSettled(true);
@@ -576,6 +596,9 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     const subscribe = () => {
       authAttempts++;
       void subscribeAuthState((u) => {
+        recordAuthDiagnostic({
+          firstCallbackUserPresent: !!u,
+        });
         if (authSwitchClearsStoryPermit(
           prevAuthUidRef.current, u?.uid ?? null,
           justSignedInUidRef.current)) {

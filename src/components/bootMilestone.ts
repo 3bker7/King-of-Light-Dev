@@ -159,6 +159,70 @@ export function bootUnitTimingsSnapshot(): BootUnitTiming[] {
 }
 
 /**
+ * V3.2739 Auth subscribe holder diagnostic only.
+ * Instinct V3.2738: persistence row collapsed to
+ * 0.2-0.9ms and cold auth median fell to 387.5ms,
+ * but warm auth median stayed 3569.3ms with
+ * subscribe 3.245-3.399s in 3/5 warm runs. The
+ * installed SDK leaves two possible holders before
+ * the first onAuthStateChanged callback: proactive
+ * popup/redirect resolver iframe initialization on
+ * mobile/Safari/iOS, or stored-user reload
+ * (getIdToken + accounts:lookup). Record only the
+ * class facts that separate them, in memory, with
+ * no uid/email/name, nothing persisted or sent,
+ * and no gate/cap/face/behaviour change. Resource
+ * Timing (already exposed, query-stripped) names
+ * the lookup/token/iframe durations live.
+ */
+export type AuthDiagnosticUaClass =
+  'mobile' | 'safari' | 'desktop' | 'unknown';
+export interface AuthDiagnostic {
+  uaClass: AuthDiagnosticUaClass;
+  redirectMarkerPresent: boolean | null;
+  firstCallbackUserPresent: boolean | null;
+  redirectResult: 'pending' | 'null' | 'user' | 'error';
+}
+export function classifyAuthDiagnosticUa(
+  ua: unknown,
+): AuthDiagnosticUaClass {
+  const s = typeof ua === 'string' ? ua : '';
+  if (!s) return 'unknown';
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(s)) {
+    return 'mobile';
+  }
+  if (/Safari/i.test(s)
+    && !/Chrome|Chromium|CriOS|Edg|OPR/i.test(s)) {
+    return 'safari';
+  }
+  return 'desktop';
+}
+interface AuthDiagnosticGlobal {
+  __noorAuthDiagnostic?: AuthDiagnostic;
+}
+export function recordAuthDiagnostic(
+  patch: Partial<AuthDiagnostic>,
+): void {
+  try {
+    const g = globalThis as AuthDiagnosticGlobal;
+    const current: AuthDiagnostic = g.__noorAuthDiagnostic ?? {
+      uaClass: 'unknown',
+      redirectMarkerPresent: null,
+      firstCallbackUserPresent: null,
+      redirectResult: 'pending',
+    };
+    const next: AuthDiagnostic = { ...current, ...patch };
+    // First callback is the measured fact; later
+    // sign-in/sign-out callbacks must not rewrite it.
+    if (current.firstCallbackUserPresent !== null) {
+      next.firstCallbackUserPresent =
+        current.firstCallbackUserPresent;
+    }
+    g.__noorAuthDiagnostic = next;
+  } catch { /* diagnostic only: never disturb entry */ }
+}
+
+/**
  * V3.2706 Resource Timing diagnostic (Instinct live V3.2703:
  * window load jumped to 34094ms once while boot units could
  * not name the resource holding it; modulepreload does not

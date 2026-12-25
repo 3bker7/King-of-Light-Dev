@@ -68,8 +68,8 @@ ok('auth-subscribe settles failed on final rejection',
   entry.includes("recordBootUnitSettle('auth-subscribe', 'failed');"));
 ok('no early subscribe in main',
   !main.includes('subscribeAuthState'));
-ok('version V3.2738',
+ok('version V3.2739',
   readFileSync('src/game/updateGuard.ts', 'utf8')
-    .includes("GAME_VERSION = 'V3.2738'"));
+    .includes("GAME_VERSION = 'V3.2739'"));
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32736 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

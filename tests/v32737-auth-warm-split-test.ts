@@ -67,7 +67,7 @@ ok('appcheck leg settles ready/failed',
   && firebase.includes("recordBootUnitSettle('auth-warm-appcheck', 'failed');"));
 
 // Persistence leg wraps synchronous initializeAuth
-// (V3.2738), still before services are cached.
+// (V3.2739), still before services are cached.
 const perStart = firebase.indexOf("recordBootUnitStart('auth-warm-persistence');");
 const perInit = firebase.indexOf('auth = initializeAuth(app, {');
 const perReady = firebase.indexOf("recordBootUnitSettle('auth-warm-persistence', 'ready');");
@@ -85,8 +85,8 @@ ok('warm still unawaited in main',
   !main.includes('await warmFirebaseAuthServices'));
 ok('no early subscribe in main',
   !main.includes('subscribeAuthState'));
-ok('version V3.2738',
+ok('version V3.2739',
   readFileSync('src/game/updateGuard.ts', 'utf8')
-    .includes("GAME_VERSION = 'V3.2738'"));
+    .includes("GAME_VERSION = 'V3.2739'"));
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32737 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

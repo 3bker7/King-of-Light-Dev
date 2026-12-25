@@ -1,4 +1,4 @@
-// V3.2738 — initializeAuth with one persistence.
+// V3.2739 — initializeAuth with one persistence.
 // Instinct V3.2737: persistence dominated auth-warm
 // (cold median 3460.6/3634.2ms = 95.2%, warm
 // 3300.9/3307.7ms = 99.8%), bimodal slow
@@ -90,9 +90,9 @@ ok('auth caps unchanged 2500 face / 5000 step',
 ok('guard registered in CURATED',
   readFileSync('scripts/run-tests.mjs', 'utf8').includes(
     "'tests/v32738-initialize-auth-single-persistence-test.ts'"));
-ok('version V3.2738',
+ok('version V3.2739',
   readFileSync('src/game/updateGuard.ts', 'utf8')
-    .includes("GAME_VERSION = 'V3.2738'"));
+    .includes("GAME_VERSION = 'V3.2739'"));
 
 console.log(fail ? `${fail} FAIL (${pass} pass)`
   : `v32738 ok ${pass}/${pass}`);
