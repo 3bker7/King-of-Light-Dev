@@ -79,8 +79,8 @@ ok('imports still settle in one capped Promise.all',
 ok('slow notice latches across phase paints',
   main.includes('let bootSlow = false;')
   && main.includes('bootSlow = true;'));
-ok('auth warm stays after imports, before bootInit await',
-  warmAt > importAwaitAt && bootInitAwaitAt > warmAt
+ok('auth warm before imports, never awaited (V3.2735)',
+  warmAt >= 0 && warmAt < importAwaitAt && bootInitAwaitAt > warmAt
   && !main.includes('await warmFirebaseAuthServices'));
 ok('failure and retry law unchanged',
   main.includes(

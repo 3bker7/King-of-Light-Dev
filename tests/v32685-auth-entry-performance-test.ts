@@ -103,13 +103,12 @@ ok('account classification uses auth-only services',
 const main = readFileSync('src/main.tsx', 'utf8');
 const importsAt = main.indexOf('await awaitBootImport(');
 const warmAt = main.indexOf('warmFirebaseAuthServices();');
-// V3.2701: phased init now starts on initImport resolve,
-// in parallel with the App chunk; the auth law is that the
-// warm-up still fires after the imports settle and before
-// entry awaits the (already running) phased init.
-const initAt = main.indexOf('const bootInit = await bootInitPromise;');
-ok('main warms auth after imports, before bootInit await',
-  importsAt >= 0 && warmAt > importsAt && initAt > warmAt);
+// V3.2735: the warm-up moved before both entry imports
+// start, overlapping their download/parse; it still
+// fires exactly once and never blocks entry.
+const appImportAt = main.indexOf("const appImport = import('./App.tsx');");
+ok('main warms auth before imports start',
+  importsAt >= 0 && warmAt >= 0 && warmAt < appImportAt && warmAt < importsAt);
 ok('auth warm-up is not awaited on the entry path',
   warmAt >= 0 &&
   !main.slice(Math.max(0, warmAt - 40), warmAt + 40)

@@ -144,6 +144,21 @@ async function bootInner() {
   recordBootUnitSettle('screen', 'ready');
   paintBoot();
 
+  // V3.2735 entry performance: warm App+Auth right
+  // after the reception screen paints, overlapping
+  // the App+init chunk download/parse instead of
+  // starting only once both settled (V3.2685) or at
+  // EntryExperience mount. The warm loads auth-only
+  // services (never Firestore), never subscribes
+  // onAuthStateChanged and never completes redirect;
+  // the entry subscription owns retry/failure. Never
+  // await this: guest/save/world entry stays
+  // independent of Auth.
+  if (isOnlineWorldEnabled()) {
+    recordBootUnitStart('auth');
+    warmFirebaseAuthServices();
+  }
+
   // V3.1215: past 30s the import is slow, not failed — say so and
   // keep awaiting the same download instead of reloading into the
   // newest chunks until the retry budget strands entry.
@@ -199,18 +214,6 @@ async function bootInner() {
   recordBootUnitSettle('app', 'ready');
   paintBoot();
   await yieldToScreen();
-
-  // V3.2685 entry performance: warm App+Auth now,
-  // overlapping phased save preparation. Auth used
-  // to start only when EntryExperience mounted,
-  // beside lazy WorldCanvas construction, and its
-  // restore also waited for Firestore. Never await
-  // this: guest/save/world entry stays independent,
-  // and the entry subscription owns retry/failure.
-  if (isOnlineWorldEnabled()) {
-    recordBootUnitStart('auth');
-    warmFirebaseAuthServices();
-  }
 
   const bootInit = await bootInitPromise;
   window.__noorBootUnits = { ...units };

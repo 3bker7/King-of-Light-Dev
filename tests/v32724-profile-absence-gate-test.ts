@@ -50,7 +50,7 @@ ok(pending.includes("window.addEventListener('noor:identity-chosen', applyPendin
   'identity-chosen listener kept');
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2734'"), 'version V3.2734');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2735'"), 'version V3.2734');
 
 console.log(`v32724 profile-absence-gate: ${pass} pass, ${fails.length} FAIL`);
 for (const f of fails) console.log(`FAIL ${f}`);
