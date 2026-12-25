@@ -1,4 +1,4 @@
-// V3.2729: materialLedger movement compaction bound.
+// V3.2730: materialLedger movement compaction bound.
 // Instinct live V3.2727: materialLedger +7,423 chars/64.7s idle,
 // movements 1,313 items / 470,236 chars, save 669,440 bytes.
 // Movements are diff proof only; declared compaction restates opening
@@ -230,7 +230,7 @@ const authoritySrc = readFileSync(
 const guardSrc = readFileSync(
   new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
 check('movement cap is 300', /const MOVEMENT_CAP = 300;/.test(authoritySrc));
-check('version V3.2729', guardSrc.includes("GAME_VERSION = 'V3.2729'"));
+check('version V3.2730', guardSrc.includes("GAME_VERSION = 'V3.2730'"));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

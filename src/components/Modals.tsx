@@ -980,7 +980,9 @@ export function SettingsModal({
                     setGoldenPinError(
                       status === 'write-failed'
                         ? STRINGS.modals.goldenRestoreWriteFailed
-                        : null
+                        : status === 'absence-gate'
+                          ? 'استنى تأكيد وقت الغياب، وحاول تاني.'
+                          : null
                     );
                     setConfirmingGoldenRestore(false);
                   }}

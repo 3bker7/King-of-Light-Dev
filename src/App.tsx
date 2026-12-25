@@ -4713,6 +4713,13 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   };
 
   const handleSignOutWorld = async () => {
+    // V3.2730: while the absence gate freezes tick/save/cloud,
+    // sign-out must not upload pre-settlement state over the gate
+    // anchor — refuse before epoch, busy flag, upload and sign-out.
+    if (absenceGateRef.current) {
+      setAuthError('استنى تأكيد وقت الغياب، وحاول تاني.');
+      return;
+    }
     const epoch = ++authEpochRef.current; // V3.2454: late result writes only if still current
     setAuthBusy(true);
     setAuthError(null);
@@ -4863,6 +4870,12 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   }, [onlineConfigEnabled, worldUser, absenceGate]);
 
   const handleSyncCloudNow = () => {
+    // V3.2730: no manual cloud upload while the absence gate is
+    // open — it would stamp pre-settlement state as newest.
+    if (absenceGateRef.current) {
+      setAuthError('استنى تأكيد وقت الغياب، وحاول تاني.');
+      return;
+    }
     if (!onlineConfigEnabled || !worldUser) return;
     if (lateCloudDeferredUidRef.current === worldUser.uid) {
       setCloudSyncStatus('failed');
@@ -5364,6 +5377,10 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   };
 
   const handleNewGame = (): boolean => {
+    // V3.2730: a new reign must not start under an open absence
+    // gate — the later settlement could resurrect the old kingdom
+    // over it. Refuse before clearing anything.
+    if (absenceGateRef.current) return false;
     // V3.269: never start a new kingdom over an old save that failed
     // to clear — it would resurrect on reload. Keep the current
     // kingdom untouched and let Settings show the reason.
@@ -5422,6 +5439,8 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   const handleExportSave = (): string =>
     JSON.stringify(buildSaveTransfer(serializeGameState(latestStateRef.current, Date.now()), Date.now()));
   const handleImportSave = (text: string): string => {
+    // V3.2730: no save replacement under an open absence gate.
+    if (absenceGateRef.current) return 'استنى تأكيد وقت الغياب، وحاول تاني.';
     const res = parseSaveTransfer(text);
     if (!res.ok) return res.reasonAr;
     if (pinGoldenSave(latestStateRef.current, Date.now()) === null)
@@ -5434,6 +5453,8 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   };
 
   const handleRestoreGolden = () => {
+    // V3.2730: no golden replacement under an open absence gate.
+    if (absenceGateRef.current) return 'absence-gate';
     const res = restoreGoldenSave(Date.now());
     if (res.status === 'restored') {
       // Close every overlay like a new game does, then apply the
