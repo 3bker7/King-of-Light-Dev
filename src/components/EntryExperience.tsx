@@ -148,6 +148,13 @@ const STEP_LABELS: Record<StepId, string> = {
   settings: 'نرتب شؤون المملكة',
 };
 const PENDING_IDENTITY_KEY = 'noor:pending-identity';
+/** V3.2733: the welcome face keeps its 2500ms slow-connection
+ *  latch (BOOT_STEP_CAPS_MS.auth, shared with classification),
+ *  but the auth STEP closes as timeout only at 5000ms — live
+ *  auth genuinely settled ready at ~3.6-4.2s repeatedly, so
+ *  the old single timer minted a false timeout (and excluded
+ *  the unit) for a restore that arrived moments later. */
+const AUTH_STEP_CLOSE_CAP_MS = 5000;
 
 /** Player-visible note shown next to a step that completed by cap instead
  *  of by its real event (fast-fix finding 4 / beta D2). Auth has its own
@@ -497,6 +504,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     }
     const unsubs: Array<() => void> = [];
     let capTimer = 0;
+    let faceTimer = 0;
     let retryTimer = 0;
     let authAttempts = 0;
     let cancelled = false;
@@ -547,6 +555,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         if (!authStepSettledRef.current) {
           authStepSettledRef.current = true;
           window.clearTimeout(capTimer);
+          window.clearTimeout(faceTimer);
           markDone('auth');
         }
         setAuthResolved(true);
@@ -582,6 +591,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         if (!authStepSettledRef.current) {
           authStepSettledRef.current = true;
           window.clearTimeout(capTimer);
+          window.clearTimeout(faceTimer);
           markDone('auth');
         }
       }).then((fn) => {
@@ -607,28 +617,33 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         if (!authStepSettledRef.current) {
           authStepSettledRef.current = true;
           window.clearTimeout(capTimer);
+          window.clearTimeout(faceTimer);
           markDone('auth');
         }
       });
     };
     subscribe();
-    capTimer = window.setTimeout(() => {
+    faceTimer = window.setTimeout(() => {
       // Face latch fires whenever both legs have not settled
       // and no user is present — even if a null callback
       // already settled the step (redirect leg hanging).
+      // Face only: never closes the step or mints truth.
       if (!bootUserRef.current && !(authAnswered && redirectSettled)) {
         setAuthFaceTimedOut(true);
       }
+    }, BOOT_STEP_CAPS_MS.auth);
+    capTimer = window.setTimeout(() => {
       if (!authStepSettledRef.current) {
         authStepSettledRef.current = true;
         recordBootUnitSettle('auth', 'timeout');
         setAuthTimedOut(true);
         markDone('auth');
       }
-    }, BOOT_STEP_CAPS_MS.auth);
+    }, AUTH_STEP_CLOSE_CAP_MS);
     return () => {
       cancelled = true;
       window.clearTimeout(capTimer);
+      window.clearTimeout(faceTimer);
       window.clearTimeout(retryTimer);
       unsubs.forEach((fn) => fn());
     };
@@ -765,8 +780,10 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // rotation drives itself from shownTipIdsRef.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
-  const authPending = onlineEnabled && !done.auth && !user;
   const authFaceSettled = authResolved || (authFaceTimedOut && !user);
+  // V3.2733: pending is a face state (buttons enable at the
+  // 2500ms latch as before), not the step-close state.
+  const authPending = onlineEnabled && !user && !authFaceSettled;
   // V3.254: signed-in entry waits for this user's cloud-save
   // check/download; failure/timeout is visible and entry continues
   // with the on-device kingdom — never trapped, never silently early.

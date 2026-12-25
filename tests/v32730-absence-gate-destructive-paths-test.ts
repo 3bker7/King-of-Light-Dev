@@ -83,7 +83,7 @@ ok(modals.includes("status === 'absence-gate'"),
 ok(modals.includes(MSG), 'modal absence-gate Arabic message');
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2732'"), 'version V3.2732');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2733'"), 'version V3.2733');
 
 console.log(`v32730 absence-gate-destructive-paths: ${pass} pass, ${fails.length} FAIL`);
 for (const f of fails) console.log(`FAIL ${f}`);

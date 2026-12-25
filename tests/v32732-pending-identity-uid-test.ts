@@ -1,4 +1,4 @@
-// V3.2732: pending entry identity must be bound to the account that
+// V3.2733: pending entry identity must be bound to the account that
 // chose it. Names written by account A must never be applied to account
 // B after an account switch, and legacy unstamped keys must be dropped
 // rather than applied to whoever signs in next.
@@ -54,7 +54,7 @@ ok(pending.includes("window.addEventListener('noor:identity-chosen', applyPendin
   'identity-chosen listener kept');
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2732'"), 'version V3.2732');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2733'"), 'version V3.2733');
 
 console.log(`v32732 pending-identity-uid: ${pass} pass, ${fails.length} FAIL`);
 for (const f of fails) console.log(`FAIL ${f}`);
