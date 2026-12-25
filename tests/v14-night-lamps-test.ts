@@ -60,8 +60,8 @@ lamps.group.traverse((o: any) => { if (o.isMesh) meshes.push(o); });
 ok(meshes.length > 0 && meshes.every((m) => m.material?.isMeshBasicMaterial),
   'touch lamp meshes all basic material (phone-guaranteed)');
 lamps.updateGlow(1);
-const pools = meshes.filter((m) => m.name === 'lamp-pool');
-ok(pools.length === 1, 'warm pool disc per lamp (1 lamp on 9 lands)');
+const pools = meshes.filter((m) => m.name === 'lamp-pool-instances');
+ok(pools.length === 1, 'warm pool instanced disc (1 lamp on 9 lands)');
 ok(pools.every((p) => p.visible && p.material.opacity >= 0.5),
   'pools visible at night');
 lamps.updateGlow(0);

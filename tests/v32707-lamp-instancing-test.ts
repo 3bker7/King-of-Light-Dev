@@ -21,8 +21,8 @@ for (const touchSafe of [true, false]) {
   ok(plinth.length === 1 && pole.length === 1, `one instanced mesh each, got ${plinth.length}/${pole.length}`);
   ok(plinth[0]?.isInstancedMesh && pole[0]?.isInstancedMesh, 'instanced type');
   ok(plinth[0]?.count === 6 && pole[0]?.count === 6, 'instance counts = N');
-  // V3.2712: 4 instanced + 6 pool + 6 halo
-  ok(meshes.length === 16, `16 meshes total, got ${meshes.length}`);
+  // V3.2716: 5 instanced + 6 halo
+  ok(meshes.length === 11, `11 meshes total, got ${meshes.length}`);
   ok(plinth[0].castShadow && plinth[0].receiveShadow && pole[0].castShadow, 'shadow flags preserved');
   ok(plinth[0].frustumCulled === false && pole[0].frustumCulled === false, 'never culled');
   ok(tris(plinth[0]) * 6 + tris(pole[0]) * 6 === 6 * 56, 'shadow triangles 56/lamp unchanged');

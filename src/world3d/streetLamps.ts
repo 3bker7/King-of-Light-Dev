@@ -171,7 +171,6 @@ export function selectNearestLampIndices(
 interface PlacedLampVisual {
   spec: StreetLampSpec;
   y: number;
-  pool: THREE.Mesh;
   halo: THREE.Mesh;
 }
 
@@ -213,6 +212,7 @@ export class StreetLampsManager {
   private poleInstances: THREE.InstancedMesh | null = null;
   private trimInstances: THREE.InstancedMesh | null = null;
   private glassInstances: THREE.InstancedMesh | null = null;
+  private poolInstances: THREE.InstancedMesh | null = null;
   private lastSignature = '';
   private lastFocusCellKey = '';
   private lastGlow = -1;
@@ -328,7 +328,6 @@ export class StreetLampsManager {
     // Remove old lamp meshes (keep pooled PointLights attached)
     this.clearInstances();
     for (let i = 0; i < this.lamps.length; i++) {
-      this.group.remove(this.lamps[i].pool);
       this.group.remove(this.lamps[i].halo);
     }
     this.lamps = [];
@@ -336,20 +335,13 @@ export class StreetLampsManager {
     for (let i = 0; i < specs.length; i++) {
       const spec = specs[i];
       const y = getTerrainHeightAt(spec.x, spec.z, seaCoords as Array<{ x: number; z: number }>);
-      const pool = new THREE.Mesh(this.poolGeo, this.poolMat);
-      pool.name = 'lamp-pool';
-      pool.rotation.x = -Math.PI / 2;
-      pool.position.set(spec.x, y + 0.07, spec.z);
-      pool.renderOrder = 2;
-      pool.visible = this.lastGlow > 0.01;
-      this.group.add(pool);
       const halo = new THREE.Mesh(this.haloGeo, this.haloMat);
       halo.name = 'lamp-halo';
       halo.position.set(spec.x + 0.24, y + 2.38, spec.z);
       halo.renderOrder = 3;
       halo.visible = this.lastGlow > 0.01;
       this.group.add(halo);
-      this.lamps.push({ spec, y, pool, halo });
+      this.lamps.push({ spec, y, halo });
     }
 
     // V3.2707: plinth+pole share geometry/material and never move
@@ -358,6 +350,9 @@ export class StreetLampsManager {
     // V3.2712: trim+glass likewise — two more InstancedMesh total,
     // saving another (2N-2) main calls; neither casts shadow, and
     // pool/halo/point lights are untouched.
+    // V3.2716: ground pools likewise — one InstancedMesh total,
+    // saving (Pv-1) main calls while glowing and zero by day;
+    // renderOrder/additive material/triangles/shadow unchanged.
     if (this.lamps.length > 0) {
       const n = this.lamps.length;
       const plinth = new THREE.InstancedMesh(this.plinthGeo, this.plinthMat, n);
@@ -375,6 +370,11 @@ export class StreetLampsManager {
       const glass = new THREE.InstancedMesh(this.glassGeo, this.glassMat, n);
       glass.name = 'lamp-glass-instances';
       glass.frustumCulled = false;
+      const pool = new THREE.InstancedMesh(this.poolGeo, this.poolMat, n);
+      pool.name = 'lamp-pool-instances';
+      pool.renderOrder = 2;
+      pool.frustumCulled = false;
+      pool.visible = this.lastGlow > 0.01;
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
       const e = new THREE.Euler();
@@ -399,16 +399,23 @@ export class StreetLampsManager {
         v.x += lamp.spec.x; v.y += lamp.y; v.z += lamp.spec.z;
         m.compose(v, q, one);
         glass.setMatrixAt(i, m);
+        e.set(-Math.PI / 2, 0, 0);
+        q.setFromEuler(e);
+        v.set(lamp.spec.x, lamp.y + 0.07, lamp.spec.z);
+        m.compose(v, q, one);
+        pool.setMatrixAt(i, m);
       }
       plinth.instanceMatrix.needsUpdate = true;
       pole.instanceMatrix.needsUpdate = true;
       trim.instanceMatrix.needsUpdate = true;
       glass.instanceMatrix.needsUpdate = true;
+      pool.instanceMatrix.needsUpdate = true;
       this.plinthInstances = plinth;
       this.poleInstances = pole;
       this.trimInstances = trim;
       this.glassInstances = glass;
-      this.group.add(plinth, pole, trim, glass);
+      this.poolInstances = pool;
+      this.group.add(plinth, pole, trim, glass, pool);
     }
 
     this.lastFocusCellKey = '';
@@ -439,6 +446,11 @@ export class StreetLampsManager {
       this.group.remove(this.glassInstances);
       this.glassInstances.dispose();
       this.glassInstances = null;
+    }
+    if (this.poolInstances) {
+      this.group.remove(this.poolInstances);
+      this.poolInstances.dispose();
+      this.poolInstances = null;
     }
   }
 
@@ -502,8 +514,8 @@ export class StreetLampsManager {
     // fully off by day so colours stay natural.
     this.poolMat.opacity = visibleGlow * STREET_LAMP_POOL_NIGHT_OPACITY;
     this.haloMat.opacity = visibleGlow * STREET_LAMP_HALO_NIGHT_OPACITY;
+    if (this.poolInstances) this.poolInstances.visible = clamped > 0.01;
     for (const lamp of this.lamps) {
-      lamp.pool.visible = clamped > 0.01;
       lamp.halo.visible = clamped > 0.01;
     }
 

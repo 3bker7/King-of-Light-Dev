@@ -68,7 +68,7 @@ ok(lamps.getLampCount() === 1, 'touch manager places 1 lamp on 9 lands');
 const meshes: any[] = [];
 lamps.group.traverse((o: any) => { if (o.isMesh) meshes.push(o); });
 lamps.updateGlow(1);
-const pools = meshes.filter((m) => m.name === 'lamp-pool');
+const pools = meshes.filter((m) => m.name === 'lamp-pool-instances');
 ok(pools.length === 1 && pools[0].visible && pools[0].material.opacity >= 0.4,
   `ground pool clearly visible (opacity ${pools[0]?.material.opacity})`);
 const halos = meshes.filter((m) => m.name === 'lamp-halo');
