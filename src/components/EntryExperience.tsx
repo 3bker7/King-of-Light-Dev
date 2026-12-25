@@ -234,6 +234,11 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   const [redirectResultSettled, setRedirectResultSettled] =
     useState(false);
   const [authTimedOut, setAuthTimedOut] = useState(false);
+  // V3.2721: face-only timeout latch. The cap must settle
+  // the welcome face even when a null callback settled the
+  // step while the redirect leg hangs — without minting
+  // auth truth (authResolved) or touching unit counting.
+  const [authFaceTimedOut, setAuthFaceTimedOut] = useState(false);
   // V3.2298 welcome once: auth truth resolves only on a
   // real callback (or final failure / offline), never on
   // the 2.5s cap — until then no generic welcome card.
@@ -503,8 +508,15 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // user from either leg resolves immediately below.
     let authAnswered = false;
     let redirectSettled = false;
+    const clearAuthTimeoutFlags = () => {
+      setAuthTimedOut(false);
+      setAuthFaceTimedOut(false);
+    };
     const maybeResolveAuth = () => {
-      if (authAnswered && redirectSettled) setAuthResolved(true);
+      if (authAnswered && redirectSettled) {
+        clearAuthTimeoutFlags();
+        setAuthResolved(true);
+      }
     };
     const noteBootUser = () => {
       if (!bootUserRef.current) {
@@ -530,6 +542,13 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         setSignedInUid(u.uid);
         setUser(u);
         noteBootUser();
+        clearAuthTimeoutFlags();
+        recordBootUnitSettle('auth', 'ready');
+        if (!authStepSettledRef.current) {
+          authStepSettledRef.current = true;
+          window.clearTimeout(capTimer);
+          markDone('auth');
+        }
         setAuthResolved(true);
       })
       .catch((err) => {
@@ -551,14 +570,13 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         prevAuthUidRef.current = u?.uid ?? null;
         setUser(u);
         authAnswered = true;
-        if (u) { noteBootUser(); setAuthResolved(true); }
+        if (u) { noteBootUser(); clearAuthTimeoutFlags(); setAuthResolved(true); }
         else maybeResolveAuth();
         // V3.990: restore arriving after its cap is a genuine
         // settle — clear the timeout flag so the unit counts.
         // V3.993: a real callback also clears any failure marks
         // an earlier rejected attempt left behind.
         recordBootUnitSettle('auth', 'ready');
-        setAuthTimedOut(false);
         setFailedSteps((prev) => (prev.auth ? { ...prev, auth: false } : prev));
         setFailedUnits((prev) => prev.filter((x) => x !== 'auth'));
         if (!authStepSettledRef.current) {
@@ -595,6 +613,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     };
     subscribe();
     capTimer = window.setTimeout(() => {
+      // Face latch fires whenever both legs have not settled
+      // and no user is present — even if a null callback
+      // already settled the step (redirect leg hanging).
+      if (!bootUserRef.current && !(authAnswered && redirectSettled)) {
+        setAuthFaceTimedOut(true);
+      }
       if (!authStepSettledRef.current) {
         authStepSettledRef.current = true;
         recordBootUnitSettle('auth', 'timeout');
@@ -742,6 +766,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
   const authPending = onlineEnabled && !done.auth && !user;
+  const authFaceSettled = authResolved || (authFaceTimedOut && !user);
   // V3.254: signed-in entry waits for this user's cloud-save
   // check/download; failure/timeout is visible and entry continues
   // with the on-device kingdom — never trapped, never silently early.
@@ -1484,18 +1509,20 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           ) : (
             <div className="entry-state-welcome">
               <div className="text-center text-xl font-extrabold text-[#FBF3DF]">
-                {authResolved ? 'أهلاً بك في نور الشعب' : 'بنجهّز دخولك…'}
+                {authResolved ? 'أهلاً بك في نور الشعب' : authFaceSettled ? 'الاتصال بطيء' : 'بنجهّز دخولك…'}
               </div>
               <p className="entry-welcome-copy mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/80">
                 {authResolved
                   ? 'شعب يعمل ويأكل ويرضى ويغضب — قرارك يغيّر مصيرها.'
-                  : 'بنتأكد إن كان عندك حساب.'}
+                  : authFaceSettled
+                    ? 'تقدر تدخل كضيف أو تسجّل دخولك.'
+                    : 'بنتأكد إن كان عندك حساب.'}
               </p>
               {/* V3.2562: list always rendered (invisible
                   pre-auth) — appearing on auth resolve grew
                   the centred card and pushed the entry
                   button 28.6px down (Instinct V3.2560). */}
-              <ul aria-hidden={!authResolved} className={`entry-feature-list mt-4 space-y-2.5 ${authResolved ? '' : 'invisible'}`}>
+              <ul aria-hidden={!authFaceSettled} className={`entry-feature-list mt-4 space-y-2.5 ${authFaceSettled ? '' : 'invisible'}`}>
                 <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
                   <Castle className="h-5 w-5 shrink-0 text-[#F5C04E]" />
                   مملكة تبنيها بيتاً بيتاً ومزرعةً مزرعة
@@ -1526,7 +1553,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                   <div className="entry-auth-note-slot mt-4 min-h-5 text-center text-sm font-bold text-[#F5C04E]">
                     {authPending
                       ? 'تقدر تدخل كضيف — حفظ الجهاز فقط.'
-                      : authTimedOut && !authResolved
+                      : authFaceTimedOut && !authResolved && !user
                         ? 'الاتصال بطيء — ادخل كضيف أو سجّل دخولك.'
                         : ''}
                   </div>
