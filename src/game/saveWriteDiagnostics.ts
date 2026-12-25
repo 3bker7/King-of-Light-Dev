@@ -33,6 +33,9 @@ export interface SaveWriteRow {
   readBack: SaveReadBack;
   writeMs: number | null;
   readBackMs: number | null;
+  changedTopLevelFields?: string[] | 'unavailable';
+  topFieldDeltas?: { field: string; deltaChars: number }[];
+  deltaMs?: number | null;
   day?: number;
   totalMonths?: number;
   population?: number;
@@ -152,4 +155,96 @@ export function recordSaveWrite(
 
 export function getSaveWriteDiagnostics(): SaveWriteRow[] {
   return [...rows];
+}
+
+// V3.2727: top-level field delta diagnostics. Single-pass span scan
+// of the raw JSON (no parse, no values retained): per top-level key
+// only span length + FNV hash are kept in memory, so the next save
+// can name which fields changed and by how many chars. Diagnostic
+// only; never feeds a save decision.
+export interface SaveFieldSpan { chars: number; hash: number }
+let prevFieldSpans: Map<string, SaveFieldSpan> | null = null;
+
+export function topLevelFieldSpans(raw: string): Map<string, SaveFieldSpan> | null {
+  try {
+    const spans = new Map<string, SaveFieldSpan>();
+    let i = 0; const n = raw.length;
+    const skipWs = () => { while (i < n && raw.charCodeAt(i) <= 32) i++; };
+    skipWs();
+    if (raw[i] !== '{') return null;
+    i++; skipWs();
+    if (raw[i] === '}') return spans;
+    while (i < n) {
+      skipWs();
+      if (raw[i] !== '"') return null;
+      const keyStart = i;
+      i++;
+      while (i < n && raw[i] !== '"') { if (raw[i] === '\\') i++; i++; }
+      if (i >= n) return null;
+      const key = JSON.parse(raw.slice(keyStart, i + 1)) as string;
+      i++; skipWs();
+      if (raw[i] !== ':') return null;
+      i++; skipWs();
+      const valStart = i;
+      let depth = 0; let inStr = false;
+      while (i < n) {
+        const c = raw[i];
+        if (inStr) {
+          if (c === '\\') i++;
+          else if (c === '"') inStr = false;
+        } else if (c === '"') inStr = true;
+        else if (c === '{' || c === '[') depth++;
+        else if (c === '}' || c === ']') { if (depth === 0) break; depth--; }
+        else if (c === ',' && depth === 0) break;
+        i++;
+      }
+      let hash = 0x811c9dc5;
+      for (let j = valStart; j < i; j++) {
+        hash ^= raw.charCodeAt(j);
+        hash = Math.imul(hash, 0x01000193);
+      }
+      spans.set(key, { chars: i - valStart, hash: hash >>> 0 });
+      skipWs();
+      if (raw[i] === ',') { i++; continue; }
+      if (raw[i] === '}') return spans;
+      return null;
+    }
+    return null;
+  } catch { return null; }
+}
+
+export interface SaveDeltaDiagnostic {
+  changedTopLevelFields: string[] | 'unavailable';
+  topFieldDeltas: { field: string; deltaChars: number }[];
+  deltaMs: number;
+}
+
+/** Compare a just-written raw save against the previous one seen. */
+export function diagnoseSaveDelta(raw: string, commit: boolean): SaveDeltaDiagnostic {
+  const start = performance.now();
+  const next = topLevelFieldSpans(raw);
+  const prev = prevFieldSpans;
+  if (commit && next) prevFieldSpans = next;
+  if (!next || !prev) {
+    return { changedTopLevelFields: 'unavailable', topFieldDeltas: [], deltaMs: performance.now() - start };
+  }
+  const changed: string[] = [];
+  const deltas: { field: string; deltaChars: number }[] = [];
+  for (const [field, span] of next) {
+    const before = prev.get(field);
+    if (!before) { changed.push(field); deltas.push({ field, deltaChars: span.chars }); }
+    else if (before.hash !== span.hash || before.chars !== span.chars) {
+      changed.push(field);
+      if (span.chars !== before.chars) deltas.push({ field, deltaChars: span.chars - before.chars });
+    }
+  }
+  for (const [field, span] of prev) {
+    if (!next.has(field)) { changed.push(field); deltas.push({ field, deltaChars: -span.chars }); }
+  }
+  deltas.sort((a, b) => Math.abs(b.deltaChars) - Math.abs(a.deltaChars));
+  return {
+    changedTopLevelFields: changed,
+    topFieldDeltas: deltas.slice(0, 5),
+    deltaMs: performance.now() - start,
+  };
 }

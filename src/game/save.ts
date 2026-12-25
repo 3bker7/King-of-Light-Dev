@@ -29,6 +29,7 @@ import {
 } from './constants';
 import { newcomersCountAr } from './countNounAr';
 import {
+  diagnoseSaveDelta,
   inspectSaveKey,
   measureSaveRaw,
   recordSaveWrite,
@@ -574,12 +575,19 @@ export function saveGameToStorage(
     // V3.2726: read-back is diagnostic only — a silent drop is named
     // in the row, never turned into a new return-value behaviour.
     const inspection = inspectSaveKey(raw);
+    const delta = (() => {
+      try { return diagnoseSaveDelta(raw, true); }
+      catch { return { changedTopLevelFields: 'unavailable' as const, topFieldDeltas: [], deltaMs: null }; }
+    })();
     recordSaveWrite({
       source,
       beforeBytes: before.bytes,
       afterBytes: inspection.afterBytes,
       beforeChars: before.chars,
       afterChars: inspection.afterChars,
+      changedTopLevelFields: delta.changedTopLevelFields,
+      topFieldDeltas: delta.topFieldDeltas,
+      deltaMs: delta.deltaMs,
       ok: true,
       readBack: inspection.readBack,
       writeMs,
