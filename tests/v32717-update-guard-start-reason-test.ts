@@ -301,7 +301,7 @@ function expectOneStart(h: Harness, reason: string, label: string) {
 // behaviour constants moved, test registered in the curated suite.
 {
   const src = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
-  ok(src.includes("GAME_VERSION = 'V3.2739'"), 'case12: version V3.2739');
+  ok(src.includes("GAME_VERSION = 'V3.2740'"), 'case12: version V3.2740');
   ok(src.includes("'update-guard-start'"), 'case12: event named update-guard-start');
   for (const r of ['world-ready', 'world-error', 'ready-flag', 'error-flag', 'fallback']) {
     ok(src.includes(`'${r}'`), `case12: reason ${r} named in source`);

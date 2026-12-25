@@ -64,7 +64,7 @@ ok(pending.includes("window.addEventListener('noor:identity-chosen', applyPendin
   'identity-chosen listener kept');
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2739'"), 'version V3.2739');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2740'"), 'version V3.2740');
 
 console.log(`v32732 pending-identity-uid: ${pass} pass, ${fails.length} FAIL`);
 for (const f of fails) console.log(`FAIL ${f}`);

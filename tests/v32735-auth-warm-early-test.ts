@@ -18,8 +18,18 @@ const warmAt = main.indexOf('warmFirebaseAuthServices()');
 const appImportAt = main.indexOf("const appImport = import('./App.tsx');");
 const initImportAt = main.indexOf("const initImport = import('./game/initializeGame');");
 const importAwaitAt = main.indexOf('await awaitBootImport(');
+// V3.2740 guard strengthening (test only): pin warm
+// between the second reception paint and the app boot
+// unit start, so it can drift neither before the
+// reception screen has painted nor after App boot
+// begins. No production change in this slice.
+const firstPaintAt = main.indexOf('paintBoot();');
+const secondPaintAt = main.indexOf('paintBoot();', firstPaintAt + 1);
+const appStartAt = main.indexOf("recordBootUnitStart('app');");
 ok('exactly one warm call', (main.match(/warmFirebaseAuthServices\(\)/g) ?? []).length === 1);
 ok('warm after reception screen yield', yieldAt >= 0 && warmAt > yieldAt);
+ok('warm after second reception paint', secondPaintAt >= 0 && warmAt > secondPaintAt);
+ok('warm before app boot unit starts', appStartAt > warmAt);
 ok('warm before App import starts', appImportAt > warmAt);
 ok('warm before init import starts', initImportAt > warmAt);
 ok('warm before import await', importAwaitAt > warmAt);
@@ -32,6 +42,6 @@ const gateAt = main.indexOf('if (isOnlineWorldEnabled()) {');
 ok('online gate kept around warm', gateAt >= 0 && gateAt < warmAt && warmAt - gateAt < 700);
 ok('imports still settle in one capped Promise.all',
   main.includes('Promise.all([appImport, initImport])'));
-ok('version V3.2739', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2739'"));
+ok('version V3.2740', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2740'"));
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32735 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

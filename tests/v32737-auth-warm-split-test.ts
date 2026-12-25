@@ -85,8 +85,8 @@ ok('warm still unawaited in main',
   !main.includes('await warmFirebaseAuthServices'));
 ok('no early subscribe in main',
   !main.includes('subscribeAuthState'));
-ok('version V3.2739',
+ok('version V3.2740',
   readFileSync('src/game/updateGuard.ts', 'utf8')
-    .includes("GAME_VERSION = 'V3.2739'"));
+    .includes("GAME_VERSION = 'V3.2740'"));
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32737 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

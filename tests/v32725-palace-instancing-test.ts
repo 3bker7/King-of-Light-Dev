@@ -163,6 +163,6 @@ ok(buildingsSrc.includes('instanceIdenticalBuildingParts(bodyGroup'),
   'palace body instanced in createBuildingVisual');
 ok(buildingsSrc.includes('(mesh as THREE.InstancedMesh).dispose()'),
   'dispose releases instance buffers');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2739'"), 'version V3.2739');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2740'"), 'version V3.2740');
 
 console.log(`v32725 palace instancing: ${checks}/${checks}`);
