@@ -21,7 +21,10 @@ import {
   createWoodPlanksTexture,
 } from './textures';
 import { hash2D } from './worldMath';
-import { mergeStaticMeshes } from './mergeStatic';
+import {
+  instanceIdenticalBuildingParts,
+  mergeStaticMeshes,
+} from './mergeStatic';
 export {
   type AnchorPoint,
   type AnchorWorldContext,
@@ -5474,6 +5477,15 @@ export function createBuildingVisual(
   if (farmCropsMesh) mergeExclude.add(farmCropsMesh);
   const beaconMesh = bodyGroup.getObjectByName('signalLight');
   if (beaconMesh) mergeExclude.add(beaconMesh);
+  // V3.2725: palace-only exact-identity instancing, independent of
+  // mergeBodies (every live caller passes false). Identical opaque
+  // parts already sharing one geometry+material become one
+  // InstancedMesh per group; cloth/transparent FX stay originals,
+  // matrices stay live and nothing is frustum-culled. Runs before
+  // touchSafe conversion so instanced materials convert once.
+  if (themeId === 'palace') {
+    instanceIdenticalBuildingParts(bodyGroup, { exclude: mergeExclude });
+  }
   // Touch isolation (owner Redmi 13/Brave 2026-12-10 09:12): merged
   // body geometry is a named suspect on that GPU/driver class, so
   // touch devices render the original parts. The entered-suspension
@@ -5730,6 +5742,9 @@ export function disposeBuildingVisual(handle: BuildingVisualHandle, lib: Buildin
   handle.root.traverse((child) => {
     if ((child as THREE.Mesh).isMesh) {
       const mesh = child as THREE.Mesh;
+      if ((mesh as THREE.InstancedMesh).isInstancedMesh) {
+        (mesh as THREE.InstancedMesh).dispose();
+      }
       if (mesh.geometry && !sharedGeos.has(mesh.geometry)) {
         mesh.geometry.dispose();
       }

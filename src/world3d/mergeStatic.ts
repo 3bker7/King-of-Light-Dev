@@ -214,6 +214,142 @@ export function freezeStaticMatrices(
   });
 }
 
+/**
+ * V3.2725: palace-only instancing of exactly identical static parts.
+ * This is deliberately NOT mergeBodies: no geometry is concatenated,
+ * baked, vertex-coloured or frozen. Parts join only when they already
+ * share the same geometry object, material object, shadow flags,
+ * renderOrder and layers; transparent, named, animated/excluded and
+ * userData-carrying meshes stay originals. Every group is validated
+ * (finite geometry/matrices, sane bounds, positive determinant)
+ * before any original is removed, and the InstancedMesh keeps a live
+ * matrix with frustumCulled=false — the disappearance guards that
+ * keep mergeBodies:false in force are preserved, not bypassed.
+ */
+export function instanceIdenticalBuildingParts(
+  root: THREE.Object3D,
+  options: { exclude?: ReadonlySet<THREE.Object3D> } = {}
+): number {
+  root.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+
+  const candidates: THREE.Mesh[] = [];
+  const collect = (o: THREE.Object3D) => {
+    for (const child of o.children) {
+      if (!child.visible || isExcluded(child, options.exclude)) continue;
+      const mesh = child as THREE.Mesh;
+      if (
+        mesh.isMesh &&
+        !(mesh as THREE.InstancedMesh).isInstancedMesh &&
+        !(mesh as THREE.SkinnedMesh).isSkinnedMesh &&
+        !Array.isArray(mesh.material) &&
+        !mesh.material.transparent &&
+        mesh.name === '' &&
+        Object.keys(mesh.userData).length === 0 &&
+        !mesh.geometry.morphAttributes.position
+      ) {
+        candidates.push(mesh);
+      }
+      collect(child);
+    }
+  };
+  collect(root);
+  if (candidates.length < 2) return 0;
+
+  const groups = new Map<string, THREE.Mesh[]>();
+  for (const mesh of candidates) {
+    const key = [
+      mesh.geometry.uuid,
+      (mesh.material as THREE.Material).uuid,
+      mesh.castShadow ? 1 : 0,
+      mesh.receiveShadow ? 1 : 0,
+      mesh.renderOrder,
+      mesh.layers.mask,
+    ].join('|');
+    const group = groups.get(key);
+    if (group) group.push(mesh);
+    else groups.set(key, [mesh]);
+  }
+
+  let removed = 0;
+  for (const meshes of groups.values()) {
+    if (meshes.length < 2) continue;
+    const first = meshes[0];
+    const position = first.geometry.attributes.position;
+    if (!position || position.count === 0) continue;
+    let finite = true;
+    for (let i = 0; i < position.array.length; i++) {
+      if (!Number.isFinite(position.array[i])) { finite = false; break; }
+    }
+    if (!finite) continue;
+    first.geometry.computeBoundingSphere();
+    const geoSphere = first.geometry.boundingSphere;
+    if (
+      !geoSphere ||
+      !Number.isFinite(geoSphere.radius) ||
+      geoSphere.radius <= 0 ||
+      geoSphere.radius > 20 ||
+      !Number.isFinite(geoSphere.center.x) ||
+      !Number.isFinite(geoSphere.center.y) ||
+      !Number.isFinite(geoSphere.center.z)
+    ) {
+      continue;
+    }
+
+    const matrices: THREE.Matrix4[] = [];
+    let valid = true;
+    for (const mesh of meshes) {
+      const rel = new THREE.Matrix4().multiplyMatrices(
+        invRoot,
+        mesh.matrixWorld
+      );
+      if (
+        !rel.elements.every(Number.isFinite) ||
+        !(rel.determinant() > 0)
+      ) {
+        valid = false;
+        break;
+      }
+      matrices.push(rel);
+    }
+    if (!valid) continue;
+
+    const instanced = new THREE.InstancedMesh(
+      first.geometry,
+      first.material,
+      meshes.length
+    );
+    instanced.name = 'palaceInstancedParts';
+    instanced.castShadow = first.castShadow;
+    instanced.receiveShadow = first.receiveShadow;
+    instanced.renderOrder = first.renderOrder;
+    instanced.layers.mask = first.layers.mask;
+    instanced.frustumCulled = false;
+    instanced.matrixAutoUpdate = true;
+    matrices.forEach((matrix, i) => instanced.setMatrixAt(i, matrix));
+    instanced.instanceMatrix.needsUpdate = true;
+    instanced.computeBoundingSphere();
+    const sphere = instanced.boundingSphere;
+    if (
+      !sphere ||
+      !Number.isFinite(sphere.radius) ||
+      sphere.radius <= 0 ||
+      sphere.radius > 20 ||
+      !Number.isFinite(sphere.center.x) ||
+      !Number.isFinite(sphere.center.y) ||
+      !Number.isFinite(sphere.center.z)
+    ) {
+      instanced.dispose();
+      continue;
+    }
+
+    root.add(instanced);
+    for (const mesh of meshes) mesh.parent?.remove(mesh);
+    removed += meshes.length - 1;
+  }
+  return removed;
+}
+
 // One shared program for all vertex-coloured citizen parts.
 const vertexColorMat = new THREE.MeshStandardMaterial({
   vertexColors: true,
