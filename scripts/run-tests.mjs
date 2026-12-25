@@ -1880,6 +1880,7 @@ export const CURATED = [
   'tests/v32735-auth-warm-early-test.ts',
   'tests/v32736-auth-leg-diagnostics-test.ts',
   'tests/v32737-auth-warm-split-test.ts',
+  'tests/v32738-initialize-auth-single-persistence-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

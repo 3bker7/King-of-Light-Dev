@@ -108,8 +108,12 @@ export async function getFirebaseAuthServices():
         throw err;
       }
       const { getApps, initializeApp } = appModule;
-      const { getAuth, browserLocalPersistence, setPersistence } =
-        authModule;
+      const {
+        initializeAuth,
+        browserLocalPersistence,
+        browserPopupRedirectResolver,
+        getAuth,
+      } = authModule;
 
       const existing = getApps();
       const app =
@@ -136,20 +140,35 @@ export async function getFirebaseAuthServices():
           throw err;
         }
       }
-      const auth = getAuth(app);
-      // Pin local persistence explicitly: the SDK default is already
-      // browserLocalPersistence, but pinning it here means no future SDK
-      // change can silently move the session to session-only / in-memory.
-      // Runs before any sign-in call (services initialise first). If the
-      // browser has disabled storage it throws auth/web-storage-unsupported,
-      // which playerAuthErrorAr already maps to plain Arabic.
+      // V3.2738: getAuth() defaults to IndexedDB first,
+      // then browserLocal, then session. Awaiting a
+      // later persistence switch therefore queued
+      // behind IndexedDB search/probe/migration;
+      // Instinct V3.2737 measured that row at 95-100% of
+      // auth-warm, bimodal 3.3-4.0s in 6/10 runs.
+      // Sessions already live in browserLocal because
+      // every sign-in happened after the old switch, so
+      // initialize Auth with that one persistence from
+      // the first moment. Keep the popup redirect
+      // resolver: Google popup/redirect still need it.
       recordBootUnitStart('auth-warm-persistence');
+      let auth: Auth;
       try {
-        await setPersistence(auth, browserLocalPersistence);
+        auth = initializeAuth(app, {
+          persistence: browserLocalPersistence,
+          popupRedirectResolver: browserPopupRedirectResolver,
+        });
         recordBootUnitSettle('auth-warm-persistence', 'ready');
-      } catch (err) {
-        recordBootUnitSettle('auth-warm-persistence', 'failed');
-        throw err;
+      } catch (err: any) {
+        if (err?.code === 'auth/already-initialized') {
+          // HMR/retry after Auth already exists: reuse
+          // that instance instead of failing entry.
+          auth = getAuth(app);
+          recordBootUnitSettle('auth-warm-persistence', 'ready');
+        } else {
+          recordBootUnitSettle('auth-warm-persistence', 'failed');
+          throw err;
+        }
       }
       cachedAuthServices = { app, auth };
       return cachedAuthServices;

@@ -140,7 +140,7 @@ for (const f of [
 }
 
 const guardSrc = readFileSync('src/game/updateGuard.ts', 'utf8');
-ok(guardSrc.includes("GAME_VERSION = 'V3.2737'"), 'version V3.2734');
+ok(guardSrc.includes("GAME_VERSION = 'V3.2738'"), 'version V3.2738');
 
 console.log(`v32734 pending-identity-consumer: ${pass} pass, ${fails.length} FAIL`);
 for (const f of fails) console.log(`FAIL ${f}`);

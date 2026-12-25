@@ -62,10 +62,12 @@ ok('auth-only path imports app and auth only',
 ok('auth-only path keeps App Check before auth use',
   authFn.includes("'firebase/app-check'") &&
   authFn.indexOf("'firebase/app-check'") <
-    authFn.indexOf('const auth = getAuth(app);'));
+    authFn.indexOf('auth = initializeAuth(app, {'));
 ok('auth-only path pins local persistence',
+  authFn.includes('persistence: browserLocalPersistence,') &&
   authFn.includes(
-    'await setPersistence(auth, browserLocalPersistence);'));
+    'popupRedirectResolver: browserPopupRedirectResolver,') &&
+  !authFn.includes('setPersistence'));
 ok('full services reuse auth path then add Firestore',
   fullFn.includes('await getFirebaseAuthServices()') &&
   fullFn.includes("import('firebase/firestore')") &&
