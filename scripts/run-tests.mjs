@@ -1891,6 +1891,7 @@ export const CURATED = [
   'tests/v32747-tutorial-owner-test.ts',
   'tests/v32748-advisor-actionability-test.ts',
   'tests/v32749-owner-walk-waiting-test.ts',
+  'tests/v32750-portrait-panel-reachability-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

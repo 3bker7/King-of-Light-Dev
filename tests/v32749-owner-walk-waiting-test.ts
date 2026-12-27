@@ -35,7 +35,7 @@ const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const P: any = people as any;
 const M: any = model as any;
 
-ok('version is V3.2749', GAME_VERSION === 'V3.2749', GAME_VERSION);
+ok('version is V3.2750', GAME_VERSION === 'V3.2750', GAME_VERSION);
 ok('guard in curated list', readFileSync('scripts/run-tests.mjs', 'utf8')
   .includes("'tests/v32749-owner-walk-waiting-test.ts'"));
 

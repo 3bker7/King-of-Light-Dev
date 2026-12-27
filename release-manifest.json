@@ -1,6 +1,6 @@
 {
- "version": "V3.2749",
- "digest": "4586f65ac1277e5b98473687d565a9467610194778041147bcb030a3a22b8f94",
+ "version": "V3.2750",
+ "digest": "d7f8cb6b75087d5b0ffb345f1deab6784fc2be580be4e2e03674900766ceffbe",
  "files": [
   {
    "path": "index.html",
@@ -994,8 +994,8 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "86bbf808aca46d64289c903284f4d457d114e7645eb393f325ba959258e18af4",
-   "size": 63178,
+   "sha256": "5f8f3a848f811571fe5cee184344734f474742a73279a64d03d3d5e76a2ed911",
+   "size": 65226,
    "class": "src"
   },
   {
@@ -1162,8 +1162,8 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "849dcb47fbdaae90b51cd56d6ebf5067ebe27a1770136bc25486098a56d5a63d",
-   "size": 63818,
+   "sha256": "63cb5b670203000a732dd460b56edf8020d56e85d83fef3df18a78c9f08ca877",
+   "size": 65572,
    "class": "src"
   },
   {
@@ -2404,8 +2404,8 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "324d579d80846bdba049c6c9b8e782950c41ca632b23c980d1afca081630fe5d",
-   "size": 95111,
+   "sha256": "9df9d659df615d8d65a155d552d6745f3e633481627ebec0e7db88d40c3a1184",
+   "size": 95893,
    "class": "src"
   },
   {
@@ -2422,7 +2422,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "66c9cdaeca64016b33e070e0a25324694cb674b0b9d67f70c96135d2904c3595",
+   "sha256": "c40cb8fc59c248ee0ca96019c37a8e10ab74046174bc6ae0359373a67c5eece4",
    "size": 15543,
    "class": "src"
   },

@@ -10,7 +10,8 @@ import {
   TUTORIAL_MAIN_STEPS, tutorialStepById, practiceDone, guideSteps,
   loadTutorialProgress, saveTutorialProgress, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
-  tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
+  tutorialPracticeHintAr, tutorialCardPlacement,
+  tutorialCardPanelSuspended, tutorialArrowSide,
   tutorialArrowCenterX,
   tutorialObstacleRects, tutorialSafeTop,
   filterOccludedProtectedRects,
@@ -136,6 +137,11 @@ export function TutorialOverlay({ identity, active, presented = false,
   const [offHint, setOffHint] = useState<{ dir: string; textAr: string } | null>(null);
   // V3.2063: card placement measured against open menus.
   const [place, setPlace] = useState<{ x: number; y: number } | null>(null);
+  // V3.2750 slice 9: card suspended while zero overlap
+  // with the Inspector sheet is impossible; the glow
+  // ring stays, the card returns when the sheet closes.
+  const [cardSuspended, setCardSuspended] = useState(false);
+  const lastCardSizeRef = useRef<{ w: number; h: number } | null>(null);
   const [reaction, setReaction] = useState<'idle'|'waiting'|'premature'|'done'>('idle');
   const [celebrating, setCelebrating] = useState(false);
   const [shaking, setShaking] = useState(false);
@@ -798,8 +804,14 @@ export function TutorialOverlay({ identity, active, presented = false,
         rectOf('advice-pill')),
         chipBottom ? chipBottom + 8 : 0);
       const cardEl = cardRef.current;
-      const card = { w: cardEl?.offsetWidth || Math.min(448, window.innerWidth - 16),
-        h: cardEl?.offsetHeight || 170 };
+      // V3.2750: while suspended the card is unmounted —
+      // keep its last real size, never the 170 fallback,
+      // or suspension would trap itself shut.
+      if (cardEl?.offsetWidth && cardEl?.offsetHeight)
+        lastCardSizeRef.current = {
+          w: cardEl.offsetWidth, h: cardEl.offsetHeight };
+      const card = lastCardSizeRef.current ?? {
+        w: Math.min(360, window.innerWidth - 16), h: 104 };
       // V3.2503: place beat card dodges through the
       // same engine, fed the live mark as target —
       // pinned top covered advisor pill portrait and
@@ -869,6 +881,16 @@ export function TutorialOverlay({ identity, active, presented = false,
         .map((n) => { const r = (n as HTMLElement).getBoundingClientRect();
           return { x: r.left, y: r.top, w: r.width, h: r.height }; })
         .filter((r) => r.w > 0 && r.h > 0);
+      // V3.2750 slice 9: Inspector sheet text takes the
+      // dialog tier — the protected stamp must never
+      // trade the card back over real panel text.
+      const palacePanelRects = obstacleEls
+        .filter((n) => (n as HTMLElement).id === 'palace-panel')
+        .map((n) => { const r = (n as HTMLElement)
+            .getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width,
+            h: r.height }; })
+        .filter((r) => r.w > 0 && r.h > 0);
       const modalSafeTop = tutorialSafeTop(
         rectOf('top-header'), rectOf('bourse-ticker'));
       const effectiveSafeTop = modalOpen ? modalSafeTop : safeTop;
@@ -882,13 +904,27 @@ export function TutorialOverlay({ identity, active, presented = false,
           : obstacles,
         target: markTarget ?? ringRect,
         safeTop: effectiveSafeTop,
-        protectedRects, dialogRects });
+        protectedRects,
+        dialogRects: modalOpen ? dialogRects
+          : palacePanelRects });
+      // V3.2750: zero overlap impossible -> suspend the
+      // card until the sheet closes, never cover text.
+      const suspendedNow = !modalOpen &&
+        tutorialCardPanelSuspended(spot, palacePanelRects);
+      setCardSuspended((prev) => prev === suspendedNow
+        ? prev : suspendedNow);
       // V3.2509: hysteresis never keeps a spot above
       // the chips floor — a stale prev within 4px of
-      // the new spot could sit over the chips.
+      // the new spot could sit over the chips. V3.2750:
+      // nor a prev resting on the Inspector sheet when
+      // the new spot is clear of it.
       setPlace((prev) => prev && prev.y >= effectiveSafeTop &&
         Math.abs(prev.x - spot.x) < 4 &&
-        Math.abs(prev.y - spot.y) < 4 ? prev : { x: spot.x, y: spot.y });
+        Math.abs(prev.y - spot.y) < 4 &&
+        (suspendedNow || !tutorialCardPanelSuspended(
+          { ...spot, x: prev.x, y: prev.y },
+          palacePanelRects))
+        ? prev : { x: spot.x, y: spot.y });
     };
     locate();
     timer.current = window.setInterval(locate, 400);
@@ -1206,6 +1242,7 @@ export function TutorialOverlay({ identity, active, presented = false,
           orientations). Leading matches the measured
           box; worst card 71->77px, landscape reserve
           widened 6px so zero cover stays intact. */}
+      {!cardSuspended && (
       <div ref={cardRef}
         style={place ? { left: place.x, top: place.y,
               width: 'min(360px, calc(100vw - 16px))' } : undefined}
@@ -1245,6 +1282,7 @@ export function TutorialOverlay({ identity, active, presented = false,
           ✕
         </button>
       </div>
+      )}
     </div>
   );
 }

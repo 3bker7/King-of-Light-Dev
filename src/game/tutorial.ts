@@ -1216,6 +1216,23 @@ export function tutorialCardPlacement(args: {
   return best;
 }
 
+/** V3.2750 slice 9: the Inspector sheet is non-modal, so
+ *  its text never took the dialog tier (V3.2569) and the
+ *  protected build stamp (V3.2565) outranked it — live
+ *  390x844 the 360x104 card rested at y645 covering a
+ *  19px strip of real Inspector text at every scroll
+ *  stop (45/45 text points) while the band below the
+ *  panel bottom 664 to the dock 780 stood free. The
+ *  overlay now feeds the panel as dialog-tier text; when
+ *  even that best spot still overlaps the panel, zero
+ *  is geometrically impossible and the card suspends
+ *  until the panel closes instead of covering text. */
+export function tutorialCardPanelSuspended(
+  spot: TutorialRect, panelRects: TutorialRect[],
+): boolean {
+  return panelRects.some((p) => rectOverlap(spot, p) > 0);
+}
+
 /** Glow ring never leaves the screen corners. V3.2074: a
  *  partial target's ring is clipped to the viewport (2px
  *  inset), never translated full-size into empty space beside

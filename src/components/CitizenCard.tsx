@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Clock, Coins, Compass, Crown, Droplets, Frown, Heart, Home, Lightbulb, MapPin, Meh, MessagesSquare, Navigation, ScrollText, Shirt, Smile, Sparkles, User, Users, Utensils, Wrench, X } from 'lucide-react';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
 import { explainClassAr } from '../game/classes';
@@ -106,6 +106,25 @@ export function CitizenCard({
   const [inheritanceHelpOpen, setInheritanceHelpOpen] = useState(false);
   const [familyHelpOpen, setFamilyHelpOpen] = useState(false);
   const [driveHelpOpen, setDriveHelpOpen] = useState(false);
+  // V3.2750 slice 9: «الشخصية» alone measured 4408px =
+  // 87% of the 5101px Inspector depth (10.88 screens, no
+  // internal navigation). It folds first on portrait
+  // phones; desktop/landscape keep it open as before.
+  const portraitPhone = () => typeof window !== 'undefined' &&
+    window.matchMedia(
+      '(max-width: 639.5px) and (orientation: portrait)').matches;
+  const [personalityOpen, setPersonalityOpen] =
+    useState(() => !portraitPhone());
+  useEffect(() => {
+    setPersonalityOpen(!portraitPhone());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [citizen.citizenId, citizen.id]);
+  const jumpToSection = (id: string) => {
+    if (id === 'citizen-personality') setPersonalityOpen(true);
+    requestAnimationFrame(() =>
+      document.getElementById(id)
+        ?.scrollIntoView({ block: 'start' }));
+  };
   const registryCitizen: Citizen | undefined =
     state && typeof citizen.citizenId === 'number'
       ? state.citizens.find((c) => c.id === citizen.citizenId)
@@ -481,6 +500,22 @@ export function CitizenCard({
         </div>
       </div>
 
+      {personalityView && (
+        <nav data-ui="citizen-section-nav" aria-label="أقسام المواطن"
+          className="flex gap-1.5">
+          {([['citizen-satisfaction', 'رضاه وعمله'],
+            ['citizen-personality', 'الشخصية'],
+            ['citizen-follow', 'تتبعه']] as const).map(
+            ([id, label]) => (
+              <button key={id} type="button"
+                onClick={() => jumpToSection(id)}
+                className="min-h-11 flex-1 rounded-xl border border-[#C9962E] bg-[#F4E7C8] px-2 text-xs font-extrabold text-[#2B2118]">
+                {label}
+              </button>
+            ))}
+        </nav>
+      )}
+
       {/* Live destination */}
       <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
         <div className="flex items-start gap-2 text-xs font-bold text-[#2B2118]">
@@ -522,7 +557,7 @@ export function CitizenCard({
           employed or not. Employment adds the work rows; it never
           replaces the profile. */}
       {satisfactionView && (
-        <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-xs font-bold text-[#4F3F2B]">
+        <div id="citizen-satisfaction" className="scroll-mt-[120px] p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-xs font-bold text-[#4F3F2B]">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[#6F5C43]">
               <Heart className="w-3.5 h-3.5 text-[#A83A5C] shrink-0" />
@@ -717,8 +752,16 @@ export function CitizenCard({
 
       {/* Personality, last memory & opinion of the king (living registry citizens) */}
       {personalityView && (
-        <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2 text-xs">
-          <div className="flex items-center justify-between gap-2">
+        <details id="citizen-personality"
+          data-ui="citizen-personality"
+          open={personalityOpen}
+          onToggle={(e) =>
+            setPersonalityOpen(e.currentTarget.open)}
+          className="scroll-mt-[120px] p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-xs">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2">
+            <span aria-hidden className="shrink-0 text-[#8A5F12]">
+              {personalityOpen ? '▴' : '▾'}
+            </span>
             <span className="flex items-center gap-1.5 font-bold text-[#6F5C43] shrink-0">
               <Sparkles className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
               <span>الشخصية</span>
@@ -739,7 +782,8 @@ export function CitizenCard({
                 </span>
               )}
             </div>
-          </div>
+          </summary>
+          <div className="space-y-2 pt-1.5">
 
           <div className="flex items-start gap-2 pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B]">
             <BookOpen className="w-3.5 h-3.5 text-[#6F5C43] shrink-0 mt-0.5" />
@@ -1308,13 +1352,15 @@ export function CitizenCard({
               </div>
             </div>
           )}
-        </div>
+          </div>
+        </details>
       )}
 
       {/* Follow toggle — only a body on screen can be followed
           (V3.1054 registry file has none; no dead promise). */}
       {citizen.liveAgent !== false && (
       <button
+        id="citizen-follow"
         type="button"
         aria-label="تتبع المواطن"
         aria-pressed={isFollowing}
