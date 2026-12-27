@@ -90,9 +90,9 @@ ok('auth caps unchanged 2500 face / 5000 step',
 ok('guard registered in CURATED',
   readFileSync('scripts/run-tests.mjs', 'utf8').includes(
     "'tests/v32738-initialize-auth-single-persistence-test.ts'"));
-ok('version V3.2743',
+ok('version V3.2744',
   readFileSync('src/game/updateGuard.ts', 'utf8')
-    .includes("GAME_VERSION = 'V3.2743'"));
+    .includes("GAME_VERSION = 'V3.2744'"));
 
 console.log(fail ? `${fail} FAIL (${pass} pass)`
   : `v32738 ok ${pass}/${pass}`);

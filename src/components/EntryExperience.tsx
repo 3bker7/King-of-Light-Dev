@@ -66,6 +66,7 @@ import {
   type LorePartId,
 } from '../game/loreChapter1';
 import { installFirstTapFullscreen } from './fullscreen';
+import { createAuthSubscriptionLifecycle, type AuthSubscriptionLifecycle } from './authSubscriptionLifecycle';
 import { getFirebaseAuthServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
   completeGoogleRedirectSignIn,
@@ -522,7 +523,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       markDone('auth');
       return;
     }
-    const unsubs: Array<() => void> = [];
+    let authLifecycle: AuthSubscriptionLifecycle | null = null;
     let capTimer = 0;
     let faceTimer = 0;
     let retryTimer = 0;
@@ -595,7 +596,12 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       });
     const subscribe = () => {
       authAttempts++;
-      void subscribeAuthState((u) => {
+      // V3.2744: lifecycle unit owns the cleanup race — callback
+      // muted after cleanup, late unsubscribe executed on arrival,
+      // idempotent cleanup. Retry/timeouts/redirect untouched.
+      authLifecycle = createAuthSubscriptionLifecycle({
+        subscribe: subscribeAuthState,
+        onAuth: (u) => {
         recordAuthDiagnostic({
           firstCallbackUserPresent: !!u,
         });
@@ -624,9 +630,8 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           window.clearTimeout(faceTimer);
           markDone('auth');
         }
-      }).then((fn) => {
-        unsubs.push(fn);
-      }).catch((err) => {
+        },
+        onError: (err) => {
         if (cancelled) return;
         // V3.993 cold load: a rejected subscribe (SDK chunk lost
         // mid-deploy) retries once — servicesPromise resets on
@@ -651,6 +656,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
           window.clearTimeout(faceTimer);
           markDone('auth');
         }
+        },
       });
     };
     subscribe();
@@ -676,7 +682,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       window.clearTimeout(capTimer);
       window.clearTimeout(faceTimer);
       window.clearTimeout(retryTimer);
-      unsubs.forEach((fn) => fn());
+      authLifecycle?.cleanup();
     };
   }, [onlineEnabled]);
 

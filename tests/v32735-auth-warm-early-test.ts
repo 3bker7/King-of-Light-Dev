@@ -42,6 +42,6 @@ const gateAt = main.indexOf('if (isOnlineWorldEnabled()) {');
 ok('online gate kept around warm', gateAt >= 0 && gateAt < warmAt && warmAt - gateAt < 700);
 ok('imports still settle in one capped Promise.all',
   main.includes('Promise.all([appImport, initImport])'));
-ok('version V3.2743', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2743'"));
+ok('version V3.2744', readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.2744'"));
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v32735 ok ${pass}/${pass}`);
 if (fail) process.exit(1);

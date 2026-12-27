@@ -1,6 +1,6 @@
 {
- "version": "V3.2743",
- "digest": "1d3e24eb7e7d845b4c76f3b39befc10cbeeaef9f14bf913ba52baaa37a9ee2d8",
+ "version": "V3.2744",
+ "digest": "5e0afa5e589243710c53c3c3c60ba74b7022ef9743572c0a1343f0546f10a3c2",
  "files": [
   {
    "path": "index.html",
@@ -1018,8 +1018,8 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "ee6a33f25a1d4a2429a849513abd844b07e83f001c49a70514beac3951759230",
-   "size": 77143,
+   "sha256": "fe8183c25c894adadaf7849f0a677613169e270d7b629159cdc98935ceca65bb",
+   "size": 77528,
    "class": "src"
   },
   {
@@ -1182,6 +1182,12 @@
    "path": "src/components/adviceAvailability.ts",
    "sha256": "caf5ae1b4f59e9a0e134db4b537604053d904ecb2c73674c3f2603170a01cd17",
    "size": 305,
+   "class": "src"
+  },
+  {
+   "path": "src/components/authSubscriptionLifecycle.ts",
+   "sha256": "2560118c034a8328410f6c2108576c3f6dca7a1d106d34bf5b51c8eb9fc679fd",
+   "size": 2468,
    "class": "src"
   },
   {
@@ -2410,7 +2416,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "afc5393528cb0eece8986e3c9c93c6139d3050dd8d52fdcbb246bb32ab4bc064",
+   "sha256": "f3d23b2856e36d79cf1e8a461bd0728c718c0dda54cce71f8687f9117a32aa5f",
    "size": 15543,
    "class": "src"
   },
