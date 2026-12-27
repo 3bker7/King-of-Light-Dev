@@ -1899,6 +1899,7 @@ export const CURATED = [
   'tests/v32755-night-lamp-pool-band-test.ts',
   'tests/v32756-night-moonlight-band-test.ts',
   'tests/v32757-v3418-night-band-test.ts',
+  'tests/v32758-building-design-night-band-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
