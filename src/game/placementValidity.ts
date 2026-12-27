@@ -107,6 +107,16 @@ export function placementRefusalMessage(
   }
 }
 
+/**
+ * V3.2752 clarity pack: a forbidden build cell names itself
+ * BEFORE any execution — 🚫 plus the same true refusal reason
+ * the toast used to give only after the tap. Display only;
+ * the placement law above is unchanged.
+ */
+export function forbiddenPlacementLabelAr(messageAr?: string): string {
+  return `🚫 ${messageAr ?? 'لا يمكن البناء هنا'}`;
+}
+
 // V3.1262 (owner: building tap heavy): one refusal re-judged every
 // plot through the pair-trap search again and again on the same
 // cubes array. Memoize per cubes identity — a tap reuses it, the

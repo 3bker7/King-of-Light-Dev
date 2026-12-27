@@ -26,6 +26,7 @@ import {
   deriveDailyBriefingFromRecords,
   gateLockedAdviceLines,
   filterStaleAdvisorLines,
+  monthlyBriefingDisplayLines,
   deriveFirstStep,
   advisorDiagnosisRouteFixView,
   advisorHelpFaceLineAr,
@@ -1552,7 +1553,7 @@ export function AdvisorOverlay({
                 ) : (
                   <div className="space-y-2">
                     <BriefingLineList
-                      lines={filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens, currentAdvisorState(state))}
+                      lines={monthlyBriefingDisplayLines(filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens, currentAdvisorState(state)))}
                       state={state}
                       hasClinic={hasClinic}
                         isDeveloper={isDeveloper}

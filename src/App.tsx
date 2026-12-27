@@ -3735,6 +3735,28 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
         }
       }
       setPendingLandBuild(null);
+      // V3.2752 clarity pack: forbidden cell — the engine has
+      // already marked the cell (slash) and named the true
+      // reason in the banner before this tap lands; do not
+      // dispatch a placement just to toast the same refusal.
+      // Valid and buyable cells flow on unchanged.
+      if (tappedCube) {
+        const verdict = evaluatePlacement(
+          placementContextOf(state, isDeveloperModeActive),
+          tappedCube,
+          activeBuildTheme
+        );
+        const buyable =
+          tappedCube.owner !== 'player' &&
+          isPurchasableNeutralCube(state.cubes, tappedCube) &&
+          evaluatePlacement(
+            placementContextOf(state, isDeveloperModeActive),
+            tappedCube,
+            activeBuildTheme,
+            { assumeOwned: true }
+          ).valid;
+        if (!verdict.valid && !buyable) return;
+      }
       if (tappedCube) {
         pendingPlacementRef.current = snapshotPlacement(
           tappedCube,

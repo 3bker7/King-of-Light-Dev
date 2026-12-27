@@ -36,6 +36,7 @@ import {
 } from '../game/production';
 import {
   evaluatePlacement,
+  forbiddenPlacementLabelAr,
   validPlacementPlots,
   type PlacementContext,
 } from '../game/placementValidity';
@@ -776,6 +777,8 @@ export class WorldEngine {
 
   private readonly hoverDecalMesh: THREE.Mesh;
   private readonly hoverDecalMat: THREE.MeshBasicMaterial;
+  // V3.2752 clarity pack: slash across a forbidden build cell.
+  private readonly forbiddenSlashMesh: THREE.Mesh;
   private readonly selectionRingMesh: THREE.Mesh;
   private readonly selectionRingMat: THREE.MeshBasicMaterial;
   private readonly bulkSelectionGroup = new THREE.Group();
@@ -1312,6 +1315,28 @@ export class WorldEngine {
     this.hoverDecalMesh = new THREE.Mesh(decalGeo, this.hoverDecalMat);
     this.hoverDecalMesh.visible = false;
     this.hoverDecalMesh.renderOrder = 10;
+    // V3.2752: red slash child of the decal — it inherits the
+    // decal's position/scale/hiding, shown only on a forbidden
+    // build cell so the mark sits on the cell itself.
+    const slashGeo = new THREE.PlaneGeometry(9.2, 1.15);
+    slashGeo.rotateX(-Math.PI / 2);
+    this.forbiddenSlashMesh = new THREE.Mesh(
+      slashGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0xe05848,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -4,
+      })
+    );
+    this.forbiddenSlashMesh.position.y = 0.04;
+    this.forbiddenSlashMesh.rotation.y = Math.PI / 4;
+    this.forbiddenSlashMesh.visible = false;
+    this.forbiddenSlashMesh.renderOrder = 11;
+    this.hoverDecalMesh.add(this.forbiddenSlashMesh);
 
     // Ground selection ring (soft golden circle, never a box outline)
     const selGeo = new THREE.RingGeometry(4.45, 5.05, 48);
@@ -4876,6 +4901,7 @@ export class WorldEngine {
       this.hoverDecalMesh.scale.setScalar(0.96);
       this.hoverDecalMat.color.setHex(!verdict.ok ? 0xe05848
         : (verdict.joinsBridgeIds?.length ?? 0) > 0 ? 0x2ee59d : 0xfff0b8);
+      this.forbiddenSlashMesh.visible = false;
       this.hoverDecalMesh.visible = true;
       return;
     }
@@ -4900,7 +4926,7 @@ export class WorldEngine {
           ? 'موضع صالح للبناء'
           : buyable
             ? 'أرض قابلة للشراء والبناء هنا'
-            : (check.messageAr ?? 'لا يمكن البناء هنا'),
+            : forbiddenPlacementLabelAr(check.messageAr),
       });
       const def = THEMES[state.activeBuildTheme];
       const targetSlot: SlotIndex = check.targetSlot ?? 0;
@@ -4919,6 +4945,7 @@ export class WorldEngine {
       this.hoverDecalMat.color.setHex(
         check.valid ? 0x2e9bff : buyable ? 0xffd23e : 0xe05848
       );
+      this.forbiddenSlashMesh.visible = !check.valid && !buyable;
       this.hoverDecalMesh.visible = true;
       return;
     }
@@ -4931,6 +4958,7 @@ export class WorldEngine {
       this.hoverDecalMesh.position.set(pos.x, groundY, pos.z);
       this.hoverDecalMesh.scale.setScalar(0.88);
       this.hoverDecalMat.color.setHex(0xf2cb68);
+      this.forbiddenSlashMesh.visible = false;
       this.hoverDecalMesh.visible = true;
       return;
     }

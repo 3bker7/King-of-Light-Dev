@@ -49,7 +49,7 @@ ok(all.length > 20 && all.every((c) => c.natureAr.length > 5),
 for (const id of ['collect-month50', 'trade-250-month']) {
   const c = byId(base(), id)!;
   ok(c.period === 'challenge' && c.natureAr.includes('شهري')
-    && c.natureAr.includes('يتصفّر') && c.natureAr.includes('يضيع آخر الشهر'),
+    && c.natureAr.includes('يتصفّر آخر الشهر؛ استلم الجائزة قبله'),
     `${id} monthly-in-challenge declared`, c.natureAr);
 }
 // Cumulative invest goals say lifetime, never reset — in both tabs.

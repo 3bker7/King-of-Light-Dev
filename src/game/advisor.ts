@@ -844,6 +844,30 @@ export function filterStaleAdvisorLines(
 }
 
 /**
+ * V3.2752 clarity pack: the monthly briefing is frozen at
+ * month start, so its satisfaction number is dated at display
+ * — «رضا الشهر: 90 (من أول الشهر)» — and never reads as the
+ * live value beside the top bar. Display only: stored lines,
+ * the monthly generation gate and the live value are untouched,
+ * so an existing save's frozen 90 is dated immediately.
+ */
+export function monthlyBriefingDisplayLines(
+  lines: readonly BriefLine[]
+): BriefLine[] {
+  return lines.map((line) => {
+    const t = line.textAr;
+    const dated = (n: string) => `رضا الشهر: ${n} (من أول الشهر)`;
+    const peak = /^رضا الشعب في قمته \((\d+) من 100\).*$/s.exec(t);
+    if (peak) return { ...line, textAr: dated(peak[1]) };
+    const content = /^الشعب راضٍ \((\d+) من 100\).*$/s.exec(t);
+    if (content) return { ...line, textAr: dated(content[1]) };
+    const cause = /^رضا الشعب (\d+) من 100: (.+)$/s.exec(t);
+    if (cause) return { ...line, textAr: `${dated(cause[1])} — ${cause[2]}` };
+    return line;
+  });
+}
+
+/**
  * V3.296: when satisfaction is under the content line, the advisor
  * names the single biggest real cause — the weakest component of
  * the engine's own needs breakdown (satisfactionReasons, the same

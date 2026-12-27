@@ -1099,8 +1099,8 @@ export function openGoalCards(
     card(`employ:${M}`, 'monthly', `شغّل ${citizensCountAr(monthEmploymentTarget)}`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
     card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي في حفظك — مرة واحدة بس'),
     // Challenge missions: the hard, rare ones — same real claims.
-    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر آخر الشهر · الدخول مسجل على جهازك'),
-    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري — يتصفّر ويضيع آخر الشهر'),
+    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري — يتصفّر آخر الشهر؛ استلم الجائزة قبله'),
+    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري — يتصفّر آخر الشهر؛ استلم الجائزة قبله'),
     card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي في حفظك — مرة واحدة بس'),
     { ...card('alliance-once', 'challenge', 'تحالف أكثر من 3 — لسه مش محسوب', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
       id: 'alliance', natureAr: 'اجتماعي منتظر تأكيد — لا يُحسب من السفارات الثنائية', claimed: s.allianceClaimed,

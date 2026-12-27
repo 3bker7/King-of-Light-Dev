@@ -1,6 +1,6 @@
 {
- "version": "V3.2751",
- "digest": "4a5481b6bb0b751b3870b3c4a2ab086f35afd0f98c242370a53b94332a82c9fa",
+ "version": "V3.2752",
+ "digest": "e85d14f820369313e02bc45a152cf190c7a1b8dc806d7451137ad5aaae15203c",
  "files": [
   {
    "path": "index.html",
@@ -208,8 +208,8 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "85af69725c9ab2a2b7e5aab35401feff20e19b963a28d7d64089615ca9a85c04",
-   "size": 323733,
+   "sha256": "632eb11e107426be4f55bd004c4734594f99a806d7383b5f9fb61854f9bd2b79",
+   "size": 324603,
    "class": "src"
   },
   {
@@ -952,8 +952,8 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "da6cee34c531da6b821e96fb82b547aa472559eb34ea9a71ca80fc8343124cc3",
-   "size": 85959,
+   "sha256": "4204424cab0776b5c3b41e3fdec2a51bdacad3c7582c844af020afa8b593d830",
+   "size": 86019,
    "class": "src"
   },
   {
@@ -1288,8 +1288,8 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "8c5a58e8432c03322ac30c741b9dd7d7e30a14834c640eccfc5addbad6b1757f",
-   "size": 246874,
+   "sha256": "ddca96a991bff16f6351aaa02a821137e57c950c3ef8d5be6e03b38faad4fab6",
+   "size": 247967,
    "class": "src"
   },
   {
@@ -2038,8 +2038,8 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "c7d544b61ad05340728d2f7eec0d9f5b14eeabf14101a269a425fe266ce56083",
-   "size": 75442,
+   "sha256": "9e899dcc964ce6cc9514d1dcfa3a7b33d62d5446932fce1196a9f03034197ee2",
+   "size": 75462,
    "class": "src"
   },
   {
@@ -2098,8 +2098,8 @@
   },
   {
    "path": "src/game/placementValidity.ts",
-   "sha256": "6edcc89ac3408db43115b2d76d2ee808925c876ea0428fa4e3123d72f39ee30b",
-   "size": 19538,
+   "sha256": "cabb23664ee187909ea50cff4074d80af690a9b885eaceb0ef1f068e33f993ca",
+   "size": 19919,
    "class": "src"
   },
   {
@@ -2422,7 +2422,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a852595dd84437cfc825f7d7c188b895a471efbb104b20380fcef6eaa3998948",
+   "sha256": "a90dd6dc0cebe6b679a267c90b9e5e14b3d277f320a2b170cf93111e310b48c6",
    "size": 15543,
    "class": "src"
   },
@@ -2632,8 +2632,8 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "3bc22636083a73de7b64050332eba2c7df991e591f553abf478125c6f21988d4",
-   "size": 267784,
+   "sha256": "982cfec93f3c9044c15f4b0d70666ccb37e67064db244b9951b06516370669d9",
+   "size": 268907,
    "class": "src"
   },
   {
