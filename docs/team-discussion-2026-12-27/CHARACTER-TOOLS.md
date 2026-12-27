@@ -47,3 +47,7 @@
 - AccuRIG رسمي: https://actorcore.reallusion.com/auto-rig/accurig ودليله https://manual.reallusion.com/AccuRig-2/2.0/01-welcome/welcome.htm
 - Cascadeur الأسعار رسميًا: https://cascadeur.com/education
 - Microsoft Rocketbox: https://github.com/microsoft/Microsoft-Rocketbox
+
+## تحديث احمد 12:56 EET — مجانًا وسريعة بالكامل
+
+الاستخدام الأساسي مستبعد منه نهائيًا أي مدفوع أو بطاقة أو تجربة تنتهي. الاختيار ثابت على Blender + MPFB أساسًا وMesh2Motion مساعدًا، وكلاهما مجاني للاستخدام الأساسي بلا بطاقة ولا تجربة منتهية. Cascadeur وأي خطة مدفوعة أو تجريبية خارج خط الإنتاج الأساسي، ولا يُبنى عليها أي أصل للعبة.
