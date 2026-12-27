@@ -38,6 +38,8 @@ ok('css reserves portrait inspector band',
   css.includes('html[data-tutorial-active="true"] #palace-panel') &&
   css.includes('bottom: 180px') &&
   css.includes('max-height: calc(100dvh - 371px) !important'));
+ok('css portrait reserve binds scene-top (V3.2746)',
+  css.includes('max-height: min(calc(100dvh - 371px), calc(100dvh - var(--scene-top, 158px) - 122px - 180px)) !important'));
 ok('css reserves landscape inspector band',
   css.includes('bottom: 156px') &&
   css.includes('max-height: calc(100dvh - 208px) !important'));

@@ -911,6 +911,16 @@ textarea:focus-visible,
     max-height: calc(100dvh - 371px) !important;
   }
 }
+/* V3.2746 Palace Overlay: portrait sheet top must clear the
+   fixed second row (top var(--scene-top) z-40) — measured
+   34px/9860px2 overlap at scene-top 189. Same binding as the
+   Inspector portrait cap, bottom 180 here: top >= scene-top
+   + 122, panel bottom/card band unchanged, scroll inside. */
+@media (max-width: 639.5px) and (orientation: portrait) {
+  html[data-tutorial-active="true"] #palace-panel {
+    max-height: min(calc(100dvh - 371px), calc(100dvh - var(--scene-top, 158px) - 122px - 180px)) !important;
+  }
+}
 @media (max-width: 1023.5px) and (orientation: landscape)
   and (max-height: 500px) {
   html[data-tutorial-active="true"] #palace-panel {
