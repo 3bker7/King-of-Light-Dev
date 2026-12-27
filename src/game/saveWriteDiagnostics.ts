@@ -17,6 +17,7 @@ export type SaveWriteSource =
   | 'absence-forfeit'
   | 'profile'
   | 'golden-restore'
+  | 'import'
   | 'clear'
   | 'quarantine';
 

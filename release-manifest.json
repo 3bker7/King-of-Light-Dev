@@ -1,6 +1,6 @@
 {
- "version": "V3.2741",
- "digest": "ab55a41b86ee6117dc82f1649029bb25e7599143667863333ef128ccaafdd6ea",
+ "version": "V3.2742",
+ "digest": "314408adf4d727d10e89b3fa6dd553bd15dc525c864c848a85771c9579f146ae",
  "files": [
   {
    "path": "index.html",
@@ -208,8 +208,8 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "2b41b6a515f365615362b20daf011cc2630537830ce56f8227ed5b795a8ab4b0",
-   "size": 321426,
+   "sha256": "522408b409626894ec3202ba8c6b533c3a18d4674e3c7c16ac9c3171b8a5c3a8",
+   "size": 321783,
    "class": "src"
   },
   {
@@ -2188,8 +2188,8 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "33207545ccc7faaaebe1e3a292e96614289a119b43633bce2cd78931635b4156",
-   "size": 129939,
+   "sha256": "2ebc2413edc6dee53f6125ac90c066d2d9f508e6864259c74d60a2c4e401c8ff",
+   "size": 131968,
    "class": "src"
   },
   {
@@ -2212,8 +2212,8 @@
   },
   {
    "path": "src/game/saveWriteDiagnostics.ts",
-   "sha256": "c0dfdb72ff82b72cd0b8c0b571c50e8a8dfa2667ef5e0f6d95116f5f48e714cb",
-   "size": 7660,
+   "sha256": "03c79d1d9780ce0ba5b5436eae1b89dd7c649221fb7a3288e7fb5aea7c3960b1",
+   "size": 7673,
    "class": "src"
   },
   {
@@ -2410,7 +2410,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9a1c9b9056a937f1664a1d8470d28f9e906d46694afb77cb3039f1dd436f348e",
+   "sha256": "b51f3603bcc3881fcd1c924bb990f145dfd3433a583c693840b4ebb353e24e19",
    "size": 15543,
    "class": "src"
   },

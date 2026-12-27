@@ -223,7 +223,7 @@ import {
 } from './game/placementValidity';
 import { cellSlotToWorld, cellToWorldCenter } from './world3d/worldMath';
 import type { BridgeKind } from './game/bridges';
-import {
+import { persistImportedSave,
   clearSavedGame,
   nextSaveDelayMs,
   saveGameToStorage,
@@ -5429,7 +5429,12 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     if (pinGoldenSave(latestStateRef.current, Date.now()) === null)
       return 'معرفناش نحفظ نسخة احتياطية من مملكتك — الاستيراد وقف.';
     refreshGoldenMeta();
-    dispatch({ type: 'APPLY_GOLDEN_SAVE', save: res.save, toastMessage: 'رجعت نسخة مملكتك من الملف.' });
+    // V3.2742: persist before dispatch/success — a reload or kill
+    // inside the autosave window must not undo an announced import.
+    const persisted = persistImportedSave(res.save, Date.now());
+    if (!persisted.ok)
+      return 'معرفناش نثبت النسخة على الجهاز — الاستيراد وقف.';
+    dispatch({ type: 'APPLY_GOLDEN_SAVE', save: persisted.save, toastMessage: 'رجعت نسخة مملكتك من الملف.' });
     setResetSignal((n) => n + 1);
     setSettingsModalOpen(false); setReferralMessageAr(null); referralEpochRef.current++;
     return 'رجعت نسخة مملكتك من الملف.';

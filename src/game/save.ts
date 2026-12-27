@@ -619,6 +619,64 @@ export function saveGameToStorage(
 }
 
 /**
+ * V3.2742 Import Persistence: persist an imported save BEFORE any
+ * success is announced or dispatch happens (golden-restore law:
+ * never announce a restore a reload would silently undo). Success
+ * only on exact read-back match; the last-saved marker advances
+ * only after that match. Any throw or silent drop refuses.
+ */
+export function persistImportedSave(
+  save: PersistedSaveData,
+  now: number
+): { ok: true; save: PersistedSaveData } | { ok: false } {
+  const writeStart = performance.now();
+  const before = (() => {
+    try { return measureSaveRaw(localStorage.getItem(SAVE_KEY)); }
+    catch { return { bytes: null, chars: null }; }
+  })();
+  let raw: string | null = null;
+  try {
+    const prepared = stampSaveIntegrity(
+      JSON.parse(JSON.stringify({ ...save, lastSavedAt: now })) as PersistedSaveData);
+    raw = JSON.stringify(prepared);
+    localStorage.setItem(SAVE_KEY, raw);
+    const matched = localStorage.getItem(SAVE_KEY) === raw;
+    const inspection = inspectSaveKey(raw);
+    recordSaveWrite({
+      source: 'import',
+      beforeBytes: before.bytes,
+      afterBytes: inspection.afterBytes,
+      beforeChars: before.chars,
+      afterChars: inspection.afterChars,
+      ok: matched,
+      readBack: matched ? 'match' : inspection.readBack,
+      writeMs: performance.now() - writeStart,
+      readBackMs: inspection.readBackMs,
+      day: prepared.day,
+      totalMonths: prepared.totalMonths,
+      population: prepared.population,
+    });
+    if (!matched) return { ok: false };
+    writeLastSavedAtMarker(now);
+    return { ok: true, save: prepared };
+  } catch {
+    const inspection = inspectSaveKey(raw);
+    recordSaveWrite({
+      source: 'import',
+      beforeBytes: before.bytes,
+      afterBytes: inspection.afterBytes,
+      beforeChars: before.chars,
+      afterChars: inspection.afterChars,
+      ok: false,
+      readBack: inspection.readBack,
+      writeMs: performance.now() - writeStart,
+      readBackMs: inspection.readBackMs,
+    });
+    return { ok: false };
+  }
+}
+
+/**
  * Remove the rolling save for a new kingdom. Returns true only when
  * the old save is verifiably gone; a storage failure returns false so
  * the caller keeps the current kingdom and tells the player, instead
