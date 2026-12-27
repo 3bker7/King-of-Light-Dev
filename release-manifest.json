@@ -1,6 +1,6 @@
 {
- "version": "V3.2750",
- "digest": "d7f8cb6b75087d5b0ffb345f1deab6784fc2be580be4e2e03674900766ceffbe",
+ "version": "V3.2751",
+ "digest": "4a5481b6bb0b751b3870b3c4a2ab086f35afd0f98c242370a53b94332a82c9fa",
  "files": [
   {
    "path": "index.html",
@@ -208,8 +208,8 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "c49dd20c5bce553cecef6859e344718309e52812dfd788c14faacbf6aa01c96b",
-   "size": 323315,
+   "sha256": "85af69725c9ab2a2b7e5aab35401feff20e19b963a28d7d64089615ca9a85c04",
+   "size": 323733,
    "class": "src"
   },
   {
@@ -2422,7 +2422,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c40cb8fc59c248ee0ca96019c37a8e10ab74046174bc6ae0359373a67c5eece4",
+   "sha256": "a852595dd84437cfc825f7d7c188b895a471efbb104b20380fcef6eaa3998948",
    "size": 15543,
    "class": "src"
   },
@@ -2466,6 +2466,12 @@
    "path": "src/game/workerCounts.ts",
    "sha256": "4597d96166a0c2e393014afb4a8cd0fe3f29c9d466b145b76832dfe2a5116997",
    "size": 15430,
+   "class": "src"
+  },
+  {
+   "path": "src/game/workerSeatIntegrity.ts",
+   "sha256": "8034d0c2f2fab5a3f232f652e9675346f388bd0b138e3a15cde50c8b88b3f8bb",
+   "size": 7112,
    "class": "src"
   },
   {

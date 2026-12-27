@@ -302,6 +302,7 @@ import {
   writeCloudSlotOwnerUid,
 } from './net/cloudSync';
 import { readLastSavedAtMarker } from './game/saveIndicator';
+import { installWorkerSeatDiagnostic } from './game/workerSeatIntegrity';
 import { isOnlineWorldEnabled } from './net/firebase';
 import {
   DEFAULT_KINGDOM_NAME_AR,
@@ -471,6 +472,14 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     gameReducer,
     initRef.current.initialState
   );
+  // V3.2751 slice 10: debug seat audit for live measurement
+  // (window.__noorWorkerSeats) — reads the latest state,
+  // changes nothing, invisible to the player.
+  const seatAuditStateRef = useRef(state);
+  seatAuditStateRef.current = state;
+  useEffect(() => {
+    installWorkerSeatDiagnostic(() => seatAuditStateRef.current);
+  }, []);
   const playerLevel = playerLevelFromState(state);
   const mainObjectiveLevel = mainObjectiveLevelFromState(state);
   // Live UI is the one place real time enters an action; the reducer
