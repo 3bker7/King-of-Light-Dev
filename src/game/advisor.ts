@@ -2,6 +2,7 @@ import {
   BASE_BUY_PRICES,
   FOOD_PER_PERSON_PER_DAY,
   FOOD_RESOURCES,
+  MATERIAL_PRODUCER_THEME,
   MONTH_DAYS,
   PEOPLE_PER_WATER_PER_DAY,
   THEMES,
@@ -1199,6 +1200,38 @@ export function advisorHasSellableFood(
     .some((k) => Math.max(0, warehouse?.[k] ?? 0) > 0);
 }
 
+/** V3.2748: a trade shop needs sellable goods with a NET
+ * surplus after the reserve — a week of eating stays for the
+ * people (same reserve law as pickAdvisorSurplusResource).
+ * One sellable unit is not a trade; the advisor then ranks
+ * gather/manufacture first instead of ordering a shop whose
+ * shelf would eat the reserve. Null = no honest trade yet. */
+export interface AdvisorSellableSurplus {
+  resource: string;
+  qty: number;
+  reserve: number;
+  surplusQty: number;
+}
+export function advisorSellableSurplus(
+  warehouse: Partial<Record<string, number>> | undefined,
+  population: number,
+): AdvisorSellableSurplus | null {
+  const pop = Math.max(0, Math.floor(population));
+  const reserve = pop * FOOD_PER_PERSON_PER_DAY * 7;
+  let total = 0;
+  let best: { resource: string; qty: number } | null = null;
+  for (const k of ['fish','crops','fruit','dates','honey',
+    'lamb','beef','bread']) {
+    const qty = Math.max(0, Math.floor(warehouse?.[k] ?? 0));
+    total += qty;
+    if (qty > 0 && (!best || qty > best.qty))
+      best = { resource: k, qty };
+  }
+  const surplusQty = total - reserve;
+  if (!best || surplusQty <= 0) return null;
+  return { resource: best.resource, qty: total, reserve, surplusQty };
+}
+
 export function advisorProductionOpportunity(
   warehouse: Partial<Record<string, number>> | undefined,
   builtThemes: readonly string[],
@@ -1943,9 +1976,71 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       : `التكلفة ${def.cost} ذهب — جاهز، اضغط وحطّه.`;
     return s;
   };
+  // V3.2748 Advisor Actionability: a build step is presented
+  // ready only when gold + every binding material is in hand
+  // now (materials bind from level 2, checkMaterialCosts law).
+  // Missing material routes to its ONE source place — the
+  // standing producer cube, else arming that producer, else
+  // the producer's own missing material (quarry needs wood,
+  // so forest first: gather order). Gold-short with no source
+  // route falls to goals, never an impossible «جهّز».
+  const missingMaterials = (themeId: ThemeId): string[] =>
+    playerLevel < 2 ? [] : Object.entries(
+      THEMES[themeId].materialCosts ?? {})
+      .filter(([res, amt]) =>
+        (state.warehouse?.[res as never] ?? 0) < (amt ?? 0))
+      .map(([res]) => res);
+  const buildableNow = (themeId: ThemeId): boolean =>
+    (state.gold ?? 0) >= THEMES[themeId].cost &&
+    missingMaterials(themeId).length === 0;
+  const materialSourceStep = (
+    s: FirstStep, resource: string, depth: number,
+  ): FirstStep | null => {
+    if (depth > 3) return null;
+    const producer = MATERIAL_PRODUCER_THEME[
+      resource as TradedResourceKey];
+    if (!producer) return null;
+    const resAr = RES_AR[resource] ?? resource;
+    const placeAr = STRINGS.themes[producer]?.name ?? producer;
+    const standing = (state.cubes ?? []).find((c) =>
+      c.owner === 'player' &&
+      (c.themeId === producer || c.secondThemeId === producer));
+    if (standing) return {
+      id: s.id,
+      titleAr: `ابدأ من هنا: هات ${resAr} أولًا`,
+      reasonAr: `ناقص ${resAr} قبل البناء — افتح مصدره.`,
+      buttonAr: `افتح ${placeAr}`,
+      action: { type: 'focus_cube', cubeId: standing.id },
+    };
+    if (!adviceAvailability(
+      { type: 'arm_theme', themeId: producer }, playerLevel)
+      .available) return null;
+    const producerMissing = missingMaterials(producer);
+    if (producerMissing.length > 0)
+      return materialSourceStep(s, producerMissing[0], depth + 1);
+    if ((state.gold ?? 0) < THEMES[producer].cost) return null;
+    return withCost({
+      id: s.id,
+      titleAr: `ابدأ من هنا: هات ${resAr} أولًا`,
+      reasonAr: `ناقص ${resAr} قبل البناء — ابنِ مصدره.`,
+      buttonAr: `جهّز ${placeAr}`,
+      action: { type: 'arm_theme', themeId: producer },
+    });
+  };
   const step = (s: FirstStep): FirstStep => {
     const availability = adviceAvailability(s.action, playerLevel);
-    if (availability.available) return withCost(s);
+    if (availability.available) {
+      if (s.action.type === 'arm_theme' &&
+          !buildableNow(s.action.themeId)) {
+        const missing = missingMaterials(s.action.themeId);
+        if (missing.length > 0) {
+          const source = materialSourceStep(s, missing[0], 0);
+          if (source) return source;
+        }
+        return goalsStep;
+      }
+      return withCost(s);
+    }
     // V3.1457: sick citizens are not «الأساسيات مغطاة» — the
     // clinic unlocks at level 2 and nobody heals without one
     // (V3.1251), so name the locked clinic and its opening
@@ -2272,7 +2367,10 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   // sellable, or «املأ المحل» with nothing to fill it.
   // Shop steps need real sellable food; otherwise fall
   // through to the next real shortage (jobs/mosque/...).
-  const sellableFood = advisorHasSellableFood(state.warehouse);
+  // V3.2748: trade needs net surplus after the reserve, not
+  // any sellable unit (see advisorSellableSurplus).
+  const sellableFood = advisorSellableSurplus(
+    state.warehouse, population) !== null;
   if (sellableFood && shop.working && !shop.stocked &&
       shop.workingCubeId !== null) {
     // V3.1327: staffed but empty shelves sell nobody food
@@ -2357,14 +2455,33 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
         buttonAr: 'افتح مكان الإنتاج',
         action: { type: 'focus_cube',
           cubeId: foodProduction.blockedCubeId } });
-    if (!foodProduction.pending)
-    return step({
-      id: 'jobs',
-      titleAr: 'ابدأ من هنا: افتح شغلًا',
-      reasonAr: `فيه ${unemployedCountAr(unemployed)} عن الشغل — محل جديد يفتح مكان عمل.`,
-      buttonAr: 'جهّز محلًا',
-      action: { type: 'arm_theme', themeId: 'shop' },
-    });
+    if (!foodProduction.pending) {
+      // V3.2748: providing work is not starting trade. The
+      // jobs step arms a real workplace in gather ->
+      // manufacture order that is buildable now; a shop is
+      // ordered only by the trade branch above, with net
+      // surplus and materials in hand. If none is buildable,
+      // the step gate routes to the missing material source.
+      const workplace = (['forest', 'wheat_farm', 'farm',
+        'quarry', 'mill', 'bakery'] as ThemeId[]).find((t) =>
+        adviceAvailability({ type: 'arm_theme', themeId: t },
+          playerLevel).available && buildableNow(t))
+        ?? (['forest', 'wheat_farm', 'farm'] as ThemeId[])
+          .find((t) => adviceAvailability(
+            { type: 'arm_theme', themeId: t }, playerLevel)
+            .available);
+      if (workplace) {
+        const placeAr = STRINGS.themes[workplace]?.name
+          ?? workplace;
+        return step({
+          id: 'jobs',
+          titleAr: 'ابدأ من هنا: افتح شغلًا',
+          reasonAr: `فيه ${unemployedCountAr(unemployed)} عن الشغل — مكان عمل جديد يشغّلهم.`,
+          buttonAr: `جهّز ${placeAr}`,
+          action: { type: 'arm_theme', themeId: workplace },
+        });
+      }
+    }
   }
   const mosque = advisorMosqueState(state.cubes ?? []);
   if (!mosque.working) {

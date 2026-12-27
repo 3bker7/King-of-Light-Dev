@@ -41,9 +41,9 @@ const noMosque: any = {
   })),
 };
 const step: any = deriveFirstStep(noMosque, 2);
-ok('no mosque at level 2: mosque step arms mosque',
+ok('no mosque at level 2: mosque step, material source first (V3.2748)',
   step.id === 'mosque' && step.action.type === 'arm_theme' &&
-  step.action.themeId === 'mosque', JSON.stringify(step));
+  step.action.themeId === 'forest', JSON.stringify(step));
 ok('mosque lines under 12 words',
   [step.titleAr, step.reasonAr, step.buttonAr]
     .every((s: string) => s.split(/\s+/).length < 12));

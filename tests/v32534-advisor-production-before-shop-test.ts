@@ -22,9 +22,9 @@ function state(warehouse:any, staffShop=true, extraTheme?:string){
 ok('version V3.2536',GAME_VERSION==='V3.2536',GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v32534-advisor-production-before-shop-test.ts'"));
 let step=deriveFirstStep(state({wheat:30}),2);
-ok('wheat before fill shop',step.titleAr.includes('طاحونة')&&step.action.type==='arm_theme'&&(step.action as any).themeId==='mill',JSON.stringify(step));
+ok('wheat before fill shop, source first (V3.2748)',step.id==='jobs'&&step.action.type==='arm_theme'&&(step.action as any).themeId==='forest',JSON.stringify(step));
 step=deriveFirstStep(state({flour:10},false),2);
-ok('flour before start shop',step.titleAr.includes('مخبز')&&step.action.type==='arm_theme'&&(step.action as any).themeId==='bakery',JSON.stringify(step));
+ok('flour before start shop, source first (V3.2748)',step.id==='jobs'&&step.action.type==='arm_theme'&&(step.action as any).themeId==='forest',JSON.stringify(step));
 // V3.2536: engine pool truth — with 5 eligible the mill actually
 // runs (farm 2 + mill 1 before shop), so a truly idle mill needs
 // the pool exhausted by the farm crew alone.

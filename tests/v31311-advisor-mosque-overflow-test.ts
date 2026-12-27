@@ -39,9 +39,9 @@ const overflow: any = {
   population: fresh.population + extra.length,
 };
 const step: any = deriveFirstStep(overflow, 2);
-ok('overflow, no stopped mosque: second mosque armed',
+ok('overflow, no stopped mosque: mosque step, source first (V3.2748)',
   step.id === 'mosque' && step.action.type === 'arm_theme' &&
-  step.action.themeId === 'mosque', JSON.stringify(step));
+  step.action.themeId === 'forest', JSON.stringify(step));
 ok('overflow lines under 12 words',
   [step.titleAr, step.reasonAr, step.buttonAr]
     .every((s: string) => s.split(/\s+/).length < 12),

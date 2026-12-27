@@ -34,9 +34,9 @@ const fresh: any = {
   population: base.population + 1,
 };
 const step: any = deriveFirstStep(fresh, 2);
-ok('child without school at level 2: school step arms school',
+ok('child without school at level 2: school step, source first (V3.2748)',
   step.id === 'school' && step.action.type === 'arm_theme' &&
-  step.action.themeId === 'school', JSON.stringify(step));
+  step.action.themeId === 'forest', JSON.stringify(step));
 ok('school lines under 12 words',
   [step.titleAr, step.reasonAr, step.buttonAr]
     .every((s: string) => s.split(/\s+/).length < 12));

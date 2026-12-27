@@ -31,7 +31,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 const T = tut as unknown as Record<string, unknown>;
 
-ok('version is V3.2747', GAME_VERSION === 'V3.2747', GAME_VERSION);
+ok('version at least V3.2747', Number(GAME_VERSION.split('.')[1]) >= 2747, GAME_VERSION);
 ok('guard in curated list', readFileSync('scripts/run-tests.mjs', 'utf8')
   .includes("'tests/v32747-tutorial-owner-test.ts'"));
 

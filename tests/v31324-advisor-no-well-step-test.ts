@@ -51,9 +51,9 @@ ok('stored water lasts, yet water score and satisfaction are 0',
   needs.needs.water === 0 && needs.satisfaction === 0,
   JSON.stringify({ days, needs }));
 const step: any = deriveFirstStep(noWell, 2);
-ok('no well: water step arms a well before the shop',
+ok('no well: water step, stone source chain first (V3.2748)',
   step.id === 'water' && step.action.type === 'arm_theme' &&
-  step.action.themeId === 'well', JSON.stringify(step));
+  step.action.themeId === 'forest', JSON.stringify(step));
 ok('no-well lines under 12 words',
   [step.titleAr, step.reasonAr, step.buttonAr]
     .every((s: string) => s.split(/\s+/).length < 12));

@@ -85,10 +85,10 @@ ok('no fill-shop order with nothing sellable',
 
 // Real sellable food still orders the shop, honestly.
 step = deriveFirstStep(state({ bread: 500 }), 2);
-ok('sellable bread still orders shop',
-  step.action.type === 'arm_theme' &&
-  (step.action as any).themeId === 'shop' &&
-  step.reasonAr.includes('عندك أكل جاهز'),
+ok('sellable bread, materials missing: source first (V3.2748)',
+  step.id === 'shop' && step.action.type === 'arm_theme' &&
+  (step.action as any).themeId === 'forest' &&
+  step.reasonAr.includes('ناقص خشب'),
   JSON.stringify(step));
 step = deriveFirstStep(state({ bread: 500 }, true), 2);
 ok('sellable bread still fills shop',

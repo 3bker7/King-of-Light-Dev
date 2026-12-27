@@ -58,6 +58,7 @@ import { FullscreenRetryChip } from './components/FullscreenControls';
 import { TopBar } from './components/TopBar';
 import { HudDetailsPanel, type HudDetailKind } from './components/HudDetailsPanel';
 import { adviceAvailability } from './components/adviceAvailability';
+import { advisorDestinationFor } from './game/advisorDestination';
 import {
   browserLocalAnalyticsStorage,
   recordLocalEvent,
@@ -4529,16 +4530,20 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
       return;
     }
     setAdviceNoticeAr(null);
+    // V3.2748: one destination registry — the press takes the
+    // player to one place and highlights one target only.
+    const destination = advisorDestinationFor(action);
+    if (destination.kind === 'none') return;
     // V3.2471: scene-card remedies replace objectives/
     // provinces on phones, like full-layer branches
     // below; scoped so open_objectives keeps its
     // already-open guard, locked press closed nothing.
     if (action.type === 'arm_theme' || action.type === 'focus_cube' || action.type === 'open_kingdom') closeScenePanelsOnPhone();
-    if (action.type === 'arm_theme') {
-      if (action.themeId === 'house') {
+    if (action.type === 'arm_theme' && destination.themeId) {
+      if (destination.themeId === 'house') {
         handleBuildHouseFromFax();
       } else {
-        handleFixHint(action.themeId);
+        handleFixHint(destination.themeId);
       }
     } else if (action.type === 'open_bourse') {
       // Locked level-1 route is stopped by the AUD-11 guard above
@@ -4550,15 +4555,18 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     } else if (action.type === 'open_bank') {
       closeScenePanelsOnPhone(); // V3.2469: as bourse remedy above
       setBankOverlayOpen(true);
-    } else if (action.type === 'focus_cube') {
+    } else if (action.type === 'focus_cube' &&
+        destination.cubeId !== undefined) {
       setActiveBuildTheme(null);
       setInspectedShortTheme(null);
       setPulsingTheme(null);
       setOpenBuildCategory(null);
       clearCitizenSelection();
       setKingdomCardOpen(false);
-      setSelectedCubeId(action.cubeId);
-      worldRef.current?.focusOnCube(action.cubeId);
+      setSelectedCubeId(destination.cubeId);
+      worldRef.current?.focusOnCube(destination.cubeId);
+      // V3.2748: highlight that one target only.
+      worldRef.current?.highlightProvinceCenter(destination.cubeId);
     } else if (action.type === 'open_build_dock') {
       // Phone panel system: the build sheet replaces the canvas panels.
       if (isNarrow) {

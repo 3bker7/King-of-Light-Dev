@@ -131,8 +131,8 @@ ok('zero stock: no clothing-shop order',
 ok('zero stock: arms flax farm, names shortage',
   step.id === 'clothing' &&
   step.action.type === 'arm_theme' &&
-  step.action.themeId === 'flax_farm' &&
-  step.reasonAr.includes('بلا طقم'),
+  step.action.themeId === 'forest' /* V3.2748 source first */ &&
+  step.reasonAr.includes('ناقص خشب'),
   JSON.stringify(step));
 
 // V3.2595: central-warehouse clothes/cloth are stranded
@@ -141,13 +141,13 @@ ok('zero stock: arms flax farm, names shortage',
 step = advisor.deriveFirstStep(state({ clothes: 10 }), 2);
 ok('warehouse clothes stranded: chain first, no shop',
   step.action.type === 'arm_theme' &&
-  step.action.themeId === 'flax_farm',
+  step.action.themeId === 'forest' /* V3.2748 source first */,
   JSON.stringify(step));
 
 step = advisor.deriveFirstStep(state({ cloth: 10 }), 2);
 ok('warehouse cloth stranded: chain first, no factory',
   step.action.type === 'arm_theme' &&
-  step.action.themeId === 'flax_farm',
+  step.action.themeId === 'forest' /* V3.2748 source first */,
   JSON.stringify(step));
 
 // Staffed empty clothing shop, nothing anywhere to fill
@@ -158,13 +158,13 @@ const shopCubes = base.cubes.map((c: any) =>
 step = advisor.deriveFirstStep(state({}, shopCubes, 6), 2);
 ok('empty shop + zero stock: no fill order',
   !step.titleAr.includes('املأ محل الملابس') &&
-  step.action.themeId === 'flax_farm',
+  step.action.themeId === 'forest' /* V3.2748 source first */,
   JSON.stringify(step));
 step = advisor.deriveFirstStep(
   state({ clothes: 20 }, shopCubes, 6), 2);
 ok('empty crown shop + warehouse clothes: no fill order',
   !step.titleAr.includes('املأ محل الملابس') &&
-  step.action.themeId === 'flax_farm',
+  step.action.themeId === 'forest' /* V3.2748 source first */,
   JSON.stringify(step));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);

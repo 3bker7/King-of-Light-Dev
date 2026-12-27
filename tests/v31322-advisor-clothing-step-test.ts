@@ -44,7 +44,7 @@ const fresh: any = {
 const step: any = deriveFirstStep(fresh, 2);
 ok('adults without outfit: chain first, no empty shop',
   step.id === 'clothing' && step.action.type === 'arm_theme' &&
-  step.action.themeId === 'flax_farm', JSON.stringify(step));
+  step.action.themeId === 'forest' /* V3.2748 source first */, JSON.stringify(step));
 ok('clothing lines under 12 words',
   [step.titleAr, step.reasonAr, step.buttonAr]
     .every((s: string) => s.split(/\s+/).length < 12));
@@ -76,7 +76,7 @@ const stoppedStep: any = deriveFirstStep(stopped, 2);
 ok('stopped clothing shop: chain first, no empty fill',
   stoppedStep.id === 'clothing' &&
   stoppedStep.action.type === 'arm_theme' &&
-  stoppedStep.action.themeId === 'flax_farm',
+  stoppedStep.action.themeId === 'forest' /* V3.2748 source first */,
   JSON.stringify(stoppedStep));
 
 // The food shop no longer promises clothes it does not sell.
