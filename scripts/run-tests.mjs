@@ -1897,6 +1897,7 @@ export const CURATED = [
   'tests/v32753-curated-stale-pin-heal-test.ts',
   'tests/v32754-dawn-dusk-distinct-test.ts',
   'tests/v32755-night-lamp-pool-band-test.ts',
+  'tests/v32756-night-moonlight-band-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
