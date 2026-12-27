@@ -1,6 +1,6 @@
 {
   "name": "noor-al-shaab",
-  "description": "Noor Al-Shaab (King of Light) — persistent economic-conquest kingdom game. Game version source of truth: GAME_VERSION in src/game/updateGuard.ts; this package version is not the game version.",
+  "description": "Noor Al-Shaab (King of Light) \u2014 persistent economic-conquest kingdom game. Game version source of truth: GAME_VERSION in src/game/updateGuard.ts; this package version is not the game version.",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -24,7 +24,8 @@
     "version:bump": "node scripts/bump-version.mjs",
     "check:version": "node scripts/check-version-gate.mjs",
     "check:rules": "node scripts/check-rules-release.mjs",
-    "check:release": "node scripts/check-release-gate.mjs"
+    "check:release": "node scripts/check-release-gate.mjs",
+    "check:curated": "node scripts/check-curated-validity.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

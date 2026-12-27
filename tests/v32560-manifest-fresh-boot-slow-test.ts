@@ -11,13 +11,13 @@ let pass=0,fail=0;
 const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;
   console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
 const read=(p:string)=>readFileSync(p,'utf8');
-ok('version V3.2560',GAME_VERSION==='V3.2560',GAME_VERSION);
+ok('version shape',/^V3\.\d+$/.test(GAME_VERSION),GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes(
   "'tests/v32560-manifest-fresh-boot-slow-test.ts'"));
 const m=JSON.parse(read('release-manifest.json'));
 ok('manifest version current',m.version===GAME_VERSION,m.version);
 const digest=createHash('sha256').update(
-  m.files.map((f:any)=>f.path+f.sha256).join('\n')).digest('hex');
+  [...m.files,...(m.buildInputs??[])].map((f:any)=>f.path+f.sha256+f.size).join('\n')).digest('hex');
 ok('manifest digest self-consistent',digest===m.digest);
 ok('every manifest hash matches file',m.files.every((f:any)=>
   createHash('sha256').update(readFileSync(f.path)).digest('hex')
