@@ -28,7 +28,7 @@ ok('panel geometry pinned w332 caps in-flow',
   prov.includes('w-[332px]') &&
   prov.includes('max-w-[calc(100vw-24px)]') &&
   prov.includes('max-h-[calc(100dvh-176px)]') &&
-  prov.includes('max-lg:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)]') &&
+  prov.includes('max-lg:landscape:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)]') &&
   prov.includes('mt-1.5'));
 const activeStart = app.indexOf('active={entered && !awayReport');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));

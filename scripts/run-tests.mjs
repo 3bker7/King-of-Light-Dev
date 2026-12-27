@@ -1886,6 +1886,7 @@ export const CURATED = [
   'tests/v32742-import-persistence-test.ts',
   'tests/v32743-movementkeys-integrity-test.ts',
   'tests/v32744-auth-lifecycle-corrected-test.ts',
+  'tests/v32745-province-panel-portrait-anchor-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

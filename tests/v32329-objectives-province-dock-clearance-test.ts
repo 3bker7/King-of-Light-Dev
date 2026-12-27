@@ -46,8 +46,8 @@ ok('objectives portrait fixed anchor unchanged',
   objectives.includes('max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]') &&
   objectives.includes('max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)]'));
 const province = readFileSync('src/components/ProvincePanel.tsx', 'utf8');
-ok('province max-lg measured cap',
-  province.includes(`max-lg:${cap}`));
+ok('province max-lg landscape measured cap',
+  province.includes(`max-lg:landscape:${cap}`));
 ok('bodies scroll internally',
   objectives.includes('flex-1 min-h-0 overflow-y-auto parchment-scroll') &&
   province.includes('flex-1 overflow-y-auto parchment-scroll px-3 py-2.5'));

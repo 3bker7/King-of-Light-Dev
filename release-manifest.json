@@ -1,6 +1,6 @@
 {
- "version": "V3.2744",
- "digest": "5e0afa5e589243710c53c3c3c60ba74b7022ef9743572c0a1343f0546f10a3c2",
+ "version": "V3.2745",
+ "digest": "826141bc34958c9621f8932259846c3e9c23569185af2e58803e4b9e257375a6",
  "files": [
   {
    "path": "index.html",
@@ -1108,8 +1108,8 @@
   },
   {
    "path": "src/components/ProvincePanel.tsx",
-   "sha256": "eb5bdb6777ca46863ba3cdac16465f92f9e3a0bbdbd9a04f5edd2e597ad5bdc0",
-   "size": 15981,
+   "sha256": "3c04cac9441d2e0efa1a0d10f3a753340a645df3a82abe61cdd6a18819e4135b",
+   "size": 16179,
    "class": "src"
   },
   {
@@ -2416,7 +2416,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f3d23b2856e36d79cf1e8a461bd0728c718c0dda54cce71f8687f9117a32aa5f",
+   "sha256": "30e898c0b33558d6e303770e7dad048e9d4ff9fc112e5b56e874ed6b8a40e572",
    "size": 15543,
    "class": "src"
   },

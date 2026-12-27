@@ -7,7 +7,7 @@
 // re-runs the effect with the same request and scrolls straight
 // back to the events (or camp) section instead of opening at the
 // top. Geometry pinned classes: panel cap
-// max-lg:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)]
+// max-lg:landscape:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)]
 // = 180 at 844x390 and 634 at 390x844, pinned hero 76 + panel
 // border 4, body window 100 landscape / 554 portrait; events
 // section depth 194 with one province (88 with zero), content
@@ -66,7 +66,7 @@ ok('closed panel returns null after hooks (reopen at top)',
   src.indexOf('if (!isOpen) return null;') >
     src.indexOf('}, [isOpen, openSectionRequest]);'));
 ok('panel cap class pinned',
-  src.includes('max-lg:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)]'));
+  src.includes('max-lg:landscape:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)]'));
 ok('body scroll class pinned',
   src.includes('flex-1 overflow-y-auto parchment-scroll px-3 py-2.5 space-y-2.5'));
 
