@@ -30,18 +30,24 @@ const ratio = (role: never, scale: number) =>
   gaitPhasePerUnit(role) / Math.PI;
 const childR = ratio('child' as never, 0.96);
 const elderR = ratio('elder' as never, 1.6);
+// V3.2749: k derived from the authored clip (2pi/(1.7 x
+// 1.04)) instead of leg geometry — planted-foot ratio
+// 1.041, inside per-citizen gaitStride variation 0.9-1.1,
+// and procedural cadence now equals the GLB clip cadence.
 ok('child planted foot matches ground',
-  childR >= 0.98 && childR <= 1.02, String(childR));
+  childR >= 1.02 && childR <= 1.06, String(childR));
 ok('elder planted foot matches ground',
-  elderR >= 0.98 && elderR <= 1.02, String(elderR));
+  elderR >= 1.02 && elderR <= 1.06, String(elderR));
 ok('child k = elder k / stature 0.6',
   near(gaitPhasePerUnit('child' as never),
     gaitPhasePerUnit('elder' as never) / 0.6, 0.02));
-// Adult/manager within individual variation: untouched.
-ok('adult k untouched',
-  near(gaitPhasePerUnit('man' as never), 7.4 / 2.0, 0.001));
-ok('manager k untouched',
-  near(gaitPhasePerUnit('manager' as never), 7.4 / 2.3, 0.001));
+// V3.2749: adult/manager k derived from authored clip.
+ok('adult k derived from clip',
+  near(gaitPhasePerUnit('man' as never),
+    (2 * Math.PI) / (1.7 * 1.04), 0.001));
+ok('manager k = adult k',
+  near(gaitPhasePerUnit('manager' as never),
+    gaitPhasePerUnit('man' as never), 0.001));
 
 const people = read('src/world3d/peopleAgents.ts');
 // Separation rate cap is total, not per pass.

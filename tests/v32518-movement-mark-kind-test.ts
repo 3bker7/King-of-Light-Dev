@@ -36,12 +36,14 @@ ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32518-movement-mark-kind-test.ts'));
 
 // Movement levers (source pins).
-ok('adult base 2.3 elder 1.25',
-  people.includes("case 'elder':\n      return 1.25;") &&
-  people.includes('default:\n      return 2.3;'));
-ok('manager child unchanged',
-  people.includes("case 'manager':\n      return 2.3;") &&
-  people.includes("case 'child':\n      return 2.6;"));
+// V3.2749 owner walk law supersedes the 2.3/2.6 bases:
+// adult+manager = authored clip pace 1.7, child 1.9,
+// elder 1.15 (guard v32749 measures displacement).
+ok('adult base authored 1.7 elder 1.15',
+  people.includes("case 'elder':\n      return 1.15;") &&
+  people.includes('return AUTHORED_WALK_SPEED;'));
+ok('child base 1.9',
+  people.includes("case 'child':\n      return 1.9;"));
 ok('mill and field 0.85x',
   people.includes('a.speed * 0.85 * a.paceFactor * dt') &&
   !people.includes('a.speed * 0.8 * a.paceFactor'));

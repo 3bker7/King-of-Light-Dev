@@ -8,6 +8,7 @@ import { visualRandom, CHILD_GARDEN_PLAY_CHANCE } from './visualRng';
 import { turnToward, gaitBlendStep } from './gaitMotion';
 import {
   citizenModel, clipForCitizen, type CitizenRig,
+  AUTHORED_WALK_SPEED, WALK_CLIP_SECONDS,
 } from './citizenModel';
 import { actionPose, actionForRole, runFactorForSpeed } from './actionPose';
 import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
@@ -812,6 +813,33 @@ export const THEME_GOING_TEXT: Record<ThemeId, string> = {
   cemetery: 'في طريقه إلى المقبرة لزيارة قبر عزيز',
 };
 
+/** V3.2749 owner defect: the WAITING card named no
+ *  destination («ينتظر — لا يوجد طريق سالك الآن» at 04:39
+ *  before a flax shift told Ahmed nothing). The card now
+ *  names where he was heading (targetThemeId) and why he
+ *  stands, gender-true, under 12 words for every theme. */
+export function waitingDestinationText(
+  targetThemeId: ThemeId | null,
+  isFemale = false,
+): string {
+  if (!targetThemeId) return WAITING_NO_PATH_TEXT;
+  const verb = isFemale ? 'تنتظر' : 'ينتظر';
+  if (targetThemeId === 'house') {
+    return `${verb} — لا طريق سالك إلى ${isFemale ? 'بيتها' : 'بيته'} الآن`;
+  }
+  const place = THEME_GOING_TEXT[targetThemeId]
+    .replace('في طريقه إلى ', '');
+  return `${verb} — لا طريق سالك إلى ${place} الآن`;
+}
+
+/** V3.2749: one quiet wait for an unreachable destination —
+ *  25-45s standing calmly, never a 4-6.5s re-route loop all
+ *  night. A layout change (road/bridge opens) or a schedule
+ *  phase change still recovers him at once. */
+export function waitingRetrySeconds(id: number, gameDay: number): number {
+  return 25 + deterministicUnit(id * 29 + gameDay) * 20;
+}
+
 export const THEME_ARRIVED_TEXT: Record<ThemeId, string> = {
   palace: 'في ساحة قصر الحاكم',
   diamond_shop: 'يتفرّج على التصاميم في صندوق الماس',
@@ -1063,17 +1091,28 @@ export function themeToWorkerRole(themeId: ThemeId): CitizenRoleId | null {
   return professionForTheme(themeId) as CitizenRoleId | null;
 }
 
-function getBaseSpeedForRole(role: CitizenRoleId): number {
+export function getBaseSpeedForRole(role: CitizenRoleId): number {
+  // V3.2749 owner: «حركتهم سريعه جدا» at default 1x — adult
+  // 2.3 (max ~3.04 with variation/pace) against an authored
+  // 1.7 clip. The clip pace is now the ground pace.
   switch (role) {
     case 'elder':
-      return 1.25; // V3.2518
-    case 'manager':
-      return 2.3;
+      return 1.15;
     case 'child':
-      return 2.6;
+      return 1.9;
     default:
-      return 2.3; // V3.2518
+      return AUTHORED_WALK_SPEED; // adult + manager: 1.7
   }
+}
+
+/** V3.2749: per-citizen pace, +-5% around the role base
+ *  (was +-15%) — every adult stays 1.615-1.785 u/s at 1x,
+ *  a 10u tile takes >=5.6s, nobody hurries like a runner. */
+export function citizenWalkSpeed(
+  role: CitizenRoleId, id: number,
+): number {
+  const variation = 0.95 + deterministicUnit(id * 7 + 3) * 0.1;
+  return getBaseSpeedForRole(role) * variation;
 }
 
 /**
@@ -1108,19 +1147,14 @@ function gaitCharacterFor(id: number): {
  * citizen's feet slide while his body moves.
  */
 export function gaitPhasePerUnit(role: CitizenRoleId): number {
-  switch (role) {
-    case 'elder':
-      // V3.2521: leg-length law k = 3.415 / stature.
-      // Old freq/speed k dragged elder feet +38%.
-      return 3.415;
-    case 'child':
-      // V3.2521: stature 0.6; old k left feet 31% behind.
-      return 3.415 / 0.6;
-    case 'manager':
-      return 7.4 / 2.3;
-    default:
-      return 7.4 / 2.0;
-  }
+  // V3.2749: derived from the authored clip itself — one
+  // full cycle (2pi) per AUTHORED_WALK_SPEED x
+  // WALK_CLIP_SECONDS of ground, scaled by stature (child
+  // 0.6). Adult cadence at 1.7 u/s = 1.92 steps/s, and the
+  // procedural feet and the GLB clip finally agree.
+  const adult = (2 * Math.PI) /
+    (AUTHORED_WALK_SPEED * WALK_CLIP_SECONDS);
+  return role === 'child' ? adult / 0.6 : adult;
 }
 
 /** Citizen-life round 2: subtle step bob per role (world units). */
@@ -2969,6 +3003,13 @@ export class PeopleAgentsManager {
    */
   private stepMill(a: LivingAgent, dt: number): boolean {
     if (!a.group.visible || a.insideBuilding || !this.streetGrid) return false;
+    // V3.2749 quiet wait: a citizen whose road is closed
+    // stands calmly (rest pose) instead of pacing mill
+    // steps around the blockage all night.
+    if (a.state === 'WAITING' && !a.pathReachable) {
+      a.millTarget = null;
+      return false;
+    }
     if (a.millTarget) {
       const dx = a.millTarget.x - a.x;
       const dz = a.millTarget.z - a.z;
@@ -4506,7 +4547,8 @@ export class PeopleAgentsManager {
       agent.waypoints = [];
       agent.pathReachable = false;
       agent.state = 'WAITING';
-      agent.stateTimer = 4.0;
+      agent.stateTimer =
+        waitingRetrySeconds(agent.id, this.gameDay);
       return;
     }
 
@@ -4527,7 +4569,8 @@ export class PeopleAgentsManager {
       agent.waypoints = [];
       agent.pathReachable = false;
       agent.state = 'WAITING';
-      agent.stateTimer = 30;
+      agent.stateTimer =
+        waitingRetrySeconds(agent.id, this.gameDay);
       return;
     }
 
@@ -4699,9 +4742,10 @@ export class PeopleAgentsManager {
     agent.pathReachable = false;
     if (result.waypoints.length === 0) {
       agent.state = 'WAITING';
-      agent.stateTimer = waitingForFieldExit
-        ? 6 + deterministicUnit(agent.id * 29 + this.gameDay) * 6
-        : 25 + deterministicUnit(agent.id * 29 + this.gameDay) * 20;
+      // V3.2749: field-exit waits join the same quiet
+      // 25-45s law; a layout change wakes him at once.
+      agent.stateTimer =
+        waitingRetrySeconds(agent.id, this.gameDay);
     }
   }
 
@@ -5211,7 +5255,7 @@ export class PeopleAgentsManager {
           px = path.waypoints[w].x;
           pz = path.waypoints[w].z;
         }
-        const walkSeconds = pathLen / 2.0;
+        const walkSeconds = pathLen / AUTHORED_WALK_SPEED;
         this.offscreenPrayerTimers.set(att.citizenId, {
           sessionId: session.id,
           mosqueCubeId: att.mosqueCubeId,
@@ -6543,9 +6587,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               : existing.isFemale
                 ? FEMALE_NAMES[existing.id % FEMALE_NAMES.length]
                 : MALE_NAMES[existing.id % MALE_NAMES.length];
-            const baseSpeed = getBaseSpeedForRole(spec.role);
-            const speedVar = 0.85 + deterministicUnit(existing.id * 7 + 3) * 0.3;
-            existing.speed = baseSpeed * speedVar;
+            existing.speed = citizenWalkSpeed(spec.role, existing.id);
 
             existing.wardrobeKey = spec.citizen
               ? this.renderKeyOf(spec.citizen)
@@ -6735,8 +6777,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             : isFemale
               ? FEMALE_NAMES[id % FEMALE_NAMES.length]
               : MALE_NAMES[id % MALE_NAMES.length];
-          const baseSpeed = getBaseSpeedForRole(spec.role);
-          const speedVar = 0.85 + deterministicUnit(id * 7 + 3) * 0.3; // +-15%
+          const baseSpeed = citizenWalkSpeed(spec.role, id);
 
           // Spawn cleanly on valid doorstep / palace courtyard anchor (never inside walls or water)
           const startAnchor =
@@ -6798,7 +6839,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             yieldFactor: 1,
             failedDestKey: null,
             failedDestDay: -1,
-            speed: baseSpeed * speedVar,
+            speed: baseSpeed,
             state: 'AT_HOME',
             lastSchedulePhase: 'home_morning',
             stateTimer: deterministicUnit(id * 11) * 1.2,
@@ -7820,7 +7861,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               enterDoorTimer: 0,
               enterStartX: wx,
               enterStartZ: wz,
-              speed: 2.25,
+              speed: AUTHORED_WALK_SPEED,
               sepX: 0,
               sepZ: 0,
               claimPoint: null,
@@ -8465,7 +8506,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       let destinationAr: string;
       switch (a.state) {
         case 'WAITING':
-          destinationAr = WAITING_NO_PATH_TEXT;
+          destinationAr =
+            waitingDestinationText(a.targetThemeId, a.isFemale);
           break;
         case 'AT_HOME':
           // Mega-audit Tier 1 (V1): a sick citizen at home is RESTING
@@ -9095,7 +9137,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         if (!wp) {
           if (!a.pathReachable) {
             a.state = 'WAITING';
-            a.stateTimer = 4.0 + visualRandom() * 2.5;
+            a.stateTimer = waitingRetrySeconds(a.id, this.gameDay);
           } else {
             this.assignNextRoutine(a);
           }
@@ -9115,7 +9157,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               if (!a.pathReachable) {
                 // Element 2.5: Reached nearest free cell to isolated target -> wait cleanly
                 a.state = 'WAITING';
-                a.stateTimer = 4.0 + visualRandom() * 2.5;
+                a.stateTimer = waitingRetrySeconds(a.id, this.gameDay);
               } else if (a.state === 'TO_WORK') {
                 if (a.workSpot && INDOOR_SERVICE_THEMES.has(a.workSpot.themeId)) {
                   this.beginEnteringBuilding(

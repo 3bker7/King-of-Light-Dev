@@ -119,13 +119,21 @@ export function clipForCitizen(input: {
  *  feet ~40% behind the ground. Authored stride is
  *  1.7 u/s at adult stature; clamps scale with it so
  *  feet never blur or crawl at any height. */
+/** V3.2749 owner walk law: the authored clip pace IS the
+ *  citizen ground speed at 1x — one constant for the clip,
+ *  the body, the gait and every walk-time estimate, so feet
+ *  and ground can never disagree again (adult was 2.3). */
+export const AUTHORED_WALK_SPEED = 1.7;
+export const WALK_CLIP_SECONDS = 1.04;
+
 export function walkTimeScale(
   speed: number, heightScale = 1,
 ): number {
   if (!Number.isFinite(speed)) return 1;
   const h = Number.isFinite(heightScale) && heightScale > 0
     ? Math.min(1.4, Math.max(0.4, heightScale)) : 1;
-  return Math.min(1.9 / h, Math.max(0.5, speed / (1.7 * h)));
+  return Math.min(1.9 / h,
+    Math.max(0.5, speed / (AUTHORED_WALK_SPEED * h)));
 }
 
 export interface CitizenRigOptions {

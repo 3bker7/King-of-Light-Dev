@@ -22,6 +22,7 @@ import {
   computeStreetPath, isCellWalkable, isPointOverWaterForGrid,
 } from './streetPathing';
 import { worldToCell } from './worldMath';
+import { AUTHORED_WALK_SPEED } from './citizenModel';
 
 export interface NeighbourDoorstep { x: number; z: number }
 export interface NeighbourWalker {
@@ -146,7 +147,7 @@ function makeWalker(
 ): NeighbourWalker {
   const w: NeighbourWalker = {
     uid, index, x: 45, z: 45, toX: 45, toZ: 45,
-    speed: 2, phase: 0, pause: 0, heading: 0,
+    speed: AUTHORED_WALK_SPEED, phase: 0, pause: 0, heading: 0,
     rngState: ((seed ^ 0x9e3779b9) + Math.imul(index + 1, 2654435761)) >>> 0,
   };
   const from = doorsteps[Math.floor(nextRand(w) * doorsteps.length)];
@@ -159,7 +160,7 @@ function makeWalker(
       w.x = sx; w.z = sz; break;
     }
   }
-  w.speed = 1.6 + nextRand(w) * 0.8; // 1.6..2.4 u/s, owner pace
+  w.speed = AUTHORED_WALK_SPEED * (0.95 + nextRand(w) * 0.1); // V3.2749: 1.615..1.785 u/s, owner pace
   w.phase = nextRand(w) * Math.PI * 2;
   pickTarget(w, doorsteps, planner);
   // V3.2643: spawn facing his leg — heading stayed 0
