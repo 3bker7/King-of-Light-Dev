@@ -51,7 +51,17 @@ const NOON_HEMI_GROUND_HEX = 0xcaa96a;
 const NOON_FOG_HEX = 0xe8d9b0;
 const NOON_SKY_HEX = 0xdbe6dc;
 
-// Warm golden dawn/dusk tint colors
+// V3.2754: dawn and dusk are two of the owner's four lighting
+// modes, but one shared golden palette made mirrored 05:45 and
+// 18:15 bit-identical. Dawn is pale peach (cool, fresh); dusk
+// keeps the deep amber below. Noon/night anchors untouched.
+const DAWN_SUN_HEX = 0xffc490;
+const DAWN_HEMI_SKY_HEX = 0xf0d3b8;
+const DAWN_HEMI_GROUND_HEX = 0xc7a271;
+const DAWN_FOG_HEX = 0xe6c69e;
+const DAWN_SKY_HEX = 0xecc9a3;
+
+// Warm golden dusk tint colors (deep amber sunset)
 const GOLDEN_SUN_HEX = 0xff9442;
 const GOLDEN_HEMI_SKY_HEX = 0xf4b684;
 const GOLDEN_HEMI_GROUND_HEX = 0xb57c4b;
@@ -131,6 +141,13 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
 
   // Golden low-sun tint peaks during dawn & dusk, strictly 0 at noon (12:00) and full night
   const goldenFactor = Math.sin(dayElevation * Math.PI);
+  const morning = secondsOfDay < NOON_S;
+  const goldenSunHex = morning ? DAWN_SUN_HEX : GOLDEN_SUN_HEX;
+  const goldenHemiSkyHex = morning ? DAWN_HEMI_SKY_HEX : GOLDEN_HEMI_SKY_HEX;
+  const goldenHemiGroundHex = morning
+    ? DAWN_HEMI_GROUND_HEX : GOLDEN_HEMI_GROUND_HEX;
+  const goldenFogHex = morning ? DAWN_FOG_HEX : GOLDEN_FOG_HEX;
+  const goldenSkyHex = morning ? DAWN_SKY_HEX : GOLDEN_SKY_HEX;
 
   // Directional light intensity: 0.68 moonlight -> 2.55 noon anchor.
   // Restored pre-break readable natural night (values from before
@@ -150,11 +167,11 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     NOON_SUN_HEX,
     Math.min(1, dayElevation * 1.45)
   );
-  const sunColorHex = lerpColorHex(baseLightHex, GOLDEN_SUN_HEX, goldenFactor * 0.68);
+  const sunColorHex = lerpColorHex(baseLightHex, goldenSunHex, goldenFactor * 0.68);
 
   // Hemisphere sky/ground & intensity
   const hemiSkyBase = lerpColorHex(NIGHT_HEMI_SKY_HEX, NOON_HEMI_SKY_HEX, 1 - darkness);
-  const hemiSkyHex = lerpColorHex(hemiSkyBase, GOLDEN_HEMI_SKY_HEX, goldenFactor * 0.5);
+  const hemiSkyHex = lerpColorHex(hemiSkyBase, goldenHemiSkyHex, goldenFactor * 0.5);
 
   const hemiGroundBase = lerpColorHex(
     NIGHT_HEMI_GROUND_HEX,
@@ -163,17 +180,17 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   );
   const hemiGroundHex = lerpColorHex(
     hemiGroundBase,
-    GOLDEN_HEMI_GROUND_HEX,
+    goldenHemiGroundHex,
     goldenFactor * 0.35
   );
   const hemiIntensity = lerp(0.3, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
-  const fogColorHex = lerpColorHex(fogBase, GOLDEN_FOG_HEX, goldenFactor * 0.52);
+  const fogColorHex = lerpColorHex(fogBase, goldenFogHex, goldenFactor * 0.52);
 
   const skyBase = lerpColorHex(NIGHT_SKY_HEX, NOON_SKY_HEX, 1 - darkness);
-  const skyColorHex = lerpColorHex(skyBase, GOLDEN_SKY_HEX, goldenFactor * 0.5);
+  const skyColorHex = lerpColorHex(skyBase, goldenSkyHex, goldenFactor * 0.5);
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
   const exposure = lerp(0.88, 1.08, dayElevation); // noon 1.08 kept
