@@ -25,7 +25,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const wc = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const derive = (advisor as any).deriveFirstStep;
 
-ok('version is V3.2751', GAME_VERSION === 'V3.2751', GAME_VERSION);
+ok('version at least V3.2748', Number(GAME_VERSION.replace('V3.', '')) >= 2748, GAME_VERSION);
 ok('guard in curated list', readFileSync('scripts/run-tests.mjs', 'utf8')
   .includes("'tests/v32748-advisor-actionability-test.ts'"));
 ok('shop costs unchanged 60/wood2/stone1',

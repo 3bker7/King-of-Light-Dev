@@ -1894,6 +1894,7 @@ export const CURATED = [
   'tests/v32750-portrait-panel-reachability-test.ts',
   'tests/v32751-worker-seat-integrity-test.ts',
   'tests/v32752-clarity-pack-test.ts',
+  'tests/v32753-curated-stale-pin-heal-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
