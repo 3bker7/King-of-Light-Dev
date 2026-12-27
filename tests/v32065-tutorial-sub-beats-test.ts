@@ -37,8 +37,10 @@ ok('standing building completes every beat',
 ok('current beat helper',
   tut.currentTutorialBeat?.(b1)?.id === 'choose');
 const plain = tut.tutorialStepById('welcome-treasury');
-ok('non-build step has no beats',
-  (tut.tutorialBeats?.(plain, [], []) ?? [1]).length === 0);
+// V3.2747: welcome walks one real treasury press now.
+ok('welcome has one open beat',
+  (tut.tutorialBeats?.(plain, [], []) ?? []).length === 1 &&
+  tut.tutorialBeats?.(plain, [], [])[0]?.id === 'open');
 for (const b of b0)
   ok(`beat line under 12 words: ${b.id}`,
     b.labelAr.split(/\s+/).length < 12, b.labelAr);

@@ -11,6 +11,7 @@ import {
   loadTutorialProgress, saveTutorialProgress, tutorialAdvance,
   tutorialSkipChapter, tutorialResumeIndex, tutorialStepContextLabel,
   tutorialPracticeHintAr, tutorialCardPlacement, tutorialArrowSide,
+  tutorialArrowCenterX,
   tutorialObstacleRects, tutorialSafeTop,
   filterOccludedProtectedRects,
   tutorialReactionAr, clampGlowRing, tutorialBeats,
@@ -1163,17 +1164,23 @@ export function TutorialOverlay({ identity, active, presented = false,
         <div aria-hidden data-tutorial-guide-ring
           className={`${idleHint && idleHint.level >= 2 ? 'tutorial-pulse-strong' : 'tutorial-pulse'} pointer-events-none fixed rounded-2xl border-4 border-[#F2CA6B] bg-transparent shadow-[0_0_24px_6px_rgba(242,202,107,.75)]`}
           style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }}>
-          {tutorialArrowSide(ring, window.innerHeight) === 'below'
-            ? <span aria-hidden className="tutorial-arrow absolute -bottom-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▲</span>
-            : <span aria-hidden className="tutorial-arrow absolute -top-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>}
+          {(() => { const cx = tutorialArrowCenterX(ring, window.innerHeight);
+            if (cx === null) return null;
+            const st = { left: cx - ring.x };
+            return tutorialArrowSide(ring, window.innerHeight) === 'below'
+            ? <span aria-hidden style={st} className="tutorial-arrow absolute -bottom-7 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▲</span>
+            : <span aria-hidden style={st} className="tutorial-arrow absolute -top-7 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>; })()}
         </div>
       )}
       {ring && beat?.target.kind === 'place' && (
         <div aria-hidden className={`${idleHint && idleHint.level >= 2 ? 'tutorial-pulse-strong' : 'tutorial-pulse'} fixed rounded-2xl border-4 border-[#F2CA6B] shadow-[0_0_24px_6px_rgba(242,202,107,.75)]`}
           style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }}>
-          {tutorialArrowSide(ring, window.innerHeight) === 'below'
-            ? <span className="tutorial-arrow absolute -bottom-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▲</span>
-            : <span className="tutorial-arrow absolute -top-7 left-1/2 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>}
+          {(() => { const cx = tutorialArrowCenterX(ring, window.innerHeight);
+            if (cx === null) return null;
+            const st = { left: cx - ring.x };
+            return tutorialArrowSide(ring, window.innerHeight) === 'below'
+            ? <span aria-hidden style={st} className="tutorial-arrow absolute -bottom-7 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▲</span>
+            : <span aria-hidden style={st} className="tutorial-arrow absolute -top-7 -translate-x-1/2 text-2xl font-black text-[#C9962E]">▼</span>; })()}
         </div>
       )}
       {!ring && offHint && offHint.dir !== 'hidden' && (

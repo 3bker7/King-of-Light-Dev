@@ -31,13 +31,17 @@ const tut: any = await import('../src/game/tutorial');
 const words = (s: string) =>
   (s ?? '').split(/\s+/).filter(Boolean).length;
 const step = tut.tutorialStepById('welcome-treasury');
-ok('welcome stays zero-reward, no practice invented',
-  step?.rewardGold === 0 && !step?.practiceFlag &&
+// V3.2747: welcome stays zero-reward; practice is the
+// real treasury opening, not فهمت alone.
+ok('welcome zero-reward, treasury practice',
+  step?.rewardGold === 0 &&
+  step?.practiceFlag === 'treasury-opened' &&
   !step?.practiceTheme, JSON.stringify(step));
 const beats = tut.tutorialBeats(step, [], [], 1);
-ok('welcome has no beats (by design)', beats.length === 0);
-ok('finish is the فهمت press',
-  tut.practiceDone(step, [], []) === true &&
+ok('welcome has one open beat', beats.length === 1 && beats[0].id === 'open');
+ok('finish is the real opening, then celebrate',
+  tut.practiceDone(step, [], []) === false &&
+  tut.practiceDone(step, [], ['treasury-opened']) === true &&
   tut.tutorialPressOutcome(true, false) === 'celebrate');
 // Idle hints name the real button, never the text.
 const idle8 = tut.tutorialIdleHint(step, beats, 8000);
@@ -45,11 +49,12 @@ ok('8s hint points at the lit treasury (true)',
   idle8?.textAr === 'بص على المكان المضيء، أنا معاك.',
   idle8?.textAr);
 const idle20 = tut.tutorialIdleHint(step, beats, 20000);
-ok('20s hint names the فهمت button',
-  idle20?.textAr === 'لسه معاك: زر فهمت تحت', idle20?.textAr);
+// V3.2747: hint names the real beat press.
+ok('20s hint names the treasury press',
+  idle20?.textAr === 'لسه معاك: اضغط ذهب الخزينة فوق', idle20?.textAr);
 const idle40 = tut.tutorialIdleHint(step, beats, 40000);
-ok('40s hint orders the فهمت button, not the text',
-  idle40?.textAr === 'اضغط دلوقتي: زر فهمت تحت' &&
+ok('40s hint orders the treasury press, not the text',
+  idle40?.textAr === 'اضغط دلوقتي: اضغط ذهب الخزينة فوق' &&
   !idle40.textAr.includes('دي خزنتك'), idle40?.textAr);
 ok('hints under 12 words',
   words(idle20.textAr) < 12 && words(idle40.textAr) < 12);

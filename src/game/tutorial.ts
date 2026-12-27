@@ -56,13 +56,15 @@ export interface TutorialStep {
 export const TUTORIAL_STEPS: TutorialStep[] = [
   // Chapter 1 — the first minutes: see, build, drink, eat, live.
   { id: 'welcome-treasury', chapter: 1, titleAr: 'أهلًا بك يا ملك',
-    textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 0 },
+    textAr: 'دي خزنتك، ذهبك هنا يبني مملكتك.', targetAr: 'ذهب الخزينة', rewardGold: 0,
+    // V3.2747: real event, not فهمت alone — pressing the
+    // gold chip (or «وديني هناك») opens the treasury.
+    practiceFlag: 'treasury-opened', doorLabelAr: 'اضغط ذهب الخزينة فوق',
+    practiceHintAr: 'اضغط ذهب الخزينة فوق الأول.' },
   { id: 'build-menu', chapter: 1, titleAr: 'ابنِ من هنا',
     textAr: 'البئر أول مبنى، الماء يوصل للناس.', targetAr: 'الغذاء والزراعة', rewardGold: 2, practiceFlag: 'build-placed', doorLabelAr: 'افتح الغذاء والزراعة', useLabelAr: 'اختر بطاقة بئر ماء', useTargetAr: 'بطاقة بناء بئر ماء', practiceHintAr: 'حطه على علامة مضيئة.' },
   { id: 'water-well', chapter: 1, titleAr: 'الماء أولًا',
     textAr: 'ابنِ بئرًا شغالًا، الماء المخزن وحده ما يوصلش.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'well', practiceHintAr: 'البئر مش شغال: ابنِه أو ادفع صيانته.' },
-  { id: 'food-shop', chapter: 1, titleAr: 'الأكل يوصل بالمحل',
-    textAr: 'ابنِ محلًا، الناس تشتري أكلها منه.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'shop', practiceHintAr: 'المحل محتاج عامل شغال يبيع للناس.' },
   { id: 'house-work', chapter: 1, titleAr: 'بيت للناس',
     textAr: 'ابنِ بيتًا، الناس تسكن فيه.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'house', practiceHintAr: 'لسه مفيش بيت واقف.' },
   { id: 'advisor-goals', chapter: 1, titleAr: 'أنا معاك دايمًا',
@@ -70,6 +72,11 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   // Chapter 2 — growing: chains, services, satisfaction.
   { id: 'chain-build', chapter: 2, titleAr: 'سلاسل البناء',
     textAr: 'القمح يبقى دقيق، والدقيق يبقى خبز.', targetAr: 'قائمة البناء', rewardGold: 3, practiceFlag: 'bread-stocked', practiceHintAr: 'لسه مفيش خبز: شغّل حلقات السلسلة بطاقمها.' },
+  // V3.2747: production before shop — the shop is asked
+  // only after the bread chain stocks something sellable
+  // (was chapter 1, before any production: empty lesson).
+  { id: 'food-shop', chapter: 2, titleAr: 'الأكل يوصل بالمحل',
+    textAr: 'الآن ابنِ المحل؛ عندك ما تبيعه.', targetAr: 'قائمة البناء', rewardGold: 2, practiceTheme: 'shop', practiceHintAr: 'المحل محتاج عامل شغال يبيع للناس.' },
   { id: 'staff-service', chapter: 2, titleAr: 'الخدمة بطاقمها',
     textAr: 'الخدمة تشتغل لما يكون فيها عمال.', targetAr: 'قائمة البناء', rewardGold: 3, practiceThemes: ['clinic', 'school', 'theater', 'cafe', 'restaurant', 'cemetery'], practiceHintAr: 'شغّل خدمة بطاقمها أو ابنِ مقبرة.' },
   { id: 'satisfaction', chapter: 2, titleAr: 'رضا الناس',
@@ -1244,6 +1251,48 @@ export function tutorialArrowSide(
   return ring.y + ring.h + 36 > vh ? 'above' : 'below';
 }
 
+/** V3.2747 guide-place decision: every «وديني هناك» press
+ *  answers — never the old silent return. Camera flies only
+ *  in target-found, to the real computed mark; guiding never
+ *  chooses/clears the player's card and never builds/buys. */
+export type TutorialGuidePlaceState =
+  'target-found' | 'no-active-theme' | 'theme-changed' |
+  'no-valid-target';
+export function tutorialGuidePlaceDecision(
+  requestedTheme: string | null,
+  currentTheme: string | null,
+  hasValidTarget: boolean,
+): { state: TutorialGuidePlaceState; textAr: string; fly: boolean } {
+  if (!requestedTheme) return { state: 'no-active-theme',
+    textAr: 'اختر بطاقة المبنى أولًا، ثم اطلب التوجيه.', fly: false };
+  if (currentTheme !== requestedTheme)
+    return { state: 'theme-changed',
+      textAr: 'تغيّر اختيار المبنى؛ اختره مجددًا.', fly: false };
+  if (!hasValidTarget) return { state: 'no-valid-target',
+    textAr: 'لا يوجد مكان صالح لهذا المبنى الآن.', fly: false };
+  return { state: 'target-found',
+    textAr: 'وجدت مكانًا مناسبًا؛ اتبع العلامة المضيئة.', fly: true };
+}
+
+/** V3.2747: the guide arrow never covers the version stamp
+ *  (live 456px2: arrow [8,754 24x32] over stamp [8,757
+ *  72x19] at 390x844). Stamp zone: left 8, safe right 104,
+ *  top vh-93 (dock 70 + bottom 4 + line 19). Arrow centre
+ *  shifts right inside the ring span when it can clear the
+ *  stamp; a narrow ring hides the arrow — the one glow
+ *  ring and «وديني هناك» still point, nothing misleads. */
+export function tutorialArrowCenterX(
+  ring: TutorialRect, vh: number): number | null {
+  const side = tutorialArrowSide(ring, vh);
+  const arrowY = side === 'above' ? ring.y - 28 : ring.y + ring.h - 4;
+  const center = ring.x + ring.w / 2;
+  const hitsStamp = center - 12 < 104 && center + 12 > 8 &&
+    arrowY < vh - 70 && arrowY + 32 > vh - 93;
+  if (!hitsStamp) return center;
+  const shifted = 104 + 12;
+  return shifted <= ring.x + ring.w - 12 ? shifted : null;
+}
+
 /** V3.2069 owner defect «مفيش تاثير»: one visible celebration
  *  beat on every finish — live practice or a فهمت press on a
  *  non-practice / already-standing step alike. Light: under
@@ -1340,7 +1389,7 @@ export function tutorialTargetKey(t: TutorialTarget): string {
     : t.kind === 'place' ? `place:${t.theme}` : 'none';
 }
 export interface TutorialBeat {
-  id: 'open' | 'choose' | 'place' | 'use' | 'locked';
+  id: 'open' | 'choose' | 'place' | 'use' | 'locked' | 'wait';
   labelAr: string;
   targetAr: string;
   target: TutorialTarget;
@@ -1425,6 +1474,24 @@ export function tutorialBeats(step: TutorialStep,
     ...(step.practiceTheme ? [step.practiceTheme] : []),
     ...(step.practiceThemes ?? []),
   ];
+  // V3.2747: welcome walks one real press — the gold chip
+  // glows, «وديني هناك» opens it, the opened flag finishes.
+  if (step.id === 'welcome-treasury') {
+    return [{ id: 'open', labelAr: 'اضغط ذهب الخزينة فوق',
+      targetAr: 'ذهب الخزينة',
+      target: { kind: 'panel', id: 'welcome-treasury' },
+      done: practiceFlags.includes('treasury-opened') }];
+  }
+  // V3.2747: never ask for a shop with nothing sellable
+  // (raw wheat/flour do not count — App passes the flag
+  // from advisorHasSellableFood). A standing shop or a
+  // guide replay still walks/completes normally.
+  if (step.id === 'food-shop' && !replay &&
+      !buildingThemes.includes('shop') &&
+      !practiceFlags.includes('sellable-food')) {
+    return [{ id: 'wait', labelAr: 'استنى أكل يجهز للبيع',
+      targetAr: '', target: { kind: 'none' }, done: false }];
+  }
   // V3.2474 owner defect: «ابنِ من هنا» glowed the
   // whole dock nav («قائمة البناء») and any card
   // («بطاقة بناء» prefix), then finished at choosing

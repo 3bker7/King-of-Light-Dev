@@ -48,7 +48,11 @@ const well = steps.find((x: any) => x.id === 'water-well');
 ok('practice not done empty', tut.practiceDone?.(well, []) === false);
 ok('practice done when built', tut.practiceDone?.(well, ['well']) === true);
 ok('practice other building no', tut.practiceDone?.(well, ['house']) === false);
-ok('non-practice step done', tut.practiceDone?.(steps[0], []) === true);
+// V3.2747: welcome is real practice now (treasury-opened),
+// not فهمت alone — done only with the opened flag.
+ok('welcome practice needs real opening',
+  tut.practiceDone?.(steps[0], []) === false &&
+  tut.practiceDone?.(steps[0], [], ['treasury-opened']) === true);
 ok('every line under 12 words', steps.every((s: any) =>
   s.textAr.trim().split(/\s+/).length < 12));
 
