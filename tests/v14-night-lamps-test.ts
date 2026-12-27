@@ -62,7 +62,10 @@ ok(meshes.length > 0 && meshes.every((m) => m.material?.isMeshBasicMaterial),
 lamps.updateGlow(1);
 const pools = meshes.filter((m) => m.name === 'lamp-pool-instances');
 ok(pools.length === 1, 'warm pool instanced disc (1 lamp on 9 lands)');
-ok(pools.every((p) => p.visible && p.material.opacity >= 0.5),
+// V3.2755: later deliberate law superseded the old >= 0.5 demand —
+// V3.1058 clearly visible >= 0.4, V3.1256 softer natural <= 0.45.
+ok(pools.every((p) => p.visible && p.material.opacity >= 0.4 &&
+  p.material.opacity <= 0.45),
   'pools visible at night');
 lamps.updateGlow(0);
 ok(pools.every((p) => !p.visible || p.material.opacity === 0),
