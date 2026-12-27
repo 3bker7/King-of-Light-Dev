@@ -1,6 +1,6 @@
 {
- "version": "V3.2742",
- "digest": "314408adf4d727d10e89b3fa6dd553bd15dc525c864c848a85771c9579f146ae",
+ "version": "V3.2743",
+ "digest": "1d3e24eb7e7d845b4c76f3b39befc10cbeeaef9f14bf913ba52baaa37a9ee2d8",
  "files": [
   {
    "path": "index.html",
@@ -1696,8 +1696,8 @@
   },
   {
    "path": "src/game/inventoryAuthority.ts",
-   "sha256": "bd456bf8abf7c4293de0b7414c8165f01f25371a693829661ca3557e0fe557f8",
-   "size": 15624,
+   "sha256": "f57f4d0bfec6a4313920ad3a639844ced87f63026f51b658a32ce288d94e06e1",
+   "size": 16080,
    "class": "src"
   },
   {
@@ -2134,8 +2134,8 @@
   },
   {
    "path": "src/game/productionLedger.ts",
-   "sha256": "dd8c6ccd02855312186d9f2e6ef1e21efce73962daeaecef0cefb69cf84bf0e0",
-   "size": 68537,
+   "sha256": "7d177066213349726b07ad9d25279b3bd9a6e9493ee9eb89cfc114962029e8c2",
+   "size": 68939,
    "class": "src"
   },
   {
@@ -2410,7 +2410,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b51f3603bcc3881fcd1c924bb990f145dfd3433a583c693840b4ebb353e24e19",
+   "sha256": "afc5393528cb0eece8986e3c9c93c6139d3050dd8d52fdcbb246bb32ab4bc064",
    "size": 15543,
    "class": "src"
   },

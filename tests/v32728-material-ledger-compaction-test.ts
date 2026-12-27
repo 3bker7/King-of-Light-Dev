@@ -98,8 +98,11 @@ check('runs and counters never rewind on compaction',
   && compacted.nextBatchNumber >= 777
   && compacted.nextMovementNumber >= 9999,
   `nextBatch=${compacted.nextBatchNumber} nextMovement=${compacted.nextMovementNumber}`);
-check('movementKeys match compacted movements',
-  Object.keys(compacted.movementKeys).length === compacted.movements.length);
+check('movementKeys retain historical external keys (V3.2743)',
+  compacted.movementKeys['opening:wood'] === true
+  && compacted.movementKeys['opening:stone'] === true
+  && Object.keys(compacted.movementKeys).length
+    === compacted.movements.length + 2);
 check('compacted save span collapses',
   JSON.stringify(compacted).length < JSON.stringify(bloated).length / 20,
   `${JSON.stringify(bloated).length} -> ${JSON.stringify(compacted).length}`);
@@ -230,7 +233,7 @@ const authoritySrc = readFileSync(
 const guardSrc = readFileSync(
   new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
 check('movement cap is 300', /const MOVEMENT_CAP = 300;/.test(authoritySrc));
-check('version V3.2742', guardSrc.includes("GAME_VERSION = 'V3.2742'"));
+check('version V3.2743', guardSrc.includes("GAME_VERSION = 'V3.2743'"));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

@@ -189,6 +189,14 @@ export function reconcileMaterialLedger(
         // runs are the duplicate-production registry and the counters
         // keep movement/batch ids unique across the restatement.
         ...(prevValid ? {
+          // V3.2743: historical external idempotency keys survive
+          // compaction; dropping them re-opened replay of an old
+          // transfer/sale/merge key. authority:* keys are
+          // regenerable from the preserved counter and may drop.
+          movementKeys: Object.fromEntries(
+            Object.keys(prevValid.movementKeys)
+              .filter((k) => !k.startsWith('authority:'))
+              .map((k) => [k, true as const])),
           runs: Object.fromEntries(Object.entries(prevValid.runs)
             .map(([id, r]) => [id, {
               ...r,

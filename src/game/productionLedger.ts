@@ -1191,8 +1191,16 @@ export function auditLedger(ledger: ProductionLedger): { ok: boolean; problems: 
       gone.set(m.resource, (gone.get(m.resource) ?? 0) + m.quantity);
     // transfer/sale/merge movements net to zero on hand by design.
   }
-  if (Object.keys(ledger.movementKeys).length !== keys.size)
-    problems.push('movementKeys registry does not match movements');
+  // V3.2743: historical external keys retained across compaction are
+  // allowed extras; every registry entry must still be a valid
+  // non-empty key with value true, and every current movement key
+  // must be registered (checked above).
+  for (const [k, v] of Object.entries(ledger.movementKeys)) {
+    if (!isName(k) || v !== true)
+      problems.push(`movementKeys registry entry corrupt ${k}`);
+  }
+  if (Object.keys(ledger.movementKeys).length < keys.size)
+    problems.push('movementKeys registry missing movement keys');
   const onHand = new Map<ResourceId, number>();
   for (const [key, b] of Object.entries(ledger.batches)) {
     if (!b || typeof b !== 'object' || b.id !== key || !isName(b.resource)
