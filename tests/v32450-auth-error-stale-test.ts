@@ -21,7 +21,7 @@ const overlay = readFileSync('src/components/SharedWorldOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2450', GAME_VERSION === 'V3.2450', GAME_VERSION);
+ok('version at least V3.2450', Number(GAME_VERSION.replace('V3.', '')) >= 2450, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32450-auth-error-stale-test.ts'));
 ok('declared once beside promoMessage before closeFullPanelByKind',
@@ -41,8 +41,9 @@ ok('four shared close sites total',
   (app.match(/setSharedWorldOpen\(false\)/g) ?? []).length === 4,
   String((app.match(/setSharedWorldOpen\(false\)/g) ?? []).length));
 ok('manual sync success clears auth error, failure keeps it',
-  /setCloudSyncStatus\(res\.ok \? 'synced' : 'failed'\);\s+if \(res\.ok && epoch === authEpochRef\.current\) setAuthError\(null\);/.test(app) &&
-  app.includes('if (!res.ok && epoch === authEpochRef.current) {'));
+  /if \(worldToken === worldFetchTokenRef\.current\) setCloudSyncStatus\(res\.ok \? 'synced' : 'failed'\);/.test(app) &&
+  app.includes('if (res.ok && epoch === authEpochRef.current && worldToken === worldFetchTokenRef.current) setAuthError(null);') &&
+  app.includes('if (!res.ok && epoch === authEpochRef.current && worldToken === worldFetchTokenRef.current) {'));
 ok('attempt-start clears kept (sign-in/up/google/out)',
   (app.match(/setAuthBusy\(true\);\s+setAuthError\(null\);/g) ?? []).length === 4);
 ok('error faces kept in overlay (guest + signed-in)',

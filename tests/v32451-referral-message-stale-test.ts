@@ -21,7 +21,7 @@ const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2451', GAME_VERSION === 'V3.2451', GAME_VERSION);
+ok('version at least V3.2451', Number(GAME_VERSION.replace('V3.', '')) >= 2451, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32451-referral-message-stale-test.ts'));
 ok('declared once beside settingsModalOpen before closeFullPanelByKind',

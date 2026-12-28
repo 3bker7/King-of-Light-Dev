@@ -21,7 +21,7 @@ const overlay = readFileSync('src/components/SharedWorldOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2449', GAME_VERSION === 'V3.2449', GAME_VERSION);
+ok('version at least V3.2449', Number(GAME_VERSION.replace('V3.', '')) >= 2449, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32449-promo-message-stale-test.ts'));
 ok('declared once beside sharedWorldOpen before closeFullPanelByKind',
@@ -31,9 +31,9 @@ ok('declared once beside sharedWorldOpen before closeFullPanelByKind',
   app.indexOf('const [promoMessage, setPromoMessage]') <
     app.indexOf('const closeFullPanelByKind'));
 ok('escape/replacement close clears promo',
-  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }"));
+  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; }"));
 ok('X/backdrop close clears promo',
-  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }}'));
+  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; }}'));
 ok('all four close sites clear promo inline',
   (app.match(/setSharedWorldOpen\(false\); setPromoMessage\(null\); setAuthError\(null\);/g) ?? []).length === 4);
 ok('successful sign-out clears promo',

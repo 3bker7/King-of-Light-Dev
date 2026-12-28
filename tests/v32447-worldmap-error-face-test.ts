@@ -32,7 +32,7 @@ const fetcher = app.slice(
   app.indexOf('const refreshEmbassyAndMapState'),
   app.indexOf('const handleListMarketResource'));
 
-ok('version is V3.2447', GAME_VERSION === 'V3.2447', GAME_VERSION);
+ok('version at least V3.2447', Number(GAME_VERSION.replace('V3.', '')) >= 2447, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32447-worldmap-error-face-test.ts'));
 ok('fetcher failure sets shared error and stops busy',

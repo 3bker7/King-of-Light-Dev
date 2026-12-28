@@ -31,7 +31,7 @@ const fetcher = app.slice(
   app.indexOf('const refreshEmbassyAndMapState'),
   app.indexOf('const handleListMarketResource'));
 
-ok('version is V3.2446', GAME_VERSION === 'V3.2446', GAME_VERSION);
+ok('version at least V3.2446', Number(GAME_VERSION.replace('V3.', '')) >= 2446, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32446-embassy-open-doors-fetch-test.ts'));
 ok('return pill fetches after opening',
@@ -39,7 +39,7 @@ ok('return pill fetches after opening',
 ok('search embassies door fetches after opening',
   app.includes("else if (menuId === 'embassies') { setEmbassyOverlayOpen(true); void refreshEmbassyAndMapState(); }"));
 ok('both alliance doors fetch after opening',
-  (app.match(/onOpenAlliance=\{\(\) => \{ setEmbassyOverlayOpen\(true\); void refreshEmbassyAndMapState\(\); \}\}/g) ?? []).length === 2);
+  (app.match(/onOpenAlliance=\{\(\) => \{ closeScenePanelsOnPhone\(\); setEmbassyOverlayOpen\(true\); void refreshEmbassyAndMapState\(\); \}\}/g) ?? []).length === 2);
 ok('exactly eight embassy open doors',
   (app.match(/setEmbassyOverlayOpen\(true\)/g) ?? []).length === 8,
   String((app.match(/setEmbassyOverlayOpen\(true\)/g) ?? []).length));
