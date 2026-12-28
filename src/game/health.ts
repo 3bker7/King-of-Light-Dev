@@ -15,7 +15,7 @@ import { derivedClinicFee } from './pricing';
 import { makeSlotKey } from './production';
 import { formatSilverAr } from './silver';
 import { skillFactorForWorkers } from './skills';
-import { workingCitizenIds } from './workerCounts';
+import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import type {
   Citizen,
   CitizenIllness,
@@ -916,7 +916,8 @@ export function formatCitizenCardHealth(
   // B22: the treatment line quotes the LIVE fee, not the anchor.
   // Legacy callers without prices see the anchor fee (price index 1).
   prices?: PriceMap,
-  cubes?: readonly Cube[]
+  cubes?: readonly Cube[],
+  citizens?: readonly Citizen[]
 ): CitizenCardHealthView {
   const view = computeHealthView(citizen, totalMonths, cubes);
   let illnessLineAr: string | null = null;
@@ -936,12 +937,27 @@ export function formatCitizenCardHealth(
           ? view.illness.treatedMonths > 0
             ? `اتعالج في العيادة ${timesObjectCountAr(view.illness.treatedMonths)} — دواؤه ${unitsCountAr(d.medicineUnits)}\nوكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
             : `محتاج علاج في العيادة: ${unitsCountAr(d.medicineUnits)} دواء و\n${derivedClinicFee(d, prices)} ذهب في الشهر — لسه ما اتعالجش`
-          : cubes && !cubes.some(
-                (c) => c.owner === 'player' && !c.degraded &&
-                  (c.themeId === 'clinic' || c.secondThemeId === 'clinic')
-              )
-            ? 'مفيش عيادة — مستني علاج ومش هيخف لوحده'
-            : 'مرض خفيف — العيادة والراحة تخففه';
+          : (() => {
+              // V3.2808: recovery law needs an operating
+              // (staffed, non-degraded) clinic; a standing
+              // unstaffed clinic must not promise relief.
+              const clinics = (cubes ?? []).filter((c) =>
+                c.owner === 'player' &&
+                (c.themeId === 'clinic' || c.secondThemeId === 'clinic'));
+              if (!clinics.length)
+                return 'مفيش عيادة — مستني علاج ومش هيخف لوحده';
+              const seated = citizens && cubes
+                ? computeEmploymentCounts(cubes, citizens, totalMonths).bySlot
+                : null;
+              const operating = clinics.some((c) => !c.degraded &&
+                [0, 1].some((slot) =>
+                  (slot === 0 ? c.themeId : c.secondThemeId) === 'clinic' &&
+                  (seated?.get(clinicSlotKey(c.id, slot as SlotIndex))?.length ?? 0) > 0));
+              if (operating) return 'مرض خفيف — العيادة والراحة تخففه';
+              return clinics.every((c) => c.degraded)
+                ? 'العيادة واقفة صيانة — مش هيخف لوحده'
+                : 'مفيش طبيب في العيادة — مش هيخف لوحده';
+            })();
     }
   }
   return {
