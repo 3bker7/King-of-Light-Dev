@@ -26,7 +26,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2462', GAME_VERSION === 'V3.2462', GAME_VERSION);
+ok('version at least V3.2462', Number(GAME_VERSION.replace('V3.', '')) >= 2462, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32462-manual-sync-autherror-uid-race-test.ts'));
 

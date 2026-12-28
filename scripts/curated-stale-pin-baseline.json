@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32458-dev-news-logout-race-test.ts",
-  "tests/v32459-world-fetch-logout-race-test.ts",
-  "tests/v32460-manual-sync-signout-race-test.ts",
-  "tests/v32461-nearest-kingdoms-signout-race-test.ts",
-  "tests/v32462-manual-sync-autherror-uid-race-test.ts",
-  "tests/v32463-drawer-settings-reach-test.ts",
   "tests/v32464-header-fold-3300-test.ts",
   "tests/v32465-drawer-notifications-reach-test.ts",
   "tests/v32466-search-scene-panel-doors-test.ts",
