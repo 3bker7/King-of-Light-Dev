@@ -1942,6 +1942,7 @@ export const CURATED = [
   'tests/v32798-tutorial-build-beats-current-law-test.ts',
   'tests/v32799-tutorial-reduced-motion-css-test.ts',
   'tests/v32800-tutorial-slim-bar-gap-test.ts',
+  'tests/v32801-tutorial-options-reachable-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

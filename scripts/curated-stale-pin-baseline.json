@@ -97,7 +97,6 @@
   "tests/v32137-search-doors-expanded-test.ts",
   "tests/v32138-goals-chip-expanded-test.ts",
   "tests/v32139-provinces-chip-expanded-test.ts",
-  "tests/v32140-tutorial-options-expanded-test.ts",
   "tests/v32141-shares-help-expanded-test.ts",
   "tests/v32142-mizan-help-expanded-test.ts",
   "tests/v32143-mizan-help-unique-id-test.ts",

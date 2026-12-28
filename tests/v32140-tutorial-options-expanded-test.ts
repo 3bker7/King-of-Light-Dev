@@ -32,7 +32,8 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version at least V3.2801',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2801, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -41,7 +42,7 @@ const ov = readFileSync(
   'src/components/TutorialOverlay.tsx', 'utf8');
 const at = ov.indexOf('aria-label="خيارات التعليم"');
 const door = at >= 0
-  ? ov.slice(Math.max(0, at - 80), at + 360) : '';
+  ? ov.slice(Math.max(0, at - 200), at + 400) : '';
 ok('options button found once',
   at >= 0 &&
   ov.indexOf('aria-label="خيارات التعليم"', at + 1) === -1 &&
