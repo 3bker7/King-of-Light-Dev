@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32348-tutorial-bank-gate-test.ts",
-  "tests/v32349-tutorial-worldmap-gate-test.ts",
-  "tests/v32350-escape-inspected-visible-test.ts",
-  "tests/v32351-absence-settle-save-test.ts",
-  "tests/v32352-capsule-progress-inset-test.ts",
-  "tests/v32353-capsule-bar-inner-border-test.ts",
   "tests/v32354-escape-admin-bourse-visible-test.ts",
   "tests/v32355-palace-panel-geometry-test.ts",
   "tests/v32356-tutorial-card-clearance-test.ts",

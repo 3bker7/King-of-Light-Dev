@@ -4,10 +4,10 @@ let pass = 0, fail = 0;
 const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2352', GAME_VERSION === 'V3.2352');
+ok('version at least V3.2352', Number(GAME_VERSION.replace('V3.', '')) >= 2352);
 ok('guard in curated list', run.includes('v32352-capsule-progress-inset-test.ts'));
 ok('portrait progress bar inset from curved capsule',
-  top.includes('max-sm:portrait:w-6') && top.includes('max-sm:portrait:min-w-6'));
+  top.includes('max-sm:portrait:w-[22px]') && top.includes('max-sm:portrait:min-w-[22px]'));
 ok('wider screens keep full-width bar', top.includes('w-full min-w-9'));
 const r = 18, dy = 12;
 const chord = 2 * Math.sqrt(r * r - dy * dy);

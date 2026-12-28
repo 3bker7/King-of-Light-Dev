@@ -5,10 +5,10 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const settle = app.slice(app.indexOf('const settleAbsenceGate'), app.indexOf('const refreshTrustedClock'));
-ok('version is V3.2351', GAME_VERSION === 'V3.2351');
+ok('version at least V3.2351', Number(GAME_VERSION.replace('V3.', '')) >= 2351);
 ok('guard in curated list', run.includes('v32351-absence-settle-save-test.ts'));
 ok('settle checks save result before closing gate',
-  settle.includes('if (!saveGameToStorage(hydrateGameState(result.restored)))') &&
+  settle.includes("if (!saveGameToStorage(hydrateGameState(result.restored), 'absence-settle'))") &&
   settle.indexOf('saveGameToStorage') < settle.indexOf('absenceGateRef.current = null'));
 ok('save failure keeps gate with plain declaration',
   settle.includes('setLocalSaveFailed(true)') &&
