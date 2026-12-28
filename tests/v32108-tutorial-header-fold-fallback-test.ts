@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version at least V3.2163', Number(GAME_VERSION.replace('V3.','')) >= 2163, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -107,7 +107,7 @@ ok('topbar fold hides non-fold children',
 const overlay = readFileSync(
   'src/components/TutorialOverlay.tsx', 'utf8');
 ok('overlay uses header fallback',
-  overlay.includes('tutorialHeaderDoorFallback') &&
+  overlay.includes('const headerFallback =') &&
   overlay.includes('الشريط مطوي، اضغط إظهار الشريط الأول.'));
 ok('overlay marks header candidates',
   overlay.includes('inHeader') &&

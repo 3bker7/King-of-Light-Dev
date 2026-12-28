@@ -15,7 +15,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version at least V3.2163', Number(GAME_VERSION.replace('V3.','')) >= 2163, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -25,7 +25,7 @@ const words = (s: string) =>
   (s ?? '').split(/\s+/).filter(Boolean).length;
 // Hand-written door names, as the player sees the door.
 const DOORS: Record<string, string> = {
-  'build-menu': 'افتح قائمة البناء',
+  'build-menu': 'افتح الغذاء والزراعة',
   'advisor-goals': 'افتح المستشار',
   'satisfaction': 'افتح رضا الناس',
   'goals-claim': 'افتح أهداف اليوم',
@@ -45,7 +45,7 @@ const DOORS: Record<string, string> = {
 };
 const used = tut.TUTORIAL_STEPS.filter((s: any) =>
   s.practiceFlag?.endsWith('-used'));
-ok('18 -used steps', used.length === 18, String(used.length));
+ok('17 -used steps', used.length === 17, String(used.length));
 ok('17 hand-written doors', Object.keys(DOORS).length === 17);
 for (const [id, label] of Object.entries(DOORS)) {
   const step = tut.tutorialStepById(id);

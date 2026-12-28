@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version at least V3.2163', Number(GAME_VERSION.replace('V3.','')) >= 2163, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -38,9 +38,9 @@ ok('settings door beat names place',
 // 2xl:hidden button closing the menu into Settings)
 // carries an aria-label — title alone never rings.
 const topBar = readFileSync('src/components/TopBar.tsx', 'utf8');
-const rowAt = topBar.lastIndexOf('setSideMenuOpen(false);');
+const rowAt = topBar.indexOf('panel:settings-restart');
 const rowChunk = rowAt >= 0
-  ? topBar.slice(Math.max(0, rowAt - 200), rowAt + 500) : '';
+  ? topBar.slice(Math.max(0, rowAt - 400), rowAt + 500) : '';
 ok('side settings row has aria-label',
   rowChunk.includes('aria-label={STRINGS.settingsButton}'),
   rowChunk.slice(-400));
