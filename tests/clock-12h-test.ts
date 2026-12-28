@@ -84,7 +84,7 @@ for (const [minute, expected] of boundary) {
 {
   const atMinute = (minute: number) => {
     const s: any = createFreshGameState(1_000_000);
-    s.clock = { secondsOfDay: minute * 60, totalGameSeconds: 0 };
+    s.clock = { secondsOfDay: minute * 60, totalGameSeconds: ((minute * 60 - 8 * 3600) + 86400) % 86400 }; // V3.2771 one-clock invariant
     return s;
   };
   for (const [minute, expected] of [[0, '12:00 صباحًا'], [720, '12:00 مساءً'], [780, '1:00 مساءً'], [1380, '11:00 مساءً']] as const) {
@@ -138,7 +138,7 @@ for (const [minute, expected] of boundary) {
     cubes: rawBase.cubes.map((c: any) => (themeByCubeId[c.id] ? { ...c, themeId: themeByCubeId[c.id] } : c)),
   };
   const TM = base.totalMonths;
-  const atMinute = (st: any, minute: number) => ({ ...st, clock: { secondsOfDay: minute * 60, totalGameSeconds: 0 } });
+  const atMinute = (st: any, minute: number) => ({ ...st, clock: { secondsOfDay: minute * 60, totalGameSeconds: ((minute * 60 - 8 * 3600) + 86400) % 86400 } });
   const mkCit = (id: number, patch: any): any => ({
     ...base.citizens[0], id, householdId: 9000 + id, spouseId: null,
     birthMonth: TM - 30, jobCubeId: null, jobThemeId: null, ...patch,

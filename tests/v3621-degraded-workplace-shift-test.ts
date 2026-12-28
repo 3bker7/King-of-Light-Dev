@@ -14,7 +14,7 @@ import {
 } from '../src/game/schedules';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.621', parseFloat(GAME_VERSION.slice(1)) >= 3.621, GAME_VERSION);
+ok('version >=V3.621', Number(GAME_VERSION.replace('V3.', '')) >= 621, GAME_VERSION);
 
 const base: any = createFreshGameState();
 const cubeId = base.cubes[0].id;
