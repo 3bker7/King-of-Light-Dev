@@ -1973,6 +1973,7 @@ export const CURATED = [
   'tests/v32829-tutorial-beats-neighbours-healed-test.ts',
   'tests/v32830-tutorial-used-neighbours-healed-test.ts',
   'tests/v32831-tutorial-used2-neighbours-healed-test.ts',
+  'tests/v32832-tutorial-used3-neighbours-healed-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

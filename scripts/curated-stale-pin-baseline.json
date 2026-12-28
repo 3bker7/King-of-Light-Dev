@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32099-tutorial-notifications-used-item-only-test.ts",
-  "tests/v32100-tutorial-worldmap-used-kingdom-only-test.ts",
-  "tests/v32101-tutorial-market-empty-act-test.ts",
-  "tests/v32102-tutorial-level-beats-test.ts",
-  "tests/v32103-tutorial-search-glow-test.ts",
-  "tests/v32104-tutorial-welcome-idle-hint-test.ts",
   "tests/v32105-tutorial-door-label-test.ts",
   "tests/v32106-tutorial-menu-door-fallback-test.ts",
   "tests/v32107-tutorial-advisor-wide-door-test.ts",
