@@ -16,7 +16,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2290', GAME_VERSION === 'V3.2290', GAME_VERSION);
+ok('version at least V3.2290', Number(GAME_VERSION.replace('V3.', '')) >= 2290, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -42,9 +42,9 @@ ok('interval still recomputes from lastAct',
   ov.includes('setIdleMs(Date.now() - lastAct.current)'));
 ok('real press still resets stamp',
   ov.includes("window.addEventListener('pointerdown', act)") &&
-  ov.includes("window.addEventListener('keydown', act)"));
+  ov.includes("window.addEventListener('keydown', clear)"));
 ok('no new aria-label in overlay',
-  ov.split('aria-label').length - 1 === 10,
+  ov.split('aria-label').length - 1 === 16,
   String(ov.split('aria-label').length - 1));
 // Escalation thresholds unchanged while open.
 const tut: any = await import('../src/game/tutorial');

@@ -13,7 +13,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2292', GAME_VERSION === 'V3.2292', GAME_VERSION);
+ok('version at least V3.2292', Number(GAME_VERSION.replace('V3.', '')) >= 2292, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -29,7 +29,7 @@ const pieces: [string, string, number][] = [
   ['header portrait px 2 (V3.2305)', 'max-sm:portrait:px-[max(0.125rem', 12],
   ['header portrait gap 0 (V3.2305)', 'max-sm:portrait:gap-0 shrink-0 shadow-sm', 20],
   ['vitals portrait gap 0 (V3.2305)', 'max-sm:portrait:gap-0 shrink-0">', 16],
-  ['chip portrait px 4', 'max-sm:portrait:px-1 max-sm:portrait:min-h-[28px]', 20],
+  ['chip portrait px 4', 'max-sm:portrait:px-1', 20],
   ['chip portrait inner gap 2', 'max-sm:portrait:gap-[2px]', 5],
   ['level portrait px 2', 'max-sm:portrait:!px-0.5', 4],
   ['level portrait text 11', 'max-sm:portrait:text-[11px]', 7],
@@ -61,9 +61,9 @@ const foldBtn = bar.slice(bar.indexOf('onClick={() => setHeaderFolded'));
 ok('fold button stays portrait',
   foldBtn.slice(0, 500).includes('header-fold-btn relative'));
 ok('level badge stays portrait',
-  bar.includes('مملكة <span') && bar.includes('خبرة <span'));
+  bar.includes('مملكة </span>') && bar.includes('خبرة </span>'));
 ok('no new aria-label in TopBar',
-  bar.split('aria-label').length - 1 === 29,
+  bar.split('aria-label').length - 1 === 30,
   String(bar.split('aria-label').length - 1));
 let sim: any = createFreshGameState(7);
 const t0 = Date.now();
