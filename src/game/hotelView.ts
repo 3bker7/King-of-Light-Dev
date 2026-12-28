@@ -47,8 +47,13 @@ export function hotelTenantsView(
       staffedSlots.has(makeSlotKey(cube.id, 1)));
   if (!staffed) return { count: 0, tenants: [] };
   const tenants: HotelTenantView[] = [];
+  // V3.2819: a duplicated citizen record listed one tenant
+  // twice and inflated the count; first record wins.
+  const seenTenants = new Set<number>();
   for (const citizen of state.citizens) {
     if (citizen.hotelCubeId !== cubeId) continue;
+    if (seenTenants.has(citizen.id)) continue;
+    seenTenants.add(citizen.id);
     // V3.723: tenancy reads standing shelter (V3.704 law), not raw
     // homeCubeId — since V3.722 a lodged applicant may keep a stale
     // home id on a farm/foreign plot, and the panel hid him. A

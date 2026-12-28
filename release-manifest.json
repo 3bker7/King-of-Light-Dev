@@ -1,6 +1,6 @@
 {
- "version": "V3.2818",
- "digest": "c0fada5cf8e79fb85da576490f1d19c5e6ee0e22c3bff85cce75e8105d3a705a",
+ "version": "V3.2819",
+ "digest": "d5b25cfe379653f4744cebf99f5e7dac8d0bdfb08b4583e8c62f8e490552eeef",
  "files": [
   {
    "path": "index.html",
@@ -1648,8 +1648,8 @@
   },
   {
    "path": "src/game/hotelView.ts",
-   "sha256": "b12321553812d4b0ca9ba008d18da5ba5887d00c33695f6b06ab0df44d023c95",
-   "size": 3492,
+   "sha256": "24feae06ae5aac262f950bb6eba1a983b92fe3393a473fd6c1446fe8fac3fb83",
+   "size": 3727,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "944c6c59810010a9a333dcc219285c3d799eb16355dca3f03133d6bd8e3fee60",
+   "sha256": "b782bd41df78862d5c5f923eb8e87090f6f6d75e026e53954d8fa034870bd866",
    "size": 15543,
    "class": "src"
   },
