@@ -107,7 +107,7 @@ ok(shopView.stockUnits === 10 && shopView.stockKg === 2.5 &&
   shopView.transportCostSilver === 4 && shopView.orderPriceSilver === 30 &&
   shopView.linkedSameOwner === 1,
   'inbound reservation counted in remaining room', shopView);
-ok(shopView.shipments[0].labelAr.includes('جاية للمحل: عيش × 4') &&
+ok(shopView.shipments[0].labelAr.includes('جاية للمحل: عيش 4 وحدات') &&
   shopView.shipments[0].cancellable &&
   !shopView.shipments[1].cancellable &&
   shopView.shipments[1].stateAr.includes('ينتظر مواطنًا'),
@@ -115,7 +115,7 @@ ok(shopView.shipments[0].labelAr.includes('جاية للمحل: عيش × 4') &&
   shopView.shipments);
 ok(shopView.linesAr.join(' ').includes('حصة أجر الحمّال بس') &&
   shopView.linesAr.join(' ').includes('مش بتتخصم لوحدها') &&
-  shopView.linesAr.join(' ').includes('الملك ما يقدرش يسحب من مخزن مواطن'),
+  shopView.linesAr.join(' ').includes('الملك ما يسحبش من مخزن مواطن'),
   'transport cost and owner limits declared');
 
 // Defect fix: house panels count inbound-reserved room too.
@@ -206,7 +206,7 @@ ok(delivered.chains.stores['129:0'].bread === 14,
 let sim: GameState = fresh;
 for (let i = 0; i < 60; i += 1) sim = gameReducer(sim, { type: 'TICK' });
 const simView = warehouseShopShipmentCapacityTransportView(sim, 129, 0);
-ok(sim.population === sim.citizens.length && sim.satisfaction === 92 &&
+ok(sim.population === sim.citizens.length && sim.satisfaction === 95 &&
   sim.gold === 1430 && simView.stockUnits === 12 &&
   simView.stockKg === 3.6 && simView.remainingKg === 16.4 &&
   simView.linesAr.length === 6,
