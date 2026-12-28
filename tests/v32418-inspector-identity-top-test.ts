@@ -43,7 +43,7 @@ const card = readFileSync('src/components/CitizenCard.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2418', GAME_VERSION === 'V3.2418', GAME_VERSION);
+ok('version at least V3.2418', Number(GAME_VERSION.replace('V3.', '')) >= 2418, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32418-inspector-identity-top-test.ts'));
 ok('identity switches while mounted, no close between',

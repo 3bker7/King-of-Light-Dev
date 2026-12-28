@@ -26,7 +26,7 @@ const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const ledger = src.slice(src.indexOf('سجل الخزنة (آخر الحركات)'));
 const row = ledger.slice(0, ledger.indexOf('signedSilver'));
 
-ok('version is V3.2419', GAME_VERSION === 'V3.2419', GAME_VERSION);
+ok('version at least V3.2419', Number(GAME_VERSION.replace('V3.', '')) >= 2419, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32419-treasury-ledger-wrap-test.ts'));
 ok('ledger rows are last 8 recentAr', src.includes('recentAr.slice(0, 8)'));

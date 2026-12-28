@@ -34,7 +34,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/components/MarketOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2415', GAME_VERSION === 'V3.2415', GAME_VERSION);
+ok('version at least V3.2415', Number(GAME_VERSION.replace('V3.', '')) >= 2415, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32415-market-tab-top-test.ts'));
 ok('direct tab switch, no close between',

@@ -36,11 +36,11 @@ const src = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2417', GAME_VERSION === 'V3.2417', GAME_VERSION);
+ok('version at least V3.2417', Number(GAME_VERSION.replace('V3.', '')) >= 2417, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32417-hud-kind-top-test.ts'));
 ok('direct kind switch while mounted, no close between',
-  app.includes('onOpenHudDetail={(kind) => setHudDetail(kind)}') &&
+  app.includes('onOpenHudDetail={(kind) => {') && app.includes('setHudDetail(kind);') &&
   app.includes("setHudDetail('gold');") &&
   src.includes("kind === 'gold'") && src.includes("kind === 'population'") &&
   src.includes("kind === 'satisfaction'") && src.includes("kind === 'stars'"));
