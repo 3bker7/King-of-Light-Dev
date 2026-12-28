@@ -36,7 +36,9 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const perf = readFileSync('src/components/perf.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2383', GAME_VERSION === 'V3.2383');
+// V3.2786 neighbour heal: exact pin froze at V3.2383.
+ok('version at least V3.2383',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2383);
 ok('guard in curated list', run.includes('v32383-fps-band-zero-honesty-test.ts'));
 
 // Unmeasured second: 30 presented frames, then none for >1s

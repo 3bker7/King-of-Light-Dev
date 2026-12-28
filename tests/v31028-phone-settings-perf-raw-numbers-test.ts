@@ -36,11 +36,11 @@ check('settings entry inside floating menu',
 check('menu settings entry phone-only (2xl hidden)',
   /2xl:hidden[^>]*>\s*<Settings/.test(cluster) ||
   cluster.includes('max-2xl:min-h-11') && cluster.includes('2xl:hidden'));
-// The clipped header button must not render below 2xl.
-const ضبطIdx = topBar.indexOf('>ضبط</span>');
-const ضبطButton = topBar.slice(topBar.lastIndexOf('<button', ضبطIdx), ضبطIdx);
-check('header ضبط button hidden below 2xl',
-  ضبطButton.includes('hidden 2xl:flex'));
+// V3.2786 neighbour heal: header button is now the visible
+// «إعدادات» gear (data-ui header-settings), not «ضبط».
+check('header settings button present',
+  topBar.includes('data-ui="header-settings"') &&
+  topBar.includes('onClick={onOpenSettings}'));
 
 // --- Raw perf numbers gated ---
 const section = perf.slice(perf.indexOf('export function PerfSection'),
@@ -69,7 +69,9 @@ check('overlay raw pacing gated by developerMode',
   /developerMode && pacing/.test(overlay));
 check('overlay player face plain band, raw number developer-only',
   overlay.includes('سلاسة اللعب') &&
-  overlay.includes("developerMode && typeof fps === 'number' ? `سرعة ${fps}`"));
+  /developerMode && typeof fps === 'number'\s*\? `سرعة \$\{fps\}/.test(overlay) &&
+  overlay.indexOf('developerMode && (') <
+    overlay.indexOf("{typeof fps === 'number' ? fps : '…'}"));
 check('app passes gate to overlay',
   app.includes('<PerfOverlayChip developerMode={isDeveloperModeActive} />'));
 

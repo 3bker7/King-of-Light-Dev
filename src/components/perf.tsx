@@ -590,13 +590,19 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp, developerMod
             />
           ))}
         </span>
-        <span className="text-xs font-extrabold text-white tabular-nums-latin leading-none">
-          {typeof fps === 'number' ? fps : '…'}
-        </span>
+        {/* V3.2786: bars only for players — the raw number
+            is developer-only, like every other surface. */}
+        {developerMode && (
+          <span className="text-xs font-extrabold text-white tabular-nums-latin leading-none">
+            {typeof fps === 'number' ? fps : '…'}
+          </span>
+        )}
       </button>
       {open && (
         <div id="perf-details" className="max-w-[220px] rounded-lg bg-black/70 px-2 py-1.5 text-xs font-bold text-white space-y-0.5">
-          <div>{typeof fps === 'number' ? `سرعة ${fps} · ${fpsBandLabel(fps)}` : fpsBandLabel(fps)}</div>
+          <div>{developerMode && typeof fps === 'number'
+            ? `سرعة ${fps} · ${fpsBandLabel(fps)}`
+            : `سلاسة اللعب: ${fpsBandLabel(fps)}`}</div>
           {developerMode && pacing ? (
             <div className="opacity-90 break-words" dir="ltr">
               {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattr ${pacing.unattributedAvgMs}/${pacing.unattributedP95Ms} 1%low ${pacing.onePercentLowFps}fps draws ${pacing.drawCalls} rej ${pacing.rejectedSamples} gpu ${pacing.gpuP95Ms}/${pacing.gpuSamples} gpuShadow ${pacing.gpuShadowP95Ms}/${pacing.gpuShadowSamples} gpuBase ${pacing.gpuNonShadowP95Ms}/${pacing.gpuNonShadowSamples} drawsS/B ${pacing.drawCallsShadow}/${pacing.drawCallsNonShadow} tri ${pacing.triangles} triS/B ${pacing.trianglesShadow}/${pacing.trianglesNonShadow} tod ${pacing.timeOfDaySeconds}s ${pacing.skyPhase} ctx buf ${pacing.frameContext.bufferWidth}x${pacing.frameContext.bufferHeight} dpr ${pacing.frameContext.pixelRatio} tier ${pacing.frameContext.qualityTier} lights ${pacing.frameContext.visiblePointLights} programs ${pacing.frameContext.programCount} ctxAt ${pacing.frameContext.capturedAtMs} groupsS terrain ${pacing.sceneDrawGroups.shadow?.groups.terrain.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.terrain.triangles ?? '-'} static ${pacing.sceneDrawGroups.shadow?.groups.static.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.static.triangles ?? '-'} population ${pacing.sceneDrawGroups.shadow?.groups.population.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.population.triangles ?? '-'} effects ${pacing.sceneDrawGroups.shadow?.groups.effects.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.effects.triangles ?? '-'} unclassified ${pacing.sceneDrawGroups.shadow?.groups.unclassified.calls ?? '-'}/${pacing.sceneDrawGroups.shadow?.groups.unclassified.triangles ?? '-'} groupsB terrain ${pacing.sceneDrawGroups.nonShadow?.groups.terrain.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.terrain.triangles ?? '-'} static ${pacing.sceneDrawGroups.nonShadow?.groups.static.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.static.triangles ?? '-'} population ${pacing.sceneDrawGroups.nonShadow?.groups.population.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.population.triangles ?? '-'} effects ${pacing.sceneDrawGroups.nonShadow?.groups.effects.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.effects.triangles ?? '-'} unclassified ${pacing.sceneDrawGroups.nonShadow?.groups.unclassified.calls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.groups.unclassified.triangles ?? '-'} groupRej ${pacing.sceneDrawGroups.rejected} ${sceneDrawPassSegment('passS', pacing.sceneDrawGroups.shadow?.passes.shadowPass)} ${sceneDrawPassSegment('passM', pacing.sceneDrawGroups.shadow?.passes.mainPass)} passBshadow ${pacing.sceneDrawGroups.nonShadow?.passes.shadowPass.totalCalls ?? '-'}/${pacing.sceneDrawGroups.nonShadow?.passes.shadowPass.totalTriangles ?? '-'} ${staticOwnersSegment('ownersM', pacing.sceneDrawGroups.shadow?.passes.mainPass.staticOwners)} ${staticOwnersSegment('ownersS', pacing.sceneDrawGroups.shadow?.passes.shadowPass.staticOwners)} ${staticOwnersSegment('ownersB', pacing.sceneDrawGroups.nonShadow?.passes.mainPass.staticOwners)} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms`}
