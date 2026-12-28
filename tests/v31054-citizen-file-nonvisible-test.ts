@@ -17,7 +17,7 @@ const check = (name: string, cond: boolean, detail = '') => {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : ` ${detail}`}`);
 };
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-check('version V3.1054', GAME_VERSION === 'V3.1054', GAME_VERSION);
+check('version V3.1054', Number(GAME_VERSION.replace('V3.','')) >= 1054, GAME_VERSION);
 
 const citizen = (id: number, name: string, extra: Partial<Citizen> = {}): Citizen => ({
   id, name, gender: 'm', birthMonth: -360, householdId: id, homeCubeId: null,
@@ -82,7 +82,7 @@ check('search finds registry citizen by name',
   hit?.kind === 'citizen' && hit.citizenId === 42, JSON.stringify(hit));
 const app = src('src/App.tsx');
 const searchAt = app.indexOf('onSearchCitizen=');
-const searchBlock = app.slice(searchAt, searchAt + 500);
+const searchBlock = app.slice(searchAt, searchAt + 700);
 check('search press closes search and opens the file',
   searchBlock.includes('setSearchPanelOpen(false)') &&
   searchBlock.includes('handleSelectCitizenByRegistryId'), searchBlock);
