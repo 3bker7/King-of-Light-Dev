@@ -3,11 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32073-tutorial-glow-sliver-test.ts",
-  "tests/v32074-tutorial-glow-clip-test.ts",
-  "tests/v32075-tutorial-glow-best-twin-test.ts",
-  "tests/v32076-tutorial-glow-scroll-clip-test.ts",
-  "tests/v32077-tutorial-glow-occlusion-test.ts",
   "tests/v32078-tutorial-idle-no-glow-test.ts",
   "tests/v32079-tutorial-build-conditions-glow-test.ts",
   "tests/v32080-tutorial-chain-build-glow-test.ts",

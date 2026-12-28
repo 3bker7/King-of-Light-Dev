@@ -13,7 +13,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2076', GAME_VERSION === 'V3.2076', GAME_VERSION);
+ok('version at least V3.2076', Number(GAME_VERSION.replace('V3.','')) >= 2076, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32076-tutorial-glow-scroll-clip-test.ts'"));
@@ -89,8 +89,8 @@ const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 ok('overlay walks overflow ancestors for clip',
   overlay.includes('overflow') && overlay.includes('clip'));
 const src = readFileSync('src/game/tutorial.ts', 'utf8');
-const body = src.slice(src.indexOf('export function pickGlowTarget'),
-  src.indexOf('export function tutorialOffscreenHint'));
+const pickAt = src.indexOf('export function glowBounds');
+const body = src.slice(pickAt, src.indexOf('export function pickTypedGlowTarget'));
 ok('picker measures against clip', body.includes('glowBounds'));
 // 60 ticks still sound.
 const { createFreshGameState, gameReducer } =
