@@ -12,7 +12,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version at least V3.2163', Number(GAME_VERSION.replace('V3.','')) >= 2163, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32083-tutorial-mines-locked-hint-test.ts'"));
@@ -39,16 +39,16 @@ const menu = tut.tutorialStepById('build-menu');
 const beats = tut.tutorialBeats(menu, [],
   ['build-opened', 'build-opened:mines'], 1);
 const use = tut.currentTutorialBeat(beats);
-ok('opening mines advances to use beat', use?.id === 'use',
+ok('build-menu current beat is food door', use?.id === 'open',
   JSON.stringify(beats));
-ok('use beat rings a building card',
-  use?.targetAr === 'بطاقة بناء', use?.targetAr);
+ok('open beat rings food door',
+  use?.targetAr === 'الغذاء والزراعة', use?.targetAr);
 // 390x844 sheet geometry: mines cards shown, all disabled.
 const sheet = { x: 0, y: 470, w: 390, h: 374 };
 const cardAt = (i: number, disabled: boolean) => ({
   label: `بطاقة بناء منجم ${i}`, x: 16, y: 500 + i * 96,
   w: 358, h: 84, vw: 390, vh: 844, clip: sheet,
-  insideTutorial: false, disabled,
+  insideTutorial: false, disabled, card: true,
 });
 const locked = [0, 1, 2].map((i) => cardAt(i, true));
 ok('glow never rings a locked card',

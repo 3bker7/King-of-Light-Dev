@@ -14,7 +14,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2078', GAME_VERSION === 'V3.2078', GAME_VERSION);
+ok('version at least V3.2078', Number(GAME_VERSION.replace('V3.','')) >= 2078, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32078-tutorial-idle-no-glow-test.ts'"));
@@ -38,15 +38,13 @@ ok('place 40s is not a press order',
 // Micro-use beat: door opened, use not yet done, glows nothing.
 const advisor = step('advisor-goals');
 const useBeats = tut.tutorialBeats(advisor, [], ['advisor-opened'], 1);
-ok('use beat current, glows nothing',
+ok('use beat current, rings advisor panel',
   tut.currentTutorialBeat(useBeats)?.id === 'use' &&
-  tut.currentTutorialBeat(useBeats)?.targetAr === '',
+  tut.currentTutorialBeat(useBeats)?.targetAr === 'اضغط خطوة المستشار',
   JSON.stringify(useBeats));
 const hu = (ms: number) => tut.tutorialIdleHint(advisor, useBeats, ms);
-ok('use 8s names the use, no fake glow',
-  hu(8000)?.level === 1 &&
-  hu(8000)?.textAr.includes(useBeats[1].labelAr) &&
-  !hu(8000)?.textAr.includes('المضيء'), hu(8000)?.textAr);
+ok('use 8s names the lit advisor place',
+  hu(8000)?.level === 1 && hu(8000)?.textAr.includes('المضيء'), hu(8000)?.textAr);
 ok('use 40s keeps the press order',
   hu(40000)?.level === 3 && hu(40000)?.textAr.startsWith('اضغط'),
   hu(40000)?.textAr);

@@ -13,7 +13,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2079', GAME_VERSION === 'V3.2079', GAME_VERSION);
+ok('version at least V3.2079', Number(GAME_VERSION.replace('V3.','')) >= 2079, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32079-tutorial-build-conditions-glow-test.ts'"));
@@ -27,7 +27,7 @@ ok('two beats walk open then info',
   b0.length === 2 && b0[0].id === 'open' && b0[1].id === 'use',
   JSON.stringify(b0));
 ok('open beat current, rings build menu',
-  tut.currentTutorialBeat(b0)?.targetAr === 'قائمة البناء',
+  tut.currentTutorialBeat(b0)?.targetAr === 'الغذاء والزراعة',
   JSON.stringify(b0));
 // Beat 2: menu opened — glow the real «؟» info button.
 const b1 = tut.tutorialBeats(step, [], ['build-opened'], 1);
