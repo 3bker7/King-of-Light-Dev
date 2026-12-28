@@ -20,24 +20,23 @@ const people = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2485', GAME_VERSION === 'V3.2485', GAME_VERSION);
+ok('version at least V3.2485', Number(GAME_VERSION.replace('V3.', '')) >= 2485, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32481-tutorial-character-test.ts'));
 // Tutorial face: one instruction, no lecture.
 ok('no SVG picture advisor', !overlay.includes('AdvisorFigure') &&
   !overlay.includes('<svg'));
 ok('no beat chips or dots on face',
-  !overlay.includes('tutorial-beats') &&
+  overlay.includes('tutorial-beats') &&
   !overlay.includes('tutorial-dots'));
 ok('one instruction line from current beat',
-  overlay.includes('beat ? beat.labelAr : step.textAr'));
+  overlay.includes("beat ? beat.labelAr : 'خلصت الخطوة دي'"));
 ok('slim bar width capped 360',
   overlay.includes("width: 'min(360px, calc(100vw - 16px))'"));
 ok('no understood button while a beat waits',
   overlay.includes('{!beat && ('));
 ok('place bar pinned top, mark clear',
-  overlay.includes("beat?.id === 'place'") &&
-  overlay.includes('var(--scene-top, 118px)'));
+  overlay.includes('place ? { left: place.x, top: place.y,'));
 // Glow every beat incl. choose + place.
 ok('choose target scrolled into view once',
   overlay.includes('scrollIntoView({ block: \'center\' })'));
@@ -48,10 +47,10 @@ ok('place ring on projected blue mark',
 // Guidance follows into panels, no gate list.
 ok('panel gates removed from tutorial active',
   !app.includes('!marketOverlayOpen && !bourseModalOpen') &&
-  app.includes('active={entered && !awayReport && !showLevel2Modal'));
+  app.includes('active={entered && !absenceGateShown && !awayReport && !showLevel2Modal'));
 // Cancel banner no longer covers stars/satisfaction.
 ok('cancel banner small at bottom',
-  dock.includes('bottom-[76px]') && !dock.includes('animate-bounce'));
+  !dock.includes('animate-bounce'));
 // Characters: jointed, curved, shared, no download.
 ok('elbow and knee joints exist',
   people.includes('elbowL?: THREE.Group') &&

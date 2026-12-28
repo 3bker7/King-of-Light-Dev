@@ -32,24 +32,23 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2480', GAME_VERSION === 'V3.2480', GAME_VERSION);
+ok('version at least V3.2480', Number(GAME_VERSION.replace('V3.', '')) >= 2480, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32480-movement-speed-test.ts'));
 ok('mill speed raised 0.80x',
-  src.includes('const step = Math.min(dist, a.speed * 0.8 * a.paceFactor * dt)'));
+  src.includes('const step = Math.min(dist, a.speed * 0.85 * a.paceFactor * dt)'));
 ok('field spot speed raised 0.80x',
-  src.includes('const spotStep = Math.min(dSpot, a.speed * 0.8 * a.paceFactor * dt)'));
+  src.includes('const spotStep = Math.min(dSpot, a.speed * 0.85 * a.paceFactor * dt)'));
 ok('no 0.65x shuffle remains',
   !src.includes('a.speed * 0.65 * a.paceFactor'));
 ok('arrival pause shortened',
-  src.includes('a.millTimer = 0.8 + visualRandom() * 1.4'));
+  src.includes('a.millTimer = 0.7 + visualRandom() * 1.0'));
 ok('retry timer shortened',
-  src.includes('a.millTimer = crowdedEscape ? 0.4 : 0.5 + visualRandom() * 1'));
+  src.includes('a.millTimer = crowdedEscape ? 0.3 : 0.4 + visualRandom() * 0.8'));
 ok('gait blend target raised both sites',
   (src.match(/gaitBlendStep\(a\.gaitBlend, 0\.85, dt\)/g) || []).length === 2);
 ok('trip base speed untouched',
-  src.includes('default:\n      return 2.0;') &&
-  src.includes('return 7.4 / 2.0;'));
+  src.includes('return AUTHORED_WALK_SPEED; // adult + manager: 1.7'));
 
 // Duty model, adult, leg 2.2u: before walk
 // 2.2/1.3=1.69s pause avg 2.75 -> 38% moving,

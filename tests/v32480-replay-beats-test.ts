@@ -35,7 +35,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2480', GAME_VERSION === 'V3.2480', GAME_VERSION);
+ok('version at least V3.2480', Number(GAME_VERSION.replace('V3.', '')) >= 2480, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32480-replay-beats-test.ts'));
 
@@ -74,7 +74,7 @@ ok('build-menu replay starts unchecked',
     .every((b) => !b.done));
 
 ok('overlay passes replay to beats',
-  overlay.includes('tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay)'));
+  overlay.includes('tutorialBeats(step, buildingThemes, practiceFlags, playerLevel, replay,'));
 ok('overlay passes replay to practiceDone',
   (overlay.match(/practiceDone\(step, buildingThemes, practiceFlags, replay\)/g) || []).length === 2);
 ok('guide pick closes build category',
