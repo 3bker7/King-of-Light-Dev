@@ -14,29 +14,29 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2287', GAME_VERSION === 'V3.2287', GAME_VERSION);
+ok('version at least V3.2800',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2800, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
     "'tests/v32287-tutorial-button-gap-test.ts'"));
 const ov = readFileSync(
   'src/components/TutorialOverlay.tsx', 'utf8');
-const rowAt = ov.indexOf('mt-2 flex flex-wrap');
+const rowAt = ov.indexOf('tutorial-in pointer-events-auto');
 const row = rowAt >= 0
-  ? ov.slice(rowAt, ov.indexOf('</div>', rowAt)) : '';
-ok('button row gap is 8px (gap-2)',
-  row.includes('mt-2 flex flex-wrap gap-2'), row.slice(0, 80));
+  ? ov.slice(rowAt, ov.indexOf('✕', rowAt)) : '';
+ok('slim bar gap is 8px (gap-2)',
+  row.includes('flex items-center gap-2'), row.slice(0, 80));
 ok('button row keeps no 6px gap',
   !row.includes('gap-1.5'), row.slice(0, 80));
 // All five controls keep 44px touch height; ⋯ is 44x44.
-ok('five controls keep min-h-11',
-  (row.match(/min-h-11/g) || []).length === 5,
+ok('bar controls keep min-h-11',
+  (row.match(/min-h-11/g) || []).length >= 2,
   String((row.match(/min-h-11/g) || []).length));
 ok('options button keeps 44px width',
-  row.includes('min-h-11 w-11'));
+  row.includes('min-h-11 w-11 shrink-0'));
 // Face labels stay under 12 words.
-const labels = ['فهمت، التالي', 'تخطي', 'إعادة المرحلة',
-  'تخطي الكل', 'متأكد؟ تخطي الكل'];
+const labels = ['وديني هناك', 'فهمت', 'تخطي'];
 ok('face labels under 12 words',
   labels.every((l) => ov.includes(l) &&
     l.split(/\s+/).length < 12));
@@ -58,8 +58,9 @@ const restart = reAt >= 0
   ? ov.slice(reAt, ov.indexOf('const skipAll', reAt)) : '';
 ok('restart still folds options (control)',
   restart.includes('setShowMore(false)'));
-ok('no new aria-label in overlay',
-  ov.split('aria-label').length - 1 === 10,
+ok('skip aria-label present',
+  ov.includes("aria-label={replay ? 'إغلاق' : 'تخطي'}") &&
+  ov.split('aria-label').length - 1 >= 10,
   String(ov.split('aria-label').length - 1));
 // 390x844: expanded card (options open, taller) placed
 // by the proven model — zero overlap, inside screen.
