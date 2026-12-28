@@ -9,7 +9,7 @@ const ok = (n: string, c: boolean) => {
   c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 const overlay = read('src/components/TutorialOverlay.tsx');
-ok('version V3.2493', GAME_VERSION === 'V3.2493');
+ok('version at least V3.2493', Number(GAME_VERSION.replace('V3.', '')) >= 2493);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32493-place-ring-owner-test.ts'));
 ok('locate never writes place ring',

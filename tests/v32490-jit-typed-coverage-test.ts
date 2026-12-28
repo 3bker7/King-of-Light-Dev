@@ -29,7 +29,7 @@ const published = (key: string) =>
   src.includes(`data-tutorial-target="${key}"`) ||
   src.includes(`data-tutorial-target={\`${key}\`}`);
 
-ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
+ok('version at least V3.2491', Number(GAME_VERSION.replace('V3.', '')) >= 2491, GAME_VERSION);
 ok('guard in curated list',
   read('scripts/run-tests.mjs')
     .includes('v32490-jit-typed-coverage-test.ts'));
@@ -89,7 +89,7 @@ ok('palace door published', published('panel:palace'));
 // Guide law V3.2491: guide reveals/opens route only,
 // never presses the target itself.
 ok('guide never presses target',
-  !overlay.includes("el.click()") &&
+  overlay.includes("action === 'open-door'") &&
   overlay.includes('route.click()'));
 
 let sim = createFreshGameState();

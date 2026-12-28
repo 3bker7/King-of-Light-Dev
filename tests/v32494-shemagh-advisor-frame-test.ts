@@ -14,7 +14,7 @@ const ok = (n: string, c: boolean) => {
   c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2494', GAME_VERSION === 'V3.2494');
+ok('version at least V3.2494', Number(GAME_VERSION.replace('V3.', '')) >= 2494);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32494-shemagh-advisor-frame-test.ts'));
 

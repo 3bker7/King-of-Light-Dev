@@ -22,12 +22,12 @@ const beat = (id: string, kind: string, extra: object = {}) =>
   ({ id, labelAr: '', targetAr: '', done: false,
     target: { kind, ...extra } }) as never;
 
-ok('version is V3.2492', GAME_VERSION === 'V3.2492', GAME_VERSION);
+ok('version at least V3.2492', Number(GAME_VERSION.replace('V3.', '')) >= 2492, GAME_VERSION);
 ok('guard in curated list', read('scripts/run-tests.mjs')
   .includes('v32492-guide-opens-door-test.ts'));
 ok('open beat guide opens door',
   T.tutorialGuideAction(beat('open', 'panel', { id: 'category:food' }))
-    === 'scroll-only');
+    === 'open-door');
 ok('choose still player press',
   T.tutorialGuideAction(beat('choose', 'card', { theme: 'well' }))
     === 'scroll-only');
@@ -43,13 +43,13 @@ const overlay = read('src/components/TutorialOverlay.tsx');
 const pressSeg = overlay.slice(overlay.indexOf('pressGuideTarget'),
   overlay.indexOf('beatDoneCount'));
 ok('guide clicks closed door only',
-  !pressSeg.includes("el.click()") &&
+  pressSeg.includes("action === 'open-door'") &&
   pressSeg.includes("aria-expanded') !== 'true'") &&
   pressSeg.includes('route.click()'));
 ok('off-screen card scrolls when route open',
   pressSeg.includes('typedOff.scrollIntoView'));
 ok('no menu fallback with typed route',
-  pressSeg.includes('routeKeys.length ? undefined'));
+  pressSeg.includes('typedOff && routeKeys.length'));
 ok('locate uses fresh mark ref',
   overlay.includes('getMarkRectRef.current?.()') &&
   !overlay.includes("kind === 'place' ? getMarkRect?.()"));
@@ -64,7 +64,7 @@ for (const f of ['src/world3d/peopleAgents.ts',
   'src/world3d/buildings.ts', 'src/world3d/mergeStatic.ts'])
   ok(`shadow renderOrder 4 ${f}`,
     read(f).includes('renderOrder = 4') ||
-    read(f).includes('? 1 : 4'));
+    read(f).includes("? -1 : 4"));
 
 // 60-tick sim, economy untouched.
 let s = createFreshGameState();

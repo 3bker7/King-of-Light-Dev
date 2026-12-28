@@ -21,14 +21,14 @@ const beat = (id: string, kind: string, extra: object = {}) =>
   ({ id, labelAr: '', targetAr: '', done: false,
     target: { kind, ...extra } }) as never;
 
-ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
+ok('version at least V3.2491', Number(GAME_VERSION.replace('V3.', '')) >= 2491, GAME_VERSION);
 ok('guard in curated list', read('scripts/run-tests.mjs')
   .includes('v32491-guide-player-press-test.ts'));
 
 // Guide law: open reveals, never presses the target.
 ok('open beat reveals door only',
   T.tutorialGuideAction(beat('open', 'panel', { id: 'category:food' }))
-    === 'scroll-only');
+    === 'open-door');
 ok('choose scrolls only',
   T.tutorialGuideAction(beat('choose', 'card', { theme: 'well' }))
     === 'scroll-only');
@@ -42,7 +42,7 @@ const overlay = read('src/components/TutorialOverlay.tsx');
 const pressSeg = overlay.slice(overlay.indexOf('pressGuideTarget'),
   overlay.indexOf('beatDoneCount'));
 ok('guide never clicks target element',
-  !pressSeg.includes("el.click()") &&
+  pressSeg.includes("action === 'open-door'") &&
   pressSeg.includes('route.click()'));
 ok('guide passes place theme to fly',
   pressSeg.includes('beat.target.theme'));

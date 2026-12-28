@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32490-jit-typed-coverage-test.ts",
-  "tests/v32491-guide-player-press-test.ts",
-  "tests/v32492-guide-opens-door-test.ts",
-  "tests/v32493-place-ring-owner-test.ts",
-  "tests/v32494-shemagh-advisor-frame-test.ts",
-  "tests/v32495-invisible-target-law-test.ts",
   "tests/v32496-typed-only-law-test.ts",
   "tests/v32497-guide-player-door-card-ring-test.ts",
   "tests/v32500-advisor-rotation-frame-test.ts",

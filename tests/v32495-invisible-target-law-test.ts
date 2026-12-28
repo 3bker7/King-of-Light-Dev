@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean) => {
   c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2495', GAME_VERSION === 'V3.2495');
+ok('version at least V3.2495', Number(GAME_VERSION.replace('V3.', '')) >= 2495);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32495-invisible-target-law-test.ts'));
 
