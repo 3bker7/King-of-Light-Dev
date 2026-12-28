@@ -16,13 +16,14 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2337', GAME_VERSION === 'V3.2337', GAME_VERSION);
+ok('version at least V3.2337', Number(GAME_VERSION.replace('V3.', '')) >= 2337, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32337-tutorial-embassy-gate-test.ts'"));
 const app = readFileSync('src/App.tsx', 'utf8');
-ok('tutorial gated while embassy open',
-  app.includes('!bourseModalOpen && !embassyOverlayOpen &&'));
+ok('tutorial strip dodges embassy panel (slim-bar law)',
+  app.includes('active={entered && !absenceGateShown && !awayReport') &&
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8').includes('dodge engine'));
 ok('embassy-used latch stays in App',
   app.includes('onSelectCard') && app.includes('embassy-used'));
 const embassy = readFileSync('src/components/EmbassyOverlay.tsx', 'utf8');

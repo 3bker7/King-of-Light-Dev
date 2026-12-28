@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
 
-ok('version is V3.2339', GAME_VERSION === 'V3.2339', GAME_VERSION);
+ok('version at least V3.2339', Number(GAME_VERSION.replace('V3.', '')) >= 2339, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32339-tutorial-presented-baseline-test.ts'"));
@@ -63,8 +63,9 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 ok('App presents armed lesson separately from gates',
   app.includes('presented={entered &&\n          (tutorialOpen || !!jitStepId || !!replayStepId)}'));
-ok('panel gates still hide card itself',
-  app.includes('!marketOverlayOpen && !bourseModalOpen && !embassyOverlayOpen'));
+ok('strip dodges panels, baseline still captured',
+  app.includes('active={entered && !absenceGateShown && !awayReport') &&
+  overlay.includes('dodge engine'));
 ok('overlay captures baseline while presented but gated',
   overlay.includes('tutorialPresentedBaseline(') &&
   overlay.includes('baselineDone.current, presented, builtNow'));

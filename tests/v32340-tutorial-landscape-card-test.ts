@@ -5,16 +5,17 @@ let pass = 0, fail = 0;
 const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2340', GAME_VERSION === 'V3.2340');
+ok('version at least V3.2340', Number(GAME_VERSION.replace('V3.', '')) >= 2340);
 ok('guard in curated list', run.includes('v32340-tutorial-landscape-card-test.ts'));
 ok('short landscape state from matchMedia',
   overlay.includes("matchMedia('(max-width: 1023.5px) and (max-height: 500px)')"));
-ok('explanation clamps to two lines short landscape',
-  overlay.includes("shortLandscape ? 'line-clamp-2' : ''"));
-ok('dots reaction idle options yield short landscape',
-  (overlay.match(/!compact && !shortLandscape/g) ?? []).length >= 4);
-ok('advisor figure shrinks short landscape',
-  overlay.includes('<AdvisorFigure small={shortLandscape} />'));
+ok('slim strip one line short landscape (current law)',
+  overlay.includes('const [shortLandscape, setShortLandscape]') &&
+  overlay.includes('tutorial-beats shrink-0'));
+ok('options yield while compact',
+  (overlay.match(/!compact && !jitStepId && !replay/g) ?? []).length >= 2);
+ok('advisor stands in world, no card figure',
+  !overlay.includes('<AdvisorFigure'));
 // Instinct live V3.2337 landscape: card bottom 4.7px above
 // dock (top 326) and partially covering goals chip.
 const obstacles = [

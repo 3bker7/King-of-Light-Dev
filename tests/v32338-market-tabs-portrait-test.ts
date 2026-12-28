@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const count = (s: string, needle: string) => s.split(needle).length - 1;
 
-ok('version is V3.2338', GAME_VERSION === 'V3.2338', GAME_VERSION);
+ok('version at least V3.2338', Number(GAME_VERSION.replace('V3.', '')) >= 2338, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32338-market-tabs-portrait-test.ts'"));
@@ -34,7 +34,7 @@ ok('all tabs shrink and stack below lg',
   count(tabs, 'flex min-w-0 min-h-11 flex-col lg:flex-row') === 3,
   String(count(tabs, 'flex min-w-0 min-h-11 flex-col lg:flex-row')));
 ok('all tab labels wrapped as one row',
-  count(tabs, 'inline-flex max-w-full items-center justify-center gap-1.5') === 3);
+  count(tabs, 'inline-flex min-w-0 max-w-full items-center justify-center gap-1.5') === 3);
 ok('both counts bounded and compact below lg',
   count(tabs, 'max-w-full text-center text-[11px] leading-tight') === 2);
 ok('claims badge bounded and wraps instead of clipping',

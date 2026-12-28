@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32336-tutorial-bourse-gate-test.ts",
-  "tests/v32337-tutorial-embassy-gate-test.ts",
-  "tests/v32338-market-tabs-portrait-test.ts",
-  "tests/v32339-tutorial-presented-baseline-test.ts",
-  "tests/v32340-tutorial-landscape-card-test.ts",
-  "tests/v32341-level-badge-portrait-test.ts",
   "tests/v32342-advice-pill-obstacle-test.ts",
   "tests/v32343-market-tabs-overflow-test.ts",
   "tests/v32344-escape-visible-layer-test.ts",

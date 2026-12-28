@@ -15,13 +15,14 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2336', GAME_VERSION === 'V3.2336', GAME_VERSION);
+ok('version at least V3.2336', Number(GAME_VERSION.replace('V3.', '')) >= 2336, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32336-tutorial-bourse-gate-test.ts'"));
 const app = readFileSync('src/App.tsx', 'utf8');
-ok('tutorial gated while bourse open',
-  app.includes('!marketOverlayOpen && !bourseModalOpen &&'));
+ok('tutorial strip dodges bourse panel (slim-bar law)',
+  app.includes('active={entered && !absenceGateShown && !awayReport') &&
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8').includes('dodge engine'));
 ok('bourse-used latch stays in App',
   app.includes('onSelectResource') && app.includes('bourse-used'));
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
