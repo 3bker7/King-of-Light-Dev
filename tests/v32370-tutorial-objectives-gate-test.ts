@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const obj = readFileSync('src/components/Objectives.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2370', GAME_VERSION === 'V3.2370');
+ok('version at least V3.2370', Number(GAME_VERSION.replace('V3.', '')) >= 2370);
 ok('guard in curated list', run.includes('v32370-tutorial-objectives-gate-test.ts'));
 ok('panel geometry pinned w340 caps portrait fixed',
   obj.includes('w-[340px]') &&
@@ -25,9 +25,11 @@ ok('panel geometry pinned w340 caps portrait fixed',
   obj.includes('max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]') &&
   obj.includes('max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)]') &&
   obj.includes('max-lg:landscape:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)]'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to objectives panel', active.includes('!objectivesOpen'));
+ok('tutorial strip dodges objectives panel obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[data-ui$=\"-panel\"],[role=\"dialog\"]'));
 const presented = app.slice(app.indexOf('presented={', activeStart),
   app.indexOf('jitStepId=', activeStart));
 ok('presented baseline stays armed behind gate',

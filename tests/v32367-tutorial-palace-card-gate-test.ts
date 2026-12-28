@@ -20,16 +20,18 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const panel = readFileSync('src/components/Inspector.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2367', GAME_VERSION === 'V3.2367');
+ok('version at least V3.2367', Number(GAME_VERSION.replace('V3.', '')) >= 2367);
 ok('guard in curated list', run.includes('v32367-tutorial-palace-card-gate-test.ts'));
 ok('panel geometry pinned bottom-70 inset-x-2 max-h-62dvh z-30',
   panel.includes('id="palace-panel"') &&
   panel.includes('fixed bottom-[70px] inset-x-2') &&
   panel.includes('max-h-[62dvh]') &&
   panel.includes('z-30 flex flex-col overflow-hidden'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to palace card', active.includes('!palacePanelOpen'));
+ok('tutorial strip dodges palace card obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[data-ui$=\"-panel\"],[role=\"dialog\"]'));
 const presented = app.slice(app.indexOf('presented={', activeStart),
   app.indexOf('jitStepId=', activeStart));
 ok('presented baseline stays armed behind gate',

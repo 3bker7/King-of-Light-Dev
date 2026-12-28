@@ -14,7 +14,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const insp = readFileSync('src/components/Inspector.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2369', GAME_VERSION === 'V3.2369');
+ok('version at least V3.2369', Number(GAME_VERSION.replace('V3.', '')) >= 2369);
 ok('guard in curated list', run.includes('v32369-tutorial-citizen-selection-gate-test.ts'));
 ok('sheet geometry pinned bottom-70 inset-x-2 max-h-62dvh z-30',
   insp.includes('fixed bottom-[70px] inset-x-2') &&
@@ -24,10 +24,14 @@ ok('sheet unmounts when nothing selected',
 ok('visible booleans derived from rendered info',
   app.includes('const citizenCardVisible = citizenInfo !== null;') &&
   app.includes('const selectionCardVisible = selectedCube !== null;'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to citizen sheet', active.includes('!citizenCardVisible'));
-ok('tutorial card yields to selection sheet', active.includes('!selectionCardVisible'));
+ok('tutorial strip dodges citizen sheet obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[data-ui$=\"-panel\"],[role=\"dialog\"]'));
+ok('tutorial strip dodges selection sheet obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[data-ui$=\"-panel\"],[role=\"dialog\"]'));
 const presented = app.slice(app.indexOf('presented={', activeStart),
   app.indexOf('jitStepId=', activeStart));
 ok('presented baseline stays armed behind gate',

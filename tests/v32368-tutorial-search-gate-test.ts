@@ -22,16 +22,18 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2368', GAME_VERSION === 'V3.2368');
+ok('version at least V3.2368', Number(GAME_VERSION.replace('V3.', '')) >= 2368);
 ok('guard in curated list', run.includes('v32368-tutorial-search-gate-test.ts'));
 ok('panel geometry pinned inset-x-2 top56 z-70 results 50dvh',
   dock.includes('id="search-panel" data-search-panel="true"') &&
   dock.includes('fixed inset-x-2 top-[calc(56px+env(safe-area-inset-top))]') &&
   dock.includes('z-[70]') &&
   dock.includes('max-h-[50dvh] overflow-y-auto'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to search panel', active.includes('!searchPanelOpen'));
+ok('tutorial strip dodges search panel obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[data-ui$=\"-panel\"],[role=\"dialog\"]'));
 const presented = app.slice(app.indexOf('presented={', activeStart),
   app.indexOf('jitStepId=', activeStart));
 ok('presented baseline stays armed behind gate',

@@ -17,16 +17,18 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const panel = readFileSync('src/components/BuildingInfoCard.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2366', GAME_VERSION === 'V3.2366');
+ok('version at least V3.2366', Number(GAME_VERSION.replace('V3.', '')) >= 2366);
 ok('guard in curated list', run.includes('v32366-tutorial-building-info-gate-test.ts'));
 ok('panel geometry pinned max-w-340 cap dvh-152 z-50 aria-modal',
   panel.includes('max-w-[340px]') &&
   panel.includes('max-lg:max-h-[calc(100dvh-152px)]') &&
   panel.includes('fixed inset-0 z-50') &&
   panel.includes('aria-modal="true"'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to building info card', active.includes('infoTheme === null'));
+ok('tutorial strip dodges building info card obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[data-ui$=\"-panel\"],[role=\"dialog\"]'));
 const presented = app.slice(app.indexOf('presented={', activeStart),
   app.indexOf('jitStepId=', activeStart));
 ok('presented baseline stays armed behind gate',

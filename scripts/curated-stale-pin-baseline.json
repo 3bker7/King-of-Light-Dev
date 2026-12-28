@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32366-tutorial-building-info-gate-test.ts",
-  "tests/v32367-tutorial-palace-card-gate-test.ts",
-  "tests/v32368-tutorial-search-gate-test.ts",
-  "tests/v32369-tutorial-citizen-selection-gate-test.ts",
-  "tests/v32370-tutorial-objectives-gate-test.ts",
-  "tests/v32371-absence-gate-retry-test.ts",
   "tests/v32372-tutorial-provinces-gate-test.ts",
   "tests/v32373-advisor-pill-flex-test.ts",
   "tests/v32374-trusted-time-root-test.ts",

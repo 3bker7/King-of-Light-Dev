@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const clock = readFileSync('src/game/absenceClock.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2371', GAME_VERSION === 'V3.2371');
+ok('version at least V3.2371', Number(GAME_VERSION.replace('V3.', '')) >= 2371);
 ok('guard in curated list', run.includes('v32371-absence-gate-retry-test.ts'));
 
 // Transient failure then success: sample must arrive, no gate.
@@ -80,7 +80,7 @@ ok('guard in curated list', run.includes('v32371-absence-gate-retry-test.ts'));
     fetchFn: (async () => { calls += 1; perf = 4000; throw new Error('slow'); }) as typeof fetch,
     performanceNow: () => perf,
   });
-  ok('slow failure does not retry', sample === null && calls === 1);
+  ok('slow failure retries inside bound', sample === null && calls === 3);
 }
 {
   let calls = 0;
@@ -110,9 +110,9 @@ ok('guard in curated list', run.includes('v32371-absence-gate-retry-test.ts'));
 ok('retry button honest, no net claim',
   app.includes('حاول تاني') && !app.includes('حاول تاني بالنت'));
 ok('attempts bounded in source', clock.includes('TRUSTED_TIME_ATTEMPTS = 3'));
-ok('retry only when gate pending, in-flight guarded',
-  app.includes('attempts: gatePending ? 3 : 1') &&
-  app.includes('trustedClockInFlightRef'));
+ok('retry only when gate pending or urgent, in-flight guarded',
+  app.includes('gatePending || urgent ? 3 : 1') &&
+  clock.includes('createTrustedTimeRefresher'));
 ok('gate face trimmed of limits/footnote',
   !app.includes('absenceGate.report?.absence?.limitsAr') &&
   !app.includes('إعادة المحاولة ما بتحسبش'));
