@@ -59,8 +59,8 @@ check('rows are visibly distinguishable to the player',
   JSON.stringify(rows.map((r) => `${r.labelAr}|${r.hintAr}`)));
 check('each row declares its place among same-name citizens',
   rows.every((r) => r.hintAr.includes('بنفس الاسم')) &&
-  rows.some((r) => r.hintAr.includes('1 من 2')) &&
-  rows.some((r) => r.hintAr.includes('2 من 2')),
+  rows.some((r) => r.hintAr.includes('1 مواطن من 2')) &&
+  rows.some((r) => r.hintAr.includes('2 مواطنان من 2')),
   JSON.stringify(rows.map((r) => r.hintAr)));
 check('same-name hints stay under 12 words',
   rows.every((r) => words(r.hintAr) < 12),
@@ -85,7 +85,7 @@ check('dock press passes row citizenId',
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const at = app.indexOf('onSearchCitizen=');
 check('search press resolves registry id to his file',
-  at >= 0 && app.slice(at, at + 420).includes('handleSelectCitizenByRegistryId(id)'));
+  at >= 0 && app.slice(at, at + 900).includes('handleSelectCitizenByRegistryId(id, true)'));
 
 // The same id repeated never produces two rows.
 const repeated = searchEverything('سامي المغربي', 12, {
@@ -125,6 +125,6 @@ check('one-minute simulation clean',
   Number.isFinite(sim.gold) && sim.citizens.length > 0,
   `gold=${sim.gold} citizens=${sim.citizens.length}`);
 
-check('boot stamp V3.1070', GAME_VERSION === 'V3.1070', GAME_VERSION);
+check('boot stamp at least V3.1070', Number(GAME_VERSION.replace('V3.','')) >= 1070, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

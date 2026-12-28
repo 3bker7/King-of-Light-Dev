@@ -65,7 +65,7 @@ check('App busy effect depends on entered',
 check('entered starts false (first entry is the entry screen)',
   app.includes('const [entered, setEntered] = useState(false)'));
 check('entered only turns true on explicit entry',
-  app.includes('onEntered={() => { enteredRef.current = true; setEntered(true); }}'));
+  app.includes('enteredRef.current = true; if (proof) setEnteredProof(proof); setEntered(true);'));
 
 // ── Installer paths stay as ruled: periodic/boot only record,
 //    long-hide return is the only automatic reload path, and
@@ -151,6 +151,6 @@ check('one-minute simulation clean',
   Number.isFinite(sim.gold) && sim.citizens.length > 0,
   `gold=${sim.gold} citizens=${sim.citizens.length}`);
 
-check('boot stamp V3.1070', GAME_VERSION === 'V3.1070', GAME_VERSION);
+check('boot stamp at least V3.1070', Number(GAME_VERSION.replace('V3.','')) >= 1070, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

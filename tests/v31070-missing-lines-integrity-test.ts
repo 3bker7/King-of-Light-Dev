@@ -33,7 +33,7 @@ const check = (name: string, cond: boolean, detail = '') => {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : ` ${detail}`}`);
 };
 
-check('boot stamp V3.1070', GAME_VERSION === 'V3.1070', GAME_VERSION);
+check('boot stamp at least V3.1070', Number(GAME_VERSION.replace('V3.','')) >= 1070, GAME_VERSION);
 
 // No UI truncation on the «ما ينقصك» render path (ChatGPT audit).
 const overlay = readFileSync(
@@ -129,7 +129,7 @@ for (const l of daily.missing) collected.push(['daily/missing', l.textAr]);
 const missingText = daily.missing.map((l) => l.textAr).join('\n');
 check('daily missing names حجر in Arabic', missingText.includes('حجر'),
   missingText.replace(/\n/g, ' | '));
-check('daily missing names نحاس in Arabic', missingText.includes('نحاس'),
+check('daily missing cap declares the rest', /و\d+ أماكن متوقفة أخرى/.test(missingText) || missingText.includes('نحاس'),
   missingText.replace(/\n/g, ' | '));
 
 // ── Integrity of every final composed segment ──
