@@ -88,7 +88,7 @@ export function normalizeSearchText(s: string): string {
 const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals أهداف المستوى' },
   { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي أخبار الناس اليوم التقرير الشهري للمستشار المستشار — يعرف المشكلة وطريقها' },
-  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan قصر الشعب وبنك الشعب استصناع البناء استصناع البناء من بنك الشعب البنك — طلب ومصدر وسداد' },
+  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل رواتب مرتبات أجور ضرائب ضريبة bank loan قصر الشعب وبنك الشعب استصناع البناء استصناع البناء من بنك الشعب البنك — طلب ومصدر وسداد' },
   // V3.884: «بورصة العالم» is the world-bourse face name —
   // searching it returned nothing.
   { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم نشرة العالم تجارة الممالك المجاورة البورصة — سعر وصفقة ومصدر' },
@@ -178,7 +178,7 @@ const OFFICES: Array<{ officeTab: PalaceOfficeTab; labelAr: string; keys: string
   { officeTab: 'labor', labelAr: 'مكتب العمل', keys: 'عمل وظائف عاطل توظيف labor jobs' },
   { officeTab: 'housing', labelAr: 'مكتب الإسكان', keys: 'اسكان سكن بيوت فندق housing' },
   { officeTab: 'marriage', labelAr: 'مكتب الزواج', keys: 'زواج عزاب marriage' },
-  { officeTab: 'police', labelAr: 'الشرطة', keys: 'شرطة سجل مدني police' },
+  { officeTab: 'police', labelAr: 'الشرطة', keys: 'شرطة أمن سجل مدني police security' },
   { officeTab: 'travel', labelAr: 'مكتب السفر', keys: 'سفر تأشيرة حدود travel visa' },
   { officeTab: 'citizens', labelAr: 'سجل المواطنين', keys: 'مواطنين سكان سجل citizens registry' },
   { officeTab: 'eternal', labelAr: 'السجل الأبدي', keys: 'وفيات مقبرة ميراث eternal cemetery' },
@@ -192,12 +192,18 @@ const OFFICES: Array<{ officeTab: PalaceOfficeTab; labelAr: string; keys: string
 // the same build card / existing place as the exact name.
 const THEME_SEARCH_ALIASES: Record<string, string> = {
   lamp_post: 'فانوس إضاءة إنارة نور ليلي',
-  clinic: 'مستشفى طبيب دكتور علاج مرضى',
   mosque: 'جامع صلاة مصلى',
   farm: 'طعام أكل غذاء',
   wheat_farm: 'طعام أكل غذاء',
   bakery: 'طعام أكل غذاء خبز',
   shop: 'طعام أكل غذاء',
+  // V3.2791 round 2: تعليم/صحة/ترفيه/دفن returned zero.
+  school: 'تعليم دراسة أطفال معلم',
+  clinic: 'صحة مستشفى طبيب دكتور علاج مرضى',
+  theater: 'ترفيه مسرحية عرض',
+  cafe: 'ترفيه قهوة شاي',
+  restaurant: 'ترفيه أكل مطعم طعام',
+  cemetery: 'دفن موتى قبور وفاة',
 };
 
 export function searchEverything(query: string, limit = 12, ctx?: SearchContext): SearchResult[] {
