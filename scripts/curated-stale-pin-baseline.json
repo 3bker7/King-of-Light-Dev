@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32378-away-report-entry-gate-test.ts",
-  "tests/v32379-tutorial-visit-advice-tags-test.ts",
-  "tests/v32380-month-zero-display-test.ts",
-  "tests/v32381-tutorial-toast-build-tags-test.ts",
-  "tests/v32382-advisor-derived-plain-test.ts",
-  "tests/v32384-entry-auth-neutral-face-test.ts",
   "tests/v32385-entryview-auth-resolved-test.ts",
   "tests/v32386-advisor-step-live-wording-test.ts",
   "tests/v32387-header-landscape-labels-test.ts",

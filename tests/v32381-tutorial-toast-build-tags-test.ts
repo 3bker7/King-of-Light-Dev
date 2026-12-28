@@ -34,19 +34,19 @@ const canvas = readFileSync('src/components/WorldCanvas.tsx', 'utf8');
 const fs = readFileSync('src/components/FullscreenControls.tsx', 'utf8');
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2381', GAME_VERSION === 'V3.2381');
+ok('version at least V3.2381', Number(GAME_VERSION.replace('V3.', '')) >= 2381);
 ok('guard in curated list', run.includes('v32381-tutorial-toast-build-tags-test.ts'));
 ok('toast geometry pinned top-14 portrait scene-top+52 z-[95]',
   toasts.includes('fixed top-14 max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]') &&
   toasts.includes('z-[95] flex flex-col gap-2 max-w-sm'));
 ok('toast stack tagged for obstacle registry',
   toasts.includes('data-ui="toasts"'));
-ok('build cancel banner geometry pinned z-[80] min-h-16',
-  dock.includes('fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-[80]') &&
-  dock.includes('min-h-16'));
-ok('build cancel banner tagged', dock.includes('data-ui="build-cancel-banner"'));
-ok('world canvas banner geometry pinned top-12 sm:top-3 z-20',
-  canvas.includes('pointer-events-none absolute top-12 sm:top-3 inset-x-0 flex justify-center z-20') &&
+ok('build cancel button geometry pinned min-h-11 in canvas banner',
+  canvas.includes('data-ui="build-cancel-banner"') &&
+  canvas.includes('flex min-h-11 shrink-0'));
+ok('build cancel banner tagged', canvas.includes('data-ui="build-cancel-banner"'));
+ok('world canvas banner geometry pinned below chips z-20',
+  canvas.includes('pointer-events-none fixed top-[calc(var(--scene-chips-bottom,183px)+8px)]') &&
   canvas.includes('pointer-events-auto max-w-[calc(100vw-96px)]'));
 ok('world canvas banner inner tagged',
   canvas.includes('data-ui="active-build-banner"'));

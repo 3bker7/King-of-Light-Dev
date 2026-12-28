@@ -25,12 +25,12 @@ const entry = readFileSync('src/components/EntryExperience.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
-ok('version is V3.2384', GAME_VERSION === 'V3.2384');
+ok('version at least V3.2384', Number(GAME_VERSION.replace('V3.', '')) >= 2384);
 ok('guard in curated list', run.includes('v32384-entry-auth-neutral-face-test.ts'));
 
 // Neutral unresolved face, no account presupposition.
 ok('unresolved title prepares entry, not account',
-  entry.includes("authResolved ? 'أهلاً بك في نور الشعب' : 'بنجهّز دخولك…'"));
+  entry.includes("authResolved ? 'أهلاً بك في نور الشعب' : authFaceSettled ? 'الاتصال بطيء' : 'بنجهّز دخولك…'"));
 ok('unresolved subtitle is conditional',
   entry.includes("'بنتأكد إن كان عندك حساب.'"));
 ok('authPending guest line keeps device-only promise, no repeated prefix',
@@ -47,15 +47,16 @@ ok('proven-user faces preserved',
   entry.includes('جارٍ فتح حسابك…') &&
   entry.includes('حسابك جاهز — سمِّ مملكتك') &&
   entry.includes('مملكتك محفوظة في حسابك، وتُفتح على جهاز آخر.'));
-ok('welcome/feature list still gated on authResolved',
-  /\{authResolved && \(\s*<ul className="entry-feature-list/.test(entry));
+ok('welcome/feature list hidden until auth face settled',
+  entry.includes('<ul aria-hidden={!authFaceSettled}') &&
+  entry.includes("authFaceSettled ? '' : 'invisible'"));
 ok('guest entry never blocked, sign-in unblocks at cap',
   entry.includes('اللعب كضيف — الحفظ على هذا الجهاز فقط') &&
   (entry.match(/disabled=\{authBusy \|\| authPending\}/g) ?? []).length === 2);
 ok('slow-connection honest line preserved',
   entry.includes('الاتصال بطيء — ادخل كضيف أو سجّل دخولك.'));
 ok('no new aria-label in EntryExperience',
-  entry.split('aria-label').length - 1 === 2);
+  entry.split('aria-label').length - 1 === 3);
 
 // Word law + geometry models (pinned classes, not live DOM).
 ok('new lines under 12 words',

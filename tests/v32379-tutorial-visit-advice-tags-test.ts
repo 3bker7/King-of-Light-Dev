@@ -39,7 +39,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2379', GAME_VERSION === 'V3.2379');
+ok('version at least V3.2379', Number(GAME_VERSION.replace('V3.', '')) >= 2379);
 ok('guard in curated list', run.includes('v32379-tutorial-visit-advice-tags-test.ts'));
 ok('visit bar geometry pinned bottom-24 sm:bottom-20 z-30',
   app.includes('absolute bottom-24 sm:bottom-20 inset-x-0 z-30') &&

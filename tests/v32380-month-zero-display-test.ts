@@ -24,7 +24,7 @@ const advisor = read('src/components/AdvisorOverlay.tsx');
 const palace = read('src/components/PalaceOfficesOverlay.tsx');
 const citizen = read('src/components/CitizenCard.tsx');
 const run = read('scripts/run-tests.mjs');
-ok('version is V3.2380', GAME_VERSION === 'V3.2380');
+ok('version at least V3.2380', Number(GAME_VERSION.replace('V3.', '')) >= 2380);
 ok('guard in curated list', run.includes('v32380-month-zero-display-test.ts'));
 ok('advisor header month +1', advisor.includes('الشهر {state.totalMonths + 1}'));
 ok('palace header month +1', palace.includes('الشهر {totalMonths + 1}'));

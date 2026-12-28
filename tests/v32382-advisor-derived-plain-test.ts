@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const adv = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const advGame = readFileSync('src/game/advisor.ts', 'utf8');
-ok('version is V3.2382', GAME_VERSION === 'V3.2382');
+ok('version at least V3.2382', Number(GAME_VERSION.replace('V3.', '')) >= 2382);
 ok('guard in curated list', run.includes('v32382-advisor-derived-plain-test.ts'));
 ok('no technical diagnosis wording on face',
   !adv.includes('مش متشخّص') && !adv.includes('التقرير المركّب'));

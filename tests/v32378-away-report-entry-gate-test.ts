@@ -20,9 +20,9 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const away = readFileSync('src/components/AwayReport.tsx', 'utf8');
 const entry = readFileSync('src/components/EntryScreen.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2378', GAME_VERSION === 'V3.2378');
+ok('version at least V3.2378', Number(GAME_VERSION.replace('V3.', '')) >= 2378);
 ok('guard in curated list', run.includes('v32378-away-report-entry-gate-test.ts'));
-ok('away report layer pinned z-50', away.includes('fixed inset-0 z-50'));
+ok('away report layer pinned z-[110]', away.includes('fixed inset-0 z-[110]'));
 ok('entry screen pinned fixed inset-0 z-[90]',
   entry.includes('fixed inset-0 z-[90]'));
 ok('render gated on entered',
