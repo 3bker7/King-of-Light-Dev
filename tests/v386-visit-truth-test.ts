@@ -191,8 +191,8 @@ const parsedGenesis = parseWorldKingdomSummary('bro2', {
   reputation: 50, population: 17, provincesCount: 1,
   goldBand: 'mid', updatedAt: 1000,
 });
-check('registry without shape = labelled genesis only',
-  parsedGenesis?.shape?.provenance === 'genesis-inferred');
+check('registry without shape = unpublished, no template (V3.2816)',
+  !parsedGenesis?.shape);
 
 // --- Newest publish wins without presenting stale positions.
 const olderExact = sanitizeKingdomShape({

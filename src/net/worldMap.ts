@@ -3,7 +3,6 @@ import {
   hasPublishedKingdomShapeData,
   pickNewerKingdomShape,
   sanitizeKingdomShape,
-  shapeFromGenesisKingdom,
 } from '../game/kingdomShape';
 import { chebyshevWorldDistance } from './worldSpawn';
 import {
@@ -117,15 +116,17 @@ export function parseWorldKingdomSummary(
     // V3.86 visit truth: an embedded owner publish is kept exactly
     // as published — exact cells, counts-only, partial land, or
     // partial people alike. Counts are never materialised into
-    // generated positions. Only a kingdom with no owner publish at
-    // all falls back to labelled genesis inference.
+    // generated positions.
+    // V3.2816: no owner publish = no shape at all. The inferred
+    // founding template invented buildings and land; احمد law is
+    // declare unpublished, never invent.
     shape: (() => {
       const published = raw.shape
         ? sanitizeKingdomShape(raw.shape)
         : null;
       return hasPublishedKingdomShapeData(published)
         ? published
-        : shapeFromGenesisKingdom(population);
+        : null;
     })(),
   };
 }

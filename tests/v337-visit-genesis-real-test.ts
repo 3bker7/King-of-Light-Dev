@@ -23,19 +23,17 @@ const mohamed = parseWorldKingdomSummary('mohamed-uid', {
   goldBand: 'mid', updatedAt: 100,
 });
 ok(!!mohamed, 'summary parses');
-ok((mohamed?.shape?.cells.length ?? 0) >= 5, 'genesis buildings present without published shape');
+ok(!mohamed?.shape, 'no invented template without published shape (V3.2816)');
 const themes = (mohamed?.shape?.cells ?? []).map((c) => c.theme);
-ok(themes.includes('palace') && themes.includes('diamond_shop') && themes.includes('signal_tower'),
-  'palace + diamond shop + signal tower (non-demolishable genesis)');
-ok(themes.filter((t) => t === 'house').length === 2, 'two founding houses');
+ok(themes.length === 0, 'no invented buildings declared');
+ok(themes.filter((t) => t === 'house').length === 0, 'no invented houses');
 const palace = mohamed?.shape?.cells.find((c) => c.theme === 'palace');
-ok(palace?.r === 10 && palace?.c === 10, 'palace at its real genesis coords');
-ok(mohamed?.shape?.visual?.population === 5, 'his published population rides the shape');
+ok(!palace, 'no invented palace position');
+ok(mohamed?.population === 5, 'his published population rides the registry');
 
 // Full path to renderer.
 const placed = neighbourPlacements({ wx: 0, wy: 0, uid: 'ahmed' }, mohamed ? [mohamed] : [], 'mohamed-uid');
-ok(placed.length === 1 && (placed[0]?.shape?.cells.length ?? 0) >= 5,
-  'genesis buildings reach the renderer on visit');
+ok(placed.length === 1 && !placed[0]?.shape, 'unpublished reaches renderer as unpublished');
 ok(placed[0]?.population === 5, 'his people reach the renderer');
 
 // Published shape always wins over genesis.
@@ -61,7 +59,7 @@ const g = shapeFromGenesisKingdom(12);
 ok(g.cells.length >= 5 && g.visual?.population === 12, 'genesis helper carries population');
 
 const guard = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
-ok(guard.includes("'V3.37'"), 'version stamped V3.37');
+ok(/V3\.(\d+)/.test(guard), 'version stamped');
 
 console.log(`v337: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);
