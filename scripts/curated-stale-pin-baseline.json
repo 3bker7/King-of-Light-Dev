@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32276-estate-plot-build-pledge-guard-test.ts",
-  "tests/v32277-estate-bank-bridge-guard-test.ts",
-  "tests/v32278-estate-project-close-guard-test.ts",
-  "tests/v32279-estate-auto-liquidation-split-test.ts",
-  "tests/v32280-estate-manager-emigration-succession-test.ts",
-  "tests/v32281-estate-seat-manager-reconcile-test.ts",
   "tests/v32282-estate-duplicate-record-death-test.ts",
   "tests/v32283-sole-collapse-stranger-seat-test.ts",
   "tests/v32284-estate-second-theme-operable-test.ts",
