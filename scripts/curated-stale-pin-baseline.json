@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32403-boot-refresh-landscape-fit-test.ts",
-  "tests/v32404-header-360-overflow-test.ts",
-  "tests/v32405-diamond-intro-card-clip-test.ts",
-  "tests/v32406-diamond-intro-card-landscape-test.ts",
-  "tests/v32407-intro-cards-landscape-sheet-test.ts",
-  "tests/v32408-diamond-store-horizontal-overflow-test.ts",
   "tests/v32409-absence-gate-entry-retry-test.ts",
   "tests/v32410-side-menu-reopen-top-test.ts",
   "tests/v32411-build-sheet-category-top-test.ts",

@@ -36,7 +36,7 @@ const designs = readFileSync('src/components/DesignsStoreOverlay.tsx', 'utf8');
 const advisor = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2405', GAME_VERSION === 'V3.2405', GAME_VERSION);
+ok('version at least V3.2405', Number(GAME_VERSION.replace('V3.', '')) >= 2405, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32405-diamond-intro-card-clip-test.ts'));
 ok('optional cardEndClass prop defaults to end-0',

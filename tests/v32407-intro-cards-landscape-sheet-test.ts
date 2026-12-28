@@ -52,7 +52,7 @@ const SHEET = 'max-lg:landscape:!fixed max-lg:landscape:!top-auto ' +
   'max-lg:landscape:max-h-[calc(100dvh-24px)] ' +
   'max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain';
 
-ok('version is V3.2407', GAME_VERSION === 'V3.2407', GAME_VERSION);
+ok('version at least V3.2407', Number(GAME_VERSION.replace('V3.', '')) >= 2407, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32407-intro-cards-landscape-sheet-test.ts'));
 ok('palace panel cap + overflow-hidden pinned',

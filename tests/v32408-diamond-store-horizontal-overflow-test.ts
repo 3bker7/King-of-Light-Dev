@@ -52,7 +52,7 @@ const designs = readFileSync('src/components/DesignsStoreOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string) => designs.split(s).length - 1;
 
-ok('version is V3.2408', GAME_VERSION === 'V3.2408', GAME_VERSION);
+ok('version at least V3.2408', Number(GAME_VERSION.replace('V3.', '')) >= 2408, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32408-diamond-store-horizontal-overflow-test.ts'));
 ok('panel/body scroll classes pinned, no overflow-x masking',

@@ -36,7 +36,7 @@ const S = '[@media(max-width:374px)_and_(orientation:portrait)]:';
 const chipLine =
   top.slice(top.indexOf('const chipCls'), top.indexOf('const chipCls') + 700);
 
-ok('version is V3.2404', GAME_VERSION === 'V3.2404', GAME_VERSION);
+ok('version at least V3.2404', Number(GAME_VERSION.replace('V3.', '')) >= 2404, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32404-header-360-overflow-test.ts'));
 ok('compaction scoped below 375 portrait only',

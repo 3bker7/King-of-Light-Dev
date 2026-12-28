@@ -43,7 +43,7 @@ const designs = readFileSync('src/components/DesignsStoreOverlay.tsx', 'utf8');
 const advisor = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2406', GAME_VERSION === 'V3.2406', GAME_VERSION);
+ok('version at least V3.2406', Number(GAME_VERSION.replace('V3.', '')) >= 2406, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32406-diamond-intro-card-landscape-test.ts'));
 ok('store panel cap + overflow-hidden pinned',

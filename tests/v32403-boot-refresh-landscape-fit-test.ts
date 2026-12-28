@@ -40,7 +40,7 @@ const has = (cls: string) => boot.includes(S + cls);
 const pick = (cls: string, compact: number, base: number) =>
   has(cls) ? compact : base;
 
-ok('version is V3.2403', GAME_VERSION === 'V3.2403', GAME_VERSION);
+ok('version at least V3.2403', Number(GAME_VERSION.replace('V3.', '')) >= 2403, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32403-boot-refresh-landscape-fit-test.ts'));
 ok('short-landscape scope is height-based, not width-only',
