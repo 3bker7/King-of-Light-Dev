@@ -37,7 +37,7 @@ const lastPanel = readFileSync('src/game/lastPanel.ts', 'utf8');
 const embassy = readFileSync('src/components/EmbassyOverlay.tsx', 'utf8');
 const hud = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 
-ok('version is V3.2469', GAME_VERSION === 'V3.2469', GAME_VERSION);
+ok('version at least V3.2469', Number(GAME_VERSION.replace('V3.', '')) >= 2469, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32469-bare-full-layer-doors-test.ts'));
 
@@ -97,7 +97,7 @@ ok('remedy objectives routed via guard, open stays open',
 // that would break arm/focus/kingdom building after.
 ok('remedy placement branches keep building selection',
   remedy.includes("action.type === 'arm_theme'") &&
-  remedy.includes('setSelectedCubeId(action.cubeId)') &&
+  remedy.includes('setSelectedCubeId(destination.cubeId)') &&
   remedy.includes('setKingdomCardOpen(true)'));
 
 // «ارجع» pill: hidden while any scene panel open, so

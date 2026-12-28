@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32464-header-fold-3300-test.ts",
-  "tests/v32465-drawer-notifications-reach-test.ts",
-  "tests/v32466-search-scene-panel-doors-test.ts",
-  "tests/v32467-search-citizen-land-scene-test.ts",
-  "tests/v32468-search-full-layer-scene-test.ts",
-  "tests/v32469-bare-full-layer-doors-test.ts",
   "tests/v32470-alert-toast-scene-test.ts",
   "tests/v32471-advisor-remedy-scene-test.ts",
   "tests/v32472-menu-cluster-build-panel-test.ts",

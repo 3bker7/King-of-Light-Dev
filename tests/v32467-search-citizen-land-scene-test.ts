@@ -25,7 +25,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2467', GAME_VERSION === 'V3.2467', GAME_VERSION);
+ok('version at least V3.2467', Number(GAME_VERSION.replace('V3.', '')) >= 2467, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32467-search-citizen-land-scene-test.ts'));
 
@@ -55,7 +55,7 @@ const citizenDoor = app.slice(app.indexOf('onSearchCitizen={'),
 ok('search citizen door closes scene before selecting',
   citizenDoor.indexOf('closeScenePanelsOnPhone();') !== -1 &&
   citizenDoor.indexOf('closeScenePanelsOnPhone();') <
-    citizenDoor.indexOf('handleSelectCitizenByRegistryId(id)') &&
+    citizenDoor.indexOf('handleSelectCitizenByRegistryId(id, true)') &&
   citizenDoor.includes('setSearchPanelOpen(false);') &&
   citizenDoor.includes('setSelectedCubeId(null);'));
 const landDoor = app.slice(app.indexOf('onSearchLand={'),

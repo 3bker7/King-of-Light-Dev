@@ -31,7 +31,7 @@ const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const css = readFileSync('src/index.css', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2464', GAME_VERSION === 'V3.2464', GAME_VERSION);
+ok('version at least V3.2464', Number(GAME_VERSION.replace('V3.', '')) >= 2464, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32464-header-fold-3300-test.ts'));
 

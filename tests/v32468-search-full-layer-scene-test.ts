@@ -32,7 +32,7 @@ const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const hud = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const offices = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 
-ok('version is V3.2468', GAME_VERSION === 'V3.2468', GAME_VERSION);
+ok('version at least V3.2468', Number(GAME_VERSION.replace('V3.', '')) >= 2468, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32468-search-full-layer-scene-test.ts'));
 

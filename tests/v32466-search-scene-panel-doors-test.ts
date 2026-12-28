@@ -26,7 +26,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2465', GAME_VERSION === 'V3.2466', GAME_VERSION);
+ok('version at least V3.2466', Number(GAME_VERSION.replace('V3.', '')) >= 2466, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32466-search-scene-panel-doors-test.ts'));
 
@@ -68,8 +68,8 @@ ok('search build doors guarded (menu + 5 sections)',
 // with chip/return doors, not absolute exclusivity:
 // provinces guard closes build narrow-only (desktop
 // multi-panel law), as the chip door already behaves.
-ok('bare objectives opens: guard + 2 declared residuals',
-  (app.match(/setObjectivesOpen\(true\)/g) ?? []).length === 3);
+ok('bare objectives opens: guard + 1 declared residual',
+  (app.match(/setObjectivesOpen\(true\)/g) ?? []).length === 2);
 ok('bare provinces opens only inside guard',
   (app.match(/setProvincesOpen\(true\)/g) ?? []).length === 1);
 
