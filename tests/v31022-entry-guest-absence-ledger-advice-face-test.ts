@@ -82,7 +82,7 @@ check('absence gate face carries no موثوق word',
 check('visit presence labels carry no موثوق word',
   !world.includes('موثوق'));
 
-check('version stamp V3.1022', GAME_VERSION === 'V3.1022',
+check('version stamp V3.1022', Number(GAME_VERSION.replace('V3.','')) >= 1022,
   GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

@@ -2,11 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v31020-golden-perf-diamond-plain-face-test.ts",
-  "tests/v31021-claim-capacity-alert-visit-face-promise-test.ts",
-  "tests/v31022-entry-guest-absence-ledger-advice-face-test.ts",
-  "tests/v31030-fps-chip-referral-single-source-face-test.ts",
-  "tests/v31032-claim-capacity-advisor-alert-visit-face-test.ts",
   "tests/v31033-entry-guest-absence-ledger-advice-face-test.ts",
   "tests/v31039-designs-store-static-open-test.ts",
   "tests/v31041-search-resource-producer-bakery-duplicate-test.ts",

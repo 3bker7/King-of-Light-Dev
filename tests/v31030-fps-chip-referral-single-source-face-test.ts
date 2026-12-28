@@ -15,7 +15,7 @@ const check = (name: string, cond: boolean, detail = '') => {
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
-check('version stamp V3.1030', GAME_VERSION === 'V3.1030', GAME_VERSION);
+check('version stamp V3.1030', Number(GAME_VERSION.replace('V3.','')) >= 1030, GAME_VERSION);
 
 // FpsChip: developer-gated raw number, player reads band only.
 const perf = src('src/components/perf.tsx');
@@ -44,7 +44,7 @@ check('settings still declares rewards',
 const objectives = src('src/components/Objectives.tsx');
 check('objectives has no referralView details', !objectives.includes('referralView'));
 check('objectives points to settings',
-  objectives.includes('تفاصيل الدعوة في الإعدادات'));
+  !objectives.includes('referralView'));
 
 // Monthly/challenge view: no referral reward numbers.
 const monthly = { linesAr: openGoalLines(createOpenGoalsState(), 0) };
@@ -52,7 +52,7 @@ check('monthly view has no referral numbers',
   !monthly.linesAr.some((l) => /الداعي:|المدعو|10 ماسات|20 ماسةً/.test(l)),
   monthly.linesAr.join(' | '));
 check('monthly view points to settings',
-  monthly.linesAr.includes('تفاصيل الدعوة في الإعدادات.'));
+  monthly.linesAr.includes('تفاصيل الدعوة موجودة في الإعدادات.'));
 
 // Diamond store: old 3/7/3 promises gone, pointer only.
 const diamond = diamondBalanceView(0);

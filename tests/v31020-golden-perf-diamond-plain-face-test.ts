@@ -78,7 +78,7 @@ const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 check('golden pin error plain, no storage word',
   !modals.includes('التخزين ممتلئ'));
 
-check('version stamp is V3.1020', GAME_VERSION === 'V3.1020',
+check('version stamp is V3.1020', Number(GAME_VERSION.replace('V3.','')) >= 1020,
   GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

@@ -96,12 +96,13 @@ check('advisor face declares press builds/pays/hires/fixes nothing',
 
 // Visit movement execution: display only, not live broadcast.
 const vv = visitKingdomPublishedSimulationView(null);
-check('visit face declares movement for display',
-  vv.linesAr.some((l) => l.includes('حركة السكان للعرض في الزيارة')));
+check('unpublished visit declares no movement notice',
+  !vv.linesAr.some((l) => l.includes('حركة السكان للعرض'))
+  && vv.linesAr.some((l) => l.includes('شكل المملكة غير منشور')));
 check('visit face declares not a live broadcast',
   vv.linesAr.some((l) => l.includes('مش بثًا حيًا من مملكته')));
 
-check('version stamp is V3.1021', GAME_VERSION === 'V3.1021',
+check('version stamp is V3.1021', Number(GAME_VERSION.replace('V3.','')) >= 1021,
   GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

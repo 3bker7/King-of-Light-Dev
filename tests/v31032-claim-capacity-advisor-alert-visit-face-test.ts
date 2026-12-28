@@ -83,11 +83,11 @@ check('alert arm buttons say جهّز, not بناء',
 
 // Visit movement execution: display only, not live broadcast.
 const vv = visitKingdomPublishedSimulationView(null);
-check('visit face declares movement for display, not live',
-  vv.linesAr.some((l) => l.includes('حركة السكان للعرض في الزيارة'))
+check('unpublished visit no movement notice, not live',
+  !vv.linesAr.some((l) => l.includes('حركة السكان للعرض'))
   && vv.linesAr.some((l) => l.includes('مش بثًا حيًا من مملكته')));
 
-check('version stamp is V3.1032', GAME_VERSION === 'V3.1032',
+check('version stamp is V3.1032', Number(GAME_VERSION.replace('V3.','')) >= 1032,
   GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);
