@@ -116,7 +116,7 @@ ok('interdependence lines under 12 words', allShort(joined),
 // Advisor contract-card twin names units too.
 const panel = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 ok('advisor delivered line names units',
-  panel.includes('سُلّم {c.deliveredQuantity} وحدة من {c.quantity} وحدة')
+  panel.includes('سُلّم {unitsCountAr(c.deliveredQuantity)} من {unitsObjectCountAr(c.quantity)}')
     && !panel.includes('سُلّم {c.deliveredQuantity}/{c.quantity}'),
   'advisor twin still bare');
 
