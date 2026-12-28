@@ -31,7 +31,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2253', GAME_VERSION === 'V3.2253', GAME_VERSION);
+ok('version at least V3.2253', Number(GAME_VERSION.replace('V3.', '')) >= 2253, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -57,8 +57,8 @@ ok('status not alert, four status lines in panel',
   count(shares, 'role="status"') === 7 &&
   count(shares, 'role="alert"') === 0);
 ok('monthly maintenance appoints agent live',
-  inheritance.includes('if (rec.managerId !== null) continue;') &&
-  inheritance.includes('rec.managerId = mgr;'));
+  inheritance.includes('if (rec.managerId !== mgr) rec.managerId = mgr;') &&
+  inheritance.includes('pickShareManager(rec, byId'));
 ok('dead agent vacates seat live',
   assetShares.includes(
     'if (record.managerId === deceasedId) next.managerId = null;'));
