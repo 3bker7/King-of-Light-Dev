@@ -95,7 +95,7 @@ for (const hook of [
   check(`B shared entry hook present: ${hook}`, entry.includes(hook));
 }
 for (const text of [
-  'جارٍ تجهيز المملكة…',
+  'مملكتك تستيقظ لاستقبالك…',
   'جارٍ فتح حسابك…',
   'حسابك جاهز — سمِّ مملكتك',
   'أهلاً بعودتك',

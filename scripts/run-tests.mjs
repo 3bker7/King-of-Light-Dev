@@ -1955,6 +1955,7 @@ export const CURATED = [
   'tests/v32811-search-egyptian-dialect-test.ts',
   'tests/v32812-level-goal-grant-test.ts',
   'tests/v32813-root-error-boundary-test.ts',
+  'tests/v32814-entry-loading-text-pin-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
