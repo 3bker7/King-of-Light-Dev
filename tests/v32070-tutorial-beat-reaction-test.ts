@@ -11,7 +11,8 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2070', GAME_VERSION === 'V3.2070', GAME_VERSION);
+ok('version at least V3.2804',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2804, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32070-tutorial-beat-reaction-test.ts'"));
@@ -40,7 +41,7 @@ ok('all done no beat reaction',
   tut.tutorialBeatReactionAr?.(b3) === null);
 // Flag steps: door opened -> reaction names the micro-use.
 const bourse = tut.tutorialStepById('bourse-trade');
-const bf = tut.tutorialBeats(bourse, [], ['bourse-opened']);
+const bf = tut.tutorialBeats(bourse, [], ['bourse-opened'], 2);
 const rf = tut.tutorialBeatReactionAr?.(bf) ?? '';
 ok('flag open reaction names use',
   rf.includes(bourse.useLabelAr) && words(rf) < 12, rf);

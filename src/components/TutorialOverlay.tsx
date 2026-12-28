@@ -1255,7 +1255,11 @@ export function TutorialOverlay({ identity, active, presented = false,
             {celebrating ? 'أحسنت يا ملك!'
               : beat ? beat.labelAr : 'خلصت الخطوة دي'}
           </p>
-          {!celebrating && (
+          {!celebrating && reaction === 'waiting' && beatReaction ? (
+            <p key={beatDoneCount} className="tutorial-beat-pop text-xs font-bold leading-[21px] text-[#14524A]">
+              {beatReaction}
+            </p>
+          ) : !celebrating && (
             <p className="text-xs font-bold leading-[21px] text-[#6B5636]">
               {step.textAr}
             </p>
