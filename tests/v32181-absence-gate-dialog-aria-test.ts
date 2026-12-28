@@ -24,13 +24,13 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2181', GAME_VERSION === 'V3.2181', GAME_VERSION);
+ok('version at least V3.2181', Number(GAME_VERSION.replace('V3.', '')) >= 2181, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
     "'tests/v32181-absence-gate-dialog-aria-test.ts'"));
 const app = readFileSync('src/App.tsx', 'utf8');
-const gateAt = app.indexOf("absenceGate.status === 'untrusted'");
+const gateAt = app.indexOf("{absenceGateShown && (");
 ok('absence gate found live in App', gateAt >= 0);
 const body = app.slice(gateAt, gateAt + 2600);
 ok('gate is topmost fixed layer, no outside close',
