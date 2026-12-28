@@ -9,9 +9,11 @@ let pass = 0, fail = 0;
 const ok = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`); };
 const base: any = { objectivesOpen: false, provincesOpen: false, openBuildCategory: null };
 ok('visible on scene', sideReturnVisible({ kind: 'stock' } as never, base) === true);
-ok('hidden over land card', sideReturnVisible({ kind: 'stock' } as never, { ...base, inspectorOpen: true }) === false);
+// V3.2784 neighbour heal: the state was renamed
+// inspectorOpen -> selectionOpen; assert the current name.
+ok('hidden over land card', sideReturnVisible({ kind: 'stock' } as never, { ...base, selectionOpen: true }) === false);
 const app = readFileSync('src/App.tsx', 'utf8');
-ok('app passes inspector state', app.includes('inspectorOpen: selectedCubeId !== null'));
+ok('app passes inspector state', app.includes('selectionOpen: selectedCubeId !== null'));
 ok('version bumped', Number(GAME_VERSION.split('.')[1]) >= 1255, GAME_VERSION);
 let sim: any = createFreshGameState(7); const t0 = Date.now();
 for (let i = 0; i < 60; i++) sim = gameReducer(sim, { type: 'TICK', now: t0 + i * 1000 } as never);

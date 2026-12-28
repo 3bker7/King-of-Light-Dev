@@ -64,6 +64,8 @@ export interface PanelOpenState {
   /** Building-info card open (detour from build sheet). */
   infoOpen?: boolean;
   tutorialOptionsOpen?: boolean;
+  /** Visiting another kingdom (visit bar owns the bottom). */
+  visitOpen?: boolean;
 }
 
 /**
@@ -369,6 +371,13 @@ export function sideReturnVisible(
   // under it. While armed the banner owns the way
   // back (cancel returns the sheet, V3.2510).
   if (open.armedOpen) return false;
+  // V3.2784 overlay inventory: the visit bar (bottom-24 /
+  // sm:bottom-20, max-h-[48vh], z-30) reaches the pill band
+  // (bottom 150px, z-[130]) at 390x844 in both orientations,
+  // even in its shortest title+button form, so the pill
+  // covered visit text and stole its touch. An open visit is
+  // an open surface: yield, then return after it closes.
+  if (open.visitOpen) return false;
   if (openFullPanels(open).length > 0) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;

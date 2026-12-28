@@ -25,7 +25,9 @@ const app = readFileSync('src/App.tsx', 'utf8');
 ok('app wires notice state into pill',
   app.includes('noticeOpen: Boolean(adviceNoticeAr)'));
 ok('absence gate counts as modal for pill',
-  /modalOpen:[\s\S]{0,240}absenceGate/.test(app));
+  // V3.2784 neighbour heal: tutorial-guide term lengthened
+  // the modalOpen expression past the old 240-char window.
+  /modalOpen:[\s\S]{0,420}absenceGate/.test(app));
 
 const closed = {
   objectivesOpen: false, provincesOpen: false, openBuildCategory: null,
