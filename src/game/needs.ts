@@ -1177,7 +1177,7 @@ export function citizenFoodNeedVarietyEffectView(
           'مصدر الأكل شغال بطاقمه',
           `مخزن المملكة ${unitsOrFractionCountAr(warehouseFood)}`,
           ...(shelfFood > 0
-            ? [`ورف المحل ${unitsOrFractionCountAr(shelfFood)} أكل للبيع`]
+            ? [`ورفوف البيع ${unitsOrFractionCountAr(shelfFood)} أكل للبيع`]
             : []),
           `من ${typesAfterMinCountAr(warehouseTypes)} واصل للناس`,
           `مخزون بيوت الناس ${unitsOrFractionCountAr(pantryTotal)}`,
@@ -1192,7 +1192,7 @@ export function citizenFoodNeedVarietyEffectView(
           'مفيش مصدر أكل شغال بطاقمه',
           `مخزن المملكة ${unitsOrFractionCountAr(warehouseFood)}`,
           ...(shelfFood > 0
-            ? [`ورف المحل ${unitsOrFractionCountAr(shelfFood)} أكل للبيع`]
+            ? [`ورفوف البيع ${unitsOrFractionCountAr(shelfFood)} أكل للبيع`]
             : []),
           `من ${typesAfterMinCountAr(warehouseTypes)} مقفل ومش واصل لحد`,
           `اللي بيأكل الناس مخزون بيوتهم ${unitsOrFractionCountAr(pantryTotal)}`,
@@ -1367,7 +1367,7 @@ export function foodWaterStockView(
   const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
   const linesAr: string[] = [
     shelfFood > 0
-      ? `مخزون أكل المملكة ${unitsOrFractionCountAr(warehouseFood)} من ${typesAfterMinCountAr(foodTypes)}،\nورف المحل ${unitsOrFractionCountAr(shelfFood)}،\nومخزون بيوت الناس ${unitsOrFractionCountAr(pantryTotal)}؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`
+      ? `مخزون أكل المملكة ${unitsOrFractionCountAr(warehouseFood)} من ${typesAfterMinCountAr(foodTypes)}،\nورفوف البيع ${unitsOrFractionCountAr(shelfFood)}،\nومخزون بيوت الناس ${unitsOrFractionCountAr(pantryTotal)}؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`
       : `مخزون أكل المملكة ${unitsOrFractionCountAr(warehouseFood)} من ${typesAfterMinCountAr(foodTypes)}،\nومخزون بيوت الناس ${unitsOrFractionCountAr(pantryTotal)}؛\nمخزون البيت لأسرته بس ومش بيغذي غيرها،\nوالمية مش أكل.`,
     operatingSource
       ? 'مصدر الأكل شغال، فأكل المخزن واصل للناس.'
@@ -1375,7 +1375,7 @@ export function foodWaterStockView(
     `أكل الناس: كل يوم بيتخصم ${unitsOrFractionCountAr(dailyFoodUnits)} أكل —\nوحدة واحدة عن كل شخص،\nرقم ثابت للكل؛ الطفل والكبير وصاحب الشغل التقيل زي\nبعض في الخصم. الخصم من مخزون البيت الأول بحد\nاحتياج أسرته، والباقي من مخزن المملكة لو المصدر شغال،\nولو المخزون ما كفاش بياكلوا الموجود والباقي مش دين\nعليهم.`,
     `الاحتياج التفصيلي — طفل أقل من 14 سنة\nحاجته ${CHILD_FOOD_NEED_PCT}٪ من البالغ، والبالغ وحدة كاملة،\nومن 60 سنة ${ELDER_FOOD_NEED_PCT}٪، والشغل التقيل يزوّدها ${HEAVY_FOOD_NEED_EXTRA_PCT}٪ —\nده بيحسب درجة الغذاء والرضا\nبس، مش الوحدات اللي بتتخصم؛\nفالدرجة ممكن تنزل رغم إن الخصم اليومي ثابت.`,
     shelfFood > 0
-      ? `المخزن ورف المحل يكفي حوالي ${daysCountAr(stockFoodDays)}\nبأكل اليوم ومن غير إنتاج جديد؛\nمخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
+      ? `المخزن ورفوف البيع يكفي حوالي ${daysCountAr(stockFoodDays)}\nبأكل اليوم ومن غير إنتاج جديد؛\nمخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
       : operatingSource
       ? `مخزن المملكة يكفي حوالي ${daysCountAr(warehouseFoodDays)} بأكل اليوم ومن\nغير إنتاج جديد؛ مخزون البيوت مش محسوب هنا لأنه\nلكل أسرة لوحدها.`
       : `مخزن المملكة فيه ما يكفي حوالي ${daysCountAr(warehouseFoodDays)}،\nبس الرقم ده مش واصل للناس طول ما مفيش\nمصدر شغال؛ مخزون البيوت مش محسوب هنا\nلأنه لكل أسرة لوحدها.`,
