@@ -85,7 +85,7 @@ ok('working miner still punches',
 // Caller wiring: real break venue + partner reach the rig.
 const agents = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 ok('rig update passes break venue',
-  agents.includes('a.activeBreakSpot?.themeId,\n        a.conversationPartnerId !== null);'));
+  agents.includes('a.activeBreakSpot?.themeId,\n        a.conversationPartnerId !== null, atWorkplace);'));
 ok('rig update passes talking',
   agents.includes('breakThemeId, talking'));
 // Overlay cadence matches the procedural branches.

@@ -78,6 +78,11 @@ export function clipForCitizen(input: {
   breakThemeId?: string;
   /** V3.2627: a real conversation partner stands by. */
   talking?: boolean;
+  /** V3.2777 NoorBrain animation law: work clips only inside
+   *  or immediately beside the real workplace — WORKING state
+   *  alone never digs at the palace. Undefined keeps the
+   *  legacy caller contract; peopleAgents always passes it. */
+  atWorkplace?: boolean;
 }): CitizenClip {
   if (input.speed > 0.12) return 'walk';
   if (input.talking) return 'talk';
@@ -99,6 +104,7 @@ export function clipForCitizen(input: {
       input.state === 'GATHERING' ||
       input.state === 'AT_HOME') return 'rest';
   if (input.state !== 'WORKING') return 'idle';
+  if (input.atWorkplace === false) return 'idle';
   const action = actionForRole(input.role, input.themeId);
   // V3.2544 fish, V3.2546 serve/tend: WORKING overlay
   // work, never idle and never fake punch. Before

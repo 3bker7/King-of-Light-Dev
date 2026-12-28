@@ -2662,6 +2662,7 @@ export class PeopleAgentsManager {
       state: string, role: CitizenRoleId, visible: boolean,
       themeId?: string,
       breakThemeId?: string, talking?: boolean,
+      atWorkplace?: boolean,
     ) => {
       const entry = this.modelBodies.get(bodyPivot);
       if (!entry?.rig) return;
@@ -2672,16 +2673,26 @@ export class PeopleAgentsManager {
       const speed = dist > 3 ? 0 : dist / dt;
       entry.rig.update(dt,
         clipForCitizen({ speed, state, role, themeId,
-          breakThemeId, talking }), speed,
+          breakThemeId, talking, atWorkplace: atWorkplace }), speed,
         bodyPivot.scale.y / ADULT_MESH_SCALE);
     };
-    for (const a of this.agents)
+    for (const a of this.agents) {
       // V3.2627: the rig reads the same real venue and
       // conversation the procedural pose branches read.
+      // V3.2777: work clip only at his own work spots
+      // (inside/adjacent, mill cap 1.0 + separation slack).
+      const atWorkplace = a.state === 'WORKING' && a.workSpot
+        ? a.workSpot.workSpots.some((_, idx) => {
+            const p = this.workSpotPoint(a, idx);
+            return Math.hypot(a.x + a.sepX - p.x,
+              a.z + a.sepZ - p.z) <= 1.6;
+          })
+        : false;
       step(a.bodyPivot, a.x + a.sepX, a.z + a.sepZ, a.state, a.role,
         a.group.visible && !a.insideBuilding, a.workSpot?.themeId,
         a.activeBreakSpot?.themeId,
-        a.conversationPartnerId !== null);
+        a.conversationPartnerId !== null, atWorkplace);
+    }
     for (const c of this.campAgents.values())
       step(c.bodyPivot, c.x + c.sepX, c.z + c.sepZ,
         // V3.2630: camp dwell rests like a waiting town
