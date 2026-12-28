@@ -271,6 +271,8 @@ import {
   type LastPanel,
   type PanelOpenState,
 } from './game/lastPanel';
+import { openGoalCards } from './game/openGoals';
+import { countWorkingCitizens } from './game/workerCounts';
 import {
   getEffectiveBuyPrice,
   getSellPrice,
@@ -5954,6 +5956,13 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             }}
             citizens={state.citizens}
             bridges={state.bridges ?? []}
+            searchGoals={searchPanelOpen
+              ? openGoalCards(state.openGoals,
+                  countWorkingCitizens(state.cubes, state.citizens,
+                    state.totalMonths), Date.now(), 0)
+                  .map((c) => ({ id: c.id, labelAr: c.labelAr,
+                    period: c.period }))
+              : []}
             isNarrow={isNarrow}
             onSearchOpenChange={handleSetSearchOpen}
             searchQuery={searchQuery}

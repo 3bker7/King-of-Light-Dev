@@ -12,7 +12,8 @@ import { searchEverything, searchResultKey } from '../src/game/globalSearch';
 
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.664', parseFloat(GAME_VERSION.slice(1)) >= 3.664, GAME_VERSION);
+// V3.2785 neighbour heal: parseFloat reads V3.2785 as 3.2785.
+ok('version >=V3.664', Number(GAME_VERSION.replace('V3.', '')) >= 664, GAME_VERSION);
 
 // Result row identity is the registry id, by name.
 const citizens = [
@@ -28,7 +29,7 @@ ok('search hit is نور الخباز id 41', hit?.kind === 'citizen' && hit.cit
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const at = app.indexOf('onSearchCitizen=');
 ok('onSearchCitizen wired', at >= 0);
-const block = app.slice(at, at + 420);
+const block = app.slice(at, at + 900); // V3.2785: comments lengthened
 ok('search resolves registry id to agent', block.includes('handleSelectCitizenByRegistryId'), block);
 ok('search never sets raw registry id as agent', !block.includes('setSelectedCitizenId(id)'), block);
 // The resolver itself goes through getAgentIdForCitizen.

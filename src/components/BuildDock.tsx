@@ -83,6 +83,9 @@ interface BuildDockProps {
   onSearchOffice?: (tab: PalaceOfficeTab) => void;
   citizens?: readonly Citizen[];
   bridges?: ReadonlyArray<Bridge>;
+  /** Current goal cards for search (V3.2785). */
+  searchGoals?: ReadonlyArray<{ id: string; labelAr: string;
+    period: 'daily' | 'weekly' | 'monthly' | 'challenge' }>;
   onSearchCitizen?: (citizenId: number) => void;
   onSearchLand?: (cubeId: number, themeId?: ThemeId) => void;
   onSearchOpenChange?: (open: boolean) => void;
@@ -164,6 +167,7 @@ export function BuildDock({
   onSearchOffice,
   citizens,
   bridges,
+  searchGoals,
   onSearchCitizen,
   onSearchLand,
   onSearchOpenChange,
@@ -217,7 +221,7 @@ export function BuildDock({
   };
   // V3.443/V3.446: closing (Escape or picking a result) keeps the
   // query so «ارجع: البحث» restores field + results; only X clears.
-  const searchResults = searchEverything(searchQuery, 12, { citizens, cubes, bridges });
+  const searchResults = searchEverything(searchQuery, 12, { citizens, cubes, bridges, goals: searchGoals });
   // V3.2428: editing the query swaps the result list inside the
   // same mounted scroll body, so it inherited the previous
   // query's scrollTop and the new best results opened above the
@@ -523,9 +527,10 @@ export function BuildDock({
                   else if (r.kind === 'land' || r.kind === 'existingBuilding' || r.kind === 'bridgeSegment') onSearchLand?.(r.cubeId, r.kind === 'existingBuilding' ? r.themeId : undefined);
                   else if (r.kind === 'bridge') onSelectBridge?.(r.bridgeKind);
                   else if (r.kind === 'office') onSearchOffice?.(r.officeTab);
+                  else if (r.kind === 'goal') onSearchMenu?.(`goals-${r.period}`);
                   else onSearchMenu?.(r.menuId);
                 }}
-                className="w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2">
+                className="min-h-11 w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2">
                 <span className="block text-xs font-extrabold text-[#2B2118]">{r.labelAr}</span>
                 <span className="block text-xs font-bold text-[#6F5C43]">{r.hintAr}</span>
               </button>

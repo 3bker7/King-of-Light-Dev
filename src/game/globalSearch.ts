@@ -26,7 +26,8 @@ export type SearchResult =
   | { kind: 'menu'; menuId: SearchMenuId; labelAr: string; hintAr: string }
   | { kind: 'office'; officeTab: PalaceOfficeTab; labelAr: string; hintAr: string }
   | { kind: 'bridge'; bridgeKind: BridgeKind; labelAr: string; hintAr: string }
-  | { kind: 'bridgeSegment'; cubeId: number; labelAr: string; hintAr: string };
+  | { kind: 'bridgeSegment'; cubeId: number; labelAr: string; hintAr: string }
+  | { kind: 'goal'; goalId: string; period: 'daily' | 'weekly' | 'monthly' | 'challenge'; labelAr: string; hintAr: string };
 
 /** V3.664: stable row identity — results are live and reorder as
  *  the kingdom ticks; an index key lets a press land on whichever
@@ -42,6 +43,7 @@ export function searchResultKey(r: SearchResult): string {
     case 'office': return `office-${r.officeTab}`;
     case 'bridge': return `bridge-${r.bridgeKind}`;
     case 'bridgeSegment': return `bridgeSegment-${r.cubeId}`;
+    case 'goal': return `goal-${r.goalId}`;
   }
 }
 
@@ -49,6 +51,9 @@ export interface SearchContext {
   citizens?: ReadonlyArray<{ id: number; name: string; jobAr?: string }>;
   cubes?: ReadonlyArray<{ id: number; row: number; col: number; owner: string; themeId: string | null; secondThemeId?: string | null }>;
   bridges?: ReadonlyArray<Bridge>;
+  /** Current goal cards actually shown (V3.2785). */
+  goals?: ReadonlyArray<{ id: string; labelAr: string;
+    period: 'daily' | 'weekly' | 'monthly' | 'challenge' }>;
 }
 
 export function normalizeSearchText(s: string): string {
@@ -290,6 +295,25 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
   for (const def of Object.values(BRIDGE_DEFS)) {
     add({ kind: 'bridge', bridgeKind: def.kind, labelAr: def.nameAr, hintAr: `ابنِه — ${def.cost} ذهب` },
       `${def.nameAr} كوبري كبري جسر bridge ${def.kind}`);
+  }
+  // V3.2785 Instinct: exact goal face name «دخول المملكة
+  // اليوم» returned zero — tabs were indexed, cards were
+  // not. Only cards actually shown are passed in, so an
+  // unselected daily goal is never promised; press opens
+  // that goal's period tab through the existing door.
+  const GOAL_PERIOD_AR = {
+    daily: 'هدف يومي — يفتح تبويبه',
+    weekly: 'هدف أسبوعي — يفتح تبويبه',
+    monthly: 'هدف شهري — يفتح تبويبه',
+    challenge: 'هدف تحدي — يفتح تبويبه',
+  } as const;
+  const seenGoals = new Set<string>();
+  for (const g of ctx?.goals ?? []) {
+    if (seenGoals.has(g.id)) continue;
+    seenGoals.add(g.id);
+    add({ kind: 'goal', goalId: g.id, period: g.period,
+      labelAr: g.labelAr, hintAr: GOAL_PERIOD_AR[g.period] },
+      `${g.labelAr} هدف اهداف جوائز`, 0);
   }
   for (const m of MENUS) add({ kind: 'menu', menuId: m.menuId, labelAr: m.labelAr, hintAr: m.hintAr }, `${m.labelAr} ${m.keys}`);
   for (const o of OFFICES) add({ kind: 'office', officeTab: o.officeTab, labelAr: o.labelAr, hintAr: 'دواوين المملكة — يفتح المكتب' }, `${o.labelAr} ${o.keys}`, 0);

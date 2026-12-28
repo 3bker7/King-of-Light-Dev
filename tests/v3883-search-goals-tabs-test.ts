@@ -50,7 +50,9 @@ check(objectives.includes('openTabRequest') &&
   objectives.includes('setTab(openTabRequest.tab)'),
   'Objectives honours requested tab');
 
-check(GAME_VERSION === 'V3.883', 'version is V3.883', GAME_VERSION);
+// V3.2785 neighbour heal: exact pin froze at V3.883.
+check(Number(GAME_VERSION.replace('V3.', '')) >= 883,
+  'version at least V3.883', GAME_VERSION);
 
 console.log(`\n==== V3.883 SEARCH GOALS TABS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);
