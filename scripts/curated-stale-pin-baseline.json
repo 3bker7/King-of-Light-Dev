@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32209-settings-identity-autocomplete-off-test.ts",
-  "tests/v32210-wage-floor-error-alert-test.ts",
-  "tests/v32212-promo-result-status-test.ts",
-  "tests/v32213-profile-error-alert-test.ts",
-  "tests/v32214-signout-error-alert-test.ts",
-  "tests/v32215-golden-pin-error-alert-test.ts",
   "tests/v32216-new-game-error-alert-test.ts",
   "tests/v32217-confirm-yes-touch-target-test.ts",
   "tests/v32218-entry-auth-error-alert-test.ts",

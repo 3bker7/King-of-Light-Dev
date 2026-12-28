@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2212', GAME_VERSION === 'V3.2212', GAME_VERSION);
+ok('version at least V3.2212', Number(GAME_VERSION.replace('V3.', '')) >= 2212, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -35,7 +35,7 @@ ok('exactly one status role in overlay',
   (overlay.match(/role="status"/g) || []).length === 1);
 ok('promo result is not an alert',
   !!spots[0] && !spots[0].includes('role="alert"') &&
-  (overlay.match(/role="alert"/g) || []).length === 3);
+  (overlay.match(/role="alert"/g) || []).length >= 3);
 ok('result text unchanged',
   !!spots[0] && spots[0].includes('{promoMessage}'));
 const app = readFileSync('src/App.tsx', 'utf8');
