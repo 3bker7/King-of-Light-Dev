@@ -9,15 +9,17 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2066', GAME_VERSION === 'V3.2066', GAME_VERSION);
+ok('version at least V3.2066',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2066, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32066-tutorial-micro-use-idle-test.ts'"));
 const tut: any = await import('../src/game/tutorial');
-// No step finishes by merely opening its door any more.
+// No step finishes by merely opening its door any more
+// (welcome treasury press is the V3.2747 real-event law).
 const doorOnly = tut.TUTORIAL_STEPS.filter((s: any) =>
   /-opened$/.test(s.practiceFlag ?? '') &&
-  !['building-info-opened'].includes(s.practiceFlag));
+  !['building-info-opened', 'treasury-opened'].includes(s.practiceFlag));
 ok('no door-open practice remains', doorOnly.length === 0,
   JSON.stringify(doorOnly.map((s: any) => s.id)));
 const advisor = tut.tutorialStepById('advisor-goals');

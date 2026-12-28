@@ -1259,6 +1259,14 @@ export function TutorialOverlay({ identity, active, presented = false,
             <p key={beatDoneCount} className="tutorial-beat-pop text-xs font-bold leading-[21px] text-[#14524A]">
               {beatReaction}
             </p>
+          ) : !celebrating && offHint ? (
+            <p className="tutorial-offscreen-text text-xs font-bold leading-[21px] text-[#6B5636]">
+              {offHint.textAr}
+            </p>
+          ) : !celebrating && idleHint ? (
+            <p className="tutorial-idle-hint text-xs font-bold leading-[21px] text-[#6B5636]">
+              {idleHint.textAr}
+            </p>
           ) : !celebrating && (
             <p className="text-xs font-bold leading-[21px] text-[#6B5636]">
               {step.textAr}
