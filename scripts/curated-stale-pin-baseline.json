@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32197-embassy-host-fee-name-test.ts",
-  "tests/v32198-kingdom-name-input-name-test.ts",
-  "tests/v32199-ruler-name-input-name-test.ts",
-  "tests/v32200-shared-kingdom-name-input-name-test.ts",
-  "tests/v32201-shared-ruler-name-input-name-test.ts",
-  "tests/v32202-promo-code-input-name-test.ts",
   "tests/v32203-email-input-name-test.ts",
   "tests/v32204-password-input-name-test.ts",
   "tests/v32205-auth-autocomplete-test.ts",
