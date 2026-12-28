@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32330-worldmap-landscape-dock-test.ts",
-  "tests/v32331-hud-panel-dock-clearance-test.ts",
-  "tests/v32332-worldmap-return-landscape-test.ts",
-  "tests/v32333-worldmap-hero-landscape-test.ts",
-  "tests/v32334-absence-gate-landscape-test.ts",
-  "tests/v32335-tutorial-market-gate-test.ts",
   "tests/v32336-tutorial-bourse-gate-test.ts",
   "tests/v32337-tutorial-embassy-gate-test.ts",
   "tests/v32338-market-tabs-portrait-test.ts",
