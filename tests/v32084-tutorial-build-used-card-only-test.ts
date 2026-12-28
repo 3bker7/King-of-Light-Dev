@@ -18,7 +18,8 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version at least V3.2802',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2802, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32084-tutorial-build-used-card-only-test.ts'"));
@@ -26,10 +27,10 @@ const tut: any = await import('../src/game/tutorial');
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 // Premise literally: the step orders choosing a building card.
 const menu = tut.tutorialStepById('build-menu');
-ok('step practice flag is build-used',
-  menu?.practiceFlag === 'build-used', menu?.practiceFlag);
-ok('use label orders a building card',
-  menu?.useLabelAr === 'اختر أي بطاقة مبنى', menu?.useLabelAr);
+ok('step practice flag is build-placed',
+  menu?.practiceFlag === 'build-placed', menu?.practiceFlag);
+ok('use label orders the well card',
+  menu?.useLabelAr === 'اختر بطاقة بئر ماء', menu?.useLabelAr);
 ok('use label under 12 words', words(menu.useLabelAr) < 12);
 // The press classifier exists and is the overlay's law.
 ok('press classifier exported',
@@ -76,19 +77,19 @@ ok('App latches build-used on activeBuildTheme',
 ok('short-materials inspection never selects',
   dock.includes('onInspectShortTheme(inspectedShortTheme === id ? null : id);'));
 // Beats unchanged: open then choose, done only on build-used.
-const opened = tut.tutorialBeats(menu, [], ['build-opened'], 1);
-ok('opened alone leaves use beat current',
-  tut.currentTutorialBeat(opened)?.id === 'use',
+const opened = tut.tutorialBeats(menu, [], ['build-opened:food'], 1);
+ok('opened alone leaves choose beat current',
+  tut.currentTutorialBeat(opened)?.id === 'choose',
   JSON.stringify(opened));
 const used = tut.tutorialBeats(menu, [],
-  ['build-opened', 'build-used'], 1);
-ok('build-used finishes every beat',
+  ['build-opened:food', 'build-used', 'build-placed'], 1);
+ok('build-placed finishes every beat',
   tut.currentTutorialBeat(used) === null, JSON.stringify(used));
 // 390x844: card inside sheet, tutorial card zero overlap.
 const sheet = { x: 0, y: 470, w: 390, h: 374 };
 const card = { label: 'بطاقة بناء بئر ماء', x: 16, y: 500,
   w: 358, h: 84, vw: 390, vh: 844, clip: sheet,
-  insideTutorial: false, disabled: false };
+  insideTutorial: false, disabled: false, card: true };
 ok('390x844 glow rings the building card',
   tut.pickGlowTarget([card], 'بطاقة بناء')?.label === card.label);
 const overlap = (a: any, b: any) =>
