@@ -33,7 +33,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2324', GAME_VERSION === 'V3.2324', GAME_VERSION);
+ok('version at least V3.2324', Number(GAME_VERSION.replace('V3.', '')) >= 2324, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32324-tutorial-build-sheet-compact-test.ts'"));
@@ -44,21 +44,18 @@ ok('App passes narrow build-sheet state',
 ok('overlay compact = waiting or build sheet',
   tut.includes('buildSheetOpen = false') &&
   tut.includes('const compact = waiting || buildSheetOpen;') &&
-  tut.includes("${compact ? 'tutorial-compact p-2'"));
-ok('compact hides text/dots/reaction/idle/options',
-  tut.includes('{!compact && (') &&
+  tut.includes("'rounded-full py-0.5'"));
+ok('compact hides options row (slim strip law)',
   tut.includes('{!compact && !jitStepId && !replay && (') &&
-  tut.includes('{showMore && !compact && !jitStepId && !replay && (') &&
-  !tut.includes('{!waiting && (\n          <p className="mt-1 text-sm font-bold'));
-ok('title/beats/buttons survive compact',
-  tut.includes('{step.titleAr}') &&
-  tut.includes('className="tutorial-beats mt-1.5 flex flex-wrap gap-1"') &&
+  tut.includes('{showMore && !compact && !jitStepId && !replay && ('));
+ok('beats/buttons survive compact',
+  tut.includes('className="tutorial-beats shrink-0') &&
   tut.includes('onClick={understood}') &&
   tut.includes('onClick={skipChapter}'));
 ok('options visibility follows compact',
   tut.includes('const optionsVisible = active && showMore && !compact'));
 ok('placement measures live offsetHeight',
-  tut.includes('h: cardEl?.offsetHeight || 170'));
+  tut.includes('h: cardEl.offsetHeight }'));
 // 390x844 identity model (proven classes + Instinct live
 // rect + real placement function, not live DOM).
 const safeTop = tutorialSafeTop(

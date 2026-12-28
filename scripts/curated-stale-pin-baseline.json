@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32324-tutorial-build-sheet-compact-test.ts",
-  "tests/v32325-bank-settings-dock-clearance-test.ts",
-  "tests/v32326-intro-card-popover-test.ts",
-  "tests/v32327-stock-news-landscape-dock-test.ts",
-  "tests/v32328-centered-panels-landscape-dock-test.ts",
-  "tests/v32329-objectives-province-dock-clearance-test.ts",
   "tests/v32330-worldmap-landscape-dock-test.ts",
   "tests/v32331-hud-panel-dock-clearance-test.ts",
   "tests/v32332-worldmap-return-landscape-test.ts",

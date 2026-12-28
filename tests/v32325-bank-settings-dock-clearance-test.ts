@@ -23,7 +23,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2325', GAME_VERSION === 'V3.2325', GAME_VERSION);
+ok('version at least V3.2325', Number(GAME_VERSION.replace('V3.', '')) >= 2325, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32325-bank-settings-dock-clearance-test.ts'"));
@@ -42,7 +42,7 @@ ok('settings modal + scrolling body source',
   modals.includes('flex-1 overflow-y-auto parchment-scroll'));
 const map = readFileSync('src/components/WorldMapOverlay.tsx', 'utf8');
 ok('world map 88dvh portrait formula',
-  map.includes('max-h-[88dvh] max-lg:portrait:max-h-[calc(100dvh-152px)]'));
+  map.includes('max-h-[88dvh] max-lg:max-h-[calc(100dvh-152px)]'));
 const shared = readFileSync('src/components/SharedWorldOverlay.tsx', 'utf8');
 ok('shared world 88dvh portrait formula',
   shared.includes('max-h-[88dvh] max-lg:max-h-[calc(100dvh-152px)]'));

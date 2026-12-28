@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2326', GAME_VERSION === 'V3.2326', GAME_VERSION);
+ok('version at least V3.2326', Number(GAME_VERSION.replace('V3.', '')) >= 2326, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32326-intro-card-popover-test.ts'"));
@@ -28,7 +28,7 @@ const palace = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 ok('intro wrapper relative inline-flex',
   palace.includes('className="relative inline-flex shrink-0"'));
 ok('intro card absolute popover bounded width',
-  palace.includes('absolute top-[calc(100%+6px)] end-0 z-20 w-[min(320px,80vw)]'));
+  palace.includes('absolute top-[calc(100%+6px)] ${cardEndClass} z-20 w-[min(320px,80vw)]'));
 ok('intro card no longer w-full flex item',
   !palace.includes('space-y-1.5 w-full'));
 ok('intro dismiss فهمت kept',

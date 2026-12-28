@@ -28,7 +28,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2328', GAME_VERSION === 'V3.2328', GAME_VERSION);
+ok('version at least V3.2328', Number(GAME_VERSION.replace('V3.', '')) >= 2328, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32328-centered-panels-landscape-dock-test.ts'"));
@@ -43,7 +43,7 @@ const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 ok('bourse 86vh + max-lg cap', modals.includes(`max-h-[86vh] ${cap}`));
 ok('settings 92dvh + max-lg cap', modals.includes(`max-h-[92dvh] ${cap}`));
 const advisor = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
-ok('advisor 86dvh + max-lg cap', advisor.includes(`max-h-[86dvh] ${cap}`));
+ok('advisor 86dvh + max-lg cap', advisor.includes('h-[86dvh] max-lg:h-[calc(100dvh-152px)]'));
 for (const [name, file, cls] of [
   ['away', 'src/components/AwayReport.tsx', 'max-w-md max-h-[85dvh]'],
   ['building-info', 'src/components/BuildingInfoCard.tsx', 'max-w-[340px] max-h-[85dvh]'],
