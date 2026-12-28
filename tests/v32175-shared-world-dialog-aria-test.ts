@@ -23,7 +23,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2175', GAME_VERSION === 'V3.2175', GAME_VERSION);
+ok('version at least V3.2175', Number(GAME_VERSION.replace('V3.', '')) >= 2175, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -71,7 +71,7 @@ ok('panel name intersects no tutorial target',
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('shared world mount still conditional, closes by state',
   app.includes('{sharedWorldOpen && (') &&
-  app.includes('onClose={() => setSharedWorldOpen(false)}'));
+  app.includes('onClose={() => { setSharedWorldOpen(false);'));
 // Geometry 390x844 from proven classes: backdrop p-4
 // (16px each side), panel w-full max-w-md (448 cap),
 // max-h-[88dvh], centred items-center justify-center.
