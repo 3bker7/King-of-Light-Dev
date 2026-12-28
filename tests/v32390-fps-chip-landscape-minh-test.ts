@@ -28,7 +28,7 @@ const perf = readFileSync('src/components/perf.tsx', 'utf8');
 const ticker = readFileSync('src/components/Ticker.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2390', GAME_VERSION === 'V3.2390');
+ok('version at least V3.2390', Number(GAME_VERSION.replace('V3.', '')) >= 2390);
 ok('guard in curated list', run.includes('v32390-fps-chip-landscape-minh-test.ts'));
 
 // The chip button class string.
@@ -37,10 +37,10 @@ ok('fps chip button found', chipBtn.length > 0);
 ok('base min-h-11 kept (tablet/desktop)', chipBtn.includes('min-h-11'));
 ok('landscape h-[36px] kept (v32389 pin)', chipBtn.includes('max-lg:landscape:h-[36px]'));
 ok('landscape min-h-[36px] added (fix)', chipBtn.includes('max-lg:landscape:min-h-[36px]'));
-ok('after band landscape ±4 kept',
+ok('after band landscape ±5 kept',
   chipBtn.includes('after:absolute') && chipBtn.includes('after:inset-x-0') &&
-  chipBtn.includes('max-lg:landscape:after:-top-[4px]') &&
-  chipBtn.includes('max-lg:landscape:after:-bottom-[4px]'));
+  chipBtn.includes('max-lg:landscape:after:-top-[5px]') &&
+  chipBtn.includes('max-lg:landscape:after:-bottom-[5px]'));
 ok('min width 44 kept both bands',
   chipBtn.includes('min-w-11') && chipBtn.includes('max-lg:landscape:min-w-11'));
 

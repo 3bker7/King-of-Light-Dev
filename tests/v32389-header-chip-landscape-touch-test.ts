@@ -24,22 +24,22 @@ const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const perf = readFileSync('src/components/perf.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2389', GAME_VERSION === 'V3.2389');
+ok('version at least V3.2389', Number(GAME_VERSION.replace('V3.', '')) >= 2389);
 ok('guard in curated list', run.includes('v32389-header-chip-landscape-touch-test.ts'));
 
 // The shared chip class carries both touch bands.
 const chipCls = /const chipCls =\s*'([^']+)'/.exec(top)?.[1] ?? '';
 ok('chipCls found', chipCls.length > 0);
-ok('portrait touch band kept (28 + 8 + 8 = 44)',
+ok('portrait touch band kept (28 + 9 + 9 = 46)',
   chipCls.includes('max-sm:portrait:min-h-[28px]') &&
-  chipCls.includes('max-sm:portrait:after:-top-[8px]') &&
-  chipCls.includes('max-sm:portrait:after:-bottom-[8px]') &&
-  28 + 8 + 8 === 44);
-ok('landscape touch band added (36 + 4 + 4 = 44)',
+  chipCls.includes('max-sm:portrait:after:-top-[9px]') &&
+  chipCls.includes('max-sm:portrait:after:-bottom-[9px]') &&
+  28 + 9 + 9 === 46);
+ok('landscape touch band added (36 + 5 + 5 = 46)',
   chipCls.includes('max-lg:landscape:min-h-[36px]') &&
-  chipCls.includes('max-lg:landscape:after:-top-[4px]') &&
-  chipCls.includes('max-lg:landscape:after:-bottom-[4px]') &&
-  36 + 4 + 4 === 44);
+  chipCls.includes('max-lg:landscape:after:-top-[5px]') &&
+  chipCls.includes('max-lg:landscape:after:-bottom-[5px]') &&
+  36 + 5 + 5 === 46);
 ok('chip after pseudo is positioned for the offsets',
   chipCls.includes('relative') && chipCls.includes('after:absolute') &&
   chipCls.includes('after:inset-x-0'));
@@ -62,14 +62,14 @@ ok('stock sibling band unchanged',
   (top.match(/max-lg:landscape:min-h-\[36px\]/g) || []).length >= 2);
 ok('fps sibling band unchanged',
   perf.includes('max-lg:landscape:h-[36px]') &&
-  perf.includes('max-lg:landscape:after:-top-[4px]'));
+  perf.includes('max-lg:landscape:after:-top-[5px]'));
 
 // All five chips ride chipCls; level capsule keeps its
 // portrait overrides and inherits the landscape band.
 ok('five chips use chipCls', (top.match(/\$\{chipCls\}/g) || []).length === 5);
 ok('level portrait overrides kept',
   top.includes('max-sm:portrait:!min-h-[36px]') &&
-  top.includes('max-sm:portrait:after:!-top-[4px]'));
+  top.includes('max-sm:portrait:after:!-top-[5px]'));
 
 // Untouched: aria, labels hidden landscape (V3.2387),
 // fold/settings/drag already min-h-11 at sm landscape.

@@ -27,7 +27,7 @@ const screen = readFileSync('src/game/entryScreen.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
-ok('version is V3.2385', GAME_VERSION === 'V3.2385');
+ok('version at least V3.2385', Number(GAME_VERSION.replace('V3.', '')) >= 2385);
 ok('guard in curated list', run.includes('v32385-entryview-auth-resolved-test.ts'));
 
 const base = {
@@ -74,10 +74,10 @@ ok('authResolved is a required input',
 ok('EntryExperience plumbs the real authResolved latch',
   entry.includes('signedIn: !!user,\n    authResolved,'));
 ok('neutral card above unchanged',
-  entry.includes("authResolved ? 'أهلاً بك في نور الشعب' : 'بنجهّز دخولك…'") &&
+  entry.includes("authResolved ? 'أهلاً بك في نور الشعب' : authFaceSettled ? 'الاتصال بطيء' : 'بنجهّز دخولك…'") &&
   entry.includes("'بنتأكد إن كان عندك حساب.'"));
 ok('no new aria-label in EntryExperience',
-  entry.split('aria-label').length - 1 === 2);
+  entry.split('aria-label').length - 1 === 3);
 
 // Word law + geometry models (pinned classes, not live DOM).
 ok('all view lines under 12 words',

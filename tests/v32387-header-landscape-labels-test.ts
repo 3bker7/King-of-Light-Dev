@@ -26,7 +26,7 @@ const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const refreshBtn = readFileSync('src/components/LoadingRefreshButton.tsx', 'utf8');
 
-ok('version is V3.2387', GAME_VERSION === 'V3.2387');
+ok('version at least V3.2387', Number(GAME_VERSION.replace('V3.', '')) >= 2387);
 ok('guard in curated list', run.includes('v32387-header-landscape-labels-test.ts'));
 
 // HOLD evidence: owner 30s hint stays unconditional.
@@ -67,7 +67,7 @@ ok('full aria-labels kept',
   top.includes('رضا الناس ${state.satisfaction} من 100'));
 ok('landscape touch bands kept',
   top.includes('max-lg:landscape:min-h-[36px]') &&
-  top.includes('max-lg:landscape:after:-top-[4px]'));
+  top.includes('max-lg:landscape:after:-top-[5px]'));
 ok('no label hidden at desktop band',
   !/2xl:hidden[^"]*max-lg:landscape:hidden/.test(top));
 

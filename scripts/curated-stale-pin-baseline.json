@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32385-entryview-auth-resolved-test.ts",
-  "tests/v32386-advisor-step-live-wording-test.ts",
-  "tests/v32387-header-landscape-labels-test.ts",
-  "tests/v32388-entry-door-guest-wording-test.ts",
-  "tests/v32389-header-chip-landscape-touch-test.ts",
-  "tests/v32390-fps-chip-landscape-minh-test.ts",
   "tests/v32391-boot-import-recovery-cap-test.ts",
   "tests/v32392-header-chip-landscape-minw-test.ts",
   "tests/v32393-tutorial-quality-menu-gate-test.ts",
