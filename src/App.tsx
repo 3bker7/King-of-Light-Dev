@@ -4146,7 +4146,9 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   // Element 2.4: Build missing material producer (wood -> forest, stone -> quarry, etc.)
   const handleBuildProducer = (resource: TradedResourceKey) => {
     const producerTheme = MATERIAL_PRODUCER_THEME[resource];
-    if (!producerTheme) return;
+    // V3.2809: no producer building (fish) — press opens
+    // stock instead of closing search into nothing.
+    if (!producerTheme) { closeScenePanelsOnPhone(); setStockOpen(true); return; }
     handleFixHint(producerTheme);
   };
 

@@ -231,7 +231,7 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
     // for resources that have none (fish) and hid that the press
     // arms building the source. Hint by producer existence.
     const hintAr = MATERIAL_PRODUCER_THEME[id as TradedResourceKey]
-      ? 'مورد — يفتح بناء مصدره' : 'مورد — لا يوجد مبنى منتج';
+      ? 'مورد — يفتح بناء مصدره' : 'مورد — يفتح المخزون';
     add({ kind: 'resource', resource: id as TradedResourceKey, labelAr: name, hintAr },
       `${name} ${id.replace(/_/g, ' ')}`);
   }
