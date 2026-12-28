@@ -38,9 +38,9 @@ const v3931 = readFileSync(
 ok('v3931 no longer pins the removed technical wording',
   !v3931.includes('لا سجل تحالف جماعي موثوق'));
 ok('v3931 pins the current bilateral-embassy declaration',
-  v3931.includes('لا يُحسب من السفارات الثنائية بعد.'));
+  v3931.includes('السفارات لوحدها مش تحالف جماعي.'));
 ok('v3931 pins the current no-collective-record declaration',
-  v3931.includes('مفيش سجل تحالف جماعي مؤكد.'));
+  v3931.includes('التحالف الجماعي لسه مش متاح.'));
 
 const now = Date.UTC(2026, 11, 18, 12, 0, 0);
 const g = createOpenGoalsState();
@@ -48,9 +48,9 @@ const g = createOpenGoalsState();
 // Face by execution: advisor goal lines declare both limits.
 const lines = openGoalLines(g, 10);
 ok('goal lines: not counted from bilateral embassies',
-  lines.includes('لا يُحسب من السفارات الثنائية بعد.'), lines.join(' | '));
+  lines.includes('السفارات لوحدها مش تحالف جماعي.'), lines.join(' | '));
 ok('goal lines: no confirmed collective alliance record',
-  lines.includes('مفيش سجل تحالف جماعي مؤكد.'));
+  lines.includes('التحالف الجماعي لسه مش متاح.'));
 ok('alliance lines under 12 words, no technical word',
   lines.filter((l) => l.includes('تحالف') || l.includes('سفارات'))
     .every((l) => words(l) < 12 && !l.includes('موثوق')));
@@ -62,9 +62,9 @@ if (card) {
   ok('card title declares not counted yet',
     card.labelAr === 'تحالف أكثر من 3 — لسه مش محسوب', card.labelAr);
   ok('card status declares no confirmed collective record',
-    card.statusAr === 'لا يُحسب: مفيش سجل تحالف جماعي مؤكد بعد.', card.statusAr);
+    card.statusAr === 'لسه مفيش تحالف جماعي مؤكد.', card.statusAr);
   ok('card nature separates bilateral embassies',
-    card.natureAr.includes('لا يُحسب من السفارات الثنائية'), card.natureAr);
+    card.natureAr.includes('تحالف جماعي لسه مش متاح'), card.natureAr);
   ok('card not ready, not claimed, zero percent',
     !card.ready && !card.claimed && card.percent === 0,
     JSON.stringify({ ready: card.ready, claimed: card.claimed, percent: card.percent }));

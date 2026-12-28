@@ -576,8 +576,8 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `استثمر في شعبك: ${formatGoldAmountAr(Math.floor(s.investedGoldTotal))} من ${formatGoldAmountAr(500)}.`,
     'استثمار 500 ذهب يجهّز عملتين، و2000 ذهب يجهّز ماسة.',
     `تحالف أكثر من 3: ${diamondsCountAr(3)} عند تأكيده.`,
-    s.allianceClaimed ? 'التحالف: تم.' : 'لا يُحسب من السفارات الثنائية بعد.',
-    ...(s.allianceClaimed ? [] : ['مفيش سجل تحالف جماعي مؤكد.']),
+    s.allianceClaimed ? 'التحالف: تم.' : 'السفارات لوحدها مش تحالف جماعي.',
+    ...(s.allianceClaimed ? [] : ['التحالف الجماعي لسه مش متاح.']),
   ];
 }
 

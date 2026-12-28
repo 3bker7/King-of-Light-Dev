@@ -67,13 +67,13 @@ ok(monthly.includes('لازم إيصال شراء فعلي.'),
 ok(monthly.includes('حسابات بائعين مختلفة بسوق اللاعبين.'),
   'monthly face declares distinct seller accounts');
 const goalLines = openGoalLines(createOpenGoalsState(), 10);
-ok(goalLines.includes('لا يُحسب من السفارات الثنائية بعد.'),
+ok(goalLines.includes('السفارات لوحدها مش تحالف جماعي.'),
   'alliance face declares not counted from bilateral embassies');
-ok(goalLines.includes('مفيش سجل تحالف جماعي مؤكد.'),
+ok(goalLines.includes('التحالف الجماعي لسه مش متاح.'),
   'alliance face declares no confirmed collective record');
 const allianceCard = openGoalCards(createOpenGoalsState(), 10, now)
   .find((c) => c.id === 'alliance');
-ok(allianceCard?.statusAr === 'لا يُحسب: مفيش سجل تحالف جماعي مؤكد بعد.',
+ok(allianceCard?.statusAr === 'لسه مفيش تحالف جماعي مؤكد.',
   'alliance card status declares no confirmed collective record',
   allianceCard?.statusAr);
 ok(segmentsUnder12(monthly), 'monthly lines under 12 words');
