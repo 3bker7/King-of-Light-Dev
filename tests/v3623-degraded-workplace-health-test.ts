@@ -11,14 +11,14 @@ import { createFreshGameState } from '../src/game/gameState';
 import { createEmptyHealthState, runHealthPass } from '../src/game/health';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.623', parseFloat(GAME_VERSION.slice(1)) >= 3.623, GAME_VERSION);
+ok('version >=V3.623', Number(GAME_VERSION.replace('V3.', '')) >= 623, GAME_VERSION);
 
 const base: any = createFreshGameState();
 const TM = base.totalMonths;
 const cubeId = base.cubes[0].id;
 const worker = (patch: any = {}): any => ({
   ...base.citizens[0],
-  birthMonth: TM - 360,
+  birthMonth: TM - 30, // V3.2772 working age under registered-seat law
   jobCubeId: cubeId,
   jobSlot: 0,
   jobThemeId: 'quarry',

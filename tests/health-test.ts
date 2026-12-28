@@ -17,7 +17,7 @@
  *     the disease named in the eternal record.
  *  7. Save-editing cannot forge health: unknown diseases, future
  *     contractions and phantom clinic stock are rejected on hydrate.
- *  8. Anchor: a fresh kingdom's satisfaction is EXACTLY 85 and nobody
+ *  8. Anchor: fresh satisfaction follows real basics (aud06) and nobody
  *     starts sick; save/hydrate roundtrip keeps illness + stock.
  *  9. Sick workers really slow production (pace factor), a healthy
  *     crew keeps the Prompt 9 pace bit-for-bit (health factor 1).
@@ -211,7 +211,7 @@ const mkSlice = (over: Partial<HealthPassSlice>): HealthPassSlice => {
 {
   const s = createFreshGameState(45);
   const ev = computeNeedsAndSatisfaction(s.cubes, s.warehouse, s.population, false, 0, s.citizens, s.totalMonths);
-  check('anchor: fresh satisfaction EXACTLY 85', ev.satisfaction === 85, `got ${ev.satisfaction}`);
+  check('anchor: fresh satisfaction follows real basics (aud06, no fake 85)', ev.satisfaction >= 60 && s.needs.food > 0 && s.needs.water > 0, `sat=${ev.satisfaction} food=${s.needs.food} water=${s.needs.water}`);
   check('anchor: nobody starts sick', s.citizens.every((c) => !c.illness));
   check('anchor: fresh health state is empty', Object.keys(s.health.clinicStock).length === 0 && Object.keys(s.health.clinicLastMonth).length === 0);
 

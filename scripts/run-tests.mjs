@@ -1913,6 +1913,7 @@ export const CURATED = [
   'tests/v32769-bread-broker-full-fallback-test.ts',
   'tests/v32770-shop-surplus-named-test.ts',
   'tests/v32771-schedule-phase-truth-test.ts',
+  'tests/v32772-neighbour-stale-heal-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

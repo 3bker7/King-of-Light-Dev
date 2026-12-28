@@ -38,20 +38,20 @@ ok(view.monthKey === '2026-12' && view.collectedMonth === 12345
   && view.employed === 14 && view.employmentTarget === 20
   && view.investedGoldTotal === 750, 'view derives recorded progress');
 const text = view.linesAr.join(' ');
-ok(text.includes('جمعت 12345/35000') && text.includes('دخلت 21 يوم من 22 يوم'), '35k/22 condition and reward declared');
-ok(text.includes('أو 50000 ودخول 18 يوم'), '50k/18 condition and reward declared');
+ok(text.includes('جمعت 12345 موردًا من 35000 مورد') && text.includes('دخلت 21 يوم من 22 يوم'), '35k/22 condition and reward declared');
+ok(text.includes('أو 50000 مورد ودخول 18 يوم'), '50k/18 condition and reward declared');
 ok(text.includes('الهدفان منفصلان، كلٌّ لوحده'), 'both collect goals separate and stackable');
-ok(text.includes('هدف 50000 بالتحدي، لكنه شهري'), '50k challenge-tab but monthly declared');
+ok(text.includes('هدف 50000 مورد في الشهرية'), '50k challenge-tab but monthly declared');
 ok(text.includes('الجمع من مخزن المملكة فعلًا'), 'collected source is real warehouse inflow');
-ok(text.includes('الحد 500 مورد بالنبضة'), 'per-tick collect cap declared');
+ok(text.includes('الحد 500 مورد في المرة'), 'per-tick collect cap declared');
 ok(text.includes('أيام الدخول أيام حقيقية مختلفة'), 'login days are distinct real days');
-ok(text.includes('التوظيف: شغال 14 من 20 مواطنًا'), 'employment progress and reward declared');
+ok(text.includes('التوظيف: شغال 14 مواطنًا من 20 مواطنًا'), 'employment progress and reward declared');
 ok(text.includes('20 على الأقل، أو +ربع الشغالين'), 'employment target rule declared');
 ok(employmentGoalTarget(16) === 20 && employmentGoalTarget(40) === 50, 'employment target formula unchanged');
-ok(text.includes('تجارة 250 لاعب (2/250)'), 'trade progress declared');
+ok(text.includes('تجارة شهرية: 2 لاعبان من 250 لاعبًا'), 'trade progress declared');
 ok(text.includes('حسابات بائعين مختلفة بسوق اللاعبين') && text.includes('لازم إيصال شراء فعلي'), 'trade counts receipt-backed seller accounts bought from, not display names, listings or own sales');
 ok(text.includes('تقدم الشهر الحالي بالأسماء يكمل'), 'legacy name-recorded month progress declared, not silently erased');
-ok(text.includes('استثمر في شعبك: 750/500'), 'invest amounts declared');
+ok(text.includes('استثمر في شعبك: 750 ذهب من 500 ذهب'), 'invest amounts declared');
 ok(text.includes('مجموع تراكمي') && text.includes('مش بيتصفّر كل شهر'), 'invest is lifetime cumulative, never resets');
 ok(text.includes('الإكمال لوحده مش بيصرف') && text.includes('اضغط «استلم الجائزة» بنفسك'), 'manual claim only declared');
 ok(text.includes('كل هدف شهري مرة بالشهر'), 'once per month declared');
@@ -72,7 +72,7 @@ const readyView = monthlyRewardsView(
   14, NOW);
 ok(readyView.readyMonthly === 1 && readyView.claimedMonthly === 1, 'ready/claimed monthly counts derived');
 ok(readyView.linesAr.join(' ').includes('جاهز دلوقتي: 1 جائزة شهرية'), 'ready monthly reward announced');
-ok(readyView.linesAr.join(' ').includes('استلمت 1 من جوائز الشهر'), 'claimed monthly reward announced');
+ok(readyView.linesAr.join(' ').includes('استلمت 1 جائزة شهرية من جوائز الشهر'), 'claimed monthly reward announced');
 
 // Engine truth behind the view: completion only readies, the
 // press pays once, an unpressed monthly goal expires next month,

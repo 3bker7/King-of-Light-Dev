@@ -51,6 +51,6 @@ for (const id of ['collect-day', 'collect100']) {
     String(pressed.reward.coins));
 }
 
-check(GAME_VERSION === 'V3.865', 'version is V3.865', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.', '')) >= 865, 'version at least V3.865', GAME_VERSION);
 console.log(`\n==== V3.865 DAILY GOAL CLAIM TOAST SHORT LINES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);
