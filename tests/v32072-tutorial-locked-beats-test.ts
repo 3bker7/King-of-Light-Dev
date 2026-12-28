@@ -13,13 +13,13 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2072', GAME_VERSION === 'V3.2072', GAME_VERSION);
+ok('version at least V3.2789', Number(GAME_VERSION.replace('V3.','')) >= 2789, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32072-tutorial-locked-beats-test.ts'"));
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 ok('overlay passes playerLevel to beats',
-  /tutorialBeats\(step, buildingThemes, practiceFlags, playerLevel\)/
+  /tutorialBeats\(step, buildingThemes, practiceFlags, playerLevel,/
     .test(overlay));
 const tut: any = await import('../src/game/tutorial');
 const step = (id: string) => tut.tutorialStepById(id);
@@ -29,7 +29,7 @@ const staff1 = tut.tutorialBeats(step('staff-service'), [], [], 1);
 ok('L1 staff-service never orders clinic card',
   !labels(staff1).includes('عيادة'), labels(staff1));
 ok('L1 staff-service chooses open cemetery',
-  staff1[1]?.labelAr === 'اختر بطاقة مقبرة من الرفاهية والمجتمع' &&
+  staff1[1]?.labelAr === 'اختر بطاقة مقبرة' &&
   staff1[1]?.targetAr === 'بطاقة بناء مقبرة', labels(staff1));
 ok('L1 choosing cemetery completes choose beat',
   tut.tutorialBeats(step('staff-service'), [],
@@ -54,15 +54,15 @@ ok('locked idle hint orders no press',
 // Level 2: the clinic walk is unchanged.
 const faith2 = tut.tutorialBeats(step('services-faith'), [], [], 2);
 ok('L2 services-faith chooses clinic card',
-  faith2[1]?.labelAr === 'اختر بطاقة عيادة من الرفاهية والمجتمع' &&
+  faith2[1]?.labelAr === 'اختر بطاقة عيادة' &&
   faith2[1]?.targetAr === 'بطاقة بناء عيادة', labels(faith2));
 ok('L2 staff-service still chooses clinic first',
   tut.tutorialBeats(step('staff-service'), [], [], 2)[1]
-    ?.labelAr === 'اختر بطاقة عيادة من الرفاهية والمجتمع');
+    ?.labelAr === 'اختر بطاقة عيادة');
 // Same root: bridge has no card name — walk the named lamp.
 ok('night-bridge never orders raw bridge card',
   tut.tutorialBeats(step('night-bridge'), [], [], 1)[1]
-    ?.labelAr === 'اختر بطاقة عمود نور من الرفاهية والمجتمع');
+    ?.labelAr === 'اختر بطاقة عمود نور');
 // Already standing (founding mosque) finishes, never locked.
 ok('standing mosque beats all done at L1',
   tut.tutorialBeats(step('services-faith'), ['mosque'], [], 1)

@@ -1,6 +1,6 @@
 {
- "version": "V3.2788",
- "digest": "64560f8a754635ed9473d608f0a04f0d7f86d1df6f70c44a6c521e369c3da587",
+ "version": "V3.2789",
+ "digest": "f79ba4e61fbe7a1639a762d3957b2f5570a63abe10dc72dfe71a9d6c39f491ed",
  "files": [
   {
    "path": "index.html",
@@ -2416,8 +2416,8 @@
   },
   {
    "path": "src/game/tutorial.ts",
-   "sha256": "9df9d659df615d8d65a155d552d6745f3e633481627ebec0e7db88d40c3a1184",
-   "size": 95893,
+   "sha256": "6a20657683e82b3b8cc81b04152a85c56ccb92c240ed01503f55a1c8ec391186",
+   "size": 95730,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "da3e970ee0a5fbce7ce3123f149dc6c25e50d54271b6307ab49a41f78d577783",
+   "sha256": "988fd3ff2b720e4c48e4a8d9ace790d8a0a01e1ac3a67a6c73bdcb9da8329158",
    "size": 15543,
    "class": "src"
   },

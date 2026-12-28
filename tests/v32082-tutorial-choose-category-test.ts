@@ -12,7 +12,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version at least V3.2789', Number(GAME_VERSION.replace('V3.','')) >= 2789, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32082-tutorial-choose-category-test.ts'"));
@@ -24,39 +24,45 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const well = tut.tutorialStepById('water-well');
 const wb = tut.tutorialBeats(well, [], ['build-opened:food'], 1);
 const wChoose = wb.find((b: any) => b.id === 'choose');
-ok('well choose names its category',
-  wChoose?.labelAr === 'اختر بطاقة بئر ماء من الغذاء والزراعة',
+ok('well choose short, open names category',
+  wChoose?.labelAr === 'اختر بطاقة بئر ماء' && wb[0]?.labelAr === 'افتح الغذاء والزراعة',
   wChoose?.labelAr);
 ok('well choose still rings its own card',
   wChoose?.targetAr === 'بطاقة بناء بئر ماء', wChoose?.targetAr);
 // Shop lives in trade, house in industry: category follows
 // the walked theme, never a fixed string.
 const shop = tut.tutorialStepById('food-shop');
-const sChoose = tut.tutorialBeats(shop, [], ['build-opened:trade'], 1)
+const sChoose = tut.tutorialBeats(shop, [], ['build-opened:trade', 'sellable-food'], 1)
   .find((b: any) => b.id === 'choose');
-ok('shop choose names trade category',
-  sChoose?.labelAr?.endsWith(`من ${STRINGS.categories.trade}`),
+ok('shop choose short, open names trade category',
+  sChoose?.labelAr === 'اختر بطاقة محل تجاري' &&
+  tut.tutorialBeats(shop, [], ['sellable-food'], 1)[0]?.labelAr ===
+    `افتح ${STRINGS.categories.trade}`,
   sChoose?.labelAr);
 const house = tut.tutorialStepById('house-work');
 const hChoose = tut.tutorialBeats(house, [], ['build-opened:industry'], 1)
   .find((b: any) => b.id === 'choose');
-ok('house choose names industry category',
-  hChoose?.labelAr?.endsWith(`من ${STRINGS.categories.industry}`),
+ok('house choose short, open names industry category',
+  hChoose?.labelAr === 'اختر بطاقة بيت' &&
+  tut.tutorialBeats(house, [], [], 1)[0]?.labelAr ===
+    `افتح ${STRINGS.categories.industry}`,
   hChoose?.labelAr);
 // Level-1 staff walk picks cemetery (welfare), not clinic.
 const staff = tut.tutorialStepById('staff-service');
 const cChoose = tut.tutorialBeats(staff, [], ['build-opened:welfare'], 1)
   .find((b: any) => b.id === 'choose');
-ok('cemetery choose names welfare category',
-  cChoose?.labelAr === 'اختر بطاقة مقبرة من الرفاهية والمجتمع',
+ok('cemetery choose short, open names welfare category',
+  cChoose?.labelAr === 'اختر بطاقة مقبرة' && tut.tutorialBeats(staff, [], [], 1)[0]?.labelAr === 'افتح الرفاهية والمجتمع',
   cChoose?.labelAr);
 // Bread-chain walk: wheat farm is food too.
 const chain = tut.tutorialStepById('chain-build');
 const chChoose = tut.tutorialBeats(chain, [], ['build-opened:food'], 1)
   .find((b: any) => b.id === 'choose');
-ok('chain choose names food category',
-  chChoose?.labelAr?.endsWith(`من ${STRINGS.categories.food}`) &&
-  chChoose.labelAr.includes(STRINGS.themes.wheat_farm.name),
+ok('chain choose short, open names food category',
+  chChoose?.labelAr ===
+    `اختر بطاقة ${STRINGS.themes.wheat_farm.name}` &&
+  tut.tutorialBeats(chain, [], [], 1)[0]?.labelAr ===
+    `افتح ${STRINGS.categories.food}`,
   chChoose?.labelAr);
 // Every practice theme's category name is real in STRINGS and
 // the label stays under 12 words.
@@ -99,23 +105,26 @@ ok('chain wrong category keeps open on food',
   tut.currentTutorialBeat(chWrong)?.targetAr ===
     STRINGS.categories.food, JSON.stringify(chWrong));
 const menu = tut.tutorialStepById('build-menu');
-ok('build-menu any category still advances',
+ok('build-menu named beats: wrong category keeps open',
   tut.currentTutorialBeat(
-    tut.tutorialBeats(menu, [], ['build-opened'], 1))?.id ===
-    'use');
+    tut.tutorialBeats(menu, [], ['build-opened:trade'], 1, false, 'trade'))?.id ===
+    'open' &&
+  tut.currentTutorialBeat(
+    tut.tutorialBeats(menu, [], ['build-opened:food'], 1, false, 'food'))?.id ===
+    'choose');
 // App latches the category flag beside the generic one.
 const app = readFileSync('src/App.tsx', 'utf8');
 ok('App latches build-opened category',
   app.includes('`build-opened:${openBuildCategory}`'));
 // Dynamics: reaction and idle hint carry the category too.
-ok('reaction names category after opening',
+ok('reaction names short choose after opening',
   (tut.tutorialBeatReactionAr(wb) ?? '')
-    .includes(STRINGS.categories.food),
+    .includes('اختر بطاقة بئر ماء'),
   tut.tutorialBeatReactionAr(wb));
 const idle = tut.tutorialIdleHint(well, wb, 40000);
-ok('idle 40s orders card with category',
+ok('idle 40s orders short card instruction',
   idle?.level === 3 &&
-  idle.textAr.includes(STRINGS.categories.food), idle?.textAr);
+  idle.textAr.includes('اختر بطاقة بئر ماء'), idle?.textAr);
 // 390x844: card in the build sheet; tutorial card dodges both.
 const overlap = (a: any, b: any) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *

@@ -1412,19 +1412,16 @@ export interface TutorialBeat {
   target: TutorialTarget;
   done: boolean;
 }
-// V3.2082 owner defect follow-up: the choose beat named the
-// card but not its category, so opening a wrong category
-// completed «open» and the card was absent. The label now
-// appends the card's real category (THEMES -> STRINGS, the
-// same name the BuildDock category door carries); a theme
-// with no category keeps the plain label, never invented.
+// V3.2082 owner defect follow-up: opening a wrong category
+// completed «open» and the card was absent. The open beat
+// names and rings the card's real category door; V3.2527
+// owner law keeps the choose beat one short instruction.
 export function tutorialCategoryAr(theme: string): string {
   const cat = THEMES[theme as keyof typeof THEMES]?.category;
   return cat ? STRINGS.categories[cat] : '';
 }
-export function tutorialChooseLabelAr(theme: string,
+export function tutorialChooseLabelAr(_theme: string,
   name: string): string {
-  const catAr = tutorialCategoryAr(theme);
   return `اختر بطاقة ${name}`;
 }
 // V3.2082: opening a wrong category no longer completes the

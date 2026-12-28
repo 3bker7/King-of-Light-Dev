@@ -7,7 +7,7 @@ import { advisorProductionOpportunity } from '../src/game/advisor';
 import { millAnchorCap } from '../src/world3d/peopleAgents';
 let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
 const read=(p:string)=>readFileSync(p,'utf8');
-ok('version V3.2527',GAME_VERSION==='V3.2527',GAME_VERSION);
+ok('version at least V3.2789',Number(GAME_VERSION.replace('V3.',''))>=2789,GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes("'tests/v32527-owner-tutorial-advisor-workplace-test.ts'"));
 const house=TUTORIAL_STEPS.find(s=>s.id==='house-work')!;
 ok('house one idea',house.titleAr==='بيت للناس'&&house.textAr==='ابنِ بيتًا، الناس تسكن فيه.',house.textAr);
