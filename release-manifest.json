@@ -1,6 +1,6 @@
 {
- "version": "V3.2765",
- "digest": "3f29753cca331d160e4dbbe1bcf2fd9c777b26c51283da5e96a2fae73861c6cd",
+ "version": "V3.2766",
+ "digest": "32d892c12aba9a413a5b7ed4637783ad90071063668b1c68eb27943e7cd88a65",
  "files": [
   {
    "path": "index.html",
@@ -1486,8 +1486,8 @@
   },
   {
    "path": "src/game/countNounAr.ts",
-   "sha256": "bfdbbd2f0543b6a077bd8345698537afce3edb3eb52702a1db0ae45612104b1a",
-   "size": 82998,
+   "sha256": "c59b3f74a03a3c08b424c9996e21778cbd2e2fec686fcecb84e165355cb2742f",
+   "size": 83285,
    "class": "src"
   },
   {
@@ -2044,8 +2044,8 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "93e686b896318ad38520f918d40d0ad0bf6bc56395ead1df4fb2c1a72cc27b4c",
-   "size": 75412,
+   "sha256": "52c570bd80ae555c9a11411453d9ea9747e9911e657034912e88320db59aac6d",
+   "size": 75385,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8fc7d6465a5f35e1ef9c0628772d85d52063a42fa7e493a63a270e149737ad01",
+   "sha256": "5079f153df7adcaf14499e6d1914c98e71efec32ac6e217d26cf180a3b5616d8",
    "size": 15543,
    "class": "src"
   },

@@ -1534,6 +1534,12 @@ export const DIAMOND_COUNT_FORMS_AR: CountNounFormsAr = {
 export const diamondsCountAr = (n: number): string =>
   `${n} ${countedNounAr(n, DIAMOND_COUNT_FORMS_AR)}`;
 
+/** V3.2766: goal reward face — plain diamonds, no redundant
+ *  numeral before the dual («+ماستان», not «+2 ماستان
+ *  مسجلتان»). */
+export const diamondsRewardAr = (n: number): string =>
+  n === 2 ? 'ماستان' : n === 1 ? 'ماسة' : diamondsCountAr(n);
+
 export const COIN_COUNT_FORMS_AR: CountNounFormsAr = {
   one: 'عملة', two: 'عملتان', few: 'عملات', many: 'عملةً',
 };

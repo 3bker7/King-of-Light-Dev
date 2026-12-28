@@ -11,7 +11,7 @@
  */
 import { formatCoinsAr } from './kingsCoin';
 import { formatGoldAmountAr, formatSilverAr } from './silver';
-import { actionsCountAr, citizensCountAr, citizensObjectCountAr, coinsCountAr, daysCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, minutesObjectCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, registeredDiamondsCountAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
+import { actionsCountAr, citizensCountAr, citizensObjectCountAr, coinsCountAr, daysCountAr, diamondsCountAr, goalsCountAr, minutesCountAr, minutesObjectCountAr, monthlyPrizesCountAr, playersCountAr, prizesCountAr, diamondsRewardAr, resourcesCountAr, royalCoinsCountAr, typesCountAr } from './countNounAr';
 
 export interface OpenGoalsState {
   dayKey: string; weekKey: string; monthKey: string;
@@ -186,7 +186,7 @@ const REWARD_LABEL: Record<OpenGoalRewardKind, (n: number) => string> = {
   coins: (n) => `+${formatCoinsAr(Math.round(n * 100))}`,
   goldPerCitizen: (n) => `+${n} ذهب لكل مواطن`,
   silverPerCitizen: (n) => `+${n} فضة لكل مواطن`,
-  diamonds: (n) => `+${registeredDiamondsCountAr(n)}`,
+  diamonds: (n) => `+${diamondsRewardAr(n)}`,
   goldFlat: (n) => `+${n} ذهب`,
 };
 /** V3.195 (احمد): daily goals are NOT fixed — a larger pool rotates
@@ -643,7 +643,7 @@ export function monthlyRewardsView(
     'حسابات بائعين مختلفة بسوق اللاعبين.',
     'لازم إيصال شراء فعلي.',
     'مش أسماء معروضة ولا بيع منك.',
-    `جائزتها ${registeredDiamondsCountAr(3)}.`,
+    `جائزتها ${diamondsRewardAr(3)}.`,
     'تقدم الشهر الحالي بالأسماء يكمل.',
     'من الشهر الجديد العدّ بالحسابات.',
     `استثمر في شعبك: ${formatGoldAmountAr(Math.floor(s.investedGoldTotal))} من ${formatGoldAmountAr(500)}.`,
