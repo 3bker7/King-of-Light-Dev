@@ -1191,7 +1191,7 @@ export function TutorialOverlay({ identity, active, presented = false,
           .tutorial-bob, .tutorial-arrow,
           .tutorial-shake, .tutorial-celebrate, .tutorial-in,
           .tutorial-sparkles, .tutorial-beat-pop { animation: none; }
-          [data-tutorial-overlay] .tutorial-in,
+          [data-tutorial-overlay] .tutorial-in { transition: none; }
         }
       `}</style>
       {ring && beat?.target.kind !== 'place' && (

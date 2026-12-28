@@ -91,7 +91,6 @@
   "tests/v32130-advisor-help-toggle-accessible-test.ts",
   "tests/v32131-tutorial-strong-pulse-reduced-motion-test.ts",
   "tests/v32132-bulk-buy-toggle-accessible-test.ts",
-  "tests/v32133-tutorial-transitions-reduced-motion-test.ts",
   "tests/v32134-lore-reduced-motion-test.ts",
   "tests/v32135-fullscreen-toggle-accessible-test.ts",
   "tests/v32136-build-category-doors-expanded-test.ts",
