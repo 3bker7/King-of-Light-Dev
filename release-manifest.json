@@ -1,6 +1,6 @@
 {
- "version": "V3.2780",
- "digest": "aded618e9814b9fe0192c99229d67ccfe764ee0c8bbffccf86727969ae1dcf71",
+ "version": "V3.2781",
+ "digest": "72cca55c1ddc8d9c8297a6b7e3d55006aa71e80859b24af79fc9c6def1426dbb",
  "files": [
   {
    "path": "index.html",
@@ -958,8 +958,8 @@
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "79c1474e4794a30b6bcc139b42f2f87ccd82d7fa907a9e35073c164d6bbb38d7",
-   "size": 20916,
+   "sha256": "9839b2b34a940b02d17a3b5f971f6ad989d91ff9980aa65a1d7bee42c8184553",
+   "size": 20919,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "48ca3bc9c633769dcc3944b0af57c27d22f7fd0cf95453c503d5de1ddf16504f",
+   "sha256": "f28b3c9828db7b1b9cd6230c500f7450be5d7b87e53ad2e4370cf1c3788d8b4b",
    "size": 15543,
    "class": "src"
   },

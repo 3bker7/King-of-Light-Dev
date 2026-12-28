@@ -1922,6 +1922,7 @@ export const CURATED = [
   'tests/v32778-search-synonyms-test.ts',
   'tests/v32779-worker-spot-inventory-test.ts',
   'tests/v32780-goals-tab-filter-reset-test.ts',
+  'tests/v32781-away-report-above-toasts-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
