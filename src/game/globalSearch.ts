@@ -181,6 +181,20 @@ const OFFICES: Array<{ officeTab: PalaceOfficeTab; labelAr: string; keys: string
   { officeTab: 'possessions', labelAr: 'ممتلكاتي', keys: 'ممتلكات اراضي مشاريع possessions' },
 ];
 
+// V3.2778: everyday synonyms for owner systems — searching
+// فانوس/مستشفى/جامع/طعام returned zero though the places
+// exist. Aliases only widen the haystack; the press opens
+// the same build card / existing place as the exact name.
+const THEME_SEARCH_ALIASES: Record<string, string> = {
+  lamp_post: 'فانوس إضاءة إنارة نور ليلي',
+  clinic: 'مستشفى طبيب دكتور علاج مرضى',
+  mosque: 'جامع صلاة مصلى',
+  farm: 'طعام أكل غذاء',
+  wheat_farm: 'طعام أكل غذاء',
+  bakery: 'طعام أكل غذاء خبز',
+  shop: 'طعام أكل غذاء',
+};
+
 export function searchEverything(query: string, limit = 12, ctx?: SearchContext): SearchResult[] {
   const q = normalizeSearchText(query);
   if (!q) return [];
@@ -199,7 +213,7 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
     const themeId = id as ThemeId;
     const name = STRINGS.themes[themeId]?.name ?? id;
     add({ kind: 'building', themeId, category: def.category, labelAr: name, hintAr: STRINGS.categories[def.category] },
-      `${name} ${id.replace(/_/g, ' ')} ${STRINGS.categories[def.category]}`);
+      `${name} ${id.replace(/_/g, ' ')} ${STRINGS.categories[def.category]} ${THEME_SEARCH_ALIASES[id] ?? ''}`);
   }
   for (const [id, name] of Object.entries(STRINGS.resources)) {
     // V3.1041 Instinct: unified «يفتح منتجه» promised a producer
@@ -251,7 +265,7 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
       const label = `${name} موجود (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
       add({ kind: 'existingBuilding', cubeId: cube.id, themeId: themeId as ThemeId,
         labelAr: label, hintAr: 'مبنى موجود — يوديك لمكانه' },
-        `${label} ${name} موجود مبنى ${themeId.replace(/_/g, ' ')}`, 0);
+        `${label} ${name} موجود مبنى ${themeId.replace(/_/g, ' ')} ${THEME_SEARCH_ALIASES[themeId] ?? ''}`, 0);
     }
     const label = `أرض (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
     // V3.587: both slots — a second-slot building/sea/forest is
