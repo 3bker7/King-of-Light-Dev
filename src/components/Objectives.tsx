@@ -89,10 +89,11 @@ export function Objectives({
   // V3.194 (احمد): daily/weekly/monthly goals + challenge missions
   // as real cards with tabs — phone-first, 44px targets.
   const [tab, setTab] = useState<OpenGoalPeriod>('daily');
+  const [goalFilter, setGoalFilter] = useState<GoalCardFilter>('all');
   // V3.883: a search result for a goals tab opens the panel on
   // that tab, not wherever the player last left it.
   useEffect(() => {
-    if (openTabRequest) setTab(openTabRequest.tab);
+    if (openTabRequest) { setTab(openTabRequest.tab); setGoalFilter('all'); }
   }, [openTabRequest]);
   // V3.2422: one scroll body serves tabs/filter/list and stays
   // mounted while the panel is open, so an outside landing (level
@@ -145,7 +146,6 @@ export function Objectives({
   // V3.1264: «مكتمل» = ready or claimed (ready is finished, only the
   // press is missing); counting claimed only showed done=0 beside
   // 6 waiting claims. Filter counts are this tab only.
-  const [goalFilter, setGoalFilter] = useState<GoalCardFilter>('all');
   const visibleTabCards = tabCards.filter((c) => goalCardMatchesFilter(c, goalFilter));
   // V3.1260 (owner screenshot): the collect button gathered only the
   // OPEN tab, so ready rewards elsewhere stayed unclaimed. One press
@@ -219,7 +219,7 @@ export function Objectives({
           const done = cards.filter((c) => c.claimed).length;
           return (
             <button key={id} type="button" role="tab" aria-selected={tab === id}
-              onClick={() => setTab(id)}
+              onClick={() => { setTab(id); setGoalFilter('all'); }}
               className={`min-h-[44px] rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === id ? 'bg-[#14524A] border-[#14524A] text-white' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E]'}`}>
               <span className="inline-flex items-center gap-1"><Icon className="w-3.5 h-3.5" />{labelAr}</span>
               <span className="tabular-nums-latin opacity-80 text-center leading-tight">مستلم {goalsCountAr(done)} من {goalsObjectCountAr(cards.length)}</span>

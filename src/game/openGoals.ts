@@ -1103,7 +1103,7 @@ export function openGoalCards(
     card(`trade-250-month:${M}`, 'monthly', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري — يتصفّر آخر الشهر؛ استلم الجائزة قبله'),
     card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي — لا يتصفّر، مرة واحدة بس'),
     { ...card('alliance-once', 'challenge', 'تحالف أكثر من 3 — لسه مش محسوب', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
-      id: 'alliance', natureAr: 'اجتماعي منتظر توثيق — لا يُحسب بعد', claimed: s.allianceClaimed,
+      id: 'alliance', natureAr: 'تحالف جماعي لسه مش متاح', claimed: s.allianceClaimed,
       ready: !s.allianceClaimed && s.ready.includes('alliance'),
       claimIds: !s.allianceClaimed && s.ready.includes('alliance') ? ['alliance'] : [],
       percent: s.allianceClaimed || s.ready.includes('alliance') ? 100 : 0,

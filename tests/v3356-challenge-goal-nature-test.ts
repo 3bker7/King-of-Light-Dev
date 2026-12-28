@@ -64,7 +64,7 @@ ok(byId(base(), 'invest-500')!.period === 'challenge'
 // Social goals say waiting for trusted verification.
 for (const id of ['alliance']) {
   const c = byId(base(), id)!;
-  ok(c.natureAr.includes('اجتماعي منتظر توثيق'),
+  ok(c.natureAr.includes('تحالف جماعي لسه مش متاح'),
     `${id} social-pending declared`, c.natureAr);
 }
 const withCode = { ...base(), inviteCodePending: 'FRIEND1' };
