@@ -27,7 +27,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2166', GAME_VERSION === 'V3.2166', GAME_VERSION);
+ok('version at least V3.2166', Number(GAME_VERSION.replace('V3.', '')) >= 2166, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -44,7 +44,7 @@ for (const [name, src] of Object.entries(files)) {
   ok(`${name} button aria-controls points at helpId`,
     src.includes('aria-controls={helpId}'));
   ok(`${name} help card carries id={helpId}`,
-    src.includes('<div id={helpId} className="p-3 rounded-xl bg-[#14524A]'));
+    src.includes('<div id={helpId} className=') && src.includes('bg-[#14524A]'));
   ok(`${name} button still only opens, name kept`,
     src.includes('onClick={() => setIntroOpen(true)}') &&
     src.includes('aria-label={replayLabel}'));

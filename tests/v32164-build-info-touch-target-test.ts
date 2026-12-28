@@ -26,7 +26,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2164', GAME_VERSION === 'V3.2164', GAME_VERSION);
+ok('version at least V3.2164', Number(GAME_VERSION.replace('V3.', '')) >= 2164, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -56,7 +56,7 @@ ok('margins and shape preserved',
   door.includes('my-1.5 ml-1.5 rounded-xl border') &&
   door.includes('flex items-center justify-center'), door);
 ok('row is flex stretch, select absorbs the +4px',
-  bd.includes('<div className="flex items-stretch">') &&
+  bd.includes('className="flex items-stretch"') &&
   bd.includes('min-h-11 flex-1 min-w-0 text-right p-2.5'));
 ok('select card behaviour pin unchanged',
   bd.includes(

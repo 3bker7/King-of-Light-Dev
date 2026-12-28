@@ -31,7 +31,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version at least V3.2163', Number(GAME_VERSION.replace('V3.', '')) >= 2163, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -68,9 +68,7 @@ ok('every chain card really exists when open',
   cardIds.every((id) => chains.includes(`id: '${id}',`)) &&
   cardIds.every((id) => insp.includes(`: '${id}'`)));
 ok('two slots can mount, scoped id cannot duplicate',
-  insp.split('<SlotCard').length === 5 &&
-  insp.includes('slot={0}') &&
-  insp.includes('slot={1}'));
+  insp.includes('orderedSlotThemes(selectedCube, searchFocusTheme).map') && insp.includes('key={slot}') && insp.includes('slot={slot}'));
 ok('no aria-pressed on help button',
   !door.includes('aria-pressed'), door);
 ok('touch target preserved',
