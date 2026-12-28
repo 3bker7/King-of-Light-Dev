@@ -437,11 +437,9 @@ export function Objectives({
                     className="mt-1 w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
                     استلم الجائزة
                   </button>
-                  {state.palaceOfPeople.gold < obj.rewardGold && (
-                    <div className="mt-1 text-xs font-bold text-[#8A5F12] leading-snug">
-                      قصر الشعب مش مكفي الجائزة دلوقتي — الجائزة لسه قابلة للاستلام
-                    </div>
-                  )}
+                  <div className="mt-1 text-xs font-bold text-[#8A5F12] leading-snug">
+                    منحة من اللعبة — من غير خصم
+                  </div>
                 </>
               )}
             </li>

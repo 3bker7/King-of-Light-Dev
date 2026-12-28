@@ -53,39 +53,25 @@ const oldPressed = gameReducer(oldRestored,
   { type: 'CLAIM_OBJECTIVE_REWARD', objectiveId: 'build_sea' });
 ok(oldPressed.gold === oldGold, 'old save press pays nothing');
 
-// 3) Partial palace balance: no partial payment, stays claimable,
-//    reason shown to the player.
+// 3) V3.2812 grant law: zero palace still pays in full,
+//    palace untouched, ready closes.
 const shortPalace = {
-  ...readyState,
-  palaceOfPeople: { ...readyState.palaceOfPeople, gold: reward - 1 },
+  ...readyState, gold: 0,
+  palaceOfPeople: { ...readyState.palaceOfPeople, gold: 0 },
 };
-const goldBefore = shortPalace.gold;
 const shortPressed = gameReducer(shortPalace,
   { type: 'CLAIM_OBJECTIVE_REWARD', objectiveId: 'build_sea' });
-ok(shortPressed.gold === goldBefore, 'short palace pays no partial gold');
-ok(shortPressed.palaceOfPeople.gold === reward - 1,
-  'short palace balance untouched');
-ok(shortPressed.objectives.find((o) => o.id === 'build_sea')!.rewardReady === true,
-  'short palace keeps reward claimable');
-ok(shortPressed.toasts.some((t) => t.message.includes('مش مكفي')
-  && t.message.includes('لسه قابلة للاستلام')),
-  'short palace reason shown');
+ok(shortPressed.gold === reward, 'zero palace grant pays full reward');
+ok(shortPressed.palaceOfPeople.gold === 0, 'palace never debited');
+ok(shortPressed.objectives.find((o) => o.id === 'build_sea')!.rewardReady === false,
+  'grant closes the ready state');
+ok(shortPressed.toasts.some((t) => t.message.includes('منحة من اللعبة')),
+  'grant named to the player');
 
-// 4) Full palace: exact payment once; second press = nothing.
-const fullPalace = {
-  ...readyState,
-  palaceOfPeople: { ...readyState.palaceOfPeople, gold: reward + 50 },
-};
-const paid = gameReducer(fullPalace,
+// 4) Second press = nothing.
+const paidAgain = gameReducer(shortPressed,
   { type: 'CLAIM_OBJECTIVE_REWARD', objectiveId: 'build_sea' });
-ok(paid.gold === fullPalace.gold + reward, 'full palace pays exact reward');
-ok(paid.palaceOfPeople.gold === 50, 'palace debited exactly the reward');
-ok(paid.objectives.find((o) => o.id === 'build_sea')!.rewardReady === false,
-  'full payment closes the ready state');
-const paidAgain = gameReducer(paid,
-  { type: 'CLAIM_OBJECTIVE_REWARD', objectiveId: 'build_sea' });
-ok(paidAgain.gold === paid.gold && paidAgain.palaceOfPeople.gold === 50,
-  'second press after full payment pays nothing');
+ok(paidAgain.gold === shortPressed.gold, 'second press pays nothing');
 
 // 5) Month expiry: unpressed monthly goal expires with its month.
 const keys = openGoalPeriodKeys(T);
@@ -102,9 +88,9 @@ const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
 ok(ui.includes('obj.rewardReady') && ui.includes('استلم الجائزة')
   && ui.includes('onClaimObjective?.(obj.id)'),
   'claim button shows on rewardReady');
-ok(ui.includes('state.palaceOfPeople.gold < obj.rewardGold')
-  && ui.includes('قصر الشعب مش مكفي الجائزة دلوقتي — الجائزة لسه قابلة للاستلام'),
-  'short-palace reason visible on the card, same condition');
+ok(!ui.includes('مش مكفي الجائزة')
+  && ui.includes('منحة من اللعبة — من غير خصم'),
+  'card names the grant, no short-palace refusal');
 
 console.log(`v3241 objective claim persist/exact: ${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

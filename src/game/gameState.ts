@@ -8262,23 +8262,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ]), pendingAudioCue: makeCue('error') };
       }
       const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
-      // V3.241: all-or-nothing exact — a short palace must never pay
-      // a partial grant and close the reward; it stays claimable.
-      const tx = transferGold(state, {
-        from: 'palace', to: 'treasury', amount: obj.rewardGold,
-        kind: 'objective', labelAr: `منحة قصر الشعب — ${label}`,
-        exact: true,
-      });
-      if (tx.moved !== obj.rewardGold) {
-        return { ...state, toasts: appendToasts(state.toasts, [
-          createToast('قصر الشعب مش مكفي جائزة الهدف دلوقتي — الجائزة\nلسه قابلة للاستلام', 'info', undefined, 'action-refusal'),
-        ]) };
-      }
+      // V3.2812 owner grant law (same as open goals V3.409):
+      // level-objective reward is a game grant to citizens —
+      // never deducted from palace or treasury, claimable even
+      // at zero balances, manual press only, once.
       return {
-        ...tx.state,
-        objectives: tx.state.objectives.map((o) => o.id === obj.id ? { ...o, rewardReady: false } : o),
-        toasts: appendToasts(tx.state.toasts, [
-          createToast(`استلمت جائزة الهدف: ${label} (+${tx.moved} ذهب)`, 'success'),
+        ...state,
+        gold: state.gold + obj.rewardGold,
+        ledger: appendLedger(state.ledger, state.day, 'objective',
+          obj.rewardGold,
+          `خزينة المملكة ← منحة جائزة هدف من اللعبة:\n+${obj.rewardGold} ذهب، من غير خصم من الخزينة`,
+          obj.rewardGold * SILVER_PER_GOLD),
+        objectives: state.objectives.map((o) => o.id === obj.id ? { ...o, rewardReady: false } : o),
+        toasts: appendToasts(state.toasts, [
+          createToast(`استلمت جائزة الهدف: ${label} (+${obj.rewardGold} ذهب)\nمنحة من اللعبة، من غير خصم`, 'success'),
         ]),
       };
     }
