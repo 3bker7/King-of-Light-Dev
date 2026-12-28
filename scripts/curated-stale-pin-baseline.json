@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32185-time-speed-controls-test.ts",
-  "tests/v32186-quality-listbox-controls-test.ts",
-  "tests/v32187-build-sheet-region-name-test.ts",
-  "tests/v32188-perf-details-controls-test.ts",
-  "tests/v32189-alert-routes-controls-test.ts",
-  "tests/v32190-market-filter-name-test.ts",
   "tests/v32191-tax-slider-name-test.ts",
   "tests/v32192-tax-slider-valuetext-test.ts",
   "tests/v32193-offer-resource-name-test.ts",

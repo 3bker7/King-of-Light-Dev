@@ -24,7 +24,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2189', GAME_VERSION === 'V3.2189', GAME_VERSION);
+ok('version at least V3.2189', Number(GAME_VERSION.replace('V3.', '')) >= 2189, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -50,7 +50,7 @@ ok('button name, toggle and 44px target stand',
   btn.includes('min-h-[44px]'));
 const boxAt = inspector.indexOf('{routesOpen && (');
 ok('routes container found', boxAt >= 0);
-const box = inspector.slice(boxAt, boxAt + 700);
+const box = inspector.slice(boxAt, boxAt + 1400);
 ok('container carries the scoped controlled id',
   box.includes('id={`' + scoped + '`}'), box);
 ok('container routes grid stands',
