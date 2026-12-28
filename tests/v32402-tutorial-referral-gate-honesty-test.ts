@@ -29,7 +29,7 @@ const tut = readFileSync('src/game/tutorial.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const step = tutorialStepById('diamond-referral');
 const view = referralView({ signedIn: true, citizens: 14 });
-ok('version is V3.2402', GAME_VERSION === 'V3.2402', GAME_VERSION);
+ok('version at least V3.2402', Number(GAME_VERSION.replace('V3.', '')) >= 2402, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32402-tutorial-referral-gate-honesty-test.ts'));
 ok('step exists, trigger diamond, practice unchanged',

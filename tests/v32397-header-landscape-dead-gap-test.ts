@@ -33,7 +33,7 @@ const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const perf = readFileSync('src/components/perf.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2398', GAME_VERSION === 'V3.2398');
+ok('version at least V3.2398', Number(GAME_VERSION.replace('V3.', '')) >= 2398);
 ok('guard in curated list', run.includes('v32397-header-landscape-dead-gap-test.ts'));
 
 // Root pinned: 8px landscape gaps, bands inset-x-0 pre-fix.

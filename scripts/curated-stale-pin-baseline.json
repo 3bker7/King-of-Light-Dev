@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32397-header-landscape-dead-gap-test.ts",
-  "tests/v32398-header-portrait-spacer-dead-gap-test.ts",
-  "tests/v32399-building-card-wage-floor-test.ts",
-  "tests/v32400-tutorial-provinces-chip-tag-test.ts",
-  "tests/v32401-dock-investment-label-clip-test.ts",
-  "tests/v32402-tutorial-referral-gate-honesty-test.ts",
   "tests/v32403-boot-refresh-landscape-fit-test.ts",
   "tests/v32404-header-360-overflow-test.ts",
   "tests/v32405-diamond-intro-card-clip-test.ts",

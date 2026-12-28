@@ -27,7 +27,7 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2401', GAME_VERSION === 'V3.2401', GAME_VERSION);
+ok('version at least V3.2401', Number(GAME_VERSION.replace('V3.', '')) >= 2401, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32401-dock-investment-label-clip-test.ts'));
 ok('dock nav pinned bottom-homes 64px',
@@ -38,12 +38,12 @@ ok('dock buttons pinned w-12 h-[52px] touch >=44',
   dock.includes('min-h-11 w-12 h-[52px]'));
 ok('category label from split first word (الاستثمار)',
   dock.includes("STRINGS.categories[cat].split(' ')[0]"));
-ok('dock labels 11px so longest fits inner 46',
-  (dock.match(/text-\[11px\] font-black leading-none/g) || []).length >= 3);
-ok('no dock label left at text-xs in bottom bar',
-  !dock.includes('<span className="text-xs font-black leading-none">القصر</span>') &&
-  !dock.includes('<span className="text-xs font-black leading-none">بحث</span>') &&
-  !dock.includes('<span className="text-xs font-black leading-none">{STRINGS.categories[cat]'));
+ok('dock labels readable 12px (V3.2843 law)',
+  (dock.match(/text-xs font-black leading-none/g) || []).length >= 3);
+ok('dock labels at text-xs in bottom bar',
+  dock.includes('<span className="text-xs font-black leading-none">القصر</span>') &&
+  dock.includes('<span className="text-xs font-black leading-none">بحث</span>') &&
+  dock.includes('<span className="text-xs font-black leading-none">{STRINGS.categories[cat]'));
 ok('sub-390 dock tightening gap-0.5 px-1',
   dock.includes('px-1 min-[390px]:px-1.5') &&
   dock.includes('gap-0.5 min-[390px]:gap-1'));
