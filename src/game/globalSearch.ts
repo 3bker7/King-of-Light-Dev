@@ -219,10 +219,16 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
   const q = normalizeSearchText(query);
   if (!q) return [];
   const scored: Array<{ r: SearchResult; score: number; priority: number }> = [];
+  // V3.2815: a repeated context row (same cube / bridge segment
+  // passed twice) showed the same place twice with one identity
+  // key. First record of each identity wins, as citizens/goals.
+  const seenKeys = new Set<string>();
   const add = (r: SearchResult, hay: string, priority = 1) => {
+    const key = searchResultKey(r);
+    if (seenKeys.has(key)) return;
     const h = normalizeSearchText(hay);
     const i = h.indexOf(q);
-    if (i >= 0) scored.push({ r, score: i === 0 ? 0 : 1, priority });
+    if (i >= 0) { seenKeys.add(key); scored.push({ r, score: i === 0 ? 0 : 1, priority }); }
   };
   for (const [id, def] of Object.entries(THEMES)) {
     // V3.452: crown landmarks (palace, diamond shop, signal tower)
