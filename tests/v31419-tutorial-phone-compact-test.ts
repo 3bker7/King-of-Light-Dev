@@ -19,20 +19,19 @@ ok('guard in curated list',
   runTests.includes("'tests/v31419-tutorial-phone-compact-test.ts'"));
 
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
-// Phone-sized advisor, full size only from sm up.
-ok('advisor phone-sized', overlay.includes('h-14 w-11') &&
-  overlay.includes('sm:h-20 sm:w-16'));
-// Waiting for real practice: slim card, hint replaces step text,
-// secondary buttons (restart / skip-all) yield the place.
-ok('waiting compacts card', overlay.includes('compact ?') &&
-  overlay.includes('const compact = waiting || buildSheetOpen') &&
-  overlay.includes('tutorial-compact'));
-ok('waiting hides restart', /!compact && !jitStepId && !replay/.test(overlay));
-ok('waiting hides skip-all', /!compact && !jitStepId/.test(overlay));
-ok('waiting hint still named', overlay.includes('practiceHintAr'));
+// Slim bar law: advisor stands 3D in world, one short
+// instruction (beat.labelAr) over step text, compact while
+// waiting/build sheet open, options yield while compact.
+ok('advisor in world, slim bar', overlay.includes('beat.labelAr') &&
+  overlay.includes('rounded-full'));
+ok('waiting compacts card',
+  overlay.includes('const compact = waiting || buildSheetOpen'));
+ok('compact hides options',
+  overlay.includes('showMore && !compact'));
+ok('waiting hint still named', overlay.includes('step.textAr'));
 // Card never wider than the phone, touch targets stay 44px.
 ok('card fits phone width', overlay.includes('inset-x-2') &&
-  overlay.includes('max-w-md'));
+  overlay.includes('max-w-[360px]'));
 ok('buttons keep 44px touch', (overlay.match(/min-h-11/g) ?? []).length >= 4);
 // Guide sheet fits phone height and scrolls.
 ok('guide fits phone', overlay.includes('max-h-[82vh]') &&
