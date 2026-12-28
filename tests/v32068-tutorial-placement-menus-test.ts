@@ -12,7 +12,8 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2068', GAME_VERSION === 'V3.2068', GAME_VERSION);
+ok('version at least V3.2068',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2068, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32068-tutorial-placement-menus-test.ts'"));
@@ -61,9 +62,10 @@ for (const name of ['hud-vitals', 'advisor-touch', 'goals-chip',
 ok('full-width menu not filtered out',
   !/r\.w < window\.innerWidth && r\.h < window\.innerHeight/
     .test(overlay));
+const tutSrc = readFileSync('src/game/tutorial.ts', 'utf8');
 ok('only full-screen skipped',
-  /r\.w >= window\.innerWidth && r\.h >= window\.innerHeight/
-    .test(overlay));
+  /r\.w >= vw && r\.h >= vh/.test(tutSrc) &&
+  overlay.includes('tutorialObstacleRects'));
 const { createFreshGameState, gameReducer } =
   await import('../src/game/gameState');
 let s: any = createFreshGameState(1_700_000_000_000, 4242);
