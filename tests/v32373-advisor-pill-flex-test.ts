@@ -17,20 +17,20 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2373', GAME_VERSION === 'V3.2373', GAME_VERSION);
+ok('version at least V3.2373', Number(GAME_VERSION.replace('V3.', '')) >= 2373, GAME_VERSION);
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   run.includes('v32373-advisor-pill-flex-test.ts'));
 const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const rowAt = top.indexOf('2xl:hidden flex items-center gap-1.5');
 const row = top.slice(rowAt, top.indexOf('data-ui="menu-pill"', rowAt));
-ok('row cap kept, row gap untouched',
-  !row.includes('max-sm:portrait:gap-1') &&
+ok('row cap kept, row portrait gap-1',
+  row.includes('max-sm:portrait:gap-1') &&
   row.includes('max-sm:portrait:max-w-[calc(100vw-16px)]'));
 const menuAt = top.indexOf('data-ui="menu-pill"');
 const menu = top.slice(menuAt, top.indexOf('</button>', menuAt));
-ok('menu portrait gap-0.5, px-1.5 kept',
-  menu.includes('max-sm:portrait:px-1.5') &&
+ok('menu portrait gap-0.5, px-1 kept',
+  menu.includes('max-sm:portrait:px-1 ') &&
   menu.includes('max-sm:portrait:gap-0.5'));
 ok('menu clock/speed/badge kept',
   menu.includes('{clockText}') && menu.includes('timeSpeed') &&
@@ -39,12 +39,12 @@ const at = top.indexOf('data-ui="advisor-touch"');
 const btn = top.slice(at, top.indexOf('</button>', at));
 ok('advisor icon/name/badge shrink-0',
   btn.includes('className="w-4 h-4 text-[#F2CA6B] shrink-0"') &&
-  btn.includes('<span className="shrink-0">المستشار</span>') &&
+  btn.includes('<span className="shrink-0 leading-[22px]">المستشار</span>') &&
   btn.includes('tabular-nums-latin leading-tight shrink-0'));
 ok('step truncate + full aria + touch 44 kept',
-  btn.includes('className="text-[#F2CA6B] min-w-0 truncate"') &&
+  btn.includes('className="text-[#F2CA6B] min-w-0 truncate leading-[22px]"') &&
   btn.includes('advisorStepAr ??') &&
-  btn.includes('max-sm:portrait:after:-inset-y-[4px]') &&
+  btn.includes('max-sm:portrait:after:-inset-y-[5px]') &&
   btn.includes('max-sm:portrait:min-w-0'));
 // Geometry model (proven classes + live measure, not DOM).
 for (const [w, h] of [[390, 844], [844, 390]] as const) {

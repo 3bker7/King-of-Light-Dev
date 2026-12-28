@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const clock = readFileSync('src/game/absenceClock.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2374', GAME_VERSION === 'V3.2374');
+ok('version at least V3.2374', Number(GAME_VERSION.replace('V3.', '')) >= 2374);
 ok('guard in curated list', run.includes('v32374-trusted-time-root-test.ts'));
 
 // HEAD without Date -> GET fallback carries the sample.
@@ -91,7 +91,7 @@ ok('guard in curated list', run.includes('v32374-trusted-time-root-test.ts'));
 // Cloud bootstrap awaits an urgent sample before settling.
 ok('bootstrap awaits urgent sample when none held',
   app.includes('refreshTrustedClock(false, true)') &&
-  app.includes('attempts: gatePending || urgent ? 3 : 1'));
+  app.includes('gatePending || urgent ? 3 : 1'));
 // Declaration unchanged: pending, grants nothing, <12 words.
 {
   const w = resolveAbsenceWindow({

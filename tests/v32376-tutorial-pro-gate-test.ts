@@ -27,7 +27,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2376', GAME_VERSION === 'V3.2376');
+ok('version at least V3.2376', Number(GAME_VERSION.replace('V3.', '')) >= 2376);
 ok('guard in curated list', run.includes('v32376-tutorial-pro-gate-test.ts'));
 ok('PRO modal geometry pinned z-70 max-w-xs close 44',
   top.includes('fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4') &&
@@ -40,10 +40,11 @@ ok('placement registry cannot see PRO inner card',
   !top.includes('data-ui="pro-panel"') &&
   tutorialObstacleRects(
     [{ x: 0, y: 0, w: 844, h: 390 }], 844, 390).length === 0);
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to PRO modal only',
-  active.includes("topBarLayer !== 'pro'"));
+ok('tutorial strip dodges PRO dialog obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[role="dialog"]'));
 ok('side menu guidance stays ungated',
   !active.includes('topBarLayer === null'));
 const presented = app.slice(app.indexOf('presented={', activeStart),

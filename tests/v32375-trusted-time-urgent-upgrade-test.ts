@@ -16,7 +16,7 @@ let pass = 0, fail = 0;
 const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2375', GAME_VERSION === 'V3.2375');
+ok('version at least V3.2375', Number(GAME_VERSION.replace('V3.', '')) >= 2375);
 ok('guard in curated list',
   run.includes('v32375-trusted-time-urgent-upgrade-test.ts'));
 const sample = { serverNowMs: 2_000_000, deviceNowMs: 1_000_000,
