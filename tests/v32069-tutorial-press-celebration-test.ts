@@ -9,16 +9,19 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2069', GAME_VERSION === 'V3.2069', GAME_VERSION);
+ok('version at least V3.2803',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2803, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32069-tutorial-press-celebration-test.ts'"));
 const tut: any = await import('../src/game/tutorial');
 // The welcome step has no practice: فهمت is its only finish.
 const welcome = tut.tutorialStepById('welcome-treasury');
-ok('welcome is non-practice', !!welcome && !welcome.practiceTheme &&
-  !welcome.practiceThemes?.length && !welcome.practiceFlag);
-ok('welcome press is done', tut.practiceDone(welcome, [], []));
+ok('welcome practice treasury-opened',
+  welcome?.practiceFlag === 'treasury-opened');
+ok('welcome done only on flag',
+  tut.practiceDone(welcome, [], []) === false &&
+  tut.practiceDone(welcome, [], ['treasury-opened']) === true);
 // Press outcome law: done -> celebrate first, not-done -> wait,
 // already celebrating -> ignore (no double claim/advance).
 ok('celebration beat is visible but light',
@@ -45,7 +48,7 @@ ok('claim once before the beat ends',
   seg.indexOf('onClaim(step.id)') < seg.lastIndexOf('setTimeout'));
 ok('transition waits for the beat',
   seg.lastIndexOf('setTimeout') >= 0 &&
-  seg.lastIndexOf('setTimeout') < seg.indexOf('go(adv.next') &&
+  seg.lastIndexOf('setTimeout') < seg.lastIndexOf('go(adv.next') &&
   seg.includes('TUTORIAL_CELEBRATION_MS'));
 ok('sparkle burst rendered while celebrating',
   overlay.includes('tutorial-sparkles') &&

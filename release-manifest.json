@@ -1,6 +1,6 @@
 {
- "version": "V3.2802",
- "digest": "263fd0d6c58faca46cf25e6d4e57115e94e3aa469db1b2c2356aa97408001556",
+ "version": "V3.2803",
+ "digest": "a5548de3f518a5fa1724de8cffa3a361d7da03d0d830f63ad9a5505489bf2ac7",
  "files": [
   {
    "path": "index.html",
@@ -1162,8 +1162,8 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "f61ad104694abfd5273e133758b8faba781a83477471a645d93eca666d0a4ad8",
-   "size": 66948,
+   "sha256": "2c3f8c4962a5f7fbcbbfaa27009763bb1629618f3127e07cb9b3b4ec71dfc159",
+   "size": 67112,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "3bdeed75af601738b47eb930f7d050bb532ea8305b1440cf1f94c07b0230ae7e",
+   "sha256": "4845b4cdbc5af643e3d309d0a9748d0202c0111b8f4b87ecd76f84bc653d43cb",
    "size": 15543,
    "class": "src"
   },

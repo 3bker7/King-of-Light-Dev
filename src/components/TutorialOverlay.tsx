@@ -1247,6 +1247,9 @@ export function TutorialOverlay({ identity, active, presented = false,
         style={place ? { left: place.x, top: place.y,
               width: 'min(360px, calc(100vw - 16px))' } : undefined}
         className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 ${showMore && !compact && !jitStepId && !replay ? 'flex-wrap rounded-3xl py-1.5' : 'rounded-full py-0.5'} border-2 border-[#C9962E] bg-[#FBF3DF]/97 pe-1.5 ps-4 shadow-2xl ${place ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
+        {celebrating && (
+          <span aria-hidden className="tutorial-sparkles pointer-events-none shrink-0 text-lg text-[#C9962E]">✦✦✦</span>
+        )}
         <div aria-live="polite" className="min-w-0 flex-1">
           <p className="text-base font-black leading-[27px] text-[#14524A]">
             {celebrating ? 'أحسنت يا ملك!'
