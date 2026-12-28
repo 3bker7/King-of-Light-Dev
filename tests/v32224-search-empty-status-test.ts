@@ -25,7 +25,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2224', GAME_VERSION === 'V3.2224', GAME_VERSION);
+ok('version at least V3.2224', Number(GAME_VERSION.replace('V3.', '')) >= 2224, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -50,8 +50,8 @@ ok('mounts only for non-empty query, zero results',
   count(dock, '{searchQuery.trim() && ' +
     'searchResults.length === 0 && (') === 1);
 ok('writer is real typing, results are real search',
-  count(dock, 'onChange={(e) => ' +
-    'setSearchQuery(e.target.value)}') === 1 &&
+  count(dock, 'onChange={(e) => { ' +
+    'setSearchQuery(e.target.value); onSearchTyped?.(e.target.value); }}') === 1 &&
   count(dock, 'const searchResults = ' +
     'searchEverything(searchQuery, 12,') === 1);
 ok('one BuildDock mount in App',

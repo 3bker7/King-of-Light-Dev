@@ -29,7 +29,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2225', GAME_VERSION === 'V3.2225', GAME_VERSION);
+ok('version at least V3.2225', Number(GAME_VERSION.replace('V3.', '')) >= 2225, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -59,7 +59,7 @@ ok('writers are real tab and filter state',
     '(c) => c.period === tab);') === 1 &&
   count(obj, 'const visibleTabCards = tabCards.filter(' +
     '(c) => goalCardMatchesFilter(c, goalFilter));') === 1 &&
-  count(obj, 'onClick={() => setTab(id)}') === 1 &&
+  count(obj, "onClick={() => { setTab(id); setGoalFilter('all'); }}") === 1 &&
   count(obj, 'setGoalFilter(f.id);') === 1);
 ok('one Objectives mount in App',
   count(app, '<Objectives\n') === 1);

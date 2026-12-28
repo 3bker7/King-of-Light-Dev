@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32222-pinned-broadcast-status-test.ts",
-  "tests/v32223-own-suspended-status-test.ts",
-  "tests/v32224-search-empty-status-test.ts",
-  "tests/v32225-objectives-empty-live-test.ts",
-  "tests/v32226-advisor-daily-day-live-test.ts",
-  "tests/v32227-palace-people-page-live-test.ts",
   "tests/v32228-worldmap-search-empty-live-test.ts",
   "tests/v32229-palace-people-empty-live-test.ts",
   "tests/v32230-hud-people-filter-empty-live-test.ts",
