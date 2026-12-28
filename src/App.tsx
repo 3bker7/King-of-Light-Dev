@@ -710,6 +710,9 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   }, [state.cubes, activeBuildTheme]);
   const [inspectedShortTheme, setInspectedShortTheme] =
     useState<ThemeId | null>(null);
+  // V3.2765: searched building renders first in Inspector.
+  const [searchFocusTheme, setSearchFocusTheme] =
+    useState<ThemeId | null>(null);
   const [pulsingTheme, setPulsingTheme] = useState<ThemeId | null>(null);
   const [pulsingBridgeKind, setPulsingBridgeKind] =
     useState<BridgeKind | null>(null);
@@ -5974,13 +5977,14 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
               setSelectedCubeId(null);
               handleSelectCitizenByRegistryId(id);
             }}
-            onSearchLand={(cubeId) => {
+            onSearchLand={(cubeId, themeId) => {
               // V3.2467: as the citizen door above.
               closeScenePanelsOnPhone();
               setSearchPanelOpen(false);
               // V3.440 Instinct: saved bridge not visible after
               // zoom/drag — search press flies to the place and
               // opens its panel (bridge panel carries demolish).
+              setSearchFocusTheme(themeId ?? null);
               setSelectedCubeId(cubeId); clearCitizenSelection();
               worldRef.current?.focusOnCube(cubeId);
             }}
@@ -6428,6 +6432,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
         isDeveloper={isDeveloperModeActive}
         developerMarketBlocked={devMarketBlocked}
         inspectedShortTheme={inspectedShortTheme}
+        searchFocusTheme={searchFocusTheme}
         onChangeTab={setInspectorTab}
         onClose={handleCloseOverlayCard}
         onToggleFollowCitizen={handleToggleFollowCitizen}

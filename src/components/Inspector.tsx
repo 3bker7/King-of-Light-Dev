@@ -39,6 +39,7 @@ import {
   VILLAGE_JOIN_REQUIRED_DAYS,
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
+import { orderedSlotThemes } from '../game/searchFocus';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { purseExactGold } from '../game/investmentFinance';
@@ -161,6 +162,7 @@ interface InspectorProps {
   activeTab: 'info' | 'bourse';
   activeBuildTheme?: ThemeId | null;
   inspectedShortTheme?: ThemeId | null;
+  searchFocusTheme?: ThemeId | null;
   onChangeTab: (tab: 'info' | 'bourse') => void;
   onClose: () => void;
   onToggleFollowCitizen: () => void;
@@ -1317,6 +1319,7 @@ export function Inspector({
   activeTab,
   activeBuildTheme = null,
   inspectedShortTheme = null,
+  searchFocusTheme = null,
   onChangeTab,
   onClose,
   onToggleFollowCitizen,
@@ -3423,48 +3426,30 @@ export function Inspector({
             />
           ) : (
             <div className="space-y-2.5">
-              <SlotCard
-                cube={selectedCube}
-                allCubes={state.cubes}
-                gameState={state}
-                slot={0}
-                slotTitle={STRINGS.inspector.slotPrimary}
-                themeId={selectedCube.themeId}
-                progress={selectedCube.progress}
-                shortage={selectedCube.shortage}
-                isStaffed={staffing.staffedSlots.has(
-                  makeSlotKey(selectedCube.id, 0)
-                )}
-                staffedSlots={staffing.staffedSlots}
-                onDemolish={() => onDemolishTheme(selectedCube.id, 0)}
-                onSetPastureAnimal={onSetPastureAnimal}
-                onFixHint={onFixHint}
-                onSelectCitizen={onSelectCitizen}
-                onExecuteRemedy={onExecuteRemedy}
-                onCancelShipment={onCancelShipment}
-              />
-              {selectedCube.secondThemeId ? (
+              {orderedSlotThemes(selectedCube, searchFocusTheme).map(({ slot, themeId }) => (
                 <SlotCard
+                  key={slot}
                   cube={selectedCube}
                   allCubes={state.cubes}
                   gameState={state}
-                  slot={1}
-                  slotTitle={STRINGS.inspector.slotSecondary}
-                  themeId={selectedCube.secondThemeId}
-                  progress={selectedCube.secondProgress}
-                  shortage={selectedCube.secondShortage}
+                  slot={slot}
+                  slotTitle={slot === 0 ? STRINGS.inspector.slotPrimary : STRINGS.inspector.slotSecondary}
+                  themeId={themeId}
+                  progress={slot === 0 ? selectedCube.progress : selectedCube.secondProgress}
+                  shortage={slot === 0 ? selectedCube.shortage : selectedCube.secondShortage}
                   isStaffed={staffing.staffedSlots.has(
-                    makeSlotKey(selectedCube.id, 1)
+                    makeSlotKey(selectedCube.id, slot)
                   )}
                   staffedSlots={staffing.staffedSlots}
-                  onDemolish={() => onDemolishTheme(selectedCube.id, 1)}
+                  onDemolish={() => onDemolishTheme(selectedCube.id, slot)}
                   onSetPastureAnimal={onSetPastureAnimal}
                   onFixHint={onFixHint}
                   onSelectCitizen={onSelectCitizen}
                   onExecuteRemedy={onExecuteRemedy}
                   onCancelShipment={onCancelShipment}
                 />
-              ) : (
+              ))}
+              {selectedCube.secondThemeId ? null : (
                 <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-xs font-bold text-[#6F5C43]">
                   <div>{STRINGS.inspector.emptyHalf}</div>
                   {(activeBuildTheme || inspectedShortTheme) && (

@@ -1,6 +1,6 @@
 {
- "version": "V3.2764",
- "digest": "0b0e67066c32b662d2042b287eafa78edd08d96bfaaf54b7d4c78e05b0beee75",
+ "version": "V3.2765",
+ "digest": "3f29753cca331d160e4dbbe1bcf2fd9c777b26c51283da5e96a2fae73861c6cd",
  "files": [
   {
    "path": "index.html",
@@ -208,8 +208,8 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "b70109d2ace0747a5083e9c8bef85aeb50065a14e758aa221c5e06e8d780407b",
-   "size": 325228,
+   "sha256": "d359aa2656726e6df98b211353f2a49740fcbf74cccac3a01adf072a6e5de967",
+   "size": 325479,
    "class": "src"
   },
   {
@@ -982,8 +982,8 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "607deccf8adf784901d8af0449b040a5ac2224498e7ed06a2526624ff77e094c",
-   "size": 36529,
+   "sha256": "c81c2a76c9dd2cf135f7bc0f3176d19d8111655d24f65600547decce9139015c",
+   "size": 36603,
    "class": "src"
   },
   {
@@ -1048,8 +1048,8 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "c14a04d02bc67f07da56849c0b5ae1f11206933ed0b993c8bb3493e424c04c26",
-   "size": 166918,
+   "sha256": "cdef47de2d137dd9447909ad66a1e5dbfdbef959d81f4f38cae12a271b30d4f5",
+   "size": 166405,
    "class": "src"
   },
   {
@@ -2253,6 +2253,12 @@
    "class": "src"
   },
   {
+   "path": "src/game/searchFocus.ts",
+   "sha256": "b9cd890b6df771e3971786e03eb0c50d7277cc1eaa67748a776606d9494f574c",
+   "size": 851,
+   "class": "src"
+  },
+  {
    "path": "src/game/secondaryWork.ts",
    "sha256": "96d71ebb45eaf5bef2c9c005835ed0c99ad7e8da1e63f07ee4dc86648b42313a",
    "size": 5686,
@@ -2428,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "de69084e11c48aa7418ab4e5cd27b2160e845b8ea80293d1f14af305ab9b460c",
+   "sha256": "8fc7d6465a5f35e1ef9c0628772d85d52063a42fa7e493a63a270e149737ad01",
    "size": 15543,
    "class": "src"
   },

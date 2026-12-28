@@ -84,7 +84,7 @@ interface BuildDockProps {
   citizens?: readonly Citizen[];
   bridges?: ReadonlyArray<Bridge>;
   onSearchCitizen?: (citizenId: number) => void;
-  onSearchLand?: (cubeId: number) => void;
+  onSearchLand?: (cubeId: number, themeId?: ThemeId) => void;
   onSearchOpenChange?: (open: boolean) => void;
   /** V3.446: App owns search-open (single source). Signal props
    *  let App/BuildDock desync: return/Escape acted on a state the
@@ -520,7 +520,7 @@ export function BuildDock({
                     else handlePickTheme(r.themeId, false);
                   } else if (r.kind === 'resource') onBuildProducer(r.resource);
                   else if (r.kind === 'citizen') onSearchCitizen?.(r.citizenId);
-                  else if (r.kind === 'land' || r.kind === 'existingBuilding' || r.kind === 'bridgeSegment') onSearchLand?.(r.cubeId);
+                  else if (r.kind === 'land' || r.kind === 'existingBuilding' || r.kind === 'bridgeSegment') onSearchLand?.(r.cubeId, r.kind === 'existingBuilding' ? r.themeId : undefined);
                   else if (r.kind === 'bridge') onSelectBridge?.(r.bridgeKind);
                   else if (r.kind === 'office') onSearchOffice?.(r.officeTab);
                   else onSearchMenu?.(r.menuId);
