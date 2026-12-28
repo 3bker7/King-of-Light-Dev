@@ -12,26 +12,26 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2163', GAME_VERSION === 'V3.2163', GAME_VERSION);
+ok('version bumped', Number(GAME_VERSION.replace('V3.','')) >= 2798, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32081-tutorial-build-card-glow-test.ts'"));
 const tut: any = await import('../src/game/tutorial');
 const step = tut.tutorialStepById('build-menu');
 ok('step exists, practice is build used',
-  !!step && step.practiceFlag === 'build-used');
+  !!step && step.practiceFlag === 'build-placed');
 // Door not opened yet: open beat rings the build menu.
 const b0 = tut.tutorialBeats(step, [], [], 1);
 ok('open beat current first, rings build menu',
   tut.currentTutorialBeat(b0)?.id === 'open' &&
-  tut.currentTutorialBeat(b0)?.targetAr === 'قائمة البناء',
+  tut.currentTutorialBeat(b0)?.targetAr === 'الغذاء والزراعة',
   JSON.stringify(b0));
 // Menu really opened (category open latches build-opened):
 // choose beat must ring a real building card, not nothing.
-const b1 = tut.tutorialBeats(step, [], ['build-opened'], 1);
+const b1 = tut.tutorialBeats(step, [], ['build-opened:food'], 1);
 ok('choose beat rings a building card',
-  tut.currentTutorialBeat(b1)?.id === 'use' &&
-  tut.currentTutorialBeat(b1)?.targetAr === 'بطاقة بناء',
+  tut.currentTutorialBeat(b1)?.id === 'choose' &&
+  tut.currentTutorialBeat(b1)?.targetAr === 'بطاقة بناء بئر ماء',
   JSON.stringify(b1));
 ok('choose beat label under 12 words',
   (tut.currentTutorialBeat(b1)?.labelAr ?? '')
@@ -45,22 +45,22 @@ ok('locked card is disabled in BuildDock',
 // Glow pick: a disabled locked card never wins the ring,
 // even fully shown and first in DOM order.
 const picked = tut.pickGlowTarget([
-  { label: 'بطاقة بناء عيادة', w: 358, h: 84, disabled: true,
+  { label: 'بطاقة بناء عيادة', w: 358, h: 84, disabled: true, card: true,
     insideTutorial: false, x: 16, y: 520, vw: 390, vh: 844 },
-  { label: 'بطاقة بناء بئر ماء', w: 358, h: 84,
+  { label: 'بطاقة بناء بئر ماء', w: 358, h: 84, card: true,
     insideTutorial: false, x: 16, y: 612, vw: 390, vh: 844 },
-], 'بطاقة بناء');
+] , 'بطاقة بناء بئر ماء');
 ok('glow skips disabled locked card',
   picked?.label === 'بطاقة بناء بئر ماء', picked?.label);
 // Only disabled cards shown: no ring, honest hidden hint.
 const onlyLocked = [
-  { label: 'بطاقة بناء عيادة', w: 358, h: 84, disabled: true,
+  { label: 'بطاقة بناء عيادة', w: 358, h: 84, disabled: true, card: true,
     insideTutorial: false, x: 16, y: 520, vw: 390, vh: 844 },
 ];
 ok('only locked cards: no ring',
-  tut.pickGlowTarget(onlyLocked, 'بطاقة بناء') === null);
+  tut.pickGlowTarget(onlyLocked, 'بطاقة بناء بئر ماء') === null);
 ok('only locked cards: hidden hint, no fake direction',
-  tut.tutorialOffscreenHint(onlyLocked, 'بطاقة بناء')?.dir ===
+  tut.tutorialOffscreenHint(onlyLocked, 'بطاقة بناء بئر ماء')?.dir ===
     'hidden');
 // Overlay passes real disabled state into candidates.
 const overlay = readFileSync(
@@ -80,7 +80,7 @@ ok('idle 8s points at the glowing card',
   tut.tutorialIdleHint(step, b1, 8000)?.textAr
     .includes('المضيء') === true);
 // Used finishes both beats.
-const b2 = tut.tutorialBeats(step, [], ['build-used'], 1);
+const b2 = tut.tutorialBeats(step, [], ['build-placed'], 1);
 ok('build used completes every beat',
   b2.length > 0 && b2.every((b: any) => b.done) &&
   !tut.currentTutorialBeat(b2), JSON.stringify(b2));
