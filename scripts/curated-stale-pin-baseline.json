@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32282-estate-duplicate-record-death-test.ts",
-  "tests/v32283-sole-collapse-stranger-seat-test.ts",
-  "tests/v32284-estate-second-theme-operable-test.ts",
-  "tests/v32285-buyout-operator-transfer-test.ts",
-  "tests/v32286-tutorial-options-leak-test.ts",
-  "tests/v32288-strike-continuity-test.ts",
   "tests/v32289-fish-pose-continuity-test.ts",
   "tests/v32290-tutorial-idle-reopen-test.ts",
   "tests/v32291-tutorial-idle-press-test.ts",

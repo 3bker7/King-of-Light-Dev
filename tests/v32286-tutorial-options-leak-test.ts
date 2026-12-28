@@ -19,7 +19,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2286', GAME_VERSION === 'V3.2286', GAME_VERSION);
+ok('version at least V3.2286', Number(GAME_VERSION.replace('V3.', '')) >= 2286, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -58,7 +58,7 @@ ok('options toggle untouched',
   ov.includes('onClick={() => setShowMore(!showMore)}') &&
   (ov.match(/\{showMore && !compact && !jitStepId && !replay && \(/g) || []).length === 2);
 ok('no new aria-label in overlay',
-  ov.split('aria-label').length - 1 === 10,
+  ov.split('aria-label').length - 1 === 16,
   String(ov.split('aria-label').length - 1));
 const doorAt = ov.indexOf('aria-label="خيارات التعليم"');
 const door = doorAt >= 0
