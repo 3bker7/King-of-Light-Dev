@@ -1,6 +1,6 @@
 {
- "version": "V3.2781",
- "digest": "72cca55c1ddc8d9c8297a6b7e3d55006aa71e80859b24af79fc9c6def1426dbb",
+ "version": "V3.2782",
+ "digest": "72a80aec6b9ac19027565a1b16ce60cb8e0f7e3f32016bf5d5719f375fad4674",
  "files": [
   {
    "path": "index.html",
@@ -1150,8 +1150,8 @@
   },
   {
    "path": "src/components/Toasts.tsx",
-   "sha256": "6dc2bbb855e4ae1c95299e8ad67dccf97bedcf81dbeba2b1a32a77edac87f036",
-   "size": 4372,
+   "sha256": "b13971d267acee38ae620be0e0c90f4f5891c4012af5a35f42af6071bef7dd6a",
+   "size": 4631,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f28b3c9828db7b1b9cd6230c500f7450be5d7b87e53ad2e4370cf1c3788d8b4b",
+   "sha256": "cdf2aeb6425828dc0b497e25419de36426911d6440d594c2d939e813814d9603",
    "size": 15543,
    "class": "src"
   },

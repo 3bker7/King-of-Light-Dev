@@ -42,6 +42,10 @@ export function Toasts({
     visibleToasts.unshift(newestAction);
   }
 
+  // V3.2782: toast body passes taps through to the z-50
+  // modal beneath (bank/market/... are not toast-muted and
+  // their verdicts must stay visible); only the toast's own
+  // navigate/dismiss buttons take taps.
   return (
     <div data-ui="toasts" className={`fixed top-14 max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none ${muted ? 'hidden' : ''}`}>
       {visibleToasts.map((toast) => {
@@ -70,13 +74,13 @@ export function Toasts({
             // watch) heard nothing. Every verdict announces itself.
             role="status"
             aria-live="polite"
-            className={`toast-enter pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FBF3DF] border-2 shadow-lg text-xs font-extrabold ${accentClass}`}
+            className={`toast-enter pointer-events-none flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FBF3DF] border-2 shadow-lg text-xs font-extrabold ${accentClass}`}
           >
             {isNavigable ? (
               <button
                 type="button"
                 onClick={() => onFocusToast?.(toast)}
-                className="flex-1 flex min-h-11 items-center gap-2 min-w-0 text-right hover:underline"
+                className="pointer-events-auto flex-1 flex min-h-11 items-center gap-2 min-w-0 text-right hover:underline"
               >
                 <MapPin className="w-4 h-4 shrink-0 text-[#14524A]" />
                 <span className="leading-snug break-words min-w-0 whitespace-pre-line">{toast.message}</span>
@@ -91,7 +95,7 @@ export function Toasts({
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="min-w-11 min-h-11 flex items-center justify-center rounded-xl hover:bg-black/5 shrink-0"
+              className="pointer-events-auto min-w-11 min-h-11 flex items-center justify-center rounded-xl hover:bg-black/5 shrink-0"
               aria-label="إغلاق"
             >
               <X className="w-5 h-5" />
