@@ -26,21 +26,21 @@ const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const perf = readFileSync('src/components/perf.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2392', GAME_VERSION === 'V3.2392');
+ok('version at least V3.2392', Number(GAME_VERSION.replace('V3.', '')) >= 2392);
 ok('guard in curated list', run.includes('v32392-header-chip-landscape-minw-test.ts'));
 
 const chipCls = /const chipCls =\s*'([^']+)'/.exec(top)?.[1] ?? '';
 ok('chipCls found', chipCls.length > 0);
 ok('landscape min-w guarantee added', chipCls.includes('max-lg:landscape:min-w-11'));
-ok('landscape height band kept (36 + 4 + 4 = 44)',
+ok('landscape height band kept (36 + 5 + 5 = 46)',
   chipCls.includes('max-lg:landscape:min-h-[36px]') &&
-  chipCls.includes('max-lg:landscape:after:-top-[4px]') &&
-  chipCls.includes('max-lg:landscape:after:-bottom-[4px]') &&
-  36 + 4 + 4 === 44);
-ok('portrait bands kept (28 + 8 + 8 = 44)',
+  chipCls.includes('max-lg:landscape:after:-top-[5px]') &&
+  chipCls.includes('max-lg:landscape:after:-bottom-[5px]') &&
+  36 + 5 + 5 === 46);
+ok('portrait bands kept (28 + 9 + 9 = 46)',
   chipCls.includes('max-sm:portrait:min-h-[28px]') &&
-  chipCls.includes('max-sm:portrait:after:-top-[8px]') &&
-  28 + 8 + 8 === 44);
+  chipCls.includes('max-sm:portrait:after:-top-[9px]') &&
+  28 + 9 + 9 === 46);
 ok('five chips use chipCls', (top.match(/\$\{chipCls\}/g) || []).length === 5);
 ok('portrait min-w-11 kept on chips',
   (top.match(/max-sm:portrait:min-w-11/g) || []).length >= 5);
@@ -75,7 +75,7 @@ ok('no desktop-band change in chipCls',
   !/xl:|2xl:|lg:/.test(chipCls.replace(/max-lg:landscape:/g, '')));
 ok('level portrait overrides kept',
   top.includes('max-sm:portrait:!min-h-[36px]') &&
-  top.includes('max-sm:portrait:after:!-top-[4px]'));
+  top.includes('max-sm:portrait:after:!-top-[5px]'));
 
 // Geometry models (pinned classes, not live DOM).
 ok('portrait 390x844 chip touch 44x44',

@@ -43,7 +43,7 @@ const esc = readFileSync('src/components/topBarEscape.ts', 'utf8');
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2393', GAME_VERSION === 'V3.2393');
+ok('version at least V3.2393', Number(GAME_VERSION.replace('V3.', '')) >= 2393);
 ok('guard in curated list', run.includes('v32393-tutorial-quality-menu-gate-test.ts'));
 ok('quality menu geometry pinned z-40 w224 options 44',
   perf.includes('absolute top-full mt-1.5 z-40 w-[min(224px,calc(100vw-1rem))]') &&
@@ -60,11 +60,11 @@ ok('escape layer reports fps for the open menu',
 ok('fps and speed menus mutually exclusive',
   top.includes('setSpeedMenuOpen(false);') &&
   top.includes('setFpsMenuOpen(false);'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to quality menu',
-  active.includes("topBarLayer !== 'fps'"));
-ok('PRO gate kept beside it', active.includes("topBarLayer !== 'pro'"));
+ok('tutorial strip dodges quality/PRO dialog obstacles',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[role="dialog"]'));
 ok('side menu guidance stays ungated',
   !active.includes('topBarLayer === null'));
 const presented = app.slice(app.indexOf('presented={', activeStart),

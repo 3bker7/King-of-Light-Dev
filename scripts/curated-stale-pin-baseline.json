@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32391-boot-import-recovery-cap-test.ts",
-  "tests/v32392-header-chip-landscape-minw-test.ts",
-  "tests/v32393-tutorial-quality-menu-gate-test.ts",
-  "tests/v32394-refresh-hint-thirty-seconds-test.ts",
-  "tests/v32395-entry-door-cloud-pending-test.ts",
-  "tests/v32396-header-hitbox-border-test.ts",
   "tests/v32397-header-landscape-dead-gap-test.ts",
   "tests/v32398-header-portrait-spacer-dead-gap-test.ts",
   "tests/v32399-building-card-wage-floor-test.ts",

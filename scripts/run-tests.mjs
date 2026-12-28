@@ -2020,6 +2020,7 @@ export const CURATED = [
   'tests/v32876-neighbours-healed-test.ts',
   'tests/v32877-neighbours-healed-test.ts',
   'tests/v32878-neighbours-healed-test.ts',
+  'tests/v32879-neighbours-healed-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

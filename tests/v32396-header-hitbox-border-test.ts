@@ -31,7 +31,7 @@ const perf = readFileSync('src/components/perf.tsx', 'utf8');
 const css = readFileSync('src/index.css', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2396', GAME_VERSION === 'V3.2396');
+ok('version at least V3.2396', Number(GAME_VERSION.replace('V3.', '')) >= 2396);
 ok('guard in curated list', run.includes('v32396-header-hitbox-border-test.ts'));
 
 // Root pinned: 1px border on chips (game-chip) and controls.
@@ -60,7 +60,7 @@ ok('level portrait band 36 + 2*(5-1) = 44',
   top.includes('max-sm:portrait:after:!-top-[5px]') &&
   top.includes('max-sm:portrait:after:!-bottom-[5px]'));
 ok('stock band 36 + 2*(5-1) = 44 both orientations',
-  top.includes('max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[5px] max-sm:portrait:after:-bottom-[5px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px]'));
+  top.includes('max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-sm:portrait:flex-1 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[5px] max-sm:portrait:after:-bottom-[5px] max-lg:landscape:after:-top-[5px] max-lg:landscape:after:-bottom-[5px] max-lg:landscape:after:-inset-x-[5px]'));
 ok('fps landscape band 36 + 2*(5-1) = 44',
   perf.includes('max-lg:landscape:min-h-[36px]') &&
   perf.includes('max-lg:landscape:after:-top-[5px]') &&

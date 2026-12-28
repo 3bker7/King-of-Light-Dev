@@ -31,7 +31,7 @@ const main = readFileSync('src/main.tsx', 'utf8');
 const boot = readFileSync('src/components/bootMilestone.ts', 'utf8');
 const screen = readFileSync('src/components/BootFirstScreen.tsx', 'utf8');
 
-ok('version is V3.2391', GAME_VERSION === 'V3.2391', GAME_VERSION);
+ok('version at least V3.2391', Number(GAME_VERSION.replace('V3.', '')) >= 2391, GAME_VERSION);
 ok('guard in curated list',
   run.includes("'tests/v32391-boot-import-recovery-cap-test.ts'"));
 

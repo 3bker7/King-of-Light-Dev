@@ -30,7 +30,7 @@ const html = readFileSync('index.html', 'utf8');
 const btn = readFileSync('src/components/LoadingRefreshButton.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2394', GAME_VERSION === 'V3.2394');
+ok('version at least V3.2394', Number(GAME_VERSION.replace('V3.', '')) >= 2394);
 ok('guard in curated list', run.includes('v32394-refresh-hint-thirty-seconds-test.ts'));
 ok('hint delay is a real 30 seconds', REFRESH_HINT_DELAY_MS === 30000);
 ok('remaining at navigation start is the full delay',
