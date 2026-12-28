@@ -1265,6 +1265,11 @@ export function TutorialOverlay({ identity, active, presented = false,
             </p>
           )}
         </div>
+        {beats.length > 1 && (
+          <span aria-label="تقدم الخطوة" className="tutorial-beats shrink-0 text-xs font-extrabold leading-[21px] text-[#14524A]">
+            {beats.map((b) => b.done ? '✓' : b.id === beat?.id ? '●' : '○').join(' ')}
+          </span>
+        )}
         {!jitStepId && !replay && (
           <span className="shrink-0 text-xs font-extrabold leading-[21px] text-[#8A6D2F]">
             {index + 1}/{TUTORIAL_MAIN_STEPS.length}

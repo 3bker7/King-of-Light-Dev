@@ -26,7 +26,6 @@
   "tests/v31070-missing-lines-integrity-test.ts",
   "tests/v31282-clinic-land-version-pin-test.ts",
   "tests/v32064-tutorial-corner-obstacles-test.ts",
-  "tests/v32065-tutorial-sub-beats-test.ts",
   "tests/v32066-tutorial-micro-use-idle-test.ts",
   "tests/v32067-tutorial-offscreen-target-test.ts",
   "tests/v32068-tutorial-placement-menus-test.ts",
