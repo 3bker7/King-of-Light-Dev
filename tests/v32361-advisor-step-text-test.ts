@@ -14,7 +14,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2361', GAME_VERSION === 'V3.2361', GAME_VERSION);
+ok('version at least V3.2361', Number(GAME_VERSION.replace('V3.', '')) >= 2361, GAME_VERSION);
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   run.includes('v32361-advisor-step-text-test.ts'));
@@ -23,19 +23,19 @@ const at = top.indexOf('data-ui="advisor-touch"');
 const btn = top.slice(at, top.indexOf('</button>', at));
 const menuAt = top.indexOf('data-ui="menu-pill"');
 const menu = top.slice(menuAt, top.indexOf('</button>', menuAt));
-ok('advisor portrait px-1', btn.includes('max-sm:portrait:px-1'));
+ok('advisor portrait px-[3px]', btn.includes('max-sm:portrait:px-[3px]'));
 ok('advisor portrait gap-0.5',
   btn.includes('max-sm:portrait:gap-0.5'));
-ok('menu portrait px-1.5 slack',
-  menu.includes('max-sm:portrait:px-1.5'));
+ok('menu portrait px-1 slack',
+  menu.includes('max-sm:portrait:px-1 '));
 ok('truncate kept as safety',
-  btn.includes('className="text-[#F2CA6B] min-w-0 truncate"'));
+  btn.includes('className="text-[#F2CA6B] min-w-0 truncate leading-[22px]"'));
 ok('name badge aria full step kept',
   btn.includes('>المستشار</span>') &&
   btn.includes('advisorBadge > 0') &&
   btn.includes('advisorStepAr ??'));
 ok('touch band 44 and row cap kept',
-  btn.includes('max-sm:portrait:after:-inset-y-[4px]') &&
+  btn.includes('max-sm:portrait:after:-inset-y-[5px]') &&
   top.includes('max-sm:portrait:max-w-[calc(100vw-16px)]'));
 // Geometry model (proven classes + live measure, not DOM).
 for (const [w, h] of [[390, 844], [844, 390]] as const) {

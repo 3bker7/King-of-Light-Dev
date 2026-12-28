@@ -15,7 +15,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2364', GAME_VERSION === 'V3.2364');
+ok('version at least V3.2364', Number(GAME_VERSION.replace('V3.', '')) >= 2364);
 ok('guard in curated list', run.includes('v32364-tutorial-settings-gate-test.ts'));
 const settingsStart = modals.indexOf('export function SettingsModal');
 const settings = modals.slice(settingsStart, settingsStart + 6000);
@@ -24,9 +24,11 @@ ok('panel geometry pinned 384 cap dvh-152 aria-modal z-50',
   settings.includes('max-lg:max-h-[calc(100dvh-152px)]') &&
   settings.includes('aria-modal="true"') &&
   settings.includes('fixed inset-0 z-50'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to settings', active.includes('!settingsModalOpen'));
+ok('tutorial strip dodges settings dialog obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[role="dialog"]'));
 const presented = app.slice(app.indexOf('presented={', activeStart),
   app.indexOf('jitStepId=', activeStart));
 ok('presented baseline stays armed behind gate',

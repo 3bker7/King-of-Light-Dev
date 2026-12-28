@@ -11,7 +11,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2363', GAME_VERSION === 'V3.2363');
+ok('version at least V3.2363', Number(GAME_VERSION.replace('V3.', '')) >= 2363);
 ok('guard in curated list', run.includes('v32363-settings-guide-header-test.ts'));
 const heroStart = modals.indexOf('data-ui="settings-hero"');
 const hero = modals.slice(heroStart, modals.indexOf('overflow-y-auto', heroStart));

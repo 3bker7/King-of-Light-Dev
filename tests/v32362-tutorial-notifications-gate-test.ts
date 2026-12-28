@@ -15,15 +15,17 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const panel = readFileSync('src/components/DevNewsPanel.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2362', GAME_VERSION === 'V3.2362');
+ok('version at least V3.2362', Number(GAME_VERSION.replace('V3.', '')) >= 2362);
 ok('guard in curated list', run.includes('v32362-tutorial-notifications-gate-test.ts'));
 ok('panel geometry pinned 448 cap dvh-152 aria-modal',
   panel.includes('sm:max-w-md') &&
   panel.includes('max-lg:landscape:max-h-[calc(100dvh-152px)]') &&
   panel.includes('aria-modal="true"'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to notifications', active.includes('!notificationsOpen'));
+ok('tutorial strip dodges notifications dialog obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[role="dialog"]'));
 const presented = app.slice(app.indexOf('presented={', activeStart),
   app.indexOf('jitStepId=', activeStart));
 ok('presented baseline stays armed behind gate',

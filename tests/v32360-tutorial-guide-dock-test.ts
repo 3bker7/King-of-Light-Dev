@@ -13,7 +13,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2360', GAME_VERSION === 'V3.2360', GAME_VERSION);
+ok('version at least V3.2360', Number(GAME_VERSION.replace('V3.', '')) >= 2360, GAME_VERSION);
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   run.includes('v32360-tutorial-guide-dock-test.ts'));

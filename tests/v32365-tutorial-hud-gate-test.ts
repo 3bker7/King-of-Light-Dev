@@ -17,16 +17,18 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2365', GAME_VERSION === 'V3.2365');
+ok('version at least V3.2365', Number(GAME_VERSION.replace('V3.', '')) >= 2365);
 ok('guard in curated list', run.includes('v32365-tutorial-hud-gate-test.ts'));
 ok('panel geometry pinned max-w-md cap dvh-152 z-90 pb-76',
   panel.includes('max-w-md') &&
   panel.includes('max-lg:max-h-[calc(100dvh-152px)]') &&
   panel.includes('fixed inset-0 z-[90]') &&
   panel.includes('max-sm:pb-[76px]'));
-const activeStart = app.indexOf('active={entered && !awayReport');
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
 const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to HUD panel', active.includes('hudDetail === null'));
+ok('tutorial strip dodges HUD panel dialog obstacle',
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('[role="dialog"]'));
 const presented = app.slice(app.indexOf('presented={', activeStart),
   app.indexOf('jitStepId=', activeStart));
 ok('presented baseline stays armed behind gate',

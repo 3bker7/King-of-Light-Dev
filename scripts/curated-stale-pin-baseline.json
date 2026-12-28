@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32360-tutorial-guide-dock-test.ts",
-  "tests/v32361-advisor-step-text-test.ts",
-  "tests/v32362-tutorial-notifications-gate-test.ts",
-  "tests/v32363-settings-guide-header-test.ts",
-  "tests/v32364-tutorial-settings-gate-test.ts",
-  "tests/v32365-tutorial-hud-gate-test.ts",
   "tests/v32366-tutorial-building-info-gate-test.ts",
   "tests/v32367-tutorial-palace-card-gate-test.ts",
   "tests/v32368-tutorial-search-gate-test.ts",
