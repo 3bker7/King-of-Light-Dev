@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32087-tutorial-settings-used-toggle-only-test.ts",
-  "tests/v32088-tutorial-bourse-used-resource-only-test.ts",
-  "tests/v32089-tutorial-market-used-offer-only-test.ts",
-  "tests/v32090-tutorial-stock-used-resource-only-test.ts",
-  "tests/v32091-tutorial-bank-used-section-only-test.ts",
-  "tests/v32092-tutorial-embassy-used-card-only-test.ts",
   "tests/v32093-tutorial-provinces-used-card-only-test.ts",
   "tests/v32094-tutorial-diamond-used-package-only-test.ts",
   "tests/v32095-tutorial-palace-used-office-only-test.ts",
