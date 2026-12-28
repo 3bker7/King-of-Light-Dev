@@ -475,7 +475,12 @@ export function classDistributionLinesAr(
   ];
   return order
     .filter((id) => dist[id] > 0)
-    .map((id) => `${CLASS_LABELS_AR[id]} ${dist[id]}`);
+    .map((id) => id === 'unemployed'
+      // V3.2764: class scope is any adult with no job and no
+      // business (pensioner included) — bare «بلا عمل N»
+      // clashed with the labor office working-age count.
+      ? `بلا عمل ولا مشروع ${dist[id]}`
+      : `${CLASS_LABELS_AR[id]} ${dist[id]}`);
 }
 
 /** CitizenCard "WHY": the deciding factors of this citizen's class, in Arabic. */

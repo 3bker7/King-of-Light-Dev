@@ -1905,6 +1905,7 @@ export const CURATED = [
   'tests/v32761-goal-tab-nature-test.ts',
   'tests/v32762-away-report-dismiss-toast-test.ts',
   'tests/v32763-health-gender-agreement-test.ts',
+  'tests/v32764-class-unemployed-scope-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

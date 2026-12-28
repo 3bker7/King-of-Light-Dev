@@ -45,7 +45,7 @@ const inspector = readFileSync(
 check('inspector renders class lines separately',
   inspector.includes('classDistributionLinesAr') &&
   !inspector.includes(".join(' · ') || '—'"));
-check('version bumped', GAME_VERSION === 'V3.808', GAME_VERSION);
+check('version at least V3.808', Number(GAME_VERSION.replace('V3.', '')) >= 808, GAME_VERSION);
 
 console.log(`\nv3808: ${pass} pass, ${fail} fail`);
 if (fail > 0) process.exit(1);
