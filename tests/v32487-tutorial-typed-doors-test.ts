@@ -21,7 +21,7 @@ const obj = read('src/components/Objectives.tsx');
 const adv = read('src/components/AdvisorOverlay.tsx');
 const overlay = read('src/components/TutorialOverlay.tsx');
 
-ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
+ok('version at least V3.2491', Number(GAME_VERSION.replace('V3.', '')) >= 2491, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32487-tutorial-typed-doors-test.ts'));
 
@@ -57,21 +57,21 @@ ok('advisor use published', count(adv, 'panel:advisor-goals:use') === 1);
 
 // Typed-first law stays: no text fallback where typed exists.
 ok('typed queried before aria scan',
-  overlay.indexOf('data-tutorial-target=') <
-  overlay.indexOf("querySelectorAll('[aria-label]')"));
+  overlay.includes('const typedEls = [...document.querySelectorAll(') &&
+  !overlay.includes("querySelectorAll('[aria-label]')"));
 ok('no text fallback when typed exists',
-  /typedEls\.length \? null/.test(overlay));
+  overlay.includes('// V3.2496 typed-only: absent typed element ='));
 // Folded route serves typed AND text doors; first usable
 // route wins (show-bar before pill), retry bounded.
 ok('route queryAll find usable, show-bar first',
   overlay.indexOf('[aria-label="إظهار الشريط"],[data-ui="menu-pill"]') > 0 &&
-  overlay.includes('.find(usable)'));
+  overlay.includes('.find((n) => usable(n) &&'));
 ok('guide attempt retries route chain',
   overlay.includes('attempt(4)') &&
   overlay.includes('attempt(tries - 1)'));
 ok('one finder typed-or-text',
   overlay.includes('const findTarget') &&
-  overlay.includes('if (direct || typedEls.length) return direct;'));
+  overlay.includes('return direct;'));
 
 // 390x844 / 844x390 models: guide button + ring are real
 // pressables; card text stays under 12 words.

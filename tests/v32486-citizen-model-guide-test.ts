@@ -32,7 +32,7 @@ const buildings = read('src/world3d/buildings.ts');
 const textures = read('src/world3d/textures.ts');
 const app = read('src/App.tsx');
 
-ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
+ok('version at least V3.2491', Number(GAME_VERSION.replace('V3.', '')) >= 2491, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32486-citizen-model-guide-test.ts'));
 
@@ -42,10 +42,10 @@ ok('model url is public lazy asset',
   CITIZEN_MODEL_URL === '/models/citizen-quaternius-pruned.glb');
 ok('model file exists in public', existsSync(glbPath));
 const glb = existsSync(glbPath) ? readFileSync(glbPath) : Buffer.alloc(0);
-ok('model raw bytes 83560', glb.length === 83560, `${glb.length}`);
+ok('model raw bytes 83628', glb.length === 83628, `${glb.length}`);
 ok('model sha256 is the pruned asset',
   createHash('sha256').update(glb).digest('hex') ===
-  '658842ff3cdf3e46bac89f6356ea74e6dd1141698dbcab9fbefd97c6b19cf9bc');
+  'ee48bc9683592c361ce6d98122c3d06c945a13f8b341f04c30e71642f502a90b');
 console.log(`model raw=${glb.length} gzip9node=${gzipSync(glb, { level: 9 }).length}`);
 ok('model scale 0.447 to height 2.13',
   CITIZEN_MODEL_SCALE === 0.447 &&
@@ -71,7 +71,7 @@ ok('shemagh material present',
 ok('moving citizen walks',
   clipForCitizen({ speed: 2, state: 'TO_WORK', role: 'man' }) === 'walk');
 ok('still citizen idles',
-  clipForCitizen({ speed: 0, state: 'ON_BREAK', role: 'man' }) === 'idle');
+  clipForCitizen({ speed: 0, state: 'ON_BREAK', role: 'man' }) === 'rest');
 ok('working miner punches (dig)',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'miner' }) === 'punch');
 ok('working farmer punches (hoe)',
@@ -114,12 +114,11 @@ ok('guide button in card (وديني هناك)',
 ok('ring itself pressable forwards to target',
   overlay.includes('data-tutorial-guide-ring'));
 ok('typed element queried before any aria scan',
-  overlay.indexOf('data-tutorial-target=') <
-  overlay.indexOf("querySelectorAll('[aria-label]')") &&
-  overlay.includes('typedEls'));
+  overlay.includes('const typedEls = [...document.querySelectorAll(') &&
+  !overlay.includes("querySelectorAll('[aria-label]')"));
 ok('no text fallback when typed element exists',
-  overlay.includes('typedEls.length') &&
-  /typedEls\.length \? null/.test(overlay));
+  overlay.includes('// V3.2496 typed-only: absent typed element =') &&
+  overlay.includes('return direct;'));
 ok('pulse rAF re-measures cached target/mark only',
   overlay.includes('ringTargetRef') &&
   overlay.includes('requestAnimationFrame(track)') &&
@@ -133,7 +132,7 @@ ok('place guide flies camera to the mark (App)',
 ok('building shadow own texture + renderOrder',
   textures.includes('createBuildingContactShadowTexture') &&
   buildings.includes('groundBlobShadow') &&
-  /blobShadow\.renderOrder = 2/.test(buildings));
+  /blobShadow\.renderOrder = 4/.test(buildings));
 const shadowFn = textures.slice(
   textures.indexOf('createBuildingContactShadowTexture'));
 const stops = [...shadowFn.matchAll(

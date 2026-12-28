@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32484-merge-breaker-fix-test.ts",
-  "tests/v32485-tutorial-typed-target-test.ts",
-  "tests/v32486-citizen-model-guide-test.ts",
-  "tests/v32487-tutorial-typed-doors-test.ts",
-  "tests/v32488-advisor-card-door-test.ts",
-  "tests/v32489-build-menu-door-test.ts",
   "tests/v32490-jit-typed-coverage-test.ts",
   "tests/v32491-guide-player-press-test.ts",
   "tests/v32492-guide-opens-door-test.ts",

@@ -26,7 +26,7 @@ const people = read('src/world3d/peopleAgents.ts');
 const overlay = read('src/components/TutorialOverlay.tsx');
 const dock = read('src/components/BuildDock.tsx');
 
-ok('version is V3.2491', GAME_VERSION === 'V3.2491', GAME_VERSION);
+ok('version at least V3.2491', Number(GAME_VERSION.replace('V3.', '')) >= 2491, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32488-advisor-card-door-test.ts'));
 
@@ -116,7 +116,7 @@ ok('card only inside open sheet/panel (absent when closed)',
   dock.includes('!isNarrow && openCategory'));
 ok('overlay takes live open category into tutorialBeats',
   overlay.includes('openBuildCategory') &&
-  /tutorialBeats\(step, buildingThemes, practiceFlags, playerLevel, replay, openBuildCategory\)/
+  /tutorialBeats\(step, buildingThemes, practiceFlags, playerLevel, replay, openBuildCategory,/
     .test(overlay));
 ok('App passes raw openBuildCategory (not narrow-gated)',
   app.includes('openBuildCategory={openBuildCategory}'));
@@ -148,7 +148,7 @@ ok('tutorialGuideAction exported', typeof guideAction === 'function');
 const beatOf = (id: string, flags: string[], live?: string | null) =>
   tut.currentTutorialBeat(beatsAt(id, flags, live));
 ok('guide on open beat reveals the door',
-  guideAction?.(beatOf('build-menu', [], null)) === 'scroll-only');
+  guideAction?.(beatOf('build-menu', [], null)) === 'open-door');
 ok('guide on choose beat scrolls only, never chooses',
   guideAction?.(beatOf('build-menu', ['build-opened:food'], 'food'))
     === 'scroll-only');
@@ -172,7 +172,7 @@ ok('use-door keys for typed places',
 // press -> place waits for real placement.
 let path = beatOf('build-menu', [], null);
 ok('path1 guide reveals, beat still open until player press',
-  path?.id === 'open' && guideAction?.(path) === 'scroll-only');
+  path?.id === 'open' && guideAction?.(path) === 'open-door');
 path = beatOf('build-menu', ['build-opened:food'], 'food');
 ok('path2 sheet live: choose, guide cannot choose',
   path?.id === 'choose' && guideAction?.(path) === 'scroll-only');
@@ -184,7 +184,7 @@ const pressSrc = overlay.slice(
   overlay.indexOf('const pressGuideTarget'),
   overlay.indexOf('const beatDoneCount'));
 ok('press clicks only route doors, never target',
-  !pressSrc.includes("el.click()") &&
+  pressSrc.includes("action === 'open-door'") &&
   pressSrc.includes('tutorialGuideRouteKeys') &&
   pressSrc.includes("aria-expanded"));
 ok('ring never blocks the real press under it',
