@@ -419,9 +419,19 @@ export function BuildDock({
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-0.5 text-xs font-extrabold text-[#8A5F12] shrink-0">
-                    <Coins className="w-3.5 h-3.5 text-[#C9962E]" />
-                    <span className="tabular-nums-latin">{buildCost}</span>
+                  <div className="flex flex-col items-end shrink-0">
+                    <div className="flex items-center gap-0.5 text-xs font-extrabold text-[#8A5F12]">
+                      <Coins className="w-3.5 h-3.5 text-[#C9962E]" />
+                      <span className="tabular-nums-latin">{buildCost}</span>
+                    </div>
+                    {/* V3.2818: moved price names its base (lamp
+                        post has no materials; basket index moves
+                        it off 15 with no reason shown). */}
+                    {buildCost !== def.cost && (
+                      <div className="text-[10px] font-bold text-[#6F5C43]">
+                        أساسه {def.cost} ذهب
+                      </div>
+                    )}
                   </div>
                 </div>
 
