@@ -30,7 +30,7 @@ const monthly = (over: any = {}) =>
   computeAdvisorBriefing({
     month: 3, arrears: 0, bankLoans: [], inflationIndex: 100,
     lastMonthStats: { theftsCaught: 4 },
-    citizens: s.citizens.map((c: any) => ({ ...c, wealth: 500 })),
+    citizens: s.citizens.map((c: any) => ({ ...c, wealth: 500, birthMonth: 24 - 10 })),
     totalMonths: 24,
     peoplesBank: s.peoplesBank, cubes: emptyCubes,
     prices: createInitialPrices(), gold: 1000,
