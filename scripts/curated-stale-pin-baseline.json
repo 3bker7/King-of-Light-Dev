@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32246-visa-applicants-offline-live-test.ts",
-  "tests/v32247-visa-no-eligible-live-test.ts",
-  "tests/v32248-eternal-record-empty-live-test.ts",
-  "tests/v32249-departure-record-empty-live-test.ts",
-  "tests/v32250-shares-empty-live-test.ts",
-  "tests/v32251-shufa-window-live-test.ts",
   "tests/v32252-no-buyer-live-test.ts",
   "tests/v32253-shares-agent-live-test.ts",
   "tests/v32254-residence-badge-live-test.ts",
