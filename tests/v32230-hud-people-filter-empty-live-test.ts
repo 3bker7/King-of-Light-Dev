@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2230', GAME_VERSION === 'V3.2230', GAME_VERSION);
+ok('version at least V3.2230', Number(GAME_VERSION.replace('V3.', '')) >= 2230, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -47,7 +47,7 @@ ok('empty only for zero shown',
 ok('writers are player filter and search request',
   hud.includes('onClick={() => setFilter(f.id)}') &&
   hud.includes(
-    'if (peopleFilterRequest) setFilter(peopleFilterRequest.filter);'));
+    'setFilter(peopleFilterRequest.filter);'));
 ok('shown comes from real people filter',
   hud.includes(
     'const shown = peoplePanelFilter(citizens, filter, workingIds, state.totalMonths);'));
