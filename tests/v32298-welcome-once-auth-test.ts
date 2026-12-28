@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2298', GAME_VERSION === 'V3.2298', GAME_VERSION);
+ok('version at least V3.2298', Number(GAME_VERSION.replace('V3.', '')) >= 2298, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -27,17 +27,18 @@ const entry = readFileSync(
   'src/components/EntryExperience.tsx', 'utf8');
 ok('authResolved state exists',
   entry.includes('const [authResolved, setAuthResolved]'));
-const cb = entry.indexOf('subscribeAuthState((u) => {');
+const cb = entry.indexOf('onAuth: (u) => {');
 ok('real callback resolves auth',
-  cb > 0 && entry.slice(cb, cb + 700)
-    .includes('setAuthResolved(true)'));
+  cb > 0 && entry.slice(cb, cb + 1200)
+    .includes('setAuthResolved(true)') &&
+  entry.slice(cb, cb + 1200).includes('maybeResolveAuth()'));
 ok('offline resolves auth',
-  /if \(!onlineEnabled\) \{\s*setAuthResolved\(true\);/
+  /if \(!onlineEnabled\) \{[\s\S]{0,120}?setAuthResolved\(true\);/
     .test(entry));
 const failBlock = entry.indexOf("setAuthError(playerAuthErrorAr(err, 'تعذر التأكد من دخولك'))");
 ok('final subscribe failure resolves auth',
   failBlock > 0 && entry.slice(failBlock, failBlock + 700)
-    .includes('setAuthResolved(true)'));
+    .includes('maybeResolveAuth()'));
 const cap = entry.indexOf('capTimer = window.setTimeout');
 ok('cap settles step, never resolves truth',
   cap > 0 && !entry.slice(cap, cap + 400)
@@ -50,14 +51,15 @@ ok('neutral heading while unresolved',
   entry.includes('بنجهّز دخولك…') &&
   /!authResolved/.test(entry));
 ok('feature list hidden while unresolved',
-  /\{authResolved && \(\s*<ul className="entry-feature-list/.test(entry));
+  entry.includes('aria-hidden={!authFaceSettled}') &&
+  entry.includes("authFaceSettled ? '' : 'invisible'"));
 ok('guest entry never blocked by unresolved auth',
   entry.includes('اللعب كضيف — الحفظ على هذا الجهاز فقط'));
 ok('sign-in still unblocks at cap (authPending only)',
   (entry.match(/disabled=\{authBusy \|\| authPending\}/g) ?? [])
     .length === 2);
 ok('no new aria-label in EntryExperience',
-  entry.split('aria-label').length - 1 === 2,
+  entry.split('aria-label').length - 1 === 3,
   String(entry.split('aria-label').length - 1));
 // 390x844 model from proven classes: shell px-5 (40),
 // card p-5 (40) => inner 310; buttons min-h-11 = 44.

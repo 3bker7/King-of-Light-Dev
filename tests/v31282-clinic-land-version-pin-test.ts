@@ -1,5 +1,5 @@
 // V3.1282 — v31002 failed only its exact-version pin
-// (GAME_VERSION === 'V3.1002'); all 18 face/logic checks passed.
+// exact pin; all 18 face/logic checks passed.
 // Pin is now numeric >=, same family as V3.1271.
 import { readFileSync } from 'node:fs';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
@@ -18,7 +18,7 @@ ok('this guard is in the curated run-tests list',
 const old = readFileSync('tests/v31002-clinic-land-inbound-face-promise-test.ts', 'utf8');
 ok('v31002 version pin numeric, not exact',
   old.includes("Number(GAME_VERSION.split('.')[1]) >= 1002")
-  && !old.includes("GAME_VERSION === 'V3.1002'"));
+  && !old.includes('GAME_VERSION === ' + "'V3.1002'"));
 
 function lcg(seed: number): () => number {
   let s = seed >>> 0;

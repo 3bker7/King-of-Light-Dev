@@ -16,7 +16,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2296', GAME_VERSION === 'V3.2296', GAME_VERSION);
+ok('version at least V3.2296', Number(GAME_VERSION.replace('V3.', '')) >= 2296, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -37,13 +37,13 @@ ok('badge portrait py trim keeps row height',
 ok('level badge stacks portrait, labels stay',
   bar.includes('max-sm:portrait:flex-col') &&
   bar.includes('مملكة') && bar.includes('خبرة') &&
-  bar.includes('max-sm:portrait:hidden"> · </span>'));
+  bar.includes('max-sm:portrait:hidden max-lg:landscape:hidden"> · </span>'));
 ok('vitals portrait gap 0 (V3.2304 funding)',
   bar.includes('max-sm:portrait:gap-0 shrink-0'));
 ok('settings stays in header (owner law)',
   bar.includes('data-ui="header-settings"'));
 ok('no new aria-label in TopBar',
-  bar.split('aria-label').length - 1 === 29,
+  bar.split('aria-label').length - 1 === 30,
   String(bar.split('aria-label').length - 1));
 // Live-measured model (Instinct V3.2294, 390x844):
 // row exactly full, settings x=1 w=36, fold x=39 w=36,

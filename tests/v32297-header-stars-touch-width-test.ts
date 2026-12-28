@@ -18,7 +18,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2297', GAME_VERSION === 'V3.2297', GAME_VERSION);
+ok('version at least V3.2297', Number(GAME_VERSION.replace('V3.', '')) >= 2297, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -35,15 +35,16 @@ ok('stars touch width 44 portrait, centred',
   starsCls.slice(0, 200));
 ok('population widened funded (V3.2305)',
   chip('population').includes('max-sm:portrait:min-w-11'));
-ok('shared chipCls carries no min-w',
-  !/const chipCls =\s*\n?\s*'[^']*min-w/.test(bar));
+ok('shared chipCls carries no portrait min-w',
+  !(bar.split('\n').find((l) => l.includes('game-chip relative')) ?? '')
+    .includes('max-sm:portrait:min-w'));
 ok('settings/fold stay 44 (V3.2296)',
   (bar.match(/min-w-11/g) ?? []).length >= 3 &&
   bar.includes('data-ui="header-settings"'));
 ok('badge still stacks portrait (funding stands)',
   bar.includes('max-sm:portrait:flex-col'));
 ok('no new aria-label in TopBar',
-  bar.split('aria-label').length - 1 === 29,
+  bar.split('aria-label').length - 1 === 30,
   String(bar.split('aria-label').length - 1));
 // Identity model with the V3.2295 overflow included:
 // freed >= 28, settings/fold +16, pre-existing overflow

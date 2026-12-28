@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32295-tutorial-escape-options-test.ts",
-  "tests/v32296-header-touch-width-test.ts",
-  "tests/v32297-header-stars-touch-width-test.ts",
-  "tests/v32298-welcome-once-auth-test.ts",
-  "tests/v32299-tutorial-header-obstacle-test.ts",
   "tests/v32300-tutorial-safe-top-ticker-test.ts",
   "tests/v32301-redirect-welcome-once-test.ts",
   "tests/v32302-header-satisfaction-touch-width-test.ts",
