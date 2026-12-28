@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32216-new-game-error-alert-test.ts",
-  "tests/v32217-confirm-yes-touch-target-test.ts",
-  "tests/v32218-entry-auth-error-alert-test.ts",
-  "tests/v32219-visitor-publish-failed-status-test.ts",
-  "tests/v32220-world-panel-error-alert-test.ts",
-  "tests/v32221-overlay-error-alert-test.ts",
   "tests/v32222-pinned-broadcast-status-test.ts",
   "tests/v32223-own-suspended-status-test.ts",
   "tests/v32224-search-empty-status-test.ts",

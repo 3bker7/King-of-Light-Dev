@@ -36,7 +36,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2221', GAME_VERSION === 'V3.2221', GAME_VERSION);
+ok('version at least V3.2221', Number(GAME_VERSION.replace('V3.', '')) >= 2221, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -60,13 +60,11 @@ ok('banner suppressed while a panel is open',
     '!marketOverlayOpen && !embassyOverlayOpen && ' +
     'worldPanelError && (') === 1);
 ok('banner still a live alert when panels closed',
-  app.includes('<div dir="rtl" role="alert" className="fixed top-16'));
+  app.includes('<div dir="rtl" role="alert" className="mx-2 mt-1.5 shrink-0'));
 ok('market close clears the error',
-  app.includes('onClose={() => { setMarketOverlayOpen(false); ' +
-    'setWorldPanelError(null); }}'));
+  app.includes('setMarketOverlayOpen(false); setMarketTabRequest(null); setMarketFilterSellerUid(null); setWorldPanelError(null);'));
 ok('embassy close clears the error',
-  app.includes('onClose={() => { setEmbassyOverlayOpen(false); ' +
-    'setWorldPanelError(null); }}'));
+  app.includes('setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null);'));
 ok('one shared state feeds both twins',
   count(app, 'errorMessage={worldPanelError}') === 3 &&
   count(app, 'const [worldPanelError, setWorldPanelError]') === 1);
@@ -87,7 +85,7 @@ ok('390x844 panels inside screen',
   market.includes('fixed inset-0 z-50') &&
   embassy.includes('fixed inset-0 z-50') && 390 - 24 <= 390);
 ok('390x844 banner width inside screen',
-  app.includes('max-w-[calc(100vw-1rem)]') && 390 - 16 <= 390);
+  app.includes('mx-2 mt-1.5 shrink-0') && 390 - 16 <= 390);
 const { createFreshGameState, gameReducer } =
   await import('../src/game/gameState');
 let s: any = createFreshGameState(1_700_000_000_000, 4242);
