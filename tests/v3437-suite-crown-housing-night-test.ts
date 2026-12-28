@@ -28,8 +28,8 @@ ok(overlay.includes('z-[90]'), 'offices overlay above inspector');
 
 const night = evaluateSkyState(21 * 3600 + 49 * 60);
 ok(night.darkness === 1 && night.isNight, '21:49 full darkness', JSON.stringify(night.darkness));
-ok(night.envIntensity >= 0.5 && night.envIntensity <= 0.6 && night.exposure >= 0.95 && night.exposure <= 1.05 && night.sunIntensity >= 0.5 && night.sunIntensity <= 0.8,
-  '21:49 env/exposure/sun readable night (V3.1058)', `${night.envIntensity}/${night.exposure}/${night.sunIntensity}`);
+ok(night.envIntensity >= 0.25 && night.envIntensity <= 0.45 && night.exposure >= 0.82 && night.exposure <= 0.9 && night.sunIntensity >= 0.25 && night.sunIntensity <= 0.38,
+  '21:49 env/exposure/sun readable darker night (V3.2760)', `${night.envIntensity}/${night.exposure}/${night.sunIntensity}`);
 ok(night.lampGlow === 1 && night.starOpacity > 0.5, '21:49 lamps and stars on');
 const noon = evaluateSkyState(12 * 3600);
 ok(noon.darkness === 0 && noon.envIntensity > 0.8, 'noon stays day');
@@ -40,9 +40,9 @@ for (let h = 19; h < 24; h++) if (evaluateSkyState(h * 3600).darkness !== 1) nig
 for (let h = 0; h < 5; h++) if (evaluateSkyState(h * 3600).darkness !== 1) nightDayLeaks++;
 ok(nightDayLeaks === 0, '19:00-05:00 always full night');
 
-ok(overlay.includes('قائمة انتظار الإسكان: {housingQueue.length} طلب'),
+ok(overlay.includes('قائمة انتظار الإسكان: {requestsCountAr(housingQueue.length)}'),
   'housing queue count first, zero visible');
-ok(overlay.includes('المقاعد الشاغرة: {vacantSeatsCountAr(workerCounts.vacant)}'),
+ok(overlay.includes("countedVerbAr(workerCounts.vacant, 'المقعد الشاغر', 'المقعدان الشاغران', 'المقاعد الشاغرة')}: {vacantSeatsCountAr(workerCounts.vacant)}"),
   'labor seekers/vacant first with repair route');
 console.log(`v3437: ${pass} pass, ${fail} fail`);
 if (fail > 0) process.exit(1);
