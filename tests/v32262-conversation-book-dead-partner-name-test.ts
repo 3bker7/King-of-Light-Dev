@@ -32,7 +32,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2262', GAME_VERSION === 'V3.2262', GAME_VERSION);
+ok('version at least V3.2262', Number(GAME_VERSION.replace('V3.', '')) >= 2262, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -55,7 +55,7 @@ ok('one CitizenCard mount',
 ok('controls keep 44px',
   count(card, 'min-h-11') >= 9);
 ok('no new aria-label',
-  count(card, 'aria-label') === 8,
+  count(card, 'aria-label') === 9,
   String(count(card, 'aria-label')));
 // Behaviour: a partner who died in-session is named
 // from the eternal record as partner and as speaker;

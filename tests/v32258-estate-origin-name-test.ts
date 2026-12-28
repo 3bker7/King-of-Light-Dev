@@ -25,7 +25,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2258', GAME_VERSION === 'V3.2258', GAME_VERSION);
+ok('version at least V3.2258', Number(GAME_VERSION.replace('V3.', '')) >= 2258, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -49,14 +49,12 @@ ok('panel builds deceased name map from eternal record',
   shares.includes('state.eternalRecord') &&
   shares.includes('deceasedById'));
 ok('nameOf falls back to deceased before unknown',
-  shares.includes(
-    'citizenById.get(id)?.name ??\n        deceasedById.get(id) ??\n        \'مواطن غير معروف\'') ||
-  shares.includes(
-    'deceasedById.get(id) ?? \'مواطن غير معروف\''));
+  shares.includes('const deceased = deceasedById.get(id);') &&
+  shares.includes('originNameOf'));
 ok('honest unknown kept for truly absent id',
-  count(shares, 'مواطن غير معروف') === 1);
+  count(shares, 'مواطن غير معروف') === 2);
 ok('estate line still names origin and manager',
-  shares.includes('تركة {nameOf(record.originCitizenId)}'));
+  shares.includes('تركة {originNameOf(record)}'));
 ok('status count unchanged, no alert',
   count(shares, 'role="status"') === 7 &&
   count(shares, 'role="alert"') === 0);

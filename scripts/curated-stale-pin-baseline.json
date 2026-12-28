@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32258-estate-origin-name-test.ts",
-  "tests/v32259-estate-origin-name-trim-test.ts",
-  "tests/v32260-estate-origin-heal-test.ts",
-  "tests/v32261-daily-bond-dead-counterparty-name-test.ts",
-  "tests/v32262-conversation-book-dead-partner-name-test.ts",
-  "tests/v32263-investment-contract-dead-party-name-test.ts",
   "tests/v32264-investment-departed-party-name-test.ts",
   "tests/v32265-visa-private-owner-cleanup-test.ts",
   "tests/v32266-building-alert-dead-applicant-name-test.ts",
