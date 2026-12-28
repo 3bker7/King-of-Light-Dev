@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32167-build-dock-close-touch-target-test.ts",
-  "tests/v32168-build-dock-labels-readable-test.ts",
-  "tests/v32169-building-info-cards-count-test.ts",
-  "tests/v32170-goals-counter-labels-test.ts",
-  "tests/v32171-advisor-peak-satisfaction-under-12-test.ts",
-  "tests/v32172-bourse-dialog-aria-test.ts",
   "tests/v32173-stock-dialog-aria-modal-test.ts",
   "tests/v32174-bank-one-section-test.ts",
   "tests/v32175-shared-world-dialog-aria-test.ts",

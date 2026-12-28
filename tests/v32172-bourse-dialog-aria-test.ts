@@ -28,14 +28,14 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2172', GAME_VERSION === 'V3.2172', GAME_VERSION);
+ok('version at least V3.2172', Number(GAME_VERSION.replace('V3.', '')) >= 2172, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
     "'tests/v32172-bourse-dialog-aria-test.ts'"));
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const panelAt = modals.indexOf(
-  'className="w-full max-w-xl max-h-[86vh] game-panel');
+  'className="w-full max-w-xl max-h-[86vh]');
 ok('bourse panel found', panelAt >= 0);
 const panelTag = modals.slice(
   modals.lastIndexOf('<div', panelAt), panelAt + 220);
