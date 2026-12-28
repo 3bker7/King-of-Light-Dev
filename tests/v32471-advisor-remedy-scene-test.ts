@@ -25,7 +25,7 @@ const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 
-ok('version is V3.2471', GAME_VERSION === 'V3.2471', GAME_VERSION);
+ok('version at least V3.2471', Number(GAME_VERSION.replace('V3.', '')) >= 2471, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32471-advisor-remedy-scene-test.ts'));
 
@@ -47,7 +47,7 @@ ok('availability guard precedes close',
 ok('scoped close before arm_theme branch',
   remedy.includes(closeLine) &&
   remedy.indexOf(closeLine) <
-    remedy.indexOf("if (action.type === 'arm_theme') {"));
+    remedy.indexOf("if (action.type === 'arm_theme' && destination.themeId) {"));
 // Not unscoped: no bare close before objectives
 // branch guard that keeps already-open open.
 ok('open_objectives already-open guard kept',
@@ -57,15 +57,15 @@ ok('open_objectives already-open guard kept',
 ok('focus_cube re-selects after close',
   remedy.includes(closeLine) &&
   remedy.indexOf(closeLine) <
-    remedy.indexOf('setSelectedCubeId(action.cubeId)') &&
-  remedy.includes('worldRef.current?.focusOnCube(action.cubeId)'));
+    remedy.indexOf('setSelectedCubeId(destination.cubeId)') &&
+  remedy.includes('worldRef.current?.focusOnCube(destination.cubeId)'));
 ok('open_kingdom re-opens after close',
   remedy.includes(closeLine) &&
   remedy.indexOf(closeLine) <
     remedy.indexOf('setKingdomCardOpen(true)'));
 ok('arm_theme handlers kept',
   remedy.includes('handleBuildHouseFromFax()') &&
-  remedy.includes('handleFixHint(action.themeId)'));
+  remedy.includes('handleFixHint(destination.themeId)'));
 // Sibling full-layer branches still close (parity).
 ok('bourse/bank/office closes kept',
   (remedy.match(/closeScenePanelsOnPhone\(\);/g) || []).length >= 4);

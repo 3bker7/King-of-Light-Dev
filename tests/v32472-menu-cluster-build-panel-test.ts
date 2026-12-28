@@ -30,7 +30,7 @@ const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2472', GAME_VERSION === 'V3.2472', GAME_VERSION);
+ok('version at least V3.2472', Number(GAME_VERSION.replace('V3.', '')) >= 2472, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32472-menu-cluster-build-panel-test.ts'));
 
