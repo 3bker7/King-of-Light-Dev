@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32155-citizen-drive-help-expanded-test.ts",
-  "tests/v32156-citizen-family-help-expanded-test.ts",
-  "tests/v32157-slot-cemetery-help-expanded-test.ts",
-  "tests/v32158-slot-shop-help-expanded-test.ts",
-  "tests/v32159-slot-food-help-expanded-test.ts",
-  "tests/v32160-slot-clinic-help-expanded-test.ts",
   "tests/v32161-slot-chain-help-expanded-test.ts",
   "tests/v32162-bourse-mizan-help-name-test.ts",
   "tests/v32163-shares-help-name-test.ts",
