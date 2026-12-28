@@ -1,6 +1,6 @@
 {
- "version": "V3.2819",
- "digest": "d5b25cfe379653f4744cebf99f5e7dac8d0bdfb08b4583e8c62f8e490552eeef",
+ "version": "V3.2820",
+ "digest": "44afd57bbc950b534b3da9e372308615c04b14f27879a046b1cf74beedc2546e",
  "files": [
   {
    "path": "index.html",
@@ -1750,8 +1750,8 @@
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "5f07d03054090b472eb587a80c6e9012a65726367db8364ca9a750ac0ace0851",
-   "size": 45464,
+   "sha256": "026c9fb154f9055ebaa3cb71f435196e1d3a860df949a1b8af271485ca9c8601",
+   "size": 45608,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b782bd41df78862d5c5f923eb8e87090f6f6d75e026e53954d8fa034870bd866",
+   "sha256": "9a8fed1a2071e233034b72941db3acb1036d7ecdf96261fbc2e8e8815c8cedcf",
    "size": 15543,
    "class": "src"
   },

@@ -82,9 +82,9 @@ check('counts-only clothes/faces/bridges unpublished',
   countsTruth.clothes === 'unpublished'
   && countsTruth.faces === 'unpublished'
   && countsTruth.bridges === 'unpublished');
-check('movement always declared inferred simulation',
-  countsTruth.movement === 'inferred'
-  && hasNotice(countsTruth.noticesAr, 'حركة السكان محاكاة زيارة'));
+check('movement unpublished when nobody displayed (V3.2820)',
+  countsTruth.movement === 'unpublished'
+  && !hasNotice(countsTruth.noticesAr, 'حركة السكان للعرض'));
 
 // Counts-only WITH complete published land: movement may use that
 // land, buildings still do not appear at generated positions.

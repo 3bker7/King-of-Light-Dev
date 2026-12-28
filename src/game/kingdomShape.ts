@@ -719,9 +719,10 @@ export interface VisitTruth {
   clothes: VisitTruthState;
   faces: VisitTruthState;
   bridges: VisitTruthState;
-  /** Visitor walking is always a declared simulation, never the
-   *  owner's live citizen coordinates. */
-  movement: 'inferred';
+  /** Visitor walking is a declared simulation, never the owner's
+   *  live citizen coordinates; unpublished when nobody is
+   *  displayed to walk (V3.2820). */
+  movement: 'inferred' | 'unpublished';
   population: number;
   displayedPeople: number;
   publishedAppearances: number;
@@ -921,7 +922,9 @@ export function visitTruth(
   } else if (bridges === 'partial') {
     noticesAr.push('أخبار الجسور المنشورة ناقصة؛ الناقص لا يُخترع');
   }
-  noticesAr.push('حركة السكان للعرض في الزيارة', 'على الأرض والجسور المنشورة', 'وليست أماكنهم الحية عند صاحبهم');
+  if (displayedPeople > 0) {
+    noticesAr.push('حركة السكان للعرض في الزيارة', 'على الأرض والجسور المنشورة', 'وليست أماكنهم الحية عند صاحبهم');
+  }
 
   return {
     provenance: genesis
@@ -934,7 +937,7 @@ export function visitTruth(
     clothes,
     faces,
     bridges,
-    movement: 'inferred',
+    movement: displayedPeople > 0 ? 'inferred' : 'unpublished',
     population,
     displayedPeople,
     publishedAppearances,
