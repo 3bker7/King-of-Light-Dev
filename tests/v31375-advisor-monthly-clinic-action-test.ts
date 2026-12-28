@@ -57,7 +57,7 @@ const monthly = (clinic: Clinic) =>
   } as never).lines;
 
 const clinicLine = (lines: any[]) =>
-  lines.find((l: any) => l.textAr.includes('مرضى') &&
+  lines.find((l: any) => (l.textAr.includes('مريض') || l.textAr.includes('مرضى')) &&
     (l.textAr.includes('عيادة')));
 
 const noneLine: any = clinicLine(monthly('none'));
