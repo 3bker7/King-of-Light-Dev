@@ -8,7 +8,7 @@ const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const base = { proStubOpen: false, devMenuOpen: false,
   speedMenuOpen: false, fpsMenuOpen: false,
   clockTipOpen: false, sideMenuOpen: false };
-ok('version is V3.2344', GAME_VERSION === 'V3.2344');
+ok('version at least V3.2344', Number(GAME_VERSION.replace('V3.', '')) >= 2344);
 ok('guard in curated list', run.includes('v32344-escape-visible-layer-test.ts'));
 // Instinct: trade sheet needed two Escapes — first ate an
 // invisible clock tip left open inside the closed side menu.

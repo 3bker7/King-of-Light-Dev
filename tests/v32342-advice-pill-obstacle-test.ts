@@ -6,7 +6,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2342', GAME_VERSION === 'V3.2342');
+ok('version at least V3.2342', Number(GAME_VERSION.replace('V3.', '')) >= 2342);
 ok('guard in curated list', run.includes('v32342-advice-pill-obstacle-test.ts'));
 ok('advice pill tagged for obstacle registry',
   app.includes('data-ui="advice-pill"'));

@@ -4,7 +4,7 @@ let pass = 0, fail = 0;
 const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const m = readFileSync('src/components/MarketOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2343', GAME_VERSION === 'V3.2343');
+ok('version at least V3.2343', Number(GAME_VERSION.replace('V3.', '')) >= 2343);
 ok('guard in curated list', run.includes('v32343-market-tabs-overflow-test.ts'));
 ok('tab buttons clip their own content',
   (m.match(/flex min-w-0 min-h-11 flex-col lg:flex-row[^`]*overflow-hidden/g) ?? []).length === 3);

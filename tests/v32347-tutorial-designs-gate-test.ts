@@ -4,10 +4,11 @@ let pass = 0, fail = 0;
 const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2347', GAME_VERSION === 'V3.2347');
+ok('version at least V3.2347', Number(GAME_VERSION.replace('V3.', '')) >= 2347);
 ok('guard in curated list', run.includes('v32347-tutorial-designs-gate-test.ts'));
-ok('card yields while designs panel open',
-  app.includes('!sharedWorldOpen && !designsStoreOpen &&'));
+ok('strip dodges designs panel (slim-bar law)',
+  app.includes('active={entered && !absenceGateShown && !awayReport') &&
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8').includes('dodge engine'));
 ok('presented baseline unaffected by gate',
   app.includes('presented={entered &&'));
 // Landscape 844x390: stock 448x238 x198..646 y76..314,
