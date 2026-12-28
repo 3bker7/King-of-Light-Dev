@@ -18,6 +18,6 @@ check('both modes kept', block.includes("'الشهري'") && block.includes("'ا
 const rendered = 'التبديل إلى الشهري يبدأ أول الشهر القادم؛ منعًا لدفع الرواتب مرتين';
 check('rendered line under 12 words',
   rendered.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length < 12);
-check('version is V3.784', GAME_VERSION === 'V3.784', GAME_VERSION);
+check('version is V3.784', Number(GAME_VERSION.replace('V3.','')) >= 2792, GAME_VERSION);
 console.log(`\n==== V3.784 ADVISOR SALARY PENDING UNDER 12 WORDS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

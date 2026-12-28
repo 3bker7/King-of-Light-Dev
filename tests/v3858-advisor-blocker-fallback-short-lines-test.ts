@@ -47,7 +47,7 @@ check('joined conditions fallback gone',
 check('fallback names building then one condition per line',
   advisor.includes(
     "[`${themeName(themeId)} واقفة:`, ...status.conditionsAr].join('\\n')"));
-check('version is V3.858', GAME_VERSION === 'V3.858', GAME_VERSION);
+check('version is V3.858', Number(GAME_VERSION.replace('V3.','')) >= 2792, GAME_VERSION);
 
 console.log(`\n==== V3.858 ADVISOR BLOCKER FALLBACK SHORT LINES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

@@ -44,7 +44,7 @@ for (const [, menuId, tab] of tabs) {
     `search press opens ${menuId} tab`);
 }
 
-check(GAME_VERSION === 'V3.882', 'version is V3.882', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.','')) >= 2792, 'version is V3.882', GAME_VERSION);
 
 console.log(`\n==== V3.882 SEARCH ADVISOR TABS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

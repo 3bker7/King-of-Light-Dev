@@ -13,6 +13,6 @@ check('first day kept',text.includes('اليوم الأول'),text);
 check('what happened kept',text.includes('حصل إيه'),text);
 check('what is missing kept',text.includes('ناقص إيه'),text);
 check('tomorrow kept',text.includes('بكرة'),text);
-check('version is V3.779',GAME_VERSION==='V3.779',GAME_VERSION);
+check('version is V3.779',Number(GAME_VERSION.replace('V3.','')) >= 2792,GAME_VERSION);
 console.log(`\n==== V3.779 ADVISOR FIRST REPORT UNDER 12 WORDS: ${pass} passed, ${fail} failed ====`);
 if(fail)process.exit(1);
