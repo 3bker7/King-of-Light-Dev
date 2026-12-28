@@ -500,9 +500,12 @@ export function computeHealthView(
 
   const factors: Array<{ mag: number; text: string }> = [];
   let score = constitution;
+  // V3.2763: factors agree with the citizen's gender —
+  // ندى's card read masculine «بنيته/سكنه» (Instinct sim).
+  const f = citizen.gender === 'f';
   factors.push({
     mag: 0,
-    text: `بنيته الأساسية ${constitution} من 100 (موروثة من أهله)`,
+    text: `${f ? 'بنيتها' : 'بنيته'} الأساسية ${constitution} من 100 (موروثة من ${f ? 'أهلها' : 'أهله'})`,
   });
 
   const meanNeed = meanNeedHistory7(citizen.needHistory7);
@@ -511,17 +514,17 @@ export function computeHealthView(
     score -= drag;
     factors.push({
       mag: drag,
-      text: `غذاؤه الأخير ضعيف (متوسط ${meanNeed} من 100) يخصم ${pointsCountAr(drag)}`,
+      text: `${f ? 'غذاؤها' : 'غذاؤه'} الأخير ضعيف (متوسط ${meanNeed} من 100) يخصم ${pointsCountAr(drag)}`,
     });
   }
 
   if (age >= 60) {
     const drag = Math.min(20, age - 60 + 5);
     score -= drag;
-    factors.push({ mag: drag, text: `تقدّم سنّه (${yearsCountAr(age)}) يخصم ${pointsCountAr(drag)}` });
+    factors.push({ mag: drag, text: `تقدّم ${f ? 'سنّها' : 'سنّه'} (${yearsCountAr(age)}) يخصم ${pointsCountAr(drag)}` });
   } else if (age < 6) {
     score -= 5;
-    factors.push({ mag: 5, text: `صغر سنّه (${yearsCountAr(age)}) يخصم ${pointsCountAr(5)}` });
+    factors.push({ mag: 5, text: `صغر ${f ? 'سنّها' : 'سنّه'} (${yearsCountAr(age)}) يخصم ${pointsCountAr(5)}` });
   }
 
   const sheltered = cubes
@@ -529,7 +532,7 @@ export function computeHealthView(
     : citizen.homeCubeId !== null;
   if (!sheltered) {
     score -= 8;
-    factors.push({ mag: 8, text: 'بلا سكن يأويه — يخصم 8 نقطة' });
+    factors.push({ mag: 8, text: f ? 'بلا سكن يأويها — يخصم 8 نقطة' : 'بلا سكن يأويه — يخصم 8 نقطة' });
   }
 
   const illness = citizen.illness ?? null;
@@ -540,18 +543,18 @@ export function computeHealthView(
       score -= 3;
       factors.push({
         mag: 3,
-        text: `يحمل ${disease.nameAr} في فترة الحضانة — لم تظهر أعراضه بعد`,
+        text: `${f ? 'تحمل' : 'يحمل'} ${disease.nameAr} في فترة الحضانة — لم تظهر ${f ? 'أعراضها' : 'أعراضه'} بعد`,
       });
     } else {
       const drag = disease.severity * 10 + (illness.stage - 1) * 8;
       score -= drag;
       factors.push({
         mag: drag,
-        text: `مريض بـ${disease.nameAr}${
+        text: `${f ? 'مريضة' : 'مريض'} بـ${disease.nameAr}${
           illness.stage >= 3
-            ? ' — حالته حرجة'
+            ? ` — ${f ? 'حالتها' : 'حالته'} حرجة`
             : illness.stage === 2
-              ? ' — حالته تتفاقم'
+              ? ` — ${f ? 'حالتها' : 'حالته'} تتفاقم`
               : ''
         } يخصم ${pointsCountAr(drag)}`,
       });

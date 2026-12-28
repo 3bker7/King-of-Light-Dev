@@ -55,6 +55,6 @@ check('citizen card does not join health factors into one line',
 check('citizen card renders each health factor on its own line',
   /healthView\.factorsAr\.map\(/.test(card));
 
-check('version is V3.796', GAME_VERSION === 'V3.796', GAME_VERSION);
+check('version at least V3.796', Number(GAME_VERSION.replace('V3.', '')) >= 796, GAME_VERSION);
 console.log(`\n==== V3.796 HEALTH FACTOR LINES UNDER 12 WORDS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

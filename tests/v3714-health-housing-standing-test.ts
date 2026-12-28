@@ -9,7 +9,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.714', parseFloat(GAME_VERSION.slice(1)) >= 3.714, GAME_VERSION);
+ok('version at least V3.714', Number(GAME_VERSION.replace('V3.', '')) >= 714, GAME_VERSION);
 
 const TM = 200;
 const fresh = createFreshGameState(21);
