@@ -44,7 +44,7 @@ ok('entry auth error CSS keeps breaks',
   /white-space:\s*pre-line/.test(entryErrRule), entryErrRule);
 
 const shared = readFileSync('src/components/SharedWorldOverlay.tsx', 'utf8');
-const sharedSites = [...shared.matchAll(/<p className="([^"]*)">\s*\{authError\}/g)];
+const sharedSites = [...shared.matchAll(/<p[^>]*className="([^"]*)">\s*\{authError\}/g)];
 ok('shared world auth error sites found', sharedSites.length === 2,
   String(sharedSites.length));
 ok('shared world auth error keeps breaks',

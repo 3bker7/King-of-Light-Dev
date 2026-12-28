@@ -158,7 +158,6 @@
   "tests/v32208-shared-identity-autocomplete-off-test.ts",
   "tests/v32209-settings-identity-autocomplete-off-test.ts",
   "tests/v32210-wage-floor-error-alert-test.ts",
-  "tests/v32211-auth-error-alert-test.ts",
   "tests/v32212-promo-result-status-test.ts",
   "tests/v32213-profile-error-alert-test.ts",
   "tests/v32214-signout-error-alert-test.ts",
