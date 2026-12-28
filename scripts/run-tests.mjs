@@ -1952,6 +1952,7 @@ export const CURATED = [
   'tests/v32808-clinic-card-operating-truth-test.ts',
   'tests/v32809-search-resource-no-producer-test.ts',
   'tests/v32810-search-citizen-camera-test.ts',
+  'tests/v32811-search-egyptian-dialect-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

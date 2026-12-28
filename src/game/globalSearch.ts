@@ -88,7 +88,7 @@ export function normalizeSearchText(s: string): string {
 const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
   { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals أهداف المستوى' },
   { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار ملكي نصيحة advisor المستشار الملكي أخبار الناس اليوم التقرير الشهري للمستشار المستشار — يعرف المشكلة وطريقها' },
-  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل رواتب مرتبات أجور ضرائب ضريبة bank loan قصر الشعب وبنك الشعب استصناع البناء استصناع البناء من بنك الشعب البنك — طلب ومصدر وسداد' },
+  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'فلوس بنك قرض تمويل رواتب مرتبات أجور ضرائب ضريبة bank loan قصر الشعب وبنك الشعب استصناع البناء استصناع البناء من بنك الشعب البنك — طلب ومصدر وسداد' },
   // V3.884: «بورصة العالم» is the world-bourse face name —
   // searching it returned nothing.
   { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market بورصة العالم نشرة العالم تجارة الممالك المجاورة البورصة — سعر وصفقة ومصدر' },
@@ -108,7 +108,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'provinces', labelAr: 'الولايات والقرى', hintAr: 'قائمة', keys: 'ولايات قرى مخيم وصول provinces villages' },
   { menuId: 'designs', labelAr: 'صندوق الماس', hintAr: 'قائمة', keys: 'متجر الماس ماس حزم مظهر تصاميم فرعوني diamonds designs حزم المظهر التي أملكها بيت حزم المظهر المستقل' },
   { menuId: 'worldmap', labelAr: 'خريطة العالم', hintAr: 'قائمة', keys: 'خريطة عالم جيران زيارة map world' },
-  { menuId: 'gold', labelAr: 'سجل ذهب الخزينة', hintAr: 'قائمة', keys: 'ذهب دفتر خزينة وارد صادر ledger gold سجل الذهب سجل الذهب — حركة ورصيد وسبب سجل ذهب الخزينة — حركة ورصيد وسبب' },
+  { menuId: 'gold', labelAr: 'سجل ذهب الخزينة', hintAr: 'قائمة', keys: 'دهب ذهب دفتر خزينة وارد صادر ledger gold سجل الذهب سجل الذهب — حركة ورصيد وسبب سجل ذهب الخزينة — حركة ورصيد وسبب' },
   { menuId: 'population', labelAr: 'لوحة السكان', hintAr: 'قائمة', keys: 'سكان بيت الشعب اسر عمال population people السجل المدني — مواطن وعيلة وعمل السكان — مسجل وظاهر وانتقال' },
   { menuId: 'satisfaction', labelAr: 'الرضا', hintAr: 'قائمة', keys: 'رضا سعادة اصلاح satisfaction رضا الناس الرضا والهجرة رضا الناس: ليه؟ وإزاي تصلحه؟ الرضا والهجرة — سبب وحل الرضا والهجرة — سبب وطريق الأكل والمية — مخزون وجوع' },
   { menuId: 'stars', labelAr: 'النجوم', hintAr: 'قائمة', keys: 'نجوم سمعة ثقة نفوذ stars reputation النجوم — تقييم، والسمعة لوحدها حساب وثقة ونفوذ' },
@@ -163,7 +163,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'people-workers', labelAr: 'العمال', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'عمال يعملون شغل وظائف workers employed' },
   { menuId: 'people-jobless', labelAr: 'بلا عمل', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'بلا عمل عاطل بطالة وظيفة jobless unemployed' },
   { menuId: 'people-sick', labelAr: 'المرضى', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'مرضى مريض مرض عيادة علاج sick ill' },
-  { menuId: 'people-families', labelAr: 'الأسر', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'اسر عائلات عيلة بيت families households' },
+  { menuId: 'people-families', labelAr: 'الأسر', hintAr: 'لوحة السكان — يفتح الفلتر', keys: 'عيال اطفال اسر عائلات عيلة بيت families households' },
   // V3.890: province panel sections by exact face names — both
   // returned nothing, though the whole panel was indexed.
   { menuId: 'provinces-camp', labelAr: 'مخيم الوصول', hintAr: 'الولايات والقرى — يفتح القسم', keys: 'مخيم وصول قادم في الطريق وافدين arrivals camp' },
@@ -178,7 +178,7 @@ const OFFICES: Array<{ officeTab: PalaceOfficeTab; labelAr: string; keys: string
   { officeTab: 'labor', labelAr: 'مكتب العمل', keys: 'عمل وظائف عاطل توظيف labor jobs' },
   { officeTab: 'housing', labelAr: 'مكتب الإسكان', keys: 'اسكان سكن بيوت فندق housing' },
   { officeTab: 'marriage', labelAr: 'مكتب الزواج', keys: 'زواج عزاب marriage' },
-  { officeTab: 'police', labelAr: 'الشرطة', keys: 'شرطة أمن سجل مدني police security' },
+  { officeTab: 'police', labelAr: 'الشرطة', keys: 'سرقه سرقة حرامي شرطة أمن سجل مدني police security' },
   { officeTab: 'travel', labelAr: 'مكتب السفر', keys: 'سفر تأشيرة حدود travel visa' },
   { officeTab: 'citizens', labelAr: 'سجل المواطنين', keys: 'مواطنين سكان سجل citizens registry' },
   { officeTab: 'eternal', labelAr: 'السجل الأبدي', keys: 'وفيات مقبرة ميراث eternal cemetery' },
@@ -193,9 +193,9 @@ const OFFICES: Array<{ officeTab: PalaceOfficeTab; labelAr: string; keys: string
 const THEME_SEARCH_ALIASES: Record<string, string> = {
   lamp_post: 'فانوس إضاءة إنارة نور ليلي',
   mosque: 'جامع صلاة مصلى',
-  farm: 'طعام أكل غذاء',
-  wheat_farm: 'طعام أكل غذاء',
-  bakery: 'طعام أكل غذاء خبز',
+  farm: 'طعام أكل غذاء خضار خضروات',
+  wheat_farm: 'طعام أكل غذاء خضار خضروات',
+  bakery: 'طعام أكل غذاء خبز عيش',
   shop: 'طعام أكل غذاء',
   // V3.2791 round 2: تعليم/صحة/ترفيه/دفن returned zero.
   school: 'تعليم دراسة أطفال معلم',
@@ -204,6 +204,15 @@ const THEME_SEARCH_ALIASES: Record<string, string> = {
   cafe: 'ترفيه قهوة شاي',
   restaurant: 'ترفيه أكل مطعم طعام',
   cemetery: 'دفن موتى قبور وفاة',
+  well: 'ميه مية عطش شرب',
+  clothing_shop: 'هدوم لبس ملابس',
+  clothing_factory: 'هدوم لبس ملابس',
+  pasture: 'لحمه لحمة لحم مواشي',
+  jeweler: 'جواهر دهب ذهب',
+  gem_mine: 'جواهر',
+  forest: 'حطب شجر',
+  gold_mine: 'دهب',
+  // V3.2811 Egyptian dialect: عيش/ميه/هدوم/خضار returned zero.
 };
 
 export function searchEverything(query: string, limit = 12, ctx?: SearchContext): SearchResult[] {
