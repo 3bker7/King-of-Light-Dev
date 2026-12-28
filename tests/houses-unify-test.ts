@@ -29,7 +29,7 @@ function test(name: string, fn: () => void): void {
 }
 
 const citizen = (id: number, name: string, over: Partial<Citizen> = {}): Citizen => ({
-  id, name, gender: 'm', birthMonth: -360, householdId: id, homeCubeId: 1,
+  id, name, gender: 'm', birthMonth: -30, householdId: id, homeCubeId: 1,
   spouseId: null, parentIds: null, jobCubeId: null, jobThemeId: null,
   wealth: 10, attrs: { physical: 50, professional: 50, social: 50, health: 50, intelligence: 50 },
   traits: {} as Citizen['traits'], memories: [], opinionOfKing: 0,
@@ -63,7 +63,7 @@ test('people: filter + explicit ownership (owner vs worker vs none)', () => {
   const owner = citizen(1, 'مالك', { jobThemeId: 'shop', jobCubeId: 5 });
   const worker = citizen(2, 'عامل', { jobThemeId: 'shop', jobCubeId: 5, jobSlot: 0, employerId: 1 });
   const homeless = citizen(3, 'بلا سكن', { homeCubeId: null });
-  const cubes = [cube(5, { privateOwnerId: 1 }), cube(6, { themeId: 'warehouse_bldg', privateOwnerId: 1 })];
+  const cubes = [cube(1, { themeId: 'house' }), cube(5, { privateOwnerId: 1 }), cube(6, { themeId: 'warehouse_bldg', privateOwnerId: 1 })]; // V3.2773 real house for housed rows
   const all = peopleHouseView([owner, worker, homeless], cubes, { query: '', filter: 'all', page: 0, pageSize: 20, totalMonths: 0 });
   assert.match(all.rows[0].ownershipAr, /يملك/);
   assert.match(all.rows[1].ownershipAr, /لا يملك/);
@@ -93,7 +93,7 @@ test('legacy 600: physical stop names weight/volume; 600-only stop says so hones
   const legacy = capacityStop({ stock: { seeds: 600 }, reserved: {}, good: 'seeds', kind: 'shop' });
   assert.equal(legacy.binding, 'legacy600');
   assert.match(legacy.reasonAr, /600/);
-  assert.match(legacy.reasonAr, /ليس امتلاء وزن\/حجم/);
+  assert.match(legacy.reasonAr, /حد قديم/);
   assert.ok(legacy.physicalRoomUnits > 0);
   // Stone is dense: weight binds long before 600.
   const weight = capacityStop({ stock: { stone: 4 }, reserved: {}, good: 'stone', kind: 'shop' });
@@ -127,7 +127,7 @@ test('warehouse house: batches, surplus exit-only, owner shops only, king cannot
   assert.match(view.ownerAr, /سارة/);
   assert.equal(view.capacityKg, 40); assert.equal(view.capacityLitres, 80);
   assert.equal(view.surplusExitOnly, true);
-  assert.match(view.surplusAr, /خروج فقط/);
+  assert.match(view.surplusAr, /خروج بس، بلا مصادرة/);
   assert.deepEqual(view.ownerShopKeys, ['10:0']);
   assert.ok(view.batches.some(b => b.good === 'bread' && b.qty === 100));
   assert.ok(view.batches.some(b => b.good === 'wheat' && b.inbound));
@@ -147,7 +147,7 @@ test('shop house: ledger from real books, owner explicit, signed capacity', () =
   assert.equal(view.capacityKg, 20); assert.equal(view.capacityLitres, 40);
   assert.equal(view.ledger.running.net, 4);
   assert.equal(view.ledger.lastMonth?.net, 8);
-  assert.match(view.ledger.sourceAr, /صفقات حقيقية/);
+  assert.match(view.ledger.sourceAr, /مبيعات ناقص مشتريات/);
   const crown = shopHouseView({ cube: cube(6), stock: {}, ownerNameAr: null });
   assert.match(crown.ownerAr, /الملك/);
   assert.match(crown.ledger.sourceAr, /الخزينة/);
