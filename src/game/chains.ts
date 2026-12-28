@@ -4889,6 +4889,26 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         remaining -= amount;
       }
     }
+    // V3.2769: a full broker shelf must not hostage the chain —
+    // wheat the broker could not take rides the direct leg to a
+    // standing mill before warehouse overflow (food sim
+    // 2026-12-26: shop bread 270 over capacity stopped farm,
+    // mill and bakery together). Broker priority is unchanged.
+    if (remaining > 0 && brokerSlots.length > 0) {
+      const direct = (chainSlotsByTheme.get('mill') ?? [])
+        .filter((e) => !e.cube.degraded);
+      sortByDistance(direct, entry.cube);
+      for (const mill of direct) {
+        if (remaining <= 0) break;
+        const millKey = makeSlotKey(mill.cube.id, mill.slot);
+        const free = freeUnitsFor(millKey, 'wheat');
+        if (free <= 0) continue;
+        const amount = Math.min(remaining, free);
+        if (dispatch(key, entry.cube, 'wheat', amount, millKey, mill.cube)) {
+          remaining -= amount;
+        }
+      }
+    }
     if (remaining > 0) dispatchOverflow(key, entry.cube, 'wheat', remaining);
   }
 
@@ -4912,6 +4932,24 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       const amount = Math.min(remaining, free);
       if (dispatch(key, entry.cube, 'flour', amount, bakeryKey, bakery.cube)) {
         remaining -= amount;
+      }
+    }
+    // V3.2769: same anti-hostage direct leg for flour the full
+    // broker could not take — mill to standing bakery, broker
+    // priority unchanged (see wheat leg above).
+    if (remaining > 0 && brokerSlots.length > 0) {
+      const direct = (chainSlotsByTheme.get('bakery') ?? [])
+        .filter((e) => !e.cube.degraded);
+      sortByDistance(direct, entry.cube);
+      for (const bakery of direct) {
+        if (remaining <= 0) break;
+        const bakeryKey = makeSlotKey(bakery.cube.id, bakery.slot);
+        const free = freeUnitsFor(bakeryKey, 'flour');
+        if (free <= 0) continue;
+        const amount = Math.min(remaining, free);
+        if (dispatch(key, entry.cube, 'flour', amount, bakeryKey, bakery.cube)) {
+          remaining -= amount;
+        }
       }
     }
     if (remaining > 0) dispatchOverflow(key, entry.cube, 'flour', remaining);

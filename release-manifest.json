@@ -1,6 +1,6 @@
 {
- "version": "V3.2768",
- "digest": "96d1aee666a0ac250d9cfe30f417843971573433e7c04afd6decdea796505e70",
+ "version": "V3.2769",
+ "digest": "79cfd9ccdac8e91aa1974818cb2d050525b03734448f4f072878bf755e4a525a",
  "files": [
   {
    "path": "index.html",
@@ -1390,8 +1390,8 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "6a45241e680f47590889f97af198f7dcd9d5507bb9cb3ab9dcf41401cae4a219",
-   "size": 251069,
+   "sha256": "72a9109038500adaf937154c7493acd7d9278619bf1db61c0f163cbe97301236",
+   "size": 252768,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "68c3dd246f22c038157088218f7af1b17de77e57c8a1613256f7f63992cfd63d",
+   "sha256": "109936874658fff3b6f4e0b0dc3d75da059cc0f77097459b1a695ed73b9ca3d0",
    "size": 15543,
    "class": "src"
   },
