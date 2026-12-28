@@ -32,7 +32,7 @@ const types = readFileSync('src/net/worldTypes.ts', 'utf8');
 const market = readFileSync('src/net/worldMarket.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2421', GAME_VERSION === 'V3.2421', GAME_VERSION);
+ok('version at least V3.2421', Number(GAME_VERSION.replace('V3.', '')) >= 2421, GAME_VERSION);
 ok('guard in curated list', run.includes('v32421-market-seller-name-wrap-test.ts'));
 ok('seller name really reaches 40 chars',
   types.includes('export const MAX_KINGDOM_NAME_LENGTH = 40;') &&

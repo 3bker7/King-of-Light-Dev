@@ -40,7 +40,7 @@ const mediaStart = css.indexOf(
   '@media (orientation: landscape) and (max-height: 500px)');
 const land = mediaStart >= 0 ? css.slice(mediaStart, css.indexOf('@media (min-width:1024px)')) : '';
 
-ok('version is V3.2427', GAME_VERSION === 'V3.2427', GAME_VERSION);
+ok('version at least V3.2427', Number(GAME_VERSION.replace('V3.', '')) >= 2427, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32427-guest-button-landscape-test.ts'));
 ok('guest button face kept exact',

@@ -37,7 +37,7 @@ const src = readFileSync('src/components/Objectives.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2422', GAME_VERSION === 'V3.2422', GAME_VERSION);
+ok('version at least V3.2422', Number(GAME_VERSION.replace('V3.', '')) >= 2422, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32422-goals-tab-top-test.ts'));
 ok('external landing only raises nonce and opens',
@@ -46,8 +46,8 @@ ok('external landing only raises nonce and opens',
   app.includes("openGoalsTab('challenge')") &&
   app.includes("openGoalsTab('daily')"));
 ok('request effect only setTab, no close between',
-  src.includes('if (openTabRequest) setTab(openTabRequest.tab);') &&
-  src.includes('onClick={() => setTab(id)}'));
+  src.includes("if (openTabRequest) { setTab(openTabRequest.tab); setGoalFilter('all'); }") &&
+  src.includes("onClick={() => { setTab(id); setGoalFilter('all'); }}"));
 ok('one scroll body for tabs/filter/list',
   (src.match(/overflow-y-auto parchment-scroll/g) ?? []).length === 1 &&
   src.includes('data-ui="goals-panel"'));

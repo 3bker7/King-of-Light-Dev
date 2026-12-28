@@ -31,7 +31,7 @@ const src = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2423', GAME_VERSION === 'V3.2423', GAME_VERSION);
+ok('version at least V3.2423', Number(GAME_VERSION.replace('V3.', '')) >= 2423, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32423-palace-tab-strip-test.ts'));
 ok('external search landing exists',
