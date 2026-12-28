@@ -321,6 +321,9 @@ export interface ShopHouseView {
   reservedKg: number;
   reservedLitres: number;
   remainingAr: string;
+  /** V3.2770: used+reserved over capacity named, like warehouse. */
+  surplusExitOnly: boolean;
+  surplusAr: string;
   stockLinesAr: string[];
   ledger: {
     running: ShopLedgerLine;
@@ -353,6 +356,8 @@ export function shopHouseView(args: {
     effective[good as StorageGood] =
       (effective[good as StorageGood] ?? 0) + (qty ?? 0);
   }
+  const remaining = remainingCapacity(effective, SHOP_CAPACITY);
+  const surplusExitOnly = remaining.weightGrams < 0 || remaining.volumeMl < 0;
   return {
     ownerAr: isPrivate
       ? `صاحب المحل: ${args.ownerNameAr ?? 'مواطن من الشعب'}`
@@ -364,7 +369,14 @@ export function shopHouseView(args: {
     usedLitres: Math.round((used.volumeMl / 1000) * 10) / 10,
     reservedKg: Math.round((reserved.weightGrams / 1000) * 10) / 10,
     reservedLitres: Math.round((reserved.volumeMl / 1000) * 10) / 10,
-    remainingAr: signedCapacityAr(remainingCapacity(effective, SHOP_CAPACITY)),
+    remainingAr: signedCapacityAr(remaining),
+    // V3.2770: reserved 270kg beside capacity 20kg read as a
+    // contradiction (food sim 2026-12-26) — name it surplus
+    // exit-only exactly like the warehouse view; no confiscation.
+    surplusExitOnly,
+    surplusAr: surplusExitOnly
+      ? 'فوق السعة: خروج بس، بلا مصادرة.'
+      : 'جوه السعة: الدخول والخروج بحد الوزن والحجم معًا.',
     stockLinesAr: Object.entries(args.stock)
       .filter(([, qty]) => (qty ?? 0) > 0)
       // V3.1949: stock quantity names its counted noun (وحدة).

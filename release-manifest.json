@@ -1,6 +1,6 @@
 {
- "version": "V3.2769",
- "digest": "79cfd9ccdac8e91aa1974818cb2d050525b03734448f4f072878bf755e4a525a",
+ "version": "V3.2770",
+ "digest": "88cc73e2880a2218f03c9b0b4866bfb9ba593603b14f3676b7b67332b150aa02",
  "files": [
   {
    "path": "index.html",
@@ -1036,8 +1036,8 @@
   },
   {
    "path": "src/components/HousePanels.tsx",
-   "sha256": "66231352200e15df59a18cb235651dc96a742f449255f389bbbe52aadaa26892",
-   "size": 8784,
+   "sha256": "0fed8c483d7a4949f73f42d0c1e44aa375aaf04fd79f44868fb2f94327f01c28",
+   "size": 8906,
    "class": "src"
   },
   {
@@ -1654,8 +1654,8 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "6478d8e87da3f6309fa654c36d5e6500ee294f261f4e3acff62d7d554c0655c5",
-   "size": 30796,
+   "sha256": "64694bb683c5b745270f5c6d243c639d58547e27d32dec5d29d05db74ccebf66",
+   "size": 31433,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "109936874658fff3b6f4e0b0dc3d75da059cc0f77097459b1a695ed73b9ca3d0",
+   "sha256": "3107e4221bf8664f46bdbca9f7ce8581ae504ca40c6b90a0cb73a3f8b38cab1f",
    "size": 15543,
    "class": "src"
   },

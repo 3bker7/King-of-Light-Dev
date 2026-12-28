@@ -141,6 +141,9 @@ export function ShopHousePanel({
       <WarehouseShopCard view={warehouseShopView} />
       <div>{view.ownerAr}</div>
       <CapacityLines view={view} />
+      <div className={view.surplusExitOnly ? 'text-[#A83629] font-extrabold' : ''}>
+        {view.surplusAr}
+      </div>
       {/* V3.800: each stocked good on its own visual line, like the
           warehouse batches — joining them broke احمد's 12-word law
           once six goods were stocked. */}

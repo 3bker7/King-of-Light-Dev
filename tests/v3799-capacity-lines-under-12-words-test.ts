@@ -63,6 +63,6 @@ check('shop and warehouse both use the shared capacity block',
 check('old one-line capacity shape is gone',
   !panel.includes('لتر · {view.remainingAr}'));
 
-check('version is V3.799', GAME_VERSION === 'V3.799', GAME_VERSION);
+check('version at least V3.799', Number(GAME_VERSION.replace('V3.', '')) >= 799, GAME_VERSION);
 console.log(`\n==== V3.799 CAPACITY LINES UNDER 12 WORDS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);
