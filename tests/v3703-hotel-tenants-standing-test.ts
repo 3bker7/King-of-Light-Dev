@@ -6,7 +6,7 @@ import { createFreshGameState } from '../src/game/gameState';
 import { hotelTenantsView } from '../src/game/hotelView';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let fails=0; const ok=(n:string,c:boolean,d='')=>{if(!c){fails++;console.log('FAIL',n,d);}};
-ok('version >=V3.703', parseFloat(GAME_VERSION.slice(1))>=3.703, GAME_VERSION);
+ok('version >=V3.703', Number(GAME_VERSION.replace('V3.', '')) >= 703, GAME_VERSION);
 const base:any=createFreshGameState(Date.UTC(2026,11,17,12),11);
 const plot=base.cubes.find((c:any)=>c.owner==='player');
 const tenant={...base.citizens[0], homeCubeId:null, hotelCubeId:plot.id};

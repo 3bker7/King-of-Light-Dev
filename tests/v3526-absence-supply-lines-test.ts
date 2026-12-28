@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.526', parseFloat(GAME_VERSION.slice(1)) >= 3.526, GAME_VERSION);
+ok('version >=V3.526', Number(GAME_VERSION.replace('V3.', '')) >= 526, GAME_VERSION);
 let long = 0;
 for (const f of ['src/game/absenceClock.ts', 'src/game/supplyContracts.ts', 'src/game/materialRequests.ts', 'src/game/taxPolicy.ts', 'src/game/health.ts']) {
 const src = readFileSync(f, 'utf8').replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');

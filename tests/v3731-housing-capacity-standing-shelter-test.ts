@@ -15,7 +15,7 @@ import type { Citizen, Cube } from '../src/game/types';
 
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.731', parseFloat(GAME_VERSION.slice(1)) >= 3.731, GAME_VERSION);
+ok('version >=V3.731', Number(GAME_VERSION.replace('V3.', '')) >= 731, GAME_VERSION);
 
 const fresh = createFreshGameState(99);
 const template = fresh.citizens[0];

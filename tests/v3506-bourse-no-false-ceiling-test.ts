@@ -12,7 +12,7 @@ let fails = 0;
 const ok = (n: string, c: boolean, d = '') => {
   if (!c) { fails++; console.log('FAIL', n, d); }
 };
-ok('version >=V3.506', parseFloat(GAME_VERSION.slice(1)) >= 3.506, GAME_VERSION);
+ok('version >=V3.506', Number(GAME_VERSION.replace('V3.', '')) >= 506, GAME_VERSION);
 
 const panel = readFileSync('src/components/BoursePanel.tsx', 'utf8');
 const story = readFileSync('src/game/marketStory.ts', 'utf8');

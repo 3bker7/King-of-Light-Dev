@@ -6,7 +6,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 import * as advisor from '../src/game/advisor';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.535', parseFloat(GAME_VERSION.slice(1)) >= 3.535, GAME_VERSION);
+ok('version >=V3.535', Number(GAME_VERSION.replace('V3.', '')) >= 535, GAME_VERSION);
 const fn = (advisor as any).advisorUnburiedCount;
 ok('advisorUnburiedCount exported', typeof fn === 'function');
 if (typeof fn === 'function') {

@@ -8,7 +8,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 import type { Citizen } from '../src/game/types';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.520', parseFloat(GAME_VERSION.slice(1)) >= 3.520, GAME_VERSION);
+ok('version >=V3.520', Number(GAME_VERSION.replace('V3.', '')) >= 520, GAME_VERSION);
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);
 const mosque = fresh.cubes.find((c) => c.themeId === 'mosque')!;

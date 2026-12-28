@@ -8,7 +8,7 @@ let fails = 0;
 const ok = (n: string, c: boolean, d = '') => {
   if (!c) { fails++; console.log('FAIL', n, d); }
 };
-ok('version >=V3.505', parseFloat(GAME_VERSION.slice(1)) >= 3.505, GAME_VERSION);
+ok('version >=V3.505', Number(GAME_VERSION.replace('V3.', '')) >= 505, GAME_VERSION);
 
 const files = [
   'src/components/BankOverlay.tsx',

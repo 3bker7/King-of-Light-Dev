@@ -8,7 +8,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 import * as people from '../src/game/people';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.536', parseFloat(GAME_VERSION.slice(1)) >= 3.536, GAME_VERSION);
+ok('version >=V3.536', Number(GAME_VERSION.replace('V3.', '')) >= 536, GAME_VERSION);
 const fn = (people as any).getPantryFoodTotal;
 ok('getPantryFoodTotal exported', typeof fn === 'function');
 if (typeof fn === 'function') {

@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.528', parseFloat(GAME_VERSION.slice(1)) >= 3.528, GAME_VERSION);
+ok('version >=V3.528', Number(GAME_VERSION.replace('V3.', '')) >= 528, GAME_VERSION);
 let long = 0;
 for (const f of ['src/net/adminConsole.ts', 'src/components/AdminConsolePanel.tsx', 'src/game/adminConsole.ts', 'src/game/capacityLedger.ts', 'src/game/integrationAudit.ts']) {
 const src = readFileSync(f, 'utf8').replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');

@@ -18,7 +18,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped >=V3.502', parseFloat(GAME_VERSION.slice(1)) >= 3.502, GAME_VERSION);
+check('version stamped >=V3.502', Number(GAME_VERSION.replace('V3.', '')) >= 502, GAME_VERSION);
 
 const planFor = (citizen: any) => computeInvestmentPlan({
   citizen, landPrice: 20, crownPlotPrice: 80, themeId: 'shop' as any,

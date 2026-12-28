@@ -6,7 +6,7 @@ let fails = 0;
 const ok = (n: string, c: boolean, d = '') => {
   if (!c) { fails++; console.log('FAIL', n, d); }
 };
-ok('version >=V3.513', parseFloat(GAME_VERSION.slice(1)) >= 3.513, GAME_VERSION);
+ok('version >=V3.513', Number(GAME_VERSION.replace('V3.', '')) >= 513, GAME_VERSION);
 const files = [
   'src/game/placementValidity.ts',
   'src/components/BuildDock.tsx',

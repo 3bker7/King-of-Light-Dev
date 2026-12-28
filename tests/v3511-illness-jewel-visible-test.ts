@@ -10,7 +10,7 @@ let fails = 0;
 const ok = (n: string, c: boolean, d = '') => {
   if (!c) { fails++; console.log('FAIL', n, d); }
 };
-ok('version >=V3.511', parseFloat(GAME_VERSION.slice(1)) >= 3.511, GAME_VERSION);
+ok('version >=V3.511', Number(GAME_VERSION.replace('V3.', '')) >= 511, GAME_VERSION);
 
 const sick = (diseaseId: string, contractedMonth: number, stage = 1) =>
   ({ illness: { diseaseId, contractedMonth, stage, monthsSick: 0, treatedMonths: 0 } }) as never;

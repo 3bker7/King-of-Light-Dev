@@ -6,7 +6,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 import { computeCitizenInfluence } from '../src/game/people';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.532', parseFloat(GAME_VERSION.slice(1)) >= 3.532, GAME_VERSION);
+ok('version >=V3.532', Number(GAME_VERSION.replace('V3.', '')) >= 532, GAME_VERSION);
 const card = readFileSync('src/components/CitizenCard.tsx', 'utf8');
 ok('card imports influence', card.includes('computeCitizenInfluence'));
 ok('card labels influence', card.includes('نفوذه ووزن رأيه'));

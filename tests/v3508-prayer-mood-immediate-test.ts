@@ -13,7 +13,7 @@ const ok = (n: string, c: boolean, d = '') => {
   if (c) console.log('ok -', n);
   else { fails++; console.log('FAIL', n, d); }
 };
-ok('version >=V3.508', parseFloat(GAME_VERSION.slice(1)) >= 3.508, GAME_VERSION);
+ok('version >=V3.508', Number(GAME_VERSION.replace('V3.', '')) >= 508, GAME_VERSION);
 
 const fresh = createFreshGameState(1_700_000_000_000, 1_700_000_000_000, undefined, true, undefined, true);
 let crossing: GameState = {

@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let fails = 0;
 const ok = (n: needs, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.519', parseFloat(GAME_VERSION.slice(1)) >= 3.517, GAME_VERSION);
+ok('version >=V3.519', Number(GAME_VERSION.replace('V3.', '')) >= 517, GAME_VERSION);
 let long = 0;
 for (const f of ['src/net/worldEmbassies.ts', 'src/net/worldMarket.ts', 'src/App.tsx', 'src/game/businessSignals.ts', 'src/game/kingdomShape.ts', 'src/game/dailyBond.ts', 'src/game/privateLand.ts']) {
 const src = readFileSync(f, 'utf8');

@@ -14,7 +14,7 @@ const check = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
-check('version >=V3.504', parseFloat(GAME_VERSION.slice(1)) >= 3.504, GAME_VERSION);
+check('version >=V3.504', Number(GAME_VERSION.replace('V3.', '')) >= 504, GAME_VERSION);
 
 const fresh: any = createFreshGameState(1_700_000_000_000, 11, undefined, undefined, undefined, true);
 const base: any = {

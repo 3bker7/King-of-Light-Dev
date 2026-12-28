@@ -9,7 +9,7 @@ import { computeProvinces } from '../src/game/provinces';
 import { GAME_VERSION } from '../src/game/updateGuard';
 import type { Citizen, Cube } from '../src/game/types';
 let fails=0; const ok=(n:string,c:boolean,d='')=>{if(!c){fails++;console.log('FAIL',n,d);}};
-ok('version >=V3.742', parseFloat(GAME_VERSION.slice(1))>=3.742, GAME_VERSION);
+ok('version >=V3.742', Number(GAME_VERSION.replace('V3.', '')) >= 742, GAME_VERSION);
 const fresh=createFreshGameState(99); const TM=fresh.totalMonths; const t=fresh.citizens[0];
 const person=(over:Partial<Citizen>={}):Citizen=>({...t,id:401,birthMonth:TM-360,householdId:401,spouseId:null,parentIds:null,jobCubeId:null,jobSlot:null,jobThemeId:null,employerId:null,homeCubeId:null,hotelCubeId:null,housingRequestMonth:TM-3,inCamp:false,attrs:{...t.attrs,health:90},...over});
 const stateWith=(cube0:Partial<Cube>,citizen:Citizen)=>({...fresh,citizens:[citizen],population:1,cubes:fresh.cubes.map((c,i)=>i===0?{...c,owner:'player' as Cube['owner'],degraded:false,secondThemeId:null,...cube0}:c)});
