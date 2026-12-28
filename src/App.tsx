@@ -2313,7 +2313,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             setLocalSaveFailed(true);
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
-            setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            setAuthError('تعذر حفظ نسخة احتياطية — مملكتك لم تتغير، حاول تاني');
             return;
           }
           const backup = backupLocalSaveBeforeIdentitySwap({
@@ -2329,7 +2329,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
           if (!backup.ok) {
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
-            setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            setAuthError('تعذر حفظ نسخة احتياطية — مملكتك لم تتغير، حاول تاني');
             return;
           }
           if (!saveGameToStorage(hydrated, 'identity-swap')) {
@@ -2364,7 +2364,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             setLocalSaveFailed(true);
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
-            setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            setAuthError('تعذر حفظ نسخة احتياطية — مملكتك لم تتغير، حاول تاني');
             return;
           }
           const backup = backupLocalSaveBeforeIdentitySwap({
@@ -2380,7 +2380,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
           if (!backup.ok) {
             setCloudSyncStatus('failed');
             setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
-            setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+            setAuthError('تعذر حفظ نسخة احتياطية — مملكتك لم تتغير، حاول تاني');
             return;
           }
           if (!saveGameToStorage(fresh, 'identity-swap')) {
@@ -2443,7 +2443,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
               setLocalSaveFailed(true);
               setCloudSyncStatus('failed');
               setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
-              setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+              setAuthError('تعذر حفظ نسخة احتياطية — مملكتك لم تتغير، حاول تاني');
               return;
             }
             backup = backupLocalSaveBeforeIdentitySwap({
@@ -2459,7 +2459,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             if (!backup.ok) {
               setCloudSyncStatus('failed');
               setEntryCloudGate((prev) => applyEntryCloudGate(prev, { uid: worldUser.uid, status: 'failed', epoch: gateEpoch }, identityEpochRef.current));
-              setAuthError('تعذر حفظ نسخة احتياطية من مملكتك على الجهاز — لم نغيّر مملكتك، حاول تاني');
+              setAuthError('تعذر حفظ نسخة احتياطية — مملكتك لم تتغير، حاول تاني');
               return;
             }
           }
