@@ -697,12 +697,18 @@ export function getBuildingAnchors(
     // centre), outside the footprint so nobody clips the
     // hall, 0.9u from its edge; personal offset + station
     // cap = 1.0u from the own spot, inside the 1.8
-    // far-from-work cut. Indoor-service crews
-    // (restaurant/hotel/theater) stay on the doorstep:
-    // they enter and work hidden inside the building.
+    // far-from-work cut.
+    // V3.2779: indoor-service crews (restaurant 2,
+    // hotel 3, theater 2) also get one door-line spot
+    // each — they enter and work hidden inside, but the
+    // whole crew claimed the single doorstep point and
+    // stacked at the door; inventory guard v32779.
     case 'blacksmith':
     case 'workshop':
-    case 'grand_market': {
+    case 'grand_market':
+    case 'restaurant':
+    case 'hotel':
+    case 'theater': {
       const spread = footprint === 'half' ? 1.2 : 1.6;
       const flank = (sign: number): AnchorPoint =>
         approachOffset.dRow !== 0
@@ -726,15 +732,12 @@ export function getBuildingAnchors(
     case 'well':
     case 'shop':
     case 'bakery':
-    case 'restaurant':
     case 'cafe':
     case 'jeweler':
     case 'trade_office':
-    case 'hotel':
     case 'warehouse_bldg':
     case 'clinic':
     case 'school':
-    case 'theater':
     case 'mosque':
     case 'garden':
     default:

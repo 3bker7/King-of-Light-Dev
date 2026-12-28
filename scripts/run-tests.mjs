@@ -1920,6 +1920,7 @@ export const CURATED = [
   'tests/v32776-open-goals-manual-claim-test.ts',
   'tests/v32777-work-clip-at-workplace-test.ts',
   'tests/v32778-search-synonyms-test.ts',
+  'tests/v32779-worker-spot-inventory-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
