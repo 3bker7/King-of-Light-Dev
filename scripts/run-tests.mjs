@@ -1958,6 +1958,7 @@ export const CURATED = [
   'tests/v32814-entry-loading-text-pin-test.ts',
   'tests/v32815-search-duplicates-test.ts',
   'tests/v32816-visit-unpublished-no-template-test.ts',
+  'tests/v32817-origin-visa-unknown-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

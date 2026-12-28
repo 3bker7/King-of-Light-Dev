@@ -335,10 +335,11 @@ export function applyVisaDepartureLocally(
   const carriedWealth = safeWealth - VISA_FEE_GOLD;
   // V3.350: the snapshot carries the mother-kingdom origin. A citizen
   // with a documented origin keeps it across moves (historical
-  // snapshot); a citizen born here (or of unknown origin) departing
-  // from this kingdom carries THIS kingdom as his documented origin
-  // — only when her real name, king and coordinates are on record,
-  // never invented defaults.
+  // snapshot); a citizen born here departing from this kingdom
+  // carries THIS kingdom as his documented origin — only when her
+  // real name, king and coordinates are on record, never invented
+  // defaults. V3.2817: unknown origin stays unknown (empire); it
+  // is never converted into this kingdom's nationality.
   const priorOrigin = sanitizeCitizenOrigin(citizen.origin, {
     expectedBirthMonth: citizen.birthMonth,
     arrivedDay: citizen.arrivedDay ?? null,
@@ -346,7 +347,7 @@ export function applyVisaDepartureLocally(
   const senderOrigin: CitizenOrigin | undefined =
     priorOrigin.kind === 'documented'
       ? priorOrigin
-      : state.kingdomNameAr && state.rulerName && state.myWorldPos
+      : priorOrigin.kind === 'born_here' && state.kingdomNameAr && state.rulerName && state.myWorldPos
         ? sanitizeCitizenOrigin({
             kind: 'documented',
             countryNameAr: state.kingdomNameAr,

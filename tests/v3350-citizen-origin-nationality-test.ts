@@ -218,7 +218,7 @@ check(
 // 6. Departure snapshot: born-here citizen carries THIS kingdom;
 //    documented citizen keeps his mother kingdom across moves.
 const richBorn = citizen({
-  id: 501, name: 'مولود غني', wealth: 100,
+  id: 501, name: 'مولود غني', wealth: 100, birthMonth: TM - 30, arrivedDay: null,
   origin: { kind: 'born_here', birthMonth: TM - 30 },
 });
 const depState = {
