@@ -24,7 +24,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const panel = readFileSync('src/components/DevNewsPanel.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2442', GAME_VERSION === 'V3.2442', GAME_VERSION);
+ok('version at least V3.2442', Number(GAME_VERSION.replace('V3.', '')) >= 2442, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32442-notifications-open-doors-test.ts'));
 ok('return pill opens through handler',

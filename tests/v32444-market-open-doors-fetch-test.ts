@@ -24,7 +24,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const overlay = readFileSync('src/components/MarketOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2444', GAME_VERSION === 'V3.2444', GAME_VERSION);
+ok('version at least V3.2444', Number(GAME_VERSION.replace('V3.', '')) >= 2444, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32444-market-open-doors-fetch-test.ts'));
 ok('return pill fetches after opening',

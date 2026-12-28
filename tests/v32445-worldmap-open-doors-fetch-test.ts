@@ -30,7 +30,7 @@ const fetcher = app.slice(
   app.indexOf('const refreshEmbassyAndMapState'),
   app.indexOf('const handleListMarketResource'));
 
-ok('version is V3.2445', GAME_VERSION === 'V3.2445', GAME_VERSION);
+ok('version at least V3.2445', Number(GAME_VERSION.replace('V3.', '')) >= 2445, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32445-worldmap-open-doors-fetch-test.ts'));
 ok('return pill fetches after opening',

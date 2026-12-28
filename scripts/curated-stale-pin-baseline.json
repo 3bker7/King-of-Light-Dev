@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32440-market-seller-filter-stale-test.ts",
-  "tests/v32441-world-panel-error-stale-test.ts",
-  "tests/v32442-notifications-open-doors-test.ts",
-  "tests/v32443-golden-meta-settings-doors-test.ts",
-  "tests/v32444-market-open-doors-fetch-test.ts",
-  "tests/v32445-worldmap-open-doors-fetch-test.ts",
   "tests/v32446-embassy-open-doors-fetch-test.ts",
   "tests/v32447-worldmap-error-face-test.ts",
   "tests/v32448-worldmap-transition-error-clear-test.ts",

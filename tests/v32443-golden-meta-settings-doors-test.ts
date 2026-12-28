@@ -24,7 +24,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const modal = readFileSync('src/components/Modals.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2443', GAME_VERSION === 'V3.2443', GAME_VERSION);
+ok('version at least V3.2443', Number(GAME_VERSION.replace('V3.', '')) >= 2443, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32443-golden-meta-settings-doors-test.ts'));
 ok('return pill refreshes golden meta before opening',
