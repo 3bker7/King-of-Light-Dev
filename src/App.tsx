@@ -3991,7 +3991,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   // when none does (past the 36-body cap the press used to die).
   // An id mismatch never opens another citizen; an absent id
   // opens nothing.
-  const handleSelectCitizenByRegistryId = (citizenId: number) => {
+  const handleSelectCitizenByRegistryId = (citizenId: number, followCamera = false) => {
     const agentId = worldRef.current?.getAgentIdForCitizen(citizenId) ?? null;
     const selection = resolveCitizenFile({
       citizenId,
@@ -4004,7 +4004,11 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     if (!selection) return;
     setSelectedCubeId(null);
     setKingdomCardOpen(false);
-    setFollowCitizenId(null);
+    // V3.2810: search leads straight to the person —
+    // camera follows his live agent; other doors keep
+    // the old no-follow behaviour.
+    setFollowCitizenId(followCamera && selection.kind === 'agent'
+      ? selection.agentId : null);
     if (selection.kind === 'agent') {
       setSelectedRegistryCitizenId(null);
       setSelectedCitizenId(selection.agentId);
@@ -5987,7 +5991,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
               // the registry id raw opened a different citizen's card.
               setSearchPanelOpen(false);
               setSelectedCubeId(null);
-              handleSelectCitizenByRegistryId(id);
+              handleSelectCitizenByRegistryId(id, true);
             }}
             onSearchLand={(cubeId, themeId) => {
               // V3.2467: as the citizen door above.
