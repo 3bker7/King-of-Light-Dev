@@ -23,7 +23,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2318', GAME_VERSION === 'V3.2318', GAME_VERSION);
+ok('version at least V3.2318', Number(GAME_VERSION.replace('V3.', '')) >= 2318, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32318-toast-anchor-mute-test.ts'"));
@@ -32,9 +32,9 @@ ok('portrait anchor scene-top+52, old 96 gone',
   toasts.includes('max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]') &&
   !toasts.includes('top-[96px]'));
 ok('desktop top-14 unchanged', toasts.includes('fixed top-14'));
-ok('muted hides portrait only',
+ok('muted hides every orientation (V3.2762)',
   toasts.includes('muted') &&
-  toasts.includes('max-sm:portrait:hidden'));
+  toasts.includes("${muted ? 'hidden' : ''}"));
 ok('close 44 and one aria-label kept, no new label',
   toasts.includes('min-w-11 min-h-11') &&
   (toasts.match(/aria-label/g) ?? []).length === 1);

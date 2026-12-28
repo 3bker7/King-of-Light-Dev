@@ -29,7 +29,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2321', GAME_VERSION === 'V3.2321', GAME_VERSION);
+ok('version at least V3.2321', Number(GAME_VERSION.replace('V3.', '')) >= 2321, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32321-toast-mute-building-info-test.ts'"));
@@ -45,9 +45,9 @@ ok('card geometry source z-50 modal 340 85dvh',
   card.includes('aria-modal="true"') &&
   card.includes('max-w-[340px] max-h-[85dvh]'));
 const toasts = readFileSync('src/components/Toasts.tsx', 'utf8');
-ok('anchor + portrait-only hide kept',
+ok('anchor + all-orientation hide kept (V3.2762)',
   toasts.includes('max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]') &&
-  toasts.includes('max-sm:portrait:hidden') &&
+  toasts.includes("${muted ? 'hidden' : ''}") &&
   toasts.includes('z-[95]') &&
   toasts.includes('pointer-events-auto'));
 ok('one aria-label kept, no new label',

@@ -4,6 +4,7 @@ import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { TutorialOverlay, TutorialGuide } from './components/TutorialOverlay';
 import { loadTutorialProgress, saveTutorialProgress, migrateLegacyTutorialProgress, restartTutorialProgress, TUTORIAL_MAIN_STEPS, tutorialNextStep, practiceBuildingThemes, tutorialAutoStepsOff, tutorialSettingsChanged, tutorialBourseResourceCounts, tutorialMarketListingCounts, tutorialStockResourceCounts, tutorialBankSectionCounts, tutorialEmbassyCardCounts, tutorialProvinceCounts, tutorialDiamondPackageCounts, tutorialPalaceOfficeCounts, edgeOpenedFlags, pickTutorialFlyMark, tutorialGuidePlaceDecision, tutorialSatisfactionReasonCounts, tutorialObjectivesUseCounts, tutorialAdvisorFirstStepCounts, tutorialNotificationCounts, tutorialWorldMapKingdomCounts, tutorialLevelDetailsCounts, type TutorialSettingsSnapshot } from './game/tutorial';
 import { AwayReport } from './components/AwayReport';
+import { awayReportSignature, shouldShowAwayReport } from './game/awayReportDismiss';
 import { BuildDock } from './components/BuildDock';
 import { BuildingInfoCard } from './components/BuildingInfoCard';
 import { wageFactorFor } from './game/wagePressure';
@@ -497,6 +498,13 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
   const [awayReport, setAwayReport] = useState<AwayReportData | null>(
     initRef.current.initialAwayReport
   );
+  // V3.2762: a dismissed absence window stays closed — late
+  // cloud/world setters must not resurrect the same report.
+  const dismissedAwayReportRef = useRef<string | null>(null);
+  const closeAwayReport = () => {
+    dismissedAwayReportRef.current = awayReportSignature(awayReport);
+    setAwayReport(null);
+  };
   const [absenceGate, setAbsenceGate] = useState<{
     saved: PersistedSaveData;
     status: 'checking' | 'untrusted';
@@ -2028,7 +2036,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
       save: result.restored,
       toastMessage: 'اتحسبت غيبتك بالوقت الصح',
     });
-    if (result.awayReport) setAwayReport(result.awayReport);
+    if (shouldShowAwayReport(result.awayReport, dismissedAwayReportRef.current)) setAwayReport(result.awayReport);
   };
   // V3.2371: one in-flight sample at a time (boot/interval/
   // visibility/manual must not stack retry loops), and bounded
@@ -2132,7 +2140,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
     });
     absenceGateRef.current = null;
     setAbsenceGate(null);
-    if (gate.report) {
+    if (gate.report && shouldShowAwayReport(gate.report, dismissedAwayReportRef.current)) {
       setAwayReport({
         ...gate.report,
         absence: gate.report.absence
@@ -2331,7 +2339,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             day: hydrated.day,
             population: hydrated.population,
           });
-          if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
+          if (shouldShowAwayReport(settledCloud.awayReport, dismissedAwayReportRef.current)) setAwayReport(settledCloud.awayReport);
           workingState = hydrated;
           lastSyncedMonthRef.current = hydrated.totalMonths;
           dispatch({
@@ -2464,7 +2472,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
               population: hydrated.population,
             });
           }
-          if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
+          if (shouldShowAwayReport(settledCloud.awayReport, dismissedAwayReportRef.current)) setAwayReport(settledCloud.awayReport);
           workingState = hydrated;
           lastSyncedMonthRef.current = hydrated.totalMonths;
           dispatch({
@@ -3450,7 +3458,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
           setAdviceNoticeAr(null);
           break;
         case 'away-report':
-          setAwayReport(null);
+          closeAwayReport();
           break;
         case 'admin':
           setAdminConsoleOpen(false);
@@ -6878,7 +6886,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
       {/* V3.2378: waits behind the entry screen — the
           report data stays, it shows once entered. */}
       {entered && awayReport && (
-        <AwayReport report={awayReport} onClose={() => setAwayReport(null)} />
+        <AwayReport report={awayReport} onClose={closeAwayReport} />
       )}
 
       {/* V3.2409: waits behind the entry screen like the away

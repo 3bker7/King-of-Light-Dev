@@ -1903,6 +1903,7 @@ export const CURATED = [
   'tests/v32759-v3436-night-band-test.ts',
   'tests/v32760-v3437-night-text-test.ts',
   'tests/v32761-goal-tab-nature-test.ts',
+  'tests/v32762-away-report-dismiss-toast-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

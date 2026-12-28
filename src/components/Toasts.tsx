@@ -30,7 +30,9 @@ export function Toasts({
   // kingdom card or an away/level/advisor modal is open.
   // V3.2321: and while the read-only building info
   // card (z-50 modal) is open.
-  // Landscape/desktop keep top-14.
+  // V3.2762: muted hides in every orientation — landscape
+  // toasts sat over the away modal close button (Instinct
+  // 2026-12-28, 1600x813). Returns undismissed on close.
   // V3.438 Instinct: a bridge-split success was not seen. The newest
   // action verdict always renders, even if older toasts fill the stack.
   const newestAction = [...toasts].reverse().find((t) =>
@@ -41,7 +43,7 @@ export function Toasts({
   }
 
   return (
-    <div data-ui="toasts" className={`fixed top-14 max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none ${muted ? 'max-sm:portrait:hidden' : ''}`}>
+    <div data-ui="toasts" className={`fixed top-14 max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none ${muted ? 'hidden' : ''}`}>
       {visibleToasts.map((toast) => {
         const Icon =
           toast.tone === 'success'

@@ -1,6 +1,6 @@
 {
- "version": "V3.2761",
- "digest": "50da7e811ddac6b2d88e0c33d28a75e8eb9ab7a7f037bc06afb1440884c6c626",
+ "version": "V3.2762",
+ "digest": "f5c870bc38ff828030567eb77fe3b49cb68f71aeda417192d094d7efae1817cb",
  "files": [
   {
    "path": "index.html",
@@ -208,8 +208,8 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "632eb11e107426be4f55bd004c4734594f99a806d7383b5f9fb61854f9bd2b79",
-   "size": 324603,
+   "sha256": "b70109d2ace0747a5083e9c8bef85aeb50065a14e758aa221c5e06e8d780407b",
+   "size": 325228,
    "class": "src"
   },
   {
@@ -1150,8 +1150,8 @@
   },
   {
    "path": "src/components/Toasts.tsx",
-   "sha256": "700900495f1de6cbad493b5ec65327475b819d3ec5d7a7637220f486fed7a63d",
-   "size": 4246,
+   "sha256": "6dc2bbb855e4ae1c95299e8ad67dccf97bedcf81dbeba2b1a32a77edac87f036",
+   "size": 4372,
    "class": "src"
   },
   {
@@ -1326,6 +1326,12 @@
    "path": "src/game/audio.ts",
    "sha256": "f73b8398aefd76df3958d932824a04f80058ac23744a7306382579670e82eae0",
    "size": 3098,
+   "class": "src"
+  },
+  {
+   "path": "src/game/awayReportDismiss.ts",
+   "sha256": "80a984bb235e61a741409012939531a174fbc60adeaa15cf0f25f1ee92e42bd0",
+   "size": 881,
    "class": "src"
   },
   {
@@ -2422,7 +2428,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "af1d0ad312c3207290187fc75e5a3d0ab0a22fc237d40c4e432774c60cf6cea5",
+   "sha256": "ecb1d66fcc7b767f71cd0452feec2e20b2e64c49a718c4acb2b36ca9e8c37422",
    "size": 15543,
    "class": "src"
   },

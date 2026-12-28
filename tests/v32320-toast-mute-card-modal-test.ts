@@ -29,7 +29,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2320', GAME_VERSION === 'V3.2320', GAME_VERSION);
+ok('version at least V3.2320', Number(GAME_VERSION.replace('V3.', '')) >= 2320, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32320-toast-mute-card-modal-test.ts'"));
@@ -49,9 +49,9 @@ ok('ambient dismiss still pauses while muted',
 const toasts = readFileSync('src/components/Toasts.tsx', 'utf8');
 ok('dead prop removed from Toasts',
   !toasts.includes('hasOverlayCard'));
-ok('anchor + portrait-only hide kept',
+ok('anchor + all-orientation hide kept (V3.2762)',
   toasts.includes('max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)]') &&
-  toasts.includes('max-sm:portrait:hidden'));
+  toasts.includes("${muted ? 'hidden' : ''}"));
 ok('one aria-label kept, no new label',
   (toasts.match(/aria-label/g) ?? []).length === 1);
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
