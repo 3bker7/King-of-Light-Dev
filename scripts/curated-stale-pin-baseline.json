@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v31033-entry-guest-absence-ledger-advice-face-test.ts",
-  "tests/v31039-designs-store-static-open-test.ts",
-  "tests/v31041-search-resource-producer-bakery-duplicate-test.ts",
-  "tests/v31044-claim-capacity-advisor-visit-face-test.ts",
-  "tests/v31045-return-pill-panel-names-test.ts",
-  "tests/v31046-entry-guest-absence-ledger-advice-face-test.ts",
   "tests/v31054-citizen-file-nonvisible-test.ts",
   "tests/v31061-unified-panel-close-return-test.ts",
   "tests/v31062-full-panel-owner-order-test.ts",

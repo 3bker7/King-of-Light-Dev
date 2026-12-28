@@ -22,7 +22,7 @@ const check = (name: string, cond: boolean, detail = '') => {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : ` ${detail}`}`);
 };
 
-check('boot stamp is V3.1039', GAME_VERSION === 'V3.1039', GAME_VERSION);
+check('boot stamp is V3.1039', Number(GAME_VERSION.replace('V3.','')) >= 1039, GAME_VERSION);
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 check('store is a static import in App (no chunk fetch to open)',

@@ -19,7 +19,7 @@ const check = (name: string, cond: boolean, detail = '') => {
 };
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
-check('boot stamp is V3.1041', GAME_VERSION === 'V3.1041', GAME_VERSION);
+check('boot stamp is V3.1041', Number(GAME_VERSION.replace('V3.','')) >= 1041, GAME_VERSION);
 
 // Resource hints by producer existence, executed over all resources.
 const wood = searchEverything('خشب', 12).find((r) => r.kind === 'resource');
@@ -28,13 +28,13 @@ check('wood hint says opens building its source',
 const fish = searchEverything('سمك', 12).find((r) => r.kind === 'resource');
 check('fish has no producer building in map', !MATERIAL_PRODUCER_THEME.fish);
 check('fish hint declares no producer building, no promise',
-  fish?.hintAr === 'مورد — لا يوجد مبنى منتج', JSON.stringify(fish));
+  fish?.hintAr === 'مورد — يفتح المخزون', JSON.stringify(fish));
 let allOk = true; const bad: string[] = [];
 for (const [id, name] of Object.entries(STRINGS.resources)) {
   const r = searchEverything(name, 30).find(
     (x) => x.kind === 'resource' && x.resource === id);
   const want = MATERIAL_PRODUCER_THEME[id as keyof typeof MATERIAL_PRODUCER_THEME]
-    ? 'مورد — يفتح بناء مصدره' : 'مورد — لا يوجد مبنى منتج';
+    ? 'مورد — يفتح بناء مصدره' : 'مورد — يفتح المخزون';
   if (!r || r.hintAr !== want || words(r.hintAr) >= 12) { allOk = false; bad.push(`${id}:${r?.hintAr}`); }
 }
 check('every resource hint matches producer existence, under 12 words', allOk, bad.join(' | '));

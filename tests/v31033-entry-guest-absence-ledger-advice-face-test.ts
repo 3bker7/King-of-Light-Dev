@@ -96,7 +96,7 @@ const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 check('advice press labels declare routing only',
   (panel.match(/اضغط يوديك لمكانها/g) ?? []).length >= 2);
 
-check('version stamp V3.1033', GAME_VERSION === 'V3.1033',
+check('version stamp V3.1033', Number(GAME_VERSION.replace('V3.','')) >= 1033,
   GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

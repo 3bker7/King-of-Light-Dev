@@ -78,7 +78,7 @@ check('dev-news face names your device, not محليًا',
   !news.includes('تعمل محليًا فقط')
   && news.includes('هذه النسخة على جهازك بس.'));
 
-check('version stamp V3.1046', GAME_VERSION === 'V3.1046',
+check('version stamp V3.1046', Number(GAME_VERSION.replace('V3.','')) >= 1046,
   GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

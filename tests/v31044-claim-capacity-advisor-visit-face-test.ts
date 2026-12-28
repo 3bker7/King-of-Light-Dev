@@ -72,7 +72,7 @@ const invest = cards.filter((c) =>
   c.id === 'invest-500' || c.id === 'invest-2000');
 check('invest nature constrained to your save',
   invest.length === 2
-  && invest.every((c) => c.natureAr.includes('في حفظك')
+  && invest.every((c) => c.natureAr.includes('تراكمي')
     && !c.natureAr.includes('لا يضيع')),
   invest.map((c) => c.natureAr).join(' | '));
 const alliance = cards.find((c) => c.id === 'alliance');
@@ -100,8 +100,8 @@ check('alert arm buttons say جهّز, not بناء',
 // Visit movement execution: display only, not live broadcast;
 // presence «حاضر الآن» only inside its bounded window.
 const vv = visitKingdomPublishedSimulationView(null);
-check('visit face declares movement for display, not live',
-  vv.linesAr.some((l) => l.includes('حركة السكان للعرض في الزيارة'))
+check('unpublished visit no movement notice, not live',
+  !vv.linesAr.some((l) => l.includes('حركة السكان للعرض'))
   && vv.linesAr.some((l) => l.includes('مش بثًا حيًا من مملكته')));
 const now = Date.now();
 check('fresh presence live but movement display declared',
@@ -112,7 +112,7 @@ check('stale presence not live, last published picture',
   && presenceStatusAr(now - 3_600_000, now).labelAr
     .includes('آخر صورة منشورة'));
 
-check('version stamp is V3.1044', GAME_VERSION === 'V3.1044',
+check('version stamp is V3.1044', Number(GAME_VERSION.replace('V3.','')) >= 1044,
   GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

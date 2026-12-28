@@ -71,7 +71,7 @@ const labels = [
 check('all return labels under 12 words',
   labels.every((l) => l.split(/\s+/).length < 12), labels.join(' | '));
 
-check('boot stamp V3.1045', GAME_VERSION === 'V3.1045', GAME_VERSION);
+check('boot stamp V3.1045', Number(GAME_VERSION.replace('V3.','')) >= 1045, GAME_VERSION);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
