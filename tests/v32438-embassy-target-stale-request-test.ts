@@ -30,13 +30,13 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const embassy = readFileSync('src/components/EmbassyOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2438', GAME_VERSION === 'V3.2438', GAME_VERSION);
+ok('version at least V3.2438', Number(GAME_VERSION.replace('V3.', '')) >= 2438, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32438-embassy-target-stale-request-test.ts'));
 ok('X/backdrop close clears target',
   app.includes('onClose={() => { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); }}'));
 ok('Escape/replacement close clears target',
-  app.includes("else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); }"));
+  app.includes("else if (kind === 'embassy') { setEmbassyOverlayOpen(false); setEmbassyTargetHostUid(null); setWorldPanelError(null); }"));
 ok('no bare embassy close remains',
   (app.match(/setEmbassyOverlayOpen\(false\);(?!\s*setEmbassyTargetHostUid\(null\);)/g) ?? []).length === 0,
   String((app.match(/setEmbassyOverlayOpen\(false\);(?!\s*setEmbassyTargetHostUid\(null\);)/g) ?? []).length));
@@ -48,8 +48,8 @@ ok('form inits target from stored uid, price 300',
   embassy.includes('initialTargetHostUid && initialTargetHostUid !== myUid') &&
   embassy.includes('useState<number>(300)'));
 ok('manual doors that never cleared exist',
-  app.includes("onOpenAlliance={() => setEmbassyOverlayOpen(true)}") &&
-  app.includes("else if (menuId === 'embassies') setEmbassyOverlayOpen(true);"));
+  app.includes('onOpenAlliance={() => { closeScenePanelsOnPhone(); setEmbassyOverlayOpen(true);') &&
+  app.includes("else if (menuId === 'embassies') { setEmbassyOverlayOpen(true);"));
 ok('panel cap class pinned',
   embassy.includes('max-w-[580px]') &&
   embassy.includes('max-lg:max-h-[calc(100dvh-152px)]'));

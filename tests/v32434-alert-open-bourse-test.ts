@@ -33,7 +33,7 @@ const alerts = readFileSync('src/game/buildingAlerts.ts', 'utf8');
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2434', GAME_VERSION === 'V3.2434', GAME_VERSION);
+ok('version at least V3.2434', Number(GAME_VERSION.replace('V3.', '')) >= 2434, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32434-alert-open-bourse-test.ts'));
 ok('open-bourse routes promise prices only, four hints',
