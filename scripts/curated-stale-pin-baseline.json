@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32123-palace-people-filter-toggle-accessible-test.ts",
-  "tests/v32124-designs-package-card-toggle-accessible-test.ts",
-  "tests/v32125-settings-quality-toggle-accessible-test.ts",
-  "tests/v32126-tutorial-live-celebration-timer-test.ts",
-  "tests/v32127-settings-onoff-toggle-accessible-test.ts",
-  "tests/v32128-kingdom-borders-toggle-accessible-test.ts",
   "tests/v32129-citizen-follow-toggle-accessible-test.ts",
   "tests/v32130-advisor-help-toggle-accessible-test.ts",
   "tests/v32131-tutorial-strong-pulse-reduced-motion-test.ts",
