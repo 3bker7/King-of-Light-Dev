@@ -948,6 +948,19 @@ export function objectiveMatchesGoalFilter(
   const claimed = o.completed && !ready;
   return goalCardMatchesFilter({ ready, claimed }, filter);
 }
+/** V3.2788: the personal goal obeys the same filter law.
+ *  No chosen goal (fresh choices) or a chosen unfinished
+ *  goal is pending; a chosen goal whose claim waits is
+ *  done and ready, never pending. After the claim press
+ *  the chosen goal clears, so there is no claimed state
+ *  to show — fresh choices are pending again. */
+export function personalGoalMatchesGoalFilter(
+  pg: { chosen?: unknown; readyClaim?: boolean } | null | undefined,
+  filter: GoalCardFilter,
+): boolean {
+  const ready = Boolean(pg?.chosen) && pg?.readyClaim === true;
+  return goalCardMatchesFilter({ ready, claimed: false }, filter);
+}
 /** Exact claim ids one claim-all press dispatches, each once. */
 export function readyClaimIdsFromCards(cards: OpenGoalCard[]): string[] {
   return [...new Set(cards

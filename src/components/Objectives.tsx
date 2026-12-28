@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
-import { claimAllBreakdownAr, claimAllReadyCount, goalCardMatchesFilter, objectiveMatchesGoalFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { claimAllBreakdownAr, claimAllReadyCount, goalCardMatchesFilter, objectiveMatchesGoalFilter, openGoalCards, personalGoalMatchesGoalFilter, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { goalsCountAr, goalsObjectCountAr, pointsCountAr } from '../game/countNounAr';
 import { realDayKey } from '../game/kingsCoin';
@@ -468,6 +468,14 @@ export function Objectives({
         const pg = state.personalGoal;
         const effLevel = playerLevelFromState(state);
         const choices = personalGoalChoices(state);
+        // V3.2788: one filter, every goal section — the
+        // personal goal no longer renders under filters
+        // it does not match; the empty slot says so plainly.
+        if (!personalGoalMatchesGoalFilter(pg, goalFilter)) {
+          return (
+            <div aria-live="polite" className="mt-1.5 rounded-2xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 py-3 text-center text-xs font-extrabold text-[#6F5C43]">مفيش هدف شخصي هنا دلوقتي</div>
+          );
+        }
         return (
           <div className="pt-2 mt-1.5 border-t border-[#E3D3AC]">
             <div className="text-xs font-extrabold text-[#2B2118]">

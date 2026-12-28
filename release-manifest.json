@@ -1,6 +1,6 @@
 {
- "version": "V3.2787",
- "digest": "beb3ab31560986bfda6f3854f16d9c017864b82373e29c0514973e0e40a6c682",
+ "version": "V3.2788",
+ "digest": "64560f8a754635ed9473d608f0a04f0d7f86d1df6f70c44a6c521e369c3da587",
  "files": [
   {
    "path": "index.html",
@@ -1084,8 +1084,8 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "711d43866e464a5f1f21936b2c1fc4c9fb49740d2358dd93a1cf7f60c5106076",
-   "size": 32326,
+   "sha256": "d92f5b292a2547bcbe058dd472b4a890d3e97712899cd5a7e1f26145b09e12a6",
+   "size": 32854,
    "class": "src"
   },
   {
@@ -2044,8 +2044,8 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "323bb2740c10866179096609f8c924360f17d7c68cbddf47511b200491b6eea3",
-   "size": 76006,
+   "sha256": "efb8f41b11d172c2f2d803c1e41a720b4579dd5413e32108d03d7c4bc63707c2",
+   "size": 76632,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5fbd444e27c787eeeb06bca9c00ff7efa53878d7b7791abd87d24de6418be95d",
+   "sha256": "da3e970ee0a5fbce7ce3123f149dc6c25e50d54271b6307ab49a41f78d577783",
    "size": 15543,
    "class": "src"
   },

@@ -1929,6 +1929,7 @@ export const CURATED = [
   'tests/v32785-search-individual-goals-test.ts',
   'tests/v32786-perf-overlay-plain-player-test.ts',
   'tests/v32787-goals-filter-level-objectives-test.ts',
+  'tests/v32788-goals-filter-personal-goal-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
