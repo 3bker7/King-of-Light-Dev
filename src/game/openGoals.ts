@@ -934,6 +934,20 @@ export function goalCardMatchesFilter(
     : filter === 'ready' ? (c.ready && !c.claimed)
     : (!c.ready && !c.claimed);
 }
+/** V3.2787: level objectives obey the same filter law as
+ *  goal cards. A completed objective whose reward still
+ *  waits is ready; completed with no waiting reward is
+ *  claimed; anything else is pending. Without this the
+ *  level section sat fixed outside the filter, so
+ *  «مكتمل» and «محتاج استلام» looked identical. */
+export function objectiveMatchesGoalFilter(
+  o: { completed: boolean; rewardReady?: boolean },
+  filter: GoalCardFilter,
+): boolean {
+  const ready = o.completed && o.rewardReady === true;
+  const claimed = o.completed && !ready;
+  return goalCardMatchesFilter({ ready, claimed }, filter);
+}
 /** Exact claim ids one claim-all press dispatches, each once. */
 export function readyClaimIdsFromCards(cards: OpenGoalCard[]): string[] {
   return [...new Set(cards

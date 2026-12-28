@@ -56,7 +56,7 @@ ok('rewards unchanged by tab move',
   byId('trade-250-month')?.rewards[0]?.amount === 3 &&
   byId('invest-500')?.rewards[0]?.amount === 2);
 ok('alliance nature plain, under 12 words',
-  byId('alliance')?.natureAr === 'اجتماعي منتظر توثيق — لا يُحسب بعد' &&
+  byId('alliance')?.natureAr === 'تحالف جماعي لسه مش متاح' &&
   (byId('alliance')?.natureAr.split(/\s+/).length ?? 99) < 12,
   byId('alliance')?.natureAr);
 ok('cumulative nature plain, never resets',

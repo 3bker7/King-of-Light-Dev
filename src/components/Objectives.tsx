@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
-import { claimAllBreakdownAr, claimAllReadyCount, goalCardMatchesFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { claimAllBreakdownAr, claimAllReadyCount, goalCardMatchesFilter, objectiveMatchesGoalFilter, openGoalCards, readyClaimIdsFromCards, type GoalCardFilter, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { countWorkingCitizens } from '../game/workerCounts';
 import { goalsCountAr, goalsObjectCountAr, pointsCountAr } from '../game/countNounAr';
 import { realDayKey } from '../game/kingsCoin';
@@ -147,6 +147,10 @@ export function Objectives({
   // press is missing); counting claimed only showed done=0 beside
   // 6 waiting claims. Filter counts are this tab only.
   const visibleTabCards = tabCards.filter((c) => goalCardMatchesFilter(c, goalFilter));
+  // V3.2787: the level section obeys the same filter; it
+  // used to render every objective under every filter.
+  const visibleObjectives = currentObjectives.filter(
+    (o) => objectiveMatchesGoalFilter(o, goalFilter));
   // V3.1260 (owner screenshot): the collect button gathered only the
   // OPEN tab, so ready rewards elsewhere stayed unclaimed. One press
   // collects every ready reward across all periods, objectives and
@@ -358,7 +362,8 @@ export function Objectives({
       {tab === 'challenge' && (<>
       <div className="text-xs font-extrabold text-[#2B2118] pb-1.5">أهداف المستوى</div>
       <ul className="space-y-1.5">
-        {currentObjectives.map((obj) => {
+        {visibleObjectives.length === 0 && (<li aria-live="polite" className="rounded-2xl border border-[#E8D9B5] bg-[#FDF8EC] px-3 py-3 text-center text-xs font-extrabold text-[#6F5C43]">مفيش أهداف مستوى هنا دلوقتي</li>)}
+        {visibleObjectives.map((obj) => {
           const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
           const display = objectiveDisplay(state, obj);
           const locked = display.status === 'locked';
