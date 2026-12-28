@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2303', GAME_VERSION === 'V3.2303', GAME_VERSION);
+ok('version at least V3.2303', Number(GAME_VERSION.replace('V3.', '')) >= 2303, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32303-boot-slow-retry-test.ts'"));
@@ -45,7 +45,8 @@ ok('manual refresh still armed',
   watchdog.includes("btn.addEventListener('click', startRefresh)"));
 const main = readFileSync('src/main.tsx', 'utf8');
 ok('entry reached clears slow counter',
-  main.includes("removeItem('noor:boot-slow-retry')"));
+  main.includes("'noor:boot-slow-retry'") &&
+  main.includes('sessionStorage.removeItem(key)'));
 // Model: fast retries at 20s/40s, slow at +60s steps,
 // cap 4 => last auto reload by ~320s, then manual only.
 const reloadTimes = [20, 40];

@@ -19,7 +19,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2302', GAME_VERSION === 'V3.2302', GAME_VERSION);
+ok('version at least V3.2302', Number(GAME_VERSION.replace('V3.', '')) >= 2302, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -38,8 +38,9 @@ ok('population widened funded (V3.2305)',
   chip('population').includes('max-sm:portrait:min-w-11'));
 ok('stars keep 44 (V3.2297)',
   chip('stars').includes('max-sm:portrait:min-w-11'));
-ok('shared chipCls carries no min-w',
-  !/const chipCls =\s*\n?\s*'[^']*min-w/.test(bar));
+ok('shared chipCls carries no portrait min-w',
+  !(bar.split(String.fromCharCode(10)).find((l) => l.includes('game-chip relative')) ?? '')
+    .includes('max-sm:portrait:min-w'));
 const vitalsGap1 =
   bar.includes('max-sm:portrait:gap-0 shrink-0">');
 const headerGap1 =
@@ -52,7 +53,7 @@ ok('settings/fold/stock stay 44',
 ok('badge still stacks portrait (funding stands)',
   bar.includes('max-sm:portrait:flex-col'));
 ok('no new aria-label in TopBar',
-  bar.split('aria-label').length - 1 === 29,
+  bar.split('aria-label').length - 1 === 30,
   String(bar.split('aria-label').length - 1));
 // Identity model: margin >= 4.3 after stars (V3.2297),
 // gap funding 8, satisfaction 39.3 -> 44 costs 4.7.

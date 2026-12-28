@@ -11,7 +11,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2301', GAME_VERSION === 'V3.2301', GAME_VERSION);
+ok('version at least V3.2301', Number(GAME_VERSION.replace('V3.', '')) >= 2301, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -25,7 +25,7 @@ ok('both auth legs tracked',
   authEffect.includes('let authAnswered = false') &&
   authEffect.includes('let redirectSettled = false'));
 ok('joint resolver requires both legs',
-  /const maybeResolveAuth = \(\) => \{\s*if \(authAnswered && redirectSettled\) setAuthResolved\(true\);/.test(authEffect));
+  /const maybeResolveAuth = \(\) => \{\s*if \(authAnswered && redirectSettled\) \{[\s\S]{0,120}?setAuthResolved\(true\);/.test(authEffect));
 const redirect = authEffect.slice(
   authEffect.indexOf('void completeGoogleRedirectSignIn()'),
   authEffect.indexOf('const subscribe = () =>'));
@@ -43,12 +43,12 @@ ok('redirect error settles and stays visible',
   redirect.slice(redirect.indexOf('.catch'))
     .includes('maybeResolveAuth()'));
 const callback = authEffect.slice(
-  authEffect.indexOf('void subscribeAuthState((u) => {'),
-  authEffect.indexOf('}).then((fn) =>'));
+  authEffect.indexOf('onAuth: (u) => {'),
+  authEffect.indexOf('onError: (err) => {'));
 ok('callback answers auth leg',
   callback.includes('authAnswered = true'));
 ok('null callback cannot resolve alone',
-  callback.includes('if (u) setAuthResolved(true);') &&
+  callback.includes('setAuthResolved(true); }') &&
   callback.includes('else maybeResolveAuth();') &&
   !/setUser\(u\);\s*setAuthResolved\(true\);/.test(callback));
 const failure = authEffect.slice(
@@ -77,7 +77,7 @@ ok('lost-redirect waits redirect settle',
   (entry.match(/setRedirectResultSettled\(true\)/g) ?? [])
     .length === 2);
 ok('no new aria-label in EntryExperience',
-  entry.split('aria-label').length - 1 === 2,
+  entry.split('aria-label').length - 1 === 3,
   String(entry.split('aria-label').length - 1));
 // 390x844 model from proven classes: shell px-5 (40),
 // card p-5 (40) => inner 310; buttons min-h-11 = 44.

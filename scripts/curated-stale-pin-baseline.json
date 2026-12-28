@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32300-tutorial-safe-top-ticker-test.ts",
-  "tests/v32301-redirect-welcome-once-test.ts",
-  "tests/v32302-header-satisfaction-touch-width-test.ts",
-  "tests/v32303-boot-slow-retry-test.ts",
-  "tests/v32305-header-population-touch-width-test.ts",
-  "tests/v32306-header-gold-touch-width-test.ts",
   "tests/v32308-boot-missing-asset-404-test.ts",
   "tests/v32309-level-badge-touch-band-test.ts",
   "tests/v32311-scene-top-anchor-test.ts",
