@@ -14,7 +14,7 @@ const ok = (n: string, c: boolean) => {
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2503', GAME_VERSION === 'V3.2503');
+ok('version at least V3.2503', Number(GAME_VERSION.replace('V3.', '')) >= 2503);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32503-shemagh-agal-advisor-card-test.ts'));
 

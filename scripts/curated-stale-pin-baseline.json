@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32496-typed-only-law-test.ts",
-  "tests/v32497-guide-player-door-card-ring-test.ts",
-  "tests/v32500-advisor-rotation-frame-test.ts",
-  "tests/v32501-guide-opens-door-card-center-test.ts",
-  "tests/v32502-guide-door-fold-locked-ring-test.ts",
-  "tests/v32503-shemagh-agal-advisor-card-test.ts",
   "tests/v32504-cancel-placement-beat-test.ts",
   "tests/v32505-glb-normals-guard-test.ts",
   "tests/v32506-tutorial-card-chips-floor-test.ts",
