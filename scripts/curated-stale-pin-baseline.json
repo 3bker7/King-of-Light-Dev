@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32117-designs-axis-toggle-accessible-test.ts",
-  "tests/v32118-designs-building-rail-toggle-accessible-test.ts",
-  "tests/v32119-palace-office-tabs-toggle-accessible-test.ts",
-  "tests/v32120-advisor-tabs-toggle-accessible-test.ts",
-  "tests/v32121-inspector-tabs-toggle-accessible-test.ts",
-  "tests/v32122-market-tabs-toggle-accessible-test.ts",
   "tests/v32123-palace-people-filter-toggle-accessible-test.ts",
   "tests/v32124-designs-package-card-toggle-accessible-test.ts",
   "tests/v32125-settings-quality-toggle-accessible-test.ts",
