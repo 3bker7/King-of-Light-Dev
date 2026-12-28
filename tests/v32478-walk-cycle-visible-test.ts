@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2478', GAME_VERSION === 'V3.2478', GAME_VERSION);
+ok('version at least V3.2478', Number(GAME_VERSION.replace('V3.', '')) >= 2478, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32478-walk-cycle-visible-test.ts'));
 // Dress: Cylinder(0.18,0.36,0.84) translate 0.70

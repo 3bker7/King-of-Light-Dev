@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32476-movement-shadow-test.ts",
-  "tests/v32477-blue-mark-truth-test.ts",
-  "tests/v32478-repick-replay-blue-test.ts",
-  "tests/v32478-walk-cycle-visible-test.ts",
-  "tests/v32479-talk-pose-live-test.ts",
-  "tests/v32480-fly-marks-test.ts",
   "tests/v32480-movement-speed-test.ts",
   "tests/v32480-replay-beats-test.ts",
   "tests/v32481-legs-hands-visible-test.ts",

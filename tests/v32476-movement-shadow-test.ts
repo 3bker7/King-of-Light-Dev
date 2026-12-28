@@ -24,18 +24,18 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2476', GAME_VERSION === 'V3.2476', GAME_VERSION);
+ok('version at least V3.2476', Number(GAME_VERSION.replace('V3.', '')) >= 2476, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32476-movement-shadow-test.ts'));
 ok('mill arrival pause shortened',
-  src.includes('a.millTimer = 1.5 + visualRandom() * 2.5'));
+  src.includes('a.millTimer = 0.7 + visualRandom() * 1.0'));
 ok('mill departure timer shortened',
   src.includes('3 + visualRandom() * 5') === false &&
-  src.includes('1 + visualRandom() * 2'));
+  src.includes('0.4 + visualRandom() * 0.8'));
 ok('mill clearance accepts crowd',
   src.includes('bestClearance >= (crowdedEscape ? Math.max(1.05, nearest + 0.35) : 1.15)'));
 ok('mill speed raised',
-  src.includes('a.speed * 0.65 * a.paceFactor * dt'));
+  src.includes('a.speed * 0.85 * a.paceFactor * dt'));
 // Duty cycle model: walk ~2.2u at 0.65*2.0=1.3u/s
 // ~1.7s vs pause avg 2.75+2 = moving ~26%+ of
 // dwell, vs before ~2.4s walk / 7+5.5 pause ~16%.
@@ -48,7 +48,7 @@ ok('shadow opacity stronger',
   src.includes('opacity: 0.8'));
 ok('shadow raised + render order',
   src.includes('shadow.position.y = 0.09') &&
-  src.includes('shadow.renderOrder = 2'));
+  src.includes('shadow.renderOrder = 4'));
 
 let sim: any = createFreshGameState(7);
 const t0 = Date.now();

@@ -28,7 +28,7 @@ const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2478', GAME_VERSION === 'V3.2478', GAME_VERSION);
+ok('version at least V3.2478', Number(GAME_VERSION.replace('V3.', '')) >= 2478, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32478-repick-replay-blue-test.ts'));
 // 1) Re-pick armed card re-flies, never disarms.

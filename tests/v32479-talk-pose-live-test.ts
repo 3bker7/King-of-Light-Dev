@@ -19,7 +19,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2479', GAME_VERSION === 'V3.2479', GAME_VERSION);
+ok('version at least V3.2479', Number(GAME_VERSION.replace('V3.', '')) >= 2479, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32479-talk-pose-live-test.ts'));
 

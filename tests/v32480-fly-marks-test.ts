@@ -40,7 +40,7 @@ const canvas = readFileSync('src/components/WorldCanvas.tsx', 'utf8');
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2480', GAME_VERSION === 'V3.2480', GAME_VERSION);
+ok('version at least V3.2480', Number(GAME_VERSION.replace('V3.', '')) >= 2480, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32480-fly-marks-test.ts'));
 
