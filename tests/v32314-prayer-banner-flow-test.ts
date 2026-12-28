@@ -16,7 +16,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2314', GAME_VERSION === 'V3.2314', GAME_VERSION);
+ok('version at least V3.2314', Number(GAME_VERSION.replace('V3.', '')) >= 2314, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32314-prayer-banner-flow-test.ts'"));
@@ -57,9 +57,9 @@ ok('390x844 worst stack clears dock',
   anchor + 52 + (844 - anchor - 128) <= 844 - 64 - 12,
   `stack ${stack} anchor ${anchor}`);
 const topBar = readFileSync('src/components/TopBar.tsx', 'utf8');
-ok('menu touch 36+8=44 control (HOLD, unchanged)',
+ok('menu touch 36+10=46 control (current law)',
   topBar.includes('max-sm:portrait:min-h-9') &&
-  topBar.includes('max-sm:portrait:after:-inset-y-[4px]'));
+  topBar.includes('max-sm:portrait:after:-inset-y-[5px]'));
 let sim: any = createFreshGameState(7);
 const t0 = Date.now();
 for (let k = 0; k < 60; k++)

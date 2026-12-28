@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2311', GAME_VERSION === 'V3.2311', GAME_VERSION);
+ok('version at least V3.2311', Number(GAME_VERSION.replace('V3.', '')) >= 2311, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -58,7 +58,7 @@ ok('goals panel max-h reserves from anchor',
 // Side menu never runs under the dock when row drops.
 ok('side menu max-h capped from anchor',
   top.includes(
-    'max-sm:portrait:max-h-[min(62dvh,calc(100dvh-var(--scene-top,158px)-126px))]'));
+    'max-sm:portrait:max-h-[min(calc(62dvh+49px),calc(100dvh-var(--scene-top,158px)-114px))]'));
 // Faces unchanged: menu/advisor/goals labels stay.
 ok('menu advisor goals faces stay',
   top.includes('<span>القائمة</span>') &&

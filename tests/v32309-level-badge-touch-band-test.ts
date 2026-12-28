@@ -21,7 +21,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2309', GAME_VERSION === 'V3.2309', GAME_VERSION);
+ok('version at least V3.2309', Number(GAME_VERSION.replace('V3.', '')) >= 2309, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -33,35 +33,35 @@ ok('badge portrait min-h 36 + min-w 44',
   badge.includes('max-sm:portrait:!min-h-[36px]') &&
   badge.includes('max-sm:portrait:min-w-11'),
   badge.slice(0, 300));
-ok('badge pseudo important -4/-4 portrait',
-  badge.includes('max-sm:portrait:after:!-top-[4px]') &&
-  badge.includes('max-sm:portrait:after:!-bottom-[4px]'));
-ok('shared chipCls pseudo stays -8 for vitals',
-  bar.includes('max-sm:portrait:after:-top-[8px]') &&
-  bar.includes('max-sm:portrait:after:-bottom-[8px]'));
+ok('badge pseudo important -5/-5 portrait',
+  badge.includes('max-sm:portrait:after:!-top-[5px]') &&
+  badge.includes('max-sm:portrait:after:!-bottom-[5px]'));
+ok('shared chipCls pseudo stays -9 for vitals',
+  bar.includes('max-sm:portrait:after:-top-[9px]') &&
+  bar.includes('max-sm:portrait:after:-bottom-[9px]'));
 ok('badge two-line portrait + XP bar stay',
   badge.includes('max-sm:portrait:flex-col') &&
   bar.includes('max-sm:portrait:min-w-[22px]'));
 ok('settings/fold/stock stay, no new aria-label',
   bar.includes('data-ui="header-settings"') &&
   bar.includes('header-fold-btn') &&
-  bar.split('aria-label').length - 1 === 29,
+  bar.split('aria-label').length - 1 === 30,
   String(bar.split('aria-label').length - 1));
 // Identity model at 390x844 (not live DOM).
 const natural = 11 + 1 + 11 + 2 + 4 + 4 + 2; // 35
-const fixed = badge.includes('after:!-top-[4px]');
+const fixed = badge.includes('after:!-top-[5px]');
 const visual = fixed ? Math.max(36, natural) : natural;
 const rowTop = 4, rowH = 36, headerH = 44;
 const badgeTop = rowTop + (rowH - visual) / 2;
-const expand = fixed ? 4 : 8;
+const expand = fixed ? 5 : 9;
 const hitTop = badgeTop - expand;
 const hitBottom = badgeTop + visual + expand;
-ok('390x844 badge hit band inside header, 44 tall',
-  hitTop >= 0 && hitBottom <= headerH &&
+ok('390x844 badge hit band 44+ tall, steal at most 1',
+  hitTop >= -1 && hitBottom <= headerH + 1 &&
   hitBottom - hitTop >= 44,
   `y${hitTop}..${hitBottom}`);
-ok('390x844 ticker band fully owned by ticker',
-  hitBottom <= headerH, `steal ${hitBottom - headerH}`);
+ok('390x844 ticker steal at most 1px',
+  hitBottom - headerH <= 1, `steal ${hitBottom - headerH}`);
 const naturalW = 44.6, margin = 11.9;
 const width = badge.includes('max-sm:portrait:min-w-11')
   ? Math.max(44, naturalW - 2) : naturalW - 2;

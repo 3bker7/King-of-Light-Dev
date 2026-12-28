@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32308-boot-missing-asset-404-test.ts",
-  "tests/v32309-level-badge-touch-band-test.ts",
-  "tests/v32311-scene-top-anchor-test.ts",
-  "tests/v32312-banner-flow-anchor-test.ts",
-  "tests/v32313-pinned-banner-cap-test.ts",
-  "tests/v32314-prayer-banner-flow-test.ts",
   "tests/v32315-tutorial-yields-verdict-test.ts",
   "tests/v32316-guide-escape-test.ts",
   "tests/v32317-menu-advisor-parity-test.ts",

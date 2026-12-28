@@ -22,7 +22,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2308', GAME_VERSION === 'V3.2308', GAME_VERSION);
+ok('version at least V3.2308', Number(GAME_VERSION.replace('V3.', '')) >= 2308, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -38,11 +38,12 @@ ok('assets cache short + revalidating, never immutable',
 ok('entry page still always revalidates',
   headers.includes('max-age=0, must-revalidate'));
 const main = readFileSync('src/main.tsx', 'utf8');
+const milestone = readFileSync('src/components/bootMilestone.ts', 'utf8');
 ok('main bounded slow retry cap 4 at 20s (V3.2307 law)',
   main.includes('scheduleSlowRetry') &&
   main.includes('noor:boot-slow-retry') &&
   main.includes('BOOT_SLOW_RETRY_MS = 20000') &&
-  main.includes('BOOT_SLOW_RETRY_CAP = 4'));
+  milestone.includes('BOOT_SLOW_RETRY_CAP = 4'));
 const html = readFileSync('index.html', 'utf8');
 ok('index retry one-shot armed, slow delay 20s',
   html.includes('retryArmed') && html.includes('}, 20000);'));
