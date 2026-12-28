@@ -22,7 +22,7 @@ const src = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2432', GAME_VERSION === 'V3.2432', GAME_VERSION);
+ok('version at least V3.2432', Number(GAME_VERSION.replace('V3.', '')) >= 2432, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32432-people-filter-stale-request-test.ts'));
 ok('consumed nonce state in panel parent',

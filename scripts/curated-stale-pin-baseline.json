@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32428-search-results-top-test.ts",
-  "tests/v32429-away-province-event-wrap-test.ts",
-  "tests/v32430-worldmap-search-top-test.ts",
-  "tests/v32431-people-filter-landing-test.ts",
-  "tests/v32432-people-filter-stale-request-test.ts",
-  "tests/v32433-designs-axis-landing-test.ts",
   "tests/v32434-alert-open-bourse-test.ts",
   "tests/v32435-province-events-stale-request-test.ts",
   "tests/v32436-people-filter-esc-stale-request-test.ts",

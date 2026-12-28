@@ -36,7 +36,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/components/WorldMapOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2430', GAME_VERSION === 'V3.2430', GAME_VERSION);
+ok('version at least V3.2430', Number(GAME_VERSION.replace('V3.', '')) >= 2430, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32430-worldmap-search-top-test.ts'));
 ok('input outside results body, query swaps list in place',

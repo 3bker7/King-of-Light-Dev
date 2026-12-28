@@ -31,7 +31,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/components/BuildDock.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2428', GAME_VERSION === 'V3.2428', GAME_VERSION);
+ok('version at least V3.2428', Number(GAME_VERSION.replace('V3.', '')) >= 2428, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32428-search-results-top-test.ts'));
 ok('panel mounts on searchOpen only, input outside results body',
@@ -57,7 +57,7 @@ ok('ref bound to the results body',
   (src.match(/ref=\{searchResultsRef\}/g) ?? []).length === 1 &&
   src.includes('ref={searchResultsRef} className="mt-2 max-h-[50dvh] overflow-y-auto space-y-1"'));
 ok('row geometry pins kept',
-  src.includes('className="w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2"'));
+  src.includes('className="min-h-11 w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2"'));
 
 // Geometry model: inherited deep offset hides the new query's
 // first rows in both orientations; reset target is top.
