@@ -1988,6 +1988,7 @@ export const CURATED = [
   'tests/v32844-stock-bank-neighbours-healed-test.ts',
   'tests/v32845-level-absence-neighbours-healed-test.ts',
   'tests/v32846-time-quality-neighbours-healed-test.ts',
+  'tests/v32847-tax-offer-neighbours-healed-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
