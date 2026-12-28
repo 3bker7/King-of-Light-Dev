@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32240-housing-queue-empty-live-test.ts",
-  "tests/v32241-cv-queue-empty-live-test.ts",
-  "tests/v32242-marriage-contracts-empty-live-test.ts",
-  "tests/v32243-private-ads-empty-live-test.ts",
-  "tests/v32244-police-records-empty-live-test.ts",
-  "tests/v32245-visa-history-empty-live-test.ts",
   "tests/v32246-visa-applicants-offline-live-test.ts",
   "tests/v32247-visa-no-eligible-live-test.ts",
   "tests/v32248-eternal-record-empty-live-test.ts",
