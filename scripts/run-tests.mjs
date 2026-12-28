@@ -1938,6 +1938,7 @@ export const CURATED = [
   'tests/v32794-advisor-counted-noun-fixture-materials-test.ts',
   'tests/v32795-tutorial-slim-bar-pins-test.ts',
   'tests/v32796-advisor-thefts-fixture-priority-test.ts',
+  'tests/v32797-advisor-pill-identity-storage-pins-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

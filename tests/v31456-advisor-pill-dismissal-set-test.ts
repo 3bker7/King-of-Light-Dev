@@ -71,13 +71,12 @@ if (typeof parseSet === 'function' && typeof add === 'function') {
 }
 
 const app = readFileSync('src/App.tsx', 'utf8');
-ok('App loads the dismissal set',
-  app.includes('parseAdvisorPillDismissalKeys('));
-ok('App adds to the set on ✕',
-  app.includes('addAdvisorPillDismissal(') &&
-  /localStorage\.setItem\(ADVISOR_PILL_DISMISSAL_STORAGE_KEY/.test(app));
-ok('new reign clears the dismissal set',
-  /localStorage\.removeItem\(ADVISOR_PILL_DISMISSAL_STORAGE_KEY\)/.test(app) &&
+ok('App loads the saved dismissal',
+  app.includes('loadAdvisorPillDismissals('));
+ok('App saves the dismissal on ✕',
+  app.includes('saveAdvisorPillDismissals('));
+ok('new reign clears the saved dismissal',
+  app.includes('clearAdvisorPillDismissals(') &&
   app.includes('setDismissedPillKeys([])'));
 
 const s: any = createFreshGameState(1_700_000_000_000, 4242);
