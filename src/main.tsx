@@ -1,3 +1,4 @@
+import { Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BootFirstScreen } from './components/BootFirstScreen';
 import {
@@ -35,6 +36,35 @@ declare global {
     __noorBootUnits?: Record<string, boolean>;
     __noorBootTip?: { id: string; text: string } | null;
     __noorStateReady?: boolean;
+  }
+}
+
+
+// V3.2813: root boundary — a render throw inside App must not
+// leave a blank green screen. Plain face, reload path, save
+// untouched (reload only; nothing deleted here).
+class RootErrorBoundary extends Component<
+  { children: ReactNode }, { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="fixed inset-0 flex items-center justify-center p-3 bg-[#14524A]" dir="rtl">
+        <div role="alertdialog" aria-modal="true"
+          aria-label="حصل عطل في العرض، مملكتك محفوظة"
+          className="w-full max-w-[360px] rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] shadow-2xl px-5 py-4 text-center space-y-3">
+          <p className="text-sm font-extrabold text-[#2B2118]">
+            حصل عطل في العرض، مملكتك محفوظة
+          </p>
+          <button type="button" onClick={() => window.location.reload()}
+            className="min-h-11 px-4 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-sm font-extrabold">
+            حدّث الصفحة
+          </button>
+        </div>
+      </div>
+    );
   }
 }
 
@@ -227,7 +257,7 @@ async function bootInner() {
   const bootInit = await bootInitPromise;
   window.__noorBootUnits = { ...units };
   window.__noorStateReady = true;
-  root.render(<App bootInit={bootInit} />);
+  root.render(<RootErrorBoundary><App bootInit={bootInit} /></RootErrorBoundary>);
   // Entry truly reached: clear the retry budget so a future hang
   // gets its own automatic retries (clearing at mount would loop).
   for (const key of ['noor:boot-retry','noor:boot-retry-at','noor:boot-slow-retry','noor:boot-slow-retry-at']) { try { sessionStorage.removeItem(key); } catch {} try { localStorage.removeItem(key); } catch {} }
