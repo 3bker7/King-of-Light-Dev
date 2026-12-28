@@ -29,7 +29,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const src = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2413', GAME_VERSION === 'V3.2413', GAME_VERSION);
+ok('version at least V3.2413', Number(GAME_VERSION.replace('V3.', '')) >= 2413, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32413-palace-offices-tab-top-test.ts'));
 ok('direct tab switch, no close between',

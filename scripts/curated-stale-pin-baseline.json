@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32409-absence-gate-entry-retry-test.ts",
-  "tests/v32410-side-menu-reopen-top-test.ts",
-  "tests/v32411-build-sheet-category-top-test.ts",
-  "tests/v32412-price-law-card-open-bourse-test.ts",
-  "tests/v32413-palace-offices-tab-top-test.ts",
-  "tests/v32414-build-sheet-dock-clearance-test.ts",
   "tests/v32415-market-tab-top-test.ts",
   "tests/v32416-advisor-tab-top-test.ts",
   "tests/v32417-hud-kind-top-test.ts",

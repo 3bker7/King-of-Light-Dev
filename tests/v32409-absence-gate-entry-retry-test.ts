@@ -52,13 +52,15 @@ const entry = readFileSync('src/components/EntryExperience.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string) => app.split(s).length - 1;
 
-ok('version is V3.2409', GAME_VERSION === 'V3.2409', GAME_VERSION);
+ok('version at least V3.2409', Number(GAME_VERSION.replace('V3.', '')) >= 2409, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32409-absence-gate-entry-retry-test.ts'));
 
 // (1) Modal waits behind entry like AwayReport (V3.2378 parity).
 ok('modal renders only after entry',
-  app.includes("{entered && absenceGate && (absenceGate.status === 'untrusted' || absenceGate.shownUntrusted) && ("));
+  app.includes('const absenceGateShown = entered && absenceGate &&') &&
+  app.includes("(absenceGate.status === 'untrusted' ||") &&
+  app.includes('{absenceGateShown && ('));
 ok('old unconditional modal render gone',
   !app.includes("{absenceGate && absenceGate.status === 'untrusted' && ("));
 ok('entry z-100 under modal z-120 (why guest press was eaten)',

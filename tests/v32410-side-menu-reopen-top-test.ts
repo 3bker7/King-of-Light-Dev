@@ -32,7 +32,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 
-ok('version is V3.2410', GAME_VERSION === 'V3.2410', GAME_VERSION);
+ok('version at least V3.2410', Number(GAME_VERSION.replace('V3.', '')) >= 2410, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32410-side-menu-reopen-top-test.ts'));
 ok('useLayoutEffect imported',
@@ -51,7 +51,7 @@ ok('always-mounted contract kept (v32184)',
   top.includes('max-2xl:overflow-y-auto'));
 ok('caps pinned all orientations',
   top.includes('max-2xl:max-h-[calc(100dvh-186px)]') &&
-  top.includes('max-sm:portrait:max-h-[min(62dvh,calc(100dvh-var(--scene-top,158px)-126px))]'));
+  top.includes('max-sm:portrait:max-h-[min(calc(62dvh+49px),calc(100dvh-var(--scene-top,158px)-114px))]'));
 ok('pill toggle + aria kept',
   top.includes('aria-controls="side-menu"') &&
   top.includes('setSideMenuOpen((prev) => !prev)'));

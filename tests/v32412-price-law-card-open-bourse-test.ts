@@ -29,7 +29,7 @@ const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const card = CHAIN_INTRO_CARDS.find((c) => c.id === 'price_law')!;
 const base = BASE_BUY_PRICES.crops; // 9 silver anchor
 
-ok('version is V3.2412', GAME_VERSION === 'V3.2412', GAME_VERSION);
+ok('version at least V3.2412', Number(GAME_VERSION.replace('V3.', '')) >= 2412, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32412-price-law-card-open-bourse-test.ts'));
 ok('card exists', Boolean(card));
