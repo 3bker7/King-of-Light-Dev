@@ -43,7 +43,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2264', GAME_VERSION === 'V3.2264', GAME_VERSION);
+ok('version at least V3.2264', Number(GAME_VERSION.replace('V3.', '')) >= 2264, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes(
@@ -183,7 +183,7 @@ ok('request names the departed applicant with status',
 // inside 390x844 (86dvh = 726 of 844); inspector
 // inset-x-2 = 374 wide, max-h-[62dvh] = 523.
 ok('390x844 advisor panel inside screen',
-  advisor.includes('w-full max-w-[580px] max-h-[86dvh]') &&
+  advisor.includes('w-full max-w-[580px] h-[86dvh] max-lg:h-[calc(100dvh-152px)]') &&
   Math.min(390, 580) <= 390 &&
   Math.round(844 * 0.86) <= 844);
 ok('390x844 inspector panel inside screen',
