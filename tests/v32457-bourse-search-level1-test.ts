@@ -31,7 +31,7 @@ const ticker = readFileSync('src/components/Ticker.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2457', GAME_VERSION === 'V3.2457', GAME_VERSION);
+ok('version at least V3.2457', Number(GAME_VERSION.replace('V3.', '')) >= 2457, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32457-bourse-search-level1-test.ts'));
 
@@ -91,7 +91,7 @@ const searchBlock = searchAt >= 0 ? app.slice(searchAt, searchAt + 760) : '';
 ok('search door explains instead of arming hidden open',
   searchBlock.includes("adviceAvailability({ type: 'open_bourse' }") &&
   searchBlock.includes('setAdviceNoticeAr(availability.lockedReasonAr);') &&
-  searchBlock.includes('else setBourseModalOpen(true);'));
+  searchBlock.includes('else { closeScenePanelsOnPhone(); setBourseModalOpen(true); }'));
 ok('no bare bourse arm left in return/search branches',
   !app.includes("else if (target.kind === 'bourse') setBourseModalOpen(true);") &&
   !app.includes("else if (menuId === 'bourse') setBourseModalOpen(true);"));

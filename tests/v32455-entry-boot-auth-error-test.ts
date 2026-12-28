@@ -23,7 +23,7 @@ const css = readFileSync('src/index.css', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2455', GAME_VERSION === 'V3.2455', GAME_VERSION);
+ok('version at least V3.2455', Number(GAME_VERSION.replace('V3.', '')) >= 2455, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32455-entry-boot-auth-error-test.ts'));
 ok('bootUserRef declared once beside authError',
@@ -44,7 +44,7 @@ ok('redirect success notes boot user',
   entry.indexOf('noteBootUser();', entry.indexOf('void completeGoogleRedirectSignIn()')) <
     entry.indexOf('.catch((err) => {', entry.indexOf('void completeGoogleRedirectSignIn()')));
 ok('subscription user notes boot user',
-  entry.includes('if (u) { noteBootUser(); setAuthResolved(true); }'));
+  entry.includes('if (u) { noteBootUser(); clearAuthTimeoutFlags(); setAuthResolved(true); }'));
 ok('exactly two noteBootUser calls (redirect + subscription)',
   count(entry, 'noteBootUser();') === 2,
   String(count(entry, 'noteBootUser();')));

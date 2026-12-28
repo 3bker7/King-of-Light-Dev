@@ -30,7 +30,7 @@ const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2454', GAME_VERSION === 'V3.2454', GAME_VERSION);
+ok('version at least V3.2454', Number(GAME_VERSION.replace('V3.', '')) >= 2454, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32454-auth-error-epoch-race-test.ts'));
 ok('epoch ref declared once beside authError before closeFullPanelByKind',
@@ -71,9 +71,9 @@ ok('manual sync captures epoch without bumping',
   app.indexOf('const epoch = authEpochRef.current;') <
     app.indexOf('void uploadCloudSave', app.indexOf('const handleSyncCloudNow')));
 ok('sync success clear epoch-guarded',
-  app.includes('if (res.ok && epoch === authEpochRef.current) setAuthError(null);'));
+  app.includes('if (res.ok && epoch === authEpochRef.current && worldToken === worldFetchTokenRef.current) setAuthError(null);'));
 ok('sync failure write epoch-guarded',
-  app.includes('if (!res.ok && epoch === authEpochRef.current) {'));
+  app.includes('if (!res.ok && epoch === authEpochRef.current && worldToken === worldFetchTokenRef.current) {'));
 ok('four close clears still present with epoch bumps',
   count(app, 'setAuthError(null); authEpochRef.current++;') +
     count(app, 'setAuthError(null); promoEpochRef.current++; authEpochRef.current++;') +

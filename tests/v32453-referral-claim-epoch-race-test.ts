@@ -25,7 +25,7 @@ const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2453', GAME_VERSION === 'V3.2453', GAME_VERSION);
+ok('version at least V3.2453', Number(GAME_VERSION.replace('V3.', '')) >= 2453, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32453-referral-claim-epoch-race-test.ts'));
 ok('epoch ref declared once beside referralMessageAr before closeFullPanelByKind',
@@ -71,7 +71,7 @@ ok('all six settings close sites bump epoch inline',
   String((app.match(/setSettingsModalOpen\(false\); setReferralMessageAr\(null\); referralEpochRef\.current\+\+;/g) ?? []).length));
 ok('sign-out success bumps epoch beside referral clear',
   app.includes('setReferralMessageAr(null); referralEpochRef.current++; // V3.2453') ||
-  app.includes('setPromoMessage(null); setReferralMessageAr(null); promoEpochRef.current++; referralEpochRef.current++;'));
+  app.includes('setPromoMessage(null); setReferralMessageAr(null); setAuthError(null); promoEpochRef.current++; referralEpochRef.current++; authEpochRef.current++;'));
 ok('new reign bumps epoch beside referral clear',
   count(app, 'referralEpochRef.current++;') === 8 &&
   app.includes('setReferralMessageAr(null); promoEpochRef.current++; referralEpochRef.current++;'));

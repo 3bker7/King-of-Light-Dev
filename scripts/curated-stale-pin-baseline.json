@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32452-promo-epoch-race-test.ts",
-  "tests/v32453-referral-claim-epoch-race-test.ts",
-  "tests/v32454-auth-error-epoch-race-test.ts",
-  "tests/v32455-entry-boot-auth-error-test.ts",
-  "tests/v32456-notifications-logout-race-test.ts",
-  "tests/v32457-bourse-search-level1-test.ts",
   "tests/v32458-dev-news-logout-race-test.ts",
   "tests/v32459-world-fetch-logout-race-test.ts",
   "tests/v32460-manual-sync-signout-race-test.ts",

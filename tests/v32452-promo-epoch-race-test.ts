@@ -23,7 +23,7 @@ const shared = readFileSync('src/components/SharedWorldOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
-ok('version is V3.2452', GAME_VERSION === 'V3.2452', GAME_VERSION);
+ok('version at least V3.2452', Number(GAME_VERSION.replace('V3.', '')) >= 2452, GAME_VERSION);
 ok('guard in curated list',
   run.includes('v32452-promo-epoch-race-test.ts'));
 ok('epoch ref declared once beside promoMessage before closeFullPanelByKind',
@@ -59,15 +59,15 @@ ok('five epoch bumps beside the clears',
   count(app, 'promoEpochRef.current++;') === 5,
   String(count(app, 'promoEpochRef.current++;')));
 ok('escape/replacement close bumps epoch',
-  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }"));
+  app.includes("else if (kind === 'shared') { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; }"));
 ok('X/backdrop close bumps epoch',
-  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; }}'));
+  app.includes('onClose={() => { setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); promoEpochRef.current++; authEpochRef.current++; }}'));
 ok('sign-out success bumps epoch beside promo/referral clears',
-  app.includes('setPromoMessage(null); setReferralMessageAr(null); promoEpochRef.current++;'));
+  app.includes('setPromoMessage(null); setReferralMessageAr(null); setAuthError(null); promoEpochRef.current++; referralEpochRef.current++; authEpochRef.current++;'));
 ok('new reign bumps epoch beside promo/auth/referral clears',
   app.includes('setSharedWorldOpen(false); setPromoMessage(null); setAuthError(null); setReferralMessageAr(null); promoEpochRef.current++;'));
 ok('golden restore bumps epoch beside promo/auth clears',
-  count(app, 'promoEpochRef.current++; // V3.2449: previous kingdom') === 1);
+  count(app, 'promoEpochRef.current++; authEpochRef.current++; // V3.2449/V3.2454: previous kingdom') === 1);
 
 // Geometry model (pinned classes, not live DOM): wrapper p-4,
 // panel w-full max-w-md (448) max-lg cap calc(100dvh-152px).
