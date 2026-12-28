@@ -48,9 +48,9 @@ ok(all.length > 20 && all.every((c) => c.natureAr.length > 5),
 // Monthly period goals in the challenge tab say monthly + expire.
 for (const id of ['collect-month50', 'trade-250-month']) {
   const c = byId(base(), id)!;
-  ok(c.period === 'challenge' && c.natureAr.includes('شهري')
+  ok(c.period === 'monthly' && c.natureAr.includes('شهري')
     && c.natureAr.includes('يتصفّر آخر الشهر؛ استلم الجائزة قبله'),
-    `${id} monthly-in-challenge declared`, c.natureAr);
+    `${id} monthly-in-monthly declared`, c.natureAr);
 }
 // Cumulative invest goals say lifetime, never reset — in both tabs.
 for (const id of ['invest-500', 'invest-2000']) {
@@ -58,9 +58,9 @@ for (const id of ['invest-500', 'invest-2000']) {
   ok(c.natureAr.includes('تراكمي') && c.natureAr.includes('لا يتصفّر'),
     `${id} cumulative declared`, c.natureAr);
 }
-ok(byId(base(), 'invest-500')!.period === 'monthly'
+ok(byId(base(), 'invest-500')!.period === 'challenge'
   && byId(base(), 'invest-500')!.natureAr.includes('مرة واحدة'),
-  'invest-500 cumulative inside monthly tab named');
+  'invest-500 cumulative inside challenge tab named');
 // Social goals say waiting for trusted verification.
 for (const id of ['alliance']) {
   const c = byId(base(), id)!;
