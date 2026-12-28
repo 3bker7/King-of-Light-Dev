@@ -4,7 +4,7 @@ let pass = 0, fail = 0;
 const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const app = readFileSync('src/App.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2354', GAME_VERSION === 'V3.2354');
+ok('version at least V3.2354', Number(GAME_VERSION.replace('V3.', '')) >= 2354);
 ok('guard in curated list', run.includes('v32354-escape-admin-bourse-visible-test.ts'));
 ok('escape bourse reads render condition',
   app.includes('bourseOpen: bourseModalOpen && (playerLevel >= 2 || isDeveloperModeActive)'));

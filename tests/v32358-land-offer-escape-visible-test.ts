@@ -20,7 +20,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2358', GAME_VERSION === 'V3.2358', GAME_VERSION);
+ok('version at least V3.2358', Number(GAME_VERSION.replace('V3.', '')) >= 2358, GAME_VERSION);
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   run.includes('v32358-land-offer-escape-visible-test.ts'));
@@ -45,9 +45,12 @@ const armed = app.slice(armedAt, app.indexOf("case 'inspected-theme':", armedAt)
 ok('armed-tool cancels visible offer first',
   armed.includes('if (landOfferVisible)') &&
   armed.indexOf('setPendingLandBuild(null)') <
-    armed.indexOf('setActiveBuildTheme(null)'));
+    armed.indexOf('cancelPlacement()'));
+const cancelAt = app.indexOf('const cancelPlacement = () => {');
+const cancelBody = app.slice(cancelAt, cancelAt + 700);
 ok('armed-tool disarm also clears pending',
-  (armed.match(/setPendingLandBuild\(null\)/g) ?? []).length >= 2);
+  armed.includes('cancelPlacement()') &&
+  cancelBody.includes('setPendingLandBuild(null)'));
 // Hint/fax arming clears pending (no stale revival).
 for (const fn of ['handleFixHint', 'handleBuildHouseFromFax']) {
   const at = app.indexOf(`const ${fn} =`);

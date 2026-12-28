@@ -13,7 +13,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2357', GAME_VERSION === 'V3.2357', GAME_VERSION);
+ok('version at least V3.2357', Number(GAME_VERSION.replace('V3.', '')) >= 2357, GAME_VERSION);
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   run.includes('v32357-escape-citizen-selection-visible-test.ts'));
@@ -46,8 +46,8 @@ ok('deps include selectionCardVisible',
 ok('inspector render prop unchanged',
   app.includes('selectedCitizen={citizenInfo}'));
 // landOffer recorded shadowed, untouched this slice.
-ok('landOffer untouched (shadowed HOLD)',
-  esc.includes('landOfferOpen: Boolean(landBuildOffer)'));
+ok('landOffer reads visible boolean',
+  esc.includes('landOfferOpen: landOfferVisible'));
 
 console.log(`v32357 ${fail ? 'FAIL' : 'ok'} ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

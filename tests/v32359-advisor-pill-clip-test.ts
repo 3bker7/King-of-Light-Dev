@@ -12,7 +12,7 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2359', GAME_VERSION === 'V3.2359', GAME_VERSION);
+ok('version at least V3.2359', Number(GAME_VERSION.replace('V3.', '')) >= 2359, GAME_VERSION);
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   run.includes('v32359-advisor-pill-clip-test.ts'));
@@ -32,12 +32,12 @@ ok('row portrait max-width cap',
 ok('advisor pill can shrink (min-w-0 portrait)',
   btn.includes('max-sm:portrait:min-w-0'));
 ok('step span truncates',
-  btn.includes('className="text-[#F2CA6B] min-w-0 truncate"'));
+  btn.includes('className="text-[#F2CA6B] min-w-0 truncate leading-[22px]"'));
 ok('name and badge stay untruncated',
-  btn.includes('<span>المستشار</span>') &&
+  btn.includes('<span className="shrink-0 leading-[22px]">المستشار</span>') &&
   btn.includes('advisorBadge > 0'));
 ok('touch band 44 kept',
-  btn.includes('max-sm:portrait:after:-inset-y-[4px]') &&
+  btn.includes('max-sm:portrait:after:-inset-y-[5px]') &&
   btn.includes('max-sm:portrait:min-h-9'));
 // Geometry model (proven classes, not live DOM).
 for (const [w, h, menu] of [[390,844,156],[390,844,212],

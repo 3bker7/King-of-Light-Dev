@@ -5,7 +5,7 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(`${c ? 
 const app = readFileSync('src/App.tsx', 'utf8');
 const palace = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 const run = readFileSync('scripts/run-tests.mjs', 'utf8');
-ok('version is V3.2355', GAME_VERSION === 'V3.2355');
+ok('version at least V3.2355', Number(GAME_VERSION.replace('V3.', '')) >= 2355);
 ok('guard in curated list', run.includes('v32355-palace-panel-geometry-test.ts'));
 // Palace panel was the last centered aria-modal without the
 // dvh-152 cap: 82dvh landscape = 319.8px centered y35..355,
@@ -16,10 +16,10 @@ ok('palace panel capped dvh-152 below lg',
 // Tutorial card z-[95] was not gated by the offices: panel
 // 520 wide leaves sides 162 / below 76 landscape, card 448
 // fits no free band, so it sat on the offices stealing taps.
-const activeStart = app.indexOf('active={entered && !awayReport');
-const active = app.slice(activeStart, app.indexOf('presented={', activeStart));
-ok('tutorial card yields to palace offices',
-  active.includes('openOfficeTab === null'));
+const activeStart = app.indexOf('active={entered && !absenceGateShown');
+const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
+ok('tutorial strip dodges palace panel obstacle',
+  overlay.includes('palacePanelRects'));
 // Presented stays ungated: palace-used latches on real office
 // entry behind the gate and celebrates on close (V3.2339).
 const presented = app.slice(app.indexOf('presented={', activeStart),

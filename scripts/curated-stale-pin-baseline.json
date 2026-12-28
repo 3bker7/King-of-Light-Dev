@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32354-escape-admin-bourse-visible-test.ts",
-  "tests/v32355-palace-panel-geometry-test.ts",
-  "tests/v32356-tutorial-card-clearance-test.ts",
-  "tests/v32357-escape-citizen-selection-visible-test.ts",
-  "tests/v32358-land-offer-escape-visible-test.ts",
-  "tests/v32359-advisor-pill-clip-test.ts",
   "tests/v32360-tutorial-guide-dock-test.ts",
   "tests/v32361-advisor-step-text-test.ts",
   "tests/v32362-tutorial-notifications-gate-test.ts",
