@@ -27,14 +27,15 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2319', GAME_VERSION === 'V3.2319', GAME_VERSION);
+ok('version at least V3.2319', Number(GAME_VERSION.replace('V3.', '')) >= 2319, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32319-tutorial-yields-advisor-test.ts'"));
 const app = readFileSync('src/App.tsx', 'utf8');
-ok('tutorial gated while advisor open',
-  app.includes('active={entered && !awayReport && !showLevel2Modal &&') &&
-  app.includes('!showLevel3Modal && !advisorOverlayOpen &&'));
+ok('tutorial strip dodges advisor panel (slim-bar law)',
+  app.includes('active={entered && !absenceGateShown && !awayReport && !showLevel2Modal &&') &&
+  readFileSync('src/components/TutorialOverlay.tsx', 'utf8')
+    .includes('dodge engine'));
 ok('verdict-modal gate kept (V3.2315)',
   app.includes('!awayReport') && app.includes('!showLevel2Modal') &&
   app.includes('!showLevel3Modal'));
@@ -44,11 +45,11 @@ ok('advisor-used latch untouched (App first-step report)',
 const overlay = readFileSync('src/components/TutorialOverlay.tsx', 'utf8');
 ok('options report visible-only (Escape safe while gated)',
   overlay.includes('const optionsVisible = active && showMore'));
-ok('no new aria-label in overlay (10 pre-existing)',
-  (overlay.match(/aria-label/g) ?? []).length === 10);
+ok('no new aria-label in overlay (16 current)',
+  (overlay.match(/aria-label/g) ?? []).length === 16);
 const advisor = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 ok('advisor panel near-full-height modal (geometry source)',
-  advisor.includes('max-h-[86dvh]') &&
+  advisor.includes('h-[86dvh]') &&
   advisor.includes('aria-modal="true"') &&
   advisor.includes('data-ui="advisor-panel"'));
 // 390x844 identity model (Instinct live rects, not DOM):

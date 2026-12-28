@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32315-tutorial-yields-verdict-test.ts",
-  "tests/v32316-guide-escape-test.ts",
-  "tests/v32317-menu-advisor-parity-test.ts",
-  "tests/v32319-tutorial-yields-advisor-test.ts",
-  "tests/v32322-advisor-panel-dock-clearance-test.ts",
-  "tests/v32323-stock-news-dock-clearance-test.ts",
   "tests/v32324-tutorial-build-sheet-compact-test.ts",
   "tests/v32325-bank-settings-dock-clearance-test.ts",
   "tests/v32326-intro-card-popover-test.ts",

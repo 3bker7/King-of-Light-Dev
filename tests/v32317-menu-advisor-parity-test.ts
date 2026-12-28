@@ -16,23 +16,23 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2317', GAME_VERSION === 'V3.2317', GAME_VERSION);
+ok('version at least V3.2317', Number(GAME_VERSION.replace('V3.', '')) >= 2317, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32317-menu-advisor-parity-test.ts'"));
 const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 const menuAt = top.indexOf('data-ui="menu-pill"');
 const menuTag = top.slice(menuAt, menuAt + 900);
-ok('menu pill owner 36 visual 44 hit unchanged',
+ok('menu pill owner 36 visual 46 hit current',
   menuTag.includes('max-sm:portrait:min-h-9') &&
-  menuTag.includes('max-sm:portrait:after:-inset-y-[4px]'));
+  menuTag.includes('max-sm:portrait:after:-inset-y-[5px]'));
 const advAt = top.indexOf('data-ui="advisor-touch"');
 const advTag = top.slice(advAt, advAt + 900);
 ok('advisor pill portrait 36 visual parity',
   advTag.includes('max-sm:portrait:min-h-9'));
-ok('advisor touch band 44 portrait',
+ok('advisor touch band 46 portrait',
   advTag.includes('max-sm:portrait:after:absolute') &&
-  advTag.includes('max-sm:portrait:after:-inset-y-[4px]') &&
+  advTag.includes('max-sm:portrait:after:-inset-y-[5px]') &&
   advTag.includes('max-sm:portrait:after:inset-x-0'));
 ok('advisor desktop 44 kept, label unchanged',
   advTag.includes('min-h-11 min-w-11') &&

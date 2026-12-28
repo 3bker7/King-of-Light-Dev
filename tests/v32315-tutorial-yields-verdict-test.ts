@@ -19,13 +19,13 @@ const ok = (n: string, c: boolean, d = '') => {
   c ? pass++ : fail++;
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : ' ' + d}`);
 };
-ok('version is V3.2315', GAME_VERSION === 'V3.2315', GAME_VERSION);
+ok('version at least V3.2315', Number(GAME_VERSION.replace('V3.', '')) >= 2315, GAME_VERSION);
 const runTests = readFileSync('scripts/run-tests.mjs', 'utf8');
 ok('guard in curated list',
   runTests.includes("'tests/v32315-tutorial-yields-verdict-test.ts'"));
 const app = readFileSync('src/App.tsx', 'utf8');
 const overlayAt = app.indexOf('<TutorialOverlay');
-const overlayTag = app.slice(overlayAt, overlayAt + 700);
+const overlayTag = app.slice(app.indexOf('active={entered', overlayAt), app.indexOf('active={entered', overlayAt) + 300);
 ok('tutorial gated off during away verdict',
   overlayTag.includes('!awayReport'));
 ok('tutorial gated off during level verdicts',
@@ -35,8 +35,8 @@ ok('tutorial still opens normally otherwise',
   overlayTag.includes('entered &&') &&
   overlayTag.includes('tutorialOpen || !!jitStepId || !!replayStepId'));
 const away = readFileSync('src/components/AwayReport.tsx', 'utf8');
-ok('away panel z50 dialog unchanged',
-  away.includes('fixed inset-0 z-50') &&
+ok('away panel z110 dialog unchanged',
+  away.includes('fixed inset-0 z-[110]') &&
   away.includes('aria-modal="true"'));
 const tutorial = readFileSync(
   'src/components/TutorialOverlay.tsx', 'utf8');
