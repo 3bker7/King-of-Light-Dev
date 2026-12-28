@@ -45,6 +45,7 @@ for (const [n, expected] of [
     homeCubeId: null, hotelCubeId: null, illness: null, spouseId: null,
   }));
   s.population = n;
+  s.warehouse = { ...s.warehouse, wood: 500, stone: 500, iron: 500, brick: 500, glass: 500 };
   const step = deriveFirstStep(s, 2);
   reasons.push(step.reasonAr);
   ok(`homeless ${n} step`, step.id === 'housing', step.id + ' ' + step.reasonAr);
@@ -53,8 +54,8 @@ for (const [n, expected] of [
 
 // Outfit-less adults in an otherwise covered kingdom.
 for (const [n, expected] of [
-  [3, 'فيه 3 مواطنين بلا طقم — محل الملابس يكسوهم.'],
-  [11, 'فيه 11 مواطنًا بلا طقم — محل الملابس يكسوهم.'],
+  [3, 'فيه 3 مواطنين بلا طقم: مفيش ملابس للبيع، نزرع كتانًا.'],
+  [11, 'فيه 11 مواطنًا بلا طقم: مفيش ملابس للبيع، نزرع كتانًا.'],
 ] as const) {
   const s: any = structuredClone(createFreshGameState(1806));
   const keep = ['mosque', 'farm', 'shop', 'house', 'well'];
@@ -82,7 +83,7 @@ for (const [n, expected] of [
   });
   s.population = n;
   // V3.2586: ready clothes — zero stock ranks chain first.
-  s.warehouse = { ...s.warehouse, water: 500, crops: 500, bread: 500, clothes: 500 };
+  s.warehouse = { ...s.warehouse, water: 500, crops: 500, bread: 500, clothes: 500, wood: 500, stone: 500, iron: 500, brick: 500, glass: 500 };
   s.chains = { ...(s.chains ?? {}), stores: {} };
   s.chains.stores[`${shop.id}:0`] = { bread: 50 };
   const step = deriveFirstStep(s, 2);

@@ -57,7 +57,7 @@ for (const [n, expected] of [
     ...base,
     // V3.2595: warehouse clothes are stranded for a crown
     // shop, so the chain-first line names the count.
-    warehouse: { ...base.warehouse, clothes: 20 },
+    warehouse: { ...base.warehouse, clothes: 20, wood: 500, stone: 500, iron: 500, brick: 500, glass: 500 },
     citizens: [
       ...base.citizens.map((c: any) => ({
         ...c, wardrobe: structuredClone(clothed),

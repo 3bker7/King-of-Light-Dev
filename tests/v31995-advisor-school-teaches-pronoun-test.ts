@@ -65,7 +65,7 @@ for (const [n, expected] of [
   }));
   s.citizens = [...adults, ...children];
   s.population = s.citizens.length;
-  s.warehouse = { ...s.warehouse, water: 500, crops: 500, bread: 500 };
+  s.warehouse = { ...s.warehouse, water: 500, crops: 500, bread: 500, wood: 500, stone: 500, iron: 500, brick: 500, glass: 500 };
   s.chains = { ...(s.chains ?? {}), stores: {} };
   s.chains.stores[`${shop.id}:0`] = { bread: 50 };
   const step = deriveFirstStep(s, 2);
