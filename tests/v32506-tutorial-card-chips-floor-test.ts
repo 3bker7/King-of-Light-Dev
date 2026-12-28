@@ -21,13 +21,14 @@ const ok = (n: string, c: boolean) => {
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2506', GAME_VERSION === 'V3.2506');
+ok('version at least V3.2506', Number(GAME_VERSION.replace('V3.', '')) >= 2506);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32506-tutorial-card-chips-floor-test.ts'));
 
 const overlay = read('src/components/TutorialOverlay.tsx');
 ok('safeTop floor reads both chips',
-  overlay.includes("'goals-chip', 'provinces-chip'") &&
+  overlay.includes("chipBottomOf('goals-chip')") &&
+  overlay.includes("chipBottomOf('provinces-chip')") &&
   overlay.includes('chipBottom ? chipBottom + 8 : 0'));
 
 type R = { x: number; y: number; w: number; h: number };

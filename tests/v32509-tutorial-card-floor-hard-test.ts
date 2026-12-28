@@ -21,7 +21,7 @@ const ok = (n: string, c: boolean) => {
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2509', GAME_VERSION === 'V3.2509');
+ok('version at least V3.2509', Number(GAME_VERSION.replace('V3.', '')) >= 2509);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32509-tutorial-card-floor-hard-test.ts'));
 
@@ -69,7 +69,7 @@ const overlay = read('src/components/TutorialOverlay.tsx');
 ok('no left/top glide across chips',
   !overlay.includes('transition-[left,top]'));
 ok('hysteresis never keeps above-floor spot',
-  overlay.includes('prev.y >= safeTop'));
+  overlay.includes('prev.y >= effectiveSafeTop'));
 ok('floor takes max visible chip bottom',
   overlay.includes('chipBottomOf') &&
   overlay.includes('r.width > 0 && r.height > 0'));

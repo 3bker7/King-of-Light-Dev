@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean) => {
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2505', GAME_VERSION === 'V3.2505');
+ok('version at least V3.2505', Number(GAME_VERSION.replace('V3.', '')) >= 2505);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32505-glb-normals-guard-test.ts'));
 

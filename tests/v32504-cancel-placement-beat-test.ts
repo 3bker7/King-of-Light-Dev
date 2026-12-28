@@ -21,7 +21,7 @@ const read = (p: string) => readFileSync(p, 'utf8');
 const step = (id: string) =>
   TUTORIAL_STEPS.find((s) => s.id === id)!;
 
-ok('version V3.2504', GAME_VERSION === 'V3.2504');
+ok('version at least V3.2504', Number(GAME_VERSION.replace('V3.', '')) >= 2504);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32504-cancel-placement-beat-test.ts'));
 

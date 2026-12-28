@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32504-cancel-placement-beat-test.ts",
-  "tests/v32505-glb-normals-guard-test.ts",
-  "tests/v32506-tutorial-card-chips-floor-test.ts",
-  "tests/v32507-glb-accessor-bounds-test.ts",
-  "tests/v32508-one-cancel-strip-bridge-test.ts",
-  "tests/v32509-tutorial-card-floor-hard-test.ts",
   "tests/v32510-cancel-return-sheet-normal-semantic-test.ts",
   "tests/v32511-absence-gate-banner-chips-test.ts",
   "tests/v32512-cancel-state-truth-test.ts",
