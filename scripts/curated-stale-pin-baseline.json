@@ -3,12 +3,6 @@
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
   "tests/v31282-clinic-land-version-pin-test.ts",
-  "tests/v32111-inspector-help-accessible-name-test.ts",
-  "tests/v32112-world-error-dismiss-accessible-name-test.ts",
-  "tests/v32113-bank-collateral-toggle-accessible-test.ts",
-  "tests/v32114-bank-loan-term-toggle-accessible-test.ts",
-  "tests/v32115-salary-tax-mode-toggle-accessible-test.ts",
-  "tests/v32116-civil-registry-filter-toggle-accessible-test.ts",
   "tests/v32117-designs-axis-toggle-accessible-test.ts",
   "tests/v32118-designs-building-rail-toggle-accessible-test.ts",
   "tests/v32119-palace-office-tabs-toggle-accessible-test.ts",
