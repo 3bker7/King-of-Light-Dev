@@ -2517,6 +2517,7 @@ export const CURATED = [
   'tests/v32984-build-proposal-test.ts',
   'tests/v32985-migration-decision-test.ts',
   'tests/v32986-investment-decision-test.ts',
+  'tests/v32987-cultural-movement-test.ts',
   'tests/noor-brain-economy-advisor-test.ts',
   'tests/noor-brain-demography-test.ts',
   'tests/noor-brain-divergence-trace-test.ts',

@@ -201,3 +201,15 @@ export function investmentDecision(
   const top = scoreActions({ ...citizen, money: spendable }, options)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Cultural movement: belonging at real urgency (>=0.4) moves the
+ *  citizen to a feasible venue, never ahead of a critical need. */
+export function culturalMovement(
+  citizen: CitizenState, venues: readonly OfferedAction[],
+): ScoredAction | null {
+  if (NEED_KEYS.some((k) => k !== 'belonging' &&
+      clamp01(citizen.needs[k] ?? 0) >= 0.8)) return null;
+  if (clamp01(citizen.needs.belonging ?? 0) < 0.4) return null;
+  const top = scoreActions(citizen, venues)[0];
+  return top && top.score > 0 ? top : null;
+}

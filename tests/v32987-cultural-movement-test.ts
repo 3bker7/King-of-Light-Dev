@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
+import { culturalMovement } from '../src/ai/noor-brain/Decide';
+ok('version at least V3.2987',Number(GAME_VERSION.replace('V3.',''))>=2987,GAME_VERSION);
+const c:any={id:4,money:10,needs:{hunger:0,thirst:0,energy:0,safety:0,belonging:.7}};
+const venues=[{id:'market',satisfies:{belonging:.8},cost:0,feasible:true}];
+ok('belonging moves to venue',culturalMovement(c,venues)?.id==='market');
+ok('critical hunger first no culture',culturalMovement({...c,needs:{...c.needs,hunger:.9}},venues)===null);
+ok('low belonging stays',culturalMovement({...c,needs:{...c.needs,belonging:.1}},venues)===null);
+const T=Date.UTC(2026,11,29,12);let sim:any=createFreshGameState(T);
+for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK',now:T+i*1000} as never);
+ok('60 ticks bounded',Number.isFinite(sim.gold)&&sim.citizens.length>0);
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
