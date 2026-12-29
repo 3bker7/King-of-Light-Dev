@@ -2918,6 +2918,24 @@ export function faxDisplayTextAr(
 }
 
 // Element 1.2 & H1: Pure, deterministic live-state advice (never stored, never uses Date.now/Math.random).
+// V3.2905: one honest bank-ratio line for every advisor
+// surface. The warning fax fires/resolves at 3x (bank.ts,
+// adviseFax); the advisor warns above 2x. At 2.5x the old
+// vague «تتضخم» beside a resolved «اتحلّت» fax and a stored
+// «تجاوزت 3 أضعاف» read as contradiction (Instinct daily
+// sim on V3.2898: bank 5807, treasury 2320). Name the band.
+export function bankNetWorthLineAr(
+  bankNetWorth: number,
+  gold: number
+): string {
+  const amount = formatGoldAmountAr(bankNetWorth);
+  if (bankNetWorth > 4 * gold)
+    return `بنك الشعب أغنى من خزينتك بأضعاف: ${amount}`;
+  if (bankNetWorth > 3 * gold)
+    return `ثروة بنك الشعب ${amount} تجاوزت 3 أضعاف خزينتك`;
+  return `ثروة بنك الشعب ${amount}، أكثر من ضعف خزينتك`;
+}
+
 export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
   if (fax.office === 'housing') {
     // V3.741: cubes always — without them the queue reads the raw
@@ -3748,10 +3766,7 @@ export function computeAdvisorBriefing(
   if (bankNetWorth > 2 * input.gold) {
     lines.push({
       severity: 'medium',
-      textAr:
-        bankNetWorth > 4 * input.gold
-          ? `بنك الشعب صار أغنى من خزينتك بأضعاف: ${formatGoldAmountAr(bankNetWorth)}`
-          : `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} تتضخم مقابل خزينتك`,
+      textAr: bankNetWorthLineAr(bankNetWorth, input.gold),
       action: { type: 'open_bank' },
     });
   }
@@ -5392,7 +5407,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (bankNetWorth > 2 * input.gold) {
     guidance.push({
       severity: 'medium',
-      textAr: `ثروة بنك الشعب ${formatGoldAmountAr(bankNetWorth)} تتضخم مقابل خزنتك`,
+      textAr: bankNetWorthLineAr(bankNetWorth, input.gold),
       action: { type: 'open_bank' },
     });
   }
