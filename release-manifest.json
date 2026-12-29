@@ -1,6 +1,6 @@
 {
- "version": "V3.2990",
- "digest": "bc83d16f84cba67c02ffc214599f8b7ae0f8f2bc603d0507b0de375807129d67",
+ "version": "V3.2991",
+ "digest": "ebaca0a650d2641220c03dcfc2d7982d8b0891af5334cfd795204532a46681ec",
  "files": [
   {
    "path": "index.html",
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "57e69352c442820e563571807060b3465f58d9095065371870daafb001f0093a",
+   "sha256": "ae202a15a5ad10d8ee7d5ba6f76af14b94681d954eed1708fb5389d6a74ed770",
    "size": 15543,
    "class": "src"
   },
@@ -2686,8 +2686,8 @@
   },
   {
    "path": "src/world3d/citizenModel.ts",
-   "sha256": "456f0f797aecde19516134087ffcec84d221a4f6837ed6238e28841347d8a21b",
-   "size": 18779,
+   "sha256": "5e9e387f95f7c0ff1a655470cc45ae5cac563e97f3ab273e7c4bef72a893d009",
+   "size": 18812,
    "class": "src"
   },
   {

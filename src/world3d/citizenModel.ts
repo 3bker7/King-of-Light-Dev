@@ -192,7 +192,7 @@ export class CitizenModelLibrary {
     this.waiters.push(onReady);
     if (this.state !== 'idle') return;
     this.state = 'loading';
-    if (typeof document === 'undefined') {
+    if (typeof document === 'undefined' || typeof window === 'undefined') {
       this.state = 'failed';
       this.waiters = [];
       return;
