@@ -805,9 +805,11 @@ function buildKingdom60() {
   const ages = [32,29,13,11,64,36,33,16,12,24,41,38,9,7,58,27,25,14,45,30,
     19,22,61,35,28,10,8,49,44,17,26,31,52,23,15,39,34,6,5,47,40,21,18,55,
     37,42,20,26,48,33,12,9,57,29,24,16,44,38,51,30];
-  const citizens: Citizen[] = ages.map((age, i) => {
+  const citizens: Citizen[] = ages.map((rawAge, i) => {
     const base = s.citizens[i % s.citizens.length];
     const job = i < jobs.length ? jobs[i] : null;
+    // Current law: minors hold no job seat — job holders are adults.
+    const age = job ? Math.max(rawAge, 25) : rawAge;
     return {
       ...base, id: i + 1, name: `مواطن ${i + 1}`,
       gender: i % 2 === 0 ? 'm' as const : 'f' as const,
@@ -816,6 +818,7 @@ function buildKingdom60() {
       spouseId: null,
       parentIds: age < 14 ? [1, 2] as [number, number] : null,
       jobCubeId: job ? job[0] : null, jobThemeId: job ? job[1] : null,
+      jobSlot: job ? 0 : null,
     };
   });
   const camp = { cubeId: idAt(8, 5), residentIds: [55, 56, 57, 58, 59, 60] };

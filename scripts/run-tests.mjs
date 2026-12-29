@@ -2482,6 +2482,7 @@ export const CURATED = [
   'tests/needs-test.ts',
   'tests/v32964-schedules-curated-test.ts',
   'tests/schedules-test.ts',
+  'tests/v32965-farm-fixture-jobslot-test.ts',
   'tests/citizen-life-test.ts',
 ];
 
