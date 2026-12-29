@@ -1,6 +1,6 @@
 {
- "version": "V3.3109",
- "digest": "c7f8b18744a9128bc091aa8b552123ae1dc329086311172ca09c2ecdc32f0c9e",
+ "version": "V3.3110",
+ "digest": "c8b80f8dd60db4751d1d87de623cab4b07c9febd96441fe9c7316d48f7840fa8",
  "files": [
   {
    "path": "index.html",
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "9083d027c108885eda99b48000d74bf780914420e00310089cf13330ada9f933",
+   "sha256": "46b407230e6415887e837c92bf05beb378cf36e885927ba863111cd889ec0ecf",
    "size": 15543,
    "class": "src"
   },
@@ -2728,8 +2728,8 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "18f130369aaf4f56c1ee49e0193a81f5308cbfae6dfca676833528c01faac0a9",
-   "size": 413225,
+   "sha256": "78e128840c26f5ae0fec51b4ee817ae6fef1b2681d1ccc291122a5d69a147638",
+   "size": 413224,
    "class": "src"
   },
   {
