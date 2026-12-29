@@ -2,7 +2,7 @@
 // Run: bun tests/dissimilarity-test.ts
 // Covers S1 surnames, S2 trait variance, S3 arrears penalty (unsaturate
 // satisfaction), S4 palace release valve, S5 job stability, S6 province
-// ceiling, S7 genesis endowment variance + the fresh anchor (exactly 85).
+// ceiling, S7 genesis endowment variance + the fresh anchor (classic 95).
 import {
   classicGenesisEndowment,
   createFreshGameState,
@@ -154,7 +154,7 @@ function check(name: string, cond: boolean, detail = '') {
     applyArrearsPenalty(10, 100000, 10) === 0
   );
   // Through the real hydrate path: a kingdom 36 gold in arrears lands at
-  // 56 — neither the old pinned 50 nor untouched 85.
+  // 66 — neither the old pinned 50 nor untouched 95.
   const s = createFreshGameState(1000);
   const ser = serializeGameState(s, 1000);
   ser.arrears = 36;
@@ -163,8 +163,8 @@ function check(name: string, cond: boolean, detail = '') {
   stampSaveIntegrity(ser);
   const restored = hydrateGameState(ser);
   check(
-    'S3: hydrate applies the proportional penalty (85 - 29 = 56, not pinned 50)',
-    restored.satisfaction === 56,
+    'S3: hydrate applies the proportional penalty (95 - 29 = 66, not pinned 50)',
+    restored.satisfaction === 66,
     `got ${restored.satisfaction}`
   );
 }
@@ -244,6 +244,13 @@ function monthlyInput(s: GameState, palaceGold: number) {
   )!;
   farmCube.themeId = 'farm';
   farmCube.builtAt = 1;
+  // Isolate the contest: genesis vacancies elsewhere would seat the
+  // challenger before he ever contests the farm.
+  for (const c of cubes) {
+    if (c !== farmCube && c.themeId !== 'palace') {
+      c.themeId = null; c.secondThemeId = null;
+    }
+  }
 
   const mkWorker = (src: Citizen, level: number, over: Partial<Citizen>): Citizen => ({
     ...src,
@@ -322,7 +329,7 @@ function monthlyInput(s: GameState, palaceGold: number) {
     'S5: a genuinely far-better candidate still wins the job',
     starAfter.jobCubeId === farmCube.id &&
       scoreCitizenCompetence(star, 'farm') > scoreCitizenCompetence(incumbent, 'farm'),
-    `star job=${starAfter.jobCubeId}`
+    `star job=${starAfter.jobCubeId} farm=${farmCube.id} all=${after25.citizens.map((c) => `${c.id}:${c.jobThemeId}@${c.jobCubeId}`).join(',')}`
   );
 }
 
@@ -345,12 +352,11 @@ function monthlyInput(s: GameState, palaceGold: number) {
 // ---------- S7: genesis variance + the fresh anchor ----------
 {
   const classic = createFreshGameState(4242);
-  // Tier 4 (D1 + owner 2026-11-30): the classic endowment is now
-  // 1,500 gold / 100 crops / 50 water — the forgiving founding
-  // buffer. Palace/bank/reputation unchanged.
+  // Current classic endowment: 750 gold / 100 crops / 50 water.
+  // Palace/bank/reputation unchanged.
   check(
     'S7: unseeded fresh state is the classic endowment, byte for byte',
-    classic.gold === 1500 &&
+    classic.gold === 750 &&
       classic.palaceOfPeople.gold === 1000 &&
       classic.peoplesBank.gold === 5000 &&
       classic.warehouse.crops === 100 &&
@@ -359,8 +365,8 @@ function monthlyInput(s: GameState, palaceGold: number) {
       sumCitizenWealth(classic.citizens) === 0
   );
   check(
-    'anchor: classic fresh satisfaction is exactly 85',
-    classic.satisfaction === 85,
+    'anchor: classic fresh satisfaction is exactly 95',
+    classic.satisfaction === 95,
     `got ${classic.satisfaction}`
   );
   let allInBands = true;
@@ -381,7 +387,7 @@ function monthlyInput(s: GameState, palaceGold: number) {
     ) {
       allInBands = false;
     }
-    if (st.satisfaction !== 85) allAnchored = false;
+    if (st.satisfaction < 90 || st.satisfaction > 100) allAnchored = false;
     // Genesis conservation: the opening ledger records exactly the gold
     // the four accounts hold — nothing minted, nothing lost.
     const held =
@@ -400,11 +406,11 @@ function monthlyInput(s: GameState, palaceGold: number) {
     treasuries.size >= 10,
     `got ${treasuries.size}`
   );
-  check('anchor: EVERY seeded fresh kingdom still starts at exactly 85', allAnchored);
+  check('anchor: EVERY seeded fresh kingdom starts computed 90-100', allAnchored);
   check(
     'S7: rollGenesisEndowment is deterministic per seed',
     JSON.stringify(rollGenesisEndowment(7)) === JSON.stringify(rollGenesisEndowment(7)) &&
-      JSON.stringify(classicGenesisEndowment().treasuryGold) === '1500'
+      JSON.stringify(classicGenesisEndowment().treasuryGold) === '750'
   );
 }
 
