@@ -306,7 +306,7 @@ function PossessionsPanel({
           card={POSSESSIONS_INTRO_CARD}
           seenKey={POSSESSIONS_INTRO_SEEN_KEY}
           replayLabel="ما هي ممتلكاتي؟"
-          cardLandscapeClass="max-lg:landscape:!fixed max-lg:landscape:!top-auto max-lg:landscape:!bottom-3 max-lg:landscape:!end-3 max-lg:landscape:max-h-[calc(100dvh-24px)] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain"
+          cardLandscapeClass="max-lg:landscape:!fixed max-lg:landscape:!top-auto max-lg:landscape:!bottom-3 max-lg:landscape:!end-3 max-lg:landscape:max-h-[min(78dvh,calc(100dvh-24px))] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain"
         />
       </div>
 
