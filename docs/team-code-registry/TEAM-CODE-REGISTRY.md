@@ -136,3 +136,9 @@
 - V3.3138 sample h: health/houses green; header-menus3 35/24 unlisted, honest-text 34/2 named failing not promoted. Batch V3.3134-V3.3141: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3140 dyeingDecision ذكاء مواطنين مدمج. Batch V3.3134-V3.3141: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3142 farm remeasure after 3s talk moving 47.6 statue 17.4 overlap 31.8 frame 1.230 named 41/2; conversation cooldown 240s.
+- V3.3143 owner HUD account name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3144 owner night sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3145 glassDecision ذكاء مواطنين مدمج.
+- V3.3146 sample i: inheritance green; v3848 short-lines 10/12 named unlisted failing not promoted. Batch V3.3142-V3.3149: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
