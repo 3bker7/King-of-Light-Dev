@@ -93,7 +93,7 @@ export function BuildingInfoCard({
               <ThemeIcon themeId={themeId} className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-extrabold truncate">{info.name}</h2>
+              <h2 className="text-sm font-extrabold line-clamp-2 break-words">{info.name}</h2>
               <p className="text-xs font-bold text-white/85">
                 {STRINGS.footprint[info.footprint]} ·{' '}
                 {info.unlockLevel === 1 ? 'المستوى 1' : 'المستوى 2'}

@@ -1,6 +1,6 @@
 {
- "version": "V3.3102",
- "digest": "4c4033f35891498a994748bec5fdde7ef6bb9aa95292ca4c8e39c05f8e1f653f",
+ "version": "V3.3103",
+ "digest": "3e9e59d8e071d68fb5a6746230aec07d7814deea390ccd1acf028dff6a3b92ab",
  "files": [
   {
    "path": "index.html",
@@ -994,8 +994,8 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "2822f311392ca567fac32571001d754fb05ea8cc3f358bebc69844212c522149",
-   "size": 11877,
+   "sha256": "1176743e3f172238495a7c2b0c7fdc3a45e71f6d4574f1f3c6de6892375fdcf9",
+   "size": 11893,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fbe138210e3e566f7cdcc7749f2556c0b43c214a0bce013d1058546039483737",
+   "sha256": "54cf3c6830491111960f557ce42c532b29b239317602872a777f4f067d164c05",
    "size": 15543,
    "class": "src"
   },
