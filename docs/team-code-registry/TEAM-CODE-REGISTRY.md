@@ -174,3 +174,5 @@
 - V3.3176 owner night moon warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3177 honeyDecision ذكاء مواطنين مدمج.
 - V3.3178 sample m: mortality/mizan curated green; market-silver-migration/multi-buy named unlisted failing not promoted. Batch V3.3174-V3.3181: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3180 spiceDecision ذكاء مواطنين مدمج. Batch V3.3174-V3.3181: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
