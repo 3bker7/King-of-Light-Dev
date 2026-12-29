@@ -2483,6 +2483,13 @@ export const CURATED = [
   'tests/v32964-schedules-curated-test.ts',
   'tests/schedules-test.ts',
   'tests/v32965-farm-fixture-jobslot-test.ts',
+  'tests/v32966-curated-market-night-test.ts',
+  'tests/market-bites-test.ts',
+  'tests/market-bites-insolvency-test.ts',
+  'tests/market-receipts-test.ts',
+  'tests/mizan-panel-test.ts',
+  'tests/mortality-test.ts',
+  'tests/night-building-visibility-test.ts',
   'tests/citizen-life-test.ts',
 ];
 
