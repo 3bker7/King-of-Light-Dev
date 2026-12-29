@@ -120,3 +120,9 @@
 - V3.3122 sample f: family/flax/food/foundations/frame/fullscreen-first green; farm/free-space 20/11/fullscreen-mobile 62/10 named failing not promoted. Batch V3.3118-V3.3125: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3124 smithingDecision ذكاء مواطنين مدمج. Batch V3.3118-V3.3125: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3126 farm remeasure after 210s cooldown moving 51.4 statue 16.1 overlap 11.1 frame 1.278 named 41/2; conversation talk 4s.
+- V3.3127 owner HUD inspector owner name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3128 owner night hemi ground warm sand bounce readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3129 tailoringDecision ذكاء مواطنين مدمج.
+- V3.3130 sample g: gold green; gemini-priorities 12/14, golden-save 46/4, guards-as-citizens 17/4, gold-meter named failing not promoted. Batch V3.3126-V3.3133: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
