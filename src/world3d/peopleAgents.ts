@@ -9346,8 +9346,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           const dx = wp.x - a.x;
           const dz = wp.z - a.z;
           const dist = Math.hypot(dx, dz);
+          // Farm statue fix: separation can hold a worker just
+          // outside 0.35 of his final work point for 30s+ in
+          // TO_WORK; final arrival radius 0.6 ends the statue.
+          const arriveR = a.waypointIdx >= a.waypoints.length - 1 ? 0.6 : 0.35;
 
-          if (dist < 0.35) {
+          if (dist < arriveR) {
             a.x = wp.x;
             a.z = wp.z;
             const groundY = this.getLandHeight(a.x, a.z);

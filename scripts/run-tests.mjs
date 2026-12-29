@@ -2550,6 +2550,7 @@ export const CURATED = [
   'tests/v33015-side-menu-cap-test.ts',
   'tests/v33016-trace-promote-test.ts',
   'tests/v33017-time-speed-promote-test.ts',
+  'tests/v33018-farm-statue-wait-test.ts',
   'tests/time-speed-test.ts',
   'tests/trace-recorder-test.ts',
   'tests/touch-buildings-update-test.ts',
