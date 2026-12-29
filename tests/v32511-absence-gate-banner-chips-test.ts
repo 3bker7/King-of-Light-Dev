@@ -28,7 +28,8 @@ const canvas = read('src/components/WorldCanvas.tsx');
 const topbar = read('src/components/TopBar.tsx');
 const dock = read('src/components/BuildDock.tsx');
 
-ok('version V3.2511', GAME_VERSION === 'V3.2511');
+ok('version at least V3.2511',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2511, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32511-absence-gate-banner-chips-test.ts'));
 

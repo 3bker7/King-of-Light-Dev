@@ -14,7 +14,8 @@ const ok = (n: string, c: boolean) => {
 const read = (p: string) => readFileSync(p, 'utf8');
 const app = read('src/App.tsx');
 const dock = read('src/components/BuildDock.tsx');
-ok('version V3.2512', GAME_VERSION === 'V3.2512');
+ok('version at least V3.2512',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2512, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32512-cancel-state-truth-test.ts'));
 const cancel = app.slice(app.indexOf('const cancelPlacement'),

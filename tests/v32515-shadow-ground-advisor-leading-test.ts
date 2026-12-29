@@ -25,7 +25,8 @@ const people = read('src/world3d/peopleAgents.ts');
 const engine = read('src/world3d/WorldEngine.ts');
 const topbar = read('src/components/TopBar.tsx');
 
-ok('version V3.2515', GAME_VERSION === 'V3.2515');
+ok('version at least V3.2515',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2515, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes(
     'v32515-shadow-ground-advisor-leading-test.ts'));
@@ -58,23 +59,23 @@ ok('teleport helpers zero bodyPivot',
   (people.match(/bodyPivot\.position\.y = 0;/g) ?? [])
     .length >= 8);
 
-// Advisor clip: leading 19 = measured scrollHeight;
-// 19 + 2 borders < 36 portrait min-h, touch 36+8=44.
-ok('advisor label leading 19',
+// Advisor clip: leading 22 = current law (v32359/v32361/v32373);
+// 22 + 2 borders < 36 portrait min-h, touch 36+10=46.
+ok('advisor label leading 22',
   topbar.includes(
-    '<span className="shrink-0 leading-[19px]">المستشار</span>'));
-ok('advisor step leading 19',
+    '<span className="shrink-0 leading-[22px]">المستشار</span>'));
+ok('advisor step leading 22',
   topbar.includes(
-    'className="text-[#F2CA6B] min-w-0 truncate leading-[19px]"'));
+    'className="text-[#F2CA6B] min-w-0 truncate leading-[22px]"'));
 ok('leading fits portrait pill, touch kept',
-  19 + 2 < 36 && 36 + 8 === 44 &&
+  22 + 2 < 36 && 36 + 10 === 46 &&
   topbar.includes('max-sm:portrait:min-h-9') &&
   topbar.includes('max-sm:portrait:after:-inset-y-[5px]'));
 // 2xl variant must not gain leading (py-1, no min-h).
 const wide = topbar.slice(
   topbar.indexOf('relative hidden 2xl:flex'));
 ok('2xl advisor untouched',
-  !wide.includes('leading-[19px]'));
+  !wide.includes('leading-[22px]'));
 
 // Instinct V3.2514: pill after ordinary sheet close
 // is the owner V3.403 return door, not an orphan —

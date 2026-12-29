@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32510-cancel-return-sheet-normal-semantic-test.ts",
-  "tests/v32511-absence-gate-banner-chips-test.ts",
-  "tests/v32512-cancel-state-truth-test.ts",
-  "tests/v32513-cancel-return-layers-normal-format-test.ts",
-  "tests/v32514-cancel-banner-anchor-return-armed-test.ts",
-  "tests/v32515-shadow-ground-advisor-leading-test.ts",
   "tests/v32516-citizen-scene-free-normal-align-test.ts",
   "tests/v32517-glb-integer-shared-stride-test.ts",
   "tests/v32518-movement-mark-kind-test.ts",
