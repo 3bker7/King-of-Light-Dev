@@ -1,6 +1,6 @@
 {
- "version": "V3.3110",
- "digest": "c8b80f8dd60db4751d1d87de623cab4b07c9febd96441fe9c7316d48f7840fa8",
+ "version": "V3.3111",
+ "digest": "bb8a80e27a09e983fe457f9315c4848db598c1510ae9dcb4616d3d61608dff92",
  "files": [
   {
    "path": "index.html",
@@ -1000,8 +1000,8 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "d67906c6a0dce57f5e6706148ae45b38bd887d814b594f7814e32519a017df30",
-   "size": 65242,
+   "sha256": "502e24551c84ed21f93c94b4630290e32c66e673b4f9d75fd4e37b7aba4afad0",
+   "size": 65258,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "46b407230e6415887e837c92bf05beb378cf36e885927ba863111cd889ec0ecf",
+   "sha256": "197055d0557284947d832450e8fb856569d7675496f24c4a0583401a515cce3e",
    "size": 15543,
    "class": "src"
   },

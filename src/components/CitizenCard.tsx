@@ -475,7 +475,7 @@ export function CitizenCard({
               <User className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-base font-black truncate">{citizen.name}</h3>
+              <h3 className="text-base font-black line-clamp-2 break-words">{citizen.name}</h3>
               <div className="text-xs font-bold text-[#F2CA6B]">{citizen.roleLabelAr}</div>
             </div>
           </div>
