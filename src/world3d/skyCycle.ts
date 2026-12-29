@@ -75,7 +75,7 @@ const GOLDEN_SKY_HEX = 0xd88c5c;
 const NIGHT_MOON_HEX = 0xd6dde8;
 const NIGHT_HEMI_SKY_HEX = 0x9aa5b0;
 const NIGHT_HEMI_GROUND_HEX = 0xb08a5a;
-const NIGHT_FOG_HEX = 0x3d434c;
+const NIGHT_FOG_HEX = 0x4c4438; // moonlit warm desert fog, never grey-black wash (owner 2026-12-29)
 const NIGHT_SKY_HEX = 0x1a2029;
 
 function clamp01(v: number): number {
