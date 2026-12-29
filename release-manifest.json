@@ -1,6 +1,6 @@
 {
- "version": "V3.3035",
- "digest": "9462a541b325dcbf837d1c83a3790ce9355b725b6bad0aaf7f957bc1d08723f6",
+ "version": "V3.3036",
+ "digest": "2dcaa80ddfcd4178d261226c5ad5a973bd3390314858cf3306462e637c01ebe4",
  "files": [
   {
    "path": "index.html",
@@ -1054,8 +1054,8 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "18e0191d4f501b2845cb5d40c1892044c77c8c7f07c2d1cd904cfc96acd772a8",
-   "size": 166444,
+   "sha256": "afb44eaa9ac1eae06336849dfff3e517328a225694f8da585cc01da0d48d0822",
+   "size": 166455,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bfd8137f40d9e8a95296c7ff688ac97cf27047599f776815c88fff0bfa26e0fe",
+   "sha256": "0558bdf5cb3d5e702aa55ec0b2ab47a9106cb0b0ed16ae3b259c00c96713b460",
    "size": 15543,
    "class": "src"
   },

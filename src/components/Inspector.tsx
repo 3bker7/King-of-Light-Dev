@@ -3490,7 +3490,7 @@ export function Inspector({
       id="palace-panel"
       data-palace-panel="true"
       aria-label={STRINGS.mobile.inspectorButton}
-      className="panel-rise game-panel fixed bottom-[70px] inset-x-2 lg:inset-x-auto lg:bottom-3 lg:left-3 lg:w-[320px] max-h-[62dvh] max-sm:portrait:max-h-[min(62dvh,calc(100dvh-var(--scene-top,158px)-122px-70px))] lg:max-h-[calc(100dvh-140px)] z-30 flex flex-col overflow-hidden"
+      className="panel-rise game-panel fixed bottom-[70px] inset-x-2 lg:inset-x-auto lg:bottom-3 lg:left-3 lg:w-[320px] max-h-[62dvh] max-sm:portrait:max-h-[min(62dvh,calc(100dvh-var(--scene-top,158px)-122px-70px))] lg:max-h-[min(78dvh,calc(100dvh-140px))] z-30 flex flex-col overflow-hidden"
     >
       <div ref={inspectorScrollRef} className="flex-1 overflow-y-auto parchment-scroll p-3">
         {renderBody()}
