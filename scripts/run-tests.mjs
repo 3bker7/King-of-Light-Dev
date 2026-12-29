@@ -2576,6 +2576,7 @@ export const CURATED = [
   'tests/v33040-side-menu-tablet-cap-test.ts',
   'tests/v33041-registry-3040-test.ts',
   'tests/v33042-farm-mill-local-radius-test.ts',
+  'tests/v33043-clothing-decision-test.ts',
   'tests/unit-calibration-v382-test.ts',
   'tests/tools-test.ts',
   'tests/treasury-alert-test.ts',
