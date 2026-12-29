@@ -2486,6 +2486,7 @@ export const CURATED = [
   'tests/v32966-curated-market-night-test.ts',
   'tests/v32967-score-actions-test.ts',
   'tests/v32968-decide-entry-test.ts',
+  'tests/v32969-decision-loop-test.ts',
   'tests/market-bites-test.ts',
   'tests/market-bites-insolvency-test.ts',
   'tests/market-receipts-test.ts',

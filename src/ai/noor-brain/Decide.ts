@@ -96,3 +96,48 @@ export function decide(citizen: CitizenState, world: WorldSnapshot): Decision {
     score: top.score, reason: `highest need relief: ${top.id}`,
   };
 }
+
+/** Serializable decision-loop state: survives save/restore as plain JSON. */
+export interface DecisionState {
+  lastDecisionTick: number | null;
+  lastEventId: string | null;
+  decision: Decision | null;
+}
+export interface DecisionEvent { id: string; citizenId: number; tick: number; actionId: string | null }
+
+export function newDecisionState(): DecisionState {
+  return { lastDecisionTick: null, lastEventId: null, decision: null };
+}
+
+/**
+ * Advance on logical ticks, never per render frame: inside the interval
+ * the cached decision stands and no event fires. Event ids are
+ * deterministic (citizen:tick:action), so replaying a tick after
+ * save/restore cannot duplicate an event or its wage.
+ */
+export function advanceDecision(
+  state: DecisionState,
+  citizen: CitizenState,
+  world: WorldSnapshot,
+  intervalTicks: number,
+): { state: DecisionState; decision: Decision; event: DecisionEvent | null } {
+  const interval = Math.max(1, Math.floor(intervalTicks) || 1);
+  if (
+    state.decision && state.lastDecisionTick !== null &&
+    world.tick - state.lastDecisionTick < interval
+  ) {
+    return { state, decision: state.decision, event: null };
+  }
+  const decision = decide(citizen, world);
+  const eventId = `${citizen.id}:${world.tick}:${decision.actionId ?? 'idle'}`;
+  if (state.lastEventId === eventId && state.decision) {
+    return { state, decision: state.decision, event: null };
+  }
+  const next: DecisionState = {
+    lastDecisionTick: world.tick, lastEventId: eventId, decision,
+  };
+  return {
+    state: next, decision,
+    event: { id: eventId, citizenId: citizen.id, tick: world.tick, actionId: decision.actionId },
+  };
+}
