@@ -28,3 +28,7 @@
 - بيرو V3.3001 workDecision + V3.3007 socialDecision في NoorBrain Decide — مدمج ومختبر.
 - بيرو V3.3002 advisor panel 78dvh cap — مدمج ومختبر.
 - عينة p/s ترقية V3.3003–V3.3006 — probabilities/production/seed/signin/signout/silver/system-notices.
+- V3.3009 farm mill clearance: overlap 808.6 -> ~20 pair-sec; statue 18% named TO_WORK/WAITING/camp-advisor.
+- learningDecision + familyDecision in NoorBrain Decide.ts (V3.3010/V3.3014), deterministic, critical needs first.
+- Screens: advisor help + side menu capped 78dvh (V3.3011/V3.3015).
+- Sample t: touch-buildings promoted; trace-recorder anchor 95 healed.

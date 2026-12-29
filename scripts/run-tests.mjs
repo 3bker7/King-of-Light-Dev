@@ -2545,6 +2545,7 @@ export const CURATED = [
   'tests/v33010-learning-decision-test.ts',
   'tests/v33011-advisor-help-cap-test.ts',
   'tests/v33012-touch-promote-test.ts',
+  'tests/v33013-registry-batch-test.ts',
   'tests/touch-buildings-update-test.ts',
   'tests/system-notices-test.ts',
   'tests/signout-error-test.ts',
