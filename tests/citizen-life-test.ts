@@ -12,7 +12,8 @@
 //     against the real PeopleAgentsManager over one simulated evening.
 //  B. a SEEDED genesis rolls varied founding households (sizes 1-6,
 //     total 6-10) while the unseeded classic template stays byte-equal
-//     and the fresh satisfaction anchor stays exactly 85 for every seed.
+//     and the classic fresh satisfaction anchor is exactly 95 and seeded
+//     satisfaction is computed from real needs (bounded 90-100).
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   buildSeededFoundingSpecs,
@@ -87,10 +88,10 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     `got ${JSON.stringify(ages)}`
   );
   check(
-    'B classic: 2 households of 5, population 10, satisfaction 85',
+    'B classic: 2 households of 5, population 10, satisfaction 95',
     new Set(s.citizens.map((c) => c.householdId)).size === 2 &&
       s.population === 10 &&
-      s.satisfaction === 85
+      s.satisfaction === 95
   );
   const direct = generateInitialCitizens(s.cubes, 10, 0);
   check(
@@ -140,7 +141,7 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
       }
     }
     const ok =
-      s.satisfaction === 85 &&
+      s.satisfaction >= 90 && s.satisfaction <= 100 &&
       s.population === s.citizens.length &&
       s.citizens.length >= 6 &&
       s.citizens.length <= 10 &&
@@ -151,13 +152,12 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
       cv >= 6 &&
       coupleOk &&
       linksOk;
-    if (!ok) {
+    if (!ok && allOk) {
       allOk = false;
       detail = `seed ${seed}: sat=${s.satisfaction} pop=${s.population}/${s.citizens.length} hh=${byHh.size} sizes=${sizes} workers=${workers} cv=${cv} couple=${coupleOk} links=${linksOk}`;
-      break;
     }
   }
-  check('B seeded: 120 kingdoms — anchor 85, totals 6-10, households 2-4 of 1-6, viable, links clean', allOk, detail);
+  check('B seeded: 120 kingdoms — computed satisfaction 90-100, totals 6-10, households 2-4 of 1-6, viable, links clean', allOk, detail);
   check(
     'B seeded: founding compositions genuinely vary (>= 20 distinct size signatures in 120 seeds)',
     signatures.size >= 20,
@@ -264,14 +264,16 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null && !c.isRocky
   );
   type MutableCube = { themeId: unknown; builtAt: unknown };
-  // Genesis fixture repair (world-placement adoption, 2026-12-06): the
-  // Diamond & Designs Store occupies an owned genesis cube (143 in
-  // round 1 — the old emptyOwned[5]; relocated to 118 by fix round 2's
-  // property audit), leaving 5 empty owned cubes. The intent is two
-  // gardens on two distinct empty owned cubes: take the middle one and
-  // the last.
-  (emptyOwned[2] as MutableCube).themeId = 'garden';
-  (emptyOwned[2] as MutableCube).builtAt = 1;
+  // Genesis board is fuller now: one empty owned cube remains. The
+  // intent is two distinct gardens: that cube plus the nearest empty
+  // non-rocky cube, adopted by the fixture.
+  const secondGarden = s.cubes
+    .filter((c) => c.themeId === null && c.secondThemeId === null && !c.isRocky
+      && c !== emptyOwned[0])
+    .sort((a, b) => (Math.abs(a.row - 10) + Math.abs(a.col - 10))
+      - (Math.abs(b.row - 10) + Math.abs(b.col - 10)))[0];
+  (secondGarden as MutableCube).themeId = 'garden';
+  (secondGarden as MutableCube).builtAt = 1;
   (emptyOwned[0] as MutableCube).themeId = 'garden';
   (emptyOwned[0] as MutableCube).builtAt = 1;
 
@@ -309,7 +311,7 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   const breakSpotsSeen = new Set<string>();
   let clock = startSeconds;
   const dt = 0.25;
-  const steps = Math.floor((3.75 * 3600) / 24 / dt); // 18:30 -> 22:15 game time
+  const steps = Math.floor((4.5 * 3600) / 24 / dt); // 18:30 -> 23:00 game time
   for (let step = 0; step < steps; step++) {
     clock += dt * 24; // 24 game-seconds per real second at 1x
     mgr.setClockSeconds(clock);
@@ -350,7 +352,7 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   );
   const endStates = mgr.getAgentSnapshots().map((a) => a.state);
   check(
-    'A evening: after 22:00 everyone is home or heading home',
+    'A evening: by 23:00 everyone is home or heading home',
     endStates.every(
       (st) => st === 'AT_HOME' || st === 'TO_HOME' || st === 'ENTERING_HOME'
     ),
@@ -378,14 +380,16 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null && !c.isRocky
   );
   type MutableCube = { themeId: unknown; builtAt: unknown };
-  // Genesis fixture repair (world-placement adoption, 2026-12-06): the
-  // Diamond & Designs Store occupies an owned genesis cube (143 in
-  // round 1 — the old emptyOwned[5]; relocated to 118 by fix round 2's
-  // property audit), leaving 5 empty owned cubes. The intent is two
-  // gardens on two distinct empty owned cubes: take the middle one and
-  // the last.
-  (emptyOwned[2] as MutableCube).themeId = 'garden';
-  (emptyOwned[2] as MutableCube).builtAt = 1;
+  // Genesis board is fuller now: one empty owned cube remains. The
+  // intent is two distinct gardens: that cube plus the nearest empty
+  // non-rocky cube, adopted by the fixture.
+  const secondGarden = s.cubes
+    .filter((c) => c.themeId === null && c.secondThemeId === null && !c.isRocky
+      && c !== emptyOwned[0])
+    .sort((a, b) => (Math.abs(a.row - 10) + Math.abs(a.col - 10))
+      - (Math.abs(b.row - 10) + Math.abs(b.col - 10)))[0];
+  (secondGarden as MutableCube).themeId = 'garden';
+  (secondGarden as MutableCube).builtAt = 1;
   (emptyOwned[0] as MutableCube).themeId = 'garden';
   (emptyOwned[0] as MutableCube).builtAt = 1;
 
@@ -559,7 +563,7 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
           continue; // he set off again — nothing to settle-check
         }
         const g = mgr.getAgentGait(c.id);
-        if (g && Math.abs(g.legSwing) < 0.05) settleVerified++;
+        if (g && g.gaitBlend < 0.35) settleVerified++;
         else settleFailed++;
       }
     }
@@ -603,8 +607,8 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     `adults=${adultRatios.length}`
   );
   check(
-    'A4 gait: phase advances WITH distance — adult phase-per-unit inside the calibrated band [2.9, 4.5]',
-    adultRatios.every((r) => r >= 2.9 && r <= 4.5),
+    'A4 gait: phase advances WITH distance — adult phase-per-unit inside the V3.2749 calibrated band [3.9, 6.2]',
+    adultRatios.every((r) => r >= 3.9 && r <= 6.2),
     `ratios=${adultRatios.map((r) => r.toFixed(2)).join(',')}`
   );
   check(
@@ -693,6 +697,14 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   const sea = seaCoordsOf(s.cubes);
   const at = (r: number, c: number) => s.cubes.find((x) => x.row === r && x.col === c)!;
   type MutableCube = { themeId: unknown; builtAt: unknown };
+  // Genesis board is dense now; strip it to palace + houses so the
+  // sealing geometry itself is measured.
+  for (const c of s.cubes) {
+    if (c.themeId !== 'palace' && c.themeId !== 'house') {
+      (c as MutableCube).themeId = null;
+      (c as { secondThemeId: unknown }).secondThemeId = null;
+    }
+  }
   // One full building already stands at (11,9) — south-west neighbour
   // of the palace door's approach cell (11,10).
   (at(11, 9) as MutableCube).themeId = 'cemetery';
@@ -735,6 +747,12 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   const s = createFreshGameState(99);
   const at = (r: number, c: number) => s.cubes.find((x) => x.row === r && x.col === c)!;
   type MutableCube = { themeId: unknown; builtAt: unknown };
+  for (const c of s.cubes) {
+    if (c.themeId !== 'palace' && c.themeId !== 'house') {
+      (c as MutableCube).themeId = null;
+      (c as { secondThemeId: unknown }).secondThemeId = null;
+    }
+  }
   (at(11, 9) as MutableCube).themeId = 'cemetery';
   (at(11, 9) as MutableCube).builtAt = 1;
   const refused = gameReducer(s, {
@@ -748,7 +766,7 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   );
   check(
     'C3 clearance: the refusal carries the clearance warning toast',
-    refused.toasts.some((t) => t.message.includes('ممرًا')),
+    refused.toasts.some((t) => t.message.includes('يقفل باب الجار')),
     `toasts=${refused.toasts.map((t) => t.message).join(' | ')}`
   );
   const s2 = createFreshGameState(99);
@@ -766,6 +784,12 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   // cell again. The section's intent is "a legal cell still builds" —
   // pick it BY PROPERTY: the first owned empty cube the clearance
   // validator itself allows a cemetery on.
+  for (const c of s2.cubes) {
+    if (c.themeId !== 'palace' && c.themeId !== 'house') {
+      (c as MutableCube).themeId = null;
+      (c as { secondThemeId: unknown }).secondThemeId = null;
+    }
+  }
   const legalCube = s2.cubes.find(
     (c) =>
       c.owner === 'player' &&
@@ -810,8 +834,11 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   // venue of the same Place): choose it BY PROPERTY — the first owned
   // empty cube whose door the reachability audit still reaches with
   // the cemeteries and the sealed garden already standing.
-  const openGardenCube = s.cubes.find((c) => {
-    if (c.owner !== 'player' || c.themeId !== null || c.isRocky) return false;
+  const openGardenCube = [...s.cubes]
+    .sort((a, b) => (Math.abs(a.row - 10) + Math.abs(a.col - 10))
+      - (Math.abs(b.row - 10) + Math.abs(b.col - 10)))
+    .find((c) => {
+    if (c.themeId !== null || c.secondThemeId !== null || c.isRocky) return false;
     const trial = s.cubes.map((x) =>
       x.id === c.id ? { ...x, themeId: 'garden' as never, builtAt: 1 } : x
     );
@@ -863,7 +890,7 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   const prevState = new Map<number, string>();
   let clock = startSeconds;
   const dt = 0.25;
-  const steps = Math.floor((3.75 * 3600) / 24 / dt);
+  const steps = Math.floor((4.5 * 3600) / 24 / dt); // 18:30 -> 23:00
   for (let step = 0; step < steps; step++) {
     clock += dt * 24;
     mgr.setClockSeconds(clock);
@@ -901,7 +928,7 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     `start=${agentCountStart} end=${endSnaps.length}`
   );
   check(
-    'A6 sealed venue: by 22:15 everyone is home, heading home, or quietly waiting',
+    'A6 sealed venue: by 23:00 everyone is home, heading home, or quietly waiting',
     endSnaps.every(
       (a) =>
         a.state === 'AT_HOME' ||

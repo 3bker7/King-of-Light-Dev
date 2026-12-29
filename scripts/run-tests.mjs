@@ -2400,6 +2400,7 @@ export const CURATED = [
   'tests/v32934-dev-dashboard-current-law-test.ts',
   'tests/v32935-dynamic-land-current-law-test.ts',
   'tests/v32936-return-blocked-fixture-isolation-test.ts',
+  'tests/v32937-citizen-life-current-law-test.ts',
 ];
 
 function allLegacy() {
