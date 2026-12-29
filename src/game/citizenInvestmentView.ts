@@ -337,7 +337,7 @@ function requestView(
     }
     if (selfShortfallGold > 0) {
       approvalBlockersAr.push(
-        `مساهمته ${selfForAssetGold} ذهب أقل من 65٪ (${requiredSelfForAssetGold} ذهب)؛ ينقصه ${selfShortfallGold} ذهب`
+        `مساهمته ${formatGoldAmountAr(selfForAssetGold)} أقل من 65٪ (${formatGoldAmountAr(requiredSelfForAssetGold)})؛ ينقصه ${formatGoldAmountAr(selfShortfallGold)}`
       );
     }
     if (state.cubes.some(
@@ -402,15 +402,15 @@ function requestView(
   const financingChanged = financingGold !== storedFinancingGold;
   const linesAr = [
     'التمويل يتحسب لحظة القبول بالأسعار الحية',
-    `معاه ${treasuryTextAr(purse, purseSilver)}، بعد احتياطيه مساهمته ${selfForAssetGold} ذهب`,
-    `المطلوب منه ${requiredSelfForAssetGold} ذهب (65٪)`,
-    `التمويل المطلوب دلوقتي ${financingGold} ذهب`,
+    `معاه ${treasuryTextAr(purse, purseSilver)}، بعد احتياطيه مساهمته ${formatGoldAmountAr(selfForAssetGold)}`,
+    `المطلوب منه ${formatGoldAmountAr(requiredSelfForAssetGold)} (65٪)`,
+    `التمويل المطلوب دلوقتي ${formatGoldAmountAr(financingGold)}`,
     // V3.1048: the amount above sits in these lines with no
     // scope — declare beside it deficit-only financing.
     'التمويل لعجز الأرض والمشروع بس',
     'الاحتياطي ومال التشغيل مش مموّلين',
     ...(financingChanged
-      ? [`كان ${storedFinancingGold} ذهب وقت الطلب؛ القبول بالرقم الحي`]
+      ? [`كان ${formatGoldAmountAr(storedFinancingGold)} وقت الطلب؛ القبول بالرقم الحي`]
       : []),
     `عمر الطلب ${monthsCountAr(requestAgeMonths)}، باقي ${monthsCountAr(requestMonthsLeft)}`,
     `يتلغي بعد ${monthsCountAr(LAND_REQUEST_EXPIRY_MONTHS)} من غير قرار`,

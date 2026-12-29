@@ -2371,7 +2371,7 @@ export function Inspector({
                       <div className="text-[#8A5F12] font-extrabold tabular-nums-latin">
                         {row.financingGold > 0 && (
                           <>
-                            <span className="block">عجزه الحي {row.financingGold} ذهب.</span>
+                            <span className="block">عجزه الحي {formatGoldAmountAr(row.financingGold)}.</span>
                             <span className="block">القبول هنا قرض حسن فقط.</span>
                             <span className="block">باقي الصيغ من المستشار.</span>
                           </>
@@ -2379,7 +2379,7 @@ export function Inspector({
                         {row.fundingLinesAr.map((line) => (
                           <span key={line} className="block">{line}</span>
                         ))}
-                        <span className="block">إجمالي الخطة {row.planTotalGold} ذهب</span>
+                        <span className="block">إجمالي الخطة {formatGoldAmountAr(row.planTotalGold)}</span>
                         {/* V3.1036: plan total includes reserve +
                             working capital; financing never
                             covers them (deficit only). */}
@@ -3181,7 +3181,7 @@ export function Inspector({
                       </div>
                       <div className="tabular-nums-latin opacity-80">
                         صافي المركز (نقد + مخزون بسعر السوق − أجور متأخرة):{' '}
-                        {selectedCube.privateSolvency.lastEquity} ذهب
+                        {formatGoldAmountAr(selectedCube.privateSolvency.lastEquity)}
                       </div>
                     </div>
                   )}

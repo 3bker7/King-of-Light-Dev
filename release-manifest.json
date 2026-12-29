@@ -1,6 +1,6 @@
 {
- "version": "V3.2903",
- "digest": "3d920a1a1e2e34653f3077a7be705cad8f21370446b8328c26ede3925289b911",
+ "version": "V3.2904",
+ "digest": "54fa051db443331369110c955e76c2e4057589744ddda333d957e7e09868745b",
  "files": [
   {
    "path": "index.html",
@@ -1048,8 +1048,8 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "cdef47de2d137dd9447909ad66a1e5dbfdbef959d81f4f38cae12a271b30d4f5",
-   "size": 166405,
+   "sha256": "18e0191d4f501b2845cb5d40c1892044c77c8c7f07c2d1cd904cfc96acd772a8",
+   "size": 166444,
    "class": "src"
   },
   {
@@ -1402,8 +1402,8 @@
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
-   "sha256": "36e34007a5175fd7afad15f503eef3179d5487bd634c9fc9e41a3fd30972cb3e",
-   "size": 23308,
+   "sha256": "fb58e5684a18189687188a372d21c0f7a2d8dafab6974a470b98f994c55f08b2",
+   "size": 23399,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5c9fb7bf9c4294b5b8b236db016031436cdb2204a148a4a8a0e23ef899579c1e",
+   "sha256": "0ec8e7a4a72538513cfc6374d0c6fcf81a995cbbed5d40e168861c63fa22f2ad",
    "size": 15543,
    "class": "src"
   },
