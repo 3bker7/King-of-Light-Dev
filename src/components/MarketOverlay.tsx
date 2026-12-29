@@ -254,7 +254,7 @@ export function MarketOverlay({
               {tab === 'market' ? '✓ ' : ''}
               <span>السوق</span>
             </span>
-            <span className="min-w-0 max-w-full text-center text-[11px] leading-tight opacity-80 tabular-nums-latin lg:text-xs [overflow-wrap:anywhere]">
+            <span className="min-w-0 max-w-full text-center text-xs leading-tight opacity-80 tabular-nums-latin lg:text-xs [overflow-wrap:anywhere]">
               ({offersCountAr(filteredListings.length)})
             </span>
           </button>
@@ -273,7 +273,7 @@ export function MarketOverlay({
               {tab === 'my_listings' ? '✓ ' : ''}
               <span>عروضي</span>
             </span>
-            <span className="min-w-0 max-w-full text-center text-[11px] leading-tight opacity-80 tabular-nums-latin lg:text-xs [overflow-wrap:anywhere]">
+            <span className="min-w-0 max-w-full text-center text-xs leading-tight opacity-80 tabular-nums-latin lg:text-xs [overflow-wrap:anywhere]">
               ({offersCountAr(myListings.length)}/{offersCountAr(MAX_LISTINGS_PER_KINGDOM)})
             </span>
           </button>
@@ -293,7 +293,7 @@ export function MarketOverlay({
               <span>مستحقاتي</span>
             </span>
             {pendingClaimSilver > 0 && (
-              <span className="min-w-0 max-w-full px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-center text-[11px] leading-tight font-black tabular-nums-latin lg:text-xs [overflow-wrap:anywhere]">
+              <span className="min-w-0 max-w-full px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-center text-xs leading-tight font-black tabular-nums-latin lg:text-xs [overflow-wrap:anywhere]">
                 {formatSilverAr(pendingClaimSilver)}
               </span>
             )}

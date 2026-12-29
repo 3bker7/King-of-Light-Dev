@@ -644,7 +644,7 @@ export function TopBar({
           aria-label={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
           title={`مملكة ${kingdomLevel} · خبرة ${xpLevel} — ${pointsCountAr(playerXp)} من ${pointsCountAr(xpNeeded)} للمستوى التالي`}
         >
-          <span className="text-xs max-sm:portrait:text-[11px] font-black leading-none whitespace-nowrap max-sm:portrait:flex max-sm:portrait:flex-col max-sm:portrait:items-center max-sm:portrait:gap-px">
+          <span className="text-xs max-sm:portrait:text-xs font-black leading-none whitespace-nowrap max-sm:portrait:flex max-sm:portrait:flex-col max-sm:portrait:items-center max-sm:portrait:gap-px">
             {/* V3.2341 Instinct: «مملكة 1» clipped 13px in
                 the 44px portrait badge; icon + number lines
                 like sibling chips, words stay in aria/title
