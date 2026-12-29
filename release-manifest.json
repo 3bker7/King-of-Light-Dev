@@ -1,6 +1,6 @@
 {
- "version": "V3.2959",
- "digest": "bd1cc6d29eeeb41edf38f53d35d7bb249ccd7cc060ee4179487b316d1983a661",
+ "version": "V3.2960",
+ "digest": "aa0796d5d59ca35d96c8df3668fe0a608581d5943a6ee89d817756c05b01af47",
  "files": [
   {
    "path": "index.html",
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b10604292167eb5e93a2d855c7f3103ba1568681f6a5d63303496276c854076a",
+   "sha256": "66d83545e48094f2e49fe7dce853ca95922fc170b6f48c83de03ae57d71a8441",
    "size": 15543,
    "class": "src"
   },
@@ -2776,8 +2776,8 @@
   },
   {
    "path": "src/world3d/streetPathing.ts",
-   "sha256": "a457d2812d1522bc68d691989bed78e8b4fef1a31eb8d42671609e9af0740c76",
-   "size": 83390,
+   "sha256": "40ab61a191722080816ec28946ba416fa0361d7922c203efed0f8c017b0d661c",
+   "size": 84491,
    "class": "src"
   },
   {

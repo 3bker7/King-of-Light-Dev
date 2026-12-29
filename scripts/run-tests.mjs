@@ -2475,6 +2475,7 @@ export const CURATED = [
   'tests/live-bourse-test.ts',
   'tests/v32958-curated-inheritance-kingdom-bourse-test.ts',
   'tests/v32959-gait-settle-separation-test.ts',
+  'tests/v32960-dense-workplace-route-test.ts',
   'tests/citizen-life-test.ts',
 ];
 

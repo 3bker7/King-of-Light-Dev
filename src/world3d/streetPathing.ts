@@ -735,7 +735,8 @@ export function findWalkableCellForPoint(
   x: number,
   z: number,
   preferredOffset?: { dRow: number; dCol: number },
-  fieldLaw?: FieldLawOptions
+  fieldLaw?: FieldLawOptions,
+  widenRings = 0
 ): GridCoord | null {
   const cell = worldToCell(x, z);
   if (cell && cellLawfulForPerson(grid, cell.row, cell.col, fieldLaw)) {
@@ -766,6 +767,31 @@ export function findWalkableCellForPoint(
       }
     }
     if (bestNeighbor) return bestNeighbor;
+  }
+
+  // V3.2960 (Instinct live): a workplace hemmed in by
+  // full-footprint buildings has no lawful containing/approach/
+  // neighbour cell, so the destination resolved to null and the
+  // worker stood unreachable at map centre. Destinations widen
+  // ring by ring to the nearest lawful cell beside the block;
+  // origins never widen (no teleporting the start).
+  if (cell && widenRings > 0) {
+    for (let ring = 2; ring <= widenRings; ring++) {
+      let best: GridCoord | null = null;
+      let bestDist = Infinity;
+      for (let dr = -ring; dr <= ring; dr++) {
+        for (let dc = -ring; dc <= ring; dc++) {
+          if (Math.max(Math.abs(dr), Math.abs(dc)) !== ring) continue;
+          const nr = cell.row + dr;
+          const nc = cell.col + dc;
+          if (!cellLawfulForPerson(grid, nr, nc, fieldLaw)) continue;
+          const center = cellToWorldCenter(nr, nc);
+          const d = Math.hypot(center.x - x, center.z - z);
+          if (d < bestDist) { bestDist = d; best = { row: nr, col: nc }; }
+        }
+      }
+      if (best) return best;
+    }
   }
 
   return null;
@@ -1620,7 +1646,8 @@ export function computeStreetPath(
     destAnchor.x,
     destAnchor.z,
     options?.destApproachOffset,
-    fieldLaw
+    fieldLaw,
+    4
   );
 
   const destCubeId = options?.destCubeId;
