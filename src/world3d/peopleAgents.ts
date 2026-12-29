@@ -4744,6 +4744,118 @@ export class PeopleAgentsManager {
       }
     }
 
+    // V3.2944 crowding: a street stroll has no Place, so the
+    // substitute-venue branch above never ran for it. An enclosed
+    // street centre (camp plot hemmed in by buildings) sent every
+    // stroller down the same partial path to one shared cell
+    // centre, where they stacked WAITING for the full retry timer
+    // (compact44 measured WAITING+WAITING overlap 1095
+    // pair-seconds, worst pair streak 245s). A leisure stroll is
+    // never worth a knot: try the other street centres, nearest
+    // first, skipping the failed centre's vicinity, and take the
+    // first whose own dwell point is actually reachable.
+    if (!place && agent.state === 'TO_BREAK' && !waitingForFieldExit) {
+      const substituteStreetStroll = this.freeStreetCenters
+        .filter(
+          (c) =>
+            Math.hypot(c.x - destAnchor.x, c.z - destAnchor.z) > 3
+        )
+        .sort(
+          (a, b) =>
+            Math.hypot(a.x - agent.x, a.z - agent.z) -
+            Math.hypot(b.x - agent.x, b.z - agent.z)
+        );
+      for (const centre of substituteStreetStroll) {
+        const point = this.dwellPointAround(
+          agent,
+          centre,
+          `street:${Math.round(centre.x)},${Math.round(centre.z)}`,
+          -1,
+          1.6,
+          1.25
+        );
+        const subResult = computeStreetPath(
+          this.streetGrid,
+          agent.x,
+          agent.z,
+          point,
+          {
+            respectCorridors: true,
+            respectFields: true,
+          }
+        );
+        if (subResult.reachable) {
+          agent.activeBreakSpot = null;
+          agent.activeFaceTarget = null;
+          agent.targetThemeId = null;
+          agent.waypoints = offsetStreetWaypoints(
+            this.streetGrid,
+            subResult.waypoints,
+            agent.laneOffset,
+            { x: agent.x, z: agent.z }
+          );
+          agent.pathReachable = true;
+          return;
+        }
+      }
+      // No reachable street centre (compact44 has exactly one,
+      // the enclosed camp plot): the outing falls back home —
+      // his own doorstep dwell point — or the palace courtyard, never the shared partial-path stack.
+      const fallbacks: Array<{
+        point: AnchorPoint;
+        spot: BreakAnchorSpot | null;
+        themeId: ThemeId | null;
+        cubeId?: number;
+        approachOffset?: { dRow: number; dCol: number };
+      }> = [
+        {
+          point: this.doorstepDwellPoint(agent),
+          spot: null,
+          themeId: 'house',
+          cubeId: agent.homeSpot.cubeId,
+          approachOffset: agent.homeSpot.approachOffset,
+        },
+        {
+          point: this.venueDwellPoint(agent, this.palaceSpot),
+          spot: this.palaceSpot,
+          themeId: 'palace',
+          cubeId: this.palaceSpot.cubeId,
+          approachOffset: this.palaceSpot.approachOffset,
+        },
+      ];
+      for (const fb of fallbacks) {
+        const subResult = computeStreetPath(
+          this.streetGrid,
+          agent.x,
+          agent.z,
+          fb.point,
+          {
+            destCubeId: fb.cubeId,
+            destThemeId: fb.themeId,
+            destApproachOffset: fb.approachOffset,
+            respectCorridors: true,
+            respectFields: true,
+          }
+        );
+        if (subResult.reachable) {
+          agent.activeBreakSpot = fb.spot;
+          agent.activeFaceTarget = fb.spot
+            ? fb.spot.faceTarget
+            : agent.homeSpot.faceTarget;
+          agent.targetThemeId = fb.themeId;
+          agent.waypoints = offsetStreetWaypoints(
+            this.streetGrid,
+            subResult.waypoints,
+            agent.laneOffset,
+            { x: agent.x, z: agent.z },
+            fb.cubeId
+          );
+          agent.pathReachable = true;
+          return;
+        }
+      }
+    }
+
     // Element 2.5 partial path (walk to the nearest reachable cell)
     // when one exists; otherwise a long, quiet wait where he stands.
     // The old code's 4-6.5s timer here is what re-issued the same

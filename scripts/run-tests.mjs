@@ -2407,6 +2407,7 @@ export const CURATED = [
   'tests/v32941-frame-pacing-current-law-test.ts',
   'tests/v32942-flax-current-law-test.ts',
   'tests/v32943-exploits-current-law-test.ts',
+  'tests/v32944-street-stroll-substitute-test.ts',
 ];
 
 function allLegacy() {
