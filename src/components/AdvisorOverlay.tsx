@@ -436,7 +436,7 @@ function IntroCardBlock({
           the ؟ at its top. Sheet cap 100dvh-24 (366) shows
           the whole card; portrait unchanged. */}
       {introOpen && (
-        <div id={helpId} className="absolute top-[calc(100%+6px)] end-0 z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl max-lg:landscape:!fixed max-lg:landscape:!top-auto max-lg:landscape:!bottom-3 max-lg:landscape:!end-3 max-lg:landscape:max-h-[min(78dvh,calc(100dvh-24px))] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain">
+        <div id={helpId} className="absolute top-[calc(100%+6px)] end-0 z-20 w-[min(320px,80vw)] p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 shadow-2xl max-h-[min(78dvh,calc(100dvh-24px))] overflow-y-auto overscroll-contain max-lg:landscape:!fixed max-lg:landscape:!top-auto max-lg:landscape:!bottom-3 max-lg:landscape:!end-3 max-lg:landscape:max-h-[min(78dvh,calc(100dvh-24px))] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain">
           <div className="text-[12px] font-extrabold">
             المستشار: {card.titleAr}
           </div>
