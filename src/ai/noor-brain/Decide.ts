@@ -255,3 +255,15 @@ export function workDecision(
       (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
   return ranked[0] ?? null;
 }
+
+/** Social: real loneliness (belonging >=0.4) visits a feasible
+ *  affordable place, never ahead of a critical need. */
+export function socialDecision(
+  citizen: CitizenState, places: readonly OfferedAction[],
+): ScoredAction | null {
+  if (NEED_KEYS.some((k) => k !== 'belonging' &&
+      clamp01(citizen.needs[k] ?? 0) >= 0.8)) return null;
+  if (clamp01(citizen.needs.belonging ?? 0) < 0.4) return null;
+  const top = scoreActions(citizen, places)[0];
+  return top && top.score > 0 ? top : null;
+}
