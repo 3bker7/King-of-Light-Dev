@@ -150,3 +150,5 @@
 - V3.3152 owner night hemi sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3153 saltDecision ذكاء مواطنين مدمج.
 - V3.3154 sample j: justice stop lines promoted green; fajr/oil-jewelry/objective named unlisted failing not promoted. Batch V3.3150-V3.3157: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3156 soapDecision ذكاء مواطنين مدمج. Batch V3.3150-V3.3157: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
