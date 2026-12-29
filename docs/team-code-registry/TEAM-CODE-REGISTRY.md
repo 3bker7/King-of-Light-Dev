@@ -83,3 +83,4 @@
 - V3.3080 owner night/map sea red floor 0.20->0.38 merged water readable. No owner closure without Ahmed phone.
 - V3.3081 craftDecision ذكاء مواطنين مدمج.
 - V3.3082 sample a: no unlisted a-tests; promoted firestore-promo-denials; gold-meter 32/1, leather 9, level2-grant 31/2 named not promoted.
+- V3.3084 tradeDecision ذكاء مواطنين مدمج. Batch V3.3078-V3.3085: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
