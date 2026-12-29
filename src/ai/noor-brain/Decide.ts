@@ -434,3 +434,16 @@ export function waterDecision(
   const top = scoreActions(citizen, sources)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Food: real hunger urgency (>=0.5) seeks a feasible
+ *  affordable meal; critical thirst comes first and no
+ *  meal is taken on invented money. Deterministic. */
+export function foodDecision(
+  citizen: CitizenState, shops: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.thirst ?? 0) >= 0.8 &&
+      clamp01(citizen.needs.hunger ?? 0) < 0.8) return null;
+  if (clamp01(citizen.needs.hunger ?? 0) < 0.5) return null;
+  const top = scoreActions(citizen, shops)[0];
+  return top && top.score > 0 ? top : null;
+}
