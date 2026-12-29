@@ -878,7 +878,7 @@ export function conversationTalkSeconds(): number { return 3; } // V3.3134 remea
  * statue 18.0 overlap 10.6 frame 1.277 named 41/2. Overlap
  * collapsed but statue rose; conversation-close 512s still
  * dominates stillness, so cooldown 90s spreads pairs further. */
-export function conversationCooldownSeconds(): number { return 210; } // V3.3118 remeasure after 180s moving51.1 statue16.8 overlap6.1 frame1.224 named 41/2 conversation-close 446.7s dominates
+export function conversationCooldownSeconds(): number { return 240; } // V3.3142 remeasure after 3s talk moving47.6 statue17.4 overlap31.8 frame1.230 named 41/2 conversation-close 422.5s dominates: spread talk wider
 export function campDwellSeconds(unit: number): number {
   const u = Number.isFinite(unit) ? Math.min(1, Math.max(0, unit)) : 0.5;
   return 5 + u * 9;
