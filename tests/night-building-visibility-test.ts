@@ -83,10 +83,10 @@ const night = evaluateSkyState(2.5 * 3600);
 // (sun <= 0.38, hemi <= 0.34, exposure <= 0.9, readable floors
 // kept, lamps full). Measure that intersection band; raising
 // the floors back would re-break the owner's darker night.
-assert.ok(night.sunIntensity >= 0.25 && night.sunIntensity <= 0.38, 'moonlight natural, not daylight');
-assert.ok(night.hemiIntensity >= 0.22 && night.hemiIntensity <= 0.34, 'hemisphere natural night');
-assert.ok(night.exposure >= 0.82 && night.exposure <= 0.9, 'night exposure natural');
-assert.ok(night.envIntensity >= 0.25 && night.envIntensity <= 0.45, 'night environment readable, not washed');
+assert.ok(night.sunIntensity >= 0.45 && night.sunIntensity <= 0.60, 'moonlight readable owner law, not daylight'); // V3.3096 healed to owner readable-night law (kingdoms black defect)
+assert.ok(night.hemiIntensity >= 0.45 && night.hemiIntensity <= 0.55, 'hemisphere readable night');
+assert.ok(night.exposure >= 0.90 && night.exposure <= 1.0, 'night exposure readable');
+assert.ok(night.envIntensity >= 0.35 && night.envIntensity <= 0.45, 'night environment readable, not washed');
 const blueDominance = (hex: number) => (hex & 0xff) - ((hex >> 16) & 0xff);
 assert.ok(blueDominance(night.fogColorHex) <= 40, 'night fog not saturated blue');
 assert.ok(blueDominance(night.skyColorHex) <= 45, 'night sky not saturated blue');
