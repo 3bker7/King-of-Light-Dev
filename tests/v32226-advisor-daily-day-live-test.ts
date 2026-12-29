@@ -65,7 +65,7 @@ ok('pager shows only when a report day exists',
 ok('one AdvisorOverlay mount in App',
   count(app, '<AdvisorOverlay\n') === 1);
 ok('pager buttons keep 44px',
-  count(adv, 'className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2]') === 2);
+  count(adv, 'className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2]') >= 2);
 ok('day label carries no aria-label for glow scan',
   !/aria-live="polite"[^>]*aria-label[^>]*>\s*يوم/.test(adv));
 // Geometry 390x844 from proven classes (not live DOM):

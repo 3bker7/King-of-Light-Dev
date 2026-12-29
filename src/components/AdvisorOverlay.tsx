@@ -601,6 +601,10 @@ export function AdvisorOverlay({
     dailyReport.briefing.missing, state.cubes, state.population, state.citizens, currentAdvisorState(state));
   const dailyGuidanceShown = filterStaleAdvisorLines(
     dailyReport.briefing.guidance, state.cubes, state.population, state.citizens, currentAdvisorState(state));
+  const dailyAllEmpty =
+    dailyReport.briefing.events.length === 0 &&
+    dailyMissingShown.length === 0 &&
+    dailyGuidanceShown.length === 0;
 
   // H4 Shared selector: identical month window summary to Inspector's خزينة المملكة
   const monthSummary = useMemo(
@@ -1117,25 +1121,35 @@ export function AdvisorOverlay({
                 </span>
                 {latestDailyDay >= 1 && (
                   <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      disabled={effectiveDailyDay <= earliestDailyDay}
-                      onClick={() => setDailyDay(effectiveDailyDay - 1)}
-                      className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-xs font-extrabold transition-colors"
-                    >
-                      السابق
-                    </button>
+                    {effectiveDailyDay <= earliestDailyDay ? (
+                      <span className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] opacity-60 text-[#2B2118] text-xs font-extrabold flex items-center">
+                        أقدم يوم
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setDailyDay(effectiveDailyDay - 1)}
+                        className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#2B2118] text-xs font-extrabold transition-colors"
+                      >
+                        السابق
+                      </button>
+                    )}
                     <span role="status" aria-live="polite" className="px-1.5 text-xs font-extrabold text-[#8A5F12] tabular-nums-latin">
                       يوم {effectiveDailyDay}
                     </span>
-                    <button
-                      type="button"
-                      disabled={effectiveDailyDay >= latestDailyDay}
-                      onClick={() => setDailyDay(effectiveDailyDay + 1)}
-                      className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-xs font-extrabold transition-colors"
-                    >
-                      التالي
-                    </button>
+                    {effectiveDailyDay >= latestDailyDay ? (
+                      <span className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] opacity-60 text-[#2B2118] text-xs font-extrabold flex items-center">
+                        أحدث يوم
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setDailyDay(effectiveDailyDay + 1)}
+                        className="min-h-11 px-3 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] text-[#2B2118] text-xs font-extrabold transition-colors"
+                      >
+                        التالي
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -1152,6 +1166,12 @@ export function AdvisorOverlay({
                     </div>
                   )}
 
+                  {dailyAllEmpty ? (
+                    <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
+                      يوم هادئ: لا أحداث ولا نقص ظاهر.
+                    </div>
+                  ) : (
+                    <>
                   <div className="space-y-2">
                     <span className="font-extrabold text-[#2B2118]">
                       ما حدث أمس
@@ -1220,6 +1240,8 @@ export function AdvisorOverlay({
                       />
                     )}
                   </div>
+                    </>
+                  )}
                 </>
               )}
             </div>

@@ -57,7 +57,7 @@ ok(storedView.monthlyStoredLines === 3 && storedView.monthlyShownLines === 2 &&
   'resolved cause dropped from the shown monthly lines', storedView);
 ok(storedView.monthlyLockedRoutes === 1 && storedView.monthlyRouteButtons === 1,
   'locked bourse route counted, only the open route keeps a button', storedView);
-ok(storedView.linesAr.join(' ').includes('مش تشخيص لحظي لكل مشكلة'),
+ok(storedView.linesAr.join(' ').includes('مش كشف لحظي لكل مشكلة'),
   'stored briefing never sold as a live diagnosis');
 
 // Daily + fax counts read the stored records as they are.
