@@ -172,7 +172,7 @@ export function IntroCardBlock({
   seenKey,
   replayLabel,
   cardEndClass = 'end-0',
-  cardLandscapeClass = 'max-lg:landscape:max-h-[calc(100dvh-236px)] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain',
+  cardLandscapeClass = 'max-lg:landscape:max-h-[min(78dvh,calc(100dvh-236px))] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain',
 }: {
   card: AdvisorIntroCard;
   seenKey: string;
