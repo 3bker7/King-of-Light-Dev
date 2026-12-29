@@ -44,7 +44,9 @@ check('sunrise 06:00 / sunset 18:00', CLOCK_CONSTANTS.SUNRISE_MINUTE === 360 && 
   for (let i = 0; i < 100; i++) s = gameReducer(s, { type: 'TICK' });
   check('100 TICKs advance the clock by 2400 game seconds', s.clock.totalGameSeconds === 2_400 && s.clock.secondsOfDay === 28_800 + 2_400);
   const dayBefore = s.day;
-  s = { ...s, clock: { secondsOfDay: 86_390, totalGameSeconds: s.clock.totalGameSeconds } };
+  // Time-of-day derives from totalGameSeconds (one-clock invariant):
+  // 23:59:50 is total 57_590 from the 08:00 start.
+  s = { ...s, clock: { secondsOfDay: 86_390, totalGameSeconds: 57_590 } };
   for (let i = 0; i < 10; i++) s = gameReducer(s, { type: 'TICK' });
   check('crossing midnight fires exactly one day rollover', s.day === dayBefore + 1 && s.clock.secondsOfDay === 230, `day ${dayBefore} -> ${s.day}, sod=${s.clock.secondsOfDay}`);
 }
@@ -54,7 +56,7 @@ check('sunrise 06:00 / sunset 18:00', CLOCK_CONSTANTS.SUNRISE_MINUTE === 360 && 
   let s: any = createFreshGameState(1_000_000);
   s = { ...s, reputation: 90 };
   const crossMidnight = (st: any) => {
-    let x = { ...st, clock: { secondsOfDay: 86_399, totalGameSeconds: st.clock.totalGameSeconds } };
+    let x = { ...st, clock: { secondsOfDay: 86_399, totalGameSeconds: 57_599 + st.day * 86_400 } };
     return gameReducer(x, { type: 'TICK' });
   };
   s = crossMidnight(s);
@@ -73,8 +75,11 @@ check('sunrise 06:00 / sunset 18:00', CLOCK_CONSTANTS.SUNRISE_MINUTE === 360 && 
   // Farm-spacing gate-fix (2026-12-07): first-empty 119 is a
   // pair-trap sea plot and a seam-breaking well plot. Lawful
   // genesis plots: sea@117 (leaves the farm achievable), well@143.
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: 117, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: 143, themeId: 'well' });
+  // Genesis board is full: 117 is the farm, 143 the one empty owned
+  // plot and sea placement there is pair-trapped. Fixture sea stands
+  // on 143 directly; the genesis well already stands at (11,10).
+  s.cubes[143].themeId = 'sea';
+  s.cubes[143].builtAt = 1;
   // Tier 2-C: the sea is crewed now — seat fishermen via the game's own
   // labor matching (as the monthly processor does) before going offline.
   s = { ...s, citizens: runLaborMatching(s.citizens, s.cubes, s.population, s.totalMonths).citizens };
@@ -97,7 +102,7 @@ check('sunrise 06:00 / sunset 18:00', CLOCK_CONSTANTS.SUNRISE_MINUTE === 360 && 
   check('hydrate clamps forged secondsOfDay into range', sane.secondsOfDay >= 0 && sane.secondsOfDay < 86_400);
   check('hydrate never yields negative totalGameSeconds', sane.totalGameSeconds >= 0);
   let s: any = createFreshGameState(1_000_000);
-  s = { ...s, clock: { secondsOfDay: 21 * 3600 + 40 * 60, totalGameSeconds: 123_456 } };
+  s = { ...s, clock: { secondsOfDay: 21 * 3600 + 40 * 60, totalGameSeconds: 49_200 } };
   const h = hydrateGameState(serializeGameState(s, 5_000));
   check('save/load roundtrip preserves 21:40', h.clock.secondsOfDay === 21 * 3600 + 40 * 60);
 }
@@ -109,11 +114,11 @@ check('noon is not night, 01:00 is night', !isNightMinute(720) && isNightMinute(
 check('sunProgress: 0 at 06:00, 0.5 at 12:00, 1 at 18:00', sunProgressOf(360) === 0 && sunProgressOf(720) === 0.5 && sunProgressOf(1080) === 1);
 check('minuteOfDayOf reads the state clock', minuteOfDayOf(createFreshGameState(1_000_000) as any) === 480);
 
-// 8. Street lamps: the every-4th rule + light budget
+// 8. Street lamps: the every-six-lands rule + light budget
 {
   const s: any = createFreshGameState(1_000_000);
   const lamps = computeStreetLampPlacements(s.cubes);
-  check('fresh 3x3 kingdom gets exactly 2 lamps', lamps.length === 2, `got ${lamps.length}`);
+  check('fresh kingdom gets exactly 1 lamp (every six owned lands)', lamps.length === 1, `got ${lamps.length}`);
   check('lamps sit on player land, never rocky or sea', lamps.every((l) => {
     const c = s.cubes.find((x: any) => x.id === l.cubeId);
     return c && c.owner === 'player' && !c.isRocky && c.themeId !== 'sea';
@@ -122,3 +127,4 @@ check('minuteOfDayOf reads the state clock', minuteOfDayOf(createFreshGameState(
 }
 
 console.log(`\n==== CLOCK RESULT: ${pass} passed, ${fail} failed ====`);
+if (fail > 0) process.exit(1);
