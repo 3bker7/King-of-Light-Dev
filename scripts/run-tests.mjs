@@ -2491,6 +2491,8 @@ export const CURATED = [
   'tests/v32971-critique-noorbrain-test.ts',
   'tests/v32972-panel-screen-share-test.ts',
   'tests/v32973-noorbrain-promote2-test.ts',
+  'tests/v32974-noorbrain-promote3-test.ts',
+  'tests/noor-brain-economy-advisor-test.ts',
   'tests/noor-brain-demography-test.ts',
   'tests/noor-brain-divergence-trace-test.ts',
   'tests/noor-brain-balance-sheet-test.ts',
