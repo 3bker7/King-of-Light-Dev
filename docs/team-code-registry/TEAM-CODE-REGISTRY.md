@@ -49,3 +49,5 @@
 - V3.3035 housingDecision ذكاء مواطنين مدمج.
 - V3.3036 inspector desktop cap 78dvh.
 - V3.3037 sample v visibility anchor 95 promoted.
+- V3.3039 worshipDecision ذكاء مواطنين مدمج.
+- V3.3040 side menu tablet portrait cap 78dvh.
