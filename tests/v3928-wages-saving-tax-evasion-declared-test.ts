@@ -26,7 +26,7 @@ const wordCount = (line: string) =>
 const segmentsUnder12 = (lines: string[]) =>
   lines.every((l) => l.split('\n').every((s) => wordCount(s) < 12));
 
-ok(GAME_VERSION === 'V3.928', `version stamped V3.928 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 928, `version at least V3.928 (${GAME_VERSION})`);
 
 // Execution 1a: saving view — reserve inside own wealth.
 const saver = {

@@ -29,7 +29,7 @@ const wordCount = (line: string) =>
 const segmentsUnder12 = (text: string) =>
   text.split('\n').every((l) => wordCount(l) < 12);
 
-ok(GAME_VERSION === 'V3.926', `version stamped V3.926 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 926, `version at least V3.926 (${GAME_VERSION})`);
 
 // Execution: approval without suitable land is refused, proposal
 // stays pending, no consideration deducted (reason says so).

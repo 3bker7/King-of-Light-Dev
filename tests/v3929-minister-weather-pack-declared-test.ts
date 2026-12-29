@@ -76,7 +76,7 @@ ok(store.includes('باقي المباني على تصميمها الأساسي.
 ok(store.includes('المطالبة مجانية دلوقتي، بلا خصم ماس.'),
   'store declares claim free now with no diamond deduction');
 
-ok(GAME_VERSION === 'V3.929', `version stamped V3.929 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 929, `version at least V3.929 (${GAME_VERSION})`);
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }
 console.log('v3929 minister/weather/pack declarations: all ok');

@@ -106,7 +106,7 @@ check('shoes lines segments under 12 words',
   segmentsUnder12(neverBoughtShoes.shoesAr),
   `${wornOutShoes.shoesAr} | ${neverBoughtShoes.shoesAr}`);
 
-check('version is V3.972', GAME_VERSION === 'V3.972', GAME_VERSION);
+check('version at least V3.972', Number(GAME_VERSION.replace('V3.', '')) >= 972, GAME_VERSION);
 
 console.log(`\nv3972: ${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

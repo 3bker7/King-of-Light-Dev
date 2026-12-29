@@ -109,6 +109,6 @@ check('food shelf does not append inbound as (+N)',
 check('food inbound shown as its own count',
   inspector.includes('في الطريق: {foodShopStatus.inbound[good]}'));
 
-check('version is V3.970', GAME_VERSION === 'V3.970', GAME_VERSION);
+check('version at least V3.970', Number(GAME_VERSION.replace('V3.', '')) >= 970, GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

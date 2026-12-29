@@ -1,12 +1,5 @@
 {
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
- "files": [
-  "tests/v3926-embassy-plot-gate-comment-face-test.ts",
-  "tests/v3927-clothing-monthly-food-household-declared-test.ts",
-  "tests/v3928-wages-saving-tax-evasion-declared-test.ts",
-  "tests/v3929-minister-weather-pack-declared-test.ts",
-  "tests/v3970-land-shipment-face-limits-test.ts",
-  "tests/v3972-embassy-clothing-face-promise-test.ts"
- ]
+ "files": []
 }

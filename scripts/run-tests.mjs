@@ -2380,6 +2380,7 @@ export const CURATED = [
   'tests/v3537-payroll-available-silver-test.ts',
   'tests/v32915-neighbours-healed-test.ts',
   'tests/v32916-neighbours-healed-test.ts',
+  'tests/v32917-neighbours-healed-test.ts',
 ];
 
 function allLegacy() {

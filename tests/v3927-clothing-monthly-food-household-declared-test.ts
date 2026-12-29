@@ -21,7 +21,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
 const wordCount = (line: string) =>
   line.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-ok(GAME_VERSION === 'V3.927', `version stamped V3.927 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 927, `version at least V3.927 (${GAME_VERSION})`);
 
 // Execution 1: wear accrues only to the worn outfit, spare untouched.
 const worn = { ...makePurchasedOutfit(1, 1, 100, 1), wear: 10 };
