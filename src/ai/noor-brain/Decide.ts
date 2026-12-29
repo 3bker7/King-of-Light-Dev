@@ -292,3 +292,14 @@ export function familyDecision(
   const top = scoreActions(citizen, places)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Health: real safety urgency (>=0.6) seeks a feasible
+ *  affordable remedy; healthy citizens are left alone.
+ *  Deterministic, never on invented money. */
+export function healthDecision(
+  citizen: CitizenState, remedies: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.safety ?? 0) < 0.6) return null;
+  const top = scoreActions(citizen, remedies)[0];
+  return top && top.score > 0 ? top : null;
+}
