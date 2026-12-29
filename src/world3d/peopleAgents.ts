@@ -869,7 +869,7 @@ export function waitingRetrySeconds(id: number, gameDay: number): number {
  * quarter rate = up to 28s standing in the statue window.
  * Talk is 7s; blocked approach now drains at half rate, so
  * the pair parts within 14s and milling resumes. */
-export function conversationTalkSeconds(): number { return 5; } // V3.3072 remeasure moving48.3 statue17.8: shorter talk, milling resumes sooner
+export function conversationTalkSeconds(): number { return 4; } // V3.3126 remeasure after 210s cooldown moving51.4 statue16.1 overlap11.1 frame1.278 named 41/2 conversation-close 481.5s dominates: shorter talk, milling resumes sooner
 /** V3.3078 farm remeasure after 5s talk: moving 51.2 statue
  * 16.1 overlap 794 frame 5.785 named 39/4. Pairs re-formed
  * after only 30s, stacking statue time; cooldown 60s spreads
