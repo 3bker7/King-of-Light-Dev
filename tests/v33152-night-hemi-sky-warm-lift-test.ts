@@ -1,0 +1,10 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3152', Number(GAME_VERSION.replace('V3.',''))>=3152, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33152-night-hemi-sky-warm-lift-test.ts'"));
+const src=readFileSync('src/world3d/skyCycle.ts','utf8');
+ok('night hemi sky warm lifted readable', src.includes('const NIGHT_HEMI_SKY_HEX = 0xb0aea0;'));
+ok('noon hemi sky unchanged', src.includes('const NOON_HEMI_SKY_HEX = 0xcfe8ef;'));
+ok('night fog warm kept', src.includes('const NIGHT_FOG_HEX = 0x51483a;'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
