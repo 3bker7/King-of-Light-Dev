@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
+import { migrationDecision } from '../src/ai/noor-brain/Decide';
+ok('version at least V3.2985',Number(GAME_VERSION.replace('V3.',''))>=2985,GAME_VERSION);
+const c:any={id:2,money:50,needs:{hunger:.9,thirst:.8,energy:0,safety:.9,belonging:0}};
+const dests=[{id:'oasis',satisfies:{hunger:.5,thirst:.9,safety:.5},cost:20,feasible:true},{id:'desert',satisfies:{},cost:0,feasible:true}];
+ok('migrates to relief',migrationDecision(c,dests)?.id==='oasis');
+ok('content citizen stays',migrationDecision({...c,needs:{hunger:.1,thirst:.1,energy:0,safety:.1,belonging:0}},dests)===null);
+ok('cannot afford journey stays',migrationDecision({...c,money:5},dests)===null);
+const T=Date.UTC(2026,11,29,12);let sim:any=createFreshGameState(T);
+for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK',now:T+i*1000} as never);
+ok('60 ticks bounded',Number.isFinite(sim.gold)&&sim.citizens.length>0);
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

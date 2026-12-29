@@ -173,3 +173,16 @@ export function proposeBuild(
   const top = scoreActions(citizen, proposals)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Migration: only a citizen under real pressure (any need >=0.8)
+ *  leaves, only to an affordable feasible destination that relieves
+ *  it; otherwise he stays. Deterministic, no invented money. */
+export function migrationDecision(
+  citizen: CitizenState, destinations: readonly OfferedAction[],
+): ScoredAction | null {
+  const pressured = NEED_KEYS.some(
+    (k) => clamp01(citizen.needs[k] ?? 0) >= 0.8);
+  if (!pressured) return null;
+  const top = scoreActions(citizen, destinations)[0];
+  return top && top.score > 0 ? top : null;
+}
