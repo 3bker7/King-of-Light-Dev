@@ -66,7 +66,7 @@ const chains = readFileSync(new URL('../src/game/chains.ts', import.meta.url), '
 check('world chunk is lazy-loaded', app.includes("const WorldCanvas = lazy("));
 check('shadow map refresh cadence follows tier',
   engine.includes('this.renderer.shadowMap.autoUpdate = false') &&
-  engine.includes('this.qualityFrameCount % this.qualityShadowUpdateEveryFrames === 0'));
+  /qualityFrameCount %\s*\n?\s*this\.qualityShadowUpdateEveryFrames === 0/.test(engine));
 check('people animation updates every rendered frame',
   engine.includes('this.peopleAgents.update(dt)') &&
   !engine.includes('peopleUpdateEvery'));
@@ -86,7 +86,7 @@ check('adaptive tiers do not hide people or buildings',
   check('severe frame time reaches low within 1s', gov.getTier() === 2, `tier=${gov.getTier()}`);
 }
 const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
-check('phone menu is compact', topBar.includes('max-lg:w-[min(200px,72vw)]') && topBar.includes('max-sm:portrait:max-h-[min(62dvh,calc(100dvh-var(--scene-top,158px)-126px))]') && topBar.includes('max-lg:max-h-[calc(100dvh-186px)]'));
+check('phone menu is compact', topBar.includes('max-2xl:w-[min(176px,64vw)]') && topBar.includes('max-sm:portrait:max-h-[min(calc(62dvh+49px),calc(100dvh-var(--scene-top,158px)-114px))]') && topBar.includes('max-2xl:max-h-[calc(100dvh-186px)]'));
 check('citizen shadows at every tier', engine.includes('citizen shadows at every tier'));
 {
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 2 });

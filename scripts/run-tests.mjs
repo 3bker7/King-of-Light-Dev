@@ -2384,6 +2384,7 @@ export const CURATED = [
   'tests/v32918-advisor-anchor-current-law-test.ts',
   'tests/v32919-actionable-links-current-law-test.ts',
   'tests/v32920-signed-capacity-current-law-test.ts',
+  'tests/v32921-adaptive-performance-current-law-test.ts',
 ];
 
 function allLegacy() {
