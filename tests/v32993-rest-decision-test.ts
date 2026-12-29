@@ -1,0 +1,15 @@
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
+import { restDecision } from '../src/ai/noor-brain/Decide';
+ok('version at least V3.2993',Number(GAME_VERSION.replace('V3.',''))>=2993,GAME_VERSION);
+const c:any={id:5,money:0,needs:{hunger:0,thirst:0,energy:.8,safety:0,belonging:0}};
+const places=[{id:'home',satisfies:{energy:.9},cost:0,feasible:true},{id:'inn',satisfies:{energy:.9},cost:5,feasible:true}];
+ok('tired rests free home',restDecision(c,places)?.id==='home');
+ok('critical hunger first',restDecision({...c,needs:{...c.needs,hunger:.9}},places)===null);
+ok('not tired no rest',restDecision({...c,needs:{...c.needs,energy:.2}},places)===null);
+ok('deterministic',restDecision(c,places)?.id===restDecision(c,[...places].reverse())?.id);
+const T=Date.UTC(2026,11,29,12);let sim:any=createFreshGameState(T);
+for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK',now:T+i*1000} as never);
+ok('60 ticks bounded',Number.isFinite(sim.gold)&&sim.citizens.length>0);
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

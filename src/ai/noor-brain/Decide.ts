@@ -213,3 +213,15 @@ export function culturalMovement(
   const top = scoreActions(citizen, venues)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Rest: real tiredness (energy >=0.6) rests at a feasible place,
+ *  never ahead of critical hunger/thirst, never on invented money. */
+export function restDecision(
+  citizen: CitizenState, places: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.thirst ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.energy ?? 0) < 0.6) return null;
+  const top = scoreActions(citizen, places)[0];
+  return top && top.score > 0 ? top : null;
+}
