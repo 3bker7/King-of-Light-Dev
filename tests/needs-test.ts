@@ -62,11 +62,11 @@ const mkCitizen = (base: Citizen, over: Partial<Citizen>): Citizen => ({ ...base
   check('score: collapsed health drags the score down', sick < v1, `sick=${sick} healthy=${v1}`);
 }
 
-// ---------- 3. The anchor: fresh kingdom satisfaction stays exactly 85 ----------
+// ---------- 3. The anchor: fresh kingdom satisfaction stays exactly 95 ----------
 {
   const s = createFreshGameState(45);
   const ev = computeNeedsAndSatisfaction(s.cubes, s.warehouse, s.population, false, 0, s.citizens, s.totalMonths);
-  check('anchor: fresh satisfaction EXACTLY 85', ev.satisfaction === 85, `got ${ev.satisfaction}`);
+  check('anchor: fresh satisfaction EXACTLY 95', ev.satisfaction === 95, `got ${ev.satisfaction}`);
   const agg = aggregateDailyFood(s);
   check('anchor: aggregate covers every citizen', agg.scores.size === s.citizens.length, `${agg.scores.size} vs ${s.citizens.length}`);
 }

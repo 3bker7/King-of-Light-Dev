@@ -642,17 +642,30 @@ export function citizenHousingScore(
  * personal 21 while kingdom read 1: two faces, two truths. Now the
  * cap binds feeling too, and kingdom satisfaction averages these.
  */
+/** V3.2963: a citizen's health for satisfaction — healthy 100,
+ *  incubating 85, then stage drag. Same stages health.ts names. */
+export function citizenHealthScore(citizen: { illness?: { stage: number; monthsSick?: number } | null }): number {
+  const illness = citizen.illness ?? null;
+  if (!illness) return 100;
+  if ((illness.monthsSick ?? 1) === 0) return 85;
+  return illness.stage >= 3 ? 15 : illness.stage === 2 ? 35 : 55;
+}
+
 export function personalSatisfactionScore(input: {
   foodScore: number; waterScore: number; housingScore: number;
   entertainmentScore: number; mood: number; opinionOfKing?: number;
-  taxMoodDelta?: number;
+  taxMoodDelta?: number; healthScore?: number;
 }): { personalScore: number; feelingDelta: number; effectiveFeelingDelta: number; weakestBasic: number; capReasonAr: string | null } {
   const weighted =
     WEIGHT_FOOD * input.foodScore +
     WEIGHT_WATER * input.waterScore +
     WEIGHT_HOUSING * input.housingScore +
     WEIGHT_ENTERTAINMENT * input.entertainmentScore;
-  const weakestBasic = Math.min(input.foodScore, input.waterScore, input.housingScore);
+  // V3.2963 (Instinct live): illness caps personal satisfaction —
+  // a stage-2 patient cannot read content while 46 of 50 are sick.
+  const weakestBasic = Math.min(
+    input.foodScore, input.waterScore, input.housingScore,
+    input.healthScore ?? 100);
   const cap = Math.max(0, Math.round(weakestBasic)); // V3.1087: no artificial floor — absent basics mean zero
   const base = Math.min(Math.round(Math.max(0, Math.min(100, weighted))), cap);
   const feelingDelta = Math.max(-20, Math.min(20,
@@ -669,9 +682,12 @@ export function personalSatisfactionScore(input: {
   const capReasonAr = capBinds
     ? input.waterScore <= input.foodScore && input.waterScore <= input.housingScore
       ? 'مفيش ماء واصل، فالرضا محبوس'
-      : input.foodScore <= input.housingScore
-        ? 'الأكل ناقص، فالرضا محبوس'
-        : 'السكن ناقص، فالرضا محبوس'
+      : (input.healthScore ?? 100) <= input.foodScore &&
+          (input.healthScore ?? 100) <= input.housingScore
+        ? 'المرض واجع، فالرضا محبوس'
+        : input.foodScore <= input.housingScore
+          ? 'الأكل ناقص، فالرضا محبوس'
+          : 'السكن ناقص، فالرضا محبوس'
     : null;
   return { personalScore, feelingDelta, effectiveFeelingDelta: personalScore - base, weakestBasic, capReasonAr };
 }

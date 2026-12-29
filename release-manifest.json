@@ -1,6 +1,6 @@
 {
- "version": "V3.2962",
- "digest": "e26d1904cbc28b02b48c8f363869a01307a0d3e781f06336c86e83f740a03ebf",
+ "version": "V3.2963",
+ "digest": "0d6ed99da9f58888e8dfe518da1cc2024169b57ba99707adaeaf5c5cf96a6c7c",
  "files": [
   {
    "path": "index.html",
@@ -1666,8 +1666,8 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "8d706a35fdf5e1111b30d94ae61f19fd73518b49795febacf49b470328cc78bf",
-   "size": 88859,
+   "sha256": "d59c5ca88d3f5d78962c65d776560ae86ec9bf9a5ebc8e7550a649ca87332e5b",
+   "size": 89769,
    "class": "src"
   },
   {
@@ -2032,8 +2032,8 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "fd81bb3fc8e995fb39b86344ddc559af951c28e994ef01aaaef62ef321ee7956",
-   "size": 61305,
+   "sha256": "80501f6121c77e43b7d4e23523cca2198a2e8c6dc2d3cff0138644d83043ce9d",
+   "size": 62118,
    "class": "src"
   },
   {
@@ -2074,8 +2074,8 @@
   },
   {
    "path": "src/game/people.ts",
-   "sha256": "30474ad809b5368fc5664ba1093d1fde354436019f1fee1dd461f276d32522c5",
-   "size": 32041,
+   "sha256": "8fd22a72b0abc454d6ff7d3bd7c6a4cc88bffeedff930fcaae42979528f5e267",
+   "size": 32708,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "97e7fbb485a4c32665e279c0d78eedd045b9b882d52defa870b50199dcfc8c91",
+   "sha256": "76426cc25db24c8d377a814ba7161760dcc05eb13db0282d3b0d7ee5e7996ec0",
    "size": 15543,
    "class": "src"
   },

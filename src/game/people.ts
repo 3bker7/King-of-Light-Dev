@@ -29,7 +29,7 @@ import {
   WEIGHT_HOUSING,
   WEIGHT_WATER,
 } from './constants';
-import { aggregateDailyFood, citizenHousingScore, hasRealFoodSource, pantryByHousehold, pantryTotals, personalSatisfactionScore, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { aggregateDailyFood, citizenHousingScore, hasRealFoodSource, pantryByHousehold, pantryTotals, personalSatisfactionScore, citizenHealthScore, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
 import { computeCitizenMood } from './mood';
 export { hasRealFoodSource };
 import { CHAIN_RECIPES } from './chains';
@@ -292,7 +292,13 @@ export function computeNeedsAndSatisfaction(
   const waterScore = hasRealWaterSource(cubes)
     ? Math.min(100, (Math.max(0, warehouse.water) / denom) * 100)
     : 0;
-  const housingScore = Math.min(100, (houseCapacity / denom) * 100);
+  // V3.2963 (Instinct live): housing counts housed PEOPLE when the
+  // registry is known — capacity alone read «البيوت تكفي 100%»
+  // beside «بلا سكن 2». Capacity stands only without a registry.
+  const housingScore = citizens && citizens.length > 0
+    ? Math.min(100, citizens.reduce(
+        (sum, c) => sum + citizenHousingScore(c, cubes), 0) / citizens.length)
+    : Math.min(100, (houseCapacity / denom) * 100);
   const entertainmentScore = getEntertainmentBreakdown(cubes, warehouse, citizens, totalMonths).score;
 
   const weighted =
@@ -317,6 +323,7 @@ export function computeNeedsAndSatisfaction(
           waterScore,
           housingScore: citizenHousingScore(c, cubes),
           entertainmentScore: Math.min(100, entertainmentScore + comfort),
+          healthScore: citizenHealthScore(c as never),
           mood: computeCitizenMood(c, totalMonths),
           opinionOfKing: c.opinionOfKing,
           taxMoodDelta,
@@ -339,6 +346,11 @@ export function computeNeedsAndSatisfaction(
   // capped by the weakest basic need per person. Employment counts
   // when the citizen registry is known (adults with a real seat).
   let weakestBasic = Math.min(foodScore, waterScore, housingScore);
+  if (citizens && citizens.length > 0) {
+    const meanHealth = citizens.reduce(
+      (sum, c) => sum + citizenHealthScore(c as never), 0) / citizens.length;
+    weakestBasic = Math.min(weakestBasic, meanHealth);
+  }
   if (citizens && citizens.length > 0) {
     const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
     if (employment.workingAge > 0) {

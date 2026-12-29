@@ -13,7 +13,7 @@ import {
   WEIGHT_HOUSING,
   WEIGHT_WATER,
 } from './constants';
-import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood } from './needs';
+import { HUNGER_AVG_SCORE_THRESHOLD, staffedShelfFood, citizenHealthScore } from './needs';
 import {
   adultsCountAr, adultsObjectCountAr, bachelorsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr,
   contractsCountAr, countedVerbAr, dealsCountAr,
@@ -442,6 +442,30 @@ export function satisfactionReasons(
         ? { kind: 'build', themeId: 'house' }
         : placeOrBuild(cubes, ['house'], 'house'),
   });
+
+  // V3.2963 (Instinct live): satisfaction face carries health —
+  // 46 patients of 50 read as no health component at all.
+  {
+    const citizens = state.citizens ?? [];
+    const sick = citizens.filter((c) => c.illness).length;
+    const score = citizens.length > 0
+      ? Math.round(citizens.reduce(
+          (sum, c) => sum + citizenHealthScore(c as never), 0) /
+          citizens.length)
+      : 100;
+    reasons.push({
+      id: 'health',
+      labelAr: 'الصحة',
+      score,
+      reasonAr: sick > 0
+        ? `فيه ${patientsCountAr(sick)} من ${citizensCountAr(citizens.length)}.`
+        : 'مفيش مرضى دلوقتي.',
+      adviceAr: sick > 0
+        ? 'العيادة والدواء يخففوا المرض عن الناس.'
+        : 'حافظ على الأكل والماء والسكن.',
+      fix: placeOrBuild(cubes, ['clinic'], 'clinic'),
+    });
+  }
 
   const employment = computeEmploymentCounts(
     cubes, state.citizens ?? [], state.totalMonths
