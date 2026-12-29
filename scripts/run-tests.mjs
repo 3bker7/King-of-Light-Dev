@@ -2433,6 +2433,15 @@ export const CURATED = [
   'tests/clock-12h-test.ts',
   'tests/clock-test.ts',
   'tests/v32950-curated-chains-citizen-test.ts',
+  'tests/close-readiness-test.ts',
+  'tests/close-visual-test.ts',
+  'tests/close-workers-test.ts',
+  'tests/cloud-save-freshness-test.ts',
+  'tests/collision-quality-test.ts',
+  'tests/conversations-test.ts',
+  'tests/destination-reservation-v383-test.ts',
+  'tests/determinism-resume-test.ts',
+  'tests/v32951-curated-close-cloud-test.ts',
 ];
 
 function allLegacy() {
