@@ -225,3 +225,13 @@ export function restDecision(
   const top = scoreActions(citizen, places)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Safety: real danger (safety >=0.6) seeks a feasible safe place,
+ *  never on invented money; calm citizens stay. */
+export function safetyDecision(
+  citizen: CitizenState, places: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.safety ?? 0) < 0.6) return null;
+  const top = scoreActions(citizen, places)[0];
+  return top && top.score > 0 ? top : null;
+}
