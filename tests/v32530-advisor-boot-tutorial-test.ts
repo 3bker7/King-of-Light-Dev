@@ -8,7 +8,8 @@ import { clipForCitizen } from '../src/world3d/citizenModel';
 import { getRequestableBusinessThemes } from '../src/game/businessSignals';
 let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
 const read=(p:string)=>readFileSync(p,'utf8');
-ok('version V3.2530',GAME_VERSION==='V3.2530',GAME_VERSION);
+ok('version at least V3.2530',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2530, GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes("'tests/v32530-advisor-boot-tutorial-test.ts'"));
 ok('carpenter saws',actionForRole('shopkeeper','carpenter')==='saw');
 ok('carpenter punches',clipForCitizen({speed:0,state:'WORKING',role:'shopkeeper',themeId:'carpenter'})==='punch');
@@ -19,8 +20,8 @@ ok('overlay passes level',read('src/components/AdvisorOverlay.tsx').includes('ki
 ok('tutorial first premature',tutorialPressOutcome(false,false,false)==='premature');
 ok('tutorial second advances',tutorialPressOutcome(false,false,true)==='advance');
 ok('tutorial done celebrates',tutorialPressOutcome(true,false,true)==='celebrate');
-ok('boot local fallback main',read('src/main.tsx').includes("localStorage.getItem('noor:boot-retry')"));
-ok('boot local fallback index',read('index.html').includes("localStorage.setItem('noor:boot-retry'"));
+ok('boot local fallback main',read('src/main.tsx').includes("readBootCounter('noor:boot-retry', session, local)"));
+ok('boot local fallback index',read('index.html').includes("writeBootCounter('noor:boot-retry', retries + 1)"));
 const st:any=createFreshGameState(1_700_000_000_000,4242);
 st.warehouse={wheat:30}; st.cubes=[{id:7,owner:'player',themeId:'mill',degraded:true}]; st.citizens=[];
 ok('idle mill found',advisorIdleProductionCube(st)?.cubeId===7,JSON.stringify(advisorIdleProductionCube(st)));

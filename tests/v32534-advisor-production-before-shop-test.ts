@@ -19,7 +19,8 @@ function state(warehouse:any, staffShop=true, extraTheme?:string){
  s.chains={...(s.chains??{}),stores:{}};
  return s;
 }
-ok('version V3.2536',GAME_VERSION==='V3.2536',GAME_VERSION);
+ok('version at least V3.2536',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2536, GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v32534-advisor-production-before-shop-test.ts'"));
 let step=deriveFirstStep(state({wheat:30}),2);
 ok('wheat before fill shop, source first (V3.2748)',step.id==='jobs'&&step.action.type==='arm_theme'&&(step.action as any).themeId==='forest',JSON.stringify(step));

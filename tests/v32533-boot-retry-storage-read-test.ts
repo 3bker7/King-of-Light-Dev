@@ -6,7 +6,8 @@ let pass=0,fail=0;const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.l
 const read=(p:string)=>readFileSync(p,'utf8');
 const throwing={getItem:()=>{throw new Error('blocked')}};
 const local=(v:string|null)=>({getItem:()=>v});
-ok('version V3.2533',GAME_VERSION==='V3.2533',GAME_VERSION);
+ok('version at least V3.2533',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2533, GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes("'tests/v32533-boot-retry-storage-read-test.ts'"));
 ok('session throw falls to local retry',readBootCounter('noor:boot-retry',throwing as any,local('2') as any)===2);
 ok('session throw falls to local at',readBootCounter('noor:boot-retry-at',throwing as any,local('123') as any)===123);

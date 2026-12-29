@@ -7,7 +7,8 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { personalSatisfactionScore } from '../src/game/needs';
 let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
 const read=(p:string)=>readFileSync(p,'utf8');
-ok('version V3.2529',GAME_VERSION==='V3.2529',GAME_VERSION);
+ok('version at least V3.2529',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2529, GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes("'tests/v32529-cap-reason-truth-test.ts'"));
 const full=personalSatisfactionScore({foodScore:100,waterScore:100,housingScore:100,entertainmentScore:100,mood:100,opinionOfKing:100});
 ok('all basics 100 score 100',full.personalScore===100,JSON.stringify(full));
