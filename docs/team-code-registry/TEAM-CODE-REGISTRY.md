@@ -102,3 +102,5 @@
 - V3.3104 owner night hemi sky warm moonlit not cool grey, noon unchanged. No owner closure without Ahmed phone.
 - V3.3105 shepherdDecision ذكاء مواطنين مدمج.
 - V3.3106 sample d: only difficulty unlisted parked; destination/determinism/dissimilarity/dynamic green. Batch V3.3102-V3.3109: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3108 weavingDecision ذكاء مواطنين مدمج. Batch V3.3102-V3.3109: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
