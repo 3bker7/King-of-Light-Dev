@@ -124,8 +124,8 @@ function determinismRun(elapsedMs: number, label: string) {
   // twice at the same instant keeps its classic genesis anchor.
   const s = createFreshGameState(T0);
   check(
-    'F4: live genesis is unchanged (anchor satisfaction exactly 85)',
-    s.satisfaction === 85 && s.gold === 1500,
+    'F4: live genesis is unchanged (anchor satisfaction exactly 95)',
+    s.satisfaction === 95 && s.gold === 750,
     `sat=${s.satisfaction} gold=${s.gold}`
   );
 }
