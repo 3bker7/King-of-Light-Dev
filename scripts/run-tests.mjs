@@ -2538,6 +2538,8 @@ export const CURATED = [
   'tests/v33003-sample-p-promote-test.ts',
   'tests/v33004-sample-s-seed-signin-test.ts',
   'tests/v33005-sample-s-signout-silver-test.ts',
+  'tests/v33006-sample-s-notices-test.ts',
+  'tests/system-notices-test.ts',
   'tests/signout-error-test.ts',
   'tests/silver-prices-test.ts',
   'tests/seed-broker-chain-test.ts',
