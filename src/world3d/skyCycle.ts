@@ -278,10 +278,13 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
       g: 1 - darkness * 0.44,
       b: 1 - darkness * 0.48,
     },
+    // V3.3080 owner night/map: red floor 0.20 crushed merged
+    // sea to black and broke original map identity; readable
+    // moonlit water, still clearly night (blue floor 0.48).
     waterTintRgb: {
-      r: 1 - darkness * 0.8,
-      g: 1 - darkness * 0.69,
-      b: 1 - darkness * 0.58,
+      r: 1 - darkness * 0.62,
+      g: 1 - darkness * 0.6,
+      b: 1 - darkness * 0.52,
     },
     phase,
   };
