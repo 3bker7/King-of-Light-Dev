@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { evaluateSkyState } from '../src/world3d/skyCycle';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+const night=evaluateSkyState(0), noon=evaluateSkyState(43200);
+const r=(h:number)=>(h>>16)&255, b=(h:number)=>h&255;
+ok('version at least V3.3104', Number(GAME_VERSION.replace('V3.',''))>=3104, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33104-night-hemi-warm-test.ts'"));
+ok('midnight hemi sky warm r>=b', r(night.hemiSkyHex)>=b(night.hemiSkyHex), night.hemiSkyHex.toString(16));
+ok('midnight still night lamps full', night.darkness===1 && night.lampGlow===1);
+ok('noon unchanged', noon.hemiIntensity===0.64 && noon.exposure===1.08 && noon.fogColorHex===0xe8d9b0);
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
