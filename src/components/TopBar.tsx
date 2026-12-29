@@ -1460,7 +1460,7 @@ export function TopBar({
         onClick={() => setProStubOpen(false)}
       >
         <div
-          className="panel-rise w-full max-w-xs max-h-[92dvh] overflow-y-auto rounded-2xl border border-[#C9962E]/60 bg-[#0E3A34] p-5 text-center shadow-2xl"
+          className="panel-rise w-full max-w-xs max-h-[78dvh] overflow-y-auto rounded-2xl border border-[#C9962E]/60 bg-[#0E3A34] p-5 text-center shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9962E]/50 bg-[#C9962E]/15 px-2.5 py-1 text-xs font-extrabold text-[#F2CA6B]">

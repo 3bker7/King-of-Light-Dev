@@ -147,7 +147,7 @@ checkSiblingPanel('WorldMapOverlay (خريطة العالم)', read('src/compone
   check('SettingsModal: component found', settings.length > 0);
   check(
     'SettingsModal: panel root no longer scrolls as a whole',
-    !settings.includes('max-h-[92dvh] overflow-y-auto')
+    !settings.includes('max-h-[78dvh] overflow-y-auto')
   );
   checkSiblingPanel('SettingsModal (الإعدادات)', settings, 'onClick={onClose}');
 }
@@ -156,7 +156,7 @@ checkSiblingPanel('WorldMapOverlay (خريطة العالم)', read('src/compone
   const away = read('src/components/AwayReport.tsx');
   check(
     'AwayReport: panel root no longer scrolls as a whole',
-    !away.includes('max-h-[85dvh] overflow-y-auto')
+    !away.includes('max-h-[78dvh] overflow-y-auto')
   );
   checkSiblingPanel('AwayReport (تقرير الغياب)', away, 'onClick={onClose}');
 }

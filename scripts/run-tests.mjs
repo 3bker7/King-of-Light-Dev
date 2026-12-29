@@ -2489,6 +2489,7 @@ export const CURATED = [
   'tests/v32969-decision-loop-test.ts',
   'tests/v32970-farm-transport-shape-test.ts',
   'tests/v32971-critique-noorbrain-test.ts',
+  'tests/v32972-panel-screen-share-test.ts',
   'tests/noor-brain-balance-sheet-test.ts',
   'tests/noor-brain-birth-authorisation-test.ts',
   'tests/noor-brain-capacity-supply-test.ts',

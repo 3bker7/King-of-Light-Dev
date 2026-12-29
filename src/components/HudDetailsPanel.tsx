@@ -112,7 +112,7 @@ export function HudDetailsPanel({
         aria-modal="false"
         aria-label={TITLES[kind]}
         ref={hudScrollRef}
-        data-ui="hud-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[86dvh] max-lg:max-h-[calc(100dvh-152px)] overflow-y-auto p-3 text-[#2B2118]"
+        data-ui="hud-panel" className="game-panel pointer-events-auto w-full max-w-md max-h-[78dvh] max-lg:max-h-[calc(100dvh-152px)] overflow-y-auto p-3 text-[#2B2118]"
       >
         <div data-ui="hud-hero" className="game-hero flex items-center justify-between gap-2 mb-3 px-3 py-2.5">
           <h2 className="text-base font-black text-white">{TITLES[kind]}</h2>

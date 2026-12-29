@@ -191,11 +191,11 @@ function walk(dir: string): string[] {
   const modals = read('src/components/Modals.tsx');
   check(
     'level celebration modals cap height and scroll on short screens',
-    (modals.match(/max-h-\[92dvh\] overflow-y-auto/g) ?? []).length >= 2
+    (modals.match(/max-h-\[78dvh\] overflow-y-auto/g) ?? []).length >= 2
   );
   check(
     'PRO panel caps height and scrolls',
-    read('src/components/TopBar.tsx').includes('max-w-xs max-h-[92dvh] overflow-y-auto')
+    read('src/components/TopBar.tsx').includes('max-w-xs max-h-[78dvh] overflow-y-auto')
   );
   const app = read('src/App.tsx');
   check(
