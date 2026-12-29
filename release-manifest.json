@@ -1,6 +1,6 @@
 {
- "version": "V3.3075",
- "digest": "2038ffc1e2047173515a9aba78e75fc36b6af8de3302e0f2271d5e60f6dca729",
+ "version": "V3.3076",
+ "digest": "d432b89030dcc577fc5fe2072e923a62af36ed3bdbe75a6847dd95e2215a41a8",
  "files": [
   {
    "path": "index.html",
@@ -250,8 +250,8 @@
   },
   {
    "path": "src/ai/noor-brain/Decide.ts",
-   "sha256": "d94aa06f128f575205d83459fc2174683e2515df2e0227328d3e0311adf7b8b7",
-   "size": 18614,
+   "sha256": "de6c953b13343a9e8b8cce630d50e5e67d040f3f86151c5e6a75534abc049cce",
+   "size": 19225,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "42fdc26676856635d0813da40f7dce8c25f43939216d69fcb921c309b328b61e",
+   "sha256": "21f2f391c5c7015ea90470dbe404a2dd161157c027f000bdb3f35a71f429f8e6",
    "size": 15543,
    "class": "src"
   },

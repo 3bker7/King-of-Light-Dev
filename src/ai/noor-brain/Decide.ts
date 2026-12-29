@@ -460,3 +460,17 @@ export function hygieneDecision(
   const top = scoreActions(citizen, places)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Mentorship: real belonging urgency (>=0.5) in a rested
+ *  citizen seeks a feasible mentor; exhaustion and critical
+ *  hunger/thirst come first. Deterministic. */
+export function mentorshipDecision(
+  citizen: CitizenState, places: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.thirst ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.energy ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.belonging ?? 0) < 0.5) return null;
+  const top = scoreActions(citizen, places)[0];
+  return top && top.score > 0 ? top : null;
+}
