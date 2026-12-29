@@ -2621,6 +2621,7 @@ export const CURATED = [
   'tests/v33082-sample-a-promote-test.ts',
   'tests/firestore-promo-denials-test.ts',
   'tests/v33083-registry-3082-test.ts',
+  'tests/v33084-trade-decision-test.ts',
   'tests/v3871-clinic-shop-card-short-lines-test.ts',
   'tests/v3872-labor-header-short-lines-test.ts',
   'tests/v3887-search-designs-tabs-test.ts',

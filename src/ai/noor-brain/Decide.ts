@@ -488,3 +488,17 @@ export function craftDecision(
   const top = scoreActions(citizen, places)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Trade: real hunger or safety urgency (>=0.5) seeks a
+ *  feasible affordable stall; critical thirst comes first
+ *  and nothing is bought on invented money. Deterministic. */
+export function tradeDecision(
+  citizen: CitizenState, places: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.thirst ?? 0) >= 0.8 &&
+      clamp01(citizen.needs.hunger ?? 0) < 0.8) return null;
+  if (clamp01(citizen.needs.hunger ?? 0) < 0.5 &&
+      clamp01(citizen.needs.safety ?? 0) < 0.5) return null;
+  const top = scoreActions(citizen, places)[0];
+  return top && top.score > 0 ? top : null;
+}
