@@ -2455,6 +2455,17 @@ export const CURATED = [
   'tests/dynamic-land-build-test.ts',
   'tests/dynamic-quality-test.ts',
   'tests/v32955-curated-dev-dynamic-test-test.ts',
+  'tests/embassy-refusal-test.ts',
+  'tests/embassy-save-test.ts',
+  'tests/entry-landscape-test.ts',
+  'tests/entry-watchdog-test.ts',
+  'tests/exploits-test.ts',
+  'tests/family-test.ts',
+  'tests/flax-test.ts',
+  'tests/food-causes-save-test.ts',
+  'tests/food-channel-test.ts',
+  'tests/frame-pacing-test.ts',
+  'tests/v32956-curated-embassy-food-test.ts',
 ];
 
 function allLegacy() {
