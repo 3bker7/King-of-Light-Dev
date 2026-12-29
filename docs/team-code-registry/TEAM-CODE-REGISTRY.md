@@ -84,3 +84,8 @@
 - V3.3081 craftDecision ذكاء مواطنين مدمج.
 - V3.3082 sample a: no unlisted a-tests; promoted firestore-promo-denials; gold-meter 32/1, leather 9, level2-grant 31/2 named not promoted.
 - V3.3084 tradeDecision ذكاء مواطنين مدمج. Batch V3.3078-V3.3085: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+- V3.3086 farm remeasure after 60s cooldown moving 50.2 statue 18.0 overlap 10.6 frame 1.277 named 41/2; conversation cooldown 90s.
+- V3.3087 owner HUD advice title wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3088 owner night hemisphere floor 0.44->0.50 env 0.34->0.40, noon unchanged. No owner closure without Ahmed phone.
+- V3.3089 farmingDecision ذكاء مواطنين مدمج.
+- V3.3090 sample b building-design night band healed to owner readable law 20/20. Batch V3.3086-V3.3093: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
