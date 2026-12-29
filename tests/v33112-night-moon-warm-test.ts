@@ -1,0 +1,10 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3112', Number(GAME_VERSION.replace('V3.',''))>=3112, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33112-night-moon-warm-test.ts'"));
+const src=readFileSync('src/world3d/skyCycle.ts','utf8');
+ok('night moon warm not cool grey-blue', src.includes('const NIGHT_MOON_HEX = 0xe6dcc2;'));
+ok('noon sun unchanged', src.includes('const NOON_SUN_HEX = 0xffd9a0;'));
+ok('night fog warm desert kept', src.includes('const NIGHT_FOG_HEX = 0x4c4438;'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
