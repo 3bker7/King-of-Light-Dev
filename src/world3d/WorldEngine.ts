@@ -3981,8 +3981,13 @@ export class WorldEngine {
     return {
       ownedTint: new THREE.Color(0xe2c491),
       desertTint: new THREE.Color(pharaonic ? 0xd3ae6e : pattern.desert),
-      plainTint: new THREE.Color(pharaonic ? 0x7aa25c : pattern.plain),
-      plateauTint: new THREE.Color(pharaonic ? 0xa67a55 : pattern.plateau),
+      // Ahmed 2026-12-29: map changed from original — restore
+      // desert identity: plains/plateaus stay distinct but
+      // blended toward desert, no random grey/green patches.
+      plainTint: new THREE.Color(pharaonic ? 0x7aa25c : pattern.plain)
+        .lerp(new THREE.Color(pattern.desert), 0.45),
+      plateauTint: new THREE.Color(pharaonic ? 0xa67a55 : pattern.plateau)
+        .lerp(new THREE.Color(pattern.desert), 0.25),
       plateauTopTint: new THREE.Color(0xc4a075),
       plateauStrataTint: new THREE.Color(0x9a7355),
       outerTint: new THREE.Color(0xb08d5f),

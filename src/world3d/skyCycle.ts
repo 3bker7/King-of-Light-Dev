@@ -75,7 +75,7 @@ const GOLDEN_SKY_HEX = 0xd88c5c;
 const NIGHT_MOON_HEX = 0xd6dde8;
 const NIGHT_HEMI_SKY_HEX = 0x9aa5b0;
 const NIGHT_HEMI_GROUND_HEX = 0xb08a5a;
-const NIGHT_FOG_HEX = 0x272c33;
+const NIGHT_FOG_HEX = 0x3d434c;
 const NIGHT_SKY_HEX = 0x1a2029;
 
 function clamp01(v: number): number {
@@ -159,7 +159,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   // lamp head/pool at the 0.30 floor. Noon anchor 2.55 untouched.
   // V3.1252 owner: night read switched-on bright — deepen floors,
   // lamp glow stays full so pools pop against real darkness.
-  const sunIntensity = lerp(0.34, 2.55, dayElevation);
+  const sunIntensity = lerp(0.52, 2.55, dayElevation); // moonlight floor readable
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(
@@ -183,7 +183,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     goldenHemiGroundHex,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.3, 0.64, dayElevation);
+  const hemiIntensity = lerp(0.44, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -193,7 +193,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const skyColorHex = lerpColorHex(skyBase, goldenSkyHex, goldenFactor * 0.5);
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
-  const exposure = lerp(0.88, 1.08, dayElevation); // noon 1.08 kept
+  const exposure = lerp(0.96, 1.08, dayElevation); // noon 1.08 kept
   const envIntensity = lerp(0.34, 0.82, dayElevation);
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West
@@ -261,18 +261,22 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     moonOpacity: darkness * 0.95,
     moonProgress,
     isNight,
-    terrainTint: 1 - darkness * 0.73,
-    basicTint: 1 - darkness * 0.66,
-    waterTint: 1 - darkness * 0.71,
+    // Ahmed 2026-12-29 owner night defect: kingdoms black.
+    // Owned vertex x brick x old tint (0.20/0.27/0.38) crushed
+    // land to near-black blue-grey. Moonlit warm floor keeps
+    // night night (darkness 1, lamps full) with readable sand.
+    terrainTint: 1 - darkness * 0.48,
+    basicTint: 1 - darkness * 0.44,
+    waterTint: 1 - darkness * 0.58,
     terrainTintRgb: {
-      r: 1 - darkness * 0.8,
-      g: 1 - darkness * 0.73,
-      b: 1 - darkness * 0.62,
+      r: 1 - darkness * 0.46,
+      g: 1 - darkness * 0.48,
+      b: 1 - darkness * 0.52,
     },
     basicTintRgb: {
-      r: 1 - darkness * 0.7,
-      g: 1 - darkness * 0.65,
-      b: 1 - darkness * 0.54,
+      r: 1 - darkness * 0.42,
+      g: 1 - darkness * 0.44,
+      b: 1 - darkness * 0.48,
     },
     waterTintRgb: {
       r: 1 - darkness * 0.8,
