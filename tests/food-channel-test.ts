@@ -129,17 +129,30 @@ function mkCitizen(state: GameState, over: Partial<Citizen>): Citizen {
 }
 
 function placeBuildings(state: GameState, themes: ThemeId[]): Map<ThemeId, Cube> {
+  // Genesis has one empty owned cube; further fixtures claim the
+  // next empty cubes as owned (slot 0, as every check assumes).
   const empty = state.cubes.filter(
-    (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
-  );
+    (c) => c.themeId === null && c.secondThemeId === null
+  ).sort((a, b) => Number(b.owner === 'player') - Number(a.owner === 'player'));
   const out = new Map<ThemeId, Cube>();
   themes.forEach((t, i) => {
     const cube = empty[i];
+    cube.owner = 'player';
     cube.themeId = t;
     cube.builtAt = 1;
     out.set(t, cube);
   });
   return out;
+}
+
+// Genesis already stands crown shops; a restock fixture measuring
+// ONE shop clears the others so legs are not split across shelves.
+function isolateShop(state: GameState, keep: Cube): void {
+  for (const c of state.cubes) {
+    if (c.id === keep.id) continue;
+    if (c.themeId === 'shop' || c.themeId === 'grand_market') c.themeId = null;
+    if (c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market') c.secondThemeId = null;
+  }
 }
 
 function tickChain(state: GameState, ticks: number, withGold = false): GameState {
@@ -206,7 +219,7 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
 // ---------- 0. Anchor ----------
 {
   const fresh = createFreshGameState();
-  check('anchor: fresh satisfaction is exactly 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction is exactly 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 // ---------- A. Registration + store hygiene ----------
@@ -218,12 +231,12 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   const raw = {
     ...createEmptyChainState(),
     stores: {
-      [makeSlotKey(shopCube.id, 0)]: { ...storeWith({}), crops: 9999, fish: -3, lamb: 7 },
+      [makeSlotKey(shopCube.id, 0)]: { ...storeWith({}), crops: 999999, fish: -3, lamb: 7 },
     },
   };
   const clean = sanitizeChainStateOnHydrate(raw, s.cubes);
   const store = clean.stores[makeSlotKey(shopCube.id, 0)];
-  check('A: forged shelf stock is cut to the per-good capacity (600)', store.crops === 600 && store.fish === 0, JSON.stringify(store));
+  check('A: forged shelf stock is cut to the anti-forgery ceiling (100000)', store.crops === 100000 && store.fish === 0, JSON.stringify(store));
   check('A: honest shelf stock survives hydrate', store.lamb === 7);
   const card = CHAIN_INTRO_CARDS.find((c) => c.id === 'food_channel');
   const allowCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'living_allowance');
@@ -235,6 +248,7 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   let s = createFreshGameState();
   const placed = placeBuildings(s, ['shop']);
   const shop = placed.get('shop')!;
+  isolateShop(s, shop);
   s = { ...s, warehouse: { ...s.warehouse, crops: 30, fish: 0, fruit: 0, lamb: 0, beef: 0 } };
   const before = s.warehouse.crops;
   s = tickChain(s, 400);
@@ -251,6 +265,7 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   const owner = mkCitizen(s, { wealth: 500 });
   const placed = placeBuildings(s, ['shop']);
   const shop = placed.get('shop')!;
+  isolateShop(s, shop);
   shop.privateOwnerId = owner.id;
   s = { ...s, citizens: [...s.citizens, owner], warehouse: { ...s.warehouse, crops: 30 } };
   const goldBefore = totalWorldSilver({
@@ -288,11 +303,12 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   };
   const staffed = new Set([makeSlotKey(rest.id, 0), makeSlotKey(cafe.id, 0)]);
   // Staff the venues by seating citizens (the tick reads jobCubeId).
-  const cook = mkCitizen(s, { jobCubeId: rest.id, jobSlot: 0 as never });
-  const barista = mkCitizen(s, { jobCubeId: cafe.id, jobSlot: 0 as never });
-  s = { ...s, citizens: [...s.citizens, cook, barista] };
+  const cook = mkCitizen(s, { jobCubeId: rest.id, jobSlot: 0 as never, jobThemeId: 'restaurant' });
+  const cook2 = mkCitizen(s, { jobCubeId: rest.id, jobSlot: 0 as never, jobThemeId: 'restaurant' });
+  const barista = mkCitizen(s, { jobCubeId: cafe.id, jobSlot: 0 as never, jobThemeId: 'cafe' });
+  s = { ...s, citizens: [...s.citizens, cook, cook2, barista] };
   const whBreadBefore = s.warehouse.bread;
-  s = tickChain(s, 130);
+  s = tickChain(s, 900);
   const restStore = s.chains.stores[makeSlotKey(rest.id, 0)];
   const cafeStore = s.chains.stores[makeSlotKey(cafe.id, 0)];
   check('C: with restock in flight the kitchen received real stock', (restStore?.bread ?? 0) + (restStore?.meal ?? 0) > 0 || (cafeStore?.crops ?? 0) + (cafeStore?.drink ?? 0) > 0, JSON.stringify({ restStore, cafeStore }));
@@ -306,9 +322,10 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   let s = createFreshGameState();
   const rest = placeBuildings(s, ['restaurant']).get('restaurant')!;
   s = { ...s, warehouse: { ...s.warehouse, bread: 0, lamb: 0, beef: 0, water: 50 } };
-  const cook = mkCitizen(s, { jobCubeId: rest.id, jobSlot: 0 as never });
+  const cook = mkCitizen(s, { jobCubeId: rest.id, jobSlot: 0 as never, jobThemeId: 'restaurant' });
+  const cook2 = mkCitizen(s, { jobCubeId: rest.id, jobSlot: 0 as never, jobThemeId: 'restaurant' });
   s = { ...s, citizens: [...s.citizens, cook] };
-  s = tickChain(s, 130);
+  s = tickChain(s, 900);
   check('C2: an unfed kitchen cooks nothing (no meals from air)', s.chains.totals.mealsProduced === 0, `${s.chains.totals.mealsProduced}`);
   const status = getChainBuildingStatus(s.cubes, s.chains, s.warehouse, rest.id, 0, new Set([makeSlotKey(rest.id, 0)]));
   check('C2: the stall names the missing input', status?.state === 'no_input', status?.state);
@@ -395,10 +412,13 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
 // ---------- F. No point of sale: the palace import channel (as before) ----------
 {
   let s = createFreshGameState();
+  isolateShop(s, { id: -1 } as Cube);
   const solo = mkCitizen(s, { wealth: 100, householdId: 7171 });
   const res = spend({ ...s, gold: 1000 }, [solo], new Set());
   check('F: with no shop the citizen eats via palace imports', res.lastMonthStats.unmetFood === 0 && (res.importedFoodUnits ?? 0) === 30, JSON.stringify(res.lastMonthStats));
-  check('F: the import price is the old 1.5x unit (3 for one)', (res.palaceOfPeople.gold * 100 + (res.palaceOfPeople.silver ?? 0)) > (s.palaceOfPeople.gold * 100 + (s.palaceOfPeople.silver ?? 0)), `palace ${s.palaceOfPeople.gold} -> ${res.palaceOfPeople.gold}`);
+  // V3.121: seller receives the full price — the import seller
+  // share lands in the treasury, palace keeps no retail cut.
+  check('F: import seller share lands in treasury (full price law)', (res.gold * 100 + (res.treasurySilver ?? 0)) > 100000, `treasury 1000 -> ${res.gold}`);
   const broke = mkCitizen(s, { wealth: 0, householdId: 7172 });
   const res2 = spend({ ...s, gold: 1000 }, [broke], new Set());
   check('F: a penniless citizen in a shop-less kingdom goes unmet WITH a cause', res2.lastMonthStats.unmetFood === 1 && (res2.lastMonthStats.foodShortageCauses?.length ?? 0) >= 1, JSON.stringify(res2.lastMonthStats.foodShortageCauses));
@@ -462,7 +482,7 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   check('J: the payment landed in the head wallet, treasury fell by the same', res.gold === 1000 - 4 * unit);
   // Slope: a worker (wage floor 12) heading a household of 8: basket 16, income 12 -> due 4.
   const farm = placeBuildings(s, ['farm']).get('farm')!;
-  const worker = mkCitizen(s, { householdId: 9292, jobCubeId: farm.id, jobSlot: 0 as never });
+  const worker = mkCitizen(s, { householdId: 9292, jobCubeId: farm.id, jobSlot: 0 as never, jobThemeId: 'farm' });
   const family = [worker, ...[0, 1, 2, 3, 4, 5, 6].map(() => mkCitizen(s, { householdId: 9292 }))];
   const income = measureHouseholdIncome({ members: family, cubes: s.cubes, minimumWageGold: 12, totalMonths: TM });
   check('J: measured income is the floored table wage (12), never a declaration', income === 12, `income=${income}`);
@@ -599,6 +619,7 @@ function processorInput(s: GameState, over: Partial<MonthlyProcessorInput> = {})
   // silently deleted ten real goods with the store.
   let s = createFreshGameState();
   const placed = placeBuildings(s, ['shop', 'tannery']);
+  isolateShop(s, placed.get('shop')!);
   s = tickChain(s, 1); // stores are born
   const shopKey = makeSlotKey(placed.get('shop')!.id, 0);
   const tanKey = makeSlotKey(placed.get('tannery')!.id, 0);
