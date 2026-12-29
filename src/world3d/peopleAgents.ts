@@ -155,7 +155,11 @@ export function millAnchorCap(
  * 48.6%); accept 0.95 — still body-width lawful, separation
  * holds personal space after arrival. */
 export function millAcceptClearance(crowdedEscape: boolean, nearest: number): number {
-  return crowdedEscape ? Math.max(1.05, nearest + 0.35) : 0.95;
+  // V3.3050 farm remeasure after mill step: moving 52.4%,
+  // statue 17.5%. Dense frontage still rejects every target
+  // at 0.95 clearance; 0.8 is body-width lawful and the
+  // separation pass keeps personal space after arrival.
+  return crowdedEscape ? Math.max(1.05, nearest + 0.35) : 0.8;
 }
 export function millRadii(
   state: string, crowdedEscape: boolean, action?: string,
