@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+import { millRadii } from '../src/world3d/peopleAgents';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3042', Number(GAME_VERSION.replace('V3.',''))>=3042, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33042-farm-mill-local-radius-test.ts'"));
+const r=millRadii('WAITING',false);
+ok('local 0.9 step offered in tight frontage', r.includes(0.9), JSON.stringify(r));
+ok('every non-working step past statue band', r.every((x)=>x>0.6), JSON.stringify(r));
+ok('radii ascending bounded', r.every((x,i)=>i===0||x>r[i-1]) && r[r.length-1]<=3.4, JSON.stringify(r));
+ok('working station radii unchanged', JSON.stringify(millRadii('WORKING',false,'serve'))===JSON.stringify([0.2,0.35,0.45]));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

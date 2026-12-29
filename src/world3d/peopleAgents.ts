@@ -171,8 +171,12 @@ export function millRadii(
   // V3.3000 farm statue: tight frontage rejected every 1.6u+
   // target (footprint/clearance), freezing non-working dwellers.
   // Local 0.9/1.3 steps first — still past the 0.6 statue band.
+  // V3.3042 farm remeasure after camp dwell: moving 49.9%,
+  // statue 17.6% (was 47.2/19.0). Tight frontage still
+  // rejects every 1.3u+ mill target, so offer the lawful
+  // 0.9u local step the V3.3000 comment promised.
   return crowdedEscape
-    ? [1.3, 1.9, 2.6, 3.4, 4.3] : [1.3, 1.9, 2.6, 3.4];
+    ? [0.9, 1.3, 1.9, 2.6, 3.4, 4.3] : [0.9, 1.3, 1.9, 2.6, 3.4];
 }
 /** V3.2623: hand tool on the procedural fallback body.
  * Tend/hammer/saw crews wear a borrowed profession for
