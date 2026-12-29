@@ -18,7 +18,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
 }
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
-ok(GAME_VERSION === 'V3.921', `version stamped V3.921 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 921, `version at least V3.921 (${GAME_VERSION})`);
 
 // Execution: shared writes really are closed.
 ok(SHARED_BOURSE_CLIENT_WRITES_CLOSED === true, 'shared bourse client writes closed');

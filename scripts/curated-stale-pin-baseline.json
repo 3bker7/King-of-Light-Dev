@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v3920-bank-source-istisna-terms-pin-test.ts",
-  "tests/v3921-world-bourse-closed-declared-test.ts",
-  "tests/v3922-clinic-shop-limits-declared-test.ts",
-  "tests/v3923-prayer-times-approx-declared-test.ts",
-  "tests/v3924-land-transport-limits-declared-test.ts",
-  "tests/v3925-investment-working-capital-declared-test.ts",
   "tests/v3926-embassy-plot-gate-comment-face-test.ts",
   "tests/v3927-clothing-monthly-food-household-declared-test.ts",
   "tests/v3928-wages-saving-tax-evasion-declared-test.ts",

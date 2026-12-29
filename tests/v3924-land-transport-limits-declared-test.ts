@@ -23,7 +23,7 @@ const visualCounts = (blocks: string[]) => blocks.flatMap((block) =>
   block.split('\n').map((line) => line.trim()).filter(Boolean)
     .map((line) => line.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length));
 
-ok(GAME_VERSION === 'V3.924', `version stamped V3.924 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 924, `version at least V3.924 (${GAME_VERSION})`);
 
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);

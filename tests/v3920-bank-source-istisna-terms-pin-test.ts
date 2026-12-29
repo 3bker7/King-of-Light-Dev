@@ -18,7 +18,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.920', `version stamped V3.920 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 920, `version at least V3.920 (${GAME_VERSION})`);
 
 // Execution: constants are the declared terms.
 ok(ISTISNA_SELF_CONTRIBUTION_PERCENT === 25, 'istisna self-contribution 25%');

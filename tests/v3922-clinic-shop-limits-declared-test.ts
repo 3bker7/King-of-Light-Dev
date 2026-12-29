@@ -20,7 +20,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
 }
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
-ok(GAME_VERSION === 'V3.922', `version stamped V3.922 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 922, `version at least V3.922 (${GAME_VERSION})`);
 
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);

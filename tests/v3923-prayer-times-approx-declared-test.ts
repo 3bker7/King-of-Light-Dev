@@ -21,7 +21,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
 }
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
-ok(GAME_VERSION === 'V3.923', `version stamped V3.923 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 923, `version at least V3.923 (${GAME_VERSION})`);
 
 // Execution: fixed monthly table, Maghrib always at sunset 18:00,
 // same times for every day inside one game month.

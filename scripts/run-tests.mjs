@@ -2379,6 +2379,7 @@ export const CURATED = [
   'tests/v3536-food-guide-pantry-test.ts',
   'tests/v3537-payroll-available-silver-test.ts',
   'tests/v32915-neighbours-healed-test.ts',
+  'tests/v32916-neighbours-healed-test.ts',
 ];
 
 function allLegacy() {

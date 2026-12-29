@@ -19,7 +19,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
 const wordCount = (line: string) =>
   line.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-ok(GAME_VERSION === 'V3.925', `version stamped V3.925 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 925, `version at least V3.925 (${GAME_VERSION})`);
 
 // Execution: an ask above the asset value is capped at land+project;
 // reserve and working capital never enter the financed amount.
