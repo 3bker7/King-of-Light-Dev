@@ -381,3 +381,16 @@ export function clothingDecision(
   const top = scoreActions(citizen, shops)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Savings: real safety urgency (>=0.5) with real surplus
+ *  money puts some aside feasibly; critical hunger/thirst
+ *  come first and nothing is saved from invented money. */
+export function savingsDecision(
+  citizen: CitizenState, banks: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.thirst ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.safety ?? 0) < 0.5) return null;
+  const top = scoreActions(citizen, banks)[0];
+  return top && top.score > 0 ? top : null;
+}
