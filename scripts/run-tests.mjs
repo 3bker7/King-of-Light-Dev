@@ -2480,6 +2480,8 @@ export const CURATED = [
   'tests/v32962-walking-body-not-evicted-test.ts',
   'tests/v32963-health-housing-truth-test.ts',
   'tests/needs-test.ts',
+  'tests/v32964-schedules-curated-test.ts',
+  'tests/schedules-test.ts',
   'tests/citizen-life-test.ts',
 ];
 
