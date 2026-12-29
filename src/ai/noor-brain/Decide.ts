@@ -304,6 +304,18 @@ export function healthDecision(
   return top && top.score > 0 ? top : null;
 }
 
+/** Market: real hunger/thirst (>=0.5) buys a feasible
+ *  affordable relief; fed citizens do not shop, and no
+ *  purchase happens on invented money. Deterministic. */
+export function marketDecision(
+  citizen: CitizenState, goods: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) < 0.5 &&
+      clamp01(citizen.needs.thirst ?? 0) < 0.5) return null;
+  const top = scoreActions(citizen, goods)[0];
+  return top && top.score > 0 ? top : null;
+}
+
 /** Commute: tired citizens pay for relief only with real
  *  money; rested citizens take the free feasible way. */
 export function commuteDecision(
