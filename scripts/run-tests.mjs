@@ -2466,6 +2466,10 @@ export const CURATED = [
   'tests/food-channel-test.ts',
   'tests/frame-pacing-test.ts',
   'tests/v32956-curated-embassy-food-test.ts',
+  'tests/fullscreen-first-tap-test.ts',
+  'tests/health-test.ts',
+  'tests/houses-unify-test.ts',
+  'tests/v32957-curated-fullscreen-health-houses-test.ts',
 ];
 
 function allLegacy() {
