@@ -853,7 +853,7 @@ export function SettingsModal({
                 <User className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold text-[#2B2118] truncate">
+                <div className="text-xs font-extrabold text-[#2B2118] line-clamp-2 break-words min-w-0">
                   {accountUser.displayName ??
                     accountUser.email ??
                     'حساب Google'}
