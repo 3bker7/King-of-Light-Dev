@@ -166,8 +166,14 @@ const mk = (id: string, batchId: string, good: Shipment['good'], qty: number, to
   const shopCube = place(10, 9, 'shop');
   const whKey = makeSlotKey(whCube.id, 0);
   const shopKey = makeSlotKey(shopCube.id, 0);
+  // Isolate the pair: the founding kingdom's other chains legitimately
+  // drain the full warehouse and free return room behind the test.
+  for (const c of state.cubes) {
+    if (c !== whCube && c !== shopCube) { c.themeId = null; c.secondThemeId = null; }
+  }
   const base = createEmptyChainState();
   base.tick = 20;
+  base.nextJobId = 2;
   // Warehouse full by volume: 88 bread = 79.2L of 80L; the 4-bread load
   // (3.6L) cannot come back yet.
   base.stores[whKey] = { ...empty, bread: 88 };
