@@ -158,3 +158,5 @@
 - V3.3160 owner night sky horizon warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3161 candleDecision ذكاء مواطنين مدمج.
 - V3.3162 sample k: kingdom divergence curated green, no k unlisted. Batch V3.3158-V3.3165: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3164 paperDecision ذكاء مواطنين مدمج. Batch V3.3158-V3.3165: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
