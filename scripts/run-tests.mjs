@@ -2381,6 +2381,7 @@ export const CURATED = [
   'tests/v32915-neighbours-healed-test.ts',
   'tests/v32916-neighbours-healed-test.ts',
   'tests/v32917-neighbours-healed-test.ts',
+  'tests/v32918-advisor-anchor-current-law-test.ts',
 ];
 
 function allLegacy() {

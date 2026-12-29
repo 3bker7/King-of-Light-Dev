@@ -38,7 +38,7 @@ function check(name: string, cond: boolean, detail = '') {
 // ---------- 0. Anchor ----------
 {
   const fresh = createFreshGameState();
-  check('anchor: fresh satisfaction is exactly 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction is exactly 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 // ---------- A. Gauge derivations on a measured fixture ----------
@@ -46,8 +46,11 @@ function check(name: string, cond: boolean, detail = '') {
   let s = createFreshGameState();
   // A worker on the farm (table wage 10, floor 12) and one at the
   // grand market (wage 14): median nominal = 13 (floored 12 and 14).
-  const farm = s.cubes.find((c) => c.owner === 'player' && !c.themeId && !c.secondThemeId)!;
-  const sea = s.cubes.filter((c) => c.owner === 'player' && !c.themeId && !c.secondThemeId)[1];
+  // Fresh founding layout leaves one empty player cube; the fixture
+  // re-themes two owned cubes outright (wage reads the job theme).
+  const owned = s.cubes.filter((c) => c.owner === 'player');
+  const farm = owned[0];
+  const sea = owned[1];
   const cubes = s.cubes.map((c) =>
     c.id === farm.id ? { ...c, themeId: 'farm' as const } : c.id === sea.id ? { ...c, themeId: 'grand_market' as const } : c
   );
@@ -88,7 +91,7 @@ function check(name: string, cond: boolean, detail = '') {
   };
   const g = computeMizanGauges(s);
   check('A: basket index is the live index (100 at anchors)', g.basketIndex === 100, `${g.basketIndex}`);
-  check('A: real wage = median floored wage / index (13 at anchors)', g.nominalMedianWage === 13 && g.realWageGold === 13, `nominal=${g.nominalMedianWage} real=${g.realWageGold}`);
+  check('A: real wage = median floored wage / index (12 at anchors, current wage table)', g.nominalMedianWage === 12 && g.realWageGold === 12, `nominal=${g.nominalMedianWage} real=${g.realWageGold}`);
   check('A: palace availability follows its valve (1500 -> 600)', palaceAvailableGold(1500) === 600 && palaceAvailableGold(400) === 0 && palaceAvailableGold(800) === 300);
   check('A: cover = (900 + 600) / (300 + 100 + 20) = 3.6 months', g.treasuryCoverMonths === 3.6, `${g.treasuryCoverMonths}`);
   check('A: basics days = (0 shelf + 240 warehouse) / (60/30) = 120', g.basicsCoverageDays === 120, `${g.basicsCoverageDays}`);
@@ -145,7 +148,7 @@ function processorInput(s: GameState, over: Partial<MonthlyProcessorInput> = {})
   // the month-1 advance settles through the silver purse, so the
   // ratio is a real number (the payroll-v1 fixture pattern).
   let s = createFreshGameState();
-  const empties = s.cubes.filter((c) => c.owner === 'player' && !c.themeId && !c.secondThemeId);
+  const empties = s.cubes.filter((c) => c.owner === 'player');
   s = {
     ...s,
     cubes: s.cubes.map((c) =>

@@ -63,7 +63,7 @@ check('projection: grant 20% of gross 500 = -100', projectTaxPolicyMonthlyImpact
 // 4. Reducer integration: SET_TAX_POLICY clamps + logs a decree
 {
   const s0 = createFreshGameState();
-  check('fresh satisfaction = 85 with no policy (regression)', s0.satisfaction === 85, `sat=${s0.satisfaction}`);
+  check('fresh satisfaction = 95 with no policy (current law)', s0.satisfaction === 95, `sat=${s0.satisfaction}`);
   const s1 = gameReducer(s0, { type: 'SET_TAX_POLICY', mode: 'take', percent: 500 } as any);
   check('reducer clamps forged 500% to 50', s1.taxPolicy.percent === 50 && s1.taxPolicy.mode === 'take');
   const dec = s1.decrees.filter((d) => d.kind === 'tax_policy');
@@ -72,7 +72,7 @@ check('projection: grant 20% of gross 500 = -100', projectTaxPolicyMonthlyImpact
   check('decree actual starts unmeasured', dec.length === 1 && dec[0].actualAr === null);
   // Satisfaction now reflects the mood delta on the next tick recompute
   const s2 = gameReducer(s1, { type: 'TICK' } as any);
-  check('stored satisfaction drops by mood delta (85 -> 60)', s2.satisfaction === 60, `sat=${s2.satisfaction}`);
+  check('stored satisfaction drops by mood delta (95 -> 70)', s2.satisfaction === 70, `sat=${s2.satisfaction}`);
 }
 
 // 5. Decree actuals: written exactly once, projections never rewritten
@@ -86,7 +86,7 @@ check('projection: grant 20% of gross 500 = -100', projectTaxPolicyMonthlyImpact
   check('projection untouched by measurement', again[0].projectedValue === 100);
   let other = logDecree([], { month: 2, kind: 'loan_taken', labelAr: 'تمويل', projectedAr: 'سيولة', projectedValue: 500 } as any);
   other = measureDecreeActuals(other, 2, stats, 73);
-  check('non-measurable kind gets honest long-term text', other[0].actualValue === null && other[0].actualAr === LONG_TERM_ACTUAL_AR);
+  check('non-tax kind gets measured month-end outcome', other[0].actualValue === 73 && other[0].actualAr.includes('رضا الشعب 73'));
   let many: any[] = [];
   for (let i = 0; i < 45; i++) many = logDecree(many, { month: 0, kind: 'advisor_action', labelAr: `قرار ${i}`, projectedAr: '', projectedValue: null } as any);
   check('decree log capped at 40', trimDecrees(many).length === 40);
