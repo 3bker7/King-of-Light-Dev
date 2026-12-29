@@ -1246,7 +1246,7 @@ export function TutorialOverlay({ identity, active, presented = false,
       <div ref={cardRef}
         style={place ? { left: place.x, top: place.y,
               width: 'min(360px, calc(100vw - 16px))' } : undefined}
-        className={`tutorial-in pointer-events-auto absolute flex items-center gap-2 'flex-wrap rounded-2xl py-1.5' border-2 border-[#C9962E] bg-[#FBF3DF]/97 pe-1.5 ps-4 shadow-2xl ${place ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
+        className={`tutorial-in pointer-events-auto absolute flex flex-wrap items-center gap-2 rounded-2xl py-1.5 border-2 border-[#C9962E] bg-[#FBF3DF]/97 pe-1.5 ps-4 shadow-2xl ${place ? '' : 'inset-x-2 bottom-20 mx-auto max-w-[360px]'} ${shaking ? 'tutorial-shake' : ''} ${celebrating ? 'tutorial-celebrate' : ''}`}>
         {celebrating && (
           <span aria-hidden className="tutorial-sparkles pointer-events-none shrink-0 text-lg text-[#C9962E]">✦✦✦</span>
         )}
