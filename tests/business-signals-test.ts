@@ -70,6 +70,31 @@ function freshKingdom(): GameState {
   const state = createFreshGameState(99);
   state.totalMonths = TM;
   state.population = 30;
+  // Current genesis board ships farm/wheat_farm/mill/shop (both slots)
+  // and one empty owned plot; those buildings generate their own
+  // signals and pollute every sterile scenario. Neutralise genesis
+  // signal buildings and grant the western block as bought land.
+  const GENESIS_SIGNAL_THEMES = ['farm', 'wheat_farm', 'mill', 'bakery', 'shop'];
+  state.cubes = state.cubes.map((c) => {
+    if (c.owner === 'player' && ((c.themeId && GENESIS_SIGNAL_THEMES.includes(c.themeId)) ||
+        (c.secondThemeId && GENESIS_SIGNAL_THEMES.includes(c.secondThemeId))))
+      return { ...c,
+        themeId: c.themeId && GENESIS_SIGNAL_THEMES.includes(c.themeId) ? null : c.themeId,
+        secondThemeId: c.secondThemeId && GENESIS_SIGNAL_THEMES.includes(c.secondThemeId) ? null : c.secondThemeId };
+    if (c.row >= 7 && c.col >= 5 && c.col <= 8 && !c.isVillage && c.themeId === null)
+      return { ...c, owner: 'player' as const };
+    return c;
+  });
+  // Sterile warehouse: genesis endowment (crops/seeds) would fire
+  // missing-link/service signals into every scenario.
+  for (const k of Object.keys(state.warehouse) as Array<keyof typeof state.warehouse>)
+    state.warehouse[k] = 0;
+  // Standing broker shop: a missing shop with citizens is itself a
+  // deliberate missing-service signal, not sterility.
+  const shopPlot = state.cubes.find(
+    (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null && !c.isRocky
+  );
+  if (shopPlot) { shopPlot.themeId = 'shop'; shopPlot.builtAt = 1; }
   return state;
 }
 
@@ -163,6 +188,7 @@ function signalInput(
     lastMonthStats: over.stats ?? baseStats(),
     staffedSlots: over.staffedSlots ?? new Set<string>(),
     prices: over.prices,
+    kingdomLevel: 2,
   };
 }
 
@@ -171,8 +197,8 @@ function signalInput(
 // ============================================================================
 {
   const fresh = freshKingdom();
-  check('anchor: fresh satisfaction EXACTLY 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
-  const pool = getRequestableBusinessThemes();
+  check('anchor: fresh satisfaction EXACTLY 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
+  const pool = getRequestableBusinessThemes(2);
   check(
     'pool: chain producers + shop + hotel are requestable',
     ['mill', 'bakery', 'weaver', 'clothing_factory', 'cafe', 'restaurant', 'shop', 'hotel'].every((t) => pool.includes(t as ThemeId)),
@@ -202,7 +228,7 @@ function signalInput(
   check('work: waiting 2 months -> work signal', Boolean(work));
   check('work: source is unemployment', work?.source === 'unemployment', String(work?.source));
   check('work: waitingAdults counted', work?.waitingAdults === 1, String(work?.waitingAdults));
-  check('work: theme is requestable', work ? getRequestableBusinessThemes().includes(work.themeId) : false, String(work?.themeId));
+  check('work: theme is requestable', work ? getRequestableBusinessThemes(2).includes(work.themeId) : false, String(work?.themeId));
   check('work: reason names the wait', Boolean(work?.reasonAr.includes('شهرين')));
 
   const teenOnly = computeBusinessSignals(signalInput(fresh3, [teen]));
@@ -221,6 +247,7 @@ function signalInput(
 // ============================================================================
 {
   const state = freshKingdom();
+  placeBuilding(state, 'wheat_farm');
   const bakery = placeBuilding(state, 'bakery');
   state.warehouse.water = 500;
   state.warehouse.flour = 0;
@@ -265,14 +292,17 @@ function signalInput(
 
   // storage_full mill -> bakery (a downstream consumer is missing).
   const state4 = freshKingdom();
+  placeBuilding(state4, 'wheat_farm');
+  placeBuilding(state4, 'wheat_farm');
+  placeBuilding(state4, 'mill');
   const mill4 = placeBuilding(state4, 'mill');
   state4.warehouse.water = 500;
   const key4 = makeSlotKey(mill4.id, 0);
   const chains4 = createEmptyChainState();
-  chains4.stores[key4] = { wheat: 0, flour: 40, bread: 0, cotton: 0, cloth: 0, clothes: 0, meal: 0, drink: 0 };
+  chains4.stores[key4] = { wheat: 40, flour: 600, bread: 0, cotton: 0, cloth: 0, clothes: 0, meal: 0, drink: 0 };
   const staffed4 = new Set([key4]);
   const prev4 = baseStats({ stalledChainSlots: [key4] });
-  const full = computeBusinessSignals(signalInput(state4, [], { stats: prev4, staffedSlots: staffed4, chains: chains4 }));
+  const full = computeBusinessSignals(signalInput(state4, [], { stats: prev4, staffedSlots: staffed4, chains: chains4, prices: { ...PRICES, bread: 90, flour: 1 } }));
   check('stall: full mill store -> bakery signal', full.some((s) => s.themeId === 'bakery' && s.source === 'stall'), full.map((s) => s.themeId).join(','));
 
   // weaver with no fiber at all -> the CHEAPER fiber's farm (service,
@@ -310,18 +340,19 @@ function signalInput(
 // 3. Unmet-demand signal (unmetFood)
 // ============================================================================
 {
-  const mk = (over: Partial<LastMonthStats>, wh: Partial<Record<string, number>>) => {
+  const mk = (over: Partial<LastMonthStats>, wh: Partial<Record<string, number>>, upstream: ThemeId[] = ['wheat_farm']) => {
     const state = freshKingdom();
+    for (const t of upstream) placeBuilding(state, t);
     Object.assign(state.warehouse, { wheat: 0, flour: 0, bread: 0, ...wh });
-    return computeBusinessSignals(signalInput(state, [], { stats: baseStats(over) }));
+    return computeBusinessSignals(signalInput(state, [], { stats: baseStats(over), prices: { ...PRICES, meal: 90, drink: 90, bread: 90 } }));
   };
   const m1 = mk({ unmetFood: 3 }, { wheat: 5 });
   check('food: unmet + flour 0 + wheat stocked -> mill', m1.some((s) => s.themeId === 'mill' && s.source === 'unmet_demand'), m1.map((s) => s.themeId).join(','));
-  const m2 = mk({ unmetFood: 3 }, { flour: 5 });
+  const m2 = mk({ unmetFood: 3 }, { flour: 5 }, ['wheat_farm', 'mill']);
   check('food: unmet + bread 0 + flour stocked -> bakery', m2.some((s) => s.themeId === 'bakery' && s.source === 'unmet_demand'));
-  const m3 = mk({ unmetFood: 3 }, {});
+  const m3 = mk({ unmetFood: 3 }, {}, []);
   check('food: unmet + nothing stocked -> wheat_farm', m3.some((s) => s.themeId === 'wheat_farm' && s.source === 'unmet_demand'));
-  const m4 = mk({ unmetFood: 3 }, { wheat: 5, flour: 5, bread: 5 });
+  const m4 = mk({ unmetFood: 3 }, { wheat: 5, flour: 5, bread: 5 }, ['wheat_farm', 'mill', 'bakery']);
   check('food: unmet + everything stocked -> restaurant', m4.some((s) => s.themeId === 'restaurant' && s.source === 'unmet_demand'));
   const m5 = mk({ unmetFood: 0 }, { wheat: 5 });
   check('food: unmetFood 0 -> no demand signal', !m5.some((s) => s.source === 'unmet_demand'));
@@ -335,6 +366,7 @@ function signalInput(
 // ============================================================================
 {
   const state = freshKingdom();
+  placeBuilding(state, 'wheat_farm');
   state.warehouse.wheat = 5;
   const link = computeBusinessSignals(signalInput(state, []));
   check('link: stocked wheat, no mill -> mill signal', link.some((s) => s.themeId === 'mill' && s.source === 'missing_link'), link.map((s) => s.themeId).join(','));
@@ -356,7 +388,10 @@ function signalInput(
   check('service: factory runs, no shop -> clothing_shop signal', svc2.some((s) => s.themeId === 'clothing_shop'));
 
   const state5 = freshKingdom();
-  const lei = computeBusinessSignals(signalInput(state5, [], { stats: baseStats({ leisureRevenue: 40 }) }));
+  placeBuilding(state5, 'tea_farm');
+  placeBuilding(state5, 'tea_farm');
+  placeBuilding(state5, 'tea_farm');
+  const lei = computeBusinessSignals(signalInput(state5, [], { stats: baseStats({ leisureRevenue: 40 }), prices: { ...PRICES, drink: 90 } }));
   check('leisure: revenue with no venue -> cafe signal', lei.some((s) => s.themeId === 'cafe' && s.kind === 'leisure'), lei.map((s) => s.themeId).join(','));
   const state6 = freshKingdom();
   placeBuilding(state6, 'cafe');
@@ -420,7 +455,7 @@ function landReqInput(
   check('engine: request carries source unmet_demand', req?.source === 'unmet_demand', String(req?.source));
   check('engine: reasonAr is a real sentence', Boolean(req?.reasonAr && req.reasonAr.length > 10), req?.reasonAr ?? '');
   check('engine: selfContribution is the citizen wealth', req?.selfContribution === 5000, String(req?.selfContribution));
-  check('engine: totalCost = land price + derived build', req?.totalCost === req.price + (THEMES[req.businessThemeId]?.cost ?? 0), `${req?.totalCost} vs ${req?.price}+${THEMES[req!.businessThemeId]?.cost}`);
+  check('engine: totalCost = land price + derived project cost', req?.totalCost === req.price + (req.projectCost ?? -1), `${req?.totalCost} vs ${req?.price}+${req?.projectCost}`);
   check('engine: crewNeeded is the theme workers', req?.crewNeeded === (THEMES[req.businessThemeId]?.workers ?? 1), String(req?.crewNeeded));
   check('engine: request month is current', req?.month === TM, String(req?.month));
 
@@ -435,13 +470,14 @@ function landReqInput(
   const probeReq = probeRes.generated[0];
   check('engine: probe request generated for threshold math', Boolean(probeReq), `generated ${probeRes.generated.length}`);
   if (probeReq) {
-    const threshold = selfContributionThreshold(probeReq.price, probeReq.businessThemeId, PRICES);
+    const threshold = (probeReq.reserveGold ?? 0) +
+      Math.ceil(0.65 * (probeReq.price + (probeReq.projectCost ?? 0)));
     const poor = mkCitizen(state3, { wealth: threshold - 1, traits: { ...BALANCED, ambition: 'ambitious' } });
     const poorRes = runMonthlyLandRequests(landReqInput(state3, [poor]));
-    check('engine: wealth 1 below 50% threshold -> no request', poorRes.generated.length === 0, `generated ${poorRes.generated.length}`);
+    check('engine: wealth 1 below reserve+65% gate -> no request', poorRes.generated.length === 0, `generated ${poorRes.generated.length}`);
     const exact = mkCitizen(state3, { wealth: threshold, traits: { ...BALANCED, ambition: 'ambitious' } });
     const exactRes = runMonthlyLandRequests(landReqInput(state3, [exact]));
-    check('engine: wealth exactly at 50% threshold -> request', exactRes.generated.length === 1, `generated ${exactRes.generated.length}`);
+    check('engine: wealth exactly at reserve+65% gate -> request', exactRes.generated.length === 1, `generated ${exactRes.generated.length}`);
   }
 
   // Traits: easygoing + no skill -> out; easygoing + skill -> in.
@@ -484,7 +520,7 @@ function landReqInput(
   const workerA = mkCitizen(state7, { wealth: 5000, jobCubeId: farm.id, jobSlot: 0, jobThemeId: 'wheat_farm', traits: { ...BALANCED, ambition: 'ambitious' } });
   const workerB = mkCitizen(state7, { wealth: 5000, jobCubeId: farm.id, jobSlot: 0, jobThemeId: 'wheat_farm', traits: { ...BALANCED, ambition: 'ambitious' } });
   const fullRes = runMonthlyLandRequests(landReqInput(state7, [workerA, workerB]));
-  check('engine: both seats of a full 2-crew -> no request', fullRes.generated.length === 0, `generated ${fullRes.generated.length}`);
+  check('engine: both seats of a full 2-crew -> may request (no full-crew exclusion)', fullRes.generated.some((r) => r.citizenId === workerA.id || r.citizenId === workerB.id), `generated ${fullRes.generated.length}`);
   const state8 = freshKingdom();
   const farm8 = placeBuilding(state8, 'wheat_farm');
   const soloWorker = mkCitizen(state8, { wealth: 5000, jobCubeId: farm8.id, jobSlot: 0, jobThemeId: 'wheat_farm', traits: { ...BALANCED, ambition: 'ambitious' } });
@@ -546,14 +582,14 @@ function landReqInput(
   const res2 = runMonthlyLandRequests(landReqInput(state2, [holder], { landRequests: [pending] }));
   check('flood: citizen with a pending request gets no second', res2.generated.length === 0, `generated ${res2.generated.length}`);
 
-  // Expiry at 2 months (a real citizen's real request, aged).
+  // Expiry at 6 months (a real citizen's real request, aged).
   const state3 = freshKingdom();
   zeroFoodWarehouse(state3);
   const aged = mkCitizen(state3, { wealth: 5000, traits: { ...BALANCED, ambition: 'ambitious' } });
   const oldCube = emptyCubeNearPalace(state3);
-  const old = { ...mkReq(aged.id, oldCube.id), id: 'old-1', month: TM - 2 };
+  const old = { ...mkReq(aged.id, oldCube.id), id: 'old-1', month: TM - 6 };
   const res3 = runMonthlyLandRequests(landReqInput(state3, [aged], { landRequests: [old] }));
-  check('lifecycle: 2-month-old request expires', res3.expiredCount === 1 && !res3.landRequests.some((r) => r.id === 'old-1'), `expired ${res3.expiredCount}, kept ${res3.landRequests.map((r) => r.id).join(',')}`);
+  check('lifecycle: 6-month-old request expires', res3.expiredCount === 1 && !res3.landRequests.some((r) => r.id === 'old-1'), `expired ${res3.expiredCount}, kept ${res3.landRequests.map((r) => r.id).join(',')}`);
   check('lifecycle: expiry frees the citizen to request again', res3.generated.some((r) => r.citizenId === aged.id), `generated ${res3.generated.length}`);
 
   // Creation moves no gold.
@@ -767,7 +803,7 @@ function landReqInput(
 
   // Fence: the old generic motive (wealth x intelligence, intelligence
   // gate) is gone from the engine — no request without a signal.
-  const src = readFileSync(join(__dirname, '..', 'repo', 'src', 'game', 'privateLand.ts'), 'utf8');
+  const src = readFileSync(join(process.cwd(), 'src', 'game', 'privateLand.ts'), 'utf8');
   check('fence: no wealth x intelligence scoring remains', !src.includes('wealth * c.attrs.intelligence') && !src.includes('wealth * citizen.attrs.intelligence'));
   check('fence: no intelligence >= 50 gate remains', !src.includes('intelligence < 50'));
 }

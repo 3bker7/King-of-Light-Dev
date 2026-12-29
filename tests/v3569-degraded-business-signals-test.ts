@@ -16,7 +16,7 @@ import { createZeroLastMonthStats } from '../src/game/spending';
 import type { Cube } from '../src/game/types';
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.569', parseFloat(GAME_VERSION.slice(1)) >= 3.569, GAME_VERSION);
+ok('version >=V3.569', Number(GAME_VERSION.replace('V3.', '')) >= 569, GAME_VERSION);
 
 const fresh = createFreshGameState(21);
 const cubeTemplate = fresh.cubes[0];

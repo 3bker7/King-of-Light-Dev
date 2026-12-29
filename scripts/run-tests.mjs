@@ -2392,6 +2392,7 @@ export const CURATED = [
   'tests/v32926-plain-bank-current-law-test.ts',
   'tests/v32927-absence-fixture-current-law-test.ts',
   'tests/v32928-chains-current-law-test.ts',
+  'tests/v32929-business-signals-current-law-test.ts',
 ];
 
 function allLegacy() {
