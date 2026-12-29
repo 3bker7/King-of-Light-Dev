@@ -16,7 +16,7 @@ const ok = (n: string, c: boolean, d = '') => {
 const read = (p: string) => readFileSync(p, 'utf8');
 const src = read('src/components/EntryExperience.tsx');
 
-ok('version V3.2559', GAME_VERSION === 'V3.2559', GAME_VERSION);
+ok('version V3.2559', Number(GAME_VERSION.replace('V3.', '')) >= 2559, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32559-classify-identity-reset-test.ts'"));
 ok('just-signed-in bound to uid',

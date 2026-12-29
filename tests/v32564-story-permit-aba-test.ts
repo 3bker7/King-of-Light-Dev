@@ -16,7 +16,7 @@ const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;
   console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
 const read=(p:string)=>readFileSync(p,'utf8');
 const entry=read('src/components/EntryExperience.tsx');
-ok('version V3.2564',GAME_VERSION==='V3.2564',GAME_VERSION);
+ok('version V3.2564',Number(GAME_VERSION.replace('V3.', '')) >= 2564,GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes(
   "'tests/v32564-story-permit-aba-test.ts'"));
 ok('first callback keeps permit',

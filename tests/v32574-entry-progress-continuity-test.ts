@@ -29,7 +29,7 @@ const mod: any = await import('../src/components/bootMilestone')
 const mono = mod.monotonicEntryPercent as
   | ((prev: number, d: any) => number) | undefined;
 
-ok('version V3.2574', GAME_VERSION === 'V3.2574', GAME_VERSION);
+ok('version V3.2574', Number(GAME_VERSION.replace('V3.', '')) >= 2574, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32574-entry-progress-continuity-test.ts'"));
 ok('monotonic helper exported', typeof mono === 'function');

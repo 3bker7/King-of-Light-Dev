@@ -80,7 +80,7 @@ const firstMiss = processIstisnaMonth({
 check('control first miss: no sale, still active',
   firstMiss.stats.collateralSold === 0 &&
   firstMiss.constructionIstisna.status === 'active');
-check('version bumped', GAME_VERSION === 'V3.899', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.replace('V3.', '')) >= 899, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3899 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

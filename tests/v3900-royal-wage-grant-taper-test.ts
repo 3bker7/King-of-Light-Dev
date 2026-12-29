@@ -37,7 +37,7 @@ check('rich crew: grant stops', rich.grantsPaidSilver === 0,
   `grant=${rich.grantsPaidSilver}`);
 check('wages themselves unchanged',
   poor.dueSilver === 9000 && rich.dueSilver === 9000);
-check('version bumped', GAME_VERSION === 'V3.900', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.replace('V3.', '')) >= 900, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3900 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

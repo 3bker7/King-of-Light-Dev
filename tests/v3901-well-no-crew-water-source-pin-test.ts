@@ -33,7 +33,7 @@ const degraded = withWell.map((c) =>
   c.id === empty.id ? { ...c, degraded: true } : c
 );
 check('degraded well is not a water source', !hasRealWaterSource(degraded));
-check('version bumped', GAME_VERSION === 'V3.901', GAME_VERSION);
+check('version bumped', Number(GAME_VERSION.replace('V3.', '')) >= 901, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3901 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

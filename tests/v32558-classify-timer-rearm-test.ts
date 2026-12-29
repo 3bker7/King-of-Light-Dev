@@ -19,7 +19,7 @@ const src = read('src/components/EntryExperience.tsx');
 const gate: any = await import(
   '../src/components/entryCloudGate');
 
-ok('version V3.2558', GAME_VERSION === 'V3.2558', GAME_VERSION);
+ok('version V3.2558', Number(GAME_VERSION.replace('V3.', '')) >= 2558, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32558-classify-timer-rearm-test.ts'"));
 ok('classify key helper exists',
