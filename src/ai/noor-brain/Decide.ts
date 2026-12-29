@@ -408,3 +408,17 @@ export function leisureDecision(
   const top = scoreActions(citizen, venues)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Charity: a secure citizen (safety urgency <0.3) with real
+ *  belonging urgency (>=0.4) and real surplus gives feasibly;
+ *  critical hunger/thirst come first, no invented money. */
+export function charityDecision(
+  citizen: CitizenState, funds: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.thirst ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.safety ?? 0) >= 0.3) return null;
+  if (clamp01(citizen.needs.belonging ?? 0) < 0.4) return null;
+  const top = scoreActions(citizen, funds)[0];
+  return top && top.score > 0 ? top : null;
+}
