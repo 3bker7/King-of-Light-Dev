@@ -51,3 +51,7 @@
 - V3.3037 sample v visibility anchor 95 promoted.
 - V3.3039 worshipDecision ذكاء مواطنين مدمج.
 - V3.3040 side menu tablet portrait cap 78dvh.
+- V3.3042 farm statue local mill radius 0.9; remeasure after camp dwell moving 49.9 statue 17.6 named 40/3.
+- V3.3043 clothingDecision ذكاء مواطنين مدمج.
+- V3.3044 side menu tall screens cap 78dvh.
+- V3.3045 sample w promoted wage-floor/world-demand/world-placement anchor 95; wage-pressure 21/8, world 13/3 rc0, world2 23/1 rc0 named not promoted.
