@@ -50,7 +50,7 @@ export function ObjectivesChip({
   const dailyCards = openGoalCards(state.openGoals, countWorkingCitizens(state.cubes, state.citizens, state.totalMonths), Date.now(), 0).filter((c) => c.period === 'daily');
   const dailyDone = dailyCards.filter((c) => c.claimed).length;
   return (
-    <button type="button" onClick={onToggle} aria-label="أهداف اليوم" aria-expanded={isOpen} aria-controls="goals-panel" data-ui="goals-chip" data-tutorial-target="panel:goals-claim" className="game-chip relative flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-[#FBF3DF] hover:bg-[#F3E4BE] text-[#2B2118] text-sm font-black whitespace-nowrap">
+    <button type="button" onClick={onToggle} aria-label="أهداف اليوم" aria-expanded={isOpen} aria-controls="goals-panel" data-ui="goals-chip" data-tutorial-target="panel:goals-claim" className="game-chip relative flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-[#FBF3DF] hover:bg-[#F3E4BE] text-[#2B2118] text-[13px] leading-5 font-black whitespace-nowrap">
       <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" /><span>أهداف اليوم</span><span className="tabular-nums-latin text-[#14524A]">مستلم {goalsCountAr(dailyDone)} من {goalsObjectCountAr(dailyCards.length)}</span>
       <ChevronDown
         className={`w-3.5 h-3.5 text-[#6F5C43] transition-transform duration-150 ${

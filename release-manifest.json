@@ -1,6 +1,6 @@
 {
- "version": "V3.3066",
- "digest": "dd1d356f84effe88e23758dc424634e5d476d2eeb66442d2ac885fa3a5f2a6aa",
+ "version": "V3.3067",
+ "digest": "0d9bef9753d848a0e39e635fe8dda0ee505a80b2ca6a00fb2cb111c96ac35602",
  "files": [
   {
    "path": "index.html",
@@ -208,8 +208,8 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "8d08390b7c194b924305a3a5229c7fed6a143ce5d1a669513f744ecc13b0bead",
-   "size": 326282,
+   "sha256": "891b4f8e2016d4bef5fb05a7f2fdaf54ca56fe6dfb0d7e8dcb5fe9f0815c58c6",
+   "size": 326346,
    "class": "src"
   },
   {
@@ -1090,8 +1090,8 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "0ec38d2756538f94755f16fe9d4f07f2a2f2dc54644564394d2972586c98049e",
-   "size": 32726,
+   "sha256": "bb357d0b8f448d469de94333cff99f8203d93b12af3440ca25aae20033a5beba",
+   "size": 32740,
    "class": "src"
   },
   {
@@ -1156,8 +1156,8 @@
   },
   {
    "path": "src/components/Toasts.tsx",
-   "sha256": "b13971d267acee38ae620be0e0c90f4f5891c4012af5a35f42af6071bef7dd6a",
-   "size": 4631,
+   "sha256": "1c631099593458aaf3cb3fe37f064219645cb7d21e4401b5e4d04002025f23d9",
+   "size": 4705,
    "class": "src"
   },
   {
@@ -1168,8 +1168,8 @@
   },
   {
    "path": "src/components/TutorialOverlay.tsx",
-   "sha256": "72df8590477bcc2b49010206d01b581e552eeb794d07230681175cf4d7ca851b",
-   "size": 67997,
+   "sha256": "c1721140514e1c6d1206a68e6c751cf2c118187134ff8c715b45c4338decd4d0",
+   "size": 67923,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "653f734201eaafcfe2f159a0ca595bc39f49f9c1b858c209ccda28c1f83a9f6c",
+   "sha256": "6d56c18f873240e5396e94fc8dc4bbdab7881453675e860648ec4906ed4984f1",
    "size": 15543,
    "class": "src"
   },

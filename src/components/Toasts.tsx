@@ -48,7 +48,7 @@ export function Toasts({
   // navigate/dismiss buttons take taps.
   return (
     <div data-ui="toasts" className={`fixed top-14 max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none ${muted ? 'hidden' : ''}`}>
-      {visibleToasts.map((toast) => {
+      {visibleToasts.map((toast, toastIdx) => {
         const Icon =
           toast.tone === 'success'
             ? CheckCircle2
@@ -74,7 +74,7 @@ export function Toasts({
             // watch) heard nothing. Every verdict announces itself.
             role="status"
             aria-live="polite"
-            className={`toast-enter pointer-events-none flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FBF3DF] border-2 shadow-lg text-xs font-extrabold ${accentClass}`}
+            className={`toast-enter pointer-events-none flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#FBF3DF] border-2 shadow-lg text-[13px] leading-5 font-extrabold ${toastIdx > 0 ? 'max-sm:portrait:hidden' : ''} ${accentClass}`}
           >
             {isNavigable ? (
               <button
