@@ -168,3 +168,9 @@
 - V3.3170 sample l: level1/live curated green; late-registration/leather/level2-grant/logic named unlisted failing not promoted. Batch V3.3166-V3.3173: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3172 perfumeDecision ذكاء مواطنين مدمج. Batch V3.3166-V3.3173: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3174 farm remeasure after 330s cooldown moving 50.9 statue 17.6 overlap 10.1 frame 1.515 named 41/2; conversation cooldown 360s.
+- V3.3175 owner HUD ruler name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3176 owner night moon warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3177 honeyDecision ذكاء مواطنين مدمج.
+- V3.3178 sample m: mortality/mizan curated green; market-silver-migration/multi-buy named unlisted failing not promoted. Batch V3.3174-V3.3181: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
