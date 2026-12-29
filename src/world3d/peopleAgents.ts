@@ -150,6 +150,13 @@ export function millAnchorCap(
   return state === 'WORKING' ? 1.0 : crowdedEscape ? 5.2 : 3.4;
 }
 /** V3.2554/V3.2556: mill step radii match the cap. */
+/** V3.3009 farm statue remeasure: dense farm frontage rejected
+ * every mill target at 1.15 clearance (statue 16.4%, moving
+ * 48.6%); accept 0.95 — still body-width lawful, separation
+ * holds personal space after arrival. */
+export function millAcceptClearance(crowdedEscape: boolean, nearest: number): number {
+  return crowdedEscape ? Math.max(1.05, nearest + 0.35) : 0.95;
+}
 export function millRadii(
   state: string, crowdedEscape: boolean, action?: string,
   themeId?: string,
@@ -165,7 +172,7 @@ export function millRadii(
   // target (footprint/clearance), freezing non-working dwellers.
   // Local 0.9/1.3 steps first — still past the 0.6 statue band.
   return crowdedEscape
-    ? [0.9, 1.3, 1.6, 2.2, 2.9, 3.6, 4.3] : [0.9, 1.3, 1.6, 2.2, 2.9];
+    ? [1.3, 1.9, 2.6, 3.4, 4.3] : [1.3, 1.9, 2.6, 3.4];
 }
 /** V3.2623: hand tool on the procedural fallback body.
  * Tend/hammer/saw crews wear a borrowed profession for
@@ -3126,7 +3133,7 @@ export class PeopleAgentsManager {
     // Crowded escape accepts any lawful point clearly emptier than
     // where he stands, so he never stays frozen in the knot just
     // because no perfect 1.45u slot exists.
-    if (best && bestClearance >= (crowdedEscape ? Math.max(1.05, nearest + 0.35) : 1.15)) a.millTarget = best;
+    if (best && bestClearance >= millAcceptClearance(crowdedEscape, nearest)) a.millTarget = best;
     return false;
   }
 
