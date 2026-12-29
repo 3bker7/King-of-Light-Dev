@@ -2556,6 +2556,7 @@ export const CURATED = [
   'tests/v33021-t-anchor95-test.ts',
   'tests/v33022-registry-3018-test.ts',
   'tests/v33023-commute-decision-test.ts',
+  'tests/v33024-panels-cap78-test.ts',
   'tests/tools-test.ts',
   'tests/treasury-alert-test.ts',
   'tests/text-audit-test.ts',

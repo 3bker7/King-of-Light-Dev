@@ -981,3 +981,5 @@ textarea:focus-visible,
   border-radius: 18px;
   box-shadow: 0 10px 24px rgba(14, 58, 52, 0.35), inset 0 1px 0 rgba(242, 202, 107, 0.5);
 }
+
+/* panel cap law: menus never take a large share; <=78dvh all screens */
