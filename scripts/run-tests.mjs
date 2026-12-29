@@ -2532,6 +2532,7 @@ export const CURATED = [
   'tests/v32997-production-ledger-promote-test.ts',
   'tests/v32998-private-orders-anchor-test.ts',
   'tests/v32999-private-orders-unpromote-test.ts',
+  'tests/v33000-farm-statue-mill-test.ts',
   'tests/perf-merge-test.ts',
   'tests/perf-deep-test.ts',
   'tests/people-version-test.ts',

@@ -161,8 +161,11 @@ export function millRadii(
        (action === 'saw' && themeId === 'carpenter')))
     return [0.2, 0.35, 0.45];
   if (state === 'WORKING') return [0.45, 0.7, 0.95];
+  // V3.3000 farm statue: tight frontage rejected every 1.6u+
+  // target (footprint/clearance), freezing non-working dwellers.
+  // Local 0.9/1.3 steps first — still past the 0.6 statue band.
   return crowdedEscape
-    ? [1.6, 2.2, 2.9, 3.6, 4.3] : [1.6, 2.2, 2.9];
+    ? [0.9, 1.3, 1.6, 2.2, 2.9, 3.6, 4.3] : [0.9, 1.3, 1.6, 2.2, 2.9];
 }
 /** V3.2623: hand tool on the procedural fallback body.
  * Tend/hammer/saw crews wear a borrowed profession for
