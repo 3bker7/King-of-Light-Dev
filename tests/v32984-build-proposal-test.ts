@@ -1,0 +1,17 @@
+import { readFileSync } from 'node:fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
+import { proposeBuild } from '../src/ai/noor-brain/Decide';
+ok('version at least V3.2984',Number(GAME_VERSION.replace('V3.',''))>=2984,GAME_VERSION);
+const needs={hunger:.9,thirst:0,energy:0,safety:0,belonging:0};
+const c:any={id:1,money:100,needs};
+const acts=[{id:'bakery',satisfies:{hunger:.8},cost:50,feasible:true},{id:'palace',satisfies:{belonging:.5},cost:500,feasible:true}];
+ok('affordable build proposed',proposeBuild(c,acts)?.id==='bakery');
+ok('no money no build',proposeBuild({...c,money:10},acts)===null);
+ok('infeasible never proposed',proposeBuild(c,[{id:'x',satisfies:{hunger:1},cost:1,feasible:false}])===null);
+ok('deterministic',JSON.stringify(proposeBuild(c,acts))===JSON.stringify(proposeBuild(c,[...acts].reverse())));
+const T=Date.UTC(2026,11,29,12);let sim:any=createFreshGameState(T);
+for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK',now:T+i*1000} as never);
+ok('60 ticks bounded',Number.isFinite(sim.gold)&&sim.citizens.length>0);
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

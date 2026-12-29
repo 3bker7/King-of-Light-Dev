@@ -163,3 +163,13 @@ export function advanceDecision(
     event: { id: eventId, citizenId: citizen.id, tick: world.tick, actionId: decision.actionId },
   };
 }
+
+/** Build proposal: highest need-relief build the citizen can truly
+ *  afford and that is feasible; null when none — never builds on
+ *  invented money. Deterministic via scoreActions. */
+export function proposeBuild(
+  citizen: CitizenState, proposals: readonly OfferedAction[],
+): ScoredAction | null {
+  const top = scoreActions(citizen, proposals)[0];
+  return top && top.score > 0 ? top : null;
+}
