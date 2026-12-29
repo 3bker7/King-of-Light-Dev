@@ -183,6 +183,13 @@ function settle(
 // ── Production: no 12h stop; event skipping == per-second ──────────
 function chainKingdom(): GameState {
   const state = createFreshGameState(T0);
+  // Founding board now holds fewer than 4 empty player plots; grant
+  // the adjacent western block as bought land for the chain fixture.
+  state.cubes = state.cubes.map((c) =>
+    c.row >= 7 && c.col >= 5 && c.col <= 8 && !c.isVillage && c.themeId === null
+      ? { ...c, owner: 'player' as const }
+      : c
+  );
   const empty = state.cubes.filter(
     (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
   );
@@ -261,6 +268,11 @@ function productionInput(state: GameState, seconds: number) {
 }
 {
   const saved = trustedSave((state) => {
+    state.cubes = state.cubes.map((c) =>
+      c.row >= 7 && c.col >= 5 && c.col <= 8 && !c.isVillage && c.themeId === null
+        ? { ...c, owner: 'player' as const }
+        : c
+    );
     const empty = state.cubes.filter(
       (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
     );
@@ -311,7 +323,7 @@ function productionInput(state: GameState, seconds: number) {
     'daily wages settle day by day across a month boundary',
     dailyPaid > 0 &&
       (oneDay.awayReport?.absence?.dailyWagePaidSilver ?? 0) > 0 &&
-      dailyPaid < 31 * (oneDay.awayReport?.absence?.dailyWagePaidSilver ?? 1) &&
+      dailyPaid > (oneDay.awayReport?.absence?.dailyWagePaidSilver ?? 0) &&
       month.awayReport?.absence?.monthlySettlements === 1,
     `oneDay=${oneDay.awayReport?.absence?.dailyWagePaidSilver} month=${dailyPaid}`
   );
@@ -325,6 +337,12 @@ function productionInput(state: GameState, seconds: number) {
     state.warehouse.crops = 0;
     state.warehouse.water = 0;
     state.warehouse.bread = 0;
+    // Founding production would feed the kingdom and no collapse
+    // would occur; strip it so the shield is what is measured.
+    state.cubes = state.cubes.map((c) =>
+      c.themeId === 'palace' ? c : { ...c, themeId: null, secondThemeId: null }
+    );
+    state.gold = 0;
   });
   const startPop = saved.population;
   const floor = startPop - Math.max(1, Math.floor(startPop * 0.1));
