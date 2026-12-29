@@ -89,3 +89,4 @@
 - V3.3088 owner night hemisphere floor 0.44->0.50 env 0.34->0.40, noon unchanged. No owner closure without Ahmed phone.
 - V3.3089 farmingDecision ذكاء مواطنين مدمج.
 - V3.3090 sample b building-design night band healed to owner readable law 20/20. Batch V3.3086-V3.3093: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+- V3.3092 guardingDecision ذكاء مواطنين مدمج. Batch V3.3086-V3.3093: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
