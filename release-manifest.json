@@ -1,6 +1,6 @@
 {
- "version": "V3.3094",
- "digest": "0b786d583fce41dc7e04718d239cbad3682dc764a313e751f72596ae1e5c8341",
+ "version": "V3.3095",
+ "digest": "0c998e7e42d84c08482794d75620faf4eb345cbc4e2f7ada4c439d17f8dd081c",
  "files": [
   {
    "path": "index.html",
@@ -988,8 +988,8 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "17c14a8ae3b6d35dcb209cb9701f168905a66255350d5b3a0bb55c1fc416b32b",
-   "size": 37403,
+   "sha256": "b3061e12d296ec49f5a3f0930b3ffb94def9b7456aa102583195349fd37cb5a0",
+   "size": 37435,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "cab0ddb304371c28f1fe4bd16c50ad25a78e3b5693ec4022185968d1fbaa19b4",
+   "sha256": "68fc05d0c014cb4fd86c1a82179293bde8926ba23222bdd9a9f61bb4487f34aa",
    "size": 15543,
    "class": "src"
   },

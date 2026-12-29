@@ -410,7 +410,7 @@ export function BuildDock({
                       <ThemeIcon themeId={id} className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-[#2B2118] truncate">
+                      <div className="text-xs font-extrabold text-[#2B2118] line-clamp-2 break-words">
                         {STRINGS.themes[id].name}
                       </div>
                       <div className="text-xs font-semibold text-[#6F5C43]">
@@ -687,7 +687,7 @@ export function BuildDock({
                 category={openCategory}
                 className="w-4 h-4 text-[#14524A] shrink-0"
               />
-              <h2 className="text-xs font-extrabold truncate">
+              <h2 className="text-xs font-extrabold line-clamp-2 break-words">
                 {STRINGS.categories[openCategory]}
               </h2>
             </div>
