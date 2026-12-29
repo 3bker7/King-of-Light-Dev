@@ -134,3 +134,5 @@
 - V3.3136 owner night fog warm desert lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3137 quarryingDecision ذكاء مواطنين مدمج.
 - V3.3138 sample h: health/houses green; header-menus3 35/24 unlisted, honest-text 34/2 named failing not promoted. Batch V3.3134-V3.3141: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3140 dyeingDecision ذكاء مواطنين مدمج. Batch V3.3134-V3.3141: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
