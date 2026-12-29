@@ -2605,6 +2605,7 @@ export const CURATED = [
   'tests/v33066-disease-level2-causes-test.ts',
   'tests/v33067-hud-scene-hero-test.ts',
   'tests/v33068-night-map-identity-test.ts',
+  'tests/v33069-registry-3068-test.ts',
   'tests/v3882-search-advisor-tabs-test.ts',
   'tests/v3883-search-goals-tabs-test.ts',
   'tests/v3884-search-world-names-test.ts',

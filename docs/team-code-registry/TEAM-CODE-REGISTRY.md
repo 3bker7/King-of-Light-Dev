@@ -69,3 +69,6 @@
 - V3.3061 sample y promoted search advisor/goals/world/market pins healed; v3881 named failing, objective/payroll named failing.
 - V3.3063 foodDecision ذكاء مواطنين مدمج.
 - V3.3064 portrait goals/province panels cap 78dvh.
+- V3.3066 disease law (Ahmed 2026-12-29): no disease appears level 1, onset level 2 recorded causes only, no random spark.
+- V3.3067 owner HUD redesign: advice strip, tutorial strip not oval, one toast portrait, scene hero >=70% budget guard. No owner closure without Ahmed phone.
+- V3.3068 owner night/map: kingdoms black fixed moonlit warm terrain tint, desert identity palette blend, lamps full night. No owner closure without Ahmed phone.
