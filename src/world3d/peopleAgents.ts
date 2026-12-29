@@ -5021,7 +5021,14 @@ export class PeopleAgentsManager {
     return {
       clock: {
         secondsOfDay: this.clockSecondsOfDay,
-        totalGameSeconds: 0,
+        // minuteOfDayOf derives the minute from totalGameSeconds when
+        // present; a literal 0 froze every schedule at 08:00, so
+        // citizens stayed WORKING/PLAYING past the 22:00 sleep law.
+        totalGameSeconds:
+          (this.clockSecondsOfDay -
+            CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY +
+            CLOCK_CONSTANTS.GAME_SECONDS_PER_DAY) %
+          CLOCK_CONSTANTS.GAME_SECONDS_PER_DAY,
       },
       cubes: this.lastCubes,
       totalMonths: this.totalMonths,

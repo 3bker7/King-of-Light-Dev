@@ -2442,6 +2442,7 @@ export const CURATED = [
   'tests/destination-reservation-v383-test.ts',
   'tests/determinism-resume-test.ts',
   'tests/v32951-curated-close-cloud-test.ts',
+  'tests/v32952-schedule-clock-current-law-test.ts',
 ];
 
 function allLegacy() {
