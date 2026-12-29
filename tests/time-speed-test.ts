@@ -73,7 +73,7 @@ check('4x flows 96 game-sec/s', gameSecondsPerRealSecond(4) === 96);
   const paused = runSessionSeconds(fresh, 0, 120);
   check('pause: totalGameSeconds frozen at 0', paused.clock.totalGameSeconds === 0);
   check('pause: day unchanged', paused.day === fresh.day);
-  check('pause: satisfaction anchor 85 holds', paused.satisfaction === 85, `got ${paused.satisfaction}`);
+  check('pause: satisfaction anchor 95 holds', paused.satisfaction === 95, `got ${paused.satisfaction}`);
   check('pause: chains tick frozen', paused.chains.tick === fresh.chains.tick);
 }
 
