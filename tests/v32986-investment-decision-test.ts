@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
+import { investmentDecision } from '../src/ai/noor-brain/Decide';
+ok('version at least V3.2986',Number(GAME_VERSION.replace('V3.',''))>=2986,GAME_VERSION);
+const c:any={id:3,money:100,needs:{hunger:.2,thirst:0,energy:0,safety:0,belonging:.5}};
+const opts=[{id:'workshop',satisfies:{belonging:.6},cost:60,feasible:true},{id:'luxury',satisfies:{belonging:.9},cost:500,feasible:true}];
+ok('invests affordable only',investmentDecision(c,opts,20)?.id==='workshop');
+ok('keeps reserve',investmentDecision(c,opts,50)===null);
+ok('critical need blocks investment',investmentDecision({...c,needs:{...c.needs,hunger:.9}},opts,0)===null);
+const T=Date.UTC(2026,11,29,12);let sim:any=createFreshGameState(T);
+for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK',now:T+i*1000} as never);
+ok('60 ticks bounded',Number.isFinite(sim.gold)&&sim.citizens.length>0);
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

@@ -186,3 +186,18 @@ export function migrationDecision(
   const top = scoreActions(citizen, destinations)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Investment: never while a critical need is unmet, never below
+ *  the citizen reserve, never on invented money. */
+export function investmentDecision(
+  citizen: CitizenState, options: readonly OfferedAction[],
+  reserve: number,
+): ScoredAction | null {
+  if (NEED_KEYS.some((k) => clamp01(citizen.needs[k] ?? 0) >= 0.8))
+    return null;
+  const spendable = Math.max(0,
+    (Number.isFinite(citizen.money) ? citizen.money : 0) -
+    Math.max(0, Number.isFinite(reserve) ? reserve : 0));
+  const top = scoreActions({ ...citizen, money: spendable }, options)[0];
+  return top && top.score > 0 ? top : null;
+}
