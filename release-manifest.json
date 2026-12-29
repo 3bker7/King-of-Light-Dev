@@ -1,6 +1,6 @@
 {
- "version": "V3.2944",
- "digest": "a19fc08dcebbace9e9c4bf74230dfce50872731afb70d12b83d3133e8028fdc5",
+ "version": "V3.2945",
+ "digest": "7202722c89512faebdc171e0dbd8290c6d8263b939395b9579c5da2806836406",
  "files": [
   {
    "path": "index.html",
@@ -2092,8 +2092,8 @@
   },
   {
    "path": "src/game/personality.ts",
-   "sha256": "740a5169b1a16ebe6356f8d55692ffab3c85c8a7ba01bcbbfc6b7c8f6976e3a9",
-   "size": 45335,
+   "sha256": "3aea5269b3828347facbc56fce8e02aaa46978fd2fdbd4458a43c64e095d9227",
+   "size": 45342,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ee77cd930f79b9611e396767ebb0a3abcbadee43767a6ff34d3af084ce22f250",
+   "sha256": "e16798a1a5b417b8f0fe345baea39ee2e97e2e2ebdda8fd90d869f9a5f1303e8",
    "size": 15543,
    "class": "src"
   },

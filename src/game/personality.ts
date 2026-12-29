@@ -36,7 +36,7 @@ export const TRAIT_AXES: readonly CitizenTraitAxis[] = [
 
 // Mega-audit Tier 2 (S2): the five steps of each axis, ordered from the
 // positive pole (+2) through balanced (0) to the negative pole (-2).
-const AXIS_STEPS: {
+export const AXIS_STEPS: {
   generosity: readonly GenerosityTrait[];
   sociability: readonly SociabilityTrait[];
   ambition: readonly AmbitionTrait[];
