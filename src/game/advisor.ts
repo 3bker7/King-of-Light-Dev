@@ -1860,6 +1860,8 @@ export interface FirstStep {
   action: AdvisorAction;
   /** V3.1245: honest build cost + shortage, one short line. */
   costAr?: string;
+  /** Workers, land and chain place for a build step. */
+  planAr?: string;
 }
 
 /** The banner is for a kingdom in its first month only; an older
@@ -1998,6 +2000,22 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     s.costAr = missing.length || goldShort
       ? `التكلفة ${def.cost} ذهب —\nناقصك ${[...(goldShort ? ['ذهب'] : []), ...missing].join(' و')}.`
       : `التكلفة ${def.cost} ذهب — جاهز، اضغط وحطّه.`;
+    const landAr = def.footprint === 'half' ? 'نصف أرض' : 'أرض كاملة';
+    const workersAr = def.workers === 0
+      ? 'بلا عمال'
+      : def.workers === 1
+        ? 'عامل واحد'
+        : def.workers === 2
+          ? 'عاملان'
+          : workersCountAr(def.workers);
+    const chainAr = def.category === 'trade'
+      ? 'السلسلة: جمع وتصنيع، ثم تجارة هنا.'
+      : (def.inputs?.length ?? 0) > 0
+        ? 'السلسلة: جمع أولًا، تصنيع هنا، ثم تجارة.'
+        : def.outputResource
+          ? 'السلسلة: جمع هنا، ثم تصنيع وتجارة.'
+          : 'خدمة للناس، بلا بيع مباشر.';
+    s.planAr = `يحتاج ${workersAr} و${landAr}.\n${chainAr}`;
     return s;
   };
   // V3.2748 Advisor Actionability: a build step is presented

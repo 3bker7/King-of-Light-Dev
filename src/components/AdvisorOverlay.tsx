@@ -820,6 +820,7 @@ export function AdvisorOverlay({
                 <div className="font-extrabold text-[#F2CA6B]">{step.titleAr}</div>
                 <div className="text-white font-bold whitespace-pre-line">{step.reasonAr}</div>
                 {step.costAr && <div className="text-[#F2CA6B] font-bold whitespace-pre-line">{step.costAr}</div>}
+                {step.planAr && <div className="text-white/90 font-bold whitespace-pre-line">{step.planAr}</div>}
                 <button
                   type="button"
                   data-tutorial-target="panel:advisor-goals:use"

@@ -5764,6 +5764,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
             <span className="text-[#F2CA6B] text-xs font-extrabold">{step.titleAr}</span>
             <span className="text-white text-xs font-bold whitespace-pre-line">{step.reasonAr}</span>
             {step.costAr && <span className="text-[#F2CA6B] text-xs font-bold whitespace-pre-line">{step.costAr}</span>}
+            {step.planAr && <span className="text-white/90 text-xs font-bold whitespace-pre-line">{step.planAr}</span>}
             <button
               type="button"
               onClick={() => handleExecuteRemedy(step.action)}
