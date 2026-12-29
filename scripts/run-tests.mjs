@@ -2707,6 +2707,7 @@ export const CURATED = [
   'tests/v33159-hud-prayer-banner-wrap-test.ts',
   'tests/v33160-night-sky-warm-lift2-test.ts',
   'tests/v33161-candle-decision-test.ts',
+  'tests/v33162-sample-k-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
