@@ -23,7 +23,7 @@
 //    forged-save sanitizers, graves capacity.
 //  - E. 1,000 random kinships (engine conservation) + 200 random
 //    pass settlements (world silver conservation, shares sum to 1).
-//  - F. Anchor: fresh-kingdom satisfaction EXACTLY 85; a settled
+//  - F. Anchor: fresh-kingdom satisfaction EXACTLY 95; a settled
 //    state survives serialize -> hydrate with its faraid state.
 import {
   createFreshGameState,
@@ -1025,7 +1025,7 @@ function mulberry32(seed: number): () => number {
 // F. ANCHOR + SAVE ROUND-TRIP + MONTHLY THREADING
 // ===========================================================================
 
-check('F1: fresh-kingdom satisfaction anchor EXACTLY 85', fresh.satisfaction === 85,
+check('F1: fresh-kingdom satisfaction anchor EXACTLY 95', fresh.satisfaction === 95,
   `got ${fresh.satisfaction}`);
 
 {

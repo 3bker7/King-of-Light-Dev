@@ -2470,6 +2470,10 @@ export const CURATED = [
   'tests/health-test.ts',
   'tests/houses-unify-test.ts',
   'tests/v32957-curated-fullscreen-health-houses-test.ts',
+  'tests/inheritance-test.ts',
+  'tests/kingdom-divergence-test.ts',
+  'tests/live-bourse-test.ts',
+  'tests/v32958-curated-inheritance-kingdom-bourse-test.ts',
 ];
 
 function allLegacy() {
