@@ -863,6 +863,13 @@ export function waitingRetrySeconds(id: number, gameDay: number): number {
  *  residents read as statues. Dwell is now 5-14s: he shifts
  *  spot or strolls to town well inside the statue window,
  *  still resting calmly between moves. Forged input bounded. */
+/** V3.3058 farm statue remeasure after mill clearance 0.8:
+ * moving 48.9%, statue 17.3%, frame 4.177ms named 40/3.
+ * A blocked conversation approach drained its 7s timer at
+ * quarter rate = up to 28s standing in the statue window.
+ * Talk is 7s; blocked approach now drains at half rate, so
+ * the pair parts within 14s and milling resumes. */
+export function conversationTalkSeconds(): number { return 7; }
 export function campDwellSeconds(unit: number): number {
   const u = Number.isFinite(unit) ? Math.min(1, Math.max(0, unit)) : 0.5;
   return 5 + u * 9;
@@ -3194,7 +3201,7 @@ export class PeopleAgentsManager {
       } else if (partner !== undefined) {
         // Blocked approach must still end: slow drain caps a
         // never-arriving pair instead of standing statue-still.
-        a.conversationTimer -= dt * 0.25;
+        a.conversationTimer -= dt * 0.5; // V3.3058 blocked approach parts within 14s
       }
       if (!valid || a.conversationTimer <= 0) {
         if (partner && partner.conversationPartnerId === a.id) {
@@ -3230,8 +3237,8 @@ export class PeopleAgentsManager {
         if (visualRandom() > 0.35) continue;
         a.conversationPartnerId = b.id;
         b.conversationPartnerId = a.id;
-        a.conversationTimer = 7;
-        b.conversationTimer = 7;
+        a.conversationTimer = conversationTalkSeconds();
+        b.conversationTimer = conversationTalkSeconds();
         a.millTarget = null;
         b.millTarget = null;
         this.conversationsStarted++;
