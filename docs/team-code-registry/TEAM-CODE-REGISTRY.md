@@ -126,3 +126,5 @@
 - V3.3128 owner night hemi ground warm sand bounce readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3129 tailoringDecision ذكاء مواطنين مدمج.
 - V3.3130 sample g: gold green; gemini-priorities 12/14, golden-save 46/4, guards-as-citizens 17/4, gold-meter named failing not promoted. Batch V3.3126-V3.3133: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3132 millingDecision ذكاء مواطنين مدمج. Batch V3.3126-V3.3133: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
