@@ -6917,7 +6917,7 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
           (tick/save/cloud freeze) is unchanged either way. */}
       {absenceGateShown && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" dir="rtl">
-          <div role="dialog" aria-modal="true" aria-label="غيبتك لسه ما اتحسبتش" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-amber-300/40 bg-[#10251f] p-5 text-amber-50 shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-label="غيبتك لسه ما اتحسبتش" className="w-full max-w-md max-h-[min(78dvh,calc(100dvh-2rem))] overflow-y-auto rounded-2xl border border-amber-300/40 bg-[#10251f] p-5 text-amber-50 shadow-2xl">
             <h2 className="text-lg font-bold">غيبتك لسه ما اتحسبتش</h2>
             <p className="mt-3 text-sm leading-7 whitespace-pre-line">
               {absenceGate.report?.absence?.declarationAr ??
