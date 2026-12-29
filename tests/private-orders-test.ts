@@ -99,11 +99,12 @@ function mkCitizen(state: GameState, over: Partial<Citizen>): Citizen {
 
 function placeBuildings(state: GameState, themes: ThemeId[]): Map<ThemeId, Cube> {
   const empty = state.cubes.filter(
-    (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
+    (c) => c.themeId === null && c.secondThemeId === null
   );
   const out = new Map<ThemeId, Cube>();
   themes.forEach((t, i) => {
     const cube = empty[i];
+    cube.owner = 'player';
     cube.themeId = t;
     cube.builtAt = 1;
     out.set(t, cube);
@@ -549,7 +550,7 @@ function upkeepKingdom(): { cubes: Cube[]; palace: Cube; priv: Cube; crown: Cube
   const state = createFreshGameState(99);
   const palace = state.cubes.find((c) => c.themeId === 'palace')!;
   const empty = state.cubes.filter(
-    (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
+    (c) => c.themeId === null && c.secondThemeId === null
   );
   const shopA = empty[0];
   shopA.themeId = 'shop';
