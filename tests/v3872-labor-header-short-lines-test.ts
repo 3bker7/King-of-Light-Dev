@@ -45,7 +45,7 @@ check(words('ابنِ منشأة أو وافق على استثمار الموا�
 check(head.includes('activeCvs.length > 0 && workerCounts.vacant === 0'),
   'repair route condition unchanged');
 
-check(GAME_VERSION === 'V3.872', 'version is V3.872', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.','')) >= 872, 'version at least V3.872', GAME_VERSION);
 
 console.log(`\n==== V3.872 LABOR HEADER SHORT LINES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

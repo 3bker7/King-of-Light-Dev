@@ -49,7 +49,7 @@ const overlay = readFileSync(
 check(overlay.includes('openAxisRequest') && overlay.includes('setAxis(openAxisRequest.axis)'),
   'overlay switches to the requested axis');
 
-check(GAME_VERSION === 'V3.887', 'version is V3.887', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.','')) >= 887, 'version at least V3.887', GAME_VERSION);
 
 console.log(`\n==== V3.887 SEARCH DESIGNS TABS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

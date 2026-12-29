@@ -63,7 +63,7 @@ check(cardAt >= 0 &&
   panel.slice(cardAt, cardAt + 600).includes('whitespace-pre-line'),
   'inspector card preserves line breaks');
 
-check(GAME_VERSION === 'V3.871', 'version is V3.871', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.','')) >= 871, 'version at least V3.871', GAME_VERSION);
 
 console.log(`\n==== V3.871 CLINIC SHOP CARD SHORT LINES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);
