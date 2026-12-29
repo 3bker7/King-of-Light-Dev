@@ -2411,6 +2411,12 @@ export const CURATED = [
   'tests/v32945-family-current-law-test.ts',
   'tests/v32946-food-channel-current-law-test.ts',
   'tests/v32947-promo-rules-source-test.ts',
+  'tests/absence-v393-test.ts',
+  'tests/action-notifications-test.ts',
+  'tests/actionable-deep-links-test.ts',
+  'tests/adaptive-performance-test.ts',
+  'tests/advisor-test.ts',
+  'tests/v32948-curated-absence-action-test.ts',
 ];
 
 function allLegacy() {
