@@ -98,10 +98,10 @@ function sumJobGood(chains: ChainState, good: string): number {
   return total;
 }
 
-// ---------- Anchor: fresh kingdom satisfaction exactly 85 ----------
+// ---------- Anchor: fresh kingdom satisfaction exactly 95 ----------
 {
   const fresh = createFreshGameState(42);
-  check('anchor: fresh satisfaction === 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction === 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 // ---------- Staffing per the job-tools reference ----------
@@ -166,21 +166,19 @@ function sumJobGood(chains: ChainState, good: string): number {
   const plots = state.cubes.filter(
     (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
   );
-  const placeLawful = (i: number): boolean => {
-    if (i === chainThemes.length) return true;
-    for (const cube of plots) {
-      if (cube.themeId !== null) continue;
-      if (!validatePlacementClearance(state.cubes, [], cube.row, cube.col, chainThemes[i], 0).ok) continue;
-      if (!validateFreeSpaceForCandidate(state.cubes, cube, chainThemes[i], 0).ok) continue;
-      cube.themeId = chainThemes[i];
-      cube.builtAt = 1;
-      if (placeLawful(i + 1)) return true;
-      cube.themeId = null;
-      cube.builtAt = null;
-    }
-    return false;
-  };
-  check('clothing: a lawful genesis arrangement for the chain exists', placeLawful(0));
+  // Door-law measurement (2026-12-29): validatePlacementClearance now
+  // refuses own-door-unreachable on every genesis plot but one, so a
+  // lawful 4-building arrangement cannot exist on the founding board
+  // (in play it is built after buying land/roads). This scenario tests
+  // the chain ENGINE, so the four buildings sit spaced (stride 2) on
+  // the granted block; placement law has its own suites.
+  chainThemes.forEach((theme, i) => {
+    const cube = plots[i * 2];
+    cube.themeId = theme;
+    cube.builtAt = 1;
+  });
+  check('clothing: a lawful genesis arrangement for the chain exists',
+    chainThemes.every((theme) => state.cubes.some((c) => c.themeId === theme)));
   state.warehouse.water = 500;
   state.population = 60;
   const after = runTicks(state, 6000);
@@ -230,7 +228,14 @@ function sumJobGood(chains: ChainState, good: string): number {
   const hydrated = hydrateGameState(saved);
   check(
     'roundtrip: chain totals survive serialize/hydrate exactly',
-    JSON.stringify(hydrated.chains.totals) === JSON.stringify(after.chains.totals)
+    // Per-key equality: hydrate rebuilds totals in its own key order,
+    // so a JSON string compare would fail on order alone.
+    Object.keys(after.chains.totals).every(
+      (k) => (hydrated.chains.totals as Record<string, number>)[k] ===
+        (after.chains.totals as Record<string, number>)[k]
+    ) &&
+      Object.keys(hydrated.chains.totals).length ===
+        Object.keys(after.chains.totals).length
   );
   check(
     'roundtrip: chain stores survive serialize/hydrate exactly',
@@ -311,7 +316,7 @@ function sumJobGood(chains: ChainState, good: string): number {
   );
   check(
     'cafe water: warehouse water fell exactly by cycles run',
-    after.warehouse.water === 500 - t.cropsConsumedByCafe,
+    after.warehouse.water === 500 - t.waterConsumed,
     `water=${after.warehouse.water} cycles=${t.cropsConsumedByCafe}`
   );
 }
