@@ -3163,6 +3163,10 @@ export class PeopleAgentsManager {
           CONVERSATION_SPEAKING_DISTANCE + 0.08
       ) {
         a.conversationTimer -= dt;
+      } else if (partner !== undefined) {
+        // Blocked approach must still end: slow drain caps a
+        // never-arriving pair instead of standing statue-still.
+        a.conversationTimer -= dt * 0.25;
       }
       if (!valid || a.conversationTimer <= 0) {
         if (partner && partner.conversationPartnerId === a.id) {
