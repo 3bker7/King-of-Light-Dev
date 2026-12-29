@@ -355,3 +355,16 @@ export function housingDecision(
   const top = scoreActions(citizen, homes)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Worship: real belonging urgency (>=0.4) goes to a feasible
+ *  place of worship, never ahead of a critical need and never
+ *  on invented money. Deterministic. */
+export function worshipDecision(
+  citizen: CitizenState, places: readonly OfferedAction[],
+): ScoredAction | null {
+  if (NEED_KEYS.some((k) => k !== 'belonging' &&
+      clamp01(citizen.needs[k] ?? 0) >= 0.8)) return null;
+  if (clamp01(citizen.needs.belonging ?? 0) < 0.4) return null;
+  const top = scoreActions(citizen, places)[0];
+  return top && top.score > 0 ? top : null;
+}
