@@ -13,6 +13,10 @@ export interface CitizenState {
   /** actionId -> consecutive impossible attempts; repeated impossibility
    *  must not loop forever. */
   impossible?: Record<string, number>;
+  /** Bounded personality tilt per need (clamped 0.8..1.25): traits
+   *  choose between comparable actions, never override a critical
+   *  need, money, feasibility or the impossible limit. */
+  traits?: Partial<Record<NeedKey, number>>;
 }
 
 export interface OfferedAction {
@@ -60,7 +64,12 @@ export function scoreActions(
       const relief = clamp01(a.satisfies[k] ?? 0);
       if (relief === 0) continue;
       const urgency = clamp01(citizen.needs[k] ?? 0);
-      score += relief * (urgency + (urgency >= 0.8 ? urgency * urgency : 0));
+      const rawTrait = citizen.traits?.[k];
+      const trait = Number.isFinite(rawTrait)
+        ? Math.min(1.25, Math.max(0.8, rawTrait as number))
+        : 1;
+      score += relief * trait *
+        (urgency + (urgency >= 0.8 ? urgency * urgency : 0));
     }
     scored.push({ id: a.id, score, cost });
   }
