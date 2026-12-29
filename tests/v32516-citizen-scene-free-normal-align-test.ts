@@ -24,7 +24,8 @@ const ok = (n: string, c: boolean) => {
 const read = (p: string) => readFileSync(p, 'utf8');
 const app = read('src/App.tsx');
 
-ok('version V3.2516', GAME_VERSION === 'V3.2516');
+ok('version at least V3.2516',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2516, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes(
     'v32516-citizen-scene-free-normal-align-test.ts'));

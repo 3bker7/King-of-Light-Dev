@@ -31,7 +31,8 @@ const ok = (n: string, c: boolean) => {
   console.log(`${c ? 'PASS' : 'FAIL'} ${n}`); };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2517', GAME_VERSION === 'V3.2517');
+ok('version at least V3.2517',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2517, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes(
     'v32517-glb-integer-shared-stride-test.ts'));

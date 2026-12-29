@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32516-citizen-scene-free-normal-align-test.ts",
-  "tests/v32517-glb-integer-shared-stride-test.ts",
-  "tests/v32518-movement-mark-kind-test.ts",
-  "tests/v32519-tutorial-restart-session-flags-test.ts",
-  "tests/v32520-walk-bob-child-cadence-test.ts",
-  "tests/v32521-fallback-foot-separation-test.ts",
   "tests/v32522-citizen-escape-return-test.ts",
   "tests/v32523-land-escape-tutorial-flags-test.ts",
   "tests/v32524-child-reserve-flags-guard-test.ts",

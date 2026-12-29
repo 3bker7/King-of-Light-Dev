@@ -31,7 +31,8 @@ const app = read('src/App.tsx');
 const overlay = read('src/components/TutorialOverlay.tsx');
 const canvas = read('src/components/WorldCanvas.tsx');
 
-ok('version V3.2518', GAME_VERSION === 'V3.2518', GAME_VERSION);
+ok('version at least V3.2518',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2518, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs')
   .includes('v32518-movement-mark-kind-test.ts'));
 

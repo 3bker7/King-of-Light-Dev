@@ -21,7 +21,8 @@ const read = (p: string) => readFileSync(p, 'utf8');
 const near = (a: number, b: number, e = 0.01) =>
   Math.abs(a - b) <= e;
 
-ok('version V3.2521', GAME_VERSION === 'V3.2521', GAME_VERSION);
+ok('version at least V3.2521',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2521, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32521-fallback-foot-separation-test.ts'"));
 
