@@ -182,3 +182,5 @@
 - V3.3184 owner night fog warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3185 oilDecision ذكاء مواطنين مدمج.
 - V3.3186 sample n: needs/night-building curated green; noor-brain-economy-brakes/noor-brain named unlisted not promoted. Batch V3.3182-V3.3189: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3188 oliveDecision ذكاء مواطنين مدمج. Batch V3.3182-V3.3189: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
