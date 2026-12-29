@@ -5761,7 +5761,9 @@ export default function App({ bootInit }: { bootInit: InitializedGame }) {
         if (advisorPillDismissed(dismissedPillKeys, state.totalMonths, step.id)) return null;
         return (
           <div dir="rtl" data-ui="advice-pill" className="advice-pill mx-2 mt-1 rounded-xl bg-[#14524A]/95 border border-[#C9962E] shadow-lg px-2.5 py-1 flex items-center gap-2 flex-nowrap shrink-0">
-            <span className="text-[#F2CA6B] text-[13px] leading-5 font-extrabold truncate min-w-0 flex-1">{step.titleAr}</span>
+            {/* V3.3087 owner HUD: advice title wraps naturally over
+                two lines instead of truncating mid-word on phone. */}
+            <span className="text-[#F2CA6B] text-[13px] leading-5 font-extrabold line-clamp-2 min-w-0 flex-1">{step.titleAr}</span>
             <span className="max-sm:hidden text-white text-xs font-bold whitespace-pre-line">{step.reasonAr}</span>
             {step.costAr && <span className="max-sm:hidden text-[#F2CA6B] text-xs font-bold whitespace-pre-line">{step.costAr}</span>}
             {step.planAr && <span className="max-sm:hidden text-white/90 text-xs font-bold whitespace-pre-line">{step.planAr}</span>}
