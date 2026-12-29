@@ -1,0 +1,10 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3170', Number(GAME_VERSION.replace('V3.',''))>=3170, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33170-sample-l-test.ts'"));
+const runner=readFileSync('scripts/run-tests.mjs','utf8');
+ok('level1 food curated', runner.includes("'tests/level1-food-or-test.ts'"));
+ok('live bourse curated', runner.includes("'tests/live-bourse-test.ts'"));
+ok('l unlisted named failing not promoted', !runner.includes("'tests/late-registration-test.ts'") && !runner.includes("'tests/leather-test.ts'") && !runner.includes("'tests/level2-grant-test.ts'") && !runner.includes("'tests/logic-test.ts'"));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
