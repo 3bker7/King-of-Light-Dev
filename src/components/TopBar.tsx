@@ -848,7 +848,7 @@ export function TopBar({
           last row «إشعارات» fits the measured 390 drawer
           without scrolling; fuller states scroll over the
           visible parchment rail. */}
-      <div id="side-menu" ref={sideMenuRef} data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[min(78dvh,calc(62dvh+49px),calc(100dvh-var(--scene-top,158px)-114px))] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[min(78dvh,calc(100dvh-200px))] max-2xl:overflow-y-auto parchment-scroll max-sm:portrait:gap-0.5 max-sm:portrait:py-1.5 ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
+      <div id="side-menu" ref={sideMenuRef} data-ui="side-menu" className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border-2 max-2xl:border-[#C9962E]/70 max-2xl:rounded-3xl max-2xl:px-2.5 max-2xl:py-2.5 max-2xl:shadow-xl max-2xl:w-[min(176px,64vw)] max-2xl:max-h-[min(78dvh,calc(100dvh-186px))] max-sm:portrait:max-h-[min(78dvh,calc(62dvh+49px),calc(100dvh-var(--scene-top,158px)-114px))] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[min(78dvh,calc(100dvh-200px))] max-2xl:overflow-y-auto parchment-scroll max-sm:portrait:gap-0.5 max-sm:portrait:py-1.5 ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button
