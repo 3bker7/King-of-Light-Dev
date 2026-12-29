@@ -77,3 +77,4 @@
 - V3.3072 farm remeasure moving 48.3 statue 17.8 frame 3.413 named 40/3; conversation talk 5s blocked full drain.
 - V3.3073 hygieneDecision ذكاء مواطنين مدمج.
 - V3.3074 sample z: no literal z tests; promoted clinic/labor short-lines + search-designs pins healed; v3873 named failing not promoted.
+- V3.3076 mentorshipDecision ذكاء مواطنين مدمج. Batch V3.3070-V3.3077: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
