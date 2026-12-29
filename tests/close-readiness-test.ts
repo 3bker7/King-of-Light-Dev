@@ -45,9 +45,13 @@ const configProject = /projectId:\s*'([^']+)'/.exec(read('src/net/firebaseConfig
 check('.firebaserc default project == firebaseConfig projectId',
   firebaserc.projects?.default === configProject, `${firebaserc.projects?.default} vs ${configProject}`);
 const rules = read('firestore.rules');
-const mdBlock = /```javascript\n(rules_version = '2';[\s\S]*?)\n```/.exec(read('FIRESTORE_RULES.md'))?.[1];
-check('firestore.rules is byte-identical to the reviewed FIRESTORE_RULES.md block (no drift)',
-  !!mdBlock && rules === mdBlock + '\n');
+// V3.260 removed the embedded copy on purpose: firestore.rules is the
+// only candidate rules source, and the doc must not carry a stale
+// publishable block.
+const rulesDoc = read('FIRESTORE_RULES.md');
+check('FIRESTORE_RULES.md names firestore.rules the only candidate rules source, no embedded block',
+  rulesDoc.includes('only candidate rules source is `firestore.rules`') &&
+  !rulesDoc.includes('```javascript'));
 check('rules end in catch-all deny', /match \/\{document=\*\*\} \{\s*allow read, write: if false;/.test(rules));
 check('rules contain no allow-if-true', !/allow[^;]*if true/.test(rules));
 const indexes = JSON.parse(read('firestore.indexes.json'));
@@ -105,7 +109,7 @@ const badBook = formatConversationBook(
   mk(1, [{ speakerId: 1, textAr: 'هو بتروح السوق' }, { speakerId: 2, textAr: 'هو بيروح السوق' }]),
   [mk(1, []), mk(2, [])]);
 check('display gate replaces a failing saved line, keeps rule ids, passes sound line',
-  badBook[0].lines[0].textAr === 'حديث لم يجتز فحص اللغة' &&
+  badBook[0].lines[0].textAr === 'حديث اتحجب لغلط في كلامه' &&
   (badBook[0].lines[0].grammarRules?.length ?? 0) > 0 &&
   badBook[0].lines[1].textAr === 'هو بيروح السوق', JSON.stringify(badBook[0]?.lines));
 check('generation path gates before recording (source)',
