@@ -6542,6 +6542,38 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       cycleIdx += 1;
     }
 
+    // V3.2962 (Instinct live): 12 citizens vanished mid-walk and
+    // returned. At the body cap a rebuild could evict a currently
+    // visible WALKING citizen to seat a newly claimed spec. A
+    // visible walking body keeps his seat: swap him back in over a
+    // spec whose citizen is not visibly walking (prefer one not
+    // rendered at all), never over another walking body.
+    {
+      const visibleWalking = this.agents.filter(
+        (a) => a.citizenId !== null && a.group.visible &&
+          !a.insideBuilding &&
+          a.waypointIdx < a.waypoints.length);
+      const walkingIds = new Set(visibleWalking.map((a) => a.citizenId));
+      for (const a of visibleWalking) {
+        if (claimedCitizenIds.has(a.citizenId!)) continue;
+        const citizen = availableCitizens.find((c) => c.id === a.citizenId);
+        if (!citizen) continue;
+        let swapIdx = desiredSpecs.findIndex(
+          (sp) => sp.citizen && !existingCitizenIds.has(sp.citizen.id));
+        if (swapIdx < 0) {
+          swapIdx = desiredSpecs.findIndex(
+            (sp) => sp.citizen && !walkingIds.has(sp.citizen.id));
+        }
+        if (swapIdx < 0) continue;
+        const evicted = desiredSpecs[swapIdx].citizen;
+        if (evicted) claimedCitizenIds.delete(evicted.id);
+        claimedCitizenIds.add(citizen.id);
+        desiredSpecs[swapIdx] = {
+          role: a.role, workSpot: a.workSpot, citizen,
+        };
+      }
+    }
+
     // The number of figures this sync actually wants: police + every
     // spec bound to a real citizen. It can be BELOW targetCount now
     // that unfilled jobs and exhausted registries no longer spawn
