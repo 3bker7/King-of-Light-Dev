@@ -63,3 +63,7 @@
 - V3.3053 sample x promoted search-offices/boot-stamp/search-panels pins healed; no literal x tests, v3880 named failing.
 - V3.3055 charityDecision ذكاء مواطنين مدمج.
 - V3.3056 palace default landscape cap 78dvh.
+- V3.3058 farm statue blocked conversation parts within 14s; remeasure after mill clearance moving 48.9 statue 17.3 frame 4.177 named 40/3.
+- V3.3059 waterDecision ذكاء مواطنين مدمج.
+- V3.3060 advisor help popover cap 78dvh all orientations.
+- V3.3061 sample y promoted search advisor/goals/world/market pins healed; v3881 named failing, objective/payroll named failing.

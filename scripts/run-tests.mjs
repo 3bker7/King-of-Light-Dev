@@ -2598,6 +2598,7 @@ export const CURATED = [
   'tests/v33059-water-decision-test.ts',
   'tests/v33060-advisor-help-cap-test.ts',
   'tests/v33061-sample-y-promote-test.ts',
+  'tests/v33062-registry-3061-test.ts',
   'tests/v3882-search-advisor-tabs-test.ts',
   'tests/v3883-search-goals-tabs-test.ts',
   'tests/v3884-search-world-names-test.ts',
