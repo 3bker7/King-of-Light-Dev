@@ -83,6 +83,8 @@ export interface Decision {
   actionId: string | null;
   score: number;
   reason: string;
+  /** Need at critical urgency (>=0.8) driving the override, if any. */
+  criticalNeed: NeedKey | null;
 }
 
 /**
@@ -92,17 +94,24 @@ export interface Decision {
  * an impossible task past the limit. Deterministic and pure.
  */
 export function decide(citizen: CitizenState, world: WorldSnapshot): Decision {
+  const criticalNeed = NEED_KEYS
+    .filter((k) => clamp01(citizen.needs[k] ?? 0) >= 0.8)
+    .sort((a, b) => clamp01(citizen.needs[b] ?? 0) -
+      clamp01(citizen.needs[a] ?? 0) || (a < b ? -1 : 1))[0] ?? null;
   const ranked = scoreActions(citizen, world.actions);
   const top = ranked[0];
   if (!top || top.score <= 0) {
     return {
       citizenId: citizen.id, tick: world.tick, actionId: null, score: 0,
-      reason: 'no offered action relieves a current need',
+      reason: 'no offered action relieves a current need', criticalNeed,
     };
   }
   return {
     citizenId: citizen.id, tick: world.tick, actionId: top.id,
-    score: top.score, reason: `highest need relief: ${top.id}`,
+    score: top.score, criticalNeed,
+    reason: criticalNeed
+      ? `critical need override: ${criticalNeed} -> ${top.id}`
+      : `highest need relief: ${top.id}`,
   };
 }
 

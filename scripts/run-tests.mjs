@@ -2512,6 +2512,7 @@ export const CURATED = [
   'tests/noor-brain-economy-rng-test.ts',
   'tests/noor-brain-ruler-tax-bases-test.ts',
   'tests/v32981-noorbrain-promote5-test.ts',
+  'tests/v32982-need-override-test.ts',
   'tests/noor-brain-economy-advisor-test.ts',
   'tests/noor-brain-demography-test.ts',
   'tests/noor-brain-divergence-trace-test.ts',
