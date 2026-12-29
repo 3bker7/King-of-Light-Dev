@@ -15,3 +15,12 @@
 - DeepSeek smoothness: https://chat.deepseek.com/a/chat/s/8874f178-9623-46e6-ab7a-d1ed0aac3df2 — مفحوص، حاكم الجودة موجود أصلًا في WorldEngine فلا تكرار؛ سقوف القوائم الديناميكية V3.2977/V3.2980.
 - Instinct traitDecision ملفات Telegram 35 — مفحوص كمفهوم، لم تدمج ملفاته حرفيًا (لا نص متاح هنا)؛ نفذت سمات محدودة 0.8–1.25 في Decide V3.2976 باختبارات قبول.
 - نقد النص ساعة: docs/critique-2026-12-29/CRITIQUE-2026-12-29.md مرفوع V3.2971.
+- ChatGPT لوحة مستشار ديناميكية: https://chatgpt.com/c/6b33b898-191c-83ea-866f-c8df219cc1be — مستلم فحص.
+- DeepSeek citizenMemory: https://chat.deepseek.com/a/chat/s/5816c787-c8bf-41ef-9942-e94572ac318f — مستلم فحص.
+- Instinct migrationDecision ملفات Telegram 37 — مستلم فحص.
+- ChatGPT BuildDock responsive: https://chatgpt.com/c/6b33ba78-62c0-83ea-8428-46bb53622f8a — مستلم فحص.
+- DeepSeek علاقات مواطنين Courtship موجود: https://chat.deepseek.com/a/chat/s/ddf9af65-d7c2-4830-9e10-aac25a7e07d6 — موجود أصلًا، لا تكرار.
+- Instinct buildProposalDecision ملفات Telegram 35 — مستلم فحص. Instinct من Telegram فقط.
+- ChatGPT topBarViewport: https://chatgpt.com/c/6b33bc05-d6d0-83ea-a0df-df911ed8a895 — مستلم فحص.
+- DeepSeek deterministicCitizenInvestment: https://chat.deepseek.com/a/chat/s/9af3186d-dd01-4e64-9b1b-910a93385dbe — مستلم فحص.
+- Instinct culturalMovementGate ملفات Telegram 37 — مستلم فحص.

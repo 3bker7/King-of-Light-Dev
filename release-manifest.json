@@ -1,6 +1,6 @@
 {
- "version": "V3.2982",
- "digest": "4841201d2ec321a728e3706d48124089976650b62c160a9e9e9a384896f8d949",
+ "version": "V3.2983",
+ "digest": "0739bf48bab4d66ed1e57a0748b26bcf969c76e184dc4babd6cb0d34db7a6cda",
  "files": [
   {
    "path": "index.html",
@@ -958,8 +958,8 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "26bb9a54c5b90a9458242fcb7b0ec3fdf9023be4fc4940392b40bfddfaab8ea4",
-   "size": 87147,
+   "sha256": "410a45e3de68ef68bef794cbdd690359898666a9af2396d57602ccd4a9391383",
+   "size": 87158,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c1746acebe9c4e618d480c2a015f95225859baf5a133e034f61b044803057455",
+   "sha256": "212a1be93f8f6c27f8425d33c2e4a5298845f468f08a80f66b79909ba3bde3de",
    "size": 15543,
    "class": "src"
   },

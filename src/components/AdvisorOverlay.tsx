@@ -732,7 +732,7 @@ export function AdvisorOverlay({
         // jumped the tab strip 72.2px on tab switch at
         // 390x844 (short tab centred short, tall tall).
         // Body scrolls inside; hero/strip never move.
-        className="game-panel w-full max-w-[580px] h-[86dvh] max-lg:h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
+        className="game-panel w-full max-w-[580px] h-[min(86dvh,78dvh)] max-lg:h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
       >
         {/* Header — game hero (V3.1080) */}
         <div data-ui="advisor-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2 shrink-0 panel-pinned-header">
