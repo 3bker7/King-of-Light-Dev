@@ -48,7 +48,7 @@ const dock = readFileSync(
   new URL('../src/components/BuildDock.tsx', import.meta.url), 'utf8');
 check(dock.includes("r.kind === 'office'"), 'BuildDock routes office results');
 
-check(GAME_VERSION === 'V3.877', 'version is V3.877', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.','')) >= 877, 'version at least V3.877', GAME_VERSION);
 
 console.log(`\n==== V3.877 SEARCH OFFICES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

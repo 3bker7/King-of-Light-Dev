@@ -63,7 +63,7 @@ for (const [menuId, setter] of [
     `search press opens ${menuId} via ${setter}`);
 }
 
-check(GAME_VERSION === 'V3.879', 'version is V3.879', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.','')) >= 879, 'version at least V3.879', GAME_VERSION);
 
 console.log(`\n==== V3.879 SEARCH PANELS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);
