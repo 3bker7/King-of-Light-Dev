@@ -32,3 +32,7 @@
 - learningDecision + familyDecision in NoorBrain Decide.ts (V3.3010/V3.3014), deterministic, critical needs first.
 - Screens: advisor help + side menu capped 78dvh (V3.3011/V3.3015).
 - Sample t: touch-buildings promoted; trace-recorder anchor 95 healed.
+
+- V3.3018 farm statue TO_WORK arrival radius 0.6 مدمج ومرفوع؛ WAITING retry تقصير رُفض لحد إعادة التوجيه.
+- V3.3019 healthDecision ذكاء مواطنين مدمج.
+- V3.3020 لوحة مستشار 78dvh كل المقاسات.
