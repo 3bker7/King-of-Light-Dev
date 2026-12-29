@@ -224,35 +224,35 @@ class FakeDb implements AdminDbAdapter {
 {
   const db = new FakeDb();
   const created = await createPromoCode(DEV, {
-    code: 'welcome50', reward: { kind: 'gold', gold: 50 }, active: true,
-    startsAt: NOW - 1000, expiresAt: null, maxRedemptions: 10,
+    code: 'welcome2026x', reward: { kind: 'gold', gold: 50 }, active: true,
+    startsAt: NOW - 1000, expiresAt: NOW + 86_400_000, maxRedemptions: 10,
   }, NOW, db);
   check('promo: create verified', created.ok, JSON.stringify(created));
   const dupe = await createPromoCode(DEV, {
-    code: 'WELCOME50', reward: { kind: 'gold', gold: 999 }, active: true,
-    startsAt: null, expiresAt: null, maxRedemptions: null,
+    code: 'WELCOME2026X', reward: { kind: 'gold', gold: 999 }, active: true,
+    startsAt: null, expiresAt: NOW + 86_400_000, maxRedemptions: 100,
   }, NOW + 1, db);
-  check('promo: duplicate create refused (count/reward preserved)', !dupe.ok && db.docs.get('codes/WELCOME50')?.redeemedCount === 0);
-  const redeem = await redeemPromoCode(PLAYER, 'welcome50', NOW + 2, db);
+  check('promo: duplicate create refused (count/reward preserved)', !dupe.ok && db.docs.get('codes/WELCOME2026X')?.redeemedCount === 0);
+  const redeem = await redeemPromoCode(PLAYER, 'welcome2026x', NOW + 2, db);
   check('promo: redeem succeeds with claimed grant', redeem.ok && redeem.grant?.reward.gold === 50, JSON.stringify(redeem));
-  check('promo: count incremented exactly once', db.docs.get('codes/WELCOME50')?.redeemedCount === 1);
-  const again = await redeemPromoCode(PLAYER, 'WELCOME50', NOW + 3, db);
+  check('promo: count incremented exactly once', db.docs.get('codes/WELCOME2026X')?.redeemedCount === 1);
+  const again = await redeemPromoCode(PLAYER, 'WELCOME2026X', NOW + 3, db);
   check('promo: repeat redemption blocked with real reason', !again.ok && again.reason === 'already-claimed', JSON.stringify(again));
-  check('promo: repeat did not increment count', db.docs.get('codes/WELCOME50')?.redeemedCount === 1);
+  check('promo: repeat did not increment count', db.docs.get('codes/WELCOME2026X')?.redeemedCount === 1);
   const ghost = await redeemPromoCode(PLAYER, 'NOPE123', NOW + 4, db);
   check('promo: unknown code says not-found', !ghost.ok && ghost.reason === 'not-found');
-  const off = await setPromoCodeActive(DEV, 'WELCOME50', false, NOW + 5, db);
-  const blocked = await redeemPromoCode({ uid: 'player-2', email: 'p2@example.com' }, 'WELCOME50', NOW + 6, db);
+  const off = await setPromoCodeActive(DEV, 'WELCOME2026X', false, NOW + 5, db);
+  const blocked = await redeemPromoCode({ uid: 'player-2', email: 'p2@example.com' }, 'WELCOME2026X', NOW + 6, db);
   check('promo: deactivated code refuses redemption', off.ok && !blocked.ok && blocked.reason === 'inactive');
   const zero = await createPromoCode(DEV, {
     code: 'ZERO', reward: { kind: 'gold', gold: 0 }, active: true,
-    startsAt: null, expiresAt: null, maxRedemptions: null,
+    startsAt: null, expiresAt: NOW + 86_400_000, maxRedemptions: 100,
   }, NOW + 7, db);
   check('promo: zero-reward code refused at creation', !zero.ok && !db.docs.has('codes/ZERO'));
   // DB failure during redeem is NOT misreported as not-found.
-  await setPromoCodeActive(DEV, 'WELCOME50', true, NOW + 8, db);
+  await setPromoCodeActive(DEV, 'WELCOME2026X', true, NOW + 8, db);
   db.failNextWriteCode = 'permission-denied';
-  const denied = await redeemPromoCode({ uid: 'player-3', email: 'p3@example.com' }, 'WELCOME50', NOW + 9, db);
+  const denied = await redeemPromoCode({ uid: 'player-3', email: 'p3@example.com' }, 'WELCOME2026X', NOW + 9, db);
   check('promo: DB denial reported as denial, not fake not-found', !denied.ok && denied.reason !== 'not-found', JSON.stringify(denied));
 }
 
@@ -300,7 +300,7 @@ class FakeDb implements AdminDbAdapter {
 // fake-rules model mirroring that text. This is NOT the Firebase
 // emulator — live rules proof is the publish-stage gate.
 {
-  const rules = readFileSync(new URL('../FIRESTORE_RULES.md', import.meta.url), 'utf8');
+  const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
   const codesBlock = rules.slice(rules.indexOf('match /codes/{code} {'), rules.indexOf('match /codes/{code}/claims'));
   check('rules: codes get-only for players, list developer-only',
     codesBlock.includes('allow get: if isSignedIn();') && codesBlock.includes('allow list: if isDeveloper();') &&
@@ -312,8 +312,9 @@ class FakeDb implements AdminDbAdapter {
   check('rules: count step bound to fresh claim; claim checks cap',
     codesBlock.includes('freshPromoClaim(code, request.auth.uid)') &&
     rules.includes('d.redeemedCount < d.maxRedemptions'));
+  const rulesDoc = readFileSync(new URL('../FIRESTORE_RULES.md', import.meta.url), 'utf8');
   check('rules: publish requirement flagged, not claimed done',
-    rules.includes('PUBLISH REQUIRED') && rules.includes('NOT YET PUBLISHED'));
+    rules.includes('STAGED, NOT PUBLISHED') && rulesDoc.includes('STAGED, NOT PUBLISHED'));
   // Fake-rules model of the hardened text (same predicates).
   type Ctx = { dev?: boolean; freshClaim?: boolean; rewardMatches?: boolean; deterministicId?: boolean; self?: boolean };
   const grantCreate = (c: Ctx) => !!c.dev || (!!c.self && !!c.freshClaim && !!c.rewardMatches && !!c.deterministicId);
@@ -338,11 +339,11 @@ class FakeDb implements AdminDbAdapter {
     !rules.includes('promoCodeRedeemable(code, request.resource.data.claimedAt)') &&
     !rules.includes('claimedAt < d.expiresAt') && !rules.includes('claimedAt >= d.startsAt'));
   check('rules: post-publish live denial cases documented (count-skip, backdated, future-dated, mint, list)',
-    rules.includes('count-skipping transaction') && rules.includes('backdated `claimedAt`') &&
-    rules.includes('future-dated `claimedAt`') && rules.includes('arbitrary `source:\'promo\'` grant mint') &&
-    rules.includes('`codes` list/enumeration'));
+    rulesDoc.includes('count-skipping transaction') && rulesDoc.includes('backdated `claimedAt`') &&
+    rulesDoc.includes('future-dated `claimedAt`') && rulesDoc.includes('arbitrary `source:\'promo\'` grant mint') &&
+    rulesDoc.includes('`codes` list/enumeration'));
   check('rules: earlier false cap claim corrected, not repeated',
-    !rules.includes('so skipping the count step cannot bypass the cap either'));
+    !rulesDoc.includes('so skipping the count step cannot bypass the cap either'));
   // Fake-rules model of the round-2 predicates.
   type ClaimCtx = { countStepped?: boolean; serverNow: number; startsAt?: number | null; expiresAt?: number | null; claimedAt: number };
   const claimCreate = (c: ClaimCtx) => !!c.countStepped &&
@@ -367,19 +368,19 @@ class FakeDb implements AdminDbAdapter {
 {
   const db = new FakeDb();
   await createPromoCode(DEV, {
-    code: 'FIFTY', reward: { kind: 'gold', gold: 50 }, active: true,
-    startsAt: null, expiresAt: null, maxRedemptions: null,
+    code: 'FIFTY2026GOLD', reward: { kind: 'gold', gold: 50 }, active: true,
+    startsAt: null, expiresAt: NOW + 86_400_000, maxRedemptions: 100,
   }, NOW, db);
   const admin777 = await createAdminGrant(DEV, PLAYER.uid, { kind: 'gold', gold: 777 }, 'منحة سابقة', NOW, db);
-  const redeem = await redeemPromoCode(PLAYER, 'FIFTY', NOW + 1, db);
+  const redeem = await redeemPromoCode(PLAYER, 'FIFTY2026GOLD', NOW + 1, db);
   const golds = redeem.ok ? redeem.grants.map((g) => g.reward.gold).sort((a, b) => (a ?? 0) - (b ?? 0)) : [];
   check('redeem-all: 777 admin grant AND 50 promo grant both delivered',
     redeem.ok && golds.join(',') === '50,777', JSON.stringify(redeem));
   check('redeem-all: promo grant id is deterministic promo_{code}_{uid}',
-    redeem.ok && redeem.grant?.id === `promo_FIFTY_${PLAYER.uid}`);
+    redeem.ok && redeem.grant?.id === `promo_FIFTY2026GOLD_${PLAYER.uid}`);
   check('redeem-all: both docs claimed exactly once',
     admin777.ok && db.docs.get(`adminGrants/${admin777.value.grantId}`)?.claimedAt !== null &&
-    db.docs.get(`adminGrants/promo_FIFTY_${PLAYER.uid}`)?.claimedAt !== null);
+    db.docs.get(`adminGrants/promo_FIFTY2026GOLD_${PLAYER.uid}`)?.claimedAt !== null);
 }
 
 // G2. Redeem reward-pending branch (fix round 2 adversarial): 21
@@ -389,8 +390,8 @@ class FakeDb implements AdminDbAdapter {
 {
   const db = new FakeDb();
   await createPromoCode(DEV, {
-    code: 'FIFTY2', reward: { kind: 'gold', gold: 50 }, active: true,
-    startsAt: null, expiresAt: null, maxRedemptions: null,
+    code: 'FIFTY22026GOLD', reward: { kind: 'gold', gold: 50 }, active: true,
+    startsAt: null, expiresAt: NOW + 86_400_000, maxRedemptions: 100,
   }, NOW, db);
   for (let i = 1; i <= 21; i++) {
     db.docs.set(`adminGrants/pre-${i}`, {
@@ -398,13 +399,13 @@ class FakeDb implements AdminDbAdapter {
       labelAr: 'x', createdAt: NOW, createdByEmail: DEV.email, claimedAt: null,
     });
   }
-  const redeem = await redeemPromoCode(PLAYER, 'FIFTY2', NOW + 1, db);
+  const redeem = await redeemPromoCode(PLAYER, 'FIFTY22026GOLD', NOW + 1, db);
   const ids = redeem.grants.map((g: AdminGrant) => g.id);
   const goldSum = redeem.grants.reduce((a: number, g: AdminGrant) => a + (g.reward.gold ?? 0), 0);
   check('redeem-21: ok with ALL 22 grants delivered (21 admin + promo)',
     redeem.ok && redeem.grants.length === 22 && goldSum === 50 + 231, JSON.stringify(ids));
   check('redeem-21: each grant delivered exactly once (unique ids)',
-    new Set(ids).size === 22 && ids.includes(`promo_FIFTY2_${PLAYER.uid}`));
+    new Set(ids).size === 22 && ids.includes(`promo_FIFTY22026GOLD_${PLAYER.uid}`));
   check('redeem-21: every doc claimed in DB, nothing left to re-flip',
     [...db.docs.entries()].filter(([p]) => p.startsWith('adminGrants/')).every(([, d]) => d.claimedAt !== null));
   const again = await claimMyGrants(PLAYER.uid, NOW + 2, db);
@@ -415,8 +416,8 @@ class FakeDb implements AdminDbAdapter {
   // must ride the pending result, promo stays unclaimed (not lost).
   const db2 = new FakeDb();
   await createPromoCode(DEV, {
-    code: 'PEND50', reward: { kind: 'gold', gold: 50 }, active: true,
-    startsAt: null, expiresAt: null, maxRedemptions: null,
+    code: 'PEND502026XX', reward: { kind: 'gold', gold: 50 }, active: true,
+    startsAt: null, expiresAt: NOW + 86_400_000, maxRedemptions: 100,
   }, NOW, db2);
   for (const [id, gold] of [['pre-777', 777], ['pre-888', 888]] as const) {
     db2.docs.set(`adminGrants/${id}`, {
@@ -426,15 +427,15 @@ class FakeDb implements AdminDbAdapter {
   }
   // Fail BOTH flip attempts (by-id first, then claimMyGrants page):
   // otherwise the page claim recovers the promo grant and no pending.
-  db2.failTxUpdatePath = `adminGrants/promo_PEND50_${PLAYER.uid}`;
+  db2.failTxUpdatePath = `adminGrants/promo_PEND502026XX_${PLAYER.uid}`;
   db2.failTxUpdateTimes = 2;
-  const pending = await redeemPromoCode(PLAYER, 'PEND50', NOW + 1, db2);
+  const pending = await redeemPromoCode(PLAYER, 'PEND502026XX', NOW + 1, db2);
   const pendingGolds = pending.grants.map((g: AdminGrant) => g.reward.gold).sort((a: number | undefined, b: number | undefined) => (a ?? 0) - (b ?? 0));
   check('redeem-pending: pending result CARRIES flipped 777+888 grants',
     !pending.ok && pending.reason === 'reward-pending' && pendingGolds.join(',') === '777,888',
     JSON.stringify(pending));
   check('redeem-pending: promo grant still unclaimed in DB (not lost)',
-    db2.docs.get(`adminGrants/promo_PEND50_${PLAYER.uid}`)?.claimedAt === null);
+    db2.docs.get(`adminGrants/promo_PEND502026XX_${PLAYER.uid}`)?.claimedAt === null);
   const later = await claimMyGrants(PLAYER.uid, NOW + 2, db2);
   check('redeem-pending: promo delivered once by later claim',
     later.ok && later.value.length === 1 && later.value[0].reward.gold === 50);
@@ -499,12 +500,12 @@ class FakeDb implements AdminDbAdapter {
   check('validate: past PRO expiry rejected, nothing written', !past.ok && !db.docs.has(`adminSubscriptions/${PLAYER.uid}`));
   const negMax = await createPromoCode(DEV, {
     code: 'NEGMAX', reward: { kind: 'gold', gold: 10 }, active: true,
-    startsAt: null, expiresAt: null, maxRedemptions: -3,
+    startsAt: null, expiresAt: NOW + 86_400_000, maxRedemptions: -3,
   }, NOW, db);
   check('validate: negative promo max rejected (not unlimited)', !negMax.ok && !db.docs.has('codes/NEGMAX'));
   const pastExp = await createPromoCode(DEV, {
     code: 'PASTEXP', reward: { kind: 'gold', gold: 10 }, active: true,
-    startsAt: null, expiresAt: NOW - 1, maxRedemptions: null,
+    startsAt: null, expiresAt: NOW - 1, maxRedemptions: 100,
   }, NOW, db);
   check('validate: past promo expiry rejected (not no-expiry)', !pastExp.ok && !db.docs.has('codes/PASTEXP'));
   check('validate: negative proDays/skinDays rewards rejected',
@@ -535,7 +536,7 @@ class FakeDb implements AdminDbAdapter {
   check('dead: store shows free-testing label, not admin price, while TESTING_FREE',
     /TESTING_FREE\s*\n?\s*\? getPackagePriceLabelAr/.test(store));
   check('dash: overview stats qualified as loaded-capped',
-    panel.includes('ضمن المحمّلة') && panel.includes('ليست إجمالي قاعدة البيانات'));
+    panel.includes('ضمن القوائم المحمّلة فقط') && panel.includes('قاعدة البيانات.'));
   const header = panel.slice(panel.indexOf('<header'), panel.indexOf('</header>'));
   check('dash: message/confirm inside sticky header', header.includes('{message &&') && header.includes('{confirm &&'));
   check('dash: selected detail scrolls into view', panel.includes('scrollIntoView'));
