@@ -2713,6 +2713,7 @@ export const CURATED = [
   'tests/v33165-registry-3164-test.ts',
   'tests/v33166-farm-conversation-cooldown330-test.ts',
   'tests/v33167-hud-palace-citizen-name-wrap-test.ts',
+  'tests/v33168-night-fog-warm-lift2-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
