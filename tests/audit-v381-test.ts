@@ -473,7 +473,7 @@ test('signed UI data: surplus/negative shown honestly, never clipped to zero', (
   const rem = remainingCapacity(over.stock, SHOP_CAPACITY);
   assert.equal(rem.volumeMl, -5000, 'negative remainder is signed, not clipped');
   assert.ok(rem.weightGrams > 0);
-  assert.match(signedCapacityAr(rem), /فائض/);
+  assert.match(signedCapacityAr(rem), /فوق السعة/);
   assert.match(signedCapacityAr(rem), /-5\.0/);
   const pressure = storagePressure(over, 1);
   assert.equal(pressure.remaining.volumeMl, -5000);
@@ -490,7 +490,7 @@ test('signed UI data: surplus/negative shown honestly, never clipped to zero', (
     capacity: SHOP_CAPACITY, facilityAr: 'المحل',
   });
   assert.equal(accept.remaining.volumeMl, -5000);
-  assert.match(accept.reasonAr, /فائض/);
+  assert.match(accept.reasonAr, /فوق السعة/);
 });
 
 console.log(`\n${passed} tests passed.`);

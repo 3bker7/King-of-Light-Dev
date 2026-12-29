@@ -2383,6 +2383,7 @@ export const CURATED = [
   'tests/v32917-neighbours-healed-test.ts',
   'tests/v32918-advisor-anchor-current-law-test.ts',
   'tests/v32919-actionable-links-current-law-test.ts',
+  'tests/v32920-signed-capacity-current-law-test.ts',
 ];
 
 function allLegacy() {
