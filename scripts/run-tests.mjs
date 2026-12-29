@@ -2641,6 +2641,7 @@ export const CURATED = [
   'tests/v33094-farm-conversation-cooldown120-test.ts',
   'tests/v33095-hud-builddock-wrap-test.ts',
   'tests/v33096-night-sky-warm-test.ts',
+  'tests/v33097-fishing-decision-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
