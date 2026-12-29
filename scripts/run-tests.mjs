@@ -2403,6 +2403,7 @@ export const CURATED = [
   'tests/v32937-citizen-life-current-law-test.ts',
   'tests/v32938-dissimilarity-current-law-test.ts',
   'tests/v32939-clock-current-law-test.ts',
+  'tests/v32940-dissimilarity2c-fixture-test.ts',
 ];
 
 function allLegacy() {
