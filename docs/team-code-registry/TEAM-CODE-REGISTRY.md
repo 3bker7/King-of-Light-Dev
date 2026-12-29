@@ -110,3 +110,5 @@
 - V3.3112 owner night moon warm moonlit not cool grey-blue, noon unchanged. No owner closure without Ahmed phone.
 - V3.3113 potteryDecision ذكاء مواطنين مدمج.
 - V3.3114 sample e: economy tests unlisted parked frozen; embassy/entry/exploits green. Batch V3.3110-V3.3117: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3116 bakingDecision ذكاء مواطنين مدمج. Batch V3.3110-V3.3117: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
