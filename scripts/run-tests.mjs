@@ -2417,6 +2417,14 @@ export const CURATED = [
   'tests/adaptive-performance-test.ts',
   'tests/advisor-test.ts',
   'tests/v32948-curated-absence-action-test.ts',
+  'tests/audit-v381-test.ts',
+  'tests/bank-test.ts',
+  'tests/building-design-test.ts',
+  'tests/building-info-cards-test.ts',
+  'tests/business-signals-test.ts',
+  'tests/capacity-ledger-test.ts',
+  'tests/causes-ui-test.ts',
+  'tests/v32949-curated-audit-bank-test.ts',
 ];
 
 function allLegacy() {
