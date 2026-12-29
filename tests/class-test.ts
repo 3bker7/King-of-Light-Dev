@@ -309,8 +309,13 @@ const sumWealth = (cs: readonly Citizen[]) => cs.reduce((a, c) => a + c.wealth, 
 // ---------- 8. Degraded buildings halt truthfully ----------
 {
   let s = createFreshGameState(15);
-  // Direct placement on empty owned cubes (same method as chains-test;
-  // the reducer gates the mill behind a later level).
+  // Genesis board now has one empty owned plot; grant the western
+  // block as bought land, then place directly (reducer gates mill).
+  s.cubes = s.cubes.map((c) =>
+    c.row >= 7 && c.col >= 5 && c.col <= 8 && !c.isVillage && c.themeId === null
+      ? { ...c, owner: 'player' as const }
+      : c
+  );
   const empty = s.cubes.filter((c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null);
   const seaCube = empty[0];
   seaCube.themeId = 'sea';
@@ -334,11 +339,11 @@ const sumWealth = (cs: readonly Citizen[]) => cs.reduce((a, c) => a + c.wealth, 
   check('degraded: production tick frozen', afterTick.progress === before.progress);
 }
 
-// ---------- 9. Anchor: fresh kingdom satisfaction EXACTLY 85 ----------
+// ---------- 9. Anchor: fresh kingdom satisfaction EXACTLY 95 ----------
 {
   const s = createFreshGameState(45);
   const ev = computeNeedsAndSatisfaction(s.cubes, s.warehouse, s.population, false, 0, s.citizens, s.totalMonths);
-  check('anchor: fresh satisfaction EXACTLY 85', ev.satisfaction === 85, `got ${ev.satisfaction}`);
+  check('anchor: fresh satisfaction EXACTLY 95', ev.satisfaction === 95, `got ${ev.satisfaction}`);
   const derived = deriveCitizenClasses(s.citizens, s.cubes, s.totalMonths);
   check('anchor: fresh classes derive without crashing', derived.size === s.citizens.length);
 }

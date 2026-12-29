@@ -2394,6 +2394,7 @@ export const CURATED = [
   'tests/v32928-chains-current-law-test.ts',
   'tests/v32929-business-signals-current-law-test.ts',
   'tests/v32930-close-visual-current-law-test.ts',
+  'tests/v32931-class-current-law-test.ts',
 ];
 
 function allLegacy() {
