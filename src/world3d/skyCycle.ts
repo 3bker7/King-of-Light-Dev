@@ -183,7 +183,9 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     goldenHemiGroundHex,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.44, 0.64, dayElevation);
+  // V3.3088 owner night: hemisphere floor 0.44 crushed owned
+  // kingdom to black silhouette; 0.50 keeps moonlit readable.
+  const hemiIntensity = lerp(0.50, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -194,7 +196,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
   const exposure = lerp(0.96, 1.08, dayElevation); // noon 1.08 kept
-  const envIntensity = lerp(0.34, 0.82, dayElevation);
+  const envIntensity = lerp(0.40, 0.82, dayElevation); // V3.3088 night env floor
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West
   const sunP = clamp01(
