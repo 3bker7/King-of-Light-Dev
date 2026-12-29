@@ -2571,6 +2571,7 @@ export const CURATED = [
   'tests/v33036-inspector-cap-test.ts',
   'tests/v33037-visibility-promote-test.ts',
   'tests/visibility-test.ts',
+  'tests/v33038-registry-3037-test.ts',
   'tests/unit-calibration-v382-test.ts',
   'tests/tools-test.ts',
   'tests/treasury-alert-test.ts',

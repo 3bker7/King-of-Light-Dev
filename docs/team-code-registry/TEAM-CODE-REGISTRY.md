@@ -45,3 +45,7 @@
 - V3.3029 sample u unit-calibration promoted; ux-element9 named failing (anchor/cattle/advisor lines), not promoted.
 - V3.3031 repairDecision ذكاء مواطنين مدمج.
 - V3.3032 palace landscape card 78dvh cap.
+- V3.3034 farm statue camp dwell bounded 5-14s (camp/advisor statue).
+- V3.3035 housingDecision ذكاء مواطنين مدمج.
+- V3.3036 inspector desktop cap 78dvh.
+- V3.3037 sample v visibility anchor 95 promoted.
