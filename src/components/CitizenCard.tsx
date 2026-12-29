@@ -1266,7 +1266,7 @@ export function CitizenCard({
                     onClick={() => onSelectCitizen?.(entry.citizenId)}
                     className="min-h-11 w-full flex items-center justify-between gap-2 text-right hover:bg-[#F7EFDA] rounded-md px-2 py-0.5 transition-colors"
                   >
-                    <span className="truncate">{entry.name}</span>
+                    <span className="line-clamp-2 break-words min-w-0">{entry.name}</span>
                     <span className="font-extrabold text-[#2B2118] shrink-0">
                       {entry.bandAr} · {entry.score}
                     </span>
