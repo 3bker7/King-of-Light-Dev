@@ -2388,6 +2388,7 @@ export const CURATED = [
   'tests/v32922-causes-ui-current-law-test.ts',
   'tests/v32923-chains2-current-law-test.ts',
   'tests/v32924-bank-current-law-test.ts',
+  'tests/v32925-building-info-wage-current-law-test.ts',
 ];
 
 function allLegacy() {

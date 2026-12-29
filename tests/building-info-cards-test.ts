@@ -16,6 +16,7 @@ import {
 } from '../src/game/health';
 import {
   ENTERTAINMENT_CAFE_BONUS,
+  GENESIS_MINIMUM_WAGE_GOLD,
   ENTERTAINMENT_MOSQUE_BONUS,
   ENTERTAINMENT_RESTAURANT_BONUS,
   ENTERTAINMENT_SEA_BONUS,
@@ -31,6 +32,7 @@ import {
   WAGE_BY_THEME,
 } from '../src/game/constants';
 import { GRAVES_PER_CEMETERY_PLOT } from '../src/game/inheritance';
+import { flooredWage } from '../src/game/payroll';
 import { SHELF_FOOD_KEYS } from '../src/game/foodChannel';
 import { STRINGS } from '../src/game/strings';
 import {
@@ -91,13 +93,19 @@ for (const id of expectedBuildable) {
     eq(info.materialCosts, def.materialCosts ?? {}),
   );
   check(`${id}: workers == THEMES.workers`, info.workers === def.workers);
+  // V3.2399: the card quotes the wage settlement pays — the genesis
+  // floor (12) lifts every sub-12 table wage.
+  const expectedWage = def.workers > 0
+    ? flooredWage(WAGE_BY_THEME[id] ?? 0, GENESIS_MINIMUM_WAGE_GOLD, 1)
+    : 0;
   check(
-    `${id}: wagePerWorker == WAGE_BY_THEME`,
-    info.wagePerWorker === (WAGE_BY_THEME[id] ?? 0),
+    `${id}: wagePerWorker == floored settlement wage`,
+    info.wagePerWorker === expectedWage,
+    `card ${info.wagePerWorker} vs ${expectedWage}`,
   );
   check(
     `${id}: monthlyWage == workers * wage`,
-    info.monthlyWage === def.workers * (WAGE_BY_THEME[id] ?? 0),
+    info.monthlyWage === def.workers * expectedWage,
   );
   check(`${id}: footprint == THEMES.footprint`, info.footprint === def.footprint);
   check(`${id}: unlockLevel == THEMES.unlockLevel`, info.unlockLevel === def.unlockLevel);
