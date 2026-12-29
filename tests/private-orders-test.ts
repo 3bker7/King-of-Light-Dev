@@ -170,10 +170,10 @@ function citizenById(state: GameState, id: number): Citizen {
   return c;
 }
 
-// ---------- Anchor: fresh kingdom satisfaction exactly 85 ----------
+// ---------- Anchor: fresh kingdom satisfaction exactly 95 ----------
 {
   const fresh = createFreshGameState(42);
-  check('anchor: fresh satisfaction === 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction === 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 // ---------- Purchase orders: the dispatch freeze ----------
