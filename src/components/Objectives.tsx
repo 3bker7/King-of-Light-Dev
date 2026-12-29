@@ -189,7 +189,7 @@ export function Objectives({
     // covered this header and clipped «مكتمل 3 / 4». Anchor the
     // panel top below the bar (158+44+8 gap = 210) instead of
     // raising z, which would bury the clock/menu.
-    <section id="goals-panel" data-ui="goals-panel" className="panel-rise game-panel mt-1.5 w-[min(340px,calc(100vw-24px))] max-h-[min(78dvh,calc(100dvh-176px))] max-lg:landscape:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)] max-sm:portrait:fixed max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)] flex flex-col overflow-hidden">
+    <section id="goals-panel" data-ui="goals-panel" className="panel-rise game-panel mt-1.5 w-[min(340px,calc(100vw-24px))] max-h-[min(78dvh,calc(100dvh-176px))] max-lg:landscape:max-h-[min(78dvh,calc(100dvh-var(--scene-chips-bottom,128px)-82px))] max-sm:portrait:fixed max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)] flex flex-col overflow-hidden">
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
           {playerLevel > mainObjectiveLevel

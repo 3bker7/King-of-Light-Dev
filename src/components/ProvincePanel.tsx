@@ -143,7 +143,7 @@ export function ProvincePanel({
   return (
     <section
       dir="rtl"
-      id="province-panel" data-ui="province-panel" className="game-panel panel-rise mt-1.5 w-[332px] max-w-[calc(100vw-24px)] max-h-[min(78dvh,calc(100dvh-176px))] max-lg:landscape:max-h-[calc(100dvh-var(--scene-chips-bottom,128px)-82px)] max-sm:portrait:fixed max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)] flex flex-col overflow-hidden"
+      id="province-panel" data-ui="province-panel" className="game-panel panel-rise mt-1.5 w-[332px] max-w-[calc(100vw-24px)] max-h-[min(78dvh,calc(100dvh-176px))] max-lg:landscape:max-h-[min(78dvh,calc(100dvh-var(--scene-chips-bottom,128px)-82px))] max-sm:portrait:fixed max-sm:portrait:top-[calc(var(--scene-top,158px)+52px)] max-sm:portrait:left-3 max-sm:portrait:mt-0 max-sm:portrait:max-h-[calc(100dvh-var(--scene-top,158px)-128px)] flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div data-ui="province-hero" className="game-hero m-2 mb-0 flex items-center justify-between px-3 py-2.5 panel-pinned-header">
