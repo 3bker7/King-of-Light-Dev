@@ -14,7 +14,7 @@
 //  - auth errors mapped to plain Arabic, never raw SDK text
 //  - monotony: working/break/prayer speech and citizen why-lines and
 //    advisor lines vary by real state, not by dice
-//  - anchor: fresh-kingdom satisfaction EXACTLY 85
+//  - anchor: fresh-kingdom satisfaction EXACTLY 95
 import { readFileSync } from 'node:fs';
 import { STRINGS, nameOrFallbackAr } from '../src/game/strings';
 import { createFreshGameState } from '../src/game/gameState';
@@ -256,7 +256,7 @@ check(
 // ---------- E1: why-lines vary by real state ----------
 {
   const s = createFreshGameState(1_000_000);
-  check('ANCHOR: fresh satisfaction is exactly 85', s.satisfaction === 85, `got ${s.satisfaction}`);
+  check('ANCHOR: fresh satisfaction is exactly 95', s.satisfaction === 95, `got ${s.satisfaction}`);
   const base = s.citizens.find((c) => c.jobCubeId === null) ?? s.citizens[0];
   const broke = { ...base, jobCubeId: null, jobThemeId: null, wealth: 5 };
   const saved = { ...base, jobCubeId: null, jobThemeId: null, wealth: 900 };

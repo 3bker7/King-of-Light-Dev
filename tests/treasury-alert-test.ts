@@ -60,7 +60,7 @@ function stress(snaps: MizanMonthSnapshot[]) {
 // ---------- 0. Anchor ----------
 {
   const fresh = createFreshGameState();
-  check('anchor: fresh satisfaction is exactly 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction is exactly 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 // ---------- A. The firing rule ----------

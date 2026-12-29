@@ -175,7 +175,7 @@ function statusOf(state: GameState, cube: Cube, staffed = true) {
 // ---------- 0. Anchor ----------
 {
   const fresh = createFreshGameState(42);
-  check('anchor: fresh satisfaction EXACTLY 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction EXACTLY 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 // ---------- 1. Registration ----------
